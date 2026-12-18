@@ -1,5 +1,5 @@
-// MAP07's ravine, its east end (tools/map_hinges7.py: the way up out of the east half, MAP28 NOW's worn path,
-// map_return_hill.east_path(); Vadim's note of 2026-12-18): MODE 3.  MAP=MAP07 MODE=3 tools/smoke.sh <dir>
+// MAP07's ravine, its east end (tools/map_hinges7.py: the way up out of the east half, MAP28 NOW's worn path, and what
+// is left of the low road's mouth beside it, map_return_hill.east_path(); Vadim's notes of 2026-12-18): MODE 3.  MAP=MAP07 MODE=3 tools/smoke.sh <dir>
 // (tools/smoke_MAP07_3.cfg shoots at 70 n). First the views (the same spots before and after: each view's line says
 // what it shows), then by real walks: the player from the ravine's floor up the path onto the hillside and down it
 // again, and a body as wide as the ravine's demons and spectres (radius 30) moved up it a step of 8 at a time
@@ -128,7 +128,8 @@ class SmallHoursPathTest : EventHandler
 		if (Slot()) View(mo, "from the hillside at the path's head, west down the steps", (790, 2380), 165, 25);
 		if (Slot()) View(mo, "the boulders and the weeds close, from the path's middle", (640, 2450), 60, 20);
 		if (Slot()) View(mo, "along the ravine from the west, the wreck and the path beyond", (-120, 2500), 2, 0);
-		if (Slot()) View(mo, "the ravine's east end from the knoll's edge, across", (560, 2700), 270, 25);
+		if (Slot()) View(mo, "the ravine's east end from the knoll's edge, across", (390, 2620), 330, 18);
+		if (Slot()) View(mo, "the low road's mouth close: what shows of the portal, packed with the fall, the heap", (650, 2540), 5, -8);
 		if (Slot()) { View(mo, "(the views done)", (470, 2540), 0, 0); mo.bInvisible = false; }
 		// --- the player up the path onto the hillside, and down it --------------------------------------------------
 		if (At())

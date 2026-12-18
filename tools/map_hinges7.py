@@ -517,7 +517,10 @@ def bridge_wreck():
 # pictures (map_return_hill.east_path(): eight ragged rises of 16 eastward up to the hillside, x 544..800, from the
 # bank's wall at y 2400 to 2464..2520, earth treads and worn rock; four boulders against the far bank, x 520..800,
 # with weeds round their feet; the steps laid by hand in STEPS_BOX, east_path_laid()), under the ravine's night
-# light. A second way between the ravine and the hillside, which PUZZLE counts as one place.
+# light. A second way between the ravine and the hillside, which PUZZLE counts as one place. With it (his second word,
+# "looks strange why it's just solid wall there even though later we have hole there") what is left of MAP28 THEN's low
+# road's mouth in the end wall north of the path's top step, packed with the fall, and a low heap before it
+# (map_return_hill.NOW_PORTAL, MOUTH_HEAP: the bank came down over the mouth, the path goes up over the slide).
 def east_path(first=None):
     """The path's features for the ravine's fit; with `first` (the fit's first sector), its steps laid in the hole."""
     import map_return_hill
@@ -823,7 +826,7 @@ things(ROCKETS, (-640, 2224))
 things(SPECTRE, (-400, 2500), (0, 2520), (656, 2532), angle=180)     # (the third at (700, 2500) until 2026-12-18: on the east path's edge)
 things(DEMON, (-600, 2540), (400, 2460), angle=180)
 things(IMP, (-900, 2520), (160, 2496), angle=0)                             # (the second at (100, 2560) until 2026-12-16: a post of the bridge's wreck stands there now)
-things(MEDIKIT, (768, 2540))                                                # (at (760, 2560) until 2026-12-18: a boulder lies there now)
+things(MEDIKIT, (712, 2536))                                                # (at (760, 2560) until 2026-12-18: a boulder lies there now)
 things(SHELLBOX, (-960, 2560))
 things(SPHERE, (-720, 2760))
 things(CELLS, (-700, 2640), (-740, 2640))
