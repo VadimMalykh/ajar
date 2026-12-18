@@ -697,8 +697,11 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - **Vadim, 2026-12-18: "secret exit is better, but could we put blue door in some other place at least?"** The
   secret night room's BLUE leans beside its own frame. The model's study (2026-12-18) says where else it can stand:
   never leaning loose; on a rack of its own, going into no frame but its own; as an ordinary 64 door at six places
-  AFTER. Claude's proposal: BLUE narrow on its rack on The Chasm's far platform AFTER. **His to choose; not built.**
-  "MAP27: BLUE somewhere else: the model's study", at the end.
+  AFTER. **Decided (Vadim, 2026-12-18): "Blue door as proposed. Add to plan, don't build now."** So, to build: BLUE
+  an ordinary 64 door (its brass frame 64 too) on a rack of its own on The Chasm's far platform AFTER, the rack taking
+  only BLUE, BLUE going into no frame but its own (reading B2os-CP). First the two open things: a scripted run over
+  the ledges with a door in hand, and how he learns where BLUE is. "MAP27: BLUE somewhere else: the model's study",
+  at the end.
 - **Vadim, 2026-12-11: "map27 - ok"**, asked of the mends of both play notes of 2026-12-08 and of the secret way's
   clues together. Taken as: the mends and the clues are seen and stand. He named none of the things below that are
   marked "still owed", "his to say" or "offered": they stay as they are, his to ask for.
@@ -65082,7 +65085,7 @@ another dress; 5 answers "together" best but is the only one that needs the engi
 this file's table of ideas whether a setting read through a window is used elsewhere, and where in the built level a window onto a later part is near enough to read a desk through (the gallery's
 windows, the gantry, the boxes).
 
-## MAP27: BLUE somewhere else: the model's study (task `map27-blue-model`, 2026-12-18; a worker on Opus for Claude on Fable; nothing built)
+## MAP27: BLUE somewhere else: the model's study (task `map27-blue-model`, 2026-12-18; a worker on Opus for Claude on Fable; the place decided by Vadim, nothing built)
 
 For Vadim's note of 2026-12-18 ("secret exit is better, but could we put blue door in some other place at least?").
 The model only: `tools/puzzle27v2.py` reading 19 (switches OWN_NARROW, OWN_64, GATE_LETS_OWN, G_NARROW, FD_FOUND_WAY and
@@ -65130,7 +65133,11 @@ tenant, and with BLUE in hand never reaches the secret room again).
 **In play** (each sound reading): everything up to the lever as now; then AFTER he walks to BLUE's rack, takes it,
 carries it through the hall, the burst wall, the found door's old self and the gate, and hangs it in its brass frame.
 
-**Claude's proposal (Fable; his to choose, nothing agreed).** B2os on **The Chasm's far platform AFTER**.
+**Decided (Vadim, 2026-12-18, to the proposal below and the question "on the far platform, or in the cave, or leave
+BLUE where it is?"): "Blue door as proposed. Add to plan, don't build now."** The proposal stands as the design to
+build, in a later session; the cave stays the fallback only if the ledges cannot be walked with a door in hand.
+
+**Claude's proposal (Fable).** B2os on **The Chasm's far platform AFTER**.
 - BLUE is an ordinary Ajar door, 64 wide, and its brass frame an ordinary night room's: "our usual way-out" in size as
   well. It goes through the found door's doorway and the gate as a 64 door does, so nothing is let through against
   the level's own "too wide" (the wide readings need the gate to make an exception for one door).
