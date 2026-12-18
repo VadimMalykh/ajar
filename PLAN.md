@@ -1235,7 +1235,8 @@ version, not the map. Owed**, each struck by the task that builds it:
   design: "MAP30: the theatre and the hotel AFTER, as designed", both at the end. Task `map30-places`, in three
   stages: the ground and the ways, the ruin's look, the fights. Struck when all three are built. Stage 1 (the ground
   and the ways) built, task `map30-places`, 2026-12-18 ("Stage 1 as built", after the design); not played by him.
-  Owed: stage 2 (the ruin's look, the roof hole over the pit), stage 3 (the company, the supplies, the frame rate).
+  Stage 2 (the ruin's look, the roof holes, the mounds, the cacodemons' pocket) built, the same task, 2026-12-18
+  ("Stage 2 as built"); not played by him. Owed: stage 3 (the company, the supplies, the frame rate).
 - **BEFORE's building site** with the cell seen being built.
 - **The street really taken back** when he steps onto the gallery: it is heard only (three walls), since the breach
   shuts behind him.
@@ -65074,3 +65075,194 @@ the player stands on a sector tagged 3990 on its floor (not in the air over it);
 - Sound is stopped in the tunnels: nothing of the places hears the street and the reverse (MODE=23). Inside, the
   theatre hears itself (the stalls' shot wakes the foyer), the hotel does not hear the theatre.
 - The leak's regions and the flood know nothing of the places; nobody of the places belongs to a line.
+
+### Stage 2 as built (task `map30-places`, 2026-12-18; a worker on Opus)
+
+The ruin's look, as the design above, AFTER only. The code: `tools/ruin30.py` (new: the ruin's ground, the names by
+place, the lights, Doom's lights, a line hook), called from `places30.theatre_source()` and `hotel_source()` (on the
+copies of MAP03 and MAP02, before they are lifted: stage 1's `heap()` is gone, the mound takes its place) and from
+`places30.build()` once both are lifted (`ruin30.dress`); `tools/gfx_places30.py` (new: the pictures), last in
+`gfx.make_all`. MAP30's PrecacheTextures (src/mapinfo.txt) has the 24 IWAD names the places now show. Mode 24 has 21
+more views (31..51, below). MAP30: 3731 sectors after stage 1, 3876 now (+145); lines 11519, 11962; things 592,
+595 (Doom's lights: 4 added, 5 of the places' own lamps changed to Doom's; stage 1's candelabrum on the stage's corner
+went with the roof).
+
+**The theatre** (MAP03's coordinates). *Its own* east of the break: the stage, the wings, the flies, the green room,
+the corridor, the dressing rooms and the star's, the room under the stage, the pit, the front stalls, the circle's east
+part, the bridge's stub. *Doom's* west of it: the back stalls, the gods, the circle's and the bridge's west parts, the
+side aisle and the way into the foyer, and everything north of the house (y > 1088: the foyer, the bar, the cloakroom,
+the office, the circle's stairs). The break on the floor: `ruin30.BREAK_T`, x 392..452 along y -96..1088 (the stalls'
+aisle between the seats x 368..448, the circle x 320..480 and the bridge cut along it: their floors and ceilings take
+the side's names). On the walls: x 384..512 on the circle's back wall (y 1088, AJ30TZB) and the wall over the bridge
+(y -96, AJ30TZD): Doom's MARBLE1, the aged wall broken off over it, brick in a band behind its edge. The tiers' fronts
+(the circle's at y 896, the gods' at x 0, the bridge's at y 0) and their railings stand whole across it, aged on both
+sides: left standing, with the seats; so do the box office counter, the bar's counter and its cloths.
+- *Doom's names and why*: the house's walls MARBLE1 (Doom's marble halls: the theatre's damask walls become Doom's
+  green marble, the same height of wall, the same rooms); the gods' back wall (x -448) REDWALL (the red, once, where
+  the eye ends looking from the stage); the foyer's, the cloakroom's, the office's and the stairs' walls and the
+  uppers over their doorways GSTONE1 (the marble's grey-green stone kin, plainer for the plainer rooms); the bar
+  SP_HOT1 (red marble, the second and last red). Floors: the stalls' carpet and the boards west of the break FLOOR7_2
+  (the green marble floor, MARBLE1's own), the foyer DEM1_6, the runner FLAT5_3 (Doom's red carpet), the runner's
+  lamps TLITE6_5, ceilings DEM1_5, the lamps TLITE6_6. The torn doors' jambs DOORTRAK (Doom's door track).
+- *Own, aged*: every wall picture of MAP03's in the places, and the flats (below).
+
+**The hotel** (MAP02's). *Its own* east of the break: the lobby (and the balcony), the hall east of it, rooms 101 and
+102, the east halves of 103 and 104. *Doom's* west of it: the hall's west part, the west halves of 103 and 104 with
+their baths, 105, 106, the dining room, the kitchen. The break on the floor: `F_HALL` in the hall (x -752..-722), `F_ROOM`
+through rooms 103 and 104 (x -686..-658; their doorways, x -704..-640, own). On the walls: the hall's (y 288 and 160)
+at x -768..-704 (AJ30QZN, AJ30QZS: PANEL7 behind) and the two rooms' back walls (y 560, -112) at x -704..-640
+(AJ30QYN, AJ30QYS: PANEL9 behind).
+- *Doom's names and why*: the hall's and the lobby-kind walls PANEL7 (Doom's wood panelling: the hotel's papered
+  walls become Doom's wood, the same rooms), the dining room PANEL8 (its own panel, a bigger room), the rooms PANEL9,
+  the baths PANEL6, the tubs' sides GRAY1, the kitchen WOODMET1 (its own walls and Doom's: the kitchen is all Doom's);
+  floors FLAT5_2 (the hall; the dining room FLAT5_1), the runner FLAT5_3, the rooms' carpet FLAT5_5, the baths
+  FLOOR0_3, the kitchen FLOOR0_1; ceilings CEIL1_1 (wood), the lamps TLITE6_6; the dining room's broken roof WOOD12.
+- *Left standing on both sides*: the room numbers 101..106 on small brass plates (32 by 16) beside each doorway, on
+  the hall's wall east of it (x+160..x+224 of each room; AJ30QD1..QD6): on the aged paper east of the break (101..104),
+  on Doom's PANEL7 west of it (105, 106); MAP02 has no numbers on its doors. The beds, the tables, the seats, the
+  steel counter, the pillows, aged.
+
+**The pictures** (`gfx_places30.py`, every one from MAP03's or MAP02's own; 65 files, 16 TEXTURES composites):
+- Walls, 512 wide (laid by place, column = the wall's coordinate mod 512): AJ30TA, TB, TD (the house's walls), TFA,
+  TFB, TFC (the tiers' fronts), TXW, TXD, TXS, TXG (backstage), AJ30QL, QM, QH, QW (the lobby, the balcony, the hall,
+  the rooms); 256 wide: AJ30TXU, TXL (under the stage, the flies), AJ30QT (the baths' tiles). Each: the colours
+  dulled, dust, damp run down from the top with its tide line, soot, the plaster fallen to coursed brick in ragged
+  patches, a few long cracks, the dado chipped.
+- AJ30TK the curtain on the stage's walls: faded, five tears, its lower part torn to rags with the dark behind them.
+  AJ30TXM, TXN the dressing tables' mirrors: every bulb dead, one cracked, one broken out to its backing board. AJ30TRL
+  the railings: the gilt dark, balusters gone, a length broken out.
+- The lobby's things on the aged wall, where they hang (no plaster falls there): AJ30QY the key rack (seven keys in
+  ten gone), AJ30QZ the clock stopped at 11.45, its glass cracked, AJ30QP1 and AJ30QP5 the two pictures askew, their
+  glass cracked, the gilt dark.
+- Composites: AJ30TZB, TZD and AJ30QZN, QZS, QYN, QYS (the breaks); AJ30QD1..QD6 (the numbers); the tunnels' mouths:
+  AJ30TMG (the green room's wall broken ragged round tunnel 1's mouth over STONE2), AJ30QMF (the lobby's round the
+  front doors' opening, over STONE2), AJ30TMF and AJ30QMK (Doom's GSTONE1 in the foyer and WOODMET1 in the kitchen,
+  their edge broken ragged and the wall's thickness in shade round the mouth). AJ30QMD (a middle texture on the front
+  doors' line): what is left of the doors' frame, a board still nailed high on the left jamb and hanging across, two
+  short ends on the right.
+- Flats: AJ30TS (the seats' velvet worn to the weave, torn to the stuffing), TW (the stage's front), TBD (its boards
+  warped, split, a few gone; 256), TM, TR (the carpet, the runner), TC (the ceiling stained, its laths showing), TL (the
+  runner's lamps dead), TXF; AJ30QF (the chequered floor dulled, tiles cracked and gone to the bed), QR (the runner
+  worn to its threads), QC, QB, QQ, QS, QN (cloths and pillows yellowed), QK (the steel rusted). The old hall's
+  AJ30HC and AJ30HL (MAP01's ceiling and lamp, aged) serve the backstage's and the hotel's own ceilings.
+- The rubble: AJ30TU (its top) and AJ30TV (its face): brick, plaster, damask, gilt, slate, timber in dust. The blocks:
+  AJ30TKW (a piece of the house's wall on its side: damask, the gilt rail, the cream panel, brick at its broken ends),
+  AJ30TKR (a piece of the roof: slates, boarding, joists in section, laths, the ceiling's plaster and gilt moulding),
+  AJ30TKT and AJ30TKS (their tops: broken brick; slates). AJ30TE the roof's broken edge round the hole (an upper, 64).
+  The texture sheets: every new picture at 2x, `/tmp/doomer-scratch/ajar/map30-places/c3/final/sheet_pictures.png` and `sheet_composites.png` (scratch, gone with the task).
+
+**The theatre's hole and mound** (`ruin30.BOX_T`, x 880..1216, y 0..416, laid again in 7 bands of `G_T` by the 18
+rows of `Y_T`; and the bridge's fallen part x 880..1152, y -96..0 in 5 pieces):
+- *The way up*: three treads at 16, 32 and 48 (x from about 944, 1024 and 1090; each 64 deep and more at every row),
+  each on a lane 128 and more wide (y 144..288, 120..264, 144..288; lanes overlap by 120: a demon goes from one onto
+  the next), the stage at 64 the fourth step; beside each lane pieces 8 higher (south: 24, 40, 56) and lower (north:
+  8, 24, 40), then the crest rising south to the fallen wall (28..60, the bridge's fallen part 72..116) and the spill
+  falling north into the pit (4, 20, -16). Rises on the way 16; the aisle by the seats x 880..944 (64) at 0 and free.
+- *Fallen blocks* (sectors with the blocks' sides and tops): the roof's (x about 1090..1162, y 0..48, at 120) at the
+  crest's south end, a piece of the house's wall at 64 north of the second tread (y 288..336), a piece of it at 160 on
+  the bridge's fallen part (x 990..1050). Stage 1's candelabrum at (1176, 24) went with the roof.
+- *The hole*: the sky (F_SKY1, ceiling 512) over bands 1..5 from y 0 to about 340 and over the bridge's fallen part:
+  about x 908..1200, y -96..340, ragged; the roof's broken edge AJ30TE on every edge between the sky and the roof (448).
+- *The south wall's broken top* (`WALL_TOP`): a strip x 880..1152, y -112..-96, its pieces' tops their floors (the sky
+  over them): 448 at both ends, down in steps of 6..26 to 344..360 over x 968..1088 (120 wide); the house's face of
+  it is AJ3H1A's aged twin laid from 448, its pocket face STONE2.
+- *The pocket* (`POCKET`): x 896..1136, y -416..-112 (240 by 304; abs x -1664..-1424, y -11424..-11120), floor 336
+  (above the bridge's 288), the sky at 512, STONE2, rubble on its floor, light 184. Nobody comes there on foot (no line
+  of it is lower than 344 on the house's side). The fliers' way: over the gap x 968..1088, 152 and more high (360 to
+  512), into the hole, which is open to the house. From the wings (y 640..896, eye 105) the line to the gap's top
+  (360 at y -96) climbs 0.35 a unit: over the pocket it passes 365 at its edge and higher on: a cacodemon (56) on
+  its floor stays under it.
+
+**The dining room's hole and mound** (`BOX_D`, x -1920..-1408, y -64..344, in 32 wide columns): the mound of Doom's
+rubble (FLOOR6_2, SP_ROCK1, as the old hall's) against the south wall, x -1872..-1472: its crest 48 (32 at its ends)
+at the wall, 24, 12, a spill of 8 to y 0..40; the table x -1728..-1600, y 40..104 stands at 28. The hole (the sky at
+192, the roof 128, its edge WOOD12): x -1872..-1472 over the mound, narrowing to x -1776..-1568 at y 104..250. The way
+from the hall (x -1408, y 160..288) to the kitchen's door (x -1696..-1632, y 512) is the room's north part, at 0, and
+its west end (x -1920..-1840, all of y) at 0: a mancubus stands and turns there.
+
+**Light** (`ruin30.T_LIGHT`, `H_LIGHT`; the pieces of the holes their own): the theatre's hole 192, its edge 180,
+the mound's roofed pieces 156, the stage by it 150; the stage 132, the pit and the stalls 128, the circle 124, the
+bridge 120, the gods 116, the foyer 120, the bar 116, the cloakroom and the office 104; backstage dim: the green
+room 112, the corridor 104, the dressing rooms 100, 92, the star's 108, under the stage 100, the flies 112; the pocket
+184. The hotel: the lobby 128 (its balcony 124), the hall 112, 101 112, 102 120, **103 96** (the darkest), 104 116,
+105 108, 106 104, the dining room 136 (its hole 176, the mound's roofed edge 150), the kitchen 130. No tint. Doom's
+own lights (the IWAD's things, against walls, where nobody walks through them; `T_THINGS`, `H_THINGS`): red torches
+(46) in the gods (x -424, two) and in the stalls' two west corners (MAP03's own lamps there become them), short red
+torches (57) in three of the foyer's corners (its candelabra become them) and the bar's north east corner; a
+candelabrum (35) in the kitchen (the dining room's two north corners have MAP02's already).
+
+**Tests** (all on one package, a plain full build of `7583790`; build 978 s (16 min 18 s); package `ajar.pk3` 94197958 bytes (main 90093946), `ajar-classic.pk3` 650082, identical to main's):
+- The build: "MAP30: solvable in 6 door actions, 813 states, 0 stuck" (unchanged).
+- MAP30 MODE=1 34 checks, 0 failed; MODE=2 twice, each 40 and 68 (the walk), 0 failed; MODE=23 35, 0 failed (the way
+  up the mound and the demon led up and down it, the hotel's ways); MODE=3 24, MODE=5 64, MODE=10 49, MODE=21 25, 0
+  failed each. LOOP MODE=1 69, MODE=2 51, MODE=12 13, 0 failed each.
+- MODE=24: 54 views (stage 1's 31, 0..30, and 31..53: 31, 32 the hole from the stage and the stalls; 33..36 the
+  break, north and south, from both sides; 37 the mound close; 38 the curtain; 39 the back of the house; 40 the box
+  office; 41, 42 the dining room's hole and its west end; 43..46 the plates 101..106; 47 the hall's break from Doom's
+  side; 48 room 103's break; 49, 50 the lobby (desk, rack, clock; the pictures); 51 in the pocket; 52, 53 the old cell
+  through frame 111). MODE=25 with `+vid_preferbackend 2` (GLES): stage 1's 8 views and 52, 53. Every picture read;
+  no unknown texture in the log.
+- mapcheck MAP30 "3876 sectors, 595 things, 99 monsters, 0 secret sectors, 12 problems": stage 1's 11 and one SLOT
+  (below). thingcheck 0 problems. bandcheck MAP30 "407 steps, 96 lintels" (stage 1: 421, 121): 69 findings not
+  stage 1's, 108 of its gone; the new ones are stage 1's own under the new names (AJ30QW, QH, QL, QT, TA: MAP02's and
+  MAP03's walls; AJTRIM's lintels over the rooms' doorways) and 22 steps of the rubble's face AJ30TV on the mound's
+  edges (a heap's faces, not courses).
+- `portalcheck MAP30 --shown`: the same 9 portals as stage 1; RED's far side 261 names the same three sectors (id
+  3262: 1806, 1832, 1805 at 547, 615, 716). Views 52 and 53 (the old cell, x 6020 and 6236, 34 from the frame, at
+  about 72 degrees from its normal, both ways) show RED's leaf in frame 111 and, past it, a grey brick wall, a tiled
+  ceiling with its lamps and a grey floor; GL and GLES draw the same; nothing foreign (no wall or flat out of place).
+  The three sectors are not seen in them.
+- pkgdiff against main's (`09e8f99`): `ajar.pk3` 6554 and 6619 entries, 6549 identical, 5 differ (`maps/MAP30.wad`,
+  `mapinfo.txt` (MAP30's PrecacheTextures alone, and stage 1's line), `textures.txt`, `zscript/map30.zs`,
+  `zscript/map30test.zs`), 65 only in this one (the new pictures); LOOP.wad and every other map identical;
+  `ajar-classic.pk3` 15 entries, identical.
+
+**Departures and why**:
+- *The tiers' fronts are not broken at the break*: laid as composites, the circle's front and the bridge's showed a
+  strip of marble 128 wide between two aged fronts. They stand whole (left standing, as the seats); the break shows on
+  the walls over and under them and on the floors.
+- *Doom's walls round two mouths* (the foyer's GSTONE1, the kitchen's WOODMET1): the IWAD's pixels are not drawn
+  from (the build has no IWAD), so their composites are the IWAD's wall with the break's edge and the wall's thickness
+  in shade over it; the tunnel's STONE2 shows through the opening, not round it. The green room's and the lobby's
+  (own walls) are broken over STONE2 as the brief.
+- *No loose pieces on the floor round the mound*: a piece is a sector, and the aisle is kept clear; the spill's
+  pieces into the pit (4..24) and the blocks stand for them.
+- *Kept as MAP03 and MAP02 drew them*: the stage's black ceiling (AJ3XC), the game's own jambs east of the breaks
+  (AJTRIM), the windows (AJWIN), MAP03's notice boards (AJNB00, AJNB01), the booth's bolt (AJBOLT), the grate, the
+  sinks, and the faces only seen through MAP02's windows (AJ2AW, AJ2U1 outside).
+
+**What is weak**:
+- *The break on the walls is seen in two places only* (the circle's back wall and the wall over the bridge, x
+  384..512) and the house is dim there (120..128): from the stalls it reads on the floors and the ceilings (the carpet
+  to FLOOR7_2, the ceiling to DEM1_5) more than on the walls; the tiers' fronts carry no break (above). Views 33..36.
+- *The mound from the aisle* (view 37) shows its treads' faces as ledges of brick: from the stage and the stalls (13,
+  14, 31, 32) it reads as a heap; close by, three terraces.
+- *Doom's mouths in the foyer and the kitchen* are the IWAD's wall with a drawn edge over it (above): the edge is
+  ours, the wall Doom's: the break goes by whole blocks (GSTONE1) and whole panels (WOODMET1), the hole's depth a
+  dark shade, blocky where the own walls' breaks are ragged.
+- *Rooms 103 and backstage are dark* by the design's numbers (96; 92..112): the dressing rooms' mirrors and dead bulbs
+  (AJ30TXM, TXN) are hard to see in them (views 9, 10, 48).
+- *mapcheck: one new item*, a SLOT at abs (-1680, -11104..-11064), floor 72: MAP03's (880..912, -96..-56), the corner
+  between the bridge's broken end and the first piece of its fallen part; on no way (the way up is y 120..288), a
+  nook in the rubble.
+- *Fresh surfaces left as MAP03 and MAP02 drew them* (above, "Kept"): AJ2D1 and AJ2K11/K14 (the lowers of doorways with
+  equal floors, never drawn), AJWIN, AJNB00/01, AJBOLT, AJGRATE, AJSINK, AJTRIMF, AJFLOOR, AJPIT, AJ3DXB, AJ3XC.
+- *Not played*; GLES seen only in the 10 views of mode 25 (the tunnels, the joints, frame 111).
+
+**For stage 3**:
+- *Where monsters stand*: the stage x 1216..1792, y 0..640 at 64 (free: big ones, a mancubus); the mound's lanes (y
+  120..288, treads 64 deep: demons, imps); the pit's north part x 1024..1152, y 416..896 (-24, -48); the room under the
+  stage; the stalls' aisles between the seat rows (80 wide, x 368..448 and the like) and the cross aisle y 416..480;
+  the back stalls west of x 320 (the side aisle); the gods (scenery at 224: snipers, out of reach). The hotel: the
+  lobby east of the desk, the hall (128 wide), the rooms, the dining room's north part and its west end (x
+  -1920..-1840, a mancubus), the kitchen.
+- *The pocket* (MAP03's x 896..1136, y -416..-112, floor 336, the sky at 512): three cacodemons fit (radius 31); their
+  way into the house over the wall's gap x 968..1088 (top 344..360) and down through the hole (about x 908..1200, y
+  -96..340). Openings: the gap 120 wide and 152 high; the hole at least 290 by 400.
+- *The mound's boxes*: `BOX_T` x 880..1216, y 0..416 and the bridge's fallen part x 880..1152, y -96..0 (floors
+  -48..160); the dining room's `BOX_D` x -1920..-1408, y -64..344 (the mound y -64..40, floors up to 48).
+- *Changed from stage 1's free spots*: the aisle by the seats is x 880..944 for all of y 0..416 (stage 1's y
+  64..352); the heap's box (944..1152, 64..352) is the mound (above). New things against walls: torches at MAP03's
+  (-424, 152), (-424, 744), a short torch at (1000, 1656), a candelabrum at MAP02's (-1432, 824); MAP03's lamps at
+  (24, 24), (24, 872), (-616, 1048), (216, 1048), (-616, 1656) are Doom's torches now (the same spots). The lobby east of the desk, the hall's carpet
+  and the kitchen's north part (x -1700..-1600) are still free.
