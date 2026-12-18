@@ -367,6 +367,21 @@ class Map30Places : EventHandler
 	int savedAt;                // (the tests)
 	Array<int> stage;
 	static Map30Places Get() { return Map30Places(EventHandler.Find("Map30Places")); }
+	// Which of the two places p is in (MAP30's own coordinates): 1 the theatre (with tunnels 1 and 2), 2 the hotel (with
+	// tunnel 3), 0 neither. Their company (stage 3, places30.COMPANY_T, COMPANY_H) belongs to no line and
+	// to no region: these are plain monsters of the level, told only by where they stand (the tests take them out with
+	// the town's companies, map30test.zs). Nothing else of the level stands west of x 0 AFTER.
+	const T_X = -2560;          // MAP03's (0, 0) here (places30.THEATRE AFTER)
+	const T_Y = -11008;
+	const H_X = -3136;          // MAP02's (places30.HOTEL AFTER)
+	const H_Y = -9280;
+	clearscope static int InPlaces(Vector2 p)
+	{
+		if (p.x >= 0 || p.y > -8000 || p.y < -11600) return 0;
+		Vector2 q = p - (H_X, H_Y);                     // the hotel: the rooms' block west of the lobby, and the lobby
+		if ((q.x >= -2000 && q.x < -96 && q.y >= -128 && q.y <= 1300) || (q.x >= -96 && q.x <= 560 && q.y >= 0 && q.y <= 600)) return 2;
+		return 1;
+	}
 	override void WorldLoaded(WorldEvent e)
 	{
 		if (!(level.mapname ~== "MAP30")) return;

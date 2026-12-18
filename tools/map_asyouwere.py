@@ -1572,6 +1572,7 @@ def company():
 
 
 company()
+places30.company(m, t.after.P)          # the theatre's and the hotel's AFTER (after the town's: its thinning as it was)
 
 # =================================================================================================================
 # THEN AS MAP29 LEAVES IT (task map30-then29, 2026-12-16; PLAN.md, "Handed over (2026-12-14)", stage 4, and "Stage 4 as

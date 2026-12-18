@@ -277,3 +277,96 @@ def build(m, P):
     m.line((STUBS_X, y1), (STUBS_X, y2), blocking=True, blockeverything=True, blocksight=True, blocksound=True,
            dontdraw=True)
     return out
+
+
+# =================================================================================================================
+# THE COMPANY AND THE SUPPLIES (stage 3; PLAN.md, "MAP30: the theatre and the hotel AFTER, as designed" and its "Stage 3
+# as built"). Plain monsters of the level: no thing id, no line, no region of the leak (map30.zs Map30Places.InPlaces
+# tells the places' things by where they stand, for the tests). Not deaf but the hotel's six nests (UDMF ambush: they
+# wake by sight alone, as he passes their torn doorways). Thinned on skills 1 and 2 by kind, as the town's (no skill=:
+# udmf._skills); made after the town's company (map_asyouwere calls company() after its own), so that the town's
+# thinning stays as it was. Supplies: plain pick-ups, the same on every skill.
+# (kind, x, y, angle, deaf): the places' own coordinates (MAP03's for the theatre, MAP02's for the hotel)
+# =================================================================================================================
+ZOMBIE, SERGEANT, IMP, DEMON, SPECTRE, CG, KNIGHT, REVENANT, CACO, MANCUBUS = 3004, 9, 3001, 3002, 58, 65, 69, 66, 3005, 67
+DEAF, AWAKE = True, False
+EAST, NORTH, SOUTH = 0, 90, 270
+# the theatre: backstage nobody; the house about 35, all asleep until he is seen or heard, facing the stage
+COMPANY_T = [
+    ("stalls", [(DEMON, 912, 150, EAST, AWAKE), (DEMON, 912, 270, EAST, AWAKE), (DEMON, 912, 380, EAST, AWAKE),   # by the
+                (DEMON, 800, 32, EAST, AWAKE), (DEMON, 680, 32, EAST, AWAKE), (DEMON, 792, 448, EAST, AWAKE),     # mound
+                (IMP, 408, 200, EAST, AWAKE), (IMP, 408, 680, EAST, AWAKE), (IMP, 536, 300, EAST, AWAKE),
+                (IMP, 536, 760, EAST, AWAKE), (IMP, 664, 150, EAST, AWAKE), (IMP, 664, 600, EAST, AWAKE),
+                (IMP, 240, 448, EAST, AWAKE), (IMP, 160, 260, EAST, AWAKE),
+                (SERGEANT, 600, 448, EAST, AWAKE), (SERGEANT, 280, 760, EAST, AWAKE), (SERGEANT, 472, 864, EAST, AWAKE),
+                (SERGEANT, 560, 32, EAST, AWAKE)]),
+    ("pit", [(KNIGHT, 1104, 500, EAST, AWAKE), (KNIGHT, 1104, 780, EAST, AWAKE)]),            # by the baron's bones
+    ("circle", [(IMP, 420, 932, SOUTH, AWAKE), (IMP, 620, 936, SOUTH, AWAKE), (IMP, 820, 932, SOUTH, AWAKE),
+                (IMP, 1000, 940, SOUTH, AWAKE), (CG, 520, 936, SOUTH, AWAKE), (CG, 900, 936, SOUTH, AWAKE)]),
+    ("gods", [(REVENANT, -40, 260, EAST, AWAKE), (REVENANT, -40, 640, EAST, AWAKE), (MANCUBUS, -100, 448, EAST, AWAKE)]),
+    ("bridge", [(IMP, 300, -48, EAST, AWAKE), (IMP, 550, -48, EAST, AWAKE), (IMP, 780, -48, EAST, AWAKE)]),
+    ("pocket", [(CACO, 960, -330, NORTH, AWAKE), (CACO, 1072, -330, NORTH, AWAKE), (CACO, 1016, -200, NORTH, AWAKE)]),
+]
+# the hotel: the lobby awake to a shot; each guest room a nest, deaf, out of sight of the hall's east end and in
+# sight of its own torn doorway; the dining room awake; the kitchen nobody
+COMPANY_H = [
+    ("lobby", [(IMP, 400, 90, EAST, AWAKE), (IMP, 420, 330, EAST, AWAKE), (IMP, 160, 250, EAST, AWAKE),
+               (SERGEANT, 22, 426, EAST, AWAKE),                                   # behind the desk (at its west end)
+               (CG, 120, 512, SOUTH, AWAKE), (CG, 400, 512, SOUTH, AWAKE)]),           # the balcony (112)
+    ("101", [(SERGEANT, -200, 440, SOUTH, DEAF), (SERGEANT, -260, 480, SOUTH, DEAF)]),
+    ("102", [(IMP, -210, 20, NORTH, DEAF), (IMP, -270, -20, NORTH, DEAF), (IMP, -220, -70, NORTH, DEAF)]),
+    ("103", [(SPECTRE, -650, 420, SOUTH, DEAF), (SPECTRE, -730, 490, SOUTH, DEAF)]),      # the dark room
+    ("104", [(REVENANT, -680, 20, NORTH, DEAF)]),                                       # RED's room in MAP02
+    ("105", [(KNIGHT, -1110, 430, SOUTH, DEAF), (IMP, -1180, 480, SOUTH, DEAF), (IMP, -1070, 350, SOUTH, DEAF)]),  # the suite
+    ("106", [(CG, -1110, 20, NORTH, DEAF), (CG, -1170, 60, NORTH, DEAF)]),
+    ("dining", [(MANCUBUS, -1860, 400, EAST, AWAKE), (IMP, -1560, 450, EAST, AWAKE), (IMP, -1760, 260, EAST, AWAKE)]),
+]
+SHELLS, SHELL_BOX, CLIP, AMMO_BOX, ROCKET, ROCKET_BOX = 2008, 2049, 2007, 2048, 2010, 2046
+LAUNCHER, STIM, MEDIKIT, GREEN, BONUS_ARMOUR = 2003, 2011, 2012, 2018, 2015
+# (kind, x, y, place): on tables and floors where they are seen from the doorways
+SUPPLIES_T = [
+    # backstage, before the house: what the house needs (revenants, knights, a mancubus, cacodemons at range)
+    (SHELL_BOX, 2200, 944, "green room"), (MEDIKIT, 2290, 944, "green room"), (GREEN, 2250, 1100, "green room"),
+    (SHELLS, 1250, 1344, "dressing room 1"), (SHELLS, 1310, 1344, "dressing room 1"), (MEDIKIT, 1200, 1150, "dressing room 1"),
+    (AMMO_BOX, 1600, 1344, "dressing room 2"), (STIM, 1660, 1344, "dressing room 2"),
+    (LAUNCHER, 1920, 1344, "the star's"), (ROCKET_BOX, 1990, 1344, "the star's"), (ROCKET, 1816, 1180, "the star's"),
+    (ROCKET, 1816, 1220, "the star's"), (MEDIKIT, 1880, 1300, "the star's"),
+    # the house: on the stage's back and in the pit, so that he must move to resupply
+    (ROCKET_BOX, 1760, 320, "the stage's back"), (SHELL_BOX, 1760, 200, "the stage's back"),
+    (STIM, 1760, 440, "the stage's back"), (STIM, 1760, 490, "the stage's back"),
+    (ROCKET_BOX, 1104, 640, "the pit"), (SHELL_BOX, 1104, 860, "the pit"), (STIM, 1080, 440, "the pit"),
+    (STIM, 1128, 440, "the pit"),
+]
+SUPPLIES_H = [
+    # each nest's room pays for itself, in the room or its bath
+    (SHELLS, -128, 470, "101"), (STIM, -430, 480, "101"),
+    (SHELLS, -128, -20, "102"), (CLIP, -300, 100, "102"),
+    (SHELLS, -576, 450, "103"), (SHELLS, -576, 500, "103"), (STIM, -880, 470, "103"),
+    (ROCKET, -576, 10, "104"), (ROCKET, -576, -30, "104"), (SHELLS, -760, 100, "104"), (STIM, -880, -30, "104"),
+    (SHELLS, -1000, 430, "105"), (SHELLS, -1000, 480, "105"), (CLIP, -1200, 330, "105"),
+    (MEDIKIT, -1328, 536, "105"),                                   # in the bath, on the tub: where MAP02 hid key 3
+    (ROCKET_BOX, -1024, -20, "106"),
+    # the kitchen, before the flood (quiet): health and a little more
+    (MEDIKIT, -1900, 640, "kitchen"), (MEDIKIT, -1900, 700, "kitchen"), (SHELL_BOX, -1900, 770, "kitchen"),
+    (AMMO_BOX, -1500, 600, "kitchen"),
+    (BONUS_ARMOUR, -1600, 800, "kitchen"), (BONUS_ARMOUR, -1570, 800, "kitchen"), (BONUS_ARMOUR, -1540, 800, "kitchen"),
+    (BONUS_ARMOUR, -1510, 800, "kitchen"), (BONUS_ARMOUR, -1480, 800, "kitchen"),
+]
+COMPANY_THINGS = []         # (index in m.things, "T" or "H", place): for the reckoning (budget.reckon) and the notes
+SUPPLY_THINGS = []
+
+
+def company(m, P):
+    """The places' company and supplies on MAP30 (P: NOW's coordinates to AFTER's, as build's)."""
+    tx, ty = P(THEATRE)
+    hx, hy = P(HOTEL)
+    for where, (ox, oy), table, supplies in (("T", (tx, ty), COMPANY_T, SUPPLIES_T), ("H", (hx, hy), COMPANY_H, SUPPLIES_H)):
+        for place, spots in table:
+            for kind, x, y, angle, deaf in spots:
+                COMPANY_THINGS.append((len(m.things), where, place))
+                k = dict(ambush=True) if deaf else {}
+                m.thing(x + ox, y + oy, kind, angle=angle, **k)
+        for kind, x, y, place in supplies:
+            SUPPLY_THINGS.append((len(m.things), where, place))
+            m.thing(x + ox, y + oy, kind)
+    assert not any(m.things[i].get("id") for i, *_ in COMPANY_THINGS)
