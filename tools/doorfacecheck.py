@@ -10,11 +10,17 @@ so `doorfacecheck.py build/ajar.pk3 build/ajar-classic.pk3 all` checks the class
 
 A leaf is a sector that is a door, found from the map alone:
   - shut at the start (floor = ceiling), or the target of a door special (Door_Open, Door_Raise, Door_LockedRaise and
-    the like: by its tag, or the line's back sector), or the target of a 3D floor (Sector_Set3dFloor) that roofs a
-    passage (MAP28's cave door: its faces the lines' upper textures, flag 16), or a sector with a tag whose face shows
-    a picture that is a leaf elsewhere in the package (a door that stands open at the start and is shut by a script);
-  - and a passage: the lines it shares with rooms lie on one straight line, or on two parallel ones, so that it
-    is a piece of a wall between rooms (a block standing free in a room shows four faces and is not a door).
+    the like: by its tag, or the line's back sector), or the target of a 3D floor (Sector_Set3dFloor) whose control
+    sector has a tag (something moves it: MAP28's cave door, its faces the lines' upper textures, flag 16; the square's
+    plates and piers, slabs nothing moves, are no leaves), or a sector open at the start with a tag that only passages
+    carry (not a zone's tag: END's and MAP34's cages) whose face shows a picture that is a leaf elsewhere in the
+    package (a door that stands open at the start and is shut by a script);
+  - and a passage: the lines it shares with rooms lie on one straight line, or on two parallel ones (a 3D floor's
+    leaf: its reveals beside open ground aside), no deeper than DEEP, so that it is a piece of a wall between rooms
+    (a block standing free in a room shows four faces and is not a door).
+A face whose picture is wall in its own map (the middle of a one-sided line there: a secret panel laid as the wall
+round it, a way walled up) is a leaf only if that picture is a leaf's elsewhere; a face whose picture carries on
+from the wall beside it on the same line is no leaf at all (-v lists both as "wall").
 Its faces: each of those straight runs, as the room beyond sees it (the room side's upper texture, which shows over
 the leaf when shut; where the leaf's floor stands over the room's, its lower one too). The pieces of one run that a
 neighbouring room's lines cut apart count as one face where their offsets carry on; where they do not, the picture
