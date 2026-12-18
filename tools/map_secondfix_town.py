@@ -295,7 +295,12 @@ def build(M):
             assert u % 64 == 0 and lo <= cur <= u and u + 64 <= hi, (a, b, u)
             if cur < u:
                 wall(at(cur), at(u), tex)
-            wall(at(u), at(u + 64), t)
+            # a bay's own picture (a back door, a yard gate) is one 64 picture on its 64: laid as one (whole=), so that
+            # a piece of it cut by something else (a lamp's pool in the lane) shows its own part of it. Until
+            # 2026-12-18 each piece began the picture again: MAP30 THEN by day, L1's yard gate AJ29LX (x 1560, NOW y
+            # -2304..-2240, cut by the bulkhead's pools at -2248 and -2280) showed its blue leaf's left edge twice
+            # (Vadim: "what's this? I mean that blue stripes"). (The aligned pictures are laid by their place already.)
+            wall(at(u), at(u + 64), t, **({} if t in m.align else dict(whole=(at(u), at(u + 64)))))
             cur = u + 64
         if cur < hi:
             wall(at(cur), at(hi), tex)

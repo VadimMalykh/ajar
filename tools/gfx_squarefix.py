@@ -16,6 +16,10 @@ canopy's underside at 144, a lower top-pegged there):
                     plates bolted
   textures/AJQPP    the same forty years on: the paint flaked to rust, rust run from the head plate and the bolts, the
                     foot rusted through and splashed with dirt, moss on the base plate
+The depot's porch's posts on the lane (square22.porch_posts, task notes-porch-30, 2026-12-18: one under each outer
+corner of the DEPOT porch, from the lane's ground to the porch's underside at 128):
+  textures/AJQPD0, AJQPD   the same post by day and forty years on, drawn for its 128 (8 by 128), its columns turned
+                           round by 4: laid by its place in the world, every face of the posts starting at 4 (mod 8)
 
 The depot's bus gate NOW (map_dayreturn DGATE: the opening in the wall under the fence, opened THEN and left so for
 forty years; its leaf sunk to 16 over the lane, three steps of 16 behind it up to the yard's 48). THEN stays the trim's
@@ -288,21 +292,26 @@ def leaf_top():
 
 IRON = (70, 74, 82)                                     # the depot's iron: the canopy's edge's grey (AJTRIM)
 POST_W, POST_H = 8, 96
+PORCH_POST_H = 128                                      # the depot's porch's posts (square22.PORCH_POST_H)
+PORCH_POST_PHASE = 4                                    # ... laid by world position: a face's start at 4 (mod 8)
 
 
-def post(now):
+def post(now, h=POST_H, phase=0):
     """A face of a post under YELLOW's canopy, 8 by 96 (row 0 under the canopy at 144, the foot at the yard's ground):
     a square steel post in the canopy's grey, lit along its left edge, shaded along its right; its head plate under
     the canopy and its base plate on the ground, each bolted. NOW forty years on: the paint flaked to rust in patches,
     rust run down from the head plate and from the bolts, the foot rusted through, dirt splashed up it, moss at the
-    base plate."""
-    rnd = random.Random(2971 if now else 2970)
-    im = Img(POST_W, POST_H, IRON)
+    base plate. `h`: the same post drawn for another height (the depot's porch's, 128: square22.PORCH_POST_H), not
+    stretched: its plates, its foot's rust and dirt the same size, its run of rust as long. `phase`: the picture's
+    columns turned round by so many, for a face laid by its place in the world (udmf align) whose start lies at that
+    column (square22.porch_posts: a post that a map's grid cuts shows each piece's own part of it)."""
+    rnd = random.Random((2971 if now else 2970) + (0 if h == 96 else 10 * h))
+    im = Img(POST_W, h, IRON)
     im.noise(3, 2972)
-    for y in range(POST_H):                                                  # the box section: lit left, shaded right
+    for y in range(h):                                                       # the box section: lit left, shaded right
         for x, f in ((0, 1.3), (1, 1.12), (6, 0.82), (7, 0.62)):
             im.set(x, y, shade(im.px[y * POST_W + x][:3], f))
-    for y0, y1 in ((0, 4), (POST_H - 5, POST_H)):                           # the head plate, the base plate
+    for y0, y1 in ((0, 4), (h - 5, h)):                                     # the head plate, the base plate
         im.rect(0, y0, POST_W, y1, shade(IRON, 0.92))
         im.rect(0, y0, POST_W, y0 + 1, shade(IRON, 1.24))
         im.rect(0, y1 - 1, POST_W, y1, shade(IRON, 0.5))
@@ -311,8 +320,8 @@ def post(now):
             im.set(x, y0 + 2, shade(IRON, 0.5))
     if now:
         for _ in range(7):                                                   # the paint flaked to rust in patches
-            x, y, h = rnd.randrange(POST_W), rnd.randrange(6, POST_H - 8), rnd.randrange(2, 7)
-            for k in range(h):
+            x, y, ph = rnd.randrange(POST_W), rnd.randrange(6, h - 8), rnd.randrange(2, 7)
+            for k in range(ph):
                 for dx in range(rnd.randrange(1, 4)):
                     if 0 <= x + dx < POST_W:
                         blend(im, x + dx, y + k, RUST if (dx + k) % 3 else RUST_DARK, 0.8)
@@ -320,8 +329,8 @@ def post(now):
             n = rnd.randrange(12, 40)
             for k in range(n):
                 blend(im, x, 4 + k, RUST, 0.55 * (1 - k / n))
-        for y in range(POST_H - 22, POST_H):                                 # the foot rusted, dirt splashed up it
-            f = (y - (POST_H - 22)) / 22
+        for y in range(h - 22, h):                                           # the foot rusted, dirt splashed up it
+            f = (y - (h - 22)) / 22
             for x in range(POST_W):
                 if rnd.random() < 0.25 + 0.6 * f:
                     blend(im, x, y, RUST_DARK if rnd.random() < 0.4 else RUST, 0.35 + 0.5 * f)
@@ -330,10 +339,14 @@ def post(now):
         for x in range(POST_W):                                              # moss on the base plate, in tufts
             if rnd.random() < 0.45:
                 for k in range(rnd.randrange(1, 4)):
-                    blend(im, x, POST_H - 5 - k, MOSS if k else MOSS_DARK, 0.7)
+                    blend(im, x, h - 5 - k, MOSS if k else MOSS_DARK, 0.7)
     else:
         for x in (2, 5):                                                     # THEN: new paint, a little dust at the foot
-            blend(im, x, POST_H - 6, DIRT, 0.25)
+            blend(im, x, h - 6, DIRT, 0.25)
+    if phase:
+        for y in range(h):
+            row = im.px[y * POST_W:(y + 1) * POST_W]
+            im.px[y * POST_W:(y + 1) * POST_W] = row[-phase:] + row[:-phase]
     return im
 
 
@@ -349,3 +362,5 @@ def make(out):
     out["flats/AJ22GKN.png"] = leaf_top().png()
     out["textures/AJQPP0.png"] = post(False).png()
     out["textures/AJQPP.png"] = post(True).png()
+    out["textures/AJQPD0.png"] = post(False, PORCH_POST_H, PORCH_POST_PHASE).png()
+    out["textures/AJQPD.png"] = post(True, PORCH_POST_H, PORCH_POST_PHASE).png()
