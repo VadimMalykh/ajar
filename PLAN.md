@@ -65333,7 +65333,9 @@ build of the worktree):
   of the empty cell, the figure walking in, RED taken, carried, hung, the figure in the doorway and in the hall, the
   doorway empty, the fade, the cell again, the main menu over the run.
 - MAP30's end, unchanged: LOOP 1 walkDone 69 checks, 0 failed (main's package: the same 69), the figure's going
-  unseen; MAP30 2 map30Done 30 and walkDone 68, 0 failed. (MAP30 2 ends in the title map, as the game does.)
+  unseen; MAP30 2 map30Done 30 and walkDone 68, 0 failed (on the task's first build, whose title.zs differed from
+  the last only in the test's log; MAP30 2 ends in the title map, as the game does). The title's runs, LOOP 1 and the
+  pictures on the last build of the last commit.
 - The title's demo/attract behaviour: not touched (no gameinfo, no demo lump); the title map stayed up for 310 s in
   the clock run, one load, its clock unbroken.
 
