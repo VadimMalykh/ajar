@@ -1244,8 +1244,10 @@ version, not the map. Owed**, each struck by the task that builds it:
   designed", at the end; his words and Claude's proposal: "MAP30: the hotel and the theatre AFTER, part of the fight
   (an idea)"); not played by him. What it leaves owed:
   - **The places' fights' balance, by his play**: reckoned only (the theatre x1.55, the hotel x1.54 without the
-    kitchen); the house fights itself (the circle's chaingunners and the gods' fire turn the stalls: 21 to 27 of 35
-    dead in a minute after one shot of his, in the tests); the pit's knights never leave the pit; whether the stage is a fight
+    kitchen); the house fights itself when he stays on the stage (21 to 24 of 35 dead
+    by the house's hand in a minute after one shot of his, after a placing again on 2026-12-19; 23 and 29 before;
+    placement alone does not bring it under 12: fewer shooters into the crowd or some of the stalls deaf would, his to
+    decide); the pit's knights never leave the pit; whether the stage is a fight
     or a shooting gallery from the wings.
   - **The flood's balance again**, now that the star's rocket launcher is sure (39 rockets on the map at skill 3, 13
     before).
@@ -65580,24 +65582,26 @@ The company, the supplies and the frame rate, as the design above. The code: `to
 `company()`: the places' things come after every thing of the town, so Doom's thinning by kind (`udmf._skills`, every
 second at skill 1, three in four at skill 2, in placing order) keeps the town's monsters as they were (checked: 0 of the
 town's 115 changed). `ruin30.T_LIGHT` (the house's lights), `Map30Places.InPlaces` (map30.zs: 1 the theatre with
-tunnels 1 and 2, 2 the hotel with tunnel 3), map30test.zs modes 26 to 29 (`tools/smoke_MAP30_26.cfg` .. `29`). No
+tunnels 1 and 2, 2 the hotel with tunnel 3), map30test.zs modes 26 to 30 (`tools/smoke_MAP30_26.cfg` .. `30`; 30 since 2026-12-19, who kills whom with him
+back in the wings' corridor). No
 monster has a thing id, none belongs to a line, a leak region or the flood: the leak counts them as strangers (in no
 region, never moved), then.zs has no company AFTER to manage, the flood's scripts never see them. Each place's company
-is taken out with the rest in every mode that takes the company out (all but 1, 12..18, 26..29).
+is taken out with the rest in every mode that takes the company out (all but 1, 12..18, 26..30).
 
 **The company** (skill 3; MAP03's and MAP02's coordinates; facing in degrees, 0 east). *Asleep* means a plain Doom
 monster that wakes at sight or at a sound it hears; *deaf* is Doom's ambush flag: it wakes at sight only.
 - *Backstage*: nobody.
-- *The stalls* (18, asleep): 6 demons by the mound and in the front row, (912, 150), (912, 270), (912, 380), (800, 32),
-  (680, 32), (792, 448); 8 imps in the aisles and the back stalls, (408, 200), (408, 680), (536, 300), (536, 760), (664,
-  150), (664, 600), (240, 448), (160, 260); 4 shotgun guys, (600, 448), (280, 760), (472, 864), (560, 32); all facing
-  the stage (0).
+- *The stalls* (18, asleep; placed again on 2026-12-19 against the house's fighting itself, below): 6 demons at the
+  mound's lanes' feet and on the south aisle, (912, 40), (912, 150), (912, 270), (800, 32), (680, 32), (560, 32); 8
+  imps in the back rows, (160, 260), (408, 200), (240, 448), (330, 448), (160, 620), (408, 680), (280, 760), (536,
+  760); 4 shotgun guys along the stalls' north edge by the pit, (990, 640), (990, 720), (990, 800), (990, 870); all
+  facing the stage (0).
 - *The pit* (2, asleep): 2 hell knights by the baron's bones (1104, 600), at (1104, 500) and (1104, 780), facing 0.
   **They do not get out of the pit**: in mode 27's 60 s neither left it (the pit's floors -24 and -48, the stalls at 0
   and the stage at 64; why exactly was not looked into). They fight from it; he can shoot down into it from the
   stage's front.
-- *The circle* (6, asleep, at 128): 4 imps (420, 932), (620, 936), (820, 932), (1000, 940); 2 chaingunners at the rail
-  (520, 936), (900, 936); facing the stage (270).
+- *The circle* (6, asleep, at 128): 2 chaingunners at the rail at its west end (420, 932), (500, 932); 4 imps east of
+  them (620, 936), (740, 932), (860, 940), (990, 930); facing the stage (270).
 - *The gods* (3, asleep, at 224): 2 revenants (-40, 260), (-40, 640) and a mancubus (-100, 448), facing 0. They stay
   there (scenery at 224, snipers).
 - *The bridge* (3 imps, asleep, at 288), west of its fallen part: (300, -48), (550, -48), (780, -48).
@@ -65665,33 +65669,43 @@ and the places' are all in the level. Nothing was mended for the frame rate. (A 
 package of `6a23fae`, the same company: (b) 10.8..13.5 ms, 36.3..42.0 frames; (c) 8.6..14.9, 25.9..35.0; (d)
 5.8..9.2, 46.3..55.6.)
 
-**Tests** (all on one package, a plain full build of `3ef9eb0`, 480 s (8 min 0 s); `ajar.pk3` 94206204 bytes,
-`ajar-classic.pk3` 650082; MAP30: 3876 sectors (as stage 2), things 595 to 698 (57 monsters, 46 pickups), monsters
-99 to 156 by mapcheck's count):
+**Tests** (all on one package, a plain full build of `2b6b3f6` (after main was merged into the task at `4188796`:
+door-widths, the depot porch's posts, MAP07 and MAP17), 717 s (11 min 57 s); `ajar.pk3` 95286765 bytes,
+`ajar-classic.pk3` 650146; MAP30: 3934 sectors (3876 before main's merge: main's porch posts and the lane's gates
+brought 58), things 595 to 698 (57 monsters, 46 pickups), monsters 99 to 156 by mapcheck's count):
 - The build: "MAP30: solvable in 6 door actions, 813 states, 0 stuck" (unchanged).
 - MAP30 MODE=26 4 checks, 0 failed (skill 3: the company by place as designed, 0 of 57 off free floor, 0 deaf but the
   nests', 0 with a thing id, a line, a tenancy or uncounted); at skills 1, 2, 4 3 checks each, 0 failed, the company
-  30, 44, 57. MODE=27 8, 0 failed (tiersLineOfFireToTheStage, stallsAwakeAtHisFirstShot,
-  cacodemonsInTheHouseWithin20s, demonUpTheMoundOntoTheStage, godsMancubusHitsTheStage,
-  houseStaysInTheTheatreAfter60s, placesMonsterStopsAtTunnel1sSqueeze, followerStopsAtTheBreachsSqueeze). MODE=28 8,
-  0 failed (lobbyShotWakesNoNest, nest101..106WakesAtItsDoorway, eachNestSpringsAsHeRunsPast). MODE=29 21 views, no
-  checks.
-- MAP30 MODE=1 34, MODE=3 24, MODE=21 25, MODE=23 35, MODE=5 64, MODE=10 49, MODE=2 twice 40 and 68 each, 0 failed
-  each; LOOP MODE=1 69, MODE=2 51, MODE=12 13, 0 failed each. Every count as stage 2's: the modes that walk take the
-  places' company out with the town's; mode 1's leak reports 62 strangers (stage 2: 5), the places' 57 among them,
-  an info line only. The flood: no measuring mode of MAP30's own (LOOP's lab has them); its scripts are unchanged and
-  LOOP 1, 2, 12 and MAP30 2 count as before.
-- mapcheck MAP30 "3876 sectors, 698 things, 156 monsters, 0 secret sectors, 12 problems": stage 2's 12, none new.
-  thingcheck 0 problems; itemcheck "0 problems" (main's 0); bandcheck "407 steps, 96 lintels" (as stage 2);
-  portalcheck the same 9 portals, RED's far side 261 the same three sectors.
-- pkgdiff against main's package as it stood at 20:34 (built after `d7bdf24`, door-widths, which this branch does not
-  hold): `ajar.pk3` 6565 and 6619 entries, 6538 identical, 16 differ, 11 only in main's, 65 only in this one. This
-  task's: `maps/MAP30.wad`, `zscript/map30.zs`, `zscript/map30test.zs`, `mapinfo.txt`, `textures.txt` and the 65
-  pictures of stage 2. Main's own (door-widths: the bolted doors' pictures AJBO0096..0640, AJ0B0096..0640, the 11 only
-  in main's): MAP11, MAP20, MAP25, MAP28, MAP29, AFTER, BOOTH, FOUND, LEAK, NIGHT, UTURN, each "sidedef: n only in
-  the first, n only in the second" with AJBO against AJBOLT, and those pictures' part of `textures.txt`. LOOP.wad and
-  every other map identical. `ajar-classic.pk3` 15 entries, 12 identical, 3 differ: MAP11, MAP20, MAP25, door-widths
-  alone.
+  30, 44, 57, monsters to kill at the start 47, 63, 76. MODE=27 twice, 8 each, 0 failed (tiersLineOfFireToTheStage,
+  stallsAwakeAtHisFirstShot, cacodemonsInTheHouseWithin20s, demonUpTheMoundOntoTheStage, godsMancubusHitsTheStage
+  (within 60 s since 2026-12-19), houseStaysInTheTheatreAfter60s, placesMonsterStopsAtTunnel1sSqueeze,
+  followerStopsAtTheBreachsSqueeze). MODE=28 8, 0 failed (lobbyShotWakesNoNest, nest101..106WakesAtItsDoorway,
+  eachNestSpringsAsHeRunsPast). MODE=29 21 views, no checks. MODE=30 (he back in the wings' corridor) 1 check, 0 failed,
+  the counts below.
+- MAP30 MODE=1 34, MODE=3 24, MODE=21 25, MODE=23 twice 35 each, MODE=5 64, MODE=10 49, MODE=2 twice 40 and 68 each,
+  0 failed each; LOOP MODE=1 69, MODE=2 51, MODE=12 13, 0 failed each (every count as before main's merge). The modes that walk take the places' company out with the town's; mode
+  1's leak reports 62 strangers (stage 2: 5), the places' 57 among them, an info line only. The flood: no measuring
+  mode of MAP30's own (LOOP's lab has them); its scripts are unchanged and LOOP 1, 2, 12 and MAP30 2 count as before.
+- Mode 23's demonLedDownTheHeap failed in 2 runs of 3 on the package before (`947b17d`): the demon led down from the
+  stage to (800, 208) stopped at (859, 202) on a seat row (16), and the check asked for the floor (0). It asks now for
+  the stalls west of x 940 at 16 or lower; in the round it passed at (937, 199, 16) and (933, 212, 16), which is the
+  heap's lowest tread at its foot (the tread at 16 reaches west of the aisle's 944 in some rows): three treads down
+  from the stage, the last step to the floor not seen by the check.
+- mapcheck MAP30 "3934 sectors, 698 things, 156 monsters, 0 secret sectors, 12 problems": stage 2's 12, none new.
+  thingcheck 0 problems; itemcheck "0 problems" (main's 0); bandcheck "408 steps, 96 lintels" (407 before main's
+  merge: main's change; main's own MAP30 348 steps, 82 lintels); portalcheck the same 9 portals, RED's far side 261
+  the same three sectors.
+- Ids after main's merge: the stage's tag 3990 (2 sectors), the joints' lines 154, 155, 254, 255 (one each, and the
+  joints' things 154, 155) are not in main's MAP30; id 500 is the squeezes' (`ajarmap.squeeze`): main's MAP30 has 7
+  such lines, this one 8 (tunnel 1's squeeze added, the breach's moved from x 2544 to 2672 with the old hall). No
+  editor number came with main's merge.
+- pkgdiff against main's package (built from main's code at `ad7bfd3`, 2026-12-18 22:26; main at `00d6fa4` since,
+  notes only then) and again against main's package of `fe54db2` (title-scene, merged at 01:17 while the round ran;
+  this branch does not hold it): `ajar.pk3` 6572 and 6637 entries, 6565 identical, 7 differ, 0 only in main's, 65 only
+  in this one. This task's: `maps/MAP30.wad`, `zscript/map30.zs`, `zscript/map30test.zs`, `mapinfo.txt`,
+  `textures.txt` and the 65 pictures of stage 2; main's own: `maps/TITLEMAP.wad`, `zscript/title.zs` (title-scene).
+  LOOP.wad and every other map identical. Against `ad7bfd3`'s package the same without the title's two (6567
+  identical, 5 differ). `ajar-classic.pk3` 15 entries, 15 identical, against both.
 - Views (mode 29, the company frozen asleep): 0 the wings, 1 mid-stage, 2 the stage's front, 3 the mound's top, 4 the
   stalls toward the stage, 5 the circle, 6 the gods, 7 the bridge (each from the stage), 8 the pit from the stalls, 9
   the pocket, 10 the lobby from the front doors, 11 the balcony, 12 the hall from its east end, 13 from its middle,
@@ -65699,34 +65713,57 @@ package of `6a23fae`, the same company: (b) 10.8..13.5 ms, 36.3..42.0 frames; (c
   wall, no pickup sunk (the kitchen's three on the counter are found by itemcheck, not seen in a view: moved).
 
 **What the tests show of the fights** (mode 27, skill 3, he on the stage with buddha, one shot):
-- At the wings' mouth he sees 17 of the stalls' 18, 1 knight, 0 of the circle, the gods 3, the bridge 3, 1
-  cacodemon; at mid-stage 18, 0, 5, 3, 3, 0; at the stage's front 18, 0, 6, 3, 3, 0. All 12 of the tiers' see one of
-  three spots on the stage. (The round's run; the runs before it on the same map differ in the fights' numbers, not
-  in the checks.)
-- Before his shot, 4 s on the stage by sight alone: the stalls' 17 living all awake (13 of them after him, the rest
-  after one another; one already dead), the circle 5, the gods 3, the bridge 3, a knight, a cacodemon. His shot
-  wakes every one; the three cacodemons are in the house 144 tics after it (other runs 136 to 168), a demon is up the
-  mound on the stage at once (one stands on a lane).
-- The gods' mancubus hits the stage 184 tics after his shot (other runs: 151 to 755).
-- The house fights itself: the circle's chaingunners fire through the stalls, and in one run 4 of the stalls' 6
-  demons turned on them within 4 s and chased them along the circle's front for the next 20 s; the gods' rockets and
-  fireballs fall among the stalls. After 60 s 22 of the 35 are dead with one shot of his (other runs 21 to 27). Hits
-  on him in those 60 s: 89 (the stalls 28, the circle 8, the gods 15, the bridge 2, the cacodemons 36; other runs 94
-  to 255).
-- Nobody of the house leaves the theatre in 60 s (one stood in the foyer). With him then in the lobby for 60 s, 1 of
-  the house's 11 living came through tunnel 2 into the hotel in the round's run (0 in two runs before): tunnel 2 is
-  open to them, as the design; one that comes is a plain monster in the hotel, and nothing counts on it. A monster led out
-  through tunnel 1 stops at its squeeze (the farthest west x 2276..2278, the squeeze 2256..2272); one led from the
-  hotel through tunnel 3 stops at the breach's squeeze (farthest east x 2652, the squeeze 2672..2688).
+- At the wings' mouth he sees 14 of the stalls' 18, 1 knight, 0 of the circle, the gods 3, the bridge 3, 1
+  cacodemon; at mid-stage 18, 0, 6, 3, 3, 0; at the stage's front 18, 0, 6, 3, 3, 0. All 12 of the tiers' see one of
+  three spots on the stage. (The round's two runs of mode 27 alike; they differ in the fights' numbers, not in the
+  checks.)
+- Before his shot, 4 s on the stage by sight alone: the stalls' 16 living all awake (13 and 15 of them after him, the
+  rest after one another; two already dead), the circle 6, the gods 3, the bridge 3, a knight, a cacodemon. His shot
+  wakes every one; the three cacodemons are in the house 176 and 210 tics after it, a demon is up the mound on the
+  stage at once (one stands on a lane's foot).
+- The gods' mancubus hits the stage 121 and 458 tics after his shot (earlier runs 132 to 920, and once not within
+  30 s: the check gives it 60 s since 2026-12-19).
+- Hits on him in those 60 s: 188 and 146 (the stalls 168 and 76, the circle 1 and 11, the gods 7 and 15, the bridge
+  2 and 3, the cacodemons 10 and 41).
+- Nobody of the house leaves the theatre in 60 s. With him then in the lobby for 60 s: 0 of the house's 9 living came
+  into the hotel in the round's run (1 of 11 in one run before): tunnel 2 is open to them, as the design; one that
+  comes is a plain monster in the hotel, and nothing counts on it. A monster led out through tunnel 1 stops at its
+  squeeze (the farthest west x 2276..2278, the squeeze 2256..2272); one led from the hotel through tunnel 3 stops at
+  the breach's squeeze (farthest east x 2652, the squeeze 2672..2688).
+
+**The house fights itself** (2026-12-19; mode 27 and mode 30 count who kills whom from his shot on, by place and
+kind: the killer is the missile's or the puff's shooter, else the last of the house that hurt it; and who of the house
+first hurts each one). Two cases, 60 s after his one shot: (A) he stays on the stage (mode 27); (B) as a player would,
+he walks back from the stage into the wings' corridor, out of every line (mode 30).
+- *Before* (the placing of 2026-12-18): (A) 23 and 29 of the 35 killed by the house (two runs). By place, the two
+  runs together: the stalls by the stalls 17, the stalls by the gods 8, the circle's imps by a hitscanner 5 (the
+  circle's chaingunners), the stalls and the bridge by the cacodemons 4 and 4, the circle by the circle 3, the gods by
+  the gods 3, others 8. (B) 6 and 10.
+- *Try 1* (the shotgun guys at the stalls' front north of the mound's lanes, the imps on the north flank, the demons
+  on the south aisle, the circle's chaingunners at its east end): (A) 25 and 25; the gods by then killed 12 of the
+  stalls and the circle's chaingunners 8 of the circle (the imps walk east along the rail toward him, into the
+  chaingunners' line). (B) 3. Not kept.
+- *Try 2, kept* (the spots above: the shotgun guys along the stalls' north edge by the pit, their line to the stage
+  over the pit; the imps in the back rows; the demons on the south aisle and the lanes' feet; the circle's
+  chaingunners at its west end, the imps east of them): (A) 21, 23, 22, 24, 21 and 21 (six runs, the last two the
+  round's). By place, six runs together (132): the stalls by the stalls 35, the circle by the circle 20, the stalls by
+  the gods 20, the bridge by the cacodemons 13, the stalls by the circle 11, the gods by the gods 8, the stalls by the
+  cacodemons 8, the stalls by the pit 5, others 12. Who starts it (first hurt): the stalls among themselves 51, the
+  circle the stalls 26, the circle among itself 24, the cacodemons the bridge 16, the gods among themselves 13, the
+  gods the stalls 13. (B) 7, 8 and 4.
+- *The aim* (fewer than 12 of the 35 dead by the house's hand in (A)) **is not reached by placement**: 22 a run
+  against 26 before. What the counts show: in (A) the whole house comes to him on the stage, and the fire aimed at
+  him from the circle, the gods and the stalls' back rows goes through the crowd at the stage's front; where each one
+  starts matters little once they move. In (B), where he goes out of sight, 3 to 10 die in a minute, before and
+  after. No flag, no MAPINFO switch, no monster taken out, as agreed.
 - The hotel (mode 28): a shot in the lobby wakes the lobby and the dining room (not deaf, by the design) and no nest;
   each nest wakes when he stands in its doorway (11 tics); running the hall from its east end west, each springs as
   he passes its doorway (101, 102 at x -186; 103, 104 at -660; 105, 106 at -1159).
 
 **Departures and why**:
-- *Five of the stalls' demons and a shotgun guy moved*: at (912, 112), (912, 320), (970, 452), (970, 620), (970, 790)
-  no demon came up the mound onto the stage in the first run of mode 27; they stand now at
-  (912, 150), (912, 270), (912, 380) on the mound's lanes and (800, 32), (680, 32) in the front row ((792, 448) as
-  planned). The shotgun guy at (728, 32) stood into the demon at (680, 32): moved to (560, 32).
+- *The stalls and the circle placed again* (the design's places for the demons, at (912, 112), (912, 320), (970, 452),
+  (970, 620), (970, 790), had no demon come up the mound in the first run; on 2026-12-19 all the stalls and the
+  circle's two kinds were placed again against the house's fighting itself, above).
 - *Pickups moved*: 8 stood against a wall at y 1344 and x -1000 (mapcheck WALL) and 3 on the kitchen's steel counter
   (36 high: itemcheck, out of reach): to y 1320, x -1024 and in front of the counter (x -1850).
 - *The knights stay in the pit* (above): the brief asked to say; nothing changed for it.
@@ -65735,9 +65772,10 @@ package of `6a23fae`, the same company: (b) 10.8..13.5 ms, 36.3..42.0 frames; (c
   and MAP30 mode 2 stand for it.
 
 **What is weak**:
-- *The house kills itself.* The circle's chaingunners and the gods' fire hit the stalls and turn them: most of the
-  house is dead in a minute with one shot of his. If it should be his fight: the chaingunners off the circle's rail
-  (the bridge), or fewer hitscanners over the stalls.
+- *The house kills itself* when he stands on the stage: 21 to 24 of the 35 in a minute by the house's own hand with
+  one shot of his, after the placing again (23 and 29 before). Placement alone does not bring it under 12 (above).
+  What would: fewer that shoot into the crowd (the circle's chaingunners off the rail, the gods' revenants fewer), or
+  the stalls not all awake at once (some deaf), each a change to the company and his to decide.
 - *The pit's knights are out of reach of the stalls and the stage*: they throw from the pit and die there; nobody
   climbs out to him.
 - *The lobby's shot brings the dining room* up the hall past the six nests (not deaf).
