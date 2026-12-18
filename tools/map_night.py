@@ -237,9 +237,10 @@ def gate(c):
     if c.now:
         c.room((1776, 192, 1792, 320), floor=0, ceil=128, wall=LA, ftex=FL, ctex=KL)
         return
-    c.room((1776, 192, 1792, 320), floor=0, ceil=0, wall="AJBOLT", ftex="AJTRIMF", ctex="AJTRIMF", light=c.light)
-    for x in (1776, 1792):
-        c.line((x, 192), (x, 320), special=130, args=(GATE_LOCKED,), playeruse=True, repeatspecial=True)
+    c.room((1776, 192, 1792, 320), floor=0, ceil=0, wall=ajarmap.bolt_face(128), ftex="AJTRIMF", ctex="AJTRIMF",
+           light=c.light)
+    for x in (1776, 1792):              # one leaf, 128 wide, even where the rooms beside cut its lines
+        c.line((x, 192), (x, 320), special=130, args=(GATE_LOCKED,), playeruse=True, repeatspecial=True, exact=True)
 
 
 t.both(gate)

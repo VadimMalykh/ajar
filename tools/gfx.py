@@ -1002,6 +1002,33 @@ class Pictures(dict):
               + (f" but those let stand in gfx.OVERRIDES: {', '.join(stood)}" if stood else ""))
 
 
+def bolt_leaf(rd, wall, T, w):
+    """The bolted door's steel leaf `w` wide (AJBOLT is the 64 one), as high as the room door `rd` (128 + T: the
+    leaf the lowest 96, the lintel over it, the wall `wall` above as far up as any room goes). The same steel, frame,
+    bands and rivets as the 64 one, laid out for the width: one leaf, never the 64 one begun again or cut. The 64
+    one is drawn on the room door, as it always was (the same bytes); a wider one on the wall and lintel alone."""
+    bd = Img(w, 128 + T)
+    if w == rd.w:
+        bd.px = [list(p) for p in rd.px]
+    else:
+        for y in range(128 + T):
+            for x in range(w):
+                bd.set(x, y, wall.px[(y % 128) * 128 + x % 128])
+        bd.rect(0, T + 28, w, T + 32, (96, 92, 88))                  # the lintel, as the room door's
+        bd.noise(5, 77)
+    steel = (132, 138, 148)
+    bd.rect(0, T + 32, w, T + 128, steel)
+    bd.frame(0, T + 32, w, T + 128, shade(steel, 0.5), 3)
+    n = max(3, round((w - 16) / 24) + 1)                             # rivets about 24 apart, 8 in from each edge
+    xs = [round(8 + (w - 16) * i / (n - 1)) for i in range(n)]
+    for y in (T + 44, T + 78, T + 112):
+        bd.rect(3, y, w - 3, y + 3, shade(steel, 0.7))
+        for x in xs:
+            bd.disc(x, y + 1, 2, (200, 204, 210))
+    bd.noise(5, 78)
+    return bd
+
+
 def make_all():
     """Returns {path inside pk3: png bytes}."""
     out = Pictures()
@@ -1080,17 +1107,11 @@ def make_all():
 
     # a door bolted on its other side (ajarmap.bolted): grey steel, no handle,
     # no plate. It opens by itself once you have come to the side it is bolted on.
-    bd = Img(64, 128 + T)
-    bd.px = [list(p) for p in rd.px]
+    # One leaf for each width a steel door's mouth has (ajarmap.BOLT_WIDTHS; the 64 one is AJBOLT)
+    import ajarmap
+    for w in ajarmap.BOLT_WIDTHS:
+        out[f"textures/{ajarmap.bolt_face(w)}.png"] = bolt_leaf(rd, wall, T, w).png()
     steel = (132, 138, 148)
-    bd.rect(0, T + 32, 64, T + 128, steel)
-    bd.frame(0, T + 32, 64, T + 128, shade(steel, 0.5), 3)
-    for y in (T + 44, T + 78, T + 112):
-        bd.rect(3, y, 61, y + 3, shade(steel, 0.7))
-        for x in (8, 32, 56):
-            bd.disc(x, y + 1, 2, (200, 204, 210))
-    bd.noise(5, 78)
-    out["textures/AJBOLT.png"] = bd.png()
     # a rolling shutter (ajarmap.shutter): steel slats and a pull at the foot
     sh = Img(64, 128 + T)
     sh.px = [list(p) for p in rd.px]
