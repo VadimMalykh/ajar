@@ -19,7 +19,7 @@ menu once at the start and moves the camera, if the map asks for that:
 A look's title map is a function returning (wad bytes, extra lines of its mapinfo block); look 1's is cell().
 """
 import ajarmap
-from ajarmap import RED, far_id
+from ajarmap import RED
 import map_hinges1
 from udmf import Map, rect
 
@@ -44,7 +44,11 @@ def closet(m, x, y):
 def cell():
     """Look 1, "The Cell": MAP01's cell, built by MAP01's own code (map_hinges1.cell, its RED_LEANS and
     CANDLES), the RED door leaning on its wall (the real AjarDoor, as MAP01 places it) and the empty frame
-    with its hinge plates. RED's far side (which the frame's portal names) is in the closet, out of view.
+    with its hinge plates. Behind the cell, out of every view while the frame is empty, MAP01's hall as MAP01
+    begins (map_hinges1.borrowed, as MAP30's end builds its true MAP01: no vault, no way out, no player start,
+    no RED of its own), with RED's far side in its west wall: the title's scene (src/zscript/title.zs,
+    AjarTitleScene) hangs RED in the frame, and through it the camera sees what the capsule's glass shows at
+    MAP30's end. The closet (the unseen player pawn) has no line of the game's in it.
     MAP01 leans RED a hand's breadth (16 units) from the frame, so no view has room for the menu between
     them: the camera stands in the west half of the cell, turned a little to the left of the north wall,
     so that RED is in the middle of the picture, the frame (with its hinge plates) on the right and the
@@ -53,8 +57,8 @@ def cell():
     """
     m = Map()
     map_hinges1.cell(m)
-    box = closet(m, 1024, 1024)
-    ajarmap.recess(m, (box[0], box[1] + 32), (box[0], box[1] + 96), (-1, 0), 0, far_id(RED), 101, far_colour=RED)
+    map_hinges1.borrowed(m, whole=False, candles=False)
+    closet(m, 1536, 1024)
     ajarmap.door(m, RED, map_hinges1.RED_LEANS["x"], map_hinges1.RED_LEANS["y"], angle=map_hinges1.RED_LEANS["angle"])
     for x, y in map_hinges1.CANDLES:
         m.thing(x, y, 34)                                    # candle

@@ -81,7 +81,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   wall, leaves I and II bolted to black frames, III to fit in the pit's, key 3 behind YELLOW a third lock on the
   night room's door. Proved: the bay 4 door actions, 69 states, nothing stuck; MAP12 with it 9 door actions as
   before, nothing stuck, nothing lost. The Trio now hangs beside a lift where black frames keep it off the car
-  (trio.zs, T5). Headless only (MODE 3: 63 checks; MODE 1's walk with the bay: 48). **MAP12 owes, of the bay:**
+  (trio.zs, T5). Headless only (MODE 3: 63 checks; MODE 1's walk with the bay: 48). **Played by him 2026-12-18** (Vadim: "Map 12, 14, 17 played", no note with it: taken as all right until he says, Claude's reading). **MAP12 owed, of the bay, before that:**
   his play (whether the two mounted leaves and the plates teach "a leaf opens onto the next that hangs" without
   more words; the ambush on key 3: three imps, a Hell knight 3 s later); MAP13's plate and chart, which may now
   say less (not changed). **To check later:** MAP12's MODE 2 (the store's hole on foot) fails on main's package
@@ -206,9 +206,12 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
     before it: what waits is his yes to MAP17 (the design above), then MAP20's design.
   - ~~**MAP17: the returns room**~~ **Built 2026-12-17** (Vadim, the same day, to the session's recommendation of the
     design's way 1, one special order needed for the way out: "Yes let's go as recommended"; "MAP17: the returns
-    room, as built", near the end; 19 door actions, nothing stuck, no solution without the blank). **Not played by
-    him.** His to judge: see MAP17, below.
-  - **Owed still: MAP20's** (a pipe of his own laying): its design first, to Vadim. Nothing designed, nothing built.
+    room, as built", near the end; 19 door actions, nothing stuck, no solution without the blank). Played by him 2026-12-18: see MAP17, below.
+  - **MAP20's** (a pipe of his own laying): **designed 2026-12-18 and put to him** ("The blank door in MAP20: the
+    filter house", at the end; a small model run; the task `map20-blank` is open with the model on its branch).
+    **Answered 2026-12-18** (Vadim: "map20 - yes, as suggested"): way 1, the key a lock on the machine hall's exit
+    door; the tower's mark stays 80, so a cut at the tank costs the megasphere (Claude's reading of "as suggested":
+    the design as written). Being built in the task `map20-blank` by a worker on Opus.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
   **Its lab is built** (2026-12-09, Vadim: "Ok, let's go with map09"; map HATCH, the door type, the solver's rule:
@@ -316,7 +319,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   the room itself.~~ **Built 2026-12-17** (Vadim, the same day, to the recommendation, three door actions and key 3 a
   second lock on the safe room: "Yes let's go as recommended"; "MAP14: the fitters' store with the Flip, as built", at
   the end, with what differs from the design: the cage stands straight across the aisle from the lever, behind bay 7).
-  **Not played by him.** His to judge: the squeeze in the canteen's west wall (small from the start, partly behind a
+  **Played by him 2026-12-18** (Vadim: "Map 12, 14, 17 played", no note with it: taken as all right until he says, Claude's reading).
+  Was his to judge: the squeeze in the canteen's west wall (small from the start, partly behind a
   table and a zombie), the goods hatches over the squat doorways, whether the corridor to the store is too bare, RED's
   new place by the canteen's wall (classic package only).
 
@@ -346,7 +350,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 ### MAP17 "Made to Order"
 
 - The returns room was built 2026-12-17 ("New doors in maps 8 to 13", the blank door used; "MAP17: the returns room, as
-  built", near the end). Nothing of it owed; **not played by him**. His to judge: whether he sees by the two lamps that
+  built", near the end). Nothing of it owed.
+  **Played by him 2026-12-18** (Vadim: "Map 12, 14, 17 played", no note with it: taken as all right until he says, Claude's reading).
+  Was his to judge: whether he sees by the two lamps that
   the shutter wants the bay's order and a returned one; whether the notes in the returns room say enough of what each
   chute is for; the four imps there; the megasphere for both returned orders.
 - "The line delivers" was built 2026-12-04 ("MAP17: the line delivers, as built (2026-12-04)", at the end): the
@@ -500,6 +506,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP24 "Left Hanging"
 
+- **Played by him 2026-12-18** (Vadim: "24, 25, 32 - played", to the list of the versions that waited for his play; no
+  note with it: taken as all right until he says, Claude's reading). The "not played" and "not seen" lines below
+  are from before that.
 - Not played by hand since the first door is found NOW (2026-12-04: GREEN NOW in 101 at the start, the two
   histories, the railed plot and its gate BEFORE, the brass door without a lock: "MAP24: the first door is found NOW
   and left BEFORE (built 2026-12-04)"), nor since a door is found in any pier, the string is moved by hand and the
@@ -518,6 +527,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP25 "Open Door Policy"
 
+- **Played by him 2026-12-18** (Vadim: "24, 25, 32 - played", to the list of the versions that waited for his play; no
+  note with it: taken as all right until he says, Claude's reading). The "not played" and "not seen" lines below
+  are from before that.
 - Not played by hand: the second version (2026-11-30), the theatre's rooms (2026-12-02), the half in after
   (2026-12-03), whose fight no test has fought (the tests hold the monsters still but for the horde's count), and
   the machine as the way AFTER in one step with the doors left hanging AFTER (2026-12-03, "MAP25: the machine is
@@ -1376,6 +1388,9 @@ figure goes, the capsule door's look, RED leaving his hands, sound through the m
 
 ### MAP32 "Double Shift"
 
+- **Played by him 2026-12-18** (Vadim: "24, 25, 32 - played", to the list of the versions that waited for his play; no
+  note with it: taken as all right until he says, Claude's reading). The "not played" and "not seen" lines below
+  are from before that.
 - ~~**C: the roof beams over room 3's hall and room 4's range** (marked optional). Was proposed to drop: kept (see "Decided").~~
   Built 2026-12-09 (task `map32-beams`): "MAP32: the roof beams (built 2026-12-09)", at the end. Room 4's are four
   at a pitch of 352, not about 280 (its side walls leave no even set nearer). **Not seen by Vadim.**
@@ -1663,9 +1678,12 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   worker of the institute?"). Early, on every player's way in the Institute NOW: a progress photograph of the
   building site, a small figure carrying a door ringed in red, under it in the lodge's hand NOT STAFF. WHO? Late,
   MAP24 BEFORE: a camera on a tripod on the site, whose shutter clicks when he hangs the first door in the pier.
-- **B, small: the title's scene** (his "Yes, good let's add it"). The title's cell, left alone for half a minute: a
+- **B, small: the title's scene** (his "Yes, good let's add it"; 2026-12-18, told what it is and what it takes: "ok, let's
+  take it also": being built in the task `title-scene`, first after 30 s, then again every two minutes, the session's
+  pick as told to him). The title's cell, left alone for half a minute: a
   marine walks into the picture, takes RED, hangs it, steps out through it, and the picture goes back to the empty
-  cell. It is the scene the capsule's glass shows at the end. The game begins as it does now.
+  cell. It is the scene the capsule's glass shows at the end. The game begins as it does now. **Built 2026-12-19**:
+  "The title's scene, as built" (at the end of this file).
 - **B: the room on its side** (his "Sounds great", "Yes, let's add too"). The Tilted door of the first day's table,
   as a place: a room he knows, entered turned a quarter, its floor a wall. **A lab first**, with one room of ours and
   one of id's ("Especially if we could do this with some Doom room (map26-27), but with our own room would be great
@@ -1752,11 +1770,13 @@ One item at a time, each a task of its own, struck above when it is merged.
    frames. This replaces 11's "first the maps (his to say)". Not chosen by that word, since the session put two
    ways to him and no pick: MAP34's rig once it is over (the wall shut behind him, or a drop behind it); chosen the
    same day: the wall shut behind him (Owed, MAP34). The Flip in MAP14 and the blank door in MAP17 (in place of MAP10
-   and MAP18) built 2026-12-17; next the blank door in MAP20, its design to him first.
+   and MAP18) built 2026-12-17; next the blank door in MAP20, its design to him first (designed and put to him 2026-12-18: "The blank door in
+   MAP20: the filter house", at the end; answered the same day, "yes, as suggested": being built).
 14. Added 2026-12-12 (Vadim: "All that agreed please add into plan"): the five of "Surprises: unexpected moments
    through the game", above. Claude's order, not asked of him: the title's scene and the photograph first (small,
    no play of any map changes); a design of "the other one in the town" to him; the lab of the room on its side;
-   the far side once its map is agreed. No place among 1 to 13 yet.
+   the far side once its map is agreed. No place among 1 to 13 yet. The title's scene: built 2026-12-19 ("The
+   title's scene, as built", at the end of this file).
 
 ## Pitch
 
@@ -65178,6 +65198,175 @@ build, in a later session; the cave stays the fallback only if the ledges cannot
 The study's commands: `pypy3 tools/puzzle27.py study A1go B2os-CP ...` (names as the table's, the place after a
 dash: W, ST, HL, XA, XB, NR, CV, CC, CP, GH, PK, FR, SR), in the build's container under the 3 GB cap.
 
+
+## The blank door in MAP20: the filter house (a design, 2026-12-18, Claude on Fable; for Vadim to read, nothing built)
+
+**Vadim**, 2026-12-18, to the session's "what is next by our plan" and its recommendation: "Ok, let's go with map20 as
+recommended." This is the design the plan asks to be put to him first ("New doors in maps 8 to 13", the blank door
+used: MAP17's is built, MAP20's was owed). **Everything in it is Claude's.** A small model was run before it was
+written (below).
+
+### What was found first: a blank loose in MAP20 loses the level
+
+A blank is cut at any empty plain frame, for good, and that frame takes no door again. Every frame of the waterworks
+is needed by BLUE, GREEN or a leaf of the Pair at some step (102 for the ledge, 113 for E2, 121 and 113 for the float,
+131 and 133 for the lock, 109, 107 and 108 for the wheel). One careless cut and the level is lost. So, as in MAP08,
+MAP17 and MAP29, the blank lives in **a part sealed for doors**, with frames of its own. What MAP20 can give that part
+and no other level can: **water passes where no door does.**
+
+### The filter house
+
+- **Where.** Off the lower yard (the fourth stage, after the feed tank's float has raised the yard gate, so that
+  BLUE, GREEN and the Pair are all known). The ground south of the yard and east of the boiler house (about x
+  4384..5184, y 0..832) looks free in the generator: the build's first check. A steel plate FILTER HOUSE in the yard's
+  south wall, a window beside it, and the way in **a squeeze**: he goes in, no door goes in or out.
+- **The intake (W), one water on both sides of the wall.** In the yard, at the foot of the house's wall, a sunk
+  chamber with **frame 161** at its floor (96 under the yard). Under a grating in the wall it is one basin with the
+  well inside the house. Found dry. BLUE hung in 161 fills it to the kerb (96 over the sill, the number he knows);
+  GREEN hung there empties it. From the yard he sees through the window the well inside rise and fall with it.
+- **In the house**, the BLANK door on a fitters' trestle, and three plain frames, each at a floor:
+  - **162** in the well W (the intake's inner end);
+  - **163** in the clear-water tank F, which is **found full**, 64 deep and to its brim. In its floor a cell behind
+    a pressure door (the cooling hall's device: the door opens once the water is under 16 at its sill), a pane in
+    the cell's wall, and in the cell **the key**;
+  - **164** in the wash-water tower G, found dry, 112 deep. A float in it with its mark 80 over the floor (the feed
+    tank's device): held there 2 s, it opens a cabinet in the house for good (the level's best find: a megasphere,
+    a first number).
+  Each tank has steps out at any level, and a staff gauge with the mark painted on it.
+- **What the blank does there.** Cut at one of the three frames and hung in another, it is a pipe between those two
+  basins. Hung between the well and a tank it carries on whatever hangs in 161 outside: with GREEN there it is a drain
+  of his own laying, with BLUE a main.
+- **The key** wants F drained: GREEN in 161, the blank between 162 and 163 (cut at either). Three door actions.
+- **The cabinet** wants G at 80: BLUE in 161, the blank between 162 and 164 (cut at either). The well gives 96 over
+  a sill, so the tower comes to 96.
+- **The cut is the choice** (the blank's own lesson, as in MAP17: the end that is cut stays, the other moves):
+  - **cut at 162, the intake**: the blank hangs in the tank or in the tower by turns. Both, five door actions (BLUE in
+    161, the cut, hung in 164; GREEN in 161; hung in 163).
+  - **cut at 164, the tower**: the cabinet as easily (hung in 162 with BLUE outside). The key by buckets: hung in 163
+    the tank runs into the dry tower until they stand level, hung in 162 with GREEN outside the tower runs out, and the
+    second time round the tank is under 16. Both, six door actions and more waiting.
+  - **cut at 163, the tank**: the key at once, **the cabinet never**. The tank is 64 deep, so its water never stands
+    more than 64 over any sill, and the tower's mark is 80. It is the level's first lesson (the height over the sill
+    is what a door carries) turned against the careless cut, and he can read it before he cuts: the gauge in the tank
+    ends at 64, the tower's mark is painted at 80.
+- **No cut loses the key**, and nothing in the house is for good but the cut: every level can be had again with
+  BLUE or GREEN outside.
+
+### What the key is for: two ways, his to choose
+
+1. **On the way out (Claude's pick; as MAP17's special order, MAP14's key 3 and MAP12's).** The key is a lock on the
+   machine hall's Doom exit door, the last door before the night room. MAP20 has no key yet; the cell with the key is
+   seen through the house's window from the yard the first time he crosses it. Then the blank is needed for the way
+   out, and a cut at the tank costs the megasphere and nothing else.
+2. **Prizes only.** The exit door as it is; the cell holds a second find in place of the key.
+
+### The model (2026-12-18; `tools/model20_filter.py` on the branch `map20-blank`, not in the build)
+
+The level's own rule of flow (the measure's `Flow`: K 1000, 6 times onto a dry sill, a full basin spills), three basins
+and the two far sides, a search over what hangs in 161 (nothing, BLUE, GREEN), the cut and where the blank hangs,
+each move run to rest. Water levels are numbers, so the search does not end by itself: it was stopped at 2,764 states
+and at 6,506, and "nothing lost" was then checked another way, by a fixed recipe run from every state seen.
+
+- The key: 3 door actions cut at 162 or 163, 5 cut at 164. The cabinet: 3 cut at 162 or 164, never cut at 163 (the
+  tower's highest there: 56 to 58 over its floor, the mark 80). Both: 5 cut at 162, 6 cut at 164.
+- From each of 2,760 states with a cut made, the key was got by the recipe (GREEN in 161 and the blank to the other
+  end; cut at 164, the bucket rounds); from each with the cut at 162 or 164, the cabinet too. None failed.
+- Without the blank nothing in the house moves (no door comes in). Without BLUE: no cabinet. Without GREEN the key is
+  still got when the well and the tower together hold the tank's water (the smaller tanks tried: by bucket rounds);
+  with the first sizes (the tank 122,880 in plan, the tower 184,320, the well 60,000) it is not. Which of the two is
+  wanted is the build's: Claude's pick is that GREEN is needed.
+- Waits: 3 to 25 s with the smaller tanks (65,536, 98,304 and 49,152), which is the level's band (5 to 25 s); the
+  tower from BLUE is the long one.
+
+What the model does not say, and the build has to: that water.zs links a cut blank's two frames (its `Links()` knows
+a colour door's far side, the Pair and the clocked door: a blank's is one case more); that blank.zs, which refuses a
+blank beside a lift, times, a thief or a nailer, takes MAP20 as it is (its lodgers walk frames: the house's are to be
+kept from them, MAP08's `SealedPlace`); that the well and the yard's chamber are one basin through the wall (one
+tag, as a basin's sectors are, or a FOLLOW basin as the left-handed bath); the measure's four facts with the house in
+them (every frame by a dive of at most 260: the deepest here 112; every basin left with empty hands at any level; 161
+is a frame of the lower yard, so facts 3 and 8 take it as any other); the uncut blank, once taken from the trestle,
+leaves his hands only by the cut, as in MAP08 and MAP17.
+
+### Asked of him
+
+Way 1 or way 2; and whether a cut at the tank may cost the megasphere for good, as MAP17's cut at a chute costs its
+cabinet (the other answer: a tower mark of 60, which every cut reaches, and then the cut costs only time).
+
+## The title's scene, as built (task `title-scene`, 2026-12-19; a worker on Opus for Claude on Fable)
+
+As agreed ("### 4. The title's scene" and "B, small: the title's scene" in "Surprises"): the title (look 1, the cell)
+left alone for half a minute plays MAP30's end's scene in MAP01's cell, seen from the title's camera, then goes back
+to the empty cell. The game's beginning is untouched (New Game, MAP01, the cell); no map of play changed.
+
+**What plays and when.** 30 s after the title map starts, then 120 s after each run's end (a run is 9.9 s), for as
+long as the title is up. A run: the marine (loop.zs's LoopFigure, the player's own sprites and colours) stands on
+MAP01's start spot, which is behind the camera, and walks to RED: it comes into the picture from the bottom right
+edge, walking away from the eye; it takes RED (the take sound; RED carried upright at its left side, loop.zs's
+LoopPack), carries it to the frame, hangs it (the set sound; the leaf stands open at a jamb as any hung door), pauses,
+and walks out through it into MAP01's hall, which is seen through the doorway; past the left jamb it is out of sight
+and is removed only when the camera has not seen it for 32 of its walk and it has walked the end's 368. The doorway
+stays open on the hall a second, the picture fades to black (20 tics), RED is taken out of the frame and leans again
+where and as it leant, and the picture fades in (25 tics) on the cell as it was. The steps, spots, pace (4 a tic), the
+pauses and the sounds are the end's (`AjarLoop.SceneTick`), its constants read from AjarLoop.
+- *Two changes from the end, both of the camera.* The end turns the figure south once it is 234 into the hall, which
+  takes it out of the capsule's sight; the title's camera looks the other way through the doorway (toward the hall's
+  south wall), so the turn is to the north. And the end leaves RED hung until he walks out of the capsule; the title
+  fades to black for the picture to go back.
+- *While RED is carried the cell is grey*: RED's red glow goes with the door (AjarDoor.Hide, the game's own rule, the
+  same in MAP01 and at the end), and comes back when it is hung.
+
+**Built.** `src/zscript/title.zs`: AjarTitleScene (an object of AjarTitleHandler, ticked by its WorldTick; the fade
+drawn by its RenderOverlay, under the menu). `tools/map_title.py` cell(): MAP01's hall behind the cell, as MAP30's
+end builds its true MAP01 (`map_hinges1.borrowed(whole=False, candles=False)`: the hall, pit, ledge and gallery with
+MAP01's company, doors and things; no vault, way out, start, RED or VIOLET of its own), so that RED's far side (201)
+is in the hall's west wall; the closet (the unseen player pawn) moved to (1536, 1024) and has no line of the game's
+in it any more (RED's far side was in it: through a hung RED the camera would have seen the closet and the pawn).
+Nothing is seen of the hall while the frame is empty. loop.zs, ajar.zs and looks 2 and 3 are unchanged (the scene
+plays only where RED leans in MAP01's cell with the frame empty: look 2's RED hangs in a frame, look 3 has no RED).
+
+**The two things to try, as found in the engine.**
+1. The title map runs under the menu: `level.maptime` goes on, actors move and WorldTick runs with the main menu open
+   (menuactive 1, gamestate 7, GS_TITLELEVEL) and under the submenus (OptionMenu; the load menu, the quit message):
+   GZDoom pauses for a menu only in GS_LEVEL. The camera's sway goes on and was left as it is (3 units in 40 s: it
+   spoils nothing).
+2. "Left alone": the title map's own clock, and a key pressed in the menu is seen cheaply. AjarTitleHandler.UiTick
+   compares the menu and its selected item with the last tic's; a change (the cursor moved, a menu opened or shut,
+   Esc) sends a network event (`ajartitle_touched`), and a run due within 30 s is put off to 30 s from then. A run
+   already playing is not stopped. Keys that change nothing on screen are not seen. (The console's `netevent` is
+   refused on a title map; the event sent by the ui is not.)
+
+**Checked** (tools/title_smoke.sh: GZDoom from a cold start, the title as the game starts it, headless; on a real
+build of the worktree):
+- three runs (title_scene_clock.cfg, nothing pressed): begun at tic 1050 (30.0 s), 5595 and 10140, each 120.0 s after
+  the last run's end, each 9.9 s; before and after each run the cell identical to the first look (RED at (48, -1258,
+  0) facing 270, scale 1, shown, leaning, args 201,1,0,0,0; frame 101 empty, its line shut, solid, AJFRAME; RED's far
+  side 201 shut, solid; 0 figures, 0 packs; actors 40, thinkers 40 every time: nothing accumulates); the figure gone
+  unseen each time (last seen through the doorway at 180, 192, 192 of its walk, gone at 368; seen in the hall 35, 38,
+  38 tics). 12 checks, all pass.
+- keys (title_scene_menu.cfg): Options at tic 606 put the first run off to 1656, Main menu at 901 to 1951, where it
+  began; the run went on under the options menu; `map MAP01` (what New Game does) at step 8 of the run, the figure in
+  the doorway: in MAP01 then no LoopFigure, no LoopPack, RED at (48, -1258), MAP01's six doors where MAP01 puts them,
+  no title camera. The load menu and the quit message over a run (title_scene_loadquit.cfg): both drawn, the run goes
+  on, `quit` quits.
+- what is seen (title_scene_shots.cfg, GLES, MAP01's company kept in the hall): through the hung RED, MAP01's hall,
+  its south wall with a candelabra niche and a picture of a door, the runner (no hidden sector, no closet). Pictures
+  of the empty cell, the figure walking in, RED taken, carried, hung, the figure in the doorway and in the hall, the
+  doorway empty, the fade, the cell again, the main menu over the run.
+- MAP30's end, unchanged: LOOP 1 walkDone 69 checks, 0 failed (main's package: the same 69), the figure's going
+  unseen; MAP30 2 map30Done 30 and walkDone 68, 0 failed (on the task's first build, whose title.zs differed from
+  the last only in the test's log; MAP30 2 ends in the title map, as the game does). The title's runs, LOOP 1 and the
+  pictures on the last build of the last commit.
+- The title's demo/attract behaviour: not touched (no gameinfo, no demo lump); the title map stayed up for 310 s in
+  the clock run, one load, its clock unbroken.
+
+**His to judge.** The timing (30 s, then every 2 minutes; a key in the menu puts it off by 30 s). The sounds: the
+end's take and set sounds, from the figure, heard as from the camera under the title's music; no steps (the end has
+none). How it reads behind the menu: the menu stands over the left wall; the figure walks in at the bottom right,
+large and close at first (the end's path from MAP01's start spot, which is beside the camera), and the doorway is at
+the picture's right edge. The fade to black and back (the end has no going back). The grey cell while RED is carried.
+
+**Not seen by him.** All of it. Not tried: a real New Game through the menu's keys (the test starts MAP01 with
+`map`, the same new game), a load with a save there (the container has none), looks 2 and 3 in the engine.
 
 ## MAP30: the theatre and the hotel AFTER, as designed (2026-12-18, Claude on Fable; task `map30-places`)
 
