@@ -10,6 +10,7 @@
 //     square's, the market's) has its glass grey, MAP29's AjarLampUnlit (src/trnslate.txt), as MAP29's Map29LampOut
 //     by day. The lamp stays a Column (the tests count them).
 //   * Map30Company: a company is its line's (task map30-company; below).
+//   * Map30Places: the game saved once, as he first steps onto the theatre's stage AFTER (task map30-places; below).
 
 class Map30SignalOut : Map29Signal
 {
@@ -352,5 +353,35 @@ class Map30Company : EventHandler
 		amb.Clear(); ambCo.Clear(); ambCause.Clear(); ambKind.Clear(); ambX.Clear(); ambY.Clear(); ambZ.Clear(); ambCame.Clear();
 		takenOut = true;
 		if (Testing()) Console.Printf("AJARTEST info company: taken out, %d things", n);
+	}
+}
+
+// The theatre and the hotel AFTER (task map30-places; tools/places30.py; PLAN.md, "MAP30: the theatre and the hotel
+// AFTER, as designed"): the game is saved once, the first time he stands on the theatre's stage (its sectors tagged
+// STAGE_TAG, places30.STAGE_TAG), coming out of the wings: the house is in front of him. A death in the house then costs
+// the house, not the round. Once only, whichever way he comes onto it (the heap from the stalls too), and never again.
+class Map30Places : EventHandler
+{
+	const STAGE_TAG = 3990;
+	bool saved;
+	int savedAt;                // (the tests)
+	Array<int> stage;
+	static Map30Places Get() { return Map30Places(EventHandler.Find("Map30Places")); }
+	override void WorldLoaded(WorldEvent e)
+	{
+		if (!(level.mapname ~== "MAP30")) return;
+		stage.Clear();
+		let it = level.CreateSectorTagIterator(STAGE_TAG);
+		int i;
+		while ((i = it.Next()) >= 0) stage.Push(i);
+	}
+	override void WorldTick()
+	{
+		if (saved || !stage.Size()) return;
+		let mo = players[consoleplayer].mo;
+		if (!mo || mo.health <= 0 || mo.pos.z > mo.floorz + 1 || stage.Find(mo.CurSector.Index()) == stage.Size()) return;
+		saved = true;
+		savedAt = level.maptime;
+		LevelLocals.MakeAutoSave();
 	}
 }

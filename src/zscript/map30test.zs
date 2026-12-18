@@ -18,12 +18,17 @@
 // 153 THEN / 253 BEFORE (2336..2400), each behind a squeeze at y 712. The route board's lamps 600 + a frame's id.
 // Regions AFTER: R1 1, R2 2, R3 3, X1 4, X2 5, X3 6 (sources). Doom's wall into R1: the gateway's passage, its floor up; into R2, R3:
 // their strips' ceilings.
-// The end (tools/ajarend.py; loop.zs, flood.zs): the old hall AFTER with MAP01's (0, 0) at (2560, -2880) (its gallery's
-// west bay, the breach, at x 2560, y -2176..-2112, the passage to it x 2480..2544), the old cell, the watched cell and
+// The end (tools/ajarend.py; loop.zs, flood.zs): the old hall AFTER with MAP01's (0, 0) at (2688, -2880) (its gallery's
+// west bay, the breach, at x 2688, y -2176..-2112, the passage to it x 2608..2672 beyond joint 2, 155/255; since task
+// map30-places, the theatre and the hotel between: the breach's passage x 2480..2512 to joint 1, 154/254, tunnel 1, the
+// theatre (MAP03's (0, 0) at (-2560, -11008)), tunnel 2, the hotel (MAP02's at (-3136, -9280)), tunnel 3, joint 2:
+// tools/places30.py), the old cell, the watched cell and
 // the capsule, the night room east of x 6000 AFTER; the true MAP01 NOW at MAP01's own place, its BLUE and GREEN leaning
 // (two doors of a colour with the town's BLUE: a lookup by colour must find the town's), its YELLOW left out.
 //   1 the start (the end's doors and places too); 2 the whole walk: the town's round (six door actions, the bus six
-//   times), up the steps to the landing, then looptest.zs's walk from there (LoopTest.TakeOver: through the breach,
+//   times), up the steps to the landing, the places (the breach's passage, joint 1, tunnel 1, the green room, the
+//   corridor, the stage (saved there), down the heap, the stalls, the foyer, tunnel 2, the lobby, the hall, the dining
+//   room, the kitchen, tunnel 3, joint 2), then looptest.zs's walk from the gallery's passage (LoopTest.TakeOver: through the breach,
 //   Seize, the old hall, the old cell, the capsule, the night room, the mouth, RED hung in 101, THE END, the level
 //   left); MAP01's two doors watched every tic; 3 refusals (and AFTER with R2 free and R3 taken: no way south); 4
 //   views (screenshots, cfg); 5 round the bus at the four times (task `map30-square2`: the pockets x 1536..1776 and
@@ -54,6 +59,10 @@
 //   the ambushers alone); 16 the nests: X2's out by b at him in
 //   the aisle, X3's out by c at him in the market; 17 the bus: a chasing imp does not pass the squeeze; shots through
 //   doorway 2 between NOW and THEN, measured; 18 views of the fights (smoke_MAP30_18.cfg).
+// The places AFTER (task map30-places; tools/places30.py): 23 their ways (empty hands from tunnel 1's squeeze; monsters,
+// shots and sight through the two joints both ways; no sound between the street, the theatre and the hotel; the heap up
+// and down, a demon too; out from under the stage; back from the kitchen to the landing; the save on the stage once);
+// 24 their views (smoke_MAP30_24.cfg), 25 the joints' alone (for GLES: EXTRA="+vid_preferbackend 2").
 
 class Map30Test : EventHandler
 {
@@ -269,6 +278,9 @@ class Map30Test : EventHandler
 		else if (mode == 18) FightViews(mo);
 		else if (mode == 21) Then29(mo);
 		else if (mode == 22) Then29Views(mo);
+		else if (mode == 23) PlaceWays(mo);
+		else if (mode == 24) PlaceViews(mo, false);
+		else if (mode == 25) PlaceViews(mo, true);
 		else if (mode == 19 && tic == 2 && lt) lt.TakeOver(19);     // the end's trap search, at once (looptest.zs mode 19)
 		Drive(mo);
 	}
@@ -280,7 +292,7 @@ class Map30Test : EventHandler
 		if (mode == 2)
 		{
 			// after THE END and the closing sequence (short in the tests: loop.zs, finale.zs), on to the title (EndTitle)
-			Check("levelLeftAtTheEnd", lt && lt.NextOk(e.NextMap) && step == 22 && lt.L && lt.L.phase == AjarLoop.ENDED && lt.L.finale && lt.L.finale.over,
+			Check("levelLeftAtTheEnd", lt && lt.NextOk(e.NextMap) && step == WALK_END && lt.L && lt.L.phase == AjarLoop.ENDED && lt.L.finale && lt.L.finale.over,
 				String.Format("next %s, step %d, at tic %d (%d after the end took over); the end's walk %s", e.NextMap, step, tic, tic - handedAt, lt ? lt.summary : "none"));
 			Check("map01DoorsChangeNothingToTheEnd", map01Bad == 0 && lookupBad == 0, String.Format("%d tics; lookups %d tics; %s", map01Bad, lookupBad, map01BadWhy));
 		}
@@ -389,11 +401,20 @@ class Map30Test : EventHandler
 				red ? String.Format("RED in %d onto %d", red.frame ? red.frame.args[0] : 0, red.args[0]) : "no RED");
 			Check("endGreenOldIn113OntoTheVault", green && green.IsOld() && green.oldColour == 3 && green.oldYears == 40 && Linked(113, 263) && Linked(263, 113), Old(113));
 			Check("endPlaces", lp && lp.placed && lp.bLine && lp.breachSec && lp.slams.Size() == 3 && !lp.seized && lp.breachSec.CenterFloor() == 160 && lp.breachSec.CenterCeiling() == 224
-				&& abs(lp.oldHallO.x - 2560) < 1 && abs(lp.oldHallO.y - (-2880 + AY)) < 1 && abs(lp.trueO.x) < 1 && abs(lp.trueO.y) < 1,
+				&& abs(lp.oldHallO.x - 2688) < 1 && abs(lp.oldHallO.y - (-2880 + AY)) < 1 && abs(lp.trueO.x) < 1 && abs(lp.trueO.y) < 1,
 				lp ? String.Format("old hall (%.0f,%.0f), true cell (%.0f,%.0f), %d spots, breach %.0f..%.0f", lp.oldHallO.x, lp.oldHallO.y, lp.trueO.x, lp.trueO.y, lp.slams.Size(),
 				lp.breachSec ? lp.breachSec.CenterFloor() : -1, lp.breachSec ? lp.breachSec.CenterCeiling() : -1) : "no AjarLoop");
-			Check("endPassageThroughTheFront", FloorAt((2512, -2144 + AY)) == 160 && CZ(2512, -2144 + AY) == 256 && !level.IsPointInLevel((2512, -2144, 200)),
-				String.Format("floor %.0f ceiling %.0f", FloorAt((2512, -2144 + AY)), CZ(2512, -2144 + AY)));
+			Check("endPassageThroughTheFront", FloorAt((2496, -2144 + AY)) == 160 && CZ(2496, -2144 + AY) == 256 && !level.IsPointInLevel((2496, -2144, 200))
+				&& FloorAt((2640, -2144 + AY)) == 160 && CZ(2640, -2144 + AY) == 256, String.Format("floor %.0f ceiling %.0f; the gallery's passage %.0f %.0f",
+				FloorAt((2496, -2144 + AY)), CZ(2496, -2144 + AY), FloorAt((2640, -2144 + AY)), CZ(2640, -2144 + AY)));
+			// the places (task map30-places): the two joints open both ways, the places' ground there, nothing of it in the
+			// town's band; the stage's two sectors for the save, not yet made
+			let pl = Map30Places.Get();
+			Vector2 g = TPl(2300, 1024), k = HPl(-1664, 700), lb = HPl(256, 96);
+			Check("placesJointsAndGround", Linked(154, 254) && Linked(254, 154) && Linked(155, 255) && Linked(255, 155) && FloorAt(g) == 64 && FloorAt(k) == 0
+				&& FloorAt(lb) == 0 && TimeOf(mo) == AjarThen.T_AFTER && th.when.TimeOf(g) == AjarThen.T_AFTER && th.when.TimeOf(k) == AjarThen.T_AFTER
+				&& pl && pl.stage.Size() == 2 && !pl.saved, String.Format("green room %.0f, kitchen %.0f, lobby %.0f; %s; stage %d", FloorAt(g), FloorAt(k), FloorAt(lb),
+				pl && pl.saved ? "saved" : "not saved", pl ? pl.stage.Size() : -1));
 			Check("endNoFloodYet", fl && fl.placed && !fl.on && fl.redFar == 261 && fl.greenFar == 263, fl ? fl.Settings() : "no flood");
 			// two doors of a colour: MAP01's BLUE and GREEN lean, no YELLOW of MAP01's (the pit's frame empty), the lookups find the town's
 			Check("map01BlueAndGreenLean", Leaning(map01Blue, map01BlueAt) && Leaning(map01Green, map01GreenAt) && map01Blue.args[0] == 2696 && map01Green.args[0] == 0
@@ -577,10 +598,70 @@ class Map30Test : EventHandler
 			}
 			else Upto(Arrived() && InPlace(mo, 3, AjarThen.T_AFTER) && mo.pos.z > 159, 2000, "upTheStepsAfter", Where(mo));
 			break;
-		case 21:    // on the landing: the end's walk takes over (looptest.zs, LoopTest.TakeOver)
+		// AFTER, the places (task map30-places; tools/places30.py): the breach's passage, joint 1, tunnel 1, the
+		// theatre from behind, tunnel 2, the hotel, tunnel 3, joint 2, the gallery's passage
+		case 21:    // east through the breach's passage and joint 1 (154/254) into tunnel 1
+			if (T() == 0) { Pose(mo, 2440, -2144 + AY, 0); Keys(WALKKEY); }
+			else if (mo.pos.x < 0 || T() > 300)
+			{
+				Keys();
+				Check("throughJoint1IntoTunnel1", InT(mo, 2128, 1440, 2256, 1504) && abs(mo.pos.z - 160) < 1 && TimeOf(mo) == AjarThen.T_AFTER && !h.carried, WhereP(mo));
+				Next();
+			}
+			break;
+		case 22:    // through its squeeze, down its steps into the green room
+			if (T() == 0) { GoT(2352, 1472); GoT(2352, 1250); GoT(2352, 1100); }
+			else Upto(Arrived() && InT(mo, 2128, 896, 2384, 1152) && abs(mo.pos.z - 64) < 1, 900, "downTunnel1IntoTheGreenRoom", WhereP(mo));
+			break;
+		case 23:    // the corridor, the wings, onto the stage: saved there, once
 			if (T() == 0)
 			{
-				Pose(mo, 2440, -2144 + AY, 0);         // (stopped there: walked on, he would slide off its north edge)
+				let pl = Map30Places.Get();
+				Check("notSavedBeforeTheStage", pl && !pl.saved && pl.stage.Size() == 2, pl ? String.Format("%d stage sectors", pl.stage.Size()) : "no Map30Places");
+				GoT(2200, 1024); GoT(2060, 1024); GoT(1632, 1024); GoT(1632, 928); GoT(1632, 820);
+			}
+			else
+			{
+				let pl = Map30Places.Get();
+				Upto(Arrived() && pl && pl.saved && pl.savedAt > stepTic && InT(mo, 1424, 640, 1792, 896) && abs(mo.pos.z - 64) < 1, 900, "ontoTheStageSaved",
+					WhereP(mo) .. (pl ? String.Format(", saved %d at %d (the step from %d)", pl.saved, pl.savedAt, stepTic) : ""));
+			}
+			break;
+		case 24:    // across the stage, down the heap into the stalls
+			if (T() == 0) { GoT(1632, 500); GoT(1250, 208); GoT(1128, 208); GoT(1080, 208); GoT(1032, 208); GoT(984, 208); GoT(940, 208); }     // (short of the seats at x 832..880: he slides on)
+			else Upto(Arrived() && InT(mo, 0, 0, 960, 896) && abs(mo.pos.z) < 1, 900, "downTheHeapIntoTheStalls", WhereP(mo));
+			break;
+		case 25:    // along the cross aisle and the side aisle, the stalls' way into the foyer
+			if (T() == 0) { GoT(930, 448); GoT(128, 448); GoT(128, 960); GoT(128, 1150); }
+			else Upto(Arrived() && InT(mo, -640, 1024, 240, 1680) && abs(mo.pos.z) < 1, 1200, "throughTheStallsIntoTheFoyer", WhereP(mo));
+			break;
+		case 26:    // tunnel 2 from the foyer's north wall to the hotel's front doors, into the lobby
+			if (T() == 0) { GoT(176, 1500); GoT(176, 1700); GoT(176, 1808); GoT(-150, 1808); }
+			else Upto(Arrived() && InH(mo, 0, 0, 512, 448) && abs(mo.pos.z) < 1, 900, "tunnel2IntoTheLobby", WhereP(mo));
+			break;
+		case 27:    // the lobby, the hall west past the six rooms, the dining room
+			if (T() == 0) { GoH(300, 224); GoH(-100, 224); GoH(-1300, 224); GoH(-1500, 224); GoH(-1500, 470); }
+			else Upto(Arrived() && InH(mo, -1920, -64, -1408, 512), 1500, "throughTheHallIntoTheDiningRoom", WhereP(mo));
+			break;
+		case 28:    // the kitchen, by its door (torn off)
+			if (T() == 0) { GoH(-1664, 470); GoH(-1664, 600); GoH(-1664, 830); }
+			else Upto(Arrived() && InH(mo, -1920, 528, -1408, 848), 900, "intoTheKitchen", WhereP(mo));
+			break;
+		case 29:    // tunnel 3 from the kitchen's north wall, up its ten steps, east through joint 2 (155/255) into the
+		            // gallery's passage (stopped there)
+			if (T() == 0) { GoH(-1664, 880); GoH(-1664, 1248); GoH(-1580, 1248); }
+			else if (mo.pos.x > 2000 || T() > 1500)
+			{
+				Keys();
+				Check("throughJoint2IntoTheGallerysPassage", mo.pos.x > 2608 && mo.pos.x < 2672 && abs(mo.pos.y - (-2144 + AY)) < 24 && abs(mo.pos.z - 160) < 1 && !LoopSeized(),
+					WhereP(mo));
+				Next();
+			}
+			else if (Arrived() && !fwd) { mo.angle = 0; Keys(WALKKEY); }
+			break;
+		case 30:    // in the gallery's passage: the end's walk takes over (looptest.zs, LoopTest.TakeOver)
+			if (T() == 0)
+			{
 				Check("map01DoorsChangeNothingInTheRound", map01Bad == 0 && lookupBad == 0 && !OldOf(map01Blue) && !OldOf(map01Green),
 					String.Format("%d tics; lookups %d tics; %s", map01Bad, lookupBad, map01BadWhy));
 				Check("theEndTakesOver", lt != null && !lt.onMap30 && AjarLoop.Get() && !AjarLoop.Get().seized, Where(mo));
@@ -589,11 +670,35 @@ class Map30Test : EventHandler
 				Next();
 			}
 			break;
-		case 22:    // the end's walk, to THE END and the level left (WorldUnloaded); 3600 tics at most (3000 until the
-		            // night room was made 6400 long, 2026-12-13: its walk is 600 tics longer)
+		case WALK_END:  // the end's walk, to THE END and the level left (WorldUnloaded); 3600 tics at most (3000 until the
+		                // night room was made 6400 long, 2026-12-13: its walk is 600 tics longer)
 			if (T() == 3600) Check("theEndReached", false, Where(mo) .. (lt ? String.Format(", the end's walk at its step %d", lt.st) : ""));
 			break;
 		}
+	}
+	const WALK_END = 31;
+	bool LoopSeized() { let lp = AjarLoop.Get(); return lp && lp.seized; }
+
+	// --- the places AFTER (task map30-places; tools/places30.py): MAP03's coordinates (the theatre) and MAP02's (the
+	// hotel) to the map's. The theatre's (0, 0) at (-2560, -11008), the hotel's at (-3136, -9280).
+	static Vector2 TPl(double x, double y) { return (x - 2560, y - 11008); }
+	static Vector2 HPl(double x, double y) { return (x - 3136, y - 9280); }
+	void GoT(double x, double y) { Vector2 p = TPl(x, y); Go(p.x, p.y); }
+	void GoH(double x, double y) { Vector2 p = HPl(x, y); Go(p.x, p.y); }
+	void PoseT(Actor mo, double x, double y, double ang, double pitch = 0) { Vector2 p = TPl(x, y); Pose(mo, p.x, p.y, ang, pitch); }
+	void PoseH(Actor mo, double x, double y, double ang, double pitch = 0) { Vector2 p = HPl(x, y); Pose(mo, p.x, p.y, ang, pitch); }
+	bool InT(Actor a, double x1, double y1, double x2, double y2) { if (!a) return false; Vector2 q = a.pos.xy - TPl(0, 0); return q.x > x1 && q.x < x2 && q.y > y1 && q.y < y2; }
+	bool InH(Actor a, double x1, double y1, double x2, double y2) { if (!a) return false; Vector2 q = a.pos.xy - HPl(0, 0); return q.x > x1 && q.x < x2 && q.y > y1 && q.y < y2; }
+	// where: in the theatre's or the hotel's own coordinates when it is there
+	string WhereP(Actor a)
+	{
+		if (!a) return "none";
+		Vector2 t = a.pos.xy - TPl(0, 0), o = a.pos.xy - HPl(0, 0);
+		if (InT(a, -1000, -300, 2500, 1690)) return String.Format("theatre (%.0f,%.0f,%.0f)", t.x, t.y, a.pos.z);
+		if (InT(a, 2000, 1150, 2500, 1600)) return String.Format("tunnel 1 (%.0f,%.0f,%.0f)", t.x, t.y, a.pos.z);
+		if (InT(a, -100, 1690, 300, 1900)) return String.Format("tunnel 2 (%.0f,%.0f,%.0f)", t.x, t.y, a.pos.z);
+		if (InH(a, -2000, -200, 2300, 1400)) return String.Format("hotel (%.0f,%.0f,%.0f)", o.x, o.y, a.pos.z);
+		return Where(a);
 	}
 
 	// --- 3: refusals ----------------------------------------------------------------------------------------------
@@ -2056,5 +2161,296 @@ class Map30Test : EventHandler
 			Info(String.Format("fightview %d: %s; %s", v, what, Where(mo)));
 		}
 		else if (T() >= 279) Next();
+	}
+
+	// --- 23: the places' ways (task map30-places; tools/places30.py) ---------------------------------------------------
+	// Empty hands from tunnel 1's squeeze on (BLUE carried: through joint 1, no further); a demon and an imp led through
+	// each joint, both ways; a hitscan and a projectile through each joint, both ways; sight through each, both ways
+	// (AjarSight.DoorImage, the game's own rule for a hung door); no sound between the street and the places, nor
+	// between the theatre and the hotel (two lines that stop it in each tunnel); the heap walked up, a demon led up it
+	// and down; out of the room under the stage on foot; back from the kitchen to the landing on foot; saved once only.
+	Actor wm;
+	Array<Actor> sleepers;
+	Array<string> sleeperNames;
+	int firstSave;
+	Vector2 wB;
+	// the joints' two sides: a spot in the passage a monster fits in, and his spot, far enough from the joint's line that
+	// a monster coming through has room beyond it (AjarSense.RoomBeyond: else it waits for him to step back). On the
+	// gallery's side his spot is on the gallery, 32 past the breach (Seize is 64 past it: loop.zs STEP_IN).
+	Vector2 JointSide(int j, bool places, bool he = false)
+	{
+		if (j == 1) return places ? TPl(he ? 2240 : 2200, 1472) : (he ? 2416 : 2440, -2144 + AY);
+		return places ? HPl(he ? -1664 : -1580, 1248) : (he ? 2720 : 2640, -2144 + AY);
+	}
+	double JointFacing(int j, bool places) { return (j == 1) == places ? 180 : 0; }
+	void Lead(Actor mo, class<Actor> cls, Vector2 a, Vector2 b, double ang)
+	{
+		Pose(mo, b.x, b.y, ang);
+		wB = b;
+		wm = Actor.Spawn(cls, (a.x, a.y, FloorAt(a)));
+		wm.angle = ang + 180;
+		wm.target = mo;
+		wm.SetState(wm.SeeState);
+	}
+	void Gone(Actor a) { if (a) { a.ClearCounters(); a.Destroy(); } }
+	Actor Sleeper(class<Actor> cls, Vector2 p, string what)
+	{
+		Actor a = Actor.Spawn(cls, (p.x, p.y, FloorAt(p)));
+		a.angle = 90;
+		sleepers.Push(a);
+		sleeperNames.Push(what);
+		return a;
+	}
+	void ClearSleepers()
+	{
+		for (int i = 0; i < sleepers.Size(); i++) Gone(sleepers[i]);
+		sleepers.Clear();
+		sleeperNames.Clear();
+	}
+	bool Heard(int i) { return sleepers[i] && sleepers[i].target != null; }
+	void PlaceWays(Actor mo)
+	{
+		static const string JN[] = { "", "Joint1", "Joint2" };
+		let pl = Map30Places.Get();
+		if (step == 0)
+		{
+			if (T() != 1) return;
+			Hunting(mo, true);
+			UseBy(mo, 105);                         // BLUE down, NOW, by script; carried to the landing AFTER
+			Check("waysBlueCarried", h.carried == blue, h.said);
+			Pose(mo, 2440, -2144 + AY, 0);
+			Next();
+		}
+		else if (step == 1)                         // walking east: through joint 1, not through the squeeze
+		{
+			if (T() == 0) Keys(WALKKEY);
+			if (T() < 250) return;
+			Keys();
+			Check("carriedDoorThroughJoint1NotTheSqueeze", h.carried == blue && InT(mo, 2128, 1440, 2256, 1504), WhereP(mo) .. "; " .. h.said);
+			UseBy(mo, 105);                         // hung back in a
+			Check("waysBlueHungBack", blue.frame == F(105) && !h.carried, h.said);
+			Next();
+		}
+		else if (step >= 2 && step <= 9)            // led: joint 1 then 2; from the places, from the town; a demon, an imp
+		{
+			int k = step - 2, j = 1 + k / 4;
+			bool fromPlaces = (k / 2) % 2 == 0;
+			class<Actor> cls = "Demon";
+			if (k % 2) cls = "DoomImp";
+			string what = String.Format("led%s%s%s", k % 2 ? "Imp" : "Demon", fromPlaces ? "OutOf" : "Into", j == 1 ? "Tunnel1" : "Tunnel3");
+			if (T() == 1) Lead(mo, cls, JointSide(j, fromPlaces), JointSide(j, !fromPlaces, true), JointFacing(j, !fromPlaces));
+			else if (T() > 1)
+			{
+				bool came = wm && wm.health > 0 && (wm.pos.xy - wB).Length() < 200;
+				if (came || T() > 700)
+				{
+					Check(what, came, String.Format("it %s, he %s, after %d tics", WhereP(wm), WhereP(mo), T()));
+					Gone(wm);
+					Next();
+				}
+			}
+		}
+		else if (step >= 10 && step <= 13)          // shots: joint 1 then 2; he in the places, he in the town
+		{
+			int k = step - 10, j = 1 + k / 2;
+			bool hePlaces = k % 2 == 0;
+			Vector2 a = JointSide(j, !hePlaces), b = JointSide(j, hePlaces, true);
+			string at = String.Format("%s%s", JN[j], hePlaces ? "FromThePlaces" : "FromTheTown");
+			if (T() == 1)
+			{
+				Pose(mo, b.x, b.y, JointFacing(j, hePlaces));
+				wm = Actor.Spawn("ZombieMan", (a.x, a.y, FloorAt(a)));
+				wm.speed = 0;
+				wm.health = 1000;
+				wm.angle = JointFacing(j, !hePlaces);
+			}
+			else if (T() == 3)
+			{
+				int hp = wm.health;
+				mo.LineAttack(mo.angle, 2048, 0, 5, 'Hitscan', "BulletPuff");
+				Check("hitscanThrough" .. at, wm.health < hp, String.Format("%d damage; it %s, he %s", hp - wm.health, WhereP(wm), WhereP(mo)));
+				firstSave = wm.health;
+				mo.SpawnPlayerMissile("PlasmaBall", mo.angle);
+			}
+			else if (T() == 70)
+			{
+				Check("projectileThrough" .. at, wm && wm.health < firstSave, String.Format("%d damage; it %s", firstSave - wm.health, WhereP(wm)));
+				Gone(wm);
+				Next();
+			}
+		}
+		else if (step == 14)                        // sight through each joint, each way
+		{
+			if (T() != 1) return;
+			for (int j = 1; j <= 2; j++)
+				for (int side = 0; side < 2; side++)
+				{
+					Vector2 a = JointSide(j, side == 0), b = JointSide(j, side != 0, true);
+					Pose(mo, b.x, b.y, JointFacing(j, side != 0));
+					Actor imp = Actor.Spawn("DoomImp", (a.x, a.y, FloorAt(a)));
+					imp.angle = JointFacing(j, side == 0);
+					bool seen; Vector2 img; Line src;
+					[seen, img, src] = AjarSight.DoorImage(imp, mo);
+					Check(String.Format("sightThrough%s%s", JN[j], side == 0 ? "FromThePlaces" : "FromTheTown"), seen && src != null,
+						String.Format("the imp %s sees him %s: %d through line %d", WhereP(imp), WhereP(mo), seen, src ? src.Index() : -1));
+					Gone(imp);
+				}
+			Next();
+		}
+		else if (step == 15)                        // a shot on the landing: the street hears it, the places do not
+		{
+			if (T() == 1)
+			{
+				Pose(mo, 2440, -2144 + AY, 180);
+				Sleeper("DoomImp", (2300, -2400 + AY), "the street (the steps' foot)");
+				Sleeper("DoomImp", TPl(2250, 1000), "the green room");
+				Sleeper("DoomImp", TPl(-200, 1400), "the foyer");
+				Sleeper("DoomImp", HPl(256, 300), "the lobby");
+			}
+			else if (T() == 3) mo.SoundAlert(mo);
+			else if (T() == 75)
+			{
+				Check("landingShotHeardInTheStreet", Heard(0), sleeperNames[0]);
+				Check("landingShotNotHeardInThePlaces", !Heard(1) && !Heard(2) && !Heard(3), String.Format("green room %d, foyer %d, lobby %d", Heard(1), Heard(2), Heard(3)));
+				ClearSleepers();
+				Next();
+			}
+		}
+		else if (step == 16)                        // a shot in the stalls: the foyer hears it, the hotel does not
+		{
+			if (T() == 1)
+			{
+				PoseT(mo, 500, 448, 0);
+				Sleeper("DoomImp", TPl(-200, 1400), "the foyer");
+				Sleeper("DoomImp", HPl(256, 300), "the lobby");
+				Sleeper("DoomImp", HPl(-1664, 700), "the kitchen");
+			}
+			else if (T() == 3) mo.SoundAlert(mo);
+			else if (T() == 75)
+			{
+				Check("houseShotHeardInTheFoyer", Heard(0), sleeperNames[0]);
+				Check("houseShotNotHeardInTheHotel", !Heard(1) && !Heard(2), String.Format("lobby %d, kitchen %d", Heard(1), Heard(2)));
+				ClearSleepers();
+				Next();
+			}
+		}
+		else if (step == 17)                        // up the heap from the stalls onto the stage: saved there
+		{
+			if (T() == 1)
+			{
+				Hunting(mo, false);
+				Check("notSavedBeforeTheHeap", pl && !pl.saved);
+				PoseT(mo, 900, 208, 0);
+				GoT(984, 208); GoT(1032, 208); GoT(1080, 208); GoT(1128, 208); GoT(1250, 208);
+			}
+			else if (T() > 1 && Upto(Arrived() && InT(mo, 1152, 0, 1792, 640) && abs(mo.pos.z - 64) < 1 && pl && pl.saved, 600, "upTheHeapOntoTheStageSaved",
+				WhereP(mo) .. (pl ? String.Format(", saved %d at %d", pl.saved, pl.savedAt) : "")))
+				firstSave = pl ? pl.savedAt : -1;
+		}
+		else if (step == 18 || step == 19)          // a demon led up the heap onto the stage; and down it
+		{
+			bool up = step == 18;
+			if (T() == 1)
+			{
+				Hunting(mo, true);
+				Lead(mo, "Demon", up ? TPl(800, 208) : TPl(1350, 208), up ? TPl(1350, 208) : TPl(800, 208), up ? 180 : 0);
+			}
+			else if (T() > 1)
+			{
+				bool there = wm && wm.health > 0 && (up ? InT(wm, 1104, 0, 1792, 640) && wm.pos.z > 63 : InT(wm, 0, 0, 960, 896) && wm.pos.z < 1);
+				if (there || T() > 600)
+				{
+					Check(up ? "demonLedUpTheHeap" : "demonLedDownTheHeap", there, String.Format("it %s after %d tics", WhereP(wm), T()));
+					Gone(wm);
+					Next();
+				}
+			}
+		}
+		else if (step == 20)                        // out of the room under the stage on foot: the grate, the pit, the stalls
+		{
+			if (T() == 1)
+			{
+				Hunting(mo, false);
+				PoseT(mo, 1300, 768, 180);
+				Check("underTheStageFloor", abs(mo.pos.z + 64) < 1, WhereP(mo));
+				GoT(1200, 768); GoT(1160, 768); GoT(1100, 768); GoT(1040, 700); GoT(950, 700);
+			}
+			else if (T() > 1) Upto(Arrived() && InT(mo, 880, 512, 1024, 896) && abs(mo.pos.z) < 1, 600, "outFromUnderTheStageOnFoot", WhereP(mo));
+		}
+		else if (step == 21)                        // back from the kitchen to the landing, on foot
+		{
+			if (T() == 1)
+			{
+				PoseH(mo, -1664, 700, 270);
+				GoH(-1664, 600); GoH(-1664, 470); GoH(-1500, 470); GoH(-1500, 224); GoH(-1300, 224); GoH(-100, 224); GoH(300, 224);
+				GoT(-150, 1808); GoT(176, 1808); GoT(176, 1700); GoT(176, 1500); GoT(128, 1150); GoT(128, 960); GoT(128, 448); GoT(930, 448);
+				GoT(930, 208); GoT(984, 208); GoT(1032, 208); GoT(1080, 208); GoT(1128, 208); GoT(1250, 208); GoT(1632, 500); GoT(1632, 820);
+				GoT(1632, 928); GoT(1632, 1024); GoT(2060, 1024); GoT(2200, 1024); GoT(2352, 1100); GoT(2352, 1250); GoT(2352, 1472); GoT(2170, 1472);
+			}
+			else if (T() > 1)
+			{
+				if (Arrived() && !fwd && mo.pos.x < 0) { mo.angle = 180; Keys(WALKKEY); }
+				bool home = mo.pos.x > 2000;
+				if (home || T() > 4000)
+				{
+					Keys();
+					Check("backFromTheKitchenToTheLanding", home && mo.pos.x < 2512 && abs(mo.pos.z - 160) < 1 && TimeOf(mo) == AjarThen.T_AFTER, String.Format("%s after %d tics", WhereP(mo), T()));
+					Check("savedOnceOnly", pl && pl.saved && pl.savedAt == firstSave, pl ? String.Format("saved at %d, first at %d", pl.savedAt, firstSave) : "none");
+					Next();
+				}
+			}
+		}
+		else if (step == 22) Done();
+	}
+
+	// --- 24: views of the places (screenshots, smoke_MAP30_24.cfg: one each 70 tics, posed half way between); 25 the
+	// joints' views alone (for GLES, EXTRA="+vid_preferbackend 2": what is drawn through them) ----------------------------
+	// (x, y, angle, pitch, where: 0 the town (NOW's coordinates AFTER), 1 the theatre (MAP03's), 2 the hotel (MAP02's))
+	static const double PV[] = {
+		2440, -2144, 0, 0, 0,       //  0 the landing: the breach's passage, joint 1 at its end
+		2490, -2144, 0, 0, 0,       //  1 in the passage: through joint 1 into tunnel 1
+		2240, 1472, 180, 0, 1,      //  2 tunnel 1 past joint 1, looking back through it: the passage, the landing
+		2140, 1472, 0, 0, 1,        //  3 tunnel 1 at joint 1, looking east: its squeeze
+		2352, 1490, 270, 10, 1,     //  4 tunnel 1's corner: the steps down
+		2352, 1180, 90, -10, 1,     //  5 the steps from below
+		2352, 1140, 270, 0, 1,      //  6 the break, into the green room
+		2250, 940, 80, -6, 1,       //  7 the green room: the break in its north wall
+		2090, 1024, 180, 0, 1,      //  8 the corridor from the green room's opening
+		1280, 1030, 90, 0, 1,       //  9 dressing room 1 through its torn doorway
+		1920, 1030, 90, 0, 1,       // 10 the star's room (RED's, two locks) through its torn doorway
+		1632, 940, 270, 0, 1,       // 11 the wings: out onto the stage
+		1600, 420, 180, 0, 1,       // 12 the house from the stage
+		1230, 208, 180, 20, 1,      // 13 the heap from the stage's edge
+		780, 208, 0, -8, 1,         // 14 the heap from the stalls
+		1060, 768, 0, 0, 1,         // 15 the pit: the grate sunk, the room under the stage
+		1350, 768, 180, 0, 1,       // 16 under the stage: the grate, the way out
+		500, 700, 135, 0, 1,        // 17 the stalls toward their way into the foyer
+		176, 1350, 90, 0, 1,        // 18 the foyer: tunnel 2's break in its north wall
+		176, 1808, 180, 0, 1,       // 19 tunnel 2's corner, west to the hotel's front doors
+		470, 80, 180, 0, 2,         // 20 the lobby from its front doors
+		150, 80, 0, 0, 2,           // 21 the lobby toward its front doors (gone): tunnel 2
+		-40, 224, 180, 0, 2,        // 22 the hall west, the torn doorways
+		-1120, 200, 90, 0, 2,       // 23 room 105 (its two locks gone) through its doorway
+		-1450, 224, 180, 0, 2,      // 24 the dining room
+		-1664, 600, 90, 0, 2,       // 25 the kitchen: tunnel 3's break in its north wall
+		-1664, 880, 90, -10, 2,     // 26 tunnel 3's steps from below
+		-1664, 1248, 0, 0, 2,       // 27 tunnel 3's corner: east to joint 2
+		-1530, 1248, 0, 0, 2,       // 28 tunnel 3 at joint 2: through it into the gallery's passage
+		2650, -2144, 180, 0, 0,     // 29 the gallery's passage, looking back through joint 2: tunnel 3
+		2616, -2144, 0, 0, 0        // 30 the gallery's passage: the breach's squeeze
+	};
+	static const int JOINT_VIEWS[] = { 1, 2, 3, 27, 28, 29, 0, 30 };
+	void PlaceViews(Actor mo, bool joints)
+	{
+		if (T() % 70 != 35) return;
+		int v = T() / 70, n = joints ? JOINT_VIEWS.Size() : PV.Size() / 5;
+		if (v >= n) { Done(); return; }
+		int i = joints ? JOINT_VIEWS[v] : v;
+		double x = PV[5 * i], y = PV[5 * i + 1], ang = PV[5 * i + 2], pitch = PV[5 * i + 3];
+		double w = PV[5 * i + 4];
+		if (w < 0.5) Pose(mo, x, y + AY, ang, pitch);
+		else if (w < 1.5) PoseT(mo, x, y, ang, pitch);
+		else PoseH(mo, x, y, ang, pitch);
+		Info(String.Format("placeview %d (shot %d): %s facing %.0f", i, v + 1, WhereP(mo), ang));
 	}
 }
