@@ -24,7 +24,9 @@ NOW's coordinates (THEN y + 4096):
                 transit house's west wall x -448, y 3088..3152; NOW rusted solid), the pool (x 288..416, y 2464..2528).
                 NOW only: steps out of the east half (x 544..800, from y 2400 to 2464..2504, up eastward to the
                 hillside), since 2026-12-11 a worn path up the rock: ragged edges, earth treads, boulders and weeds
-                beside it (east_steps_now(), STEPS_BOX, BOULDERS). THEN a strip along each bank lit in soft steps
+                beside it (east_steps_now(), STEPS_BOX, BOULDERS); since 2026-12-18 what is left of the low road's
+                mouth north of the path's top step, packed with the fall, a low heap before it (NOW_PORTAL,
+                MOUTH_HEAP; MAP07 the same). THEN a strip along each bank lit in soft steps
                 (banks_glow(): 172 at the wall down to 136, over the ravine's 124) and a lamp by the path under the far bank
                 (-320, 2568). THEN the stream (x 416..800, y 2512..2544, 8 under the floor) out of the pool's east
                 side along the north part into the low road, and the low road's portal round its mouth in the east end
@@ -542,6 +544,21 @@ BOULDERS = [(ajarmap.octagon(520, 2564, 560, 2592, 10), 18), (ajarmap.octagon(58
             (ajarmap.octagon(680, 2560, 744, 2592, 14), 44), (ajarmap.octagon(752, 2566, 800, 2592, 9), 24)]
 
 
+# NOW the low road's mouth forty years on (Vadim's note of 2026-12-18, of MAP07's east end: "looks strange why it's just
+# solid wall there even though later we have hole there"): the bank came down over the tunnel's mouth and the worn
+# path goes up over the slide. The path's top step meets the end wall (x 800) from y 2400 to 2512, at the hillside's 0:
+# under it lie THEN's south jamb, the mouth's south two thirds (y 2448..2512), the lintel over them and the plate's
+# place. North of it the rest shows from the ravine's floor (lower textures on x 800, laid from the strip's 32 behind
+# the end wall: gfx_return_hill.portal_now): the north jamb (y 2544..2592), the mouth's north end (2512..2544) packed
+# with the fall up to the lintel, the lintel's north stone, the DEPOT plate hanging by its north fixing. Before it on
+# the floor the path leaves free a low heap of fallen stone (MOUTH_HEAP, the boulders' rock; under 24, so it is walked
+# over and is no step to anything), the rubble between (MOUTH_RUBBLE, AJ28HRB). Nothing of it is a way.
+NOW_PORTAL = {(2544, 2592): "AJ28HQ2", (2512, 2544): "AJ28HQM"}
+MOUTH_RUBBLE = (720, 2520, 800, 2548)
+MOUTH_HEAP = [(ajarmap.octagon(774, 2521, 800, 2546, 6), 14), (ajarmap.octagon(744, 2525, 764, 2543, 5), 7)]
+RUBBLE = "AJ28HRB"
+
+
 def weeds(poly):
     """The weeds round a boulder's foot: its box 12 wider each way (to the far wall, kept north of STEPS_BOX and in
     the ravine; square, so that no slant of it crosses a boulder's off the whole units)."""
@@ -570,6 +587,29 @@ def east_steps_now(tmp, rav):
         north = [B[k][jw]] + mid + [B[k + 1][je]]
         tmp.sector(B[k][:jw + 1] + mid + B[k + 1][je::-1], **dict(rav, floor=f, ftex=STEP_PATH, side=STEP_ROCK))
         tmp.sector(north + B[k + 1][je + 1:] + B[k][jw + 1:][::-1], **floor)
+
+
+def east_path():
+    """NOW's worn path up out of the ravine's east half, as features for the ravine's fit: the weeds round the
+    boulders' feet, the boulders, and STEPS_BOX a hole (d_hole) that east_path_laid() fills. MAP07's ravine lays the
+    same (map_hinges7: the hill after the blast is MAP28 NOW's, and the path with it)."""
+    return ([(weeds(poly), dict(ftex=STEP_WEEDS)) for poly, _ in BOULDERS]
+            + [(poly, dict(floor=PIT + h, ftex=BOULDER_TOP, side=STEP_ROCK)) for poly, h in BOULDERS]
+            + [(MOUTH_RUBBLE, dict(ftex=RUBBLE))]
+            + [(poly, dict(floor=PIT + h, ftex=BOULDER_TOP, side=STEP_ROCK)) for poly, h in MOUTH_HEAP]
+            + [(STEPS_BOX, dict(d_hole=1))])
+
+
+def east_path_laid(tmp, rav, first):
+    """The hole east_path() left in the fit (its sectors made since `first`) taken out, and the steps laid in it by
+    hand (east_steps_now(), `rav` the ravine's floor)."""
+    for i in range(len(tmp.sectors) - 1, first - 1, -1):
+        if tmp.sectors[i].get("d_hole"):
+            del tmp.sectors[i], tmp.polys[i]
+    east_steps_now(tmp, rav)
+    for (y1, y2), tex in NOW_PORTAL.items():                   # what shows of the portal (and the end wall's block)
+        tmp.cut((800, y1), (800, y2))
+        tmp.line((800, y1), (800, y2), lower=tex, exact="lower", blocking=True)
 
 
 # THEN the ravine's two walls (the dressing, 2026-12-11; Vadim: the far wall near black from the south bank): a strip of
@@ -637,17 +677,12 @@ def piece(when):
         if then:
             east += [(STREAM, dict(floor=STREAM_F, ftex="AJWATER", id=STREAM_TAG))]
         else:                                                          # NOW: the worn path up (east_steps_now())
-            east += [(weeds(poly), dict(ftex=STEP_WEEDS)) for poly, _ in BOULDERS]
-            east += [(poly, dict(floor=PIT + h, ftex=BOULDER_TOP, side=STEP_ROCK)) for poly, h in BOULDERS]
-            east.append((STEPS_BOX, dict(d_hole=1)))
+            east += east_path()
         H7.fit((224, 2400, 800, 2592), east + banks_glow(when) + wreck_beside(when, west=False), above="AJ7XR",
                **rav)
         dress28.lit(tmp, first)
         if not then:
-            for i in range(len(tmp.sectors) - 1, first - 1, -1):
-                if tmp.sectors[i].get("d_hole"):
-                    del tmp.sectors[i], tmp.polys[i]
-            east_steps_now(tmp, rav)
+            east_path_laid(tmp, rav, first)
         for (y1, y2), tex in PORTAL.items() if then else ():       # the portal's jambs (and MAP07's rock over them)
             tmp.line((800, y1), (800, y2), mid=tex, exact=True)
         # the deck (the night lab's, turned): planks, parapets; NightDeck moves them
@@ -1336,7 +1371,7 @@ def things(t):
     now.thing(760, 3175, 2011)
     # health and ammunition where MAP07 has them (fewer), and THEN's store
     for x, y, kind in ((-440, 2900, 2012), (-440, 2860, 2049), (380, 2900, 2046), (-200, 3250, 2012),
-                       (700, 2360, 2011), (-960, 2560, 2049), (760, 2560, 2012)):
+                       (700, 2360, 2011), (-960, 2560, 2049), (712, 2536, 2012)):
         now.thing(x, y, kind)
     now.thing(-780, 2730, 2011)                                         # the cave, forty years on: a stimpack
     for x, y in ((-872, 2632), (-696, 2632)):

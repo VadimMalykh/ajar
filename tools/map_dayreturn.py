@@ -947,6 +947,7 @@ for c in t.copies:
     S, L = AT_[c.when], (DAY if c.then else NIGHT)
     k = 0 if c.then else 4                  # (each time's four: the porch, the canopy, the wall's head and its pier)
     ctl = (_ctl[0] - 256, _ctl[1] if c.then else 0)
+    square22.porch_posts(m, S, "0" if c.then else "")      # (task notes-porch-30: its posts under its outer corners)
     square22.roof_over(m, S, square22.DEPOT_PORCH, 128, square22.FENCE_TOP, tag=DEPOT_TAG + k, control=ctl, light=L,
                        sides=Q("AJQDF") or "AJTRIM")
     assert (-64, 192 + DY, 64, 256 + DY) == square22.CANOPY

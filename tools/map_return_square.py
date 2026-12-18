@@ -933,6 +933,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     depot_tag = next_tag
     dctl = (control[0] - 256, control[1])
     square22.depot_fascia(sqp, EDGE["depot"])
+    square22.porch_posts(m, sqp, "0")                      # (task notes-porch-30: its posts under its outer corners)
     square22.roof_over(m, sqp, square22.DEPOT_PORCH, 128, square22.FENCE_TOP, tag=depot_tag, control=dctl, light=lt,
                        sides=EDGE["depot"])
     square22.canopy_posts(m, sqp, "0")                     # (task notes-square: its posts under its outer corners)
