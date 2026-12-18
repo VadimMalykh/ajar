@@ -695,9 +695,10 @@ and five doors, the night room behind id's exit door, The Chasm's ledges, the fo
 secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
 - **Vadim, 2026-12-18: "secret exit is better, but could we put blue door in some other place at least?"** The
-  secret night room's BLUE leans beside its own frame. Another place needs a model round first (the readings of
-  2026-12-16 lost the level with BLUE elsewhere): "Vadim's play notes of 2026-12-18", "MAP27: BLUE somewhere else",
-  at the end. Not built.
+  secret night room's BLUE leans beside its own frame. The model's study (2026-12-18) says where else it can stand:
+  never leaning loose; on a rack of its own, going into no frame but its own; as an ordinary 64 door at six places
+  AFTER. Claude's proposal: BLUE narrow on its rack on The Chasm's far platform AFTER. **His to choose; not built.**
+  "MAP27: BLUE somewhere else: the model's study", at the end.
 - **Vadim, 2026-12-11: "map27 - ok"**, asked of the mends of both play notes of 2026-12-08 and of the secret way's
   clues together. Taken as: the mends and the clues are seen and stand. He named none of the things below that are
   marked "still owed", "his to say" or "offered": they stay as they are, his to ask for.
@@ -65033,7 +65034,8 @@ room it is taken before the lever is pulled and can be hung nowhere; free in the
 and the gate is never whole again. So another place is a design with its own model round, not a move of a thing. Task
 `map27-blue-model` (a worker on Opus, the model only) runs the readings: BLUE wide on a door stand in the found room
 or the pocket; BLUE narrow (64, an ordinary Ajar door, the frame 64) leaning or on a stand at each place AFTER. Its
-figures and the session's proposal follow in a section of their own; in "Owed" under MAP27 until built or dropped.
+figures and the session's proposal: "MAP27: BLUE somewhere else: the model's study", at the end; in "Owed" under
+MAP27 until built or dropped.
 
 ### MAP33: the goes help each other (an idea) (Vadim, 2026-12-18; nothing designed, nothing built)
 
@@ -65079,3 +65081,73 @@ whose state is drawn by go) and no change to the record; 2 is nearly free and co
 another dress; 5 answers "together" best but is the only one that needs the engine asked. Before a design: look in
 this file's table of ideas whether a setting read through a window is used elsewhere, and where in the built level a window onto a later part is near enough to read a desk through (the gallery's
 windows, the gantry, the boxes).
+
+## MAP27: BLUE somewhere else: the model's study (task `map27-blue-model`, 2026-12-18; a worker on Opus for Claude on Fable; nothing built)
+
+For Vadim's note of 2026-12-18 ("secret exit is better, but could we put blue door in some other place at least?").
+The model only: `tools/puzzle27v2.py` reading 19 (switches OWN_NARROW, OWN_64, GATE_LETS_OWN, G_NARROW, FD_FOUND_WAY and
+the own door's moves) and `python3 tools/puzzle27.py study <variant> ...`. The level's own check is as it was (the 25
+`puzzle27:` lines the same as before: states 262304, the way out 10, the secret 16 and the lever, nothing lost, ok=1;
+without kills 179530, ok=1), and the map and the scripts are untouched. Every row: the plain way out 10 door moves,
+nobody shut in. "Lost" is the states from which the way out or the secret can no longer be had.
+
+**What the scripts say** (read for the study).
+- Frames by width (hinge.zs Refuses: a door whose width differs from the frame's by more than 1 is refused): 128 are
+  D1, D3, FAR, the brass frame, the row's three and the secret room's frame SB; 64 are the ten-year frame TF and the
+  found door's frame G, at both times. So a 64-wide BLUE would hang in TF and G today.
+- Narrow ("too wide") stops a wide door in hand at TF and at the gate only. **G is not covered**: a 128 door in hand
+  passes the found door's doorway. Nothing in the built level can carry one there (BLUE never leaves the secret room),
+  so it is not a fault now; any design that lets a wide door loose AFTER has to shut it.
+- A door stand (night.zs, fitter.zs) takes any door: put on, taken, swapped; a door on a stand opens nothing.
+- BLUE's own far side has no line on the eve (222 and 193 are AFTER's): BLUE hung on the eve is not looked at.
+- The found door AFTER is a way between the pocket and the found room and can be hung back in G AFTER; the level's
+  model leaves both out. Put in, the level is still sound (263077 / 180303 states, ok=1).
+
+**What fails.**
+- **BLUE leaning loose anywhere but where it is** (every place, wide or narrow): he can take it early, and a door in
+  hand is never put down, so the ten-year door, the found door and the leaves are out of his reach for good (lost
+  2824 to 85583 states by place).
+- **BLUE narrow and hung as the game lets it** (in TF or G): lost at every place with kills. Swapped into G AFTER for
+  the found door, it keeps the found door out of G on the eve.
+- **A stand that takes any door**: the ten-year door or the found door gets parked on it and the tenant killed (lost
+  3092 at the west and the cave; 66 on the far platform even without kills).
+- **BLUE wide, free to hang in the house's frames**: hung in the row AFTER, the tenant killed, the gate is never whole
+  again (24535 lost).
+
+**What holds** (ok with and without kills; the secret way 16 door moves and the lever, as now, unless said):
+
+| reading | BLUE | where | rules the game does not have |
+|---|---|---|---|
+| A1go | 128 | on a rack in the found room | the gate lets BLUE through; G stops wide doors; the rack takes only BLUE |
+| A3o | 128 | on a rack in the west, the store (19), the south-east hall, the exit's outer room (18), the cave or The Chasm's far platform | the gate lets BLUE through; the rack takes only BLUE; BLUE hangs only in SB |
+| B2os | 64 (SB 64 too) | on a rack in the west, the south-east hall, the cave, The Chasm's corridor, its far platform or its gatehouse | the rack takes only BLUE; BLUE hangs only in SB (refused by TF and G) |
+| B3os | 64 | on a rack on the eve (the west, the hall, the exit's outer room, the cave, the far platform, the pocket), carried through the ten-year door | as B2os; and BLUE on the eve is a thing the scripts have not met |
+
+With BLUE narrow on its rack in the store, the exit's rooms, the night room, the pocket, the found room or the secret
+room itself the level is lost with kills (40 to 5648 states: after the lever he takes BLUE to the eve, kills the
+tenant, and with BLUE in hand never reaches the secret room again).
+
+**In play** (each sound reading): everything up to the lever as now; then AFTER he walks to BLUE's rack, takes it,
+carries it through the hall, the burst wall, the found door's old self and the gate, and hangs it in its brass frame.
+
+**Claude's proposal (Fable; his to choose, nothing agreed).** B2os on **The Chasm's far platform AFTER**.
+- BLUE is an ordinary Ajar door, 64 wide, and its brass frame an ordinary night room's: "our usual way-out" in size as
+  well. It goes through the found door's doorway and the gate as a 64 door does, so nothing is let through against
+  the level's own "too wide" (the wide readings need the gate to make an exception for one door).
+- Two things are new, and they are one idea: BLUE has a rack and a frame of its own, both inlaid blue. The rack takes
+  no other door; BLUE goes in no other frame (the found door's rule, turned round: "goes where it was found"). Each
+  refusal says so in a line.
+- The far platform: The Chasm AFTER is optional now ("the secret easier than the way out, The Chasm optional AFTER",
+  2026-12-06); this gives it a purpose for whoever hunts the secret, and carrying a door back over the ledges is a
+  task of its own. The cave is the easier place if the ledges with a door in hand prove too much; the model allows both.
+- **To settle in the design**: how he learns where BLUE is (the secret room shows an empty blue frame: a rack seen
+  from the ledges' start, or a picture of the place in the room); whether the ledges can be walked with a door in
+  hand at all (a scripted run, before anything else); the rack on MAP27 (the fitters' stand is the nearer pattern:
+  night.zs's starts only with its own level); G's Narrow, worth adding whatever is chosen.
+- **The cost**: `map_vacant.secret_room` (the frame and the far side 64, the rack and BLUE at its place), hinge.zs (the
+  two refusals, the rack), the level's check moved to the chosen reading, MODE 7's walk longer by the trip, views.
+  About what the secret night room took.
+
+The study's commands: `pypy3 tools/puzzle27.py study A1go B2os-CP ...` (names as the table's, the place after a
+dash: W, ST, HL, XA, XB, NR, CV, CC, CP, GH, PK, FR, SR), in the build's container under the 3 GB cap.
+
