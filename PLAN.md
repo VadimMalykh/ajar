@@ -1662,7 +1662,8 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   take it also": being built in the task `title-scene`, first after 30 s, then again every two minutes, the session's
   pick as told to him). The title's cell, left alone for half a minute: a
   marine walks into the picture, takes RED, hangs it, steps out through it, and the picture goes back to the empty
-  cell. It is the scene the capsule's glass shows at the end. The game begins as it does now.
+  cell. It is the scene the capsule's glass shows at the end. The game begins as it does now. **Built 2026-12-19**:
+  "The title's scene, as built" (at the end of this file).
 - **B: the room on its side** (his "Sounds great", "Yes, let's add too"). The Tilted door of the first day's table,
   as a place: a room he knows, entered turned a quarter, its floor a wall. **A lab first**, with one room of ours and
   one of id's ("Especially if we could do this with some Doom room (map26-27), but with our own room would be great
@@ -1754,7 +1755,8 @@ One item at a time, each a task of its own, struck above when it is merged.
 14. Added 2026-12-12 (Vadim: "All that agreed please add into plan"): the five of "Surprises: unexpected moments
    through the game", above. Claude's order, not asked of him: the title's scene and the photograph first (small,
    no play of any map changes); a design of "the other one in the town" to him; the lab of the room on its side;
-   the far side once its map is agreed. No place among 1 to 13 yet.
+   the far side once its map is agreed. No place among 1 to 13 yet. The title's scene: built 2026-12-19 ("The
+   title's scene, as built", at the end of this file).
 
 ## Pitch
 
@@ -65269,3 +65271,79 @@ leaves his hands only by the cut, as in MAP08 and MAP17.
 
 Way 1 or way 2; and whether a cut at the tank may cost the megasphere for good, as MAP17's cut at a chute costs its
 cabinet (the other answer: a tower mark of 60, which every cut reaches, and then the cut costs only time).
+
+## The title's scene, as built (task `title-scene`, 2026-12-19; a worker on Opus for Claude on Fable)
+
+As agreed ("### 4. The title's scene" and "B, small: the title's scene" in "Surprises"): the title (look 1, the cell)
+left alone for half a minute plays MAP30's end's scene in MAP01's cell, seen from the title's camera, then goes back
+to the empty cell. The game's beginning is untouched (New Game, MAP01, the cell); no map of play changed.
+
+**What plays and when.** 30 s after the title map starts, then 120 s after each run's end (a run is 9.9 s), for as
+long as the title is up. A run: the marine (loop.zs's LoopFigure, the player's own sprites and colours) stands on
+MAP01's start spot, which is behind the camera, and walks to RED: it comes into the picture from the bottom right
+edge, walking away from the eye; it takes RED (the take sound; RED carried upright at its left side, loop.zs's
+LoopPack), carries it to the frame, hangs it (the set sound; the leaf stands open at a jamb as any hung door), pauses,
+and walks out through it into MAP01's hall, which is seen through the doorway; past the left jamb it is out of sight
+and is removed only when the camera has not seen it for 32 of its walk and it has walked the end's 368. The doorway
+stays open on the hall a second, the picture fades to black (20 tics), RED is taken out of the frame and leans again
+where and as it leant, and the picture fades in (25 tics) on the cell as it was. The steps, spots, pace (4 a tic), the
+pauses and the sounds are the end's (`AjarLoop.SceneTick`), its constants read from AjarLoop.
+- *Two changes from the end, both of the camera.* The end turns the figure south once it is 234 into the hall, which
+  takes it out of the capsule's sight; the title's camera looks the other way through the doorway (toward the hall's
+  south wall), so the turn is to the north. And the end leaves RED hung until he walks out of the capsule; the title
+  fades to black for the picture to go back.
+- *While RED is carried the cell is grey*: RED's red glow goes with the door (AjarDoor.Hide, the game's own rule, the
+  same in MAP01 and at the end), and comes back when it is hung.
+
+**Built.** `src/zscript/title.zs`: AjarTitleScene (an object of AjarTitleHandler, ticked by its WorldTick; the fade
+drawn by its RenderOverlay, under the menu). `tools/map_title.py` cell(): MAP01's hall behind the cell, as MAP30's
+end builds its true MAP01 (`map_hinges1.borrowed(whole=False, candles=False)`: the hall, pit, ledge and gallery with
+MAP01's company, doors and things; no vault, way out, start, RED or VIOLET of its own), so that RED's far side (201)
+is in the hall's west wall; the closet (the unseen player pawn) moved to (1536, 1024) and has no line of the game's
+in it any more (RED's far side was in it: through a hung RED the camera would have seen the closet and the pawn).
+Nothing is seen of the hall while the frame is empty. loop.zs, ajar.zs and looks 2 and 3 are unchanged (the scene
+plays only where RED leans in MAP01's cell with the frame empty: look 2's RED hangs in a frame, look 3 has no RED).
+
+**The two things to try, as found in the engine.**
+1. The title map runs under the menu: `level.maptime` goes on, actors move and WorldTick runs with the main menu open
+   (menuactive 1, gamestate 7, GS_TITLELEVEL) and under the submenus (OptionMenu; the load menu, the quit message):
+   GZDoom pauses for a menu only in GS_LEVEL. The camera's sway goes on and was left as it is (3 units in 40 s: it
+   spoils nothing).
+2. "Left alone": the title map's own clock, and a key pressed in the menu is seen cheaply. AjarTitleHandler.UiTick
+   compares the menu and its selected item with the last tic's; a change (the cursor moved, a menu opened or shut,
+   Esc) sends a network event (`ajartitle_touched`), and a run due within 30 s is put off to 30 s from then. A run
+   already playing is not stopped. Keys that change nothing on screen are not seen. (The console's `netevent` is
+   refused on a title map; the event sent by the ui is not.)
+
+**Checked** (tools/title_smoke.sh: GZDoom from a cold start, the title as the game starts it, headless; on a real
+build of the worktree):
+- three runs (title_scene_clock.cfg, nothing pressed): begun at tic 1050 (30.0 s), 5595 and 10140, each 120.0 s after
+  the last run's end, each 9.9 s; before and after each run the cell identical to the first look (RED at (48, -1258,
+  0) facing 270, scale 1, shown, leaning, args 201,1,0,0,0; frame 101 empty, its line shut, solid, AJFRAME; RED's far
+  side 201 shut, solid; 0 figures, 0 packs; actors 40, thinkers 40 every time: nothing accumulates); the figure gone
+  unseen each time (last seen through the doorway at 180, 192, 192 of its walk, gone at 368; seen in the hall 35, 38,
+  38 tics). 12 checks, all pass.
+- keys (title_scene_menu.cfg): Options at tic 606 put the first run off to 1656, Main menu at 901 to 1951, where it
+  began; the run went on under the options menu; `map MAP01` (what New Game does) at step 8 of the run, the figure in
+  the doorway: in MAP01 then no LoopFigure, no LoopPack, RED at (48, -1258), MAP01's six doors where MAP01 puts them,
+  no title camera. The load menu and the quit message over a run (title_scene_loadquit.cfg): both drawn, the run goes
+  on, `quit` quits.
+- what is seen (title_scene_shots.cfg, GLES, MAP01's company kept in the hall): through the hung RED, MAP01's hall,
+  its south wall with a candelabra niche and a picture of a door, the runner (no hidden sector, no closet). Pictures
+  of the empty cell, the figure walking in, RED taken, carried, hung, the figure in the doorway and in the hall, the
+  doorway empty, the fade, the cell again, the main menu over the run.
+- MAP30's end, unchanged: LOOP 1 walkDone 69 checks, 0 failed (main's package: the same 69), the figure's going
+  unseen; MAP30 2 map30Done 30 and walkDone 68, 0 failed (on the task's first build, whose title.zs differed from
+  the last only in the test's log; MAP30 2 ends in the title map, as the game does). The title's runs, LOOP 1 and the
+  pictures on the last build of the last commit.
+- The title's demo/attract behaviour: not touched (no gameinfo, no demo lump); the title map stayed up for 310 s in
+  the clock run, one load, its clock unbroken.
+
+**His to judge.** The timing (30 s, then every 2 minutes; a key in the menu puts it off by 30 s). The sounds: the
+end's take and set sounds, from the figure, heard as from the camera under the title's music; no steps (the end has
+none). How it reads behind the menu: the menu stands over the left wall; the figure walks in at the bottom right,
+large and close at first (the end's path from MAP01's start spot, which is beside the camera), and the doorway is at
+the picture's right edge. The fade to black and back (the end has no going back). The grey cell while RED is carried.
+
+**Not seen by him.** All of it. Not tried: a real New Game through the menu's keys (the test starts MAP01 with
+`map`, the same new game), a load with a save there (the container has none), looks 2 and 3 in the engine.
