@@ -1731,6 +1731,10 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   office rings once. Late (MAP29 or MAP30, NOW): he stands in that room and sees a marine across the way in the
   store's atrium in MAP08's ambush, and can shoot across or put the light out; or he puts the call through. To
   settle first: that the town NOW of part III is the night of maps 2 to 10; window, phone or both; which room.
+  **Facts gathered and a draft, 2026-12-19**: "The other one in the town: the facts and a draft", at the end of this
+  file (the atrium cannot be seen from MAP30). **Designed 2026-12-19 and put to him, not answered**: "The other one
+  in the town: the design, as put to Vadim", at the end (one moment at the iron gate of the store's arcade, seen
+  from MAP08's start and from MAP30's High Street NOW; a new gate in the town's west front).
 - **B: the photograph at the porter's lodge** (his "Yes, let's add this"; not the board of honour: "How can I be
   worker of the institute?"). Early, on every player's way in the Institute NOW: a progress photograph of the
   building site, a small figure carrying a door ringed in red, under it in the lodge's hand NOT STAFF. WHO? Late,
@@ -1841,6 +1845,9 @@ One item at a time, each a task of its own, struck above when it is merged.
    The photograph: designed 2026-12-19 and put to him ("The photograph at the lodge: the design", at the end);
    answered 2026-12-19, "Yes, let's go as proposed" (both picks Claude's: between the board of honour and the
    corridor; pier D); built 2026-12-19 ("The photograph at the lodge, as built", at the end).
+   Played 2026-12-19: "all looks good". **The other one in the town**: its facts and a draft are at the end
+   ("The other one in the town: the facts and a draft"); designed 2026-12-19 and put to him ("The other one in the
+   town: the design, as put to Vadim", at the end): **waits for his answer**; then its build, one task.
 15. **The order read against the maps' lists, 2026-12-19** (a reader's check, not Vadim's word). 13 is all built.
    Out of date above: 9 and 11 (the Trio, the return wall and the blank door's uses were settled by 13); 10 (MAP34's
    own section says room 5 and the window are not owed); 7's Stray door's rule, bridge and night room look built
@@ -66970,6 +66977,121 @@ clean paint still shows as a thin rim round the print and card (gfx_longrun.phot
 drawn twice the size). **MAP21 THEN** unchanged: that piece holds the key board with key 1 (z 26..78), so no bare
 print there. Checked: build clean; pkgdiff MAP21 one sidedef's texture, one patch; mapcheck, bandcheck, portalcheck
 MAP21 as before; MAP21 MODE=1, 2, 4, 9, 40..44 none failed; 3, 5, 7, 8 (views) ran through.
+
+**Played** (Vadim, 2026-12-19, the evening it was merged): "played and all looks good". Nothing asked for; the
+flash, the small figure and the print under the painting's south end were named to him as weak and drew no word.
+
+## The other one in the town: the facts and a draft (2026-12-19, Claude on Fable; a handover: NOT put to Vadim, nothing agreed, nothing built)
+
+Surprise 1 of "Surprises" (Owed), the next by "The order", 14. The session "Let's go by our plan" ended here on his
+word ("Let's go in a new session"); two readers had read the generators. The facts are theirs (`file:line` as they
+gave them, not opened again); the draft is Claude's and no design yet.
+
+**What is built, against the idea as agreed.**
+- The late map can only be MAP30. MAP29 is THEN; its one NOW is the square, the street seen over the gateway.
+- MAP30's store is a front (x 2048, y -1264..-256, facing east; `map_asyouwere.py:371`), blinds painted down, nothing
+  behind: no atrium, and none in MAP29. MAP08's atrium lies 460 behind its front and shows from outside only through
+  the open front door (`map_hinges8.py:415`, `:462`). So "a marine in the atrium in MAP08's ambush" cannot be seen
+  from any room of MAP30 without building the store's inside there; the ambush itself is key 1 on the gallery
+  (`map_hinges8.py:872`, two cacodemons) among placed monsters.
+- Rooms he stands in NOW across from the store: X2 (x 2528..2848, y -1008..-752, floor 96; `backrooms.py:24`), whose
+  passage's mouth is 88 over the pavement in the exchange's front, straight across from the store's windows at
+  -1088 and -960: every player is in X2 NOW, the step into the passage is optional NOW, and the passage's floor
+  hides the street from inside the room (Claude's sum: only the far 50 of pavement from its inner end). And X1's
+  hall (x 2400..2560, y -368..-272, floor 0), open to the street opposite the store's north end: every player walks
+  out of it NOW after hanging BLUE, with the store's door (the gap in its windows, about y -576) some 35 degrees to
+  his left at about 430. Both are clean night rooms at a fixed light: no lamp, no switch (and they stay clean).
+- Early, the lit windows across the way are pictures on the wall 64 behind the start, in MAP08 (AJ8XSA on the
+  arcade's south wall y -704, pieces at x -576, -128, 320; start (0,-640) facing north; `map_hinges8.py:388`, `:647`)
+  and in MAP09 (AJ9XSA, y -832, start (0,-768); `map_hinges9.py:317`, `:536`): behind him, and seen edge-on from
+  where he stands. The caretaker's light is a room indoors. The one real place outside MAP08 is the street beyond
+  the arcade's east gate (gate x 704, y -640..-512, see-through and blocking; the street x 736..928, y -1600..-48,
+  open sky, never reached; `map_hinges8.py:390..402`): due east of the start, 704 away, seen face-on.
+- The phone: MAP09's call office is on every player's way and nothing rings there (no phone thing, the boxes are
+  sectors). MAP30 has no switchboard (the back rooms' dress was refused, 2026-12-19) and MAP29's call office is THEN
+  and a secret. So the phone has no late side.
+- The same night: nowhere said. Every stopped clock of the town NOW shows a quarter to twelve (MAP08's atrium,
+  MAP09's call office, MAP29's stop, MAP30's), which is the ground to say it.
+- The puppet: `LoopFigure` with `LoopPack` (`loop.zs:59`, `:67`), as the title's scene and `Map29Marine`
+  (`map29.zs:305`) use it: the player's sprite on a written walk, not solid, not shot. No monster has fought a
+  puppet; the staged fights are still pictures (`Map28Scene`, `QuarterScene`).
+
+**The draft (Claude's; to be thought through again, then put to him).** The two see each other across the street,
+each once, and each goes his way: no atrium, no ambush, no light put out, no phone.
+- Late, MAP30 NOW: as he walks out of X1's hall, a marine comes up the street to the store's door, a door under his
+  arm as MAP08's start has him, stops, turns and looks at him, turns back and goes in at the door; gone before he
+  can be reached (at once when the player is within 256). The door is the shut face it is.
+- Early, MAP08's start: a sound to his right (the clunk of a door hung: the other has just hung BLUE), and through
+  the bars of the east gate a marine stands in the street beyond, looking at him; once seen for a second and a half
+  he walks on out of the gateway's frame. He waits there while the player is in the arcade and has not looked.
+- What the figure carries is what every player carries leaving X1's hall: by the level's walk nothing (BLUE is
+  hung, YELLOW hangs in the Palace); to be confirmed. Then it is "a marine", not "a figure with a door on its back".
+- The other form, nearer his words but with an answer some players miss: the figure with BLUE on its back in X2's
+  mouth (the "lit window"), the marine below seen only by who steps into the passage.
+- Not checked: whether MAP08's arcade has a fight at the start that drowns the sound; the light beyond the gate; how
+  MAP08's arcade and gate lie against MAP30's street (the two are not one plan: MAP08 has an arcade shut by a wall
+  256 from the front, MAP30 a street 352 wide with the exchange across).
+
+**For Vadim, when it is put to him**: that the agreed picture (the atrium, the ambush, shooting across, the light)
+cannot be had as built and what is offered instead; that NOW of part III is the night of maps 2 to 10; the gateway
+and the hall, or the window of X2.
+
+## The other one in the town: the design, as put to Vadim (2026-12-19, Claude on Fable; not answered, nothing built)
+
+From "The other one in the town: the facts and a draft", above, and four readers more (their `file:line`, not opened
+again; H8 = `tools/map_hinges8.py`, asy = `tools/map_asyouwere.py`, SFT = `tools/map_secondfix_town.py`).
+
+**What the readers added, and what it does to the draft.**
+- MAP30's store has no door: its front is one wall with seven window pictures (asy:371-375, 1008); only MAP29 has the
+  dock's doorway (y -688..-560). And MAP08's player holds nothing at the start (H8:647-656). So the draft's late half
+  (a marine with a door comes up the street and goes in at the store's door) shows nothing MAP08's player ever does.
+- MAP08's start is quiet: no monster in the arcade (x -704..704, y -704..-448, light 150, glass roof) or in the
+  street beyond the gate; the lobby's five stand behind the shut front door (x -32..32, y -448), not ambush; no
+  script or sound at the start. The gate (AJ8XG, x 704, y -640..-512) is 90 degrees to his right, 704 away; through
+  it from the start he sees the street's floor and its far wall, y -640..-479, no sky (H8:376-402, 683, 703).
+- MAP30's walk NOW (`map30test.zs`:532-565): BLUE down from frame a in the square, down the High Street at x about
+  2230 to the Palace's frame b (1184..1248, -3572), X2, the chain, BLUE hung in X1's frame 108, out by the hall,
+  north, empty-handed. On the way down, the "archway" company (six, deaf, on the necessary way, y -1660..-1240, a
+  chaingunner at (2090, -1520); asy:1754-1756): every player fights there with BLUE under his arm.
+- MAP08's entrance arcade is nowhere in the town: MAP29 takes over only the dock and the fitting shop (SF:948-967).
+  THE ARCADE (x 1560..2048, y -1600..-1472; SFT:560-578) is the town's own, of shops, a second way NOW; lane L1
+  (x 1432..1560) runs north past it to the dock's gate. MAP08's roof looks on a skyline picture and has a fight.
+- The puppet: `LoopFigure` has no behaviour; its handler walks and turns it (`WalkTo`, `TurnTo`); the door is a
+  `LoopPack` under the left arm; taken out when out of view. No "looked at, held for a time" test exists (nearest:
+  `crew.zs`:747, an angle and `CheckSight`, no hold). The clunk is `plats/pt1_stop` at pitch 0.7.
+
+**The design: one moment at the iron gate of the store's arcade, seen from its two sides.**
+- *Early, MAP08's start.* A second in: shots out in the street to his right (a shotgun twice, a chaingun's burst, a
+  death cry), played as sounds only, so the lobby does not wake. Then a marine with a blue door under his arm walks
+  into the gate's frame from the north, stops, turns to the bars and looks in. He stays while the player is in the
+  arcade and has not looked; once seen for a second and a half, or once the player is within 300 of the gate, he
+  turns south and walks on down the street into the dark. Gone for good when the player goes in at the store's door.
+- *Late, MAP30 NOW.* A new iron gate (AJ8XG, 128 wide) in the High Street's west front between the store's corner
+  and THE ARCADE (the houses' run y -1472..-1264): behind its bars the store's entrance arcade as MAP08 has it, lit,
+  under glass, the store's porch and door at its far end, and before the door a marine with empty hands, looking
+  about. When the archway's company is dead and the player looks in, the marine turns to him, the two look at each
+  other for two seconds, and the marine turns, goes to the store's door and in. The shots heard early are the
+  fight every player has at that spot; the door seen early is the BLUE every player carries there.
+- *The same night*: said by this and by nothing else; the clocks NOW stand at a quarter to twelve in both.
+- *Gone from the agreed picture*: the atrium and MAP08's ambush (not to be seen from the town), shooting across to
+  help, the light put out (the night rooms have no switch and stay clean), the lit window (a picture 64 behind his
+  back), the phone (no late side). Nobody is met or touched: bars between, the puppet not solid and not shot.
+
+**For the build (Claude's, not asked of him in detail).**
+- The arcade behind the new gate does not fit as sectors: 208 of houses for a room 256 deep, and L1 crosses it 440
+  in while the start is 704 in. So a view-only line portal on the gate's inner line onto a copy of MAP08's arcade
+  (its east 800, the porch, the door and a stub of lobby) put off the plan. First step of the task: that copy, the
+  bars and a figure seen rightly in his renderer (GLES; `portalcheck.py`); if not, stop and report.
+- The gate at MAP30's other times and in MAP29 (the shared plan): shut by board doors THEN and BEFORE, in Doom's
+  look AFTER; only NOW shows the arcade.
+- MAP08: a script and nothing of play. The street beyond its gate is never reached: widened to the High Street's
+  352 and its far wall dressed as MAP30 has the exchange's side at that spot.
+- New code: the "looked at, held" test; late by place and angle (sight is not checked through a view-only portal).
+- The pack's picture: BLUE as MAP30 shows it carried. `map30-notes-1219` (another session) has `loop.zs` open.
+
+**Put to him**: the design as above; and three picks, Claude's first: the figure carries BLUE (true to the walk and
+his "a figure with a door on its back"; MAP08's own last door is a BLUE too, a small false trail) or nothing; the
+cue is the shots or the clunk of a door hung; the gate shut by boards at the other times or the arcade shown by day.
 
 ## MAP30: Vadim's notes of 2026-12-19: the cloakroom's backpack; BLUE and YELLOW old in the last hall (task `map30-notes-1219`; a worker on Opus for Claude on Fable)
 
