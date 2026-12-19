@@ -1216,8 +1216,13 @@ BEFORE's building site (`map30-site`), the end's small things, MAP01's dark firs
 no other map shows the town at that time, so new walls are allowed; today THEN's walls, brighter), yes or no; (2)
 the three back rooms furnished by their buildings (a lodging room, the exchange's switchboard, the fitters'
 benches) or left clean as night rooms; (3) closing pictures for the fifteen levels that have none (it lengthens the
-sequence against its music). **Next step without his word: none**; with it, the board (the routine: "look board"
-in the flow's notes) or the rooms. **By his play, not to be built unasked**: the fights' and the flood's balance,
+sequence against its music). **His answers, 2026-12-19 late** (session "MAP30: the three answers"): (2) "Leave as
+they are": the three back rooms stay clean night rooms, no dress, struck below; (3) "Pictures are ok": read by
+Claude as "the twenty are enough, no pictures for the other fifteen" (the reading told to him in the same message;
+if he meant "yes, add them", it is asked for again: 15 more at 5 s make about 207 s against the music's 132 s, or
+2.8 s a picture, and the text cards and the cast call are pinned to picture numbers in `finale.zs`); (1) not
+decided: he asked "Where is this page?", and no page exists; the board is built only on his yes. **Next step
+without his word: none**; with it, the board (the routine: "look board" in the flow's notes). **By his play, not to be built unasked**: the fights' and the flood's balance,
 the four secrets, MAP01's dark first second (it changes how the game opens), the frame rate in THEN's picture house
 with the film running, the building site through its gate. **Small, left as they are**: the site's mixer reads as an
 orange drum on wheels; AFTER's heaps are boxes, the auditorium's seats the town's, floors broken in pictures only;
@@ -1272,7 +1277,8 @@ version, not the map. Owed**, each struck by the task that builds it:
     store's secret on the way to its sphere, the megasphere out of sight from the street.)
 - **The looks**: ~~the town AFTER in Doom's look as a look board~~ (done 2026-12-12, his choice "for after - option
   1", Left standing; this line stayed unstruck until 2026-12-19); the town BEFORE (it wears THEN's walls, brighter);
-  the bus at four times (AFTER's is the old bus, not a wreck); the three rooms' dress; ~~the old hall thinning from
+  the bus at four times (AFTER's is the old bus, not a wreck); ~~the three rooms' dress~~ (not to be built: Vadim, 2026-12-19, "Leave as
+  they are"); ~~the old hall thinning from
   Doom's look to MAP01's~~ (built, `map30-oldhall`); ~~the street without MAP29's dressing (benches, kiosk, the call office, the safe deposit's
   porch)~~ (built, task `map30-street`, 2026-12-19: the safe deposit's porch NOW and THEN, the first-aid post's niche
   THEN and BEFORE; the call office not taken, X2 stands there; "The street, the film and the plates as built", at the
@@ -1320,7 +1326,7 @@ version, not the map. Owed**, each struck by the task that builds it:
   `map30-end`: map01.zs AjarDark, the same at both ends); ~~the pictures of maps
   changed later retaken~~ (all twenty taken again on 2026-12-19, task `map30-leftovers`, on the package of e892898:
   AJEND11, MAP17, and AJEND19, MAP30, installed, the other eighteen showing the same as the pictures in place; "MAP30: the leftovers and the closing pictures, as built", at the end;
-  take them again with `INSTALL=1 tools/end_shots.sh <scratch>` when a map in them changes); twelve levels have no picture (MAP10 among them). His answers of 2026-12-12: Tom
+  take them again with `INSTALL=1 tools/end_shots.sh <scratch>` when a map in them changes); ~~twelve levels have no picture (MAP10 among them)~~ (fifteen with the secret levels MAP32..34; left so: Vadim, 2026-12-19, "Pictures are ok", Claude's reading). His answers of 2026-12-12: Tom
   Hall and Donna Jackson added to the id card; "ok" to MAP31's third fight and the titles both playing Twin Guitars
   (Claude's reading of his "ok").
 - **Words and small things from the labs**: ~~the home frame's words THEN and BEFORE (it says "This frame takes one
