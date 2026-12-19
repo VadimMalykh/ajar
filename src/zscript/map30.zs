@@ -14,6 +14,10 @@
 //     by day. The lamp stays a Column (the tests count them).
 //   * Map30Company: a company is its line's (task map30-company; below).
 //   * Map30Places: the game saved once, as he first steps onto the theatre's stage AFTER (task map30-places; below).
+//   * Map30PorchClock (20710), Map30Board (20711): the safe deposit's porch NOW and THEN, MAP29's (task map30-street).
+//   * Map30Voice (20712): the archway's gate THEN, used, says MAP29's words for it at that hour (task map30-street).
+//   * Map30Film: THEN's screen shows NOW's square, live, through a camera (task map30-street; below).
+//   Map30Clock args[0] 2 (task map30-street): the market hall's clock NOW, stopped at 11.45 (MAP29's face AJ2D W).
 
 class Map30SignalOut : Map29Signal
 {
@@ -41,7 +45,111 @@ class Map30Clock : Actor
 		double sc = args[1] > 0 ? args[1] / 100.0 : 1.0;
 		scale = (sc, sc);
 		if (args[0] == 1) frame = 1;
+		else if (args[0] == 2)             // NOW (task map30-street): stopped at 11.45, MAP29's own face for it (Map29TownClock's
+		{                                  // step AT_NOON: AJ2D W), as every stopped clock of NOW; until then MAP29's 23.50
+			sprite = GetSpriteIndex('AJ2D');
+			frame = 22;
+		}
 	}
+}
+
+// The safe deposit's porch NOW and THEN (task map30-street; tools/map_asyouwere.py sd_porch): MAP29's, at its time.
+//   * Map30PorchClock (20710): the clock on the porch's edge, MAP29's street face (Map29Clock args 0, 80 per cent):
+//     args[0] 0 THEN going at half past three, lit from inside (AJ3ZC0), 1 NOW forty years on, stopped at 11.45, dark
+//     (AJ3ZD0); args[1] its size in per cent.
+//   * Map30Board (20711): VAULT OPENS 11.45 A.M. on the pier (Map29Board): args[0] 0 THEN as MAP29 has it (AJ2GA0), 1
+//     NOW forty years on (AJ3UA0).
+class Map30PorchClock : Actor
+{
+	Default { Radius 4; Height 8; +NOGRAVITY +NOBLOCKMAP +WALLSPRITE +NOTELEPORT +DONTTHRUST +NOINTERACTION }
+	States
+	{
+	Spawn:
+		AJ3Z C -1;
+		Stop;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		double sc = args[1] > 0 ? args[1] / 100.0 : 1.0;
+		scale = (sc, sc);
+		bBright = args[0] == 0;
+		if (args[0] == 1) frame = 3;
+	}
+}
+
+class Map30Board : Actor
+{
+	Default { Radius 4; Height 8; Scale 0.5; +NOGRAVITY +NOBLOCKMAP +WALLSPRITE +NOTELEPORT +DONTTHRUST +NOINTERACTION }
+	States
+	{
+	Spawn:
+		AJ2G A -1;
+		Stop;
+	Old:
+		AJ3U A -1;
+		Stop;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		if (args[0] == 1) SetStateLabel("Old");
+	}
+}
+
+// The ways by the hour THEN (task map30-street): MAP29's rule (map29.zs Map29.UseHours) at THEN's hour, half past three
+// in the afternoon of MAP29's day. Of MAP29's ways MAP30 has the Palace's doors (open: past two), the market's gateways
+// (open: past eight) and the archway's iron gate (shut by day): only the gate speaks, used, through this voice (tid
+// VOICE_TID, Thing_Activate from the gate's line THEN): MAP29's YARD_WORDS' first line. Its second, the safe deposit's
+// stair to the roofs, is MAP29's puzzle's and not in MAP30.
+class Map30Voice : Actor
+{
+	const VOICE_TID = 3440;
+	const YARD_WORDS = "The yard is locked by day.";
+	int heard;                             // (the tests)
+	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
+	States { Spawn: TNT1 A -1; Stop; }
+	override void Activate(Actor activator)
+	{
+		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (!h) return;
+		heard++;
+		h.Say(YARD_WORDS);
+	}
+}
+
+// The film THEN (task map30-street; PLAN.md, "MAP30: the street as MAP29's, the film, the plates"): MAP29's picture
+// house shows NOW's square through a camera (map29town.zs Map29Town.MakeFilm); THEN is the afternoon of the same day,
+// CONTINUOUS PERFORMANCE, the same film. THEN's screen (the line carrying AJ29FM: map_asyouwere.town_tex) shows MAP30's
+// NOW square, live, grey (the floor before the screen desaturated, as MAP29's), through a camera at MAP29's camera's
+// place in NOW's square (MAP29's (2240, 8296) is its NOW square, 8192 north of its THEN: MAP30's NOW (2240, 104)), its
+// height, pitch and field of view; the projector's whirr in THEN's box. No figures (MAP29's turn is not MAP30's). The
+// other times' screens are pictures (NOW's and AFTER's blank, BEFORE's lit).
+class Map30Film : EventHandler
+{
+	const CAM_X = 2240;
+	const CAM_Y = 104;
+	const CAM_Z = 64;
+	const CAM_FOV = 50;
+	const CAM_PITCH = 5;
+	const WHIRR_X = 1700;                  // the projector THEN (Map29Town's + 8192)
+	const WHIRR_Y = -3344 + 8192;
+	const FILM = "AJ29FM";
+	Actor cam, whirr;
+
+	static Map30Film Get() { return Map30Film(EventHandler.Find("Map30Film")); }
+	override void WorldLoaded(WorldEvent e)
+	{
+		if (!(level.mapname ~== "MAP30")) return;
+		if (e.IsSaveGame) { if (cam) TexMan.SetCameraToTexture(cam, FILM, CAM_FOV); return; }
+		Vector2 at = (CAM_X, CAM_Y);
+		cam = Actor.Spawn("AjarCam", (at, level.PointInSector(at).floorplane.ZatPoint(at) + CAM_Z));
+		if (cam) { cam.angle = 90; cam.pitch = CAM_PITCH; TexMan.SetCameraToTexture(cam, FILM, CAM_FOV); }
+		whirr = Actor.Spawn("Map29Whirr", (WHIRR_X, WHIRR_Y, 184));
+		if (whirr) whirr.A_StartSound("ajar/hum", CHAN_BODY, CHANF_LOOPING, 0.3, ATTN_NORM, 1.8);
+	}
+	// (the tests' frame rate measure: the camera gone, the screen draws no second scene)
+	void StopCamera() { if (cam) { cam.Destroy(); cam = null; } }
 }
 
 class Map30ColdPlate : Actor

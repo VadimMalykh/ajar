@@ -68,26 +68,115 @@ def doubled(src):
     return im
 
 
-def plate(base, k, old):
-    im = doubled(base)                                   # 128 by 96: the stripe at the top is 22 high at this size
-    x1, y1, x2, y2 = 8, 30, 120, 88
-    im.rect(x1 + 2, y1 + 2, x2 + 2, y2 + 2, shade(im.px[(y2 + 4) * im.w + 64][:3], 0.6))   # its shadow on the body
+def write_big(im, s, x, y, c, sx, sy):
+    """s in the module's letters (GLYPHS), each pixel of a glyph sx by sy: whole multiples, no blur."""
+    for n, ch in enumerate(s):
+        for j, row in enumerate(GLYPHS[ch]):
+            for i, on in enumerate(row):
+                if on == "1":
+                    im.rect(x + n * 6 * sx + i * sx, y + j * sy, x + n * 6 * sx + (i + 1) * sx, y + (j + 1) * sy, c)
+
+
+def centred_big(im, s, y, c, sx, sy, x1=0, x2=None):
+    x2 = im.w if x2 is None else x2
+    write_big(im, s, x1 + (x2 - x1 - (len(s) * 6 - 1) * sx) // 2, y, c, sx, sy)
+
+
+# The plates (task map30-street, 2026-12-19: "the plates over the bus's doors read across the square"): until then 64
+# by 48 on the piece over the door, the letters 2.5 high. Now an enamel plate 108 by 42 centred over its door, across
+# the bay: over the door's piece (AJ30P<livery><k>, 64 by 48) and 22 over each panel beside it (the panel's picture
+# with the plate's end on it: AJ30K<livery><piece><time>, 64 by 144), so that two doors' plates keep 20 of the panel
+# between them. Drawn at twice the size: THE SAME STOP at 5 high (the glyphs' pixels 2 by 2), the rule, and the words
+# on two lines (WORDS2) at 10 high (pixels 3 wide and 4 high: the letters 7.5 wide, 9 apart, so that FORTY YEARS takes
+# 97 of the plate's 108).
+WORDS2 = {1: ("FORTY YEARS", "ON"), 2: ("FORTY YEARS", "BACK"), 3: ("TEN YEARS", "BACK"), 4: ("TEN YEARS", "ON")}
+SIDE = 48                                   # the plate's strip beyond the door's piece on either side (twice size)
+# the doors' panels: door n is the bus's face's piece 2 + 2n (ajarmap.bus: slot n + 1), its panels the pieces either
+# side, their pictures AJ?US<v> (v by ajarmap.bus's rule, first=1, face south); map_asyouwere.PLATE and BUS name the
+# plates each time's bus carries (checked there against PLATES_AT)
+PANEL_V = {p: (p * 3 + 1) % 5 for p in (3, 5, 7, 9)}
+PLATES_AT = {"N": ("B", ((1, 1), (2, 2))), "A": ("B", ((1, 2),)), "T": ("E", ((2, 1), (3, 3))), "B": ("E", ((3, 4),))}
+
+
+def panel_name(L, p):
+    v = PANEL_V[p]
+    return f"textures/AJ{L}US{v or ''}.png"
+
+
+def plate_strip(out, L, n, k, old):
+    """The plate over door n of livery L saying WORDS2[k], on its bay: 224 by 96 (twice the size): the left panel's
+    last 24 columns, the door's piece (AJ?N0), the right panel's first 24, their top 48 rows."""
+    p = 2 + 2 * n
+    left, mid, right = (unpng(out[panel_name(L, p - 1)]), unpng(out[f"textures/AJ{L}N0.png"]),
+                        unpng(out[panel_name(L, p + 1)]))
+    base = Img(112, 48)
+    for y in range(48):
+        for x in range(112):
+            src, sx = (left, 40 + x) if x < 24 else (mid, x - 24) if x < 88 else (right, x - 88)
+            base.px[y * 112 + x] = list(src.px[y * src.w + sx])
+    im = doubled(base)
+    x1, y1, x2, y2 = 4, 4, 220, 88
+    for x in range(x1 + 3, x2 + 3):                                                       # its shadow on the body
+        for y in range(y1 + 3, y2 + 3):
+            if not (x < x2 and y < y2):
+                q = im.px[y * im.w + x] if y < im.h and x < im.w else None
+                if q:
+                    im.px[y * im.w + x] = list(shade(q[:3], 0.6)) + [255]
     im.rect(x1, y1, x2, y2, ENAMEL)
-    im.frame(x1, y1, x2, y2, INK, 2)
-    im.rect(x1 + 3, y1 + 3, x2 - 3, y1 + 4, (255, 255, 250))                              # the light on its edge
-    for cx in (x1 + 5, x2 - 6):                                                           # its two screws
-        im.rect(cx - 1, y1 + 5, cx + 1, y1 + 7, (120, 118, 112))
-    centred(im, "THE SAME STOP", y1 + 11, INK)
-    im.rect(x1 + 12, y1 + 25, x2 - 12, y1 + 27, RULE)
-    centred(im, WORDS[k], y1 + 35, RULE if k in (2, 3) else INK)
+    im.frame(x1, y1, x2, y2, INK, 3)
+    im.rect(x1 + 4, y1 + 4, x2 - 4, y1 + 5, (255, 255, 250))                              # the light on its edge
+    for cx in (x1 + 8, x2 - 9):                                                           # its two screws
+        im.rect(cx - 2, y1 + 7, cx + 2, y1 + 11, (120, 118, 112))
+        im.rect(cx - 2, y1 + 8, cx + 2, y1 + 9, (80, 78, 74))
+    centred_big(im, "THE SAME STOP", y1 + 7, INK, 2, 2)
+    im.rect(x1 + 20, y1 + 21, x2 - 20, y1 + 24, RULE)
+    ink = RULE if k in (2, 3) else INK
+    a, b = WORDS2[k]
+    centred_big(im, a, y1 + 31, ink, 3, 4)
+    centred_big(im, b, y1 + 59, ink, 3, 4)
     if old:                                              # the old bus's: forty years on it, the rust from its screws
         rnd = random.Random(3000 + k)
-        for cx in (x1 + 5, x2 - 6):
-            for j in range(1, 14):
-                blend(im, cx, y1 + 7 + j, RUST, 0.5 - j * 0.03)
-        for _ in range(60):
-            blend(im, rnd.randrange(x1 + 2, x2 - 2), rnd.randrange(y1 + 2, y2 - 2), (150, 130, 96), 0.35)
+        for cx in (x1 + 8, x2 - 9):
+            for j in range(1, 22):
+                for dx in (-1, 0, 1):
+                    blend(im, cx + dx, y1 + 11 + j, RUST, 0.5 - j * 0.02 - abs(dx) * 0.15)
+        for _ in range(240):
+            blend(im, rnd.randrange(x1 + 3, x2 - 3), rnd.randrange(y1 + 3, y2 - 3), (150, 130, 96), 0.35)
     return im
+
+
+def crop(im, x1, x2):
+    out = Img(x2 - x1, im.h)
+    for y in range(im.h):
+        out.px[y * out.w:(y + 1) * out.w] = [list(c) for c in im.px[y * im.w + x1:y * im.w + x2]]
+    return out
+
+
+def plates(out, entries):
+    """The plates' pieces: AJ30P<L><k> over the doors, AJ30K<L><piece><time> the panels beside them."""
+    def tex(name, im, patch=None):                      # (a patch's name is 8 at most: AJ30K<L><piece><time>'s
+        patch = patch or f"{name}H"                      # is AJ0K<L><piece><time>)
+        out[f"patches/{patch}.png"] = im.png()
+        entries.append(f'WallTexture "{name}", {im.w}, {im.h}\n{{\n\tXScale 2.0\n\tYScale 2.0\n'
+                       f'\tPatch "{patch}", 0, 0\n}}\n')
+    done = set()
+    for T, (L, doors) in PLATES_AT.items():
+        panels = {}
+        for n, k in doors:
+            strip = plate_strip(out, L, n, k, L == "B")
+            if (L, k) not in done:
+                done.add((L, k))
+                tex(f"AJ30P{L}{k}", crop(strip, SIDE, SIDE + 128))
+            p = 2 + 2 * n
+            for q, cols, at in ((p - 1, (0, SIDE), 128 - SIDE), (p + 1, (SIDE + 128, 2 * SIDE + 128), 0)):
+                if q not in panels:
+                    panels[q] = doubled(unpng(out[panel_name(L, q)]))
+                piece = crop(strip, *cols)
+                for y in range(piece.h):
+                    panels[q].px[y * 128 + at:y * 128 + at + SIDE] = piece.px[y * SIDE:(y + 1) * SIDE]
+        for q, im in sorted(panels.items()):
+            tex(f"AJ30K{L}{q}{T}", im, f"AJ0K{L}{q}{T}")
+    assert done == {(L, k) for L, ks in PLATES.items() for k in ks}, done
 
 
 # --- the town plan (map_asyouwere.PLAN_AT) ---------------------------------------------------------------------------
@@ -360,6 +449,22 @@ def clocks_then(out):
     out["sprites/AJ3ZB0.png"] = gfx_secondfix.indoor_face(11 * 60 + 40).png(grab=(20, 40))     # BEFORE's, as the posts
 
 
+def porch_then_now(out):
+    """The safe deposit's porch (task map30-street): its clock, MAP29's street face (gfx_night.clock, AJ2A/AJ2B), THEN
+    going at THEN_HOUR (AJ3ZC0) and NOW forty years on, stopped at 11.45 (AJ3ZD0: the night lab's "now" face, aged and
+    cracked); its board VAULT OPENS 11.45 A.M. NOW forty years on (AJ3UA0: gfx_secondfix.porch_board weathered as the
+    cold store's plate NOW)."""
+    import gfx_after30
+    import gfx_night
+    import gfx_secondfix
+    out["sprites/AJ3ZC0.png"] = gfx_night.clock(THEN_HOUR[0] * 60 + THEN_HOUR[1], "going").png(grab=(20, 40))
+    out["sprites/AJ3ZD0.png"] = gfx_night.clock(11 * 60 + 45, "now").png(grab=(20, 40))
+    im = gfx_secondfix.porch_board()
+    gfx_after30.weather_out(im, 3420, floor_row=None, soot=0.16, dull=0.25)
+    gfx_after30.fade(im, 3421, 0.25)
+    out["sprites/AJ3UA0.png"] = im.png(grab=(gfx_secondfix.BOARD_W // 2, gfx_secondfix.BOARD_H))
+
+
 COLD_PLATE = ["COLD STORE", "KEEP THIS DOOR SHUT"]
 
 
@@ -407,15 +512,10 @@ def make(out):
     plate_now(out)
     door_now(out)
     clocks_then(out)
+    porch_then_now(out)
     cold_now(out)
     entries = []
-    for L, ks in PLATES.items():
-        base = unpng(out[f"textures/AJ{L}N0.png"])
-        for k in ks:
-            im = plate(base, k, L == "B")
-            out[f"patches/AJ30P{L}{k}H.png"] = im.png()
-            entries.append(f'WallTexture "AJ30P{L}{k}", {im.w}, {im.h}\n{{\n\tXScale 2.0\n\tYScale 2.0\n'
-                           f'\tPatch "AJ30P{L}{k}H", 0, 0\n}}\n')
+    plates(out, entries)
     for L, (wall, aged) in {"D": ("AJJ1SS0", False), "N": ("AJQS", True)}.items():
         im = plan(unpng(out[f"textures/{wall}.png"]), aged)
         out[f"patches/AJ30M{L}H.png"] = im.png()
