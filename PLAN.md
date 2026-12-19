@@ -1207,7 +1207,23 @@ fourth, 2026-12-13, with everything built up to the squares' join: "I played cur
 far" (so the "not played by him" below hold only for the flood's balance, which he did not speak of). **2026-12-18,
 Vadim: "It's played by me many times already"**: every "not played by him" in this list is out of date as of that
 day, and he named nothing wrong in it. **The order he set that day: the hotel and the theatre first, then the
-secrets, then the rest of this list.** **It is a
+secrets, then the rest of this list.** **Where it stands, 2026-12-19 evening** (the session "MAP30: what's next", closed at the flow's size mark; a new
+session starts from this paragraph). Merged that day, in his order: the theatre and the hotel AFTER (`map30-places`),
+the four secrets (`map30-secrets`), the street as MAP29's, the film THEN and the bus's plates (`map30-street`),
+BEFORE's building site (`map30-site`), the end's small things, MAP01's dark first second and the skills
+(`map30-end`), the leftovers and the closing pictures (`map30-leftovers`). **Waits for Vadim's word** (asked
+2026-12-19, not answered when this was written): (1) a look board for the town BEFORE ("the town of the 1950s":
+no other map shows the town at that time, so new walls are allowed; today THEN's walls, brighter), yes or no; (2)
+the three back rooms furnished by their buildings (a lodging room, the exchange's switchboard, the fitters'
+benches) or left clean as night rooms; (3) closing pictures for the fifteen levels that have none (it lengthens the
+sequence against its music). **Next step without his word: none**; with it, the board (the routine: "look board"
+in the flow's notes) or the rooms. **By his play, not to be built unasked**: the fights' and the flood's balance,
+the four secrets, MAP01's dark first second (it changes how the game opens), the frame rate in THEN's picture house
+with the film running, the building site through its gate. **Small, left as they are**: the site's mixer reads as an
+orange drum on wheels; AFTER's heaps are boxes, the auditorium's seats the town's, floors broken in pictures only;
+"THE SAME STOP" on the bus's plates does not read from the gateway (the two big lines do).
+
+**It is a
 version, not the map. Owed**, each struck by the task that builds it:
 
 - ~~**THEN as MAP29 leaves it**~~ (built 2026-12-16, task `map30-then29`: "Stage 4 as built" at the end of "MAP29: the
