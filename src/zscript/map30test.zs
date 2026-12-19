@@ -3666,13 +3666,14 @@ class Map30Test : EventHandler
 			Check("porchNowAndThen", CZ(PORCH_X, PORCH_Y) == 128 && CZ(PORCH_X, PORCH_Y + OFF) == 128 && FloorAt((2444, -2560)) == 128
 				&& FloorAt((2444, -2560 + OFF)) == 128 && FloorAt((2444, -2144)) == 512 && FloorAt((2444, -2144 + OFF)) == 512,
 				Porch(T_N) .. "; " .. Porch(T_T));
-			Check("noPorchBeforeAfter", CZ(PORCH_X, PORCH_Y + 2 * OFF) != 128 && FloorAt((2444, -2560 + 2 * OFF)) == 8
+			// (BEFORE is task map30-site's building site there: no porch, no pier, none of the porch's pictures)
+			Check("noPorchBeforeAfter", CZ(PORCH_X, PORCH_Y + 2 * OFF) != 128 && FloorAt((2444, -2560 + 2 * OFF)) != 128
 				&& CZ(PORCH_X, PORCH_Y + AY) != 128 && FloorAt((2444, -2560 + AY)) != 128, Porch(T_B) .. "; " .. Porch(T_A));
 			Check("porchPictures", TexAt(2480, -2752, T_N, Side.mid) == "AJ29GO" && TexAt(2480, -2752, T_T, Side.mid) == "AJ29GO"
 				&& TexAt(2496, -2648, T_N, Side.mid) == "AJ29WK" && TexAt(2496, -2648, T_T, Side.mid) == "AJ29WK"
 				&& TexAt(2400, -2752, T_N, Side.mid) == "AJ29S1" && TexAt(2400, -2752, T_T, Side.mid) == "AJ29S1"
 				&& LinesWithT("AJ29GO", T_B) == 0 && LinesWithT("AJ29GO", T_A) == 0 && LinesWithT("AJ29S1", T_B) == 0 && LinesWithT("AJ29S1", T_A) == 0
-				&& TexAt(2480, -2752, T_B, Side.mid) == "AJ29SF", Porch(T_N) .. "; " .. Porch(T_T) .. "; " .. Porch(T_B));
+				&& LinesWithT("AJ29WK", T_B) == 0, Porch(T_N) .. "; " .. Porch(T_T) .. "; " .. Porch(T_B));
 			Check("porchBoard", CountOf("Map30Board") == 2 && SprIs(OneOf("Map30Board", T_T), 'AJ2G', 0) && SprIs(OneOf("Map30Board", T_N), 'AJ3U', 0),
 				String.Format("%d; THEN %s, NOW %s", CountOf("Map30Board"), SprOf(OneOf("Map30Board", T_T)), SprOf(OneOf("Map30Board", T_N))));
 			Check("porchClock", CountOf("Map30PorchClock") == 2 && SprIs(OneOf("Map30PorchClock", T_T), 'AJ3Z', 2) && SprIs(OneOf("Map30PorchClock", T_N), 'AJ3Z', 3)
