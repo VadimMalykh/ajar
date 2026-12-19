@@ -161,6 +161,12 @@ map30-company: COMPANY_NOW, COMPANY_THEN, the ambushers BLUE_TAKEN and YELLOW_TA
 Map30Company): thing ids 3310 YELLOW's NOW, 3311 PINK's NOW, 3312 PINK's THEN. One editor number is new (20700,
 Map30SignalOut); no door kind is new; the new pictures are the bus's plates (AJ30P*), the town plan (AJ30M*) and the
 board's names (AJ30N), tools/gfx_asyouwere.py.
+The secrets (task map30-secrets, 2026-12-19; four counted, one a time: kiosk(), cold_store(), yard(), after30.hole()):
+the kiosk NOW (its door's leaf 3401, the shutter's sectors 3402 NOW and THEN, the handle's cause tid 3403, the bolted
+door's line 3404), the cold store THEN (its door's sectors 3410 BEFORE, THEN, NOW; the latch's cause tid 3411), the yard
+BEFORE (the plank's and the board's 3D floors 3420, 3421), the room AFTER (no ids). Editor number 20702 (Map30ColdPlate,
+the cold store's plate); pictures AJ3VA0, AJ3VB0 (the plate new and NOW), AJ30CIN, AJ30CEN (the store's inside and door
+NOW); the east houses' wound picture AJ3W9XS1 with the opening.
 """
 import types
 
@@ -961,7 +967,8 @@ YARD_SKY = PAVE + 192                   # the walls' coping (AJ4G1 192 from the 
 YARD_LIGHT = {BEFORE: 240, THEN: 224, NOW: 96, AFTER: 112}
 YARD_BRICKS = (2520, -1280, 2568, -1256)                    # a stack of new bricks on the south wall, 32 high
 YARD_MORTAR = ((2584, -1280, 2616, -1256), (2592, -1276, 2608, -1264))  # a heap of mortar: its foot 8, its top 16
-YARD_TRESTLES = ((2640, -1278, 2648, -1262), (2688, -1278, 2696, -1262))  # two trestles, 28; the plank on them
+YARD_TRESTLES = ((2640, -1278, 2656, -1262), (2680, -1278, 2696, -1262))  # two trestles, 28, the plank on them;
+#                                         16 wide: 24 between them (at 40 apart mapcheck saw a SLOT under the plank)
 YARD_PLANK = (2632, -1280, 2704, -1260)
 YARD_POLES = ((2610, -1176, 2618, -1168), (2610, -1146, 2618, -1138))   # two scaffold poles by the return's west wall,
 YARD_BOARD = (2610, -1176, 2618, -1138)                     # a board across them at 104
