@@ -8,7 +8,7 @@
            (alpha 0) between the wires and under the leaves.
   AJ30KP   the builders' board on the hoarding north of the gate (its piece's lower texture, 128 by 144 on the wall,
            drawn at four times the size: patch AJ30KPH): the hoarding's panels (look 1's fence, AJJ1QF0) and on them,
-           bolted on, a painted board 112 by 80 (z 32..112, its middle 72): SAFE DEPOSIT / HIGH STREET, and pinned to it the drawing, MAP01's
+           bolted on, a painted board 112 by 72 (z 24..96, its middle 60): SAFE DEPOSIT / HIGH STREET, and pinned to it the drawing, MAP01's
            ground plan from MAP01's own boxes (tools/map_hinges1.py: the hall, the pit, the ledge, the gallery over the
            hall's north side, the cell; the frames as gaps in the walls), blueprint, the cell hatched in red; under it
            BUILT FOR THE INSTITUTE.
@@ -263,15 +263,15 @@ def gate():
 # --- the builders' board ------------------------------------------------------------------------------------------------
 def board(fence):
     """AJ30KPH: 512 by 576 (the wall's 128 by 144 at four times the size): the hoarding's two panels (`fence`, 64 by
-    144, look 1's AJJ1QF0) and the board bolted on them, its top 32 under the hoarding's (z 112; the pavement is at
-    8), its foot at z 32: 112 by 80; bolted at its corners, its shadow on the panels."""
+    144, look 1's AJJ1QF0) and the board bolted on them, its top 48 under the hoarding's (z 96; the pavement is at
+    8), its foot at z 24: 112 by 72; bolted at its corners, its shadow on the panels."""
     S = 4
     W, H = 128 * S, 144 * S
     im = Img(W, H)
     for y in range(H):
         for x in range(W):
             im.px[y * W + x] = list(fence.px[(y // S) * fence.w + (x // S) % fence.w])
-    x1, y1, x2, y2 = 8 * S, 32 * S, 120 * S, 112 * S
+    x1, y1, x2, y2 = 8 * S, 48 * S, 120 * S, 120 * S
     # its shadow on the panels, the posts it is bolted to (two battens behind its ends, showing under it)
     im.rect(x1 + 10, y1 + 10, x2 + 10, y2 + 10, (0, 0, 0))
     for y in range(y1 + 10, y2 + 10):
@@ -296,11 +296,10 @@ def board(fence):
         im.set(bx - 1, byy - 1, (170, 170, 164))
     cx = (x1 + x2) // 2
     # SAFE DEPOSIT (the fascia's words, AJ29S1) in the builders' green, signwritten with a shadow; HIGH STREET under it
-    centred(im, "SAFE DEPOSIT", cx, y1 + 18, GREEN_PAINT, 5, shadow=(150, 150, 126))
-    centred(im, "HIGH STREET", cx, y1 + 48, (40, 40, 40), 3)
-    im.rect(x1 + 40, y1 + 67, x2 - 40, y1 + 69, GREEN_PAINT)
+    centred(im, "SAFE DEPOSIT", cx, y1 + 18, GREEN_PAINT, 4, shadow=(150, 150, 126))
+    centred(im, "HIGH STREET", cx, y1 + 44, (40, 40, 40), 3)
     # the drawing, pinned on: blueprint paper 102 by 42 on the wall (in the patch's pixels here)
-    sx1, sy1, sx2, sy2 = x1 + 20, y1 + 76, x2 - 20, y1 + 244
+    sx1, sy1, sx2, sy2 = x1 + 20, y1 + 64, x2 - 20, y1 + 250
     im.rect(sx1 + 6, sy1 + 6, sx2 + 6, sy2 + 6, shade(CREAM, 0.7))                         # its shadow on the board
     plan(im, sx1, sy1, sx2, sy2)
     for px, py in ((sx1 + 7, sy1 + 7), (sx2 - 8, sy1 + 7), (sx1 + 7, sy2 - 8), (sx2 - 8, sy2 - 8)):   # drawing pins
@@ -308,8 +307,7 @@ def board(fence):
         im.disc(px, py, 4, RED)
         im.disc(px - 1, py - 1, 1, (240, 150, 140))
     # the builder's line under the drawing
-    centred(im, "BUILT FOR", cx, sy2 + 11, (40, 40, 40), 3)
-    centred(im, "THE INSTITUTE", cx, sy2 + 31, (40, 40, 40), 3)
+    centred(im, "BUILT FOR THE INSTITUTE", cx, sy2 + 6, (40, 40, 40), 2)
     return im
 
 
@@ -323,7 +321,7 @@ def plan(im, x1, y1, x2, y2):
     im.frame(x1 + 4, y1 + 4, x2 - 4, y2 - 4, BP_LINE, 1)
     write(im, "GROUND PLAN", x1 + 18, y1 + 10, BP_LINE, 2)
     # the scale: MAP01's y from 900 (left) to -1560 (right) across, x from -60 (top) to 1340 (down)
-    mx1, my1, mx2, my2 = x1 + 14, y1 + 30, x2 - 14, y2 - 10
+    mx1, my1, mx2, my2 = x1 + 14, y1 + 26, x2 - 14, y2 - 8
     k = min((mx2 - mx1) / 2460, (my2 - my1) / 1400)
     ox = mx1 + ((mx2 - mx1) - 2460 * k) * 0.85        # (room on the left for the gallery's name)
     oy = my1 + ((my2 - my1) - 1400 * k) / 2
@@ -357,20 +355,20 @@ def plan(im, x1, y1, x2, y2):
     outline(PIT, 2)
     outline(GALLERY, 2, dashed=True)                        # the gallery: over the hall, dashed
     for side, b, a1, a2 in GAPS:                            # the frames: gaps in the walls, a thin line across
-        if side in "NS":
-            y = b[3] if side == "N" else b[1]
-            (u1, v), (u2, _) = P(a1, y), P(a2, y)
-            for u in range(min(u1, u2), max(u1, u2) + 1):
-                for dv in range(-3, 4):
-                    im.set(u, v + dv, shade(BLUEPRINT, 1))
-                im.set(u, v, BP_LINE)
-        else:
-            x = b[0] if side == "W" else b[2]
-            (u1, v1), (u2, v2) = P(x, a2), P(x, a1)
-            for v in range(min(v1, v2), max(v1, v2) + 1):
+        if side in "NS":                                    # (a wall along MAP01's x: down the drawing)
+            u = P(0, b[3] if side == "N" else b[1])[0]
+            v1, v2 = sorted((P(a1, 0)[1], P(a2, 0)[1]))
+            for v in range(v1 + 1, v2):
                 for du in range(-3, 4):
-                    im.set(u1 + du, v, shade(BLUEPRINT, 1))
-                im.set(u1, v, BP_LINE)
+                    im.set(u + du, v, BLUEPRINT)
+                im.set(u, v, BP_LINE)
+        else:                                               # (a wall along MAP01's y: across the drawing)
+            v = P(b[0] if side == "W" else b[2], 0)[1]
+            u1, u2 = sorted((P(0, a1)[0], P(0, a2)[0]))
+            for u in range(u1 + 1, u2):
+                for dv in range(-3, 4):
+                    im.set(u, v + dv, BLUEPRINT)
+                im.set(u, v, BP_LINE)
     # the names, in the drawing's small capitals: in the hall, the pit and the ledge; the gallery's under its strip's
     # end, the cell's under its box
     for name, (x, y) in (("HALL", (384, 320)), ("PIT", (896, 320)), ("LEDGE", (1152, 320))):
