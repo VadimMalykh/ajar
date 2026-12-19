@@ -1254,15 +1254,16 @@ version, not the map. Owed**, each struck by the task that builds it:
     he walks in, the opening's look from the street and the room round its corner, the yard BEFORE. (The
     coordinator's three mends of 2026-12-19 are built: the handle no longer behind the square's lamp, the cold
     store's secret on the way to its sphere, the megasphere out of sight from the street.)
-- **The looks**: the town AFTER in Doom's look as a look board; the town BEFORE (it wears THEN's walls, brighter);
+- **The looks**: ~~the town AFTER in Doom's look as a look board~~ (done 2026-12-12, his choice "for after - option
+  1", Left standing; this line stayed unstruck until 2026-12-19); the town BEFORE (it wears THEN's walls, brighter);
   the bus at four times (AFTER's is the old bus, not a wreck); the three rooms' dress; ~~the old hall thinning from
   Doom's look to MAP01's~~ (built, `map30-oldhall`); the street without MAP29's dressing (benches, kiosk, the call office, the safe deposit's
   porch); the plates over the bus's doors are small (read at the doors, not across the square).
 - ~~**The square with the bus as the reference** at its four times~~ (built, task `square-30`, 2026-12-13: "MAP30:
   the square's dressing at four times, NOW's sky", at the end; squarecheck MAP30 NOW and THEN 0 against MAP22's, the
   level's own set aside; not played by him). What stays the level's own: the shelter's brass door, town plan and route
-  board (the kiosk shut at every time was too until task `map30-secrets`: since then MAP22's, its handle THEN on the
-  fence west of it, its bolted door and secret NOW).
+  board (the kiosk shut at every time was too until task `map30-secrets`: since then MAP22's, its handle THEN on its
+  own front between the door and the window, its bolted door and secret NOW).
 - ~~**The hotel and the theatre AFTER, as part of the fight**~~ (Vadim's idea, 2026-12-17; **agreed 2026-12-18:
   "Hotel and Theatre - yes, as proposed", "Let's go with Hotel and Thearte first"**). Built, task `map30-places`, all
   three stages, 2026-12-18 and 19: the ground and the ways, the ruin's look, the company, the supplies and the frame
@@ -1357,7 +1358,7 @@ version, not the map. Owed**, each struck by the task that builds it:
   `map30-company`, merged 2026-12-13, things and pick-ups in the town's places at every time, the companies NOW, THEN
   and BEFORE; out of date here until 2026-12-16); MAP29's day and night scripts
   not run (the market's clock still, the railway's signal fixed, the lamps fixed by time); the film a blank lit
-  screen; the cold store a shut room; the safe deposit's front over Doom's steps keeps the town's picture when R3 is
+  screen; ~~the cold store a shut room~~ (built with the secrets, 2026-12-19); the safe deposit's front over Doom's steps keeps the town's picture when R3 is
   taken; the foyer stair's rails stay brass in Doom's look; the route board's lamp discs read unlit in the views.
 
 How it came to this: not built, not designed, then **a concept was proposed** (2026-12-11, Claude on Fable, on Vadim's "Let's start working on
@@ -66336,3 +66337,34 @@ and described as they now stand.
 the plate's size (186 by 52 over a door 64 wide); the opening's look from the street (a dark slot, the torch's glow at
 its end, its edge broken in the picture only); the room round the corner; the yard BEFORE as a builders' yard;
 whether one secret a time is enough.
+
+## MAP30: the street as MAP29's, the film, the plates (as designed, 2026-12-19, Claude on Fable; task `map30-street`)
+
+Vadim's order of 2026-12-18 ("Then secrets and remaining plans"): the rest of the list, begun here with the town's
+side, from a survey of MAP29's dressing against MAP30's. All Claude's choices, by two rules the game already has:
+the same place is the same at the same time in every map, and across times a thing leaves its trace.
+
+**What the survey showed is not owed.** "The railway's signal fixed, the lamps fixed by time, the market's clock
+still": each of MAP30's times is one hour of one day (THEN 3.30 in the afternoon of MAP29's day, BEFORE 11.40 of
+another day, NOW the night forty years on), so a clock that stands at its hour, a signal lit by night and out by day
+and lamps lit by night are right. One fault in it: the market's clock NOW shows MAP29's first face (23.50, to be
+checked in the build), where every stopped clock of NOW shows 11.45.
+
+1. **The safe deposit's porch, NOW and THEN, as MAP29's** (its box, roof, piers, the VAULT OPENS board, the porch's
+   clock, its lamp): MAP30 has the plain front there. The clock at its time's hour (3.30 THEN, stopped at 11.45
+   NOW); the lobby's door shut. BEFORE is the building site's (the next task); AFTER keeps Doom's steps and the
+   breach.
+2. **The first-aid post on the west front, THEN and BEFORE, as MAP29's by day**: a niche with what MAP29 keeps in
+   it, where MAP30 has a flat picture.
+3. **The hours' boards THEN speak**, as MAP29's do when used (the same words).
+4. **The film, THEN.** MAP29's picture house shows NOW's square through a camera, grey, the projector whirring. It
+   is the afternoon of the same day and the bill says CONTINUOUS PERFORMANCE: the same film. THEN's screen shows
+   MAP30's NOW's square, live (its company too, while it lives); no figures of MAP29's turn. The other times'
+   screens stay as they are (NOW's blank, BEFORE's lit, AFTER's torn).
+5. **The market's clock NOW** stopped at 11.45.
+6. **The plates over the bus's doors** read across the square: letters 8 and more high (2.5 today), the plate as
+   wide as the bay over its door allows (about 112 by 48, 64 by 48 today), two lines.
+
+Not taken: MAP29's call office (X2 stands there in MAP30), its dock doorway, DOORS and BY THE ROOF boards, light
+well and work lamp (MAP29's own puzzle's), the site behind the west hoarding THEN (MAP29's puzzle's place; THEN
+keeps the hoarding and the Institute's notice).
