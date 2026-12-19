@@ -249,6 +249,35 @@ FIRE_KIT = 2023
 
 ALIGNED = {BACKS, BACKS_PLAIN, ARC_WIN, ARC_DOOR, ARC_PIER, PH_FRONT, MKT_WALL, COLD_OUT, VIA_FACE, VIA_VAULT}
 
+# The store's arcade's gate (task other-one, 2026-12-20; PLAN.md, "The other one in the town"): MAP08's iron gate at
+# its arcade's east end stands in the street's west front between the store's corner and the arcade's mouth, as MAP08
+# has it (tools/map_hinges8.py: the bars at its x 704, the gate's sector 32 deep to the street at 736; MAP08's (x, y) is
+# the town's (x + 1312, y - 816)): 128 wide, a reveal OTHER_REVEAL deep in trim, 160 high over the pavement, the front
+# carrying on over it. MAP30 NOW (the night of MAP08) has MAP08's bars at the reveal's back and MAP08's arcade behind
+# them (tools/other30.py: M.OTHER_ARCADE; this lays the reveal only); at every other time, and in MAP29, the opening is
+# shut there by a pair of board doors (tools/gfx_otherone.py AJ30GB; AFTER aged by after30): a closed sector OTHER_LEAF
+# thick at the reveal's back whose wall is the doors' picture, nothing behind it (the houses).
+OTHER_GATE = (-1456, -1328)
+OTHER_TOP = 160
+OTHER_REVEAL, OTHER_LEAF = 32, 8
+OTHER_BOARDS = "AJ30GB"
+
+
+def other_gate(M, m, pave):
+    """The gate's opening in the west front (OTHER_GATE): its reveal, and the board doors unless M.OTHER_ARCADE."""
+    g1, g2 = OTHER_GATE
+    wf = M.WF
+    x1, x2 = wf - OTHER_REVEAL, wf - OTHER_REVEAL - OTHER_LEAF
+    light = getattr(M, "OTHER_LIGHT", M.LT)
+    tag = getattr(M, "OUTDOOR_TAG", 0)          # MAP29: the reveal brightens with the morning, as the street
+    m.cut((wf, g1), (wf, g2))
+    m.sector(rect(x1, g1, wf, g2), floor=pave, ceil=pave + OTHER_TOP, light=light, wall="AJTRIM", ftex=M.SLABS,
+             ctex="AJTRIMF", **(dict(id=tag) if tag else {}))
+    m.line((wf, g1), (wf, g2), upper=M.HOUSES_W, dontpegtop=True)
+    if not getattr(M, "OTHER_ARCADE", False):
+        m.sector(rect(x2, g1, x1, g2), floor=pave, ceil=pave, light=light, wall=OTHER_BOARDS, ftex="AJTRIMF",
+                 ctex="AJTRIMF")
+
 
 def build(M):
     """Lays the four places into M.m (M: tools/map_secondfix as a module). Returns lines for MEASURE."""
@@ -571,7 +600,9 @@ def build(M):
     assert key in m.lineprops, "the west front's run past the building site (front(WF, -1792, -1264))"
     del m.lineprops[key]
     M.front(M.WF, -1792, ay1, M.HOUSES_W)
-    M.front(M.WF, ay2, -1264, M.HOUSES_W)
+    M.front(M.WF, ay2, OTHER_GATE[0], M.HOUSES_W)            # (the store's arcade's gate between: other_gate())
+    other_gate(M, m, PAVE)
+    M.front(M.WF, OTHER_GATE[1], -1264, M.HOUSES_W)
     m.line((M.WF, ay1), (M.WF, ay2), upper=ARC_NAME, dontpegtop=True, mid=ARC_ARCH, midboth=True,
            whole=((M.WF, ay1), (M.WF, ay2)))
     m.line((ax1, ay1), (ax1, ay2), upper=BACKS_PLAIN, lower="AJTRIM", dontpegtop=True, mid=ARC_ARCH, midboth=True,

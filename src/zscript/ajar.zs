@@ -1911,6 +1911,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "MAP11" && mode >= 3) return;     // and MAP11's control booth (boothtest.zs; 1 the walk, map11.zs, 2 the tour)
 		if (level.mapname ~== "MAP07" && mode == 3) return;     // and MAP07's east path out of the ravine (map07test.zs)
 		if (level.mapname ~== "MAP08" && mode == 3) return;     // and MAP08's fitting shop (map08test.zs)
+		if (level.mapname ~== "MAP08" && mode == 4) return;     // and the marine at the arcade's gate (otherone.zs, OtherOne08Test)
 		if (level.mapname ~== "MAP09" && mode == 4) return;     // and MAP09's fuse store (map09test.zs)
 		if (level.mapname ~== "NIGHT") return;     // and the night lab (nighttest.zs)
 		if (level.mapname ~== "QUARTER") return;   // and the quarter lab (quartertest.zs)
