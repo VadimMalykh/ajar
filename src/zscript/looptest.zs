@@ -411,7 +411,8 @@ class LoopTest : EventHandler
 		Check("startBreachOpen", b && L.bLine && !L.seized && b.CenterCeiling() - b.CenterFloor() == 64 && b.CenterFloor() == 160 && !(L.bLine.flags & Line.ML_BLOCKING) && L.slams.Size() == SlamsWanted(),
 			b ? String.Format("floor %.0f ceiling %.0f; spots %d", b.CenterFloor(), b.CenterCeiling(), L.slams.Size()) : "no breach");
 		Check("startNoFlood", fl && !fl.on && fl.spawned == 0 && fl.placed && fl.greenFar == 263 && fl.redFar == AjarLoop.OLD_FAR, fl ? fl.Settings() : "no flood");
-		Check("startCompany", map01Count == 5 && Map01Awake() == 0 && RegionCount("oldhall") + RegionCount("gallery") + RegionCount("pit") == 0,
+		// MAP01's company in the true cell's hall: 5, at skill 1 the generator's 3 (task map30-end: the walk run at skills 1 and 2)
+		Check("startCompany", map01Count == (AjarLoop.SkillIndex() == 0 ? 3 : 5) && Map01Awake() == 0 && RegionCount("oldhall") + RegionCount("gallery") + RegionCount("pit") == 0,
 			String.Format("MAP01's %d; the old hall %d", map01Count, RegionCount("oldhall") + RegionCount("gallery") + RegionCount("pit")));
 	}
 
