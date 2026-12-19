@@ -161,6 +161,12 @@ map30-company: COMPANY_NOW, COMPANY_THEN, the ambushers BLUE_TAKEN and YELLOW_TA
 Map30Company): thing ids 3310 YELLOW's NOW, 3311 PINK's NOW, 3312 PINK's THEN. One editor number is new (20700,
 Map30SignalOut); no door kind is new; the new pictures are the bus's plates (AJ30P*), the town plan (AJ30M*) and the
 board's names (AJ30N), tools/gfx_asyouwere.py.
+The secrets (task map30-secrets, 2026-12-19; four counted, one a time: kiosk(), cold_store(), yard(), after30.hole()):
+the kiosk NOW (its door's leaf 3401, the shutter's sectors 3402 NOW and THEN, the handle's cause tid 3403, the bolted
+door's line 3404), the cold store THEN (its door's sectors 3410 BEFORE, THEN, NOW; the latch's cause tid 3411), the yard
+BEFORE (the plank's and the board's 3D floors 3420, 3421), the room AFTER (no ids). Editor number 20702 (Map30ColdPlate,
+the cold store's plate); pictures AJ3VA0, AJ3VB0 (the plate new and NOW), AJ30CIN, AJ30CEN (the store's inside and door
+NOW); the east houses' wound picture AJ3W9XS1 with the opening.
 """
 import types
 
@@ -427,6 +433,25 @@ KIOSK_CANOPY = ((1728, 64, PIER[0], 80), (1728, 80, 1920, 128))    # MAP22's (-4
 KIOSK_PAPER = (1792, 1856)              # the kiosk's front on the fence's line: its steel x 1728..1792, its paper, its
 KIOSK_WINDOW = (1856, PIER[0])          # window (MAP22's x -320..-256: here 48 wide, the pier standing in its east 16)
 KIOSK_SILL, KIOSK_TOP = 32, 96          # the window's bars' sill and top (map_dayreturn.bars)
+# The kiosk's secret (task map30-secrets, 2026-12-19; PLAN.md, "MAP30: the secrets, as designed"): MAP22's NOW. Its room
+# behind the front MAP22's (x -464..-240, y -848..-656) less its east 32 (frame a's stub x 1920..1984 stands there):
+# KIOSK_ROOM the piece at the door, KIOSK_SECRET the rest (the secret, the soul sphere, the bell in its south wall).
+# The roll shutter behind the window's bars a long cause THEN (MAP22's): 0 down, 1 up; its sectors tagged THEN and NOW
+# (BEFORE and AFTER down for good, untagged); its handle THEN on the kiosk's own front between the door and the window,
+# the paper's piece (MAP22's, the 64 east of the window, is frame a's pier here; the paper stays BEFORE and AFTER), the
+# canopy's floor clear before it, dead NOW. (Until the coordinator's look, 2026-12-19, on the fence west of the kiosk:
+# behind the square's lamp, used at a slant.) NOW, the shutter left up, the bell is shot through the bars and unbolts the
+# steel door (MAP22's bolted door, x 1728..1792); THEN the same room bare behind the window, its door a plain wall
+KIOSK_ROOM = (1712, -16, PIER[0], 48)
+KIOSK_SECRET = (1712, -144, PIER[0], -16)
+KIOSK_DOOR = ((1728, 64), (1792, 64))
+KIOSK_BELL = ((1840, -144), (PIER[0], -144))       # MAP22's x -320..-256 on the back wall, 16 west (the room is 32 less)
+KIOSK_HANDLE = ((KIOSK_PAPER[0], 64), (KIOSK_PAPER[1], 64))       # x 1792..1856
+KIOSK_DOOR_TAG, KIOSK_TAG, KIOSK_CAUSE, KIOSK_BOLT = 3401, 3402, 3403, 3404   # the door's leaf; the shutter's sectors
+                                                                    # (THEN, NOW); its cause (tid); the leaf's line id
+KIOSK_UP = {THEN: KIOSK_TOP, NOW: KIOSK_TOP - 8}   # the shutter's edge, up (NOW rusted, 8 under the window's top)
+KIOSK_LOOK = {NOW: dict(light=170, color=ajarmap.ROSE, wall="AJSAFE"),    # MAP22's room NOW, and THEN (by day but
+              THEN: dict(light=160, wall="AJJ1SS0")}                     # dim, the look's steel)
 NOTICE = (PIER[1], WF)                  # MAP22's notice x -192..-128 on the fence: here east of the pier (48 of it)
 MUSEUM_X = SQ[0]                        # the museum's side of the square (x 1664: MAP22's x -512)
 MUSEUM_PORCH = (1664, 272, 1728, 400)   # MAP22's (-512, -432, -448, -304), roofed at 128
@@ -512,9 +537,23 @@ def square(cp):
 
 def kiosk(cp, D):
     """The kiosk under the south house (MAP22's, map_dayreturn): its front on the fence's line under its canopy, its
-    paper, its window's bars, its roll shutter down behind them (no room behind: shut at every time, nothing inside),
-    the canopy's edge (PRESS) on its three open sides."""
+    paper, its window's bars, its roll shutter behind them, the canopy's edge (PRESS) on its three open sides. NOW and
+    THEN its room behind (KIOSK_ROOM: the secret NOW), BEFORE and AFTER nothing behind the shutter, down for good."""
     y = SQ[1]
+    w = cp.when
+    if w in (NOW, THEN):
+        look = dict(ceil=112, ftex="AJFLOOR", ctex="AJCEIL", **KIOSK_LOOK[w])
+        cp.room(KIOSK_ROOM, **look)
+        cp.room(KIOSK_SECRET, **look, special=1024 if w == NOW else 0)
+    if w == NOW:
+        ajarmap.bolted(cp, *KIOSK_DOOR, (0, -1), 0, KIOSK_DOOR_TAG, line_id=KIOSK_BOLT)
+        ajarmap.unbolt(cp, (KIOSK_ROOM[0], KIOSK_ROOM[1]), (KIOSK_ROOM[2], KIOSK_ROOM[1]), KIOSK_DOOR_TAG)
+        cp.cut(*KIOSK_BELL)
+        cp.line(*KIOSK_BELL, special=11, args=(KIOSK_DOOR_TAG, 32), impact=True, mid="AJTARG", exact=True)
+        cp.thing(1824, -80, 2013)                   # the soul sphere (MAP22's, at (-352, -784))
+    elif w == AFTER:                                # its steel door rusted shut (gfx_look25_after: AJBOLT's AFTER)
+        cp.cut(*KIOSK_DOOR)
+        cp.line(*KIOSK_DOOR, mid="AJ0BOLT", exact=True)
     p1, p2 = KIOSK_PAPER
     cp.cut((p1, y), (p2, y))
     cp.line((p1, y), (p2, y), mid=D["paper"])
@@ -524,8 +563,10 @@ def kiosk(cp, D):
               ftex="AJTRIMF", ctex="AJTRIMF")
     cp.line((k1, y), (k2 + 16, y), mid="AJWIN", midboth=True, blocking=True, upper=D["kiosk"], lower=D["kiosk"],
             dontpegtop=True, dontpegbottom=True, exact="lower")  # (laid as MAP22's 64: its east 16 behind the pier)
+    moves = dict(id=KIOSK_TAG, raw=heights(ceils=(KIOSK_SILL, KIOSK_UP[w])), side=KIOSK_LOOK[w]["wall"]) \
+        if w in (NOW, THEN) else {}
     cp.sector([(k1, y - 8), (k2, y - 8), (k2, y - 16), (k1, y - 16)], floor=KIOSK_SILL, ceil=KIOSK_SILL, light=170,
-              wall=D["shutter"], ftex="AJTRIMF", ctex="AJTRIMF")
+              wall=D["shutter"], ftex="AJTRIMF", ctex="AJTRIMF", **moves)
     for x in KIOSK_WINDOW:                  # the shutter's channels
         cp.line((x, y - 16), (x, y - 8), mid="AJTRIM")
     edge = D["kiosk_edge"]
@@ -894,9 +935,12 @@ def east_front(cp):
     cp.line((EF, PORCH_DOOR[0]), (EF, PORCH_DOOR[1]), mid=SIGN_EX)
     # the archway: its iron gate shut, dark behind
     cp.room(ARCH, floor=PAVE, ceil=160, light=L["street"] - 24, wall=YARD_FRONT, ftex=L["slabs"], ctex=soffit, **r(R2))
-    cp.room(ARCH_BEYOND, floor=PAVE, ceil=160, light=96, wall=DARK, ftex=L["slabs"], ctex=soffit, **r(R2))
+    cp.room(ARCH_BEYOND, floor=PAVE, ceil=160, light=L["street"] - 24 if before else 96, wall=DARK, ftex=L["slabs"],
+            ctex=soffit, **r(R2))
     over(cp, (EF, ARCH[1]), (EF, ARCH[3]), YARD_FRONT)
-    cp.line((ARCH[2], ARCH[1]), (ARCH[2], ARCH[3]), mid=GATE_BARS, midboth=True, blocking=True)
+    if not before:                      # (BEFORE no gate: the builders' yard behind is open, yard())
+        cp.line((ARCH[2], ARCH[1]), (ARCH[2], ARCH[3]), mid=GATE_BARS, midboth=True, blocking=True)
+    yard(cp)
     # the fronts, with the rooms' ways out (BEFORE, THEN and NOW) and BEFORE the open ground
     run(cp, EF, EXCH_RUN[1], STREET_N, HOUSES_E, [(HALL[1], HALL[3], None)])
     run(cp, EF, EXCH_RUN[0], EXCH_RUN[1], EXCH, [(y, y + 64, tx) for y, tx in EXCH_WINDOWS] + [(PORCH[1], PORCH[3], None)]
@@ -907,6 +951,59 @@ def east_front(cp):
     else:                               # THEN, NOW and AFTER its roof and parapet, X3's way out under them (MAP29's)
         run(cp, EF, SD_N, ROOF_RUN[0], HOUSES_E)
         yard_roof(cp)
+
+
+# The yard behind the archway (task map30-secrets, 2026-12-19; PLAN.md, "MAP30: the secrets, as designed"): BEFORE a
+# builders' yard, the archway without its gate; THEN, NOW and AFTER the gate shut as before, the same yard seen through
+# its bars and never entered (by day lit as the street, NOW dark, no lamp; AFTER as its street stretch untaken: of no
+# region). On free ground between X2 and X3 (YARD_ALLEY, YARD_RETURN: clear of X2, X3, the chain, the yard roof's
+# building and the ways out): from the passage's end an alley east under the sky, then a return north out of sight of
+# the street, its end the level's fourth counted secret (BEFORE, blue armour). MAP04's yard (MAP29's archway's): walls
+# its yard wall's yellow brick to their coping (AJ4G1, 192) under the sky, its setts (AJ4F1). BEFORE the builders'
+# things, each a body: a stack of bricks, a heap of mortar, a plank on two trestles, scaffold poles with a board; each
+# along a wall, 72 of the alley and 80 of the return kept clear
+YARD_ALLEY = (ARCH_BEYOND[2], ARCH[1], 2704, ARCH[3])       # x 2496..2704, y -1280..-1184
+YARD_RETURN = (2608, ARCH[3], 2704, -1056)                  # x 2608..2704, y -1184..-1056
+YARD_SECRET = (2608, -1120, 2704, -1056)
+YARD_SKY = PAVE + 192                   # the walls' coping (AJ4G1 192 from the setts)
+YARD_LIGHT = {BEFORE: 240, THEN: 224, NOW: 96, AFTER: 112}
+YARD_BRICKS = (2520, -1280, 2568, -1256)                    # a stack of new bricks on the south wall, 32 high
+YARD_MORTAR = ((2584, -1280, 2616, -1256), (2592, -1276, 2608, -1264))  # a heap of mortar: its foot 8, its top 16
+YARD_TRESTLES = ((2640, -1278, 2656, -1262), (2680, -1278, 2696, -1262))  # two trestles, 28, the plank on them;
+#                                         16 wide: 24 between them (at 40 apart mapcheck saw a SLOT under the plank)
+YARD_PLANK = (2632, -1280, 2704, -1260)
+YARD_POLES = ((2610, -1176, 2618, -1168), (2610, -1146, 2618, -1138))   # two scaffold poles by the return's west wall,
+YARD_BOARD = (2610, -1176, 2618, -1138)                     # a board across them at 104
+YARD_PLANK_TAG, YARD_BOARD_TAG = 3420, 3421     # (BEFORE: the plank's and the board's 3D floors, control slots 6, 7)
+YARD_ARMOUR = (2656, -1084)
+
+
+def yard(cp):
+    w = cp.when
+    look = dict(floor=PAVE, ceil=YARD_SKY, ctex="F_SKY1", wall="AJ4G1", ftex="AJ4F1", light=YARD_LIGHT[w])
+    feats = []
+    if w == BEFORE:
+        feats += [(YARD_BRICKS, dict(floor=PAVE + 32, side="AJ4XR", ftex="AJ4XR")),
+                  (YARD_MORTAR[0], dict(floor=PAVE + 8, side="AJ4XS", ftex="AJ4XS")),
+                  (YARD_MORTAR[1], dict(floor=PAVE + 16, side="AJ4XS", ftex="AJ4XS")),
+                  (YARD_PLANK, dict(id=YARD_PLANK_TAG))]
+        feats += [(b, dict(floor=PAVE + 28, side="AJWOOD", ftex="AJWOOD", id=YARD_PLANK_TAG)) for b in YARD_TRESTLES]
+        feats += [(YARD_BOARD, dict(id=YARD_BOARD_TAG))]
+        feats += [(b, dict(floor=YARD_SKY - 16, side="AJWOOD", ftex="AJWOOD", id=YARD_BOARD_TAG)) for b in YARD_POLES]
+        feats += [(YARD_SECRET, dict(special=1024))]
+    ajarmap.shaped(cp, YARD_ALLEY, [f for f in feats if f[0][1] < YARD_ALLEY[3]], **look)
+    ajarmap.shaped(cp, YARD_RETURN, [f for f in feats if f[0][3] > YARD_RETURN[1]], **look)
+    over(cp, (ARCH_BEYOND[2], ARCH[1]), (ARCH_BEYOND[2], ARCH[3]), DARK)    # over the passage's mouth: the wall's top
+    if w != BEFORE:
+        return
+    for k, (tag, z, b) in enumerate(((YARD_PLANK_TAG, PAVE + 28, "AJBOARD"), (YARD_BOARD_TAG, 104, "AJBOARD"))):
+        x = TOWN.CONTROL_X + 96 * (6 + k)
+        c = (x, -3300, x + 64, -3236)
+        cp.sector(rect(*c), floor=z, ceil=z + 4, light=YARD_LIGHT[w], wall="AJWOOD", ftex=b, ctex=b)
+        cp.line((c[0], c[1]), (c[0], c[3]), special=160, args=(tag, 1, 1, 255), dontdraw=True, mid="AJWOOD")
+        for p, q in (((c[0], c[3]), (c[2], c[3])), ((c[2], c[3]), (c[2], c[1])), ((c[2], c[1]), (c[0], c[1]))):
+            cp.line(p, q, dontdraw=True)
+    cp.thing(*YARD_ARMOUR, 2019)
 
 
 # The fitters' yard's south building at X3's way out (task map30-then29, 2026-12-16; Vadim, 2026-12-16: MAP30 gives way
@@ -1227,6 +1324,7 @@ TOWN_PARTS = _parts(
     soffit="AJ29GF AJ29GY AJ29SM AJYBC3 AJYFC3 AJYFL3 AJYHC3",
     keep="AJFRAME AJRAIL CEIL5_1")
 TOWN_PARTS["AJ30BPA"] = "wall"          # frame b's plate AFTER (task map30-then29): taken, the auditorium's wall Doom's
+TOWN_PARTS["STONE2"] = "keep"           # the cold store's doorway AFTER (task map30-secrets): Doom's stone already
 LANE_STRIP = (TOWN.L1[0], WALL[3][0], TOWN.L1[2], WALL[3][1])   # Doom's wall across the lane: R3's, as the street's
 
 
@@ -1343,7 +1441,84 @@ def town(cp):
     g = TOWN.DOCK_GATE
     cp.line((g[0], g[1]), (g[2], g[1]), mid=GATE_SHUT, midboth=True, blocking=True, dontpegbottom=True)
     cp.line((g[0], g[3]), (g[2], g[3]), mid=DARK)
+    cold_store(cp, first)
     TOWN_SECTORS[cp.when] = (first, len(m.sectors))
+
+
+# The cold store's secret (task map30-secrets, 2026-12-19; PLAN.md, "MAP30: the secrets, as designed"): the module's cold
+# store (map_secondfix_town: COLD, its door COLD_DOOR on the hall's side) built inside at BEFORE, THEN and NOW as MAP29's
+# town builds it, without the stray place and without MAP29's door rule (USE from inside): its walls, drain, rail and
+# hooks, caged lamp. BEFORE bare (new), THEN MAP29's (stacked ice, crates, the soul sphere on a block of ice, the ground
+# before it the secret: COLD_SECRET), NOW nothing in it, dark, forty years on (gfx_asyouwere: AJ30CIN, AJ30CEN). Its door
+# a long cause BEFORE (its latch: a lever on the hall's side west of the door, live BEFORE, dead THEN and NOW): pulled,
+# the door stands open BEFORE, THEN and NOW (the door's sectors at those times tagged COLD_TAG, its heights); pulled back,
+# shut at all three. Its line on the hall's side blocks monsters (none walks in to be shut in). AFTER nothing inside, the
+# doorway Doom's stone. Over the door at the three times the plate COLD STORE / KEEP THIS DOOR SHUT (Map30ColdPlate)
+COLD_TAG, COLD_CAUSE = 3410, 3411       # the door's sectors (BEFORE, THEN, NOW: moreids); the latch's cause (tid)
+COLD_OPEN = TOWN.HALL_FLOOR + TOWN.COLD_CEIL - 4        # the door up (as MAP29's Door_Open leaves it)
+COLD_LATCH = ((3024, TOWN.COLD_BOX[3]), (3088, TOWN.COLD_BOX[3]))    # on the hall's side, west of the door
+COLD_PLATE_T = 20702                    # map30.zs Map30ColdPlate
+COLD_PLATE = (3112, TOWN.COLD_BOX[3] + 1, 144)  # its foot's middle, its height over the hall's floor (186 by 52)
+COLD_LIGHT_NOW = 96                     # NOW its lamp gone, dark
+COLD_LOOK = {BEFORE: dict(wall=TOWN.COLD_IN, door=TOWN.COLD_DOOR_IN),
+             THEN: dict(wall=TOWN.COLD_IN, door=TOWN.COLD_DOOR_IN),
+             NOW: dict(wall="AJ30CIN", door="AJ30CEN")}
+COLD_RAIL_K = 4                         # the rail's control sector: the module's own slot for it (map_secondfix_town)
+# THEN's secret: the ground before the block of ice across the store's walkable width (east of the crates along the
+# west wall, under the rail's south edge): every way from the door to the soul sphere crosses it (one sector: no other
+# feature cuts it). Not MAP29's COLD_SECRET (the ground before MAP29's stray place, away from the prize)
+COLD_SECRET = (TOWN.COLD_CRATES[0][0][2], TOWN.COLD_PRIZE_BLOCK[3], TOWN.COLD[2], TOWN.COLD_RAIL[1])   # x 3008..3200,
+#                                                                                                  y -3648..-3624
+
+
+def cold_store(cp, first):
+    w = cp.when
+    c1, cy1, c2, cy2 = TOWN.COLD_DOOR
+    door = [i for i in range(first, len(m.sectors))
+            if (min(m.polys[i]), max(m.polys[i])) == (cp.P((c1, cy1)), cp.P((c2, cy2)))]
+    assert len(door) == 1, door
+    if w == AFTER:                      # the doorway Doom's stone
+        cp.line((c1, cy2), (c2, cy2), upper="STONE2")
+        return
+    m.sectors[door[0]]["raw"].update(moreids=str(COLD_TAG), **heights(ceils=(TOWN.HALL_FLOOR, COLD_OPEN), hold=True))
+    cp.line((c1, cy2), (c2, cy2), blockmonsters=True)
+    look = COLD_LOOK[w]
+    x1, y1, x2, y2 = TOWN.COLD
+    floor, ceil = TOWN.HALL_FLOOR, TOWN.HALL_FLOOR + TOWN.COLD_CEIL
+    light = COLD_LIGHT_NOW if w == NOW else town_light(w, dict(light=TOWN.LIGHT["cold"]), rect(*TOWN.COLD))
+
+    def body(b, top, side, ftex="AJTRIMF", **k):
+        return (b, dict(floor=top, side=side, ftex=ftex, **k))
+    feats = [(TOWN.COLD_DRAIN, dict(ftex="AJ29K2"))]
+    if w == THEN:
+        feats += [body(b, floor + h, "AJ29KI", ftex="AJ29KJ") for b, h in TOWN.COLD_ICE]
+        feats += [body(b, floor + h, "AJ29KC", ftex="AJBOARD") for b, h in TOWN.COLD_CRATES]
+        feats.append(body(TOWN.COLD_PRIZE_BLOCK, floor + 20, "AJ29KI", ftex="AJ29KJ", light=light + 24))
+        feats.append((COLD_SECRET, dict(special=1024)))
+    rail = TOWN.RAIL_TAG + TOWN_STEP * ajarthen.ID_STEP[w]
+    r1, r2, r3, r4 = TOWN.COLD_RAIL
+    rm = (r2 + r4) // 2
+    if w != NOW:                        # the rail and its hooks (NOW taken down with the rest)
+        feats += [((r1, r2, r3, rm), dict(id=rail)), ((r1, rm, r3, r4), dict(id=rail))]
+    ajarmap.shaped(cp, TOWN.COLD, feats, floor=floor, ceil=ceil, light=light, wall=look["wall"], ftex="AJ29K1",
+                   ctex="AJTRIMF")
+    cp.line((c1, y2), (c2, y2), upper=look["door"])
+    if w != NOW:
+        cp.line((r1, rm), (r3, rm), mid="AJ29KH", whole=(cp.P((r1, rm)), cp.P((r3, rm))))
+        k = TOWN.CONTROL_X + 96 * COLD_RAIL_K
+        c = (k, -3300, k + 64, -3236)
+        cp.sector(rect(*c), floor=ceil - 24, ceil=ceil - 18, light=NIGHT_LT,
+                  wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+        cp.line((c[0], c[1]), (c[0], c[3]), special=160, args=(rail, 1, 1, 255), dontdraw=True, mid="AJTRIM")
+        for p, q in (((c[0], c[3]), (c[2], c[3])), ((c[2], c[3]), (c[2], c[1])), ((c[2], c[1]), (c[0], c[1]))):
+            cp.line(p, q, dontdraw=True)
+        cp.thing(TOWN.CAGE_LAMP["x"], TOWN.CAGE_LAMP["y"], TOWN.CAGE_LAMP_T, angle=TOWN.CAGE_LAMP["angle"],
+                 height=TOWN.CAGE_LAMP["height"])
+    if w == THEN:
+        bx1, by1, bx2, by2 = TOWN.COLD_PRIZE_BLOCK
+        cp.thing((bx1 + bx2) // 2, (by1 + by2) // 2, 2013)      # the soul sphere on its block of ice
+    px, py, ph = COLD_PLATE
+    cp.thing(px, py, COLD_PLATE_T, angle=90, height=ph, args=(int(w == NOW),))
 
 
 # =================================================================================================================
@@ -1356,6 +1531,12 @@ for _cp in t.copies:
     street(_cp)
     town(_cp)
 doorways()
+# the kiosk's shutter (kiosk()): its cause THEN in the shut kiosk (MAP22's), its handle on its front, the paper's piece
+t.cause(1824, 16, KIOSK_CAUSE, 2, tag=KIOSK_TAG, start=0)
+t.lever(*KIOSK_HANDLE, KIOSK_CAUSE, foot=False, tex={NOW: "AJ22KLN", THEN: "AJ22KL"})
+# the cold store's latch (cold_store()): its cause BEFORE in the store, its lever on the hall's side west of the door
+t.cause(3120, -3660, COLD_CAUSE, 2, tag=COLD_TAG, start=0, when=BEFORE)
+t.lever(*COLD_LATCH, COLD_CAUSE, when=BEFORE)
 # the bus a block (task map30-square2): its body and the door rooms' heads at each time, once every room in it is made
 BUS_HEAD_TAG, BUS_CONTROL = 3080, (-1200, -400)
 _tag = BUS_HEAD_TAG
