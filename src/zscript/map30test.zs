@@ -3945,7 +3945,7 @@ class Map30Test : EventHandler
 			Through(mo, 2370, SITE_PUSH_Y[step] + Y(T_B), 0);
 		}
 	}
-	const SITE_MAIN_FRONTS = "NOW -2900 AJ29SF; NOW -2300 AJ29SF; NOW -2080 AJ29SF; THEN -2900 AJ29SF; THEN -2300 AJ29SF; THEN -2080 AJ29SF; AFTER -2900 BSTONE2; AFTER -2300 AJ30ASF; AFTER -2080 BSTONE2";	// (main's, read from its package of 67615fb)
+	const SITE_MAIN_FRONTS = "NOW -2900 AJ29SF; NOW -2300 AJ29SF; NOW -2080 AJ29SF; THEN -2900 AJ29SF; THEN -2300 AJ29SF; THEN -2080 AJ29SF; AFTER -2900 BSTONE2; AFTER -2300 BSTONE2; AFTER -2080 BSTONE2";	// (main's, read from its package of 67615fb; AFTER -2300 since task map30-end: the steps' front there in R3's stretch as its neighbours, AJ30ASF only while R3 is untaken)
 	static const double SITE_VIEWS[] = {
 		2176, -2528, 0, 0, 2,       //  0 BEFORE the frontage from the carriageway opposite
 		2072, -2528, 0, 0, 2,       //  1 from the west pavement opposite
