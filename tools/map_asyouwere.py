@@ -896,7 +896,8 @@ def sd_porch(cp, sd):
     k1, k2 = SD_WICKET
     cp.cut((SD_FRONT, k1), (SD_FRONT, k2))
     cp.room((SD_FRONT, k1, SD_FRONT + 16, k2), floor=PAVE, ceil=PAVE + 64, light=light - 24, **TRIM)
-    cp.line((SD_FRONT, k1), (SD_FRONT, k2), upper=FACADE, dontpegtop=True)
+    cp.line((SD_FRONT, k1), (SD_FRONT, k2), upper=FACADE, dontpegtop=True,     # (its stone from the sky's edge too)
+            sideuser={"offsety_top": float(SKY_TOP - 128)})
     cp.line((SD_FRONT + 16, k1), (SD_FRONT + 16, k2), mid=SD_WICKET_TEX)
     x, y, a, z = SD_BOARD
     cp.thing(x, y, BOARD_T, angle=a, height=z, args=(int(w == NOW),))
