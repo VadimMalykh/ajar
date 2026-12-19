@@ -1735,6 +1735,8 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   worker of the institute?"). Early, on every player's way in the Institute NOW: a progress photograph of the
   building site, a small figure carrying a door ringed in red, under it in the lodge's hand NOT STAFF. WHO? Late,
   MAP24 BEFORE: a camera on a tripod on the site, whose shutter clicks when he hangs the first door in the pier.
+  **Designed 2026-12-19, put to him, not answered**: "The photograph at the lodge: the design", at the end of this
+  file (MAP11's lobby between the board of honour and the corridor; the camera at pier D of yard B; one picture).
 - **B, small: the title's scene** (his "Yes, good let's add it"; 2026-12-18, told what it is and what it takes: "ok, let's
   take it also": being built in the task `title-scene`, first after 30 s, then again every two minutes, the session's
   pick as told to him). The title's cell, left alone for half a minute: a
@@ -1835,6 +1837,15 @@ One item at a time, each a task of its own, struck above when it is merged.
    no play of any map changes); a design of "the other one in the town" to him; the lab of the room on its side;
    the far side once its map is agreed. No place among 1 to 13 yet. The title's scene: built 2026-12-19 ("The
    title's scene, as built", at the end of this file).
+   The photograph: designed 2026-12-19 and put to him ("The photograph at the lodge: the design", at the end).
+15. **The order read against the maps' lists, 2026-12-19** (a reader's check, not Vadim's word). 13 is all built.
+   Out of date above: 9 and 11 (the Trio, the return wall and the blank door's uses were settled by 13); 10 (MAP34's
+   own section says room 5 and the window are not owed); 7's Stray door's rule, bridge and night room look built
+   with MAP29, MAP28 and MAP30 (the Stray rule after MAP29's fourth version: not checked). Still open of 4: MAP21's
+   three, MAP22's three, MAP33's Pair behind bars. Open and in no item: the GLES doors (top of Owed), the fought
+   walk by script (17 on, and MAP30's), PINK's store, the four carried over (7), MAP27's BLUE on its rack (decided
+   2026-12-18, "don't build now"), and the small mends under MAP12, 25, 28, 33 and 34. After the photograph, by 14:
+   the design of "the other one in the town", then the lab of the room on its side.
 
 ## Pitch
 
@@ -66869,3 +66880,44 @@ the housing by day as well. The two sound lines stop all sound through the mouth
 
 **His to judge**: the wheelbarrow and mixer through the gate; the lamps' glow in MAP30's shelter at night and in
 MAP28's office; the two closing pictures retaken.
+
+## The photograph at the lodge: the design (2026-12-19, Claude on Fable; put to Vadim, not answered, nothing built)
+
+Surprise 2 of "Surprises" (Owed). Two readers gave the places (MAP11's lobby, MAP24's site BEFORE); nothing is
+tried in the engine. Coordinates of MAP24 are NOW's (BEFORE: y + 16384; frame n is n + 40).
+
+**Early, MAP11, fixed.** On the lobby's north wall, the free piece x 320..384 just west of the corridor's mouth
+(`map_institute1.py`: `hang`, the wall's pieces at 155..158): the board of honour (the staff) on its left, the mouth,
+then the painting THE FIRST DOOR on its right. Every player faces this wall from the start and walks round the desk
+to the mouth, 100 to 250 from it. MAP18's hut is optional inside and passed side-on outside; MAP19's lodge is a
+secret; MAP11 has no lodge, its desk is the porter's. A pinned photograph about 48 wide and 36 high at the eye, grey,
+gone yellow: the site, a brick pier, a small figure with a door at it, ringed in red grease pencil. Under it a card
+in the same pencil: NOT STAFF. WHO? Only a texture on a wall piece: no line of play, no sector.
+
+**Late, MAP24 BEFORE.** A plate camera on a tripod in yard B, about (1952, -320): 250 from pier D's mouth (frame
+144, (1760..1824, -512)), 160 east of his walk from pier E to pier D, so he passes it before he hangs anything. A
+body (legs, box, bellows, lens to the pier, a cloth), of sprite pieces as `eve27body.zs`, no sector; solid and
+small, 64 clear round it. Nobody stands at it. **The shutter goes once, when a colour door is first hung in 144**:
+every player does that (the solver: no solution without GREEN left in 144, and it is the first hang of its
+solution), and it is the pier the camera looks at. A clack, and a bulb's flash from behind him onto the pier
+(`AjarWorksGlow.Shine`'s kind), half a second after the hang so that the door's own sound is over. No words. A hang
+in another pier first: nothing, the camera waits for its own. Watched in `Map24`'s `WorldTick` as `held` gains 144's
+bit at BEFORE; one saved flag.
+
+**The answer, MAP24's lobby.** From the click on, the same photograph hangs THEN and NOW by the painting THE FIRST
+DOOR (west wall, y 352..480), without the ring and the card THEN, with them NOW: the lodge marked it later. Before
+the click the wall is bare there, as the painting's is. It stays when the door is taken down again (the picture was
+taken); the painting goes on following `held` as it does.
+
+**One picture, not one per play.** It is a grey photograph and the click is tied to pier D, so the colour of the
+door and the pier are the same in every play: MAP11's copy and MAP24's are one picture. This is less than "MAP24's
+own copy follows what he does": it follows only by being there or not. The picture is made from the engine: a view
+from the camera's place to pier D with the title scene's marine and a door at the mouth, turned grey and grained,
+then looked at at 4x; drawn by hand only if that cannot be made to read at 48 wide.
+
+**Not in it**: the board of honour's two photographs taken down (still no answer); a photographer; a second camera
+in yard A.
+
+**For Vadim**: (1) the place in MAP11, between the board of honour and the corridor (or under the painting, or by
+the clock's pinned orders); (2) the camera at pier D with the first door hung there, not at pier A of the plot,
+where the door of the history hangs later.
