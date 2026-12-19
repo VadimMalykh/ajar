@@ -66983,8 +66983,17 @@ His notes, word for word:
 (-840, 1320), 40 off the counter's end, 36 off the north wall), abs (-3400, -9688), every skill, as every copy of the
 theatre has it (map_opendoor_theatre.BACKPACK_AT). The theatre's lift (`places30.lift`) keeps only decor, so MAP03's
 bag had not come with it. The spot is free floor in the cloakroom (x -880..-656 of MAP03's, nothing of the ruin there)
-and is seen through the doorway from where he stood (55 east of the door), at its right jamb, and from inside. The room
-is dark (its light 104): the bag reads dark brown on the dark floor by the counter's end.
+and is seen through the doorway from where he stood (55 east of the door), at its right jamb, and from inside.
+**Its light** (Claude on Fable, after the first pictures: at the room's 104 the bag was a dark blob by the counter's end,
+not a backpack, and the rule since MAP03 is "a backpack early and in plain sight"; the spot stays MAP03's, so the same
+bag lies at the same place in every copy of the theatre): one of Doom's own lights stands by it, a candelabrum (35) on
+the counter's north end at (-896, 1334) (`ruin30.T_THINGS`; the night room's kind; on the 48-high counter, nowhere in
+the way), and the light is raised round them: `places30.cloak_light` cuts MAP03's two sectors of the room (the counter
+39, the floor 40) into a grid along x -912, -880, -792, -752, -656 and y 1100, 1236, 1284, 1356 before the lift; the
+corner x -912..-792, y 1284..1356 (the bag, the candelabrum) at 168 (`CLOAK_LIT`), a ring to x -752 and y 1236 at 136
+(`CLOAK_RING`), the rest the room's 104. MAP30 +10 sectors, +1 thing. Nothing else of the theatre's lights changed. In
+the pictures (shots/after2, GLES) from his spot, the threshold and inside the bag reads at once at 1x, lit under the
+candelabrum on the counter; the ring's edge shows as Doom's usual step of light on the floor and ceiling.
 Budget (tools/budget.py, skill 3): ammo dmg 39610 (x1.82) to 40530 (x1.86), sh 416 to 420, bu 615 to 625, ro 39 to 40,
 ce 20 to 40 (the backpack's own); skill 1 x2.94 to x3.02. Heal and armour as before (1084, 605).
 
@@ -67009,13 +67018,13 @@ USE line. RED in 111, its far side 261 and GREEN in 113 unchanged (the pictures 
   MAP30 MODE=19 the same 29, 0 failed.
 - LOOP MODE=1 70 checks, MODE=2 52, MAP30 MODE=2 40 and its LOOP walk 69: all 0 failed.
 - The build's own checks for MAP30 and LOOP passed (MAP30 solvable in 6 door actions, 813 states; squarecheck 0).
-- mapcheck MAP30 4284 sectors, 722 things (719 + the backpack and the two MapSpots), 156 monsters, 4 secret sectors,
-  12 problems (main's 12); LOOP 259 sectors, 160 things (158 + 2), 4 problems (main's 4). thingcheck and itemcheck 0 on
+- mapcheck MAP30 4294 sectors (4284 + the cloakroom's 10 cells), 723 things (719 + the backpack, its candelabrum and
+  the two MapSpots), 156 monsters, 4 secret sectors, 12 problems (main's 12); LOOP 259 sectors, 160 things (158 + 2), 4 problems (main's 4). thingcheck and itemcheck 0 on
   both.
 - Pictures (GLES, +vid_preferbackend 2), main's package and this one, the same poses: the cloakroom from his spot, on
   the threshold, inside; BLUE's face at 96 and 48, YELLOW's the same; GREEN in 113; BLUE and GREEN in one view (from
   140 over the ledge, looking west), YELLOW and GREEN in one view (from the hall's north-west); RED's far side 261; RED
   in 111. At 4x the old faces read as the same doors, paint off to grey wood in patches, the glyph whole, rust at the
   top hinge, as GREEN's leaf.
-- On the package of `wt.sh pack` (commit 33d0ac7): LOOP MODE=19 29 checks, MAP30 MODE=19 29, MAP30 MODE=2 40 and its
-  LOOP walk 69, all 0 failed; pkgdiff against main's the same five entries.
+- On the package of the first `wt.sh pack` (commit 33d0ac7, before the bag's light): LOOP MODE=19 29 checks, MAP30
+  MODE=19 29, MAP30 MODE=2 40 and its LOOP walk 69, all 0 failed; pkgdiff against main's the same five entries.
