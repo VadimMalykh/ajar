@@ -66336,3 +66336,38 @@ and described as they now stand.
 the plate's size (186 by 52 over a door 64 wide); the opening's look from the street (a dark slot, the torch's glow at
 its end, its edge broken in the picture only); the room round the corner; the yard BEFORE as a builders' yard;
 whether one secret a time is enough.
+
+## MAP30: the end's small things and the skills (as designed, 2026-12-19, Claude on Fable; task `map30-end`)
+
+From the list's rest (Vadim, 2026-12-18: "Then secrets and remaining plans") and a survey of the code. Claude's
+choices throughout.
+
+1. **The breach shut.** Today the squeeze's ceiling comes down and the gallery's side of its line turns to Doom's
+   stone from the floor to the gallery's ceiling: a stripe 48 wide and 192 high in the gallery's wall. Wanted: stone
+   in the hole only (48 by 64), the gallery's own wall over it as before.
+2. **The street taken back: not owed.** Nobody can see it: the breach shuts behind him and the way on never returns
+   to the street, and no opening of the hall looks onto it. It stays heard (three walls, the nearest last).
+3. **The same first second** (agreed 2026-12-11 with "the end's details"; "The end of MAP30", 1: never built at
+   either end). MAP01 opens in the dark: the sound of a door leaned on brick, a moment of silence, the picture comes
+   up on the start spot. At the end the night room's dark doorway gives the same dark, the same sound, the same
+   picture, on MAP01's start spot in the true cell. The first-time hint waits for the picture.
+4. **RED leaving his hands** in the capsule: in silence (the take sound is a thief's); its sound is the door leaned
+   on brick in the dark that follows, which is RED going back to its wall.
+5. **The home frame's words THEN and BEFORE** name the door ("the RED door"), as NOW's do.
+6. **The capsule's door and the night room's west end** in MAP31's dark trim, not the plain time door's.
+7. **The first-time words are not said after the gallery** (the tutorial lines such as "You unhinge the RED door.";
+   refusals and the level's own words stay).
+8. **Where the watched figure goes**: as the lab built it afterwards (it turns south out of view); to be seen in
+   MAP30 by a view, and struck.
+9. **Sound through the mouth**: left as the lab left it, unless two lines of the doorway can block it cheaply.
+10. **Skills 1 and 2.** The companies are thinned by the generator already (every second monster of a kind at skill
+    1, three in four at skill 2) and the tests check skill 3 only: checks at 1 and 2 against the reckoned counts.
+    The flood knows no skill: its crowd at once (cap 30) and its pace (period 35) by the same ratios: cap 15 and
+    period 52 at skill 1, 23 and 44 at skill 2, skills 3 and 4 as now.
+11. **The classic package's part: none.** His answer of 2026-12-11 was "no map of id's"; MAP28 and MAP29 have no
+    part in it either; the idea of id's city maps AFTER was taken another way by the theatre and the hotel.
+12. **Small mends AFTER**: the old hall's mound broken up (nine terraces across the pit's whole width read as a
+    stair: lanes of unequal treads, as the theatre's mound) and its north-east corner lit enough to read; the safe
+    deposit's steps and landing AFTER given R3's region, so that the front over them changes with the stretch; the
+    foyer stair's rails not brass in Doom's look; the picture house's torn screen without the drawn ring.
+
