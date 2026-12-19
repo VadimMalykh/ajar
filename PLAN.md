@@ -1211,7 +1211,8 @@ secrets, then the rest of this list.** **Where it stands, 2026-12-19 evening** (
 session starts from this paragraph). Merged that day, in his order: the theatre and the hotel AFTER (`map30-places`),
 the four secrets (`map30-secrets`), the street as MAP29's, the film THEN and the bus's plates (`map30-street`),
 BEFORE's building site (`map30-site`), the end's small things, MAP01's dark first second and the skills
-(`map30-end`), the leftovers and the closing pictures (`map30-leftovers`). **Waits for Vadim's word** (asked
+(`map30-end`; the dark second at MAP30's end and the saves at the breach and on the stage taken out again on
+2026-12-20, task `map30-plain-end`, MAP01's own dark stays), the leftovers and the closing pictures (`map30-leftovers`). **Waits for Vadim's word** (asked
 2026-12-19, not answered when this was written): (1) a look board for the town BEFORE ("the town of the 1950s":
 no other map shows the town at that time, so new walls are allowed; today THEN's walls, brighter), yes or no; (2)
 the three back rooms furnished by their buildings (a lodging room, the exchange's switchboard, the fitters'
@@ -1254,8 +1255,9 @@ version, not the map. Owed**, each struck by the task that builds it:
 - **The flood's balance, by his play.** Measured in the lab (few runs): the gallery can be held for a minute or more
   while the ammunition lasts (he dies there after 52 to 164 s), and dropping at once and running to RED costs nothing
   (2.3 s, no damage). If the gallery must not be held: less ammunition, fliers earlier in the mix, or a way up for
-  the flood. The game is saved when he steps onto the gallery (a death costs the end, not the round); the save and
-  the loudness of the three walls falling are not tried in real play (the tests have no sound).
+  the flood. ~~The game is saved when he steps onto the gallery (a death costs the end, not the round)~~ (no save
+  there since 2026-12-20, Vadim: "wherever I die (except red-door box) I just start level from beginning"; task
+  `map30-plain-end`); the loudness of the three walls falling is not tried in real play (the tests have no sound).
 - ~~**Company and fights NOW, THEN and BEFORE**~~ (built, task `map30-company`, 2026-12-13: "MAP30: company and
   fights, as designed: Doom thins as he goes back" and "MAP30: company and fights, as built", at the end: each
   company is its line's and is gone with its old door, nobody BEFORE, the bus shut to monsters; not played by him).
@@ -1323,7 +1325,8 @@ version, not the map. Owed**, each struck by the task that builds it:
   at the step, twenty pictures of the game's places with the credit cards, the title's cell last, then the title
   screen; "MAP30's end: the time door's trap, MAP01's piece from the capsule, theme 45 with the closing pictures and
   titles", at the end; not played by him). Still owed of it: ~~MAP01's first second in the dark~~ (built, task
-  `map30-end`: map01.zs AjarDark, the same at both ends); ~~the pictures of maps
+  `map30-end`: map01.zs AjarDark, the same at both ends; at MAP30's end taken out again on his word, 2026-12-20, task
+  `map30-plain-end`: MAP01's own stays); ~~the pictures of maps
   changed later retaken~~ (all twenty taken again on 2026-12-19, task `map30-leftovers`, on the package of e892898:
   AJEND11, MAP17, and AJEND19, MAP30, installed, the other eighteen showing the same as the pictures in place; "MAP30: the leftovers and the closing pictures, as built", at the end;
   take them again with `INSTALL=1 tools/end_shots.sh <scratch>` when a map in them changes); ~~twelve levels have no picture (MAP10 among them)~~ (fifteen with the secret levels MAP32..34; left so: Vadim, 2026-12-19, "Pictures are ok", Claude's reading). His answers of 2026-12-12: Tom
@@ -60328,7 +60331,8 @@ any door of the colour hangs; MAP30 has none, the 600 lamps go by frame); `flood
 (args[1] 0, which `Colour()` clamps to RED: the flood took the bus's doorway 151 for RED). `map30test.zs` finds the
 town's doors by their frames and watches MAP01's two every tic.
 
-**Seize** (`loop.zs`, MAP30 and LOOP): first `LevelLocals.MakeAutoSave()` (no test guard, as map34.zs and last.zs);
+**Seize** (`loop.zs`, MAP30 and LOOP): first `LevelLocals.MakeAutoSave()` (no test guard, as map34.zs and last.zs;
+**taken out 2026-12-20**, task `map30-plain-end`: a death past the breach restarts the level);
 then the walls heard, the farthest first, at attenuation 0.25. The engine's model for a sound with no `$rolloff`: Doom's,
 linear from 200 to 1200 of distance times attenuation on a logarithmic volume scale ((10^v - 1) / 9); at Doom's 1 nothing
 past 1,200 is heard, at the old 0.5 the farthest wall came to 0.02. Measured in the walk: 2,235, 1,219 and 773 from him,
@@ -65575,7 +65579,8 @@ save is `Map30Places` in `map30.zs` (mapinfo's MAP30 lists it). MAP30: 3264 sect
 - *Automap*: the places are drawn; the joints' stubs and the line between them hidden.
 
 **The save**: `Map30Places.WorldTick` makes one autosave (`LevelLocals.MakeAutoSave()`, no test guard) the first tic
-the player stands on a sector tagged 3990 on its floor (not in the air over it); never again in the level.
+the player stands on a sector tagged 3990 on its floor (not in the air over it); never again in the level. (**Taken out
+2026-12-20**, task `map30-plain-end`: no save on the stage; the tag stays, unused.)
 
 **Tests** (`map30test.zs`; cfgs `smoke_MAP30_23/24/25.cfg`; `smoke_MAP30_2.cfg` now waits 14500):
 - MODE=2 walks from the stop through the places (steps 21..29: joint 1, tunnel 1, onto the stage saved, down the heap,
@@ -67153,3 +67158,40 @@ USE line. RED in 111, its far side 261 and GREEN in 113 unchanged (the pictures 
 - On the package of the second `wt.sh pack` (commit c1395e6, with the bag's light): MAP30 MODE=19 29 checks, MAP30
   MODE=2 40 and its LOOP walk 69, all 0 failed; pkgdiff against main's the same five entries, maps/LOOP.wad as in the
   first pack (213288 bytes, the two mouths and two MapSpots), maps/MAP30.wad now 4294 sectors and 723 things.
+
+## MAP30: a death restarts the level; the step into the true cell plain again (task `map30-plain-end`, 2026-12-20; a worker on Opus for Claude on Fable)
+
+His words: (1) "if I got killed somewhere in the last 3 rooms, I don't get to start level from beginning. We don't
+need it, normal rules here, wherever I die (except red-door box) I just start level from beginning." (2) "when I
+step from time capsule (through night way-out) to the box, there's some effect added. It wasn't there before, I just
+smoothly stepped to the room, and I liked it more. Can we return how it was before, without effect?"
+
+**1. No save in MAP30 or LOOP.** `Seize` (loop.zs) no longer calls `LevelLocals.MakeAutoSave()`, and `Map30Places`
+(map30.zs) no longer saves on the theatre's stage (its WorldLoaded, WorldTick and fields are gone; `InPlaces` stays;
+the stage's sectors keep tag 3990, unused; mapinfo.txt still lists the handler, its comment "saved on the stage" now
+stale). No other save is reachable in either map (third.zs, last.zs and map34.zs save in their own maps). A death
+anywhere is Doom's: with no save of the level's own, GZDoom's reborn loads the save of the level's start, or restarts
+the map. Unchanged: the old cell's rescue (`InOld`, bBuddha while BEFORE, `Rescue`) and the final hall past RED
+(HUNG, bBuddha). Proof in the engine, cheap: a run with `EXTRA="+set save_dir /out/saves"` writes the engine's saves
+into the run's folder. On main's package LOOP MODE=3 (killed on the gallery) wrote `auto01.zds` at Seize (map time
+2) and MAP30 MODE=23 one on the stage (map time 942); on this package neither, and of all the round's runs below the
+only saves are the engine's own as LOOP is entered again after THE END (modes 1, 2, 16..19: map time 5..19, the
+level's start); MAP30 none.
+
+**2. The plain step.** MAP01's first second at MAP30's end (task `map30-end`, 3e3e4bf: `IntoTheCell`, `AjarDark` with
+`place`, the `Screen.Dim` of the crossing frame) is taken out again on his word; MAP01's own dark first second stays
+(map01.zs, `AjarMap01`). Through the mouth he walks on where it leaves him (at the south wall, x 128, y -1494, facing
+north, 74 short of MAP01's start spot), at his pace; `ShutSouth` once he is clear, as before 3e3e4bf. The rest of
+3e3e4bf stays (RED down in silence, the breach's floor, actsQuiet, the flood by skill). LOOP MODE=20 (MAP30 MODE=39
+hands over to it) proves it: `stepWhereTheMouthLeftHim`, `stepPaceKept` (7.16 a tic before, 7.20 after), `stepNoDark`
+(no AjarMap01, nothing frozen), `stepOnIntoTheCell`, `stepSouthShutBehindHim`, `stepNothingSaid`, `stepRedLeans`,
+with the five sound trials before; the world held four times for pictures (smoke_LOOP_20.cfg, smoke_MAP30_39.cfg:
+the last tic before the mouth, the first in the cell, 10 and 35 tics on). Mode 1 back to before 3e3e4bf at the mouth
+(`throughTheMouthIntoTheCell`, "two steps on, and he stops").
+
+**Checks** (a build into the scratch folder, no error; pkgdiff against main's package: zscript/loop.zs, looptest.zs,
+map01.zs, map30.zs, map30test.zs; nothing else, 6708 entries): all 0 failed: LOOP MODE=1 68 checks (70 less
+`savedOnSeize` and `darkAsMap01s`), 2 51, 3 2, 4 12, 5 1, 6 1, 7 18, 8 2, 9 1, 10 2, 11 1, 12 13, 13 2, 14 1, 15 14,
+16 10, 17 7, 18 10, 19 29, 20 14, 21 and 22 views; MAP30 MODE=1 34, 3 24, 19 (the trap search) 0 failed, 23 33 (35
+less `notSavedBeforeTheHeap` and `savedOnceOnly`), 39 14, 40 and 41 0 failed, 2 39 (40 less `notSavedBeforeTheStage`) and its LOOP walk 67 (69 less the two), to THE END and the level left. The pictures (GLES,
+`+vid_preferbackend 2`): the cell is seen through the mouth before the step and at once after it, lit, no black frame.
