@@ -1553,6 +1553,7 @@ def make_all():
     works = gfx_works.make(out, map_secret2.SIGNS)
     out["textures.txt"] = works["textures"].encode()
     out["gldefs.txt"] = works["gldefs"].encode()
+    out["gldefs.txt"] += "".join(gfx_bus.GLOW).encode()          # the route board's lit lamps (gfx_bus.lamp_bright)
     import gfx_institute2                                        # MAP13's and MAP14's own props and pictures
     gfx_institute2.make(out)
     import gfx_longrun; gfx_longrun.make(out)                    # MAP21's apparatus, three looks (and the ghosts and pictures it asks for)
