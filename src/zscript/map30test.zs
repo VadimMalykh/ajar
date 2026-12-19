@@ -403,8 +403,10 @@ class Map30Test : EventHandler
 			bool ways = true;
 			for (int t = 0; t < 4; t++)
 				ways = ways && level.IsPointInLevel((2528, -264 + Y(t), 60)) == (t != AjarThen.T_AFTER) && level.IsPointInLevel((2464, -976 + Y(t), 120)) == (t != AjarThen.T_AFTER)
-					&& level.IsPointInLevel((2500, -1690 + Y(t), 200)) == (t == AjarThen.T_BEFORE) && level.IsPointInLevel((2488, -2144 + Y(t), 200)) == (t == AjarThen.T_AFTER);
-			Check("waysOutEarlierOpenGroundBeforeBreachAfter", ways && FloorAt((2528, -264)) == 48 && FloorAt((2580, -1616 + 2 * OFF)) == 144);
+					&& level.IsPointInLevel((2500, -1690 + Y(t), 200)) == (t == AjarThen.T_BEFORE) && level.IsPointInLevel((2488, -2144 + Y(t), 200)) == (t == AjarThen.T_AFTER || t == AjarThen.T_BEFORE);
+			// (BEFORE the point is the safe deposit's building site, open to the sky: tools/site30.py, its ground at -32)
+			Check("waysOutEarlierOpenGroundBeforeBreachAfter", ways && FloorAt((2528, -264)) == 48 && FloorAt((2580, -1616 + 2 * OFF)) == 144
+				&& FloorAt((2488, -2144 + 2 * OFF)) == -32);
 			// the end: its doors, its places, the breach open, no flood
 			let lp = AjarLoop.Get();
 			let fl = AjarFlood(EventHandler.Find("AjarFlood"));

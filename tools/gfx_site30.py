@@ -14,6 +14,7 @@
            BUILT FOR THE INSTITUTE.
   AJ30KE   the dug ground: clay with stones and a few darker wet patches (a flat, and the same as a wall texture for the
            sides of the spoil).
+  AJ30KS   the builders' sand by the hoarding (a flat, and the same as a wall texture for the heap's sides).
   AJ30KT   the top of a wall half built: the cell's brick (AJBRICK) seen from above, its joints full of fresh mortar.
   AJ30KL   the ladder lying on the ground (a flat: its rails at columns 41..43 and 53..55, laid by the world's 64 grid,
            so that it falls on the body x 2600..2616; rungs every 16; the clay between).
@@ -98,6 +99,32 @@ def earth():
             wrap(im, x + i, y, shade(stone, 1.15))
             wrap(im, x + i, y + 1, stone)
             wrap(im, x + i, y + 2, shade(CLAY, 0.7))
+    return im
+
+
+def sand():
+    """The builders' sand by the hoarding, for the mortar: sharp sand, buff, fine grain, damp darker patches, a few
+    small stones; a flat, and the same as a wall texture for the heap's sides."""
+    rnd = random.Random(3075)
+    base = (184, 160, 112)
+    im = Img(64, 64, base)
+    im.noise(7, 3076)
+    for _ in range(10):                                     # damp patches, wrapped
+        cx, cy, r = rnd.randrange(64), rnd.randrange(64), rnd.uniform(3, 8)
+        for y in range(int(cy - r), int(cy + r) + 1):
+            for x in range(int(cx - r), int(cx + r) + 1):
+                if (x - cx) ** 2 + (y - cy) ** 2 <= r * r * rnd.uniform(0.5, 1.0):
+                    p = im.px[(y % 64) * 64 + x % 64]
+                    wrap(im, x, y, shade(p[:3], 0.9))
+    for _ in range(260):                                    # the grain: single lighter and darker grains
+        x, y = rnd.randrange(64), rnd.randrange(64)
+        p = im.px[y * 64 + x]
+        wrap(im, x, y, shade(p[:3], rnd.choice((0.78, 0.84, 1.12, 1.18))))
+    for _ in range(12):                                     # small stones
+        x, y = rnd.randrange(64), rnd.randrange(64)
+        g = rnd.randint(120, 150)
+        wrap(im, x, y, (g, g - 6, g - 14))
+        wrap(im, x, y + 1, shade(base, 0.7))
     return im
 
 
@@ -393,6 +420,7 @@ def make(out):
     ground = earth()
     out[f"flats/{K}E.png"] = out[f"textures/{K}E.png"] = ground.png()
     out[f"flats/{K}T.png"] = wall_top().png()
+    out[f"flats/{K}S.png"] = out[f"textures/{K}S.png"] = sand().png()
     out[f"flats/{K}L.png"] = ladder(ground).png()
     out[f"textures/{K}F.png"] = flank().png()
     out[f"textures/{K}B.png"] = backs(unpng(out["textures/AJ9XS.png"])).png()

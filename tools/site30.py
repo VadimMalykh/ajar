@@ -28,7 +28,7 @@ NOW, THEN and AFTER are not touched. NOW's coordinates throughout (BEFORE is y +
                 at -96) and the ledge beyond it, as MAP01's hall, pit and ledge lie along it.
   the things    bodies: a putlog scaffold against the cell's north wall (three poles, the boards a 3D floor 44..48,
                 SCAF_TAG, the ledger a 3D floor 100..104 along the poles, RAIL_TAG), two stacks of bricks against its
-                south wall, a mortar heap by the hoarding, a ladder lying, a stack of planks. Nothing alive, nothing to
+                south wall, a heap of sand for the mortar by the hoarding, a ladder lying, a stack of planks. Nothing alive, nothing to
                 take, no lamp.
 The street lamp MAP29 has on the safe deposit's pavement at (2456, -2920) stands BEFORE on the street's pavement at
 (2376, -2920), as the east side's other lamps. Sector tags 3720..3722 (control sectors x 3264.., y -2560..-2496).
@@ -43,7 +43,7 @@ GATE_Y = (-2624, -2496)                 # 128: the panels' 64s from the frontage
 BOARD_Y = (-2432, -2304)                # (64 north of the gate: clear of the street lamp at y -2462)
 GROUND, CELL_FLOOR = -32, -24
 LIGHT = 240                             # BEFORE's street
-EARTH, TOP, LADDER, FLANK, BACKS = "AJ30KE", "AJ30KT", "AJ30KL", "AJ30KF", "AJ30KB"
+EARTH, TOP, LADDER, FLANK, BACKS, SANDS = "AJ30KE", "AJ30KT", "AJ30KL", "AJ30KF", "AJ30KB", "AJ30KS"
 GATE_TEX, BOARD_TEX = "AJ30KG", "AJ30KP"
 BRICK, FLOOR, TRIM, TRIMF = "AJBRICK", "AJFLOOR", "AJTRIM", "AJTRIMF"
 GARDEN, GARDEN_TOP, GARDEN_SKY = "AJ4G1", 160, 168      # MAP04's yard wall, 192 from the ground: its coping at 160
@@ -91,7 +91,8 @@ POLE_TOP = 128
 SCAFFOLD = (2544, -2416, 2760, -2360)   # the boards from the wall to the poles' far side (a 3D floor 44..48)
 LEDGER = (2544, -2368, 2760, -2360)     # along the poles (a 3D floor 100..104)
 BRICKS = [((2576, -2744, 2624, -2704), 40), ((2624, -2736, 2672, -2704), 24)]     # against the cell's south wall
-MORTAR = [((2432, -2840, 2488, -2784), 8), ((2440, -2832, 2480, -2792), 20), ((2448, -2824, 2472, -2800), 30)]
+SAND = [((2432, -2840, 2488, -2784), 6), ((2439, -2833, 2481, -2791), 13), ((2446, -2826, 2474, -2798), 20),
+        ((2453, -2819, 2467, -2805), 26)]          # the builders' sand for the mortar, a heap by the hoarding
 LADDER_BOX = (2600, -2872, 2616, -2760)                 # lying (its flat's rails at x 2600 + 1..15)
 PLANKS = (2560, -2208, 2688, -2176)
 SPOIL = [((2416, -2656, 2448, -2464), 24), ((2448, -2672, 2480, -2448), 12),     # the trodden way down from the gate
@@ -150,7 +151,7 @@ def site(cp, M):
     feats += [(b, dict(floor=POLE_TOP, side="AJWOOD", ftex="AJWOOD", id=SCAF_TAG, raw=dict(moreids=str(RAIL_TAG))))
               for b in POLES]
     feats += [(b, dict(floor=GROUND + h, side=BRICK, ftex=TOP)) for b, h in BRICKS]
-    feats += [(b, dict(floor=GROUND + h, side="AJ4XS", ftex="AJ4XS")) for b, h in MORTAR]
+    feats += [(b, dict(floor=GROUND + h, side=SANDS, ftex=SANDS)) for b, h in SAND]
     feats += [(LADDER_BOX, dict(floor=GROUND + 4, side="AJWOOD", ftex=LADDER))]
     feats += [(PLANKS, dict(floor=GROUND + 32, side="AJWOOD", ftex="AJBOARD"))]
     feats += [(b, dict(floor=GARDEN_TOP, ceil=GARDEN_SKY, wall=GARDEN, side=GARDEN, ftex="AJ4F1")) for b in GARDENS]
