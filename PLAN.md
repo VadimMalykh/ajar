@@ -1734,7 +1734,9 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   **Facts gathered and a draft, 2026-12-19**: "The other one in the town: the facts and a draft", at the end of this
   file (the atrium cannot be seen from MAP30). **Designed 2026-12-19 and put to him, not answered**: "The other one
   in the town: the design, as put to Vadim", at the end (one moment at the iron gate of the store's arcade, seen
-  from MAP08's start and from MAP30's High Street NOW; a new gate in the town's west front).
+  from MAP08's start and from MAP30's High Street NOW; a new gate in the town's west front). **Answered 2026-12-20**,
+  "1. Nothing 2. Shots 3. Ok": the figure carries no door, the cue is the shots, board doors at the other times.
+  **Built 2026-12-20**: "The other one in the town, as built", at the end.
 - **B: the photograph at the porter's lodge** (his "Yes, let's add this"; not the board of honour: "How can I be
   worker of the institute?"). Early, on every player's way in the Institute NOW: a progress photograph of the
   building site, a small figure carrying a door ringed in red, under it in the lodge's hand NOT STAFF. WHO? Late,
@@ -1847,7 +1849,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    corridor; pier D); built 2026-12-19 ("The photograph at the lodge, as built", at the end).
    Played 2026-12-19: "all looks good". **The other one in the town**: its facts and a draft are at the end
    ("The other one in the town: the facts and a draft"); designed 2026-12-19 and put to him ("The other one in the
-   town: the design, as put to Vadim", at the end): **waits for his answer**; then its build, one task.
+   town: the design, as put to Vadim", at the end); answered 2026-12-20, "1. Nothing 2. Shots 3. Ok" (no door, the
+   shots, board doors at the other times); **built 2026-12-20** ("The other one in the town, as built", at the end).
 15. **The order read against the maps' lists, 2026-12-19** (a reader's check, not Vadim's word). 13 is all built.
    Out of date above: 9 and 11 (the Trio, the return wall and the blank door's uses were settled by 13); 10 (MAP34's
    own section says room 5 and the window are not owed); 7's Stray door's rule, bridge and night room look built
@@ -67092,3 +67095,58 @@ again; H8 = `tools/map_hinges8.py`, asy = `tools/map_asyouwere.py`, SFT = `tools
 **Put to him**: the design as above; and three picks, Claude's first: the figure carries BLUE (true to the walk and
 his "a figure with a door on its back"; MAP08's own last door is a BLUE too, a small false trail) or nothing; the
 cue is the shots or the clunk of a door hung; the gate shut by boards at the other times or the arcade shown by day.
+
+## The other one in the town, as built (task other-one, 2026-12-20; a worker on Opus for Claude on Fable)
+
+From "The other one in the town: the design, as put to Vadim", above, with his answer of 2026-12-20, "1. Nothing
+2. Shots 3. Ok": the marine carries nothing, the early cue is the shots, the gate is shut by board doors at the other
+times. Not yet played by Vadim.
+
+**MAP30 NOW** (tools/other30.py, src/zscript/otherone.zs OtherOne30). The store's arcade's gate in the High Street's
+west front, y -1456..-1328 (map_secondfix_town.OTHER_GATE, laid by the shared plan at every time: other_gate): a reveal
+32 deep and 160 high as MAP08's gate's sector (x 2016..2048), MAP08's bars AJ8XG at its back (x 2016, masked both
+sides, blocking walkers, projectiles and hitscans), 8 behind them the portal line A (x 2008, id 3460, Line_SetPortal
+type 0: seen through only) onto line B (id 3461) on MAP08's gate line in a copy of MAP08's arcade off the plan at
+MAP08 + (11264, 3136) (the empty band y 2048..3071): the arcade, its glass roof, the houses' side and lit window, the
+stone seats, the lamps, the shop window, the store's front and porch, the front door (its leaf a door sector, tag 3450)
+and a dark stub of the lobby; hidden on the automap, no pickups. Ids: 3451/3452 were tried first and are time.zs's
+BoxLine(4, n) (shut at load: the portal went black), so 3460/3461. A point of the copy is seen in the town at the copy's
+point less (9960, 3952): MAP08's start shows at (1304, -1456). The marine (LoopFigure, the player's colours) stands at
+MAP08's start looking about (small slow turns); once every monster of the archway's company (the six in x 2048..2400,
+y -1680..-1220 at the start) is dead or away (Map30Company), and the player in the street east of the bars has had him
+in the middle of his view (14 degrees, pitch 22) with the line to him through the gate's opening for 35 tics (falling
+back when not), he turns to the player (4 a tic), they look 70 tics, he turns to the door, walks to it, it opens (Door_Open
+24; dr1_open heard at the gate at 0.45), he walks in, it shuts, he is gone. Once; the handler's fields are saved.
+**Other times and MAP29**: the same reveal shut at its back by board doors, AJ30GB (tools/gfx_otherone.py: two ledged
+and braced leaves, strap hinges, hasp and padlock; 128 by 160); AFTER taken: Doom's door (TOWN_PARTS "door"); AFTER
+untaken: aged as a sign, AJ30AOGB (after30 KIND_OTHER, drawn after every other name: no other AFTER picture moved).
+MAP29's reveal carries OUTDOOR_TAG (brightens with the morning).
+
+**MAP08** (tools/map_hinges8.py street8, otherone.zs OtherOne08). The street beyond the gate (never reached) is the
+town's High Street at that spot (MAP08 = town + (-1312, 816)): x 736..1088 (352), pavements 80 wide 8 up on AJ28DKB
+kerbs, the carriageway AJJ1AS, pavements AJJ1PV, the east front AJ9XS (map_secondfix.HOUSES_E) with lit windows, the
+town's lamps where they stand (pools round them; one just before the gate, as in MAP30), a dark lane going west at y
+-848..-720 (where the town has THE ARCADE's mouth). North of y -288 the east side keeps its old front at x 928 (MAP08's
+rooms at x 992.. behind it). At tic 35: a shotgun twice, a chaingun's burst of seven, an imp's death cry, from the
+street at (960, -760) (to his right), heard only. At tic 140 the marine comes down the west pavement from (768, -288)
+(out of sight from the arcade), stops before the bars at (768, -576), turns west and looks in. He goes (turns south, walks
+to the lane, along it, removed once out of sight) after the player has had him in view and in sight 52 tics, or when
+the player is within 300 of the gate. If the player has gone in at the store's door (y past -432), nothing comes, or the
+marine is removed out of sight. Once.
+
+**Checks** (package built in the worktree into scratch, `./build.sh`, exit 0; against main's 7a80b05 package
+pkgdiff: only MAP08, MAP29, MAP30, mapinfo, zscript, otherone.zs, AJ30GB, AJ30AOGB):
+- MAP30 test mode 45 (new, the scene): 10 checks, 0 failed (gate blocks walk and shots; figure stands; the company
+  found, 6; seen through the gate; waits while the company stands; the scene begins at tic 175 after the kill at 140;
+  they look 192..312; gone; door shut).
+- MAP30 mode 44 (new, 12 views): done. MAP08 mode 4 (new; shots 10 sounds, comes, stays unseen, goes when seen, goes
+  at 300, never comes after the door, taken out after the door): 12 checks, 0 failed.
+- portalcheck --shown, MAP29 and MAP30: identical to main's (portal 3460 lists THE ARCADE's mouth by its own end
+  without --shown: floor and ceiling outside the opening).
+- Existing walks: see the lines below.
+
+**Left out or different from the design**: the marine is the player's sprite and holds the rifle (PLAY A: "empty
+hands" read as no door carried); from MAP30's street he is seen only from a narrow band straight before the gate (at
+x 2230, y about -1456..-1295), the copy being where MAP08 has it; the street lamp (2072, -1360) of the shared plan
+stands before the gate's right half; MAP08's street's far south east (the town's safe deposit's porch, MAP08 y below
+-1232) is houses, not the deposit's front (seen only pressed to the bars at a flat angle).
