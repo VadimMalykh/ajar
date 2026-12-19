@@ -1257,8 +1257,11 @@ version, not the map. Owed**, each struck by the task that builds it:
 - **The looks**: ~~the town AFTER in Doom's look as a look board~~ (done 2026-12-12, his choice "for after - option
   1", Left standing; this line stayed unstruck until 2026-12-19); the town BEFORE (it wears THEN's walls, brighter);
   the bus at four times (AFTER's is the old bus, not a wreck); the three rooms' dress; ~~the old hall thinning from
-  Doom's look to MAP01's~~ (built, `map30-oldhall`); the street without MAP29's dressing (benches, kiosk, the call office, the safe deposit's
-  porch); the plates over the bus's doors are small (read at the doors, not across the square).
+  Doom's look to MAP01's~~ (built, `map30-oldhall`); ~~the street without MAP29's dressing (benches, kiosk, the call office, the safe deposit's
+  porch)~~ (built, task `map30-street`, 2026-12-19: the safe deposit's porch NOW and THEN, the first-aid post's niche
+  THEN and BEFORE; the call office not taken, X2 stands there; "The street, the film and the plates as built", at the
+  end; not played by him); ~~the plates over the bus's doors are small (read at the doors, not across the square)~~
+  (built, task `map30-street`: 108 by 42 with letters 10 high).
 - ~~**The square with the bus as the reference** at its four times~~ (built, task `square-30`, 2026-12-13: "MAP30:
   the square's dressing at four times, NOW's sky", at the end; squarecheck MAP30 NOW and THEN 0 against MAP22's, the
   level's own set aside; not played by him). What stays the level's own: the shelter's brass door, town plan and route
@@ -1356,9 +1359,10 @@ version, not the map. Owed**, each struck by the task that builds it:
   2026-12-12: "MAP30: the second version, stage 1: the town whole, as built", at the end). What stage 1 leaves out,
   still owed: ~~no things, monsters or pick-ups in the new places at any time (stage 2)~~ (built: task
   `map30-company`, merged 2026-12-13, things and pick-ups in the town's places at every time, the companies NOW, THEN
-  and BEFORE; out of date here until 2026-12-16); MAP29's day and night scripts
-  not run (the market's clock still, the railway's signal fixed, the lamps fixed by time); the film a blank lit
-  screen; ~~the cold store a shut room~~ (built with the secrets, 2026-12-19); the safe deposit's front over Doom's steps keeps the town's picture when R3 is
+  and BEFORE; out of date here until 2026-12-16); ~~MAP29's day and night scripts
+  not run (the market's clock still, the railway's signal fixed, the lamps fixed by time)~~ (not owed: each time is
+  one hour, task `map30-street`'s survey; the market's clock NOW at 11.45 since that task);
+  ~~the film a blank lit screen~~ (built, task `map30-street`: THEN's screen shows NOW's square, live); ~~the cold store a shut room~~ (built with the secrets, 2026-12-19); the safe deposit's front over Doom's steps keeps the town's picture when R3 is
   taken; the foyer stair's rails stay brass in Doom's look; the route board's lamp discs read unlit in the views.
 
 How it came to this: not built, not designed, then **a concept was proposed** (2026-12-11, Claude on Fable, on Vadim's "Let's start working on
@@ -66368,3 +66372,103 @@ checked in the build), where every stopped clock of NOW shows 11.45.
 Not taken: MAP29's call office (X2 stands there in MAP30), its dock doorway, DOORS and BY THE ROOF boards, light
 well and work lamp (MAP29's own puzzle's), the site behind the west hoarding THEN (MAP29's puzzle's place; THEN
 keeps the hoarding and the Institute's notice).
+
+### The street, the film and the plates as built (task `map30-street`, 2026-12-19; a worker on Opus)
+
+Commits `cac65bb` (the six items, tests 34..36), `1cd14ec` (the front under the porch laid from the sky's edge;
+mapcheck's wall sprites), `6a4ed1a` (the wicket's lintel the same). Not played by him.
+
+1. **The safe deposit's porch, NOW and THEN** (`tools/map_asyouwere.py` `sd_porch`, called from `street()` at NOW
+   and THEN; BEFORE and AFTER unchanged). MAP29's numbers written out (map_secondfix is not imported): the porch's
+   box x 2400..2480, y -2832..-2464 (NOW's), its roof at 128, the soffit the time's, its fascia the front's stone;
+   the two piers at x 2440..2480 (y -2600..-2520 under the porch to its soffit, -2184..-2104 to the sky; AJ29PR,
+   hollow); the great doors shut on the front (AJ29GO, y -2816..-2688), SAFE DEPOSIT hung under the porch's edge
+   (AJ29S1), the wicket bolted (AJ29WK at the back of a recess 16 deep, 64 high, y -2672..-2624). The board VAULT
+   OPENS 11.45 A.M. on the first pier's face (Map30Board, editor number 20711: THEN MAP29's AJ2G, NOW `AJ3UA0`, the
+   same board weathered and faded); the porch's clock on its edge (Map30PorchClock, 20710: THEN `AJ3ZC0` going at
+   3.30, bright; NOW `AJ3ZD0` stopped at 11.45). The lamp before it is the street's at (2376, -2462): lit NOW, grey
+   THEN (Map30Day, unchanged). The porch lit 30 over the street NOW, 10 under it THEN. The front under the porch and
+   the wicket's lintel carry the front's stone laid from the sky's edge (offset 384), as the rest of the front.
+2. **The first-aid post's niche, THEN and BEFORE** (`gate()`): a room x 2016..2048, y -144..-80, sill 40, top 120,
+   in MAP29's AJ29FA picture (its upper and lower round the mouth, pegged as the wall), two medikits (2012) at
+   (2032, -124) and (2032, -100). NOW the houses' plain front, AFTER as before.
+3. **The hours' boards THEN** (`east_front()`): what the survey got wrong: in MAP29 the boards (Map29Hours) never speak;
+   the ways do, each where the hour keeps it shut. So THEN the archway's gate (line x 2448, y -1280..-1184, special 130
+   Thing_Activate on tid 3440, used from either side, repeatable) makes Map30Voice (20712, tid 3440, at (2440, -1232))
+   say "The yard is locked by day." (MAP29's first line alone; the roof stair's line is MAP29's clue and false
+   here). The other boards stay silent; NOW and BEFORE the gate says nothing.
+4. **The film THEN** (`src/zscript/map30.zs` Map30Film, an EventHandler of MAP30's own, bound in `mapinfo.txt`;
+   MAP29's code untouched): on MAP30 it spawns an AjarCam at NOW's (2240, 104), 64 over the floor, angle 90, pitch 5,
+   and sets it on MAP29's camera texture AJ29FM at FOV 50; and Map29Whirr at THEN's projector (1700, 4848, 184) with
+   MAP29's loop (ajar/hum, 0.3, pitch 1.8). `town_tex` keeps AJ29FM THEN only; NOW's screen AJYR03, BEFORE's AJYR01,
+   AFTER's torn, as before. A savegame sets the camera on the texture again. The screen shows NOW's square, grey (the
+   texture's own), its company while it lives.
+5. **The market's clock NOW** (Map30Clock args[0] 2): MAP29's 11.45 face (AJ2D W); THEN 3.30 and BEFORE 11.40 as before.
+6. **The plates over the bus's doors** (`tools/gfx_asyouwere.py` `plates`, `plate_strip`; `bus()`): a plate 108 by 42
+   (on a strip of 112 by 48 laid across the door's bay and the halves of the two panels beside it), THE SAME STOP small
+   over a rule, then the two lines in letters 10 high and 7.5 wide (FORTY YEARS / ON, FORTY YEARS / BACK, TEN YEARS /
+   BACK, TEN YEARS / ON), the BACK plates' words red, the ON plates' black; the same liveries and ageing (rust and stains on the old
+   livery). Pictures: AJ30P{livery}{k} (5, patches AJ30P..H) and the panels beside each door with the plate's ends
+   painted in, AJ30K{livery}{piece}{time} (10: KB3N, KB5N, KB7N, KB3A, KB5A, KE5T, KE7T, KE9T, KE7B, KE9B; patches
+   AJ0K..., 7 letters). `bus()` asserts the plates' table (`PLATES_AT`) matches the doors' plates and places.
+
+**Mends on the way**
+- An imp of NOW's site company (tid 3311's place, an ambusher, `COMPANY_NOW` "site") stood at (2440, -2150), inside
+  the porch's second pier: moved to (2440, -2250). A build assert now keeps every thing of NOW and THEN out of the
+  piers and the wicket.
+- The sign's line is laid before the porch's edge, which it lies on: NOW the lamps' pools cut that edge and each piece
+  took the first line laid (the sign was missing NOW in the first build).
+- `tools/mapcheck.py`: 20710 and 20711 are wall sprites (the board on the pier's face, the clock on the porch's edge).
+- `tools/squarecheck.py`: the plates' class takes AJ30P and AJ30K; the niche THEN is the level's own (OWN).
+- Mode 21's `clocksThenHalfPastThree` counts 3 Map30Clocks, not 2 (NOW's market clock is one now; the check's count
+  is unchanged).
+
+**Tests** (`src/zscript/map30test.zs`; cfgs `tools/smoke_MAP30_34.cfg`, `_35`, `_36`)
+- MODE=34, 19 checks: the porch NOW and THEN and not BEFORE or AFTER, its pictures, board, clock and lamp; the market's
+  clock NOW; the camera and the whirr; the four screens (AJ29FM THEN only); the pavement free beside the piers and the
+  wicket; walks down the pavement past the porch NOW and THEN; the niche's kits THEN and BEFORE (none NOW, AFTER) and
+  taken from the pavement at both times (health 30 to 80); the gate speaks THEN, is silent NOW; the Palace's board
+  silent THEN.
+- MODE=35, 24 views (one a 70 tics, "streetview n (shot n+2)"; shot 1 is the level's opening words): 0, 1 the porch NOW
+  from the north-west and from across the street; 2, 3 THEN the same; 4, 5 BEFORE and AFTER across the street; 6 NOW
+  down the pavement; 7..9 the niche THEN, BEFORE, NOW; 10, 11 THEN's screen from the back row and the front row; 12, 13
+  NOW's and BEFORE's screens; 14 the market's clock NOW; 15..18 the bus from the square's middle (350 away) at NOW,
+  THEN, BEFORE, AFTER; 19..22 from the gateway (650 away), the same; 23 the camera's spot.
+- MODE=36, the frame rate (THEN at the back row facing the screen, 4 s after 2 s settling): with the camera drawing,
+  then with it destroyed, then NOW at the same spot.
+
+**Checks on the package of commit `6a4ed1a`** (a plain full build into the scratch folder):
+- the build's proof: "MAP30: solvable in 6 door actions, 813 states, 0 stuck" (unchanged);
+- mapcheck: "4047 sectors, 719 things, 156 monsters, 4 secret sectors, 12 problems" (main 4012, 710, 156, 4, 12: the
+  same 12); thingcheck 0, itemcheck 0;
+- bandcheck: 423 steps (as main); 4 lintels more (AJ29FA over and under the niche's mouth THEN and BEFORE: the
+  picture laid round the opening, pegged as the wall) and 1 fewer (AJYR01 over THEN's screen, now AJ29FM);
+- portalcheck --shown: the same 9 portals, the same sectors (renumbered);
+- squarecheck: MAP30 NOW and THEN against MAP22 0 differences (36 and 35 set aside; main 36 and 34: the niche THEN);
+- budget (skill 3): heal 984 to 1084 (the four medikits), the rest unchanged;
+- pkgdiff against main's package (`67615fb`): 10 entries differ (maps/MAP30.wad, mapinfo.txt, textures.txt,
+  zscript/map30.zs, zscript/map30test.zs, patches/AJ30PB1H, PB2H, PE1H, PE3H, PE4H), 13 new (patches/AJ0K* 10,
+  sprites/AJ3UA0, AJ3ZC0, AJ3ZD0), the other 6641 identical; the classic package 15 of 15 identical.
+- Nothing else moved: MAP30 MODE=1 34, MODE=2 twice 40 and 40 (walkDone 68 each), MODE=3 24, MODE=5 64, MODE=10 49, MODE=21 25,
+  MODE=23 35, MODE=26 4, MODE=27 8, MODE=28 8, MODE=30 1, MODE=31 33, MODE=32 16, MODE=33 0 (views); LOOP MODE=1 69,
+  MODE=2 51, MODE=12 13; all 0 failed. MODE=34 19, 0 failed.
+- The frame rate (MODE=36, the container's software renderer, so its numbers are relative): on the final package, the
+  machine loaded (load average 14, other sessions' containers), twice: with the camera drawing 23.0 and 22.1 fps,
+  with it destroyed 45.6 and 46.5, NOW at the same spot 44.9 and 45.9; on a quick package of the same code with the
+  machine quieter, 39.2, 85.3, 80.7. **Under 30 with the camera** in the loaded runs: the camera halves the rate
+  wherever the screen is seen THEN.
+
+**Departures from the design, and why**
+- The plate is 108 by 42, not 112 by 48: it is drawn on the strip of 112 by 48 over the door's bay, inside a margin of 2.
+- The plates' ends are painted into the panels beside each door (10 new panel pictures): the bay over the door is 64
+  wide, the plate 108.
+
+**What is weak**
+- The camera costs: in the container the frame rate facing the screen THEN falls to about half with the camera
+  drawing (MAP29's picture house has the same camera at the same cost). His machine's rate is not measured.
+- From the gateway (650 away) the plates' two lines read, THE SAME STOP over them does not.
+- The niche's view is from the pavement's middle (200 away); the medikits are small at that distance, as MAP29's.
+
+**His to judge**: the porch NOW and THEN as MAP29's (the board weathered NOW, the clock stopped at 11.45); the film's
+square on THEN's screen; the plates' size and letters from the square; whether the archway's gate is the only way
+that should speak THEN.
