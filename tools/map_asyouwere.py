@@ -59,6 +59,8 @@ The ground, in NOW's coordinates:
                   has only its doors (AFTER 1, NOW 1 and 2, THEN 2 and 3, BEFORE 3); the other slots are its panels.
                   NOW and AFTER the old bus's pictures (livery B), THEN and BEFORE bus 10's (E). Over each door a
                   plate saying where it goes (PLATE; tools/gfx_asyouwere.py): THE SAME STOP / FORTY YEARS ON, ...
+                  (task map30-street: 108 wide over its door and the panels either side, the words 10 high on two
+                  lines, AJ30P over the door, AJ30K the panels with the plate's ends).
   the forecourt   x 2048..2400, y -256..64, slabs, under the sky at 512 (as the whole street), to the fence.
   the High Street x 2048..2400, y -2944..-256 (and on south, MAP29's: below): the carriageway x 2128..2320 at 0, the
                   pavements at 8 (kerbs). Three stretches AFTER: R1 y -1120..-256 with the forecourt; R2 y -1776..-1136
@@ -74,7 +76,8 @@ The ground, in NOW's coordinates:
                   (y -912..-784, the door shut, its sign) and X2's way out (y -1008..-944); MAP04's houses (AJ4Y1W) y
                   -1472..-1104 with the archway (y -1280..-1184, 48 deep, its iron gate shut, dark behind); houses y
                   -2048..-1472 with X3's way out (y -1648..-1584) or, BEFORE, the open ground (y -1712..-1520); the safe
-                  deposit's pavement x 2400..2480, y -2944..-2048 before its front (AJ29SF) at x 2480; at y -2944 the
+                  deposit's pavement x 2400..2480, y -2944..-2048 before its front (AJ29SF) at x 2480, NOW and THEN
+                  with MAP29's porch on it (SD_PORCH, sd_porch(): task map30-street); at y -2944 the
                   street goes on (the first version's end across it is gone), only the safe deposit's front turns
                   east there.
   the south ground MAP29's town south of y -2944 at every time, laid by tools/map_secondfix_town.build (GROUND_ONLY:
@@ -94,8 +97,10 @@ The ground, in NOW's coordinates:
                   of the module's pick-ups the first-aid post's medikits THEN and BEFORE (its shutter up) and the fire
                   point's berserk THEN (its glass broken), as MAP29's day (TOWN_PICKUPS, SUPPLIES_OPEN; task
                   map30-company); the company is MAP30's own (COMPANY AND FIGHTS, below); MAP29's night and day
-                  scripts are not run (its clock still,
-                  its signal lit NOW and out THEN and BEFORE: Map30SignalOut, 20700, src/zscript/map30.zs).
+                  scripts are not run (its clock still at each time's hour: Map30Clock, THEN 3.30, BEFORE 11.40, NOW
+                  stopped at 11.45; its signal lit NOW and out THEN and BEFORE: Map30SignalOut, 20700,
+                  src/zscript/map30.zs). THEN the film on the Palace's screen: NOW's square, live (map30.zs Map30Film;
+                  task map30-street); the other times' screens blank (NOW, AFTER) or lit (BEFORE).
   the rooms       X1 x 2480..2800, y -256..0, floor 48 (MAP29's night room's place); X2 x 2528..2848, y -1008..-752,
                   floor 96 (behind the exchange); X3 x 2592..2848, y -1776..-1456, floor 144 (behind the houses south of
                   the archway; laid north to south). Night rooms (ajarmap.way_home's plan and look): the door's far side
@@ -161,6 +166,11 @@ map30-company: COMPANY_NOW, COMPANY_THEN, the ambushers BLUE_TAKEN and YELLOW_TA
 Map30Company): thing ids 3310 YELLOW's NOW, 3311 PINK's NOW, 3312 PINK's THEN. One editor number is new (20700,
 Map30SignalOut); no door kind is new; the new pictures are the bus's plates (AJ30P*), the town plan (AJ30M*) and the
 board's names (AJ30N), tools/gfx_asyouwere.py.
+The street as MAP29's (task map30-street, 2026-12-19): the safe deposit's porch NOW and THEN (sd_porch: Map30PorchClock
+20710, Map30Board 20711), the first-aid post's niche THEN and BEFORE (gate()), the archway's gate THEN speaking when
+used (Map30Voice 20712, tid VOICE_TID 3440), the film THEN (town_tex keeps AJ29FM THEN; map30.zs Map30Film), the
+market's clock NOW at 11.45 (Map30Clock args 2), the bus's plates at the bay's width (bus(); AJ30K*); pictures AJ3ZC0,
+AJ3ZD0 (the porch's clock THEN and NOW), AJ3UA0 (its board NOW), AJ30K* (patches AJ0K*).
 The secrets (task map30-secrets, 2026-12-19; four counted, one a time: kiosk(), cold_store(), yard(), after30.hole()):
 the kiosk NOW (its door's leaf 3401, the shutter's sectors 3402 NOW and THEN, the handle's cause tid 3403, the bolted
 door's line 3404), the cold store THEN (its door's sectors 3410 BEFORE, THEN, NOW; the latch's cause tid 3411), the yard
@@ -351,6 +361,12 @@ HALL = XR.HALL
 PORCH = (2400, -912, 2432, -784)
 PORCH_DOOR = (-880, -816)
 ARCH = (2400, -1280, 2448, -1184)
+# The ways by the hour THEN (task map30-street): of MAP29's ways that speak when used while the hour keeps them shut
+# (map29.zs Map29.UseHours, its voices tid 2995), at THEN's hour MAP30 has the Palace's doors (open: past two), the
+# market's gateways (open: past eight) and the archway's iron gate (shut by day): the gate alone speaks, MAP29's
+# YARD_WORDS' first line ("The yard is locked by day."; its second, the stair to the roofs, is MAP29's puzzle's). The
+# hours' boards are not used, in MAP29 or here: they are read. map30.zs Map30Voice.
+VOICE_T, VOICE_TID = 20712, 3440
 ARCH_BEYOND = (2448, -1280, 2496, -1184)
 STORE_RUN = (-1264, -256)
 # (task map30-then29: MAP29's windows, map_secondfix.front's, where its wall is MAP30's: one at -1088 stopped short,
@@ -472,7 +488,9 @@ BINS = ((1960, 320), (2384, 320), (1960, 1024), (2392, 1024))
 # (FORE_BENCH ((2232, -176, 2344, -144), "S"), the forecourt's bench facing the gate: gone at every time, 2026-12-16)
 FORE_LAMPS = ((2072, -200), (2204, -152))       # the forecourt's (MAP22's HS_LAMPS (-104, -904), (28, -856)), not AFTER
 STREET_CLOCK = (2336, 16)               # the street clock on its post by the gate (MAP22's (160, -688)), not AFTER
-FIRST_AID_FRONT = ((WF, -144), (WF, -80))   # THEN and BEFORE MAP29's first-aid post on the forecourt's west front
+FIRST_AID_FRONT = ((WF, -144), (WF, -80))   # THEN and BEFORE MAP29's first-aid post on the forecourt's west front: a
+FIRST_AID_KITS = (-124, -100)           # niche 32 deep, its mouth AID_SILL..AID_TOP (40..120), two medikits in it, its
+                                        # shutter up (MAP29's by day); until task map30-street the post's picture only
 FENCE_KNOCKED = ((2112, GATE_Y), (2176, GATE_Y))    # NOW and AFTER a panel of the fence with a corner knocked out
 
 
@@ -675,9 +693,13 @@ def gate(cp):
         for p in FORE_LAMPS:
             cp.thing(*p, 2028)
         cp.thing(*STREET_CLOCK, 20222, angle=90, args=(L["stand"],))
-    if w in (THEN, BEFORE):
+    if w in (THEN, BEFORE):                 # MAP29's niche by day (task map30-street; map_secondfix.morning, SUPPLIES)
+        (x, y1), (_, y2) = FIRST_AID_FRONT
+        cp.room((x - 32, y1, x, y2), floor=AID_SILL, ceil=AID_TOP, light=L["street"] - 16, **TRIM)
         cp.cut(*FIRST_AID_FRONT)
-        cp.line(*FIRST_AID_FRONT, mid="AJ29FA")
+        cp.line(*FIRST_AID_FRONT, upper="AJ29FA", lower="AJ29FA", dontpegtop=True, dontpegbottom=True, exact=True)
+        for y in FIRST_AID_KITS:
+            cp.thing(x - 16, y, 2012)                 # a medikit (MEDIKIT, below)
 
 
 def pools(spots, base, box):
@@ -786,9 +808,17 @@ def bus(cp):
     # (NOW two panels were pegged from the strip's sky as MAP22 NOW's, 80 rows off their neighbours: MAP22's and MAP10's
     # wall-carrying hook took a plain panel for the strip's own wall; mended there and here in the squares' join)
     inside =dict(floor=0, ceil=96, light=L["light"] - 30, **TRIM)
+    # the plates read across the square (task map30-street): each 108 wide over its door's piece and 22 of the panel on
+    # either side (gfx_asyouwere: AJ30K<livery><piece><time> the panel's picture with the plate's end on it)
+    import gfx_asyouwere
+    assert gfx_asyouwere.PLATES_AT[TN[w]] == (L["bus"], tuple((n, PLATE[n, w]) for n in doors)), (w, doors)
     for n, (a, b) in zip(doors, mouths):
         x0 = a[0]
         cp.line(a, b, upper=f"AJ30P{L['bus']}{PLATE[n, w]}")                 # its plate: where it goes
+        p = 2 + 2 * n                                                       # (ajarmap.bus's piece of door n's slot)
+        assert x0 == BUS_X + 48 + 64 * p, (n, x0)
+        for q in (p - 1, p + 1):
+            cp.line((BUS_X + 48 + 64 * q, BUS_Y), (BUS_X + 112 + 64 * q, BUS_Y), lower=f"AJ30K{L['bus']}{q}{TN[w]}")
         cp.room((x0, BUS_Y, x0 + 64, BUS_Y + 8), **inside)                 # the door's opening
         k = len(m.sectors)
         ajarmap.squeeze(m, cp.P((x0 + 8, BUS_Y + 8)), cp.P((x0 + 56, BUS_Y + 8)), (0, 1), 0)
@@ -809,6 +839,72 @@ def doorways():
 # =================================================================================================================
 # THE FORECOURT AND THE HIGH STREET
 # =================================================================================================================
+# The safe deposit's porch NOW and THEN (task map30-street, 2026-12-19; PLAN.md, "MAP30: the street as MAP29's, the
+# film, the plates"): MAP29's (tools/map_secondfix.py PORCH, PIERS, BOARD, CLOCKS, GREAT_OUT, SIGN_SD, WICKET; that
+# module is not imported, its numbers are written here) on MAP30's plain front: the porch's box roofed at 128 (its
+# fascia the front's stone, its soffit the time's), the two piers (AJ29PR, the first under the porch to its soffit, the
+# second to the sky; their hollows outside the level, as MAP29's), the great doors shut (AJ29GO) and the SAFE DEPOSIT
+# sign hung under the porch's edge (AJ29S1), the wicket bolted (AJ29WK at the back of its opening, 16 deep, 64 high),
+# nothing behind them. The board VAULT OPENS 11.45 A.M. on the first pier (map30.zs Map30Board: THEN MAP29's, NOW forty
+# years on) and the porch's clock on its edge (Map30PorchClock: THEN going at THEN_HOUR, NOW stopped at 11.45). The
+# lamp before it is the street's (2376, -2462): lit NOW, grey THEN (Map30Day). NOW the porch lit 30 over the street, as
+# MAP29's night; THEN by day 10 under it, as the exchange's porch. BEFORE the plain front (another task's building
+# site); AFTER Doom's steps and the breach.
+SD_PORCH = (2400, -2832, SD_FRONT, -2464)
+SD_PIERS = ((-2600, -2520), (-2184, -2104))
+SD_PIER_X, SD_PIER = 2440, "AJ29PR"
+SD_DOORS, SD_DOORS_TEX = (-2816, -2688), "AJ29GO"       # the great doors (MAP01's (16, 64..192) of the hall)
+SD_SIGN = "AJ29S1"                                      # SAFE DEPOSIT, under the porch's edge before the doors
+SD_WICKET, SD_WICKET_TEX = (-2672, -2624), "AJ29WK"     # the wicket (MAP29's squeeze: 16 deep, 64 high), bolted
+PORCH_CLOCK_T, BOARD_T = 20710, 20711                   # map30.zs Map30PorchClock, Map30Board
+SD_BOARD = (2439, -2560, 180, 58)                       # (x, y, angle, height over the pavement): on the pier's face
+SD_CLOCK = (2399, -2544, 180, 126, 80)                  # ... and size per cent: on the porch's edge
+
+
+def sd_porch(cp, sd):
+    """The safe deposit's pavement NOW or THEN with MAP29's porch on it (above)."""
+    L, w = LOOKS[cp.when], cp.when
+    box = (EF, STREET_S, SD_FRONT, SD_N)
+    lit = STREET_LAMPS if w == NOW else ()
+    light = L["street"] + 30 if w == NOW else L["street"] - 10
+    body = dict(floor=SKY_TOP, ftex="AJTRIMF", side=SD_PIER)
+    piers = []
+    for y1, y2 in SD_PIERS:
+        b = dict(body, floor=128) if SD_PORCH[1] <= y1 and y2 <= SD_PORCH[3] else body
+        piers += [((SD_PIER_X, y1, SD_PIER_X + 8, y2), b), ((SD_PIER_X + 8, y1, SD_FRONT, y1 + 8), b),
+                  ((SD_PIER_X + 8, y2 - 8, SD_FRONT, y2), b), ((SD_PIER_X + 8, y1 + 8, SD_FRONT, y2 - 8), dict(d_hole=1))]
+    first = len(m.sectors)
+    ajarmap.shaped(cp, box, pools(lit, L["street"], box) + [(SD_PORCH, dict(ceil=128, ctex=L["soffit"], light=light))]
+                   + pools(lit, light, SD_PORCH) + piers, **sd)
+    for i in range(len(m.sectors) - 1, first - 1, -1):                 # the piers' hollows: outside the level
+        if m.sectors[i].get("d_hole"):
+            del m.sectors[i], m.polys[i]
+    x1, y1, x2, y2 = SD_PORCH
+    d1, d2 = SD_DOORS                   # (the sign's line laid before the porch's edge, which it lies on: NOW the lamps'
+    cp.cut((x1, d1), (x1, d2))          # pools cut it, and each piece takes the first line laid that it lies on)
+    cp.line((x1, d1), (x1, d2), mid=SD_SIGN, upper=FACADE, dontpegtop=True, exact=True)
+    cp.line((x1, y1), (x1, y2), upper=FACADE, dontpegtop=True)         # the porch's edge: the front's stone
+    for y in (y1, y2):
+        cp.line((x1, y), (x2, y), upper=FACADE, dontpegtop=True)
+    cp.cut((SD_FRONT, d1), (SD_FRONT, d2))
+    cp.line((SD_FRONT, d1), (SD_FRONT, d2), mid=SD_DOORS_TEX, exact=True)
+    # the front under the porch: its stone laid from the sky's edge as the rest of the front (top-pegged it starts at the
+    # porch's soffit, 384 higher in the picture: bandcheck's step at the porch's ends)
+    for a, b in ((y1, d1), (d2, SD_WICKET[0]), (SD_WICKET[1], y2)):
+        cp.cut((SD_FRONT, a), (SD_FRONT, b))
+        cp.line((SD_FRONT, a), (SD_FRONT, b), mid=FACADE, sideuser={"offsety_mid": float(SKY_TOP - 128)})
+    k1, k2 = SD_WICKET
+    cp.cut((SD_FRONT, k1), (SD_FRONT, k2))
+    cp.room((SD_FRONT, k1, SD_FRONT + 16, k2), floor=PAVE, ceil=PAVE + 64, light=light - 24, **TRIM)
+    cp.line((SD_FRONT, k1), (SD_FRONT, k2), upper=FACADE, dontpegtop=True,     # (its stone from the sky's edge too)
+            sideuser={"offsety_top": float(SKY_TOP - 128)})
+    cp.line((SD_FRONT + 16, k1), (SD_FRONT + 16, k2), mid=SD_WICKET_TEX)
+    x, y, a, z = SD_BOARD
+    cp.thing(x, y, BOARD_T, angle=a, height=z, args=(int(w == NOW),))
+    x, y, a, z, size = SD_CLOCK
+    cp.thing(x, y, PORCH_CLOCK_T, angle=a, height=z, args=(int(w == NOW), size))
+
+
 def street(cp):
     L, w = LOOKS[cp.when], cp.when
     after = w == AFTER
@@ -834,9 +930,8 @@ def street(cp):
             cp.room(box, **dict(k, **extra))
     # the safe deposit's pavement (AFTER: the steps up to the breach, the landing)
     sd = dict(pave, wall=HOUSES_E, **(dict(raw=stretch(R3)) if after else {}))
-    if w == NOW:
-        box = (EF, STREET_S, SD_FRONT, SD_N)
-        ajarmap.shaped(cp, box, pools(STREET_LAMPS, L["street"], box), **sd)
+    if w in (NOW, THEN):                # MAP29's porch on it (task map30-street)
+        sd_porch(cp, sd)
     elif not after:
         cp.room((EF, STREET_S, SD_FRONT, SD_N), **sd)
     else:
@@ -940,6 +1035,10 @@ def east_front(cp):
     over(cp, (EF, ARCH[1]), (EF, ARCH[3]), YARD_FRONT)
     if not before:                      # (BEFORE no gate: the builders' yard behind is open, yard())
         cp.line((ARCH[2], ARCH[1]), (ARCH[2], ARCH[3]), mid=GATE_BARS, midboth=True, blocking=True)
+    if w == THEN:                       # THEN shut by day, it speaks when used: MAP29's words (task map30-street; VOICE_T)
+        cp.line((ARCH[2], ARCH[1]), (ARCH[2], ARCH[3]), special=130, args=(VOICE_TID,), playeruse=True,
+                playeruseback=True, repeatspecial=True)
+        cp.thing(ARCH[2] - 8, (ARCH[1] + ARCH[3]) // 2, VOICE_T, id=VOICE_TID)
     yard(cp)
     # the fronts, with the rooms' ways out (BEFORE, THEN and NOW) and BEFORE the open ground
     run(cp, EF, EXCH_RUN[1], STREET_N, HOUSES_E, [(HALL[1], HALL[3], None)])
@@ -1156,8 +1255,8 @@ L1_N = -1776                            # AFTER: the lane L1 north of here is of
 
 def town_tex(w, v):
     """A texture of the town module in the copy w's look."""
-    if v == TOWN.FILM_TEX:              # no film: the screen blank, lit
-        v = TOWN.CIN["R0"]
+    if v == TOWN.FILM_TEX and w != THEN:    # the film THEN only (task map30-street: map30.zs Map30Film, NOW's square
+        v = TOWN.CIN["R0"]                  # live); the other times' screens blank and lit (NOW and AFTER: CINEMA_NOW)
     if v == MAP29_SLABS:
         return LOOKS[w]["slabs"]
     if v == MAP29_ASPHALT:
@@ -1269,9 +1368,9 @@ class TownMap:
             del k["id"]
         if type == TOWN.SIGNAL_T and w in (THEN, BEFORE):
             type = SIGNAL_OUT_T
-        if type == TOWN.TOWN_CLOCK_T and w in (THEN, BEFORE):
-            type = MAP30_CLOCK_T
-            k["args"] = (int(w == BEFORE), *tuple(k.get("args", ()))[1:])    # (its hour: 0 THEN's 3.30, 1 BEFORE's 11.40)
+        if type == TOWN.TOWN_CLOCK_T and w in (THEN, BEFORE, NOW):
+            type = MAP30_CLOCK_T                # (its hour: 0 THEN's 3.30, 1 BEFORE's 11.40, 2 NOW stopped at 11.45: task
+            k["args"] = ({THEN: 0, BEFORE: 1, NOW: 2}[w], *tuple(k.get("args", ()))[1:])     # map30-street)
         m.thing(*self.cp.P((x, y)), type, **k)
 
 
@@ -1524,11 +1623,14 @@ def cold_store(cp, first):
 # =================================================================================================================
 # BUILD
 # =================================================================================================================
+import sys                                      # noqa: E402
+import site30                                   # noqa: E402  (BEFORE: the safe deposit a building site)
 for _cp in t.copies:
     square(_cp)
     told(_cp)
     bus(_cp)
     street(_cp)
+    site30.site(_cp, sys.modules[__name__])    # BEFORE: the safe deposit a building site (tools/site30.py)
     town(_cp)
 doorways()
 # the kiosk's shutter (kiosk()): its cause THEN in the shut kiosk (MAP22's), its handle on its front, the paper's piece
@@ -1650,7 +1752,7 @@ COMPANY_NOW = [
       (3004, 1010, -3560, 270, DEAF), (3004, 1066, -3560, 270, DEAF), (9, 1040, -3500, 270, DEAF)]),
     ("site", "PINK NOW", True,                   # R3's north part, by the hoarding and the safe deposit's front
      [(69, 2224, -2150, 90, DEAF), (3002, 2160, -2000, 90, DEAF), (3002, 2290, -2050, 90, DEAF),
-      (3001, 2090, -2200, 90, DEAF), (3001, 2440, -2150, 90, DEAF)]),
+      (3001, 2090, -2200, 90, DEAF), (3001, 2440, -2250, 90, DEAF)]),     # (at -2150 until task map30-street: in the porch's second pier)
     ("cacodemons", "PINK NOW", True,             # high over the street's south end, from the viaduct's end
      [(3005, 2176, -3760, 90, DEAF), (3005, 2272, -3760, 90, DEAF), (3005, 2224, -3680, 90, DEAF)]),
     ("market", "PINK NOW", False,                # the hall: those by the gateways see him at the Palace's front
@@ -1754,6 +1856,13 @@ def company():
 
 company()
 places30.company(m, t.after.P)          # the theatre's and the hotel's AFTER (after the town's: its thinning as it was)
+# (task map30-street) nothing of NOW's or THEN's stands in the porch's piers or the wicket, or within 32 of a pier's face
+for _cp in (t.now, t.then):
+    for _y1, _y2 in SD_PIERS + (SD_WICKET,):
+        _bx = (_cp.P((SD_PIER_X - 32, _y1 - 32)), _cp.P((SD_FRONT + 16, _y2 + 32)))
+        _in = [th for th in m.things if _bx[0][0] < th["x"] < _bx[1][0] and _bx[0][1] < th["y"] < _bx[1][1]
+               and th["type"] not in (BOARD_T, PORCH_CLOCK_T)]
+        assert not _in, _in
 
 # =================================================================================================================
 # THEN AS MAP29 LEAVES IT (task map30-then29, 2026-12-16; PLAN.md, "Handed over (2026-12-14)", stage 4, and "Stage 4 as

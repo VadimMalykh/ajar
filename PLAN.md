@@ -1254,15 +1254,19 @@ version, not the map. Owed**, each struck by the task that builds it:
     he walks in, the opening's look from the street and the room round its corner, the yard BEFORE. (The
     coordinator's three mends of 2026-12-19 are built: the handle no longer behind the square's lamp, the cold
     store's secret on the way to its sphere, the megasphere out of sight from the street.)
-- **The looks**: the town AFTER in Doom's look as a look board; the town BEFORE (it wears THEN's walls, brighter);
+- **The looks**: ~~the town AFTER in Doom's look as a look board~~ (done 2026-12-12, his choice "for after - option
+  1", Left standing; this line stayed unstruck until 2026-12-19); the town BEFORE (it wears THEN's walls, brighter);
   the bus at four times (AFTER's is the old bus, not a wreck); the three rooms' dress; ~~the old hall thinning from
-  Doom's look to MAP01's~~ (built, `map30-oldhall`); the street without MAP29's dressing (benches, kiosk, the call office, the safe deposit's
-  porch); the plates over the bus's doors are small (read at the doors, not across the square).
+  Doom's look to MAP01's~~ (built, `map30-oldhall`); ~~the street without MAP29's dressing (benches, kiosk, the call office, the safe deposit's
+  porch)~~ (built, task `map30-street`, 2026-12-19: the safe deposit's porch NOW and THEN, the first-aid post's niche
+  THEN and BEFORE; the call office not taken, X2 stands there; "The street, the film and the plates as built", at the
+  end; not played by him); ~~the plates over the bus's doors are small (read at the doors, not across the square)~~
+  (built, task `map30-street`: 108 by 42 with letters 10 high).
 - ~~**The square with the bus as the reference** at its four times~~ (built, task `square-30`, 2026-12-13: "MAP30:
   the square's dressing at four times, NOW's sky", at the end; squarecheck MAP30 NOW and THEN 0 against MAP22's, the
   level's own set aside; not played by him). What stays the level's own: the shelter's brass door, town plan and route
-  board (the kiosk shut at every time was too until task `map30-secrets`: since then MAP22's, its handle THEN on the
-  fence west of it, its bolted door and secret NOW).
+  board (the kiosk shut at every time was too until task `map30-secrets`: since then MAP22's, its handle THEN on its
+  own front between the door and the window, its bolted door and secret NOW).
 - ~~**The hotel and the theatre AFTER, as part of the fight**~~ (Vadim's idea, 2026-12-17; **agreed 2026-12-18:
   "Hotel and Theatre - yes, as proposed", "Let's go with Hotel and Thearte first"**). Built, task `map30-places`, all
   three stages, 2026-12-18 and 19: the ground and the ways, the ruin's look, the company, the supplies and the frame
@@ -1280,7 +1284,11 @@ version, not the map. Owed**, each struck by the task that builds it:
   - **The frame rate on his machine** with the theatre's 35 awake ("Stage 3 as built": the container's numbers).
   - **The places on GLES** (stage 2's 10 views only) and stage 2's "What is weak" (the break on the walls seen in two
     places, the mound's terraces close by, Doom's mouths in the foyer and the kitchen, the dark rooms).
-- **BEFORE's building site** with the cell seen being built.
+- ~~**BEFORE's building site** with the cell seen being built~~. Built, task `map30-site`, 2026-12-19 ("BEFORE's
+  building site as built", after "MAP30 BEFORE: the safe deposit a building site, the cell seen being built", at the
+  end); not played by him. What it leaves owed: **a wheelbarrow** (the brief's "if possible": not made); **the mixer**
+  (a heap of sand stands for it); **a builder's name on the board**, his to choose if he wants one (the board says
+  SAFE DEPOSIT / HIGH STREET, TO OPEN NEXT SPRING: the coordinator's words of 2026-12-19).
 - **The street really taken back** when he steps onto the gallery: it is heard only (three walls), since the breach
   shuts behind him.
 - **The breach shut**: Doom's stone shows on the gallery's side as a strip 48 wide from floor to ceiling, not only in
@@ -1355,9 +1363,10 @@ version, not the map. Owed**, each struck by the task that builds it:
   2026-12-12: "MAP30: the second version, stage 1: the town whole, as built", at the end). What stage 1 leaves out,
   still owed: ~~no things, monsters or pick-ups in the new places at any time (stage 2)~~ (built: task
   `map30-company`, merged 2026-12-13, things and pick-ups in the town's places at every time, the companies NOW, THEN
-  and BEFORE; out of date here until 2026-12-16); MAP29's day and night scripts
-  not run (the market's clock still, the railway's signal fixed, the lamps fixed by time); the film a blank lit
-  screen; the cold store a shut room; the safe deposit's front over Doom's steps keeps the town's picture when R3 is
+  and BEFORE; out of date here until 2026-12-16); ~~MAP29's day and night scripts
+  not run (the market's clock still, the railway's signal fixed, the lamps fixed by time)~~ (not owed: each time is
+  one hour, task `map30-street`'s survey; the market's clock NOW at 11.45 since that task);
+  ~~the film a blank lit screen~~ (built, task `map30-street`: THEN's screen shows NOW's square, live); ~~the cold store a shut room~~ (built with the secrets, 2026-12-19); the safe deposit's front over Doom's steps keeps the town's picture when R3 is
   taken; the foyer stair's rails stay brass in Doom's look; the route board's lamp discs read unlit in the views.
 
 How it came to this: not built, not designed, then **a concept was proposed** (2026-12-11, Claude on Fable, on Vadim's "Let's start working on
@@ -66336,3 +66345,283 @@ and described as they now stand.
 the plate's size (186 by 52 over a door 64 wide); the opening's look from the street (a dark slot, the torch's glow at
 its end, its edge broken in the picture only); the room round the corner; the yard BEFORE as a builders' yard;
 whether one secret a time is enough.
+
+## MAP30: the street as MAP29's, the film, the plates (as designed, 2026-12-19, Claude on Fable; task `map30-street`)
+
+Vadim's order of 2026-12-18 ("Then secrets and remaining plans"): the rest of the list, begun here with the town's
+side, from a survey of MAP29's dressing against MAP30's. All Claude's choices, by two rules the game already has:
+the same place is the same at the same time in every map, and across times a thing leaves its trace.
+
+**What the survey showed is not owed.** "The railway's signal fixed, the lamps fixed by time, the market's clock
+still": each of MAP30's times is one hour of one day (THEN 3.30 in the afternoon of MAP29's day, BEFORE 11.40 of
+another day, NOW the night forty years on), so a clock that stands at its hour, a signal lit by night and out by day
+and lamps lit by night are right. One fault in it: the market's clock NOW shows MAP29's first face (23.50, to be
+checked in the build), where every stopped clock of NOW shows 11.45.
+
+1. **The safe deposit's porch, NOW and THEN, as MAP29's** (its box, roof, piers, the VAULT OPENS board, the porch's
+   clock, its lamp): MAP30 has the plain front there. The clock at its time's hour (3.30 THEN, stopped at 11.45
+   NOW); the lobby's door shut. BEFORE is the building site's (the next task); AFTER keeps Doom's steps and the
+   breach.
+2. **The first-aid post on the west front, THEN and BEFORE, as MAP29's by day**: a niche with what MAP29 keeps in
+   it, where MAP30 has a flat picture.
+3. **The hours' boards THEN speak**, as MAP29's do when used (the same words).
+4. **The film, THEN.** MAP29's picture house shows NOW's square through a camera, grey, the projector whirring. It
+   is the afternoon of the same day and the bill says CONTINUOUS PERFORMANCE: the same film. THEN's screen shows
+   MAP30's NOW's square, live (its company too, while it lives); no figures of MAP29's turn. The other times'
+   screens stay as they are (NOW's blank, BEFORE's lit, AFTER's torn).
+5. **The market's clock NOW** stopped at 11.45.
+6. **The plates over the bus's doors** read across the square: letters 8 and more high (2.5 today), the plate as
+   wide as the bay over its door allows (about 112 by 48, 64 by 48 today), two lines.
+
+Not taken: MAP29's call office (X2 stands there in MAP30), its dock doorway, DOORS and BY THE ROOF boards, light
+well and work lamp (MAP29's own puzzle's), the site behind the west hoarding THEN (MAP29's puzzle's place; THEN
+keeps the hoarding and the Institute's notice).
+
+### The street, the film and the plates as built (task `map30-street`, 2026-12-19; a worker on Opus)
+
+Commits `cac65bb` (the six items, tests 34..36), `1cd14ec` (the front under the porch laid from the sky's edge;
+mapcheck's wall sprites), `6a4ed1a` (the wicket's lintel the same). Not played by him.
+
+1. **The safe deposit's porch, NOW and THEN** (`tools/map_asyouwere.py` `sd_porch`, called from `street()` at NOW
+   and THEN; BEFORE and AFTER unchanged). MAP29's numbers written out (map_secondfix is not imported): the porch's
+   box x 2400..2480, y -2832..-2464 (NOW's), its roof at 128, the soffit the time's, its fascia the front's stone;
+   the two piers at x 2440..2480 (y -2600..-2520 under the porch to its soffit, -2184..-2104 to the sky; AJ29PR,
+   hollow); the great doors shut on the front (AJ29GO, y -2816..-2688), SAFE DEPOSIT hung under the porch's edge
+   (AJ29S1), the wicket bolted (AJ29WK at the back of a recess 16 deep, 64 high, y -2672..-2624). The board VAULT
+   OPENS 11.45 A.M. on the first pier's face (Map30Board, editor number 20711: THEN MAP29's AJ2G, NOW `AJ3UA0`, the
+   same board weathered and faded); the porch's clock on its edge (Map30PorchClock, 20710: THEN `AJ3ZC0` going at
+   3.30, bright; NOW `AJ3ZD0` stopped at 11.45). The lamp before it is the street's at (2376, -2462): lit NOW, grey
+   THEN (Map30Day, unchanged). The porch lit 30 over the street NOW, 10 under it THEN. The front under the porch and
+   the wicket's lintel carry the front's stone laid from the sky's edge (offset 384), as the rest of the front.
+2. **The first-aid post's niche, THEN and BEFORE** (`gate()`): a room x 2016..2048, y -144..-80, sill 40, top 120,
+   in MAP29's AJ29FA picture (its upper and lower round the mouth, pegged as the wall), two medikits (2012) at
+   (2032, -124) and (2032, -100). NOW the houses' plain front, AFTER as before.
+3. **The hours' boards THEN** (`east_front()`): what the survey got wrong: in MAP29 the boards (Map29Hours) never speak;
+   the ways do, each where the hour keeps it shut. So THEN the archway's gate (line x 2448, y -1280..-1184, special 130
+   Thing_Activate on tid 3440, used from either side, repeatable) makes Map30Voice (20712, tid 3440, at (2440, -1232))
+   say "The yard is locked by day." (MAP29's first line alone; the roof stair's line is MAP29's clue and false
+   here). The other boards stay silent; NOW and BEFORE the gate says nothing.
+4. **The film THEN** (`src/zscript/map30.zs` Map30Film, an EventHandler of MAP30's own, bound in `mapinfo.txt`;
+   MAP29's code untouched): on MAP30 it spawns an AjarCam at NOW's (2240, 104), 64 over the floor, angle 90, pitch 5,
+   and sets it on MAP29's camera texture AJ29FM at FOV 50; and Map29Whirr at THEN's projector (1700, 4848, 184) with
+   MAP29's loop (ajar/hum, 0.3, pitch 1.8). `town_tex` keeps AJ29FM THEN only; NOW's screen AJYR03, BEFORE's AJYR01,
+   AFTER's torn, as before. A savegame sets the camera on the texture again. The screen shows NOW's square, grey (the
+   texture's own), its company while it lives.
+5. **The market's clock NOW** (Map30Clock args[0] 2): MAP29's 11.45 face (AJ2D W); THEN 3.30 and BEFORE 11.40 as before.
+6. **The plates over the bus's doors** (`tools/gfx_asyouwere.py` `plates`, `plate_strip`; `bus()`): a plate 108 by 42
+   (on a strip of 112 by 48 laid across the door's bay and the halves of the two panels beside it), THE SAME STOP small
+   over a rule, then the two lines in letters 10 high and 7.5 wide (FORTY YEARS / ON, FORTY YEARS / BACK, TEN YEARS /
+   BACK, TEN YEARS / ON), the BACK plates' words red, the ON plates' black; the same liveries and ageing (rust and stains on the old
+   livery). Pictures: AJ30P{livery}{k} (5, patches AJ30P..H) and the panels beside each door with the plate's ends
+   painted in, AJ30K{livery}{piece}{time} (10: KB3N, KB5N, KB7N, KB3A, KB5A, KE5T, KE7T, KE9T, KE7B, KE9B; patches
+   AJ0K..., 7 letters). `bus()` asserts the plates' table (`PLATES_AT`) matches the doors' plates and places.
+
+**Mends on the way**
+- An imp of NOW's site company (tid 3311's place, an ambusher, `COMPANY_NOW` "site") stood at (2440, -2150), inside
+  the porch's second pier: moved to (2440, -2250). A build assert now keeps every thing of NOW and THEN out of the
+  piers and the wicket.
+- The sign's line is laid before the porch's edge, which it lies on: NOW the lamps' pools cut that edge and each piece
+  took the first line laid (the sign was missing NOW in the first build).
+- `tools/mapcheck.py`: 20710 and 20711 are wall sprites (the board on the pier's face, the clock on the porch's edge).
+- `tools/squarecheck.py`: the plates' class takes AJ30P and AJ30K; the niche THEN is the level's own (OWN).
+- Mode 21's `clocksThenHalfPastThree` counts 3 Map30Clocks, not 2 (NOW's market clock is one now; the check's count
+  is unchanged).
+
+**Tests** (`src/zscript/map30test.zs`; cfgs `tools/smoke_MAP30_34.cfg`, `_35`, `_36`)
+- MODE=34, 19 checks: the porch NOW and THEN and not BEFORE or AFTER, its pictures, board, clock and lamp; the market's
+  clock NOW; the camera and the whirr; the four screens (AJ29FM THEN only); the pavement free beside the piers and the
+  wicket; walks down the pavement past the porch NOW and THEN; the niche's kits THEN and BEFORE (none NOW, AFTER) and
+  taken from the pavement at both times (health 30 to 80); the gate speaks THEN, is silent NOW; the Palace's board
+  silent THEN.
+- MODE=35, 24 views (one a 70 tics, "streetview n (shot n+2)"; shot 1 is the level's opening words): 0, 1 the porch NOW
+  from the north-west and from across the street; 2, 3 THEN the same; 4, 5 BEFORE and AFTER across the street; 6 NOW
+  down the pavement; 7..9 the niche THEN, BEFORE, NOW; 10, 11 THEN's screen from the back row and the front row; 12, 13
+  NOW's and BEFORE's screens; 14 the market's clock NOW; 15..18 the bus from the square's middle (350 away) at NOW,
+  THEN, BEFORE, AFTER; 19..22 from the gateway (650 away), the same; 23 the camera's spot.
+- MODE=36, the frame rate (THEN at the back row facing the screen, 4 s after 2 s settling): with the camera drawing,
+  then with it destroyed, then NOW at the same spot.
+
+**Checks on the package of commit `6a4ed1a`** (a plain full build into the scratch folder):
+- the build's proof: "MAP30: solvable in 6 door actions, 813 states, 0 stuck" (unchanged);
+- mapcheck: "4047 sectors, 719 things, 156 monsters, 4 secret sectors, 12 problems" (main 4012, 710, 156, 4, 12: the
+  same 12); thingcheck 0, itemcheck 0;
+- bandcheck: 423 steps (as main); 4 lintels more (AJ29FA over and under the niche's mouth THEN and BEFORE: the
+  picture laid round the opening, pegged as the wall) and 1 fewer (AJYR01 over THEN's screen, now AJ29FM);
+- portalcheck --shown: the same 9 portals, the same sectors (renumbered);
+- squarecheck: MAP30 NOW and THEN against MAP22 0 differences (36 and 35 set aside; main 36 and 34: the niche THEN);
+- budget (skill 3): heal 984 to 1084 (the four medikits), the rest unchanged;
+- pkgdiff against main's package (`67615fb`): 10 entries differ (maps/MAP30.wad, mapinfo.txt, textures.txt,
+  zscript/map30.zs, zscript/map30test.zs, patches/AJ30PB1H, PB2H, PE1H, PE3H, PE4H), 13 new (patches/AJ0K* 10,
+  sprites/AJ3UA0, AJ3ZC0, AJ3ZD0), the other 6641 identical; the classic package 15 of 15 identical.
+- Nothing else moved: MAP30 MODE=1 34, MODE=2 twice 40 and 40 (walkDone 68 each), MODE=3 24, MODE=5 64, MODE=10 49, MODE=21 25,
+  MODE=23 35, MODE=26 4, MODE=27 8, MODE=28 8, MODE=30 1, MODE=31 33, MODE=32 16, MODE=33 0 (views); LOOP MODE=1 69,
+  MODE=2 51, MODE=12 13; all 0 failed. MODE=34 19, 0 failed.
+- The frame rate (MODE=36, the container's software renderer, so its numbers are relative): on the final package, the
+  machine loaded (load average 14, other sessions' containers), twice: with the camera drawing 23.0 and 22.1 fps,
+  with it destroyed 45.6 and 46.5, NOW at the same spot 44.9 and 45.9; on a quick package of the same code with the
+  machine quieter, 39.2, 85.3, 80.7. **Under 30 with the camera** in the loaded runs: the camera halves the rate
+  wherever the screen is seen THEN.
+
+**Departures from the design, and why**
+- The plate is 108 by 42, not 112 by 48: it is drawn on the strip of 112 by 48 over the door's bay, inside a margin of 2.
+- The plates' ends are painted into the panels beside each door (10 new panel pictures): the bay over the door is 64
+  wide, the plate 108.
+
+**What is weak**
+- The camera costs: in the container the frame rate facing the screen THEN falls to about half with the camera
+  drawing (MAP29's picture house has the same camera at the same cost). His machine's rate is not measured.
+- From the gateway (650 away) the plates' two lines read, THE SAME STOP over them does not.
+- The niche's view is from the pavement's middle (200 away); the medikits are small at that distance, as MAP29's.
+
+**His to judge**: the porch NOW and THEN as MAP29's (the board weathered NOW, the clock stopped at 11.45); the film's
+square on THEN's screen; the plates' size and letters from the square; whether the archway's gate is the only way
+that should speak THEN.
+
+## MAP30 BEFORE: the safe deposit a building site, the cell seen being built (as designed, 2026-12-19, Claude on Fable; task `map30-site`)
+
+The concept's line, agreed 2026-12-11: "BEFORE: ten years earlier, the town before any door, at peace ... the safe
+deposit is a building site, and the cell is seen being built", and "MAP01's hall NOW, THEN and BEFORE is shut to him
+(the safe deposit's doors; the site's fence)". Today BEFORE wears THEN's finished front there. Claude's design:
+
+- **The fence.** BEFORE the safe deposit's whole frontage (the street's east line x 2400, y -2944..-2048) is a
+  builders' hoarding, a body as the west side's hoarding is, with **one gate of wire mesh** in it, 128 to 160 wide,
+  about where the porch will be: seen through, not passed. No way in at any point.
+- **The site behind it**, on the ground that is free BEFORE (east of x 2416, y -2944..-2048, as far east as the view
+  needs): seen only. The ground dug a little below the street; the first courses of the hall's walls; and nearest
+  the gate, square to it, **the cell**: MAP01's cell at its own size (256 by 256), its brick walls half built in
+  uneven courses (40 to 96 high), and **its door frame standing in the wall that faces the gate, empty**: the frame
+  RED will hang in, before any door. Through the frame the cell's floor is seen. Scaffold poles, a mixer or a mortar
+  heap, stacked bricks, a ladder: bodies, as the yard's are.
+- **The builders' board** on the hoarding beside the gate, sized to its wall: the name of what is being built, and
+  pinned to it the drawing: MAP01's plan (the hall, the pit, the gallery, the cell, from MAP01's own boxes), the cell
+  marked. A player who knows MAP01's map knows it.
+- The cell stands where the eye wants it, not where MAP01's offsets would put it (1244 south of the hall, beyond the
+  viaduct): the game's rooms are joined by doors, not by ground.
+- THEN (ten years on) the building stands, new, as MAP29 has it; nothing else changes at any other time. The level's
+  proof does not know the site.
+
+### BEFORE's building site as built (task `map30-site`, 2026-12-19; a worker on Opus)
+
+`tools/site30.py` (the place) and `tools/gfx_site30.py` (its pictures), called by one line in
+`tools/map_asyouwere.py` right after `street()` for every time; it builds only BEFORE. NOW's coordinates below
+(BEFORE is y + 16384). NOW, THEN and AFTER are not touched (mode 37 reads their fronts; pkgdiff: everything only in
+main's MAP30 is BEFORE's own, listed below).
+
+**The boxes.**
+- **The hoarding**: a body x 2400..2416 on the street's east line, y -2944..-2048, its top at 144 under the street's
+  sky (as the west side's hoarding: look 1's fence panels AJJ1QF0 laid by their place, its top AJTRIMF). It takes the
+  place of BEFORE's wide pavement (x 2400..2480: its sector becomes the gate's, so no sector index moves) and of the
+  finished front at x 2480 (its lines removed BEFORE only). Its two ends at the corners are the neighbours' flanks
+  (AJ30KF) from the street back to x 2480.
+- **The gate**: x 2400..2416, y -2624..-2496 (128 wide; the panels' 64s from the south end), pavement under it at 8,
+  on the street's line a two-sided line with the gate picture as its middle texture on both sides, blocking.
+- **The board**: on the hoarding north of the gate, y -2432..-2304 (the piece's lower texture, 128 by 144 on the
+  wall): 64 north of the gate, clear of the street lamp there. Coming down the east pavement from the north he meets
+  it before the gate.
+- **The site**: x 2416..3200, y -2944..-2048, dug to -32 (clay), under the street's sky, light 240, no lamp. North
+  and south the houses beside it show their flanks (AJ30KF) to the sky as far as x 2656 (their depth), then their
+  garden walls (MAP04's yard wall AJ4G1: strips 8 deep at 160 under a sky at 168, so the sky shows over them); east,
+  at x 3200, the backs of the houses beyond (AJ30KB). Behind the gate the trodden spoil steps down (24, then 12 over
+  the ground); spoil heaps along the north flank and the south garden wall.
+- **The cell**: MAP01's (map_hinges1.CELL, asserted: 256 by 256) square to the gate, inside x 2528..2784, y
+  -2656..-2400, its middle (y -2528) on the middle of the gate's **north leaf** (y -2560..-2496), so that the frame
+  stands whole behind that leaf's mesh, clear of the meeting stiles and the padlock at y -2560 (it first stood on the
+  gate's middle, exactly behind them: the coordinator's mend; the gate stays on the panels' 64s). **Its floor MAP01's own (AJFLOOR)** at -24 (8 over the dug
+  ground). Walls 16 thick of MAP01's brick (AJBRICK), half built: corners 96, racked back between in courses 48 to 96
+  over the cell's floor, their tops AJ30KT (the brick seen from above, fresh mortar). In the west wall, facing the
+  gate, **RED's frame at MAP01's size and place** (the middle 64 of the wall, its mouth y -2560..-2496): two jambs of
+  MAP01's trim (AJTRIM) 8 wide, 104 high, the head a 3D floor 96..104 over the mouth (tag 3720), the mouth's floor
+  MAP01's recess floor (AJTRIMF), open: the cell's floor is seen through it. No door, no ceiling.
+- **The hall's first courses**: x 2864..3136, y -2880..-2112, walls 16 thick 16 and 24 high (AJBRICK), a gap in its
+  west wall; at its south end MAP01's pit dug across it (x 2880..3120, y -2720..-2576, floor -96) and the ledge beyond,
+  as MAP01's hall, pit and ledge lie in a row (not in the brief: it makes the plan on the board readable on the ground).
+- **The builders' things, bodies**: a putlog scaffold against the cell's north wall (three poles 8 square, 128 high,
+  AJWOOD; the boards a 3D floor 44..48 from the wall to the poles, tag 3721; a ledger along the poles, a 3D floor
+  100..104, tag 3722); two stacks of bricks against the cell's south wall (40 and 24 high, AJBRICK, tops AJ30KT); a
+  heap of the builders' sand for the mortar by the hoarding (four steps 6 to 26 high, AJ30KS); a ladder lying (a body 4 high,
+  its top the ladder flat AJ30KL); a stack of planks (32 high, AJBOARD). Nothing alive, nothing to take.
+- **The brick's courses in the world's phase**: every brick face is lower-unpegged, laid from the site's one sky
+  ceiling (512), so the uneven tops do not break the courses (bandcheck counted 57 such steps before).
+- **The street lamp** MAP29 has on the safe deposit's pavement (2456, -2920) stands BEFORE at (2376, -2920), on the
+  street's pavement as the east side's other lamps. The pavement's bollards are kept. Nothing else stood on the front.
+- Sector tags 3720..3722 (control sectors x 3264..3520, y -2560..-2496), free in main; no editor numbers used.
+
+**The pictures** (all names AJ30K.., `tools/gfx_site30.py`):
+- **AJ30KG**, the gate (patch AJ30KGH 256 by 288, XScale/YScale 2: 128 by 144 on the wall, masked): two leaves of
+  green angle iron filled with galvanised diamond mesh, a middle rail, hinges, a drop bolt, three turns of chain round
+  the meeting stiles and a brass padlock, an enamel plate NO ADMITTANCE.
+- **AJ30KP**, the board (patch AJ30KPH 512 by 576, scale 4: 128 by 144): the fence panels and on them a painted
+  board 112 by 72 (z 24..96, its middle at 60; the eye at 49, 41 over the pavement at 8), green border, bolts: **SAFE DEPOSIT** /
+  **HIGH STREET**, and pinned on it the blueprint **GROUND PLAN** with a north arrow: MAP01's hall, pit (hatched),
+  ledge, the gallery dashed over the hall's north side, and **CELL** hatched red, drawn to scale from MAP01's boxes,
+  the frames as gaps in the walls; under it **TO OPEN NEXT SPRING** (an X added to the game's letters for it). Read at 96 and 128 (views 14, 16).
+- **AJ30KE** clay and **AJ30KS** sand (each a flat and a wall, 64 by 64), **AJ30KT** the brick's top (flat), **AJ30KL** the ladder (flat),
+  **AJ30KF** a house's flank (64 by 128, MAP09's brick), **AJ30KB** the backs of the houses beyond (64 by 640, MAP09's
+  house with a back window for its door).
+
+**Tests** (`src/zscript/map30test.zs`):
+- **Mode 37** (`tools/smoke_MAP30_37.cfg`): `map30Done=1 checks=12 failed=0`. The heights at 15 points (the
+  hoarding at four, the gate, the ground at two, the cell's floor, four wall pieces, the jambs, the mouth); the
+  frame's head (a 3D floor 72..80 absolute, the sky over it); the gate line (two-sided, blocking, AJ30KG, y
+  -2624..-2496); the board (AJ30KP); sight from the pavement before the north leaf (2380, -2528) to a spot in the
+  cell through the gate and the frame (and none through the hoarding at y -2800); `siteFrameThroughOneLeaf`: from
+  there the lines to both jambs' inner edges at 48 over the cell's floor and to the cell's floor behind the mouth's
+  middle are seen and cross the gate's line at y -2532.4, -2523.6 and -2528.0 (z 45, 45, 43), inside the north leaf
+  (y -2560..-2496) and 23 or more from its stiles; NOW's, THEN's and AFTER's fronts at
+  three points the same as main's package (67615fb) reads them; no front at x 2480 BEFORE; four pushes of 2 s against
+  the gate and the hoarding (y -2560, -2880, -2300, -2160): he stays on the pavement (x 2384) each time.
+- **Mode 38** (`tools/smoke_MAP30_38.cfg`): 26 views, run in the default renderer and in GLES (`+vid_preferbackend
+  2`), the same in both: 0 the frontage from the carriageway opposite, 1 from the west pavement, 2 and 3 the west
+  pavement far up and down, 4 and 5 the east pavement along the hoarding, 6 and 7 the street far up and down, 8 to
+  11 the gate from 200, 96, close and close looking down, 12 and 13 through the gate to the left and right, 14 to 16
+  the board from 96, close and 128, 17 and 18 THEN's front at the same places, 19 NOW's, 20 to 25 the site from inside
+  (cameras where he cannot go: the mortar and the ladder, the scaffold, the hall's courses, the frame from inside
+  the cell, the frame from the gate's side, the pit). No void, no hall of mirrors from either pavement or far up
+  and down.
+
+**Checks**, on one plain full package of 935b2ca (`./build.sh`, 784 s, in the task's scratch); after the two mends
+(the cell 32 north, the board's last line) again on 3aa3a5c, the last code commit (644 s), as far as they can touch:
+mode 37 (12, 0 failed), 38 in both renderers, MAP30 1 (34), 2 (40), 10 (49), 31 (33) all failed=0, the proof line,
+mapcheck (`4124 sectors, 710 things, 156 monsters, 4 secret sectors, 12 problems`, main's 12), bandcheck (425 steps,
+97 lintels: the same two clay steps), portalcheck (the same 9), pkgdiff (sectors 4012 to 4124, linedefs 12351 to
+12690, sidedefs 21056 to 21707, vertices 8371 to 8601, things 710; the same entries; classic identical).
+The lines below are 935b2ca's:
+- The proof line unchanged: `MAP30: solvable in 6 door actions, 813 states, 0 stuck`.
+- mapcheck MAP30: `4125 sectors, 710 things, 156 monsters, 4 secret sectors, 12 problems` (main 4012 sectors): the
+  same 12 problems as main's, word for word but for one PIT's sector number; none in the site.
+- thingcheck 0, itemcheck 0.
+- bandcheck MAP30: 425 steps, 97 lintels (main 423, 97): the two new are the clay's at the trodden way behind the
+  gate, AJ30KE at (2448, -2656) -12 and (2448, -2464) +12 (BEFORE's y 13728 and 13920): clay, no courses to see.
+- portalcheck MAP30 --shown (on ajar.pk3: the classic package has no MAP30): the same 9 portals, the same far sides
+  and heights, only their numbers moved; none names anything of the site.
+- pkgdiff against main's package of 67615fb: `maps/MAP30.wad` (sectors 4012 to 4125, linedefs 12351 to 12693,
+  sidedefs 21056 to 21713, vertices 8371 to 8603, things 710 both; only in main's: BEFORE's wide pavement's edge at x
+  2400, its two returns and the front AJ29SF at x 2480, the lamp at (2456, -2920)), `textures.txt`,
+  `zscript/map30test.zs`, and new `flats/AJ30KE, AJ30KL, AJ30KS, AJ30KT`, `patches/AJ30KGH, AJ30KPH`, `textures/AJ30KB,
+  AJ30KE, AJ30KF, AJ30KS`; every other entry identical; `ajar-classic.pk3` identical (15 of 15).
+- Regression on that package, all with main's counts: MAP30 modes 1 (34), 2 twice (40, 40), 3 (24), 5 (64), 10 (49),
+  21 (25), 23 (35), 26 (4), 27 (8), 28 (8), 30 (1), 31 (33), 32 (16), LOOP 1 (69), 2 (51), 12 (13), each failed=0.
+  **One check changed to pass**: mode 1's `waysOutEarlierOpenGroundBeforeBreachAfter` asked that (2488, -2144) be
+  outside the level at every time but AFTER (the breach); BEFORE it is now the building site's open ground, so it asks
+  BEFORE for the site there (in the level, its ground at -32); same count, 34.
+
+**Departures and why.**
+- The board 64 north of the gate, not against it: the east pavement's street lamp stands just north of the gate.
+- The pit and the ledge dug at the hall's south end: not asked; they make the board's plan readable on the ground.
+- No mixer: a heap of sand for the mortar stands for it (it was first drawn with MAP04's kennel straw, AJ4XS, which
+  read as hay: its own sand since). No wheelbarrow (the brief's "if possible": not made).
+- The board's last line is TO OPEN NEXT SPRING (first BUILT FOR THE INSTITUTE; BEFORE is ten years before the
+  Institute comes to the town, THEN's kiosk paper says THE INSTITUTE: TOMORROW): no builder's name.
+- The brick laid lower-unpegged (above): the same brick as MAP01's, its courses kept straight across the uneven tops.
+
+**What is weak.**
+- From the gate's own middle (not the leaf's) the frame's south jamb stands behind the meeting stiles; it reads
+  whole from before the north leaf (views 8 to 11 stand there) and from the carriageway opposite it (view 0).
+- The sand heap is four square steps: a heap of boxes more than a heap, close by.
+- The ladder lying is a body 4 high with the ladder drawn on its top: it reads from above and from the gate, flat
+  from the side.
+- The garden walls are 8-deep strips under a sky 8 over their coping (the sky shows over them): from inside the
+  site, close to them, they could show their trick (no view there: he never stands there).
+
+**His to judge** (not played by him): whether the cell is read as MAP01's cell through the gate at a walk; the hoarding's look (look 1's panels, as the west side's) for the safe deposit's frontage; whether the
+pit and ledge dug at the hall's end help the plan or crowd the site.

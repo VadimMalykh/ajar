@@ -1664,5 +1664,7 @@ def make_all():
         gfx_after30.make(out)
     import gfx_places30                                          # MAP30: the theatre and the hotel AFTER, eighty years on
     gfx_places30.make(out)
+    import gfx_site30                                            # MAP30 BEFORE: the safe deposit's building site
+    gfx_site30.make(out)
     out.check()                                                  # no picture changed by a second writer
     return out
