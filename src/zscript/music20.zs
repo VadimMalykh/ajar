@@ -328,13 +328,15 @@ class HighWaterMusicTest : EventHandler
 				&& (musplaying.name == "" || musplaying.name ~== "AJM_EGR5"));
 			Check("bothPiecesThere", Wads.CheckNumForName("AJM_EGR5", Wads.ns_music) >= 0 && Wads.CheckNumForName(HighWaterMusic.FAST, Wads.ns_music) >= 0);
 			Check("boxesAsBuilt", hm.box[0] == 5184 && hm.box[2] == 5216 && hm.box[4] == 5216 && hm.box[6] == 5600 && hm.box[8] == 5600
-				&& hm.nSecond == 2 && BoxIs(0, 3584, 0, 5184, 3264) && BoxIs(1, 2368, 1408, 3584, 1760),
+				&& hm.nSecond == 3 && BoxIs(0, 3584, 0, 5184, 3264) && BoxIs(1, 2368, 1408, 3584, 1760) && BoxIs(2, 4352, -240, 5184, 864),
 				String.Format("sluice %d,%d..%d,%d tunnel %d,%d..%d,%d hall %d,%d..%d,%d; second half %d: %d,%d..%d,%d and %d,%d..%d,%d",
 				hm.box[0], hm.box[1], hm.box[2], hm.box[3], hm.box[4], hm.box[5], hm.box[6], hm.box[7], hm.box[8], hm.box[9], hm.box[10], hm.box[11],
 				hm.nSecond, hm.secondBox[0], hm.secondBox[1], hm.secondBox[2], hm.secondBox[3], hm.secondBox[4], hm.secondBox[5], hm.secondBox[6], hm.secondBox[7]));
 			// as on 2026-12-02, by their meaning now
 			PlaceCheck("start", mo.pos.x, mo.pos.y, F);
 			PlaceCheck("lowerYard", YARD_X, YARD_Y, H);
+			PlaceCheck("filterHouse", 4800, 300, H);                // (2026-12-19: its own box, the third)
+			PlaceCheck("filterHouseTower", 5040, -100, H);
 			PlaceCheck("wheelLamp", 5176, 1312, H);
 			PlaceCheck("sluice", SLUICE_X, SLUICE_Y, HighWaterMusic.P_SLUICE);
 			PlaceCheck("tunnelWest", 5220, 1312, B);

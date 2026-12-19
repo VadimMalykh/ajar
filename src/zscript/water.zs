@@ -1317,7 +1317,8 @@ class AjarWaterHandler : EventHandler
 			{
 				fg.tripped = true;
 				fg.trippedAt = level.maptime;
-				if (h) h.Say("The float in the feed tank has risen:\nthe yard gate goes up.");
+				if (h && fg.args[4] == 1) h.Say("The float in the tower has risen:\nthe cabinet opens.");   // (MAP20's filter house)
+				else if (h) h.Say("The float in the feed tank has risen:\nthe yard gate goes up.");
 				fg.A_StartSound("doors/dr2_open", CHAN_BODY, 0, 1, ATTN_NONE);
 			}
 			return;

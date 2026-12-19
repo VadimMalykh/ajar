@@ -176,8 +176,10 @@ def pressure_door(m, a, b, out, sill, tag, sides, lamp, *, thick=32, auto=False,
             **(dict(angle={(1, 0): 0, (0, 1): 90, (-1, 0): 180, (0, -1): 270}[out]) if relief else {}))
 
 
-def float_gate(m, x, y, basin_tag, mark, gate, seconds=2):
-    m.thing(x, y, FLOAT_T, args=(basin_tag, mark, gate, seconds))
+def float_gate(m, x, y, basin_tag, mark, gate, seconds=2, words=0):
+    """`words`: what it says when it trips (water.zs, FloatGate): 0 the feed tank's yard gate, 1 the filter house's
+    cabinet (MAP20, 2026-12-19)."""
+    m.thing(x, y, FLOAT_T, args=(basin_tag, mark, gate, seconds) + ((words,) if words else ()))
 
 
 BOLT_T, GATE_T, LIGHTER_T = 20146, 20147, 20148     # AjarSluiceBolt, AjarSluiceGate, AjarLighter (water.zs)

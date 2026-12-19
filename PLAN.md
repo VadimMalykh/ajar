@@ -211,7 +211,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
     filter house", at the end; a small model run; the task `map20-blank` is open with the model on its branch).
     **Answered 2026-12-18** (Vadim: "map20 - yes, as suggested"): way 1, the key a lock on the machine hall's exit
     door; the tower's mark stays 80, so a cut at the tank costs the megasphere (Claude's reading of "as suggested":
-    the design as written). Being built in the task `map20-blank` by a worker on Opus.
+    the design as written). **Built 2026-12-19** ("MAP20: the filter house, as built", at the end; the key 3 locks the
+    machine hall's exit door, the blank leans in the house's hall). Not played by him.
 - **B: MAP09 "Putting You Through": the hatch door.** A carried door with a hatch in its leaf: USE on the hung leaf
   shuts the door and leaves the hatch open; sight, shots and noise pass, nothing walks through.
   **Its lab is built** (2026-12-09, Vadim: "Ok, let's go with map09"; map HATCH, the door type, the solver's rule:
@@ -414,6 +415,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   between the pieces.
 - Since 2026-12-02 the cell and the secret way out are no longer lost by building the plain way out first: the
   Pair's leaves come down again from it ("A built way out comes down again (2026-12-02)", at the end).
+- **The filter house** (the blank door used; built 2026-12-19: "MAP20: the filter house, as built", at the end): off
+  the lower yard, sealed for doors by a squeeze; key 3 in it locks the machine hall's exit door, a megasphere in its
+  cabinet. Not played by him. **His to judge**: whether the house reads from the yard (the plate, the window with the
+  key small behind it, the sunk chamber with 161); the gauges as the clue that a cut at the tank never opens the
+  cabinet; the blank leaning (no trestle); the house's company and supplies; the exit door's lock plate.
 
 ### MAP21 "In the Long Run"
 
@@ -1771,7 +1777,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    ways to him and no pick: MAP34's rig once it is over (the wall shut behind him, or a drop behind it); chosen the
    same day: the wall shut behind him (Owed, MAP34). The Flip in MAP14 and the blank door in MAP17 (in place of MAP10
    and MAP18) built 2026-12-17; next the blank door in MAP20, its design to him first (designed and put to him 2026-12-18: "The blank door in
-   MAP20: the filter house", at the end; answered the same day, "yes, as suggested": being built).
+   MAP20: the filter house", at the end; answered the same day, "yes, as suggested"; built 2026-12-19: "MAP20: the
+   filter house, as built", at the end).
 14. Added 2026-12-12 (Vadim: "All that agreed please add into plan"): the five of "Surprises: unexpected moments
    through the game", above. Claude's order, not asked of him: the title's scene and the photograph first (small,
    no play of any map changes); a design of "the other one in the town" to him; the lab of the room on its side;
@@ -65976,3 +65983,151 @@ he walks back from the stage into the wings' corridor, out of every line (mode 3
 fight is a fight or a shooting gallery from the wings (from the wings' mouth he sees 17 of the stalls and the gods,
 not the circle; the corridor behind him is out of every line); the flood's balance now that the star's rocket
 launcher is sure (with the market's, 39 rockets on the map at skill 3, 13 before).
+
+## MAP20: the filter house, as built (task `map20-blank`, 2026-12-19; a worker on Opus for Claude on Fable)
+
+The design is "The blank door in MAP20: the filter house", above, as Vadim answered it ("map20 - yes, as suggested":
+way 1, the key a lock on the machine hall's exit door, the tower's mark 80). **Built; not played by him.**
+
+### Where it stands
+
+South of the lower yard, east of the boiler house: the house x 4432..5120, y -176..768 (floor 0, ceiling 288, the
+boiler house's brick inside), its north wall y 768..864 the lower yard's south wall. Everything in
+`tools/map_highwater.py` ("the filter house", after the second night room), its things at the very end (so that no
+thing of the level moves; the old things are byte for byte as before, checked against main's TEXTMAP).
+
+- **From the yard**: an enamel plate FILTER HOUSE over **the squeeze** (x 4880..4928, 48 wide: he goes in with empty
+  hands, no door goes in or out, no monster); **a window** (x 4464..4592, glass at both faces of the wall) showing the
+  well inside, the pane behind it and key 3 on the cell's landing; **the chamber** (x 4656..4768, y 800..864) sunk 96
+  at the wall's foot with **frame 161** in its south wall (a frame of the lower yard, as any other: facts 3 and 8)
+  and its own stair up east (4 steps of 24). Found dry.
+- **The intake W** (one basin, tag 34, 42,496 in plan): the chamber, its stair, **the culvert** (32 by 64 west of the
+  chamber, 48 high, a brass grating at each end: water through, nobody) and **the well** inside (x 4432..4688,
+  y 672..768, floor -96) with **frame 162** in its west wall and its steps up east to the hall. Its staff gauge
+  (0..96, figured every 16) on the well's north wall beside the window.
+- **The clear-water tank F** (tag 35, 125,952, floor -64, brim 0 at the hall's floor, **found full**), x 4432..4656,
+  y -128..416, its steps east, **frame 163** in its south wall, its gauge on the west wall **ending at 64**. In its
+  north wall **the cell's pressure door** (PD 48, the cooling hall's kind, opened by USE once the water is under 16
+  at its sill: F under -48); behind it the cell: its foot at -64, four steps of 16 up to the landing at 16 with
+  **key 3**, the pane (glass, 16 deep) to the well, and its own **steel door** east into the hall, bolted on the
+  cell's side (so he comes out dry; from the hall it does not open).
+- **The wash-water tower G** (tag 36, 143,360, floor 0, rim 112, **found dry**), x 4880..5120, y -176..512, its
+  walls riveted plate, a stair up to its rim from the hall and steps down inside, **frame 164** in its south wall,
+  its gauge on the east wall with **the float's mark at 80** (a red band across the wall, its figure beside it).
+  The float (water.zs FloatGate, args[4] 1: "The float in the tower has risen: the cabinet opens.") held at 80 for
+  2 s raises **the cabinet** for good: varnished double doors STORES in the house's east wall (x 5120, y 560..656),
+  a closet behind with **a megasphere**.
+- **The BLANK** (args (0, 14, 0, 0)) leans in the hall against the tower's west side, at (4864, 200).
+- **The exit door** (machine hall, x 6056): from the hall Door_LockedRaise, lock 43 ("Locked. The plate says 3."), its
+  face Doom's EXITDOOR with the institute's brass lock plate 3 (AJVXD3 = EXITDOOR + the patch AJVXL3,
+  `gfx_highwater.exit_lock`, in the plain level too); from the night room's side Door_Raise as before (nobody is shut
+  in there).
+- **Company**: two imps in the hall (skill 1 up, 2 up), two more when the intake first rises over -24 (BLUE in 161:
+  cause 60; skill 1 up and 2 up), two when the tank first falls under -48 (the key free: cause 61; skill 1 up and 3
+  up); a box of shells and a medikit in the hall. Their skills are their own and the level's ambushers' count is
+  kept as it was (as the vile's), so the classic package's wing thins as before.
+- **Music**: a third second-half box (4352, -240, 5184, 864), MapSpot 3158 (music20.zs `boxesAsBuilt`, two new
+  `PlaceCheck`s in the house and the tower).
+
+### The numbers as built (the measure, fact 22)
+
+| hanging (from as found) | basin | rests at | after | reached | for |
+| --- | --- | --- | --- | --- | --- |
+| BLUE in 161 | W | -0.0 | 8.3 s | 6.2 s | the intake at its kerb |
+| GREEN in 161, the intake full | W | -96.0 | 1.7 s | 1.0 s | the intake dry (not a wait) |
+| the key: GREEN in 161, BLANK 162-163 | F | -63.9 | 22.5 s | 5.7 s | the cell's door free |
+| the cabinet: W full, BLUE in 161, BLANK 162-164 | G | 95.6 | 43.7 s | 16.9 s | the mark 80, 2 s |
+| cut at 163: BLUE in 161, BLANK 163-164 | G | 29.9 | 10.4 s | never | (not meant) |
+| cut at 164, the buckets: round 1 BLANK 164-163 | F | -34.0 (G 29.9) | 10.4 s | no | |
+
+Cut at 164 the buckets: round 1 F 0 to -34.0 and G to 29.9 (10.4 s); GREEN in 161 and the blank in 162, G 29.9 to
+0.2 (21.3 s); round 2 F -34.0 to -49.9 (9.1 s): the cell's door free in round 2 (by 1.9: the thin margin of the
+build). Every wait in the level's band, 5..25 s.
+
+### The measure's new lines (the build fails when one breaks)
+
+```
+  22. the filter house (PLAN.md, "The blank door in MAP20: the filter house"): W the intake 42496 in plan (the well, its steps, the culvert and the chamber in the yard), floor -96, brim 0, found dry, frames 161 (the chamber's, a frame of the lower yard) and 162 (the well's); F the clear-water tank 125952, floor -64, brim 0, found full, frame 163, the cell's door free under -48; G the wash-water tower 143360, floor 0, rim 112, found dry, frame 164, the float's mark 80 held 2 s opens the cabinet
+      hanging (from)                                       basin  rests at    after  reached  for
+      BLUE in 161                                          W          -0.0    8.3 s    6.2 s  the intake at its kerb 0: yes
+      GREEN in 161, the intake full                        W         -96.0    1.7 s    1.0 s  the intake dry: yes
+      the key: GREEN in 161, BLANK 162-163                 F         -63.9   22.5 s    5.7 s  the cell's door free (F under -48): yes (meant)
+      the cabinet: W full, BLUE in 161, BLANK 162-164      G          95.6   43.7 s   16.9 s  the float's mark 80, 2 s: yes (meant)
+      cut at 163: BLUE in 161, BLANK 163-164               G          29.9   10.4 s        -  the float's mark 80, 2 s: no (not meant)
+      cut at 164, the buckets: BLANK 164-163               F         -34.0   10.4 s        -  the cell's door free (F under -48): no
+      the buckets, cut at 164 (from as found): round 1: BLANK in 163, F 0.0 to -34.0 and G to 29.9 in 10.4 s; GREEN in 161 and BLANK in 162, G 29.9 to 0.2 in 21.3 s; round 2: BLANK in 163, F -34.0 to -49.9 and G to 14.1 in 9.1 s: the cell's door free in round 2
+      the waits (the time until what each is for, from its hanging) in the level's band 5..25 s: all
+  23. the search over the house (what hangs in 161, the cut, where the blank hangs, each move run to rest): 3001 states (stopped there: the levels are numbers), the longest move 45.0 s. The quickest: the key cut at 162: 3 actions (GREEN in 161, cut at 162, BLANK in 163); the key cut at 163: 3 actions (GREEN in 161, cut at 163, BLANK in 162); the key cut at 164: 5 actions (GREEN in 161, cut at 164, BLANK in 163, BLANK in 162, BLANK in 163); the cabinet cut at 162: 3 actions (BLUE in 161, cut at 162, BLANK in 164); the cabinet cut at 163: never; the cabinet cut at 164: 3 actions (BLUE in 161, cut at 164, BLANK in 162); both cut at 162: 5 actions (BLUE in 161, cut at 162, BLANK in 164, GREEN in 161, BLANK in 163); both cut at 163: never; both cut at 164: 6 actions (BLUE in 161, cut at 164, BLANK in 163, BLANK in 162, GREEN in 161, BLANK in 163)
+  24. nothing lost in the house: from each state seen with a cut made (cut at 162: 1216, cut at 163: 1128, cut at 164: 653) the key by a fixed recipe (GREEN in 161, the blank to the other end; cut at 164 the buckets): yes; the cabinet, cut at 162 or 164 (BLUE in 161, the blank to the other end): yes; cut at 163 never (G at its highest 59, the tank 64 deep, the mark 80): yes; the highest G by the cut: 162 96, 163 59, 164 96. Without GREEN (879 states) the key: never (meant never); without BLUE (504 states) the cabinet: never (meant never); before the cut nothing in the house moves but W, by 161: yes. (A leaf of the Pair in 161 brings or takes water as BLUE or GREEN does: the claims are of water from outside through 161)
+  25. no door into the filter house or out of it: from its hall 50 sectors are come to, all its own; what parts it from the level is the squeeze (no door goes through), glass (the window, the pane) and the culvert's gratings (nothing goes through), and its frames' portals open only onto one another (only the blank hangs in them, and it never leaves): yes (stopped at a frame's portal 3, a grating 1, glass 3, the squeeze 1); the lodgers keep out of 161..164 (NO_LODGER) and the level has no thief
+```
+
+Changed old lines only by the house added to them: the highest levels (W 0, F 0, G 96), fact 1 (161 96, 162 96,
+163 64, 164 96), fact 2 (W, F and G's ways out at any level), facts 3 and 8 (12 places, "ly" the new one), 9 and 12
+(17 frames), 11 and 21 (13), 14 (19 frames, 161 among them), the race of fact 19 (91 hangings, 17 other frames, its
+11 answers as before), the music's three boxes and 12 areas. The hanging table and every other line as on main.
+The throwaway model `tools/model20_filter.py` is deleted: facts 22..24 hold its claims.
+
+### Differences from the design, and why
+
+- **The blank leans** in the hall against the tower's side; no trestle (the brief allowed either; a trestle would be
+  a body to draw and nothing in play needs it). His to judge.
+- **The house's place and size**: x 4432..5120, y -176..768 (the design guessed x 4384..5184, y 0..832): reaching
+  south to -176 for the tank and the tower to be big enough for the waits (with the first layout the key came in
+  3.7 s, under the band). The ground there was checked free first.
+- **The culvert west of the chamber**, not under frame 161's recess (a sector reaching behind 161's portal line would
+  be drawn on his GLES through a door whose far side is 161: a leaf of the Pair there). The chamber's stair is east.
+- **The pane between the well and the cell is 16 deep**, the culvert 48 high: so that no 32-wide body stands between
+  glass or gratings (mapcheck's SLOTs).
+- **The cell has its own steel door** into the hall (bolted on the cell's side), so that the key is not fetched by
+  wading back through the tank: not in the design, a small making detail.
+- **Buoys**: the level puts one in every basin (water.zs), so the house's three basins have one each (nine in all;
+  MODE=1's `buoysSix` counts them). The W one moved off the line from the window to the key.
+
+### Checks (all on the worktree's package built from the commit with main merged)
+
+- **The build** (`./build.sh` into the task's scratch): passes; MAP20's measure 70 lines (main's 57), no problem.
+- **The smoke modes**, on the package of commit `de27f93` (main merged), all of MAP20's: MODE=1 124 checks, 0 failed
+  (with the house's 9: GREEN in 161, in by the squeeze, the cut at 162, the blank in 163, F at the measure's -63.9,
+  the pressure door, key 3, out by the steel door and the squeeze; then the exit door with the key; out by the way
+  out); 2: 40/0; 3: 31/0; 4 (the tour): its two checks pass, the exit door open 68 at views 41 and 42 (key 3 given:
+  the tour is not about it); 6: 63/0; 7 (the pane views): no checks, none failing; 8: 46/0; 10: 33/0; 11: 56/0;
+  12: 14/0; 13 (the classic package's cistern): 40/0; 14: 31/0; 15: 3/0; 16: 7/0; 17: 7/0; 20: the music 81/0;
+  21: 17/0; 22: 16/0; **23: 29, 24: 28, 25: 30 checks** (the house by each cut). Three failed there first and were
+  mended in the tests (a ZScript-only change, then run again on the same package with the new `map20.zs`): **MODE=5**
+  28/1, `eachWaterAmbushOnce` (the house's four ambushers never woken): MODE=5 now wakes them (BLUE in 161: 2 of 2
+  within 3.9 s; the tank under -48: 2 of 2 within 9.1 s), 36/0; **MODE=9** 48/1, `noBuoyInQ` counted six buoys in
+  all: nine now, 48/0; **MODE=23** `houseMegasphereTaken` counted the classic package's megasphere too: by its place
+  now, 29/0.
+- **The house in play (MODE=23..25)**: the house as found; the exit door locked to a real USE without key 3; the
+  squeeze refuses GREEN (the player stops at y 880) and lets empty hands in; the levels at rest against the measure
+  (W -0.009 for -0.01; F -63.942 for -63.86; G 95.862 for 95.56; cut at 163 G 29.912 for 29.91; round 1 F -34.049,
+  G 29.91; round 2 F -49.937 for -49.87); the pressure door opening once free and held while not; the cell's steel
+  door refusing a real USE from the hall and opening to one from the cell; key 3 taken on the landing (three ways);
+  the exit door opening to a real USE with it; the cabinet opening cut at 162 and 164 (G 84.4 when it opened, 620
+  tics after the hanging) and never cut at 163 (G 29.9, then 45.9 with BLUE in 161 again: under 59); the megasphere
+  taken; the blank never out of the house.
+- **mapcheck, thingcheck, itemcheck** (map_highwater, against main's): nothing new (mapcheck 0 problems, 460
+  sectors; thingcheck main's three SAME SPOTs, no more; itemcheck clean). The first build had two SLOTs (the pane, the
+  culvert) and one SAME SPOT (the float gate on the tower's basin thing): mended.
+- **budget** (skill 3): 200 monsters (main's 194: six imps), hp 35660 (35300), ammunition x2.04 (x2.02: 20 shells
+  more), heal 825 (800: a medikit; and the megasphere); skill 1: 104 monsters (101), x3.54 (x3.50).
+- **portalcheck --shown** (MAP20): as main's (102, 108 and 151 only); 161, 163, 164 clean, 162 clean once only what
+  is drawn inside the opening is kept. The first layout had 161 drawing the culvert: moved.
+- **GLES views** (`+vid_preferbackend 2`, MODE=26): through 161 with BLUE, through 162 (the blank cut at 164), the
+  spent 164 both ways, 163; nothing foreign seen.
+- **Pictures**: eighteen from MODE=26 on his GLES (the task's scratch, `views/`, gone with the task): the
+  yard's south wall with the plate, the window and the chamber; the chamber dry and with BLUE in 161; the window from
+  the yard; the house from the squeeze; the tank full with its gauge; the tower's gauge and mark; the cell's landing
+  with key 3; the cabinet shut and open; the float's words; the exit door's lock; the views through the frames. The
+  views through 162 and 163 are the same under the default backend.
+
+### His to judge (not played by him)
+
+- Whether the house reads from the yard: the plate over the squeeze, the window with the key small behind two
+  glasses (at 300 from the yard's side the key is a few pixels), the chamber as a sunk pit at the wall's foot.
+- The gauges (the tank's ending at 64, the tower's mark at 80) as the clue that a cut at the tank never reaches the
+  cabinet; the buoys in the three basins.
+- The cabinet STORES and its megasphere; the exit door's lock plate.
+- The house's company (six imps at most; three on skill 1) and supplies (20 shells, a medikit, the megasphere).
+- The blank leaning, not on a trestle.
