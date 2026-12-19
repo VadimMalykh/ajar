@@ -1403,7 +1403,10 @@ def stand_in(cp):
         OPEN=dict(ceil=SKY_TOP, ctex="F_SKY1"), LAMP=2028, LAMP_TID=2991,
         STREET_LAMPS=list(STREET_LAMPS) if cp.when == NOW else [], SLABS=MAP29_SLABS,
         ASPHALT=MAP29_ASPHALT, HOUSES_W=HOUSES_W, HOUSES_E=HOUSES_E, H4=types.SimpleNamespace(YARD=dict(ftex=SETTS)),
-        BULKHEAD_T=20578, cut_line=cut_line, front=front, pools=pools)
+        BULKHEAD_T=20578, cut_line=cut_line, front=front, pools=pools,
+        # the store's arcade's gate (map_secondfix_town.other_gate): NOW the bars and MAP08's arcade behind them
+        # (tools/other30.py, laid after the town: other30.gate, other30.copy), at the other times its board doors
+        OTHER_ARCADE=cp.when == NOW, OTHER_LIGHT=OTHER_LIGHT[cp.when])
 
 
 # AFTER, taken: the town's names (NOW's, as AFTER wears them) by what each is, to the stretch's Doom name (TAKEN)
@@ -1432,6 +1435,11 @@ TOWN_PARTS["STONE2"] = "keep"           # the cold store's doorway AFTER (task m
 # rail did; task map30-end: until then they kept the town's polished brass in Doom's look)
 RAIL_DOOM = "MIDBARS3"
 LANE_STRIP = (TOWN.L1[0], WALL[3][0], TOWN.L1[2], WALL[3][1])   # Doom's wall across the lane: R3's, as the street's
+TOWN_PARTS[TOWN.OTHER_BOARDS] = "door"  # the store's arcade's gate shut by board doors (task other-one): taken, Doom's
+OTHER_BOX = (WF - TOWN.OTHER_REVEAL - TOWN.OTHER_LEAF, TOWN.OTHER_GATE[0], WF, TOWN.OTHER_GATE[1])
+# its reveal's light: NOW lit by the street's lamp before it (2072, -1360), by day the street's less a shade
+OTHER_LIGHT = {NOW: LOOKS[NOW]["street"] + 26, THEN: LOOKS[THEN]["street"] - 24, BEFORE: LOOKS[BEFORE]["street"] - 24,
+               AFTER: LOOKS[AFTER]["street"] - 24}
 
 
 def doom_name(n, region):
@@ -1521,7 +1529,8 @@ def town_regions():
         c = (c[0], c[1] - dy)
         if i in recess:
             n = recess[i]
-        elif inbox(c, TOWN.ARCADE) or inbox(c, TOWN.DOCK_GATE) or (inbox(c, TOWN.L1) and c[1] > L1_N):
+        elif inbox(c, TOWN.ARCADE) or inbox(c, TOWN.DOCK_GATE) or (inbox(c, TOWN.L1) and c[1] > L1_N) or \
+                inbox(c, OTHER_BOX):            # (the store's arcade's gate: its board doors, on R2's street)
             n = R2
         else:
             n = R3
@@ -1642,6 +1651,10 @@ for _cp in t.copies:
     site30.site(_cp, sys.modules[__name__])    # BEFORE: the safe deposit a building site (tools/site30.py)
     town(_cp)
 doorways()
+# the store's arcade's gate NOW: the bars, MAP08's arcade behind them by a portal onto a copy off the plan (tools/other30.py)
+import other30                                  # noqa: E402
+other30.gate(t.now, OTHER_LIGHT[NOW], GATE_BARS)
+other30.copy(m)
 # the kiosk's shutter (kiosk()): its cause THEN in the shut kiosk (MAP22's), its handle on its front, the paper's piece
 t.cause(1824, 16, KIOSK_CAUSE, 2, tag=KIOSK_TAG, start=0)
 t.lever(*KIOSK_HANDLE, KIOSK_CAUSE, foot=False, tex={NOW: "AJ22KLN", THEN: "AJ22KL"})

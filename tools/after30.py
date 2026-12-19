@@ -119,6 +119,12 @@ KIND_RAIL = dict(AJRAIL="masked")
 for _n, _k in KIND_RAIL.items():
     assert _n not in KIND, _n
     KIND[_n] = _k
+# the store's arcade's gate shut (task other-one, 2026-12-20: gfx_otherone, AJ30GB 128 by 160): its board doors aged as
+# a sign at their own size. Drawn after all the names above (make1)
+KIND_OTHER = dict(AJ30GB="sign")
+for _n, _k in KIND_OTHER.items():
+    assert _n not in KIND, _n
+    KIND[_n] = _k
 TILED = {"AJBDA": 128, "AJBDB": 128, "AJBDC": 128}      # pictures wider than 64 drawn at their kind's width all the same
 # pictures not 64 wide (kept at their own width; tools/gfx_after30.py checks this list against the pictures)
 NOT64 = {"AJ29MF": 672, "AJ29CN": 256, "AJ29RA": 128, "AJ29RN": 128, "AJ29VG": 192, "AJ29NB": 80, "AJ29IC": 16,
@@ -127,7 +133,8 @@ NOT64 = {"AJ29MF": 672, "AJ29CN": 256, "AJ29RA": 128, "AJ29RN": 128, "AJ29VG": 1
          "AJ22BRN": 128, "AJ22BFN": 128, "AJ22BSN": 128,
          "AJ22BEN": 32, "AJ22BLN": 32, "AJ22BIN": 24, "AJYSD3": 96, "AJYSE3": 80,
          "AJQDF": 96,           # (the depot's porch's edge: its 96 front, gfx_square.DEPOT_FASCIA_W)
-         "AJQPD": 8}            # (the depot's porch's posts: 8 by 128, gfx_squarefix.post)
+         "AJQPD": 8,
+         "AJ30GB": 128}            # (the depot's porch's posts: 8 by 128, gfx_squarefix.post)
 FLATS = {n for n, k in KIND.items() if k in ("flat", "street")}
 WIDTH1 = {"front": 512, "stone": 512, "render": 512, "back": 512, "wall": 256, "fence": 256, "flat": 256, "street": 256}
 CODES = {"AJ9YB1": "9YB", "AJ9YP1": "9YP", "AJ4Y1W": "4YW", "AJ28DKB": "DKB", "AJ28DBN": "DBN", "AJ28DBL": "DBL",
@@ -135,7 +142,7 @@ CODES = {"AJ9YB1": "9YB", "AJ9YP1": "9YP", "AJ4Y1W": "4YW", "AJ28DKB": "DKB", "A
          "AJ22FQN": "FQN", "AJ22HQN": "HQN", "AJ22FSN": "FSN",
          "AJ22BRN": "1BR", "AJ22BFN": "1BF", "AJ22BSN": "1BS",
          "AJ22BEN": "1BE", "AJ22BLN": "1BL", "AJ22BIN": "1BI", "AJ22BTN": "1BT", "AJ22BKN": "1BK",
-         "AJRAIL": "RAL"}
+         "AJRAIL": "RAL", "AJ30GB": "OGB"}
 
 
 def code(n):
