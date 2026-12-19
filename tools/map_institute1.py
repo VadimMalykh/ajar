@@ -154,6 +154,11 @@ ajarmap.fitted(m, (0, 0, 1024, 640), [
 hang((448, 0), (576, 0), "ST")                                               # the street doors, behind the start
 hang((64, 640), (320, 640), "MO")                                            # what the institute says of itself
 hang((768, 640), (896, 640), "NB")                                           # the clock; visitors by appointment only
+hang((320, 640), (384, 640), "PH")                                           # the photograph at the lodge: a print of the
+                                                                             # site pinned up, a figure with a door in it
+                                                                             # ringed in red, NOT STAFF. WHO? (gfx_photo;
+                                                                             # MAP24's camera took it: PLAN.md, "The
+                                                                             # photograph at the lodge")
 if LOOK in (2, 3):                                                           # the painting THE FIRST DOOR (look 1 has it
     hang((640, 640), (768, 640), "FD")                                       # as its long wall; gfx_firstdoor)
 frame((0, 288), (0, 352), (-1, 0), 101, PALE)

@@ -1667,5 +1667,9 @@ def make_all():
     gfx_places30.make(out)
     import gfx_site30                                            # MAP30 BEFORE: the safe deposit's building site
     gfx_site30.make(out)
+    gfx_institute.make_photo(out)                                # MAP11's photograph at the lodge (textures.txt: after it is made)
+    import gfx_longrun; gfx_longrun.make_photo(out)              # ... MAP21's lobby NOW: the same over the key board's ghost
+    import gfx_photo                                             # ... MAP24's: the same print in the lobby, the camera BEFORE
+    gfx_photo.make(out)
     out.check()                                                  # no picture changed by a second writer
     return out

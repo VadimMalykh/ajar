@@ -27,6 +27,8 @@ Pictures (one to a wall piece, on the room's wall, not aligned):
   ST 128 the street doors    MO 256 the lobby's long wall    NB 128 clock, notices (the clock stopped at 11:45;
                              look 2's goes, at 11:40; NQ2 look 2's at 11:45: MAP25 THEN once the machine has run)
   FD 128 the painting THE FIRST DOOR (looks 2 and 3; gfx_firstdoor)
+  PH 64 the photograph at the lodge: a print pinned up, the figure in it ringed in red, the card NOT STAFF. WHO?
+        (gfx_photo; drawn at twice the size: patch AJIPH<look>H, scaled in textures.txt: make_photo)
   CT 64x160 coats            BB 128 a blackboard             CB 128 cabinets
   MN 128 the menu            CI 128 a card index             GA 128x192 gauges
   CP 128 a control panel     WS 64 a warning
@@ -1340,6 +1342,29 @@ def first_door(n):
     pic_w = FD.PAINT_W + 2 * FD.FRAME_W
     FD.on_img(im, (128 - pic_w) // 2, 256 - FD.PAINT_TOP, FD.PAINT_W, FD.PAINT_H, aged=n == 3)
     return im
+
+
+def photo_notice(n):
+    """64 wide (drawn 128 x 512, shown at half), on the lobby's north wall between the board of honour and the
+    corridor's mouth (map_institute1, "PH"): the photograph at the lodge (PLAN.md, "The photograph at the lodge"),
+    the same print as MAP24's (gfx_photo.notice) on the look's own wall."""
+    import gfx_photo
+    return gfx_photo.notice_on(on_wall(n, "LB", 64))
+
+
+def make_photo(out, looks=LOOKS):
+    """AJIPH<look>: the patch AJIPH<look>H at twice the size, put together at half in textures.txt (after gfx.py has
+    written that file: make_all calls this late)."""
+    entries = []
+    for n in looks:
+        im = photo_notice(n)
+        out[f"patches/{name('PH', n)}H.png"] = im.png()
+        entries.append(f'WallTexture "{name("PH", n)}", {im.w}, {im.h}\n{{\n\tXScale 2.0\n\tYScale 2.0\n'
+                       f'\tPatch "{name("PH", n)}H", 0, 0\n}}\n')
+    old = out.get("textures.txt", b"")
+    old = old if isinstance(old, bytes) else old.encode()
+    out["textures.txt"] = old + ("\n// MAP11's lobby: the photograph at the lodge (tools/gfx_institute.make_photo), twice the size\n"
+                                 + "".join(entries)).encode()
 
 
 def notices(n, hm=None):
