@@ -3181,7 +3181,7 @@ class Map30Test : EventHandler
 	void FromCold(int t) { double y = Y(t); Go(3150, -3540 + y); Go(3150, -3312 + y); Go(2600, -3312 + y); Go(2380, -3296 + y); Go(2240, -3296 + y); Go(2240, -230 + y); }
 	void ToSquareFromStreet(int t) { ToSquare(t); Go(2176, 420 + Y(t)); }
 	bool PickedUp(class<Actor> c, int t) { return CountOf(c, t) == 0; }
-	int found0;
+	int found0, foundAtTaking;
 
 	void SecretsRun(Actor mo)
 	{
@@ -3213,9 +3213,9 @@ class Map30Test : EventHandler
 			else if (Arrived()) Next();
 			break;
 		case 4: Bus(mo, 2240, T_N, T_T, "busNowToThen"); break;
-		case 5:     // THEN: the handle on the fence west of the kiosk, used from before the kiosk's door
-			if (T() == 0) { KioskFromBus(T_T); Go(1748, 100 + OFF); }
-			else if (Arrived() && T() < 1000) { mo.angle = 215; PressUse(mo); stepTic = tic - 1000; }
+		case 5:     // THEN: the handle on the kiosk's front between its door and its window, used from straight before it, 40 out
+			if (T() == 0) { KioskFromBus(T_T); Go(1824, 104 + OFF); }
+			else if (Arrived() && T() < 1000) { mo.angle = 270; PressUse(mo); stepTic = tic - 1000; }
 			else if (T() >= 1000) Upto(ShutterZ(T_T) == 96 && ShutterZ(T_N) == 88 && ShutterZ(T_B) == 32 && ShutterZ(T_A) == 32, 1400, "kioskHandleThenLiftsShutterThenAndNow", Kiosk());
 			break;
 		case 6:
@@ -3247,13 +3247,20 @@ class Map30Test : EventHandler
 			else Upto(Arrived(), 4000, "backToTheSquareBefore", Where(mo));
 			break;
 		case 12: Bus(mo, 2368, T_B, T_T, "busBeforeToThen"); break;
-		case 13:    // THEN: into the cold store, the secret, the soul sphere on its block of ice, out
-			if (T() == 0) { ToStreet(T_T); ToCold(T_T); Go(3120, -3550 + OFF); Go(3120, -3640 + OFF); Go(3168, -3664 + OFF); Go(3056, -3664 + OFF); found0 = level.found_secrets; }
-			else if (Upto(Arrived(), 4000, "coldStoreThenWalkedIn", Where(mo)))
-				Check("coldStoreThenSecretFoundSoulSphereTaken", level.found_secrets == found0 + 1 && PickedUp("Soulsphere", T_T), Secrets());
+		case 13:    // THEN: from the door straight to the soul sphere on its block of ice (20 high): the
+			        // secret found before or as it is taken (foundAtTaking: the count on the tic it is gone); he steps up onto the block
+			if (T() == 0) { ToStreet(T_T); ToCold(T_T); Go(3120, -3550 + OFF); found0 = level.found_secrets; foundAtTaking = -1; }
+			else if (T() < 1000 && Arrived()) { Go(3060, -3664 + OFF); stepTic = tic - 1000; }
+			else if (T() >= 1000)
+			{
+				if (foundAtTaking < 0 && PickedUp("Soulsphere", T_T)) foundAtTaking = level.found_secrets;
+				if (Upto(Arrived(), 1400, "coldStoreThenWalkedStraightToTheSphere", Where(mo)))
+					Check("coldStoreThenSecretFoundAsTheSphereIsTaken", foundAtTaking == found0 + 1 && level.found_secrets == found0 + 1,
+						String.Format("%s; when the sphere was taken %d", Secrets(), foundAtTaking));
+			}
 			break;
 		case 14:
-			if (T() == 0) { Go(3120, -3640 + OFF); Go(3120, -3550 + OFF); FromCold(T_T); ToSquareFromStreet(T_T); }
+			if (T() == 0) { Go(3120, -3550 + OFF); FromCold(T_T); ToSquareFromStreet(T_T); }
 			else Upto(Arrived(), 4000, "outOfTheColdStoreThen", Where(mo));
 			break;
 		case 15: Bus(mo, 2240, T_T, T_N, "busThenToNow"); break;
@@ -3285,13 +3292,15 @@ class Map30Test : EventHandler
 			}
 			break;
 		case 21: Bus(mo, 2112, T_N, T_A, "busNowToAfter"); break;
-		case 22:    // AFTER: down the street to the heap, up it, in at the opening: the room, the megasphere
-			if (T() == 0) { ToStreet(T_A); Go(2240, -1916 + AY); Go(2300, -1916 + AY); Go(2380, -1916 + AY); Go(2440, -1916 + AY); Go(2488, -1912 + AY); found0 = level.found_secrets; }
+		case 22:    // AFTER: down the street to the heap, up it, in at the opening, along the passage, round the corner north:
+			        // the room, the megasphere
+			if (T() == 0) { ToStreet(T_A); Go(2240, -1916 + AY); Go(2300, -1916 + AY); Go(2380, -1916 + AY); Go(2440, -1916 + AY);
+				Go(2532, -1916 + AY); Go(2540, -1828 + AY); found0 = level.found_secrets; }
 			else if (Upto(Arrived(), 3000, "roomAfterWalkedInUpTheHeap", Where(mo)))
 				Check("roomAfterSecretFoundMegasphereTaken", level.found_secrets == found0 + 1 && PickedUp("Megasphere", T_A), Secrets());
 			break;
 		case 23:    // out and down the heap
-			if (T() == 0) { Go(2440, -1916 + AY); Go(2380, -1916 + AY); Go(2300, -1916 + AY); Go(2240, -1916 + AY); }
+			if (T() == 0) { Go(2532, -1916 + AY); Go(2440, -1916 + AY); Go(2380, -1916 + AY); Go(2300, -1916 + AY); Go(2240, -1916 + AY); }
 			else if (Upto(Arrived() && abs(mo.pos.z - FloorAt((2240, -1916 + AY))) < 1, 800, "roomAfterOutDownTheHeap", Where(mo)))
 			{
 				Check("allFourFound", level.found_secrets == 4 && level.total_secrets == 4, Secrets());
@@ -3310,8 +3319,8 @@ class Map30Test : EventHandler
 		switch (step)
 		{
 		case 0:     // the kiosk's handle BEFORE (the fence: nothing fitted) and NOW (dead)
-			if (T() == 0) { Pose(mo, 1748, 100 + 2 * OFF, 215); PressUse(mo); }
-			else if (T() == 1) { Pose(mo, 1748, 100, 215); PressUse(mo); }
+			if (T() == 0) { Pose(mo, 1824, 104 + 2 * OFF, 270); PressUse(mo); }
+			else if (T() == 1) { Pose(mo, 1824, 104, 270); PressUse(mo); }
 			else if (T() == 140)
 			{
 				Check("kioskHandleBeforeAndNowDoNothing", ShutterZ(T_N) == 32 && ShutterZ(T_T) == 32 && ShutterZ(T_B) == 32 && ShutterZ(T_A) == 32, Kiosk());
@@ -3394,6 +3403,8 @@ class Map30Test : EventHandler
 						k.backsector.ceilingplane.ZatPoint(k.v1.p), k.sidedef[0].GetTextureXOffset(Side.top), k.sidedef[0].GetTextureYOffset(Side.top));
 				}
 				Check("frontOverTheOpening", n > 0 && good == n, String.Format("%d of %d:%s", good, n, faces));
+				string ms = MegasphereSeen(mo);
+				Check("megasphereSeenFromNoPlaceOutside", ms == "", ms);
 				Next();
 			}
 			break;
@@ -3405,15 +3416,45 @@ class Map30Test : EventHandler
 		}
 	}
 
+	// The megasphere AFTER seen (P_CheckSight, from his eye) from no place outside the passage: every 8 of the street
+	// between its fronts (x 2056..2392: the pavements, the carriageway, the heap) and of the opening's sill (the reveal,
+	// x 2400..2408), y -2400..-1400; "" or where it was seen
+	string MegasphereSeen(Actor mo)
+	{
+		ThinkerIterator it = ThinkerIterator.Create("Megasphere");
+		Actor mega = Actor(it.Next());
+		if (!mega) return "no megasphere";
+		Vector3 was = mo.pos;
+		int n = 0, seen = 0;
+		string at = "";
+		for (double x = 2056; x <= 2408; x += 8)
+			for (double y = -2400; y <= -1400; y += 8)
+			{
+				Vector2 p = (x, y + AY);
+				Sector sec = level.PointInSector(p);
+				if (!sec || !level.IsPointInLevel((p.x, p.y, FloorAt(p) + 1)) || CZ(x, y + AY) - FloorAt(p) < 56) continue;
+				mo.SetOrigin((p.x, p.y, FloorAt(p)), false);
+				n++;
+				if (mo.CheckSight(mega, SF_IGNOREVISIBILITY))
+				{
+					seen++;
+					if (seen <= 5) at = at .. String.Format(" (%.0f, %.0f)", x, y);
+				}
+			}
+		mo.SetOrigin(was, false);
+		Info(String.Format("the megasphere at (%.0f, %.0f) seen from %d of %d places outside", mega.pos.x, mega.pos.y - AY, seen, n));
+		return seen ? String.Format("seen from %d of %d:%s", seen, n, at) : "";
+	}
+
 	// --- 33: views (smoke_MAP30_33.cfg: one each 70 tics, posed half way between); each row (x, y NOW's, angle, pitch,
 	// time, what is done first: 1 the kiosk's handle THEN, 2 the bell shot NOW, 3 the cold store's latch BEFORE, 4 the
 	// three doors home by script: the stretches AFTER free)
 	static const double SV[] = {
 		1880, 330, 270, -4, 0, 0,       //  0 the kiosk NOW from the square: the shutter down behind the bars
-		1820, 300, 245, -4, 1, 0,       //  1 THEN, the handle on the fence west of it (beyond the lamp)
-		1820, 300, 245, -4, 2, 0,       //  2 BEFORE (no handle)
-		1820, 300, 245, -4, 3, 0,       //  3 AFTER (its door rusted)
-		1790, 150, 228, 0, 1, 1,        //  4 THEN the handle used (from before the kiosk's door): the shutter goes up
+		1830, 300, 262, -4, 1, 0,       //  1 THEN, the handle on its front between the door and the window
+		1830, 300, 262, -4, 2, 0,       //  2 BEFORE (the paper there)
+		1830, 300, 262, -4, 3, 0,       //  3 AFTER (its door rusted, the paper)
+		1824, 190, 270, 0, 1, 1,        //  4 THEN the handle used (from straight before it): the shutter goes up
 		1880, 200, 270, 0, 1, 0,        //  5 THEN the shutter up: the bare room through the bars
 		1880, 200, 270, 0, 0, 0,        //  6 NOW the shutter up (its edge rusted): the bell through the bars
 		1880, 110, 270, 0, 0, 0,        //  7 NOW close at the window: the bell
@@ -3449,10 +3490,20 @@ class Map30Test : EventHandler
 		2240, -1916, 0, 0, 3, 4,        // 37 AFTER the stretches free: the heap and the opening, its glow
 		2200, -2150, 55, 0, 3, 0,       // 38 AFTER from up the street: the glow in the opening
 		2330, -1916, 0, -8, 3, 0,       // 39 AFTER from the heap's foot
-		2392, -1916, 0, 0, 3, 0,        // 40 AFTER at the heap's top: into the room
-		2370, -1916, 0, -40, 3, 0,      // 40a AFTER on the heap: the front over the opening
-		2568, -1880, 185, 0, 3, 0,      // 41 AFTER inside, looking out through the opening
-		2430, -1970, 40, 0, 3, 0        // 42 AFTER inside: the torch, the megasphere
+		2392, -1916, 0, 0, 3, 0,        // 40 AFTER at the heap's top: into the passage, the torch
+		2370, -1916, 0, -40, 3, 0,      // 41 AFTER on the heap: the front over the opening
+		2080, -1916, 0, 0, 3, 0,        // 42 AFTER from the west pavement, straight across
+		2090, -2250, 45, 0, 3, 0,       // 43 AFTER from the west pavement south of it
+		2090, -1600, 315, 0, 3, 0,      // 44 AFTER from the west pavement north of it
+		2330, -2200, 70, 0, 3, 0,       // 45 AFTER from the east pavement south of the heap, along the front
+		2330, -1640, 290, 0, 3, 0,      // 46 AFTER from the east pavement north of the heap, along the front
+		2360, -1966, 15, 0, 3, 0,       // 47 AFTER on the heap's south side
+		2360, -1866, 345, 0, 3, 0,      // 48 AFTER on the heap's north side
+		2410, -1902, 25, 0, 3, 0,       // 49 AFTER on the opening's sill, looking in north of the passage's line
+		2500, -1916, 0, 0, 3, 0,        // 50 AFTER at the passage's end: the torch, the room to the left
+		2500, -1916, 70, 0, 3, 0,       // 51 AFTER at the passage's end, turned north: the megasphere
+		2544, -1796, 250, 0, 3, 0,      // 52 AFTER by the megasphere, looking back to the passage
+		2540, -1930, 175, 0, 3, 0       // 53 AFTER beside the torch, looking out along the passage
 	};
 	void SecretsViews(Actor mo)
 	{
@@ -3461,12 +3512,12 @@ class Map30Test : EventHandler
 		if (v >= n)
 		{
 			Info(String.Format("views: %s; %s; %s; the opening AFTER: floor %.0f ceiling %.0f, the room's %.0f %.0f", Kiosk(), Cold(), Gates(),
-				FloorAt((2408, -1916 + AY)), CZ(2408, -1916 + AY), FloorAt((2490, -1912 + AY)), CZ(2490, -1912 + AY)));
+				FloorAt((2408, -1916 + AY)), CZ(2408, -1916 + AY), FloorAt((2544, -1860 + AY)), CZ(2544, -1860 + AY)));
 			Done();
 			return;
 		}
 		int t = SV[6 * v + 4], act = SV[6 * v + 5];
-		if (act == 1) { Pose(mo, 1748, 100 + OFF, 215); PressUse(mo); }
+		if (act == 1) { Pose(mo, 1824, 104 + OFF, 270); PressUse(mo); }
 		else if (act == 2) { Pose(mo, 1880, 110, 270); Shoot(mo); }
 		else if (act == 3) { Pose(mo, 3056, -3550 + 2 * OFF, 270); PressUse(mo); }
 		else if (act == 4) { UseBy(mo, 105); UseBy(mo, 108); UseBy(mo, 126); UseBy(mo, 129); UseBy(mo, 147); UseBy(mo, 150); }

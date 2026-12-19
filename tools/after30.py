@@ -266,18 +266,25 @@ def iwad_names():
 # the broken roofline's middle piece was (GAPS: that piece not made, the front's top kept there by the heap's cells
 # along the wall, their sky at the piece's height); its sill the heap's inner level, its top HOLE_TOP; its edge broken
 # round it in the wound's picture (WOUNDS: "opening"); a short reveal of Doom's stone, and behind it on free ground a
-# room of Doom's (STONE2, the IWAD's floor and ceiling), a red torch in it whose light shows in the hole from the
-# street, the megasphere, the room the level's fourth counted secret (AFTER only; no region of the leak). NOW's
-# coordinates
+# room of Doom's (STONE2, the IWAD's floor and ceiling) round a corner: a passage as wide as the opening straight in
+# (HOLE_HALL, dark), then the room across its end and running north (HOLE_ROOM, an L with the passage), a red torch at
+# its south end on the opening's line, whose light shows in the hole from the street, and the megasphere at its north
+# end, out of every line through the opening (seen only from the passage's end, turned north); the room the level's
+# fourth counted secret (AFTER only; no region of the leak). NOW's coordinates. (The coordinator's look, 2026-12-19:
+# the first room, x 2416..2576 straight behind the opening, showed the megasphere to the pavement over the heap)
 HOLE = (2400, -1948, -1884)             # the front's x, the opening's y (the gap's middle piece's)
 HOLE_SILL, HOLE_TOP = 44, 136
 HOLE_REVEAL = (2400, -1948, 2416, -1884)
 HOLE_STRIP = (2392, -1948, 2400, -1884)     # the heap's cells along the wall: their sky at the gap's height
-HOLE_ROOM = (2416, -1984, 2576, -1840)
+HOLE_HALL = (2416, -1948, 2512, -1884)      # the passage. A line through the opening (x 2400) and the passage's end
+HOLE_ROOM = (2512, -1948, 2600, -1784)      # (x 2512) rises at most 64 over 112: north of y -1884 it reaches no point
+#                                             of the room north of y -1834 (on free ground: the yard roof's building
+#                                             at y -1744, others north of y -1776 east of x 2592)
 HOLE_ROOM_Z = (40, 160)
-HOLE_ROOM_LOOK = dict(wall="STONE2", ftex="FLOOR4_8", ctex="CEIL3_5", light=176)
-HOLE_TORCH = (2552, -1916)
-HOLE_PRIZE = (2488, -1912, 83)          # the megasphere
+HOLE_ROOM_LOOK = dict(wall="STONE2", ftex="FLOOR4_8", ctex="CEIL3_5", light=160)
+HOLE_DARK = 104                         # the reveal's and the passage's light
+HOLE_TORCH = (2576, -1916)              # on the opening's line, 48 left between it and the room's west wall
+HOLE_PRIZE = (2544, -1812, 83)          # the megasphere (its radius 20: south to y -1832)
 
 
 def hole(A, T):
@@ -299,18 +306,21 @@ def hole(A, T):
     assert m.sectors[[i for i in T | new if box_of(m.polys[i])[2] == x and box_of(m.polys[i])[1] == ya + dy][0]]["ceil"] == top
     rx1, ry1, rx2, ry2 = HOLE_REVEAL
     reveal = m.sector(_clockwise([(rx1, ry1 + dy), (rx2, ry1 + dy), (rx2, ry2 + dy), (rx1, ry2 + dy)]), floor=HOLE_SILL,
-                      ceil=HOLE_TOP, light=HOLE_ROOM_LOOK["light"] - 40, wall="STONE2", side="STONE2", ftex=RUBBLE_FLAT,
+                      ceil=HOLE_TOP, light=HOLE_DARK, wall="STONE2", side="STONE2", ftex=RUBBLE_FLAT,
                       ctex="FLAT5_4", raw=raw)
     front = HOUSES_E
     for a, b in zip(strip, strip[1:]):                  # the front over and under the opening (laid from the sky's 512)
         m.line((x, a), (x, b), upper=front, lower=front, dontpegtop=True, dontpegbottom=True,
                sideuser=dict(offsety_top=float(SKY - top), offsety_bottom=float(SKY - top)))
+    hx1, hy1, hx2, hy2 = HOLE_HALL
+    hall = m.sector(_clockwise([(hx1, hy1 + dy), (hx2, hy1 + dy), (hx2, hy2 + dy), (hx1, hy2 + dy)]),
+                    floor=HOLE_ROOM_Z[0], ceil=HOLE_ROOM_Z[1], side="STONE2", **dict(HOLE_ROOM_LOOK, light=HOLE_DARK))
     hx1, hy1, hx2, hy2 = HOLE_ROOM
     room = m.sector(_clockwise([(hx1, hy1 + dy), (hx2, hy1 + dy), (hx2, hy2 + dy), (hx1, hy2 + dy)]),
                     floor=HOLE_ROOM_Z[0], ceil=HOLE_ROOM_Z[1], special=1024, side="STONE2", **HOLE_ROOM_LOOK)
     A.t.after.thing(*HOLE_TORCH, RED_TORCH)
     A.t.after.thing(HOLE_PRIZE[0], HOLE_PRIZE[1], HOLE_PRIZE[2])
-    return {reveal} | new, {room}
+    return {reveal} | new, {hall, room}
 
 
 HOUSES_E = "AJ9XS"                      # (map_asyouwere.HOUSES_E: the east houses' front)

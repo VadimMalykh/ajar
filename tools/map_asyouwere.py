@@ -437,14 +437,16 @@ KIOSK_SILL, KIOSK_TOP = 32, 96          # the window's bars' sill and top (map_d
 # behind the front MAP22's (x -464..-240, y -848..-656) less its east 32 (frame a's stub x 1920..1984 stands there):
 # KIOSK_ROOM the piece at the door, KIOSK_SECRET the rest (the secret, the soul sphere, the bell in its south wall).
 # The roll shutter behind the window's bars a long cause THEN (MAP22's): 0 down, 1 up; its sectors tagged THEN and NOW
-# (BEFORE and AFTER down for good, untagged); its handle THEN on the fence piece west of the kiosk (MAP22's east of the
-# canopy is frame a's pier here), dead NOW. NOW, the shutter left up, the bell is shot through the bars and unbolts the
+# (BEFORE and AFTER down for good, untagged); its handle THEN on the kiosk's own front between the door and the window,
+# the paper's piece (MAP22's, the 64 east of the window, is frame a's pier here; the paper stays BEFORE and AFTER), the
+# canopy's floor clear before it, dead NOW. (Until the coordinator's look, 2026-12-19, on the fence west of the kiosk:
+# behind the square's lamp, used at a slant.) NOW, the shutter left up, the bell is shot through the bars and unbolts the
 # steel door (MAP22's bolted door, x 1728..1792); THEN the same room bare behind the window, its door a plain wall
 KIOSK_ROOM = (1712, -16, PIER[0], 48)
 KIOSK_SECRET = (1712, -144, PIER[0], -16)
 KIOSK_DOOR = ((1728, 64), (1792, 64))
 KIOSK_BELL = ((1840, -144), (PIER[0], -144))       # MAP22's x -320..-256 on the back wall, 16 west (the room is 32 less)
-KIOSK_HANDLE = ((1664, 64), (1728, 64))
+KIOSK_HANDLE = ((KIOSK_PAPER[0], 64), (KIOSK_PAPER[1], 64))       # x 1792..1856
 KIOSK_DOOR_TAG, KIOSK_TAG, KIOSK_CAUSE, KIOSK_BOLT = 3401, 3402, 3403, 3404   # the door's leaf; the shutter's sectors
                                                                     # (THEN, NOW); its cause (tid); the leaf's line id
 KIOSK_UP = {THEN: KIOSK_TOP, NOW: KIOSK_TOP - 8}   # the shutter's edge, up (NOW rusted, 8 under the window's top)
@@ -1447,7 +1449,7 @@ def town(cp):
 # store (map_secondfix_town: COLD, its door COLD_DOOR on the hall's side) built inside at BEFORE, THEN and NOW as MAP29's
 # town builds it, without the stray place and without MAP29's door rule (USE from inside): its walls, drain, rail and
 # hooks, caged lamp. BEFORE bare (new), THEN MAP29's (stacked ice, crates, the soul sphere on a block of ice, the ground
-# before the east wall the secret), NOW nothing in it, dark, forty years on (gfx_asyouwere: AJ30CIN, AJ30CEN). Its door
+# before it the secret: COLD_SECRET), NOW nothing in it, dark, forty years on (gfx_asyouwere: AJ30CIN, AJ30CEN). Its door
 # a long cause BEFORE (its latch: a lever on the hall's side west of the door, live BEFORE, dead THEN and NOW): pulled,
 # the door stands open BEFORE, THEN and NOW (the door's sectors at those times tagged COLD_TAG, its heights); pulled back,
 # shut at all three. Its line on the hall's side blocks monsters (none walks in to be shut in). AFTER nothing inside, the
@@ -1462,6 +1464,11 @@ COLD_LOOK = {BEFORE: dict(wall=TOWN.COLD_IN, door=TOWN.COLD_DOOR_IN),
              THEN: dict(wall=TOWN.COLD_IN, door=TOWN.COLD_DOOR_IN),
              NOW: dict(wall="AJ30CIN", door="AJ30CEN")}
 COLD_RAIL_K = 4                         # the rail's control sector: the module's own slot for it (map_secondfix_town)
+# THEN's secret: the ground before the block of ice across the store's walkable width (east of the crates along the
+# west wall, under the rail's south edge): every way from the door to the soul sphere crosses it (one sector: no other
+# feature cuts it). Not MAP29's COLD_SECRET (the ground before MAP29's stray place, away from the prize)
+COLD_SECRET = (TOWN.COLD_CRATES[0][0][2], TOWN.COLD_PRIZE_BLOCK[3], TOWN.COLD[2], TOWN.COLD_RAIL[1])   # x 3008..3200,
+#                                                                                                  y -3648..-3624
 
 
 def cold_store(cp, first):
@@ -1487,7 +1494,7 @@ def cold_store(cp, first):
         feats += [body(b, floor + h, "AJ29KI", ftex="AJ29KJ") for b, h in TOWN.COLD_ICE]
         feats += [body(b, floor + h, "AJ29KC", ftex="AJBOARD") for b, h in TOWN.COLD_CRATES]
         feats.append(body(TOWN.COLD_PRIZE_BLOCK, floor + 20, "AJ29KI", ftex="AJ29KJ", light=light + 24))
-        feats.append((TOWN.COLD_SECRET, dict(special=1024, light=light + 16)))
+        feats.append((COLD_SECRET, dict(special=1024)))
     rail = TOWN.RAIL_TAG + TOWN_STEP * ajarthen.ID_STEP[w]
     r1, r2, r3, r4 = TOWN.COLD_RAIL
     rm = (r2 + r4) // 2
@@ -1524,7 +1531,7 @@ for _cp in t.copies:
     street(_cp)
     town(_cp)
 doorways()
-# the kiosk's shutter (kiosk()): its cause THEN in the shut kiosk (MAP22's), its handle on the fence west of the kiosk
+# the kiosk's shutter (kiosk()): its cause THEN in the shut kiosk (MAP22's), its handle on its front, the paper's piece
 t.cause(1824, 16, KIOSK_CAUSE, 2, tag=KIOSK_TAG, start=0)
 t.lever(*KIOSK_HANDLE, KIOSK_CAUSE, foot=False, tex={NOW: "AJ22KLN", THEN: "AJ22KL"})
 # the cold store's latch (cold_store()): its cause BEFORE in the store, its lever on the hall's side west of the door

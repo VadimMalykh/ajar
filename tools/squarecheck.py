@@ -147,8 +147,9 @@ OWN = [
     ("MAP30", (504, -192, 520, -40), "MAP30's route board: its three lines' lamps and their names (AJ30N), the doors "
                                      "of the bus, for the reference's eight"),
     ("MAP30", (40, -664, 184, -648), "MAP30's gateway open at every time (the street walked): no gate THEN, no panel NOW"),
-    ("MAP30", (-516, -644, -444, -636), "MAP30's kiosk's shutter handle on the fence west of the kiosk (MAP22's place, "
-                                        "east of the canopy, is frame a's pier here; task map30-secrets)"))] + [
+    ("MAP30", (-388, -644, -316, -636), "MAP30's kiosk's shutter handle on its front between the door and the window, "
+                                        "where MAP22 has its paper (MAP22's place, east of the window, is frame a's "
+                                        "pier here; task map30-secrets)"))] + [
     ("MAP30", NOW, (-64, -712, 48, -672), "MAP30 NOW: the gateway's panel torn down, lying in the forecourt")] + [
     # MAP29's (task square-29, 2026-12-13): what its wait and its secrets need where MAP22 has the plain place
     ("MAP29", THEN, (148, -700, 172, -676), "MAP29's street clock (Map29Clock, the first of the wait's three clocks, "
