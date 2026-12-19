@@ -688,6 +688,7 @@ class BoothTest : EventHandler
 			else if (mode == 9) Visiting(mo);
 			else if (mode == 10) SaveLoad(mo);
 			else if (mode == 11) Nook(mo);
+			else if (mode == 13) Notice(mo);
 			if (mode != 4 && mode != 6 && !fighting) Drive(mo);
 			return;
 		}
@@ -2097,6 +2098,35 @@ class BoothTest : EventHandler
 			}
 		}
 	}
+	// MODE=13 (MAP11): the photograph at the lodge on the lobby's north wall, x 320..384 (PLAN.md, "The photograph at
+	// the lodge, as built"): the views (tools/smoke_MAP11_13.cfg), in the map's own coordinates; the texture there
+	void NoticeView(Actor mo, int n, double x, double y, double ang, string what, double pitch = 0)
+	{
+		if (tic == 20 + 70 * n) { PoseW(mo, x, y, ang, pitch); Info(String.Format("view %d: %s; at (%.0f,%.0f) facing %.0f", n, what, x, y, ang)); }
+	}
+	void Notice(Actor mo)
+	{
+		if (tic == 10)
+		{
+			string tex = "-";
+			for (int i = 0; i < level.lines.Size(); i++)
+			{
+				Line l = level.lines[i];
+				if (!(l.v1.p == (320, 640) && l.v2.p == (384, 640)) && !(l.v1.p == (384, 640) && l.v2.p == (320, 640))) continue;
+				for (int k = 0; k < 2; k++) if (l.sidedef[k]) tex = TexMan.GetName(l.sidedef[k].GetTexture(Side.mid));
+			}
+			Check("noticeOnTheWall", tex.Left(5) ~== "AJIPH", tex);
+		}
+		Vector2 at = (352, 640);
+		NoticeView(mo, 0, 512, 80, 90, "from the start, as he starts");
+		NoticeView(mo, 1, 512, 80, VectorAngle(at.x - 512, at.y - 80), "from the start, turned to the notice (left of the corridor's mouth)");
+		NoticeView(mo, 2, 352, 400, 90, "from the desk's west end (240 from the wall)");
+		NoticeView(mo, 3, 330, 490, 90, "from 150");
+		NoticeView(mo, 4, 352, 520, 90, "the notice from 120");
+		NoticeView(mo, 5, 440, 500, VectorAngle(at.x - 440, at.y - 500), "the notice from 165, from the corridor's side");
+		if (tic == 20 + 70 * 6) Done("notice");
+	}
+
 	void Words(Actor mo)
 	{
 		if (At()) { mo.player.cheats |= CF_NOTARGET; Pose(mo, -150, 512, 180); h.said = ""; }

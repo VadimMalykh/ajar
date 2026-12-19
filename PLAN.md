@@ -1735,8 +1735,9 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   worker of the institute?"). Early, on every player's way in the Institute NOW: a progress photograph of the
   building site, a small figure carrying a door ringed in red, under it in the lodge's hand NOT STAFF. WHO? Late,
   MAP24 BEFORE: a camera on a tripod on the site, whose shutter clicks when he hangs the first door in the pier.
-  **Designed 2026-12-19, put to him, not answered**: "The photograph at the lodge: the design", at the end of this
-  file (MAP11's lobby between the board of honour and the corridor; the camera at pier D of yard B; one picture).
+  **Designed 2026-12-19 and put to him; answered 2026-12-19, "Yes, let's go as proposed"** (both picks Claude's:
+  MAP11's lobby between the board of honour and the corridor; the camera at pier D of yard B; one picture). **Built
+  2026-12-19**: "The photograph at the lodge, as built" (at the end of this file).
 - **B, small: the title's scene** (his "Yes, good let's add it"; 2026-12-18, told what it is and what it takes: "ok, let's
   take it also": being built in the task `title-scene`, first after 30 s, then again every two minutes, the session's
   pick as told to him). The title's cell, left alone for half a minute: a
@@ -1837,7 +1838,9 @@ One item at a time, each a task of its own, struck above when it is merged.
    no play of any map changes); a design of "the other one in the town" to him; the lab of the room on its side;
    the far side once its map is agreed. No place among 1 to 13 yet. The title's scene: built 2026-12-19 ("The
    title's scene, as built", at the end of this file).
-   The photograph: designed 2026-12-19 and put to him ("The photograph at the lodge: the design", at the end).
+   The photograph: designed 2026-12-19 and put to him ("The photograph at the lodge: the design", at the end);
+   answered 2026-12-19, "Yes, let's go as proposed" (both picks Claude's: between the board of honour and the
+   corridor; pier D); built 2026-12-19 ("The photograph at the lodge, as built", at the end).
 15. **The order read against the maps' lists, 2026-12-19** (a reader's check, not Vadim's word). 13 is all built.
    Out of date above: 9 and 11 (the Trio, the return wall and the blank door's uses were settled by 13); 10 (MAP34's
    own section says room 5 and the window are not owed); 7's Stray door's rule, bridge and night room look built
@@ -66881,7 +66884,7 @@ the housing by day as well. The two sound lines stop all sound through the mouth
 **His to judge**: the wheelbarrow and mixer through the gate; the lamps' glow in MAP30's shelter at night and in
 MAP28's office; the two closing pictures retaken.
 
-## The photograph at the lodge: the design (2026-12-19, Claude on Fable; put to Vadim, not answered, nothing built)
+## The photograph at the lodge: the design (2026-12-19, Claude on Fable; answered 2026-12-19, "Yes, let's go as proposed": both picks Claude's, between the board of honour and the corridor, and pier D; built 2026-12-19: "The photograph at the lodge, as built", at the end of this file)
 
 Surprise 2 of "Surprises" (Owed). Two readers gave the places (MAP11's lobby, MAP24's site BEFORE); nothing is
 tried in the engine. Coordinates of MAP24 are NOW's (BEFORE: y + 16384; frame n is n + 40).
@@ -66921,3 +66924,43 @@ in yard A.
 **For Vadim**: (1) the place in MAP11, between the board of honour and the corridor (or under the painting, or by
 the clock's pinned orders); (2) the camera at pier D with the first door hung there, not at pier A of the plot,
 where the door of the history hangs later.
+
+## The photograph at the lodge, as built (task photograph, 2026-12-19; a worker on Opus for Claude on Fable)
+
+As designed (above; "Yes, let's go as proposed"). No sector, line of play, frame, door or monster moved.
+
+**MAP11.** The lobby's north wall x 320..384 (already a line of its own: only its texture, AJILB3 to AJIPH3) wears
+AJIPH<look> (map_institute1 `hang(..., "PH")`, every look; look 0 none): the print 48 x 36 at z 52..88 pinned at its
+top corners, the figure ringed in red grease pencil, under it a pinned manila card 58 x 26 (z 22..48): NOT STAFF. /
+WHO? (letters 6.5 and 8.5 high). Drawn at twice the size: patch AJIPH<look>H, textures.txt XScale 2
+(gfx_institute.photo_notice, make_photo, last in gfx.make_all). Reads plainly at 240, 150, 120; from the start the
+print shows over the desk. **MAP21 NOW** (map_longrun.py, MAP11's lobby at LX 2560, look 3) has that wall bare: not
+changed.
+
+**The print** (tools/gfx_photo.py; one for both maps), from the engine: MAP24 MODE=9 poses the title scene's marine
+(LoopFigure) at pier D's mouth with GREEN just hung in 144 and looks from the lens (eye 56, CameraFOV 48); cropped
+640 x 480, reduced to 184 x 136: assets/photo/pierD.png. photograph() halves it, greys it as an orthochromatic plate
+(red goes dark: the brick dark, the marine and the leaf light), a soft S, dark corners, grain, specks, a yellowed
+margin. At 4x pier, mouth, leaf and marine (head, arms, legs) read; on the wall the figure is small, plain in the ring.
+
+**MAP24 BEFORE, the camera**: AjarCamera24 (hanging.zs, 20213; map_lefthanging `CAMERA`) at (1952, -320 + 16384),
+angle 230, solid, radius 10, height 66, unseen; it lays 20 sprite pieces (AjarCamPart wall/flat sprites, AJCM, drawn
+twice the size): three legs each in its own plane, head, mahogany box 18 x 18, bed, pleated bellows, lens board,
+brass barrel and glass (z 55), a dark cloth over top, back and sides. **The click** (map24.zs
+AjarLeftHanging.TendCamera): held gaining 8 (144) with the console player BEFORE (not at the first tic) sets clickAt
+17 on; once (`clicked`, saved): ajar/shutter (sfx.py shutter, 0.16 s), AjarCameraFlash at the lens: two white lights
+of 560 falling off over 7 tics and the flare (AJCM P, added). No words.
+**The answer**: AjarLodgePhoto (20214), a wall sprite THEN and NOW at (1, 320), z 18, on the lobby's west wall between
+frame 105 and the painting (288..352; the painting hangs high, 352..480): THEN the bare print, NOW MAP11's notice.
+Unseen until `clicked`, then for good (simpler than a look's texture variant; ShowPainting untouched).
+
+**Checked** (a build into the scratch folder, no error or warning; pkgdiff: MAP11 one texture, MAP24 three things):
+mapcheck MAP11 1 problem, MAP24 0, as main; bandcheck, portalcheck (MAP11, MAP24), puzzle24 output identical to
+main's. MAP24 MODE=1, 2, 6, 40 none failed (75, 154, 96, 14); MAP11 MODE=1, 3..8, 10..12 none failed; MAP11 MODE=9
+fails 2 of 3, the same on main's package. New: MAP24 MODE=8 (20 checks: the camera, 64 clear, the walk E to D
+passing 160 from it, GREEN first in 143 no click, in 144 the click 18 tics after the scripted hang once, the flash 7
+tics, the photograph THEN and NOW, no second click after down and up, nor in 143), MODE=10 (save and load: the flag,
+the photograph, the pieces; no click after), MODE=9 views, MAP11 MODE=13 views and the texture; GLES too.
+**Weak, his to judge**: in daylight (light 240) the flash brightens the pier only a little: the clack and the flare
+carry it. The print's figure is about 14 high; the camera from straight ahead is mostly its lens board; the MAP24
+photograph hangs under the painting's south end, not level with it.

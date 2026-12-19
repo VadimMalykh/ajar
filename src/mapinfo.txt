@@ -538,6 +538,8 @@ DoomEdNums
 	20210 = AjarHangingWatcher        // the instrument that watches a frame
 	20211 = AjarHangingHeap           // materials, stores, rubble
 	20212 = AjarHangingBarrow         // something on wheels
+	20213 = AjarCamera24              // MAP24 BEFORE: the plate camera at pier D (the photograph at the lodge)
+	20214 = AjarLodgePhoto            // MAP24's lobby THEN and NOW: the photograph it took, shown once it has
 }
 
 // MAP25's decor (tools/look25.py places them, src/zscript/decor25.zs; the leak shows and hides them): sprites only,

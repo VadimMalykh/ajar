@@ -143,6 +143,7 @@ class AjarLeftHanging : EventHandler
 		ShowPainting(th, c);
 		ShowHistory();
 		ShowGate();
+		TendCamera(th, p);
 		// the alcove (the third secret) first entered: its cause set, so the cacodemon's ambush comes (cause 63)
 		let al = th.FindCause(ALCOVE);
 		if (p && al && al.setting == 0 && p.pos.x > ALCOVE_X1 && p.pos.x < ALCOVE_X2 && p.pos.y > ALCOVE_Y1 && p.pos.y < ALCOVE_Y2)
@@ -157,6 +158,45 @@ class AjarLeftHanging : EventHandler
 			Say(built ? "Fifty years on, the BLUE door hangs in the brass frame.\nThe night room has opened onto itself."
 				: "The brass frame is empty again.\nThe BLUE door was never left hanging.");
 		}
+	}
+
+	// --- the camera at pier D BEFORE (PLAN.md, "The photograph at the lodge"; hanging.zs) ----------------------------
+	// Its shutter goes once in a game of the level: CLICK_DELAY tics after held first gains pier D's bit (a colour door
+	// hung in 144) with the console player BEFORE; a door taken down and hung again, or a hang in another pier, does
+	// nothing. From the click on the photograph hangs in the lobby THEN and NOW (AjarLodgePhoto), for good. Saved with
+	// the game (as found is): camSeen, camPrimed, clickAt, clicked.
+	const CAMERA_BIT = 8;                  // 144: pier D (BY["D"], map_lefthanging.py)
+	const CLICK_DELAY = 17;                // half a second: the door's own sound is over
+	bool camSeen, camPrimed, clicked;
+	int clickAt, clickedAt;
+	AjarCamera24 camera;
+	AjarCameraFlash flash;
+	Array<AjarLodgePhoto> photos;
+	bool camLooked;
+	void TendCamera(AjarThenHandler th, Actor p)
+	{
+		if (!camLooked)
+		{
+			camLooked = true;
+			let it = ThinkerIterator.Create("AjarCamera24");
+			camera = AjarCamera24(it.Next());
+			it = ThinkerIterator.Create("AjarLodgePhoto");
+			AjarLodgePhoto ph;
+			while (ph = AjarLodgePhoto(it.Next())) photos.Push(ph);
+		}
+		bool hasD = (held & CAMERA_BIT) != 0;
+		if (camPrimed && hasD && !camSeen && !clicked && !clickAt && p && th.when.TimeOf(p.pos.xy) == AjarThen.T_BEFORE)
+			clickAt = level.maptime + CLICK_DELAY;
+		camSeen = hasD;
+		camPrimed = true;                  // (a door in 144 at the first tic was not hung there: no click)
+		if (clickAt && level.maptime >= clickAt)
+		{
+			clickAt = 0;
+			clicked = true;
+			clickedAt = level.maptime;
+			if (camera) flash = camera.Flash();
+		}
+		for (int i = 0; i < photos.Size(); i++) if (photos[i] && photos[i].bInvisible == clicked) photos[i].bInvisible = !clicked;
 	}
 
 	// --- the belt THEN: its crates taken away, fed, and the belt held under the player ------------------------------
@@ -948,6 +988,9 @@ class LeftHangingTest : EventHandler
 		else if (mode == 5) { Tour(mo); return; }
 		else if (mode == 6) Second(mo);
 		else if (mode == 7) Views2(mo);
+		else if (mode == 8) Camera(mo);
+		else if (mode == 9) CameraViews(mo);
+		else if (mode == 10) CameraSaved(mo);
 		Drive(mo);
 	}
 	void Done() { Console.Printf("AJARTEST leftHangingDone=1 checks=%d failed=%d", checks, fails); }
@@ -2568,6 +2611,283 @@ class LeftHangingTest : EventHandler
 			}
 		}
 		if (i == k) Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST tour over: %d views", k);
+	}
+
+	// --- the camera at pier D BEFORE and the photograph (PLAN.md, "The photograph at the lodge, as built") --------
+	// MODE=8 the checks: (a) a colour door hung first in another pier BEFORE (143): no click, no photograph; (b) GREEN
+	// hung in 144: CLICK_DELAY tics later the click (once), the flash's light at the lens for its TICS, the photograph
+	// THEN and NOW; (c) taken down and hung again: no second click, the photograph stays; (d) the camera: solid, its
+	// place clear 64 round it, a walk from pier E to pier D not stopped. MODE=9 the views (tools/smoke_MAP24_9.cfg),
+	// MODE=10 the flag across a save and a load (tools/smoke_MAP24_10.cfg).
+	const CAM_X = 1952; const CAM_Y = -320;          // NOW's coordinates (BEFORE: + 2 OFF)
+	const CAM_PARTS = 20;
+	const B2 = 2 * OFF;
+	AjarCamera24 Cam() { return LH().camera; }
+	int Flashes() { int n = 0; let it = ThinkerIterator.Create("AjarCameraFlash"); while (it.Next()) n++; return n; }
+	int CamParts() { int n = 0; let it = ThinkerIterator.Create("AjarCamPart"); while (it.Next()) n++; return n; }
+	// the photographs shown: bit 1 THEN's (frame A), bit 2 NOW's (frame B), each where it hangs; -1 one missing or wrong
+	int Photos()
+	{
+		let l = LH();
+		int n = 0, bits = 0;
+		for (int i = 0; i < l.photos.Size(); i++)
+		{
+			let ph = l.photos[i];
+			if (!ph) return -1;
+			int t = TimeOf(ph);
+			bool where = abs(ph.pos.x - 1) < 0.01 && abs(ph.pos.y - t * OFF - 320) < 0.01 && ph.frame == (t == 0 ? 1 : 0) && ph.bWallSprite;
+			if (!where || t == 2) return -1;
+			n++;
+			if (!ph.bInvisible) bits |= t == 1 ? 1 : 2;
+		}
+		return n == 2 ? bits : -1;
+	}
+	string CamSaid()
+	{
+		let l = LH();
+		let c = Cam();
+		return String.Format("held %d, clicked %d at %d, clickAt %d, shots %d, flashes %d, photos %d; t=%d", l.held, l.clicked, l.clickedAt,
+			l.clickAt, c ? c.shots : -1, Flashes(), Photos(), level.maptime);
+	}
+	// blocking lines within d of p, solid things within d of p (but the camera itself)
+	int LinesNear(Vector2 p, double d)
+	{
+		int n = 0;
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.sidedef[1] && !(l.flags & (Line.ML_BLOCKING | Line.ML_BLOCKEVERYTHING | Line.ML_BLOCK_PLAYERS))) continue;
+			Vector2 a = l.v1.p, b = l.v2.p, ab = b - a;
+			double u = clamp(((p - a) dot ab) / (ab dot ab), 0., 1.);
+			if ((a + ab * u - p).Length() < d) n++;
+		}
+		return n;
+	}
+	int ThingsNear(Actor c, double d)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a != c && a.bSolid && !(a is "PlayerPawn") && (a.pos.xy - c.pos.xy).Length() < d + a.radius) n++;
+		return n;
+	}
+	int StepsNear(Vector2 p, double d)                // ground round it not at the camera's floor
+	{
+		double z = FloorAt(p);
+		int n = 0;
+		for (int k = 0; k < 32; k++) for (double r = 8; r <= d; r += 8) if (abs(FloorAt(p + Actor.AngleToVector(k * 11.25) * r) - z) > 0.01) n++;
+		return n;
+	}
+	int hungAt;
+	double closest;
+	void Camera(Actor mo)
+	{
+		let l = LH();
+		if (Seg(15)) {}
+		if (At())
+		{
+			let c = Cam();
+			Check("cameraThere", c && TimeOf(c) == 2 && (c.pos.xy - (CAM_X, CAM_Y + B2)).Length() < 0.01 && abs(c.pos.z - FloorAt(c.pos.xy)) < 0.01,
+				c ? Where(c) : "no camera");
+			if (!c) { Done(); return; }
+			Check("cameraBody", c.bSolid && !c.bShootable && abs(c.radius - 10) < 0.01 && c.height >= 56 && CamParts() == CAM_PARTS,
+				String.Format("solid %d shootable %d radius %.0f height %.0f, %d pieces", c.bSolid, c.bShootable, c.radius, c.height, CamParts()));
+			Check("cameraFacesPierD", abs(Actor.DeltaAngle(c.angle, VectorAngle(1792 - CAM_X, -512 - CAM_Y))) < 3, String.Format("angle %.1f", c.angle));
+			Check("cameraClear64", LinesNear(c.pos.xy, c.radius + 64) == 0 && ThingsNear(c, c.radius + 64) == 0 && StepsNear(c.pos.xy, c.radius + 64) == 0,
+				String.Format("lines %d, solid things %d, steps %d within %.0f", LinesNear(c.pos.xy, c.radius + 64), ThingsNear(c, c.radius + 64),
+				StepsNear(c.pos.xy, c.radius + 64), c.radius + 64));
+			Check("noShotAtStart", !l.clicked && !l.clickAt && Flashes() == 0 && Photos() == 0 && c.shots == 0, CamSaid());
+			Check("soundDefined", int(Sound("ajar/shutter")) > 0);
+			// (d) the walk from pier E's mouth to pier D's, as he goes: the camera 160 east of it
+			Pose(mo, 1792, 700 + B2, 270);
+			closest = 1e9;
+			WalkTo(1792, -470 + B2);
+		}
+		if (Seg(400)) { if (Cam()) closest = min(closest, (mo.pos.xy - Cam().pos.xy).Length()); }
+		if (At())
+		{
+			Check("walkEtoD", mo.pos.y - B2 < -460 && abs(mo.pos.x - 1792) < 8, Where(mo) .. String.Format("; nearest the camera %.0f", closest));
+			Check("walkPassesCamera", closest > Cam().radius + mo.radius + 64, String.Format("nearest %.0f", closest));
+			// (a) GREEN hung first in pier E's frame 143, BEFORE
+			Pose(mo, 1792, 700 + B2, 90);
+			ScriptHang(green, 143);
+			h.carried = null;
+		}
+		if (Seg(60)) {}
+		if (At())
+		{
+			Check("otherPierHeld", (l.held & 4) && !(l.held & 8), CamSaid());
+			Check("otherPierNoClick", !l.clicked && !l.clickAt && Flashes() == 0 && Photos() == 0 && Cam().shots == 0, CamSaid());
+			InHand(green);
+		}
+		if (Seg(20)) {}
+		// (b) GREEN hung in 144, he north of its mouth
+		if (At())
+		{
+			Pose(mo, 1792, -470 + B2, 270);
+			ScriptHang(green, 144);
+			h.carried = null;
+			hungAt = level.maptime;
+		}
+		if (Seg(1)) {}
+		if (At()) Check("clickWaits", (l.held & 8) && !l.clicked && l.clickAt - hungAt >= AjarLeftHanging.CLICK_DELAY && l.clickAt - hungAt <= AjarLeftHanging.CLICK_DELAY + 1 && Photos() == 0,
+			CamSaid() .. String.Format("; hung at %d", hungAt));
+		if (Seg(14)) {}
+		if (At()) Check("noClickBefore17", !l.clicked && Flashes() == 0 && Cam().shots == 0, CamSaid());
+		if (Seg(1)) {}
+		if (At())
+		{
+			let fl = l.flash;
+			Check("clickAt17", l.clicked && l.clickedAt - hungAt >= AjarLeftHanging.CLICK_DELAY && l.clickedAt - hungAt <= AjarLeftHanging.CLICK_DELAY + 1 && Cam().shots == 1,
+				CamSaid() .. String.Format("; %d tics after the hang", l.clickedAt - hungAt));
+			Check("flashAtLens", fl && Flashes() == 1 && (fl.pos - Cam().LensAt()).Length() < 0.5 && fl.Lit(), fl ? Where(fl) : "no flash");
+			Check("photographShown", Photos() == 3, CamSaid());
+		}
+		if (Seg(3)) {}
+		if (At()) Check("flashStillLit", Flashes() == 1 && l.flash && l.flash.Lit(), CamSaid());
+		if (Seg(4)) {}
+		if (At()) Check("flashGone", Flashes() == 0, CamSaid() .. String.Format(" (lit %d tics)", AjarCameraFlash.LIT_TICS));
+		// (c) taken down and hung again
+		if (At()) InHand(green);
+		if (Seg(30)) {}
+		if (At()) { Check("photographStaysTaken", Photos() == 3 && !(l.held & 8), CamSaid()); ScriptHang(green, 144); h.carried = null; }
+		if (Seg(60)) {}
+		if (At()) Check("noSecondClick", (l.held & 8) && l.clicked && Cam().shots == 1 && Flashes() == 0 && !l.clickAt && Photos() == 3, CamSaid());
+		if (At()) { InHand(green); }
+		if (Seg(5)) {}
+		if (At()) { ScriptHang(green, 143); h.carried = null; }
+		if (Seg(40)) {}
+		if (At()) { Check("otherPierAfterNothing", Cam().shots == 1 && Photos() == 3, CamSaid()); Done(); }
+	}
+
+	// MODE=10: the click, a save (the cfg: `save` at 140), then a load (at 180): the flag, the photograph and the
+	// pieces come back as they were, and a hang again in 144 after the load does nothing
+	transient bool alive;                  // (not saved: false again after a load)
+	int loadedAt;
+	void CameraSaved(Actor mo)
+	{
+		let l = LH();
+		if (tic > 1 && !alive && !loadedAt)
+		{
+			loadedAt = tic;
+			Info(String.Format("loaded at tic %d (level time %d)", tic, level.maptime));
+		}
+		alive = true;
+		if (!loadedAt)
+		{
+			if (Seg(15)) {}
+			if (At()) { Pose(mo, 1792, -470 + B2, 270); ScriptHang(green, 144); h.carried = null; hungAt = level.maptime; }
+			if (Seg(40)) {}
+			if (At()) { Check("savedAfterClick", l.clicked && Cam().shots == 1 && Photos() == 3, CamSaid()); InHand(green); }
+			return;
+		}
+		int t = tic - loadedAt;
+		if (t == 5)
+		{
+			Check("loadedClicked", l.clicked && Cam() && Cam().shots == 1 && Photos() == 3 && CamParts() == CAM_PARTS && !(l.held & 8),
+				CamSaid() .. String.Format("; pieces %d", CamParts()));
+			Pose(mo, 1792, -470 + B2, 270);
+			ScriptHang(green, 144);
+			h.carried = null;
+		}
+		if (t == 50)
+		{
+			Check("loadedNoSecondClick", (l.held & 8) && Cam().shots == 1 && Flashes() == 0 && Photos() == 3, CamSaid());
+			Done();
+		}
+	}
+
+	// MODE=9: the views. Each 70 tics; a view through the tour's eye (AjarTourCam24) where the eye is not his
+	AjarTourCam24 eyeCam;
+	LoopFigure fig;
+	LoopPack pack;
+	void Eye(Actor mo, string what, double x, double y, double z, double ang, double pitch = 0, double fov = 90)
+	{
+		if (!eyeCam) eyeCam = AjarTourCam24(Actor.Spawn("AjarTourCam24", (x, y, z)));
+		eyeCam.SetOrigin((x, y, z), false);
+		eyeCam.angle = ang;
+		eyeCam.pitch = pitch;
+		eyeCam.ClearInterpolation();
+		eyeCam.CameraFOV = fov;                // (the eye's own: a camera not his body draws at its CameraFOV)
+		mo.player.camera = eyeCam;
+		Info(String.Format("view %d: %s", viewN++, what));
+	}
+	void EyeOff(Actor mo) { mo.player.camera = mo; }
+	void Pieces(bool shown) { let it = ThinkerIterator.Create("AjarCamPart"); Actor a; while (a = Actor(it.Next())) a.bInvisible = !shown; }
+	// the stand-in for him at pier D's mouth: the title scene's marine, facing the frame; with the door under its arm
+	// (`carry`) or the door hung
+	void Stand(Actor mo, double x, double y, double ang, bool carry)
+	{
+		if (!fig) { fig = LoopFigure(Actor.Spawn("LoopFigure", (x, y, FloorAt((x, y))))); fig.translation = mo.translation; }
+		fig.SetOrigin((x, y, FloorAt((x, y))), false);
+		fig.angle = ang;
+		fig.ClearInterpolation();
+		if (!pack) pack = LoopPack(Actor.Spawn("LoopPack", fig.pos));
+		pack.bInvisible = !carry;
+		pack.SetOrigin((fig.pos.xy + Actor.AngleToVector(fig.angle + 90, AjarLoop.PACK_SIDE), fig.pos.z + 3), false);
+		pack.angle = fig.angle + 90;
+		pack.ClearInterpolation();
+	}
+	bool freeze;
+	void CameraViews(Actor mo)
+	{
+		let l = LH();
+		double gz = FloorAt((CAM_X, CAM_Y + B2));
+		double lensA = Cam() ? Cam().angle : 230;
+		if (freeze && l.flash) l.flash.litAge = 0;
+		if (Seg(15)) {}
+		if (At()) { mo.bInvisible = true; mo.player.cheats |= CF_NOTARGET; }
+		// before the click
+		if (At()) View(mo, "the lobby NOW before the click: the wall by the painting bare", 300, 320, 180);
+		if (Seg(69)) {}
+		if (At()) View(mo, "yard B BEFORE from his walk (pier E to pier D, at y 0): the camera ahead, left of his way", 1792, 40 + B2, 270);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the camera from his walk, turned to it (from (1792, -80))", 1792, -80 + B2, VectorAngle(CAM_X - 1792, CAM_Y + 80));
+		if (Seg(69)) {}
+		if (At()) Eye(mo, "the camera close, from its lens side (south-west)", CAM_X - 62, CAM_Y - 70 + B2, gz + 52, VectorAngle(62, 70), 8);
+		if (Seg(69)) {}
+		if (At()) Eye(mo, "the camera close, from its left (south-east)", CAM_X + 60, CAM_Y - 62 + B2, gz + 50, VectorAngle(-60, 62), 8);
+		if (Seg(69)) {}
+		if (At()) Eye(mo, "the camera close, from behind (north-east): the cloth", CAM_X + 70, CAM_Y + 66 + B2, gz + 56, VectorAngle(-70, -66), 10);
+		if (Seg(69)) {}
+		if (At()) Eye(mo, "the camera close, from its right (north-west), low: the legs on the ground", CAM_X - 58, CAM_Y + 64 + B2, gz + 30, VectorAngle(58, -64), -4);
+		if (Seg(69)) {}
+		// the photograph's source: from the lens, the pieces hidden, the marine at the mouth with the door under its arm,
+		// then with the door hung (GREEN in 144, he NOW out of the way: no click; the views' click is made by hand below)
+		if (At()) { Pose(mo, 300, 200, 90); Pieces(false); Stand(mo, 1810, -470 + B2, 262, true); Eye(mo, "the photograph's source: from the lens, the marine at pier D's mouth, the door under its arm", CAM_X + 1, CAM_Y + B2 + 1, gz + 56, VectorAngle(1806 - CAM_X, -490 - CAM_Y), 5, 48); }
+		if (Seg(69)) {}
+		if (At()) { Stand(mo, 1772, -466 + B2, 262, false); ScriptHang(green, 144); h.carried = null; }
+		if (At()) Eye(mo, "the photograph's source: from the lens, the marine at pier D's mouth, GREEN hung (the words said)", CAM_X + 1, CAM_Y + B2 + 1, gz + 56, VectorAngle(1800 - CAM_X, -490 - CAM_Y), 5, 48);
+		if (Seg(68)) {}
+		if (At()) { h.said = ""; Eye(mo, "the photograph's source: from the lens, the marine at pier D's mouth, GREEN hung", CAM_X + 1, CAM_Y + B2 + 1, gz + 56, VectorAngle(1800 - CAM_X, -490 - CAM_Y), 5, 48); }
+		if (Seg(69)) {}
+		// the flash, held at its first tic: from behind the camera over it, and from his place at the mouth
+		if (At()) { Pieces(true); Check("noClickWhileNow", !l.clicked && !l.clickAt, CamSaid()); l.clicked = true; l.clickedAt = level.maptime;
+			if (Cam()) l.flash = Cam().Flash(); freeze = true;
+			Eye(mo, "the flash (held at its first tic), from behind the camera: the pier and the marine lit", CAM_X + 70, CAM_Y + 66 + B2, gz + 64, VectorAngle(1792 - CAM_X - 70, -500 - CAM_Y - 66), 6); }
+		if (Seg(69)) {}
+		if (At()) { freeze = false; if (l.flash) l.flash.Destroy(); }
+		if (At()) Eye(mo, "the same without the flash", CAM_X + 70, CAM_Y + 66 + B2, gz + 64, VectorAngle(1792 - CAM_X - 70, -500 - CAM_Y - 66), 6);
+		if (Seg(68)) {}
+		if (At()) { if (Cam()) l.flash = Cam().Flash(); freeze = true; EyeOff(mo); fig.bInvisible = true; View(mo, "the flash (held at its first tic), from his place at the mouth: the pier lit from behind him", 1792, -440 + B2, 270); }
+		if (Seg(69)) {}
+		if (At()) { freeze = false; if (l.flash) l.flash.Destroy(); }
+		if (At()) View(mo, "the same without the flash", 1792, -440 + B2, 270);
+		if (Seg(68)) {}
+		if (At()) { if (Cam()) l.flash = Cam().Flash(); freeze = true;
+			Eye(mo, "the flash (held at its first tic) seen from the pier's side: the flare at the lens", CAM_X - 100, CAM_Y - 110 + B2, gz + 48, VectorAngle(100, 110), 0); }
+		if (Seg(69)) {}
+		if (At()) { freeze = false; if (l.flash) l.flash.Destroy(); EyeOff(mo); }
+		// after the click: the lobby THEN and NOW
+		if (At()) View(mo, "the lobby NOW after the click: the photograph by the painting, from the middle", 300, 320, 180);
+		if (Seg(68)) {}
+		if (At()) View(mo, "the lobby NOW: the photograph from 120 (the card NOT STAFF. WHO?)", 120, 320, 180);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the lobby THEN after the click: the photograph bare, by the painting", 300, 320 + OFF, 180);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the lobby THEN: the photograph from 120", 120, 320 + OFF, 180);
+		if (Seg(69)) {}
+		if (At()) { Console.Printf("AJARTEST leftHangingViews=%d", viewN); Done(); }
 	}
 }
 

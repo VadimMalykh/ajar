@@ -36,6 +36,7 @@ make_all() gives build.py:
     sounds/ajwater.wav ... sounds/ajwheel.wav  MAP20's water (WATER)
     sounds/ajwind.wav, sounds/ajhum.wav        MAP25's wind AFTER and its machine's hum (AMBIENT): loops, made from
                                                noise and sines alone
+    sounds/ajshut.wav                          MAP24's camera's shutter (CAMERA: ajar/shutter)
     sndinfo.txt     ajar/take -> ajtake, ajar/take1..n -> ajtake1..n, ajar/set1..n -> ajset1..n, and the above
     ajsounds.txt    one line a sound, kind|logical name|its name|pitch: first
                     the game's two (kind gametake, gameset), then the
@@ -688,6 +689,23 @@ def machine_hum():
     return _seamless(x, n)
 
 
+# --- MAP24's plate camera (hanging.zs AjarCamera24; PLAN.md, "The photograph at the lodge") ----------------------
+def shutter():
+    """A plate camera's shutter: the release's tick, then 40 ms on the blades' clack on a wooden box, a short ring."""
+    tick = decay(highpass(_noise(0.012, 2440), 2500), 0.01)
+    clack = decay(lowpass(highpass(_noise(0.05, 2441), 400), 4000), 0.04)
+    ring = decay([0.5 * math.sin(2 * math.pi * 620 * i / OUT) + 0.3 * math.sin(2 * math.pi * 1730 * i / OUT)
+                  for i in range(S(0.12))], 0.08)
+    knock = cut(hit(speed(rpg("bookPlace1"), 1.6)), 0, 0.12)
+    return mix((tick, 0, -4), (click(4.0), 0.0, -2), (clack, 0.04), (ring, 0.04, -12), (knock, 0.035, -4))
+
+
+CAMERA = [
+    # logical name    lump      the recipe
+    ("ajar/shutter",  "ajshut",  shutter),
+]
+
+
 AMBIENT = [
     # logical name   lump       the recipe       loudness     what plays it
     ("ajar/wind",    "ajwind",   wind_after,     WIND_LOUD,   "MAP25 AFTER under the open sky (after.zs AjarSkyWind)"),
@@ -735,6 +753,9 @@ def make_all():
         for logical, lump, recipe, loop in WATER:
             out[f"sounds/{lump}.wav"] = wav(_loop(_loud(recipe())) if loop else finish(recipe()))
             snd.append(f"{logical}\t{lump}\t\t// MAP20: {first_line(recipe)}")
+        for logical, lump, recipe in CAMERA:
+            out[f"sounds/{lump}.wav"] = wav(finish(recipe()))
+            snd.append(f"{logical}\t{lump}\t\t// MAP24: {first_line(recipe)}")
         for logical, lump, recipe, loud, who in AMBIENT:
             x = _level(recipe(), loud)
             assert seam_ok(x), logical
