@@ -162,3 +162,4 @@ version "4.10"
 #include "zscript/fliptest.zs"
 #include "zscript/map30.zs"               // MAP30 "As You Were": its own things (the signal out by day)
 #include "zscript/map30test.zs"           // MAP30 "As You Were": the town and the round, its tests
+#include "zscript/otherone.zs"            // the other one in the town: the marine at the store's arcade's gate, MAP08 and MAP30 (task other-one)
