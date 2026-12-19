@@ -66964,3 +66964,9 @@ the photograph, the pieces; no click after), MODE=9 views, MAP11 MODE=13 views a
 **Weak, his to judge**: in daylight (light 240) the flash brightens the pier only a little: the clack and the flare
 carry it. The print's figure is about 14 high; the camera from straight ahead is mostly its lens board; the MAP24
 photograph hangs under the painting's south end, not level with it.
+**MAP21 NOW** (task photograph, a second worker): the same notice on the same piece (LX+320..384, north wall), at
+the same height, over the porter's key board's ghost that was there (MAP21 only: MAP11 never had the board), so its
+clean paint still shows as a thin rim round the print and card (gfx_longrun.photo_ghost_name/make_photo: AJUG12P,
+drawn twice the size). **MAP21 THEN** unchanged: that piece holds the key board with key 1 (z 26..78), so no bare
+print there. Checked: build clean; pkgdiff MAP21 one sidedef's texture, one patch; mapcheck, bandcheck, portalcheck
+MAP21 as before; MAP21 MODE=1, 2, 4, 9, 40..44 none failed; 3, 5, 7, 8 (views) ran through.

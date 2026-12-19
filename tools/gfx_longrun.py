@@ -1610,6 +1610,36 @@ def ghost_name(part, w, rects, shift=0, stubs=None):
     return GHOSTS.setdefault(key, f"AJUG{len(GHOSTS):02d}")
 
 
+PHOTO_GHOSTS = set()    # the ghosts that the photograph at the lodge is pinned over (make_photo draws them)
+
+
+def photo_ghost_name(part, w, rects, shift=0, stubs=None):
+    """NOW: a ghost (as ghost_name, numbered alike) with MAP11's notice pinned over it (PLAN.md, "The photograph at
+    the lodge"): the texture <ghost>P, drawn at twice the size (make_photo)."""
+    nm = ghost_name(part, w, rects, shift, stubs)
+    PHOTO_GHOSTS.add(nm)
+    return nm + "P"
+
+
+def make_photo(out):
+    """<ghost>P: patch <ghost>PH, the ghost with gfx_photo's notice (MAP11's AJIPH<look>), put together at half in
+    textures.txt (after gfx.py has written that file: make_all calls this late, as gfx_institute.make_photo)."""
+    import gfx_photo
+    entries = []
+    for (part, w, shift, rects, stubs), nm in GHOSTS.items():
+        if nm not in PHOTO_GHOSTS:
+            continue
+        im = gfx_photo.notice_on(ghost(part, w, rects, shift, int(nm[4:]), stubs=stubs))
+        out[f"patches/{nm}PH.png"] = im.png()
+        entries.append(f'WallTexture "{nm}P", {im.w}, {im.h}\n{{\n\tXScale 2.0\n\tYScale 2.0\n'
+                       f'\tPatch "{nm}PH", 0, 0\n}}\n')
+    if entries:
+        old = out.get("textures.txt", b"")
+        old = old if isinstance(old, bytes) else old.encode()
+        out["textures.txt"] = old + ("\n// MAP21's lobby NOW: the photograph at the lodge over the key board's ghost "
+                                     "(tools/gfx_longrun.make_photo), twice the size\n" + "".join(entries)).encode()
+
+
 # where each picture covers its wall (x1, y1, x2, y2, y from the top): the size of its ghost now
 RECT = {"SC": (6, 66, 122, 200), "PB": (8, 78, 120, 178), "WN": (4, 68, 124, 202), "PP": (16, 0, 48, 222),
         "NT": (1, 116, 64, 229), "GB": (8, 74, 120, 192)}

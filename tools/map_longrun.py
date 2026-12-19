@@ -786,7 +786,10 @@ frame((LX + 1024, 288), (LX + 1024, 352), (1, 0), 110, LB)
 # the boards THEN (gfx_longrun: drawn for walls laid from a multiple of 64) and NOW where they hung
 assert I1._shift(*KEY_BOARD, (0, 1)) == 0 and I1._shift(*HONOUR, (0, -1)) == 0
 hang_raw(t.then, *KEY_BOARD, GL.KEY_BOARD)
-ghost(*KEY_BOARD, (0, 1), "LB", [GL.RECT["KB"]])
+# NOW MAP11's photograph at the lodge (map_institute1 "PH": NOT STAFF. WHO?) is pinned there, over the board's ghost
+# (PLAN.md, "The photograph at the lodge, as built"); THEN the board holds this piece
+assert I1._shift(*KEY_BOARD, (0, 1)) == 0
+hang_raw(t.now, *KEY_BOARD, GL.photo_ghost_name("LB", 64, [GL.RECT["KB"]]))
 hang_raw(t.then, *HONOUR, GL.HONOUR_BOARD)
 ghost(*HONOUR, (0, -1), "LB", [GL.RECT["HB"]])
 # key 1 THEN hangs on the porter's key board, under hook 1: held up (no gravity: a UDMF thing's gravity 0) and drawn
