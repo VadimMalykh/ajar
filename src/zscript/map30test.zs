@@ -65,6 +65,11 @@
 // 24 their views (smoke_MAP30_24.cfg), 25 the joints' alone (for GLES: EXTRA="+vid_preferbackend 2").
 // The secrets (task map30-secrets; SecretsRun and after): 31 the four in one run, walked, the bus between the times; 32
 // what does not open or let in; 33 their views (smoke_MAP30_33.cfg; for GLES: EXTRA="+vid_preferbackend 2").
+// The street as MAP29's, the film, the plates (task map30-street; Street34 and after): 34 the safe deposit's porch NOW and
+// THEN only (its roof, piers, doors, sign, board, clock), the east pavement walked past it at both times, the first-aid
+// post's niche THEN and BEFORE (its two medikits taken), the archway's gate THEN speaking, the market's clock NOW at
+// 11.45, the film's camera and THEN's screen on it, the other screens as they were; 35 their views (smoke_MAP30_35.cfg);
+// 36 the frame rate in THEN's auditorium facing the screen, the camera drawing and then gone (RenderOverlay).
 
 class Map30Test : EventHandler
 {
@@ -292,6 +297,9 @@ class Map30Test : EventHandler
 		else if (mode == 31) SecretsRun(mo);
 		else if (mode == 32) SecretsRefused(mo);
 		else if (mode == 33) SecretsViews(mo);
+		else if (mode == 34) Street34(mo);
+		else if (mode == 35) StreetViews(mo);
+		else if (mode == 36) FilmRate(mo);
 		else if (mode == 19 && tic == 2 && lt) lt.TakeOver(19);     // the end's trap search, at once (looptest.zs mode 19)
 		Drive(mo);
 	}
@@ -1101,7 +1109,7 @@ class Map30Test : EventHandler
 			else if (T() == 1)
 			{
 				// (the stands' faces are set in their PostBeginPlay, after the level's first tic)
-				Check("clocksThenHalfPastThree", StandsAt(T_T, 11) == 2 && StandsAt(T_N, 11) == 0 && CountOf("Map30Clock") == 2 && CountOf("Map30Clock", T_T) == 1
+				Check("clocksThenHalfPastThree", StandsAt(T_T, 11) == 2 && StandsAt(T_N, 11) == 0 && CountOf("Map30Clock") == 3 && CountOf("Map30Clock", T_T) == 1
 					&& CountOf("Map30Clock", T_B) == 1 && CountOf("Map29TownClock", T_T) == 0 && CountOf("Map29TownClock", T_B) == 0,
 					String.Format("posts THEN at L %d (NOW %d); market clock THEN %d, MAP29's THEN %d;%s", StandsAt(T_T, 11), StandsAt(T_N, 11), CountOf("Map30Clock", T_T), CountOf("Map29TownClock", T_T), Stands()));
 				Check("lampsOutByDay", LampsLit(T_T) == 0 && LampsLit(T_B) == 0 && LampsLit(T_N) > 0,
@@ -3523,5 +3531,255 @@ class Map30Test : EventHandler
 		else if (act == 4) { UseBy(mo, 105); UseBy(mo, 108); UseBy(mo, 126); UseBy(mo, 129); UseBy(mo, 147); UseBy(mo, 150); }
 		Pose(mo, SV[6 * v], SV[6 * v + 1] + Y(t), SV[6 * v + 2], SV[6 * v + 3]);
 		Info(String.Format("secretview %d (shot %d): %s facing %.0f; %s; %s", v, v + 1, Where(mo), SV[6 * v + 2], Kiosk(), Cold()));
+	}
+
+	// --- the street as MAP29's, the film, the plates (task map30-street) -----------------------------------------------
+	const PORCH_X = 2420;                   // a point under the safe deposit's porch (x 2400..2480, y -2832..-2464)
+	const PORCH_Y = -2700;
+	const SCREEN_X = 1136;                  // the Palace's screen: its line (x 1136, y -3472..-3216; the film 160..288)
+	// the texture on part k of a line at x (a line along y) whose middle is at y (time t), "" none
+	string TexAt(double x, double y, int t, int part)
+	{
+		y += Y(t);
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.v1.p.x != x || l.v2.p.x != x) continue;
+			double a = min(l.v1.p.y, l.v2.p.y), b = max(l.v1.p.y, l.v2.p.y);
+			if (y <= a || y >= b) continue;
+			for (int k = 0; k < 2; k++)
+			{
+				if (!l.sidedef[k]) continue;
+				TextureID id = l.sidedef[k].GetTexture(part);
+				if (id.IsValid() && id.Exists()) return TexMan.GetName(id);
+			}
+			return "";
+		}
+		return "none";
+	}
+	int LinesWithT(string tex, int t, int part = Side.mid)
+	{
+		TextureID id = TexMan.CheckForTexture(tex, TexMan.Type_Any);
+		int n = 0;
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (th.when.TimeOf(l.v1.p + l.delta / 2) != t) continue;
+			for (int k = 0; k < 2; k++) if (l.sidedef[k] && l.sidedef[k].GetTexture(part) == id) { n++; break; }
+		}
+		return n;
+	}
+	Actor OneOf(class<Actor> c, int t)
+	{
+		let ti = ThinkerIterator.Create(c);
+		Actor a;
+		while (a = Actor(ti.Next())) if (a.GetClass() == c && TimeOf(a) == t) return a;
+		return null;
+	}
+	string SprOf(Actor a) { return a ? String.Format("%s %c", TexMan.GetName(a.CurState.GetSpriteTexture(0)), 65 + a.frame) : "none"; }
+	bool SprIs(Actor a, name spr, int frm) { return a && a.sprite == Actor.GetSpriteIndex(spr) && a.frame == frm; }
+	int KitsInNiche(int t)
+	{
+		let ti = ThinkerIterator.Create("Medikit");
+		Actor a;
+		int n = 0;
+		while (a = Actor(ti.Next()))
+			if (TimeOf(a) == t && a.pos.x > 2016 && a.pos.x < 2048 && a.pos.y - Y(t) > -144 && a.pos.y - Y(t) < -80) n++;
+		return n;
+	}
+	// the free floor across the pavement beside a pier (x 2392..2440 at y): pavement height, the porch's roof or the sky
+	bool PavementFree(double y, int t)
+	{
+		for (double x = 2392; x <= 2436; x += 4)
+		{
+			Sector s = SectorAt(x, y + Y(t));
+			if (s.floorplane.ZatPoint((x, y + Y(t))) != 8 || CZ(x, y + Y(t)) < 128) return false;
+		}
+		return true;
+	}
+	string Porch(int t)
+	{
+		return String.Format("%s: ceiling %.0f, piers %.0f %.0f, doors %s, wicket %s, sign %s", TN(t), CZ(PORCH_X, PORCH_Y + Y(t)),
+			FloorAt((2444, -2560 + Y(t))), FloorAt((2444, -2144 + Y(t))), TexAt(2480, -2752, t, Side.mid), TexAt(2496, -2648, t, Side.mid),
+			TexAt(2400, -2752, t, Side.mid));
+	}
+	string Screens()
+	{
+		return String.Format("screens: NOW %s, THEN %s, BEFORE %s, AFTER %s", TexAt(SCREEN_X, -3344, AjarThen.T_NOW, Side.top),
+			TexAt(SCREEN_X, -3344, AjarThen.T_THEN, Side.top), TexAt(SCREEN_X, -3344, AjarThen.T_BEFORE, Side.top),
+			TexAt(SCREEN_X, -3344, AjarThen.T_AFTER, Side.top));
+	}
+	void Street34(Actor mo)
+	{
+		let T_N = AjarThen.T_NOW, T_T = AjarThen.T_THEN, T_B = AjarThen.T_BEFORE, T_A = AjarThen.T_AFTER;
+		switch (step)
+		{
+		case 0:
+			if (T() < 2) break;         // (the things' faces are set in their PostBeginPlay)
+			Check("porchNowAndThen", CZ(PORCH_X, PORCH_Y) == 128 && CZ(PORCH_X, PORCH_Y + OFF) == 128 && FloorAt((2444, -2560)) == 128
+				&& FloorAt((2444, -2560 + OFF)) == 128 && FloorAt((2444, -2144)) == 512 && FloorAt((2444, -2144 + OFF)) == 512,
+				Porch(T_N) .. "; " .. Porch(T_T));
+			Check("noPorchBeforeAfter", CZ(PORCH_X, PORCH_Y + 2 * OFF) != 128 && FloorAt((2444, -2560 + 2 * OFF)) == 8
+				&& CZ(PORCH_X, PORCH_Y + AY) != 128 && FloorAt((2444, -2560 + AY)) != 128, Porch(T_B) .. "; " .. Porch(T_A));
+			Check("porchPictures", TexAt(2480, -2752, T_N, Side.mid) == "AJ29GO" && TexAt(2480, -2752, T_T, Side.mid) == "AJ29GO"
+				&& TexAt(2496, -2648, T_N, Side.mid) == "AJ29WK" && TexAt(2496, -2648, T_T, Side.mid) == "AJ29WK"
+				&& TexAt(2400, -2752, T_N, Side.mid) == "AJ29S1" && TexAt(2400, -2752, T_T, Side.mid) == "AJ29S1"
+				&& LinesWithT("AJ29GO", T_B) == 0 && LinesWithT("AJ29GO", T_A) == 0 && LinesWithT("AJ29S1", T_B) == 0 && LinesWithT("AJ29S1", T_A) == 0
+				&& TexAt(2480, -2752, T_B, Side.mid) == "AJ29SF", Porch(T_N) .. "; " .. Porch(T_T) .. "; " .. Porch(T_B));
+			Check("porchBoard", CountOf("Map30Board") == 2 && SprIs(OneOf("Map30Board", T_T), 'AJ2G', 0) && SprIs(OneOf("Map30Board", T_N), 'AJ3U', 0),
+				String.Format("%d; THEN %s, NOW %s", CountOf("Map30Board"), SprOf(OneOf("Map30Board", T_T)), SprOf(OneOf("Map30Board", T_N))));
+			Check("porchClock", CountOf("Map30PorchClock") == 2 && SprIs(OneOf("Map30PorchClock", T_T), 'AJ3Z', 2) && SprIs(OneOf("Map30PorchClock", T_N), 'AJ3Z', 3)
+				&& Bright(OneOf("Map30PorchClock", T_T)) == 1 && Bright(OneOf("Map30PorchClock", T_N)) == 0,
+				String.Format("%d; THEN %s, NOW %s", CountOf("Map30PorchClock"), SprOf(OneOf("Map30PorchClock", T_T)), SprOf(OneOf("Map30PorchClock", T_N))));
+			Check("porchLamp", LampAt(2376, -2462, T_N) == 1 && LampAt(2376, -2462, T_T) == 2,
+				String.Format("NOW %d, THEN %d (1 lit, 2 grey)", LampAt(2376, -2462, T_N), LampAt(2376, -2462, T_T)));
+			Check("marketClockNow", CountOf("Map29TownClock") == 0 && CountOf("Map30Clock", T_N) == 1 && SprIs(OneOf("Map30Clock", T_N), 'AJ2D', 22)
+				&& SprIs(OneOf("Map30Clock", T_T), 'AJ3Z', 0) && SprIs(OneOf("Map30Clock", T_B), 'AJ3Z', 1),
+				String.Format("NOW %s (MAP29's 11.45: AJ2D W), THEN %s, BEFORE %s; MAP29's %d", SprOf(OneOf("Map30Clock", T_N)),
+				SprOf(OneOf("Map30Clock", T_T)), SprOf(OneOf("Map30Clock", T_B)), CountOf("Map29TownClock")));
+			let fm = Map30Film.Get();
+			Check("filmCamera", fm && fm.cam && TimeOf(fm.cam) == T_N && (fm.cam.pos.xy - (2240, 104)).Length() < 0.5 && abs(fm.cam.pos.z - FloorAt((2240, 104)) - 64) < 0.5
+				&& fm.cam.pitch == 5 && fm.cam.angle == 90 && fm.whirr && TimeOf(fm.whirr) == T_T,
+				fm && fm.cam ? String.Format("camera %s pitch %.0f angle %.0f; whirr %s", Where(fm.cam), fm.cam.pitch, fm.cam.angle, Where(fm.whirr)) : "none");
+			Check("screens", TexAt(SCREEN_X, -3344, T_T, Side.top) == "AJ29FM" && LinesWithT("AJ29FM", T_T, Side.top) == 1
+				&& LinesWithT("AJ29FM", T_N, Side.top) + LinesWithT("AJ29FM", T_B, Side.top) + LinesWithT("AJ29FM", T_A, Side.top) == 0
+				&& TexAt(SCREEN_X, -3344, T_N, Side.top) == "AJYR03" && TexAt(SCREEN_X, -3344, T_B, Side.top) == "AJYR01", Screens());
+			Check("pavementFree", PavementFree(-2560, T_N) && PavementFree(-2144, T_N) && PavementFree(-2560, T_T) && PavementFree(-2144, T_T)
+				&& PavementFree(-2648, T_N) && PavementFree(-2648, T_T), "x 2392..2440 beside the piers and the wicket, NOW and THEN");
+			Check("voiceThen", CountOf("Map30Voice") == 1 && CountOf("Map30Voice", T_T) == 1, String.Format("%d", CountOf("Map30Voice")));
+			Next();
+			break;
+		case 1:     // down the east pavement past the porch NOW, north to south, a body's width from the piers
+			if (T() == 0) { Pose(mo, 2340, -1980, 270); Go(2340, -2120); Go(2416, -2130); Go(2416, -2900); }
+			Upto(Arrived() && mo.pos.y < -2890, 400, "walkPastPorchNow", Where(mo));
+			break;
+		case 2:
+			if (T() == 0) { Pose(mo, 2340, -1980 + OFF, 270); Go(2340, -2120 + OFF); Go(2416, -2130 + OFF); Go(2416, -2900 + OFF); }
+			Upto(Arrived() && mo.pos.y < -2890 + OFF, 400, "walkPastPorchThen", Where(mo));
+			break;
+		case 3:     // the first-aid post's niche THEN, BEFORE: two medikits each; NOW and AFTER the plain front
+			if (T() == 0)
+			{
+				Check("nicheThenBefore", KitsInNiche(T_T) == 2 && KitsInNiche(T_B) == 2 && KitsInNiche(T_N) == 0 && KitsInNiche(T_A) == 0
+					&& FloorAt((2032, -112 + OFF)) == 40 && CZ(2032, -112 + OFF) == 120 && FloorAt((2032, -112 + 2 * OFF)) == 40
+					&& TexAt(2048, -112, T_T, Side.top) == "AJ29FA" && TexAt(2048, -112, T_N, Side.mid) == "AJ8XS",
+					String.Format("kits THEN %d BEFORE %d NOW %d AFTER %d; THEN %.0f..%.0f %s; NOW %s", KitsInNiche(T_T), KitsInNiche(T_B),
+					KitsInNiche(T_N), KitsInNiche(T_A), FloorAt((2032, -112 + OFF)), CZ(2032, -112 + OFF), TexAt(2048, -112, T_T, Side.top), TexAt(2048, -112, T_N, Side.mid)));
+				Pose(mo, 2070, -124 + OFF, 180);
+				mo.health = mo.player.health = 30;
+				Keys(WALKKEY);
+			}
+			else if (T() == 20) { Pose(mo, 2070, -100 + OFF, 180); Keys(WALKKEY); }
+			else if (T() >= 40) Upto(KitsInNiche(T_T) == 0, 200, "nicheTakenThen", String.Format("health %d, left %d; %s", mo.health, KitsInNiche(T_T), Where(mo)));
+			break;
+		case 4:
+			if (T() == 0)
+			{
+				Pose(mo, 2070, -124 + 2 * OFF, 180);
+				mo.health = mo.player.health = 30;
+				Keys(WALKKEY);
+			}
+			else if (T() == 20) { Pose(mo, 2070, -100 + 2 * OFF, 180); Keys(WALKKEY); }
+			else if (T() >= 40) Upto(KitsInNiche(T_B) == 0, 200, "nicheTakenBefore", String.Format("health %d, left %d; %s", mo.health, KitsInNiche(T_B), Where(mo)));
+			break;
+		case 5:     // the archway's gate THEN, used: MAP29's words; NOW nothing
+			if (T() == 0) { Pose(mo, 2420, -1232 + OFF, 0); PressUse(mo); }
+			else if (T() == 1)
+			{
+				let v = Map30Voice(OneOf("Map30Voice", T_T));
+				Check("gateSpeaksThen", h.said == "The yard is locked by day." && v && v.heard == 1, String.Format("\"%s\" heard %d", h.said, v ? v.heard : -1));
+				Pose(mo, 2420, -1232, 0); PressUse(mo);
+			}
+			else if (T() == 2)
+			{
+				Check("gateSilentNow", h.said == "", String.Format("\"%s\"", h.said));
+				Pose(mo, 2072, -3160 + OFF, 180); PressUse(mo);      // the Palace's board's wall THEN: nothing to use
+			}
+			else if (T() == 3)
+			{
+				Check("palaceBoardSilentThen", h.said == "", String.Format("\"%s\"", h.said));
+				Next();
+			}
+			break;
+		default:
+			Done();
+		}
+	}
+	int Bright(Actor a) { return a ? (a.bBright ? 1 : 0) : -1; }
+	// a Column (Doom's lamp) at (x, y) at time t: 1 lit, 2 grey (Map30Day), 0 none
+	int LampAt(double x, double y, int t)
+	{
+		let ti = ThinkerIterator.Create("Column");
+		Actor a;
+		while (a = Actor(ti.Next()))
+			if (a.GetClass() == "Column" && TimeOf(a) == t && (a.pos.xy - (x, y + Y(t))).Length() < 2) return a.translation == 0 ? 1 : 2;
+		return 0;
+	}
+
+	// mode 35: the views (x, y in NOW's coordinates, angle, pitch, time)
+	static const double STV[] = {
+		2200, -2330, 304, 0, 0,        //  - (shot 1: the level's first words still on the screen; not a view)
+		2200, -2330, 304, 0, 0,        //  0 the porch NOW from the street's north-west, the pier's board, the clock
+		2150, -2700, 0, -4, 0,         //  1 NOW across the street: the doors, the sign, the wicket
+		2200, -2330, 304, 0, 1,        //  2 THEN
+		2150, -2700, 0, -4, 1,         //  3 THEN across
+		2150, -2700, 0, -4, 2,         //  4 BEFORE: the plain front (another task's site)
+		2150, -2700, 0, -4, 3,         //  5 AFTER: Doom's steps and the breach
+		2400, -2350, 270, 0, 0,        //  6 NOW down the pavement past the piers
+		2250, -112, 180, -4, 1,        //  7 the first-aid post's niche THEN, its plate over it
+		2250, -112, 180, -4, 2,        //  8 BEFORE
+		2250, -112, 180, -4, 0,        //  9 NOW: the plain front
+		1590, -3344, 180, -17, 1,      // 10 THEN's screen from the back row: NOW's square, live, grey
+		1300, -3344, 180, -28, 1,      // 11 from the front row
+		1590, -3344, 180, -17, 0,      // 12 NOW's screen (blank)
+		1590, -3344, 180, -17, 2,      // 13 BEFORE's (lit)
+		3020, -3424, 0, -22, 0,        // 14 the market's clock NOW, at 11.45
+		2240, 354, 90, -10, 0,         // 15 the bus's face from the square's middle NOW (350 away)
+		2240, 354, 90, -10, 1,         // 16 THEN
+		2240, 354, 90, -10, 2,         // 17 BEFORE
+		2240, 354, 90, -10, 3,         // 18 AFTER
+		2288, 56, 90, -6, 0,           // 19 from the gateway NOW (650 away)
+		2288, 56, 90, -6, 1,           // 20 THEN
+		2288, 56, 90, -6, 2,           // 21 BEFORE
+		2288, 56, 90, -6, 3,           // 22 AFTER
+		2240, 104, 90, 5, 0            // 23 where the film's camera stands NOW (the player's eye 41 up, the camera's 64)
+	};
+	void StreetViews(Actor mo)
+	{
+		if (T() % 70 != 35) return;
+		int v = T() / 70, n = STV.Size() / 5;
+		if (v >= n) { Info(Screens() .. "; " .. Gates()); Done(); return; }
+		int t = STV[5 * v + 4];
+		static const int TT[] = { AjarThen.T_NOW, AjarThen.T_THEN, AjarThen.T_BEFORE, AjarThen.T_AFTER };
+		Pose(mo, STV[5 * v], STV[5 * v + 1] + Y(TT[t]), STV[5 * v + 2], STV[5 * v + 3]);
+		Info(String.Format("streetview %d (shot %d): %s facing %.0f", v - 1, v + 1, Where(mo), STV[5 * v + 2]));
+	}
+
+	// mode 36: the frame rate in THEN's auditorium facing the screen (the back row), the camera drawing (phase 1), then
+	// the camera gone (phase 2: the screen draws no second scene), then the same spot NOW (phase 3, no film there);
+	// counted in RenderOverlay (a frame each), over 6 seconds of the clock each, after 2 to settle
+	int fpsPhase;
+	void FilmRate(Actor mo)
+	{
+		if (T() == 0) { Pose(mo, 1590, -3344 + OFF, 180, -17); fpsPhase = 1; }
+		else if (T() == 8 * 35) { let fm = Map30Film.Get(); if (fm) fm.StopCamera(); fpsPhase = 2; }
+		else if (T() == 16 * 35) { Pose(mo, 1590, -3344, 180, -17); fpsPhase = 3; }
+		else if (T() == 24 * 35) { fpsPhase = 0; Done(); }
+	}
+	ui int uiPhase, uiFrames, uiStart;
+	override void RenderOverlay(RenderEvent e)
+	{
+		if (fpsPhase == 0 || mode != 36) return;
+		int now = MSTime();
+		if (fpsPhase != uiPhase) { uiPhase = fpsPhase; uiFrames = 0; uiStart = now + 2000; return; }
+		if (now < uiStart) return;
+		uiFrames++;
+		if (now - uiStart >= 4000 && uiFrames > 0)
+		{
+			Console.Printf("AJARTEST info fps phase %d (%s): %d frames in %d ms: %.1f fps", uiPhase,
+				uiPhase == 1 ? "THEN facing the screen, the camera drawing" : uiPhase == 2 ? "THEN facing the screen, the camera gone" : "NOW, the same spot",
+				uiFrames, now - uiStart, uiFrames * 1000.0 / (now - uiStart));
+			uiStart = 0x7fffffff;
+		}
 	}
 }

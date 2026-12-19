@@ -115,7 +115,8 @@ RULES = [
                     "hangs there, the rooms inside the footprint), door things and stands (AjarFrame, AjarDoor and the "
                     "like), and what lies wholly within 80 of one: such a difference is set aside (--all lists them)."),
     ("plates", "What says where the level's lines go is the level's: the plates over or beside a door of the bus (its "
-               "number AJ?N<n>, MAP28's route plates AJ28BP<n>, AJ28BTP, AJ28DN<n>), MAP28's blinds of the lines that "
+               "number AJ?N<n>, MAP28's route plates AJ28BP<n>, AJ28BTP, AJ28DN<n>, MAP30's plates AJ30P and the "
+               "panels beside its doors with a plate's end on them AJ30K), MAP28's blinds of the lines that "
                "do not run (AJNSHT) and the route board's lamps (AJR<n><m>). On the bus's faces such a plate matches "
                "any picture (a panel with a plate is the panel); elsewhere two pictures of one such kind match (a "
                "lamp lit or dark, another door's number), and against a plain wall they differ."),
@@ -157,6 +158,8 @@ OWN = [
                                            "place, its face south to the gate's bench where he waits"),
     ("MAP29", THEN, (-132, -852, -124, -780), "MAP29's first-aid post on the forecourt's west front: its niche holds the "
                                               "level's medikits (map_secondfix AID)"),
+    ("MAP30", THEN, (-132, -852, -124, -780), "MAP30 THEN: MAP29's first-aid post by day, its niche with its two "
+                                              "medikits (task map30-street; map_asyouwere FIRST_AID_FRONT)"),
     ("MAP29", THEN, (-516, -404, -508, -332), "MAP29's museum door shut, no key here: MAP28's face without MAP22's "
                                               "lock plate (AJ28DMD)"),
     ("MAP29", THEN, (284, -212, 356, -204), "MAP29's shelter's brass door shut, no key here: MAP28's face without "
@@ -215,6 +218,9 @@ DOOR_NEAR = 80
 # Plates and lamps that say what the level's lines do (RULES "plates"): two pictures of one class are one picture.
 PLATE_CLASSES = [re.compile(r) for r in (r"^AJ[A-Z]N\d+$",                 # a door's number over it on the bus
                                          r"^AJ(28BP\d+|28BTP|28DN\d+|29BN\d+)$",   # route plates over or beside a door
+                                         # MAP30's plates over its bus's doors, and the panels beside a door with the
+                                         # plate's ends on them (task map30-street: gfx_asyouwere AJ30P, AJ30K)
+                                         r"^AJ30(P[A-Z]\d|K[A-Z]\d[A-Z])$",
                                          r"^AJR\d\d$",                     # the route board's lamps (what runs)
                                          r"^AJNSHT$")]                      # MAP28's blind of a line that does not run
 

@@ -1577,6 +1577,7 @@ map MAP30 "As You Were"
 	EventHandlers = "Map30Day"                        // THEN's lamps out by day (map30.zs; task map30-then29)
 	EventHandlers = "Map30Company"                    // a company is its line's: away while its old door is down (map30.zs)
 	EventHandlers = "Map30Places"                     // the theatre and the hotel AFTER: saved on the stage (map30.zs)
+	EventHandlers = "Map30Film"                       // the film THEN: NOW's square on the Palace's screen (map30.zs)
 	EventHandlers = "Map30Test", "LoopTest"           // the tests (map30test.zs; looptest.zs takes the walk over at the breach)
 }
 
@@ -1586,4 +1587,7 @@ DoomEdNums
 	20700 = Map30SignalOut            // the viaduct's signal by day (THEN, BEFORE): out
 	20701 = Map30Clock                // the market hall's clock THEN, at half past three (task map30-then29)
 	20702 = Map30ColdPlate            // the cold store's plate over its door, new and NOW (task map30-secrets)
+	20710 = Map30PorchClock           // the safe deposit's porch clock, THEN at half past three, NOW stopped (task map30-street)
+	20711 = Map30Board                // VAULT OPENS 11.45 A.M. on the porch's pier, THEN new, NOW forty years on
+	20712 = Map30Voice                // the archway's gate THEN, used: MAP29's words for it at that hour
 }
