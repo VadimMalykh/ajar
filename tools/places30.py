@@ -64,6 +64,14 @@ STAGE_SECTORS = (168, 169)              # MAP03's stage, on which the save is ma
 BAR_BACK = (60, 65, 70, 75)
 SOFA_ARMS = (204, 206, 207, 209)
 NUDGE = {(1168, 1072): (1168, 1068), (616, 1072): (616, 1068), (728, 1072): (728, 1068)}
+# The cloakroom's backpack lit (Vadim's note of 2026-12-19, "here should be backpack in theatre, right?": at the room's
+# 104 the bag by the counter read as a dark blob). MAP03's two sectors of the room (map_hinges3's fitted(): the counter
+# x -912..-880 at 48, the floor x -880..-656) cut into a grid; the corner by the counter's north end, where the bag lies
+# (BACKPACK in SUPPLIES_T) and Doom's candelabrum stands on the counter (ruin30.T_THINGS), CLOAK_LIT, a ring round it
+# CLOAK_RING, the rest the room's own (ruin30.T_LIGHT). MAP03's coordinates.
+CLOAK_SECTORS = (39, 40)
+CLOAK_XS, CLOAK_YS = (-912, -880, -792, -752, -656), (1100, 1236, 1284, 1356)
+CLOAK_LIT, CLOAK_RING = 168, 136
 # MAP02's
 H_FRONT = ((512, 16), (512, 144))       # the front doors (a picture, AJ2X1): an opening to tunnel 2
 H_KITCHEN = (-1696, -1632)              # tunnel 3's mouth in the kitchen's north wall (y 848: frame 105's place)
@@ -130,7 +138,33 @@ def theatre_source():
         at = NUDGE.get((th["x"], th["y"]))
         if at:
             th["x"], th["y"] = at
+    cloak_light(s, src)
     return s
+
+
+def cloak_light(s, src):
+    """The cloakroom's corner by the counter's north end lit (CLOAK_LIT, CLOAK_RING): its two sectors cut along
+    CLOAK_XS, CLOAK_YS (the first cell in each one's place, the rest after every other sector), each cell its light as
+    d_light (ruin30.dress keeps it)."""
+    xs, ys = CLOAK_XS, CLOAK_YS
+    for i in CLOAK_SECTORS:
+        poly = src.polys[i]
+        x1, x2 = min(p[0] for p in poly), max(p[0] for p in poly)
+        y1, y2 = min(p[1] for p in poly), max(p[1] for p in poly)
+        assert len(poly) == 4 and (y1, y2) == (ys[0], ys[-1]) and x1 in xs and x2 in xs, (i, poly)
+    for i in CLOAK_SECTORS:
+        poly, sec = s.polys[i], s.sectors[i]
+        x1, x2 = min(p[0] for p in poly), max(p[0] for p in poly)
+        cells = [(a, b, c, d) for a, c in zip(xs, xs[1:]) if x1 <= a and c <= x2 for b, d in zip(ys, ys[1:])]
+        for k, (a, b, c, d) in enumerate(cells):
+            light = CLOAK_LIT if c <= xs[2] and b >= ys[2] else CLOAK_RING if c <= xs[3] and b >= ys[1] else None
+            props = dict(sec, d_light=light) if light else {k2: v for k2, v in sec.items() if k2 != "d_light"}
+            rect = [(a, b), (a, d), (c, d), (c, b)]
+            if k == 0:
+                s.polys[i], s.sectors[i] = rect, props
+            else:
+                s.polys.append(rect)
+                s.sectors.append(props)
 
 
 def hotel_source():
@@ -327,6 +361,7 @@ COMPANY_H = [
 ]
 SHELLS, SHELL_BOX, CLIP, AMMO_BOX, ROCKET, ROCKET_BOX = 2008, 2049, 2007, 2048, 2010, 2046
 LAUNCHER, STIM, MEDIKIT, GREEN, BONUS_ARMOUR = 2003, 2011, 2012, 2018, 2015
+BACKPACK = 8
 # (kind, x, y, place): on tables and floors where they are seen from the doorways
 SUPPLIES_T = [
     # backstage, before the house: what the house needs (revenants, knights, a mancubus, cacodemons at range)
@@ -340,6 +375,10 @@ SUPPLIES_T = [
     (STIM, 1760, 440, "the stage's back"), (STIM, 1760, 490, "the stage's back"),
     (ROCKET_BOX, 1104, 640, "the pit"), (SHELL_BOX, 1104, 860, "the pit"), (STIM, 1080, 440, "the pit"),
     (STIM, 1128, 440, "the pit"),
+    # the cloakroom (Doom's side of the break): the bag nobody came back for, at MAP03's own spot (map_hinges3: (-840,
+    # 1320), 40 off the counter, 36 off the north wall), as in every copy of the theatre (map_opendoor_theatre.BACKPACK_AT;
+    # Vadim, 2026-12-19: "Map30 - here should be backpack in theatre, right?")
+    (BACKPACK, -840, 1320, "cloakroom"),
 ]
 SUPPLIES_H = [
     # each nest's room pays for itself, in the room or its bath

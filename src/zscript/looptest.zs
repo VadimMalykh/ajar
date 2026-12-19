@@ -66,7 +66,9 @@
 //      hands or hung, or the time door open; the capsule: its door open, or the scene still to open it; the night
 //      room: the mouth; the true cell: RED in it, in his hands or hung; MAP01's hall: only with RED hung), and he is
 //      never anywhere else; and no line of the end's opens onto anything but what tools/ajarend.py says
-//      (portalsAsBuilt). MAP30's join: MAP=MAP30 MODE=19 (map30test.zs hands over at once, LoopTest.TakeOver(19)).
+//      (portalsAsBuilt). The four far sides no door opens are walked into and then USE twice at each (2026-12-19): the
+//      old hall's BLUE and YELLOW, forty years old, say GREEN's words, the true MAP01's nothing, and all stay shut walls.
+//      MAP30's join: MAP=MAP30 MODE=19 (map30test.zs hands over at once, LoopTest.TakeOver(19)).
 //  20  the end's first second as MAP01's (map01.zs AjarDark; task map30-end): first sound through the mouth, measured (a
 //      zombie in the true cell, a shot 200 before the mouth: as built; with the mouth's lines blocking sound; no noise);
 //      then through the mouth walking: the dark begun the tic he is in the cell, he on MAP01's start spot
@@ -2304,6 +2306,8 @@ class LoopTest : EventHandler
 		lastSaid = "";
 	}
 	Vector2 trTo;
+	AjarDoor trHand;
+	string trSaid;
 	void TrapSearch(PlayerPawn mo)
 	{
 		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
@@ -2395,6 +2399,33 @@ class LoopTest : EventHandler
 					TrInfo(mo, String.Format("walked into %d from the %s", id, trWas));
 					Check(String.Format("trapLook%dShut", id), r == trWas && (Ln(id).flags & Line.ML_BLOCKING) && !Ln(id).getPortalDestination(),
 						String.Format("from the %s to %s; %s", trWas, Where(mo), LineS(id)));
+					// then USE at it, twice (Vadim, 2026-12-19: the old hall's BLUE and YELLOW forty years old, as GREEN in 113):
+					// the old hall's two say GREEN's words (the long ones first, then within then.zs OLD_QUIET the short), the
+					// true MAP01's nothing; nothing changes: the face shut with its picture, he where he was, his hands as they were
+					PoseAt(mo, id, 40);
+					trTo = mo.pos.xy;
+					trHand = h.carried;
+					h.oldSaidAt = 0;
+					lastSaid = "";
+					PressUse(mo);
+				}
+				bool oldFace = id == AjarLoop.OLD_BLUE || id == AjarLoop.OLD_YELLOW;
+				string pic = AjarLoop.LOOKS_TEX[st - 50];
+				if (stT == 42)
+				{
+					trSaid = lastSaid;
+					lastSaid = "";
+					PressUse(mo);
+				}
+				if (stT == 44)
+				{
+					bool same = Region(mo) == trWas && (mo.pos.xy - trTo).Length() < 1 && h.carried == trHand && Walled(id, pic);
+					string second = lastSaid;
+					TrInfo(mo, String.Format("USE at %d twice: \"%s\", \"%s\"", id, trSaid, second));
+					if (oldFace) Check(String.Format("trapLook%dOldWords", id), trSaid == "Rusted to its frame. Forty years." && second == "Rusted to its frame." && same,
+						String.Format("said \"%s\" then \"%s\"; %s; %s, mid %s", trSaid, second, Where(mo), LineS(id), TexMan.GetName(Ln(id).sidedef[0].GetTexture(Side.mid))));
+					else Check(String.Format("trapLook%dUseSilent", id), trSaid == "" && second == "" && same,
+						String.Format("said \"%s\" then \"%s\"; %s; %s, mid %s", trSaid, second, Where(mo), LineS(id), TexMan.GetName(Ln(id).sidedef[0].GetTexture(Side.mid))));
 					Go();
 				}
 			}
