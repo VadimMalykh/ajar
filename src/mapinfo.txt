@@ -1585,4 +1585,5 @@ DoomEdNums
 {
 	20700 = Map30SignalOut            // the viaduct's signal by day (THEN, BEFORE): out
 	20701 = Map30Clock                // the market hall's clock THEN, at half past three (task map30-then29)
+	20702 = Map30ColdPlate            // the cold store's plate over its door, new and NOW (task map30-secrets)
 }

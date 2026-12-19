@@ -27,7 +27,14 @@ THEN as MAP29 leaves it (task map30-then29, 2026-12-16; tools/map_asyouwere.py):
   AJ30DRN            the exchange's door NOW (MAP09's shut door AJHDOR, which MAP29's call office has) forty years on.
   sprite AJJSL0      the stop's post THEN (look 1's, gfx_look22_1.s_stand) at THEN_HOUR, half past three.
   sprite AJ3ZA0      the market hall's clock THEN (MAP29's face, gfx_secondfix.indoor_face) at half past three; AJ3ZB0 BEFORE's, 11.40.
-Every name begins AJ30P, AJ30M, AJ30N, AJ30B or AJ30D but the two sprites.
+The secrets (task map30-secrets, 2026-12-19; tools/map_asyouwere.py, the cold store):
+  sprite AJ3VA0      the cold store's plate over its door on the market hall's side, COLD STORE / KEEP THIS DOOR SHUT,
+                     drawn as the market's hours boards (gfx_secondfix.market_board: its stone, its moulded edge, its
+                     brown letters) at twice its size (map30.zs Map30ColdPlate, scale 0.5: 186 by 52 on the wall);
+                     AJ3VB0 the same forty years on (NOW): dulled, grimed, its letters faded.
+  AJ30CIN, AJ30CEN   the cold store inside NOW (MAP29's white tiles AJ29CI, the steel door's inside AJ29CE) forty years
+                     on, shut up and dark: grimed, damp run down the tiles, the steel rusted.
+Every name begins AJ30P, AJ30M, AJ30N, AJ30B, AJ30C or AJ30D but the sprites.
 """
 import random
 
@@ -353,10 +360,54 @@ def clocks_then(out):
     out["sprites/AJ3ZB0.png"] = gfx_secondfix.indoor_face(11 * 60 + 40).png(grab=(20, 40))     # BEFORE's, as the posts
 
 
+COLD_PLATE = ["COLD STORE", "KEEP THIS DOOR SHUT"]
+
+
+def cold_plate():
+    """372 by 104 (186 by 52 over the cold store's door): the market's stone plate with its moulded edge, COLD STORE
+    and the order under a rule, in the brown of MARKET HALL on the frieze (gfx_secondfix.market_board)."""
+    import gfx_secondfix as SF
+    import gfx_secondfix_town as T
+    W, H = 372, 104
+    ink = (70, 40, 30)
+    im = Img(W, H, T.M_STONE)
+    im.noise(4, 3401)
+    im.frame(0, 0, W, H, shade(T.M_STONE, 0.55), 3)
+    im.frame(3, 3, W - 3, H - 3, shade(T.M_STONE, 1.1), 2)
+    im.frame(9, 9, W - 9, H - 9, shade(T.M_STONE, 0.8), 1)
+    y = SF.lines_on(im, COLD_PLATE[:1], 16, ink, (5,))
+    im.rect(44, y - 1, W - 44, y + 2, ink)
+    SF.lines_on(im, COLD_PLATE[1:], y + 11, ink, (3,))
+    for x, y in ((15, 15), (W - 16, 15), (15, H - 16), (W - 16, H - 16)):
+        im.disc(x, y, 3, shade(T.M_STONE, 0.5))
+    return im
+
+
+def cold_now(out):
+    """The cold store NOW: its plate (AJ3VB0) and its inside (AJ30CIN, AJ30CEN) forty years on."""
+    import gfx_after30
+    im = cold_plate()
+    out["sprites/AJ3VA0.png"] = im.png(grab=(im.w // 2, im.h))
+    gfx_after30.weather_out(im, 3402, floor_row=None, soot=0.16, dull=0.2)
+    gfx_after30.fade(im, 3403, 0.22)
+    out["sprites/AJ3VB0.png"] = im.png(grab=(im.w // 2, im.h))
+    im = unpng(out["textures/AJ29CI.png"])
+    gfx_after30.weather_out(im, 3404, floor_row=im.h - 1, soot=0.1, dull=0.3)
+    r = random.Random(3405)
+    for k in range(max(2, im.w // 24)):                 # damp run down the tiles from the ceiling
+        gfx_after30.streak(im, r.uniform(4, im.w - 4), 0, r.randrange(im.h // 4, im.h // 2), r.uniform(2, 5), 3406 + k)
+    out["textures/AJ30CIN.png"] = im.png()
+    im = unpng(out["textures/AJ29CE.png"])
+    gfx_after30.rusted(im, 3407, 0.55)
+    gfx_after30.weather_out(im, 3408, floor_row=im.h - 1, soot=0.08, dull=0.2)
+    out["textures/AJ30CEN.png"] = im.png()
+
+
 def make(out):
     plate_now(out)
     door_now(out)
     clocks_then(out)
+    cold_now(out)
     entries = []
     for L, ks in PLATES.items():
         base = unpng(out[f"textures/AJ{L}N0.png"])

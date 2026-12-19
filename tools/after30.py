@@ -174,8 +174,10 @@ NAMES = NAMES1 if LOOK else {}
 # north, the east side's (2400, 2480) from north to south)
 WOUNDS = {
     ("AJ8Y3", 2048, -1536): [("fall", 392, 504, 20, 340)],                         # the store: a bay fallen in, roof down
-    ("AJ9XS", 2400, -2048): [("fall", 290, 480, -40, 300), ("burn", 20, 270, 225, 260)],   # the houses: a storey fallen,
-                                                                                    # the next row of windows burnt
+    ("AJ9XS", 2400, -2048): [("fall", 290, 480, -40, 300), ("burn", 20, 270, 225, 260),    # the houses: a storey fallen,
+                             ("opening", 348, 412, 376, 468)],                     # the next row of windows burnt;
+                                                                                    # the opening at the heap's top
+                                                                                    # (HOLE: its edge broken round it)
     ("AJ8XS", 2048, -3072): [("shop", 90, 330, 362, 500), ("burn", 60, 360, 210, 245)],    # a shop broken open, the rooms
                                                                                     # over it burnt out
     ("AJ8XS", 2048, -4096): [("fall", 290, 480, -40, 330)],                         # the street's south end: a bay down
@@ -257,6 +259,61 @@ def wide():
 def iwad_names():
     """The IWAD's names AFTER's look shows by name (PrecacheTextures)."""
     return {v for v in NAMES.values() if not v.startswith("AJ")}
+
+
+# the room behind the east houses' fallen front (task map30-secrets, 2026-12-19; PLAN.md, "MAP30: the secrets, as
+# designed"): at the top of the heap under the wound (HEAPS' east houses) a real opening 64 wide through the front, where
+# the broken roofline's middle piece was (GAPS: that piece not made, the front's top kept there by the heap's cells
+# along the wall, their sky at the piece's height); its sill the heap's inner level, its top HOLE_TOP; its edge broken
+# round it in the wound's picture (WOUNDS: "opening"); a short reveal of Doom's stone, and behind it on free ground a
+# room of Doom's (STONE2, the IWAD's floor and ceiling), a red torch in it whose light shows in the hole from the
+# street, the megasphere, the room the level's fourth counted secret (AFTER only; no region of the leak). NOW's
+# coordinates
+HOLE = (2400, -1948, -1884)             # the front's x, the opening's y (the gap's middle piece's)
+HOLE_SILL, HOLE_TOP = 44, 136
+HOLE_REVEAL = (2400, -1948, 2416, -1884)
+HOLE_STRIP = (2392, -1948, 2400, -1884)     # the heap's cells along the wall: their sky at the gap's height
+HOLE_ROOM = (2416, -1984, 2576, -1840)
+HOLE_ROOM_Z = (40, 160)
+HOLE_ROOM_LOOK = dict(wall="STONE2", ftex="FLOOR4_8", ctex="CEIL3_5", light=176)
+HOLE_TORCH = (2552, -1916)
+HOLE_PRIZE = (2488, -1912, 83)          # the megasphere
+
+
+def hole(A, T):
+    """The opening, its reveal, the room (HOLE). Returns the reveal (of the town: the front's faces over and under the
+    opening named as the front's, by the hook) and the room's sectors."""
+    m, dy = A.m, A.t.after.dy
+    x, ya, yb = HOLE
+    gap = [d for gx, sgn, name, pieces in GAPS if gx == x for y1, y2, d in pieces if (y1, y2) == (ya, yb)]
+    assert len(gap) == 1, gap
+    top = SKY - gap[0]
+    street = [i for i in T if m.sectors[i]["ctex"] == "F_SKY1" and m.sectors[i]["ceil"] == SKY and
+              (lambda b: b[2] == x and b[1] < ya + dy < b[3])(box_of(m.polys[i]))]
+    assert street, "MAP30 AFTER's hole: no street sector along it"
+    raw = dict(m.sectors[street[0]]["raw"])
+    sx1, sy1, sx2, sy2 = HOLE_STRIP
+    new = carve(A, T, [((sx1, sy1 + dy, sx2, sy2 + dy), dict(ceil=top))], "MAP30 AFTER's hole: the heap along the wall")
+    strip = sorted({v[1] for i in T | new for v in m.polys[i]
+                    if (lambda b: b[2] == x and ya + dy <= b[1] and b[3] <= yb + dy)(box_of(m.polys[i]))} | {ya + dy, yb + dy})
+    assert m.sectors[[i for i in T | new if box_of(m.polys[i])[2] == x and box_of(m.polys[i])[1] == ya + dy][0]]["ceil"] == top
+    rx1, ry1, rx2, ry2 = HOLE_REVEAL
+    reveal = m.sector(_clockwise([(rx1, ry1 + dy), (rx2, ry1 + dy), (rx2, ry2 + dy), (rx1, ry2 + dy)]), floor=HOLE_SILL,
+                      ceil=HOLE_TOP, light=HOLE_ROOM_LOOK["light"] - 40, wall="STONE2", side="STONE2", ftex=RUBBLE_FLAT,
+                      ctex="FLAT5_4", raw=raw)
+    front = HOUSES_E
+    for a, b in zip(strip, strip[1:]):                  # the front over and under the opening (laid from the sky's 512)
+        m.line((x, a), (x, b), upper=front, lower=front, dontpegtop=True, dontpegbottom=True,
+               sideuser=dict(offsety_top=float(SKY - top), offsety_bottom=float(SKY - top)))
+    hx1, hy1, hx2, hy2 = HOLE_ROOM
+    room = m.sector(_clockwise([(hx1, hy1 + dy), (hx2, hy1 + dy), (hx2, hy2 + dy), (hx1, hy2 + dy)]),
+                    floor=HOLE_ROOM_Z[0], ceil=HOLE_ROOM_Z[1], special=1024, side="STONE2", **HOLE_ROOM_LOOK)
+    A.t.after.thing(*HOLE_TORCH, RED_TORCH)
+    A.t.after.thing(HOLE_PRIZE[0], HOLE_PRIZE[1], HOLE_PRIZE[2])
+    return {reveal} | new, {room}
+
+
+HOUSES_E = "AJ9XS"                      # (map_asyouwere.HOUSES_E: the east houses' front)
 
 
 # --- Doom's things AFTER (NOW's coordinates; tools: editor numbers of the IWAD's actors) -------------------------------
@@ -505,6 +562,8 @@ def gaps(A, T):
         bx1, bx2 = (x - GAP_DEEP, x) if sgn > 0 else (x, x + GAP_DEEP)
         ends = [(pieces[0][0] - GAP_DEEP, pieces[0][0], 0), (pieces[-1][1], pieces[-1][1] + GAP_DEEP, 0)]
         for y1, y2, d in pieces + ends:
+            if (x, y1, y2) == HOLE:             # (the hole's: the front's top there kept by the heap's cells, hole())
+                continue
             h = SKY - d
             i = m.sector(_clockwise([(bx1, y1 + dy), (bx2, y1 + dy), (bx2, y2 + dy), (bx1, y2 + dy)]), floor=h, ceil=h,
                          light=s["light"], wall="STONE2", side="STONE2", ftex=s["ftex"], ctex="F_SKY1",
@@ -624,6 +683,8 @@ def apply(A):
     G, GAPSEC = gaps(A, T)                          # (task map30-after-far)
     T |= G
     T |= heaps(A, T)
+    H, _ = hole(A, T)                               # (task map30-secrets: the room behind the fallen front)
+    T |= H
     FRONT_X = {x for x, sgn, name, pieces in GAPS}
     W = wide()
     old = m.line_hook

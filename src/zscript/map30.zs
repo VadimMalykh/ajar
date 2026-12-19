@@ -5,6 +5,9 @@
 //   * Map30Clock (20701): the market hall's clock THEN (task map30-then29): MAP29's (Map29TownClock, the lobby's face drawn
 //     larger, args[1] per cent) at the afternoon's hour, half past three (AJ3ZA0, tools/gfx_asyouwere.py); args[0] 1 BEFORE's,
 //     at the posts' 11.40 (AJ3ZB0). It does not go.
+//   * Map30ColdPlate (20702): the cold store's plate over its door on the market hall's side, COLD STORE / KEEP THIS DOOR
+//     SHUT (task map30-secrets; tools/gfx_asyouwere.py cold_plate, drawn as MAP29's market board at twice its size):
+//     args[0] 0 new (BEFORE, THEN: AJ3VA0), 1 forty years on (NOW: AJ3VB0).
 //   * Map30Glow: a door in frame c glows at under half its colour (mapinfo: MAP30's EventHandlers).
 //   * Map30Day: THEN's and BEFORE's lamps by day are out (task map30-then29): every Column at those times (Doom's lamp: the street's, the
 //     square's, the market's) has its glass grey, MAP29's AjarLampUnlit (src/trnslate.txt), as MAP29's Map29LampOut
@@ -37,6 +40,22 @@ class Map30Clock : Actor
 		Super.PostBeginPlay();
 		double sc = args[1] > 0 ? args[1] / 100.0 : 1.0;
 		scale = (sc, sc);
+		if (args[0] == 1) frame = 1;
+	}
+}
+
+class Map30ColdPlate : Actor
+{
+	Default { Radius 4; Height 8; Scale 0.5; +NOGRAVITY +NOBLOCKMAP +WALLSPRITE +NOTELEPORT +DONTTHRUST +NOINTERACTION }
+	States
+	{
+	Spawn:
+		AJ3V A -1;
+		Stop;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
 		if (args[0] == 1) frame = 1;
 	}
 }

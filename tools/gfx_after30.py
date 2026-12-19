@@ -562,6 +562,22 @@ def hole(im, ps, seed, brick=True):
                 im.px[y * im.w + x] = [0, 0, 0, 0]
 
 
+class Opening:
+    """(hole()'s patch) A real opening's columns c0..c1, rows r0..r1 in the picture: the edge broken round it, every
+    brick within OPENING_MARGIN of it gone, the break wandering out from there."""
+    def __init__(self, c0, c1, r0, r1, seed):
+        self.cx, self.cy = (c0 + c1) / 2, (r0 + r1) / 2
+        self.rx, self.ry = (c1 - c0) / 2 + OPENING_MARGIN, (r1 - r0) / 2 + OPENING_MARGIN
+        self.seed = seed
+
+    def sd(self, x, y):
+        d = max(abs(x - self.cx) - self.rx, abs(y - self.cy) - self.ry)
+        return d + 10 * (G.fbm(x, y, self.seed, 4096, 16, 2) - 0.5)
+
+
+OPENING_MARGIN = 10
+
+
 def wound(out, tex, aged, boxes, n, name, spec, seed):
     """A long front's large wound (after30.WOUNDS: name, [(kind, ...)]) on a copy of its aged picture, laid by place:
     a composite over STONE2 (AJ3W<code><k>, its patch AJ3P<code><k>)."""
@@ -587,6 +603,8 @@ def wound(out, tex, aged, boxes, n, name, spec, seed):
                                   rx * rnd.uniform(0.35, 0.55), ry * rnd.uniform(0.3, 0.5), seed + 60 + 7 * j + k, im.w))
             hole(im, ps, seed + 70 + k, brick)
             soot_fan(im, c0 + 0.2 * (c1 - c0), c1 - 0.2 * (c1 - c0), r0 + 0.25 * (r1 - r0), 60, seed + 90 + k, 0.5)
+        elif kind == "opening":                 # a real opening through the front (after30.HOLE: c0..c1, r0..r1):
+            hole(im, [Opening(c0, c1, r0, r1, seed + 200 + k)], seed + 210 + k, brick)  # its edge broken round it
         elif kind == "shop":                    # a shop floor broken open: its front gone into Doom's stone
             ps = []
             x = c0 + 20
