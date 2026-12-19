@@ -1286,8 +1286,8 @@ version, not the map. Owed**, each struck by the task that builds it:
     places, the mound's terraces close by, Doom's mouths in the foyer and the kitchen, the dark rooms).
 - ~~**BEFORE's building site** with the cell seen being built~~. Built, task `map30-site`, 2026-12-19 ("BEFORE's
   building site as built", after "MAP30 BEFORE: the safe deposit a building site, the cell seen being built", at the
-  end); not played by him. What it leaves owed: **a wheelbarrow** (the brief's "if possible": not made); **the mixer**
-  (a heap of sand stands for it); **a builder's name on the board**, his to choose if he wants one (the board says
+  end); not played by him. What it leaves owed: ~~**a wheelbarrow**~~; ~~**the mixer**~~ (both built,
+  task `map30-leftovers`, 2026-12-19: bodies seen through the gate's south leaf; "MAP30: the leftovers and the closing pictures, as built", at the end); **a builder's name on the board**, his to choose if he wants one (the board says
   SAFE DEPOSIT / HIGH STREET, TO OPEN NEXT SPRING: the coordinator's words of 2026-12-19).
 - ~~**The street really taken back** when he steps onto the gallery~~: not owed (task `map30-end`, 2026-12-19, as
   designed): the breach shuts behind him, so he can never see the street again; it is only heard (three walls).
@@ -1301,17 +1301,18 @@ version, not the map. Owed**, each struck by the task that builds it:
   at the step, twenty pictures of the game's places with the credit cards, the title's cell last, then the title
   screen; "MAP30's end: the time door's trap, MAP01's piece from the capsule, theme 45 with the closing pictures and
   titles", at the end; not played by him). Still owed of it: ~~MAP01's first second in the dark~~ (built, task
-  `map30-end`: map01.zs AjarDark, the same at both ends); the pictures of maps
-  changed later retaken (`INSTALL=1 tools/end_shots.sh <scratch>`: MAP30's shows the square before `map30-square2` and
-  before AFTER's look is built in); twelve levels have no picture (MAP10 among them). His answers of 2026-12-12: Tom
+  `map30-end`: map01.zs AjarDark, the same at both ends); ~~the pictures of maps
+  changed later retaken~~ (all twenty taken again on 2026-12-19, task `map30-leftovers`, on the package of e892898:
+  AJEND11, MAP17, and AJEND19, MAP30, installed, the other eighteen showing the same as the pictures in place; "MAP30: the leftovers and the closing pictures, as built", at the end;
+  take them again with `INSTALL=1 tools/end_shots.sh <scratch>` when a map in them changes); twelve levels have no picture (MAP10 among them). His answers of 2026-12-12: Tom
   Hall and Donna Jackson added to the id card; "ok" to MAP31's third fight and the titles both playing Twin Guitars
   (Claude's reading of his "ok").
 - **Words and small things from the labs**: ~~the home frame's words THEN and BEFORE (it says "This frame takes one
   door" without naming it)~~, ~~the capsule door's look~~, ~~RED leaving his hands~~, ~~where the watched figure goes~~
   (seen, nothing to build), ~~the first-time hints said again at the end~~ (all built, task `map30-end`, 2026-12-19:
-  "MAP30: the end's small things and the skills as built", at the end). **Still owed**: sound through the mouth
-  (measured: a shot in the night room wakes a monster in the true cell; GZDoom carries it through the mouth's line
-  portal past CELL_SOUTH, so no flag on the lines there stops it; it needs a new line in the mouth's recess).
+  "MAP30: the end's small things and the skills as built", at the end). ~~Sound through the mouth~~ (built, task
+  `map30-leftovers`, 2026-12-19: the mouth's recess cut in two by an unseen line, it and the recess's front blocking
+  sound; a shot anywhere in the night room before the mouth wakes nothing in the true cell, in LOOP and MAP30; "MAP30: the leftovers and the closing pictures, as built", at the end).
 - ~~**Skills 1 and 2; the classic package's part.**~~ (built, task `map30-end`: the flood by skill; the classic
   package has no part of MAP30: not owed.)
 - ~~**Three choices of Claude's for him to judge**~~ (Vadim, 2026-12-18: "Your choices - ok for now, if something
@@ -1352,8 +1353,10 @@ version, not the map. Owed**, each struck by the task that builds it:
   bay; AJEND19 retaken; not played by him). ~~MAP22's and MAP29's lanes still have their own north sides~~ (out of
   date, seen in the code 2026-12-16, task `map30-then29`: MAP22 THEN took the depot's range on 2026-12-13, 82a1790,
   and since task `depot-fence`, merged 2026-12-14, the square's north side in MAP10, 22, 28, 29 and 30 is laid by
-  `tools/square22.py` alike: the range, the fence, the yard over it). **Still owed of it**: from the gateway and the
-  square's south-east part the east house hides the name's east end.
+  `tools/square22.py` alike: the range, the fence, the yard over it). ~~From the gateway and the
+  square's south-east part the east house hides the name's east end~~ (out of date, seen 2026-12-19, task
+  `map30-leftovers`: from the gateway and from the square's south-east corner beside the east house's front the whole
+  BUS DEPOT reads, NOW and THEN; "MAP30: the leftovers and the closing pictures, as built", at the end).
 - **His first play (2026-12-12; "MAP30: Vadim's first play", at the end)**: ~~the slabs over the square's fence~~
   (houses round the square as MAP29's, task `map30-square`, merged 2026-12-12). ~~The strip behind the bus, his note 2~~: it stays as built, MAP29's by day (48 of pavement and
   the fence). **His choice, 2026-12-12**, after a look at the build, between that and houses on the street side only
@@ -1374,7 +1377,9 @@ version, not the map. Owed**, each struck by the task that builds it:
   not run (the market's clock still, the railway's signal fixed, the lamps fixed by time)~~ (not owed: each time is
   one hour, task `map30-street`'s survey; the market's clock NOW at 11.45 since that task);
   ~~the film a blank lit screen~~ (built, task `map30-street`: THEN's screen shows NOW's square, live); ~~the cold store a shut room~~ (built with the secrets, 2026-12-19); ~~the safe deposit's front over Doom's steps keeps the town's picture when R3 is
-  taken~~; ~~the foyer stair's rails stay brass in Doom's look~~ (both mended, task `map30-end`); the route board's lamp discs read unlit in the views.
+  taken~~; ~~the foyer stair's rails stay brass in Doom's look~~ (both mended, task `map30-end`); ~~the route board's lamp discs read unlit in the views~~ (task
+  `map30-leftovers`, 2026-12-19: on main's package they already read lit in MAP30's shelter; the lit pictures now glow,
+  a brightmap and a halo, in every map with a route board; "MAP30: the leftovers and the closing pictures, as built", at the end).
 
 How it came to this: not built, not designed, then **a concept was proposed** (2026-12-11, Claude on Fable, on Vadim's "Let's start working on
 map30 concept and ideas": "MAP30: the survey, and the concept as a proposal", at the end): the survey (the old-door
@@ -66775,3 +66780,70 @@ first view (v0, before he is moved) shows the town from the start, not a mend.
 
 **His to judge**: MAP01's dark first second first (the black, the lean on brick at a fifth of a second, the picture
 up at 1.7 s), the same at the end; the mound's new lanes and the lit corner; the rails as Doom's bars; the tear.
+
+## MAP30: the leftovers and the closing pictures, as built (task `map30-leftovers`, 2026-12-19; a worker on Opus for Claude on Fable)
+
+Code in e892898, the closing pictures in b7697e5; every check below on one plain full build of b7697e5.
+
+**1. Sound stopped at the night room's mouth.** GZDoom 4.12's `P_RecursiveSound` carries a sound through a line
+portal straight into the far side's sector (the true cell) and does not count the portal line's own flag, so one
+flagged line can never stop it, and a sound-blocking line only stops sound at the second one met. `ajarend.mouth_hush`
+(tools/ajarend.py, called by `night()` after the mouth's recess is made) cuts the recess in two at half its depth
+(`MOUTH_SPLIT`, 8 units): the recess's front line and the cut both block sound; the portal line, its facing and the
+side walls' texture offsets are as before (textmap compared). Nothing is seen of it: the two halves have the same
+floor, ceiling, light and textures. LOOP and MAP30 each have one sector more. Test: LOOP mode 20 and MAP30 mode 39
+(the end's dark, its checks 6 to 11): the two lines found; a shot at the night room's east end, in its middle and at
+the mouth each leave the zombie in the true cell asleep for 3 s; the control (the cut's flag taken off, a shot at the
+mouth) wakes it at its tic 10; no noise wakes nothing; MAP01's company woken 0 in every trial; his bullets put back
+after the trials, so the last picture is MAP01's. Last pictures: MAP01 mode 6 against LOOP 20 0 of 419,328 pixels
+differ; against MAP30 39 46 pixels, by 1 of 255 (main's package: 55 pixels, by 1). LOOP mode 22 (new): seven views at
+and in the mouth; against main's package at most 65 pixels differ, by 1 of 255, on GL and on GLES alike: no seam.
+
+**2. The site's wheelbarrow and mixer** (tools/site30.py, gfx_site30.py; BEFORE only): bodies in the yard behind the
+hoarding's south leaf, not things. The wheelbarrow at (2464,-2720): a green tray, a 3D floor 12 to 24 over the ground
+(tag 3723), its top a flat with the mortar in it, a wheel with a tyre in front, two legs, two wooden handles (a 3D
+floor 16 to 19, tag 3724). The mixer at (2528,-2784): an orange stand 16 high on two wheels, the drum an octagon of
+radius 11 up to 34 and a neck of radius 7 up to 42, its top the drum's mouth. New pictures textures/AJ30KW (tray
+side), KY (tyre), KM (stand side), KD (drum side), flats/AJ30KX (tray top), KZ (rubber), KN (stand top), KO (drum
+top); each looked at at 4x. Seen through the gate's south side from the street, small; the cell's frame through one
+leaf still clear (mode 37 `siteFrameThroughOneLeaf` passes, 12 checks). MAP30 mode 43 (new): 13 views, GL and GLES
+the same to the pixel.
+
+**3. The route board's lamp discs**: on main's package they already read lit in MAP30's shelter (pink, yellow,
+blue against dark grey unlit), from the reading distance and from the square. Made to glow: tools/gfx_bus.py paints a
+soft halo round each lit disc on its picture and gives every lit picture a brightmap (brightmaps/ajrlit.png, written
+into gldefs.txt by tools/gfx.py), so the disc stays full bright in the dark. Package entries: textures/AJR01..AJR9C
+(100 pictures, 96 pixels each, the halo), gldefs.txt (the brightmaps), brightmaps/ajrlit.png new; no map's wad
+changes for it. Shared by MAP10, 22, 28, 29 and 30 (MAP29's lamps are all unlit, nothing changes there). MAP30
+mode 42 (new): 16 views, NOW lit, a lamp put out by unhanging frame 105's door, THEN, the gateway and the square.
+
+**4. The depot's name**: from the gateway (2288,56) and the square's south-east corner (2340,120) and (2385,90),
+NOW and THEN, the whole BUS DEPOT reads on main's package and on this one (mode 42's views 8 to 15). Out of date:
+struck, nothing built.
+
+**5. The closing pictures**: all twenty taken again with tools/end_shots.sh's poses on a package of e892898 and put
+beside the ones in src/graphics. Two differ in what they show and are installed: AJEND11 (MAP17: the hopper's mouth
+now steel from below, task of 275ef81, and the returns room's lamp) and AJEND19 (MAP30: the bigger plates over the
+bus's doors, task `map30-street`). The other eighteen differ only by JPEG noise (mean 0.4 to 0.84 of 255) and are
+left. No pose now looks into a wall. Taken through PIL in the ajar-pil image, JPEG quality 88 (the imagemagick image
+tools/end_shots.sh names is not on this PC). The finale's test modes on the package with them: LOOP 16 10 checks,
+LOOP 17 7, LOOP 18 10, all passed.
+
+**Checks** (b7697e5's package): the proof MAP30: solvable in 6 door actions, 813 states, 0 stuck. MAP30 mode 1 34,
+2 40 (walkDone 69), 3 24, 5 64, 10 49, 19 25, 21 25, 23 35, 26 4, 27 8, 28 8, 30 1, 31 33, 32 16, 34 19, 37 12,
+39 11 (6 and 5 new), 40 18, 38 views; LOOP 1 70, 2 52, 4 12, 12 13, 19 25, 20 11 (6 and 5 new), 22 views GL and
+GLES; MAP01 1 (all markers, level exited) and 6 (darkDone); route board views MAP10 mode 2, MAP22 12, MAP28 12, MAP29
+30: all passed, 0 failed. mapcheck MAP30 4,284 sectors (100 more: 99 the site's bodies, 1 the cut), 719 things, 156
+monsters, 4 secret sectors, 12 problems, main's 12; LOOP 259 sectors, 4 problems, main's; MAP01 0. thingcheck and
+itemcheck 0 on MAP30, LOOP, MAP01. bandcheck MAP30 425 steps, 97 lintels. portalcheck --shown MAP30 the same 9
+portals. squarecheck: MAP30, MAP10, MAP29 NOW and MAP30, MAP28, MAP29 THEN 0 differences against MAP22. pkgdiff
+against main (0d1da7d): 6,569 entries the same, every map wad but LOOP and MAP30 among them; 107 differ (maps/LOOP.wad,
+maps/MAP30.wad, gldefs.txt, textures/AJR*.png 100, graphics/AJEND11.jpg, AJEND19.jpg, zscript/looptest.zs,
+map30test.zs); 9 new (brightmaps/ajrlit.png, the site's 8 pictures). The classic package the same, 15 of 15.
+
+**What is weak**: the mixer is drum on drum, upright, mouth up: it reads as a mixer from close by, from the street
+through the gate more as an orange thing on wheels. The route board's halo is painted on the picture, so it shows on
+the housing by day as well. The two sound lines stop all sound through the mouth, a monster's too.
+
+**His to judge**: the wheelbarrow and mixer through the gate; the lamps' glow in MAP30's shelter at night and in
+MAP28's office; the two closing pictures retaken.
