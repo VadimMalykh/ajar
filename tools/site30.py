@@ -156,6 +156,27 @@ def site(cp, M):
     feats += [(b, dict(floor=GARDEN_TOP, ceil=GARDEN_SKY, wall=GARDEN, side=GARDEN, ftex="AJ4F1")) for b in GARDENS]
     M.ajarmap.shaped(cp, BOX, feats, floor=GROUND, ftex=EARTH, wall=FLANK, side=EARTH, **sky)
     cp.line((BOX[2], GARDENS[1][3]), (BOX[2], GARDENS[0][1]), mid=BACKS)        # the backs of the houses beyond
+    # the brick's courses in the world's phase: every face of brick laid lower-unpegged, from the sky ceiling (SKY,
+    # the same over the whole site), not from each piece's top; the uneven tops of the walls otherwise put a course's
+    # joints half a brick (a step of 16) or half a course (the hall's 16 and 24) off at each step (bandcheck)
+    box = [cp.P(p) for p in rect(*BOX)]
+    bx1, bx2 = min(p[0] for p in box), max(p[0] for p in box)
+    by1, by2 = min(p[1] for p in box), max(p[1] for p in box)
+    jambs = [[cp.P(p) for p in rect(*j)] for j in JAMBS]
+    def on_jamb(a, b):
+        for poly in jambs:
+            for p, q in zip(poly, poly[1:] + poly[:1]):
+                if all((v[0] - p[0]) * (q[1] - p[1]) == (v[1] - p[1]) * (q[0] - p[0])
+                       and min(p[0], q[0]) <= v[0] <= max(p[0], q[0]) and min(p[1], q[1]) <= v[1] <= max(p[1], q[1])
+                       for v in (a, b)):
+                    return True
+        return False
+    for poly, sec in zip(m.polys, m.sectors):
+        if sec.get("side") != BRICK or not all(bx1 <= v[0] <= bx2 and by1 <= v[1] <= by2 for v in poly):
+            continue
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            if not on_jamb(a, b):
+                m.line(a, b, dontpegbottom=True)
     # --- the 3D floors: the frame's head, the scaffold's boards, its ledger ------------------------------------------
     for i, (tag, z1, z2, wall, flat) in enumerate(((HEAD_TAG, CELL_FLOOR + DOOR_H, CELL_FLOOR + JAMB_H, TRIM, TRIMF),
                                                    (SCAF_TAG, 44, 48, "AJWOOD", "AJBOARD"),
