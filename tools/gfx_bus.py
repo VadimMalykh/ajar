@@ -206,6 +206,27 @@ def plate(im, x1, y1, x2, y2):
             blend(im, cx, y1 + 2 + k, RUST, 0.4 - k * 0.05)
 
 
+# The route board's lamps lit (task map30-leftovers): in a dark shelter a lit disc was drawn at the room's light and read
+# as unlit. Every lit picture (AJRnc, c not 0) has one brightmap (lamp_bright: the disc full, its glow on the housing in
+# part), GLDEFS entries collected here and added by gfx.py after MAP32's GLDEFS; the glow drawn in the picture itself
+# too, so that it shows in the software renderer as a ring of the colour
+LAMP_GLOW_R, LAMP_GLOW = 7.5, 0.45
+GLOW = []
+
+
+def lamp_bright():
+    """The lit lamps' brightmap (16 by 128, as the lamp): the disc white, its glow grey falling off."""
+    im = Img(16, 128, (0, 0, 0))
+    for y in range(44, 65):
+        for x in range(16):
+            d = ((x - 8) ** 2 + (y - 54) ** 2) ** 0.5
+            if 5 < d <= LAMP_GLOW_R:
+                g = round(150 * (LAMP_GLOW_R - d) / (LAMP_GLOW_R - 5))
+                im.set(x, y, (g, g, g))
+    im.disc(8, 54, 5, (255, 255, 255))
+    return im
+
+
 def make(out):
     for L, paint, num, goes in LIVERIES:
         seed = 100 + ord(L) * 10
@@ -316,6 +337,13 @@ def make(out):
             digit(lamp, str(n), 5, 30, (232, 224, 200), 2)
             col = ((236, 228, 204) if c == "C" else (232, 224, 200) if c == 7 else PAIR_COLOURS[c] if c in PAIR_COLOURS
                    else DOOR_COLOURS[c] if c else (52, 52, 58))
+            if c:                                                            # lit: its glow on the housing round it
+                for y in range(46, 63):
+                    for x in range(0, 16):
+                        d = ((x - 8) ** 2 + (y - 54) ** 2) ** 0.5
+                        if 5 < d <= LAMP_GLOW_R:
+                            f = LAMP_GLOW * (LAMP_GLOW_R - d) / (LAMP_GLOW_R - 5)
+                            lamp.set(x, y, tuple(round(a + (b - a) * f) for a, b in zip((30, 30, 36), col)))
             lamp.disc(8, 54, 5, col)
             if c == "C":                                                     # the clocked door: a dial, its two hands
                 lamp.rect(8, 50, 9, 55, (30, 30, 46))
@@ -323,3 +351,6 @@ def make(out):
             elif c:
                 lamp.disc(7, 53, 2, shade(col, 1.3))
             out[f"textures/AJR{n}{c}.png"] = lamp.png()
+            if c:                                                            # lit: the disc glows in the dark
+                GLOW.append(f'brightmap texture "AJR{n}{c}"\n{{\n\tmap "brightmaps/ajrlit.png"\n}}\n')
+    out["brightmaps/ajrlit.png"] = lamp_bright().png()

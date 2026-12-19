@@ -74,6 +74,9 @@
 // (looptest.zs mode 20, handed over at once; smoke_MAP30_39.cfg); 40 the town AFTER, R3 taken then all free: the safe
 // deposit's front over the steps, the foyer stair's rails, the torn screen (smoke_MAP30_40.cfg); 41 the end's views:
 // the breach shut, the capsule's door, the figure turning and gone (looptest.zs mode 21; smoke_MAP30_41.cfg).
+// The leftovers (task map30-leftovers): 42 the route board's lamps NOW all lit, then lamp 1 unlit (frame a's door taken
+// down), THEN; the depot's name from the gateway and the square's south-east part, NOW and THEN (smoke_MAP30_42.cfg);
+// 43 BEFORE's site: the wheelbarrow and the mixer through the gate and from inside (smoke_MAP30_43.cfg).
 
 class Map30Test : EventHandler
 {
@@ -310,6 +313,8 @@ class Map30Test : EventHandler
 		else if (mode == 39 && tic == 2 && lt) lt.TakeOver(20);     // the end's first second, MAP01's (looptest.zs mode 20)
 		else if (mode == 40) EndTownViews(mo);
 		else if (mode == 41 && tic == 2 && lt) lt.TakeOver(21);     // the end's views (looptest.zs mode 21)
+		else if (mode == 42) BoardViews(mo);
+		else if (mode == 43) BarrowViews(mo);
 		Drive(mo);
 	}
 
@@ -3982,5 +3987,68 @@ class Map30Test : EventHandler
 		int t = SITE_VIEWS[5 * v + 4];
 		Pose(mo, SITE_VIEWS[5 * v], SITE_VIEWS[5 * v + 1] + Y(t), SITE_VIEWS[5 * v + 2], SITE_VIEWS[5 * v + 3]);
 		Info(String.Format("siteview %d (shot %d): %s facing %.0f", v, v + 1, Where(mo), SITE_VIEWS[5 * v + 2]));
+	}
+
+	// --- the leftovers' views (task map30-leftovers): modes 42 and 43, a view every 70 tics (x, y, angle, pitch, time) --
+	static const double BOARD_VIEWS[] = {
+		2620, 584, 0, 0, 0,         //  0 NOW the route board at reading distance (68): lamps 1..3 lit
+		2560, 584, 0, 0, 0,         //  1 from 128
+		2200, 584, 0, 0, 0,         //  2 from the square
+		2300, 420, 20, 0, 0,        //  3 from the square, south-west of the shelter
+		2620, 584, 0, 0, 0,         //  4 lamp 1 unlit (frame a's door taken down at the view's tic 20): reading distance
+		2560, 584, 0, 0, 0,         //  5 from 128
+		2200, 584, 0, 0, 0,         //  6 from the square
+		2620, 584, 0, 0, 1,         //  7 THEN at reading distance (lamp 1 unlit THEN)
+		2288, 56, 94, -6, 0,        //  8 NOW the depot's name from the gateway, toward the garage's middle
+		2288, 56, 80, -6, 0,        //  9 ... toward its east end
+		2340, 120, 96, -6, 0,       // 10 NOW from the square's south-east part, toward the garage's middle
+		2385, 90, 98, -6, 0,        // 11 ... from its south-east corner, by the east house's front
+		2288, 56, 94, -6, 1,        // 12 THEN from the gateway
+		2288, 56, 80, -6, 1,        // 13
+		2340, 120, 96, -6, 1,       // 14 THEN from the square's south-east part
+		2385, 90, 98, -6, 1         // 15
+	};
+	static const double BARROW_VIEWS[] = {
+		2200, -2528, 0, 0, 2,       //  0 BEFORE the gate from 200
+		2304, -2528, 0, 0, 2,       //  1 from 96
+		2376, -2528, 0, 0, 2,       //  2 close: the frame clear
+		2392, -2528, 310, 0, 2,     //  3 through the gate to the right (south-east)
+		2385, -2500, 300, 10, 2,    //  4 close, looking south-east down through the south leaf
+		2380, -2470, 295, 8, 2,     //  5 from the pavement at the gate's north end
+		2370, -2990, 85, 0, 2,      //  6 along the hoarding from the south (the bodies unseen over it)
+		2370, -1960, 275, 0, 2,     //  7 along the hoarding from the north
+		2420, -2690, 326, 18, 2,    //  8 (a camera inside the site) just behind the gate: the wheelbarrow
+		2464, -2650, 270, 14, 2,    //  9 (inside) the wheelbarrow's side from 70
+		2528, -2720, 270, 18, 2,    // 10 (inside) the mixer from 64 north
+		2492, -2752, 320, 10, 2,    // 11 (inside) the mixer from the north-west, close
+		2620, -2880, 134, 12, 2     // 12 (inside) both from the south-east, by the ladder
+	};
+	void LeftView(Actor mo, int v, double x, double y, double ang, double pitch, int t, string what)
+	{
+		Pose(mo, x, y + Y(t), ang, pitch);
+		Info(String.Format("%s %d (shot %d): %s facing %.0f pitch %.0f", what, v, v + 1, Where(mo), ang, pitch));
+	}
+	void BoardViews(Actor mo)
+	{
+		int v = T() / 70, n = BOARD_VIEWS.Size() / 5;
+		if (v == 4 && T() % 70 == 20)
+		{
+			AjarFrame f = F(105);
+			if (f && f.door) h.Unhang(f);
+			Info(String.Format("frame a's door taken down: %s", f && !f.door ? "done" : "not done"));
+		}
+		if (T() % 70 == 30 && v < n) Info(String.Format("board lamps: %s %s %s", Lamp(705), Lamp(706), Lamp(707)));
+		if (T() % 70 != 35) return;
+		if (v >= n) { Done(); return; }
+		int i = 5 * v, t = BOARD_VIEWS[i + 4];
+		LeftView(mo, v, BOARD_VIEWS[i], BOARD_VIEWS[i + 1], BOARD_VIEWS[i + 2], BOARD_VIEWS[i + 3], t, "boardview");
+	}
+	void BarrowViews(Actor mo)
+	{
+		if (T() % 70 != 35) return;
+		int v = T() / 70, n = BARROW_VIEWS.Size() / 5;
+		if (v >= n) { Done(); return; }
+		int i = 5 * v, t = BARROW_VIEWS[i + 4];
+		LeftView(mo, v, BARROW_VIEWS[i], BARROW_VIEWS[i + 1], BARROW_VIEWS[i + 2], BARROW_VIEWS[i + 3], t, "barrowview");
 	}
 }

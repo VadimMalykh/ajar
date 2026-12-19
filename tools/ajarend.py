@@ -47,7 +47,8 @@ after=True, after_open=True); NOW's band is centred on `at`, AFTER's lies 8192 s
                        the capsule (MAP31's boxes: 64 over the cell's floor, its glass 224 south of the cell's open side)
                        and the capsule's door CAPSULE_DOOR in the capsule's south wall.
   night(m, x, y)       AFTER: the night room, NIGHT_LEN long from (x, y) east, its west end NIGHT_WEST (the capsule
-                       door's other end), its east end the mouth NIGHT_MOUTH onto CELL_SOUTH.
+                       door's other end), its east end the mouth NIGHT_MOUTH onto CELL_SOUTH; the mouth's recess cut in
+                       two by an unseen line, it and the recess's front blocking sound (mouth_hush).
   slam(m, x, y)        a spot down the street where a wall is heard to fall when he steps onto the gallery (loop.zs
                        Seize: the farthest first, 20 tics apart, the breach's own wall last).
 """
@@ -56,7 +57,7 @@ import ajartime
 import map_hinges1 as H1
 from ajarmap import RED, GREEN, YELLOW, DOOR_T, OLD_DOOR
 from ajartime import TIME
-from udmf import rect
+from udmf import rect, _clockwise
 
 # --- ids (src/zscript/loop.zs AjarLoop, flood.zs AjarFlood) -----------------------------------------------------------
 TRUE_FRAME = 101            # the true cell's frame (MAP01's)
@@ -685,6 +686,35 @@ def night(m, x, y, rooms=NIGHT_ROOMS):
     end = x + night_length(rooms)
     ajarmap.recess(m, (x, lo), (x, hi), (-1, 0), 0, NIGHT_WEST, CAPSULE_DOOR, far_colour=TIME, trim=TIME_TRIM)
     ajarmap.recess(m, (end, lo), (end, hi), (1, 0), 0, NIGHT_MOUTH, CELL_SOUTH, arch="far", trim=("AJXA", "AJXAF"))
+    mouth_hush(m, end, lo, hi)
+
+
+MOUTH_SPLIT = ajarmap.DEPTH // 2    # the mouth's recess cut in two this far behind its front (mouth_hush)
+
+
+def mouth_hush(m, end, lo, hi):
+    """Sound stopped at the mouth (task map30-leftovers). GZDoom carries a noise through a line portal into the front
+    sector of its target line with the count of sound-blocking lines it has crossed so far (p_enemy.cpp
+    P_RecursiveSound: the portal's own flag is not counted), and CELL_SOUTH's front is the true cell itself; Doom stops
+    sound at the second such line. So the two are on the night room's side, before the portal: the mouth's recess
+    (16 deep, the sector ajarmap.recess has just declared, its stub after it) is cut in two MOUTH_SPLIT behind its
+    front, and the front and the cut both block sound. The two halves are the recess's own (floor, ceiling, light,
+    flats, wall); the cut is a two-sided line with nothing to draw (the same floor and ceiling on both sides), and the
+    recess's two side walls are each laid as one picture over their two pieces (exact: the back piece's offset 8).
+    The portal line is told to keep facing the recess (its back the stub): the stub was declared before the back half,
+    and a line faces the sector declared first."""
+    i = len(m.sectors) - 2                              # the recess (its stub is the last)
+    mid, back = end + MOUTH_SPLIT, end + ajarmap.DEPTH
+    assert set(m.polys[i]) == {(end, lo), (end, hi), (back, lo), (back, hi)}, f"the mouth's recess: {m.polys[i]}"
+    m.polys[i] = _clockwise(rect(end, lo, mid, hi))    # the front half keeps the recess's index and props
+    s = m.sectors[i]
+    m.sector(rect(mid, lo, back, hi), floor=s["floor"], ceil=s["ceil"], light=s["light"], wall=s["wall"],
+             ftex=s["ftex"], ctex=s["ctex"], color=s["color"], side=s["side"], id=s["id"])
+    m.line((back, lo), (back, hi), back=i + 1)         # the portal line still faces the recess, not its stub
+    m.line((end, lo), (end, hi), blocksound=True)
+    m.line((mid, lo), (mid, hi), blocksound=True)
+    m.line((end, lo), (back, lo), exact=True)
+    m.line((end, hi), (back, hi), exact=True)
 
 
 def slam(m, x, y):

@@ -28,10 +28,14 @@ NOW, THEN and AFTER are not touched. NOW's coordinates throughout (BEFORE is y +
                 at -96) and the ledge beyond it, as MAP01's hall, pit and ledge lie along it.
   the things    bodies: a putlog scaffold against the cell's north wall (three poles, the boards a 3D floor 44..48,
                 SCAF_TAG, the ledger a 3D floor 100..104 along the poles, RAIL_TAG), two stacks of bricks against its
-                south wall, a heap of sand for the mortar by the hoarding, a ladder lying, a stack of planks. Nothing alive, nothing to
+                south wall, a heap of sand for the mortar by the hoarding, a ladder lying, a stack of planks; and (task
+                map30-leftovers) a wheelbarrow between the gate and the sand (its tray a 3D floor, TRAY_TAG, its
+                handles another, HANDLE_TAG, its wheel and legs bodies) and a drum mixer by the sand (a stand, two
+                wheels, the drum's belly and neck as octagons, mouth up), both seen through the gate's south leaf
+                from the pavement before its north half, clear of the frame's line of sight. Nothing alive, nothing to
                 take, no lamp.
 The street lamp MAP29 has on the safe deposit's pavement at (2456, -2920) stands BEFORE on the street's pavement at
-(2376, -2920), as the east side's other lamps. Sector tags 3720..3722 (control sectors x 3264.., y -2560..-2496).
+(2376, -2920), as the east side's other lamps. Sector tags 3720..3724 (control sectors x 3264.., y -2560..-2496, 96 apart).
 """
 from udmf import rect, _clockwise
 
@@ -101,9 +105,45 @@ SPOIL = [((2416, -2656, 2448, -2464), 24), ((2448, -2672, 2480, -2448), 12),    
          ((2496, -2104, 2656, -2048), 16), ((2528, -2080, 2624, -2048), 32),      # along the north flank
          ((2688, -2936, 2880, -2896), 16), ((2720, -2936, 2848, -2912), 32)]      # along the south garden wall
 GARDENS = ((FLANK_END, -2056, 3200, -2048), (FLANK_END, -2944, 3200, -2936))
-HEAD_TAG, SCAF_TAG, RAIL_TAG = 3720, 3721, 3722
+# the wheelbarrow and the mixer (task map30-leftovers): bodies, seen through the gate's south leaf from the pavement
+# before the gate's north half, south of the frame's line of sight (y -2560..-2496). Their tops are flats drawn for
+# their place on the world's 64 grid: each is centred on a cell's middle (x and y 32 modulo 64).
+# The wheelbarrow, its handles to the gate (west), its wheel east: the tray a 3D floor 12..24 over the ground
+# (TRAY_TAG), 28 by 22, its wheel a body 12 high under its nose and out of it, two legs 12 high under its back, two
+# handles a 3D floor 16..19 (HANDLE_TAG) 22 long from its back
+BARROW_AT = (2464, -2720)
+TRAY = (2450, -2731, 2478, -2709)
+TRAY_Z, HANDLE_Z = (12, 24), (16, 19)
+WHEEL = (2470, -2722, 2482, -2718)
+LEGS = [(2450, -2729, 2454, -2726), (2450, -2714, 2454, -2711)]
+HANDLES = [(2428, -2729, 2450, -2726), (2428, -2714, 2450, -2711)]
+# the mixer by the sand, as for the mortar: a stand 28 by 24, 16 high, a wheel 14 high on either side, the drum on it
+# mouth up: its belly an octagon 22 across to 34, its neck one 14 across to 42 (the mouth on its top)
+MIXER_AT = (2528, -2784)
+STAND = (2514, -2796, 2542, -2772)
+STAND_H, DRUM_R, DRUM_H, NECK_R, NECK_H = 16, 11, 34, 7, 42
+MIXER_WHEELS = [(2522, -2800, 2534, -2796), (2522, -2772, 2534, -2768)]
+WHEEL_H = 14
+HEAD_TAG, SCAF_TAG, RAIL_TAG, TRAY_TAG, HANDLE_TAG = 3720, 3721, 3722, 3723, 3724
 CONTROL = (3264, -2560)                 # the 3D floors' control sectors, 64 square, 96 apart along x
 SD_LAMP, LAMP_AT = (2456, -2920), (2376, -2920)
+TRAY_SIDE, TRAY_TOP, TYRE, RUBBER = "AJ30KW", "AJ30KX", "AJ30KY", "AJ30KZ"
+STAND_SIDE, STAND_TOP, DRUM_SIDE, DRUM_TOP = "AJ30KM", "AJ30KN", "AJ30KD", "AJ30KO"
+for _x, _y in (BARROW_AT, MIXER_AT):
+    assert _x % 64 == 32 and _y % 64 == 32, "a body's top drawn for the middle of a 64 cell"
+assert (TRAY[0] + TRAY[2]) / 2 == BARROW_AT[0] and (TRAY[1] + TRAY[3]) / 2 == BARROW_AT[1]
+
+
+def drum(r):
+    """A piece of the mixer's drum: a regular octagon r round MIXER_AT, its sides facing the four ways and the four
+    diagonals (corners on whole numbers)."""
+    import math
+    cx, cy = MIXER_AT
+    pts = []
+    for k in range(8):
+        a = math.radians(22.5 + 45 * k)
+        pts.append((cx + round(r * math.cos(a)), cy + round(r * math.sin(a))))
+    return pts
 
 
 def site(cp, M):
@@ -157,6 +197,15 @@ def site(cp, M):
     feats += [(LADDER_BOX, dict(floor=GROUND + 4, side="AJWOOD", ftex=LADDER))]
     feats += [(PLANKS, dict(floor=GROUND + 32, side="AJWOOD", ftex="AJBOARD"))]
     feats += [(b, dict(floor=GARDEN_TOP, ceil=GARDEN_SKY, wall=GARDEN, side=GARDEN, ftex="AJ4F1")) for b in GARDENS]
+    # the wheelbarrow (the tray first: what lies under it keeps its tag) and the mixer
+    feats += [(TRAY, dict(id=TRAY_TAG))]
+    feats += [(WHEEL, dict(floor=GROUND + TRAY_Z[0], side=TYRE, ftex=RUBBER))]
+    feats += [(b, dict(floor=GROUND + TRAY_Z[0], side=TRAY_SIDE, ftex=RUBBER)) for b in LEGS]
+    feats += [(b, dict(id=HANDLE_TAG)) for b in HANDLES]
+    feats += [(STAND, dict(floor=GROUND + STAND_H, side=STAND_SIDE, ftex=STAND_TOP))]
+    feats += [(b, dict(floor=GROUND + WHEEL_H, side=TYRE, ftex=RUBBER)) for b in MIXER_WHEELS]
+    feats += [(drum(DRUM_R), dict(floor=GROUND + DRUM_H, side=DRUM_SIDE, ftex=DRUM_TOP))]
+    feats += [(drum(NECK_R), dict(floor=GROUND + NECK_H, side=DRUM_SIDE, ftex=DRUM_TOP))]
     M.ajarmap.shaped(cp, BOX, feats, floor=GROUND, ftex=EARTH, wall=FLANK, side=EARTH, **sky)
     cp.line((BOX[2], GARDENS[1][3]), (BOX[2], GARDENS[0][1]), mid=BACKS)        # the backs of the houses beyond
     # the brick's courses in the world's phase: every face of brick laid lower-unpegged, from the sky ceiling (SKY,
@@ -183,7 +232,11 @@ def site(cp, M):
     # --- the 3D floors: the frame's head, the scaffold's boards, its ledger ------------------------------------------
     for i, (tag, z1, z2, wall, flat) in enumerate(((HEAD_TAG, CELL_FLOOR + DOOR_H, CELL_FLOOR + JAMB_H, TRIM, TRIMF),
                                                    (SCAF_TAG, 44, 48, "AJWOOD", "AJBOARD"),
-                                                   (RAIL_TAG, 100, 104, "AJWOOD", "AJWOOD"))):
+                                                   (RAIL_TAG, 100, 104, "AJWOOD", "AJWOOD"),
+                                                   (TRAY_TAG, GROUND + TRAY_Z[0], GROUND + TRAY_Z[1], TRAY_SIDE,
+                                                    TRAY_TOP),
+                                                   (HANDLE_TAG, GROUND + HANDLE_Z[0], GROUND + HANDLE_Z[1], "AJWOOD",
+                                                    "AJWOOD"))):
         x = CONTROL[0] + 96 * i
         c = (x, CONTROL[1], x + 64, CONTROL[1] + 64)
         cp.sector(rect(*c), floor=z1, ceil=z2, light=LIGHT, wall=wall, ftex=flat, ctex=flat)

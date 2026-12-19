@@ -22,7 +22,12 @@
   AJ30KF   a house's flank: plain brick in MAP09's houses' brick (AJ9XS: bricks 16 by 8), 64 by 128.
   AJ30KB   the backs of the houses beyond the site: MAP09's house (AJ9XS) with a back window where its front door and
            railings are, 64 by 640 laid from the top as the fronts.
+  (task map30-leftovers) the wheelbarrow: AJ30KW its tray's side (and its legs), AJ30KX its tray from above (a flat for
+  its place on the world's grid), AJ30KY a wheel's face (the clay at its corners), AJ30KZ the tread (a flat); the
+  mixer: AJ30KM its stand's side, AJ30KN the stand's top, AJ30KD the drum's side (hoops), AJ30KO the drum from above
+  (a flat for its place: the shoulder, the neck's top, the mouth).
 """
+import math
 import random
 
 from gfx import Img, unpng, shade, DIGITS
@@ -170,6 +175,174 @@ def ladder(ground):
             im.set(x, y0, shade(wood, 1.08))
             im.set(x, y0 + 1, shade(wood, 0.9))
             im.set(x, y0 + 2, shade(CLAY, 0.62))
+    return im
+
+
+# --- the wheelbarrow and the mixer (task map30-leftovers; tools/site30.py BARROW_AT, MIXER_AT) ---------------------
+BARROW_GREEN = (58, 92, 64)             # the tray: the builders' green, a shade lighter than the gate's iron
+MIXER_ORANGE = (204, 104, 34)
+RUBBER_C = (34, 32, 32)
+MORTAR = (150, 146, 136)
+
+
+def tray_side():
+    """The wheelbarrow's tray from the side (a 3D floor's side, 12 high under its top): pressed steel in the builders'
+    green, the rolled rim a light line along the top, a darker band where the side turns under, mortar splashed on it,
+    a few scratches to the bare steel; 64 by 16, its rows from the top (12 shown)."""
+    rnd = random.Random(3080)
+    im = Img(64, 16, BARROW_GREEN)
+    im.noise(5, 3081)
+    for x in range(64):
+        im.set(x, 0, shade(BARROW_GREEN, 1.45))            # the rolled rim, lit
+        im.set(x, 1, shade(BARROW_GREEN, 1.15))
+        im.set(x, 2, shade(BARROW_GREEN, 0.62))            # its shadow under it
+        for y in range(9, 16):                             # the side turning under: darker toward the foot
+            im.set(x, y, shade(BARROW_GREEN, 0.86 - 0.06 * (y - 9)))
+    for _ in range(9):                                     # mortar splashed over the rim
+        x, n = rnd.randrange(64), rnd.randint(1, 4)
+        for y in range(1, 1 + n):
+            im.set(x, y, shade(MORTAR, rnd.uniform(0.9, 1.08)))
+            if rnd.random() < 0.5:
+                im.set((x + 1) % 64, y, shade(MORTAR, 0.9))
+    for _ in range(6):                                     # scratches to the bare steel
+        x, y = rnd.randrange(64), rnd.randrange(3, 9)
+        for i in range(rnd.randint(2, 5)):
+            im.set((x + i) % 64, y, (128, 130, 126))
+    return im
+
+
+def tray_top():
+    """The tray seen from above (a flat for the world's 64 grid: the body x 2450..2478, y -2731..-2709 is columns
+    18..46 and rows 21..43): the rolled rim all round, the steel inside falling to a dark bottom, a little old mortar
+    crusted in the bottom and a trowel's worth left at the nose. Outside the tray the flat is never seen (clay)."""
+    rnd = random.Random(3082)
+    im = Img(64, 64, CLAY)
+    x1, y1, x2, y2 = 18, 21, 46, 43
+    for y in range(y1, y2):
+        for x in range(x1, x2):
+            d = min(x - x1, x2 - 1 - x, y - y1, y2 - 1 - y)         # how far in from the rim
+            if d == 0:
+                c = shade(BARROW_GREEN, 1.4)
+            elif d == 1:
+                c = shade(BARROW_GREEN, 0.7)
+            else:
+                c = shade(BARROW_GREEN, max(0.5, 0.95 - 0.07 * d))    # the sides falling in to the bottom
+            im.set(x, y, c)
+    for _ in range(14):                                    # the old mortar crusted in the bottom, a few grey flecks
+        x, y = rnd.randrange(x1 + 6, x2 - 6), rnd.randrange(y1 + 6, y2 - 6)
+        im.set(x, y, shade(MORTAR, 0.62))
+    cy = (y1 + y2 - 1) / 2
+    for y in range(y1 + 5, y2 - 5):                        # a lump of fresh mortar left at the nose
+        for x in range(x2 - 13, x2 - 4):
+            if (x - (x2 - 8.5)) ** 2 / 16 + (y - cy) ** 2 / 20 <= 1:
+                im.set(x, y, shade(MORTAR, 1.08 if y < cy else 0.9))
+    return im
+
+
+def tyre(ground):
+    """A wheel's face (a body's side, 12 or 14 high): a black tyre, its tread's edge, a grey steel hub and its bolts,
+    in the face's first 12 columns (both wheels' faces are 12 long), the corners the clay it stands in (the body is a box: its corners
+    read as the mud round the wheel); 16 by 16, from the top."""
+    im = Img(16, 16)
+    im.px = [list(ground.px[(y % 64) * 64 + x]) for y in range(16) for x in range(16)]
+    cx, cy = 5.5, 6.5
+    for y in range(16):
+        for x in range(16):
+            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+            if d <= 6.4:
+                im.set(x, y, shade(RUBBER_C, 1.35 if y < cy - 3 else 1.0))
+            if d <= 3.2:
+                im.set(x, y, (120, 122, 124) if d > 1.2 else (70, 72, 74))
+    im.set(4, 6, (60, 60, 62))
+    im.set(7, 6, (60, 60, 62))
+    for y in range(13, 16):                                 # the mud it sinks into
+        for x in range(16):
+            im.set(x, y, shade(CLAY, 0.8))
+    return im
+
+
+def rubber():
+    """The top of a wheel (a flat): the tread, black rubber with its ribs."""
+    im = Img(64, 64, RUBBER_C)
+    for y in range(0, 64, 3):
+        for x in range(64):
+            im.set(x, y, shade(RUBBER_C, 1.5))
+    return im
+
+
+def stand_side():
+    """The mixer's stand (a body's side, 16 high): orange steel, the engine's cover with a louvred grille, the stand's
+    angle-iron frame dark at its edges, rust and spilt cement at the foot; 64 by 16, from the top."""
+    rnd = random.Random(3084)
+    im = Img(64, 16, MIXER_ORANGE)
+    im.noise(6, 3085)
+    for x in range(64):
+        im.set(x, 0, shade(MIXER_ORANGE, 1.25))
+        im.set(x, 15, (70, 52, 40))
+        im.set(x, 14, shade(MORTAR, 0.8) if rnd.random() < 0.5 else (90, 62, 40))
+    for x0 in (0, 27, 31, 58):                              # the frame's uprights (28 and 24 long faces)
+        for y in range(16):
+            im.set(x0, y, (58, 46, 40))
+    for y in range(4, 11, 2):                              # the engine cover's louvres
+        for x in range(6, 22):
+            im.set(x, y, shade(MIXER_ORANGE, 0.5))
+            im.set(x, y + 1, shade(MIXER_ORANGE, 1.18))
+    return im
+
+
+def stand_top():
+    """The stand's top round the drum (a flat): orange steel, cement spilt on it, a few bolts."""
+    rnd = random.Random(3086)
+    im = Img(64, 64, shade(MIXER_ORANGE, 0.92))
+    im.noise(5, 3087)
+    for _ in range(50):
+        x, y = rnd.randrange(64), rnd.randrange(64)
+        im.set(x, y, shade(MORTAR, rnd.uniform(0.8, 1.05)))
+    return im
+
+
+def drum_side():
+    """The drum's side (its belly's faces 18 high over the stand, its neck's 8 over the belly): orange, raised hoops,
+    lit at the top and darker toward the foot, cement dried in streaks; 16 by 32, from the top. The same in every
+    column but the streaks, so the faces of 5 to 9 meet without a seam."""
+    rnd = random.Random(3088)
+    im = Img(16, 32, MIXER_ORANGE)
+    for y in range(32):
+        f = 1.25 if y < 2 else 1.08 - 0.012 * y
+        for x in range(16):
+            im.set(x, y, shade(MIXER_ORANGE, f))
+    for y0 in (6, 14, 22):                                 # the hoops
+        im.rect(0, y0, 16, y0 + 1, shade(MIXER_ORANGE, 1.35))
+        im.rect(0, y0 + 1, 16, y0 + 2, shade(MIXER_ORANGE, 0.6))
+    for _ in range(4):                                     # cement run down from the mouth
+        x, n = rnd.randrange(16), rnd.randint(3, 9)
+        for y in range(1, 1 + n):
+            im.set(x, y, shade(MORTAR, rnd.uniform(0.85, 1.0)))
+    return im
+
+
+def drum_top():
+    """The drum from above, mouth up (a flat for the world's grid: the octagons round x 2528, y -2784 are centred on
+    column 32, row 32): the belly's orange shoulder (22 across), the neck's top (14), its lip with cement on it, the
+    dark mouth 9 across, a mixing blade inside."""
+    rnd = random.Random(3090)
+    im = Img(64, 64, shade(MIXER_ORANGE, 1.1))
+    for y in range(64):
+        for x in range(64):
+            d = ((x - 31.5) ** 2 + (y - 31.5) ** 2) ** 0.5
+            if d <= 11:
+                im.set(x, y, shade(MIXER_ORANGE, 1.18 - 0.02 * d))     # the belly's shoulder
+            if d <= 6.4:
+                im.set(x, y, shade(MIXER_ORANGE, 1.28))     # the neck's top
+            if d <= 5.4:
+                im.set(x, y, shade(MORTAR, 0.95))           # the lip, cement on it
+            if d <= 4.4:
+                im.set(x, y, (28, 24, 22))                  # the mouth
+            if 1.5 <= d <= 4 and abs(x - 31.5) < 0.8:
+                im.set(x, y, (78, 70, 64))                  # a blade inside
+    for _ in range(8):                                     # cement splashed on the shoulder
+        a = rnd.uniform(0, 6.283)
+        im.set(round(31.5 + 8.5 * math.cos(a)), round(31.5 + 8.5 * math.sin(a)), shade(MORTAR, 0.8))
     return im
 
 
@@ -426,6 +599,14 @@ def make(out):
     out[f"flats/{K}L.png"] = ladder(ground).png()
     out[f"textures/{K}F.png"] = flank().png()
     out[f"textures/{K}B.png"] = backs(unpng(out["textures/AJ9XS.png"])).png()
+    out[f"textures/{K}W.png"] = tray_side().png()          # the wheelbarrow
+    out[f"flats/{K}X.png"] = tray_top().png()
+    out[f"textures/{K}Y.png"] = tyre(ground).png()
+    out[f"flats/{K}Z.png"] = rubber().png()
+    out[f"textures/{K}M.png"] = stand_side().png()         # the mixer
+    out[f"flats/{K}N.png"] = stand_top().png()
+    out[f"textures/{K}D.png"] = drum_side().png()
+    out[f"flats/{K}O.png"] = drum_top().png()
     entries = []
     for name, im, s in ((f"{K}G", gate(), 2), (f"{K}P", board(unpng(out["textures/AJJ1QF0.png"])), 4)):
         out[f"patches/{name}H.png"] = im.png()

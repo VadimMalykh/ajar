@@ -371,6 +371,7 @@ class LoopTest : EventHandler
 		else if (mode == 19) TrapSearch(mo);
 		else if (mode == 20) EndDark(mo);
 		else if (mode == 21) EndViews(mo, t);
+		else if (mode == 22) MouthViews(mo, t);
 		if (mode == 13) TrackFlood();
 		Drive(mo);
 	}
@@ -1141,6 +1142,23 @@ class LoopTest : EventHandler
 		if (t == 2390) { Check("picturesEnded", L.phase == AjarLoop.ENDED && L.caption == "THE END", Where(mo)); Done("pictures"); }
 	}
 
+	// === MODE=22: the mouth's views (task map30-leftovers; tools/smoke_LOOP_22.cfg, a pose every 70 tics, a shot between): the
+	// mouth from 128 and 48, its two side walls from before it, and each side wall from inside the recess's front half,
+	// where the cut (ajarend.mouth_hush) divides them: nothing of the two halves or the cut is to be seen
+	void MouthViews(PlayerPawn mo, int t)
+	{
+		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+		double fx = L.nx + L.nlen, my = L.ny + 128;     // the recess's front, the runner's middle
+		View(mo, t, 35, (fx - 128, my), 0, "the mouth from 128");
+		View(mo, t, 105, (fx - 48, my), 0, "the mouth from 48");
+		View(mo, t, 175, (fx - 24, my - 8), 30, "the recess's north side from before it");
+		View(mo, t, 245, (fx - 24, my + 8), 330, "the recess's south side from before it");
+		View(mo, t, 315, (fx + 4, my), 90, "inside the recess's front half, its north side");
+		View(mo, t, 385, (fx + 4, my), 270, "inside the recess's front half, its south side");
+		View(mo, t, 455, (fx + 4, my), 0, "inside the recess's front half, east at the portal");
+		if (t == 35 + 70 * 7) Done("mouthViews");
+	}
+
 	// === MODE=21: the end's views (task map30-end; tools/smoke_LOOP_21.cfg, one 20 tics after each pose; MAP30: map30test.zs
 	// mode 41, tools/smoke_MAP30_41.cfg): the breach shut from the gallery (mode 5's pose, 140 from the hole) and closer
 	// (64); the capsule's door from inside the capsule; through the glass the figure as it turns south in MAP01's hall
@@ -1181,6 +1199,7 @@ class LoopTest : EventHandler
 	}
 
 	// === MODE=20: the end's first second, MAP01's (map01.zs AjarDark; MAP01's mode 6), and sound through the mouth ===
+	// (first the sound trials: five of 3 s, the mouth's two sound-blocking lines, ajarend.mouth_hush; then the walk in)
 	// tools/smoke_LOOP_20.cfg (MAP30: map30test.zs mode 39, tools/smoke_MAP30_39.cfg): the black held at the dark's tic 3
 	// for a picture (the HUD on), the picture when it is up (the HUD off, as MAP01's mode 6), to be compared with MAP01's.
 	const DARK_HOLD_AT = 3;
@@ -1188,18 +1207,34 @@ class LoopTest : EventHandler
 	const DARK_UP_HELD = 150;
 	Actor listener;
 	int darkHeldAt, darkHeldFor, darkUpAt, saidAtDark;
-	int soundFlags[3];
-	Line MouthFront()
+	const SOUND_TRIAL = 105;        // a trial of sound through the mouth: 3 seconds
+	const SOUND_TRIALS = 5;
+	const TRIALS_AT = 40;          // (his pistol up first: a shot at once after the start was not fired)
+	int heardAt;                    // the tic of its trial the listener first had a target (0: never)
+	int clipsBefore;                // his bullets before the trials: given back after them (the final picture as MAP01's)
+	Line mouthCut, mouthFront;
+	// the mouth's two sound-blocking lines (ajarend.mouth_hush): the cut 8 behind the recess's front, and the front,
+	// both two-sided, upright, 8 and 16 before the portal line (NIGHT_MOUTH)
+	void MouthLines()
 	{
 		Line p = Ln(AjarLoop.NIGHT_MOUTH);
 		Vector2 m = Mouth(AjarLoop.NIGHT_MOUTH);
+		mouthCut = null;
+		mouthFront = null;
 		for (int i = 0; i < level.lines.Size(); i++)
 		{
 			Line l = level.lines[i];
-			if (l == p || !l.backsector) continue;
-			if (((l.v1.p + l.v2.p) / 2 - m).Length() <= 20 && abs(l.v1.p.x - l.v2.p.x) < 0.5 && abs(l.v1.p.x - m.x) > 1) return l;
+			if (l == p || !l.backsector || abs(l.v1.p.x - l.v2.p.x) > 0.5 || abs((l.v1.p.y + l.v2.p.y) / 2 - m.y) > 1) continue;
+			double d = m.x - l.v1.p.x;
+			if (abs(d - 8) < 0.5) mouthCut = l;
+			if (abs(d - 16) < 0.5) mouthFront = l;
 		}
-		return null;
+	}
+	bool SameSides(Line l)
+	{
+		Sector a = l.frontsector, b = l.backsector;
+		return a && b && a.CenterFloor() == b.CenterFloor() && a.CenterCeiling() == b.CenterCeiling() && a.lightlevel == b.lightlevel
+			&& a.GetTexture(Sector.floor) == b.GetTexture(Sector.floor) && a.GetTexture(Sector.ceiling) == b.GetTexture(Sector.ceiling);
 	}
 	void EndDark(PlayerPawn mo)
 	{
@@ -1217,47 +1252,62 @@ class LoopTest : EventHandler
 				if (red.frame) h.Unhang(red.frame);
 				red.args[0] = AjarLoop.RED_FAR;
 				L.Lean(L.T(AjarLoop.RED_X, AjarLoop.RED_Y));
-				Pose(mo, L.nx + L.nlen - 200, L.ny + 128, 180);
+				MouthLines();
+				clipsBefore = mo.CountInv("Clip");
+				bool ok = mouthCut && mouthFront && (mouthCut.flags & Line.ML_SOUNDBLOCK) && (mouthFront.flags & Line.ML_SOUNDBLOCK)
+
+					&& SameSides(mouthCut);
+				Check("mouthTwoLinesBlockSound", ok, String.Format("the cut %s, the front %s", mouthCut ? "found" : "none", mouthFront ? "found" : "none"));
 			}
-			// sound through the mouth (PLAN.md, MAP30's end, 9): a zombie in the true cell facing away, his noise 200
-			// before the mouth (a real shot in the first trial), three trials of 35 tics, every sector's sound forgotten
-			// before each: 0 as built, 1 the mouth's front, its portal line and CELL_SOUTH all blocking sound (set here: the
-			// design's "two in a row"), 2 no noise at all (the zombie wakes by nothing else). Measured, not wanted: the
-			// noise reaches the cell in 0 and in 1 (GZDoom carries sound through the mouth's line portal out past
-			// CELL_SOUTH into the cell, the portal line's own flag not counted), so no flag was built (task map30-end)
-			if (stT >= 3 && stT < 3 + 3 * 35)
+			// sound through the mouth (task map30-leftovers; PLAN.md, MAP30's end, 9): a zombie in the true cell facing
+			// away, every sector's sound forgotten before each trial, his noise (a real shot and SoundAlert) at its tic
+			// 8, the zombie watched for the trial's 3 seconds: 0 at the night room's east end (200 before the mouth), 1
+			// in its middle, 2 at the mouth (his box 8 before its front); 3 the control: the cut's flag taken off, the
+			// shot at the mouth again (one sound-blocking line, the front: GZDoom carries it through the portal into
+			// the cell, so the listener can hear); 4 no noise at all (the zombie wakes by nothing else)
+			if (stT >= TRIALS_AT && stT < TRIALS_AT + SOUND_TRIALS * SOUND_TRIAL)
 			{
-				int trial = (stT - 3) / 35, at = (stT - 3) % 35;
-				Line f = MouthFront(), cs = Ln(AjarLoop.CELL_SOUTH), pl = Ln(AjarLoop.NIGHT_MOUTH);
+				int trial = (stT - TRIALS_AT) / SOUND_TRIAL, at = (stT - TRIALS_AT) % SOUND_TRIAL;
+				static const string WHERE[] = { "at the night room's east end", "in the night room's middle", "at the mouth", "at the mouth, the cut's flag off (the control)", "no noise" };
 				if (at == 0)
 				{
-					soundFlags[0] = f ? f.flags & Line.ML_SOUNDBLOCK : 0;
-					soundFlags[1] = cs.flags & Line.ML_SOUNDBLOCK;
-					soundFlags[2] = pl.flags & Line.ML_SOUNDBLOCK;
-					if (trial == 1) { if (f) f.flags |= Line.ML_SOUNDBLOCK; cs.flags |= Line.ML_SOUNDBLOCK; pl.flags |= Line.ML_SOUNDBLOCK; }
+					double px = trial == 0 ? L.nx + L.nlen - 200 : trial == 1 ? L.nx + L.nlen / 2 : L.nx + L.nlen - 24;
+					Pose(mo, px, L.ny + 128, 180);
+					if (trial == 3 && mouthCut) mouthCut.flags &= ~Line.ML_SOUNDBLOCK;
 					if (listener) listener.Destroy();
 					for (int i = 0; i < level.sectors.Size(); i++) level.sectors[i].SoundTarget = null;
 					Vector2 lp = L.T(128, -1300);
 					listener = Actor.Spawn("ZombieMan", (lp, FloorAt(lp)));
 					listener.angle = 90;
+					heardAt = 0;
 				}
-				if (at == 2 && trial < 2) { if (trial == 0) Keys(0, BT_ATTACK); mo.SoundAlert(mo); }
-				if (at == 5) Keys();
-				if (at == 34)
+				if (at == 8 && trial < 4) { Keys(0, BT_ATTACK); mo.SoundAlert(mo); }
+				if (at == 11) Keys();
+				if (at > 0 && !heardAt && listener && listener.target) heardAt = at;
+				if (at == SOUND_TRIAL - 1)
 				{
-					bool woken = listener && listener.target != null;
-					Info(String.Format("sound trial %d (%s): the zombie in the true cell %s; MAP01's company woken %d", trial,
-						trial == 0 ? "as built, a shot" : trial == 1 ? "the mouth's front, its portal line and CELL_SOUTH blocking sound" : "no noise", woken ? "woken" : "asleep", Map01Awake()));
-					if (trial == 0) Check("shotInTheNightRoomWakesNoneOfMap01sCompany", Map01Awake() == 0, String.Format("woken %d", Map01Awake()));
-					if (trial == 2) Check("nothingElseWakesTheZombie", !woken, Where(listener));
-					if (f) { f.flags &= ~Line.ML_SOUNDBLOCK; f.flags |= soundFlags[0]; }
-					cs.flags &= ~Line.ML_SOUNDBLOCK; cs.flags |= soundFlags[1];
-					pl.flags &= ~Line.ML_SOUNDBLOCK; pl.flags |= soundFlags[2];
+					bool woken = heardAt > 0;
+					Info(String.Format("sound trial %d (%s, from %s): the zombie in the true cell %s; MAP01's company woken %d; his bullets %d", trial, WHERE[trial],
+						Where(mo), woken ? String.Format("woken at its tic %d", heardAt) : "asleep for 3 s", Map01Awake(), mo.CountInv("Clip")));
+					if (trial == 0)
+					{
+						Check("shotInTheNightRoomWakesNoneOfMap01sCompany", Map01Awake() == 0, String.Format("woken %d", Map01Awake()));
+						Check("shotAtTheEastEndWakesNothingInTheTrueCell", !woken, Where(listener));
+					}
+					if (trial == 1) Check("shotInTheMiddleWakesNothingInTheTrueCell", !woken, Where(listener));
+					if (trial == 2) Check("shotAtTheMouthWakesNothingInTheTrueCell", !woken, Where(listener));
+					if (trial == 3)
+					{
+						Check("controlOneLineLetsTheShotThrough", woken, Where(listener));
+						if (mouthCut) mouthCut.flags |= Line.ML_SOUNDBLOCK;
+					}
+					if (trial == 4) Check("nothingElseWakesTheZombie", !woken, Where(listener));
 				}
 			}
-			if (stT == 3 + 3 * 35)
+			if (stT == TRIALS_AT + SOUND_TRIALS * SOUND_TRIAL)
 			{
 				if (listener) listener.Destroy();
+				mo.A_SetInventory("Clip", clipsBefore);
 				mo.player.cheats |= CF_NOTARGET;
 				Go();
 			}
