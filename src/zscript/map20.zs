@@ -23,7 +23,7 @@
 //          south); 56..60 the coal dock: dry with the float aground, BLUE in 151, the stream with the float under
 //          way, the float at rest under the alcove from the quay, the alcove from the deck
 //          61, 62 the cell under the deep end: its door and lamps from the copy's dry pit, and open (its tenants kept)
-//   MODE=5 the fights' causes: each water ambush once and when it should; the cells; drowning
+//   MODE=5 the fights' causes: each water ambush once and when it should (the filter house's two since 2026-12-19); the cells; drowning
 //   MODE=6 (EXTRA=-nomonsters) the secret way out: BLUE in 142, the swim to the fourth pane and through
 //          it into the left-handed bath, its water at the bath's level every tic, the way back, a mirror
 //          pane is a wall, shots through the opening and at a mirror, the bath drained behind the player
@@ -88,7 +88,12 @@
 //          in 101 (16, the run from the nearest he can hang it: x 704) or 102 (17) and the player running at once to P's
 //          pressure door: it shuts before him (as soon as water rises), the back stair's door still bolted; then the
 //          player put in the changing room all the same (as past a monster in the doorway): the bolt is drawn for him
-// MODE=1 also checks the buoys (one in each of P, C, T, K, L, U, at the surface or on the floor, none in the
+//   MODE=23, 24 and 25 (EXTRA=-nomonsters, TIMEOUT=600; 2026-12-19) the filter house (PLAN.md, "MAP20: the filter house, as
+//          built") with the blank cut at 162, 163 and 164: the key by each, the cabinet by 162 and 164 and never by
+//          163, the levels at rest read against the measure (MapSpots 3170, 3171), the squeeze refusing GREEN, the
+//          exit door refusing without key 3 and opening with it (HouseKey; the comment over House)
+//   MODE=26 (+vid_preferbackend 2, his GLES) the filter house's views (tools/smoke_MAP20_26.cfg); through its frames
+// MODE=1 also walks the filter house for key 3 before the exit door (5b; 2026-12-19); it checks the buoys (one in each of P, C, T, K, L, U, at the surface or on the floor, none in the
 // swimming bath or its copy) and the fountain (dry before the wheel turns, playing while it turns)
 class HighWaterTest : EventHandler
 {
@@ -178,7 +183,8 @@ class HighWaterTest : EventHandler
 	{
 		int mine = 0;
 		for (int i = 0; i < 6; i++) if (BuoyOf(BUOYED[i])) mine++;
-		Check("buoysSix", mine == 6 && wh.buoys.Size() == 6, String.Format("%d of the six, %d in all", mine, wh.buoys.Size()));
+		int house = (BuoyOf(TW) ? 1 : 0) + (BuoyOf(TF) ? 1 : 0) + (BuoyOf(TG) ? 1 : 0);      // (the filter house's three: 2026-12-19)
+		Check("buoysSix", mine == 6 && house == 3 && wh.buoys.Size() == 9, String.Format("%d of the six, %d of the filter house's three, %d in all", mine, house, wh.buoys.Size()));
 		int inBath = 0;
 		for (int i = 0; i < wh.buoys.Size(); i++)
 		{
@@ -447,8 +453,10 @@ class HighWaterTest : EventHandler
 		else if (mode == 15) BackStairViews(mo);
 		else if (mode == 16) RunOut(mo, 101);
 		else if (mode == 17) RunOut(mo, 102);
+		else if (mode >= 23 && mode <= 25) House(mo, mode == 23 ? 162 : mode == 24 ? 163 : 164);
+		else if (mode == 26) HouseViews(mo);
 		Drive(mo);
-		if (mode != 4 && mode != 7 && mode != 15 && pc >= k) Summary();
+		if (mode != 4 && mode != 7 && mode != 15 && mode != 26 && pc >= k) Summary();
 	}
 
 	// the exit lines crossed (MODE=1: the level ends by the night room's doorway; MODE=6: by the secret way, not the
@@ -802,6 +810,41 @@ class HighWaterTest : EventHandler
 			let wr = wh.weirs[0];
 			Check("wheelStillTurning", wr.turning, String.Format("spill %.0f a tic", wr.flow));
 			FountainCheck("fountainStillPlaying", true);
+			Next();
+		}
+		// 5b. the filter house (2026-12-19; PLAN.md, "MAP20: the filter house, as built"): key 3 for the exit door. GREEN in
+		// 161 (the yard's chamber), in by the squeeze with empty hands, the blank cut at 162 and hung in 163: the tank
+		// drained, its pressure door, key 3 on the cell's landing; out by the cell's steel door and the squeeze
+		if (Op() && PoseAt(mo, FRONT + 161)) Next();
+		if (Op() && Hang(mo, "houseGreenIn161", green, 161)) Next();
+		if (Op()) { PoseF(mo, FH_SQUEEZE_X, 940, 270); Next(); }
+		if (Op() && HWalk(mo, (FH_SQUEEZE_X, 700), 140))
+		{
+			Check("houseInByTheSqueeze", mo.pos.y < 768 && !h.carried, PStr(mo.pos));
+			Next();
+		}
+		if (Op() && PoseAt(mo, FRONT + 162)) Next();
+		if (Op() && CutBlank(mo, "houseBlankCutAt162", HouseBlank(), 162)) Next();
+		if (Op() && PoseAt(mo, FRONT + 163)) Next();
+		if (Op() && Hang(mo, "houseBlankIn163", HouseBlank(), 163)) Next();
+		if (Op() && Rest("houseKeyRun_F", TF, HN(1), 2100, 1)) Next();
+		if (Op()) { PoseF(mo, 4528, 380, 90); Next(); }
+		if (Op() && UsePD(mo, "houseCellsPressureDoorOpens", PD_F, true)) Next();
+		if (Op() && HWalk(mo, (4528, 500), 140)) Next();
+		if (Op() && HWalk(mo, (4528, 628), 140)) Next();
+		if (Op() && HWait(3))
+		{
+			Check("houseKey3Taken", HasKey3(mo), PStr(mo.pos));
+			PoseF(mo, 4568, 592, 0);
+			Next();
+		}
+		if (Op() && HWait(2)) { RealUse(mo); Next(); }
+		if (Op() && DoorState("houseCellsSteelDoorOpensFromTheCell", CELL_BOLT, true, 140)) Next();
+		if (Op() && HWalk(mo, (4680, 592), 105)) Next();
+		if (Op() && HWalk(mo, (FH_SQUEEZE_X, 740), 210)) Next();
+		if (Op() && HWalk(mo, (FH_SQUEEZE_X, 940), 140))
+		{
+			Check("houseOutByTheSqueeze", mo.pos.y > 864, PStr(mo.pos));
 			PoseF(mo, 5150, 1312, 0);
 			Next();
 		}
@@ -852,7 +895,7 @@ class HighWaterTest : EventHandler
 			if (opT == 0)
 			{
 				mo.vel.xy = (0, 0);
-				Check("exitDoorOpens", UseExitDoor(mo), PStr(mo.pos));
+				Check("exitDoorOpens", HasKey3(mo) && UseExitDoor(mo, false), PStr(mo.pos));
 			}
 			if (opT >= 40) Next();
 		}
@@ -998,13 +1041,15 @@ class HighWaterTest : EventHandler
 		let s = level.PointInSector((6064, 1312));
 		return s.ceilingplane.ZatPoint((6064, 1312)) - s.floorplane.ZatPoint((6064, 1312));
 	}
-	// the machine hall's exit door: the first line with Door_Raise (12) east of x 6040
-	bool UseExitDoor(Actor mo)
+	// the machine hall's exit door: the first line with Door_Raise (12) or, since 2026-12-19, Door_LockedRaise (13: key 3,
+	// the filter house's) east of x 6040; `giveKey`: key 3 given first, where the test is not about the key
+	bool UseExitDoor(Actor mo, bool giveKey = true)
 	{
+		if (giveKey && !mo.FindInventory("AjarKey3")) mo.GiveInventory("AjarKey3", 1);
 		for (int i = 0; i < level.lines.Size(); i++)
 		{
 			let ln = level.lines[i];
-			if (ln.special == 12 && ln.v1.p.x > 6040 && ln.v1.p.x < 6100)
+			if ((ln.special == 12 || ln.special == 13) && ln.v1.p.x > 6040 && ln.v1.p.x < 6100)
 				return ln.Activate(mo, 0, SPAC_Use);
 		}
 		return false;
@@ -1708,6 +1753,19 @@ class HighWaterTest : EventHandler
 		if (Op() && Due("Q_notYet", 60, TQ, Q_AMBUSH, false)) Next();
 		if (Op() && Hang(mo, "blueIn151", blue, 151)) Next();
 		if (Op() && Coming("Q_firstWater", 60, TQ, Q_AMBUSH, 700)) Next();
+		// the filter house (2026-12-19): imps in its hall when the intake first stands over -24 (BLUE in 161), and when
+		// the tank is first under -48 (GREEN in 161, the blank cut at 162 and hung in 163: the key free)
+		if (Op() && Due("W_notYet", 60, TW, -24, false)) Next();
+		if (Op() && PoseAt(mo, FRONT + 161)) Next();
+		if (Op() && Hang(mo, "blueIn161", blue, 161)) Next();
+		if (Op() && Coming("W_impsOver24", 60, TW, -24, 700)) Next();
+		if (Op() && Due("F_notYet", 61, TF, H_KEY, false)) Next();
+		if (Op() && Hang(mo, "greenIn161", green, 161)) Next();
+		if (Op() && PoseAt(mo, FRONT + 162)) Next();
+		if (Op() && CutBlank(mo, "blankCutAt162", HouseBlank(), 162)) Next();
+		if (Op() && PoseAt(mo, FRONT + 163)) Next();
+		if (Op() && Hang(mo, "blankIn163", HouseBlank(), 163)) Next();
+		if (Op() && Coming("F_impsUnder48", 61, TF, H_KEY, 1050)) Next();
 		// each once: every water ambusher has come, and no more are left to come again
 		if (Op())
 		{
@@ -3288,7 +3346,7 @@ class HighWaterTest : EventHandler
 			let q = B(TQ);
 			Check("floatAgroundAtLoad", abs(f.pos.x - DOCK_HI) < 0.01 && abs(f.pos.y - DOCK_Y) < 0.01 && abs(f.pos.z + 32) < 0.01
 				&& abs(f.Deck() - 12) < 0.01 && !f.afloat && q && !q.Wet() && f.basin == q, FloatStr());
-			Check("noBuoyInQ", !BuoyOf(TQ) && wh.buoys.Size() == 6, String.Format("%d buoys", wh.buoys.Size()));
+			Check("noBuoyInQ", !BuoyOf(TQ) && wh.buoys.Size() == 9, String.Format("%d buoys (six and the filter house's three)", wh.buoys.Size()));
 			let al = SectorOf(ALCOVE_TAG);
 			double alz = al ? al.floorplane.ZatPoint(al.centerspot) : -1;
 			Check("alcoveSecret", al && (al.flags & Sector.SECF_SECRET) != 0 && abs(alz - ALCOVE_Z) < 0.01 && level.total_secrets == Secrets(),
@@ -4246,5 +4304,368 @@ class HighWaterTest : EventHandler
 			return;
 		}
 		CiDrive(mo);
+	}
+
+	// --- MODE=23..25: the filter house (2026-12-19; PLAN.md, "MAP20: the filter house, as built") --------------------
+	// (EXTRA=-nomonsters, TIMEOUT=600, tools/smoke_MAP20_23.cfg for all three) the house as found; the machine hall's exit
+	// door refusing without key 3 (a real USE); the squeeze refusing GREEN and letting empty hands in; then by the cut:
+	//   23 cut at 162: GREEN in 161 (the intake stays dry), the blank into 163: F drained (the measure's -63.9), the
+	//      tank's pressure door opened, the cell's steel door refusing from the hall, key 3 taken on the cell's landing,
+	//      out by the steel door (USE from its bolt side), the exit door opening with the key; BLUE in 161 (W at its kerb,
+	//      the measure's 0), the blank into 164: G at the measure's 95.6, the float holds its mark: the cabinet open,
+	//      the megasphere taken
+	//   24 cut at 163: BLUE in 161 (W 0), the blank into 164: G at the measure's 29.9, the cabinet shut; GREEN in 161,
+	//      the blank into 162: F drained, the key; BLUE in 161, the blank into 164 again: G under 80, the cabinet shut
+	//   25 cut at 164: the blank into 163 (round 1: F and G at the measure's -34.0 and 29.9, the cell's door still held);
+	//      GREEN in 161, the blank into 162 (G emptied), into 163 again (round 2: F at the measure's -49.9, free): the key;
+	//      BLUE in 161, the blank into 162: the cabinet open
+	// The numbers: MapSpots 3170 and 3171 (map_highwater, at the end).
+	const TW = 34; const TF = 35; const TG = 36; const PD_F = 48; const CELL_BOLT = 70; const CAB_TAG = 71;
+	const HOUSE_SPOT = 3170;
+	const H_KEY = -48;
+	const FH_SQUEEZE_X = 4904;
+	double HN(int i) { let s = Spot(HOUSE_SPOT + i / 5); return s ? s.args[i % 5] / 100. : -9999; }
+	string HLevels() { return String.Format("W %.2f F %.2f G %.2f; the cabinet %.1f", W(TW), W(TF), W(TG), Opening(CAB_TAG)); }
+	AjarDoor HouseBlank()
+	{
+		let it = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		while (d = AjarDoor(it.Next())) if (AjarBlank.IsBlank(d)) return d;
+		return null;
+	}
+	// key 3 lying in the world (not the one in the player's inventory)
+	Actor KeyThree()
+	{
+		let it = ThinkerIterator.Create("AjarKey3");
+		Inventory k;
+		while (k = Inventory(it.Next())) if (!k.owner) return k;
+		return null;
+	}
+	bool HasKey3(Actor mo) { return mo.FindInventory("AjarKey3") != null; }
+	// USE an empty frame with the uncut blank in the hand: it is cut there (blank.zs B2), the frame spent
+	bool CutBlank(Actor mo, string name, AjarDoor b, int frame)
+	{
+		TakeDoor(mo, b);
+		AjarFrame f = h.FindFrame(frame);
+		if (!f || h.carried != b) { Check(name, false, "no frame, or the blank not in the hand"); return true; }
+		h.said = "";
+		h.UseFrame(f, mo);
+		Check(name, b.args[0] == frame && h.carried == b && !h.FindFrame(frame) && AjarBlank.Spent(frame) != null,
+			String.Format("args[0] %d, carried %s; said \"%s\"", b.args[0], Carrying(), h.said));
+		return true;
+	}
+	// waits until basin `tag` is at rest (or `limit` tics); no check
+	bool Settle(int tag, int limit)
+	{
+		double w = W(tag);
+		if (opT == 0) { steadyT = 0; lastW = w; }
+		steadyT = abs(w - lastW) < 0.0005 ? steadyT + 1 : 0;
+		lastW = w;
+		return (steadyT >= 35 && opT >= 40) || opT >= limit;
+	}
+	// a wait of `n` tics
+	bool HWait(int n) { return opT >= n; }
+	// walks to (x, y); `limit` tics at most
+	bool HWalk(Actor mo, Vector2 to, int limit = 140)
+	{
+		if (Toward(mo, to) || opT >= limit) { Keys(); mo.vel.xy = (0, 0); return true; }
+		return false;
+	}
+	void ExitDoorUse(Actor mo)
+	{
+		PoseF(mo, 6020, 1312, 0);
+		RealUse(mo);
+	}
+	void House(Actor mo, int cut)
+	{
+		AjarDoor b = HouseBlank(), blue = Blue(), green = Green();
+		int other = cut == 162 ? 163 : 162;
+		// --- as found ---
+		if (Op())
+		{
+			let key = KeyThree();
+			Check("houseBlankLeansInTheHall", b && AjarBlank.Uncut(b) && !b.frame && b.pos.x > 4720 && b.pos.x < 4880 && b.pos.y > -112 && b.pos.y < 672,
+				b ? PStr(b.pos) : "no blank");
+			Check("houseKey3OnTheCellsLanding", key && key.pos.x > 4464 && key.pos.x < 4592 && key.pos.y > 544 && key.pos.y < 640 && abs(key.pos.z - 16) < 1,
+				key ? PStr(key.pos) : "no key 3");
+			Check("houseAsFound", abs(W(TW) + 96) < 0.5 && abs(W(TF)) < 0.5 && abs(W(TG)) < 0.5 && Opening(CAB_TAG) <= 0.01, HLevels());
+			Check("houseFramesFour", F(161) && F(162) && F(163) && F(164) && !F(161).door && !F(162).door && !F(163).door && !F(164).door);
+			let pd = PD(PD_F);
+			Check("houseCellsPressureDoorHeld", pd && pd.held && !pd.open, pd ? String.Format("held %d open %d", pd.held, pd.open) : "no pressure door");
+			Next();
+		}
+		// --- the exit door without the key: a real USE from the hall ---
+		if (Op()) { ExitDoorUse(mo); Next(); }
+		if (Op() && HWait(50))
+		{
+			Check("exitDoorLockedWithoutKey3", ExitDoorOpening() < 1 && !HasKey3(mo), String.Format("opening %.1f", ExitDoorOpening()));
+			Next();
+		}
+		// --- the squeeze from the yard: GREEN refused, empty hands let in ---
+		if (Op()) { TakeDoor(mo, green); PoseF(mo, FH_SQUEEZE_X, 940, 270); Next(); }
+		if (Op() && HWalk(mo, (FH_SQUEEZE_X, 700), 70))
+		{
+			Check("houseSqueezeRefusesGreen", mo.pos.y > 856 && h.carried == green, PStr(mo.pos));
+			Info("squeeze words " .. (h.said.IndexOf("will not go through") >= 0 ? "said" : "not said"));
+			Next();
+		}
+		// what hangs in 161 first: GREEN (23, 25) or BLUE (24)
+		if (Op() && PoseAt(mo, FRONT + 161)) Next();
+		if (cut == 164)
+		{
+			if (Op() && Hang(mo, "houseGreenIn161", green, 161)) Next();
+			if (Op() && Rest("houseGreenIn161_W", TW, -96, 700)) Next();
+		}
+		else if (cut == 162)
+		{
+			if (Op() && Hang(mo, "houseGreenIn161", green, 161)) Next();
+			if (Op() && Rest("houseGreenIn161_W", TW, -96, 700)) Next();
+		}
+		else
+		{
+			if (Op() && Hang(mo, "houseBlueIn161", blue, 161)) Next();
+			if (Op() && Rest("houseBlueIn161_W", TW, HN(0), 1400)) Next();
+		}
+		if (Op()) { PoseF(mo, FH_SQUEEZE_X, 940, 270); Next(); }
+		if (Op() && HWalk(mo, (FH_SQUEEZE_X, 700), 140))
+		{
+			Check("houseSqueezeLetsEmptyHandsIn", mo.pos.y < 768 && !h.carried, PStr(mo.pos));
+			Next();
+		}
+		// --- the cut ---
+		if (Op() && PoseAt(mo, FRONT + cut)) Next();
+		if (Op() && CutBlank(mo, String.Format("houseBlankCutAt%d", cut), b, cut)) Next();
+		if (cut == 162)
+		{
+			// the key: the blank into 163, F drains through W to GREEN's far side
+			if (Op() && PoseAt(mo, FRONT + 163)) Next();
+			if (Op() && Hang(mo, "houseBlankIn163", b, 163)) Next();
+			if (Op() && Rest("houseKeyRun_F", TF, HN(1), 2100, 1)) Next();
+			HouseKey(mo);
+			// the cabinet: the blank taken down (while it hangs in 163 the tank, at its brim, takes what BLUE brings and
+			// spills it: W would rest at -16), BLUE in 161: W full; the blank into 164
+			if (Op() && PoseAt(mo, FRONT + 163)) Next();
+			if (Op() && TakeDown(mo, "houseBlankOutOf163", b)) Next();
+			if (Op() && PoseAt(mo, FRONT + 161)) Next();
+			if (Op() && Hang(mo, "houseBlueIn161", blue, 161)) Next();
+			if (Op() && Rest("houseBlueIn161_W", TW, HN(0), 2800)) Next();
+			if (Op() && PoseAt(mo, FRONT + 164)) Next();
+			if (Op() && Hang(mo, "houseBlankIn164", b, 164)) Next();
+			if (Op() && DoorState("houseCabinetOpens", CAB_TAG, true, 2400)) Next();
+			if (Op())
+			{
+				Check("houseCabinetOpensWithGAtTheMark", W(TG) >= 80 - 0.5, HLevels());
+				Info("the cabinet's words: " .. h.said);
+				Next();
+			}
+			if (Op() && Rest("houseCabinetRun_G", TG, HN(2), 2100, 1)) Next();
+			if (Op()) { PoseF(mo, 5080, 608, 0); Next(); }
+			if (Op() && HWalk(mo, (5166, 608), 105)) Next();
+			if (Op() && HWait(3))
+			{
+				let it = ThinkerIterator.Create("Megasphere");
+				Actor ms;
+				int left = 0;
+				while (ms = Actor(it.Next())) if (ms.bSpecial && (ms.pos.xy - (5152, 608)).Length() < 64) left++;     // (the closet's; the level has others)
+				Check("houseMegasphereTaken", left == 0 && mo.health >= 200, String.Format("%s, health %d", PStr(mo.pos), mo.health));
+				Next();
+			}
+		}
+		else if (cut == 163)
+		{
+			// BLUE in 161 already: the blank into 164, G only to 29.9, the cabinet shut
+			if (Op() && PoseAt(mo, FRONT + 164)) Next();
+			if (Op() && Hang(mo, "houseBlankIn164", b, 164)) Next();
+			if (Op() && Rest("houseCutAt163_G", TG, HN(3), 2100, 1)) Next();
+			if (Op() && HWait(140))
+			{
+				Check("houseCabinetShutCutAt163", Opening(CAB_TAG) <= 0.01 && W(TG) < 80, HLevels());
+				Next();
+			}
+			// the key: GREEN in 161, the blank into 162
+			if (Op() && PoseAt(mo, FRONT + 161)) Next();
+			if (Op() && Hang(mo, "houseGreenIn161", green, 161)) Next();
+			if (Op() && PoseAt(mo, FRONT + 162)) Next();
+			if (Op() && Hang(mo, "houseBlankIn162", b, 162)) Next();
+			if (Op() && Rest("houseKeyCutAt163_F", TF, HN(1), 2100, 1)) Next();
+			HouseKey(mo);
+			// and the cabinet again, the best there is with this cut: BLUE in 161, the blank into 164
+			if (Op() && PoseAt(mo, FRONT + 161)) Next();
+			if (Op() && Hang(mo, "houseBlueIn161Again", blue, 161)) Next();
+			if (Op() && Settle(TW, 2800)) Next();      // (the blank in 162 still: the tank takes BLUE's water too)
+			if (Op() && PoseAt(mo, FRONT + 164)) Next();
+			if (Op() && Hang(mo, "houseBlankIn164Again", b, 164)) Next();
+			if (Op() && Settle(TG, 2100)) Next();
+			if (Op() && HWait(140))
+			{
+				Check("houseCabinetNeverCutAt163", Opening(CAB_TAG) <= 0.01 && W(TG) < 80 && W(TG) <= 59.5, HLevels() .. " (the measure: G at most 59 with this cut)");
+				Next();
+			}
+		}
+		else
+		{
+			// the buckets: round 1
+			if (Op() && PoseAt(mo, FRONT + 163)) Next();
+			if (Op() && Hang(mo, "houseBlankIn163_round1", b, 163)) Next();
+			if (Op() && Rest("houseRound1_F", TF, HN(7), 2100, 1)) Next();
+			if (Op())
+			{
+				Check("houseRound1_G", abs(W(TG) - HN(8)) < 1, String.Format("the measure %.2f; %s", HN(8), HLevels()));
+				let pd = PD(PD_F);
+				Check("houseCellsDoorHeldAfterRound1", pd && pd.held && W(TF) > H_KEY, HLevels());
+				Next();
+			}
+			// GREEN in 161 already: the blank into 162, G empties through W
+			if (Op() && PoseAt(mo, FRONT + 162)) Next();
+			if (Op() && Hang(mo, "houseBlankIn162", b, 162)) Next();
+			if (Op() && Rest("houseBucketEmptied_G", TG, 0, 2100, 1)) Next();
+			// round 2
+			if (Op() && PoseAt(mo, FRONT + 163)) Next();
+			if (Op() && Hang(mo, "houseBlankIn163_round2", b, 163)) Next();
+			if (Op() && Rest("houseRound2_F", TF, HN(4), 2100, 1)) Next();
+			HouseKey(mo);
+			// the cabinet: BLUE in 161, the blank into 162
+			if (Op() && PoseAt(mo, FRONT + 161)) Next();
+			if (Op() && Hang(mo, "houseBlueIn161", blue, 161)) Next();
+			if (Op() && PoseAt(mo, FRONT + 162)) Next();
+			if (Op() && Hang(mo, "houseBlankIn162Again", b, 162)) Next();
+			if (Op() && DoorState("houseCabinetOpens", CAB_TAG, true, 3500)) Next();
+		}
+		if (Op())
+		{
+			Check("houseBlankNeverLeft", b && (b.frame || b.carried || (b.pos.x > 4432 && b.pos.x < 5120 && b.pos.y > -176 && b.pos.y < 768)),
+				b ? PStr(b.pos) : "no blank");
+			Info("the house at the end: " .. HLevels());
+			Next();
+		}
+	}
+	// the cell: its pressure door, its steel door refusing from the hall, the key, out by the steel door, the exit door
+	void HouseKey(Actor mo)
+	{
+		if (Op())
+		{
+			Check("houseCellFree", W(TF) < H_KEY, HLevels());
+			PoseF(mo, 4528, 380, 90);
+			Next();
+		}
+		if (Op() && UsePD(mo, "houseCellsPressureDoorOpens", PD_F, true)) Next();
+		if (Op()) { PoseF(mo, 4640, 592, 180); Next(); }
+		if (Op() && HWait(2)) { RealUse(mo); Next(); }
+		if (Op() && HWait(50))
+		{
+			Check("houseCellsSteelDoorRefusesFromTheHall", Opening(CELL_BOLT) <= 0.01, String.Format("opening %.1f", Opening(CELL_BOLT)));
+			PoseF(mo, 4528, 380, 90);
+			Next();
+		}
+		// through the pressure door, up the cell's steps to the landing, onto the key
+		if (Op() && HWalk(mo, (4528, 500), 140)) Next();
+		if (Op() && HWalk(mo, (4528, 628), 140)) Next();
+		if (Op() && HWait(3))
+		{
+			Check("houseKey3Taken", HasKey3(mo) && !KeyThree(), PStr(mo.pos));
+			Next();
+		}
+		if (Op()) { PoseF(mo, 4568, 592, 0); Next(); }
+		if (Op() && HWait(2)) { RealUse(mo); Next(); }
+		if (Op() && DoorState("houseCellsSteelDoorOpensFromTheCell", CELL_BOLT, true, 140)) Next();
+		if (Op() && HWalk(mo, (4680, 592), 105))
+		{
+			Check("houseOutByTheSteelDoor", mo.pos.x > 4620, PStr(mo.pos));
+			Next();
+		}
+		// the exit door with the key
+		if (Op()) { ExitDoorUse(mo); Next(); }
+		if (Op() && HWait(50))
+		{
+			Check("exitDoorOpensWithKey3", ExitDoorOpening() > 56, String.Format("opening %.1f", ExitDoorOpening()));
+			Next();
+		}
+	}
+
+	// --- MODE=26: the filter house's views (tools/smoke_MAP20_26.cfg shoots at 78 + 80 n; run with +vid_preferbackend 2,
+	// his GLES, for the views through the new frames, 13..17) ----------------------------------------------------------
+	// (posed from the view's second tic on: the shot comes some 20..30 tics before the view's end)
+	void LookAt(Actor mo, int st, int tid, double pitch = 0)
+	{
+		Actor s = Spot(tid);
+		if (s) HLook(mo, st, s.pos.x, s.pos.y, s.angle, pitch);
+	}
+	void HLook(Actor mo, int st, double x, double y, double ang, double pitch = 0, double z = -1e9)
+	{
+		if (st >= 2) { PoseF(mo, x, y, ang, z); mo.pitch = pitch; }
+	}
+	void HouseViews(Actor mo)
+	{
+		int i = (tic - 3) / 80, st = (tic - 3) % 80;
+		if (st == 0) Console.Printf("AJARTEST view=%d t=%d", i, tic);
+		if (st == 79) Info(String.Format("view %d: player %s; %s", i, PStr(mo.pos), HLevels()));
+		AjarDoor b = HouseBlank();
+		switch (i)
+		{
+		case 0:     // the lower yard: the filter house's north wall, its plate, the window, the chamber dry
+			LookAt(mo, st, 2032, 4);
+			break;
+		case 1:     // ... the chamber, dry: frame 161 at its foot, W's gauge on the wall
+			LookAt(mo, st, 2042, 22);
+			break;
+		case 2:     // ... with BLUE in 161: the intake full to its kerb
+			if (st == 1) { HangQuiet(mo, Blue(), 161); Set(TW, 0); }
+			LookAt(mo, st, 2042, 22);
+			break;
+		case 3:     // through the window from the yard: the pane, the cell's landing, key 3
+			LookAt(mo, st, 2038, 2);
+			break;
+		case 4:     // the house from the squeeze: the hall, the tower, the blank leaning
+			LookAt(mo, st, 2033, 6);
+			break;
+		case 5:     // the clear-water tank, full, its gauge on the west wall
+			LookAt(mo, st, 2035, 6);
+			break;
+		case 6:     // the tower, some water in it, its gauge and the float's mark
+			if (st == 1) { Set(TG, 40); Set(TF, -64); }
+			LookAt(mo, st, 2036, -4);
+			break;
+		case 7:     // the cell, the tank drained: from its steps, the landing with key 3, the pane, the well and the window
+			if (st == 1) UseLineOf(mo, PD_F);
+			HLook(mo, st, 4528, 520, 90, 10);
+			break;
+		case 8:     // the cabinet, shut
+			LookAt(mo, st, 2039, 0);
+			break;
+		case 9:     // the tower at its mark: the float holds it (the cabinet opening)
+			if (st == 1) Set(TG, 96);
+			LookAt(mo, st, 2036, -4);
+			break;
+		case 10:    // the cabinet, open: the megasphere in its closet
+			LookAt(mo, st, 2039, 0);
+			break;
+		case 11:    // the machine hall's exit door with its lock plate
+			LookAt(mo, st, 2040, 0);
+			break;
+		case 12:    // the hall looking south: frames 163 and 164
+			LookAt(mo, st, 2041, 0);
+			break;
+		case 13:    // through 161 with BLUE in it, from the chamber
+			HLook(mo, st, 4736, 840, 270, 0, -96);
+			break;
+		case 14:    // the blank cut at 164 and hung in 162: through 162 from the well, into the tower
+			if (st == 1 && b) { TakeDoor(mo, b); h.UseFrame(h.FindFrame(164), mo); h.UseFrame(h.FindFrame(162), mo); if (h.carried) h.BeltPutBack(h.carried); }
+			if (st == 2) Info(String.Format("view 14: the blank %s, args[0] %d", b && b.frame ? "hung" : "not hung", b ? b.args[0] : -1));
+			HLook(mo, st, 4472, 720, 180, 0, -96);
+			break;
+		case 15:    // ... through the spent 164 from the tower, into the well
+			HLook(mo, st, 5056, -136, 270, 0, 0);
+			break;
+		case 16:    // the blank moved to 163: through 163 from the tank, into the tower
+			if (st == 1 && b) { HangQuiet(mo, b, 163); }
+			HLook(mo, st, 4560, -88, 270, 0, -64);
+			break;
+		case 17:    // ... through the spent 164 again, into the tank
+			HLook(mo, st, 5056, -136, 270, 0, 0);
+			break;
+		case 18:
+			if (st == 1) Summary();
+			break;
+		}
 	}
 }

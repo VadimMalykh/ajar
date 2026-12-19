@@ -747,9 +747,64 @@ def p_tower(spec, w):
     enamel(w, W_ // 2, head + 40, spec["words"])
 
 
+def p_staff(spec, w):
+    """The filter house's staff gauges (2026-12-19): an enamel board 24 wide on the wall from its basin's floor up to
+    `top` and no further (the tank's ends at 64 over its floor), the depth over the floor ticked every 8 and figured
+    every 16, as the water lab's AJGAUGE in its own hand; `mark`: the tower's float mark, a red band across the board
+    and out past it either side at that depth over the floor, FLOAT and its figure beside it."""
+    F, T, cx = spec["floor"], spec["top"], spec["w"] // 2
+    board, ink, red = (232, 230, 220), (20, 22, 26), (196, 48, 40)
+    c1, c2 = cx - 12, cx + 12
+    w.rect(c1 - 1, T + 1, c2 + 1, F, shade(board, 0.5))
+    w.rect(c1, T, c2, F, board)
+    for d in range(0, T - F + 1, 8):
+        z = F + d
+        if d % 16 == 0:
+            w.rect(c1, z + 1, c2, z - 1, red if d % 64 == 0 else ink)
+            if d:
+                s = str(d)
+                w.digits(s, cx - (len(s) * 4 - 1) // 2 + 3, z + 7, ink)
+        else:
+            w.rect(c1, z + 1, c1 + 8, z, ink)
+    w.rect(c1 - 1, T + 3, c2 + 1, T + 1, shade(IRON, 0.8))                    # its cap
+    m = spec.get("mark")
+    if m is not None:
+        z = F + m
+        w.rect(0, z + 2, spec["w"], z - 1, red)                                # the mark, across the wall
+        w.rect(c2 + 3, z + 14, spec["w"] - 1, z + 3, (28, 26, 26))
+        w.text("FLOAT", c2 + 3, z + 12, red) if spec["w"] - c2 >= 34 else w.digits(str(m), c2 + 5, z + 10, red)
+
+
+def p_cabinet(spec, w):
+    """The filter house's cabinet in its east wall (2026-12-19): a fitters' cupboard of varnished boards, two doors from
+    the floor to `top` in a frame, a cornice over them, a brass handle and keyhole on each door, a small enamel plate
+    on the cornice. Seen whole while shut; once the float has raised its doors (their ceiling to `top`) the wall over
+    the opening shows the cornice only."""
+    W_, top = spec["w"], spec["top"]
+    wood, dark, light = (118, 76, 44), (70, 44, 26), (150, 102, 62)
+    w.rect(0, top + 12, W_, top, dark)                                         # the cornice
+    w.rect(0, top + 12, W_, top + 10, light)
+    w.rect(2, top + 9, W_ - 2, top + 3, shade(dark, 1.2))
+    enamel(w, W_ // 2, top + 9, ("STORES",), pad=1)
+    w.rect(0, top, W_, 0, dark)                                                # the frame
+    mid = W_ // 2
+    for a, b in ((4, mid - 1), (mid + 1, W_ - 4)):                             # the two doors
+        w.rect(a, top - 4, b, 4, wood)
+        for x in range(a, b, 6):
+            w.rect(x, top - 4, x + 1, 4, shade(wood, 0.82))                   # the boards
+        w.rect(a + 5, top - 10, b - 5, top - 46, shade(wood, 1.08))           # the panels, raised
+        w.rect(a + 5, top - 56, b - 5, 12, shade(wood, 1.08))
+        for z1, z2 in ((top - 10, top - 46), (top - 56, 12)):
+            w.rect(a + 5, z1, b - 5, z1 - 1, light)
+            w.rect(a + 5, z2 + 1, b - 5, z2, dark)
+    for c in (mid - 6, mid + 3):                                               # the handles and keyholes
+        w.rect(c, 60, c + 3, 48, BRASS)
+        w.rect(c + 1, 44, c + 2, 40, (24, 18, 12))
+
+
 PAINT = dict(sign=p_sign, plate=p_plate, plaque=p_plaque, flood=p_flood, words=p_words, lockers=p_lockers,
              rules=p_rules, clock=p_clock, boilers=p_boilers, section=p_section, patent=p_patent, seam=p_seam,
-             culvert=p_culvert, tower=p_tower, bolt=p_bolt)
+             culvert=p_culvert, tower=p_tower, bolt=p_bolt, staff=p_staff, cabinet=p_cabinet)
 
 
 def picture(spec):
@@ -950,6 +1005,7 @@ FLATS = dict(FQ=lambda: f_squares((150, 56, 40), None, 16, (110, 92, 80), 86), K
 
 def make(out, mod):
     """The textures and flats the map (tools/map_highwater.py, `mod`) asks for: WALLS, PICS and the flats."""
+    exit_lock(out)                              # (the plain level's too)
     if not mod.LOOK:
         return
     import gfx_water
@@ -978,3 +1034,19 @@ def supply(mod, spec):
     which makes PICS, does not hang it."""
     base = mod.WALLS[spec["base"]]
     return picture(dict(spec, H=base["H"], z0=base["z0"], basespec=base))
+
+
+def exit_lock(out):
+    """The machine hall's exit door with a lock (2026-12-19, the filter house's key 3; PLAN.md, "The blank door in MAP20:
+    the filter house"): Doom's EXITDOOR with a brass lock plate on it, as the institute's room doors have theirs (gfx.py,
+    AJHK: a plate with the key's number and a keyhole where a hand would be), AJVXD3 a texture of the two (TEXTURES:
+    EXITDOOR is the player's own, not drawn here); the plate AJVXL3 a patch of its own."""
+    lk = Img(16, 21, (0, 0, 0, 0))
+    lk.rect(0, 0, 16, 21, BRASS)
+    lk.frame(0, 0, 16, 21, (110, 88, 36), 1)
+    digit_text(lk, "3", 6, 3, (60, 40, 16), 1)
+    lk.rect(7, 15, 9, 18, (30, 22, 10))
+    out["patches/AJVXL3.png"] = lk.png()
+    tex = 'WallTexture "AJVXD3", 64, 72\n{\n\tPatch "EXITDOOR", 0, 0\n\tPatch "AJVXL3", 42, 30\n}\n'
+    out["textures.txt"] = out.get("textures.txt", b"") + ("\n// MAP20's exit door with its lock (tools/gfx_highwater.py, "
+                                                          "exit_lock)\n" + tex).encode()

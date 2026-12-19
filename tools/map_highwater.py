@@ -46,6 +46,14 @@ Places (x east, y north; floor 0 is the baths' floor):
     GREEN at the other hold Q at -32 + 96/7 and the stream carries the float
     from end to end; at the west end over its stop the alcove, floor 36, the
     level's second secret, which only the float's deck reaches
+  the filter house (2026-12-19; PLAN.md, "The blank door in MAP20: the
+    filter house"): off the lower yard, south of it, entered by a squeeze
+    (no door goes in or out); its intake W one basin with a sunk chamber at
+    the foot of the yard's wall (frame 161, a frame of the yard), the clear-
+    water tank F (163, found full; the key 3 in a cell behind a pressure
+    door), the wash-water tower G (164, a float at 80: a cabinet); the
+    BLANK door inside, cut at one of 162..164 and hung in another, a pipe
+    between two basins. The key is a lock on the machine hall's exit door
 
 No solver PUZZLE: water levels are numbers, not places. Instead the measure
 (MEASURE, every build) runs the lab's rule of flow, written again here, to
@@ -143,6 +151,9 @@ MATS = {
     "TD": ("MARBGRAY", "FLOOR4_8", "TLITE6_1"),  # ... its second half: Doom's (the leak)
     "CL": ("MARBLE1", "DEM1_6", "FLOOR7_2"),    # the cells off C: Doom's stone
     "MH": ("MARBGRAY", "FLOOR4_8", "TLITE6_1"),  # the machine hall: a Doom room
+    "FH": ("AJVFH", "AJVFR", "AJVKB"),          # the filter house (2026-12-19): the boiler house's brick, brick paving
+    "FI": ("AJVFI", "AJVFT", "AJVKB"),          # ... its intake and its tank F: riveted plate to 0, the brick above
+    "FU": ("AJVFU", "AJVFT", "AJVKB"),          # ... its tower G: riveted plate to its rim 112
 }
 
 
@@ -746,9 +757,15 @@ m.sector(rect(EX, EXIT_MOUTH[0], EX + 8, EXIT_MOUTH[1]), floor=0, ceil=EXIT_H, l
 m.line((EX, EXIT_MOUTH[0]), (EX, EXIT_MOUTH[1]), dontpegtop=True)                # the hall's wall over the door
 _d = m.sector(rect(EX + 8, EXIT_MOUTH[0], EX + 24, EXIT_MOUTH[1]), floor=0, ceil=0, light=190, wall=EXIT_FACE,
               ftex="FLAT20", ctex="FLAT20")
-for _x in (EX + 8, EX + 24):
-    m.line((_x, EXIT_MOUTH[0]), (_x, EXIT_MOUTH[1]), back=_d, special=12, args=(0, 16, 150), playeruse=True,
-           repeatspecial=True)
+# since 2026-12-19 (PLAN.md, "The blank door in MAP20: the filter house"; Vadim's way 1) it is locked from the hall: key 3,
+# from the filter house's cell (Door_LockedRaise, lock 43: "Locked. The plate says 3."), its face there Doom's EXITDOOR
+# with the institute's brass lock plate on it (AJVXD3, gfx_highwater.exit_lock); from the night room's side it opens
+# as before, so that nobody is shut in there
+EXIT_LOCK = 3
+m.line((EX + 8, EXIT_MOUTH[0]), (EX + 8, EXIT_MOUTH[1]), back=_d, special=13, args=(0, 16, 150, ajarmap.LOCK["3"]),
+       playeruse=True, repeatspecial=True, upper="AJVXD3")
+m.line((EX + 24, EXIT_MOUTH[0]), (EX + 24, EXIT_MOUTH[1]), back=_d, special=12, args=(0, 16, 150), playeruse=True,
+       repeatspecial=True)
 for _y in EXIT_MOUTH:
     m.line((EX, _y), (EX + 24, _y), mid="DOORTRAK", dontpegbottom=True)
 # the night room's side of the door, as the hall's: a strip 8 deep as high as the door (its threshold: the night
@@ -979,6 +996,150 @@ m.line(*SNIGHT_IN, dontpegtop=True)     # the room's wall over the passage, from
 # teleporting portal), its lines were sometimes mapped on first coming into the copy (MODE=6, 2026-11-29)
 lefthand.hidden(m, SNIGHT_BOX)
 
+# --- the filter house (PLAN.md, "The blank door in MAP20: the filter house", 2026-12-18; built 2026-12-19) -----------
+# A part sealed for doors, as MAP08's, MAP17's and MAP29's blanks live in: a blank cut at a frame the level needs loses
+# the level, so the house has frames of its own and its door, the BLANK, never leaves it. Water passes where no door does.
+# South of the lower yard and east of the boiler house (the ground x 4352..5600, y -1200..864 was free), its north wall the
+# yard's south wall (96 thick, y 768..864), and in that wall from the west: the window (glass, the well and the key's
+# cell seen through it from the yard), the chamber (a sunk pit at the wall's foot, open to the yard, frame 161 in its
+# back wall at its floor, a stair down at its east end; through a culvert west of it, a grating at each end, one basin
+# with the well inside: W), the squeeze (the way in, empty hands; the plate FILTER HOUSE over it). Inside:
+#   W, the well (the intake's inner end), floor -96, its brim 0: frame 162 in its west wall at its floor; steps out
+#     east at any level; found dry. BLUE in 161 fills it to 0 (96 over the sill), GREEN there empties it.
+#   F, the clear-water tank, a pit in the floor: 64 deep, found full to its brim 0; frame 163 in its south wall at its
+#     floor, steps out at its south-east corner; in its north wall at its floor the cell's pressure door (the level's
+#     device: held while the water stands 16 or more over its sill; by USE, not by itself), behind it the cell, its
+#     stair up to a landing at 16 by the pane: the key 3 there. Out of the cell at any time by its own steel door on
+#     the landing, bolted on the cell's side (ajarmap.bolted: USE from inside, for good), so that nobody is shut in.
+#   G, the wash-water tower, a tank stood on the floor: its rim 112, found dry; frame 164 in its south wall at its
+#     floor, a stair down inside from its rim, a stair up to the rim outside; the float, its mark 80: held 2 s it opens
+#     the cabinet in the house's east wall for good (W.float_gate), a megasphere in it.
+# The BLANK leans in the hall. Each basin has its staff gauge; the tower's mark is painted at 80, the tank's gauge ends
+# at 64 (the look). No door comes in (the squeeze), and the blank goes out by no way: the measure checks the house's
+# edge (fact 25).
+TW, TF, TG = 34, 35, 36                 # basins: the intake, the clear-water tank, the wash-water tower
+NAMES.update({TW: "W (the filter house's intake)", TF: "F (the clear-water tank)", TG: "G (the wash-water tower)"})
+SHORT.update({TW: "W", TF: "F", TG: "G"})
+BLANK = 14                              # MAP08's plain BLANK (blank.zs BLANK1: "BLANK" while it is the level's one)
+PD_F = PD_K + 2                         # 48 (its lamps 58): the key's cell
+CELL_BOLT, CAB_TAG = 70, 71             # the cell's steel door; the cabinet's doors (the float raises them)
+W_FLOOR, F_FLOOR, F_BRIM, G_FLOOR, G_BRIM, G_MARK, G_SECONDS = -96, -64, 0, 0, 112, 80, 2
+CELL_LAND = 16                          # the cell's landing (the key on it, seen from the yard over the window's sill)
+HOUSE = (4432, -176, 5120, 768)         # the house's floor and its basins (the ground south of y 0 free too)
+HOUSE_WALL = (HOUSE[0], HOUSE[3], HOUSE[2], LY[1])       # its north wall, the yard's south wall: 96 thick
+FH_CEIL = 288
+FH = look("FH", 160, FH_CEIL, PAPER)
+FH_W = dict(look("FI", 160, FH_CEIL, PAPER), **({"side": "AJVFI"} if LOOK else {}))
+FH_F = dict(FH_W)
+FH_G = dict(look("FU", 160, FH_CEIL, PAPER), **({"side": "AJVFU"} if LOOK else {}))
+FH_RIM = dict(FH_G, **({"ftex": "AJVKR"} if LOOK else {}))
+if LOOK:
+    FH["side"] = "AJVFI"                # a step down from the floor into a basin: its plate
+FH_CELL = dict(look("FH", 140, 144, PAPER))
+basin(TW, 0, at=(4640, 704))      # (its buoy off the line from the window to the key)
+basin(TF, F_BRIM, depth=F_BRIM - F_FLOOR, at=(4544, 240))
+basin(TG, G_BRIM, at=(5040, 240))
+HOUSE_FIRST = len(m.sectors)
+# the north wall: the window, the chamber and its culvert, the squeeze
+WINDOW = (4464, HOUSE_WALL[1], 4592, HOUSE_WALL[3])
+m.sector(rect(*WINDOW), floor=16, ceil=160, light=200, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+for _y in (WINDOW[1], WINDOW[3]):
+    m.line((WINDOW[0], _y), (WINDOW[2], _y), **GLASS)
+CHAMBER = (4656, 800, 4768, HOUSE_WALL[3])                # its pit, floor -96; its stair east of it, up to the yard
+CHAMBER_STAIR = (CHAMBER[2], CHAMBER[1], CHAMBER[2] + 64, CHAMBER[3])
+_ch = dict(look("LY", 200, 96, PAPER))
+if LOOK:
+    _ch.update(ftex="AJVFK", ctex="AJVKO", side="AJVYD")
+S(CHAMBER, W_FLOOR, _ch, tag=TW)
+stairs((CHAMBER_STAIR[0], CHAMBER[1]), (CHAMBER_STAIR[0], CHAMBER[3]), (1, 0), W_FLOOR, -W_FLOOR, 4, 16, _ch, ceil=96, tag=TW)
+# the culvert: from the chamber's west wall to the well's north wall, 48 high (nobody stands in it), a grating at each
+# end (brass bars: water through, nobody). West of the chamber, not under frame 161's recess: a sector there reaching
+# behind 161's portal line would be drawn into the view through the door whose far side is 161 on his GLES
+# (tools/portalcheck.py; a leaf of the Pair hung in 161, its twin elsewhere)
+CULVERT = (CHAMBER[0] - 32, HOUSE_WALL[1], CHAMBER[0], CHAMBER[1] + 32)
+S(CULVERT, W_FLOOR, dict(light=140, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", ceil=W_FLOOR + 48), tag=TW)
+_grate = dict(mid="AJGRIL", midboth=True, blocking=True, wrapmidtex=True)
+m.line((CULVERT[0], CULVERT[1]), (CULVERT[2], CULVERT[1]), **_grate)
+m.line((CULVERT[2], CHAMBER[1]), (CULVERT[2], CULVERT[3]), **_grate)
+FH_SQUEEZE = ((4880, HOUSE_WALL[3]), (4928, HOUSE_WALL[3]))
+squeeze(*FH_SQUEEZE, (0, -1), 0, thick=HOUSE_WALL[3] - HOUSE_WALL[1])
+HOUSE_SQUEEZE_SECTOR = len(m.sectors) - 1
+# the well W and its steps; the pane and the cell behind it; the tank F; the tower G
+WELL = (HOUSE[0], 672, 4688, HOUSE[3])
+WELL_STAIR = (WELL[2], WELL[1], WELL[2] + 96, WELL[1] + 48)
+S(WELL, W_FLOOR, FH_W, tag=TW)
+stairs((WELL_STAIR[0], WELL_STAIR[1]), (WELL_STAIR[0], WELL_STAIR[3]), (1, 0), W_FLOOR, -W_FLOOR, 4, 24, FH_W, tag=TW)
+PANE = (4464, WELL[1] - 16, 4592, WELL[1])          # (16 deep: nobody stands between its glasses)
+m.sector(rect(*PANE), floor=0, ceil=128, light=170, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+for _y in (PANE[1], PANE[3]):
+    m.line((PANE[0], _y), (PANE[2], _y), **GLASS)
+F_BOX = (HOUSE[0], -128, 4656, 416)
+F_STAIR = (F_BOX[2], F_BOX[1], F_BOX[2] + 64, F_BOX[1] + 64)
+CELL = (4464, F_BOX[3] + 32, 4592, PANE[1])               # behind the pressure door: its foot, its stair, the landing
+S((CELL[0], CELL[1], CELL[2], CELL[1] + 32), F_FLOOR, FH_CELL)
+stairs((CELL[0], CELL[1] + 32), (CELL[2], CELL[1] + 32), (0, 1), F_FLOOR, CELL_LAND - F_FLOOR, 4, 16, FH_CELL, ceil=144)
+CELL_LANDING = (CELL[0], CELL[1] + 96, CELL[2], CELL[3])
+S(CELL_LANDING, CELL_LAND, FH_CELL)
+S(F_BOX, F_FLOOR, FH_F, tag=TF)
+stairs((F_STAIR[0], F_STAIR[1]), (F_STAIR[0], F_STAIR[3]), (1, 0), F_FLOOR, F_BRIM - F_FLOOR, 4, 16, FH_F, tag=TF)
+pressure((4496, F_BOX[3]), (4560, F_BOX[3]), (0, 1), F_FLOOR, PD_F, (TF, 0))
+CELL_DOOR = ((CELL[2] + 16, 560), (CELL[2] + 16, 624))     # the cell's own steel door, from its landing to the hall
+ajarmap.bolted(m, *CELL_DOOR, (-1, 0), CELL_LAND, CELL_BOLT, thick=16)
+m.line((CELL[2], 560), (CELL[2], 624), playeruseback=True)  # (USE from the landing, whichever side the line's front is)
+G_BOX = (4880, HOUSE[1], HOUSE[2], 512)                    # the tower with its rim
+G_RIM_N = (G_BOX[0], 464, G_BOX[2], G_BOX[3])               # its north rim, a landing 48 deep at the rim's height
+G_RIM_W = (G_BOX[0], G_BOX[1], G_BOX[0] + 16, G_RIM_N[1])
+G_IN_STAIR = (G_RIM_W[2], G_RIM_N[1] - 7 * 16, G_RIM_W[2] + 64, G_RIM_N[1])
+G_OUT_STAIR = (G_BOX[0], G_BOX[3], G_BOX[0] + 64, G_BOX[3] + 7 * 24)
+S(G_RIM_N, G_BRIM, FH_RIM)
+S(G_RIM_W, G_BRIM, FH_RIM)
+S((G_IN_STAIR[2], G_BOX[1], G_BOX[2], G_RIM_N[1]), G_FLOOR, FH_G, tag=TG)
+S((G_RIM_W[2], G_BOX[1], G_IN_STAIR[2], G_IN_STAIR[1]), G_FLOOR, FH_G, tag=TG)
+stairs((G_IN_STAIR[0], G_IN_STAIR[3]), (G_IN_STAIR[2], G_IN_STAIR[3]), (0, -1), G_BRIM, G_FLOOR - G_BRIM, 7, 16, FH_G,
+       tag=TG)
+stairs((G_OUT_STAIR[0], G_OUT_STAIR[3]), (G_OUT_STAIR[2], G_OUT_STAIR[3]), (0, -1), 0, G_BRIM, 7, 24, FH_G)
+# the cabinet in the east wall (the float opens its doors: their ceiling goes up to 112) and its closet
+CABINET = (HOUSE[2], 560, HOUSE[2] + 8, 656)
+CLOSET = (CABINET[2], CABINET[1], CABINET[2] + 48, CABINET[3])
+m.sector(rect(*CABINET), floor=0, ceil=0, light=160, wall=FH.get("wall", "AJWALL"), ftex="FLAT20", ctex="FLAT20",
+         id=CAB_TAG)
+S(CLOSET, 16, dict(look("FH", 150, 112, PAPER), **({"ftex": "AJVFD", "ctex": "AJVFD"} if LOOK else {})))
+for _y in (CABINET[1], CABINET[3]):
+    m.line((CABINET[0], _y), (CABINET[2], _y), mid="AJTRIM", dontpegbottom=True)
+# the hall: the house's floor round all of it
+HOUSE_HOLES = [F_BOX, F_STAIR, (HOUSE[0], HOUSE[1], F_STAIR[2], F_BOX[1]), (HOUSE[0], F_BOX[3], CELL[2] + 16, WELL[1]), (HOUSE[0], WELL[1], WELL_STAIR[2], HOUSE[3]),
+               G_BOX, (G_OUT_STAIR[0], G_OUT_STAIR[1], G_OUT_STAIR[2], G_OUT_STAIR[3])]
+CD.fit(HOUSE, [], HOUSE_HOLES, floor=0, **FH)
+FH_HALL = (F_STAIR[2], HOUSE[1] + 64, G_BOX[0], 672)        # where things stand (its spine, between F and G)
+area("house", FH_HALL, 0)
+# the frames: 161 in the chamber's back wall (a frame of the lower yard), 162..164 the house's own
+frame((CHAMBER[2] - 64, CHAMBER[1]), (CHAMBER[2], CHAMBER[1]), (0, -1), 161, W_FLOOR, TW, "ly")   # (the culvert west of the chamber)
+HFRAMES = {}            # the house's frames: no door but the blank ever hangs in them (the measure's)
+
+
+def hframe(a, b, out, n, sill, tag):
+    ajarmap.recess(m, a, b, out, sill, n, far_id(BLUE), tag=tag)
+    HFRAMES[n] = dict(basin=tag, sill=sill, place="house", mouth=((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), out=out)
+    AVOID.append(front(a, b, out))
+
+
+hframe((WELL[0], 752), (WELL[0], 688), (-1, 0), 162, W_FLOOR, TW)
+hframe((4528, F_BOX[1]), (4592, F_BOX[1]), (0, -1), 163, F_FLOOR, TF)
+hframe((5024, G_BOX[1]), (5088, G_BOX[1]), (0, -1), 164, G_FLOOR, TG)
+W.float_gate(m, 5040, 160, TG, G_MARK, CAB_TAG, G_SECONDS, words=1)
+HOUSE_LAST = len(m.sectors)
+for _t in (TW, TF, TG):                                     # (the level's other basins' things are placed above)
+    _b = BASINS[_t]
+    W.basin(m, _t, _b["area"], _b["brim"], floor=_b["floor"], kind=_b["kind"], depth=_b["depth"], at=_b["at"])
+# the staff gauges: W's on the well's north wall between the window and the culvert, F's on its west wall, G's on its
+# east wall (the look paints its own, with the tank's ending at 64 and the tower's mark at 80: below)
+W_GAUGE = ((CULVERT[0], HOUSE[3]), (WINDOW[2], HOUSE[3]))
+F_GAUGE = ((HOUSE[0], 192), (HOUSE[0], 256))
+G_GAUGE = ((HOUSE[2], 256), (HOUSE[2], 192))
+if not LOOK:
+    for _g in (W_GAUGE, F_GAUGE, G_GAUGE):
+        gauge(*_g)
+
 # =================================================================================================
 # THE DOORS
 # =================================================================================================
@@ -1098,6 +1259,19 @@ for _ya, _yb in ((MH[1], EXIT_MOUTH[0]), (MH[3], EXIT_MOUTH[1])):
 BOLT_PIC = hang(m, *BOLT_AT, (0, 1), "bolt", "AJVTN")
 if BOLT_PIC:
     PICS[BOLT_PIC + "D"] = dict(PICS[BOLT_PIC], drawn=True)
+# the filter house (2026-12-19): its walls (the boiler house's brick; the tanks' riveted plate to their brims, 0 and the
+# tower's 112); FILTER HOUSE over its squeeze from the yard and YARD over it from inside; the staff gauges, the tank's
+# ending at 64 over its floor and the tower's with the float's mark at 80; the cabinet's doors on its east wall
+wall_tex("AJVFH", FH_CEIL - W_FLOOR, FH_CEIL, "boiler")
+wall_tex("AJVFI", FH_CEIL - W_FLOOR, FH_CEIL, "tank", rim=0)
+wall_tex("AJVFU", FH_CEIL - W_FLOOR, FH_CEIL, "tank", rim=G_BRIM)
+named(*FH_SQUEEZE, (0, -1), "AJVYD", ("FILTER", "HOUSE"), 64)
+named((FH_SQUEEZE[0][0], HOUSE[3]), (FH_SQUEEZE[1][0], HOUSE[3]), (0, 1), "AJVFH", ("YARD",), 64)
+hang(m, *W_GAUGE, (0, 1), "staff", "AJVFI", floor=W_FLOOR, top=0)
+hang(m, *F_GAUGE, (-1, 0), "staff", "AJVFI", floor=F_FLOOR, top=F_BRIM)
+hang(m, *G_GAUGE, (1, 0), "staff", "AJVFU", floor=G_FLOOR, top=G_BRIM, mark=G_MARK)
+hang(m, (CABINET[0], CABINET[3]), (CABINET[0], CABINET[1]), (1, 0), "cabinet", "AJVFH", part="upper", top=112)
+m.line((CABINET[0], CABINET[3]), (CABINET[0], CABINET[1]), dontpegtop=True)  # (the picture stays as the doors go up)
 
 
 # =================================================================================================
@@ -1359,8 +1533,9 @@ TIC = 35
 
 
 def _frame(n):
-    """A frame of the measure's: a door's frame, a brass frame of the night room or of the secret one."""
-    return FRAMES.get(n) or BRASS.get(n) or SBRASS[n]
+    """A frame of the measure's: a door's frame, the filter house's, a brass frame of the night room or of the secret
+    one."""
+    return FRAMES.get(n) or HFRAMES.get(n) or BRASS.get(n) or SBRASS[n]
 
 
 class Flow:
@@ -1383,8 +1558,10 @@ class Flow:
         return BASINS[t]["kind"] != W.NORMAL
 
     def hang(self, door, n, twin=None):
+        """`door` hung in frame n: BLUE, GREEN (to their far sides), a TEAL leaf (`twin`: the frame its twin hangs
+        in) or the BLANK (`twin`: the frame it is cut at, its far side: blank.zs, B4)."""
         f = _frame(n)
-        if door == TEAL:
+        if door in (TEAL, BLANK):
             g = _frame(twin)
             self.links.append((f["basin"], f["sill"], g["basin"], g["sill"]))
         else:
@@ -1515,17 +1692,19 @@ def _pair_once(flow):
 def _maxlevels():
     """The highest each basin can ever stand: through any door, from the reservoir down."""
     top = {t: (b["floor"] + b["depth"] if b["kind"] != W.OUTFALL else b["floor"]) for t, b in BASINS.items()}
-    sills = [(f["basin"], f["sill"]) for f in FRAMES.values()] + [(f["basin"], f["sill"]) for f in FARS.values()]
+    # (any door joins any two frames of the level, but the filter house's (162..164) only one another: the blank)
+    sills = [(f["basin"], f["sill"], 0) for f in list(FRAMES.values()) + list(FARS.values())] \
+        + [(f["basin"], f["sill"], 1) for f in HFRAMES.values()]
     for _ in range(50):
         for t, b in BASINS.items():
             if b["kind"] != W.NORMAL:
                 continue
             best = top[t]
-            for a, sa in sills:
+            for a, sa, ga in sills:
                 if a != t:
                     continue
-                for c, sc in sills:
-                    if c != t and top[c] > sc:
+                for c, sc, gc in sills:
+                    if c != t and gc == ga and top[c] > sc:
                         best = max(best, top[c] - sc + sa)
             if t == TL:
                 best = max(best, L_FLOOR)
@@ -1548,6 +1727,11 @@ EXITS = {
     TU: [("the stair up to the upper yard", U_FLOOR, 999)],
     TSB: [("the steps up to the poolside", -160, 999)],
     TQ: [("the stair notches up to the quay", Q_FLOOR, 999)],
+    TW: [("the chamber's stair up to the lower yard", W_FLOOR, 999), ("the well's steps up to the house's floor", W_FLOOR,
+                                                                         999)],
+    TF: [("its steps up to the house's floor", F_FLOOR, 999),
+         ("the cell's pressure door, the cell and its steel door", F_FLOOR, F_FLOOR + HOLD)],
+    TG: [("its stair up to the rim", G_FLOOR, 999)],
 }
 
 # Where a door can be carried (places, by name; FRAMES[n]["place"]); squeezes are not ways for it.
@@ -1632,7 +1816,7 @@ def measure():
     lines.append("  the highest each basin can stand: " + ", ".join(f"{SHORT[t]} {top[t]:.0f}" for t in top
                                                                    if BASINS[t]["kind"] == W.NORMAL))
     deep = []
-    for n, f in sorted(FRAMES.items()):
+    for n, f in sorted({**FRAMES, **HFRAMES}.items()):
         d = top[f["basin"]] - f["sill"]
         deep.append(f"{n} {max(d, 0):.0f}")
         if d > DIVE:
@@ -2250,7 +2434,8 @@ LODGER_BOX = {"the cooling hall": (2304, 0, 3328, 768), "the dock": (2432, 1408,
 NO_LODGER = {141: "the swimming bath", 142: "the swimming bath", 101: "the plunge hall", 102: "the plunge hall",
              107: "the wheel house", 108: "the wheel house", 109: "the wheel house", 121: "the feed tank",
              BRASS_S: "the night room", BRASS_N: "the night room", SECRET_W: "the secret night room",
-             SECRET_E: "the secret night room"}
+             SECRET_E: "the secret night room", 161: "the filter house", 162: "the filter house",
+             163: "the filter house", 164: "the filter house"}
 
 
 def _sector_at(x, y):
@@ -2622,6 +2807,375 @@ def dry_side_facts(carry=None):
     return line, problems, misses
 
 
+# --- the filter house's measure (PLAN.md, "The blank door in MAP20: the filter house") -----------------------------
+# The house's three basins and the two far sides, by the level's own rule (Flow). What hangs in 161 outside (nothing,
+# BLUE, GREEN), where the blank is cut (once, for good) and where it hangs: a link between the cut frame and that one.
+# The cell's door is free while F stands under F_FLOOR + HOLD; the cabinet opens once G has stood at G_MARK or over for
+# G_SECONDS. Water levels are numbers, so the search below is stopped at H_CAP states (nearest first); what is claimed
+# of every state is then checked by fixed recipes run from each state seen.
+H_KEY = F_FLOOR + HOLD
+H_CAP = 3000
+H_REST = {}             # each named house run: (where its basin rests, seconds until what it is for, from the hanging)
+HOUSE_NUM = {}          # the numbers map20.zs compares (MapSpot 3170)
+
+
+def _hlinks(out, cut, hung):
+    """The links of the house: `out` hanging in 161 (None, BLUE, GREEN); the blank cut at `cut`, hung in `hung`."""
+    links = []
+    if out:
+        f, g = FRAMES[161], FARS[out]
+        links.append((f["basin"], f["sill"], g["basin"], g["sill"]))
+    if cut and hung:
+        f, g = HFRAMES[hung], HFRAMES[cut]
+        links.append((f["basin"], f["sill"], g["basin"], g["sill"]))
+    return links
+
+
+def _hrest(levels, links, seconds=180, exact=False):
+    """Runs the house from `levels` (W, F, G) with `links` until it rests: (W, F, G) at rest (whole numbers unless
+    `exact`), whether the float held its mark, the seconds until the last change, the seconds until F first stood
+    under H_KEY (None: never), until the float first held (None)."""
+    f = Flow({TW: levels[0], TF: levels[1], TG: levels[2]})
+    f.links = list(links)
+    over, held, t_end, key_at, cab_at = 0, False, 0, None, None
+    for t in range(seconds * TIC):
+        was = (f.w[TW], f.w[TF], f.w[TG])
+        for a, b, q in [(a, b, f.q(a, sa, b, sb)) for a, sa, b, sb in f.links]:
+            f.move(a, b, q)
+        moved = max(abs(f.w[x] - y) for x, y in zip((TW, TF, TG), was))
+        over = over + 1 if f.w[TG] >= G_MARK else 0
+        if not held and over >= G_SECONDS * TIC:
+            held, cab_at = True, (t + 1) / TIC
+        if key_at is None and f.w[TF] < H_KEY:
+            key_at = (t + 1) / TIC
+        if moved > 0.002:
+            t_end = t + 1
+        elif t + 1 - t_end > 3 * TIC and not 0 < over < G_SECONDS * TIC:
+            break
+    lv = tuple(f.w[x] if exact else float(round(f.w[x])) for x in (TW, TF, TG))
+    return lv, held, t_end / TIC, key_at, cab_at
+
+
+def _house_runs():
+    """The named house runs: (name, from levels, links, the basin read, what for, meant: True / False / None (a step),
+    a wait the house asks for?)."""
+    dry, found = (W_FLOOR, F_BRIM, G_FLOOR), (W_FLOOR, F_BRIM, G_FLOOR)
+    runs = [("BLUE in 161", found, _hlinks(BLUE, None, None), TW, "the intake at its kerb 0", None, True),
+            ("GREEN in 161, the intake full", (0, F_BRIM, G_FLOOR), _hlinks(GREEN, None, None), TW, "the intake dry",
+             None, False),
+            ("the key: GREEN in 161, BLANK 162-163", found, _hlinks(GREEN, 163, 162), TF,
+             f"the cell's door free (F under {H_KEY})", True, True),
+            ("the cabinet: W full, BLUE in 161, BLANK 162-164", (0, F_BRIM, G_FLOOR), _hlinks(BLUE, 164, 162), TG,
+             f"the float's mark {G_MARK}, {G_SECONDS} s", True, True),
+            ("cut at 163: BLUE in 161, BLANK 163-164", (0, F_BRIM, G_FLOOR), _hlinks(BLUE, 163, 164), TG,
+             f"the float's mark {G_MARK}, {G_SECONDS} s", False, False),
+            ("cut at 164, the buckets: BLANK 164-163", found, _hlinks(None, 164, 163), TF,
+             f"the cell's door free (F under {H_KEY})", None, True)]
+    return runs, dry
+
+
+def house_facts():
+    lines, problems = [], []
+    runs, _ = _house_runs()
+    lines.append(f"  22. the filter house (PLAN.md, \"The blank door in MAP20: the filter house\"): W the intake "
+                 f"{BASINS[TW]['area']} in plan (the well, its steps, the culvert and the chamber in the yard), floor "
+                 f"{W_FLOOR}, brim 0, found dry, frames 161 (the chamber's, a frame of the lower yard) and 162 (the "
+                 f"well's); F the clear-water tank {BASINS[TF]['area']}, floor {F_FLOOR}, brim {F_BRIM}, found full, "
+                 f"frame 163, the cell's door free under {H_KEY}; G the wash-water tower {BASINS[TG]['area']}, floor "
+                 f"{G_FLOOR}, rim {G_BRIM}, found dry, frame 164, the float's mark {G_MARK} held {G_SECONDS} s opens "
+                 f"the cabinet")
+    lines.append(f"      {'hanging (from)':52} {'basin':5} {'rests at':>9} {'after':>8} {'reached':>8}  for")
+    for name, lv, links, watch, what, meant, wait in runs:
+        r, held, t_end, key_at, cab_at = _hrest(lv, links, exact=True)
+        rest = r[(TW, TF, TG).index(watch)]
+        if "mark" in what:
+            at = cab_at
+        elif "free" in what:
+            at = key_at
+        elif "kerb" in what:
+            at = _first_at(lv, links, lambda w: w[0] >= -0.5)
+        else:
+            at = _first_at(lv, links, lambda w: w[0] <= W_FLOOR + 0.5)
+        H_REST[name] = (r, at, t_end)
+        tt = f"{at:.1f} s" if at is not None else "-"
+        lines.append(f"      {name:52} {SHORT[watch]:5} {rest:9.1f} {t_end:6.1f} s {tt:>8}  {what}: "
+                     f"{'yes' if at is not None else 'no'}{'' if meant is None else ' (meant)' if meant else ' (not meant)'}")
+        if meant is True and at is None:
+            problems.append(f"the filter house, {name}: {what} not reached")
+        if meant is False and at is not None:
+            problems.append(f"the filter house, {name}: {what} reached, which it must not be")
+    # the buckets, cut at 164: the tank into the dry tower, the tower out by GREEN, and again
+    lv, rounds, steps = (W_FLOOR, F_BRIM, G_FLOOR), 0, []
+    key_round = None
+    while rounds < 4 and key_round is None:
+        rounds += 1
+        r, _, t1, key_at, _ = _hrest(lv, _hlinks(None, 164, 163), exact=True)
+        steps.append(f"round {rounds}: BLANK in 163, F {lv[1]:.1f} to {r[1]:.1f} and G to {r[2]:.1f} in {t1:.1f} s")
+        if key_at is not None:
+            key_round = rounds
+            HOUSE_NUM["bucket"] = (r, key_at)
+            break
+        lv = r
+        r, _, t2, _, _ = _hrest(lv, _hlinks(GREEN, 164, 162), exact=True)
+        steps.append(f"GREEN in 161 and BLANK in 162, G {lv[2]:.1f} to {r[2]:.1f} in {t2:.1f} s")
+        lv = r
+    lines.append("      the buckets, cut at 164 (from as found): " + "; ".join(steps)
+                 + f": the cell's door free in round {key_round}")
+    if key_round != 2:
+        problems.append(f"the filter house: cut at 164 the key comes in round {key_round} of the buckets, not 2")
+    # the waits the house asks for
+    slow = [f"{n} {H_REST[n][1]:.1f} s" for n, _, _, _, _, _, wait in runs
+            if wait and H_REST[n][1] is not None and not WAIT[0] <= H_REST[n][1] <= WAIT[1]]
+    lines.append(f"      the waits (the time until what each is for, from its hanging) in the level's band "
+                 f"{WAIT[0]}..{WAIT[1]} s: " + ("all" if not slow else "not " + ", ".join(slow)))
+    s_lines, s_problems = _house_search()
+    return lines + s_lines, problems + s_problems
+
+
+def _first_at(lv, links, ok, seconds=120):
+    f = Flow({TW: lv[0], TF: lv[1], TG: lv[2]})
+    f.links = list(links)
+    for t in range(seconds * TIC):
+        f.tic()
+        if ok((f.w[TW], f.w[TF], f.w[TG])):
+            return (t + 1) / TIC
+    return None
+
+
+def _house_search():
+    """Every state the house can be brought to from as found (nearest first, to H_CAP): what hangs in 161, the cut,
+    where the blank hangs, the three levels at rest, whether the key and the cabinet have been had. Then the claims."""
+    lines, problems = [], []
+    start = (None, None, None, float(W_FLOOR), float(F_BRIM), float(G_FLOOR), False, False)
+    cache = {}
+
+    def rest(lv, links):
+        k = (lv, tuple(links))
+        if k not in cache:
+            cache[k] = _hrest(lv, links)
+        return cache[k]
+
+    def moves(s):
+        out, cut, hung, w, f, g, key, cab = s
+        res = [(f"{_CNAME[o]} in 161", (o, cut, hung)) for o in (None, BLUE, GREEN) if o != out]
+        if cut is None:
+            res += [(f"cut at {n}", (out, n, None)) for n in HFRAMES]
+        else:
+            res += [(f"BLANK in {n}", (out, cut, n)) for n in HFRAMES if n not in (cut, hung)]
+            if hung:
+                res.append(("BLANK down", (out, cut, None)))
+        for name, (o, c, h) in res:
+            r, held, t, key_at, _ = rest((w, f, g), _hlinks(o, c, h))
+            yield name, t, (o, c, h) + r + (key or key_at is not None, cab or held)
+
+    seen, todo, edges = {start: None}, [start], {}
+    stopped = False
+    while todo and not stopped:
+        nxt = []
+        for s in todo:
+            for name, t, n in moves(s):
+                edges.setdefault(s, []).append((name, t, n))
+                if n not in seen:
+                    seen[n] = (s, name, t)
+                    nxt.append(n)
+            if len(seen) >= H_CAP:
+                stopped = True
+                break
+        todo = nxt
+
+    def path(s):
+        out = []
+        while seen[s]:
+            p, name, t = seen[s]
+            out.append(name)
+            s = p
+        return list(reversed(out))
+
+    def shortest(goal, cut):
+        best = [s for s in seen if goal(s) and s[1] == cut]
+        return min((path(s) for s in best), key=len) if best else None
+    # the fixed recipes, from each state seen: the key (every cut), the cabinet (cut at 162 or 164)
+    recipe_key = {162: [GREEN, 163], 163: [GREEN, 162], 164: [GREEN, 163, 162, 163, 162, 163, 162, 163]}
+    recipe_cab = {162: [BLUE, 164], 164: [BLUE, 162]}
+
+    def do(s, acts):
+        out, cut, hung, w, f, g, key, cab = s
+        for a in acts:
+            if a in (BLUE, GREEN):
+                if out == a:
+                    continue
+                out = a
+            else:
+                if hung == a:
+                    continue
+                hung = a
+            r, held, _, key_at, _ = rest((w, f, g), _hlinks(out, cut, hung))
+            w, f, g = r
+            key, cab = key or key_at is not None, cab or held
+        return key, cab
+    bad_key, bad_cab, counted = {}, {}, {}
+    for s in seen:
+        if s[1] is None:
+            continue
+        counted[s[1]] = counted.get(s[1], 0) + 1
+        if not do(s, recipe_key[s[1]])[0]:
+            bad_key[s[1]] = bad_key.get(s[1], 0) + 1
+        if s[1] in recipe_cab and not do(s, recipe_cab[s[1]])[1]:
+            bad_cab[s[1]] = bad_cab.get(s[1], 0) + 1
+    cab_163 = [s for s in seen if s[1] == 163 and s[7]]
+    g_top = {c: max((s[5] for s in seen if s[1] == c), default=None) for c in HFRAMES}
+
+    def without(door):
+        sub, todo2 = {start}, [start]
+        while todo2:
+            s = todo2.pop()
+            for name, t, n in edges.get(s, []):
+                if name.startswith(_CNAME[door]) or n in sub:
+                    continue
+                sub.add(n)
+                todo2.append(n)
+        return any(s[6] for s in sub), any(s[7] for s in sub), len(sub)
+    key_no_green, cab_no_green, n_ng = without(GREEN)
+    key_no_blue, cab_no_blue, n_nb = without(BLUE)
+    # (without the blank: nothing in the house moves but W, by 161)
+    still = all(s[4] == F_BRIM and s[5] == G_FLOOR for s in seen if s[1] is None)
+    longest = max(t for v in edges.values() for _, t, _ in v)
+    lines.append(f"  23. the search over the house (what hangs in 161, the cut, where the blank hangs, each move run to "
+                 f"rest): {len(seen)} states{' (stopped there: the levels are numbers)' if stopped else ''}, the "
+                 f"longest move {longest:.1f} s. The quickest: " + "; ".join(
+                     f"{what} cut at {c}: " + (f"{len(p)} actions ({', '.join(p)})" if p else "never")
+                     for what, goal in (("the key", lambda s: s[6]), ("the cabinet", lambda s: s[7]),
+                                        ("both", lambda s: s[6] and s[7]))
+                     for c in sorted(HFRAMES) for p in [shortest(goal, c)]))
+    lines.append(f"  24. nothing lost in the house: from each state seen with a cut made ({', '.join(f'cut at {c}: {n}' for c, n in sorted(counted.items()))}) "
+                 f"the key by a fixed recipe (GREEN in 161, the blank to the other end; cut at 164 the buckets): "
+                 f"{'yes' if not bad_key else 'no ' + str(bad_key)}; the cabinet, cut at 162 or 164 (BLUE in 161, the "
+                 f"blank to the other end): {'yes' if not bad_cab else 'no ' + str(bad_cab)}; cut at 163 never (G at "
+                 f"its highest {g_top[163]:.0f}, the tank {F_BRIM - F_FLOOR} deep, the mark {G_MARK}): "
+                 f"{'yes' if not cab_163 else 'no'}; the highest G by the cut: "
+                 + ", ".join(f"{c} {g_top[c]:.0f}" for c in sorted(g_top) if g_top[c] is not None)
+                 + f". Without GREEN ({n_ng} states) the key: {'got' if key_no_green else 'never'} (meant never); "
+                 f"without BLUE ({n_nb} states) the cabinet: {'got' if cab_no_blue else 'never'} (meant never); "
+                 f"before the cut nothing in the house moves but W, by 161: {'yes' if still else 'no'}. (A leaf of the "
+                 f"Pair in 161 brings or takes water as BLUE or GREEN does: the claims are of water from outside "
+                 f"through 161)")
+    if bad_key:
+        problems.append(f"the filter house: the key not got by its recipe from {bad_key}")
+    if bad_cab:
+        problems.append(f"the filter house: the cabinet not got by its recipe from {bad_cab}")
+    if cab_163:
+        problems.append("the filter house: the cabinet got with the cut at 163")
+    if key_no_green:
+        problems.append("the filter house: the key got without GREEN")
+    if cab_no_blue:
+        problems.append("the filter house: the cabinet got without BLUE")
+    if not still:
+        problems.append("the filter house: something in it moves before the cut")
+    HOUSE_NUM["states"] = len(seen)
+    return lines, problems
+
+
+_CNAME = {None: "nothing", BLUE: "BLUE", GREEN: "GREEN"}
+
+
+def house_seal():
+    """25. No door goes into the filter house or out of it: from its hall, through every two-sided line that is not
+    the squeeze's (a door does not go through), glass or a grating (nothing does) or a frame's portal (the house's
+    frames open only onto one another: no door but the blank hangs in them), only the house's own sectors are come to;
+    and the lines that part it from the level are those three kinds only. The lodgers keep out of 161..164 (NO_LODGER)
+    and there is no thief in the level (none walks into the house by a frame)."""
+    polys = m.polys
+
+    def segs(p):
+        return list(zip(p, p[1:] + p[:1]))
+    flagged = []                    # (a, b, kind) of the lines a walker cannot cross
+    for key, props in m.lineprops.items():
+        k = list(key)
+        if len(k) != 2:
+            continue
+        if props.get("id") == ajarmap.SQUEEZE:
+            flagged.append((k[0], k[1], "the squeeze"))
+        elif props.get("blocking") and props.get("mid") == "AJGLAS":
+            flagged.append((k[0], k[1], "glass"))
+        elif props.get("blocking") and props.get("mid") == "AJGRIL":
+            flagged.append((k[0], k[1], "a grating"))
+        elif props.get("special") == 156:
+            flagged.append((k[0], k[1], "a frame's portal"))
+
+    def overlap(a, b, c, d):
+        """The part of a-b that c-d (collinear) covers, or None."""
+        if a[0] == b[0] == c[0] == d[0]:
+            lo, hi = max(min(a[1], b[1]), min(c[1], d[1])), min(max(a[1], b[1]), max(c[1], d[1]))
+            return ((a[0], lo), (a[0], hi)) if hi > lo else None
+        if a[1] == b[1] == c[1] == d[1]:
+            lo, hi = max(min(a[0], b[0]), min(c[0], d[0])), min(max(a[0], b[0]), max(c[0], d[0]))
+            return ((lo, a[1]), (hi, a[1])) if hi > lo else None
+        return None
+
+    def kind_of(seg):
+        for a, b, kd in flagged:
+            o = overlap(seg[0], seg[1], a, b)
+            if o and o == seg or o and sorted(o) == sorted(seg):
+                return kd
+        return None
+    box = (HOUSE[0] - 80, G_BOX[1] - 80, HOUSE[2] + 80, LY[1] + 80)
+    near = [i for i, p in enumerate(polys) if min(q[0] for q in p) < box[2] and max(q[0] for q in p) > box[0]
+            and min(q[1] for q in p) < box[3] and max(q[1] for q in p) > box[1]]
+    edges = {i: segs(polys[i]) for i in near}
+    adj = {i: [] for i in near}
+    for i in near:
+        for j in near:
+            if j <= i:
+                continue
+            for a, b in edges[i]:
+                for c, d in edges[j]:
+                    o = overlap(a, b, c, d)
+                    if o:
+                        adj[i].append((j, o))
+                        adj[j].append((i, o))
+    start = _sector_index_at((FH_HALL[0] + FH_HALL[2]) / 2, (FH_HALL[1] + FH_HALL[3]) / 2)
+    seen, todo, crossings = {start}, [start], {}
+    while todo:
+        i = todo.pop()
+        for j, o in adj[i]:
+            kd = kind_of(o)
+            if kd:
+                crossings[kd] = crossings.get(kd, 0) + 1
+                continue
+            if j not in seen:
+                seen.add(j)
+                todo.append(j)
+    own = set(range(HOUSE_FIRST, HOUSE_LAST)) - {i for i in range(HOUSE_FIRST, HOUSE_LAST)
+                                                 if FH_OUTSIDE(polys[i]) and i != HOUSE_SQUEEZE_SECTOR}
+    out = sorted(seen - own)
+    problems = [f"the filter house: from its hall the level's sector {i} {polys[i][0]} is come to" for i in out]
+    line = (f"  25. no door into the filter house or out of it: from its hall {len(seen)} sectors are come to, all its "
+            f"own; what parts it from the level is the squeeze (no door goes through), glass (the window, the pane) "
+            f"and the culvert's gratings (nothing goes through), and its frames' portals open only onto one another "
+            f"(only the blank hangs in them, and it never leaves): {'yes' if not out else 'no'} (stopped at "
+            + ", ".join(f"{kd} {n}" for kd, n in sorted(crossings.items())) + "); the lodgers keep out "
+            f"of 161..164 (NO_LODGER) and the level has no thief")
+    return line, problems
+
+
+def FH_OUTSIDE(p):
+    """A sector of the house's section in its north wall: the window, the chamber and its stair, the culvert (water
+    only), the squeeze (the house's own way in, for empty hands)."""
+    return min(q[1] for q in p) >= HOUSE[3]
+
+
+def _sector_index_at(x, y):
+    found = None
+    for i, poly in enumerate(m.polys):
+        n = False
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            if (a[1] > y) != (b[1] > y) and x < a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]):
+                n = not n
+        if n:
+            found = i
+    return found
+
+
 I1.m, CD.m = _theirs, _cd                   # MAP11's and MAP18's helpers draw on their own maps again
 MEASURE, PROBLEMS = measure()
 
@@ -2729,6 +3283,12 @@ PROBLEMS += _problems
 _line, _problems, _ = dry_side_facts()
 MEASURE.append(_line)
 PROBLEMS += _problems
+_lines, _problems = house_facts()
+MEASURE.extend(_lines)
+PROBLEMS += _problems
+_line, _problems = house_seal()
+MEASURE.append(_line)
+PROBLEMS += _problems
 # the cell's numbers for map20.zs (MODE=11): tics from the twin's hanging until the door is free and until the bath is
 # at rest, BLUE in 142 with the leaves hanging (x 100), tics from that hanging until the door is held again
 m.thing(64, 320, MAPSPOT, id=3152, args=(CELL_NUM["free"], CELL_NUM["rest"], CELL_NUM["both"], CELL_NUM["again"]))
@@ -2765,15 +3325,16 @@ if PROBLEMS:
 # the quay, the cut with its notches and its frames' recesses, the alcove). The first half is what is in no box: the
 # baths, the pump house, the cooling hall, their passages, the secret parts, the outfall and the reservoir. The
 # stairs into the boiler house (from the cooling hall's walkway, from the passage by the cell) are the first half's,
-# the boiler house's own floor the second's. Checked here: each sector whole in one second-half box or in none; no
+# the boiler house's own floor the second's; 3158 the filter house (2026-12-19; it overlaps 3156). Checked here: each sector whole in a second-half box or in none; no
 # second-half box meets 3153..3155; the second half's areas in a box, the first half's in none.
 _MUSIC_SPOT = 3153
 _MUSIC_BOX = [(5184, 1280, 5216, 1344), (TUNNEL[0], TUNNEL[1], GATE[2], TUNNEL[3]),
               (MH[0], min(MH[1], NIGHT_BOX[1]), NIGHT_BOX[2], max(MH[3], NIGHT_BOX[3]))]
 _SECOND_SPOT = _MUSIC_SPOT + len(_MUSIC_BOX)
 _SECOND_BOX = [(BH[0], BH[1], LY[2], UY[3]),
-               (CUT[0] - ajarmap.DEPTH - ajarmap.STUB, QUAY[1], DOCK_GATE[2], ALCOVE[3])]
-_SECOND_IN = ("bh", "bhw", "catwalk", "ly", "k", "uy", "l", "u", "quay", "cut", "alcove")
+               (CUT[0] - ajarmap.DEPTH - ajarmap.STUB, QUAY[1], DOCK_GATE[2], ALCOVE[3]),
+               (BH[2], G_BOX[1] - ajarmap.DEPTH - ajarmap.STUB, LY[2], LY[1])]    # the filter house (2026-12-19)
+_SECOND_IN = ("bh", "bhw", "catwalk", "ly", "k", "uy", "l", "u", "quay", "cut", "alcove", "house")
 _SECOND_OUT = ("cr0", "sb", "p", "ledge", "cr1", "pc", "pcn", "ph", "cwalk", "cwalkw", "cwalke", "cfloor", "pass",
                "cella", "cellb", "lcell")
 
@@ -2809,7 +3370,7 @@ def _music_checks():
             problems.append(f"sector {i} {b}: whole in {inside}, reaches into {meets}")
         inside = [k for k, r in enumerate(_SECOND_BOX) if within(b, r)]
         meets = [k for k, r in enumerate(_SECOND_BOX) if meet(b, r)]
-        if meets and not (len(inside) == 1 and meets == inside):
+        if meets and not inside:        # (the filter house's box overlaps the first: whole in one of them is enough)
             second.append(f"sector {i} {b}: whole in second-half box {inside}, reaches into {meets}")
     if len(_SECOND_BOX) > 8:
         second.append(f"{len(_SECOND_BOX)} second-half boxes, the script reads 8")
@@ -2865,6 +3426,54 @@ m.ambushers = _count
 COMPANY.setdefault("mh (ambush)", {})[VILE] = 1
 for _kind, _x, _y in PAIR_VILE_SUPPLY:
     m.thing(_x, _y, _kind)
+
+# the filter house's things (2026-12-19; PLAN.md, "The blank door in MAP20: the filter house"), placed after every other
+# thing, so that nothing placed before moves (nor the thinning of the monsters placed before): the BLANK leaning in the
+# hall against the tower's side, key 3 on the cell's landing (seen from the yard through the window and the pane), the
+# megasphere in the cabinet's closet; the house's company, in keeping with the lower yard's and small: two imps in the
+# hall, two more when the intake first fills (W at -24: BLUE in 161, the player at the chamber or on his way in) and two
+# when the tank is first drained under the cell's door's 16 (the key free); its own skills and its ambushers outside the
+# level's count, as the vile's (the classic package's wing counts on from the level's); a box of shells and a medikit
+# in the hall; the test spots and the measure's numbers for map20.zs (MODE=23..26)
+FH_BLANK = (G_BOX[0] - 16, 200)
+FH_KEY = ((CELL[0] + CELL[2]) // 2, (CELL_LANDING[1] + CELL_LANDING[3]) // 2 + 8)
+FH_MEGA = ((CLOSET[0] + CLOSET[2]) // 2, (CLOSET[1] + CLOSET[3]) // 2)
+m.thing(*FH_BLANK, ajarmap.DOOR_T, angle=180, args=(0, BLANK, 0, 0))
+ajarmap.key(m, EXIT_LOCK, *FH_KEY)
+m.thing(*FH_MEGA, 83)
+for _x, _y, _r in ((FH_BLANK[0], FH_BLANK[1], 40), (FH_KEY[0], FH_KEY[1], 16)):
+    TAKEN.append((_x, _y, _r))
+put("house", IMP, 1, angle=90, skill=1)
+put("house", IMP, 1, angle=90, skill=2)
+_count = m.ambushers
+FH_AMBUSH_W, FH_AMBUSH_F = -24, H_KEY
+wambush("house", True, TW, FH_AMBUSH_W, IMP, 2, angle=90, after=1)
+wambush("house", False, TF, FH_AMBUSH_F, IMP, 2, angle=270, after=2)
+m.ambushers = _count
+FH_SUPPLY = [(2049, *spot("house", 16)), (2012, *spot("house", 16))]
+for _kind, _x, _y in FH_SUPPLY:
+    m.thing(_x, _y, _kind)
+for _n, _f in HFRAMES.items():                         # 1000 + n: before the house's frame n, facing it
+    (_x, _y), _o = _f["mouth"], _f["out"]
+    test_spot(1000 + _n, _x - _o[0] * 40, _y - _o[1] * 40, round(math.degrees(math.atan2(_o[1], _o[0]))) % 360)
+FH_VIEWS = {2032: (4700, 1120, 260), 2033: (4904, 744, 270), 2034: (4648, 600, 120), 2035: (4700, 160, 180),
+            2036: (4990, 200, 0), 2037: (4528, 456, 90), 2038: (4528, 900, 270), 2039: (4960, 608, 0),
+            2040: (5990, 1312, 0), 2041: (4800, 120, 270), 2042: (4720, 980, 270)}
+for _tid, (_x, _y, _a) in FH_VIEWS.items():
+    test_spot(_tid, _x, _y, _a)
+# the measure's numbers (MapSpot 3170: the levels at rest x 100, BLUE in 161 W, the key's run F, the cabinet's run G,
+# cut at 163 G, the buckets' second round F; 3171: tics from the hanging until the cell's door is free and until the float
+# has held its mark, the buckets' first round's F and G x 100)
+_hr = H_REST
+m.thing(32, 288, MAPSPOT, id=3170, args=(round(_hr["BLUE in 161"][0][0] * 100),
+                                         round(_hr["the key: GREEN in 161, BLANK 162-163"][0][1] * 100),
+                                         round(_hr["the cabinet: W full, BLUE in 161, BLANK 162-164"][0][2] * 100),
+                                         round(_hr["cut at 163: BLUE in 161, BLANK 163-164"][0][2] * 100),
+                                         round(HOUSE_NUM["bucket"][0][1] * 100)))
+m.thing(64, 288, MAPSPOT, id=3171, args=(round(_hr["the key: GREEN in 161, BLANK 162-163"][1] * TIC),
+                                         round(_hr["the cabinet: W full, BLUE in 161, BLANK 162-164"][1] * TIC),
+                                         round(_hr["cut at 164, the buckets: BLANK 164-163"][0][1] * 100),
+                                         round(_hr["cut at 164, the buckets: BLANK 164-163"][0][2] * 100)))
 
 if __name__ == "__main__":
     import sys
