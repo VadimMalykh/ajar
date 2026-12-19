@@ -1284,7 +1284,11 @@ version, not the map. Owed**, each struck by the task that builds it:
   - **The frame rate on his machine** with the theatre's 35 awake ("Stage 3 as built": the container's numbers).
   - **The places on GLES** (stage 2's 10 views only) and stage 2's "What is weak" (the break on the walls seen in two
     places, the mound's terraces close by, Doom's mouths in the foyer and the kitchen, the dark rooms).
-- **BEFORE's building site** with the cell seen being built.
+- ~~**BEFORE's building site** with the cell seen being built~~. Built, task `map30-site`, 2026-12-19 ("BEFORE's
+  building site as built", after "MAP30 BEFORE: the safe deposit a building site, the cell seen being built", at the
+  end); not played by him. What it leaves owed: **a wheelbarrow** (the brief's "if possible": not made); **the mixer**
+  (a heap of sand stands for it); **a builder's name on the board**, his to choose if he wants one (the board says
+  SAFE DEPOSIT / HIGH STREET, TO OPEN NEXT SPRING: the coordinator's words of 2026-12-19).
 - **The street really taken back** when he steps onto the gallery: it is heard only (three walls), since the breach
   shuts behind him.
 - **The breach shut**: Doom's stone shows on the gallery's side as a strip 48 wide from floor to ceiling, not only in
@@ -66472,3 +66476,152 @@ mapcheck's wall sprites), `6a4ed1a` (the wicket's lintel the same). Not played b
 **His to judge**: the porch NOW and THEN as MAP29's (the board weathered NOW, the clock stopped at 11.45); the film's
 square on THEN's screen; the plates' size and letters from the square; whether the archway's gate is the only way
 that should speak THEN.
+
+## MAP30 BEFORE: the safe deposit a building site, the cell seen being built (as designed, 2026-12-19, Claude on Fable; task `map30-site`)
+
+The concept's line, agreed 2026-12-11: "BEFORE: ten years earlier, the town before any door, at peace ... the safe
+deposit is a building site, and the cell is seen being built", and "MAP01's hall NOW, THEN and BEFORE is shut to him
+(the safe deposit's doors; the site's fence)". Today BEFORE wears THEN's finished front there. Claude's design:
+
+- **The fence.** BEFORE the safe deposit's whole frontage (the street's east line x 2400, y -2944..-2048) is a
+  builders' hoarding, a body as the west side's hoarding is, with **one gate of wire mesh** in it, 128 to 160 wide,
+  about where the porch will be: seen through, not passed. No way in at any point.
+- **The site behind it**, on the ground that is free BEFORE (east of x 2416, y -2944..-2048, as far east as the view
+  needs): seen only. The ground dug a little below the street; the first courses of the hall's walls; and nearest
+  the gate, square to it, **the cell**: MAP01's cell at its own size (256 by 256), its brick walls half built in
+  uneven courses (40 to 96 high), and **its door frame standing in the wall that faces the gate, empty**: the frame
+  RED will hang in, before any door. Through the frame the cell's floor is seen. Scaffold poles, a mixer or a mortar
+  heap, stacked bricks, a ladder: bodies, as the yard's are.
+- **The builders' board** on the hoarding beside the gate, sized to its wall: the name of what is being built, and
+  pinned to it the drawing: MAP01's plan (the hall, the pit, the gallery, the cell, from MAP01's own boxes), the cell
+  marked. A player who knows MAP01's map knows it.
+- The cell stands where the eye wants it, not where MAP01's offsets would put it (1244 south of the hall, beyond the
+  viaduct): the game's rooms are joined by doors, not by ground.
+- THEN (ten years on) the building stands, new, as MAP29 has it; nothing else changes at any other time. The level's
+  proof does not know the site.
+
+### BEFORE's building site as built (task `map30-site`, 2026-12-19; a worker on Opus)
+
+`tools/site30.py` (the place) and `tools/gfx_site30.py` (its pictures), called by one line in
+`tools/map_asyouwere.py` right after `street()` for every time; it builds only BEFORE. NOW's coordinates below
+(BEFORE is y + 16384). NOW, THEN and AFTER are not touched (mode 37 reads their fronts; pkgdiff: everything only in
+main's MAP30 is BEFORE's own, listed below).
+
+**The boxes.**
+- **The hoarding**: a body x 2400..2416 on the street's east line, y -2944..-2048, its top at 144 under the street's
+  sky (as the west side's hoarding: look 1's fence panels AJJ1QF0 laid by their place, its top AJTRIMF). It takes the
+  place of BEFORE's wide pavement (x 2400..2480: its sector becomes the gate's, so no sector index moves) and of the
+  finished front at x 2480 (its lines removed BEFORE only). Its two ends at the corners are the neighbours' flanks
+  (AJ30KF) from the street back to x 2480.
+- **The gate**: x 2400..2416, y -2624..-2496 (128 wide; the panels' 64s from the south end), pavement under it at 8,
+  on the street's line a two-sided line with the gate picture as its middle texture on both sides, blocking.
+- **The board**: on the hoarding north of the gate, y -2432..-2304 (the piece's lower texture, 128 by 144 on the
+  wall): 64 north of the gate, clear of the street lamp there. Coming down the east pavement from the north he meets
+  it before the gate.
+- **The site**: x 2416..3200, y -2944..-2048, dug to -32 (clay), under the street's sky, light 240, no lamp. North
+  and south the houses beside it show their flanks (AJ30KF) to the sky as far as x 2656 (their depth), then their
+  garden walls (MAP04's yard wall AJ4G1: strips 8 deep at 160 under a sky at 168, so the sky shows over them); east,
+  at x 3200, the backs of the houses beyond (AJ30KB). Behind the gate the trodden spoil steps down (24, then 12 over
+  the ground); spoil heaps along the north flank and the south garden wall.
+- **The cell**: MAP01's (map_hinges1.CELL, asserted: 256 by 256) square to the gate, inside x 2528..2784, y
+  -2656..-2400, its middle (y -2528) on the middle of the gate's **north leaf** (y -2560..-2496), so that the frame
+  stands whole behind that leaf's mesh, clear of the meeting stiles and the padlock at y -2560 (it first stood on the
+  gate's middle, exactly behind them: the coordinator's mend; the gate stays on the panels' 64s). **Its floor MAP01's own (AJFLOOR)** at -24 (8 over the dug
+  ground). Walls 16 thick of MAP01's brick (AJBRICK), half built: corners 96, racked back between in courses 48 to 96
+  over the cell's floor, their tops AJ30KT (the brick seen from above, fresh mortar). In the west wall, facing the
+  gate, **RED's frame at MAP01's size and place** (the middle 64 of the wall, its mouth y -2560..-2496): two jambs of
+  MAP01's trim (AJTRIM) 8 wide, 104 high, the head a 3D floor 96..104 over the mouth (tag 3720), the mouth's floor
+  MAP01's recess floor (AJTRIMF), open: the cell's floor is seen through it. No door, no ceiling.
+- **The hall's first courses**: x 2864..3136, y -2880..-2112, walls 16 thick 16 and 24 high (AJBRICK), a gap in its
+  west wall; at its south end MAP01's pit dug across it (x 2880..3120, y -2720..-2576, floor -96) and the ledge beyond,
+  as MAP01's hall, pit and ledge lie in a row (not in the brief: it makes the plan on the board readable on the ground).
+- **The builders' things, bodies**: a putlog scaffold against the cell's north wall (three poles 8 square, 128 high,
+  AJWOOD; the boards a 3D floor 44..48 from the wall to the poles, tag 3721; a ledger along the poles, a 3D floor
+  100..104, tag 3722); two stacks of bricks against the cell's south wall (40 and 24 high, AJBRICK, tops AJ30KT); a
+  heap of the builders' sand for the mortar by the hoarding (four steps 6 to 26 high, AJ30KS); a ladder lying (a body 4 high,
+  its top the ladder flat AJ30KL); a stack of planks (32 high, AJBOARD). Nothing alive, nothing to take.
+- **The brick's courses in the world's phase**: every brick face is lower-unpegged, laid from the site's one sky
+  ceiling (512), so the uneven tops do not break the courses (bandcheck counted 57 such steps before).
+- **The street lamp** MAP29 has on the safe deposit's pavement (2456, -2920) stands BEFORE at (2376, -2920), on the
+  street's pavement as the east side's other lamps. The pavement's bollards are kept. Nothing else stood on the front.
+- Sector tags 3720..3722 (control sectors x 3264..3520, y -2560..-2496), free in main; no editor numbers used.
+
+**The pictures** (all names AJ30K.., `tools/gfx_site30.py`):
+- **AJ30KG**, the gate (patch AJ30KGH 256 by 288, XScale/YScale 2: 128 by 144 on the wall, masked): two leaves of
+  green angle iron filled with galvanised diamond mesh, a middle rail, hinges, a drop bolt, three turns of chain round
+  the meeting stiles and a brass padlock, an enamel plate NO ADMITTANCE.
+- **AJ30KP**, the board (patch AJ30KPH 512 by 576, scale 4: 128 by 144): the fence panels and on them a painted
+  board 112 by 72 (z 24..96, its middle at 60; the eye at 49, 41 over the pavement at 8), green border, bolts: **SAFE DEPOSIT** /
+  **HIGH STREET**, and pinned on it the blueprint **GROUND PLAN** with a north arrow: MAP01's hall, pit (hatched),
+  ledge, the gallery dashed over the hall's north side, and **CELL** hatched red, drawn to scale from MAP01's boxes,
+  the frames as gaps in the walls; under it **TO OPEN NEXT SPRING** (an X added to the game's letters for it). Read at 96 and 128 (views 14, 16).
+- **AJ30KE** clay and **AJ30KS** sand (each a flat and a wall, 64 by 64), **AJ30KT** the brick's top (flat), **AJ30KL** the ladder (flat),
+  **AJ30KF** a house's flank (64 by 128, MAP09's brick), **AJ30KB** the backs of the houses beyond (64 by 640, MAP09's
+  house with a back window for its door).
+
+**Tests** (`src/zscript/map30test.zs`):
+- **Mode 37** (`tools/smoke_MAP30_37.cfg`): `map30Done=1 checks=12 failed=0`. The heights at 15 points (the
+  hoarding at four, the gate, the ground at two, the cell's floor, four wall pieces, the jambs, the mouth); the
+  frame's head (a 3D floor 72..80 absolute, the sky over it); the gate line (two-sided, blocking, AJ30KG, y
+  -2624..-2496); the board (AJ30KP); sight from the pavement before the north leaf (2380, -2528) to a spot in the
+  cell through the gate and the frame (and none through the hoarding at y -2800); `siteFrameThroughOneLeaf`: from
+  there the lines to both jambs' inner edges at 48 over the cell's floor and to the cell's floor behind the mouth's
+  middle are seen and cross the gate's line at y -2532.4, -2523.6 and -2528.0 (z 45, 45, 43), inside the north leaf
+  (y -2560..-2496) and 23 or more from its stiles; NOW's, THEN's and AFTER's fronts at
+  three points the same as main's package (67615fb) reads them; no front at x 2480 BEFORE; four pushes of 2 s against
+  the gate and the hoarding (y -2560, -2880, -2300, -2160): he stays on the pavement (x 2384) each time.
+- **Mode 38** (`tools/smoke_MAP30_38.cfg`): 26 views, run in the default renderer and in GLES (`+vid_preferbackend
+  2`), the same in both: 0 the frontage from the carriageway opposite, 1 from the west pavement, 2 and 3 the west
+  pavement far up and down, 4 and 5 the east pavement along the hoarding, 6 and 7 the street far up and down, 8 to
+  11 the gate from 200, 96, close and close looking down, 12 and 13 through the gate to the left and right, 14 to 16
+  the board from 96, close and 128, 17 and 18 THEN's front at the same places, 19 NOW's, 20 to 25 the site from inside
+  (cameras where he cannot go: the mortar and the ladder, the scaffold, the hall's courses, the frame from inside
+  the cell, the frame from the gate's side, the pit). No void, no hall of mirrors from either pavement or far up
+  and down.
+
+**Checks**, on one plain full package of 935b2ca (`./build.sh`, 784 s, in the task's scratch); after the two mends
+(the cell 32 north, the board's last line) again on 3aa3a5c, the last code commit (644 s), as far as they can touch:
+mode 37 (12, 0 failed), 38 in both renderers, MAP30 1 (34), 2 (40), 10 (49), 31 (33) all failed=0, the proof line,
+mapcheck (`4124 sectors, 710 things, 156 monsters, 4 secret sectors, 12 problems`, main's 12), bandcheck (425 steps,
+97 lintels: the same two clay steps), portalcheck (the same 9), pkgdiff (sectors 4012 to 4124, linedefs 12351 to
+12690, sidedefs 21056 to 21707, vertices 8371 to 8601, things 710; the same entries; classic identical).
+The lines below are 935b2ca's:
+- The proof line unchanged: `MAP30: solvable in 6 door actions, 813 states, 0 stuck`.
+- mapcheck MAP30: `4125 sectors, 710 things, 156 monsters, 4 secret sectors, 12 problems` (main 4012 sectors): the
+  same 12 problems as main's, word for word but for one PIT's sector number; none in the site.
+- thingcheck 0, itemcheck 0.
+- bandcheck MAP30: 425 steps, 97 lintels (main 423, 97): the two new are the clay's at the trodden way behind the
+  gate, AJ30KE at (2448, -2656) -12 and (2448, -2464) +12 (BEFORE's y 13728 and 13920): clay, no courses to see.
+- portalcheck MAP30 --shown (on ajar.pk3: the classic package has no MAP30): the same 9 portals, the same far sides
+  and heights, only their numbers moved; none names anything of the site.
+- pkgdiff against main's package of 67615fb: `maps/MAP30.wad` (sectors 4012 to 4125, linedefs 12351 to 12693,
+  sidedefs 21056 to 21713, vertices 8371 to 8603, things 710 both; only in main's: BEFORE's wide pavement's edge at x
+  2400, its two returns and the front AJ29SF at x 2480, the lamp at (2456, -2920)), `textures.txt`,
+  `zscript/map30test.zs`, and new `flats/AJ30KE, AJ30KL, AJ30KS, AJ30KT`, `patches/AJ30KGH, AJ30KPH`, `textures/AJ30KB,
+  AJ30KE, AJ30KF, AJ30KS`; every other entry identical; `ajar-classic.pk3` identical (15 of 15).
+- Regression on that package, all with main's counts: MAP30 modes 1 (34), 2 twice (40, 40), 3 (24), 5 (64), 10 (49),
+  21 (25), 23 (35), 26 (4), 27 (8), 28 (8), 30 (1), 31 (33), 32 (16), LOOP 1 (69), 2 (51), 12 (13), each failed=0.
+  **One check changed to pass**: mode 1's `waysOutEarlierOpenGroundBeforeBreachAfter` asked that (2488, -2144) be
+  outside the level at every time but AFTER (the breach); BEFORE it is now the building site's open ground, so it asks
+  BEFORE for the site there (in the level, its ground at -32); same count, 34.
+
+**Departures and why.**
+- The board 64 north of the gate, not against it: the east pavement's street lamp stands just north of the gate.
+- The pit and the ledge dug at the hall's south end: not asked; they make the board's plan readable on the ground.
+- No mixer: a heap of sand for the mortar stands for it (it was first drawn with MAP04's kennel straw, AJ4XS, which
+  read as hay: its own sand since). No wheelbarrow (the brief's "if possible": not made).
+- The board's last line is TO OPEN NEXT SPRING (first BUILT FOR THE INSTITUTE; BEFORE is ten years before the
+  Institute comes to the town, THEN's kiosk paper says THE INSTITUTE: TOMORROW): no builder's name.
+- The brick laid lower-unpegged (above): the same brick as MAP01's, its courses kept straight across the uneven tops.
+
+**What is weak.**
+- From the gate's own middle (not the leaf's) the frame's south jamb stands behind the meeting stiles; it reads
+  whole from before the north leaf (views 8 to 11 stand there) and from the carriageway opposite it (view 0).
+- The sand heap is four square steps: a heap of boxes more than a heap, close by.
+- The ladder lying is a body 4 high with the ladder drawn on its top: it reads from above and from the gate, flat
+  from the side.
+- The garden walls are 8-deep strips under a sky 8 over their coping (the sky shows over them): from inside the
+  site, close to them, they could show their trick (no view there: he never stands there).
+
+**His to judge** (not played by him): whether the cell is read as MAP01's cell through the gate at a walk; the hoarding's look (look 1's panels, as the west side's) for the safe deposit's frontage; whether the
+pit and ledge dug at the hall's end help the plan or crowd the site.

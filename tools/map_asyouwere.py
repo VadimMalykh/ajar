@@ -1623,11 +1623,14 @@ def cold_store(cp, first):
 # =================================================================================================================
 # BUILD
 # =================================================================================================================
+import sys                                      # noqa: E402
+import site30                                   # noqa: E402  (BEFORE: the safe deposit a building site)
 for _cp in t.copies:
     square(_cp)
     told(_cp)
     bus(_cp)
     street(_cp)
+    site30.site(_cp, sys.modules[__name__])    # BEFORE: the safe deposit a building site (tools/site30.py)
     town(_cp)
 doorways()
 # the kiosk's shutter (kiosk()): its cause THEN in the shut kiosk (MAP22's), its handle on its front, the paper's piece
