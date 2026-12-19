@@ -1000,10 +1000,10 @@ lefthand.hidden(m, SNIGHT_BOX)
 # A part sealed for doors, as MAP08's, MAP17's and MAP29's blanks live in: a blank cut at a frame the level needs loses
 # the level, so the house has frames of its own and its door, the BLANK, never leaves it. Water passes where no door does.
 # South of the lower yard and east of the boiler house (the ground x 4352..5600, y -1200..864 was free), its north wall the
-# yard's south wall (96 thick, y 768..864), and in that wall from the west: the squeeze (the way in, empty hands; the
-# plate FILTER HOUSE over it), the window (glass, the well and the key's cell seen through it from the yard), the
-# chamber (a sunk pit at the wall's foot, open to the yard, frame 161 in its back wall at its floor, a stair down at its
-# east end; under a grating, through a culvert in the wall, one basin with the well inside: W). Inside:
+# yard's south wall (96 thick, y 768..864), and in that wall from the west: the window (glass, the well and the key's
+# cell seen through it from the yard), the chamber (a sunk pit at the wall's foot, open to the yard, frame 161 in its
+# back wall at its floor, a stair down at its east end; through a culvert west of it, a grating at each end, one basin
+# with the well inside: W), the squeeze (the way in, empty hands; the plate FILTER HOUSE over it). Inside:
 #   W, the well (the intake's inner end), floor -96, its brim 0: frame 162 in its west wall at its floor; steps out
 #     east at any level; found dry. BLUE in 161 fills it to 0 (96 over the sill), GREEN there empties it.
 #   F, the clear-water tank, a pit in the floor: 64 deep, found full to its brim 0; frame 163 in its south wall at its

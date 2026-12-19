@@ -23,7 +23,7 @@
 //          south); 56..60 the coal dock: dry with the float aground, BLUE in 151, the stream with the float under
 //          way, the float at rest under the alcove from the quay, the alcove from the deck
 //          61, 62 the cell under the deep end: its door and lamps from the copy's dry pit, and open (its tenants kept)
-//   MODE=5 the fights' causes: each water ambush once and when it should; the cells; drowning
+//   MODE=5 the fights' causes: each water ambush once and when it should (the filter house's two since 2026-12-19); the cells; drowning
 //   MODE=6 (EXTRA=-nomonsters) the secret way out: BLUE in 142, the swim to the fourth pane and through
 //          it into the left-handed bath, its water at the bath's level every tic, the way back, a mirror
 //          pane is a wall, shots through the opening and at a mirror, the bath drained behind the player
@@ -1753,6 +1753,19 @@ class HighWaterTest : EventHandler
 		if (Op() && Due("Q_notYet", 60, TQ, Q_AMBUSH, false)) Next();
 		if (Op() && Hang(mo, "blueIn151", blue, 151)) Next();
 		if (Op() && Coming("Q_firstWater", 60, TQ, Q_AMBUSH, 700)) Next();
+		// the filter house (2026-12-19): imps in its hall when the intake first stands over -24 (BLUE in 161), and when
+		// the tank is first under -48 (GREEN in 161, the blank cut at 162 and hung in 163: the key free)
+		if (Op() && Due("W_notYet", 60, TW, -24, false)) Next();
+		if (Op() && PoseAt(mo, FRONT + 161)) Next();
+		if (Op() && Hang(mo, "blueIn161", blue, 161)) Next();
+		if (Op() && Coming("W_impsOver24", 60, TW, -24, 700)) Next();
+		if (Op() && Due("F_notYet", 61, TF, H_KEY, false)) Next();
+		if (Op() && Hang(mo, "greenIn161", green, 161)) Next();
+		if (Op() && PoseAt(mo, FRONT + 162)) Next();
+		if (Op() && CutBlank(mo, "blankCutAt162", HouseBlank(), 162)) Next();
+		if (Op() && PoseAt(mo, FRONT + 163)) Next();
+		if (Op() && Hang(mo, "blankIn163", HouseBlank(), 163)) Next();
+		if (Op() && Coming("F_impsUnder48", 61, TF, H_KEY, 1050)) Next();
 		// each once: every water ambusher has come, and no more are left to come again
 		if (Op())
 		{
@@ -3333,7 +3346,7 @@ class HighWaterTest : EventHandler
 			let q = B(TQ);
 			Check("floatAgroundAtLoad", abs(f.pos.x - DOCK_HI) < 0.01 && abs(f.pos.y - DOCK_Y) < 0.01 && abs(f.pos.z + 32) < 0.01
 				&& abs(f.Deck() - 12) < 0.01 && !f.afloat && q && !q.Wet() && f.basin == q, FloatStr());
-			Check("noBuoyInQ", !BuoyOf(TQ) && wh.buoys.Size() == 6, String.Format("%d buoys", wh.buoys.Size()));
+			Check("noBuoyInQ", !BuoyOf(TQ) && wh.buoys.Size() == 9, String.Format("%d buoys (six and the filter house's three)", wh.buoys.Size()));
 			let al = SectorOf(ALCOVE_TAG);
 			double alz = al ? al.floorplane.ZatPoint(al.centerspot) : -1;
 			Check("alcoveSecret", al && (al.flags & Sector.SECF_SECRET) != 0 && abs(alz - ALCOVE_Z) < 0.01 && level.total_secrets == Secrets(),
@@ -4453,7 +4466,7 @@ class HighWaterTest : EventHandler
 				let it = ThinkerIterator.Create("Megasphere");
 				Actor ms;
 				int left = 0;
-				while (ms = Actor(it.Next())) if (ms.bSpecial) left++;
+				while (ms = Actor(it.Next())) if (ms.bSpecial && (ms.pos.xy - (5152, 608)).Length() < 64) left++;     // (the closet's; the level has others)
 				Check("houseMegasphereTaken", left == 0 && mo.health >= 200, String.Format("%s, health %d", PStr(mo.pos), mo.health));
 				Next();
 			}
@@ -4612,9 +4625,9 @@ class HighWaterTest : EventHandler
 			if (st == 1) { Set(TG, 40); Set(TF, -64); }
 			LookAt(mo, st, 2036, -4);
 			break;
-		case 7:     // the cell from its foot, the tank drained: its steps, the landing, key 3
+		case 7:     // the cell, the tank drained: from its steps, the landing with key 3, the pane, the well and the window
 			if (st == 1) UseLineOf(mo, PD_F);
-			HLook(mo, st, 4528, 466, 90, -14, -64);
+			HLook(mo, st, 4528, 520, 90, 10);
 			break;
 		case 8:     // the cabinet, shut
 			LookAt(mo, st, 2039, 0);
