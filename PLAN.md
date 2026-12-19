@@ -66336,3 +66336,27 @@ and described as they now stand.
 the plate's size (186 by 52 over a door 64 wide); the opening's look from the street (a dark slot, the torch's glow at
 its end, its edge broken in the picture only); the room round the corner; the yard BEFORE as a builders' yard;
 whether one secret a time is enough.
+
+## MAP30 BEFORE: the safe deposit a building site, the cell seen being built (as designed, 2026-12-19, Claude on Fable; task `map30-site`)
+
+The concept's line, agreed 2026-12-11: "BEFORE: ten years earlier, the town before any door, at peace ... the safe
+deposit is a building site, and the cell is seen being built", and "MAP01's hall NOW, THEN and BEFORE is shut to him
+(the safe deposit's doors; the site's fence)". Today BEFORE wears THEN's finished front there. Claude's design:
+
+- **The fence.** BEFORE the safe deposit's whole frontage (the street's east line x 2400, y -2944..-2048) is a
+  builders' hoarding, a body as the west side's hoarding is, with **one gate of wire mesh** in it, 128 to 160 wide,
+  about where the porch will be: seen through, not passed. No way in at any point.
+- **The site behind it**, on the ground that is free BEFORE (east of x 2416, y -2944..-2048, as far east as the view
+  needs): seen only. The ground dug a little below the street; the first courses of the hall's walls; and nearest
+  the gate, square to it, **the cell**: MAP01's cell at its own size (256 by 256), its brick walls half built in
+  uneven courses (40 to 96 high), and **its door frame standing in the wall that faces the gate, empty**: the frame
+  RED will hang in, before any door. Through the frame the cell's floor is seen. Scaffold poles, a mixer or a mortar
+  heap, stacked bricks, a ladder: bodies, as the yard's are.
+- **The builders' board** on the hoarding beside the gate, sized to its wall: the name of what is being built, and
+  pinned to it the drawing: MAP01's plan (the hall, the pit, the gallery, the cell, from MAP01's own boxes), the cell
+  marked. A player who knows MAP01's map knows it.
+- The cell stands where the eye wants it, not where MAP01's offsets would put it (1244 south of the hall, beyond the
+  viaduct): the game's rooms are joined by doors, not by ground.
+- THEN (ten years on) the building stands, new, as MAP29 has it; nothing else changes at any other time. The level's
+  proof does not know the site.
+
