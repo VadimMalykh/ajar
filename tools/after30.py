@@ -267,8 +267,8 @@ def iwad_names():
 # along the wall, their sky at the piece's height); its sill the heap's inner level, its top HOLE_TOP; its edge broken
 # round it in the wound's picture (WOUNDS: "opening"); a short reveal of Doom's stone, and behind it on free ground a
 # room of Doom's (STONE2, the IWAD's floor and ceiling) round a corner: a passage as wide as the opening straight in
-# (HOLE_HALL, dark), then the room across its end and running north (HOLE_ROOM, an L with the passage), a red torch at
-# its south end on the opening's line, whose light shows in the hole from the street, and the megasphere at its north
+# (HOLE_HALL, dark), then the room across its end and running north (HOLE_ROOM, an L with the passage), a red torch in
+# its south-east corner, seen through the opening, whose light shows in the hole from the street, and the megasphere at its north
 # end, out of every line through the opening (seen only from the passage's end, turned north); the room the level's
 # fourth counted secret (AFTER only; no region of the leak). NOW's coordinates. (The coordinator's look, 2026-12-19:
 # the first room, x 2416..2576 straight behind the opening, showed the megasphere to the pavement over the heap)
@@ -277,14 +277,17 @@ HOLE_SILL, HOLE_TOP = 44, 136
 HOLE_REVEAL = (2400, -1948, 2416, -1884)
 HOLE_STRIP = (2392, -1948, 2400, -1884)     # the heap's cells along the wall: their sky at the gap's height
 HOLE_HALL = (2416, -1948, 2512, -1884)      # the passage. A line through the opening (x 2400) and the passage's end
-HOLE_ROOM = (2512, -1948, 2600, -1784)      # (x 2512) rises at most 64 over 112: north of y -1884 it reaches no point
-#                                             of the room north of y -1834 (on free ground: the yard roof's building
-#                                             at y -1744, others north of y -1776 east of x 2592)
+HOLE_ROOM = (2512, -1948, 2576, -1800)      # (x 2512) rises at most 64 over 112: north of y -1884 it reaches no point
+#                                             of the room north of y -1847 (on free ground, others from x 2592 east;
+#                                             its north wall south of y -1792: the far side 266 AFTER at y -1792,
+#                                             x 2688..2752, sees every sector with a vertex north of its line, so a
+#                                             room reaching north of it is drawn through that door on GLES)
 HOLE_ROOM_Z = (40, 160)
 HOLE_ROOM_LOOK = dict(wall="STONE2", ftex="FLOOR4_8", ctex="CEIL3_5", light=160)
 HOLE_DARK = 104                         # the reveal's and the passage's light
-HOLE_TORCH = (2576, -1916)              # on the opening's line, 48 left between it and the room's west wall
-HOLE_PRIZE = (2544, -1812, 83)          # the megasphere (its radius 20: south to y -1832)
+HOLE_TORCH = (2560, -1932)              # in the room's south-east corner, seen through the opening (lines through it
+#                                         reach the room's south wall at x 2560); off the way north from the passage
+HOLE_PRIZE = (2544, -1822, 83)          # the megasphere (its radius 20: south to y -1842, 5 north of every line in)
 
 
 def hole(A, T):

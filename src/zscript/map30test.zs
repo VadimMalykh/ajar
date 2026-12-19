@@ -3295,12 +3295,12 @@ class Map30Test : EventHandler
 		case 22:    // AFTER: down the street to the heap, up it, in at the opening, along the passage, round the corner north:
 			        // the room, the megasphere
 			if (T() == 0) { ToStreet(T_A); Go(2240, -1916 + AY); Go(2300, -1916 + AY); Go(2380, -1916 + AY); Go(2440, -1916 + AY);
-				Go(2532, -1916 + AY); Go(2540, -1828 + AY); found0 = level.found_secrets; }
+				Go(2530, -1896 + AY); Go(2540, -1828 + AY); found0 = level.found_secrets; }
 			else if (Upto(Arrived(), 3000, "roomAfterWalkedInUpTheHeap", Where(mo)))
 				Check("roomAfterSecretFoundMegasphereTaken", level.found_secrets == found0 + 1 && PickedUp("Megasphere", T_A), Secrets());
 			break;
 		case 23:    // out and down the heap
-			if (T() == 0) { Go(2532, -1916 + AY); Go(2440, -1916 + AY); Go(2380, -1916 + AY); Go(2300, -1916 + AY); Go(2240, -1916 + AY); }
+			if (T() == 0) { Go(2530, -1896 + AY); Go(2440, -1916 + AY); Go(2380, -1916 + AY); Go(2300, -1916 + AY); Go(2240, -1916 + AY); }
 			else if (Upto(Arrived() && abs(mo.pos.z - FloorAt((2240, -1916 + AY))) < 1, 800, "roomAfterOutDownTheHeap", Where(mo)))
 			{
 				Check("allFourFound", level.found_secrets == 4 && level.total_secrets == 4, Secrets());
@@ -3500,10 +3500,10 @@ class Map30Test : EventHandler
 		2360, -1966, 15, 0, 3, 0,       // 47 AFTER on the heap's south side
 		2360, -1866, 345, 0, 3, 0,      // 48 AFTER on the heap's north side
 		2410, -1902, 25, 0, 3, 0,       // 49 AFTER on the opening's sill, looking in north of the passage's line
-		2500, -1916, 0, 0, 3, 0,        // 50 AFTER at the passage's end: the torch, the room to the left
+		2500, -1916, 0, 0, 3, 0,        // 50 AFTER at the passage's end: the room's east wall, the torch's glow
 		2500, -1916, 70, 0, 3, 0,       // 51 AFTER at the passage's end, turned north: the megasphere
-		2544, -1796, 250, 0, 3, 0,      // 52 AFTER by the megasphere, looking back to the passage
-		2540, -1930, 175, 0, 3, 0       // 53 AFTER beside the torch, looking out along the passage
+		2528, -1808, 260, 0, 3, 0,      // 52 AFTER by the megasphere, looking back to the passage
+		2528, -1880, 302, 0, 3, 0       // 53 AFTER at the passage's end: the torch in the room's south-east corner
 	};
 	void SecretsViews(Actor mo)
 	{
