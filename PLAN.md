@@ -67092,3 +67092,64 @@ again; H8 = `tools/map_hinges8.py`, asy = `tools/map_asyouwere.py`, SFT = `tools
 **Put to him**: the design as above; and three picks, Claude's first: the figure carries BLUE (true to the walk and
 his "a figure with a door on its back"; MAP08's own last door is a BLUE too, a small false trail) or nothing; the
 cue is the shots or the clunk of a door hung; the gate shut by boards at the other times or the arcade shown by day.
+
+## MAP30: Vadim's notes of 2026-12-19: the cloakroom's backpack; BLUE and YELLOW old in the last hall (task `map30-notes-1219`; a worker on Opus for Claude on Fable)
+
+His notes, word for word:
+1. "Map30 - here should be backpack in theatre, right?" (his picture: the theatre AFTER, Doom's look, through the
+   cloakroom's doorway onto its wooden counter; no backpack.)
+2. "Map30 - in it's final room (room from map01 AFTER) I think blue and yellow exits better to do old, and only red one
+   is still new and functional (because our box room is special and out of usual time)"
+
+**1. The backpack.** `places30.SUPPLIES_T` has a plain Backpack (8) in the cloakroom at MAP03's own spot (map_hinges3:
+(-840, 1320), 40 off the counter's end, 36 off the north wall), abs (-3400, -9688), every skill, as every copy of the
+theatre has it (map_opendoor_theatre.BACKPACK_AT). The theatre's lift (`places30.lift`) keeps only decor, so MAP03's
+bag had not come with it. The spot is free floor in the cloakroom (x -880..-656 of MAP03's, nothing of the ruin there)
+and is seen through the doorway from where he stood (55 east of the door), at its right jamb, and from inside.
+**Its light** (Claude on Fable, after the first pictures: at the room's 104 the bag was a dark blob by the counter's end,
+not a backpack, and the rule since MAP03 is "a backpack early and in plain sight"; the spot stays MAP03's, so the same
+bag lies at the same place in every copy of the theatre): one of Doom's own lights stands by it, a candelabrum (35) on
+the counter's north end at (-896, 1334) (`ruin30.T_THINGS`; the night room's kind; on the 48-high counter, nowhere in
+the way), and the light is raised round them: `places30.cloak_light` cuts MAP03's two sectors of the room (the counter
+39, the floor 40) into a grid along x -912, -880, -792, -752, -656 and y 1100, 1236, 1284, 1356 before the lift; the
+corner x -912..-792, y 1284..1356 (the bag, the candelabrum) at 168 (`CLOAK_LIT`), a ring to x -752 and y 1236 at 136
+(`CLOAK_RING`), the rest the room's 104. MAP30 +10 sectors, +1 thing. Nothing else of the theatre's lights changed. In
+the pictures (shots/after2, GLES) from his spot, the threshold and inside the bag reads at once at 1x, lit under the
+candelabrum on the counter; the ring's edge shows as Doom's usual step of light on the floor and ceiling.
+Budget (tools/budget.py, skill 3): ammo dmg 39610 (x1.82) to 40530 (x1.86), sh 416 to 420, bu 615 to 625, ro 39 to 40,
+ce 20 to 40 (the backpack's own); skill 1 x2.94 to x3.02. Heal and armour as before (1084, 605).
+
+**2. BLUE and YELLOW old in the old hall.** The faces 2692 (BLUE, on the gallery's north wall) and 2694 (YELLOW, the
+ledge's east wall) are shut at load as before (loop.zs `LOOKS`), now with the shut door's face forty years on: AJDQ2
+and AJDQ4 (`LOOKS_TEX`; tools/gfx_olddoor.py, the same picture as the old leaf AJQn that GREEN in 113 shows, and as
+then.zs OldShutTex draws an old self shut on its line). The colour's surround of each recess is aged with it: loop.zs
+calls then.zs `AgeFar(2692, 2, "Q")` and `AgeFar(2694, 4, "Q")` at load (AJTR2Q/AJTF2Q, AJTR4Q/AJTF4Q), as the far
+side of an old door ages. USE at either says what GREEN says: the mouth of each recess has Thing_Activate (130) of a
+MapSpot whose tid is the face's id (`ajarend.OLD_FACES`, in `old_hall`), and loop.zs `WorldLinePreActivated` says
+then.zs `OldYearsWords(40)`: "Rusted to its frame. Forty years.", then "Rusted to its frame." within OLD_QUIET (350
+tics), the timer shared with GREEN's (OldOpenWords now calls OldYearsWords). Nothing opens: the MapSpot does nothing
+when activated, the faces stay walls with no portal. The true MAP01's 2696 and 2698 (NOW) keep AJDR2 and AJDR4 and no
+USE line. RED in 111, its far side 261 and GREEN in 113 unchanged (the pictures below).
+
+**Checks** (a build into the scratch folder, no error; then the package of `wt.sh pack`, below):
+- pkgdiff against main's package: maps/LOOP.wad (the two mouths' lines get the special, two MapSpots), maps/MAP30.wad
+  (the same, and the backpack), zscript/loop.zs, looptest.zs, then.zs; nothing else (6708 entries, 5 differ).
+- LOOP MODE=19 (the trap search): 29 checks, 0 failed (25 before, and four new: after each face is walked into, USE
+  twice: `trapLook2692OldWords`, `trapLook2694OldWords` the long words then the short, the face shut with AJDQ2/AJDQ4,
+  he where he stood, his hands as they were; `trapLook2696UseSilent`, `trapLook2698UseSilent` nothing said, AJDR2/AJDR4).
+  MAP30 MODE=19 the same 29, 0 failed.
+- LOOP MODE=1 70 checks, MODE=2 52, MAP30 MODE=2 40 and its LOOP walk 69: all 0 failed.
+- The build's own checks for MAP30 and LOOP passed (MAP30 solvable in 6 door actions, 813 states; squarecheck 0).
+- mapcheck MAP30 4294 sectors (4284 + the cloakroom's 10 cells), 723 things (719 + the backpack, its candelabrum and
+  the two MapSpots), 156 monsters, 4 secret sectors, 12 problems (main's 12); LOOP 259 sectors, 160 things (158 + 2), 4 problems (main's 4). thingcheck and itemcheck 0 on
+  both.
+- Pictures (GLES, +vid_preferbackend 2), main's package and this one, the same poses: the cloakroom from his spot, on
+  the threshold, inside; BLUE's face at 96 and 48, YELLOW's the same; GREEN in 113; BLUE and GREEN in one view (from
+  140 over the ledge, looking west), YELLOW and GREEN in one view (from the hall's north-west); RED's far side 261; RED
+  in 111. At 4x the old faces read as the same doors, paint off to grey wood in patches, the glyph whole, rust at the
+  top hinge, as GREEN's leaf.
+- On the package of the first `wt.sh pack` (commit 33d0ac7, before the bag's light): LOOP MODE=19 29 checks, MAP30
+  MODE=19 29, MAP30 MODE=2 40 and its LOOP walk 69, all 0 failed; pkgdiff against main's the same five entries.
+- On the package of the second `wt.sh pack` (commit c1395e6, with the bag's light): MAP30 MODE=19 29 checks, MAP30
+  MODE=2 40 and its LOOP walk 69, all 0 failed; pkgdiff against main's the same five entries, maps/LOOP.wad as in the
+  first pack (213288 bytes, the two mouths and two MapSpots), maps/MAP30.wad now 4294 sectors and 723 things.

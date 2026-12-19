@@ -462,7 +462,8 @@ H_LIGHT = [((0, 0, 512, 448), 128), ((0, 448, 512, 576), 124),
 # Doom's own lights where Doom has it (the IWAD's things; standing against walls, where nobody walks through them); where
 # the place's own lamp stands (MAP03's in the stalls' and the foyer's corners, MAP02's in the dining room) it becomes Doom's
 T_THINGS = [(46, -424, 152), (46, -424, 744), (46, 24, 24), (46, 24, 872), (57, -616, 1048), (57, 216, 1048),
-            (57, 1000, 1656), (57, -616, 1656)]
+            (57, 1000, 1656), (57, -616, 1656),
+            (35, -896, 1334)]       # a candelabrum on the cloakroom's counter, by the backpack: its light (places30.CLOAK_LIT)
 H_THINGS = [(35, -1896, 488), (35, -1432, 488), (35, -1432, 824)]
 
 

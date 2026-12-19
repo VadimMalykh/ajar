@@ -1829,9 +1829,15 @@ extend class AjarHandler
 	{
 		let w = AjarThen.Find();
 		if (!o || !o.IsOld() || o.oldShut || !o.frame || !w || !w.AfterOpen() || w.TimeOf(o.frame.pos.xy) != AjarThen.T_AFTER) return "";
+		return OldYearsWords(o.oldYears);
+	}
+	// ... the words themselves, once in OLD_QUIET tics; also said by a shut face that shows a door of so many years and is
+	// none (MAP30's old hall: BLUE's and YELLOW's far sides, loop.zs)
+	string OldYearsWords(int years)
+	{
 		if (oldSaidAt && level.maptime - oldSaidAt < OLD_QUIET) return "Rusted to its frame.";
 		oldSaidAt = level.maptime ? level.maptime : 1;
-		return o.oldYears > 80 ? "Rusted to its frame. Ninety years." : o.oldYears > 40 ? "Rusted to its frame. Eighty years." : "Rusted to its frame. Forty years.";
+		return years > 80 ? "Rusted to its frame. Ninety years." : years > 40 ? "Rusted to its frame. Eighty years." : "Rusted to its frame. Forty years.";
 	}
 
 	// Unhang: the colour door d has come down; it was never there later.
