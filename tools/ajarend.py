@@ -207,9 +207,9 @@ TERRACES = [-4, -26, -44, -68, -88, -110, -128, -152, -172]
 # wall).
 MOUND_WAY = [(904, 1004), (912, 1008), (936, 1024), (920, 1000), (908, 996), (900, 1004), (916, 1010), (906, 998),
              (896, 1006)]
-MOUND_WEST = [((832,), (6, 12)), ((820,), (-8, 10)), ((826,), (12, -6)), ((856,), (-6, 8)), ((844,), (14, -4)),
+MOUND_WEST = [((832,), (6, 12)), ((820,), (6, 10)), ((826,), (4, -6)), ((856,), (-6, 8)), ((844,), (14, -4)),
               ((), (10,)), ((848,), (-8, 12)), ((830,), (16, 4)), ((860,), (8, -6))]
-MOUND_EAST = [-6, 8, None, 12, -6, 6, -4, 10, -8]     # (None: the way to the pit's east wall)
+MOUND_EAST = [-6, 8, None, 12, 6, 6, -4, 10, -8]     # (None: the way to the pit's east wall)
 B4X = (768, 812)            # the block on T8 against the pit's west wall, 36 over the terrace
 # the gallery's broken east end: its edge from the face (y 640) back to the north wall's ledge
 GALLERY_EDGE = [(624, 640), (646, 676), (668, 700), (700, 744), (720, 778), (768, 778)]
