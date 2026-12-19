@@ -10,6 +10,7 @@
 //     square's, the market's) has its glass grey, MAP29's AjarLampUnlit (src/trnslate.txt), as MAP29's Map29LampOut
 //     by day. The lamp stays a Column (the tests count them).
 //   * Map30Company: a company is its line's (task map30-company; below).
+//   * Map30Places: the game saved once, as he first steps onto the theatre's stage AFTER (task map30-places; below).
 
 class Map30SignalOut : Map29Signal
 {
@@ -352,5 +353,50 @@ class Map30Company : EventHandler
 		amb.Clear(); ambCo.Clear(); ambCause.Clear(); ambKind.Clear(); ambX.Clear(); ambY.Clear(); ambZ.Clear(); ambCame.Clear();
 		takenOut = true;
 		if (Testing()) Console.Printf("AJARTEST info company: taken out, %d things", n);
+	}
+}
+
+// The theatre and the hotel AFTER (task map30-places; tools/places30.py; PLAN.md, "MAP30: the theatre and the hotel
+// AFTER, as designed"): the game is saved once, the first time he stands on the theatre's stage (its sectors tagged
+// STAGE_TAG, places30.STAGE_TAG), coming out of the wings: the house is in front of him. A death in the house then costs
+// the house, not the round. Once only, whichever way he comes onto it (the heap from the stalls too), and never again.
+class Map30Places : EventHandler
+{
+	const STAGE_TAG = 3990;
+	bool saved;
+	int savedAt;                // (the tests)
+	Array<int> stage;
+	static Map30Places Get() { return Map30Places(EventHandler.Find("Map30Places")); }
+	// Which of the two places p is in (MAP30's own coordinates): 1 the theatre (with tunnels 1 and 2), 2 the hotel (with
+	// tunnel 3), 0 neither. Their company (stage 3, places30.COMPANY_T, COMPANY_H) belongs to no line and
+	// to no region: these are plain monsters of the level, told only by where they stand (the tests take them out with
+	// the town's companies, map30test.zs). Nothing else of the level stands west of x 0 AFTER.
+	const T_X = -2560;          // MAP03's (0, 0) here (places30.THEATRE AFTER)
+	const T_Y = -11008;
+	const H_X = -3136;          // MAP02's (places30.HOTEL AFTER)
+	const H_Y = -9280;
+	clearscope static int InPlaces(Vector2 p)
+	{
+		if (p.x >= 0 || p.y > -8000 || p.y < -11600) return 0;
+		Vector2 q = p - (H_X, H_Y);                     // the hotel: the rooms' block west of the lobby, and the lobby
+		if ((q.x >= -2000 && q.x < -96 && q.y >= -128 && q.y <= 1300) || (q.x >= -96 && q.x <= 560 && q.y >= 0 && q.y <= 600)) return 2;
+		return 1;
+	}
+	override void WorldLoaded(WorldEvent e)
+	{
+		if (!(level.mapname ~== "MAP30")) return;
+		stage.Clear();
+		let it = level.CreateSectorTagIterator(STAGE_TAG);
+		int i;
+		while ((i = it.Next()) >= 0) stage.Push(i);
+	}
+	override void WorldTick()
+	{
+		if (saved || !stage.Size()) return;
+		let mo = players[consoleplayer].mo;
+		if (!mo || mo.health <= 0 || mo.pos.z > mo.floorz + 1 || stage.Find(mo.CurSector.Index()) == stage.Size()) return;
+		saved = true;
+		savedAt = level.maptime;
+		LevelLocals.MakeAutoSave();
 	}
 }

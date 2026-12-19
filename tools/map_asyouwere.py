@@ -109,15 +109,20 @@ The ground, in NOW's coordinates:
                   sealed, sources of the leak, two or three of Doom's in each.
   the way on      AFTER only: on the safe deposit's pavement eight steps of Doom's stone up from y -2432 to -2176 (to
                   160) and a landing y -2176..-2112; in the front the breach: a passage of Doom's stone through it, x
-                  2480..2544, the bay's 64 wide (y -2176..-2112), floor 160, a low ceiling (PASSAGE_H), dark; the front's
-                  stone carries on over its mouth. At its end the breach's own squeeze (x 2544..2560, 48 wide, y
-                  -2168..-2120: empty hands; ajarend.breach) into the gallery of the old hall.
+                  2480..2512, the bay's 64 wide, floor 160, 96 high, the front's stone carrying on over its mouth. Then
+                  the places (tools/places30.py, task map30-places): joint 1's line at x 2512 (its stub x 2512..2560;
+                  backrooms.joint, lines 154/254), tunnel 1 (a squeeze 128 in: empty hands from there on) down into
+                  the theatre's green room (MAP03, AFTER, west of the town), the stage, the house, the foyer, tunnel 2 to the hotel's front doors (MAP02),
+                  the lobby, the hall, the dining room, the kitchen, tunnel 3 up to joint 2 (lines 155/255; its town
+                  side at x 2608, its stub x 2560..2608), 64 of passage at 160 and the breach's own squeeze (x
+                  2672..2688, 48 wide, y -2168..-2120; ajarend.breach) into the gallery of the old hall.
   the end         (tools/ajarend.py, as LOOP calls it: tools/map_loop.py; the rules src/zscript/loop.zs AjarLoop and
                   flood.zs AjarFlood) AFTER: the old hall (MAP01's hall, pit, ledge, gallery and vault) with MAP01's (0,
-                  0) at OLD_HALL, x 2560 (64 east of the place in the notes: RED's far side in its west wall is a recess
-                  16 deep and a stub 48 deep, which at 2496 would lie over the safe deposit's pavement; at 2560 the
-                  stub ends at x 2496, behind the front), y -2880; GREEN an old door in its frame 113, open onto the
-                  vault (x 4560..4880); the old cell (frame 111, RED hung in it), the watched cell and the capsule, the
+                  0) at OLD_HALL, x 2688 (192 east of the place in the notes: RED's far side in its west wall is a recess
+                  16 deep and a stub 48 deep, which at 2496 would lie over the safe deposit's pavement; at 2560 it ended
+                  behind the front; since task map30-places 128 further east, for the two joints' stubs and the
+                  gallery's passage), y -2880; GREEN an old door in its frame 113, open onto the vault (x 4688..5008);
+                  the old cell (frame 111, RED hung in it), the watched cell and the capsule, the
                   night room at LOOP's places (OLD, WATCH, NIGHT: east of x 6000, clear of limbo and the vault); three
                   spots where walls are heard to fall (SLAMS: the gateway's passage, R2's strip, R3's strip). NOW: the
                   true MAP01 at MAP01's own place (x 0..1300, west of the town), its YELLOW left out (ajarend.true_map01),
@@ -362,8 +367,8 @@ OPEN_GROUND = (2400, -1712, 2592, -1520)    # BEFORE: eight steps up from the pa
 SD_STEPS = (-2432, -2176)               # AFTER: the steps up the safe deposit's pavement (y), to 160
 LANDING = (-2176, -2112)                # ... and the breach's passage, the gallery's west bay (MAP01's y 704..768)
 END_FLOOR = 160
-PASSAGE_X, PASSAGE_H, PASSAGE_LIGHT = 2544, 96, 112     # the passage x 2480..2544 (to the breach's squeeze), its look
-OLD_HALL = (2560, -2880)                # AFTER: MAP01's (0, 0) of the old hall (NOW's coordinates)
+# the breach's mouth (x 2480..2512) and the gallery's passage (x 2608..2672) are tools/places30.py's, with the two joints
+OLD_HALL = (2688, -2880)                # AFTER: MAP01's (0, 0) of the old hall (NOW's coordinates)
 OLD, WATCH, NIGHT_AT = (6000, -8000), (8000, -8000), (10000, -10400)     # AFTER (the map's coordinates): LOOP's places
 SLAMS = ((2288, 56), (2224, -1128), (2224, -1784))      # AFTER: the gateway's passage, R2's strip, R3's strip
 LIMBO = (5000, -1000, 5512, -488)       # AFTER
@@ -803,9 +808,7 @@ def street(cp):
             y = s1 + 32 * i
             cp.room((EF, y, SD_FRONT, y + 32), floor=PAVE + (END_FLOOR - PAVE) * (i + 1) // 8, **stone)
         cp.room((EF, LANDING[0], SD_FRONT, LANDING[1]), floor=END_FLOOR, **stone)
-        # the breach's passage through the front, the bay's width, to the squeeze of ajarend.breach (the old hall's)
-        cp.room((SD_FRONT, LANDING[0], PASSAGE_X, LANDING[1]), floor=END_FLOOR, ceil=END_FLOOR + PASSAGE_H,
-                light=PASSAGE_LIGHT, wall=E.STONE, side=E.STONE, ftex=E.STONE_F, ctex=E.STONE_F)
+        # (the breach's passage through the front, x 2480..2512, and the way on: tools/places30.py)
     # the fronts
     cp.line((WF, FORE[1]), (WF, GATE_Y), mid=HOUSES_W)     # (to the fence: gate())
     cp.line((EF, FORE[1]), (EF, GATE_Y), mid=HOUSES_E)
@@ -1423,7 +1426,9 @@ t.after.thing(2440, 568, 2049)
 # THE END (tools/ajarend.py; made after the town's doors: see the head of this file)
 # =================================================================================================================
 E.true_map01(m)                                 # NOW, MAP01's own place
-E.old_hall(m, *t.after.P(OLD_HALL))             # AFTER, behind the safe deposit's front; its breach at x 2544..2560
+E.old_hall(m, *t.after.P(OLD_HALL))             # AFTER, behind the safe deposit's front; its breach at x 2672..2688
+import places30                                 # noqa: E402  (the theatre and the hotel AFTER, the ways to them)
+PLACES = places30.build(m, t.after.P)
 E.old_cell(m, *OLD)
 E.watched(m, *WATCH)
 E.night(m, *NIGHT_AT)
@@ -1567,6 +1572,7 @@ def company():
 
 
 company()
+places30.company(m, t.after.P)          # the theatre's and the hotel's AFTER (after the town's: its thinning as it was)
 
 # =================================================================================================================
 # THEN AS MAP29 LEAVES IT (task map30-then29, 2026-12-16; PLAN.md, "Handed over (2026-12-14)", stage 4, and "Stage 4 as

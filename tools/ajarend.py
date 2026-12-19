@@ -2,8 +2,9 @@
 "The end", "The ids"; "MAP30's end as one piece (the LOOP lab, second shape), as built"). Nothing is built at import.
 
 The lab LOOP (tools/map_loop.py) builds the whole end with these and a stand-in piece of street; MAP30
-(tools/map_asyouwere.py) calls the same, with the old hall 64 further east (x 2560: RED's far side's stub behind the
-safe deposit's front; a passage of Doom's stone through the front to the breach) and the other places as LOOP's, and
+(tools/map_asyouwere.py) calls the same, with the old hall 192 further east (x 2688: RED's far side's stub behind the
+safe deposit's front; behind it the joints into the theatre and the hotel AFTER and a passage of Doom's stone to the
+breach, tools/places30.py) and the other places as LOOP's, and
 lists the same handlers (src/mapinfo.txt: LOOP's "AjarThenHandler", "AjarFlood", "AjarLoop", and the leak's). The rules are src/zscript/loop.zs (AjarLoop: the breach, Seize, the
 rescue, RED off the frame, the capsule, the night room, the mouth, the step) and src/zscript/flood.zs (AjarFlood: the
 flood, started by AjarLoop). Both find their places by the line ids and thing ids below, not by these coordinates.
