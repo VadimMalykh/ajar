@@ -393,13 +393,44 @@ m.sector(rect(704, -640, 736, -512), ceil=160, light=NIGHT, wall="AJTRIM" if LOO
 m.line(*GATE, mid="AJ8XG", midboth=True, blocking=True, exact=True)
 over(*GATE, STREET)
 over((736, -640), (736, -512), STREET)
-fit((736, -1600, 928, -48), [
-    ((736, -1600, 928, -1100), dict(light=95)), ((736, -1100, 928, -800), dict(light=115)),    # darker with distance
-    ((736, -1600, 768, -48), dict(floor=6, ftex=ARCF, side=BASIN)),                            # pavements
-    ((896, -1600, 928, -48), dict(floor=6, ftex=ARCF, side=BASIN)),
-], floor=0, ceil=512, light=NIGHT - 15, ftex="AJ8XR", ctex="F_SKY1", wall=STREET or "AJBRICK")
-pieces(("AJ8XSA",), 928, (-960, -704, -448, -192), "y")
-pieces(("AJ8XSA",), 736, (-896, -320), "y")
+# The street beyond the gate, never reached: since task other-one (2026-12-20; PLAN.md, "The other one in the town") the
+# town's High Street as MAP30 NOW has it at this spot (MAP08's (x, y) is the town's (x + 1312, y - 816): the gate is the
+# store's arcade's in its west front, tools/map_secondfix_town.OTHER_GATE): 352 wide to its east front at x 1088, the
+# pavements 80 wide and 8 up on their kerbs, the carriageway between (map_secondfix.CW), the town's lamps where they
+# stand (map_secondfix.STREET_LAMPS: the one before the gate lights the marine who stops there, otherone.zs OtherOne08),
+# and on the west side south of the arcade a lane going west into the dark (where the town has THE ARCADE's mouth), by
+# which the marine goes. North of y -288 the east side keeps its old front at x 928 (the rooms behind it at x 992..).
+# Its first version (to 2026-12-20): 192 wide to x 928, pavements 32 wide 6 up.
+STREET8 = (736, -1600, 1088, -288)
+STREET8_N = (736, -288, 928, -48)
+STREET8_LAMPS = ((760, -64), (760, -544), (760, -1024), (760, -1504), (1064, -304), (1064, -944), (1064, -1264))
+LANE8 = (560, -848, 736, -720)
+KERB8, SLABS8, ROAD8 = ("AJ28DKB", "AJJ1PV", "AJJ1AS") if LOOK else ("AJTRIM", ARCF, "AJ8XR")
+EAST8 = dict(wall="AJ9XS") if LOOK else {}               # the east side's houses (map_secondfix.HOUSES_E)
+
+
+def street8(box):
+    bands = ((-1600, -1100, 95), (-1100, -800, 115), (-800, -48, 135))                 # darker with distance
+    lit = [((x - d, y - d, x + d, y + d), dict(light=lt + up)) for y1, y2, lt in bands
+           for d, up in ((96, 20), (56, 40)) for x, y in STREET8_LAMPS if y1 <= y < y2]
+    fit(box, [((x1, max(y1, box[1]), x2, min(y2, box[3])), dict(light=lt)) for y1, y2, lt in bands
+              for x1, x2 in ((box[0], box[2]),) if y1 < box[3] and y2 > box[1]]
+        + [((736, box[1], 816, box[3]), dict(floor=8, ftex=SLABS8, side=KERB8)),            # the pavements
+           ((1008, box[1], 1088, box[3]), dict(floor=8, ftex=SLABS8, side=KERB8, **EAST8))] + lit,
+        floor=0, ceil=512, light=NIGHT - 15, ftex=ROAD8, ctex="F_SKY1", wall=STREET or "AJBRICK")
+
+
+street8(STREET8)
+street8(STREET8_N)
+m.line((928, -288), (1088, -288), mid=EAST8.get("wall", STREET or "AJBRICK"))
+# the lane: dark, its far end lost (a front at its end, unlit)
+m.cut((736, LANE8[1]), (736, LANE8[3]))
+m.sector(rect(*LANE8[:2], LANE8[0] + 64, LANE8[3]), floor=8, ceil=512, light=40, wall=STREET or "AJBRICK", ftex=SLABS8, ctex="F_SKY1")
+m.sector(rect(LANE8[0] + 64, LANE8[1], LANE8[2], LANE8[3]), floor=8, ceil=512, light=72, wall=STREET or "AJBRICK",
+         ftex=SLABS8, ctex="F_SKY1")
+pieces(("AJ9XSA" if LOOK else "AJ8XSA",), 1088, (-1216, -960, -704, -448), "y")      # the east side's lit windows
+pieces(("AJ8XSA",), 928, (-192,), "y")
+pieces(("AJ8XSA",), 736, (-960, -320), "y")
 # the kiosk (secret), seen through bars: shoot its bell
 m.sector(rect(-976, -688, -720, -496), ceil=112, light=170, color=ROSE, wall=KIOSKW, special=1024)
 bolted((-704, -672), (-704, -608), (-1, 0), 0, KIOSK, "XT", "XN")
@@ -680,7 +711,7 @@ def things(kind, *spots, angle=0, **k):
 
 # the arcade: lamps and nobody; and the street's
 things(LAMP, (-96, -480), (96, -480), (-600, -480), (600, -480), (-600, -672), (600, -672))
-things(LAMP, (756, -700), (908, -400), (756, -1040), (908, -1300))
+things(LAMP, *STREET8_LAMPS)
 for kind, spots in LAMPS.items():                                         # indoors: every lamp, and its pool of light
     things(kind, *spots)
 # what stands about (gfx_things.py): pictures, and in nobody's way

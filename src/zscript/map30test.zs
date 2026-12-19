@@ -270,7 +270,7 @@ class Map30Test : EventHandler
 			stepTic = 1;
 			// the companies (task map30-company) out at once, but in modes 1 and 12..18, theirs
 			mc = Map30Company.Get();
-			if (mc && mode != 1 && (mode < 12 || mode > 18)) mc.TakeOut();
+			if (mc && mode != 1 && mode != 45 && (mode < 12 || mode > 18)) mc.TakeOut();     // (45: the archway's, otherone.zs)
 			// the places' company (task map30-places, stage 3) with them, but in modes 1, 12..18 and its own, 26..29
 			if (mode != 1 && (mode < 12 || mode > 18) && (mode < 26 || mode > 30)) PlacesOut();
 		}
@@ -315,6 +315,8 @@ class Map30Test : EventHandler
 		else if (mode == 41 && tic == 2 && lt) lt.TakeOver(21);     // the end's views (looptest.zs mode 21)
 		else if (mode == 42) BoardViews(mo);
 		else if (mode == 43) BarrowViews(mo);
+		else if (mode == 44) OtherViews(mo);      // the store's arcade's gate (task other-one; otherone.zs)
+		else if (mode == 45) OtherScene(mo);      // ... the marine behind it and the archway's company
 		Drive(mo);
 	}
 
@@ -4026,6 +4028,88 @@ class Map30Test : EventHandler
 		int i = 5 * v, t = BOARD_VIEWS[i + 4];
 		LeftView(mo, v, BOARD_VIEWS[i], BOARD_VIEWS[i + 1], BOARD_VIEWS[i + 2], BOARD_VIEWS[i + 3], t, "boardview");
 	}
+	// mode 44 (task other-one): the store's arcade's gate in the High Street's west front (y -1456..-1328) and MAP08's
+	// arcade behind its bars NOW (tools/other30.py), the marine before the store's door; the board doors THEN, BEFORE,
+	// AFTER (x, y, angle, pitch, time)
+	static const double OTHER_VIEWS[] = {
+		2230, -1400, 182, 0, 0,     //  0 NOW straight on from the carriageway: the marine at the far end
+		2300, -1420, 182, 0, 0,     //  1 from the east kerb
+		2080, -1392, 180, 0, 0,     //  2 close to the bars
+		2300, -1000, 237, 0, 0,     //  3 from up the street, at a flat angle
+		2300, -1800, 122, 0, 0,     //  4 from down the street
+		2230, -300, 262, 0, 0,      //  5 from the square's side, far
+		2120, -1200, 249, 0, 0,     //  6 close, at a flat angle from the north
+		2070, -1392, 180, -25, 0,   //  7 close, looking up through the bars: the glass roof
+		2230, -1400, 182, 0, 1,     //  8 THEN straight on: the board doors
+		2230, -1400, 182, 0, 2,     //  9 BEFORE
+		2230, -1400, 182, 0, 3,     // 10 AFTER
+		2120, -1250, 240, 0, 1      // 11 THEN close, at a slant
+	};
+	void OtherViews(Actor mo)
+	{
+		if (T() % 70 != 35) return;
+		int v = T() / 70, n = OTHER_VIEWS.Size() / 5;
+		if (v >= n) { Done(); return; }
+		int i = 5 * v;
+		int t = OTHER_VIEWS[i + 4];
+		LeftView(mo, v, OTHER_VIEWS[i], OTHER_VIEWS[i + 1], OTHER_VIEWS[i + 2], OTHER_VIEWS[i + 3], t, "otherview");
+	}
+	// mode 45 (task other-one): in the High Street NOW before the gate, looking at the marine through the bars. While the
+	// archway's company stands he only looks about; the company killed, the scene runs: he turns, they look, he goes in
+	// at the store's door, it shuts, he is gone. The gate lets no one and no shot by. Shots every 35 tics from tic 140
+	// (tools/smoke_MAP30_45.cfg).
+	void OtherScene(Actor mo)
+	{
+		let o = OtherOne30.Get();
+		int t = T();
+		if (!o) { if (t == 5) { Check("otherHandler", false); Done(); } return; }
+		if (t == 4)
+		{
+			Pose(mo, 2100, -1392, 180, 0);
+			Check("otherGateBlocksWalk", !mo.CheckMove((1990, -1392)) && !mo.CheckMove((2000, -1420)));
+			FLineTraceData d;
+			mo.LineTrace(180, 200, 0, TRF_THRUACTORS, 32, data: d);
+			Check("otherGateStopsShots", d.HitType == TRACE_HitWall && d.HitLocation.x >= 2008,
+				String.Format("hit %d at %.0f", d.HitType, d.HitLocation.x));
+		}
+		if (t >= 6 && o.fig)
+		{
+			Vector2 s = o.Seen(o.fig.pos.xy);
+			Vector2 e = (2230, -1400);
+			Pose(mo, e.x, e.y, VectorAngle(s.x - e.x, s.y - e.y), 0);
+		}
+		if (t == 10)
+			Check("otherFigureStands", o.fig != null && o.step == 1, String.Format("step %d", o.step));
+		if (t == 12)
+			Check("otherArchFound", o.arch.Size() >= 6 && o.ArchLeft() >= 6, String.Format("%d found, %d alive", o.arch.Size(), o.ArchLeft()));
+		if (t == 100) Check("otherSeenThroughGate", o.Sees(mo));
+		if (t == 140)
+		{
+			Check("otherWaitsForCompany", o.step == 1 && o.looked == 0, String.Format("step %d looked %d", o.step, o.looked));
+			for (int i = 0; i < o.arch.Size(); i++)
+				if (o.arch[i] && o.arch[i].health > 0) o.arch[i].DamageMobj(null, null, 100000, "None", DMG_FORCED);
+			Info(String.Format("other: the archway's company killed, %d left", o.ArchLeft()));
+		}
+		if (t > 140 && o.step >= 2 && !sceneAt) { sceneAt = t; Info(String.Format("other: the scene begins at tic %d", t)); }
+		if (t == 230) Check("otherSceneBegins", sceneAt > 0 && sceneAt <= 140 + 50, String.Format("at %d", sceneAt));
+		if (t > 140 && o.step == 3 && !faceAt) faceAt = t;
+		if (t > 140 && o.step == 6 && !doorAt)
+		{
+			doorAt = t;
+			Info(String.Format("other: the door opens at tic %d (they looked from %d)", t, faceAt));
+		}
+		if (t == 600)
+		{
+			Check("otherLookedAtEachOther", faceAt > 0 && doorAt - faceAt >= 70, String.Format("%d..%d", faceAt, doorAt));
+			Check("otherGone", o.step == 9 && !o.fig, String.Format("step %d", o.step));
+			let si = level.CreateSectorTagIterator(OtherOne30.DOOR_TAG);
+			int sn = si.Next();
+			bool shut = sn >= 0 && level.sectors[sn].ceilingplane.ZAtPoint(level.sectors[sn].centerspot) <= level.sectors[sn].floorplane.ZAtPoint(level.sectors[sn].centerspot) + 1;
+			Check("otherDoorShut", shut, String.Format("sector %d", sn));
+			Done();
+		}
+	}
+	int sceneAt, faceAt, doorAt;
 	void BarrowViews(Actor mo)
 	{
 		if (T() % 70 != 35) return;
