@@ -38,7 +38,7 @@ after=True, after_open=True); NOW's band is centred on `at`, AFTER's lies 8192 s
   breach(m, dx, dy)    (old_hall's) the gallery's west bay torn out: a squeeze 48 wide (ajarmap.squeeze: empty hands,
                        no monster) through the 16 of the hall's west wall at the gallery's floor (160), its mouth on
                        the street's side at x dx - 16, its line on the gallery's side BREACH, its sector BREACH_TAG
-                       (Doom's stone: loop.zs brings its ceiling down once he is on the gallery). The street (a
+                       (Doom's stone: loop.zs brings its floor up once he is on the gallery). The street (a
                        landing at 160 against the mouth) is the map's.
   old_cell(m, dx, dy)  AFTER: MAP01's cell with (dx, dy) as its MAP01 (0, 0), frame 111 in its north wall, RED hung
                        in it from the start: open onto 261. Its spot NOW must have no frame (RED hung there would have
@@ -82,6 +82,8 @@ RISE = 64                   # the capsule's floor over the watched cell's (MAP31
 GLASS_OFF = 224             # the capsule's glass (its outer face) south of the watched cell's open south side
 GLASS_W = 160               # the pane's width
 DARK, DARK_F = "BLAKWAL1", "CEIL4_1"    # the darkness round the watched cell: Doom II's black wall, its darkest flat
+TIME_TRIM = ("AJYTT3", "AJYTT3")        # the time doors' dark surround in MAP31's look (map_secret1: tx("TT")), the
+                                        # capsule's door's and the night room's west end's (task map30-end)
 NIGHT_ROOM = 320            # the end's night room: a row of NIGHT_ROOMS rooms of way_home's length, NIGHT_STEP apart, as the
 NIGHT_STEP = NIGHT_ROOM + 2 * ajarmap.DEPTH     # way out that opens onto itself shows them (night(); until 2026-12-16 one
 NIGHT_ROOMS = 19            # room 6400 long, 1600 until 2026-12-13, Vadim: "can we make it even longer?")
@@ -114,14 +116,16 @@ def true_map01(m):
 def breach(m, dx, dy):
     """The breach in the gallery's west bay (MAP01's x 0, y 704..768 at 160), MAP01's (0, 0) at (dx, dy): a squeeze 48
     wide through the 16 of wall, its mouth on the street's side. Doom's stone inside; on the gallery's side the hall's
-    own wall over it (loop.zs shows Doom's stone there when the wall comes down)."""
+    own wall over it. Both its lines have Doom's stone for their lower: unseen while its floor is the gallery's, it is
+    what fills the hole when loop.zs brings the floor up to the ceiling (the wall come down: 48 by 64 of stone, from
+    either side, the gallery's wall over it unbroken)."""
     y1, y2 = dy + GALLERY_BAY[0], dy + GALLERY_BAY[1]
     a, b, c, d = (dx - 16, y1), (dx - 16, y2), (dx, y1), (dx, y2)
     i = len(m.sectors)
     ajarmap.squeeze(m, b, a, (1, 0), 160)
     m.sectors[i].update(wall=STONE, side=STONE, ftex=STONE_F, ctex=STONE_F, id=BREACH_TAG)
     m.line(a, b, upper=STONE, lower=STONE)                          # the safe deposit's front over and under it
-    m.line(c, d, id=BREACH, upper=f"AJHS{H1.HALL}", dontpegtop=True)    # the gallery's wall over it, its bands in line
+    m.line(c, d, id=BREACH, upper=f"AJHS{H1.HALL}", lower=STONE, dontpegtop=True)    # the gallery's wall over it, its bands in line
 
 
 def old_hall(m, dx, dy):
@@ -158,8 +162,10 @@ FLAGS, RUNNER, RUNNER_Y = "AJ30HG", "AJ30HR", "AJ30HQ"
 OLD_CEIL, DEAD_STRIP = "AJ30HC", "AJ30HL"
 RUBBLE, RUBBLE_SIDE, CHUNK_SIDE = "AJ30HU", "AJ30HV", "AJ30HB"
 ALIGNED = {OLD_W: 512, OLD_S: 512, OLD_F: 512, DOOM_WALL: 128, "AJ30HE": 128}  # laid by place (ruin's line hook)
-LIGHT = dict(hall=136, gallery=144, gallery_east=124, near=148, ring=164, hole=190, east=132, ledge=136,
-             ledge_near=156, heap=152)
+# (the north-east corner, the gallery's broken end and the heap: east, heap and gallery_east 20 up since task map30-end,
+# from 132, 152 and 124: it read poorly from the hall's floor; light through the roof broken over the gallery's end)
+LIGHT = dict(hall=136, gallery=144, gallery_east=144, near=148, ring=164, hole=190, east=152, ledge=136,
+             ledge_near=156, heap=172)
 # the hole in the roof: its west edge in the hall (from the south wall), its north edge in the hall to the pit's west
 # edge; in the pit its north edge is the terraces' line P[4]; on the ledge from P[4]'s end back to the south wall
 HOLE_W = [(656, 0), (650, 64), (628, 132), (642, 196), (622, 252)]
@@ -190,6 +196,21 @@ WALL_TOP = wall_top()
 # the mound: the crest's north edge P0, the terraces' heights (T1..T9) under it, the pit's floor -192
 CREST_N = [(768, 138), (806, 152), (842, 128), (888, 146), (930, 124), (978, 144), (1024, 134)]
 TERRACES = [-4, -26, -44, -68, -88, -110, -128, -152, -172]
+# The terraces broken into lanes along the climb (task map30-end; Vadim's note of the first version: "the mound from the
+# pit's floor reads as nine regular steps"), as tools/ruin30.py breaks the theatre's mound: in each terrace the way
+# (MOUND_WAY: x from, x to) at the terrace's own height, every rise on it 18 to 24 and every tread of it 64 wide and
+# more where it meets the next (a demon is 60: the flood climbs it), the way wandering a little from terrace to
+# terrace; west and east of it pieces of rubble higher or lower (MOUND_WEST: the cuts west of the way and each piece's
+# rise over the terrace, west to east; MOUND_EAST: the strip east of the way), none more than 24 from the piece beside
+# it in its terrace, so that each is walked off onto the way; north to south they step by 2 to 48, so that the lanes do
+# not line up into a stair. Blocks of fallen wall off the way (B2, B3 as before, and B4 on T8 against the pit's west
+# wall).
+MOUND_WAY = [(904, 1004), (912, 1008), (936, 1024), (920, 1000), (908, 996), (900, 1004), (916, 1010), (906, 998),
+             (896, 1006)]
+MOUND_WEST = [((832,), (6, 12)), ((820,), (-8, 10)), ((826,), (12, -6)), ((856,), (-6, 8)), ((844,), (14, -4)),
+              ((), (10,)), ((848,), (-8, 12)), ((830,), (16, 4)), ((860,), (8, -6))]
+MOUND_EAST = [-6, 8, None, 12, -6, 6, -4, 10, -8]     # (None: the way to the pit's east wall)
+B4X = (768, 812)            # the block on T8 against the pit's west wall, 36 over the terrace
 # the gallery's broken east end: its edge from the face (y 640) back to the north wall's ledge
 GALLERY_EDGE = [(624, 640), (646, 676), (668, 700), (700, 744), (720, 778), (768, 778)]
 
@@ -261,11 +282,13 @@ def ruin(m, dx, dy, first):
                  thick south of y 0, each piece's top its floor and its sky its ceiling, so that the sky shows over it).
       the mound  its rubble across the pit's south end: the crest (C1 +16, C2 +20, C3 +12) from the south wall to
                  CREST_N, a spill of +8 onto the hall's floor and onto the ledge, then nine terraces (TERRACES) north
-                 down to the pit's floor at about y 456: every rise 16 to 24, every tread 33 deep at least, all of them
-                 the pit's width; a way up from the pit to the hall and to the ledge, and across from the hall to the
-                 ledge. Three blocks of fallen wall on it (AJ30HB on their sides): B1 against the south wall on the crest
-                 (56 high), B2 on T6 west of the middle (40, 68 from the west wall), B3 on T3 in the middle (48);
-                 each leaves the terrace 88 wide or more beside it.
+                 down to the pit's floor at about y 456, each broken into lanes (MOUND_WAY, MOUND_WEST, MOUND_EAST,
+                 mound_pieces: since task map30-end): the way at the terrace's height, every rise on it 18 to 24,
+                 every tread 33 deep at least and 80 wide and more, meeting the next over 64 and more; rubble beside it
+                 up to 16 higher or 8 lower; a way up from the pit to the hall and to the ledge, and across from the
+                 hall to the ledge. Four blocks of fallen wall on it (AJ30HB on their sides): B1 against the south wall
+                 on the crest (56 high), B2 on T6 west of the middle (40, 68 from the west wall), B3 on T3 in the middle
+                 (48), B4 on T8 against the west wall (36); none on the way.
       the gallery's east end broken away along GALLERY_EDGE (a ledge of 54 and more left along the north wall);
                  its pieces lie below against the north-east corner, a heap of three tiers, +16, +40, +64 (its top 48
                  wide and more, lit 152, its sides SP_ROCK1 like the mound's): from its top to the gallery is 96.
@@ -313,6 +336,14 @@ def ruin(m, dx, dy, first):
     for k in (2, 3):
         for x in B3X:
             P[k] = insert_at(P[k], x)
+    for k in (7, 8):
+        P[k] = insert_at(P[k], B4X[1])
+    # ... and the lanes theirs
+    for k in range(1, 10):
+        for x in MOUND_WAY[k - 1] + MOUND_WEST[k - 1][0]:
+            P[k - 1] = insert_at(P[k - 1], x)
+            P[k] = insert_at(P[k], x)
+    mound = mound_pieces(B2X, B3X)
     polys = []
 
     def S(poly, floor=0, ceil=336, light=LIGHT["hall"], wall=OLD_W, ftex=FLAGS, ctex=OLD_CEIL, side="AJPW1", **k):
@@ -369,9 +400,10 @@ def ruin(m, dx, dy, first):
     c12 = [(842, 128), (826, 40), (846, 0)]
     c23 = [(930, 124), (912, 60), (924, 0)]
     B1 = [(968, 0), (960, 38), (984, 70), (1012, 60), (1016, 0)]
-    S([(768, 0), (768, 138), (806, 152)] + c12, floor=16, **sky, **rock)
-    S(c12[::-1] + [(888, 146)] + c23, floor=20, **sky, **rock)
-    S(c23[::-1] + [(978, 144), (1024, 134), (1024, 0)] + B1[::-1], floor=12, **sky, **rock)
+    # (the crest's north edge is P[0], CREST_N with the first terrace's lanes' corners in it)
+    S([(768, 0)] + [p for p in P[0] if p[0] < 842] + c12, floor=16, **sky, **rock)
+    S(c12[::-1] + [p for p in P[0] if 842 < p[0] < 930] + c23, floor=20, **sky, **rock)
+    S(c23[::-1] + [p for p in P[0] if p[0] > 930] + [(1024, 0)] + B1[::-1], floor=12, **sky, **rock)
     S(B1, floor=68, **sky, **chunk)
     for k, h in enumerate(TERRACES, 1):
         south, north = P[k - 1], P[k]
@@ -379,13 +411,8 @@ def ruin(m, dx, dy, first):
         lit = dict(sky) if under else dict(ceil=352, ctex=DOOM_CEIL, light=(168, 150, 136, 124, 124)[k - 5])
         if k == 5:
             lit["wall"] = ROOF                                   # the roof's broken edge, seen from under the hole
-        pieces = [(768, 1024, h, rock)]
-        if k == 6:
-            pieces = [(768, B2X[0], h, rock), (B2X[0], B2X[1], h + 40, chunk), (B2X[1], 1024, h, rock)]
-        if k == 3:
-            pieces = [(768, B3X[0], h, rock), (B3X[0], B3X[1], h + 48, chunk), (B3X[1], 1024, h, rock)]
-        for x1, x2, fl, tex in pieces:
-            S(between(south, north, x1, x2), floor=fl, **dict(dict(doom, **lit), **tex))
+        for x1, x2, rise, block in mound[k - 1]:
+            S(between(south, north, x1, x2), floor=h + rise, **dict(dict(doom, **lit), **(chunk if block else rock)))
     S([P[9][0]] + P[9][1:] + [(1024, 640), (768, 640)], floor=-192, ceil=352, light=120, ftex="AJPG1", ctex=DOOM_CEIL,
       wall="AJ30HE", raw=dict(lightfloor=96, lightfloorabsolute=True))
     # --- the ledge -------------------------------------------------------------------------------------------------
@@ -455,6 +482,43 @@ def ruin(m, dx, dy, first):
                     if u % w:
                         sd["offsetx_" + part] = float(u % w)
     m.line_hook = hook
+
+
+def mound_pieces(B2X, B3X):
+    """Each terrace's pieces west to east, (x from, x to, rise over the terrace, a block of wall or not), and the checks:
+    the way's every tread meets the next over 64 and more, no rise on it over 24 (the pit's floor -192 to T9, T9 up to
+    T1); every piece not a block is within 24 of the piece beside it in its terrace; the pieces cover the pit's width."""
+    blocks = {3: (B3X, 48), 6: (B2X, 40), 8: (B4X, 36)}
+    out = []
+    for k in range(1, 10):
+        (w1, w2), (cuts, rises), east = MOUND_WAY[k - 1], MOUND_WEST[k - 1], MOUND_EAST[k - 1]
+        edges = [768] + list(cuts) + [w1]
+        west = [(a, b, r, False) for a, b, r in zip(edges, edges[1:], rises)]
+        if k in blocks:
+            (b1, b2), up = blocks[k]
+            cut = []
+            for a, b, r, _ in west:
+                if b <= b1 or a >= b2:
+                    cut.append((a, b, r, False))
+                    continue
+                if a < b1:
+                    cut.append((a, b1, r, False))
+                if b > b2:
+                    cut.append((b2, b, r, False))
+            west = sorted(cut + [(b1, b2, up, True)])
+        row = west + [(w1, w2, 0, False)] + ([(w2, 1024, east, False)] if east is not None else [])
+        assert row[0][0] == 768 and row[-1][1] == 1024 and all(a[1] == b[0] and a[0] < a[1] for a, b in zip(row, row[1:])), (k, row)
+        for a, b in zip(row, row[1:]):
+            assert a[3] or b[3] or abs(a[2] - b[2]) <= 24, ("the mound: a step over 24 along terrace", k, a, b)
+        out.append(row)
+    floors = [-192] + TERRACES[::-1]
+    assert all(0 < hi - lo <= 24 for lo, hi in zip(floors, floors[1:])), floors
+    for (a1, a2), (b1, b2) in zip(MOUND_WAY, MOUND_WAY[1:]):
+        assert min(a2, b2) - max(a1, b1) >= 64, ("the mound's way narrower than 64", (a1, a2), (b1, b2))
+    for k, (w1, w2) in enumerate(MOUND_WAY, 1):
+        b = blocks.get(k)
+        assert w2 - w1 >= 80 and (not b or b[0][1] <= w1 or b[0][0] >= w2), ("the mound's way", k, w1, w2)
+    return out
 
 
 def check_tiling(polys, area):
@@ -590,9 +654,10 @@ def watched(m, dx, dy):
     ajartime.glass(m, gb, ga, (0, -1), RISE, trim=("AJYGT3", "AJYGT3"))
     m.line(ga, gb, upper=DARK, lower=DARK)
     m.line(ia, ib, upper="AJYB3", lower="AJYB3", dontpegbottom=True, mid="AJYGL3", midboth=True)
-    # its door, in the middle of its south wall: the time door's look (ajartime.box_door)
+    # its door, in the middle of its south wall: the time door's look in MAP31's dark trim (ajartime.box_door as
+    # tools/map_secret1.py lays it in its look: TIME_TRIM)
     da, db = (cx + 32, box[1]), (cx - 32, box[1])
-    ajarmap.recess(m, da, db, (0, -1), RISE, CAPSULE_DOOR, NIGHT_WEST, far_colour=TIME)
+    ajarmap.recess(m, da, db, (0, -1), RISE, CAPSULE_DOOR, NIGHT_WEST, far_colour=TIME, trim=TIME_TRIM)
     m.line(da, db, upper="AJYB3", dontpegtop=True)
     return box
 
@@ -618,7 +683,7 @@ def night(m, x, y, rooms=NIGHT_ROOMS):
             m.sector([(a - 2 * ajarmap.DEPTH, lo), (a, lo), (a, hi), (a - 2 * ajarmap.DEPTH, hi)], floor=0,
                      ceil=ajarmap.DOOR_H, light=176, wall="AJXA", ftex="AJXAF", ctex="AJXAF")
     end = x + night_length(rooms)
-    ajarmap.recess(m, (x, lo), (x, hi), (-1, 0), 0, NIGHT_WEST, CAPSULE_DOOR, far_colour=TIME)
+    ajarmap.recess(m, (x, lo), (x, hi), (-1, 0), 0, NIGHT_WEST, CAPSULE_DOOR, far_colour=TIME, trim=TIME_TRIM)
     ajarmap.recess(m, (end, lo), (end, hi), (1, 0), 0, NIGHT_MOUTH, CELL_SOUTH, arch="far", trim=("AJXA", "AJXAF"))
 
 

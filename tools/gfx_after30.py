@@ -459,9 +459,11 @@ def burnt_pane(im, box, seed):
             put(im, x, y, c)
 
 
-def torn_hole(im, ps, seed, brick=True):
+def torn_hole(im, ps, seed, brick=True, drawn_ring=True):
     """(The screen's torn hole, as built in map30-after-look; the fronts' wounds: hole) A large hole through the picture (alpha 0) of the patches ps (a union), its broken edge of brick (or the
-    picture's own, darkened) in its shadow."""
+    picture's own, darkened) in its shadow. `drawn_ring` False (the screen's cloth, task map30-end: Vadim's note "the
+    picture house's torn screen keeps the drawn ring"): no band round it, only the cloth's own edge frayed here and
+    there (a pixel of it in its shadow), as cloth tears."""
     def sd(x, y):
         return min(p.sd(x, y) for p in ps)
 
@@ -477,6 +479,10 @@ def torn_hole(im, ps, seed, brick=True):
             d = sd(xx, y)
             if d < 0:
                 im.px[y * im.w + x] = [0, 0, 0, 0]
+                continue
+            if not drawn_ring:
+                if d < 1.5 and im.px[y * im.w + x][3] and h32(xx, y, seed + 13) < 0.55:     # the frayed edge
+                    put(im, x, y, shade(get(im, x, y), 0.6))
                 continue
             rg = ring(xx, y)
             if d < rg and im.px[y * im.w + x][3]:          # the broken edge: brick, pale with the dust of its fall
@@ -745,7 +751,7 @@ def torn_screen(base, seed):
     ps = [G.Patch(im.w * 0.34, im.h * 0.42, im.w * 0.16, im.h * 0.32, seed + 50, im.w),
           G.Patch(im.w * 0.42, im.h * 0.62, im.w * 0.1, im.h * 0.22, seed + 51, im.w),
           G.Patch(im.w * 0.78, im.h * 0.3, im.w * 0.07, im.h * 0.2, seed + 52, im.w)]
-    torn_hole(im, ps, seed + 60, brick=False)
+    torn_hole(im, ps, seed + 60, brick=False, drawn_ring=False)
     for k in range(3):                            # long rents, hanging open a little
         x0 = rnd.uniform(im.w * 0.1, im.w * 0.9)
         y = 0
@@ -897,10 +903,10 @@ def make1(out, tex):
     """Look 1's pictures (after30.NAMES1)."""
     for k, n in enumerate(sorted(n for n in A.KIND if n not in A.KIND_LATER and n not in A.KIND_SQUARE
                                  and n not in A.KIND_BENCH and n not in A.KIND_DEPOT and n not in A.KIND_STAIR
-                                 and n not in A.KIND_POST)
+                                 and n not in A.KIND_POST and n not in A.KIND_RAIL)
                           + sorted(list(A.KIND_LATER) + list(A.KIND_LATER_GONE)) + sorted(A.KIND_SQUARE)
                           + sorted(list(A.KIND_BENCH) + list(A.KIND_BENCH_GONE)) + sorted(A.KIND_DEPOT)
-                          + sorted(A.KIND_STAIR) + sorted(A.KIND_POST)):
+                          + sorted(A.KIND_STAIR) + sorted(A.KIND_POST) + sorted(A.KIND_RAIL)):
         if n in A.KIND_LATER_GONE or n in A.KIND_BENCH_GONE:
             continue                    # (its place kept: the seeds after it as they were)
         base = picture(out, n)
