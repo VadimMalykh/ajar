@@ -67143,7 +67143,12 @@ pkgdiff: only MAP08, MAP29, MAP30, mapinfo, zscript, otherone.zs, AJ30GB, AJ30AO
   at 300, never comes after the door, taken out after the door): 12 checks, 0 failed.
 - portalcheck --shown, MAP29 and MAP30: identical to main's (portal 3460 lists THE ARCADE's mouth by its own end
   without --shown: floor and ceiling outside the opening).
-- Existing walks: see the lines below.
+- Existing tests on the same package (800 by 600, GLES): MAP08 mode 1 closingTime 53 checks, 0 failed; mode 2 the 81
+  views, done; mode 3 fittingShop 35, 0 failed. MAP30 mode 1 34, 0 failed; mode 2 walk 69 and map30 40, 0 failed;
+  mode 21 25, 0 failed. MAP29 mode 1 map29Played 49, 0 failed; mode 2 map29Ways 24, 0 failed.
+- Test modes taken in map30test.zs: 44 (views) and 45 (the scene; it keeps the companies, as 1 and 12..18 do);
+  tools/smoke_MAP30_44.cfg, _45.cfg; MAP08's mode 4 (ajar.zs lets it by; otherone.zs OtherOne08Test,
+  tools/smoke_MAP08_4.cfg).
 
 **Left out or different from the design**: the marine is the player's sprite and holds the rifle (PLAY A: "empty
 hands" read as no door carried); from MAP30's street he is seen only from a narrow band straight before the gate (at
