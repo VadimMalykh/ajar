@@ -10,17 +10,17 @@ NOW, THEN and AFTER are not touched. NOW's coordinates throughout (BEFORE is y +
   the gate      x 2400..2416, y -2624..-2496 (128): pavement under it, a wire-mesh gate of two leaves (AJ30KG, masked,
                 blocking: nobody passes; shots and sight pass as through the yard's gate) on the street's line.
   the board     on the hoarding north of the gate, y -2432..-2304 (AJ30KP, the piece's lower texture): SAFE DEPOSIT /
-                HIGH STREET, MAP01's plan pinned on it, BUILT FOR THE INSTITUTE.
+                HIGH STREET, MAP01's plan pinned on it, TO OPEN NEXT SPRING.
   the site      x 2416..3200, y -2944..-2048, dug to -32 (clay, AJ30KE) under the street's sky, never entered. Its
                 edges: north and south the flanks of the houses beside it to the sky (AJ30KF) as far as x 2656 (their
                 depth), then their garden walls (MAP04's yard wall, AJ4G1, 192 high: strips 8 deep at 160 under a sky
                 at 168, so that the sky is seen over them); east the backs of the houses beyond (AJ30KB) at x 3200.
                 Behind the gate the trodden spoil steps down to the ground (-8, -20); spoil heaps along the north
                 flank and the south garden wall.
-  the cell      MAP01's (tools/map_hinges1.CELL, 256 by 256) square to the gate: inside x 2528..2784, y -2688..-2432,
+  the cell      MAP01's (tools/map_hinges1.CELL, 256 by 256) square to the gate: inside x 2528..2784, y -2656..-2400,
                 its floor MAP01's (AJFLOOR) at -24, its walls 16 thick of MAP01's brick (AJBRICK) half built in
                 courses 48 to 96 high (corners 96, racked back), their tops AJ30KT; in the west wall, facing the
-                gate, RED's frame at MAP01's size and place (the middle of the wall: its mouth y -2592..-2528, 64 wide,
+                gate, RED's frame at MAP01's size and place (the middle of the wall: its mouth y -2560..-2496, 64 wide,
                 96 high): two jambs of MAP01's frame trim (AJTRIM) 8 wide, 104 high, the head a 3D floor 96..104 over
                 the mouth (HEAD_TAG); the mouth open, its floor MAP01's recess floor (AJTRIMF). No door, no ceiling.
   the hall      MAP01's hall's first courses east of the cell: walls 16 thick, 16 and 24 high (AJBRICK), x 2864..3136,
@@ -50,29 +50,31 @@ GARDEN, GARDEN_TOP, GARDEN_SKY = "AJ4G1", 160, 168      # MAP04's yard wall, 192
 FLANK_END = 2656                        # the houses beside the site: their depth from the street (x 2400..2656)
 SKY = 512
 
-CELL_IN = (2528, -2688, 2784, -2432)    # 256 by 256 (map_hinges1.CELL), its middle y -2560 = the gate's
-CELL_OUT = (2512, -2704, 2800, -2416)
-MOUTH = (-2592, -2528)                  # RED's frame: the middle 64 of the west wall (MAP01's 96..160 of its 256)
+CELL_IN = (2528, -2656, 2784, -2400)    # 256 by 256 (map_hinges1.CELL), its middle y -2528 = the gate's north leaf's
+# (the frame's mouth seen whole through that leaf's mesh, clear of the meeting stiles and the padlock at y -2560: a
+# cell on the gate's middle stood exactly behind them)
+CELL_OUT = (2512, -2672, 2800, -2384)
+MOUTH = (-2560, -2496)                  # RED's frame: the middle 64 of the west wall (MAP01's 96..160 of its 256)
 JAMB_H, DOOR_H = 104, 96
 # the cell's walls, (box, height over the cell's floor): corners 96, racked back between, the west wall low beside
 # its jambs (so that the frame stands up from it); the jambs and the mouth below
 WALLS = [
     # west, facing the gate (x 2512..2528), south to north
-    ((2512, -2704, 2528, -2688), 96), ((2512, -2688, 2528, -2656), 80), ((2512, -2656, 2528, -2624), 64),
-    ((2512, -2624, 2528, -2600), 80),
-    ((2512, -2520, 2528, -2496), 64), ((2512, -2496, 2528, -2464), 48), ((2512, -2464, 2528, -2432), 80),
-    ((2512, -2432, 2528, -2416), 96),
+    ((2512, -2672, 2528, -2656), 96), ((2512, -2656, 2528, -2624), 80), ((2512, -2624, 2528, -2592), 64),
+    ((2512, -2592, 2528, -2568), 80),
+    ((2512, -2488, 2528, -2464), 64), ((2512, -2464, 2528, -2432), 48), ((2512, -2432, 2528, -2400), 80),
+    ((2512, -2400, 2528, -2384), 96),
     # south (y -2704..-2688), west to east
-    ((2528, -2704, 2576, -2688), 96), ((2576, -2704, 2640, -2688), 80), ((2640, -2704, 2704, -2688), 64),
-    ((2704, -2704, 2752, -2688), 80), ((2752, -2704, 2800, -2688), 96),
+    ((2528, -2672, 2576, -2656), 96), ((2576, -2672, 2640, -2656), 80), ((2640, -2672, 2704, -2656), 64),
+    ((2704, -2672, 2752, -2656), 80), ((2752, -2672, 2800, -2656), 96),
     # east (x 2784..2800), south to north
-    ((2784, -2688, 2800, -2640), 96), ((2784, -2640, 2800, -2576), 80), ((2784, -2576, 2800, -2512), 64),
-    ((2784, -2512, 2800, -2464), 80), ((2784, -2464, 2800, -2416), 96),
+    ((2784, -2656, 2800, -2608), 96), ((2784, -2608, 2800, -2544), 80), ((2784, -2544, 2800, -2480), 64),
+    ((2784, -2480, 2800, -2432), 80), ((2784, -2432, 2800, -2384), 96),
     # north (y -2432..-2416), west to east
-    ((2528, -2432, 2592, -2416), 80), ((2592, -2432, 2656, -2416), 64), ((2656, -2432, 2720, -2416), 48),
-    ((2720, -2432, 2784, -2416), 64),
+    ((2528, -2400, 2592, -2384), 80), ((2592, -2400, 2656, -2384), 64), ((2656, -2400, 2720, -2384), 48),
+    ((2720, -2400, 2784, -2384), 64),
 ]
-JAMBS = ((2512, -2600, 2528, -2592), (2512, -2528, 2528, -2520))
+JAMBS = ((2512, -2568, 2528, -2560), (2512, -2496, 2528, -2488))
 MOUTH_BOX = (2512, MOUTH[0], 2528, MOUTH[1])
 # the hall's first courses (box, height over the ground), the pit and the ledge at its south end
 HALL_OUT = (2864, -2880, 3136, -2112)
@@ -86,11 +88,11 @@ HALL_WALLS = [
 PIT = (2880, -2720, 3120, -2576)        # MAP01's pit across the hall (its 256 of 1280: here 144 of the hall's 736)
 PIT_FLOOR = -96
 # the builders' things
-POLES = [(x, -2368, x + 8, -2360) for x in (2552, 2648, 2744)]    # 48 off the cell's north face (y -2416)
+POLES = [(x, -2336, x + 8, -2328) for x in (2552, 2648, 2744)]    # 48 off the cell's north face (y -2384)
 POLE_TOP = 128
-SCAFFOLD = (2544, -2416, 2760, -2360)   # the boards from the wall to the poles' far side (a 3D floor 44..48)
-LEDGER = (2544, -2368, 2760, -2360)     # along the poles (a 3D floor 100..104)
-BRICKS = [((2576, -2744, 2624, -2704), 40), ((2624, -2736, 2672, -2704), 24)]     # against the cell's south wall
+SCAFFOLD = (2544, -2384, 2760, -2328)   # the boards from the wall to the poles' far side (a 3D floor 44..48)
+LEDGER = (2544, -2336, 2760, -2328)     # along the poles (a 3D floor 100..104)
+BRICKS = [((2576, -2712, 2624, -2672), 40), ((2624, -2704, 2672, -2672), 24)]     # against the cell's south wall
 SAND = [((2432, -2840, 2488, -2784), 6), ((2439, -2833, 2481, -2791), 13), ((2446, -2826, 2474, -2798), 20),
         ((2453, -2819, 2467, -2805), 26)]          # the builders' sand for the mortar, a heap by the hoarding
 LADDER_BOX = (2600, -2872, 2616, -2760)                 # lying (its flat's rails at x 2600 + 1..15)

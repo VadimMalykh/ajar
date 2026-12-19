@@ -3532,9 +3532,9 @@ class Map30Test : EventHandler
 	// --- the safe deposit a building site BEFORE (task map30-site; tools/site30.py): 37 its checks, 38 its views
 	// (smoke_MAP30_38.cfg; for GLES: EXTRA="+vid_preferbackend 2"). BEFORE the hoarding x 2400..2416, y -2944..-2048
 	// (top 144), the gate y -2624..-2496 (its line at x 2400: AJ30KG, blocking, masked), the board y -2432..-2304; the
-	// site dug to -32; the cell inside x 2528..2784, y -2688..-2432 (floor -24), its walls 16 thick round it, RED's
-	// frame in its west wall (jambs y -2600..-2592 and -2528..-2520 to 80, the mouth y -2592..-2528, its head a 3D
-	// floor 72..80). NOW, THEN and AFTER the front at x 2480 as main's.
+	// site dug to -32; the cell inside x 2528..2784, y -2656..-2400 (floor -24), its walls 16 thick round it, RED's
+	// frame in its west wall (jambs y -2568..-2560 and -2496..-2488 to 80, the mouth y -2560..-2496 behind the gate's
+	// north leaf y -2560..-2496, its head a 3D floor 72..80). NOW, THEN and AFTER the front at x 2480 as main's.
 	Line SiteLine(double x, double y, int t)
 	{
 		for (int i = 0; i < level.lines.Size(); i++)
@@ -3555,12 +3555,15 @@ class Map30Test : EventHandler
 	}
 	static const double SITE_FLOORS[] = {
 		2408, -2900, 144,   2408, -2700, 144,   2408, -2300, 144,   2408, -2100, 144,   // the hoarding
-		2408, -2560, 8,     2460, -2900, -32,   3000, -2400, -32,   2656, -2560, -24,   // the gate, the ground, the cell's floor
-		2520, -2696, 72,    2608, -2696, 56,    2792, -2600, 56,    2624, -2424, 40,    // the cell's four walls
-		2520, -2596, 80,    2520, -2524, 80,    2520, -2560, -24                        // the jambs, the mouth
+		2408, -2560, 8,     2460, -2900, -32,   3000, -2400, -32,   2656, -2528, -24,   // the gate, the ground, the cell's floor
+		2520, -2664, 72,    2608, -2664, 56,    2792, -2568, 56,    2624, -2392, 40,    // the cell's four walls
+		2520, -2564, 80,    2520, -2492, 80,    2520, -2528, -24                        // the jambs, the mouth
 	};
 	static const double SITE_FRONT_Y[] = { -2900, -2300, -2080 };
 	static const double SITE_PUSH_Y[] = { -2560, -2880, -2300, -2160 };
+	static const double SITE_LEAF_SEEN[] = {      // the jambs' inner edges (1 into the mouth) at 48 over the cell's floor; the floor behind
+		2520, -2559, 24,    2520, -2497, 24,    2600, -2528, -20
+	};
 	void SiteChecks(Actor mo)
 	{
 		let T_B = AjarThen.T_BEFORE;
@@ -3574,26 +3577,43 @@ class Map30Test : EventHandler
 				if (z != SITE_FLOORS[3 * i + 2]) bad = bad .. String.Format(" (%.0f, %.0f) %.0f not %.0f", x, y - Y(T_B), z, SITE_FLOORS[3 * i + 2]);
 			}
 			Check("siteHeights", bad == "", String.Format("%d places%s", n, bad));
-			Sector ms = SectorAt(2520, -2560 + Y(T_B));
+			Sector ms = SectorAt(2520, -2528 + Y(T_B));
 			string head = "none";
 			bool headOk = false;
 			if (ms.Get3DFloorCount() > 0)
 			{
 				F3DFloor ff = ms.Get3DFloor(0);
-				double lo = ff.bottom.ZatPoint((2520, -2560 + Y(T_B))), hi = ff.top.ZatPoint((2520, -2560 + Y(T_B)));
+				double lo = ff.bottom.ZatPoint((2520, -2528 + Y(T_B))), hi = ff.top.ZatPoint((2520, -2528 + Y(T_B)));
 				head = String.Format("%.0f..%.0f", lo, hi);
 				headOk = lo == 72 && hi == 80;
 			}
-			Check("siteFrameHead", headOk && CZ(2520, -2560 + Y(T_B)) == 512, "the head " .. head);
+			Check("siteFrameHead", headOk && CZ(2520, -2528 + Y(T_B)) == 512, "the head " .. head);
 			Line g = SiteLine(2400, -2560, T_B);
 			Check("siteGateLine", g && g.sidedef[1] && (g.flags & Line.ML_BLOCKING) && SideTex(g, Side.mid).IndexOf("AJ30KG") == 0
 				&& min(g.v1.p.y, g.v2.p.y) == -2624 + Y(T_B) && max(g.v1.p.y, g.v2.p.y) == -2496 + Y(T_B), SideTex(g, Side.mid));
 			Line b = SiteLine(2400, -2368, T_B);
 			Check("siteBoard", b && b.sidedef[1] && SideTex(b, Side.bottom).IndexOf("AJ30KP") >= 0, SideTex(b, Side.bottom));
 			// sight: from the pavement before the gate into the cell, through the gate and the frame; not through the hoarding
-			Actor spot = Actor.Spawn("MapSpot", (2700, -2560 + Y(T_B), -16));
-			Pose(mo, 2380, -2560 + Y(T_B), 0);
+			Actor spot = Actor.Spawn("MapSpot", (2700, -2528 + Y(T_B), -16));
+			Pose(mo, 2380, -2528 + Y(T_B), 0);
 			bool through = mo.CheckSight(spot, SF_IGNOREVISIBILITY);
+			// the frame through ONE leaf: from the pavement before the north leaf's middle (2380, -2528, the eye 41 over
+			// the pavement's 8), the lines to both jambs' inner edges at 48 over the cell's floor and to the cell's floor
+			// behind the mouth's middle cross the gate's line (x 2400) inside that leaf (y -2560..-2496), 12 or more from
+			// its stiles (the meeting stiles and the padlock at -2560, the hinge stile at -2496), and are not stopped
+			string leaf = "";
+			bool leafOk = true;
+			for (int i = 0; i < 3; i++)
+			{
+				double tx = SITE_LEAF_SEEN[3 * i], ty = SITE_LEAF_SEEN[3 * i + 1], tz = SITE_LEAF_SEEN[3 * i + 2];
+				double cy = -2528 + (2400 - 2380) / (tx - 2380) * (ty + 2528), cz = 49 + (2400 - 2380) / (tx - 2380) * (tz - 49);
+				spot.SetOrigin((tx, ty + Y(T_B), tz), false);
+				bool seen = mo.CheckSight(spot, SF_IGNOREVISIBILITY);
+				bool ok = seen && cy >= -2560 + 12 && cy <= -2496 - 12 && cz > 8 && cz < 152;
+				leafOk = leafOk && ok;
+				leaf = leaf .. String.Format("%s(%.0f, %.0f, %.0f) crosses at y %.1f z %.1f%s", i ? "; " : "", tx, ty, tz, cy, cz, seen ? "" : " NOT SEEN");
+			}
+			Check("siteFrameThroughOneLeaf", leafOk, leaf);
 			Pose(mo, 2380, -2800 + Y(T_B), 0);
 			spot.SetOrigin((2700, -2800 + Y(T_B), -16), false);
 			bool blind = !mo.CheckSight(spot, SF_IGNOREVISIBILITY);
@@ -3625,31 +3645,31 @@ class Map30Test : EventHandler
 	}
 	const SITE_MAIN_FRONTS = "NOW -2900 AJ29SF; NOW -2300 AJ29SF; NOW -2080 AJ29SF; THEN -2900 AJ29SF; THEN -2300 AJ29SF; THEN -2080 AJ29SF; AFTER -2900 BSTONE2; AFTER -2300 AJ30ASF; AFTER -2080 BSTONE2";	// (main's, read from its package of 67615fb)
 	static const double SITE_VIEWS[] = {
-		2176, -2560, 0, 0, 2,       //  0 BEFORE the frontage from the carriageway opposite
-		2072, -2560, 0, 0, 2,       //  1 from the west pavement opposite
+		2176, -2528, 0, 0, 2,       //  0 BEFORE the frontage from the carriageway opposite
+		2072, -2528, 0, 0, 2,       //  1 from the west pavement opposite
 		2090, -2120, 315, 0, 2,     //  2 from the west pavement north of it
 		2090, -2900, 45, 0, 2,      //  3 from the west pavement south of it
 		2370, -1960, 275, 0, 2,     //  4 from the east pavement at its north end, along the hoarding
 		2370, -2990, 85, 0, 2,      //  5 from the east pavement south of it, along the hoarding
 		2240, -1600, 290, 0, 2,     //  6 from far up the street
 		2240, -3100, 65, 0, 2,      //  7 from far down the street
-		2200, -2560, 0, 0, 2,       //  8 the gate from 200
-		2304, -2560, 0, 0, 2,       //  9 the gate from 96
-		2376, -2560, 0, 0, 2,       // 10 the gate close: the cell, its frame
-		2376, -2560, 0, 12, 2,      // 11 close, looking down: the cell's floor through the frame
-		2392, -2560, 50, 0, 2,      // 12 through the gate to the left (north-east)
-		2392, -2560, 310, 0, 2,     // 13 through the gate to the right (south-east)
+		2200, -2528, 0, 0, 2,       //  8 the gate from 200
+		2304, -2528, 0, 0, 2,       //  9 the gate from 96
+		2376, -2528, 0, 0, 2,       // 10 the gate close: the cell, its frame
+		2376, -2528, 0, 12, 2,      // 11 close, looking down: the cell's floor through the frame
+		2392, -2528, 50, 0, 2,      // 12 through the gate to the left (north-east)
+		2392, -2528, 310, 0, 2,     // 13 through the gate to the right (south-east)
 		2304, -2368, 0, 0, 2,       // 14 the board from 96
 		2352, -2368, 0, -8, 2,      // 15 the board close
 		2272, -2368, 0, 0, 2,       // 16 the board from 128
-		2176, -2560, 0, 0, 1,       // 17 THEN the same place from the carriageway (unchanged)
-		2304, -2560, 0, 0, 1,       // 18 THEN from 96
-		2176, -2560, 0, 0, 0,       // 19 NOW from the carriageway (unchanged)
+		2176, -2528, 0, 0, 1,       // 17 THEN the same place from the carriageway (unchanged)
+		2304, -2528, 0, 0, 1,       // 18 THEN from 96
+		2176, -2528, 0, 0, 0,       // 19 NOW from the carriageway (unchanged)
 		2440, -2900, 45, 0, 2,      // 20 (a camera inside the site, never stood on by him) from its south-west corner
 		2700, -2300, 240, 0, 2,     // 21 (inside) north of the cell: the scaffold, the frame's back
 		3150, -2200, 210, 0, 2,     // 22 (inside) from the north-east over the hall
-		2650, -2560, 180, 0, 2,     // 23 (inside) in the cell: the frame from inside, the gate beyond
-		2450, -2560, 0, 0, 2,       // 24 (inside) behind the gate: the cell square ahead
+		2650, -2528, 180, 0, 2,     // 23 (inside) in the cell: the frame from inside, the gate beyond
+		2450, -2528, 0, 0, 2,       // 24 (inside) behind the gate: the cell square ahead
 		3000, -2930, 110, 0, 2      // 25 (inside) from the south: the hall, the pit, the ledge
 	};
 	void SiteViews(Actor mo)

@@ -11,7 +11,8 @@
            bolted on, a painted board 112 by 72 (z 24..96, its middle 60): SAFE DEPOSIT / HIGH STREET, and pinned to it the drawing, MAP01's
            ground plan from MAP01's own boxes (tools/map_hinges1.py: the hall, the pit, the ledge, the gallery over the
            hall's north side, the cell; the frames as gaps in the walls), blueprint, the cell hatched in red; under it
-           BUILT FOR THE INSTITUTE.
+           TO OPEN NEXT SPRING (ten years before the Institute comes to the town: THEN's kiosk paper
+           says THE INSTITUTE: TOMORROW).
   AJ30KE   the dug ground: clay with stones and a few darker wet patches (a flat, and the same as a wall texture for the
            sides of the spoil).
   AJ30KS   the builders' sand by the hoarding (a flat, and the same as a wall texture for the heap's sides).
@@ -46,6 +47,7 @@ GAPS = [("N", CELL, 96, 160), ("W", HALL, 288, 352), ("S", HALL, 352, 416), ("N"
         ("E", LEDGE, 288, 352), ("W", GALLERY, 704, 768), ("N", GALLERY, 352, 416)]
 
 GLYPHS = dict(DIGITS)
+GLYPHS.setdefault("X", ("10001", "01010", "00100", "01010", "10001"))    # (NEXT: the game's font has none)
 
 
 def write(im, s, x, y, c, dot):
@@ -334,7 +336,7 @@ def board(fence):
         im.disc(px, py, 4, RED)
         im.disc(px - 1, py - 1, 1, (240, 150, 140))
     # the builder's line under the drawing
-    centred(im, "BUILT FOR THE INSTITUTE", cx, sy2 + 6, (40, 40, 40), 2)
+    centred(im, "TO OPEN NEXT SPRING", cx, sy2 + 6, (40, 40, 40), 2)       # (BEFORE: no Institute in the town yet)
     return im
 
 
