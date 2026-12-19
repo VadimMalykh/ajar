@@ -67216,3 +67216,12 @@ hands" read as no door carried); from MAP30's street he is seen only from a narr
 x 2230, y about -1456..-1295), the copy being where MAP08 has it; the street lamp (2072, -1360) of the shared plan
 stands before the gate's right half; MAP08's street's far south east (the town's safe deposit's porch, MAP08 y below
 -1232) is houses, not the deposit's front (seen only pressed to the bars at a flat angle).
+
+**The last round (2026-12-20, the session's; the package of `wt.sh pack` at be4df68, main's 05e2137 merged in).** Main
+had brought `loop.zs`, `looptest.zs`, `then.zs`, `ajarend.py`, `places30.py` and `ruin30.py` (the cloakroom's
+backpack, BLUE and YELLOW old). Repeated on the package: MAP08 mode 4 12/0; MAP30 mode 45 10/0, mode 1 34/0, mode 2
+69/0 and 40/0, mode 21 25/0, mode 44 to its end with the gate AFTER as before; MAP29 mode 1 49/0 (its summary line
+is `map29Played`); LOOP mode 19 29/0 and mode 1 70/0. The session's look at the pictures: both sights are a small
+figure at a distance, as designed; the town's bollard lamp at (2072, -1360) stands before the gate's right half at
+every time and is left, as bollards before a gateway. **Not played by Vadim.** Next by "The order", 14: the lab of
+the room on its side.
