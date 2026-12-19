@@ -66275,7 +66275,15 @@ and described as they now stand.
   pavements, the carriageway, the heap and the opening's sill, x 2056..2408, y -2400..-1400 where he can stand:
   seen from 0 of 5632; the same check on the first room's megasphere, at (2488, -1912): seen from 1014 of 5632); none found.
 - MODE=33 (smoke_MAP30_33.cfg) 54 views (a picture each 70 tics, the pose in the log: "secretview n (shot n+1)"),
-  every one looked at, and again with EXTRA="+vid_preferbackend 2" (GLES): the handle seen head-on with the canopy's floor before it (views 1, 4, 5); in no view from the street, the pavements, the heap or the sill (views 35..49) does the megasphere show, only the dark slot and the torch at the passage's end; at the passage's end turned north (view 51) it shows; GLES the same
+  every one looked at, and again with EXTRA="+vid_preferbackend 2" (GLES): 0..3 the kiosk from the square at the four
+  times; 4 the handle used THEN from straight before it; 5, 6 THEN and NOW the shutter up; 7, 8 the bell close, shot;
+  9..11 NOW the door open, inside, looking out; 12..15 the store's door and plate at the four times; 16, 17 the latch
+  BEFORE, pulled; 18..20 open BEFORE, THEN, NOW; 21..24 inside THEN (two), NOW, BEFORE; 25, 26 the plate close THEN
+  and NOW; 27..30 the archway at the four times; 31..34 the yard BEFORE; 35, 36 AFTER (its stretch not free) and NOW
+  the east front at the heap; 37..41 AFTER with the stretches free: from the street, up the street, the heap's foot,
+  its top, the front over the opening; 42..44 the west pavement (across, south, north); 45, 46 the east pavement
+  south and north of the heap; 47, 48 the heap's south and north sides; 49 the sill looking in at a slant; 50, 51 the
+  passage's end, ahead and turned north; 52 by the megasphere looking back; 53 the torch. the handle seen head-on with the canopy's floor before it (views 1, 4, 5); in no view from the street, the pavements, the heap or the sill (views 35..49) does the megasphere show, only the dark slot and the torch at the passage's end; at the passage's end turned north (view 51) it shows; GLES the same
 - Nothing else moved, on the same package: MAP30 MODE=1 34 checks, MODE=2 twice 40 and 40, MODE=3 24, MODE=5 64, MODE=10 49, MODE=21 25, MODE=23 35, MODE=26 4, MODE=27 8, MODE=28 8, MODE=30 1; LOOP MODE=1 69, MODE=2 51, MODE=12 13; all 0 failed
 
 **Checks on the package of commit 241fff3** (a plain full build into the scratch folder: 7 min 33 s; main's code at
@@ -66294,6 +66302,7 @@ and described as they now stand.
   zscript/map30test.zs, mapinfo.txt: editor number 20702, patches/AJ3P9XS1.png: the opening's edge), 4 new
   (sprites/AJ3VA0, AJ3VB0, textures/AJ30CIN, AJ30CEN), the other 6642 identical; the classic package 15 of 15
   identical.
+- MAP30's map: sectors 3934 -> 4012, things 698 -> 710.
 
 **Departures from the design, and why**
 - The kiosk's room is 32 shorter than MAP22's, not 16: it ends at the pier's west face (x 1904).
@@ -66325,4 +66334,5 @@ and described as they now stand.
 
 **His to judge**: the handle on the kiosk's front in the paper's place; the cold store's strip found as he walks in;
 the plate's size (186 by 52 over a door 64 wide); the opening's look from the street (a dark slot, the torch's glow at
-its end, its edge broken in the picture only); the room round the corner; the yard BEFORE as a builders' yard.
+its end, its edge broken in the picture only); the room round the corner; the yard BEFORE as a builders' yard;
+whether one secret a time is enough.
