@@ -888,6 +888,11 @@ def sd_porch(cp, sd):
         cp.line((x1, y), (x2, y), upper=FACADE, dontpegtop=True)
     cp.cut((SD_FRONT, d1), (SD_FRONT, d2))
     cp.line((SD_FRONT, d1), (SD_FRONT, d2), mid=SD_DOORS_TEX, exact=True)
+    # the front under the porch: its stone laid from the sky's edge as the rest of the front (top-pegged it starts at the
+    # porch's soffit, 384 higher in the picture: bandcheck's step at the porch's ends)
+    for a, b in ((y1, d1), (d2, SD_WICKET[0]), (SD_WICKET[1], y2)):
+        cp.cut((SD_FRONT, a), (SD_FRONT, b))
+        cp.line((SD_FRONT, a), (SD_FRONT, b), mid=FACADE, sideuser={"offsety_mid": float(SKY_TOP - 128)})
     k1, k2 = SD_WICKET
     cp.cut((SD_FRONT, k1), (SD_FRONT, k2))
     cp.room((SD_FRONT, k1, SD_FRONT + 16, k2), floor=PAVE, ceil=PAVE + 64, light=light - 24, **TRIM)
