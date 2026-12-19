@@ -67017,3 +67017,5 @@ USE line. RED in 111, its far side 261 and GREEN in 113 unchanged (the pictures 
   140 over the ledge, looking west), YELLOW and GREEN in one view (from the hall's north-west); RED's far side 261; RED
   in 111. At 4x the old faces read as the same doors, paint off to grey wood in patches, the glyph whole, rust at the
   top hinge, as GREEN's leaf.
+- On the package of `wt.sh pack` (commit 33d0ac7): LOOP MODE=19 29 checks, MAP30 MODE=19 29, MAP30 MODE=2 40 and its
+  LOOP walk 69, all 0 failed; pkgdiff against main's the same five entries.
