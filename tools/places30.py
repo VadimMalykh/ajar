@@ -327,6 +327,7 @@ COMPANY_H = [
 ]
 SHELLS, SHELL_BOX, CLIP, AMMO_BOX, ROCKET, ROCKET_BOX = 2008, 2049, 2007, 2048, 2010, 2046
 LAUNCHER, STIM, MEDIKIT, GREEN, BONUS_ARMOUR = 2003, 2011, 2012, 2018, 2015
+BACKPACK = 8
 # (kind, x, y, place): on tables and floors where they are seen from the doorways
 SUPPLIES_T = [
     # backstage, before the house: what the house needs (revenants, knights, a mancubus, cacodemons at range)
@@ -340,6 +341,10 @@ SUPPLIES_T = [
     (STIM, 1760, 440, "the stage's back"), (STIM, 1760, 490, "the stage's back"),
     (ROCKET_BOX, 1104, 640, "the pit"), (SHELL_BOX, 1104, 860, "the pit"), (STIM, 1080, 440, "the pit"),
     (STIM, 1128, 440, "the pit"),
+    # the cloakroom (Doom's side of the break): the bag nobody came back for, at MAP03's own spot (map_hinges3: (-840,
+    # 1320), 40 off the counter, 36 off the north wall), as in every copy of the theatre (map_opendoor_theatre.BACKPACK_AT;
+    # Vadim, 2026-12-19: "Map30 - here should be backpack in theatre, right?")
+    (BACKPACK, -840, 1320, "cloakroom"),
 ]
 SUPPLIES_H = [
     # each nest's room pays for itself, in the room or its bath

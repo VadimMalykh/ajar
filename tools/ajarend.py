@@ -28,8 +28,9 @@ after=True, after_open=True); NOW's band is centred on `at`, AFTER's lies 8192 s
                        breach is there (breach()). GREEN hangs in 113 from the start, an old door of forty years
                        (rusted: "Rusted to its frame. Forty years.", then.zs OldOpenWords) open onto its far side in
                        the vault, 263. RED's far side in the hall's west wall is 261: RED hung AFTER opens there (then.zs
-                       FarAt: far_id + 3 x THEN_ID). BLUE's and YELLOW's far sides keep their look, ids no door opens
-                       (OLD_IDS). On the gallery a box of shells and two clips. The place itself is a ruin of Doom's
+                       FarAt: far_id + 3 x THEN_ID). BLUE's and YELLOW's far sides, ids no door opens (OLD_IDS), are
+                       shut faces forty years old as GREEN (loop.zs OLD_LOOKS: AJDQn, the surround AJTRnQ), and USE at
+                       either says GREEN's words (OLD_FACES; Vadim, 2026-12-19). On the gallery a box of shells and two clips. The place itself is a ruin of Doom's
                        with MAP01's hall left in it (ruin(); PLAN.md, "MAP30: the old hall AFTER, a ruin of Doom's with
                        MAP01's hall left in it"): MAP01's hall forty years old toward RED in the west, Doom's stone
                        from the east, the roof down over the pit's south half with the sky through it, its rubble a
@@ -75,6 +76,10 @@ BREACH = 2687               # the breach's line on the gallery's side
 BREACH_TAG = 2688           # the breach's sector
 SLAM_T = 2689               # tid of a spot where a wall is heard to fall (loop.zs Seize)
 MAPSPOT = 9001
+# the old hall's BLUE and YELLOW far sides, shut faces forty years old (loop.zs OLD_LOOKS; Vadim, 2026-12-19): the mouth
+# of each (MAP01's coordinates) and the way out of it; USE there (Thing_Activate of a MapSpot whose tid is the face's id)
+# says what old GREEN in 113 says, and opens nothing (loop.zs WorldLinePreActivated)
+OLD_FACES = {OLD_IDS["blue"]: (((352, 832), (416, 832)), (0, 1)), OLD_IDS["yellow"]: (((1280, 288), (1280, 352)), (1, 0))}
 
 # --- looks -------------------------------------------------------------------------------------------------------------
 STONE = "STONE2"            # Doom's stone (the IWAD's): the breach's jambs, the wall that comes down in it (loop.zs)
@@ -140,6 +145,10 @@ def old_hall(m, dx, dy):
     # GREEN: an old door from the start (ajarmap.door(old=40)), its far side given as the one AFTER: an old door is no
     # colour door to then.zs FarAt, so it opens onto args[0] as it is
     m.thing(dx + 384, dy + 64, DOOR_T, args=(OLD_GREEN_FAR, GREEN, HALL_FRAME, OLD_DOOR))
+    for face, ((a, b), out) in OLD_FACES.items():                   # BLUE's and YELLOW's faces old: USE says so
+        a, b = (a[0] + dx, a[1] + dy), (b[0] + dx, b[1] + dy)
+        m.line(a, b, special=130, args=(face,), playeruse=True, repeatspecial=True)
+        m.thing((a[0] + b[0]) / 2 + out[0] * 8, (a[1] + b[1]) / 2 + out[1] * 8, MAPSPOT, id=face)
     breach(m, dx, dy)
     m.thing(dx + 120, dy + 736, 2008)                                  # shells
     m.thing(dx + 180, dy + 712, 2007)                                  # two clips

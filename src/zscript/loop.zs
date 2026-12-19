@@ -89,9 +89,16 @@ class AjarLoop : EventHandler
 	const NIGHT_WEST = 2683;
 	const NIGHT_MOUTH = 2684;
 	const CELL_SOUTH = 2685;
-	// far sides no door opens (tools/ajarend.py OLD_IDS, TRUE_IDS): the old hall's BLUE and YELLOW, the true MAP01's
+	// far sides no door opens (tools/ajarend.py OLD_IDS, TRUE_IDS): the old hall's BLUE and YELLOW, the true MAP01's.
+	// The old hall's two are forty years old, as GREEN hung in 113 (Vadim, 2026-12-19: "blue and yellow exits better to
+	// do old, and only red one is still new and functional"): the shut door's face forty years on (AJDQn, then.zs
+	// OldShutTex's picture) and the colour's surround of the recess aged with it (AgeFar, "Q"); USE at either says what
+	// GREEN says (then.zs OldYearsWords; ajarend.OLD_FACES: a Thing_Activate on its mouth). The true MAP01's stay new.
 	static const int LOOKS[] = { 2692, 2694, 2696, 2698 };
-	static const string LOOKS_TEX[] = { "AJDR2", "AJDR4", "AJDR2", "AJDR4" };
+	static const string LOOKS_TEX[] = { "AJDQ2", "AJDQ4", "AJDR2", "AJDR4" };
+	const OLD_BLUE = 2692;
+	const OLD_YELLOW = 2694;
+	const FACE_YEARS = 40;
 	const BREACH = 2687;            // the breach's line on the gallery's side
 	const BREACH_TAG = 2688;        // the breach's sector
 	const SLAM_T = 2689;            // spots down the street where a wall is heard to fall
@@ -279,8 +286,18 @@ class AjarLoop : EventHandler
 		// before RED was there (Vadim, 2026-12-13: "I tried to open blue door (exit frame) just in case, and somehow
 		// I went to the start room, but without any door there, just empty frame. I trapped there.")
 		for (int i = 0; i < LOOKS.Size(); i++) h.Link(LOOKS[i], 0, LOOKS_TEX[i]);
+		h.AgeFar(OLD_BLUE, 2, "Q");
+		h.AgeFar(OLD_YELLOW, 4, "Q");
 		scene = -1;
 		Places();
+	}
+
+	// USE at the old hall's BLUE or YELLOW (the Thing_Activate on its mouth, of a MapSpot: it opens nothing): GREEN's words
+	override void WorldLinePreActivated(WorldEvent e)
+	{
+		Line l = e.ActivatedLine;
+		if (!h || !l || l.special != 130 || e.ActivationType != SPAC_Use || !(e.Thing is "PlayerPawn")) return;
+		if (l.args[0] == OLD_BLUE || l.args[0] == OLD_YELLOW) h.Say(h.OldYearsWords(FACE_YEARS));
 	}
 
 	override void WorldTick()
