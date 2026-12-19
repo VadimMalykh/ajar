@@ -1239,8 +1239,10 @@ version, not the map. Owed**, each struck by the task that builds it:
   - **The flood's balance again**: he can now reach the old hall with the market's rocket launcher and backpack.
   - **A fought walk by script**: the scripted walks (modes 1, 2, 3, 10) take the companies out first; the fights are
     tested piece by piece (modes 12..18), not walked from the stop to THE END.
-- **Secrets**, one a time at least (the second version's stage 2 named them; left out of `map30-company`): none
-  built, none designed.
+- **Secrets**, one a time at least (the second version's stage 2 named them; left out of `map30-company`):
+  **designed 2026-12-19, four, one a time** ("MAP30: the secrets, as designed", at the end; task `map30-secrets`):
+  the kiosk NOW, the cold store THEN, the yard behind the archway BEFORE, a room behind the east houses' fallen
+  front AFTER. Struck when built.
 - **The looks**: the town AFTER in Doom's look as a look board; the town BEFORE (it wears THEN's walls, brighter);
   the bus at four times (AFTER's is the old bus, not a wreck); the three rooms' dress; ~~the old hall thinning from
   Doom's look to MAP01's~~ (built, `map30-oldhall`); the street without MAP29's dressing (benches, kiosk, the call office, the safe deposit's
@@ -65976,3 +65978,51 @@ he walks back from the stage into the wings' corridor, out of every line (mode 3
 fight is a fight or a shooting gallery from the wings (from the wings' mouth he sees 17 of the stalls and the gods,
 not the circle; the corridor behind him is out of every line); the flood's balance now that the star's rocket
 launcher is sure (with the market's, 39 rockets on the map at skill 3, 13 before).
+
+## MAP30: the secrets, as designed (2026-12-19, Claude on Fable; task `map30-secrets`)
+
+**Vadim**, 2026-12-18: "Let's go with Hotel and Thearte first. Then secrets and remaining plans." The outline's "one
+a time at least" was Claude's own; so is everything below, from a survey of the generators (MAP22's, MAP24's,
+MAP28's and MAP29's secrets, `ajarthen.Times.cause`, what MAP30 has at each place at each time). Nothing tried in
+the engine when written; the "as built" note follows and says where the build departs.
+
+**The principle: each is found by thinking in times**, the level's own verb, and in three different ways, so that
+none repeats another. Four counted secrets (one sector each, "One find, one secret"), one at each time; each can be
+reached at any moment of the level before the gallery (the bus's doorways are free both ways, empty hands), each has
+a walked way out, none holds a frame, and the level's proof does not know them.
+
+1. **NOW: the kiosk on the square. Left open earlier.** MAP22's and MAP10's kiosk, as the player has met it twice:
+   THEN a handle beside the window lifts the shutter, and it stays up; NOW the bell is seen through the window and
+   shot; the steel door (x 1728..1792 in the front) unbolts; inside, the secret and a soul sphere (MAP22's prize).
+   BEFORE the shutter is down and its handle dead; AFTER the kiosk stays shut. It replaces "the kiosk shut at every
+   time", which was this level's own and against the square's sameness. The room is MAP22's less its east 16 (frame
+   a's stub is there).
+2. **THEN: the cold store in the market. Left open earlier still.** The cold store's door has its own latch, a
+   lever on the door's face: live BEFORE (the store is new and not yet locked), dead THEN and NOW. Pulled BEFORE, the
+   door stands open BEFORE, THEN and NOW. THEN the store is in use: stacked ice and, on a block of ice, the soul
+   sphere, as MAP29 has it that night; the ground before the block is the secret. BEFORE it is bare; NOW it is open,
+   rusted and empty: what he did not take THEN is gone. AFTER Doom's stone stands in the doorway. Over the door at
+   every time its plate: COLD STORE / KEEP THIS DOOR SHUT.
+3. **BEFORE: the yard behind the archway. Not built yet.** The archway's iron gate (x 2448) is hung by THEN; BEFORE
+   there is no gate, as there are no houses before X3. Behind it a yard under the sky (the free ground x 2448..2784,
+   y -1456..-1024, clear of X2, X3 and the chain): an alley east from the arch and a return north out of sight of
+   the street, BEFORE a builders' yard (scaffold poles, a mortar heap, stacked bricks: bodies), the secret at the
+   return's end with blue armour. THEN, NOW and AFTER the same yard is seen through the gate's bars and not entered:
+   by day lit, at night dark, the builders' things gone (it also mends a difference from MAP29, which shows its yard
+   through that gate where MAP30 had the void).
+4. **AFTER: a room behind the east houses' fallen front. Opened by ruin.** At the heap under the east houses'
+   wound (the heap y -1984..-1836 on the east pavement) the front is broken through at the heap's top: a hole 64
+   wide, its sill at the heap's inner level (40), dark, a red glow in it seen from the street. He climbs the heap
+   (its levels step by 12) and goes in: a room of the house that Doom has eaten (Doom's stone, a torch), on the free
+   ground x 2416..2576, y -1984..-1840, the secret inside with a megasphere: the last thing before the breach. At
+   every other time the front is whole there. It belongs to no region of the leak and keeps its look.
+
+**To check in the build**: RED's far side (261, the old hall's west wall) on his renderer: no sector of the new
+room or the yard may be named by `portalcheck --shown` for it (the room is north-west of it, near the cone's
+edge); if it is, the room moves north or is made shallower, and if that does not clear it the worker reports. The
+square against MAP22's (`squarecheck`). That a monster of NOW's company cannot be shut into the kiosk or the cold
+store, and that neither door shuts on him.
+
+**Weak before anything is built.** The yard BEFORE is an open arch on the main street: a player who comes to BEFORE
+first-time simply walks in (he has passed its shut gate at three times before, since the round is AFTER, NOW, THEN,
+BEFORE). Two of the four are "left open earlier": the kiosk is MAP22's own trick, the cold store's is new here.
