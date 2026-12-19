@@ -1281,25 +1281,31 @@ version, not the map. Owed**, each struck by the task that builds it:
   - **The places on GLES** (stage 2's 10 views only) and stage 2's "What is weak" (the break on the walls seen in two
     places, the mound's terraces close by, Doom's mouths in the foyer and the kitchen, the dark rooms).
 - **BEFORE's building site** with the cell seen being built.
-- **The street really taken back** when he steps onto the gallery: it is heard only (three walls), since the breach
-  shuts behind him.
-- **The breach shut**: Doom's stone shows on the gallery's side as a strip 48 wide from floor to ceiling, not only in
-  the hole.
+- ~~**The street really taken back** when he steps onto the gallery~~: not owed (task `map30-end`, 2026-12-19, as
+  designed): the breach shuts behind him, so he can never see the street again; it is only heard (three walls).
+- ~~**The breach shut**: Doom's stone shows on the gallery's side as a strip 48 wide from floor to ceiling, not only in
+  the hole~~ (built, task `map30-end`: the breach's floor comes up to its ceiling, Doom's stone 48 by 64 in the hole,
+  the gallery's wall over it unbroken).
 - **The true MAP01 against MAP01**: its YELLOW is left out (a second hung YELLOW would contend with the town's), so
   YELLOW's far side on the ledge stands shut where MAP01's is open onto the pit; BLUE and GREEN lean there as
   MAP01's, second doors of their colour (the scripts find the town's by their order).
 - **After THE END**: ~~the credits, the title's cell, Twin Guitars~~ (built, task `map30-finale`, 2026-12-12: theme 45
   at the step, twenty pictures of the game's places with the credit cards, the title's cell last, then the title
   screen; "MAP30's end: the time door's trap, MAP01's piece from the capsule, theme 45 with the closing pictures and
-  titles", at the end; not played by him). Still owed of it: MAP01's first second in the dark; the pictures of maps
+  titles", at the end; not played by him). Still owed of it: ~~MAP01's first second in the dark~~ (built, task
+  `map30-end`: map01.zs AjarDark, the same at both ends); the pictures of maps
   changed later retaken (`INSTALL=1 tools/end_shots.sh <scratch>`: MAP30's shows the square before `map30-square2` and
   before AFTER's look is built in); twelve levels have no picture (MAP10 among them). His answers of 2026-12-12: Tom
   Hall and Donna Jackson added to the id card; "ok" to MAP31's third fight and the titles both playing Twin Guitars
   (Claude's reading of his "ok").
-- **Words and small things from the labs**: the home frame's words THEN and BEFORE (it says "This frame takes one
-  door" without naming it), the capsule door's look, RED leaving his hands, sound through the mouth, where the
-  watched figure goes, the first-time hints said again at the end.
-- **Skills 1 and 2; the classic package's part.**
+- **Words and small things from the labs**: ~~the home frame's words THEN and BEFORE (it says "This frame takes one
+  door" without naming it)~~, ~~the capsule door's look~~, ~~RED leaving his hands~~, ~~where the watched figure goes~~
+  (seen, nothing to build), ~~the first-time hints said again at the end~~ (all built, task `map30-end`, 2026-12-19:
+  "MAP30: the end's small things and the skills as built", at the end). **Still owed**: sound through the mouth
+  (measured: a shot in the night room wakes a monster in the true cell; GZDoom carries it through the mouth's line
+  portal past CELL_SOUTH, so no flag on the lines there stops it; it needs a new line in the mouth's recess).
+- ~~**Skills 1 and 2; the classic package's part.**~~ (built, task `map30-end`: the flood by skill; the classic
+  package has no part of MAP30: not owed.)
 - ~~**Three choices of Claude's for him to judge**~~ (Vadim, 2026-12-18: "Your choices - ok for now, if something
   wrong we'll fix in another task"): the gateway open NOW with a torn-down fence panel; the three rooms new back
   rooms behind the east fronts; the way on a breach into the gallery's west bay up Doom's steps.
@@ -1328,7 +1334,7 @@ version, not the map. Owed**, each struck by the task that builds it:
   reads from the ends is a whole roof or house down, 400 or more along the street, which changes how far the town
   is still the town. **Still owed of it, small**: the heaps are levels of boxes, no slopes; the auditorium's seats are the town's
   boxes with a few gone; the foyer's and the market's floors are broken in their pictures only; the picture house's
-  torn screen keeps the drawn ring.
+  ~~torn screen keeps the drawn ring~~ (mended, task `map30-end`: the tear without a ring).
   ~~The end: the time door's trap at a slow step, MAP01's piece from the capsule on, theme 45 with closing pictures
   and titles~~ (built, task `map30-finale`; "After THE END" above has what is left).
 - **His third play (2026-12-13)**: ~~the bus's end pictures in strips ("Map30 - Bus image displaced")~~ and ~~a house
@@ -1347,7 +1353,8 @@ version, not the map. Owed**, each struck by the task that builds it:
   like in map29" ("MAP30: houses round the square", under "Note 2 stands"). ~~The old hall AFTER a ruin of Doom's with a way out of its pit~~ (task
   `map30-oldhall`, merged 2026-12-12: "MAP30: the old hall AFTER", at the end; it took "the old hall thinning from
   Doom's look to MAP01's" of the looks above with it). Weak in it, seen by Claude in the pictures and not mended: the
-  mound from the pit's floor reads as nine regular steps, the north-east corner is dark.
+  ~~mound from the pit's floor reads as nine regular steps, the north-east corner is dark~~ (mended, task `map30-end`:
+  the terraces broken into lanes and four blocks, the corner and the heap 20 lighter).
 - **The second version: the town whole, the doors apart** (Vadim, 2026-12-12: "it rather look like too narrow and
   small all going around one puzzle"; his choice: MAP29's whole town). "MAP30: the second version, the town whole",
   at the end: stage 1 the ground at four times with frames b and c in the picture house and the market, stage 2 the
@@ -1357,8 +1364,9 @@ version, not the map. Owed**, each struck by the task that builds it:
   `map30-company`, merged 2026-12-13, things and pick-ups in the town's places at every time, the companies NOW, THEN
   and BEFORE; out of date here until 2026-12-16); MAP29's day and night scripts
   not run (the market's clock still, the railway's signal fixed, the lamps fixed by time); the film a blank lit
-  screen; the cold store a shut room; the safe deposit's front over Doom's steps keeps the town's picture when R3 is
-  taken; the foyer stair's rails stay brass in Doom's look; the route board's lamp discs read unlit in the views.
+  screen; the cold store a shut room; ~~the safe deposit's front over Doom's steps keeps the town's picture when R3 is
+  taken~~; ~~the foyer stair's rails stay brass in Doom's look~~ (both mended, task `map30-end`); the route board's
+  lamp discs read unlit in the views.
 
 How it came to this: not built, not designed, then **a concept was proposed** (2026-12-11, Claude on Fable, on Vadim's "Let's start working on
 map30 concept and ideas": "MAP30: the survey, and the concept as a proposal", at the end): the survey (the old-door
@@ -66371,3 +66379,111 @@ choices throughout.
     deposit's steps and landing AFTER given R3's region, so that the front over them changes with the stretch; the
     foyer stair's rails not brass in Doom's look; the picture house's torn screen without the drawn ring.
 
+
+### The end's small things and the skills as built (task `map30-end`, 2026-12-19; a worker on Opus)
+
+Code in commits 3e3e4bf, 33ff020 and a4d222a; the checks below on the plain full package of 33ff020, and those a4d222a
+can touch (it changes only looptest.zs's walk start) again on a4d222a's. Not played by him.
+
+1. **The breach shut** (loop.zs SeizeTick, ShutBreach; tools/ajarend.py breach): the squeeze's floor comes up to its
+   ceiling (16 a tic, once nobody stands in it, as the ceiling came down before); both its lines have Doom's stone
+   (STONE2) as their lower, unseen while the floors were level, so the hole fills with stone 48 by 64 from either
+   side and the gallery's wall over it (its upper, AJ30HS) stays as it was. It blocks everything and sound as before
+   (LOOP mode 1 `breachWallDown`: floor and ceiling 224, the lower STONE2, the upper AJ30HS). Views before and after:
+   LOOP mode 21 and MAP30 mode 41 (140 and 64 from the hole; MAP30 mode 4's view 30 stands 12 from the wall and
+   shows only stone, before as after). MoveFloor's destination is the plane's distance, not a height
+   (PointToDist): a first try sent the floor down to -224.
+2. **The street taken back: not owed** (as designed); loop.zs's header keeps that it is only heard.
+3. **The same first second** (src/zscript/map01.zs, new; mapinfo.txt binds `AjarMap01` in MAP01). One class,
+   `AjarDark`, at both ends: black from the tic it begins (Screen.Dim in RenderOverlay, over the status bar too);
+   at its tic 6 (5 level tics after it begins) the door leaned on brick, `AjarHandler.PlaySet` from RED leaning on
+   the cell's wall (the game's own sound for a door set somewhere, as a night stand's lean makes it: there is no
+   sound of its own for a lean); then nothing; from tic 40 the picture comes up over 20 tics; he can move
+   throughout. MAP01: on a fresh entry only (not on loading a save, not on the title, not under the autotest but in
+   its own mode 6); the first-time hint ("USE a door ...") is said when the picture is up (AjarHandler.PlayerSpawned
+   leaves it to AjarMap01.SaysHint). The music (AJM_ENA1) starts at once as before and plays through the dark; the
+   level's name is not shown in the game, then as now. The end (loop.zs IntoTheCell): the tic he comes into the
+   true cell through the night room's mouth in the night phase he is set on MAP01's start spot (128, -1420 from the
+   cell's MAP01 (0, 0)), facing 90, still, and the same AjarDark runs (RED leans at RED_LEANS as before; a ui guard
+   draws black on the one frame between the crossing and the next WorldTick). Tests: MAP01 mode 6
+   (tools/smoke_MAP01_6.cfg), LOOP mode 20 (smoke_LOOP_20.cfg), MAP30 mode 39 (smoke_MAP30_39.cfg): the black held
+   at its tic 3 for a picture, the sound's tic, the picture when it is up (held, the HUD off). **The two final
+   pictures are the same to the pixel**: MAP01 mode 6 against LOOP mode 20 and against MAP30 mode 39, 0 of 419,328
+   pixels differ (before, LOOP mode 6 against MAP01 mode 9: 4,479 to 6,147). MAP01's other modes 1 to 5 and 9 pass
+   unchanged (MAP01.wad is the same byte for byte).
+4. **RED leaves his hands in silence** (loop.zs Arrive: no PlayTake). Its sound is the lean in the dark (3).
+5. **The home frame names its door at every time** (ajar.zs HomeDoorWord: the door whose far side at the frame's
+   time, then.zs FarAt, is the frame's home far side). The autotest prints each home frame and the door its refusal
+   names at its tic 1 (`AJARTEST info home frame ...`). Seen: MAP30 all 17 of frames 106/108/109/110, 126/128/129/130,
+   146/148/149/150, 166/168/169/170 name their door (BLUE, YELLOW, PINK at every time); MAP24 126 and 146 BLUE; ROUND
+   104/105/106 and their copies RED, BLUE, GREEN; MAP28 130 PINK; MAP29 110 PINK, but 108 and 109 say "one door"
+   (MAP29 has no door whose far side is 202 or 204: as before, NOW's rule); MAP22 has no frame of the kind. Refusal
+   checks: MAP30 modes 3 and 21 now ask for the door's name (map30test.zs: "takes the BLUE door", "takes the YELLOW
+   door"); MAP24 mode 2 `refuses126Green`, ROUND mode 3 `h1BeforeRefusesGreen`, MAP28 mode 9 `jRefusesYellow` pass.
+6. **The capsule's door and the night room's west end in MAP31's dark trim** (ajarend.py TIME_TRIM, AJYTT3 as
+   map_secret1's `tx("TT")`; the door's face AJDR10 was already MAP31's): the recess's sides and flats dark where they
+   were the time door's light grey. Views: MAP30 mode 41's third, sixth and seventh, before and after.
+7. **No tutorial words from Seize on** (ajar.zs `actsQuiet`, set by loop.zs Seize): "You unhinge ...", "You hang
+   ...", the come-home line and the lean's words are not said; refusals and the level's own words are. LOOP mode 4
+   `redTakenInSilenceAfterSeize`: RED off the old cell's frame says nothing, GREEN's "Rusted to its frame" (a refusal)
+   is still said.
+8. **Where the watched figure goes** (seen, nothing built): through the glass, past RED hung in the watched cell's
+   frame, the figure walks north out through the doorway into MAP01's hall, and 234 into the hall turns left (south,
+   15 a tic) and walks out of the doorway's view along the hall's floor toward the pit; it is removed 368 walked, out
+   of every eye. Held views (MAP30 mode 41): at the turn it stands small in the doorway's left half, half turned; after
+   it the doorway shows the hall's runner and the gallery's balusters, empty.
+9. **Sound through the mouth: not built, measured** (LOOP mode 20 and MAP30 mode 39, three trials): a shot 200 before
+   the mouth wakes a zombie in the true cell as built, and still wakes it with the mouth's front, its portal line and
+   CELL_SOUTH all blocking sound; with no noise it sleeps. GZDoom carries sound through the mouth's line portal and out
+   past CELL_SOUTH straight into the cell, the portal line's own flag not counted, so no two lines of the doorway as
+   it is stop it: that needs a new line (the mouth's recess split in two, a flagged line between, unseen). Left,
+   as the design says. MAP01's company in the hall is not woken (0, checked).
+10. **Skills 1 and 2.** The flood by skill (loop.zs FloodCap, FloodPeriod, FloodSettings, from G_SkillPropertyInt
+    SKILLP_ACSReturn): cap 15 and period 52 at skill 1, 23 and 44 at skill 2, 30 and 35 at 3 and 4; the CVar
+    ajar_flood still wins (flood.zs Set). LOOP mode 1's `floodOn` checks by skill. MAP30 mode 1's company counts by
+    skill (map30test.zs CompanyCounts, reckoned from MAP30.wad's things): skill 1 17+5, 19+0, 5+3; skill 2 23+8, 30+0,
+    9+4; skill 3 and 4 32+10, 36+0, 12+6 (monsters + ambushers of the three lines). The budget
+    (tools/budget.py's reckon on map_asyouwere, the flood not in it): skill 1 96 monsters, hp 12,260, ammunition
+    36,060 (x2.94); skill 2 137, hp 17,700, 38,140 (x2.15); skill 3 172, hp 21,820, 39,610 (x1.82); heal 984, armor
+    605 at each.
+11. **The classic package: nothing** (its 15 entries the same byte for byte).
+12. **Small mends AFTER.** (a) The mound (ajarend.py MOUND_WAY, MOUND_WEST, MOUND_EAST, mound_pieces, B4X): each of
+    the nine terraces cut into lanes, a way at the terrace's height (every rise on it 18 to 24, treads 80 wide and
+    more, each meeting the next over 64 and more, asserted), rubble beside it up to 16 higher or 8 lower, a fourth
+    block on T8 against the west wall; the crest's north edge takes the first terrace's corners. The north-east corner
+    lit: the gallery's east end 144, the hall's east part 152, the heap 172 (each 20 more). LOOP modes 12 (13 checks,
+    the run up the mound), 13 (the flood alone in the ruin), 14 (views) pass; mapcheck found two 32-wide pockets in a
+    first cut (T2's west piece, T5's east strip) and they were evened out (33ff020). (b) The safe deposit's steps and
+    landing AFTER in R3's stretch (map_asyouwere.py `stone`, raw=stretch(R3)): taken, the front over them (AJ30ASF)
+    becomes BSTONE2 with the street's. (c) The foyer stair's rails: Doom's look taken gives MIDBARS3 (TOWN_PARTS part
+    "rail", RAIL_DOOM; it stands 72 from each step where the brass stood 32); AFTER untaken AJRAIL is aged as the
+    iron gates are (after30.py KIND_RAIL "masked": AJ30ARAL, the brass dulled and tarnished); NOW, THEN, BEFORE as
+    before. (d) The torn screen (gfx_after30.py torn_hole(drawn_ring=False)): the tear without the drawn band, the
+    cloth's own edge frayed a pixel here and there; looked at at 4x.
+
+**Checks** (the package of 33ff020; a4d222a's differs from it in zscript/looptest.zs only): the proof line "MAP30: solvable in 6 door actions, 813 states, 0 stuck". MAP30
+modes 1 34, 2 40 (twice; its walk 69), 3 24, 5 64, 10 49, 21 25, 23 35, 26 4, 27 8, 28 8, 30 1, 31 33, 32 16, as
+main's; 19 (trap search) 25; 39 6, 40 18, 41 (views). LOOP modes 1 70 (69 before: the dark's `darkAsMap01s` added,
+`throughTheMouthIntoTheCell` now `throughTheMouthIntoTheDark`), 2 52 (51: the same), 3 2, 4 12 (11: the silent
+take), 6 1, 7 18, 8 2, 9 1, 10 2, 11 1, 12 13, 13 2, 15 14, 16 10, 17 7, 18 10, 19 25, 5 1, 14 1, as before;
+20 6, 21 (views). The flood alone (LOOP 11) at 15/30/45/60 s in the hall: 12 17 28 28 (before 10 18 27 29); in the
+ruin (13) 12 19 28 27 (11 17 27 29), none of it into the pit either time. MAP01 modes 1 to 5 and 9 as before (10, 0,
+4, 3, 1, 0 checks, all passed), mode 6 4. At skills 1 and 2: MAP30 mode 1 34 each (the company counts by skill),
+mode 26 3 each and 3 at skill 4; LOOP mode 1 70 each with `floodOn` at 52/15 and 44/23 (on 33ff020's package
+`startCompany` failed at skill 1, a check that asked for MAP01's 5 where skill 1 has 3: a4d222a asks by skill);
+LOOP mode 11 at skill 1: the hall 8 12 14 14 at 15/30/45/60 s, at most 15 alive; at skill 2: 8 13 21 20, at most 23.
+Home frames: MAP24 mode 2 154, ROUND mode 3 21, MAP28 modes 9 64 and 10 127 (on a4d222a's package), all passed. GLES (`+vid_preferbackend 2`): LOOP 21, MAP30
+40 and 41 the same pictures as GL. mapcheck MAP30 4,037
+sectors (25 more: the mound's pieces), 710 things, 156 monsters, 4 secret sectors, 12 problems, the same 12 as main's;
+LOOP 4 problems, as main's; MAP01 0. thingcheck and itemcheck 0 on MAP30, LOOP, MAP01. bandcheck MAP30 423 steps,
+97 lintels, as main's. portalcheck --shown MAP30 the same 9 portals. pkgdiff against main (67615fb): new
+textures/AJ30ARAL.png and zscript/map01.zs; differ mapinfo.txt, maps/LOOP.wad, maps/MAP30.wad, patches/AJ30EYR0.png
+(the screen), zscript.zs, zscript/ajar.zs, loop.zs, looptest.zs, map30test.zs; 6,642 entries the same, MAP01.wad
+and every other map among them; the classic package the same.
+
+**What is weak**: the end's sound through the mouth is not stopped (9). The dark's sound is the set sound, the same
+as hanging a door. The rails taken are MIDBARS3 72 high on each step, taller than the brass rail. MAP30 mode 40's
+first view (v0, before he is moved) shows the town from the start, not a mend.
+
+**His to judge**: MAP01's dark first second first (the black, the lean on brick at a fifth of a second, the picture
+up at 1.7 s), the same at the end; the mound's new lanes and the lit corner; the rails as Doom's bars; the tear.
