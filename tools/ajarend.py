@@ -47,7 +47,8 @@ after=True, after_open=True); NOW's band is centred on `at`, AFTER's lies 8192 s
                        the capsule (MAP31's boxes: 64 over the cell's floor, its glass 224 south of the cell's open side)
                        and the capsule's door CAPSULE_DOOR in the capsule's south wall.
   night(m, x, y)       AFTER: the night room, NIGHT_LEN long from (x, y) east, its west end NIGHT_WEST (the capsule
-                       door's other end), its east end the mouth NIGHT_MOUTH onto CELL_SOUTH.
+                       door's other end), its east end the mouth NIGHT_MOUTH onto CELL_SOUTH; the mouth's recess cut in
+                       two by an unseen line, it and the recess's front blocking sound (mouth_hush).
   slam(m, x, y)        a spot down the street where a wall is heard to fall when he steps onto the gallery (loop.zs
                        Seize: the farthest first, 20 tics apart, the breach's own wall last).
 """

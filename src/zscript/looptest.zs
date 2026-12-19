@@ -1199,6 +1199,7 @@ class LoopTest : EventHandler
 	}
 
 	// === MODE=20: the end's first second, MAP01's (map01.zs AjarDark; MAP01's mode 6), and sound through the mouth ===
+	// (first the sound trials: five of 3 s, the mouth's two sound-blocking lines, ajarend.mouth_hush; then the walk in)
 	// tools/smoke_LOOP_20.cfg (MAP30: map30test.zs mode 39, tools/smoke_MAP30_39.cfg): the black held at the dark's tic 3
 	// for a picture (the HUD on), the picture when it is up (the HUD off, as MAP01's mode 6), to be compared with MAP01's.
 	const DARK_HOLD_AT = 3;

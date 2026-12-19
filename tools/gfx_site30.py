@@ -22,6 +22,10 @@
   AJ30KF   a house's flank: plain brick in MAP09's houses' brick (AJ9XS: bricks 16 by 8), 64 by 128.
   AJ30KB   the backs of the houses beyond the site: MAP09's house (AJ9XS) with a back window where its front door and
            railings are, 64 by 640 laid from the top as the fronts.
+  (task map30-leftovers) the wheelbarrow: AJ30KW its tray's side (and its legs), AJ30KX its tray from above (a flat for
+  its place on the world's grid), AJ30KY a wheel's face (the clay at its corners), AJ30KZ the tread (a flat); the
+  mixer: AJ30KM its stand's side, AJ30KN the stand's top, AJ30KD the drum's side (hoops), AJ30KO the drum from above
+  (a flat for its place: the shoulder, the neck's top, the mouth).
 """
 import math
 import random

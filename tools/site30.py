@@ -28,10 +28,14 @@ NOW, THEN and AFTER are not touched. NOW's coordinates throughout (BEFORE is y +
                 at -96) and the ledge beyond it, as MAP01's hall, pit and ledge lie along it.
   the things    bodies: a putlog scaffold against the cell's north wall (three poles, the boards a 3D floor 44..48,
                 SCAF_TAG, the ledger a 3D floor 100..104 along the poles, RAIL_TAG), two stacks of bricks against its
-                south wall, a heap of sand for the mortar by the hoarding, a ladder lying, a stack of planks. Nothing alive, nothing to
+                south wall, a heap of sand for the mortar by the hoarding, a ladder lying, a stack of planks; and (task
+                map30-leftovers) a wheelbarrow between the gate and the sand (its tray a 3D floor, TRAY_TAG, its
+                handles another, HANDLE_TAG, its wheel and legs bodies) and a drum mixer by the sand (a stand, two
+                wheels, the drum's belly and neck as octagons, mouth up), both seen through the gate's south leaf
+                from the pavement before its north half, clear of the frame's line of sight. Nothing alive, nothing to
                 take, no lamp.
 The street lamp MAP29 has on the safe deposit's pavement at (2456, -2920) stands BEFORE on the street's pavement at
-(2376, -2920), as the east side's other lamps. Sector tags 3720..3722 (control sectors x 3264.., y -2560..-2496).
+(2376, -2920), as the east side's other lamps. Sector tags 3720..3724 (control sectors x 3264.., y -2560..-2496, 96 apart).
 """
 from udmf import rect, _clockwise
 
