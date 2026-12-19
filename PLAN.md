@@ -1239,18 +1239,22 @@ version, not the map. Owed**, each struck by the task that builds it:
   - **The flood's balance again**: he can now reach the old hall with the market's rocket launcher and backpack.
   - **A fought walk by script**: the scripted walks (modes 1, 2, 3, 10) take the companies out first; the fights are
     tested piece by piece (modes 12..18), not walked from the stop to THE END.
-- **Secrets**, one a time at least (the second version's stage 2 named them; left out of `map30-company`):
-  **designed 2026-12-19, four, one a time** ("MAP30: the secrets, as designed", at the end; task `map30-secrets`):
-  the kiosk NOW, the cold store THEN, the yard behind the archway BEFORE, a room behind the east houses' fallen
-  front AFTER. Struck when built.
+- ~~**Secrets**, one a time at least~~ (the second version's stage 2 named them; left out of `map30-company`):
+  designed 2026-12-19, four, one a time ("MAP30: the secrets, as designed", at the end); **built**, task
+  `map30-secrets`, 2026-12-19 ("The secrets as built", after it): the kiosk NOW, the cold store THEN, the yard behind
+  the archway BEFORE, a room behind the east houses' fallen front AFTER; walked by script, all four in one run; not
+  played by him. What it leaves owed:
+  - **The four by his play**: the kiosk's handle behind the square's lamp (used at a slant), the cold store's
+    secret at the east wall away from its soul sphere, the opening's look from the street, the yard BEFORE.
 - **The looks**: the town AFTER in Doom's look as a look board; the town BEFORE (it wears THEN's walls, brighter);
   the bus at four times (AFTER's is the old bus, not a wreck); the three rooms' dress; ~~the old hall thinning from
   Doom's look to MAP01's~~ (built, `map30-oldhall`); the street without MAP29's dressing (benches, kiosk, the call office, the safe deposit's
   porch); the plates over the bus's doors are small (read at the doors, not across the square).
 - ~~**The square with the bus as the reference** at its four times~~ (built, task `square-30`, 2026-12-13: "MAP30:
   the square's dressing at four times, NOW's sky", at the end; squarecheck MAP30 NOW and THEN 0 against MAP22's, the
-  level's own set aside; not played by him). What stays the level's own: the kiosk shut at every time (no bolted
-  door, no secret: MAP22's and MAP10's); the shelter's brass door, town plan and route board.
+  level's own set aside; not played by him). What stays the level's own: the shelter's brass door, town plan and route
+  board (the kiosk shut at every time was too until task `map30-secrets`: since then MAP22's, its handle THEN on the
+  fence west of it, its bolted door and secret NOW).
 - ~~**The hotel and the theatre AFTER, as part of the fight**~~ (Vadim's idea, 2026-12-17; **agreed 2026-12-18:
   "Hotel and Theatre - yes, as proposed", "Let's go with Hotel and Thearte first"**). Built, task `map30-places`, all
   three stages, 2026-12-18 and 19: the ground and the ways, the ruin's look, the company, the supplies and the frame
@@ -66026,3 +66030,133 @@ store, and that neither door shuts on him.
 **Weak before anything is built.** The yard BEFORE is an open arch on the main street: a player who comes to BEFORE
 first-time simply walks in (he has passed its shut gate at three times before, since the round is AFTER, NOW, THEN,
 BEFORE). Two of the four are "left open earlier": the kiosk is MAP22's own trick, the cold store's is new here.
+
+### The secrets as built (task `map30-secrets`, 2026-12-19; a worker on Opus)
+
+Four counted secrets, one sector each, one at each time; no two share a line; none holds a frame or a far side; each
+has a walked way in and out; the proof is unchanged ("MAP30: solvable in 6 door actions, 813 states, 0 stuck"). All
+in `tools/map_asyouwere.py` (`kiosk()`, `cold_store()`, `yard()`) and `tools/after30.py` (`hole()`); the plate is
+`Map30ColdPlate` in `src/zscript/map30.zs`; the tests are modes 31..33 of `src/zscript/map30test.zs`.
+
+1. **NOW: the kiosk.** MAP22's room behind the front, x 1712..1904, y -144..48 (MAP22's less its east 32, not 16: the
+   room ends at the pier's west face, x 1904): the piece at the door y -16..48, the secret y -144..-16 (special 1024
+   NOW only), ceiling 112, MAP22's look NOW (AJSAFE, rose light 170), the same room bare THEN (AJJ1SS0, light 160),
+   its door there a plain wall; BEFORE and AFTER nothing behind the shutter. NOW the steel door x 1728..1792 is
+   `ajarmap.bolted` (leaf tag 3401, line id 3404), the bell on the back wall x 1840..1904 at y -144 (AJTARG, impact,
+   Door_Open 3401 at 32), the soul sphere at (1824, -80). AFTER the door's face is AJ0BOLT (rusted shut). The roll
+   shutter behind the window's bars (its sectors tag 3402 THEN and NOW, untagged BEFORE and AFTER) is a long cause THEN
+   (tid 3403, at (1824, 16)): up, its edge at 96 THEN and 88 NOW (rusted, 8 under the window's top). Its handle THEN
+   is on the fence piece x 1664..1728 at y 64, west of the kiosk (AJ22KL THEN, AJ22KLN NOW, dead; BEFORE the fence
+   plain). `squarecheck`: the handle's place is a both-times entry of MAP30's (x -516..-444 in MAP22's terms), the
+   level's own entry "the kiosk shut at every time" gone; MAP30 NOW and THEN 0 differences against MAP22's.
+2. **THEN: the cold store.** The module's store (`map_secondfix_town`: COLD x 2976..3200, y -3728..-3600, its door
+   x 3088..3152 at y -3600..-3584) built inside at BEFORE, THEN and NOW as MAP29's, without its stray place and its
+   door rule: walls and door inside AJ29CI, AJ29CE (NOW AJ30CIN, AJ30CEN: grimed, streaked, the door rusted), the
+   drain, the rail and its hooks and the caged lamp (BEFORE and THEN; NOW taken down). THEN stacked ice, crates, the
+   block of ice x 3040..3072 (20 high) with the soul sphere on it, the secret MAP29's COLD_SECRET x 3136..3200, y
+   -3696..-3632 (light +16); BEFORE bare; NOW dark (96) and empty. The door's sectors (BEFORE, THEN, NOW) carry
+   moreids 3410 and move together, shut 8 (the hall's floor), open 132, held while anyone stands under them; its
+   latch is a long cause BEFORE (tid 3411): a lever on the hall's side x 3024..3088 at y -3584, west of the door,
+   live BEFORE, dead THEN and NOW. Pulled, the door stands open at the three times; pulled back, shut at all three.
+   The door's line on the hall's side blocks monsters. AFTER nothing inside, the doorway's face STONE2. Over the
+   door at BEFORE, THEN and NOW the plate COLD STORE / KEEP THIS DOOR SHUT (editor number 20702, sprite AJ3V: frame A
+   new, B NOW, weathered), at (3112, -3583), 144 over the floor, 186 by 52.
+3. **BEFORE: the yard behind the archway.** BEFORE no gate; THEN, NOW and AFTER the gate as before. The alley x
+   2496..2704, y -1280..-1184 east from the passage's end, the return x 2608..2704 north to y -1056, its north end
+   y -1120..-1056 the secret (BEFORE only) with blue armour at (2656, -1084). Walls AJ4G1 to a sky at 200, setts
+   AJ4F1; light 240 BEFORE, 224 THEN, 96 NOW, 112 AFTER. BEFORE the builders' things, each a body: new bricks
+   (32 high), a heap of mortar (8 and 16), a plank on two trestles (3D floor at 36..40, tag 3420), scaffold poles
+   with a board across them (3D floor at 104..108, tag 3421); control slots 6 and 7 of the town's row (4 is the
+   cold store's rail). 72 of the alley and 80 of the return stay clear.
+4. **AFTER: the room behind the east houses' fallen front.** The opening x 2400, y -1948..-1884 (64 wide), sill 44,
+   top 136, in the middle piece of the east houses' gap (its sky at 352): the reveal x 2400..2416 (STONE2, its floor
+   the rubble's AJ3WRBF, ceiling FLAT5_4, light 136), and in front of the front's line a strip x 2392..2400 under
+   the gap's sky at 352, so that the front's faces over and under the opening are the front's picture laid from the
+   sky's 512 (AJ3W9XS1: its wound picture now with the opening's broken edge, a fourth part "opening" in `WOUNDS`,
+   `gfx_after30.Opening`). The room x 2416..2576, y -1984..-1840, floor 40, ceiling 160, STONE2, FLOOR4_8, CEIL3_5,
+   light 176, the secret the whole room (special 1024), a red torch at (2552, -1916), the megasphere at (2488,
+   -1912). The heap's inner treads under the opening stand at 36..48: the sill 44 is a step of at most 8 from them,
+   the room's floor 4 under the sill. The reveal carries the street's stretch (R3: its look Doom's while the stretch
+   is taken); the room has no region. At every other time the front is whole there.
+
+**Tests** (src/zscript/map30test.zs, the package of commit f072fec):
+- MODE=31 (tools/smoke_MAP30_31.cfg) the four in one run, walked, the bus between the times: 33 checks, 0 failed.
+  At the start 0 of 4; the shutter down at four times, the kiosk's door shut, the store's door shut at three. AFTER
+  to NOW; the bell shot through the bars with the shutter down: nothing; the kiosk's door bolted. NOW to THEN: the
+  handle pulled from before the kiosk's door (1748, 100) facing 215: shutter THEN 96, NOW 88, BEFORE and AFTER 32.
+  THEN to BEFORE: through the archway into the yard: 1 of 4, armour 200. The latch pulled: doors BEFORE, THEN, NOW
+  132; in and out BEFORE, no count. BEFORE to THEN: into the store, 2 of 4, the soul sphere gone. THEN to NOW: the
+  bell shot, the door up (60 when checked), in: 3 of 4, the soul sphere; NOW the store open, in, nothing, no count.
+  The three doors home by script (the stretches AFTER free), NOW to AFTER: up the heap and in, 4 of 4, the
+  megasphere; out and down the heap.
+- MODE=32 (smoke_MAP30_32.cfg) what does not open or let in: 15 checks, 0 failed: the handle BEFORE and NOW does
+  nothing; the kiosk's room NOW and THEN only; AJ0BOLT AFTER; the latch THEN and NOW dead; the door's line blocks
+  monsters at three times; AFTER STONE2 and nothing behind; the latch opens and shuts all three; the gate stops him
+  THEN, NOW and AFTER (x 2432); the room AFTER only, NOW the front whole (stopped at x 2384); the front's faces over
+  and under the opening AJ3W9XS1 (6 of 6, ceiling 352 over 136, offsets 406..348 and 160); none found.
+- MODE=33 (smoke_MAP30_33.cfg) 44 views (a picture each 70 tics, the pose in the log: "secretview n (shot n+1)"),
+  every one looked at, and again with EXTRA="+vid_preferbackend 2" (GLES), the kiosk's window and the opening's
+  looked at there: the two renderers alike. 0..3 the kiosk from the square at the four times (NOW with BLUE's door
+  open in frame a beside it); 4 the handle used THEN; 5, 6 THEN and NOW the shutter up (the bare room, then the bell
+  and the soul sphere through the bars); 7, 8 the bell close, shot; 9..11 NOW the door open, inside, looking out;
+  12..15 the store's door and plate from the hall's middle at the four times; 16, 17 the latch BEFORE, pulled; 18..20
+  open BEFORE, THEN, NOW; 21..24 inside THEN (two), NOW, BEFORE; 25, 26 the plate close THEN and NOW; 27..30 the
+  archway from the street at the four times; 31..34 the yard BEFORE (the passage, the alley's end, the return's end,
+  back down the alley); 35, 36 AFTER (its stretch not free) and NOW the east front at the heap; 37..43 AFTER with
+  the stretches free: from the street, from up the street, the heap's foot, the heap's top, on the heap looking up
+  at the front over the opening, inside looking out, inside.
+- Nothing else moved, on the same package: MAP30 MODE=1 34, MODE=2 twice 40 and 68 (the walk's) each, MODE=3 24,
+  MODE=5 64, MODE=10 49, MODE=21 25, MODE=23 35, MODE=26 4, MODE=27 8, MODE=28 8, MODE=30 1; LOOP MODE=1 69, MODE=2
+  51, MODE=12 13: 0 failed each, main's counts.
+
+**Checks on the package of commit f072fec** (a plain full build into the scratch folder: 7 min 23 s):
+- the proof: "MAP30: solvable in 6 door actions, 813 states, 0 stuck" (unchanged).
+- mapcheck MAP30 "4013 sectors, 710 things, 156 monsters, 4 secret sectors, 12 problems" (main's 3934, 698, 156, 0,
+  12: the same 12; the yard's first trestles made a 13th, a SLOT under the plank, mended); no secrets touching.
+  thingcheck 0 problems; itemcheck 0 problems (main's 0).
+- bandcheck MAP30 "423 steps, 97 lintels" (main's 408, 96). The 16 new are the new places' own: the kiosk's door
+  from inside (AJBOLT over the room's AJSAFE, as MAP22's), the room's north wall under its window THEN and NOW, the
+  stacked ice THEN, and the yard's walls (to 200 under the sky) against the archway's passage (160) at x 2496, at
+  four times.
+- portalcheck MAP30 --shown: the same 9 portals and sectors as main's; RED's far side 261 names the same three (at
+  (2480, -11296), (2456, -11360), (2424, -11456)), none of the room AFTER or the yard.
+- squarecheck: MAP30 NOW 0 differences (36 set aside: main's 35 and the handle's place), THEN 0 (34: 33 and the
+  handle's); every other map 0.
+- budget map_asyouwere skill 3: "172 monsters, hp 21820; ammo dmg 39610 (x1.82) ...; heal 984 armor 605" (main's heal
+  784, armor 405: the two soul spheres and the blue armour; budget.py does not count the megasphere); skill 1 the same
+  heal and armour.
+- MAP30's map: sectors 3934 -> 4013, lines 12102 -> 12355, things 698 -> 710, vertices 8197 -> 8374.
+- pkgdiff against main's package (main 3ab4f4f): ajar.pk3 6637 and 6641 entries, 6632 identical, 5 differ
+  (`maps/MAP30.wad`, `zscript/map30.zs`, `zscript/map30test.zs`, `mapinfo.txt`, `patches/AJ3P9XS1.png`), 4 only in
+  this one (`sprites/AJ3VA0.png`, `sprites/AJ3VB0.png`, `textures/AJ30CIN.png`, `textures/AJ30CEN.png`); every other
+  map identical; `ajar-classic.pk3` 15 entries, 15 identical.
+
+**Departures from the design, and why**
+- The kiosk's room is 32 shorter than MAP22's, not 16: it ends at the pier's west face (x 1904).
+- The handle is on the fence piece x 1664..1728, west of the kiosk (MAP22's place east of the canopy is frame a's
+  pier). The square's lamp (a solid column at (1696, 96)) stands 32 before that piece: he uses the handle from
+  beside the lamp, from before the kiosk's door (the test from (1748, 100) facing 215) or from its west side, at a
+  slant. The paper's piece (x 1792..1856) would be clear but its picture is MAP22's paper; the fence past the notice
+  (x 2048..2112) is far from the kiosk.
+- The cold store's latch is a lever on the hall's wall west of the door, not on the door's face: the face is the
+  leaf's own line and moves with it.
+- The cold store's secret is MAP29's box at the east wall (x 3136..3200), not the ground before the block (the brief
+  said so): the soul sphere stands on the block at x 3056, 80 west of it; a player who goes straight for the sphere
+  from the door (x 3088..3152) need not step into the box.
+- The plate stands at BEFORE, THEN and NOW (the three times the door does); AFTER the doorway is Doom's stone.
+- The store's rail and hooks and its lamp are taken down NOW (gone with everything else).
+- The opening is laid in the middle piece of the east houses' gap (y -1948..-1884, sky 352): that piece moved from
+  behind the front's line (x 2400..2408) to in front of it (x 2392..2400) to carry the front's faces; the reveal is
+  where it stood. The opening's broken edge is drawn into the wound picture (AJ3W9XS1: 9553 pixels of 327680 differ).
+- The yard's trestles are 16 wide (24 between them): at 40 apart mapcheck saw a SLOT under the plank.
+
+**What is weak**
+- The cold store THEN: the secret box is beside the prize, not under it (above).
+- The handle behind the lamp (above): found by a player who looks for it beside the kiosk, used at a slant.
+- The yard BEFORE is an open arch on the main street (the design's own note).
+- The kiosk's bell in the walk is shot by the test's own hitscan (`LineAttack`, 10 damage), not the player's weapon.
+- The walk AFTER takes the three doors home by script (`UseBy`) before it goes to the heap, as the other walks do.
+
+**His to judge**: the handle's place behind the lamp; the cold store's secret away from its prize; the plate's size
+(186 by 52 over a door 64 wide); the opening's look from the street (a dark slot with the torch's glow, its edge
+broken in the picture only); the yard BEFORE as a builders' yard; whether one secret a time is enough.
