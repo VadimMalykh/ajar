@@ -277,17 +277,19 @@ HOLE_SILL, HOLE_TOP = 44, 136
 HOLE_REVEAL = (2400, -1948, 2416, -1884)
 HOLE_STRIP = (2392, -1948, 2400, -1884)     # the heap's cells along the wall: their sky at the gap's height
 HOLE_HALL = (2416, -1948, 2512, -1884)      # the passage. A line through the opening (x 2400) and the passage's end
-HOLE_ROOM = (2512, -1948, 2576, -1800)      # (x 2512) rises at most 64 over 112: north of y -1884 it reaches no point
-#                                             of the room north of y -1847 (on free ground, others from x 2592 east;
+HOLE_ROOM = (2512, -1948, 2592, -1800)      # (x 2512) rises at most 64 over 112: north of y -1884 it reaches no point
+#                                             of the room north of y -1838 (on free ground, others from x 2592 east;
 #                                             its north wall south of y -1792: the far side 266 AFTER at y -1792,
 #                                             x 2688..2752, sees every sector with a vertex north of its line, so a
 #                                             room reaching north of it is drawn through that door on GLES)
 HOLE_ROOM_Z = (40, 160)
 HOLE_ROOM_LOOK = dict(wall="STONE2", ftex="FLOOR4_8", ctex="CEIL3_5", light=160)
 HOLE_DARK = 104                         # the reveal's and the passage's light
-HOLE_TORCH = (2560, -1932)              # in the room's south-east corner, seen through the opening (lines through it
-#                                         reach the room's south wall at x 2560); off the way north from the passage
-HOLE_PRIZE = (2544, -1822, 83)          # the megasphere (its radius 20: south to y -1842, 5 north of every line in)
+HOLE_TORCH = (2574, -1930)              # in the room's south-east corner, 2 off both walls (mapcheck: WALL when its
+#                                         radius 16 reaches them), seen through the opening; 46 between it and the
+#                                         passage's end (a room 64 wide left 30: no way past it into the room)
+HOLE_PRIZE = (2544, -1822, 83)          # the megasphere (its radius 20: south to y -1842; at its east edge, x 2564,
+#                                         the lines in reach y -1854)
 
 
 def hole(A, T):
