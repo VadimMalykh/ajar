@@ -1,4 +1,4 @@
-// MAP01's first second, and the end's (PLAN.md, "The end of MAP30", 1 "The same first second"; "MAP30: the end's small
+// MAP01's first second (PLAN.md, "The end of MAP30", 1 "The same first second"; "MAP30: the end's small
 // things and the skills", 3; task map30-end). MAP01 does not simply begin: the screen is black from its first tic, at
 // SOUND_AT a door is heard set down against a brick wall (RED leaning on the cell's wall: the game's own sound for a
 // door leant somewhere, AjarHandler.PlaySet, as a door leant on a fitters' or a night stand makes it), then silence,
@@ -6,15 +6,14 @@
 // said when the picture is up (AjarHandler.PlayerSpawned leaves it to AjarMap01). The level's music starts at once, as
 // it always did, and plays through the dark; nothing else of MAP01 changes (its map, its things, its company).
 //
-// The end of MAP30 (and LOOP) is the same first second: through the night room's dark doorway into the true cell he is
-// set on MAP01's start spot facing MAP01's start angle, and the same AjarDark runs (loop.zs AjarLoop.IntoTheCell): the
-// same black, the same sound at the same tic from RED leaning at the same place, the same silence, the same fade. One
-// class, so that the two ends cannot drift apart.
+// From 2026-12-19 the end of MAP30 (and LOOP) played the same first second through the night room's dark doorway into
+// the true cell (Begin's `place`: he set on MAP01's start spot). Taken out there again on 2026-12-20 on Vadim's word
+// ("I just smoothly stepped to the room, and I liked it more"): he walks on into the cell where the doorway leaves him
+// (loop.zs). The dark is MAP01's own.
 //
 // Not on loading a saved game (a game saved in the dark keeps its dark), not on the title, not under the autotest but in
 // MAP01's mode 6 (MAP=MAP01 MODE=6 tools/smoke.sh: the black at its tic 3 held for a picture, the sound's tic, the
-// picture when the fade is over; ajar.zs's MAP01 script leaves mode 6 to this file). LOOP's mode 20 and MAP30's mode 39
-// test the end's.
+// picture when the fade is over; ajar.zs's MAP01 script leaves mode 6 to this file).
 
 class AjarDark play
 {
