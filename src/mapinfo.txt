@@ -205,6 +205,7 @@ map MAP01 "Borrowed Rooms"
 	nojump
 	nocrouch
 	music = "AJM_ENA1"
+	EventHandlers = "AjarMap01"     // the first second in the dark, a door leant on brick, the picture up (map01.zs)
 }
 
 // Act 1, level 2 (tools/map_hinges2.py)

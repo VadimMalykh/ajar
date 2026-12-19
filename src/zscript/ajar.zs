@@ -1262,6 +1262,35 @@ class AjarHandler : EventHandler
 	static double PitchArg(double p) { return p > 0 && p != 1 ? p : 0; }
 
 	void PlayTake(Actor who) { if (who) who.A_StartSound(TakeName(), CHAN_AUTO, 0, 1.0, ATTN_NORM, PitchArg(UsedTakePitch())); }
+	// the door a home frame takes, by name, as its refusal says it: the one whose far side at f's time is f's (FarAt:
+	// THEN, BEFORE and AFTER a home frame's far id is its time's copy, + 20, + 40, + 60, which no door's own far side
+	// is); "one" when no door of the level is it (task map30-end: until then AFTER's frames said "one" in MAP30)
+	string HomeDoorWord(AjarFrame f)
+	{
+		string which = "one";
+		let di = ThinkerIterator.Create("AjarDoor");
+		AjarDoor o;
+		while (o = AjarDoor(di.Next()))
+		{
+			if (o.IsPair()) continue;
+			int was = o.ownFar, at = FarAt(o, f);
+			o.ownFar = was;         // (FarAt remembers a door's own far side: only asked here, nothing kept)
+			if (o.args[0] == f.args[1] || at == f.args[1]) which = "the " .. o.Label();
+		}
+		return which;
+	}
+	// (the autotest, at its tic 1) every home frame that names its door in its refusal, and the door it names
+	void HomeFramesSaid()
+	{
+		let it = ThinkerIterator.Create("AjarFrame");
+		AjarFrame f;
+		while (f = AjarFrame(it.Next()))
+		{
+			if (!((f.args[4] == 1 || f.args[4] == 5) && (PlateFor(f) || f.args[4] == 5 || f.args[3]))) continue;
+			Console.Printf("AJARTEST info home frame %d (home far side %d) at (%.0f,%.0f): its refusal names %s door", f.args[0], f.args[1], f.pos.x, f.pos.y, HomeDoorWord(f));
+		}
+	}
+
 	void PlaySet(Actor who) { if (who) who.A_StartSound(SetName(), CHAN_AUTO, 0, 1.0, ATTN_NORM, PitchArg(UsedSetPitch())); }
 
 	// A swap: the door comes off (take), and a moment later the other goes
@@ -1319,9 +1348,15 @@ class AjarHandler : EventHandler
 		Say(LODGER_WATER);
 	}
 
+	// The tutorial's words for the acts (a door taken down, picked up, hung, swapped: SayHung, UseFrame, TakeLeaning)
+	// are not said once a level has had them stopped (MAP30's end from the gallery on: loop.zs Seize). Refusals and the
+	// level's own words still are.
+	bool actsQuiet;
+
 	// What hanging the carried door in f has to say.
 	void SayHung(AjarDoor d, AjarDoor old)
 	{
+		if (actsQuiet) return;
 		if (AjarHinge.SaysFlip(self, d, old)) return;     // the Flip door's own line (the flip lab, hinge.zs)
 		if (AjarFlip.SaysHung(self, d, old)) return;      // the 64 Flip's (flip.zs)
 		if (AjarTrio.SaysHung(self, d, old)) return;      // a Trio's leaf: where it opens, or that it is shut (trio.zs)
@@ -1430,12 +1465,10 @@ class AjarHandler : EventHandler
 		{
 			if (PlateFor(f) || f.args[4] == 5 || f.args[3])
 			{
-				// a sprung frame that takes one door (shut.zs), a plain one (MAP32), a brass one of a chain
-				string which = "one";
-				let di = ThinkerIterator.Create("AjarDoor");
-				AjarDoor o;
-				while (o = AjarDoor(di.Next())) if (!o.IsPair() && o.args[0] == f.args[1]) which = "the " .. o.Label();
-				Say("This frame takes " .. which .. " door\nand no other.");
+				// a sprung frame that takes one door (shut.zs), a plain one (MAP32), a brass one of a chain. The door it
+				// takes is the one whose far side at f's time is f's (FarAt: THEN, BEFORE and AFTER a home frame's far id
+				// is its time's copy, + 20, + 40, + 60, which no door's own far side is)
+				Say("This frame takes " .. HomeDoorWord(f) .. " door\nand no other.");
 			}
 			else Say("The brass frame takes one door only:\nthe one that opens onto this room.");
 			return;
@@ -1445,11 +1478,12 @@ class AjarHandler : EventHandler
 		{
 			carried = Unhang(f);
 			PlayTake(user);
-			if (carried.IsClocked()) Say("You take down the " .. carried.ClockName() .. " door.\n" .. (carried.SpanFrom() ? "Then and before" : "Now and then") .. ", the frame is empty.");
+			if (actsQuiet) {}
+			else if (carried.IsClocked()) Say("You take down the " .. carried.ClockName() .. " door.\n" .. (carried.SpanFrom() ? "Then and before" : "Now and then") .. ", the frame is empty.");
 			else if (carried.IsPair()) Say("You unhinge a leaf of the " .. carried.Label() .. " pair.");
 			else Say("You unhinge the " .. carried.Label() .. " door.");
 			// a door come home taken down: one more line, if what was said leaves room for it (two lines at most)
-			if (wasHome && said.IndexOf("\n") < 0) Say(said .. "\n" .. ShutAgain(secret));
+			if (wasHome && !actsQuiet && said.IndexOf("\n") < 0) Say(said .. "\n" .. ShutAgain(secret));
 		}
 		else if (!f.door && carried)
 		{
@@ -1464,7 +1498,7 @@ class AjarHandler : EventHandler
 			Hang(carried, f);
 			PlaySwap(user);
 			SayHung(carried, old);
-			if (wasHome && !(secret ? secretOutBuilt : wayOutBuilt) && said.IndexOf("\n") < 0) Say(said .. "\n" .. ShutAgain(secret));
+			if (wasHome && !actsQuiet && !(secret ? secretOutBuilt : wayOutBuilt) && said.IndexOf("\n") < 0) Say(said .. "\n" .. ShutAgain(secret));
 			carried = old;
 		}
 		else
@@ -1486,7 +1520,8 @@ class AjarHandler : EventHandler
 		d.Hide();
 		carried = d;
 		PlayTake(user);
-		if (d.args[3] == 2) { d.args[3] = 0; Say("Your hands find the " .. d.Label() .. " door\nthat only the glass showed."); }
+		if (actsQuiet) { if (d.args[3] == 2) d.args[3] = 0; }
+		else if (d.args[3] == 2) { d.args[3] = 0; Say("Your hands find the " .. d.Label() .. " door\nthat only the glass showed."); }
 		else if (d.IsStray()) Say("A STRAY door: it has forgotten where it belongs.\nHang it and it opens onto somewhere, once, for a few seconds.");
 		else if (d.IsClocked() && d.SpanFrom()) Say("The ten-year door. Hung in a frame, it opens\nonto the same frame ten years before (or after).");
 		else if (d.IsClocked()) Say("The clocked door. Hung in a frame, it opens\nonto the same frame at the other time.");
@@ -1641,6 +1676,12 @@ class AjarHandler : EventHandler
 	{
 		let mo = players[e.PlayerNumber].mo;
 		if (!mo || gamestate == GS_TITLELEVEL) return;      // the title's cell (title.zs) says nothing
+		if (AjarMap01.SaysHint()) return;      // MAP01's first second in the dark: said when the picture is up (map01.zs)
+		SayFirstHint();
+	}
+
+	void SayFirstHint()
+	{
 		// a level with no door to carry (MAP31) says what it has instead
 		if (ThinkerIterator.Create("AjarDoor").Next()) Say("USE a door to take it with you.\nUSE an empty frame to hang it there.\nA door always opens onto its own far side.");
 		else if (ThinkerIterator.Create("AjarZone").Next()) Say("Three halls, three fights.\nA door with a clock on it leads out of a fight: to before it began.");
@@ -1820,6 +1861,7 @@ class AjarHandler : EventHandler
 		int mode = CVar.GetCVar("ajar_autotest").GetInt();
 		if (!mode || !mo) return;
 		int t = testTic++;
+		if (t == 1) HomeFramesSaid();
 		if (t % 35 == 0)       // (MAP32's played demonstration, mode 20, is watched: not on the screen)
 			Console.PrintfEx(mode == 20 ? PRINT_HIGH | PRINT_NONOTIFY : PRINT_HIGH, "AJARTEST t=%d pos=(%d,%d,%d) carried=%s", t, mo.pos.x, mo.pos.y, mo.pos.z, carried ? carried.Label() : "-");
 		if (level.mapname ~== "ENG") return;       // the engine tests have their own handler (engtest.zs)
@@ -1920,6 +1962,7 @@ class AjarHandler : EventHandler
 		else if (level.mapname ~== "MAP01" && mode == 3) BorrowedRoomsShoot(mo, t);
 		else if (level.mapname ~== "MAP01" && mode == 4) BorrowedRoomsSelf(PlayerPawn(mo), t);
 		else if (level.mapname ~== "MAP01" && mode == 5) BorrowedRoomsPit(PlayerPawn(mo), t);
+		else if (level.mapname ~== "MAP01" && mode == 6) return;     // the first second in the dark (map01.zs, AjarMap01)
 		else if (level.mapname ~== "MAP01" && mode == 9) { if (t == 35) { Take(mo, 1); FindFrame(101).Activate(mo); Pose(mo, 128, -1340, 0, 90); } }    // the walk's hang, held (the loop lab's same view: looptest.zs, mode 6)
 		else if (level.mapname ~== "MAP01") BorrowedRoomsScript(mo, t);
 	}

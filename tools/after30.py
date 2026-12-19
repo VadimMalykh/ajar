@@ -112,6 +112,13 @@ KIND_POST = dict(AJQPD="trim")
 for _n, _k in KIND_POST.items():
     assert _n not in KIND, _n
     KIND[_n] = _k
+# the foyer stair's rails (map_secondfix_town's joinery: AJRAIL, the game's brass railing, 64 by 32), masked as the
+# iron gates: the brass dulled and tarnished, the see-through kept (task map30-end: AFTER untaken they were polished
+# brass). Drawn after all the names above (make1)
+KIND_RAIL = dict(AJRAIL="masked")
+for _n, _k in KIND_RAIL.items():
+    assert _n not in KIND, _n
+    KIND[_n] = _k
 TILED = {"AJBDA": 128, "AJBDB": 128, "AJBDC": 128}      # pictures wider than 64 drawn at their kind's width all the same
 # pictures not 64 wide (kept at their own width; tools/gfx_after30.py checks this list against the pictures)
 NOT64 = {"AJ29MF": 672, "AJ29CN": 256, "AJ29RA": 128, "AJ29RN": 128, "AJ29VG": 192, "AJ29NB": 80, "AJ29IC": 16,
@@ -127,7 +134,8 @@ CODES = {"AJ9YB1": "9YB", "AJ9YP1": "9YP", "AJ4Y1W": "4YW", "AJ28DKB": "DKB", "A
          "AJ22GPN": "GPN", "AJ22GSN": "GSN", "AJ22FS": "2FS", "AJHDOR": "HDR",
          "AJ22FQN": "FQN", "AJ22HQN": "HQN", "AJ22FSN": "FSN",
          "AJ22BRN": "1BR", "AJ22BFN": "1BF", "AJ22BSN": "1BS",
-         "AJ22BEN": "1BE", "AJ22BLN": "1BL", "AJ22BIN": "1BI", "AJ22BTN": "1BT", "AJ22BKN": "1BK"}
+         "AJ22BEN": "1BE", "AJ22BLN": "1BL", "AJ22BIN": "1BI", "AJ22BTN": "1BT", "AJ22BKN": "1BK",
+         "AJRAIL": "RAL"}
 
 
 def code(n):

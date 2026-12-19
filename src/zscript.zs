@@ -152,6 +152,7 @@ version "4.10"
 #include "zscript/triotest.zs"
 #include "zscript/booth.zs"               // the control booth trial (map BOOTH): the levers, the shutters, the glass that stops a blast
 #include "zscript/boothtest.zs"
+#include "zscript/map01.zs"               // MAP01's first second in the dark, and the end's the same (AjarDark; task map30-end)
 #include "zscript/loop.zs"                // the loop lab (map LOOP): MAP30's end, the cell twice, the capsule, the mouth onto brick
 #include "zscript/finale.zs"              // MAP30's closing sequence after THE END, and its pictures' camera (task map30-finale)
 #include "zscript/looptest.zs"

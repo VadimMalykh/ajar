@@ -938,8 +938,11 @@ def street(cp):
         s1, s2 = SD_STEPS
         cp.room((EF, STREET_S, SD_FRONT, s1), **sd)
         cp.room((EF, LANDING[1], SD_FRONT, SD_N), **sd)
+        # (R3's region, task map30-end: the front over the steps and the landing then changes with the stretch as the
+        # walls beside it, leak.zs swapping a wall by its own sector's look; until then it kept the town's picture
+        # taken)
         stone = dict(ceil=SKY_TOP, ctex="F_SKY1", light=TAKEN[3]["light"], wall=DOOM_WALL, side=DOOM_WALL,
-                     ftex=DOOM_TOP)
+                     ftex=DOOM_TOP, raw=stretch(R3))
         for i in range(8):
             y = s1 + 32 * i
             cp.room((EF, y, SD_FRONT, y + 32), floor=PAVE + (END_FLOOR - PAVE) * (i + 1) // 8, **stone)
@@ -1421,9 +1424,13 @@ TOWN_PARTS = _parts(
           "AJYSF3",
     ground="AJQAS AJ4F1",
     soffit="AJ29GF AJ29GY AJ29SM AJYBC3 AJYFC3 AJYFL3 AJYHC3",
-    keep="AJFRAME AJRAIL CEIL5_1")
+    keep="AJFRAME CEIL5_1",
+    rail="AJRAIL")
 TOWN_PARTS["AJ30BPA"] = "wall"          # frame b's plate AFTER (task map30-then29): taken, the auditorium's wall Doom's
 TOWN_PARTS["STONE2"] = "keep"           # the cold store's doorway AFTER (task map30-secrets): Doom's stone already
+# the foyer stair's rails taken: Doom's iron bars (the IWAD's MIDBARS3, 64 by 72, standing from each step as the brass
+# rail did; task map30-end: until then they kept the town's polished brass in Doom's look)
+RAIL_DOOM = "MIDBARS3"
 LANE_STRIP = (TOWN.L1[0], WALL[3][0], TOWN.L1[2], WALL[3][1])   # Doom's wall across the lane: R3's, as the street's
 
 
@@ -1435,6 +1442,8 @@ def doom_name(n, region):
     assert part, f"the south ground AFTER: {n} has no part in TOWN_PARTS"
     if part == "keep":
         return None
+    if part == "rail":
+        return RAIL_DOOM
     d = TAKEN[region]
     return d.get(part) or d["wall" if part in ("facade", "fence", "bars", "sign") else part]
 

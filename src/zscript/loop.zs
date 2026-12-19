@@ -9,10 +9,13 @@
 //     gallery, Seize(): first the game is saved (LevelLocals.MakeAutoSave, as map34.zs and last.zs save: a death on the
 //     gallery or in the hall then costs the end, not the round); walls are heard to fall down the street, at the spots
 //     with tid SLAM_T, the farthest first, SLAM_TICS apart, at SLAM_ATTEN (Heard: each is heard where he stands, each
-//     fainter than the next); SLAM_TICS after the last the breach's own wall comes down (its ceiling onto its floor, Doom's
-//     stone shown on the gallery's side, a wall to everything), as soon as nobody stands in it and he is on the hall's
-//     side of it, and is heard as the last of them. Seize also starts the flood (AjarFlood, FLOOD: from the vault
-//     through GREEN, the light mix for its first 30 seconds, the full one after). In MAP30 the street is not taken
+//     fainter than the next); SLAM_TICS after the last the breach's own wall comes down (its floor up to its ceiling:
+//     Doom's stone in the hole, 48 by 64, from either side, the gallery's own wall over it as before; a wall to
+//     everything and to sound), as soon as nobody stands in it and he is on the hall's
+//     side of it, and is heard as the last of them. Seize also starts the flood (AjarFlood, FloodSettings: from the vault
+//     through GREEN, the light mix for its first 30 seconds, the full one after; its pace and crowd by skill), and from
+//     it on the tutorial's words for the acts (taken down, picked up, hung) are not said (ajar.zs actsQuiet; refusals
+//     and the level's own words are). In MAP30 the street is not taken
 //     back: he can never see it again (the breach shuts behind him), so it is only heard.
 //  2. In the old cell (and its frame's recess) he cannot fall below 1 health: the blow that would kill him there takes
 //     him to the capsule instead, as a room of goes does (shut.zs GoesKilled): his shape left where he fell, the fog,
@@ -24,7 +27,7 @@
 //     the capsule's door back onto the frame while it is open; no monster passes it (blockmonsters on both lines).
 //  3. In the capsule, once his whole box is clear of its door's line and recess (ClearInCapsule; until then he may turn
 //     back: at a slow step the door shut the tic his centre crossed held him in the wall, task map30-finale), Arrive:
-//     the time door shuts behind him, both ways; the flood's spawner stops (AjarFlood.held); RED leaves his hands (the take sound) and
+//     the time door shuts behind him, both ways; the flood's spawner stops (AjarFlood.held); RED leaves his hands (in silence) and
 //     leans in the watched cell; RED's far side is MAP01's hall's west wall (201, far_id(RED)) from now on. After a
 //     second a figure in the marine's own sprites stands on the watched cell's start spot facing north, walks to RED,
 //     takes it (the real RED, by script; carried upright at its left side, LoopPack), hangs it in WATCH_FRAME (112):
@@ -36,7 +39,10 @@
 //  4. Out of it, into the night room's west end. Once he is in the room (48 past its west end) the capsule's door shuts
 //     behind him and RED is taken out of WATCH_FRAME and leant in the true cell at MAP01's RED_LEANS (GoneOut).
 //     The east end's mouth (NIGHT_MOUTH) is a line portal onto a plain piece of the true cell's south wall (CELL_SOUTH),
-//     two-sided with a nook behind it (ajarend.true_map01). Once he is clear of it, it is a wall to everything (ShutSouth).
+//     two-sided with a nook behind it (ajarend.true_map01). Through it MAP01's first second (IntoTheCell, map01.zs
+//     AjarDark, the same as MAP01's own): black from the tic he is in the cell, he set on MAP01's start spot facing
+//     north (the mouth leaves him 80 south of it, at the south wall), RED heard leant on the brick, silence, the
+//     picture up. Once he is clear of the south wall, it is a wall to everything (ShutSouth).
 //  5. He takes RED and hangs it in frame 101 himself (the ordinary USE): NOW, RED opens onto 201, MAP01's hall as MAP01
 //     begins. No old self of RED is made anywhere: no frame stands at 101's spot AFTER, nor at 111's or 112's NOW.
 //  6. Across RED's line into the hall he walks on; from the tic he crosses he cannot be killed (bBuddha while RED hangs
@@ -45,7 +51,8 @@
 //     and the closing pictures and cards (End; finale.zs, AjarFinale), and when the music is over (or the sequence is
 //     skipped) the level is left: MAP30's next is EndTitle, the title (LOOP's is LOOP).
 // The music: the level's piece until he arrives in the capsule, then MAP01's own (CAPSULE_MUSIC, Arrive) to THE END.
-// Nothing is said on screen but THE END (and the closing sequence's names and cards).
+// Nothing is said on screen but THE END (and the closing sequence's names and cards): from Seize on not even the
+// tutorial's words for the acts (ajar.zs actsQuiet).
 
 // The figure the capsule shows: the Doom guy as MAP01 begins (the player's own sprites and colours). Not solid, not
 // shot, never a monster's target.
@@ -90,8 +97,15 @@ class AjarLoop : EventHandler
 	const SLAM_T = 2689;            // spots down the street where a wall is heard to fall
 	const TIME_TEX = "AJDR10";
 	const RED_TEX = "AJDR1";
-	const STONE = "STONE2";         // Doom's stone: the wall come down in the breach, seen from the gallery
-	const FLOOD = "period=35,cap=30,mix=3,lead=1,grow=30";     // the flood (flood.zs): light for 30 s, full after
+	const STONE = "STONE2";         // Doom's stone: the wall come up in the breach, seen from the gallery
+	const FLOOD = "mix=3,lead=1,grow=30";     // the flood (flood.zs): light for 30 s, full after; its pace and crowd by skill:
+	// at once at most FloodCap of it alive, one more every FloodPeriod tics; skill 1 (Just visiting) and 2 (Short stay)
+	// by the ratios the generator thins Doom's companies (every second, three in four): 15 and 52, 23 and 44; 3 and 4
+	// as designed, 30 and 35. (The CVar ajar_flood still wins: flood.zs Set.)
+	static int FloodCap(int k) { return k == 0 ? 15 : k == 1 ? 23 : 30; }
+	static int FloodPeriod(int k) { return k == 0 ? 52 : k == 1 ? 44 : 35; }
+	static int SkillIndex() { return clamp(G_SkillPropertyInt(SKILLP_ACSReturn), 0, 3); }     // 0-based: skill 1 is 0
+	static string FloodSettings() { int k = SkillIndex(); return String.Format("period=%d,cap=%d,%s", FloodPeriod(k), FloodCap(k), FLOOD); }
 	const STEP_IN = 64;             // he has stepped onto the gallery: this far past BREACH
 	const SLAM_TICS = 20;           // the walls fall this far apart
 	const SLAM_SOUND = "doors/dr2_clos";
@@ -178,6 +192,9 @@ class AjarLoop : EventHandler
 	int southShutAt;
 	string music;                   // what Arrive asked for ("": the level's own still; the tests: the runs have no sound)
 	int musicAt;
+	AjarDark dark;                  // the first second in the true cell, MAP01's (map01.zs): begun as he comes through the mouth
+	bool darkBegun;
+	int darkAt;
 	AjarFinale finale;              // the closing sequence after THE END (finale.zs)
 	bool finaleShort;               // (the tests) run it short
 
@@ -233,7 +250,7 @@ class AjarLoop : EventHandler
 	// capsule's south wall at gi - 240): only then has he arrived (Arrive), and the time door shuts behind him
 	bool ClearInCapsule(Actor a) { return InCapsule(a.pos.xy) && a.pos.y >= gi - 240 + a.radius + 1; }
 	bool InNight(Vector2 p) { return p.x >= nx - 64 && p.x <= nx + nlen + 64 && p.y >= ny && p.y <= ny + 256; }
-	bool InTrueCell(Vector2 p) { Vector2 q = p - trueO; return q.x >= 0 && q.x <= 256 && q.y >= -1500 && q.y <= -1180; }
+	clearscope bool InTrueCell(Vector2 p) { Vector2 q = p - trueO; return q.x >= 0 && q.x <= 256 && q.y >= -1500 && q.y <= -1180; }
 	bool InWatched(Vector2 p) { Vector2 q = p - watchO; return q.x >= 0 && q.x <= 256 && q.y >= -1500 && q.y <= -1180; }
 	static bool HallBox(Vector2 q) { return q.x >= -64 && q.x <= 1280 && q.y >= -100 && q.y <= 832; }
 	bool InHallF(Vector2 p) { return HallBox(p - hallFO); }
@@ -302,6 +319,10 @@ class AjarLoop : EventHandler
 			SceneTick(mo);
 			if (capsuleOpen && InNight(mo.pos.xy) && mo.pos.x >= nx + 48) GoneOut();
 		}
+		// through the mouth into the true cell: MAP01's first second (map01.zs AjarDark): black, RED heard leant on the
+		// brick, silence, the picture up, he on MAP01's start spot facing north
+		if (phase == NIGHT && !darkBegun && InTrueCell(mo.pos.xy)) IntoTheCell(mo);
+		if (dark) dark.Tick(mo);
 		// the mouth's target is two-sided (ajarend.true_map01), for his box to come out of it; once he is clear, a wall
 		if (!southShut && InTrueCell(mo.pos.xy) && mo.pos.y >= trueO.y - 1500 + mo.radius + 1) ShutSouth();
 		if (phase == NIGHT && red.frame && red.frame.args[0] == TRUE_FRAME) { phase = HUNG; hungAt = level.maptime; }
@@ -339,9 +360,10 @@ class AjarLoop : EventHandler
 		seizedAt = level.maptime;
 		savedAt = level.maptime;
 		LevelLocals.MakeAutoSave();
+		if (h) h.actsQuiet = true;      // the tutorial's words for the acts are not said from here on (ajar.zs actsQuiet)
 		if (fl && !fl.on)
 		{
-			fl.defaults = FLOOD;
+			fl.defaults = FloodSettings();
 			fl.Start();
 		}
 	}
@@ -371,9 +393,12 @@ class AjarLoop : EventHandler
 			breachDown = true;
 			breachDownAt = level.maptime;
 		}
-		double f = breachSec.CenterFloor();
-		breachSec.MoveCeiling(BREACH_SPEED, f, -1, -1, false);
-		if (breachSec.CenterCeiling() <= f + 0.01) ShutBreach();
+		// its floor comes up to its ceiling: Doom's stone fills the hole (the lower on both sides, tools/ajarend.py breach),
+		// and the gallery's wall over it stays as it was (its upper, pegged to the gallery's ceiling)
+		double c = breachSec.CenterCeiling();
+		// (MoveFloor's destination is the plane's distance, not a height: PointToDist)
+		breachSec.MoveFloor(BREACH_SPEED, breachSec.floorplane.PointToDist(breachSec.centerspot, c), -1, 1, false);
+		if (breachSec.CenterFloor() >= c - 0.01) ShutBreach();
 	}
 
 	// does anything solid or shootable stand in s (its box over s's box)?
@@ -406,9 +431,10 @@ class AjarLoop : EventHandler
 			Line l = breachSec.lines[k];
 			if (l.backsector) l.flags |= solid;
 		}
-		// Doom's stone where the breach was, on the gallery's side
+		// Doom's stone in the hole on the gallery's side (its lower, from the gallery's floor to the breach's ceiling): the
+		// generator gives it, unseen while the floors were level; set here again in case a map gave none
 		Side sd = bLine.frontsector == breachSec ? bLine.sidedef[1] : bLine.sidedef[0];
-		if (sd) sd.SetTexture(Side.top, TexMan.CheckForTexture(STONE, TexMan.Type_Any));
+		if (sd) sd.SetTexture(Side.bottom, TexMan.CheckForTexture(STONE, TexMan.Type_Any));
 		if (breachSpot) breachSpot.A_StartSound(SLAM_SOUND, CHAN_AUTO);
 		if (CVar.GetCVar("ajar_autotest").GetInt())
 			Console.Printf("AJARTEST info the breach shut at %d (seized at %d; waited %d tics)", breachShutAt, seizedAt, breachWaited);
@@ -536,7 +562,7 @@ class AjarLoop : EventHandler
 			timeDoor = false;
 		}
 		// RED leaves his hands (or the frame it was left in) and leans in the watched cell, where the figure finds it
-		if (h.carried == red) { h.carried = null; h.PlayTake(mo); }
+		if (h.carried == red) h.carried = null;        // in silence (the take is a thief's sound): RED's sound is the dark's, its lean on brick
 		else if (red.frame) h.Unhang(red.frame);
 		red.carried = true;
 		red.args[0] = RED_FAR;          // its other far side, for the rest of the map
@@ -736,6 +762,17 @@ class AjarLoop : EventHandler
 		Lean(T(RED_X, RED_Y));
 	}
 
+	// Through the mouth he comes out of the true cell's south wall facing north, 80 south of MAP01's start spot: he is set
+	// on it at once (the picture is black from this tic), as MAP01 begins; the same AjarDark as MAP01's (map01.zs)
+	void IntoTheCell(PlayerPawn mo)
+	{
+		darkBegun = true;
+		darkAt = level.maptime;
+		dark = AjarDark.Begin(mo, red, trueO, true);
+		if (CVar.GetCVar("ajar_autotest").GetInt())
+			Console.Printf("AJARTEST info through the mouth at %d: the dark begun, he set at (%.0f,%.0f) facing %.0f", darkAt, mo.pos.x, mo.pos.y, mo.angle);
+	}
+
 	void ShutSouth()
 	{
 		Line l = h.FindLine(CELL_SOUTH);
@@ -760,6 +797,10 @@ class AjarLoop : EventHandler
 	override void RenderOverlay(RenderEvent e)
 	{
 		if (finale) { finale.Draw(e, caption); return; }
+		if (dark) dark.Draw(e);
+		// the frame between his step through the mouth and the next tic (the dark is begun at the start of a tic,
+		// before he moves): already black, not a glimpse of the cell
+		else if (phase == NIGHT && !darkBegun && InTrueCell(e.ViewPos.xy)) Screen.Dim(0, 1.0, 0, 0, Screen.GetWidth(), Screen.GetHeight());
 		if (caption == "") return;
 		Screen.DrawText(BigFont, Font.CR_GOLD, 320 - BigFont.StringWidth(caption) / 2, 360, caption, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
 	}

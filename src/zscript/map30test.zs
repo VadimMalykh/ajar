@@ -70,6 +70,10 @@
 // post's niche THEN and BEFORE (its two medikits taken), the archway's gate THEN speaking, the market's clock NOW at
 // 11.45, the film's camera and THEN's screen on it, the other screens as they were; 35 their views (smoke_MAP30_35.cfg);
 // 36 the frame rate in THEN's auditorium facing the screen, the camera drawing and then gone (RenderOverlay).
+// The end's small things (task map30-end): 39 the end's first second as MAP01's, and sound through the mouth
+// (looptest.zs mode 20, handed over at once; smoke_MAP30_39.cfg); 40 the town AFTER, R3 taken then all free: the safe
+// deposit's front over the steps, the foyer stair's rails, the torn screen (smoke_MAP30_40.cfg); 41 the end's views:
+// the breach shut, the capsule's door, the figure turning and gone (looptest.zs mode 21; smoke_MAP30_41.cfg).
 
 class Map30Test : EventHandler
 {
@@ -303,6 +307,9 @@ class Map30Test : EventHandler
 		else if (mode == 35) StreetViews(mo);
 		else if (mode == 36) FilmRate(mo);
 		else if (mode == 19 && tic == 2 && lt) lt.TakeOver(19);     // the end's trap search, at once (looptest.zs mode 19)
+		else if (mode == 39 && tic == 2 && lt) lt.TakeOver(20);     // the end's first second, MAP01's (looptest.zs mode 20)
+		else if (mode == 40) EndTownViews(mo);
+		else if (mode == 41 && tic == 2 && lt) lt.TakeOver(21);     // the end's views (looptest.zs mode 21)
 		Drive(mo);
 	}
 
@@ -777,7 +784,7 @@ class Map30Test : EventHandler
 			}
 			else if (T() == 4)
 			{
-				Check("h1RefusesYellow", h.carried == yellow && !F(108).door && h.said.IndexOf("and no other") >= 0, h.said);
+				Check("h1RefusesYellow", h.carried == yellow && !F(108).door && h.said.IndexOf("and no other") >= 0 && h.said.IndexOf("takes the BLUE door") >= 0, h.said);
 				Through(mo, 2240, 680 + OFF, 90);
 			}
 			else if (T() == 60)
@@ -797,12 +804,12 @@ class Map30Test : EventHandler
 			else if (T() == 1) { Check("pinkInHand", h.carried == pink, h.said); Front(mo, 109); PressUse(mo); }
 			else if (T() == 2)
 			{
-				Check("h2RefusesPink", h.carried == pink && !F(109).door && h.said.IndexOf("and no other") >= 0, h.said);
+				Check("h2RefusesPink", h.carried == pink && !F(109).door && h.said.IndexOf("and no other") >= 0 && h.said.IndexOf("takes the YELLOW door") >= 0, h.said);
 				Front(mo, 149); PressUse(mo);
 			}
 			else if (T() == 3)
 			{
-				Check("h2BeforeRefusesPink", h.carried == pink && !F(149).door && h.said.IndexOf("and no other") >= 0, h.said);
+				Check("h2BeforeRefusesPink", h.carried == pink && !F(149).door && h.said.IndexOf("and no other") >= 0 && h.said.IndexOf("takes the YELLOW door") >= 0, h.said);
 				Through(mo, 2368, 680 + 2 * OFF, 90);
 			}
 			else if (T() == 60)
@@ -1136,17 +1143,17 @@ class Map30Test : EventHandler
 			if (T() == 0) { Front(mo, 126); PressUse(mo); }
 			else if (T() == 1)
 			{
-				Check("frameBRefusesPinkThen", h.carried == pink && !F(126).door && h.said.IndexOf("and no other") >= 0, h.said);
+				Check("frameBRefusesPinkThen", h.carried == pink && !F(126).door && h.said.IndexOf("and no other") >= 0 && h.said.IndexOf("takes the YELLOW door") >= 0, h.said);
 				Front(mo, 106); PressUse(mo);
 			}
 			else if (T() == 2)
 			{
-				Check("frameBRefusesPinkNow", h.carried == pink && !F(106).door && h.said.IndexOf("and no other") >= 0, h.said);
+				Check("frameBRefusesPinkNow", h.carried == pink && !F(106).door && h.said.IndexOf("and no other") >= 0 && h.said.IndexOf("takes the YELLOW door") >= 0, h.said);
 				Front(mo, 166); PressUse(mo);
 			}
 			else if (T() == 3)
 			{
-				Check("frameBRefusesPinkAfter", h.carried == pink && !F(166).door && h.said.IndexOf("and no other") >= 0, h.said);
+				Check("frameBRefusesPinkAfter", h.carried == pink && !F(166).door && h.said.IndexOf("and no other") >= 0 && h.said.IndexOf("takes the YELLOW door") >= 0, h.said);
 				Front(mo, 146); PressUse(mo);
 			}
 			else if (T() == 4)
@@ -1457,6 +1464,35 @@ class Map30Test : EventHandler
 		else if (v >= 32) SquareViews(mo, v - 32);
 	}
 
+	// --- 40: the end's small things in the town AFTER (task map30-end; smoke_MAP30_40.cfg, a picture each 70 tics): R3
+	// taken, then the doors home by script and all free: the safe deposit's front over the steps (view 5's and 26's
+	// poses), the foyer stair's rails, the picture house's torn screen; the rails NOW (unchanged)
+	void EndTownViews(Actor mo)
+	{
+		if (T() % 70 != 0) return;
+		int v = T() / 70;
+		if (v == 0) return;     // (the level settled first)
+		if (v == 7)             // the doors home by script (all free a moment later), meanwhile the rails NOW
+		{
+			UseBy(mo, 105); UseBy(mo, 108);
+			UseBy(mo, 126); UseBy(mo, 129);
+			UseBy(mo, 147); UseBy(mo, 150);
+			Info(String.Format("views: freed; %s", Gates()));
+			Pose(mo, 1990, -3200, 236, 8);
+			Info("endview 7: the foyer stair's rails NOW");
+			return;
+		}
+		if (v >= 14) { Done(); return; }
+		int k = v < 7 ? v - 1 : v - 8;
+		if (k == 0) Pose(mo, 2300, -2260 + AY, 340, -12);              // the safe deposit's front over the steps, from the street
+		else if (k == 1) Pose(mo, 2420, -2330 + AY, 0, -10);           // ... from the steps
+		else if (k == 2) Pose(mo, 2420, -2420 + AY, 60, -14);          // ... from the steps' foot up them
+		else if (k == 3) Pose(mo, 1990, -3200 + AY, 236, 8);           // the foyer stair's rails
+		else if (k == 4) Pose(mo, 1500, -3344 + AY, 180, -12);         // the picture house's torn screen
+		else if (k == 5) Pose(mo, 1280, -3344 + AY, 180, -24);         // ... close
+		Info(String.Format("endview %d (%s): %s; %s", v, v < 7 ? "taken" : "free", Where(mo), Gates()));
+	}
+
 	// --- 4 (from view 32) and 6 (these alone): the houses round the square, the street open over the gate, the lane
 	// walked behind the bus (tasks `map30-square`, `map30-square2`): at AFTER (the doors home by script: R1 free), NOW
 	// and THEN the same twenty, BEFORE four, then AFTER with R1 taken again (BLUE back in a) his first spot. Time 0
@@ -1720,8 +1756,15 @@ class Map30Test : EventHandler
 		}
 		string s = String.Format("YELLOW's NOW %d + %d ambushers, PINK's NOW %d + %d, PINK's THEN %d + %d; at another time %d", placed[0], amb[0], placed[1], amb[1], placed[2], amb[2], wrong);
 		int skill = CVar.GetCVar("skill").GetInt();
-		if (skill == 2)
-			Check("companiesByLineSkill3", placed[0] == 32 && amb[0] == 10 && placed[1] == 36 && amb[1] == 0 && placed[2] == 12 && amb[2] == 6 && wrong == 0, s);
+		// the generator's counts (tools/udmf.py _skills thins Doom's monsters and the ambushers by kind in the order
+		// placed: skill 1 every second, skill 2 three in four), reckoned from MAP30.wad's things with the companies' ids
+		// and their skill flags (task map30-end); 4 as 3
+		if (skill == 2 || skill == 3)
+			Check("companiesByLineSkill" .. (skill + 1), placed[0] == 32 && amb[0] == 10 && placed[1] == 36 && amb[1] == 0 && placed[2] == 12 && amb[2] == 6 && wrong == 0, s);
+		else if (skill == 1)
+			Check("companiesByLineSkill2", placed[0] == 23 && amb[0] == 8 && placed[1] == 30 && amb[1] == 0 && placed[2] == 9 && amb[2] == 4 && wrong == 0, s);
+		else if (skill == 0)
+			Check("companiesByLineSkill1", placed[0] == 17 && amb[0] == 5 && placed[1] == 19 && amb[1] == 0 && placed[2] == 5 && amb[2] == 3 && wrong == 0, s);
 		else Info(String.Format("companies on skill %d: %s", skill + 1, s));
 		Check("nobodyBefore", before == 0, String.Format("%d", before));
 		Check("afterTenantsAsBuilt", after == 14, String.Format("%d", after));
@@ -3902,7 +3945,7 @@ class Map30Test : EventHandler
 			Through(mo, 2370, SITE_PUSH_Y[step] + Y(T_B), 0);
 		}
 	}
-	const SITE_MAIN_FRONTS = "NOW -2900 AJ29SF; NOW -2300 AJ29SF; NOW -2080 AJ29SF; THEN -2900 AJ29SF; THEN -2300 AJ29SF; THEN -2080 AJ29SF; AFTER -2900 BSTONE2; AFTER -2300 AJ30ASF; AFTER -2080 BSTONE2";	// (main's, read from its package of 67615fb)
+	const SITE_MAIN_FRONTS = "NOW -2900 AJ29SF; NOW -2300 AJ29SF; NOW -2080 AJ29SF; THEN -2900 AJ29SF; THEN -2300 AJ29SF; THEN -2080 AJ29SF; AFTER -2900 BSTONE2; AFTER -2300 BSTONE2; AFTER -2080 BSTONE2";	// (main's, read from its package of 67615fb; AFTER -2300 since task map30-end: the steps' front there in R3's stretch as its neighbours, AJ30ASF only while R3 is untaken)
 	static const double SITE_VIEWS[] = {
 		2176, -2528, 0, 0, 2,       //  0 BEFORE the frontage from the carriageway opposite
 		2072, -2528, 0, 0, 2,       //  1 from the west pavement opposite
