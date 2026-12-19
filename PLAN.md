@@ -67028,3 +67028,6 @@ USE line. RED in 111, its far side 261 and GREEN in 113 unchanged (the pictures 
   top hinge, as GREEN's leaf.
 - On the package of the first `wt.sh pack` (commit 33d0ac7, before the bag's light): LOOP MODE=19 29 checks, MAP30
   MODE=19 29, MAP30 MODE=2 40 and its LOOP walk 69, all 0 failed; pkgdiff against main's the same five entries.
+- On the package of the second `wt.sh pack` (commit c1395e6, with the bag's light): MAP30 MODE=19 29 checks, MAP30
+  MODE=2 40 and its LOOP walk 69, all 0 failed; pkgdiff against main's the same five entries, maps/LOOP.wad as in the
+  first pack (213288 bytes, the two mouths and two MapSpots), maps/MAP30.wad now 4294 sectors and 723 things.
