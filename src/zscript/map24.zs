@@ -423,6 +423,7 @@ class AjarLeftHanging : EventHandler
 		for (int k = 0; k < histSide.Size(); k++)
 		{
 			if (!CountedAt(histSideBy[k], histSideBefore[k], by, at)) continue;
+			if (!level.sides[histSide[k]].GetTexture(histPart[k]).IsValid()) continue;     // (146's face with a door in it: nothing shown)
 			string n = TexMan.GetName(level.sides[histSide[k]].GetTexture(histPart[k]));
 			if (n ~== histSide1[k]) n0++; else if (n ~== histSide2[k]) n1++; else return -1;
 		}
@@ -447,7 +448,8 @@ class AjarLeftHanging : EventHandler
 	{
 		if (!histLooked) LookForHistory();
 		for (int k = 0; k < histSide.Size(); k++)
-			if (!(TexMan.GetName(level.sides[histSide[k]].GetTexture(histPart[k])) ~== (Wants(histSideBy[k], histSideBefore[k]) ? histSide2[k] : histSide1[k]))) return false;
+			if (level.sides[histSide[k]].GetTexture(histPart[k]).IsValid()     // (146's face with a door in it: nothing shown)
+				&& !(TexMan.GetName(level.sides[histSide[k]].GetTexture(histPart[k])) ~== (Wants(histSideBy[k], histSideBefore[k]) ? histSide2[k] : histSide1[k]))) return false;
 		for (int k = 0; k < histSec.Size(); k++)
 			if (!(TexMan.GetName(level.sectors[histSec[k]].GetTexture(histPlane[k])) ~== (Wants(histSecBy[k], histSecBefore[k]) ? histSec2[k] : histSec1[k]))) return false;
 		for (int k = 0; k < histDecor.Size(); k++)

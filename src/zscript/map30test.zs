@@ -77,6 +77,9 @@
 // The leftovers (task map30-leftovers): 42 the route board's lamps NOW all lit, then lamp 1 unlit (frame a's door taken
 // down), THEN; the depot's name from the gateway and the square's south-east part, NOW and THEN (smoke_MAP30_42.cfg);
 // 43 BEFORE's site: the wheelbarrow and the mixer through the gate and from inside (smoke_MAP30_43.cfg).
+// 46 BEFORE's frames are builders' doorways (task story-frames, 2026-12-20; PLAN.md, the section of that name): the
+//    empty faces BEFORE AJRAWFR (a 145, b 146), THEN AJFRAME (a 125, c 127), and views of a, b, c (PINK in it) and the
+//    cell's frame on the building site (smoke_MAP30_46.cfg; for GLES: EXTRA="+vid_preferbackend 2").
 
 class Map30Test : EventHandler
 {
@@ -317,6 +320,7 @@ class Map30Test : EventHandler
 		else if (mode == 43) BarrowViews(mo);
 		else if (mode == 44) OtherViews(mo);      // the store's arcade's gate (task other-one; otherone.zs)
 		else if (mode == 45) OtherScene(mo);      // ... the marine behind it and the archway's company
+		else if (mode == 46) RawFrameViews(mo);   // BEFORE's frames builders' doorways (task story-frames)
 		Drive(mo);
 	}
 
@@ -3964,6 +3968,30 @@ class Map30Test : EventHandler
 		2450, -2528, 0, 0, 2,       // 24 (inside) behind the gate: the cell square ahead
 		3000, -2930, 110, 0, 2      // 25 (inside) from the south: the hall, the pit, the ledge
 	};
+	static const double RAW_VIEWS[] = {
+		1952, 250, 270, 0, 2,       //  0 BEFORE frame a in the square's pier, empty
+		1952, 250, 270, 0, 1,       //  1 THEN the same: the Institute's frame
+		1216, -3480, 270, 0, 2,     //  2 BEFORE frame b in the auditorium, empty
+		3130, -3424, 0, 0, 2,       //  3 BEFORE frame c in the market hall, PINK in it
+		2376, -2528, 0, 0, 2,       //  4 BEFORE the cell's frame through the site's gate
+		2650, -2528, 180, 0, 2      //  5 BEFORE the cell's frame from inside the cell
+	};
+	string FaceOf(int id) { Line l = L(id); return l ? TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)) : "-"; }
+	void RawFrameViews(Actor mo)
+	{
+		if (T() == 20)
+		{
+			string faces = String.Format("145 %s, 146 %s, 125 %s, 127 %s", FaceOf(145), FaceOf(146), FaceOf(125), FaceOf(127));
+			Check("rawFacesBefore30", FaceOf(145) ~== "AJRAWFR" && FaceOf(146) ~== "AJRAWFR", faces);
+			Check("instituteFacesThen30", FaceOf(125) ~== "AJFRAME" && FaceOf(127) ~== "AJFRAME", faces);
+		}
+		if (T() % 70 != 35) return;
+		int v = T() / 70, n = RAW_VIEWS.Size() / 5;
+		if (v >= n) { Done(); return; }
+		int t = RAW_VIEWS[5 * v + 4];
+		Pose(mo, RAW_VIEWS[5 * v], RAW_VIEWS[5 * v + 1] + Y(t), RAW_VIEWS[5 * v + 2], RAW_VIEWS[5 * v + 3]);
+		Info(String.Format("rawview %d (shot %d): %s facing %.0f", v, v + 1, Where(mo), RAW_VIEWS[5 * v + 2]));
+	}
 	void SiteViews(Actor mo)
 	{
 		if (T() % 70 != 35) return;
