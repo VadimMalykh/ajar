@@ -68415,3 +68415,77 @@ task `far-side-design` (it holds the model), a worker on Opus.
 **His answer**, Vadim, 2026-12-20: "Ok, it's difficult to get in text format. let's build as you picked and I'll see".
 So built as designed; the three picks stand as the session's until he has played it ("You are the far side: MAP19's
 prologue, as built", at the end).
+
+## You are the far side: MAP19's prologue, as built (task far-side-design, 2026-12-20; a worker on Opus for Claude on Fable)
+
+Built as designed ("You are the far side: the design, as put to Vadim", above), on his "let's build as you picked and
+I'll see"; the round is `tools/puzzle19pro.py`'s, move for move. For his play: `MAP=MAP19 ./run.sh` (from the worktree
+`.wt/ajar/far-side-design` until merged).
+
+**Where it is.**
+- The place: `tools/map_paper.py`, "THE GATE LODGE" (just before the smoke runs' places). Floor 48 (`LZ`), the
+  Institute's walls (`LODGE_LOOK`: CK, light 184). The waiting room `WR` (640..896, -448..-192), sealed, with BROWN's far
+  side (line id 222) in its north wall at x 736..800, the bench (`WR_BENCH`, `WR_BACK`, a body: seat, front, back,
+  64 clear at either end), the clock (Map29Clock, 20570, on the west wall), the notice "VISITORS: WAIT FOR THE PORTER"
+  (a plaque on the east wall). The glass cell `CELL` (640..832, 128..240) with its alcove (640..768, 112..128) and frame I
+  (126, x 672..736, y 112) in its south side, INSPECTION over it; glass (blocksight, blocksound, no shot through) on the
+  north (y 240..256, the pass hall's south wall) and east (x 832..848). The staff side: the porter's gap and strip
+  (784..848, 0..128), the staff room (848..960, -32..240) with the porter's desk and the staff door's picture (AJ9SD, a
+  picture: nothing behind it); a staff rail (blockplayers) between it and the cell's alcove (y 128) and between it and
+  the booth (x 960). The booth (960..1280, -32..256), floor 48, open to the hall over a lip (976..1232, y 240..256:
+  blockmonsters, blocksound; the drop 48 one way); frame II (127, x 992..1056, y -32) in its south side, facing north,
+  ISSUE over it. The player starts in the waiting room at (768, -352) facing the face; the hall's START (896, 352)
+  stays as MapSpot 1985 and is where the smoke runs and measure() begin. MapSpots 1981..1987: the posts at I and II,
+  the desk, the staff door, START, the walk's corners. The knock: BROWN's far side's mouth (line id 1989) is usable
+  and activates the knocker thing (tid 1989).
+- The round: `src/zscript/lodge19.zs`, `AjarLodge` (an event handler of MAP19): `Round` (the stages START, ATI, WORK,
+  TOII, ATII; the look again at the very tic the leaf comes off), `HangIn`/`TakeFrom` (AjarHandler.Hang, Unhang,
+  PlaySet, PlayTake), `Knock`, `PorterDied`, `SendAnother` (30 s), `Land` (the drop: `AjarPassHandler.Begin`,
+  `AjarPaper.Intro`, `LevelLocals.MakeAutoSave`), `SkipPrologue` (the smoke runs' start: the round ended by the same
+  calls, he put on START, `Land`). `AjarGatePorter` (20680; an AjarThief, its pack with the leaf; not in the kills;
+  walks from MapSpot to MapSpot by SetOrigin at 3 a tic, about 6.7 s from I to II with its stop at the desk),
+  `AjarLodgeLamp` (20681; AJ9P, red then green with the stamp), `AjarLodgeKnocker` (20682).
+- BROWN (22): `ajar.zs` (AjarDoor.BROWN, Colour(), its sprites AJDK/AJNK, the glow and the name), `enemies.zs`
+  (the thief's pack), `ajarmap.py` (BROWN, NAMES), `gfx.py` (`brown_door`: oak, fielded panels, a brass plate VISITORS;
+  its AJDR22/AJTR22/AJTF22), not in DOOR_COLOURS (the plain six other tools go round). `AjarDoor.staff`: nobody but the
+  porter takes it down ("A staff door. Only the porter takes it down.").
+- The pass and the words wait for the drop: `pass.zs` (`AjarPassHandler.WaitForBegin`, `Begin`), `map19.zs`
+  (`AjarPaper.Intro`; no more at tic 105).
+- Pictures: `tools/gfx_lodge.py` (the lamp, the bench, the staff door); `gfx_institute.py` DIGITS has W and ":" (as
+  gfx_cinema's). Sounds: `tools/sfx.py` LODGE (ajar/knock, ajar/tick, ajar/stamp).
+- Tests: `src/zscript/lodge19test.zs`, `LodgeTest`: MAP=MAP19 MODE=8 (the model's walk), 9 (the porter killed, the
+  leaf in I, he in the cell), 10 (killed mid-walk), 11 (killed after II), 12 (views for screenshots, no checks).
+  MODE=1..7 (PaperTest) begin past the prologue through `AjarLodge.SkipPrologue`.
+
+**Checks (2026-12-20).**
+- The build: no error; MAP19's measure() the same 203 lines as main's (987 sectors, 70 walk areas, 426 nodes, 20 frames,
+  6 far sides, 633 crossings): the new frames are not in its FRAMES and it walks from START as before.
+- `tools/puzzle19pro.py all`: exit 0; 47 states; the hall in 7 moves of the player and 6 waits.
+- Smoke runs: MAP19 1..7, MAP16 1..3, MAP04 1..3, MAP09 1..4: the same pass lines as main's (MAP19 1..7 120, 93, 88,
+  38, 72, 50, 6; MAP16 3 runs into a 170 s limit on main too; MAP09 4 needs more than 170 s on a loaded machine: 75 of
+  75 with 320). MAP19's totals: 207 monsters, 6 items, 3 secrets, as main's (the porter not counted).
+- The prologue: MODE=8 20 checks, MODE=9 12, MODE=10 9, MODE=11 9, none failed. In 8: knocked at tic 24, hung in I at
+  94 (2 s), the lamp green in the cell, nothing at the doorway, the porter at the hinges well inside, back to the
+  doorway: the leaf left in I; well inside again: off at 298, hung in II at 532 (6.7 s); the hall's company (5) did not
+  wake to his shots' noise in the cell or the room, it woke at 551 with him at the booth's frame; landed at 572, the pass
+  issued at his place, the words, the autosave called; at a run against the lip from the hall he stays below. In 9 the
+  next porter came out of the staff door 1050 tics after, not counted, and took the leaf from I on.
+- `mapcheck.py` MAP19: 0 problems (main: 0). `portalcheck.py` MAP19: the same as main's, and frames 126, 127 and far
+  side 222 clean (also with --shown).
+- `pkgdiff.py` against main's package: maps/MAP19.wad only of the maps (27 sectors, 99 lines, 15 things added; the
+  hall's south wall cut for the glass and the lip; the player's start moved); the shared ZScript, mapinfo, sndinfo; new
+  pictures and sounds. The classic package identical.
+- Views under GLES (`+vid_preferbackend 2`, 1280x800, MODE=12): the shut face, through the leaf in I, the hall through
+  the glass with the lamp green, the face shut during the carry, through the leaf in II with the cell to the left, the
+  booth from the hall floor with the leaf and the waiting room through it, INSPECTION and ISSUE over the frames, the
+  notice, the clock and the bench; nothing drawn from behind a frame. The signs over the frames first showed the
+  wall's foot (an upper pegged to the bottom): mended, `own_named` pegs them to the top as `named` does with `over`.
+
+**What does not work, and what differs.**
+- The clock shows 11:45 (the Institute's stopped minute) and its tick is heard during the carry; its hands do not move.
+  Whether a clock at 11:45 should tick at all is his to say.
+- The porter glides from spot to spot (its walk is moved, not walked); it is a thief's figure in the staff side's
+  shadow, so it reads as a figure, not a person.
+- Killed, the porter's words: "The porter is down. Another will come before long." (not in the design: without them
+  the 30 s wait reads as a dead end).
+- The autosave is the engine's call; that a file was written is not checked headless.
