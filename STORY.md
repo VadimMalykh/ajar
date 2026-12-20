@@ -58,8 +58,10 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
    plate on the rig, "THE CLOCK DEPARTMENT / DOOR No. 1 / REACH TEN YEARS / BOOKED: EXPERIMENT 1, THE 15TH",
    decided 2026-12-20.) It was never a copy of a found door, and the word "prototype" is not used.
 3. **The found door.** There are two histories.
-   - The first: the wing's joiners made a green door and hung it in room A. Nobody found a door, and the
-     Institute never studied doors. MAP24 starts in this history, unmarked.
+   - The first: nobody found a door, and the Institute never studied doors. MAP24 starts in this history,
+     unmarked, and in it the player finds the green door hanging in room A, NOW. How it came there is not
+     said. (The notes of 2026-12-04 had the wing's joiners make it; that was never shown, and since
+     2026-12-20 it is no answer: see "Where the two found doors come from".)
    - The second, the one every other level is in: the player takes that green door NOW and hangs it BEFORE in
      a pier of the building site. The fitters find it ("FOUND HANGING. NOT OURS.") and the Institute studies
      doors from that morning on: the found door taught it space.
@@ -133,10 +135,10 @@ One possible reading, Vadim's own, for whoever writes near it; it is a reading, 
 - In ours the Doom world leaks into the Institute THEN, and earlier too (the animals of rig 2, point 6); the
   Institute is shut and left, and never makes a forty-year door.
 
-How it sits with what is built: MAP24 does show another history for the green door (point 3: the wing's
-joiners made it, and nobody found a door), and nothing shown contradicts the reading for the forty-year
-door, whose round (point 8) has no first time. The player's hand in both (he hangs the one BEFORE and leaves
-the other in the depot) is shown and stays.
+How it sits with what is built: nothing shown contradicts it. MAP24 shows the world before and after the
+player hangs the green door BEFORE, and says of neither how the door came to hang in room A, NOW, where he
+finds it. The forty-year door's round (point 8) has no first time. The player's hand in both (he hangs the
+one BEFORE and leaves the other in the depot) is shown and stays.
 
 ## Levels 21 to 30, a line each
 
