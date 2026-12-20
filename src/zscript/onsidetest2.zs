@@ -750,6 +750,7 @@ class OnSide2Test : EventHandler
 		{
 			s.PlaceShelf(t);
 			Put(mo, (t.user_shelfx, 530, 24), 90);         // on the bed's pillow (y 512..536, 24 high)
+			mo.FindFloorCeiling();                          // (SetOrigin takes the floor under his middle only)
 			mo.A_SetHealth(50);
 		}
 		if (Seg(70) && tt == 69)
@@ -757,7 +758,8 @@ class OnSide2Test : EventHandler
 			Check("shelfOutOfReachInU", s.shelfU && s.shelfT && mo.health == 50 && abs(mo.pos.z - 24) < 0.01,
 				String.Format("the stimpack at %s, he under it: ", s.shelfU ? V3(s.shelfU.pos) : "gone") .. Where(mo));
 			// the lamp's top (44, x 174..186, y 518..530): the highest he stands near it, at its corner toward the niche
-			Put(mo, (200, 543, 44), 90);
+			Put(mo, (201.5, 544, 44), 90);
+			mo.FindFloorCeiling();
 			mo.A_SetHealth(50);
 		}
 		if (Seg(70) && tt == 69)
