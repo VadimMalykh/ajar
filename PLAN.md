@@ -68298,6 +68298,7 @@ before. Cost: the package +1.0 MB (the baked pictures), the build as before.
 and falls back into it, and the move takes him out of T's frame again: walking, his eye at most 8.6 over U's floor;
 running, 56.9 (his feet 15.9 over it, over the rim, but with no way forward in the air); at a slant of 20, 15.9. Never
 out into U, never stuck, unhurt; each ends standing in T. To leave T: BLUE's way (to hall 2), as before.
+*Replaced (2026-12-20) by "The side lab: the way back by the same frame" (task side-way-back): he ends standing on the strip.*
 
 **What does not work / to judge in play.**
 - The pictures at the move in are not the lab's: 8..21% (aim 5% eyes down, 8% the others). The shapes agree; what
@@ -68491,3 +68492,71 @@ wall is kept for the room of Doom's). **Next:** the lab's mend of the way back i
 worker on Opus: the hole 28 from the back wall, the sill in T 23.3, the move back ends with him set on the strip
 before the back wall, facing it; BLUE moved off the frame's line; a thing high on the back wall that lies at his feet
 in T), his play of it, then MAP22's room 106 THEN.
+
+## The side lab: the way back by the same frame (task side-way-back, 2026-12-20; a worker on Opus for Claude on Fable)
+
+**The rule** (Vadim's, "The room on its side in MAP22"): whoever goes through a frame comes out standing in it; the way
+back is the same frame. SIDE2 only (`tools/map_side2.py`, `src/zscript/onside.zs` S6, `onsidetest2.zs` MODE 3, 4).
+
+**Places.** The hole x 104..168, y 378.4..532 (64 by 153.6 as before, its north end 28 from the back wall): the strip
+y 532..560; T's sill (560 - 532) / 1.2 = 23.3, stepped up walking and running (every way-back case below). All that
+follows from FF moved with it (T's recess, the pit, the copy behind T's frame, P's constants). P keeps its form: the
+hole's **south** end at the sill. (A P with the north end at the sill and x kept is a mirror, not a turn; so the way
+back puts his eye at the hole's south part, y about 430, z about -14, 110 from the strip.)
+
+**The span (S6).** On P's inverse's tic nothing changes (eye, view, speed exact; the pairs below). From the next tic,
+for 18 tics: his eye on a straight line to the standing eye on the strip (x kept, clamped to 120..152, which the frame
+in T allows anyway; y 544; feet on the floor), eased (smoothstep); the line crosses U's floor 70 south of the north jamb
+and 16 or more from the side ones. His view eased to angle 90 (north), pitch 0, roll 0: the turn about the vertical
+and the roll over the first 60% of the span, the pitch over all of it (Euler angles, the shorter way round). He is
+`CF_TOTALLYFROZEN` (keys, mouse), weightless, his speed 0 each tic, and no frame move, way A or hands fire. At the end
+he stands, gravity and keys back.
+**Found: facing north costs a half turn.** Under P's inverse his feet lie toward the hole's south end (not toward the
+wall, as the brief had it): eyes level in T he comes up looking up with the top of his view to the north, so the
+plain "sit up" (pitch 90) ends facing **south**, to the room and the door. Facing north as asked adds 180: eyes level
+in T it is a turn of 180 about the vertical while looking up; eyes 20 up in T it is a roll of 180 (P's inverse gives
+a90 p-62 r180). Built north as asked; `SPAN_FACE` is one constant (270: the sit-up, no half turn). His word.
+
+**BLUE.** Its frame is already x 16..80, 24 from the hole's x range. What stands on the hole's line is its *leaf*, lying
+flat against the back wall at x 80..144 (the lid in T beside BLUE's hole: S3), up to 96. A frame and its leaf need 128
+with 24 to spare; west of the hole there are 80 (x 0..80): it does not move. In T the floor under the standing frame is
+solid (the lid). After the way back he faces the leaf's east edge, 16 away (picture `look/v25.png`).
+
+**The thing high on the back wall: a niche, not a shelf.** A shelf with room under it is a 3D floor upright, which
+`onside.turned` does not turn (every sector a box floor to ceiling); a niche is a box. NICHE x 148..180 (east of the
+leaf), 16 deep, sill 80, top 108, lined with wood. A stimpack on its sill at (164, 563, 80) (`AjarSideShelfStim`): out
+of reach in U (80 over his feet; standing under it). In T the niche is a tray 13.3 deep in the floor, 96..129.6 out from
+the wall (T is 134.4 deep: U's 112 high), the same stimpack lying in it (`AjarSideShelfStimT`, placed as SIDE's, roll
+90). Both `ALWAYSPICKUP` (taken at full health); taken in one, gone from the other (`SyncShelf`). The frames' copies
+show no things but BLUE's leaf: nothing of it to sync there. In play his first drop lands on it (about 118 out) and
+he takes it at once.
+
+**Engine facts.** Standing on the strip his box lies 4 over the hole: he stands (the highest floor he touches) and does
+not slide, also turning 360 on the spot and walking west along the strip. AjarSide's WorldTick runs after the
+thinkers (what it sets is drawn) and after the test's handler (mapinfo order).
+
+**Checks** (one full `./build.sh` of 301c5ee into the task's scratch, `+vid_preferbackend 2`, no script error in any
+log): SIDE2 1 67/0, 2 1/0 (pairs 1.15..2.13%; walk and run tics 14.6..31.7%, as before), **3 246/0**, 4 1/0. MODE 3:
+the door turns nothing; into the hole from the south walking, running, eyes level, 20 up, 20 and 90 down, slant 30, from
+the west stepping in: as before; the way back walking and running, eyes level, 20 up, 20 down, at a slant of 20 (eight
+cases): the move once, P's inverse exact (eye to 0.01, view to 0.001, speed), the keys held through the span did not
+move him, no move in during it, 19 tics after the move on the strip (x, 544, 0) facing 90, pitch, roll 0, eye 41,
+unhurt, unfrozen; 70 tics later still there; turning 360 on the spot (slant cases); a step west, not dropped; the round
+trip twice running (south off the strip he drops in and comes out of T's frame; back onto the strip); walked by
+script round the hole (west of it) to the door and into hall A, feet never under 0; the stimpack out of reach in U,
+taken in T, then gone in U; BLUE's way to hall 2 after. MODE 4 pairs (`onside_compare.py`): in 7.9, 8.3, 10.1, 13.2%
+(last 8..21%); back 0.99 / 1.22% (last 1.04 / 0.99%). SIDE 1 67/0, 2 1/0, 3 25/0, 4 1/0, 5 11/0, 6 8/0, BLANK 1 21/0,
+SIDEE 1 51/0, 2 1/0 (as before). `tools/pkgdiff.py` against main's: ajar.pk3 differs by maps/SIDE2.wad,
+zscript/onside.zs, onsidetest2.zs and SIDE2's AJSD pictures (0101 on; 103 new); ajar-classic.pk3 172 of 172 identical.
+**Pictures** (`look/` in the task's scratch, INDEX.txt): v23..25 the span (first tic, middle, end), v26 the strip to the
+room, v27 up at the niche from under it, v28 the stimpack in T's tray, v00 the room from the door (the niche seen).
+Looked at full size: no hall of mirrors, no missing wall, no sky, the hole's jambs whole.
+
+**To judge in play:** the half turn of the span (above); 18 tics, about half a second, 110 north and 55 up; the niche
+for a shelf; BLUE's leaf before his face on the strip; the stimpack taken by the first landing.
+
+**How to play:** `MAP=SIDE2 ./run.sh`; through hall A's door north into the room: the hole lies ahead, the niche
+over the back wall to its right. Drop in from the south end; in T walk back into the frame in the wall: he is set on the
+strip, facing the wall. Walk round the hole (west) to the door, or south off the strip into the hole again.
+
+**Not played by Vadim.**
