@@ -845,7 +845,7 @@ class AjarSide : EventHandler
 		Vector3 g = (t.user_leafx + t.user_leafdir * 32, t.user_y0 - 1, 56);
 		let lf = Actor.Spawn("AjarSideCopyLeaf", t.Pit(d.pos));
 		lf.sprite = d.sprite;
-		lf.frame = d.frame;
+		lf.frame = 0;                                              // (AjarDoor's own `frame` is its AjarFrame: the leaf is frame A)
 		lf.Scale = d.Scale;
 		lf.angle = d.angle + 180;
 		lf.SetOrigin(t.Pit(d.pos + (0, 0, d.Height)), false);      // upside down: its foot is the pit's image of its head
