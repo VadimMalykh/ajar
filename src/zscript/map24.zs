@@ -591,6 +591,10 @@ class AjarLeftHanging : EventHandler
 //   3 views (tools/smoke_MAP24_3.cfg: a shot at 70 n; 84 views (four more 2026-12-11: the pane, GREEN in 106): the first history's 12 first, then the second's; pier
 //     D right after hanging and after having been away, the painting with GREEN in 144, 2026-12-05)
 //   5 the tour of the look board (tools/look24.py; tools/board24_shots.sh, whose header numbers the shots)
+//   11 BEFORE's frames are builders' doorways, the pattern plate, the maker's plate (2026-12-20; PLAN.md, the section
+//     of that name): the empty faces by time and history (141..144 AJRAWFR, 121 AJFRAME, 146 AJRAWFR in the first
+//     history and AJFRAME in the second), 141 raw again once GREEN is taken down; and the views
+//     (tools/smoke_MAP24_11.cfg: a shot at 70 n; for GLES EXTRA="+vid_preferbackend 2")
 class LeftHangingTest : EventHandler
 {
 	const OFF = 8192;
@@ -991,6 +995,7 @@ class LeftHangingTest : EventHandler
 		else if (mode == 8) Camera(mo);
 		else if (mode == 9) CameraViews(mo);
 		else if (mode == 10) CameraSaved(mo);
+		else if (mode == 11) RawViews(mo);
 		Drive(mo);
 	}
 	void Done() { Console.Printf("AJARTEST leftHangingDone=1 checks=%d failed=%d", checks, fails); }
@@ -2295,6 +2300,57 @@ class LeftHangingTest : EventHandler
 
 	// === MODE=3: views for a person to judge (smoke_MAP24_3.cfg: a shot at 70 n) ===================================
 	int viewN;
+	string Face(int id) { Line l = h.FindLine(id); return l ? TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)) : "-"; }
+	string Faces() { return String.Format("101 %s, 121 %s, 141 %s, 142 %s, 143 %s, 144 %s, 146 %s, 126 %s", Face(101), Face(121), Face(141), Face(142), Face(143), Face(144), Face(146), Face(126)); }
+	void RawViews(Actor mo)
+	{
+		if (Seg(15)) {}
+		if (At()) { mo.bInvisible = true; mo.player.cheats |= CF_NOTARGET;
+			// (2026-12-20: why the hall's first company THEN cannot be an ambush on the cause 64, "the two times first
+			// joined": the ten-year door hangs THEN-BEFORE from the start, so the times count as joined at once)
+			Info(String.Format("the times first joined at tic %d (cause 64 due %d), the ten-year door in %d", th.joinedAt, AjarThenHandler.JoinedDue(), ten && ten.frame ? ten.frame.args[0] : 0));
+			Check("rawFacesBefore", Face(141) ~== "AJRAWFR" && Face(143) ~== "AJRAWFR" && Face(144) ~== "AJRAWFR", Faces());
+			Check("instituteFacesLater", Face(121) ~== "AJFRAME" && Face(123) ~== "AJFRAME" && Face(124) ~== "AJFRAME" && Face(126) ~== "AJFRAME", Faces());
+			Check("raw146FirstHistory", Face(146) ~== "AJRAWFR", Faces());
+			View(mo, "first history: pier A BEFORE, 141 empty: the builders' doorway", 320, 2 * OFF + 830, 90); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "first history: pier C BEFORE, 142: the ten-year door's other leaf in the raw frame", 832, 2 * OFF + 470, 90);
+		if (Seg(69)) {}
+		if (At()) View(mo, "first history: pier D BEFORE, 144 empty", 1792, 2 * OFF - 410, 270);
+		if (Seg(69)) {}
+		if (At()) View(mo, "first history: pier 146 BEFORE, a raw frame in the brass pier", 610, 2 * OFF + 1120, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "first history: the test room THEN: no pattern plate (no specimen, no record A)", 392, OFF + 790, 90, -18);
+		if (Seg(69)) {}
+		if (At()) View(mo, "first history: bay C THEN: the maker's plate under the clock department's card", 912, OFF + 500, 90, 8);
+		if (Seg(69)) {}
+		if (At()) View(mo, "bay C NOW: the maker's plate where the rig was", 912, 500, 90, 8);
+		if (Seg(69)) {}
+		// GREEN hung BEFORE in 141: the second history (the door found)
+		if (At()) { ScriptHang(green, 141); h.carried = null; th.FollowFrames(); th.Snap(Cause(MOUTH));
+			View(mo, "second history: pier A BEFORE with GREEN hung in 141", 320, 2 * OFF + 830, 90); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "second history: the test room THEN: the pattern plate over the specimen beside 121", 392, OFF + 790, 90, -18);
+		if (Seg(69)) {}
+		if (At()) View(mo, "second history: the test room NOW: the pattern plate aged beside old GREEN in 101", 392, 790, 90, -18);
+		if (Seg(69)) {}
+		if (At()) View(mo, "second history: the test room THEN from the mouth: frame A, record A, the plates", 320, OFF + 600, 90, -6);
+		if (Seg(69)) {}
+		if (At()) View(mo, "second history: bay C THEN: the maker's plate under the door department's card", 912, OFF + 500, 90, 8);
+		if (Seg(69)) {}
+		if (At()) View(mo, "second history: bay C THEN from where he takes the door at 122: the maker's plate to the right", 832, OFF + 520, 60, 4);
+		if (Seg(69)) {}
+		// (BEFORE's dressing of the second history follows found: he has been THEN and NOW since GREEN was hung)
+		if (At()) View(mo, "second history: pier 146 BEFORE, brass inlaid BLUE as before", 610, 2 * OFF + 1120, 0);
+		if (Seg(69)) {}
+		if (At()) Check("instituteFace146SecondHistory", Face(146) ~== "AJFRAME", Faces());
+		if (At()) { ScriptUnhang(green); PutBack(green); th.FollowFrames(); th.Snap(Cause(MOUTH)); }
+		if (Seg(2)) {}
+		if (At()) { Check("rawAgainWhenTakenDown", Face(141) ~== "AJRAWFR", Faces());
+			View(mo, "first history again: pier A BEFORE, 141 empty again", 320, 2 * OFF + 830, 90); }
+		if (Seg(69)) {}
+		if (At()) { Check("raw146FirstHistoryAgain", Face(146) ~== "AJRAWFR", Faces()); Console.Printf("AJARTEST leftHangingViews=%d", viewN); Done(); }
+	}
 	void View(Actor mo, string what, double x, double y, double ang, double pitch = 0)
 	{
 		Pose(mo, x, y, ang, pitch);

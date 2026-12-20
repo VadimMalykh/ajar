@@ -21,8 +21,9 @@ NOW, THEN and AFTER are not touched. NOW's coordinates throughout (BEFORE is y +
                 its floor MAP01's (AJFLOOR) at -24, its walls 16 thick of MAP01's brick (AJBRICK) half built in
                 courses 48 to 96 high (corners 96, racked back), their tops AJ30KT; in the west wall, facing the
                 gate, RED's frame at MAP01's size and place (the middle of the wall: its mouth y -2560..-2496, 64 wide,
-                96 high): two jambs of MAP01's frame trim (AJTRIM) 8 wide, 104 high, the head a 3D floor 96..104 over
-                the mouth (HEAD_TAG); the mouth open, its floor MAP01's recess floor (AJTRIMF). No door, no ceiling.
+                96 high): two jambs 8 wide, 104 high, the head a 3D floor 96..104 over the mouth (HEAD_TAG); the mouth
+                open, its floor the recess floor. No door, no ceiling. The trim new timber, the builders' doorway
+                every frame BEFORE is (AJRAWTR, AJRAWTF; since 2026-12-20, until then MAP01's AJTRIM, AJTRIMF).
   the hall      MAP01's hall's first courses east of the cell: walls 16 thick, 16 and 24 high (AJBRICK), x 2864..3136,
                 y -2880..-2112, a gap in the west wall; at its south end the pit dug (x 2880..3120, y -2720..-2576,
                 at -96) and the ledge beyond it, as MAP01's hall, pit and ledge lie along it.
@@ -49,7 +50,10 @@ GROUND, CELL_FLOOR = -32, -24
 LIGHT = 240                             # BEFORE's street
 EARTH, TOP, LADDER, FLANK, BACKS, SANDS = "AJ30KE", "AJ30KT", "AJ30KL", "AJ30KF", "AJ30KB", "AJ30KS"
 GATE_TEX, BOARD_TEX = "AJ30KG", "AJ30KP"
-BRICK, FLOOR, TRIM, TRIMF = "AJBRICK", "AJFLOOR", "AJTRIM", "AJTRIMF"
+BRICK, FLOOR = "AJBRICK", "AJFLOOR"
+# the frame's trim: the builders' doorway of new timber, as every frame BEFORE (ajarmap.RAW_FRAME; PLAN.md, "BEFORE's
+# frames are builders' doorways, the pattern plate, the maker's plate", 2026-12-20); until then MAP01's (AJTRIM)
+TRIM, TRIMF = "AJRAWTR", "AJRAWTF"
 GARDEN, GARDEN_TOP, GARDEN_SKY = "AJ4G1", 160, 168      # MAP04's yard wall, 192 from the ground: its coping at 160
 FLANK_END = 2656                        # the houses beside the site: their depth from the street (x 2400..2656)
 SKY = 512
@@ -174,7 +178,7 @@ def site(cp, M):
     for y in (S_END, N_END):                # the neighbours' flanks from the street's line back (street(): AJ9XS)
         cp.line((EF, y), (FRONT, y), mid=FLANK)
     # --- the hoarding, the gate, the board -----------------------------------------------------------------------------
-    body = dict(floor=HOARD_TOP, ftex=TRIMF, wall=FLANK, side=L["fence"], **sky)
+    body = dict(floor=HOARD_TOP, ftex="AJTRIMF", wall=FLANK, side=L["fence"], **sky)
     cp.room((EF, S_END, HOARD_X[1], GATE_Y[0]), **body)
     cp.room((EF, GATE_Y[1], HOARD_X[1], N_END), **body)
     cp.cut((EF, BOARD_Y[0]), (EF, BOARD_Y[1]))
