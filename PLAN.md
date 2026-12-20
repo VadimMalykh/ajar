@@ -23960,6 +23960,8 @@ and what was led away is not there.
   gate of Doom's stone (a teleporter's pad), and when no specimen of the
   run's kind is alive in that run or its pen, another arrives there. It is
   the leak, and it is the rule that nothing can be lost.
+  (2026-12-20: where the first animals came from, before the stones: rig 2, told on the walls THEN; "MAP23: the
+  day counter, the intake board and the photograph", at the end of this file.)
 - *No frame beyond a way that bones make* (the scales' closet, the ledges),
   except the way out. With the clocked door hung beyond such a way and the
   player dropped back, the bones would be gone and the door out of reach.
