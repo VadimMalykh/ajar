@@ -231,7 +231,7 @@ class OnSide2Test : EventHandler
 				Check(name .. "NoHarm", mo.health == 100, Where(mo));
 			}
 			else
-				Check(name .. "StoppedAtTheOpening", mo.pos.y < RY2 - 15 && mo.pos.y > RY2 - 17, Where(mo) .. String.Format(" (the opening's top %.1f above the hall's floor, he is %.0f tall)", -floor * 64 / 96 * (passes ? 1 : 1), mo.height));
+				Check(name .. "StoppedAtTheOpening", mo.pos.y < RY2 - 15 && mo.pos.y > RY2 - 17, Where(mo) .. String.Format(" (the opening %.1f high: U's 64 wide frame by 1 / %.1f; he is %.0f tall)", 64 / 1.2, 1.2, mo.height));
 			Info(name .. " in: " .. Where(mo));
 		}
 		if (At()) { mo.angle = 270; Keys(WALKKEY); }

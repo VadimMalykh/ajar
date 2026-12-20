@@ -1900,6 +1900,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "UTURN") return;     // and the return wall lab (uturntest.zs)
 		if (level.mapname ~== "SIDE") return;      // and the side lab (onsidetest.zs)
 		if (level.mapname ~== "SIDE2") return;     // and its step 2, the guest room (onsidetest2.zs)
+		if (level.mapname ~== "SIDEE") return;     // and Entryway's hall (classic package; onsidetest3.zs)
 		if (level.mapname ~== "TRIO") return;      // and the Trio lab (triotest.zs)
 		if (level.mapname ~== "FLIP") return;      // and the 64 Flip's lab (fliptest.zs)
 		if (level.mapname ~== "BOOTH") return;     // and the control booth trial (boothtest.zs)
