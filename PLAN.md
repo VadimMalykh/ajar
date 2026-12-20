@@ -1762,8 +1762,11 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   also"). No map chosen: a wing or a secret, after the lab.
   **The lab, step 1, built 2026-12-20** ("The side lab, step 1: the box", at the end; map SIDE): on a plain box the
   fall out of the ceiling keeps the picture, the way back through a frame in the floor and the hands at it work.
-  **Owed: step 2** (MAP02's guest room and Entryway's hall turned, the rolled way in, the views side by side; first
-  the turned copy stretched by 1.2 in place of `PixelRatio = 1.0`), then his play and the choice of a map.
+  Played by Vadim on 2026-12-20: "it's working". **The lab, step 2, built 2026-12-20** ("The side lab, step 2", at
+  the end; maps SIDE, SIDE2, SIDEE): the copies built stretched by 1.2 (`PixelRatio = 1.0` gone), MAP02's guest room
+  turned and rolled, Entryway's hall turned in the classic package, the views side by side; the imp and the stimpack
+  on box B's wall in SIDE as played. **Owed: his play of SIDE2 and SIDEE** (and his word on the imp on the wall, and
+  on the rolled way: it stops him or drops him, "The side lab, step 2", "What does not work"), then the choice of a map.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   One level begins inside a door's far side, shut, with no frame and empty hands, and the way opens where a porter
   hangs that door. Claude's proposal for the map: a prologue of MAP19, the porter back in its glass lodge; the other
@@ -67284,7 +67287,9 @@ save; LOOP's only saves are the engine's own as the level is entered again after
 
 ## The side lab, step 1: the box (task side-lab, 2026-12-20; a worker on Opus for Claude on Fable)
 
-"The order", 3, "The room on its side": the lab asked first on a plain box, the engine tried. **Not played by Vadim.**
+"The order", 3, "The room on its side": the lab asked first on a plain box, the engine tried. **Played by Vadim on
+2026-12-20: "it's working"** (he saw no imp: it was the test's alone; since step 2 it stands in box B as played, "The
+side lab, step 2").
 No level and no door kind changed (one line in ajar.zs: SIDE left out of the generic test tour, as every lab).
 
 **Files.** `tools/map_side.py` (map SIDE: two boxes, their halls, their turned copies), `tools/onside.py` (the turn:
@@ -67400,4 +67405,102 @@ hand work, MAP26's room of eight doors); the imp on the wall in the lab.
 only).** On the packed package: SIDE 1 67/0, 2 1/0, 3 25/0, 4 1/0, 5 5/0 with the imp's four told as open; BLANK 1
 21/0. The session's look at the pictures: the tic before and the tic after the move are one picture (the lamp's
 cord apart: the sprite's look), the look down into the floor's frame shows the leaf lying open beside the hole and
-the hall turned in it. **Not played by Vadim**: `MAP=SIDE ./run.sh`.
+the hall turned in it. **Played by Vadim on 2026-12-20: "it's working".**
+
+## The side lab, step 2: the stretch, the guest room, Entryway's hall, the rolled way (task side-lab-2, 2026-12-20; a worker on Opus for Claude on Fable)
+
+"The order", 14, step 2 of "The side lab". Step 1 played by Vadim on 2026-12-20: "it's working"; he saw no imp on the
+wall (it was the test's alone). No level, no door kind and no map but the lab's changed (one line each for SIDE2 and
+SIDEE in ajar.zs: left out of the generic test tour). **Not played by Vadim** (SIDE2, SIDEE; SIDE again for the imp).
+
+**Files.** `tools/onside.py` (Turn: any quarter turn with the stretch k, about x or y; the light of a cell by spans,
+light layers), `tools/map_side.py` (SIDE built stretched; the imp and the stimpack in box B, see below),
+`tools/map_side2.py` (map SIDE2), `tools/onside_slope.py` (the turn of any Doom place: slanting walls as sloped
+planes; the IWAD's pictures baked), `tools/map_sidee.py` (map SIDEE, made by `tools/classic.py`: classic package
+only), `src/zscript/onside.zs` (the move with k; AjarSideImp and AjarSideStim, placed in SIDE as played),
+`src/zscript/onsidetest2.zs` (SIDE2 MODE 1, 2), `src/zscript/onsidetest3.zs` (SIDEE MODE 1, 2),
+`tools/smoke_SIDE2_1..2.cfg`, `tools/smoke_SIDEE_1..2.cfg`. No new editor number (20900 AjarSideTurn, 20903 the lid).
+
+**How to run.** `MAP=SIDE ./run.sh` as in step 1, now stretched, with the imp in box B. `MAP=SIDE2 ./run.sh`: hall A,
+north through MAP02's guest room door (open), and he falls through T, the room on its side (its north wall the
+floor, the bed, table, lamp, tub and sink standing out of the south wall as bodies); BLUE hangs in a frame in that
+floor: down through it, he walks out of BLUE's far side in hall 2. Hall R (east, then south) has the two rolled
+copies: walk north into their lying openings. `MAP=SIDEE ./run.sh` (the classic package): a corridor of Entryway's
+pictures, its throat (PIECE's) sewn to Entryway's line 1; north out of it onto the start ledge and he falls through
+Entryway's first hall on its side onto its north wall (the top of the stair). `MAP=SIDE2 MODE=1..2`,
+`MAP=SIDEE MODE=1..2 tools/smoke.sh "$S/x"` (2: pictures, pairs for `tools/onside_compare.py`).
+
+**1. The stretch (in place of `PixelRatio = 1.0`).** The copy is built as T' = S^-1 R S U, S = (1, 1, 1.2): what was
+the height (now a direction of the plan) times 1.2, what was the depth (now the height) divided by 1.2, the pictures
+laid with UDMF scales (flats `xscale/yscale` 1 / f with their panning moved; sides `scalex/scaley` 1 / f, offsets
+kept in texels), the move's numbers in the same measure (the eye's place, its speed: a fall at 12 comes out of the
+floor frame at 14.4; the view turned in the space the engine draws, pitch as the hardware's atan(1.2 tan p)). It
+holds: SIDE's pairs, the tic before and the tic of the move, 1.3 to 2.4% of pixels (step 1 at 1.0: 0.4 to 1.0%); what
+differs is a pixel line at the edges of scaled pictures, the frames' jambs and the lamp's sprite. The way back's pair
+4.4% / 8.3% (step 1 as packed 9.8% / 16.7%: its hall 2 was laid 32 off the 64 grid, fixed). `PixelRatio = 1.0` is gone
+from SIDE; no upright place of any map is changed.
+*Where the 1.2 bites:* the player does not shrink (56 tall, 16 round). Turned about x, an opening in a wall facing
+east or west in U keeps its width as its height in T, divided by 1.2: a 64-wide way is 53.3 high in T and he cannot
+pass it (by the numbers, not tried in T: in the guest room the way to the bath, 64 wide in its west wall; in SIDE the
+halls' east openings). Openings in walls facing north or south (way A's doors, the floor frame) lie in T's floor or
+ceiling: their 64 stays 64, their 128 is 153.6. In the rolled way (turned about y, the walk's axis) the lying frame
+is the opening he walks through: 53.3 high when stretched, below (3).
+
+**2. Turned rooms (way A).** SIDE2 (MAP02's guest room, `map_hinges2.guest` built into the lab's own map, MAP02 not
+changed; the bedside table and lamp as bodies): MODE 1 64 checks, 0 failed: five falls (walking, running, at 30
+degrees, eyes 20 up and down) keep eye, view and speed (to 0.01), land in 11 to 15 tics unharmed, not stuck; the way
+back through BLUE in the floor (walking onto it, and eyes down) comes out of BLUE's far side at 1.2 times the fall's
+speed, upright. MODE 2's pairs: 1.2 to 2.4% (the jambs' light, the far side's edge). SIDEE (Entryway's first hall,
+sectors 0 and 2..7, its passages and the green corridor walled as `Piece.trim` walls them, nothing of id's moved):
+MODE 1 51 checks, 0 failed (five falls: 480 down onto the north wall, line 21, in 22 to 26 tics, unharmed, not stuck).
+Its pairs: 0.02 to 0.10% (the hall upright and turned are one picture). Way A only: no frame in its floor, no way back.
+*The slanting walls:* the hall's eight sides and the stair's chevrons are, turned about x, planes sloped along x:
+cells of x strips (cut at every vertex) and height bands; in a cell the open places are intervals between U's lines,
+turned into sloped floors, ceilings and 3D floors (slabs), and the stair's lights (112 to 208, slanting steps) into
+sloped non-solid light layers. 126 cells, 22 planes, 7 slabs, 13 light layers, 156 pictures from doom2.wad's own
+textures and flats (composed in Python, `IwadPics`), in the classic package only.
+
+**3. The rolled way** (turned a quarter about y, the axis of his walk north: U's east wall the floor; built twice,
+joined to hall R's north wall). Plain (k 1): its lying opening is 108 wide and 64 high in hall R's wall; he walks in
+and drops 96 onto the east wall (unharmed) and cannot climb out (the opening's foot 96 over his feet): checked.
+Stretched (k 1.2): the opening is 129.6 wide and 53.3 high; he is stopped at it, 16 before (checked: 56 tall). No
+remedy invented, as told. Not built: the same roll by way A.
+
+**4. The views** (the task's scratch, `look/`, two halves of 800 by 600 each with a caption, `INDEX.txt`): the session
+copies what it keeps. Each room upright from its door against turned from the carried eye; T from his standing eye
+(four ways, up at the way in, down into the floor frame); the rolled copies plain against stretched; the automaps.
+
+**5. MAP26's room of eight doors** turned: not done. Its eight doors are gates and portals of the classic level (map
+`EIGHT`), its walls not all of one piece: the turn would take the portals and the doors' sectors as hand work, which
+the brief left out.
+
+**The imp and the stimpack (SIDE as played).** In box B's turned copy (y 3072 on, the lamp a body), placed by the
+move's own handler (`AjarSide.PlaceThings`, the same classes as MODE 5, moved out of the test into onside.zs): the
+imp rolled on the wall that was U's floor, at T (1244, 3092), 125 to 181 high on that wall, east of the line of the
+fall; the stimpack at (1264, 3082), 29 high, low by the east wall. Neither is on the fall's line or the floor frame:
+SIDE 1 to 5 pass as before; MODE 5's four fight checks are still told OPEN (not shown). To see them: `MAP=SIDE
+./run.sh`, box B (the second door), after the fall look up to the right (east), at the wall U's floor became.
+
+**Engine facts found.**
+- UDMF plane equations (`floorplane_a..d`, `ceilingplane_a..d`): GZDoom makes (a, b, c) a unit vector and leaves d as
+  given, so a plane must be written with its normal already one long (else the plane is elsewhere: seen as black,
+  nothing drawn, walls where none should be). `heightfloor` / `heightceiling` stay the planes' texture heights beside
+  the equation: walls are laid from them (each cell's highest ceiling point here).
+- Sloped 3D floors from a sloped control sector, and sloped non-solid light layers, draw and collide as written.
+- A flat on a slope is laid by x and y alone (projected from above): a picture baked at (x, y) from the point of the
+  plane above it is right.
+- The renderer of the smoke runs: GZDoom falls back from Vulkan to its GLES backend in the container ("GLES choosing
+  mode: GLES_MODE_OGL3", llvmpipe); every check ran once more with `+vid_preferbackend 2` (GLES by name): the same.
+
+**What does not work / open.**
+- The rolled way stops or drops him (above): a way in by roll needs a remedy (a lower sill, a taller frame) or
+  stays out; Vadim's word.
+- SIDEE has no way back (a frame in its floor was not asked: the guest room has one).
+- Monsters keep no old down beyond the placed imp (its fight OPEN, as in step 1).
+
+**The round (2026-12-20, on the full `./build.sh` of the worktree at a0a6b21, exit 0; every run with
+`+vid_preferbackend 2`, 800 by 600):** SIDE 1 67/0, 2 1/0 (pairs 1.3 to 2.4%), 3 25/0, 4 1/0 (5.1% / 6.9%), 5 7/0 with
+the imp's four told OPEN; BLANK 1 21/0; SIDE2 1 64/0, 2 1/0 (pairs 1.2 to 2.4%); SIDEE 1 51/0, 2 1/0 (pairs 0.04 to
+0.12%). `tools/pkgdiff.py` against main's packages: ajar.pk3 differs by SIDE.wad, SIDE2.wad, the onside ZScript,
+mapinfo, zscript.zs, the tour's line in ajar.zs and the AJSD pictures; ajar-classic.pk3 by SIDEE.wad and its 156
+AJSE pictures alone.
