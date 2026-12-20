@@ -67868,3 +67868,27 @@ by the engine's own move (TryMove, 4 a tic): 56 tall he is refused at the wall l
 nowhere across it (bathWayStopsHim); 52 tall he passes into the bath (bathWayLetsA52Through, the control). So the way
 is shut to him twice, by its sill and by its 53.3. (Pushed by a speed instead, the 52 tall one stuck at the wall as
 well: not looked into; TryMove is the rule.)
+
+**The last round (2026-12-20, the session's; the package of `wt.sh pack` at af4f5cc, main's dc58ddf merged in:
+MAP23's counter, story-experiment's and story-frames' notes and code).** `round.sh` on the packed package: SIDE 1
+67/0, 2 1/0, 3 25/0, 4 1/0, 5 9/0 with 2 told open (box A's imp threw in the window); BLANK 1 21/0; SIDE2 1 67/0,
+2 1/0; SIDEE 1 51/0, 2 1/0 (0 to 8 pixels differ at the move); no magenta pixel in the picture modes' shots; no
+script error. The session's look at the remade pictures: the guest room the tic before and the tic of the move is
+one picture, the pink lines at the bath's jambs and Entryway's dark hairlines are gone.
+
+**The session's reading of step 2 (Claude on Fable, 2026-12-20; nothing here is Vadim's word).**
+- *Way A (through the door, the picture kept, the fall onto the far wall) holds for a room of ours and for one of
+  id's*, under Doom's ordinary 1.2 and with no change to any upright place. A level can take it.
+- *The rolled way walked level does not work as built*, either way (plain: a drop of 96 with no way out; stretched:
+  the 53.3). It is not mended. The ways open: the same roll by way A (an upright frame, the picture kept, a fall
+  sideways onto the wall: not built); or no rolled way at all.
+- *A turned room's side openings are shut to him*: an opening 64 wide in a wall that faces east or west is 53.3 high
+  in the turned copy, and its sill stands a wall's height over the new floor. So the turned room is designed from
+  its frames in the new floor and ceiling (their 64 stays 64), and what lay beyond a side opening is seen, not
+  entered; or such openings are 68 wide and more in the upright room. A body 52 tall passes (the control): not
+  proposed.
+- *The imp on the wall throws* (box B, as played); its being shot and its death are still not shown.
+- **Next: Vadim's play** of `MAP=SIDE2 ./run.sh` (the guest room: the door ahead is way A; the rolled copies are
+  off hall R) and `MAP=SIDEE ./run.sh` (Entryway's hall; the classic package, so his doom2.wad), and of the imp in
+  SIDE's box B (through box B's door, after landing up and to the right). Then his word on the imp (left, or a lab
+  of its own), on the rolled way (dropped, or the roll by way A), and the choice of a map: a wing or a secret.
