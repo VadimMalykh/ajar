@@ -68340,7 +68340,8 @@ of being let in, it comes three levels after MAP16's porter, and its first words
 your steps / and knows nothing about doors.": the prologue is how he came to be issued one.
 
 **What he meets** (about a minute, once):
-1. *The waiting room.* He starts in a room with no way in: a bench, a clock that ticks, a notice VISITORS: WAIT FOR
+1. *The waiting room.* He starts in a room with no way in: a bench, a clock stopped at 11:45 (as every clock of the
+   Institute NOW; the design's "a clock that ticks" mended 2026-12-20, Claude on Fable), a notice VISITORS: WAIT FOR
    THE PORTER, and in one wall the shut face of a door he has never carried, with nothing in his hands. It is the
    picture he knows from every level (the far side of the door he carries shows its shut face), seen from the wrong
    side. USE on the face knocks. Six seconds after the start, or two after a knock, the face opens.
@@ -68349,7 +68350,7 @@ your steps / and knows nothing about doors.": the prologue is how he came to be 
    the hall's company, which does not see him (the session's pick, below). A lamp over the glass goes from red to
    green with a stamp's thud. The cell has no way on; the porter stands behind a staff rail.
 3. *The carry.* The one thing to do is to go back in. When he is well inside (64), the doorway shuts behind him:
-   the porter has taken the leaf down. The clock ticks, some six seconds; the leaf is hung again, and the same
+   the porter has taken the leaf down. Some six seconds of silence; the leaf is hung again (its own sound), and the same
    doorway opens on another place.
 4. *Stop II, issue.* The porter's own frame, in a booth on the other side of the street doors, 48 above the hall.
    Through the doorway he sees the hall from the other side and, to the left, the glass cell he stood in: both
@@ -68427,14 +68428,19 @@ I'll see"; the round is `tools/puzzle19pro.py`'s, move for move. For his play: `
   Institute's walls (`LODGE_LOOK`: CK, light 184). The waiting room `WR` (640..896, -448..-192), sealed, with BROWN's far
   side (line id 222) in its north wall at x 736..800, the bench (`WR_BENCH`, `WR_BACK`, a body: seat, front, back,
   64 clear at either end), the clock (Map29Clock, 20570, on the west wall), the notice "VISITORS: WAIT FOR THE PORTER"
-  (a plaque on the east wall). The glass cell `CELL` (640..832, 128..240) with its alcove (640..768, 112..128) and frame I
-  (126, x 672..736, y 112) in its south side, INSPECTION over it; glass (blocksight, blocksound, no shot through) on the
-  north (y 240..256, the pass hall's south wall) and east (x 832..848). The staff side: the porter's gap and strip
-  (784..848, 0..128), the staff room (848..960, -32..240) with the porter's desk and the staff door's picture (AJ9SD, a
-  picture: nothing behind it); a staff rail (blockplayers) between it and the cell's alcove (y 128) and between it and
-  the booth (x 960). The booth (960..1280, -32..256), floor 48, open to the hall over a lip (976..1232, y 240..256:
-  blockmonsters, blocksound; the drop 48 one way); frame II (127, x 992..1056, y -32) in its south side, facing north,
-  ISSUE over it. The player starts in the waiting room at (768, -352) facing the face; the hall's START (896, 352)
+  (a plaque on the east wall). The glass cell: his part `CELL` (640..832, 128..192) with its alcove (640..768, 112..128)
+  and frame I (126, x 672..736, y 112) in its south side, INSPECTION over it; the porter's `LANE` (640..832, 192..240)
+  behind a staff rail (y 192, blockplayers), with the post at I (704, 216) straight ahead of frame I, facing it;
+  glass (blocksight, blocksound, no shot through) on the north (y 240..256, the pass hall's south wall) and east
+  (x 832..848, y 128..192; the lane goes on into the staff room at 192..240). The staff room (848..960, -32..240) with
+  the porter's desk and the staff door's picture (AJ9SD, a picture: nothing behind it); the gap and the strip under
+  the cell (784..848, 0..128), empty since the posts moved, behind the cell's rail at y 128. The booth (960..1280,
+  -32..256), floor 48, open to the hall over a lip (976..1232, y 240..256: blockmonsters, blocksound; the drop 48 one
+  way); frame II (127, x 992..1056, y -32) in its south side, facing north, ISSUE over it; a staff rail on its west
+  (x 960, to y 192) and the porter's `PEN` (960..1048, 192..256, rails at y 192 and x 1048, through the lip) with
+  the post at II (1016, 216) straight ahead of frame II, facing it; he goes round the pen and drops at 1048..1232.
+  The posts were first in the gap (816, 112) and by the booth's west rail (936, 0), out of view of both doorways:
+  moved the same day (the coordinator: "when the doorway opens he has to see at once who hung it"). The player starts in the waiting room at (768, -352) facing the face; the hall's START (896, 352)
   stays as MapSpot 1985 and is where the smoke runs and measure() begin. MapSpots 1981..1987: the posts at I and II,
   the desk, the staff door, START, the walk's corners. The knock: BROWN's far side's mouth (line id 1989) is usable
   and activates the knocker thing (tid 1989).
@@ -68443,7 +68449,7 @@ I'll see"; the round is `tools/puzzle19pro.py`'s, move for move. For his play: `
   PlaySet, PlayTake), `Knock`, `PorterDied`, `SendAnother` (30 s), `Land` (the drop: `AjarPassHandler.Begin`,
   `AjarPaper.Intro`, `LevelLocals.MakeAutoSave`), `SkipPrologue` (the smoke runs' start: the round ended by the same
   calls, he put on START, `Land`). `AjarGatePorter` (20680; an AjarThief, its pack with the leaf; not in the kills;
-  walks from MapSpot to MapSpot by SetOrigin at 3 a tic, about 6.7 s from I to II with its stop at the desk),
+  walks from MapSpot to MapSpot by SetOrigin at 2.5 a tic: the lane, the desk, the pen, about 6 s from I to II),
   `AjarLodgeLamp` (20681; AJ9P, red then green with the stamp), `AjarLodgeKnocker` (20682).
 - BROWN (22): `ajar.zs` (AjarDoor.BROWN, Colour(), its sprites AJDK/AJNK, the glow and the name), `enemies.zs`
   (the thief's pack), `ajarmap.py` (BROWN, NAMES), `gfx.py` (`brown_door`: oak, fielded panels, a brass plate VISITORS;
@@ -68452,7 +68458,7 @@ I'll see"; the round is `tools/puzzle19pro.py`'s, move for move. For his play: `
 - The pass and the words wait for the drop: `pass.zs` (`AjarPassHandler.WaitForBegin`, `Begin`), `map19.zs`
   (`AjarPaper.Intro`; no more at tic 105).
 - Pictures: `tools/gfx_lodge.py` (the lamp, the bench, the staff door); `gfx_institute.py` DIGITS has W and ":" (as
-  gfx_cinema's). Sounds: `tools/sfx.py` LODGE (ajar/knock, ajar/tick, ajar/stamp).
+  gfx_cinema's). Sounds: `tools/sfx.py` LODGE (ajar/knock, ajar/stamp).
 - Tests: `src/zscript/lodge19test.zs`, `LodgeTest`: MAP=MAP19 MODE=8 (the model's walk), 9 (the porter killed, the
   leaf in I, he in the cell), 10 (killed mid-walk), 11 (killed after II), 12 (views for screenshots, no checks).
   MODE=1..7 (PaperTest) begin past the prologue through `AjarLodge.SkipPrologue`.
@@ -68466,13 +68472,14 @@ I'll see"; the round is `tools/puzzle19pro.py`'s, move for move. For his play: `
   75 with 320). MAP19's totals: 207 monsters, 6 items, 3 secrets, as main's (the porter not counted).
 - The prologue: MODE=8 20 checks, MODE=9 12, MODE=10 9, MODE=11 9, none failed. In 8: knocked at tic 24, hung in I at
   94 (2 s), the lamp green in the cell, nothing at the doorway, the porter at the hinges well inside, back to the
-  doorway: the leaf left in I; well inside again: off at 298, hung in II at 532 (6.7 s); the hall's company (5) did not
-  wake to his shots' noise in the cell or the room, it woke at 551 with him at the booth's frame; landed at 572, the pass
+  doorway: the leaf left in I; well inside again: off at 296, hung in II at 509 (6.1 s); the hall's company (5) did not
+  wake to his shots' noise in the cell or the room, it woke at 527 with him in the booth; landed at 554 (round the
+  porter's pen), the pass
   issued at his place, the words, the autosave called; at a run against the lip from the hall he stays below. In 9 the
   next porter came out of the staff door 1050 tics after, not counted, and took the leaf from I on.
 - `mapcheck.py` MAP19: 0 problems (main: 0). `portalcheck.py` MAP19: the same as main's, and frames 126, 127 and far
   side 222 clean (also with --shown).
-- `pkgdiff.py` against main's package: maps/MAP19.wad only of the maps (27 sectors, 99 lines, 15 things added; the
+- `pkgdiff.py` against main's package: maps/MAP19.wad only of the maps (32 sectors added, with the posts moved; the
   hall's south wall cut for the glass and the lip; the player's start moved); the shared ZScript, mapinfo, sndinfo; new
   pictures and sounds. The classic package identical.
 - Views under GLES (`+vid_preferbackend 2`, 1280x800, MODE=12): the shut face, through the leaf in I, the hall through
@@ -68482,8 +68489,8 @@ I'll see"; the round is `tools/puzzle19pro.py`'s, move for move. For his play: `
   wall's foot (an upper pegged to the bottom): mended, `own_named` pegs them to the top as `named` does with `over`.
 
 **What does not work, and what differs.**
-- The clock shows 11:45 (the Institute's stopped minute) and its tick is heard during the carry; its hands do not move.
-  Whether a clock at 11:45 should tick at all is his to say.
+- The clock shows 11:45 and is silent: stopped, as every clock of the Institute NOW (first built ticking during the
+  carry; the tick taken out the same day, and the sound with it).
 - The porter glides from spot to spot (its walk is moved, not walked); it is a thief's figure in the staff side's
   shadow, so it reads as a figure, not a person.
 - Killed, the porter's words: "The porter is down. Another will come before long." (not in the design: without them
