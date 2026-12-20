@@ -100,8 +100,14 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
   date. Open on 2026-12-20: Vadim proposed ten years before NOW by the ten-year door; the other mend is to
   date its THEN after the 15th. Not decided.
 - **MAP24 THEN (the 14th) has zombiemen, sergeants and imps in the hall** before the experiment. Open.
-- **Which time am I in:** nothing on screen names the time, and no time door says which way it leads, but
-  for MAP30's bus plates. Open on 2026-12-20.
+- **Which time am I in:** a trial since 2026-12-20, waiting for Vadim's play-test. In MAP22 to MAP30 (not
+  MAP21, where the player finds out for himself) a small grey label on the status bar, left of the carried door's
+  icon, names the time he stands in, counted from his own time: "YOUR OWN TIME", "40 YEARS BACK" (THEN), "50
+  YEARS BACK" (BEFORE), "30 YEARS ON" (the eve), "40 YEARS ON" (AFTER); in MAP28 "40 YEARS BACK, THE 13TH" and
+  "..., THE 15TH". It follows him every tic; the cvar `ajar_timelabel` turns it off. The clocked doors'
+  take-down line names its two times in the same words there ("Thirty years on and forty years on, the frame is
+  empty." in MAP27). No time door says which way it leads, but for MAP30's bus plates. If the trial is dropped,
+  this point is open again. (`PLAN.md`, "Which time am I in: the time label on the status bar, a trial".)
 - The machine starts twice (the 14th's evening in MAP21, the 15th in MAP25). Kept.
 - THEN is a named day per level, not a running clock: levels carry no state.
 - The eve shows a lit Institute thirty years after NOW's ruin. Kept.

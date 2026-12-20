@@ -189,16 +189,16 @@ class AjarThen : Actor
 	const T_AFTER = 3;        // a time later than NOW (the after lab): at NOW minus the shift (args[4] 1)
 	const T_SIDE = 4;         // a side copy, THEN two days on (the quarter lab): at twice the shift (args[2] 4)
 
-	Vector2 Off() { return (args[0], args[1]); }
+	clearscope Vector2 Off() { return (args[0], args[1]); }
 	// a door left hanging is an old door at every later time (args[3] 1: ajarthen.Times(old=True))
 	bool OldDoors() { return args[3] == 1; }
 	// 2, or 3 with args[2] 3 (ajarthen.Times(before=True))
-	int Times() { return args[2] == 3 ? 3 : 2; }
+	clearscope int Times() { return args[2] == 3 ? 3 : 2; }
 	// a side copy, SIDE, THEN two days on, at twice the shift (args[2] 4: ajarthen.Times(side=True))
-	bool HasSide() { return args[2] == 4; }
+	clearscope bool HasSide() { return args[2] == 4; }
 	// a time later than NOW, AFTER, at NOW minus the shift (args[4] 1: ajarthen.Times(after=True); 2 the same, and the
 	// old selves AFTER stand open: AfterOpen)
-	bool HasAfter() { return args[4] == 1 || args[4] == 2; }
+	clearscope bool HasAfter() { return args[4] == 1 || args[4] == 2; }
 	// an old self AFTER stands open onto its door's far side AFTER (args[4] 2: ajarthen.Times(after_open=True); the
 	// four-times lab ROUND), as the old selves THEN and NOW do; shut where none was built AFTER
 	bool AfterOpen() { return args[4] == 2; }
@@ -210,7 +210,7 @@ class AjarThen : Actor
 	static int IdStep(int t) { return t == T_SIDE ? 2 : t; }
 	// which time p is at: NOW 0, THEN 1 (past half the shift), BEFORE 2 (past one and a half, three times only),
 	// AFTER 3 (more than half the shift before NOW, with args[4] 1)
-	int TimeOf(Vector2 p)
+	clearscope int TimeOf(Vector2 p)     // (clearscope: the status bar's time label reads it, timelabel.zs)
 	{
 		Vector2 o = Off();
 		double l2 = o dot o;
