@@ -122,7 +122,8 @@ class AjarTimeLabel
 	static ui void Draw(BaseStatusBar sb, HUDFont fnt, PlayerInfo pl)
 	{
 		if (!pl || !pl.mo) return;
-		let cv = CVar.GetCVar("ajar_timelabel", pl);
+		let cv = CVar.FindCVar("ajar_timelabel");      // (this machine's own value, at once: the player's copy of a user cvar
+		                                               // comes a few tics later by the net, and the HUD is this machine's)
 		if (cv && !cv.GetBool()) return;
 		string s = Text(pl.mo);
 		if (s == "") return;
