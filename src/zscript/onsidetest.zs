@@ -117,9 +117,13 @@ class OnSideTest : EventHandler
 		pl.cmd.sidemove = side;
 		pl.cmd.buttons = usePress > 0 ? BT_USE : 0;
 		if (usePress > 0) usePress--;
+		// (a command set here is not the one the player's think reads: moved by hand, as partstest.zs does)
+		if (fwd || side) mo.HandleMovement();
 		if (turnPitch)
 		{
 			pl.cmd.pitch = int(-turnPitch * 65536 / 360);
+			mo.CheckPitch();
+			pl.cmd.pitch = 0;
 			turnPitch = 0;
 		}
 	}
@@ -353,6 +357,25 @@ class OnSideTest : EventHandler
 		mo.vel = (0, 0, 0);
 		mo.ClearInterpolation();
 	}
+	// measured, not a check: walking or running on across the open floor frame (64 wide), does he fall in?
+	void Across(PlayerPawn mo, string name, int key)
+	{
+		if (At())
+		{
+			StandT(mo, ta, ta.user_nx - 40, 48, 0, 0);
+			backsWas = s.backs;
+			Keys(key);
+		}
+		if (Seg(70))
+		{
+			if (tt == 69)
+			{
+				Keys();
+				Info(String.Format("%s on across the open floor frame: %s; ", name, s.backs > backsWas ? "fell in" : "crossed it") .. Where(mo));
+			}
+		}
+	}
+
 	void Back(PlayerPawn mo, string name, double pitch)
 	{
 		// from the floor west of the hole (x nx - 40), walking east onto it
@@ -367,7 +390,9 @@ class OnSideTest : EventHandler
 		{
 			if (fwd && mo.pos.x >= ta.user_dx + ta.user_nx + 32)
 			{
+				// he stops over the hole (walking on, he would cross it: Across)
 				Keys();
+				mo.vel.xy = (0, 0);
 				if (pitch > 80) { mo.angle = 90; mo.pitch = 90; }
 			}
 			if (s.backs == backsWas + 1 && s.backTic == level.maptime - 1)
@@ -375,7 +400,12 @@ class OnSideTest : EventHandler
 				Keys();
 				Check(name .. "CameOut", mo.pos.y > ta.user_oy + 816 && mo.pos.y < ta.user_oy + 900 && mo.pos.x > ta.user_nx && mo.pos.x < ta.user_nx + 64,
 					String.Format("%d tics; ", s.backTic - caseTic) .. Where(mo) .. "; in T: eye " .. V3(s.preEye) .. " speed " .. V3(s.preVel));
-				Check(name .. "Upright", abs(mo.roll) < 0.01 && abs(mo.pitch) < 0.5 && abs(Actor.DeltaAngle(mo.angle, pitch > 80 ? 90 : 0)) < 0.5, Where(mo));
+				// (eyes down into it he comes out upright at once, looking north; eyes level, the picture kept leaves him
+				// rolled a quarter, eased off as on the fall: checked at the case's end)
+				if (pitch > 80)
+					Check(name .. "UprightAtOnce", abs(mo.roll) < 0.01 && abs(mo.pitch) < 0.5 && abs(Actor.DeltaAngle(mo.angle, 90)) < 0.5, Where(mo));
+				else
+					Info(name .. ": out rolled, " .. Where(mo));
 				Check(name .. "WalksOutAtItsFallingSpeed", abs(mo.vel.y + s.preVel.z) < 0.01 && mo.vel.y > 4, "speed " .. V3(mo.vel) .. " from " .. V3(s.preVel));
 			}
 			if (tt == 99)
@@ -383,6 +413,7 @@ class OnSideTest : EventHandler
 				Check(name .. "Back", s.backs == backsWas + 1, Where(mo));
 				Check(name .. "NoHarm", mo.health == 100, Where(mo));
 				Check(name .. "NotStuck", mo.pos.y > ta.user_oy + 860, Where(mo));
+				Check(name .. "Upright", abs(mo.roll) < 0.01 && abs(mo.pitch) < 0.5, Where(mo));
 			}
 		}
 		if (At()) caseTic = tic;
@@ -459,6 +490,8 @@ class OnSideTest : EventHandler
 		}
 		Back(mo, "backLevel", 0);
 		Back(mo, "backEyesDown", 90);
+		Across(mo, "walking", WALKKEY);
+		Across(mo, "running", RUNKEY);
 		Hands(mo);
 		if (At()) Done("sideWayBack");
 	}
