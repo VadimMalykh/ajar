@@ -2340,7 +2340,7 @@ def own_named(a, b, out, part, words, oh=96):
         w = abs(a[0] - b[0]) + abs(a[1] - b[1])
         assert len(words) * 6 + 5 <= w, (words, w)
         key = (LOOK, part, words, I1._shift(a, b, out), w, oh)
-        m.line(a, b, upper=OWN_SIGNS.setdefault(key, f"AJIZ{LOOK}{len(OWN_SIGNS):02d}"), exact=True)
+        m.line(a, b, upper=OWN_SIGNS.setdefault(key, f"AJIZ{LOOK}{len(OWN_SIGNS):02d}"), dontpegtop=True, exact=True)
     PLAQUES.append((a, b, words))
 
 

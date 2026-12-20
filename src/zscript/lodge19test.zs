@@ -9,7 +9,9 @@
 //       another comes out of the staff door 30 s later, the same class, not counted; it takes the round on
 //   10  the porter killed mid-walk, the leaf on its back: the leaf is hung in II at once; the next one to II's post
 //   11  the porter killed after II: the leaf stays in II; the next one to II's post
-// Each run ends in the pass hall with the pass issued. In 9 to 11 every monster but the porter is taken away and he is
+//   12  views, not a test: the lodge posed for tools/smoke_MAP19_12.cfg's screenshots (each pose held 60 tics from tic
+//       40 on; see Views)
+// Each run ends in the pass hall with the pass issued. In 9 to 12 every monster but the porter is taken away and he is
 // unseen.
 
 class LodgeTest : EventHandler
@@ -27,7 +29,7 @@ class LodgeTest : EventHandler
 	int monsters0, items0, secrets0;
 	Vector3 landPos;
 
-	bool Testing() { int m = CVar.GetCVar("ajar_autotest").GetInt(); return m >= 8 && m <= 11 && level.mapname ~== "MAP19"; }
+	bool Testing() { int m = CVar.GetCVar("ajar_autotest").GetInt(); return m >= 8 && m <= 12 && level.mapname ~== "MAP19"; }
 	bool Op() { bool me = k == pc && !stepped; k++; return me; }
 	void Next() { pc++; stepped = true; }
 	void Check(string what, bool ok, string info = "")
@@ -133,6 +135,7 @@ class LodgeTest : EventHandler
 		else if (mode == 9) KilledAtI(mo);
 		else if (mode == 10) KilledMidWalk(mo);
 		else if (mode == 11) KilledAfterII(mo);
+		else if (mode == 12) { Views(mo); return; }
 		if (mode == 8) Watch(mo);
 		NoteLanding(mo);
 		if (pc >= k && !finished)
@@ -350,6 +353,38 @@ class LodgeTest : EventHandler
 		}
 		Down(mo, "downIntoTheHall_passIssued");
 		ReturnsToII(mo);
+	}
+
+	// --- MODE=12: the views ---------------------------------------------------------------------------------------------
+	void Pose(Actor mo, double x, double y, double angle, double pitch, double z = 48)
+	{
+		mo.SetOrigin((x, y, z), false);
+		mo.vel = (0, 0, 0);
+		mo.angle = angle;
+		mo.pitch = pitch;
+		mo.player.vel = (0, 0);
+	}
+
+	void Views(Actor mo)
+	{
+		int t = level.maptime;
+		mo.vel = (0, 0, 0);
+		// a: at the start, the shut face (the porter waits: FIRST_HANG put off)
+		if (t < 100) { l.knockAt = -1; if (t == 40) Pose(mo, 768, -330, 90, 0); }
+		if (t == 100) { l.HangIn(AjarLodge.FRAME_I); l.stage = AjarLodge.ST_ATI; Pose(mo, 768, -300, 90, 0); }      // b
+		if (t == 160) Pose(mo, 736, 136, 90, -8);                                                                   // c
+		if (t == 220) Pose(mo, 676, 150, 60, -4);                                                                   // c2: the hall through the glass
+		if (t == 280) { l.TakeFrom(AjarLodge.FRAME_I); l.offAt = t; l.stage = AjarLodge.ST_TOII; l.porter.Route(6, 7, 2, 7, 3); Pose(mo, 768, -300, 90, 0); }   // d
+		if (t == 340) Pose(mo, 768, -250, 90, 0);                                                                   // d2: the shut face close
+		if (t == 400) { if (!l.LeafIn(AjarLodge.FRAME_II)) l.SkipPrologue(mo); Pose(mo, 768, -300, 90, 0); }       // e
+		if (t == 460) Pose(mo, 792, -212, 128, 0);                                                                  // e2: close, the cell to the left
+		if (t == 520) Pose(mo, 1024, 420, 270, -6, 0);                                                              // f
+		if (t == 580) Pose(mo, 704, 224, 270, -14);                                                                 // i: in the cell, INSPECTION over I
+		if (t == 640) Pose(mo, 1024, 120, 270, -14);                                                                // h: in the booth, ISSUE over II
+		if (t == 700) Pose(mo, 920, 120, 160, 0);                                                                   // h2: the staff side, the cell
+		if (t == 760) Pose(mo, 700, -330, 0, -4);                                                                   // j: the notice
+		if (t == 820) Pose(mo, 850, -260, 215, 0);                                                                  // k: the clock, the bench
+		if (t == 880) Console.Printf("AJARTEST lodgeDone=1 checks=0 failed=0 (views)");
 	}
 
 	void ReturnsToII(Actor mo)
