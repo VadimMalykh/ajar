@@ -302,13 +302,16 @@ class Times:
         c.thing(x, y, ajarmap.DOOR_T, angle=angle, args=(0, CLOCKED, frame, 0, 100 + n))
         c.thing(x, y, ajarmap.DOOR_T, angle=angle, args=(0, CLOCKED, 0, SHADOW, 100 + n))
 
-    def ten_year(self, x, y, angle=0, *, frame=0, n=1, when=THEN):
+    def ten_year(self, x, y, angle=0, *, frame=0, n=1, when=THEN, aged=False):
         """The ten-year door, as clocked(): it joins a frame THEN to the same
         frame BEFORE (then.zs). Its pair number is 100 + n, n other than the
-        clocked door's."""
+        clocked door's. `aged`: the same make eighty years on (MAP27's, AFTER),
+        a look only: both leaves carry the UDMF field user_aged (AjarDoor.Aged:
+        the sprite AJEY, the leaf AJDE11, the hand AJEYA0; gfx_clockdoor.leaf3_aged)."""
         c = self.by[when]
-        c.thing(x, y, ajarmap.DOOR_T, angle=angle, args=(0, TENYEAR, frame, 0, 100 + n))
-        c.thing(x, y, ajarmap.DOOR_T, angle=angle, args=(0, TENYEAR, 0, SHADOW, 100 + n))
+        look = dict(user_aged=1) if aged else {}
+        c.thing(x, y, ajarmap.DOOR_T, angle=angle, args=(0, TENYEAR, frame, 0, 100 + n), **look)
+        c.thing(x, y, ajarmap.DOOR_T, angle=angle, args=(0, TENYEAR, 0, SHADOW, 100 + n), **look)
 
     # --- long causes --------------------------------------------------------------------------------
     def cause(self, x, y, tid, settings=2, *, tag=0, basin=0, depth=0, start=0, when=THEN):

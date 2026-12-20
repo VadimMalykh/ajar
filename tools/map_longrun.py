@@ -1001,6 +1001,22 @@ t.then.line(*WEST_DOORS, upper=EX, **OVER)                                     #
 stone(t.now, *WEST_DOORS)
 
 # =================================================================================================
+# 9. THE HALL'S EAST WALL: MAP28's CALIBRATION doorway, shut (2026-12-20; PLAN.md, "The story's experiment: the run
+# card at the machine and the door left for the morning", part B)
+# =================================================================================================
+# MAP28's hall has a doorway at the north end of this wall (local y 704..768, 16 deep, its head at 96) into the
+# calibration wing, CALIBRATION over it (tools/map_return.py WING_DOOR, gfx_return AJ28RSG). Here the same doorway
+# at the same place, shut: the Institute's double doors in it (AJ28RCD), a face only, USE does nothing and says
+# nothing (as the west doors, section 8). NOW its twin forty years on (AJ28RCO, the sign AJ28RSO). Laid last, as 8.
+CALIB_DOOR = ((1024, 704), (1024, 768))
+(_, y0), (_, y1) = CALIB_DOOR
+for c, face, sign_, lt in ((t.then, "AJ28RCD", "AJ28RSG", 176), (t.now, "AJ28RCO", "AJ28RSO", 120)):
+    c.sector([(1024, y0), (1024, y1), (1040, y1), (1040, y0)], floor=0, ceil=96, wall="AJTRIM", ftex="AJTRIMF",
+             ctex="AJTRIMF", light=lt)
+    c.line((1040, y0), (1040, y1), mid=face, exact=True)
+    c.line(*CALIB_DOOR, upper=sign_, **OVER)                                  # the hall's wall over it, the sign
+
+# =================================================================================================
 # THE PUZZLE (tools/puzzle21.py, as built): solved in the full build; nothing stuck, nothing lost
 # =================================================================================================
 PUZZLE = puzzle21.BUILT

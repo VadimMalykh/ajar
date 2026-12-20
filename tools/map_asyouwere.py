@@ -216,6 +216,9 @@ SHUT_DOOR = "AJHDOR"                    # the exchange's door, shut
 BRASS_DOOR = "AJ28DBD"                  # the shelter's brass door, LINE 6 over it: a shut face at every time
 NIGHT = XR.NIGHT                         # a night room (ajarmap.way_home)
 TRIM = dict(wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+# BEFORE a frame is the builders' doorway of new timber (ajarmap.RAW_FRAME; PLAN.md, "BEFORE's frames are builders'
+# doorways, the pattern plate, the maker's plate", 2026-12-20): frames a, b and c and the reveals before b and c
+RAW_TRIM = dict(wall=ajarmap.RAW_TRIM[0], ftex=ajarmap.RAW_TRIM[1], ctex=ajarmap.RAW_TRIM[1])
 m.align |= {HOUSES_W, HOUSES_E, STORE, BLIND, BLIND_SLOT, EXCH, EXCH_WIN, FACADE}   # laid by their place (MAP22's)
 m.align |= {"AJQF", "AJQB"}             # NOW's fence and brick, cut by the lane's pools (gfx_square.ALIGNED, as MAP29)
 # the square's dressing (task square-30): every wall the reference lays by its place, laid so here: NOW's pictures
@@ -972,7 +975,8 @@ def reveal(cp, a, b, out, floor, tex, light):
     frame itself is made at its back (FRAMES)."""
     c, d = (a[0] + out[0] * REVEAL, a[1] + out[1] * REVEAL), (b[0] + out[0] * REVEAL, b[1] + out[1] * REVEAL)
     k = len(m.sectors)
-    cp.sector([a, b, d, c], floor=floor, ceil=floor + ajarmap.DOOR_H, light=light, **TRIM)
+    cp.sector([a, b, d, c], floor=floor, ceil=floor + ajarmap.DOOR_H, light=light,
+              **(RAW_TRIM if cp.when == BEFORE else TRIM))
     cp.cut(a, b)
     cp.line(a, b, upper=tex, dontpegtop=True)
     return k
@@ -1685,7 +1689,7 @@ B_ONLY = {"now" if w == NOW else "then" if w == THEN else "after": dict(only=5, 
           for w in B_YELLOW}
 for _n, (_a, _b, _out, _f) in FRAMES.items():
     _k = len(m.sectors)
-    t.frame(_a, _b, _out, _n, _f, **(B_ONLY if _n == FRAME_B else {}))
+    t.frame(_a, _b, _out, _n, _f, **(B_ONLY if _n == FRAME_B else {}), before=ajarmap.RAW_FRAME)     # (BEFORE: timber)
     FRAME_RECESSES[_n] = (_k, len(m.sectors))       # AFTER its recess is of the stretch it takes (b, c: town_regions,
     if _n == FRAME_A:                               # with the look of the room they stand in)
         region_of(_k, TAKES[_n])

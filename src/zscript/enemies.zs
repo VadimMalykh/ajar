@@ -306,7 +306,7 @@ class AjarThief : AjarWorker
 		pack.bInvisible = !alive || !loot;
 		if (alive && loot)
 		{
-			pack.sprite = AjarBlank.IsBlank(loot) ? AjarBlank.Sprite(loot) : AjarHatch.IsHatch(loot) ? AjarHatch.Sprite(loot) : GetSpriteIndex(spr[loot.Colour()]);     // (a cut blank: blank.zs; the hatch door: hatch.zs)
+			pack.sprite = AjarBlank.IsBlank(loot) ? AjarBlank.Sprite(loot) : AjarHatch.IsHatch(loot) ? AjarHatch.Sprite(loot) : loot.Aged() ? GetSpriteIndex('AJEY') : GetSpriteIndex(spr[loot.Colour()]);     // (a cut blank: blank.zs; the hatch door: hatch.zs)
 			pack.SetOrigin((pos.xy - AngleToVector(angle, 7), pos.z + 6), true);
 		}
 		eyes.bInvisible = !alive || !cam || abs(DeltaAngle(angle, AngleTo(cam))) > 50;

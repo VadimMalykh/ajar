@@ -127,9 +127,13 @@ PICTURES = {
     # THE FIRST DOOR (PLAN.md, "The first door's loop made readable"): one painter for every look (SHARED)
     "painting": "THE FIRST DOOR, the lobby's west wall (colour: the leaf's, 3 GREEN or 2 BLUE; bare: nothing, the wall "
                 "as beside it; THEN fresh, NOW aged)",
-    "specimen": "the plate beside frame A: SPECIMEN (THEN; NOW tarnished, still legible)",
+    "specimen": "the plate beside frame A: SPECIMEN (THEN; NOW tarnished, still legible); with pattern (lines), the "
+                "pattern plate over it (PATTERN, 2026-12-20)",
+    # (2026-12-20, PLAN.md "BEFORE's frames are builders' doorways, the pattern plate, the maker's plate")
+    "maker": "the clock department's plate of the ten-year door, bay C east of 122 (lines: MAKER; NOW where the rig "
+             "was, dulled); THEN the rig's second notice carries it under its card (its parameter maker)",
 }
-SHARED = ("painting", "specimen")     # painted by tools/gfx_firstdoor.py in every look (p_painting, p_specimen); and
+SHARED = ("painting", "specimen", "maker")     # painted by tools/gfx_firstdoor.py in every look (p_<kind>); and
                                       # a picture with the parameter tag (pier A's letter BEFORE) gets the fitters'
                                       # tag under its letter (gfx_firstdoor.tag)
 
@@ -152,6 +156,14 @@ VALVE = ("CISTERN", "VALVE")
 HOIST = ("HOIST", "LOAD 500 KG")
 SPECIMEN = ("THE FIRST DOOR", "FOUND HANGING", "ON THIS SITE.", "NOT OURS.")
 TAG = ("FOUND", "HANGING.", "NOT OURS.")     # (gfx_firstdoor.TAG: the fitters' tag on pier A BEFORE)
+# (2026-12-20, PLAN.md "BEFORE's frames are builders' doorways, the pattern plate, the maker's plate") the pattern
+# plate over the specimen beside frame A (the second history: the frame the door was found in is the one every frame of
+# the Institute is copied from), and the maker's plate of the ten-year door at frame 122 THEN (both histories: the clock
+# department built it either way), NOW where the rig was. The door's name as MAP21's, MAP25's and MAP28's card at the
+# machine gives it (task story-experiment): DOOR No. 1, TEN-YEAR
+PATTERN = ("FRAME A", "THE PATTERN", "EVERY FRAME OF", "THE INSTITUTE", "IS CUT TO IT")
+MAKER = ("THE CLOCK", "DEPARTMENT", "DOOR No. 1", "REACH TEN YEARS", "BOOKED:", "EXPERIMENT 1", "THE 15TH")  # (the
+# comma after 1 left to the line's end: the narrow face's comma reads as a stroke)
 
 SPRITES = {
     "watcher": dict(letters="AJ47", what="the instrument that watches a frame, about 40 x 72: set up in the open "
@@ -322,6 +334,9 @@ def picture(look, spec, base_look):
         look.PICTURES[spec["pic"]](w, spec, spec["time"])
     if spec.get("tag"):
         gfx_firstdoor.tag(w, spec)
+    if spec.get("maker"):                   # the ten-year door's maker's plate under the rig's notice (bay C THEN)
+        import gfx_firstdoor
+        gfx_firstdoor.maker(w, spec["maker"], spec["time"])
     return w
 
 

@@ -112,6 +112,7 @@ version "4.10"
 #include "zscript/blanktest.zs"
 #include "zscript/fitter.zs"
 #include "zscript/site.zs"
+#include "zscript/rawframe.zs"
 #include "zscript/fittertest.zs"
 #include "zscript/map07test.zs"           // MAP07's east path out of the ravine (MODE 3)
 #include "zscript/map08.zs"
@@ -165,3 +166,7 @@ version "4.10"
 #include "zscript/map30.zs"               // MAP30 "As You Were": its own things (the signal out by day)
 #include "zscript/map30test.zs"           // MAP30 "As You Were": the town and the round, its tests
 #include "zscript/otherone.zs"            // the other one in the town: the marine at the store's arcade's gate, MAP08 and MAP30 (task other-one)
+#include "zscript/onside.zs"              // the side lab (map SIDE): the room on its side, the move into the turned copy and out
+#include "zscript/onsidetest.zs"
+#include "zscript/onsidetest2.zs"             // the side lab, step 2 (map SIDE2): its tests
+#include "zscript/onsidetest3.zs"             // and map SIDEE (Entryway's hall): its tests

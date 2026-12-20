@@ -80,8 +80,19 @@ def far_id(colour):
     return 200 + colour
 
 
+# The builders' doorway (PLAN.md, "BEFORE's frames are builders' doorways, the pattern plate, the maker's plate",
+# 2026-12-20): BEFORE (ten years before THEN) the Institute had not yet studied doors, and its frames are later copies
+# of the one the first door was found hanging in. So a frame that stands BEFORE (MAP24's piers, MAP30's town) is new
+# unpainted timber, the same shape and size as the Institute's (AJTRIM, AJTRIMF, AJFRAME): tools/gfx_rawframe.py.
+# recess(**RAW_FRAME): its trim, and `blank`, its empty face, written on the portal line as the UDMF field user_blank
+# of its sides too, so that AjarHandler.Link shows it, not AJFRAME, each time the frame is emptied (rawframe.zs).
+RAW_TRIM = ("AJRAWTR", "AJRAWTF")
+RAW_FACE = "AJRAWFR"
+RAW_FRAME = dict(trim=RAW_TRIM, blank=RAW_FACE)
+
+
 def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=None, arch=None, trim=None,
-           home=0, chain=None, only=False, tag=0, height=None, stub=None, fit=False):
+           home=0, chain=None, only=False, tag=0, height=None, stub=None, fit=False, blank=None):
     """A 64-wide door recess whose mouth is m1-m2 and which goes `out` of the room.
 
     Frames (far_colour None) get an AjarFrame thing and a usable mouth line.
@@ -108,6 +119,8 @@ def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=Non
     box, past the line, is in a sector: a mancubus (radius 48) and an arachnotron (64) need more than 48).
     `fit`: the picture on the portal line (the shut door's face, the empty frame) scaled to the mouth, where that is
     not 64 by 96 (MAP26: 128 by 128; unscaled, its 64 by 96 picture stood twice side by side over a gap 32 high).
+    `blank` (frames only): the empty face, not AJFRAME, also each time the frame is emptied (RAW_FRAME: BEFORE's
+    builders' doorway; the portal line's sides carry it as user_blank, src/zscript/rawframe.zs).
     """
     h = height or DOOR_H
     b1 = (m1[0] + out[0] * DEPTH, m1[1] + out[1] * DEPTH)
@@ -133,6 +146,9 @@ def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=Non
     # Line_SetPortal: target id, this line, type 1 (teleporter), align to floor
     width = ((m2[0] - m1[0]) ** 2 + (m2[1] - m1[1]) ** 2) ** 0.5
     scale = {"midscale": (64 / width, DOOR_H / h)} if fit and (abs(width - 64) > 1e-6 or h != DOOR_H) else {}
+    if blank and not (arch or far_colour):
+        mid = blank
+        scale = dict(scale, sideuser=dict(user_blank=blank))
     m.line(b1, b2, id=line_id, special=156, args=(target, 0, 1, 1), mid=mid, **scale)
     if arch == "frame" or not (arch or far_colour):
         m.line(m1, m2, special=130, args=(line_id,), playeruse=True, repeatspecial=True)

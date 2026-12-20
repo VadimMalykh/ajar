@@ -181,6 +181,19 @@ def stray_door():
     return im
 
 
+def nailed(d):
+    """The door d nailed to its frame: two planks across it (d itself is drawn on and returned)."""
+    for y0 in (22, 62):
+        for i in range(64):
+            y = y0 + i // 6
+            d.rect(i, y, i + 1, y + 7, (150, 110, 70))
+            d.set(i, y, (90, 64, 40))
+            d.set(i, y + 6, (90, 64, 40))
+        for x in (5, 58):
+            d.disc(x, y0 + x // 6 + 3, 1, (220, 220, 225))
+    return d
+
+
 def door(colour):
     """64x96 door leaf: two panels, a knob and a glyph that names the far side."""
     if colour == STRAY:
@@ -1478,16 +1491,15 @@ def make_all():
         sp = "T" if c == CLOCKED else "Y" if c == TENYEAR else c      # a sprite's name has four letters
         out[f"textures/AJDR{c}.png"] = d.png()
         out[f"sprites/AJD{sp}A0.png"] = d.png(grab=(32, 96))
-        # the same door nailed to its frame: two planks across it
-        for y0 in (22, 62):
-            for i in range(64):
-                y = y0 + i // 6
-                d.rect(i, y, i + 1, y + 7, (150, 110, 70))
-                d.set(i, y, (90, 64, 40))
-                d.set(i, y + 6, (90, 64, 40))
-            for x in (5, 58):
-                d.disc(x, y0 + x // 6 + 3, 1, (220, 220, 225))
-        out[f"sprites/AJN{sp}A0.png"] = d.png(grab=(32, 96))
+        out[f"sprites/AJN{sp}A0.png"] = nailed(d).png(grab=(32, 96))
+        if c == TENYEAR:
+            # its second look: the same make eighty years on (MAP27's, AFTER; ajarthen.ten_year(aged=True), the
+            # actor's user_aged): the sprite AJEY, nailed AJMY, the leaf AJDE11 (as gfx_olddoor's AJDEn), the hand AJEYA0
+            import gfx_clockdoor
+            a = gfx_clockdoor.leaf3_aged(gfx_clockdoor.SLATE)
+            out["textures/AJDE11.png"] = a.png()
+            out["sprites/AJEYA0.png"] = a.png(grab=(32, 96))
+            out["sprites/AJMYA0.png"] = nailed(a).png(grab=(32, 96))
         if c in PAIR_COLOURS or c in (CLOCKED, TENYEAR):      # no far side, so no surround of its own
             continue
         rgb = DOOR_COLOURS.get(c, STRAY_GREY)
@@ -1669,8 +1681,14 @@ def make_all():
     gfx_places30.make(out)
     import gfx_site30                                            # MAP30 BEFORE: the safe deposit's building site
     gfx_site30.make(out)
+    import gfx_rawframe                                          # BEFORE's frames: the builders' doorway (MAP24, MAP30)
+    gfx_rawframe.make(out)
+    import gfx_side                                              # the side lab: the box's faces, the halls, the lamp; then
+    gfx_side.make(out)                                           # the turned copies' faces baked from them (tools/onside.py)
     gfx_institute.make_photo(out)                                # MAP11's photograph at the lodge (textures.txt: after it is made)
     import gfx_longrun; gfx_longrun.make_photo(out)              # ... MAP21's lobby NOW: the same over the key board's ghost
+    gfx_longrun.make_run_card(out)                               # the machine's face B THEN, the run card (twice the size)
+    gfx_quarter.make_plates(out)                                 # the rig's plate (MAP28, QUARTER), twice the size
     import gfx_photo                                             # ... MAP24's: the same print in the lobby, the camera BEFORE
     gfx_photo.make(out)
     out.check()                                                  # no picture changed by a second writer

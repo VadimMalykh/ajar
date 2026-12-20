@@ -153,6 +153,8 @@ class AjarDoor : Actor
 	int glowR;         // the radius of its glow as last attached (0: none); only recorded, for the tests (foundtest.zs, map34.zs)
 	bool rusted;       // a Pair's leaf hung from the start and rusted to its frame (args[3] RUSTED_LEAF at load; ajarmap.pair(rusted=), MAP26);
 	                   // a Trio's leaf mounted, bolted to its frame (made by AjarTrio.Load; ajarmap.trio(mounted=), MAP12: trio.zs, T8)
+	int user_aged;     // UDMF: 1 on both leaves of a ten-year door eighty years on (ajarthen.ten_year(aged=True): MAP27's). A look
+	                   // only (Aged): its sprite AJEY (nailed AJMY), its leaf AJDE11, in the hand AJEYA0 (gfx_clockdoor.leaf3_aged)
 
 	Default
 	{
@@ -208,6 +210,10 @@ class AjarDoor : Actor
 		AJNT A -1;
 		AJNY A -1;
 		Stop;
+	Aged:              // the ten-year door eighty years on (user_aged): only so that these sprites are loaded
+		AJEY A -1;
+		AJMY A -1;
+		Stop;
 	Old:               // the old door (then.zs): RED to PINK at ten years (AJO1..6), at forty and fifty (AJQ1..6)
 		AJO1 A -1;
 		AJO2 A -1;
@@ -243,6 +249,9 @@ class AjarDoor : Actor
 	// ten-year door THEN (1) to BEFORE (AjarThen's times)
 	int SpanFrom() { return args[1] == TENYEAR ? 1 : 0; }
 	string ClockName() { return args[1] == TENYEAR ? "ten-year" : "clocked"; }
+	// the ten-year door's second look, eighty years on (user_aged; PLAN.md, "The ten-year door's second look")
+	clearscope bool Aged() { return user_aged && args[1] == TENYEAR; }
+	clearscope string TenYearHand() { return Aged() ? "AJEYA0" : "AJDYA0"; }
 	bool IsShadow() { return IsClocked() && args[3] == SHADOW; }
 	bool IsStray() { return args[1] == STRAY; }
 	bool IsPair() { return args[4] != 0; }
@@ -259,7 +268,7 @@ class AjarDoor : Actor
 	bool Shut() { return (IsPair() || AjarTrio.IsTrio(self)) && frame && !args[0]; }     // (a Trio's leaf too: trio.zs)
 	// Nobody can take it out of its frame: nailed, a fixed doorway, a Stray door once open, or an old door (rusted).
 	bool Stuck() { return nailer || (IsStray() && frame) || IsOld() || rusted; }
-	string BackTex() { return AjarFlip.IsFlip(self) ? AjarFlip.Back(self) : AjarHinge.IsHinge(self) ? AjarHinge.Back(self) : AjarBlank.IsBlank(self) ? AjarBlank.Back(self) : AjarHatch.IsHatch(self) ? AjarHatch.BACK : AjarTrio.IsTrio(self) ? AjarTrio.Back(self) : String.Format("AJDR%d", Colour()); }     // (a hinge door: hinge.zs; a blank door: blank.zs; the hatch door: hatch.zs; a Trio's leaf: trio.zs; the 64 Flip: flip.zs)
+	string BackTex() { return AjarFlip.IsFlip(self) ? AjarFlip.Back(self) : AjarHinge.IsHinge(self) ? AjarHinge.Back(self) : AjarBlank.IsBlank(self) ? AjarBlank.Back(self) : AjarHatch.IsHatch(self) ? AjarHatch.BACK : AjarTrio.IsTrio(self) ? AjarTrio.Back(self) : Aged() ? "AJDE11" : String.Format("AJDR%d", Colour()); }     // (a hinge door: hinge.zs; a blank door: blank.zs; the hatch door: hatch.zs; a Trio's leaf: trio.zs; the 64 Flip: flip.zs)
 	string Label() { return AjarFlip.IsFlip(self) ? "FLIP" : AjarHinge.IsHinge(self) ? AjarHinge.Name(self) : AjarBlank.IsBlank(self) ? AjarBlank.Name(self) : AjarHatch.IsHatch(self) ? "HATCH" : AjarTrio.IsTrio(self) ? AjarTrio.Name(self) : names[Colour()]; }
 
 	void Show()
@@ -279,6 +288,7 @@ class AjarDoor : Actor
 		int c = Colour();
 		if (!frame) Scale = (1, 1);    // leaning: as it always was (hung, leaf.zs SetLeaf makes it as high and as wide as the opening)
 		sprite = GetSpriteIndex(nailer ? nailedSpr[c] : spr[c]);
+		if (Aged()) sprite = GetSpriteIndex(nailer ? 'AJMY' : 'AJEY');     // eighty years on (MAP27's)
 		static const name tenSpr[] = { 'AJO1', 'AJO1', 'AJO2', 'AJO3', 'AJO4', 'AJO5', 'AJO6' };
 		static const name fiftySpr[] = { 'AJQ1', 'AJQ1', 'AJQ2', 'AJQ3', 'AJQ4', 'AJQ5', 'AJQ6' };
 		static const name eightySpr[] = { 'AJE1', 'AJE1', 'AJE2', 'AJE3', 'AJE4', 'AJE5', 'AJE6' };
@@ -394,7 +404,7 @@ class AjarHandler : EventHandler
 		// is only present while the line leads nowhere.
 		TextureID tex;
 		if (toLine) tex.SetNull();
-		else tex = TexMan.CheckForTexture(AjarDecorAfter25.Blank(fromLine, AjarHinge.RowBlank(fromLine, blankTex)), TexMan.Type_Any);     // (MAP25's AFTER: after25look.zs; MAP27's row on the eve: hinge.zs)
+		else tex = TexMan.CheckForTexture(AjarRawFrame.Blank(l, AjarDecorAfter25.Blank(fromLine, AjarHinge.RowBlank(fromLine, blankTex))), TexMan.Type_Any);     // (MAP25's AFTER: after25look.zs; MAP27's row on the eve: hinge.zs; BEFORE's builders' doorways: rawframe.zs)
 		l.sidedef[0].SetTexture(Side.mid, tex);
 		if (!toLine) CratesClear(l);      // a crate in the doorway is not left in the wall (belt.zs)
 		if (!toLine) AjarSite.Bare(self, fromLine, l);     // a site frame, empty: open ground, no wall (site.zs)
@@ -1908,6 +1918,9 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "HATCH") return;     // and the hatch door lab (hatchtest.zs)
 		if (level.mapname ~== "FITTER") return;    // and the fitter's lab (fittertest.zs)
 		if (level.mapname ~== "UTURN") return;     // and the return wall lab (uturntest.zs)
+		if (level.mapname ~== "SIDE") return;      // and the side lab (onsidetest.zs)
+		if (level.mapname ~== "SIDE2") return;     // and its step 2, the guest room (onsidetest2.zs)
+		if (level.mapname ~== "SIDEE") return;     // and Entryway's hall (classic package; onsidetest3.zs)
 		if (level.mapname ~== "TRIO") return;      // and the Trio lab (triotest.zs)
 		if (level.mapname ~== "FLIP") return;      // and the 64 Flip's lab (fliptest.zs)
 		if (level.mapname ~== "BOOTH") return;     // and the control booth trial (boothtest.zs)
@@ -4781,7 +4794,7 @@ class AjarStatusBar : BaseStatusBar
 		}
 		if (!h.carried) return;
 		// (the clocked door by its sprite: AJDR10 is the time door's, gfx_time.py, which shares its number)
-		DrawImage(h.carried.args[1] == AjarDoor.CLOCKED ? "AJDTA0" : h.carried.args[1] == AjarDoor.TENYEAR ? "AJDYA0" : AjarHinge.IsHinge(h.carried) ? AjarHinge.Hand(h.carried) : AjarFlip.IsFlip(h.carried) ? AjarFlip.Hand(h.carried) : AjarBlank.IsBlank(h.carried) ? AjarBlank.Back(h.carried) : AjarHatch.IsHatch(h.carried) ? AjarHatch.HAND : AjarTrio.IsTrio(h.carried) ? AjarTrio.Back(h.carried) : String.Format("AJDR%d", h.carried.args[1]), (-8, 28),
+		DrawImage(h.carried.args[1] == AjarDoor.CLOCKED ? "AJDTA0" : h.carried.args[1] == AjarDoor.TENYEAR ? h.carried.TenYearHand() : AjarHinge.IsHinge(h.carried) ? AjarHinge.Hand(h.carried) : AjarFlip.IsFlip(h.carried) ? AjarFlip.Hand(h.carried) : AjarBlank.IsBlank(h.carried) ? AjarBlank.Back(h.carried) : AjarHatch.IsHatch(h.carried) ? AjarHatch.HAND : AjarTrio.IsTrio(h.carried) ? AjarTrio.Back(h.carried) : String.Format("AJDR%d", h.carried.args[1]), (-8, 28),
 			DI_SCREEN_RIGHT_BOTTOM | DI_ITEM_RIGHT_BOTTOM, 1.0, (-1, -1), (1.5, 1.5));
 	}
 }

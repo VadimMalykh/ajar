@@ -512,7 +512,8 @@ def hang(S, L, D):
     # 8. the second version: the rig's second notice THEN, bay C's north wall east of frame 122 (last, so that the
     # pictures before it keep their names)
     L.twin(pic(*S.NOTICE2_AT, (0, 1), T, "notice", L.wall("hall", "BW", T, F=0), note="the notice, bay C",
-               lines=[w for w, _ in S.G.LINES2], card=2, letter="C", z=90),
+               lines=[w for w, _ in S.G.LINES2], card=2, letter="C", z=90, maker=G.MAKER),    # (under its card the
+           # ten-year door's maker's plate, both histories, since 2026-12-20: gfx_firstdoor.maker)
            lines=[w for w, _ in S.G.LINES2_FIRST], clock=True, by=S.STUDIED)    # (the first history: the clock
                                                                                 # department's)
     # 9. THE FIRST DOOR (PLAN.md, "The first door's loop made readable"; tools/gfx_firstdoor.py), last, so that the
@@ -532,7 +533,8 @@ def hang(S, L, D):
             if v not in "GB":
                 L.variant(g, "F" + v, colour=colour, letter=PAINT_LETTER[pier])
         L.twin(pic((356, 912), (428, 912), (0, 1), t, "specimen", L.wall("lobby", "TW", t),
-                   note="the plate THE FIRST DOOR", lines=G.SPECIMEN), bare=True)
+                   note="the plate THE FIRST DOOR", lines=G.SPECIMEN, pattern=G.PATTERN), bare=True)    # (and over it
+        # the pattern plate, FRAME A / THE PATTERN, since 2026-12-20: the second history's, as the specimen)
     # 10. (2026-12-05, PLAN.md "MAP24: found in any pier, the string moved by hand, a clean night room") a door found
     # at C, D or E: the card over frame A, ON TEST. DO NOT REMOVE. (THEN, and its state NOW), hangs at that spot too
     # while a colour door hangs BEFORE in its pier, at the height it hangs over frame A (the frame's head). The wall
@@ -544,6 +546,11 @@ def hang(S, L, D):
         for t in (T, N):
             L.twin(pic(a, b, out, t, "notice", L.wall(g, slot, t, **pr), note=f"the notice, spot {letter}",
                        lines=G.NOTICE, letter=letter, z=z), bare=True, by=S.BY[letter])
+    # 11. (2026-12-20, PLAN.md "BEFORE's frames are builders' doorways, the pattern plate, the maker's plate") NOW the
+    # ten-year door's maker's plate where the rig was, bay C's north wall east of 102 (THEN under the rig's notice, 8.
+    # above), dulled, both histories (last, so that the pictures before it keep their names)
+    pic(*S.NOTICE2_AT, (0, 1), N, "maker", L.wall("hall", "BW", N, F=0), note="the maker's plate, bay C",
+        lines=G.MAKER)
 
 
 # =============================================================================================================
@@ -687,7 +694,7 @@ def make_hook(S, L, D):
 
     def frame_recess(o):
         w = secs[o]["wall"]
-        return w == "AJTRIM" or w.startswith("AJXA")
+        return w in ("AJTRIM", S.ajarmap.RAW_TRIM[0]) or w.startswith("AJXA")     # (BEFORE: the builders' doorway)
 
     def hook(ld, sides, a, b, si, other, given):
         both = [(sides[ld["sidefront"]], si, other, a, b)]
