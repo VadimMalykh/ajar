@@ -1869,8 +1869,13 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   interesting"**; the place: "good to have in map itself, not a secret. Some familiar place, so I understand more or
   less what's happening". The rolled way: **dropped, his word ("ok, drop it", 2026-12-20)**. **The map, his word (2026-12-20):
   "Yes, let's do map22"**; and "May we also build that in one of the Doom's room (map26)?" (looked into, not
-  answered in full). **Waits for his word:** the design put to him in "The room on its side in MAP22: the design put
-  to him" (at the end): room 106 THEN, not NOW; the way back by the same frame, the lab first.
+  answered in full). **The design, agreed by him the same day** ("The room on its side in MAP22: the design put
+  to him", at the end): room 106 THEN, not NOW; the way back by the same frame, the lab first (task `side-way-back`).
+  **The room of Doom's, his word (2026-12-20):** "for map26, yes if we could add Entriway with side-frame, would be
+  great. And it can be map start, so then we go to other maps as they are": **Entryway's first hall with the lying
+  frame as MAP26's start**, then MAP26 as it is (classic package only, as MAP26 is; the lying frame is to be carried
+  over to the Doom-room path, `tools/onside_slope.py`, SIDEE: a lab step first; measured in task `side-doom-rooms`).
+  The order: MAP22 first, then MAP26. **Waits for his word:** his play of the lab's way back.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Designed 2026-12-20 and put to him, not answered**: "You are the far side: the design, as put to Vadim", at the
   end (a prologue of MAP19: a sealed waiting room, the porter's leaf hung first at a glass inspection cell, then at
@@ -68481,6 +68486,15 @@ not either. MAP22's NOW is MAP10's night (PLAN "MAP22: the first version, as dec
   (the lab's AjarSideImp): his word.
 - **Not in it:** the hotel NOW behind the old bus's door 1 (Owed, MAP22, C) stays owed by itself; the room needs
   none of it. `tools/puzzle22.py`: a region with no door action in it (to be checked by the worker's model run).
+
+**His answers (2026-12-20):** THEN: "ok". The way back by the same frame: "Way back - ok". The frame gone forty years
+on with nothing said: "Yes, it's ok". After the turn he asked whether MAP22 has monsters THEN at all (it has: at peace
+until the turn, then each THEN place gets its company by ambush, the hotel about 15 with key 1's baron in the lobby);
+the session's choice until he says otherwise: **the room is left quiet** (the first meeting simple; the imp on its
+wall is kept for the room of Doom's). **Next:** the lab's mend of the way back in SIDE2 (task `side-way-back`, a
+worker on Opus: the hole 28 from the back wall, the sill in T 23.3, the move back ends with him set on the strip
+before the back wall, facing it; BLUE moved off the frame's line; a thing high on the back wall that lies at his feet
+in T), his play of it, then MAP22's room 106 THEN.
 
 **Next, on his word:** THEN or NOW; the way back; then the lab's mend (a worker on Opus), his play, and MAP22.
 
