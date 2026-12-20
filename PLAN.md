@@ -592,15 +592,6 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP24 "Left Hanging"
 
-- **The first company THEN comes once the times are joined** (decided with Vadim 2026-12-20, "map24 - ok";
-  tried in task `story-frames`, not built). THEN is the 14th, the day before the experiment, and 4 zombiemen, 3
-  sergeants and 2 imps stand awake in the hall from the map's start (`tools/map_lefthanging.py:841-843`); the
-  story's rule is that THEN has no monsters but the kept animals and those that come once a door has joined
-  the times (`STORY.md`, "Monsters THEN, the rule"). The generic cause 64 cannot be used: the ten-year door
-  hangs 122/142 from the start, so `then.zs` counts the times as joined at tic 0 (the finding is in the
-  section "Story plates ..." of 2026-12-20 at the end). Plan: a cause of the level's own, set by `map24.zs`
-  the first time the player stands THEN, and the same nine as ambushers on it at the same spots, about a
-  second later; the level's counts and `ToCome` checks with it (see the brief's list in that section). **A**.
 - **Played by him 2026-12-18** (Vadim: "24, 25, 32 - played", to the list of the versions that waited for his play; no
   note with it: taken as all right until he says, Claude's reading). The "not played" and "not seen" lines below
   are from before that.
@@ -67938,3 +67929,48 @@ MODE=23 views only, no done line by design. MAP24 MODE=1 77/0, 2 154/0, 7, 8, 9,
 MODE=6 96 checks: once 1 failed (`pluggedAt105ByTheClockedDoor`, the lodger's knocking times: a monster's timing,
 nothing of the door's look), then twice none failed. MAP27 MODE=27 and MAP24 MODE=3 also under GLES
 (`+vid_preferbackend 2`): the same pictures. **Not played by Vadim.**
+
+## MAP24: the hall's first company THEN comes once he stands THEN (task map24-company, 2026-12-20; a worker on Opus for Claude on Fable)
+
+Built as decided with Vadim on 2026-12-20 (the Owed item "The first company THEN comes once the times are joined";
+`STORY.md`, "Monsters THEN, the rule"). MAP24's THEN is the 14th: the 4 zombiemen, 3 sergeants and 2 imps of
+map_lefthanging's "hall then" no longer stand in the hall from the start. They are ambushers now, the same nine at the
+same spots, facing as they faced (180), each with the difficulties it had, and they come about a second after he first
+stands THEN.
+
+- **The cause:** a long cause of the level's own, tid **18** (`COMPANY`; MAP24's causes were 11..17), THEN in the hall
+  at (1344, 200), two settings, no sectors, no lever. `AjarLeftHanging.WorldTick` (map24.zs) sets it to 1 the first
+  tic the console player stands THEN (`th.when.TimeOf` is `T_THEN`); nothing sets it back. He starts NOW and THEN is
+  first reached by the clocked door, so that is right after the times are joined, and always in the first history
+  (BEFORE, where 141 is, is reached only from THEN). The nine are **ambush cause 63** (`AMBUSH_CAUSE`, `CauseDue`) on
+  `18 * 16 + 1` = 289, `after` 0: the ambush's own wait, 20..45 tics after the cause is due (seen: 22..47). No new
+  ambush number, nothing changed in ajar.zs, then.zs or the ambush mechanism; cause 64 untouched.
+- **As the mechanism is:** each comes with a TeleportFog and its see sound, its target the player. A spot taken (the
+  player, a crate, a monster standing there): it waits, tried again every 5 tics, until the place is free.
+- **Difficulties:** the nine are placed by `put` as before (so their spots and their turns in the thinning are as they
+  were) and turned into ambushers at the end of the generator with the skill they had; the zombiemen, sergeants and
+  imps placed after them keep theirs as fixed values (an ambusher is no longer in its kind's count). Asserted in the
+  generator: `m._skills()` the same as before. `budget` the same (skill 1/2/3/4: 54/81/103/103 monsters).
+- **What he reads at his first step THEN:** nothing new (`h.said` empty at his first tic THEN and 35 tics later; the
+  line of hanging the clocked door may still stand from before). No words added.
+- **The level's monster total** at the start is 9 lower (47 against main's 56 on "Resident") and 56 again once they
+  came, as other ambushes do.
+- **Save and load:** the cause is an `AjarThenCause` thing and the nine `AjarAmbush` things: saved with the level;
+  MODE=12 saves and loads after they came, and nothing more comes.
+
+Files: `tools/map_lefthanging.py` (COMPANY, the nine's conversion, the cause), `src/zscript/map24.zs` (the cause set;
+MODE=12), `tools/smoke_MAP24_12.cfg`. The other test modes needed no change: they clear Doom's monsters and the
+autotest takes each ambusher away as it comes.
+
+**Checks** (2026-12-20): ./build.sh rc 0; puzzle24 solvable in 13 door actions (165172 states, 0 stuck);
+doorfacecheck 0; pkgdiff against main's package: maps/MAP24.wad (9 things only in main, 10 only here: the nine as
+ambushers and the cause) and zscript/map24.zs, nothing else. MAP24 MODE=12 (new) 17 checks, 0 failed: none of the
+nine in the hall THEN at the start and while he is NOW, the cause set on his first tic THEN (level time 133), the
+nine at their spots 22..47 tics later (each within one step of its spot the tic it is seen), the total 47 + 9 = 56 =
+main's (main's package with this map24.zs: 56 at the start); NOW and THEN again, the second history, a save and a
+load, NOW and THEN again: nothing more. Two shots (lobby THEN facing the hall): before, the hall empty; after, the
+zombiemen coming down it with the fog's flashes. Every other smoke_MAP24_*.cfg, no check failed: MODE=1 77/0,
+2 154/0, 6 96/0, 8 20/0, 9 1/0 (19 views), 10 3/0, 11 6/0 (15 views), 40 14/0, 3 84 views, 7 done; 5 its one old
+`view=0` line, as on main. (Run on the built package with the last map24.zs swapped in: only the ZScript changed after
+the build.)
+**Not played by Vadim.**
