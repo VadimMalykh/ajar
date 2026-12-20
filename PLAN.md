@@ -1255,6 +1255,18 @@ version, not the map. Owed**, each struck by the task that builds it:
   MAP29 (they stand where its night room, the exchange and the houses are). The frames and the model (ROUND's graph)
   are meant to stay. What moves here is known only when MAP29's model exists: built with or after MAP29's fourth
   version, not before. BLUE at the stop (hung NOW) is nobody's of MAP29: not asked again, his to say.
+- **The bus keeps its frames** (Vadim, 2026-12-20; to design, nothing built): "it's bus that looks differently
+  every time (especially in map30 - where it has only 2 frames). I understand that we travel between different
+  timelines ... but still difficult to explain why it could have only 2 frames (and only one AFTER and BEFORE)
+  after all. Maybe at least number of frames we could keep, but make some of them functional or not based on
+  timeline?" The bus is one thing across MAP10, MAP22, MAP28, MAP29 and MAP30 (MAP22's has six numbered doors);
+  in MAP30 it has two frames, and one only AFTER and BEFORE. Plan (his, a line): the same number of frames on
+  the bus in every level and at every time, and the level decides which of them work: a frame that leads
+  nowhere there is shut, dead or empty and says so by its look, not missing. The session that takes it up
+  first has a reader list the bus as built in each of the five levels and at each time (frames, their
+  numbers, plates, which lead where), then settles what a frame out of use looks like, and checks MAP30's
+  round and its solver against the added frames (a frame more is a place more to hang a door). **A**: a
+  thing the player sees and cannot explain. `STORY.md` gets a line when it is decided.
 - **The flood's balance, by his play.** Measured in the lab (few runs): the gallery can be held for a minute or more
   while the ammunition lasts (he dies there after 52 to 164 s), and dropping at once and running to RED costs nothing
   (2.3 s, no damage). If the gallery must not be held: less ammunition, fliers earlier in the mix, or a way up for
