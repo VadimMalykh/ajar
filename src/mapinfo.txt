@@ -1613,6 +1613,21 @@ map SIDE "Ajar: the side lab"
 	EventHandlers = "OnSideTest", "AjarSide"          // (the tests first: a press they make is seen by the move's hands in the same tic)
 }
 
+// The side lab, step 2 (tools/map_side2.py; the move src/zscript/onside.zs, the tests onsidetest2.zs; PLAN.md, "The side
+// lab, step 2"): MAP02's guest room turned (way A) and rolled (the rolled way, plain and stretched). MAP=SIDE2 ./run.sh;
+// MAP=SIDE2 MODE=1..3 tools/smoke.sh. Doom's own pixel ratio: the turned copies are built stretched.
+map SIDE2 "Ajar: the side lab, a guest room"
+{
+	next = "SIDE2"
+	nointermission
+	nojump
+	nocrouch
+	evenlighting
+	sky1 = "SKY1", 0
+	music = ""
+	EventHandlers = "OnSide2Test", "AjarSide"
+}
+
 // The side lab's own things (onside.zs; tools/map_side.py)
 DoomEdNums
 {

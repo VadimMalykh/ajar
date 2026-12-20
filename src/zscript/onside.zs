@@ -30,6 +30,11 @@ class AjarSideTurn : Actor
 		user_lidceil;       // 1: the lid is a slab's top (3D floor), its picture its control sector's ceiling's
 	double user_k;          // the stretch of the copy (0: none): T is built as S^-1 R S U, S = (1, 1, k) (step 2)
 	double user_holeopenz, user_holeclosedz;    // the hole's floor open and shut, as built
+	// (step 2: any place turned about the x axis, by map_side.py, map_side2.py: SIDE's boxes give these too)
+	int user_y0;            // U's wall that is T's floor (its y): U's (x, y, z) is T's (x + dx, oy + k z, (y0 - y) / k)
+	int user_ux1, user_uy1, user_ux2, user_uy2;     // U: who is in this box is moved into T
+	double user_tx1, user_tx2, user_ty2;            // T's footprint (x1..x2, oy..ty2)
+	double user_hx1, user_hx2, user_hy2;            // the floor frame's hole in T (hx1..hx2, oy..hy2)
 	int shown;          // the frame's state last made in T: 0 not yet, 1 open, 2 shut
 	int lidTex;         // the lid's picture last laid (its number)
 	AjarSideLid lid;
@@ -50,8 +55,8 @@ class AjarSideTurn : Actor
 	// lab, step 2"): a point, a speed (a vector of the map), and the rigid turn of a direction in the stretched space the
 	// engine draws (the view's frame)
 	double K() { return user_k > 0 ? user_k : 1.0; }
-	Vector3 Turned(Vector3 p) { return (p.x + user_dx, user_oy + K() * p.z, (user_oy + 384 - p.y) / K()); }
-	Vector3 Back(Vector3 q) { return (q.x - user_dx, user_oy + 384 - K() * q.z, (q.y - user_oy) / K()); }
+	Vector3 Turned(Vector3 p) { return (p.x + user_dx, user_oy + K() * p.z, (user_y0 - p.y) / K()); }
+	Vector3 Back(Vector3 q) { return (q.x - user_dx, user_y0 - K() * q.z, (q.y - user_oy) / K()); }
 	Vector3 TurnV(Vector3 v) { return (v.x, K() * v.z, -v.y / K()); }
 	Vector3 BackV(Vector3 v) { return (v.x, -K() * v.z, v.y / K()); }
 	static Vector3 TurnD(Vector3 v) { return (v.x, v.z, -v.y); }
@@ -59,18 +64,18 @@ class AjarSideTurn : Actor
 	// the floor frame's portal plane in T (U's y + 400: the frame's line, 16 behind the north wall)
 	double PortalZ() { return -16 / K(); }
 	// U: the box and its two recesses, up to their portal lines (the far side's at y - 16, the frame's at y + 400)
-	bool InU(Vector3 p) { return p.x > 0 && p.x < 256 && p.y > user_oy - 16 && p.y < user_oy + 400; }
+	bool InU(Vector3 p) { return p.x > user_ux1 && p.x < user_ux2 && p.y > user_uy1 && p.y < user_uy2; }
 	// T: its footprint (the box and the halls' openings turned)
-	bool InT(Vector3 p) { return p.x > user_dx && p.x < user_dx + 320 && p.y > user_oy && p.y < user_oy + 128 * K(); }
+	bool InT(Vector3 p) { return p.x > user_tx1 && p.x < user_tx2 && p.y > user_oy && p.y < user_ty2; }
 	bool InHole(Vector2 p, double grow = 0)
 	{
-		return p.x > user_dx + user_nx - grow && p.x < user_dx + user_nx + 64 + grow && p.y > user_oy - grow && p.y < user_oy + 96 * K() + grow;
+		return p.x > user_hx1 - grow && p.x < user_hx2 + grow && p.y > user_oy - grow && p.y < user_hy2 + grow;
 	}
 	// the leaf lying flush beside the hole: x from the hinge (leafx) 64 along leafdir, y 0..96
 	bool OnLid(Vector2 p)
 	{
 		double x1 = user_dx + user_leafx, x2 = x1 + 64 * user_leafdir;
-		return p.x > min(x1, x2) && p.x < max(x1, x2) && p.y > user_oy && p.y < user_oy + 96 * K();
+		return p.x > min(x1, x2) && p.x < max(x1, x2) && p.y > user_oy && p.y < user_hy2;
 	}
 	string TexName(int n) { return String.Format("AJSD%04d", n); }
 }
@@ -200,7 +205,7 @@ class AjarSide : EventHandler
 	int handUses;
 	string handSaid;
 
-	bool OnMap() { return level.mapname ~== "SIDE"; }
+	bool OnMap() { return level.mapname ~== "SIDE" || level.mapname ~== "SIDE2" || level.mapname ~== "SIDEE"; }
 
 	static AjarSide Get() { return AjarSide(EventHandler.Find("AjarSide")); }
 
@@ -398,7 +403,7 @@ class AjarSide : EventHandler
 		{
 			// the glow where U's leaf has it (AjarDoor.Show: 56 above its foot), turned
 			t.lid.A_RemoveLight('glow');
-			t.lid.SetOrigin(t.Turned((t.user_leafx + t.user_leafdir * 32, t.user_oy + 383, 56)), false);
+			t.lid.SetOrigin(t.Turned((t.user_leafx + t.user_leafdir * 32, t.user_y0 - 1, 56)), false);
 			if (fr.door && fr.door.glowR > 0)
 				t.lid.A_AttachLight('glow', DynamicLight.PointLight, AjarDoor.glow[fr.door.Colour()], fr.door.glowR, fr.door.glowR, 0);
 		}
@@ -407,7 +412,7 @@ class AjarSide : EventHandler
 	// U's leaf of the door hung in the north frame: flat against the wall beside the frame, as the lid lies in T.
 	void LeafFlat(AjarSideTurn t, AjarDoor d)
 	{
-		Vector3 want = (t.user_leafx + t.user_leafdir * 32, t.user_oy + 383, 0);
+		Vector3 want = (t.user_leafx + t.user_leafdir * 32, t.user_y0 - 1, 0);
 		if ((d.pos - want).Length() < 0.01) return;
 		d.SetOrigin(want, false);
 		d.angle = 90;

@@ -73,7 +73,8 @@ class Turn:
     Turn(y0, dx, dy, dz=0, k=1.0): the turn of step 1, about the x axis, (x, y, z) -> (x + dx, z + dy, y0 - y + dz):
     U's wall facing south at y = y0 the floor at dz; U's floor (z 0) the wall at y = dy. With `axis="y"`: the roll about
     the y axis (the axis of his walk north), (x, y, z) -> (z + dx, y + dy, x0 - x + dz) with x0 = y0: U's wall facing
-    east at x = x0 is the floor at dz (k stretches U's height, now T's x, by k and U's width, now T's height, by 1 / k).
+    west at x = x0 (a room's east wall) is the floor at dz, U's floor the wall at x = dx facing east (k stretches U's
+    height, now T's x, by k and U's width, now T's height, by 1 / k).
     """
 
     def __init__(self, y0, dx, dy, dz=0, k=1.0, axis="x"):
@@ -564,7 +565,8 @@ def turned(dest, src, turn, *, control, tags, name="T", hole=None, closed=None, 
                 ld.update(special=160, arg0=t, arg1=1, arg2=(0 if mixed else 1) + slot, arg3=255)
             lines.append(ld)
     dest.chunks.append((verts, lines, sides, sectors, []))
-    info.update(sides=njobs[0], box=(AX(xs[0]), AY(ys[0]), AX(xs[-1]), AY(ys[-1])),
+    info.update(sides=njobs[0], box=(AX(xs[0]), AY(ys[0]), AX(xs[-1]), AY(ys[-1])), xcuts=[AX(x) for x in xs],
+                ycuts=[AY(y) for y in ys],
                 zrange=(AZ(min(c["ivs"][0][0] for c in cells.values())), AZ(max(c["ivs"][-1][1] for c in cells.values()))))
     return info
 

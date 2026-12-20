@@ -90,7 +90,7 @@ def hall(mm, k, n, y1, y2, far_y, opening_y, moved=0):
     """Hall n (1 or 2) of box k, x 0..BW, y1..y2; its far end wall at far_y; its east opening at opening_y.. `moved`:
     this copy lies that far north of the hall in the level (composite): its floor and ceiling panned back, so that their
     tiles lie as in the level's (step 1 left them 32 off: the way back's picture differed by 10%)"""
-    pan = float(-moved % 64)
+    pan = float(moved % 64)
     raw = dict(ypanningfloor=pan, ypanningceiling=pan) if pan else None
     mm.sector(rect(0, y1, BW, y2), floor=0, ceil=BH, light=L, wall=f"AJSDH{n}", ftex=f"AJSDF{n}", ctex=f"AJSDC{n}",
               raw=raw)
@@ -179,7 +179,9 @@ for k in (A, B):
     hx, hdir = k.leaf
     m.thing(TX + 128, k.oy + 64, TURN_T, user_oy=k.oy, user_sx=k.sx, user_nx=k.nx, user_dx=TX, user_f2=k.f2,
             user_holetag=i["hole_tag"], user_holeopenz=float(i["hole_open"]), user_holeclosedz=float(i["hole_closed"]),
-            user_k=float(K),
+            user_k=float(K), user_y0=k.oy + BD, user_ux1=0, user_uy1=k.oy - 16, user_ux2=BW, user_uy2=k.oy + BD + 16,
+            user_tx1=float(TX), user_tx2=float(TX + 320), user_ty2=float(k.oy + BH * K),
+            user_hx1=float(TX + k.nx), user_hx2=float(TX + k.nx + 64), user_hy2=float(k.oy + FH * K),
             user_opentex=tex_no(i["hole_open_tex"]), user_closedtex=tex_no(i["hole_closed_tex"]),
             user_leafx=hx, user_leafdir=hdir, user_lamp=1 if k.lamp == "body" else 0,
             user_lidtag=i["lid_tag"], user_lidplain=tex_no(i["lid_tex"]), user_lidceil=int(i["lid_on"] == "ceiling"),

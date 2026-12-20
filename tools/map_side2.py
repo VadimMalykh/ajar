@@ -1,0 +1,197 @@
+"""The side lab, step 2 (map SIDE2): MAP02's guest room turned. MAP=SIDE2 ./run.sh; MAP=SIDE2 MODE=n tools/smoke.sh.
+PLAN.md, "The room on its side" and "The side lab, step 2: real rooms".
+
+The room is MAP02's own (tools/map_hinges2.guest, called into this map: not copied), as R102 and R104 have it: no
+windows (they look at the sky, which cannot be turned), the bath through an open way (so that the tub and the sink are
+seen), behind its ordinary door off a stretch of MAP02's ground-floor hall. Two things the lab adds to it: a bedside
+table with a lamp on it, both bodies (sectors), beside the bed's head; and a frame in the back wall (x 16..80) with
+BLUE hung in it, the way back (its far side in hall 2, north).
+
+  hall A       x -208..464, y 160..288, MAP02's hall (its runner and raised lights); the start at its west end. The
+               guest room's door at x 96..160 (Door_Raise, as in MAP02: USE opens it). Its east end opens onto the
+               corridor E (x 464..592, y -1400..1320), which joins hall 2 (north) and hall R (south).
+  U            the guest room, upright: x 0..256, y 304..560 (the bath x -144..-16, y 400..560, its open way at x -16..0);
+               who comes through the door is moved into T on that tic (src/zscript/onside.zs, as SIDE's boxes).
+  T            the same turned a quarter about the x axis and built stretched (S^-1 R S, k 1.2: tools/onside.py, as
+               SIDE's): the hall's wall (U's south) its ceiling, the back wall (U's north) its floor, the frame there a
+               hole in it (open while BLUE hangs; its leaf then lies as a lid beside it). At x 2048 + U's x, y 0.. (U's
+               height times 1.2), z (560 - U's y) / 1.2. With it, turned, what is seen through its door and frame: hall
+               A a shaft over the ceiling's door, hall 2 a pit under the floor's frame.
+  hall 2       x -64..320, y 1000..1320: beyond the back frame (BLUE's far side in its south wall at x 16..80).
+  hall R       x 592..1400, y -1400..-1272: the rolled way (PLAN.md, step 2, 3). Two copies of the room rolled a
+               quarter about the axis of the walk (north): its east wall is the floor, its door a lying opening in hall
+               R's north wall, walked into on the level (no move, no view turned): RP plain (k 1: the opening 108 wide,
+               64 high; the room's proportions off under Doom's 1.2) at x 704.., RS stretched (k 1.2: true proportions,
+               the opening 129.6 wide, 53.3 high) at x 1024... The door's foot is 96 above the room's east wall
+               (MAP02's door stands in the middle of its wall): the rolled room's floor is that far under the opening.
+"""
+import ajarmap
+import map_hinges2 as mh2
+import onside
+from ajarmap import BLUE, far_id
+from udmf import Map, rect
+
+K = 1.2
+LIGHT = 175                 # the room (MAP02's rooms 150 to 175)
+HALL_L = 165                # MAP02's ground-floor hall
+DOOR_ID = 150               # the room door's mouth line (guest(line_id=)), for the tests
+F2 = 102                    # the back wall's frame
+HX1, HX2 = -208, 464        # hall A
+H2Y = 1000                  # hall 2's south wall
+TX, TOY = 2048, 0           # T: x shift, and its y anchor (U's floor)
+CONTROL = (3000, -2000)     # the 3D floors' control sectors (T); the rolled copies' at y -2400, -2800
+FRAME_X = 16                # the back frame x 16..80
+LEAF = (80, 1)              # BLUE's leaf lies against the back wall x 80..144 (the hinge, and which way)
+LEAF_SPR = {BLUE: "AJD" + "0123456789TY"[BLUE] + "A0"}
+DOOR_OPEN = 108             # the room door's height open (Door_Raise: the lowest ceiling beside it, the room's 112, less 4)
+RY1, RY2 = -1400, -1272     # hall R
+RP_X, RS_X = 704, 1024      # the rolled copies' west edges (U's floor)
+TURN_T = 20900              # AjarSideTurn
+LID_T = 20903               # AjarSideLid
+
+m = Map()
+
+
+def guest_into(mm):
+    """MAP02's guest room (map_hinges2.guest) built into `mm`: x 0, north of the hall, no windows, the bath open."""
+    keep = mh2.m
+    mh2.m = mm
+    try:
+        return mh2.guest(0, True, bathdoor=False, windows=False, light=LIGHT, line_id=DOOR_ID)
+    finally:
+        mh2.m = keep
+
+
+def carve(mm, box, features):
+    """The sector whose polygon is the rectangle `box` cut by `features` as ajarmap.fitted cuts a room (its own index
+    kept for the first piece, so that what refers to sectors by index still does)."""
+    want = set(rect(*box))
+    i = next(i for i, p in enumerate(mm.polys) if set(p) == want)
+    sec = mm.sectors[i]
+    tmp = Map()
+    base = {k: sec[k] for k in ("light", "wall", "ftex", "ctex", "color", "raw", "lift")}
+    base.update(floor=sec["floor"], ceil=sec["ceil"], side=sec["side"])
+    ajarmap.fitted(tmp, box, features, **base)
+    mm.polys[i], mm.sectors[i] = tmp.polys[0], tmp.sectors[0]
+    mm.polys.extend(tmp.polys[1:])
+    mm.sectors.extend(tmp.sectors[1:])
+
+
+def furnish(mm):
+    """The lab's bedside table (24 by 24, 24 high, wood) and the lamp on it (12 by 12, up to 44: a shade lit from
+    inside), beside the bed's head: room (168..192, 208..232). Bodies, so that they turn with the rest."""
+    carve(mm, (0, 512, 192, 536), [((168, 512, 192, 536), dict(floor=24, ftex="AJWOOD", side="AJWOOD")),
+                                   ((174, 518, 186, 530), dict(floor=44, ftex="AJSDLB", side="AJSDLS"))])
+
+
+def hall_a(mm, x1=HX1, x2=HX2):
+    ajarmap.room(mm, [x1, x2], [160, 192, 256, 288], lambda i, j: j == 1, ceil=mh2.LOW, light=HALL_L, rug=mh2.RUG,
+                 **mh2.HALLS)
+
+
+def hall_2(mm, y):
+    mm.sector(rect(-64, y, 320, y + 320), floor=0, ceil=128, light=HALL_L, **mh2.HALLS, ctex="AJCEIL")
+
+
+def trim(mm, y1, y2, x, colour=None):
+    """A recess's sector as ajarmap.recess draws it (a frame's, or with `colour` a far side's), without its portal."""
+    wall, flat = (f"AJTR{colour}", f"AJTF{colour}") if colour else ("AJTRIM", "AJTRIMF")
+    mm.sector(rect(x, y1, x + 64, y2), floor=0, ceil=ajarmap.DOOR_H, light=176, wall=wall, ftex=flat, ctex=flat)
+
+
+def open_door(mm):
+    """The room door's sector raised (in a copy: the door as he passes it)."""
+    i = next(i for i, p in enumerate(mm.polys) if set(p) == set(rect(96, 288, 160, 304)))
+    assert mm.sectors[i]["ceil"] == mm.sectors[i]["floor"] == 0, mm.sectors[i]
+    mm.sectors[i]["ceil"] = DOOR_OPEN
+
+
+def composite(shut=False):
+    """What is seen from inside U, joined: hall A (beyond the open door), the room, its back frame and through it
+    (BLUE hung) the far side in hall 2 and hall 2, moved south so that the two portal lines lie on each other. `shut`:
+    the frame empty (a wall of AJFRAME at its portal line, as Link leaves an empty frame)."""
+    src = Map()
+    hall_a(src)
+    guest_into(src)
+    furnish(src)
+    open_door(src)
+    trim(src, 560, 576, FRAME_X)
+    if shut:
+        src.line((FRAME_X, 576), (FRAME_X + 64, 576), mid="AJFRAME")
+    else:
+        moved = 576 + 16 - H2Y                         # hall 2's far side recess (y H2Y - 16..H2Y) onto 576..592
+        trim(src, 576, 592, FRAME_X, BLUE)
+        pan = float(moved % 64)            # (the level's y = the copy's - moved: v = -y + moved)
+        src.sector(rect(-64, H2Y + moved, 320, H2Y + moved + 320), floor=0, ceil=128, light=HALL_L, **mh2.HALLS,
+                   ctex="AJCEIL", raw=dict(ypanningfloor=pan, ypanningceiling=pan) if pan else None)
+    return src
+
+
+def room_only():
+    """The room as the rolled copies take it: the room, the bath and its open way, the open door (its mouth is the
+    lying opening in hall R); no hall."""
+    src = Map()
+    guest_into(src)
+    furnish(src)
+    open_door(src)
+    return src
+
+
+# --- the level ---------------------------------------------------------------------------------------------------
+hall_a(m)
+at = guest_into(m)
+furnish(m)
+ajarmap.recess(m, (FRAME_X, 560), (FRAME_X + 64, 560), (0, 1), 0, F2, far_id(BLUE))
+ajarmap.door(m, BLUE, FRAME_X + 32, 540, frame=F2)
+hall_2(m, H2Y)
+ajarmap.recess(m, (FRAME_X + 64, H2Y), (FRAME_X, H2Y), (0, -1), 0, far_id(BLUE), F2, far_colour=BLUE)
+m.sector(rect(HX2, RY1, HX2 + 128, H2Y + 320), floor=0, ceil=128, light=HALL_L, wall="AJWALL")      # corridor E
+m.sector(rect(320, H2Y + 192, HX2, H2Y + 256), floor=0, ceil=96, light=HALL_L, wall="AJWALL")      # hall 2 to it
+m.sector(rect(HX2 + 128, RY1, 1400, RY2), floor=0, ceil=128, light=HALL_L, **mh2.HALLS, ctex="AJCEIL")   # hall R
+m.thing(HX1 + 32, 224, 1, angle=0)
+
+# --- T: way A ------------------------------------------------------------------------------------------------------
+turn = onside.Turn(560, TX, TOY, k=K)
+hole = (TX + FRAME_X, TOY, TX + FRAME_X + 64, TOY + ajarmap.DOOR_H)
+lx = TX + LEAF[0] + LEAF[1] * 32
+lid = (lx - 32, TOY, lx + 32, TOY + ajarmap.DOOR_H, 0)
+info = onside.turned(m, composite(), turn, control=CONTROL, tags=3000, name="T-guest", hole=hole,
+                     closed=(composite(shut=True), -16), lid=lid, leaves=[(BLUE, LEAF_SPR[BLUE])], mirror=True)
+
+
+def tex_no(name):
+    return int(name[4:])
+
+
+bx1, by1, bx2, by2 = info["box"]
+m.thing(TX + 128, TOY + 64, TURN_T, user_oy=TOY, user_sx=96, user_nx=FRAME_X, user_dx=TX, user_f2=F2,
+        user_holetag=info["hole_tag"], user_holeopenz=float(info["hole_open"]), user_holeclosedz=float(info["hole_closed"]),
+        user_opentex=tex_no(info["hole_open_tex"]), user_closedtex=tex_no(info["hole_closed_tex"]),
+        user_leafx=LEAF[0], user_leafdir=LEAF[1], user_lamp=0,
+        user_lidtag=info["lid_tag"], user_lidplain=tex_no(info["lid_tex"]), user_lidceil=int(info["lid_on"] == "ceiling"),
+        user_lidc1=BLUE, user_lidt1=tex_no(info["lid_leaves"][BLUE]), user_lidc2=0, user_lidt2=0,
+        user_k=float(K), user_y0=560, user_ux1=0, user_uy1=304, user_ux2=256, user_uy2=576,
+        user_tx1=float(bx1), user_tx2=float(bx2), user_ty2=float(by2),
+        user_hx1=float(TX + FRAME_X), user_hx2=float(TX + FRAME_X + 64), user_hy2=float(TOY + ajarmap.DOOR_H * K))
+llx, lly, _ = turn.p(LEAF[0] + LEAF[1] * 32, 560, ajarmap.DOOR_H / 2)
+m.thing(llx, lly, LID_T, user_z=1)
+
+# --- the rolled way: two copies of the room rolled about the y axis (the walk north), joined to hall R ----------------
+ROLLED = {}
+for name, x, k, cy in (("RP", RP_X, 1.0, -2400), ("RS", RS_X, K, -2800)):
+    # U's east wall (x 256) the floor; U's door foot (x 160) at hall R's floor: dz = -(256 - 160) / k
+    rt = onside.Turn(256, x, RY2 - 288, dz=-(256 - 160) / k, k=k, axis="y")
+    ri = onside.turned(m, room_only(), rt, control=(3000, cy), tags=3200 if name == "RP" else 3400, name=f"T-{name}")
+    # the door's mouth (U's y 288, x 96..160, z 0..108) is the lying opening: x' over U's z, z' over U's x
+    xa, _, za = rt.p(160, 288, 0)
+    xb, _, zb = rt.p(96, 288, DOOR_OPEN)
+    ROLLED[name] = dict(turn=rt, info=ri, opening=(min(xa, xb), max(xa, xb), min(za, zb), max(za, zb)))
+    # hall R's north wall is joined to the copy's door cells, cut where the copy's cells are cut
+    cuts = sorted({rt.p(96, 288, z)[0] for z in (0, DOOR_OPEN)} | {v for v in ri["xcuts"] if min(xa, xb) < v < max(xa, xb)})
+    m.cut(*[(c, RY2) for c in cuts])
+    for a, b in zip(cuts, cuts[1:]):
+        m.join((a, RY2), (b, RY2))
+
+if __name__ == "__main__":
+    import sys
+    sys.stdout.write(m.textmap())
