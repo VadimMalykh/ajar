@@ -1035,9 +1035,19 @@ class LeftHangingTest : EventHandler
 		if (At()) Check("noNoticeOverTheEmptyFrame121", NoticeShows(0) && !F(121).door, UpperAt(288, OFF + 912, 352, OFF + 912));
 		// 3, 4: the ten-year door taken from its rig in 122 (empty hands) and hung in 123; through it into yard B
 		if (At()) Use(mo, 832, OFF + 534, 90);
-		if (At()) Check("tenYearFrom122", h.carried == ten && !F(122).door && !F(142).door, DoorsSaid());
+		if (At())
+		{
+			Check("tenYearFrom122", h.carried == ten && !F(122).door && !F(142).door, DoorsSaid());
+			// MAP24's ten-year door is new THEN: not the second look MAP27's wears (user_aged; 2026-12-20)
+			Check("tenYearNewNotAged", !ten.Aged() && !tenShadow.Aged() && ten.TenYearHand() == "AJDYA0" && ten.BackTex() == "AJDR11",
+				String.Format("aged %d %d, hand %s, leaf %s", ten.Aged(), tenShadow.Aged(), ten.TenYearHand(), ten.BackTex()));
+		}
 		if (At()) Use(mo, 1792, OFF + 726, 90);
-		if (At()) Check("tenYearIn123", ten.frame == F(123) && tenShadow.frame == F(143) && !h.carried, DoorsSaid());
+		if (At())
+		{
+			Check("tenYearIn123", ten.frame == F(123) && tenShadow.frame == F(143) && !h.carried, DoorsSaid());
+			Check("tenYearHungNewBothTimes", ten.sprite == Actor.GetSpriteIndex('AJDY') && tenShadow.sprite == Actor.GetSpriteIndex('AJDY'));
+		}
 		if (At()) Through(mo, 1792, OFF + 708, 90);
 		if (Seg(24) && tt == 23) { Keys(); Check("intoYardB", InBox(mo, 2, 1600, -704, 2624, 1216) && abs(mo.pos.z) < 1, Where(mo)); }
 		// the hoist's lever BEFORE

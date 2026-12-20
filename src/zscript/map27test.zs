@@ -56,6 +56,10 @@
 //      shut pocket AFTER at the start).
 //  26  the secret night room's views (tools/smoke_MAP27_26.cfg): his standpoint in image5, the gate, the passage, a step
 //      in (the brass frame, BLUE leaning), BLUE close, its far side; BLUE hung (by script): the room open onto itself.
+//  27  the ten-year door's second look, eighty years on (tools/smoke_MAP27_27.cfg; 2026-12-20): leaning AFTER, close;
+//      in hand by the empty frame (the status bar's picture AJEYA0); hung in the ten-year frame AFTER, seen from the
+//      room and from either side of the open leaf; its other leaf in the frame's twin on the eve, the same; checks
+//      that every picture is the aged one (AJEY, AJDE11, AJEYA0). MAP24's new door: MAP24 MODE=3's view of bay C.
 //   8  after the found door and the lever (by script), the plain way out built (the model's layout at the end of MODE
 //      1, by script) and taken AFTER with the cards: the level ends to MAPINFO's next.
 //  18  the gate (the gate lab's G1, G2, G7 in MAP27): each leaf alone in doorway 3 onto its third of the gatehouse,
@@ -418,6 +422,7 @@ class Map27Test : HingeTest
 		else if (mode == 24) PadViews27(mo);
 		else if (mode == 25) Door25(mo);
 		else if (mode == 26) SrViews27(mo);
+		else if (mode == 27) TenViews27(mo);
 		PathTick();
 		Drive27(mo);
 		if (mode < 18 && tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);     // (MODE 1: only if the level has not ended)
@@ -912,9 +917,25 @@ class Map27Test : HingeTest
 		// the Flip's sides AFTER while it hangs nowhere: walls, no USE opens them
 		if (At()) { h.said = ""; hg.afterSaidAt = 0; UseAt(mo, AX + 1, 32); }
 		if (Seg(30) && tt == 29) Check("afterStoreSideNoUse", Walled(AX + 1, "AJFO3") && L(AX + 1).special == 0 && !L(AX + 1).getPortalDestination() && h.carried == flip, Line_(AX + 1));
-		if (At()) Pose(mo, ten.pos.x, ten.pos.y + 40, 270);
+		if (At())
+		{
+			Pose(mo, ten.pos.x, ten.pos.y + 40, 270);
+			// the ten-year door is the clock department's make eighty years on: its second look (user_aged, both leaves;
+			// MAP24's is new: map24.zs tenYearNewNotAged. 2026-12-20)
+			AjarDoor tw = ten.Twin();
+			Check("tenAgedLeaning", ten.Aged() && tw && tw.Aged() && !ten.frame && !ten.bInvisible && ten.sprite == Actor.GetSpriteIndex('AJEY') && ten.BackTex() == "AJDE11",
+				String.Format("aged %d, twin aged %d, leaf %s; ", ten.Aged(), tw && tw.Aged(), ten.BackTex()) .. DoorS(ten));
+		}
 		// a wide door in hand (the Flip): the ten-year frame stops it, at both times; empty hands pass
-		if (At()) { AjarDoor keep = h.carried; h.carried = null; ten.Used(mo); h.UseFrame(F(TEN_A), mo); h.carried = keep; Info("ten-year door: " .. DoorS(ten)); }
+		if (At())
+		{
+			AjarDoor keep = h.carried; h.carried = null; ten.Used(mo);
+			Check("tenAgedInHand", h.carried == ten && ten.TenYearHand() == "AJEYA0", ten.TenYearHand());
+			h.UseFrame(F(TEN_A), mo); h.carried = keep; Info("ten-year door: " .. DoorS(ten));
+			AjarDoor tw = ten.Twin();
+			Check("tenAgedHungAfterAndEve", ten.frame == F(TEN_A) && tw && tw.frame == F(TEN_E) && ten.sprite == Actor.GetSpriteIndex('AJEY') && tw.sprite == Actor.GetSpriteIndex('AJEY')
+				&& !ten.bInvisible && !tw.bInvisible, DoorS(ten) .. "; twin " .. (tw ? DoorS(tw) : "none"));
+		}
 		Stopped(mo, "wideStoppedAtTenAfter", TEN_A);
 		if (At()) Check("wideStillAfter", TimeOf(mo) == AjarHinge.AFTER && hg.narrowSays >= 1 && Said("The FLIP door is too wide for this frame."), Where(mo) .. "; " .. SaidNow());
 		if (At()) { h.UseFrame(F(DK_E), mo); Check("flipHungInDKByScript", flip.frame == F(DK_E) && !h.carried, SaidNow() .. "; " .. FlipS()); }
@@ -2042,6 +2063,28 @@ class Map27Test : HingeTest
 		V(mo, 13, A(2448, -170), 270, "AFTER: BLUE's far side open, from the brass frame");
 		if (tic == 20 + 70 * 14) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
 	}
+	// === MODE=27: the ten-year door's second look ====================================================================
+	void TenViews27(Actor mo)
+	{
+		name aged = 'AJEY';
+		AjarDoor tw = ten.Twin();
+		V(mo, 0, ten.pos.xy + (0, 80), 270, "AFTER: the ten-year door leaning, close");
+		if (tic == 20 + 70 * 0 + 2) Check("tenViewLeaningAged", ten.Aged() && !ten.frame && ten.sprite == Actor.GetSpriteIndex(aged), DoorS(ten));
+		if (Before(1)) { h.carried = null; Carry(ten); Info("in hand: " .. DoorS(h.carried)); }
+		V(mo, 1, Off(TEN_A, 160), InAngle(TEN_A) + 180, "AFTER: the ten-year door in hand by its empty frame (the status bar)");
+		if (tic == 20 + 70 * 1 + 2) Check("tenViewInHandAged", h.carried == ten && ten.TenYearHand() == "AJEYA0", ten.TenYearHand());
+		if (Before(2)) { h.UseFrame(F(TEN_A), mo); Info("hung: " .. DoorS(ten) .. "; twin " .. (tw ? DoorS(tw) : "none")); }
+		V(mo, 2, Off(TEN_A, 128), InAngle(TEN_A) + 180, "AFTER: the ten-year door hung in its frame, open onto the eve");
+		if (tic == 20 + 70 * 2 + 2) Check("tenViewHungAged", ten.frame == F(TEN_A) && tw && tw.frame == F(TEN_E) && ten.sprite == Actor.GetSpriteIndex(aged)
+			&& tw.sprite == Actor.GetSpriteIndex(aged) && ten.BackTex() == "AJDE11" && !ten.bInvisible && !tw.bInvisible, DoorS(ten) .. "; twin " .. (tw ? DoorS(tw) : "none"));
+		V(mo, 3, Off(TEN_A, 96, -72), InAngle(TEN_A) + 180 - 30, "AFTER: the hung leaf from one side");
+		V(mo, 4, Off(TEN_A, 96, 72), InAngle(TEN_A) + 180 + 30, "AFTER: the hung leaf from the other side");
+		V(mo, 5, Off(TEN_E, 128), InAngle(TEN_E) + 180, "the eve: the door's other leaf in the frame's twin, open onto AFTER");
+		V(mo, 6, Off(TEN_E, 96, -72), InAngle(TEN_E) + 180 - 30, "the eve: the leaf from one side");
+		V(mo, 7, Off(TEN_E, 96, 72), InAngle(TEN_E) + 180 + 30, "the eve: the leaf from the other side");
+		if (tic == 20 + 70 * 7 + 20) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
+	}
+
 	// the secret night room (tools/map_vacant.py secret_room): its brass frame, its door, its box
 	const SB = 193;
 	AjarDoor blue;

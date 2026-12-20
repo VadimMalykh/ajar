@@ -879,7 +879,7 @@ def own_map(secret):
     gatehouse(m, t)
     pocket(m, t, secret)
     H.found_room(m, t, secret=secret_room, before_look=look and look["lab"], room=FOUND_ROOM, floor=FOUND_FLOOR)
-    t.ten_year(*TEN_LEAN, when=THEN)
+    t.ten_year(*TEN_LEAN, when=THEN, aged=True)        # the clock department's make, eighty years on (2026-12-20)
     return m
 
 
