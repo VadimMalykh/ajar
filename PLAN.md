@@ -330,15 +330,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### All maps from 17 on
 
-- **The time label on the status bar: a trial that waits for Vadim's play-test** (built 2026-12-20, task
-  `time-labels`, NOT merged; his words: "let's try those labels, I will see if it looks and works well and then
-  we decide"). To play it: `cd /data/src/doom/doomer/.wt/ajar/time-labels && ./run.sh` (its package was built
-  at 816c8fe, main of 2026-12-20 17:16 merged in; the label's test and MAP27 3, MAP24 1 pass on it). MAP22 to
-  MAP30; `ajar_timelabel 0` in the console turns it off. For his eye: tiny at 1280x720, faint over light
-  floors (MAP30's yard THEN). His word decides: merge (then a last round: `wt.sh turn`, `pack`, the label's
-  test `smoke_TIMELABEL_1.cfg` and the levels' modes, `merge`), change, or `wt.sh rm ajar time-labels` (then
-  `STORY.md`'s point "Which time am I in" is open again). The section is "Which time am I in: the time label
-  on the status bar, a trial" in the task's own PLAN.md, not yet in main's.
+- **The time label: MAP34 has none** (it has NOW and THEN; the label is in MAP22 to MAP30 only, and MAP21 is
+  left out on purpose). Asked of Vadim on 2026-12-20 when he kept the label ("In what maps we're planning to add
+  them?"); nothing decided, no words chosen for MAP34's times.
 - **Played by hand and the fights tuned.** Nearly every build ends "not played by hand"; "fights tuned by play" is
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
@@ -67946,6 +67940,9 @@ Vadim, 2026-12-20: "maybe some more clues about time, we know where is AFTER, NO
 easily confused ... (after map21 of course, not before)"; to the proposal of a label: "yes, let's try those labels,
 I will see if it looks and works well and then we decide". **A trial: it waits for his play-test**, and he decides
 then whether it stays (STORY.md, "Which time am I in").
+
+**Played by Vadim on 2026-12-20: "I tried time labels and they look good". Kept: no trial any more.** Merged
+after a last round (see the end of this section's checks in the merge commit).
 
 **As built.** In MAP22 to MAP30 only (not MAP21, where the player finds out for himself; not 1..20, not 31 on) a
 small label on the status bar names the time the player stands in, counted from his own time, and follows him every
