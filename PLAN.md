@@ -68310,3 +68310,11 @@ in the floor straight ahead; walk into it from its south end. In T, turn round a
 (and see what the move back does); out of T by BLUE in its floor, as before.
 
 **Not played by Vadim.**
+
+**The last round (2026-12-20, the session's; `wt.sh pack` at 13af7e9, main e5f2e8f merged in: it brought nothing).**
+The packed package is the worker's full build of abf11f7 entry for entry (`tools/pkgdiff.py`: ajar.pk3 7699 of 7699
+identical, ajar-classic.pk3 172 of 172), so its checks above are the round's: SIDE2 1 67/0, 2 1/0, 3 121/0, 4 1/0;
+SIDE 1..6, BLANK 1, SIDEE 1, 2 as before; no script error. The session's look at the sheet (the hole from the door and
+from the rim, the pairs in and back, T just out of the frame and turned round to it, U after coming up): the room, the
+hole and BLUE agree across the move; what is left in the pairs in (8 to 21%) is the frame's trim, a little brighter in
+T, where BLUE's glow reaches it. Merged with that to judge in play. **Not played by Vadim.**
