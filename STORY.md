@@ -75,15 +75,31 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
 5. **Ten years of doors.** Colour doors join places, never times. The departments were the research (levels
    11 to 20), the town was the field trial (levels 2 to 10; the bus with its numbered doors; the field trials
    room of MAP25, where the crew is seen who hung YELLOW in the theatre). (Shown; "DAYS ON TEST 3 652" told.)
-6. **The bench machine, rig 2, and the animals.** Before the big machine there was the small one: rig 2, a
-   quarter of its size, in the CALIBRATION room off the machine hall. On it the clock department tried the
-   door to after in small, years before Experiment 1. Things came through, and the Institute kept them: the
-   animal house (MAP23), three years old by THEN. They come from the world the leak made: any reach forward
-   from THEN lands after the 15th, so the Institute's animals are the catastrophe's own, kept before it
-   happened. (Told: the counter in the animal house, "SPECIMENS / CAME THROUGH RIG 2 / DAYS KEPT / 1 096",
-   NOW stopped at 1 097; the rig's plate in MAP28, "THE CLOCK DEPARTMENT / RIG 2 / BENCH MACHINE, QUARTER
-   SCALE / REACH AS SET: 36 HOURS BACK"; the shut CALIBRATION doorway in the machine hall of MAP21 and
-   MAP25. Decided 2026-12-20; until then the rig had no place in the story and the animals no cause.)
+6. **The bench machine, rig 2, and the animals: the leak reaches back before THEN.** Step by step:
+   - Before the big machine there was the small one: rig 2, a quarter of its size, in the CALIBRATION room
+     off the machine hall. A machine turns a time door forward ("How a time door reaches"). About three
+     years before THEN the clock department hung door No. 1 in rig 2, set it forward and opened it: a
+     doorway from that day onto the same room some years on.
+   - Those years on lie after the 15th of THEN. In this timeline the 15th goes as the game shows it:
+     Experiment 1 opens the way from AFTER, and from that day Doom's creatures are in the Institute. So what
+     stood on the far side of the bench machine's door was the Institute after the leak.
+   - Creatures there walked through the open door, back into the day of the trial. Nobody went forward;
+     things came back. The keepers caught them, and the animal house (MAP23) was built for them: three years
+     old by THEN.
+   - So the effect (the animals) comes three years before its cause (the 15th), the same shape as the green
+     door: the Institute's animals are the catastrophe's own, kept before it happened. The Institute does not
+     know that. To it they are what lives "after", and Experiment 1 is the full-size door, to go and see.
+   - Later animals did not need the rig: they come "by the stones", Doom's own gates at the end of each run.
+     The house is never empty ("There is always another.").
+   - On the 13th to the 15th the rig stands set the other way, 36 hours back: the calibration for Experiment
+     1. That setting is what the player uses in MAP28.
+   - Told, and never explained in words: the counter in the animal house, "SPECIMENS / CAME THROUGH RIG 2 /
+     DAYS KEPT / 1 096", NOW stopped at 1 097; the intake board there ("DAY 1 ROSIE RIG 2" ... "SINCE: BY
+     THE STONES."); the photograph "ROSIE. THE FIRST THROUGH RIG 2."; the rig's plate in MAP28, "THE CLOCK
+     DEPARTMENT / RIG 2 / BENCH MACHINE, QUARTER SCALE / REACH AS SET: 36 HOURS BACK"; the shut CALIBRATION
+     doorway in the machine hall of MAP21 and MAP25. The player puts it together after MAP25 (a door in a
+     machine reaches years on) and MAP28 (he stands at rig 2). Decided 2026-12-20; until then the rig had no
+     place in the story and the animals no cause. How far the trials reached is not said.
 7. **The machine, Machine 7, was built for the other direction: a door to after.** In it a clocked door
    reaches twice as far. **Experiment 1 was planned with door No. 1: twenty years on.** It was announced
    before the Institute had any other clocked door. It was to be the full-size door: to go and see where
