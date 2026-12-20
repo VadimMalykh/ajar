@@ -68055,3 +68055,22 @@ him when he faces its wall, and the edge-on card of after/v08 was what he would 
   more over T's floor, where his eye is 41: so it ends level with his eye or just over it. A step out of a place short of
   that room is let through. MODE 6's check of the card's corners: in T's open space as before, and within that room (in
   place of within the body in x).
+- *Checks* (the swapped package at 10b10c4: main's at e6816c6 with the worktree's onside*.zs, tools/pkgdiff.py: 2 of
+  7272 entries differ; every run with `+vid_preferbackend 2`; the task's scratch `round.sh`). MODE 6 has 20 more views
+  (26..65): a frozen imp on box A's wall, its middle 160 over T's floor; the eye 120 from its feet's point (T is 153.6
+  deep), face-on to its middle (the reference), on its axis, 5, 15 and 25 off it toward T's +x, +z, -x, -z, and walks
+  along x straight through the axis, at 8 a tic (the pose 1, 2, 3, 5 tics after the crossing) and at 16 (1, 2), each
+  view twice, as drawn and as a magenta stencil. New checks: leanTurnsBounded (6860 tics of every imp on its wall: at
+  most 30.00 in a tic), cardAnglesExact (the renderer's turn by the three angles against the card meant: 8e-07),
+  cardNeverEdgeOn (every tic with the eye in T in front of the wall, the chase's views and the lean's, 2150 tics: the
+  length seen never under 0.598 of the length face-on at that distance). In the pictures (tools/onside_lean.py: the
+  stencil's extent along the card's projected axis, against the reference's pixels per radian): 0.649 to 0.832, the
+  least the run at 16 one tic past the axis. The rest as before the tilt: SIDE 1 67/0; 2 1/0 (the same pairs to the
+  thousandth); 3 25/0; 4 1/0 (4.431 / 8.296%); 5 11/0 (pairs the same); **6 8/0** (impStaysInTheRoom 0 of 1261 tics
+  wrong, the corners within the room it keeps; impWalks 121.5; 13 balls; heCameToHall2; pairs 1.367 / 6.726 / 1.286 /
+  5.805%, the same to the thousandth); BLANK 1 21/0; SIDE2 1 67/0, 2 1/0; SIDEE 1 51/0, 2 1/0. No script error.
+  Pictures: the task's scratch `look/after2/` (v00..v14 the chase, v18..v25 the pairs, v26..v65 the lean; sheets
+  `sheet_lean.png`, `sheet_stencil.png`, `sheet_chase.png`; `lean.txt` the measure). The chase is random: in this
+  run's v08 the imp is far off; the case of the old v08 is the lean's views (v28: on the axis).
+- *To judge in play.* The head turning round as he steps past the axis (0.17 seconds for half a turn); the imp keeping
+  46 off T's floor and ceiling (it used to come down to 27); in the walks' pictures the gun hides part of it.
