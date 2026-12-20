@@ -18,6 +18,12 @@
 //       the leaf lying beside it, is the frame's use (AjarHandler.UseFrame, as any frame's). A door hung in the floor
 //       frame lies as a lid, flush, beside the hole (AjarSideLid, a flat sprite of the leaf); in U its leaf is put flat
 //       against the north wall beside the frame (the same leaf turned), not at a jamb as PoseLeaf stands it.
+//   S5  The lying frame (SIDE2 only, PLAN.md "The side lab: the lying frame, in and back"): a bare frame lying in U's
+//       floor. U is then an ordinary room (its door turns nothing: user_nowaya; the tests turn way A on by wayATest).
+//       He drops into the hole; when his eye passes the move's plane (user_fzm under U's floor) he is moved by P out of
+//       the same frame standing in T's wall (U's floor), its south end at the sill: P is T's own turn undone (U's -z is
+//       T's +y, x kept), the eye, view and speed turned as S2 turns them. Back: his middle past the standing frame's
+//       plane in T (user_fe of T's recess, in U's measure), P's inverse puts him in the hole, rising.
 //   S4  Things in T: the lamp in three looks (AjarSideLampTurned, args[0]: 0 a rolled sprite facing the eye, 1 a flat
 //       sprite, 2 a rolled wall sprite; the body is box B's lamp, built); the imp on its wall (AjarSideImp, a card about
 //       its own up axis), box B's as played and the tests' (MODE 5, 6); the pickup.
@@ -36,6 +42,12 @@ class AjarSideTurn : Actor
 	int user_ux1, user_uy1, user_ux2, user_uy2;     // U: who is in this box is moved into T
 	double user_tx1, user_tx2, user_ty2;            // T's footprint (x1..x2, oy..ty2)
 	double user_hx1, user_hx2, user_hy2;            // the floor frame's hole in T (hx1..hx2, oy..hy2)
+	int user_nowaya;        // 1: U is an ordinary room, its door does not turn him (SIDE2 since the lying frame)
+	double user_fx1, user_fy1, user_fx2, user_fy2;  // the lying frame's hole in U's floor (SIDE2; none: fx2 0)
+	double user_fzm, user_fe, user_fzs;             // the move's plane in U (a height), T's recess behind the standing
+	                                                // frame in U's measure, the standing frame's sill in T
+	double user_dpx, user_dpy;                      // the pit (what the hole's floor portal shows) lies moved by this
+	bool frameCopies;                               // BLUE's look in the two copies made (as at the start: not synced)
 	int shown;          // the frame's state last made in T: 0 not yet, 1 open, 2 shut
 	int lidTex;         // the lid's picture last laid (its number)
 	AjarSideLid lid;
@@ -79,6 +91,20 @@ class AjarSideTurn : Actor
 		return p.x > min(x1, x2) && p.x < max(x1, x2) && p.y > user_oy && p.y < user_hy2;
 	}
 	string TexName(int n) { return String.Format("AJSD%04d", n); }
+
+	// S5: P, U -> T through the lying frame, and back (map_side2.py's PT)
+	bool HasFrame() { return user_fx2 > user_fx1; }
+	Vector3 FrameT(Vector3 p) { return (p.x + user_dx, user_oy - K() * user_fe - K() * (p.z - user_fzm), user_fzs + (p.y - user_fy1) / K()); }
+	Vector3 FrameU(Vector3 q) { return (q.x - user_dx, user_fy1 + K() * (q.z - user_fzs), user_fzm - (q.y - user_oy + K() * user_fe) / K()); }
+	double FramePlaneT() { return user_oy - K() * user_fe; }
+	// the pit: T as P's inverse has it beyond the portal (U turned half about x under the hole), moved (dpx, dpy)
+	Vector3 Pit(Vector3 p) { return (p.x + user_dpx, user_fy1 + user_fy2 + user_dpy - p.y, user_fzm - user_fe - p.z); }
+	bool InFrameU(Vector2 p) { return p.x > user_fx1 && p.x < user_fx2 && p.y > user_fy1 && p.y < user_fy2; }
+	// behind the standing frame's plane in T (up to 64 past it: where only the frame leads)
+	bool InFrameT(Vector2 p)
+	{
+		return p.x > user_fx1 + user_dx && p.x < user_fx2 + user_dx && p.y < FramePlaneT() && p.y > FramePlaneT() - 64;
+	}
 }
 
 // The lamp hung in U: a shade on a stem, hung from the ceiling.
@@ -137,6 +163,40 @@ class AjarSideLampTurned : Actor
 // The leaf of the door hung in T's floor frame, lying flush beside the hole (its picture the door's).
 // The leaf lying in T's floor frame is the floor's own picture (the lid's sector, its flat by colour; a flat sprite was
 // drawn smeared): this thing only carries the leaf's glow, where U's leaf has it, turned.
+// S5: BLUE's leaf as the pit shows it (upside down and the other way round: U turned half about x) and the glows of the
+// two copies of the lying frame (the pit, and U behind T's standing frame), as at the start
+class AjarSideCopyLeaf : Actor
+{
+	Default
+	{
+		Radius 8;
+		Height 1;
+		+NOGRAVITY +NOBLOCKMAP +NOINTERACTION +WALLSPRITE +XFLIP +YFLIP
+	}
+	States
+	{
+	Spawn:
+		AJD1 A -1;
+		Stop;
+	}
+}
+
+class AjarSideCopyGlow : Actor
+{
+	Default
+	{
+		Radius 8;
+		Height 1;
+		+NOGRAVITY +NOBLOCKMAP +NOINTERACTION
+	}
+	States
+	{
+	Spawn:
+		TNT1 A -1;
+		Stop;
+	}
+}
+
 class AjarSideLid : Actor
 {
 	int user_z;
@@ -505,6 +565,9 @@ class AjarSide : EventHandler
 	const ROLL_SIGN = 1.0;          // GZDoom's roll against the turned view's (measured: onsidetest MODE 2)
 	const LAMP_LOOK = 1;            // which of the turned lamp's three looks is shown in play
 	bool hold;                      // the tests pose the player in U or T without being moved
+	bool wayATest;                  // the tests: way A on where U is an ordinary room (SIDE2 MODE 1, 2)
+	int frameIns, frameInTic, frameBacks, frameBackTic;
+	double lastVelZ;                // his fall speed last tic (the tic he lands in the hole, the move takes it)
 	double rollFrom;
 	int rollLeft;
 	int moves, moveTic, backs, backTic, lastButtons;
@@ -630,6 +693,59 @@ class AjarSide : EventHandler
 		return true;
 	}
 
+	// --- S5: through the lying frame -------------------------------------------------------------------------------------
+	void FrameView(AjarSideTurn t, Vector3 eye, Vector3 vel, double a, double p, double r)
+	{
+		Vector3 f = t.BackD(SFwd(a, p)), u = t.BackD(SUp(a, p, r));
+		rView = SAngles(f, u);
+		rEye = t.FrameT(eye);
+		rVel = t.BackV(vel);
+	}
+	void FrameBackView(AjarSideTurn t, Vector3 eye, Vector3 vel, double a, double p, double r)
+	{
+		Vector3 f = t.TurnD(SFwd(a, p)), u = t.TurnD(SUp(a, p, r));
+		rView = SAngles(f, u);
+		rEye = t.FrameU(eye);
+		rVel = t.TurnV(vel);
+	}
+	void FrameIn(PlayerPawn mo, AjarSideTurn t)
+	{
+		let pl = mo.player;
+		Vector3 eye = (mo.pos.x, mo.pos.y, pl.viewz);
+		Vector3 v = mo.vel;
+		// he landed on the hole's floor this tic (the plane is 7 over his feet then): his fall speed of the tic before
+		if (v.z == 0 && lastVelZ < 0 && mo.pos.z <= mo.floorz + 0.01) v.z = lastVelZ;
+		preEye = eye; preVel = v; preAngle = mo.angle; prePitch = mo.pitch; preRoll = mo.roll;
+		FrameView(t, eye, v, mo.angle, mo.pitch, mo.roll);
+		Place(mo, rEye, rView.x, rView.y, rView.z, rVel);
+		frameIns++;
+		frameInTic = level.maptime;
+	}
+	void FrameBack(PlayerPawn mo, AjarSideTurn t)
+	{
+		let pl = mo.player;
+		Vector3 eye = (mo.pos.x, mo.pos.y, pl.viewz);
+		preEye = eye; preVel = mo.vel; preAngle = mo.angle; prePitch = mo.pitch; preRoll = mo.roll;
+		FrameBackView(t, eye, mo.vel, mo.angle, mo.pitch, mo.roll);
+		Place(mo, rEye, rView.x, rView.y, rView.z, rVel);
+		frameBacks++;
+		frameBackTic = level.maptime;
+	}
+	// the frame's moves for mo this tic: true if one was made
+	bool Frames(PlayerPawn mo)
+	{
+		Vector3 eye = (mo.pos.x, mo.pos.y, mo.player.viewz);
+		let ti = ThinkerIterator.Create("AjarSideTurn");
+		AjarSideTurn t;
+		while (t = AjarSideTurn(ti.Next()))
+		{
+			if (!t.HasFrame()) continue;
+			if (t.InFrameU(mo.pos.xy) && eye.z < t.user_fzm && mo.vel.z <= 0) { FrameIn(mo, t); return true; }
+			if (t.InFrameT(mo.pos.xy)) { FrameBack(mo, t); return true; }
+		}
+		return false;
+	}
+
 	bool MoveOut(PlayerPawn mo, AjarSideTurn t)
 	{
 		let pl = mo.player;
@@ -702,6 +818,7 @@ class AjarSide : EventHandler
 		}
 		int lt = t.user_lidplain;
 		if (fr.door) lt = fr.door.Colour() == t.user_lidc1 ? t.user_lidt1 : fr.door.Colour() == t.user_lidc2 ? t.user_lidt2 : lt;
+		if (t.HasFrame() && !t.frameCopies) FrameCopies(t, fr);
 		if (lt == t.lidTex) return;
 		t.lidTex = lt;
 		TextureID ltex = TexMan.CheckForTexture(t.TexName(lt), TexMan.Type_Any);
@@ -715,6 +832,29 @@ class AjarSide : EventHandler
 			t.lid.SetOrigin(t.Turned((t.user_leafx + t.user_leafdir * 32, t.user_y0 - 1, 56)), false);
 			if (fr.door && fr.door.glowR > 0)
 				t.lid.A_AttachLight('glow', DynamicLight.PointLight, AjarDoor.glow[fr.door.Colour()], fr.door.glowR, fr.door.glowR, 0);
+		}
+	}
+
+	// S5: the lying frame's two copies show BLUE as at the start (no syncing: PLAN.md, "The side lab: the lying frame"):
+	// its leaf in the pit, and the glow where U's leaf has it in both
+	void FrameCopies(AjarSideTurn t, AjarFrame fr)
+	{
+		t.frameCopies = true;
+		if (!fr.door) return;
+		let d = fr.door;
+		Vector3 g = (t.user_leafx + t.user_leafdir * 32, t.user_y0 - 1, 56);
+		let lf = Actor.Spawn("AjarSideCopyLeaf", t.Pit(d.pos));
+		lf.sprite = d.sprite;
+		lf.frame = 0;                                              // (AjarDoor's own `frame` is its AjarFrame: the leaf is frame A)
+		lf.Scale = d.Scale;
+		lf.angle = d.angle + 180;
+		lf.SetOrigin(t.Pit(d.pos + (0, 0, d.Height)), false);      // upside down: its foot is the pit's image of its head
+		if (d.glowR > 0)
+		{
+			let g1 = Actor.Spawn("AjarSideCopyGlow", t.Pit(g));
+			g1.A_AttachLight('glow', DynamicLight.PointLight, AjarDoor.glow[d.Colour()], d.glowR, d.glowR, 0);
+			let g2 = Actor.Spawn("AjarSideCopyGlow", t.FrameT(g));
+			g2.A_AttachLight('glow', DynamicLight.PointLight, AjarDoor.glow[d.Colour()], d.glowR, d.glowR, 0);
 		}
 	}
 
@@ -772,7 +912,8 @@ class AjarSide : EventHandler
 		if (!hold)
 		{
 			Vector3 eye = (mo.pos.x, mo.pos.y, mo.player.viewz);
-			if (t = BoxOf(mo.pos, true)) MoveIn(mo, t);
+			if (Frames(mo)) {}
+			else if ((t = BoxOf(mo.pos, true)) && (!t.user_nowaya || wayATest)) MoveIn(mo, t);
 			else if ((t = BoxOf(mo.pos, false)) && eye.z < t.PortalZ() && t.InHole(mo.pos.xy)) MoveOut(mo, t);
 			if (rollLeft > 0)
 			{
@@ -782,5 +923,6 @@ class AjarSide : EventHandler
 			if ((buttons & BT_USE) && !(lastButtons & BT_USE) && (t = BoxOf(mo.pos, false))) Hands(mo, t);
 		}
 		lastButtons = buttons;
+		lastVelZ = mo.vel.z;
 	}
 }

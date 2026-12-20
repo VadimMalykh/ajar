@@ -1861,14 +1861,17 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   on box B's wall in SIDE as played. The imp on the wall, which went through walls in his play, mended 2026-12-20: a
   card about its own up axis with the drawn body, walking only its wall, its head leaning away from his eye near its
   axis so that it is never seen edge-on ("The side lab: the imp on its wall", at the end). **Played by Vadim on 2026-12-20: SIDE, SIDE2 and SIDEE "all are
-  working"**; the imp "doesn't look good ... go through walls" (mended the same day, as above: **owed, his play of the
-  mended imp**, `MAP=SIDE ./run.sh`, box B). **Asked by him the same day and not settled: the way in.** He took the
-  turn to come from a frame that lies ("if we put door frame on the floor ... it will change orientation when I go
-  through it"), not from a standing door as the lab has it; a standing door as the way in was never agreed ("The
-  room on its side: the way in, Vadim's question", at the end). **Waits for his word:** the way in (a frame lying in
-  the floor, a station more in SIDE2 first); the rolled way (it stops him or drops him, "The side lab, step 2",
-  "What does not work": dropped, or the roll by the fall); then the choice of a map.
+  working"**; the imp "doesn't look good ... go through walls" (mended the same day, as above; **the mended imp played
+  by him on 2026-12-20: "Mended imp was ok"**). **The way in, answered by him the same day: A** ("The room on its side:
+  the way in, Vadim's question", at the end): the room is met upright first, by its usual door; a frame lies in its
+  floor, and whoever drops through it comes out of that same frame standing in the turned room's wall, on his feet.
+  Built as a station in SIDE2 ("The side lab: the lying frame, in and back", at the end). **Waits for his word:** his
+  play of that station (`MAP=SIDE2 ./run.sh`); the rolled way (it stops him or drops him, "The
+  side lab, step 2", "What does not work": dropped, or the roll by the fall); then the choice of a map.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
+  **Designed 2026-12-20 and put to him, not answered**: "You are the far side: the design, as put to Vadim", at the
+  end (a prologue of MAP19: a sealed waiting room, the porter's leaf hung first at a glass inspection cell, then at
+  an issue booth over the pass hall; modelled, 47 states; nothing of MAP19 moves). What follows is the text of 12-12.
   One level begins inside a door's far side, shut, with no frame and empty hands, and the way opens where a porter
   hangs that door. Claude's proposal for the map: a prologue of MAP19, the porter back in its glass lodge; the other
   candidate MAP18 (the porter's hut). A design with a small model to him first.
@@ -1956,7 +1959,8 @@ One item at a time, each a task of its own, struck above when it is merged.
 14. Added 2026-12-12 (Vadim: "All that agreed please add into plan"): the five of "Surprises: unexpected moments
    through the game", above. Claude's order, not asked of him: the title's scene and the photograph first (small,
    no play of any map changes); a design of "the other one in the town" to him; the lab of the room on its side;
-   the far side once its map is agreed. No place among 1 to 13 yet. The room on its side: the lab's plan agreed 2026-12-20
+   the far side once its map is agreed (designed 2026-12-20 as MAP19's prologue and put to him: "You are the far
+   side: the design, as put to Vadim", at the end; waits for his word). No place among 1 to 13 yet. The room on its side: the lab's plan agreed 2026-12-20
    ("Plan is ok, go"), step 1 built the same day ("The side lab, step 1: the box", at the end), step 2 owed. The title's scene: built 2026-12-19 ("The
    title's scene, as built", at the end of this file).
    The photograph: designed 2026-12-19 and put to him ("The photograph at the lodge: the design", at the end);
@@ -68053,7 +68057,7 @@ Vadim, after playing the three labs (2026-12-20): "I played all 3 labs. They all
 good. It's for some reason go through walls, I need we need to fix that." The design is the session's (the imp whose
 down is -y of T, as told in the brief); built here. No level, no map generator and no editor number changed: only
 `src/zscript/onside.zs` (AjarSideImp), `src/zscript/onsidetest.zs` (MODE 5's fight, MODE 6 new) and
-`tools/smoke_SIDE_6.cfg`. **Not played by Vadim**: `MAP=SIDE ./run.sh`, box B (the second door), after the fall
+`tools/smoke_SIDE_6.cfg`. **Played by Vadim on 2026-12-20: "Mended imp was ok".** To play it: `MAP=SIDE ./run.sh`, box B (the second door), after the fall
 look up and to the east.
 
 **Before** (MODE 6 on main's code: the task's scratch `look/before/`, 15 views from five eyes on box B's T floor while
@@ -68196,9 +68200,9 @@ time labels' code and notes, MAP24's company).** `round.sh` on the packed packag
 upright imp 1.4 / 6.7 / 1.3 / 5.8%; the card's least drawn length 0.649); BLANK 1 21/0; SIDE2 1 67/0, 2 1/0;
 SIDEE 1 51/0, 2 1/0; no script error. The session's look (the before and after pairs from his landing spot and from
 the east, U's upright imp against the card, the sheet of the twenty eyes about the axis): feet at its wall and head
-into the room from every side, and on its axis an imp leaning, not a sliver. **Not played by Vadim.**
+into the room from every side, and on its axis an imp leaning, not a sliver. **Played by Vadim on 2026-12-20: "Mended imp was ok".**
 
-## The room on its side: the way in, Vadim's question (2026-12-20; Claude on Fable; nothing built, nothing agreed)
+## The room on its side: the way in, Vadim's question (2026-12-20; Claude on Fable; answered by him: A, built as SIDE2's lying frame)
 
 Vadim, after his play of SIDE, SIDE2 and SIDEE ("They all are working"): "I'm not sure I understand how it works. I
 was thinking that orientation depends of the frame, so if we put door frame on the floor for example, it will change
@@ -68222,3 +68226,182 @@ door: through the frame in the floor he sees the room standing on end before he 
 1, station 2; SIDE2's BLUE). Missing is one station: a floor frame in an upright hall over T's ceiling frame (T may
 lie under it in the map itself, or the move as now with no turn of the eye). **Next, on his word:** that station in
 SIDE2 (`tools/map_side2.py`, `src/zscript/onsidetest2.zs`), for his play, before any map is chosen.
+
+**His answer (2026-12-20):** "Yes all good"; then "maybe we could do the same room two times? So once it's entered by
+usual door (or other way) it's normal. But it has door on floor and if I go through it, it bacomes wall and room turns
+(in reality I just enter in different room I guess?)". Two readings were put to him: **A**, he comes out of that same
+frame, now standing in a wall, on his feet; **B**, he comes out of the room's usual door overhead, still falling,
+nothing turned. His answer: "A". **The rule:** a standing door never turns anything; whoever goes through a frame comes
+out standing in it; the room is met upright first, by its usual door. Built in "The side lab: the lying frame, in and
+back" (next).
+
+## The side lab: the lying frame, in and back (task side-floor-frame, 2026-12-20; a worker on Opus for Claude on Fable)
+
+**The rule as built** (Vadim's "A", above): the guest room U of SIDE2 is met upright by its usual door, which turns
+nothing (way A is off in play: `user_nowaya` on the AjarSideTurn thing; the tests turn it on for SIDE2 MODE 1 and 2
+alone, `AjarSide.wayATest`, so their way-A checks stand). A bare frame lies in U's floor: whoever drops through it comes
+out of the same frame standing in T's wall (U's floor), on his feet; back through it, the inverse.
+
+**Places and sizes.** The hole x 104..168, y 390.4..544 (64 by 153.6; its north end 16 from the north wall, so that the
+sill in T is (560 - 544) / 1.2 = 13.3 up and he can walk back in; 24 from BLUE's leaf, x 80..144 at the wall). It lies
+on the line from the door (x 96..160): the way to it is from the south; the 24 between it and the bed need not be a
+way. Its jambs are the frames' trim (AJTRIM) from 0 down to -64: the top 16 are U's own frame recess, at -16 is the
+move's plane, below it the jambs are T's recess (48 in U's measure, 57.6 in T) seen through the frame, and -64 is a
+**visual floor portal** (Sector_SetPortal tag 3990, type 0, floor, alpha 0) onto the **pit**: what lies beyond the
+frame, T as the move's inverse has it, i.e. the room turned half about the x line y = 467.2 (upside down under its own
+floor), built on empty map at +(0, 3000) (`tools/map_side2.py` FF, FZM, FE, FFLOOR, PORTAL_TAG, DPIT). U, hall A and
+the bath stay the real rooms; nothing is rebuilt under them. **T** has the standing frame's recess in its wall (sill
+13.3, x 2152..2216) and, behind the recess, U as the move has it (`onside.turned(more=)`), with BLUE's leaf stamped flat
+into that copy's top (U's north wall: `more=` stamps). The pit shows BLUE's leaf as a wall sprite turned half about x
+(`AjarSideCopyLeaf`, XFLIP YFLIP); both copies have BLUE's glow where U's leaf has it, turned (`AjarSideCopyGlow`).
+
+**The move P** (`onside.zs` S5, `AjarSideTurn.FrameT` / `FrameU`, `AjarSide.Frames`): (x, y, z) -> (x + 2048,
+-57.6 - 1.2 (z + 16), 13.3 + (y - 390.4) / 1.2): U's -z is T's +y (out of the wall), x kept, the hole's south end at
+the sill; its linear part is T's own turn undone (eye, view and speed by BackD / BackV, as the lab's moves, k 1.2). It
+fires when his eye is under -16 inside the hole while he falls (or stands); back, when his middle is past the standing
+frame's plane in T (y < -57.6 inside the frame), by P's inverse. Facing north eyes down he comes out upright; eyes
+level, looking up; from the west side, a roll of 90, eased as the lab eases it.
+
+**Found before building (the first stop):** no north-south place 64 from BLUE (decided: 24 is enough, he stands on
+solid floor beside BLUE's hole); the lab's own move (OutView: T's turn, then the line portal) would glue the hole's
+north end to the sill with x mirrored and bring him out upside down, hence P, a second kind of move beside it (OutView
+and BLUE's way unchanged); a copy cannot lie under a real room here (the door's sector and BLUE's recess are in the
+way), hence the pit on empty map and the floor portal.
+
+**Engine facts.** The visual floor portal draws right under GLES; with alpha 255 on the anchor (the floor's own picture
+over it) it is not seen at all: alpha 0. A visual portal keeps the floor solid, so the move cannot wait for the plane:
+he lands on -64 and the move fires on the landing tic (eye -24 .. -27; that tic's fall speed, -11, is the tic before's,
+`lastVelZ`). The pit's surfaces are lit only by lights in the pit (hence its own glow). A point light under U's floor
+(radius 67, 120 under it) lit U's ceiling 232 above it: not used (below). An AjarDoor's `frame` is its AjarFrame, not
+the sprite frame.
+
+**Checks** (one full `./build.sh` of abf11f7 into the task's scratch, 13 min; all with `+vid_preferbackend 2`, 800 by
+600, no script error): SIDE2 MODE 1 67/0, MODE 2 1/0 (pairs 1.10..2.05%, main 1.03..2.06%; the walk and run tic pairs
+16.4..29.3%, main 14.9..26.7%: the hole is in U's view), **MODE 3** (new, `tools/smoke_SIDE2_3.cfg`) 121/0, **MODE 4**
+(new, pictures, `tools/smoke_SIDE2_4.cfg`) 1/0. MODE 3: through the usual door no move, he stands upright in U; into
+the hole from its south end walking and running, eyes level, 20 up, 20 down, 90 down, at 30 degrees walking, and from
+the west side stepping in: the move fires once, eye kept exactly (P of it), view and speed turned exactly, out at 13.2 a
+tic into T, lands 15..18 tics later 118 out, unhurt, not stuck; at the rim (8 short of it) he does not slide in; BLUE's
+way to hall 2 afterwards works. MODE 4 pairs (`tools/onside_compare.py`): in, eyes down 16.1%; eyes level 8.0%; west
+side eyes down 60 13.9%; eyes down 45 near the south end 20.8%; back, eyes level 1.04%; back, eyes down 30 0.99%.
+pkgdiff against main's package: maps/SIDE2.wad (375,578 -> 728,550 bytes), AJSD0101..0514 changed and AJSD0515..0939
+new (SIDE2's baked pictures: 839 instead of 414; SIDE's AJSD0000..0100 and SIDE.wad the same), zscript/onside.zs and
+onsidetest2.zs; the classic package the same entry for entry. SIDE 1..6, BLANK 1, SIDEE 1, 2 on the same package
+(onside.zs is theirs too): SIDE 1 67/0, 2 1/0, 3 25/0, 4 1/0, 5 11/0, 6 8/0, BLANK 1 21/0, SIDEE 1 51/0, 2 1/0, as
+before. Cost: the package +1.0 MB (the baked pictures), the build as before.
+
+**What the move back does** (measured, accepted as the lab's finding): out of T's frame he comes up rising in the hole
+and falls back into it, and the move takes him out of T's frame again: walking, his eye at most 8.6 over U's floor;
+running, 56.9 (his feet 15.9 over it, over the rim, but with no way forward in the air); at a slant of 20, 15.9. Never
+out into U, never stuck, unhurt; each ends standing in T. To leave T: BLUE's way (to hall 2), as before.
+
+**What does not work / to judge in play.**
+- The pictures at the move in are not the lab's: 8..21% (aim 5% eyes down, 8% the others). The shapes agree; what
+  is left is light: T's recess is lit by BLUE's lid glow 24 beside it, the hole's jambs in U are not (diff pictures in
+  the task's scratch, `look/left_in_eyesdown.png`, `left_in_eyesdown45.png`), and the trim's bands, laid from the top
+  in both, run the other way round in the image of the recess. A glow under U's floor brought the pairs in to 8..9.6%
+  but lit U's own ceiling and the back pairs to 3.4 / 7.3%: taken out (no light from under U's floor). The back pairs
+  are at the lab's level.
+- From the west side he is carried over the 64 walking or running (feet down to -14), and running at 30 degrees; he
+  drops only stepping in slowly. Accepted: the way from the door is from the south.
+- BLUE in the two copies (the pit, the copy behind T's frame) is BLUE as at the start: not synced. Seen wrong when he
+  takes BLUE down (or hangs another leaf in its frame) and then looks into the lying frame from U or out of the standing
+  frame in T: the copies still show BLUE hanging, and its glow.
+- The move fires on the landing tic, not in the air: the picture of the tic before is from 7 higher.
+
+**How to play it:** `MAP=SIDE2 ./run.sh`; from the start through hall A's door north into the guest room: the frame lies
+in the floor straight ahead; walk into it from its south end. In T, turn round and walk back into the frame in the wall
+(and see what the move back does); out of T by BLUE in its floor, as before.
+
+**Not played by Vadim.**
+
+**The last round (2026-12-20, the session's; `wt.sh pack` at 13af7e9, main e5f2e8f merged in: it brought nothing).**
+The packed package is the worker's full build of abf11f7 entry for entry (`tools/pkgdiff.py`: ajar.pk3 7699 of 7699
+identical, ajar-classic.pk3 172 of 172), so its checks above are the round's: SIDE2 1 67/0, 2 1/0, 3 121/0, 4 1/0;
+SIDE 1..6, BLANK 1, SIDEE 1, 2 as before; no script error. The session's look at the sheet (the hole from the door and
+from the rim, the pairs in and back, T just out of the frame and turned round to it, U after coming up): the room, the
+hole and BLUE agree across the move; what is left in the pairs in (8 to 21%) is the frame's trim, a little brighter in
+T, where BLUE's glow reaches it. Merged with that to judge in play. **Not played by Vadim.**
+
+## You are the far side: the design, as put to Vadim (2026-12-20, Claude on Fable; not answered, nothing built)
+
+Surprise 6 of 2026-12-12 ("Surprises: the other one in the town ... the far side", above; Owed, "Surprises"). Vadim,
+2026-12-20, to "start the far side's design now": "Yes go as recommended". Two readers and a worker on Opus gathered
+the facts; the worker's long list is not kept (it was in the task's scratch), what matters of it is below.
+
+**The place: a prologue of MAP19 "On Paper"** (the proposal of 12-12, now designed). MAP19 is the level of passes and
+of being let in, it comes three levels after MAP16's porter, and its first words are "Your pass is issued. It counts
+your steps / and knows nothing about doors.": the prologue is how he came to be issued one.
+
+**What he meets** (about a minute, once):
+1. *The waiting room.* He starts in a room with no way in: a bench, a clock that ticks, a notice VISITORS: WAIT FOR
+   THE PORTER, and in one wall the shut face of a door he has never carried, with nothing in his hands. It is the
+   picture he knows from every level (the far side of the door he carries shows its shut face), seen from the wrong
+   side. USE on the face knocks. Six seconds after the start, or two after a knock, the face opens.
+2. *Stop I, inspection.* The porter has hung the leaf in a frame of the gate lodge, on the street front of the
+   gatehouse. He steps out into a glass cell: before him the pass hall with RED leaning and the brass frames, and
+   the hall's company, which does not see him (the session's pick, below). A lamp over the glass goes from red to
+   green with a stamp's thud. The cell has no way on; the porter stands behind a staff rail.
+3. *The carry.* The one thing to do is to go back in. When he is well inside (64), the doorway shuts behind him:
+   the porter has taken the leaf down. The clock ticks, some six seconds; the leaf is hung again, and the same
+   doorway opens on another place.
+4. *Stop II, issue.* The porter's own frame, in a booth on the other side of the street doors, 48 above the hall.
+   Through the doorway he sees the hall from the other side and, to the left, the glass cell he stood in: both
+   frames in one look, which is the whole idea told without a word. He drops into the hall (no way back up, the
+   level has no jump), within about 100 of today's start. There the pass is issued, the words come, the white
+   figure begins, the game saves by itself (a death does not play the prologue again), and MAP19 goes on as built.
+5. *Afterwards.* The leaf stays hung in the booth for the rest of the level (the porter's own frame, as MAP16's
+   den: never taken from there). From the hall's floor he can look up through it into the waiting room, his bench.
+
+**The rule he reads**: the porter carries the door on only when the visitor is behind it. Nothing is asked of him
+but the one thing each place allows, so nothing has to be explained; the notice and INSPECTION / ISSUE over the two
+frames are dressing.
+
+**The model** (`tools/puzzle19pro.py`, commit a046c61 on the branch `far-side-design`, not in main until the build
+is merged; run in ajar-tools: `python3 tools/puzzle19pro.py all`): the round as a state machine, 47 states. Proved:
+from every state the hall is reached, by waiting alone wherever waiting is all he can do; he is never in the cell or
+the booth with the leaf not hanging there; nothing leads back out of the hall; the walk is 7 moves and 6 waits. The
+porter may be killed at any moment, mid-walk too: another comes 30 s later, and one killed with the leaf on its back
+leaves it hung in frame II (MAP16's rule). Each rule broken in turn makes the model fail as it should (the leaf taken
+while he is in the cell; frame II's leaf taken again; no new porter; the script not looking again at the moment the
+leaf comes off; the drop climbable). The model reads "back inside" as: after he has stood in the cell. Until then
+stop I lasts as long as he likes, the leaf open.
+
+**MAP19 as built: nothing moves.** No sector of play, frame, door, key, monster or secret changes. The lodge is new
+ground south of the pass hall (nothing is built at y < 256 for x < 1536: `tools/map_paper.py:640-648`); of the hall
+only two stretches of its south wall change, either side of the street doors' picture (x 512-832 and 960-1280): the
+cell's glass and the booth's opening. The waiting room stands by itself south of y = 0 and touches nothing. The glass
+lodge in the lobby stays the secret it is, with no porter in it.
+
+**What the build has to do** (from the worker's reading; a worker's job, about a day):
+- *The pass begins at the drop, not at the load.* The white figure is made at his place on the first tick
+  (`src/zscript/pass.zs:532-536`) and every frame he crosses after that parts it from him, so the prologue's two
+  frames would part it before the level begins. It is made instead when he first stands in the hall, at his place
+  then; "Your pass is issued" (`map19.zs:90-94`) moves there. The registers only ever compare him and the figure, so
+  where the count begins changes nothing after it.
+- *A porter of its own.* The stock porter cannot do stop I (it never hangs in a frame not its own, and it takes its
+  door from any other frame while it sees him, so from inside the cell): a subclass with the round as its states,
+  using `Hang`, `Unhang` (`ajar.zs:1145`, `:1197`), `CanReach`, `StepToSpot` (`enemies.zs:146`, `:171`). It must come
+  again as itself (`AjarThiefReturn` makes a plain `AjarThief` by name, `enemies.zs:652`), must look whether he is
+  well inside at the moment the leaf comes off and not only when it sets out, and is not counted in the level's
+  kills.
+- *A leaf colour.* MAP19 uses all six plain colours, TEAL and ORANGE; no plain one is free. A new plain colour,
+  number 22 (`gfx.py` DOOR_COLOURS, `ajar.zs` names, the porter's pack sprite, `enemies.zs:301`): the session's pick
+  is BROWN, a plain staff door with a brass plate VISITORS.
+- *The tests.* Every smoke mode of MAP19 begins in the hall today (PaperTest waits for the figure, `map19.zs:392`):
+  each gets a start past the prologue, and one new mode plays the prologue itself, the porter killed at each stage.
+  `measure()` goes on walking from the hall's START. The game's own save at the drop.
+- *Parts that exist*: `blockplayers` for the staff rail (`ajarthird.py:356`), GLASS that stops shots both ways
+  (`map_paper.py:110`), the 48 drop as the night room's (`map_paper.py:660`).
+
+**The session's picks, his to change:**
+1. *Two stops, not one.* One hanging would read as "a door opened"; the second, the same doorway on another place,
+   is what says he was carried. The smaller cut (the booth alone) is half the lodge and loses that.
+2. *The hall's company does not see him behind the glass* (three zombiemen and two sergeants, `map_paper.py:1532`;
+   the glass stops their sight as it stops shots), so MAP19's first fight begins as it does today, when he drops.
+   The other way: they see him, fire at the glass, and are awake and at the booth when he lands; harder, and it
+   changes a fight he has played.
+3. *BROWN* for the leaf.
+
+**Waits for his word:** yes or no to the prologue as designed, and the three picks. On his yes: the build in the
+task `far-side-design` (it holds the model), a worker on Opus.
