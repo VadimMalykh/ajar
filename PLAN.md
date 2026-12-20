@@ -18469,8 +18469,16 @@ Nobody tells it. Each line is something the player does or walks through.
    its site, which the player took NOW from the wing's room A and left
    there BEFORE: "MAP24: the first door is found NOW and left BEFORE".)
 2. **The clock department made a door keep its when**: the door to before.
-   It is the player's tool in this part, and it is safe.
+   (2026-12-20) That door is its door No. 1, ten years back (MAP24's rig:
+   "THE CLOCK DEPARTMENT / DOOR No. 1 / REACH TEN YEARS"). The player's tool
+   in this part is a clocked door of forty years, which nobody made (line
+   5, and MAP28: he leaves it in the depot on the night of the 13th, it is
+   found there on the 14th). It is safe.
 3. **The big machine was built for the other direction: a door to after.**
+   (2026-12-20) In the machine a clocked door reaches twice as far. The plan
+   of Experiment 1 (the 15th, a quarter to twelve) was door No. 1 in it:
+   twenty years on (the run card on the machine in MAP21, MAP25 and MAP28).
+   The forty-year door went in instead and reached eighty years from THEN.
    What was on its far side is Doom II: the same Earth, later. A door works
    both ways (core rule 5), so what lived there came back through it. That
    is where the monsters are from, why the institute was shut and left, and
@@ -18593,7 +18601,10 @@ done now. The level starts and ends at the machine.
 6. *MAP11's lobby, then*, from inside: the mosaic, the board of honour with
    every photograph still up, the clock going.
 7. *The way out.* The machine then: its frame stands empty and wired, and
-   it starts only with a clocked door in it. The player hangs theirs and
+   it starts only with a clocked door in it (2026-12-20: the Institute's own
+   is door No. 1, the ten-year door, booked for Experiment 1, twenty years on
+   in the machine; this hall never has it, and the machine's frames refuse
+   it). The player hangs theirs, the forty-year one, and
    leaves by the brass way out it opens. That is the door they found there
    at the start: nobody made it.
 
@@ -43396,8 +43407,9 @@ repeats MAP24's first door).
 
 **Why he does it, without a line of text.** He ran Experiment 1 himself (MAP25) and has seen what came of it (25's
 second half, 26, 27). On the night of the 13th the machine stands empty and wired and the experiment is two days
-off. With no clocked door there is no experiment. So he carries the only one there is out of the Institute and
-loses it where a door is one of many: the bus depot, where doors are fitted. That is the right thing, as "The time
+off. (2026-12-20) Without this door there is no experiment that reaches AFTER: the Institute's own, door No. 1, would
+have reached twenty years on in the machine. So he carries the one that reaches eighty out of the Institute and loses
+it where a door is one of many: the bus depot, where doors are fitted. That is the right thing, as "The time
 door in the depot" asked. He is the reason it is there on the 14th.
 
 ### The concept

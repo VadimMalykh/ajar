@@ -57,7 +57,7 @@ import random
 from contextlib import contextmanager
 
 import gfx_institute as GI
-from gfx import Img, shade, text, digit
+from gfx import Img, shade, text, digit, DIGITS
 from gfx_bus import blend, mix
 
 LOOKS = (1, 2, 3)
@@ -2416,14 +2416,129 @@ def face_A(dead, mirror=False):
         m_guts(im, X(8, 60), 44, X(8, 60) + 60, 92, rnd)
     else:
         m_lamps(im, X(6, 64), 42, X(6, 64) + 64, 150, 6, 11, rnd, dead, lit, 2.4)
-    m_panel(im, X(6, 64), 156, X(6, 64) + 64, 196)
-    for k, y in enumerate((160, 178)):
-        m_keys(im, X(10, 56), y, 6, 10, 7, 13, rnd, dead, orange=(5,) if not mirror else (0,))
+    if mirror:                                                   # the east tower: the run card's holder where the
+        card_holder(im, dead)                                    # west's keys are (2026-12-20; THEN the card in it:
+    else:                                                        # run_card_face, at twice the size)
+        m_panel(im, X(6, 64), 156, X(6, 64) + 64, 196)
+        for k, y in enumerate((160, 178)):
+            m_keys(im, X(10, 56), y, 6, 10, 7, 13, rnd, dead, orange=(5,) if not mirror else (0,))
     if dead and not mirror:
         m_guts(im, X(8, 60), 202, X(8, 60) + 60, 232, rnd)
     else:
         louvres(im, X(8, 60), 202, X(8, 60) + 60, 232, GB, 3)
     return m_finish(im, dead, 7300 + mirror)
+
+
+# --- the run card (PLAN.md, "The story's experiment: the run card at the machine and the door left for the morning
+# (2026-12-20)"): what Experiment 1 was to do, on the machine where the door is hung and the keys are turned, the same in
+# every map that shows the hall THEN (MAP21 the 14th, MAP25 the 15th, MAP28 the 13th and the held 15th: they all lay
+# face B, the east wing's south face, AJUMB1). An aluminium holder screwed to the face where the west tower has its keys;
+# THEN the card in it, drawn at twice the size (patch AJUMB1H, put together at half in textures.txt with WorldPanning:
+# the face is laid in pieces, its offsets in world units; make_run_card); NOW (AJUXB1, and AFTER's AJ0XB aged from it:
+# look25_after) the holder empty, a clean patch of paint where the card kept the dust off, a torn corner in its lip.
+CARD_BLUE, CARD_RED = (36, 64, 140), (196, 36, 30)               # the hall's notices' inks (notice())
+RUN_CARD = [("MACHINE 7", CARD_BLUE, 1), ("EXPERIMENT 1", CARD_RED, 1), ("-", CARD_RED, 1),
+            ("DOOR No. 1, TEN-YEAR", INK, 1), ("REACH IN THE MACHINE", INK, 1), ("TWENTY", CARD_RED, 2), ("YEARS ON", INK, 1)]
+HOLDER = (9, 154, 77, 198)          # world units on the 80 by 256 face (x from the alcove's corner, y from the top)
+CARD_GLYPHS = {"W": ("10001", "10001", "10101", "11011", "10001"), "X": ("10001", "01010", "00100", "01010", "10001"),
+               "o": ("111", "101", "111", "000", "000"), ".": ("0", "0", "0", "0", "1"), ",": ("00", "00", "00", "00", "01", "10"),
+               "-": ("000", "000", "111", "000", "000"), ":": ("0", "1", "0", "1", "0")}
+
+
+def card_glyph(ch):
+    return CARD_GLYPHS.get(ch) or DIGITS[ch]
+
+
+def card_width(s, k=1, space=4):
+    """The width of s in the card's face: each glyph its own width and a dot's gap, a word's space `space` dots."""
+    w = 0
+    for ch in s:
+        w += space if ch == " " else len(card_glyph(ch)[0]) + 1
+    return (w - (0 if s.endswith(" ") else 1)) * k
+
+
+def card_words(im, s, x, y, c, k=1, space=4):
+    for ch in s:
+        if ch == " ":
+            x += space * k
+            continue
+        g = card_glyph(ch)
+        for j, row in enumerate(g):
+            for i, on in enumerate(row):
+                if on == "1":
+                    im.rect(x + i * k, y + j * k, x + i * k + k, y + j * k + k, c)
+        x += (len(g[0]) + 1) * k
+
+
+def card_holder(im, dead):
+    """The holder on face B (1x): an aluminium channel round three sides, open at the top, two screws; its inside the
+    card's (drawn later at twice the size, run_card_face) THEN, NOW empty."""
+    x1, y1, x2, y2 = HOLDER
+    im.rect(x1 + 1, y1 + 1, x2 + 1, y2 + 1, shade(GB, 0.5))      # its shadow on the face
+    im.rect(x1, y1, x2, y2, ALU)
+    bevel(im, x1, y1, x2, y2, ALU, 1, True)
+    im.rect(x1 + 2, y1, x2 - 2, y2 - 2, shade(GB, 0.7))           # the slot (the channel's inner edge, the card's ground)
+    for x in (x1 + 1, x2 - 3):                                   # screws in the channel's sides, low
+        screw(im, x, y2 - 5, ALU)
+    if dead:
+        fill(im, x1 + 3, y1 + 2, x2 - 3, y2 - 3, shade(GB, 1.12), 0.02, 7350)    # where the card kept the dust off
+        torn = (236, 226, 192)
+        for k in range(11):                                      # a torn corner of the card, caught in the lip, its
+            w = 2 + k + (1 if k % 3 == 1 else 0)                 # ragged edge darker
+            im.rect(x1 + 3, y2 - 14 + k, x1 + 3 + w, y2 - 13 + k, torn)
+            im.set(x1 + 3 + w, y2 - 14 + k, (120, 112, 96))
+        im.rect(x1 + 3, y2 - 4, x1 + 16, y2 - 3, shade(ALU, 0.8))
+
+
+def double(im):
+    """im at twice the size, each pixel four."""
+    out = Img(im.w * 2, im.h * 2)
+    for y in range(out.h):
+        row = im.px[(y // 2) * im.w:(y // 2 + 1) * im.w]
+        for x in range(out.w):
+            out.px[y * out.w + x] = list(row[x // 2])
+    return out
+
+
+def run_card_face():
+    """AJUMB1H, 160 by 512: face B THEN at twice the size, the run card in its holder."""
+    im = double(face_A(False, True))
+    x1, y1, x2, y2 = (2 * v for v in HOLDER)
+    cx1, cy1, cx2, cy2 = x1 + 4, y1 + 3, x2 - 4, y2 - 5          # the card, inside the channel
+    paper = (246, 244, 236)
+    im.rect(cx1, cy1, cx2, cy2, paper)
+    for y in range(cy1, cy2):                                    # a faint shade toward the channel's sides
+        for x in (cx1, cx2 - 1):
+            blend(im, x, y, (120, 120, 116), 0.25)
+    im.rect(cx1 + 3, cy1 + 3, cx2 - 3, cy1 + 5, CARD_BLUE)       # the card's rule at its head
+    cx = (cx1 + cx2) // 2
+    y = cy1 + 10
+    for s, c, k in RUN_CARD:
+        if s == "-":
+            im.rect(cx - 40, y, cx + 40, y + 1, c)
+            y += 5
+            continue
+        card_words(im, s, cx - card_width(s, k) // 2, y, c, k)
+        y += 5 * k + (5 if k == 1 else 4)
+    assert y <= cy2, y
+    for x in (x1 + 4, x2 - 12):                                  # the channel's lips over the card's foot
+        im.rect(x, cy2 - 4, x + 8, cy2, shade(ALU, 0.85))
+        im.rect(x, cy2 - 4, x + 8, cy2 - 3, shade(ALU, 1.2))
+    im.noise(1, 7390)
+    return im
+
+
+def make_run_card(out):
+    """AJUMB1: the patch AJUMB1H put together at half in textures.txt (after gfx.py has written that file: make_all
+    calls this late, as make_photo). WorldPanning: face B is laid in pieces (exact="lower"), offsets in world units."""
+    im = run_card_face()
+    out["patches/AJUMB1H.png"] = im.png()
+    old = out.get("textures.txt", b"")
+    old = old if isinstance(old, bytes) else old.encode()
+    out["textures.txt"] = old + ("\n// MAP21, MAP25, MAP28: the machine's face B THEN with the run card, twice the size "
+                                 "(tools/gfx_longrun.make_run_card)\n"
+                                 f'WallTexture "{mach_name("B")}", {im.w}, {im.h}\n{{\n\tXScale 2.0\n\tYScale 2.0\n'
+                                 f'\tWorldPanning\n\tPatch "AJUMB1H", 0, 0\n}}\n').encode()
 
 
 def face_I(dead, mirror=False):
@@ -2866,7 +2981,8 @@ def make(out):
     put("flats", "AJUDU2", duct(False))
     put("flats", "AJUDU3", duct(True))
     for face in MACH_FACES:                                      # the machine, THEN and NOW (look 1's in every look)
-        put("textures", mach_name(face), machine_face(face, False))
+        if face != "B":                                          # (B THEN: the run card, twice the size: make_run_card)
+            put("textures", mach_name(face), machine_face(face, False))
         put("textures", mach_name(face, True), machine_face(face, True))
     put("textures", "AJULF2", ledge_face(2))
     put("textures", "AJULF3", ledge_face(3))

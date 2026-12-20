@@ -1671,6 +1671,8 @@ def make_all():
     gfx_site30.make(out)
     gfx_institute.make_photo(out)                                # MAP11's photograph at the lodge (textures.txt: after it is made)
     import gfx_longrun; gfx_longrun.make_photo(out)              # ... MAP21's lobby NOW: the same over the key board's ghost
+    gfx_longrun.make_run_card(out)                               # the machine's face B THEN, the run card (twice the size)
+    gfx_quarter.make_plates(out)                                 # the rig's plate (MAP28, QUARTER), twice the size
     import gfx_photo                                             # ... MAP24's: the same print in the lobby, the camera BEFORE
     gfx_photo.make(out)
     out.check()                                                  # no picture changed by a second writer

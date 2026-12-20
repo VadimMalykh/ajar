@@ -1378,6 +1378,17 @@ class LongRunTest : EventHandler
 		if (S()) Wait(139);
 		if (S()) { View(mo, "NOW in the alcove before 101, looking up", 512, 240, 90, -45); Next(); }
 		if (S()) Wait(139);
+		// the run card on the east tower (face B), from the dais behind the desk (2026-12-20: PLAN.md, "The story's
+		// experiment: the run card at the machine and the door left for the morning"); NOW its holder empty
+		if (S()) { View(mo, "THEN from the dais: the run card on the east tower, EXPERIMENT 1", 540, OFF + 196, 45, -6); Next(); }
+		if (S()) Wait(139);
+		if (S()) { View(mo, "NOW from the dais: the run card's holder on the east tower, empty", 540, 196, 45, -6); Next(); }
+		if (S()) Wait(139);
+		// MAP28's CALIBRATION doorway at the north end of the east wall, shut (2026-12-20, section 9 of map_longrun)
+		if (S()) { View(mo, "THEN the east wall's north end: CALIBRATION over the shut doorway", 880, OFF + 736, 0); Next(); }
+		if (S()) Wait(139);
+		if (S()) { View(mo, "NOW the same: the doorway shut, forty years on", 880, 736, 0); Next(); }
+		if (S()) Wait(139);
 		if (S()) { View(mo, "vestibule NOW: bolted both ways, BLUE's far side", 1060, 530, 315); Next(); }
 		if (S()) Wait(139);
 		if (S()) { View(mo, "vestibule THEN: the porter's desk, the goods edge, the turnstile", 1060, OFF + 530, 315); Next(); }

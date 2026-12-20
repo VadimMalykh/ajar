@@ -151,7 +151,7 @@
 // draws AFTER alone as any other time. Without args[4] 1 nothing here is AFTER and every map is as before.
 //
 // A side copy (the quarter lab QUARTER: tools/map_quarter.py, quarter.zs; PLAN.md, "The quarter lab"). With args[2] 4
-// the AjarThen thing names a fifth time, SIDE (T_SIDE, 4): THEN two days on (the 15th, THEN being the 13th), at twice
+// the AjarThen thing names a fifth time, SIDE (T_SIDE, 4): THEN 36 hours on (the 15th at 11.45, THEN being the 13th at 23.45; until 2026-12-20 this said "two days"), at twice
 // the shift (where BEFORE would lie: a map has one or the other). Its frames and far sides have the line ids of NOW's
 // + 2 x THEN_ID (IdStep). A colour door hung SIDE opens on its far side SIDE. The clocked door reaches SIDE only in
 // two frames: a machine's frame SIDE (CLOCK_MACHINE, as THEN's: its other leaf AFTER) and the rig's (CLOCK_RIG): hung
@@ -187,14 +187,14 @@ class AjarThen : Actor
 	const T_THEN = 1;
 	const T_BEFORE = 2;       // the third time (the three times lab): ten years before THEN, at twice the shift
 	const T_AFTER = 3;        // a time later than NOW (the after lab): at NOW minus the shift (args[4] 1)
-	const T_SIDE = 4;         // a side copy, THEN two days on (the quarter lab): at twice the shift (args[2] 4)
+	const T_SIDE = 4;         // a side copy, THEN 36 hours on (the quarter lab): at twice the shift (args[2] 4)
 
 	Vector2 Off() { return (args[0], args[1]); }
 	// a door left hanging is an old door at every later time (args[3] 1: ajarthen.Times(old=True))
 	bool OldDoors() { return args[3] == 1; }
 	// 2, or 3 with args[2] 3 (ajarthen.Times(before=True))
 	int Times() { return args[2] == 3 ? 3 : 2; }
-	// a side copy, SIDE, THEN two days on, at twice the shift (args[2] 4: ajarthen.Times(side=True))
+	// a side copy, SIDE, THEN 36 hours on, at twice the shift (args[2] 4: ajarthen.Times(side=True))
 	bool HasSide() { return args[2] == 4; }
 	// a time later than NOW, AFTER, at NOW minus the shift (args[4] 1: ajarthen.Times(after=True); 2 the same, and the
 	// old selves AFTER stand open: AfterOpen)
@@ -1596,7 +1596,7 @@ extend class AjarHandler
 		let w = AjarThen.Find();
 		if (!w || !f || !ClockReaches(d, f)) return null;
 		if (MachineFrame(f)) return d.SpanFrom() == 0 ? FrameAt(f, AjarThen.T_AFTER) : null;
-		if (RigFrame(f)) return d.SpanFrom() == 0 ? FrameAt(f, AjarThen.T_THEN) : null;      // (the rig: two days back)
+		if (RigFrame(f)) return d.SpanFrom() == 0 ? FrameAt(f, AjarThen.T_THEN) : null;      // (the rig: 36 hours back)
 		AjarFrame t = FrameAt(f, w.TimeOf(f.pos.xy) == d.SpanFrom() ? d.SpanFrom() + 1 : d.SpanFrom());
 		return MachineFrame(t) || MachineFarEnd(t) || RigBare(t) ? null : t;
 	}
@@ -1634,7 +1634,7 @@ extend class AjarHandler
 
 	// --- the rig (the quarter lab, PLAN.md "The quarter lab"; ajarthen.Times.rig_frame) --------------------------------
 	// A rig's frame SIDE (args[4] CLOCK_RIG) takes the clocked door only, and hung there its other leaf hangs in the
-	// frame at the same spot THEN (args[4] RIG_BARE): two days back. The bare frame THEN takes no door ("not wired"); the
+	// frame at the same spot THEN (args[4] RIG_BARE): 36 hours back (rig 2's reach as set, its plate). The bare frame THEN takes no door ("not wired"); the
 	// leaf in it is taken down as any, both leaves at once.
 	const CLOCK_RIG = 10;
 	const RIG_BARE = 11;

@@ -11,29 +11,77 @@ manner (MAP11's walls of look 2, gfx_institute.on_wall; the plate's white enamel
   AJ28RDR  64 by 160 the rig's room's door, laid from the corridor's ceiling (upper unpegged): over the head (48) the
                      lab's CALIBRATION sign (gfx_quarter's AJ28SGN), below it the rising leaf (112) with its enamel plate
                      DOOR HELD / WHILE RIG / IS LIVE at eye height
+  AJ28RSO  64 wide   (2026-12-20) AJ28RSG forty years on: MAP21's hall NOW over the same doorway, shut
+  AJ28RCD  64 by 96  (2026-12-20) the same doorway shut, as MAP21 (the 14th) and MAP25 (the 15th) show it: the Institute's
+                     double doors, no word; AJ28RCO the same forty years on (MAP21 NOW)
   AJ28RNP  128 wide  NO DOORS / PAST THIS POINT, the plate on the corridor's west wall by the turnstile, on the wing's
                      side (CO, the corridor 160 high, hung from its ceiling; shift 32)
 """
 import gfx_institute as GI
 import gfx_longrun as LR
-from gfx import Img, unpng
+from gfx import Img, unpng, shade
 from gfx_lefthanging import words
 from gfx_quarter import narrow, narrow_width, BLUE_INK
 
 ENAMEL = (244, 244, 238)
 
 
-def calibration():
-    """64 by 256: the hall's wall (EX, look 2) with the plate just over the doorway's head (96 over the floor)."""
-    im = GI.on_wall(2, "EX", 64, 0)
+def calibration(old=False):
+    """64 by 256: the hall's wall (EX, look 2) with the plate just over the doorway's head (96 over the floor).
+    `old` (AJ28RSO, 2026-12-20: MAP21's hall NOW, the shut doorway's aged twin): the wall of look 3 (NOW's), the
+    enamel yellowed, the ink faded, a screw gone and the plate hanging a dot low at that end, rust from its edge."""
+    im = GI.on_wall(3 if old else 2, "EX", 64, 0)
     s = "CALIBRATION"
     w = narrow_width(s)
     x0 = 32 - w // 2
     y = im.h - 96 - 16
+    ground, ink = ((214, 204, 170), (96, 104, 120)) if old else (ENAMEL, BLUE_INK)
     im.rect(x0 - 3, y + 1, x0 + w + 5, y + 13, (60, 60, 64))           # its shadow
-    im.rect(x0 - 4, y, x0 + w + 4, y + 12, ENAMEL)
-    im.frame(x0 - 4, y, x0 + w + 4, y + 12, BLUE_INK, 1)
-    narrow(im, s, x0, y + 4, BLUE_INK)
+    im.rect(x0 - 4, y, x0 + w + 4, y + 12, ground)
+    im.frame(x0 - 4, y, x0 + w + 4, y + 12, ink, 1)
+    narrow(im, s, x0, y + 4, ink)
+    if old:
+        for k in range(6):                                              # rust run from its lower edge
+            im.set(x0 + w - 6, y + 12 + k, (120, 76, 44) if k < 4 else (100, 70, 48))
+        im.rect(x0 + w + 2, y + 12, x0 + w + 5, y + 13, (52, 50, 46))   # the end hangs a dot low
+        im.noise(3, 2861)
+    return im
+
+
+def shut_calibration(old=False):
+    """64 by 96, AJ28RCD (THEN) and AJ28RCO (MAP21 NOW): the CALIBRATION doorway of MAP28's hall as MAP21 and MAP25 show
+    it (2026-12-20): the Institute's double doors shut in it (MAP25's gate_face drawn 96 high, no plate: the sign is
+    over the doorway), a small window and a push plate each, the meeting stiles, a kick plate. Old: the paint gone to
+    khaki and flaking, the windows black and one cracked, rust from the push plates, dust in the panels."""
+    alu = (196, 200, 204) if not old else (150, 146, 132)
+    paint = (132, 154, 168) if not old else (128, 124, 100)
+    im = Img(64, 96, alu)
+    for k in range(2):
+        a, b = 2 + 31 * k, 31 + 31 * k
+        im.rect(a, 2, b, 96, paint)
+        im.rect(a, 2, b, 3, shade(paint, 1.15))
+        im.rect(b - 1, 2, b, 96, shade(paint, 0.8))
+        im.rect(a + 7, 20, b - 7, 40, (40, 52, 62) if not old else (18, 18, 20))   # a small window each
+        im.frame(a + 6, 19, b - 6, 41, alu, 1)
+        px = a + 3 if k else b - 7
+        im.rect(px, 50, px + 4, 68, alu)                                # push plates
+        if old:
+            for j in range(10):
+                im.set(px + 1 + j % 2, 68 + j, (122, 74, 40))             # rust under them
+    im.rect(31, 2, 33, 96, (40, 40, 44))                                # the meeting stiles
+    im.rect(0, 84, 64, 92, shade(alu, 0.85))                            # kick plates
+    im.rect(0, 92, 64, 96, (60, 62, 66))
+    if old:
+        import random
+        rnd = random.Random(2862)
+        for x, y in ((10, 21), (11, 23), (12, 24), (14, 27), (13, 30), (15, 33)):   # a crack across the west window
+            im.set(x, y, (120, 124, 120))
+        for _ in range(70):                                             # flaking paint
+            x, y = rnd.randrange(3, 61), rnd.randrange(4, 84)
+            if not (31 <= x <= 33):
+                im.rect(x, y, x + rnd.randrange(1, 4), y + 1, (170, 164, 140))
+        GI.grime(im, rnd, 10)
+    im.noise(2, 2863 + old)
     return im
 
 
@@ -121,6 +169,9 @@ def make(out):
     out["textures/AJ28RGD.png"] = gd.png()
     out["textures/AJ28RC3.png"] = LR.calendar("EX", 2, 0, w=32, day="13").png()
     out["textures/AJ28RSG.png"] = calibration().png()
+    out["textures/AJ28RSO.png"] = calibration(True).png()                  # (2026-12-20: MAP21 and MAP25's shut doorway)
+    out["textures/AJ28RCD.png"] = shut_calibration().png()
+    out["textures/AJ28RCO.png"] = shut_calibration(True).png()
     out["textures/AJ28RNP.png"] = no_doors().png()
     # --- stage 2, the hill (tools/gfx_return_hill.py) ---
     import gfx_return_hill
