@@ -1860,8 +1860,14 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   turned and rolled, Entryway's hall turned in the classic package, the views side by side; the imp and the stimpack
   on box B's wall in SIDE as played. The imp on the wall, which went through walls in his play, mended 2026-12-20: a
   card about its own up axis with the drawn body, walking only its wall, its head leaning away from his eye near its
-  axis so that it is never seen edge-on ("The side lab: the imp on its wall", at the end). **Owed: his play of SIDE2 and SIDEE** (and his word on the imp on the wall, and
-  on the rolled way: it stops him or drops him, "The side lab, step 2", "What does not work"), then the choice of a map.
+  axis so that it is never seen edge-on ("The side lab: the imp on its wall", at the end). **Played by Vadim on 2026-12-20: SIDE, SIDE2 and SIDEE "all are
+  working"**; the imp "doesn't look good ... go through walls" (mended the same day, as above: **owed, his play of the
+  mended imp**, `MAP=SIDE ./run.sh`, box B). **Asked by him the same day and not settled: the way in.** He took the
+  turn to come from a frame that lies ("if we put door frame on the floor ... it will change orientation when I go
+  through it"), not from a standing door as the lab has it; a standing door as the way in was never agreed ("The
+  room on its side: the way in, Vadim's question", at the end). **Waits for his word:** the way in (a frame lying in
+  the floor, a station more in SIDE2 first); the rolled way (it stops him or drops him, "The side lab, step 2",
+  "What does not work": dropped, or the roll by the fall); then the choice of a map.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   One level begins inside a door's far side, shut, with no frame and empty hands, and the way opens where a porter
   hangs that door. Claude's proposal for the map: a prologue of MAP19, the porter back in its glass lodge; the other
@@ -68191,3 +68197,28 @@ upright imp 1.4 / 6.7 / 1.3 / 5.8%; the card's least drawn length 0.649); BLANK 
 SIDEE 1 51/0, 2 1/0; no script error. The session's look (the before and after pairs from his landing spot and from
 the east, U's upright imp against the card, the sheet of the twenty eyes about the axis): feet at its wall and head
 into the room from every side, and on its axis an imp leaning, not a sliver. **Not played by Vadim.**
+
+## The room on its side: the way in, Vadim's question (2026-12-20; Claude on Fable; nothing built, nothing agreed)
+
+Vadim, after his play of SIDE, SIDE2 and SIDEE ("They all are working"): "I'm not sure I understand how it works. I
+was thinking that orientation depends of the frame, so if we put door frame on the floor for example, it will change
+orientation when I go through it. But map02 room in lab changing orientation when I go through normal door." And, to
+the session's answer that this was agreed on 12-12: "ok we agreed about room he knows, where did we agred that it can
+happen when we step through normal door, not side frame?"
+
+**The answer given him: nowhere.** The first day's table ("Far side is a floor or ceiling: you fall out of it"), the
+telling of 12-12 ("he steps through and stands in a room he knows, turned a quarter") and the lab's first station ("a
+frame whose far side is a floor or a ceiling") speak of the far side only. The standing door in an upright hall as
+the near side (in SIDE2 the guest room's own door) was the sessions' reading and was never put to him.
+
+**His rule as the session understands it (put to him, not answered):** a standing door never turns anything; the
+frame that lies tells. The way in: a frame lying in the floor of an ordinary upright place; he drops into it and
+comes out through the known room's own door still falling the same way, onto that room's far wall. The way back as
+built (a frame in the turned room's floor, out upright). The session's advice: his rule, since the frame shows the
+cause where the standing door shows none (as "plain rule over explained device"). It costs the shock at a known
+door: through the frame in the floor he sees the room standing on end before he drops.
+
+**In the engine** it is the same turned copy T. The lab has the frame in a floor, its lid and the hands at it (step
+1, station 2; SIDE2's BLUE). Missing is one station: a floor frame in an upright hall over T's ceiling frame (T may
+lie under it in the map itself, or the move as now with no turn of the eye). **Next, on his word:** that station in
+SIDE2 (`tools/map_side2.py`, `src/zscript/onsidetest2.zs`), for his play, before any map is chosen.
