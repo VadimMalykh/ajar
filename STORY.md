@@ -45,12 +45,22 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
 5. **Ten years of doors.** Colour doors join places, never times. The departments were the research (levels
    11 to 20), the town was the field trial (levels 2 to 10; the bus with its numbered doors; the field trials
    room of MAP25, where the crew is seen who hung YELLOW in the theatre). (Shown; "DAYS ON TEST 3 652" told.)
-6. **The machine, Machine 7, was built for the other direction: a door to after.** In it a clocked door
+6. **The bench machine, rig 2, and the animals.** Before the big machine there was the small one: rig 2, a
+   quarter of its size, in the CALIBRATION room off the machine hall. On it the clock department tried the
+   door to after in small, years before Experiment 1. Things came through, and the Institute kept them: the
+   animal house (MAP23), three years old by THEN. They come from the world the leak made: any reach forward
+   from THEN lands after the 15th, so the Institute's animals are the catastrophe's own, kept before it
+   happened. (Told: the counter in the animal house, "SPECIMENS / CAME THROUGH RIG 2 / DAYS KEPT / 1 096",
+   NOW stopped at 1 097; the rig's plate in MAP28, "THE CLOCK DEPARTMENT / RIG 2 / BENCH MACHINE, QUARTER
+   SCALE / REACH AS SET: 36 HOURS BACK"; the shut CALIBRATION doorway in the machine hall of MAP21 and
+   MAP25. Decided 2026-12-20; until then the rig had no place in the story and the animals no cause.)
+7. **The machine, Machine 7, was built for the other direction: a door to after.** In it a clocked door
    reaches twice as far. **Experiment 1 was planned with door No. 1: twenty years on.** It was announced
-   before the Institute had any other clocked door. (Told: the run card at the machine, "MACHINE 7 /
+   before the Institute had any other clocked door. It was to be the full-size door: to go and see where
+   the animals come from. (Told: the run card at the machine, "MACHINE 7 /
    EXPERIMENT 1 / DOOR No. 1, TEN-YEAR / REACH IN THE MACHINE / TWENTY YEARS ON", and the notices "EXPERIMENT
    1 TOMORROW / TODAY". Decided 2026-12-20; until then the plan of the experiment was said nowhere.)
-7. **Nobody made the forty-year door** (the game's "clocked door", ivory where the ten-year door is slate).
+8. **Nobody made the forty-year door** (the game's "clocked door", ivory where the ten-year door is slate).
    The Institute never had a forty-year door of its own and never travelled forty years. It is one door that
    goes round:
    - the night of the 13th: the player leaves it on the fitters' stand in the bus depot (MAP28);
@@ -61,20 +71,20 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
    - it is taken out and carried 36 hours back by rig 2 (MAP28), to the depot.
    - Told: "In the morning a door is found here. / You left it." (MAP28, decided 2026-12-20) and the depot's
      tag. How it comes from the bus to the machine is unsaid.
-8. **Experiment 1 as it happened.** The player hangs the forty-year door in the machine. It reaches eighty
+9. **Experiment 1 as it happened.** The player hangs the forty-year door in the machine. It reaches eighty
    years from THEN: AFTER. What lived there came back through it. (Told: "EXPERIMENT 1. In the machine the
    clocked door reaches twice as far: forty years after your own time.")
-9. **The leak.** Everything that goes through a door has gone through it all that time. So NOW Doom holds
+10. **The leak.** Everything that goes through a door has gone through it all that time. So NOW Doom holds
    every place joined to a source by a fire door left open, or a colour door left hanging, THEN; and what a
    door shut THEN keeps out NOW, it has always kept out. The forty-year door is a second way in: hung THEN it
    is a line to NOW, and NOW is where the monsters already are ("Something is coming the other way").
    (Shown, in play; the word "Doom" is never used and the leak is never explained in words.)
-10. **The Institute is shut and left**; NOW it is a ruin, and every clock in it stands at a quarter to
+11. **The Institute is shut and left**; NOW it is a ruin, and every clock in it stands at a quarter to
     twelve. When it was left is not said.
-11. **The player comes from NOW** and tries to mend it, and every mend is a cause: the green door that
+12. **The player comes from NOW** and tries to mend it, and every mend is a cause: the green door that
     started the study of doors, the depot door that made the experiment reach AFTER, the experiment he runs
     himself, the town's lines he hangs in MAP29 that stay eighty years. Nobody tells it; it is shown.
-12. **The end (MAP30).** He wins back the street by taking three rusted lines down at their own times, and
+13. **The end (MAP30).** He wins back the street by taking three rusted lines down at their own times, and
     opening the hall lets Doom back in for good. In the cell he takes RED down (or dies there and is
     rescued) and comes to in the capsule; through the glass he watches his earlier self take RED and go out.
     Then the night room, then the true cell at MAP01's place, NOW: he hangs RED himself and steps into
@@ -85,21 +95,23 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
 
 - MAP21 "In the Long Run": NOW and THEN (the 14th). The forty-year door is met, hung in the machine.
 - MAP22 "Day Return": the town, NOW and THEN (the 14th). The door found in the depot goes on the bus.
-- MAP23 "Sleeping Dogs": the animal house, NOW and THEN (not dated). Doom's animals kept as specimens.
+- MAP23 "Sleeping Dogs": the animal house, NOW and THEN (before the 15th). The animals that came through rig 2.
 - MAP24 "Left Hanging": the endurance wing, NOW, THEN (the 14th) and BEFORE. The green door; door No. 1.
 - MAP25 "Open Door Policy": NOW, THEN (the 15th) and AFTER. He runs Experiment 1.
 - MAP26 "Any Door Will Do": AFTER, space only.
 - MAP27 "Vacant Possession": AFTER and the eve, by a ten-year door.
-- MAP28 "Return to Depot": through the machine to the held 15th, by rig to the 13th; the door left in the depot.
+- MAP28 "Return to Depot": through the machine to the held 15th, by rig 2 (the bench machine, set to 36
+  hours back) to the night of the 13th; the door left in the depot.
 - MAP29 "Second Fix": THEN only. He hangs the town's lines and sees the turn.
 - MAP30 "As You Were": AFTER, NOW, THEN and BEFORE by the bus; the end.
 
 ## Open, or unsaid on purpose
 
-- **MAP23: Doom's animals THEN with no cause.** The pens are stocked by "Doom gates" and the level has no
-  date. Open on 2026-12-20: Vadim proposed ten years before NOW by the ten-year door; the other mend is to
-  date its THEN after the 15th. Not decided.
-- **MAP24 THEN (the 14th) has zombiemen, sergeants and imps in the hall** before the experiment. Open.
+- **Monsters THEN, the rule** (decided 2026-12-20): THEN has no monsters but the Institute's kept animals
+  (point 6) and those that come once a door has joined the times, as MAP21's do. MAP24's first company in
+  the hall, which stood there from the start, comes that way too.
+- Why the 15th stands still while the forty-year door hangs in the big machine (MAP28): unsaid on purpose;
+  it is a rule of the puzzle and the level teaches it by play.
 - **Which time am I in:** nothing on screen names the time, and no time door says which way it leads, but
   for MAP30's bus plates. Open on 2026-12-20.
 - The machine starts twice (the 14th's evening in MAP21, the 15th in MAP25). Kept.
@@ -115,3 +127,6 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
 - The ten-year door as a copy of the found time door, or as learned from the colour doors.
 - A later, improved forty-year door made by the Institute.
 - A second end for MAP30.
+- MAP23's THEN after the 15th (the levels' days would jump forward and back, and the house is years old).
+- MAP23 ten years before NOW by a ten-year door (no such door in any NOW; the Institute long left by then).
+- The animals as a leak through the ten-year door to BEFORE (fits the law, but nobody would reach it).
