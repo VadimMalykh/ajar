@@ -7,7 +7,10 @@
 //      one screenshot at 50 + 70 n; tools/onside_compare.py reads the "pair" lines and counts the pixels
 //   3  the way back (S2) and the hands at the floor frame (S3), by the player's own moves and real USE presses
 //   4  pictures of the way back, the look up at the ceiling's frame, down into the floor's, the lid, the frame shut
-//   5  things (S4): the lamp's looks, the pickup, the imp on its wall (checks and pictures)
+//   5  things (S4): the lamp's looks, the pickup, the imp on its wall (checks and pictures; its throw, his harm, its
+//      being shot, its death and corpse)
+//   6  box B's imp as played: 15 views from five eyes on T's floor while it walks (tools/smoke_SIDE_6.cfg), every tic
+//      its body and card inside T; then pairs of the upright imp in U and the card on its wall from matched eyes
 // Box A: oy 0, far side x 64..128 (201, RED hung in hall 1's frame 101), north frame 102 at x 160..224 (BLUE, its far
 // side 202 in hall 2); T at x 1024. Box B: oy 3072, both at x 96..160, frames 103 (GREEN), 104 (YELLOW, far side 204).
 
@@ -519,15 +522,11 @@ class OnSideTest : EventHandler
 		AjarSideLampTurned l;
 		while (l = AjarSideLampTurned(it.Next())) l.bInvisible = l.args[0] != look;
 	}
-	int ballSeen, hitsWas, pain;
+	int ballSeen, hitsWas, pain, hitAt;
+	bool ballOk;
+	double faceOff;
 	Array<Actor> boxBBalls;         // the balls box B's imp throws as played (views 25, 26: the blotch of view 26)
 	Vector3 impWas;
-	// station 6's open part (the imp's fight on its wall): told, not counted as a failure
-	void NotShown(string what, bool ok, string info = "")
-	{
-		if (ok) Check(what, true, info);
-		else Info("OPEN, not shown: " .. what .. " " .. info);
-	}
 	void Things(PlayerPawn mo)
 	{
 		Vector3 cr = (ta.user_sx + 32, ta.user_oy - 10, 41);
@@ -571,10 +570,8 @@ class OnSideTest : EventHandler
 		if (ViewAt(16))
 		{
 			Vector3 ip = ta.Turned((200, ta.user_oy + 300, 0));
-			imp = AjarSideImp(Actor.Spawn("AjarSideImp", (ip.x, ip.y + 20, ip.z - 28)));
-			imp.wallY = ta.user_oy;
-			imp.onWall = true;
-			imp.angle = 180;
+			imp = AjarSideImp(Actor.Spawn("AjarSideImp", ip));
+			imp.Init(ta, ip, 180);
 			uimp = Actor.Spawn("DoomImp", (200, ta.user_oy + 300, 0));
 			uimp.bDormant = true;
 			uimp.angle = 270;
@@ -582,9 +579,9 @@ class OnSideTest : EventHandler
 			imp.bDormant = true;
 			Info("imp in T at " .. V3(imp.pos) .. String.Format(" radius %.0f height %.0f", imp.radius, imp.height));
 		}
-		if (ViewAt(16)) { vn = 16; View(mo, "imp from the east, along the turn's axis", (ta.user_dx + 248, ta.user_oy + 30, imp.pos.z + 28), 180, 0); }
-		if (ViewAt(17)) { vn = 17; View(mo, "imp from the north, across (facing the wall it stands on)", (imp.pos.x, ta.user_oy + 120, imp.pos.z + 28), 270, 0); }
-		if (ViewAt(18)) { vn = 18; View(mo, "imp from above (falling past it)", (imp.pos.x, ta.user_oy + 40, imp.pos.z + 140), 90, 90); }
+		if (ViewAt(16)) { vn = 16; View(mo, "imp from the east, along the turn's axis", (ta.user_dx + 248, ta.user_oy + 30, imp.MidZ()), 180, 0); }
+		if (ViewAt(17)) { vn = 17; View(mo, "imp from the north, across (facing the wall it stands on)", (imp.pos.x, ta.user_oy + 120, imp.MidZ()), 270, 0); }
+		if (ViewAt(18)) { vn = 18; View(mo, "imp from above (falling past it)", (imp.pos.x, ta.user_oy + 40, imp.MidZ() + 112), 90, 90); }
 		if (ViewAt(19)) { vn = 19; View(mo, "imp in U, upright, from the crossing", cr, 90, 0); }
 		// it wakes: turns to him, throws, walks along its wall; he shoots it; it dies and stays
 		if (ViewAt(20))
@@ -594,13 +591,12 @@ class OnSideTest : EventHandler
 			mo.SetOrigin((ta.user_dx + 120, TY(ta, 64), 0), false);
 			mo.angle = 0; mo.pitch = 0;
 			mo.A_SetHealth(100);
-			mo.player.cheats |= CF_GODMODE;
-			mo.player.cheats &= ~CF_NOTARGET;
+			mo.player.cheats &= ~(CF_GODMODE | CF_NOTARGET);        // his health is the check that the ball hurts
 			imp.bDormant = false;
 			imp.target = mo;
 			imp.SetState(imp.SeeState);
 			impWas = imp.pos;
-			ballSeen = 0; pain = 0;
+			ballSeen = 0; pain = 0; ballOk = false; hitAt = 0; faceOff = 999;
 			vn = 20;
 			Info("the imp wakes at " .. V3(imp.pos));
 		}
@@ -608,27 +604,44 @@ class OnSideTest : EventHandler
 		{
 			let bi = ThinkerIterator.Create("DoomImpBall");
 			Actor b;
-			while (b = Actor(bi.Next())) if (b.target == imp && !ballSeen) { ballSeen = tic; Info("a ball from " .. V3(b.pos) .. " speed " .. V3(b.vel)); }
+			while (b = Actor(bi.Next())) if (b.target == imp && !ballSeen)
+			{
+				// the ball leaves from the drawn chest (Chest) toward his middle: it lies on that line and flies along it
+				ballSeen = tic;
+				Vector3 c = imp.Chest(), to = mo.pos + (0, 0, mo.height / 2) - c, off = b.pos - c;
+				double along = off dot to.Unit(), aside = (off - to.Unit() * along).Length();
+				double aim = acos(clamp(b.vel.Unit() dot to.Unit(), -1, 1));
+				ballOk = aside < 1 && along >= 0 && along < imp.radius + 12 && aim < 2;
+				faceOff = Actor.DeltaAngle(imp.wa, imp.BearingOf(mo.pos + (0, 0, mo.height / 2)));
+				Info("a ball at " .. V3(b.pos) .. " speed " .. V3(b.vel) .. "; the chest " .. V3(c) .. String.Format(": %.2f along the line to him, %.2f aside, its flight %.2f degrees off", along, aside, aim));
+			}
+			// the first harm he takes (a ball, or its claw if it came that close): then he is kept alive (god mode)
+			if (mo.health < 100 && !hitAt)
+			{
+				hitAt = tic;
+				Info(String.Format("he is hurt at tic %d: health %d", tic, mo.health));
+				mo.player.cheats |= CF_GODMODE;
+				mo.A_SetHealth(100);
+			}
 			// (A_Chase throws by chance: if it has not by the second second, it is made to, to see the ball)
 			if (tic == 20 + 70 * 21 + 35 && !ballSeen) { Info("no throw of its own in 105 tics: made to"); imp.SetState(imp.MissileState); }
 		}
-		if (tic == 20 + 70 * 22)
+		if (tic == 20 + 70 * 23 - 1)
 		{
-			double to = Actor.DeltaAngle(imp.angle, imp.AngleTo(mo));
-			Check("impTurnsToHim", abs(to) < 46, String.Format("its angle %.0f, to him %.0f", imp.angle, imp.AngleTo(mo)));
-			NotShown("impThrows", ballSeen > 0, String.Format("first ball at tic %d", ballSeen));
-			Check("impOnItsWall", abs(imp.pos.y - (ta.user_oy + imp.radius)) < 0.5, Where(imp));
+			// as A_FaceTarget: when it throws it faces him (in its wall's plane, as an angle of U)
+			Check("impTurnsToHim", abs(faceOff) < 1, String.Format("its facing off the way to him by %.2f as it threw", faceOff));
+			Check("impThrows", ballSeen > 0 && ballOk, String.Format("first ball at tic %d", ballSeen));
+			Check("impOnItsWall", abs(imp.pos.y - (ta.user_oy + imp.radius)) < 0.01, Where(imp));
 			Check("impWalksAlongItsWall", (imp.pos.xy - impWas.xy).Length() > 8 || abs(imp.pos.z - impWas.z) > 8,
 				"from " .. V3(impWas) .. " to " .. V3(imp.pos));
-			NotShown("hisHealthHit", mo.health < 100 || mo.player.damagecount > 0 || ballSeen > 0, String.Format("health %d (god mode on)", mo.health));
+			Check("hisHealthHit", hitAt > 0, String.Format("hurt at tic %d (god mode off until then)", hitAt));
 		}
 		if (tic == 20 + 70 * 23)
 		{
-			// he shoots it (pistol, aimed): each hit counted by its health
-			mo.player.cheats &= ~CF_GODMODE;
+			// he shoots it (pistol, aimed at the middle of the drawn body): the hit counted by its health
 			mo.player.cheats |= CF_GODMODE;
+			mo.A_SetHealth(100);
 			hitsWas = imp.health;
-			imp.bDormant = true;
 			mo.angle = mo.AngleTo(imp);
 			double dz = imp.pos.z + imp.height / 2 - (mo.pos.z + mo.height / 2 + mo.AttackZOffset);
 			mo.pitch = -VectorAngle(mo.Distance2D(imp), dz);
@@ -636,15 +649,19 @@ class OnSideTest : EventHandler
 		}
 		if (tic == 20 + 70 * 23 + 2)
 		{
-			NotShown("impShot", imp.health < hitsWas, String.Format("health %d (was %d)", imp.health, hitsWas));
+			Check("impShot", imp.health < hitsWas, String.Format("health %d (was %d)", imp.health, hitsWas));
 			impWas = imp.pos;
-			imp.DamageMobj(mo, mo, 1000, 'None');
+			imp.DamageMobj(mo, mo, imp.health, 'None');      // (as a last shot kills it: not gibbed)
 		}
 		if (tic == 20 + 70 * 24)
 		{
-			NotShown("impDiesAndStays", imp.health <= 0 && (imp.pos - impWas).Length() < 1, Where(imp) .. " was " .. V3(impWas));
+			// dead, its corpse where it died against its wall, lying (the death's last frame: M, or U gibbed), drawn from the wall
+			Vector3 c2 = imp.Corner(2), c3 = imp.Corner(3);
+			Check("impDiesAndStays", imp.health <= 0 && (imp.pos - impWas).Length() < 0.01 && abs(imp.pos.y - (ta.user_oy + imp.radius)) < 0.01
+				&& (imp.frame == 12 || imp.frame == 20) && imp.tics == -1 && imp.bNoGravity && imp.feet.y >= ta.user_oy - 0.01 && c2.y >= ta.user_oy - 0.01 && c3.y >= ta.user_oy - 0.01,
+				Where(imp) .. " was " .. V3(impWas) .. String.Format(" frame %d feet ", imp.frame) .. V3(imp.feet));
 			vn = 24;
-			View(mo, "the imp dead on its wall, from the east", (ta.user_dx + 300, ta.user_oy + 30, impWas.z + 28), 180, 0);
+			View(mo, "the imp dead on its wall, from the east", (ta.user_dx + 300, ta.user_oy + 30, imp.MidZ()), 180, 0);
 		}
 		// box B's T as played: the imp and the stimpack the map puts there (AjarSide.PlaceThings)
 		if (ViewAt(25))
@@ -671,6 +688,200 @@ class OnSideTest : EventHandler
 		if (tic == 20 + 70 * 27) Done("sideThings");
 	}
 
+	// === MODE 6: box B's imp as played, seen and walked (PLAN.md, "The side lab: the imp on its wall") =================
+	// Views 0..14: five eyes on T's floor (his landing spot, west, east, by the imp's wall, on the lid), three views from
+	// each, 70 tics apart, each aimed at the imp as it is then; it is awake and chases him (god mode). Then he drops
+	// through the floor frame into hall 2 and stays there 6 seconds. Every tic from its waking to then: its body inside
+	// T's open space (Inside), its moves counted. Views 18..25 (after the mend): pairs, the upright imp of box A's U and
+	// the test's imp on its wall from the turned eye (tools/onside_compare.py).
+	Array<double> eyeX, eyeYt;
+	int insideBad, insideTics, ownBalls;
+	string insideFirst;
+	Vector3 walkFrom;
+	double walkMax;
+	void Eyes()
+	{
+		if (eyeX.Size()) return;
+		double lx = tb.user_leafx + tb.user_leafdir * 32;
+		for (int i = 0; i < 5; i++) { eyeX.Push(i == 4 ? lx : eyeX0[i]); eyeYt.Push(eyeYt0[i]); }
+	}
+	// (x in U, y as a height of U: T's y = oy + k yt); the eye stands 41 over T's floor
+	static const double eyeX0[] = { 128, 64, 236, 70, 0 };
+	static const double eyeYt0[] = { 112, 100, 110, 34, 48 };
+	static const string eyeName[] = { "his landing spot", "the west of T's floor", "the east of T's floor", "by the imp's wall, west", "on the lid" };
+	// the body's box: a point of it in T's open space (the sector's floor and ceiling there, its solid 3D floors)
+	string OpenAt(Vector3 p, double top)
+	{
+		Sector sec = level.PointInSector(p.xy);
+		double f = sec.floorplane.ZatPoint(p.xy), c = sec.ceilingplane.ZatPoint(p.xy);
+		if (p.z < f - 0.01) return String.Format("under the floor (%.1f < %.1f) at (%.1f,%.1f)", p.z, f, p.x, p.y);
+		if (top > c + 0.01) return String.Format("over the ceiling (%.1f > %.1f) at (%.1f,%.1f)", top, c, p.x, p.y);
+		for (int i = 0; i < sec.Get3DFloorCount(); i++)
+		{
+			F3DFloor ff = sec.Get3DFloor(i);
+			if (!(ff.flags & F3DFloor.FF_EXISTS) || !(ff.flags & F3DFloor.FF_SOLID)) continue;
+			double ft = ff.top.ZatPoint(p.xy), fb = ff.bottom.ZatPoint(p.xy);
+			if (p.z < ft - 0.01 && top > fb + 0.01)
+				return String.Format("inside a 3D floor (%.1f..%.1f against %.1f..%.1f) at (%.1f,%.1f)", fb, ft, p.z, top, p.x, p.y);
+		}
+		return "";
+	}
+	// a one-sided (or blocking) line through the rectangle x1..x2, y1..y2
+	string LineThrough(Actor a, double x1, double y1, double x2, double y2)
+	{
+		let it = BlockLinesIterator.Create(a, max(x2 - x1, y2 - y1));
+		while (it.Next())
+		{
+			Line l = it.curline;
+			if (l.backsector && !(l.flags & (Line.ML_BLOCKING | Line.ML_BLOCKMONSTERS))) continue;
+			if (SegCutsBox(l.v1.p, l.v2.p, x1 + 0.01, y1 + 0.01, x2 - 0.01, y2 - 0.01))
+				return String.Format("line %d (%.0f,%.0f)-(%.0f,%.0f) through the box", l.Index(), l.v1.p.x, l.v1.p.y, l.v2.p.x, l.v2.p.y);
+		}
+		return "";
+	}
+	static bool SegCutsBox(Vector2 a, Vector2 b, double x1, double y1, double x2, double y2)
+	{
+		// Liang-Barsky
+		double t0 = 0, t1 = 1, dx = b.x - a.x, dy = b.y - a.y;
+		double p[4], q[4];
+		p[0] = -dx; q[0] = a.x - x1; p[1] = dx; q[1] = x2 - a.x; p[2] = -dy; q[2] = a.y - y1; p[3] = dy; q[3] = y2 - a.y;
+		for (int i = 0; i < 4; i++)
+		{
+			if (p[i] == 0) { if (q[i] < 0) return false; continue; }
+			double r = q[i] / p[i];
+			if (p[i] < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+			else { if (r < t0) return false; if (r < t1) t1 = r; }
+		}
+		return true;
+	}
+	// what is wrong with the imp's place this tic ("" nothing)
+	string Inside(AjarSideTurn t, Actor im)
+	{
+		double r = im.radius, z = im.pos.z, top = z + im.height;
+		double tceil = (t.user_y0 - t.user_oy) / t.K();
+		if (abs(im.pos.y - (t.user_oy + r)) > 0.01) return String.Format("off its wall: y %.2f, the wall's face %d", im.pos.y - r, t.user_oy);
+		if (z < -0.01) return String.Format("below T's floor (in the pit): z %.1f", z);
+		if (top > tceil + 0.01) return String.Format("above T's ceiling (in the shaft): top %.1f > %.1f", top, tceil);
+		for (int i = 0; i <= 4; i++) for (int j = 0; j <= 4; j++)
+		{
+			double e = r - 0.02;
+			Vector3 p = (im.pos.x - e + e * i / 2, im.pos.y - e + e * j / 2, z);
+			if (!t.InT(p)) return String.Format("out of T at (%.1f,%.1f)", p.x, p.y);
+			string why = OpenAt(p, top);
+			if (why != "") return why;
+		}
+		string why = LineThrough(im, im.pos.x - r, im.pos.y - r, im.pos.x + r, im.pos.y + r);
+		if (why != "") return why;
+		// the card's four corners
+		let wi = AjarSideImp(im);
+		if (!wi) return "";
+		Vector3 c[4];
+		for (int i = 0; i < 4; i++) c[i] = wi.Corner(i);
+		for (int i = 0; i < 4; i++)
+		{
+			if (c[i].y < t.user_oy - 0.01) return String.Format("the card's corner %d in the wall: ", i) .. V3(c[i]);
+			if (!t.InT(c[i] + (0, 0.02, 0))) return String.Format("the card's corner %d out of T: ", i) .. V3(c[i]);
+			why = OpenAt(c[i], c[i].z);
+			if (why != "") return String.Format("the card's corner %d: ", i) .. why;
+			if (c[i].x < im.pos.x - r || c[i].x > im.pos.x + r) return String.Format("the card's corner %d beyond the body in x: ", i) .. V3(c[i]);
+		}
+		return "";
+	}
+	void Aim(PlayerPawn mo, int n, Actor im)
+	{
+		int e = n / 3;
+		Vector3 eye = (tb.user_dx + eyeX[e], TY(tb, eyeYt[e]), 41);
+		Vector3 c = im.pos + (0, 0, im.height / 2);
+		Vector3 d = c - eye;
+		vn = n;
+		View(mo, String.Format("box B as played, the imp from %s (%d of 3)", eyeName[e], n % 3 + 1), eye,
+			VectorAngle(d.x, d.y), -atan2(d.z, d.xy.Length()));
+		Info("view " .. n .. ": imp " .. Where(im) .. String.Format(" frame %d", im.frame));
+	}
+	void ImpWalk(PlayerPawn mo)
+	{
+		let im = s.imp;
+		if (!im) { if (At()) { Check("boxBImp", false, "none"); Done("sideImp"); } return; }
+		Eyes();
+		if (tic == 20)
+		{
+			mo.player.cheats &= ~CF_NOTARGET;
+			mo.player.cheats |= CF_GODMODE;
+			im.target = mo;
+			im.SetState(im.SeeState);
+			walkFrom = im.pos;
+			Info("the imp wakes at " .. Where(im) .. String.Format(" radius %.1f height %.1f", im.radius, im.height));
+		}
+		for (int n = 0; n < 15; n++) if (ViewAt(n)) Aim(mo, n, im);
+		if (ViewAt(15))
+		{
+			// down through the floor frame (a door hangs in it) into hall 2
+			let fr = s.FrameOf(tb);
+			Info("the floor frame: " .. (fr && fr.door ? "a door hangs" : "shut"));
+			Free(mo);
+			mo.SetOrigin(((tb.user_hx1 + tb.user_hx2) / 2, TY(tb, 80), -40), false);      // (beyond the imp's reach out of its wall)
+			mo.angle = 90; mo.pitch = 60; mo.vel = (0, 0, -4);
+			mo.ClearInterpolation();
+		}
+		if (tic == 20 + 70 * 15 + 70) Info("he is in " .. Where(mo));
+		if (tic >= 20 && tic <= 20 + 70 * 18)
+		{
+			insideTics++;
+			string why = Inside(tb, im);
+			if (why != "") { if (!insideBad) insideFirst = String.Format("tic %d: ", tic) .. why .. "; " .. Where(im); insideBad++; }
+			walkMax = max(walkMax, max(abs(im.pos.x - walkFrom.x), abs(im.pos.z - walkFrom.z)));
+			let bi = ThinkerIterator.Create("DoomImpBall");
+			Actor b;
+			while (b = Actor(bi.Next())) if (b.target == im && boxBBalls.Find(b) == boxBBalls.Size())
+			{
+				boxBBalls.Push(b);
+				ownBalls++;
+				Info(String.Format("tic %d: a ball from ", tic) .. V3(b.pos) .. " speed " .. V3(b.vel) .. "; imp " .. Where(im));
+			}
+		}
+		if (tic == 20 + 70 * 18)
+		{
+			Check("impStaysInTheRoom", insideBad == 0, String.Format("%d of %d tics wrong; first: ", insideBad, insideTics) .. insideFirst);
+			Check("impWalks", walkMax >= 64, String.Format("its farthest in x or z from where it woke: %.1f; now ", walkMax) .. Where(im));
+			Check("impThrowsOfItsOwn", ownBalls > 0, String.Format("%d balls in %d tics", ownBalls, insideTics));
+			Check("heCameToHall2", Where(mo).Left(5) == "hall2", Where(mo));
+		}
+		Pairs6(mo);
+	}
+	// the upright imp of box A's U and the test's imp on its wall, frozen in one frame, from matched eyes (U's eye, and
+	// the same turned): the card should be the upright imp's picture turned a quarter (tools/onside_compare.py)
+	AjarSideImp pimp;
+	Actor puimp;
+	static const double pairEye[] = { 200, 150, 41,  60, 300, 41,  240, 180, 100,  100, 370, 90 };
+	static const string pairName[] = { "from the south, level", "from the west, level", "from the south-east, above", "from the north-west, looking down" };
+	void Pairs6(PlayerPawn mo)
+	{
+		if (ViewAt(18))
+		{
+			mo.player.cheats |= CF_NOTARGET;
+			Vector3 up = (200, ta.user_oy + 300, 0);
+			Vector3 ip = ta.Turned(up);
+			pimp = AjarSideImp(Actor.Spawn("AjarSideImp", ip));
+			pimp.Init(ta, ip, 270);
+			pimp.SetState(pimp.SpawnState, true);
+			pimp.tics = -1;
+			puimp = Actor.Spawn("DoomImp", up);
+			puimp.angle = 270;
+			puimp.SetState(puimp.SpawnState, true);
+			puimp.tics = -1;
+			Info("pairs: the imp in U at " .. V3(puimp.pos) .. ", on its wall at " .. V3(pimp.pos) .. " feet " .. V3(ip));
+		}
+		for (int i = 0; i < 4; i++)
+		{
+			Vector3 e = (pairEye[3 * i], ta.user_oy + pairEye[3 * i + 1], pairEye[3 * i + 2]);
+			Vector3 d = (200, ta.user_oy + 300, 28) - e;
+			TurnPair(mo, ta, 18 + 2 * i, "the imp " .. pairName[i], e, VectorAngle(d.x, d.y), -atan2(d.z, d.xy.Length()));
+		}
+		for (int i = 1; i < 8; i += 2) if (tic == 20 + 70 * (18 + i) + 20 && pimp)
+			Info(String.Format("pair view %d: the card's bearing %.1f, SpriteAngle %.1f (rotation %d), angle %.1f pitch %.1f roll %.1f scale (%.3f,%.3f), feet ", 18 + i, pimp.bearing, pimp.SpriteAngle, pimp.Rot16(), pimp.angle, pimp.pitch, pimp.roll, pimp.scale.x, pimp.scale.y) .. V3(pimp.feet));
+		if (ViewAt(26)) Done("sideImp");
+	}
+
 	// --- the tic --------------------------------------------------------------------------------------------------
 	override void WorldTick()
 	{
@@ -695,6 +906,7 @@ class OnSideTest : EventHandler
 		else if (mode == 3) WayBack(mo);
 		else if (mode == 4) Pictures2(mo);
 		else if (mode == 5) Things(mo);
+		else if (mode == 6) ImpWalk(mo);
 		if (holding) Apply(mo);
 		Drive(mo);
 		int o = level.maptime % 4;

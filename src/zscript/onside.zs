@@ -19,7 +19,8 @@
 //       frame lies as a lid, flush, beside the hole (AjarSideLid, a flat sprite of the leaf); in U its leaf is put flat
 //       against the north wall beside the frame (the same leaf turned), not at a jamb as PoseLeaf stands it.
 //   S4  Things in T: the lamp in three looks (AjarSideLampTurned, args[0]: 0 a rolled sprite facing the eye, 1 a flat
-//       sprite, 2 a rolled wall sprite; the body is box B's lamp, built); onsidetest.zs puts the pickup and the imp.
+//       sprite, 2 a rolled wall sprite; the body is box B's lamp, built); the imp on its wall (AjarSideImp, a card about
+//       its own up axis), box B's as played and the tests' (MODE 5, 6); the pickup.
 
 // One per box: its numbers (map_side.py writes them).
 class AjarSideTurn : Actor
@@ -158,24 +159,249 @@ class AjarSideLid : Actor
 	}
 }
 
-// An imp that keeps T's down (station 6; its fight on its wall is open: PLAN.md, "The side lab, step 1"). Box B's T in
-// the map as played has one (AjarSide.WorldLoaded), and the tests (MODE 5) put their own in box A.
+// An imp that keeps U's down in T (PLAN.md, "The side lab: the imp on its wall"): it stands on the wall that was U's
+// floor (T's y = wallY), its down -y, and is the upright imp of U turned, in all it does:
+//   Drawn: a card about its own up axis (+y), feet at the wall, turned about y toward the eye each tic, as Doom turns an
+//     upright imp's card about z: a flat sprite (angle 0, roll -90, pitch the card's turn; WorldOffset puts its pivot,
+//     the sprite's own origin, at the feet on the wall), scaled so that under the engine's 1.2 it is the upright card
+//     turned (along y k per texel row, across sqrt(sin^2 b + cos^2 b / k^2) per column, b the eye's bearing as in U).
+//     Its rotation frame by that bearing against its facing in the wall's plane (SPRITEANGLE).
+//   A body that is the drawn one: a box from the wall out to the head (Radius 34.2: TROOA1's 57 rows times 1.2 over 2),
+//     34.2 thick in z (its 41 columns over 1.2).
+//   It walks in the wall's plane (x, z) as A_Chase walks an imp in U (8 a step, eight directions, Doom's choice of
+//     direction), each step tried by the engine's TryMove against T (walls, the rib, 3D floors), never in y. A_Chase
+//     itself (CHF_DONTMOVE) makes its decisions: to throw, to claw, to look, its sounds.
+//   Its ball leaves from the drawn chest toward his middle; its corpse stays lying against its wall.
+// Box B's T in the map as played has one (AjarSide.PlaceThings); the tests (MODE 5, 6) put their own in box A.
 class AjarSideImp : DoomImp
 {
-	// An imp that keeps T's down: it stands on the wall that was U's floor (y = wallY + radius), floats along it
+	const BODY_LEN = 57;            // TROOA1's rows: the body's length out of the wall is k times this
+	const BODY_WIDE = 41;           // TROOA1's columns: its thickness in z is this over k
+	const CARD_HALF = 32;           // the widest frame's reach to one side of its origin (TROOG3: 59 wide, 27 left of it)
+	const CHEST_Z = 32;              // where Doom's imp throws from: 32 over its feet
 	double wallY;
-	bool onWall;        // (box A's wall is at y 0)
+	bool onWall;
+	AjarSideTurn turn;
+	double wa;                      // its facing in the wall's plane, as an angle in U
+	int wdir;                       // its walk's direction in that plane (0..7 as Doom's, 8 none)
+	double bodyH;                   // its body's thickness in z (the height it was given: a corpse keeps it)
+	Vector3 feet;                   // the card's pivot this tic: the sprite's origin on the wall (for the tests)
+	double bearing;                 // the eye's bearing about its up axis this tic, as an angle in U
+	int steps, refused;
 	Default
 	{
-		+NOGRAVITY +FLOAT +DONTFALL +ROLLSPRITE +ROLLCENTER
-		Radius 20;
-		Height 56;
+		-FLOAT -FLOORCLIP
+		+NOGRAVITY +DONTFALL +DROPOFF +NODAMAGETHRUST +LOOKALLAROUND +FLATSPRITE +SPRITEANGLE
+		Radius 34.2;
+		Height 34.2;
+		MaxStepHeight 0;
 	}
+	States
+	{
+	See:
+		TROO AABBCCDD 3 A_SideChase;
+		Loop;
+	Melee:
+	Missile:
+		TROO EF 8 A_SideFace;
+		TROO G 6 A_SideAttack;
+		Goto See;
+	}
+
+	double K() { return turn ? turn.K() : 1.0; }
+	// put it on box t's wall: feet (T) its feet on the wall (y the wall's face, z its middle), facing an angle in U
+	void Init(AjarSideTurn t, Vector3 f, double facing)
+	{
+		turn = t;
+		wallY = f.y;
+		onWall = true;
+		wa = facing;
+		wdir = 8;
+		double k = K();
+		A_SetSize(BODY_LEN * k / 2, BODY_WIDE / k);
+		bodyH = height;
+		SetOrigin((f.x, wallY + radius, f.z - bodyH / 2), false);
+		ClearInterpolation();
+		Pose();
+	}
+	double MidZ() { return pos.z + bodyH / 2; }
+	// the bearing of a point about its up axis, as an angle in U (T's -z is U's y, k times)
+	double BearingOf(Vector3 p) { return VectorAngle(p.x - pos.x, -K() * (p.z - MidZ())); }
+
 	override void Tick()
 	{
+		if (onWall) vel = (0, 0, 0);
 		Super.Tick();
-		if (onWall && !bCorpse) { SetOrigin((pos.x, wallY + radius, pos.z), true); vel.y = 0; }
-		if (onWall) roll = 90;
+		if (bDestroyed || !onWall) return;
+		if (abs(pos.y - (wallY + radius)) > 1e-6) SetOrigin((pos.x, wallY + radius, pos.z), true);
+		Pose();
+	}
+
+	// the card turned toward the eye (players[consoleplayer].camera)
+	void Pose()
+	{
+		Actor cam = players[consoleplayer].camera;
+		if (!cam) return;
+		Vector3 eye = (cam.pos.xy, cam.player ? cam.player.viewz : cam.pos.z + cam.height / 2);
+		double k = K();
+		if (abs(eye.x - pos.x) > 1e-3 || abs(eye.z - MidZ()) > 1e-3) bearing = BearingOf(eye);
+		SpriteAngle = Actor.Normalize180(bearing + 180 - wa);
+		double sb = sin(bearing), cb = cos(bearing);
+		// The flat sprite lies in the map's plane, its columns along +x, its rows along +y (-y with Scale.y < 0) from its
+		// origin, and is turned by angle (about z), then pitch (about the turned x), then roll (about its own normal)
+		// (hw_sprites.cpp CalculateVertices). Angle 0, roll -90 and pitch t make its plane contain the y axis, its rows
+		// along -y, its columns along (cos t, 0, -sin t); a column of the upright card turned is (-sin b, 0, -cos b / k)
+		// (b the eye's bearing as in U; the columns' sense measured: MODE 6's pairs from the side).
+		// Scale.y is negative: the renderer without clip planes (GLES, his and the tests') cuts a sprite in a sector with
+		// 3D floors by its upright heights and then draws what is left over, here one row smeared across the whole card
+		// (hw_sprites.cpp SplitSprite, then PutSprite; the side lab's step 1: "a flat sprite is drawn as one row
+		// smeared"); with the heights upside down it cuts nothing and draws the card once.
+		angle = 0;
+		roll = -90;
+		pitch = VectorAngle(-sb, cb / k);
+		Scale = (sqrt(sb * sb + cb * cb / (k * k)), -k);
+		// its feet on the wall: the sprite's lowest row at the wall's face (Doom raises an upright sprite that reaches
+		// below the floor the same way; a corpse's too here, so nothing drawn is in the wall)
+		TextureID tex;
+		bool mir;
+		[tex, mir] = CurState.GetSpriteTexture(Rot16());
+		// The renderer puts a flat sprite's column (width - left offset) at its pivot, not its left offset (a mirrored
+		// frame's the other way about; measured, MODE 6's pairs): the pivot is moved along the columns by the
+		// difference, so that the sprite's own origin is at its feet as Doom draws the upright imp.
+		double below = 0, shift = 0;
+		if (tex.IsValid())
+		{
+			Vector2 size = TexMan.GetScaledSize(tex), ofs = TexMan.GetScaledOffset(tex);
+			below = max(0, size.y - ofs.y);
+			shift = (mir ? -1 : 1) * (size.x - 2 * ofs.x);
+		}
+		feet = (pos.x, wallY + k * below, MidZ());
+		WorldOffset = feet + (-sb, 0, -cb / k) * shift - pos;
+	}
+	// the rotation (of 16, as the renderer counts) SpriteAngle shows
+	int Rot16() { return int(((SpriteAngle + 202.5) % 360 + 360) % 360 / 22.5) % 16; }
+	// a corner of the card in T this tic (0, 1 the head's end, 2, 3 the feet's; the tests: nothing drawn in a wall)
+	Vector3 Corner(int i)
+	{
+		TextureID tex;
+		bool mir;
+		[tex, mir] = CurState.GetSpriteTexture(Rot16());
+		Vector2 size = (0, 0), ofs = (0, 0);
+		if (tex.IsValid()) { size = TexMan.GetScaledSize(tex); ofs = TexMan.GetScaledOffset(tex); }
+		double k = K(), sb = sin(bearing), cb = cos(bearing);
+		Vector3 col = (-sb, 0, -cb / k), up = (0, k, 0);
+		double l = mir ? -(size.x - ofs.x) : -ofs.x;            // the columns' first, from the origin
+		double across = (i & 1) ? l + size.x : l;
+		double along = i < 2 ? ofs.y : ofs.y - size.y;
+		return feet + col * across + up * along;
+	}
+
+	// --- its walk in the wall's plane: Doom's P_Move, P_TryWalk and P_NewChaseDir, in (x, z) ------------------------------
+	// one step of the imp's speed in direction d (0 east, 2 U's north: T's -z)
+	bool WallStep(int d)
+	{
+		if (d >= 8) return false;
+		double a = d * 45;
+		return WallTo(pos.x + speed * cos(a), pos.z - speed * sin(a) / K());
+	}
+	// the body to (nx, nz) on its wall, if T lets it: the engine's own move (lines, things, 3D floors and the floor and
+	// ceiling where it would be), no step up (MaxStepHeight 0), and room for the widest card to either side in z
+	bool WallTo(double nx, double nz)
+	{
+		Vector3 old = pos;
+		steps++;
+		SetZ(nz);
+		bool ok = TryMove((nx, old.y), 1);
+		double m = CARD_HALF / K(), mz = nz + bodyH / 2;
+		ok = ok && abs(pos.z - nz) < 1e-6 && abs(pos.y - old.y) < 1e-6 && nz >= floorz - 1e-6 && nz + height <= ceilingz + 1e-6
+			&& mz - m >= floorz - 1e-6 && mz + m <= ceilingz + 1e-6;
+		if (!ok)
+		{
+			SetOrigin(old, true);
+			refused++;
+		}
+		return ok;
+	}
+	bool TryWalk(int d)
+	{
+		wdir = d;
+		if (!WallStep(d)) return false;
+		movecount = random[AjarSideImp](0, 15);
+		return true;
+	}
+	void NewWallDir()
+	{
+		if (!target) return;
+		double dx = target.pos.x - pos.x;
+		double dy = -K() * (target.pos.z + target.height / 2 - MidZ());          // as U's y
+		int olddir = wdir, turnaround = wdir < 8 ? (wdir + 4) % 8 : 8;
+		int d1 = dx > 10 ? 0 : dx < -10 ? 4 : 8;
+		int d2 = dy < -10 ? 6 : dy > 10 ? 2 : 8;
+		if (d1 != 8 && d2 != 8)
+		{
+			int dd = dy < 0 ? (dx > 0 ? 7 : 5) : (dx > 0 ? 1 : 3);
+			if (dd != turnaround && TryWalk(dd)) return;
+		}
+		if (random[AjarSideImp](0, 255) > 200 || abs(dy) > abs(dx)) { int t = d1; d1 = d2; d2 = t; }
+		if (d1 == turnaround) d1 = 8;
+		if (d2 == turnaround) d2 = 8;
+		if (d1 != 8 && TryWalk(d1)) return;
+		if (d2 != 8 && TryWalk(d2)) return;
+		if (olddir != 8 && TryWalk(olddir)) return;
+		if (random[AjarSideImp](0, 255) & 1) { for (int d = 0; d < 8; d++) if (d != turnaround && TryWalk(d)) return; }
+		else { for (int d = 7; d >= 0; d--) if (d != turnaround && TryWalk(d)) return; }
+		if (turnaround != 8 && TryWalk(turnaround)) return;
+		wdir = 8;
+	}
+
+	// A_Chase on its wall: the engine decides (CHF_DONTMOVE), the walk and the turn toward it are here
+	void A_SideChase()
+	{
+		if (!onWall) { A_Chase(); return; }
+		if (wdir < 8)
+		{
+			wa = floor(wa / 45) * 45;
+			double delta = Actor.DeltaAngle(wa, wdir * 45);
+			if (delta < 0) wa -= 45;
+			else if (delta > 0) wa += 45;
+			wa = (wa % 360 + 360) % 360;
+		}
+		bool attacked = bJustAttacked;
+		State was = CurState;
+		int mc = movecount;         // (with CHF_DONTMOVE the engine counts it down itself while it is over 0)
+		// (A_DoChase, not A_Chase: A_Chase with its default states drops the flags, engine p_enemy.cpp A_ChaseNative)
+		A_DoChase(MeleeState, MissileState, CHF_DONTMOVE | CHF_NODIRECTIONTURN | CHF_NOPOSTATTACKTURN);
+		if (bDestroyed || CurState != was || !target) return;
+		if (attacked) { NewWallDir(); return; }
+		if (mc <= 0 || !WallStep(wdir)) NewWallDir();
+	}
+	void A_SideFace()
+	{
+		if (!onWall) { A_FaceTarget(); return; }
+		if (target) wa = BearingOf(target.pos + (0, 0, target.height / 2));
+	}
+	// Doom's A_TroopAttack from its drawn chest
+	Vector3 Chest() { return (pos.x, wallY + K() * CHEST_Z, MidZ()); }
+	void A_SideAttack()
+	{
+		if (!onWall) { A_TroopAttack(); return; }
+		let targ = target;
+		if (!targ) return;
+		A_SideFace();
+		if (CheckMeleeRange())
+		{
+			int damage = random[pr_troopattack](1, 8) * 3;
+			A_StartSound("imp/melee", CHAN_WEAPON);
+			int newdam = targ.DamageMobj(self, self, damage, "Melee");
+			targ.TraceBleed(newdam > 0 ? newdam : damage, self);
+			return;
+		}
+		Vector3 c = Chest();
+		let b = SpawnMissileXYZ(c, targ, "DoomImpBall", false);
+		if (!b) return;
+		b.vel = (targ.pos + (0, 0, targ.height / 2) - c).Unit() * b.speed;
+		b.angle = VectorAngle(b.vel.x, b.vel.y);
+		b.CheckMissileSpawn(radius);
 	}
 }
 
@@ -420,8 +646,8 @@ class AjarSide : EventHandler
 		d.ClearInterpolation();
 	}
 
-	// Box B's T as played (Vadim saw no imp in his play of step 1: it was the tests' only): the imp standing rolled on
-	// the wall that was U's floor, as MODE 5 puts it in box A, and a stimpack on that wall; both east of the line of
+	// Box B's T as played (Vadim saw no imp in his play of step 1: it was the tests' only): the imp standing on the wall
+	// that was U's floor (AjarSideImp), as MODE 5 puts it in box A, and a stimpack on that wall; both east of the line of
 	// the fall (x 96..160) and of the floor's frame and its lid (x 96..224), the stimpack low by the east wall where he
 	// can walk to it, the imp higher up the wall
 	const IMP_U_X = 220;
@@ -433,10 +659,8 @@ class AjarSide : EventHandler
 	void PlaceThings(AjarSideTurn t)
 	{
 		Vector3 ip = t.Turned((IMP_U_X, t.user_oy + IMP_U_Y, 0));
-		imp = AjarSideImp(Actor.Spawn("AjarSideImp", (ip.x, ip.y + 20, ip.z - 28)));
-		imp.wallY = t.user_oy;
-		imp.onWall = true;
-		imp.angle = 180;
+		imp = AjarSideImp(Actor.Spawn("AjarSideImp", ip));
+		imp.Init(t, ip, 180);
 		Vector3 tp = t.Turned((STIM_U_X, t.user_oy + STIM_U_Y, 0));
 		stim = AjarSideStim(Actor.Spawn("AjarSideStim", (tp.x, tp.y + 10, tp.z - 8)));
 		stim.roll = 90;
