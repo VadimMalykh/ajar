@@ -1858,7 +1858,9 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   Played by Vadim on 2026-12-20: "it's working". **The lab, step 2, built 2026-12-20** ("The side lab, step 2", at
   the end; maps SIDE, SIDE2, SIDEE): the copies built stretched by 1.2 (`PixelRatio = 1.0` gone), MAP02's guest room
   turned and rolled, Entryway's hall turned in the classic package, the views side by side; the imp and the stimpack
-  on box B's wall in SIDE as played. **Owed: his play of SIDE2 and SIDEE** (and his word on the imp on the wall, and
+  on box B's wall in SIDE as played. The imp on the wall, which went through walls in his play, mended 2026-12-20: a
+  card about its own up axis with the drawn body, walking only its wall, its head leaning away from his eye near its
+  axis so that it is never seen edge-on ("The side lab: the imp on its wall", at the end). **Owed: his play of SIDE2 and SIDEE** (and his word on the imp on the wall, and
   on the rolled way: it stops him or drops him, "The side lab, step 2", "What does not work"), then the choice of a map.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   One level begins inside a door's far side, shut, with no frame and empty hands, and the way opens where a porter
@@ -68038,3 +68040,154 @@ MAP23 6, MAP24 9, MAP25 9, MAP26 3, MAP27 10, MAP28 12, MAP29 3, MAP30 12, MAP20
 first company) 17, 1 77, 2 154, 6 96, 8 20, 9 1, 10 3, 11 6, 40 14, MODE 5 its views only; MAP22 1 106; MAP25 1 131;
 MAP27 1 85; MAP28 3 140 and 10 127; MAP30 1 34. Seen in MODE 12's two pictures: the hall THEN empty with the label
 "40 YEARS BACK", then the zombiemen coming down it out of the fog. **MAP24's first company: not played by Vadim.**
+
+## The side lab: the imp on its wall (task side-imp, 2026-12-20; a worker on Opus for Claude on Fable)
+
+Vadim, after playing the three labs (2026-12-20): "I played all 3 labs. They all are working. But imp doesn't look
+good. It's for some reason go through walls, I need we need to fix that." The design is the session's (the imp whose
+down is -y of T, as told in the brief); built here. No level, no map generator and no editor number changed: only
+`src/zscript/onside.zs` (AjarSideImp), `src/zscript/onsidetest.zs` (MODE 5's fight, MODE 6 new) and
+`tools/smoke_SIDE_6.cfg`. **Not played by Vadim**: `MAP=SIDE ./run.sh`, box B (the second door), after the fall
+look up and to the east.
+
+**Before** (MODE 6 on main's code: the task's scratch `look/before/`, 15 views from five eyes on box B's T floor while
+the imp walks). The old imp was a camera-facing sprite rolled a fixed 90 degrees, so its head-to-feet line always lay
+along the screen's horizontal: from his landing spot and from the west it lay flat along the wall's face, pasted on
+it, head west; from the east and from the lid its feet went into the rib (STEP) at the west end; at the east end into
+T's east wall (its upright box, x +-20, y to the wall + 40, z 56 tall, was walked by the engine's own A_Chase in x and
+y with FLOAT drifting z to his height, y snapped back each tic: MODE 6's new check found its box in the east wall's
+slab 87 of 1261 tics); only from the eye by its wall, looking along the wall, did it look right (head out of the
+wall). Its throw worked (15 balls), its box was not the body drawn.
+
+**The mend, as built.**
+- *Drawn*: a flat sprite set each tic from the eye (`players[consoleplayer].camera`, the player's viewz): b, the eye's
+  bearing about its up axis as an angle of U (`atan2(-k dz, dx)` from the feet, k 1.2); angle 0, roll -90,
+  pitch `atan2(cos b / k, -sin b)`; Scale (`sqrt(sin^2 b + cos^2 b / k^2)`, `-k`): its columns are the upright card's
+  turned, (-sin b, 0, -cos b / k) each, its rows k long along -y; its rotation frame `SpriteAngle = b + 180 - facing`
+  with SPRITEANGLE (the facing an angle of U in the wall's plane). Its pivot (WorldOffset) at the feet: x, the wall's
+  face + k (height - top offset) of the frame drawn (its lowest row at the wall, as gl_spriteclip raises an upright
+  monster; a corpse too, so nothing drawn is in the wall), its middle z; moved along the columns by
+  +-(width - 2 left offset) (below, engine facts).
+- *Body*: Radius 34.2 (TROOA1's 57 rows times 1.2, halved: the box reaches from the wall to the head, wall + 68.4),
+  Height 34.2 (its 41 columns over 1.2), the box's centre at the wall + 34.2. The ball leaves from the drawn chest
+  (x, the wall + 38.4: Doom's 32 times 1.2, its middle z) toward his middle; shots at the drawn body hit it.
+- *Walk*: Doom's A_Chase walk in the wall's plane, by hand: 8 a step (in U; in T dx 8 cos a, dz -8 sin a / 1.2), eight
+  directions, Doom's P_NewChaseDir (diagonal first, the axis, the old way, a sweep, the way back), movecount 0..15;
+  each step tried by the engine's TryMove at the new z (MaxStepHeight 0, +DROPOFF, no FLOAT), kept only if z and y are
+  unchanged, the body between floorz and ceilingz there, and the widest frame's half (32 columns, 26.7 in z) fits on
+  either side of its middle. A_DoChase(MeleeState, MissileState, CHF_DONTMOVE | NODIRECTIONTURN | NOPOSTATTACKTURN)
+  decides the rest (throw, claw, look, sounds); its missile state faces him in the wall's plane (as A_FaceTarget) and
+  throws or claws as A_TroopAttack. +NODAMAGETHRUST, +LOOKALLAROUND (its facing is not the engine's angle), NOGRAVITY
+  and DONTFALL: dead it stays where it died, against its wall. Pain and death frames on the same card.
+  It does not step onto the rib: stopped at x 1106.2 in box B (the rib's 1072 + 34.2), accepted.
+- Both imps are the one class: `AjarSideImp.Init(turn, feet, facing)`, called by `AjarSide.PlaceThings` (box B as
+  played) and the tests (box A). The stimpack unchanged.
+
+**Engine facts found** (GZDoom 4.12.2's source, read for this, and the pictures).
+- `A_Chase` with its default state labels drops its flags (p_enemy.cpp, A_ChaseNative: the "old default A_Chase"):
+  `A_Chase(flags: CHF_DONTMOVE)` moved the imp anyway; `A_DoChase(MeleeState, MissileState, flags)` keeps them. With
+  CHF_DONTMOVE the engine counts movecount down itself.
+- A flat sprite lies in the map's plane, its columns along +x and its rows along +y (scale y negative: -y) from its
+  pivot, and is turned by angle about z, then pitch about the turned x, then roll about its own normal
+  (hw_sprites.cpp, CalculateVertices). The column at the pivot is (width - left offset), a mirrored frame's the left
+  offset (measured: MODE 6's pairs from the side were 15 pixels off, then 0.3).
+- **Step 1's "a flat sprite is drawn as one row smeared" explained**: in a sector with 3D floors, the renderer without
+  clip planes (GLES: his and the tests') cuts every sprite by the heights it would have upright, gives each piece a
+  slice of the picture, then draws what is left over (SplitSprite, then PutSprite): for a flat sprite the leftover is
+  one row stretched over the whole card (seen here, a striped band over the imp). With Scale.y negative those
+  heights are upside down, nothing is cut, and the card is drawn once, whole. (Useful for any flat sprite in T, the
+  lid of step 1 included.)
+- SPRITEANGLE: SpriteAngle picks the rotation as (the angle from the eye to the thing minus its angle) does.
+  WorldOffset moves a flat sprite's pivot with it.
+- A dormant thing takes no damage (p_interaction.cpp: "Invulnerable, and won't wake up"): step 1's test made the imp
+  dormant before shooting it; that was why "impShot" never showed.
+
+**Checks** (the swapped package: main's at e6816c6 with the worktree's onside*.zs, as tools/pkgdiff.py shows: 2 of
+7272 entries differ, `zscript/onside.zs`, `zscript/onsidetest.zs`; every run with `+vid_preferbackend 2`; the task's
+scratch `round.sh <package dir>` runs them all):
+SIDE 1 67/0; 2 1/0 (pairs 1.3 to 2.1%, the walk's and run's frames 10.5 to 17.7% as before); 3 25/0; 4 1/0 (4.4 /
+8.3%, main's package the same to the pixel); **5 11/0**: the four told OPEN until now are checks: impThrows (the
+ball on the line from the drawn chest to his middle, 0.00 aside, flight 0.00 degrees off), hisHealthHit (god mode off
+until the first harm: 100 to 82), impShot (60 to 50), impDiesAndStays (dead, not moved, at its wall, the last frame,
+lowest row at the wall); impTurnsToHim now its facing as it throws (0.00 off); **6 5/0 (new)**: impStaysInTheRoom (1261
+tics, 36 seconds: he held at four places on T's floor and on the lid, three views each, then dropped through the
+floor frame to hall 2; every tic its box at 25 points and the card's four corners inside T's open space, no line
+through the box, no solid 3D floor, y at its wall, not in the pit or the shaft: 0 wrong), impWalks (131 to 142 from where
+it woke, over the runs), impThrowsOfItsOwn (12 to 20 balls), heCameToHall2; and four pairs, the upright imp of box A's U against the card
+from the same eye turned: 1.4%, 6.7%, 1.3%, 5.8% (the second and fourth: the hall's door at the edge, as main's; the
+imp's outline the same to 0.3 pixels); BLANK 1 21/0; SIDE2 1 67/0, 2 1/0; SIDEE 1 51/0, 2 1/0 (0.000 to 0.001%). No
+script error in any log.
+Pictures: the task's scratch `look/before/`, `look/after/` (v00..v14 the same eyes and tics; after/v18..v25 the pairs),
+`look/before_after_v00.png`, `_v06`, `_v13`, `look/upright_vs_card_v20_21.png`.
+
+**What does not work / to judge.**
+- ~~*Seen along its up axis it is a sliver.* When the eye is at the imp's x and z (the imp on the wall straight ahead at
+  his eye's height, close: after/v08; MODE 5's view 17 shows nothing), the card is edge-on, as an upright Doom sprite
+  is from straight above. The design as given; two ways if it shows in play: tilt the card toward the eye when the eye
+  is near its axis (what GZDoom's XY billboard does for an eye above a sprite), or leave it.~~ Mended the same day by
+  the tilt (below): the chase ends with the imp there, so it was what he would see most.
+- It sees all round (LOOKALLAROUND), where an upright imp sees ahead only.
+- The feet: the lowest row sits at the wall's face; U's upright imp sinks one row into its floor and its corpse three:
+  in T neither does (nothing drawn in a wall). A pixel or three of difference.
+
+**The tilt** (the same task, the same day: the design as given by Claude on Fable; Vadim's word is the first part's).
+Why: the imp chases him along its wall to his own x and height, so at the end of the chase it is straight in front of
+him when he faces its wall, and the edge-on card of after/v08 was what he would see most.
+- *The rule.* a is the angle between the imp's up axis (+y from its feet's point on the wall) and the line from there to
+  the eye. While a >= 30 the card is as before. While a < 30 its head leans away from the eye until the axis is 30 off
+  the eye's line (the least lean that does it, at most 30); the feet stay at the wall's point. So the card is never
+  drawn at less than half its length.
+- *As built: the lean is about the card's own columns*, away from the side the card faces. Then its feet's edge stays
+  on the wall and its face turns toward the eye. The side it faces is the eye's bearing as in U (the upright card
+  turned, as before), and that is up to 10.4 degrees off the eye's own direction in T (atan 1.2 - atan 1/1.2). So the
+  lean lies within 10.4 degrees of the plane of +y and the eye's line, not in it; the amount is worked out for the real
+  eye, so the 30 holds. Leaned in that plane exactly, one corner of the feet's edge would go up to 2.6 into the wall and
+  the face would be turned 10 degrees from the eye.
+- *No jumps.* The lean's direction (and with it the card's turn and its rotation frame) follows the eye's by at most
+  30 degrees a tic: half a turn in 6 tics (0.17 seconds), so a walk past the axis turns the head round, it does not
+  flip it. Within 2 degrees of the axis the eye's bearing is not used and the last one stays. The numbers are from a
+  model of an eye going straight through the axis (84 to 800 from the feet, 4 to 16.7 a tic, 0 to 6 aside): with 2 and
+  30 the length seen is never under 0.50 of the full; holding within 5 brings it to 0.45, a bound of 20 a tic to 0.45 at
+  a run. The tilt's own risk is the eye passing the axis exactly: the head is then turned toward the eye for a few
+  tics, and only the 30 of lean and the short distances of T keep it at half its length.
+- *Drawn.* A lean needs all three of FLATSPRITE's angles: the renderer turns it by M = Ry(270 - angle) Rx(-pitch)
+  Ry(-roll) in its axes (x, z, y), so angle, pitch and roll are M's Y-X-Y angles, M taking the sprite's columns to the
+  card's and its rows' -y to the card's up (the card flat in the map's plane: the angle kept). Unleaned this is the card
+  of before (the pairs the same to the pixel). Scale.y stays negative and the GLES cut did not come back: every
+  picture is whole. The three angles are not drawn turning between tics (the renderer would turn each on its own, not
+  the card): its Prev is kept, so its place still is.
+- *The room it needs.* The lean is not inside the body's box, as the design thought: the box is 34.2 thick in z (17.1 to
+  a side), and the leaning card reaches sqrt(37.2^2 + 32^2) = 49.1 from the body's middle in x and sqrt(37.2^2 +
+  26.7^2) = 45.8 in z (37.2: TROOI's 62 rows times 1.2 times sin 30; 32 the widest frame's half, 26.7 that over 1.2 in
+  z). So its walk keeps that room free: 50 in x (the engine's CheckMove of its box moved 15.8 either way: lines and 3D
+  floors, not things) and 46 in z to T's floor and ceiling (in place of the card's 26.7). It stays with its middle 46 or
+  more over T's floor, where his eye is 41: so it ends level with his eye or just over it. A step out of a place short of
+  that room is let through. MODE 6's check of the card's corners: in T's open space as before, and within that room (in
+  place of within the body in x).
+- *Checks* (the swapped package at 10b10c4: main's at e6816c6 with the worktree's onside*.zs, tools/pkgdiff.py: 2 of
+  7272 entries differ; every run with `+vid_preferbackend 2`; the task's scratch `round.sh`). MODE 6 has 20 more views
+  (26..65): a frozen imp on box A's wall, its middle 160 over T's floor; the eye 120 from its feet's point (T is 153.6
+  deep), face-on to its middle (the reference), on its axis, 5, 15 and 25 off it toward T's +x, +z, -x, -z, and walks
+  along x straight through the axis, at 8 a tic (the pose 1, 2, 3, 5 tics after the crossing) and at 16 (1, 2), each
+  view twice, as drawn and as a magenta stencil. New checks: leanTurnsBounded (6860 tics of every imp on its wall: at
+  most 30.00 in a tic), cardAnglesExact (the renderer's turn by the three angles against the card meant: 8e-07),
+  cardNeverEdgeOn (every tic with the eye in T in front of the wall, the chase's views and the lean's, 2150 tics: the
+  length seen never under 0.598 of the length face-on at that distance). In the pictures (tools/onside_lean.py: the
+  stencil's extent along the card's projected axis, against the reference's pixels per radian): 0.649 to 0.832, the
+  least the run at 16 one tic past the axis. The rest as before the tilt: SIDE 1 67/0; 2 1/0 (the same pairs to the
+  thousandth); 3 25/0; 4 1/0 (4.431 / 8.296%); 5 11/0 (pairs the same); **6 8/0** (impStaysInTheRoom 0 of 1261 tics
+  wrong, the corners within the room it keeps; impWalks 121.5; 13 balls; heCameToHall2; pairs 1.367 / 6.726 / 1.286 /
+  5.805%, the same to the thousandth); BLANK 1 21/0; SIDE2 1 67/0, 2 1/0; SIDEE 1 51/0, 2 1/0. No script error.
+  Pictures: the task's scratch `look/after2/` (v00..v14 the chase, v18..v25 the pairs, v26..v65 the lean; sheets
+  `sheet_lean.png`, `sheet_stencil.png`, `sheet_chase.png`; `lean.txt` the measure). The chase is random: in this
+  run's v08 the imp is far off; the case of the old v08 is the lean's views (v28: on the axis).
+- *To judge in play.* The head turning round as he steps past the axis (0.17 seconds for half a turn); the imp keeping
+  46 off T's floor and ceiling (it used to come down to 27); in the walks' pictures the gun hides part of it.
+
+**The last round (2026-12-20, the session's; the package of `wt.sh pack` at 2200cb6, main's 6bd2792 merged in: the
+time labels' code and notes, MAP24's company).** `round.sh` on the packed package, every run with
+`+vid_preferbackend 2`: SIDE 1 67/0, 2 1/0, 3 25/0, 4 1/0 (4.4% / 8.3%), 5 11/0, 6 8/0 (the four pairs against U's
+upright imp 1.4 / 6.7 / 1.3 / 5.8%; the card's least drawn length 0.649); BLANK 1 21/0; SIDE2 1 67/0, 2 1/0;
+SIDEE 1 51/0, 2 1/0; no script error. The session's look (the before and after pairs from his landing spot and from
+the east, U's upright imp against the card, the sheet of the twenty eyes about the axis): feet at its wall and head
+into the room from every side, and on its axis an imp leaning, not a sliver. **Not played by Vadim.**
