@@ -67276,3 +67276,52 @@ less `notSavedBeforeTheHeap` and `savedOnceOnly`), 39 14, 40 and 41 0 failed, 2 
 at f97d8b4. On that package, all 0 failed, no script error: LOOP 1 (68 checks), 2 (51), 3 (2), 19 (29), 20 (14);
 MAP30 1 (34), 2 (39), 3 (24), 19, 23 (33), 39 (14), 40, 41, and other-one's 44 and 45 (10). No MAP30 run wrote a
 save; LOOP's only saves are the engine's own as the level is entered again after THE END (modes 1, 2, 19).
+
+## Which time am I in: the time label on the status bar, a trial (task `time-labels`, 2026-12-20; a worker on Opus for Claude on Fable)
+
+**Why.** Levels 21 to 30 move the player between five times, and nothing on screen said which one he stands in.
+Vadim, 2026-12-20: "maybe some more clues about time, we know where is AFTER, NOW, EVE, THEN, BEFORE, player can be
+easily confused ... (after map21 of course, not before)"; to the proposal of a label: "yes, let's try those labels,
+I will see if it looks and works well and then we decide". **A trial: it waits for his play-test**, and he decides
+then whether it stays (STORY.md, "Which time am I in").
+
+**As built.** In MAP22 to MAP30 only (not MAP21, where the player finds out for himself; not 1..20, not 31 on) a
+small label on the status bar names the time the player stands in, counted from his own time, and follows him every
+tic (`AjarThen.TimeOf` on his position). `src/zscript/timelabel.zs`, one table, per level, from then.zs's slot to the
+label (slots, not the story's times: MAP27 keeps AFTER in THEN's slot and the eve in BEFORE's, MAP28 the 13th in
+THEN's and the held 15th in SIDE's):
+
+| level | NOW | THEN slot | BEFORE slot | AFTER | SIDE | no time system |
+|---|---|---|---|---|---|---|
+| MAP22, MAP23 | YOUR OWN TIME | 40 YEARS BACK | | | | |
+| MAP24 | YOUR OWN TIME | 40 YEARS BACK | 50 YEARS BACK | | | |
+| MAP25 | YOUR OWN TIME | 40 YEARS BACK | | 40 YEARS ON | | |
+| MAP26 | | | | | | 40 YEARS ON |
+| MAP27 | (nothing there) | 40 YEARS ON (AFTER) | 30 YEARS ON (the eve) | | | |
+| MAP28 | YOUR OWN TIME | 40 YEARS BACK, THE 13TH | | 40 YEARS ON | 40 YEARS BACK, THE 15TH | |
+| MAP29 | | | | | | 40 YEARS BACK |
+| MAP30 | YOUR OWN TIME | 40 YEARS BACK | 50 YEARS BACK | 40 YEARS ON | | |
+
+A level and slot the table does not know shows nothing (and fails the test). Drawn in SMALLFONT, upper case, grey at
+alpha 0.8 (quieter than the red, gold and white figures), right-aligned at (-112, -16) from the bottom right: left of
+the carried door's icon (x -104..-8), its foot on the line of the health and ammo figures. The keys (top right) and
+the Stray and shutter timers (top centre) are far from it. The game has one HUD (AjarStatusBar draws the same at
+every screenblocks), seen at 10 and 11. **The cvar `ajar_timelabel`** (user, archived, default true) turns it off.
+
+**The take-down line.** The clocked doors' "Now and then, the frame is empty." and the ten-year door's "Then and
+before, ..." (ajar.zs UseFrame) now, in a level the table covers, name the two times the door's leaves hung at, from
+the same table, the one nearer the player's own time first (on a tie the earlier): MAP27 "Thirty years on and forty
+years on, the frame is empty."; MAP24 "Your own time and forty years back", "Forty years back and fifty years back";
+MAP25's machine "Forty years back and forty years on"; MAP28's rig "Forty years back, the 13th and the 15th". The
+labs (BEFORE and the others) keep the old words (beforetest.zs checks them). No other text and no rule of the doors
+changed; then.zs's AjarThen `Off`, `Times`, `HasSide`, `HasAfter`, `TimeOf` are `clearscope` now (the status bar
+reads them), unchanged otherwise.
+
+**The test**, `src/zscript/timelabeltest.zs`, cvar `ajar_timelabeltest` (run with `ajar_autotest 0`, so no level's
+own test runs): mode 1 (`MAP=MAP21 MODE=0 CFG=smoke_TIMELABEL_1.cfg EXTRA="+set ajar_timelabeltest 1"
+tools/smoke.sh <out>`) goes through MAP21 to MAP30, then MAP20 and MAP31; in each, the player is put in every time
+the level has (the roomiest sector of it) and the label is checked against words written in the test apart from the
+table; a time the level has that the test does not name fails; MAP21, MAP20, MAP31 must show nothing; on MAP22 the
+pair words, on MAP27 the ten-year door's take-down line itself. Each level prints `AJARTEST timeLabelDone=<map>
+checks=N failed=M`. Mode 2 (`MAP=MAP22 CFG=smoke_TIMELABEL_2.cfg EXTRA="+set ajar_timelabeltest 2"`) holds each
+time of MAP22, 24, 25, 27, 28, 30 for a picture (a door carried in MAP24, 28, 30) and takes one with the cvar off.
