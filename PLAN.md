@@ -403,6 +403,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   plaque; the measure run with all seven (no answer loses its standing place; no shortest walk through a court
   crosses its desk). For play (Vadim): whether each is found, and whether any is stepped on by accident with a
   shift meant to be kept.
+- **The prologue "you are the far side"** was built 2026-12-20 ("You are the far side: MAP19's prologue, as built",
+  at the end). Owed: his play of it (`MAP=MAP19 ./run.sh` from the worktree `.wt/ajar/far-side-design` until merged,
+  then from main), and with it the three picks (two stops; the hall's company blind to the lodge; BROWN), which
+  stand as the session's until then. Left out: see that section's "What does not work".
 
 ### MAP20 "High Water"
 
@@ -1877,7 +1881,8 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   over to the Doom-room path, `tools/onside_slope.py`, SIDEE: a lab step first; measured in task `side-doom-rooms`).
   The order: MAP22 first, then MAP26. **Waits for his word:** his play of the lab's way back.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
-  **Designed 2026-12-20 and put to him, not answered**: "You are the far side: the design, as put to Vadim", at the
+  **Built 2026-12-20** ("You are the far side: MAP19's prologue, as built", at the end), on his "let's build as you
+  picked and I'll see"; his play of it is owed (MAP19, below). Designed the same day: "You are the far side: the design, as put to Vadim", at the
   end (a prologue of MAP19: a sealed waiting room, the porter's leaf hung first at a glass inspection cell, then at
   an issue booth over the pass hall; modelled, 47 states; nothing of MAP19 moves). What follows is the text of 12-12.
   One level begins inside a door's far side, shut, with no frame and empty hands, and the way opens where a porter
@@ -1968,7 +1973,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    through the game", above. Claude's order, not asked of him: the title's scene and the photograph first (small,
    no play of any map changes); a design of "the other one in the town" to him; the lab of the room on its side;
    the far side once its map is agreed (designed 2026-12-20 as MAP19's prologue and put to him: "You are the far
-   side: the design, as put to Vadim", at the end; waits for his word). No place among 1 to 13 yet. The room on its side: the lab's plan agreed 2026-12-20
+   side: the design, as put to Vadim", at the end; built 2026-12-20 on his "let's build as you picked and I'll
+   see": "You are the far side: MAP19's prologue, as built", at the end; his play owed). No place among 1 to 13 yet. The room on its side: the lab's plan agreed 2026-12-20
    ("Plan is ok, go"), step 1 built the same day ("The side lab, step 1: the box", at the end), step 2 owed. The title's scene: built 2026-12-19 ("The
    title's scene, as built", at the end of this file).
    The photograph: designed 2026-12-19 and put to him ("The photograph at the lodge: the design", at the end);
@@ -68331,7 +68337,7 @@ from the rim, the pairs in and back, T just out of the frame and turned round to
 hole and BLUE agree across the move; what is left in the pairs in (8 to 21%) is the frame's trim, a little brighter in
 T, where BLUE's glow reaches it. Merged with that to judge in play. **Not played by Vadim.**
 
-## You are the far side: the design, as put to Vadim (2026-12-20, Claude on Fable; not answered, nothing built)
+## You are the far side: the design, as put to Vadim (2026-12-20, Claude on Fable; answered, built the same day)
 
 Surprise 6 of 2026-12-12 ("Surprises: the other one in the town ... the far side", above; Owed, "Surprises"). Vadim,
 2026-12-20, to "start the far side's design now": "Yes go as recommended". Two readers and a worker on Opus gathered
@@ -68342,7 +68348,8 @@ of being let in, it comes three levels after MAP16's porter, and its first words
 your steps / and knows nothing about doors.": the prologue is how he came to be issued one.
 
 **What he meets** (about a minute, once):
-1. *The waiting room.* He starts in a room with no way in: a bench, a clock that ticks, a notice VISITORS: WAIT FOR
+1. *The waiting room.* He starts in a room with no way in: a bench, a clock stopped at 11:45 (as every clock of the
+   Institute NOW; the design's "a clock that ticks" mended 2026-12-20, Claude on Fable), a notice VISITORS: WAIT FOR
    THE PORTER, and in one wall the shut face of a door he has never carried, with nothing in his hands. It is the
    picture he knows from every level (the far side of the door he carries shows its shut face), seen from the wrong
    side. USE on the face knocks. Six seconds after the start, or two after a knock, the face opens.
@@ -68351,7 +68358,7 @@ your steps / and knows nothing about doors.": the prologue is how he came to be 
    the hall's company, which does not see him (the session's pick, below). A lamp over the glass goes from red to
    green with a stamp's thud. The cell has no way on; the porter stands behind a staff rail.
 3. *The carry.* The one thing to do is to go back in. When he is well inside (64), the doorway shuts behind him:
-   the porter has taken the leaf down. The clock ticks, some six seconds; the leaf is hung again, and the same
+   the porter has taken the leaf down. Some six seconds of silence; the leaf is hung again (its own sound), and the same
    doorway opens on another place.
 4. *Stop II, issue.* The porter's own frame, in a booth on the other side of the street doors, 48 above the hall.
    Through the doorway he sees the hall from the other side and, to the left, the glass cell he stood in: both
@@ -68413,6 +68420,10 @@ lodge in the lobby stays the secret it is, with no porter in it.
 
 **Waits for his word:** yes or no to the prologue as designed, and the three picks. On his yes: the build in the
 task `far-side-design` (it holds the model), a worker on Opus.
+
+**His answer**, Vadim, 2026-12-20: "Ok, it's difficult to get in text format. let's build as you picked and I'll see".
+So built as designed; the three picks stand as the session's until he has played it ("You are the far side: MAP19's
+prologue, as built", at the end).
 
 ## The room on its side: after his play of the lying frame, the place (2026-12-20; Claude on Fable; the map not chosen)
 
@@ -68567,3 +68578,83 @@ starts").
   by 368) and 235 (176 by 368, 48..176, 64-wide windows): holes toward any wall of 235 and 183's east and west.
 - Underhalls' start room 7: 72 high (turned: 128 by 86, 373 high). The Crusher: besides the hall only the crusher's
   box 115 (open on two sides) and the nook 124 (80 high). Dead Simple: the arena, 1088 square, sky, 120 high.
+
+## You are the far side: MAP19's prologue, as built (task far-side-design, 2026-12-20; a worker on Opus for Claude on Fable)
+
+Built as designed ("You are the far side: the design, as put to Vadim", above), on his "let's build as you picked and
+I'll see"; the round is `tools/puzzle19pro.py`'s, move for move. For his play: `MAP=MAP19 ./run.sh` (from the worktree
+`.wt/ajar/far-side-design` until merged).
+
+**Where it is.**
+- The place: `tools/map_paper.py`, "THE GATE LODGE" (just before the smoke runs' places). Floor 48 (`LZ`), the
+  Institute's walls (`LODGE_LOOK`: CK, light 184). The waiting room `WR` (640..896, -448..-192), sealed, with BROWN's far
+  side (line id 222) in its north wall at x 736..800, the bench (`WR_BENCH`, `WR_BACK`, a body: seat, front, back,
+  64 clear at either end), the clock (Map29Clock, 20570, on the west wall), the notice "VISITORS: WAIT FOR THE PORTER"
+  (a plaque on the east wall). The glass cell: his part `CELL` (640..832, 128..192) with its alcove (640..768, 112..128)
+  and frame I (126, x 672..736, y 112) in its south side, INSPECTION over it; the porter's `LANE` (640..832, 192..240)
+  behind a staff rail (y 192, blockplayers), with the post at I (704, 216) straight ahead of frame I, facing it;
+  glass (blocksight, blocksound, no shot through) on the north (y 240..256, the pass hall's south wall) and east
+  (x 832..848, y 128..192; the lane goes on into the staff room at 192..240). The staff room (848..960, -32..240) with
+  the porter's desk and the staff door's picture (AJ9SD, a picture: nothing behind it); the gap and the strip under
+  the cell (784..848, 0..128), empty since the posts moved, behind the cell's rail at y 128. The booth (960..1280,
+  -32..256), floor 48, open to the hall over a lip (976..1232, y 240..256: blockmonsters, blocksound; the drop 48 one
+  way); frame II (127, x 992..1056, y -32) in its south side, facing north, ISSUE over it; a staff rail on its west
+  (x 960, to y 192) and the porter's `PEN` (960..1048, 192..256, rails at y 192 and x 1048, through the lip) with
+  the post at II (1016, 216) straight ahead of frame II, facing it; he goes round the pen and drops at 1048..1232.
+  The posts were first in the gap (816, 112) and by the booth's west rail (936, 0), out of view of both doorways:
+  moved the same day (the coordinator: "when the doorway opens he has to see at once who hung it"). The player starts in the waiting room at (768, -352) facing the face; the hall's START (896, 352)
+  stays as MapSpot 1985 and is where the smoke runs and measure() begin. MapSpots 1981..1987: the posts at I and II,
+  the desk, the staff door, START, the walk's corners. The knock: BROWN's far side's mouth (line id 1989) is usable
+  and activates the knocker thing (tid 1989).
+- The round: `src/zscript/lodge19.zs`, `AjarLodge` (an event handler of MAP19): `Round` (the stages START, ATI, WORK,
+  TOII, ATII; the look again at the very tic the leaf comes off), `HangIn`/`TakeFrom` (AjarHandler.Hang, Unhang,
+  PlaySet, PlayTake), `Knock`, `PorterDied`, `SendAnother` (30 s), `Land` (the drop: `AjarPassHandler.Begin`,
+  `AjarPaper.Intro`, `LevelLocals.MakeAutoSave`), `SkipPrologue` (the smoke runs' start: the round ended by the same
+  calls, he put on START, `Land`). `AjarGatePorter` (20680; an AjarThief, its pack with the leaf; not in the kills;
+  walks from MapSpot to MapSpot by SetOrigin at 2.5 a tic: the lane, the desk, the pen, about 6 s from I to II),
+  `AjarLodgeLamp` (20681; AJ9P, red then green with the stamp), `AjarLodgeKnocker` (20682).
+- BROWN (22): `ajar.zs` (AjarDoor.BROWN, Colour(), its sprites AJDK/AJNK, the glow and the name), `enemies.zs`
+  (the thief's pack), `ajarmap.py` (BROWN, NAMES), `gfx.py` (`brown_door`: oak, fielded panels, a brass plate VISITORS;
+  its AJDR22/AJTR22/AJTF22), not in DOOR_COLOURS (the plain six other tools go round). `AjarDoor.staff`: nobody but the
+  porter takes it down ("A staff door. Only the porter takes it down.").
+- The pass and the words wait for the drop: `pass.zs` (`AjarPassHandler.WaitForBegin`, `Begin`), `map19.zs`
+  (`AjarPaper.Intro`; no more at tic 105).
+- Pictures: `tools/gfx_lodge.py` (the lamp, the bench, the staff door); `gfx_institute.py` DIGITS has W and ":" (as
+  gfx_cinema's). Sounds: `tools/sfx.py` LODGE (ajar/knock, ajar/stamp).
+- Tests: `src/zscript/lodge19test.zs`, `LodgeTest`: MAP=MAP19 MODE=8 (the model's walk), 9 (the porter killed, the
+  leaf in I, he in the cell), 10 (killed mid-walk), 11 (killed after II), 12 (views for screenshots, no checks).
+  MODE=1..7 (PaperTest) begin past the prologue through `AjarLodge.SkipPrologue`.
+
+**Checks (2026-12-20).**
+- The build: no error; MAP19's measure() the same 203 lines as main's (987 sectors, 70 walk areas, 426 nodes, 20 frames,
+  6 far sides, 633 crossings): the new frames are not in its FRAMES and it walks from START as before.
+- `tools/puzzle19pro.py all`: exit 0; 47 states; the hall in 7 moves of the player and 6 waits.
+- Smoke runs: MAP19 1..7, MAP16 1..3, MAP04 1..3, MAP09 1..4: the same pass lines as main's (MAP19 1..7 120, 93, 88,
+  38, 72, 50, 6; MAP16 3 runs into a 170 s limit on main too; MAP09 4 needs more than 170 s on a loaded machine: 75 of
+  75 with 320). MAP19's totals: 207 monsters, 6 items, 3 secrets, as main's (the porter not counted).
+- The prologue: MODE=8 20 checks, MODE=9 12, MODE=10 9, MODE=11 9, none failed. In 8: knocked at tic 24, hung in I at
+  94 (2 s), the lamp green in the cell, nothing at the doorway, the porter at the hinges well inside, back to the
+  doorway: the leaf left in I; well inside again: off at 296, hung in II at 509 (6.1 s); the hall's company (5) did not
+  wake to his shots' noise in the cell or the room, it woke at 527 with him in the booth; landed at 554 (round the
+  porter's pen), the pass
+  issued at his place, the words, the autosave called; at a run against the lip from the hall he stays below. In 9 the
+  next porter came out of the staff door 1050 tics after, not counted, and took the leaf from I on.
+- `mapcheck.py` MAP19: 0 problems (main: 0). `portalcheck.py` MAP19: the same as main's, and frames 126, 127 and far
+  side 222 clean (also with --shown).
+- `pkgdiff.py` against main's package: maps/MAP19.wad only of the maps (32 sectors added, with the posts moved; the
+  hall's south wall cut for the glass and the lip; the player's start moved); the shared ZScript, mapinfo, sndinfo; new
+  pictures and sounds. The classic package identical.
+- Views under GLES (`+vid_preferbackend 2`, 1280x800, MODE=12): the shut face, through the leaf in I, the hall through
+  the glass with the lamp green, the face shut during the carry, through the leaf in II with the cell to the left, the
+  booth from the hall floor with the leaf and the waiting room through it, INSPECTION and ISSUE over the frames, the
+  notice, the clock and the bench; nothing drawn from behind a frame. The signs over the frames first showed the
+  wall's foot (an upper pegged to the bottom): mended, `own_named` pegs them to the top as `named` does with `over`.
+
+**What does not work, and what differs.**
+- The clock shows 11:45 and is silent: stopped, as every clock of the Institute NOW (first built ticking during the
+  carry; the tick taken out the same day, and the sound with it).
+- The porter glides from spot to spot (its walk is moved, not walked); it is a thief's figure in the staff side's
+  shadow, so it reads as a figure, not a person.
+- Killed, the porter's words: "The porter is down. Another will come before long." (not in the design: without them
+  the 30 s wait reads as a dead end).
+- The autosave is the engine's call; that a file was written is not checked headless.

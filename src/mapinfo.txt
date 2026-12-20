@@ -34,6 +34,9 @@ DoomEdNums
 	20131 = AjarDelayShutter          // ... the night room's shutter, up while a pulse lives, and its lamps
 	20132 = AjarPassDesk              // the pass lab (pass.zs): a pass desk, that puts the double back on the player
 	20133 = AjarPassRegister          // ... and a register, signed by the double
+	20680 = AjarGatePorter            // MAP19's prologue (lodge19.zs): the gate lodge's porter, BROWN on its back
+	20681 = AjarLodgeLamp             // ... the inspection lamp over the cell's glass, red, then green
+	20682 = AjarLodgeKnocker          // ... where his USE on BROWN's shut face goes: a knock
 	20134 = AjarSoundButton           // the sound lab (soundlab.zs): a switch that picks a door sound or a track
 	20135 = AjarQuickShutter          // MAP18's secret (clock.zs): the quick shutter, up at the short lane's quick beats
 	20136 = AjarSteadyShutter         // MAP18's store (clock.zs): the steady shutter, up at the middle lane's steady beats
@@ -425,7 +428,7 @@ map MAP19 "On Paper"
 	nojump
 	nocrouch
 	music = "AJM_LGHT"
-	EventHandlers = "AjarPassHandler", "AjarPaper", "PaperTest"
+	EventHandlers = "AjarPassHandler", "AjarLodge", "AjarPaper", "PaperTest", "LodgeTest"
 }
 
 // Act 2, level 10 (tools/map_highwater.py, src/zscript/map20.zs): the
