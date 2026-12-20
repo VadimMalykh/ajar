@@ -1861,12 +1861,12 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   on box B's wall in SIDE as played. The imp on the wall, which went through walls in his play, mended 2026-12-20: a
   card about its own up axis with the drawn body, walking only its wall, its head leaning away from his eye near its
   axis so that it is never seen edge-on ("The side lab: the imp on its wall", at the end). **Played by Vadim on 2026-12-20: SIDE, SIDE2 and SIDEE "all are
-  working"**; the imp "doesn't look good ... go through walls" (mended the same day, as above: **owed, his play of the
-  mended imp**, `MAP=SIDE ./run.sh`, box B). **The way in, answered by him the same day: A** ("The room on its side:
+  working"**; the imp "doesn't look good ... go through walls" (mended the same day, as above; **the mended imp played
+  by him on 2026-12-20: "Mended imp was ok"**). **The way in, answered by him the same day: A** ("The room on its side:
   the way in, Vadim's question", at the end): the room is met upright first, by its usual door; a frame lies in its
   floor, and whoever drops through it comes out of that same frame standing in the turned room's wall, on his feet.
   Built as a station in SIDE2 ("The side lab: the lying frame, in and back", at the end). **Waits for his word:** his
-  play of that station (`MAP=SIDE2 ./run.sh`) and of the mended imp; the rolled way (it stops him or drops him, "The
+  play of that station (`MAP=SIDE2 ./run.sh`); the rolled way (it stops him or drops him, "The
   side lab, step 2", "What does not work": dropped, or the roll by the fall); then the choice of a map.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Designed 2026-12-20 and put to him, not answered**: "You are the far side: the design, as put to Vadim", at the
@@ -68057,7 +68057,7 @@ Vadim, after playing the three labs (2026-12-20): "I played all 3 labs. They all
 good. It's for some reason go through walls, I need we need to fix that." The design is the session's (the imp whose
 down is -y of T, as told in the brief); built here. No level, no map generator and no editor number changed: only
 `src/zscript/onside.zs` (AjarSideImp), `src/zscript/onsidetest.zs` (MODE 5's fight, MODE 6 new) and
-`tools/smoke_SIDE_6.cfg`. **Not played by Vadim**: `MAP=SIDE ./run.sh`, box B (the second door), after the fall
+`tools/smoke_SIDE_6.cfg`. **Played by Vadim on 2026-12-20: "Mended imp was ok".** To play it: `MAP=SIDE ./run.sh`, box B (the second door), after the fall
 look up and to the east.
 
 **Before** (MODE 6 on main's code: the task's scratch `look/before/`, 15 views from five eyes on box B's T floor while
@@ -68200,7 +68200,7 @@ time labels' code and notes, MAP24's company).** `round.sh` on the packed packag
 upright imp 1.4 / 6.7 / 1.3 / 5.8%; the card's least drawn length 0.649); BLANK 1 21/0; SIDE2 1 67/0, 2 1/0;
 SIDEE 1 51/0, 2 1/0; no script error. The session's look (the before and after pairs from his landing spot and from
 the east, U's upright imp against the card, the sheet of the twenty eyes about the axis): feet at its wall and head
-into the room from every side, and on its axis an imp leaning, not a sliver. **Not played by Vadim.**
+into the room from every side, and on its axis an imp leaning, not a sliver. **Played by Vadim on 2026-12-20: "Mended imp was ok".**
 
 ## The room on its side: the way in, Vadim's question (2026-12-20; Claude on Fable; answered by him: A, built as SIDE2's lying frame)
 
