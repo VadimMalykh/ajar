@@ -50,9 +50,9 @@ TURN_T = 20900              # AjarSideTurn
 # The lying frame (PLAN.md, "The side lab: the lying frame, in and back"): a bare frame lying in U's floor, the way in.
 # He drops into it and is moved by P (the quarter turn that undoes T's: U's -z is T's +y, x kept, its south end at the
 # sill) out of the same frame standing in T's wall (U's floor), and back by P's inverse, after which the move back's span
-# sets him standing on the strip between the hole and the back wall (onside.zs, S6; PLAN.md, "The side lab: the way
-# back by the same frame"). In U: the hole FF (x 104..168, y 378.4..532: 64 by 153.6, its north end 28 from the wall:
-# the strip; T's sill 23.3 up, a step), its jambs down to FFLOOR. The upper
+# sets him standing south of the hole, facing the door (onside.zs, S6; PLAN.md, "The side lab: the way back by the same
+# frame"). In U: the hole FF (x 104..168, y 378.4..532: 64 by 153.6, its north end 28 from the wall: T's sill 23.3 up, a
+# step), its jambs down to FFLOOR. The upper
 # FZM of them are U's own (16, as any frame's recess); at FZM is the move's plane; below it, down to FFLOOR, the jambs
 # are T's recess (FE, 48: 57.6 in T) seen through the frame, and FFLOOR is a visual floor portal (Sector_SetPortal
 # type 0) onto the pit: what lies beyond the frame, T as P has it (the room turned half about x: upside down under its
@@ -66,13 +66,14 @@ DPIT = (0, 3000)            # the pit: built at its place under the hole moved b
 PIT_CONTROL = (3000, -3200)
 PIT_TAGS = 3800
 LID_T = 20903               # AjarSideLid
-# The niche high in the back wall (the side lab's "thing high on the back wall", PLAN.md, "The side lab: the way back by
-# the same frame"): its sill at 80, out of his reach in U; a stimpack stands on it (placed by onside.zs, AjarSide.
-# PlaceShelf, at SHELF in U and turned in T, where it lies at his feet in a tray in T's floor). A niche, not a shelf
-# standing out of the wall: a shelf with room under it is a 3D floor upright, which onside.turned does not turn.
-NICHE = (148, 560, 180, 576)
+# The niche high in the back wall over the bed's head (the side lab's "thing high on the back wall", PLAN.md, "The side
+# lab: the way back by the same frame"): its sill at 80, out of his reach in U; a stimpack stands on it (placed by
+# onside.zs, AjarSide.PlaceShelf, at SHELF in U and turned in T, where it lies in a tray in T's floor, clear of where
+# the drop lands). A niche, not a shelf standing out of the wall: a shelf with room under it is a 3D floor upright,
+# which onside.turned does not turn.
+NICHE = (200, 560, 232, 576)
 NICHE_Z = (80, 108)
-SHELF = (164, 563, 80)
+SHELF = (216, 563, 80)
 
 m = Map()
 
@@ -131,7 +132,7 @@ def hole_into(mm, floor, tag=0):
 
 
 def niche(mm):
-    """The niche in the back wall over the strip (NICHE, its sill NICHE_Z[0]): wood inside, the room's wall below and
+    """The niche in the back wall over the bed's head (NICHE, its sill NICHE_Z[0]): wood inside, the room's wall below and
     above it."""
     mm.sector(rect(*NICHE), floor=NICHE_Z[0], ceil=NICHE_Z[1], light=LIGHT, wall="AJWOOD", ftex="AJWOOD", ctex="AJWOOD",
               side=mh2.ROOM.get("wall", "AJWALL"))

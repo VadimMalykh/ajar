@@ -13,13 +13,13 @@
 //      down (eye, view and speed carried by P out of the standing frame in T's wall; lands unharmed, not stuck); the
 //      rim; runs across and along it (facts); the way back (PLAN.md, "The side lab: the way back by the same frame"):
 //      into the standing frame walking and running, eyes level, 20 up, 20 down, at a slant of 20: P's inverse that tic
-//      exact, then the span (S6) sets him on the strip before the back wall facing it, his keys held through it; 70
-//      tics later still there, not stuck; the round trip twice running; turning on the strip; walking south off it he
-//      drops in again; walked by script round the hole and out of the door; the niche's stimpack out of reach in U,
-//      taken in T and then gone in U; BLUE's way to hall 2 afterwards
+//      exact, then the span (S6) sets him south of the hole facing the door, his keys held through it; 70 tics later
+//      still there, not stuck; turning on the spot; the round trip twice running (north from the rim he drops in
+//      again); walking on south he leaves by the door; the niche's stimpack out of reach in U (from the bed's head),
+//      not taken by the drops into T, walked to and taken in T, then gone in U; BLUE's way to hall 2 afterwards
 //   4  its pictures (tools/smoke_SIDE2_4.cfg): U with the frame in its floor, at the rim, the pairs at the move in and
 //      back (tools/onside_compare.py), T just out of the frame four ways, into the standing frame, U after coming up,
-//      the span (start, middle, end), the strip turned round to the room, up at the niche in U, its stimpack in T
+//      the span (start, middle, end), from the south rim turned round to the hole, up at the niche in U, the tray in T
 // Hall A: the room door x 96..160 at y 288 (its mouth line 150), the room x 0..256, y 304..560; BLUE in the back frame
 // 102 (x 16..80); T at x 2048, y 0. Hall R: y -1400..-1272; the rolled copies' openings at x 704..812 (plain) and
 // 1024..1153.6 (stretched).
@@ -533,6 +533,7 @@ class OnSide2Test : EventHandler
 				Keys();
 				Check(name .. "Once", s.frameIns == insWas + 1 && s.frameBacks == fbWas && landTic > 0, String.Format("ins %d (were %d), backs %d (were %d), landed %d; ", s.frameIns, insWas, s.frameBacks, fbWas, landTic) .. Where(mo));
 				Check(name .. "Unrolled", abs(mo.roll) < 0.01, String.Format("roll %.2f", mo.roll));
+				Check(name .. "StimpackLeft", s.shelfT != null, "the niche's stimpack in T, after the drop");
 				Info(name .. " landed at " .. Where(mo));
 			}
 		}
@@ -567,9 +568,9 @@ class OnSide2Test : EventHandler
 		}
 	}
 	// the way back (S6): from T's floor (x as in U, 60 out from the wall) into the standing frame at angle a, eyes p, the
-	// key held through the span; P's inverse exact on its tic; the span's end on the strip, facing the back wall; then
+	// key held through the span; P's inverse exact on its tic; the span's end south of the hole, facing the door; then
 	// 70 tics standing there, and a step west (not stuck, not dropped)
-	double STRIP_Y() { return t.user_y0 - AjarSide.SPAN_WALL; }
+	double RIM_Y() { return t.user_fy1 - AjarSide.SPAN_RIM; }
 	bool spanSeen, spanEnded, spanXY;
 	int spansWas, insAt;
 	string spanSaid;
@@ -611,9 +612,9 @@ class OnSide2Test : EventHandler
 				double wx = clamp(s.preEye.x - t.user_dx, t.user_fx1 + 16, t.user_fx2 - 16);
 				Check(name .. "KeysDidNotMoveHim", spanXY, spanSaid);
 				Check(name .. "NoMoveInDuringSpan", s.frameIns == insAt, String.Format("ins %d (were %d)", s.frameIns, insAt));
-				Check(name .. "OnTheStrip", abs(mo.pos.x - wx) < 0.01 && abs(mo.pos.y - STRIP_Y()) < 0.01 && abs(mo.pos.z) < 0.01 && t.InU(mo.pos),
-					String.Format("%d tics after the move; want (%.2f,%.2f,0): ", level.maptime - s.frameBackTic, wx, STRIP_Y()) .. Where(mo));
-				Check(name .. "FacingTheWall", abs(Actor.DeltaAngle(mo.angle, AjarSide.SPAN_FACE)) < 0.01 && abs(mo.pitch) < 0.01 && abs(mo.roll) < 0.01
+				Check(name .. "AtTheSouthRim", abs(mo.pos.x - wx) < 0.01 && abs(mo.pos.y - RIM_Y()) < 0.01 && abs(mo.pos.z) < 0.01 && t.InU(mo.pos),
+					String.Format("%d tics after the move; want (%.2f,%.2f,0): ", level.maptime - s.frameBackTic, wx, RIM_Y()) .. Where(mo));
+				Check(name .. "FacingTheDoor", abs(Actor.DeltaAngle(mo.angle, AjarSide.SPAN_FACE)) < 0.01 && abs(mo.pitch) < 0.01 && abs(mo.roll) < 0.01
 					&& abs(mo.player.viewz - mo.ViewHeight) < 0.01, String.Format("viewz %.2f; ", mo.player.viewz) .. Where(mo));
 				Check(name .. "NoHarm", mo.health == 100, Where(mo));
 				Check(name .. "Unfrozen", !(mo.player.cheats & CF_TOTALLYFROZEN) && mo.bNoGravity == mo.Default.bNoGravity, String.Format("cheats %x", mo.player.cheats));
@@ -668,13 +669,13 @@ class OnSide2Test : EventHandler
 		}
 		Stand(mo, name, turn);
 	}
-	// from the strip walking south: he drops into the hole and is moved into T (by the move in, once); then turned to
-	// the standing frame and walked into it: back on the strip
+	// from the south rim, turned round and walking north: he drops into the hole and is moved into T (by the move in,
+	// once); then turned to the standing frame and walked into it: back at the rim
 	void RoundTrip(PlayerPawn mo, string name)
 	{
 		if (At())
 		{
-			mo.angle = 270; mo.pitch = 0;
+			mo.angle = 90; mo.pitch = 0;
 			insWas = s.frameIns; fbWas = s.frameBacks; seen = false; landTic = 0;
 			Keys(WALKKEY);
 			caseTic = tic;
@@ -685,7 +686,7 @@ class OnSide2Test : EventHandler
 			{
 				seen = true;
 				Keys();
-				Check(name .. "DroppedIn", InTFrame(mo) && s.frameBacks == fbWas, String.Format("%d tics after leaving the strip: ", tic - caseTic) .. Where(mo));
+				Check(name .. "DroppedIn", InTFrame(mo) && s.frameBacks == fbWas, String.Format("%d tics after leaving the rim: ", tic - caseTic) .. Where(mo));
 			}
 			if (seen && !landTic && mo.pos.z <= mo.floorz + 0.01 && mo.vel.z == 0) landTic = level.maptime;
 			if (tt == 119)
@@ -704,7 +705,7 @@ class OnSide2Test : EventHandler
 			if (tt == 149) Check(name .. "BackDone", spanEnded, Where(mo));
 		}
 	}
-	// walked by script from the strip round the hole (west of it) to the room's door and out into hall A
+	// from the rim where the span left him, walking on south (steered to the door's middle) out into hall A
 	Vector2 wayPt[5];
 	int wpAt;
 	double lowest;
@@ -712,7 +713,7 @@ class OnSide2Test : EventHandler
 	{
 		if (At())
 		{
-			wayPt[0] = (64, STRIP_Y()); wayPt[1] = (64, 340); wayPt[2] = (128, 340); wayPt[3] = (128, 230); wpAt = 0;
+			wayPt[0] = (128, 320); wayPt[1] = (128, 230); wpAt = 0;
 			insWas = s.frameIns; lowest = 0;
 			Keys(WALKKEY);
 		}
@@ -720,29 +721,29 @@ class OnSide2Test : EventHandler
 		{
 			DoorOpen();
 			lowest = min(lowest, mo.pos.z);
-			if (wpAt < 4)
+			if (wpAt < 2)
 			{
 				Vector2 d = wayPt[wpAt] - mo.pos.xy;
-				if (d.Length() < 10) { wpAt++; if (wpAt < 4) d = wayPt[wpAt] - mo.pos.xy; }
-				if (wpAt < 4) mo.angle = VectorAngle(d.x, d.y);
+				if (d.Length() < 10) { wpAt++; if (wpAt < 2) d = wayPt[wpAt] - mo.pos.xy; }
+				if (wpAt < 2) mo.angle = VectorAngle(d.x, d.y);
 				else { Keys(); mo.vel.xy = (0, 0); }
 			}
 			if (tt == 219)
 			{
 				Keys();
-				Check("walkOutRoundTheHole", wpAt == 4 && mo.pos.y < 288 && mo.pos.y > 160 && s.frameIns == insWas && lowest > -0.01 && mo.health == 100,
-					String.Format("waypoints %d of 4, lowest feet %.2f: ", wpAt, lowest) .. Where(mo));
+				Check("walkOutByTheDoor", wpAt == 2 && mo.pos.y < 288 && mo.pos.y > 160 && s.frameIns == insWas && lowest > -0.01 && mo.health == 100,
+					String.Format("waypoints %d of 2, lowest feet %.2f: ", wpAt, lowest) .. Where(mo));
 			}
 		}
 	}
-	// the niche's stimpack: out of reach in U (under it on the strip, 70 tics, health 50); in T walked over and taken
-	// (health 50); then gone in U
+	// the niche's stimpack: out of reach in U (under it on the bed's head, the highest he stands there, 70 tics, health
+	// 50); in T, left by the drops (FrameIn), walked to and taken (health 50); then gone in U
 	void ShelfU(PlayerPawn mo)
 	{
 		if (At())
 		{
 			s.PlaceShelf(t);
-			Put(mo, (t.user_fx2 - 16, STRIP_Y(), 0), 90);
+			Put(mo, (t.user_shelfx, t.user_y0 - 16, 24), 90);
 			mo.A_SetHealth(50);
 		}
 		if (Seg(70) && tt == 69)
@@ -756,7 +757,8 @@ class OnSide2Test : EventHandler
 	{
 		if (At())
 		{
-			s.PlaceShelf(t);
+			Check("shelfLeftByTheDrops", s.shelfT && s.shelfU, String.Format("ins %d, backs %d", s.frameIns, s.frameBacks));
+			if (!s.shelfT) s.PlaceShelf(t);
 			Info("the stimpack in U " .. V3(s.shelfU.pos) .. ", in T " .. V3(s.shelfT.pos));
 			// (T is 134.4 deep, U's 112 high: the stimpack lies 28 from T's north wall; walked over from the west)
 			Put(mo, (s.shelfT.pos.x - 70, s.shelfT.pos.y, 0), 0);
@@ -801,11 +803,9 @@ class OnSide2Test : EventHandler
 		BackSpan(mo, "backRunEyesDown20", 136, 270, RUNKEY, 20);
 		BackSpan(mo, "backWalkSlant20", 150, 250, WALKKEY, 0, 5);
 		BackSpan(mo, "backRunSlant20", 150, 250, RUNKEY, 0, 5);
-		if (At()) Put(mo, (136, STRIP_Y(), 0), 90);
+		if (At()) Put(mo, (136, RIM_Y(), 0), 270);
 		RoundTrip(mo, "roundTrip1");
 		RoundTrip(mo, "roundTrip2");
-		Stand(mo, "roundTrip2", 5);
-		if (At()) Put(mo, (136, STRIP_Y(), 0), 90);
 		WalkOut(mo);
 		ShelfT(mo);
 		Back(mo, "afterBlueWay", 90);
@@ -856,7 +856,7 @@ class OnSide2Test : EventHandler
 		if (ViewAt(21)) { vn = 21; View(mo, "U after coming up: from the hole at his height, looking north", (136, 470, 8), 90, 0); }
 		if (ViewAt(22)) { vn = 22; View(mo, "U: the pit straight down from over the hole", (136, 455, 41), 90, 89); }
 		// the span (S6) after the move back walking in eyes level (BackPair 17): its first tic, its middle, its end
-		static const string spanSay[] = { "first tic", "middle", "end: standing on the strip, facing the back wall" };
+		static const string spanSay[] = { "first tic", "middle", "end: standing south of the hole, facing the door" };
 		for (int k = 0; k < 3; k++) if (ViewAt(23 + k))
 		{
 			vn = 23 + k;
@@ -867,9 +867,8 @@ class OnSide2Test : EventHandler
 			[e, v] = s.SpanPose(at);
 			View(mo, String.Format("the span back, tic %d of %d (%s)", at, AjarSide.SPAN_TICS, spanSay[k]), e, v.x, v.y, v.z);
 		}
-		double sy = t.user_y0 - AjarSide.SPAN_WALL;
-		if (ViewAt(26)) { vn = 26; View(mo, "U: on the strip, turned round to the room (the hole before him, the door beyond)", (136, sy, 41), 270, 0); }
-		if (ViewAt(27)) { vn = 27; View(mo, "U: on the strip under the niche, looking up at its stimpack", (152, sy, 41), 80, -60); }
+		if (ViewAt(26)) { vn = 26; View(mo, "U: at the south rim, turned round to the hole (the back wall beyond)", (136, RIM_Y(), 41), 90, 15); }
+		if (ViewAt(27)) { vn = 27; View(mo, "U: up at the niche over the bed's head and its stimpack", (176, 440, 41), 72, -22); }
 		if (ViewAt(28))
 		{
 			vn = 28;
