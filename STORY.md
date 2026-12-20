@@ -193,6 +193,14 @@ one BEFORE and leaves the other in the depot) is shown and stays.
 - Built: a pocket of lines before the machine's leaf AFTER stops Doom's own from walking THEN in MAP25.
 - The first history's three regulator clocks are owed (`PLAN.md`, "Owed").
 
+- **To be settled (in `PLAN.md`, "Owed", since 2026-12-20; nothing decided):**
+  - MAP23's stones are to go: the later animals are to come through a thing the Institute built after
+    rig 2. Point 6 changes with it.
+  - How Doom's creatures come to the Earth of AFTER in the first place: MAP27 has Doom's own door, which
+    leads to another place and not to another year, and the story does not yet say that this is the way.
+  - The look of Doom's own doors (they read as medieval).
+  - The bus keeps its number of frames in every level and time (MAP30's has two).
+
 ## Not the story (dropped, so that nobody takes them up again by mistake)
 
 - The ten-year door as a copy of the found time door, or as learned from the colour doors.

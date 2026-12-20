@@ -496,6 +496,16 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP23 "Sleeping Dogs"
 
+- **The stones go; a thing built after rig 2 brings the animals** (Vadim, 2026-12-20; to design, nothing
+  built): "maybe we could figure out the way to get rid of that stones, and use something built after that
+  rig2, that can get more anymals from the future?" Today each run is stocked by a pad of Doom's stone at its
+  end (`AjarStockGate`, `src/zscript/map23.zs:5-11`), which nobody in the story put there; the intake board of
+  2026-12-20 calls it "BY THE STONE". Wanted: the Institute's own device, made after the bench machine (a
+  later rig, or a small fixed door to after in each run), through which a new animal of the run's kind
+  comes when the run is empty. The puzzle's rule stays (no animal can be lost for good); what changes is
+  the thing at the end of the run, its look and its name, the intake board's last lines ("BY THE STONE",
+  "SINCE: BY THE STONES."), and `STORY.md`, point 6. To settle first: what the device is called and how it
+  sits with rig 2 standing set 36 hours back on the 13th to the 15th. **A**: a thing in the level with no cause.
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
   file): the hall doubled, the north passage, the lecture room, the surgery, the bone room, the gallery, the stalls'
   run to y 1920, two secrets. **Played by Vadim, 2026-12-10: "map23 is good"**, with no note on the new fights
@@ -715,6 +725,19 @@ Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling 
 and five doors, the night room behind id's exit door, The Chasm's ledges, the found door in the cave's bay and the
 secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
+- **How Doom comes to Earth AFTER, told** (Vadim, 2026-12-20; to design, nothing built): "in map27 we have
+  special door to the doom own world. So obviously this is how monsters get to the earth AFTER, right? But
+  this part of story is not clear by now." The level has Doom's own door, which leads to another place and
+  not to another year (the study's log, `src/zscript/study27.zs:182-185`: "not another year. Another place.";
+  the plate "FOUR COLUMNS. FOUND ON THE SITE.", `tools/gfx_eve27.py:606`), and nothing says that this is the
+  way Doom's creatures first came to the Earth of AFTER, from where they leak back through the machine
+  (`STORY.md`, points 9 and 10). The session that takes it up has a reader set out what MAP27 shows and says
+  of that door today, then settles how the level tells it (shown, not explained: a few words or pictures),
+  and writes the decided story into `STORY.md`. **A**: the story's first cause, and the player cannot read it.
+- **Doom's own doors look medieval, not Doom's** (Vadim, 2026-12-20, same message: "that doors itself, looks
+  more like something mideval, rather then doom's, right? Maybe we could rethink that later."). A new look for
+  them, as a look board for his choice; with the item above, since what the door is decides how it looks.
+  **B**.
 - **Vadim, 2026-12-18: "secret exit is better, but could we put blue door in some other place at least?"** The
   secret night room's BLUE leans beside its own frame. The model's study (2026-12-18) says where else it can stand:
   never leaning loose; on a rack of its own, going into no frame but its own; as an ordinary 64 door at six places
