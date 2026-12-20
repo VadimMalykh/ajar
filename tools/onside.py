@@ -341,7 +341,10 @@ def turned(dest, src, turn, *, control, tags, name="T", hole=None, closed=None, 
     and each face is baked from its own part (SIDE2's floor frame: T and, behind the frame in T's wall, U as the move
     through it has it). Returns info."""
     look = Look(src)
-    parts = [(look, turn)] + [(Look(s2), t2) for s2, t2 in more]
+    parts = [(look, turn)] + [(Look(m2[0]), m2[1]) for m2 in more]
+    # a part's stamps: (sprite lump, x1, x2, z1, z2, y, mirror): a picture lying flat on the source's wall plane y over
+    # x1..x2, z1..z2 (a leaf hung flat against a wall, which the source does not hold), drawn into that part's flats
+    stamps = [()] + [tuple(m2[2]) if len(m2) > 2 else () for m2 in more]
     for _, t2 in parts[1:]:
         assert t2.c == turn.c and t2.f == turn.f, f"onside {name}: a part not made like the copy's turn"
     boxes = []
@@ -403,7 +406,7 @@ def turned(dest, src, turn, *, control, tags, name="T", hole=None, closed=None, 
         g["pan"] = ((-bx1) % w, by2 % h)
         lk, tn = parts[key[3]]
         JOBS.append((g["name"], "flat", dict(look=lk, turn=tn, box=(bx1, by1, bx2, by2), z=key[0], up=key[1],
-                                              rects=g["rects"])))
+                                              rects=g["rects"], stamps=stamps[key[3]])))
     AX, AY, AZ = (lambda v: turn.A(0, v)), (lambda v: turn.A(1, v)), (lambda v: turn.A(2, v))
     info = dict(name=name, cells=len(cells), planes=len(planes))
     if hole:
@@ -733,6 +736,24 @@ def bake(out):
                     c = px[j * w + (w - 1 - i if mirror else i)]
                     if len(c) < 4 or c[3] > 0:
                         rows[j][i * 4:i * 4 + 4] = bytes((c[0], c[1], c[2], 255))
+        for lump, sx1, sx2, sz1, sz2, sy, smirror in (d.get("stamps") or ()) if kind == "flat" else ():
+            data = out.get(f"sprites/{lump}.png")
+            if data is None:
+                raise SystemExit(f"onside: the stamp {lump} is not made by the build")
+            im = gfx.unpng(data)
+            spx = [tuple(p) for p in im.px]
+            for k, p in enumerate(pts):
+                u = turn.backT(p)
+                if abs(u[1] - sy) > 2 or not (sx1 <= u[0] < sx2 and sz1 <= u[2] < sz2):
+                    continue
+                ci = min(im.w - 1, int((u[0] - sx1) * im.w / (sx2 - sx1)))
+                if smirror:
+                    ci = im.w - 1 - ci
+                cj = min(im.h - 1, int((sz2 - u[2]) * im.h / (sz2 - sz1)))
+                c = spx[cj * im.w + ci]
+                if len(c) < 4 or c[3] > 0:
+                    i, j = k % w, k // w
+                    rows[j][i * 4:i * 4 + 4] = bytes((c[0], c[1], c[2], 255))
         out[f"textures/{name}.png"] = _png(w, h, rows)
     print(f"onside: {len(JOBS)} pictures baked for the turned copies; texels off the faces filled {STATS['off']}, "
           f"at a face's edge filled {STATS['edge']}, holes left MISSING {STATS['holes']}; pictures with no face "

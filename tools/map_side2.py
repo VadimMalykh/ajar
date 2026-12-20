@@ -106,6 +106,19 @@ def hole_into(mm, floor, tag=0):
         i = next(i for i, q in enumerate(mm.polys) if set(q) == set(poly))
         assert mm.sectors[i]["floor"] == 0, f"the lying frame over a sector not of the room's floor: {box}"
         carve(mm, box, [(cut, dict(floor=floor, side="AJTRIM", ftex="AJTRIMF", **({"id": tag} if tag else {})))])
+    # its jambs the frames' trim seen from inside it (a step's face shows the higher side's `side`: here the room's wall)
+    def on_rim(a, b):
+        if a[0] == b[0] and a[0] in (fx1, fx2):
+            return fy1 - 1e-6 <= min(a[1], b[1]) and max(a[1], b[1]) <= fy2 + 1e-6
+        if a[1] == b[1] and a[1] in (fy1, fy2):
+            return fx1 - 1e-6 <= min(a[0], b[0]) and max(a[0], b[0]) <= fx2 + 1e-6
+        return False
+    for poly, sec in zip(mm.polys, mm.sectors):
+        if sec["floor"] != floor:
+            continue
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            if on_rim(a, b):
+                mm.line(a, b, lower="AJTRIM")
 
 
 def furnish(mm):
@@ -196,7 +209,8 @@ FZS = (560 - FF[3]) / K     # the sill in T: the hole's north end's height in T'
 PT = onside.Turn.general(((1, 0, 0), (0, 0, -1), (0, 1, 0)), (TX, TOY - K * FE + K * FZM, FZS - FF[1] / K), k=K, like=turn)
 info = onside.turned(m, composite(hole=-FE), turn, control=CONTROL, tags=3000, name="T-guest", hole=hole,
                      closed=(composite(shut=True, hole=-FE), -16), lid=lid, leaves=[(BLUE, LEAF_SPR[BLUE])], mirror=True,
-                     more=[(composite(hole=FZM), PT)])
+                     more=[(composite(hole=FZM), PT, [(LEAF_SPR[BLUE], lx - TX - 32, lx - TX + 32, 0, ajarmap.DOOR_H,
+                                                       560, True)])])
 assert 3000 + info["controls"] + 2 <= 3200, info["controls"]
 # The pit, P's inverse of T: the room turned half about x, (x, y, z) -> (x, FF[1] + FF[3] - y, FFLOOR - z), moved DPIT
 HT = onside.Turn.general(((1, 0, 0), (0, -1, 0), (0, 0, -1)), (DPIT[0], FF[1] + FF[3] + DPIT[1], FFLOOR), k=1.0)

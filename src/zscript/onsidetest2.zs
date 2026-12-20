@@ -653,6 +653,7 @@ class OnSide2Test : EventHandler
 	void Mode4(PlayerPawn mo)
 	{
 		double zm = t.user_fzm + 0.01;
+		DoorOpen();     // the room's door open, as the copies have it
 		if (ViewAt(0)) { vn = 0; View(mo, "U from the usual door: the frame lying in its floor", (128, 306, 41), 90, 12); }
 		if (ViewAt(1)) { vn = 1; View(mo, "U: at the rim, its south end, looking down into it", (136, t.user_fy1 - 18, 41), 90, 60); }
 		if (ViewAt(2)) { vn = 2; View(mo, "U: at the rim, its west side, looking down into it", (84, 470, 41), 0, 55); }
