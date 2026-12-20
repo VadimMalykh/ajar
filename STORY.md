@@ -118,11 +118,12 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
    - the night of the 13th: the player leaves it on the fitters' stand in the bus depot (MAP28);
    - the 14th: it is found ("FOUND IN THE YARD. NOT OURS.") and hung on the bus, which is the turn (MAP22; in
      MAP29 he watches himself carry it);
-   - the 14th and 15th: it hangs in the machine (MAP21, MAP25);
+   - the 14th's evening: it hangs in the machine (MAP21); the 15th: he hangs it there himself (MAP25);
    - the 15th, 11:45: Experiment 1 runs on it;
    - it is taken out and carried 36 hours back by rig 2 (MAP28), to the depot.
    - Told: "In the morning a door is found here. / You left it." (MAP28, decided 2026-12-20) and the depot's
-     tag. How it comes from the bus to the machine is unsaid.
+     tag. Unsaid, two gaps: how it comes from the bus to the machine on the 14th, and who takes it out of
+     the machine between the 14th's evening and the 15th ("To be settled", below).
 9. **Experiment 1 as it happened.** The player hangs the forty-year door in the machine. It reaches eighty
    years from THEN: AFTER. What lived there came back through it. (Told: "EXPERIMENT 1. In the machine the
    clocked door reaches twice as far: forty years after your own time.")
@@ -185,7 +186,10 @@ one BEFORE and leaves the other in the depot) is shown and stays.
   it is a rule of the puzzle and the level teaches it by play.
 - **Which time am I in:** nothing on screen names the time, and no time door says which way it leads, but
   for MAP30's bus plates. Open on 2026-12-20.
-- The machine starts twice (the 14th's evening in MAP21, the 15th in MAP25). Kept.
+- The machine starts twice (the 14th's evening in MAP21, the 15th in MAP25). Kept until now; Vadim,
+  2026-12-20: MAP21's start "looks exactly like actual experiment next day", and MAP21 is to get another way
+  out. Planned, nothing built or chosen: `PLAN.md`, "Owed", MAP21. Once it is built the machine runs once, on
+  the 15th, and this line and the gap "who takes the forty-year door out of the machine" below change with it.
 - THEN is a named day per level, not a running clock: levels carry no state.
 - The eve shows a lit Institute thirty years after NOW's ruin. Kept.
 - Why RED is not rusted in MAP30: by assertion (Vadim's choice, option C).
@@ -200,6 +204,39 @@ one BEFORE and leaves the other in the depot) is shown and stays.
     leads to another place and not to another year, and the story does not yet say that this is the way.
   - The look of Doom's own doors (they read as medieval).
   - The bus keeps its number of frames in every level and time (MAP30's has two).
+  - **The forty-year door and the people of THEN** (Vadim, 2026-12-20: "it was there all 40 years ... So it
+    means everyone in institute could use it from their own time to get 40 years before THEN, right? Or maybe
+    nobody can do that because of the monsters?"). What the decided rules and the levels as built already
+    give; Claude's reading, not yet his word:
+    - A hung time door is in two frames at once, forty years apart, and not in the years between ("Now and
+      then, the frame is empty."). So it never hung in the machine for forty years: what hangs in the machine
+      NOW in MAP21 is the door that hangs there on the 14th.
+    - THEN has it for a day and a half: from the morning of the 14th (found in the yard) to 11:45 on the
+      15th, when it is taken out of the machine and goes round (point 8). After that no frame of the
+      Institute holds it, THEN or NOW.
+    - In that day and a half it would take anybody of THEN forty years on, into NOW, never forty years before
+      THEN: its own time is NOW, and hung to reach further back it refuses, as it does BEFORE.
+    - Unsaid: whether anybody of THEN went through or looked through, and if not, why not. It hangs on the
+      bus by the player's hand, and "something is coming the other way"; whose hand puts it in the machine
+      is the item below.
+  - **NOW runs day for day with THEN.** It follows from "every time door spans its years exactly" (`PLAN.md`):
+    levels 21 to 24 are the NOW of forty years after the 14th, to the day, and MAP25 the day after. Nothing
+    says it, and it is not decided. With it goes that the player comes in the very two days the door hangs
+    (Vadim, 2026-12-20: "strange coincidence ... but it's probably ok"): to keep unsaid, or to turn into
+    something the levels show.
+  - **How the forty-year door comes from the bus to the machine on the 14th** (point 8; Vadim, 2026-12-20:
+    "maybe we could discuss and implement that part of story later"). Two ways named, nothing chosen: the
+    player carries it himself, as he carried it to the bus; or the field trials' crew takes a door that is
+    "not ours" off their bus and the clock department puts it in the machine. The second gives the Institute
+    a hand in Experiment 1 as it happened, and with it the question why its people did not use the door.
+  - **Who takes the forty-year door out of the machine between the 14th's evening and the 15th** (Vadim,
+    2026-12-20: "14-15th from machine to other frame in institute so then I put it to machine again 15th").
+    MAP21 ends with it hung in the machine; MAP25 starts with it leaning NOW in the start hall, and he hangs
+    it in the machine himself. Nothing chosen. It turns up on NOW's side, where there is nobody but him: if
+    the door only ever moves by his hand, one telling closes this gap and the one above.
+    The levels start with the door in four different places (hung in the machine in MAP21, leaning in the
+    depot in MAP22, leaning NOW in MAP23, MAP24 and MAP25), since levels carry no state: whatever is told
+    has to live with that.
 
 ## Not the story (dropped, so that nobody takes them up again by mistake)
 
