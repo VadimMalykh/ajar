@@ -1871,7 +1871,11 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   "Yes, let's do map22"**; and "May we also build that in one of the Doom's room (map26)?" (looked into, not
   answered in full). **The design, agreed by him the same day** ("The room on its side in MAP22: the design put
   to him", at the end): room 106 THEN, not NOW; the way back by the same frame, the lab first (task `side-way-back`).
-  **Waits for his word:** his play of the lab's way back; the room of Doom's (MAP26) once measured.
+  **The room of Doom's, his word (2026-12-20):** "for map26, yes if we could add Entriway with side-frame, would be
+  great. And it can be map start, so then we go to other maps as they are": **Entryway's first hall with the lying
+  frame as MAP26's start**, then MAP26 as it is (classic package only, as MAP26 is; the lying frame is to be carried
+  over to the Doom-room path, `tools/onside_slope.py`, SIDEE: a lab step first; measured in task `side-doom-rooms`).
+  The order: MAP22 first, then MAP26. **Waits for his word:** his play of the lab's way back.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Designed 2026-12-20 and put to him, not answered**: "You are the far side: the design, as put to Vadim", at the
   end (a prologue of MAP19: a sealed waiting room, the porter's leaf hung first at a glass inspection cell, then at
