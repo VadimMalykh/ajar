@@ -394,6 +394,20 @@ def hang(S, L, D):
         for then in whens:
             pic(a, b, out, then, "card", W("passages", "KW", then), note=f"7, the card ({run})", run=run)
 
+    # 9. where the animals came from (2026-12-20, PLAN.md "MAP23: the day counter, the intake board and the
+    # photograph"): THEN new, NOW the same aged at the same spot. The Institute's day counter in the yard, on its
+    # south wall facing frame 121 (THEN; 101 NOW), and in the isolation run on its north wall (NOW the guard room's),
+    # its left as the player comes in by frame 124; the keepers' intake board beside it; the photograph on the
+    # yard's west wall north of the shelter, ahead of the player on his way from the frame to the house's door
+    for then in BOTH:
+        count = gfx_dogs.DAYS_COUNT[then]
+        pic((576, -256), (448, -256), (0, -1), then, "days", W("yard", "YW", then), note="9, the day counter (yard)",
+            lines=gfx_dogs.DAYS_LINES, count=count, ht=160)
+        pic((304, 1472), (432, 1472), (0, 1), then, "days", W("runs", "RW", then),
+            note="9, the day counter (isolation)", lines=gfx_dogs.DAYS_LINES, count=count, ht=136)
+        pic((480, 1472), (704, 1472), (0, 1), then, "intake", W("runs", "RW", then), note="9, the intake board")
+        pic((0, 480), (0, 352), (-1, 0), then, "photo", W("yard", "YW", then), note="9, the photograph (yard)")
+
     # the yard's own faces (group yard): the front door's face THEN, the gateway's gate is a slot (the hook)
     wallface((288, 528), (352, 528), (0, 1), True, W("yard", "HD", True), 64)
 

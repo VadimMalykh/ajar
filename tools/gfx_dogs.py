@@ -122,7 +122,15 @@ PICTURES = {
     "bigbones": "the bone room's largest case: a baron's skeleton standing (label)",
     "counter": "the visitors' counter's front: panels from its own end (plate: ENQUIRIES on it)",
     "cabinet": "a cabinet's front in the surgery: doors from its own end, glazed above, handles",
+    # where the animals came from (2026-12-20; look 3 paints them, the other looks borrow its painters)
+    "days": "the Institute's day counter, a cabinet front from the floor (lines, count; ht its height)",
+    "intake": "the keepers' intake board in chalk (gfx_dogs3.INTAKE; top)",
+    "photo": "the photograph ROSIE, THE FIRST THROUGH RIG 2, framed (drawn at twice the size: see HIRES)",
 }
+# drawn at twice the size and put together in textures.txt: the photograph (gfx_dogs3.photo_parts: the patches
+# AJDP<look><T|N>H, the wall and the print, and ...O, what lies over the animal; between them Doom's own pink demon,
+# gfx_dogs3.PHOTO_SPRITE, in the print's tones)
+HIRES = ("photo",)
 
 # what each run holds: the name boards' matter (each look shows what it takes the animals for)
 RUNS = {
@@ -137,6 +145,8 @@ RUNS = {
 }
 RULES = ("KEEPERS", "1 NEVER ENTER A RUN", "2 THEY COME TO THE HATCH", "3 SHUT THE GATE BEHIND THEM",
          "4 WHERE YOU LEAVE THEM", "  THEY STAY", "BY ORDER")
+DAYS_LINES = ("SPECIMENS", "CAME THROUGH RIG 2", "DAYS KEPT")     # the Institute's day counter (2026-12-20)
+DAYS_COUNT = {True: "1 096", False: "1 097"}     # NOW: its wheels stopped the day after, with every clock
 WEIGH = ("WEIGH PEN 1", "ONE HEAD 400", "TWO HEAD 800", "THREE HEAD 1200")
 
 SPRITES = {
@@ -324,9 +334,12 @@ def make(out, S):
         key = f"{kind}/{nm}.png"
         assert key not in out, key
         out[key] = data
+    hires = []
     for nm, spec in L.tex.items():
         if spec["kind"] == "wall":
             put("textures", nm, wall_image(mod(spec["look"]), spec).im.png())
+        elif spec["pic"] in HIRES:
+            hires.append(photo_entry(put, nm, spec, mod))
         else:
             b = spec.get("basespec")
             put("textures", nm, picture(mod(spec["look"]), dict(spec, **spec["params"]),
@@ -344,3 +357,27 @@ def make(out, S):
         for then in (True, False):
             im, grab = mod(lk).SPRITES[kind](then)
             put("sprites", f"{SPRITES[kind]['letters']}{frame_of(lk, then)}0", im.png(grab=grab))
+    if hires:
+        old = out.get("textures.txt", b"")
+        old = old if isinstance(old, bytes) else old.encode()
+        out["textures.txt"] = old + ("\n// MAP23's photograph, twice the size (tools/gfx_dogs.py, photo_entry)\n"
+                                     + "".join(hires)).encode()
+
+
+def photo_entry(put, nm, spec, mod):
+    """The photograph `nm`: its two patches put in, its textures.txt entry returned (the wall and the print, Doom's
+    pink demon in the print's tones, what lies over it blended by its alpha)."""
+    import gfx_dogs3
+    b = spec["basespec"]
+    w = wall_image(mod(b["look"]), b, spec["w"], spec["H"], spec["z0"], spec["shift"])
+    base, over, (sx, sy) = gfx_dogs3.photo_parts(w, dict(spec, **spec["params"]), spec["then"])
+    t = "T" if spec["then"] else "N"
+    pb, po = f"AJDP{spec['look']}{t}H", f"AJDP{spec['look']}{t}O"
+    put("patches", pb, base.png())
+    put("patches", po, over.png())
+    sp, x, y, flip = gfx_dogs3.PHOTO_SPRITE
+    lo, hi = gfx_dogs3.photo_tones(spec["then"])
+    return (f'WallTexture "{nm}", {base.w}, {base.h}\n{{\n\tXScale 2.0\n\tYScale 2.0\n\tPatch "{pb}", 0, 0\n'
+            f'\tPatch "{sp}", {sx + x}, {sy + y}\n\t{{\n' + ("\t\tFlipX\n" if flip else "")
+            + f'\t\tTranslation "0:255=%[{lo}]:[{hi}]"\n\t}}\n\tPatch "{po}", 0, 0\n\t{{\n\t\tStyle CopyAlpha\n'
+            f'\t}}\n}}\n')

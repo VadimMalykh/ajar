@@ -24019,6 +24019,8 @@ and what was led away is not there.
   gate of Doom's stone (a teleporter's pad), and when no specimen of the
   run's kind is alive in that run or its pen, another arrives there. It is
   the leak, and it is the rule that nothing can be lost.
+  (2026-12-20: where the first animals came from, before the stones: rig 2, told on the walls THEN; "MAP23: the
+  day counter, the intake board and the photograph", at the end of this file.)
 - *No frame beyond a way that bones make* (the scales' closet, the ledges),
   except the way out. With the clocked door hung beyond such a way and the
   player dropped back, the bones would be gone and the door out of reach.
@@ -67455,3 +67457,60 @@ only).** On the packed package: SIDE 1 67/0, 2 1/0, 3 25/0, 4 1/0, 5 5/0 with th
 21/0. The session's look at the pictures: the tic before and the tic after the move are one picture (the lamp's
 cord apart: the sprite's look), the look down into the floor's frame shows the leaf lying open beside the hole and
 the hall turned in it. **Not played by Vadim**: `MAP=SIDE ./run.sh`.
+
+## MAP23: the day counter, the intake board and the photograph (task `map23-counter`, 2026-12-20; a worker on Opus for Claude on Fable)
+
+**The decision (Vadim with the session, 2026-12-20; STORY.md).** The house THEN keeps Doom's monsters years before
+Experiment 1, and nothing said where they came from: "how they get Doom world before THEN?", and "map23 doesn't look
+like it was all build in couple days to keep doom monsters, right? It's at least couple years how it looks". Decided:
+they came through the Institute's bench machine, rig 2 (MAP28's CALIBRATION room), on which the clock department tried
+the door to after in small, years before Experiment 1; the Institute kept what came through. Then, the same day:
+"maybe we could add to map23 something about that second leak (from THEN to earlier), some words/pictures on the
+walls THEN, and it's explained later". So the house lets the player wonder; the answer is MAP25's card and MAP28's rig.
+No rule, message, monster or clock changed. The Doom gates' note above ("The house is always stocked") points here.
+
+**What was built** (tools/dogs23.py hang, 9; painters in tools/gfx_dogs3.py, looks 1 and 2 borrow them; each THEN
+new and NOW the same aged at the same spot):
+- **The day counter**, the Institute's instrument in the manner of MAP24's record (gfx_look24_4.cabinet_front, MAP21's
+  Lamps and Reels): a cabinet front from the floor, 126 wide: SPECIMENS / CAME THROUGH RIG 2 / the count on drums /
+  DAYS KEPT, two reels and a head behind glass, lamps (none red), keys, louvres. THEN 1 096; NOW 1 097 (stopped the
+  day after, with every clock), the enamel dulled and dusty, chipped, rust run from the cap, green grime from the
+  floor, every lamp dark and one broken, a key gone, the reels' glass cracked; the count still reads. Two of it:
+  the yard's south wall (448..576, -256), 160 high, straight ahead of the player as he steps out of frame 121 (101
+  NOW); the isolation run's north wall (304..432, 1472), 136 high under its 160 ceiling, at his left as he comes in by
+  frame 124 (NOW the guard room's wall, beside the partition).
+- **The intake board**, the keepers' chalk on a slate as the run boards: INTAKE / DAY 1 ROSIE RIG 2 / DAY 9 BRUTUS RIG
+  2 / DAY 40 DUKE RIG 2 / DAY 212 TINY RIG 2 CAME SMALL / DAY 380 PINKY BY THE STONE / SINCE: BY THE STONES. / THERE IS
+  ALWAYS ANOTHER. (in three columns, every line fits at the run boards' size). On the isolation run's north wall
+  beside the counter (480..704, 1472), not the south wall west of the name board: NOW that wall is cut by the
+  antechamber's corridor (96..160) and the partition (256..272), so no twin could hang at the same spot. NOW the chalk
+  is gone but for a trace; RIG 2 (four times) and ALWAYS ANOTHER still read; the slate cracked.
+- **The photograph** ROSIE. / THE FIRST THROUGH / RIG 2. (the caption typed on its mount), framed in black, hung on a
+  wire: rig 2 against a tiled wall (its housing, louvres, both lamps lit, the RIG 2 plate, the frame's glare), two
+  keepers in white coats standing back at the left, one with a catch pole whose noose is round the animal's neck, and
+  the animal: Doom's own pink demon (SARGA2A8) in the print's tones, its hind half still in the frame's glare. On
+  the yard's west wall north of the shelter (0, 352..480), ahead of the player on his way from the frame to the
+  house's door (the north wall's free pieces by frame 121 were under 96 wide). Drawn at twice the size as MAP11's
+  photograph and put together in textures.txt (gfx_dogs.HIRES, photo_entry): the patch AJDP3TH/NH (the wall, the frame,
+  the print, the caption), the sprite by a desaturated translation into the print's brown-black to cream, the patch
+  AJDP3TO/NO over it by `Style CopyAlpha` (the pole and noose, the glare's veil, THEN a glint, NOW dust and the cracks).
+  NOW faded and yellowed, foxed, the mount stained, the frame chipped, the glass cracked from a blow; the rig and the
+  animal still to be made out.
+- Test only: map23.zs `MODE=11` (tools/smoke_MAP23_11.cfg), 13 views of the three THEN and NOW from the frame the
+  player arrives by and close; it takes the guards out of the NOW pictures (they stand before the intake board).
+
+**Checks** (a build of 815e854 into the task's scratch, no error; all on that package): `puzzle23.py` its 62 lines,
+"can be lost for good: nothing" (the file untouched); the build's MAP23 model "solvable in 11 door actions, 212506
+states, 0 stuck"; `mapcheck map_sleepingdogs` 384 sectors, 323 things, 126 monsters, 4 secret sectors, 0 problems
+(the same as main's); thingcheck 0 problems; itemcheck its three OUT OF REACH on the stalls' ledge as before.
+`MAP=MAP23`: MODE 1 63 checks, 0 failed; 2 52/0; 3 done (0/0); 6 27/0; 10 26/0; 40 10/0; 4, 7, 9 views done; 5 the
+tour's 70 views; 8 its ten fights logged; 11 views done, also with `+vid_preferbackend 2` (GLES); no script error
+in any. Under the day's load (20 to 26) MODE 1 and 3 need more than smoke.sh's 170 s (`TIMEOUT=900`). The photograph's
+textures.txt entry works in the engine: the sprite found as a patch, its translation and `CopyAlpha` as meant (the
+pictures). pkgdiff against main's package: besides MAP23's wad, `zscript/map23.zs`, MAP23's look pictures (the new
+ones, and the NOW pictures after them numbered on), the two photograph patches each time and textures.txt, only
+what main has merged since this task began (the side lab's files, `zscript.zs`, `zscript/ajar.zs`).
+
+**Open.** The intake board says "BY THE STONE" and "SINCE: BY THE STONES."; PLAN.md's Owed (merged while this was
+built) has MAP23's stones to be replaced by a thing the Institute built after rig 2: when they are, these two lines
+change with them (`gfx_dogs3.INTAKE`).
