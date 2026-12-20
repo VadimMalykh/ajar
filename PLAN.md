@@ -436,6 +436,45 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   **Built 2026-12-10**: "MAP21: the lobby and the gallery THEN as designed (built 2026-12-10)", at the end (the
   board of honour has its own wall THEN, the south wall east of the street doors). **Seen by Vadim in play,
   2026-12-10:** all four (the cage, the key board with key 1, the evening doors, the board of honour); no note.
+- **A way out that does not start the machine** (Vadim, 2026-12-20; **planned only, nothing built, A or B not
+  chosen**): "In map21 to open exit door we actually launch machine, which looks exactly like actual experiment
+  next day (map25). I think we need to come out with different exit idea for this level, it looks strange that
+  we launch machine here just to open exit door." And, of the plan below: "It's just to add to plan, not
+  implement right now."
+  - *Today*: THEN, keys 1 and 2 turn at the machine's desk (`AjarLongRunDesk`, `src/zscript/map21.zs`); with the
+    clocked door hung in 101 the machine starts (the hall's light 176 to 240, `weapons/bfgf`, "The machine starts
+    on the door it was found with.") and holds the north shutter up (`post21.north_shutter`); behind it the
+    night room, GREEN hung in HOME is the way out (`puzzle21.built_exit`: the walk hallT to nightT needs "12"
+    and the clocked door hung in 101). MAP25 has the same hall, the same two keys at the desk, the same light
+    and sound (`AjarLedger`, `src/zscript/ledger25.zs`). The run card of `story-experiment` (Experiment 1
+    booked for door No. 1, tomorrow) speaks against a start on the 14th too.
+  - **A (Claude's recommendation): the keys lock up, they start nothing.** The hall's notice already says
+    "EXPERIMENT 1 TOMORROW ... LOCK UP", and key 1 is the porter's key from his board. The brass shutter becomes
+    the duty room's night door, with a two-lock key box beside it (a body, not a picture) and a plate ("DUTY
+    ROOM / NIGHT KEYS 1 AND 2"): both keys turned there, the shutter goes up and stays up, with a shutter's
+    sound and nothing else. The machine stays dark all level, the door only hangs in it; the desk THEN is
+    sealed, USE: "Locked off for the night. Experiment 1 is tomorrow." MAP25 is then the only time the machine
+    runs, and "The machine starts twice" leaves `STORY.md`. The puzzle keeps its shape: GREEN comes into the
+    hall THEN only through 101, so the vestibule, BLUE and the hall's fight stay needed. "Take the door out and
+    the shutter comes down" goes.
+    To build: the solver first (the shutter by the keys alone, set from the hall's side and never undone, the
+    build and the model agreeing on that; a way out, no stuck state, nothing lost, every cause and the
+    vestibule still needed); then one worker (key box and plate in `post21.py`, the sealed desk, `map21.zs`
+    without the start, the autotest `outByTheWayOut`, which reads `desk.running`); the same key box in MAP25's
+    hall, which shares `post21`, its locks under a shut lid there, since MAP25's player holds keys 1 and 2 for
+    the desk; a full build with MAP21's proof, smoke tests of MAP21 and MAP25; `STORY.md` in the same task.
+  - **B: the way out as a fourth long cause.** THEN the two keys lock the fire shutter down for the night; NOW
+    the room behind it was kept from Doom for forty years ("The shutter has been down for forty years."), and
+    the way out is built there, NOW. It is the level's own rule and shows "what a door shut THEN keeps out NOW"
+    (`STORY.md`, point 10) for the first time. Much dearer: the night room moves to NOW, the solver gets a
+    fourth cause, the hall's big fight no longer comes out of that wall, and how the shutter opens NOW is not
+    found yet. A design round with the solver before anything else.
+  - *Dropped*: out by the staff's way (turnstile, pass office, the pocket's night grille): GREEN would reach it
+    through the pocket, the hall NOW would not be needed, and BLUE and the beam fall out of the puzzle. A dry
+    run or lamp test: still the machine starting.
+  - *Waits for his word*: A or B; the wording of the plate and the two lines; whether he must leave with the
+    clocked door in hand (the shutter no longer needs it hung; it would answer the second gap of MAP22's item
+    below, "who took it out of the machine": he did. Left out unless he says so).
 
 ### MAP22 "Day Return"
 
