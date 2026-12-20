@@ -164,6 +164,7 @@ MOUTH, HOIST, VALVE = 11, 12, 13            # the causes' tids: the history foll
 # NOW the level's script sets, for the cacodemon's ambush); the belt THEN; the heap NOW (follows 123, gated by the
 # belt, colour GREEN); the string line BEFORE
 ALCOVE, BELT_RUN, HEAP, LINE = 14, 15, 16, 17
+COMPANY = 18                                # THEN: set when he first stands THEN (map24.zs), for the hall's first company
 HEAP_TAG, LINE_TAG = 2403, 2404             # the heap's sectors NOW (in the cistern and in the sump); the partitions
 BELT_T = ajarmap.BELT_TAG + 24              # the belt THEN (and 123's recess and the grate before it)
 BRASS_LINE = 2490                           # the brass door's mouth behind the plug (the tests)
@@ -849,10 +850,14 @@ items("strongroom", (1792, -300, ajarmap.KEY_T["1"]), (1700, -200, 2004), (1900,
 # --- the gallery NOW: a secret (the rocket launcher); two revenants keep it
 items("gallery", (2496, 640, 2003), (2496, 560, 2046), (2368, 640, 2046), (2496, 440, 2019))
 put("gallery", (2320, 528, 2544, 688), REVENANT, 2, 270)
-# --- THEN: a few at the start in the hall; more come into it when the valve is opened; the store's chaingun
+# --- THEN: a few in the hall once he first stands THEN; more come into it when the valve is opened; the store's chaingun.
+# The first company (task map24-company, 2026-12-20; STORY.md, "Monsters THEN, the rule"): placed here as monsters, so
+# that their spots and their turns in the thinning are as they were, and made ambushers on the cause COMPANY below
+_company = len(m.things)
 put("hall then", HALL_IN, ZOMBIE, 4, 180, when=THEN)
 put("hall then", HALL_IN, SERGEANT, 3, 180, when=THEN)
 put("hall then", (2192, 16, 2416, 368), IMP, 2, 180, when=THEN)
+COMPANY_THINGS = range(_company, len(m.things))
 items("hall then", (1100, 64, 2049), (1500, 320, 2048), (700, 64, 2012), (1980, 200, 2049), when=THEN)
 _valve = VALVE * 16 + 1
 ambush("hall then", HALL_IN, ajarthen.AMBUSH_CAUSE, IMP, 4, angle=90, after=1, arg=_valve, when=THEN)
@@ -903,6 +908,24 @@ m.thing(CAMERA[0], CAMERA[1] + 2 * OFF[1], CAMERA_T,
         angle=int(round(math.degrees(math.atan2(-512 - CAMERA[1], 1792 - CAMERA[0])) % 360)))
 for _then in (0, 1):
     m.thing(1, 320 + _then * OFF[1], PHOTO_T, angle=0, height=18, args=(1 - _then,))      # (args[0] 1: NOW's, marked)
+
+# The hall's first company THEN (task map24-company, 2026-12-20): THEN has no monsters but the kept animals and those
+# that come once a door has joined the times (STORY.md, "Monsters THEN, the rule"). The nine placed above become
+# ambushers (cause 63, AjarHandler.AmbushTick) on the cause COMPANY, which map24.zs sets the first tic he stands THEN;
+# they come where they stood, facing as they faced, about a second after (the ambush's own 20..45 tics). Not cause 64:
+# the ten-year door joins THEN and BEFORE from the start (PLAN.md). Every thing keeps the difficulties it had: the nine
+# their own turns among the placed monsters, and the monsters of their kinds placed after them theirs, as fixed
+# difficulties (an ambusher is no longer in the count of its kind)
+_was = m._skills()
+for _i in COMPANY_THINGS:
+    _t = m.things[_i]
+    m.things[_i] = dict(x=_t["x"], y=_t["y"], type=ajarmap.AMBUSH_T, angle=_t["angle"],
+                        args=(ajarthen.AMBUSH_CAUSE, _t["type"], 0, 0, COMPANY * 16 + 1), skill=_was[_i])
+for _i in range(COMPANY_THINGS.stop, len(m.things)):
+    if m.things[_i]["type"] in (ZOMBIE, SERGEANT, IMP) and "skill" not in m.things[_i]:
+        m.things[_i]["skill"] = _was[_i]
+assert m._skills() == _was
+t.cause(1344, 200, COMPANY, 2)                                          # (THEN, in the hall: no sectors, no lever)
 
 SKILLS = m._skills()
 BUDGET = {}

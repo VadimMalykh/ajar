@@ -57,6 +57,8 @@ version "4.10"
 #include "zscript/yardtest.zs"
 #include "zscript/map33.zs"
 #include "zscript/then.zs"
+#include "zscript/timelabel.zs"          // the time label on the status bar, MAP22 to MAP30 (a trial, 2026-12-20)
+#include "zscript/timelabeltest.zs"      // ... its test (ajar_timelabeltest; tools/smoke_TIMELABEL_1.cfg)
 #include "zscript/thentest.zs"
 #include "zscript/thenmap.zs"
 #include "zscript/doorcaco.zs"

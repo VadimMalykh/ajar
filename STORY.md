@@ -181,11 +181,17 @@ one BEFORE and leaves the other in the depot) is shown and stays.
 
 - **Monsters THEN, the rule** (decided 2026-12-20): THEN has no monsters but the Institute's kept animals
   (point 6) and those that come once a door has joined the times, as MAP21's do. MAP24's first company in
-  the hall still stands there from the start: it is to come that way too (owed, `PLAN.md`).
+  the hall comes that way too (built 2026-12-20): about a second after he first stands THEN.
 - Why the 15th stands still while the forty-year door hangs in the big machine (MAP28): unsaid on purpose;
   it is a rule of the puzzle and the level teaches it by play.
-- **Which time am I in:** nothing on screen names the time, and no time door says which way it leads, but
-  for MAP30's bus plates. Open on 2026-12-20.
+- **Which time am I in:** decided 2026-12-20 (Vadim played the trial: "they look good"). In MAP22 to MAP30 (not
+  MAP21, where the player finds out for himself) a small grey label on the status bar, left of the carried door's
+  icon, names the time he stands in, counted from his own time: "YOUR OWN TIME", "40 YEARS BACK" (THEN), "50
+  YEARS BACK" (BEFORE), "30 YEARS ON" (the eve), "40 YEARS ON" (AFTER); in MAP28 "40 YEARS BACK, THE 13TH" and
+  "..., THE 15TH". It follows him every tic; the cvar `ajar_timelabel` turns it off. The clocked doors'
+  take-down line names its two times in the same words there ("Thirty years on and forty years on, the frame is
+  empty." in MAP27). No time door says which way it leads, but for MAP30's bus plates. MAP34 has none
+  and gets none (Vadim, 2026-12-20). (`PLAN.md`, "Which time am I in: the time label on the status bar, a trial".)
 - The machine starts twice (the 14th's evening in MAP21, the 15th in MAP25). Kept until now; Vadim,
   2026-12-20: MAP21's start "looks exactly like actual experiment next day", and MAP21 is to get another way
   out. Planned, nothing built or chosen: `PLAN.md`, "Owed", MAP21. Once it is built the machine runs once, on
