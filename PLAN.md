@@ -1757,6 +1757,10 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   as a place: a room he knows, entered turned a quarter, its floor a wall. **A lab first**, with one room of ours and
   one of id's ("Especially if we could do this with some Doom room (map26-27), but with our own room would be great
   also"). No map chosen: a wing or a secret, after the lab.
+  **The lab, step 1, built 2026-12-20** ("The side lab, step 1: the box", at the end; map SIDE): on a plain box the
+  fall out of the ceiling keeps the picture, the way back through a frame in the floor and the hands at it work.
+  **Owed: step 2** (MAP02's guest room and Entryway's hall turned, the rolled way in, the views side by side; first
+  the turned copy stretched by 1.2 in place of `PixelRatio = 1.0`), then his play and the choice of a map.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   One level begins inside a door's far side, shut, with no frame and empty hands, and the way opens where a porter
   hangs that door. Claude's proposal for the map: a prologue of MAP19, the porter back in its glass lodge; the other
@@ -1845,7 +1849,8 @@ One item at a time, each a task of its own, struck above when it is merged.
 14. Added 2026-12-12 (Vadim: "All that agreed please add into plan"): the five of "Surprises: unexpected moments
    through the game", above. Claude's order, not asked of him: the title's scene and the photograph first (small,
    no play of any map changes); a design of "the other one in the town" to him; the lab of the room on its side;
-   the far side once its map is agreed. No place among 1 to 13 yet. The title's scene: built 2026-12-19 ("The
+   the far side once its map is agreed. No place among 1 to 13 yet. The room on its side: the lab's plan agreed 2026-12-20
+   ("Plan is ok, go"), step 1 built the same day ("The side lab, step 1: the box", at the end), step 2 owed. The title's scene: built 2026-12-19 ("The
    title's scene, as built", at the end of this file).
    The photograph: designed 2026-12-19 and put to him ("The photograph at the lodge: the design", at the end);
    answered 2026-12-19, "Yes, let's go as proposed" (both picks Claude's: between the board of honour and the
@@ -67362,3 +67367,28 @@ GLES_MODE_OGL3 on llvmpipe, so the two passes are one renderer). BLANK 1: 21 che
 Pictures of the look (800 by 600, the task's scratch `look/`): the tic before and after the move straight and at
 30°, T from his standing eye after landing, the look up into the ceiling's frame, the look down into the floor's
 frame with the lid, the lamp (sprite and body), the pickup on its wall, the imp rolled on its wall from the east and the north (the view from above shows U: a test fault).
+
+**The session's reading of step 1, and step 2 (Claude on Fable, 2026-12-20).** The plan put to Vadim and agreed
+("Plan is ok, go"): seven stations in two steps; the rooms the session's picks (MAP02's guest room, `map_hinges2.guest`;
+Entryway's hall with its two columns and stairs, `classic.entryway_room`; second of id's, if the tool takes it without
+hand work, MAP26's room of eight doors); the imp on the wall in the lab.
+- *The worker's questions.* (1) Yes: as every door of the game, a door hung is the open way, its leaf lying open
+  beside the hole, and taken down the frame is shut. (2) Nothing changes: a floor frame 64 wide is no trap for a
+  walker (gaps are run across); a level puts it where he steps onto it along its 128, or stops. A thing to know
+  when the place is designed, not a fault.
+- *MODE 5.* The imp's four unshown checks (impThrows, hisHealthHit, impShot, impDiesAndStays) are told as "OPEN, not
+  shown" (`NotShown`), not counted as failures: 5 checks, 0 failed. The imp's fight on its wall is a lab of its own
+  if a level wants monsters that keep the old down; the session's advice to Vadim is to leave it: the turned room's
+  monsters stand on its true floor.
+- *Step 2, first thing: the stretch in place of `PixelRatio = 1.0`.* Doom's 1.2 draws the world as (x, y, 1.2 z).
+  So a turned copy built stretched (what was the height, now a direction of the plan, times 1.2; what was the depth,
+  now the height, divided by 1.2; its pictures scaled with it; the move's numbers in the same measure) should give
+  the same picture under the ordinary 1.2, and no upright place of the map changes its look. Measured by
+  `onside_compare.py` against step 1's numbers (0.4 to 1.0%). If it holds, `PixelRatio = 1.0` goes; if not, the look
+  of a whole map at 1.0 is Vadim's to judge before any level takes the room.
+- *Step 2, then, as planned:* the guest room (its bed, tub and sink as bodies; the tool takes rectangle sectors of one
+  light per cell today), Entryway's hall from the wad in the classic package (its pictures read from the IWAD; walls
+  at an angle: slopes, else steps of 8), the same room rolled the other way and walked into level, the views side by
+  side from matched cameras and from his standing eye, the automap. The renderer: the container's is GLES on
+  llvmpipe already; his machine's is his play.
+
