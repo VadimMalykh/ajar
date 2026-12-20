@@ -11,8 +11,8 @@
 //             waiting room (64 from the doorway), it starts taking the leaf down:
 //   ST_WORK   35 tics at the hinges; at the very tic the leaf comes off it looks again: well inside, the leaf comes off
 //             (ST_TOII), else it is left hanging and the porter waits again (ST_ATI)
-//   ST_TOII   the walk along the staff side with the leaf on its back, a stop at its desk; the clock in the waiting room
-//             is heard ticking; at frame II, 35 tics at the hinges and the leaf is hung there
+//   ST_TOII   the walk along the staff side with the leaf on its back, a stop at its desk; silent in the waiting room
+//             (the face shut) until the leaf is hung in II with its own sound, after 35 tics at its post
 //   ST_ATII   the leaf in II, the porter's own frame, for good; the porter at its post beside it.
 // The porter killed: with the leaf on its back, the leaf is hung in II (MAP16's rule, AjarThief.A_ThiefDrop); another comes
 // out of the staff door 30 s later, of the same class, and goes on with the round where it stood (the leaf in I: to I's
@@ -49,7 +49,7 @@ class AjarLodge : EventHandler
 	const AFTER_KNOCK = 70;     // ... or 2 s after the first knock
 	const WORK = 35;            // at the hinges (as AjarThief's Work)
 	const STAMP = 50;           // the stop at the desk on the walk
-	const STEP = 3.0;           // the porter's walk, units a tic: the walk is about 6 s (PLAN.md: aim at 5 to 8)
+	const STEP = 2.5;           // the porter's walk, units a tic: the walk is about 6 s (PLAN.md: aim at 5 to 8)
 	const COMES_AFTER = 1050;        // another porter, 30 s after one is killed (AjarThiefReturn.DELAY)
 
 	enum EStage { ST_START, ST_ATI, ST_WORK, ST_TOII, ST_ATII }
@@ -96,8 +96,8 @@ class AjarLodge : EventHandler
 		lamp = AjarLodgeLamp(ThinkerIterator.Create("AjarLodgeLamp").Next());
 		clock = Actor(ThinkerIterator.Create("Map29Clock").Next());
 		let c = Map29Clock(clock);
-		if (c) c.Show(48);          // 11.45 (Map29.MinuteOf(48)): the Institute's clocks stopped at that minute; this one
-		                            // still ticks (PLAN.md, "Every stopped clock at 11:45")
+		if (c) c.Show(48);          // 11.45 (Map29.MinuteOf(48)): stopped, as every clock of the Institute NOW (PLAN.md,
+		                            // "Every stopped clock at 11:45"); it does not tick
 	}
 
 	override void WorldTick()
@@ -116,8 +116,6 @@ class AjarLodge : EventHandler
 		if (!landed && OnHallFloor(mo)) Land(mo);
 		if (!PorterAlive() && returnAt && t >= returnAt && (t - returnAt) % 35 == 0) SendAnother();
 		Round(mo, t);
-		// the clock in the waiting room ticks while the porter carries the leaf
-		if (clock && stage == ST_TOII && PorterAlive() && (t - offAt) % 35 == 0) clock.A_StartSound("ajar/tick", CHAN_AUTO, 0, 1.0, ATTN_NORM);
 	}
 
 	// --- the round (tools/puzzle19pro.py, Round.world) ---------------------------------------------------------------
@@ -156,7 +154,7 @@ class AjarLodge : EventHandler
 				offAt = t;
 				workT = 0;
 				stage = ST_TOII;
-				porter.Route(6, 7, 2, 7, 3);
+				porter.Route(6, 2, 3);          // the lane's end, the desk, the pen
 			}
 			else
 			{
@@ -183,8 +181,8 @@ class AjarLodge : EventHandler
 	void RouteTo(int k)
 	{
 		// from wherever it stands (the staff door, the strip) by the walk's corners
-		if (k == 1) porter.Route(7, 6, 1);
-		else porter.Route(3);
+		// (from the staff door: the staff room's west side, the lane's end; then the lane, or the pen)
+		porter.Route(7, 6, k);
 		workT = 0;
 	}
 
@@ -360,7 +358,6 @@ class AjarGatePorter : AjarThief
 	void Work(Actor at)
 	{
 		Face(at);
-		A_StartSound("misc/chat2", CHAN_BODY);
 		SetStateLabel("Work");
 	}
 

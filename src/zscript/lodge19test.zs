@@ -164,7 +164,7 @@ class LodgeTest : EventHandler
 	void IntoTheCell(Actor mo, string name)
 	{
 		if (Op() && WalkTo(mo, 768, -240)) Next();
-		if (Op() && Go(mo, 90, l.InCell(mo) && mo.pos.y >= 176)) Next();
+		if (Op() && Go(mo, 90, l.InCell(mo) && mo.pos.y >= 160)) Next();
 		if (Op())
 		{
 			Check(name, l.InCell(mo) && mo.pos.z == 48 && l.been && l.lamp.green, String.Format("player %s; %s", P(mo.pos), Status()));
@@ -179,10 +179,12 @@ class LodgeTest : EventHandler
 		if (Op() && Go(mo, 270, l.InRoom(mo) && mo.pos.y <= y)) Next();
 	}
 
-	// Out of the face into the booth (the leaf in II) and down into the pass hall.
+	// Out of the face into the booth (the leaf in II), round the porter's pen and down into the pass hall.
 	void Down(Actor mo, string name)
 	{
 		if (Op() && WalkTo(mo, 768, -240)) Next();
+		if (Op() && Go(mo, 90, mo.pos.x > 960 && mo.pos.y > 16, 120)) Next();
+		if (Op() && WalkTo(mo, 1120, 120)) Next();
 		if (Op() && Go(mo, 90, l.landed && mo.pos.z == 0 && mo.pos.y > 300, 250)) Next();
 		if (Op())
 		{
@@ -372,19 +374,21 @@ class LodgeTest : EventHandler
 		// a: at the start, the shut face (the porter waits: FIRST_HANG put off)
 		if (t < 100) { l.knockAt = -1; if (t == 40) Pose(mo, 768, -330, 90, 0); }
 		if (t == 100) { l.HangIn(AjarLodge.FRAME_I); l.stage = AjarLodge.ST_ATI; Pose(mo, 768, -300, 90, 0); }      // b
-		if (t == 160) Pose(mo, 736, 136, 90, -8);                                                                   // c
+		if (t == 160) Pose(mo, 704, 120, 90, 0);                                                                    // c: in the cell, the porter
 		if (t == 220) Pose(mo, 676, 150, 60, -4);                                                                   // c2: the hall through the glass
-		if (t == 280) { l.TakeFrom(AjarLodge.FRAME_I); l.offAt = t; l.stage = AjarLodge.ST_TOII; l.porter.Route(6, 7, 2, 7, 3); Pose(mo, 768, -300, 90, 0); }   // d
+		if (t == 280) { l.TakeFrom(AjarLodge.FRAME_I); l.offAt = t; l.stage = AjarLodge.ST_TOII; l.workT = 0; l.porter.Route(6, 2, 3); Pose(mo, 768, -300, 90, 0); }   // d
 		if (t == 340) Pose(mo, 768, -250, 90, 0);                                                                   // d2: the shut face close
-		if (t == 400) { if (!l.LeafIn(AjarLodge.FRAME_II)) l.SkipPrologue(mo); Pose(mo, 768, -300, 90, 0); }       // e
-		if (t == 460) Pose(mo, 792, -212, 128, 0);                                                                  // e2: close, the cell to the left
-		if (t == 520) Pose(mo, 1024, 420, 270, -6, 0);                                                              // f
-		if (t == 580) Pose(mo, 704, 224, 270, -14);                                                                 // i: in the cell, INSPECTION over I
-		if (t == 640) Pose(mo, 1024, 120, 270, -14);                                                                // h: in the booth, ISSUE over II
-		if (t == 700) Pose(mo, 920, 120, 160, 0);                                                                   // h2: the staff side, the cell
-		if (t == 760) Pose(mo, 700, -330, 0, -4);                                                                   // j: the notice
-		if (t == 820) Pose(mo, 850, -260, 215, 0);                                                                  // k: the clock, the bench
-		if (t == 880) Console.Printf("AJARTEST lodgeDone=1 checks=0 failed=0 (views)");
+		if (t == 400) Pose(mo, 720, 150, 20, 0);                                                                    // d3: (from the cell) the porter at its desk
+		if (t == 460) Pose(mo, 720, 160, 8, 0);                                                                     // d4: ... on its way to the pen
+		if (t == 520) { if (!l.LeafIn(AjarLodge.FRAME_II)) l.SkipPrologue(mo); Pose(mo, 768, -300, 90, 0); }       // e
+		if (t == 580) Pose(mo, 792, -212, 128, 0);                                                                  // e2: close, the cell to the left
+		if (t == 640) Pose(mo, 1024, 420, 270, -6, 0);                                                              // f
+		if (t == 700) Pose(mo, 704, 170, 270, -14);                                                                 // i: in the cell, INSPECTION over I
+		if (t == 760) Pose(mo, 1100, 120, 250, -10);                                                                // h: in the booth, ISSUE over II
+		if (t == 820) Pose(mo, 920, 120, 160, 0);                                                                   // h2: the staff side, the cell
+		if (t == 880) Pose(mo, 700, -330, 0, -4);                                                                   // j: the notice
+		if (t == 940) Pose(mo, 850, -260, 215, 0);                                                                  // k: the clock, the bench
+		if (t == 1000) Console.Printf("AJARTEST lodgeDone=1 checks=0 failed=0 (views)");
 	}
 
 	void ReturnsToII(Actor mo)

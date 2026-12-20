@@ -37,7 +37,7 @@ make_all() gives build.py:
     sounds/ajwind.wav, sounds/ajhum.wav        MAP25's wind AFTER and its machine's hum (AMBIENT): loops, made from
                                                noise and sines alone
     sounds/ajshut.wav                          MAP24's camera's shutter (CAMERA: ajar/shutter)
-    sounds/ajknock.wav, ajtick.wav, ajstamp.wav MAP19's prologue (LODGE: ajar/knock, ajar/tick, ajar/stamp)
+    sounds/ajknock.wav, ajstamp.wav MAP19's prologue (LODGE: ajar/knock, ajar/stamp)
     sndinfo.txt     ajar/take -> ajtake, ajar/take1..n -> ajtake1..n, ajar/set1..n -> ajset1..n, and the above
     ajsounds.txt    one line a sound, kind|logical name|its name|pitch: first
                     the game's two (kind gametake, gameset), then the
@@ -714,14 +714,6 @@ def lodge_knock():
     return mix((k, 0.0), (k, 0.19, -2))
 
 
-def lodge_tick():
-    """A wall clock's tick in a quiet room: a short click on a wooden case, a high ring under it."""
-    tick = decay(highpass(_noise(0.010, 1919), 2200), 0.008)
-    body = decay(lowpass(highpass(_noise(0.03, 1920), 500), 2500), 0.02)
-    ring = decay([0.4 * math.sin(2 * math.pi * 2300 * i / OUT) for i in range(S(0.05))], 0.03)
-    return mix((tick, 0, -2), (click(2.0), 0.0, -4), (body, 0.002, -8), (ring, 0.002, -16))
-
-
 def lodge_stamp():
     """A rubber stamp brought down on a desk: a book set down, slowed, and the desk's low thud under it."""
     book = cut(hit(speed(rpg("bookPlace1"), 0.75)), 0, 0.25)
@@ -732,7 +724,6 @@ def lodge_stamp():
 LODGE = [
     # logical name    lump       the recipe
     ("ajar/knock",    "ajknock",  lodge_knock),
-    ("ajar/tick",     "ajtick",   lodge_tick),
     ("ajar/stamp",    "ajstamp",  lodge_stamp),
 ]
 
