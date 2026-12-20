@@ -1,0 +1,535 @@
+"""The room on its side (PLAN.md, "The room on its side"; the side lab, map SIDE: tools/map_side.py): a place built a
+second time, turned a quarter about the x axis, from its own description.
+
+    import onside
+    src = Map()                         # the upright place, built on its own: its rooms and what is seen through
+    ...                                 # its frames, joined as if no portal were there (map_side.composite)
+    turn = onside.Turn(y0=384, dx=1024, dy=0)
+    info = onside.turned(m, src, turn, control=(4096, 0), tags=3000)
+
+puts into the Map `m`, as a chunk (an island, as tools/lefthand.py's copy), the place turned:
+
+    (x, y, z) upright  ->  (x + dx, z + dy, y0 - y + dz)
+
+so that a wall facing north at y = y0 is the floor at dz, the wall of the way in (facing north at a lower y) the
+ceiling, the floor a wall facing north (y = dy), the ceiling a wall facing south. Walls facing east or west stay
+walls, their pictures turned a quarter in their own plane.
+
+How. Every sector of `src` must be an axis-aligned rectangle (asserted): it is a box of empty space, its rectangle
+from its floor to its ceiling. Turned, a box is again a box. The turned boxes are cut on one grid (every x and every
+new y their edges have); in each cell of the grid the turned boxes that cover it are a set of z' intervals (touching
+ones joined: across the upright line between two sectors there is nothing). A cell with any is a sector from the
+lowest interval's floor to the highest's ceiling; each gap between two intervals is a solid 3D floor
+(Sector_Set3dFloor, type 1, flags 1 + 16 or 32: no light effects, the side from the line's own upper or lower).
+
+Pictures. Nothing is laid from the upright textures by rule: every face of the turned copy gets a picture baked for it
+(bake(), at build time, from the pictures the build made: tools/gfx_side.py calls it last), texel by texel, by asking
+what the upright place shows at the matching point (Look: Doom's own rules for flats, the three parts of a wall and
+their pegging, the offsets). So a face of the copy shows exactly what the upright face shows there, whatever the
+textures, offsets and pegging were upright, and wherever the copy's cells cut it. The pictures:
+  - a plane (a floor, a ceiling, a 3D floor's top or underside): one picture for all the cells whose face lies at one
+    height and faces one way, as large as their bounding box, laid by panning (u = x + xpan, v = -y + ypan, GZDoom's
+    flats); a hole's floor (`hole`) has one of its own, so that its closed picture can be laid the same way
+  - a line's side: one picture for its whole height (the cell's floor to its ceiling), its top at the cell's ceiling;
+    on a two-sided line the upper and the lower both show it (upper unpegged, lower unpegged: both laid from the
+    front ceiling), and a neighbour's 3D floor's side shows it too through the flag 16 (upper texture) with the side's
+    middle y offset moved to the slab's top (GZDoom lays a 3D floor's side from the slab's top, hw_walls.cpp
+    BuildFFBlock); a second neighbour slab in the same side goes through flag 32 (lower texture), whose picture is
+    baked a second time with its top moved by the difference of the two slabs' tops.
+Textures are named AJSD0000 on (textures/, used both as walls and as flats). Light: each cell takes the light of the
+upright sectors it is made of, which must be the same (asserted: a cell of two lights would need a light 3D floor).
+
+What is not turned here: things (onside.zs and map_side.py place turned ones by Turn.p), slopes, 3D floors upright,
+line portals (the place is given joined: map_side.composite), a sector that is not a rectangle (Entryway's hall is not
+all rectangles: step 2 must cut it into rectangles or say what cannot be had).
+"""
+import bisect
+import math
+import struct
+import zlib
+
+JOBS = []           # (name, kind, data): what bake() draws
+_count = [0]
+TEXS = set()        # every name made
+
+
+def _name():
+    n = "AJSD%04d" % _count[0]
+    _count[0] += 1
+    TEXS.add(n)
+    return n
+
+
+class Turn:
+    """A quarter turn about the x axis, then a shift: (x, y, z) -> (x + dx, z + dy, y0 - y + dz)."""
+
+    def __init__(self, y0, dx, dy, dz=0):
+        self.y0, self.dx, self.dy, self.dz = y0, dx, dy, dz
+
+    def p(self, x, y, z):
+        return (x + self.dx, z + self.dy, self.y0 - y + self.dz)
+
+    def back(self, x, y, z):
+        return (x - self.dx, self.y0 + self.dz - z, y - self.dy)
+
+    @staticmethod
+    def n(nx, ny, nz):
+        return (nx, nz, -ny)
+
+    @staticmethod
+    def nback(nx, ny, nz):
+        return (nx, -nz, ny)
+
+
+def _bbox(poly):
+    xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _rect_of(poly, what):
+    x1, y1, x2, y2 = _bbox(poly)
+    corners = {(x1, y1), (x1, y2), (x2, y1), (x2, y2)}
+    if not corners <= set(map(tuple, poly)) or any(p[0] not in (x1, x2) and p[1] not in (y1, y2) for p in poly):
+        raise SystemExit(f"onside: {what} is not an axis-aligned rectangle: {poly}")
+    return x1, y1, x2, y2
+
+
+class Look:
+    """What the upright place `src` (a udmf.Map) shows at a point of one of its faces, by Doom's rules: sample(p, n)
+    with p on a face and n the face's normal into the empty side; returns (texture, u, v) or None (no face there)."""
+
+    def __init__(self, src):
+        self.verts, self.lines, self.sides, self.secs, _ = src.parts()
+        self.rects = [_rect_of(p, f"sector {i}") for i, p in enumerate(src.polys)]
+        self.xs = sorted({r[0] for r in self.rects} | {r[2] for r in self.rects})
+        self.ys = sorted({r[1] for r in self.rects} | {r[3] for r in self.rects})
+        self.zs = sorted({s["heightfloor"] for s in self.secs} | {s["heightceiling"] for s in self.secs})
+        self.vl, self.hl = {}, {}
+        for i, ld in enumerate(self.lines):
+            a, b = self.verts[ld["v1"]], self.verts[ld["v2"]]
+            if a[0] == b[0]:
+                self.vl.setdefault(float(a[0]), []).append((min(a[1], b[1]), max(a[1], b[1]), i))
+            elif a[1] == b[1]:
+                self.hl.setdefault(float(a[1]), []).append((min(a[0], b[0]), max(a[0], b[0]), i))
+            else:
+                raise SystemExit(f"onside: a slanting line {a}-{b}")
+        self.memo = {}
+        self.sizes = None           # texture name -> (w, h): set by bake
+
+    def sector_at(self, x, y):
+        for i, (x1, y1, x2, y2) in enumerate(self.rects):
+            if x1 < x < x2 and y1 < y < y2:
+                return i
+        return None
+
+    def surface(self, p, n):
+        """The face at p facing n, as a rule for (u, v): ("flat", tex, xpan, ypan) or ("wall", tex, sx, sy, ux, uy, u0,
+        vref, v0) with u = ((p - (sx, sy)) . (ux, uy)) + u0 and v = vref - z + v0. Memoised by the upright grid cell."""
+        key = (bisect.bisect_left(self.xs, p[0]), bisect.bisect_right(self.xs, p[0]),
+               bisect.bisect_left(self.ys, p[1]), bisect.bisect_right(self.ys, p[1]),
+               bisect.bisect_left(self.zs, p[2]), bisect.bisect_right(self.zs, p[2]), n)
+        if key not in self.memo:
+            self.memo[key] = self._surface(p, n)
+        return self.memo[key]
+
+    def _surface(self, p, n):
+        x, y, z = p
+        if n[0] == 0 and n[1] == 0:
+            s = self.sector_at(x, y)
+            if s is None:
+                return None
+            sec = self.secs[s]
+            part = "floor" if n[2] > 0 else "ceiling"
+            if abs(sec["height" + part] - z) > 0.01:
+                return None
+            return ("flat", sec["texture" + part], sec.get("xpanning" + part, 0.0), sec.get("ypanning" + part, 0.0))
+        q = (x + n[0] * 0.5, y + n[1] * 0.5)
+        s = self.sector_at(*q)
+        if s is None:
+            return None
+        sec = self.secs[s]
+        if not sec["heightfloor"] < z < sec["heightceiling"]:
+            return None
+        if n[0]:
+            cand = [(lo, hi, i) for lo, hi, i in self.vl.get(float(x), ()) if lo <= y <= hi]
+        else:
+            cand = [(lo, hi, i) for lo, hi, i in self.hl.get(float(y), ()) if lo <= x <= hi]
+        for _, _, i in cand:
+            ld = self.lines[i]
+            for k in ("sidefront", "sideback"):
+                if k in ld and self.sides[ld[k]]["sector"] == s:
+                    return self._wall(ld, k, s, z)
+        return None
+
+    def _wall(self, ld, k, s, z):
+        sd = self.sides[ld[k]]
+        a, b = self.verts[ld["v1"]], self.verts[ld["v2"]]
+        if k == "sideback":
+            a, b = b, a
+        length = math.hypot(b[0] - a[0], b[1] - a[1])
+        ux, uy = (b[0] - a[0]) / length, (b[1] - a[1]) / length
+        sec = self.secs[s]
+        other = None
+        ok = "sideback" if k == "sidefront" else "sidefront"
+        if ok in ld:
+            other = self.secs[self.sides[ld[ok]]["sector"]]
+        if other is None:
+            part = "mid"
+        elif z < other["heightfloor"]:
+            part = "bottom"
+        elif z > other["heightceiling"]:
+            part = "top"
+        else:
+            part = "mid"
+        tex = sd.get({"mid": "texturemiddle", "top": "texturetop", "bottom": "texturebottom"}[part], "-")
+        if tex in ("-", ""):
+            return None
+        th = self.sizes[tex][1] if self.sizes else 0
+        sy = sd.get("scaley_" + part, 1.0)
+        if part == "mid":
+            if other is None:
+                vref = sec["heightfloor"] + th / sy if ld.get("dontpegbottom") else sec["heightceiling"]
+            else:
+                lo_c = min(sec["heightceiling"], other["heightceiling"])
+                hi_f = max(sec["heightfloor"], other["heightfloor"])
+                vref = hi_f + th / sy if ld.get("dontpegbottom") else lo_c
+        elif part == "top":
+            vref = sec["heightceiling"] if ld.get("dontpegtop") else other["heightceiling"] + th / sy
+        else:
+            vref = sec["heightceiling"] if ld.get("dontpegbottom") else other["heightfloor"]
+        u0 = sd.get("offsetx", 0.0) + sd.get("offsetx_" + part, 0.0)
+        v0 = sd.get("offsety", 0.0) + sd.get("offsety_" + part, 0.0)
+        return ("wall", tex, a[0], a[1], ux, uy, u0, vref, v0, sd.get("scalex_" + part, 1.0), sy)
+
+    def sample(self, p, n):
+        f = self.surface(p, n)
+        if f is None:
+            return None
+        if f[0] == "flat":
+            return f[1], p[0] + f[2], -p[1] + f[3]
+        _, tex, sx, sy, ux, uy, u0, vref, v0, kx, ky = f
+        return tex, ((p[0] - sx) * ux + (p[1] - sy) * uy) * kx + u0, (vref - p[2]) * ky + v0
+
+
+def _merge(ivs):
+    ivs = sorted(ivs)
+    out = []
+    for lo, hi in ivs:
+        if out and lo <= out[-1][1] + 1e-9:
+            out[-1][1] = max(out[-1][1], hi)
+        else:
+            out.append([lo, hi])
+    return [tuple(iv) for iv in out]
+
+
+def turned(dest, src, turn, *, control, tags, name="T", hole=None, closed=None, lid=None, leaves=(), mirror=False):
+    """Puts `src` turned by `turn` into `dest` (a chunk); control sectors for the 3D floors at `control` (x, y) and on
+    east, 96 apart; sector tags from `tags` on. `hole`: (x1, y1, x2, y2) in the copy, a floor frame's mouth: its cells
+    are tagged (info["hole_tag"]) and their floor gets a picture of its own; `closed`: (a Map of the place with that
+    frame shut, the height of its shut face in the copy): a second picture of the hole's floor, shut. `lid`: (x1, y1, x2, y2, z)
+    in the copy, where the leaf of a door hung in that floor frame lies flush (as large as the leaf's sprite): its cells
+    are tagged too (info["lid_tag"]), and beside its own picture (info["lid_tex"]) it gets one with each of `leaves`
+    lying on it ((colour, sprite lump) pairs: info["lid_leaves"], colour to picture; `mirror` the sprite's columns
+    right to left). (A flat sprite cannot be the lid: GZDoom drew it as one row of the leaf smeared along it, in all of
+    five ways tried; PLAN.md, "The side lab, step 1".) Returns info."""
+    look = Look(src)
+    boxes = []
+    for i, r in enumerate(look.rects):
+        sec = look.secs[i]
+        x1, y1, x2, y2 = r
+        _, _, za = turn.p(0, y2, 0)
+        _, _, zb = turn.p(0, y1, 0)
+        boxes.append((x1 + turn.dx, x2 + turn.dx, sec["heightfloor"] + turn.dy, sec["heightceiling"] + turn.dy, za, zb,
+                      sec["lightlevel"]))
+    cuts = [r for r in (hole, lid) if r]
+    xs = sorted({b[0] for b in boxes} | {b[1] for b in boxes} | {v for r in cuts for v in (r[0], r[2])})
+    ys = sorted({b[2] for b in boxes} | {b[3] for b in boxes} | {v for r in cuts for v in (r[1], r[3])})
+    cells = {}
+    for i in range(len(xs) - 1):
+        for j in range(len(ys) - 1):
+            cx1, cx2, cy1, cy2 = xs[i], xs[i + 1], ys[j], ys[j + 1]
+            cov = [b for b in boxes if b[0] <= cx1 and cx2 <= b[1] and b[2] <= cy1 and cy2 <= b[3] and b[5] > b[4]]
+            if not cov:
+                continue
+            lights = {b[6] for b in cov}
+            if len(lights) > 1:
+                raise SystemExit(f"onside {name}: the cell {cx1},{cy1} is made of sectors of lights {sorted(lights)}")
+            ivs = _merge([(b[4], b[5]) for b in cov])
+            def inside(r):
+                return bool(r) and r[0] <= cx1 and cx2 <= r[2] and r[1] <= cy1 and cy2 <= r[3]
+            kind = "hole" if inside(hole) else "lid" if inside(lid) else ""
+            cells[(i, j)] = dict(rect=(cx1, cy1, cx2, cy2), ivs=ivs, light=lights.pop(), hole=kind)
+    # --- the planes, by height and facing (and the hole's floor apart) ---------------------------------------------
+    planes = {}
+
+    def plane(z, up, rect, kind=""):
+        g = planes.setdefault((z, up, kind), dict(rects=[]))
+        g["rects"].append(rect)
+        return (z, up, kind)
+
+    for c in cells.values():
+        ivs = c["ivs"]
+        # (the lid lies on the face up at its height in its cells: the floor, or a slab's top)
+        islid = c["hole"] == "lid"
+        c["floor"] = plane(ivs[0][0], 1, c["rect"], "lid" if islid and ivs[0][0] == lid[4] else
+                           "" if islid else c["hole"])
+        c["ceil"] = plane(ivs[-1][1], -1, c["rect"])
+        c["gaps"] = []
+        for n, ((alo, ahi), (blo, bhi)) in enumerate(zip(ivs, ivs[1:])):
+            kind = "lid" if islid and blo == lid[4] else ""
+            c["gaps"].append(dict(lo=ahi, hi=blo, top=plane(blo, 1, c["rect"], kind), bottom=plane(ahi, -1, c["rect"])))
+        for k, g in enumerate(c["gaps"]):
+            g["slot"] = 16 if k == len(c["gaps"]) - 1 else 32
+    for key, g in planes.items():
+        bx1 = min(r[0] for r in g["rects"]); by1 = min(r[1] for r in g["rects"])
+        bx2 = max(r[2] for r in g["rects"]); by2 = max(r[3] for r in g["rects"])
+        w, h = int(bx2 - bx1), int(by2 - by1)
+        g["name"] = _name()
+        g["pan"] = ((-bx1) % w, by2 % h)
+        JOBS.append((g["name"], "flat", dict(look=look, turn=turn, box=(bx1, by1, bx2, by2), z=key[0], up=key[1])))
+    info = dict(name=name, cells=len(cells), planes=len(planes))
+    if hole:
+        hk = [k for k in planes if k[2] == "hole"]
+        assert len(hk) == 1, f"onside {name}: the hole's floor is not one plane: {hk}"
+        g = planes[hk[0]]
+        info.update(hole_open=hk[0][0], hole_open_tex=g["name"])
+        if closed:
+            csrc, cz = closed
+            cname = _name()
+            bx1 = min(r[0] for r in g["rects"]); by1 = min(r[1] for r in g["rects"])
+            bx2 = max(r[2] for r in g["rects"]); by2 = max(r[3] for r in g["rects"])
+            JOBS.append((cname, "flat", dict(look=Look(csrc), turn=turn, box=(bx1, by1, bx2, by2), z=cz, up=1)))
+            info.update(hole_closed=cz, hole_closed_tex=cname)
+    if lid:
+        lk = [k for k in planes if k[2] == "lid"]
+        assert len(lk) == 1, f"onside {name}: the lid's floor is not one plane: {lk}"
+        g = planes[lk[0]]
+        # on a slab's top the picture is its control sector's ceiling's (the control sector tagged), else the cells' floor
+        info.update(lid_tex=g["name"], lid_leaves={}, lid_on="floor" if any(c["floor"] == lk[0] for c in cells.values())
+                    else "ceiling")
+        lb = lid[:4]
+        for colour, lump in leaves:
+            nm = _name()
+            JOBS.append((nm, "flat", dict(look=look, turn=turn, box=lb, z=lk[0][0], up=1, over=(lump, mirror))))
+            info["lid_leaves"][colour] = nm
+    # --- the 3D floors: one control sector for each slab and its two faces ---------------------------------------
+    controls, tag = {}, [tags]
+    for c in cells.values():
+        c["tags"] = []
+        for g in c["gaps"]:
+            key = (g["lo"], g["hi"], g["slot"], c["light"], g["top"], g["bottom"])
+            if key not in controls:
+                controls[key] = tag[0]
+                tag[0] += 1
+            c["tags"].append(controls[key])
+    if hole:
+        info["hole_tag"] = tag[0]
+        tag[0] += 1
+    if lid:
+        info["lid_tag"] = tag[0]
+        tag[0] += 1
+    info["controls"] = len(controls)
+    # --- the records ---------------------------------------------------------------------------------------------
+    verts, vidx, lines, sides, sectors = [], {}, [], [], []
+
+    def vi(p):
+        p = (float(p[0]), float(p[1]))
+        if p not in vidx:
+            vidx[p] = len(verts)
+            verts.append(p)
+        return vidx[p]
+
+    sec_of = {}
+    for k, c in sorted(cells.items()):
+        g_f, g_c = planes[c["floor"]], planes[c["ceil"]]
+        d = dict(heightfloor=c["ivs"][0][0], heightceiling=c["ivs"][-1][1], texturefloor=g_f["name"],
+                 textureceiling=g_c["name"], lightlevel=c["light"], xpanningfloor=float(g_f["pan"][0]),
+                 ypanningfloor=float(g_f["pan"][1]), xpanningceiling=float(g_c["pan"][0]),
+                 ypanningceiling=float(g_c["pan"][1]))
+        ids = list(c["tags"]) + ([info[c["hole"] + "_tag"]] if c["hole"] == "hole" or (c["hole"] == "lid" and
+                                                                                       info["lid_on"] == "floor") else [])
+        if ids:
+            d["id"] = ids[0]
+            if len(ids) > 1:
+                d["moreids"] = " ".join(str(t) for t in ids[1:])
+        sec_of[k] = len(sectors)
+        sectors.append(d)
+    njobs = [0]
+
+    def column(start, along, normal, top, height, length):
+        nm = _name()
+        njobs[0] += 1
+        JOBS.append((nm, "col", dict(look=look, turn=turn, start=start, along=along, normal=normal, top=top,
+                                     height=height, length=length)))
+        return nm
+
+    def side_for(k, other_k, start, along, normal, length):
+        """The sidedef of cell k on a line whose other side is cell other_k (or None), its u laid from `start`."""
+        c = cells[k]
+        lo, hi = c["ivs"][0][0], c["ivs"][-1][1]
+        sd = dict(sector=sec_of[k])
+        if other_k is None:
+            sd["texturemiddle"] = column(start, along, normal, hi, hi - lo, length)
+            return sd
+        o = cells[other_k]
+        olo, ohi = o["ivs"][0][0], o["ivs"][-1][1]
+        # what of the other cell's slabs can be seen from this one: a slab that meets this cell's open space
+        seen = [g for g in o["gaps"] if any(min(g["hi"], b) > max(g["lo"], a) + 1e-9 for a, b in c["ivs"])]
+        up = [g for g in seen if g["slot"] == 16]
+        down = [g for g in seen if g["slot"] == 32]
+        if len(up) > 1 or len(down) > 1:
+            raise SystemExit(f"onside {name}: a side of cell {c['rect']} sees {len(up)} slabs through its upper and "
+                             f"{len(down)} through its lower")
+        if not (olo > lo or ohi < hi or seen):
+            return sd
+        pic = column(start, along, normal, hi, hi - lo, length)
+        sd["texturetop"] = sd["texturebottom"] = pic
+        if up:
+            sd["offsety_mid"] = float(hi - up[0]["hi"])
+        if down:
+            if up:
+                delta = down[0]["hi"] - up[0]["hi"]
+                if delta:
+                    sd["texturebottom"] = column(start, along, normal, hi + delta, hi - lo, length)
+                    sd["offsety_bottom"] = float(delta)
+            else:
+                sd["offsety_mid"] = float(hi - down[0]["hi"])
+        return sd
+
+    nx, ny = len(xs), len(ys)
+    for i in range(nx):                     # lines along y at x = xs[i]: west cell (i-1, j), east cell (i, j)
+        for j in range(ny - 1):
+            w, e = (i - 1, j) if (i - 1, j) in cells else None, (i, j) if (i, j) in cells else None
+            if not (w or e):
+                continue
+            a, b = (xs[i], ys[j]), (xs[i], ys[j + 1])
+            L = ys[j + 1] - ys[j]
+            if e:                           # v1 a (south), v2 b (north): the front faces east
+                ld = dict(v1=vi(a), v2=vi(b))
+                sides.append(side_for(e, w, a, (0, 1), (1, 0, 0), L)); ld["sidefront"] = len(sides) - 1
+                if w:
+                    sides.append(side_for(w, e, b, (0, -1), (-1, 0, 0), L)); ld["sideback"] = len(sides) - 1
+            else:
+                ld = dict(v1=vi(b), v2=vi(a))
+                sides.append(side_for(w, None, b, (0, -1), (-1, 0, 0), L)); ld["sidefront"] = len(sides) - 1
+            lines.append(ld)
+    for j in range(ny):                     # lines along x at y = ys[j]: south cell (i, j-1), north cell (i, j)
+        for i in range(nx - 1):
+            s, n = (i, j - 1) if (i, j - 1) in cells else None, (i, j) if (i, j) in cells else None
+            if not (s or n):
+                continue
+            a, b = (xs[i], ys[j]), (xs[i + 1], ys[j])
+            L = xs[i + 1] - xs[i]
+            if s:                           # v1 a (west), v2 b (east): the front faces south
+                ld = dict(v1=vi(a), v2=vi(b))
+                sides.append(side_for(s, n, a, (1, 0), (0, -1, 0), L)); ld["sidefront"] = len(sides) - 1
+                if n:
+                    sides.append(side_for(n, s, b, (-1, 0), (0, 1, 0), L)); ld["sideback"] = len(sides) - 1
+            else:
+                ld = dict(v1=vi(b), v2=vi(a))
+                sides.append(side_for(n, None, b, (-1, 0), (0, 1, 0), L)); ld["sidefront"] = len(sides) - 1
+            lines.append(ld)
+    for ld in lines:
+        if "sideback" in ld:
+            ld.update(twosided=True, dontpegtop=True, dontpegbottom=True)
+        else:
+            ld["blocking"] = True
+    # the control sectors
+    cx, cy = control
+    for k, (key, t) in enumerate(sorted(controls.items(), key=lambda kv: kv[1])):
+        lo, hi, slot, light, top, bottom = key
+        gt, gb = planes[top], planes[bottom]
+        x1, y1 = cx + 96 * k, cy
+        sectors.append(dict(heightfloor=lo, heightceiling=hi, texturefloor=gb["name"], textureceiling=gt["name"],
+                            lightlevel=light, xpanningfloor=float(gb["pan"][0]), ypanningfloor=float(gb["pan"][1]),
+                            xpanningceiling=float(gt["pan"][0]), ypanningceiling=float(gt["pan"][1])))
+        if top[2] == "lid":
+            sectors[-1]["id"] = info["lid_tag"]
+        si = len(sectors) - 1
+        sq = [(x1, y1), (x1, y1 + 64), (x1 + 64, y1 + 64), (x1 + 64, y1)]
+        for p, q in zip(sq, sq[1:] + sq[:1]):        # clockwise: the front (right) faces in
+            sides.append(dict(sector=si, texturemiddle="AJTRIM"))
+            ld = dict(v1=vi(p), v2=vi(q), sidefront=len(sides) - 1, blocking=True, dontdraw=True)
+            if p == sq[0]:
+                ld.update(special=160, arg0=t, arg1=1, arg2=1 + slot, arg3=255)
+            lines.append(ld)
+    dest.chunks.append((verts, lines, sides, sectors, []))
+    info.update(sides=njobs[0], box=(xs[0], ys[0], xs[-1], ys[-1]),
+                zrange=(min(c["ivs"][0][0] for c in cells.values()), max(c["ivs"][-1][1] for c in cells.values())))
+    return info
+
+
+# --- baking --------------------------------------------------------------------------------------------------------
+def _png(w, h, rows):
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
+    raw = b"".join(b"\0" + bytes(r) for r in rows)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
+
+
+MISSING = (255, 0, 255, 255)     # a texel the upright place shows nothing at (never seen if the copy is right)
+
+
+def bake(out):
+    """Draws every picture JOBS asks for into `out` (gfx.make_all's dict: the upright pictures are read from it)."""
+    import gfx
+    pics = {}
+
+    def pic(name):
+        if name not in pics:
+            data = out.get(f"textures/{name}.png") or out.get(f"flats/{name}.png")
+            if data is None:
+                raise SystemExit(f"onside: {name} is not made by the build and cannot be baked (a Doom texture?)")
+            im = gfx.unpng(data)
+            pics[name] = (im.w, im.h, [tuple(p) for p in im.px])
+        return pics[name]
+
+    class Sizes(dict):
+        def __missing__(self, name):
+            w, h, _ = pic(name)
+            return (w, h)
+    sizes = Sizes()
+    for name, kind, d in JOBS:
+        look, turn = d["look"], d["turn"]
+        look.sizes = sizes
+        if kind == "flat":
+            bx1, by1, bx2, by2 = d["box"]
+            w, h = int(bx2 - bx1), int(by2 - by1)
+            n = Turn.nback(0, 0, d["up"])
+            pts = ((bx1 + i + 0.5, by2 - j - 0.5, d["z"]) for j in range(h) for i in range(w))
+        else:
+            w, h = int(round(d["length"])), int(round(d["height"]))
+            n = Turn.nback(*d["normal"])
+            sx, sy = d["start"]
+            ax, ay = d["along"]
+            pts = ((sx + ax * (i + 0.5), sy + ay * (i + 0.5), d["top"] - j - 0.5) for j in range(h) for i in range(w))
+        rows, row = [], bytearray()
+        k = 0
+        for p in pts:
+            s = look.sample(turn.back(*p), n)
+            if s is None:
+                c = MISSING if kind == "flat" else (0, 0, 0, 0)
+            else:
+                tw, th, px = pic(s[0])
+                c = px[(int(math.floor(s[2])) % th) * tw + int(math.floor(s[1])) % tw]
+            row.extend(c)
+            k += 1
+            if k == w:
+                rows.append(row)
+                row, k = bytearray(), 0
+        if d.get("over"):
+            lump, mirror = d["over"]
+            data = out.get(f"sprites/{lump}.png")
+            if data is None:
+                raise SystemExit(f"onside: the leaf {lump} is not made by the build")
+            im = gfx.unpng(data)
+            assert (im.w, im.h) == (w, h), f"onside {name}: the leaf {lump} is {im.w} by {im.h}, the lid {w} by {h}"
+            px = [tuple(p) for p in im.px]
+            for j in range(h):
+                for i in range(w):
+                    c = px[j * w + (w - 1 - i if mirror else i)]
+                    if len(c) < 4 or c[3] > 0:
+                        rows[j][i * 4:i * 4 + 4] = bytes((c[0], c[1], c[2], 255))
+        out[f"textures/{name}.png"] = _png(w, h, rows)
+    print(f"onside: {len(JOBS)} pictures baked for the turned copies")

@@ -1596,3 +1596,29 @@ DoomEdNums
 	20711 = Map30Board                // VAULT OPENS 11.45 A.M. on the porch's pier, THEN new, NOW forty years on
 	20712 = Map30Voice                // the archway's gate THEN, used: MAP29's words for it at that hour
 }
+
+// The side lab (tools/map_side.py; tools/onside.py the turned copy; src/zscript/onside.zs the move, onsidetest.zs the
+// tests; PLAN.md, "The side lab, step 1: the box"): the room on its side, step 1, the engine asked on a plain box.
+// MAP=SIDE ./run.sh; MAP=SIDE MODE=1..5 tools/smoke.sh. evenlighting: no fake contrast, so that a wall turned to
+// face another way keeps its light (the turned copy's faces are lit as the upright ones).
+map SIDE "Ajar: the side lab"
+{
+	next = "SIDE"
+	nointermission
+	nojump
+	nocrouch
+	evenlighting
+	PixelRatio = 1.0                                   // (Doom's 1.2 stretches the world's height only: a wall turned to a floor would change its shape)
+	sky1 = "SKY1", 0
+	music = ""
+	EventHandlers = "OnSideTest", "AjarSide"          // (the tests first: a press they make is seen by the move's hands in the same tic)
+}
+
+// The side lab's own things (onside.zs; tools/map_side.py)
+DoomEdNums
+{
+	20900 = AjarSideTurn              // a box's numbers, for the move (user_ fields)
+	20901 = AjarSideLamp              // the lamp hung in U
+	20902 = AjarSideLampTurned        // the lamp in T, args[0] its look (0 a rolled sprite, 1 a flat sprite, 2 a rolled wall sprite)
+	20903 = AjarSideLid               // the leaf of the door hung in T's floor frame, lying flush beside the hole
+}
