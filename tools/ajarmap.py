@@ -15,7 +15,9 @@ LOCK = {"1": 41, "2": 42, "3": 43, "4": 44, "12": 45, "23": 46, "34": 47, "123":
 RED, BLUE, GREEN, YELLOW, VIOLET, PINK = 1, 2, 3, 4, 5, 6
 STRAY = 7           # the Stray door: no far side of its own (see stray_place)
 TEAL, ORANGE = 8, 9 # the colours of Pairs (see pair)
-NAMES = {RED: "RED", BLUE: "BLUE", GREEN: "GREEN", YELLOW: "YELLOW", VIOLET: "VIOLET", PINK: "PINK"}
+BROWN = 22          # a plain colour of its own: the porter's staff door of MAP19's prologue (AjarDoor.BROWN, lodge19.zs;
+                    # gfx.py BROWN); its far side far_id(BROWN) = 222. Not in the plain six that other tools go round
+NAMES = {RED: "RED", BLUE: "BLUE", GREEN: "GREEN", YELLOW: "YELLOW", VIOLET: "VIOLET", PINK: "PINK", BROWN: "BROWN"}
 # A Pair's two leaves in a PUZZLE graph (solve.py): keys of their own, since
 # both are one colour. doors={**ajarmap.leaves(TEAL, "hall", "hall"), ...}
 LEAVES = {TEAL: (81, 82), ORANGE: (91, 92)}

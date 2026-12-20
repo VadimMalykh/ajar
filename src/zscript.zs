@@ -46,6 +46,8 @@ version "4.10"
 #include "zscript/map17returns.zs"          // MAP17's returns room: its smoke tests (MODE 13..19)
 #include "zscript/map18.zs"
 #include "zscript/map19.zs"
+#include "zscript/lodge19.zs"
+#include "zscript/lodge19test.zs"
 #include "zscript/map20.zs"
 #include "zscript/music20.zs"
 #include "zscript/works.zs"

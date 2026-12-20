@@ -151,6 +151,7 @@ class AjarDoor : Actor
 	int oldYears;      // ... and how long it has hung: 10 (BEFORE seen THEN), 40 (THEN seen NOW), 50 (BEFORE seen NOW)
 	bool oldShut;      // ... an old self AFTER (40 hung NOW, 80 THEN, 90 BEFORE): shut, drawn on its frame's line (then.zs OldHang)
 	int glowR;         // the radius of its glow as last attached (0: none); only recorded, for the tests (foundtest.zs, map34.zs)
+	bool staff;        // the porter's own leaf (MAP19's prologue, lodge19.zs AjarGatePorter): only the porter takes it down or hangs it
 	bool rusted;       // a Pair's leaf hung from the start and rusted to its frame (args[3] RUSTED_LEAF at load; ajarmap.pair(rusted=), MAP26);
 	                   // a Trio's leaf mounted, bolted to its frame (made by AjarTrio.Load; ajarmap.trio(mounted=), MAP12: trio.zs, T8)
 	int user_aged;     // UDMF: 1 on both leaves of a ten-year door eighty years on (ajarthen.ten_year(aged=True): MAP27's). A look
@@ -197,6 +198,9 @@ class AjarDoor : Actor
 	Colour11:          // the ten-year door (then.zs)
 		AJDY A -1;
 		Stop;
+	Colour22:          // BROWN, the porter's staff door (MAP19's prologue, lodge19.zs)
+		AJDK A -1;
+		Stop;
 	Nailed:            // only so that these sprites are loaded
 		AJN1 A -1;
 		AJN2 A -1;
@@ -209,6 +213,7 @@ class AjarDoor : Actor
 		AJN9 A -1;
 		AJNT A -1;
 		AJNY A -1;
+		AJNK A -1;
 		Stop;
 	Aged:              // the ten-year door eighty years on (user_aged): only so that these sprites are loaded
 		AJEY A -1;
@@ -230,11 +235,15 @@ class AjarDoor : Actor
 		Stop;
 	}
 
-	static const Color glow[] = { 0, 0xFF5040, 0x4070FF, 0x40E060, 0xFFC830, 0xB060FF, 0xFF70B0, 0xFFFFFF, 0x30D0C0, 0xFF8A30, 0xFFF0D0, 0xA8B8D0 };
-	static const string names[] = { "", "RED", "BLUE", "GREEN", "YELLOW", "VIOLET", "PINK", "STRAY", "TEAL", "ORANGE", "CLOCKED", "TEN-YEAR" };
+	// by Colour(): 1..11, and 22 BROWN (12..21 are other kinds of door, args[1], never a Colour(): their places are RED's)
+	static const Color glow[] = { 0, 0xFF5040, 0x4070FF, 0x40E060, 0xFFC830, 0xB060FF, 0xFF70B0, 0xFFFFFF, 0x30D0C0, 0xFF8A30, 0xFFF0D0, 0xA8B8D0,
+		0xFF5040, 0xFF5040, 0xFF5040, 0xFF5040, 0xFF5040, 0xFF5040, 0xFF5040, 0xFF5040, 0xFF5040, 0xFF5040, 0xE0A060 };
+	static const string names[] = { "", "RED", "BLUE", "GREEN", "YELLOW", "VIOLET", "PINK", "STRAY", "TEAL", "ORANGE", "CLOCKED", "TEN-YEAR",
+		"RED", "RED", "RED", "RED", "RED", "RED", "RED", "RED", "RED", "RED", "BROWN" };
 	const STRAY = 7;
 	const CLOCKED = 10;
 	const TENYEAR = 11;    // the ten-year door: a clocked door from THEN to BEFORE (then.zs)
+	const BROWN = 22;      // a plain colour of its own: the porter's staff door, VISITORS (MAP19's prologue, lodge19.zs); its far side 222
 	const SHADOW = 3;      // args[3] of the clocked door's other leaf
 	const OLD_FROM_START = 4;      // args[3] of a colour door the map hangs as an old door, forty years (ajarmap.door(old=40)): made OLD at load;
 	                               // with args[4] 10, ten years (ajarmap.door(old=10): MAP29's PINK in the market)
@@ -242,7 +251,7 @@ class AjarDoor : Actor
 	const RUSTED_LEAF = 5; // args[3] of a Pair's leaf the map hangs rusted to its frame: nobody takes it down (rusted, made at load)
 	const HINGE = 13;      // args[1] of a hinge door: one of id's doors made a carried door (the hinge lab, hinge.zs)
 
-	int Colour() { return IsOld() ? oldColour : clamp(args[1], 1, 11); }
+	int Colour() { return IsOld() ? oldColour : args[1] == BROWN ? BROWN : clamp(args[1], 1, 11); }
 	bool IsOld() { return args[1] == OLD; }
 	bool IsClocked() { return args[1] == CLOCKED || args[1] == TENYEAR; }
 	// a clocked door joins the time SpanFrom() to the one before it: the clocked door NOW (0) to THEN, the
@@ -273,8 +282,10 @@ class AjarDoor : Actor
 
 	void Show()
 	{
-		static const name spr[] = { 'AJD1', 'AJD1', 'AJD2', 'AJD3', 'AJD4', 'AJD5', 'AJD6', 'AJD7', 'AJD8', 'AJD9', 'AJDT', 'AJDY' };
-		static const name nailedSpr[] = { 'AJN1', 'AJN1', 'AJN2', 'AJN3', 'AJN4', 'AJN5', 'AJN6', 'AJN7', 'AJN8', 'AJN9', 'AJNT', 'AJNY' };
+		static const name spr[] = { 'AJD1', 'AJD1', 'AJD2', 'AJD3', 'AJD4', 'AJD5', 'AJD6', 'AJD7', 'AJD8', 'AJD9', 'AJDT', 'AJDY',
+			'AJD1', 'AJD1', 'AJD1', 'AJD1', 'AJD1', 'AJD1', 'AJD1', 'AJD1', 'AJD1', 'AJD1', 'AJDK' };     // (by Colour(), as names[])
+		static const name nailedSpr[] = { 'AJN1', 'AJN1', 'AJN2', 'AJN3', 'AJN4', 'AJN5', 'AJN6', 'AJN7', 'AJN8', 'AJN9', 'AJNT', 'AJNY',
+			'AJN1', 'AJN1', 'AJN1', 'AJN1', 'AJN1', 'AJN1', 'AJN1', 'AJN1', 'AJN1', 'AJN1', 'AJNK' };
 		if (AjarHinge.IsHinge(self)) { AjarHinge.ShowDoor(self); return; }     // a hinge door, or its old self (hinge.zs)
 		if (AjarBlank.IsBlank(self)) { AjarBlank.ShowDoor(self); return; }     // a blank door (blank.zs)
 		if (AjarHatch.IsHatch(self)) { AjarHatch.ShowDoor(self); return; }     // the hatch door: hung, hidden (hatch.zs)
@@ -1409,6 +1420,12 @@ class AjarHandler : EventHandler
 		if (AjarSite.Uses(self, f, user)) return;      // a site frame: a blank is a Stray door there, nothing else hangs (site.zs)
 		if (AjarBlank.Uses(self, f, user)) return;     // an uncut blank door in the hand: cut at f, or refused (blank.zs)
 		if (AjarFitter.Refuses(self, f)) return;       // a bay: a door it is not fitted for (fitter.zs)
+		if (f.door && f.door.staff)
+		{
+			// the porter's own leaf (MAP19's prologue, lodge19.zs): nobody but the porter takes it down
+			Say("A staff door. Only the porter takes it down.");
+			return;
+		}
 		if (f.door && (f.door.IsOld() || f.door.rusted))
 		{
 			// an old door (then.zs), a rusted leaf (MAP26), a mounted Trio leaf (MAP12, trio.zs T8): nobody takes it down

@@ -1360,7 +1360,9 @@ over((BRANCH[0], 1872), (BRANCH[0], 1984), "EX")
 # =================================================================================================
 # DOORS, THINGS, COMPANY
 # =================================================================================================
-m.thing(896, 352, 1, angle=90)                                              # the start: the pass hall, facing north
+m.thing(768, -352, 1, angle=90)                                             # the start: the visitors' waiting room, facing its
+                                                                            # shut BROWN face (the prologue: LODGE below; until
+                                                                            # 2026-12-20 the pass hall at START, facing north)
 ajarmap.door(m, RED, 1150, 320, angle=90)                                   # RED leans in the pass hall
 ajarmap.door(m, GREEN, 7840, 3232, frame=112)                               # GREEN hangs in the east yard's 112
 ajarmap.door(m, BLUE, 128, 5248, angle=0)                                   # BLUE: the long cellar's far end
@@ -2263,6 +2265,110 @@ for _n, _r in sorted(REGISTERS.items()):
         PROBLEMS.append(f"register {_n} is \"{_r['name']}\" here and \"{_names[_n] if _n < len(_names) else ''}\" in map19.zs")
 if PROBLEMS:
     raise SystemExit("MAP19: " + "; ".join(PROBLEMS) + "\n" + "\n".join(MEASURE))
+
+# =================================================================================================
+# THE GATE LODGE: the prologue (PLAN.md, "You are the far side"; src/zscript/lodge19.zs; the model tools/puzzle19pro.py)
+# =================================================================================================
+# New ground south of the pass hall (nothing was built at y < 256 for x < 1536), all of it at LZ, 48 over the hall's
+# floor; of the hall only two stretches of its south wall change, the cell's glass (x 640..832) and the booth's open
+# front (976..1232), either side of the street doors' picture (832..960), which stays. Nothing here is a walk area of
+# the measure (it walks from START as before), no frame or far side of it is in FRAMES or FARS, nothing here draws on
+# the level's randomness: the level from the hall on is the level as it was.
+#   The visitors' waiting room (WR), sealed and touching nothing, south of y = -128: BROWN's far side in its north wall,
+#     a bench, the lobby's clock (MAP29's, Map29Clock), the notice VISITORS: WAIT FOR THE PORTER; the start.
+#   The glass cell (CELL) with frame I (INSPECTION) in its south wall: glass to the hall and to the staff side, both
+#     stopping monsters' sight (blocksight) and, with the booth's lip, sound (two blocksound lines on every way out).
+#   The staff side (STAFF, the porter's walk: the lane along the cell's glass, the staff room with its desk; the gap
+#     under the cell and the strip, empty) behind staff rails (blockplayers). The porter's posts are where he sees it
+#     as soon as a doorway opens (Vadim's word through Claude on Fable, 2026-12-20: "he has to see at once who hung
+#     it"): at I in the lane behind the cell's rail, straight ahead of frame I (in view from the waiting room through
+#     the leaf, and in full view in the cell); at II in the pen at the booth's lip, straight ahead of frame II (in view
+#     through the leaf from the room, and from the hall's floor looking up into the booth).
+#   The issue booth (BOOTH) with frame II (ISSUE), the porter's own, in its south wall, open to the hall over a lip 48
+#     high: the one-way drop (nojump; a step is 24).
+# His renderer (GLES) draws through an open door every subsector with a corner in front of the far end's portal line:
+# so no sector here straddles the line of frame I (y 96) or frame II (y -48) or BROWN's far side (y -176): the staff
+# side and the booth are cut in two at y 96 (tools/portalcheck.py).
+LZ = 48
+LODGE_LOOK = look("CK", "FC", "KC", 184, LZ + 160, PAPER)       # the gatehouse's rooms (the duty room's walls, 160 high)
+FRAME_I, FRAME_II = 126, 127                                     # frame I, inspection; frame II, issue (the porter's own)
+BROWN = ajarmap.BROWN                                            # the leaf, 22 (ajar.zs AjarDoor.BROWN; gfx.py BROWN)
+GATE_PORTER_T, LODGE_LAMP_T, LODGE_KNOCK_T = 20680, 20681, 20682  # lodge19.zs: AjarGatePorter, AjarLodgeLamp, AjarLodgeKnocker
+CLOCK_T = 20570                                                  # MAP29's clock on a wall (map29.zs Map29Clock): the lobby's
+LODGE_SPOT = 1980                                                # MapSpots + k (lodge19.zs AjarLodge.SPOT): 1 the post at I,
+                                                                 # 2 the desk, 3 the post at II, 4 the staff door, 5 START,
+                                                                 # 6 the lane's end, 7 the staff room's west side
+KNOCK_LINE = 1989                                                # BROWN's far side's mouth (USE: the knock); the knocker's tid
+WR = (640, -448, 896, -192)
+CELL = (640, 128, 832, 192)                                      # his part of the cell (64 deep, and the alcove)
+LANE = (640, 192, 832, 240)                                      # the porter's, behind the rail (y 192): the post at I
+LANE_E = (832, 192, 848, 240)                                    # the lane's way into the staff room (the side pane ends)
+ALCOVE = (640, 112, 768, 128)                                    # frame I's alcove, 96 high: INSPECTION over it, 128 wide
+GAP = (784, 96, 848, 128)                                        # under the cell, behind its rail (y 128): empty
+STRIP = (784, 0, 848, 96)
+STAFF_S, STAFF_N = (848, -32, 960, 96), (848, 96, 960, 240)
+BOOTH_S, BOOTH_N, BOOTH_NE = (960, -32, 1280, 96), (960, 96, 1280, 192), (1048, 192, 1280, 240)
+PEN = (960, 192, 1048, 240)                                      # the porter's, behind rails: the post at II
+LIP_W, LIP = (976, 240, 1048, 256), (1048, 240, 1232, 256)       # the lip; its west end the pen's
+LODGE_DESK = (896, 128, 952, 176)                                # the porter's desk, where it stamps on its way
+WR_BENCH, WR_BACK = (704, -440, 832, -400), (704, -448, 832, -440)      # 64 clear either end (a 32 gap is a slot)
+for box in (CELL, LANE, LANE_E, GAP, STRIP, STAFF_S, BOOTH_S, BOOTH_N, BOOTH_NE, PEN, LIP_W, LIP):
+    room(box, LZ, LODGE_LOOK)
+room(STAFF_N, LZ, LODGE_LOOK, [(LODGE_DESK, block(40, "DT", "DS"))])
+m.sector(rect(*ALCOVE), floor=LZ, ceil=LZ + ajarmap.DOOR_H, light=184, **dress(wall="CK", ftex="FC", ctex="KC"))
+room(WR, LZ, look("CK", "FC", "KC", 168, LZ + 160, PAPER),
+     [(WR_BACK, dict(up=60, ftex="AJ9BU", side="AJ9BB")), (WR_BENCH, dict(up=20, ftex="AJ9BT", side="AJ9BS"))])
+# the glass: to the hall (its sill 16, its head 128 over the lodge's floor) and to the staff side
+pane_x(640, 832, 240, 256, z=LZ, sill=16, top=128)
+pane_y(128, 192, 832, 848, z=LZ, sill=16, top=128)
+for a, b in (((640, 240), (832, 240)), ((640, 256), (832, 256)), ((832, 128), (832, 192)), ((848, 128), (848, 192))):
+    m.line(a, b, blocksight=True, blocksound=True)
+over((640, 256), (832, 256), "LB")
+over((640, 240), (832, 240), "CK")
+# the booth's lip: open to the hall; monsters kept off it, sound kept in by its two lines
+for x1, x2 in ((976, 1048), (1048, 1232)):
+    m.line((x1, 256), (x2, 256), blockmonsters=True, blocksound=True)
+    m.line((x1, 240), (x2, 240), blocksound=True)
+    over((x1, 256), (x2, 256), "LB")
+# the staff rails: the cell's south wall over the gap (x 784..832; 832..848 is the side pane's end), the lane's (y 192),
+# the booth's west (to y 192), the pen's (y 192 and x 1048, through the lip)
+m.cut((784, 128), (832, 128))
+for a, b in (((784, 128), (832, 128)), ((640, 192), (832, 192)), ((960, -32), (960, 96)), ((960, 96), (960, 192)),
+             ((960, 192), (1048, 192)), ((1048, 192), (1048, 240)), ((1048, 240), (1048, 256))):
+    m.line(a, b, mid="AJRAIL", midboth=True, blockplayers=True, dontpegbottom=True)
+# the frames: I faces north into the cell, II north into the booth; BROWN's far side south into the waiting room
+ajarmap.recess(m, (672, 112), (736, 112), (0, -1), LZ, FRAME_I, far_id(RED))
+ajarmap.recess(m, (992, -32), (1056, -32), (0, -1), LZ, FRAME_II, far_id(RED))
+ajarmap.recess(m, (736, -192), (800, -192), (0, 1), LZ, far_id(BROWN), 101, far_colour=BROWN)
+m.line((736, -192), (800, -192), id=KNOCK_LINE, special=130, args=(KNOCK_LINE,), playeruse=True, repeatspecial=True)
+m.thing(768, -224, LODGE_KNOCK_T, id=KNOCK_LINE, angle=90)
+# INSPECTION over frame I's alcove, ISSUE over frame II; the notice on the waiting room's east wall (MAP19's own signs:
+# OWN_SIGNS, after Room 13's two, so that no other sign's name moves)
+def own_named(a, b, out, part, words, oh=96):
+    if LOOK:
+        w = abs(a[0] - b[0]) + abs(a[1] - b[1])
+        assert len(words) * 6 + 5 <= w, (words, w)
+        key = (LOOK, part, words, I1._shift(a, b, out), w, oh)
+        m.line(a, b, upper=OWN_SIGNS.setdefault(key, f"AJIZ{LOOK}{len(OWN_SIGNS):02d}"), dontpegtop=True, exact=True)
+    PLAQUES.append((a, b, words))
+
+
+own_named((640, 128), (768, 128), (0, -1), "CK", "INSPECTION")
+own_named((992, -32), (1056, -32), (0, -1), "CK", "ISSUE")
+plaque((896, -224), (896, -416), (1, 0), "CK", "VISITORS: WAIT FOR THE PORTER", z=LZ, own=True)
+# the staff door in the staff side's south wall, which another porter comes out of (a picture: nothing is behind it)
+if LOOK:
+    m.cut((864, -32), (928, -32))
+    m.line((864, -32), (928, -32), mid="AJ9SD", exact=True)
+# the porter (args: the colour on its back, 0, its own frame), its leaf on its back; the lamp over the cell's glass;
+# the clock on the waiting room's west wall
+m.thing(704, 216, GATE_PORTER_T, angle=270, args=(BROWN, 0, FRAME_II))
+ajarmap.door(m, BROWN, 704, 216, angle=270)
+m.thing(736, 228, LODGE_LAMP_T, angle=270, height=110)
+m.thing(642, -320, CLOCK_T, angle=0, height=72, args=(1, 100))
+for k, (x, y, a) in enumerate(((704, 216, 270), (924, 200, 270), (1016, 216, 270), (888, -8, 90), (896, 352, 90),
+                               (864, 216, 0), (870, 60, 90)), 1):
+    m.thing(x, y, MAPSPOT, id=LODGE_SPOT + k, angle=a)
 
 # --- the smoke runs' places (PaperTest, map19.zs): MapSpots, each turned the way in ------------------------
 # PROG + n: where the player stands for register n's answer meant (ANSWERS; 5 and 6: after the laps);
