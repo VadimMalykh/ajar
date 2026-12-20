@@ -67401,3 +67401,40 @@ only).** On the packed package: SIDE 1 67/0, 2 1/0, 3 25/0, 4 1/0, 5 5/0 with th
 21/0. The session's look at the pictures: the tic before and the tic after the move are one picture (the lamp's
 cord apart: the sprite's look), the look down into the floor's frame shows the leaf lying open beside the hole and
 the hall turned in it. **Not played by Vadim**: `MAP=SIDE ./run.sh`.
+
+## The ten-year door's second look (task tenyear-aged, 2026-12-20; a worker on Opus for Claude on Fable)
+
+**Decided.** Vadim, 2026-12-20, of MAP27's ten-year door (STORY.md, "How a time door reaches": the clock department's
+make that lasted into AFTER): "should we maybe make door in map27 look older? Or time doors are special and never got
+older?", then "Yes go with 10-years door second look". The made door ages; the found forty-year door (nobody made it)
+never does and is not touched. No rule, no message, no other door changed.
+
+**Built.** `gfx_clockdoor.leaf3_aged` draws the same leaf (leaf3 in SLATE) eighty years on: the slate faded greyer
+and chalky, worn thin and through to the timber at its edges next to the brass, round the escutcheon and at the
+foot; four soft scratches and two chips (lower panel, right stile, the brass edge dented beside it); the brass dull
+and browner, verdigris in its shaded sides and at the foot; the dial a little yellowed under a clouded glass with a
+glint at its top left; the hands at ten past ten, as on the new door (the clock still goes). Same silhouette, every
+part still there. `gfx.py` makes from it the sprite AJEY (nailed AJMY: a ten-year door is never nailed, made for
+completeness), the leaf texture AJDE11 (as gfx_olddoor's AJDEn) and the hand's AJEYA0 (`gfx.nailed`, factored out of
+the colour loop, draws the planks for both).
+Per door, not per level: `ajarthen.ten_year(..., aged=True)` writes the UDMF field `user_aged = 1` on both leaves;
+`AjarDoor.user_aged`, `Aged()` (clearscope), `TenYearHand()`. Aged changes the sprite in `Show` (leaning, hung,
+both leaves), `BackTex` (AJDE11), the status bar's picture (ajar.zs, one expression on the line that draws the
+carried door) and the thief's pack (enemies.zs). Only MAP27's door (`map_vacant.own_map`) is aged; MAP24's
+(`map_lefthanging`) and the labs' (`map_before`, `map_hinge`) are new as before. The look is the actor's, so it stays
+while carried, hung and taken down (and through a save, as any member of the actor: not tested).
+
+**Tests.** MAP27 MODE=3 `tenAgedLeaning`, `tenAgedInHand`, `tenAgedHungAfterAndEve` (inside the steps already there:
+no tic moved). New MODE=27 (`tools/smoke_MAP27_27.cfg`, 8 shots): leaning, in hand by the empty frame with the
+status bar, hung AFTER from the room and from either side of the open leaf, its other leaf on the eve the same; 3
+checks. MAP24 MODE=1 `tenYearNewNotAged`, `tenYearHungNewBothTimes`. MAP24's new door to compare: MODE=3's view "bay
+C THEN: the ten-year door on its rig in 122".
+
+**Checked** (a build of 4c7181a into the scratch folder, no error; pkgdiff against main's packages: ajar.pk3 the three
+new pictures and ajar.zs, enemies.zs, map24.zs, map27test.zs; ajar-classic.pk3 MAP27's two ten-year things with
+`user_aged`, nothing else; MAP24 byte for byte as main's, so no geometry check could change). MAP27 MODE=1..22, 24..27
+none failed (checks 85, 44, 55, 69, 15, 72, 109, 11, 0, 18, 54, 0, 0, 17, 3, 0, 0, 60, 24, 26, 30, 4; 0, 36, 0, 3);
+MODE=23 views only, no done line by design. MAP24 MODE=1 77/0, 2 154/0, 7, 8, 9, 10, 40 none failed, 3 and 5 views;
+MODE=6 96 checks: once 1 failed (`pluggedAt105ByTheClockedDoor`, the lodger's knocking times: a monster's timing,
+nothing of the door's look), then twice none failed. MAP27 MODE=27 and MAP24 MODE=3 also under GLES
+(`+vid_preferbackend 2`): the same pictures. **Not played by Vadim.**
