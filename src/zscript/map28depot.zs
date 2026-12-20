@@ -111,6 +111,17 @@ class Map28Depot : EventHandler
 	const GUARD_ID = 2963;                   // the line across the wicket's passage (line id)
 	const THEN_DY = 4096;
 	const REFUSAL = "Something of another time is still alive here.\nThe night cannot be left like that.";
+	// The door left for the morning (2026-12-20; PLAN.md, "The story's experiment: the run card at the machine and the
+	// door left for the morning"): the clocked door left on the yard's stand stays there for good once he is through the
+	// wicket into the lane (one way, empty hands). The first time he stands in the lane with it on the stand, said
+	// once: it is found there on the 14th, and the Institute puts it into the machine on the 15th. The pair of MAP24's
+	// "A door was found here.\nYou left it hanging." (map24.zs).
+	const LEFT_FOR_MORNING = "In the morning a door is found here.\nYou left it.";
+	const YARD_STAND = 2959;                 // the yard's stand (NightStand's tid; tools/map_return_depot.py STAND_TID)
+	static const double LANE[] = { 1536, 1920, 2816, 2176 };
+	bool leftSaid;
+	int leftSays, leftSaidAt;                // (the tests)
+	NightStand yardStand;
 	// NOW's coordinates (x1, y1, x2, y2; part 3 as moved 1024 north on 2026-12-09): where nothing may live THEN when he
 	// leaves; the wicket's passage
 	static const double SHOP[] = { 1600, 2880, 2176, 3216 };
@@ -352,6 +363,22 @@ class Map28Depot : EventHandler
 			Hold(alive > 0);
 		}
 		Words();
+		LeftForMorning();
 		LastTick();
+	}
+
+	void LeftForMorning()
+	{
+		if (leftSaid || !h) return;
+		let mo = players[consoleplayer].mo;
+		if (!mo || mo.health <= 0 || !InBox(mo.pos.xy, LANE[0], LANE[1], LANE[2], LANE[3])) return;
+		let nh = AjarNight.Get();
+		if (!nh || !nh.ready) return;
+		if (!yardStand) for (int i = 0; i < nh.stands.Size(); i++) if (nh.stands[i].tid == YARD_STAND) yardStand = nh.stands[i];
+		if (!yardStand || !yardStand.door || !yardStand.door.IsClocked() || yardStand.door.IsShadow()) return;
+		leftSaid = true;
+		leftSays++;
+		leftSaidAt = level.maptime ? level.maptime : 1;
+		h.Say(LEFT_FOR_MORNING);
 	}
 }

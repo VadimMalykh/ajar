@@ -1070,7 +1070,9 @@ extend class OpenDoorTest
 		8192, 1640, 90, 0, 0,             // the corridor's first stretch THEN, north: the night grille, the stub beyond
 		8192, 1990, 270, 0, 0,            // ... south: the shut door where MAP21 has 104, the goods edge, NO DOORS
 		1730, 1940, 315, 4, 1,            // the post NOW, ruined, sealed: nothing in it, the desk's wreck, stone in the east wall
-		7296, 1950, 90, -8, 0             // the hall THEN, its north wall: the brass shutter, shut
+		7296, 1950, 90, -8, 0,            // the hall THEN, its north wall: the brass shutter, shut
+		7284, 1608, 30, -6, 0,            // the run card THEN on the east tower, from the dais (2026-12-20)
+		7664, 2144, 0, 0, 0               // the east wall's north end THEN: CALIBRATION over the shut doorway (2026-12-20)
 	};
 	const MKEYS = 5; const MHANG = 11; const NECK_OPEN = 6;     // (NECK_OPEN: a view before the neck's two)
 	void MachineViews(Actor mo, int j, int before)

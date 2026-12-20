@@ -1,5 +1,5 @@
 // MAP28's checks for stage 3, the depot (tools/map_return_depot.py; map28depot.zs; night.zs the clock, the lines and
-// the stand; PLAN.md, "MAP28, stage 3: the depot, as built"). MAP=MAP28 MODE=n tools/smoke.sh, n 9..11 (map28test.zs
+// the stand; PLAN.md, "MAP28, stage 3: the depot, as built"). MAP=MAP28 MODE=n tools/smoke.sh, n 9..14 (map28test.zs
 // has 3..6, stage 2's 7 and 8). 9 and 10 start with the clocked door taken from the machine (141, the 15th) by script
 // and the player put on the low road THEN, as if he had come down it with the door.
 //   9  part 3 walked with USE: off the drop with the door, the winder twice, the door into 125, through, down NOW, the
@@ -41,6 +41,8 @@
 //   12 the last part's views (tools/smoke_MAP28_12.cfg): the square, the shelter, the stair, the line office, the night
 //      room, doors 2, 4 and 5 at every hour of the clock, the station and its frame 131, the theatre and the property
 //      store, the three fights' companies stood up (dormant); MAP22 MODE 12 (map22.zs Views28) the same places in MAP22
+//   14 the door left for the morning (2026-12-20, map28depot.zs LeftForMorning): the line once, the first time he is in
+//      the lane with the clocked door on the yard's stand; not with the stand empty, nor when leaned or taken back
 // MAP28 MODE 3 (map28test.zs, the whole level) hands its walk on to MODE 9's at the low road's lower stretch: `whole`
 // is then set, the door is the one he carried down the low road (nothing is given by script), the checks are counted in
 // Map28Test, and at the lane three more: the clocked door on the stand, his hands empty, the bridge down at both times.
@@ -93,7 +95,7 @@ class Map28DepotTest : EventHandler
 	int viewN, secrets0, winds0;
 	Map28Test whole;                   // MAP28 MODE 3: the whole level's walk, handed on to Walk at the low road (see above)
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (whole != null || k >= 9 && k <= 13) && level.mapname ~== "MAP28"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (whole != null || k >= 9 && k <= 14) && level.mapname ~== "MAP28"; }
 	bool Seg(int n)
 	{
 		bool now = tic >= cur && tic < cur + n;
@@ -308,7 +310,7 @@ class Map28DepotTest : EventHandler
 		}
 		cur = 2;
 		sn = 0;
-		if (!finished && mode < 11 && tic - stepAt > STEP_LIMIT)
+		if (!finished && (mode < 11 || mode == 14) && tic - stepAt > STEP_LIMIT)
 		{
 			Check(String.Format("step%dInTime", step), false, "timed out: " .. Where(mo) .. "; " .. Doors());
 			Done();
@@ -320,6 +322,7 @@ class Map28DepotTest : EventHandler
 		else if (mode == 11) Views(mo);
 		else if (mode == 12) Views12(mo);
 		else if (mode == 13) Square13(mo);
+		else if (mode == 14) Left14(mo);
 		Drive(mo);
 	}
 
@@ -448,6 +451,7 @@ class Map28DepotTest : EventHandler
 		if (St() && Waited(5))
 		{
 			Check("clockedDoorOnTheStand", stand.door == clocked && !h.carried && Said("There it opens nothing."), Doors());
+			Check("clockedDoorOnTheStandNothingYetOfTheMorning", md.leftSays == 0, Left());
 			Next();
 		}
 		// --- the wicket, the lane, out
@@ -458,6 +462,7 @@ class Map28DepotTest : EventHandler
 		if (St() && W(mo, (2640, 2124 + T), 8))
 		{
 			Check("throughTheWicket", TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 2560, 1920 + T, 2720, 2176 + T) && md.refusals == 0, Where(mo));
+			Check("throughTheWicketTheDoorLeftForTheMorning", md.leftSays == 1 && md.leftSaidAt > 0, Left());     // (MODE 14)
 			if (whole)
 			{
 				// the whole level's end: the door where the design leaves it, nothing in his hands, the bridge down at both times
@@ -1428,6 +1433,94 @@ class Map28DepotTest : EventHandler
 		LastUp(mo);
 	}
 
+	// === MODE=14: the door left for the morning (2026-12-20; map28depot.zs LeftForMorning) ============================
+	// The line "In the morning a door is found here.\nYou left it." comes once, the first time he stands in the lane with
+	// the clocked door on the yard's stand, and never else: not when he leans it there, nor when he takes it back, nor
+	// in the lane with the door elsewhere. First the lane with the clocked door hung in 125 (by script) and the stand
+	// empty: nothing said; then (posed back in the yard, as the wicket is one way) the door taken out of 125, leaned on
+	// the stand, taken back, leaned again, walked to the wicket: nothing said on the way; through it into the lane: said,
+	// once; a walk along the lane and back: still once.
+	bool InLaneThen(Actor mo) { return TimeOf(mo) == AjarThen.T_THEN && InBox(mo, 1536, 1920 + T, 2816, 2176 + T); }
+	string Left() { return String.Format("said %d time(s) (at %d), stand holds %s, carried %s, last said: %s", md.leftSays, md.leftSaidAt,
+		stand.door ? stand.door.Label() : "nothing", Carried(), h.said); }
+	int laneAt;
+	void Left14(Actor mo)
+	{
+		if (St() && Waited(2))
+		{
+			Start(mo);
+			ClearIn(AjarThen.T_THEN, 1600, 2272 + T, 2688, 3216 + T);
+			HangIn(mo, clocked, 125);                     // the door elsewhere: in the FITTERS bay THEN
+			h.carried = null;
+			Pose(mo, 2272, 2688 + T, 270);
+			Check("leftNotAtTheStart", md.leftSays == 0 && !md.leftSaid && !stand.door && clocked.frame == F(125), Left());
+			Next();
+		}
+		// the lane with the stand empty
+		if (St() && W(mo, (2272, 2474 + T))) Next();
+		if (St() && W(mo, (2640, 2424 + T))) Next();
+		if (St() && W(mo, (2640, 2296 + T), 6)) Next();
+		if (St() && W(mo, (2640, 2124 + T), 8)) { laneAt = tic; Next(); }
+		if (St() && Waited(35))
+		{
+			Check("leftNotSaidWithTheStandEmpty", InLaneThen(mo) && md.leftSays == 0 && !Said("You left it."), Where(mo) .. "; " .. Left());
+			// back in the yard (posed: the wicket is one way), the door out of 125 into his hands
+			laneAt = 0;
+			Pose(mo, 2432, 2688 + T, 90);
+			TakeDown(mo, 125);
+			Check("leftDoorBackInHand", h.carried == clocked && !clocked.frame, Doors());
+			Next();
+		}
+		// leaned on the stand, taken back, leaned again: nothing said of the morning
+		if (St() && Waited(5)) { UseAt(mo, 90); Next(); }
+		if (St() && Waited(5))
+		{
+			Check("leftNotSaidWhenLeaned", stand.door == clocked && !h.carried && Said("There it opens nothing.") && md.leftSays == 0, Left());
+			UseAt(mo, 90);
+			Next();
+		}
+		if (St() && Waited(5))
+		{
+			Check("leftNotSaidWhenTakenBack", !stand.door && h.carried == clocked && md.leftSays == 0, Left());
+			UseAt(mo, 90);
+			Next();
+		}
+		if (St() && Waited(5)) { Check("leftLeanedAgain", stand.door == clocked && !h.carried && md.leftSays == 0, Left()); Next(); }
+		// to the wicket: nothing said on the way, nor at its guard line
+		if (St() && W(mo, (2272, 2688 + T))) Next();
+		if (St() && W(mo, (2272, 2474 + T))) Next();
+		if (St() && W(mo, (2640, 2424 + T))) Next();
+		if (St() && W(mo, (2640, 2296 + T), 6))
+		{
+			Check("leftNotSaidBeforeTheWicket", !InLaneThen(mo) && md.leftSays == 0 && !Said("You left it."), Where(mo) .. "; " .. Left());
+			Next();
+		}
+		// through it: said at once, the first tic he stands in the lane
+		if (St())
+		{
+			if (InLaneThen(mo) && !laneAt) laneAt = tic;
+			if (!InLaneThen(mo)) laneAt = 0;
+			if (W(mo, (2640, 2124 + T), 8)) Next();
+		}
+		if (St() && Waited(3))
+		{
+			Check("leftSaidInTheLane", InLaneThen(mo) && md.leftSays == 1 && Said("In the morning a door is found here.\nYou left it.")
+				&& stand.door == clocked && !h.carried, Where(mo) .. "; " .. Left());
+			Check("leftSaidAtTheFirstStepIntoTheLane", laneAt > 0 && md.leftSaidAt > 0 && abs((md.leftSaidAt - level.maptime) - (laneAt - tic)) <= 2,
+				String.Format("in the lane from test tic %d, now %d; said at maptime %d, now %d", laneAt, tic, md.leftSaidAt, level.maptime));
+			Next();
+		}
+		// along the lane and back: once
+		if (St() && W(mo, (2112, 2000 + T))) Next();
+		if (St() && W(mo, (2640, 2100 + T))) Next();
+		if (St() && Waited(35))
+		{
+			Check("leftSaidOnce", md.leftSays == 1 && stand.door == clocked, Left());
+			Done();
+			Next();
+		}
+	}
+
 	// === MODE=10: the edges =======================================================================================
 	// the yard's runs: from (x, y) THEN, running `ang` (the gate, the walls, the buses)
 	static const double RUNS[] = {
@@ -1868,7 +1961,7 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the yard's west end: bus A, the lamps", (2250, 2424 + T), 160);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, the lane: the step down under the DEPOT porch", (2560, 2024 + T), 45);
+		if (At()) { md.leftSaid = true; View(mo, "THEN, the lane: the step down under the DEPOT porch", (2560, 2024 + T), 45); }   // (the morning's line, 2026-12-20, not over the lane's pictures: MODE 14 is its test)
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the lane west: the square's lamps far off", (2560, 2048 + T), 180);
 		if (Seg(69)) {}
