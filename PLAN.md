@@ -1862,12 +1862,12 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   card about its own up axis with the drawn body, walking only its wall, its head leaning away from his eye near its
   axis so that it is never seen edge-on ("The side lab: the imp on its wall", at the end). **Played by Vadim on 2026-12-20: SIDE, SIDE2 and SIDEE "all are
   working"**; the imp "doesn't look good ... go through walls" (mended the same day, as above: **owed, his play of the
-  mended imp**, `MAP=SIDE ./run.sh`, box B). **Asked by him the same day and not settled: the way in.** He took the
-  turn to come from a frame that lies ("if we put door frame on the floor ... it will change orientation when I go
-  through it"), not from a standing door as the lab has it; a standing door as the way in was never agreed ("The
-  room on its side: the way in, Vadim's question", at the end). **Waits for his word:** the way in (a frame lying in
-  the floor, a station more in SIDE2 first); the rolled way (it stops him or drops him, "The side lab, step 2",
-  "What does not work": dropped, or the roll by the fall); then the choice of a map.
+  mended imp**, `MAP=SIDE ./run.sh`, box B). **The way in, answered by him the same day: A** ("The room on its side:
+  the way in, Vadim's question", at the end): the room is met upright first, by its usual door; a frame lies in its
+  floor, and whoever drops through it comes out of that same frame standing in the turned room's wall, on his feet.
+  Built as a station in SIDE2 ("The side lab: the lying frame, in and back", at the end). **Waits for his word:** his
+  play of that station (`MAP=SIDE2 ./run.sh`) and of the mended imp; the rolled way (it stops him or drops him, "The
+  side lab, step 2", "What does not work": dropped, or the roll by the fall); then the choice of a map.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   One level begins inside a door's far side, shut, with no frame and empty hands, and the way opens where a porter
   hangs that door. Claude's proposal for the map: a prologue of MAP19, the porter back in its glass lodge; the other
@@ -68198,7 +68198,7 @@ SIDEE 1 51/0, 2 1/0; no script error. The session's look (the before and after p
 the east, U's upright imp against the card, the sheet of the twenty eyes about the axis): feet at its wall and head
 into the room from every side, and on its axis an imp leaning, not a sliver. **Not played by Vadim.**
 
-## The room on its side: the way in, Vadim's question (2026-12-20; Claude on Fable; nothing built, nothing agreed)
+## The room on its side: the way in, Vadim's question (2026-12-20; Claude on Fable; answered by him: A, built as SIDE2's lying frame)
 
 Vadim, after his play of SIDE, SIDE2 and SIDEE ("They all are working"): "I'm not sure I understand how it works. I
 was thinking that orientation depends of the frame, so if we put door frame on the floor for example, it will change
@@ -68222,3 +68222,91 @@ door: through the frame in the floor he sees the room standing on end before he 
 1, station 2; SIDE2's BLUE). Missing is one station: a floor frame in an upright hall over T's ceiling frame (T may
 lie under it in the map itself, or the move as now with no turn of the eye). **Next, on his word:** that station in
 SIDE2 (`tools/map_side2.py`, `src/zscript/onsidetest2.zs`), for his play, before any map is chosen.
+
+**His answer (2026-12-20):** "Yes all good"; then "maybe we could do the same room two times? So once it's entered by
+usual door (or other way) it's normal. But it has door on floor and if I go through it, it bacomes wall and room turns
+(in reality I just enter in different room I guess?)". Two readings were put to him: **A**, he comes out of that same
+frame, now standing in a wall, on his feet; **B**, he comes out of the room's usual door overhead, still falling,
+nothing turned. His answer: "A". **The rule:** a standing door never turns anything; whoever goes through a frame comes
+out standing in it; the room is met upright first, by its usual door. Built in "The side lab: the lying frame, in and
+back" (next).
+
+## The side lab: the lying frame, in and back (task side-floor-frame, 2026-12-20; a worker on Opus for Claude on Fable)
+
+**The rule as built** (Vadim's "A", above): the guest room U of SIDE2 is met upright by its usual door, which turns
+nothing (way A is off in play: `user_nowaya` on the AjarSideTurn thing; the tests turn it on for SIDE2 MODE 1 and 2
+alone, `AjarSide.wayATest`, so their way-A checks stand). A bare frame lies in U's floor: whoever drops through it comes
+out of the same frame standing in T's wall (U's floor), on his feet; back through it, the inverse.
+
+**Places and sizes.** The hole x 104..168, y 390.4..544 (64 by 153.6; its north end 16 from the north wall, so that the
+sill in T is (560 - 544) / 1.2 = 13.3 up and he can walk back in; 24 from BLUE's leaf, x 80..144 at the wall). It lies
+on the line from the door (x 96..160): the way to it is from the south; the 24 between it and the bed need not be a
+way. Its jambs are the frames' trim (AJTRIM) from 0 down to -64: the top 16 are U's own frame recess, at -16 is the
+move's plane, below it the jambs are T's recess (48 in U's measure, 57.6 in T) seen through the frame, and -64 is a
+**visual floor portal** (Sector_SetPortal tag 3990, type 0, floor, alpha 0) onto the **pit**: what lies beyond the
+frame, T as the move's inverse has it, i.e. the room turned half about the x line y = 467.2 (upside down under its own
+floor), built on empty map at +(0, 3000) (`tools/map_side2.py` FF, FZM, FE, FFLOOR, PORTAL_TAG, DPIT). U, hall A and
+the bath stay the real rooms; nothing is rebuilt under them. **T** has the standing frame's recess in its wall (sill
+13.3, x 2152..2216) and, behind the recess, U as the move has it (`onside.turned(more=)`), with BLUE's leaf stamped flat
+into that copy's top (U's north wall: `more=` stamps). The pit shows BLUE's leaf as a wall sprite turned half about x
+(`AjarSideCopyLeaf`, XFLIP YFLIP); both copies have BLUE's glow where U's leaf has it, turned (`AjarSideCopyGlow`).
+
+**The move P** (`onside.zs` S5, `AjarSideTurn.FrameT` / `FrameU`, `AjarSide.Frames`): (x, y, z) -> (x + 2048,
+-57.6 - 1.2 (z + 16), 13.3 + (y - 390.4) / 1.2): U's -z is T's +y (out of the wall), x kept, the hole's south end at
+the sill; its linear part is T's own turn undone (eye, view and speed by BackD / BackV, as the lab's moves, k 1.2). It
+fires when his eye is under -16 inside the hole while he falls (or stands); back, when his middle is past the standing
+frame's plane in T (y < -57.6 inside the frame), by P's inverse. Facing north eyes down he comes out upright; eyes
+level, looking up; from the west side, a roll of 90, eased as the lab eases it.
+
+**Found before building (the first stop):** no north-south place 64 from BLUE (decided: 24 is enough, he stands on
+solid floor beside BLUE's hole); the lab's own move (OutView: T's turn, then the line portal) would glue the hole's
+north end to the sill with x mirrored and bring him out upside down, hence P, a second kind of move beside it (OutView
+and BLUE's way unchanged); a copy cannot lie under a real room here (the door's sector and BLUE's recess are in the
+way), hence the pit on empty map and the floor portal.
+
+**Engine facts.** The visual floor portal draws right under GLES; with alpha 255 on the anchor (the floor's own picture
+over it) it is not seen at all: alpha 0. A visual portal keeps the floor solid, so the move cannot wait for the plane:
+he lands on -64 and the move fires on the landing tic (eye -24 .. -27; that tic's fall speed, -11, is the tic before's,
+`lastVelZ`). The pit's surfaces are lit only by lights in the pit (hence its own glow). A point light under U's floor
+(radius 67, 120 under it) lit U's ceiling 232 above it: not used (below). An AjarDoor's `frame` is its AjarFrame, not
+the sprite frame.
+
+**Checks** (one full `./build.sh` of abf11f7 into the task's scratch, 13 min; all with `+vid_preferbackend 2`, 800 by
+600, no script error): SIDE2 MODE 1 67/0, MODE 2 1/0 (pairs 1.10..2.05%, main 1.03..2.06%; the walk and run tic pairs
+16.4..29.3%, main 14.9..26.7%: the hole is in U's view), **MODE 3** (new, `tools/smoke_SIDE2_3.cfg`) 121/0, **MODE 4**
+(new, pictures, `tools/smoke_SIDE2_4.cfg`) 1/0. MODE 3: through the usual door no move, he stands upright in U; into
+the hole from its south end walking and running, eyes level, 20 up, 20 down, 90 down, at 30 degrees walking, and from
+the west side stepping in: the move fires once, eye kept exactly (P of it), view and speed turned exactly, out at 13.2 a
+tic into T, lands 15..18 tics later 118 out, unhurt, not stuck; at the rim (8 short of it) he does not slide in; BLUE's
+way to hall 2 afterwards works. MODE 4 pairs (`tools/onside_compare.py`): in, eyes down 16.1%; eyes level 8.0%; west
+side eyes down 60 13.9%; eyes down 45 near the south end 20.8%; back, eyes level 1.04%; back, eyes down 30 0.99%.
+pkgdiff against main's package: maps/SIDE2.wad (375,578 -> 728,550 bytes), AJSD0101..0514 changed and AJSD0515..0939
+new (SIDE2's baked pictures: 839 instead of 414; SIDE's AJSD0000..0100 and SIDE.wad the same), zscript/onside.zs and
+onsidetest2.zs; the classic package the same entry for entry. SIDE 1..6, BLANK 1, SIDEE 1, 2 on the same package
+(onside.zs is theirs too): SIDE 1 67/0, 2 1/0, 3 25/0, 4 1/0, 5 11/0, 6 8/0, BLANK 1 21/0, SIDEE 1 51/0, 2 1/0, as
+before. Cost: the package +1.0 MB (the baked pictures), the build as before.
+
+**What the move back does** (measured, accepted as the lab's finding): out of T's frame he comes up rising in the hole
+and falls back into it, and the move takes him out of T's frame again: walking, his eye at most 8.6 over U's floor;
+running, 56.9 (his feet 15.9 over it, over the rim, but with no way forward in the air); at a slant of 20, 15.9. Never
+out into U, never stuck, unhurt; each ends standing in T. To leave T: BLUE's way (to hall 2), as before.
+
+**What does not work / to judge in play.**
+- The pictures at the move in are not the lab's: 8..21% (aim 5% eyes down, 8% the others). The shapes agree; what
+  is left is light: T's recess is lit by BLUE's lid glow 24 beside it, the hole's jambs in U are not (diff pictures in
+  the task's scratch, `look/left_in_eyesdown.png`, `left_in_eyesdown45.png`), and the trim's bands, laid from the top
+  in both, run the other way round in the image of the recess. A glow under U's floor brought the pairs in to 8..9.6%
+  but lit U's own ceiling and the back pairs to 3.4 / 7.3%: taken out (no light from under U's floor). The back pairs
+  are at the lab's level.
+- From the west side he is carried over the 64 walking or running (feet down to -14), and running at 30 degrees; he
+  drops only stepping in slowly. Accepted: the way from the door is from the south.
+- BLUE in the two copies (the pit, the copy behind T's frame) is BLUE as at the start: not synced. Seen wrong when he
+  takes BLUE down (or hangs another leaf in its frame) and then looks into the lying frame from U or out of the standing
+  frame in T: the copies still show BLUE hanging, and its glow.
+- The move fires on the landing tic, not in the air: the picture of the tic before is from 7 higher.
+
+**How to play it:** `MAP=SIDE2 ./run.sh`; from the start through hall A's door north into the guest room: the frame lies
+in the floor straight ahead; walk into it from its south end. In T, turn round and walk back into the frame in the wall
+(and see what the move back does); out of T by BLUE in its floor, as before.
+
+**Not played by Vadim.**
