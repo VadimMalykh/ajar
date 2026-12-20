@@ -67395,3 +67395,9 @@ hand work, MAP26's room of eight doors); the imp on the wall in the lab.
   side from matched cameras and from his standing eye, the automap. The renderer: the container's is GLES on
   llvmpipe already; his machine's is his play.
 
+
+**The last round (2026-12-20, the session's; the package of `wt.sh pack` at 53e0377, main's 5e0f189 merged in: notes
+only).** On the packed package: SIDE 1 67/0, 2 1/0, 3 25/0, 4 1/0, 5 5/0 with the imp's four told as open; BLANK 1
+21/0. The session's look at the pictures: the tic before and the tic after the move are one picture (the lamp's
+cord apart: the sprite's look), the look down into the floor's frame shows the leaf lying open beside the hole and
+the hall turned in it. **Not played by Vadim**: `MAP=SIDE ./run.sh`.
