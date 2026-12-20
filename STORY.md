@@ -186,7 +186,10 @@ one BEFORE and leaves the other in the depot) is shown and stays.
   it is a rule of the puzzle and the level teaches it by play.
 - **Which time am I in:** nothing on screen names the time, and no time door says which way it leads, but
   for MAP30's bus plates. Open on 2026-12-20.
-- The machine starts twice (the 14th's evening in MAP21, the 15th in MAP25). Kept.
+- The machine starts twice (the 14th's evening in MAP21, the 15th in MAP25). Kept until now; Vadim,
+  2026-12-20: MAP21's start "looks exactly like actual experiment next day", and MAP21 is to get another way
+  out. Planned, nothing built or chosen: `PLAN.md`, "Owed", MAP21. Once it is built the machine runs once, on
+  the 15th, and this line and the gap "who takes the forty-year door out of the machine" below change with it.
 - THEN is a named day per level, not a running clock: levels carry no state.
 - The eve shows a lit Institute thirty years after NOW's ruin. Kept.
 - Why RED is not rusted in MAP30: by assertion (Vadim's choice, option C).
