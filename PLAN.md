@@ -439,10 +439,20 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP22 "Day Return"
 
-- **The forty-year door from the bus to the machine, told** (Vadim, 2026-12-20; to discuss and design, nothing
+- **The forty-year door's two gaps, told** (Vadim, 2026-12-20; to discuss and maybe close later, nothing
   built): "we don't tell how it went from the bus 14th to the institute 15th (map25)? Just for plan now, maybe
-  we could discuss and implement that part of story later." The one gap in the door's round (`STORY.md`, point
-  8). Which level tells it is open too: MAP22 (where the door leaves the bus), MAP21 (where it hangs in the
+  we could discuss and implement that part of story later." And, the same day: "add to plan both gaps to
+  discuss (and maybe close) later: 14th - from bus to machine; 14-15th from machine to other frame in
+  institute so then I put it to machine again 15th." The two gaps in the door's round (`STORY.md`, point 8):
+  1. **The 14th: from the bus to the machine.** MAP22 leaves it on the bus; in MAP21, the 14th's evening, it
+     hangs in the machine ("The machine starts on the door it was found with.").
+  2. **The 14th's evening to the 15th: out of the machine again.** MAP21 ends with it hung in the machine
+     (the machine runs only while it hangs there); MAP25 starts with it leaning NOW in the start hall
+     (`tools/map_opendoor.py`, in no frame), and he hangs it in the machine THEN himself. Nothing says who
+     took it down or where it was. Claude's note: it turns up on NOW's side, where there is nobody but him,
+     which leans to his own hand; not decided.
+
+  One telling may close both (if the door only ever moves by his hand). Which level tells it is open too: MAP22 (where the door leaves the bus), MAP21 (where it hangs in the
   machine on the 14th's evening), MAP25 (the field trials room) or MAP29 (where he watches himself carry it to
   the bus). The two ways named so far, and the two questions of the same day that go with it (who of THEN could
   have used the door; NOW day for day with THEN), are in `STORY.md`, "Open, or unsaid on purpose", "To be

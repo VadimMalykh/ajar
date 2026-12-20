@@ -122,7 +122,8 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
    - the 15th, 11:45: Experiment 1 runs on it;
    - it is taken out and carried 36 hours back by rig 2 (MAP28), to the depot.
    - Told: "In the morning a door is found here. / You left it." (MAP28, decided 2026-12-20) and the depot's
-     tag. How it comes from the bus to the machine is unsaid.
+     tag. Unsaid, two gaps: how it comes from the bus to the machine on the 14th, and who takes it out of
+     the machine between the 14th's evening and the 15th ("To be settled", below).
 9. **Experiment 1 as it happened.** The player hangs the forty-year door in the machine. It reaches eighty
    years from THEN: AFTER. What lived there came back through it. (Told: "EXPERIMENT 1. In the machine the
    clocked door reaches twice as far: forty years after your own time.")
@@ -225,6 +226,11 @@ one BEFORE and leaves the other in the depot) is shown and stays.
     player carries it himself, as he carried it to the bus; or the field trials' crew takes a door that is
     "not ours" off their bus and the clock department puts it in the machine. The second gives the Institute
     a hand in Experiment 1 as it happened, and with it the question why its people did not use the door.
+  - **Who takes the forty-year door out of the machine between the 14th's evening and the 15th** (Vadim,
+    2026-12-20: "14-15th from machine to other frame in institute so then I put it to machine again 15th").
+    MAP21 ends with it hung in the machine; MAP25 starts with it leaning NOW in the start hall, and he hangs
+    it in the machine himself. Nothing chosen. It turns up on NOW's side, where there is nobody but him: if
+    the door only ever moves by his hand, one telling closes this gap and the one above.
     The levels start with the door in four different places (hung in the machine in MAP21, leaning in the
     depot in MAP22, leaning NOW in MAP23, MAP24 and MAP25), since levels carry no state: whatever is told
     has to live with that.
