@@ -1868,8 +1868,8 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   the end; maps SIDE, SIDE2, SIDEE): the copies built stretched by 1.2 (`PixelRatio = 1.0` gone), MAP02's guest room
   turned and rolled, Entryway's hall turned in the classic package, the views side by side; the imp and the stimpack
   on box B's wall in SIDE as played. The imp on the wall, which went through walls in his play, mended 2026-12-20: a
-  card about its own up axis with the drawn body, walking only its wall ("The side lab: the imp on its wall", at the
-  end). **Owed: his play of SIDE2 and SIDEE** (and his word on the imp on the wall, and
+  card about its own up axis with the drawn body, walking only its wall, its head leaning away from his eye near its
+  axis so that it is never seen edge-on ("The side lab: the imp on its wall", at the end). **Owed: his play of SIDE2 and SIDEE** (and his word on the imp on the wall, and
   on the rolled way: it stops him or drops him, "The side lab, step 2", "What does not work"), then the choice of a map.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   One level begins inside a door's far side, shut, with no frame and empty hands, and the way opens where a porter
@@ -68012,10 +68012,46 @@ Pictures: the task's scratch `look/before/`, `look/after/` (v00..v14 the same ey
 `look/before_after_v00.png`, `_v06`, `_v13`, `look/upright_vs_card_v20_21.png`.
 
 **What does not work / to judge.**
-- *Seen along its up axis it is a sliver.* When the eye is at the imp's x and z (the imp on the wall straight ahead at
+- ~~*Seen along its up axis it is a sliver.* When the eye is at the imp's x and z (the imp on the wall straight ahead at
   his eye's height, close: after/v08; MODE 5's view 17 shows nothing), the card is edge-on, as an upright Doom sprite
   is from straight above. The design as given; two ways if it shows in play: tilt the card toward the eye when the eye
-  is near its axis (what GZDoom's XY billboard does for an eye above a sprite), or leave it.
+  is near its axis (what GZDoom's XY billboard does for an eye above a sprite), or leave it.~~ Mended the same day by
+  the tilt (below): the chase ends with the imp there, so it was what he would see most.
 - It sees all round (LOOKALLAROUND), where an upright imp sees ahead only.
 - The feet: the lowest row sits at the wall's face; U's upright imp sinks one row into its floor and its corpse three:
   in T neither does (nothing drawn in a wall). A pixel or three of difference.
+
+**The tilt** (the same task, the same day: the design as given by Claude on Fable; Vadim's word is the first part's).
+Why: the imp chases him along its wall to his own x and height, so at the end of the chase it is straight in front of
+him when he faces its wall, and the edge-on card of after/v08 was what he would see most.
+- *The rule.* a is the angle between the imp's up axis (+y from its feet's point on the wall) and the line from there to
+  the eye. While a >= 30 the card is as before. While a < 30 its head leans away from the eye until the axis is 30 off
+  the eye's line (the least lean that does it, at most 30); the feet stay at the wall's point. So the card is never
+  drawn at less than half its length.
+- *As built: the lean is about the card's own columns*, away from the side the card faces. Then its feet's edge stays
+  on the wall and its face turns toward the eye. The side it faces is the eye's bearing as in U (the upright card
+  turned, as before), and that is up to 10.4 degrees off the eye's own direction in T (atan 1.2 - atan 1/1.2). So the
+  lean lies within 10.4 degrees of the plane of +y and the eye's line, not in it; the amount is worked out for the real
+  eye, so the 30 holds. Leaned in that plane exactly, one corner of the feet's edge would go up to 2.6 into the wall and
+  the face would be turned 10 degrees from the eye.
+- *No jumps.* The lean's direction (and with it the card's turn and its rotation frame) follows the eye's by at most
+  30 degrees a tic: half a turn in 6 tics (0.17 seconds), so a walk past the axis turns the head round, it does not
+  flip it. Within 2 degrees of the axis the eye's bearing is not used and the last one stays. The numbers are from a
+  model of an eye going straight through the axis (84 to 800 from the feet, 4 to 16.7 a tic, 0 to 6 aside): with 2 and
+  30 the length seen is never under 0.50 of the full; holding within 5 brings it to 0.45, a bound of 20 a tic to 0.45 at
+  a run. The tilt's own risk is the eye passing the axis exactly: the head is then turned toward the eye for a few
+  tics, and only the 30 of lean and the short distances of T keep it at half its length.
+- *Drawn.* A lean needs all three of FLATSPRITE's angles: the renderer turns it by M = Ry(270 - angle) Rx(-pitch)
+  Ry(-roll) in its axes (x, z, y), so angle, pitch and roll are M's Y-X-Y angles, M taking the sprite's columns to the
+  card's and its rows' -y to the card's up (the card flat in the map's plane: the angle kept). Unleaned this is the card
+  of before (the pairs the same to the pixel). Scale.y stays negative and the GLES cut did not come back: every
+  picture is whole. The three angles are not drawn turning between tics (the renderer would turn each on its own, not
+  the card): its Prev is kept, so its place still is.
+- *The room it needs.* The lean is not inside the body's box, as the design thought: the box is 34.2 thick in z (17.1 to
+  a side), and the leaning card reaches sqrt(37.2^2 + 32^2) = 49.1 from the body's middle in x and sqrt(37.2^2 +
+  26.7^2) = 45.8 in z (37.2: TROOI's 62 rows times 1.2 times sin 30; 32 the widest frame's half, 26.7 that over 1.2 in
+  z). So its walk keeps that room free: 50 in x (the engine's CheckMove of its box moved 15.8 either way: lines and 3D
+  floors, not things) and 46 in z to T's floor and ceiling (in place of the card's 26.7). It stays with its middle 46 or
+  more over T's floor, where his eye is 41: so it ends level with his eye or just over it. A step out of a place short of
+  that room is let through. MODE 6's check of the card's corners: in T's open space as before, and within that room (in
+  place of within the body in x).

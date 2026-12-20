@@ -10,7 +10,10 @@
 //   5  things (S4): the lamp's looks, the pickup, the imp on its wall (checks and pictures; its throw, his harm, its
 //      being shot, its death and corpse)
 //   6  box B's imp as played: 15 views from five eyes on T's floor while it walks (tools/smoke_SIDE_6.cfg), every tic
-//      its body and card inside T; then pairs of the upright imp in U and the card on its wall from matched eyes
+//      its body and card inside T; then pairs of the upright imp in U and the card on its wall from matched eyes; then
+//      the lean: a frozen imp from eyes on its axis, 5, 15, 25 off it, and walks across it, each also as a stencil
+//      (tools/onside_lean.py measures the card's length in those); every tic the lean's turn, the three angles' card
+//      and the length seen
 // Box A: oy 0, far side x 64..128 (201, RED hung in hall 1's frame 101), north frame 102 at x 160..224 (BLUE, its far
 // side 202 in hall 2); T at x 1024. Box B: oy 3072, both at x 96..160, frames 103 (GREEN), 104 (YELLOW, far side 204).
 
@@ -783,7 +786,8 @@ class OnSideTest : EventHandler
 			if (!t.InT(c[i] + (0, 0.02, 0))) return String.Format("the card's corner %d out of T: ", i) .. V3(c[i]);
 			why = OpenAt(c[i], c[i].z);
 			if (why != "") return String.Format("the card's corner %d: ", i) .. why;
-			if (c[i].x < im.pos.x - r || c[i].x > im.pos.x + r) return String.Format("the card's corner %d beyond the body in x: ", i) .. V3(c[i]);
+			if (abs(c[i].x - im.pos.x) > wi.RES_X + 0.01 || abs(c[i].z - wi.MidZ()) > wi.RES_Z + 0.01)
+				return String.Format("the card's corner %d beyond the room its walk keeps (%d in x, %d in z): ", i, wi.RES_X, wi.RES_Z) .. V3(c[i]);
 		}
 		return "";
 	}
@@ -830,6 +834,7 @@ class OnSideTest : EventHandler
 			string why = Inside(tb, im);
 			if (why != "") { if (!insideBad) insideFirst = String.Format("tic %d: ", tic) .. why .. "; " .. Where(im); insideBad++; }
 			walkMax = max(walkMax, max(abs(im.pos.x - walkFrom.x), abs(im.pos.z - walkFrom.z)));
+			LeanTick(mo, tic > 20 && tic < 20 + 70 * 15);
 			let bi = ThinkerIterator.Create("DoomImpBall");
 			Actor b;
 			while (b = Actor(bi.Next())) if (b.target == im && boxBBalls.Find(b) == boxBBalls.Size())
@@ -848,6 +853,7 @@ class OnSideTest : EventHandler
 		}
 		Pairs6(mo);
 	}
+	// (views 0..14 and 26..65: the checks of the lean, LeanTick, every tic)
 	// the upright imp of box A's U and the test's imp on its wall, frozen in one frame, from matched eyes (U's eye, and
 	// the same turned): the card should be the upright imp's picture turned a quarter (tools/onside_compare.py)
 	AjarSideImp pimp;
@@ -879,7 +885,168 @@ class OnSideTest : EventHandler
 		}
 		for (int i = 1; i < 8; i += 2) if (tic == 20 + 70 * (18 + i) + 20 && pimp)
 			Info(String.Format("pair view %d: the card's bearing %.1f, SpriteAngle %.1f (rotation %d), angle %.1f pitch %.1f roll %.1f scale (%.3f,%.3f), feet ", 18 + i, pimp.bearing, pimp.SpriteAngle, pimp.Rot16(), pimp.angle, pimp.pitch, pimp.roll, pimp.scale.x, pimp.scale.y) .. V3(pimp.feet));
-		if (ViewAt(26)) Done("sideImp");
+		if (ViewAt(26))
+		{
+			if (pimp) pimp.Destroy();
+			if (puimp) puimp.Destroy();
+		}
+		LeanViews(mo);
+		if (ViewAt(26 + 2 * LEAN_VIEWS))
+		{
+			Check("leanTurnsBounded", leanStepMax <= AjarSideImp.LEAN_STEP + 1e-6, String.Format("the lean's direction turned at most %.2f in a tic (bound %d), %d tics", leanStepMax, AjarSideImp.LEAN_STEP, leanTics) .. leanStepWhere);
+			Check("cardAnglesExact", axisErrMax < 1e-6, String.Format("the drawn card's axes off the meant ones by at most %.2g", axisErrMax));
+			Check("cardNeverEdgeOn", lenMin >= 0.45, String.Format("the card's length seen at least %.3f of its length face-on (%d tics; worst: ", lenMin, lenTics) .. lenWhere .. ")");
+			Done("sideImp");
+		}
+	}
+
+	// --- the lean (views 26..65): a frozen imp on box A's wall, its middle 160 over T's floor; eyes 120 from its feet's
+	// point, on its axis and 5, 15, 25 degrees off it to four sides, and walks of the eye across the axis; each view twice,
+	// as drawn and as a stencil (magenta, bright) for the measure of its length in the picture
+	const LEAN_VIEWS = 20;
+	const LEAN_D = 120;                 // (T is 153.6 deep: the eye 33.6 from its far wall)
+	AjarSideImp limp;
+	double leanStepMax, axisErrMax, lenMin;
+	int leanTics, lenTics;
+	string leanStepWhere, lenWhere;
+	Array<AjarSideImp> lastImps;
+	Array<double> lastLean;
+	// every tic of MODE 6: each imp on a wall, the lean's turn since the tic before, the angles' card, the length seen
+	void LeanTick(PlayerPawn mo, bool seen, AjarSideImp only = null)
+	{
+		if (lenTics == 0 && lenMin == 0) lenMin = 9;
+		let it = ThinkerIterator.Create("AjarSideImp");
+		AjarSideImp im;
+		while (im = AjarSideImp(it.Next()))
+		{
+			if (!im.posed || !im.onWall) continue;
+			int j = lastImps.Find(im);
+			if (j < lastImps.Size())
+			{
+				double st = abs(Actor.DeltaAngle(lastLean[j], im.leanDir));
+				if (st > leanStepMax) { leanStepMax = st; leanStepWhere = String.Format("; at tic %d", tic); }
+				lastLean[j] = im.leanDir;
+				leanTics++;
+			}
+			else { lastImps.Push(im); lastLean.Push(im.leanDir); }
+			double k = im.K(), sb = sin(im.bearing), cb = cos(im.bearing);
+			Vector3 col = (-sb, 0, -cb / k);
+			col /= col.Length();
+			axisErrMax = max(axisErrMax, max((im.DrawnAxis(0) - col).Length(), (im.DrawnAxis(1) - im.upDir).Length()));
+			// (seen: the eye in T, in front of its wall)
+			if (!seen || im.poseHeld || only && im != only || im.eyeAxis >= 90 || !im.turn || !im.turn.InT(im.poseEye)) continue;
+			double r = SeenLength(im, im.poseEye);
+			lenTics++;
+			if (r < lenMin) { lenMin = r; lenWhere = String.Format("tic %d, eye %.1f off the axis, lean %.1f", tic, im.eyeAxis, im.lean); }
+		}
+	}
+	// the card's axis from its feet's point to its head's (the frame's top row over its origin column) seen from the eye,
+	// as the angle between them against the angle the same length makes face-on at the same distance
+	double SeenLength(AjarSideImp im, Vector3 eye)
+	{
+		Vector3 f = (im.pos.x, im.wallY, im.MidZ()), h = f + im.upDir * (im.K() * FrameRows(im));
+		Vector3 a = f - eye, b = h - eye, m = (f + h) / 2 - eye;
+		double seen = acos(clamp(a.Unit() dot b.Unit(), -1, 1));
+		double full = 2 * atan((h - f).Length() / 2 / m.Length());
+		return full > 0 ? seen / full : 1;
+	}
+	int FrameRows(AjarSideImp im)
+	{
+		TextureID tex;
+		bool mir;
+		[tex, mir] = im.CurState.GetSpriteTexture(im.Rot16());
+		if (!tex.IsValid()) return 0;
+		Vector2 size = TexMan.GetScaledSize(tex);
+		return int(size.y);
+	}
+	// view i's eye (0 face-on to the card's middle: the reference; 1 on the axis; 2..13 a off the axis toward T's +x, +z,
+	// -x, -z; 14..19 walks along x across the axis: (speed, the pose's tics after the crossing) (8,1) (8,2) (8,3) (8,5)
+	// (16,1) (16,2))
+	static const double leanOff[] = { 5, 15, 25 };
+	static const double walkSpeed[] = { 8, 8, 8, 8, 16, 16 };
+	static const int walkAfter[] = { 2, 3, 4, 6, 2, 3 };        // (the pose kept is the tic before's: 1, 2, 3, 5, 1, 2)
+	Vector3 LeanEye(int i, Vector3 f)
+	{
+		if (i == 0) return (f.x + LEAN_D, f.y + 37, f.z);
+		if (i == 1) return f + (0, LEAN_D, 0);
+		double a = leanOff[(i - 2) / 4], ph = 90 * ((i - 2) % 4);
+		return f + LEAN_D * (sin(a) * cos(ph), cos(a), sin(a) * sin(ph));
+	}
+	void LeanViews(PlayerPawn mo)
+	{
+		if (ViewAt(26))
+		{
+			Vector3 ip = ta.Turned((128, ta.user_oy + 192, 0));
+			limp = AjarSideImp(Actor.Spawn("AjarSideImp", ip));
+			limp.Init(ta, ip, 270);
+			limp.SetState(limp.SpawnState, true);
+			limp.tics = -1;
+			lastImps.Clear();
+			lastLean.Clear();
+			Info("lean: the imp on box A's wall at " .. V3(limp.pos) .. String.Format(", its middle %.1f over T's floor", limp.MidZ()));
+		}
+		if (!limp) return;
+		Vector3 f = (limp.pos.x, limp.wallY, limp.MidZ());
+		Vector3 aim = f + (0, 37, 0);
+		if (tic >= 20 + 70 * 26) LeanTick(mo, true, limp);
+		for (int i = 0; i < LEAN_VIEWS; i++)
+		{
+			int n = 26 + 2 * i;
+			int t0 = 20 + 70 * n;
+			bool walk = i >= 14;
+			int w = walk ? i - 14 : 0;
+			double sp = walk ? walkSpeed[w] : 0;
+			double x0 = -64, x1 = walk ? sp * walkAfter[w] : 0;
+			if (tic == t0)
+			{
+				vn = n;
+				limp.poseHeld = false;
+				limp.A_SetRenderStyle(1, STYLE_Normal);
+				limp.bBright = false;
+				Vector3 e = walk ? f + (x0, LEAN_D, 0) : LeanEye(i, f);
+				Vector3 d = aim - e;
+				string what = i == 0 ? "face-on to its middle (the reference)" : i == 1 ? "on its axis" : walk ? String.Format("a walk across its axis at %.0f a tic, its pose %d tics after the crossing", sp, walkAfter[w] - 1)
+					: String.Format("%.0f off its axis toward T's %s", leanOff[(i - 2) / 4], (i - 2) % 4 == 0 ? "+x" : (i - 2) % 4 == 1 ? "+z" : (i - 2) % 4 == 2 ? "-x" : "-z");
+				View(mo, "the lean, " .. what, e, VectorAngle(d.x, d.y), -atan2(d.z, d.xy.Length()));
+			}
+			// a walk: 10 tics standing at its start, then along x at its speed through the axis to its end, where the
+			// pose is kept for the pictures (the eye stays)
+			if (walk && tic > t0 + 10 && tic < t0 + 70)
+			{
+				if (!limp.poseHeld)
+				{
+					double x = min(x0 + sp * (tic - t0 - 10), x1);
+					hEye = f + (x, LEAN_D, 0);
+					if (x >= x1) limp.poseHeld = true;      // no pose after this tic's (or the one before's)
+				}
+				else hEye = limp.poseEye;                   // then the eye where its kept pose was made
+				Vector3 d = aim - hEye;
+				hA = VectorAngle(d.x, d.y);
+				hP = -atan2(d.z, d.xy.Length());
+				Apply(mo);
+			}
+			if (tic == t0 + 69)
+			{
+				Vector3 e = limp.poseEye;
+				Info(String.Format("lean view %d: eye %.1f off the axis, lean %.2f toward %.1f (target %.1f), bearing %.1f, frame rot %d rows %d, angle %.2f pitch %.2f roll %.2f; seen length %.3f; eye ", n, limp.eyeAxis, limp.lean, limp.leanDir, limp.leanTo, limp.bearing, limp.Rot16(), FrameRows(limp), limp.angle, limp.pitch, limp.roll, SeenLength(limp, e)) .. V3(e));
+			}
+			if (tic == t0 + 70)
+			{
+				// the same pose again as a stencil, from the eye it was made for
+				vn = n + 1;
+				limp.poseHeld = true;
+				limp.A_SetRenderStyle(1, STYLE_Stencil);
+				limp.SetShade(0xFF00FF);
+				limp.bBright = true;
+				Vector3 e = limp.poseEye;
+				Vector3 d = aim - e;
+				double va = VectorAngle(d.x, d.y), vp = -atan2(d.z, d.xy.Length());
+				View(mo, "the same as a stencil", e, va, vp);
+				Vector3 hd = f + limp.upDir * (limp.K() * FrameRows(limp));
+				Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, String.Format("AJARTEST lenview %d ref %d eye %.3f %.3f %.3f view %.4f %.4f feet %.3f %.3f %.3f head %.3f %.3f %.3f rows %d k %.4f seen %.4f", n + 1, i == 0 ? 1 : 0,
+					e.x, e.y, e.z, va, vp, f.x, f.y, f.z, hd.x, hd.y, hd.z, FrameRows(limp), limp.K(), SeenLength(limp, e)));
+			}
+		}
 	}
 
 	// --- the tic --------------------------------------------------------------------------------------------------

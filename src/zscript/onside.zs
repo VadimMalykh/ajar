@@ -162,10 +162,12 @@ class AjarSideLid : Actor
 // An imp that keeps U's down in T (PLAN.md, "The side lab: the imp on its wall"): it stands on the wall that was U's
 // floor (T's y = wallY), its down -y, and is the upright imp of U turned, in all it does:
 //   Drawn: a card about its own up axis (+y), feet at the wall, turned about y toward the eye each tic, as Doom turns an
-//     upright imp's card about z: a flat sprite (angle 0, roll -90, pitch the card's turn; WorldOffset puts its pivot,
+//     upright imp's card about z: a flat sprite (angle, pitch and roll the card's turn; WorldOffset puts its pivot,
 //     the sprite's own origin, at the feet on the wall), scaled so that under the engine's 1.2 it is the upright card
 //     turned (along y k per texel row, across sqrt(sin^2 b + cos^2 b / k^2) per column, b the eye's bearing as in U).
-//     Its rotation frame by that bearing against its facing in the wall's plane (SPRITEANGLE).
+//     Its rotation frame by that bearing against its facing in the wall's plane (SPRITEANGLE). Near its axis (the eye
+//     less than 30 degrees off it) the head leans away from the eye, about the card's columns, until the axis is 30
+//     off the eye's line, at most 30: never drawn edge-on. The lean's direction turns at most 30 degrees a tic.
 //   A body that is the drawn one: a box from the wall out to the head (Radius 34.2: TROOA1's 57 rows times 1.2 over 2),
 //     34.2 thick in z (its 41 columns over 1.2).
 //   It walks in the wall's plane (x, z) as A_Chase walks an imp in U (8 a step, eight directions, Doom's choice of
@@ -186,7 +188,16 @@ class AjarSideImp : DoomImp
 	int wdir;                       // its walk's direction in that plane (0..7 as Doom's, 8 none)
 	double bodyH;                   // its body's thickness in z (the height it was given: a corpse keeps it)
 	Vector3 feet;                   // the card's pivot this tic: the sprite's origin on the wall (for the tests)
-	double bearing;                 // the eye's bearing about its up axis this tic, as an angle in U
+	double bearing;                 // the card's bearing about its up axis this tic (the eye's, followed), as an angle in U
+	const LEAN_MIN = 30;            // the card's axis never nearer the eye's line than this (drawn at half its length or more)
+	const LEAN_MAX = 30;            // the head's lean at most (37.2 of TROOI's 74.4 to the side)
+	const LEAN_STEP = 30;           // the lean's direction turns at most this a tic (half a turn in 6 tics)
+	const LEAN_HOLD = 2;            // within this of its axis the eye's bearing is not used: the last one is kept
+	const RES_X = 50;               // the leaning card's reach from its body's middle in x (sqrt(37.2^2 + 32^2) = 49.1)
+	const RES_Z = 46;               // and in z (sqrt(37.2^2 + (32 / 1.2)^2) = 45.8)
+	double leanDir, leanTo, leanTurn, lean, eyeAxis;
+	Vector3 upDir, poseEye;
+	bool posed, poseHeld;           // (poseHeld: the tests keep a pose for a picture)
 	int steps, refused;
 	Default
 	{
@@ -234,32 +245,88 @@ class AjarSideImp : DoomImp
 		Super.Tick();
 		if (bDestroyed || !onWall) return;
 		if (abs(pos.y - (wallY + radius)) > 1e-6) SetOrigin((pos.x, wallY + radius, pos.z), true);
-		Pose();
+		if (!poseHeld) Pose();
 	}
 
-	// the card turned toward the eye (players[consoleplayer].camera)
+	// the card turned toward the eye (players[consoleplayer].camera), and leaning its head away from the eye near its axis
 	void Pose()
 	{
 		Actor cam = players[consoleplayer].camera;
 		if (!cam) return;
 		Vector3 eye = (cam.pos.xy, cam.player ? cam.player.viewz : cam.pos.z + cam.height / 2);
+		poseEye = eye;
 		double k = K();
-		if (abs(eye.x - pos.x) > 1e-3 || abs(eye.z - MidZ()) > 1e-3) bearing = BearingOf(eye);
+		// a: the angle between its up axis (+y from its feet's point on the wall) and the line from there to the eye
+		Vector3 base = (pos.x, wallY, MidZ());
+		Vector3 d = eye - base;
+		double dl = d.Length();
+		eyeAxis = dl > 1e-6 ? acos(clamp(d.y / dl, -1, 1)) : 0;
+		// The card's turn and its lean go together: the lean is about the card's own columns (its feet's edge stays on the
+		// wall), away from the side the card faces. The side it should face is the eye's bearing as in U (the upright
+		// card turned, as before); in T's (x, z) the card's face for bearing b is (cos b, -k sin b), the lean the other way.
+		// Its direction (leanDir, an angle in T's x-z plane: x = cos, z = sin) follows the eye's by at most LEAN_STEP a tic,
+		// and keeps its target while the eye is within LEAN_HOLD of the axis (there the bearing is not defined).
+		if (!posed || eyeAxis >= LEAN_HOLD)
+		{
+			double b = (!posed && eyeAxis < LEAN_HOLD) ? bearing : BearingOf(eye);
+			leanTo = VectorAngle(-cos(b), k * sin(b));
+		}
+		if (!posed) leanDir = leanTo;
+		leanTurn = Actor.DeltaAngle(leanDir, leanTo);
+		leanTurn = clamp(leanTurn, -LEAN_STEP, LEAN_STEP);
+		leanDir = Actor.Normalize180(leanDir + leanTurn);
+		posed = true;
+		// the card's bearing (as in U) is the one whose face is opposite the lean; its rotation frame by it
+		bearing = VectorAngle(-cos(leanDir), sin(leanDir) / k);
 		SpriteAngle = Actor.Normalize180(bearing + 180 - wa);
 		double sb = sin(bearing), cb = cos(bearing);
+		Vector3 col = (-sb, 0, -cb / k);
+		double sx = col.Length();
+		// the lean: the least turn of +y toward leanDir that puts the card's axis LEAN_MIN or more off the eye's line,
+		// at most LEAN_MAX (none while the eye is LEAN_MIN or more off the axis: the card is upright, as before)
+		Vector3 l = (cos(leanDir), 0, sin(leanDir));
+		lean = 0;
+		if (dl > 1e-6 && d.y / dl > cos(LEAN_MIN))
+		{
+			double dy = d.y / dl, q = (l.x * d.x + l.z * d.z) / dl;
+			double r = sqrt(dy * dy + q * q);
+			if (r > cos(LEAN_MIN)) lean = atan2(q, dy) + acos(clamp(cos(LEAN_MIN) / r, -1, 1));
+			lean = clamp(lean, 0, LEAN_MAX);
+		}
+		upDir = (0, cos(lean), 0) + l * sin(lean);
 		// The flat sprite lies in the map's plane, its columns along +x, its rows along +y (-y with Scale.y < 0) from its
-		// origin, and is turned by angle (about z), then pitch (about the turned x), then roll (about its own normal)
-		// (hw_sprites.cpp CalculateVertices). Angle 0, roll -90 and pitch t make its plane contain the y axis, its rows
-		// along -y, its columns along (cos t, 0, -sin t); a column of the upright card turned is (-sin b, 0, -cos b / k)
-		// (b the eye's bearing as in U; the columns' sense measured: MODE 6's pairs from the side).
+		// origin, and is turned about its pivot by M = Ry(270 - angle) Rx(-pitch) Ry(-roll) in the renderer's axes
+		// (X, Y, Z) = (x, z, y) (hw_sprites.cpp CalculateVertices). So M takes X to the card's columns' direction and Z to
+		// its up (the rows' -y): angle, pitch and roll are M's Y-X-Y angles. Unleaned this gives angle 0, roll -90 and
+		// pitch the card's turn, as before (the columns' sense measured: MODE 6's pairs from the side).
 		// Scale.y is negative: the renderer without clip planes (GLES, his and the tests') cuts a sprite in a sector with
 		// 3D floors by its upright heights and then draws what is left over, here one row smeared across the whole card
 		// (hw_sprites.cpp SplitSprite, then PutSprite; the side lab's step 1: "a flat sprite is drawn as one row
 		// smeared"); with the heights upside down it cuts nothing and draws the card once.
-		angle = 0;
-		roll = -90;
-		pitch = VectorAngle(-sb, cb / k);
-		Scale = (sqrt(sb * sb + cb * cb / (k * k)), -k);
+		Vector3 cg = (col.x / sx, col.z / sx, col.y / sx), ug = (upDir.x, upDir.z, upDir.y);
+		Vector3 ng = ug cross cg;
+		double bb = acos(clamp(ng.y, -1, 1)), aa, cc;
+		if (sin(bb) > 1e-6)
+		{
+			aa = atan2(ng.x, ng.z);
+			cc = atan2(cg.y, -ug.y);
+		}
+		else
+		{
+			// the card flat in the map's plane (unleaned, the eye straight along the wall): only aa + cc (or cc - aa) is
+			// fixed; keep the angle it had
+			aa = 270 - angle;
+			cc = ng.y > 0 ? atan2(ug.x, cg.x) - aa : atan2(ug.x, cg.x) + aa;
+		}
+		angle = Actor.Normalize180(270 - aa);
+		pitch = Actor.Normalize180(-bb);
+		roll = Actor.Normalize180(-cc);
+		Scale = (sx, -k);
+		// the pose is set afresh each tic: no turning between two of them (the renderer would interpolate the three angles
+		// one by one, which is not the turn between the two poses); its place is still drawn between tics
+		Vector3 pv = Prev;
+		ClearInterpolation();
+		Prev = pv;
 		// its feet on the wall: the sprite's lowest row at the wall's face (Doom raises an upright sprite that reaches
 		// below the floor the same way; a corpse's too here, so nothing drawn is in the wall)
 		TextureID tex;
@@ -275,8 +342,8 @@ class AjarSideImp : DoomImp
 			below = max(0, size.y - ofs.y);
 			shift = (mir ? -1 : 1) * (size.x - 2 * ofs.x);
 		}
-		feet = (pos.x, wallY + k * below, MidZ());
-		WorldOffset = feet + (-sb, 0, -cb / k) * shift - pos;
+		feet = base + upDir * (k * below);
+		WorldOffset = feet + col * shift - pos;
 	}
 	// the rotation (of 16, as the renderer counts) SpriteAngle shows
 	int Rot16() { return int(((SpriteAngle + 202.5) % 360 + 360) % 360 / 22.5) % 16; }
@@ -289,12 +356,25 @@ class AjarSideImp : DoomImp
 		Vector2 size = (0, 0), ofs = (0, 0);
 		if (tex.IsValid()) { size = TexMan.GetScaledSize(tex); ofs = TexMan.GetScaledOffset(tex); }
 		double k = K(), sb = sin(bearing), cb = cos(bearing);
-		Vector3 col = (-sb, 0, -cb / k), up = (0, k, 0);
+		Vector3 col = (-sb, 0, -cb / k), up = upDir * k;
 		double l = mir ? -(size.x - ofs.x) : -ofs.x;            // the columns' first, from the origin
 		double across = (i & 1) ? l + size.x : l;
 		double along = i < 2 ? ofs.y : ofs.y - size.y;
 		return feet + col * across + up * along;
 	}
+	// the card's columns' and up's directions as the renderer turns the flat sprite by angle, pitch and roll (the tests:
+	// the three angles give the card meant); which 0 the columns, 1 the up
+	Vector3 DrawnAxis(int which)
+	{
+		// M = Ry(270 - angle) Rx(-pitch) Ry(-roll) in (X, Y, Z) = (x, z, y), applied to X (columns) or Z (up)
+		Vector3 v = which ? (0, 0, 1) : (1, 0, 0);
+		v = RotY(v, -roll);
+		v = RotX(v, -pitch);
+		v = RotY(v, 270 - angle);
+		return (v.x, v.z, v.y);
+	}
+	static Vector3 RotY(Vector3 v, double t) { return (cos(t) * v.x + sin(t) * v.z, v.y, -sin(t) * v.x + cos(t) * v.z); }
+	static Vector3 RotX(Vector3 v, double t) { return (v.x, cos(t) * v.y - sin(t) * v.z, sin(t) * v.y + cos(t) * v.z); }
 
 	// --- its walk in the wall's plane: Doom's P_Move, P_TryWalk and P_NewChaseDir, in (x, z) ------------------------------
 	// one step of the imp's speed in direction d (0 east, 2 U's north: T's -z)
@@ -305,16 +385,19 @@ class AjarSideImp : DoomImp
 		return WallTo(pos.x + speed * cos(a), pos.z - speed * sin(a) / K());
 	}
 	// the body to (nx, nz) on its wall, if T lets it: the engine's own move (lines, things, 3D floors and the floor and
-	// ceiling where it would be), no step up (MaxStepHeight 0), and room for the widest card to either side in z
+	// ceiling where it would be), no step up (MaxStepHeight 0), and room for the card leaning any way: RES_Z to either
+	// side in z (the floor and ceiling there), RES_X in x (the body's box moved by the difference, lines and 3D floors
+	// only). A step out of a place short of that room is let through when it goes away from what is too near.
 	bool WallTo(double nx, double nz)
 	{
 		Vector3 old = pos;
 		steps++;
 		SetZ(nz);
 		bool ok = TryMove((nx, old.y), 1);
-		double m = CARD_HALF / K(), mz = nz + bodyH / 2;
+		double mz = nz + bodyH / 2, ox = RES_X - radius;
 		ok = ok && abs(pos.z - nz) < 1e-6 && abs(pos.y - old.y) < 1e-6 && nz >= floorz - 1e-6 && nz + height <= ceilingz + 1e-6
-			&& mz - m >= floorz - 1e-6 && mz + m <= ceilingz + 1e-6;
+			&& (mz - RES_Z >= floorz - 1e-6 || nz > old.z) && (mz + RES_Z <= ceilingz + 1e-6 || nz < old.z)
+			&& (nx > old.x || CheckMove((nx - ox, old.y), PCM_NOACTORS)) && (nx < old.x || CheckMove((nx + ox, old.y), PCM_NOACTORS));
 		if (!ok)
 		{
 			SetOrigin(old, true);
