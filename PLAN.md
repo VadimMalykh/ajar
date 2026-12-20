@@ -67273,3 +67273,83 @@ less `notSavedBeforeTheHeap` and `savedOnceOnly`), 39 14, 40 and 41 0 failed, 2 
 at f97d8b4. On that package, all 0 failed, no script error: LOOP 1 (68 checks), 2 (51), 3 (2), 19 (29), 20 (14);
 MAP30 1 (34), 2 (39), 3 (24), 19, 23 (33), 39 (14), 40, 41, and other-one's 44 and 45 (10). No MAP30 run wrote a
 save; LOOP's only saves are the engine's own as the level is entered again after THE END (modes 1, 2, 19).
+
+## The side lab, step 1: the box (task side-lab, 2026-12-20; a worker on Opus for Claude on Fable)
+
+"The order", 3, "The room on its side": the lab asked first on a plain box, the engine tried. **Not played by Vadim.**
+No level and no door kind changed (one line in ajar.zs: SIDE left out of the generic test tour, as every lab).
+
+**Files.** `tools/map_side.py` (map SIDE: two boxes, their halls, their turned copies), `tools/onside.py` (the turn:
+any upright place, a udmf.Map, built again turned a quarter about the x axis, with the pictures of every face baked
+from the upright ones; written for step 2), `tools/gfx_side.py` (the faces: each wall, floor and ceiling its own
+colour and word, an arrow with a foot to the left; the halls; the lamp), `src/zscript/onside.zs` (the move in and
+out, the hands in T, the floor frame's lid), `src/zscript/onsidetest.zs` (MODE 1 to 5), `tools/smoke_SIDE_1..5.cfg`,
+`tools/onside_compare.py` (the pixel count of the pairs a mode names). Editor numbers 20900 to 20903.
+
+**How to run.** `MAP=SIDE ./run.sh`: from hall 1 through the RED door into box A (U, upright), and on the tic he is
+through he is in T, falling. `MAP=SIDE MODE=n tools/smoke.sh "$S/mn"`: 1 the falls (67 checks), 2 the crossing's
+pictures (pairs for onside_compare.py), 3 the way back and the hands (25 checks), 4 its pictures, 5 the things.
+Box A: frames at different x (way in x 64..128, way on x 160..224), the lamp a sprite. Box B (y 3072): frames
+opposite, the lamp a body; its fall goes from the ceiling's frame straight through the floor's.
+
+**The turn.** U (x, y, z) is T (x + 1024, z + oy, oy + 384 - y): U's south wall (the way in) is T's ceiling, U's
+north wall T's floor, U's floor and ceiling T's walls, the step a rib on a wall. What each frame shows (hall 1, hall
+2) is built turned too: hall 1 a shaft over the ceiling's frame, hall 2 a pit 352 deep under the floor's. Several
+spans of space over one spot of T (the pit under the north wall) are 3D floors (Sector_Set3dFloor, solid, no light
+effects, their sides drawn from the upper or lower texture). Every face's picture is baked texel by texel from the
+upright face it shows (101 pictures for the two boxes); sizes and pegging as GZDoom draws them, flats u = x, v = -y.
+
+**Station 1, the fall: the picture kept.** Measured by onside_compare.py, the frame before the move (U) against the
+frame after (T), the same eye, threshold 24 of 255: straight 1.03% of the pixels differ, slant 30° 0.86%, eyes 20
+up 1.01%, 20 down 0.39%, slant 30° the other way with eyes 10 down 0.68%. What differs is the lamp (station 6) and
+a pixel's edge along the frames' jambs. Walking and running, three frames each (the move between the second and
+third): the move's tic changes the picture no more than an ordinary tic of walking (walk 9.1% against 9.8%, run
+10.0% against 17.0%; the ordinary tic there is the hall's own portal, seamless). MODE 1: eye kept to 0.01, view
+and speed turned exactly (forward to down), the view free at once (a mouse turn moves it), the roll a slant leaves
+(up to 90°, 180° with eyes down: the picture kept means his up is turned too) eased to nothing over 24 tics as he
+falls, landing in 17 to 22 tics with no harm, not stuck; box B's fall through the ceiling's frame and on through the
+floor's frame comes out in hall 2.
+
+**Engine facts found.** (1) **Doom's pixel ratio stretches the world's height, not the screen**: with the default
+1.2 a wall turned to be a floor changes shape (28% of the pixels differed); `PixelRatio = 1.0` in SIDE's MAPINFO
+made it 1%. Step 2 needs it on the whole map that holds a turned room, and every upright place of that map is then
+drawn 1/1.2 as tall (a look to judge in that map). (2) `evenlighting`: no fake contrast, so a wall turned keeps
+its light. (3) View roll and pitch ±90 work for the player (probed; the weapon is not rolled). (4) A door leaf as
+a **flat sprite is drawn as one row smeared** along it, in all five ways tried (flat sprite at angle 0 and 90, with
+a pitch, rolled 180; a wall sprite pitched 90 does not lie flat either); so the lid is the floor's own picture (below).
+(5) A command set in a handler's tick is not the one the player's think reads: the tests move him by
+HandleMovement, as partstest.zs does. (6) The leaf's glow (AjarDoor's point light, 80, 56 up) must be carried to
+T too: without it the wall round the frame was darker in T.
+
+**Station 2, the way back.** The floor's frame open (a door hung in it): standing on its edge and stepping in, he
+falls in, and as his eye passes 16 below T's floor he comes out upright in hall 2 beyond U's north frame, walking
+north at his falling speed (12), no harm, not stuck. Eyes down into it: out at once upright looking north. Eyes
+level (facing east): the picture kept leaves him rolled a quarter, eased off as on the fall. **Measured: walking or
+running on across the open floor frame he crosses it** (64 wide, his body 32: unsupported 4 tics, a dip of 10 and a
+step out), as "gaps are run across": he falls in only when he stops on it. A design question for the plan.
+**The hands** (my reading of the brief, to confirm): a door hung in T's floor frame lies as a lid flush beside the
+hole, where U's leaf lies against the north wall beside its frame; it is the floor's own picture (the lid's 3D floor
+top's control sector, its ceiling: the plain face, or the face with the leaf of RED, BLUE, GREEN or YELLOW lying on
+it, mirrored as U's wall sprite shows it), and its glow. Looking down by 20 or more within 96 he takes it (also the
+lid he stands on: he stays standing, the hole shuts under him: the shut frame's face at -16, AJFRAME's picture), and
+hangs a carried door the same way; out of reach or looking level he does not; the engine's use trace does not find
+it (a hand-made test, as the brief said). Hanging the door under his own feet: the hole opens and he falls out into
+hall 2. All 25 checks pass.
+
+**Station 6, things (tried, shown; not finished).** The lamp: three sprite looks in box A (a rolled sprite, a flat
+sprite, a rolled wall sprite) and a body in box B (a sector, turned with the rest). The body is identical by
+construction in both copies; each sprite look matches only from one direction or not at all. **Recommended: the
+body.** A pickup (stimpack) on the wall that was U's floor: drawn standing upright on that wall (a billboard, not
+lying); taken by walking into it (pickupTaken). The imp keeping U's down (SideTestImp: no gravity, held at its wall,
+roll 90): stands rolled on its wall, turns to him, walks along its wall (checked). **Open:** it did not throw in the
+test's window (a throw made by its state did not show either), and the test's shot did not hit it, so its throw,
+its death and its corpse on the wall are not shown; its box stays the upright cylinder (Radius 20, Height 56), not
+turned. Step 2 should not count on monsters that keep the old down without a lab of their own.
+
+**For step 2.** onside.turned(dest, src, turn, control=, tags=, hole=, closed=, lid=, leaves=) takes any upright
+Map of axis-aligned rectangle sectors (map_side.composite shows how a place and what its frames show are glued into
+one source); it refuses a cell made of sectors of two lights. Its pictures are baked from textures the build makes
+(not Doom's own: those would need reading from the IWAD). The move (onside.zs) takes its numbers from the AjarSideTurn
+thing; U's and T's extents (InU/InT) are the lab's box and must be generalized.
+
+**The checks of this round** are written below this line by the worker before the merge.
