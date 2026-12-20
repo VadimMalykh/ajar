@@ -164,3 +164,5 @@ version "4.10"
 #include "zscript/map30.zs"               // MAP30 "As You Were": its own things (the signal out by day)
 #include "zscript/map30test.zs"           // MAP30 "As You Were": the town and the round, its tests
 #include "zscript/otherone.zs"            // the other one in the town: the marine at the store's arcade's gate, MAP08 and MAP30 (task other-one)
+#include "zscript/onside.zs"              // the side lab (map SIDE): the room on its side, the move into the turned copy and out
+#include "zscript/onsidetest.zs"

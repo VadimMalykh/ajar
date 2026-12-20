@@ -250,6 +250,8 @@ import map_flip                                  # the 64 Flip's lab (flip.zs, f
 MAPS["FLIP"] = map_flip                         # numbering moves
 import map_asyouwere                             # MAP30 "As You Were" (then.zs, leak.zs AFTER, map30test.zs): last,
 MAPS["MAP30"] = map_asyouwere                   # so that no other map's numbering moves
+import map_side                                  # the side lab (onside.py the turned copy, onside.zs, onsidetest.zs): last, so
+MAPS["SIDE"] = map_side                         # that no other map's numbering moves
 
 
 from prove import proof                         # noqa: E402,F401 (the proof itself: tools/prove.py)
