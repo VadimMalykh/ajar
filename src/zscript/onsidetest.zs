@@ -15,6 +15,7 @@ class SideTestImp : DoomImp
 {
 	// An imp that keeps T's down: it stands on the wall that was U's floor (y = wallY + radius), floats along it
 	double wallY;
+	bool onWall;        // (box A's wall is at y 0)
 	Default
 	{
 		+NOGRAVITY +FLOAT +DONTFALL +ROLLSPRITE +ROLLCENTER
@@ -24,8 +25,8 @@ class SideTestImp : DoomImp
 	override void Tick()
 	{
 		Super.Tick();
-		if (wallY && !bCorpse) { SetOrigin((pos.x, wallY + radius, pos.z), true); vel.y = 0; }
-		if (wallY) roll = 90;
+		if (onWall && !bCorpse) { SetOrigin((pos.x, wallY + radius, pos.z), true); vel.y = 0; }
+		if (onWall) roll = 90;
 	}
 }
 
@@ -588,6 +589,7 @@ class OnSideTest : EventHandler
 			Vector3 ip = ta.Turned((200, ta.user_oy + 300, 0));
 			imp = SideTestImp(Actor.Spawn("SideTestImp", (ip.x, ip.y + 20, ip.z - 28)));
 			imp.wallY = ta.user_oy;
+			imp.onWall = true;
 			imp.angle = 180;
 			uimp = Actor.Spawn("DoomImp", (200, ta.user_oy + 300, 0));
 			uimp.bDormant = true;
@@ -609,6 +611,7 @@ class OnSideTest : EventHandler
 			mo.angle = 0; mo.pitch = 0;
 			mo.A_SetHealth(100);
 			mo.player.cheats |= CF_GODMODE;
+			mo.player.cheats &= ~CF_NOTARGET;
 			imp.bDormant = false;
 			imp.target = mo;
 			imp.SetState(imp.SeeState);
@@ -622,6 +625,8 @@ class OnSideTest : EventHandler
 			let bi = ThinkerIterator.Create("DoomImpBall");
 			Actor b;
 			while (b = Actor(bi.Next())) if (b.target == imp && !ballSeen) { ballSeen = tic; Info("a ball from " .. V3(b.pos) .. " speed " .. V3(b.vel)); }
+			// (A_Chase throws by chance: if it has not by the second second, it is made to, to see the ball)
+			if (tic == 20 + 70 * 21 + 35 && !ballSeen) { Info("no throw of its own in 105 tics: made to"); imp.SetState(imp.MissileState); }
 		}
 		if (tic == 20 + 70 * 22)
 		{
@@ -641,7 +646,8 @@ class OnSideTest : EventHandler
 			hitsWas = imp.health;
 			imp.bDormant = true;
 			mo.angle = mo.AngleTo(imp);
-			mo.pitch = mo.PitchTo(imp, imp.height / 2);
+			double dz = imp.pos.z + imp.height / 2 - (mo.pos.z + mo.height / 2 + mo.AttackZOffset);
+			mo.pitch = -VectorAngle(mo.Distance2D(imp), dz);
 			mo.LineAttack(mo.angle, 2048, mo.pitch, 10, 'Hitscan', "BulletPuff");
 		}
 		if (tic == 20 + 70 * 23 + 2)
