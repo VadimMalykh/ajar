@@ -3,6 +3,9 @@
 A first-person game on the GZDoom engine where your main tool is a door.
 Idea 1 from `../IDEAS.md`. Status: playable test level (see "Prototype status").
 
+**The story as decided, in one place: `STORY.md`** (the times, who made which door, the experiment, the end, what is
+open). A task that changes a decision of the story changes it there.
+
 ## Owed: what each map still lacks, and the plan to finish it (made 2026-11-30)
 
 Vadim, 2026-11-30, after MAP25: "what I thought that final map design appeared to be your 'first playable
