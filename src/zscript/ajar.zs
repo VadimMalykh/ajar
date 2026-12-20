@@ -1486,10 +1486,20 @@ class AjarHandler : EventHandler
 		bool wasHome = f.door && f.door.home, secret = SecretFrame(f);
 		if (f.door && !carried)
 		{
+			// a clocked door: the two times its leaves hang at, in words, where the time label's table knows them
+			// (timelabel.zs PairWords; "" elsewhere, and the line is as before)
+			string pairSaid = "";
+			if (f.door.IsClocked() && AjarThen.Find())
+			{
+				AjarDoor tw = f.door.Twin();
+				int ta = AjarTimeLabel.SlotAt(f.pos.xy);
+				int tb = tw && tw.frame ? AjarTimeLabel.SlotAt(tw.frame.pos.xy) : ta == f.door.SpanFrom() ? f.door.SpanFrom() + 1 : f.door.SpanFrom();
+				pairSaid = AjarTimeLabel.PairWords(level.mapname, ta, tb);
+			}
 			carried = Unhang(f);
 			PlayTake(user);
 			if (actsQuiet) {}
-			else if (carried.IsClocked()) Say("You take down the " .. carried.ClockName() .. " door.\n" .. (carried.SpanFrom() ? "Then and before" : "Now and then") .. ", the frame is empty.");
+			else if (carried.IsClocked()) Say("You take down the " .. carried.ClockName() .. " door.\n" .. (pairSaid != "" ? pairSaid : carried.SpanFrom() ? "Then and before" : "Now and then") .. ", the frame is empty.");
 			else if (carried.IsPair()) Say("You unhinge a leaf of the " .. carried.Label() .. " pair.");
 			else Say("You unhinge the " .. carried.Label() .. " door.");
 			// a door come home taken down: one more line, if what was said leaves room for it (two lines at most)
@@ -4709,6 +4719,7 @@ class AjarCarpets : AjarExhibit
 class AjarStatusBar : BaseStatusBar
 {
 	HUDFont big;
+	HUDFont small;             // (the time label: timelabel.zs)
 
 	// the icons of the keys the HUD shows, right to left: room keys 4..1, then the machine's first key (ledger25.zs)
 	// and its second (theatre25.zs)
@@ -4728,6 +4739,7 @@ class AjarStatusBar : BaseStatusBar
 		Super.Init();
 		SetSize(0, 320, 200);
 		big = HUDFont.Create("BIGFONT");
+		small = HUDFont.Create("SMALLFONT");
 	}
 
 	override void Draw(int state, double TicFrac)
@@ -4752,6 +4764,8 @@ class AjarStatusBar : BaseStatusBar
 			DrawImage(icons[k], (kx, 8), DI_SCREEN_RIGHT_TOP | DI_ITEM_RIGHT_TOP, 1.0, (-1, -1), (2, 2));
 			kx -= 62;
 		}
+		// the time the player stands in, MAP22 to MAP30, left of the carried door's icon (timelabel.zs)
+		AjarTimeLabel.Draw(self, small, CPlayer);
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
 		if (!h) return;
 		// an open Stray door: how long it has left, always

@@ -4,7 +4,8 @@
 // Frames (NOW / THEN / BEFORE): A the test room 101 / 121 / 141 (BEFORE free in yard A), B the lobby 105 / 125,
 // C the hall's bay 102 / 122 / 142, D the strongroom 104 / 124 / 144, E the wet bay 103 / 123 / 143. GREEN's far
 // side 203 / 223 / 243 (the sump, the store, the cellar). Causes: 11 the test room's mouth (follows 141), 12 the
-// hoist (BEFORE), 13 the valve (THEN). Basins NOW: 2410 the cistern, 2411 the sump, 2412..2415 the outfalls
+// hoist (BEFORE), 13 the valve (THEN), 14 the alcove entered (NOW), 15 the belt (THEN), 16 the heap (NOW), 17 the
+// string line (BEFORE), 18 the company (THEN: he has stood THEN; the hall's first company comes on it). Basins NOW: 2410 the cistern, 2411 the sump, 2412..2415 the outfalls
 // before 101, 105, 102, 104, 2417 the outfall before BLUE's far side 202 in the night room.
 // The way out, built (PLAN.md, "MAP24: the way out built: BLUE hung fifty years ago"): the night room NOW (way_home,
 // one clean room since 2026-12-05) has BLUE's far side 202 in its west end, behind a pane of glass since 2026-12-11,
@@ -48,6 +49,10 @@ class AjarLeftHanging : EventHandler
 	const MOUTH = 11;
 	const ALCOVE = 14;                     // the second version: a cause NOW, set when the alcove is first entered
 	const ALCOVE_X1 = 944; const ALCOVE_X2 = 1024; const ALCOVE_Y1 = 960; const ALCOVE_Y2 = 1024;     // NOW's box
+	// the hall's first company THEN (task map24-company, 2026-12-20; STORY.md, "Monsters THEN, the rule"): a cause THEN
+	// set the first tic he stands THEN (he starts NOW; THEN is first reached by a door that joins the times), so that
+	// the nine of map_lefthanging's "hall then" come about a second later where they stood (cause 63). Never set back
+	const COMPANY = 18;
 	bool saidGone, saidFound, saidHangs, saidAgain, built;
 	bool histKnown;                        // doors found as last seen (found & STUDIED, 2026-12-05; until then held)
 	int hist;
@@ -148,6 +153,10 @@ class AjarLeftHanging : EventHandler
 		let al = th.FindCause(ALCOVE);
 		if (p && al && al.setting == 0 && p.pos.x > ALCOVE_X1 && p.pos.x < ALCOVE_X2 && p.pos.y > ALCOVE_Y1 && p.pos.y < ALCOVE_Y2)
 			th.SetCause(al, 1, p);
+		// he stands THEN for the first time: the company's cause set, so the hall's first company comes (cause 63)
+		let co = th.FindCause(COMPANY);
+		if (p && co && co.setting == 0 && th.when.TimeOf(p.pos.xy) == AjarThen.T_THEN)
+			th.SetCause(co, 1, p);
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
 		TendBelt(th, h, p);
 		ShowStrings(th);
@@ -597,6 +606,11 @@ class AjarLeftHanging : EventHandler
 //     of that name): the empty faces by time and history (141..144 AJRAWFR, 121 AJFRAME, 146 AJRAWFR in the first
 //     history and AJFRAME in the second), 141 raw again once GREEN is taken down; and the views
 //     (tools/smoke_MAP24_11.cfg: a shot at 70 n; for GLES EXTRA="+vid_preferbackend 2")
+//   12 the hall's first company THEN comes once he stands THEN (task map24-company, 2026-12-20): none of the nine in
+//     the hall THEN at the start and while he is NOW; the cause 18 set on his first tic THEN (through the clocked door
+//     in 105), the nine at their spots about a second later, the level's monster total as before; NOW and THEN again,
+//     the second history, a save and a load, NOW and THEN again: nothing more comes (tools/smoke_MAP24_12.cfg: two
+//     shots of the hall THEN from the lobby, before they come and after, a save and a load)
 class LeftHangingTest : EventHandler
 {
 	const OFF = 8192;
@@ -979,6 +993,8 @@ class LeftHangingTest : EventHandler
 			}
 			mo.player.cheats |= CF_GODMODE;
 			if (mode != 3) mo.player.cheats |= CF_NOTARGET;
+			total0 = level.total_monsters;          // (MODE=12: before any clearing)
+			if (mode == 12) h.keepAmbushers = true;
 			Info(String.Format("times %d, old doors %d; causes %d, cause sectors %d; clocked %d shadow %d ten-year %d shadow %d green %d; basins %d %d",
 				th.when.Times(), th.when.OldDoors(), th.causes.Size(), th.secIdx.Size(),
 				clocked != null, shadow != null, ten != null, tenShadow != null, green != null, Basin(CISTERN) != null, Basin(SUMP) != null));
@@ -986,7 +1002,7 @@ class LeftHangingTest : EventHandler
 		}
 		// (the views: the places, not their company; MODE=6: none of Doom's monsters at any tic, its checks are of the
 		// level's rules, not of a fight: the lodger is its own, held at home until its checks)
-		if (mode == 5 || mode == 6 || (mode != 3 && mode != 7 ? tic % 35 == 1 : tic == 1)) ClearOrdinary();
+		if (mode != 12 && (mode == 5 || mode == 6 || (mode != 3 && mode != 7 ? tic % 35 == 1 : tic == 1))) ClearOrdinary();
 		cur = 2;
 		if (mode == 1) Way(mo);
 		else if (mode == 2) Rules(mo);
@@ -998,6 +1014,7 @@ class LeftHangingTest : EventHandler
 		else if (mode == 9) CameraViews(mo);
 		else if (mode == 10) CameraSaved(mo);
 		else if (mode == 11) RawViews(mo);
+		else if (mode == 12) CompanyThen(mo);
 		Drive(mo);
 	}
 	void Done() { Console.Printf("AJARTEST leftHangingDone=1 checks=%d failed=%d", checks, fails); }
@@ -1009,6 +1026,15 @@ class LeftHangingTest : EventHandler
 		Console.Printf("AJARTEST info the lodger hurt at t=%d: %d (%s) by %s, through %s; health %d, at (%.1f,%.1f,%.1f); the player at (%.1f,%.1f,%.1f)",
 			level.maptime, e.Damage, e.DamageType, Who(e.DamageSource), Who(e.Inflictor), e.Thing.health, e.Thing.pos.x, e.Thing.pos.y, e.Thing.pos.z,
 			players[consoleplayer].mo.pos.x, players[consoleplayer].mo.pos.y, players[consoleplayer].mo.pos.z);
+	}
+	// MODE=12: every monster that comes THEN after the start, where it is the tic it came and when
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		if (!Testing() || CVar.GetCVar("ajar_autotest").GetInt() != 12 || !th || !th.when || tic < 2) return;
+		let a = e.Thing;
+		if (!a || !a.bIsMonster || th.when.TimeOf(a.pos.xy) != AjarThen.T_THEN) return;
+		Info(String.Format("came THEN: %s at (%.0f,%.0f), level time %d", a.GetClassName(), a.pos.x, a.pos.y - OFF, level.maptime));
+		came.Push(a); cameX.Push(a.pos.x); cameY.Push(a.pos.y); cameAt.Push(level.maptime); cameCls.Push(a.GetClassName());
 	}
 	override void WorldThingDied(WorldEvent e)
 	{
@@ -2863,6 +2889,145 @@ class LeftHangingTest : EventHandler
 			Check("loadedNoSecondClick", (l.held & 8) && Cam().shots == 1 && Flashes() == 0 && Photos() == 3, CamSaid());
 			Done();
 		}
+	}
+
+	// === MODE=12: the hall's first company THEN comes once he stands THEN (task map24-company, 2026-12-20) =========
+	// STORY.md, "Monsters THEN, the rule": the nine of map_lefthanging's "hall then" are ambushers (cause 63) on the
+	// cause 18, which AjarLeftHanging sets the first tic he stands THEN. Nothing is cleared in this mode and the
+	// ambushers stay as in play (keepAmbushers); the player is not a target and cannot be hurt
+	const COMPANY = 18;
+	int total0, company0, firstThen, firstThenTime, loaded12;
+	transient bool alive12;                // (not saved: false again after a load)
+	Array<double> coX, coY;                // the company's spots, kinds: its AjarAmbush things at the start
+	Array<int> coKind;
+	Array<Actor> came;                     // what came THEN after the start (WorldThingSpawned): where, when, what
+	Array<double> cameX, cameY;
+	Array<int> cameAt;
+	Array<string> cameCls;
+	int CompanyArg() { return COMPANY * 16 + 1; }
+	bool InHallThen(Actor a) { return InBox(a, 1, 640, 0, 2432, 400); }    // the hall and its hoist bay, THEN
+	int MonstersThen(bool hall)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && !(a is "PlayerPawn") && TimeOf(a) == AjarThen.T_THEN && (!hall || InHallThen(a))) n++;
+		return n;
+	}
+	int CameAlive() { int n = 0; for (int i = 0; i < came.Size(); i++) if (came[i]) n++; return n; }
+	// the company's spots each met by one that came there, of its kind: within 9 of it as it is seen the tic it came
+	// (WorldThingSpawned comes once it has taken its first step: 8 at most, as Doom's walkers move)
+	int SpotsMet()
+	{
+		Array<int> used;
+		int n = 0;
+		for (int i = 0; i < coX.Size(); i++)
+		{
+			string want = AjarHandler.AmbushClass(coKind[i]).GetClassName();
+			for (int j = 0; j < came.Size(); j++)
+			{
+				if (!came[j] || used.Find(j) < used.Size() || !(cameCls[j] ~== want)) continue;
+				if (((cameX[j], cameY[j]) - (coX[i], coY[i])).Length() <= 9) { used.Push(j); n++; break; }
+			}
+		}
+		return n;
+	}
+	string CameSaid()
+	{
+		string s = String.Format("came %d (alive or dead, not removed %d), spots met %d of %d", came.Size(), CameAlive(), SpotsMet(), coX.Size());
+		let co = Cause(COMPANY);
+		int lo = 99999, hi = -99999;
+		for (int j = 0; j < came.Size(); j++) { lo = min(lo, cameAt[j]); hi = max(hi, cameAt[j]); }
+		if (co && came.Size()) s = s .. String.Format(", %d..%d tics after the cause", lo - co.changedAt, hi - co.changedAt);
+		return s;
+	}
+	string CoSaid()
+	{
+		let co = Cause(COMPANY);
+		string c = co ? String.Format("cause 18: setting %d, reached %d, set %d times, at %d", co.setting, co.reached, co.timesSet, co.changedAt) : "no cause 18";
+		return String.Format("%s; to come %d; %s; monsters THEN %d, in the hall THEN %d; total %d (at the start %d); the player %s",
+			c, ToCome(63, CompanyArg()), CameSaid(), MonstersThen(false), MonstersThen(true), level.total_monsters, total0, Where(players[consoleplayer].mo));
+	}
+	bool NothingMore()
+	{
+		let co = Cause(COMPANY);
+		return co && co.setting == 1 && co.timesSet == 1 && ToCome(63, CompanyArg()) == 0 && came.Size() == company0 && SpotsMet() == company0;
+	}
+	void CompanyThen(Actor mo)
+	{
+		if (tic > 1 && !alive12 && !loaded12) { loaded12 = tic; Info(String.Format("loaded at tic %d (level time %d)", tic, level.maptime)); }
+		alive12 = true;
+		let co = Cause(COMPANY);
+		if (tic == 2) Info(String.Format("the level's monster total at the start %d (skill %d)", total0, G_SkillPropertyInt(SKILLP_ACSReturn)));
+		if (!co) { if (tic == 3) { Check("companyCause", false, "no cause 18 in this map"); Done(); } return; }
+		if (!firstThen && TimeOf(mo) == AjarThen.T_THEN)
+		{
+			firstThen = tic;
+			firstThenTime = level.maptime;
+			Info(String.Format("his first tic THEN: test tic %d, level time %d; %s; on the screen: \"%s\"", tic, level.maptime, CoSaid(), h.said));
+		}
+		if (firstThen && tic == firstThen + 1) Pose(mo, 400, OFF + 200, 0);        // in the lobby THEN, facing the hall
+		if (firstThen && tic == firstThen + 2)
+			Check("causeSetOnHisFirstTicThen", co.setting == 1 && co.timesSet == 1 && abs(co.changedAt - firstThenTime) <= 1 && came.Size() == 0 && ToCome(63, CompanyArg()) == company0,
+				String.Format("first THEN at %d; ", firstThenTime) .. CoSaid());
+		if (firstThen && tic == firstThen + 35) Info(String.Format("on the screen 35 tics after his first step THEN: \"%s\"", h.said));
+		if (loaded12) { CompanyLoaded(mo, co, tic - loaded12); return; }
+		if (Seg(2) && tt == 1)
+		{
+			let it = ThinkerIterator.Create("AjarAmbush");
+			Actor a;
+			while (a = Actor(it.Next()))
+				if (a.args[0] == 63 && a.args[4] == CompanyArg()) { coX.Push(a.pos.x); coY.Push(a.pos.y); coKind.Push(a.args[1]); }
+			company0 = coX.Size();
+			string kinds = "";
+			for (int i = 0; i < coX.Size(); i++) kinds = kinds .. String.Format(" %s at (%.0f,%.0f)", AjarHandler.AmbushClass(coKind[i]).GetClassName(), coX[i], coY[i] - OFF);
+			Info("the company's spots THEN:" .. kinds);
+			Check("noCompanyAtTheStart", company0 == 9 && MonstersThen(true) == 0 && co.setting == 0 && !co.reached && TimeOf(mo) == AjarThen.T_NOW, CoSaid());
+			Info(String.Format("monsters THEN at the start, anywhere: %d", MonstersThen(false)));
+		}
+		// the clocked door taken in the lobby and hung in 105 (as MODE=1); he stays NOW
+		if (At()) { Pose(mo, 100, 170, 270); clocked.Used(mo); }
+		if (At()) Use(mo, 42, 256, 180);
+		if (At()) Check("clockedIn105", clocked.frame == F(105) && shadow.frame == F(125), DoorsSaid());
+		if (Seg(70) && tt == 69) Check("notSetWhileHeIsNow", co.setting == 0 && !co.reached && ToCome(63, CompanyArg()) == company0 && came.Size() == 0 && MonstersThen(true) == 0 && TimeOf(mo) == AjarThen.T_NOW, CoSaid());
+		if (Seg(40)) {}
+		// through 105 into the lobby THEN: his first step THEN (posed facing the hall the tic after; the first shot)
+		if (At()) { h.said = ""; Through(mo, 60, 256, 180); }
+		if (Seg(100) && tt == 99)
+		{
+			Check("theNineCame", firstThen > 0 && ToCome(63, CompanyArg()) == 0 && came.Size() == company0 && CameAlive() == company0, CoSaid());
+			Check("atTheirSpots", SpotsMet() == company0, CameSaid());
+			int lo = 99999, hi = -99999;
+			for (int j = 0; j < came.Size(); j++) { lo = min(lo, cameAt[j] - co.changedAt); hi = max(hi, cameAt[j] - co.changedAt); }
+			Check("aboutASecondAfter", came.Size() && lo >= 15 && hi <= 60, CameSaid());
+			Check("monsterTotalAsBefore", level.total_monsters == total0 + company0, String.Format("total %d = at the start %d + the company %d", level.total_monsters, total0, company0));
+			// from here the company holds still (dormant: it does not crowd the doors the walks go through), and any
+			// other ambush that comes is taken away as in the other modes (the second history's last fight NOW)
+			for (int j = 0; j < came.Size(); j++) if (came[j] && came[j].health > 0) came[j].Deactivate(null);
+			h.keepAmbushers = false;
+		}
+		// NOW and THEN again: nothing more
+		if (At()) Through(mo, 60, OFF + 256, 180);
+		if (Seg(24) && tt == 23) { Keys(); Check("backNow", TimeOf(mo) == AjarThen.T_NOW, Where(mo)); }
+		if (Seg(70) && tt == 69) Check("nothingMoreWhileNow", NothingMore(), CoSaid());
+		if (At()) Through(mo, 60, 256, 180);
+		if (Seg(24) && tt == 23) { Keys(); Check("thenAgain", TimeOf(mo) == AjarThen.T_THEN, Where(mo)); }
+		if (Seg(100) && tt == 99) Check("nothingMoreThenAgain", NothingMore(), CoSaid());
+		// the second history (GREEN in 141 by script, as MODE=2) while he stands THEN in the lobby (his first step
+		// THEN is always in the first history: BEFORE, where 141 is, is reached only from THEN): nothing more
+		if (At()) { Pose(mo, 300, OFF + 300, 0); ScriptHang(green, 141); h.carried = null; }
+		if (Seg(70) && tt == 69) Check("secondHistoryNothingMore", Cause(MOUTH).setting == 1 && TimeOf(mo) == AjarThen.T_THEN && NothingMore(), CoSaid() .. "; " .. HistorySaid());
+		if (At()) Info(String.Format("ready for the save at tic %d", tic));
+	}
+	// after the load (tools/smoke_MAP24_12.cfg): the cause and the company as they were; NOW and THEN again, nothing more
+	void CompanyLoaded(Actor mo, AjarThenCause co, int t)
+	{
+		if (t == 5) Check("loadedAsSaved", NothingMore() && CameAlive() == company0, CoSaid());
+		if (t == 35) Through(mo, 60, OFF + 256, 180);
+		if (t == 59) { Keys(); Check("loadedBackNow", TimeOf(mo) == AjarThen.T_NOW, Where(mo)); }
+		if (t == 95) Through(mo, 60, 256, 180);
+		if (t == 119) { Keys(); Check("loadedThenAgain", TimeOf(mo) == AjarThen.T_THEN, Where(mo)); }
+		if (t == 180) { Check("loadedNothingMore", NothingMore() && Cause(MOUTH).setting == 1, CoSaid()); Done(); }
 	}
 
 	// MODE=9: the views. Each 70 tics; a view through the tour's eye (AjarTourCam24) where the eye is not his

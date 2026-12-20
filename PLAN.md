@@ -330,15 +330,6 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### All maps from 17 on
 
-- **The time label on the status bar: a trial that waits for Vadim's play-test** (built 2026-12-20, task
-  `time-labels`, NOT merged; his words: "let's try those labels, I will see if it looks and works well and then
-  we decide"). To play it: `cd /data/src/doom/doomer/.wt/ajar/time-labels && ./run.sh` (its package was built
-  at 816c8fe, main of 2026-12-20 17:16 merged in; the label's test and MAP27 3, MAP24 1 pass on it). MAP22 to
-  MAP30; `ajar_timelabel 0` in the console turns it off. For his eye: tiny at 1280x720, faint over light
-  floors (MAP30's yard THEN). His word decides: merge (then a last round: `wt.sh turn`, `pack`, the label's
-  test `smoke_TIMELABEL_1.cfg` and the levels' modes, `merge`), change, or `wt.sh rm ajar time-labels` (then
-  `STORY.md`'s point "Which time am I in" is open again). The section is "Which time am I in: the time label
-  on the status bar, a trial" in the task's own PLAN.md, not yet in main's.
 - **Played by hand and the fights tuned.** Nearly every build ends "not played by hand"; "fights tuned by play" is
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
@@ -592,15 +583,6 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP24 "Left Hanging"
 
-- **The first company THEN comes once the times are joined** (decided with Vadim 2026-12-20, "map24 - ok";
-  tried in task `story-frames`, not built). THEN is the 14th, the day before the experiment, and 4 zombiemen, 3
-  sergeants and 2 imps stand awake in the hall from the map's start (`tools/map_lefthanging.py:841-843`); the
-  story's rule is that THEN has no monsters but the kept animals and those that come once a door has joined
-  the times (`STORY.md`, "Monsters THEN, the rule"). The generic cause 64 cannot be used: the ten-year door
-  hangs 122/142 from the start, so `then.zs` counts the times as joined at tic 0 (the finding is in the
-  section "Story plates ..." of 2026-12-20 at the end). Plan: a cause of the level's own, set by `map24.zs`
-  the first time the player stands THEN, and the same nine as ambushers on it at the same spots, about a
-  second later; the level's counts and `ToCome` checks with it (see the brief's list in that section). **A**.
 - **Played by him 2026-12-18** (Vadim: "24, 25, 32 - played", to the list of the versions that waited for his play; no
   note with it: taken as all right until he says, Claude's reading). The "not played" and "not seen" lines below
   are from before that.
@@ -67940,6 +67922,124 @@ MODE=23 views only, no done line by design. MAP24 MODE=1 77/0, 2 154/0, 7, 8, 9,
 MODE=6 96 checks: once 1 failed (`pluggedAt105ByTheClockedDoor`, the lodger's knocking times: a monster's timing,
 nothing of the door's look), then twice none failed. MAP27 MODE=27 and MAP24 MODE=3 also under GLES
 (`+vid_preferbackend 2`): the same pictures. **Not played by Vadim.**
+
+## Which time am I in: the time label on the status bar, a trial (task `time-labels`, 2026-12-20; a worker on Opus for Claude on Fable)
+
+**Why.** Levels 21 to 30 move the player between five times, and nothing on screen said which one he stands in.
+Vadim, 2026-12-20: "maybe some more clues about time, we know where is AFTER, NOW, EVE, THEN, BEFORE, player can be
+easily confused ... (after map21 of course, not before)"; to the proposal of a label: "yes, let's try those labels,
+I will see if it looks and works well and then we decide". **A trial: it waits for his play-test**, and he decides
+then whether it stays (STORY.md, "Which time am I in").
+
+**Played by Vadim on 2026-12-20: "I tried time labels and they look good". Kept: no trial any more.** Of the maps it is
+in, the same day: "No map34 does not need labels"; so MAP22 to MAP30 it stays, MAP21 and MAP34 without. Merged
+together with task `map24-company`, one last round for both.
+
+**As built.** In MAP22 to MAP30 only (not MAP21, where the player finds out for himself; not 1..20, not 31 on) a
+small label on the status bar names the time the player stands in, counted from his own time, and follows him every
+tic (`AjarThen.TimeOf` on his position). `src/zscript/timelabel.zs`, one table, per level, from then.zs's slot to the
+label (slots, not the story's times: MAP27 keeps AFTER in THEN's slot and the eve in BEFORE's, MAP28 the 13th in
+THEN's and the held 15th in SIDE's):
+
+| level | NOW | THEN slot | BEFORE slot | AFTER | SIDE | no time system |
+|---|---|---|---|---|---|---|
+| MAP22, MAP23 | YOUR OWN TIME | 40 YEARS BACK | | | | |
+| MAP24 | YOUR OWN TIME | 40 YEARS BACK | 50 YEARS BACK | | | |
+| MAP25 | YOUR OWN TIME | 40 YEARS BACK | | 40 YEARS ON | | |
+| MAP26 | | | | | | 40 YEARS ON |
+| MAP27 | (nothing there) | 40 YEARS ON (AFTER) | 30 YEARS ON (the eve) | | | |
+| MAP28 | YOUR OWN TIME | 40 YEARS BACK, THE 13TH | | 40 YEARS ON | 40 YEARS BACK, THE 15TH | |
+| MAP29 | | | | | | 40 YEARS BACK |
+| MAP30 | YOUR OWN TIME | 40 YEARS BACK | 50 YEARS BACK | 40 YEARS ON | | |
+
+A level and slot the table does not know shows nothing (and fails the test). Drawn in SMALLFONT, upper case, grey at
+alpha 0.8 (quieter than the red, gold and white figures), right-aligned at (-112, -16) from the bottom right: left of
+the carried door's icon (x -104..-8), its foot on the line of the health and ammo figures. The keys (top right) and
+the Stray and shutter timers (top centre) are far from it. The game has one HUD (AjarStatusBar draws the same at
+every screenblocks), seen at 10 and 11. **The cvar `ajar_timelabel`** (user, archived, default true) turns it off.
+
+**The take-down line.** The clocked doors' "Now and then, the frame is empty." and the ten-year door's "Then and
+before, ..." (ajar.zs UseFrame) now, in a level the table covers, name the two times the door's leaves hung at, from
+the same table, the one nearer the player's own time first (on a tie the earlier): MAP27 "Thirty years on and forty
+years on, the frame is empty."; MAP24 "Your own time and forty years back", "Forty years back and fifty years back";
+MAP25's machine "Forty years back and forty years on"; MAP28's rig "Forty years back, the 13th and the 15th". The
+labs (BEFORE and the others) keep the old words (beforetest.zs checks them). No other text and no rule of the doors
+changed; then.zs's AjarThen `Off`, `Times`, `HasSide`, `HasAfter`, `TimeOf` are `clearscope` now (the status bar
+reads them), unchanged otherwise.
+
+**The test**, `src/zscript/timelabeltest.zs`, cvar `ajar_timelabeltest` (run with `ajar_autotest 0`, so no level's
+own test runs): mode 1 (`MAP=MAP21 MODE=0 CFG=smoke_TIMELABEL_1.cfg EXTRA="+set ajar_timelabeltest 1"
+tools/smoke.sh <out>`) goes through MAP21 to MAP30, then MAP20 and MAP31; in each, the player is put in every time
+the level has (the roomiest sector of it) and the label is checked against words written in the test apart from the
+table; a time the level has that the test does not name fails; MAP21, MAP20, MAP31 must show nothing; on MAP22 the
+pair words, on MAP27 the ten-year door's take-down line itself. Each level prints `AJARTEST timeLabelDone=<map>
+checks=N failed=M`. Mode 2 (`MAP=MAP22 CFG=smoke_TIMELABEL_2.cfg EXTRA="+set ajar_timelabeltest 2"`) holds each
+time of MAP22, 24, 25, 27, 28, 30 for a picture (a door carried in MAP24, 28, 30) and takes one with the cvar off.
+
+**Checks** (2026-12-20, on the package built from 780eaa0 into the scratch folder, `./build.sh`, exit 0; pkgdiff
+against main's package of 5e0f189: only `zscript/timelabel.zs` and `timelabeltest.zs` new, `ajar.zs`, `then.zs`,
+`zscript.zs`, `cvarinfo.txt`, `mapinfo.txt` changed, nothing else of 6711 entries; the classic package identical).
+All 0 failed, no script error: the label test (mode 1) MAP21 4, MAP22 16, MAP23 6, MAP24 9, MAP25 9, MAP26 3,
+MAP27 10 (with `tenYearTakeDown`), MAP28 12, MAP29 3, MAP30 12, MAP20 2, MAP31 2; MAP22 MODE 1 `dayReturnDone`
+106; MAP24 MODE 1 `leftHangingDone` 75; MAP25 MODE 1 `openDoorDone` 131; MAP27 MODE 1 `map27Done` 85; MAP28 MODE 3
+`returnDone` 138 (TIMEOUT 1200: at 600 it ran out at load 25) and MODE 10 127; MAP30 MODE 1 `map30Done` 34 (all
+main's counts). The look (mode 2), GLES, at 1920x1080 (screenblocks 10) and 1280x720 (screenblocks 11): every time
+of MAP22, 24, 25, 27, 28, 30, a door carried in MAP24 (CLOCKED), 28 (RED) and 30 (BLUE), and MAP30 AFTER with the
+cvar off: the label stands clear of the door's icon and of the figures at both sizes; at 720 it is small but
+readable, and on a light floor (MAP30 THEN's yard) faint. The cvar is read on this machine (`CVar.FindCVar`): the
+player's copy of a user cvar (`GetCVar(name, player)`) follows a few tics later.
+
+## MAP24: the hall's first company THEN comes once he stands THEN (task map24-company, 2026-12-20; a worker on Opus for Claude on Fable)
+
+Built as decided with Vadim on 2026-12-20 (the Owed item "The first company THEN comes once the times are joined";
+`STORY.md`, "Monsters THEN, the rule"). MAP24's THEN is the 14th: the 4 zombiemen, 3 sergeants and 2 imps of
+map_lefthanging's "hall then" no longer stand in the hall from the start. They are ambushers now, the same nine at the
+same spots, facing as they faced (180), each with the difficulties it had, and they come about a second after he first
+stands THEN.
+
+- **The cause:** a long cause of the level's own, tid **18** (`COMPANY`; MAP24's causes were 11..17), THEN in the hall
+  at (1344, 200), two settings, no sectors, no lever. `AjarLeftHanging.WorldTick` (map24.zs) sets it to 1 the first
+  tic the console player stands THEN (`th.when.TimeOf` is `T_THEN`); nothing sets it back. He starts NOW and THEN is
+  first reached by the clocked door, so that is right after the times are joined, and always in the first history
+  (BEFORE, where 141 is, is reached only from THEN). The nine are **ambush cause 63** (`AMBUSH_CAUSE`, `CauseDue`) on
+  `18 * 16 + 1` = 289, `after` 0: the ambush's own wait, 20..45 tics after the cause is due (seen: 22..47). No new
+  ambush number, nothing changed in ajar.zs, then.zs or the ambush mechanism; cause 64 untouched.
+- **As the mechanism is:** each comes with a TeleportFog and its see sound, its target the player. A spot taken (the
+  player, a crate, a monster standing there): it waits, tried again every 5 tics, until the place is free.
+- **Difficulties:** the nine are placed by `put` as before (so their spots and their turns in the thinning are as they
+  were) and turned into ambushers at the end of the generator with the skill they had; the zombiemen, sergeants and
+  imps placed after them keep theirs as fixed values (an ambusher is no longer in its kind's count). Asserted in the
+  generator: `m._skills()` the same as before. `budget` the same (skill 1/2/3/4: 54/81/103/103 monsters).
+- **What he reads at his first step THEN:** nothing new (`h.said` empty at his first tic THEN and 35 tics later; the
+  line of hanging the clocked door may still stand from before). No words added.
+- **The level's monster total** at the start is 9 lower (47 against main's 56 on "Resident") and 56 again once they
+  came, as other ambushes do.
+- **Save and load:** the cause is an `AjarThenCause` thing and the nine `AjarAmbush` things: saved with the level;
+  MODE=12 saves and loads after they came, and nothing more comes.
+
+Files: `tools/map_lefthanging.py` (COMPANY, the nine's conversion, the cause), `src/zscript/map24.zs` (the cause set;
+MODE=12), `tools/smoke_MAP24_12.cfg`. The other test modes needed no change: they clear Doom's monsters and the
+autotest takes each ambusher away as it comes.
+
+**Checks** (2026-12-20): ./build.sh rc 0; puzzle24 solvable in 13 door actions (165172 states, 0 stuck);
+doorfacecheck 0; pkgdiff against main's package: maps/MAP24.wad (9 things only in main, 10 only here: the nine as
+ambushers and the cause) and zscript/map24.zs, nothing else. MAP24 MODE=12 (new) 17 checks, 0 failed: none of the
+nine in the hall THEN at the start and while he is NOW, the cause set on his first tic THEN (level time 133), the
+nine at their spots 22..47 tics later (each within one step of its spot the tic it is seen), the total 47 + 9 = 56 =
+main's (main's package with this map24.zs: 56 at the start); NOW and THEN again, the second history, a save and a
+load, NOW and THEN again: nothing more. Two shots (lobby THEN facing the hall): before, the hall empty; after, the
+zombiemen coming down it with the fog's flashes. Every other smoke_MAP24_*.cfg, no check failed: MODE=1 77/0,
+2 154/0, 6 96/0, 8 20/0, 9 1/0 (19 views), 10 3/0, 11 6/0 (15 views), 40 14/0, 3 84 views, 7 done; 5 its one old
+`view=0` line, as on main. (Run on the built package with the last map24.zs swapped in: only the ZScript changed after
+the build.)
+**Not played by Vadim.**
+
+**The last round of `time-labels` with `map24-company` joined in (2026-12-20, Claude on Fable; the package of `wt.sh
+pack` at 5b94c9c).** All 0 failed, no script error: the label's test (`smoke_TIMELABEL_1.cfg`) MAP21 4, MAP22 16,
+MAP23 6, MAP24 9, MAP25 9, MAP26 3, MAP27 10, MAP28 12, MAP29 3, MAP30 12, MAP20 2, MAP31 2; MAP24 MODE 12 (the
+first company) 17, 1 77, 2 154, 6 96, 8 20, 9 1, 10 3, 11 6, 40 14, MODE 5 its views only; MAP22 1 106; MAP25 1 131;
+MAP27 1 85; MAP28 3 140 and 10 127; MAP30 1 34. Seen in MODE 12's two pictures: the hall THEN empty with the label
+"40 YEARS BACK", then the zombiemen coming down it out of the fog. **MAP24's first company: not played by Vadim.**
 
 ## The side lab: the imp on its wall (task side-imp, 2026-12-20; a worker on Opus for Claude on Fable)
 
