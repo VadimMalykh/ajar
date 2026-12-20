@@ -598,7 +598,7 @@ class OnSideTest : EventHandler
 			imp.bDormant = true;
 			Info("imp in T at " .. V3(imp.pos) .. String.Format(" radius %.0f height %.0f", imp.radius, imp.height));
 		}
-		if (ViewAt(16)) { vn = 16; View(mo, "imp from the east, along the turn's axis", (ta.user_dx + 300, ta.user_oy + 30, imp.pos.z + 28), 180, 0); }
+		if (ViewAt(16)) { vn = 16; View(mo, "imp from the east, along the turn's axis", (ta.user_dx + 248, ta.user_oy + 30, imp.pos.z + 28), 180, 0); }
 		if (ViewAt(17)) { vn = 17; View(mo, "imp from the north, across (facing the wall it stands on)", (imp.pos.x, ta.user_oy + 120, imp.pos.z + 28), 270, 0); }
 		if (ViewAt(18)) { vn = 18; View(mo, "imp from above (falling past it)", (imp.pos.x, ta.user_oy + 40, imp.pos.z + 140), 90, 90); }
 		if (ViewAt(19)) { vn = 19; View(mo, "imp in U, upright, from the crossing", cr, 90, 0); }
