@@ -24,10 +24,17 @@
 // One per box: its numbers (map_side.py writes them).
 class AjarSideTurn : Actor
 {
-	int user_oy, user_sx, user_nx, user_dx, user_f2, user_holetag, user_holeopen, user_holeclosed, user_opentex,
+	int user_oy, user_sx, user_nx, user_dx, user_f2, user_holetag, user_opentex,
 		user_closedtex, user_leafx, user_leafdir, user_lamp,
 		user_lidtag, user_lidplain, user_lidc1, user_lidt1, user_lidc2, user_lidt2,     // the lid's sectors and pictures
 		user_lidceil;       // 1: the lid is a slab's top (3D floor), its picture its control sector's ceiling's
+	double user_k;          // the stretch of the copy (0: none): T is built as S^-1 R S U, S = (1, 1, k) (step 2)
+	double user_holeopenz, user_holeclosedz;    // the hole's floor open and shut, as built
+	// (step 2: any place turned about the x axis, by map_side.py, map_side2.py: SIDE's boxes give these too)
+	int user_y0;            // U's wall that is T's floor (its y): U's (x, y, z) is T's (x + dx, oy + k z, (y0 - y) / k)
+	int user_ux1, user_uy1, user_ux2, user_uy2;     // U: who is in this box is moved into T
+	double user_tx1, user_tx2, user_ty2;            // T's footprint (x1..x2, oy..ty2)
+	double user_hx1, user_hx2, user_hy2;            // the floor frame's hole in T (hx1..hx2, oy..hy2)
 	int shown;          // the frame's state last made in T: 0 not yet, 1 open, 2 shut
 	int lidTex;         // the lid's picture last laid (its number)
 	AjarSideLid lid;
@@ -44,23 +51,31 @@ class AjarSideTurn : Actor
 		Stop;
 	}
 
-	Vector3 Turned(Vector3 p) { return (p.x + user_dx, p.z + user_oy, user_oy + 384 - p.y); }
-	Vector3 Back(Vector3 q) { return (q.x - user_dx, user_oy + 384 - q.z, q.y - user_oy); }
-	static Vector3 TurnV(Vector3 v) { return (v.x, v.z, -v.y); }
-	static Vector3 BackV(Vector3 v) { return (v.x, -v.z, v.y); }
+	// T' = S^-1 R S: R the rigid turn (x, z, -y) about the x axis, S Doom's stretch of the height by k (PLAN.md, "The side
+	// lab, step 2"): a point, a speed (a vector of the map), and the rigid turn of a direction in the stretched space the
+	// engine draws (the view's frame)
+	double K() { return user_k > 0 ? user_k : 1.0; }
+	Vector3 Turned(Vector3 p) { return (p.x + user_dx, user_oy + K() * p.z, (user_y0 - p.y) / K()); }
+	Vector3 Back(Vector3 q) { return (q.x - user_dx, user_y0 - K() * q.z, (q.y - user_oy) / K()); }
+	Vector3 TurnV(Vector3 v) { return (v.x, K() * v.z, -v.y / K()); }
+	Vector3 BackV(Vector3 v) { return (v.x, -K() * v.z, v.y / K()); }
+	static Vector3 TurnD(Vector3 v) { return (v.x, v.z, -v.y); }
+	static Vector3 BackD(Vector3 v) { return (v.x, -v.z, v.y); }
+	// the floor frame's portal plane in T (U's y + 400: the frame's line, 16 behind the north wall)
+	double PortalZ() { return -16 / K(); }
 	// U: the box and its two recesses, up to their portal lines (the far side's at y - 16, the frame's at y + 400)
-	bool InU(Vector3 p) { return p.x > 0 && p.x < 256 && p.y > user_oy - 16 && p.y < user_oy + 400; }
+	bool InU(Vector3 p) { return p.x > user_ux1 && p.x < user_ux2 && p.y > user_uy1 && p.y < user_uy2; }
 	// T: its footprint (the box and the halls' openings turned)
-	bool InT(Vector3 p) { return p.x > user_dx && p.x < user_dx + 320 && p.y > user_oy && p.y < user_oy + 128; }
+	bool InT(Vector3 p) { return p.x > user_tx1 && p.x < user_tx2 && p.y > user_oy && p.y < user_ty2; }
 	bool InHole(Vector2 p, double grow = 0)
 	{
-		return p.x > user_dx + user_nx - grow && p.x < user_dx + user_nx + 64 + grow && p.y > user_oy - grow && p.y < user_oy + 96 + grow;
+		return p.x > user_hx1 - grow && p.x < user_hx2 + grow && p.y > user_oy - grow && p.y < user_hy2 + grow;
 	}
 	// the leaf lying flush beside the hole: x from the hinge (leafx) 64 along leafdir, y 0..96
 	bool OnLid(Vector2 p)
 	{
 		double x1 = user_dx + user_leafx, x2 = x1 + 64 * user_leafdir;
-		return p.x > min(x1, x2) && p.x < max(x1, x2) && p.y > user_oy && p.y < user_oy + 96;
+		return p.x > min(x1, x2) && p.x < max(x1, x2) && p.y > user_oy && p.y < user_hy2;
 	}
 	string TexName(int n) { return String.Format("AJSD%04d", n); }
 }
@@ -143,6 +158,36 @@ class AjarSideLid : Actor
 	}
 }
 
+// An imp that keeps T's down (station 6; its fight on its wall is open: PLAN.md, "The side lab, step 1"). Box B's T in
+// the map as played has one (AjarSide.WorldLoaded), and the tests (MODE 5) put their own in box A.
+class AjarSideImp : DoomImp
+{
+	// An imp that keeps T's down: it stands on the wall that was U's floor (y = wallY + radius), floats along it
+	double wallY;
+	bool onWall;        // (box A's wall is at y 0)
+	Default
+	{
+		+NOGRAVITY +FLOAT +DONTFALL +ROLLSPRITE +ROLLCENTER
+		Radius 20;
+		Height 56;
+	}
+	override void Tick()
+	{
+		Super.Tick();
+		if (onWall && !bCorpse) { SetOrigin((pos.x, wallY + radius, pos.z), true); vel.y = 0; }
+		if (onWall) roll = 90;
+	}
+}
+
+// A stimpack lying on the wall that was U's floor (drawn standing on it: a billboard)
+class AjarSideStim : Stimpack
+{
+	Default
+	{
+		+NOGRAVITY +ROLLSPRITE +ROLLCENTER
+	}
+}
+
 class AjarSide : EventHandler
 {
 	const ROLL_TICS = 24;           // the roll a move leaves is eased to nothing over this many tics
@@ -160,7 +205,7 @@ class AjarSide : EventHandler
 	int handUses;
 	string handSaid;
 
-	bool OnMap() { return level.mapname ~== "SIDE"; }
+	bool OnMap() { return level.mapname ~== "SIDE" || level.mapname ~== "SIDE2" || level.mapname ~== "SIDEE"; }
 
 	static AjarSide Get() { return AjarSide(EventHandler.Find("AjarSide")); }
 
@@ -171,6 +216,19 @@ class AjarSide : EventHandler
 	static Vector3 UpOf(double a, double p, double r)
 	{
 		return Up0(a, p) * cos(r * ROLL_SIGN) + Right0(a) * sin(r * ROLL_SIGN);
+	}
+	// The engine draws the world stretched, (x, y, k z) with k its pixel ratio, and looks at it with an ordinary camera
+	// whose pitch is the player's stretched: atan(k tan p). A view is turned in that space.
+	static double HwPitch(double p) { return atan2(level.pixelstretch * sin(p), cos(p)); }
+	static double FromHw(double hp) { return atan2(sin(hp), level.pixelstretch * cos(hp)); }
+	// the view's forward and up in the stretched space the engine draws
+	static Vector3 SFwd(double a, double p) { return Fwd(a, HwPitch(p)); }
+	static Vector3 SUp(double a, double p, double r) { return UpOf(a, HwPitch(p), r); }
+	// (angle, pitch, roll) of the view whose forward is f and up u in the stretched space
+	static Vector3 SAngles(Vector3 f, Vector3 u)
+	{
+		Vector3 v = Angles(f, u);
+		return (v.x, FromHw(v.y), v.z);
 	}
 	// (angle, pitch, roll) of the view whose forward is f and up u
 	static Vector3 Angles(Vector3 f, Vector3 u)
@@ -205,8 +263,8 @@ class AjarSide : EventHandler
 	Vector3 rEye, rVel, rView;
 	void TurnView(AjarSideTurn t, Vector3 eye, Vector3 vel, double a, double p, double r)
 	{
-		Vector3 f = t.TurnV(Fwd(a, p)), u = t.TurnV(UpOf(a, p, r));
-		rView = Angles(f, u);
+		Vector3 f = t.TurnD(SFwd(a, p)), u = t.TurnD(SUp(a, p, r));
+		rView = SAngles(f, u);
 		rEye = t.Turned(eye);
 		rVel = t.TurnV(vel);
 	}
@@ -250,7 +308,7 @@ class AjarSide : EventHandler
 		Line la = h.FindLine(t.user_f2), lb = h.FindLine(fr.door.args[0]);
 		if (!la || !lb) return false;
 		Vector3 ue = t.Back(eye);
-		Vector3 f = t.BackV(Fwd(a, p)), u = t.BackV(UpOf(a, p, r));
+		Vector3 f = t.BackD(SFwd(a, p)), u = t.BackD(SUp(a, p, r));
 		Vector3 v = t.BackV(vel);
 		Vector2 da = la.v2.p - la.v1.p, db = lb.v2.p - lb.v1.p;
 		double turn = VectorAngle(db.x, db.y) - VectorAngle(da.x, da.y) + 180;
@@ -259,7 +317,7 @@ class AjarSide : EventHandler
 		f = (Actor.RotateVector(f.xy, turn), f.z);
 		u = (Actor.RotateVector(u.xy, turn), u.z);
 		rVel = (Actor.RotateVector(v.xy, turn), v.z);
-		rView = Angles(f, u);
+		rView = SAngles(f, u);
 		return true;
 	}
 
@@ -309,7 +367,7 @@ class AjarSide : EventHandler
 		SyncLid(t, fr);
 		if (t.shown == want) return;
 		t.shown = want;
-		double z = want == 1 ? t.user_holeopen : t.user_holeclosed;
+		double z = want == 1 ? t.user_holeopenz : t.user_holeclosedz;
 		TextureID tex = TexMan.CheckForTexture(t.TexName(want == 1 ? t.user_opentex : t.user_closedtex), TexMan.Type_Any);
 		let it = level.CreateSectorTagIterator(t.user_holetag);
 		int i;
@@ -345,7 +403,7 @@ class AjarSide : EventHandler
 		{
 			// the glow where U's leaf has it (AjarDoor.Show: 56 above its foot), turned
 			t.lid.A_RemoveLight('glow');
-			t.lid.SetOrigin(t.Turned((t.user_leafx + t.user_leafdir * 32, t.user_oy + 383, 56)), false);
+			t.lid.SetOrigin(t.Turned((t.user_leafx + t.user_leafdir * 32, t.user_y0 - 1, 56)), false);
 			if (fr.door && fr.door.glowR > 0)
 				t.lid.A_AttachLight('glow', DynamicLight.PointLight, AjarDoor.glow[fr.door.Colour()], fr.door.glowR, fr.door.glowR, 0);
 		}
@@ -354,7 +412,7 @@ class AjarSide : EventHandler
 	// U's leaf of the door hung in the north frame: flat against the wall beside the frame, as the lid lies in T.
 	void LeafFlat(AjarSideTurn t, AjarDoor d)
 	{
-		Vector3 want = (t.user_leafx + t.user_leafdir * 32, t.user_oy + 383, 0);
+		Vector3 want = (t.user_leafx + t.user_leafdir * 32, t.user_y0 - 1, 0);
 		if ((d.pos - want).Length() < 0.01) return;
 		d.SetOrigin(want, false);
 		d.angle = 90;
@@ -362,9 +420,34 @@ class AjarSide : EventHandler
 		d.ClearInterpolation();
 	}
 
+	// Box B's T as played (Vadim saw no imp in his play of step 1: it was the tests' only): the imp standing rolled on
+	// the wall that was U's floor, as MODE 5 puts it in box A, and a stimpack on that wall; both east of the line of
+	// the fall (x 96..160) and of the floor's frame and its lid (x 96..224), the stimpack low by the east wall where he
+	// can walk to it, the imp higher up the wall
+	const IMP_U_X = 220;
+	const IMP_U_Y = 200;            // (U's y from oy: the wall's height in T is (384 - y) / k)
+	const STIM_U_X = 240;
+	const STIM_U_Y = 340;
+	AjarSideImp imp;
+	AjarSideStim stim;
+	void PlaceThings(AjarSideTurn t)
+	{
+		Vector3 ip = t.Turned((IMP_U_X, t.user_oy + IMP_U_Y, 0));
+		imp = AjarSideImp(Actor.Spawn("AjarSideImp", (ip.x, ip.y + 20, ip.z - 28)));
+		imp.wallY = t.user_oy;
+		imp.onWall = true;
+		imp.angle = 180;
+		Vector3 tp = t.Turned((STIM_U_X, t.user_oy + STIM_U_Y, 0));
+		stim = AjarSideStim(Actor.Spawn("AjarSideStim", (tp.x, tp.y + 10, tp.z - 8)));
+		stim.roll = 90;
+	}
+
 	override void WorldLoaded(WorldEvent e)
 	{
 		if (!OnMap()) return;
+		let ti = ThinkerIterator.Create("AjarSideTurn");
+		AjarSideTurn t;
+		while (t = AjarSideTurn(ti.Next())) if (t.user_lamp == 1) PlaceThings(t);
 		let it = ThinkerIterator.Create("AjarSideLampTurned");
 		AjarSideLampTurned l;
 		while (l = AjarSideLampTurned(it.Next())) l.bInvisible = l.args[0] != LAMP_LOOK;
@@ -383,7 +466,7 @@ class AjarSide : EventHandler
 		{
 			Vector3 eye = (mo.pos.x, mo.pos.y, mo.player.viewz);
 			if (t = BoxOf(mo.pos, true)) MoveIn(mo, t);
-			else if ((t = BoxOf(mo.pos, false)) && eye.z < -16 && t.InHole(mo.pos.xy)) MoveOut(mo, t);
+			else if ((t = BoxOf(mo.pos, false)) && eye.z < t.PortalZ() && t.InHole(mo.pos.xy)) MoveOut(mo, t);
 			if (rollLeft > 0)
 			{
 				rollLeft--;

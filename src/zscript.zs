@@ -166,3 +166,5 @@ version "4.10"
 #include "zscript/otherone.zs"            // the other one in the town: the marine at the store's arcade's gate, MAP08 and MAP30 (task other-one)
 #include "zscript/onside.zs"              // the side lab (map SIDE): the room on its side, the move into the turned copy and out
 #include "zscript/onsidetest.zs"
+#include "zscript/onsidetest2.zs"             // the side lab, step 2 (map SIDE2): its tests
+#include "zscript/onsidetest3.zs"             // and map SIDEE (Entryway's hall): its tests
