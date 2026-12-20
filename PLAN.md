@@ -1867,9 +1867,10 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   floor, and whoever drops through it comes out of that same frame standing in the turned room's wall, on his feet.
   Built as a station in SIDE2 ("The side lab: the lying frame, in and back", at the end). **Played by him on 2026-12-20: "Yes, looks
   interesting"**; the place: "good to have in map itself, not a secret. Some familiar place, so I understand more or
-  less what's happening". The rolled way: **dropped, his word ("ok, drop it", 2026-12-20)**. **Waits for his
-  word: the map**, of the candidates in "The room on its side: after his play of the lying frame, the place" (at the
-  end; the session's pick: MAP22's hotel NOW, a room nailed up in MAP10).
+  less what's happening". The rolled way: **dropped, his word ("ok, drop it", 2026-12-20)**. **The map, his word (2026-12-20):
+  "Yes, let's do map22"**; and "May we also build that in one of the Doom's room (map26)?" (looked into, not
+  answered in full). **Waits for his word:** the design put to him in "The room on its side in MAP22: the design put
+  to him" (at the end): room 106 THEN, not NOW; the way back by the same frame, the lab first.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Designed 2026-12-20 and put to him, not answered**: "You are the far side: the design, as put to Vadim", at the
   end (a prologue of MAP19: a sealed waiting room, the porter's leaf hung first at a glass inspection cell, then at
@@ -68443,3 +68444,42 @@ break, the end's fights); night rooms; MAP28's theatre rooms (locked), MAP21's c
 
 **Next, on his word:** the map; then the design of that place to him (the room upright, the frame, what he finds in
 the turned room, the way out) before anything is built.
+
+## The room on its side in MAP22: the design put to him (2026-12-20; Claude on Fable; not answered, nothing built)
+
+**His word:** "Yes, let's do map22" (to the candidates above, the first: the hotel NOW, a guest room nailed up in
+MAP10). Then: "May we also build that in one of the Doom's room (map26)?" (a second place; a reader looks at MAP26's
+rooms of id's; the session's thought: MAP22 first and simple, the Doom room second, as "a new thing met simply first").
+
+**A fault in the candidate as put to him, told to him.** "Nobody has seen inside them NOW" was wrong: MAP02 is NOW,
+and 105 and 106 are rooms of MAP02 that he opens there (106: key 1, BLUE leaning at its back wall with a demon; 105,
+the suite: key 4, key 3 in its bath; `tools/map_hinges2.py` 163..168, 278..285). MAP10's boards are a side effect of
+`ajarmap.excerpt(nailed=True)` over doors it leaves behind; no note gives them a reason. So a frame in 106's floor NOW
+stands against what MAP02 showed, and a way into the nailed room NOW needs twin frames in it that MAP02's room has
+not either. MAP22's NOW is MAP10's night (PLAN "MAP22: the first version, as decided").
+
+**The design put to him: THEN, not NOW.**
+- **The room: 106 of the hotel THEN** (MAP22's hotel THEN is `ajarmap.excerpt` of MAP02's ground floor at
+  (-6400, 12288), `tools/map_dayreturn.py` 780..807, at peace, 105 and 106 shut faces). 106 is the lab's room nearly
+  as it is: 256 by 256, no windows, south of the hall, its door in the hall's wall. THEN its door opens as any room's
+  (nothing is nailed and nothing locked THEN); the room forty years new, bed, table, lamp. Optional: no key, no
+  door of the puzzle is in it.
+- **The frame** lies in the carpet before the back wall, on the line from the door. He drops through it and stands
+  in the room on its side: the bed and the lamp out of the wall, his own door overhead, the bath's door on its side.
+- **What it is for:** a thing seen in the upright room high on the back wall, out of reach; in the turned room it
+  lies at his feet. Which thing: not chosen (MAP22's supplies: three megaspheres' worth of optional places already).
+- **The way back: the same frame.** No second frame. He walks back into the frame standing in the wall and comes up
+  out of the floor of the upright room, set on the carpet beside the hole. **Not what the lab does today** (he rises
+  in the hole and falls back in: "What the move back does"): the hole is moved 48 from the back wall (the strip he
+  lands on; in T the sill 40 up, a low body on the back wall as the step) and the move back sets him on that strip.
+  **A lab's mend first**, in SIDE2, for his play, before MAP22 is touched ("engine limit is tried, not thought").
+  If it does not hold: a hung door in the back wall (the lab's BLUE), told apart from the bare frame at a glance.
+- **Forty years on** the room is MAP02's and MAP10's, untouched: the floor whole, the one room of the hotel with no
+  windows and with blue torches, BLUE leaning at the back wall where the frame's end was; in MAP10 boarded up. The
+  frame is gone by then and nothing says who took it: the open point, his to judge.
+- **After the turn** (THEN's places get their company by ambush): the room is left quiet, or one imp on its wall
+  (the lab's AjarSideImp): his word.
+- **Not in it:** the hotel NOW behind the old bus's door 1 (Owed, MAP22, C) stays owed by itself; the room needs
+  none of it. `tools/puzzle22.py`: a region with no door action in it (to be checked by the worker's model run).
+
+**Next, on his word:** THEN or NOW; the way back; then the lab's mend (a worker on Opus), his play, and MAP22.
