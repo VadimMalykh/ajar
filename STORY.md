@@ -119,6 +119,25 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
     MAP01's hall. THE END. The world stays taken and the loop closes: starting again is the story. MAP30 has
     one end.
 
+## Where the two found doors come from: open, on purpose
+
+The green door and the forty-year door were found, and that is all the game says: "NOT OURS", twice. **How
+they came to be is not to be answered in the game** (Vadim, 2026-12-20: "this question should stay open ...
+so the player can just guess. They just found, that's it."). No level, plate or line may settle it.
+
+One possible reading, Vadim's own, for whoever writes near it; it is a reading, not the answer:
+
+- Both doors were built by the Institute in another timeline, one with no leak of the Doom world. There the
+  Institute went on working, and in time made a forty-year door.
+- Somehow they came into our timeline and were found there. How is not known.
+- In ours the Doom world leaks into the Institute THEN, and earlier too (the animals of rig 2, point 6); the
+  Institute is shut and left, and never makes a forty-year door.
+
+How it sits with what is built: MAP24 does show another history for the green door (point 3: the wing's
+joiners made it, and nobody found a door), and nothing shown contradicts the reading for the forty-year
+door, whose round (point 8) has no first time. The player's hand in both (he hangs the one BEFORE and leaves
+the other in the depot) is shown and stays.
+
 ## Levels 21 to 30, a line each
 
 - MAP21 "In the Long Run": NOW and THEN (the 14th). The forty-year door is met, hung in the machine.
