@@ -380,11 +380,13 @@ def turned(recs, turn, *, control, tags, name="T"):
         rsecs.append(d)
     njobs = [0]
 
-    def column(start, along, normal, top, height, length):
+    def column(start, along, normal, top, height, length, k, other_k):
         nm = _name()
         njobs[0] += 1
+        # the face: where cell k is open and the other cell (if any) is not, at each x (the planes slope along x)
+        on = (cells[k]["ivs"], cells[other_k]["ivs"] if other_k is not None else ())
         JOBS.append((nm, "col", dict(look=look, turn=turn, start=start, along=along, normal=normal, top=top,
-                                     height=height, length=length)))
+                                     height=height, length=length, on=on)))
         return nm
 
     def side_for(k, other_k, start, along, normal, length, at):
@@ -396,7 +398,7 @@ def turned(recs, turn, *, control, tags, name="T"):
         sd = turn.side_scale(dict(sector=sec_of[k]), 0 if along[0] else 1)
         height = int(math.ceil(top - bottom - 1e-6))
         if other_k is None:
-            sd["texturemiddle"] = column(start, along, normal, top, height, length)
+            sd["texturemiddle"] = column(start, along, normal, top, height, length, k, None)
             return sd
         o = cells[other_k]
         need, seen = False, set()
@@ -417,7 +419,7 @@ def turned(recs, turn, *, control, tags, name="T"):
                              f"and {len(down)} through its lower")
         if not (need or seen):
             return sd
-        pic = column(start, along, normal, top, height, length)
+        pic = column(start, along, normal, top, height, length, k, other_k)
         sd["texturetop"] = sd["texturebottom"] = pic
         if up:
             sd["offsety_mid"] = float(top - g_texz(up[0]))
@@ -425,7 +427,7 @@ def turned(recs, turn, *, control, tags, name="T"):
             if up:
                 delta = g_texz(down[0]) - g_texz(up[0])
                 if delta:
-                    sd["texturebottom"] = column(start, along, normal, top + delta, height, length)
+                    sd["texturebottom"] = column(start, along, normal, top + delta, height, length, k, other_k)
                     sd["offsety_bottom"] = float(delta)
             else:
                 sd["offsety_mid"] = float(top - g_texz(down[0]))
@@ -533,6 +535,7 @@ def turned(recs, turn, *, control, tags, name="T"):
 # --- baking --------------------------------------------------------------------------------------------------------
 def bake(pics):
     """Draws every picture JOBS asks for from `pics` (IwadPics): returns {"textures/NAME.png": bytes}."""
+    onside.STATS.update(pictures=0, off=0, edge=0, holes=0, empty=0)
     sizes = {}
 
     class Sizes(dict):
@@ -555,26 +558,29 @@ def bake(pics):
                 for i in range(w):
                     tx = bx1 + i + 0.5
                     pts.append((tx, ty, pl.at(tx)))
+            face = [onside.in_rects(d["rects"], p[0], p[1]) for p in pts]
         else:
             w, h = int(round(d["length"])), int(round(d["height"]))
             n = turn.nback(*d["normal"])
             sx, sy = d["start"]
             ax, ay = d["along"]
             pts = [(sx + ax * (i + 0.5), sy + ay * (i + 0.5), d["top"] - j - 0.5) for j in range(h) for i in range(w)]
-        rows, row = [], bytearray()
-        k = 0
+            ivs, oivs = d["on"]
+            face = [any(a.at(p[0]) < p[2] < b.at(p[0]) for a, b in ivs) and
+                    not any(a.at(p[0]) < p[2] < b.at(p[0]) for a, b in oivs) for p in pts]
+        cols = []
         for p in pts:
             s = look.sample(turn.backT(p), n)
             if s is None:
-                c = (0, 0, 0, 0) if kind == "col" else onside.MISSING
+                cols.append(None)
             else:
                 tw, th, px = pics.get(s[0])
-                c = px[(int(math.floor(s[2])) % th) * tw + int(math.floor(s[1])) % tw]
-            row.extend(c)
-            k += 1
-            if k == w:
-                rows.append(row)
-                row, k = bytearray(), 0
+                cols.append(px[(int(math.floor(s[2])) % th) * tw + int(math.floor(s[1])) % tw])
+        cols = onside.finish(w, h, cols, face)
+        rows = [bytearray(b"".join(bytes(c) for c in cols[j * w:(j + 1) * w])) for j in range(h)]
         out[f"textures/{name}.png"] = onside._png(w, h, rows)
-    print(f"onside_slope: {len(JOBS)} pictures baked")
+    st = onside.STATS
+    print(f"onside_slope: {len(JOBS)} pictures baked; texels off the faces filled {st['off']}, at a face's edge "
+          f"filled {st['edge']}, holes left MISSING {st['holes']}; pictures with no face (walls 0 high, left "
+          f"transparent) {st['empty']}")
     return out

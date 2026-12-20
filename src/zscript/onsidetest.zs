@@ -520,6 +520,7 @@ class OnSideTest : EventHandler
 		while (l = AjarSideLampTurned(it.Next())) l.bInvisible = l.args[0] != look;
 	}
 	int ballSeen, hitsWas, pain;
+	Array<Actor> boxBBalls;         // the balls box B's imp throws as played (views 25, 26: the blotch of view 26)
 	Vector3 impWas;
 	// station 6's open part (the imp's fight on its wall): told, not counted as a failure
 	void NotShown(string what, bool ok, string info = "")
@@ -655,6 +656,18 @@ class OnSideTest : EventHandler
 			vn = 25; View(mo, "box B as played: the imp and the stimpack on the wall, from where he lands", (tb.user_dx + tb.user_sx + 32, TY(tb, 80), 41), 330, -25);
 		}
 		if (ViewAt(26)) { vn = 26; View(mo, "box B as played: the wall with the imp and the stimpack, from the west", (tb.user_dx + 40, TY(tb, 110), 90), 345, -10); }
+		if (tic > 20 + 70 * 25 && tic <= 20 + 70 * 27 && s.imp)
+		{
+			let bi = ThinkerIterator.Create("DoomImpBall");
+			Actor b;
+			while (b = Actor(bi.Next())) if (b.target == s.imp && boxBBalls.Find(b) == boxBBalls.Size())
+			{
+				boxBBalls.Push(b);
+				Info(String.Format("box B as played: the imp throws at tic %d (view %d + %d), a ball at ", tic, (tic - 20) / 70, (tic - 20) % 70) .. V3(b.pos) .. " speed " .. V3(b.vel) .. String.Format("; he is at %.0f", (b.pos - mo.pos).Length()));
+			}
+			if (tic == 20 + 70 * 27)
+				Info(String.Format("box B as played: %d balls thrown by its imp in views 25 and 26; his health %d (god mode on), imp ", boxBBalls.Size(), mo.health) .. Where(s.imp));
+		}
 		if (tic == 20 + 70 * 27) Done("sideThings");
 	}
 

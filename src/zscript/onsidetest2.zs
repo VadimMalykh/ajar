@@ -2,7 +2,8 @@
 //   MAP=SIDE2 MODE=n tools/smoke.sh (TIMEOUT 600 for the picture mode)
 //   1  way A by the player's own moves: through the open door walking and running, at 30 degrees, eyes 20 up and down
 //      (eye, view and speed carried, lands unharmed, not stuck); the way back through the floor's frame (walking onto it,
-//      and eyes down); the rolled way: into the plain copy through its lying opening, and back; the stretched one
+//      and eyes down); the rolled way: into the plain copy through its lying opening, and back; the stretched one;
+//      the bath way in T (53.3 high, its sill 40 up): from T's floor, and held at its sill 56 and 52 tall
 //   2  pictures (tools/smoke_SIDE2_2.cfg, a screenshot at 50 + 70 n; the automap ones toggled by the cfg): the tic
 //      before and after the move from one eye (pairs for tools/onside_compare.py), the walk's and the run's three frames,
 //      T from his standing eye, the rolled copies through their openings, the automaps
@@ -243,6 +244,84 @@ class OnSide2Test : EventHandler
 		}
 	}
 
+	// the bath way in T, tried in the engine (step 2 had it "by the numbers"): U's way to the bath, 64 wide in the west
+	// wall (x 0, y 448..512, 128 high), is in T an opening in T's west wall (x user_dx) whose sill is 40 over T's floor
+	// (U's y 512 -> (560 - 512) / 1.2) and which is 64 / 1.2 = 53.3 high. (1) He walks west at it on T's floor. (2) He
+	// is held at its sill (no gravity: Doom's player cannot steer in the air) and moved west 4 a tic by the engine's own
+	// move (TryMove), 56 tall; (3) the same 52 tall, the control: the opening lets a body through that fits it. (Pushed
+	// by a speed instead, the 52 tall one stuck at the wall as well, 2026-12-20: not looked into; TryMove is the rule.)
+	int bathStop;
+	const BATH_SILL = 40.0;
+	const BATH_TOP = 93.333;
+	// what the engine has at a point: the sector's floor and ceiling and its solid 3D floors (bottom..top)
+	string Column(Vector2 at)
+	{
+		Sector sc = level.PointInSector(at);
+		string r = String.Format("(%.1f,%.1f): sector %d %.2f..%.2f", at.x, at.y, sc.Index(), sc.floorplane.ZatPoint(at), sc.ceilingplane.ZatPoint(at));
+		for (int k = 0; k < sc.Get3DFloorCount(); k++)
+		{
+			F3DFloor ff = sc.Get3DFloor(k);
+			if (!(ff.flags & F3DFloor.FF_EXISTS) || !(ff.flags & F3DFloor.FF_SOLID)) continue;
+			r = r .. String.Format(", solid %.2f..%.2f", ff.bottom.ZatPoint(at), ff.top.ZatPoint(at));
+		}
+		return r;
+	}
+	void BathWay(PlayerPawn mo)
+	{
+		double wx = t.user_dx;
+		double y = TY(64);
+		// (the floor frame's hole lies in front of the way, x user_hx1..hx2 over the same y: he stands where his box
+		// still touches the floor's 16 between the wall and the hole)
+		if (At())
+		{
+			Info("bath way in T: " .. Column((wx + 8, y)) .. "; " .. Column((wx - 8, y)) .. "; " .. Column((wx - 24, y)));
+			Put(mo, (wx + 20, y, 0), 180);
+			Keys(WALKKEY);
+		}
+		if (Seg(40) && tt == 39)
+		{
+			Keys();
+			Check("bathWayFromTheFloor", mo.pos.x > wx + mo.radius - 0.5 && mo.pos.z < 0.5,
+				String.Format("the sill %.1f over his feet (a step is 24): ", BATH_SILL) .. Where(mo));
+		}
+		for (int k = 0; k < 2; k++)
+		{
+			double hgt = k == 0 ? 56 : 52;
+			if (At())
+			{
+				Put(mo, (wx + 40, y, BATH_SILL + 0.5), 180);
+				mo.bNoGravity = true;
+				mo.height = hgt;
+				bathStop = -1;
+			}
+			if (Seg(40))
+			{
+				mo.vel = (0, 0, 0);
+				mo.height = hgt;
+				bool moved = mo.TryMove((mo.pos.x - 4, y), 0);
+				if (!moved && bathStop < 0) bathStop = tt;
+				if (tt == 2) Info(String.Format("bath way, %.0f tall (height %.1f), before it: floorz %.2f ceilingz %.2f; ", hgt, mo.height, mo.floorz, mo.ceilingz) .. Where(mo));
+				if (tt == 30)
+				{
+					string bl = "none";
+					if (mo.BlockingLine) bl = String.Format("line %d (%.0f,%.0f)-(%.0f,%.0f) flags %x", mo.BlockingLine.Index(), mo.BlockingLine.v1.p.x, mo.BlockingLine.v1.p.y, mo.BlockingLine.v2.p.x, mo.BlockingLine.v2.p.y, mo.BlockingLine.flags);
+					string bm = mo.BlockingMobj ? mo.BlockingMobj.GetClassName() .. " " .. V3(mo.BlockingMobj.pos) : "none";
+					Info(String.Format("bath way, %.0f tall: TryMove 4 west a tic, first refused at tic %d (-1: never); height %.1f, fits at x %.0f: %d, x %.0f: %d, x %.0f: %d; blocked by %s, %s; ", hgt, bathStop, mo.height, wx + 12, mo.CheckPosition((wx + 12, y)), wx + 4, mo.CheckPosition((wx + 4, y)), wx - 8, mo.CheckPosition((wx - 8, y)), bl, bm) .. Where(mo));
+				}
+				if (tt == 39)
+				{
+					mo.vel = (0, 0, 0);
+					if (k == 0)
+						Check("bathWayStopsHim", mo.pos.x > wx + mo.radius - 0.5, String.Format("56 tall at the sill, moved west 40 tics (the opening %.1f high): ", BATH_TOP - BATH_SILL) .. Where(mo));
+					else
+						Check("bathWayLetsA52Through", mo.pos.x < wx - mo.radius, String.Format("52 tall, the control: floorz %.2f ceilingz %.2f; ", mo.floorz, mo.ceilingz) .. Where(mo));
+					mo.bNoGravity = false;
+					mo.height = mo.Default.height;
+				}
+			}
+		}
+	}
+
 	void Mode1(PlayerPawn mo)
 	{
 		Fall(mo, "straightWalk", 90, 0, WALKKEY, 120);
@@ -255,6 +334,7 @@ class OnSide2Test : EventHandler
 		Back(mo, "backEyesDown", 90);
 		Rolled(mo, "rolledPlain", RP_MID, RP_FLOOR, true);
 		Rolled(mo, "rolledStretched", RS_MID, RS_FLOOR, false);
+		BathWay(mo);
 		if (At()) Done("side2");
 	}
 

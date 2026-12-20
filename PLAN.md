@@ -67476,8 +67476,8 @@ differs is a pixel line at the edges of scaled pictures, the frames' jambs and t
 from SIDE; no upright place of any map is changed.
 *Where the 1.2 bites:* the player does not shrink (56 tall, 16 round). Turned about x, an opening in a wall facing
 east or west in U keeps its width as its height in T, divided by 1.2: a 64-wide way is 53.3 high in T and he cannot
-pass it (by the numbers, not tried in T: in the guest room the way to the bath, 64 wide in its west wall; in SIDE the
-halls' east openings). Openings in walls facing north or south (way A's doors, the floor frame) lie in T's floor or
+pass it (in the guest room the way to the bath, 64 wide in its west wall: tried in the engine since, "The hairlines"
+below; in SIDE the halls' east openings, by the numbers). Openings in walls facing north or south (way A's doors, the floor frame) lie in T's floor or
 ceiling: their 64 stays 64, their 128 is 153.6. In the rolled way (turned about y, the walk's axis) the lying frame
 is the opening he walks through: 53.3 high when stretched, below (3).
 
@@ -67539,3 +67539,45 @@ the imp's four told OPEN; BLANK 1 21/0; SIDE2 1 64/0, 2 1/0 (pairs 1.2 to 2.4%);
 0.12%). `tools/pkgdiff.py` against main's packages: ajar.pk3 differs by SIDE.wad, SIDE2.wad, the onside ZScript,
 mapinfo, zscript.zs, the tour's line in ajar.zs and the AJSD pictures; ajar-classic.pk3 by SIDEE.wad and its 156
 AJSE pictures alone.
+
+**The hairlines (mended 2026-12-20, same task, a worker on Opus).** Seen by the session in the views: one-pixel
+magenta lines at the turned copies' joints (SIDE2: the bath way's jambs, the east corner, across the ceiling lights;
+SIDEE: along the top of the far wall) and dark hairlines along SIDEE's sloped planes. *Not the stretch's rounding*
+(the guess): pictures are baked in T-space, whole texels, and no baked picture had a thin line of MISSING; its MISSING
+and transparent texels were whole blocks off the faces (a plane's picture is its bounding rectangle, a wall's spans
+its cell's whole height; those parts are never drawn). *The cause:* the engine samples across a face's edge into them
+(the line pixels are blends, e.g. 157,62,178, not MISSING lit, whose green is 0; `+gl_texture_filter 0` on the command
+line changed no pixel of the shots, not followed further), so a face's last pixel row took magenta from a flat's
+MISSING or black from a wall's transparent 0,0,0,0 (SIDEE's dark hairlines). *The mend* (`onside.finish`, used by
+both bakes): the bake knows each picture's face (a plane: its cells' rectangles; a wall: where its cell is open and
+the cell beyond is not); every texel off the face takes the colour of the nearest face texel (breadth first), a face
+texel with nothing upright there is filled from its neighbours within 2 texels (SIDEE 128, none in SIDE, SIDE2), and a
+deeper hole would stay MISSING, a fault to be seen (none). SIDEE's 18 wall pictures with no face at all (the hall's
+slanting outer sides, 0 high there) stay transparent as before. The build says the counts ("onside: ... holes left
+MISSING 0").
+*Numbers, step 2 as built -> mended* (`py/texcount.py`, `py/magenta.py`, `round.sh` in the task's scratch):
+baked texels in the packages, AJSD (533 pictures) MISSING 160,704 (3,329 on a picture's edge) and transparent
+3,739,232 (299,456 on an edge) -> 0 and 0; AJSE (156) MISSING 220,672 (1,967 on an edge) and transparent 1,985,136
+(97,094) -> 0 and 32,768 (the 18 pictures of no face, never drawn). Magenta in the picture modes' shots (SIDE 2 and 4, SIDE2 2, SIDEE 2; MISSING
+as the engine shows it, lit and filtered: r and b 90 or more and within 15%, g under 0.45 of them; pure 255,0,255 is 0
+in both, the light never leaves it pure): 2,442 -> 0. Pairs (`onside_compare.py`): SIDE 1.31..2.44% -> 1.28..2.42%
+(what differs is the stretch's resampling: the lamp's sprite, the STEP letters, the jambs; there was no magenta in
+SIDE's views), way back 5.06 / 6.92% -> 5.05 / 6.91%; SIDE2 1.18..2.38% -> 1.03..2.06%; SIDEE 0.035..0.122% ->
+0.000..0.002% (counted from row 48: from row 40 the straight pair is 0.218%, all of it the console's fourth line).
+*SIDEE's long diagonal line* (in "T standing: south"): not a gap. A textured face a few pixels wide along the
+chevron's right arm, by its place a step's riser seen at a grazing angle (turned, a riser is a sloped plane); it
+stays (that view has no upright pair to compare with).
+*The imp in box B (SIDE as played) does throw*: the orange-red blotch of the "from the west" view was its ball bursting
+at the eye. MODE 5 now logs box B's balls: in one run two (at view 25 + 65 tics, he 100 away, and view 26 + 56), in
+two others one (view 25 + 56; view 26 + 28); the imp walks along its wall meanwhile (1244, 3092, 125 -> 1097, 3092,
+53), so in the remade view "from the west" it has walked out of the picture. (The run's god mode keeps his
+health at 100; in play the ball hurts.) Box A's test imp throws by A_Chase's chance too: MODE 5 has 7 checks and
+the four told OPEN, or 9 and 2 when it threw in the window.
+*The bath way in T, tried in the engine* (SIDE2 MODE 1, three checks more: 67): the engine has the way open from 40 to
+93.33 at x 2040 (T's west wall at 2048; the floor frame's hole lies before it, x 2064 to 2128 over the same y).
+Walking west on T's floor he stops at the wall under the sill (x 2064, still at 0: the sill is 40 over his feet, a
+step 24; ajar's maps allow no jump and no crouch): bathWayFromTheFloor. Held at the sill (no gravity) and moved west
+by the engine's own move (TryMove, 4 a tic): 56 tall he is refused at the wall line, and CheckPosition says he fits
+nowhere across it (bathWayStopsHim); 52 tall he passes into the bath (bathWayLetsA52Through, the control). So the way
+is shut to him twice, by its sill and by its 53.3. (Pushed by a speed instead, the 52 tall one stuck at the wall as
+well: not looked into; TryMove is the rule.)
