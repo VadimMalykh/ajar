@@ -218,7 +218,9 @@ def pier(a, b, out):
 def frame(a, b, out, n, wall, *, times=(NOW, THEN, BEFORE), floors=None, tags=None, only_at=None):
     """Frame n at `times` (n NOW, n + 20 THEN, n + 40 BEFORE), each its own floor (`floors` {time: z}) and
     recess tag (`tags`); the wall over its mouth the room's. BEFORE it stands in a pier, its mouth turned to
-    face the yard (drawn before the yard round it, the use line would face into the recess)."""
+    face the yard (drawn before the yard round it, the use line would face into the recess), and it is the
+    builders' doorway of new timber (ajarmap.RAW_FRAME; PLAN.md, "BEFORE's frames are builders' doorways, the
+    pattern plate, the maker's plate", 2026-12-20): the Institute's frames are later copies of it."""
     floors, tags, only_at = floors or {}, tags or {}, only_at or {}
     for c in t.copies:
         if c.when not in times:
@@ -227,7 +229,7 @@ def frame(a, b, out, n, wall, *, times=(NOW, THEN, BEFORE), floors=None, tags=No
         target = n + THEN_ID * (THEN if THEN in others else others[0])
         first = len(m.polys)
         c.frame(a, b, out, n, floors.get(c.when, 0), target=target, **({"tag": tags[c.when]} if c.when in tags else {}),
-                **({"only": only_at[c.when]} if c.when in only_at else {}))
+                **({"only": only_at[c.when]} if c.when in only_at else {}), **(ajarmap.RAW_FRAME if c.before else {}))
         if c.before:
             pier(a, b, out)
             a2, b2 = c.P(a), c.P(b)
@@ -353,10 +355,14 @@ for c in (t.then, t.before):                                           # BLUE's 
     t.used(c.far_line(BLUE), f"far side {BLUE}")
     ajarmap.recess(m, c.P(FAR_N[0]), c.P(FAR_N[1]), (-1, 0), PIT_Z if c.before else 0, c.far_line(BLUE),
                    other.far_line(BLUE), far_colour=BLUE)
-PLAIN_TRIM = ("AJTRIM", "AJTRIMF")                                     # the first history's trim of 146 (BEFORE)
+# the first history's trim of 146 (BEFORE): since 2026-12-20 the builders' doorway of new timber, as every frame
+# BEFORE (ajarmap.RAW_FRAME; PLAN.md, "BEFORE's frames are builders' doorways, the pattern plate, the maker's plate"),
+# its empty face too (AJRAWFR; the second history's AJFRAME, as before); until then the plain trim (AJTRIM, AJTRIMF)
+PLAIN_TRIM = ajarmap.RAW_TRIM
 for c in (t.then, t.before):                                           # frames 126 and 146, BLUE's alone, no way out
     first = len(m.polys)
-    c.frame(*HOME_AB, (1, 0), HOME_N, 0, trim=BRASS_BLUE, home=c.far_line(BLUE), only=5)
+    c.frame(*HOME_AB, (1, 0), HOME_N, 0, trim=BRASS_BLUE, home=c.far_line(BLUE), only=5,
+            **(dict(blank=ajarmap.RAW_FACE) if c.before else {}))
     if c.before:                                                        # the last frame: a brass pier in yard A
         pier(*HOME_AB, (1, 0))
         a2, b2 = c.P(HOME_AB[0]), c.P(HOME_AB[1])
@@ -369,8 +375,14 @@ for c in (t.then, t.before):                                           # frames 
                                        user_h1ceil=PLAIN_TRIM[1], user_h2ceil=BRASS_BLUE[1])
             poly = m.polys[i]
             for p_, q_ in zip(poly, poly[1:] + poly[:1]):
-                m.line(p_, q_, sideuser=dict(user_h1mid=PLAIN_TRIM[0], user_h2mid=BRASS_BLUE[0],
-                                             user_h1top=PLAIN_TRIM[0], user_h2top=BRASS_BLUE[0]))
+                key = frozenset((p_, q_))
+                portal = m.lineprops.get(key, {}).get("special") == 156     # the frame's own line: its empty face
+                su = dict(user_h1mid=PLAIN_TRIM[0], user_h2mid=BRASS_BLUE[0], user_h1top=PLAIN_TRIM[0],
+                          user_h2top=BRASS_BLUE[0])
+                if portal:
+                    su = dict(m.lineprops[key].get("sideuser", {}), **su)
+                    su.update(user_h1mid=ajarmap.RAW_FACE, user_h2mid="AJFRAME")
+                m.line(p_, q_, sideuser=su)
     else:
         c.line(*HOME_AB, upper=LA, **OVER)
 PIERS.append(PIT)                                                       # (built in 5., with the dig)

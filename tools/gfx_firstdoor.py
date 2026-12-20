@@ -25,7 +25,10 @@ stays yard A's: a painter's licence. MAP11's and MAP21's paintings (gfx_institut
                                    aged; spec colour 3 or 2 and letter ("A" when not given; None: none), or bare:
                                    nothing painted (the wall as beside it)
     p_specimen(w, spec, time)      MAP24's plate beside frame A (every look): THE FIRST DOOR / FOUND HANGING / ON THIS
-                                   SITE. / NOT OURS., brass, over the watcher that stands before that wall
+                                   SITE. / NOT OURS., brass, over the watcher that stands before that wall; and over
+                                   it the pattern plate (spec pattern: FRAME A / THE PATTERN / ..., 2026-12-20)
+    maker(w, lines, time), p_maker the ten-year door's maker's plate in bay C (2026-12-20): THE CLOCK DEPARTMENT /
+                                   DOOR No. 1 / REACH TEN YEARS / BOOKED: EXPERIMENT 1, THE 15TH, riveted aluminium
     tag(w, spec)                   MAP24's fitters' tag on pier A BEFORE, under its letter: FOUND / HANGING. /
                                    NOT OURS., a card on a nail in MAP22's pencil hand (gfx_dayreturn.fitters_tag_on)
 
@@ -430,40 +433,110 @@ def p_painting(w, spec, time):
 
 def p_specimen(w, spec, time):
     """The plate beside frame A, THEN and NOW: brass engraved black in the narrow face (4 lines in 72), over the
-    watcher that stands before this wall; NOW tarnished, still legible."""
-    from gfx_look22 import narrow_centre, narrow_width
+    watcher that stands before this wall; NOW tarnished, still legible. With spec pattern (2026-12-20, PLAN.md
+    "BEFORE's frames are builders' doorways, the pattern plate, the maker's plate"): the pattern plate, the same
+    brass, PATTERN_GAP over it (FRAME A / THE PATTERN / EVERY FRAME OF / THE INSTITUTE / IS CUT TO IT)."""
     lines = spec["lines"]
     aged = time == "N"
-    pw = max(narrow_width(s) for s in lines) + 10
-    ph = 5 * len(lines) + 3 * (len(lines) - 1) + 12
     cx = w.w // 2
-    c1, c2 = cx - pw // 2, cx - pw // 2 + pw
-    top, bot = SPECIMEN_TOP, SPECIMEN_TOP - ph
     brass = mix(BRASS, (116, 104, 74), 0.45) if aged else BRASS
+    bot = engraved(w, lines, cx, SPECIMEN_TOP, brass, BRASS_INK, aged, 941)
+    if spec.get("pattern"):
+        pat = spec["pattern"]
+        engraved(w, pat, cx, SPECIMEN_TOP + PATTERN_GAP + plate_height(pat), brass, BRASS_INK, aged, 947)
+    return bot
+
+
+PATTERN_GAP = 10                            # the pattern plate's foot over the specimen's top
+SMALL = {"o": "000000010101010"}            # the narrow face's small o (No.), beside gfx_look22.NARROW's capitals
+
+
+def plate_height(lines):
+    return 5 * len(lines) + 3 * (len(lines) - 1) + 12
+
+
+def plate_text_width(s, space=4):
+    return sum(space if ch == " " else 4 for ch in s) - 1
+
+
+def plate_text(w, s, cx, ztop, col, space=4):
+    """s in the narrow face (gfx_look22.NARROW, and SMALL), centred on cx, its top at ztop; a space `space` wide."""
+    from gfx_look22 import NARROW
+    c = cx - plate_text_width(s, space) // 2
+    for ch in s:
+        if ch == " ":
+            c += space
+            continue
+        g = SMALL.get(ch) or NARROW[ch]
+        for j in range(5):
+            for i in range(3):
+                if g[j * 3 + i] == "1":
+                    w.rect(c + i, ztop - j, c + i + 1, ztop - j - 1, col)
+        c += 4
+
+
+def engraved(w, lines, cx, top, metal, ink, aged, seed, space=4, rivets=False, pad=10):
+    """An engraved plate centred on cx, its top at `top`: the metal with a lit top and left edge and a shadow under
+    and right, four screws (rivets: domed rivets), the lines in the narrow face, a rule under the first; aged:
+    tarnish dark in the corners, rubbed in the middle, dust on its top edge. Its foot."""
+    pw = max(plate_text_width(s, space) for s in lines) + pad
+    ph = plate_height(lines)
+    c1, c2 = cx - pw // 2, cx - pw // 2 + pw
+    bot = top - ph
     w.rect(c1 + 1, top - 1, c2 + 1, bot - 1, (20, 18, 16), 0.4)
-    w.rect(c1, top, c2, bot, brass)
-    w.rect(c1, top, c2, top - 1, shade(brass, 1.3))
-    w.rect(c1, top, c1 + 1, bot, shade(brass, 1.15))
-    w.rect(c1, bot + 1, c2, bot, shade(brass, 0.55))
-    w.rect(c2 - 1, top, c2, bot, shade(brass, 0.65))
+    w.rect(c1, top, c2, bot, metal)
+    w.rect(c1, top, c2, top - 1, shade(metal, 1.3))
+    w.rect(c1, top, c1 + 1, bot, shade(metal, 1.15))
+    w.rect(c1, bot + 1, c2, bot, shade(metal, 0.55))
+    w.rect(c2 - 1, top, c2, bot, shade(metal, 0.65))
     for sx, sz in ((c1 + 2, top - 2), (c2 - 3, top - 2), (c1 + 2, bot + 3), (c2 - 3, bot + 3)):
-        w.at(sx, sz, shade(brass, 0.45))
-        w.at(sx + 1, sz, shade(brass, 1.4))
+        w.at(sx, sz, shade(metal, 0.45))
+        w.at(sx + 1, sz, shade(metal, 1.4))
+        if rivets:
+            w.at(sx, sz + 1, shade(metal, 1.25))
+            w.at(sx + 1, sz - 1, shade(metal, 0.6))
     z = top - 6
     for k, s in enumerate(lines):
-        narrow_centre(w, s, cx, z, BRASS_INK)
+        plate_text(w, s, cx, z, ink, space)
         z -= 8
         if k == 0:
-            w.rect(cx - narrow_width(s) // 2, z + 2, cx + narrow_width(s) // 2 + 1, z + 1, shade(brass, 0.6))
+            tw = plate_text_width(s, space)
+            w.rect(cx - tw // 2, z + 2, cx + tw // 2 + 1, z + 1, shade(metal, 0.6))
     if aged:
-        r = random.Random(941)
+        r = random.Random(seed)
         for _ in range(pw * ph // 5):                          # tarnish, dark in the corners, rubbed in the middle
             c, zz = r.randrange(c1 + 1, c2 - 1), r.randrange(bot + 1, top - 1)
             p = w.get(c, zz)
-            if p and p != BRASS_INK:
+            if p and p != ink:
                 w.at(c, zz, mix(p, (70, 64, 48), r.uniform(0.1, 0.35)))
         for c in range(c1, c2):                                 # dust on its top edge
             w.at(c, top - 1, (150, 140, 116), 0.6)
+    return bot
+
+
+# The ten-year door's maker's plate (2026-12-20, PLAN.md "BEFORE's frames are builders' doorways, the pattern plate,
+# the maker's plate"): the clock department's, at frame 122 in bay C THEN under the rig's second notice (its card from
+# z 90 up), so at a standing man's eye from where he takes the door; NOW at the same place where the rig was. Spun
+# aluminium (MAP21's apparatus edge, gfx_longrun.ALU) riveted, engraved black, the spaces 2 wide (seven lines, 62 in 64)
+MAKER_TOP = 84
+ALU_PLATE, ALU_INK = (196, 200, 204), (24, 26, 30)
+
+
+def maker(w, lines, time):
+    aged = time == "N"
+    metal = mix(ALU_PLATE, (120, 116, 100), 0.4) if aged else ALU_PLATE
+    engraved(w, lines, w.w // 2, MAKER_TOP, metal, ALU_INK, aged, 953, space=2, rivets=True, pad=7)     # (62 in 64)
+    if aged:                                                    # a white bloom of corrosion along its foot
+        r = random.Random(957)
+        bot = MAKER_TOP - plate_height(lines)
+        for _ in range(40):
+            c, zz = r.randrange(w.w // 2 - 28, w.w // 2 + 28), bot + r.randrange(1, 6)
+            w.at(c, zz, (214, 214, 206), r.uniform(0.2, 0.5))
+
+
+def p_maker(w, spec, time):
+    """MAP24's picture kind "maker": the plate alone on its wall (NOW, where the rig stood)."""
+    maker(w, spec["lines"], time)
 
 
 def tag(w, spec):
