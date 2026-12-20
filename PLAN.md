@@ -68031,3 +68031,10 @@ zombiemen coming down it with the fog's flashes. Every other smoke_MAP24_*.cfg, 
 `view=0` line, as on main. (Run on the built package with the last map24.zs swapped in: only the ZScript changed after
 the build.)
 **Not played by Vadim.**
+
+**The last round of `time-labels` with `map24-company` joined in (2026-12-20, Claude on Fable; the package of `wt.sh
+pack` at 5b94c9c).** All 0 failed, no script error: the label's test (`smoke_TIMELABEL_1.cfg`) MAP21 4, MAP22 16,
+MAP23 6, MAP24 9, MAP25 9, MAP26 3, MAP27 10, MAP28 12, MAP29 3, MAP30 12, MAP20 2, MAP31 2; MAP24 MODE 12 (the
+first company) 17, 1 77, 2 154, 6 96, 8 20, 9 1, 10 3, 11 6, 40 14, MODE 5 its views only; MAP22 1 106; MAP25 1 131;
+MAP27 1 85; MAP28 3 140 and 10 127; MAP30 1 34. Seen in MODE 12's two pictures: the hall THEN empty with the label
+"40 YEARS BACK", then the zombiemen coming down it out of the fog. **MAP24's first company: not played by Vadim.**
