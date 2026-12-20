@@ -67352,4 +67352,13 @@ one source); it refuses a cell made of sectors of two lights. Its pictures are b
 (not Doom's own: those would need reading from the IWAD). The move (onside.zs) takes its numbers from the AjarSideTurn
 thing; U's and T's extents (InU/InT) are the lab's box and must be generalized.
 
-**The checks of this round** are written below this line by the worker before the merge.
+**The checks of this round** (the worker's, on its own full `./build.sh` into the task's scratch; the merge's own
+round is the session's): build exit 0; pkgdiff against main's package: only maps/SIDE.wad, zscript/onside.zs,
+onsidetest.zs, mapinfo.txt, zscript.zs, ajar.zs (SIDE out of the tour) and SIDE's 120 pictures (AJSD*, AJSL*)
+differ. SIDE 1: 67 checks, 0 failed; 2 and 4: the pictures, 0 failed; 3: 25, 0 failed; 5: 9 checks, 4 failed (the
+imp's throw, his health hit, its being shot, its death: station 6's open part, above). The same with
+`+vid_preferbackend 2`: the same results to the pixel (the container's config already chooses GLES,
+GLES_MODE_OGL3 on llvmpipe, so the two passes are one renderer). BLANK 1: 21 checks, 0 failed. No script error.
+Pictures of the look (800 by 600, the task's scratch `look/`): the tic before and after the move straight and at
+30°, T from his standing eye after landing, the look up into the ceiling's frame, the look down into the floor's
+frame with the lid, the lamp (sprite and body), the pickup on its wall, the imp from three sides.
