@@ -537,10 +537,12 @@ class OnSide2Test : EventHandler
 				Info(name .. " landed at " .. Where(mo));
 			}
 		}
-		if (At()) { mo.angle = 0; mo.pitch = 0; Keys(WALKKEY); landAt = mo.pos; }
-		if (Seg(12) && tt == 11)
+		// not stuck: a short step west, his speed then taken (east lies the niche's tray, west BLUE's hole)
+		if (At()) { mo.angle = 180; mo.pitch = 0; Keys(WALKKEY); landAt = mo.pos; }
+		if (Seg(8) && tt == 7)
 		{
 			Keys();
+			mo.vel.xy = (0, 0);
 			Check(name .. "NotStuck", (mo.pos.xy - landAt.xy).Length() > 8, "from " .. V3(landAt) .. " to " .. Where(mo));
 		}
 	}
@@ -564,6 +566,10 @@ class OnSide2Test : EventHandler
 				Info(String.Format("%s (a fact): %s; lowest feet %.2f; ", name, s.frameIns != insWas ? "dropped into the frame and was moved into T" :
 					minZ < -0.01 ? "dipped but was carried over" : "carried over without dropping", minZ) .. Where(mo));
 				Check(name .. "NoHarm", mo.health == 100, Where(mo));
+				// (a fact: a run that drops in at a slant keeps its sideways speed in T and may carry him onto the
+				// niche's tray; the stimpack is put back for the checks after)
+				Info(String.Format("%s: the niche's stimpack %s; ", name, s.shelfT ? "left" : "taken") .. Where(mo));
+				if (!s.shelfT) s.PlaceShelf(t);
 			}
 		}
 	}
@@ -743,13 +749,21 @@ class OnSide2Test : EventHandler
 		if (At())
 		{
 			s.PlaceShelf(t);
-			Put(mo, (t.user_shelfx, t.user_y0 - 16, 24), 90);
+			Put(mo, (t.user_shelfx, 530, 24), 90);         // on the bed's pillow (y 512..536, 24 high)
 			mo.A_SetHealth(50);
 		}
 		if (Seg(70) && tt == 69)
 		{
-			Check("shelfOutOfReachInU", s.shelfU && s.shelfT && mo.health == 50 && abs(mo.pos.z) < 0.01,
+			Check("shelfOutOfReachInU", s.shelfU && s.shelfT && mo.health == 50 && abs(mo.pos.z - 24) < 0.01,
 				String.Format("the stimpack at %s, he under it: ", s.shelfU ? V3(s.shelfU.pos) : "gone") .. Where(mo));
+			// the lamp's top (44, x 174..186, y 518..530): the highest he stands near it, at its corner toward the niche
+			Put(mo, (200, 543, 44), 90);
+			mo.A_SetHealth(50);
+		}
+		if (Seg(70) && tt == 69)
+		{
+			Check("shelfOutOfReachFromTheLamp", s.shelfU && s.shelfT && mo.health == 50 && abs(mo.pos.z - 44) < 0.01,
+				String.Format("the stimpack at %s: ", s.shelfU ? V3(s.shelfU.pos) : "gone") .. Where(mo));
 			mo.A_SetHealth(100);
 		}
 	}
@@ -868,7 +882,7 @@ class OnSide2Test : EventHandler
 			View(mo, String.Format("the span back, tic %d of %d (%s)", at, AjarSide.SPAN_TICS, spanSay[k]), e, v.x, v.y, v.z);
 		}
 		if (ViewAt(26)) { vn = 26; View(mo, "U: at the south rim, turned round to the hole (the back wall beyond)", (136, RIM_Y(), 41), 90, 15); }
-		if (ViewAt(27)) { vn = 27; View(mo, "U: up at the niche over the bed's head and its stimpack", (176, 440, 41), 72, -22); }
+		if (ViewAt(27)) { vn = 27; View(mo, "U: up at the niche over the bed's head and its stimpack", (176, 440, 41), 66, -22); }
 		if (ViewAt(28))
 		{
 			vn = 28;

@@ -575,6 +575,7 @@ class AjarSideShelfStim : Stimpack
 	Default
 	{
 		+NOGRAVITY +INVENTORY.ALWAYSPICKUP
+		Radius 8;       // (Doom's 20 would let him take it standing on the lamp, 44 high, beside the bed's head)
 	}
 }
 
@@ -583,6 +584,7 @@ class AjarSideShelfStimT : AjarSideStim
 	Default
 	{
 		+INVENTORY.ALWAYSPICKUP
+		Radius 8;
 	}
 }
 

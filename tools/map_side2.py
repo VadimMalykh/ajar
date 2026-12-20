@@ -71,9 +71,9 @@ LID_T = 20903               # AjarSideLid
 # onside.zs, AjarSide.PlaceShelf, at SHELF in U and turned in T, where it lies in a tray in T's floor, clear of where
 # the drop lands). A niche, not a shelf standing out of the wall: a shelf with room under it is a 3D floor upright,
 # which onside.turned does not turn.
-NICHE = (200, 560, 232, 576)
+NICHE = (216, 560, 248, 576)
 NICHE_Z = (80, 108)
-SHELF = (216, 563, 80)
+SHELF = (232, 563, 80)                  # (out of reach from the lamp's top, 44: the stimpack's radius 8)
 
 m = Map()
 
