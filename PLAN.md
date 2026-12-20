@@ -1875,7 +1875,11 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   great. And it can be map start, so then we go to other maps as they are": **Entryway's first hall with the lying
   frame as MAP26's start**, then MAP26 as it is (classic package only, as MAP26 is; the lying frame is to be carried
   over to the Doom-room path, `tools/onside_slope.py`, SIDEE: a lab step first; measured in task `side-doom-rooms`).
-  The order: MAP22 first, then MAP26. **Waits for his word:** his play of the lab's way back.
+  The order: MAP22 first, then MAP26. Entryway measured ("Doom's rooms for the room on its side", at the end): the
+  hole in a pocket beside the stair at the north wall, the hall joined to Underhalls' start by its green corridor.
+  **The lab's way back, built 2026-12-21** ("The side lab: the way back by the same frame", at the end): he climbs out
+  at the hole's south rim facing the door; a niche over the bed's head with a stimpack, out of reach upright, on the
+  floor in T. **Waits for his word:** his play of it (`MAP=SIDE2 ./run.sh`); then MAP22's room 106 THEN is built.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Designed 2026-12-20 and put to him, not answered**: "You are the far side: the design, as put to Vadim", at the
   end (a prologue of MAP19: a sealed waiting room, the porter's leaf hung first at a glass inspection cell, then at
@@ -68452,7 +68456,7 @@ break, the end's fights); night rooms; MAP28's theatre rooms (locked), MAP21's c
 **Next, on his word:** the map; then the design of that place to him (the room upright, the frame, what he finds in
 the turned room, the way out) before anything is built.
 
-## The room on its side in MAP22: the design put to him (2026-12-20; Claude on Fable; not answered, nothing built)
+## The room on its side in MAP22: the design put to him (2026-12-20; Claude on Fable; agreed by him the same day, "His answers" below; MAP22 not built)
 
 **His word:** "Yes, let's do map22" (to the candidates above, the first: the hotel NOW, a guest room nailed up in
 MAP10). Then: "May we also build that in one of the Doom's room (map26)?" (a second place; a reader looks at MAP26's
@@ -68640,3 +68644,11 @@ the bed's head. Drop in from the south end; in T the stimpack lies in its tray t
 in the wall: he is set at the hole's south rim, facing the door.
 
 **Not played by Vadim.**
+
+**The last round (2026-12-21, the session's; `wt.sh pack` at 6a2259a, main 4046ff4 merged in: notes alone).** The
+packed package is the worker's full build of 8fa74b3 entry for entry (`tools/pkgdiff.py`: ajar.pk3 7791 of 7791
+identical, ajar-classic.pk3 172 of 172), so its checks above are the round's. The session's look at the pictures
+(v24..v28: the span's middle and end, the room from the rim, the niche from below, the tray in T): the room, the hole
+and the niche agree upright and turned; nothing missing. The brief had asked for the north strip, facing the back
+wall: wrong, since P puts the hole's south end at the sill (his feet lie south); mended to the south rim before the
+merge. The hole stays 28 from the back wall (the sill 23.3), though the strip is no longer stood on.
