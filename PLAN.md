@@ -67267,3 +67267,9 @@ map01.zs, map30.zs, map30test.zs; nothing else, 6708 entries): all 0 failed: LOO
 16 10, 17 7, 18 10, 19 29, 20 14, 21 and 22 views; MAP30 MODE=1 34, 3 24, 19 (the trap search) 0 failed, 23 33 (35
 less `notSavedBeforeTheHeap` and `savedOnceOnly`), 39 14, 40 and 41 0 failed, 2 39 (40 less `notSavedBeforeTheStage`) and its LOOP walk 67 (69 less the two), to THE END and the level left. The pictures (GLES,
 `+vid_preferbackend 2`): the cell is seen through the mouth before the step and at once after it, lit, no black frame.
+
+**The last round (2026-12-20, the session on Fable).** Main had moved by `other-one` (db281d0); merged in the turn
+(PLAN.md both sides, main's first), `mapinfo.txt`: Map30Places' comment no longer says "saved on the stage". Packed
+at f97d8b4. On that package, all 0 failed, no script error: LOOP 1 (68 checks), 2 (51), 3 (2), 19 (29), 20 (14);
+MAP30 1 (34), 2 (39), 3 (24), 19, 23 (33), 39 (14), 40, 41, and other-one's 44 and 45 (10). No MAP30 run wrote a
+save; LOOP's only saves are the engine's own as the level is entered again after THE END (modes 1, 2, 19).
