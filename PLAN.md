@@ -1869,6 +1869,9 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   play of that station (`MAP=SIDE2 ./run.sh`); the rolled way (it stops him or drops him, "The
   side lab, step 2", "What does not work": dropped, or the roll by the fall); then the choice of a map.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
+  **Designed 2026-12-20 and put to him, not answered**: "You are the far side: the design, as put to Vadim", at the
+  end (a prologue of MAP19: a sealed waiting room, the porter's leaf hung first at a glass inspection cell, then at
+  an issue booth over the pass hall; modelled, 47 states; nothing of MAP19 moves). What follows is the text of 12-12.
   One level begins inside a door's far side, shut, with no frame and empty hands, and the way opens where a porter
   hangs that door. Claude's proposal for the map: a prologue of MAP19, the porter back in its glass lodge; the other
   candidate MAP18 (the porter's hut). A design with a small model to him first.
@@ -1956,7 +1959,8 @@ One item at a time, each a task of its own, struck above when it is merged.
 14. Added 2026-12-12 (Vadim: "All that agreed please add into plan"): the five of "Surprises: unexpected moments
    through the game", above. Claude's order, not asked of him: the title's scene and the photograph first (small,
    no play of any map changes); a design of "the other one in the town" to him; the lab of the room on its side;
-   the far side once its map is agreed. No place among 1 to 13 yet. The room on its side: the lab's plan agreed 2026-12-20
+   the far side once its map is agreed (designed 2026-12-20 as MAP19's prologue and put to him: "You are the far
+   side: the design, as put to Vadim", at the end; waits for his word). No place among 1 to 13 yet. The room on its side: the lab's plan agreed 2026-12-20
    ("Plan is ok, go"), step 1 built the same day ("The side lab, step 1: the box", at the end), step 2 owed. The title's scene: built 2026-12-19 ("The
    title's scene, as built", at the end of this file).
    The photograph: designed 2026-12-19 and put to him ("The photograph at the lodge: the design", at the end);
@@ -68318,3 +68322,86 @@ SIDE 1..6, BLANK 1, SIDEE 1, 2 as before; no script error. The session's look at
 from the rim, the pairs in and back, T just out of the frame and turned round to it, U after coming up): the room, the
 hole and BLUE agree across the move; what is left in the pairs in (8 to 21%) is the frame's trim, a little brighter in
 T, where BLUE's glow reaches it. Merged with that to judge in play. **Not played by Vadim.**
+
+## You are the far side: the design, as put to Vadim (2026-12-20, Claude on Fable; not answered, nothing built)
+
+Surprise 6 of 2026-12-12 ("Surprises: the other one in the town ... the far side", above; Owed, "Surprises"). Vadim,
+2026-12-20, to "start the far side's design now": "Yes go as recommended". Two readers and a worker on Opus gathered
+the facts; the worker's long list is not kept (it was in the task's scratch), what matters of it is below.
+
+**The place: a prologue of MAP19 "On Paper"** (the proposal of 12-12, now designed). MAP19 is the level of passes and
+of being let in, it comes three levels after MAP16's porter, and its first words are "Your pass is issued. It counts
+your steps / and knows nothing about doors.": the prologue is how he came to be issued one.
+
+**What he meets** (about a minute, once):
+1. *The waiting room.* He starts in a room with no way in: a bench, a clock that ticks, a notice VISITORS: WAIT FOR
+   THE PORTER, and in one wall the shut face of a door he has never carried, with nothing in his hands. It is the
+   picture he knows from every level (the far side of the door he carries shows its shut face), seen from the wrong
+   side. USE on the face knocks. Six seconds after the start, or two after a knock, the face opens.
+2. *Stop I, inspection.* The porter has hung the leaf in a frame of the gate lodge, on the street front of the
+   gatehouse. He steps out into a glass cell: before him the pass hall with RED leaning and the brass frames, and
+   the hall's company, which does not see him (the session's pick, below). A lamp over the glass goes from red to
+   green with a stamp's thud. The cell has no way on; the porter stands behind a staff rail.
+3. *The carry.* The one thing to do is to go back in. When he is well inside (64), the doorway shuts behind him:
+   the porter has taken the leaf down. The clock ticks, some six seconds; the leaf is hung again, and the same
+   doorway opens on another place.
+4. *Stop II, issue.* The porter's own frame, in a booth on the other side of the street doors, 48 above the hall.
+   Through the doorway he sees the hall from the other side and, to the left, the glass cell he stood in: both
+   frames in one look, which is the whole idea told without a word. He drops into the hall (no way back up, the
+   level has no jump), within about 100 of today's start. There the pass is issued, the words come, the white
+   figure begins, the game saves by itself (a death does not play the prologue again), and MAP19 goes on as built.
+5. *Afterwards.* The leaf stays hung in the booth for the rest of the level (the porter's own frame, as MAP16's
+   den: never taken from there). From the hall's floor he can look up through it into the waiting room, his bench.
+
+**The rule he reads**: the porter carries the door on only when the visitor is behind it. Nothing is asked of him
+but the one thing each place allows, so nothing has to be explained; the notice and INSPECTION / ISSUE over the two
+frames are dressing.
+
+**The model** (`tools/puzzle19pro.py`, commit a046c61 on the branch `far-side-design`, not in main until the build
+is merged; run in ajar-tools: `python3 tools/puzzle19pro.py all`): the round as a state machine, 47 states. Proved:
+from every state the hall is reached, by waiting alone wherever waiting is all he can do; he is never in the cell or
+the booth with the leaf not hanging there; nothing leads back out of the hall; the walk is 7 moves and 6 waits. The
+porter may be killed at any moment, mid-walk too: another comes 30 s later, and one killed with the leaf on its back
+leaves it hung in frame II (MAP16's rule). Each rule broken in turn makes the model fail as it should (the leaf taken
+while he is in the cell; frame II's leaf taken again; no new porter; the script not looking again at the moment the
+leaf comes off; the drop climbable). The model reads "back inside" as: after he has stood in the cell. Until then
+stop I lasts as long as he likes, the leaf open.
+
+**MAP19 as built: nothing moves.** No sector of play, frame, door, key, monster or secret changes. The lodge is new
+ground south of the pass hall (nothing is built at y < 256 for x < 1536: `tools/map_paper.py:640-648`); of the hall
+only two stretches of its south wall change, either side of the street doors' picture (x 512-832 and 960-1280): the
+cell's glass and the booth's opening. The waiting room stands by itself south of y = 0 and touches nothing. The glass
+lodge in the lobby stays the secret it is, with no porter in it.
+
+**What the build has to do** (from the worker's reading; a worker's job, about a day):
+- *The pass begins at the drop, not at the load.* The white figure is made at his place on the first tick
+  (`src/zscript/pass.zs:532-536`) and every frame he crosses after that parts it from him, so the prologue's two
+  frames would part it before the level begins. It is made instead when he first stands in the hall, at his place
+  then; "Your pass is issued" (`map19.zs:90-94`) moves there. The registers only ever compare him and the figure, so
+  where the count begins changes nothing after it.
+- *A porter of its own.* The stock porter cannot do stop I (it never hangs in a frame not its own, and it takes its
+  door from any other frame while it sees him, so from inside the cell): a subclass with the round as its states,
+  using `Hang`, `Unhang` (`ajar.zs:1145`, `:1197`), `CanReach`, `StepToSpot` (`enemies.zs:146`, `:171`). It must come
+  again as itself (`AjarThiefReturn` makes a plain `AjarThief` by name, `enemies.zs:652`), must look whether he is
+  well inside at the moment the leaf comes off and not only when it sets out, and is not counted in the level's
+  kills.
+- *A leaf colour.* MAP19 uses all six plain colours, TEAL and ORANGE; no plain one is free. A new plain colour,
+  number 22 (`gfx.py` DOOR_COLOURS, `ajar.zs` names, the porter's pack sprite, `enemies.zs:301`): the session's pick
+  is BROWN, a plain staff door with a brass plate VISITORS.
+- *The tests.* Every smoke mode of MAP19 begins in the hall today (PaperTest waits for the figure, `map19.zs:392`):
+  each gets a start past the prologue, and one new mode plays the prologue itself, the porter killed at each stage.
+  `measure()` goes on walking from the hall's START. The game's own save at the drop.
+- *Parts that exist*: `blockplayers` for the staff rail (`ajarthird.py:356`), GLASS that stops shots both ways
+  (`map_paper.py:110`), the 48 drop as the night room's (`map_paper.py:660`).
+
+**The session's picks, his to change:**
+1. *Two stops, not one.* One hanging would read as "a door opened"; the second, the same doorway on another place,
+   is what says he was carried. The smaller cut (the booth alone) is half the lodge and loses that.
+2. *The hall's company does not see him behind the glass* (three zombiemen and two sergeants, `map_paper.py:1532`;
+   the glass stops their sight as it stops shots), so MAP19's first fight begins as it does today, when he drops.
+   The other way: they see him, fire at the glass, and are awake and at the booth when he lands; harder, and it
+   changes a fight he has played.
+3. *BROWN* for the leaf.
+
+**Waits for his word:** yes or no to the prologue as designed, and the three picks. On his yes: the build in the
+task `far-side-design` (it holds the model), a worker on Opus.
