@@ -68421,6 +68421,10 @@ lodge in the lobby stays the secret it is, with no porter in it.
 **Waits for his word:** yes or no to the prologue as designed, and the three picks. On his yes: the build in the
 task `far-side-design` (it holds the model), a worker on Opus.
 
+**His answer**, Vadim, 2026-12-20: "Ok, it's difficult to get in text format. let's build as you picked and I'll see".
+So built as designed; the three picks stand as the session's until he has played it ("You are the far side: MAP19's
+prologue, as built", at the end).
+
 ## The room on its side: after his play of the lying frame, the place (2026-12-20; Claude on Fable; the map not chosen)
 
 **His play of SIDE2's lying frame:** "Yes, looks interesting". Before it, in the turned room, he asked what the frame
@@ -68574,10 +68578,6 @@ starts").
   by 368) and 235 (176 by 368, 48..176, 64-wide windows): holes toward any wall of 235 and 183's east and west.
 - Underhalls' start room 7: 72 high (turned: 128 by 86, 373 high). The Crusher: besides the hall only the crusher's
   box 115 (open on two sides) and the nook 124 (80 high). Dead Simple: the arena, 1088 square, sky, 120 high.
-
-**His answer**, Vadim, 2026-12-20: "Ok, it's difficult to get in text format. let's build as you picked and I'll see".
-So built as designed; the three picks stand as the session's until he has played it ("You are the far side: MAP19's
-prologue, as built", at the end).
 
 ## You are the far side: MAP19's prologue, as built (task far-side-design, 2026-12-20; a worker on Opus for Claude on Fable)
 
