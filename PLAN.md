@@ -403,6 +403,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   plaque; the measure run with all seven (no answer loses its standing place; no shortest walk through a court
   crosses its desk). For play (Vadim): whether each is found, and whether any is stepped on by accident with a
   shift meant to be kept.
+- **The prologue "you are the far side"** was built 2026-12-20 ("You are the far side: MAP19's prologue, as built",
+  at the end). Owed: his play of it (`MAP=MAP19 ./run.sh` from the worktree `.wt/ajar/far-side-design` until merged,
+  then from main), and with it the three picks (two stops; the hall's company blind to the lodge; BROWN), which
+  stand as the session's until then. Left out: see that section's "What does not work".
 
 ### MAP20 "High Water"
 
@@ -1869,7 +1873,8 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   play of that station (`MAP=SIDE2 ./run.sh`); the rolled way (it stops him or drops him, "The
   side lab, step 2", "What does not work": dropped, or the roll by the fall); then the choice of a map.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
-  **Designed 2026-12-20 and put to him, not answered**: "You are the far side: the design, as put to Vadim", at the
+  **Built 2026-12-20** ("You are the far side: MAP19's prologue, as built", at the end), on his "let's build as you
+  picked and I'll see"; his play of it is owed (MAP19, below). Designed the same day: "You are the far side: the design, as put to Vadim", at the
   end (a prologue of MAP19: a sealed waiting room, the porter's leaf hung first at a glass inspection cell, then at
   an issue booth over the pass hall; modelled, 47 states; nothing of MAP19 moves). What follows is the text of 12-12.
   One level begins inside a door's far side, shut, with no frame and empty hands, and the way opens where a porter
@@ -1960,7 +1965,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    through the game", above. Claude's order, not asked of him: the title's scene and the photograph first (small,
    no play of any map changes); a design of "the other one in the town" to him; the lab of the room on its side;
    the far side once its map is agreed (designed 2026-12-20 as MAP19's prologue and put to him: "You are the far
-   side: the design, as put to Vadim", at the end; waits for his word). No place among 1 to 13 yet. The room on its side: the lab's plan agreed 2026-12-20
+   side: the design, as put to Vadim", at the end; built 2026-12-20 on his "let's build as you picked and I'll
+   see": "You are the far side: MAP19's prologue, as built", at the end; his play owed). No place among 1 to 13 yet. The room on its side: the lab's plan agreed 2026-12-20
    ("Plan is ok, go"), step 1 built the same day ("The side lab, step 1: the box", at the end), step 2 owed. The title's scene: built 2026-12-19 ("The
    title's scene, as built", at the end of this file).
    The photograph: designed 2026-12-19 and put to him ("The photograph at the lodge: the design", at the end);
@@ -68323,7 +68329,7 @@ from the rim, the pairs in and back, T just out of the frame and turned round to
 hole and BLUE agree across the move; what is left in the pairs in (8 to 21%) is the frame's trim, a little brighter in
 T, where BLUE's glow reaches it. Merged with that to judge in play. **Not played by Vadim.**
 
-## You are the far side: the design, as put to Vadim (2026-12-20, Claude on Fable; not answered, nothing built)
+## You are the far side: the design, as put to Vadim (2026-12-20, Claude on Fable; answered, built the same day)
 
 Surprise 6 of 2026-12-12 ("Surprises: the other one in the town ... the far side", above; Owed, "Surprises"). Vadim,
 2026-12-20, to "start the far side's design now": "Yes go as recommended". Two readers and a worker on Opus gathered
@@ -68405,3 +68411,7 @@ lodge in the lobby stays the secret it is, with no porter in it.
 
 **Waits for his word:** yes or no to the prologue as designed, and the three picks. On his yes: the build in the
 task `far-side-design` (it holds the model), a worker on Opus.
+
+**His answer**, Vadim, 2026-12-20: "Ok, it's difficult to get in text format. let's build as you picked and I'll see".
+So built as designed; the three picks stand as the session's until he has played it ("You are the far side: MAP19's
+prologue, as built", at the end).
