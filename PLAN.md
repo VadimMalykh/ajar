@@ -67349,7 +67349,23 @@ along the lane and back: once. MODE 9's walk (and MODE 3's, which hands on to it
 morning when the door is leaned, said once through the wicket. MODE 11 keeps the line off the lane's pictures. Views:
 MAP21 MODE=3 four more (the card from the dais THEN and NOW, the shut doorway THEN and NOW; 8 shots more in
 smoke_MAP21_3.cfg), MAP28 MODE=6 four more (the card the 13th and the 15th, the rig's plate on both days from where the
-door is hung; 4 shots more), MAP25 MODE=5 and 11 two more machine views (the card, the doorway: MVIEWS' last two, 4
-shots more in smoke_MAP25_5f.cfg and smoke_MAP25_11.cfg).
+door is hung; 4 shots more), MAP25 MODE=5's tour two more machine views (the card, the doorway: MVIEWS' last two, 4
+shots more in smoke_MAP25_5f.cfg; MODE=11 is the theatre alone and has none).
 
-**Checks** (CHECKS_PENDING)
+**Checks** (on the worktree's package before main's side-lab merge came in; passed / failed per mode).
+- `./build.sh`: exit 0, every check of the build passed; MAP21 solvable in 16 door actions (0 stuck), doorfacecheck 0,
+  the square's comparison 0. pkgdiff against main: only the new and changed pictures (AJUMB1 as the patch AJUMB1H,
+  AJUXB1, AJ0XB, AJ28PL3/5 as AJ28PL3H/5H, AJ28RCD, AJ28RCO, AJ28RSO), textures.txt, MAP21 (2 sectors more) and MAP25
+  (1 more), the zscript files; face A byte for byte as before.
+- MAP28: MODE 3 140, 0 (exited; the morning line once at the first tic in the lane); 4 24, 0; 5 14, 0; 6 views 25
+  shots; 7 100, 0; 8 views 120 shots; 9 66, 0 (64 and 2 new, exited); 10 127, 0 (exited); 11, 12, 17, 28 views;
+  13 30, 0; 14 (new) 16, 0; 16 38, 0. No script error in any.
+- MAP21: MODE 1 101, 0 (exited); 2 17, 0; 3 views 140 shots; 4 23, 0; 40 10, 0; 41, 42, 43, 5, 7, 8 views; 44 10, 0;
+  9 50, 0.
+- MAP25: MODE 1 131, 0 (exited); 2 23, 0; 3 23, 0; 4 17, 0; 6 22, 0; 7 5, 0; 8 28, 0; 9 91, 0 (exited); 10 91, 0
+  (exited); 13 13, 0; 14 9, 0; 15 45, 0; 16 12, 0; 17 4, 0; 18 19, 0; 19 13, 0; 20 41, 0; 21 51, 0; 22 0, 0; 40 16, 0;
+  5 (-nomonsters, 5 to 5f) the tour over, 277 views; 0, 11, 12, 30 views. No script error in any.
+- GLES (`+vid_preferbackend 2`): MAP28 MODE 6, the card both days and the plate both days as with GL.
+- Looked at: the card from the dais in MAP21 THEN and NOW (the holder empty, the torn corner), MAP25 THEN, MAP28 the
+  13th and the 15th, readable at 1024 by 640, face B without a seam at its cuts; the plate on the 15th and the 13th
+  from the rig's mat, all its lines readable; the shut doorway in MAP21 THEN and NOW and MAP25 THEN.
