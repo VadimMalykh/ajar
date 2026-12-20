@@ -19,13 +19,33 @@ place, something he does), or **decided only** (true of the world, nowhere in th
 The player never reads these names, but for "AFTER." once in MAP25. He reads years ("forty years on", "ten
 years back", "your own time") and days ("the 13th", "the 15th"). No calendar year is ever given.
 
+## How a time door reaches
+
+- **A time door joins one fixed pair of times** and the same frame at both: the ten-year door THEN and
+  BEFORE, the forty-year door NOW and THEN. Hung at either end it opens onto the other, and it never opens
+  onto a third time: outside its pair it will not hang ("The door's clock does not reach this time.").
+- **So a door alone takes nobody past the later time of its pair.** That later end is the door's own time:
+  THEN for the Institute's door No. 1, NOW for the forty-year door. With door No. 1 the Institute could go
+  ten years back and come home again, and nothing more; it could not step ten years ahead. "Before (or
+  after)" in the hang message means only that the door is walked through from both sides: from the earlier
+  side it leads forward as far as the door's own time, which is the way back.
+- **Past a door's own time only a machine reaches.** Machine 7 turns a door forward and doubles it (from
+  THEN, with the forty-year door, AFTER). The bench machine, rig 2, reaches as it is set (in MAP28, 36 hours
+  back).
+- With the forty-year door hung THEN, people and things of THEN and NOW do pass both ways: that is its
+  pair, and NOW is its own time. It is the second way in for Doom (point 10).
+- Worded on 2026-12-20 from Vadim's understanding; the notes and the code had the pair, not the words "own
+  time". Two things do not fit it and are unsaid: MAP27's ten-year door, of the clock department's make,
+  joins the eve and AFTER (how a door made THEN comes to have AFTER as its own time); and MAP30's bus, whose
+  fixed doorways lead from NOW to AFTER and from BEFORE to THEN with no machine.
+
 ## The story, in the world's order
 
 1. **The Institute studied time before doors.** The clock department is its old core. When it was founded is
    not said; BEFORE it already stands as "the old building". (Shown: MAP24's first history, clocks on test
    where the other history has doors on test. Decided 2026-12-04.)
 2. **The ten-year door is the clock department's own make: door No. 1.** It joins a frame with the same frame
-   ten years away, either way. It exists whether or not a door was ever found. THEN it stands on its rig in
+   ten years away: its pair is THEN and BEFORE (see "How a time door reaches"). It exists whether or not a door was ever found. THEN it stands on its rig in
    bay C of the endurance wing (MAP24); another is met in MAP27, between the eve and AFTER. (Told: the maker's
    plate on the rig, "THE CLOCK DEPARTMENT / DOOR No. 1 / REACH TEN YEARS / BOOKED: EXPERIMENT 1, THE 15TH",
    decided 2026-12-20.) It was never a copy of a found door, and the word "prototype" is not used.
