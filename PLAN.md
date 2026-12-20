@@ -37943,6 +37943,8 @@ leaf indoors.
 **Not taken.**
 - A second look for the whole wing while no door hangs BEFORE (the institute with no doors at all): it says most and
   costs a look board; the painting and the test room carry it.
+  (2026-12-20: what BEFORE's frames themselves say is built instead: "BEFORE's frames are builders' doorways, the
+  pattern plate, the maker's plate", at the end.)
 - The plan on the lobby's wall goes on showing the test room when it was never built.
 - The board of honour's photograph of "nobody: a frame with a door in it" ("Seen early", 9): THEN the lobby's long
   wall is the mosaic, so the board is never seen whole; it wants its own place.
@@ -67273,3 +67275,65 @@ less `notSavedBeforeTheHeap` and `savedOnceOnly`), 39 14, 40 and 41 0 failed, 2 
 at f97d8b4. On that package, all 0 failed, no script error: LOOP 1 (68 checks), 2 (51), 3 (2), 19 (29), 20 (14);
 MAP30 1 (34), 2 (39), 3 (24), 19, 23 (33), 39 (14), 40, 41, and other-one's 44 and 45 (10). No MAP30 run wrote a
 save; LOOP's only saves are the engine's own as the level is entered again after THE END (modes 1, 2, 19).
+
+## BEFORE's frames are builders' doorways, the pattern plate, the maker's plate (task `story-frames`, 2026-12-20; a worker on Opus for Claude on Fable)
+
+**Decided with Vadim on 2026-12-20** (the story's holes; his words: "One strange thing there, I put that door from
+the future, but special frames were already there? So they build them before BEFORE?"). BEFORE, ten years before
+THEN, the Institute had not yet studied doors. The player hangs the green door BEFORE in a pier of the wing's building
+site; the fitters find it, and from then on the Institute studies doors. So BEFORE no frame may look like the
+Institute's: it is an ordinary builders' doorway, and the Institute's frames are later copies of the one the door was
+found in. Two plates in MAP24 say it and name the ten-year door.
+
+**Built.**
+- *The builders' doorway* (tools/gfx_rawframe.py): AJRAWTR (the recess's walls, 64 x 128: planed deal, the grain
+  running up, two pairs of nail heads and a carpenter's pencil line with its cross on the jamb's face), AJRAWTF (the
+  head and the threshold: boards, a butt joint's sawn end grain, nails), AJRAWFR (the empty face where AJFRAME is: the
+  dark of the recess behind a planed stop, and the two hinge places AJFRAME has its brass plates in cut into it as
+  fresh housings, pencilled round: a frame, no hinge yet). The same shape, size and places as the Institute's frame.
+  `ajarmap.RAW_FRAME` (trim and `blank`) on `recess`: the portal line's sides carry the face as the UDMF field
+  `user_blank`, and `AjarHandler.Link` shows it in place of AJFRAME each time the frame is emptied
+  (src/zscript/rawframe.zs, one line in Link). The frame and its rule are as any frame's; no code knew a frame by its
+  texture (src/zscript grepped: only tests of other maps and MAP25's AFTER/MAP27's row, which pass AJRAWFR through).
+- *MAP24*: piers 141, 142 (the ten-year door's other leaf), 143, 144 BEFORE (map_lefthanging.frame). 146: in the first
+  history the raw frame (its trim's `user_h1*` were AJTRIM, now AJRAWTR/AJRAWTF; its face AJRAWFR by `user_h1mid`), in
+  the second as before, brass inlaid BLUE with AJFRAME (BLUE's alone, as 126 and 106 name their door at every time);
+  like the trim, its face follows `found` (it turns once he has been away). The pier's brass angles and cap (the look's
+  SH slot) are untouched: in the first history it reads as a timber doorway set in the brass-capped pier. look24's
+  hook knows the raw recess for the pier's face over the mouth (`frame_recess`).
+- *MAP30 BEFORE*: frames a (145), b (146), c (147) and the reveals before b and c (map_asyouwere: `t.frame(...,
+  before=RAW_FRAME)`, `reveal`); the cell's frame on the safe deposit's building site (site30: its jambs, head and
+  threshold; the hoarding's unseen top stays AJTRIMF). The night rooms' brass frames (148..150, inlaid) stay: they name
+  their door at every time. Nothing THEN, NOW or AFTER changes; MAP27's eve (the BEFORE slot) is not touched.
+- *The pattern plate* (MAP24, THEN and NOW, the second history only: the cause 11, as record A and the specimen): FRAME
+  A / THE PATTERN / EVERY FRAME OF / THE INSTITUTE / IS CUT TO IT, brass engraved in the narrow face as the specimen
+  plate, 10 over it on the same piece beside frame A (x 356..428, z 162..211; the specimen 111..152); NOW tarnished
+  as the specimen (gfx_firstdoor.p_specimen, spec `pattern`; gfx_look24.PATTERN).
+- *The maker's plate* (MAP24, both histories): THE CLOCK DEPARTMENT / DOOR No. 1 / REACH TEN YEARS / BOOKED: /
+  EXPERIMENT 1 / THE 15TH (the comma after 1 left out: the narrow face's comma reads as a stroke), riveted aluminium
+  engraved black, 62 x 66, under the rig's second notice east of 122 THEN (x 880..944, z 18..84: the card is z
+  90..220; record C at 712..792 untouched), at a standing man's eye from where he takes the door; NOW at the same place
+  where the rig was, dulled, with a bloom along its foot (gfx_firstdoor.maker; picture kind `maker`, hung last in
+  look24.hang so that no other picture's name moves: AJ44P0LN). The door's name as task story-experiment's card:
+  DOOR No. 1, TEN-YEAR.
+- *Tests*: map24.zs MODE=11 (tools/smoke_MAP24_11.cfg): the faces by time and history (141..144 AJRAWFR, 121..126
+  AJFRAME, 146 AJRAWFR / AJFRAME by history), 141 raw again when GREEN is taken down, and 15 views.
+  map30test.zs MODE=46 (tools/smoke_MAP30_46.cfg): 145 and 146 AJRAWFR BEFORE, 125 AJFRAME THEN, and six views (a
+  BEFORE and THEN, b, c with PINK, the cell's frame through the site's gate and from inside). map24.zs's history tests
+  (`Shown`, `Consistent`) pass over a face with a door in it (146's face is a part of the histories now: with BLUE
+  hung it shows nothing, which neither history names; MODE 1 and 2 failed on it once, intoTheTestRoomAgain and
+  blueIn146Studied).
+
+**Checks** (2026-12-20): ./build.sh rc 0; puzzle24 solvable in 13 door actions (165172 states, 0 stuck), puzzle30 in
+6 (813, 0 stuck), doorfacecheck 0; pkgdiff against main: MAP24.wad, MAP30.wad, the pictures of the two plates
+(AJ44P0HN/P0JT, P0IT/Q0IT, the new AJ44P0LN), AJRAWTR/TF/FR, the ZScript, nothing else. Every smoke_MAP24_*.cfg and
+smoke_MAP30_*.cfg: no check fails (MAP24 1, 2, 11 and MAP30 46 again after the test mend; MAP24 5's one "failed" is its
+`view=0` line, as on main). Views under GLES (+vid_preferbackend 2): MAP24 11 and MAP30 46.
+
+**Not built: the hall's first company THEN as an ambush on the cause 64** (asked the same day: MAP24 THEN is the 14th,
+yet 4 zombiemen, 3 sergeants and 2 imps stand in the hall THEN from the start, map_lefthanging "hall then"). The cause
+64, "the two times first joined" (then.zs `joinedAt`, `JoinedDue`), counts the ten-year door, which hangs THEN-BEFORE in
+122/142 from the start (`Company`: `LinkedAt(T_THEN)`): MODE=11 prints "the times first joined at tic 0 (cause 64 due
+1), the ten-year door in 122". So those monsters would come at the first tic, not when he first steps THEN. Stopped
+there as the brief says (no other cause invented); the company stands as it was.
+

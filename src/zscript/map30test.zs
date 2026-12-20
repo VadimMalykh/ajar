@@ -78,7 +78,7 @@
 // down), THEN; the depot's name from the gateway and the square's south-east part, NOW and THEN (smoke_MAP30_42.cfg);
 // 43 BEFORE's site: the wheelbarrow and the mixer through the gate and from inside (smoke_MAP30_43.cfg).
 // 46 BEFORE's frames are builders' doorways (task story-frames, 2026-12-20; PLAN.md, the section of that name): the
-//    empty faces BEFORE AJRAWFR (a 145, b 146), THEN AJFRAME (a 125, c 127), and views of a, b, c (PINK in it) and the
+//    empty faces BEFORE AJRAWFR (a 145, b 146), THEN AJFRAME (a 125), and views of a, b, c (PINK in it) and the
 //    cell's frame on the building site (smoke_MAP30_46.cfg; for GLES: EXTRA="+vid_preferbackend 2").
 
 class Map30Test : EventHandler
@@ -3983,7 +3983,7 @@ class Map30Test : EventHandler
 		{
 			string faces = String.Format("145 %s, 146 %s, 125 %s, 127 %s", FaceOf(145), FaceOf(146), FaceOf(125), FaceOf(127));
 			Check("rawFacesBefore30", FaceOf(145) ~== "AJRAWFR" && FaceOf(146) ~== "AJRAWFR", faces);
-			Check("instituteFacesThen30", FaceOf(125) ~== "AJFRAME" && FaceOf(127) ~== "AJFRAME", faces);
+			Check("instituteFaceThen30", FaceOf(125) ~== "AJFRAME", faces);     // (127 THEN holds PINK's old self)
 		}
 		if (T() % 70 != 35) return;
 		int v = T() / 70, n = RAW_VIEWS.Size() / 5;
