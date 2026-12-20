@@ -384,6 +384,164 @@ def leaf3(paint=CREAM):
     return im
 
 
+# --- the ten-year door eighty years on (MAP27's, AFTER: PLAN.md, "The ten-year door's second look") ---------------
+# The same drawing as leaf3(SLATE), aged: the slate faded and worn through to the wood at the edges, round the
+# handle and at the foot; scratches and two old knocks; the brass dull, stained green in its hollows; the dial's
+# glass a little clouded, the hands where a going clock has them. Nothing missing, nothing broken: at first glance
+# still the ten-year door. gfx.py makes its sprite AJEY (nailed AJMY) and its leaf texture AJDE11 from it.
+WOOD = (128, 96, 64)          # the leaf's timber under the paint
+VERDIGRIS = (88, 134, 108)
+
+
+def smooth(w, h, seed, cell=8):
+    """A smooth random field in 0..1 (a coarse grid, blended with a smoothstep), as a function of x, y."""
+    rnd = random.Random(seed)
+    gw, gh = w // cell + 2, h // cell + 2
+    g = [[rnd.random() for _ in range(gw)] for _ in range(gh)]
+
+    def at(x, y):
+        fx, fy = x / cell, y / cell
+        ix, iy = int(fx), int(fy)
+        tx, ty = fx - ix, fy - iy
+        tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+        return (g[iy][ix] * (1 - tx) * (1 - ty) + g[iy][ix + 1] * tx * (1 - ty)
+                + g[iy + 1][ix] * (1 - tx) * ty + g[iy + 1][ix + 1] * tx * ty)
+    return at
+
+
+def region3(x, y):
+    """What leaf3 drew at x, y: "edge" (the brass edge), "esc" (the escutcheon and its knob), "face" (the dial),
+    "ring" (its bezel), "frame" (a panel's brass frame), "field" (a panel's paint) or "stile" (the paint round them)."""
+    if min(x, 63 - x, y, 95 - y) <= 3:
+        return "edge"
+    if 48 <= x <= 58 and 52 <= y <= 64:
+        return "esc"
+    d = math.hypot(x - 32, y - 31)
+    if d < 19.7:
+        return "face"
+    if d <= 23.0:
+        return "ring"
+    for y1, y2 in ((7, 55), (60, 90)):
+        if 8 <= x < 56 and y1 <= y < y2:
+            return "field" if 10 <= x < 54 and y1 + 2 <= y < y2 - 2 else "frame"
+    return "stile"
+
+
+def lum(c):
+    return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+
+
+def leaf3_aged(paint=SLATE):
+    im = leaf3(paint)
+    W, H = im.w, im.h
+    rnd = random.Random(3100)
+    mottle = smooth(W, H, 3101, 6)
+    wearn = smooth(W, H, 3102, 9)
+    green = smooth(W, H, 3103, 4)
+    haze = smooth(W, H, 3104, 5)
+    grain = [rnd.uniform(0.86, 1.08) for _ in range(W)]
+    brass_mid = lum(BRASS3)
+    # where the paint is worn: towards the edges of the leaf, round the handle, at the foot
+    def wear(x, y):
+        e = min(x, 63 - x, y, 95 - y)
+        b = 0.5 * max(0.0, 1 - (e - 4) / 3.5)                     # the paint's own edge, next to the brass
+        hand = max(0.0, 1 - math.hypot(x - 52, y - 58) / 15)
+        b += 1.0 * hand                                            # round the handle: hands for eighty years
+        if y > 76:
+            b += 0.5 * ((y - 76) / 16) ** 2                        # the foot: shoes, mops, a kick
+        if region3(x, y) == "field" and not hand:
+            b -= 0.12                                              # the sunk panels are reached less
+        return wearn(x, y) * 0.55 + b + rnd.uniform(-0.04, 0.04)
+    bare, thin = set(), {}
+    for y in range(H):
+        for x in range(W):
+            if region3(x, y) in ("field", "stile"):
+                w = wear(x, y)
+                if w > 0.78:
+                    bare.add((x, y))
+                elif w > 0.62:
+                    thin[(x, y)] = (w - 0.62) / 0.16
+    for y in range(H):
+        for x in range(W):
+            i = y * W + x
+            p = im.px[i][:3]
+            r = region3(x, y)
+            if r in ("field", "stile"):
+                # the slate faded: greyer, lighter, chalky, unevenly
+                g = lum(p)
+                q = mix(p, (g, g, g), 0.38)
+                q = shade(q, 1.12 * (0.93 + 0.14 * mottle(x, y)))
+                q = mix(q, (150, 152, 150), 0.07)
+                if (x, y) in thin:                                 # rubbed thin: the timber shows through it
+                    q = mix(q, shade(WOOD, grain[x]), 0.25 + 0.4 * thin[(x, y)])
+                if (x, y) in bare:
+                    q = shade(WOOD, grain[x] * rnd.uniform(0.92, 1.05) * (0.9 if r == "field" else 1.0))
+                    if (x, y - 1) not in bare or (x - 1, y) not in bare:
+                        q = shade(WOOD, 0.62)                      # the paint's edge standing over it
+                    elif (x, y + 1) not in bare and (x + 1, y) in bare:
+                        q = shade(WOOD, 1.18)                      # its lower lip catching the light
+            elif r == "face":
+                # the dial yellowed a little, and the glass over it clouded, more in places
+                q = mix(p, (196, 180, 140), 0.16)
+                h = 0.05 + 0.13 * haze(x, y)
+                q = mix(q, (212, 212, 204), h * (0.45 if lum(p) < 90 else 1))     # (the hands and ticks stay dark)
+            else:
+                # brass gone dull: less shine and less shadow, browner, darker; green in its hollows
+                g = lum(p)
+                q = mix(p, (g, g, g), 0.12)
+                q = tuple(brass_mid * 0.85 + (q[k] - brass_mid * 0.85) * 0.72 for k in range(3))
+                q = mix(q, (104, 80, 46), 0.08)
+                q = shade(q, 0.9 * (0.95 + 0.1 * mottle(x, y)))
+                low = g < brass_mid * 0.8                              # a side in shadow: where the damp stays
+                v = max(0.0, green(x, y) - (0.6 if low else 0.8)) * 2.4
+                if r == "edge" and y > 90:
+                    v += 0.2                                           # the foot of the edge: wet floors
+                q = mix(q, shade(VERDIGRIS, 0.8 + 0.3 * green(x, y)), min(0.55, v))
+                if r == "edge" and y > 89 and rnd.random() < 0.35:
+                    q = shade(q, 0.72)                                 # scuffed at the foot
+            im.set(x, y, tuple(int(round(max(0, min(255, c)))) for c in q))
+    # the glass: a soft glint across the top left, broken by the cloud
+    for k in range(-28, 29):
+        for dr in range(3):
+            x, y = polar(32, 31, 15.5 + dr * 0.8, 315 + k)
+            xi, yi = int(round(x)), int(round(y))
+            f = (0.22 - 0.06 * dr) * (1 - abs(k) / 29) * (1 - 0.7 * haze(xi, yi))
+            im.set(xi, yi, mix(im.px[yi * W + xi][:3], (236, 236, 228), f))
+    # scratches: thin and pale (the paint's undercoat) with a dark side under them; on the paint only
+    # (each a gentle curve, fading in and out along its length, as a scrape from a corner of something carried past)
+    for x0, y0, dx, dy, bend, n in ((14, 66, 1, 0.4, 0.012, 12), (39, 72, -1, 0.25, -0.01, 8), (5, 42, 0.12, 1, 0.006, 10),
+                                    (46, 79, 1, 0.75, 0.0, 5)):
+        for k in range(n):
+            x, y = int(round(x0 + dx * k)), int(round(y0 + dy * k + bend * k * k))
+            if region3(x, y) not in ("field", "stile") or (x, y) in bare:
+                continue
+            f = 0.28 * math.sin(math.pi * (k + 0.5) / n)
+            im.set(x, y, mix(im.px[y * W + x][:3], (176, 178, 172), f))
+            if region3(x, y + 1) in ("field", "stile"):
+                im.set(x, y + 1, shade(im.px[(y + 1) * W + x][:3], 1 - 0.25 * f))
+    # two old knocks: a chip with the paint off it down to the wood, a little sunk (its top left side in shadow under
+    # the paint's broken edge), no other mark round it
+    for cx, cy, rx, ry, seed in ((20, 80, 2.3, 1.7, 3110), (57.5, 27, 1.6, 2.4, 3111)):
+        kr = random.Random(seed)
+        chip = set()
+        for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
+            for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
+                if math.hypot((x - cx) / rx, (y - cy) / ry) <= 1 + kr.uniform(-0.25, 0.2) and region3(x, y) in ("field", "stile"):
+                    chip.add((x, y))
+        for x, y in sorted(chip):
+            side = (x - cx) / rx + (y - cy) / ry                    # < 0: the top left
+            im.set(x, y, shade(WOOD, grain[x] * (0.86 + 0.14 * max(-1, min(1, side)))))
+        for x, y in sorted(chip):
+            for nx, ny in ((x, y - 1), (x - 1, y)):
+                if (nx, ny) not in chip and region3(nx, ny) in ("field", "stile"):
+                    im.set(nx, ny, shade(im.px[ny * W + nx][:3], 0.74))   # the paint's broken edge over it
+    # the brass edge where the knock on the stile reached it: a dull dent
+    for y in range(24, 31):
+        for x in range(60, 64):
+            im.set(x, y, shade(im.px[y * W + x][:3], 0.82 if y in (24, 30) else 0.9))
+    return im
+
+
 def trim3():
     wall = Img(64, 64, CREAM)
     cream(wall, 0, 0, 64, 64, CREAM, 310, 1.0, 1.0)
