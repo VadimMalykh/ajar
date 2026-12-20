@@ -1865,9 +1865,11 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   by him on 2026-12-20: "Mended imp was ok"**). **The way in, answered by him the same day: A** ("The room on its side:
   the way in, Vadim's question", at the end): the room is met upright first, by its usual door; a frame lies in its
   floor, and whoever drops through it comes out of that same frame standing in the turned room's wall, on his feet.
-  Built as a station in SIDE2 ("The side lab: the lying frame, in and back", at the end). **Waits for his word:** his
-  play of that station (`MAP=SIDE2 ./run.sh`); the rolled way (it stops him or drops him, "The
-  side lab, step 2", "What does not work": dropped, or the roll by the fall); then the choice of a map.
+  Built as a station in SIDE2 ("The side lab: the lying frame, in and back", at the end). **Played by him on 2026-12-20: "Yes, looks
+  interesting"**; the place: "good to have in map itself, not a secret. Some familiar place, so I understand more or
+  less what's happening". The rolled way: the session's advice, dropped (told to him, not answered). **Waits for his
+  word: the map**, of the candidates in "The room on its side: after his play of the lying frame, the place" (at the
+  end; the session's pick: MAP22's hotel NOW, a room nailed up in MAP10).
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Designed 2026-12-20 and put to him, not answered**: "You are the far side: the design, as put to Vadim", at the
   end (a prologue of MAP19: a sealed waiting room, the porter's leaf hung first at a glass inspection cell, then at
@@ -68405,3 +68407,39 @@ lodge in the lobby stays the secret it is, with no porter in it.
 
 **Waits for his word:** yes or no to the prologue as designed, and the three picks. On his yes: the build in the
 task `far-side-design` (it holds the model), a worker on Opus.
+
+## The room on its side: after his play of the lying frame, the place (2026-12-20; Claude on Fable; the map not chosen)
+
+**His play of SIDE2's lying frame:** "Yes, looks interesting". Before it, in the turned room, he asked what the frame
+on the floor was when BLUE "is on the wall": in T the lying frame stands in the wall and BLUE, the lab's way out, lies
+in the floor, so the two frames change places. Told to him; offered: BLUE on another wall or none. **For the map: the
+turned room's way out is not a second frame on the wall that becomes the floor**, or it is told apart at a glance.
+
+**The mended imp:** "Mended imp was ok".
+
+**The rolled way** (step 2's hall R: the room tipped sideways, entered by a standing doorway): he did not understand
+the question. Explained, with the session's advice: dropped. His rule (a standing door never turns anything; whoever
+goes through a frame comes out standing in it) leaves it no place, and which wall becomes the floor is which end of
+the lying frame is its foot. **Not answered by him**; the two rolled rooms stay in the lab as they are.
+
+**The place, his word:** "I guess it's good to have in map itself, not a secret. Some familiar place, so I understand
+more or less what's happening." So: a map of the main line, a room he knows when it turns.
+
+**The candidates** (a reader's list of rooms met early and built again; put to him, not answered):
+1. **MAP22, the hotel NOW: a guest room that MAP10 shows nailed up** (the session's pick). MAP02's guest rooms
+   (`map_hinges2.guest`, the lab's room) come back in MAP10 (the old bus's door 1; 101 to 104 walked into, 105 and 106
+   nailed up), in MAP22 THEN (105 and 106 shut faces) and in MAP30 AFTER (nests). MAP22 owes "the hotel and the station
+   NOW (doors 1 and 5 stay stone)" (Owed, MAP22, C). The room with the frame in its floor is 105 or 106 of that hotel
+   NOW: he knows the room from three maps, nobody has seen inside it NOW (so "the same place identical across maps"
+   holds against MAP10), and the nailed door gets its reason. Cost: the hotel NOW of MAP22 is built first, as owed.
+2. **MAP10, a guest room of the hotel** (101 to 104): the first return, a third of the way through the game. MAP10
+   owes nothing; a finished map changes, and MAP22's and MAP30's hotels after it must show the frame or its trace.
+3. **The theatre's dressing room or the star's room** (MAP03; again in MAP10, MAP22 both times, MAP25 THEN, MAP30):
+   256 by 256, as the guest room; the lab has not turned it.
+4. **Entryway's first room** (his first wish, a room of Doom's; the lab's SIDEE turned its hall in the classic
+   package): known to every player of Doom; how MAP25 holds it was not looked at for this.
+Against: MAP02 and MAP03 themselves (no sector of an early map moves); MAP30's hotel (nests, Doom's walls west of the
+break, the end's fights); night rooms; MAP28's theatre rooms (locked), MAP21's cloakroom (sealed).
+
+**Next, on his word:** the map; then the design of that place to him (the room upright, the frame, what he finds in
+the turned room, the way out) before anything is built.
