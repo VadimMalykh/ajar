@@ -6,8 +6,9 @@
 //
 //  1. The breach (ajarend.breach): a squeeze from the street into the old hall's gallery, AFTER (BREACH, its line on the
 //     gallery's side; BREACH_TAG its sector). Once he is 64 past BREACH on the gallery's side, or has dropped from the
-//     gallery, Seize(): first the game is saved (LevelLocals.MakeAutoSave, as map34.zs and last.zs save: a death on the
-//     gallery or in the hall then costs the end, not the round); walls are heard to fall down the street, at the spots
+//     gallery, Seize(): no save (Vadim, 2026-12-20: "normal rules here, wherever I die (except red-door box) I just start
+//     level from beginning": a death on the gallery, in the hall or anywhere past it is Doom's, the level from its
+//     start; until then Seize saved the game here); walls are heard to fall down the street, at the spots
 //     with tid SLAM_T, the farthest first, SLAM_TICS apart, at SLAM_ATTEN (Heard: each is heard where he stands, each
 //     fainter than the next); SLAM_TICS after the last the breach's own wall comes down (its floor up to its ceiling:
 //     Doom's stone in the hole, 48 by 64, from either side, the gallery's own wall over it as before; a wall to
@@ -39,10 +40,11 @@
 //  4. Out of it, into the night room's west end. Once he is in the room (48 past its west end) the capsule's door shuts
 //     behind him and RED is taken out of WATCH_FRAME and leant in the true cell at MAP01's RED_LEANS (GoneOut).
 //     The east end's mouth (NIGHT_MOUTH) is a line portal onto a plain piece of the true cell's south wall (CELL_SOUTH),
-//     two-sided with a nook behind it (ajarend.true_map01). Through it MAP01's first second (IntoTheCell, map01.zs
-//     AjarDark, the same as MAP01's own): black from the tic he is in the cell, he set on MAP01's start spot facing
-//     north (the mouth leaves him 80 south of it, at the south wall), RED heard leant on the brick, silence, the
-//     picture up. Once he is clear of the south wall, it is a wall to everything (ShutSouth).
+//     two-sided with a nook behind it (ajarend.true_map01). Through it he simply walks on into the cell, where the
+//     mouth leaves him (at the south wall, 80 south of MAP01's start spot, facing north, his pace kept): no black, no
+//     sound, nothing set (Vadim, 2026-12-20: "I just smoothly stepped to the room, and I liked it more"; MAP01's first
+//     second, map01.zs AjarDark, was played here from 2026-12-19 and is MAP01's own again). Once he is clear of the
+//     south wall, it is a wall to everything (ShutSouth).
 //  5. He takes RED and hangs it in frame 101 himself (the ordinary USE): NOW, RED opens onto 201, MAP01's hall as MAP01
 //     begins. No old self of RED is made anywhere: no frame stands at 101's spot AFTER, nor at 111's or 112's NOW.
 //  6. Across RED's line into the hall he walks on; from the tic he crosses he cannot be killed (bBuddha while RED hangs
@@ -165,7 +167,7 @@ class AjarLoop : EventHandler
 	Array<Actor> slams;             // the spots, the farthest first
 	LoopSound breachSpot;
 	bool seized;
-	int seizedAt, slamsHeard, savedAt;
+	int seizedAt, slamsHeard;
 	Array<double> slamHeard;        // (the tests) how loud each wall was heard where he stood, in the order heard
 	bool breachDown, breachShut;
 	int breachDownAt, breachShutAt, breachWaited;
@@ -199,9 +201,6 @@ class AjarLoop : EventHandler
 	int southShutAt;
 	string music;                   // what Arrive asked for ("": the level's own still; the tests: the runs have no sound)
 	int musicAt;
-	AjarDark dark;                  // the first second in the true cell, MAP01's (map01.zs): begun as he comes through the mouth
-	bool darkBegun;
-	int darkAt;
 	AjarFinale finale;              // the closing sequence after THE END (finale.zs)
 	bool finaleShort;               // (the tests) run it short
 
@@ -336,10 +335,7 @@ class AjarLoop : EventHandler
 			SceneTick(mo);
 			if (capsuleOpen && InNight(mo.pos.xy) && mo.pos.x >= nx + 48) GoneOut();
 		}
-		// through the mouth into the true cell: MAP01's first second (map01.zs AjarDark): black, RED heard leant on the
-		// brick, silence, the picture up, he on MAP01's start spot facing north
-		if (phase == NIGHT && !darkBegun && InTrueCell(mo.pos.xy)) IntoTheCell(mo);
-		if (dark) dark.Tick(mo);
+		// through the mouth he walks on into the true cell where it leaves him, as he came (nothing set, nothing shown);
 		// the mouth's target is two-sided (ajarend.true_map01), for his box to come out of it; once he is clear, a wall
 		if (!southShut && InTrueCell(mo.pos.xy) && mo.pos.y >= trueO.y - 1500 + mo.radius + 1) ShutSouth();
 		if (phase == NIGHT && red.frame && red.frame.args[0] == TRUE_FRAME) { phase = HUNG; hungAt = level.maptime; }
@@ -370,13 +366,11 @@ class AjarLoop : EventHandler
 	}
 
 	// --- 1: Doom takes the street back ------------------------------------------------------------------------------
-	// He has stepped onto the gallery: the game saved first, then the flood.
+	// He has stepped onto the gallery: the flood (no save: a death from here on is Doom's, the level from its start).
 	void Seize(PlayerPawn mo)
 	{
 		seized = true;
 		seizedAt = level.maptime;
-		savedAt = level.maptime;
-		LevelLocals.MakeAutoSave();
 		if (h) h.actsQuiet = true;      // the tutorial's words for the acts are not said from here on (ajar.zs actsQuiet)
 		if (fl && !fl.on)
 		{
@@ -579,7 +573,7 @@ class AjarLoop : EventHandler
 			timeDoor = false;
 		}
 		// RED leaves his hands (or the frame it was left in) and leans in the watched cell, where the figure finds it
-		if (h.carried == red) h.carried = null;        // in silence (the take is a thief's sound): RED's sound is the dark's, its lean on brick
+		if (h.carried == red) h.carried = null;        // in silence (the take is a thief's sound)
 		else if (red.frame) h.Unhang(red.frame);
 		red.carried = true;
 		red.args[0] = RED_FAR;          // its other far side, for the rest of the map
@@ -779,17 +773,6 @@ class AjarLoop : EventHandler
 		Lean(T(RED_X, RED_Y));
 	}
 
-	// Through the mouth he comes out of the true cell's south wall facing north, 80 south of MAP01's start spot: he is set
-	// on it at once (the picture is black from this tic), as MAP01 begins; the same AjarDark as MAP01's (map01.zs)
-	void IntoTheCell(PlayerPawn mo)
-	{
-		darkBegun = true;
-		darkAt = level.maptime;
-		dark = AjarDark.Begin(mo, red, trueO, true);
-		if (CVar.GetCVar("ajar_autotest").GetInt())
-			Console.Printf("AJARTEST info through the mouth at %d: the dark begun, he set at (%.0f,%.0f) facing %.0f", darkAt, mo.pos.x, mo.pos.y, mo.angle);
-	}
-
 	void ShutSouth()
 	{
 		Line l = h.FindLine(CELL_SOUTH);
@@ -814,10 +797,6 @@ class AjarLoop : EventHandler
 	override void RenderOverlay(RenderEvent e)
 	{
 		if (finale) { finale.Draw(e, caption); return; }
-		if (dark) dark.Draw(e);
-		// the frame between his step through the mouth and the next tic (the dark is begun at the start of a tic,
-		// before he moves): already black, not a glimpse of the cell
-		else if (phase == NIGHT && !darkBegun && InTrueCell(e.ViewPos.xy)) Screen.Dim(0, 1.0, 0, 0, Screen.GetWidth(), Screen.GetHeight());
 		if (caption == "") return;
 		Screen.DrawText(BigFont, Font.CR_GOLD, 320 - BigFont.StringWidth(caption) / 2, 360, caption, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
 	}

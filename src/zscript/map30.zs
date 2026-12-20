@@ -13,7 +13,7 @@
 //     square's, the market's) has its glass grey, MAP29's AjarLampUnlit (src/trnslate.txt), as MAP29's Map29LampOut
 //     by day. The lamp stays a Column (the tests count them).
 //   * Map30Company: a company is its line's (task map30-company; below).
-//   * Map30Places: the game saved once, as he first steps onto the theatre's stage AFTER (task map30-places; below).
+//   * Map30Places: which of the theatre and the hotel AFTER a spot is in (task map30-places; below). No save there.
 //   * Map30PorchClock (20710), Map30Board (20711): the safe deposit's porch NOW and THEN, MAP29's (task map30-street).
 //   * Map30Voice (20712): the archway's gate THEN, used, says MAP29's words for it at that hour (task map30-street).
 //   * Map30Film: THEN's screen shows NOW's square, live, through a camera (task map30-street; below).
@@ -484,16 +484,11 @@ class Map30Company : EventHandler
 }
 
 // The theatre and the hotel AFTER (task map30-places; tools/places30.py; PLAN.md, "MAP30: the theatre and the hotel
-// AFTER, as designed"): the game is saved once, the first time he stands on the theatre's stage (its sectors tagged
-// STAGE_TAG, places30.STAGE_TAG), coming out of the wings: the house is in front of him. A death in the house then costs
-// the house, not the round. Once only, whichever way he comes onto it (the heap from the stalls too), and never again.
+// AFTER, as designed"). Until 2026-12-20 the game was saved here once, the first time he stood on the theatre's stage
+// (its sectors still tagged 3990, places30.STAGE_TAG); taken out on Vadim's word ("normal rules here, wherever I die
+// (except red-door box) I just start level from beginning"): a death in the house is Doom's, the level from its start.
 class Map30Places : EventHandler
 {
-	const STAGE_TAG = 3990;
-	bool saved;
-	int savedAt;                // (the tests)
-	Array<int> stage;
-	static Map30Places Get() { return Map30Places(EventHandler.Find("Map30Places")); }
 	// Which of the two places p is in (MAP30's own coordinates): 1 the theatre (with tunnels 1 and 2), 2 the hotel (with
 	// tunnel 3), 0 neither. Their company (stage 3, places30.COMPANY_T, COMPANY_H) belongs to no line and
 	// to no region: these are plain monsters of the level, told only by where they stand (the tests take them out with
@@ -508,22 +503,5 @@ class Map30Places : EventHandler
 		Vector2 q = p - (H_X, H_Y);                     // the hotel: the rooms' block west of the lobby, and the lobby
 		if ((q.x >= -2000 && q.x < -96 && q.y >= -128 && q.y <= 1300) || (q.x >= -96 && q.x <= 560 && q.y >= 0 && q.y <= 600)) return 2;
 		return 1;
-	}
-	override void WorldLoaded(WorldEvent e)
-	{
-		if (!(level.mapname ~== "MAP30")) return;
-		stage.Clear();
-		let it = level.CreateSectorTagIterator(STAGE_TAG);
-		int i;
-		while ((i = it.Next()) >= 0) stage.Push(i);
-	}
-	override void WorldTick()
-	{
-		if (saved || !stage.Size()) return;
-		let mo = players[consoleplayer].mo;
-		if (!mo || mo.health <= 0 || mo.pos.z > mo.floorz + 1 || stage.Find(mo.CurSector.Index()) == stage.Size()) return;
-		saved = true;
-		savedAt = level.maptime;
-		LevelLocals.MakeAutoSave();
 	}
 }

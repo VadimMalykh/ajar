@@ -27,7 +27,7 @@
 // (two doors of a colour with the town's BLUE: a lookup by colour must find the town's), its YELLOW left out.
 //   1 the start (the end's doors and places too); 2 the whole walk: the town's round (six door actions, the bus six
 //   times), up the steps to the landing, the places (the breach's passage, joint 1, tunnel 1, the green room, the
-//   corridor, the stage (saved there), down the heap, the stalls, the foyer, tunnel 2, the lobby, the hall, the dining
+//   corridor, the stage, down the heap, the stalls, the foyer, tunnel 2, the lobby, the hall, the dining
 //   room, the kitchen, tunnel 3, joint 2), then looptest.zs's walk from the gallery's passage (LoopTest.TakeOver: through the breach,
 //   Seize, the old hall, the old cell, the capsule, the night room, the mouth, RED hung in 101, THE END, the level
 //   left); MAP01's two doors watched every tic; 3 refusals (and AFTER with R2 free and R3 taken: no way south); 4
@@ -61,7 +61,7 @@
 //   doorway 2 between NOW and THEN, measured; 18 views of the fights (smoke_MAP30_18.cfg).
 // The places AFTER (task map30-places; tools/places30.py): 23 their ways (empty hands from tunnel 1's squeeze; monsters,
 // shots and sight through the two joints both ways; no sound between the street, the theatre and the hotel; the heap up
-// and down, a demon too; out from under the stage; back from the kitchen to the landing; the save on the stage once);
+// and down, a demon too; out from under the stage; back from the kitchen to the landing; no save on the stage since 2026-12-20);
 // 24 their views (smoke_MAP30_24.cfg), 25 the joints' alone (for GLES: EXTRA="+vid_preferbackend 2").
 // The secrets (task map30-secrets; SecretsRun and after): 31 the four in one run, walked, the bus between the times; 32
 // what does not open or let in; 33 their views (smoke_MAP30_33.cfg; for GLES: EXTRA="+vid_preferbackend 2").
@@ -70,8 +70,8 @@
 // post's niche THEN and BEFORE (its two medikits taken), the archway's gate THEN speaking, the market's clock NOW at
 // 11.45, the film's camera and THEN's screen on it, the other screens as they were; 35 their views (smoke_MAP30_35.cfg);
 // 36 the frame rate in THEN's auditorium facing the screen, the camera drawing and then gone (RenderOverlay).
-// The end's small things (task map30-end): 39 the end's first second as MAP01's, and sound through the mouth
-// (looptest.zs mode 20, handed over at once; smoke_MAP30_39.cfg); 40 the town AFTER, R3 taken then all free: the safe
+// The end's small things (task map30-end): 39 the step through the mouth into the true cell, plain (no MAP01 dark since
+// 2026-12-20), and sound through the mouth (looptest.zs mode 20, handed over at once; smoke_MAP30_39.cfg); 40 the town AFTER, R3 taken then all free: the safe
 // deposit's front over the steps, the foyer stair's rails, the torn screen (smoke_MAP30_40.cfg); 41 the end's views:
 // the breach shut, the capsule's door, the figure turning and gone (looptest.zs mode 21; smoke_MAP30_41.cfg).
 // The leftovers (task map30-leftovers): 42 the route board's lamps NOW all lit, then lamp 1 unlit (frame a's door taken
@@ -310,7 +310,7 @@ class Map30Test : EventHandler
 		else if (mode == 35) StreetViews(mo);
 		else if (mode == 36) FilmRate(mo);
 		else if (mode == 19 && tic == 2 && lt) lt.TakeOver(19);     // the end's trap search, at once (looptest.zs mode 19)
-		else if (mode == 39 && tic == 2 && lt) lt.TakeOver(20);     // the end's first second, MAP01's (looptest.zs mode 20)
+		else if (mode == 39 && tic == 2 && lt) lt.TakeOver(20);     // the plain step into the true cell (looptest.zs mode 20)
 		else if (mode == 40) EndTownViews(mo);
 		else if (mode == 41 && tic == 2 && lt) lt.TakeOver(21);     // the end's views (looptest.zs mode 21)
 		else if (mode == 42) BoardViews(mo);
@@ -445,13 +445,11 @@ class Map30Test : EventHandler
 				&& FloorAt((2640, -2144 + AY)) == 160 && CZ(2640, -2144 + AY) == 256, String.Format("floor %.0f ceiling %.0f; the gallery's passage %.0f %.0f",
 				FloorAt((2496, -2144 + AY)), CZ(2496, -2144 + AY), FloorAt((2640, -2144 + AY)), CZ(2640, -2144 + AY)));
 			// the places (task map30-places): the two joints open both ways, the places' ground there, nothing of it in the
-			// town's band; the stage's two sectors for the save, not yet made
-			let pl = Map30Places.Get();
+			// town's band
 			Vector2 g = TPl(2300, 1024), k = HPl(-1664, 700), lb = HPl(256, 96);
 			Check("placesJointsAndGround", Linked(154, 254) && Linked(254, 154) && Linked(155, 255) && Linked(255, 155) && FloorAt(g) == 64 && FloorAt(k) == 0
-				&& FloorAt(lb) == 0 && TimeOf(mo) == AjarThen.T_AFTER && th.when.TimeOf(g) == AjarThen.T_AFTER && th.when.TimeOf(k) == AjarThen.T_AFTER
-				&& pl && pl.stage.Size() == 2 && !pl.saved, String.Format("green room %.0f, kitchen %.0f, lobby %.0f; %s; stage %d", FloorAt(g), FloorAt(k), FloorAt(lb),
-				pl && pl.saved ? "saved" : "not saved", pl ? pl.stage.Size() : -1));
+				&& FloorAt(lb) == 0 && TimeOf(mo) == AjarThen.T_AFTER && th.when.TimeOf(g) == AjarThen.T_AFTER && th.when.TimeOf(k) == AjarThen.T_AFTER,
+				String.Format("green room %.0f, kitchen %.0f, lobby %.0f", FloorAt(g), FloorAt(k), FloorAt(lb)));
 			Check("endNoFloodYet", fl && fl.placed && !fl.on && fl.redFar == 261 && fl.greenFar == 263, fl ? fl.Settings() : "no flood");
 			// two doors of a colour: MAP01's BLUE and GREEN lean, no YELLOW of MAP01's (the pit's frame empty), the lookups find the town's
 			Check("map01BlueAndGreenLean", Leaning(map01Blue, map01BlueAt) && Leaning(map01Green, map01GreenAt) && map01Blue.args[0] == 2696 && map01Green.args[0] == 0
@@ -650,19 +648,9 @@ class Map30Test : EventHandler
 			if (T() == 0) { GoT(2352, 1472); GoT(2352, 1250); GoT(2352, 1100); }
 			else Upto(Arrived() && InT(mo, 2128, 896, 2384, 1152) && abs(mo.pos.z - 64) < 1, 900, "downTunnel1IntoTheGreenRoom", WhereP(mo));
 			break;
-		case 23:    // the corridor, the wings, onto the stage: saved there, once
-			if (T() == 0)
-			{
-				let pl = Map30Places.Get();
-				Check("notSavedBeforeTheStage", pl && !pl.saved && pl.stage.Size() == 2, pl ? String.Format("%d stage sectors", pl.stage.Size()) : "no Map30Places");
-				GoT(2200, 1024); GoT(2060, 1024); GoT(1632, 1024); GoT(1632, 928); GoT(1632, 820);
-			}
-			else
-			{
-				let pl = Map30Places.Get();
-				Upto(Arrived() && pl && pl.saved && pl.savedAt > stepTic && InT(mo, 1424, 640, 1792, 896) && abs(mo.pos.z - 64) < 1, 900, "ontoTheStageSaved",
-					WhereP(mo) .. (pl ? String.Format(", saved %d at %d (the step from %d)", pl.saved, pl.savedAt, stepTic) : ""));
-			}
+		case 23:    // the corridor, the wings, onto the stage (no save there since 2026-12-20)
+			if (T() == 0) { GoT(2200, 1024); GoT(2060, 1024); GoT(1632, 1024); GoT(1632, 928); GoT(1632, 820); }
+			else Upto(Arrived() && InT(mo, 1424, 640, 1792, 896) && abs(mo.pos.z - 64) < 1, 900, "ontoTheStage", WhereP(mo));
 			break;
 		case 24:    // across the stage, down the heap into the stalls
 			if (T() == 0) { GoT(1632, 500); GoT(1250, 208); GoT(1128, 208); GoT(1080, 208); GoT(1032, 208); GoT(984, 208); GoT(940, 208); }     // (short of the seats at x 832..880: he slides on)
@@ -2241,7 +2229,7 @@ class Map30Test : EventHandler
 	// each joint, both ways; a hitscan and a projectile through each joint, both ways; sight through each, both ways
 	// (AjarSight.DoorImage, the game's own rule for a hung door); no sound between the street and the places, nor
 	// between the theatre and the hotel (two lines that stop it in each tunnel); the heap walked up, a demon led up it
-	// and down; out of the room under the stage on foot; back from the kitchen to the landing on foot; saved once only.
+	// and down; out of the room under the stage on foot; back from the kitchen to the landing on foot.
 	Actor wm;
 	Array<Actor> sleepers;
 	Array<string> sleeperNames;
@@ -2284,7 +2272,6 @@ class Map30Test : EventHandler
 	void PlaceWays(Actor mo)
 	{
 		static const string JN[] = { "", "Joint1", "Joint2" };
-		let pl = Map30Places.Get();
 		if (step == 0)
 		{
 			if (T() != 1) return;
@@ -2407,18 +2394,15 @@ class Map30Test : EventHandler
 				Next();
 			}
 		}
-		else if (step == 17)                        // up the heap from the stalls onto the stage: saved there
+		else if (step == 17)                        // up the heap from the stalls onto the stage
 		{
 			if (T() == 1)
 			{
 				Hunting(mo, false);
-				Check("notSavedBeforeTheHeap", pl && !pl.saved);
 				PoseT(mo, 900, 208, 0);
 				GoT(984, 208); GoT(1032, 208); GoT(1080, 208); GoT(1128, 208); GoT(1250, 208);
 			}
-			else if (T() > 1 && Upto(Arrived() && InT(mo, 1152, 0, 1792, 640) && abs(mo.pos.z - 64) < 1 && pl && pl.saved, 600, "upTheHeapOntoTheStageSaved",
-				WhereP(mo) .. (pl ? String.Format(", saved %d at %d", pl.saved, pl.savedAt) : "")))
-				firstSave = pl ? pl.savedAt : -1;
+			else if (T() > 1) Upto(Arrived() && InT(mo, 1152, 0, 1792, 640) && abs(mo.pos.z - 64) < 1, 600, "upTheHeapOntoTheStage", WhereP(mo));
 		}
 		else if (step == 18 || step == 19)          // a demon led up the heap onto the stage; and down it
 		{
@@ -2470,7 +2454,6 @@ class Map30Test : EventHandler
 				{
 					Keys();
 					Check("backFromTheKitchenToTheLanding", home && mo.pos.x < 2512 && abs(mo.pos.z - 160) < 1 && TimeOf(mo) == AjarThen.T_AFTER, String.Format("%s after %d tics", WhereP(mo), T()));
-					Check("savedOnceOnly", pl && pl.saved && pl.savedAt == firstSave, pl ? String.Format("saved at %d, first at %d", pl.savedAt, firstSave) : "none");
 					Next();
 				}
 			}

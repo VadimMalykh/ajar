@@ -49,7 +49,7 @@ JOINT1, JOINT2 = 4, 5                   # backrooms.joint's n: lines 154/254 (th
 # where the places stand: MAP03's (0, 0) and MAP02's (0, 0) in NOW's coordinates (AFTER: y - 8192)
 THEATRE = (-2560, -2816)
 HOTEL = (THEATRE[0] - 576, THEATRE[1] + 1728)       # the lobby 48 north of the foyer (MAP03's x -576..-64, y 1728..2176)
-STAGE_TAG = 3990                        # the stage's sectors (map30.zs Map30Places: the save as he first steps on it)
+STAGE_TAG = 3990                        # the stage's sectors (map30.zs Map30Places saved there until 2026-12-20; no more)
 # MAP03's (the theatre's own coordinates)
 T_JOINT = ((2128, 1440), (2128, 1504))  # joint 1's line in the theatre's ground (stub x 2048..2128)
 T_SQUEEZE = 2256                        # tunnel 1's squeeze, x 2256..2272 (128 of passage before it: a demon fits)

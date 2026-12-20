@@ -1580,7 +1580,7 @@ map MAP30 "As You Were"
 	EventHandlers = "Map30Glow"                       // a door in frame c glows dimmer on the market's white tiles (map30.zs)
 	EventHandlers = "Map30Day"                        // THEN's lamps out by day (map30.zs; task map30-then29)
 	EventHandlers = "Map30Company"                    // a company is its line's: away while its old door is down (map30.zs)
-	EventHandlers = "Map30Places"                     // the theatre and the hotel AFTER: saved on the stage (map30.zs)
+	EventHandlers = "Map30Places"                     // the theatre and the hotel AFTER: which place he is in (map30.zs)
 	EventHandlers = "Map30Film"                       // the film THEN: NOW's square on the Palace's screen (map30.zs)
 	EventHandlers = "OtherOne30"                      // the marine behind the store's arcade's gate NOW (otherone.zs; task other-one)
 	EventHandlers = "Map30Test", "LoopTest"           // the tests (map30test.zs; looptest.zs takes the walk over at the breach)

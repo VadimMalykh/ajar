@@ -69,12 +69,13 @@
 //      (portalsAsBuilt). The four far sides no door opens are walked into and then USE twice at each (2026-12-19): the
 //      old hall's BLUE and YELLOW, forty years old, say GREEN's words, the true MAP01's nothing, and all stay shut walls.
 //      MAP30's join: MAP=MAP30 MODE=19 (map30test.zs hands over at once, LoopTest.TakeOver(19)).
-//  20  the end's first second as MAP01's (map01.zs AjarDark; task map30-end): first sound through the mouth, measured (a
-//      zombie in the true cell, a shot 200 before the mouth: as built; with the mouth's lines blocking sound; no noise);
-//      then through the mouth walking: the dark begun the tic he is in the cell, he on MAP01's start spot
-//      facing north, the black held at its tic 3 for a picture (tools/smoke_LOOP_20.cfg), the sound 6 tics in from RED
-//      leaning, the picture up 60 in, nothing said; held for the picture to compare with MAP01's mode 6. MAP30's join:
-//      map30test.zs mode 39.
+//  20  the step into the true cell, plain (task map30-plain-end, 2026-12-20; MAP01's first second was played here from
+//      2026-12-19): first sound through the mouth, measured (a zombie in the true cell, a shot 200 before the mouth: as
+//      built; with the mouth's lines blocking sound; no noise); then through the mouth walking: where the mouth leaves
+//      him (at the south wall, x 128, facing north; not on MAP01's start spot), his pace kept, no MAP01 dark (no
+//      AjarMap01 here), nothing said, he walks on, the south shut behind him once he is clear. Held four times for
+//      pictures (tools/smoke_LOOP_20.cfg): the last tic before the mouth, the first in the cell, 10 and 35 tics later.
+//      MAP30's join: map30test.zs mode 39.
 //  21  the end's views (tools/smoke_LOOP_21.cfg): the breach shut from the gallery and closer, the capsule's door from
 //      inside, the figure turning in MAP01's hall and gone (held), the capsule's door from the night room's west end.
 //      MAP30's join: map30test.zs mode 41.
@@ -371,7 +372,7 @@ class LoopTest : EventHandler
 		else if (mode == 15) SlowDoors(mo);
 		else if (mode >= 16 && mode <= 18) Finale(mo, t);
 		else if (mode == 19) TrapSearch(mo);
-		else if (mode == 20) EndDark(mo);
+		else if (mode == 20) EndStep(mo);
 		else if (mode == 21) EndViews(mo, t);
 		else if (mode == 22) MouthViews(mo, t);
 		if (mode == 13) TrackFlood();
@@ -466,7 +467,6 @@ class LoopTest : EventHandler
 		Sector b = L.breachSec;
 		Line bl = L.bLine;
 		Side sd = bl.frontsector == b ? bl.sidedef[1] : bl.sidedef[0];
-		Check("savedOnSeize", L.savedAt == L.seizedAt && L.seizedAt > 0, String.Format("saved at %d, seized at %d", L.savedAt, L.seizedAt));
 		Check("wallsHeardDownTheStreet", L.slamsHeard == n, String.Format("%d of %d", L.slamsHeard, n));
 		// each heard where he stood (the engine's distance model, AjarLoop.Heard), the farthest first and fainter than the next
 		string heard = "";
@@ -742,20 +742,16 @@ class LoopTest : EventHandler
 			if (stT == 1) { Pose(mo, L.nx + 60, L.ny + 128, 0); Keys(WALKKEY); }
 			if (Region(mo) == "truecell")
 			{
-				// the mouth leaves him at the south wall (y -1500..-1480); MAP01's first second sets him on its start spot
-				// in the dark the same tic (loop.zs IntoTheCell, map01.zs AjarDark)
-				Keys();
-				Check("throughTheMouthIntoTheDark", L.darkBegun && L.dark && L.dark.on && L.dark.Black(0) == 1 && L.darkAt == level.maptime && Facing(mo, 90, 0.5)
-					&& Near(mo.pos.x - tc.x, AjarDark.START_X, 0.5) && Near(mo.pos.y - tc.y, AjarDark.START_Y, 0.5), Where(mo));
+				// the mouth leaves him at the south wall (y -1500..-1480), facing north, and he walks on (nothing set: loop.zs)
+				Check("throughTheMouthIntoTheCell", Facing(mo, 90, 0.5) && Near(mo.pos.x - tc.x, 128, 1) && mo.pos.y - tc.y > -1500 && mo.pos.y - tc.y < -1480, Where(mo));
 				Go();
 			}
 			else if (stT > 200 + int(L.nlen / 5)) { Check("throughTheMouthIntoTheCell", false, Where(mo)); Go(); }     // (a walk: about 8 a tic)
 			break;
-		case 104:   // he stands still; the sound at the dark's tic 6, the picture up at 60: on MAP01's start, facing north
-			if (stT == 70)
+		case 104:   // two steps on, and he stops
+			if (fwd && mo.pos.y - tc.y >= -1424) { Keys(); mo.vel = (0, 0, 0); }
+			if (stT == 40)
 			{
-				Check("darkAsMap01s", L.dark && L.dark.up && !L.dark.on && L.dark.soundAt - L.darkAt == AjarDark.SOUND_AT - 1 && L.dark.upAt - L.darkAt == AjarDark.UP_AT + AjarDark.UP_TICS - 1 && L.dark.door == red,
-					L.dark ? String.Format("begun at %d, the sound %d in (from %s), up %d in", L.darkAt, L.dark.soundAt - L.darkAt, L.dark.door ? L.dark.door.Label() : "him", L.dark.upAt - L.darkAt) : "no dark");
 				Check("twoStepsInOnMap01sStartFacingNorth", Near(mo.pos.x - tc.x, 128, 1) && Facing(mo, 90, 0.5) && mo.pos.y - tc.y >= -1430 && mo.pos.y - tc.y <= -1410, Where(mo));
 				Go();
 			}
@@ -1200,15 +1196,37 @@ class LoopTest : EventHandler
 		if (t == 930) Done("endViews");
 	}
 
-	// === MODE=20: the end's first second, MAP01's (map01.zs AjarDark; MAP01's mode 6), and sound through the mouth ===
+	// === MODE=20: the step into the true cell, plain, and sound through the mouth ===================================
 	// (first the sound trials: five of 3 s, the mouth's two sound-blocking lines, ajarend.mouth_hush; then the walk in)
-	// tools/smoke_LOOP_20.cfg (MAP30: map30test.zs mode 39, tools/smoke_MAP30_39.cfg): the black held at the dark's tic 3
-	// for a picture (the HUD on), the picture when it is up (the HUD off, as MAP01's mode 6), to be compared with MAP01's.
-	const DARK_HOLD_AT = 3;
-	const DARK_HOLD_TICS = 300;
-	const DARK_UP_HELD = 150;
+	// tools/smoke_LOOP_20.cfg (MAP30: map30test.zs mode 39, tools/smoke_MAP30_39.cfg): the world held STEP_HOLD tics at
+	// the last tic before the mouth, the first in the cell, and STEP_SHOTS[2], [3] tics after it, one picture in each.
+	const STEP_HOLD = 150;
+	static const int STEP_SHOTS[] = { -1, 0, 10, 35 };     // the holds, in his walking tics from the first in the cell
 	Actor listener;
-	int darkHeldAt, darkHeldFor, darkUpAt, saidAtDark;
+	int stepHolds, holdUntil, inCellAt, inCellTics, saidAtStep;
+	Vector3 holdVel;
+	Vector2 wasPos, wasVel;
+	// the world held for a picture: he and everything still; let go as it was (his pace as before)
+	void StepHold(PlayerPawn mo, string what)
+	{
+		holdVel = mo.vel;
+		mo.vel = (0, 0, 0);
+		mo.player.cheats |= CF_TOTALLYFROZEN;
+		level.SetFrozen(true);
+		holdUntil = tic + STEP_HOLD;
+		stepHolds++;
+		Info(String.Format("the step held %d (%s) at tic %d, level tic %d: %s", stepHolds, what, tic, level.maptime, Where(mo)));
+	}
+	bool StepHeld(PlayerPawn mo)
+	{
+		if (!holdUntil) return false;
+		if (tic < holdUntil) return true;
+		holdUntil = 0;
+		level.SetFrozen(false);
+		mo.player.cheats &= ~CF_TOTALLYFROZEN;
+		mo.vel = holdVel;
+		return false;
+	}
 	const SOUND_TRIAL = 105;        // a trial of sound through the mouth: 3 seconds
 	const SOUND_TRIALS = 5;
 	const TRIALS_AT = 40;          // (his pistol up first: a shot at once after the start was not fired)
@@ -1238,7 +1256,7 @@ class LoopTest : EventHandler
 		return a && b && a.CenterFloor() == b.CenterFloor() && a.CenterCeiling() == b.CenterCeiling() && a.lightlevel == b.lightlevel
 			&& a.GetTexture(Sector.floor) == b.GetTexture(Sector.floor) && a.GetTexture(Sector.ceiling) == b.GetTexture(Sector.ceiling);
 	}
-	void EndDark(PlayerPawn mo)
+	void EndStep(PlayerPawn mo)
 	{
 		Vector2 tc = L.trueO;
 		switch (st)
@@ -1314,46 +1332,48 @@ class LoopTest : EventHandler
 				Go();
 			}
 			break;
-		case 1:     // east along the runner into the mouth, walking
-			if (stT == 1) { Pose(mo, L.nx + L.nlen - 160, L.ny + 128, 0); Keys(WALKKEY); }
-			if (Region(mo) == "truecell" && !darkHeldAt)
+		case 1:     // east along the runner into the mouth, walking: the plain step
+			if (stT == 1) { Pose(mo, L.nx + L.nlen - 160, L.ny + 128, 0); Keys(WALKKEY); saidAtStep = saidCount; }
+			if (StepHeld(mo)) break;
+			if (!inCellAt && Region(mo) != "truecell")
 			{
-				Keys();
-				Check("endDarkBegunOnTheStartSpot", L.darkBegun && L.dark && L.dark.on && L.darkAt == level.maptime && L.dark.Black(0) == 1
-					&& Near(mo.pos.x - tc.x, AjarDark.START_X, 0.5) && Near(mo.pos.y - tc.y, AjarDark.START_Y, 0.5) && Facing(mo, AjarDark.START_ANGLE, 0.5), Where(mo));
-				darkHeldAt = -1;
-				saidAtDark = saidCount;
+				wasPos = mo.pos.xy;
+				wasVel = mo.vel.xy;
+				// the last tic before he crosses: this tic's move takes his centre over the mouth's line
+				Vector2 mouth = Mouth(AjarLoop.NIGHT_MOUTH);
+				if (stepHolds == 0 && mo.vel.x > 1 && mouth.x - mo.pos.x <= mo.vel.x)
+					StepHold(mo, "the last tic in the night room, the mouth ahead");
+				else if (stT > 400) { Keys(); Check("stepThroughTheMouth", false, "never through the mouth: " .. Where(mo)); Done("endStep"); Go(); }
+				break;
 			}
-			if (darkHeldAt < 0 && L.dark && L.dark.t == DARK_HOLD_AT)
+			if (!inCellAt)
 			{
-				L.dark.hold = true;
-				darkHeldAt = tic;
-				Info(String.Format("the end's dark held at its tic %d (level tic %d): black %.2f", L.dark.t, level.maptime, L.dark.Black(0)));
+				// the first tic in the cell: where the mouth left him, at his pace, facing north; nothing set, nothing dark
+				inCellAt = level.maptime;
+				double speed = mo.vel.xy.Length(), wasSpeed = wasVel.Length();
+				Check("stepWhereTheMouthLeftHim", Facing(mo, 90, 0.5) && Near(mo.pos.x - tc.x, 128, 1) && mo.pos.y - tc.y > -1500 && mo.pos.y - tc.y < -1480
+					&& (mo.pos.xy - L.T(128, -1420)).Length() > 40,
+					String.Format("%s; MAP01's start spot %.1f ahead", Where(mo), (L.T(128, -1420) - mo.pos.xy).Length()));
+				Check("stepPaceKept", wasSpeed > 4 && abs(speed - wasSpeed) < 0.5 && mo.vel.y > 0 && abs(mo.vel.x) < 0.5,
+					String.Format("before (%.2f,%.2f) %.2f a tic at (%.1f,%.1f); in the cell (%.2f,%.2f) %.2f", wasVel.x, wasVel.y, wasSpeed, wasPos.x, wasPos.y, mo.vel.x, mo.vel.y, speed));
+				Check("stepNoDark", !EventHandler.Find("AjarMap01") && !(mo.player.cheats & CF_TOTALLYFROZEN) && L.phase == AjarLoop.NIGHT,
+					String.Format("MAP01's handler %s, frozen %d", EventHandler.Find("AjarMap01") ? "here" : "none", (mo.player.cheats & CF_TOTALLYFROZEN) != 0));
+				StepHold(mo, "the first tic in the cell");
+				break;
 			}
-			if (darkHeldAt > 0 && L.dark.hold)
+			inCellTics++;
+			if (fwd && mo.pos.y - tc.y >= -1424) { Keys(); mo.vel = (0, 0, 0); }      // two steps on, and he stops
+			if (stepHolds < 4 && inCellTics == STEP_SHOTS[stepHolds]) { StepHold(mo, String.Format("%d tics in the cell", inCellTics)); break; }
+			if (inCellTics == STEP_SHOTS[3] + 1)
 			{
-				darkHeldFor++;
-				if (tic >= darkHeldAt + DARK_HOLD_TICS) L.dark.hold = false;
+				Check("stepOnIntoTheCell", Region(mo) == "truecell" && Near(mo.pos.x - tc.x, 128, 1) && Facing(mo, 90, 0.5) && mo.pos.y - tc.y >= -1430 && mo.pos.y - tc.y <= -1410, Where(mo));
+				Check("stepSouthShutBehindHim", L.southShut && (Ln(AjarLoop.CELL_SOUTH).flags & Line.ML_BLOCKEVERYTHING) && L.southShutAt >= inCellAt,
+					String.Format("shut %d, %d tics after he came in; %s", L.southShut, L.southShutAt - inCellAt, LineS(AjarLoop.CELL_SOUTH)));
+				Check("stepNothingSaid", saidCount == saidAtStep, String.Format("said since the walk: %d; %s", saidCount - saidAtStep, saidLog));
+				Check("stepRedLeans", Leans(red, L.T(AjarLoop.RED_X, AjarLoop.RED_Y)), DoorS(red));
 			}
-			if (L.dark && L.dark.up && !darkUpAt)
-			{
-				darkUpAt = tic;
-				mo.player.cheats |= CF_TOTALLYFROZEN;
-				level.SetFrozen(true);
-				// the level's tics from the dark's beginning, less those it stood held (the tic it was let go is counted
-				// here but not held): the sound 5 after its beginning (its tic 6, the beginning its tic 1), up 59 after
-				int held = darkHeldFor - 1;
-				int sound = L.dark.soundAt - L.darkAt - held, up = L.dark.upAt - L.darkAt - held;
-				Check("endDarkAsMap01s", sound == AjarDark.SOUND_AT - 1 && up == AjarDark.UP_AT + AjarDark.UP_TICS - 1 && L.dark.door == red && !L.dark.on && L.dark.Black(0) == 0,
-					String.Format("begun at level tic %d, held %d tics at its tic %d; the sound %d tics in (from %s), the picture up %d tics in", L.darkAt, held, DARK_HOLD_AT,
-						sound, L.dark.door ? L.dark.door.Label() .. " leaning" : "him", up));
-				Check("endDarkUpOnTheStartSpot", Near(mo.pos.x - tc.x, AjarDark.START_X, 0.5) && Near(mo.pos.y - tc.y, AjarDark.START_Y, 0.5) && Facing(mo, AjarDark.START_ANGLE, 0.5)
-					&& Leans(red, L.T(AjarLoop.RED_X, AjarLoop.RED_Y)), Where(mo) .. "; " .. DoorS(red));
-				Check("endDarkNothingSaid", saidCount == saidAtDark, String.Format("said since the mouth: %d; %s", saidCount - saidAtDark, saidLog));
-				Info(String.Format("the picture is up at level tic %d: held for the picture", level.maptime));
-			}
-			if (darkUpAt && tic == darkUpAt + DARK_UP_HELD) { Done("endDark"); Go(); }
-			if (!L.darkBegun && stT > 400) { Check("endDarkBegunOnTheStartSpot", false, "never through the mouth: " .. Where(mo)); Done("endDark"); Go(); }
+			if (inCellTics == STEP_SHOTS[3] + 100) { Done("endStep"); Go(); }
+			break;
 			break;
 		}
 	}
@@ -1364,7 +1384,6 @@ class LoopTest : EventHandler
 		if (t == 0)
 		{
 			L.phase = AjarLoop.NIGHT;
-			L.darkBegun = true;         // (posed into the cell, not come through the mouth: no first second here, mode 20's)
 			if (red.frame) h.Unhang(red.frame);
 			red.args[0] = AjarLoop.RED_FAR;
 			L.Lean(L.T(AjarLoop.RED_X, AjarLoop.RED_Y));
