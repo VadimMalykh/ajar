@@ -1898,6 +1898,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "HATCH") return;     // and the hatch door lab (hatchtest.zs)
 		if (level.mapname ~== "FITTER") return;    // and the fitter's lab (fittertest.zs)
 		if (level.mapname ~== "UTURN") return;     // and the return wall lab (uturntest.zs)
+		if (level.mapname ~== "SIDE") return;      // and the side lab (onsidetest.zs)
 		if (level.mapname ~== "TRIO") return;      // and the Trio lab (triotest.zs)
 		if (level.mapname ~== "FLIP") return;      // and the 64 Flip's lab (fliptest.zs)
 		if (level.mapname ~== "BOOTH") return;     // and the control booth trial (boothtest.zs)
