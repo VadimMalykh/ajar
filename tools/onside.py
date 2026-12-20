@@ -77,6 +77,25 @@ class Turn:
     height, now T's x, by k and U's width, now T's height, by 1 / k).
     """
 
+    @classmethod
+    def general(cls, R, b, k=1.0, like=None):
+        """Any quarter or half turn R (a signed permutation, det 1) with the stretch k, as the map p -> F R p + b (F the
+        stretch along each axis of the copy, by which U axis it comes from). `like`: a Turn whose T-space and stretch
+        this one shares (its pivot c and f), so that several parts can be built into one copy (turned(more=)); the
+        side lab's floor frame (map SIDE2): the move through it, P, beside T's own turn."""
+        self = cls.__new__(cls)
+        self.y0 = self.dx = self.dy = self.dz = None
+        self.k, self.axis, self.R = k, "general", tuple(tuple(r) for r in R)
+        s = (1.0, 1.0, float(k))
+        self.f = tuple(s[next(j for j in range(3) if self.R[i][j])] / s[i] for i in range(3))
+        if like is not None:
+            assert all(abs(a - b2) < 1e-12 for a, b2 in zip(self.f, like.f)), (self.f, like.f)
+            self.c = like.c
+        else:
+            self.c = (0.0, 0.0, 0.0)
+        self.t = tuple(self.c[i] + (b[i] - self.c[i]) / self.f[i] for i in range(3))
+        return self
+
     def __init__(self, y0, dx, dy, dz=0, k=1.0, axis="x"):
         self.y0, self.dx, self.dy, self.dz, self.k, self.axis = y0, dx, dy, dz, k, axis
         if axis == "x":
@@ -307,7 +326,8 @@ def _merge(ivs):
     return [tuple(iv) for iv in out]
 
 
-def turned(dest, src, turn, *, control, tags, name="T", hole=None, closed=None, lid=None, leaves=(), mirror=False):
+def turned(dest, src, turn, *, control, tags, name="T", hole=None, closed=None, lid=None, leaves=(), mirror=False,
+           more=()):
     """Puts `src` turned by `turn` into `dest` (a chunk); control sectors for the 3D floors at `control` (x, y) and on
     east, 96 apart; sector tags from `tags` on. `hole`: (x1, y1, x2, y2) in the copy, a floor frame's mouth: its cells
     are tagged (info["hole_tag"]) and their floor gets a picture of its own; `closed`: (a Map of the place with that
@@ -316,16 +336,26 @@ def turned(dest, src, turn, *, control, tags, name="T", hole=None, closed=None, 
     are tagged too (info["lid_tag"]), and beside its own picture (info["lid_tex"]) it gets one with each of `leaves`
     lying on it ((colour, sprite lump) pairs: info["lid_leaves"], colour to picture; `mirror` the sprite's columns
     right to left). (A flat sprite cannot be the lid: GZDoom drew it as one row of the leaf smeared along it, in all of
-    five ways tried; PLAN.md, "The side lab, step 1".) Returns info."""
+    five ways tried; PLAN.md, "The side lab, step 1".) `more`: further (src, turn) parts built into the same copy, each
+    turn made by Turn.general(like=turn) (the same T-space and stretch); no cell may hold space of two parts (asserted),
+    and each face is baked from its own part (SIDE2's floor frame: T and, behind the frame in T's wall, U as the move
+    through it has it). Returns info."""
     look = Look(src)
+    parts = [(look, turn)] + [(Look(m2[0]), m2[1]) for m2 in more]
+    # a part's stamps: (sprite lump, x1, x2, z1, z2, y, mirror): a picture lying flat on the source's wall plane y over
+    # x1..x2, z1..z2 (a leaf hung flat against a wall, which the source does not hold), drawn into that part's flats
+    stamps = [()] + [tuple(m2[2]) if len(m2) > 2 else () for m2 in more]
+    for _, t2 in parts[1:]:
+        assert t2.c == turn.c and t2.f == turn.f, f"onside {name}: a part not made like the copy's turn"
     boxes = []
-    for i, r in enumerate(look.rects):
-        sec = look.secs[i]
-        x1, y1, x2, y2 = r
-        a = turn.pT((x1, y1, sec["heightfloor"]))
-        b = turn.pT((x2, y2, sec["heightceiling"]))
-        boxes.append((min(a[0], b[0]), max(a[0], b[0]), min(a[1], b[1]), max(a[1], b[1]), min(a[2], b[2]),
-                      max(a[2], b[2]), sec["lightlevel"]))
+    for pi, (lk, tn) in enumerate(parts):
+        for i, r in enumerate(lk.rects):
+            sec = lk.secs[i]
+            x1, y1, x2, y2 = r
+            a = tn.pT((x1, y1, sec["heightfloor"]))
+            b = tn.pT((x2, y2, sec["heightceiling"]))
+            boxes.append((min(a[0], b[0]), max(a[0], b[0]), min(a[1], b[1]), max(a[1], b[1]), min(a[2], b[2]),
+                          max(a[2], b[2]), sec["lightlevel"], pi))
     cuts = [r for r in (hole, lid) if r]
     xs = sorted({b[0] for b in boxes} | {b[1] for b in boxes} | {v for r in cuts for v in (r[0], r[2])})
     ys = sorted({b[2] for b in boxes} | {b[3] for b in boxes} | {v for r in cuts for v in (r[1], r[3])})
@@ -336,32 +366,36 @@ def turned(dest, src, turn, *, control, tags, name="T", hole=None, closed=None, 
             cov = [b for b in boxes if b[0] <= cx1 and cx2 <= b[1] and b[2] <= cy1 and cy2 <= b[3] and b[5] > b[4]]
             if not cov:
                 continue
+            if len({b[7] for b in cov}) > 1:
+                raise SystemExit(f"onside {name}: the cell {(cx1, cy1, cx2, cy2)} holds space of two parts")
             ivs = _merge([(b[4], b[5]) for b in cov])
             segs = _segments([(b[4], b[5], b[6]) for b in cov])
             def inside(r):
                 return bool(r) and r[0] <= cx1 and cx2 <= r[2] and r[1] <= cy1 and cy2 <= r[3]
             kind = "hole" if inside(hole) else "lid" if inside(lid) else ""
             cells[(i, j)] = dict(rect=(cx1, cy1, cx2, cy2), ivs=ivs, segs=segs, light=segs[-1][2], hole=kind,
-                                 mixed=len({sg[2] for sg in segs}) > 1)
+                                 mixed=len({sg[2] for sg in segs}) > 1, part=cov[0][7])
     # --- the planes, by height and facing (and the hole's floor apart) ---------------------------------------------
     planes = {}
 
-    def plane(z, up, rect, kind=""):
-        g = planes.setdefault((z, up, kind), dict(rects=[]))
+    def plane(z, up, rect, kind="", part=0):
+        g = planes.setdefault((z, up, kind, part), dict(rects=[]))
         g["rects"].append(rect)
-        return (z, up, kind)
+        return (z, up, kind, part)
 
     for c in cells.values():
         ivs = c["ivs"]
         # (the lid lies on the face up at its height in its cells: the floor, or a slab's top)
         islid = c["hole"] == "lid"
+        pc = c["part"]
         c["floor"] = plane(ivs[0][0], 1, c["rect"], "lid" if islid and ivs[0][0] == lid[4] else
-                           "" if islid else c["hole"])
-        c["ceil"] = plane(ivs[-1][1], -1, c["rect"])
+                           "" if islid else c["hole"], pc)
+        c["ceil"] = plane(ivs[-1][1], -1, c["rect"], "", pc)
         c["gaps"] = []
         for n, ((alo, ahi), (blo, bhi)) in enumerate(zip(ivs, ivs[1:])):
             kind = "lid" if islid and blo == lid[4] else ""
-            c["gaps"].append(dict(lo=ahi, hi=blo, top=plane(blo, 1, c["rect"], kind), bottom=plane(ahi, -1, c["rect"])))
+            c["gaps"].append(dict(lo=ahi, hi=blo, top=plane(blo, 1, c["rect"], kind, pc),
+                                  bottom=plane(ahi, -1, c["rect"], "", pc)))
         for k, g in enumerate(c["gaps"]):
             g["slot"] = 16 if k == len(c["gaps"]) - 1 else 32
     for key, g in planes.items():
@@ -370,8 +404,9 @@ def turned(dest, src, turn, *, control, tags, name="T", hole=None, closed=None, 
         w, h = int(bx2 - bx1), int(by2 - by1)
         g["name"] = _name()
         g["pan"] = ((-bx1) % w, by2 % h)
-        JOBS.append((g["name"], "flat", dict(look=look, turn=turn, box=(bx1, by1, bx2, by2), z=key[0], up=key[1],
-                                              rects=g["rects"])))
+        lk, tn = parts[key[3]]
+        JOBS.append((g["name"], "flat", dict(look=lk, turn=tn, box=(bx1, by1, bx2, by2), z=key[0], up=key[1],
+                                              rects=g["rects"], stamps=stamps[key[3]])))
     AX, AY, AZ = (lambda v: turn.A(0, v)), (lambda v: turn.A(1, v)), (lambda v: turn.A(2, v))
     info = dict(name=name, cells=len(cells), planes=len(planes))
     if hole:
@@ -460,7 +495,8 @@ def turned(dest, src, turn, *, control, tags, name="T", hole=None, closed=None, 
         njobs[0] += 1
         # the face: where cell k is open and the other cell (if any) is not (what the copy draws of this picture)
         on = (cells[k]["ivs"], cells[other_k]["ivs"] if other_k is not None else ())
-        JOBS.append((nm, "col", dict(look=look, turn=turn, start=start, along=along, normal=normal, top=top,
+        lk, tn = parts[cells[k]["part"]]
+        JOBS.append((nm, "col", dict(look=lk, turn=tn, start=start, along=along, normal=normal, top=top,
                                      height=height, length=length, on=on)))
         return nm
 
@@ -700,6 +736,24 @@ def bake(out):
                     c = px[j * w + (w - 1 - i if mirror else i)]
                     if len(c) < 4 or c[3] > 0:
                         rows[j][i * 4:i * 4 + 4] = bytes((c[0], c[1], c[2], 255))
+        for lump, sx1, sx2, sz1, sz2, sy, smirror in (d.get("stamps") or ()) if kind == "flat" else ():
+            data = out.get(f"sprites/{lump}.png")
+            if data is None:
+                raise SystemExit(f"onside: the stamp {lump} is not made by the build")
+            im = gfx.unpng(data)
+            spx = [tuple(p) for p in im.px]
+            for k, p in enumerate(pts):
+                u = turn.backT(p)
+                if abs(u[1] - sy) > 2 or not (sx1 <= u[0] < sx2 and sz1 <= u[2] < sz2):
+                    continue
+                ci = min(im.w - 1, int((u[0] - sx1) * im.w / (sx2 - sx1)))
+                if smirror:
+                    ci = im.w - 1 - ci
+                cj = min(im.h - 1, int((sz2 - u[2]) * im.h / (sz2 - sz1)))
+                c = spx[cj * im.w + ci]
+                if len(c) < 4 or c[3] > 0:
+                    i, j = k % w, k // w
+                    rows[j][i * 4:i * 4 + 4] = bytes((c[0], c[1], c[2], 255))
         out[f"textures/{name}.png"] = _png(w, h, rows)
     print(f"onside: {len(JOBS)} pictures baked for the turned copies; texels off the faces filled {STATS['off']}, "
           f"at a face's edge filled {STATS['edge']}, holes left MISSING {STATS['holes']}; pictures with no face "

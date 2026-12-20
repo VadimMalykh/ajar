@@ -47,6 +47,22 @@ DOOR_OPEN = 108             # the room door's height open (Door_Raise: the lowes
 RY1, RY2 = -1400, -1272     # hall R
 RP_X, RS_X = 704, 1024      # the rolled copies' west edges (U's floor)
 TURN_T = 20900              # AjarSideTurn
+# The lying frame (PLAN.md, "The side lab: the lying frame, in and back"): a bare frame lying in U's floor, the way in.
+# He drops into it and is moved by P (the quarter turn that undoes T's: U's -z is T's +y, x kept, its south end at the
+# sill) out of the same frame standing in T's wall (U's floor), and back by P's inverse. In U: the hole FF (x 104..168,
+# y 390.4..544: 64 by 153.6, its north end 16 from the wall: T's sill 13.3 up), its jambs down to FFLOOR. The upper
+# FZM of them are U's own (16, as any frame's recess); at FZM is the move's plane; below it, down to FFLOOR, the jambs
+# are T's recess (FE, 48: 57.6 in T) seen through the frame, and FFLOOR is a visual floor portal (Sector_SetPortal
+# type 0) onto the pit: what lies beyond the frame, T as P has it (the room turned half about x: upside down under its
+# own floor), built on empty map DPIT away. Behind the standing frame in T: U as P has it, built into T's copy.
+FF = (104, 390.4, 168, 544)
+FZM = -16                   # the move's plane in U (the eye passes it falling: he is moved into T)
+FE = 48                     # T's recess behind the frame's plane, in U's measure (57.6 in T)
+FFLOOR = FZM - FE           # the hole's floor in U: the portal's plane
+PORTAL_TAG = 3990           # the hole's sectors (the floor portal)
+DPIT = (0, 3000)            # the pit: built at its place under the hole moved by this (the portal's displacement)
+PIT_CONTROL = (3000, -3200)
+PIT_TAGS = 3800
 LID_T = 20903               # AjarSideLid
 
 m = Map()
@@ -75,6 +91,34 @@ def carve(mm, box, features):
     mm.polys[i], mm.sectors[i] = tmp.polys[0], tmp.sectors[0]
     mm.polys.extend(tmp.polys[1:])
     mm.sectors.extend(tmp.sectors[1:])
+
+
+def hole_into(mm, floor, tag=0):
+    """The lying frame's hole FF cut into the room's sectors (as carve cuts them), its floor at `floor`, its jambs the
+    frames' trim."""
+    fx1, fy1, fx2, fy2 = FF
+    for poly in [list(p) for p in mm.polys]:
+        xs, ys = [q[0] for q in poly], [q[1] for q in poly]
+        box = (min(xs), min(ys), max(xs), max(ys))
+        cut = (max(box[0], fx1), max(box[1], fy1), min(box[2], fx2), min(box[3], fy2))
+        if cut[0] >= cut[2] or cut[1] >= cut[3]:
+            continue
+        i = next(i for i, q in enumerate(mm.polys) if set(q) == set(poly))
+        assert mm.sectors[i]["floor"] == 0, f"the lying frame over a sector not of the room's floor: {box}"
+        carve(mm, box, [(cut, dict(floor=floor, side="AJTRIM", ftex="AJTRIMF", **({"id": tag} if tag else {})))])
+    # its jambs the frames' trim seen from inside it (a step's face shows the higher side's `side`: here the room's wall)
+    def on_rim(a, b):
+        if a[0] == b[0] and a[0] in (fx1, fx2):
+            return fy1 - 1e-6 <= min(a[1], b[1]) and max(a[1], b[1]) <= fy2 + 1e-6
+        if a[1] == b[1] and a[1] in (fy1, fy2):
+            return fx1 - 1e-6 <= min(a[0], b[0]) and max(a[0], b[0]) <= fx2 + 1e-6
+        return False
+    for poly, sec in zip(mm.polys, mm.sectors):
+        if sec["floor"] != floor:
+            continue
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            if on_rim(a, b):
+                mm.line(a, b, lower="AJTRIM")
 
 
 def furnish(mm):
@@ -106,7 +150,7 @@ def open_door(mm):
     mm.sectors[i]["ceil"] = DOOR_OPEN
 
 
-def composite(shut=False):
+def composite(shut=False, hole=None):
     """What is seen from inside U, joined: hall A (beyond the open door), the room, its back frame and through it
     (BLUE hung) the far side in hall 2 and hall 2, moved south so that the two portal lines lie on each other. `shut`:
     the frame empty (a wall of AJFRAME at its portal line, as Link leaves an empty frame)."""
@@ -114,6 +158,8 @@ def composite(shut=False):
     hall_a(src)
     guest_into(src)
     furnish(src)
+    if hole is not None:
+        hole_into(src, hole)
     open_door(src)
     trim(src, 560, 576, FRAME_X)
     if shut:
@@ -141,6 +187,7 @@ def room_only():
 hall_a(m)
 at = guest_into(m)
 furnish(m)
+hole_into(m, FFLOOR, PORTAL_TAG)
 ajarmap.recess(m, (FRAME_X, 560), (FRAME_X + 64, 560), (0, 1), 0, F2, far_id(BLUE))
 ajarmap.door(m, BLUE, FRAME_X + 32, 540, frame=F2)
 hall_2(m, H2Y)
@@ -155,8 +202,26 @@ turn = onside.Turn(560, TX, TOY, k=K)
 hole = (TX + FRAME_X, TOY, TX + FRAME_X + 64, TOY + ajarmap.DOOR_H)
 lx = TX + LEAF[0] + LEAF[1] * 32
 lid = (lx - 32, TOY, lx + 32, TOY + ajarmap.DOOR_H, 0)
-info = onside.turned(m, composite(), turn, control=CONTROL, tags=3000, name="T-guest", hole=hole,
-                     closed=(composite(shut=True), -16), lid=lid, leaves=[(BLUE, LEAF_SPR[BLUE])], mirror=True)
+# P, the move through the lying frame: U -> T, (x, y, z) -> (x + TX, TOY - K FE - K (z - FZM), FZS + (y - FF[1]) / K):
+# U's -z is T's +y (out of the wall), U's y T's height, the hole's south end at the sill. Its linear part is T's own turn
+# undone (AjarSideTurn.Back's).
+FZS = (560 - FF[3]) / K     # the sill in T: the hole's north end's height in T's wall (T's own turn of it)
+PT = onside.Turn.general(((1, 0, 0), (0, 0, -1), (0, 1, 0)), (TX, TOY - K * FE + K * FZM, FZS - FF[1] / K), k=K, like=turn)
+info = onside.turned(m, composite(hole=-FE), turn, control=CONTROL, tags=3000, name="T-guest", hole=hole,
+                     closed=(composite(shut=True, hole=-FE), -16), lid=lid, leaves=[(BLUE, LEAF_SPR[BLUE])], mirror=True,
+                     more=[(composite(hole=FZM), PT, [(LEAF_SPR[BLUE], lx - TX - 32, lx - TX + 32, 0, ajarmap.DOOR_H,
+                                                       560, True)])])
+assert 3000 + info["controls"] + 2 <= 3200, info["controls"]
+# The pit, P's inverse of T: the room turned half about x, (x, y, z) -> (x, FF[1] + FF[3] - y, FFLOOR - z), moved DPIT
+HT = onside.Turn.general(((1, 0, 0), (0, -1, 0), (0, 0, -1)), (DPIT[0], FF[1] + FF[3] + DPIT[1], FFLOOR), k=1.0)
+pit = onside.turned(m, composite(), HT, control=PIT_CONTROL, tags=PIT_TAGS, name="pit")
+assert PIT_TAGS + pit["controls"] < PORTAL_TAG, pit["controls"]
+# the floor portal: anchor and reference lines (Sector_SetPortal: tag, type 0 visual, plane 0 floor, 0 anchor / 1 the
+# reference, alpha 0: the floor's own picture not drawn over it); the view moves by the reference's middle less the
+# anchor's, in x and y only
+for (ax, ay), which in (((-600, -600), 0), ((-600 + DPIT[0], -600 + DPIT[1]), 1)):
+    m.sector(rect(ax, ay, ax + 64, ay + 64), floor=0, ceil=0, light=160)
+    m.line((ax, ay), (ax, ay + 64), special=57, args=(PORTAL_TAG, 0, 0, which, 0))
 
 
 def tex_no(name):
@@ -172,7 +237,10 @@ m.thing(TX + 128, TOY + 64, TURN_T, user_oy=TOY, user_sx=96, user_nx=FRAME_X, us
         user_lidc1=BLUE, user_lidt1=tex_no(info["lid_leaves"][BLUE]), user_lidc2=0, user_lidt2=0,
         user_k=float(K), user_y0=560, user_ux1=0, user_uy1=304, user_ux2=256, user_uy2=576,
         user_tx1=float(bx1), user_tx2=float(bx2), user_ty2=float(by2),
-        user_hx1=float(TX + FRAME_X), user_hx2=float(TX + FRAME_X + 64), user_hy2=float(TOY + ajarmap.DOOR_H * K))
+        user_hx1=float(TX + FRAME_X), user_hx2=float(TX + FRAME_X + 64), user_hy2=float(TOY + ajarmap.DOOR_H * K),
+        user_nowaya=1, user_fx1=float(FF[0]), user_fy1=float(FF[1]), user_fx2=float(FF[2]), user_fy2=float(FF[3]),
+        user_fzm=float(FZM), user_fe=float(FE), user_fzs=float(FZS),
+        user_dpx=float(DPIT[0]), user_dpy=float(DPIT[1]))
 llx, lly, _ = turn.p(LEAF[0] + LEAF[1] * 32, 560, ajarmap.DOOR_H / 2)
 m.thing(llx, lly, LID_T, user_z=1)
 

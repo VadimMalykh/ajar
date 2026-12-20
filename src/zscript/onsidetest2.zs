@@ -7,6 +7,14 @@
 //   2  pictures (tools/smoke_SIDE2_2.cfg, a screenshot at 50 + 70 n; the automap ones toggled by the cfg): the tic
 //      before and after the move from one eye (pairs for tools/onside_compare.py), the walk's and the run's three frames,
 //      T from his standing eye, the rolled copies through their openings, the automaps
+//   (1 and 2 turn way A on for themselves, AjarSide.wayATest: in play U is an ordinary room since the lying frame)
+//   3  the lying frame (PLAN.md, "The side lab: the lying frame, in and back"): through the usual door nothing turns; into
+//      the hole from its south end and its west side, walking, running, at 30 degrees, eyes level, 20 up, 20 and 90
+//      down (eye, view and speed carried by P out of the standing frame in T's wall; lands unharmed, not stuck); the
+//      rim; runs across and along it (facts); back into the standing frame walking, running, running at a slant (what
+//      then happens, in numbers); BLUE's way to hall 2 afterwards
+//   4  its pictures (tools/smoke_SIDE2_4.cfg): U with the frame in its floor, at the rim, the pairs at the move in and
+//      back (tools/onside_compare.py), T just out of the frame four ways, into the standing frame, U after coming up
 // Hall A: the room door x 96..160 at y 288 (its mouth line 150), the room x 0..256, y 304..560; BLUE in the back frame
 // 102 (x 16..80); T at x 2048, y 0. Hall R: y -1400..-1272; the rolled copies' openings at x 704..812 (plain) and
 // 1024..1153.6 (stretched).
@@ -115,6 +123,7 @@ class OnSide2Test : EventHandler
 	void Put(PlayerPawn mo, Vector3 at, double a, double p = 0)
 	{
 		Free(mo);
+		s.rollLeft = 0;
 		mo.SetOrigin(at, false);
 		mo.angle = a; mo.pitch = p; mo.roll = 0;
 		mo.vel = (0, 0, 0);
@@ -436,6 +445,234 @@ class OnSide2Test : EventHandler
 		if (ViewAt(n + 15)) Done("side2Pictures");
 	}
 
+	// === MODE 3: the lying frame =====================================================================================
+	// T's points: x as in U (T is at user_dx), y and z T's own
+	Vector3 TP(double x, double y, double z) { return (t.user_dx + x, y, z); }
+	int insWas, fbWas;
+	bool seen;
+	double maxStep, minZ, maxEyeU;
+	Vector3 lastPos;
+	string Eye3(Vector3 e, double a, double p, double r) { return V3(e) .. String.Format(" a%.2f p%.2f r%.2f", a, p, r); }
+	bool InTFrame(Actor a)
+	{
+		return a.pos.x > t.user_fx1 + t.user_dx && a.pos.x < t.user_fx2 + t.user_dx && a.pos.y > t.FramePlaneT() && a.pos.y < t.user_oy + 1;
+	}
+	void DoorWalk(PlayerPawn mo)
+	{
+		if (At())
+		{
+			DoorOpen();
+			Approach(mo, 90, 0, 120);
+			movesWas = s.moves; insWas = s.frameIns;
+			Keys(WALKKEY);
+			lastPos = mo.pos; maxStep = 0; seen = false;
+		}
+		if (Seg(70))
+		{
+			DoorOpen();
+			maxStep = max(maxStep, (mo.pos.xy - lastPos.xy).Length());
+			lastPos = mo.pos;
+			if (!seen && mo.pos.y > 328)
+			{
+				seen = true;
+				Keys();
+				Check("doorTurnsNothing", s.moves == movesWas && s.frameIns == insWas && t.InU(mo.pos) && abs(mo.pos.z) < 0.01
+					&& abs(mo.roll) < 0.01 && abs(mo.pitch) < 0.01, String.Format("%d tics; ", tt) .. Where(mo));
+				Check("doorNoJump", maxStep <= 8.5, String.Format("the most he moved in a tic %.2f (walking: 8.33 at most)", maxStep));
+				mo.vel = (0, 0, 0);
+			}
+			if (tt == 69) Check("doorWalkedIn", seen, Where(mo));
+		}
+	}
+	void FrameIn(PlayerPawn mo, string name, Vector3 start, double a, double pitch, int key, int tap = 0)
+	{
+		if (At())
+		{
+			Put(mo, start, a, pitch);
+			insWas = s.frameIns; fbWas = s.frameBacks; seen = false; landTic = 0;
+			Keys(key);
+			caseTic = tic;
+		}
+		if (Seg(160))
+		{
+			if (tap && !seen) Keys(tt % tap == 0 && mo.pos.z > -0.5 ? key : 0);
+			if (!seen && s.frameIns == insWas + 1)
+			{
+				seen = true;
+				Keys();
+				Vector3 want = t.FrameT(s.preEye);
+				Info(String.Format("%s: moved %d tics after the start; before (U): eye ", name, tic - caseTic) .. Eye3(s.preEye, s.preAngle, s.prePitch, s.preRoll)
+					.. " speed " .. V3(s.preVel) .. "; after (T): eye " .. Eye3(s.postEye, s.postAngle, s.postPitch, s.postRoll) .. " speed " .. V3(s.postVel));
+				Check(name .. "Moved", InTFrame(mo), "in the standing frame's recess in T: " .. Where(mo));
+				Check(name .. "EyeKept", (s.postEye - want).Length() < 0.01, "eye " .. V3(s.postEye) .. ", P of it " .. V3(want));
+				Vector3 fu = AjarSide.SFwd(s.preAngle, s.prePitch), uu = AjarSide.SUp(s.preAngle, s.prePitch, s.preRoll);
+				Vector3 ft = AjarSide.SFwd(s.postAngle, s.postPitch), ut = AjarSide.SUp(s.postAngle, s.postPitch, s.postRoll);
+				double ef = (ft - t.BackD(fu)).Length(), eu = (ut - t.BackD(uu)).Length();
+				Check(name .. "ViewTurned", ef < 0.001 && eu < 0.001, String.Format("forward off by %.4f, up by %.4f", ef, eu));
+				Check(name .. "SpeedTurned", (s.postVel - t.BackV(s.preVel)).Length() < 0.01 && s.postVel.y > 1, "before " .. V3(s.preVel) .. ", after " .. V3(s.postVel));
+			}
+			if (seen && !landTic && mo.pos.z <= mo.floorz + 0.01 && mo.vel.z == 0)
+			{
+				landTic = level.maptime;
+				Check(name .. "Landed", landTic - s.frameInTic < 70, String.Format("%d tics after the move, on floorz %.2f: ", landTic - s.frameInTic, mo.floorz) .. Where(mo));
+				Check(name .. "NoHarm", mo.health == 100, Where(mo));
+			}
+			if (tt == 159)
+			{
+				Keys();
+				Check(name .. "Once", s.frameIns == insWas + 1 && s.frameBacks == fbWas && landTic > 0, String.Format("ins %d (were %d), backs %d (were %d), landed %d; ", s.frameIns, insWas, s.frameBacks, fbWas, landTic) .. Where(mo));
+				Check(name .. "Unrolled", abs(mo.roll) < 0.01, String.Format("roll %.2f", mo.roll));
+				Info(name .. " landed at " .. Where(mo));
+			}
+		}
+		if (At()) { mo.angle = 0; mo.pitch = 0; Keys(WALKKEY); landAt = mo.pos; }
+		if (Seg(12) && tt == 11)
+		{
+			Keys();
+			Check(name .. "NotStuck", (mo.pos.xy - landAt.xy).Length() > 8, "from " .. V3(landAt) .. " to " .. Where(mo));
+		}
+	}
+	void Rim(PlayerPawn mo)
+	{
+		if (At()) { Put(mo, (136, t.user_fy1 - 8, 0), 90, 30); insWas = s.frameIns; landAt = mo.pos; }
+		if (Seg(35) && tt == 34)
+			Check("rimHolds", s.frameIns == insWas && abs(mo.pos.z) < 0.01 && (mo.pos - landAt).Length() < 0.01,
+				"standing 8 short of the hole's south end (his box over it by 8): " .. Where(mo));
+	}
+	void Across(PlayerPawn mo, string name, Vector3 start, double a, int tics, int key = RUNKEY)
+	{
+		if (At()) { Put(mo, start, a); insWas = s.frameIns; minZ = 0; Keys(key); }
+		if (Seg(tics))
+		{
+			minZ = min(minZ, mo.pos.z);
+			if (s.frameIns != insWas) Keys();
+			if (tt == tics - 1)
+			{
+				Keys();
+				Info(String.Format("%s (a fact): %s; lowest feet %.2f; ", name, s.frameIns != insWas ? "dropped into the frame and was moved into T" :
+					minZ < -0.01 ? "dipped but was carried over" : "carried over without dropping", minZ) .. Where(mo));
+				Check(name .. "NoHarm", mo.health == 100, Where(mo));
+			}
+		}
+	}
+	void BackIn(PlayerPawn mo, string name, double x, double a, int key)
+	{
+		if (At())
+		{
+			Put(mo, TP(x, 60, 0), a);
+			fbWas = s.frameBacks; insWas = s.frameIns; seen = false; maxEyeU = -1e9;
+			Keys(key);
+			caseTic = tic;
+		}
+		if (Seg(220))
+		{
+			if (!seen && s.frameBacks == fbWas + 1)
+			{
+				seen = true;
+				Keys();
+				Vector3 want = t.FrameU(s.preEye);
+				Info(String.Format("%s: back %d tics after the start; before (T): eye ", name, tic - caseTic) .. Eye3(s.preEye, s.preAngle, s.prePitch, s.preRoll)
+					.. " speed " .. V3(s.preVel) .. "; after (U): eye " .. Eye3(s.postEye, s.postAngle, s.postPitch, s.postRoll) .. " speed " .. V3(s.postVel));
+				Check(name .. "InTheHole", t.InFrameU(mo.pos.xy) && mo.pos.z > mo.floorz - 0.01, Where(mo));
+				Check(name .. "EyeKept", (s.postEye - want).Length() < 0.01, "eye " .. V3(s.postEye) .. ", P's inverse of it " .. V3(want));
+				Vector3 fu = AjarSide.SFwd(s.preAngle, s.prePitch), uu = AjarSide.SUp(s.preAngle, s.prePitch, s.preRoll);
+				Vector3 ft = AjarSide.SFwd(s.postAngle, s.postPitch), ut = AjarSide.SUp(s.postAngle, s.postPitch, s.postRoll);
+				double ef = (ft - t.TurnD(fu)).Length(), eu = (ut - t.TurnD(uu)).Length();
+				Check(name .. "ViewTurned", ef < 0.001 && eu < 0.001, String.Format("forward off by %.4f, up by %.4f", ef, eu));
+				Check(name .. "SpeedTurned", (s.postVel - t.TurnV(s.preVel)).Length() < 0.01 && s.postVel.z > 0, "before " .. V3(s.preVel) .. ", after " .. V3(s.postVel));
+			}
+			if (seen && t.InU(mo.pos)) maxEyeU = max(maxEyeU, mo.player.viewz);
+			if (tt == 219)
+			{
+				Keys();
+				string at = t.InU(mo.pos) ? (t.InFrameU(mo.pos.xy) && mo.pos.z < -0.01 ? "in U's hole" : "on U's floor") : "in T";
+				Info(String.Format("%s (what happens): passes of the frame %d (back %d, in again %d); his eye at most %.2f over U's floor while in U (feet %.2f); he ends %s; ",
+					name, s.frameBacks - fbWas + s.frameIns - insWas, s.frameBacks - fbWas, s.frameIns - insWas, maxEyeU, maxEyeU - 41, at) .. Where(mo));
+				Check(name .. "Back", s.frameBacks >= fbWas + 1, Where(mo));
+				Check(name .. "NoHarm", mo.health == 100, Where(mo));
+				Check(name .. "NotInACopy", t.InU(mo.pos) || t.InT(mo.pos) || InTFrame(mo), Where(mo));
+			}
+		}
+		if (At()) { landAt = mo.pos; mo.angle = 0; mo.pitch = 0; Keys(WALKKEY); }
+		if (Seg(20) && tt == 19)
+		{
+			Keys();
+			Check(name .. "NotStuck", (mo.pos - landAt).Length() > 8, "from " .. V3(landAt) .. " to " .. Where(mo));
+		}
+	}
+	void Mode3(PlayerPawn mo)
+	{
+		DoorWalk(mo);
+		double ys = t.user_fy1;
+		FrameIn(mo, "southWalk", (136, ys - 40, 0), 90, 0, WALKKEY);
+		FrameIn(mo, "southRun", (136, ys - 60, 0), 90, 0, RUNKEY);
+		FrameIn(mo, "southEyesUp20", (136, ys - 40, 0), 90, -20, WALKKEY);
+		FrameIn(mo, "southEyesDown20", (136, ys - 40, 0), 90, 20, WALKKEY);
+		FrameIn(mo, "southEyesDown90", (136, ys - 40, 0), 90, 90, WALKKEY);
+		FrameIn(mo, "slant30", (70, 333, 0), 60, 0, WALKKEY);
+		// from the west side: walked or run straight across he is carried over (the facts below); stepped in (the key
+		// a tic in 6, as a player edges in) he drops
+		FrameIn(mo, "westStepIn", (98, 470, 0), 0, 0, WALKKEY, 6);
+		FrameIn(mo, "westStepInEyesDown20", (98, 470, 0), 0, 20, WALKKEY, 6);
+		FrameIn(mo, "westStepInEyesUp20", (98, 470, 0), 0, -20, WALKKEY, 6);
+		Rim(mo);
+		Across(mo, "walkAcrossThe64", (60, 470, 0), 0, 40, WALKKEY);
+		Across(mo, "runAcrossThe64", (60, 470, 0), 0, 25);
+		Across(mo, "runAt30", (60, 333, 0), 60, 30);
+		Across(mo, "runAlongThe153", (136, ys - 60, 0), 90, 40);
+		BackIn(mo, "backWalk", 136, 270, WALKKEY);
+		BackIn(mo, "backRun", 136, 270, RUNKEY);
+		BackIn(mo, "backRunSlant20", 150, 250, RUNKEY);
+		Back(mo, "afterBlueWay", 90);
+		if (At()) Done("side2Frame");
+	}
+
+	// === MODE 4: the lying frame's pictures ==========================================================================
+	void FramePair(PlayerPawn mo, int n, string what, Vector3 eye, double a, double p)
+	{
+		if (ViewAt(n)) { vn = n; View(mo, what .. ": the tic before (U, in the hole just over the move's plane)", eye, a, p); }
+		if (ViewAt(n + 1))
+		{
+			vn = n + 1;
+			s.FrameView(t, eye, (0, 0, 0), a, p, 0);
+			View(mo, what .. ": the tic of the move (T, out of the standing frame)", s.rEye, s.rView.x, s.rView.y, s.rView.z);
+			Pair("in: " .. what, n, n + 1);
+		}
+	}
+	void BackPair(PlayerPawn mo, int n, string what, Vector3 eye, double a, double p)
+	{
+		if (ViewAt(n)) { vn = n; View(mo, what .. ": the tic before (T, in the standing frame just short of its plane)", eye, a, p); }
+		if (ViewAt(n + 1))
+		{
+			vn = n + 1;
+			s.FrameBackView(t, eye, (0, 0, 0), a, p, 0);
+			View(mo, what .. ": the tic of the move (U, in the hole)", s.rEye, s.rView.x, s.rView.y, s.rView.z);
+			Pair("back: " .. what, n, n + 1);
+		}
+	}
+	void Mode4(PlayerPawn mo)
+	{
+		double zm = t.user_fzm + 0.01;
+		DoorOpen();     // the room's door open, as the copies have it
+		if (ViewAt(0)) { vn = 0; View(mo, "U from the usual door: the frame lying in its floor", (128, 306, 41), 90, 12); }
+		if (ViewAt(1)) { vn = 1; View(mo, "U: at the rim, its south end, looking down into it", (136, t.user_fy1 - 18, 41), 90, 60); }
+		if (ViewAt(2)) { vn = 2; View(mo, "U: at the rim, its west side, looking down into it", (84, 470, 41), 0, 55); }
+		if (ViewAt(3)) { vn = 3; View(mo, "U: from the south-east, the bed beside it", (200, 360, 41), 135, 40); }
+		FramePair(mo, 4, "eyes down, facing north", (136, 470, zm), 90, 90);
+		FramePair(mo, 6, "eyes level, facing north", (136, 470, zm), 90, 0);
+		FramePair(mo, 8, "from the west side, eyes down 60", (136, 467, zm), 0, 60);
+		FramePair(mo, 10, "facing north, eyes down 45, near the south end", (136, 430, zm), 90, 45);
+		Vector3 st = TP(136, 40, 41);
+		static const string dir[] = { "east", "out into the room (T's +y)", "west", "at the wall, the frame" };
+		for (int d = 0; d < 4; d++) if (ViewAt(12 + d)) { vn = 12 + d; View(mo, "T just out of the frame, looking " .. dir[d], st, 90 * d, -5); }
+		if (ViewAt(16)) { vn = 16; View(mo, "T: turned round, looking into the standing frame", TP(136, 110, 70), 270, 8); }
+		BackPair(mo, 17, "walking into the standing frame, eyes level", TP(136, t.FramePlaneT() + 0.01, 70), 270, 0);
+		BackPair(mo, 19, "into the standing frame, eyes down 30", TP(130, t.FramePlaneT() + 0.01, 90), 270, 30);
+		if (ViewAt(21)) { vn = 21; View(mo, "U after coming up: from the hole at his height, looking north", (136, 470, 8), 90, 0); }
+		if (ViewAt(22)) { vn = 22; View(mo, "U: the pit straight down from over the hole", (136, 467, 41), 90, 89); }
+		if (ViewAt(23)) Done("side2FramePictures");
+	}
+
 	override void WorldTick()
 	{
 		if (!Testing() || finished) return;
@@ -452,11 +689,14 @@ class OnSide2Test : EventHandler
 			mo.player.cheats |= CF_NOTARGET;
 			Check("turn", t && s, String.Format("turn %d side %d", t != null, s != null));
 			if (!t || !s) { Done("side2"); return; }
+			s.wayATest = mode == 1 || mode == 2;
 			Info("start " .. Where(mo));
 		}
 		cur = 2;
 		if (mode == 1) Mode1(mo);
 		else if (mode == 2) Mode2(mo);
+		else if (mode == 3) Mode3(mo);
+		else if (mode == 4) Mode4(mo);
 		if (holding) Apply(mo);
 		Drive(mo);
 		int o = level.maptime % 4;
