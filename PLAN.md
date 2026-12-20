@@ -68183,3 +68183,11 @@ him when he faces its wall, and the edge-on card of after/v08 was what he would 
   run's v08 the imp is far off; the case of the old v08 is the lean's views (v28: on the axis).
 - *To judge in play.* The head turning round as he steps past the axis (0.17 seconds for half a turn); the imp keeping
   46 off T's floor and ceiling (it used to come down to 27); in the walks' pictures the gun hides part of it.
+
+**The last round (2026-12-20, the session's; the package of `wt.sh pack` at 2200cb6, main's 6bd2792 merged in: the
+time labels' code and notes, MAP24's company).** `round.sh` on the packed package, every run with
+`+vid_preferbackend 2`: SIDE 1 67/0, 2 1/0, 3 25/0, 4 1/0 (4.4% / 8.3%), 5 11/0, 6 8/0 (the four pairs against U's
+upright imp 1.4 / 6.7 / 1.3 / 5.8%; the card's least drawn length 0.649); BLANK 1 21/0; SIDE2 1 67/0, 2 1/0;
+SIDEE 1 51/0, 2 1/0; no script error. The session's look (the before and after pairs from his landing spot and from
+the east, U's upright imp against the card, the sheet of the twenty eyes about the axis): feet at its wall and head
+into the room from every side, and on its axis an imp leaning, not a sliver. **Not played by Vadim.**
