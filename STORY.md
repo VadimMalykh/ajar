@@ -89,8 +89,14 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
    - So the effect (the animals) comes three years before its cause (the 15th), the same shape as the green
      door: the Institute's animals are the catastrophe's own, kept before it happened. The Institute does not
      know that. To it they are what lives "after", and Experiment 1 is the full-size door, to go and see.
-   - Later animals did not need the rig: they come "by the stones", Doom's own gates at the end of each run.
-     The house is never empty ("There is always another.").
+   - Later animals did not need the rig. The animal house keeps each kind in a run of its own: a long
+     yard, as a dog run, with a hatch to the pens (the pink demons' run, the knights', the barons', the big
+     one's; the keepers' rule 1 is "NEVER ENTER A RUN"). At the far end of each run lies a pad of Doom's
+     stone, and whenever a run has no animal left alive, a new one of its kind appears on that pad, as
+     Doom's creatures arrive anywhere. The intake board calls it "BY THE STONE". So the house is never
+     empty ("There is always another."): the leak in small, years before the experiment. How the stones
+     came into the runs is not said. (In the level it is also the rule that no animal can be lost for the
+     puzzle: `AjarStockGate`, `src/zscript/map23.zs`.)
    - On the 13th to the 15th the rig stands set the other way, 36 hours back: the calibration for Experiment
      1. That setting is what the player uses in MAP28.
    - Told, and never explained in words: the counter in the animal house, "SPECIMENS / CAME THROUGH RIG 2 /
