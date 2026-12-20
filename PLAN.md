@@ -1869,9 +1869,17 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   by him on 2026-12-20: "Mended imp was ok"**). **The way in, answered by him the same day: A** ("The room on its side:
   the way in, Vadim's question", at the end): the room is met upright first, by its usual door; a frame lies in its
   floor, and whoever drops through it comes out of that same frame standing in the turned room's wall, on his feet.
-  Built as a station in SIDE2 ("The side lab: the lying frame, in and back", at the end). **Waits for his word:** his
-  play of that station (`MAP=SIDE2 ./run.sh`); the rolled way (it stops him or drops him, "The
-  side lab, step 2", "What does not work": dropped, or the roll by the fall); then the choice of a map.
+  Built as a station in SIDE2 ("The side lab: the lying frame, in and back", at the end). **Played by him on 2026-12-20: "Yes, looks
+  interesting"**; the place: "good to have in map itself, not a secret. Some familiar place, so I understand more or
+  less what's happening". The rolled way: **dropped, his word ("ok, drop it", 2026-12-20)**. **The map, his word (2026-12-20):
+  "Yes, let's do map22"**; and "May we also build that in one of the Doom's room (map26)?" (looked into, not
+  answered in full). **The design, agreed by him the same day** ("The room on its side in MAP22: the design put
+  to him", at the end): room 106 THEN, not NOW; the way back by the same frame, the lab first (task `side-way-back`).
+  **The room of Doom's, his word (2026-12-20):** "for map26, yes if we could add Entriway with side-frame, would be
+  great. And it can be map start, so then we go to other maps as they are": **Entryway's first hall with the lying
+  frame as MAP26's start**, then MAP26 as it is (classic package only, as MAP26 is; the lying frame is to be carried
+  over to the Doom-room path, `tools/onside_slope.py`, SIDEE: a lab step first; measured in task `side-doom-rooms`).
+  The order: MAP22 first, then MAP26. **Waits for his word:** his play of the lab's way back.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Built 2026-12-20** ("You are the far side: MAP19's prologue, as built", at the end), on his "let's build as you
   picked and I'll see"; his play of it is owed (MAP19, below). Designed the same day: "You are the far side: the design, as put to Vadim", at the
@@ -67825,7 +67833,7 @@ SIDE 1 to 5 pass as before; MODE 5's four fight checks are still told OPEN (not 
 
 **What does not work / open.**
 - The rolled way stops or drops him (above): a way in by roll needs a remedy (a lower sill, a taller frame) or
-  stays out; Vadim's word.
+  stays out; Vadim's word. (**Dropped by him on 2026-12-20: "ok, drop it".**)
 - SIDEE has no way back (a frame in its floor was not asked: the guest room has one).
 - Monsters keep no old down beyond the placed imp (its fight OPEN, as in step 1).
 
@@ -68412,6 +68420,160 @@ lodge in the lobby stays the secret it is, with no porter in it.
 
 **Waits for his word:** yes or no to the prologue as designed, and the three picks. On his yes: the build in the
 task `far-side-design` (it holds the model), a worker on Opus.
+
+## The room on its side: after his play of the lying frame, the place (2026-12-20; Claude on Fable; the map not chosen)
+
+**His play of SIDE2's lying frame:** "Yes, looks interesting". Before it, in the turned room, he asked what the frame
+on the floor was when BLUE "is on the wall": in T the lying frame stands in the wall and BLUE, the lab's way out, lies
+in the floor, so the two frames change places. Told to him; offered: BLUE on another wall or none. **For the map: the
+turned room's way out is not a second frame on the wall that becomes the floor**, or it is told apart at a glance.
+
+**The mended imp:** "Mended imp was ok".
+
+**The rolled way** (step 2's hall R: the room tipped sideways, entered by a standing doorway): he did not understand
+the question. Explained, with the session's advice: dropped. His rule (a standing door never turns anything; whoever
+goes through a frame comes out standing in it) leaves it no place, and which wall becomes the floor is which end of
+the lying frame is its foot. **His answer: "ok, drop it".** The two rolled rooms stay in the lab as they are.
+
+**The place, his word:** "I guess it's good to have in map itself, not a secret. Some familiar place, so I understand
+more or less what's happening." So: a map of the main line, a room he knows when it turns.
+
+**The candidates** (a reader's list of rooms met early and built again; put to him, not answered):
+1. **MAP22, the hotel NOW: a guest room that MAP10 shows nailed up** (the session's pick). MAP02's guest rooms
+   (`map_hinges2.guest`, the lab's room) come back in MAP10 (the old bus's door 1; 101 to 104 walked into, 105 and 106
+   nailed up), in MAP22 THEN (105 and 106 shut faces) and in MAP30 AFTER (nests). MAP22 owes "the hotel and the station
+   NOW (doors 1 and 5 stay stone)" (Owed, MAP22, C). The room with the frame in its floor is 105 or 106 of that hotel
+   NOW: he knows the room from three maps, nobody has seen inside it NOW (so "the same place identical across maps"
+   holds against MAP10), and the nailed door gets its reason. Cost: the hotel NOW of MAP22 is built first, as owed.
+2. **MAP10, a guest room of the hotel** (101 to 104): the first return, a third of the way through the game. MAP10
+   owes nothing; a finished map changes, and MAP22's and MAP30's hotels after it must show the frame or its trace.
+3. **The theatre's dressing room or the star's room** (MAP03; again in MAP10, MAP22 both times, MAP25 THEN, MAP30):
+   256 by 256, as the guest room; the lab has not turned it.
+4. **Entryway's first room** (his first wish, a room of Doom's; the lab's SIDEE turned its hall in the classic
+   package): known to every player of Doom; how MAP25 holds it was not looked at for this.
+Against: MAP02 and MAP03 themselves (no sector of an early map moves); MAP30's hotel (nests, Doom's walls west of the
+break, the end's fights); night rooms; MAP28's theatre rooms (locked), MAP21's cloakroom (sealed).
+
+**Next, on his word:** the map; then the design of that place to him (the room upright, the frame, what he finds in
+the turned room, the way out) before anything is built.
+
+## The room on its side in MAP22: the design put to him (2026-12-20; Claude on Fable; not answered, nothing built)
+
+**His word:** "Yes, let's do map22" (to the candidates above, the first: the hotel NOW, a guest room nailed up in
+MAP10). Then: "May we also build that in one of the Doom's room (map26)?" (a second place; a reader looks at MAP26's
+rooms of id's; the session's thought: MAP22 first and simple, the Doom room second, as "a new thing met simply first").
+
+**A fault in the candidate as put to him, told to him.** "Nobody has seen inside them NOW" was wrong: MAP02 is NOW,
+and 105 and 106 are rooms of MAP02 that he opens there (106: key 1, BLUE leaning at its back wall with a demon; 105,
+the suite: key 4, key 3 in its bath; `tools/map_hinges2.py` 163..168, 278..285). MAP10's boards are a side effect of
+`ajarmap.excerpt(nailed=True)` over doors it leaves behind; no note gives them a reason. So a frame in 106's floor NOW
+stands against what MAP02 showed, and a way into the nailed room NOW needs twin frames in it that MAP02's room has
+not either. MAP22's NOW is MAP10's night (PLAN "MAP22: the first version, as decided").
+
+**The design put to him: THEN, not NOW.**
+- **The room: 106 of the hotel THEN** (MAP22's hotel THEN is `ajarmap.excerpt` of MAP02's ground floor at
+  (-6400, 12288), `tools/map_dayreturn.py` 780..807, at peace, 105 and 106 shut faces). 106 is the lab's room nearly
+  as it is: 256 by 256, no windows, south of the hall, its door in the hall's wall. THEN its door opens as any room's
+  (nothing is nailed and nothing locked THEN); the room forty years new, bed, table, lamp. Optional: no key, no
+  door of the puzzle is in it.
+- **The frame** lies in the carpet before the back wall, on the line from the door. He drops through it and stands
+  in the room on its side: the bed and the lamp out of the wall, his own door overhead, the bath's door on its side.
+- **What it is for:** a thing seen in the upright room high on the back wall, out of reach; in the turned room it
+  lies at his feet. Which thing: not chosen (MAP22's supplies: three megaspheres' worth of optional places already).
+- **The way back: the same frame.** No second frame. He walks back into the frame standing in the wall and comes up
+  out of the floor of the upright room, set on the carpet beside the hole. **Not what the lab does today** (he rises
+  in the hole and falls back in: "What the move back does"): the hole is moved 48 from the back wall (the strip he
+  lands on; in T the sill 40 up, a low body on the back wall as the step) and the move back sets him on that strip.
+  **A lab's mend first**, in SIDE2, for his play, before MAP22 is touched ("engine limit is tried, not thought").
+  If it does not hold: a hung door in the back wall (the lab's BLUE), told apart from the bare frame at a glance.
+- **Forty years on** the room is MAP02's and MAP10's, untouched: the floor whole, the one room of the hotel with no
+  windows and with blue torches, BLUE leaning at the back wall where the frame's end was; in MAP10 boarded up. The
+  frame is gone by then and nothing says who took it: the open point, his to judge.
+- **After the turn** (THEN's places get their company by ambush): the room is left quiet, or one imp on its wall
+  (the lab's AjarSideImp): his word.
+- **Not in it:** the hotel NOW behind the old bus's door 1 (Owed, MAP22, C) stays owed by itself; the room needs
+  none of it. `tools/puzzle22.py`: a region with no door action in it (to be checked by the worker's model run).
+
+**His answers (2026-12-20):** THEN: "ok". The way back by the same frame: "Way back - ok". The frame gone forty years
+on with nothing said: "Yes, it's ok". After the turn he asked whether MAP22 has monsters THEN at all (it has: at peace
+until the turn, then each THEN place gets its company by ambush, the hotel about 15 with key 1's baron in the lobby);
+the session's choice until he says otherwise: **the room is left quiet** (the first meeting simple; the imp on its
+wall is kept for the room of Doom's). **Next:** the lab's mend of the way back in SIDE2 (task `side-way-back`, a
+worker on Opus: the hole 28 from the back wall, the sill in T 23.3, the move back ends with him set on the strip
+before the back wall, facing it; BLUE moved off the frame's line; a thing high on the back wall that lies at his feet
+in T), his play of it, then MAP22's room 106 THEN.
+
+**Next, on his word:** THEN or NOW; the way back; then the lab's mend (a worker on Opus), his play, and MAP22.
+
+## Doom's rooms for the room on its side: the candidates measured (task side-doom-rooms, 2026-12-20; a worker on Opus for Claude on Fable)
+
+Measured from his doom2.wad by a read-only script on `classic.Wad`/`read_map` (and `map_anydoor.level()` for the void),
+sector numbers id's, coordinates the map's own unless "level". The hole searched axis-aligned, 64 by 160 (154 rounded
+up), all of it and the strip to the wall on the room's floor, no solid thing in it; slanting walls take none.
+Turned copy: back wall's length by height x 1.2 in plan, depth / 1.2 high. Nothing designed, no generator changed.
+
+**Entryway's first hall** (Doom II MAP01; the room chosen: MAP26's new start, Vadim's word after the measuring began)
+- Sectors: the hall 0 (floor 8), the chevron stair 2..6 (16, 24, 32, 40, 48; its V's tip at (-64, 960), its top
+  against the north wall), the start ledge 7 (x -192..64, y 704..832, floor 56); ceiling 264 over all (256 above the
+  hall). Outline x -384..256, y 832..1280 (ledge to 704): eight sides, slanting all but north (y 1280, lines 16..25)
+  and two 64-long stubs south (lines 14, 15 at y 832); two pillars 64 square at x -256..-192 and 64..128, y 960..1024.
+- Openings: north, line 21 (x -128..0), 128 wide, the stair's top (48) onto the green corridor 52 (floor 56, ceiling
+  128: 72 high, x -128..512, y 1280..1664; its far end line 302, x 320..384 at y 1664, 64 wide). South, the ledge's
+  face (line 8, x -192..64, 256 long, a step of 48: down only). On the ledge: line 354 (-128,704)-(-192,768),
+  diagonal, 91 long, to the low passage 9 (56..136: 80 high) and on to 10 and the yard 11 (sky); line 1 (x -128..-64
+  at y 704) behind the start: PIECE's and MAP25's seam. Things: id's start (-96,784) facing north, zombiemen 6
+  (-112,1136) and 7 (-16,1216), a clip at (-304,1248) and an armour bonus at (176,1248), in the two pockets below.
+- Hole places on the hall's floor (8): **back wall north (y 1280), two pockets beside the stair**, x -320..-256 and
+  x 128..192, far end 16 to 48 from the wall (the slanting side and the stair's flank leave nothing wider); **back wall
+  south toward the ledge's face** (a 48 step, not a wall), between the pillars, its side x -192 to 0, gap 16..48. None
+  toward east or west. On the ledge (56) a hole only east-west (y 768..832, toward x 64 or -192): the start is there.
+- Turned, back wall north (what SIDEE turns: `tools/map_sidee.py:23..26`, U's north wall T's floor, T at x + 2048;
+  PLAN "The side lab, step 2", part 2: way A only, the fall 480 onto line 21, no frame in its floor, no way back):
+  plan 640 by 307, high 373 to the south stubs, 480 to the ledge's back (U_BOX 576 deep). Line 21 lies in T's floor
+  (128 by 86); the ledge's way west (its run across the depth 64) 53 high: not passed; line 1 in T's ceiling. No
+  opening in a side wall stays passable; the room's only openings are in floor and ceiling.
+- Turned, back wall south (the ledge's face): plan 640 by 307, high 373; the ledge behind the face lies under T's floor
+  (a trench 256 by 107 deep); line 21 in T's ceiling. Not clean: the north wall is the one back wall that is a wall.
+
+**How MAP25 sews it in.** `classic.entryway_open` (tools/classic.py:1251..1260): Piece "MAP01" at its own coordinates
+(E_DX, E_DY = 0, 0: line 1063), trimmed to ENTRY25_KEEP (1187; PIECE keeps PIECE_KEEP, 1140: 0, 2..7, 9, 10, 11,
+52), the closet's imp moved into passage 9, `seam(1, map_piece.SEAM[::-1])` (line 1, the ledge's south wall, onto the
+throat), `seam(302, SEAM25)` (1169: the green corridor's end, x 320..384 at y 1664, onto the passage's neck) and the
+ledge a lift (LEDGE25, 1174: line 8, tag 7), since the hall has no way up to it.
+
+**MAP26's start as it is.** Underhalls (MAP02) piece 3 at A_D (624, -400) (`map_anydoor.py:48`), start=True: id's
+start (1104,1984) facing south in room 7, x 832..1280, y 1912..2040 (level 1456..1904, 1512..1640), floor 0,
+ceiling 72, 448 by 128; out south by the steps 8, 9, 10 to the water hall 11; GREEN leans by frame 101 in 11's
+north-west wall (A_FRAME, line 153, x 656..784); the red card further in; Ajar's J1 leaves 11's north-east wall
+(A_J1, x 1312..1472) behind the red door. He comes with empty hands (`puzzle26.py:202`: START at A, every door at
+home, no key, no flag; KEYS red at A); the start sits in region A, and a way on foot from a new room into A, with no key
+or door, adds a place before A and changes no move of the model. mapinfo's music is Underhalls' ("where the level
+starts").
+- Room 7's free walls (level, a 16 raster of every piece's sectors and the own map): **north** (line 0, 448 long,
+  y 1640): void 152 deep to the cyberdemon's room K (y 1792), more to the north-west; **west** (line 6, x 1456, 128
+  long): void only 32 deep at y 1512..1568 (frame 101's recess, x 1280..1408, reaches y 1568), clear westward at
+  y 1576..1640 (64 wide); **east** (x 1904): 32 to J1. 72 high: a 64-wide way fits, a 128-high doorway does not.
+- Entryway's own way out of the hall, the green corridor 52 (72 high, as room 7) to line 302 (64 wide), is the join
+  MAP25 uses; passage 9 from the ledge (80 high) goes to the yard, the other.
+- Void: no piece of MAP26 lies west of level x 832 (MAP08's west edge; MAP02's is 1072): Entryway at its own
+  coordinates (x -1144..512 with the yard, y 192..1664) is free, its line 302 at (320..384, 1664) about 1100 west of
+  room 7's west wall at nearly its height (y 1576..1640 free between). SIDEE's T at x + 2048 (1664..2304, y 0..320)
+  falls on Underhalls; T west of x 832, e.g. at x - 2048, is free. The hole's pit is under the hole, in U's plan.
+
+**MAP26's own rooms (the record, before the choice)**, size, heights, back wall that takes the hole, turned:
+- Circle of Death's exit room 118: 216 by 192, -232..-104 (128), right-angled; west 128 wide to the corridor 120
+  (64 high), the third doorway's near end (153) in the east wall at id's switch (line 827). Back wall north: 216 by
+  154, 160 high, the west opening 107 high (passable). Small, at the end of a long way.
+- Circle's room 36 (frame 108): an L 128 wide (x -512..-384, y 864..1408; arm to x -216 at y 1280..1408, id's blue
+  door 430 there), 136..264, its south end slanting onto a stair. A corridor, not a room.
+- Tricks and Traps' pit 22: 512 square, -56..136, its west side open (a ledge 64 up), two 64 by 64 passages east, the
+  first doorway in its south wall; 25 imps. Back wall north: 512 by 230, 427 high; the passages 53 high.
+- Tricks and Traps' room behind E (18): 304 by 320, slanting corner, the lion's cage block in it. NW room 90 (768 by
+  640), NE hall 65, K 47 (576 by 448, slanting) and the corridor 23 (624 by 776): too big or slanting.
+- The Citadel's house north of the start: 183 (272 by 240, 16..176, doors 128 wide north and south), wings 181 (184
+  by 368) and 235 (176 by 368, 48..176, 64-wide windows): holes toward any wall of 235 and 183's east and west.
+- Underhalls' start room 7: 72 high (turned: 128 by 86, 373 high). The Crusher: besides the hall only the crusher's
+  box 115 (open on two sides) and the nook 124 (80 high). Dead Simple: the arena, 1088 square, sky, 120 high.
 
 **His answer**, Vadim, 2026-12-20: "Ok, it's difficult to get in text format. let's build as you picked and I'll see".
 So built as designed; the three picks stand as the session's until he has played it ("You are the far side: MAP19's
