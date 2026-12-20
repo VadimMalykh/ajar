@@ -1608,7 +1608,6 @@ map SIDE "Ajar: the side lab"
 	nojump
 	nocrouch
 	evenlighting
-	PixelRatio = 1.0                                   // (Doom's 1.2 stretches the world's height only: a wall turned to a floor would change its shape)
 	sky1 = "SKY1", 0
 	music = ""
 	EventHandlers = "OnSideTest", "AjarSide"          // (the tests first: a press they make is seen by the move's hands in the same tic)

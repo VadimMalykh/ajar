@@ -11,33 +11,6 @@
 // Box A: oy 0, far side x 64..128 (201, RED hung in hall 1's frame 101), north frame 102 at x 160..224 (BLUE, its far
 // side 202 in hall 2); T at x 1024. Box B: oy 3072, both at x 96..160, frames 103 (GREEN), 104 (YELLOW, far side 204).
 
-class SideTestImp : DoomImp
-{
-	// An imp that keeps T's down: it stands on the wall that was U's floor (y = wallY + radius), floats along it
-	double wallY;
-	bool onWall;        // (box A's wall is at y 0)
-	Default
-	{
-		+NOGRAVITY +FLOAT +DONTFALL +ROLLSPRITE +ROLLCENTER
-		Radius 20;
-		Height 56;
-	}
-	override void Tick()
-	{
-		Super.Tick();
-		if (onWall && !bCorpse) { SetOrigin((pos.x, wallY + radius, pos.z), true); vel.y = 0; }
-		if (onWall) roll = 90;
-	}
-}
-
-class SideTestStim : Stimpack
-{
-	Default
-	{
-		+NOGRAVITY +ROLLSPRITE +ROLLCENTER
-	}
-}
-
 class OnSideTest : EventHandler
 {
 	const WALKKEY = 0x1900;
@@ -187,9 +160,10 @@ class OnSideTest : EventHandler
 				Check(name .. "Moved", t.InT(mo.pos), Where(mo) .. "; before: eye " .. V3(s.preEye) .. String.Format(" a%.1f p%.1f", s.preAngle, s.prePitch));
 				Check(name .. "EyeKept", (s.postEye - want).Length() < 0.01, "eye " .. V3(s.postEye) .. ", the turned " .. V3(want)
 					.. "; a tic later " .. V3((mo.pos.x, mo.pos.y, mo.player.viewz)));
-				Vector3 fu = AjarSide.Fwd(s.preAngle, s.prePitch), uu = AjarSide.UpOf(s.preAngle, s.prePitch, s.preRoll);
-				Vector3 ft = AjarSide.Fwd(s.postAngle, s.postPitch), ut = AjarSide.UpOf(s.postAngle, s.postPitch, s.postRoll);
-				double ef = (ft - t.TurnV(fu)).Length(), eu = (ut - t.TurnV(uu)).Length();
+				// (the view's frame as the engine draws it, in the stretched space: turned rigidly there)
+				Vector3 fu = AjarSide.SFwd(s.preAngle, s.prePitch), uu = AjarSide.SUp(s.preAngle, s.prePitch, s.preRoll);
+				Vector3 ft = AjarSide.SFwd(s.postAngle, s.postPitch), ut = AjarSide.SUp(s.postAngle, s.postPitch, s.postRoll);
+				double ef = (ft - t.TurnD(fu)).Length(), eu = (ut - t.TurnD(uu)).Length();
 				Check(name .. "ViewTurned", ef < 0.001 && eu < 0.001, String.Format("after a%.1f p%.1f r%.1f; forward off by %.4f, up by %.4f", s.postAngle, s.postPitch, s.postRoll, ef, eu));
 				Check(name .. "SpeedTurned", (s.postVel - t.TurnV(s.preVel)).Length() < 0.01 && s.postVel.z < -1,
 					"before " .. V3(s.preVel) .. ", after " .. V3(s.postVel));
@@ -349,7 +323,9 @@ class OnSideTest : EventHandler
 
 	// === MODE 3: the way back and the hands =========================================================================
 	AjarDoor blue;
-	Vector3 TFloor(AjarSideTurn t, double x, double yt) { return (t.user_dx + x, t.user_oy + yt, 0); }
+	// a point of T's floor: x along the box, yt U's height (T's y is U's height times k)
+	Vector3 TFloor(AjarSideTurn t, double x, double yt) { return (t.user_dx + x, TY(t, yt), 0); }
+	double TY(AjarSideTurn t, double yt) { return t.user_oy + t.K() * yt; }
 	void StandT(PlayerPawn mo, AjarSideTurn t, double x, double yt, double a, double p, double z = 0)
 	{
 		Free(mo);
@@ -407,7 +383,8 @@ class OnSideTest : EventHandler
 					Check(name .. "UprightAtOnce", abs(mo.roll) < 0.01 && abs(mo.pitch) < 0.5 && abs(Actor.DeltaAngle(mo.angle, 90)) < 0.5, Where(mo));
 				else
 					Info(name .. ": out rolled, " .. Where(mo));
-				Check(name .. "WalksOutAtItsFallingSpeed", abs(mo.vel.y + s.preVel.z) < 0.01 && mo.vel.y > 4, "speed " .. V3(mo.vel) .. " from " .. V3(s.preVel));
+				// (the speed turned as the copy is: S^-1 R S, the fall's speed times k as a walk)
+				Check(name .. "WalksOutAtItsFallingSpeed", abs(mo.vel.y + ta.K() * s.preVel.z) < 0.01 && mo.vel.y > 4, "speed " .. V3(mo.vel) .. " from " .. V3(s.preVel));
 			}
 			if (tt == 99)
 			{
@@ -471,8 +448,8 @@ class OnSideTest : EventHandler
 		if (At()) { StandT(mo, ta, ta.user_nx - 20, 48, 0, 0); LookAt(mo, ta, ta.user_nx + 32, 48); s.hold = true; Press(mo); }
 		if (Seg(5) && tt == 4) { Check("engineTraceDoesNot", !s.FrameOf(ta).door && h.carried, State(ta)); s.hold = false; }
 		// standing on the shut frame, hang the door at his feet: the hole opens under him, he falls through and out
-		if (At()) { StandT(mo, ta, ta.user_nx + 32, 48, 90, 0, -16); backsWas = s.backs; }
-		if (At()) { Check("standsOnTheShutFrame", abs(mo.pos.z + 16) < 0.01, Where(mo) .. "; " .. State(ta)); LookAt(mo, ta, ta.user_nx + 32, 60); Press(mo); }
+		if (At()) { StandT(mo, ta, ta.user_nx + 32, 48, 90, 0, ta.user_holeclosedz); backsWas = s.backs; }
+		if (At()) { Check("standsOnTheShutFrame", abs(mo.pos.z - ta.user_holeclosedz) < 0.01, Where(mo) .. "; " .. State(ta)); LookAt(mo, ta, ta.user_nx + 32, 60); Press(mo); }
 		if (Seg(60))
 		{
 			if (tt == 59)
@@ -506,7 +483,7 @@ class OnSideTest : EventHandler
 		{
 			int n = 2 * k;
 			double a = k ? 60 : 90, p = k ? 75 : 90;
-			Vector3 eye = (hx, ta.user_oy + 48, -15.9);
+			Vector3 eye = (hx, TY(ta, 48), ta.PortalZ() + 0.1);
 			if (ViewAt(n)) { vn = n; View(mo, k ? "back, eyes down at a slant: in T" : "back, eyes down: in T", eye, a, p); }
 			if (ViewAt(n + 1))
 			{
@@ -515,26 +492,26 @@ class OnSideTest : EventHandler
 				Pair(k ? "backSlant" : "back", n, n + 1);
 			}
 		}
-		Vector3 land = (ta.user_dx + ta.user_sx + 32, ta.user_oy + 41, 41);
+		Vector3 land = (ta.user_dx + ta.user_sx + 32, TY(ta, 41), 41);
 		if (ViewAt(4)) { vn = 4; View(mo, "T from his standing eye where he lands, up the room", land, 90, -40); }
-		if (ViewAt(5)) { vn = 5; View(mo, "T: the look up into the ceiling's frame, from under it", (ta.user_dx + ta.user_sx + 32, ta.user_oy + 48, 41), 90, -90); }
-		if (ViewAt(6)) { vn = 6; View(mo, "T: the look down into the floor's frame (open), from beside it", (hx - 70, ta.user_oy + 48, 41), 0, 50); }
-		if (ViewAt(7)) { vn = 7; View(mo, "T: the lid and the hole from the east", (hx + 90, ta.user_oy + 60, 41), 180, 35); }
-		if (ViewAt(8)) { vn = 8; View(mo, "T: along the room (x), the rib, the walls", (ta.user_dx + 240, ta.user_oy + 64, 41), 180, -20); }
+		if (ViewAt(5)) { vn = 5; View(mo, "T: the look up into the ceiling's frame, from under it", (ta.user_dx + ta.user_sx + 32, TY(ta, 48), 41), 90, -90); }
+		if (ViewAt(6)) { vn = 6; View(mo, "T: the look down into the floor's frame (open), from beside it", (hx - 70, TY(ta, 48), 41), 0, 50); }
+		if (ViewAt(7)) { vn = 7; View(mo, "T: the lid and the hole from the east", (hx + 90, TY(ta, 60), 41), 180, 35); }
+		if (ViewAt(8)) { vn = 8; View(mo, "T: along the room (x), the rib, the walls", (ta.user_dx + 240, TY(ta, 64), 41), 180, -20); }
 		if (ViewAt(9))
 		{
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
 			let fr = s.FrameOf(ta);
 			if (fr.door) { h.carried = null; h.UseFrame(fr, mo); s.Sync(ta); }
-			vn = 9; View(mo, "T: the floor's frame shut (the door taken), from beside it", (hx - 70, ta.user_oy + 48, 41), 0, 50);
+			vn = 9; View(mo, "T: the floor's frame shut (the door taken), from beside it", (hx - 70, TY(ta, 48), 41), 0, 50);
 		}
 		if (ViewAt(10)) { vn = 10; View(mo, "hall 1, U through its door: the north frame shut", (ta.user_sx + 32, ta.user_oy - 560, 41), 90, 0); }
 		if (ViewAt(11)) Done("sidePictures2");
 	}
 
 	// === MODE 5: things =============================================================================================
-	SideTestImp imp;
-	SideTestStim stim;
+	AjarSideImp imp;
+	AjarSideStim stim;
 	Actor ustim, uimp;
 	void Lamps(PlayerPawn mo, int look)
 	{
@@ -558,28 +535,28 @@ class OnSideTest : EventHandler
 		{
 			if (ViewAt(3 * k)) Lamps(mo, k);
 			TurnPair(mo, ta, 3 * k, String.Format("lamp look %d", k), cr, 90, 0);
-			if (ViewAt(3 * k + 2)) { vn = 3 * k + 2; View(mo, String.Format("lamp look %d from his standing eye", k), (ta.user_dx + 120, ta.user_oy + 41, 160), 45, -35); }
+			if (ViewAt(3 * k + 2)) { vn = 3 * k + 2; View(mo, String.Format("lamp look %d from his standing eye", k), (ta.user_dx + 120, TY(ta, 41), 160), 45, -35); }
 		}
 		// box B's lamp, a body
 		Vector3 crB = (tb.user_sx + 32, tb.user_oy - 10, 41);
 		TurnPair(mo, tb, 9, "lamp body (box B)", crB, 75, -10);
-		if (ViewAt(11)) { vn = 11; View(mo, "lamp body from his standing eye (box B)", (tb.user_dx + 120, tb.user_oy + 41, 160), 45, -35); }
+		if (ViewAt(11)) { vn = 11; View(mo, "lamp body from his standing eye (box B)", (tb.user_dx + 120, TY(tb, 41), 160), 45, -35); }
 		// the pickup: on U's floor near the north wall; in T on the wall that was the floor
 		if (ViewAt(12))
 		{
 			Lamps(mo, AjarSide.LAMP_LOOK);
 			ustim = Actor.Spawn("Stimpack", (96, ta.user_oy + 340, 0));
 			Vector3 tp = ta.Turned((96, ta.user_oy + 340, 0));
-			stim = SideTestStim(Actor.Spawn("SideTestStim", (tp.x, tp.y + 10, tp.z - 8)));
+			stim = AjarSideStim(Actor.Spawn("AjarSideStim", (tp.x, tp.y + 10, tp.z - 8)));
 			stim.roll = 90;
 		}
 		TurnPair(mo, ta, 12, "pickup", cr, 75, 15);
-		if (ViewAt(14)) { vn = 14; View(mo, "pickup on the wall from his standing eye", (ta.user_dx + 150, ta.user_oy + 60, 41), 210, 10); }
+		if (ViewAt(14)) { vn = 14; View(mo, "pickup on the wall from his standing eye", (ta.user_dx + 150, TY(ta, 60), 41), 210, 10); }
 		if (ViewAt(15))
 		{
 			Free(mo);
 			mo.A_SetHealth(50);
-			mo.SetOrigin((ta.user_dx + 160, ta.user_oy + 24, 0), false);
+			mo.SetOrigin((ta.user_dx + 160, TY(ta, 24), 0), false);
 			mo.angle = 180; mo.pitch = 0;
 			Keys(WALKKEY);
 		}
@@ -593,7 +570,7 @@ class OnSideTest : EventHandler
 		if (ViewAt(16))
 		{
 			Vector3 ip = ta.Turned((200, ta.user_oy + 300, 0));
-			imp = SideTestImp(Actor.Spawn("SideTestImp", (ip.x, ip.y + 20, ip.z - 28)));
+			imp = AjarSideImp(Actor.Spawn("AjarSideImp", (ip.x, ip.y + 20, ip.z - 28)));
 			imp.wallY = ta.user_oy;
 			imp.onWall = true;
 			imp.angle = 180;
@@ -613,7 +590,7 @@ class OnSideTest : EventHandler
 		{
 			Free(mo);
 			if (uimp) uimp.Destroy();
-			mo.SetOrigin((ta.user_dx + 120, ta.user_oy + 64, 0), false);
+			mo.SetOrigin((ta.user_dx + 120, TY(ta, 64), 0), false);
 			mo.angle = 0; mo.pitch = 0;
 			mo.A_SetHealth(100);
 			mo.player.cheats |= CF_GODMODE;
@@ -668,7 +645,17 @@ class OnSideTest : EventHandler
 			vn = 24;
 			View(mo, "the imp dead on its wall, from the east", (ta.user_dx + 300, ta.user_oy + 30, impWas.z + 28), 180, 0);
 		}
-		if (tic == 20 + 70 * 25) Done("sideThings");
+		// box B's T as played: the imp and the stimpack the map puts there (AjarSide.PlaceThings)
+		if (ViewAt(25))
+		{
+			Free(mo);
+			Info("box B as played: imp " .. (s.imp ? Where(s.imp) : "none") .. ", stimpack " .. (s.stim ? Where(s.stim) : "none"));
+			Check("boxBImpPlaced", s.imp && tb.InT(s.imp.pos) && abs(s.imp.pos.y - (tb.user_oy + s.imp.radius)) < 0.5 && s.imp.health > 0, s.imp ? Where(s.imp) : "none");
+			Check("boxBStimPlaced", s.stim && tb.InT(s.stim.pos), s.stim ? Where(s.stim) : "none");
+			vn = 25; View(mo, "box B as played: the imp and the stimpack on the wall, from where he lands", (tb.user_dx + tb.user_sx + 32, TY(tb, 80), 41), 330, -25);
+		}
+		if (ViewAt(26)) { vn = 26; View(mo, "box B as played: the wall with the imp and the stimpack, from the west", (tb.user_dx + 40, TY(tb, 110), 90), 345, -10); }
+		if (tic == 20 + 70 * 27) Done("sideThings");
 	}
 
 	// --- the tic --------------------------------------------------------------------------------------------------
