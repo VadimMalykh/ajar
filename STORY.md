@@ -181,7 +181,7 @@ one BEFORE and leaves the other in the depot) is shown and stays.
 
 - **Monsters THEN, the rule** (decided 2026-12-20): THEN has no monsters but the Institute's kept animals
   (point 6) and those that come once a door has joined the times, as MAP21's do. MAP24's first company in
-  the hall, which stood there from the start, comes that way too.
+  the hall still stands there from the start: it is to come that way too (owed, `PLAN.md`).
 - Why the 15th stands still while the forty-year door hangs in the big machine (MAP28): unsaid on purpose;
   it is a rule of the puzzle and the level teaches it by play.
 - **Which time am I in:** nothing on screen names the time, and no time door says which way it leads, but

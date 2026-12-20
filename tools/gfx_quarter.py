@@ -6,8 +6,10 @@ ceiling of 160 and its walls are hung from it (a wall's row r stands 160 - r ove
 
 Each name ends in the day it shows: 5 the 15th (the rig wired, its housing shut, a lamp lit), 3 the 13th (the housing
 open, its cables coiled, no lamp).
-  AJ28PLn 64x64   over the rig's frame (the mouth's upper, z 96..160): the housing's top, its plate RIG 2. / REACH: /
-                  36 HOURS. (the plate the same on both days; 36 since MAP28's outline: 2026-12-07)
+  AJ28PLn 64x64   over the rig's frame (the mouth's upper, z 96..160): the housing's top, its plate (the same on both
+                  days; 36 since MAP28's outline: 2026-12-07). Since 2026-12-20 THE CLOCK DEPARTMENT / RIG 2 / BENCH
+                  MACHINE, QUARTER SCALE / REACH AS SET: 36 HOURS BACK, drawn at twice the size (patch AJ28PLnH,
+                  make_plates); until then RIG 2. / REACH: / 36 HOURS.
   AJ28HNn, AJ28HSn 32x256  the housing's sides, north and south of the frame, z 0..124
   AJ28TRn 64x256  the rig's two trays, IN over OUT, each with its label: the 15th the IN tray holds that morning's
                   paper (dated 15TH), the OUT tray is empty; the 13th the IN tray is empty and the OUT tray holds a
@@ -87,8 +89,13 @@ def housing_side(day, north):
 
 
 def plate(day):
-    """64 by 64 over the frame (z 96..160): the wall, the housing's top (z 96..126), its plate. The 13th: a cable's
-    end hangs from under the plate."""
+    """128 by 128, the patch AJ28PL<day>H, put together at half (64 by 64 over the frame, z 96..160; make_plates):
+    the wall, the housing's top (z 96..126), and on it and the wall over it the rig's plate, drawn at twice the size
+    (2026-12-20, PLAN.md "The story's experiment ...": the story's rig 2, the Institute's bench machine): THE CLOCK
+    / DEPARTMENT / RIG 2 / BENCH MACHINE, / QUARTER SCALE / REACH AS SET: / 36 HOURS / BACK, the 36 ten high as it was
+    (in the small face it reads badly from the doorway), RIG 2, HOURS and BACK five high, the rest half that. The
+    13th: a cable's end hangs from under the plate."""
+    import gfx_longrun as GL
     im = Img(64, 64, (0, 0, 0))
     base = wall("LA", 64)
     for y in range(64):                                                                # the wall's rows 0..63
@@ -98,26 +105,53 @@ def plate(day):
     im.rect(0, top, 64, 64, ENAMEL)
     im.rect(0, top, 64, top + 2, ALU)
     im.rect(0, 62, 64, 64, shade(ENAMEL, 0.6))                                         # over the opening
-    p1, p2 = top + 3, 61
-    im.rect(4, p1 + 1, 62, p2 + 1, (60, 60, 64))                                       # the plate's shadow
-    im.rect(3, p1, 61, p2, (244, 244, 238))                                            # white enamel
-    im.frame(3, p1, 61, p2, BLUE_INK, 1)
-    words(im, "RIG 2.", 32 - (6 * 6 - 1) // 2, p1 + 2, BLUE_INK)                       # three lines, the six words;
-    words(im, "REACH", 32 - (6 * 6 - 1) // 2, p1 + 9, INK)                             # the 36 twice the size (in
-    im.rect(32 - 17 + 30, p1 + 10, 32 - 17 + 31, p1 + 11, INK)                         # the small face it reads
-    im.rect(32 - 17 + 30, p1 + 12, 32 - 17 + 31, p1 + 13, INK)                         # badly from the doorway)
-    # the number set close, as one number, and HOURS. a word's space after it on its foot (text() spaces a face of 3
-    # as one of 5: the 48 that was here read "4 8HOURS.")
-    x0 = 32 - (6 + 2 + 6 + 5 + 35) // 2
-    digit(im, "3", x0, p1 + 16, INK, 2)
-    digit(im, "6", x0 + 8, p1 + 16, INK, 2)
-    words(im, "HOURS.", x0 + 19, p1 + 21, INK)
-    if day == 3:
-        for y in range(p2, 64):
-            im.set(46, y, (170, 40, 30))
-            im.set(47, y, (130, 30, 24))
     im.noise(1, 2810 + day)
+    im = GL.double(im)
+    p1, p2 = 6, 122                                                                    # the plate's rows (z 157..99)
+    im.rect(8, p1 + 2, 124, p2 + 2, (60, 60, 64))                                      # its shadow
+    im.rect(6, p1, 122, p2, (244, 244, 238))                                           # white enamel
+    im.frame(6, p1, 122, p2, BLUE_INK, 2)
+    for x, y in ((10, p1 + 4), (116, p1 + 4), (10, p2 - 6), (116, p2 - 6)):           # its four screws
+        im.disc(x + 1, y + 1, 2, (150, 154, 160))
+        im.rect(x, y + 1, x + 3, y + 2, (90, 94, 100))
+
+    def line(t, y, c, k=1):
+        GL.card_words(im, t, 64 - GL.card_width(t, k) // 2, y, c, k)
+    line("THE CLOCK", p1 + 6, BLUE_INK)
+    line("DEPARTMENT", p1 + 14, BLUE_INK)
+    line("RIG 2", p1 + 24, BLUE_INK, 2)
+    line("BENCH MACHINE,", p1 + 38, INK)
+    line("QUARTER SCALE", p1 + 47, INK)
+    im.rect(34, p1 + 56, 94, p1 + 57, BLUE_INK)                                        # a rule
+    line("REACH AS SET:", p1 + 61, INK)
+    # the number set close, as one number (digit()'s face of 3, four dots of 4), HOURS on its foot, BACK under it
+    w = 12 + 4 + 12 + 8 + GL.card_width("HOURS", 2)
+    x0 = 64 - w // 2
+    digit(im, "3", x0, p1 + 70, RED, 4)
+    digit(im, "6", x0 + 16, p1 + 70, RED, 4)
+    GL.card_words(im, "HOURS", x0 + 36, p1 + 80, INK, 2)
+    line("BACK", p1 + 96, INK, 2)
+    if day == 3:
+        for y in range(p2 + 2, 128):
+            im.rect(92, y, 94, y + 1, (170, 40, 30))
+            im.rect(94, y, 96, y + 1, (130, 30, 24))
+    im.noise(1, 2830 + day)
     return im
+
+
+def make_plates(out):
+    """AJ28PL<day>: the patches AJ28PL<day>H put together at half in textures.txt (after gfx.py has written that
+    file: make_all calls this late, as gfx_longrun.make_run_card)."""
+    entries = []
+    for day in (5, 3):
+        im = plate(day)
+        out[f"patches/{PLATE}{day}H.png"] = im.png()
+        entries.append(f'WallTexture "{PLATE}{day}", {im.w}, {im.h}\n{{\n\tXScale 2.0\n\tYScale 2.0\n\tWorldPanning\n'
+                       f'\tPatch "{PLATE}{day}H", 0, 0\n}}\n')
+    old = out.get("textures.txt", b"")
+    old = old if isinstance(old, bytes) else old.encode()
+    out["textures.txt"] = old + ("\n// MAP28 and QUARTER: the rig's plate, twice the size (tools/gfx_quarter.make_plates)\n"
+                                 + "".join(entries)).encode()
 
 
 def paper(im, x1, y1, x2, y2, date):
@@ -196,7 +230,6 @@ def sign():
 
 def make(out):
     for day in (5, 3):
-        out[f"textures/{PLATE}{day}.png"] = plate(day).png()
         out[f"textures/{SIDE_N}{day}.png"] = housing_side(day, True).png()
         out[f"textures/{SIDE_S}{day}.png"] = housing_side(day, False).png()
         out[f"textures/{TRAYS}{day}.png"] = trays(day).png()

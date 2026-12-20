@@ -920,6 +920,16 @@ class Map28Test : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the 13th's dark hall: its frames dressing only, the machine behind its shutter", HL(760, 120, OFF), 140, 0);
 		if (Seg(69)) {}
+		// the run card on the machine's east tower from the dais (2026-12-20), the 13th and the 15th
+		if (At()) View(mo, "the 13th from the dais: the run card on the east tower, EXPERIMENT 1", HL(500, 200, OFF), 30, -6);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the 15th from the dais: the run card on the east tower", HL(500, 200, SY), 30, -6);
+		if (Seg(69)) {}
+		// the rig's plate (2026-12-20: THE CLOCK DEPARTMENT / RIG 2 / ...) from where the door is hung, both days
+		if (At()) View(mo, "the rig's plate on the 15th, from where the door is hung", (1570, 4352 + SY), 0, -30);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the rig's plate on the 13th, from where the door is hung", (1570, 4352 + OFF), 0, -30);
+		if (Seg(69)) {}
 		if (At()) View(mo, "the goods door on the 15th from the post: sealed for the experiment", (1060, 4272 + SY), 0, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the goods door on the 13th from the corridor: bolted on the other side", (1300, 4272 + OFF), 180, 0);
