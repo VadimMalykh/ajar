@@ -496,6 +496,16 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP23 "Sleeping Dogs"
 
+- **The stones go; a thing built after rig 2 brings the animals** (Vadim, 2026-12-20; to design, nothing
+  built): "maybe we could figure out the way to get rid of that stones, and use something built after that
+  rig2, that can get more anymals from the future?" Today each run is stocked by a pad of Doom's stone at its
+  end (`AjarStockGate`, `src/zscript/map23.zs:5-11`), which nobody in the story put there; the intake board of
+  2026-12-20 calls it "BY THE STONE". Wanted: the Institute's own device, made after the bench machine (a
+  later rig, or a small fixed door to after in each run), through which a new animal of the run's kind
+  comes when the run is empty. The puzzle's rule stays (no animal can be lost for good); what changes is
+  the thing at the end of the run, its look and its name, the intake board's last lines ("BY THE STONE",
+  "SINCE: BY THE STONES."), and `STORY.md`, point 6. To settle first: what the device is called and how it
+  sits with rig 2 standing set 36 hours back on the 13th to the 15th. **A**: a thing in the level with no cause.
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
   file): the hall doubled, the north passage, the lecture room, the surgery, the bone room, the gallery, the stalls'
   run to y 1920, two secrets. **Played by Vadim, 2026-12-10: "map23 is good"**, with no note on the new fights
@@ -715,6 +725,19 @@ Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling 
 and five doors, the night room behind id's exit door, The Chasm's ledges, the found door in the cave's bay and the
 secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
+- **How Doom comes to Earth AFTER, told** (Vadim, 2026-12-20; to design, nothing built): "in map27 we have
+  special door to the doom own world. So obviously this is how monsters get to the earth AFTER, right? But
+  this part of story is not clear by now." The level has Doom's own door, which leads to another place and
+  not to another year (the study's log, `src/zscript/study27.zs:182-185`: "not another year. Another place.";
+  the plate "FOUR COLUMNS. FOUND ON THE SITE.", `tools/gfx_eve27.py:606`), and nothing says that this is the
+  way Doom's creatures first came to the Earth of AFTER, from where they leak back through the machine
+  (`STORY.md`, points 9 and 10). The session that takes it up has a reader set out what MAP27 shows and says
+  of that door today, then settles how the level tells it (shown, not explained: a few words or pictures),
+  and writes the decided story into `STORY.md`. **A**: the story's first cause, and the player cannot read it.
+- **Doom's own doors look medieval, not Doom's** (Vadim, 2026-12-20, same message: "that doors itself, looks
+  more like something mideval, rather then doom's, right? Maybe we could rethink that later."). A new look for
+  them, as a look board for his choice; with the item above, since what the door is decides how it looks.
+  **B**.
 - **Vadim, 2026-12-18: "secret exit is better, but could we put blue door in some other place at least?"** The
   secret night room's BLUE leans beside its own frame. The model's study (2026-12-18) says where else it can stand:
   never leaning loose; on a rack of its own, going into no frame but its own; as an ordinary 64 door at six places
@@ -1255,6 +1278,18 @@ version, not the map. Owed**, each struck by the task that builds it:
   MAP29 (they stand where its night room, the exchange and the houses are). The frames and the model (ROUND's graph)
   are meant to stay. What moves here is known only when MAP29's model exists: built with or after MAP29's fourth
   version, not before. BLUE at the stop (hung NOW) is nobody's of MAP29: not asked again, his to say.
+- **The bus keeps its frames** (Vadim, 2026-12-20; to design, nothing built): "it's bus that looks differently
+  every time (especially in map30 - where it has only 2 frames). I understand that we travel between different
+  timelines ... but still difficult to explain why it could have only 2 frames (and only one AFTER and BEFORE)
+  after all. Maybe at least number of frames we could keep, but make some of them functional or not based on
+  timeline?" The bus is one thing across MAP10, MAP22, MAP28, MAP29 and MAP30 (MAP22's has six numbered doors);
+  in MAP30 it has two frames, and one only AFTER and BEFORE. Plan (his, a line): the same number of frames on
+  the bus in every level and at every time, and the level decides which of them work: a frame that leads
+  nowhere there is shut, dead or empty and says so by its look, not missing. The session that takes it up
+  first has a reader list the bus as built in each of the five levels and at each time (frames, their
+  numbers, plates, which lead where), then settles what a frame out of use looks like, and checks MAP30's
+  round and its solver against the added frames (a frame more is a place more to hang a door). **A**: a
+  thing the player sees and cannot explain. `STORY.md` gets a line when it is decided.
 - **The flood's balance, by his play.** Measured in the lab (few runs): the gallery can be held for a minute or more
   while the ammunition lasts (he dies there after 52 to 164 s), and dropping at once and running to RED costs nothing
   (2.3 s, no damage). If the gallery must not be held: less ammunition, fliers earlier in the mix, or a way up for
