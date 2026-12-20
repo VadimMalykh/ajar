@@ -41,7 +41,7 @@ upright sectors it is made of, which must be the same (asserted: a cell of two l
 
 What is not turned here: things (onside.zs and map_side.py place turned ones by Turn.p), slopes, 3D floors upright,
 line portals (the place is given joined: map_side.composite), a sector that is not a rectangle (Entryway's hall is not
-all rectangles: step 2 must cut it into rectangles or say what cannot be had).
+all rectangles: tools/onside_slope.py turns any place about x, its slanting walls sloped planes).
 """
 import bisect
 import math
