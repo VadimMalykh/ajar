@@ -439,6 +439,15 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP22 "Day Return"
 
+- **The forty-year door from the bus to the machine, told** (Vadim, 2026-12-20; to discuss and design, nothing
+  built): "we don't tell how it went from the bus 14th to the institute 15th (map25)? Just for plan now, maybe
+  we could discuss and implement that part of story later." The one gap in the door's round (`STORY.md`, point
+  8). Which level tells it is open too: MAP22 (where the door leaves the bus), MAP21 (where it hangs in the
+  machine on the 14th's evening), MAP25 (the field trials room) or MAP29 (where he watches himself carry it to
+  the bus). The two ways named so far, and the two questions of the same day that go with it (who of THEN could
+  have used the door; NOW day for day with THEN), are in `STORY.md`, "Open, or unsaid on purpose", "To be
+  settled". The session that takes it up settles the story with Vadim first and writes it into `STORY.md`.
+  **B**.
 - ~~**The square NOW as the reference's place forty years on**~~ **Built 2026-12-13** (task `square-now`; PLAN.md,
   "The square with the bus is one place: the reference"): NOW the houses round the square over the open ground
   under the night sky at 512 (the museum's storeys dead and boarded), the depot's range NOW, the old bus a block,
