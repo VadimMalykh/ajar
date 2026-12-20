@@ -67361,4 +67361,4 @@ imp's throw, his health hit, its being shot, its death: station 6's open part, a
 GLES_MODE_OGL3 on llvmpipe, so the two passes are one renderer). BLANK 1: 21 checks, 0 failed. No script error.
 Pictures of the look (800 by 600, the task's scratch `look/`): the tic before and after the move straight and at
 30°, T from his standing eye after landing, the look up into the ceiling's frame, the look down into the floor's
-frame with the lid, the lamp (sprite and body), the pickup on its wall, the imp from three sides.
+frame with the lid, the lamp (sprite and body), the pickup on its wall, the imp rolled on its wall from the east and the north (the view from above shows U: a test fault).
