@@ -23,7 +23,16 @@
 //       He drops into the hole; when his eye passes the move's plane (user_fzm under U's floor) he is moved by P out of
 //       the same frame standing in T's wall (U's floor), its south end at the sill: P is T's own turn undone (U's -z is
 //       T's +y, x kept), the eye, view and speed turned as S2 turns them. Back: his middle past the standing frame's
-//       plane in T (user_fe of T's recess, in U's measure), P's inverse puts him in the hole, rising.
+//       plane in T (user_fe of T's recess, in U's measure), P's inverse puts him in the hole, rising (that tic exact),
+//       and S6 sets him on his feet.
+//   S6  The move back's span (PLAN.md, "The side lab: the way back by the same frame"): from the tic after P's inverse,
+//       for SPAN_TICS, the script carries him out of the hole onto the strip between it and the back wall (user_y0):
+//       his eye eased along a straight line to the standing eye there (x kept, his middle 16 from the wall, feet on the
+//       floor), his view eased to level facing the back wall, roll 0. Meanwhile he is frozen (CF_TOTALLYFROZEN: no keys,
+//       no mouse), weightless, and no move of the frames fires. His box then lies over the hole's edge by 4: the engine
+//       stands him on the highest floor it touches.
+//       The niche over the strip (user_shelf*): a stimpack on its sill in U, out of reach, and the same one turned in
+//       T, lying in the niche's tray in T's floor; taken in either, it is gone from both (AjarSide.PlaceShelf).
 //   S4  Things in T: the lamp in three looks (AjarSideLampTurned, args[0]: 0 a rolled sprite facing the eye, 1 a flat
 //       sprite, 2 a rolled wall sprite; the body is box B's lamp, built); the imp on its wall (AjarSideImp, a card about
 //       its own up axis), box B's as played and the tests' (MODE 5, 6); the pickup.
@@ -47,6 +56,7 @@ class AjarSideTurn : Actor
 	double user_fzm, user_fe, user_fzs;             // the move's plane in U (a height), T's recess behind the standing
 	                                                // frame in U's measure, the standing frame's sill in T
 	double user_dpx, user_dpy;                      // the pit (what the hole's floor portal shows) lies moved by this
+	double user_shelfx, user_shelfy, user_shelfz;   // S6: the stimpack on the niche's sill in U (none: shelfz 0)
 	bool frameCopies;                               // BLUE's look in the two copies made (as at the start: not synced)
 	int shown;          // the frame's state last made in T: 0 not yet, 1 open, 2 shut
 	int lidTex;         // the lid's picture last laid (its number)
@@ -557,6 +567,24 @@ class AjarSideStim : Stimpack
 	}
 }
 
+// S6: the stimpack in the niche over the strip: in U on its sill (out of his reach), and the same one in T, lying in the
+// niche's tray in T's floor, taken even at full health (one thing in two places: AjarSide.PlaceShelf, SyncShelf)
+class AjarSideShelfStim : Stimpack
+{
+	Default
+	{
+		+NOGRAVITY +INVENTORY.ALWAYSPICKUP
+	}
+}
+
+class AjarSideShelfStimT : AjarSideStim
+{
+	Default
+	{
+		+INVENTORY.ALWAYSPICKUP
+	}
+}
+
 class AjarSide : EventHandler
 {
 	const ROLL_TICS = 24;           // the roll a move leaves is eased to nothing over this many tics
@@ -564,6 +592,10 @@ class AjarSide : EventHandler
 	const LOOK_DOWN = 20.0;         // ... while looking down by more than this
 	const ROLL_SIGN = 1.0;          // GZDoom's roll against the turned view's (measured: onsidetest MODE 2)
 	const LAMP_LOOK = 1;            // which of the turned lamp's three looks is shown in play
+	const SPAN_TICS = 18;           // S6: the move back's span
+	const SPAN_TURN = 0.6;          // ... the turn about the vertical and the roll done in this part of it (the pitch: all)
+	const SPAN_FACE = 90.0;         // ... he ends facing this (north: the back wall)
+	const SPAN_WALL = 16.0;         // ... his middle this far from the back wall
 	bool hold;                      // the tests pose the player in U or T without being moved
 	bool wayATest;                  // the tests: way A on where U is an ordinary room (SIDE2 MODE 1, 2)
 	int frameIns, frameInTic, frameBacks, frameBackTic;
@@ -576,6 +608,13 @@ class AjarSide : EventHandler
 	double preAngle, prePitch, preRoll, postAngle, postPitch, postRoll;
 	int handUses;
 	string handSaid;
+	// S6: the span (spanLeft tics to go; its start and end; spans counted for the tests; spanPos the last point set)
+	int spanLeft, spans, spanEndTic;
+	Vector3 span0, span1, spanPos;
+	double spanA0, spanP0, spanR0, spanDA;
+	bool spanGravity;
+	AjarSideShelfStim shelfU;
+	AjarSideShelfStimT shelfT;
 
 	bool OnMap() { return level.mapname ~== "SIDE" || level.mapname ~== "SIDE2" || level.mapname ~== "SIDEE"; }
 
@@ -730,6 +769,83 @@ class AjarSide : EventHandler
 		Place(mo, rEye, rView.x, rView.y, rView.z, rVel);
 		frameBacks++;
 		frameBackTic = level.maptime;
+		SpanStart(mo, t);
+	}
+
+	// --- S6: the move back's span --------------------------------------------------------------------------------------
+	static double Ease(double x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+	// the span from the eye and view P's inverse gave (eye, a, p, r) in box t: its end, his standing eye on the strip
+	void SpanSetup(AjarSideTurn t, Vector3 eye, double a, double p, double r, double viewHeight)
+	{
+		span0 = eye;
+		double x = clamp(eye.x, t.user_fx1 + 16, t.user_fx2 - 16);
+		double y = t.user_y0 - SPAN_WALL;
+		double fz = level.PointInSector((x, y)).floorplane.ZatPoint((x, y));
+		span1 = (x, y, fz + viewHeight);
+		spanA0 = a; spanP0 = p; spanR0 = r;
+		spanDA = Actor.DeltaAngle(a, SPAN_FACE);
+	}
+	// its eye and view at step i (0 the move's tic, SPAN_TICS its end): (eye, (angle, pitch, roll))
+	Vector3, Vector3 SpanPose(int i)
+	{
+		double f = double(i) / SPAN_TICS;
+		double e = Ease(f), et = Ease(f / SPAN_TURN);
+		if (i >= SPAN_TICS) return span1, (SPAN_FACE, 0, 0);
+		return span0 + (span1 - span0) * e, (Actor.Normalize180(spanA0 + spanDA * et), spanP0 * (1 - e), spanR0 * (1 - et));
+	}
+	void SpanStart(PlayerPawn mo, AjarSideTurn t)
+	{
+		SpanSetup(t, postEye, postAngle, postPitch, postRoll, mo.ViewHeight);
+		spanLeft = SPAN_TICS;
+		spanPos = mo.pos;
+		rollLeft = 0;                               // (the span takes the roll down itself)
+		spanGravity = mo.bNoGravity;
+		mo.bNoGravity = true;
+		mo.player.cheats |= CF_TOTALLYFROZEN;
+		spans++;
+	}
+	void SpanStep(PlayerPawn mo)
+	{
+		let pl = mo.player;
+		spanLeft--;
+		Vector3 eye, v;
+		[eye, v] = SpanPose(SPAN_TICS - spanLeft);
+		pl.viewheight = mo.ViewHeight;
+		pl.deltaviewheight = 0;
+		mo.SetOrigin(eye - (0, 0, mo.ViewHeight), true);
+		mo.vel = (0, 0, 0);
+		pl.vel = (0, 0);
+		mo.angle = v.x;
+		mo.pitch = v.y;
+		mo.roll = v.z;
+		pl.viewz = eye.z;
+		spanPos = mo.pos;
+		if (spanLeft > 0) return;
+		mo.bNoGravity = spanGravity;
+		pl.cheats &= ~CF_TOTALLYFROZEN;
+		pl.onground = true;
+		spanEndTic = level.maptime;
+	}
+
+	// The stimpack in the niche over the strip, in U and turned in T (S6). The tests may place it again.
+	void PlaceShelf(AjarSideTurn t)
+	{
+		if (shelfU) shelfU.Destroy();
+		if (shelfT) shelfT.Destroy();
+		Vector3 u = (t.user_shelfx, t.user_shelfy, t.user_shelfz);
+		shelfU = AjarSideShelfStim(Actor.Spawn("AjarSideShelfStim", u));
+		// in T, as SIDE's stimpack on its wall (PlaceThings): standing on the face its foot is on, drawn rolled
+		Vector3 tp = t.Turned(u);
+		shelfT = AjarSideShelfStimT(Actor.Spawn("AjarSideShelfStimT", (tp.x, tp.y + 10, tp.z - 8)));
+		shelfT.roll = 90;
+	}
+	// taken in one place, gone from the other
+	void SyncShelf()
+	{
+		bool gu = !shelfU || shelfU.Owner != null, gt = !shelfT || shelfT.Owner != null;
+		if (gu == gt) return;
+		if (!gu) { shelfU.Destroy(); shelfU = null; }
+		if (!gt) { shelfT.Destroy(); shelfT = null; }
 	}
 	// the frame's moves for mo this tic: true if one was made
 	bool Frames(PlayerPawn mo)
@@ -894,7 +1010,11 @@ class AjarSide : EventHandler
 		if (!OnMap()) return;
 		let ti = ThinkerIterator.Create("AjarSideTurn");
 		AjarSideTurn t;
-		while (t = AjarSideTurn(ti.Next())) if (t.user_lamp == 1) PlaceThings(t);
+		while (t = AjarSideTurn(ti.Next()))
+		{
+			if (t.user_lamp == 1) PlaceThings(t);
+			if (t.user_shelfz > 0) PlaceShelf(t);
+		}
 		let it = ThinkerIterator.Create("AjarSideLampTurned");
 		AjarSideLampTurned l;
 		while (l = AjarSideLampTurned(it.Next())) l.bInvisible = l.args[0] != LAMP_LOOK;
@@ -909,7 +1029,10 @@ class AjarSide : EventHandler
 		let mo = PlayerPawn(players[consoleplayer].mo);
 		if (!mo) return;
 		int buttons = mo.player.cmd.buttons;
-		if (!hold)
+		SyncShelf();
+		if (spanLeft > 0)
+			SpanStep(mo);
+		else if (!hold)
 		{
 			Vector3 eye = (mo.pos.x, mo.pos.y, mo.player.viewz);
 			if (Frames(mo)) {}
