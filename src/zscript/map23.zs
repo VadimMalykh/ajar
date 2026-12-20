@@ -492,6 +492,8 @@ class AjarSleepingDogs : EventHandler
 //     (up the tiers), surgery (the drug cupboard: a secret), bone room (the exhibits dormant until the prize is taken;
 //     the panel beside the largest case: a secret), gallery (its windows: a shot and sight through, nobody), the
 //     kennels' run by the gallery's doorway, the hall
+//   11 views of where the animals came from (2026-12-20; tools/smoke_MAP23_11.cfg, two a view, as 4): the day
+//     counter in the yard and in the isolation run, the intake board, the photograph, THEN and NOW from one spot
 //   8 the row's fights, as the kennel lab's MODE 8 part D (tools/smoke_MAP23_8.cfg quits when through): a mancubus
 //     in pen 2, a hell knight in pen 3 (asleep, deaf, facing east), three demons in pen 1 (its gate shut), the player
 //     held at the west hatch's mouth (health 100000, no god mode); at t 0 the noise of a shot, the demons set on him.
@@ -756,14 +758,15 @@ class SleepingDogsTest : EventHandler
 			AjarKennelScales s;
 			while (s = AjarKennelScales(si.Next())) if (s.args[1] == 1000) sc2 = s;
 			if (mode != 3) mo.player.cheats |= CF_GODMODE;
-			if (mode == 4 || mode == 5 || mode == 7 || mode == 9) mo.player.cheats |= CF_NOTARGET;
+			if (mode == 4 || mode == 5 || mode == 7 || mode == 9 || mode == 11) mo.player.cheats |= CF_NOTARGET;
 			Info(String.Format("clocked %d shadow %d red %d blue %d; scales %d %d; monsters to kill %d", clocked != null, shadow != null, red != null, blue != null, sc1 != null, sc2 != null, level.total_monsters));
 		}
 		if (mode == 1 || mode == 4 || mode == 5 || mode == 6 || mode == 7 || (mode == 8 && tic == 1)) ClearOrdinary();
-		if (mode == 9 || mode == 10) ClearOrdinary(true);       // (the bone room's exhibits kept: they are part of it)
+		if (mode == 9 || mode == 10 || mode == 11) ClearOrdinary(true);       // (the bone room's exhibits kept: they are part of it)
 		cur = 0;
 		if (mode == 1) Walk(mo);
 		else if (mode == 9) Views9(mo);
+		else if (mode == 11) Views11(mo);
 		else if (mode == 10) Round(mo);
 		else if (mode == 6) Row(mo);
 		else if (mode == 7) Views3(mo);
@@ -773,7 +776,7 @@ class SleepingDogsTest : EventHandler
 		else if (mode == 4) Views(mo);
 		else if (mode == 5) { Tour(mo); return; }
 		Drive(mo);
-		if (tic % 140 == 0 && mode != 4 && mode != 7 && mode != 9) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
+		if (tic % 140 == 0 && mode != 4 && mode != 7 && mode != 9 && mode != 11) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
 
 	void Done() { Console.Printf("AJARTEST sleepingDogsDone=1 checks=%d failed=%d", checks, fails); Next(); }
@@ -2466,6 +2469,37 @@ class SleepingDogsTest : EventHandler
 		V(mo, "THEN pen 2, its gate open, the prize", PMID[1], 1150 + OFF, 270, 8);
 		V(mo, "NOW pens 2 and 3 from the run: the tenants' bones", -350, 1150, 250, 8);
 		if (S()) { Info("views done"); Console.Printf("AJARTEST sleepingDogsViews3=1"); Next(); }
+	}
+
+	// === MODE=11: where the animals came from (two a view, as MODE=4; tools/smoke_MAP23_11.cfg) =====================
+	// The day counter, the intake board and the photograph (tools/dogs23.py, hang, 9): from the frame the player
+	// arrives by, then close, THEN and NOW from the same spot.
+	void Views11(Actor mo)
+	{
+		if (S())                    // the guards NOW stand in front of the intake board: out of the pictures
+		{
+			mo.bInvisible = true;
+			let it = level.CreateActorIterator(GUARDS);
+			Array<Actor> g;
+			Actor a;
+			while (a = it.Next()) if (a.bIsMonster) g.Push(a);
+			for (int i = 0; i < g.Size(); i++) g[i].Destroy();
+			Wait(15);
+		}
+		V(mo, "THEN the yard from frame 121: the day counter on the south wall", 512, 470 + OFF, 270);
+		V(mo, "NOW the yard from frame 101: the day counter on the south wall", 512, 470, 270);
+		V(mo, "THEN the day counter (yard), close", 512, -96 + OFF, 270, -8);
+		V(mo, "NOW the day counter (yard), close", 512, -96, 270, -8);
+		V(mo, "THEN the yard from frame 121 toward the house's door: the photograph on the west wall", 480, 470 + OFF, 195);
+		V(mo, "NOW the yard from frame 101 toward the house's door: the photograph on the west wall", 480, 470, 195);
+		V(mo, "THEN the photograph, close", 132, 416 + OFF, 180, -4);
+		V(mo, "NOW the photograph, close", 132, 416, 180, -4);
+		V(mo, "THEN the isolation run from frame 124: the counter and the intake board on its north wall", 40, 1376 + OFF, 30);
+		V(mo, "THEN the day counter (isolation), close", 368, 1340 + OFF, 90, -6);
+		V(mo, "NOW the day counter (the guard room), close", 368, 1340, 90, -6);
+		V(mo, "THEN the intake board, close", 592, 1360 + OFF, 90, -6);
+		V(mo, "NOW the intake board (the guard room), close", 592, 1360, 90, -6);
+		if (S()) { Info("views done"); Console.Printf("AJARTEST sleepingDogsViews11=1"); Next(); }
 	}
 
 	// === MODE=9: views of the house bigger (two a view, as MODE=4; tools/smoke_MAP23_9.cfg) =========================

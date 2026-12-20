@@ -18,7 +18,7 @@
 // level's (quartertest.zs MODE 3 measures it; PLAN.md says what it does).
 //
 // The rig's words (the quarter lab's): the clocked door hung in the rig's frame (then.zs, RigFrame) says that it opens
-// two days back, in place of the clocked door's usual line.
+// 36 hours back (RIG_HUNG), in place of the clocked door's usual line.
 
 class AjarStillness : EventHandler
 {

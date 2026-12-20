@@ -1681,10 +1681,14 @@ def make_all():
     gfx_places30.make(out)
     import gfx_site30                                            # MAP30 BEFORE: the safe deposit's building site
     gfx_site30.make(out)
+    import gfx_rawframe                                          # BEFORE's frames: the builders' doorway (MAP24, MAP30)
+    gfx_rawframe.make(out)
     import gfx_side                                              # the side lab: the box's faces, the halls, the lamp; then
     gfx_side.make(out)                                           # the turned copies' faces baked from them (tools/onside.py)
     gfx_institute.make_photo(out)                                # MAP11's photograph at the lodge (textures.txt: after it is made)
     import gfx_longrun; gfx_longrun.make_photo(out)              # ... MAP21's lobby NOW: the same over the key board's ghost
+    gfx_longrun.make_run_card(out)                               # the machine's face B THEN, the run card (twice the size)
+    gfx_quarter.make_plates(out)                                 # the rig's plate (MAP28, QUARTER), twice the size
     import gfx_photo                                             # ... MAP24's: the same print in the lobby, the camera BEFORE
     gfx_photo.make(out)
     out.check()                                                  # no picture changed by a second writer

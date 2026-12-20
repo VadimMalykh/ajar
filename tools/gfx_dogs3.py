@@ -1475,10 +1475,573 @@ def p_cabinet(w, spec, then):
         w.rect(hx, gb - 19, hx + 1, gb - 22, (16, 12, 10))          # the keyhole
 
 
+# === the Institute's things in the house (2026-12-20, PLAN.md "MAP23: the day counter, the intake board and the
+# photograph"; STORY.md): where the animals came from, left for the player to wonder at. The day counter is the
+# Institute's own instrument (MAP24's record, gfx_look24_4.cabinet_front, in the same hand: MAP21's Lamps and Reels),
+# not the kennel's; the intake board is the keepers' chalk; the photograph the Institute's print (gfx_photo's). ==========
+
+
+def counter_cabinet(wd, ht, lines, count, then, seed):
+    """The day counter, a cabinet front wd x ht (RGBA) in Lamps and Reels: an aluminium cap, a cream band with its
+    legend plate, a second plate, the count in a counter window (white figures on black drums), a third plate, two
+    tape reels and a head behind glass, a row of lamps (none red: RED is the level's door), white keys with one
+    orange, a louvred foot, the black plinth. NOW the same cabinet forty years on: enamel dulled and dusty, chipped
+    to rust, rust run from the cap and the screws, green grime from the floor up, every lamp dark (one broken), a key
+    gone, the reels' glass cracked and filmed, the drums stopped (the count still readable)."""
+    import gfx_longrun as LR
+    from gfx_longrun import ALU, AMBER, CREAM, GB, GREEN, INK, KEY, ORANGE, bevel, cyl_v, glass_glint, lamp, louvres, reel
+    rnd = random.Random(seed)
+    im = Img(wd, ht, GB + (255,))
+    LR.fill(im, 0, 0, wd, ht, GB, 0.015, seed)
+    LR.fill(im, 0, 2, wd, 14, CREAM, 0.01, seed + 1)
+    im.rect(0, 0, wd, 2, ALU)
+    im.rect(0, 14, wd, 15, shade(GB, 0.6))
+    for x in (1, wd - 3):
+        cyl_v(im, x, 0, x + 2, ht - 8, ALU, 1.2, 0.7)
+    im.rect(0, 0, 1, ht, shade(GB, 0.4))
+    im.rect(wd - 1, 0, wd, ht, shade(GB, 0.4))
+    cx = wd // 2
+    ground, ink = (INK, (236, 236, 228)) if then else ((58, 58, 60), (206, 204, 194))
+    LR.legend(im, lines[0], cx, 3, ground, ink)                  # SPECIMENS
+    LR.legend(im, lines[1], cx, 17, ground, ink)                 # CAME THROUGH RIG 2
+    # the counter window: figures on drums, the middle of each drum lit
+    cw = len(count) * 12 - 2
+    x0 = cx - cw // 2
+    im.rect(x0 - 5, 29, x0 + cw + 5, 51, shade(ALU, 0.8))
+    im.rect(x0 - 4, 30, x0 + cw + 4, 50, (20, 20, 24))
+    fig = (240, 240, 232) if then else (222, 216, 198)
+    for k, ch in enumerate(count):
+        if ch == " ":
+            continue
+        dx = x0 + k * 12
+        for yy in range(31, 49):
+            f = 0.55 + 0.45 * math.sin(math.pi * (yy - 31) / 18)
+            im.rect(dx - 2, yy, dx + 12, yy + 1, shade((44, 44, 48), f))
+        text(im, ch, dx, 35, fig, 2)
+    glass_glint(im, x0 - 4, 30, x0 + cw + 4, 50, 0.12 if then else 0.06)
+    LR.legend(im, lines[2], cx, 54, ground, ink)                 # DAYS KEPT
+    # two reels and the head between them, behind glass
+    R = 36 if ht >= 156 else 26
+    y1, y2 = 68, 68 + R
+    im.rect(6, y1, wd - 6, y2, shade(ALU, 0.8))
+    im.rect(7, y1 + 1, wd - 7, y2 - 1, (40, 46, 54))
+    r = min(15, (R - 6) // 2)
+    ry = (y1 + y2) // 2
+    sep = min(30, (wd - 20) // 2 - r - 2)
+    reel(im, cx - sep, ry, r, ALU, fullness=0.7)
+    reel(im, cx + sep, ry, r, ALU, fullness=0.35)
+    im.rect(cx - 7, ry + r - 9, cx + 8, ry + r - 1, (150, 156, 162))      # the head block
+    im.rect(cx - 7, ry + r - 9, cx + 8, ry + r - 8, (196, 200, 204))
+    im.rect(cx - 2, ry + r - 7, cx + 3, ry + r - 3, (30, 30, 34))
+    im.rect(cx - sep, ry + r - 1, cx + sep + 1, ry + r, (90, 70, 50))      # the tape over the head
+    if then:
+        glass_glint(im, 7, y1 + 1, wd - 7, y2 - 1, 0.14)
+    yl = y2 + 7
+    n = max(4, (wd - 16) // 10)                                  # the lamps
+    for i in range(n):
+        x = 10 + i * (wd - 20) / (n - 1)
+        c = (GREEN, AMBER, KEY, AMBER)[i % 4]
+        on = rnd.random() < 0.75 and then
+        lamp(im, x, yl, 2.2, c if on else shade(c, 0.45 if then else 0.4), on, (40, 40, 44))
+    yk = y2 + 13
+    nk = (wd - 12) // 8                                          # the keys, one orange
+    gone = nk // 3
+    for i in range(nk):
+        x = 6 + i * 8
+        c = ORANGE if i == nk - 2 else KEY
+        if not then and i == gone:                               # NOW a key gone: its slot
+            im.rect(x, yk + 2, x + 6, yk + 10, (24, 22, 22))
+            continue
+        im.rect(x, yk, x + 6, yk + 10, shade(c, 0.7))
+        im.rect(x, yk, x + 6, yk + 8, c)
+    if ht - 10 > yk + 15:
+        louvres(im, 8, yk + 15, wd - 8, ht - 10, GB)
+    foot = (40, 42, 46)
+    im.rect(0, ht - 8, wd, ht, foot)
+    im.rect(0, ht - 8, wd, ht - 7, shade(foot, 0.5))
+    bevel(im, 0, 15, wd, ht - 8, GB)
+    im.noise(2, seed + 9)
+    if not then:
+        _age_cabinet(im, wd, ht, (y1, y2), (x0 - 4, x0 + cw + 4), (n, yl), seed)
+    return im
+
+
+def _age_cabinet(im, wd, ht, reels, win, lamps, seed):
+    """Forty years on the counter (counter_cabinet's NOW)."""
+    from gfx_longrun import ALU
+    r = random.Random(seed + 40)
+    dust = (156, 150, 136)
+    for y in range(ht):                                          # dulled, dusty; green grime from the floor up
+        for x in range(wd):
+            p = im.px[y * wd + x]
+            g = (p[0] + p[1] + p[2]) / 3
+            c = mix((p[0], p[1], p[2]), (g, g, g), 0.42)
+            c = mix(c, dust, 0.2)
+            up = ht - y
+            if up < 34:
+                k = (1 - up / 34) ** 1.2 * (0.45 + 0.55 * vn(x, y, seed + 41, 6))
+                c = mix(c, (90, 104, 72), 0.75 * k)
+            im.px[y * wd + x] = [int(min(255, v * 1.04)) for v in c] + [255]
+    y1, y2 = reels                                               # the reels' glass: a film, a crack across it
+    for y in range(y1 + 1, y2 - 1):
+        for x in range(7, wd - 7):
+            p = im.px[y * wd + x]
+            im.px[y * wd + x] = list(mix(p[:3], (126, 122, 112), 0.34)) + [255]
+    cxk = r.uniform(wd * 0.3, wd * 0.6)
+    for y in range(y1 + 1, y2 - 1):
+        cxk += r.uniform(-1.2, 1.4)
+        if 7 <= cxk < wd - 8:
+            im.set(int(cxk), y, (214, 214, 206))
+            im.set(int(cxk) + 1, y, (60, 62, 64))
+    for k in range(3):                                           # its branches
+        x, y = cxk, r.uniform(y1 + 4, y2 - 4)
+        d = r.choice((-1, 1))
+        for i in range(r.randint(6, 14)):
+            x += d * 1.0
+            y += r.uniform(-0.8, 0.8)
+            if 7 <= x < wd - 8 and y1 + 1 <= y < y2 - 1:
+                im.set(int(x), int(y), (200, 200, 192))
+    c1, c2 = win                                                 # the counter's glass: dust only, the figures read
+    for y in range(31, 50):
+        for x in range(c1 + 1, c2 - 1):
+            p = im.px[y * wd + x]
+            im.px[y * wd + x] = list(mix(p[:3], (150, 146, 134), 0.12)) + [255]
+    n, yl = lamps                                                # one lamp's glass broken: a dark socket
+    bx = int(10 + (n // 2) * (wd - 20) / (n - 1))
+    im.disc(bx, yl, 2.4, (18, 16, 16))
+    for _ in range(wd * ht // 500):                              # chips to the rust (never on a plate or a glass)
+        x, y = r.randrange(4, wd - 4), r.randrange(16, ht - 10)
+        if y < 66 or y1 - 2 <= y <= y2 + 2 or abs(y - yl) < 5:
+            continue
+        for k in range(r.randint(2, 5)):                         # a ragged flake: a few specks run together
+            xx, yy = x + r.randint(-2, 2), y + r.randint(-1, 1)
+            im.set(xx, yy, (98, 66, 44))
+            if r.random() < 0.5:
+                im.set(xx + 1, yy, (122, 84, 54))
+        im.set(x, y + 1, (70, 46, 32))
+    for y in range(16, 66):                                      # dust settled on the cabinet's upper part
+        for x in range(2, wd - 2):
+            if h32(x, y, seed + 43) < 0.05 and not (29 <= y <= 51 and c1 - 1 <= x <= c2):
+                p = im.px[y * wd + x]
+                im.px[y * wd + x] = list(mix(p[:3], (186, 180, 164), 0.5)) + [255]
+    for x in (4, wd - 6, wd // 3, 2 * wd // 3):                   # rust runs from the cap and its screws
+        ln = r.randint(10, 30)
+        for i in range(ln):
+            a = 0.7 * (1 - i / ln)
+            for dx in (0, 1):
+                xx = x + dx
+                if 0 <= xx < wd:
+                    p = im.px[(2 + i) * wd + xx]
+                    im.px[(2 + i) * wd + xx] = list(mix(p[:3], (118, 76, 46), a)) + [255]
+    im.rect(0, 0, wd, 2, mix(ALU, (120, 110, 96), 0.5))
+
+
+def p_days(w, spec, then):
+    """The day counter (Institute's), standing on the floor against the wall: spec["ht"] high (160 in the yard, 136 in
+    the isolation run under its 160), the wall's width less a column each side."""
+    ht = spec.get("ht", 160)
+    im = counter_cabinet(w.w - 2, ht, spec["lines"], spec["count"], then, 2300 + ht)
+    for y in range(ht):
+        z = ht - y
+        for x in range(im.w):
+            p = im.px[y * im.w + x]
+            w.at(1 + x, z, p)
+    for c in (0, w.w - 1):                                       # its contact with the wall, each side
+        for z in range(1, ht + 1):
+            w.at(c, z, (30, 28, 26), 0.45)
+    for c in range(0, w.w):                                      # and over its cap
+        w.at(c, ht + 1, (30, 28, 26), 0.3)
+
+
+INTAKE = ("INTAKE",
+          ("DAY 1", "ROSIE", "RIG 2"), ("DAY 9", "BRUTUS", "RIG 2"), ("DAY 40", "DUKE", "RIG 2"),
+          ("DAY 212", "TINY", "RIG 2  CAME SMALL"), ("DAY 380", "PINKY", "BY THE STONE"),
+          "SINCE: BY THE STONES.", "THERE IS ALWAYS ANOTHER.")
+INTAKE_KEEP = ("RIG 2", "ALWAYS ANOTHER")          # NOW: what is still to be read
+
+
+def chalk_fade(w, s, c0, ztop, then, seed, scale=1, keep=()):
+    """chalk_text, NOW with the chalk mostly gone: a letter of a word in `keep` as chalk_text's NOW, any other a
+    trace (a few grains, a smear)."""
+    if then:
+        chalk_text(w, s, c0, ztop, then, seed, scale)
+        return
+    held = [False] * len(s)
+    for k in keep:
+        i = s.find(k)
+        while i >= 0:
+            for j in range(i, i + len(k)):
+                held[j] = True
+            i = s.find(k, i + 1)
+    r = random.Random(seed * 131 + len(s))
+    for n, ch in enumerate(s):
+        if ch == " ":
+            continue
+        im = Img(5 * scale, 5 * scale, (0, 0, 0, 0))
+        text(im, ch, 0, 0, (255, 255, 255), scale)
+        dz = r.choice((0, 0, 0, 1, -1))
+        for y in range(im.h):
+            for x in range(im.w):
+                if not im.px[y * im.w + x][3]:
+                    continue
+                c, z = c0 + n * 6 * scale + x, ztop + dz - y
+                g = h32(c, z, seed)
+                if held[n]:
+                    a = 0.5 if g < 0.14 else 0.72 + 0.24 * h32(c, z, seed + 1)
+                else:
+                    a = 0.16 if g < 0.4 else 0.0
+                if a:
+                    w.at(c, z, CHALK, a)
+
+
+def p_intake(w, spec, then):
+    """The intake board in the isolation run: a slate in its oak frame, INTAKE over a chalk line, the entries in three
+    columns (day, name, how it came), a gap, the last two lines. NOW: the chalk mostly gone, RIG 2 and ALWAYS
+    ANOTHER still to be read, the slate cracked."""
+    head, rows, tail = INTAKE[0], INTAKE[1:6], INTAKE[6:]
+    cols = (0, 48, 90)
+    rw = max(cols[2] + text_width(r[2]) for r in rows)
+    tw = max(rw, max(text_width(s) for s in tail), text_width(head, 2))
+    pad, fw, gap = 6, 2, 4
+    hh = 10 + 6 + len(rows) * (5 + gap) - gap + 7 + len(tail) * (5 + gap) - gap
+    cx = w.w // 2
+    c1, c2 = max(0, cx - tw // 2 - pad - fw), min(w.w, cx + (tw + 1) // 2 + pad + fw)
+    ztop = spec.get("top", 124)
+    zbot = ztop - hh - 2 * pad - 2 * fw
+    seed = 440
+    slate(w, c1, ztop, c2, zbot, then, seed, fw)
+    left = cx - tw // 2
+    z = ztop - fw - pad
+    chalk_fade(w, head, cx - text_width(head, 2) // 2, z, then, seed + 1, 2)
+    z -= 10 + 2
+    rr = random.Random(seed)
+    if then:
+        for c in range(left, left + tw + 1):                     # the line under it
+            w.at(c, z - (1 if rr.random() < 0.1 else 0), CHALK, 0.8)
+    z -= 4
+    for k, row in enumerate(rows):
+        for j, s in enumerate(row):
+            chalk_fade(w, s, left + cols[j], z, then, seed + 10 + 3 * k + j, 1, INTAKE_KEEP)
+        z -= 5 + gap
+    z -= 3
+    for k, s in enumerate(tail):
+        chalk_fade(w, s, left, z, then, seed + 40 + k, 1, INTAKE_KEEP)
+        z -= 5 + gap
+    if not then:
+        crack(w, c1, ztop, c2, zbot, seed + 9, fw)
+
+
+# --- the photograph: ROSIE, THE FIRST THROUGH RIG 2 (gfx_photo's print, at twice the size; the animal is Doom's own
+# sprite put in by textures.txt, gfx_dogs.make: PHOTO_SPRITE) ------------------------------------------------------
+PHOTO_CAPTION = ("ROSIE.", "THE FIRST THROUGH", "RIG 2.")
+PHOTO_FRAME = (232, 228)                  # the frame's outside at twice the size (116 x 114 on the wall)
+PHOTO_TOP = 140                           # its top over the floor
+PHOTO_PRINT = (16, 16, 200, 150)          # the print in the frame: x, y, w, h (with its paper margin of 3)
+PHOTO_SCENE = 3                           # the margin
+PHOTO_SPRITE = ("SARGA2A8", 80, 76, False)      # the animal: patch, x and y of its top left in the scene, flipped
+PHOTO_RIG = (70, 160, 94, 136, 22, 41, 100)      # in the scene: the housing's x1, x2, the opening's x1, x2, the
+                                                 # housing's top, the opening's head, the back wall's foot
+DARK_P, LIGHT_P = (38, 30, 22), (232, 218, 178)  # gfx_photo's brown-black and cream
+FADE_P = ((70, 58, 44), (214, 196, 154))         # NOW: the same print, faded and yellowed
+
+
+def photo_tones(then):
+    """The animal's tones in textures.txt (a desaturated translation from the print's darkest to its lightest)."""
+    lo, hi = (DARK_P, LIGHT_P) if then else FADE_P
+    return tuple(",".join(f"{v / 255:.3f}" for v in c) for c in (lo, hi))
+
+
+def _lum_scene(W, H, seed):
+    """The scene in the print as luminance (0..1), W x H, and the floor glow's mask: the rig's room seen from the
+    door, rig 2 against the back wall (its frame open, the far side's glare in it, the housing's lamp lit), two keepers
+    in white coats standing back at the left, one with a catch pole held out. The animal is not here (the sprite)."""
+    L = [0.6] * (W * H)
+    rnd = random.Random(seed)
+
+    def put(x, y, v, a=1.0):
+        if 0 <= x < W and 0 <= y < H:
+            i = y * W + x
+            L[i] = L[i] + (v - L[i]) * a
+
+    def rect(x1, y1, x2, y2, v, a=1.0):
+        for y in range(max(0, int(y1)), min(H, int(y2))):
+            for x in range(max(0, int(x1)), min(W, int(x2))):
+                put(x, y, v, a)
+
+    def disc(cx, cy, r, v, a=1.0):
+        for y in range(int(cy - r) - 1, int(cy + r) + 2):
+            for x in range(int(cx - r) - 1, int(cx + r) + 2):
+                d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
+                if d <= r:
+                    put(x, y, v, a * min(1.0, r - d + 0.5))
+
+    def glow(cx, cy, r, v, f):
+        for y in range(int(cy - r), int(cy + r) + 1):
+            for x in range(int(cx - r), int(cx + r) + 1):
+                d = math.hypot(x - cx, y - cy) / r
+                if d < 1:
+                    put(x, y, v, f * (1 - d) ** 1.6)
+
+    sx1, sx2, ox1, ox2, top, otop, HZ = PHOTO_RIG
+    for y in range(H):                                           # the back wall: glazed tiles, a darker dado
+        for x in range(W):
+            if y < HZ:
+                v = 0.64 - 0.06 * y / HZ
+                if y >= 70:
+                    v = 0.5
+                if (x % 10 == 0 or y % 10 == 0) and y < 70:
+                    v -= 0.05
+                if y == 70:
+                    v = 0.38
+            else:                                                # the floor: lino squares in perspective
+                t = (y - HZ) / (H - HZ)
+                v = 0.4 - 0.1 * t
+                u = (x - 97) / (0.35 + t)
+                if int(u // 18) % 2 == int((y - HZ) ** 0.8 // 6) % 2:
+                    v -= 0.03
+            L[y * W + x] = v
+    # the rig: housing sides 52..73 and 121..142 from y 22, the top over the opening, the frame's trim, the opening
+    for y in range(top + 4, HZ + 3):                             # its shadow on the back wall, to the right
+        rect(sx2, y, sx2 + 9 - (y - top) // 14, y + 1, 0.0, 0.3)
+    rect(sx1 - 6, top + 3, sx1, HZ + 2, 0.46)                    # the left housing's side, seen (lit less)
+    for y in range(top + 3, HZ + 2):
+        put(sx1 - 6, y, 0.3)
+    rect(sx1, top, sx2, HZ + 1, 0.7)                             # blue-grey enamel
+    for x in range(sx1, sx2):                                    # lit from the left (the flash at the camera)
+        for y in range(top, HZ + 1):
+            put(x, y, 0.7 - 0.08 * (x - sx1) / (sx2 - sx1))
+    rect(sx1, top, sx2, top + 2, 0.9)                            # the aluminium edge
+    rect(sx1, HZ - 5, sx2, HZ + 1, 0.28)                         # the plinth
+    for x0 in (sx1, ox2 + 3):                                    # each side: louvres, the lamp, a panel
+        w = 21
+        for y in range(top + 9, top + 28, 3):
+            rect(x0 + 4, y, x0 + w - 4, y + 1, 0.4)
+        glow(x0 + w / 2, top + 37, 12, 1.0, 0.5)
+        disc(x0 + w / 2, top + 37, 3.2, 0.22)
+        disc(x0 + w / 2, top + 37, 2.4, 1.0)
+        rect(x0 + 3, top + 47, x0 + w - 3, top + 48, 0.5)
+        rect(x0 + 3, top + 70, x0 + w - 3, top + 71, 0.5)
+        rect(x0 + 3, top + 47, x0 + 4, top + 71, 0.5)
+        rect(x0 + w - 4, top + 47, x0 + w - 3, top + 71, 0.5)
+        for px, py in ((x0 + 5, top + 49), (x0 + w - 6, top + 49), (x0 + 5, top + 68), (x0 + w - 6, top + 68)):
+            put(px, py, 0.35)
+    rect(ox1 - 3, otop, ox2 + 3, HZ, 0.3)                        # the frame's trim
+    rect(ox1 - 3, otop, ox1 - 2, HZ, 0.5)
+    for y in range(otop + 1, HZ):                                # the far side: a glare, mottled, smoke at its head
+        for x in range(ox1, ox2):
+            t = (y - otop) / (HZ - otop)
+            v = 0.95 - 0.18 * t
+            v -= 0.32 * max(0.0, vn(x, y, seed + 1, 7) - 0.45)
+            if t > 0.72:
+                v -= 0.25 * (t - 0.72) / 0.28 * (0.5 + vn(x, y, seed + 2, 4))
+            L[y * W + x] = v
+    rect(ox1 + 3, top + 3, ox2 - 3, otop - 3, 0.93)              # the plate: RIG 2. / REACH: / 36 HOURS.
+    rect(ox1 + 3, top + 3, ox2 - 3, top + 4, 0.35)
+    rect(ox1 + 3, otop - 4, ox2 - 3, otop - 3, 0.35)
+    tmp = Img(40, 6, (0, 0, 0, 0))
+    text(tmp, "RIG 2", 0, 0, (255, 255, 255), 1)
+    for y in range(5):
+        for x in range(30):
+            if tmp.px[y * 40 + x][3]:
+                put(ox1 + 7 + x, top + 6 + y, 0.25)
+    rect(ox1 + 7, top + 13, ox2 - 9, top + 14, 0.5)
+    for y in range(otop, HZ + 30):                               # the glare spilled on the floor in front of it
+        for x in range(ox1 - 30, ox2 + 30):
+            if y < HZ:
+                continue
+            d = math.hypot((x - (ox1 + ox2) / 2) / 1.6, (y - HZ) * 1.4) / 46
+            if d < 1:
+                put(x, y, 0.75, 0.55 * (1 - d) ** 1.5)
+    # the keepers: white coats, dark trousers; the nearer one holds the catch pole out with both hands
+    for (bx, by, hp, hair, pole) in ((22, 127, 62, 0.18, False), (44, 121, 60, 0.55, True)):
+        sh = hp * 0.14
+        rect(bx - sh - 2, by - 1, bx + sh + 8, by + 2, 0.0, 0.3)            # the shadow at the feet
+        leg = hp * 0.075
+        for dx in (-leg - 1, 1):
+            rect(bx + dx, by - hp * 0.28, bx + dx + leg, by - 1, 0.16)       # the trousers
+            rect(bx + dx - 1, by - 2, bx + dx + leg + 1.5, by, 0.06)        # the shoes
+        y_sh, y_hem = by - hp * 0.8, by - hp * 0.26
+        for y in range(int(y_sh), int(y_hem) + 1):                          # the coat
+            t = (y - y_sh) / max(1, y_hem - y_sh)
+            half = sh * (0.92 + 0.22 * t)
+            for x in range(int(bx - half), int(bx + half) + 1):
+                f = (x - (bx - half)) / (2 * half)
+                v = 0.95 - max(0.0, f - 0.55) * 0.55
+                if abs(x - bx) < 0.6 and y > y_sh + 3:
+                    v = 0.7                                                  # its front edge
+                put(x, y, v)
+        for k in range(3):                                                  # buttons, a breast pocket
+            put(int(bx) + 1, int(y_sh + 6 + k * 6), 0.4)
+        rect(bx - sh * 0.7, y_sh + 5, bx - sh * 0.2, y_sh + 6, 0.62)
+        rect(bx - 2, y_sh - 1, bx + 3, y_sh + 3, 0.78)                      # the collar, a tie
+        put(int(bx), int(y_sh + 2), 0.2)
+        put(int(bx), int(y_sh + 3), 0.2)
+        rad = hp * 0.075
+        hx, hy = bx + 0.5, by - hp * 0.885
+        disc(hx - 0.3, hy - rad * 0.3, rad, hair)                           # the hair
+        disc(hx + 0.5, hy + rad * 0.15, rad * 0.8, 0.62)                    # the face (turned to the rig)
+        put(int(hx + rad * 0.45), int(hy), 0.3)                             # an eye
+        rect(hx - rad - 0.5, hy - rad * 0.1, hx - rad + 1, hy + rad * 0.5, 0.55)   # an ear
+        rect(hx - 1, hy + rad - 1, hx + 2, hy + rad + 1, 0.5)              # the neck
+        if pole:                                                            # both arms forward to the pole
+            for k in range(9):
+                rect(bx + sh - 2 + k, y_sh + 8 + k * 0.4, bx + sh + k, y_sh + 12 + k * 0.4, 0.86)
+            disc(bx + sh + 8, y_sh + 12, 1.6, 0.55)
+        else:                                                               # a clipboard against his chest
+            for k in range(6):
+                rect(bx + sh - 1, y_sh + 10 + k, bx + sh + 1, y_sh + 11 + k, 0.86)
+            rect(bx - 3, y_sh + 12, bx + sh + 2, y_sh + 24, 0.92)
+            rect(bx - 3, y_sh + 12, bx + sh + 2, y_sh + 13, 0.3)
+            for k in range(3):
+                rect(bx - 2, y_sh + 15 + k * 3, bx + sh, y_sh + 16 + k * 3, 0.6)
+    return L
+
+
+def photo_parts(wall, spec, then):
+    """The photograph on its wall, at twice the size: (base, over) as Img, base the wall (`wall`, a Wall painted with
+    the wall's own look) at twice the size with the frame, its mount, the print and the caption on it; over (RGBA)
+    what lies over the animal (the catch pole's end and its noose; THEN the glass's glint; NOW the glass cracked and
+    dusty), drawn in the same textures.txt entry over the sprite (gfx_dogs.make)."""
+    W2, H2 = 2 * wall.w, 2 * wall.H
+    base = Img(W2, H2)
+    for y in range(H2):
+        for x in range(W2):
+            base.px[y * W2 + x] = list(wall.im.px[(y // 2) * wall.w + x // 2])
+    over = Img(W2, H2, (0, 0, 0, 0))
+    fw, fh = PHOTO_FRAME
+    fx, fy = (W2 - fw) // 2, 2 * (wall.z0 - PHOTO_TOP)
+    rnd = random.Random(2330 + then)
+    dark, light = (DARK_P, LIGHT_P) if then else FADE_P
+
+    def bl(im, x, y, c, a):
+        if 0 <= x < im.w and 0 <= y < im.h and a > 0:
+            p = im.px[y * im.w + x]
+            pa = p[3] / 255
+            na = a + pa * (1 - a)
+            for i in range(3):
+                p[i] = int(round((c[i] * a + p[i] * pa * (1 - a)) / na))
+            p[3] = int(round(na * 255))
+
+    for y in range(fy + 3, fy + fh + 7):                         # its shadow on the wall
+        for x in range(fx + 3, fx + fw + 7):
+            bl(base, x, y, (20, 18, 16), 0.32)
+    nx, ny = fx + fw // 2, fy - 34                               # the wire to its nail
+    for k in range(2):
+        ex = fx + 20 if k == 0 else fx + fw - 21
+        n = 60
+        for i in range(n + 1):
+            x, y = int(ex + (nx - ex) * i / n), int(fy + 6 + (ny - fy - 6) * i / n)
+            bl(base, x, y, (70, 66, 60) if then else (96, 80, 62), 0.9)
+    base.disc(nx, ny, 2.5, (40, 38, 36))
+    base.disc(nx - 0.6, ny - 0.6, 1, (150, 146, 140))
+    frame = (24, 22, 22) if then else (70, 66, 62)               # black lacquered wood; NOW dull and chipped
+    for y in range(fy, fy + fh):
+        for x in range(fx, fx + fw):
+            e = min(x - fx, y - fy, fx + fw - 1 - x, fy + fh - 1 - y)
+            if e < 10:
+                c = frame
+                if e in (0, 9):
+                    c = shade(frame, 0.6)
+                elif e in (2, 3) and (x - fx < 10 or y - fy < 10):
+                    c = shade(frame, 2.6 if then else 1.5)      # the lit bevel, top and left
+                if not then and h32(x // 2, y // 2, 2331) < 0.03:
+                    c = (132, 112, 86)                           # a chip to the bare wood
+                base.px[y * W2 + x] = list(c) + [255]
+    mount = (228, 222, 204) if then else (198, 182, 146)         # the mount; NOW yellowed, foxed
+    for y in range(fy + 10, fy + fh - 10):
+        for x in range(fx + 10, fx + fw - 10):
+            c = mix(mount, (200, 192, 170), 0.15 * h32(x // 3, y // 3, 2332))
+            if not then and vn(x, y, 2333, 12) < 0.18:
+                c = mix(c, (150, 120, 80), 0.35)
+            base.px[y * W2 + x] = list(c) + [255]
+    px0, py0, pw, ph = PHOTO_PRINT
+    px0, py0 = fx + px0, fy + py0
+    m = PHOTO_SCENE
+    sw, shh = pw - 2 * m, ph - 2 * m
+    L = _lum_scene(sw, shh, 2334)
+    paper = (236, 228, 202) if then else (212, 196, 156)
+    for y in range(ph):
+        for x in range(pw):
+            base.px[(py0 + y) * W2 + px0 + x] = list(paper) + [255]
+    for y in range(shh):
+        for x in range(sw):
+            v = L[y * sw + x]
+            v = v * v * (3 - 2 * v) * 0.55 + v * 0.45                # an old print's contrast
+            u, t = (x + 0.5) / sw - 0.5, (y + 0.5) / shh - 0.5
+            v *= 1 - 0.5 * (u * u + t * t) ** 1.2                   # the corners darker
+            v = 0.06 + 0.9 * v + rnd.uniform(-0.035, 0.035)
+            if not then:
+                v = 0.25 + 0.6 * v
+            c = mix(dark, light, min(1.0, max(0.0, v)))
+            if not then and vn(x, y, 2335, 9) < 0.12:
+                c = mix(c, (168, 130, 84), 0.4)                      # foxing
+            base.px[(py0 + m + y) * W2 + px0 + m + x] = list(c) + [255]
+    for y in range(py0 + ph, py0 + ph + 2):                      # the print's shadow on the mount
+        for x in range(px0 + 1, px0 + pw + 1):
+            bl(base, x, y, (60, 54, 44), 0.35)
+    ink = (40, 34, 28) if then else (92, 80, 64)                 # the caption, typed on the mount under the print
+    z = py0 + ph + 8
+    for s in PHOTO_CAPTION:
+        stop = s.endswith(".")                                   # the full stop set close (the face spaces it)
+        s = s.rstrip(".")
+        tw = len(s) * 12 - 2 + (4 if stop else 0)
+        tmp = Img(tw + 2, 10, (0, 0, 0, 0))
+        text(tmp, s, 0, 0, (255, 255, 255), 2)
+        if stop:
+            tmp.rect(tw - 2, 8, tw, 10, (255, 255, 255))
+        for yy in range(10):
+            for xx in range(tw + 2):
+                if tmp.px[yy * tmp.w + xx][3]:
+                    base.px[(z + yy) * W2 + fx + (fw - tw) // 2 + xx] = list(ink) + [255]
+        z += 14
+    # over the animal: the pole from the keeper's hands to the noose round its neck
+    sx, sy = px0 + m, py0 + m
+    pole = shade(dark, 1.4)
+    hx, hy = 44 + 60 * 0.14 + 8, 121 - 60 * 0.8 + 12
+    nxk, nyk = PHOTO_SPRITE[1] + 14, PHOTO_SPRITE[2] + 16
+    n = 120
+    for i in range(n + 1):
+        x = hx + (nxk - hx) * i / n
+        y = hy + (nyk - hy) * i / n
+        for dy in (0, 1):
+            over.px[(sy + int(y) + dy) * W2 + sx + int(x)] = list(pole) + [255]
+    for k in range(40):                                          # the noose
+        a = 2 * math.pi * k / 40
+        x, y = nxk + 5 * math.cos(a), nyk + 3 + 6 * math.sin(a)
+        over.px[(sy + int(y)) * W2 + sx + int(x)] = list(shade(dark, 1.8)) + [255]
+    sx1, sx2, ox1, ox2, top, otop, HZ = PHOTO_RIG                # the animal's hind half in the frame's glare
+    veil = mix(dark, light, 0.9)
+    for y in range(otop + 1, HZ):
+        for x in range(ox1, ox2):
+            t = (y - otop) / (HZ - otop)
+            bl(over, sx + x, sy + y, veil, 0.5 - 0.3 * t)
+    if then:                                                     # the glass: a glint across the corner
+        for i in range(70):
+            for k in range(6):
+                bl(over, px0 + 120 + i // 2 + k - i // 2 + i, py0 + i, (255, 255, 250), 0.1 if k < 4 else 0.05)
+    else:                                                        # dust on the glass, and the glass cracked
+        for y in range(fy + 10, fy + fh - 10):
+            for x in range(fx + 10, fx + fw - 10):
+                bl(over, x, y, (176, 168, 150), 0.12 + 0.08 * vn(x, y, 2336, 16))
+        cxk, cyk = px0 + pw * 0.62, py0 + ph * 0.35
+        for k in range(6):                                       # a star from a blow, its rays to the frame
+            a = rnd.uniform(0, 2 * math.pi)
+            x, y = cxk, cyk
+            for i in range(rnd.randint(40, 140)):
+                a += rnd.uniform(-0.12, 0.12)
+                x += math.cos(a)
+                y += math.sin(a)
+                if not (fx + 10 <= x < fx + fw - 10 and fy + 10 <= y < fy + fh - 10):
+                    break
+                over.px[int(y) * W2 + int(x)] = [228, 226, 216, 255]
+                bl(over, int(x) + 1, int(y) + 1, (30, 28, 26), 0.5)
+    return base, over, (sx, sy)
+
+
 PICTURES = {"shelter": p_shelter, "house": p_house, "plan": p_plan, "gate": p_gate, "hatch": p_hatch,
             "lever": p_lever, "rules": p_rules, "weigh": p_weigh, "glass": p_glass, "keepers": p_keepers,
             "board": p_board, "card": p_card, "bones": p_bones, "skulls": p_skulls, "bigbones": p_bigbones,
-            "counter": p_counter, "cabinet": p_cabinet}
+            "counter": p_counter, "cabinet": p_cabinet, "days": p_days, "intake": p_intake}
 
 
 # === sprites ======================================================================================================

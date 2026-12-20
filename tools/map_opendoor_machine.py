@@ -223,6 +223,13 @@ def build(lv):
         assert shift(then.P(L(a)), then.P(L(b)), (-1, 0)) == 0
     hang((0, 320), (0, 256), NOTICE)
     hang((0, 352), (0, 320), CALENDAR)
+    # (2026-12-20) MAP28's CALIBRATION doorway at the north end of the east wall (local y 704..768, 16 deep, its head
+    # at 96), shut THEN: the Institute's double doors (gfx_return AJ28RCD), a face only, no USE, CALIBRATION over it
+    # (AJ28RSG); NOW the hall's Doom wall goes on (as MAP28's AFTER: that corner is the plain wall)
+    then.sector([L((1024, 704)), L((1024, 768)), L((1040, 768)), L((1040, 704))], floor=FLOOR, ceil=FLOOR + 96,
+                wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", light=176)
+    then.line(L((1040, 704)), L((1040, 768)), mid="AJ28RCD", exact=True)
+    then.line(L((1024, 704)), L((1024, 768)), upper="AJ28RSG", dontpegtop=True)
     for (x, y), kind, solid in (((288, 736), TALL_T, 1), ((736, 736), TALL_T, 1), ((168, 584), TROLLEY_T, 0),
                                 ((548, 158), SMALL_T, 0)):
         then.thing(*L((x, y)), kind, args=(1, solid))

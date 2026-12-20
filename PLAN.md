@@ -436,9 +436,67 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   **Built 2026-12-10**: "MAP21: the lobby and the gallery THEN as designed (built 2026-12-10)", at the end (the
   board of honour has its own wall THEN, the south wall east of the street doors). **Seen by Vadim in play,
   2026-12-10:** all four (the cage, the key board with key 1, the evening doors, the board of honour); no note.
+- **A way out that does not start the machine** (Vadim, 2026-12-20; **planned only, nothing built, A or B not
+  chosen**): "In map21 to open exit door we actually launch machine, which looks exactly like actual experiment
+  next day (map25). I think we need to come out with different exit idea for this level, it looks strange that
+  we launch machine here just to open exit door." And, of the plan below: "It's just to add to plan, not
+  implement right now."
+  - *Today*: THEN, keys 1 and 2 turn at the machine's desk (`AjarLongRunDesk`, `src/zscript/map21.zs`); with the
+    clocked door hung in 101 the machine starts (the hall's light 176 to 240, `weapons/bfgf`, "The machine starts
+    on the door it was found with.") and holds the north shutter up (`post21.north_shutter`); behind it the
+    night room, GREEN hung in HOME is the way out (`puzzle21.built_exit`: the walk hallT to nightT needs "12"
+    and the clocked door hung in 101). MAP25 has the same hall, the same two keys at the desk, the same light
+    and sound (`AjarLedger`, `src/zscript/ledger25.zs`). The run card of `story-experiment` (Experiment 1
+    booked for door No. 1, tomorrow) speaks against a start on the 14th too.
+  - **A (Claude's recommendation): the keys lock up, they start nothing.** The hall's notice already says
+    "EXPERIMENT 1 TOMORROW ... LOCK UP", and key 1 is the porter's key from his board. The brass shutter becomes
+    the duty room's night door, with a two-lock key box beside it (a body, not a picture) and a plate ("DUTY
+    ROOM / NIGHT KEYS 1 AND 2"): both keys turned there, the shutter goes up and stays up, with a shutter's
+    sound and nothing else. The machine stays dark all level, the door only hangs in it; the desk THEN is
+    sealed, USE: "Locked off for the night. Experiment 1 is tomorrow." MAP25 is then the only time the machine
+    runs, and "The machine starts twice" leaves `STORY.md`. The puzzle keeps its shape: GREEN comes into the
+    hall THEN only through 101, so the vestibule, BLUE and the hall's fight stay needed. "Take the door out and
+    the shutter comes down" goes.
+    To build: the solver first (the shutter by the keys alone, set from the hall's side and never undone, the
+    build and the model agreeing on that; a way out, no stuck state, nothing lost, every cause and the
+    vestibule still needed); then one worker (key box and plate in `post21.py`, the sealed desk, `map21.zs`
+    without the start, the autotest `outByTheWayOut`, which reads `desk.running`); the same key box in MAP25's
+    hall, which shares `post21`, its locks under a shut lid there, since MAP25's player holds keys 1 and 2 for
+    the desk; a full build with MAP21's proof, smoke tests of MAP21 and MAP25; `STORY.md` in the same task.
+  - **B: the way out as a fourth long cause.** THEN the two keys lock the fire shutter down for the night; NOW
+    the room behind it was kept from Doom for forty years ("The shutter has been down for forty years."), and
+    the way out is built there, NOW. It is the level's own rule and shows "what a door shut THEN keeps out NOW"
+    (`STORY.md`, point 10) for the first time. Much dearer: the night room moves to NOW, the solver gets a
+    fourth cause, the hall's big fight no longer comes out of that wall, and how the shutter opens NOW is not
+    found yet. A design round with the solver before anything else.
+  - *Dropped*: out by the staff's way (turnstile, pass office, the pocket's night grille): GREEN would reach it
+    through the pocket, the hall NOW would not be needed, and BLUE and the beam fall out of the puzzle. A dry
+    run or lamp test: still the machine starting.
+  - *Waits for his word*: A or B; the wording of the plate and the two lines; whether he must leave with the
+    clocked door in hand (the shutter no longer needs it hung; it would answer the second gap of MAP22's item
+    below, "who took it out of the machine": he did. Left out unless he says so).
 
 ### MAP22 "Day Return"
 
+- **The forty-year door's two gaps, told** (Vadim, 2026-12-20; to discuss and maybe close later, nothing
+  built): "we don't tell how it went from the bus 14th to the institute 15th (map25)? Just for plan now, maybe
+  we could discuss and implement that part of story later." And, the same day: "add to plan both gaps to
+  discuss (and maybe close) later: 14th - from bus to machine; 14-15th from machine to other frame in
+  institute so then I put it to machine again 15th." The two gaps in the door's round (`STORY.md`, point 8):
+  1. **The 14th: from the bus to the machine.** MAP22 leaves it on the bus; in MAP21, the 14th's evening, it
+     hangs in the machine ("The machine starts on the door it was found with.").
+  2. **The 14th's evening to the 15th: out of the machine again.** MAP21 ends with it hung in the machine
+     (the machine runs only while it hangs there); MAP25 starts with it leaning NOW in the start hall
+     (`tools/map_opendoor.py`, in no frame), and he hangs it in the machine THEN himself. Nothing says who
+     took it down or where it was. Claude's note: it turns up on NOW's side, where there is nobody but him,
+     which leans to his own hand; not decided.
+
+  One telling may close both (if the door only ever moves by his hand). Which level tells it is open too: MAP22 (where the door leaves the bus), MAP21 (where it hangs in the
+  machine on the 14th's evening), MAP25 (the field trials room) or MAP29 (where he watches himself carry it to
+  the bus). The two ways named so far, and the two questions of the same day that go with it (who of THEN could
+  have used the door; NOW day for day with THEN), are in `STORY.md`, "Open, or unsaid on purpose", "To be
+  settled". The session that takes it up settles the story with Vadim first and writes it into `STORY.md`.
+  **B**.
 - ~~**The square NOW as the reference's place forty years on**~~ **Built 2026-12-13** (task `square-now`; PLAN.md,
   "The square with the bus is one place: the reference"): NOW the houses round the square over the open ground
   under the night sky at 512 (the museum's storeys dead and boarded), the depot's range NOW, the old bus a block,
@@ -496,6 +554,16 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP23 "Sleeping Dogs"
 
+- **The stones go; a thing built after rig 2 brings the animals** (Vadim, 2026-12-20; to design, nothing
+  built): "maybe we could figure out the way to get rid of that stones, and use something built after that
+  rig2, that can get more anymals from the future?" Today each run is stocked by a pad of Doom's stone at its
+  end (`AjarStockGate`, `src/zscript/map23.zs:5-11`), which nobody in the story put there; the intake board of
+  2026-12-20 calls it "BY THE STONE". Wanted: the Institute's own device, made after the bench machine (a
+  later rig, or a small fixed door to after in each run), through which a new animal of the run's kind
+  comes when the run is empty. The puzzle's rule stays (no animal can be lost for good); what changes is
+  the thing at the end of the run, its look and its name, the intake board's last lines ("BY THE STONE",
+  "SINCE: BY THE STONES."), and `STORY.md`, point 6. To settle first: what the device is called and how it
+  sits with rig 2 standing set 36 hours back on the 13th to the 15th. **A**: a thing in the level with no cause.
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
   file): the hall doubled, the north passage, the lecture room, the surgery, the bone room, the gallery, the stalls'
   run to y 1920, two secrets. **Played by Vadim, 2026-12-10: "map23 is good"**, with no note on the new fights
@@ -515,6 +583,15 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP24 "Left Hanging"
 
+- **The first company THEN comes once the times are joined** (decided with Vadim 2026-12-20, "map24 - ok";
+  tried in task `story-frames`, not built). THEN is the 14th, the day before the experiment, and 4 zombiemen, 3
+  sergeants and 2 imps stand awake in the hall from the map's start (`tools/map_lefthanging.py:841-843`); the
+  story's rule is that THEN has no monsters but the kept animals and those that come once a door has joined
+  the times (`STORY.md`, "Monsters THEN, the rule"). The generic cause 64 cannot be used: the ten-year door
+  hangs 122/142 from the start, so `then.zs` counts the times as joined at tic 0 (the finding is in the
+  section "Story plates ..." of 2026-12-20 at the end). Plan: a cause of the level's own, set by `map24.zs`
+  the first time the player stands THEN, and the same nine as ambushers on it at the same spots, about a
+  second later; the level's counts and `ToCome` checks with it (see the brief's list in that section). **A**.
 - **Played by him 2026-12-18** (Vadim: "24, 25, 32 - played", to the list of the versions that waited for his play; no
   note with it: taken as all right until he says, Claude's reading). The "not played" and "not seen" lines below
   are from before that.
@@ -715,6 +792,19 @@ Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling 
 and five doors, the night room behind id's exit door, The Chasm's ledges, the found door in the cave's bay and the
 secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
+- **How Doom comes to Earth AFTER, told** (Vadim, 2026-12-20; to design, nothing built): "in map27 we have
+  special door to the doom own world. So obviously this is how monsters get to the earth AFTER, right? But
+  this part of story is not clear by now." The level has Doom's own door, which leads to another place and
+  not to another year (the study's log, `src/zscript/study27.zs:182-185`: "not another year. Another place.";
+  the plate "FOUR COLUMNS. FOUND ON THE SITE.", `tools/gfx_eve27.py:606`), and nothing says that this is the
+  way Doom's creatures first came to the Earth of AFTER, from where they leak back through the machine
+  (`STORY.md`, points 9 and 10). The session that takes it up has a reader set out what MAP27 shows and says
+  of that door today, then settles how the level tells it (shown, not explained: a few words or pictures),
+  and writes the decided story into `STORY.md`. **A**: the story's first cause, and the player cannot read it.
+- **Doom's own doors look medieval, not Doom's** (Vadim, 2026-12-20, same message: "that doors itself, looks
+  more like something mideval, rather then doom's, right? Maybe we could rethink that later."). A new look for
+  them, as a look board for his choice; with the item above, since what the door is decides how it looks.
+  **B**.
 - **Vadim, 2026-12-18: "secret exit is better, but could we put blue door in some other place at least?"** The
   secret night room's BLUE leans beside its own frame. The model's study (2026-12-18) says where else it can stand:
   never leaning loose; on a rack of its own, going into no frame but its own; as an ordinary 64 door at six places
@@ -1255,6 +1345,18 @@ version, not the map. Owed**, each struck by the task that builds it:
   MAP29 (they stand where its night room, the exchange and the houses are). The frames and the model (ROUND's graph)
   are meant to stay. What moves here is known only when MAP29's model exists: built with or after MAP29's fourth
   version, not before. BLUE at the stop (hung NOW) is nobody's of MAP29: not asked again, his to say.
+- **The bus keeps its frames** (Vadim, 2026-12-20; to design, nothing built): "it's bus that looks differently
+  every time (especially in map30 - where it has only 2 frames). I understand that we travel between different
+  timelines ... but still difficult to explain why it could have only 2 frames (and only one AFTER and BEFORE)
+  after all. Maybe at least number of frames we could keep, but make some of them functional or not based on
+  timeline?" The bus is one thing across MAP10, MAP22, MAP28, MAP29 and MAP30 (MAP22's has six numbered doors);
+  in MAP30 it has two frames, and one only AFTER and BEFORE. Plan (his, a line): the same number of frames on
+  the bus in every level and at every time, and the level decides which of them work: a frame that leads
+  nowhere there is shut, dead or empty and says so by its look, not missing. The session that takes it up
+  first has a reader list the bus as built in each of the five levels and at each time (frames, their
+  numbers, plates, which lead where), then settles what a frame out of use looks like, and checks MAP30's
+  round and its solver against the added frames (a frame more is a place more to hang a door). **A**: a
+  thing the player sees and cannot explain. `STORY.md` gets a line when it is decided.
 - **The flood's balance, by his play.** Measured in the lab (few runs): the gallery can be held for a minute or more
   while the ammunition lasts (he dies there after 52 to 164 s), and dropping at once and running to RED costs nothing
   (2.3 s, no damage). If the gallery must not be held: less ammunition, fliers earlier in the mix, or a way up for
@@ -18477,8 +18579,16 @@ Nobody tells it. Each line is something the player does or walks through.
    its site, which the player took NOW from the wing's room A and left
    there BEFORE: "MAP24: the first door is found NOW and left BEFORE".)
 2. **The clock department made a door keep its when**: the door to before.
-   It is the player's tool in this part, and it is safe.
+   (2026-12-20) That door is its door No. 1, ten years back (MAP24's rig:
+   "THE CLOCK DEPARTMENT / DOOR No. 1 / REACH TEN YEARS"). The player's tool
+   in this part is a clocked door of forty years, which nobody made (line
+   5, and MAP28: he leaves it in the depot on the night of the 13th, it is
+   found there on the 14th). It is safe.
 3. **The big machine was built for the other direction: a door to after.**
+   (2026-12-20) In the machine a clocked door reaches twice as far. The plan
+   of Experiment 1 (the 15th, a quarter to twelve) was door No. 1 in it:
+   twenty years on (the run card on the machine in MAP21, MAP25 and MAP28).
+   The forty-year door went in instead and reached eighty years from THEN.
    What was on its far side is Doom II: the same Earth, later. A door works
    both ways (core rule 5), so what lived there came back through it. That
    is where the monsters are from, why the institute was shut and left, and
@@ -18601,7 +18711,10 @@ done now. The level starts and ends at the machine.
 6. *MAP11's lobby, then*, from inside: the mosaic, the board of honour with
    every photograph still up, the clock going.
 7. *The way out.* The machine then: its frame stands empty and wired, and
-   it starts only with a clocked door in it. The player hangs theirs and
+   it starts only with a clocked door in it (2026-12-20: the Institute's own
+   is door No. 1, the ten-year door, booked for Experiment 1, twenty years on
+   in the machine; this hall never has it, and the machine's frames refuse
+   it). The player hangs theirs, the forty-year one, and
    leaves by the brass way out it opens. That is the door they found there
    at the start: nobody made it.
 
@@ -23965,6 +24078,8 @@ and what was led away is not there.
   gate of Doom's stone (a teleporter's pad), and when no specimen of the
   run's kind is alive in that run or its pen, another arrives there. It is
   the leak, and it is the rule that nothing can be lost.
+  (2026-12-20: where the first animals came from, before the stones: rig 2, told on the walls THEN; "MAP23: the
+  day counter, the intake board and the photograph", at the end of this file.)
 - *No frame beyond a way that bones make* (the scales' closet, the ledges),
   except the way out. With the clocked door hung beyond such a way and the
   player dropped back, the bones would be gone and the door out of reach.
@@ -37951,6 +38066,8 @@ leaf indoors.
 **Not taken.**
 - A second look for the whole wing while no door hangs BEFORE (the institute with no doors at all): it says most and
   costs a look board; the painting and the test room carry it.
+  (2026-12-20: what BEFORE's frames themselves say is built instead: "BEFORE's frames are builders' doorways, the
+  pattern plate, the maker's plate", at the end.)
 - The plan on the lobby's wall goes on showing the test room when it was never built.
 - The board of honour's photograph of "nobody: a frame with a door in it" ("Seen early", 9): THEN the lobby's long
   wall is the mosaic, so the board is never seen whole; it wants its own place.
@@ -43404,8 +43521,9 @@ repeats MAP24's first door).
 
 **Why he does it, without a line of text.** He ran Experiment 1 himself (MAP25) and has seen what came of it (25's
 second half, 26, 27). On the night of the 13th the machine stands empty and wired and the experiment is two days
-off. With no clocked door there is no experiment. So he carries the only one there is out of the Institute and
-loses it where a door is one of many: the bus depot, where doors are fitted. That is the right thing, as "The time
+off. (2026-12-20) Without this door there is no experiment that reaches AFTER: the Institute's own, door No. 1, would
+have reached twenty years on in the machine. So he carries the one that reaches eighty out of the Institute and loses
+it where a door is one of many: the bus depot, where doors are fitted. That is the right thing, as "The time
 door in the depot" asked. He is the reason it is there on the 14th.
 
 ### The concept
@@ -67401,6 +67519,208 @@ only).** On the packed package: SIDE 1 67/0, 2 1/0, 3 25/0, 4 1/0, 5 5/0 with th
 21/0. The session's look at the pictures: the tic before and the tic after the move are one picture (the lamp's
 cord apart: the sprite's look), the look down into the floor's frame shows the leaf lying open beside the hole and
 the hall turned in it. **Not played by Vadim**: `MAP=SIDE ./run.sh`.
+
+## MAP23: the day counter, the intake board and the photograph (task `map23-counter`, 2026-12-20; a worker on Opus for Claude on Fable)
+
+**The decision (Vadim with the session, 2026-12-20; STORY.md).** The house THEN keeps Doom's monsters years before
+Experiment 1, and nothing said where they came from: "how they get Doom world before THEN?", and "map23 doesn't look
+like it was all build in couple days to keep doom monsters, right? It's at least couple years how it looks". Decided:
+they came through the Institute's bench machine, rig 2 (MAP28's CALIBRATION room), on which the clock department tried
+the door to after in small, years before Experiment 1; the Institute kept what came through. Then, the same day:
+"maybe we could add to map23 something about that second leak (from THEN to earlier), some words/pictures on the
+walls THEN, and it's explained later". So the house lets the player wonder; the answer is MAP25's card and MAP28's rig.
+No rule, message, monster or clock changed. The Doom gates' note above ("The house is always stocked") points here.
+
+**What was built** (tools/dogs23.py hang, 9; painters in tools/gfx_dogs3.py, looks 1 and 2 borrow them; each THEN
+new and NOW the same aged at the same spot):
+- **The day counter**, the Institute's instrument in the manner of MAP24's record (gfx_look24_4.cabinet_front, MAP21's
+  Lamps and Reels): a cabinet front from the floor, 126 wide: SPECIMENS / CAME THROUGH RIG 2 / the count on drums /
+  DAYS KEPT, two reels and a head behind glass, lamps (none red), keys, louvres. THEN 1 096; NOW 1 097 (stopped the
+  day after, with every clock), the enamel dulled and dusty, chipped, rust run from the cap, green grime from the
+  floor, every lamp dark and one broken, a key gone, the reels' glass cracked; the count still reads. Two of it:
+  the yard's south wall (448..576, -256), 160 high, straight ahead of the player as he steps out of frame 121 (101
+  NOW); the isolation run's north wall (304..432, 1472), 136 high under its 160 ceiling, at his left as he comes in by
+  frame 124 (NOW the guard room's wall, beside the partition).
+- **The intake board**, the keepers' chalk on a slate as the run boards: INTAKE / DAY 1 ROSIE RIG 2 / DAY 9 BRUTUS RIG
+  2 / DAY 40 DUKE RIG 2 / DAY 212 TINY RIG 2 CAME SMALL / DAY 380 PINKY BY THE STONE / SINCE: BY THE STONES. / THERE IS
+  ALWAYS ANOTHER. (in three columns, every line fits at the run boards' size). On the isolation run's north wall
+  beside the counter (480..704, 1472), not the south wall west of the name board: NOW that wall is cut by the
+  antechamber's corridor (96..160) and the partition (256..272), so no twin could hang at the same spot. NOW the chalk
+  is gone but for a trace; RIG 2 (four times) and ALWAYS ANOTHER still read; the slate cracked.
+- **The photograph** ROSIE. / THE FIRST THROUGH / RIG 2. (the caption typed on its mount), framed in black, hung on a
+  wire: rig 2 against a tiled wall (its housing, louvres, both lamps lit, the RIG 2 plate, the frame's glare), two
+  keepers in white coats standing back at the left, one with a catch pole whose noose is round the animal's neck, and
+  the animal: Doom's own pink demon (SARGA2A8) in the print's tones, its hind half still in the frame's glare. On
+  the yard's west wall north of the shelter (0, 352..480), ahead of the player on his way from the frame to the
+  house's door (the north wall's free pieces by frame 121 were under 96 wide). Drawn at twice the size as MAP11's
+  photograph and put together in textures.txt (gfx_dogs.HIRES, photo_entry): the patch AJDP3TH/NH (the wall, the frame,
+  the print, the caption), the sprite by a desaturated translation into the print's brown-black to cream, the patch
+  AJDP3TO/NO over it by `Style CopyAlpha` (the pole and noose, the glare's veil, THEN a glint, NOW dust and the cracks).
+  NOW faded and yellowed, foxed, the mount stained, the frame chipped, the glass cracked from a blow; the rig and the
+  animal still to be made out.
+- Test only: map23.zs `MODE=11` (tools/smoke_MAP23_11.cfg), 13 views of the three THEN and NOW from the frame the
+  player arrives by and close; it takes the guards out of the NOW pictures (they stand before the intake board).
+
+**Checks** (a build of 815e854 into the task's scratch, no error; all on that package): `puzzle23.py` its 62 lines,
+"can be lost for good: nothing" (the file untouched); the build's MAP23 model "solvable in 11 door actions, 212506
+states, 0 stuck"; `mapcheck map_sleepingdogs` 384 sectors, 323 things, 126 monsters, 4 secret sectors, 0 problems
+(the same as main's); thingcheck 0 problems; itemcheck its three OUT OF REACH on the stalls' ledge as before.
+`MAP=MAP23`: MODE 1 63 checks, 0 failed; 2 52/0; 3 done (0/0); 6 27/0; 10 26/0; 40 10/0; 4, 7, 9 views done; 5 the
+tour's 70 views; 8 its ten fights logged; 11 views done, also with `+vid_preferbackend 2` (GLES); no script error
+in any. Under the day's load (20 to 26) MODE 1 and 3 need more than smoke.sh's 170 s (`TIMEOUT=900`). The photograph's
+textures.txt entry works in the engine: the sprite found as a patch, its translation and `CopyAlpha` as meant (the
+pictures). pkgdiff against main's package: besides MAP23's wad, `zscript/map23.zs`, MAP23's look pictures (the new
+ones, and the NOW pictures after them numbered on), the two photograph patches each time and textures.txt, only
+what main has merged since this task began (the side lab's files, `zscript.zs`, `zscript/ajar.zs`).
+
+**Open.** The intake board says "BY THE STONE" and "SINCE: BY THE STONES."; PLAN.md's Owed (merged while this was
+built) has MAP23's stones to be replaced by a thing the Institute built after rig 2: when they are, these two lines
+change with them (`gfx_dogs3.INTAKE`).
+
+## The story's experiment: the run card at the machine and the door left for the morning (task `story-experiment`, 2026-12-20; a worker on Opus for Claude on Fable)
+
+**The decision** (with Vadim, 2026-12-20). His words: "Part of their time experiments was a machine build THEN and
+planned for some experiment ... My guess that experiment was about moving to the future ... And experiment was planned
+with the first prototype of the door (10-years door)"; to the proposal: "Agreed with all, let's do that." The clock
+department made the ten-year door, its door No. 1 (MAP24's rig: task `story-frames` puts its plate there, "THE CLOCK
+DEPARTMENT / DOOR No. 1 / REACH TEN YEARS / BOOKED: EXPERIMENT 1, THE 15TH"). The big machine was built for the other
+direction, and in it a clocked door reaches twice as far: with door No. 1, twenty years on. That was Experiment 1's
+plan (the 15th, a quarter to twelve), announced before the other door existed for the Institute. The forty-year
+clocked door, which nobody made (the player leaves it in the depot on the night of the 13th, MAP28; it is found on the
+14th), went into the machine instead and reached eighty years from THEN: AFTER. No rule changes: the machine's frames
+still refuse the ten-year door (then.zs), and it is in none of these maps. The older story lines are brought into line
+in place, marked (2026-12-20): "The story, as it is played" items 2 and 3, MAP21's outline item 7 (the way out: "it
+starts only with a clocked door in it"), and MAP28's "Why he does it, without a line of text" (its table unchanged).
+
+**Added the same day (the coordinator, with Vadim):** MAP28's rig is the Institute's bench machine, rig 2, a quarter of
+Machine 7's size, on which the clock department tried the door to after in small, years before Experiment 1 (MAP23's
+animals came through it: another task hangs a counter there, "SPECIMENS / CAME THROUGH RIG 2 / DAYS KEPT / 1 096").
+Vadim's words: "that strange 2 days movement from 15th to 13th in map 28. Still not sure how that happened exactly?
+Some other machine or door? It never mentioned anywhere."
+
+**1. The run card** (tools/gfx_longrun.py: RUN_CARD, card_holder, run_card_face, make_run_card, called late by
+tools/gfx.py). On Machine 7's east tower, face B (the east wing's south face, 80 wide, x 560..640 at y 256 in the
+hall's frame), where the west tower has its keys: an aluminium holder (rows 154..198 of the 256, z 58..102) with a
+white card in the hall notices' inks: MACHINE 7 (blue) / EXPERIMENT 1 (red) / a rule / DOOR No. 1, TEN-YEAR / REACH IN
+THE MACHINE / TWENTY (twice the size, red) / YEARS ON. Seen from the desk's dais, where the keys are turned, and on the
+way to the frame (from MAP21's start too). Face B THEN (AJUMB1) is drawn at twice the size: the patch AJUMB1H, 160 by
+512, put together at half in textures.txt with WorldPanning (the face is laid in pieces, cut at x 576 and 608 by the
+ducts' corners: offsets in world units). Every map that shows the hall THEN lays that face, MAP21 (the 14th), MAP25 (the
+15th), MAP28 (the 13th, the held 15th): one card at one spot by construction. NOW (AJUXB1: MAP21 NOW, MAP25 NOW) the
+holder empty, a clean patch of paint where the card kept the dust off, a torn corner in its lip; AFTER (AJ0XB, aged
+from it by look25_after: MAP25 and MAP28 AFTER) the same eighty years on. Face A, the notices EXPERIMENT 1
+TOMORROW/TODAY and the schematic (on the north wall, behind the machine from where he stands: not used) unchanged.
+
+**2. MAP28: the door left for the morning** (src/zscript/map28depot.zs, Map28Depot.LeftForMorning). "In the morning a
+door is found here.\nYou left it." once, the first tic he stands in the lane THEN (x 1536..2816, y 1920..2176) with the
+clocked door on the yard's stand (tid 2959): he is through the wicket (one way, empty hands), so the door stays there
+for good. Nothing when he leans it, takes it back or leans it again, nothing in the lane with the door elsewhere. In
+MAP28's handler only: the stands of other maps say nothing more.
+
+**3. Rig 2's plate** (tools/gfx_quarter.py plate(), make_plates: AJ28PL5 the 15th, AJ28PL3 the 13th, MAP28 and the
+quarter lab). Over the rig's frame, on the housing's top and the wall over it (z 99..157), at twice the size: THE CLOCK
+/ DEPARTMENT / RIG 2 / BENCH MACHINE, / QUARTER SCALE / a rule / REACH AS SET: / 36 (ten high, red, as the old plate's
+36) HOURS / BACK. Until now RIG 2. / REACH: / 36 HOURS. The 13th's cable end under it as before. Nothing else in the
+room, no rule, no message. Comments only: "two days" is 36 hours in then.zs (SIDE, the rig's frames) and quarter.zs.
+
+**4. The CALIBRATION doorway in MAP21's and MAP25's halls** (tools/map_longrun.py section 9, map_opendoor_machine.py
+build; pictures tools/gfx_return.py calibration(old), shut_calibration). MAP28's doorway into the calibration wing
+(the east wall's north end, local y 704..768, 16 deep, its head at 96, CALIBRATION over it, AJ28RSG) at the same place
+of the hall, shut: the Institute's double doors in it (AJ28RCD, MAP25's gate_face drawn 96 high, no plate), a face
+only, USE does nothing and says nothing (as MAP21's west doors, section 8). MAP21 NOW its twin forty years on (AJ28RCO,
+the sign AJ28RSO on NOW's wall). MAP25 NOW the hall's Doom wall goes on, as MAP28 AFTER has the plain wall there (the
+hall NOW is Doom's by name, never Ajar's). Both halls had a plain wall there, nothing behind it. A difference to know:
+MAP28 shows the doorway open on the 15th at 11.45 (the wing), MAP25 the same hall at the same hour with it shut, as
+decided.
+
+**The tests.** MAP28 MODE=14 (new: map28depottest.zs Left14, tools/smoke_MAP28_14.cfg): the clocked door hung in 125
+by script and the stand empty, through the wicket: nothing; posed back in the yard, the door out of 125, leaned on the
+stand, taken back, leaned again, to the wicket's guard line: nothing; through it: said, at the first tic in the lane;
+along the lane and back: once. MODE 9's walk (and MODE 3's, which hands on to it): two checks more, nothing of the
+morning when the door is leaned, said once through the wicket. MODE 11 keeps the line off the lane's pictures. Views:
+MAP21 MODE=3 four more (the card from the dais THEN and NOW, the shut doorway THEN and NOW; 8 shots more in
+smoke_MAP21_3.cfg), MAP28 MODE=6 four more (the card the 13th and the 15th, the rig's plate on both days from where the
+door is hung; 4 shots more), MAP25 MODE=5's tour two more machine views (the card, the doorway: MVIEWS' last two, 4
+shots more in smoke_MAP25_5f.cfg; MODE=11 is the theatre alone and has none).
+
+**Checks** (on the worktree's package before main's side-lab merge came in; passed / failed per mode).
+- `./build.sh`: exit 0, every check of the build passed; MAP21 solvable in 16 door actions (0 stuck), doorfacecheck 0,
+  the square's comparison 0. pkgdiff against main: only the new and changed pictures (AJUMB1 as the patch AJUMB1H,
+  AJUXB1, AJ0XB, AJ28PL3/5 as AJ28PL3H/5H, AJ28RCD, AJ28RCO, AJ28RSO), textures.txt, MAP21 (2 sectors more) and MAP25
+  (1 more), the zscript files; face A byte for byte as before.
+- MAP28: MODE 3 140, 0 (exited; the morning line once at the first tic in the lane); 4 24, 0; 5 14, 0; 6 views 25
+  shots; 7 100, 0; 8 views 120 shots; 9 66, 0 (64 and 2 new, exited); 10 127, 0 (exited); 11, 12, 17, 28 views;
+  13 30, 0; 14 (new) 16, 0; 16 38, 0. No script error in any.
+- MAP21: MODE 1 101, 0 (exited); 2 17, 0; 3 views 140 shots; 4 23, 0; 40 10, 0; 41, 42, 43, 5, 7, 8 views; 44 10, 0;
+  9 50, 0.
+- MAP25: MODE 1 131, 0 (exited); 2 23, 0; 3 23, 0; 4 17, 0; 6 22, 0; 7 5, 0; 8 28, 0; 9 91, 0 (exited); 10 91, 0
+  (exited); 13 13, 0; 14 9, 0; 15 45, 0; 16 12, 0; 17 4, 0; 18 19, 0; 19 13, 0; 20 41, 0; 21 51, 0; 22 0, 0; 40 16, 0;
+  5 (-nomonsters, 5 to 5f) the tour over, 277 views; 0, 11, 12, 30 views. No script error in any.
+- GLES (`+vid_preferbackend 2`): MAP28 MODE 6, the card both days and the plate both days as with GL.
+- Looked at: the card from the dais in MAP21 THEN and NOW (the holder empty, the torn corner), MAP25 THEN, MAP28 the
+  13th and the 15th, readable at 1024 by 640, face B without a seam at its cuts; the plate on the 15th and the 13th
+  from the rig's mat, all its lines readable; the shut doorway in MAP21 THEN and NOW and MAP25 THEN.
+
+## BEFORE's frames are builders' doorways, the pattern plate, the maker's plate (task `story-frames`, 2026-12-20; a worker on Opus for Claude on Fable)
+
+**Decided with Vadim on 2026-12-20** (the story's holes; his words: "One strange thing there, I put that door from
+the future, but special frames were already there? So they build them before BEFORE?"). BEFORE, ten years before
+THEN, the Institute had not yet studied doors. The player hangs the green door BEFORE in a pier of the wing's building
+site; the fitters find it, and from then on the Institute studies doors. So BEFORE no frame may look like the
+Institute's: it is an ordinary builders' doorway, and the Institute's frames are later copies of the one the door was
+found in. Two plates in MAP24 say it and name the ten-year door.
+
+**Built.**
+- *The builders' doorway* (tools/gfx_rawframe.py): AJRAWTR (the recess's walls, 64 x 128: planed deal, the grain
+  running up, two pairs of nail heads and a carpenter's pencil line with its cross on the jamb's face), AJRAWTF (the
+  head and the threshold: boards, a butt joint's sawn end grain, nails), AJRAWFR (the empty face where AJFRAME is: the
+  dark of the recess behind a planed stop, and the two hinge places AJFRAME has its brass plates in cut into it as
+  fresh housings, pencilled round: a frame, no hinge yet). The same shape, size and places as the Institute's frame.
+  `ajarmap.RAW_FRAME` (trim and `blank`) on `recess`: the portal line's sides carry the face as the UDMF field
+  `user_blank`, and `AjarHandler.Link` shows it in place of AJFRAME each time the frame is emptied
+  (src/zscript/rawframe.zs, one line in Link). The frame and its rule are as any frame's; no code knew a frame by its
+  texture (src/zscript grepped: only tests of other maps and MAP25's AFTER/MAP27's row, which pass AJRAWFR through).
+- *MAP24*: piers 141, 142 (the ten-year door's other leaf), 143, 144 BEFORE (map_lefthanging.frame). 146: in the first
+  history the raw frame (its trim's `user_h1*` were AJTRIM, now AJRAWTR/AJRAWTF; its face AJRAWFR by `user_h1mid`), in
+  the second as before, brass inlaid BLUE with AJFRAME (BLUE's alone, as 126 and 106 name their door at every time);
+  like the trim, its face follows `found` (it turns once he has been away). The pier's brass angles and cap (the look's
+  SH slot) are untouched: in the first history it reads as a timber doorway set in the brass-capped pier. look24's
+  hook knows the raw recess for the pier's face over the mouth (`frame_recess`).
+- *MAP30 BEFORE*: frames a (145), b (146), c (147) and the reveals before b and c (map_asyouwere: `t.frame(...,
+  before=RAW_FRAME)`, `reveal`); the cell's frame on the safe deposit's building site (site30: its jambs, head and
+  threshold; the hoarding's unseen top stays AJTRIMF). The night rooms' brass frames (148..150, inlaid) stay: they name
+  their door at every time. Nothing THEN, NOW or AFTER changes; MAP27's eve (the BEFORE slot) is not touched.
+- *The pattern plate* (MAP24, THEN and NOW, the second history only: the cause 11, as record A and the specimen): FRAME
+  A / THE PATTERN / EVERY FRAME OF / THE INSTITUTE / IS CUT TO IT, brass engraved in the narrow face as the specimen
+  plate, 10 over it on the same piece beside frame A (x 356..428, z 162..211; the specimen 111..152); NOW tarnished
+  as the specimen (gfx_firstdoor.p_specimen, spec `pattern`; gfx_look24.PATTERN).
+- *The maker's plate* (MAP24, both histories): THE CLOCK DEPARTMENT / DOOR No. 1 / REACH TEN YEARS / BOOKED: /
+  EXPERIMENT 1 / THE 15TH (the comma after 1 left out: the narrow face's comma reads as a stroke), riveted aluminium
+  engraved black, 62 x 66, under the rig's second notice east of 122 THEN (x 880..944, z 18..84: the card is z
+  90..220; record C at 712..792 untouched), at a standing man's eye from where he takes the door; NOW at the same place
+  where the rig was, dulled, with a bloom along its foot (gfx_firstdoor.maker; picture kind `maker`, hung last in
+  look24.hang so that no other picture's name moves: AJ44P0LN). The door's name as task story-experiment's card:
+  DOOR No. 1, TEN-YEAR.
+- *Tests*: map24.zs MODE=11 (tools/smoke_MAP24_11.cfg): the faces by time and history (141..144 AJRAWFR, 121..126
+  AJFRAME, 146 AJRAWFR / AJFRAME by history), 141 raw again when GREEN is taken down, and 15 views.
+  map30test.zs MODE=46 (tools/smoke_MAP30_46.cfg): 145 and 146 AJRAWFR BEFORE, 125 AJFRAME THEN, and six views (a
+  BEFORE and THEN, b, c with PINK, the cell's frame through the site's gate and from inside). map24.zs's history tests
+  (`Shown`, `Consistent`) pass over a face with a door in it (146's face is a part of the histories now: with BLUE
+  hung it shows nothing, which neither history names; MODE 1 and 2 failed on it once, intoTheTestRoomAgain and
+  blueIn146Studied).
+
+**Checks** (2026-12-20): ./build.sh rc 0; puzzle24 solvable in 13 door actions (165172 states, 0 stuck), puzzle30 in
+6 (813, 0 stuck), doorfacecheck 0; pkgdiff against main: MAP24.wad, MAP30.wad, the pictures of the two plates
+(AJ44P0HN/P0JT, P0IT/Q0IT, the new AJ44P0LN), AJRAWTR/TF/FR, the ZScript, nothing else. Every smoke_MAP24_*.cfg and
+smoke_MAP30_*.cfg: no check fails (MAP24 1, 2, 11 and MAP30 46 again after the test mend; MAP24 5's one "failed" is its
+`view=0` line, as on main). Views under GLES (+vid_preferbackend 2): MAP24 11 and MAP30 46.
+
+**Not built: the hall's first company THEN as an ambush on the cause 64** (asked the same day: MAP24 THEN is the 14th,
+yet 4 zombiemen, 3 sergeants and 2 imps stand in the hall THEN from the start, map_lefthanging "hall then"). The cause
+64, "the two times first joined" (then.zs `joinedAt`, `JoinedDue`), counts the ten-year door, which hangs THEN-BEFORE in
+122/142 from the start (`Company`: `LinkedAt(T_THEN)`): MODE=11 prints "the times first joined at tic 0 (cause 64 due
+1), the ten-year door in 122". So those monsters would come at the first tic, not when he first steps THEN. Stopped
+there as the brief says (no other cause invented); the company stands as it was.
 
 ## The ten-year door's second look (task tenyear-aged, 2026-12-20; a worker on Opus for Claude on Fable)
 

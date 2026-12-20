@@ -37,6 +37,10 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
 - **The same doors, later.** MAP27's ten-year door is the clock department's make that lasted into AFTER:
   from AFTER it reaches ten years back, the eve. MAP30 starts AFTER, and its bus goes back the same way:
   forty years to NOW, forty to THEN, ten to BEFORE.
+- **The made door ages, the found door does not.** The Institute's ten-year door has its eighty years on it
+  in MAP27: worn slate, a dull brass clock that still goes. The forty-year door is ivory and as new wherever
+  it is met: nobody made it, and a thing that goes round a loop cannot grow older each time round. (Shown;
+  decided 2026-12-20.)
 - The forty-year door's own time is NOW. Hung THEN it still opens onto NOW, so people and things of both
   times pass: it is the second way in for Doom (point 10).
 - Worded on 2026-12-20 from Vadim's understanding ("both doors ... can only move you back in time"; of
@@ -54,8 +58,10 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
    plate on the rig, "THE CLOCK DEPARTMENT / DOOR No. 1 / REACH TEN YEARS / BOOKED: EXPERIMENT 1, THE 15TH",
    decided 2026-12-20.) It was never a copy of a found door, and the word "prototype" is not used.
 3. **The found door.** There are two histories.
-   - The first: the wing's joiners made a green door and hung it in room A. Nobody found a door, and the
-     Institute never studied doors. MAP24 starts in this history, unmarked.
+   - The first: nobody found a door, and the Institute never studied doors. MAP24 starts in this history,
+     unmarked, and in it the player finds the green door hanging in room A, NOW. How it came there is not
+     said. (The notes of 2026-12-04 had the wing's joiners make it; that was never shown, and since
+     2026-12-20 it is no answer: see "Where the two found doors come from".)
    - The second, the one every other level is in: the player takes that green door NOW and hangs it BEFORE in
      a pier of the building site. The fitters find it ("FOUND HANGING. NOT OURS.") and the Institute studies
      doors from that morning on: the found door taught it space.
@@ -69,15 +75,37 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
 5. **Ten years of doors.** Colour doors join places, never times. The departments were the research (levels
    11 to 20), the town was the field trial (levels 2 to 10; the bus with its numbered doors; the field trials
    room of MAP25, where the crew is seen who hung YELLOW in the theatre). (Shown; "DAYS ON TEST 3 652" told.)
-6. **The bench machine, rig 2, and the animals.** Before the big machine there was the small one: rig 2, a
-   quarter of its size, in the CALIBRATION room off the machine hall. On it the clock department tried the
-   door to after in small, years before Experiment 1. Things came through, and the Institute kept them: the
-   animal house (MAP23), three years old by THEN. They come from the world the leak made: any reach forward
-   from THEN lands after the 15th, so the Institute's animals are the catastrophe's own, kept before it
-   happened. (Told: the counter in the animal house, "SPECIMENS / CAME THROUGH RIG 2 / DAYS KEPT / 1 096",
-   NOW stopped at 1 097; the rig's plate in MAP28, "THE CLOCK DEPARTMENT / RIG 2 / BENCH MACHINE, QUARTER
-   SCALE / REACH AS SET: 36 HOURS BACK"; the shut CALIBRATION doorway in the machine hall of MAP21 and
-   MAP25. Decided 2026-12-20; until then the rig had no place in the story and the animals no cause.)
+6. **The bench machine, rig 2, and the animals: the leak reaches back before THEN.** Step by step:
+   - Before the big machine there was the small one: rig 2, a quarter of its size, in the CALIBRATION room
+     off the machine hall. A machine turns a time door forward ("How a time door reaches"). About three
+     years before THEN the clock department hung door No. 1 in rig 2, set it forward and opened it: a
+     doorway from that day onto the same room some years on.
+   - Those years on lie after the 15th of THEN. In this timeline the 15th goes as the game shows it:
+     Experiment 1 opens the way from AFTER, and from that day Doom's creatures are in the Institute. So what
+     stood on the far side of the bench machine's door was the Institute after the leak.
+   - Creatures there walked through the open door, back into the day of the trial. Nobody went forward;
+     things came back. The keepers caught them, and the animal house (MAP23) was built for them: three years
+     old by THEN.
+   - So the effect (the animals) comes three years before its cause (the 15th), the same shape as the green
+     door: the Institute's animals are the catastrophe's own, kept before it happened. The Institute does not
+     know that. To it they are what lives "after", and Experiment 1 is the full-size door, to go and see.
+   - Later animals did not need the rig. The animal house keeps each kind in a run of its own: a long
+     yard, as a dog run, with a hatch to the pens (the pink demons' run, the knights', the barons', the big
+     one's; the keepers' rule 1 is "NEVER ENTER A RUN"). At the far end of each run lies a pad of Doom's
+     stone, and whenever a run has no animal left alive, a new one of its kind appears on that pad, as
+     Doom's creatures arrive anywhere. The intake board calls it "BY THE STONE". So the house is never
+     empty ("There is always another."): the leak in small, years before the experiment. How the stones
+     came into the runs is not said. (In the level it is also the rule that no animal can be lost for the
+     puzzle: `AjarStockGate`, `src/zscript/map23.zs`.)
+   - On the 13th to the 15th the rig stands set the other way, 36 hours back: the calibration for Experiment
+     1. That setting is what the player uses in MAP28.
+   - Told, and never explained in words: the counter in the animal house, "SPECIMENS / CAME THROUGH RIG 2 /
+     DAYS KEPT / 1 096", NOW stopped at 1 097; the intake board there ("DAY 1 ROSIE RIG 2" ... "SINCE: BY
+     THE STONES."); the photograph "ROSIE. THE FIRST THROUGH RIG 2."; the rig's plate in MAP28, "THE CLOCK
+     DEPARTMENT / RIG 2 / BENCH MACHINE, QUARTER SCALE / REACH AS SET: 36 HOURS BACK"; the shut CALIBRATION
+     doorway in the machine hall of MAP21 and MAP25. The player puts it together after MAP25 (a door in a
+     machine reaches years on) and MAP28 (he stands at rig 2). Decided 2026-12-20; until then the rig had no
+     place in the story and the animals no cause. How far the trials reached is not said.
 7. **The machine, Machine 7, was built for the other direction: a door to after.** In it a clocked door
    reaches twice as far. **Experiment 1 was planned with door No. 1: twenty years on.** It was announced
    before the Institute had any other clocked door. It was to be the full-size door: to go and see where
@@ -90,11 +118,12 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
    - the night of the 13th: the player leaves it on the fitters' stand in the bus depot (MAP28);
    - the 14th: it is found ("FOUND IN THE YARD. NOT OURS.") and hung on the bus, which is the turn (MAP22; in
      MAP29 he watches himself carry it);
-   - the 14th and 15th: it hangs in the machine (MAP21, MAP25);
+   - the 14th's evening: it hangs in the machine (MAP21); the 15th: he hangs it there himself (MAP25);
    - the 15th, 11:45: Experiment 1 runs on it;
    - it is taken out and carried 36 hours back by rig 2 (MAP28), to the depot.
    - Told: "In the morning a door is found here. / You left it." (MAP28, decided 2026-12-20) and the depot's
-     tag. How it comes from the bus to the machine is unsaid.
+     tag. Unsaid, two gaps: how it comes from the bus to the machine on the 14th, and who takes it out of
+     the machine between the 14th's evening and the 15th ("To be settled", below).
 9. **Experiment 1 as it happened.** The player hangs the forty-year door in the machine. It reaches eighty
    years from THEN: AFTER. What lived there came back through it. (Told: "EXPERIMENT 1. In the machine the
    clocked door reaches twice as far: forty years after your own time.")
@@ -115,6 +144,25 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
     MAP01's hall. THE END. The world stays taken and the loop closes: starting again is the story. MAP30 has
     one end.
 
+## Where the two found doors come from: open, on purpose
+
+The green door and the forty-year door were found, and that is all the game says: "NOT OURS", twice. **How
+they came to be is not to be answered in the game** (Vadim, 2026-12-20: "this question should stay open ...
+so the player can just guess. They just found, that's it."). No level, plate or line may settle it.
+
+One possible reading, Vadim's own, for whoever writes near it; it is a reading, not the answer:
+
+- Both doors were built by the Institute in another timeline, one with no leak of the Doom world. There the
+  Institute went on working, and in time made a forty-year door.
+- Somehow they came into our timeline and were found there. How is not known.
+- In ours the Doom world leaks into the Institute THEN, and earlier too (the animals of rig 2, point 6); the
+  Institute is shut and left, and never makes a forty-year door.
+
+How it sits with what is built: nothing shown contradicts it. MAP24 shows the world before and after the
+player hangs the green door BEFORE, and says of neither how the door came to hang in room A, NOW, where he
+finds it. The forty-year door's round (point 8) has no first time. The player's hand in both (he hangs the
+one BEFORE and leaves the other in the depot) is shown and stays.
+
 ## Levels 21 to 30, a line each
 
 - MAP21 "In the Long Run": NOW and THEN (the 14th). The forty-year door is met, hung in the machine.
@@ -133,18 +181,62 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
 
 - **Monsters THEN, the rule** (decided 2026-12-20): THEN has no monsters but the Institute's kept animals
   (point 6) and those that come once a door has joined the times, as MAP21's do. MAP24's first company in
-  the hall, which stood there from the start, comes that way too.
+  the hall still stands there from the start: it is to come that way too (owed, `PLAN.md`).
 - Why the 15th stands still while the forty-year door hangs in the big machine (MAP28): unsaid on purpose;
   it is a rule of the puzzle and the level teaches it by play.
 - **Which time am I in:** nothing on screen names the time, and no time door says which way it leads, but
   for MAP30's bus plates. Open on 2026-12-20.
-- The machine starts twice (the 14th's evening in MAP21, the 15th in MAP25). Kept.
+- The machine starts twice (the 14th's evening in MAP21, the 15th in MAP25). Kept until now; Vadim,
+  2026-12-20: MAP21's start "looks exactly like actual experiment next day", and MAP21 is to get another way
+  out. Planned, nothing built or chosen: `PLAN.md`, "Owed", MAP21. Once it is built the machine runs once, on
+  the 15th, and this line and the gap "who takes the forty-year door out of the machine" below change with it.
 - THEN is a named day per level, not a running clock: levels carry no state.
 - The eve shows a lit Institute thirty years after NOW's ruin. Kept.
 - Why RED is not rusted in MAP30: by assertion (Vadim's choice, option C).
 - Whether the town NOW is the night of levels 2 to 10: not said.
 - Built: a pocket of lines before the machine's leaf AFTER stops Doom's own from walking THEN in MAP25.
 - The first history's three regulator clocks are owed (`PLAN.md`, "Owed").
+
+- **To be settled (in `PLAN.md`, "Owed", since 2026-12-20; nothing decided):**
+  - MAP23's stones are to go: the later animals are to come through a thing the Institute built after
+    rig 2. Point 6 changes with it.
+  - How Doom's creatures come to the Earth of AFTER in the first place: MAP27 has Doom's own door, which
+    leads to another place and not to another year, and the story does not yet say that this is the way.
+  - The look of Doom's own doors (they read as medieval).
+  - The bus keeps its number of frames in every level and time (MAP30's has two).
+  - **The forty-year door and the people of THEN** (Vadim, 2026-12-20: "it was there all 40 years ... So it
+    means everyone in institute could use it from their own time to get 40 years before THEN, right? Or maybe
+    nobody can do that because of the monsters?"). What the decided rules and the levels as built already
+    give; Claude's reading, not yet his word:
+    - A hung time door is in two frames at once, forty years apart, and not in the years between ("Now and
+      then, the frame is empty."). So it never hung in the machine for forty years: what hangs in the machine
+      NOW in MAP21 is the door that hangs there on the 14th.
+    - THEN has it for a day and a half: from the morning of the 14th (found in the yard) to 11:45 on the
+      15th, when it is taken out of the machine and goes round (point 8). After that no frame of the
+      Institute holds it, THEN or NOW.
+    - In that day and a half it would take anybody of THEN forty years on, into NOW, never forty years before
+      THEN: its own time is NOW, and hung to reach further back it refuses, as it does BEFORE.
+    - Unsaid: whether anybody of THEN went through or looked through, and if not, why not. It hangs on the
+      bus by the player's hand, and "something is coming the other way"; whose hand puts it in the machine
+      is the item below.
+  - **NOW runs day for day with THEN.** It follows from "every time door spans its years exactly" (`PLAN.md`):
+    levels 21 to 24 are the NOW of forty years after the 14th, to the day, and MAP25 the day after. Nothing
+    says it, and it is not decided. With it goes that the player comes in the very two days the door hangs
+    (Vadim, 2026-12-20: "strange coincidence ... but it's probably ok"): to keep unsaid, or to turn into
+    something the levels show.
+  - **How the forty-year door comes from the bus to the machine on the 14th** (point 8; Vadim, 2026-12-20:
+    "maybe we could discuss and implement that part of story later"). Two ways named, nothing chosen: the
+    player carries it himself, as he carried it to the bus; or the field trials' crew takes a door that is
+    "not ours" off their bus and the clock department puts it in the machine. The second gives the Institute
+    a hand in Experiment 1 as it happened, and with it the question why its people did not use the door.
+  - **Who takes the forty-year door out of the machine between the 14th's evening and the 15th** (Vadim,
+    2026-12-20: "14-15th from machine to other frame in institute so then I put it to machine again 15th").
+    MAP21 ends with it hung in the machine; MAP25 starts with it leaning NOW in the start hall, and he hangs
+    it in the machine himself. Nothing chosen. It turns up on NOW's side, where there is nobody but him: if
+    the door only ever moves by his hand, one telling closes this gap and the one above.
+    The levels start with the door in four different places (hung in the machine in MAP21, leaning in the
+    depot in MAP22, leaning NOW in MAP23, MAP24 and MAP25), since levels carry no state: whatever is told
+    has to live with that.
 
 ## Not the story (dropped, so that nobody takes them up again by mistake)
 
