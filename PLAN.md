@@ -68483,3 +68483,73 @@ not either. MAP22's NOW is MAP10's night (PLAN "MAP22: the first version, as dec
   none of it. `tools/puzzle22.py`: a region with no door action in it (to be checked by the worker's model run).
 
 **Next, on his word:** THEN or NOW; the way back; then the lab's mend (a worker on Opus), his play, and MAP22.
+
+## Doom's rooms for the room on its side: the candidates measured (task side-doom-rooms, 2026-12-20; a worker on Opus for Claude on Fable)
+
+Measured from his doom2.wad by a read-only script on `classic.Wad`/`read_map` (and `map_anydoor.level()` for the void),
+sector numbers id's, coordinates the map's own unless "level". The hole searched axis-aligned, 64 by 160 (154 rounded
+up), all of it and the strip to the wall on the room's floor, no solid thing in it; slanting walls take none.
+Turned copy: back wall's length by height x 1.2 in plan, depth / 1.2 high. Nothing designed, no generator changed.
+
+**Entryway's first hall** (Doom II MAP01; the room chosen: MAP26's new start, Vadim's word after the measuring began)
+- Sectors: the hall 0 (floor 8), the chevron stair 2..6 (16, 24, 32, 40, 48; its V's tip at (-64, 960), its top
+  against the north wall), the start ledge 7 (x -192..64, y 704..832, floor 56); ceiling 264 over all (256 above the
+  hall). Outline x -384..256, y 832..1280 (ledge to 704): eight sides, slanting all but north (y 1280, lines 16..25)
+  and two 64-long stubs south (lines 14, 15 at y 832); two pillars 64 square at x -256..-192 and 64..128, y 960..1024.
+- Openings: north, line 21 (x -128..0), 128 wide, the stair's top (48) onto the green corridor 52 (floor 56, ceiling
+  128: 72 high, x -128..512, y 1280..1664; its far end line 302, x 320..384 at y 1664, 64 wide). South, the ledge's
+  face (line 8, x -192..64, 256 long, a step of 48: down only). On the ledge: line 354 (-128,704)-(-192,768),
+  diagonal, 91 long, to the low passage 9 (56..136: 80 high) and on to 10 and the yard 11 (sky); line 1 (x -128..-64
+  at y 704) behind the start: PIECE's and MAP25's seam. Things: id's start (-96,784) facing north, zombiemen 6
+  (-112,1136) and 7 (-16,1216), a clip at (-304,1248) and an armour bonus at (176,1248), in the two pockets below.
+- Hole places on the hall's floor (8): **back wall north (y 1280), two pockets beside the stair**, x -320..-256 and
+  x 128..192, far end 16 to 48 from the wall (the slanting side and the stair's flank leave nothing wider); **back wall
+  south toward the ledge's face** (a 48 step, not a wall), between the pillars, its side x -192 to 0, gap 16..48. None
+  toward east or west. On the ledge (56) a hole only east-west (y 768..832, toward x 64 or -192): the start is there.
+- Turned, back wall north (what SIDEE turns: `tools/map_sidee.py:23..26`, U's north wall T's floor, T at x + 2048;
+  PLAN "The side lab, step 2", part 2: way A only, the fall 480 onto line 21, no frame in its floor, no way back):
+  plan 640 by 307, high 373 to the south stubs, 480 to the ledge's back (U_BOX 576 deep). Line 21 lies in T's floor
+  (128 by 86); the ledge's way west (its run across the depth 64) 53 high: not passed; line 1 in T's ceiling. No
+  opening in a side wall stays passable; the room's only openings are in floor and ceiling.
+- Turned, back wall south (the ledge's face): plan 640 by 307, high 373; the ledge behind the face lies under T's floor
+  (a trench 256 by 107 deep); line 21 in T's ceiling. Not clean: the north wall is the one back wall that is a wall.
+
+**How MAP25 sews it in.** `classic.entryway_open` (tools/classic.py:1251..1260): Piece "MAP01" at its own coordinates
+(E_DX, E_DY = 0, 0: line 1063), trimmed to ENTRY25_KEEP (1187; PIECE keeps PIECE_KEEP, 1140: 0, 2..7, 9, 10, 11,
+52), the closet's imp moved into passage 9, `seam(1, map_piece.SEAM[::-1])` (line 1, the ledge's south wall, onto the
+throat), `seam(302, SEAM25)` (1169: the green corridor's end, x 320..384 at y 1664, onto the passage's neck) and the
+ledge a lift (LEDGE25, 1174: line 8, tag 7), since the hall has no way up to it.
+
+**MAP26's start as it is.** Underhalls (MAP02) piece 3 at A_D (624, -400) (`map_anydoor.py:48`), start=True: id's
+start (1104,1984) facing south in room 7, x 832..1280, y 1912..2040 (level 1456..1904, 1512..1640), floor 0,
+ceiling 72, 448 by 128; out south by the steps 8, 9, 10 to the water hall 11; GREEN leans by frame 101 in 11's
+north-west wall (A_FRAME, line 153, x 656..784); the red card further in; Ajar's J1 leaves 11's north-east wall
+(A_J1, x 1312..1472) behind the red door. He comes with empty hands (`puzzle26.py:202`: START at A, every door at
+home, no key, no flag; KEYS red at A); the start sits in region A, and a way on foot from a new room into A, with no key
+or door, adds a place before A and changes no move of the model. mapinfo's music is Underhalls' ("where the level
+starts").
+- Room 7's free walls (level, a 16 raster of every piece's sectors and the own map): **north** (line 0, 448 long,
+  y 1640): void 152 deep to the cyberdemon's room K (y 1792), more to the north-west; **west** (line 6, x 1456, 128
+  long): void only 32 deep at y 1512..1568 (frame 101's recess, x 1280..1408, reaches y 1568), clear westward at
+  y 1576..1640 (64 wide); **east** (x 1904): 32 to J1. 72 high: a 64-wide way fits, a 128-high doorway does not.
+- Entryway's own way out of the hall, the green corridor 52 (72 high, as room 7) to line 302 (64 wide), is the join
+  MAP25 uses; passage 9 from the ledge (80 high) goes to the yard, the other.
+- Void: no piece of MAP26 lies west of level x 832 (MAP08's west edge; MAP02's is 1072): Entryway at its own
+  coordinates (x -1144..512 with the yard, y 192..1664) is free, its line 302 at (320..384, 1664) about 1100 west of
+  room 7's west wall at nearly its height (y 1576..1640 free between). SIDEE's T at x + 2048 (1664..2304, y 0..320)
+  falls on Underhalls; T west of x 832, e.g. at x - 2048, is free. The hole's pit is under the hole, in U's plan.
+
+**MAP26's own rooms (the record, before the choice)**, size, heights, back wall that takes the hole, turned:
+- Circle of Death's exit room 118: 216 by 192, -232..-104 (128), right-angled; west 128 wide to the corridor 120
+  (64 high), the third doorway's near end (153) in the east wall at id's switch (line 827). Back wall north: 216 by
+  154, 160 high, the west opening 107 high (passable). Small, at the end of a long way.
+- Circle's room 36 (frame 108): an L 128 wide (x -512..-384, y 864..1408; arm to x -216 at y 1280..1408, id's blue
+  door 430 there), 136..264, its south end slanting onto a stair. A corridor, not a room.
+- Tricks and Traps' pit 22: 512 square, -56..136, its west side open (a ledge 64 up), two 64 by 64 passages east, the
+  first doorway in its south wall; 25 imps. Back wall north: 512 by 230, 427 high; the passages 53 high.
+- Tricks and Traps' room behind E (18): 304 by 320, slanting corner, the lion's cage block in it. NW room 90 (768 by
+  640), NE hall 65, K 47 (576 by 448, slanting) and the corridor 23 (624 by 776): too big or slanting.
+- The Citadel's house north of the start: 183 (272 by 240, 16..176, doors 128 wide north and south), wings 181 (184
+  by 368) and 235 (176 by 368, 48..176, 64-wide windows): holes toward any wall of 235 and 183's east and west.
+- Underhalls' start room 7: 72 high (turned: 128 by 86, 373 high). The Crusher: besides the hall only the crusher's
+  box 115 (open on two sides) and the nook 124 (80 high). Dead Simple: the arena, 1088 square, sky, 120 high.
