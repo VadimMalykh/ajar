@@ -37,6 +37,10 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
 - **The same doors, later.** MAP27's ten-year door is the clock department's make that lasted into AFTER:
   from AFTER it reaches ten years back, the eve. MAP30 starts AFTER, and its bus goes back the same way:
   forty years to NOW, forty to THEN, ten to BEFORE.
+- **The made door ages, the found door does not.** The Institute's ten-year door has its eighty years on it
+  in MAP27: worn slate, a dull brass clock that still goes. The forty-year door is ivory and as new wherever
+  it is met: nobody made it, and a thing that goes round a loop cannot grow older each time round. (Shown;
+  decided 2026-12-20.)
 - The forty-year door's own time is NOW. Hung THEN it still opens onto NOW, so people and things of both
   times pass: it is the second way in for Doom (point 10).
 - Worded on 2026-12-20 from Vadim's understanding ("both doors ... can only move you back in time"; of
