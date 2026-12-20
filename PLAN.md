@@ -67325,3 +67325,16 @@ table; a time the level has that the test does not name fails; MAP21, MAP20, MAP
 pair words, on MAP27 the ten-year door's take-down line itself. Each level prints `AJARTEST timeLabelDone=<map>
 checks=N failed=M`. Mode 2 (`MAP=MAP22 CFG=smoke_TIMELABEL_2.cfg EXTRA="+set ajar_timelabeltest 2"`) holds each
 time of MAP22, 24, 25, 27, 28, 30 for a picture (a door carried in MAP24, 28, 30) and takes one with the cvar off.
+
+**Checks** (2026-12-20, on the package built from 780eaa0 into the scratch folder, `./build.sh`, exit 0; pkgdiff
+against main's package of 5e0f189: only `zscript/timelabel.zs` and `timelabeltest.zs` new, `ajar.zs`, `then.zs`,
+`zscript.zs`, `cvarinfo.txt`, `mapinfo.txt` changed, nothing else of 6711 entries; the classic package identical).
+All 0 failed, no script error: the label test (mode 1) MAP21 4, MAP22 16, MAP23 6, MAP24 9, MAP25 9, MAP26 3,
+MAP27 10 (with `tenYearTakeDown`), MAP28 12, MAP29 3, MAP30 12, MAP20 2, MAP31 2; MAP22 MODE 1 `dayReturnDone`
+106; MAP24 MODE 1 `leftHangingDone` 75; MAP25 MODE 1 `openDoorDone` 131; MAP27 MODE 1 `map27Done` 85; MAP28 MODE 3
+`returnDone` 138 (TIMEOUT 1200: at 600 it ran out at load 25) and MODE 10 127; MAP30 MODE 1 `map30Done` 34 (all
+main's counts). The look (mode 2), GLES, at 1920x1080 (screenblocks 10) and 1280x720 (screenblocks 11): every time
+of MAP22, 24, 25, 27, 28, 30, a door carried in MAP24 (CLOCKED), 28 (RED) and 30 (BLUE), and MAP30 AFTER with the
+cvar off: the label stands clear of the door's icon and of the figures at both sizes; at 720 it is small but
+readable, and on a light floor (MAP30 THEN's yard) faint. The cvar is read on this machine (`CVar.FindCVar`): the
+player's copy of a user cvar (`GetCVar(name, player)`) follows a few tics later.
