@@ -1867,7 +1867,7 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   floor, and whoever drops through it comes out of that same frame standing in the turned room's wall, on his feet.
   Built as a station in SIDE2 ("The side lab: the lying frame, in and back", at the end). **Played by him on 2026-12-20: "Yes, looks
   interesting"**; the place: "good to have in map itself, not a secret. Some familiar place, so I understand more or
-  less what's happening". The rolled way: the session's advice, dropped (told to him, not answered). **Waits for his
+  less what's happening". The rolled way: **dropped, his word ("ok, drop it", 2026-12-20)**. **Waits for his
   word: the map**, of the candidates in "The room on its side: after his play of the lying frame, the place" (at the
   end; the session's pick: MAP22's hotel NOW, a room nailed up in MAP10).
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
@@ -67821,7 +67821,7 @@ SIDE 1 to 5 pass as before; MODE 5's four fight checks are still told OPEN (not 
 
 **What does not work / open.**
 - The rolled way stops or drops him (above): a way in by roll needs a remedy (a lower sill, a taller frame) or
-  stays out; Vadim's word.
+  stays out; Vadim's word. (**Dropped by him on 2026-12-20: "ok, drop it".**)
 - SIDEE has no way back (a frame in its floor was not asked: the guest room has one).
 - Monsters keep no old down beyond the placed imp (its fight OPEN, as in step 1).
 
@@ -68420,7 +68420,7 @@ turned room's way out is not a second frame on the wall that becomes the floor**
 **The rolled way** (step 2's hall R: the room tipped sideways, entered by a standing doorway): he did not understand
 the question. Explained, with the session's advice: dropped. His rule (a standing door never turns anything; whoever
 goes through a frame comes out standing in it) leaves it no place, and which wall becomes the floor is which end of
-the lying frame is its foot. **Not answered by him**; the two rolled rooms stay in the lab as they are.
+the lying frame is its foot. **His answer: "ok, drop it".** The two rolled rooms stay in the lab as they are.
 
 **The place, his word:** "I guess it's good to have in map itself, not a secret. Some familiar place, so I understand
 more or less what's happening." So: a map of the main line, a room he knows when it turns.
