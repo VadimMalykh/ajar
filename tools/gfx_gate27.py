@@ -1,27 +1,30 @@
-"""MAP27's gate of three leaves: its looks and its two ages (task map27-gate-look, 2026-12-21; a look board).
+"""MAP27's gate of three leaves: its look, brown tech, in two ages (task map27-gate-look, 2026-12-21; Vadim's pick
+from the look board, PLAN.md "MAP27: the gate's look: brown tech (Vadim's pick, 2026-12-21)").
 
 The gate (hinge doors 8, 9, 10: the left, middle and right leaf; PLAN.md "The gate lab (built 2026-12-07)") is one
 picture of 384 by 128 cut in three leaves of 128 by 128, so that the leaves side by side in order read as one door and
 each alone still says which third it is (the gate lab: a shuffled gate must be told from a whole one).
 
-Nothing of id's is drawn here. A look is a list of pieces of id's textures and patches by name (cut out of the
-player's IWAD when the game loads: TEXTURES, a WallTexture of the piece's size with id's picture laid at minus its
-corner), laid on the 384 by 128 of the gate, and Ajar's own drawing over them (a transparent picture, Style Overlay:
-its colours laid by their alpha, the leaf staying opaque; CopyAlpha copies the alpha too, and the first shots showed
-the leaf see-through wherever the rust was: white runs on a leaning leaf, black blotches in the row). The old age (ten years on, rusted to its frames) is the same door with a second picture of Ajar's over it: rust run from
-the rivets and the seams, the paint or polish gone in patches, the foot stained; and id's pieces dulled (Blend).
+Nothing of id's is drawn here. The look is a list of pieces of id's textures by name (cut out of the player's IWAD when
+the game loads: TEXTURES, a WallTexture of the piece's size with id's picture laid at minus its corner), laid on the
+384 by 128 of the gate. The old age (ten years on, rusted to its frames) is the same door with a picture of Ajar's over
+it (Style Overlay: its colours laid by their alpha, the leaf staying opaque; CopyAlpha copies the alpha too, and the
+board's first shots showed the leaf see-through wherever the rust was): rust run from the rivets and the seams, the
+leaves' edges eaten, the paint gone in patches, the foot stained; and id's pieces dulled (Blend).
 
-The switches (unset: the gate as it was built, file for file):
-  AJAR_GATE27      0 as it is (id's BIGDOOR5 three times, Ajar's iron arch and straps over the three)
-                   1 UAC steel: Doom's silver base door, the UAC band and emblem across the three (BIGDOOR2, BIGDOOR1's)
-                   2 brown tech: Doom's brown door (BIGDOOR4) wide, its hazard foot and a light strip across the three
-                   3 Doom's hell: the Icon of Sin's face (ZZZFACE4) over the three, green marble, dark iron bands
-  AJAR_GATE27_AGE  new (unset) or old
+The switch: AJAR_GATE27 unset (or 2): brown tech, this module. AJAR_GATE27=0: the timber gate as it was built before
+(id's BIGDOOR5 three times, Ajar's iron arch: tools/gfx_hinge.make_gate's own path, file for file). The board's other
+two looks (1 UAC steel, 3 the Icon of Sin's face) were dropped after the pick: commit aac4cd34 has them.
 
-What it makes (gfx_hinge.make_gate puts it in textures.txt; the names as before, so hinge.zs is not touched):
-  AJGO1..3   patch: Ajar's drawing's thirds          AJGU1..3   patch: the old age's thirds (rust, stains)
-  AJGXnnn    texture: a piece of id's, cut out       AJGL1..3   texture: leaf k, 128 by 128 (its pieces, the drawing)
-  AJGA, AJGB, AJGC A0, AJGH1..3, AJGS1..3, AJGF1..3: as gfx_hinge.make_gate's, each the leaf AJGLk
+What it makes (gfx_hinge.make_gate puts it in textures.txt):
+  AJGXnnn    texture: a piece of id's, cut out
+  NEW, what every leaf shows today at both times (hinge.zs ShowLeaf, Hand, Back, Face):
+    AJGL1..3   texture: leaf k, 128 by 128
+    AJGA, AJGB, AJGC A0 (leaning), AJGH1..3 (in the hand), AJGS1..3 (far side), AJGF1..3 (face): each AJGLk
+  OLD, built in and not used yet (for the task that shows the gate rusted AFTER: hinge.zs would name these, and its
+  AjarDoor states would list the sprites AJGD, AJGI, AJGW A0 so that they are loaded):
+    AJGU1..3   patch: the rust's thirds       AJGK1..3   texture: leaf k old, 128 by 128
+    AJGD, AJGI, AJGW A0 (leaning), AJGJ1..3 (in the hand), AJGT1..3 (far side), AJGE1..3 (face): each AJGKk
 """
 import math
 import os
@@ -50,48 +53,6 @@ def tile(src, sx, sy, w, h, x0, x1, dy, **o):
     return out
 
 
-# --- look 0: as it is ---------------------------------------------------------------------------------------------
-def look0():
-    pieces = [P("BIGDOOR5", 0, 0, 128, 128, 128 * k, 0) for k in range(3)]
-    rivets = [(x, y) for y0 in (10, 106) for x in range(30, 370, 32) for y in (y0 + 4,)]
-    rivets += [(round(192 + 171.5 * math.cos(math.radians(90 + t * 1.45))), round(134 - 103.5 * math.sin(math.radians(90 + t * 1.45))))
-               for t in range(-60, 61, 12)]
-    rivets += [(x + 128 * k, y) for k in range(3) for x in (8, 60, 116) for y in range(8, 124, 12)]
-    seams = [(10, 14, 370), (19, 14, 370), (106, 14, 370), (115, 14, 370)]
-    return dict(pieces=pieces, drawing=drawing0, rivets=rivets, seams=seams, metal=(126, 72, 42),
-                stain=(58, 40, 26), dull=(92, 70, 52, 0.22), loss=None)
-
-
-def drawing0():
-    import gfx_hinge
-    return gfx_hinge.gate_drawing()
-
-
-# --- look 1: UAC steel ----------------------------------------------------------------------------------------------
-# id's BIGDOOR2 (Doom's silver door) gives the gate its top band (rows 0..16), its hazard foot (rows 112..128) and its
-# two outer edges; BIGDOOR1's brushed plate (W13_1) and its UAC band (DOOR2_1: the brown band, the emblem, the slots)
-# fill the 368 between, the band across the three leaves, the emblem on the middle leaf's middle.
-def look1():
-    p = []
-    # the body, rows 16..112: brushed steel, then DOOR2_1's slot row (its rows 0..22), its foot row (64..96)
-    p += tile("W13_1", 0, 0, 64, 72, 8, 376, 16)
-    p += tile("W13_1", 0, 0, 64, 24, 8, 376, 88)
-    p += tile("DOOR2_1", 16, 0, 64, 22, 8, 376, 16)
-    p += tile("DOOR2_1", 16, 64, 64, 32, 8, 376, 80)
-    # the UAC band (DOOR2_1 rows 24..64): its plain brown across, the emblem on the middle, the tabs at both ends
-    p += tile("DOOR2_1", 10, 24, 10, 40, 24, 360, 40)
-    p += [P("DOOR2_1", 20, 24, 56, 40, 164, 40)]
-    p += [P("DOOR2_1", 78, 20, 18, 48, 358, 36), P("DOOR2_1", 78, 20, 18, 48, 8, 36, flipx=True)]
-    # BIGDOOR2's outer edges, top band and foot
-    p += [P("BIGDOOR2", 0, 16, 8, 96, 0, 16), P("BIGDOOR2", 120, 16, 8, 96, 376, 16)]
-    p += [P("BIGDOOR2", 0, 0, 64, 16, 0, 0)] + tile("BIGDOOR2", 64, 0, 40, 16, 64, 320, 0) + [P("BIGDOOR2", 64, 0, 64, 16, 320, 0)]
-    p += [P("BIGDOOR2", 0, 112, 64, 16, 0, 112)] + tile("BIGDOOR2", 16, 112, 32, 16, 64, 320, 112) + [P("BIGDOOR2", 64, 112, 64, 16, 320, 112)]
-    rivets = [(x, y) for x in (3, 380) for y in range(20, 110, 8)] + [(x, 30) for x in range(24, 370, 16)]
-    seams = [(16, 0, 384), (40, 24, 360), (80, 8, 376), (112, 0, 384)]
-    return dict(pieces=p, drawing=None, rivets=rivets, seams=seams, metal=(150, 150, 150),
-                stain=(70, 52, 38), dull=(110, 84, 60, 0.24), loss=(88, 74, 62))
-
-
 # --- look 2: brown tech ---------------------------------------------------------------------------------------------
 # id's BIGDOOR4 (Doom's brown door with its red light strips) made wide and mirrored about the gate's middle: its left
 # part at the left end, its middle twice toward the centre, and the same turned over (FlipX) on the right, so that the
@@ -107,36 +68,12 @@ def look2():
                 stain=(62, 44, 30), dull=(96, 66, 44, 0.24), loss=(80, 58, 40))
 
 
-# --- look 3: Doom's hell --------------------------------------------------------------------------------------------
-# The Icon of Sin's face (id's ZZZFACE4: the brows, the eyes and the fangs, 256 wide) on the gate's middle, so that
-# the left leaf holds its left eye, the middle its nose and fangs, the right its right eye; green marble (MARBLE1)
-# beside it; a band of id's dark iron (METAL) along the top and the foot, across the three.
-def look3():
-    p = []
-    p += tile("MARBLE1", 0, 0, 64, 128, 0, 64, 0) + tile("MARBLE1", 0, 0, 64, 128, 320, 384, 0)
-    p += [P("ZZZFACE4", 8, 0, 240, 128, 72, 0)]
-    p += [P("METAL", 0, 0, 8, 128, 64, 0), P("METAL", 56, 0, 8, 128, 312, 0)]
-    p += tile("METAL", 0, 0, 64, 8, 0, 384, 0) + tile("METAL", 0, 120, 64, 8, 0, 384, 120)
-    rivets = [(x, y) for x in range(4, 384, 8) for y in (4, 124)] + [(x, y) for x in (68, 316) for y in range(12, 120, 8)]
-    seams = [(8, 0, 384), (120, 0, 384)]
-    return dict(pieces=p, drawing=None, rivets=rivets, seams=seams, metal=(70, 60, 50),
-                stain=(40, 46, 30), dull=(60, 70, 50, 0.22), loss=(48, 58, 40))
-
-
-LOOKS = {0: look0, 1: look1, 2: look2, 3: look3}
-
-
 def choice():
-    """(look, old) by the switches, or None when both are unset (the gate as it was built)."""
-    lv, av = os.environ.get("AJAR_GATE27"), os.environ.get("AJAR_GATE27_AGE")
-    if lv is None and av is None:
-        return None
-    look = int(lv) if lv not in (None, "") else 0
-    if look not in LOOKS:
-        raise ValueError(f"AJAR_GATE27={lv}: 0 (as it is), 1 (UAC steel), 2 (brown tech), 3 (Doom's hell)")
-    if (av or "new") not in ("new", "old"):
-        raise ValueError(f"AJAR_GATE27_AGE={av}: new or old")
-    return look, (av or "new") == "old"
+    """True for brown tech (AJAR_GATE27 unset or 2), False for the timber gate as it was (AJAR_GATE27=0)."""
+    v = (os.environ.get("AJAR_GATE27") or "2").strip()
+    if v not in ("0", "2"):
+        raise ValueError(f"AJAR_GATE27={v}: 2 (brown tech, the default) or 0 (the timber gate as it was)")
+    return v == "2"
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -251,11 +188,31 @@ def thirds(im):
     return out
 
 
-def leaves(out, look, old):
-    """The three leaves AJGL1..3 (and the cut pieces, the drawing and the old age's patches): TEXTURES text."""
-    spec = LOOKS[look]()
-    tex = [f"\n// MAP27's gate, look {look}, {'old' if old else 'new'} (tools/gfx_gate27.py, AJAR_GATE27, AJAR_GATE27_AGE): "
-           "id's pieces by name, Ajar's drawing over them\n"]
+def leaf_text(spec, cut, name, over, dull):
+    out = []
+    for k in range(1, 4):
+        body = []
+        for pc in spec["pieces"]:
+            x = pc["dx"] - 128 * (k - 1)
+            if x >= 128 or x + pc["w"] <= 0:
+                continue
+            opts = []
+            if pc.get("flipx"):
+                opts.append("\t\tFlipX\n")
+            if dull:
+                opts.append(f"\t\tBlend {dull[0]}, {dull[1]}, {dull[2]}, {dull[3]}\n")
+            body.append(f'\tPatch "{cut[(pc["src"], pc["sx"], pc["sy"], pc["w"], pc["h"])]}", {x}, {pc["dy"]}\n'
+                        + (f"\t{{\n{''.join(opts)}\t}}\n" if opts else ""))
+        if over:
+            body.append(f'\tPatch "{over}{k}", 0, 0\n\t{{\n\t\tStyle Overlay\n\t}}\n')
+        out.append(f"WallTexture {name}{k}, 128, 128\n{{\n{''.join(body)}}}\n")
+    return "".join(out)
+
+
+def leaves(out):
+    """The leaves new (AJGL1..3) and old (AJGK1..3), the cut pieces and the old age's patches: TEXTURES text."""
+    spec = look2()
+    tex = ["\n// MAP27's gate, brown tech (tools/gfx_gate27.py): id's BIGDOOR4 by name, wide and mirrored; new AJGL, old AJGK\n"]
     cut = {}
     for pc in spec["pieces"]:
         key = (pc["src"], pc["sx"], pc["sy"], pc["w"], pc["h"])
@@ -263,32 +220,8 @@ def leaves(out, look, old):
             nm = f"AJGX{len(cut):03d}"
             cut[key] = nm
             tex.append(f'WallTexture {nm}, {pc["w"]}, {pc["h"]}\n{{\n\tPatch "{pc["src"]}", {-pc["sx"]}, {-pc["sy"]}\n}}\n')
-    over = []
-    if spec["drawing"]:
-        for k, t in enumerate(thirds(spec["drawing"]()), 1):
-            out[f"patches/AJGO{k}.png"] = t.png()
-        over.append("AJGO")
-    if old:
-        for k, t in enumerate(thirds(aged(spec)), 1):
-            out[f"patches/AJGU{k}.png"] = t.png()
-        over.append("AJGU")
-    for k in range(1, 4):
-        body = []
-        for pc in spec["pieces"]:
-            x = pc["dx"] - 128 * (k - 1)
-            if x >= 128 or x + (pc["h"] if pc.get("rot") else pc["w"]) <= 0:
-                continue
-            opts = []
-            if pc.get("flipx"):
-                opts.append("\t\tFlipX\n")
-            if pc.get("rot"):
-                opts.append("\t\tRotate 90\n")
-            bl = pc.get("blend") or (spec["dull"] if old else None)
-            if bl:
-                opts.append(f"\t\tBlend {bl[0]}, {bl[1]}, {bl[2]}, {bl[3]}\n")
-            body.append(f'\tPatch "{cut[(pc["src"], pc["sx"], pc["sy"], pc["w"], pc["h"])]}", {x}, {pc["dy"]}\n'
-                        + (f"\t{{\n{''.join(opts)}\t}}\n" if opts else ""))
-        for o in over:
-            body.append(f'\tPatch "{o}{k}", 0, 0\n\t{{\n\t\tStyle Overlay\n\t}}\n')
-        tex.append(f"WallTexture AJGL{k}, 128, 128\n{{\n{''.join(body)}}}\n")
+    for k, t in enumerate(thirds(aged(spec)), 1):
+        out[f"patches/AJGU{k}.png"] = t.png()
+    tex.append(leaf_text(spec, cut, "AJGL", None, None))
+    tex.append(leaf_text(spec, cut, "AJGK", "AJGU", spec["dull"]))
     return "".join(tex)

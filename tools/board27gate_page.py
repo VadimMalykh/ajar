@@ -1,5 +1,6 @@
-"""MAP27's gate: the look board (task map27-gate-look, 2026-12-21; tools/gfx_gate27.py, AJAR_GATE27, AJAR_GATE27_AGE).
-Runs in the ajar-pil image (Pillow).
+"""MAP27's gate: the look board (task map27-gate-look, 2026-12-21; the four looks and two ages
+of commit aac4cd34's tools/gfx_gate27.py, AJAR_GATE27 0..3 and AJAR_GATE27_AGE; Vadim picked 2, brown tech, which
+tools/gfx_gate27.py now builds by default). Runs in the ajar-pil image (Pillow).
 
     python3 board27gate_page.py shots <raw dir> <board dir> <look> <age>
         raw's screenshots of MAP=MAP27 MODE=28 (one a view, in order) -> board/<look><age>/view_N.jpg, the test's text

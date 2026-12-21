@@ -60,9 +60,10 @@
 //      in hand by the empty frame (the status bar's picture AJEYA0); hung in the ten-year frame AFTER, seen from the
 //      room and from either side of the open leaf; its other leaf in the frame's twin on the eve, the same; checks
 //      that every picture is the aged one (AJEY, AJDE11, AJEYA0). MAP24's new door: MAP24 MODE=3's view of bay C.
-//  28  the gate's look board (tools/smoke_MAP27_28.cfg; task map27-gate-look, 2026-12-21; packages built with
-//      AJAR_GATE27 and AJAR_GATE27_AGE, tools/gfx_gate27.py): the leaves leaning, the gate shut in the row (STAGED: the
-//      row's faces set by script, GateLookViews27), one leaf missing, the gatehouse's far sides, a leaf in the hand.
+//  28  the gate's look board (tools/smoke_MAP27_28.cfg; task map27-gate-look, 2026-12-21; the board's packages were
+//      built with the four looks of commit aac4cd34's tools/gfx_gate27.py; now brown tech, picked): the leaves
+//      leaning, the gate shut in the row (STAGED: the row's faces set by script, GateLookViews27), one leaf missing,
+//      the gatehouse's far sides, a leaf in the hand.
 //   8  after the found door and the lever (by script), the plain way out built (the model's layout at the end of MODE
 //      1, by script) and taken AFTER with the cards: the level ends to MAPINFO's next.
 //  18  the gate (the gate lab's G1, G2, G7 in MAP27): each leaf alone in doorway 3 onto its third of the gatehouse,
@@ -3997,7 +3998,7 @@ class Map27Test : HingeTest
 	}
 
 	// === MODE=28: the gate's look board (task map27-gate-look; tools/smoke_MAP27_28.cfg: a shot at 50 + 70 n) =========
-	// Built with AJAR_GATE27 (the look) and AJAR_GATE27_AGE (new, old): tools/gfx_gate27.py. Run with -nomonsters and
+	// The leaves' look: tools/gfx_gate27.py (brown tech; the board's four looks: commit aac4cd34). Run with -nomonsters and
 	// EXTRA="+r_drawplayersprites 0". The level hangs no leaf drawn in the row (a leaf hung there is an opening onto
 	// its third of the gatehouse), so views 3 to 6 are STAGED for the board: the row's three lines left empty and their
 	// faces set to the leaves seen shut (AJGS1..3, the faces the gatehouse shows), as the gate would stand shut in the

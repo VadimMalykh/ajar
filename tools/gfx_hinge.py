@@ -279,6 +279,9 @@ def make_flip(out, colours=FLIP, sprites=FLIP_LAB["sprites"], patch=1, tex=(1, 2
         out[f"flats/AJFT{tag}.png"] = t.png()
 
 # --- the gate of three leaves (the gate lab, 2026-12-07; PLAN.md "The gate lab (built 2026-12-07)"; hinge.zs Gate*) ---
+# Since 2026-12-21 (Vadim's pick from a look board) the leaves are brown tech, id's BIGDOOR4 made wide: tools/gfx_gate27.py,
+# which also builds the rusted age under names of its own (AJGK, AJGD/AJGI/AJGW, AJGJ, AJGT, AJGE: its docstring). What
+# follows is the timber gate as it was, kept behind AJAR_GATE27=0:
 # Three hinge doors (8 left, 9 middle, 10 right) that are one gate: each leaf is id's BIGDOOR5 (wood and iron, by name
 # from the player's IWAD) with its third of one drawing of Ajar's over the three, 384 by 128: an iron arch rising from
 # the left leaf's foot over the middle leaf's crown down to the right leaf's foot, two iron straps across all three
@@ -539,23 +542,29 @@ def row_frame_textures(out):
 
 
 def make_gate(out):
-    tex = ["\n// The gate lab (tools/gfx_hinge.py, make_gate): three leaves of id's BIGDOOR5 with Ajar's iron over the three\n"]
-    import gfx_gate27                                   # MAP27's gate's looks and ages (AJAR_GATE27, AJAR_GATE27_AGE)
-    pick = gfx_gate27.choice()
-    whole = gate_drawing() if pick is None else None
-    if pick is not None:
-        tex.append(gfx_gate27.leaves(out, *pick))
-    for k, spr in ((1, "AJGA"), (2, "AJGB"), (3, "AJGC")):
-        if pick is None:
-            out[f"patches/AJGO{k}.png"] = third(whole, k).png()
-            body = f'\tPatch "{GATE_FACE}", 0, 0\n\tPatch "AJGO{k}", 0, 0\n'
-        else:
-            body = f'\tPatch "AJGL{k}", 0, 0\n'
-        sx, sy = 128 / 64, 128 / 96
-        tex.append(f"Sprite {spr}A0, 128, 128\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n\tOffset 64, 128\n{body}}}\n")
-        tex.append(f"Graphic AJGH{k}, 128, 128\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n{body}}}\n")
-        tex.append(f"WallTexture AJGS{k}, 128, 128\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n{body}}}\n")
-        tex.append(f"WallTexture AJGF{k}, 128, 128\n{{\n{body}}}\n")
+    import gfx_gate27                                   # MAP27's gate: brown tech, new and old (AJAR_GATE27=0: timber)
+    brown = gfx_gate27.choice()
+    if brown:
+        tex = ["\n// The gate lab (tools/gfx_hinge.py, make_gate): three leaves of id's BIGDOOR4, brown tech (tools/gfx_gate27.py)\n",
+               gfx_gate27.leaves(out)]
+        ages = (("AJGL", ("AJGA", "AJGB", "AJGC"), "AJGH", "AJGS", "AJGF"),      # new: what the leaves show today
+                ("AJGK", ("AJGD", "AJGI", "AJGW"), "AJGJ", "AJGT", "AJGE"))      # old: built in, not used yet
+    else:
+        tex = ["\n// The gate lab (tools/gfx_hinge.py, make_gate): three leaves of id's BIGDOOR5 with Ajar's iron over the three\n"]
+        whole = gate_drawing()
+        ages = ((None, ("AJGA", "AJGB", "AJGC"), "AJGH", "AJGS", "AJGF"),)
+    sx, sy = 128 / 64, 128 / 96
+    for leaf, sprs, hand, far, face in ages:
+        for k, spr in zip((1, 2, 3), sprs):
+            if leaf is None:
+                out[f"patches/AJGO{k}.png"] = third(whole, k).png()
+                body = f'\tPatch "{GATE_FACE}", 0, 0\n\tPatch "AJGO{k}", 0, 0\n'
+            else:
+                body = f'\tPatch "{leaf}{k}", 0, 0\n'
+            tex.append(f"Sprite {spr}A0, 128, 128\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n\tOffset 64, 128\n{body}}}\n")
+            tex.append(f"Graphic {hand}{k}, 128, 128\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n{body}}}\n")
+            tex.append(f"WallTexture {far}{k}, 128, 128\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n{body}}}\n")
+            tex.append(f"WallTexture {face}{k}, 128, 128\n{{\n{body}}}\n")
     out["sprites/AJGPA0.png"] = gate_post().png(grab=(8, 128))
     out["sprites/AJGRA0.png"] = rubble(71).png(grab=(36, 26))
     out["sprites/AJGRB0.png"] = rubble(72).png(grab=(36, 26))
