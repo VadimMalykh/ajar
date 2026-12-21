@@ -609,7 +609,8 @@ class AjarSideShelfSoul : Soulsphere
 	Default
 	{
 		+NOGRAVITY +INVENTORY.ALWAYSPICKUP -COUNTITEM
-		Radius 8;       // (out of his reach by the niche's depth: it stands 16 in, his box at most against the wall)
+		Radius 2;       // (out of his reach by the niche's depth: 22 in; a move's step tried 15 past his box at the wall
+		                // touches what is within his 16 and this: side22.py)
 	}
 }
 

@@ -3,9 +3,10 @@ him" and "MAP22: the room on its side, as built"). tools/map_dayreturn.py calls 
 
 The room: MAP02's guest room 106 (map_hinges2.guest, called into MAP22's map: not copied) where MAP22's hotel THEN, an
 excerpt of MAP02's ground floor (ajarmap.excerpt), had left its door as a shut face: 256 square, no windows, south of
-the hall, its bath through a door on its west side, forty years new and lit by day as the excerpt's rooms are. THEN its
-door opens as any room's (nothing nailed, nothing locked THEN); monsters cannot cross its doorway (blockmonsters on the
-door's two lines: the turn's company of the hall stays out). The side lab's guest room's bedside table and lamp (bodies)
+the hall, its bath through an open doorway on its west side (no door: SIDE2's guest room's), forty years new and lit by
+day as the excerpt's rooms are. THEN its door opens as any room's (nothing nailed, nothing locked THEN) and stays open
+(Door_Open, not Door_Raise: the copies have it open, so nothing of the room changes after it is opened); monsters cannot
+cross its doorway (blockmonsters on the door's two lines: the turn's company of the hall stays out). The side lab's guest room's bedside table and lamp (bodies)
 beside the bed's head; a niche high in the back wall over the bed's head; and the lying frame in the floor.
 
 The lying frame is the side lab's (tools/map_side2.py, SIDE2; src/zscript/onside.zs S5, S6), the same numbers in the
@@ -23,7 +24,7 @@ turn (onside.Turn.general):
         FZS + (CY2 - FY1) / k - y / k)
   pit   T as P's inverse has it beyond the hole's floor portal: U turned half about x under the hole, moved DPIT:
         (x, y, z) -> (x + DPIT.x, YH - y + DPIT.y, FFLOOR - z), YH the hole's two y's summed
-What each copy is made of (composite()): the room, its bath behind its shut door, the niche, the room's door open (as
+What each copy is made of (composite()): the room, its bath through its open doorway, the niche, the room's door open (as
 the copies have it, as SIDE2's), the hall before it from its west end to x -7200 (105's door shut across it), and the
 dining room's corner beyond the hall's west end, all lifted out of MAP22's map as built. T, the pit, their control
 sectors and the portal's two anchors lie in MAP22's empty map north of everything THEN (y 16000 to 17600; the controls
@@ -31,9 +32,13 @@ and anchors east of everything), so that the automap's time and the status bar's
 the automap (dontdraw, hidden). The pictures baked for them are AJSV0000 on (onside.names).
 
 The thing in the niche: NICHE_THING (onside.zs AjarSide.PlaceShelf): 1 a soulsphere, 0 the lab's stimpack. Out of
-reach upright by depth, not height: it stands 16 into a niche 32 deep, so that his box, at most against the back wall,
-never meets its own (radius 8), from wherever he stands; the niche is too low to step into (its sill 60) and too short
-to stand in (44). In T it lies in the niche's tray in the floor, drawn where the turned sphere's middle is.
+reach upright by depth, not height. GZDoom touches a pick-up at the place a move is tried, before the wall stops the
+move: a step of a move is at most his radius less 1 (15; a faster move is cut into steps), so his middle is tried up to
+15 past the back wall's 16. After his play of 2026-12-21 ("I can take it without side frame, just staying on the bed":
+16 into the niche, radius 8, a run into the wall from the pillow took it) it stands 22 into a niche 28 deep, radius 2
+(AjarSideShelfSoul): the nearest a tried middle comes is 23, the touch needs under 18. The niche is too low to step into
+(its sill 60) and too short to stand in (44). In T it lies in the niche's tray in the floor (28 deep in U, 23.3 in T:
+under his step of 24, so the tray is no trap), drawn on the tray's floor under where the turned sphere's middle is.
 """
 import copy
 
@@ -51,9 +56,10 @@ DOOR_ID = 330               # the room door's mouth line (the tests)
 NICHE_THING = 1             # the niche's thing: 1 a soulsphere (AjarSideShelfSoul), 0 the lab's stimpack
 # the room's own measure: u from its west wall, v from its hall wall (MAP02's guest(), at(u, v))
 HOLE = (104, 74.4, 168, 228)            # the lying frame: map_side2.FF less (0, 304) (SIDE2's room starts at y 304)
-NICHE = (212, 256, 252, 288)            # over the bed's head (the bed u 192..256), 32 deep behind the back wall
-NICHE_Z = (60, 104)
-SHELF = (232, 272)                      # the thing: 16 into the niche, on its sill
+NICHE = (212, 256, 252, 284)            # over the bed's head (the bed u 192..256), 28 deep behind the back wall
+NICHE_Z = (60, 104)                     # (deeper than 28.8 and its tray in T is deeper than his step: a trap)
+SHELF = (236, 278)                      # the thing: 22 into the niche, on its sill, 4 off its middle away from the door
+                                        # (seen whole from the door past the niche's near jamb)
 TABLE = (168, 208, 192, 232)            # the lab's bedside table (24 high) and the lamp on it (to 44): map_side2.furnish
 LAMP = (174, 214, 186, 226)
 FZM, FE = -16, 48                       # map_side2's: the move's plane, T's recess behind the frame (U's measure)
@@ -145,9 +151,15 @@ def room(m, dx, dy):
     keep = mh2.m, mh2.HALL
     mh2.m, mh2.HALL = m, (mh2.HALL[0] + dy, mh2.HALL[1] + dy)
     try:
-        mh2.guest(X0 + dx, False, line_id=DOOR_ID, windows=False, light=LIGHT)
+        mh2.guest(X0 + dx, False, line_id=DOOR_ID, windows=False, light=LIGHT, bathdoor=False)
     finally:
         mh2.m, mh2.HALL = keep
+    # the door, once opened, stays open (Door_Open, args tag 0: the line's back, speed 24, no light tag): the copies
+    # are made with it open; every other guest room's door shuts by itself as ever
+    c, d = w(96, 0), w(160, 0)
+    for p, q in ((a, b), (c, d)):
+        assert m.lineprops[frozenset((p, q))].get("special") == 12, ("106's door is not guest()'s", p, q)
+        m.line(p, q, special=11, args=(0, 24, 0))
     # the lab's bedside table and the lamp on it, bodies (map_side2.furnish), in the row of the pillow
     carve(m, box(0, TABLE[1], 192, TABLE[3]), [(box(*TABLE), dict(floor=24, ftex="AJWOOD", side="AJWOOD")),
                                                (box(*LAMP), dict(floor=44, ftex="AJSDLB", side="AJSDLS"))])
@@ -157,7 +169,6 @@ def room(m, dx, dy):
     for s in m.sectors[first:]:                             # lit by day, as the excerpt's rooms (map_dayreturn.peaceful)
         s["light"] = min(255, s["light"] + DAYLIGHT)
     # the turn's company of the hall stays out of it: no monster crosses its doorway
-    c, d = w(96, 0), w(160, 0)
     m.line(a, b, blockmonsters=True)
     m.line(c, d, blockmonsters=True)
     return range(first, len(m.sectors)), w, box
@@ -255,7 +266,7 @@ def build(m, dx, dy):
     base = _clip(m, [roombox, hall, dining])
     door = _rect_index(base, box(96, -16, 160, 0))
     assert base.sectors[door]["ceil"] == base.sectors[door]["floor"] == 0, base.sectors[door]
-    base.sectors[door]["ceil"] = 108                        # open (Door_Raise: the room's 112 less 4)
+    base.sectors[door]["ceil"] = 108                        # open, for good (Door_Open: the room's 112 less 4)
     ff = box(*HOLE)
 
     def composite(hole=None):
@@ -301,7 +312,8 @@ def build(m, dx, dy):
     # the move's numbers (onside.zs AjarSideTurn), in the local frame: SIDE2's but for T's place and the thing
     su = (LOCAL_X - SHELF[0], LOCAL_Y + SHELF[1], NICHE_Z[0])                   # the thing in U, on the sill
     mid = NICHE_Z[0] + 26.5 if NICHE_THING else NICHE_Z[0]                      # (SOULA0: 39 over its foot less 12.5)
-    st = (su[0], oy + K * mid, (560 - su[1]) / K)                               # its middle turned into T (local)
+    # its middle turned into T (local), lying on the tray's floor (the rolled sphere 12.5 to its middle) if that is lower
+    st = (su[0], oy + K * mid, max((560 - su[1]) / K, -(NICHE[3] - NICHE[1]) / K + 12.5 if NICHE_THING else -1e9))
     fx1, fx2 = sorted((LOCAL_X - HOLE[0], LOCAL_X - HOLE[2]))
     m.thing(w(136, 0)[0], TY - 64, TURN_T,                                     # (it stands in T: anywhere would do)
             user_oy=int(oy), user_dx=0, user_y0=560, user_k=float(K), user_f2=0,
