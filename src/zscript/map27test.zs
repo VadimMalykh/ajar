@@ -578,7 +578,7 @@ class Map27Test : HingeTest
 	// the model's shortest way out (tools/puzzle27.py VARIANT LOOPT, the gate as a loop, the rough version of 2026-12-21:
 	// fourteen door moves, two journeys through the ten-year door). Within a place the player is put down where the next
 	// step begins (Walk poses him before the line he walks through); the ledges and the house's passages are walked.
-	void KillAfterCompany() { for (int i = 0; i < hg.afterCompany.Size(); i++) { Actor a = hg.afterCompany[i]; if (a && a.health > 0) a.DamageMobj(null, null, 100000, 'None'); } }
+	void KillAfterCompany() { for (int i = 0; i < hg.afterOwn.Size(); i++) { Actor a = hg.afterOwn[i]; if (a && a.health > 0) a.DamageMobj(null, null, 100000, 'None'); } }
 	bool NoLeafOldSelfOutsideTheRow()
 	{
 		let di = ThinkerIterator.Create("AjarDoor");
@@ -652,6 +652,7 @@ class Map27Test : HingeTest
 		if (At()) Check("m10TakeYellow", h.carried == door[3], SaidNow());
 		if (At()) UseLeaf(mo, flip);
 		if (At()) Check("m11YellowInFarTakingTheFlip", door[3].frame == F(DK_E) && h.carried == flip && LinkedTo(DK_E, EX + 3), SaidNow());
+		if (At()) Pose(mo, 9334, 5440, 180);      // (back where the ledges' way back begins: UseLeaf posed him before the far doorway)
 		// the ledges back, through the right leaf (the brass frame's twin) into the night room, doorway 1 into W
 		GoK("eveLedgesBack3", LedgeBack() .. ";" .. CorridorToGate(10), 2, 1100, -860, GateFrontY(10));
 		Walk(mo, "eveGatehouseIntoTheNightRoom", EX + 10, BR_E, 30);
@@ -699,13 +700,12 @@ class Map27Test : HingeTest
 		if (At()) UseAt(mo, AF + 1, 32);
 		if (Seg(40) && tt == 39) Check("afterD1OpensOntoTheHall", Opening(DoorSec(AF + 1)) >= 56 && LinkedTo(AF + 1, AX + 2), String.Format("open %.0f; ", Opening(DoorSec(AF + 1))) .. Line_(AF + 1));
 		Walk(mo, "afterD1IntoTheHall", AF + 1, AX + 2, 30);
-		if (Seg(10) && tt == 9) Check("afterFoundHangingSaid", hg.foundSays == 1 && Said("This door was found hanging."), SaidNow());
+		if (Seg(10) && tt == 9) { Check("afterFoundHangingSaid", hg.foundSays == 1 && Said("This door was found hanging.") && hg.afterCompanyLet > 0, SaidNow() .. String.Format("; Doom's own let loose %d", hg.afterCompanyLet)); KillAfterCompany(); }
 		// the hall, through the burst wall into the pocket: the blue card
 		Go("afterHallToThePocket", HallToPocket(), 1, 300, 2160, -464);
 		if (At()) Check("afterBlueCardInThePocket", mo.CountInv("BlueCard") > 0, Where(mo));
 		// through the found gate (the middle leaf's old self) into the gatehouse, the ledges; YELLOW's old self in the far
 		// doorway into XA (Doom's own of the gatehouse killed by script: the tests' player does not fight)
-		if (At()) KillAfterCompany();
 		Walk(mo, "afterFoundGateIntoTheGatehouse", ROW_A + 1, AX + 9, 30);
 		GoK("afterLedgesOut", GateToCorridor(9) .. ";" .. Ledge(), 1, 1100, -2944, 448);
 		Walk(mo, "afterFarIntoXA", DK_A, AX + 3, 30);
@@ -726,7 +726,7 @@ class Map27Test : HingeTest
 	// (north y -256..-400, south -528..-672)
 	Sector PocketSec(int t) { return level.PointInSector(t == 1 ? A(2160, -464) : E(2160, -464)); }
 	Line MouthLine() { return L(AjarHinge.MOUTH_ID); }
-	Sector EveHoleSec() { let it = level.CreateSectorTagIterator(AjarHinge.EVE_HOLE_TAG); int i = it.Next(); return i >= 0 ? level.sectors[i] : null; }
+	Sector EveHoleSec() { let it = level.CreateSectorTagIterator(AjarHinge.EVE_HOLE_TAG); int i = it.Next(); if (i < 0) return null; return level.sectors[i]; }
 	Line EveMouth() { return LineNear(E(1984, -464)); }
 	string Tex(Line l, int part) { return l ? TexMan.GetName(l.sidedef[0].GetTexture(part)) : "none"; }
 	string Face(Line l) { return l ? String.Format("line %d id %d special %d top %s mid %s, offsets top %.0f mid %.0f; mouth lights %d%s", l.Index(), l.GetID(0), l.special, Tex(l, Side.top), Tex(l, Side.mid), l.sidedef[0].GetTextureXOffset(Side.top), l.sidedef[0].GetTextureXOffset(Side.mid), MouthLights(), hg.mouthLight ? " at " .. Where(hg.mouthLight) : "") : "none"; }

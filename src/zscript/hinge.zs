@@ -492,8 +492,9 @@ class AjarHinge : EventHandler
 			flipReady = true;
 			let di = ThinkerIterator.Create("AjarDoor");
 			AjarDoor fd;
-			while (fd = AjarDoor(di.Next())) if (IsFlip(fd)) hasFlip = true;
-			if (hasFlip && L(FlipFar(2, EVE))) h.Link(FlipFar(2, EVE), 0, FlipTex("AJFS", 2));
+			int ws = 2;
+			while (fd = AjarDoor(di.Next())) if (IsFlip(fd)) { hasFlip = true; if (fd.frame && !fd.IsOld()) ws = 3 - FlipSide(fd); }      // (MAP27's loop: hung from the first tic, its other side the wall)
+			if (hasFlip && L(FlipFar(ws, EVE))) h.Link(FlipFar(ws, EVE), 0, FlipTex("AJFS", ws));
 		}
 		Sync();
 		UseTick();
@@ -1688,7 +1689,7 @@ class AjarHinge : EventHandler
 	const FOUND_SAYS = "This door was found hanging.\nNobody has hung it yet.";
 	bool burstKept, foundSaid, eveHoleOpen;
 	int burstAt, companyMade, foundSays, foundGateMade, afterCompanyMade, afterCompanyLet, hallDarkened;
-	Array<Actor> afterCompany;
+	Array<Actor> afterOwn;
 
 	void FoundGate()
 	{
@@ -1732,7 +1733,7 @@ class AjarHinge : EventHandler
 			if (!a) continue;
 			a.angle = VectorAngle(-nv.x, -nv.y);
 			a.bNoBlockMonst = true;          // (the far sides' recesses block The Chasm's tenants: these come through)
-			afterCompany.Push(a);
+			afterOwn.Push(a);
 			afterCompanyMade++;
 		}
 	}
@@ -1744,9 +1745,9 @@ class AjarHinge : EventHandler
 			foundSaid = true;
 			SayLong(FOUND_SAYS);
 			foundSays++;
-			for (int i = 0; i < afterCompany.Size(); i++)
+			for (int i = 0; i < afterOwn.Size(); i++)
 			{
-				Actor a = afterCompany[i];
+				Actor a = afterOwn[i];
 				if (!a || a.health <= 0) continue;
 				if (!(mo.player.cheats & CF_NOTARGET)) { a.target = mo; a.SetState(a.SeeState); }
 				afterCompanyLet++;
@@ -1801,7 +1802,7 @@ class AjarHinge : EventHandler
 		static const int at[] = { 1, 3, 3, 1 };
 		Line l = RowLine(at[companyMade], EVE);
 		if (!l) { companyMade = 4; return; }
-		Vector2 n = Front(l), p = Mid(l) + n * (56 + 48 * (companyMade / 2));
+		Vector2 n = (-1, 0), p = Mid(l) + n * (80 + 56 * (companyMade / 2));      // (the row is the hall's east wall: into the hall, west)
 		let a = Actor.Spawn(kind[companyMade], (p, level.PointInSector(p).floorplane.ZAtPoint(p)));
 		companyMade++;
 		if (!a) return;
