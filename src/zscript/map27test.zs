@@ -2113,7 +2113,7 @@ class Map27Test : HingeTest
 		V(mo, 14, E(1300, 128), 0, "the eve: the middle leaf in the hand (the new age)");
 		// "the gate has moved them across": AFTER's Chasm empty, the eve's with its dwellers; a dweller killed on the eve
 		// takes its twin away from the gatehouse AFTER, its old corpse AFTER in The Chasm
-		V(mo, 15, K(-960, -768, 2), 180, "the eve: just inside The Chasm, its dwellers in sight (as MODE 12's view 1)");
+		V(mo, 15, K(-960, -768, 2), 180, "the eve: just inside The Chasm (as MODE 12's view 1)");
 		V(mo, 16, K(-960, -768, 1), 180, "AFTER: the same spot: nothing living (the gate has moved them across)");
 		if (Before(17))
 		{
