@@ -138,13 +138,16 @@ LEAN = {9: (1183, 1600, 180, 0)}        # the gate's middle leaf: the store, whe
 LEAN_FAR = {FLIP: FAR0 + FLIP_STORE, 9: FAR0 + 9}
 # Doom's part follows its door (PLAN.md of that name, 2026-12-21; tools/puzzle27v2.py VARIANT OUTANY): the frame S, for
 # the gate's leaves only (hinge.zs Refuses), 128 wide, at both times; the left leaf hangs in it on the eve from the first
-# tic. Since the second rough version (2026-12-22) it stands in the end wall of hall 58's north arm (line 431, 256 wide,
-# the middle of it, facing south down the hall): room 70, the four columns, is a memorable place and stays as it was.
+# tic. Since the second rough version (2026-12-22) it stands in the end wall of hall 58's south arm (line 447, 256 wide,
+# clear of the pier's back, facing north up the hall): room 70, the four columns, is a memorable place and stays as it
+# was. Of the hall's walls the frame fits (cut_place) it is the clean one for Vadim's renderer: the map ends behind it
+# (tools/portalcheck.py: through a frame in the north arm's end wall, line 431, or the closet 71's, 526, the south-east
+# hall 62 behind it could be drawn into the hall seen from the gatehouse).
 # He starts AFTER in hall 58, looking down it into room 70 (Vadim's picture 6), inside Doom's first part (DOOM_AREA).
 S_FRAME = 106                    # 126 AFTER, 146 on the eve (hinge.zs S_A, S_E)
-S_CUT = (431, 64)                # from (576, -640) to (704, -640)
-S_MOUTH = ((576, -640), (704, -640))
-S_AT = (640, -664, 270)          # the leaf hung in it: 24 in front of its face
+S_CUT = (447, 96)                # from (736, -1920) to (608, -1920)
+S_MOUTH = ((736, -1920), (608, -1920))
+S_AT = (672, -1896, 90)          # the leaf hung in it: 24 in front of its face
 S_SEC = 58
 S_LEAF = 8
 START_THING, START_AT = 3, (320, -1168, 0)      # id's player 1 start (in room 134), and where it stands now
@@ -161,8 +164,8 @@ FIRE_JAMBS = (63, 64, 65, 66, 67, 68)     # one-sided, of 164, 166, 165
 FIRE_LOOK = {False: ("AJ0B0128", "AJ0TRIM", "AJ0TRIF"), True: ("AJBO0128", "AJTRIM", "AJTRIMF")}   # (by eve)
 # The eve's own small company in Doom's first part from the start: it came through the open leaf (type, x, y, angle)
 EVE_COMPANY_TID = 640
-EVE_COMPANY = ((3001, 560, -800, 250), (3001, 720, -860, 225), (3001, 940, -1200, 180), (3002, 660, -1190, 180),
-               (3002, 1080, -1110, 180), (3005, 640, -900, 230))
+EVE_COMPANY = ((3001, 800, -1640, 135), (3001, 780, -1800, 110), (3001, 1040, -1180, 180), (3002, 860, -1080, 180),
+               (3002, 960, -1270, 180), (3005, 880, -1700, 130))
 DOOM_AREA = {54, 55, 56, 57, 58, 59, 60, 61, 66, 67, 68, 69, 70, 71, 72, 100, 101, 165, 175, 176, 177, 178}
 MUSIC = C.MUSIC["MAP27"]         # the house AFTER plays MAP27's own (D_ROMER2), as before, not Refueling Base's
 

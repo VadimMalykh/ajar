@@ -744,7 +744,7 @@ class Map27Test : HingeTest
 		Go("eveToTheFireDoor", "-160,-1120", 2, 60, -160, -1120);
 		if (At()) { PoseT(mo, 2, -160, -1120, 0); PressUse(mo); }
 		if (Seg(60) && tt == 59) Check("eveFireDoorOpensByUse", OpenAt(E(-96, -1120)) >= 56 && !lv.doomOut, Door166());
-		Go("eveByTheFireDoorToS", "-40,-1120;200,-1120;300,-860;480,-720;640,-720", 2, 200, 640, -720);
+		Go("eveByTheFireDoorToS", "-40,-1120;300,-1160;500,-1170;650,-1300;650,-1600;672,-1840", 2, 240, 672, -1840);
 		if (Seg(150) && tt == 149) Check("eveFireDoorShutsItself", FireShut(2), Door166());
 		// the eve: by the left leaf in S into the gatehouse, the ledges to platform 31: 3, the right leaf
 		Walk(mo, "eveSIntoTheGatehouse", Map27.S_E, EX + 8, 30);
@@ -2202,9 +2202,8 @@ class Map27Test : HingeTest
 	{
 		V(mo, 0, A(320, -1168), 0, "the start AFTER");
 		V(mo, 1, E(-330, -1120), 0, "the eve: the fire door 166 shut, from the octagon");
-		V(mo, 2, A(640, -930), 90, "AFTER: the frame S, the left leaf's old self");
-		if (Before(3)) KillNear(mo, E(640, -900), 200);
-		V(mo, 3, E(640, -930), 90, "the eve: the frame S, the left leaf");
+		V(mo, 2, A(660, -1640), 270, "AFTER: the frame S, the left leaf's old self");
+		V(mo, 3, E(660, -1640), 270, "the eve: the frame S, the left leaf");
 		V(mo, 4, E(-430, 330), 152, "the eve: the round hall from Vadim's picture 2's spot, the finds in its pods", 0);
 		V(mo, 5, E(-608, 420), 270, "the eve: pod 110, the finds' table", 0);
 		V(mo, 6, E(-608, 20), 90, "the eve: the round hall as entered, the switch's slab and the photographs on pod 110's outer wall", 0);
@@ -2228,7 +2227,7 @@ class Map27Test : HingeTest
 		V(mo, 29, E(-608, 480), 90, "the eve: pod 113 close");
 		V(mo, 30, E(-300, 640), 0, "the eve: pod 98 close");
 		V(mo, 31, E(-900, 640), 180, "the eve: pod 115 close");
-		V(mo, 32, E(20, -1110), 42, "the eve: the frame S as he comes in by the fire door");
+		V(mo, 32, E(600, -1180), 278, "the eve: the frame S down the hall's south arm, from the way in");
 		if (tic == 20 + 70 * 32 + 60) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
 	}
 	// === MODE=27: the ten-year door's second look ====================================================================
