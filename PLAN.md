@@ -1936,12 +1936,17 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   2026-12-21** ("MAP22: the room on its side, as built", at the end): the lab's lying frame and its way back in
   the hotel THEN, the niche's thing a soulsphere. **Played by him on 2026-12-21: "It kind of working"**, four points:
   the thing taken from the bed, the room's door shut upright and open turned, the bath's door not opened in the
-  turned room (the three mends: task `side-106-mends`, "MAP22: room 106 after his play: three mends", at the end),
+  turned room (the three mends, **built and merged 2026-12-21, not played by him**: "MAP22: room 106 after his play:
+  three mends", at the end),
   and "this room is too small ... Maybe we make side version of something bigger, for example this one? [the hotel's
   lobby THEN] and make it part of puzzle somehow?" **The lobby on its side, agreed by him the same day ("yes, go
   with A")**: the turned lobby is the way up to the gallery, the baron with key 1 on the gallery after the turn; the
-  design, the lab (map SIDE3, task `side-lobby-lab`) and what MAP22 gets after it: "The lobby on its side: the design
-  agreed, and the lab", at the end. Room 106 stays as the introduction.
+  design, the lab and what MAP22 gets after it: "The lobby on its side: the design agreed, and the lab", at the end.
+  **The lab built 2026-12-21 (map SIDE3, `MAP=SIDE3 ./run.sh`), not played by him.** Room 106 stays as the
+  introduction. **Next: the lobby on its side in MAP22 itself** (not begun; "What MAP22 gets", in that section:
+  the baron on the gallery, key 1 dropped there, his bones up in MAP02, MAP10 and MAP30, `puzzle22.py`, MODE 1's
+  walk), to be fitted to "The forty-year door's day" (another session's, 2026-12-21: MAP22 to start NOW in the
+  depot's ruin).
   **The lying frame for Doom's rooms, built in the lab 2026-12-21** ("The side lab: the lying frame in Entryway's
   hall", at the end; SIDEE, `tools/onside_slope.py`): **waits for his play** (`MAP=SIDEE ./run.sh`). Then Entryway's
   first hall as MAP26's start: the frame there in the **east** pocket (the session's, after the lab: from id's start
@@ -69374,3 +69379,170 @@ one map, a shared tool, ZScript only, a picture, a door colour added and removed
 `wt.sh merge ajar build-cache` (packed and holding main: it need not wait for the turn), and SEED in
 `games/ajar.conf` as the branch's notes say (a change of the flow, committed in `/data/src/doom/doomer`).
 **Waits for Vadim's word:** nothing.
+
+## The lobby on its side: the design agreed, and the lab (task side-lobby-lab, 2026-12-21; a worker on Opus for Claude on Fable)
+
+**His words.** Vadim, after his play of MAP22's room 106 on 2026-12-21: "In general this room is too small so as a
+first introduction of the feature it might be ok, but doesn't make a lot of sense. Maybe we make side version of
+something bigger, for example this one? [his picture: the hotel's lobby THEN of MAP22] and make it part of puzzle
+somehow?" The session put a design to him ("A: the turned lobby is the way up to the gallery; after the turn the baron
+comes out on the gallery and key 1 falls up there"); his answer: "yes, go with A". Of 106 he also said: "Room behind
+side frame is visibly different" (a door shut in U stood open in T): **U and T must never be seen to differ.**
+
+**The design, as decided (the session's).** The place is MAP02's lobby and gallery (`tools/map_hinges2.py:132-149`;
+MAP22's lobby THEN is `ajarmap.excerpt` of it at + (-6400, 12288), lit by `peaceful`). In MAP02's coordinates: the lobby
+x 0..512, y 0..448, floor 0, ceiling 336; north of it, no wall, the gallery x 0..512, y 448..576, floor 112, a rail
+along y 448 with a gap at x 224..288, the key rack under the rail at x 48..208, the desk x 48..208, y 408..448.
+1. **Frame A lies in the carpet** of the north-south runner before the reception: x 224..288, 153.6 long, its north end
+   28 from the face under the gallery (y 266.4..420). Bare, the frames' trim, as 106's.
+2. **The turn**: the back wall is north; the turned lobby T has the gallery's back wall (y 576, U z 112..336) as its
+   floor, and the face under the gallery (y 448, U z 0..112) as a **ledge** 106.7 over that floor and 134.4 deep, with
+   the desk a block on it and the key rack pictured on its top. Through A he comes out of T's wall (the checkered floor)
+   standing on the ledge, the sill 23.3 over it, the rail's gap straight ahead. The rail in T is a body lying flat at
+   the ledge's edge (seen as a rail; if it is drawn, it holds him). He steps off the ledge (down 106.7, unharmed) onto
+   T's floor. From T's floor the ledge cannot be climbed again; from the ledge he can go back through A as in 106 (set
+   at A's south rim in U).
+3. **Frame B, a new kind**: a bare frame **standing upright in U**, in the gallery's back wall, x 96..160, z 112..240;
+   seen from the lobby's floor over the key board; nothing leads up to it. In T the same frame **lies in T's floor** at
+   the ledge's foot (x 96..160, 153.6 long from the ledge's face). Dropping through it in T he comes out of it in U
+   standing on the gallery, on his feet, moving out of the wall, facing south over the rail; walking into it on the
+   gallery he is set at its rim in T's floor (the rim away from the ledge), by the same rule as A's way back. The move
+   is A's with U and T in each other's places; view, speed and eye kept as A keeps them. What is seen through B from U
+   and through B's hole in T's floor is the place beyond, as A's pit and the copy behind T's frame are for A.
+4. **The way down** from the gallery: the gap in the rail (down 112), as MAP02 has it.
+5. **No dead end**: from T's floor B is the only way out; nothing else of T is passable.
+6. **What stands and lies in the room is seen in the turned room.** (a) The room's fixed things (lamps, candelabras,
+   the candle, the clock, the sofa, the desk) are bodies in T, never flat pictures. (b) Every monster, alive or dead,
+   inside U (lobby and gallery) is seen in T at its turned place as a picture twin (drawn on its wall as the lab's
+   imp is), following its place, pose and death each tic; a twin is not solid, cannot be shot, hurts nobody. A monster
+   of U has no way into T and cannot see or hurt him there. (c) Pick-ups inside U (also one dropped after the map
+   began) have a twin in T that can be taken where it can be touched; taken in either, gone from both (106's
+   SyncShelf, made general). (d) Not in the copies seen through the frames: there the room is seen as built.
+7. T, the pits and the copies off the automap and `nofakecontrast` as MAP22's room 106 has them. Through T's openings
+   enough is built that nothing reads as missing from where he can stand in T.
+8. **In play (the lab)**: the lobby with one imp alive on its floor, one imp's body, and a stimpack on the gallery 24
+   from the back wall. The tests add a baron on the gallery and a key dropped where he dies.
+
+**Decided for MAP22 after the lab (not this task's):** after the turn the baron with key 1 stands on the gallery (today
+in the lobby at MAP02 (360, 300), `map_dayreturn.py` `bearer`); key 1 is no longer given to the player at his death
+(`AjarKeyBearer`, `src/zscript/map22.zs:99-154`) but drops where he dies and lies on the gallery; the baron's bones in
+MAP02, MAP10 and MAP30 (`map_hinges2.py:256`, a prop at (360, 300)) move up onto the gallery with him;
+`tools/puzzle22.py` (hotelK) and MAP22's MODE 1 walk follow; room 106 stays as the introduction.
+
+**The lab's first stop** (2026-12-21, commit eb2978b): A threw him over the ledge (its move kept his fall, 13.2 a
+tic out of T's wall; the ledge is 134.4 deep and Doom's floor friction slides him about 125 more), and the rail's gap
+dropped him into A (A lay under the gap).
+
+**Decisions of the session, 2026-12-21** (after the first stop):
+1. Through A he steps out onto the ledge; he is not thrown. A's move alone (106's, SIDE2's and B's keep their speeds)
+   caps the part of his speed out of T's wall at 3 a tic; eye and view as before. Required, by real movement: at every
+   entry (walking, running, eyes any way, slanting, stepped in from the side) he comes to rest on the ledge within 96
+   of T's wall. No deeper recess.
+2. A moves out from under the rail's gap: x 352..416 (B's place mirrored about the lobby's middle), y 266.4..420 as
+   before, on the checkered floor east of the runner; the gap stays at x 224..288. He comes out on the ledge before
+   the flat rail and walks along it to the gap, or over the rail and off its edge. Down through the gap he lands on the
+   runner; nothing on the gallery or at the gap lets him fall into A.
+3. (after the second stop) A run off the gap aslant into A is no fault: A is a hole in the floor, and who runs off the
+   gallery slantwise into it goes through it as by any other entry. In the engine only a run at about 50 degrees east
+   of south does (at 10..40 and 60 he lands on the lobby's floor, at 40 on A's west rim x 358, at 60 on its east rim x
+   405; walking at every angle, and straight off the gap walking and running, on the floor). It must not leave him
+   stuck: the keys let go (at once, or the run key held 3 s more), the sill push carries him onto the ledge, he comes
+   to rest there and walks back through A into U. The sill push (decision 1's means beyond the cap) is accepted.
+For MAP22 later (not built now): monsters must not spawn in or fall into A's hole (the lobby's ambush area,
+map_dayreturn.py:1008, covers it; blockmonsters round the hole).
+
+**The lab as built** (SIDE3; not merged, **not played by Vadim**). How to play: in the worktree,
+`MAP=SIDE3 ./run.sh` (after its `./build.sh`); you start in the lab's corridor south of the lobby's doorway, the red
+door leaning in it.
+- **Files.** `tools/map_side3.py` (the lab map: MAP02's lobby and gallery excerpted as MAP22 has them THEN, the
+  doorway, the corridor, the things), `tools/onside_lobby.py` (all of the lobby on its side, for a level generator to
+  call: `Lobby(dx, dy, tdx, toy)` the places, `clip` the copies' source, `build(m, base, lb, prefix=, control=, tags=,
+  dpit_a=, dpit_b=, anchors=, numbers_at=)` the frames, T, the pits, copy B, the rail, the floor portals, the numbers
+  things; returns their infos), `src/zscript/onsidelobby.zs` (AjarSideLobby the numbers, AjarSideTwin, the handler
+  AjarSideLobbyHandler: twins, pairs, the sill push, U's monsters let go of him), `src/zscript/onsidelobbytest.zs`
+  (MODE 1, 2), `src/textures.side3` (AJSBRLF: AJRAIL upside down). Shared code, small additions only: onside.py
+  `turned(tagged=)` (cells tagged by rectangles: the rail's 3D floor); onside.zs `user_vcap`, `CapOut` (identity for
+  every other frame), OnMap names SIDE3; ajar.zs: SIDE3 kept out of the autotests' monster cull. mapinfo: SIDE3 (no
+  evenlighting, as MAP22), DoomEdNum 20904. For MAP22: `side22.py` calls `onside_lobby.build` with MAP22's lobby
+  (`Lobby(-6400, 12288, ...)`), its own tags, control and pit places; the handler and the numbers thing come with it.
+- **Places** (MAP02's measure; T at toy 3600): A x 352..416, y 266.4..420 (hole 64 deep, its floor a visual portal to
+  pit A at +(0, 5000)); T: U's floor its wall at y 3600, the ledge z 106.67 over y 3600..3734.4, the rail lying flat
+  beyond it to 3772.8 (a solid 3D floor 1 thick, its two faces baked from AJRAIL, masked), T's floor from the ledge's
+  face to 4003.2; A standing in T's wall x 352..416, z 130..258 (the sill 23.3 over the ledge), its recess 57.6; B
+  standing in U's back wall x 96..160, z 112..240, recess 57.6 joined to copy B (U turned half about x, behind it); B
+  lying in T's floor x 96..160, y 3734.4..3888 (64 deep, a visual portal to pit B at +(0, 3200)). B's move is A's
+  machinery with U and T in each other's places: a second AjarSideTurn with user_yaw 180 (onside.zs S7's local frame).
+- **The rail in every copy**: lying flat in T and in pit B (3D floors, `rail_slab`), standing upside down in pit A and
+  copy B (the copies' own two-sided lines given AJSBRLF, `rail_upright`).
+- **Things in T**: 10 twins of fixed things (lamps, candelabras, candle: the things' own sprites as cards, as U draws
+  them; desk, sofa and the rest are geometry and so bodies in T), the imp's and the body's twins (following place,
+  frame, facing and death in the same tic: a twin ticks after its source), a later baron's; pairs for every pick-up
+  in U (the stimpack on the ledge's face, a key dropped by the back wall), taken in either, gone from both. A pick-up
+  on the gallery more than about 56 from the back wall lies out of reach in T (its pair is higher on the ledge's face
+  than he reaches): as decided, "taken where it can be touched".
+- **Engine facts.** A's out-speed capped at 3: walking he lands on the sill or the ledge; the slant and side-step
+  entries come to rest on the sill (in the recess) without the push. With it all 12 entries and the run off the gap
+  rest on the ledge 66..68 from T's wall, 62..73 tics after the move. Doom's floor friction carries 13.2 a tic about
+  125 further (why the uncapped move threw him off). onside.Look takes 0 for a picture's height (`if self.sizes`:
+  an empty Sizes dict is false), so a lower-unpegged middle texture is read 32 low; the bake wraps rows, so the rail
+  comes out right (MAP22 and SIDE2 untouched; worth knowing for the next masked texture). In a copy, the twins and
+  pairs are not drawn (the room as built), so the move pairs differ by them.
+- **Checks** (the full `./build.sh` of the committed code, +vid_preferbackend 2): built from 961c453 (main merged after it brought
+  only MAP19's code back out, untouched here): SIDE3 MODE 1 518 checks, 0 failed (12 entries through A, 8 back, B's 8
+  and 8, the gap at 10..60 degrees walking and running, the 50 degree run into A with the keys let go at once and the
+  run key held 3 s, both at rest on the ledge and back through A into U; rounds, twins, pairs, the baron's key); MODE
+  2 29 views, the move pairs: A in eyes down 5.86%, eyes level 5.65%, A back 1.24%, B down eyes down 6.83%, eyes level
+  5.57%, B back 6.60% (MAP22's 106: 4.4/6.0/1.8; the rest is twins and pairs, drawn in T, not in the copies); SIDE2
+  1..4 67/0, 1/0, 254/0, 1/0; SIDE 1..6 67/0, 1/0, 25/0, 1/0, 11/0, 8/1 then 8/0 (`cardAnglesExact`, 1.9e-06 against
+  1e-06 at the imp's random walk; again 6.6e-07); BLANK 1 21/0; SIDEE 1..4 51/0, 1/0, 235/0, 1/0; MAP22 MODE 18
+  301/0. mapcheck map_side3: 4 problems, the same 4 as map_hinges2 itself (two candles near a wall, two 32-wide slots
+  in MAP02's west, outside the excerpt's lobby); portalcheck SIDE3: nothing. pkgdiff against main's package (built
+  before main's last merge): ajar-classic.pk3 395 of 395 identical; ajar.pk3: SIDE3.wad, 811 pictures (3,743,812
+  bytes; wad 970,113), textures.side3, onsidelobby.zs, onsidelobbytest.zs and the changed mapinfo, zscript.zs,
+  onside.zs, ajar.zs new; the rest that differs is MAP19's, main's.
+- **What does not work / open**: seams (thin light lines) between T's cells on the checkered and dado walls seen from
+  the ledge at a slant (views 26, 27), as onside's copies have them elsewhere; the fixed things' twins are cards (as
+  their sprites in U), not modelled bodies.
+
+**The session's look (2026-12-21; SIDE3 MODE 2's views 0, 2, 3, 4, 5).** The lobby from its doorway with B over the
+key board and A in the floor east of the carpet; the ledge with the flat rail ahead; T from its floor with the
+imp's twin standing out of the wall the lobby's floor is, and the body's on it; B lying in T's floor (through it
+the lobby's ceiling, as the move has it); the gallery after B, over the rail: they agree. To judge in play: A is a
+small grey patch from the doorway (by the lamp east of the carpet); the lamps and candelabras are cards in T; seams
+between T's baked panels.
+
+**What MAP22 gets (the next task; nothing of it begun).** (1) `tools/side22.py` calls `tools/onside_lobby.py` on
+MAP22's own lobby THEN (A at MAP02 x 352..416, y 266.4..420; B at x 96..160 in the gallery's back wall; free void
+north of the gallery). (2) After the turn the baron with key 1 comes out on the gallery (`bearer`,
+`map_dayreturn.py` about 1114 and 1160; the gap in the rail blocks monsters); the lobby's other company as now, but
+none spawned in A's hole and none falling into it (the area box at about 1008; blockmonsters round the hole).
+(3) Key 1 is no longer given at his death (`AjarKeyBearer`, `map22.zs:99-154`): it drops where he dies and lies on
+the gallery, seen from the lobby's floor; its pair in T can be taken from T's floor when it lies low enough.
+(4) His bones (a prop, `map_hinges2.py:256`, at (360, 300)) move onto the gallery in MAP02, MAP10 and MAP30: those
+three maps are built and checked again. (5) `tools/puzzle22.py`: hotelK goes; the gallery a place reached from
+hotelT one way (A, the ledge, T's floor, B) and left by the gap; key 1 there after "t". (6) MAP22's MODE 1 walk
+(`KillBearer`, then key 1) fetches the key by the frames; a new mode for the lobby as SIDE3's MODE 1.
+(7) Another session decided the same day that MAP22 starts NOW in the depot's ruin ("The forty-year door's day",
+above): read it first, the hotel THEN and its turn must still stand as this design needs them.
+
+**Handover (2026-12-21 about 16:40; the session "MAP22's room on its side" may be closed by a logout).** The lab's
+code is committed on the branch `side-lobby-lab` (worktree `.wt/ajar/side-lobby-lab`), main 89c594d merged in
+(ede79cd); nothing of it is in main. Its last round was running: `wt.sh pack ajar side-lobby-lab` (a build of about
+an hour on the loaded machine; if it was killed, look for a left build container with `docker ps` and pack again),
+then on the packed package `tools/pkgdiff.py` against main's (only SIDE3.wad, its pictures, `textures.side3`, the
+shared ZScript and mapinfo may differ; the classic package identical) and, with `TIMEOUT=1800` and
+`EXTRA="+vid_preferbackend 2"`, `MAP=SIDE3 MODE=1` (518 checks, 0 failed, on the worker's build) and `MAP=MAP22 MODE=18`
+(347, 0 failed, on main); then a line of the round here and `wt.sh merge ajar side-lobby-lab`. The worker's checks
+and the session's look are above. After the merge: his play of SIDE3, of SIDEE and of room 106's mends; then "What
+MAP22 gets", above; then Entryway's hall as MAP26's start (the east pocket).
+
+**The last round (2026-12-21 evening, the session "the lobby on its side" that took the handover).** The pack had
+finished before the logout: `wt.sh pack` at ede79cd (only PLAN.md committed after it; main moved in its notes alone
+since). On that package: `tools/pkgdiff.py` against main's: ajar-classic.pk3 395 of 395 identical; ajar.pk3 8392
+identical, 815 only in the lab's (SIDE3.wad, its 811 pictures, textures.side3, onsidelobby.zs, onsidelobbytest.zs),
+4 differ (mapinfo.txt, zscript.zs, zscript/ajar.zs, zscript/onside.zs), none only in main's. With `TIMEOUT=1800` and
+`EXTRA="+vid_preferbackend 2"`: SIDE3 MODE 1 518 checks, 0 failed; MAP22 MODE 18 347 checks, 0 failed. Merged after
+it. **SIDE3 is not played by Vadim**: `MAP=SIDE3 ./run.sh` in the main checkout. "The forty-year door's day" was
+read for point (7) of "What MAP22 gets": decided only, nothing built; it leaves the hotel THEN, the lobby, the turn
+and the bearer as they are; both tasks edit `tools/puzzle22.py` (its start and the trial frame there, `hotelK`
+here), and today's bearer (MAP02 (360, 300)) and the bones stand inside A's hole, so both move as planned.

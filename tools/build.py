@@ -254,6 +254,8 @@ import map_side                                  # the side lab (onside.py the t
 MAPS["SIDE"] = map_side                         # that no other map's numbering moves
 import map_side2                                 # the side lab, step 2: MAP02's guest room turned and rolled: last, so
 MAPS["SIDE2"] = map_side2                       # that no other map's numbering moves
+import map_side3                                 # the side lab: MAP02's lobby on its side (onside_lobby.py): last, so
+MAPS["SIDE3"] = map_side3                       # that no other map's numbering moves
 
 
 from prove import proof                         # noqa: E402,F401 (the proof itself: tools/prove.py)
