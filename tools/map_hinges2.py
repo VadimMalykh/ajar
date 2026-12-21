@@ -250,10 +250,13 @@ things(CANDELABRA, (196, 24), (316, 24))
 things(CANDLE, (68, 428))
 things(LAMP, (488, 424))
 things(TECHLAMP, (24, 552), (488, 552))                                   # the balcony
-# the old bones of a baron: MAP22's key-keeper of the hotel, killed there THEN, where it stood (MAP10's (HX + 360,
-# 300), and MAP10's hotel is this lobby moved by HX). A prop (town.zs, AjarOldBones): seen here, explained in MAP22
-# (PLAN.md, "Seen early, explained later"). MAP10's copy of the lobby brings it (excerpt(bones=True)); MAP22's does not
-things(ajarmap.BONES_T, (360, 300), args=(1,))
+# the old bones of a baron: MAP22's key-keeper of the hotel, killed there THEN, where it stood: on the gallery, where it
+# comes out at the turn (MAP22's (HX + 336, 512), and MAP22's hotel THEN is this lobby moved by HX; the lobby on its
+# side, PLAN.md "MAP22: the lobby on its side, as built"; until then (360, 300) on the lobby's floor; not at 384: MAP30's
+# chaingunner stands at (400, 512) on its gallery, places30.py). A prop (town.zs,
+# AjarOldBones): seen here, explained in MAP22 (PLAN.md, "Seen early, explained later"). MAP10's and MAP30's copies of
+# the lobby bring it (excerpt(bones=True): the gallery comes along as scenery, the bones with it); MAP22's does not
+things(ajarmap.BONES_T, (336, 512), args=(1,))
 # the ground-floor hall: two of the staff at the far end
 things(ZOMBIE, (-1000, 200), (-1150, 250))
 things(CANDLE, (-16, 176), (-16, 272))
