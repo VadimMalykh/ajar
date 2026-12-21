@@ -390,6 +390,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   level as built (the outline check).
 - The fence against monsters at the stretch's two gates (the outline check) was built 2026-12-04 with it: a
   blockmonsters line across the first leg 64 from the way in and across the last 80 from the way out.
+- A new beginning, "the porter's round" ("you are the far side" made a puzzle, moved here from MAP19's prologue),
+  designed and modelled 2026-12-21 (`tools/puzzle18ride.py all`, no dead end): "MAP18: the porter's round", at
+  the end. **Waits for Vadim's word; nothing built.**
 
 ### MAP19 "On Paper"
 
@@ -404,9 +407,15 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   crosses its desk). For play (Vadim): whether each is found, and whether any is stepped on by accident with a
   shift meant to be kept.
 - **The prologue "you are the far side"** was built 2026-12-20 ("You are the far side: MAP19's prologue, as built",
-  at the end). Owed: his play of it (`MAP=MAP19 ./run.sh` from the worktree `.wt/ajar/far-side-design` until merged,
-  then from main), and with it the three picks (two stops; the hall's company blind to the lodge; BROWN), which
-  stand as the session's until then. Left out: see that section's "What does not work".
+  at the end). **Played by him 2026-12-21, and found weak**: "my first step out is blocked, I need to figure out that
+  I should return to the room and let porter to move the door to another location? That's it? ... If it's the whole
+  Idea I would rather say it's quite weak." Claude (Fable) agrees: as built it is a scene with one thing to do, and
+  stop I read to him as "blocked", not as "I was carried"; what the idea of 12-12 had (he does something at each
+  stop, has to be back in the room in time, the round a rule he can read) was designed out ("nothing is asked of
+  him"). Put to him the same day: make it a puzzle (several stops with a thing to do at each, the porter steered by
+  which frames stand empty, the room as his luggage), or take the prologue out of MAP19; **waits for his word**, the
+  prologue stays as built until then. The three picks (two stops; the hall's company blind to the lodge; BROWN)
+  wait with it. Left out: see that section's "What does not work".
 
 ### MAP20 "High Water"
 
@@ -787,15 +796,21 @@ Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling 
 and five doors, the night room behind id's exit door, The Chasm's ledges, the found door in the cave's bay and the
 secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
-- **How Doom comes to Earth AFTER, told** (Vadim, 2026-12-20; to design, nothing built): "in map27 we have
-  special door to the doom own world. So obviously this is how monsters get to the earth AFTER, right? But
-  this part of story is not clear by now." The level has Doom's own door, which leads to another place and
-  not to another year (the study's log, `src/zscript/study27.zs:182-185`: "not another year. Another place.";
-  the plate "FOUR COLUMNS. FOUND ON THE SITE.", `tools/gfx_eve27.py:606`), and nothing says that this is the
-  way Doom's creatures first came to the Earth of AFTER, from where they leak back through the machine
-  (`STORY.md`, points 9 and 10). The session that takes it up has a reader set out what MAP27 shows and says
-  of that door today, then settles how the level tells it (shown, not explained: a few words or pictures),
-  and writes the decided story into `STORY.md`. **A**: the story's first cause, and the player cannot read it.
+- **How Doom comes to Earth AFTER, told** (Vadim, 2026-12-20: "in map27 we have special door to the doom own
+  world. So obviously this is how monsters get to the earth AFTER, right? But this part of story is not clear by
+  now."). **Decided with Vadim on 2026-12-21, nothing built** (his word: "add this to plan and story (don't
+  start building yet)"): `STORY.md`, "The gate", and "MAP27: the gate is how Doom comes to Earth AFTER", at the
+  end. To build, by that section:
+  - the gate hangs whole on the eve when the level starts, and stands old and rusted AFTER (today its leaves
+    lean in the study, and AFTER is Doom's all the same: the play says the gate does not matter);
+  - the leaves taken down on the eve: AFTER is the Institute, forty years on, lit and whole, at once: one room
+    and what is seen from it, a dead end;
+  - the gate hung again is the way on;
+  - in the study a photograph of MAP25's neck, the two red doors side by side: "the site";
+  - maybe one plate in the saved AFTER ("EXPERIMENT 1. NO RESULT.", the words to settle).
+  The built puzzle of the leaves (the mastermind in the hall, the burst wall, the secret way to MAP34) is the
+  same mechanism in small and is gone through again with it. A model of the moves before any brief.
+  **A**: the story's first cause, and the player cannot read it.
 - **Doom's own doors look medieval, not Doom's** (Vadim, 2026-12-20, same message: "that doors itself, looks
   more like something mideval, rather then doom's, right? Maybe we could rethink that later."). A new look for
   them, as a look board for his choice; with the item above, since what the door is decides how it looks.
@@ -1890,7 +1905,7 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   MAP26's start.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Built 2026-12-20** ("You are the far side: MAP19's prologue, as built", at the end), on his "let's build as you
-  picked and I'll see"; his play of it is owed (MAP19, below). Designed the same day: "You are the far side: the design, as put to Vadim", at the
+  picked and I'll see"; played by him 2026-12-21 and found weak as built (MAP19, below: waits for his word). Designed the same day: "You are the far side: the design, as put to Vadim", at the
   end (a prologue of MAP19: a sealed waiting room, the porter's leaf hung first at a glass inspection cell, then at
   an issue booth over the pass hall; modelled, 47 states; nothing of MAP19 moves). What follows is the text of 12-12.
   One level begins inside a door's far side, shut, with no frame and empty hands, and the way opens where a porter
@@ -68753,6 +68768,153 @@ enemies.zs, pass.zs, ajarmap.py and others). Main f85bbf9 merged in, `wt.sh pack
 models proved again). Against the worker's build the package differs in 8 entries and has 19 more, none of them the
 lab's (maps/SIDE2.wad, the AJSD pictures and onside.zs identical). All thirteen checks again on the packed package,
 `+vid_preferbackend 2`, no script error: SIDE2 1 67/0, 2 1/0, 3 254/0, 4 1/0; SIDE 1..6 67/0, 1/0, 25/0, 1/0, 11/0,
+8/0; BLANK 1 21/0; SIDEE 1 51/0, 2 1/0. Merged with that. **Not played by Vadim.**
+
+## MAP27: the gate is how Doom comes to Earth AFTER: found hanging, taken down, hung again (decided with Vadim, 2026-12-21; nothing built)
+
+The result is in `STORY.md`, "The gate". This section keeps how it was reached and what the build has to mind.
+
+**Vadim, 2026-12-21:** "I think one serious hole is map27. Though it can explain how Doom world happen to be on
+Earth AFTER, it also raises questions. Ok, someone found Doom door (space door to Doom's own world), and this
+eventually lead to Doom world occupied the Earth. But how that happen? In THE EVE we see Doom museum, so we
+understand that someone was investigating Doom world for some time. But who and for how long?" His proposal:
+
+1. "Found on "the site" doesn't necesserally mean in Doom's world. It could be that part of Institute that was
+   occupied the first years after incident (that we saw in map25). For example we could have some recognizable
+   picture of map25, for example area close to RED door, where we see Entryway from distance." The Institute is
+   shut soon after, "but some part continue to work trying to investigate what's happening. So they organized
+   some missions "on the site" and get those artefacts. One of them was actually Doom door". When: "long time
+   ago".
+2. "In map27 I take that Doom door in THE EVE, put it on one of frames, and leak begins there. So game can
+   start AFTER, but it's just institute 80 years ON. Then I found old 10-years door and move 10 years ago.
+   Found that lab/museum, get door and put it into frame and initiate original leak. Then I move AFTER again
+   and see how it is today in map27 (Doom's map, so everything was occupied)."
+3. And the two paradoxes he saw in it: "I'm already in timeline with leak, so how could I get to AFTER and to
+   THE EVE where there's no leak? Also before I caused leak, how that lab/museum can already be there (which is
+   needed to get Doom's door thre)?" And what he wants of it: "So I moved to AFTER to see if I can prevent that
+   leak. Then I moved to THE EVE and actually caused that leak, which then get to THEN with experiment 15th
+   THEN (map25)".
+
+**What the level has today** (two readers' reports of 2026-12-21, not looked at again by the session):
+
+- The eve is seventy years after THEN, thirty after NOW; when the Institute was shut is said nowhere.
+- Doom's own door is three gate leaves, L, M and R; on the eve L leans in the study (the console room: plinths
+  with number tags 1 to 11 and no words, Doom's things on them, a lost soul's skull under a glass bell), and
+  the log on the desk calls it "Door 5" and says it was tried (`src/zscript/study27.zs:182-185`: the two
+  clocks, the four hundred yards of line, "not another year. Another place. / The same day there as here.").
+- Nothing in the level is called a museum. "FOUR COLUMNS. / FOUND ON THE SITE." is one brass plate in room 70
+  (`tools/gfx_eve27.py:606`); there is a plate "SEALED / BY ORDER / NO ENTRY" too (`gfx_eve27.py:588`).
+- Hanging the three leaves in order in the row of the hall's east wall makes the gate whole; a spider
+  mastermind comes into the hall and stays ("The gate is whole. / Something big is coming through.", "It has
+  the hall to itself. / Ten years of this and it will have a wall down.", `src/zscript/hinge.zs:1077-1091`),
+  and while it lives there on the eve the hall's wall AFTER is burst: the secret way (the pocket, the found
+  door, the lever, BLUE, MAP34). The way out proper is VIOLET in the night room's brass frame AFTER.
+- AFTER is id's level with its monsters from the first step, whatever is done with the leaves. So the play
+  says that the gate does not matter: that is the hole.
+- MAP25's neck: the red-skull door beside the stores' red door at the mouth of Entryway's corridor
+  (`src/zscript/map25.zs:41-46`); Entryway NOW stands where the machine's anteroom is THEN.
+
+**The answer (Claude, agreed by Vadim: "Yes, agreed").**
+
+- His point 1 stands as he gave it, and it answers "who and when": the part of the Institute that stayed, and
+  MAP27's house is theirs, which also explains the lit house thirty years after NOW's ruin (kept as an oddity
+  in `STORY.md` until now). One thing of his is not taken: "It was never tried". The log's tests are built and
+  are the only place the player learns what the door is; they stay.
+- **The two paradoxes are one.** The study and Doom's AFTER are both effects of the gate being hung, so a
+  level cannot show the one there and the other not. The game has its answer already, a loop with no first
+  time: the leak was there in level 1, before he ran Experiment 1 in MAP25; the forty-year door; "This door
+  was found hanging. / Nobody has hung it yet." In a loop the effects are there before he acts. So AFTER is
+  Doom's when MAP27 starts, as MAP25 and MAP26 showed it, and the level cannot start in a peaceful AFTER.
+- **To make him see cause and effect the order is turned.** The gate hangs on the eve when he comes (old and
+  rusted AFTER). He takes it down: AFTER is saved, at once ("cause runs one way, then to now, at once", the
+  rule of levels 21 to 30). The saved AFTER is a dead end, and he hangs the gate again. That is "I went to see
+  if I can prevent it, and caused it", with the preventing shown, and it is MAP30's end in small.
+- **The two choices, as proposed and agreed with the whole:** who hung the gate he finds on the eve is not
+  said (found hanging; not the Institute's next test, which would make the Institute the first cause); the
+  saved AFTER is one room and what is seen from it, with maybe one plate ("EXPERIMENT 1. NO RESULT.").
+- **The weak spot, named to Vadim:** strictly a saved AFTER has no leak, no site and no door. The level does
+  not follow it back, as MAP24's first history does not.
+
+**For the session that builds it** (Claude's notes; none of this is designed):
+
+- Why the saved AFTER is a dead end has to be a thing of the level, seen: "the way on goes only through what
+  Doom broke" is the line proposed, and the level's own burst wall is of that kind. Not a locked door with a
+  message.
+- How he takes the leaves down with what comes through the whole gate standing in the hall; what the
+  mastermind, the burst wall and the secret way become when the gate's first state is "whole". The secret must
+  stay reachable whatever he has done (memory: a secret lost for good is a fault).
+- The Chasm is reached through the gate: with the gate down on the eve, what of the level needs The Chasm.
+- The start room AFTER holds the ten-year frame, so the saved AFTER's one room is that room: he must always be
+  able to go back to the eve. The time label there reads "40 YEARS ON" as in Doom's AFTER.
+- The saved AFTER shows no forty-year door and no green door, and says nothing of where the found doors come
+  from (`STORY.md`, "Where the two found doors come from": open, on purpose; a world with no leak is close to
+  Vadim's reading there).
+- The study's photograph of the neck: drawn from MAP25's place as built, so that it is known at a glance; a
+  picture as an object (a framed print with its caption strip), not a sketch.
+- A small model of the moves (the leaves, the two states of AFTER, the ways out, the secret) before the brief,
+  and every necessary step seen in the level, not only proved.
+
+## MAP18: the porter's round ('you are the far side' as a puzzle): the design, as put to Vadim (task ride18-design, 2026-12-21; Claude on Fable, the model by a worker on Opus)
+
+**Vadim** (2026-12-21, after playing MAP19's prologue): "I tried map19 and I'm not sure if I understand the idea ...
+If it's the whole Idea I would rather say it's quite weak." Then, on A (rebuild it as a real puzzle): "Yes, I agree
+with A, but for new puzzle let's consider some other map. map19 is already puzzle heavy, I don't think we need to
+further complicate it. Maybe map18?"
+
+**Why MAP18.** No thief or porter in it today; no solver proof to keep; one time; free ground south of the entrance
+hall (y < 256, x 2880..4544). His note of 2026-11-23: most of its frames are optional ("I can pretty much finish the
+map without using most of them"): this beginning is needed. And its end teaches the level's own lever, pulse and
+shutter in small, before the delay hall.
+
+**The design.** `R`: the sealed room he starts in, the far side of the staff door `S` (no frame, no stand). `P1` the
+store (round frame 1; YELLOW `D` leans there). `H` the hall (round frames 2 and 3 facing across it; VIOLET `E` leans
+there). `FD`: D's far side, a lever at its end. `X`: E's far side, a shutter at its end, beyond it a drop into the
+entrance hall (`OUT`, one way). P1 and H meet only through R. The round is 1, 2, 3, cyclic. Two bell-pushes: one in
+R, one in H (the porter's own, at his post by the staff rail); none in P1, so the room never leaves the store without
+him (variant (e) says why). Both mean: the porter takes S down and hangs it in the next empty frame
+of the round after its present one (a full frame is passed by; none empty: it stays). He does it with the player
+inside (who goes with his room) or outside (who stays). At the start S is on the porter's back; the first ring (from
+inside: the only bell in reach) hangs it in 1. S is staff: never taken down or swapped by him. He carries one door at
+most; it leaves his hands only into an empty frame or by a swap with a hung door (not S); no door is taken down from
+inside its far side. The end: the lever in FD sends a pulse out through D's frame, across H, in through the frame
+opposite and along X; the shutter is up while the pulse lives. So OUT only from FD while D and E hang in 2 and 3
+(either way round); anything else opposite (S: into his own room; nothing: the wall), nothing happens.
+**The solution**: ring (S to 1); out, take D; in, ring (S to 2); out, hang D in 3; take E; ring the hall's bell (S
+passes 3, goes to 1: his own room sent away to free its frame); hang E in 2; into FD, lever, run.
+
+**The model** (`tools/puzzle18ride.py`, on the branch `ride18-design` until the build is merged; standalone; in ajar-tools: `python3
+tools/puzzle18ride.py all`; exit 0, exit 1 if a claim of the design fails). State: S, where he is, D and E
+(leaning, in hand, in 1/2/3). Every move counts one. Results:
+1. 86 reachable states. The shortest solution is the intended one, 12 moves (the hall's bell may come before or
+   after "take E"); the intended sequence replayed reaches OUT.
+2. No dead end: OUT is reachable from every reachable state.
+3. Never OUT with a door in hand (by construction: both doors hang).
+4. Each is needed (removed, no solution): the bell in H; S leaving H while he stays outside R; the visit to P1.
+
+**The variants** (switches of the model):
+- (a) no bells outside R, "ring inside and step out before the porter comes" a move (the step out all he does
+  first): 113 states, 12 moves (ring and step out to H sends S to 1). **33 dead states**: in P1 with S at H (19; the
+  first: ring; ring and step out to P1), in H with S at P1 before D is fetched (4), in FD or X with no way on (10).
+- (b) E leans inside FD: 65 states, 14 moves; (c) a stand in R: 142, 12 moves; both no dead end, all three needed.
+- (d) (a) and (b): 87 states, 14 moves, **23 dead states** (left in P1 or H without his room; two doors in P1).
+  In (a) and (d) no outside bell to remove; S leaving H while he is outside, and P1, are still needed.
+- (e) **a bell in P1 too** (the design as first put, before the change of 2026-12-21): 124 states, 12 moves, **8
+  dead states: two doors and one frame in P1.** He carries E into P1 (S in 1), rings P1's bell (S to 2: his room
+  leaves him in the store), hangs E in 1, takes D. Hands and frame 1 full, the bell moves S only between 2 and 3, a
+  swap changes nothing, FD and X lead back to P1. Shortest way in: ring x3; out to H; take E; in; ring (S to 1);
+  out to P1; P1's bell; hang E in 1; take D. Hence no bell in the store. With it, (b) (95 states) and (c) (200)
+  had the same 8 dead; (a) and (d) have no outside bell and are unchanged.
+
+**The pulse (code read, no lab).** `AjarPulse` (`src/zscript/clock.zs:58`) is a real projectile (flat, 40 above the
+emitter's floor, speed 20); the delay lanes' loops are only the line portals of hung Pairs it flies through
+(`ClockPath`). A hung coloured door links frame line and far-side line both ways as a Pair does
+(`getPortalDestination`, `aftertest.zs`); nothing in the pulse checks a door's kind. With no loop here it bursts on
+X's end within tics, so the shutter's hold is the contact's `args[1]` (no loop), to be tried in a lab at build time,
+with: both ways round; far sides level with the hall at its height; the aim into the second frame; S or nothing
+opposite (it must burst harmlessly, also inside R); the hold long enough for lever, FD, H and X on foot.
+
+**Waits for his word: yes or no to the design; nothing is built.**
+
 8/0; BLANK 1 21/0; SIDEE 1 51/0, 2 1/0. Merged with that. **Played by Vadim on 2026-12-21: "I played lab and all is working well".**
 
 ## MAP22: the room on its side, as built (task side-room-22, 2026-12-21; a worker on Opus for Claude on Fable)
