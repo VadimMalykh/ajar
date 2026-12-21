@@ -6,6 +6,9 @@ import sys
 import zipfile
 
 sys.path.insert(0, os.path.dirname(__file__))
+from buildtime import TIMES, timed, table as time_table   # noqa: E402 (each step's seconds in the log)
+import time                                     # noqa: E402
+
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)
 
@@ -59,16 +62,26 @@ def kept_model(name, files, call, interpreter, quick_skips):
 # MAP27 (tools/classic.py, tools/map_vacant.py) the same way: its model (tools/puzzle27.py on tools/puzzle27v2.py,
 # Refueling Base's house) stops the build when a line fails (puzzle27.WANT); seven minutes under CPython, two under
 # PyPy (kept since 2026-12-10), and run even with AJAR_QUICK when none are kept for the two files.
+_t = time.time()
 lines26 = kept_model("MAP26", ["puzzle26.py"], "puzzle26.check",
                      "/usr/bin/python3" if os.path.exists("/usr/bin/python3") else sys.executable, True)
 lines27 = kept_model("MAP27", ["puzzle27.py", "puzzle27v2.py"], "puzzle27.build_lines", sys.executable, False)
+timed("MAP26's and MAP27's models", _t)
 
-# The levels' proofs that are not kept: found by the first pass below (the proof loop, after the maps are made),
-# which writes them to build/proofs-todo.pickle and starts this file again in its place (os.execve: the process and
-# the 1.9 GB the maps hold go). Here, in the second pass and before any map is made, each is proved in a process of
-# its own (tools/prove.py), one at a time, and kept. 2026-12-11: PyPy gives no heap back, so in the build's own
-# process MAP15's proof (1.9 million states) and MAP21's (3.2 million) with their open frames, or every level again
-# after a change to tools/solve.py, came on top of the maps and were killed at 3 GB (exit 137 at MAP10's proof).
+# The levels' proofs (tools/solve.py, run by tools/prove.py). A proof is kept in build/proofs.json (not in git) for
+# as long as what it depends on is the same: the solver's source and the puzzle as the solver is given it, whose
+# `names` hold only the names of the doors the puzzle has (tools/proofkeys.py; the solver uses a name only to print a
+# door of the puzzle, "_moves", nm). Each level keeps its last proofkeys.KEEP proofs, so that going back to an earlier
+# state of a level, or of the solver, finds its proof again (2026-12-21: a door colour added to ajarmap.NAMES changed every key,
+# and 30 proofs, 29 minutes, were made again for levels that do not use it).
+# The proofs that are not kept are found after the maps are made (the proof loop below) and made at the very end of
+# the build, after the package is written and checked: the build writes them to build/proofs-todo.pickle and starts
+# this file again in its place (os.execve: the process and the 1.9 GB the maps hold go), with AJAR_PROOFS_PASS=1,
+# which proves them here, before anything else, and ends (2026-12-21; until then the build started again before the
+# pictures and made every map a second time). A proof that fails fails the build, the package written (as a failed
+# squarecheck). Each is proved in a process of its own, one at a time, and kept. 2026-12-11: PyPy gives no heap
+# back, so in the build's own process MAP15's proof (1.9 million states) and MAP21's (3.2 million) with their open
+# frames, or every level again after a change to tools/solve.py, came on top of the maps and were killed at 3 GB.
 # The proofs run under PyPy (sys.executable) but for those in CPYTHON_PROOFS, under CPython where there is one
 # (/usr/bin/python3), which holds less for a large search (as MAP26's model above); their lines are the same under
 # both. MAP21: its proof (2,377,061 states, the frame still GREEN's alone) was killed under PyPy at 3 GB in a process
@@ -77,21 +90,19 @@ lines27 = kept_model("MAP27", ["puzzle27.py", "puzzle27v2.py"], "puzzle27.build_
 # under PyPy; with its brass frame open, 1,869,976 states, 2,682 MB: it passed, with a tenth of the 3 GB to spare, so
 # it is proved under CPython as well (2026-12-12).
 CPYTHON_PROOFS = {"MAP15", "MAP21"}
+import proofkeys                                # noqa: E402 (the key and build/proofs.json)
 todo_at = os.path.join(root, "build", "proofs-todo.pickle")
-kept_at = os.path.join(root, "build", "proofs.json")
-if os.path.exists(todo_at):
+
+
+if os.path.exists(todo_at) and os.environ.get("AJAR_PROOFS_PASS"):
     import pickle
     import subprocess
     import tempfile
-    import time
     with open(todo_at, "rb") as f:
         todo = f.read()
     os.remove(todo_at)                          # at once: a build stopped below does not find it again
-    try:
-        with open(kept_at) as f:
-            kept = json.load(f)
-    except (OSError, ValueError):
-        kept = {}
+    kept = proofkeys.load()
+    _t_proofs = time.time()
     with tempfile.TemporaryDirectory() as tmp:
         with open(os.path.join(tmp, "todo.pickle"), "wb") as f:
             f.write(todo)
@@ -110,187 +121,49 @@ if os.path.exists(todo_at):
                 sys.exit(f"{name}: its proof was killed (signal {-code if code < 0 else 9}) at "
                          f"{usage.ru_maxrss // 1024} MB: it did not fit the memory. Run it under CPython "
                          f"(CPYTHON_PROOFS in tools/build.py), or give the build more (BUILD_MEM=5g ./build.sh, "
-                         f"`free -m` first)")
+                         f"`free -m` first). The package is written, the build fails")
             if code:
-                sys.exit(f"{name}: its proof stopped the build (above)")
+                sys.exit(f"{name}: its proof stopped the build (above). The package is written, the build fails")
             with open(out) as f:
-                kept[name] = dict(key=key, lines=json.load(f))
-            with open(kept_at, "w") as f:       # after each: a later failure keeps what was proved
-                json.dump(kept, f)
+                proofkeys.keep(kept, name, key, json.load(f))
+            proofkeys.save(kept)                # after each: a later failure keeps what was proved
             print(f"    ({name}: proved in {time.time() - t:.0f} s, {usage.ru_maxrss // 1024} MB at most)", flush=True)
-
-import gfx
-import map_hinges1
-import map_hinges2
-import map_hinges3
-import map_hinges4
-import map_hinges5
-import map_hinges6
-import map_hinges7
-import map_hinges8
-import map_hinges9
-import map_hinges10
-import map_institute1
-import map_institute2
-import map_institute3
-import map_institute4
-import map_institute5
-import map_institute6
-import map_dispatch
-import map_clockdept
-import map_paper
-import map_highwater
-import map_test
-import map_lab
-import map_eng
-import map_lift
-import map_belt
-import map_clock
-import map_oneside
-import map_pass
-import map_water
-import map_optics
-import map_mirror
-import map_time
-import map_timedoor
-import map_plate
-import map_press
-import map_twokey
-import map_shut
-import map_third
-import map_secret1
-import map_secret2
-import map_shift
-import map_soundlab
-import map_lefthand
-import gfx_title                                # the title, the menus and the help page (AJAR_TITLE; unset: look 1; 0: none, Doom II's)
-import music
-import music_trial
-import sfx
-import solve
-
-MAPS = {"MAP01": map_hinges1, "MAP02": map_hinges2, "MAP03": map_hinges3, "MAP04": map_hinges4, "MAP05": map_hinges5, "MAP06": map_hinges6, "MAP07": map_hinges7, "MAP08": map_hinges8, "MAP09": map_hinges9, "MAP10": map_hinges10, "MAP11": map_institute1, "MAP12": map_institute2, "MAP13": map_institute3, "MAP14": map_institute4, "MAP15": map_institute5, "MAP16": map_institute6, "MAP17": map_dispatch, "MAP18": map_clockdept, "MAP19": map_paper, "MAP20": map_highwater, "TEST": map_test, "LAB": map_lab, "ENG": map_eng, "LIFT": map_lift, "BELT": map_belt, "CLOCK": map_clock, "ONESIDE": map_oneside, "PASS": map_pass, "WATER": map_water, "OPT": map_optics, "MIR": map_mirror, "TIME": map_time, "TDOOR": map_timedoor, "PLATE": map_plate, "PRESS": map_press, "TWOKEY": map_twokey, "SHUT": map_shut, "THIRD": map_third, "SHIFT": map_shift, "SOUND": map_soundlab, "LEFT": map_lefthand, "MAP31": map_secret1, "MAP32": map_secret2}
-
-import map_station                              # MAP33 "Third Person" (third.zs)
-MAPS["MAP33"] = map_station
-
-import map_last                                 # the last fight lab (third.zs, last.zs)
-MAPS["LAST"] = map_last
-
-import map_yard                                 # the yard lab: a common place (third.zs, common.zs)
-MAPS["YARD"] = map_yard
-
-import map_then                                 # the then and now lab: a place built twice (then.zs)
-MAPS["THEN"] = map_then
-
-import map_longrun                              # MAP21 "In the Long Run" (then.zs, map21.zs); last: its signs and door faces
-MAPS["MAP21"] = map_longrun                     # are numbered after MAP11's to 16's (map_institute1.SIGNS, FACES)
-
-import map_dayreturn                            # MAP22 "Day Return" (then.zs, map22.zs): after MAP21, so that no earlier
-MAPS["MAP22"] = map_dayreturn                   # map's numbering moves
-
-import map_kennel                               # the kennel lab: bones as a tool (then.zs, kennel.zs); last, so that no
-MAPS["KENNEL"] = map_kennel                     # other map's numbering moves
-import map_sleepingdogs                         # MAP23 "Sleeping Dogs" (then.zs, kennel.zs, map23.zs): after the kennel
-MAPS["MAP23"] = map_sleepingdogs                # lab, so that no other map's numbering moves
-import map_before                               # the three times lab (then.zs): last, so that no other map's numbering
-MAPS["BEFORE"] = map_before                     # moves
-import map_lefthanging                          # MAP24 "Left Hanging" (then.zs, water.zs, map24.zs): after BEFORE, so
-MAPS["MAP24"] = map_lefthanging                 # that no other map's numbering moves
-import map_leak                                 # the leak lab (then.zs, leak.zs): last, so that no other map's numbering
-MAPS["LEAK"] = map_leak                         # moves
-import map_opendoor                              # MAP25 (the leak, Entryway: tools/classic.py joins them)
-MAPS["MAP25"] = map_opendoor
-import map_pdox                                  # the paradox lab (pdox.zs): last, so that no other map's numbering
-MAPS["PDOX"] = map_pdox                         # moves
-import map_borrowed                              # MAP34 "Borrowed Time" (pdox.zs, map34.zs): last, so that no other map's
-MAPS["MAP34"] = map_borrowed                    # numbering moves
-import map_found                                 # the found door lab (found.zs): last, so that no other map's numbering
-MAPS["FOUND"] = map_found                       # moves
-import map_after                                 # the after lab (then.zs, leak.zs, after.zs): last, so that no other map's
-MAPS["AFTER"] = map_after                       # numbering moves
-import map_jigsaw                                # the jigsaw wall lab (jigsaw.zs, jigsawtest.zs): last, so that no other
-MAPS["JIGSAW"] = map_jigsaw                     # map's numbering moves
-import map_blank                                 # the blank door lab (blank.zs, blanktest.zs): last, so that no other
-MAPS["BLANK"] = map_blank                       # map's numbering moves
-import map_night                                 # the night lab (then.zs, night.zs, nighttest.zs): last, so that no other
-MAPS["NIGHT"] = map_night                       # map's numbering moves
-import map_quarter                               # the quarter lab (then.zs's SIDE, quarter.zs, quartertest.zs): last, so
-MAPS["QUARTER"] = map_quarter                   # that no other map's numbering moves
-import map_return                                # MAP28 "Return to Depot" (then.zs, quarter.zs, night.zs, map28.zs): last,
-MAPS["MAP28"] = map_return                      # so that no other map's numbering moves
-import map_spec                                  # the specimen lab (pdox.zs, spec.zs, spectest.zs): last, so that no
-MAPS["SPEC"] = map_spec                         # other map's numbering moves
-import map_slow                                  # the slow hall lab (slow.zs, slowtest.zs): last, so that no other map's
-MAPS["SLOW"] = map_slow                         # numbering moves
-import map_crew                                  # the manned room lab (crew.zs, crewtest.zs): last, so that no other map's
-MAPS["CREW"] = map_crew                         # numbering moves
-import map_hatch                                 # the hatch door lab (hatch.zs, hatchtest.zs): last, so that no other
-MAPS["HATCH"] = map_hatch                       # map's numbering moves
-import map_rig                                   # the rig lab (crew.zs, rig.zs, rigtest.zs; the model puzzle34): last,
-MAPS["RIG"] = map_rig                           # so that no other map's numbering moves
-import map_end                                   # the end room lab (slow.zs, spec.zs, end.zs, endtest.zs): last, so that no
-MAPS["END"] = map_end                           # other map's numbering moves
-import map_secondfix                             # MAP29 "Second Fix" (stage 0: the ground): last, so that no other map's
-MAPS["MAP29"] = map_secondfix                   # numbering moves
-import map_fitter                                # the fitter's lab (blank.zs, fitter.zs, fittertest.zs): last, so that no
-MAPS["FITTER"] = map_fitter                     # other map's numbering moves
-import map_uturn                                 # the return wall lab (uturn.zs, uturntest.zs): last, so that no other map's
-MAPS["UTURN"] = map_uturn                       # numbering moves
-import map_trio                                  # the Trio lab (trio.zs, triotest.zs): last, so that no other map's
-MAPS["TRIO"] = map_trio                         # numbering moves
-import map_booth                                 # the control booth trial (booth.zs, boothtest.zs): last, so that no
-MAPS["BOOTH"] = map_booth                       # other map's numbering moves
-import map_loop                                  # the loop lab (loop.zs, looptest.zs; MAP30's end): last, so that no other
-MAPS["LOOP"] = map_loop                         # map's numbering moves
-import map_round                                 # the four-times lab (then.zs AfterOpen, leak.zs AFTER, roundtest.zs): last,
-MAPS["ROUND"] = map_round                       # so that no other map's numbering moves
-import map_flood; MAPS["FLOOD"] = map_flood    # the flood's lab (flood.zs, floodtest.zs): last, so that no other map's numbering moves
-import map_flip                                  # the 64 Flip's lab (flip.zs, fliptest.zs): last, so that no other map's
-MAPS["FLIP"] = map_flip                         # numbering moves
-import map_asyouwere                             # MAP30 "As You Were" (then.zs, leak.zs AFTER, map30test.zs): last,
-MAPS["MAP30"] = map_asyouwere                   # so that no other map's numbering moves
-import map_side                                  # the side lab (onside.py the turned copy, onside.zs, onsidetest.zs): last, so
-MAPS["SIDE"] = map_side                         # that no other map's numbering moves
-import map_side2                                 # the side lab, step 2: MAP02's guest room turned and rolled: last, so
-MAPS["SIDE2"] = map_side2                       # that no other map's numbering moves
-import map_side3                                 # the side lab: MAP02's lobby on its side (onside_lobby.py): last, so
-MAPS["SIDE3"] = map_side3                       # that no other map's numbering moves
-
+            TIMES.append((f"proof {name}", time.time() - t))
+    timed("proofs", _t_proofs)
+    time_table()
+    sys.exit(0)
+if os.path.exists(todo_at):                     # left by a build stopped before its proofs: made again below
+    os.remove(todo_at)
+# The maps, the pictures, the title, the sounds and the music (tools/build_gen.py): made, or kept from an earlier build
+# when nothing they read has changed since (tools/buildcache.py; AJAR_NOCACHE=1: made)
+import buildcache                               # noqa: E402
+_t = time.time()
+made = buildcache.run("gen", lambda: __import__("build_gen").RESULT, "the maps, pictures, title, sounds and music")
+timed("maps, pictures, title, sounds and music" + ("" if "build_gen" in sys.modules else " (kept)"), _t)
+wads, drawn, title, more, sounds, tunes, own = (made["files"][k] for k in
+                                                ("wads", "drawn", "title", "more", "sounds", "tunes", "own"))
+puzzles, measure, edits = made["data"]["puzzles"], made["data"]["measure"], made["data"]["edits"]
 
 from prove import proof                         # noqa: E402,F401 (the proof itself: tools/prove.py)
 
-# A proof is kept (build/proofs.json) for as long as neither the level's
-# puzzle nor the solver changes: the later levels take minutes each. A level may have more puzzles than its PUZZLE:
-# PUZZLES = {part: a puzzle}, a part of it proved by itself (MAP12's test bay, 2026-12-11: a stand and a Trio, which the
-# solver does not model beside the level's lift). Each is proved and kept as "<level> <part>"; a failure stops the build.
-# One that is not kept is not proved here, beside the maps: it goes to build/proofs-todo.pickle and this file starts
-# again (AJAR_PROOFS_PASS=1), proving it at the top before any map is made (CPYTHON_PROOFS, above). The maps are made
-# twice in such a build. Proved there and still not kept here, a key differs between two runs: that stops the build.
-try:
-    with open(kept_at) as f:
-        kept = json.load(f)
-except (OSError, ValueError):
-    kept = {}
-with open(solve.__file__, "rb") as f:
-    solver = f.read()
-proofs, todo = [], []
-for level, mod in MAPS.items():
-    if os.environ.get("AJAR_QUICK"):            # AJAR_QUICK=1 ./build.sh: no solver
+# A level may have more puzzles than its PUZZLE: PUZZLES = {part: a puzzle}, a part of it proved by itself (MAP12's
+# test bay, 2026-12-11: a stand and a Trio, which the solver does not model beside the level's lift). Each is proved
+# and kept as "<level> <part>"; a failure stops the build. One that is not kept is proved at the end of the build
+# (above, AJAR_PROOFS_PASS); proved there and still not kept in the next build, a key differs between two runs.
+kept = proofkeys.load()
+solver = proofkeys.solver()
+proofs, todo, migrated = [], [], False
+for name, puzzle in ([] if os.environ.get("AJAR_QUICK") else puzzles):     # AJAR_QUICK=1 ./build.sh: no solver
+    lines, key = proofkeys.find(kept, name, solver, puzzle)
+    if lines is None:
+        todo.append((name, key, proofkeys.given(puzzle)))
         continue
-    puzzles = [(level, mod.PUZZLE)] if hasattr(mod, "PUZZLE") else []
-    puzzles += [(f"{level} {part}", p) for part, p in getattr(mod, "PUZZLES", {}).items()]
-    # and a level's puzzles of the classic package (map_parts.CLASSIC_PUZZLES: MAP14 with the fitters' store)
-    import map_parts
-    puzzles += [(f"{level} {part}", p) for part, p in map_parts.CLASSIC_PUZZLES.get(level, {}).items()]
-    for name, puzzle in puzzles:
-        key = hashlib.sha1(solver + repr(puzzle).encode()).hexdigest()
-        proofs.append(name)
-        if kept.get(name, {}).get("key") != key:
-            todo.append((name, key, puzzle))
-if todo and os.environ.get("AJAR_PROOFS_PASS"):
-    sys.exit(f"proved at the top and still not kept, their keys differ between two runs: "
-             f"{', '.join(name for name, _, _ in todo)} (repr(PUZZLE) not the same each time?)")
+    if not any(e["key"] == key for e in proofkeys.entries(kept, name)):
+        proofkeys.keep(kept, name, key, lines)  # kept under the old key: under the new one from now on
+        migrated = True
+    proofs.append((name, lines))
+if migrated:
+    proofkeys.save(kept)
 if todo:
     import pickle
     for name, _, puzzle in todo:
@@ -298,82 +171,22 @@ if todo:
             pickle.dumps(puzzle)
         except Exception as e:
             sys.exit(f"{name}: its puzzle cannot be handed to tools/prove.py ({type(e).__name__}: {e})")
-    with open(todo_at, "wb") as f:
-        pickle.dump(todo, f)
-    print(f"proofs not kept: {', '.join(name for name, _, _ in todo)}; the build starts again to prove them in "
-          f"processes of their own", flush=True)
-    sys.stderr.flush()
-    os.execve(sys.executable, [sys.executable] + sys.argv, dict(os.environ, AJAR_PROOFS_PASS="1"))
-for name in proofs:
-    print("\n".join(kept[name]["lines"]))
-for name, mod in MAPS.items():                  # a level checked another way prints its own figures (MAP18: the stopwatch; MAP19: the measure)
-    if hasattr(mod, "MEASURE"):
-        print("\n".join(mod.MEASURE))
+    print(f"proofs not kept: {', '.join(name for name, _, _ in todo)}; made at the end of the build, in processes of "
+          f"their own", flush=True)
+for name, lines in proofs:
+    print("\n".join(lines))
+print("\n".join(measure))                       # a level checked another way: its own figures (MAP18, MAP19)
 # MAP26's and MAP27's models: run (or their kept lines read) at the top, before the maps are made (kept_model)
 print("\n".join(lines26))
 print("\n".join(lines27))
 
 # AJAR_OUT=build/mine.pk3 ./build.sh: another file, so that two sessions building at once do not write over each other
 out = os.path.join(root, os.environ.get("AJAR_OUT") or os.path.join("build", "ajar.pk3"))
-# AJAR_TITLE=n: Ajar's own title, menus and help page, look n (tools/gfx_title.py). Its files go in as they
-# are; a name ending in "+" is text to add to the end of that file (mapinfo.txt, language.txt, textures.txt).
-# With AJAR_TITLE=0 there is none of either, and every file goes in as it is.
-title = gfx_title.make()
-more = {name[:-1]: title.pop(name) for name in list(title) if name.endswith("+")}
-# the art may add text to a file the same way (MAP27's store, tools/gfx_eve27.py: its own zscript and editor numbers,
-# only when its idea asks for them)
-drawn = gfx.make_all()
-for name in [n for n in drawn if n.endswith("+")]:
-    data = drawn.pop(name)
-    more[name[:-1]] = more.get(name[:-1], b"") + (data if isinstance(data, bytes) else data.encode())
-
-
-def switch_walls(wads, drawn):
-    """A switch's picture (both states of every switch ANIMDEFS names) on a one-sided line whose wall, ceiling less
-    floor as built, is higher than the picture: the picture begins again over the switch (Vadim, 2026-12-09, of
-    MAP34's lever E: "on the top there's another switch (near the ceiling)"). Stops the build, naming each."""
-    import re
-    import struct
-    pics = {n[9:-4].upper(): d for n, d in drawn.items() if n.startswith("textures/") and n.endswith(".png")}
-    anim = drawn["animdefs.txt"]
-    names = {n.upper() for pair in re.findall(r"switch\s+(\S+)\s+on\s+pic\s+(\S+)", anim.decode(), re.I) for n in pair}
-    names |= {n.upper() for n in gfx.PICTURE_SWITCHES}     # and those the game's code sets (gfx_rig: START)
-    high = {n: struct.unpack(">I", pics[n][20:24])[0] for n in names if n in pics}
-    bad = []
-    for name, wad in wads.items():
-        count, at = struct.unpack("<ii", wad[4:12])
-        lumps = {struct.unpack("<ii8s", wad[at + 16 * i:at + 16 * i + 16])[2].rstrip(b"\0"):
-                 struct.unpack("<ii8s", wad[at + 16 * i:at + 16 * i + 16])[:2] for i in range(count)}
-        pos, size = lumps[b"TEXTMAP"]
-        rec = {"vertex": [], "linedef": [], "sidedef": [], "sector": []}
-        for kind, body in re.findall(r"(\w+)\{([^}]*)\}", wad[pos:pos + size].decode()):
-            if kind in rec:
-                rec[kind].append(dict(f.split("=", 1) for f in body.split(";") if f))
-        verts, lines, sides, sectors = rec.values()
-        for ld in lines:
-            sd = sides[int(ld["sidefront"])]
-            tex = sd.get("texturemiddle", "").strip('"').upper()
-            if "sideback" in ld or tex not in high:
-                continue
-            sec = sectors[int(sd["sector"])]
-            wall = float(sec["heightceiling"]) - float(sec["heightfloor"])
-            pic = high[tex] / float(sd.get("scaley_mid", 1))
-            if wall > pic:
-                a, b = (verts[int(ld[k])] for k in ("v1", "v2"))
-                bad.append(f"{name}: the switch {tex}, {pic:g} high, on a wall {wall:g} high: the line "
-                           f"({float(a['x']):g}, {float(a['y']):g})-({float(b['x']):g}, {float(b['y']):g})")
-    if bad:
-        sys.exit("a switch's picture lower than its wall (it begins again over the switch):\n  " + "\n  ".join(bad))
-    print(f"switches: {len(names)} pictures, none lower than its wall in {len(wads)} maps")
-
-
-wads = {name: mod.m.wad(name) for name, mod in MAPS.items()}
-switch_walls(wads, drawn)
+_t = time.time()
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     src = os.path.join(root, "src")
-    # a map may ask for lines of its mapinfo.txt block to be changed (MAPINFO: {old line: new line}; MAP33's
-    # look, AJAR_POWER, its sky); with none asked for, the file goes in as it is
-    edits = {name: mod.MAPINFO for name, mod in MAPS.items() if getattr(mod, "MAPINFO", None)}
+    # a map may ask for lines of its mapinfo.txt block to be changed (edits: tools/build_gen.py); with none asked
+    # for, the file goes in as it is
     for d, _, files in os.walk(src):
         for f in files:
             p = os.path.join(d, f)
@@ -402,16 +215,13 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     assert not more, more                       # text to add to a file that is not there
     for name, data in title.items():
         z.writestr(name, data)
-    for name, data in sfx.make_all().items():          # the door sounds, their sndinfo.txt and ajsounds.txt
+    for name, data in sounds.items():           # the door sounds, their sndinfo.txt and ajsounds.txt
         z.writestr(name, data)
-    # the music on trial, one list (ajmusic.txt) for the lab: the pieces written by tools/music.py, then any
-    # recorded file put into trial/music/ (local to a worktree, never committed)
-    tunes, own = music.make_all(), music_trial.make_all(root)
-    tunes["ajmusic.txt"] += own.pop("ajmusic.txt")
     for name, data in {**tunes, **own}.items():
         z.writestr(name, data, zipfile.ZIP_STORED if name.startswith("music/AJT") else zipfile.ZIP_DEFLATED)
     for name, wad in wads.items():
         z.writestr(f"maps/{name}.wad", wad)
+timed("zip", _t)
 print("built", out)
 
 
@@ -439,28 +249,81 @@ def sprite_clashes(path):
                   {k for k, w in whence.items() if len(w) > 1})
 
 
-_clash = sprite_clashes(out)
-if _clash:
-    sys.exit(f"sprites: {', '.join(_clash)} drawn twice under one name (two things, one picture shown): "
-             "the package is written, the build fails")
-print("sprites: no name drawn twice")
-# The square with the bus is one place (PLAN.md, "The square with the bus is one place", and "The squares joined: the
-# benches and the checker in step"): every map's square against the reference at its time (tools/squarecheck.py);
-# a difference that is not the level's own (its OWN) nor listed in its OWED (empty since 2026-12-13) fails the build.
-# The quick package (AJAR_QUICK) has every map too: checked the same.
+# The checks of the package (sprite_clashes, tools/squarecheck.py, tools/doorfacecheck.py) read the package and the
+# tools' code alone: a package whose entries (name, CRC, size) are all those of one they passed on, with tools/ and the
+# image as they were then, passes again, and their lines are printed as they were (build/cache-checks.json; not with
+# AJAR_NOCACHE).
 import subprocess                                       # noqa: E402
-sys.stdout.flush()
-_sq = subprocess.run([sys.executable, os.path.join(root, "tools", "squarecheck.py"), out, "--strict", "--quiet"],
-                     env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
-if _sq.returncode:
-    sys.exit(f"squarecheck: the square with the bus differs from the reference (above; exit {_sq.returncode}): "
-             "the package is written, the build fails")
-# A door leaf's face is one picture as wide as the leaf (Vadim, MAP20's back stair, 2026-12-18: the 64 steel leaf
-# begun again and cut on a 96 door; tools/doorfacecheck.py): a face whose picture repeats, is cut or is laid from
-# elsewhere than its edge fails the build. About 5 seconds.
-sys.stdout.flush()
-_df = subprocess.run([sys.executable, os.path.join(root, "tools", "doorfacecheck.py"), out, "all"],
-                     env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
-if _df.returncode:
-    sys.exit(f"doorfacecheck: door faces whose picture is not as wide as the leaf (above; exit {_df.returncode}): "
-             "the package is written, the build fails")
+_checks_at = os.path.join(root, "build", "cache-checks.json")
+_t = time.time()
+with zipfile.ZipFile(out) as z:
+    _key = hashlib.sha1(repr(sorted((i.filename, i.CRC, i.file_size) for i in z.infolist())).encode())
+for _f in sorted(os.listdir(os.path.join(root, "tools"))):
+    if _f.endswith(".py"):
+        with open(os.path.join(root, "tools", _f), "rb") as f:
+            _key.update(_f.encode() + b"\0" + hashlib.sha1(f.read()).digest())
+_key.update(os.environ.get("BUILD_IMAGE", "").encode())
+_key = _key.hexdigest()
+try:
+    with open(_checks_at) as f:
+        _passed = json.load(f)
+except (OSError, ValueError):
+    _passed = []
+_was = None if buildcache.off() else next((e for e in _passed if e["key"] == _key), None)
+if _was:
+    print(f"kept: the checks of the package (sprite_clashes, squarecheck, doorfacecheck) passed on these entries, with "
+          f"these tools, on {_was['when']}; what they printed then:")
+    sys.stdout.write("".join("    | " + line + "\n" for line in _was["lines"]))
+    timed("the checks (kept)", _t)
+else:
+    _lines = []
+    _clash = sprite_clashes(out)
+    timed("sprite_clashes", _t)
+    if _clash:
+        sys.exit(f"sprites: {', '.join(_clash)} drawn twice under one name (two things, one picture shown): "
+                 "the package is written, the build fails")
+    print("sprites: no name drawn twice")
+    _lines.append("sprites: no name drawn twice")
+
+    def _check(args):
+        """A check in a process of its own: its lines printed as they come, and kept."""
+        sys.stdout.flush()
+        run = subprocess.Popen([sys.executable] + args, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        for line in run.stdout:
+            sys.stdout.write(line)
+            _lines.append(line.rstrip("\n"))
+        sys.stdout.flush()
+        return run.wait()
+    # The square with the bus is one place (PLAN.md, "The square with the bus is one place", and "The squares joined:
+    # the benches and the checker in step"): every map's square against the reference at its time
+    # (tools/squarecheck.py); a difference that is not the level's own (its OWN) nor listed in its OWED (empty since
+    # 2026-12-13) fails the build. The quick package (AJAR_QUICK) has every map too: checked the same.
+    _t = time.time()
+    _code = _check([os.path.join(root, "tools", "squarecheck.py"), out, "--strict", "--quiet"])
+    if _code:
+        sys.exit(f"squarecheck: the square with the bus differs from the reference (above; exit {_code}): "
+                 "the package is written, the build fails")
+    timed("squarecheck", _t)
+    # A door leaf's face is one picture as wide as the leaf (Vadim, MAP20's back stair, 2026-12-18: the 64 steel leaf
+    # begun again and cut on a 96 door; tools/doorfacecheck.py): a face whose picture repeats, is cut or is laid from
+    # elsewhere than its edge fails the build. About 5 seconds.
+    _t = time.time()
+    _code = _check([os.path.join(root, "tools", "doorfacecheck.py"), out, "all"])
+    if _code:
+        sys.exit(f"doorfacecheck: door faces whose picture is not as wide as the leaf (above; exit {_code}): "
+                 "the package is written, the build fails")
+    timed("doorfacecheck", _t)
+    if not buildcache.off():
+        _passed = [dict(key=_key, when=time.strftime("%Y-%m-%d %H:%M"), lines=_lines)] + \
+            [e for e in _passed if e["key"] != _key][:7]
+        with open(_checks_at + ".new", "w") as f:
+            json.dump(_passed, f)
+        os.replace(_checks_at + ".new", _checks_at)
+time_table()
+if todo:                                        # the proofs not kept: in this file again, the maps' memory gone
+    with open(todo_at, "wb") as f:
+        pickle.dump(todo, f)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os.execve(sys.executable, [sys.executable] + sys.argv, dict(os.environ, AJAR_PROOFS_PASS="1"))

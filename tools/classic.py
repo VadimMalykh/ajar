@@ -1493,7 +1493,11 @@ def build(out=os.environ.get("AJAR_CLASSIC_OUT") or "build/ajar-classic.pk3"):
     wadf, xl = Wad(IWAD), Xlat()
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         only = [n for n in os.environ.get("AJAR_CLASSIC_ONLY", "").split(",") if n]
-        for name, (pieces, own) in levels(wadf, xl, only).items():
+        t = time.time()
+        made = levels(wadf, xl, only)
+        print(f"time: classic levels made: {time.time() - t:.1f} s", flush=True)
+        for name, (pieces, own) in made.items():
+            t = time.time()
             text = textmap(pieces, own)
             z.writestr(f"maps/{name}.wad", wad(name, text))
             print(f"{name}: {len(text) // 1024} KB of TEXTMAP; " + "; ".join(
@@ -1517,10 +1521,13 @@ def build(out=os.environ.get("AJAR_CLASSIC_OUT") or "build/ajar-classic.pk3"):
                 import eve27                      # MAP27's eve, its own things (AJAR_THINGS27): what was placed
                 if eve27.NOTES:
                     print("\n".join("    " + n for n in eve27.NOTES))
+            print(f"time: classic {name}: {time.time() - t:.1f} s", flush=True)
+        t = time.time()
         import onside_slope                      # the side lab's turned copies' faces (SIDEE), baked from the IWAD's
         if onside_slope.JOBS:                    # own pictures: into this package only
             for name, data in sorted(onside_slope.bake(onside_slope.IwadPics(wadf.data)).items()):
                 z.writestr(name, data)
+        print(f"time: classic onside bake: {time.time() - t:.1f} s", flush=True)
     print(f"built {out} from {IWAD} in {time.time() - t0:.1f} s")
 
 
