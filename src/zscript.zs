@@ -172,3 +172,4 @@ version "4.10"
 #include "zscript/onsidetest.zs"
 #include "zscript/onsidetest2.zs"             // the side lab, step 2 (map SIDE2): its tests
 #include "zscript/onsidetest3.zs"             // and map SIDEE (Entryway's hall): its tests
+#include "zscript/side22test.zs"              // MAP22's room 106 THEN, the room on its side in it: its tests

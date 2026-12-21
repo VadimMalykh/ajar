@@ -44,20 +44,36 @@ line portals (the place is given joined: map_side.composite), a sector that is n
 all rectangles: tools/onside_slope.py turns any place about x, its slanting walls sloped planes).
 """
 import bisect
+import contextlib
 import math
 import struct
 import zlib
 
 JOBS = []           # (name, kind, data): what bake() draws
-_count = [0]
+_counts = {}        # the next number of each prefix
+_prefix = ["AJSD"]  # the prefix of the names made now (names())
 TEXS = set()        # every name made
 
 
 def _name():
-    n = "AJSD%04d" % _count[0]
-    _count[0] += 1
+    p = _prefix[0]
+    n = "%s%04d" % (p, _counts.get(p, 0))
+    _counts[p] = _counts.get(p, 0) + 1
     TEXS.add(n)
     return n
+
+
+@contextlib.contextmanager
+def names(prefix):
+    """The pictures of the copies made inside this block are named <prefix>0000 on (a 4-letter prefix), counted on
+    their own: MAP22's room on its side (tools/side22.py, AJSV) is made before the side lab's maps, whose AJSD numbers
+    stay as they were."""
+    was = _prefix[0]
+    _prefix[0] = prefix
+    try:
+        yield
+    finally:
+        _prefix[0] = was
 
 
 class Turn:

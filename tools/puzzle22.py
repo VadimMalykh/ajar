@@ -83,6 +83,13 @@ first-aid posts are outside the door puzzle. With the gate: 10 door actions
 (12 without it), 1212387 states, 0 stuck, nothing lost. The shortest walk uses the gate once (the depot then on foot,
 after YELLOW has been swapped out of 122); the walk of 12 without it is still
 a walk.
+
+Room 106 of the hotel then (2026-12-21; PLAN.md, "MAP22: the room on its side,
+as built"): room106T, off hotelT by an ordinary door both ways, its lying
+frame a way into the room on its side and back by the same frame (both in
+room106T: no door action, no frame a door goes into, no key). With it: 10 door
+actions, 1269329 states (56942 more: the states with the player in the room),
+0 stuck, nothing lost, the same solution.
 """
 import copy
 import sys
@@ -110,6 +117,7 @@ PUZZLE22 = dict(
     home_door=BLUE,
     walk=[
         ("sqT", "hotelT"), ("hotelT", "sqT"),                   # line 1
+        ("hotelT", "room106T"), ("room106T", "hotelT"),         # room 106 then: its door, and the room on its side
         ("sqT", "stationT"), ("stationT", "sqT"),               # line 5
         ("theatreT", "pitT"), ("pitT", "stop2T"), ("stop2T", "pitT"),   # the stage door: a drop; door 2 of the 20
         ("theatreN", "pitN"), ("pitN", "stop2N"), ("stop2N", "pitN"),
