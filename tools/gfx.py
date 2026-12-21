@@ -1,5 +1,4 @@
 """Procedural placeholder art, written as PNG with no dependencies."""
-import math
 import os
 import random
 import struct
@@ -118,10 +117,6 @@ PAIR_COLOURS = {8: (40, 170, 160), 9: (230, 120, 40)}      # TEAL and ORANGE: th
 
 STRAY = 7           # the Stray door: every colour at once, and no far side of its own
 STRAY_GREY = (120, 120, 130)
-BROWN = 22          # a plain colour of its own, not one of DOOR_COLOURS (whose six the other painters draw a thing for each):
-                    # the porter's staff door of MAP19's prologue (lodge19.zs), varnished oak with a brass plate VISITORS;
-                    # its sprites AJDK, AJNK, its leaf AJDR22, its far side's surround AJTR22 / AJTF22
-BROWN_WOOD = (116, 72, 40)
 CLOCKED = 10        # the clocked door (ajarthen, then.zs): ivory, a clock on its face; its sprites AJDT, AJNT
 IVORY = (232, 222, 196)
 TENYEAR = 11        # the ten-year door (the three times lab, then.zs): THEN to BEFORE; its sprites AJDY, AJNY. Its
@@ -186,52 +181,6 @@ def stray_door():
     return im
 
 
-def brown_door():
-    """BROWN's leaf, the porter's staff door (MAP19's prologue): varnished oak, the grain running up the stiles and
-    across the rails, two fielded panels lit from the top left, a brass plate VISITORS in the upper panel with its
-    letters cut in black and two screws, a brass knob and its rose, a brass kick plate at the foot."""
-    base = BROWN_WOOD
-    im = Img(64, 96, base)
-    rnd = random.Random(2222)
-    for y in range(96):                                   # the grain: long dark streaks, a slow wave across them
-        for x in range(64):
-            g = 1 + 0.07 * math.sin(x * 1.7 + 3 * math.sin(y * 0.045 + x * 0.3)) + 0.04 * math.sin(x * 0.45) \
-                + rnd.uniform(-0.03, 0.03)
-            im.set(x, y, shade(base, g))
-    for y in list(range(0, 7)) + list(range(45, 51)) + list(range(87, 96)):
-        for x in range(8, 56):
-            g = 1 + 0.06 * math.sin(y * 1.9 + 3 * math.sin(x * 0.05)) + rnd.uniform(-0.03, 0.03)
-            im.set(x, y, shade(base, g * 0.97))
-    im.frame(0, 0, 64, 96, shade(base, 0.45), 2)
-    for y1, y2 in ((7, 45), (51, 87)):                    # fielded panels: a sunk bevel, lit from the top left
-        im.rect(10, y1 + 2, 54, y2 - 2, shade(base, 0.9))
-        im.rect(8, y1, 56, y1 + 2, shade(base, 0.55))     # the shadow under the rail
-        im.rect(8, y1, 10, y2, shade(base, 0.6))          # ... and beside the stile
-        im.rect(54, y1, 56, y2, shade(base, 1.18))        # the lit far edge
-        im.rect(8, y2 - 2, 56, y2, shade(base, 1.22))
-        im.rect(13, y1 + 5, 51, y2 - 5, shade(base, 1.02)) # the raised field
-        im.rect(13, y1 + 5, 51, y1 + 6, shade(base, 1.2))
-        im.rect(13, y1 + 5, 14, y2 - 5, shade(base, 1.15))
-        im.rect(13, y2 - 6, 51, y2 - 5, shade(base, 0.72))
-        im.rect(50, y1 + 5, 51, y2 - 5, shade(base, 0.75))
-    plate_c = BRASS                                       # the brass plate VISITORS
-    im.rect(6, 15, 58, 29, shade(plate_c, 0.5))           # (its 47 of letters leave it no narrower: 64 is the leaf)
-    im.rect(7, 16, 57, 28, plate_c)
-    im.rect(7, 16, 57, 17, shade(plate_c, 1.2))
-    im.rect(7, 27, 57, 28, shade(plate_c, 0.75))
-    for sy in (17, 26):
-        im.set(8, sy, shade(plate_c, 0.45))
-        im.set(55, sy, shade(plate_c, 0.45))
-    text(im, "VISITORS", 9, 20, (40, 30, 16), 1)
-    im.disc(53, 50, 4, shade(BRASS, 0.6))                 # the knob's rose and the knob
-    im.disc(53, 50, 3, BRASS)
-    im.set(52, 49, shade(BRASS, 1.3))
-    im.rect(3, 89, 61, 94, shade(BRASS, 0.8))             # the kick plate
-    im.rect(3, 89, 61, 90, shade(BRASS, 1.15))
-    im.noise(3, 2223)
-    return im
-
-
 def nailed(d):
     """The door d nailed to its frame: two planks across it (d itself is drawn on and returned)."""
     for y0 in (22, 62):
@@ -254,8 +203,6 @@ def door(colour):
     if colour == TENYEAR:
         import gfx_clockdoor
         return gfx_clockdoor.leaf3(gfx_clockdoor.SLATE)
-    if colour == BROWN:
-        return brown_door()
     base = DOOR_COLOURS.get(colour) or PAIR_COLOURS[colour]
     im = Img(64, 96, base)
     im.frame(0, 0, 64, 96, shade(base, 0.45), 3)
@@ -1546,9 +1493,9 @@ def make_all():
     levers(out, "AJLEVR", wall)                                      # on the plain wall (MAP08)
     levers(out, "AJLEVB", brick, 160)                                # and on brick: the caretaker's office
 
-    for c in list(DOOR_COLOURS) + [STRAY] + list(PAIR_COLOURS) + [CLOCKED, TENYEAR, BROWN]:
+    for c in list(DOOR_COLOURS) + [STRAY] + list(PAIR_COLOURS) + [CLOCKED, TENYEAR]:
         d = door(c)
-        sp = "T" if c == CLOCKED else "Y" if c == TENYEAR else "K" if c == BROWN else c      # a sprite's name has four letters
+        sp = "T" if c == CLOCKED else "Y" if c == TENYEAR else c      # a sprite's name has four letters
         out[f"textures/AJDR{c}.png"] = d.png()
         out[f"sprites/AJD{sp}A0.png"] = d.png(grab=(32, 96))
         out[f"sprites/AJN{sp}A0.png"] = nailed(d).png(grab=(32, 96))
@@ -1562,7 +1509,7 @@ def make_all():
             out["sprites/AJMYA0.png"] = nailed(a).png(grab=(32, 96))
         if c in PAIR_COLOURS or c in (CLOCKED, TENYEAR):      # no far side, so no surround of its own
             continue
-        rgb = BROWN_WOOD if c == BROWN else DOOR_COLOURS.get(c, STRAY_GREY)
+        rgb = DOOR_COLOURS.get(c, STRAY_GREY)
         t = Img(64, 64, shade(rgb, 0.7))
         t.noise(5, 20 + c)
         for y in range(0, 64, 16):
@@ -1599,10 +1546,7 @@ def make_all():
     import map_dispatch                                          # ... and MAP17's
     import map_paper                                             # ... and MAP19's (its plates; it also hangs MAP18's sign below)
     gfx_institute.make(out, map_institute1.SIGNS, map_institute1.FACES)
-    gfx_institute.make(out, map_paper.OWN_SIGNS, looks=())       # MAP19's Room 13 plaques, named apart (map_paper.plaque),
-                                                                 # and its prologue's (the gate lodge: map_paper, LODGE)
-    import gfx_lodge                                             # ... and the lodge's lamp
-    gfx_lodge.make(out)
+    gfx_institute.make(out, map_paper.OWN_SIGNS, looks=())       # MAP19's Room 13 plaques, named apart (map_paper.plaque)
     import map_parts                                             # the parts lab's names over its five doorways (map PARTS,
     gfx_institute.make(out, map_parts.SIGNS, map_parts.FACES, looks=())   # in the classic package; AJIQ...; MAP13's
                                                                  # corridor's shut doors, AJIU...)

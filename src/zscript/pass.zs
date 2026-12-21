@@ -497,7 +497,6 @@ class AjarPassHandler : EventHandler
 {
 	AjarPassDouble dbl;
 	bool looked, hasPass, camSet;
-	bool waitBegin;             // the double is made by Begin(), not at the first tick (MAP19's prologue: lodge19.zs, Landed)
 	Array<AjarPassRegister> registers;
 
 	// The decoy's one switch: monsters take the white figure for the player (MAP19's "they go by the pass
@@ -512,23 +511,6 @@ class AjarPassHandler : EventHandler
 	Array<Actor> monHad;        //  the target it had when last looked at,
 	Array<int> monSawPlayer;    //  when it last had sight of the player (or took him),
 	Array<int> monSawBait;      //  when it last had sight of the bait (or took it)
-
-	// MAP19's prologue (lodge19.zs): the pass begins at the drop into the pass hall, not when the level begins
-	static void WaitForBegin()
-	{
-		let h = AjarPassHandler(EventHandler.Find("AjarPassHandler"));
-		if (h) h.waitBegin = true;
-	}
-
-	// ... and begins: the double made at the player's place, as at the first tick
-	static void Begin(Actor mo)
-	{
-		let h = AjarPassHandler(EventHandler.Find("AjarPassHandler"));
-		if (!h || h.dbl || !mo) return;
-		h.waitBegin = false;
-		h.dbl = AjarPassDouble(Actor.Spawn("AjarPassDouble", mo.pos));
-		h.dbl.Posed(mo);
-	}
 
 	static void SetDecoy(bool on)
 	{
@@ -548,7 +530,7 @@ class AjarPassHandler : EventHandler
 		}
 		if (!hasPass) return;
 		let mo = players[consoleplayer].mo;
-		if (!dbl && mo && !waitBegin)
+		if (!dbl && mo)
 		{
 			dbl = AjarPassDouble(Actor.Spawn("AjarPassDouble", mo.pos));
 			dbl.Posed(mo);

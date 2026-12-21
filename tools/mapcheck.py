@@ -67,8 +67,7 @@ ON_WALL = {20043, 20045, 20047, 20048, 20051, 20052, 20053, 20071, 20165, 20171,
            20182, 20210, 20211, 20212, 20214, 20220, 20221, 20222, 20223, 20233, 20234, 20235, 20252, 20450, 20451,
            20422, 20460, 20461, 20463,
            20572, 20574, 20575, 20576, 20577, 20578, 20580, 20582, 20583, 20584, 20701,
-           20710, 20711,
-           20570}  # (MAP29's clock on a wall, Map29Clock: also MAP19's waiting room's) (the end room lab: a latch in its plate, the door D's thing before it, the
+           20710, 20711}  # (the end room lab: a latch in its plate, the door D's thing before it, the
                                         # lamps, the painted letters)
 # (20098: MAP17's checker lamps, AjarCheckLamp, radius 6: on a post against a wall)
 RADIUS = {20098: 6, 20213: 10, 3002: 30, 58: 30, 69: 24, 3003: 24, 3005: 31, 67: 48, 68: 64, 71: 31, 66: 20, 16: 40, 20462: 20, 20464: 40}

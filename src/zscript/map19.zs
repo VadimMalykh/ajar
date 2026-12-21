@@ -3,9 +3,7 @@
 // and the desks are the pass lab's (pass.zs); the way out is MAP09's chain
 // (ajar.zs, ChainTick). Both handlers are named in MAP19's MAPINFO only.
 //
-// MAP=MAP19 MODE=1..7 tools/smoke.sh (PaperTest, below), each begun past the prologue (lodge19.zs, SkipPrologue: the
-// leaf hung in II, the porter at its post, the player on START with his pass issued by the drop's own calls); MODE=8..11
-// are the prologue's own (LodgeTest, lodge19test.zs):
+// MAP=MAP19 MODE=1..7 tools/smoke.sh (PaperTest, below):
 //   1  the whole level by the answers meant, in the order of the stages, and
 //      out by VIOLET and PINK in the brass frames
 //   2  what must not work: RED in 102, GREEN in 103, 4 and 6 laps for 5, 2
@@ -82,13 +80,6 @@ class AjarPaper : EventHandler
 		if (h) h.Say(msg);
 	}
 
-	void Intro()
-	{
-		if (introSaid) return;
-		introSaid = true;
-		Say("Your pass is issued. It counts your steps\nand knows nothing about doors.");
-	}
-
 	override void WorldTick()
 	{
 		if (!decoySet)
@@ -96,8 +87,12 @@ class AjarPaper : EventHandler
 			decoySet = true;
 			AjarPassHandler.SetDecoy(DECOY != 0);
 		}
-		// (the words on the pass come at the drop into the pass hall, with the pass itself: Intro, from lodge19.zs
-		// AjarLodge.Landed; until the prologue, 2026-12-20, 105 tics after the start, after the game's own word on doors)
+		// after the game's own word on doors (AjarHandler.PlayerSpawned) has been read
+		if (!introSaid && level.maptime >= 105)
+		{
+			introSaid = true;
+			Say("Your pass is issued. It counts your steps\nand knows nothing about doors.");
+		}
 		let dbl = AjarPassDouble.Get();
 		if (!partedAt && dbl && dbl.crossings > 0 && !dbl.IsIdentity())
 		{
@@ -124,8 +119,7 @@ class PaperTest : EventHandler
 	int seenCross;
 	int ambushAt[64];           // the ambushers of each cause at the start
 
-	// (modes 8 to 11 are the prologue's: LodgeTest, lodge19test.zs)
-	bool Testing() { int m = CVar.GetCVar("ajar_autotest").GetInt(); return m >= 1 && m <= 7 && level.mapname ~== "MAP19"; }
+	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "MAP19"; }
 
 	// --- the running order: one op at a time, each as long as it takes ---------------
 	bool Op() { bool me = k == pc && !stepped; k++; return me; }
@@ -391,9 +385,6 @@ class PaperTest : EventHandler
 			lastPc = -1;                // so that the first op starts at its tic 0
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
 			paper = AjarPaper(EventHandler.Find("AjarPaper"));
-			// past the prologue, by the drop's own calls: the leaf hung in II, the porter at its post, he on START with
-			// his pass issued (lodge19.zs)
-			AjarLodge.SkipPrologue(mo);
 			if (mode0 != 6) ClearOut();
 			else DecoyStart();
 			for (int c = 0; c < 64; c++) ambushAt[c] = AmbushLeft(c);

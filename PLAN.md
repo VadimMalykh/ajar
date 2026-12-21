@@ -390,9 +390,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   level as built (the outline check).
 - The fence against monsters at the stretch's two gates (the outline check) was built 2026-12-04 with it: a
   blockmonsters line across the first leg 64 from the way in and across the last 80 from the way out.
-- A new beginning, "the porter's round" ("you are the far side" made a puzzle, moved here from MAP19's prologue),
-  designed and modelled 2026-12-21 (`tools/puzzle18ride.py all`, no dead end): "MAP18: the porter's round", at
-  the end. **Waits for Vadim's word; nothing built.**
+- "The porter's round" (a new beginning, "you are the far side" made a puzzle) was designed, modelled and built in a
+  worktree on 2026-12-21, played by Vadim and not liked ("No, I don't like it"), and **dropped on his word** the same
+  day ("I guess let's remove that idea completely"): "You are the far side: dropped", at the end. Nothing of it was
+  merged; MAP18 starts in the entrance hall as before and owes nothing for it.
 
 ### MAP19 "On Paper"
 
@@ -406,7 +407,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   plaque; the measure run with all seven (no answer loses its standing place; no shortest walk through a court
   crosses its desk). For play (Vadim): whether each is found, and whether any is stepped on by accident with a
   shift meant to be kept.
-- **The prologue "you are the far side"** was built 2026-12-20 ("You are the far side: MAP19's prologue, as built",
+- **The prologue "you are the far side"** (the idea dropped altogether 2026-12-21, nothing owed) was built 2026-12-20 ("You are the far side: MAP19's prologue, as built",
   at the end). **Played by him 2026-12-21, and found weak**: "my first step out is blocked, I need to figure out that
   I should return to the room and let porter to move the door to another location? That's it? ... If it's the whole
   Idea I would rather say it's quite weak." Claude (Fable) agrees: as built it is a scene with one thing to do, and
@@ -416,6 +417,12 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   which frames stand empty, the room as his luggage), or take the prologue out of MAP19; **waits for his word**, the
   prologue stays as built until then. The three picks (two stops; the hall's company blind to the lodge; BROWN)
   wait with it. Left out: see that section's "What does not work".
+  **Taken out 2026-12-21** on his word (to A, take it out): "Yes, I agree with A, but for new puzzle let's consider
+  some other map. map19 is already puzzle heavy, I don't think we need to further complicate it. Maybe map18?" Removed
+  by the task far-side-out ("You are the far side: the prologue taken out of MAP19", at the end): MAP19 is again as
+  before the prologue, the start in the pass hall. **Owed:** the idea as a puzzle of its own in another map (the map
+  and the design are with the Fable session; MAP18 is his suggestion); all the prologue's code is in history at
+  `f85bbf9`.
 
 ### MAP20 "High Water"
 
@@ -1939,9 +1946,11 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   hall", at the end; SIDEE, `tools/onside_slope.py`): **waits for his play** (`MAP=SIDEE ./run.sh`). Then Entryway's
   first hall as MAP26's start: the frame there in the **east** pocket (the session's, after the lab: from id's start
   the west pocket's hole is hidden behind the west pillar, the east one is seen).
-- **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
+- **B: you are the far side: DROPPED 2026-12-21 on his word** ("I guess let's remove that idea completely"; "You are the far side: dropped", at the end; nothing of it is owed) (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Built 2026-12-20** ("You are the far side: MAP19's prologue, as built", at the end), on his "let's build as you
-  picked and I'll see"; played by him 2026-12-21 and found weak as built (MAP19, below: waits for his word). Designed the same day: "You are the far side: the design, as put to Vadim", at the
+  picked and I'll see"; played by him 2026-12-21 and found weak as built (MAP19, below); taken out of MAP19 the same
+  day on his word ("map19 is already puzzle heavy ... Maybe map18?"; task far-side-out), owed as a puzzle of its own
+  in another map (map and design with the Fable session, MAP18 his suggestion). Designed the same day: "You are the far side: the design, as put to Vadim", at the
   end (a prologue of MAP19: a sealed waiting room, the porter's leaf hung first at a glass inspection cell, then at
   an issue booth over the pass hall; modelled, 47 states; nothing of MAP19 moves). What follows is the text of 12-12.
   One level begins inside a door's far side, shut, with no frame and empty hands, and the way opens where a porter
@@ -61509,7 +61518,7 @@ room (held in mid-move, doors hung across the held shots, the clock started by t
 machine: "The quarter lab", "MAP28, stage 1: the hall, as built"). His "We have it already in map28" is right. A
 list's "unused" or "placed nowhere" is true on the day it was written and no longer.
 
-### 6. You are the far side (agreed as an idea; the map is not agreed)
+### 6. You are the far side (agreed as an idea; the map is not agreed) DROPPED 2026-12-21 on his word, see "You are the far side: dropped", at the end
 
 In every level he carries the door and the room behind it stays where it is. For one level this is turned round. He
 starts inside such a room: four walls, one doorway that is shut, no frame, nothing in his hands. The door that
@@ -68890,7 +68899,7 @@ understand that someone was investigating Doom world for some time. But who and 
 - A small model of the moves (the leaves, the two states of AFTER, the ways out, the secret) before the brief,
   and every necessary step seen in the level, not only proved.
 
-## MAP18: the porter's round ('you are the far side' as a puzzle): the design, as put to Vadim (task ride18-design, 2026-12-21; Claude on Fable, the model by a worker on Opus)
+## MAP18: the porter's round ('you are the far side' as a puzzle): the design, as put to Vadim (task ride18-design, 2026-12-21; Claude on Fable, the model by a worker on Opus) DROPPED 2026-12-21: played by him, not liked
 
 **Vadim** (2026-12-21, after playing MAP19's prologue): "I tried map19 and I'm not sure if I understand the idea ...
 If it's the whole Idea I would rather say it's quite weak." Then, on A (rebuild it as a real puzzle): "Yes, I agree
@@ -69048,7 +69057,7 @@ south side before the dining room. Or in the console `warp -7520 12510`, face so
 carpet; in T the soulsphere lies in its tray in the floor by the bed's head; walk back into the frame standing in the
 wall: he is set at the hole's rim, facing the door.
 
-**Not played by Vadim.**
+**Played by Vadim on 2026-12-21: "It kind of working", four points: "MAP22: room 106 after his play: three mends", at the end.**
 
 **The last round (2026-12-21, the session's; `wt.sh pack` at c9bddaa, main c3cd2ee merged in: notes alone).** The packed
 package is the worker's full build of 759aa85 entry for entry (`tools/pkgdiff.py`: ajar.pk3 8386 of 8386 identical,
@@ -69223,6 +69232,122 @@ mended, with MAP26's task (a finer baked picture along the slope).
 **The last round (2026-12-21, the session's; `wt.sh pack` at 7f6b6d7, main 493d44b merged in: notes alone).** The
 packed package is the worker's full build of 36f501a entry for entry (`tools/pkgdiff.py`: ajar.pk3 8386 of 8386
 identical, ajar-classic.pk3 395 of 395), so its checks above are the round's. Merged with that.
+
+## You are the far side: the prologue taken out of MAP19 (task far-side-out, 2026-12-21; a worker on Opus for Claude on Fable)
+
+On Vadim's word of 2026-12-21 ("Yes, I agree with A, but for new puzzle let's consider some other map. map19 is already
+puzzle heavy ... Maybe map18?"). The code of the merge `f85bbf9` (far-side-design) reverted, its notes kept: gone are
+`lodge19.zs`, `lodge19test.zs`, `tools/gfx_lodge.py`, `tools/puzzle19pro.py`, `smoke_MAP19_8..12.cfg`, the gate lodge in
+`map_paper.py` (the start in the pass hall again, its south wall whole), the BROWN door (22) and `AjarDoor.staff`
+(`ajar.zs`, `enemies.zs`, `ajarmap.py`, `gfx.py`), the knock and stamp sounds (`sfx.py`), `AjarPassHandler.WaitForBegin`/
+`Begin` and `AjarPaper.Intro` (the pass issued at the load as before), the mapinfo, `zscript.zs`, `mapcheck.py` and
+`gfx_institute.py` changes. Nothing merged after it used any of it. `git diff f85bbf9^1 HEAD` over the 21 code files:
+empty but for side-room-22's two lines (`src/zscript.zs`: `side22test.zs`; `src/mapinfo.txt`: its event handlers). **All of it is in history at
+`f85bbf9`** for the puzzle owed in another map: the BROWN staff door and its pictures (`gfx_lodge.py`, `gfx.py`),
+`AjarGatePorter`, the knock and stamp sounds, `tools/puzzle19pro.py` (the 47-state model).
+
+**Checks (2026-12-21, on the package packed at `c95c8c9`, main with side-room-22 merged in).**
+- The build: no error; MAP19's measure() 203 lines (987 sectors, 70 walk areas, 426 nodes, 20 frames, 6 far sides,
+  633 crossings), as before the prologue.
+- Smoke MAP19 MODE 1..7: 120, 93, 88, 38, 72, 50, 6 pass lines, none failed, no script error (1 and 2 run again: at
+  load 80 they first ran into the 170 s limit; 5 finished its checks, then ran into it idling). 3 secrets in total.
+- Smoke MAP16 MODE 1..3: 72, 15, 117 pass lines, none failed; the same named checks as main's package (mode 3 runs
+  into its 170 s limit on both, main's stopped three checks earlier).
+- `mapcheck.py map_paper`: 987 sectors, 554 things, 207 monsters, 3 secret sectors, 0 problems. `portalcheck.py` MAP19:
+  as main's without 126, 127 and 222 (line numbers 4 lower).
+- `pkgdiff.py` against main's package: of the maps only MAP19.wad (the lodge's 32 sectors and 163 sides gone); the
+  shared ZScript (`ajar.zs`, `enemies.zs`, `pass.zs`, `map19.zs`, `zscript.zs`), `mapinfo.txt`, `sndinfo.txt`; 19 entries
+  only in main's (`lodge19*.zs`, the lodge's and BROWN's pictures, `ajknock`/`ajstamp`). The classic package identical.
+
+## MAP22: room 106 after his play: three mends (task side-106-mends, 2026-12-21; a worker on Opus for Claude on Fable)
+
+**His words** (after his play of "MAP22: the room on its side, as built"): "Ok, I tried map22. It kind of working. But:
+1. I can take it without side frame, just staying on the bed. 2. Room behind side frame is visibly different. For
+example room door is always open (which is on ceiling now), even though in original room it got closed. 3. Also this
+door cannot be opened in side-room" (his picture for 3: the bath's door lying on its side in a wall of T). His 4th point
+(a bigger room, part of the puzzle) is the session's.
+
+**The cause of 1.** GZDoom touches a pick-up at the place a move is *tried*, before the wall stops the move (Doom's old
+"items taken through a thin wall"), and vertically it reaches up to his height over his feet (measured: from the floor
+a thing 55 up is taken, 57 not). Running at the back wall from the bed, the last step before the wall is tried up to
+about 10 past his box at the wall (a step is at most his radius less 1, 15, when he goes faster: a fling of 29.9 a tic
+reached 13 past). The soulsphere stood 16 into the niche at radius 8: his middle had to be tried 8.3 past the wall.
+Measured on main's 106: a probe of radius 8 standing 12 in (4 nearer) was taken by a run from the bed, as were 8 and 4 in; the
+thing itself on the narrow phases of a run's last step (180 runs of the new sweeps missed it; he hit it). The old
+checks placed him at the wall and so never tried a move into it.
+
+**The mends, as built** (`tools/side22.py`, `src/zscript/onside.zs` one line, `src/zscript/side22test.zs`):
+1. **The niche**: 28 deep (was 32; deeper than 28.8 and its tray in T, deeper than his step of 24, is a trap: the old
+   tray, 26.7 deep, was one, found by the new check `trayNoTrap`), 40 wide, sill 60, top 104 as before. **The thing**
+   22 into it (local (36, 582, 60): 4 off the niche's middle away from the door, so it is seen whole past the near
+   jamb), `AjarSideShelfSoul` radius 2 (was 8). The nearest a tried middle comes is 23 short of it, the touch needs
+   under 18: 5 to spare against any move the engine makes. In T it lies drawn on the tray's floor (23.3 deep), its
+   middle 10.8 under T's floor (`user_shelftz`); the thing itself as before (top 4 over T's floor, taken by walking).
+2. **The door**: Door_Open (11, speed 24) in place of Door_Raise on 106's two door lines (asserted to be guest()'s);
+   once opened by USE it stays open, as the copies have it; blockmonsters stays; every other guest room as it was.
+3. **The bath**: `guest(bathdoor=False)`, an open doorway as SIDE2's guest room has; the excerpt had left MAP02's line
+   properties of 106's bath door there (its door lines with MAP02's sector numbers, its jambs), which guest()'s door
+   used to overwrite: taken off (asserted present). T, the pit and the copy behind T's frame show the bath through its
+   doorway on its side, tub and sink as bodies; in T the doorway is 53 high and 40 over the floor: not passed.
+
+**Nothing else of MAP22 changed**: a comparison of the TEXTMAPs by coordinates (main's package and this one): the
+6347 lines outside room 106, T, the pit and their controls identical with their sides and sectors, the 554 things
+outside identical; inside, 1336 lines against 1412.
+
+**The checks** (one full build of 4d37b6b into the task's scratch, `+vid_preferbackend 2`, no script error):
+- **MAP22 MODE 18**: 347 checks, 0 failed (the 301 before, and: 42 reach checks by real movement, `ReachRuns`:
+  walking, running and strafe-running at the wall under it from the quilt, the pillow, the floor east of the table,
+  the table and the lamp, slanting from either side, sliding along the wall with the strafe turned, pressed into the
+  corner by the bed's head (4 x 12 facings), runs started 0.7 apart over a step's phase (16, 16 and 12 runs), thrown
+  at the wall at 14.9, 22 and 29.9 a tic, and five with 4 to spare (a probe of radius 6 in its place); `trayNoTrap`
+  (stood over the tray's middle in T, then out: feet -23.33, walked out on T's floor; it failed on main's 106:
+  -26.67, stuck); `doorStaysOpen300`, `doorStaysOpen2000` and `doorStaysOpenToTheEnd` (5955 tics after USE, the turn
+  and the hall's company between; the tests never had to open it).
+- **MAP22 MODE 19**: 22 pictures (17 as before, then after a real USE at tic 1180: the niche from the bed, the door
+  from U and the same view in T 2000 tics after USE, the bath through its doorway from U and in T), INDEX.txt; the
+  move's pairs by `tools/onside_compare.py` 4.442%, 5.989%, 1.807% (as before); the door's pair 19.8%, the bath's
+  8.6% (below).
+- **MAP22's own modes** (this package; main's for those without counts, the same): 1 106/0, 2 14/0, 4 (9 lines), 5
+  (20), 8 34/0, 9 34/0, 11 24/0, 12 1/0, 13 (27 lines, 8 pictures), 14 19/0, 15 6/0, 16 7/0, 17 (17, 6), 40 10/0; the
+  picture modes 3 (147), 6 (9), 7 (80), 10 (70) as main's.
+- **`tools/puzzle22.py`** in the build: 10 door actions, 1,269,329 states, 0 stuck, nothing lost (unchanged).
+- **The lab**: SIDE2 1 67/0, 2 1/0, 3 254/0, 4 1/0; SIDE 1..6 67/0, 1/0, 25/0, 1/0, 11/0, 8/0; BLANK 1 21/0; SIDEE 1
+  51/0, 2 1/0. No script error in any run.
+- **mapcheck MAP22**: 29 problems as before (18 WALL, 11 SLOT, the VOID thing 20900 in T), none in room 106.
+- **portalcheck MAP22**: the same 36 lines as main's.
+- **pkgdiff against main's package**: ajar.pk3 7822 entries identical, 564 differ (maps/MAP22.wad, zscript/onside.zs,
+  zscript/side22test.zs, 561 AJSV pictures, renumbered as T changed), 29 new (AJSV0575..0603); ajar-classic.pk3 172 of
+  172 identical.
+
+**What does not work / left**: the pair "the door long after USE, U and T" differs by 19.8% and the bath's pair by
+8.6%: the views are the copy's turn of the U view, but T is stretched (K 1.2), so the wallpaper's stripes and the
+perspective differ; the door is open and the bath alike in both (looked at). In T the sphere's lower half is hidden
+by the tray's near rim from the standing view (it lies in the tray).
+
+**Not played by Vadim.**
+
+**The last round (2026-12-21, the session's; `wt.sh pack` at f3e020f, main fc32834 merged in: side-entry-frame's
+SIDEE and far-side-out's MAP19).** Against the worker's full build of 4d37b6b the packed package differs only in what
+main brought (MAP19.wad, the lodge's files, mapinfo, sndinfo, ajar.zs, enemies.zs, map19.zs, pass.zs, onside.zs,
+onsidetest3.zs): MAP22.wad and every AJSV picture are the same bytes. Against main's package only MAP22.wad, the
+AJSV pictures, onside.zs and side22test.zs differ; ajar-classic.pk3 395 of 395 identical. On the packed package,
+`+vid_preferbackend 2`: MAP22 MODE 18 347 checks, 0 failed; MODE 1 106 checks, 0 failed (both with `TIMEOUT=1500`: at
+the default 170 s the runs are cut on a loaded machine, MODE 18 waits 12200 tics). The session's look (the niche
+from the bed, the tray in T, the bath through its doorway in T): as the worker says. Merged with that.
+**Not played by Vadim.**
+
+## You are the far side: dropped (2026-12-21, on Vadim's word; Claude on Fable)
+
+The surprise of 2026-12-12 ("6. You are the far side") was built twice and is dropped; nothing of it is owed.
+- MAP19's prologue (built 2026-12-20): played by him 2026-12-21, "If it's the whole Idea I would rather say it's quite
+  weak". Taken out of MAP19 the same day (task far-side-out, merged; its code is in history at `f85bbf9`).
+- MAP18's "porter's round" (designed and modelled 2026-12-21, "MAP18: the porter's round", above; built the same day
+  in the worktree of the task ride18, all checks passed): played by him from the worktree, "No, I don't like it", then
+  "I guess let's remove that idea completely". The task was given up (`wt.sh rm ajar ride18`): nothing merged, the
+  branch with the build, `tools/round18.py`, `src/zscript/round18*.zs` and the model `tools/puzzle18ride.py` is
+  deleted and not kept. He did not say what he disliked; Claude's reading, not his: being carried by someone else's
+  hand is not this game's pleasure, which is carrying the door oneself.
+- Not to be proposed again in another map or form without his asking.
 
 ## The build keeps what did not change (task build-cache, 2026-12-21; a worker on Opus for Claude on Fable)
 

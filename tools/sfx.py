@@ -37,7 +37,6 @@ make_all() gives build.py:
     sounds/ajwind.wav, sounds/ajhum.wav        MAP25's wind AFTER and its machine's hum (AMBIENT): loops, made from
                                                noise and sines alone
     sounds/ajshut.wav                          MAP24's camera's shutter (CAMERA: ajar/shutter)
-    sounds/ajknock.wav, ajstamp.wav MAP19's prologue (LODGE: ajar/knock, ajar/stamp)
     sndinfo.txt     ajar/take -> ajtake, ajar/take1..n -> ajtake1..n, ajar/set1..n -> ajset1..n, and the above
     ajsounds.txt    one line a sound, kind|logical name|its name|pitch: first
                     the game's two (kind gametake, gameset), then the
@@ -713,27 +712,6 @@ CAMERA = [
 ]
 
 
-# --- MAP19's prologue, the visitors' waiting room (lodge19.zs; PLAN.md, "You are the far side") -----------------------
-def lodge_knock():
-    """Knuckles on a wooden door, twice: a book set down, sped up, its first 90 ms, the second a little softer."""
-    k = cut(hit(speed(rpg("bookPlace2"), 1.5)), 0, 0.09)
-    return mix((k, 0.0), (k, 0.19, -2))
-
-
-def lodge_stamp():
-    """A rubber stamp brought down on a desk: a book set down, slowed, and the desk's low thud under it."""
-    book = cut(hit(speed(rpg("bookPlace1"), 0.75)), 0, 0.25)
-    thud = decay([math.sin(2 * math.pi * 95 * i / OUT) for i in range(S(0.18))], 0.12)
-    return mix((book, 0.0), (thud, 0.0, -6))
-
-
-LODGE = [
-    # logical name    lump       the recipe
-    ("ajar/knock",    "ajknock",  lodge_knock),
-    ("ajar/stamp",    "ajstamp",  lodge_stamp),
-]
-
-
 AMBIENT = [
     # logical name   lump       the recipe       loudness     what plays it
     ("ajar/wind",    "ajwind",   wind_after,     WIND_LOUD,   "MAP25 AFTER under the open sky (after.zs AjarSkyWind)"),
@@ -784,9 +762,6 @@ def make_all():
         for logical, lump, recipe in CAMERA:
             out[f"sounds/{lump}.wav"] = wav(finish(recipe()))
             snd.append(f"{logical}\t{lump}\t\t// MAP24: {first_line(recipe)}")
-        for logical, lump, recipe in LODGE:
-            out[f"sounds/{lump}.wav"] = wav(finish(recipe()))
-            snd.append(f"{logical}\t{lump}\t\t// MAP19's prologue: {first_line(recipe)}")
         for logical, lump, recipe, loud, who in AMBIENT:
             x = _level(recipe(), loud)
             assert seam_ok(x), logical
