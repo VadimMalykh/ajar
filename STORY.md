@@ -143,8 +143,8 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
 12. **The player comes from NOW** and tries to mend it, and every mend is a cause: the green door that
     started the study of doors, the depot door that made the experiment reach AFTER (and what followed him
     through rig 2 that night: "Monsters THEN, the rule", below), the experiment he runs himself, the town's
-    lines he hangs in MAP29 that stay eighty years, the gate he takes down on the eve and
-    hangs again (MAP27, to build; "The gate", below). Nobody tells it; it is shown.
+    lines he hangs in MAP29 that stay eighty years, the gate he finds hanging AFTER and
+    hangs himself on the eve (MAP27, to build; "The gate", below). Nobody tells it; it is shown.
 13. **The end (MAP30).** He wins back the street by taking three rusted lines down at their own times, and
     opening the hall lets Doom back in for good. In the cell he takes RED down (or dies there and is
     rescued) and comes to in the capsule; through the glass he watches his earlier self take RED and go out.
@@ -214,34 +214,37 @@ Decided with Vadim on 2026-12-21 (`PLAN.md`, "MAP27: the gate is how Doom comes 
    eve; ten years on the Earth is Doom's; what lives there comes back through the machine's door to the 15th
    (point 9); the leak, and the site (point 10); the door found on the site; the study; the gate. The door is
    Doom's make. How it came onto the site is not said.
-6. **The player's hand (MAP27; shown, never told).**
+6. **The player's hand (MAP27; shown, never told).** As changed on the evening of 2026-12-21, Vadim's pick
+   ("A"; `PLAN.md`, "MAP27: the gate as a loop of his own hand", at the end):
    - He starts AFTER, on Doom's Earth, as MAP25 and MAP26 left him. In the hall the gate stands whole and
-     old, rusted to its frames.
-   - By the ten-year door he comes to the eve. There the gate hangs too, new.
-   - He takes its leaves down. AFTER changes at once: the Institute, forty years on, lit and whole. He has
-     prevented it.
-   - That AFTER is a dead end: the way on goes only through what Doom broke. He hangs the gate again. Now he
-     is the cause, and he knows it.
-7. **Who hung the gate that he finds hanging on the eve is not said**: found hanging, as the forty-year door
-   was ("This door was found hanging. / Nobody has hung it yet." is the game's own line for it). Not the
-   Institute's next test: then the Institute would be the first cause and he only the second.
-8. **The saved AFTER is small**: one room and what is seen from it, not a third state of the whole house. One
-   plate there may close the circle, such as "EXPERIMENT 1. NO RESULT.": with no Doom on the Earth of AFTER,
-   nothing came back on the 15th. The words are the build's to settle.
-9. **What the level does not follow.** Strictly a saved AFTER means no leak on the 15th, so no site, no study
-   and no door to take down. The level does not follow that back: "cause runs one way, then to now, at once",
-   so what he does on the eve changes what is later and nothing earlier, and the study and the leaves stay
-   while he stands in the saved AFTER, as he and his door stay in MAP24's first history. Unsaid on purpose.
-10. **The saved AFTER must not answer where the found doors come from** (next section). It is a world with no
-    leak, close to Vadim's reading there, so it shows no forty-year door and no green door, and says nothing
-    of them.
+     old, rusted into its frames, and what lives AFTER comes out of it. It cannot be taken down. The game's
+     own line for it is said there: "This door was found hanging. / Nobody has hung it yet."
+   - By the ten-year door he goes to the eve, to take it down before it rusts. On the eve the row is empty:
+     the three leaves stand as finds, never hung. The house is lit and quiet.
+   - The way on exists only in the house Doom broke. He hangs the leaves himself, and at the third Doom
+     comes through into the quiet house before his eyes.
+   - He went to prevent it, and there was nothing to prevent until he did it.
+7. **Nobody hung the gate before him.** The gate he finds AFTER is the one he hangs: found hanging, as the
+   forty-year door was. Not the Institute's test and no one else's hand: the Institute found the leaves,
+   tried one and stood them by.
+8. **Effect before cause is the loop, and the level shows it so**: AFTER is Doom's and the gate hangs there
+   while the row on the eve is still empty. That is the found door's rule, not "cause runs one way, then to
+   now, at once": what is found hanging is owed, and he pays it.
+9. **A saved AFTER is not in the level.** It was, in the first decision of the same day: the gate found
+   hanging on the eve too, taken down (AFTER the Institute, one room, a dead end), hung again. Vadim: "it
+   won't look like a loop. It just looks like someone hang it before and I basically didn't change anything".
+   It may come back as an extra, the gate taken down after he hung it. Then: strictly a saved AFTER has no
+   leak, no site, no study and no door, and the level does not follow that back; and it shows no forty-year
+   door and no green door and says nothing of where the found doors come from (next section).
+10. What the eve's house becomes once Doom is through, and what of it the way on needs, is the level's design
+    (`PLAN.md`, "Owed", MAP27).
 11. It is MAP30's end in small: there, "opening the hall lets Doom back in for good" (point 13).
 
 How Vadim put it, 2026-12-21: "So I moved to AFTER to see if I can prevent that leak. Then I moved to THE EVE
-and actually caused that leak, which then get to THEN with experiment 15th THEN (map25)". His order was the
-other way round (a peaceful AFTER first, then the gate hung); it was turned because AFTER is already Doom's in
-MAP25 and MAP26, and because the study and Doom's AFTER are both effects of the same gate: a level cannot show
-the one there and the other not.
+and actually caused that leak, which then get to THEN with experiment 15th THEN (map25)". His first order (a
+peaceful AFTER, then the gate hung) is not kept: AFTER is already Doom's in MAP25 and MAP26, and the study and
+Doom's AFTER are both effects of the same gate. Its sense is kept: he goes to the eve to prevent it, and
+causes it.
 
 ## Where the two found doors come from: open, on purpose
 
@@ -271,8 +274,8 @@ one BEFORE and leaves the other in the depot) is shown and stays.
 - MAP24 "Left Hanging": the endurance wing, NOW, THEN (the 14th) and BEFORE. The green door; door No. 1.
 - MAP25 "Open Door Policy": NOW, THEN (the 15th) and AFTER. He runs Experiment 1.
 - MAP26 "Any Door Will Do": AFTER, space only.
-- MAP27 "Vacant Possession": AFTER and the eve, by a ten-year door. The gate to Doom's own world: taken down,
-  and hung again (to build; "The gate").
+- MAP27 "Vacant Possession": AFTER and the eve, by a ten-year door. The gate to Doom's own world: found hanging
+  AFTER, hung by him on the eve (to build; "The gate").
 - MAP28 "Return to Depot": through the machine to the held 15th, by rig 2 (the bench machine, set to 36
   hours back) to the night of the 13th; the door left in the depot, and he stranded there.
 - MAP29 "Second Fix": THEN, the night of the 13th and the 14th (NOW's square only through door 4, after the
