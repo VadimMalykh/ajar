@@ -827,7 +827,24 @@ secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": a
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
 - **How Doom comes to Earth AFTER, told** (Vadim, 2026-12-20: "in map27 we have special door to the doom own
   world. So obviously this is how monsters get to the earth AFTER, right? But this part of story is not clear by
-  now."). **Decided with Vadim on 2026-12-21**: `STORY.md`, "The gate", and "MAP27: the gate is how Doom comes
+  now."). **WHERE IT STANDS (2026-12-21, late; read this first).** Vadim played the rough loop and it did not read
+  ("it doesn't quite read as that gate was the source for doom world frankly"). **His new shape is agreed and proved
+  in the model, and nothing of it is built**: "Doom's part follows its door". He starts AFTER inside Doom's one
+  closed area (the museum's way with the study, held by id's door 166), where one leaf hangs in a new frame S on the
+  eve as the Institute's test; outside it the house AFTER is still and in the Institute's look; the first time a
+  leaf hangs on the eve in any frame outside S, Doom is out for good, door 166 is burst, and AFTER is Doom's
+  everywhere (the blue card then in id's closet in the hall); the pocket and the whole gate are the secret alone.
+  All of it, with his words, the model's figures (variant OUTANY, ok=1, the way out 8 door moves), the area's
+  survey and the build list in order: branch `map27-gate`'s `PLAN.md`, the last section, "MAP27: Doom's part
+  follows its door" (not in main's). That branch also holds a playable package of the LOOP's rough version with
+  the rusted brown tech leaves, the Chasm's dwellers as the gate's company, the blue card seen in the pocket and
+  the mastermind's bones where she fell (commit 49846af1, modes 1, 2, 29 pass): superseded by the new shape, kept
+  as the base. **Next step:** the rough build of the new shape in task `map27-gate` (a worker on Opus), then his
+  play. **Waits for his word:** nothing blocks the build; open with him are whether the photograph shows the site
+  occupied (Claude's reading) or clean, whether the first leaf must be the one that moves (on the model's shortest
+  way a second leaf from platform 31 lets Doom out), and the HUD that shows no keys (a task of its own, offered,
+  not started). `STORY.md`, "The gate", points 6 to 9 still tell the loop: rewritten after his play of the new
+  shape. What follows here is the history of the loop version. **Decided with Vadim on 2026-12-21**: `STORY.md`, "The gate", and "MAP27: the gate is how Doom comes
   to Earth AFTER", at the end. **Changed the same evening to a loop of his own hand** (his pick: "Yes, I like
   it, let's go with A"), and the hold ("don't start building yet") lifted ("Start the plan"): "MAP27: the gate
   as a loop of his own hand", at the end. **The rough version is built in the worktree of task `map27-gate`
