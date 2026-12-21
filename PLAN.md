@@ -69019,3 +69019,54 @@ package is the worker's full build of 759aa85 entry for entry (`tools/pkgdiff.py
 ajar-classic.pk3 172 of 172), so its checks above are the round's. The session's look at the pictures (v00, v01, v07,
 v09, v13, v14: the room from its door, the niche from below, T after the drop, the tray, the span's end, the hall with
 106's door open): the room, the hole and the niche agree upright and turned; nothing missing. Merged with that.
+
+## The lobby on its side: the design agreed, and the lab (task side-lobby-lab, 2026-12-21; a worker on Opus for Claude on Fable)
+
+**His words.** Vadim, after his play of MAP22's room 106 on 2026-12-21: "In general this room is too small so as a
+first introduction of the feature it might be ok, but doesn't make a lot of sense. Maybe we make side version of
+something bigger, for example this one? [his picture: the hotel's lobby THEN of MAP22] and make it part of puzzle
+somehow?" The session put a design to him ("A: the turned lobby is the way up to the gallery; after the turn the baron
+comes out on the gallery and key 1 falls up there"); his answer: "yes, go with A". Of 106 he also said: "Room behind
+side frame is visibly different" (a door shut in U stood open in T): **U and T must never be seen to differ.**
+
+**The design, as decided (the session's).** The place is MAP02's lobby and gallery (`tools/map_hinges2.py:132-149`;
+MAP22's lobby THEN is `ajarmap.excerpt` of it at + (-6400, 12288), lit by `peaceful`). In MAP02's coordinates: the lobby
+x 0..512, y 0..448, floor 0, ceiling 336; north of it, no wall, the gallery x 0..512, y 448..576, floor 112, a rail
+along y 448 with a gap at x 224..288, the key rack under the rail at x 48..208, the desk x 48..208, y 408..448.
+1. **Frame A lies in the carpet** of the north-south runner before the reception: x 224..288, 153.6 long, its north end
+   28 from the face under the gallery (y 266.4..420). Bare, the frames' trim, as 106's.
+2. **The turn**: the back wall is north; the turned lobby T has the gallery's back wall (y 576, U z 112..336) as its
+   floor, and the face under the gallery (y 448, U z 0..112) as a **ledge** 106.7 over that floor and 134.4 deep, with
+   the desk a block on it and the key rack pictured on its top. Through A he comes out of T's wall (the checkered floor)
+   standing on the ledge, the sill 23.3 over it, the rail's gap straight ahead. The rail in T is a body lying flat at
+   the ledge's edge (seen as a rail; if it is drawn, it holds him). He steps off the ledge (down 106.7, unharmed) onto
+   T's floor. From T's floor the ledge cannot be climbed again; from the ledge he can go back through A as in 106 (set
+   at A's south rim in U).
+3. **Frame B, a new kind**: a bare frame **standing upright in U**, in the gallery's back wall, x 96..160, z 112..240;
+   seen from the lobby's floor over the key board; nothing leads up to it. In T the same frame **lies in T's floor** at
+   the ledge's foot (x 96..160, 153.6 long from the ledge's face). Dropping through it in T he comes out of it in U
+   standing on the gallery, on his feet, moving out of the wall, facing south over the rail; walking into it on the
+   gallery he is set at its rim in T's floor (the rim away from the ledge), by the same rule as A's way back. The move
+   is A's with U and T in each other's places; view, speed and eye kept as A keeps them. What is seen through B from U
+   and through B's hole in T's floor is the place beyond, as A's pit and the copy behind T's frame are for A.
+4. **The way down** from the gallery: the gap in the rail (down 112), as MAP02 has it.
+5. **No dead end**: from T's floor B is the only way out; nothing else of T is passable.
+6. **What stands and lies in the room is seen in the turned room.** (a) The room's fixed things (lamps, candelabras,
+   the candle, the clock, the sofa, the desk) are bodies in T, never flat pictures. (b) Every monster, alive or dead,
+   inside U (lobby and gallery) is seen in T at its turned place as a picture twin (drawn on its wall as the lab's
+   imp is), following its place, pose and death each tic; a twin is not solid, cannot be shot, hurts nobody. A monster
+   of U has no way into T and cannot see or hurt him there. (c) Pick-ups inside U (also one dropped after the map
+   began) have a twin in T that can be taken where it can be touched; taken in either, gone from both (106's
+   SyncShelf, made general). (d) Not in the copies seen through the frames: there the room is seen as built.
+7. T, the pits and the copies off the automap and `nofakecontrast` as MAP22's room 106 has them. Through T's openings
+   enough is built that nothing reads as missing from where he can stand in T.
+8. **In play (the lab)**: the lobby with one imp alive on its floor, one imp's body, and a stimpack on the gallery 24
+   from the back wall. The tests add a baron on the gallery and a key dropped where he dies.
+
+**Decided for MAP22 after the lab (not this task's):** after the turn the baron with key 1 stands on the gallery (today
+in the lobby at MAP02 (360, 300), `map_dayreturn.py` `bearer`); key 1 is no longer given to the player at his death
+(`AjarKeyBearer`, `src/zscript/map22.zs:99-154`) but drops where he dies and lies on the gallery; the baron's bones in
+MAP02, MAP10 and MAP30 (`map_hinges2.py:256`, a prop at (360, 300)) move up onto the gallery with him;
+`tools/puzzle22.py` (hotelK) and MAP22's MODE 1 walk follow; room 106 stays as the introduction.
+
+**The lab** (being built: places, numbers, checks follow when it is).
