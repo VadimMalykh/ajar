@@ -608,7 +608,14 @@ def n_brass_plate():
     return im, 0
 
 
-def n_site_photo():
+def n_site_photo2():
+    """The second photograph of the site, by the first: Doom II's Entryway as it begins (MAP01's start room, its steps
+    in a wedge up to the green corridor between two pillars, two zombiemen on them), the engine's own view of MAP25 in
+    his own time (assets/photo/site25b.png: from (-72, 740), north; cropped, exposed longer, 504 x 376)."""
+    return n_site_photo("site25b.png", 2528, (0.08, 0.6, 0.32))
+
+
+def n_site_photo(source="site25.png", seed=2527, plate=(0.75, 0.2, 0.05)):
     """The photograph beside the frame S: the corridor the gate's door was found in, in Doom's hands. The engine's own
     view (assets/photo/site25.png: MAP25 in his own time, (-96, -500), north, Vadim's picture 8's spot, cropped and
     reduced to 504 x 376) as an old print (gfx_photo.photograph; its plate sees red, so that what stands in the
@@ -616,7 +623,7 @@ def n_site_photo():
     25): 72 x 61 on the wall."""
     import os
     import gfx_photo as Ph
-    pr = Ph.photograph(os.path.join(Ph.ROOT, "assets", "photo", "site25.png"), (256, 192), 2527, (0.75, 0.2, 0.05))
+    pr = Ph.photograph(os.path.join(Ph.ROOT, "assets", "photo", source), (256, 192), seed, plate)
     im = spr(292, 248)
     im.rect(4, 4, 292, 248, SHADOW)
     im.rect(0, 0, 288, 244, WOOD_D)
@@ -753,7 +760,7 @@ def art():
     """ART and, after it, the store's things of the idea chosen (eve27.store(): AJAR_STORE27, eve27.STORE; none for
     idea 0, so that its package is main's file for file)."""
     import eve27
-    out = ART + STORE_ART.get(eve27.store(), []) + [("sitephoto", n_site_photo)]     # (the photograph beside the frame S: last)
+    out = ART + STORE_ART.get(eve27.store(), []) + [("sitephoto", n_site_photo), ("sitephoto2", n_site_photo2)]     # (the photographs of the site: last)
     assert len(out) <= 26 * len(SPRS), len(out)
     return out
 
