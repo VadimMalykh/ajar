@@ -1898,7 +1898,11 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   hole in a pocket beside the stair at the north wall, the hall joined to Underhalls' start by its green corridor.
   **The lab's way back, built 2026-12-21** ("The side lab: the way back by the same frame", at the end): he climbs out
   at the hole's south rim facing the door; a niche over the bed's head with a stimpack, out of reach upright, on the
-  floor in T. **Waits for his word:** his play of it (`MAP=SIDE2 ./run.sh`); then MAP22's room 106 THEN is built.
+  floor in T. **Played by him on 2026-12-21: "I played lab and all is working well"**. **MAP22's room 106 THEN built
+  2026-12-21** ("MAP22: the room on its side, as built", at the end): the lab's lying frame and its way back in
+  the hotel THEN, the niche's thing a soulsphere. **Waits for his word:** his play of MAP22's room; what the thing in
+  the niche is (a soulsphere until he says). Then the lying frame for Doom's rooms in the lab, then Entryway as
+  MAP26's start.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Built 2026-12-20** ("You are the far side: MAP19's prologue, as built", at the end), on his "let's build as you
   picked and I'll see"; played by him 2026-12-21 and found weak as built (MAP19, below: waits for his word). Designed the same day: "You are the far side: the design, as put to Vadim", at the
@@ -68749,7 +68753,7 @@ the hole's jambs whole.
 the bed's head. Drop in from the south end; in T the stimpack lies in its tray to the east; walk back into the frame
 in the wall: he is set at the hole's south rim, facing the door.
 
-**Not played by Vadim.**
+**Played by Vadim on 2026-12-21: "I played lab and all is working well".**
 
 **The last round (2026-12-21, the session's; `wt.sh pack` at 6a2259a, main 4046ff4 merged in: notes alone).** The
 packed package is the worker's full build of 8fa74b3 entry for entry (`tools/pkgdiff.py`: ajar.pk3 7791 of 7791
@@ -68764,7 +68768,7 @@ enemies.zs, pass.zs, ajarmap.py and others). Main f85bbf9 merged in, `wt.sh pack
 models proved again). Against the worker's build the package differs in 8 entries and has 19 more, none of them the
 lab's (maps/SIDE2.wad, the AJSD pictures and onside.zs identical). All thirteen checks again on the packed package,
 `+vid_preferbackend 2`, no script error: SIDE2 1 67/0, 2 1/0, 3 254/0, 4 1/0; SIDE 1..6 67/0, 1/0, 25/0, 1/0, 11/0,
-8/0; BLANK 1 21/0; SIDEE 1 51/0, 2 1/0. Merged with that. **Not played by Vadim.**
+8/0; BLANK 1 21/0; SIDEE 1 51/0, 2 1/0. Merged with that. **Played by Vadim on 2026-12-21** (above).
 
 ## MAP27: the gate is how Doom comes to Earth AFTER: found hanging, taken down, hung again (decided with Vadim, 2026-12-21; nothing built)
 
@@ -68910,3 +68914,108 @@ with: both ways round; far sides level with the hall at its height; the aim into
 opposite (it must burst harmlessly, also inside R); the hold long enough for lever, FD, H and X on foot.
 
 **Waits for his word: yes or no to the design; nothing is built.**
+
+8/0; BLANK 1 21/0; SIDEE 1 51/0, 2 1/0. Merged with that. **Played by Vadim on 2026-12-21: "I played lab and all is working well".**
+
+## MAP22: the room on its side, as built (task side-room-22, 2026-12-21; a worker on Opus for Claude on Fable)
+
+On his word after his play of the lab ("I played lab and all is working well, please continue"): the design of "The
+room on its side in MAP22: the design put to him" built, with the lab's way back ("The side lab: the way back by the
+same frame") as it is.
+
+**The places.** `tools/side22.py`, called last of all in `tools/map_dayreturn.py` (so nothing of the level made before
+it moves: every sector, line, thing and number of MAP22 is where it was).
+- **Room 106 THEN** (MAP22 x -7648..-7392, y 12176..12432): `map_hinges2.guest` called into MAP22's map where the
+  excerpt had left 106's door a shut face (the face's line property taken off, asserted to be that face): 256 square,
+  no windows, its bath on the west behind its door, lit as the excerpt's rooms THEN (MAP02's 130 + 40). Its door
+  (line id 330, Door_Raise as every guest room's) opens to USE; **blockmonsters** on the door's two lines, so the
+  turn's company of the hall (and anything else) cannot cross the doorway. The lab's bedside table (24) and lamp
+  (to 44) as bodies beside the bed's head; the niche (wood, sill 60, top 104, 40 wide, 32 deep) in the back wall over
+  the bed's head; the lying frame in the carpet on the line from the door: the hole 64 by 153.6, its far end 28 from
+  the back wall, its jambs the frames' trim down to -64, a visual floor portal (tag 6990) onto the pit.
+- **The local frame.** 106 lies south of its hall, SIDE2's room north of its: the room is SIDE2's turned half about
+  the vertical (and, in the furniture, mirrored: the bed is on the east, which nothing of the move cares about). So
+  every number of the move is SIDE2's in a local frame, (x, y) -> (cx2 - x, cy2 - y), cx2 -7376, cy2 12736, angles
+  + 180 (AjarSideTurn `user_yaw` 180): the hole local x 104..168, y 378.4..532, the back wall at local y 560.
+- **T and the pit** (onside.turned, the lab's code; their pictures AJSV0000..0574, `onside.names`, a prefix of their
+  own so that SIDE2's AJSD numbers stay as they are): T x -8000..-7200, y 16083..16506 (U's floor its wall at y
+  16256, the back wall its floor at z 0, the door wall its ceiling), the pit y 17106..17538, their 3D floors'
+  control sectors and the portal's two anchors at x 6400.., y 8000..9064: all THEN (y under 18232), on nothing of
+  the map, east and north of everything. **Hidden from the automap** (the choice): every line of T, the pit, the
+  controls and the anchors dontdraw, every sector hidden (then.zs keeps lines and sectors hidden at the first tic so).
+  The copies are made of the room as built (its door open, as SIDE2's), the hall before it from the dining room to
+  104's wall (105's door shut across it), and the dining room's corner.
+- **The niche's thing: a soulsphere** (the session's pick until he says): `side22.NICHE_THING` (1 a soulsphere, 0 the
+  lab's stimpack); onside.zs `AjarSideShelfSoul` / `AjarSideShelfSoulT` (Soulsphere, -COUNTITEM, radius 8). Out of
+  reach upright **by depth**: it stands 16 into a niche 32 deep, so his box, at most against the back wall, never
+  meets its own, from the floor, the pillow (24), the table (24) or the lamp's top (44), pressing into the wall or
+  not; the niche is too short to stand in. Seen whole from the door (look/v00). In T it lies in the niche's tray at
+  his feet, drawn rolled with its middle where the turned sphere's is (WorldOffset); the thing itself hangs with its
+  top 4 over T's floor, since GZDoom never touches a pick-up wholly under the toucher's feet. Taken in either, it is
+  gone from both (SyncShelf, the lab's).
+- **Nothing placed in it after the turn**: no monster; the doorway blocks monsters, so the hall's ambush (and
+  anything else) stays in the hall; T and the pit are reached by no monster (no way in but the frame).
+
+**Shared code** (SIDE2, SIDE, SIDEE unchanged: maps/SIDE2.wad and every AJSD picture identical, their checks as
+before). `src/zscript/onside.zs`: AjarSideTurn `L`, `L2`, `LV`, `LA` (the local frame; the identity at `user_yaw` 0),
+`user_shelfkind`, `user_shelft*`; AjarSide.FrameIn, FrameBack, Frames, SpanSetup and SpanPose work in the local frame
+and bring the result back; Sync skips a box with no frame in T's floor (`user_f2` 0); PlaceShelf by kind; AjarSide on
+MAP22 (mapinfo: "AjarSide22Test", "AjarSide" after MAP22's handlers). `tools/onside.py`: `names(prefix)`, a counter
+per prefix. `tools/puzzle22.py`: room106T off hotelT.
+
+**Engine facts found.** (1) MAP22 has fake contrast (the lab's maps are `evenlighting`): a wall of U turned into T's
+floor, or U's floor into T's wall, changes its light; T came out 22% darker than U at the move back (onside_compare:
+13.5% of the picture differed, the lab's 1%). Mended without touching the rest of MAP22: `nofakecontrast` on every
+side of the room's own sectors and of T and the pit (the hall keeps its own); the move back then 1.8%, the drops 4.4%
+and 6.0% (the lab's 7.9..13.2%). Left: the hall's walls, seen through the door from T, differ a little. (2) A pick-up
+lying wholly below the player's feet is never touched (above). (3) ZScript names are case-insensitive: a field `inT`
+clashes with the method `InT`.
+
+**The model** (`tools/puzzle22.py`, in the build): 10 door actions, 1,269,329 states (main's 1,212,387: +56,942, the
+states with him in the room), 0 stuck, nothing lost.
+
+**The checks** (one full build of 759aa85 into the task's scratch, `+vid_preferbackend 2`, no script error):
+- **MAP22 MODE 18** (new, `src/zscript/side22test.zs`): 301 checks, 0 failed. The door shut at first, open 70 tics
+  after USE; walked in through it, nothing turns, no jump; the thing out of reach from the floor by the back wall, the
+  pillow, the table, the lamp's top and pressing into the wall; into the hole walking, running, eyes level, 20 up, 20
+  and 90 down, at a slant of 30, stepped in from the side twice (P exact, the view and speed turned, landed unharmed
+  in T, not stuck, once); the rim holds; across the 64 walking and running carried over (a fact), along the 153 runs
+  in; the way back, the lab's eight cases (P's inverse exact, the span to the rim facing the door, keys held move him
+  not, standing, turning, walking on); the round trip twice; out by the door into the hall; the thing walked to in T
+  and taken (health 50 -> 150), then gone upright; the clocked door carried down and back and out (eight USEs in U and
+  eight in T take nothing from his hands); the turn while he stands in T (nobody comes) and while he is in the span
+  (the span ends at the rim); an imp and a zombieman woken in the hall with the door held open for 350 tics: none in
+  the room, T or the pit.
+- **MAP22 MODE 19** (new): 17 pictures, `<scratch>/look/` with INDEX.txt; the move's pairs (tools/onside_compare.py):
+  in, eyes down 4.4%, in, eyes level 6.0%, back 1.8% (the lab's 7.9..13.2% and 1.0..1.2%; what differs is the trim's
+  lines in the recess).
+- **MAP22's own modes as on main** (main's package and this one, the same counts, each Done 0 failed): 1 106/0 (step
+  335, out by the way out), 2 14/0, 4, 5, 8 34/0, 9 34/0, 11 24/0, 12 1/0, 13, 14 19/0, 15 6/0, 16 7/0, 17 views 5,
+  40 10/0; the picture modes 3, 6, 7, 10 the same counts.
+- **The lab**: SIDE2 1 67/0, 2 1/0, 3 254/0, 4 1/0; SIDE 1..6 67/0, 1/0, 25/0, 1/0, 11/0, 8/0; BLANK 1 21/0; SIDEE 1
+  51/0, 2 1/0.
+- **mapcheck MAP22**: 29 problems against main's 28, the one more `VOID thing 20900` (the move's marker, standing in T,
+  which mapcheck does not see: SIDE2's has the same); no new SLOT; the doorway 64 wide.
+- **portalcheck MAP22**: the same 36 lines as main's (nothing of T, the pit or the copies near a portal).
+- **pkgdiff against main's package**: ajar.pk3 7806 entries identical, 4 differ (maps/MAP22.wad, mapinfo.txt,
+  zscript.zs, zscript/onside.zs), 576 new (AJSV0000..0574, zscript/side22test.zs); ajar-classic.pk3 172 of 172
+  identical. In MAP22.wad one line and one side of main's gone (the excerpt's shut face of 106's door), nothing else
+  of main's changed; 577 sectors, 1336 lines, 1 thing more.
+
+**To judge in play:** the room's light (its walls lit evenly, the hall's not); the soulsphere in the niche (his word:
+which thing); the tray in T; T's ceiling panels show thin seams of the baked pictures (as the lab's do); that the
+hotel's company stays outside 106's open door after the turn.
+
+**How to play:** MAP22 (the task's worktree: `run.sh` there; after the merge, main's). From the start (THEN) into the
+hotel by its doorway on the square (line 1), through the lobby and the long hall west: 106 is the last door on its
+south side before the dining room. Or in the console `warp -7520 12510`, face south, USE. Drop into the frame in the
+carpet; in T the soulsphere lies in its tray in the floor by the bed's head; walk back into the frame standing in the
+wall: he is set at the hole's rim, facing the door.
+
+**Not played by Vadim.**
+
+**The last round (2026-12-21, the session's; `wt.sh pack` at c9bddaa, main c3cd2ee merged in: notes alone).** The packed
+package is the worker's full build of 759aa85 entry for entry (`tools/pkgdiff.py`: ajar.pk3 8386 of 8386 identical,
+ajar-classic.pk3 172 of 172), so its checks above are the round's. The session's look at the pictures (v00, v01, v07,
+v09, v13, v14: the room from its door, the niche from below, T after the drop, the tray, the span's end, the hall with
+106's door open): the room, the hole and the niche agree upright and turned; nothing missing. Merged with that.
