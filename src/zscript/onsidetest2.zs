@@ -11,10 +11,15 @@
 //   3  the lying frame (PLAN.md, "The side lab: the lying frame, in and back"): through the usual door nothing turns; into
 //      the hole from its south end and its west side, walking, running, at 30 degrees, eyes level, 20 up, 20 and 90
 //      down (eye, view and speed carried by P out of the standing frame in T's wall; lands unharmed, not stuck); the
-//      rim; runs across and along it (facts); back into the standing frame walking, running, running at a slant (what
-//      then happens, in numbers); BLUE's way to hall 2 afterwards
+//      rim; runs across and along it (facts); the way back (PLAN.md, "The side lab: the way back by the same frame"):
+//      into the standing frame walking and running, eyes level, 20 up, 20 down, at a slant of 20: P's inverse that tic
+//      exact, then the span (S6) sets him south of the hole facing the door, his keys held through it; 70 tics later
+//      still there, not stuck; turning on the spot; the round trip twice running (north from the rim he drops in
+//      again); walking on south he leaves by the door; the niche's stimpack out of reach in U (from the bed's head),
+//      not taken by the drops into T, walked to and taken in T, then gone in U; BLUE's way to hall 2 afterwards
 //   4  its pictures (tools/smoke_SIDE2_4.cfg): U with the frame in its floor, at the rim, the pairs at the move in and
-//      back (tools/onside_compare.py), T just out of the frame four ways, into the standing frame, U after coming up
+//      back (tools/onside_compare.py), T just out of the frame four ways, into the standing frame, U after coming up,
+//      the span (start, middle, end), from the south rim turned round to the hole, up at the niche in U, the tray in T
 // Hall A: the room door x 96..160 at y 288 (its mouth line 150), the room x 0..256, y 304..560; BLUE in the back frame
 // 102 (x 16..80); T at x 2048, y 0. Hall R: y -1400..-1272; the rolled copies' openings at x 704..812 (plain) and
 // 1024..1153.6 (stretched).
@@ -124,6 +129,12 @@ class OnSide2Test : EventHandler
 	{
 		Free(mo);
 		s.rollLeft = 0;
+		if (s.spanLeft > 0)
+		{
+			s.spanLeft = 0;
+			mo.bNoGravity = s.spanGravity;
+			mo.player.cheats &= ~CF_TOTALLYFROZEN;
+		}
 		mo.SetOrigin(at, false);
 		mo.angle = a; mo.pitch = p; mo.roll = 0;
 		mo.vel = (0, 0, 0);
@@ -522,13 +533,16 @@ class OnSide2Test : EventHandler
 				Keys();
 				Check(name .. "Once", s.frameIns == insWas + 1 && s.frameBacks == fbWas && landTic > 0, String.Format("ins %d (were %d), backs %d (were %d), landed %d; ", s.frameIns, insWas, s.frameBacks, fbWas, landTic) .. Where(mo));
 				Check(name .. "Unrolled", abs(mo.roll) < 0.01, String.Format("roll %.2f", mo.roll));
+				Check(name .. "StimpackLeft", s.shelfT != null, "the niche's stimpack in T, after the drop");
 				Info(name .. " landed at " .. Where(mo));
 			}
 		}
-		if (At()) { mo.angle = 0; mo.pitch = 0; Keys(WALKKEY); landAt = mo.pos; }
-		if (Seg(12) && tt == 11)
+		// not stuck: a short step west, his speed then taken (east lies the niche's tray, west BLUE's hole)
+		if (At()) { mo.angle = 180; mo.pitch = 0; Keys(WALKKEY); landAt = mo.pos; }
+		if (Seg(8) && tt == 7)
 		{
 			Keys();
+			mo.vel.xy = (0, 0);
 			Check(name .. "NotStuck", (mo.pos.xy - landAt.xy).Length() > 8, "from " .. V3(landAt) .. " to " .. Where(mo));
 		}
 	}
@@ -552,56 +566,233 @@ class OnSide2Test : EventHandler
 				Info(String.Format("%s (a fact): %s; lowest feet %.2f; ", name, s.frameIns != insWas ? "dropped into the frame and was moved into T" :
 					minZ < -0.01 ? "dipped but was carried over" : "carried over without dropping", minZ) .. Where(mo));
 				Check(name .. "NoHarm", mo.health == 100, Where(mo));
+				// (a fact: a run that drops in at a slant keeps its sideways speed in T and may carry him onto the
+				// niche's tray; the stimpack is put back for the checks after)
+				Info(String.Format("%s: the niche's stimpack %s; ", name, s.shelfT ? "left" : "taken") .. Where(mo));
+				if (!s.shelfT) s.PlaceShelf(t);
 			}
 		}
 	}
-	void BackIn(PlayerPawn mo, string name, double x, double a, int key)
+	// the way back (S6): from T's floor (x as in U, 60 out from the wall) into the standing frame at angle a, eyes p, the
+	// key held through the span; P's inverse exact on its tic; the span's end south of the hole, facing the door; then
+	// 70 tics standing there, and a step west (not stuck, not dropped)
+	double RIM_Y() { return t.user_fy1 - AjarSide.SPAN_RIM; }
+	bool spanSeen, spanEnded, spanXY;
+	int spansWas, insAt;
+	string spanSaid;
+	// the checks of the move's tic and the span's; true on the tic after the span's end
+	bool WatchBack(PlayerPawn mo, string name)
 	{
-		if (At())
+		if (!seen && s.frameBacks == fbWas + 1)
 		{
-			Put(mo, TP(x, 60, 0), a);
-			fbWas = s.frameBacks; insWas = s.frameIns; seen = false; maxEyeU = -1e9;
-			Keys(key);
-			caseTic = tic;
+			seen = true;
+			Vector3 want = t.FrameU(s.preEye);
+			Info(String.Format("%s: back %d tics after the start; before (T): eye ", name, tic - caseTic) .. Eye3(s.preEye, s.preAngle, s.prePitch, s.preRoll)
+				.. " speed " .. V3(s.preVel) .. "; after (U): eye " .. Eye3(s.postEye, s.postAngle, s.postPitch, s.postRoll) .. " speed " .. V3(s.postVel));
+			Check(name .. "Once", s.frameBackTic == level.maptime - 1 && s.spans == spansWas + 1, String.Format("the move %d tics ago, spans %d (were %d)", level.maptime - s.frameBackTic, s.spans, spansWas));
+			Check(name .. "InTheHole", t.InFrameU(mo.pos.xy), Where(mo));
+			Check(name .. "EyeKept", (s.postEye - want).Length() < 0.01, "eye " .. V3(s.postEye) .. ", P's inverse of it " .. V3(want));
+			Vector3 fu = AjarSide.SFwd(s.preAngle, s.prePitch), uu = AjarSide.SUp(s.preAngle, s.prePitch, s.preRoll);
+			Vector3 ft = AjarSide.SFwd(s.postAngle, s.postPitch), ut = AjarSide.SUp(s.postAngle, s.postPitch, s.postRoll);
+			double ef = (ft - t.TurnD(fu)).Length(), eu = (ut - t.TurnD(uu)).Length();
+			Check(name .. "ViewTurned", ef < 0.001 && eu < 0.001, String.Format("forward off by %.4f, up by %.4f", ef, eu));
+			Check(name .. "SpeedTurned", (s.postVel - t.TurnV(s.preVel)).Length() < 0.01 && s.postVel.z > 0, "before " .. V3(s.preVel) .. ", after " .. V3(s.postVel));
+			spanXY = true; spanSaid = "";
+			insAt = s.frameIns;
+			return false;
 		}
-		if (Seg(220))
+		if (seen && !spanEnded)
 		{
-			if (!seen && s.frameBacks == fbWas + 1)
+			// (this handler runs before AjarSide's in a tic: he is where the span put him last tic (spanPos), moved by the
+			// engine's tic, in which the test's keys were held)
+			if (s.spanLeft < AjarSide.SPAN_TICS && (s.spanLeft > 0 || s.spanEndTic == level.maptime - 1)
+				&& (mo.pos.xy - s.spanPos.xy).Length() > 0.01 && spanXY)
 			{
-				seen = true;
-				Keys();
-				Vector3 want = t.FrameU(s.preEye);
-				Info(String.Format("%s: back %d tics after the start; before (T): eye ", name, tic - caseTic) .. Eye3(s.preEye, s.preAngle, s.prePitch, s.preRoll)
-					.. " speed " .. V3(s.preVel) .. "; after (U): eye " .. Eye3(s.postEye, s.postAngle, s.postPitch, s.postRoll) .. " speed " .. V3(s.postVel));
-				Check(name .. "InTheHole", t.InFrameU(mo.pos.xy) && mo.pos.z > mo.floorz - 0.01, Where(mo));
-				Check(name .. "EyeKept", (s.postEye - want).Length() < 0.01, "eye " .. V3(s.postEye) .. ", P's inverse of it " .. V3(want));
-				Vector3 fu = AjarSide.SFwd(s.preAngle, s.prePitch), uu = AjarSide.SUp(s.preAngle, s.prePitch, s.preRoll);
-				Vector3 ft = AjarSide.SFwd(s.postAngle, s.postPitch), ut = AjarSide.SUp(s.postAngle, s.postPitch, s.postRoll);
-				double ef = (ft - t.TurnD(fu)).Length(), eu = (ut - t.TurnD(uu)).Length();
-				Check(name .. "ViewTurned", ef < 0.001 && eu < 0.001, String.Format("forward off by %.4f, up by %.4f", ef, eu));
-				Check(name .. "SpeedTurned", (s.postVel - t.TurnV(s.preVel)).Length() < 0.01 && s.postVel.z > 0, "before " .. V3(s.preVel) .. ", after " .. V3(s.postVel));
+				spanXY = false;
+				spanSaid = String.Format("at span tic %d: ", AjarSide.SPAN_TICS - s.spanLeft) .. V3(mo.pos) .. " where it set " .. V3(s.spanPos);
 			}
-			if (seen && t.InU(mo.pos)) maxEyeU = max(maxEyeU, mo.player.viewz);
-			if (tt == 219)
+			if (s.spanLeft == 0 && s.spanEndTic == level.maptime - 1)
 			{
+				spanEnded = true;
 				Keys();
-				string at = t.InU(mo.pos) ? (t.InFrameU(mo.pos.xy) && mo.pos.z < -0.01 ? "in U's hole" : "on U's floor") : "in T";
-				Info(String.Format("%s (what happens): passes of the frame %d (back %d, in again %d); his eye at most %.2f over U's floor while in U (feet %.2f); he ends %s; ",
-					name, s.frameBacks - fbWas + s.frameIns - insWas, s.frameBacks - fbWas, s.frameIns - insWas, maxEyeU, maxEyeU - 41, at) .. Where(mo));
-				Check(name .. "Back", s.frameBacks >= fbWas + 1, Where(mo));
+				double wx = clamp(s.preEye.x - t.user_dx, t.user_fx1 + 16, t.user_fx2 - 16);
+				Check(name .. "KeysDidNotMoveHim", spanXY, spanSaid);
+				Check(name .. "NoMoveInDuringSpan", s.frameIns == insAt, String.Format("ins %d (were %d)", s.frameIns, insAt));
+				Check(name .. "AtTheSouthRim", abs(mo.pos.x - wx) < 0.01 && abs(mo.pos.y - RIM_Y()) < 0.01 && abs(mo.pos.z) < 0.01 && t.InU(mo.pos),
+					String.Format("%d tics after the move; want (%.2f,%.2f,0): ", level.maptime - s.frameBackTic, wx, RIM_Y()) .. Where(mo));
+				Check(name .. "FacingTheDoor", abs(Actor.DeltaAngle(mo.angle, AjarSide.SPAN_FACE)) < 0.01 && abs(mo.pitch) < 0.01 && abs(mo.roll) < 0.01
+					&& abs(mo.player.viewz - mo.ViewHeight) < 0.01, String.Format("viewz %.2f; ", mo.player.viewz) .. Where(mo));
 				Check(name .. "NoHarm", mo.health == 100, Where(mo));
-				Check(name .. "NotInACopy", t.InU(mo.pos) || t.InT(mo.pos) || InTFrame(mo), Where(mo));
+				Check(name .. "Unfrozen", !(mo.player.cheats & CF_TOTALLYFROZEN) && mo.bNoGravity == mo.Default.bNoGravity, String.Format("cheats %x", mo.player.cheats));
+				return true;
 			}
 		}
-		if (At()) { landAt = mo.pos; mo.angle = 0; mo.pitch = 0; Keys(WALKKEY); }
+		return false;
+	}
+	void StartBack(PlayerPawn mo)
+	{
+		fbWas = s.frameBacks; insWas = s.frameIns; spansWas = s.spans; seen = false; spanEnded = false;
+		caseTic = tic;
+	}
+	// 70 tics standing (keys off), then (turn > 0) turning on the spot that many degrees a tic for 72 tics, then a step
+	// west: not stuck, not dropped
+	void Stand(PlayerPawn mo, string name, double turn = 0)
+	{
+		if (At()) { landAt = mo.pos; Keys(); insWas = s.frameIns; fbWas = s.frameBacks; }
+		if (Seg(70) && tt == 69)
+			Check(name .. "StillThere", (mo.pos - landAt).Length() < 0.01 && s.frameIns == insWas && s.frameBacks == fbWas && mo.health == 100,
+				"70 tics later: " .. Where(mo));
+		if (turn > 0)
+		{
+			if (Seg(72))
+			{
+				mo.angle += turn;
+				if (tt == 71)
+					Check(name .. "TurnedOnTheSpot", (mo.pos - landAt).Length() < 0.01 && s.frameIns == insWas,
+						String.Format("turned %.0f: ", 72 * turn) .. Where(mo));
+			}
+		}
+		if (At()) { mo.angle = 180; mo.pitch = 0; Keys(WALKKEY); }
 		if (Seg(20) && tt == 19)
 		{
 			Keys();
-			Check(name .. "NotStuck", (mo.pos - landAt).Length() > 8, "from " .. V3(landAt) .. " to " .. Where(mo));
+			Check(name .. "NotStuck", (mo.pos - landAt).Length() > 8 && abs(mo.pos.z) < 0.01 && s.frameIns == insWas,
+				"walked west from " .. V3(landAt) .. " to " .. Where(mo));
 		}
+	}
+	void BackSpan(PlayerPawn mo, string name, double x, double a, int key, double pitch = 0, double turn = 0)
+	{
+		if (At())
+		{
+			Put(mo, TP(x, 60, 0), a, pitch);
+			StartBack(mo);
+			Keys(key);
+		}
+		if (Seg(150))
+		{
+			WatchBack(mo, name);
+			if (tt == 149) Check(name .. "Done", spanEnded, Where(mo));
+		}
+		Stand(mo, name, turn);
+	}
+	// from the south rim, turned round and walking north: he drops into the hole and is moved into T (by the move in,
+	// once); then turned to the standing frame and walked into it: back at the rim
+	void RoundTrip(PlayerPawn mo, string name)
+	{
+		if (At())
+		{
+			mo.angle = 90; mo.pitch = 0;
+			insWas = s.frameIns; fbWas = s.frameBacks; seen = false; landTic = 0;
+			Keys(WALKKEY);
+			caseTic = tic;
+		}
+		if (Seg(120))
+		{
+			if (!seen && s.frameIns == insWas + 1)
+			{
+				seen = true;
+				Keys();
+				Check(name .. "DroppedIn", InTFrame(mo) && s.frameBacks == fbWas, String.Format("%d tics after leaving the rim: ", tic - caseTic) .. Where(mo));
+			}
+			if (seen && !landTic && mo.pos.z <= mo.floorz + 0.01 && mo.vel.z == 0) landTic = level.maptime;
+			if (tt == 119)
+				Check(name .. "InT", seen && landTic > 0 && t.InT(mo.pos) && mo.health == 100 && s.frameIns == insWas + 1, Where(mo));
+		}
+		if (At())
+		{
+			// turned to the frame (T's south wall), its x kept
+			mo.angle = 270; mo.pitch = 0;
+			StartBack(mo);
+			Keys(WALKKEY);
+		}
+		if (Seg(150))
+		{
+			WatchBack(mo, name .. "Back");
+			if (tt == 149) Check(name .. "BackDone", spanEnded, Where(mo));
+		}
+	}
+	// from the rim where the span left him, walking on south (steered to the door's middle) out into hall A
+	Vector2 wayPt[5];
+	int wpAt;
+	double lowest;
+	void WalkOut(PlayerPawn mo)
+	{
+		if (At())
+		{
+			wayPt[0] = (128, 320); wayPt[1] = (128, 230); wpAt = 0;
+			insWas = s.frameIns; lowest = 0;
+			Keys(WALKKEY);
+		}
+		if (Seg(220))
+		{
+			DoorOpen();
+			lowest = min(lowest, mo.pos.z);
+			if (wpAt < 2)
+			{
+				Vector2 d = wayPt[wpAt] - mo.pos.xy;
+				if (d.Length() < 10) { wpAt++; if (wpAt < 2) d = wayPt[wpAt] - mo.pos.xy; }
+				if (wpAt < 2) mo.angle = VectorAngle(d.x, d.y);
+				else { Keys(); mo.vel.xy = (0, 0); }
+			}
+			if (tt == 219)
+			{
+				Keys();
+				Check("walkOutByTheDoor", wpAt == 2 && mo.pos.y < 288 && mo.pos.y > 160 && s.frameIns == insWas && lowest > -0.01 && mo.health == 100,
+					String.Format("waypoints %d of 2, lowest feet %.2f: ", wpAt, lowest) .. Where(mo));
+			}
+		}
+	}
+	// the niche's stimpack: out of reach in U (under it on the bed's head, the highest he stands there, 70 tics, health
+	// 50); in T, left by the drops (FrameIn), walked to and taken (health 50); then gone in U
+	void ShelfU(PlayerPawn mo)
+	{
+		if (At())
+		{
+			s.PlaceShelf(t);
+			Put(mo, (t.user_shelfx, 530, 24), 90);         // on the bed's pillow (y 512..536, 24 high)
+			mo.FindFloorCeiling();                          // (SetOrigin takes the floor under his middle only)
+			mo.A_SetHealth(50);
+		}
+		if (Seg(70) && tt == 69)
+		{
+			Check("shelfOutOfReachInU", s.shelfU && s.shelfT && mo.health == 50 && abs(mo.pos.z - 24) < 0.01,
+				String.Format("the stimpack at %s, he under it: ", s.shelfU ? V3(s.shelfU.pos) : "gone") .. Where(mo));
+			// the lamp's top (44, x 174..186, y 518..530): the highest he stands near it, at its corner toward the niche
+			Put(mo, (201.5, 544, 44), 90);
+			mo.FindFloorCeiling();
+			mo.A_SetHealth(50);
+		}
+		if (Seg(70) && tt == 69)
+		{
+			Check("shelfOutOfReachFromTheLamp", s.shelfU && s.shelfT && mo.health == 50 && abs(mo.pos.z - 44) < 0.01,
+				String.Format("the stimpack at %s: ", s.shelfU ? V3(s.shelfU.pos) : "gone") .. Where(mo));
+			mo.A_SetHealth(100);
+		}
+	}
+	void ShelfT(PlayerPawn mo)
+	{
+		if (At())
+		{
+			Check("shelfLeftByTheDrops", s.shelfT && s.shelfU, String.Format("ins %d, backs %d", s.frameIns, s.frameBacks));
+			if (!s.shelfT) s.PlaceShelf(t);
+			Info("the stimpack in U " .. V3(s.shelfU.pos) .. ", in T " .. V3(s.shelfT.pos));
+			// (T is 134.4 deep, U's 112 high: the stimpack lies 28 from T's north wall; walked over from the west)
+			Put(mo, (s.shelfT.pos.x - 70, s.shelfT.pos.y, 0), 0);
+			mo.A_SetHealth(50);
+			Keys(WALKKEY);
+		}
+		if (Seg(14) && tt == 13)
+		{
+			Keys();
+			mo.vel.xy = (0, 0);
+			Check("shelfTakenInT", !s.shelfT && mo.health > 50, Where(mo));
+		}
+		if (At()) Check("shelfThenGoneInU", !s.shelfU, s.shelfU ? "still there " .. V3(s.shelfU.pos) : "gone");
+		if (At()) mo.A_SetHealth(100);
 	}
 	void Mode3(PlayerPawn mo)
 	{
+		ShelfU(mo);
 		DoorWalk(mo);
 		double ys = t.user_fy1;
 		FrameIn(mo, "southWalk", (136, ys - 40, 0), 90, 0, WALKKEY);
@@ -620,9 +811,19 @@ class OnSide2Test : EventHandler
 		Across(mo, "runAcrossThe64", (60, 470, 0), 0, 25);
 		Across(mo, "runAt30", (60, 333, 0), 60, 30);
 		Across(mo, "runAlongThe153", (136, ys - 60, 0), 90, 40);
-		BackIn(mo, "backWalk", 136, 270, WALKKEY);
-		BackIn(mo, "backRun", 136, 270, RUNKEY);
-		BackIn(mo, "backRunSlant20", 150, 250, RUNKEY);
+		BackSpan(mo, "backWalk", 136, 270, WALKKEY);
+		BackSpan(mo, "backRun", 136, 270, RUNKEY);
+		BackSpan(mo, "backWalkEyesUp20", 136, 270, WALKKEY, -20);
+		BackSpan(mo, "backWalkEyesDown20", 136, 270, WALKKEY, 20);
+		BackSpan(mo, "backRunEyesUp20", 136, 270, RUNKEY, -20);
+		BackSpan(mo, "backRunEyesDown20", 136, 270, RUNKEY, 20);
+		BackSpan(mo, "backWalkSlant20", 150, 250, WALKKEY, 0, 5);
+		BackSpan(mo, "backRunSlant20", 150, 250, RUNKEY, 0, 5);
+		if (At()) Put(mo, (136, RIM_Y(), 0), 270);
+		RoundTrip(mo, "roundTrip1");
+		RoundTrip(mo, "roundTrip2");
+		WalkOut(mo);
+		ShelfT(mo);
 		Back(mo, "afterBlueWay", 90);
 		if (At()) Done("side2Frame");
 	}
@@ -669,8 +870,28 @@ class OnSide2Test : EventHandler
 		BackPair(mo, 17, "walking into the standing frame, eyes level", TP(136, t.FramePlaneT() + 0.01, 70), 270, 0);
 		BackPair(mo, 19, "into the standing frame, eyes down 30", TP(130, t.FramePlaneT() + 0.01, 90), 270, 30);
 		if (ViewAt(21)) { vn = 21; View(mo, "U after coming up: from the hole at his height, looking north", (136, 470, 8), 90, 0); }
-		if (ViewAt(22)) { vn = 22; View(mo, "U: the pit straight down from over the hole", (136, 467, 41), 90, 89); }
-		if (ViewAt(23)) Done("side2FramePictures");
+		if (ViewAt(22)) { vn = 22; View(mo, "U: the pit straight down from over the hole", (136, 455, 41), 90, 89); }
+		// the span (S6) after the move back walking in eyes level (BackPair 17): its first tic, its middle, its end
+		static const string spanSay[] = { "first tic", "middle", "end: standing south of the hole, facing the door" };
+		for (int k = 0; k < 3; k++) if (ViewAt(23 + k))
+		{
+			vn = 23 + k;
+			int at = k == 0 ? 1 : k == 1 ? AjarSide.SPAN_TICS / 2 : AjarSide.SPAN_TICS;
+			s.FrameBackView(t, TP(136, t.FramePlaneT() - 0.01, 64.33), (0, 0, 0), 270, 0, 0);
+			s.SpanSetup(t, s.rEye, s.rView.x, s.rView.y, s.rView.z, mo.ViewHeight);
+			Vector3 e, v;
+			[e, v] = s.SpanPose(at);
+			View(mo, String.Format("the span back, tic %d of %d (%s)", at, AjarSide.SPAN_TICS, spanSay[k]), e, v.x, v.y, v.z);
+		}
+		if (ViewAt(26)) { vn = 26; View(mo, "U: at the south rim, turned round to the hole (the back wall beyond)", (136, RIM_Y(), 41), 90, 15); }
+		if (ViewAt(27)) { vn = 27; View(mo, "U: up at the niche over the bed's head and its stimpack", (176, 440, 41), 66, -22); }
+		if (ViewAt(28))
+		{
+			vn = 28;
+			Vector3 st = s.shelfT ? s.shelfT.pos : (0, 0, 0);
+			View(mo, "T: the niche's stimpack at his feet, in its tray in the floor (from the west)", (st.x - 100, st.y, 41), 0, 28);
+		}
+		if (ViewAt(29)) Done("side2FramePictures");
 	}
 
 	override void WorldTick()

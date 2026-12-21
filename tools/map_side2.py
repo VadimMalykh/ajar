@@ -49,13 +49,15 @@ RP_X, RS_X = 704, 1024      # the rolled copies' west edges (U's floor)
 TURN_T = 20900              # AjarSideTurn
 # The lying frame (PLAN.md, "The side lab: the lying frame, in and back"): a bare frame lying in U's floor, the way in.
 # He drops into it and is moved by P (the quarter turn that undoes T's: U's -z is T's +y, x kept, its south end at the
-# sill) out of the same frame standing in T's wall (U's floor), and back by P's inverse. In U: the hole FF (x 104..168,
-# y 390.4..544: 64 by 153.6, its north end 16 from the wall: T's sill 13.3 up), its jambs down to FFLOOR. The upper
+# sill) out of the same frame standing in T's wall (U's floor), and back by P's inverse, after which the move back's span
+# sets him standing south of the hole, facing the door (onside.zs, S6; PLAN.md, "The side lab: the way back by the same
+# frame"). In U: the hole FF (x 104..168, y 378.4..532: 64 by 153.6, its north end 28 from the wall: T's sill 23.3 up, a
+# step), its jambs down to FFLOOR. The upper
 # FZM of them are U's own (16, as any frame's recess); at FZM is the move's plane; below it, down to FFLOOR, the jambs
 # are T's recess (FE, 48: 57.6 in T) seen through the frame, and FFLOOR is a visual floor portal (Sector_SetPortal
 # type 0) onto the pit: what lies beyond the frame, T as P has it (the room turned half about x: upside down under its
 # own floor), built on empty map DPIT away. Behind the standing frame in T: U as P has it, built into T's copy.
-FF = (104, 390.4, 168, 544)
+FF = (104, 378.4, 168, 532)
 FZM = -16                   # the move's plane in U (the eye passes it falling: he is moved into T)
 FE = 48                     # T's recess behind the frame's plane, in U's measure (57.6 in T)
 FFLOOR = FZM - FE           # the hole's floor in U: the portal's plane
@@ -64,6 +66,14 @@ DPIT = (0, 3000)            # the pit: built at its place under the hole moved b
 PIT_CONTROL = (3000, -3200)
 PIT_TAGS = 3800
 LID_T = 20903               # AjarSideLid
+# The niche high in the back wall over the bed's head (the side lab's "thing high on the back wall", PLAN.md, "The side
+# lab: the way back by the same frame"): its sill at 80, out of his reach in U; a stimpack stands on it (placed by
+# onside.zs, AjarSide.PlaceShelf, at SHELF in U and turned in T, where it lies in a tray in T's floor, clear of where
+# the drop lands). A niche, not a shelf standing out of the wall: a shelf with room under it is a 3D floor upright,
+# which onside.turned does not turn.
+NICHE = (216, 560, 248, 576)
+NICHE_Z = (80, 108)
+SHELF = (232, 563, 80)                  # (out of reach from the lamp's top, 44: the stimpack's radius 8)
 
 m = Map()
 
@@ -121,6 +131,13 @@ def hole_into(mm, floor, tag=0):
                 mm.line(a, b, lower="AJTRIM")
 
 
+def niche(mm):
+    """The niche in the back wall over the bed's head (NICHE, its sill NICHE_Z[0]): wood inside, the room's wall below and
+    above it."""
+    mm.sector(rect(*NICHE), floor=NICHE_Z[0], ceil=NICHE_Z[1], light=LIGHT, wall="AJWOOD", ftex="AJWOOD", ctex="AJWOOD",
+              side=mh2.ROOM.get("wall", "AJWALL"))
+
+
 def furnish(mm):
     """The lab's bedside table (24 by 24, 24 high, wood) and the lamp on it (12 by 12, up to 44: a shade lit from
     inside), beside the bed's head: room (168..192, 208..232). Bodies, so that they turn with the rest."""
@@ -158,6 +175,7 @@ def composite(shut=False, hole=None):
     hall_a(src)
     guest_into(src)
     furnish(src)
+    niche(src)
     if hole is not None:
         hole_into(src, hole)
     open_door(src)
@@ -187,6 +205,7 @@ def room_only():
 hall_a(m)
 at = guest_into(m)
 furnish(m)
+niche(m)
 hole_into(m, FFLOOR, PORTAL_TAG)
 ajarmap.recess(m, (FRAME_X, 560), (FRAME_X + 64, 560), (0, 1), 0, F2, far_id(BLUE))
 ajarmap.door(m, BLUE, FRAME_X + 32, 540, frame=F2)
@@ -240,7 +259,8 @@ m.thing(TX + 128, TOY + 64, TURN_T, user_oy=TOY, user_sx=96, user_nx=FRAME_X, us
         user_hx1=float(TX + FRAME_X), user_hx2=float(TX + FRAME_X + 64), user_hy2=float(TOY + ajarmap.DOOR_H * K),
         user_nowaya=1, user_fx1=float(FF[0]), user_fy1=float(FF[1]), user_fx2=float(FF[2]), user_fy2=float(FF[3]),
         user_fzm=float(FZM), user_fe=float(FE), user_fzs=float(FZS),
-        user_dpx=float(DPIT[0]), user_dpy=float(DPIT[1]))
+        user_dpx=float(DPIT[0]), user_dpy=float(DPIT[1]),
+        user_shelfx=float(SHELF[0]), user_shelfy=float(SHELF[1]), user_shelfz=float(SHELF[2]))
 llx, lly, _ = turn.p(LEAF[0] + LEAF[1] * 32, 560, ajarmap.DOOR_H / 2)
 m.thing(llx, lly, LID_T, user_z=1)
 

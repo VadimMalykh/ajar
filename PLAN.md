@@ -1879,7 +1879,11 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   great. And it can be map start, so then we go to other maps as they are": **Entryway's first hall with the lying
   frame as MAP26's start**, then MAP26 as it is (classic package only, as MAP26 is; the lying frame is to be carried
   over to the Doom-room path, `tools/onside_slope.py`, SIDEE: a lab step first; measured in task `side-doom-rooms`).
-  The order: MAP22 first, then MAP26. **Waits for his word:** his play of the lab's way back.
+  The order: MAP22 first, then MAP26. Entryway measured ("Doom's rooms for the room on its side", at the end): the
+  hole in a pocket beside the stair at the north wall, the hall joined to Underhalls' start by its green corridor.
+  **The lab's way back, built 2026-12-21** ("The side lab: the way back by the same frame", at the end): he climbs out
+  at the hole's south rim facing the door; a niche over the bed's head with a stimpack, out of reach upright, on the
+  floor in T. **Waits for his word:** his play of it (`MAP=SIDE2 ./run.sh`); then MAP22's room 106 THEN is built.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Built 2026-12-20** ("You are the far side: MAP19's prologue, as built", at the end), on his "let's build as you
   picked and I'll see"; his play of it is owed (MAP19, below). Designed the same day: "You are the far side: the design, as put to Vadim", at the
@@ -68308,6 +68312,8 @@ before. Cost: the package +1.0 MB (the baked pictures), the build as before.
 and falls back into it, and the move takes him out of T's frame again: walking, his eye at most 8.6 over U's floor;
 running, 56.9 (his feet 15.9 over it, over the rim, but with no way forward in the air); at a slant of 20, 15.9. Never
 out into U, never stuck, unhurt; each ends standing in T. To leave T: BLUE's way (to hall 2), as before.
+*Replaced (2026-12-20) by "The side lab: the way back by the same frame" (task side-way-back): he stands at the
+hole's south rim.*
 
 **What does not work / to judge in play.**
 - The pictures at the move in are not the lab's: 8..21% (aim 5% eyes down, 8% the others). The shapes agree; what
@@ -68461,7 +68467,7 @@ break, the end's fights); night rooms; MAP28's theatre rooms (locked), MAP21's c
 **Next, on his word:** the map; then the design of that place to him (the room upright, the frame, what he finds in
 the turned room, the way out) before anything is built.
 
-## The room on its side in MAP22: the design put to him (2026-12-20; Claude on Fable; not answered, nothing built)
+## The room on its side in MAP22: the design put to him (2026-12-20; Claude on Fable; agreed by him the same day, "His answers" below; MAP22 not built)
 
 **His word:** "Yes, let's do map22" (to the candidates above, the first: the hotel NOW, a guest room nailed up in
 MAP10). Then: "May we also build that in one of the Doom's room (map26)?" (a second place; a reader looks at MAP26's
@@ -68658,3 +68664,89 @@ I'll see"; the round is `tools/puzzle19pro.py`'s, move for move. For his play: `
 - Killed, the porter's words: "The porter is down. Another will come before long." (not in the design: without them
   the 30 s wait reads as a dead end).
 - The autosave is the engine's call; that a file was written is not checked headless.
+
+## The side lab: the way back by the same frame (task side-way-back, 2026-12-20; a worker on Opus for Claude on Fable)
+
+**The rule** (Vadim's, "The room on its side in MAP22"): whoever goes through a frame comes out standing in it; the way
+back is the same frame. SIDE2 only (`tools/map_side2.py`, `src/zscript/onside.zs` S6, `onsidetest2.zs` MODE 3, 4).
+
+**Places.** The hole x 104..168, y 378.4..532 (64 by 153.6 as before, its north end 28 from the back wall); T's sill
+(560 - 532) / 1.2 = 23.3, stepped up walking and running (every way-back case below). All that follows from the hole
+moved with it (T's recess, the pit, the copy behind T's frame, P's constants).
+
+**Why the way out is the south rim.** P puts the hole's **south** end at the sill (a P with the north end at the sill
+and x kept would be a mirror, not a turn). So under P's inverse his feet lie toward the south end: walking back into
+the frame eyes level, he comes up looking up with the top of his view to the north, his eye at y about 430, z -14.
+The plain sit-up (the view turned about x, no roll) ends facing south. A first version ended on a strip before the
+back wall facing north (the brief's); that cost a half turn in the span (a turn of 180 about the vertical, or a roll
+of 180 when his eyes were up in T) and was dropped by the session.
+
+**The span (S6).** On P's inverse's tic nothing changes (eye, view, speed exact; the pairs below). From the next tic,
+for 14 tics (half a second less a little; it reads as climbing out, 68 south and 55 up): his eye on a straight line to
+the standing eye south of the hole (x kept, clamped to 120..152, which the frame in T allows anyway; y 362.4, his middle
+16 south of the hole's edge; feet on the floor), eased (smoothstep); the line crosses U's floor 35 north of the south
+jamb. His view turned by the least rotation from where P's inverse left it to angle 270, pitch 0, roll 0 (axis and
+angle from the two views, in the space the engine draws; eased with the eye): eyes level in T that is the sit-up, a
+quarter turn about x. He is `CF_TOTALLYFROZEN` (keys, mouse), weightless, his speed 0 each tic, and no frame move, way A
+or hands fire. At the end he stands wholly on U's floor, gravity and keys back. `SPAN_TICS`, `SPAN_FACE`, `SPAN_RIM`.
+
+**BLUE stays.** Its frame is already x 16..80, 24 from the hole's x range; its leaf lies flat against the back wall at
+x 80..144 (the lid in T beside BLUE's hole, S3), and a frame and its leaf (128) do not fit west of the hole (80). In T
+the floor under the standing frame is solid (the lid).
+
+**The niche (for the shelf).** A shelf with room under it is a 3D floor upright, which `onside.turned` does not turn
+(every sector a box floor to ceiling); a niche is a box. NICHE x 216..248 over the bed's head (bed x 192..256), 16
+deep, sill 80, top 108, lined with wood; a stimpack on its sill at (232, 563, 80) (`AjarSideShelfStim`, radius 8). In U
+out of reach: from the floor, from the pillow (24) and from the lamp's top (44, the highest he stands near it;
+MODE 3's run at 30 ends there). Found:
+at x 200..232 with Doom's radius 20 he took it from the lamp (the table 24, the lamp 20 more: both steps), hence x
+216..248 and radius 8. In T the niche is a tray 13.3 deep in the floor, 96..129.6 out from the wall at x 2264..2296
+(T is 134.4 deep: U's 112 high), the stimpack lying in it (`AjarSideShelfStimT`, placed as SIDE's, roll 90), clear of
+where the drops land (x 2184..2200) and of the bed's body (24 out of T's south wall, from 20 up). Both `ALWAYSPICKUP`
+(taken at full health); taken in one, gone from the other (`SyncShelf`). The frames' copies show no things but BLUE's
+leaf: nothing of it to sync there. None of the drops into T takes it (all MODE 3's, also running and at a slant).
+
+**Engine facts.** AjarSide's WorldTick runs after the thinkers (what it sets is drawn) and after the test's handler
+(mapinfo order). A player set by script with his box overlapping a jamb, weightless and frozen, is not pushed.
+`SetOrigin` takes the floor under his middle only: a test that sets him on a body's edge calls `FindFloorCeiling`.
+
+**Checks** (one full `./build.sh` of 8fa74b3 into the task's scratch, `+vid_preferbackend 2`, no script error in any
+log): SIDE2 1 67/0, 2 1/0 (pairs 1.15..1.97%; walk and run tics 14.4..31.8%, as before), **3 254/0**, 4 1/0. MODE 3: the
+door turns nothing; into the hole from the south walking, running, eyes level, 20 up, 20 and 90 down, slant 30, from the
+west stepping in: as before, and none of the drops takes the stimpack; the way back walking and running, eyes level, 20
+up, 20 down, at a slant of 20 (eight cases): the move once, P's inverse exact (eye to 0.01, view to 0.001, speed), the
+keys held through the span did not move him, no move in during it, 15 tics after the move at (x, 362.4, 0) facing 270,
+pitch and roll 0, eye 41, unhurt, unfrozen; 70 tics later still there; turning 360 on the spot (slant cases); a step
+west, not dropped; the round trip twice running (turned round at the rim and walking north he drops in and comes out of
+T's frame; back at the rim); from the rim on south out of the door into hall A, feet never under 0; the stimpack out of
+reach from the pillow and the lamp's top, walked to in T and taken, then gone in U; BLUE's way to hall 2 after. MODE 4
+pairs (`onside_compare.py`): in 7.9, 7.9, 9.9, 13.2%; back 0.99 / 1.23% (last: in 8..21%, back 1.04 / 0.99%). SIDE 1
+67/0, 2 1/0, 3 25/0, 4 1/0, 5 11/0, 6 8/0, BLANK 1 21/0, SIDEE 1 51/0, 2 1/0 (as before). `tools/pkgdiff.py` against
+main's: ajar.pk3 differs by maps/SIDE2.wad, zscript/onside.zs, onsidetest2.zs and SIDE2's AJSD pictures (0101 on; 92
+new); ajar-classic.pk3 172 of 172 identical. **Pictures** (`look/` in the task's scratch, INDEX.txt): v23..25 the span
+(first tic, middle, end), v26 from the south rim turned round to the hole, v27 up at the niche over the bed's head, v28
+the stimpack in T's tray, v00 the room from the door. Looked at full size: no hall of mirrors, no missing wall, no sky,
+the hole's jambs whole.
+
+**To judge in play:** the span's 14 tics; the niche for a shelf; that he comes out facing the door, the hole behind him.
+
+**How to play:** `MAP=SIDE2 ./run.sh`; through hall A's door north into the room: the hole lies ahead, the niche over
+the bed's head. Drop in from the south end; in T the stimpack lies in its tray to the east; walk back into the frame
+in the wall: he is set at the hole's south rim, facing the door.
+
+**Not played by Vadim.**
+
+**The last round (2026-12-21, the session's; `wt.sh pack` at 6a2259a, main 4046ff4 merged in: notes alone).** The
+packed package is the worker's full build of 8fa74b3 entry for entry (`tools/pkgdiff.py`: ajar.pk3 7791 of 7791
+identical, ajar-classic.pk3 172 of 172), so its checks above are the round's. The session's look at the pictures
+(v24..v28: the span's middle and end, the room from the rim, the niche from below, the tray in T): the room, the hole
+and the niche agree upright and turned; nothing missing. The brief had asked for the north strip, facing the back
+wall: wrong, since P puts the hole's south end at the sill (his feet lie south); mended to the south rim before the
+merge. The hole stays 28 from the back wall (the sill 23.3), though the strip is no longer stood on.
+
+**The round again (2026-12-21): the turn brought `far-side-design`'s code** (MAP19's prologue: lodge19.zs, ajar.zs,
+enemies.zs, pass.zs, ajarmap.py and others). Main f85bbf9 merged in, `wt.sh pack` at 7067fe7 (a full build, the
+models proved again). Against the worker's build the package differs in 8 entries and has 19 more, none of them the
+lab's (maps/SIDE2.wad, the AJSD pictures and onside.zs identical). All thirteen checks again on the packed package,
+`+vid_preferbackend 2`, no script error: SIDE2 1 67/0, 2 1/0, 3 254/0, 4 1/0; SIDE 1..6 67/0, 1/0, 25/0, 1/0, 11/0,
+8/0; BLANK 1 21/0; SIDEE 1 51/0, 2 1/0. Merged with that. **Not played by Vadim.**
