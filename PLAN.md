@@ -69349,6 +69349,32 @@ The surprise of 2026-12-12 ("6. You are the far side") was built twice and is dr
   hand is not this game's pleasure, which is carrying the door oneself.
 - Not to be proposed again in another map or form without his asking.
 
+## Handover, 2026-12-21 afternoon (Claude on Fable; written on a warning that the desktop may be logged out)
+
+**Done and in main:** "you are the far side" is dropped on Vadim's word ("You are the far side: dropped", above):
+MAP19 without its prologue (merged, pushed), MAP18 untouched, the porter's round's task given up. Nothing owed.
+
+**The flow, fixes 1 and 2 (done):** `scripts/wt.sh` in `/data/src/doom/doomer`, commit 90e5351 on its `main` (NOT
+pushed: that repository is 6 ahead of origin, 5 of them from before): a notes edit during a pack no longer throws
+the build away; a task packed from main's present code merges ahead of a holder that is still building, once per
+turn ("The ready go first", CLAUDE.md rule 3). Test: `scripts/test-turns.sh`.
+
+**In flight: the build cache, fixes 3 and 4** (Vadim, 2026-12-21: "Yes go with fixes as recommended. We're too slow
+witout good reasons"). Task `build-cache`, worktree `.wt/ajar/build-cache`, a worker on Opus. Committed there, in
+order: b435a4b5 each step timed in the log; 6524ed46 the proofs keyed by what they depend on, several kept per
+level, the maps made once; b1224cdd `tools/buildcache.py` (maps, pictures, sounds, music, the classic package and
+the checks kept when their inputs did not change); aa961971 its notes ("The build keeps what did not change", in that
+branch's PLAN.md: the keys, the table of minutes, the switch, what SEED in `games/ajar.conf` needs); 612c9a5b main
+merged for its last round. When this was written its `wt.sh pack ajar build-cache` was running (containers of
+ajar-build:2), the worker's logs and `notes.md` in `/tmp/doomer-scratch/ajar/build-cache`.
+**Left to do there:** if the pack did not finish, pack again; on the package: `tools/pkgdiff.py` against main's
+(identical entry for entry, or every difference named), smoke MAP01, MAP16 and MAP19 MODE=1 with main's pass
+lines; the worker's proof to read before the merge: warm against cold the same bytes in the six cases (no change,
+one map, a shared tool, ZScript only, a picture, a door colour added and removed) with the minutes of each; then
+`wt.sh merge ajar build-cache` (packed and holding main: it need not wait for the turn), and SEED in
+`games/ajar.conf` as the branch's notes say (a change of the flow, committed in `/data/src/doom/doomer`).
+**Waits for Vadim's word:** nothing.
+
 ## The build keeps what did not change (task build-cache, 2026-12-21; a worker on Opus for Claude on Fable)
 
 Vadim, after a one-map revert cost three builds of 25 to 48 minutes: "We're too slow without good reasons". Each step
