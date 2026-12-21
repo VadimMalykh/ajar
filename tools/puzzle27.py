@@ -36,9 +36,9 @@ import sys
 import puzzle27v2 as V
 
 
-VARIANT = "BSR"   # (`python3 tools/puzzle27.py way LOOP` or `LOOPR`: v2's reading 20, the gate as a loop, 2026-12-21, not
-                  # built: LOOP loses 80 states, LOOPR holds; PLAN.md "MAP27: the gate as a loop, the rough version")
-for _v in ("LOOP", "LOOPR"):
+VARIANT = "LOOPE" # the gate as a loop, the rough version (2026-12-21, v2's reading 20; PLAN.md "MAP27: the gate as a loop,
+                  # the rough version"): `python3 tools/puzzle27.py way LOOP` (loses 80 states), `LOOPR`, `BSR` the others
+for _v in ("LOOP", "LOOPR", "LOOPS", "BSR"):
     if __name__ == "__main__" and _v in sys.argv:
         VARIANT = _v
 # VARIANT = "BSR" # the level as built since 2026-12-16: BS (stages (b) and (c), with the study: B, v2's readings 1 to
@@ -50,7 +50,8 @@ for _v in ("LOOP", "LOOPR"):
 
 def configure(no_kill=False):
     V.configure(SECRET_ROOM=None, TY_IN_SB=False, OWN_AT=None, OWN_FRAME=False, OWN_ANY=False, GATE_NARROW=False)
-    V.configure(FOUND_GATE=False, ROW_BOUND=False, BURST_KEEP=False, BLUE_AT=V.HL, FL0=None, ROW_LEAVES_ONLY=False)
+    V.configure(FOUND_GATE=False, ROW_BOUND=False, BURST_KEEP=False, BLUE_AT=V.HL, FL0=None, ROW_LEAVES_ONLY=False,
+                LEAF_NO_OLD=False, LEAF_STAND=False)
     V.configure(VARIANT=VARIANT, **V.VARIANTS[VARIANT])
     V.configure(NO_KILL=no_kill)
     V.EVE_PART.clear()
@@ -227,7 +228,7 @@ _V_DEFAULTS = {k: getattr(V, k) for k in ("H", "FAR_EVE_ONLY", "REVIVE", "TENANT
                                            "GATE_NARROW", "OWN_ANY", "OWN_X", "OWN_T", "OWN_STAND", "OWN_NARROW", "OWN_64",
                                            "OWN_EVE_HANG", "GATE_LETS_OWN", "G_NARROW", "FD_FOUND_WAY", "OWN_STAND_ONLY", "FD_PLACE",
                                            "ROW_LEAVES_ONLY", "OPEN174", "NO_SWAP4", "FLIP_MODE", "FLIP_FIRST", "LEAN",
-                                           "HUNG0", "FOUND_GATE", "ROW_BOUND", "BURST_KEEP", "BLUE_AT")}
+                                           "HUNG0", "FOUND_GATE", "ROW_BOUND", "BURST_KEEP", "BLUE_AT", "LEAF_NO_OLD", "LEAF_STAND")}
 
 
 def study_lines(name, way=True):

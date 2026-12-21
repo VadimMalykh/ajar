@@ -254,6 +254,10 @@ FOUND_GATE = False        # reading 20 (2026-12-21, the gate as a loop): AFTER t
 ROW_BOUND = False         # reading 20: a leaf hangs only in the row's frames, the row's frames take only leaves
 BURST_KEEP = False        # reading 20: PK is walled at both times until the tenant comes; from then burst for good at
                           # both times, whatever happens to the tenant or the leaves (no second tenant)
+LEAF_NO_OLD = False       # reading 20 (the coordinator's word, 2026-12-21): a leaf hung outside the row on the eve has no
+                          # old self AFTER: that frame is empty AFTER (no way through)
+LEAF_STAND = False        # reading 20 (for the coordinator's decision): each leaf's leaning place (W, ST, CP) a stand that
+                          # takes a leaf back on the eve (a leaf leant there is picked up again as at the start)
 BLUE_AT = HL              # reading 20: where the blue card lies AFTER (PK)
 SYMMETRY = True           # reading 12: D1 ~ D2, K1 ~ K2 ~ K3, and the leaves told apart by nothing (the gate: three
                           # leaves in the row)
@@ -439,6 +443,8 @@ def walks1(s):
             continue
         if FOUND_GATE and t == AFT and f in ROW:
             continue                    # (reading 20: the row AFTER is the found gate's, whatever hangs on the eve)
+        if LEAF_NO_OLD and t == AFT and d in LEAVES:
+            continue                    # (reading 20: a leaf's frame outside the row stands empty AFTER)
         a = frame_place(f)
         if CHASM_D and d in LEAVES:
             # reading 15: a leaf hung in a frame has an eve mouth and an AFTER mouth in GH
@@ -683,6 +689,10 @@ def moves1(s):
                         out.append((1, words + f" (the Flip onto {PLACES[sd]})", (pl, t, nh, q, ty, fd, sd, tn, flags)))
                 else:
                     out.append((1, words, (pl, t, nh, q, ty, fd, fl, tn, flags)))
+        if LEAF_STAND and hand in LEAVES and pl in [LEAN[x] for x in LEAVES] \
+                and not any(pos[x] == LEAF_LEAN + pl for x in LEAVES):
+            q = list(pos); q[hand] = LEAF_LEAN + pl
+            out.append((1, f"lean the leaf on its stand in {PLACES[pl]}", (pl, t, NONE, tuple(q), ty, fd, fl, tn, flags)))
         if hand == NONE:
             for d, p in LEAN.items():
                 if d in LEAVES:
@@ -927,6 +937,11 @@ VARIANTS["LOOP"] = dict(VARIANTS["BSR"], LEAN={X: CP, L: W, M: ST, R: CP}, HUNG0
 # it hangs only in the row. LOOPR, half of rule 2 (the row takes only leaves, a leaf hangs in any 128 frame, its far side
 # the gatehouse as today), loses nothing
 VARIANTS["LOOPR"] = dict(VARIANTS["LOOP"], ROW_BOUND=False, ROW_LEAVES_ONLY=True)
+# the level of the rough version (the coordinator's decision, 2026-12-21): LOOPR, and a leaf hung outside the row on the eve
+# leaves no old self AFTER (its frame stands empty AFTER)
+VARIANTS["LOOPE"] = dict(VARIANTS["LOOPR"], LEAF_NO_OLD=True)
+# ... it loses 78 states (39 without kills); for the decision: LOOP (leaves only in the row) and the leaves' stands
+VARIANTS["LOOPS"] = dict(VARIANTS["LOOP"], LEAF_STAND=True)
 
 
 def start():
