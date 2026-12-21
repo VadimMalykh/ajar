@@ -69286,6 +69286,12 @@ dropped him into A (A lay under the gap).
    before, on the checkered floor east of the runner; the gap stays at x 224..288. He comes out on the ledge before
    the flat rail and walks along it to the gap, or over the rail and off its edge. Down through the gap he lands on the
    runner; nothing on the gallery or at the gap lets him fall into A.
+3. (after the second stop) A run off the gap aslant into A is no fault: A is a hole in the floor, and who runs off the
+   gallery slantwise into it goes through it as by any other entry. In the engine only a run at about 50 degrees east
+   of south does (at 10..40 and 60 he lands on the lobby's floor, at 40 on A's west rim x 358, at 60 on its east rim x
+   405; walking at every angle, and straight off the gap walking and running, on the floor). It must not leave him
+   stuck: the keys let go (at once, or the run key held 3 s more), the sill push carries him onto the ledge, he comes
+   to rest there and walks back through A into U. The sill push (decision 1's means beyond the cap) is accepted.
 For MAP22 later (not built now): monsters must not spawn in or fall into A's hole (the lobby's ambush area,
 map_dayreturn.py:1008, covers it; blockmonsters round the hole).
 

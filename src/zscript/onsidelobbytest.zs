@@ -327,6 +327,50 @@ class OnSideLobbyTest : EventHandler
 		}
 	}
 
+	// a run off the gap aslant into A (the session's decision, 2026-12-21: A is a hole in the floor, who runs into it goes
+	// through it as by any other entry): a move into T; the run key let go at once (hold 0) or held `hold` tics more, he
+	// is carried from the sill onto the ledge and comes to rest there within 96 of T's wall; then he walks back through A
+	int holdAt;
+	void GapIntoA(PlayerPawn mo, string name, Vector3 start, double a, int hold)
+	{
+		if (At()) { Put(mo, start, a); insWas = s.frameIns; seen = false; landTic = 0; holdAt = 0; Keys(RUNKEY); }
+		if (Seg(400))
+		{
+			if (!seen && s.frameIns == insWas + 1)
+			{
+				seen = true;
+				holdAt = tic + hold;
+				Check(name .. "Moved", InStanding(tA, mo), Where(mo));
+			}
+			if (seen && tic >= holdAt && fwd) Keys();
+			if (seen && !fwd && !landTic && tic > holdAt + 1 && mo.pos.z <= mo.floorz + 0.01 && mo.vel.xy.Length() < 0.001)
+			{
+				landTic = tic;
+				Check(name .. "AtRestOnTheLedge", OnLedge(mo.pos) && mo.pos.y <= TOY + 96, String.Format("%d tics after the move, %d after the keys let go: ",
+					level.maptime - s.frameInTic, tic - holdAt) .. Where(mo));
+			}
+			if (tt == 399 && !landTic) Check(name .. "AtRestOnTheLedge", false, String.Format("moved %d; never at rest: ", seen) .. Where(mo));
+		}
+		// back through A: he faces T's wall and walks in
+		if (At())
+		{
+			Vector2 d = ((tA.user_fx1 + tA.user_fx2) / 2 - mo.pos.x, TOY - 40 - mo.pos.y);
+			mo.angle = VectorAngle(d.x, d.y); mo.pitch = 0;
+			fbWas = s.frameBacks; spanEnded = false;
+			Keys(WALKKEY);
+		}
+		if (Seg(220))
+		{
+			if (!spanEnded && s.frameBacks == fbWas + 1 && s.spanLeft == 0 && s.spanEndTic == level.maptime - 1)
+			{
+				spanEnded = true;
+				Keys();
+				Check(name .. "ThenBackThroughA", InU(mo.pos) && abs(mo.pos.z) < 0.01 && mo.health == 100, Where(mo));
+			}
+			if (tt == 219 && !spanEnded) Check(name .. "ThenBackThroughA", false, String.Format("backs %d (were %d): ", s.frameBacks, fbWas) .. Where(mo));
+		}
+	}
+
 	// --- a round: the lobby, A, the ledge, the gap, B, the gallery, the gap -----------------------------------------------
 	int stage, stageTic;
 	void Steer(PlayerPawn mo, Vector2 at, int key = WALKKEY)
@@ -547,7 +591,8 @@ class OnSideLobbyTest : EventHandler
 			Vector3 gs = (gx, gy, 112);
 			int gd = 10 + 10 * g;
 			string nr = String.Format("gapAslant%dRunNotIntoA", gd), nw = String.Format("gapAslant%dWalkNotIntoA", gd);
-			Walk(mo, nr, gs, ga, 60, RUNKEY, -1.0);
+			if (gd == 50) { GapIntoA(mo, "gapAslant50RunIntoA", gs, ga, 0); GapIntoA(mo, "gapAslant50RunIntoAHeld3s", gs, ga, 105); }
+			else Walk(mo, nr, gs, ga, 60, RUNKEY, -1.0);
 			Walk(mo, nw, gs, ga, 70, WALKKEY, -1.0);
 		}
 		// the whole round twice
