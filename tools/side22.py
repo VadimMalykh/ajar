@@ -342,9 +342,12 @@ LOBBY_CONTROL = (9600, 8000)                # the 3D floors' control sectors (ro
 LOBBY_ANCHORS = (9600, 10400)               # the floor portals' anchor lines (references at + the pits' moves)
 LOBBY_TAGS = 7000                           # sector tags 7000..8399 (106's are 6000..6990)
 LOBBY_DOORWAY = (224, -16, 288, 0)          # the lobby's doorway onto the square (doorway 1: its line portal at y -16)
-B_BOX = (64, 504, 192, 576)                 # before B's mouth on the gallery: no monster in it (blockmonsters round it):
-                                            # he comes out of B into it (B x 96..160, its recess behind y 576); the
-                                            # baron (48 wide) passes south of it, 56 between it and the rail
+B_BOX = (64, 448, 192, 576)                 # before B's mouth on the gallery: no monster in it (blockmonsters round it):
+                                            # he comes out of B into it (B x 96..160, its recess behind y 576) and
+                                            # slides on to the rail (out of B he lands at y 464.4, his speed kept:
+                                            # tests 2026-12-21), so it reaches the rail; west of it the gallery's
+                                            # x 0..64 is no monster's (the design had it to y 504, the baron passing
+                                            # south of it: he then stood where the player lands)
 A_MARGIN = 32                               # the lobby's company comes out no nearer A's hole than this (its box)
 
 
@@ -402,12 +405,14 @@ def lobby(m, dx, dy):
     for key in rail:
         m.lineprops[key]["blockmonsters"] = True
     # the box before B's mouth: the gallery cut round it (after the copies' source was taken: the copies are the room as
-    # built), its three open sides blocking monsters
+    # built), its open sides blocking monsters (its side along the rail is the rail's, blocking already)
     gi = [i for i, p in enumerate(m.polys) if _bbox(p) == (dx, lb.face, dx + 512, lb.wall)]
     assert len(gi) == 1 and m.sectors[gi[0]]["floor"] == ol.GZ, gi
     bb = lb.box(B_BOX)
     ol.carve(m, gi[0], [(bb, dict(floor=ol.GZ))])
     for a, b in (((bb[0], bb[3]), (bb[0], bb[1])), ((bb[0], bb[1]), (bb[2], bb[1])), ((bb[2], bb[1]), (bb[2], bb[3]))):
+        if a[1] == b[1] == lb.face:
+            continue                            # (a key of its own there would take the rail's props off that piece)
         m.line(a, b, blockmonsters=True)
     info.update(base=base, a_margin=A_MARGIN, b_box=bb)
     return info

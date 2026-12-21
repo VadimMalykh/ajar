@@ -22135,8 +22135,10 @@ times are joined, and what is now comes through. From that moment:
 - **key 1 is carried by what comes to the hotel** (its biggest: a baron in
   the lobby) **and key 2 by what comes to the theatre** (down by the stage,
   where MAP10 has key 1). A bearer shows its key over its head; killed, the
-  key is the player's at once ("It carried key 1."). Before the turn there
-  are no keys anywhere;
+  key is the player's at once ("It carried key 1."). (Since 2026-12-21 key 1's
+  baron stands on the gallery and key 1 drops where he dies, to be fetched
+  through the lobby's frames: "MAP22: the lobby on its side, as built".) Before
+  the turn there are no keys anywhere;
 - the music then changes from the quiet piece to the fight's.
 Taking the clocked door down again shuts the line and undoes nothing: then
 is no longer quiet, which is what the levels after this one are given.
@@ -22310,7 +22312,8 @@ stop in two waves, 3 and 30 seconds on. Taking the clocked door down undoes
 nothing.
 
 **Keys.** None before the turn. Key 1: the hotel lobby's baron (at
-HX + 360, 300); key 2: a baron in the theatre's orchestra pit (1104,
+HX + 360, 300; since 2026-12-21 on the gallery at HX + 336, 512, the key dropped where he dies: "MAP22: the lobby
+on its side, as built"); key 2: a baron in the theatre's orchestra pit (1104,
 -3960), where MAP10 has key 1. Both there on every difficulty. A bearer
 shows its key over its head (`AjarKeyBearer`); when it dies, or is gone,
 the key is in the player's inventory at once: "It carried key N."
@@ -27216,7 +27219,8 @@ answered by something the player does and not by a text, and no change to the ea
    changes in any early map. It answers question 14 there (bare, or the machine: neither). How the brass frame's
    mouth is shown dark, and whether the room is a level's own night room or one of no level, is MAP30's design.
 2. **The bones of MAP22's three key-keepers.** The answer is built: `tools/map_dayreturn.py` places key 1's baron in
-   the hotel's lobby THEN (`bearer("then", HX + 360, 300, BARON, 1)`), key 2's baron in the theatre's orchestra pit
+   the hotel's lobby THEN (`bearer("then", HX + 360, 300, BARON, 1)`; since 2026-12-21 on its gallery, (HX + 336,
+   512), and the bones with him: "MAP22: the lobby on its side, as built"), key 2's baron in the theatre's orchestra pit
    (`bearer("then", 1104, 520 + TY, BARON, 2)`) and key 4's mancubus in the museum's great hall (`MANCUBUS_AT =
    (-736, -280)`); keys 1 and 2 open the places where 3 and 4 are and 3 and 4 the way out, so whoever finishes MAP22
    has killed all three there, forty years ago. Seen: their old remains in MAP02's lobby, MAP03's orchestra pit and
@@ -39264,7 +39268,8 @@ door, key or monster moves; each map has one thing more (MAP10 three).
   solid, not shot, not counted. `args[0]`: 1 a baron, 2 a mancubus (a table, for more). With `ajar_autotest` it
   prints `AJARTEST info old bones of a <class> at (x,y)`.
 - **Where.** MAP02's lobby: a baron at (360, 300), the spot where MAP22's key 1 baron stands (MAP10's hotel is
-  MAP02 moved by HX). MAP03's orchestra pit: a baron at (1104, 600), 80 along the pit from MAP22's (1104, 520),
+  MAP02 moved by HX). (Since 2026-12-21 on the gallery at (336, 512), in MAP02, MAP10 and MAP30: "MAP22: the lobby on
+  its side, as built".) MAP03's orchestra pit: a baron at (1104, 600), 80 along the pit from MAP22's (1104, 520),
   because in MAP10 key 1 lies exactly there. MAP06's great hall: a mancubus at (176, 720), open floor between the
   way through and the west bench (MAP06's hall is not the room MAP10 and MAP22 have, so the place is Claude's
   choice). MAP10: the hotel's and the theatre's come with the excerpts, the museum's lies at MAP22's own spot
