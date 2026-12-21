@@ -390,6 +390,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   level as built (the outline check).
 - The fence against monsters at the stretch's two gates (the outline check) was built 2026-12-04 with it: a
   blockmonsters line across the first leg 64 from the way in and across the last 80 from the way out.
+- A new beginning, "the porter's round" ("you are the far side" made a puzzle, moved here from MAP19's prologue),
+  designed and modelled 2026-12-21 (`tools/puzzle18ride.py all`, no dead end): "MAP18: the porter's round", at
+  the end. **Waits for Vadim's word; nothing built.**
 
 ### MAP19 "On Paper"
 
@@ -799,15 +802,21 @@ Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling 
 and five doors, the night room behind id's exit door, The Chasm's ledges, the found door in the cave's bay and the
 secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
-- **How Doom comes to Earth AFTER, told** (Vadim, 2026-12-20; to design, nothing built): "in map27 we have
-  special door to the doom own world. So obviously this is how monsters get to the earth AFTER, right? But
-  this part of story is not clear by now." The level has Doom's own door, which leads to another place and
-  not to another year (the study's log, `src/zscript/study27.zs:182-185`: "not another year. Another place.";
-  the plate "FOUR COLUMNS. FOUND ON THE SITE.", `tools/gfx_eve27.py:606`), and nothing says that this is the
-  way Doom's creatures first came to the Earth of AFTER, from where they leak back through the machine
-  (`STORY.md`, points 9 and 10). The session that takes it up has a reader set out what MAP27 shows and says
-  of that door today, then settles how the level tells it (shown, not explained: a few words or pictures),
-  and writes the decided story into `STORY.md`. **A**: the story's first cause, and the player cannot read it.
+- **How Doom comes to Earth AFTER, told** (Vadim, 2026-12-20: "in map27 we have special door to the doom own
+  world. So obviously this is how monsters get to the earth AFTER, right? But this part of story is not clear by
+  now."). **Decided with Vadim on 2026-12-21, nothing built** (his word: "add this to plan and story (don't
+  start building yet)"): `STORY.md`, "The gate", and "MAP27: the gate is how Doom comes to Earth AFTER", at the
+  end. To build, by that section:
+  - the gate hangs whole on the eve when the level starts, and stands old and rusted AFTER (today its leaves
+    lean in the study, and AFTER is Doom's all the same: the play says the gate does not matter);
+  - the leaves taken down on the eve: AFTER is the Institute, forty years on, lit and whole, at once: one room
+    and what is seen from it, a dead end;
+  - the gate hung again is the way on;
+  - in the study a photograph of MAP25's neck, the two red doors side by side: "the site";
+  - maybe one plate in the saved AFTER ("EXPERIMENT 1. NO RESULT.", the words to settle).
+  The built puzzle of the leaves (the mastermind in the hall, the burst wall, the secret way to MAP34) is the
+  same mechanism in small and is gone through again with it. A model of the moves before any brief.
+  **A**: the story's first cause, and the player cannot read it.
 - **Doom's own doors look medieval, not Doom's** (Vadim, 2026-12-20, same message: "that doors itself, looks
   more like something mideval, rather then doom's, right? Maybe we could rethink that later."). A new look for
   them, as a look board for his choice; with the item above, since what the door is decides how it looks.
@@ -1895,7 +1904,11 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   hole in a pocket beside the stair at the north wall, the hall joined to Underhalls' start by its green corridor.
   **The lab's way back, built 2026-12-21** ("The side lab: the way back by the same frame", at the end): he climbs out
   at the hole's south rim facing the door; a niche over the bed's head with a stimpack, out of reach upright, on the
-  floor in T. **Waits for his word:** his play of it (`MAP=SIDE2 ./run.sh`); then MAP22's room 106 THEN is built.
+  floor in T. **Played by him on 2026-12-21: "I played lab and all is working well"**. **MAP22's room 106 THEN built
+  2026-12-21** ("MAP22: the room on its side, as built", at the end): the lab's lying frame and its way back in
+  the hotel THEN, the niche's thing a soulsphere. **Waits for his word:** his play of MAP22's room; what the thing in
+  the niche is (a soulsphere until he says). Then the lying frame for Doom's rooms in the lab, then Entryway as
+  MAP26's start.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Built 2026-12-20** ("You are the far side: MAP19's prologue, as built", at the end), on his "let's build as you
   picked and I'll see"; played by him 2026-12-21 and found weak as built (MAP19, below); taken out of MAP19 the same
@@ -68748,7 +68761,7 @@ the hole's jambs whole.
 the bed's head. Drop in from the south end; in T the stimpack lies in its tray to the east; walk back into the frame
 in the wall: he is set at the hole's south rim, facing the door.
 
-**Not played by Vadim.**
+**Played by Vadim on 2026-12-21: "I played lab and all is working well".**
 
 **The last round (2026-12-21, the session's; `wt.sh pack` at 6a2259a, main 4046ff4 merged in: notes alone).** The
 packed package is the worker's full build of 8fa74b3 entry for entry (`tools/pkgdiff.py`: ajar.pk3 7791 of 7791
@@ -68763,4 +68776,254 @@ enemies.zs, pass.zs, ajarmap.py and others). Main f85bbf9 merged in, `wt.sh pack
 models proved again). Against the worker's build the package differs in 8 entries and has 19 more, none of them the
 lab's (maps/SIDE2.wad, the AJSD pictures and onside.zs identical). All thirteen checks again on the packed package,
 `+vid_preferbackend 2`, no script error: SIDE2 1 67/0, 2 1/0, 3 254/0, 4 1/0; SIDE 1..6 67/0, 1/0, 25/0, 1/0, 11/0,
-8/0; BLANK 1 21/0; SIDEE 1 51/0, 2 1/0. Merged with that. **Not played by Vadim.**
+8/0; BLANK 1 21/0; SIDEE 1 51/0, 2 1/0. Merged with that. **Played by Vadim on 2026-12-21** (above).
+
+## MAP27: the gate is how Doom comes to Earth AFTER: found hanging, taken down, hung again (decided with Vadim, 2026-12-21; nothing built)
+
+The result is in `STORY.md`, "The gate". This section keeps how it was reached and what the build has to mind.
+
+**Vadim, 2026-12-21:** "I think one serious hole is map27. Though it can explain how Doom world happen to be on
+Earth AFTER, it also raises questions. Ok, someone found Doom door (space door to Doom's own world), and this
+eventually lead to Doom world occupied the Earth. But how that happen? In THE EVE we see Doom museum, so we
+understand that someone was investigating Doom world for some time. But who and for how long?" His proposal:
+
+1. "Found on "the site" doesn't necesserally mean in Doom's world. It could be that part of Institute that was
+   occupied the first years after incident (that we saw in map25). For example we could have some recognizable
+   picture of map25, for example area close to RED door, where we see Entryway from distance." The Institute is
+   shut soon after, "but some part continue to work trying to investigate what's happening. So they organized
+   some missions "on the site" and get those artefacts. One of them was actually Doom door". When: "long time
+   ago".
+2. "In map27 I take that Doom door in THE EVE, put it on one of frames, and leak begins there. So game can
+   start AFTER, but it's just institute 80 years ON. Then I found old 10-years door and move 10 years ago.
+   Found that lab/museum, get door and put it into frame and initiate original leak. Then I move AFTER again
+   and see how it is today in map27 (Doom's map, so everything was occupied)."
+3. And the two paradoxes he saw in it: "I'm already in timeline with leak, so how could I get to AFTER and to
+   THE EVE where there's no leak? Also before I caused leak, how that lab/museum can already be there (which is
+   needed to get Doom's door thre)?" And what he wants of it: "So I moved to AFTER to see if I can prevent that
+   leak. Then I moved to THE EVE and actually caused that leak, which then get to THEN with experiment 15th
+   THEN (map25)".
+
+**What the level has today** (two readers' reports of 2026-12-21, not looked at again by the session):
+
+- The eve is seventy years after THEN, thirty after NOW; when the Institute was shut is said nowhere.
+- Doom's own door is three gate leaves, L, M and R; on the eve L leans in the study (the console room: plinths
+  with number tags 1 to 11 and no words, Doom's things on them, a lost soul's skull under a glass bell), and
+  the log on the desk calls it "Door 5" and says it was tried (`src/zscript/study27.zs:182-185`: the two
+  clocks, the four hundred yards of line, "not another year. Another place. / The same day there as here.").
+- Nothing in the level is called a museum. "FOUR COLUMNS. / FOUND ON THE SITE." is one brass plate in room 70
+  (`tools/gfx_eve27.py:606`); there is a plate "SEALED / BY ORDER / NO ENTRY" too (`gfx_eve27.py:588`).
+- Hanging the three leaves in order in the row of the hall's east wall makes the gate whole; a spider
+  mastermind comes into the hall and stays ("The gate is whole. / Something big is coming through.", "It has
+  the hall to itself. / Ten years of this and it will have a wall down.", `src/zscript/hinge.zs:1077-1091`),
+  and while it lives there on the eve the hall's wall AFTER is burst: the secret way (the pocket, the found
+  door, the lever, BLUE, MAP34). The way out proper is VIOLET in the night room's brass frame AFTER.
+- AFTER is id's level with its monsters from the first step, whatever is done with the leaves. So the play
+  says that the gate does not matter: that is the hole.
+- MAP25's neck: the red-skull door beside the stores' red door at the mouth of Entryway's corridor
+  (`src/zscript/map25.zs:41-46`); Entryway NOW stands where the machine's anteroom is THEN.
+
+**The answer (Claude, agreed by Vadim: "Yes, agreed").**
+
+- His point 1 stands as he gave it, and it answers "who and when": the part of the Institute that stayed, and
+  MAP27's house is theirs, which also explains the lit house thirty years after NOW's ruin (kept as an oddity
+  in `STORY.md` until now). One thing of his is not taken: "It was never tried". The log's tests are built and
+  are the only place the player learns what the door is; they stay.
+- **The two paradoxes are one.** The study and Doom's AFTER are both effects of the gate being hung, so a
+  level cannot show the one there and the other not. The game has its answer already, a loop with no first
+  time: the leak was there in level 1, before he ran Experiment 1 in MAP25; the forty-year door; "This door
+  was found hanging. / Nobody has hung it yet." In a loop the effects are there before he acts. So AFTER is
+  Doom's when MAP27 starts, as MAP25 and MAP26 showed it, and the level cannot start in a peaceful AFTER.
+- **To make him see cause and effect the order is turned.** The gate hangs on the eve when he comes (old and
+  rusted AFTER). He takes it down: AFTER is saved, at once ("cause runs one way, then to now, at once", the
+  rule of levels 21 to 30). The saved AFTER is a dead end, and he hangs the gate again. That is "I went to see
+  if I can prevent it, and caused it", with the preventing shown, and it is MAP30's end in small.
+- **The two choices, as proposed and agreed with the whole:** who hung the gate he finds on the eve is not
+  said (found hanging; not the Institute's next test, which would make the Institute the first cause); the
+  saved AFTER is one room and what is seen from it, with maybe one plate ("EXPERIMENT 1. NO RESULT.").
+- **The weak spot, named to Vadim:** strictly a saved AFTER has no leak, no site and no door. The level does
+  not follow it back, as MAP24's first history does not.
+
+**For the session that builds it** (Claude's notes; none of this is designed):
+
+- Why the saved AFTER is a dead end has to be a thing of the level, seen: "the way on goes only through what
+  Doom broke" is the line proposed, and the level's own burst wall is of that kind. Not a locked door with a
+  message.
+- How he takes the leaves down with what comes through the whole gate standing in the hall; what the
+  mastermind, the burst wall and the secret way become when the gate's first state is "whole". The secret must
+  stay reachable whatever he has done (memory: a secret lost for good is a fault).
+- The Chasm is reached through the gate: with the gate down on the eve, what of the level needs The Chasm.
+- The start room AFTER holds the ten-year frame, so the saved AFTER's one room is that room: he must always be
+  able to go back to the eve. The time label there reads "40 YEARS ON" as in Doom's AFTER.
+- The saved AFTER shows no forty-year door and no green door, and says nothing of where the found doors come
+  from (`STORY.md`, "Where the two found doors come from": open, on purpose; a world with no leak is close to
+  Vadim's reading there).
+- The study's photograph of the neck: drawn from MAP25's place as built, so that it is known at a glance; a
+  picture as an object (a framed print with its caption strip), not a sketch.
+- A small model of the moves (the leaves, the two states of AFTER, the ways out, the secret) before the brief,
+  and every necessary step seen in the level, not only proved.
+
+## MAP18: the porter's round ('you are the far side' as a puzzle): the design, as put to Vadim (task ride18-design, 2026-12-21; Claude on Fable, the model by a worker on Opus)
+
+**Vadim** (2026-12-21, after playing MAP19's prologue): "I tried map19 and I'm not sure if I understand the idea ...
+If it's the whole Idea I would rather say it's quite weak." Then, on A (rebuild it as a real puzzle): "Yes, I agree
+with A, but for new puzzle let's consider some other map. map19 is already puzzle heavy, I don't think we need to
+further complicate it. Maybe map18?"
+
+**Why MAP18.** No thief or porter in it today; no solver proof to keep; one time; free ground south of the entrance
+hall (y < 256, x 2880..4544). His note of 2026-11-23: most of its frames are optional ("I can pretty much finish the
+map without using most of them"): this beginning is needed. And its end teaches the level's own lever, pulse and
+shutter in small, before the delay hall.
+
+**The design.** `R`: the sealed room he starts in, the far side of the staff door `S` (no frame, no stand). `P1` the
+store (round frame 1; YELLOW `D` leans there). `H` the hall (round frames 2 and 3 facing across it; VIOLET `E` leans
+there). `FD`: D's far side, a lever at its end. `X`: E's far side, a shutter at its end, beyond it a drop into the
+entrance hall (`OUT`, one way). P1 and H meet only through R. The round is 1, 2, 3, cyclic. Two bell-pushes: one in
+R, one in H (the porter's own, at his post by the staff rail); none in P1, so the room never leaves the store without
+him (variant (e) says why). Both mean: the porter takes S down and hangs it in the next empty frame
+of the round after its present one (a full frame is passed by; none empty: it stays). He does it with the player
+inside (who goes with his room) or outside (who stays). At the start S is on the porter's back; the first ring (from
+inside: the only bell in reach) hangs it in 1. S is staff: never taken down or swapped by him. He carries one door at
+most; it leaves his hands only into an empty frame or by a swap with a hung door (not S); no door is taken down from
+inside its far side. The end: the lever in FD sends a pulse out through D's frame, across H, in through the frame
+opposite and along X; the shutter is up while the pulse lives. So OUT only from FD while D and E hang in 2 and 3
+(either way round); anything else opposite (S: into his own room; nothing: the wall), nothing happens.
+**The solution**: ring (S to 1); out, take D; in, ring (S to 2); out, hang D in 3; take E; ring the hall's bell (S
+passes 3, goes to 1: his own room sent away to free its frame); hang E in 2; into FD, lever, run.
+
+**The model** (`tools/puzzle18ride.py`, on the branch `ride18-design` until the build is merged; standalone; in ajar-tools: `python3
+tools/puzzle18ride.py all`; exit 0, exit 1 if a claim of the design fails). State: S, where he is, D and E
+(leaning, in hand, in 1/2/3). Every move counts one. Results:
+1. 86 reachable states. The shortest solution is the intended one, 12 moves (the hall's bell may come before or
+   after "take E"); the intended sequence replayed reaches OUT.
+2. No dead end: OUT is reachable from every reachable state.
+3. Never OUT with a door in hand (by construction: both doors hang).
+4. Each is needed (removed, no solution): the bell in H; S leaving H while he stays outside R; the visit to P1.
+
+**The variants** (switches of the model):
+- (a) no bells outside R, "ring inside and step out before the porter comes" a move (the step out all he does
+  first): 113 states, 12 moves (ring and step out to H sends S to 1). **33 dead states**: in P1 with S at H (19; the
+  first: ring; ring and step out to P1), in H with S at P1 before D is fetched (4), in FD or X with no way on (10).
+- (b) E leans inside FD: 65 states, 14 moves; (c) a stand in R: 142, 12 moves; both no dead end, all three needed.
+- (d) (a) and (b): 87 states, 14 moves, **23 dead states** (left in P1 or H without his room; two doors in P1).
+  In (a) and (d) no outside bell to remove; S leaving H while he is outside, and P1, are still needed.
+- (e) **a bell in P1 too** (the design as first put, before the change of 2026-12-21): 124 states, 12 moves, **8
+  dead states: two doors and one frame in P1.** He carries E into P1 (S in 1), rings P1's bell (S to 2: his room
+  leaves him in the store), hangs E in 1, takes D. Hands and frame 1 full, the bell moves S only between 2 and 3, a
+  swap changes nothing, FD and X lead back to P1. Shortest way in: ring x3; out to H; take E; in; ring (S to 1);
+  out to P1; P1's bell; hang E in 1; take D. Hence no bell in the store. With it, (b) (95 states) and (c) (200)
+  had the same 8 dead; (a) and (d) have no outside bell and are unchanged.
+
+**The pulse (code read, no lab).** `AjarPulse` (`src/zscript/clock.zs:58`) is a real projectile (flat, 40 above the
+emitter's floor, speed 20); the delay lanes' loops are only the line portals of hung Pairs it flies through
+(`ClockPath`). A hung coloured door links frame line and far-side line both ways as a Pair does
+(`getPortalDestination`, `aftertest.zs`); nothing in the pulse checks a door's kind. With no loop here it bursts on
+X's end within tics, so the shutter's hold is the contact's `args[1]` (no loop), to be tried in a lab at build time,
+with: both ways round; far sides level with the hall at its height; the aim into the second frame; S or nothing
+opposite (it must burst harmlessly, also inside R); the hold long enough for lever, FD, H and X on foot.
+
+**Waits for his word: yes or no to the design; nothing is built.**
+
+8/0; BLANK 1 21/0; SIDEE 1 51/0, 2 1/0. Merged with that. **Played by Vadim on 2026-12-21: "I played lab and all is working well".**
+
+## MAP22: the room on its side, as built (task side-room-22, 2026-12-21; a worker on Opus for Claude on Fable)
+
+On his word after his play of the lab ("I played lab and all is working well, please continue"): the design of "The
+room on its side in MAP22: the design put to him" built, with the lab's way back ("The side lab: the way back by the
+same frame") as it is.
+
+**The places.** `tools/side22.py`, called last of all in `tools/map_dayreturn.py` (so nothing of the level made before
+it moves: every sector, line, thing and number of MAP22 is where it was).
+- **Room 106 THEN** (MAP22 x -7648..-7392, y 12176..12432): `map_hinges2.guest` called into MAP22's map where the
+  excerpt had left 106's door a shut face (the face's line property taken off, asserted to be that face): 256 square,
+  no windows, its bath on the west behind its door, lit as the excerpt's rooms THEN (MAP02's 130 + 40). Its door
+  (line id 330, Door_Raise as every guest room's) opens to USE; **blockmonsters** on the door's two lines, so the
+  turn's company of the hall (and anything else) cannot cross the doorway. The lab's bedside table (24) and lamp
+  (to 44) as bodies beside the bed's head; the niche (wood, sill 60, top 104, 40 wide, 32 deep) in the back wall over
+  the bed's head; the lying frame in the carpet on the line from the door: the hole 64 by 153.6, its far end 28 from
+  the back wall, its jambs the frames' trim down to -64, a visual floor portal (tag 6990) onto the pit.
+- **The local frame.** 106 lies south of its hall, SIDE2's room north of its: the room is SIDE2's turned half about
+  the vertical (and, in the furniture, mirrored: the bed is on the east, which nothing of the move cares about). So
+  every number of the move is SIDE2's in a local frame, (x, y) -> (cx2 - x, cy2 - y), cx2 -7376, cy2 12736, angles
+  + 180 (AjarSideTurn `user_yaw` 180): the hole local x 104..168, y 378.4..532, the back wall at local y 560.
+- **T and the pit** (onside.turned, the lab's code; their pictures AJSV0000..0574, `onside.names`, a prefix of their
+  own so that SIDE2's AJSD numbers stay as they are): T x -8000..-7200, y 16083..16506 (U's floor its wall at y
+  16256, the back wall its floor at z 0, the door wall its ceiling), the pit y 17106..17538, their 3D floors'
+  control sectors and the portal's two anchors at x 6400.., y 8000..9064: all THEN (y under 18232), on nothing of
+  the map, east and north of everything. **Hidden from the automap** (the choice): every line of T, the pit, the
+  controls and the anchors dontdraw, every sector hidden (then.zs keeps lines and sectors hidden at the first tic so).
+  The copies are made of the room as built (its door open, as SIDE2's), the hall before it from the dining room to
+  104's wall (105's door shut across it), and the dining room's corner.
+- **The niche's thing: a soulsphere** (the session's pick until he says): `side22.NICHE_THING` (1 a soulsphere, 0 the
+  lab's stimpack); onside.zs `AjarSideShelfSoul` / `AjarSideShelfSoulT` (Soulsphere, -COUNTITEM, radius 8). Out of
+  reach upright **by depth**: it stands 16 into a niche 32 deep, so his box, at most against the back wall, never
+  meets its own, from the floor, the pillow (24), the table (24) or the lamp's top (44), pressing into the wall or
+  not; the niche is too short to stand in. Seen whole from the door (look/v00). In T it lies in the niche's tray at
+  his feet, drawn rolled with its middle where the turned sphere's is (WorldOffset); the thing itself hangs with its
+  top 4 over T's floor, since GZDoom never touches a pick-up wholly under the toucher's feet. Taken in either, it is
+  gone from both (SyncShelf, the lab's).
+- **Nothing placed in it after the turn**: no monster; the doorway blocks monsters, so the hall's ambush (and
+  anything else) stays in the hall; T and the pit are reached by no monster (no way in but the frame).
+
+**Shared code** (SIDE2, SIDE, SIDEE unchanged: maps/SIDE2.wad and every AJSD picture identical, their checks as
+before). `src/zscript/onside.zs`: AjarSideTurn `L`, `L2`, `LV`, `LA` (the local frame; the identity at `user_yaw` 0),
+`user_shelfkind`, `user_shelft*`; AjarSide.FrameIn, FrameBack, Frames, SpanSetup and SpanPose work in the local frame
+and bring the result back; Sync skips a box with no frame in T's floor (`user_f2` 0); PlaceShelf by kind; AjarSide on
+MAP22 (mapinfo: "AjarSide22Test", "AjarSide" after MAP22's handlers). `tools/onside.py`: `names(prefix)`, a counter
+per prefix. `tools/puzzle22.py`: room106T off hotelT.
+
+**Engine facts found.** (1) MAP22 has fake contrast (the lab's maps are `evenlighting`): a wall of U turned into T's
+floor, or U's floor into T's wall, changes its light; T came out 22% darker than U at the move back (onside_compare:
+13.5% of the picture differed, the lab's 1%). Mended without touching the rest of MAP22: `nofakecontrast` on every
+side of the room's own sectors and of T and the pit (the hall keeps its own); the move back then 1.8%, the drops 4.4%
+and 6.0% (the lab's 7.9..13.2%). Left: the hall's walls, seen through the door from T, differ a little. (2) A pick-up
+lying wholly below the player's feet is never touched (above). (3) ZScript names are case-insensitive: a field `inT`
+clashes with the method `InT`.
+
+**The model** (`tools/puzzle22.py`, in the build): 10 door actions, 1,269,329 states (main's 1,212,387: +56,942, the
+states with him in the room), 0 stuck, nothing lost.
+
+**The checks** (one full build of 759aa85 into the task's scratch, `+vid_preferbackend 2`, no script error):
+- **MAP22 MODE 18** (new, `src/zscript/side22test.zs`): 301 checks, 0 failed. The door shut at first, open 70 tics
+  after USE; walked in through it, nothing turns, no jump; the thing out of reach from the floor by the back wall, the
+  pillow, the table, the lamp's top and pressing into the wall; into the hole walking, running, eyes level, 20 up, 20
+  and 90 down, at a slant of 30, stepped in from the side twice (P exact, the view and speed turned, landed unharmed
+  in T, not stuck, once); the rim holds; across the 64 walking and running carried over (a fact), along the 153 runs
+  in; the way back, the lab's eight cases (P's inverse exact, the span to the rim facing the door, keys held move him
+  not, standing, turning, walking on); the round trip twice; out by the door into the hall; the thing walked to in T
+  and taken (health 50 -> 150), then gone upright; the clocked door carried down and back and out (eight USEs in U and
+  eight in T take nothing from his hands); the turn while he stands in T (nobody comes) and while he is in the span
+  (the span ends at the rim); an imp and a zombieman woken in the hall with the door held open for 350 tics: none in
+  the room, T or the pit.
+- **MAP22 MODE 19** (new): 17 pictures, `<scratch>/look/` with INDEX.txt; the move's pairs (tools/onside_compare.py):
+  in, eyes down 4.4%, in, eyes level 6.0%, back 1.8% (the lab's 7.9..13.2% and 1.0..1.2%; what differs is the trim's
+  lines in the recess).
+- **MAP22's own modes as on main** (main's package and this one, the same counts, each Done 0 failed): 1 106/0 (step
+  335, out by the way out), 2 14/0, 4, 5, 8 34/0, 9 34/0, 11 24/0, 12 1/0, 13, 14 19/0, 15 6/0, 16 7/0, 17 views 5,
+  40 10/0; the picture modes 3, 6, 7, 10 the same counts.
+- **The lab**: SIDE2 1 67/0, 2 1/0, 3 254/0, 4 1/0; SIDE 1..6 67/0, 1/0, 25/0, 1/0, 11/0, 8/0; BLANK 1 21/0; SIDEE 1
+  51/0, 2 1/0.
+- **mapcheck MAP22**: 29 problems against main's 28, the one more `VOID thing 20900` (the move's marker, standing in T,
+  which mapcheck does not see: SIDE2's has the same); no new SLOT; the doorway 64 wide.
+- **portalcheck MAP22**: the same 36 lines as main's (nothing of T, the pit or the copies near a portal).
+- **pkgdiff against main's package**: ajar.pk3 7806 entries identical, 4 differ (maps/MAP22.wad, mapinfo.txt,
+  zscript.zs, zscript/onside.zs), 576 new (AJSV0000..0574, zscript/side22test.zs); ajar-classic.pk3 172 of 172
+  identical. In MAP22.wad one line and one side of main's gone (the excerpt's shut face of 106's door), nothing else
+  of main's changed; 577 sectors, 1336 lines, 1 thing more.
+
+**To judge in play:** the room's light (its walls lit evenly, the hall's not); the soulsphere in the niche (his word:
+which thing); the tray in T; T's ceiling panels show thin seams of the baked pictures (as the lab's do); that the
+hotel's company stays outside 106's open door after the turn.
+
+**How to play:** MAP22 (the task's worktree: `run.sh` there; after the merge, main's). From the start (THEN) into the
+hotel by its doorway on the square (line 1), through the lobby and the long hall west: 106 is the last door on its
+south side before the dining room. Or in the console `warp -7520 12510`, face south, USE. Drop into the frame in the
+carpet; in T the soulsphere lies in its tray in the floor by the bed's head; walk back into the frame standing in the
+wall: he is set at the hole's rim, facing the door.
+
+**Not played by Vadim.**
+
+**The last round (2026-12-21, the session's; `wt.sh pack` at c9bddaa, main c3cd2ee merged in: notes alone).** The packed
+package is the worker's full build of 759aa85 entry for entry (`tools/pkgdiff.py`: ajar.pk3 8386 of 8386 identical,
+ajar-classic.pk3 172 of 172), so its checks above are the round's. The session's look at the pictures (v00, v01, v07,
+v09, v13, v14: the room from its door, the niche from below, T after the drop, the tray, the span's end, the hall with
+106's door open): the room, the hole and the niche agree upright and turned; nothing missing. Merged with that.

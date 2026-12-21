@@ -33,7 +33,12 @@
 //       keys, no mouse), weightless, and no move of the frames fires.
 //       The niche in the back wall over the bed's head (user_shelf*): a stimpack on its sill in U, out of reach, and
 //       the same one turned in T, lying in the niche's tray in T's floor; taken in either, it is gone from both
-//       (AjarSide.PlaceShelf).
+//       (AjarSide.PlaceShelf). MAP22's room 106 (tools/side22.py) has a soulsphere there (user_shelfkind 1).
+//   S7  A second place (MAP22's room 106 THEN, tools/side22.py; PLAN.md, "MAP22: the room on its side, as built"): its
+//       room lies the other way round, south of its hall, SIDE2's turned half about the vertical (user_yaw 180). The
+//       moves S5 and S6 work in a local frame, (x, y) -> (user_cx2 - x, user_cy2 - y), angles + 180, in which every
+//       number of SIDE2's holds (AjarSideTurn.L, LV, LA): a point, a speed and an angle are taken into it, moved, and
+//       brought back. SIDE2's own (user_yaw 0) is its own local frame.
 //   S4  Things in T: the lamp in three looks (AjarSideLampTurned, args[0]: 0 a rolled sprite facing the eye, 1 a flat
 //       sprite, 2 a rolled wall sprite; the body is box B's lamp, built); the imp on its wall (AjarSideImp, a card about
 //       its own up axis), box B's as played and the tests' (MODE 5, 6); the pickup.
@@ -58,6 +63,10 @@ class AjarSideTurn : Actor
 	                                                // frame in U's measure, the standing frame's sill in T
 	double user_dpx, user_dpy;                      // the pit (what the hole's floor portal shows) lies moved by this
 	double user_shelfx, user_shelfy, user_shelfz;   // S6: the stimpack on the niche's sill in U (none: shelfz 0)
+	int user_shelfkind;                             // the niche's thing: 0 the lab's stimpack, 1 a soulsphere (MAP22)
+	double user_shelftx, user_shelfty, user_shelftz;// kind 1: the thing's middle in T (drawn there, lying in the tray)
+	int user_yaw;                                   // S7: 180, the local frame is the map's turned half about the vertical
+	double user_cx2, user_cy2;                      // ... through (cx2 / 2, cy2 / 2)
 	bool frameCopies;                               // BLUE's look in the two copies made (as at the start: not synced)
 	int shown;          // the frame's state last made in T: 0 not yet, 1 open, 2 shut
 	int lidTex;         // the lid's picture last laid (its number)
@@ -102,6 +111,12 @@ class AjarSideTurn : Actor
 		return p.x > min(x1, x2) && p.x < max(x1, x2) && p.y > user_oy && p.y < user_hy2;
 	}
 	string TexName(int n) { return String.Format("AJSD%04d", n); }
+
+	// S7: the local frame (a point, a speed or direction, an angle; each its own inverse)
+	Vector3 L(Vector3 p) { return user_yaw ? (user_cx2 - p.x, user_cy2 - p.y, p.z) : p; }
+	Vector2 L2(Vector2 p) { return user_yaw ? (user_cx2 - p.x, user_cy2 - p.y) : p; }
+	Vector3 LV(Vector3 v) { return user_yaw ? (-v.x, -v.y, v.z) : v; }
+	double LA(double a) { return user_yaw ? Actor.Normalize180(a + 180) : a; }
 
 	// S5: P, U -> T through the lying frame, and back (map_side2.py's PT)
 	bool HasFrame() { return user_fx2 > user_fx1; }
@@ -588,6 +603,25 @@ class AjarSideShelfStimT : AjarSideStim
 	}
 }
 
+// MAP22's room 106 (S7): a soulsphere in the niche, and the same one in T (one thing in two places, as the stimpack)
+class AjarSideShelfSoul : Soulsphere
+{
+	Default
+	{
+		+NOGRAVITY +INVENTORY.ALWAYSPICKUP -COUNTITEM
+		Radius 8;       // (out of his reach by the niche's depth: it stands 16 in, his box at most against the wall)
+	}
+}
+
+class AjarSideShelfSoulT : Soulsphere
+{
+	Default
+	{
+		+NOGRAVITY +INVENTORY.ALWAYSPICKUP -COUNTITEM +ROLLSPRITE +ROLLCENTER
+		Radius 8;
+	}
+}
+
 class AjarSide : EventHandler
 {
 	const ROLL_TICS = 24;           // the roll a move leaves is eased to nothing over this many tics
@@ -616,10 +650,14 @@ class AjarSide : EventHandler
 	Vector3 spanF0, spanU0, spanAxis;               // the view at the start (stretched space) and the turn to the end's
 	double spanTurn;
 	bool spanGravity;
-	AjarSideShelfStim shelfU;
-	AjarSideShelfStimT shelfT;
+	Inventory shelfU;               // the niche's thing in U and in T (AjarSideShelfStim / ...T, AjarSideShelfSoul / ...T)
+	Inventory shelfT;
+	AjarSideTurn spanT;             // the span's box (S7: its local frame)
 
-	bool OnMap() { return level.mapname ~== "SIDE" || level.mapname ~== "SIDE2" || level.mapname ~== "SIDEE"; }
+	bool OnMap()
+	{
+		return level.mapname ~== "SIDE" || level.mapname ~== "SIDE2" || level.mapname ~== "SIDEE" || level.mapname ~== "MAP22";
+	}
 
 	static AjarSide Get() { return AjarSide(EventHandler.Find("AjarSide")); }
 
@@ -758,8 +796,8 @@ class AjarSide : EventHandler
 		// he landed on the hole's floor this tic (the plane is 7 over his feet then): his fall speed of the tic before
 		if (v.z == 0 && lastVelZ < 0 && mo.pos.z <= mo.floorz + 0.01) v.z = lastVelZ;
 		preEye = eye; preVel = v; preAngle = mo.angle; prePitch = mo.pitch; preRoll = mo.roll;
-		FrameView(t, eye, v, mo.angle, mo.pitch, mo.roll);
-		Place(mo, rEye, rView.x, rView.y, rView.z, rVel);
+		FrameView(t, t.L(eye), t.LV(v), t.LA(mo.angle), mo.pitch, mo.roll);
+		Place(mo, t.L(rEye), t.LA(rView.x), rView.y, rView.z, t.LV(rVel));
 		frameIns++;
 		frameInTic = level.maptime;
 	}
@@ -768,8 +806,8 @@ class AjarSide : EventHandler
 		let pl = mo.player;
 		Vector3 eye = (mo.pos.x, mo.pos.y, pl.viewz);
 		preEye = eye; preVel = mo.vel; preAngle = mo.angle; prePitch = mo.pitch; preRoll = mo.roll;
-		FrameBackView(t, eye, mo.vel, mo.angle, mo.pitch, mo.roll);
-		Place(mo, rEye, rView.x, rView.y, rView.z, rVel);
+		FrameBackView(t, t.L(eye), t.LV(mo.vel), t.LA(mo.angle), mo.pitch, mo.roll);
+		Place(mo, t.L(rEye), t.LA(rView.x), rView.y, rView.z, t.LV(rVel));
 		frameBacks++;
 		frameBackTic = level.maptime;
 		SpanStart(mo, t);
@@ -777,14 +815,19 @@ class AjarSide : EventHandler
 
 	// --- S6: the move back's span --------------------------------------------------------------------------------------
 	static double Ease(double x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
-	// the span from the eye and view P's inverse gave (eye, a, p, r) in box t: its end, his standing eye south of the
-	// hole; the view's turn, the least rotation from the start's to the end's (axis and angle, in the stretched space)
+	// the span from the eye and view P's inverse gave (eye, a, p, r: the map's) in box t: its end, his standing eye
+	// south of the hole; the view's turn, the least rotation from the start's to the end's (axis and angle, in the
+	// stretched space). Worked in t's local frame (S7), SpanPose brings it back.
 	void SpanSetup(AjarSideTurn t, Vector3 eye, double a, double p, double r, double viewHeight)
 	{
+		spanT = t;
+		eye = t.L(eye);
+		a = t.LA(a);
 		span0 = eye;
 		double x = clamp(eye.x, t.user_fx1 + 16, t.user_fx2 - 16);
 		double y = t.user_fy1 - SPAN_RIM;
-		double fz = level.PointInSector((x, y)).floorplane.ZatPoint((x, y));
+		Vector2 at = t.L2((x, y));
+		double fz = level.PointInSector(at).floorplane.ZatPoint(at);
 		span1 = (x, y, fz + viewHeight);
 		spanF0 = SFwd(a, p); spanU0 = SUp(a, p, r);
 		Vector3 f1 = SFwd(SPAN_FACE, 0), u1 = SUp(SPAN_FACE, 0, 0);
@@ -809,13 +852,23 @@ class AjarSide : EventHandler
 	{
 		return v * cos(t) + (k cross v) * sin(t) + k * ((k dot v) * (1 - cos(t)));
 	}
-	// its eye and view at step i (0 the move's tic, SPAN_TICS its end): (eye, (angle, pitch, roll))
+	// its eye and view at step i (0 the move's tic, SPAN_TICS its end): (eye, (angle, pitch, roll)), the map's
 	Vector3, Vector3 SpanPose(int i)
 	{
-		if (i >= SPAN_TICS) return span1, (SPAN_FACE, 0, 0);
-		double e = Ease(double(i) / SPAN_TICS);
-		Vector3 v = SAngles(Rotate(spanF0, spanAxis, spanTurn * e), Rotate(spanU0, spanAxis, spanTurn * e));
-		return span0 + (span1 - span0) * e, v;
+		Vector3 e, v;
+		if (i >= SPAN_TICS)
+		{
+			e = span1;
+			v = (SPAN_FACE, 0, 0);
+		}
+		else
+		{
+			double k = Ease(double(i) / SPAN_TICS);
+			v = SAngles(Rotate(spanF0, spanAxis, spanTurn * k), Rotate(spanU0, spanAxis, spanTurn * k));
+			e = span0 + (span1 - span0) * k;
+		}
+		if (spanT) { e = spanT.L(e); v.x = spanT.LA(v.x); }
+		return e, v;
 	}
 	void SpanStart(PlayerPawn mo, AjarSideTurn t)
 	{
@@ -851,16 +904,37 @@ class AjarSide : EventHandler
 		spanEndTic = level.maptime;
 	}
 
-	// The stimpack in the niche over the bed's head, in U and turned in T (S6). The tests may place it again.
+	// The thing in the niche over the bed's head, in U and turned in T (S6): the lab's stimpack, or (user_shelfkind 1,
+	// MAP22) a soulsphere. The tests may place it again.
 	void PlaceShelf(AjarSideTurn t)
 	{
 		if (shelfU) shelfU.Destroy();
 		if (shelfT) shelfT.Destroy();
 		Vector3 u = (t.user_shelfx, t.user_shelfy, t.user_shelfz);
-		shelfU = AjarSideShelfStim(Actor.Spawn("AjarSideShelfStim", u));
+		if (t.user_shelfkind == 1)
+		{
+			shelfU = Inventory(Actor.Spawn("AjarSideShelfSoul", t.L(u)));
+			// in T: lying in the niche's tray, drawn rolled with its middle where the turned sphere's is (user_shelft*;
+			// WorldOffset moves the picture, not the thing). The thing itself hangs in the tray with its top 4 over T's
+			// floor (z 0): a pick-up wholly under his feet is passed over, never touched (P_CheckPosition's PASSMOBJ)
+			Vector3 m = t.L((t.user_shelftx, t.user_shelfty, t.user_shelftz));
+			double fz = 4 - GetDefaultByType("AjarSideShelfSoulT").Height;
+			shelfT = Inventory(Actor.Spawn("AjarSideShelfSoulT", (m.xy, fz)));
+			shelfT.roll = 90;
+			TextureID tex = shelfT.CurState.GetSpriteTexture(0);
+			double mid = 0;
+			if (tex.IsValid())
+			{
+				Vector2 off = TexMan.GetScaledOffset(tex), size = TexMan.GetScaledSize(tex);
+				mid = off.y - size.y / 2;
+			}
+			shelfT.WorldOffset = (0, 0, m.z - (fz + mid));
+			return;
+		}
+		shelfU = Inventory(Actor.Spawn("AjarSideShelfStim", u));
 		// in T, as SIDE's stimpack on its wall (PlaceThings): standing on the face its foot is on, drawn rolled
 		Vector3 tp = t.Turned(u);
-		shelfT = AjarSideShelfStimT(Actor.Spawn("AjarSideShelfStimT", (tp.x, tp.y + 10, tp.z - 8)));
+		shelfT = Inventory(Actor.Spawn("AjarSideShelfStimT", (tp.x, tp.y + 10, tp.z - 8)));
 		shelfT.roll = 90;
 	}
 	// taken in one place, gone from the other
@@ -880,8 +954,9 @@ class AjarSide : EventHandler
 		while (t = AjarSideTurn(ti.Next()))
 		{
 			if (!t.HasFrame()) continue;
-			if (t.InFrameU(mo.pos.xy) && eye.z < t.user_fzm && mo.vel.z <= 0) { FrameIn(mo, t); return true; }
-			if (t.InFrameT(mo.pos.xy)) { FrameBack(mo, t); return true; }
+			Vector2 lp = t.L2(mo.pos.xy);
+			if (t.InFrameU(lp) && eye.z < t.user_fzm && mo.vel.z <= 0) { FrameIn(mo, t); return true; }
+			if (t.InFrameT(lp)) { FrameBack(mo, t); return true; }
 		}
 		return false;
 	}
@@ -925,6 +1000,7 @@ class AjarSide : EventHandler
 	// The frame's state made in T (the hole open or shut, the lid) and in U (the leaf flat against the north wall).
 	void Sync(AjarSideTurn t)
 	{
+		if (t.user_f2 <= 0) return;             // (no frame in T's floor: MAP22's room 106)
 		let fr = FrameOf(t);
 		if (!fr) return;
 		int want = fr.door ? 1 : 2;

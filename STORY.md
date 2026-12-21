@@ -125,7 +125,8 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
      tag. Unsaid, two gaps: how it comes from the bus to the machine on the 14th, and who takes it out of
      the machine between the 14th's evening and the 15th ("To be settled", below).
 9. **Experiment 1 as it happened.** The player hangs the forty-year door in the machine. It reaches eighty
-   years from THEN: AFTER. What lived there came back through it. (Told: "EXPERIMENT 1. In the machine the
+   years from THEN: AFTER. What lived there came back through it; how it came to live there is "The gate",
+   below. (Told: "EXPERIMENT 1. In the machine the
    clocked door reaches twice as far: forty years after your own time.")
 10. **The leak.** Everything that goes through a door has gone through it all that time. So NOW Doom holds
    every place joined to a source by a fire door left open, or a colour door left hanging, THEN; and what a
@@ -133,16 +134,71 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
    is a line to NOW, and NOW is where the monsters already are ("Something is coming the other way").
    (Shown, in play; the word "Doom" is never used and the leak is never explained in words.)
 11. **The Institute is shut and left**; NOW it is a ruin, and every clock in it stands at a quarter to
-    twelve. When it was left is not said.
+    twelve. When it was left is not said. One part of it stays, to watch what Doom holds ("The gate", below).
 12. **The player comes from NOW** and tries to mend it, and every mend is a cause: the green door that
     started the study of doors, the depot door that made the experiment reach AFTER, the experiment he runs
-    himself, the town's lines he hangs in MAP29 that stay eighty years. Nobody tells it; it is shown.
+    himself, the town's lines he hangs in MAP29 that stay eighty years, the gate he takes down on the eve and
+    hangs again (MAP27, to build; "The gate", below). Nobody tells it; it is shown.
 13. **The end (MAP30).** He wins back the street by taking three rusted lines down at their own times, and
     opening the hall lets Doom back in for good. In the cell he takes RED down (or dies there and is
     rescued) and comes to in the capsule; through the glass he watches his earlier self take RED and go out.
     Then the night room, then the true cell at MAP01's place, NOW: he hangs RED himself and steps into
     MAP01's hall. THE END. The world stays taken and the loop closes: starting again is the story. MAP30 has
     one end.
+
+## The gate: how Doom comes to the Earth of AFTER
+
+Decided with Vadim on 2026-12-21 (`PLAN.md`, "MAP27: the gate is how Doom comes to Earth AFTER", at the end).
+**Nothing of it is built yet.** MAP27 as built has the door, the study and the log, and does not tell the rest
+(`PLAN.md`, "Owed", MAP27). Until it is built, "shown" in this section means "to be shown".
+
+1. **The site.** From the 15th on Doom holds a part of the Institute: the north end of the long corridor,
+   where Entryway stands NOW and AFTER in the place of the machine's anteroom (MAP25's "neck": the red-skull
+   door beside the stores' red door). The Institute calls it "the site". (Told: the plate "FOUR COLUMNS. /
+   FOUND ON THE SITE." in MAP27, built. To be shown: a photograph of the neck in the study, the two red doors
+   side by side, which the player stood before in MAP25.)
+2. **The Institute is shut and left, and one part of it stays** to study the site: its people go in and bring
+   things out. MAP27's house is theirs. That is why the eve's house is lit and at work seventy years after
+   THEN, thirty years after NOW's ruin, and "always was the Institute's". When that work began, and how long
+   before the eve the finds were made, is not said: long ago.
+3. **The study** is the room where the finds stand: Doom's things on numbered plinths, and with them one of
+   Doom's own doors, "Door 5" (in the level a gate of three leaves). The Institute tried it, and the log says
+   what it is: "not another year. Another place. / The same day there as here." It is a door of space, to
+   Doom's own world (The Chasm), which is Doom's at every time. (Told: the log. Built.)
+4. **The gate, hung whole on the eve, is how Doom comes onto the Earth.** Ten years of it, and the house and
+   the Earth are Doom's: AFTER.
+5. **It is a loop with no first time**, as the forty-year door's round is (point 8): the gate hangs on the
+   eve; ten years on the Earth is Doom's; what lives there comes back through the machine's door to the 15th
+   (point 9); the leak, and the site (point 10); the door found on the site; the study; the gate. The door is
+   Doom's make. How it came onto the site is not said.
+6. **The player's hand (MAP27; shown, never told).**
+   - He starts AFTER, on Doom's Earth, as MAP25 and MAP26 left him. In the hall the gate stands whole and
+     old, rusted to its frames.
+   - By the ten-year door he comes to the eve. There the gate hangs too, new.
+   - He takes its leaves down. AFTER changes at once: the Institute, forty years on, lit and whole. He has
+     prevented it.
+   - That AFTER is a dead end: the way on goes only through what Doom broke. He hangs the gate again. Now he
+     is the cause, and he knows it.
+7. **Who hung the gate that he finds hanging on the eve is not said**: found hanging, as the forty-year door
+   was ("This door was found hanging. / Nobody has hung it yet." is the game's own line for it). Not the
+   Institute's next test: then the Institute would be the first cause and he only the second.
+8. **The saved AFTER is small**: one room and what is seen from it, not a third state of the whole house. One
+   plate there may close the circle, such as "EXPERIMENT 1. NO RESULT.": with no Doom on the Earth of AFTER,
+   nothing came back on the 15th. The words are the build's to settle.
+9. **What the level does not follow.** Strictly a saved AFTER means no leak on the 15th, so no site, no study
+   and no door to take down. The level does not follow that back: "cause runs one way, then to now, at once",
+   so what he does on the eve changes what is later and nothing earlier, and the study and the leaves stay
+   while he stands in the saved AFTER, as he and his door stay in MAP24's first history. Unsaid on purpose.
+10. **The saved AFTER must not answer where the found doors come from** (next section). It is a world with no
+    leak, close to Vadim's reading there, so it shows no forty-year door and no green door, and says nothing
+    of them.
+11. It is MAP30's end in small: there, "opening the hall lets Doom back in for good" (point 13).
+
+How Vadim put it, 2026-12-21: "So I moved to AFTER to see if I can prevent that leak. Then I moved to THE EVE
+and actually caused that leak, which then get to THEN with experiment 15th THEN (map25)". His order was the
+other way round (a peaceful AFTER first, then the gate hung); it was turned because AFTER is already Doom's in
+MAP25 and MAP26, and because the study and Doom's AFTER are both effects of the same gate: a level cannot show
+the one there and the other not.
 
 ## Where the two found doors come from: open, on purpose
 
@@ -171,7 +227,8 @@ one BEFORE and leaves the other in the depot) is shown and stays.
 - MAP24 "Left Hanging": the endurance wing, NOW, THEN (the 14th) and BEFORE. The green door; door No. 1.
 - MAP25 "Open Door Policy": NOW, THEN (the 15th) and AFTER. He runs Experiment 1.
 - MAP26 "Any Door Will Do": AFTER, space only.
-- MAP27 "Vacant Possession": AFTER and the eve, by a ten-year door.
+- MAP27 "Vacant Possession": AFTER and the eve, by a ten-year door. The gate to Doom's own world: taken down,
+  and hung again (to build; "The gate").
 - MAP28 "Return to Depot": through the machine to the held 15th, by rig 2 (the bench machine, set to 36
   hours back) to the night of the 13th; the door left in the depot.
 - MAP29 "Second Fix": THEN only. He hangs the town's lines and sees the turn.
@@ -197,17 +254,18 @@ one BEFORE and leaves the other in the depot) is shown and stays.
   out. Planned, nothing built or chosen: `PLAN.md`, "Owed", MAP21. Once it is built the machine runs once, on
   the 15th, and this line and the gap "who takes the forty-year door out of the machine" below change with it.
 - THEN is a named day per level, not a running clock: levels carry no state.
-- The eve shows a lit Institute thirty years after NOW's ruin. Kept.
+- The eve shows a lit Institute thirty years after NOW's ruin. Explained 2026-12-21: it is the house of the
+  part of the Institute that stayed to study the site ("The gate", point 2). Nothing in the level says so yet.
 - Why RED is not rusted in MAP30: by assertion (Vadim's choice, option C).
 - Whether the town NOW is the night of levels 2 to 10: not said.
 - Built: a pocket of lines before the machine's leaf AFTER stops Doom's own from walking THEN in MAP25.
 - The first history's three regulator clocks are owed (`PLAN.md`, "Owed").
 
-- **To be settled (in `PLAN.md`, "Owed", since 2026-12-20; nothing decided):**
+- **To be settled (in `PLAN.md`, "Owed", since 2026-12-20; nothing decided, but where a line says so):**
   - MAP23's stones are to go: the later animals are to come through a thing the Institute built after
     rig 2. Point 6 changes with it.
-  - How Doom's creatures come to the Earth of AFTER in the first place: MAP27 has Doom's own door, which
-    leads to another place and not to another year, and the story does not yet say that this is the way.
+  - (How Doom's creatures come to the Earth of AFTER: decided 2026-12-21, "The gate", above. To build:
+    `PLAN.md`, "Owed", MAP27.)
   - The look of Doom's own doors (they read as medieval).
   - The bus keeps its number of frames in every level and time (MAP30's has two).
   - **The forty-year door and the people of THEN** (Vadim, 2026-12-20: "it was there all 40 years ... So it

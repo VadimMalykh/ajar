@@ -475,7 +475,7 @@ map MAP22 "Day Return"
 	nojump
 	nocrouch
 	music = "AJM_EMY4"
-	EventHandlers = "AjarThenHandler", "AjarKennel", "AjarDayReturn", "DayReturnTest", "Map28DressTest"
+	EventHandlers = "AjarThenHandler", "AjarKennel", "AjarDayReturn", "DayReturnTest", "Map28DressTest", "AjarSide22Test", "AjarSide"
 }
 
 // MAP22's decor THEN (tools/look22.py, src/zscript/town.zs): sprites only, args[0] the look; only in a look's build

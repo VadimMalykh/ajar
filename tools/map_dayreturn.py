@@ -1357,6 +1357,13 @@ if ten.LOOK:
 STAND22_CONTROLS = (max(p[0] for poly in m.polys for p in poly) + 256, OFF[1])
 dress28.rest_controls(m, STAND22_CONTROLS, STAND22_TAGS, DAY, D)
 
+# Room 106 of the hotel THEN, and the room on its side in it (tools/side22.py; PLAN.md, "MAP22: the room on its side, as
+# built"): the excerpt's shut face of its door made a door again, the room behind it, its lying frame, and T, the pit and
+# their control sectors in the empty map north and east of everything THEN. Last of all, so that nothing of the level
+# made before it moves (its sectors, things and numbers).
+import side22                                                           # noqa: E402
+SIDE106 = side22.build(m, HX + t.then.dx, t.then.dy)
+
 if __name__ == "__main__":
     import sys
     if sys.argv[1:] == ["budget"]:
