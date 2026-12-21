@@ -683,22 +683,14 @@ def same_as_plain(name, m):
 
 
 def proof_kept(name, puzzle):
-    """The level's PUZZLE is the one its kept proof is keyed on (tools/build.py: build/proofs.json, the SHA-1 of
-    tools/solve.py and repr(PUZZLE)). A note; stops the build when it is not."""
-    import hashlib
-    import json
-    import os
-    path = os.path.join(_root(), "build", "proofs.json")
-    try:
-        with open(path) as f:
-            kept = json.load(f).get(name)
-    except (OSError, ValueError):
-        kept = None
-    if not kept:
-        return f"{name}: PUZZLE not compared with a kept proof (none in {path})"
-    with open(os.path.join(_root(), "tools", "solve.py"), "rb") as f:
-        key = hashlib.sha1(f.read() + repr(puzzle).encode()).hexdigest()
-    if key != kept["key"]:
+    """The level's PUZZLE is the one its kept proof is keyed on (tools/build.py: build/proofs.json, tools/proofkeys.py:
+    the SHA-1 of tools/solve.py and of the puzzle as the solver is given it). A note; stops the build when it is not."""
+    import proofkeys
+    kept = proofkeys.load()
+    if not kept.get(name):
+        return f"{name}: PUZZLE not compared with a kept proof (none in {proofkeys.KEPT})"
+    lines, key = proofkeys.find(kept, name, proofkeys.solver(), puzzle)
+    if lines is None:
         raise SystemExit(f"{name}: its PUZZLE is not the one its kept proof is keyed on (build/proofs.json)")
     return f"{name}: PUZZLE is the kept proof's ({key[:12]})"
 

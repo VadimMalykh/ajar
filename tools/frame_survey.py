@@ -211,16 +211,13 @@ def stuck_path(p):
 
 def kept(name, p):
     """A's figures from the build's kept proof, where its key still matches (tools/build.py)."""
+    import proofkeys
     try:
-        with open(os.path.join(ROOT, "build", "proofs.json")) as fh:
-            k = json.load(fh).get(name)
-        with open(solve.__file__, "rb") as fh:
-            key = hashlib.sha1(fh.read() + repr(p).encode()).hexdigest()
+        lines, _ = proofkeys.find(proofkeys.load(), name, proofkeys.solver(), p)
     except (OSError, ValueError):
         return None
-    if not k or k.get("key") != key:
+    if lines is None:
         return None
-    lines = k["lines"]
     m = re.match(r".*: solvable in (\d+) door actions, (\d+) states, (\d+) stuck", lines[0])
     if not m:
         return None
