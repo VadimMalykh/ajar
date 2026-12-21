@@ -830,8 +830,27 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   now."). **Decided with Vadim on 2026-12-21**: `STORY.md`, "The gate", and "MAP27: the gate is how Doom comes
   to Earth AFTER", at the end. **Changed the same evening to a loop of his own hand** (his pick: "Yes, I like
   it, let's go with A"), and the hold ("don't start building yet") lifted ("Start the plan"): "MAP27: the gate
-  as a loop of his own hand", at the end. **Being built: task `map27-gate`, a rough version for him to play
-  first.** To build:
+  as a loop of his own hand", at the end. **The rough version is built in the worktree of task `map27-gate`
+  (2026-12-21), not merged, and waits for Vadim's play**: `cd /data/src/doom/doomer/.wt/ajar/map27-gate &&
+  MAP=MAP27 ./run.sh`. Its own section, "MAP27: the gate as a loop, the rough version", with the plain way move by
+  move, is in that branch's `PLAN.md`, not in main's. As built there (the model's variant LOOPT, ok=1 with kills
+  and without: the plain way 14 door moves and 2 journeys and it needs the gate whole; the secret 16 and the
+  lever; nothing lost, nobody shut in): the gate AFTER whole from tic 1, as openings onto the gatehouse; the
+  found line and three to five of Doom's own at his first visit to the hall AFTER; the Flip starts hung PINK in
+  the brass frame on the eve; the row takes only leaves ("This frame is the gate's."); a leaf hung outside the
+  row has no old self AFTER (the frame stands empty); the ten-year door hangs only in its own frame (G refuses
+  it: with it there the model lost 78 states, all with the found door in hand); at the third leaf the tenant,
+  the pocket's wall burst on the eve and AFTER for good, the hall darker, two imps and two demons; the blue
+  card AFTER in the pocket. Scripted: mode 1 (the plain way, 64 checks) and mode 2. **Rough, named to him:**
+  the gate AFTER reads as three openings, not as rusted leaves in their frames; the eve's company comes by
+  teleport fog; Doom's own AFTER wait for his first visit; the leaves there are still timber.
+  **After his yes** (the full version, the same task): merge main (brown tech; the rusted age's names are in
+  `tools/gfx_gate27.py`'s docstring) and show the gate AFTER as rusted leaves; the company through the gate;
+  the secret way scripted again (mode 7 swaps the ten-year door in G, now refused) and modes 3, 5, 6, 10, 11, 19
+  to 22 mended to the new rules; the secret's clue lines (the "tenant alive" rule is gone) and where its count
+  sits now that the pocket is on the plain way; what comes at skills 1 and 2; BLUE's rack; the study's
+  photograph; then the last round. **After his no:** `wt.sh rm ajar map27-gate`, and this item goes back to
+  the ideas B and C of the section named above. To build:
   - AFTER, from the start, the gate stands whole in the hall's row, old and rusted in, not to be taken down;
     Doom's own come out of it; there the line "This door was found hanging. / Nobody has hung it yet.";
   - on the eve the row is empty, the three leaves stand as finds, the house is lit and quiet;
