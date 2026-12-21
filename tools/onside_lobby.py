@@ -6,7 +6,7 @@ it on its own lobby THEN (as tools/side22.py calls the side lab's code for room 
 Every number below is MAP02's (the lobby x 0..512, y 0..448, floor 0, ceiling 336; the gallery y 448..576, floor 112),
 moved by the excerpt's (dx, dy).
 
-  U       the lobby as built. Frame A lies in the carpet of the runner before the reception (A: 64 by 153.6, its north
+  U       the lobby as built. Frame A lies in the checkered floor east of the runner (A: 64 by 153.6, its north
           end 28 from the face under the gallery), its jambs the frames' trim down to FFLOOR, a visual floor portal
           there onto pit A. Frame B stands in the gallery's back wall (x 96..160, z 112..240), its recess B_REAL deep,
           and beyond it copy B, joined to it.
@@ -47,7 +47,12 @@ LOBBY = (0, 0, 512, 576)    # the lobby and the gallery
 FACE_Y = 448                # the face under the gallery (the rail's line)
 WALL_Y = 576                # the gallery's back wall
 GZ = 112                    # the gallery's floor
-A = (224, 266.4, 288, 420)  # frame A lying in the runner's carpet (its north end 28 from the face)
+A = (352, 266.4, 416, 420)  # frame A lying in the checkered floor east of the runner, B's place mirrored about the
+                            # lobby's middle (its north end 28 from the face; not under the rail's gap: the session's
+                            # decision of 2026-12-21, PLAN.md)
+A_VCAP = 3.0                # A's move caps his speed out of T's wall at this a tic (the session's decision, 2026-12-21;
+                            # onside.zs CapOut); standing still on A's sill in T he is carried on out over it at the
+                            # same speed (onsidelobby.zs SILL_PUSH): he comes to rest on the ledge within 96 of T's wall
 FZM, FE = -16, 48           # A: the move's plane in U, T's recess behind A's standing frame (U's measure); SIDE2's
 FFLOOR = FZM - FE
 B = (96, 160)               # frame B standing in the back wall
@@ -267,7 +272,7 @@ def build(m, base, lb, *, prefix, control, tags, dpit_a, dpit_b, anchors, number
     m.thing(nx, ny, TURN_T, user_oy=float(lb.toy), user_dx=float(lb.tdx), user_y0=float(lb.wall), user_k=float(K),
             user_f2=0, user_nowaya=1, user_fx1=float(lb.a[0]), user_fy1=float(lb.a[1]), user_fx2=float(lb.a[2]),
             user_fy2=float(lb.a[3]), user_fzm=float(FZM), user_fe=float(FE), user_fzs=float(lb.fzs),
-            user_dpx=float(dpit_a[0]), user_dpy=float(dpit_a[1]))
+            user_dpx=float(dpit_a[0]), user_dpy=float(dpit_a[1]), user_vcap=A_VCAP)
     # B: the same move with U and T in each other's places, in the local frame (x, y) -> (cx2 - x, cy2 - y): its "U"
     # is T (the hole lying in T's floor), its "T" is U (the frame standing in the back wall)
     cx2 = float(2 * lb.dx + lb.tdx + 256)

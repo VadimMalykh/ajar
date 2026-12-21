@@ -67,6 +67,8 @@ class AjarSideTurn : Actor
 	double user_shelftx, user_shelfty, user_shelftz;// kind 1: the thing's middle in T (drawn there, lying in the tray)
 	int user_yaw;                                   // S7: 180, the local frame is the map's turned half about the vertical
 	double user_cx2, user_cy2;                      // ... through (cx2 / 2, cy2 / 2)
+	double user_vcap;                               // S5: the move caps his speed out of T's wall (local +y) at this, a
+	                                                // tic (0: none; SIDE3's A: he steps out onto its ledge, onsidelobby.zs)
 	bool frameCopies;                               // BLUE's look in the two copies made (as at the start: not synced)
 	int shown;          // the frame's state last made in T: 0 not yet, 1 open, 2 shut
 	int lidTex;         // the lid's picture last laid (its number)
@@ -123,6 +125,7 @@ class AjarSideTurn : Actor
 	Vector3 FrameT(Vector3 p) { return (p.x + user_dx, user_oy - K() * user_fe - K() * (p.z - user_fzm), user_fzs + (p.y - user_fy1) / K()); }
 	Vector3 FrameU(Vector3 q) { return (q.x - user_dx, user_fy1 + K() * (q.z - user_fzs), user_fzm - (q.y - user_oy + K() * user_fe) / K()); }
 	double FramePlaneT() { return user_oy - K() * user_fe; }
+	Vector3 CapOut(Vector3 v) { return user_vcap > 0 && v.y > user_vcap ? (v.x, user_vcap, v.z) : v; }     // (user_vcap)
 	// the pit: T as P's inverse has it beyond the portal (U turned half about x under the hole), moved (dpx, dpy)
 	Vector3 Pit(Vector3 p) { return (p.x + user_dpx, user_fy1 + user_fy2 + user_dpy - p.y, user_fzm - user_fe - p.z); }
 	bool InFrameU(Vector2 p) { return p.x > user_fx1 && p.x < user_fx2 && p.y > user_fy1 && p.y < user_fy2; }
@@ -798,6 +801,7 @@ class AjarSide : EventHandler
 		if (v.z == 0 && lastVelZ < 0 && mo.pos.z <= mo.floorz + 0.01) v.z = lastVelZ;
 		preEye = eye; preVel = v; preAngle = mo.angle; prePitch = mo.pitch; preRoll = mo.roll;
 		FrameView(t, t.L(eye), t.LV(v), t.LA(mo.angle), mo.pitch, mo.roll);
+		rVel = t.CapOut(rVel);
 		Place(mo, t.L(rEye), t.LA(rView.x), rView.y, rView.z, t.LV(rVel));
 		frameIns++;
 		frameInTic = level.maptime;

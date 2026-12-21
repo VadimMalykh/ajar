@@ -69069,26 +69069,31 @@ in the lobby at MAP02 (360, 300), `map_dayreturn.py` `bearer`); key 1 is no long
 MAP02, MAP10 and MAP30 (`map_hinges2.py:256`, a prop at (360, 300)) move up onto the gallery with him;
 `tools/puzzle22.py` (hotelK) and MAP22's MODE 1 walk follow; room 106 stays as the introduction.
 
-**The lab** (stopped 2026-12-21, commit eb2978b: the design does not work as given at A; not merged, **not played by
-Vadim**). Built: SIDE3 (tools/map_side3.py, tools/onside_lobby.py, src/zscript/onsidelobby.zs and onsidelobbytest.zs;
-onside.py `turned(tagged=)`, onside.zs OnMap names SIDE3); 759 baked pictures, 3.6 MB, the wad 0.86 MB, no texel
-MISSING. MODE 1 in the engine (+vid_preferbackend 2): 460 checks, 25 failed.
-- **A does not land him on the ledge.** The move is exact (eye, view, speed), but the speed it keeps is his fall at the
-  move's plane (eye 16 under the floor: 11 a tic, so 13.2 out of T's wall, plus 5.9 up from walking, 9.2 running).
-  Walking he flies 228 before he comes down (the ledge is 134.4 deep, A faces the rail's gap) and lands on T's floor
-  at y TOY + 290..390; slanting or side-stepping in he lands on the ledge with 9..13 a tic and slides off (Doom's
-  floor friction carries 13.2 about 125 further). So the way back through A from the ledge is never reached in play.
-  What would land him (not built: each changes the design): A's move sheds his speed (a per-frame number in
-  onside.zs; the speed check of A then differs from 106's); T's recess behind A deepened to about 200 (a trim
-  tunnel in T's wall; walking lands, running still lands at the ledge's edge, and the slide is still there).
-- **The gap drops him into A.** Walking off the gallery at the gap he lands about 100 south of the face, in A's hole
-  (y 266.4..420 under the gap): "down through the gap" and both whole rounds go into T instead.
-- Working: B both ways (out standing on the gallery facing south, not over the rail, walking and running; back to T's
-  floor beyond B's far end); the rail lying flat holds him and he goes off the ledge beside it unharmed; the ledge is
-  not climbed from T's floor (walk, run); the red door carried through A and B and kept; twins of the body and of
-  10 fixed things at their turned places; the baron made later has a twin; the key dropped on the gallery and the
-  stimpack have pairs in T (the stimpack taken in T, gone in U); nothing of U targets him in T, shots there hurt
-  nothing of U.
-- Not yet found or not yet right: the live imp is gone (destroyed by something not found) before its twin's checks;
-  the key's pair was not reached by the test's walk; MODE 2 pictures, compare pairs, the other maps' checks,
-  mapcheck, portalcheck and pkgdiff not run (stopped first).
+**The lab's first stop** (2026-12-21, commit eb2978b): A threw him over the ledge (its move kept his fall, 13.2 a
+tic out of T's wall; the ledge is 134.4 deep and Doom's floor friction slides him about 125 more), and the rail's gap
+dropped him into A (A lay under the gap).
+
+**Decisions of the session, 2026-12-21** (after the first stop):
+1. Through A he steps out onto the ledge; he is not thrown. A's move alone (106's, SIDE2's and B's keep their speeds)
+   caps the part of his speed out of T's wall at 3 a tic; eye and view as before. Required, by real movement: at every
+   entry (walking, running, eyes any way, slanting, stepped in from the side) he comes to rest on the ledge within 96
+   of T's wall. No deeper recess.
+2. A moves out from under the rail's gap: x 352..416 (B's place mirrored about the lobby's middle), y 266.4..420 as
+   before, on the checkered floor east of the runner; the gap stays at x 224..288. He comes out on the ledge before
+   the flat rail and walks along it to the gap, or over the rail and off its edge. Down through the gap he lands on the
+   runner; nothing on the gallery or at the gap lets him fall into A.
+For MAP22 later (not built now): monsters must not spawn in or fall into A's hole (the lobby's ambush area,
+map_dayreturn.py:1008, covers it; blockmonsters round the hole).
+
+**As built after them** (not merged, **not played by Vadim**): A at x 352..416; `AjarSideTurn.user_vcap` (onside.zs,
+`CapOut`, 0 for every other frame) caps the out-speed at 3. The cap alone leaves the slant and side-step entries at rest
+on A's sill inside its recess (they come down on it with little speed); so, the means beyond the cap:
+onsidelobby.zs `Sill`: standing still (no move key) on the capped frame's sill in T he is carried on out over it at 3 a
+tic (SILL_PUSH), as if it leant out; walking he goes his own way (the way back in is walked). In the engine all 12
+entries come to rest on the ledge 66..68 from T's wall, 69..73 tics after the move. The game's own test switch had
+taken the live imp: ajar.zs culls monsters in autotests by map; SIDE3 is now kept out of it.
+MODE 1 (dev package, +vid_preferbackend 2): 513 checks, 1 failed: **decision 2 does not hold for a run aslant off the
+gap.** Off the gap running at 50 degrees east of south he lands in A (and comes out at rest in its recess in T); at
+10..40 and 60 degrees, and walking at every angle, he lands on the lobby's floor (at 40 on A's west rim, x 358; at 60
+on its east rim, x 405). Stopped there for the session's word; MODE 2, the other labs' and MAP22's checks, mapcheck,
+portalcheck, pkgdiff and the full build not yet run.

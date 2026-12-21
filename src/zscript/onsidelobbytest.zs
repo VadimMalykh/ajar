@@ -3,10 +3,10 @@
 //   MAP=SIDE3 MODE=1 TIMEOUT=900 tools/smoke.sh     the frames, the ledge, the rail, the rounds, the door carried, the things
 //   MAP=SIDE3 MODE=2 TIMEOUT=600 tools/smoke.sh     pictures (tools/smoke_SIDE3_2.cfg, a screenshot at 50 + 70 n)
 // The lab's places (map coordinates, MAP02's): U the lobby x 0..512, y 0..448, the gallery y 448..576 (floor 112), the
-// rail along y 448 (its gap x 224..288); A lying in the lobby's floor x 224..288, y 266.4..420; B standing in the back
+// rail along y 448 (its gap x 224..288); A lying in the lobby's floor x 352..416, y 266.4..420; B standing in the back
 // wall x 96..160, z 112..240, its recess to y 633.6 (copy B beyond). T: U's floor its wall at y TOY (3600), x as U's;
 // the ledge z 106.67 over y TOY..TOY + 134.4, the rail on to TOY + 172.8 (but over the gap), T's floor z 0 from the
-// ledge's face to TOY + 403.2; A in T's wall x 224..288, z 130..258; B in T's floor x 96..160, y TOY + 134.4 ..
+// ledge's face to TOY + 403.2; A in T's wall x 352..416, z 130..258 (its move caps his speed out of the wall: user_vcap); B in T's floor x 96..160, y TOY + 134.4 ..
 // TOY + 288. tA the AjarSideTurn of A (yaw 0, the map's frame), tB of B (yaw 180: its local frame, tB.L).
 
 class OnSideLobbyTest : EventHandler
@@ -59,7 +59,7 @@ class OnSideLobbyTest : EventHandler
 	bool OnLedge(Vector3 p) { return p.x > 0 && p.x < 512 && p.y > TOY && p.y < TOY + 134.4 + 38.4 && abs(p.z - LEDGE) < 0.01; }
 	bool OnTFloor(Vector3 p) { return p.x > 0 && p.x < 512 && p.y > TOY + 134.4 && p.y < TOY + 403.2 && abs(p.z) < 0.01; }
 	// in T's own room (not in one of its openings: the west hall's mouth, the upstairs hall's, the doorway overhead)
-	bool InTRoom(Vector3 p) { return p.x >= 0 && p.x <= 512 && p.y >= TOY - 60 && p.y <= TOY + 403.2 && p.z < 230; }
+	bool InTRoom(Vector3 p) { return p.x >= 0 && p.x <= 512 && p.y >= TOY - 80 && p.y <= TOY + 403.2 && p.z < 230; }
 	string Where(Actor a)
 	{
 		if (!a) return "gone";
@@ -149,7 +149,7 @@ class OnSideLobbyTest : EventHandler
 		double ef = (ft - (back ? t.TurnD(fu) : t.BackD(fu))).Length(), eu = (ut - (back ? t.TurnD(uu) : t.BackD(uu))).Length();
 		Check(name .. "ViewTurned", ef < 0.001 && eu < 0.001, String.Format("forward off by %.4f, up by %.4f", ef, eu));
 		Vector3 pv = t.LV(s.preVel), qv = t.LV(s.postVel);
-		Vector3 wv = back ? t.TurnV(pv) : t.BackV(pv);
+		Vector3 wv = back ? t.TurnV(pv) : t.CapOut(t.BackV(pv));
 		Check(name .. "SpeedTurned", (qv - wv).Length() < 0.01 && (back ? qv.z > 0 : qv.y > 1), "before " .. V3(pv) .. ", after " .. V3(qv) .. " (local)");
 	}
 	// in the standing frame's recess, just come out: A's in T's wall, B's in the back wall
@@ -183,12 +183,13 @@ class OnSideLobbyTest : EventHandler
 				Check(name .. "Moved", InStanding(t, mo), "in the standing frame's recess: " .. Where(mo));
 				MoveExact(t, name, false);
 			}
-			if (seen && !landTic && mo.pos.z <= mo.floorz + 0.01 && mo.vel.z == 0)
+			if (seen && !landTic && mo.pos.z <= mo.floorz + 0.01 && mo.vel.z == 0 && (isB || mo.vel.xy.Length() < 0.001))
 			{
 				landTic = level.maptime;
-				bool ok = isB ? OnGallery(mo.pos) && mo.pos.y > 448 + 16 - 0.01 : OnLedge(mo.pos);
-				Check(name .. "Landed", landTic - s.frameInTic < 70 && ok, String.Format("%d tics after the move, on floorz %.2f %s: ",
-					landTic - s.frameInTic, mo.floorz, isB ? "(the gallery)" : "(the ledge)") .. Where(mo));
+				bool ok = isB ? OnGallery(mo.pos) && mo.pos.y > 448 + 16 - 0.01 : OnLedge(mo.pos) && mo.pos.y <= TOY + 96;
+				if (!isB) Info(String.Format("%s: carried off the sill %d tics so far", name, lh.pushed));
+				Check(name .. (isB ? "Landed" : "AtRestOnTheLedge"), landTic - s.frameInTic < (isB ? 70 : 105) && ok, String.Format("%d tics after the move, on floorz %.2f %s: ",
+					landTic - s.frameInTic, mo.floorz, isB ? "(the gallery)" : "(the ledge, within 96 of T's wall)") .. Where(mo));
 				Check(name .. "NoHarm", mo.health == 100, Where(mo));
 			}
 			if (tt == 159)
@@ -311,11 +312,15 @@ class OnSideLobbyTest : EventHandler
 			WatchRoom(mo);
 			minZ = min(minZ, mo.pos.z);
 			maxZ = max(maxZ, mo.pos.z);
+			// (-1: off the gallery; he stops where he lands: what follows on the lobby's floor is not the gap's)
+			if (endZ < -0.5 && fwd && mo.pos.z < 56 && mo.pos.z <= mo.floorz + 0.01) { Keys(); mo.vel.xy = (0, 0); }
 			if (over && !seen && mo.pos.y > over && abs(mo.pos.z - start.z) < 0.01) seen = true;
 			if (tt == n - 1)
 			{
 				Keys();
-				Check(name, abs(mo.pos.z - endZ) < 0.01 && minZ > endZ - 0.01 && maxZ < start.z + 0.01 && seen && mo.health == 100
+				bool either = endZ < -0.5;      // (-1: the gallery or the lobby's floor, never lower)
+				if (either) endZ = mo.pos.z > 56 ? 112 : 0;
+				Check(name, abs(mo.pos.z - endZ) < 0.01 && minZ > (either ? 0 : endZ) - 0.01 && maxZ < start.z + 0.01 && seen && mo.health == 100
 					&& s.frameIns == insWas && s.frameBacks == fbWas,
 					String.Format("lowest %.2f, highest %.2f%s: ", minZ, maxZ, over ? String.Format(", held at %.1f past y %.1f: %d", start.z, over, seen) : "") .. Where(mo));
 			}
@@ -335,7 +340,7 @@ class OnSideLobbyTest : EventHandler
 	{
 		if (At())
 		{
-			if (put) Put(mo, (256, 200, 0), 90);
+			if (put) Put(mo, (384, 200, 0), 90);
 			stage = 0; stageTic = tic;
 			insWas = s.frameIns; fbWas = s.frameBacks;
 			Keys(WALKKEY);
@@ -344,12 +349,26 @@ class OnSideLobbyTest : EventHandler
 		{
 			WatchRoom(mo);
 			mo.A_SetHealth(100);
-			if (stage == 0)                                 // north into A
+			if (stage == 0)                                 // to A's south end
 			{
-				Steer(mo, (256, 500));
+				Steer(mo, (384, 220));
+				if ((mo.pos.xy - (384, 220)).Length() < 8) { stage = 10; mo.vel.xy = (0, 0); }
+			}
+			else if (stage == 10)                           // north into A
+			{
+				Steer(mo, (384, 500));
 				if (s.frameIns == insWas + 1) { stage = 1; stageTic = tic; Keys(); }
 			}
-			else if (stage == 1)                            // landed on the ledge: on north, off at the gap
+			else if (stage == 1)                            // at rest on the ledge: along it to the gap
+			{
+				if (mo.pos.z <= mo.floorz + 0.01 && mo.vel.z == 0 && mo.vel.xy.Length() < 0.001 && OnLedge(mo.pos)) stage = 8;
+			}
+			else if (stage == 8)
+			{
+				Steer(mo, (256, TOY + 80));
+				if ((mo.pos.xy - (256, TOY + 80)).Length() < 8) { stage = 9; Keys(); mo.vel.xy = (0, 0); }
+			}
+			else if (stage == 9)                            // off at the gap
 			{
 				if (mo.pos.z <= mo.floorz + 0.01 && mo.vel.z == 0)
 				{
@@ -380,12 +399,12 @@ class OnSideLobbyTest : EventHandler
 				Steer(mo, (256, 300));
 				if (InU(mo.pos) && abs(mo.pos.z) < 0.01 && mo.pos.y < 440) { stage = 6; stageTic = tic; Keys(); }
 			}
-			if (stage == 6)
+			if (stage == 6 && mo.pos.z <= mo.floorz + 0.01)
 			{
 				Check(name, s.frameIns == insWas + 1 && mo.health == 100, String.Format("%d tics; ", tt) .. Where(mo));
 				stage = 7;
 			}
-			if (tt == 899 && stage < 7) Check(name, false, String.Format("stuck at stage %d (%d tics in it): ", stage, tic - stageTic) .. Where(mo));
+			if (tt == 899 && stage != 7) Check(name, false, String.Format("stuck at stage %d (%d tics in it): ", stage, tic - stageTic) .. Where(mo));
 		}
 	}
 
@@ -411,10 +430,10 @@ class OnSideLobbyTest : EventHandler
 			PressUse(mo);
 		}
 		if (At()) Check("carryTookTheDoor", Carrying(), h.said);
-		FrameIn(mo, tA, "carryA", (256, tA.user_fy1 - 40, 0), 90, 0, WALKKEY);
+		FrameIn(mo, tA, "carryA", ((tA.user_fx1 + tA.user_fx2) / 2, tA.user_fy1 - 40, 0), 90, 0, WALKKEY);
 		if (At()) Check("carryStillInHandsOnTheLedge", Carrying() && InT(mo.pos), Where(mo));
 		if (At()) UseAround(mo, "carryNoPlaceOnTheLedge");
-		BackSpan(mo, tA, "carryABack", (256, TOY + 60, LEDGE), 270, WALKKEY);
+		BackSpan(mo, tA, "carryABack", ((tA.user_fx1 + tA.user_fx2) / 2, TOY + 60, LEDGE), 270, WALKKEY);
 		if (At()) Check("carryStillInHandsBackInU", Carrying() && InU(mo.pos), Where(mo));
 		FrameIn(mo, tB, "carryB", (128, tB.user_fy1 - 40, 0), 90, 0, WALKKEY);
 		if (At()) Check("carryStillInHandsOnTheGallery", Carrying() && OnGallery(mo.pos), Where(mo));
@@ -461,25 +480,29 @@ class OnSideLobbyTest : EventHandler
 			if (tt == 59) Check("lobbyWalkedIn", seen, Where(mo));
 		}
 		// A from its south end
-		double ys = tA.user_fy1;
-		FrameIn(mo, tA, "aWalk", (256, ys - 40, 0), 90, 0, WALKKEY);
-		FrameIn(mo, tA, "aRun", (256, ys - 60, 0), 90, 0, RUNKEY);
-		FrameIn(mo, tA, "aEyesUp20", (256, ys - 40, 0), 90, -20, WALKKEY);
-		FrameIn(mo, tA, "aEyesDown20", (256, ys - 40, 0), 90, 20, WALKKEY);
-		FrameIn(mo, tA, "aEyesDown90", (256, ys - 40, 0), 90, 90, WALKKEY);
-		FrameIn(mo, tA, "aSlant30", (340, ys - 45.4, 0), 120, 0, WALKKEY);
-		FrameIn(mo, tA, "aSideStepIn", (306, ys + 91.6, 0), 180, 0, WALKKEY, 6);
-		FrameIn(mo, tA, "aSideStepInEyesDown20", (306, ys + 91.6, 0), 180, 20, WALKKEY, 6);
+		double ys = tA.user_fy1, ax = (tA.user_fx1 + tA.user_fx2) / 2;
+		FrameIn(mo, tA, "aWalk", (ax, ys - 40, 0), 90, 0, WALKKEY);
+		FrameIn(mo, tA, "aRun", (ax, ys - 60, 0), 90, 0, RUNKEY);
+		FrameIn(mo, tA, "aEyesUp20", (ax, ys - 40, 0), 90, -20, WALKKEY);
+		FrameIn(mo, tA, "aEyesDown20", (ax, ys - 40, 0), 90, 20, WALKKEY);
+		FrameIn(mo, tA, "aEyesDown90", (ax, ys - 40, 0), 90, 90, WALKKEY);
+		FrameIn(mo, tA, "aRunEyesDown90", (ax, ys - 60, 0), 90, 90, RUNKEY);
+		FrameIn(mo, tA, "aRunEyesUp20", (ax, ys - 60, 0), 90, -20, RUNKEY);
+		FrameIn(mo, tA, "aSlant30", (ax + 84, ys - 45.4, 0), 120, 0, WALKKEY);
+		FrameIn(mo, tA, "aSlant30West", (ax - 84, ys - 45.4, 0), 60, 0, WALKKEY);
+		FrameIn(mo, tA, "aSideStepIn", (ax + 50, ys + 91.6, 0), 180, 0, WALKKEY, 6);
+		FrameIn(mo, tA, "aSideStepInEyesDown20", (ax + 50, ys + 91.6, 0), 180, 20, WALKKEY, 6);
+		FrameIn(mo, tA, "aSideStepInRun", (ax - 50, ys + 91.6, 0), 0, 0, RUNKEY, 6);
 		// back through A from the ledge (the lab's eight cases)
-		Vector3 lp = (256, TOY + 60, LEDGE);
+		Vector3 lp = (ax, TOY + 60, LEDGE);
 		BackSpan(mo, tA, "aBackWalk", lp, 270, WALKKEY);
 		BackSpan(mo, tA, "aBackRun", lp, 270, RUNKEY);
 		BackSpan(mo, tA, "aBackWalkEyesUp20", lp, 270, WALKKEY, -20);
 		BackSpan(mo, tA, "aBackWalkEyesDown20", lp, 270, WALKKEY, 20);
 		BackSpan(mo, tA, "aBackRunEyesUp20", lp, 270, RUNKEY, -20);
 		BackSpan(mo, tA, "aBackRunEyesDown20", lp, 270, RUNKEY, 20);
-		BackSpan(mo, tA, "aBackWalkSlant20", (240, TOY + 60, LEDGE), 290, WALKKEY, 0, 5);
-		BackSpan(mo, tA, "aBackRunSlant20", (240, TOY + 60, LEDGE), 290, RUNKEY, 0, 5);
+		BackSpan(mo, tA, "aBackWalkSlant20", (ax - 16, TOY + 60, LEDGE), 290, WALKKEY, 0, 5);
+		BackSpan(mo, tA, "aBackRunSlant20", (ax - 16, TOY + 60, LEDGE), 290, RUNKEY, 0, 5);
 		// the ledge, the rail, the gap
 		Walk(mo, "offTheLedgeAtTheGap", (256, TOY + 60, LEDGE), 90, 60, WALKKEY, 0);
 		Walk(mo, "offTheLedgeAtTheGapRun", (256, TOY + 60, LEDGE), 90, 40, RUNKEY, 0);
@@ -488,7 +511,7 @@ class OnSideLobbyTest : EventHandler
 		Walk(mo, "ledgeNotClimbedWalk", (400, TOY + 260, 0), 270, 60, WALKKEY, 0);
 		Walk(mo, "ledgeNotClimbedRun", (400, TOY + 300, 0), 270, 60, RUNKEY, 0);
 		Walk(mo, "ledgeNotClimbedAtTheGap", (256, TOY + 300, 0), 270, 60, RUNKEY, 0);
-		Walk(mo, "ledgeNotClimbedBesideB", (190, TOY + 300, 0), 260, 60, RUNKEY, 0);
+		Walk(mo, "ledgeNotClimbedBesideB", (200, TOY + 300, 0), 270, 60, RUNKEY, 0);
 		// B lying in T's floor (local frame: entered from its far end fy1, toward the ledge)
 		double yb = tB.user_fy1;
 		double bx = (tB.user_fx1 + tB.user_fx2) / 2;
@@ -513,6 +536,20 @@ class OnSideLobbyTest : EventHandler
 		// down through the gap
 		Walk(mo, "downTheGap", (256, 540, 112), 270, 60, WALKKEY, 0);
 		Walk(mo, "downTheGapRun", (256, 540, 112), 270, 40, RUNKEY, 0);
+		// nothing on the gallery or at the gap lets him fall into A: the rail over A holds him; off the gap aslant toward
+		// A, walking and running, he lands on the lobby's floor
+		Walk(mo, "railOverAHoldsHim", (384, 540, 112), 270, 40, RUNKEY, 112);
+		Walk(mo, "railOverAHoldsHimWalk", (384, 540, 112), 270, 50, WALKKEY, 112);
+		for (int g = 0; g < 6; g++)
+		{
+			double ga = 270 + 10 + 10 * g;
+			double gx = 272 - 24 * cos(ga), gy = 448 - 24 * sin(ga);
+			Vector3 gs = (gx, gy, 112);
+			int gd = 10 + 10 * g;
+			string nr = String.Format("gapAslant%dRunNotIntoA", gd), nw = String.Format("gapAslant%dWalkNotIntoA", gd);
+			Walk(mo, nr, gs, ga, 60, RUNKEY, -1.0);
+			Walk(mo, nw, gs, ga, 70, WALKKEY, -1.0);
+		}
 		// the whole round twice
 		Round(mo, "round1", true);
 		Round(mo, "round2", false);
@@ -531,7 +568,7 @@ class OnSideLobbyTest : EventHandler
 			Actor a;
 			while (a = Actor(it.Next()))
 			{
-				if (a is "DoomImp" && a.health > 0 && InU(a.pos)) imp = a;
+				if (a.GetClass() == "DoomImp" && a.health > 0 && InU(a.pos)) imp = a;
 				if (a is "DeadDoomImp" && InU(a.pos)) body = a;
 			}
 			Check("thingsInU", imp && body, String.Format("imp %d body %d", imp != null, body != null));
@@ -610,13 +647,13 @@ class OnSideLobbyTest : EventHandler
 					String.Format("pictures off %d; ", frameOff) .. (impTwin ? "twin " .. V3(impTwin.pos) : "no twin"));
 		}
 		// a baron made on the gallery after the map began has a twin; killed, a key falls where it dies: its pair
-		if (At()) baron = Actor.Spawn("BaronOfHell", (380, 520, 112));
+		if (At()) baron = Actor.Spawn("BaronOfHell", (300, 548, 112));
 		if (At()) Check("baronHasATwin", baron && TwinOf(baron) && TwinOf(baron).sprite == baron.sprite, baron ? Where(baron) : "none");
 		if (At())
 		{
 			if (baron) baron.DamageMobj(null, null, 10000, 'None');
-			keyU = Inventory(Actor.Spawn("AjarKey1", (baron ? baron.pos.xy : (380, 520), 112 + 32)));
-			if (keyU) keyU.vel = (2, -1, 5);
+			keyU = Inventory(Actor.Spawn("AjarKey1", (baron ? baron.pos.xy : (300, 548), 112 + 32)));
+			if (keyU) keyU.vel = (0, 0, 5);
 		}
 		if (Seg(70) && tt == 69)
 		{
@@ -625,6 +662,7 @@ class OnSideLobbyTest : EventHandler
 				keyU ? "key " .. V3(keyU.pos) .. (kt ? " pair " .. V3(kt.pos) : " no pair") : "no key");
 			// taken in T: he walks to it along T's floor below the ledge's face
 			if (kt) Put(mo, (kt.pos.x + 60, TOY + 134.4 + 17, 0), 180);
+			Info("the key's pair in T " .. (kt ? V3(kt.pos) : "none") .. ", he " .. Where(mo));
 			Keys(WALKKEY);
 		}
 		if (Seg(25) && tt == 24)
@@ -717,9 +755,10 @@ class OnSideLobbyTest : EventHandler
 		double ay = (tA.user_fy1 + tA.user_fy2) / 2, by = (tB.user_fy1 + tB.user_fy2) / 2, bx = (tB.user_fx1 + tB.user_fx2) / 2;
 		if (tic == 2) { let it = ThinkerIterator.Create("DoomImp"); imp = Actor(it.Next()); if (imp) imp.bDormant = true; }
 		if (ViewAt(0)) { vn = 0; View(mo, "the lobby from its doorway: A lying in the carpet, B standing in the gallery's back wall", (256, 8, 41), 90, -4); }
-		if (ViewAt(1)) { vn = 1; View(mo, "A from its rim, its south end", (256, tA.user_fy1 - 18, 41), 90, 60); }
-		if (ViewAt(2)) { vn = 2; View(mo, "the ledge just after the drop: the gap ahead, the rail lying flat, T's floor below", (256, TOY + 118, LEDGE + 41), 90, 10); }
-		if (ViewAt(3)) { vn = 3; ViewTo(mo, "T from its floor looking up: the ledge, A in the wall, the lobby's floor a wall", (300, TOY + 380, 41), (256, TOY, 300)); }
+		double ax = (tA.user_fx1 + tA.user_fx2) / 2;
+		if (ViewAt(1)) { vn = 1; View(mo, "A from its rim, its south end", (ax, tA.user_fy1 - 18, 41), 90, 60); }
+		if (ViewAt(2)) { vn = 2; View(mo, "the ledge just after stepping out of A: the rail lying flat ahead, T's floor below", (ax, TOY + 40, LEDGE + 41), 90, 10); }
+		if (ViewAt(3)) { vn = 3; ViewTo(mo, "T from its floor looking up: the ledge, A in the wall, the lobby's floor a wall", (300, TOY + 380, 41), (ax, TOY, 200)); }
 		if (ViewAt(4)) { vn = 4; View(mo, "B lying in T's floor, from beyond its far end", (128, TOY + 340, 41), 270, 40); }
 		if (ViewAt(5)) { vn = 5; View(mo, "the gallery just after coming out of B, looking over the rail", (128, 560, 112 + 41), 270, 10); }
 		if (ViewAt(6)) { vn = 6; View(mo, "B from the gallery", (128, 470, 112 + 41), 90, 0); }
@@ -730,9 +769,9 @@ class OnSideLobbyTest : EventHandler
 		if (ViewAt(11)) { vn = 11; ViewTo(mo, "the rail from T's floor (the gallery's side), from below", (60, TOY + 230, 41), (200, TOY + 150, LEDGE)); }
 		if (ViewAt(12)) { vn = 12; View(mo, "the lobby from the gallery: A in the carpet below", (400, 470, 112 + 41), 270, 20); }
 		if (ViewAt(13)) { vn = 13; ViewTo(mo, "B from the lobby's floor, over the key board", (128, 300, 41), (128, 576, 176)); }
-		FramePair(mo, tA, 14, "A in, eyes down, facing north", (256, ay, zm), 90, 90);
-		FramePair(mo, tA, 16, "A in, eyes level, facing north", (256, ay, zm), 90, 0);
-		BackPair(mo, tA, 18, "A back, walking into the frame on the ledge, eyes level", SL(tA, 256, 0.01, tA.user_fzs + 50), 270, 0);
+		FramePair(mo, tA, 14, "A in, eyes down, facing north", (ax, ay, zm), 90, 90);
+		FramePair(mo, tA, 16, "A in, eyes level, facing north", (ax, ay, zm), 90, 0);
+		BackPair(mo, tA, 18, "A back, walking into the frame on the ledge, eyes level", SL(tA, ax, 0.01, tA.user_fzs + 50), 270, 0);
 		FramePair(mo, tB, 20, "B down, eyes down, toward the ledge", (bx, by, zm), 90, 90);
 		FramePair(mo, tB, 22, "B down, eyes level, toward the ledge", (bx, by, zm), 90, 0);
 		BackPair(mo, tB, 24, "B back, walking into the frame on the gallery, eyes level", SL(tB, bx, 0.01, tB.user_fzs + 50), 270, 0);

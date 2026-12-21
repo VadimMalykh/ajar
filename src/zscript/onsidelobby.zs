@@ -10,6 +10,11 @@
 //   Pairs  Every pick-up lying inside U (also one dropped or spawned after the map began) has a twin in T, the same
 //          thing at its turned place, drawn lying (rolled a quarter, as SIDE's stimpack on its wall), taken where it can be
 //          touched; taken in either place, it is gone from both (onside.zs SyncShelf, made general).
+//   Sill   A's move caps his speed out of T's wall (AjarSideTurn.user_vcap, onside.zs CapOut): he steps out of the
+//          standing frame onto the ledge, not thrown over it. Where he comes down on the frame's sill (the slant and
+//          side-step entries: little speed left) and stands there without walking, he is carried on out over the sill
+//          at SILL_PUSH a tic (as if it leant out), so that every entry ends at rest on the ledge; walking he goes his
+//          own way (the way back in through A is walked).
 //   Quiet  While he is in T no monster of U keeps him as its target (it cannot see him there: T is joined to nothing
 //          of U).
 // What is seen through the frames (the pits, copy B, the copy behind A in T) is the room as built: no things there.
@@ -79,7 +84,9 @@ class AjarSideTwin : Actor
 		TROO A -1;
 		Stop;
 	}
-	override void Tick() {}          // (set by AjarSideLobbyHandler each tic, after the moves)
+	// it follows its source in its own tic: made after its source, it ticks after it (the source's place, frame and
+	// facing of this tic, not the last one's); AjarSideLobbyHandler makes and ends twins
+	override void Tick() { if (src && lobby) Follow(); }
 
 	static AjarSideTwin Make(AjarSideLobby l, Actor a, bool fixed)
 	{
@@ -217,6 +224,27 @@ class AjarSideLobbyHandler : EventHandler
 	int quieted;                    // monsters of U that lost him as their target while he was in T (the tests)
 	int madeTwins, madePairs, takenSync;
 
+	const SILL_PUSH = 3.0;
+	AjarSideTurn capped;            // the frame whose move caps his speed (A)
+	int pushed;                     // tics he was carried off the sill (the tests)
+	// standing still on the capped frame's sill in T (in its recess, the plane behind him, the sill under some of him):
+	// carried on out over it
+	void Sill(PlayerPawn mo)
+	{
+		let t = capped;
+		if (!t || !mo || mo.player.cmd.forwardmove || mo.player.cmd.sidemove) return;
+		Vector3 l = t.L(mo.pos);
+		if (abs(l.z - t.user_fzs) > 0.01 || mo.pos.z > mo.floorz + 0.01) return;
+		if (l.x < t.user_fx1 + t.user_dx || l.x > t.user_fx2 + t.user_dx) return;
+		if (l.y < t.FramePlaneT() || l.y > t.user_oy + mo.radius) return;
+		Vector3 v = t.LV(mo.vel);
+		if (v.y >= SILL_PUSH) return;
+		v.y = SILL_PUSH;
+		mo.vel = t.LV(v);
+		mo.player.vel = mo.vel.xy;
+		pushed++;
+	}
+
 	static AjarSideLobbyHandler Get() { return AjarSideLobbyHandler(EventHandler.Find("AjarSideLobbyHandler")); }
 
 	bool Ours(Actor a)
@@ -276,6 +304,9 @@ class AjarSideLobbyHandler : EventHandler
 		let li = ThinkerIterator.Create("AjarSideLobby");
 		lobby = AjarSideLobby(li.Next());
 		if (!lobby) return;
+		let ti = ThinkerIterator.Create("AjarSideTurn");
+		AjarSideTurn t;
+		while (t = AjarSideTurn(ti.Next())) if (t.user_vcap > 0) capped = t;
 		// the fixed things of the places the copies are made of
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
@@ -317,11 +348,11 @@ class AjarSideLobbyHandler : EventHandler
 				if (tw) { twins.Push(tw); madeTwins++; }
 			}
 		}
-		// the twins follow (a monster's leaves with it when it leaves U)
+		// the twins stay while their sources are in U (a monster's leaves with it when it leaves U)
 		for (int i = twins.Size() - 1; i >= 0; i--)
 		{
 			let tw = twins[i];
-			if (tw && tw.src && (tw.fixed || lobby.InU(tw.src.pos))) { tw.Follow(); continue; }
+			if (tw && tw.src && (tw.fixed || lobby.InU(tw.src.pos))) continue;
 			if (tw) tw.Destroy();
 			twins.Delete(i);
 		}
@@ -342,6 +373,7 @@ class AjarSideLobbyHandler : EventHandler
 		}
 		// while he is in T, nothing of U keeps him as its target
 		let mo = players[consoleplayer].mo;
+		Sill(PlayerPawn(mo));
 		if (mo && lobby.InT(mo.pos))
 		{
 			let mi = BlockThingsIterator.CreateFromPos(c.x, c.y, -1000, 4000, r, false);

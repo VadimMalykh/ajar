@@ -1612,6 +1612,7 @@ class AjarHandler : EventHandler
 			&& !(level.mapname ~== "TRIO")       // (the Trio lab's pen: triotest.zs)
 			&& !(level.mapname ~== "MAP11" && autotest == 12) && !(level.mapname ~== "MAP13" && autotest == 4)     // (the wings' residents, counted then cleared: map11wing.zs, map13test.zs)
 			&& !(level.mapname ~== "FLIP")       // (the 64 Flip lab's imp: fliptest.zs)
+			&& !(level.mapname ~== "SIDE3")      // (the lobby on its side's imp, its twin in T: onsidelobbytest.zs)
 			&& !(level.mapname ~== "BOOTH")      // (the control booth trial's company: boothtest.zs)
 			&& !(level.mapname ~== "LOOP")       // (the loop lab's flood and MAP01's company: looptest.zs)
 			&& !(level.mapname ~== "ROUND")      // (the four-times lab's tenants: roundtest.zs)
