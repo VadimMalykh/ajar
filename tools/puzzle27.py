@@ -83,7 +83,7 @@ def check(way=False, no_kill=False):
     j1, j2 = V.min_journeys(V.out_built), V.min_journeys(V.secret)
     lines = ["puzzle27: model=Refueling Base, id's back passages shut; the second version: the Flip, doorway 2 walled, "
              "the gate's three leaves (W: the study, ST, CP), the row in HL, the gatehouse, the tenant by rule T, the found door "
-             "behind the burst wall, the left leaf in the study, the secret night room and its own door (tools/puzzle27v2.py VARIANT=BSR, the walks folded)",
+             "behind the burst wall, the left leaf in the study, the secret night room and its own door (tools/puzzle27v2.py VARIANT=" + VARIANT + ", the walks folded)",
              f"puzzle27: states={n}",
              f"puzzle27: wayOut={'yes' if ends else 'NO'} moves={dist[be][0] if ends else '-'}",
              f"puzzle27: secretWayOut={'yes' if secs else 'NO'} moves={dist[bs][0] - 1 if secs else '-'}+lever",

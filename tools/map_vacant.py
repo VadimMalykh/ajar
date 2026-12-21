@@ -611,7 +611,7 @@ def parts(p, eve):
     X = set(XA_SECS) | set(XB_SECS) | {NR}
     if eve:
         # four parts that only hung doors join
-        want = {"W": (134, W | CV, ST | HL | X), "ST": (0, ST, W | CV | HL | X), "HL": (62, HL | {"PK"}, W | CV | ST | X),
+        want = {"W": (134, W | CV, ST | HL | X), "ST": (0, ST, W | CV | HL | X), "HL": (62, HL, W | CV | ST | X | {"PK"}),      # (the gate as a loop: the eve's pocket walled until the burst)
                 "XA+XB+NR": (144, X, W | CV | ST | HL), "NR": (NR, X, W | CV | ST | HL)}
     else:
         want = {"W": (134, W | CV, ST | HL | X | {LEDGE}), "ST": (0, ST | CV | {LEDGE} | W, HL | X),
