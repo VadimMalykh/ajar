@@ -69219,3 +69219,7 @@ the east pocket (x 128..192, the armour bonus's) is seen from the start, so MAP2
 slanting walls, sloped planes with a baked picture, are smeared when he stands beside them on T's floor (view 12);
 the lab's step 2, which he played ("all are working"), has the same walls. His to judge in play; if it is to be
 mended, with MAP26's task (a finer baked picture along the slope).
+
+**The last round (2026-12-21, the session's; `wt.sh pack` at 7f6b6d7, main 493d44b merged in: notes alone).** The
+packed package is the worker's full build of 36f501a entry for entry (`tools/pkgdiff.py`: ajar.pk3 8386 of 8386
+identical, ajar-classic.pk3 395 of 395), so its checks above are the round's. Merged with that.
