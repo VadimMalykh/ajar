@@ -69012,10 +69012,77 @@ south side before the dining room. Or in the console `warp -7520 12510`, face so
 carpet; in T the soulsphere lies in its tray in the floor by the bed's head; walk back into the frame standing in the
 wall: he is set at the hole's rim, facing the door.
 
-**Not played by Vadim.**
+**Played by Vadim on 2026-12-21: "It kind of working", four points: "MAP22: room 106 after his play: three mends", at the end.**
 
 **The last round (2026-12-21, the session's; `wt.sh pack` at c9bddaa, main c3cd2ee merged in: notes alone).** The packed
 package is the worker's full build of 759aa85 entry for entry (`tools/pkgdiff.py`: ajar.pk3 8386 of 8386 identical,
 ajar-classic.pk3 172 of 172), so its checks above are the round's. The session's look at the pictures (v00, v01, v07,
 v09, v13, v14: the room from its door, the niche from below, T after the drop, the tray, the span's end, the hall with
 106's door open): the room, the hole and the niche agree upright and turned; nothing missing. Merged with that.
+
+## MAP22: room 106 after his play: three mends (task side-106-mends, 2026-12-21; a worker on Opus for Claude on Fable)
+
+**His words** (after his play of "MAP22: the room on its side, as built"): "Ok, I tried map22. It kind of working. But:
+1. I can take it without side frame, just staying on the bed. 2. Room behind side frame is visibly different. For
+example room door is always open (which is on ceiling now), even though in original room it got closed. 3. Also this
+door cannot be opened in side-room" (his picture for 3: the bath's door lying on its side in a wall of T). His 4th point
+(a bigger room, part of the puzzle) is the session's.
+
+**The cause of 1.** GZDoom touches a pick-up at the place a move is *tried*, before the wall stops the move (Doom's old
+"items taken through a thin wall"), and vertically it reaches up to his height over his feet (measured: from the floor
+a thing 55 up is taken, 57 not). Running at the back wall from the bed, the last step before the wall is tried up to
+about 10 past his box at the wall (a step is at most his radius less 1, 15, when he goes faster: a fling of 29.9 a tic
+reached 13 past). The soulsphere stood 16 into the niche at radius 8: his middle had to be tried 8.3 past the wall.
+Measured on main's 106: a probe of radius 8 standing 12 in (4 nearer) was taken by a run from the bed, as were 8 and 4 in; the
+thing itself on the narrow phases of a run's last step (180 runs of the new sweeps missed it; he hit it). The old
+checks placed him at the wall and so never tried a move into it.
+
+**The mends, as built** (`tools/side22.py`, `src/zscript/onside.zs` one line, `src/zscript/side22test.zs`):
+1. **The niche**: 28 deep (was 32; deeper than 28.8 and its tray in T, deeper than his step of 24, is a trap: the old
+   tray, 26.7 deep, was one, found by the new check `trayNoTrap`), 40 wide, sill 60, top 104 as before. **The thing**
+   22 into it (local (36, 582, 60): 4 off the niche's middle away from the door, so it is seen whole past the near
+   jamb), `AjarSideShelfSoul` radius 2 (was 8). The nearest a tried middle comes is 23 short of it, the touch needs
+   under 18: 5 to spare against any move the engine makes. In T it lies drawn on the tray's floor (23.3 deep), its
+   middle 10.8 under T's floor (`user_shelftz`); the thing itself as before (top 4 over T's floor, taken by walking).
+2. **The door**: Door_Open (11, speed 24) in place of Door_Raise on 106's two door lines (asserted to be guest()'s);
+   once opened by USE it stays open, as the copies have it; blockmonsters stays; every other guest room as it was.
+3. **The bath**: `guest(bathdoor=False)`, an open doorway as SIDE2's guest room has; the excerpt had left MAP02's line
+   properties of 106's bath door there (its door lines with MAP02's sector numbers, its jambs), which guest()'s door
+   used to overwrite: taken off (asserted present). T, the pit and the copy behind T's frame show the bath through its
+   doorway on its side, tub and sink as bodies; in T the doorway is 53 high and 40 over the floor: not passed.
+
+**Nothing else of MAP22 changed**: a comparison of the TEXTMAPs by coordinates (main's package and this one): the
+6347 lines outside room 106, T, the pit and their controls identical with their sides and sectors, the 554 things
+outside identical; inside, 1336 lines against 1412.
+
+**The checks** (one full build of 4d37b6b into the task's scratch, `+vid_preferbackend 2`, no script error):
+- **MAP22 MODE 18**: 347 checks, 0 failed (the 301 before, and: 42 reach checks by real movement, `ReachRuns`:
+  walking, running and strafe-running at the wall under it from the quilt, the pillow, the floor east of the table,
+  the table and the lamp, slanting from either side, sliding along the wall with the strafe turned, pressed into the
+  corner by the bed's head (4 x 12 facings), runs started 0.7 apart over a step's phase (16, 16 and 12 runs), thrown
+  at the wall at 14.9, 22 and 29.9 a tic, and five with 4 to spare (a probe of radius 6 in its place); `trayNoTrap`
+  (stood over the tray's middle in T, then out: feet -23.33, walked out on T's floor; it failed on main's 106:
+  -26.67, stuck); `doorStaysOpen300`, `doorStaysOpen2000` and `doorStaysOpenToTheEnd` (5955 tics after USE, the turn
+  and the hall's company between; the tests never had to open it).
+- **MAP22 MODE 19**: 22 pictures (17 as before, then after a real USE at tic 1180: the niche from the bed, the door
+  from U and the same view in T 2000 tics after USE, the bath through its doorway from U and in T), INDEX.txt; the
+  move's pairs by `tools/onside_compare.py` 4.442%, 5.989%, 1.807% (as before); the door's pair 19.8%, the bath's
+  8.6% (below).
+- **MAP22's own modes** (this package; main's for those without counts, the same): 1 106/0, 2 14/0, 4 (9 lines), 5
+  (20), 8 34/0, 9 34/0, 11 24/0, 12 1/0, 13 (27 lines, 8 pictures), 14 19/0, 15 6/0, 16 7/0, 17 (17, 6), 40 10/0; the
+  picture modes 3 (147), 6 (9), 7 (80), 10 (70) as main's.
+- **`tools/puzzle22.py`** in the build: 10 door actions, 1,269,329 states, 0 stuck, nothing lost (unchanged).
+- **The lab**: SIDE2 1 67/0, 2 1/0, 3 254/0, 4 1/0; SIDE 1..6 67/0, 1/0, 25/0, 1/0, 11/0, 8/0; BLANK 1 21/0; SIDEE 1
+  51/0, 2 1/0. No script error in any run.
+- **mapcheck MAP22**: 29 problems as before (18 WALL, 11 SLOT, the VOID thing 20900 in T), none in room 106.
+- **portalcheck MAP22**: the same 36 lines as main's.
+- **pkgdiff against main's package**: ajar.pk3 7822 entries identical, 564 differ (maps/MAP22.wad, zscript/onside.zs,
+  zscript/side22test.zs, 561 AJSV pictures, renumbered as T changed), 29 new (AJSV0575..0603); ajar-classic.pk3 172 of
+  172 identical.
+
+**What does not work / left**: the pair "the door long after USE, U and T" differs by 19.8% and the bath's pair by
+8.6%: the views are the copy's turn of the U view, but T is stretched (K 1.2), so the wallpaper's stripes and the
+perspective differ; the door is open and the bath alike in both (looked at). In T the sphere's lower half is hidden
+by the tray's near rim from the standing view (it lies in the tray).
+
+**Not played by Vadim.**
