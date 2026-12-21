@@ -37,6 +37,7 @@ import ajarmap
 import map_hinges2 as mh2
 import onside
 import side22
+import sidetrace
 from udmf import Map, rect
 
 K = 1.2
@@ -57,6 +58,7 @@ FZM, FE = -16, 48           # A: the move's plane in U, T's recess behind A's st
 FFLOOR = FZM - FE
 B = (96, 160)               # frame B standing in the back wall
 BZ = (112, 240)             # ... from the gallery's floor up 128 (in T: 153.6 long)
+assert (A, B, WALL_Y, GZ) == (sidetrace.A, sidetrace.B, sidetrace.WALL_Y, sidetrace.GZ)     # what they left forty years on
 B_DEPTH = 64                # B's hole in T's floor (T's measure; its move's plane at -16, as A's in U)
 B_REAL = K * FE             # B's recess in U (U's measure: 57.6): T's -16..-64 seen through
 B_T = K * B_DEPTH           # ... as the turned source has it for T (76.8: T's 0..-64)

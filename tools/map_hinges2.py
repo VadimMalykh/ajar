@@ -25,6 +25,7 @@ BLUE, which leads to the cellar and key 2. Keys 2 and 3 together open
 suite 203 upstairs: GREEN, which leads to the terrace. From there: garden,
 stone doorway, balcony, VIOLET, and a drop to the lobby.
 """
+import copy
 import os
 
 import ajarmap
@@ -340,6 +341,13 @@ things(POOL, (3500, 220))
 # the way out: two more between you and it
 things(SERGEANT, (5240, 48), angle=180)
 things(ZOMBIE, (5240, 208), angle=180)
+
+# What MAP22's two side frames left here (tools/sidetrace.py). THEN is this map without it: what MAP22 and its lab SIDE3
+# lift the hotel of forty years ago from (the frames themselves stand there). Last of all: no sector's number moves.
+THEN = copy.deepcopy(m)
+import sidetrace                                # noqa: E402  (it reads this module's numbers)
+sidetrace.floor(m)
+sidetrace.over(m)
 
 # The same level as a graph, for tools/solve.py. Keep in step with the above.
 PUZZLE = dict(

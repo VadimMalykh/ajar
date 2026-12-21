@@ -32,6 +32,7 @@ import copy
 import ajarmap
 import backrooms as XR
 import map_hinges2
+import sidetrace
 import map_hinges3
 import ruin30
 from udmf import rect
@@ -286,6 +287,10 @@ def build(m, P):
 
     # --- the hotel ------------------------------------------------------------------------------------------------------
     out["hotel"] = lift(m, hotel_source(), (256, 96), hx, hy)
+    blind = sidetrace.blind(m, hx, hy, 112, 104)    # the garden's doorway on the gallery (the side frames' trace)
+    if blind is not None:
+        m.sectors[blind]["d_light"] = 112
+        out["hotel"].append(blind)
     # tunnel 3: the kitchen's north wall (where frame 105 stood), north, ten steps up, east to joint 2
     k1, k2 = H_KITCHEN
     (jx, jy1), (_, jy2) = H_JOINT

@@ -41,7 +41,7 @@ m = Map()
 m.line_hook = side22.pegged(m)
 # --- the lobby THEN (map_dayreturn's hotel THEN, at MAP02's place) -------------------------------------------------------
 ft, fs = len(m.things), len(m.sectors)
-hotel = ajarmap.excerpt(m, mh2.m, (256, 96), 0, 0, nailed=False)
+hotel = ajarmap.excerpt(m, mh2.THEN, (256, 96), 0, 0, nailed=False)
 m.things[ft:] = [th for th in m.things[ft:] if th["type"] not in MONSTERS | PICKUPS | GORE]
 for s in m.sectors[fs:]:
     s["light"] = min(255, s["light"] + DAYLIGHT)
