@@ -413,6 +413,12 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   which frames stand empty, the room as his luggage), or take the prologue out of MAP19; **waits for his word**, the
   prologue stays as built until then. The three picks (two stops; the hall's company blind to the lodge; BROWN)
   wait with it. Left out: see that section's "What does not work".
+  **Taken out 2026-12-21** on his word (to A, take it out): "Yes, I agree with A, but for new puzzle let's consider
+  some other map. map19 is already puzzle heavy, I don't think we need to further complicate it. Maybe map18?" Removed
+  by the task far-side-out ("You are the far side: the prologue taken out of MAP19", at the end): MAP19 is again as
+  before the prologue, the start in the pass hall. **Owed:** the idea as a puzzle of its own in another map (the map
+  and the design are with the Fable session; MAP18 is his suggestion); all the prologue's code is in history at
+  `f85bbf9`.
 
 ### MAP20 "High Water"
 
@@ -1892,7 +1898,9 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   floor in T. **Waits for his word:** his play of it (`MAP=SIDE2 ./run.sh`); then MAP22's room 106 THEN is built.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Built 2026-12-20** ("You are the far side: MAP19's prologue, as built", at the end), on his "let's build as you
-  picked and I'll see"; played by him 2026-12-21 and found weak as built (MAP19, below: waits for his word). Designed the same day: "You are the far side: the design, as put to Vadim", at the
+  picked and I'll see"; played by him 2026-12-21 and found weak as built (MAP19, below); taken out of MAP19 the same
+  day on his word ("map19 is already puzzle heavy ... Maybe map18?"; task far-side-out), owed as a puzzle of its own
+  in another map (map and design with the Fable session, MAP18 his suggestion). Designed the same day: "You are the far side: the design, as put to Vadim", at the
   end (a prologue of MAP19: a sealed waiting room, the porter's leaf hung first at a glass inspection cell, then at
   an issue booth over the pass hall; modelled, 47 states; nothing of MAP19 moves). What follows is the text of 12-12.
   One level begins inside a door's far side, shut, with no frame and empty hands, and the way opens where a porter
