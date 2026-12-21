@@ -1042,6 +1042,17 @@ def bolt_leaf(rd, wall, T, w):
     return bd
 
 
+def trim_img():
+    """A frame's trim (textures/AJTRIM, flats/AJTRIMF): also baked into the classic package's turned copies by
+    tools/onside_slope.py (SIDEE's lying frame), which has no build's pictures to read it from."""
+    trim = Img(64, 64, (70, 74, 82))
+    trim.noise(5, 15)
+    for y in range(0, 64, 16):
+        trim.rect(0, y, 64, y + 1, (40, 42, 48))
+        trim.rect(0, y + 1, 64, y + 2, (104, 108, 118))
+    return trim
+
+
 def make_all():
     """Returns {path inside pk3: png bytes}."""
     out = Pictures()
@@ -1285,11 +1296,7 @@ def make_all():
     pit.noise(10, 14)
     out["flats/AJPIT.png"] = pit.png()
 
-    trim = Img(64, 64, (70, 74, 82))
-    trim.noise(5, 15)
-    for y in range(0, 64, 16):
-        trim.rect(0, y, 64, y + 1, (40, 42, 48))
-        trim.rect(0, y + 1, 64, y + 2, (104, 108, 118))
+    trim = trim_img()
     out["textures/AJTRIM.png"] = trim.png()
     out["flats/AJTRIMF.png"] = trim.png()
 

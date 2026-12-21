@@ -497,6 +497,15 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP22 "Day Return"
 
+- **The start: NOW, in the depot's ruin, the door hung in the fitters' trial frame** (decided with Vadim
+  2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end; `STORY.md`,
+  point 8 and "Two of him on the 14th"). The level starts THEN on the square and nothing says how he came forty
+  years back; since the time label (2026-12-20) the status bar says so from the first tic. Vadim, playing it:
+  "how did I get to 40 years back?". To build: a shut-in piece of the depot's ruin NOW by night, the start there
+  ("YOUR OWN TIME"), the door hanging in the fitters' trial frame at both times, "This door was found hanging. /
+  Nobody has hung it yet."; through it the fitters' corner by day and the tag; taken down there, the level is
+  where it starts today. The design is settled with him first; what it has to answer is listed in that section
+  ("What the build has to answer"). **A**.
 - **The forty-year door's two gaps, told** (Vadim, 2026-12-20; to discuss and maybe close later, nothing
   built): "we don't tell how it went from the bus 14th to the institute 15th (map25)? Just for plan now, maybe
   we could discuss and implement that part of story later." And, the same day: "add to plan both gaps to
@@ -1139,6 +1148,15 @@ builds it:
     excerpt's door lines (the waiting room's door: back=99, another sector in MAP28; it worked by the order of the
     sectors). MAP28 now puts its own right; MAP22 uses the same excerpt and was not looked at.
 - **The fights** after the first are untuned; he played them all and named none but the start.
+- **Why there are monsters on the night of the 13th, and the end that reads as "solved"** (decided with Vadim
+  2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end). Vadim: "in
+  map28 end somehow monsters still there THEN, even though I think I solved issue with experiment by hiding the
+  door, right?". Decided: they followed him through rig 2 from the 15th (`STORY.md`, "Monsters THEN, the
+  rule"); and hiding the door solves nothing, it is the cause. Owed: (1) whether and how the level shows that
+  they came after him (nothing in it does; the wicket's line is the nearest); (2) a check that all of the
+  night's company is dead before the level can end, or a reason why the 14th is quiet all the same; (3) his
+  reading of the end as "solved" says that "In the morning a door is found here. / You left it." is too quiet:
+  where "you caused it" lands, here or in MAP29's turn, is to settle with him. **B**.
 - **Answered 2026-12-08**: 36 hours stands ("yes 36, I simplified"); MAP27's night room need not meet MAP28's
   start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
   in that reality, right?"): MAP28 stays wordless about the errand; MAP07 gets no pass of pictures after MAP28
@@ -1253,6 +1271,15 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
 - ~~**B: the turn as more than a fixed view**~~ **Built 2026-12-11** (`map29-play2`; Vadim of the still picture
   in door 4: "What's this? Draft?"): door 4 opens onto NOW's square at night, a real place walked into and back;
   the three waves stand there and walk through. That he may walk through is Claude's decision, his to overrule.
+- **The way home: through door 4, by the door his earlier self hangs** (decided with Vadim 2026-12-21, **nothing
+  built**; "The forty-year door's day: two of him on the 14th", at the end; `STORY.md`, "Two of him on the
+  14th", point 5). Vadim, of MAP28's end: "somehow I later returned to NOW, how?". As built he can walk through
+  door 4 onto NOW's square after the turn (the kiosk's secret is there), but the level ends in the Palace's night
+  room THEN and nothing says door 4 is his way home; the time label reads "40 YEARS BACK" throughout
+  (`timelabel.zs`: to check what it shows on NOW's square). Owed, the design to him first: how the level tells
+  it (its end NOW through door 4, or a thing shown at the turn), with "no ready-made way out" and the night room
+  kept; and how MAP30's start AFTER "by LINE 6" (his word, 2026-12-11) follows from where MAP29 then ends: from
+  NOW no door leads on (`STORY.md`, "How a time door reaches"). **A**.
 - **C: the fights are not balanced by play**: the turn's three waves (19) and VIOLET's company (MAP01's five and
   fifteen more on the way back) are Claude's first numbers.
 - **His third play, 2026-12-11** (a Google Doc, four notes with four pictures; one is MAP11's board): he played past
@@ -1906,9 +1933,18 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   at the hole's south rim facing the door; a niche over the bed's head with a stimpack, out of reach upright, on the
   floor in T. **Played by him on 2026-12-21: "I played lab and all is working well"**. **MAP22's room 106 THEN built
   2026-12-21** ("MAP22: the room on its side, as built", at the end): the lab's lying frame and its way back in
-  the hotel THEN, the niche's thing a soulsphere. **Waits for his word:** his play of MAP22's room; what the thing in
-  the niche is (a soulsphere until he says). Then the lying frame for Doom's rooms in the lab, then Entryway as
-  MAP26's start.
+  the hotel THEN, the niche's thing a soulsphere. **Played by him on 2026-12-21: "It kind of working"**, four points:
+  the thing taken from the bed, the room's door shut upright and open turned, the bath's door not opened in the
+  turned room (the three mends: task `side-106-mends`, "MAP22: room 106 after his play: three mends", at the end),
+  and "this room is too small ... Maybe we make side version of something bigger, for example this one? [the hotel's
+  lobby THEN] and make it part of puzzle somehow?" **The lobby on its side, agreed by him the same day ("yes, go
+  with A")**: the turned lobby is the way up to the gallery, the baron with key 1 on the gallery after the turn; the
+  design, the lab (map SIDE3, task `side-lobby-lab`) and what MAP22 gets after it: "The lobby on its side: the design
+  agreed, and the lab", at the end. Room 106 stays as the introduction.
+  **The lying frame for Doom's rooms, built in the lab 2026-12-21** ("The side lab: the lying frame in Entryway's
+  hall", at the end; SIDEE, `tools/onside_slope.py`): **waits for his play** (`MAP=SIDEE ./run.sh`). Then Entryway's
+  first hall as MAP26's start: the frame there in the **east** pocket (the session's, after the lab: from id's start
+  the west pocket's hole is hidden behind the west pillar, the east one is seen).
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Built 2026-12-20** ("You are the far side: MAP19's prologue, as built", at the end), on his "let's build as you
   picked and I'll see"; played by him 2026-12-21 and found weak as built (MAP19, below); taken out of MAP19 the same
@@ -69027,6 +69063,174 @@ package is the worker's full build of 759aa85 entry for entry (`tools/pkgdiff.py
 ajar-classic.pk3 172 of 172), so its checks above are the round's. The session's look at the pictures (v00, v01, v07,
 v09, v13, v14: the room from its door, the niche from below, T after the drop, the tray, the span's end, the hall with
 106's door open): the room, the hole and the niche agree upright and turned; nothing missing. Merged with that.
+
+## The forty-year door's day: two of him on the 14th (decided 2026-12-21 with Vadim; notes only, nothing built)
+
+**What he asked.** Playing MAP22 with the time label on (it reads "40 YEARS BACK" from the first tic): "Then I
+find the door and move to my own time, which doesn't make sense (how did I get to 40 years back?). I think the
+idea was that it's younger me, that lives 40 years ago and found that door, right?" And after the first answer:
+"Map28 ends 13th THEN, right? And I decided to hide the time door, and keep it there ... But somehow I later
+returned to NOW, how? Also in map28 end somehow monsters still there THEN, even though I think I solved issue
+with experiment by hiding the door, right?" He named four ways for who hangs the door on the bus: himself, for
+some reason; someone who finds it in the depot ("we're loosing that great moment where we find the door and
+hang before we left it there (in map28)"); an earlier him who knew nothing ("it's too big age difference and
+I'm already good fighter"); Institute staff, played. His word on the proposal below: "Ok, let's go this way. Do
+needed fixes in plan and story only for now. No build yet."
+
+**What was built and noted until today** (two readers, 2026-12-21):
+
+- MAP22 has started THEN since its first version (`tools/map_dayreturn.py`, the start "where MAP10 starts,
+  THEN"); no note and no line says how he came there. MAP21 ends with him THEN, but on the 14th's evening, and
+  MAP22 is the 14th by day. The label made the hole plain.
+- MAP28: he carries the door out of the Institute and "loses it where a door is one of many", leaning on the
+  fitters' stand (`map28depot.zs`, NightStand); "In the morning a door is found here. / You left it." The level
+  ends in the night room behind the square, THEN, the 13th.
+- MAP29 starts the same night ("Stranded THEN on the night before the turn, he fits the town's line to get
+  himself out."). At the turn he watches a marine in his own sprites (`Map29Marine`) set the door in door 4;
+  the notes call MAP22's player "the early player". Door 4 then opens onto NOW's square. The level ends in the
+  Palace's night room THEN; MAP30 starts AFTER "by LINE 6".
+- MAP28's last part has three fights "with no reason given", against the rule that THEN has no monsters but the
+  kept animals and those that come once a door joins the times.
+
+**Decided** (the result is in `STORY.md`: point 8, "Two of him on the 14th", "Monsters THEN, the rule", "Not the
+story"):
+
+1. **It is himself, earlier in his own life, not in years.** MAP22's player is the man from NOW who knows
+   nothing yet; MAP28's and MAP29's is the same man some levels later. That is his third way without the age,
+   and his first without the purpose; it is what MAP29 shows already.
+2. **The earlier self comes from NOW through the door itself.** On the 14th's morning the fitters find the door
+   on their stand and hang it in their trial frame, so it hangs NOW in the depot's ruin too. MAP22 starts
+   there, in his own time. This is the part of his fourth way that is kept: people of THEN find it and hang it,
+   in the depot only; nobody new is played.
+3. **The 13th's monsters followed him through rig 2** from the 15th, as the first animals came. Hiding the door
+   solves nothing: it is why the door is in the yard to be found.
+4. **The later self goes home through door 4**, by the door his earlier self has just hung.
+
+**Dropped**: a younger self of forty years ago; somebody of THEN hanging it on the bus, or played; the stranded
+self hanging it again on purpose. Two cheaper ways for MAP22's start were offered and not taken: the start kept
+THEN with a line such as "You have not come here yet." (answered six levels late), and the start at the bus's
+green door as MAP21 left him (the days run backwards).
+
+**What the build has to answer** (owed: MAP22, MAP28, MAP29 at the top; each design to him first):
+
+- *The depot is one place in MAP22, MAP28 and MAP29.* The trial frame stands in all three. On the 13th's night
+  in MAP28 it must not take the door: there "the only thing in the yard that takes a door without opening it is
+  the fitters' stand", and a door hung there would open a line to NOW. So the frame is shut away that night
+  (the fitters' shop, its shutter down) or the frame is not yet a frame; the stand and its line stay.
+- *The frame is one more frame in MAP22's puzzle.* He can hang the door there again at any time. `puzzle22.py`
+  is run with the frame at both times and the start NOW: every frame already in the level, the level's claims,
+  the secrets (the kiosk's shutter, BLUE's ambush, the depot's gate of the second version).
+- *The ruin NOW is shut in.* A pocket with the frame and no way into the town NOW, or the level gets a way
+  round its first half; and nothing of NOW's company may come THEN through it before the turn (the peace).
+- *The words.* The found-hanging line is the game's own; whether MAP22 uses it here is his to hear in place.
+  MAP22's music is set for a start THEN (`mapinfo`, the note there).
+- *MAP22's days.* NOW there is then forty years after the 14th's morning; "NOW runs day for day with THEN"
+  (`STORY.md`, "To be settled") stays open and is not made worse.
+- *The door's two gaps* (the bus to the machine; out of the machine before the 15th) are as they were.
+
+## The side lab: the lying frame in Entryway's hall (task side-entry-frame, 2026-12-21; a worker on Opus for Claude on Fable)
+
+"The order", 14: the lying frame of SIDE2 and MAP22 (in and back by the same frame, the span to the rim) carried over to
+a Doom room with slanting walls, map SIDEE (Entryway's first hall; `tools/map_sidee.py`, built by `tools/classic.py`
+into the classic package only). The design as the session gave it; nothing redesigned. No other map of either package
+changed (pkgdiff below); SIDE, SIDE2 and MAP22 as before.
+
+**Places and numbers.**
+- *U* is a real room now: the hall upright as before (sectors 0, 2..7, walled as `Piece.trim` walls them, nothing of
+  id's moved, none of id's things), reached on foot: from the corridor north through the throat (sewn to line 1) onto
+  the start ledge (56), and a drop of 48 into the hall (8). Nothing turns in play (`user_nowaya` 1); MODE 1 and 2 turn
+  way A on for themselves (`AjarSide.wayATest`), so their checks stand. No way back up to the ledge (none needed).
+- *The hole* as asked, in the west pocket beside the stair at the north wall: x -320..-256, y 1098.4..1252 (64 by
+  153.6, its north end 28 from y 1280). Room for it: the slanting west wall (line 10) is at x -325.6 at the hole's north
+  end and -356.3 at its south end; the stair's flank (line 34) at -239.2 at the north end, -147 at the south end. An
+  island sector in id's sector 0 (`onside_slope.cut_hole`: a copy of sector 0, floor -56, AJTRIMF, tag 3990; its four
+  edges two-sided, AJTRIM their lower texture). The move's plane at -8 (16 under the floor), T's recess 48 deep in
+  U's measure, the visual floor portal at -56, as SIDE2's. T's sill (1280 - 1252) / 1.2 = 23.3.
+- *T* as before (x + 2048, U's north wall its floor, U's floor its wall at T y 9.6), with the standing frame's recess
+  (x 1728..1792, T y -48..9.6, z 23.3..151.3) and behind the frame's plane (T y -48) U as the move has it: the hall and
+  the corridor (T y -48..-374.4, z -732..175), built into the same copy. 254 cells, 48 planes, 39 control sectors (26
+  of light) (step 2's T alone: 126, 22, 20).
+- *The pit* (what the floor portal shows), U turned half about x: (x, y, z) -> (x, 2350.4 - y - 4000, -48 - z), at x
+  -384..256, y -2929.6..-1841.6: 9 sectors (U's, upside down, mirrored north to south), 10 plane pictures, 49 side
+  pictures. The portal's anchor line at (-1200, -1200), its reference at (-1200, -5200).
+- *P* (onside.zs S5, unchanged): (x, y, z) -> (x + 2048, -57.6 - 1.2 z, 23.33 + (y - 1098.4) / 1.2); back by its
+  inverse; the span to (x clamped to -304..-272, 1082.4, 8) facing 270: south, away from the back wall (the north
+  wall), as SIDE2's. The hall's back wall is north as SIDE2's room's, so no local frame (`user_yaw` 0).
+- The AjarSideTurn's fields: `user_fx1..fy2` the hole, `user_fzm` -8, **`user_fe` 40**: onside.zs puts T's frame plane
+  at `oy - k fe`, i.e. at U's z -fe by T's own turn; with U's floor at 8 (not 0, as SIDE2's) that is FE less the
+  floor (48 - 8), not FE. `user_fzs` 23.33, `user_dpx/dpy` 0, -4000 (the pit, used only by BLUE's copies: none here).
+
+**What was added to `tools/onside_slope.py`.**
+- `turned(..., more=[(recs, turn)])`: further parts in one copy, as `onside.turned(more=)` does for boxes. A part's
+  turn is a quarter about x either way (`onside.Turn.general(like=turn)`: T's own, T y = U z, T z = -U y; and P's,
+  T y = -U z, T z = U y); the cells are cut on one grid of x strips and T-space y bands of all parts; a cell of two
+  parts is refused; each face is baked from its own part.
+- `halfturned(recs, yh=, zsum=, d=)`: a place turned half about x. A half turn keeps walls walls, so every sector is
+  copied as a sector (its lines the other way round), every face baked from what U shows there (one picture per plane
+  height and facing, one per side seen; sides laid from the sector's ceiling, unpegged both ways, as the copies').
+- `lying_frame(source, ff=, floor=, y0=, dx=, oy=, k=, dpit=, control=, tags=, name=)`: the three copies of a room with
+  a lying frame; `source(hole)` gives U's records with the hole cut to that height (None: no hole). Returns T's and the
+  pit's records and the AjarSideTurn's frame fields. `cut_hole(piece, sector, ff, floor, tag)` cuts the hole into a
+  classic Piece; `anchors(map, at, dpit, tag)` puts the portal's lines into the level's own map.
+- `AJAR_PICS`: AJTRIM and AJTRIMF are baked into the copies from `gfx.trim_img()` (split out of `gfx.make_all`, the
+  same bytes), since the classic build has no build pictures to read.
+
+**How a level's generator calls it** (MAP26's start, not done): as `map_sidee.level` does. `source(hole)` makes the
+level's piece trimmed to the room (`classic.Piece`, `trim`), `cut_hole` if hole is not None, and returns
+`classic.records([piece], own)[:4]`; `fr = onside_slope.lying_frame(source, ...)`; the real piece gets
+`cut_hole(p, sector, FF, fr["ffloor"], tag)`; the two chunks (`fr["T"]["records"]`, `fr["pit"]["records"]`) go in as
+pieces (map_sidee's `Chunk`), `anchors(own, ...)` and the AjarSideTurn thing with `**fr["user"]` into the own map; the
+baked pictures come out of `classic.build` (`onside_slope.bake`) as SIDEE's do. For MAP26 T and the pit must lie on
+empty map (Doom's rooms for the room on its side: T west of x 832, e.g. at x - 2048; SIDEE's T at x + 2048 would lie
+on Underhalls), and the controls' and the portal's tags clear of the level's.
+
+**Engine facts found.**
+- The visual floor portal (alpha 0) on an island sector cut into a classic map's sector draws under GLES as SIDE2's.
+- T's slanting west wall (line 10, 5 to 1) is a steep sloped plane in T; its flat picture, laid from above, is smeared
+  along the slope when seen from T's floor (v11, v12, v16; step 2's T has the same). The pit's walls are true walls.
+- Out of the frame at 13.2 a tic he lands 11..19 tics later 107..207 out (SIDE2's: 118) and slides on to T's far end
+  (y 300.7: U's ceiling at 316.8): T here is 307 deep, SIDE2's 134.
+
+**The checks** (one full `./build.sh` of 36f501a into the task's scratch, exit 0; every run `+vid_preferbackend 2`,
+no script error):
+- SIDEE MODE 1 51/0, MODE 2 1/0 (way A by the tests' switch; MODE 2's pairs 0.000..0.001%, as before).
+- SIDEE MODE 3 (new, the frame's cases) 235/0: on the ledge and off it nothing turns, no jump; walked off the ledge he
+  is in the hall at 8. Into the hole from its south end walking, running, eyes up 20, down 20, down 90, at a slant of
+  30 from the south-east, stepped in from the east three times: each turns at the plane, into T at the frame, lands
+  in T on U's north wall, not stuck, health 100. The rim: no turn standing on the trim. Back by the standing frame
+  walking, running, eyes up/down 20, at a slant, walking and running (eight): each comes out in U at the hole's south
+  rim (z 8), facing south, away from the back wall. Two round trips (in, back, in, back). Walked on over the hole's
+  south end from the north: in. In T, east, out of the recess, west, to the wall: stays in T, line 21 is floor there.
+- SIDEE MODE 4 (new, 26 views; `onside_compare` pairs): in, eyes down 2.357%; in, eyes level 2.988%; in, eyes down 45
+  at the south end 3.152%; back, eyes level 1.868%; back, eyes down 30 1.851% (SIDE2's: in 7.9..13.2%, back
+  0.99/1.23%). What differs is the copy's baked light and the smeared slope (above), not a place.
+- SIDE2 1 67/0, 2 1/0, 3 254/0, 4 1/0; SIDE 1 67/0, 2 1/0, 3 25/0, 4 1/0, 6 8/0; BLANK 1 21/0; MAP22 18 301/0,
+  19 (2/0, 17 pictures). SIDE 5: see below.
+- `tools/pkgdiff.py` against main's package: ajar.pk3 8384 of 8386 entries identical, the two that differ
+  `zscript/onside.zs` (a comment) and `zscript/onsidetest3.zs`; ajar-classic.pk3 only `maps/SIDEE.wad` and SIDEE's
+  baked pictures differ (154) or are new (223, AJSE0156..). Every other map in both packages byte-identical.
+- SIDE 5: 11/1 in the round (impWalksAlongItsWall: the imp went exactly 8, the check wants more than 8), 11/0 run again
+  on the same package; main's package 11/0 twice. Chance in the imp's walk: SIDE's map and its tests
+  (`onsidetest.zs`) are the same bytes as main's.
+
+**What does not work.** Nothing found. T's slanting west wall is smeared seen from T's floor (above), as in step 2's T.
+No way back up from the hall to the ledge (none asked). The ledge drops 48, so the hall cannot be left the way he came.
+
+**How to play:** in the worktree, once `./build.sh` (or `wt.sh pack`) has made `build/ajar-classic.pk3` there,
+`MAP=SIDEE ./run.sh`: from the corridor's start north onto the ledge, drop into the hall, walk into the hole by the
+stair at the north wall; back by the standing frame in T's wall. **Not played by Vadim.**
+
+**The session's look (2026-12-21; views 0, 1, 12, 15, 16, 24).** The hole, its trim and the pit through it, T's
+standing frame and the span's end agree. Two things for MAP26, not mended in the lab: (1) from id's start on the
+ledge the west pocket's hole is hidden behind the west pillar (view 0 had to be taken from the ledge's east end);
+the east pocket (x 128..192, the armour bonus's) is seen from the start, so MAP26 takes the east one. (2) T's
+slanting walls, sloped planes with a baked picture, are smeared when he stands beside them on T's floor (view 12);
+the lab's step 2, which he played ("all are working"), has the same walls. His to judge in play; if it is to be
+mended, with MAP26's task (a finer baked picture along the slope).
+
+**The last round (2026-12-21, the session's; `wt.sh pack` at 7f6b6d7, main 493d44b merged in: notes alone).** The
+packed package is the worker's full build of 36f501a entry for entry (`tools/pkgdiff.py`: ajar.pk3 8386 of 8386
+identical, ajar-classic.pk3 395 of 395), so its checks above are the round's. Merged with that.
 
 ## You are the far side: the prologue taken out of MAP19 (task far-side-out, 2026-12-21; a worker on Opus for Claude on Fable)
 

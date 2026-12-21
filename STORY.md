@@ -115,9 +115,14 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
 8. **Nobody made the forty-year door** (the game's "clocked door", ivory where the ten-year door is slate).
    The Institute never had a forty-year door of its own and never travelled forty years. It is one door that
    goes round:
-   - the night of the 13th: the player leaves it on the fitters' stand in the bus depot (MAP28);
-   - the 14th: it is found ("FOUND IN THE YARD. NOT OURS.") and hung on the bus, which is the turn (MAP22; in
-     MAP29 he watches himself carry it);
+   - the night of the 13th: the player, his later self, leaves it leaning on the fitters' stand in the bus
+     depot (MAP28);
+   - the 14th's morning: the fitters find it ("FOUND IN THE YARD. NOT OURS.") and hang it in their trial
+     frame, to try it. From then it hangs in that frame NOW too, in the depot's ruin. (Decided 2026-12-21;
+     **to build**: `PLAN.md`, "Owed", MAP22. As built it leans on the stand under the tag.)
+   - the 14th, a quarter to twelve: the player, his earlier self, come through it from NOW, takes it down,
+     carries it to the bus and hangs it in door 4, which is the turn (MAP22; in MAP29 his later self watches
+     him do it). See "Two of him on the 14th", below;
    - the 14th's evening: it hangs in the machine (MAP21); the 15th: he hangs it there himself (MAP25);
    - the 15th, 11:45: Experiment 1 runs on it;
    - it is taken out and carried 36 hours back by rig 2 (MAP28), to the depot.
@@ -136,8 +141,9 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
 11. **The Institute is shut and left**; NOW it is a ruin, and every clock in it stands at a quarter to
     twelve. When it was left is not said. One part of it stays, to watch what Doom holds ("The gate", below).
 12. **The player comes from NOW** and tries to mend it, and every mend is a cause: the green door that
-    started the study of doors, the depot door that made the experiment reach AFTER, the experiment he runs
-    himself, the town's lines he hangs in MAP29 that stay eighty years, the gate he takes down on the eve and
+    started the study of doors, the depot door that made the experiment reach AFTER (and what followed him
+    through rig 2 that night: "Monsters THEN, the rule", below), the experiment he runs himself, the town's
+    lines he hangs in MAP29 that stay eighty years, the gate he takes down on the eve and
     hangs again (MAP27, to build; "The gate", below). Nobody tells it; it is shown.
 13. **The end (MAP30).** He wins back the street by taking three rusted lines down at their own times, and
     opening the hall lets Doom back in for good. In the cell he takes RED down (or dies there and is
@@ -145,6 +151,43 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
     Then the night room, then the true cell at MAP01's place, NOW: he hangs RED himself and steps into
     MAP01's hall. THE END. The world stays taken and the loop closes: starting again is the story. MAP30 has
     one end.
+
+## Two of him on the 14th: who hangs the forty-year door on the bus
+
+Decided with Vadim on 2026-12-21 (`PLAN.md`, "The forty-year door's day: two of him on the 14th", at the end).
+He asked, playing MAP22 with the time label on: "how did I get to 40 years back?", and of MAP28's end:
+"somehow I later returned to NOW, how?". **Of what is new here nothing is built yet**: each point says what
+stands in the levels and what is owed.
+
+1. **Both are the player, the man from NOW.** "Earlier" and "later" count his own life, level by level, not
+   his years: the two are of one age but for the levels between them. There is no younger self of forty years
+   ago, nobody of THEN hangs the door on the bus, and nobody else is played.
+2. **The earlier self is the man of MAP22.** He knows nothing of the experiment yet. In his own time, in the
+   ruin of the bus depot, he finds a door hanging in a frame ("This door was found hanging. / Nobody has hung
+   it yet." is the game's line for such a door). He goes through: forty years back, the depot at work, the
+   fitters' tag over the door. He takes it down, and from then he is THEN with a loose door and no way home
+   until it hangs again. He hangs it on the bus, in door 4: the turn. (Built: the level from the door in the
+   depot on, the tag, the turn and its line. **To build**: the start NOW and the frame; as built MAP22 starts
+   THEN on the square with nothing to say how he came there.)
+3. **The later self is the man of MAP28 and MAP29.** He has run Experiment 1 (MAP25) and seen AFTER. He takes
+   the door out of the machine, carries it by rig 2 to the night of the 13th and loses it in the depot, "where
+   a door is one of many", so that it can never hang in the machine. He is stranded THEN. (Built. The game
+   says only "In the morning a door is found here. / You left it.")
+4. **Losing it is the cause.** The door is in the yard on the 14th's morning because he left it there: the
+   fitters find it, his earlier self hangs it on the bus, and from the bus it comes into the machine (point
+   12 of the story: every mend is a cause). On the 14th at a quarter to twelve the later self, behind the
+   square's gate, watches a marine carry the door along the bus and set it in door 4: himself. (Built: MAP29's
+   turn. Shown; nothing says in words who the marine is.)
+5. **The later self goes home through door 4**: through the door his earlier self has just hung, without
+   knowing what he did. The earlier self's mistake is the later self's way home. (Built: in MAP29 door 4
+   opens onto NOW's square after the turn and he can walk through. **To build**: that it is told or shown as
+   his way home; the level ends in the Palace's night room THEN, and MAP30 starts AFTER "by LINE 6". `PLAN.md`,
+   "Owed", MAP29.)
+6. **The man's round has no first time either**, as the door's has none (point 8 of the story): the earlier
+   self finds the door because the later self left it, and goes on to become the later self. Unsaid; it is
+   the shape MAP30's end closes.
+7. **Play order**: MAP22 is played six levels before MAP28, so he hangs the door before he has left it there:
+   the effect before its cause, as the animals (point 6) and the green door (point 3).
 
 ## The gate: how Doom comes to the Earth of AFTER
 
@@ -222,7 +265,8 @@ one BEFORE and leaves the other in the depot) is shown and stays.
 ## Levels 21 to 30, a line each
 
 - MAP21 "In the Long Run": NOW and THEN (the 14th). The forty-year door is met, hung in the machine.
-- MAP22 "Day Return": the town, NOW and THEN (the 14th). The door found in the depot goes on the bus.
+- MAP22 "Day Return": the town, NOW and THEN (the 14th). His earlier self takes the door found in the depot to
+  the bus. (To start NOW in the depot's ruin: to build; as built it starts THEN.)
 - MAP23 "Sleeping Dogs": the animal house, NOW and THEN (before the 15th). The animals that came through rig 2.
 - MAP24 "Left Hanging": the endurance wing, NOW, THEN (the 14th) and BEFORE. The green door; door No. 1.
 - MAP25 "Open Door Policy": NOW, THEN (the 15th) and AFTER. He runs Experiment 1.
@@ -230,8 +274,10 @@ one BEFORE and leaves the other in the depot) is shown and stays.
 - MAP27 "Vacant Possession": AFTER and the eve, by a ten-year door. The gate to Doom's own world: taken down,
   and hung again (to build; "The gate").
 - MAP28 "Return to Depot": through the machine to the held 15th, by rig 2 (the bench machine, set to 36
-  hours back) to the night of the 13th; the door left in the depot.
-- MAP29 "Second Fix": THEN only. He hangs the town's lines and sees the turn.
+  hours back) to the night of the 13th; the door left in the depot, and he stranded there.
+- MAP29 "Second Fix": THEN, the night of the 13th and the 14th (NOW's square only through door 4, after the
+  turn). Stranded, he hangs the town's lines and sees the turn: his earlier self hanging the door, which is
+  then his way home.
 - MAP30 "As You Were": AFTER, NOW, THEN and BEFORE by the bus; the end.
 
 ## Open, or unsaid on purpose
@@ -239,6 +285,12 @@ one BEFORE and leaves the other in the depot) is shown and stays.
 - **Monsters THEN, the rule** (decided 2026-12-20): THEN has no monsters but the Institute's kept animals
   (point 6) and those that come once a door has joined the times, as MAP21's do. MAP24's first company in
   the hall comes that way too (built 2026-12-20): about a second after he first stands THEN.
+  **The night of the 13th** (MAP28's depot and its last part; decided 2026-12-21): no door joins the times
+  that night, and what fights him there followed him through rig 2 from the 15th, as the first animals once
+  came through it (point 6). So his errand brings the leak a day and a half early: one more mend that is a
+  cause. Decided only: the level gives no reason (the wicket's "Something of another time is still alive
+  here." is the nearest). Whether and how it is shown, and whether all of that night's company is dead
+  before the 14th, which THEN's peace in MAP22, MAP24 and MAP29 needs: `PLAN.md`, "Owed", MAP28.
 - Why the 15th stands still while the forty-year door hangs in the big machine (MAP28): unsaid on purpose;
   it is a rule of the puzzle and the level teaches it by play.
 - **Which time am I in:** decided 2026-12-20 (Vadim played the trial: "they look good"). In MAP22 to MAP30 (not
@@ -283,6 +335,9 @@ one BEFORE and leaves the other in the depot) is shown and stays.
     - Unsaid: whether anybody of THEN went through or looked through, and if not, why not. It hangs on the
       bus by the player's hand, and "something is coming the other way"; whose hand puts it in the machine
       is the item below.
+    - Since 2026-12-21 people of THEN do hang it once: the fitters, in their trial frame, on the 14th's
+      morning (point 8). Whether one of them went through before the player's earlier self came the other
+      way stays unsaid.
   - **NOW runs day for day with THEN.** It follows from "every time door spans its years exactly" (`PLAN.md`):
     levels 21 to 24 are the NOW of forty years after the 14th, to the day, and MAP25 the day after. Nothing
     says it, and it is not decided. With it goes that the player comes in the very two days the door hangs
@@ -299,8 +354,8 @@ one BEFORE and leaves the other in the depot) is shown and stays.
     it in the machine himself. Nothing chosen. It turns up on NOW's side, where there is nobody but him: if
     the door only ever moves by his hand, one telling closes this gap and the one above.
     The levels start with the door in four different places (hung in the machine in MAP21, leaning in the
-    depot in MAP22, leaning NOW in MAP23, MAP24 and MAP25), since levels carry no state: whatever is told
-    has to live with that.
+    depot in MAP22 (to be: hung in the fitters' frame there), leaning NOW in MAP23, MAP24 and MAP25), since
+    levels carry no state: whatever is told has to live with that.
 
 ## Not the story (dropped, so that nobody takes them up again by mistake)
 
@@ -310,3 +365,8 @@ one BEFORE and leaves the other in the depot) is shown and stays.
 - MAP23's THEN after the 15th (the levels' days would jump forward and back, and the house is years old).
 - MAP23 ten years before NOW by a ten-year door (no such door in any NOW; the Institute long left by then).
 - The animals as a leak through the ten-year door to BEFORE (fits the law, but nobody would reach it).
+- A younger self, the player forty years ago, who finds the door and hangs it on the bus (Vadim's first
+  reading, 2026-12-21; his own objection: "it's too big age difference and I'm already good fighter").
+- Somebody of THEN who hangs the door on the bus, or Institute staff played in MAP22 (Vadim, 2026-12-21:
+  "we're loosing that great moment where we find the door and hang before we left it there (in map28)").
+- The stranded self hanging the door on the bus again on purpose: MAP29 shows him watching it done.
