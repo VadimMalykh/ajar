@@ -404,9 +404,15 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   crosses its desk). For play (Vadim): whether each is found, and whether any is stepped on by accident with a
   shift meant to be kept.
 - **The prologue "you are the far side"** was built 2026-12-20 ("You are the far side: MAP19's prologue, as built",
-  at the end). Owed: his play of it (`MAP=MAP19 ./run.sh` from the worktree `.wt/ajar/far-side-design` until merged,
-  then from main), and with it the three picks (two stops; the hall's company blind to the lodge; BROWN), which
-  stand as the session's until then. Left out: see that section's "What does not work".
+  at the end). **Played by him 2026-12-21, and found weak**: "my first step out is blocked, I need to figure out that
+  I should return to the room and let porter to move the door to another location? That's it? ... If it's the whole
+  Idea I would rather say it's quite weak." Claude (Fable) agrees: as built it is a scene with one thing to do, and
+  stop I read to him as "blocked", not as "I was carried"; what the idea of 12-12 had (he does something at each
+  stop, has to be back in the room in time, the round a rule he can read) was designed out ("nothing is asked of
+  him"). Put to him the same day: make it a puzzle (several stops with a thing to do at each, the porter steered by
+  which frames stand empty, the room as his luggage), or take the prologue out of MAP19; **waits for his word**, the
+  prologue stays as built until then. The three picks (two stops; the hall's company blind to the lodge; BROWN)
+  wait with it. Left out: see that section's "What does not work".
 
 ### MAP20 "High Water"
 
@@ -1886,7 +1892,7 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   floor in T. **Waits for his word:** his play of it (`MAP=SIDE2 ./run.sh`); then MAP22's room 106 THEN is built.
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Built 2026-12-20** ("You are the far side: MAP19's prologue, as built", at the end), on his "let's build as you
-  picked and I'll see"; his play of it is owed (MAP19, below). Designed the same day: "You are the far side: the design, as put to Vadim", at the
+  picked and I'll see"; played by him 2026-12-21 and found weak as built (MAP19, below: waits for his word). Designed the same day: "You are the far side: the design, as put to Vadim", at the
   end (a prologue of MAP19: a sealed waiting room, the porter's leaf hung first at a glass inspection cell, then at
   an issue booth over the pass hall; modelled, 47 states; nothing of MAP19 moves). What follows is the text of 12-12.
   One level begins inside a door's far side, shut, with no frame and empty hands, and the way opens where a porter
