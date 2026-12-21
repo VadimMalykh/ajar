@@ -104,8 +104,12 @@ _lib = None
 def libsndfile():
     global _lib
     if _lib is None:
-        name = ctypes.util.find_library("sndfile") or "libsndfile.so.1"
-        lib = ctypes.CDLL(name)
+        # by its soname first: ctypes.util.find_library runs ldconfig in a process of its own, and a part of the
+        # build that starts a process is not kept from one build to the next (tools/buildcache.py)
+        try:
+            lib = ctypes.CDLL("libsndfile.so.1")
+        except OSError:
+            lib = ctypes.CDLL(ctypes.util.find_library("sndfile") or "libsndfile.so.1")
         lib.sf_open.restype = ctypes.c_void_p
         lib.sf_open.argtypes = [ctypes.c_char_p, ctypes.c_int, ctypes.POINTER(SF_INFO)]
         lib.sf_readf_float.restype = ctypes.c_int64
@@ -121,6 +125,8 @@ def decode(path):
     """(rate, mono samples as fractions of full scale): the channels averaged."""
     lib = libsndfile()
     info = SF_INFO()
+    with open(path, "rb"):                      # opened here as well: libsndfile reads it in C, where tools/buildcache.py
+        pass                                    # does not see it, and the build's cache must know what it reads
     f = lib.sf_open(path.encode(), SFM_READ, ctypes.byref(info))
     if not f:
         raise SystemExit(f"sfx: cannot open {path}: {lib.sf_strerror(None).decode()}")

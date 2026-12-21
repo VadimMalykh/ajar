@@ -69546,3 +69546,57 @@ it. **SIDE3 is not played by Vadim**: `MAP=SIDE3 ./run.sh` in the main checkout.
 read for point (7) of "What MAP22 gets": decided only, nothing built; it leaves the hotel THEN, the lobby, the turn
 and the bearer as they are; both tasks edit `tools/puzzle22.py` (its start and the trial frame there, `hotelK`
 here), and today's bearer (MAP02 (360, 300)) and the bones stand inside A's hole, so both move as planned.
+
+## The build keeps what did not change (task build-cache, 2026-12-21; a worker on Opus for Claude on Fable)
+
+Vadim, after a one-map revert cost three builds of 25 to 48 minutes: "We're too slow without good reasons". Each step
+of the build now prints its seconds ("time: ...") and a table at the end (tools/buildtime.py).
+
+- **What is kept, by what key** (tools/buildcache.py). A part runs once with everything it reads written down: each
+  file opened (the tools it imports among them), folder listed, path asked after, AJAR_* or other variable read,
+  module looked up (where it would be found on the part's sys.path), zip entry read (by CRC); with the image's id
+  (BUILD_IMAGE, from build.sh) and all AJAR_* settings. The next build takes the part's result when every one of
+  them is the same; else makes it and keeps it in the slot least recently used (two slots: going back finds it).
+  - the maps, pictures, title, sounds and music (tools/build_gen.py, moved out of tools/build.py as it was):
+    build/cache-gen-1.zip, -2.zip, about 98 MB each; 592 things read (src/mapinfo.txt and four zscript files among them);
+  - the classic package (tools/cached.py runs tools/classic.py): build/cache-classic-1.zip, -2.zip; it reads
+    build/proofs.json, mapinfo.txt, two zscript files and the plain package's MAP11/13/14/17/20 (by CRC);
+  - the checks (sprite_clashes, squarecheck, doorfacecheck): passed again on a package whose entries and tools/*.py
+    are those of one they passed on (build/cache-checks.json);
+  - the proofs (tools/proofkeys.py): keyed by tools/solve.py and the puzzle with its names cut to its own doors (a
+    colour added to ajarmap.NAMES keeps them), the last 4 kept per level; one not kept is made at the end of the
+    build, after the package is written (the maps are no longer made twice).
+- **Not kept, and why.** The maps one by one and the pictures one by one: a map is made by importing its module,
+  the maps number signs and faces among themselves in import order and fill each other's tables (map_institute1.SIGNS
+  from MAP21, ajarmap.PLAIN, BOARDED), other maps import them (map_institute1 by 32), and the pictures read them
+  (gfx.make_all takes map modules whole). Nothing written down shows what one map or one picture reads of the others,
+  so they are kept together or not at all: one map touched makes all maps and pictures again (about 20 minutes).
+  Made a part of its own, with what it takes from the maps passed in, a picture maker could be kept alone. A part
+  that starts a process, writes into the game's folder or lists the environment is not kept (it says why).
+- **The switch.** AJAR_NOCACHE=1 ./build.sh: everything made, nothing kept.
+- **Minutes** (2026-12-21, the machine loaded by other builds, load 25 to 45). Cold, all made: 22 to 26 (tools/
+  build.py 19 to 24: pictures 13 to 15, maps 6; classic 6). No change: 0.2 (13 s; 1 when tools/ changed and the checks
+  run again). ZScript only (pass.zs): 0.25 (classic and checks kept; a zscript file that build_gen or classic reads
+  makes it again). One map (map_hinges5): 25.6, classic kept (MAP05's hall is also in MAP10, MAP22 and MAP28: all
+  four differ, as cold). Shared tool (ajarmap.py): 26, all made. A picture (gfx_yard.py): 16.5, classic kept, 26
+  pictures differ. A colour added to NAMES: 26, all 35 proofs kept (until then 29 minutes of proofs more); and taken
+  out again: 0.5. Going back after any of these: 0.25 to 0.5. Each warm package against the cold one: identical
+  entry for entry but for what the change itself changed (tools/pkgdiff.py).
+- **The flow.** games/ajar.conf SEED must also list build/cache-gen-1.zip build/cache-gen-2.zip
+  build/cache-classic-1.zip build/cache-classic-2.zip build/cache-checks.json, so that a new worktree starts warm and
+  wt.sh pack carries them into main with the package (about 200 MB through the scratch). pack and the merge's "the
+  package is taken, nothing built" work as before: a kept part writes its files again (the classic package is new).
+- **The last round** (2026-12-21 evening, Claude on Fable, continued from the handover above). The pack that ran when
+  the handover was written was cut by a reboot at 16:52; packed again. On main's code before the lobby's lab: both
+  packages identical to main's entry for entry (tools/pkgdiff.py: 8396 of 8396, the classic package 395 of 395),
+  a second pack with nothing changed 20 s. Then side-lobby-lab was merged into main under it; the turn taken, main
+  merged: its `SIDE3` went from tools/build.py into tools/build_gen.py, where the maps are listed now (the one
+  conflict in code). The pack of that, 3374ec85: 16 minutes (a map added: maps and pictures made again 14, the
+  classic package 2.5), identical to main's new package, 9211 of 9211 and 395 of 395. Smoke MODE=1 on it against
+  main's package: MAP01 32 lines, MAP16 116, MAP19 230 (paperDone checks=90 failed=0), the same lines in both, none
+  failed, no script error. MAP19's lines after paperDone depend on the machine's load (245 in a run at load 46, 230
+  at load 4 to 11, of the same bytes): compare two runs made at the same load, and by the sorted lines, since the
+  ambushers' lines change their order from run to run.
+- **SEED is set** (`games/ajar.conf` in the flow's repository, commit 0242edc): the five cache files go into every
+  new worktree and back into main with a packed package. A worktree made before this merge has no cache: its first
+  build is a full one.
