@@ -69495,3 +69495,14 @@ shared ZScript and mapinfo may differ; the classic package identical) and, with 
 (347, 0 failed, on main); then a line of the round here and `wt.sh merge ajar side-lobby-lab`. The worker's checks
 and the session's look are above. After the merge: his play of SIDE3, of SIDEE and of room 106's mends; then "What
 MAP22 gets", above; then Entryway's hall as MAP26's start (the east pocket).
+
+**The last round (2026-12-21 evening, the session "the lobby on its side" that took the handover).** The pack had
+finished before the logout: `wt.sh pack` at ede79cd (only PLAN.md committed after it; main moved in its notes alone
+since). On that package: `tools/pkgdiff.py` against main's: ajar-classic.pk3 395 of 395 identical; ajar.pk3 8392
+identical, 815 only in the lab's (SIDE3.wad, its 811 pictures, textures.side3, onsidelobby.zs, onsidelobbytest.zs),
+4 differ (mapinfo.txt, zscript.zs, zscript/ajar.zs, zscript/onside.zs), none only in main's. With `TIMEOUT=1800` and
+`EXTRA="+vid_preferbackend 2"`: SIDE3 MODE 1 518 checks, 0 failed; MAP22 MODE 18 347 checks, 0 failed. Merged after
+it. **SIDE3 is not played by Vadim**: `MAP=SIDE3 ./run.sh` in the main checkout. "The forty-year door's day" was
+read for point (7) of "What MAP22 gets": decided only, nothing built; it leaves the hotel THEN, the lobby, the turn
+and the bearer as they are; both tasks edit `tools/puzzle22.py` (its start and the trial frame there, `hotelK`
+here), and today's bearer (MAP02 (360, 300)) and the bones stand inside A's hole, so both move as planned.
