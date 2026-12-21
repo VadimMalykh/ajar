@@ -390,9 +390,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   level as built (the outline check).
 - The fence against monsters at the stretch's two gates (the outline check) was built 2026-12-04 with it: a
   blockmonsters line across the first leg 64 from the way in and across the last 80 from the way out.
-- A new beginning, "the porter's round" ("you are the far side" made a puzzle, moved here from MAP19's prologue),
-  designed and modelled 2026-12-21 (`tools/puzzle18ride.py all`, no dead end): "MAP18: the porter's round", at
-  the end. **Waits for Vadim's word; nothing built.**
+- "The porter's round" (a new beginning, "you are the far side" made a puzzle) was designed, modelled and built in a
+  worktree on 2026-12-21, played by Vadim and not liked ("No, I don't like it"), and **dropped on his word** the same
+  day ("I guess let's remove that idea completely"): "You are the far side: dropped", at the end. Nothing of it was
+  merged; MAP18 starts in the entrance hall as before and owes nothing for it.
 
 ### MAP19 "On Paper"
 
@@ -406,7 +407,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   plaque; the measure run with all seven (no answer loses its standing place; no shortest walk through a court
   crosses its desk). For play (Vadim): whether each is found, and whether any is stepped on by accident with a
   shift meant to be kept.
-- **The prologue "you are the far side"** was built 2026-12-20 ("You are the far side: MAP19's prologue, as built",
+- **The prologue "you are the far side"** (the idea dropped altogether 2026-12-21, nothing owed) was built 2026-12-20 ("You are the far side: MAP19's prologue, as built",
   at the end). **Played by him 2026-12-21, and found weak**: "my first step out is blocked, I need to figure out that
   I should return to the room and let porter to move the door to another location? That's it? ... If it's the whole
   Idea I would rather say it's quite weak." Claude (Fable) agrees: as built it is a scene with one thing to do, and
@@ -1950,7 +1951,7 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   hall", at the end; SIDEE, `tools/onside_slope.py`): **waits for his play** (`MAP=SIDEE ./run.sh`). Then Entryway's
   first hall as MAP26's start: the frame there in the **east** pocket (the session's, after the lab: from id's start
   the west pocket's hole is hidden behind the west pillar, the east one is seen).
-- **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
+- **B: you are the far side: DROPPED 2026-12-21 on his word** ("I guess let's remove that idea completely"; "You are the far side: dropped", at the end; nothing of it is owed) (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Built 2026-12-20** ("You are the far side: MAP19's prologue, as built", at the end), on his "let's build as you
   picked and I'll see"; played by him 2026-12-21 and found weak as built (MAP19, below); taken out of MAP19 the same
   day on his word ("map19 is already puzzle heavy ... Maybe map18?"; task far-side-out), owed as a puzzle of its own
@@ -61522,7 +61523,7 @@ room (held in mid-move, doors hung across the held shots, the clock started by t
 machine: "The quarter lab", "MAP28, stage 1: the hall, as built"). His "We have it already in map28" is right. A
 list's "unused" or "placed nowhere" is true on the day it was written and no longer.
 
-### 6. You are the far side (agreed as an idea; the map is not agreed)
+### 6. You are the far side (agreed as an idea; the map is not agreed) DROPPED 2026-12-21 on his word, see "You are the far side: dropped", at the end
 
 In every level he carries the door and the room behind it stays where it is. For one level this is turned round. He
 starts inside such a room: four walls, one doorway that is shut, no frame, nothing in his hands. The door that
@@ -68903,7 +68904,7 @@ understand that someone was investigating Doom world for some time. But who and 
 - A small model of the moves (the leaves, the two states of AFTER, the ways out, the secret) before the brief,
   and every necessary step seen in the level, not only proved.
 
-## MAP18: the porter's round ('you are the far side' as a puzzle): the design, as put to Vadim (task ride18-design, 2026-12-21; Claude on Fable, the model by a worker on Opus)
+## MAP18: the porter's round ('you are the far side' as a puzzle): the design, as put to Vadim (task ride18-design, 2026-12-21; Claude on Fable, the model by a worker on Opus) DROPPED 2026-12-21: played by him, not liked
 
 **Vadim** (2026-12-21, after playing MAP19's prologue): "I tried map19 and I'm not sure if I understand the idea ...
 If it's the whole Idea I would rather say it's quite weak." Then, on A (rebuild it as a real puzzle): "Yes, I agree
@@ -69339,6 +69340,45 @@ AJSV pictures, onside.zs and side22test.zs differ; ajar-classic.pk3 395 of 395 i
 the default 170 s the runs are cut on a loaded machine, MODE 18 waits 12200 tics). The session's look (the niche
 from the bed, the tray in T, the bath through its doorway in T): as the worker says. Merged with that.
 **Not played by Vadim.**
+
+## You are the far side: dropped (2026-12-21, on Vadim's word; Claude on Fable)
+
+The surprise of 2026-12-12 ("6. You are the far side") was built twice and is dropped; nothing of it is owed.
+- MAP19's prologue (built 2026-12-20): played by him 2026-12-21, "If it's the whole Idea I would rather say it's quite
+  weak". Taken out of MAP19 the same day (task far-side-out, merged; its code is in history at `f85bbf9`).
+- MAP18's "porter's round" (designed and modelled 2026-12-21, "MAP18: the porter's round", above; built the same day
+  in the worktree of the task ride18, all checks passed): played by him from the worktree, "No, I don't like it", then
+  "I guess let's remove that idea completely". The task was given up (`wt.sh rm ajar ride18`): nothing merged, the
+  branch with the build, `tools/round18.py`, `src/zscript/round18*.zs` and the model `tools/puzzle18ride.py` is
+  deleted and not kept. He did not say what he disliked; Claude's reading, not his: being carried by someone else's
+  hand is not this game's pleasure, which is carrying the door oneself.
+- Not to be proposed again in another map or form without his asking.
+
+## Handover, 2026-12-21 afternoon (Claude on Fable; written on a warning that the desktop may be logged out)
+
+**Done and in main:** "you are the far side" is dropped on Vadim's word ("You are the far side: dropped", above):
+MAP19 without its prologue (merged, pushed), MAP18 untouched, the porter's round's task given up. Nothing owed.
+
+**The flow, fixes 1 and 2 (done):** `scripts/wt.sh` in `/data/src/doom/doomer`, commit 90e5351 on its `main` (NOT
+pushed: that repository is 6 ahead of origin, 5 of them from before): a notes edit during a pack no longer throws
+the build away; a task packed from main's present code merges ahead of a holder that is still building, once per
+turn ("The ready go first", CLAUDE.md rule 3). Test: `scripts/test-turns.sh`.
+
+**In flight: the build cache, fixes 3 and 4** (Vadim, 2026-12-21: "Yes go with fixes as recommended. We're too slow
+witout good reasons"). Task `build-cache`, worktree `.wt/ajar/build-cache`, a worker on Opus. Committed there, in
+order: b435a4b5 each step timed in the log; 6524ed46 the proofs keyed by what they depend on, several kept per
+level, the maps made once; b1224cdd `tools/buildcache.py` (maps, pictures, sounds, music, the classic package and
+the checks kept when their inputs did not change); aa961971 its notes ("The build keeps what did not change", in that
+branch's PLAN.md: the keys, the table of minutes, the switch, what SEED in `games/ajar.conf` needs); 612c9a5b main
+merged for its last round. When this was written its `wt.sh pack ajar build-cache` was running (containers of
+ajar-build:2), the worker's logs and `notes.md` in `/tmp/doomer-scratch/ajar/build-cache`.
+**Left to do there:** if the pack did not finish, pack again; on the package: `tools/pkgdiff.py` against main's
+(identical entry for entry, or every difference named), smoke MAP01, MAP16 and MAP19 MODE=1 with main's pass
+lines; the worker's proof to read before the merge: warm against cold the same bytes in the six cases (no change,
+one map, a shared tool, ZScript only, a picture, a door colour added and removed) with the minutes of each; then
+`wt.sh merge ajar build-cache` (packed and holding main: it need not wait for the turn), and SEED in
+`games/ajar.conf` as the branch's notes say (a change of the flow, committed in `/data/src/doom/doomer`).
+**Waits for Vadim's word:** nothing.
 
 ## The lobby on its side: the design agreed, and the lab (task side-lobby-lab, 2026-12-21; a worker on Opus for Claude on Fable)
 
