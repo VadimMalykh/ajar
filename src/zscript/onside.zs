@@ -18,7 +18,9 @@
 //       the leaf lying beside it, is the frame's use (AjarHandler.UseFrame, as any frame's). A door hung in the floor
 //       frame lies as a lid, flush, beside the hole (AjarSideLid, a flat sprite of the leaf); in U its leaf is put flat
 //       against the north wall beside the frame (the same leaf turned), not at a jamb as PoseLeaf stands it.
-//   S5  The lying frame (SIDE2 only, PLAN.md "The side lab: the lying frame, in and back"): a bare frame lying in U's
+//   S5  The lying frame (SIDE2, PLAN.md "The side lab: the lying frame, in and back"; SIDEE, Entryway's hall, "The side
+//       lab: the lying frame in Entryway's hall", its floor at 8: user_fe is then the plane's depth under U's z 0, not
+//       under the floor; MAP22's room 106, S7): a bare frame lying in U's
 //       floor. U is then an ordinary room (its door turns nothing: user_nowaya; the tests turn way A on by wayATest).
 //       He drops into the hole; when his eye passes the move's plane (user_fzm under U's floor) he is moved by P out of
 //       the same frame standing in T's wall (U's floor), its south end at the sill: P is T's own turn undone (U's -z is

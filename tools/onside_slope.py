@@ -6,6 +6,11 @@ any Doom place (its sectors any polygons), about the x axis only (onside.Turn, a
 
 `recs` (verts, lines, sides, sectors) are UDMF records as tools/classic.py's records() gives them (every sector in
 them is turned). The copy comes back as records in info["records"] (an island: classic.py puts it in as a piece).
+turned(more=[(recs2, turn2)]) builds further parts into the same copy (a quarter turn about x either way, made like
+`turn`); halfturned() turns a place half about x (sectors stay sectors, upside down); lying_frame() makes with them
+the copies of a room with a lying frame in its floor (SIDEE: T with the standing frame's recess, U as the move has it
+behind it, the pit), cut_hole() the hole in a classic Piece, anchors() the floor portal's lines. A level's generator
+calls them as tools/map_sidee.py does (PLAN.md, "The side lab: the lying frame in Entryway's hall").
 
 How. U's lines that are not along y cut the copy's x into strips (at every vertex's x); in a strip each line is
 y = m x + b and they never cross, so the place between two of them is one sector (a trapezoid). The heights of the
@@ -43,17 +48,17 @@ def _name():
 
 class Plane:
     """z = a x + c in T-space: the face of U's line `line`, `up` 1 facing up in T (a floor), -1 down; `un` the U
-    normal of that face (into the open side)."""
-    __slots__ = ("a", "c", "line", "up", "un")
+    normal of that face (into the open side); `part` the part of the copy it is of (turned(more=))."""
+    __slots__ = ("a", "c", "line", "up", "un", "part")
 
-    def __init__(self, a, c, line, up, un):
-        self.a, self.c, self.line, self.up, self.un = a, c, line, up, un
+    def __init__(self, a, c, line, up, un, part=0):
+        self.a, self.c, self.line, self.up, self.un, self.part = a, c, line, up, un, part
 
     def at(self, x):
         return self.a * x + self.c
 
     def key(self):
-        return (round(self.a, 9), round(self.c, 4), self.up)
+        return (round(self.a, 9), round(self.c, 4), self.up, self.part)
 
 
 class LookL(onside.Look):
@@ -124,6 +129,15 @@ class LookL(onside.Look):
 
 
 # --- the IWAD's pictures -------------------------------------------------------------------------------------------
+def _trim():
+    import gfx
+    return gfx.trim_img()
+
+
+# Ajar's own pictures a copy may show (the lying frame's jambs and floor, SIDEE): made as the build makes them
+AJAR_PICS = {"AJTRIM": _trim, "AJTRIMF": _trim}
+
+
 class IwadPics:
     """Textures (patches composed) and flats of a Doom IWAD by name: get(name) -> (w, h, [(r, g, b, a)])."""
 
@@ -197,6 +211,9 @@ class IwadPics:
             p = self.flats[name]
             w = h = 64
             px = [self.pal[b] for b in self.d[p:p + 4096]]
+        elif name in AJAR_PICS:
+            img = AJAR_PICS[name]()
+            w, h, px = img.w, img.h, [tuple(c) for c in img.px]
         else:
             raise SystemExit(f"onside_slope: no texture or flat {name} in the IWAD")
         self.memo[name] = (w, h, px)
@@ -204,80 +221,114 @@ class IwadPics:
 
 
 # --- the copy ------------------------------------------------------------------------------------------------------
-def turned(recs, turn, *, control, tags, name="T"):
-    assert turn.axis == "x", "onside_slope turns about the x axis only"
-    verts, lines, sides, secs = recs
-    look = LookL(recs)
-    dx, y0dz = turn.t[0], turn.t[2]
+def _about_x(turn):
+    """(sz, sy) of a quarter turn about x: T-space y = sz U z + t1, z = sy U y + t2 (T's own: 1, -1; P's: -1, 1)."""
+    R = turn.R
+    assert tuple(R[0]) == (1, 0, 0) and R[1][0] == R[1][1] == R[2][0] == R[2][2] == 0, \
+        f"onside_slope turns about the x axis only: {R}"
+    sz, sy = R[1][2], R[2][1]
+    assert sz == -sy and abs(sz) == 1, R
+    return sz, sy
 
-    def ends(ld):
+
+def turned(recs, turn, *, control, tags, name="T", more=()):
+    """`more`: further (recs, turn) parts built into the same copy (as onside.turned's), each turn a quarter about x
+    either way made by onside.Turn.general(like=turn) (the same T-space and stretch); no cell may hold space of two
+    parts (asserted); each face is baked from its own part. SIDEE's lying frame: T, and behind the frame in T's wall
+    U as the move through it has it (P, T's own turn undone)."""
+    parts = []
+    for pi, (rc, tn) in enumerate([(recs, turn)] + list(more)):
+        assert tn.c == turn.c and tn.f == turn.f, f"onside_slope {name}: a part not made like the copy's turn"
+        sz, sy = _about_x(tn)
+        verts, lines, sides, secs = rc
+        zs = sorted({float(s["heightfloor"]) for s in secs} | {float(s["heightceiling"]) for s in secs})
+        parts.append(dict(recs=rc, turn=tn, look=LookL(rc), sz=sz, sy=sy, zs=zs, t=tn.t,
+                          xs={float(v[0]) + tn.t[0] for v in verts}))
+    look, dx = parts[0]["look"], turn.t[0]
+
+    def ends(verts, ld):
         a, b = verts[ld["v1"]], verts[ld["v2"]]
         return float(a[0]), float(a[1]), float(b[0]), float(b[1])
 
-    xs = sorted({float(v[0]) for v in verts})
-    zs = sorted({float(s["heightfloor"]) for s in secs} | {float(s["heightceiling"]) for s in secs})
+    xs = sorted(set().union(*(P["xs"] for P in parts)))
+    ys = sorted({P["sz"] * z + P["t"][1] for P in parts for z in P["zs"]})      # T-space y: a part's U z
     cells = {}
     for i in range(len(xs) - 1):
-        xa, xb = xs[i], xs[i + 1]
-        xm = (xa + xb) / 2
-        cross = []
-        for li, ld in enumerate(lines):
-            ax, ay, bx, by = ends(ld)
-            if ax == bx or min(ax, bx) > xa + EPS or max(ax, bx) < xb - EPS:
-                continue
-            m = (by - ay) / (bx - ax)
-            b0 = ay - m * ax
-            rn_y = -(bx - ax)                          # the front's normal (dy, -dx): its y
-            above = ld.get("sidefront") if rn_y > 0 else ld.get("sideback")
-            below = ld.get("sideback") if rn_y > 0 else ld.get("sidefront")
-            cross.append((m * xm + b0, m, b0, li, None if above is None else sides[above]["sector"],
-                          None if below is None else sides[below]["sector"]))
-        cross.sort()
-        regions = []                                   # (sector, lower line, upper line)
-        for lo, hi in zip(cross, cross[1:]):
-            s = lo[4]
-            if s != hi[5]:
-                raise SystemExit(f"onside_slope {name}: between lines {lo[3]} and {hi[3]} at x {xm}: sector {s} "
-                                 f"by one, {hi[5]} by the other")
-            regions.append((s, lo, hi))
-        for j in range(len(zs) - 1):
-            z1, z2 = zs[j], zs[j + 1]
-            ivs, cur = [], None
-            for s, lo, hi in regions:
-                op = s is not None and secs[s]["heightfloor"] <= z1 + EPS and secs[s]["heightceiling"] >= z2 - EPS
-                if op:
-                    if cur is None:
-                        cur = [lo, hi, [(lo, hi, secs[s]["lightlevel"])]]
-                    else:
-                        cur[1] = hi
-                        cur[2].append((lo, hi, secs[s]["lightlevel"]))
-                elif cur is not None:
-                    ivs.append(cur)
-                    cur = None
-            if cur is not None:
-                ivs.append(cur)
-            if not ivs:
-                continue
+        Xa, Xb = xs[i], xs[i + 1]
+        for pi, P in enumerate(parts):
+            verts, lines, sides, secs = P["recs"]
+            t0, t1, t2, sz, sy = P["t"][0], P["t"][1], P["t"][2], P["sz"], P["sy"]
+            xa, xb = Xa - t0, Xb - t0
+            xm = (xa + xb) / 2
+            cross = []
+            for li, ld in enumerate(lines):
+                ax, ay, bx, by = ends(verts, ld)
+                if ax == bx or min(ax, bx) > xa + EPS or max(ax, bx) < xb - EPS:
+                    continue
+                m = (by - ay) / (bx - ax)
+                b0 = ay - m * ax
+                rn_y = -(bx - ax)                          # the front's normal (dy, -dx): its y
+                above = ld.get("sidefront") if rn_y > 0 else ld.get("sideback")
+                below = ld.get("sideback") if rn_y > 0 else ld.get("sidefront")
+                cross.append((m * xm + b0, m, b0, li, None if above is None else sides[above]["sector"],
+                              None if below is None else sides[below]["sector"]))
+            cross.sort()
+            regions = []                                   # (sector, lower line, upper line)
+            for lo, hi in zip(cross, cross[1:]):
+                s = lo[4]
+                if s != hi[5]:
+                    raise SystemExit(f"onside_slope {name}: between lines {lo[3]} and {hi[3]} at x {xm}: sector {s} "
+                                     f"by one, {hi[5]} by the other")
+                regions.append((s, lo, hi))
 
             def plane(ln, up):
                 _, m, b0, li, _, _ = ln
-                # U y = m x + b0  ->  T z = y0 + dz - y, T x = x + dx
+                # U y = m x + b0  ->  T z = sy y + t2, T x = x + t0 (T's own turn: z = y0 + dz - y)
                 nrm = math.hypot(m, 1)
-                un = (m / nrm, -1 / nrm) if up == 1 else (-m / nrm, 1 / nrm)
-                return Plane(-m, y0dz - b0 + m * dx, li, up, un)
-            tiv, tseg = [], []
-            for lo, hi, regs in reversed(ivs):        # T z ascending = U y descending
-                tiv.append((plane(hi, 1), plane(lo, -1)))
-                for rlo, rhi, light in reversed(regs):
-                    tseg.append((plane(rhi, 1), plane(rlo, -1), light))
-            segs = []                                  # touching spans of one light joined
-            for sg in tseg:
-                if segs and segs[-1][2] == sg[2] and segs[-1][1].key()[:2] == sg[0].key()[:2]:
-                    segs[-1] = (segs[-1][0], sg[1], sg[2])
-                else:
-                    segs.append(sg)
-            cells[(i, j)] = dict(rect=(xa + dx, z1 + turn.t[1], xb + dx, z2 + turn.t[1]), ivs=tiv, segs=segs,
-                                 light=segs[-1][2], mixed=len({sg[2] for sg in segs}) > 1)
+                un = (up * sy * -m / nrm, up * sy / nrm)
+                return Plane(sy * m, sy * (b0 - m * t0) + t2, li, up, un, pi)
+            for j in range(len(ys) - 1):
+                Y1, Y2 = ys[j], ys[j + 1]
+                z1, z2 = (Y1 - t1, Y2 - t1) if sz == 1 else (t1 - Y2, t1 - Y1)
+                if z1 < P["zs"][0] - EPS or z2 > P["zs"][-1] + EPS:
+                    continue
+                ivs, cur = [], None
+                for s, lo, hi in regions:
+                    op = s is not None and secs[s]["heightfloor"] <= z1 + EPS and secs[s]["heightceiling"] >= z2 - EPS
+                    if op:
+                        if cur is None:
+                            cur = [lo, hi, [(lo, hi, secs[s]["lightlevel"])]]
+                        else:
+                            cur[1] = hi
+                            cur[2].append((lo, hi, secs[s]["lightlevel"]))
+                    elif cur is not None:
+                        ivs.append(cur)
+                        cur = None
+                if cur is not None:
+                    ivs.append(cur)
+                if not ivs:
+                    continue
+                if (i, j) in cells:
+                    raise SystemExit(f"onside_slope {name}: the cell {(Xa, Y1, Xb, Y2)} holds space of two parts")
+                tiv, tseg = [], []
+                if sy == -1:                               # T z ascending = U y descending
+                    for lo, hi, regs in reversed(ivs):
+                        tiv.append((plane(hi, 1), plane(lo, -1)))
+                        for rlo, rhi, light in reversed(regs):
+                            tseg.append((plane(rhi, 1), plane(rlo, -1), light))
+                else:                                      # T z ascending = U y ascending
+                    for lo, hi, regs in ivs:
+                        tiv.append((plane(lo, 1), plane(hi, -1)))
+                        for rlo, rhi, light in regs:
+                            tseg.append((plane(rlo, 1), plane(rhi, -1), light))
+                segs = []                                  # touching spans of one light joined
+                for sg in tseg:
+                    if segs and segs[-1][2] == sg[2] and segs[-1][1].key()[:2] == sg[0].key()[:2]:
+                        segs[-1] = (segs[-1][0], sg[1], sg[2])
+                    else:
+                        segs.append(sg)
+                cells[(i, j)] = dict(rect=(Xa, Y1, Xb, Y2), ivs=tiv, segs=segs, light=segs[-1][2],
+                                     mixed=len({sg[2] for sg in segs}) > 1, part=pi)
     # --- the planes' pictures ----------------------------------------------------------------------------------------
     planes = {}
 
@@ -301,8 +352,9 @@ def turned(recs, turn, *, control, tags, name="T"):
         w, h = int(round(bx2 - bx1)), int(round(by2 - by1))
         g["name"] = _name()
         g["pan"] = ((-bx1) % w, by2 % h)
-        JOBS.append((g["name"], "flat", dict(look=look, turn=turn, box=(bx1, by1, bx2, by2), plane=g["plane"],
-                                              rects=g["rects"])))
+        P = parts[g["plane"].part]
+        JOBS.append((g["name"], "flat", dict(look=P["look"], turn=P["turn"], box=(bx1, by1, bx2, by2),
+                                              plane=g["plane"], rects=g["rects"])))
     AX, AY, AZ = (lambda v: turn.A(0, v)), (lambda v: turn.A(1, v)), (lambda v: turn.A(2, v))
 
     def eq(pl):
@@ -385,7 +437,8 @@ def turned(recs, turn, *, control, tags, name="T"):
         njobs[0] += 1
         # the face: where cell k is open and the other cell (if any) is not, at each x (the planes slope along x)
         on = (cells[k]["ivs"], cells[other_k]["ivs"] if other_k is not None else ())
-        JOBS.append((nm, "col", dict(look=look, turn=turn, start=start, along=along, normal=normal, top=top,
+        P = parts[cells[k]["part"]]
+        JOBS.append((nm, "col", dict(look=P["look"], turn=P["turn"], start=start, along=along, normal=normal, top=top,
                                      height=height, length=length, on=on)))
         return nm
 
@@ -447,15 +500,15 @@ def turned(recs, turn, *, control, tags, name="T"):
         for g in c["gaps"]:
             g["texz"] = slab_top[g["hi"].key()]
 
-    nx, nyb = len(xs), len(zs)
-    for i in range(nx):                     # lines along y at T x = xs[i] + dx
-        X = xs[i] + dx
+    nx, nyb = len(xs), len(ys)
+    for i in range(nx):                     # lines along y at T x = xs[i]
+        X = xs[i]
         for j in range(nyb - 1):
             w, e = (i - 1, j) if (i - 1, j) in cells else None, (i, j) if (i, j) in cells else None
             if not (w or e):
                 continue
-            a, b = (X, zs[j] + turn.t[1]), (X, zs[j + 1] + turn.t[1])
-            L = zs[j + 1] - zs[j]
+            a, b = (X, ys[j]), (X, ys[j + 1])
+            L = ys[j + 1] - ys[j]
             if e:
                 ld = dict(v1=vi(a), v2=vi(b))
                 rsides.append(side_for(e, w, a, (0, 1), (1, 0, 0), L, [X])); ld["sidefront"] = len(rsides) - 1
@@ -465,13 +518,13 @@ def turned(recs, turn, *, control, tags, name="T"):
                 ld = dict(v1=vi(b), v2=vi(a))
                 rsides.append(side_for(w, None, b, (0, -1), (-1, 0, 0), L, [X])); ld["sidefront"] = len(rsides) - 1
             rlines.append(ld)
-    for j in range(nyb):                    # lines along x at T y = zs[j] + dy
-        Y = zs[j] + turn.t[1]
+    for j in range(nyb):                    # lines along x at T y = ys[j]
+        Y = ys[j]
         for i in range(nx - 1):
             s, n = (i, j - 1) if (i, j - 1) in cells else None, (i, j) if (i, j) in cells else None
             if not (s or n):
                 continue
-            x1, x2 = xs[i] + dx, xs[i + 1] + dx
+            x1, x2 = xs[i], xs[i + 1]
             at = [x1 + (x2 - x1) * f for f in (0, 0.25, 0.5, 0.75, 1)]
             a, b = (x1, Y), (x2, Y)
             L = x2 - x1
@@ -532,6 +585,168 @@ def turned(recs, turn, *, control, tags, name="T"):
     return info
 
 
+def halfturned(recs, *, yh, zsum, d, name="pit"):
+    """`recs` (as turned's) turned half about the x axis and moved: (x, y, z) -> (x + d[0], yh - y + d[1], zsum - z),
+    upside down and mirrored north to south (SIDEE's pit: what lies beyond the lying frame in U's floor, T as the move's
+    inverse has it). A half turn keeps walls walls and floors floors (a floor a ceiling), so every sector is copied as
+    a sector, its lines the other way round; every face's picture is baked from what U shows there (as turned's), one
+    picture for each plane's height and facing, one for each side seen. Returns info with the records (an island)."""
+    verts, lines, sides, secs = recs
+    look = LookL(recs)
+    tn = onside.Turn.general(((1, 0, 0), (0, -1, 0), (0, 0, -1)), (d[0], yh + d[1], zsum), k=1.0)
+
+    def P(p):
+        return (float(p[0] + d[0]), float(yh - p[1] + d[1]))
+    rverts = [P(v) for v in verts]
+    # each sector's box (U), by its lines
+    boxes = {}
+    for ld in lines:
+        for k in ("sidefront", "sideback"):
+            if k in ld:
+                s = sides[ld[k]]["sector"]
+                for v in (verts[ld["v1"]], verts[ld["v2"]]):
+                    b = boxes.setdefault(s, [v[0], v[1], v[0], v[1]])
+                    b[0], b[1], b[2], b[3] = min(b[0], v[0]), min(b[1], v[1]), max(b[2], v[0]), max(b[3], v[1])
+    # the planes: (the pit's height, facing up 1 / down -1) -> U's sectors
+    groups = {}
+    for s, sec in enumerate(secs):
+        groups.setdefault((zsum - sec["heightceiling"], 1), []).append(s)        # U's ceiling: the pit's floor
+        groups.setdefault((zsum - sec["heightfloor"], -1), []).append(s)         # U's floor: the pit's ceiling
+    pics = {}
+    for (z, up), ss in sorted(groups.items()):
+        ub = [boxes[s] for s in ss]
+        x1, x2 = min(b[0] for b in ub) + d[0], max(b[2] for b in ub) + d[0]
+        y1, y2 = yh - max(b[3] for b in ub) + d[1], yh - min(b[1] for b in ub) + d[1]
+        w, h = int(round(x2 - x1)), int(round(y2 - y1))
+        nm = _name()
+        JOBS.append((nm, "flat", dict(look=look, turn=tn, box=(x1, y1, x2, y2), plane=Plane(0.0, z, None, up, None),
+                                      n=(0.0, 0.0, -up), secs=set(ss))))
+        pics[(z, up)] = (nm, ((-x1) % w, y2 % h))
+    rsecs = []
+    for s, sec in enumerate(secs):
+        fl, ce = zsum - sec["heightceiling"], zsum - sec["heightfloor"]
+        (fn, fp), (cn, cp) = pics[(fl, 1)], pics[(ce, -1)]
+        rsecs.append(dict(heightfloor=fl, heightceiling=ce, texturefloor=fn, textureceiling=cn,
+                          lightlevel=sec["lightlevel"], xpanningfloor=float(fp[0]), ypanningfloor=float(fp[1]),
+                          xpanningceiling=float(cp[0]), ypanningceiling=float(cp[1])))
+    rlines, rsides = [], []
+    njobs = [0]
+
+    def side(ld, k, other):
+        """The pit's side k of U's line ld (its sector's whole height baked, laid from its ceiling down)."""
+        s = sides[ld[k]]["sector"]
+        sd = dict(sector=s)
+        fl, ce = rsecs[s]["heightfloor"], rsecs[s]["heightceiling"]
+        if other is not None:
+            ofl, oce = rsecs[other]["heightfloor"], rsecs[other]["heightceiling"]
+            if not (ofl > fl + 1e-6 or oce < ce - 1e-6):
+                return sd
+        a, b = rverts[ld["v1"]], rverts[ld["v2"]]          # (the pit's line runs b -> a: below)
+        if k == "sidefront":
+            start, end = b, a
+        else:
+            start, end = a, b
+        L = math.hypot(end[0] - start[0], end[1] - start[1])
+        along = ((end[0] - start[0]) / L, (end[1] - start[1]) / L)
+        normal = (along[1], -along[0], 0.0)              # the right of the way the picture runs: into its sector
+        top = ce
+        on = ([(Plane(0.0, fl, None, 1, None), Plane(0.0, ce, None, -1, None))],
+              [] if other is None else [(Plane(0.0, ofl, None, 1, None), Plane(0.0, oce, None, -1, None))])
+        nm = _name()
+        njobs[0] += 1
+        JOBS.append((nm, "col", dict(look=look, turn=tn, start=start, along=along, normal=normal, top=top,
+                                     height=int(math.ceil(ce - fl - 1e-6)), length=L, on=on)))
+        if other is None:
+            sd["texturemiddle"] = nm
+        else:
+            sd["texturetop"] = sd["texturebottom"] = nm
+        return sd
+    for ld in lines:
+        f = ld["sidefront"]
+        b = ld.get("sideback")
+        sf, sb = sides[f]["sector"], None if b is None else sides[b]["sector"]
+        nl = dict(v1=ld["v2"], v2=ld["v1"])                  # mirrored: the front stays on the right
+        rsides.append(side(ld, "sidefront", sb)); nl["sidefront"] = len(rsides) - 1
+        if b is not None:
+            rsides.append(side(ld, "sideback", sf)); nl["sideback"] = len(rsides) - 1
+            nl.update(twosided=True, dontpegtop=True, dontpegbottom=True)
+        else:
+            nl["blocking"] = True
+        rlines.append(nl)
+    xs = [v[0] for v in rverts]
+    ys = [v[1] for v in rverts]
+    return dict(name=name, sectors=len(rsecs), sides=njobs[0], planes=len(pics), box=(min(xs), min(ys), max(xs), max(ys)),
+                records=(rverts, rlines, rsides, rsecs))
+
+
+# --- the lying frame in a Doom room (SIDEE; PLAN.md, "The side lab: the lying frame in Entryway's hall") ----------
+# As SIDE2's (tools/map_side2.py, onside.zs S5, S6), for any room of a classic piece turned about x with its back wall
+# facing south at y0 (U's north wall: T's floor). The hole ff = (x1, y1, x2, y2) lies in a floor at `floor`: its jambs
+# the frames' trim down to floor - 64, a visual floor portal there onto the pit. 16 under the floor is the move's plane
+# (FZM); T's recess behind the standing frame is FE (48) deep in U's measure.
+FE = 48
+
+
+def cut_hole(p, sector, ff, floor, tag=0):
+    """The lying frame's hole ff cut into sector `sector` of the classic Piece p (an island in it: refused when a line
+    lies in or about it): a sector like it, its floor at `floor` (the frames' trim flat), its four edges the trim
+    (AJTRIM, the lower texture), their fronts outward. Returns the hole's sector."""
+    import classic
+    x1, y1, x2, y2 = ff[0] + p.dx, ff[1] + p.dy, ff[2] + p.dx, ff[3] + p.dy
+    for i, o in enumerate(p.lines):
+        if o is not None and classic._clip(p.verts[o["v1"]], p.verts[o["v2"]], (x1 - 1, y1 - 1, x2 + 1, y2 + 1)):
+            raise ValueError(f"{p.name}: the lying frame at {ff} meets line {i}")
+    if p.sector_at(((x1 + x2) / 2, (y1 + y2) / 2)) != sector:
+        raise ValueError(f"{p.name}: the lying frame at {ff} is not in sector {sector}")
+    hs = len(p.sectors)
+    p.sectors.append({k: v for k, v in p.sectors[sector].items() if k not in ("id", "moreids")})
+    p.sectors[hs].update(heightfloor=floor, texturefloor="AJTRIMF")
+    if tag:
+        p.sectors[hs]["id"] = tag
+    corners = [(x1, y1), (x2, y1), (x2, y2), (x1, y2)]       # anticlockwise: the right of each edge (its front) outward
+    for k in range(4):
+        p.sides.append(dict(sector=sector, texturebottom="AJTRIM"))
+        p.sides.append(dict(sector=hs, texturebottom="AJTRIM"))
+        p.lines.append(dict(v1=p.vertex(corners[k]), v2=p.vertex(corners[(k + 1) % 4]), sidefront=len(p.sides) - 2,
+                            sideback=len(p.sides) - 1, twosided=True))
+    p.notes.append(f"the lying frame's hole {ff} in sector {sector}, its floor {floor} (sector {hs})")
+    return hs
+
+
+def lying_frame(source, *, ff, floor, y0, dx, oy, k, dpit, control, tags, name):
+    """The copies of a room with a lying frame in its floor: `source(hole)` gives U's records (turned()'s recs) with
+    the hole cut to that height (None: no hole). T is the room turned a quarter about x (onside.Turn(y0, dx, oy, k)),
+    U's floor its wall with the standing frame's recess in it (the hole cut to floor - FE: FE deep), and behind the
+    frame's plane U as the move P has it (the hole cut to the move's plane): P is T's own turn undone, the hole's
+    south end at the sill. The pit (what the hole's floor portal shows): T as P's inverse has it, the room turned half
+    about x under the hole, built moved by dpit. Returns dict(T=info, pit=info, user=the AjarSideTurn's fields of the
+    frame (onside.zs user_fx1.. user_dpy), fzm, ffloor): the caller cuts the real hole (cut_hole, floor `ffloor`, the
+    portal's tag), places the two chunks, the portal's anchors (anchors()) and the AjarSideTurn thing."""
+    fzm = floor - 16
+    ffloor = fzm - FE
+    user_fe = FE - floor                     # (onside.zs: T's frame plane is at oy - k fe, U's z -fe by T's own turn)
+    fzs = (y0 - ff[3]) / k
+    turn = onside.Turn(y0, dx, oy, k=k)
+    pt = onside.Turn.general(((1, 0, 0), (0, 0, -1), (0, 1, 0)), (dx, oy - k * user_fe + k * fzm, fzs - ff[1] / k),
+                             k=k, like=turn)
+    T = turned(source(floor - FE), turn, control=control, tags=tags, name=name, more=[(source(fzm), pt)])
+    pit = halfturned(source(None), yh=ff[1] + ff[3], zsum=fzm - user_fe, d=dpit, name=name + " pit")
+    user = dict(user_fx1=float(ff[0]), user_fy1=float(ff[1]), user_fx2=float(ff[2]), user_fy2=float(ff[3]),
+                user_fzm=float(fzm), user_fe=float(user_fe), user_fzs=float(fzs), user_dpx=float(dpit[0]),
+                user_dpy=float(dpit[1]))
+    return dict(T=T, pit=pit, user=user, fzm=fzm, ffloor=ffloor, turn=turn, pt=pt)
+
+
+def anchors(m, at, dpit, tag):
+    """The hole's visual floor portal (as map_side2's): the anchor line at `at` and the reference at at + dpit, in the
+    udmf Map m (Sector_SetPortal: tag, type 0, plane 0 the floor, 0 the anchor / 1 the reference, alpha 0: the floor's
+    own picture not drawn over it). The view moves by the reference's middle less the anchor's."""
+    from udmf import rect
+    for (ax, ay), which in ((at, 0), ((at[0] + dpit[0], at[1] + dpit[1]), 1)):
+        m.sector(rect(ax, ay, ax + 64, ay + 64), floor=0, ceil=0, light=160, wall="FLAT1", ftex="FLAT1", ctex="FLAT1")
+        m.line((ax, ay), (ax, ay + 64), special=57, args=(tag, 0, 0, which, 0))
+
+
 # --- baking --------------------------------------------------------------------------------------------------------
 def bake(pics):
     """Draws every picture JOBS asks for from `pics` (IwadPics): returns {"textures/NAME.png": bytes}."""
@@ -551,14 +766,17 @@ def bake(pics):
             bx1, by1, bx2, by2 = d["box"]
             w, h = int(round(bx2 - bx1)), int(round(by2 - by1))
             pl = d["plane"]
-            n = (pl.un[0], pl.un[1], 0.0)
+            n = d.get("n") or (pl.un[0], pl.un[1], 0.0)
             pts = []
             for j in range(h):
                 ty = by2 - j - 0.5
                 for i in range(w):
                     tx = bx1 + i + 0.5
                     pts.append((tx, ty, pl.at(tx)))
-            face = [onside.in_rects(d["rects"], p[0], p[1]) for p in pts]
+            if "secs" in d:                     # (halfturned: the face is where U's sectors of that plane lie)
+                face = [look.sector_at(*turn.backT(p)[:2]) in d["secs"] for p in pts]
+            else:
+                face = [onside.in_rects(d["rects"], p[0], p[1]) for p in pts]
         else:
             w, h = int(round(d["length"])), int(round(d["height"]))
             n = turn.nback(*d["normal"])
