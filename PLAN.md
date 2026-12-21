@@ -69329,15 +69329,55 @@ dropped him into A (A lay under the gap).
 For MAP22 later (not built now): monsters must not spawn in or fall into A's hole (the lobby's ambush area,
 map_dayreturn.py:1008, covers it; blockmonsters round the hole).
 
-**As built after them** (not merged, **not played by Vadim**): A at x 352..416; `AjarSideTurn.user_vcap` (onside.zs,
-`CapOut`, 0 for every other frame) caps the out-speed at 3. The cap alone leaves the slant and side-step entries at rest
-on A's sill inside its recess (they come down on it with little speed); so, the means beyond the cap:
-onsidelobby.zs `Sill`: standing still (no move key) on the capped frame's sill in T he is carried on out over it at 3 a
-tic (SILL_PUSH), as if it leant out; walking he goes his own way (the way back in is walked). In the engine all 12
-entries come to rest on the ledge 66..68 from T's wall, 69..73 tics after the move. The game's own test switch had
-taken the live imp: ajar.zs culls monsters in autotests by map; SIDE3 is now kept out of it.
-MODE 1 (dev package, +vid_preferbackend 2): 513 checks, 1 failed: **decision 2 does not hold for a run aslant off the
-gap.** Off the gap running at 50 degrees east of south he lands in A (and comes out at rest in its recess in T); at
-10..40 and 60 degrees, and walking at every angle, he lands on the lobby's floor (at 40 on A's west rim, x 358; at 60
-on its east rim, x 405). Stopped there for the session's word; MODE 2, the other labs' and MAP22's checks, mapcheck,
-portalcheck, pkgdiff and the full build not yet run.
+**The lab as built** (SIDE3; not merged, **not played by Vadim**). How to play: in the worktree,
+`MAP=SIDE3 ./run.sh` (after its `./build.sh`); you start in the lab's corridor south of the lobby's doorway, the red
+door leaning in it.
+- **Files.** `tools/map_side3.py` (the lab map: MAP02's lobby and gallery excerpted as MAP22 has them THEN, the
+  doorway, the corridor, the things), `tools/onside_lobby.py` (all of the lobby on its side, for a level generator to
+  call: `Lobby(dx, dy, tdx, toy)` the places, `clip` the copies' source, `build(m, base, lb, prefix=, control=, tags=,
+  dpit_a=, dpit_b=, anchors=, numbers_at=)` the frames, T, the pits, copy B, the rail, the floor portals, the numbers
+  things; returns their infos), `src/zscript/onsidelobby.zs` (AjarSideLobby the numbers, AjarSideTwin, the handler
+  AjarSideLobbyHandler: twins, pairs, the sill push, U's monsters let go of him), `src/zscript/onsidelobbytest.zs`
+  (MODE 1, 2), `src/textures.side3` (AJSBRLF: AJRAIL upside down). Shared code, small additions only: onside.py
+  `turned(tagged=)` (cells tagged by rectangles: the rail's 3D floor); onside.zs `user_vcap`, `CapOut` (identity for
+  every other frame), OnMap names SIDE3; ajar.zs: SIDE3 kept out of the autotests' monster cull. mapinfo: SIDE3 (no
+  evenlighting, as MAP22), DoomEdNum 20904. For MAP22: `side22.py` calls `onside_lobby.build` with MAP22's lobby
+  (`Lobby(-6400, 12288, ...)`), its own tags, control and pit places; the handler and the numbers thing come with it.
+- **Places** (MAP02's measure; T at toy 3600): A x 352..416, y 266.4..420 (hole 64 deep, its floor a visual portal to
+  pit A at +(0, 5000)); T: U's floor its wall at y 3600, the ledge z 106.67 over y 3600..3734.4, the rail lying flat
+  beyond it to 3772.8 (a solid 3D floor 1 thick, its two faces baked from AJRAIL, masked), T's floor from the ledge's
+  face to 4003.2; A standing in T's wall x 352..416, z 130..258 (the sill 23.3 over the ledge), its recess 57.6; B
+  standing in U's back wall x 96..160, z 112..240, recess 57.6 joined to copy B (U turned half about x, behind it); B
+  lying in T's floor x 96..160, y 3734.4..3888 (64 deep, a visual portal to pit B at +(0, 3200)). B's move is A's
+  machinery with U and T in each other's places: a second AjarSideTurn with user_yaw 180 (onside.zs S7's local frame).
+- **The rail in every copy**: lying flat in T and in pit B (3D floors, `rail_slab`), standing upside down in pit A and
+  copy B (the copies' own two-sided lines given AJSBRLF, `rail_upright`).
+- **Things in T**: 10 twins of fixed things (lamps, candelabras, candle: the things' own sprites as cards, as U draws
+  them; desk, sofa and the rest are geometry and so bodies in T), the imp's and the body's twins (following place,
+  frame, facing and death in the same tic: a twin ticks after its source), a later baron's; pairs for every pick-up
+  in U (the stimpack on the ledge's face, a key dropped by the back wall), taken in either, gone from both. A pick-up
+  on the gallery more than about 56 from the back wall lies out of reach in T (its pair is higher on the ledge's face
+  than he reaches): as decided, "taken where it can be touched".
+- **Engine facts.** A's out-speed capped at 3: walking he lands on the sill or the ledge; the slant and side-step
+  entries come to rest on the sill (in the recess) without the push. With it all 12 entries and the run off the gap
+  rest on the ledge 66..68 from T's wall, 62..73 tics after the move. Doom's floor friction carries 13.2 a tic about
+  125 further (why the uncapped move threw him off). onside.Look takes 0 for a picture's height (`if self.sizes`:
+  an empty Sizes dict is false), so a lower-unpegged middle texture is read 32 low; the bake wraps rows, so the rail
+  comes out right (MAP22 and SIDE2 untouched; worth knowing for the next masked texture). In a copy, the twins and
+  pairs are not drawn (the room as built), so the move pairs differ by them.
+- **Checks** (the full `./build.sh` of the committed code, +vid_preferbackend 2): built from 961c453 (main merged after it brought
+  only MAP19's code back out, untouched here): SIDE3 MODE 1 518 checks, 0 failed (12 entries through A, 8 back, B's 8
+  and 8, the gap at 10..60 degrees walking and running, the 50 degree run into A with the keys let go at once and the
+  run key held 3 s, both at rest on the ledge and back through A into U; rounds, twins, pairs, the baron's key); MODE
+  2 29 views, the move pairs: A in eyes down 5.86%, eyes level 5.65%, A back 1.24%, B down eyes down 6.83%, eyes level
+  5.57%, B back 6.60% (MAP22's 106: 4.4/6.0/1.8; the rest is twins and pairs, drawn in T, not in the copies); SIDE2
+  1..4 67/0, 1/0, 254/0, 1/0; SIDE 1..6 67/0, 1/0, 25/0, 1/0, 11/0, 8/1 then 8/0 (`cardAnglesExact`, 1.9e-06 against
+  1e-06 at the imp's random walk; again 6.6e-07); BLANK 1 21/0; SIDEE 1..4 51/0, 1/0, 235/0, 1/0; MAP22 MODE 18
+  301/0. mapcheck map_side3: 4 problems, the same 4 as map_hinges2 itself (two candles near a wall, two 32-wide slots
+  in MAP02's west, outside the excerpt's lobby); portalcheck SIDE3: nothing. pkgdiff against main's package (built
+  before main's last merge): ajar-classic.pk3 395 of 395 identical; ajar.pk3: SIDE3.wad, 811 pictures (3,743,812
+  bytes; wad 970,113), textures.side3, onsidelobby.zs, onsidelobbytest.zs and the changed mapinfo, zscript.zs,
+  onside.zs, ajar.zs new; the rest that differs is MAP19's, main's.
+- **What does not work / open**: seams (thin light lines) between T's cells on the checkered and dado walls seen from
+  the ledge at a slant (views 26, 27), as onside's copies have them elsewhere; the fixed things' twins are cards (as
+  their sprites in U), not modelled bodies.
