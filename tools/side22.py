@@ -415,7 +415,276 @@ def lobby(m, dx, dy):
             continue                            # (a key of its own there would take the rail's props off that piece)
         m.line(a, b, blockmonsters=True)
     info.update(base=base, a_margin=A_MARGIN, b_box=bb)
+    info["door"] = doorway(m, lb, info, n0)
     return info
+
+
+# --- the doorway onto the square, in T and the copies (PLAN.md, "MAP22: the lobby on its side, as built", "The doorway
+# in T and the copies"). In U the doorway's far end is a line portal onto the square; in T and the copies it was the
+# portal line's own face. Now each copy where the far end can be seen goes on through it into the outside as it is seen
+# from the lobby, turned as that copy is: the square's arch beyond the doorway (16 deep, its jambs AJARCH, 144 high), the
+# paving before the hotel and the asphalt beyond, 640 on, lit as the square by day; the sky everywhere else (no far
+# houses, no bus). Built as a source in U's measure (outside_src) and turned by onside.turned with the copy's own turn
+# moved to free ground, joined to the copy by a portal: T's far end (a ceiling) by a ceiling portal, pit B's (a floor,
+# seen through B's floor portal) by a floor portal, copy B's (a wall) by a line portal. The sky: F_SKY1 planes, and
+# beside each wall of the outside a closed sector with F_SKY1 planes (GZDoom draws the sky over a wall whose back sector
+# is closed and sky like its front: hw_walls.cpp SkyTop, SkyBottom; a lower sky only where the line has no lower
+# texture), all tagged with MAP22's sky transfer (AJ22SKY). Pit A: its far end cannot be seen through A (the hole's
+# depth keeps the eye's slope over 0.42; the doorway lies 266 beyond A's far end, its top 96 under the portal's plane).
+SQUARE_ARCH = (224, -32, 288, -16)          # the square's arch outside the doorway (MAP02's measure; the square's 1677)
+OUT_X = (-64, 576)                          # the outside's width, and its far end: the ground runs on 640 past the arch
+OUT_Y = -656
+OUT_TOP = 512                               # the square's sky (its sectors' ceilings)
+SKY_MARK = "AJFRAME"                        # (the source's sky faces: never laid; F_SKY1 or a closed sky sector instead)
+SKY_TAG = 2200                              # map_dayreturn.SKY_TAG: the sky transfer's tag
+DOOR_TAGS = 8400                            # the outsides' 3D floors' tags (8400.., 8450.., 8500..), the portals' 8600..
+DOOR_IDS = (8602, 8603)                     # copy B's line portal: its line (the far end), the outside's line
+DOOR_D = dict(T=(4800, 0), pitB=(3600, 0), copyB=(10400, 3000))     # each outside: its copy's turn moved this far
+DOOR_CONTROL = (1536, 17400)                # the outsides' control sectors, rows 200 apart, and the portals' anchors
+DOOR_ANCHORS = (5000, 17900)
+
+
+def outside_src(lb):
+    """The square beyond the doorway as the lobby sees it, in the map's measure (U moved by lb.dx, lb.dy): a source for
+    onside.turned. Its sky faces (the ceilings, the far end, the sides, the facade's back) show SKY_MARK."""
+    import onside_lobby as ol
+    src = Map()
+    x1, x2 = OUT_X
+
+    def sec(b, floor, ftex, light, side=SKY_MARK, raw=None):
+        return src.sector(rect(*lb.box(b)), floor=floor, ceil=OUT_TOP, light=light, wall=SKY_MARK, ftex=ftex,
+                          ctex=SKY_MARK, side=side, raw=raw)
+    pan = dict(ypanningfloor=32.0)          # (the square's flats are laid from its own origin: y 32 off the lobby's)
+    sec(SQUARE_ARCH, 0, "AJARCHF", 176, raw=pan)
+    ax1, ay1, ax2, ay2 = SQUARE_ARCH
+    sec((x1, ay1, ax1, ay2), 144, "AJTRIMF", 170, side="AJARCH")         # the facade 144 high, the arch's jambs
+    sec((ax2, ay1, x2, ay2), 144, "AJTRIMF", 170, side="AJARCH")
+    sec((176, -80, x2, ay1), 0, "AJJ1PV", 244, raw=pan)                     # the paving before the hotel (the square's 162)
+    sec((x1, -80, 176, ay1), 0, "AJJ1AS", 224, raw=pan)                     # the asphalt
+    sec((x1, OUT_Y, x2, -80), 0, "AJJ1AS", 224, raw=pan)
+    for x in (ax1, ax2):                    # the jambs: laid from the arch's sky (512) down, as the square's 5186, 5187
+        a, b = (x + lb.dx, ay1 + lb.dy), (x + lb.dx, ay2 + lb.dy)
+        src.line(a, b, lower="AJARCH", dontpegbottom=True)
+    assert ol.FACE_Y > 0 and SQUARE_ARCH[3] == LOBBY_DOORWAY[1]
+    return src
+
+
+def _ids(d):
+    return [d["id"]] + [int(t) for t in str(d.get("moreids", "")).split()] if "id" in d else []
+
+
+def _add_id(d, tag):
+    if "id" not in d:
+        d["id"] = tag
+    else:
+        d["moreids"] = (str(d.get("moreids", "")) + " " + str(tag)).strip()
+
+
+def _cells(chunk, box, key, z):
+    """The chunk's sectors inside box (x1, y1, x2, y2) whose `key` (heightfloor, heightceiling) is z."""
+    verts, lines, sides, sectors = chunk[:4]
+    pts = {}
+    for ld in lines:
+        for k in ("sidefront", "sideback"):
+            if k in ld:
+                pts.setdefault(sides[ld[k]]["sector"], []).extend((verts[ld["v1"]], verts[ld["v2"]]))
+    e = 1e-6
+    return [s for s, v in pts.items() if box[0] - e <= min(p[0] for p in v) and max(p[0] for p in v) <= box[2] + e
+            and box[1] - e <= min(p[1] for p in v) and max(p[1] for p in v) <= box[3] + e
+            and abs(sectors[s][key] - z) < 1e-6]
+
+
+def _skyed(m, jobs, chunk, sky_up, unseen_up, unseen_wall=None):
+    """The outside's faces that show SKY_MARK: a plane facing sky_up (-1 a ceiling, 1 a floor) becomes F_SKY1, a wall gets a
+    closed sky sector behind it; planes facing unseen_up, and the one-sided walls unseen_wall(a, b) says, are never seen
+    (the eye is always on their back), laid with AJTRIM. Their pictures are not baked. Returns the number of sky planes
+    and sky walls."""
+    import onside
+    verts, lines, sides, sectors, _ = chunk
+    sky_planes, plain, sky_cols = set(), set(), set()
+    for name, kind, d in jobs:
+        look, turn = d["look"], d["turn"]
+        if kind == "flat":
+            n = turn.nback(0, 0, d["up"])
+            seen = {(look.surface(turn.backT(((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, d["z"])), n) or (0, None))[1]
+                    for r in d["rects"]} - {None}
+            sky = SKY_MARK in seen
+            assert not sky or seen == {SKY_MARK}, (name, seen)
+            if d["up"] == unseen_up:
+                plain.add(name)
+            elif sky:
+                assert d["up"] == sky_up, (name, d["up"])
+                sky_planes.add(name)
+        else:
+            (sx, sy), (ax, ay), L = d["start"], d["along"], d["length"]
+            p = (sx + ax * L / 2, sy + ay * L / 2, d["top"] - d["height"] / 2)
+            f = look.surface(turn.backT(p), turn.nback(*d["normal"]))
+            if f is not None and f[1] == SKY_MARK:
+                sky_cols.add(name)
+    if unseen_wall:
+        for ld in lines:
+            sd = sides[ld["sidefront"]]
+            if "sideback" not in ld and sd.get("texturemiddle") in sky_cols and unseen_wall(verts[ld["v1"]], verts[ld["v2"]]):
+                plain.add(sd["texturemiddle"])
+                sky_cols.discard(sd["texturemiddle"])
+                sd["texturemiddle"] = "AJTRIM"
+                for k in [k for k in sd if k.startswith("scale") or k.startswith("offset")]:
+                    del sd[k]
+    for s in sectors:
+        for part in ("floor", "ceiling"):
+            if s.get("texture" + part) in sky_planes:
+                s["texture" + part] = "F_SKY1"
+                if SKY_TAG not in _ids(s):
+                    _add_id(s, SKY_TAG)
+            elif s.get("texture" + part) in plain:
+                s["texture" + part] = "AJTRIMF"
+                for k in ("xpanning", "ypanning", "xscale", "yscale"):
+                    s.pop(k + part, None)
+    walls = [ld for ld in lines if sides[ld["sidefront"]].get("texturemiddle") in sky_cols]
+    for ld in lines:
+        for k in ("sidefront", "sideback"):
+            if k in ld and (sides[ld[k]].get("texturetop") in sky_cols or sides[ld[k]].get("texturebottom") in sky_cols):
+                raise SystemExit(f"side22: the outside has a sky face on a two-sided line: {ld}")
+    assert all("sideback" not in ld for ld in walls)
+    # the closed sky sectors: one height for all, the lowest floor beside them under a sky ceiling, the highest
+    # ceiling over a sky floor (so no wall part of theirs is ever drawn)
+    fronts = [sectors[sides[ld["sidefront"]]["sector"]] for ld in walls]
+    h = min(s["heightfloor"] for s in fronts) if sky_up == -1 else max(s["heightceiling"] for s in fronts)
+    vidx = {tuple(v): i for i, v in enumerate(verts)}
+    seg = {}
+    for i, ld in enumerate(lines):
+        seg[(ld["v1"], ld["v2"])] = i
+
+    def vi(p):
+        p = (float(p[0]), float(p[1]))
+        if p not in vidx:
+            vidx[p] = len(verts)
+            verts.append(p)
+        return vidx[p]
+    for ld in walls:
+        a, b = verts[ld["v1"]], verts[ld["v2"]]
+        L = ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
+        nx, ny = -(b[1] - a[1]) / L * 8, (b[0] - a[0]) / L * 8         # (the left of v1 -> v2: away from the front)
+        sectors.append(dict(heightfloor=h, heightceiling=h, texturefloor="F_SKY1", textureceiling="F_SKY1",
+                            lightlevel=200, id=SKY_TAG, hidden=True))
+        si = len(sectors) - 1
+        sd = sides[ld["sidefront"]]
+        for k in [k for k in sd if k != "sector"]:
+            del sd[k]
+        sides.append(dict(sector=si))
+        ld.update(sideback=len(sides) - 1, twosided=True)
+        ld.pop("blocking", None)
+        v1, v2, v1o, v2o = ld["v1"], ld["v2"], vi((a[0] + nx, a[1] + ny)), vi((b[0] + nx, b[1] + ny))
+        for p, q in ((v1, v1o), (v1o, v2o), (v2o, v2)):      # (the strip on their right: v2 v1 v1o v2o clockwise)
+            sides.append(dict(sector=si))
+            if (q, p) in seg:                               # (a strip beside it: the line between them two-sided)
+                other = lines[seg[(q, p)]]
+                other.update(sideback=len(sides) - 1, twosided=True)
+                other.pop("blocking", None)
+                continue
+            lines.append(dict(v1=p, v2=q, sidefront=len(sides) - 1, blocking=True, dontdraw=True))
+            seg[(p, q)] = len(lines) - 1
+    keep = [j for j in onside.JOBS if j[0] not in sky_planes | plain | sky_cols]
+    onside.JOBS[:] = keep
+    return len(sky_planes), len(walls)
+
+
+def doorway(m, lb, info, n0):
+    """The outside beyond the doorway's far end, in T, pit B and copy B (above). n0: the first of the lobby's chunks
+    (T, pit A, pit B, copy B, in onside_lobby.build's order)."""
+    import onside
+    import onside_lobby as ol
+    K_ = ol.K
+    turn = onside.Turn(lb.wall, lb.tdx, lb.toy, k=K_)
+    pb_b = (lb.tdx + LOBBY_DPIT_B[0], lb.toy + K_ * (ol.BZ[0] + ol.BZ[1]) + LOBBY_DPIT_B[1], -(lb.wall + ol.B_T) / K_)
+    hb_b = (0, 2 * lb.wall + ol.B_T, ol.BZ[0] + ol.BZ[1])
+    PB_R, HB_R = ((1, 0, 0), (0, 0, -1), (0, 1, 0)), ((1, 0, 0), (0, -1, 0), (0, 0, -1))
+    turns = dict(T=turn, pitB=onside.Turn.general(PB_R, pb_b, k=K_), copyB=onside.Turn.general(HB_R, hb_b, k=1.0))
+    moved = dict(T=onside.Turn(lb.wall, lb.tdx + DOOR_D["T"][0], lb.toy + DOOR_D["T"][1], k=K_),
+                 pitB=onside.Turn.general(PB_R, (pb_b[0] + DOOR_D["pitB"][0], pb_b[1] + DOOR_D["pitB"][1], pb_b[2]), k=K_),
+                 copyB=onside.Turn.general(HB_R, (hb_b[0] + DOOR_D["copyB"][0], hb_b[1] + DOOR_D["copyB"][1], hb_b[2]),
+                                           k=1.0))
+    chunks = dict(T=m.chunks[n0], pitB=m.chunks[n0 + 2], copyB=m.chunks[n0 + 3])
+    dx1, dx2 = LOBBY_DOORWAY[0] + lb.dx, LOBBY_DOORWAY[2] + lb.dx
+    far = LOBBY_DOORWAY[1] + lb.dy                          # the far end's y in U
+    used = {t for s in m.sectors for t in ([s["id"]] if s["id"] else []) + [int(x) for x in
+            str(s["raw"].get("moreids", "")).split()]}
+    used |= {t for ch in m.chunks for s in ch[3] for t in _ids(s)}
+    lids = {p.get("id") for p in m.lineprops.values()} | {ld.get("id") for ch in m.chunks for ld in ch[1]}
+    assert not used & set(range(DOOR_TAGS, DOOR_TAGS + 210)), sorted(used & set(range(DOOR_TAGS, DOOR_TAGS + 210)))
+    assert not lids & set(DOOR_IDS), lids & set(DOOR_IDS)
+    out = {}
+    before = [b for ch in m.chunks for b in _chunk_sectors(ch[:4])] + [_bbox(p) for p in m.polys]
+    n1, np0 = len(m.chunks), len(m.polys)
+    for k, (key, sky_up, unseen_up) in enumerate((("T", -1, 1), ("pitB", 1, -1), ("copyB", 1, None))):
+        tn, mv = turns[key], moved[key]
+        # the far end in the copy: where the turn puts the doorway's far plane (a ceiling, a floor or a wall)
+        pts = [tn.p(x, far, z) for x in (dx1, dx2) for z in (0, 96)]
+        box = (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts))
+        j0 = len(onside.JOBS)
+        with onside.names("AJSM"):
+            res = onside.turned(m, outside_src(lb), mv, control=(DOOR_CONTROL[0], DOOR_CONTROL[1] + 200 * k),
+                                tags=DOOR_TAGS + 50 * k, name="outside " + key)
+        assert res["controls"] < 50, res["controls"]
+        unseen = None
+        if key == "copyB":                  # (the facade's back, beside and in the arch: the line portal's other end)
+            yb = box[1] + DOOR_D["copyB"][1]
+            unseen = lambda a, b: abs(a[1] - yb) < 1e-6 and abs(b[1] - yb) < 1e-6
+        planes, walls = _skyed(m, onside.JOBS[j0:], m.chunks[-1], sky_up, unseen_up, unseen)
+        res.update(sky_planes=planes, sky_walls=walls)
+        ch = chunks[key]
+        if key == "copyB":
+            # a line portal (Line_SetPortal: the outside's line, type 0 visual, no plane anchor: the same heights)
+            verts, lines, sides = ch[:3]
+            src = [ld for ld in lines if "sideback" not in ld and all(abs(verts[ld[v]][1] - box[1]) < 1e-6 and
+                   dx1 - 1e-6 <= verts[ld[v]][0] <= dx2 + 1e-6 for v in ("v1", "v2"))]
+            assert len(src) == 1 and abs(box[1] - box[3]) < 1e-6, (src, box)
+            src[0].update(id=DOOR_IDS[0], special=156, arg0=DOOR_IDS[1])
+            ov, ol_, _ = m.chunks[-1][:3]
+            y = box[1] + DOOR_D["copyB"][1]
+            tgt = [ld for ld in ol_ if "sideback" not in ld and all(abs(ov[ld[v]][1] - y) < 1e-6 and
+                   dx1 + DOOR_D["copyB"][0] - 1e-6 <= ov[ld[v]][0] <= dx2 + DOOR_D["copyB"][0] + 1e-6 for v in ("v1", "v2"))]
+            assert len(tgt) == 1, tgt
+            a, b = [verts[src[0][v]] for v in ("v1", "v2")]
+            c, d = [ov[tgt[0][v]] for v in ("v1", "v2")]
+            assert abs(a[0] + DOOR_D["copyB"][0] - d[0]) < 1e-6 and abs(b[0] + DOOR_D["copyB"][0] - c[0]) < 1e-6, (a, b, c, d)
+            tgt[0]["id"] = DOOR_IDS[1]
+            res["cells"] = 0
+        else:
+            # a sector portal on the far end's cells (Sector_SetPortal: tag, 0 displaced, plane, 0 anchor / 1 reference)
+            hkey = "heightceiling" if key == "T" else "heightfloor"
+            zf = pts[0][2]
+            cells = _cells(ch, box, hkey, zf)
+            area = sum((r[2] - r[0]) * (r[3] - r[1]) for r in (_cell_box(ch, s) for s in cells))
+            assert cells and abs(area - (box[2] - box[0]) * (box[3] - box[1])) < 1e-3, (key, cells, box)
+            tag = DOOR_TAGS + 200 + k
+            for s in cells:
+                _add_id(ch[3][s], tag)
+            plane = 1 if key == "T" else 0
+            ax, ay = DOOR_ANCHORS[0] + 200 * k, DOOR_ANCHORS[1]
+            for (px, py), which in (((ax, ay), 0), ((ax + DOOR_D[key][0], ay + DOOR_D[key][1]), 1)):
+                m.sector(rect(px, py, px + 64, py + 64), floor=0, ceil=0, light=160, raw=dict(hidden=True))
+                m.line((px, py), (px, py + 64), special=57, args=(tag, 0, plane, which, 0), dontdraw=True)
+                for p, q in (((px, py + 64), (px + 64, py + 64)), ((px + 64, py + 64), (px + 64, py)), ((px + 64, py), (px, py))):
+                    m.line(p, q, dontdraw=True)
+            res["cells"] = len(cells)
+        out[key] = res
+    _hidden(m, n1)
+    # where they lie: THEN, on nothing made before, nor on each other
+    mine = [_chunk_sectors(ch[:4]) for ch in m.chunks[n1:]] + [[_bbox(p)] for p in m.polys[np0:]]
+    for i, group in enumerate(mine):
+        for b in group:
+            assert 5944 < b[1] and b[3] < 18232, b
+            for q in before + [q for g in mine[i + 1:] for q in g]:
+                assert q[2] <= b[0] or q[0] >= b[2] or q[3] <= b[1] or q[1] >= b[3], (b, q)
+    return out
+
+
+def _cell_box(chunk, s):
+    verts, lines, sides = chunk[:3]
+    v = [verts[ld[e]] for ld in lines for k in ("sidefront", "sideback") if k in ld and sides[ld[k]]["sector"] == s
+         for e in ("v1", "v2")]
+    return (min(p[0] for p in v), min(p[1] for p in v), max(p[0] for p in v), max(p[1] for p in v))
 
 
 def _chunk_sectors(chunk):

@@ -10,6 +10,8 @@
 //                                                   he dies, at rest on the gallery, not taken from below; out of B with
 //                                                   a baron by B's box; the key's pair in T; no dead end
 //   MAP=MAP22 MODE=21 TIMEOUT=900 tools/smoke.sh    MODE 2's pictures at MAP22's places, then MAP22's (tools/smoke_MAP22_21.cfg)
+//   MAP=MAP22 MODE=22 TIMEOUT=600 tools/smoke.sh    the doorway onto the square: its far end in U, in T and in the copies
+//                                                   (tools/smoke_MAP22_22.cfg, 12 pictures, the automap, 2 close)
 // The places (MAP02's measure; in the map moved by the lobby's (dx, dy), AjarSideLobby user_ux1, user_uy1: U3, U2): U the
 // lobby x 0..512, y 0..448, the gallery y 448..576 (floor 112), the rail along y 448 (its gap x 224..288); A lying in
 // the lobby's floor x 352..416, y 266.4..420; B standing in the back wall x 96..160, z 112..240, its recess to y 633.6
@@ -38,7 +40,7 @@ class OnSideLobbyTest : EventHandler
 	static bool Testing()
 	{
 		int m = CVar.GetCVar("ajar_autotest").GetInt();
-		return (m == 1 || m == 2) && level.mapname ~== "SIDE3" || (m == 20 || m == 21) && level.mapname ~== "MAP22";
+		return (m == 1 || m == 2) && level.mapname ~== "SIDE3" || (m == 20 || m == 21 || m == 22) && level.mapname ~== "MAP22";
 	}
 	Vector3 U3(double x, double y, double z) { return (x + dx, y + dy, z); }
 	Vector2 U2(double x, double y) { return (x + dx, y + dy); }
@@ -1293,6 +1295,38 @@ int offGallery, ontoGallery, overAn, under, moved;
 		if (ViewAt(39)) Done("lobby22Pictures");
 	}
 
+	// MODE 22: the lobby's doorway onto the square, its far end as seen in U and in T and the copies (tools/side22.py
+	// doorway(); PLAN.md, "MAP22: the lobby on its side, as built", "The doorway in T and the copies")
+	void Views22Door(PlayerPawn mo)
+	{
+		if (ViewAt(0)) { vn = 0; View(mo, "door: U, the doorway from the runner (the reference)", U3(256, 160, 41), 270, 0); }
+		if (ViewAt(1)) { vn = 1; View(mo, "door: U, the doorway from near, looking up a little", U3(256, 48, 41), 270, -25); }
+		if (ViewAt(2)) { vn = 2; View(mo, "door: T, from the ledge at the rail's gap, straight up", T3(256, 60, LEDGE + 41), 90, -89); }
+		if (ViewAt(3)) { vn = 3; ViewTo(mo, "door: T, from the ledge near A", T3(384, 40, LEDGE + 41), T3(256, 57, 487)); }
+		if (ViewAt(4)) { vn = 4; ViewTo(mo, "door: T, from T's floor at B", T3(128, 300, 41), T3(256, 57, 487)); }
+		if (ViewAt(5)) { vn = 5; ViewTo(mo, "door: T, from the far end of T's floor", T3(256, 395, 41), T3(256, 57, 487)); }
+		if (ViewAt(6)) { vn = 6; ViewTo(mo, "door: U, down through A into pit A, toward the doorway's place", U3(384, 200, 41), U3(256, 690, -130)); }
+		if (ViewAt(7)) { vn = 7; ViewTo(mo, "door: U, from the lobby's floor up through B into copy B", U3(80, 8, 41), U3(240, 1244.8, 300)); }
+		if (ViewAt(8)) { vn = 8; ViewTo(mo, "door: U, from the gallery through B into copy B", U3(100, 470, 112 + 41), U3(250, 1244.8, 304)); }
+		if (ViewAt(9)) { vn = 9; ViewTo(mo, "door: T, from the ledge down through B into pit B", T3(128, 125, LEDGE + 41), T3(250, 365, -550)); }
+		if (ViewAt(10)) { vn = 10; ViewTo(mo, "door: T, from T's floor at B's west rim down through B into pit B", T3(88, 240, 41), T3(256, 365, -557)); }
+		if (ViewAt(11)) { vn = 11; View(mo, "door: T, from T's floor under the ledge's edge, up", T3(256, 180, 41), 270, -70); }
+		// the automap (smoke_MAP22_22.cfg: am_showkeys_always 1): key 1 lying on the lobby's floor, its pair in T, the
+		// player beside the pair in T: the pair's key mark is drawn (GZDoom draws every key lying, +NOTONAUTOMAP or not)
+		if (tic == 20 + 70 * 11) Actor.Spawn("AjarKey1", U3(300, 200, 0));
+		if (ViewAt(12))
+		{
+			vn = 12;
+			Inventory kt = lh.pt.Size() ? lh.pt[lh.pt.Size() - 1] : null;
+			Info(String.Format("door: the key's pair %s", kt ? V3(kt.pos) : "none"));
+			View(mo, "door: the automap in T beside the key's pair", kt ? kt.pos + (0, 96, 0) : T3(300, 300, 41), 270, 0);
+		}
+		// views 8 and 10 again through a narrow field of view (smoke_MAP22_22.cfg: fov 15), the far end close
+		if (ViewAt(13)) { vn = 13; ViewTo(mo, "door: U, from the gallery through B into copy B, close (fov 15)", U3(100, 470, 112 + 41), U3(250, 1244.8, 304)); }
+		if (ViewAt(14)) { vn = 14; ViewTo(mo, "door: T, from T's floor at B's west rim down into pit B, close (fov 15)", T3(88, 240, 41), T3(256, 365, -557)); }
+		if (ViewAt(15)) { Free(mo); Done("lobby22Door"); }
+	}
+
 	override void WorldTick()
 	{
 		if (!Testing() || finished) return;
@@ -1332,6 +1366,7 @@ int offGallery, ontoGallery, overAn, under, moved;
 		cur = 2;
 		if (mode == 1 || mode == 20) Mode1(mo);
 		else if (mode == 2 || mode == 21) Mode2(mo);
+		else if (mode == 22) Views22Door(mo);
 		if (holding) Apply(mo);
 		Drive(mo);
 	}
