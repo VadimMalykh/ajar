@@ -1935,12 +1935,17 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   2026-12-21** ("MAP22: the room on its side, as built", at the end): the lab's lying frame and its way back in
   the hotel THEN, the niche's thing a soulsphere. **Played by him on 2026-12-21: "It kind of working"**, four points:
   the thing taken from the bed, the room's door shut upright and open turned, the bath's door not opened in the
-  turned room (the three mends: task `side-106-mends`, "MAP22: room 106 after his play: three mends", at the end),
+  turned room (the three mends, **built and merged 2026-12-21, not played by him**: "MAP22: room 106 after his play:
+  three mends", at the end),
   and "this room is too small ... Maybe we make side version of something bigger, for example this one? [the hotel's
   lobby THEN] and make it part of puzzle somehow?" **The lobby on its side, agreed by him the same day ("yes, go
   with A")**: the turned lobby is the way up to the gallery, the baron with key 1 on the gallery after the turn; the
-  design, the lab (map SIDE3, task `side-lobby-lab`) and what MAP22 gets after it: "The lobby on its side: the design
-  agreed, and the lab", at the end. Room 106 stays as the introduction.
+  design, the lab and what MAP22 gets after it: "The lobby on its side: the design agreed, and the lab", at the end.
+  **The lab built 2026-12-21 (map SIDE3, `MAP=SIDE3 ./run.sh`), not played by him.** Room 106 stays as the
+  introduction. **Next: the lobby on its side in MAP22 itself** (not begun; "What MAP22 gets", in that section:
+  the baron on the gallery, key 1 dropped there, his bones up in MAP02, MAP10 and MAP30, `puzzle22.py`, MODE 1's
+  walk), to be fitted to "The forty-year door's day" (another session's, 2026-12-21: MAP22 to start NOW in the
+  depot's ruin).
   **The lying frame for Doom's rooms, built in the lab 2026-12-21** ("The side lab: the lying frame in Entryway's
   hall", at the end; SIDEE, `tools/onside_slope.py`): **waits for his play** (`MAP=SIDEE ./run.sh`). Then Entryway's
   first hall as MAP26's start: the frame there in the **east** pocket (the session's, after the lab: from id's start
@@ -69458,3 +69463,24 @@ door leaning in it.
 - **What does not work / open**: seams (thin light lines) between T's cells on the checkered and dado walls seen from
   the ledge at a slant (views 26, 27), as onside's copies have them elsewhere; the fixed things' twins are cards (as
   their sprites in U), not modelled bodies.
+
+**The session's look (2026-12-21; SIDE3 MODE 2's views 0, 2, 3, 4, 5).** The lobby from its doorway with B over the
+key board and A in the floor east of the carpet; the ledge with the flat rail ahead; T from its floor with the
+imp's twin standing out of the wall the lobby's floor is, and the body's on it; B lying in T's floor (through it
+the lobby's ceiling, as the move has it); the gallery after B, over the rail: they agree. To judge in play: A is a
+small grey patch from the doorway (by the lamp east of the carpet); the lamps and candelabras are cards in T; seams
+between T's baked panels.
+
+**What MAP22 gets (the next task; nothing of it begun).** (1) `tools/side22.py` calls `tools/onside_lobby.py` on
+MAP22's own lobby THEN (A at MAP02 x 352..416, y 266.4..420; B at x 96..160 in the gallery's back wall; free void
+north of the gallery). (2) After the turn the baron with key 1 comes out on the gallery (`bearer`,
+`map_dayreturn.py` about 1114 and 1160; the gap in the rail blocks monsters); the lobby's other company as now, but
+none spawned in A's hole and none falling into it (the area box at about 1008; blockmonsters round the hole).
+(3) Key 1 is no longer given at his death (`AjarKeyBearer`, `map22.zs:99-154`): it drops where he dies and lies on
+the gallery, seen from the lobby's floor; its pair in T can be taken from T's floor when it lies low enough.
+(4) His bones (a prop, `map_hinges2.py:256`, at (360, 300)) move onto the gallery in MAP02, MAP10 and MAP30: those
+three maps are built and checked again. (5) `tools/puzzle22.py`: hotelK goes; the gallery a place reached from
+hotelT one way (A, the ledge, T's floor, B) and left by the gap; key 1 there after "t". (6) MAP22's MODE 1 walk
+(`KillBearer`, then key 1) fetches the key by the frames; a new mode for the lobby as SIDE3's MODE 1.
+(7) Another session decided the same day that MAP22 starts NOW in the depot's ruin ("The forty-year door's day",
+above): read it first, the hotel THEN and its turn must still stand as this design needs them.
