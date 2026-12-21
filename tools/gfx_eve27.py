@@ -608,6 +608,29 @@ def n_brass_plate():
     return im, 0
 
 
+def n_site_photo():
+    """The photograph beside the frame S: the corridor the gate's door was found in, in Doom's hands. The engine's own
+    view (assets/photo/site25.png: MAP25 in his own time, (-96, -500), north, Vadim's picture 8's spot, cropped and
+    reduced to 504 x 376) as an old print (gfx_photo.photograph; its plate sees red, so that what stands in the
+    corridor shows against the green walls), framed, its title on a brass strip. Drawn at four times the size (scale
+    25): 72 x 61 on the wall."""
+    import os
+    import gfx_photo as Ph
+    pr = Ph.photograph(os.path.join(Ph.ROOT, "assets", "photo", "site25.png"), (256, 192), 2527, (0.75, 0.2, 0.05))
+    im = spr(292, 248)
+    im.rect(4, 4, 292, 248, SHADOW)
+    im.rect(0, 0, 288, 244, WOOD_D)
+    im.rect(2, 2, 286, 242, WOOD)
+    im.frame(12, 12, 276, 212, WOOD_D, 2)
+    for y in range(pr.h):
+        for x in range(pr.w):
+            im.px[(y + 16) * im.w + x + 16] = list(pr.px[y * pr.w + x])
+    im.rect(88, 216, 200, 238, BRASS)
+    im.frame(88, 216, 200, 238, BRASS_D, 2)
+    words(im, "THE SITE", 144, 222, (36, 26, 14), 2)
+    return im, 0
+
+
 def n_plate(s, w=None, sc=1):
     """A small stencilled plate: s on a pale board (what a room is: RECORDS, BOILER 1 ...)."""
     w = w or len(s) * 6 * sc + 14
@@ -730,7 +753,7 @@ def art():
     """ART and, after it, the store's things of the idea chosen (eve27.store(): AJAR_STORE27, eve27.STORE; none for
     idea 0, so that its package is main's file for file)."""
     import eve27
-    out = ART + STORE_ART.get(eve27.store(), [])
+    out = ART + STORE_ART.get(eve27.store(), []) + [("sitephoto", n_site_photo)]     # (the photograph beside the frame S: last)
     assert len(out) <= 26 * len(SPRS), len(out)
     return out
 

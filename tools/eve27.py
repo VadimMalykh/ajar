@@ -801,8 +801,15 @@ def g9(d):
     furn(d, "case", 593, 96)                                  # the lobby's south wall (x 160)
 
 
+# False: the eve's house without the gate's own things (the frame S, the finds and the photograph on the way to it, the
+# plate moved aside for it): the parts taken into the earlier maps (map_parts.eve: MAP11's wing is this hall)
+GATE = True
+
+
 def m6(d):
     """Room 70's east wall between the pillars (x 1792, y -1280): FOUR COLUMNS. / FOUND ON THE SITE."""
+    if not GATE:
+        return d.wall("brassplate", 685, None, z=52)
     d.wall("brassplate", 686, None, z=80, scale=50)      # (the frame S stands in 685 since 2026-12-21: beside it, over the
                                                          # north column)
 
@@ -883,7 +890,7 @@ ROW_SECTORS = {
     "G11": (157, 158, 160, 161, 162, 163, 164, 165, 166), "M7": (157, 163),
     "G12": (117, 118, 109, 156, 150, 155, 154, 153, 167, 168, 169, 170, 171, 173, 179, 180, 184, 185),
     "G13": (141, 142, 143, 144, 145, 146, 147, 148),
-    "D": (54, 55, 56, 57),                     # the study (study27)
+    "D": (54, 55, 56, 57, 58, 70),             # the finds along the museum's way, the log page in the study (study27)
 }
 
 
@@ -898,7 +905,8 @@ def dress(p, doors):
             d.row = r
             ROW_FN[r](d)
     d.row = "D"
-    study27(d, "G10" in on)                 # (the log page lies on G10's desk: with G10 off, no page)
+    if GATE:
+        study27(d, "G10" in on)                 # (the log page lies on G10's desk: with G10 off, no page)
     check(d, doors)
     rows = [t for t in d.placed if t["row"] != "D"]          # (the study: its own line below)
     solid = sum(1 for t in rows if t["kind"] == "solid")
@@ -913,8 +921,8 @@ def dress(p, doors):
                  f"switch and the marble block on pallets ({len(STUDY)} tags); the finds' table with "
                  f"{sum(1 for t in mine if t['kind'] == 'free')} finds; "
                  f"{'the log page' if any(t['kind'] == 'log' for t in mine) else 'no log page (G10 off)'}; "
-                 f"{len(mine)} things ({sum(1 for t in mine if t['kind'] == 'solid')} solid); the gate's left leaf leans "
-                 f"in the study at ({lx}, {ly}) (sector {ls}); the check: clear")
+                 f"{len(mine)} things ({sum(1 for t in mine if t['kind'] == 'solid')} solid); the gate's left leaf "
+                 f"hangs in S at ({lx}, {ly}) (sector {ls}); the check: clear")
     NOTES.append(f"MAP27 the eve's furniture: {len(BODIES)} bodies ("
                  + ", ".join(f"{k} {sum(1 for b in BODIES if b[1] == k)}" for k in dict.fromkeys(b[1] for b in BODIES))
                  + f"), {sum(1 for t in rows if (t['key'] or '') in B.KIND_OF)} parts of AJEP..")
@@ -1078,7 +1086,8 @@ def check(d, doors):
         keep.append((f"door {n}'s lean", (x, y), (x, y)))
     tx, ty, *_r = V.TEN_LEAN
     keep.append(("the ten-year door's lean", (tx, ty), (tx, ty)))
-    keep.append(("the frame S", (1792, -1344), (1792, -1216)))
+    if GATE:
+        keep.append(("the frame S", (1792, -1344), (1792, -1216)))
     keep.append(("the ten-year frame", (-1360, 2048), (-1296, 2048)))
     keep.append(("the row's mouths", (1984, V.ROW_TOP - 384), (1984, V.ROW_TOP)))
     keep.append(("the burst wall's hole", (1984, V.HOLE[1]), (1984, V.HOLE[3])))
@@ -1121,7 +1130,7 @@ def check(d, doors):
                            f"{S['heightceiling'] - S['heightfloor']} to its ceiling")
         for what, a, b in keep:
             g = box_seg(c, t["r"], a, b)
-            if g < CLEAR and not (t["row"] == "M6" and what == "the frame S"):      # (its plate hangs beside it)
+            if g < CLEAR and not ((t["row"] == "M6" or t["key"] == "sitephoto") and what == "the frame S"):   # (on the walls beside it)
                 bad.append(f"{name}: {g:.0f} from {what} (< {CLEAR})")
         if t["kind"] != "solid":
             continue
@@ -1160,10 +1169,15 @@ def check(d, doors):
 STUDY_FLAG_SECTOR = 134                   # the eve's start room: its user_study27 (1: built) and user_doorleanx,
                                           # user_doorleany (where The Chasm's door leans: the tests, study27.zs Lean)
 STUDY_FACE = 270                          # the plinths' fronts and tags: south, to the way in
-STUDY = (("lamp", 208, -575), ("barrel", 96, -575), ("skullcol", -16, -575),
-         ("greentorch", 40, -463), ("greencol", 152, -463),
-         ("bluetorch", 28, -351), ("switch", 160, -351),
-         ("marble", -16, -232))
+# SINCE 2026-12-21 (PLAN.md, "MAP27: Doom's part follows its door") the left leaf hangs in the frame S at the end of the
+# museum's way (room 70), and the finds stand along the way toward it (hall 58, room 70), the aisle from the start to S
+# clear between them, their faces to the aisle; the lamp stands before S, on the leaf; the photograph of the site hangs
+# beside it. The study keeps G10's desk and the log page. The paragraph above tells how they stood until then.
+STUDY = (("lamp", 1626, -1370, 90), ("barrel", 1628, -1182, 270), ("skullcol", 1200, -1056, 270),
+         ("greentorch", 1310, -1056, 270), ("greencol", 1200, -1312, 90),
+         ("bluetorch", 1310, -1312, 90), ("switch", 980, -918, 270),
+         ("marble", 960, -1330, 90))
+STUDY_PHOTO = (439, 88, 44)               # the photograph: id's line (room 70's south wall), along it, over the floor
 # Vadim's second word (the same day: "I liked Lost Soul and some doom signs from the last version though. We can leave
 # them. So they're on the table, and some bigger ones (like pillars, or fragments of walls) nearby in the study
 # room."): the last board's trestle table, a body, where it stood (against the dais's east wall, line 505, x 256, its
@@ -1171,7 +1185,7 @@ STUDY = (("lamp", 208, -575), ("barrel", 96, -575), ("skullcol", -16, -575),
 # and the marble block (8, a fragment of a wall, as the switch is) on its pallet on the dais's west side. The dais
 # (56) is a band round the steps 57: wide only at its two walls, so it holds the table at one and one block at the
 # other; a second new fragment has no room (72 clear) on the floor or the dais.
-STUDY_TABLE = (240, -232, 180)            # its middle (16 out of line 505), facing west
+STUDY_TABLE = (826, -918, 270)            # its middle (hall 58's north wall, line 433), facing the aisle
 STUDY_TABLE_BLOCKS = ((-50, -17, 17, 50), 16)   # four unseen solid blocks r 16 along it
 STUDY_DESK = (200, -110)                  # G10's deskbare's middle (eve27.g10); the page on it, a little east
 STUDY_PAGE = (12, -2)                     # (along the desk, out of its back's middle line)
@@ -1226,26 +1240,28 @@ def study27(d, page=True):
     """The study: Doom's things on their plinths with their tags, the switch on its pallet, the page on the desk."""
     import gfx_study27 as S
     lx, ly, _a, _s = study_lean()
-    for n, (key, x, y) in enumerate(STUDY, 1):
+    for n, (key, x, y, face) in enumerate(STUDY, 1):
         if key in ("switch", "marble"):
-            P = _box(d, x, y, S.PALLET_W, S.PALLET_D, S.PALLET_H, "pallet_top", "pallet_side", "pallet_side", "pallet_end")
+            P = _box(d, x, y, S.PALLET_W, S.PALLET_D, S.PALLET_H, "pallet_top", "pallet_side", "pallet_side", "pallet_end",
+                     face=face)
             for u in (-24, 0, 24):                       # (the pallet's 80 by 32: three blocks, unseen)
                 d.put(None, "solid", *P(u, 0), 0, 16)
             if key == "switch":
                 _box(d, x, y, S.SLAB_W, S.SLAB_D, S.SLAB_H, "slab_top", "slab_sw1", "slab_back", "slab_end",
-                     z=S.PALLET_H, front_kind="switch")
+                     z=S.PALLET_H, front_kind="switch", face=face)
             else:
                 _box(d, x, y, S.MARBLE_W, S.MARBLE_D, S.MARBLE_H, "marble_top", "marble_face", "marble_back",
-                     "marble_end", z=S.PALLET_H)
+                     "marble_end", z=S.PALLET_H, face=face)
             depth, top = S.PALLET_D, S.PALLET_H
         else:
-            P = _box(d, x, y, S.PLINTH_W, S.PLINTH_W, S.PLINTH_H, "plinth_top", "plinth_side", "plinth_side", "plinth_side")
+            P = _box(d, x, y, S.PLINTH_W, S.PLINTH_W, S.PLINTH_H, "plinth_top", "plinth_side", "plinth_side", "plinth_side",
+                     face=face)
             d.put(None, "solid", x, y, 0, S.PLINTH_W // 2)
             k = S.THING_OF[key]
-            angle = math.degrees(math.atan2(ly - y, lx - x)) if key == "lamp" else STUDY_FACE   # (the lamp: on the door)
+            angle = math.degrees(math.atan2(ly - y, lx - x)) if key == "lamp" else face   # (the lamp: on the door)
             _sput(d, "thing", key, x, y, S.PLINTH_H, angle, (k,), S.THINGS[k][5])
             depth, top = S.PLINTH_W, S.PLINTH_H
-        _sput(d, "wall", f"tag{n}", *P(0, depth / 2 - 2), top, STUDY_FACE, (S.index(f"tag{n}"),), S.TAG_H)
+        _sput(d, "wall", f"tag{n}", *P(0, depth / 2 - 2), top, face, (S.index(f"tag{n}"),), S.TAG_H)
     # the finds' table, its cards on its top; on it the finds, each behind its card, 9 to 11 from the left as seen
     tx_, ty_, tf = STUDY_TABLE
     P = _box(d, tx_, ty_, S.FT_W, S.FT_D, S.FT_H, "ft_top", "ft_front", "ft_back", "ft_end", face=tf)
@@ -1255,6 +1271,8 @@ def study27(d, page=True):
     for i, (key, _n, _w, sc) in enumerate(S.FINDS):
         _sput(d, "free", key, *P((i - (len(S.FINDS) - 1) / 2) * S.FT_STEP, 1), S.FT_H, tf, (S.index(key), sc),
               S.height(key))
+    ln, at, z = STUDY_PHOTO
+    d.wall("sitephoto", ln, at, z=z, scale=25)
     if page:
         import gfx_eve27body as Bd
         dx, dy = STUDY_DESK

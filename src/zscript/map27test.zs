@@ -2114,7 +2114,7 @@ class Map27Test : HingeTest
 		V(mo, 3, E(1500, -1250), -4, "the eve: the frame S, the left leaf");
 		V(mo, 4, E(1130, -1184), -3, "the eve: the museum's way toward the frame S, the finds");
 		V(mo, 5, E(1300, -1184), 175, "the eve: the finds, looking back");
-		V(mo, 6, E(1650, -1290), 100, "the eve: beside the frame S");
+		V(mo, 6, E(1690, -1290), 268, "the eve: beside the frame S, the photograph of the site, the lamp", -2);
 		HouseViews(mo, 7, "BEFORE THE BREAK: ");
 		if (Before(8)) StillChecks("houseStill", true);
 		if (Before(14)) { PoseT(mo, 2, 1500, 128, 0); HangIn(door[10], ROW_E + 2, mo); h.carried = null; }

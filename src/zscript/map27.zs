@@ -421,7 +421,7 @@ extend class Map27
 			}
 			if (mf == DOOR166 || mb == DOOR166) continue;
 			int id = l.GetID(0);
-			if (id && id != AjarHinge.MOUTH_ID) continue;       // (the frames' and far sides' own lines: hinge.zs, ajar.zs)
+			if (id > 0 && id < 10000 && id != AjarHinge.MOUTH_ID) continue;       // (the frames' and far sides' own lines: hinge.zs, ajar.zs; id's tags are 10000 and up)
 			int at = stL.Size();
 			stL.Push(l); stSp.Push(l.special); stFl.Push(l.flags);
 			bool boards = mf == BLUEDOOR || mb == BLUEDOOR;

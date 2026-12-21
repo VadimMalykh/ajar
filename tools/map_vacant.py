@@ -437,7 +437,7 @@ def doom_area(p):
     p.notes.append(f"Doom's first part AFTER: sectors {sorted(seen)}, shut by door {DOOM_DOOR}")
 
 
-def house(wadf, xl, eve):
+def house(wadf, xl, eve, gate=True):
     k = EVE_N if eve else AFTER_N
     dx = SHIFT * (2 if eve else 1)
     p = C.Piece(wadf, xl, HOUSE, k, dx, 0, start=not eve, music=MUSIC)
@@ -461,9 +461,10 @@ def house(wadf, xl, eve):
         eve_look(p)
     fid = TEN + THEN_ID * (BEFORE if eve else THEN)
     p.cut(*TEN_CUT, fid, fid - THEN_ID if eve else fid + THEN_ID)
-    sid = S_FRAME + THEN_ID * (BEFORE if eve else THEN)
-    p.cut(*S_CUT, sid, sid - THEN_ID if eve else sid + THEN_ID, width=128, height=128, stub=STUB_W, fit=True,
-          trim=EVE_TRIM if eve else DK_TRIM, only=NO_TENYEAR)
+    if gate:                                 # (not in the parts the earlier maps take: map_parts.eve)
+        sid = S_FRAME + THEN_ID * (BEFORE if eve else THEN)
+        p.cut(*S_CUT, sid, sid - THEN_ID if eve else sid + THEN_ID, width=128, height=128, stub=STUB_W, fit=True,
+              trim=EVE_TRIM if eve else DK_TRIM, only=NO_TENYEAR)
     gate_row(p, eve)
     burst_wall(p, eve)
     # id's exit door 152: its inner face (786, made a wall of 152 by trim()) the passage's mouth to the night room
