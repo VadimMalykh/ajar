@@ -502,8 +502,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   `side-lobby-22`, not merged when this was written, not played by him** ("MAP22: the lobby on its side, as built",
   at the end). Owed: his play of it (the baron on the gallery after the turn, key 1 fetched through A, the ledge,
   T's floor and B; his bones on the gallery in MAP02, MAP10 and MAP30); then the start NOW (below) fitted round it.
-  Left as built: B's box reaches the rail (the design had the baron passing south of it); the doorway's far end in
-  the copies shows the frame's face, not the square. **A**.
+  Left as built: B's box reaches the rail (the design had the baron passing south of it). ~~The doorway's far end in
+  the copies shows the frame's face, not the square~~ (mended 2026-12-22: the square turned beyond it, ground and
+  sky; "The doorway in T and the copies"). **A**.
 - **The start: NOW, in the depot's ruin, the door hung in the fitters' trial frame** (decided with Vadim
   2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end; `STORY.md`,
   point 8 and "Two of him on the 14th"). The level starts THEN on the square and nothing says how he came forty
@@ -69794,8 +69795,8 @@ What "The lobby on its side: the design agreed, and the lab" said MAP22 gets aft
   floors' control sectors in rows from (9600, 8000), the floor portals' anchors at (9600, 10400), the sector tags from
   7000 (MAP22 had none at 7000 or over; 106 uses 6000..6990), the picture names `AJSM` (`AJSL` is a sprite). All of it
   THEN (5944 < y < 18232, asserted) and apart from every sector made before (asserted, the chunks' own sectors too).
-  The doorway's line portal onto the square (line id 251, special 156) is taken off the copies' source: in T and the
-  copies the doorway's far end shows the frame's face (AJFRAME), not the square.
+  The doorway's line portal onto the square (line id 251, special 156) is taken off the copies' source; beyond the
+  far end T, pit B and copy B go on into the square turned ("The doorway in T and the copies", below).
 - **The frames are there from the start.** Before the turn nothing is on the gallery.
 - **Monsters** (`side22.lobby`): blockmonsters on every piece of A's rim, along the whole rail and its gap (walkers and
   fliers alike), and on the west and east sides of a box before B's mouth, `B_BOX` (x 64..192, **y 448..576: from
@@ -69858,10 +69859,55 @@ What "The lobby on its side: the design agreed, and the lab" said MAP22 gets aft
   tools/pkgdiff.py against main's package: 9202 identical; differ only mapinfo.txt, MAP02, MAP10, MAP22, MAP30 and
   map22.zs, onsidelobby.zs, onsidelobbytest.zs, side22test.zs; 681 AJSM pictures new; the classic package 395 of
   395 identical. (MAP27's change touches none of the checks above: not run again.)
-- **What does not work / open**: in T and the copies the doorway's far end shows the frame's face, not the square
-  (the line portal taken off the copies' source). With `am_showkeys_always` the key's pair in T would be drawn on
-  the automap where T lies (off by default). The lobby's monsters' fireballs at a player below kill some of the
-  lobby's own company (infighting, as Doom has it). The fixed things' twins are cards (as in the lab).
+- **What does not work / open**: ~~in T and the copies the doorway's far end shows the frame's face, not the square
+  (the line portal taken off the copies' source)~~ (mended: "The doorway in T and the copies", below). With
+  `am_showkeys_always` the key's pair in T is drawn on the automap where T lies (off by default; not simple: below).
+  The lobby's monsters' fireballs at a player below kill some of the lobby's own company (infighting, as Doom has
+  it). The fixed things' twins are cards (as in the lab).
 - **Pictures** (task scratch, `look/`): the lobby from the doorway before and after the turn (the baron on the
   gallery, his key over him), the lobby's floor after his death at the rail and at the back wall, the ledge in T,
   T's floor with the key's pair, the gallery out of B, MAP02's, MAP10's and MAP30's gallery with the bones.
+
+**The doorway in T and the copies** (2026-12-22, task side-lobby-22, a worker on Opus for Claude on Fable). In U the
+lobby's doorway onto the square is a line portal (251 onto the square's 151); in T and the copies its far end was the
+portal line's face, so the room and its turned copy differed. **Where the far end is seen** (MODE 22's pictures before
+the mend): in T from every place he stands (the ledge at the rail's gap straight up, the ledge by A, T's floor at B
+and at its far end, under the ledge's edge); in copy B from the gallery through B (small, behind the copy's rail) and
+from the lobby's floor by the doorway (a few pixels); in pit B only from T's floor at B's west rim looking steeply down
+through B (from the ledge the key board's twin and the flat rail hide it); **never in pit A** (through A the eye's
+slope is at least 0.42, the hole being 64 deep over 154; the doorway lies 266 beyond A's far end, its top 96 under the
+portal's plane: every ray passes under it), so pit A is left as it was. **What is built** (`tools/side22.py`
+`doorway`, `outside_src`; `onside.py` and `onside_lobby.py` unchanged): the square beyond the doorway as the lobby
+sees it, in U's measure: the square's arch 16 deep (its 1677: floor AJARCHF, light 176) between the facade 144 high
+(light 170), the arch's jambs AJARCH laid from the sky's 512 down (dontpegbottom, as the square's 5186, 5187), the
+paving AJJ1PV before the hotel (its 162, light 244) and the asphalt AJJ1AS (light 224) on to 640 past the far end, x
+-64..576 (MAP02's), the flats laid from the square's origin (y panning 32: the portal moves the view by 32); over it
+the sky at 512. No houses, no bus. Nothing of the square stands within 128 of the doorway outside but the arch (the
+nearest thing, the lamp 2028, is 218 off). That source is turned by `onside.turned` with each copy's own turn (T's;
+pit B's; copy B's half turn) moved onto free ground THEN (by (4800, 0), (3600, 0), (10400, 3000); control sectors
+from (1536, 17400), tags 8400 on, the portals' anchors from (5000, 17900); all asserted apart from everything), its
+faces baked as the copies' (AJSM0681 on), off the automap as T is. **Joined**: T's far end (3 cells, a ceiling at
+493.3) by a ceiling portal (Sector_SetPortal tag 8600, type 0, plane 1); pit B's (3 cells, a floor at -557.3, pit B
+itself seen through B's floor portal) by a floor portal (tag 8601): a portal seen through a portal, drawn; copy B's
+(one line) by a line portal (Line_SetPortal, line 8602 onto 8603, type 0, no plane anchor: the heights are the same).
+**The sky, the engine's way (a)**: the source's sky faces show a mark (AJFRAME) and are never baked: a plane on the
+sky's side is F_SKY1 (in T the ceiling, U's far end; in pit B and copy B the floor), and each wall of the outside gets
+a closed sector behind it (8 deep, floor = ceiling: the lowest floor beside it under a sky ceiling, the highest
+ceiling over a sky floor; F_SKY1 both; the line with no upper and no lower texture), over which GZDoom draws the sky
+(hw_walls.cpp SkyTop and SkyBottom: "if the back sector is closed the sky must be drawn"; for a sky floor only where
+the line has no lower texture: with udmf's default lower the lab drew the wall). All of it tagged 2200 (AJ22SKY, the
+sky transfer). Planes that face away from every eye (T's floors, pit B's ceilings) and copy B's facade back are
+AJTRIM, not baked. Proved first in a lab map of Doom II's textures (task scratch `door/lab/`: a ceiling hole onto a
+sky shaft, a wall doorway upside down onto a ground ceiling over a sky floor, straight and through a line portal, a
+floor portal in a floor portal onto a sky floor), then in MAP22; the same in GLES (`+vid_preferbackend 2`) and backend
+1. Ways (b) and (c) were not needed. **What still differs**: the sky seen in T looking up the doorway (U's horizontal)
+is Doom's sky as it is drawn overhead, AJ22SKY's top, a plain light blue, not the band of clouds that the doorway
+shows in U; in copy B and pit B likewise from below and above. Doom's sky cannot be turned.
+**Not done: the key's pair on the automap.** With `am_showkeys_always` GZDoom draws every Key that has MF_SPECIAL
+wherever it lies ("Keys on the automap by time"); `+NOTONAUTOMAP` on the pair does not hide it (tried: MODE 22's
+automap picture shows the pair's mark beside him in T with the flag set). The pair must keep MF_SPECIAL to be taken
+by touch; the way would be the THEN rule's (its flag off while he is not in T), not a flag in its class. Left.
+**Tests.** `MAP=MAP22 MODE=22 TIMEOUT=600` (`onsidelobbytest.zs` Views22Door, `tools/smoke_MAP22_22.cfg`): 15
+pictures, the doorway in U (the reference), in T from five places, through A, through B into copy B and pit B (two of
+them through a field of view of 15), the automap in T beside the key's pair. **Checks** on a build of the committed code (23a042c7): MAP22 MODE 20 562 of 562, MODE 21 1 of 1 (39 pictures), MODE 1 114 of 114, MODE 18 347 of 347, MODE 22 1 of 1 (15 pictures); portalcheck MAP22 as before plus the new portal 8602 clean; mapcheck map_dayreturn 32 problems as before; tools/pkgdiff.py against the package before: 9890 identical, MAP22's wad and onsidelobbytest.zs differ, 25 AJSM pictures new (SIDE3, MAP02, MAP10, MAP30 identical), the classic package 395 of 395 identical. onside*.py not changed: SIDE3 and SIDE2 not run again.
+**Pictures** (task scratch `door/`, the same name before and after): `before-NN-*.png`, `after-NN-*.png`.
