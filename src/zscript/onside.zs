@@ -656,7 +656,8 @@ class AjarSide : EventHandler
 
 	bool OnMap()
 	{
-		return level.mapname ~== "SIDE" || level.mapname ~== "SIDE2" || level.mapname ~== "SIDEE" || level.mapname ~== "MAP22";
+		return level.mapname ~== "SIDE" || level.mapname ~== "SIDE2" || level.mapname ~== "SIDEE" || level.mapname ~== "MAP22"
+			|| level.mapname ~== "SIDE3";                   // (the lobby on its side: onsidelobby.zs)
 	}
 
 	static AjarSide Get() { return AjarSide(EventHandler.Find("AjarSide")); }

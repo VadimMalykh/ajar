@@ -343,7 +343,7 @@ def _merge(ivs):
 
 
 def turned(dest, src, turn, *, control, tags, name="T", hole=None, closed=None, lid=None, leaves=(), mirror=False,
-           more=()):
+           more=(), tagged=()):
     """Puts `src` turned by `turn` into `dest` (a chunk); control sectors for the 3D floors at `control` (x, y) and on
     east, 96 apart; sector tags from `tags` on. `hole`: (x1, y1, x2, y2) in the copy, a floor frame's mouth: its cells
     are tagged (info["hole_tag"]) and their floor gets a picture of its own; `closed`: (a Map of the place with that
@@ -355,7 +355,8 @@ def turned(dest, src, turn, *, control, tags, name="T", hole=None, closed=None, 
     five ways tried; PLAN.md, "The side lab, step 1".) `more`: further (src, turn) parts built into the same copy, each
     turn made by Turn.general(like=turn) (the same T-space and stretch); no cell may hold space of two parts (asserted),
     and each face is baked from its own part (SIDE2's floor frame: T and, behind the frame in T's wall, U as the move
-    through it has it). Returns info."""
+    through it has it). `tagged`: rectangles in the copy whose cells get a tag each (info["tagged"], in order: the lobby's
+    rail, tools/onside_lobby.py, a 3D floor put into them). Returns info."""
     look = Look(src)
     parts = [(look, turn)] + [(Look(m2[0]), m2[1]) for m2 in more]
     # a part's stamps: (sprite lump, x1, x2, z1, z2, y, mirror): a picture lying flat on the source's wall plane y over
@@ -372,7 +373,7 @@ def turned(dest, src, turn, *, control, tags, name="T", hole=None, closed=None, 
             b = tn.pT((x2, y2, sec["heightceiling"]))
             boxes.append((min(a[0], b[0]), max(a[0], b[0]), min(a[1], b[1]), max(a[1], b[1]), min(a[2], b[2]),
                           max(a[2], b[2]), sec["lightlevel"], pi))
-    cuts = [r for r in (hole, lid) if r]
+    cuts = [r for r in (hole, lid) if r] + list(tagged)
     xs = sorted({b[0] for b in boxes} | {b[1] for b in boxes} | {v for r in cuts for v in (r[0], r[2])})
     ys = sorted({b[2] for b in boxes} | {b[3] for b in boxes} | {v for r in cuts for v in (r[1], r[3])})
     cells = {}
@@ -478,6 +479,10 @@ def turned(dest, src, turn, *, control, tags, name="T", hole=None, closed=None, 
     if lid:
         info["lid_tag"] = tag[0]
         tag[0] += 1
+    info["tagged"] = []
+    for _ in tagged:
+        info["tagged"].append(tag[0])
+        tag[0] += 1
     info["controls"] = len(controls)
     # --- the records ---------------------------------------------------------------------------------------------
     verts, vidx, lines, sides, sectors = [], {}, [], [], []
@@ -498,6 +503,8 @@ def turned(dest, src, turn, *, control, tags, name="T", hole=None, closed=None, 
         turn.flat_scale(d, "ceiling", g_c["pan"])
         ids = list(c["tags"]) + ([info[c["hole"] + "_tag"]] if c["hole"] == "hole" or (c["hole"] == "lid" and
                                                                                        info["lid_on"] == "floor") else [])
+        r = c["rect"]
+        ids += [t for t, q in zip(info["tagged"], tagged) if q[0] <= r[0] and r[2] <= q[2] and q[1] <= r[1] and r[3] <= q[3]]
         if ids:
             d["id"] = ids[0]
             if len(ids) > 1:

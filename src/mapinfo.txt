@@ -1631,6 +1631,21 @@ map SIDE2 "Ajar: the side lab, a guest room"
 	EventHandlers = "OnSide2Test", "AjarSide"
 }
 
+// The side lab, the lobby (tools/map_side3.py; the frames and copies tools/onside_lobby.py; the moves onside.zs, the
+// lobby's things onsidelobby.zs, the tests onsidelobbytest.zs; PLAN.md, "The lobby on its side: the design agreed, and
+// the lab"): MAP02's lobby and gallery on their side, as MAP22 has them THEN. MAP=SIDE3 ./run.sh; MAP=SIDE3 MODE=1..2
+// tools/smoke.sh. Lit as MAP22 (no evenlighting): the lobby, T, the pits and copy B without fake contrast.
+map SIDE3 "Ajar: the side lab, the lobby"
+{
+	next = "SIDE3"
+	nointermission
+	nojump
+	nocrouch
+	sky1 = "SKY1", 0
+	music = ""
+	EventHandlers = "OnSideLobbyTest", "AjarSide", "AjarSideLobbyHandler"
+}
+
 // The side lab, step 2: Entryway's first hall on its side (tools/map_sidee.py, made by tools/classic.py from the
 // player's own doom2.wad, in build/ajar-classic.pk3 only; the turn tools/onside_slope.py, its slanting walls sloped
 // planes; the tests onsidetest3.zs; PLAN.md, "The side lab, step 2"). MAP=SIDEE ./run.sh; MAP=SIDEE MODE=1..2
@@ -1654,4 +1669,5 @@ DoomEdNums
 	20901 = AjarSideLamp              // the lamp hung in U
 	20902 = AjarSideLampTurned        // the lamp in T, args[0] its look (0 a rolled sprite, 1 a flat sprite, 2 a rolled wall sprite)
 	20903 = AjarSideLid               // the leaf of the door hung in T's floor frame, lying flush beside the hole
+	20904 = AjarSideLobby             // the lobby on its side's numbers, for its things in T (onsidelobby.zs; user_ fields)
 }
