@@ -392,7 +392,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   blockmonsters line across the first leg 64 from the way in and across the last 80 from the way out.
 - A new beginning, "the porter's round" ("you are the far side" made a puzzle, moved here from MAP19's prologue),
   designed and modelled 2026-12-21 (`tools/puzzle18ride.py all`, no dead end): "MAP18: the porter's round", at
-  the end. **Waits for Vadim's word; nothing built.**
+  the end. Built the same day in the worktree `.wt/ajar/ride18` (branch `ride18`, not merged; "as built" is in that
+  branch's PLAN.md), on his "Yes go, I cannot decide with this text description anyway, I'll try how it works".
+  **Played by him 2026-12-21: "No, I don't like it".** Not merged. Asked what he disliked (the idea itself, or how
+  it plays); **waits for his word**: the idea dropped and the task given up (`wt.sh rm ajar ride18`), or reworked.
+  MAP18 in main is untouched and starts in the entrance hall as before.
 
 ### MAP19 "On Paper"
 
