@@ -248,6 +248,13 @@ OPEN174 = False           # a diagnostic (not the level): door 174 opens from th
 NO_SWAP4 = False          # a diagnostic (not the level): on the eve the ten-year door is not swapped into G for the found door
 FLIP_MODE = "flip"        # "flip" (the rule), "choose" (the player picks the side at each hang), "both" (onto both)
 FLIP_FIRST = ST
+FOUND_GATE = False        # reading 20 (2026-12-21, the gate as a loop): AFTER the gate hangs whole in the row from the
+                          # first tic (found hanging): H <-> GH AFTER always; a leaf hung in the row on the eve is a way
+                          # H <-> GH on the eve only (it makes no old self AFTER)
+ROW_BOUND = False         # reading 20: a leaf hangs only in the row's frames, the row's frames take only leaves
+BURST_KEEP = False        # reading 20: PK is walled at both times until the tenant comes; from then burst for good at
+                          # both times, whatever happens to the tenant or the leaves (no second tenant)
+BLUE_AT = HL              # reading 20: where the blue card lies AFTER (PK)
 SYMMETRY = True           # reading 12: D1 ~ D2, K1 ~ K2 ~ K3, and the leaves told apart by nothing (the gate: three
                           # leaves in the row)
 COLLAPSE = True           # the eve's walks folded into the player's part (exact for door moves: the eve's walks are
@@ -282,7 +289,7 @@ def hung(f):
 
 
 def burst(tn):
-    return tn == TN_H
+    return tn == TN_H or (BURST_KEEP and tn == TN_DEAD)
 
 
 # ---------------------------------------------------------------- one step
@@ -359,7 +366,7 @@ def walks1(s):
         pass
     # plain walks
     if t == EVE:
-        pairs = ((W, CV), (XA, XB), (XB, NR), (CC, CP), (GH, CC), (H, PK))
+        pairs = ((W, CV), (XA, XB), (XB, NR), (CC, CP), (GH, CC)) + ((H, PK),) * (not BURST_KEEP or burst(tn))
         for a, b in pairs:
             if (NO_LEDGES_EVE or NO_LEDGES) and (a, b) == (CC, CP):
                 continue
@@ -383,6 +390,11 @@ def walks1(s):
             go(XB, "blue door 148", setf=D148)
         if pl == XB and flags & D148:
             go(XA, "blue door 148")
+        if FOUND_GATE:
+            if pl == H:
+                go(GH, "through the found gate")
+            elif pl == GH:
+                go(H, "through the found gate")
         if burst(tn):
             if pl == H:
                 go(PK, "the burst wall")
@@ -425,6 +437,8 @@ def walks1(s):
         f = pos[d]
         if not hung(f):
             continue
+        if FOUND_GATE and t == AFT and f in ROW:
+            continue                    # (reading 20: the row AFTER is the found gate's, whatever hangs on the eve)
         a = frame_place(f)
         if CHASM_D and d in LEAVES:
             # reading 15: a leaf hung in a frame has an eve mouth and an AFTER mouth in GH
@@ -503,12 +517,12 @@ def walks1(s):
 def arrive(s):
     pl, t, hand, pos, ty, fd, fl, tn, flags = s
     if t == AFT:
-        c = {ST: YB, HL: BB}.get(pl, 0)
+        c = {ST: YB, BLUE_AT: BB}.get(pl, 0)
         if c & ALLOWED:
             flags |= c
     if TENANT == "none":
         return (pl, t, hand, pos, ty, fd, fl, tn, flags)     # (reading 16: no tenant)
-    if TENANT != "gh" and tn == TN_DEAD and not gate_whole(pos):
+    if TENANT != "gh" and tn == TN_DEAD and not gate_whole(pos) and not BURST_KEEP:
         tn = TN_GH            # the gate broken: the next whole gate brings another (reading 14)
     if t == EVE and tn == TN_GH and gate_whole(pos):
         tn = TN_H
@@ -545,9 +559,10 @@ def eve_sr_links(pos, fl):
     return out
 
 
-def eve_links(pos, fl, fd):
+def eve_links(pos, fl, fd, bur=True):
     """the walks of the eve (all two-way) as pairs, under this layout"""
-    pairs = [(W, CV), (XA, XB), (XB, NR), (GH, CC), (H, PK)] + ([] if NO_LEDGES_EVE or NO_LEDGES else [(CC, CP)])
+    pairs = [(W, CV), (XA, XB), (XB, NR), (GH, CC)] + ([(H, PK)] if bur or not BURST_KEEP else []) + \
+        ([] if NO_LEDGES_EVE or NO_LEDGES else [(CC, CP)])
     if SECRET_ROOM == "both":
         pairs += eve_sr_links(pos, fl)
     if fd == FD_HUNG:
@@ -573,7 +588,8 @@ def eve_part(s):
     """the places the player reaches on the eve by walking alone (his part), in index order"""
     pos, fl, fd = s[3], s[6], s[5]
     gshut = OWN_X and G_NARROW and own_wide_hand(s[2])     # (reading 19: G stops a wide door in hand)
-    key = (pos, fl, fd == FD_HUNG and not gshut)
+    bur = burst(s[7])
+    key = (pos, fl, fd == FD_HUNG and not gshut, bur)
     t = EVE_PART.get(key)
     if t is None:
         parent = list(range(len(PLACES)))
@@ -582,7 +598,7 @@ def eve_part(s):
             while parent[a] != a:
                 parent[a] = parent[parent[a]]; a = parent[a]
             return a
-        for a, b in eve_links(pos, fl, FD_HAND if gshut else fd):
+        for a, b in eve_links(pos, fl, FD_HAND if gshut else fd, bur):
             ra, rb = find(a), find(b)
             if ra != rb:
                 parent[max(ra, rb)] = min(ra, rb)
@@ -653,6 +669,8 @@ def moves1(s):
             elif hand < 6:
                 if ROW_LEAVES_ONLY and f in ROW and hand not in LEAVES:
                     continue
+                if ROW_BOUND and (f in ROW) != (hand in LEAVES):
+                    continue            # (reading 20: leaves and row belong together)
                 q = list(pos); q[hand] = f
                 nh = NONE
                 if d is not None:
@@ -898,6 +916,17 @@ VARIANTS["BSRA"] = dict(VARIANTS["BS"], SECRET_ROOM="after", OWN_AT=SR, OWN_ANY=
 # reading 18 as built (2026-12-16, PLAN.md "MAP27: the secret night room, as built"): the same, but the gate lets no wide
 # door through (hinge.zs Narrow at GATE_LINE): the own door stays in SR, taken there and hung in SB
 VARIANTS["BSR"] = dict(VARIANTS["BS"], SECRET_ROOM="after", OWN_AT=SR, GATE_NARROW=True)
+# reading 20 (2026-12-21, PLAN.md "MAP27: the gate as a loop of his own hand", Vadim's pick A): BSR with the gate found
+# hanging whole AFTER from the first tic (FOUND_GATE), leaves and row together (ROW_BOUND), the Flip hung in BRASS on the
+# eve from the start onto the hall (its next hang onto the store), PK walled at both times until the tenant comes and
+# burst for good from then (BURST_KEEP), the blue card AFTER in PK
+VARIANTS["LOOP"] = dict(VARIANTS["BSR"], LEAN={X: CP, L: W, M: ST, R: CP}, HUNG0={NIGHT: D1, F: BRASS}, FL0=HL,
+                        FOUND_GATE=True, ROW_BOUND=True, BURST_KEEP=True, BLUE_AT=PK)
+# 2026-12-21: LOOP loses 80 states (with kills and without): a leaf picked up on the eve while the hall is out of reach (the
+# Flip taken from BRASS and hung in D3 onto the store, no leaf in the row, YELLOW not in FAR) fills the hands for good, as
+# it hangs only in the row. LOOPR, half of rule 2 (the row takes only leaves, a leaf hangs in any 128 frame, its far side
+# the gatehouse as today), loses nothing
+VARIANTS["LOOPR"] = dict(VARIANTS["LOOP"], ROW_BOUND=False, ROW_LEAVES_ONLY=True)
 
 
 def start():
