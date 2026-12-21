@@ -16,4 +16,3 @@ AjarLater = "112:127=[200,224,255]:[24,40,88]"
 // MAP29 (map29.zs, Map29LampOut): a street lamp put out in the morning, Doom's Column with its lit glass (the yellows
 // and the white of its head) made the greys of unlit glass.
 AjarLampUnlit = "160:167=86:93", "224:231=86:93", "4:4=84:84"
-AjarRust27 = "0:255=%[0.10,0.05,0.03]:[0.78,0.42,0.22]"

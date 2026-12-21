@@ -21,8 +21,8 @@ What it makes (gfx_hinge.make_gate puts it in textures.txt):
   NEW, what every leaf shows today at both times (hinge.zs ShowLeaf, Hand, Back, Face):
     AJGL1..3   texture: leaf k, 128 by 128
     AJGA, AJGB, AJGC A0 (leaning), AJGH1..3 (in the hand), AJGS1..3 (far side), AJGF1..3 (face): each AJGLk
-  OLD, built in and not used yet (for the task that shows the gate rusted AFTER: hinge.zs would name these, and its
-  AjarDoor states would list the sprites AJGD, AJGI, AJGW A0 so that they are loaded):
+  OLD, what the gate found hanging AFTER shows (task map27-gate: hinge.zs OldLeaf, Back, Hand, ShowLeaf, AfterFarFace;
+  the sprites AJGD, AJGI, AJGW A0 listed in AjarHingePlate's states so that they are loaded):
     AJGU1..3   patch: the rust's thirds       AJGK1..3   texture: leaf k old, 128 by 128
     AJGD, AJGI, AJGW A0 (leaning), AJGJ1..3 (in the hand), AJGT1..3 (far side), AJGE1..3 (face): each AJGKk
 """

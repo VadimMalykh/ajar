@@ -264,7 +264,9 @@ HOLE = (1984, -528, 2016, -400)  # AFTER the hole (hinge.zs HOLE_TAG: shut, its 
 HOLE_TAG = 952                   # (hinge.zs HOLE_TAG)
 EVE_HOLE_TAG = 956               # the gate as a loop (2026-12-21): the eve's hole, shut too until the tenant comes into the
                                  # hall, then burst for good at both times (hinge.zs EVE_HOLE_TAG, HoleTick)
-BLUE_CARD_AT = (2128, -464)      # the gate as a loop: id's blue card AFTER lies in the pocket (v2's reading 20, BLUE_AT)
+BLUE_CARD_AT = (2076, -464)      # the gate as a loop: id's blue card AFTER lies in the pocket (v2's reading 20, BLUE_AT): 60
+                                 # in from the hole, before the mastermind's bones (hinge.zs: the hole's centre + 112; at
+                                 # 2128 their sprite hid the card, Vadim 2026-12-21), so that it is seen first from the hole
 FLIP_HUNG0 = True                # the gate as a loop: the Flip hangs in the brass frame's twin on the eve from the first tic
 EVE_MOUTH_H = 128                # the eve's alcove mouth's height (the hole's sector on the eve): AFTER the bricked-up mouth
                                  # on the hall's face while whole is as high (tools/gfx_hinge.py BRICK27["mouth"])

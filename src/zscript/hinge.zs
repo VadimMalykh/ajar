@@ -307,12 +307,12 @@ class AjarHinge : EventHandler
 		for (int i = 0; i < level.sectors.Size(); i++) v = max(v, level.sectors[i].GetUDMFInt('user_look27'));
 		return v ? v : -1;
 	}
-	clearscope static string Back(AjarDoor d) { int n = Num(d); if (LeafK(n)) return String.Format("AJGS%d", LeafK(n)); if (n == FLIP) return FlipTex(Aged(d) ? "AJFO" : "AJFS", FlipSide(d)); return Institute(n) ? String.Format("AJHIB%d", Look(n)) : String.Format("AJHB%d", Look(n)); }
+	clearscope static string Back(AjarDoor d) { int n = Num(d); if (LeafK(n)) return String.Format(OldLeaf(d) ? "AJGT%d" : "AJGS%d", LeafK(n)); if (n == FLIP) return FlipTex(Aged(d) ? "AJFO" : "AJFS", FlipSide(d)); return Institute(n) ? String.Format("AJHIB%d", Look(n)) : String.Format("AJHB%d", Look(n)); }
 	clearscope static string Hand(AjarDoor d)
 	{
 		int n = Num(d);
 		if (n == FLIP) return String.Format("%sA0", FlipSprite(0, NextOf()));
-		if (LeafK(n)) return String.Format("AJGH%d", LeafK(n));      // (the gate lab)
+		if (LeafK(n)) return String.Format(OldLeaf(d) ? "AJGJ%d" : "AJGH%d", LeafK(n));      // (the gate lab; MAP27 AFTER the old age: OldLeaf)
 		let me = AjarHinge(EventHandler.Find("AjarHinge"));
 		return Institute(n) && me && me.handEve ? String.Format("AJDR%d", Colour(n)) : String.Format("AJHH%d", Look(n));
 	}
@@ -324,6 +324,11 @@ class AjarHinge : EventHandler
 		if (LeafK(n)) return String.Format("AJGF%d", LeafK(n));      // (the gate lab)
 		return tex[clamp(Look(n), 0, 9)];
 	}
+	// MAP27 (the gate as a loop): an old self of a gate's leaf (AFTER: the gate found hanging, FoundGate) shows the
+	// leaves' old age, ten years on, rusted (tools/gfx_gate27.py: AJGK1..3; leaning AJGD, AJGI, AJGW A0; in the hand
+	// AJGJ1..3; far side AJGT1..3; face AJGE1..3); every leaf itself, at either time, the new age (AJGL1..3 and so on)
+	clearscope static bool OldLeaf(AjarDoor d) { return d && Vacant() && Aged(d) && LeafK(Num(d)); }
+	clearscope static string OldFace(int n) { return String.Format("AJGE%d", LeafK(n)); }
 	clearscope static double Wide(int n) { return 128; }
 	clearscope static double Tall(int n) { int k = Look(n); return k == 2 || k == 9 ? 96 : k == 5 ? 112 : 128; }
 
@@ -331,8 +336,8 @@ class AjarHinge : EventHandler
 	static void ShowDoor(AjarDoor d)
 	{
 		int n = Num(d);
-		// (MAP27, the gate as a loop: the gate found hanging AFTER, rusted, is drawn: FoundGate)
-		if (d.frame && RowOf(d.frame.args[0]) && Vacant() && d.IsOld() && LeafK(n)) { ShowLeaf(d); d.A_SetTranslation('AjarRust27'); return; }
+		// (MAP27, the gate as a loop: the gate found hanging AFTER, its old age, is drawn: FoundGate, ShowLeaf)
+		if (d.frame && RowOf(d.frame.args[0]) && Vacant() && d.IsOld() && LeafK(n)) { ShowLeaf(d); return; }
 		if (d.frame && RowOf(d.frame.args[0])) { RowLeaf(d); return; }      // (the gate lab: no leaf drawn in the row)
 		if (n == FLIP) { ShowFlip(d); return; }       // (the flip lab)
 		if (LeafK(n)) { ShowLeaf(d); return; }        // (the gate lab)
@@ -656,10 +661,11 @@ class AjarHinge : EventHandler
 		if (!x) return;
 		AjarFrame at = AfterOf(m);
 		int j = at ? Doorway(at.args[0]) : 0;
-		if (j == m) { if (afterState[m] == S_FOUND || StandsOpen(m)) SetFace(x, 0, 0, 0, 0, 0, 0, false, "", Face(m)); else DoomFace(x, Face(m)); SetTarget(x, 0); }
+		string fc = LeafK(m) && at && OldLeaf(at.door) ? OldFace(m) : Face(m);      // (MAP27: the gate found hanging AFTER, its old age)
+		if (j == m) { if (afterState[m] == S_FOUND || StandsOpen(m)) SetFace(x, 0, 0, 0, 0, 0, 0, false, "", fc); else DoomFace(x, fc); SetTarget(x, 0); }
 		else if (j && StandsOpen(m))
 		{
-			SetFace(x, 0, 0, 0, 0, 0, 0, false, "", Face(m));            // (the switch: standing open from its own room)
+			SetFace(x, 0, 0, 0, 0, 0, 0, false, "", fc);            // (the switch: standing open from its own room)
 			SetTarget(x, FrameId(j, AFTER));
 		}
 		else if (j)
@@ -668,19 +674,19 @@ class AjarHinge : EventHandler
 			int i = Note(L(FrameId(j, AFTER)));
 			int sp = i >= 0 ? noteSp[i] : 12;
 			int lock = sp == 13 && i >= 0 ? noteA3[i] : 0;
-			if (Free(x.backsector)) { Slave(x, j, lock, Face(m)); return; }
+			if (Free(x.backsector)) { Slave(x, j, lock, fc); return; }
 			bool open = Opening(DoorSector(j, AFTER)) >= OPEN;
-			SetFace(x, lock ? 13 : 12, AFTER_TAG + j, 16, 150, lock, SPAC_Use | SPAC_MPush, !open, open ? "" : Face(m), Face(m));
+			SetFace(x, lock ? 13 : 12, AFTER_TAG + j, 16, 150, lock, SPAC_Use | SPAC_MPush, !open, open ? "" : fc, fc);
 			SetTarget(x, open ? FrameId(j, AFTER) : 0);
 		}
 		else if (at)
 		{
-			SetFace(x, 0, 0, 0, 0, 0, 0, false, "", Face(m));        // in a frame of Ajar's: standing open (Link's)
+			SetFace(x, 0, 0, 0, 0, 0, 0, false, "", fc);        // in a frame of Ajar's: standing open (Link's)
 			SetTarget(x, at.args[0]);
 		}
 		else
 		{
-			SetFace(x, 0, 0, 0, 0, 0, 0, true, SEAL, Face(m));       // nowhere AFTER: boarded up
+			SetFace(x, 0, 0, 0, 0, 0, 0, true, SEAL, fc);       // nowhere AFTER: boarded up
 			SetTarget(x, 0);
 		}
 	}
@@ -1173,11 +1179,12 @@ class AjarHinge : EventHandler
 	static void ShowLeaf(AjarDoor d)
 	{
 		static const name spr[] = { 'AJGA', 'AJGA', 'AJGB', 'AJGC' };
+		static const name old[] = { 'AJGD', 'AJGD', 'AJGI', 'AJGW' };      // (MAP27 AFTER: the old age, OldLeaf)
 		d.A_RemoveLight('glow');
 		d.glowR = 0;
 		if (d.IsOld() && d.frame && Doorway(d.frame.args[0])) { d.bInvisible = true; if (!d.bNoBlockmap) d.A_ChangeLinkFlags(1); return; }
 		if (d.bNoBlockmap) d.A_ChangeLinkFlags(0);
-		d.sprite = Actor.GetSpriteIndex(spr[LeafK(Num(d))]);
+		d.sprite = Actor.GetSpriteIndex(OldLeaf(d) ? old[LeafK(Num(d))] : spr[LeafK(Num(d))]);
 		if (!d.frame) d.Scale = (128.0 / 64, 128.0 / 96);
 		d.bInvisible = false;
 	}
@@ -1253,7 +1260,7 @@ class AjarHinge : EventHandler
 		}
 		if (!hasGate) return;
 		LongTick();
-		if (Vacant()) { FoundGateTick(); EveCompanyTick(); }
+		if (Vacant()) { FoundGateTick(); EveCompanyTick(); GateBonesTick(); }
 		GatePosts();
 		RowBlock();
 		TenantTick();
@@ -1650,6 +1657,7 @@ class AjarHinge : EventHandler
 			// (old bones: the tenant lived and died in the ten years between, so in after.zs's tint for what lies dead years
 			// on AFTER (AjarDustAfter: grey-brown, no blood left; then.zs's AjarDust came out a pale blur in the lit pocket);
 			// Vadim, 2026-12-08: "After 10 years mastermind's corpse is still fresh?")
+			bonesHome = b;
 			let bones = Actor.Spawn("AjarGateBones", (b, level.PointInSector(b).floorplane.ZAtPoint(b)));
 			if (bones) { bones.angle = 30; bones.A_SetTranslation('AjarDustAfter'); holeDress.Push(bones); }
 			if (Vacant())
@@ -1680,16 +1688,21 @@ class AjarHinge : EventHandler
 	// AFTER the gate hangs whole from the first tic, rusted (FoundGate): old selves of the eve's three leaves in the row's
 	// frames AFTER, open onto their far sides AFTER; nothing done on the eve makes or changes an old self of a leaf (then.zs
 	// OldHang, OldUnhang, OldBlocker pass the leaves by), so a leaf hung on the eve outside the row leaves its frame empty
-	// AFTER. The first time he is in the hall AFTER the game says FOUND_SAYS once, and Doom's own in the gatehouse AFTER
-	// (AfterCompany) come out at him. On the eve the tenant's coming into the hall bursts the wall for good at both times
+	// AFTER. The first time he stands AFTER with a hung leaf of the gate in clear sight within FOUND_NEAR, the gate's
+	// company in the gatehouse AFTER (AfterCompany: The Chasm's dwellers' AFTER twins, "the gate has moved them across")
+	// comes out at him, once in the level (no line is said: Vadim, 2026-12-21, the new shape has no use for it). On the eve the tenant's coming into the hall bursts the wall for good at both times
 	// (BurstNow: a quake and a blast; the eve's hole EVE_HOLE_TAG opened, EveHole; AFTER's as HoleTick lays it), the
 	// eve's hall goes darker, and a company of four follows (EveCompanyTick).
 	const EVE_HOLE_TAG = 956;      // (tools/map_vacant.py EVE_HOLE_TAG)
 	const EVE_MOUTH_H = 128;
-	const FOUND_SAYS = "This door was found hanging.\nNobody has hung it yet.";
-	bool burstKept, foundSaid, eveHoleOpen;
-	int burstAt, companyMade, foundSays, foundGateMade, afterCompanyMade, afterCompanyLet, hallDarkened;
+	const FOUND_NEAR = 512;
+	bool burstKept, eveHoleOpen, afterCompanyLoose;
+	int burstAt, companyMade, foundGateMade, afterCompanyMade, afterCompanyLet, hallDarkened;
 	Array<Actor> afterOwn;
+	Array<AjarDoor> foundLeaf;          // the gate found hanging AFTER: the three old selves (FoundGate)
+	Vector2 bonesHome, tenantRest;      // the tenant's bones in the pocket; where its corpse came to rest on the eve
+	bool tenantRestKnown;
+	int bonesMoves;                     // (the tests)
 
 	void FoundGate()
 	{
@@ -1712,48 +1725,148 @@ class AjarHinge : EventHandler
 			o.oldShut = !far;
 			o.args[0] = far;
 			h.Hang(o, g);
+			foundLeaf.Push(o);
 			foundGateMade++;
 			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: found hanging AFTER: leaf %d in %d, open onto %d", k, g.args[0], far);
 		}
 	}
-	// Doom's own in the gatehouse AFTER, from the first tic: two imps and a demon at skills 1 to 3, one of each more at 4
-	// and 5; let loose at him the first time he is in the hall AFTER (FoundGateTick)
+	// The gate's company AFTER: "the gate has moved them across" (2026-12-21, Vadim: "It looks a little bit strange that
+	// monsters in doom world are exactly the same in THE EVE and AFTER"). The eve's Chasm keeps its dwellers; AFTER's
+	// Chasm holds nothing living: the AFTER twins of the dwellers (map27.zs Twins, monA) stand from the first tic in the
+	// gatehouse AFTER before the leaves' far sides, each within its leaf's 128 so that it can pass it, the big ones
+	// nearest, flyers at more than one height where the floor is full (PlaceAtGate). They are held (Hold: still in their
+	// spawn state, no look, no sound heard; a hit wakes one as any of id's monsters) until the line's moment
+	// (FoundGateTick), then let loose at him through the gate. The twin rule as before (map27.zs WorldThingDied): a dweller
+	// killed on the eve takes its twin away unseen wherever it stands, counted once, its old corpse lying AFTER in The
+	// Chasm where the eve's came to rest; one killed AFTER changes nothing on the eve.
 	void AfterCompany()
 	{
-		static const string kind[] = { "DoomImp", "Demon", "DoomImp", "DoomImp", "Demon" };
-		static const double along[] = { 0, 0, 0, 96, 96 };
-		static const int at[] = { 1, 2, 3, 1, 3 };
-		int n = G_SkillPropertyInt(SKILLP_ACSReturn) >= 3 ? 5 : 3;
-		for (int i = 0; i < n; i++)
+		let lv = Map27.Get();
+		if (!lv) return;
+		Array<Actor> todo;
+		for (int pass = 0; pass < 2; pass++)          // the big ones first, nearest the leaves
+			for (int i = 0; i < lv.monA.Size(); i++)
+			{
+				Actor a = lv.monA[i];
+				if (a && a.health > 0 && (a.radius > 20) == (pass == 0)) todo.Push(a);
+			}
+		for (int i = 0; i < todo.Size(); i++)
 		{
-			Line m = FarLine(at[i], AFTER);
-			if (!m) continue;
-			Vector2 nv = Front(m), p = Mid(m) + nv * (120 + along[i]);
-			let a = Actor.Spawn(kind[i], (p, level.PointInSector(p).floorplane.ZAtPoint(p)));
-			if (!a) continue;
-			a.angle = VectorAngle(-nv.x, -nv.y);
-			a.bNoBlockMonst = true;          // (the far sides' recesses block The Chasm's tenants: these come through)
+			Actor a = todo[i];
+			bool nbm = a.bNoBlockMonst;
+			a.bNoBlockMonst = true;          // (the far sides' recesses block monsters: these come through)
+			if (!PlaceAtGate(a))
+			{
+				if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: %s %d found no place in the gatehouse AFTER: left in The Chasm", a.GetClassName(), i);
+				a.bNoBlockMonst = nbm;
+				continue;
+			}
+			Hold(a);
 			afterOwn.Push(a);
 			afterCompanyMade++;
 		}
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the gate's company AFTER: %d of The Chasm's %d twins moved into the gatehouse", afterCompanyMade, lv.monA.Size());
 	}
+	// a place before a far side AFTER, in its leaf's width, free (no wall, no other body), under the ceiling
+	bool PlaceAtGate(Actor a)
+	{
+		static const int order[] = { 2, 1, 3 };
+		static const double off[] = { 0, -32, 32 };
+		Vector3 was = a.pos;
+		double hw = max(0.0, 64 - a.radius - 4);
+		for (double d = 64 + a.radius; d <= 480; d += 2 * a.radius + 8)
+			for (int j = 0; j < 3; j++)
+				for (int q = 0; q < 3; q++)
+				{
+					Line m = FarLine(order[j], AFTER);
+					if (!m) continue;
+					Vector2 nv = Front(m), along = (-nv.y, nv.x), p = Mid(m) + nv * d + along * clamp(off[q], -hw, hw);
+					if (q > 0 && hw < 8) continue;
+					Sector sec = level.PointInSector(p);
+					if (!InGatehouse(p, AFTER)) continue;
+					double fz = sec.floorplane.ZAtPoint(p), cz = sec.ceilingplane.ZAtPoint(p);
+					for (double up = 0; up <= (a.bFloat ? 160 : 0); up += 64)
+					{
+						double z = fz + up;
+						if (z + a.height > cz - 4) break;
+						a.SetOrigin((p, z), false);
+						if (a.TestMobjLocation()) { a.angle = VectorAngle(-nv.x, -nv.y); a.vel = (0, 0, 0); return true; }
+					}
+				}
+		a.SetOrigin(was, false);
+		return false;
+	}
+	static void Hold(Actor a)
+	{
+		a.target = null;
+		a.SetState(a.SpawnState);
+		a.tics = -1;
+	}
+	// the company's moment: he stands AFTER with a hung leaf of the gate (an old self of the found gate, or a leaf hung
+	// there) in clear sight within FOUND_NEAR; once in the level (afterCompanyLoose is saved). Or before it, if he comes
+	// into the gatehouse AFTER by another way (they would stand still before him otherwise)
 	void FoundGateTick()
 	{
 		let mo = players[consoleplayer].mo;
-		if (!foundSaid && mo && InHall(mo.pos.xy, AFTER))
+		if (!mo || afterCompanyLoose) return;
+		if (!when || when.TimeOf(mo.pos.xy) != AFTER) return;
+		if (InGatehouse(mo.pos.xy, AFTER)) { LetLoose(mo); return; }
+		let di = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		while (d = AjarDoor(di.Next()))
 		{
-			foundSaid = true;
-			SayLong(FOUND_SAYS);
-			foundSays++;
-			for (int i = 0; i < afterOwn.Size(); i++)
-			{
-				Actor a = afterOwn[i];
-				if (!a || a.health <= 0) continue;
-				if (!(mo.player.cheats & CF_NOTARGET)) { a.target = mo; a.SetState(a.SeeState); }
-				afterCompanyLet++;
-			}
-			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: in the hall AFTER at t=%d: found hanging said, %d of Doom's let loose", level.maptime, afterCompanyLet);
+			if (!d.frame || !LeafK(Num(d)) || d.bInvisible || when.TimeOf(d.pos.xy) != AFTER) continue;
+			if (mo.Distance2D(d) <= FOUND_NEAR && mo.CheckSight(d, SF_IGNOREVISIBILITY)) { LetLoose(mo); return; }
 		}
+	}
+	// The tenant's bones AFTER (2026-12-21, Vadim killed it in the eve's hall: "the corpse is still inside pocket (it's
+	// not the place where she was actually killed)"): killed on the eve, its old remains lie AFTER at the twin of the spot
+	// where its corpse came to rest on the eve (followed each tic, as map27.zs does for The Chasm's dwellers), nudged to
+	// the nearest open floor of the hall if that spot is none; not killed, they lie in the pocket (it lived on and died
+	// in its lair). The same AjarGateBones of the hole's dressing (HoleTick), moved.
+	void GateBonesTick()
+	{
+		if (tenant && tenant.health <= 0) { tenantRest = tenant.pos.xy; tenantRestKnown = true; }
+		Actor bones = null;
+		for (int k = 0; k < holeDress.Size(); k++) if (holeDress[k] is "AjarGateBones") bones = holeDress[k];
+		if (!bones) return;
+		Vector2 want = tenantRestKnown ? BonesAfter(tenantRest) : bonesHome;
+		if ((bones.pos.xy - want).Length() < 0.5) return;
+		bones.SetOrigin((want, level.PointInSector(want).floorplane.ZAtPoint(want)), false);
+		bonesMoves++;
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the tenant's bones AFTER at (%.0f, %.0f)%s", want.x, want.y, tenantRestKnown ? " (killed on the eve)" : " (the pocket)");
+	}
+	// the eve's p ten years on, AFTER: in the hall's open floor, else the nearest such point (rings of 32)
+	Vector2 BonesAfter(Vector2 p)
+	{
+		Vector2 q = p + (SHIFT_X * (AFTER - EVE), 0);
+		if (OpenFloor(q)) return q;
+		for (double r = 32; r <= 1024; r += 32)
+			for (int k = 0; k < 16; k++)
+			{
+				Vector2 c = q + (cos(k * 22.5), sin(k * 22.5)) * r;
+				if (OpenFloor(c)) return c;
+			}
+		return bonesHome;
+	}
+	bool OpenFloor(Vector2 p)
+	{
+		if (!InHall(p, AFTER) || !level.IsPointInLevel((p, 0))) return false;
+		Sector s = level.PointInSector(p);
+		return s && s.ceilingplane.ZAtPoint(p) - s.floorplane.ZAtPoint(p) >= 56;
+	}
+	void LetLoose(Actor mo)
+	{
+		if (afterCompanyLoose) return;
+		afterCompanyLoose = true;
+		for (int i = 0; i < afterOwn.Size(); i++)
+		{
+			Actor a = afterOwn[i];
+			if (!a || a.health <= 0) continue;
+			if (!(mo.player.cheats & CF_NOTARGET)) { a.target = mo; a.SetState(a.SeeState); }
+			afterCompanyLet++;
+		}
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the gate's company let loose at t=%d at (%.0f, %.0f): %d", level.maptime, mo.pos.x, mo.pos.y, afterCompanyLet);
 	}
 	// the tenant is in the hall: the wall bursts at both times, for good
 	void BurstNow()
@@ -1878,6 +1991,9 @@ class AjarHingePlate : Actor
 		AJGA A -1;             // (the gate lab: tools/gfx_hinge.py make_gate)
 		AJGB A -1;
 		AJGC A -1;
+		AJGD A -1;             // (MAP27 AFTER, the gate's old age: OldLeaf; tools/gfx_gate27.py)
+		AJGI A -1;
+		AJGW A -1;
 		Stop;
 	}
 }

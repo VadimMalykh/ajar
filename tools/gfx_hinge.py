@@ -548,7 +548,7 @@ def make_gate(out):
         tex = ["\n// The gate lab (tools/gfx_hinge.py, make_gate): three leaves of id's BIGDOOR4, brown tech (tools/gfx_gate27.py)\n",
                gfx_gate27.leaves(out)]
         ages = (("AJGL", ("AJGA", "AJGB", "AJGC"), "AJGH", "AJGS", "AJGF"),      # new: what the leaves show today
-                ("AJGK", ("AJGD", "AJGI", "AJGW"), "AJGJ", "AJGT", "AJGE"))      # old: built in, not used yet
+                ("AJGK", ("AJGD", "AJGI", "AJGW"), "AJGJ", "AJGT", "AJGE"))      # old: the gate found hanging AFTER (hinge.zs OldLeaf)
     else:
         tex = ["\n// The gate lab (tools/gfx_hinge.py, make_gate): three leaves of id's BIGDOOR5 with Ajar's iron over the three\n"]
         whole = gate_drawing()

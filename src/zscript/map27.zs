@@ -147,10 +147,16 @@ class Map27 : EventHandler
 	{
 		if (!Vacant() || !a) return false;
 		let me = Get();
-		return CopyOf(a) >= 0 || (me && me.InChasm(a.pos.xy));
+		return CopyOf(a) >= 0 || (me && (me.InChasm(a.pos.xy) || me.IsTenant(a)));      // (a twin moved into the gatehouse AFTER: hinge.zs AfterCompany)
 	}
-	// AjarSense (enemies.zs) leads no monster in The Chasm through a door: its tenants stay in it
-	static bool KeepsIn(Actor a) { return NoCompany(a); }
+	// AjarSense (enemies.zs) leads no monster in The Chasm through a door: its tenants stay in it; but the gate's company
+	// AFTER (The Chasm's twins the gate has moved across: hinge.zs AfterCompany) comes through the gate
+	static bool KeepsIn(Actor a)
+	{
+		if (!NoCompany(a)) return false;
+		let hg = AjarHinge(EventHandler.Find("AjarHinge"));
+		return !(hg && hg.afterOwn.Find(a) < hg.afterOwn.Size());
+	}
 	bool IsTenant(Actor a) { return a && (monA.Find(a) < monA.Size() || monE.Find(a) < monE.Size()); }
 
 	// at load: the pairs; the eve's tenants and items count for nothing (AFTER's count once for both), its secret is none

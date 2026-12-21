@@ -836,16 +836,19 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   move, is in that branch's `PLAN.md`, not in main's. As built there (the model's variant LOOPT, ok=1 with kills
   and without: the plain way 14 door moves and 2 journeys and it needs the gate whole; the secret 16 and the
   lever; nothing lost, nobody shut in): the gate AFTER whole from tic 1, as openings onto the gatehouse; the
-  found line and three to five of Doom's own at his first visit to the hall AFTER; the Flip starts hung PINK in
+  The Chasm's dwellers' AFTER twins as the gate's company, let loose when he first has a hung leaf of the gate in
+  sight within 512 (no line said) ("the gate has moved them across": AFTER's Chasm holds nothing living); the Flip starts hung PINK in
   the brass frame on the eve; the row takes only leaves ("This frame is the gate's."); a leaf hung outside the
   row has no old self AFTER (the frame stands empty); the ten-year door hangs only in its own frame (G refuses
   it: with it there the model lost 78 states, all with the found door in hand); at the third leaf the tenant,
   the pocket's wall burst on the eve and AFTER for good, the hall darker, two imps and two demons; the blue
   card AFTER in the pocket. Scripted: mode 1 (the plain way, 64 checks) and mode 2. **Rough, named to him:**
   the gate AFTER reads as three openings, not as rusted leaves in their frames; the eve's company comes by
-  teleport fog; Doom's own AFTER wait for his first visit; the leaves there are still timber.
+  teleport fog; the gate's company AFTER stands held in the gatehouse until the line. (Done in the branch since his
+  first play: the gate AFTER in brown tech's old age, the gate's line gone, the company moved across, the tenant's bones where it
+  died, the blue card in sight.)
   **After his yes** (the full version, the same task): merge main (brown tech; the rusted age's names are in
-  `tools/gfx_gate27.py`'s docstring) and show the gate AFTER as rusted leaves; the company through the gate;
+  `tools/gfx_gate27.py`'s docstring) and show the gate AFTER as rusted leaves (both done in the branch); the company through the gate;
   the secret way scripted again (mode 7 swaps the ten-year door in G, now refused) and modes 3, 5, 6, 10, 11, 19
   to 22 mended to the new rules; the secret's clue lines (the "tenant alive" rule is gone) and where its count
   sits now that the pocket is on the plain way; what comes at skills 1 and 2; BLUE's rack; the study's
@@ -69776,7 +69779,7 @@ its worktree (`cd .wt/ajar/map27-gate && MAP=MAP27 ./run.sh`) and judged. Not me
 
 **What was built.**
 - AFTER from the first tic the gate hangs whole in the row (127-129): the old selves of the eve's three leaves,
-  rusted (translation `AjarRust27`), open onto the gatehouse, not takeable (hinge.zs `FoundGate`). They depend on
+  in the gate's old age (brown tech ten years on: below), open onto the gatehouse, not takeable (hinge.zs `FoundGate`). They depend on
   nothing done on the eve: a leaf leaves no old self anywhere (then.zs `OldHang`, `OldUnhang`, `OldBlocker` pass
   MAP27's leaves and row by), so a leaf hung on the eve outside the row leaves its frame empty AFTER.
 - The row takes only the leaves ("This frame is the gate's. / The %s door will not hang in it."); a leaf may hang
@@ -69785,9 +69788,8 @@ its worktree (`cd .wt/ajar/map27-gate && MAP=MAP27 ./run.sh`) and judged. Not me
   (NO_TENYEAR, as the hinge doorways).
 - The Flip starts hung on the eve in the brass frame's twin (230), PINK, onto the hall; its old self AFTER in 210
   opens onto the hall (so AFTER doorway 1 and the brass frame both reach the hall from the start).
-- The first time he is in the hall AFTER: "This door was found hanging. / Nobody has hung it yet." once, and
-  Doom's own in the gatehouse AFTER (two imps and a demon at skills 1-3, three imps and two demons at 4-5) are let
-  loose at him (`AfterCompany`, `FoundGateTick`).
+- At the gate AFTER the gate's company in the gatehouse AFTER (The Chasm's dwellers' twins: below) is let loose at
+  him, once (`AfterCompany`, `FoundGateTick`). No line is said (below).
 - The pocket is walled on the eve too (sector tag 956) until the tenant comes into the hall; then the wall bursts
   for good at both times (`BurstNow`: a quake and a blast, the eve's hole opened with rubble, AFTER's as before),
   the eve's hall goes darker (24 sectors, -72), and two imps and two demons come through the gate into the eve's
@@ -69826,11 +69828,53 @@ Then: W, TF to AFTER; doorway 1 (the Flip's old self) into the hall (the line, D
 the blue card; the found gate into the gatehouse, the ledges, YELLOW's old self into XA; 148 with the card, XB,
 152, the passage, the night room, the brass frame's mouth: MAP28.
 
-**Rough.** No new pictures: the rusted leaves are the leaves' sprite tinted. The eve's hole is a plain sector
+**Rough.** The eve's hole is a plain sector
 raised to 128 with rubble, no burst animation of its own beyond the quake and the blast. The eve's company spawns
 in front of the row with a teleport fog (they "come through" a walled row). Doom's own AFTER wait in the
 gatehouse until he first stands in the hall AFTER, however he gets there. No "saved AFTER", no BLUE's rack, no
 study photograph. STORY.md is not changed.
+
+**The gate AFTER in its old age** (2026-12-21, Vadim after his play: "Doors AFTER are still wrong": he saw the
+timber leaves, BIGDOOR5, tinted). After main's merge (the gate's look, brown tech) the three old selves of the found
+gate show the old age's own pictures from tic 1 (hinge.zs `OldLeaf`): leaning AJGD, AJGI, AJGW A0 (listed in
+AjarHingePlate's states so that they load), far side AJGT1..3, face AJGE1..3 (`AfterFarFace`), in the hand AJGJ1..3
+(never: they are not takeable). The tint `AjarRust27` is gone. Every leaf itself, at either time, shows the new age
+(AJGL1..3, AJGA/B/C, AJGH, AJGS, AJGF). No leaf has an old self anywhere else AFTER (then.zs passes the leaves by), so
+the brass frame 210 AFTER holds VIOLET's old self at the end of the plain way, no leaf. Mode 29's views 6 to 14 and its
+checks gateEveNewAge, gateAfterOldAge show and test both ages.
+
+**The gate's line is gone; the company's moment** (2026-12-21, Vadim: "It's showing this message whenever I come
+here. There's no door here", in a brick corridor AFTER with no gate in sight). Why it fired there: the test was "in
+the hall AFTER", a rectangle (x 384..2000, y -864..736 and an annex) that holds corridors and rooms with no gate in
+sight; it "repeated" because SayLong prints a long line twice to hold it five seconds, and each new start of the
+level said it anew. On his choice of a new shape the line "This door was found hanging. / Nobody has hung it yet." is
+no longer said at the gate at all (the found door's own take line, hinge.zs, is another thing and stays). The gate's
+company AFTER is let loose the first time he stands AFTER with a hung leaf of the gate in clear sight within 512
+(`FOUND_NEAR`, `FoundGateTick`; `afterCompanyLoose` is saved: once in the level), or when he first comes into the
+gatehouse AFTER by another way (else they would stand still before him).
+
+**The tenant's bones where it died** (2026-12-21, Vadim killed it in the eve's hall: "the corpse is still inside
+pocket (it's not the place where she was actually killed)"). Killed on the eve, its old remains (`AjarGateBones`,
+the AjarDustAfter tint) lie AFTER at the twin of the spot where its corpse lies on the eve, followed each tic
+(`GateBonesTick`, `BonesAfter`: nudged to the nearest open floor of the hall if that spot is none); not killed, they
+lie in the pocket as before. Mode 29 view 22 and check tenantBonesWhereItDied.
+
+**The blue card in sight** (2026-12-21: he took it unseen; from the hole the mastermind's bones at (2112, -464) hid
+it at (2128, -464), mode 29's first view 20 shows it). Now `BLUE_CARD_AT = (2076, -464)`, before the bones, the first
+thing in the pocket from the hole and from the hall through it; mode 1 checks afterBlueCardLiesInSight and walks to
+it (HallToCard).
+
+**The gate has moved them across** (2026-12-21, Vadim: "It looks a little bit strange that monsters in doom world are
+exactly the same in THE EVE and AFTER"). The eve's Chasm keeps its dwellers as id placed them (skills 1-3: the
+cacodemon and three lost souls; 4-5: three cacodemons and seven lost souls). AFTER's Chasm holds nothing living: at
+load the dwellers' AFTER twins (map27.zs `Twins`, `monA`; the map is unchanged, `tenants()` puts them in both copies
+as before) are moved by hinge.zs `AfterCompany` into AFTER's gatehouse before the leaves' far sides (`PlaceAtGate`:
+cacodemons first, nearest; each within its leaf's 128; flyers stacked by 64 where the floor is full), held still in
+their spawn state (`Hold`: no look; a hit wakes one), and they are the gate's company, let loose at the line's
+moment; the made-up imps and demons are gone. At skill 4 all ten (three cacodemons, seven lost souls) find a place. The twin rule stands: a dweller killed on the eve takes its twin away
+unseen wherever it stands (counted once) and its old corpse lies AFTER in The Chasm where the eve's came to rest;
+killed AFTER changes nothing on the eve. The eve's company after the third leaf is unchanged. `Map27.KeepsIn` lets the
+moved twins through doors (AjarSense); `NoCompany` keeps then.zs's company from taking them.
 
 **Smoke modes.** Mode 1 (the plain way, rewritten) and mode 2 (the start, changed to the new start) pass; mode 29
 is new (`tools/smoke_MAP27_29.cfg`, LoopViews27; it was 28 until main's MODE 28, the gate's look views, came in; views: the rusted gate AFTER, the burst on the eve, the eve's hall after it, the Flip in the brass twin).
