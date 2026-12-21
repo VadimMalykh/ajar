@@ -69069,4 +69069,26 @@ in the lobby at MAP02 (360, 300), `map_dayreturn.py` `bearer`); key 1 is no long
 MAP02, MAP10 and MAP30 (`map_hinges2.py:256`, a prop at (360, 300)) move up onto the gallery with him;
 `tools/puzzle22.py` (hotelK) and MAP22's MODE 1 walk follow; room 106 stays as the introduction.
 
-**The lab** (being built: places, numbers, checks follow when it is).
+**The lab** (stopped 2026-12-21, commit eb2978b: the design does not work as given at A; not merged, **not played by
+Vadim**). Built: SIDE3 (tools/map_side3.py, tools/onside_lobby.py, src/zscript/onsidelobby.zs and onsidelobbytest.zs;
+onside.py `turned(tagged=)`, onside.zs OnMap names SIDE3); 759 baked pictures, 3.6 MB, the wad 0.86 MB, no texel
+MISSING. MODE 1 in the engine (+vid_preferbackend 2): 460 checks, 25 failed.
+- **A does not land him on the ledge.** The move is exact (eye, view, speed), but the speed it keeps is his fall at the
+  move's plane (eye 16 under the floor: 11 a tic, so 13.2 out of T's wall, plus 5.9 up from walking, 9.2 running).
+  Walking he flies 228 before he comes down (the ledge is 134.4 deep, A faces the rail's gap) and lands on T's floor
+  at y TOY + 290..390; slanting or side-stepping in he lands on the ledge with 9..13 a tic and slides off (Doom's
+  floor friction carries 13.2 about 125 further). So the way back through A from the ledge is never reached in play.
+  What would land him (not built: each changes the design): A's move sheds his speed (a per-frame number in
+  onside.zs; the speed check of A then differs from 106's); T's recess behind A deepened to about 200 (a trim
+  tunnel in T's wall; walking lands, running still lands at the ledge's edge, and the slide is still there).
+- **The gap drops him into A.** Walking off the gallery at the gap he lands about 100 south of the face, in A's hole
+  (y 266.4..420 under the gap): "down through the gap" and both whole rounds go into T instead.
+- Working: B both ways (out standing on the gallery facing south, not over the rail, walking and running; back to T's
+  floor beyond B's far end); the rail lying flat holds him and he goes off the ledge beside it unharmed; the ledge is
+  not climbed from T's floor (walk, run); the red door carried through A and B and kept; twins of the body and of
+  10 fixed things at their turned places; the baron made later has a twin; the key dropped on the gallery and the
+  stimpack have pairs in T (the stimpack taken in T, gone in U); nothing of U targets him in T, shots there hurt
+  nothing of U.
+- Not yet found or not yet right: the live imp is gone (destroyed by something not found) before its twin's checks;
+  the key's pair was not reached by the test's walk; MODE 2 pictures, compare pairs, the other maps' checks,
+  mapcheck, portalcheck and pkgdiff not run (stopped first).
