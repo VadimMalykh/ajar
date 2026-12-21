@@ -69027,3 +69027,29 @@ package is the worker's full build of 759aa85 entry for entry (`tools/pkgdiff.py
 ajar-classic.pk3 172 of 172), so its checks above are the round's. The session's look at the pictures (v00, v01, v07,
 v09, v13, v14: the room from its door, the niche from below, T after the drop, the tray, the span's end, the hall with
 106's door open): the room, the hole and the niche agree upright and turned; nothing missing. Merged with that.
+
+## You are the far side: the prologue taken out of MAP19 (task far-side-out, 2026-12-21; a worker on Opus for Claude on Fable)
+
+On Vadim's word of 2026-12-21 ("Yes, I agree with A, but for new puzzle let's consider some other map. map19 is already
+puzzle heavy ... Maybe map18?"). The code of the merge `f85bbf9` (far-side-design) reverted, its notes kept: gone are
+`lodge19.zs`, `lodge19test.zs`, `tools/gfx_lodge.py`, `tools/puzzle19pro.py`, `smoke_MAP19_8..12.cfg`, the gate lodge in
+`map_paper.py` (the start in the pass hall again, its south wall whole), the BROWN door (22) and `AjarDoor.staff`
+(`ajar.zs`, `enemies.zs`, `ajarmap.py`, `gfx.py`), the knock and stamp sounds (`sfx.py`), `AjarPassHandler.WaitForBegin`/
+`Begin` and `AjarPaper.Intro` (the pass issued at the load as before), the mapinfo, `zscript.zs`, `mapcheck.py` and
+`gfx_institute.py` changes. Nothing merged after it used any of it. `git diff f85bbf9^1 HEAD` over the 21 code files:
+empty but for side-room-22's two lines (`src/zscript.zs`: `side22test.zs`; `src/mapinfo.txt`: its event handlers). **All of it is in history at
+`f85bbf9`** for the puzzle owed in another map: the BROWN staff door and its pictures (`gfx_lodge.py`, `gfx.py`),
+`AjarGatePorter`, the knock and stamp sounds, `tools/puzzle19pro.py` (the 47-state model).
+
+**Checks (2026-12-21, on the package packed at `c95c8c9`, main with side-room-22 merged in).**
+- The build: no error; MAP19's measure() 203 lines (987 sectors, 70 walk areas, 426 nodes, 20 frames, 6 far sides,
+  633 crossings), as before the prologue.
+- Smoke MAP19 MODE 1..7: 120, 93, 88, 38, 72, 50, 6 pass lines, none failed, no script error (1 and 2 run again: at
+  load 80 they first ran into the 170 s limit; 5 finished its checks, then ran into it idling). 3 secrets in total.
+- Smoke MAP16 MODE 1..3: 72, 15, 117 pass lines, none failed; the same named checks as main's package (mode 3 runs
+  into its 170 s limit on both, main's stopped three checks earlier).
+- `mapcheck.py map_paper`: 987 sectors, 554 things, 207 monsters, 3 secret sectors, 0 problems. `portalcheck.py` MAP19:
+  as main's without 126, 127 and 222 (line numbers 4 lower).
+- `pkgdiff.py` against main's package: of the maps only MAP19.wad (the lodge's 32 sectors and 163 sides gone); the
+  shared ZScript (`ajar.zs`, `enemies.zs`, `pass.zs`, `map19.zs`, `zscript.zs`), `mapinfo.txt`, `sndinfo.txt`; 19 entries
+  only in main's (`lodge19*.zs`, the lodge's and BROWN's pictures, `ajknock`/`ajstamp`). The classic package identical.
