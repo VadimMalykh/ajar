@@ -498,13 +498,15 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP22 "Day Return"
 
-- **The lobby on its side** (agreed with Vadim 2026-12-21, "yes, go with A"): **built 2026-12-21 in the worktree
-  `side-lobby-22`, not merged when this was written, not played by him** ("MAP22: the lobby on its side, as built",
+- **The lobby on its side** (agreed with Vadim 2026-12-21, "yes, go with A"): **built 2026-12-21, merged 2026-12-22
+  (task `side-lobby-22`), not played by him** ("MAP22: the lobby on its side, as built",
   at the end). Owed: his play of it (the baron on the gallery after the turn, key 1 fetched through A, the ledge,
   T's floor and B; his bones on the gallery in MAP02, MAP10 and MAP30); then the start NOW (below) fitted round it.
   Left as built: B's box reaches the rail (the design had the baron passing south of it). ~~The doorway's far end in
   the copies shows the frame's face, not the square~~ (mended 2026-12-22: the square turned beyond it, ground and
-  sky; "The doorway in T and the copies"). **A**.
+  sky; "The doorway in T and the copies"). Open, small: with `am_showkeys_always` on the key's pair in T shows on the
+  automap; looking up T's doorway the sky is plain blue, not U's clouds. Asked of Vadim, no answer yet: should frames
+  A and B leave a trace in the hotel forty years on (MAP02, MAP10, MAP30)? **A**.
 - **The start: NOW, in the depot's ruin, the door hung in the fitters' trial frame** (decided with Vadim
   2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end; `STORY.md`,
   point 8 and "Two of him on the 14th"). The level starts THEN on the square and nothing says how he came forty
@@ -69928,3 +69930,16 @@ by touch; the way would be the THEN rule's (its flag off while he is not in T), 
 pictures, the doorway in U (the reference), in T from five places, through A, through B into copy B and pit B (two of
 them through a field of view of 15), the automap in T beside the key's pair. **Checks** on a build of the committed code (23a042c7): MAP22 MODE 20 562 of 562, MODE 21 1 of 1 (39 pictures), MODE 1 114 of 114, MODE 18 347 of 347, MODE 22 1 of 1 (15 pictures); portalcheck MAP22 as before plus the new portal 8602 clean; mapcheck map_dayreturn 32 problems as before; tools/pkgdiff.py against the package before: 9890 identical, MAP22's wad and onsidelobbytest.zs differ, 25 AJSM pictures new (SIDE3, MAP02, MAP10, MAP30 identical), the classic package 395 of 395 identical. onside*.py not changed: SIDE3 and SIDE2 not run again.
 **Pictures** (task scratch `door/`, the same name before and after): `before-NN-*.png`, `after-NN-*.png`.
+
+**The last round and the merge (2026-12-22, about 01:15; the session "the lobby on its side").** The session's look
+at both workers' pictures: B over the gallery and A east of the carpet from the doorway; the baron on the gallery
+with the "1" over him; "It carried key 1. The key lies up on the gallery."; the key seen from the floor when he dies
+at the rail, not when at the back wall (the line tells it); the key's pair on the ledge's face in T; the bones on
+MAP02's gallery from the lobby's floor; T's doorway open to sky. Accepted against the brief: B's box to the rail,
+the baron and the bones at (336, 512). Main (notes only) merged, the turn taken, `wt.sh pack` at a1e7dc0 (266 s with
+the cache). On that package, `+vid_preferbackend 2`: MAP22 MODE 20 562 checks, 0 failed; MODE 1 114, 0; MODE 18 347,
+0; MODE 22 1, 0. `tools/pkgdiff.py` against main's: the classic package 395 of 395 identical; ajar.pk3 9202
+identical, 9 differ (mapinfo.txt, MAP22.wad, MAP02/MAP10/MAP30.wad by one thing each, the bones, map22.zs,
+onsidelobby.zs, onsidelobbytest.zs, side22test.zs), 706 new pictures. Merged after it. **Not played by Vadim.**
+Next, on his word only: his play of MAP22's lobby, of SIDE3, of SIDEE and of room 106's mends; the start NOW (Owed,
+MAP22) fitted round the lobby; Entryway's hall as MAP26's start.
