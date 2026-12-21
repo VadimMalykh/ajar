@@ -1900,9 +1900,18 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   at the hole's south rim facing the door; a niche over the bed's head with a stimpack, out of reach upright, on the
   floor in T. **Played by him on 2026-12-21: "I played lab and all is working well"**. **MAP22's room 106 THEN built
   2026-12-21** ("MAP22: the room on its side, as built", at the end): the lab's lying frame and its way back in
-  the hotel THEN, the niche's thing a soulsphere. **Waits for his word:** his play of MAP22's room; what the thing in
-  the niche is (a soulsphere until he says). Then the lying frame for Doom's rooms in the lab, then Entryway as
-  MAP26's start.
+  the hotel THEN, the niche's thing a soulsphere. **Played by him on 2026-12-21: "It kind of working"**, four points:
+  the thing taken from the bed, the room's door shut upright and open turned, the bath's door not opened in the
+  turned room (the three mends: task `side-106-mends`, "MAP22: room 106 after his play: three mends", at the end),
+  and "this room is too small ... Maybe we make side version of something bigger, for example this one? [the hotel's
+  lobby THEN] and make it part of puzzle somehow?" **The lobby on its side, agreed by him the same day ("yes, go
+  with A")**: the turned lobby is the way up to the gallery, the baron with key 1 on the gallery after the turn; the
+  design, the lab (map SIDE3, task `side-lobby-lab`) and what MAP22 gets after it: "The lobby on its side: the design
+  agreed, and the lab", at the end. Room 106 stays as the introduction.
+  **The lying frame for Doom's rooms, built in the lab 2026-12-21** ("The side lab: the lying frame in Entryway's
+  hall", at the end; SIDEE, `tools/onside_slope.py`): **waits for his play** (`MAP=SIDEE ./run.sh`). Then Entryway's
+  first hall as MAP26's start: the frame there in the **east** pocket (the session's, after the lab: from id's start
+  the west pocket's hole is hidden behind the west pillar, the east one is seen).
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Built 2026-12-20** ("You are the far side: MAP19's prologue, as built", at the end), on his "let's build as you
   picked and I'll see"; played by him 2026-12-21 and found weak as built (MAP19, below: waits for his word). Designed the same day: "You are the far side: the design, as put to Vadim", at the
@@ -69111,3 +69120,11 @@ No way back up from the hall to the ledge (none asked). The ledge drops 48, so t
 **How to play:** in the worktree, once `./build.sh` (or `wt.sh pack`) has made `build/ajar-classic.pk3` there,
 `MAP=SIDEE ./run.sh`: from the corridor's start north onto the ledge, drop into the hall, walk into the hole by the
 stair at the north wall; back by the standing frame in T's wall. **Not played by Vadim.**
+
+**The session's look (2026-12-21; views 0, 1, 12, 15, 16, 24).** The hole, its trim and the pit through it, T's
+standing frame and the span's end agree. Two things for MAP26, not mended in the lab: (1) from id's start on the
+ledge the west pocket's hole is hidden behind the west pillar (view 0 had to be taken from the ledge's east end);
+the east pocket (x 128..192, the armour bonus's) is seen from the start, so MAP26 takes the east one. (2) T's
+slanting walls, sloped planes with a baked picture, are smeared when he stands beside them on T's floor (view 12);
+the lab's step 2, which he played ("all are working"), has the same walls. His to judge in play; if it is to be
+mended, with MAP26's task (a finer baked picture along the slope).
