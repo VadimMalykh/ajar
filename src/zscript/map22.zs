@@ -132,6 +132,8 @@ class AjarKeyBearer : Actor
 		if (!k) return null;
 		k.bearer = m;
 		k.key = key;
+		k.lastAlive = m.pos;                // (killed before the key's first tic: where he stood, not where the blow threw him)
+		k.seenAlive = true;
 		if (key == 2) k.SetStateLabel("Key2");
 		else if (key == 3) k.SetStateLabel("Key3");
 		else if (key == 4) k.SetStateLabel("Key4");

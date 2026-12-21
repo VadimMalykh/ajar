@@ -1035,7 +1035,8 @@ int offGallery, ontoGallery, overAn, under, moved;
 				Check("baronNeverLeftTheGallery30s", b && b.health > 0 && offGallery == 0, offSaid != "" ? offSaid : (b ? Where(b) : "no baron"));
 				Check("noneOfTheLobbyOntoTheGallery30s", ontoGallery == 0, ontoSaid);
 				Check("noneInOrOverAsHole30s", overAn == 0 && under == 0, overSaid .. String.Format(" (under the floor %d)", under));
-				Check("theCompanyWentForHim", far >= 2, String.Format("%d moved", far));
+				// (moved more than 64, or killed: the baron's fireballs set the lobby's company on him at times)
+				Check("theCompanyWentForHim", far + company.Size() - alive >= 2, String.Format("%d moved, %d killed", far, company.Size() - alive));
 				mo.player.cheats |= CF_NOTARGET;
 				for (int i = 0; i < company.Size(); i++) company[i] = KillMe(company[i]);
 				caco = null;
