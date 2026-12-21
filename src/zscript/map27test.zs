@@ -651,6 +651,70 @@ class Map27Test : HingeTest
 		if (still) Check(w, lv.isStill && !lv.doomOut && m == 0 && it == 0 && same == all && all > 60 && cards, String.Format("monsters %d, items %d outside; %d of %d sectors as on the eve; cards hidden %d; put away %d", m, it, same, all, cards, lv.away.Size()));
 		else Check(w, lv.doomOut && m > 20 && it > 20 && same * 4 < all && cards, String.Format("monsters %d, items %d outside; %d of %d sectors as on the eve; cards lie %d", m, it, same, all, cards));
 	}
+	// the fire door 166 at time t (1 AFTER, 2 the eve): shut, its steel leaf on both faces, nobody of Doom's through it
+	bool FireShut(int t)
+	{
+		Vector2 o = (t * SHIFT, 0);
+		string want = t == 1 ? "AJ0B0128" : "AJBO0128";
+		for (int k = 0; k < 2; k++)
+		{
+			Line l = LineNear((k ? -88 : -104, -1120) + o);
+			if (!l || !(l.flags & Line.ML_BLOCKMONSTERS) || (l.flags & Line.ML_MONSTERSCANACTIVATE) || l.special != 12 || !(TexMan.GetName(l.sidedef[0].GetTexture(Side.top)) ~== want)) return false;
+		}
+		return OpenAt((-96, -1120) + o) < 1;
+	}
+	// ... burst: open, no special, no hold, its pieces there (six, the leaning half solid in the way's south), the way by them
+	bool FireBurst(int t)
+	{
+		Vector2 o = (t * SHIFT, 0);
+		for (int k = 0; k < 2; k++)
+		{
+			Line l = LineNear((k ? -88 : -104, -1120) + o);
+			if (!l || (l.flags & Line.ML_BLOCKMONSTERS) || l.special != 0) return false;
+		}
+		int n = 0, blocks = 0;
+		let ti = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(ti.Next()))
+		{
+			if ((a.pos.xy - (-96, -1120) - o).Length() > 200) continue;
+			if (a is "AjarFireWreck" && (a is "AjarFireWreckOld") == (t == 1)) n++;
+			if (a is "AjarFireWreckBlock") blocks++;
+		}
+		return OpenAt((-96, -1120) + o) >= 95 && n == 6 && blocks == 1;
+	}
+	// a monster of the map's put before the door's way (inside) and stepped through it: does it pass?
+	bool MonsterPasses(int t)
+	{
+		let a = Actor.Spawn("DoomImp", (t * SHIFT + -40, -1100, 0));
+		if (!a) return false;
+		a.ClearCounters();
+		a.SetZ(a.floorz);
+		bool ok = true;
+		for (int x = -44; x >= -160 && ok; x -= 4) { ok = a.TryMove((t * SHIFT + x, -1100), 0); a.SetZ(a.floorz); }
+		a.Destroy();
+		return ok;
+	}
+	// the eve's company: living ones in all, in Doom's part, elsewhere in the eve's house
+	int, int, int EveCompany()
+	{
+		int all, inside, away;
+		let ti = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(ti.Next()))
+		{
+			if (!a.bIsMonster || a.health <= 0 || TimeOf(a) != AjarHinge.EVE || lv.IsTenant(a) || a is "AjarGateTenant") continue;
+			all++;
+			if (Map27.MarkOf(level.PointInSector(a.pos.xy - (SHIFT, 0))) == Map27.PART) inside++; else away++;
+		}
+		return all, inside, away;
+	}
+	void CompanyCheck(string w)
+	{
+		int all, inside, away;
+		[all, inside, away] = EveCompany();
+		Check(w, all == 6 && inside == 6 && away == 0, String.Format("%d living, %d in Doom's part, %d outside", all, inside, away));
+	}
 	string Door166() { return String.Format("AFTER %.0f, the eve %.0f", OpenAt(A(-96, -1120)), OpenAt(E(-96, -1120))); }
 	void TheWay(Actor mo)
 	{
@@ -675,6 +739,13 @@ class Map27Test : HingeTest
 		if (At()) { PoseAt(mo, TEN_A, 40); PressUse(mo); }
 		if (At()) Check("m2TenHungAfter", ten.frame == F(TEN_A) && LinkedTo(TEN_A, TEN_E), SaidNow());
 		Walk(mo, "tenToTheEve", TEN_A, TEN_E, 30);
+		// on foot by the Institute's fire door 166 (real USE) into the sealed part, past its company, to S
+		if (At()) { Check("eveFireDoorShut", FireShut(2), Door166()); CompanyCheck("eveCompanyInside"); PoseT(mo, 2, -300, -1120, 0); }
+		Go("eveToTheFireDoor", "-160,-1120", 2, 60, -160, -1120);
+		if (At()) { PoseT(mo, 2, -160, -1120, 0); PressUse(mo); }
+		if (Seg(60) && tt == 59) Check("eveFireDoorOpensByUse", OpenAt(E(-96, -1120)) >= 56 && !lv.doomOut, Door166());
+		Go("eveByTheFireDoorToS", "-40,-1120;200,-1120;300,-860;480,-720;640,-720", 2, 200, 640, -720);
+		if (Seg(150) && tt == 149) Check("eveFireDoorShutsItself", FireShut(2), Door166());
 		// the eve: by the left leaf in S into the gatehouse, the ledges to platform 31: 3, the right leaf
 		Walk(mo, "eveSIntoTheGatehouse", Map27.S_E, EX + 8, 30);
 		GoK("eveLedgesOut1", GateToCorridor(8) .. ";" .. Ledge(), 2, 1100, -2944, 448);
@@ -691,7 +762,7 @@ class Map27Test : HingeTest
 		if (Seg(3) && tt == 2)
 		{
 			Check("m4RightLeafInTheRow", door[10].frame == F(ROW_E + 2) && !h.carried && LinkedTo(ROW_E + 2, EX + 10), SaidNow());
-			Check("doomIsOut", lv.doomOut && lv.outFrame == ROW_E + 2 && lv.brokenOpen == 2 && OpenAt(A(-96, -1120)) >= 95 && OpenAt(E(-96, -1120)) >= 95, "door 166: " .. Door166());
+			Check("doomIsOut", lv.doomOut && lv.outFrame == ROW_E + 2 && lv.brokenOpen == 2 && lv.companyFreed == 6 && OpenAt(A(-96, -1120)) >= 95 && OpenAt(E(-96, -1120)) >= 95 && FireBurst(1) && FireBurst(2), "door 166: " .. Door166());
 			StillChecks("houseDoomsAgain", false);
 			Check("companyBehindTheLeavesAfter", hg.afterCompanyMade >= 4 && !hg.afterCompanyLoose, String.Format("%d", hg.afterCompanyMade));
 			AjarDoor o = F(ROW_A + 2).door;
@@ -705,6 +776,9 @@ class Map27Test : HingeTest
 		if (At()) Check("m5TakeYellow", h.carried == door[3], SaidNow());
 		GoK("eveLedgesBack2", LedgeBack() .. ";" .. CorridorToGate(8), 2, 1100, -860, GateFrontY(8));
 		Walk(mo, "eveGatehouseOutByS2", EX + 8, Map27.S_E, 30);
+		// on foot out by the burst door on the eve
+		if (At()) PoseT(mo, 2, 200, -1120, 180);
+		Go("eveOutByTheBurstDoor", "-40,-1110;-160,-1110;-300,-1120", 2, 120, -300, -1120);
 		// (YELLOW in hand: S refuses it, before its leaf is taken)
 		if (At()) { h.said = ""; UseAt(mo, Map27.S_E, 32); }
 		if (At()) Check("sRefusesYellow", h.carried == door[3] && door[8].frame == F(Map27.S_E), SaidNow());
@@ -801,7 +875,9 @@ class Map27Test : HingeTest
 		{
 			StillChecks("houseStillAtTheStart", true);
 			Check("startInTheMuseumsWay", (mo.pos.xy - A(320, -1168)).Length() < 1, Where(mo));
-			Check("door166HoldsDoom", OpenAt(A(-96, -1120)) < 1 && (LineNear(A(-88, -1120)).flags & Line.ML_BLOCKMONSTERS) && (LineNear(A(-104, -1120)).flags & Line.ML_BLOCKMONSTERS), Door166());
+			Check("door166HoldsDoom", FireShut(1), Door166());
+			Check("eveFireDoorShut", FireShut(2), Door166());
+			CompanyCheck("eveCompanyInside");
 			// (the far face: the night room's door shut as that side's Doom door, its stub a slave of doorway 1's door sector,
 			// hinge.zs Slave; until 2026-12-08 a still mid texture, Walled)
 			Check("afterDoorway1Moved", hg.afterState[1] == AjarHinge.S_MOVED && hg.afterOwner[1] == 4 && Opening(DoorSec(AF + 1)) < 1 && L(AF + 1).special == 12 && L(AX + 4).special == 12
@@ -920,6 +996,22 @@ class Map27Test : HingeTest
 		if (At()) { mo.GiveInventory("BlueCard", 1); PoseT(mo, 1, -1548, -864, 0); PressUse(mo); }
 		if (Seg(40) && tt == 39) { Check("afterDoor148BoardedUp", OpenAt(A(-1504, -864)) < 1, String.Format("open %.0f", OpenAt(A(-1504, -864)))); mo.TakeInventory("BlueCard", 99); }
 		WallAt(mo, "afterDoor148ShutFromXB", 1, -1512, -800, -1512, -928);
+		// the fire door holds Doom at both times while he has it open, and shuts itself
+		for (int t = 1; t <= 2; t++)
+		{
+			string w = t == 1 ? "after" : "eve";
+			if (At()) { PoseT(mo, t, -160, -1120, 0); PressUse(mo); }
+			if (Seg(50) && tt == 49) Check(w .. "OpenFireDoorHoldsMonsters", OpenAt((t * SHIFT - 96, -1120)) >= 90 && !MonsterPasses(t), Door166());
+			if (Seg(200) && tt == 199) Check(w .. "FireDoorShutsItself", FireShut(t), Door166());
+		}
+		// the first leaf hung on the eve outside S: burst at both times, the company free
+		if (At()) { CompanyCheck("eveCompanyInsideStill"); PoseT(mo, 2, 1500, 128, 0); HangIn(door[10], ROW_E + 2, mo); h.carried = null; }
+		if (Seg(5) && tt == 4) Check("burstAtBothTimes", lv.doomOut && lv.companyFreed == 6 && FireBurst(1) && FireBurst(2), Door166());
+		if (At()) Check("monstersPassTheBurstDoor", MonsterPasses(1) && MonsterPasses(2), Door166());
+		// the leaf taken down again: nothing is mended
+		if (At()) UseLeaf(mo, door[10]);
+		if (Seg(40) && tt == 39) { Check("leafTakenBack", h.carried == door[10] && !door[10].frame && !F(ROW_E + 2).door, SaidNow()); Check("burstStaysWithTheLeafBack", lv.doomOut && FireBurst(1) && FireBurst(2), Door166()); StillChecks("doomStaysWithTheLeafBack", false); Info(String.Format("the burst's window for a save and a load: tic %d", tic)); }
+		if (Seg(300) && tt == 299) { Check("burstHoldsLater", lv.doomOut && FireBurst(1) && FireBurst(2) && MonsterPasses(1) && MonsterPasses(2), Door166()); StillChecks("doomStaysLater", false); }
 	}
 
 	// === MODE=3: the rules =========================================================================================
@@ -1227,9 +1319,9 @@ class Map27Test : HingeTest
 		Arch("closet89", 1216, 272, 1216, 376);
 		Arch("closet94", 1440, 432, 1440, 328);
 		Arch("door108", -608, -136, -608, -240);
-		Arch("pod111", -608, 368, -608, 256);
+		Arch("pod111", -608, 368, -608, 290);       // (into the mouth: the finds stand behind it)
 		Arch("pod112", -228, 765, -181, 666);
-		Arch("pod114", -608, 528, -604, 640);
+		Arch("pod114", -608, 528, -608, 604);
 		Arch("pod116", -971, 517, -1031, 609);
 		Arch("door138", -1184, 2096, -1184, 1992);
 		Arch("door140", -1504, 1960, -1504, 2072);
@@ -2109,12 +2201,13 @@ class Map27Test : HingeTest
 	void LoopViews27(Actor mo)
 	{
 		V(mo, 0, A(320, -1168), 0, "the start AFTER");
-		V(mo, 1, E(320, -1168), 0, "the same spot on the eve (Vadim's picture 6)");
-		V(mo, 2, A(1500, -1250), -4, "AFTER: the frame S, the left leaf's old self");
-		V(mo, 3, E(1500, -1250), -4, "the eve: the frame S, the left leaf");
-		V(mo, 4, E(1130, -1184), -3, "the eve: the museum's way toward the frame S, the finds");
-		V(mo, 5, E(1300, -1184), 175, "the eve: the finds, looking back");
-		V(mo, 6, E(1690, -1290), 268, "the eve: beside the frame S, the photograph of the site, the lamp", -2);
+		V(mo, 1, E(-330, -1120), 0, "the eve: the fire door 166 shut, from the octagon");
+		V(mo, 2, A(640, -930), 90, "AFTER: the frame S, the left leaf's old self");
+		if (Before(3)) KillNear(mo, E(640, -900), 200);
+		V(mo, 3, E(640, -930), 90, "the eve: the frame S, the left leaf");
+		V(mo, 4, E(-430, 330), 152, "the eve: the round hall from Vadim's picture 2's spot, the finds in its pods", 0);
+		V(mo, 5, E(-608, 420), 270, "the eve: pod 110, the finds' table", 0);
+		V(mo, 6, E(-608, 20), 90, "the eve: the round hall as entered, the switch's slab and the photographs on pod 110's outer wall", 0);
 		HouseViews(mo, 7, "BEFORE THE BREAK: ");
 		if (Before(8)) StillChecks("houseStill", true);
 		if (Before(14)) { PoseT(mo, 2, 1500, 128, 0); HangIn(door[10], ROW_E + 2, mo); h.carried = null; }
@@ -2129,8 +2222,14 @@ class Map27Test : HingeTest
 		V(mo, 23, A(200, -1120), 180, "AFTER: door 166 burst, from the hall 58");
 		V(mo, 24, A(1640, -260), 38, "AFTER: the old leaf in the row, from the dark hall's south");
 		V(mo, 25, A(1800, 60), -28, "AFTER: the old leaf in the row close");
-		V(mo, 26, E(800, -1184), 0, "the eve: the hall 58 from its middle");
-		if (tic == 20 + 70 * 26 + 60) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
+		V(mo, 26, E(800, -1184), 0, "the eve: the hall 58 from its middle, after the break");
+		V(mo, 27, E(0, -1225), 128, "the eve: the burst fire door from the hall 58 (Vadim's picture of 2026-12-22)");
+		V(mo, 28, E(1480, -1280), 0, "the eve: room 70, the four columns, from Vadim's picture 4's spot");
+		V(mo, 29, E(-608, 480), 90, "the eve: pod 113 close");
+		V(mo, 30, E(-300, 640), 0, "the eve: pod 98 close");
+		V(mo, 31, E(-900, 640), 180, "the eve: pod 115 close");
+		V(mo, 32, E(20, -1110), 42, "the eve: the frame S as he comes in by the fire door");
+		if (tic == 20 + 70 * 32 + 60) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
 	}
 	// === MODE=27: the ten-year door's second look ====================================================================
 	void TenViews27(Actor mo)
