@@ -36,9 +36,9 @@ import sys
 import puzzle27v2 as V
 
 
-VARIANT = "LOOPE" # the gate as a loop, the rough version (2026-12-21, v2's reading 20; PLAN.md "MAP27: the gate as a loop,
+VARIANT = "LOOPT" # (LOOPE with the ten-year door in TF only) the gate as a loop, the rough version (2026-12-21, v2's reading 20; PLAN.md "MAP27: the gate as a loop,
                   # the rough version"): `python3 tools/puzzle27.py way LOOP` (loses 80 states), `LOOPR`, `BSR` the others
-for _v in ("LOOP", "LOOPR", "LOOPS", "BSR"):
+for _v in ("LOOP", "LOOPR", "LOOPS", "LOOPE", "BSR"):
     if __name__ == "__main__" and _v in sys.argv:
         VARIANT = _v
 # VARIANT = "BSR" # the level as built since 2026-12-16: BS (stages (b) and (c), with the study: B, v2's readings 1 to
@@ -51,7 +51,7 @@ for _v in ("LOOP", "LOOPR", "LOOPS", "BSR"):
 def configure(no_kill=False):
     V.configure(SECRET_ROOM=None, TY_IN_SB=False, OWN_AT=None, OWN_FRAME=False, OWN_ANY=False, GATE_NARROW=False)
     V.configure(FOUND_GATE=False, ROW_BOUND=False, BURST_KEEP=False, BLUE_AT=V.HL, FL0=None, ROW_LEAVES_ONLY=False,
-                LEAF_NO_OLD=False, LEAF_STAND=False)
+                LEAF_NO_OLD=False, LEAF_STAND=False, TY_TF_ONLY=False)
     V.configure(VARIANT=VARIANT, **V.VARIANTS[VARIANT])
     V.configure(NO_KILL=no_kill)
     V.EVE_PART.clear()
@@ -90,6 +90,7 @@ def check(way=False, no_kill=False):
              f"puzzle27: journeys: way out {fe['journeys'] if fe else '-'} (fewest {j1[0] if j1 else '-'} with "
              f"{j1[1] if j1 else '-'} moves), secret {fs['journeys'] if fs else '-'} (fewest {j2[0] if j2 else '-'} with "
              f"{j2[1] - 1 if j2 else '-'}+lever)",
+             f"puzzle27: wayOutWithoutTheGate={sum(1 for i in ends if states[i][7] == V.TN_GH)}",
              f"puzzle27: lostFromTheWayOut={len(lost1)}",
              f"puzzle27: lostFromTheSecret={len(lost2)}",
              f"puzzle27: shutIn={len(shut)}",
@@ -134,7 +135,10 @@ def check(way=False, no_kill=False):
 # Stages (b) and (c) (2026-12-07; the gate's three leaves, the row, the gatehouse, the tenant, the found door behind the
 # burst wall): v2's search, the walks folded; with kills and without; the secret way 14 door moves and the lever. With
 # the secret night room (2026-12-16): its own door taken and hung in its brass frame, 16 and the lever.
-WANT = ("puzzle27: states=", "puzzle27: wayOut=yes moves=10", "puzzle27: secretWayOut=yes moves=16+lever",
+# The gate as a loop, the rough version (2026-12-21, VARIANT LOOPT): the way out 14 door moves (2 journeys), never without
+# the gate whole (the tenant come: the blue card in the burst pocket); the secret way 16 and the lever (4 journeys).
+WANT = ("puzzle27: states=", "puzzle27: wayOut=yes moves=14", "puzzle27: secretWayOut=yes moves=16+lever",
+        "puzzle27: wayOutWithoutTheGate=0", "puzzle27: noKills: wayOutWithoutTheGate=0",
         "puzzle27: lostFromTheWayOut=0", "puzzle27: lostFromTheSecret=0", "puzzle27: shutIn=0",
         "puzzle27: noWayBackToTheEve=0", "puzzle27: ok=1",
         "puzzle27: noKills: states=", "puzzle27: noKills: lostFromTheWayOut=0", "puzzle27: noKills: lostFromTheSecret=0",
@@ -228,7 +232,7 @@ _V_DEFAULTS = {k: getattr(V, k) for k in ("H", "FAR_EVE_ONLY", "REVIVE", "TENANT
                                            "GATE_NARROW", "OWN_ANY", "OWN_X", "OWN_T", "OWN_STAND", "OWN_NARROW", "OWN_64",
                                            "OWN_EVE_HANG", "GATE_LETS_OWN", "G_NARROW", "FD_FOUND_WAY", "OWN_STAND_ONLY", "FD_PLACE",
                                            "ROW_LEAVES_ONLY", "OPEN174", "NO_SWAP4", "FLIP_MODE", "FLIP_FIRST", "LEAN",
-                                           "HUNG0", "FOUND_GATE", "ROW_BOUND", "BURST_KEEP", "BLUE_AT", "LEAF_NO_OLD", "LEAF_STAND")}
+                                           "HUNG0", "FOUND_GATE", "ROW_BOUND", "BURST_KEEP", "BLUE_AT", "LEAF_NO_OLD", "LEAF_STAND", "TY_TF_ONLY")}
 
 
 def study_lines(name, way=True):

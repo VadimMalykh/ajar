@@ -258,6 +258,8 @@ LEAF_NO_OLD = False       # reading 20 (the coordinator's word, 2026-12-21): a l
                           # old self AFTER: that frame is empty AFTER (no way through)
 LEAF_STAND = False        # reading 20 (for the coordinator's decision): each leaf's leaning place (W, ST, CP) a stand that
                           # takes a leaf back on the eve (a leaf leant there is picked up again as at the start)
+TY_TF_ONLY = False        # reading 20 (the coordinator's word, 2026-12-21): the ten-year door hangs only in TF, at both
+                          # times; G refuses it (NO_TENYEAR), so no swap of it for the found door there
 BLUE_AT = HL              # reading 20: where the blue card lies AFTER (PK)
 SYMMETRY = True           # reading 12: D1 ~ D2, K1 ~ K2 ~ K3, and the leaves told apart by nothing (the gate: three
                           # leaves in the row)
@@ -716,7 +718,7 @@ def moves1(s):
     if hand == TYH:
         if pl == W and not own_tf:
             out.append((1, "hang the ten-year door in TF", (pl, t, NONE, pos, TY_TF, fd, fl, tn, flags)))
-        if pl == FD_PLACE and fd not in (FD_FOUND, FD_HUNG) and not own_g:
+        if pl == FD_PLACE and fd not in (FD_FOUND, FD_HUNG) and not own_g and not TY_TF_ONLY:
             out.append((1, "hang the ten-year door in G", (pl, t, NONE, pos, TY_G, fd, fl, tn, flags)))
     # the found door
     if hand == NONE and pl == FD_PLACE and ((fd == FD_FOUND and t == AFT) or (fd == FD_HUNG and t == EVE)):
@@ -725,7 +727,7 @@ def moves1(s):
         out.append((1, "hang the found door back in G", (pl, t, NONE, pos, ty, FD_FOUND, fl, tn, flags)))
     if hand == FDH and pl == FD_PLACE and t == EVE and ty != TY_G and not own_g:
         out.append((1, "hang the found door in G", (pl, t, NONE, pos, ty, FD_HUNG, fl, tn, flags)))
-    if pl == FD_PLACE:
+    if pl == FD_PLACE and not TY_TF_ONLY:
         if hand == TYH and fd == FD_FOUND and t == AFT:
             out.append((1, "swap the ten-year door for the found door", (pl, t, FDH, pos, TY_G, FD_HAND, fl, tn, flags)))
         if hand == FDH and ty == TY_G and t == AFT:
@@ -942,6 +944,8 @@ VARIANTS["LOOPR"] = dict(VARIANTS["LOOP"], ROW_BOUND=False, ROW_LEAVES_ONLY=True
 VARIANTS["LOOPE"] = dict(VARIANTS["LOOPR"], LEAF_NO_OLD=True)
 # ... it loses 78 states (39 without kills); for the decision: LOOP (leaves only in the row) and the leaves' stands
 VARIANTS["LOOPS"] = dict(VARIANTS["LOOP"], LEAF_STAND=True)
+# the rough version as built (the coordinator's decision, 2026-12-21): LOOPE, the ten-year door in TF only
+VARIANTS["LOOPT"] = dict(VARIANTS["LOOPE"], TY_TF_ONLY=True)
 
 
 def start():

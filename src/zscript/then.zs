@@ -1764,6 +1764,7 @@ extend class AjarHandler
 	{
 		let w = AjarThen.Find();
 		if (!w || !w.OldDoors() || !Placed(d) || !f) return;
+		if (AjarHinge.Vacant() && AjarHinge.LeafK(AjarHinge.Num(d))) return;     // (MAP27, the gate as a loop: a leaf leaves no old self; the gate AFTER is found hanging: hinge.zs FoundGate)
 		int t = w.TimeOf(f.pos.xy);
 		if (t == AjarThen.T_AFTER || t == AjarThen.T_SIDE) return;             // (no time is later than AFTER; SIDE leaves none)
 		for (int u = AjarThen.T_NOW; u < t; u++)
@@ -1844,6 +1845,7 @@ extend class AjarHandler
 	void OldUnhang(AjarDoor d)
 	{
 		if (!d || !Placed(d)) return;
+		if (AjarHinge.Vacant() && AjarHinge.LeafK(AjarHinge.Num(d))) return;     // (MAP27, the gate as a loop: the found gate AFTER stays)
 		Array<AjarDoor> old;
 		let di = ThinkerIterator.Create("AjarDoor");
 		AjarDoor o;
@@ -1942,6 +1944,7 @@ extend class AjarHandler
 	{
 		let w = AjarThen.Find();
 		if (!w || !w.OldDoors() || !Placed(d) || !f) return null;
+		if (AjarHinge.Vacant() && AjarHinge.RowOf(f.args[0])) return null;     // (MAP27, the gate as a loop: the found gate AFTER blocks nothing on the eve)
 		AjarDoor gone = f.door;
 		int t = w.TimeOf(f.pos.xy);
 		if (t == AjarThen.T_AFTER || t == AjarThen.T_SIDE) return null;

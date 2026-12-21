@@ -204,7 +204,7 @@ class AjarHinge : EventHandler
 		int i = clamp(kind, 0, 2) * 2 + (side == 2 ? 1 : 0);
 		return Vacant() ? vacant[i] : lab[i];
 	}
-	clearscope int Next() { return flipNext ? flipNext : 1; }
+	clearscope int Next() { return flipNext ? flipNext : Vacant() ? 2 : 1; }      // (MAP27 since the gate as a loop, 2026-12-21: hung on the eve from the first tic, onto PINK)
 	clearscope static int NextOf() { let me = AjarHinge(EventHandler.Find("AjarHinge")); return me ? me.Next() : 1; }
 	// AjarHandler.Hang, before it asks where the door opens (FarAt): the Flip turns to its next side
 	static void FlipHang(AjarDoor d)
@@ -331,6 +331,8 @@ class AjarHinge : EventHandler
 	static void ShowDoor(AjarDoor d)
 	{
 		int n = Num(d);
+		// (MAP27, the gate as a loop: the gate found hanging AFTER, rusted, is drawn: FoundGate)
+		if (d.frame && RowOf(d.frame.args[0]) && Vacant() && d.IsOld() && LeafK(n)) { ShowLeaf(d); d.A_SetTranslation('AjarRust27'); return; }
 		if (d.frame && RowOf(d.frame.args[0])) { RowLeaf(d); return; }      // (the gate lab: no leaf drawn in the row)
 		if (n == FLIP) { ShowFlip(d); return; }       // (the flip lab)
 		if (LeafK(n)) { ShowLeaf(d); return; }        // (the gate lab)
@@ -387,6 +389,13 @@ class AjarHinge : EventHandler
 			h.Say("A found door goes where it was found.\nIt will not hang in this frame.");
 			return true;
 		}
+		// MAP27, the gate as a loop (2026-12-21): the row's frames take the gate's leaves and no other door, at both times
+		if (Vacant() && RowOf(f.args[0]) && !LeafK(Num(h.carried)))
+		{
+			me.rowRefuseSays++;
+			h.Say(String.Format("This frame is the gate's.\nThe %s door will not hang in it.", h.carried.Label()));
+			return true;
+		}
 		Line fl = h.FindLine(f.args[0]);
 		if (!fl) return false;
 		int fw = int(fl.delta.Length() + 0.5), dw = me.DoorWide(h.carried);
@@ -395,7 +404,7 @@ class AjarHinge : EventHandler
 		h.Say(String.Format("The %s door is %d wide, and this frame %d.\nIt will not hang in it.", h.carried.Label(), dw, fw));
 		return true;
 	}
-	int widthSays;
+	int widthSays, rowRefuseSays;
 	static bool IsFound(AjarDoor d) { return d && d.args[1] == FOUND_COLOUR && !d.IsOld(); }
 	int DoorWide(AjarDoor d)
 	{
@@ -1239,9 +1248,11 @@ class AjarHinge : EventHandler
 			while (d = AjarDoor(di.Next())) if (LeafK(Num(d))) hasGate = true;
 			if (!hasGate) return;
 			MakePosts();
+			if (Vacant()) { FoundGate(); AfterCompany(); }
 		}
 		if (!hasGate) return;
 		LongTick();
+		if (Vacant()) { FoundGateTick(); EveCompanyTick(); }
 		GatePosts();
 		RowBlock();
 		TenantTick();
@@ -1262,6 +1273,7 @@ class AjarHinge : EventHandler
 	}
 	void VacantTick()
 	{
+		if (Vacant()) { vacantAt = 0; return; }      // (the gate as a loop, 2026-12-21: the wall stays down; nothing to say)
 		if (!vacantAt || level.maptime < vacantAt) return;
 		vacantAt = 0;
 		if ((tenant && tenant.health > 0) || !h) { vacantDropped++; return; }     // (another lives already: untrue)
@@ -1369,7 +1381,8 @@ class AjarHinge : EventHandler
 		while (a = Actor(ti.Next())) if (a.health > 0) alive++;
 		tenantMaxAlive = max(tenantMaxAlive, alive);
 		bool lives = tenant && tenant.health > 0;
-		if (!whole && !lives) gateSpent = false;      // a break counts only while no tenant lives (tools/puzzle27v2.py: "waiting")
+		if (!whole && !lives && !burstKept) gateSpent = false;      // (MAP27 since the gate as a loop: one tenant, ever)
+		      // a break counts only while no tenant lives (tools/puzzle27v2.py: "waiting")
 		if (whole && !gateSpent && !lives && SpawnTenant()) { gateSpent = true; lives = true; }
 		if (!lives)
 		{
@@ -1459,6 +1472,7 @@ class AjarHinge : EventHandler
 			Line l = RowLine(2, EVE);
 			Vector2 n = Front(l);
 			double dist = (c - Mid(l)) dot n;
+			if (Vacant() && !burstKept) BurstNow();      // (the gate as a loop: the wall bursts at both times, for good)
 			if (gatePhase == G_COMING) { tenantFirstIn = level.maptime; if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the tenant is through at t=%d (%d tics)", level.maptime, level.maptime - tenantAt); }
 			if (gatePhase == G_COMING || gatePhase == G_ENTERING)
 			{
@@ -1478,7 +1492,7 @@ class AjarHinge : EventHandler
 				tenant.target = pm && pm.health > 0 ? pm : null;
 				if (gateLure) gateLure.Destroy();
 				if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the tenant is wholly in at t=%d (%d tics after it came)", level.maptime, level.maptime - tenantAt);
-				if (Vacant() && h && settledFor != tenantsMade)      // (MAP27: once for each tenant, wherever he is)
+				if (Vacant() && h && settledFor != tenantsMade && !burstKept)      // (MAP27: once for each tenant, wherever he is)
 				{
 					settledFor = tenantsMade;
 					SayLong(SETTLED);
@@ -1581,6 +1595,7 @@ class AjarHinge : EventHandler
 	{
 		MouthLightTick();
 		bool burst = tenant && tenant.health > 0 && InHall(tenant.pos.xy, EVE);
+		if (Vacant()) { burst = burstKept; EveHole(); }      // (the gate as a loop: burst for good once the tenant came in)
 		if (burst == holeBurst) return;
 		if (!burst && PlayerBehindWall())
 		{
@@ -1656,6 +1671,145 @@ class AjarHinge : EventHandler
 		}
 		if (Vacant()) PocketLit(s, burst);
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the wall AFTER %s at t=%d", burst ? "burst" : "whole", level.maptime);
+	}
+
+
+	// --- MAP27: the gate as a loop (2026-12-21, the rough version; PLAN.md "MAP27: the gate as a loop, the rough
+	// version"; tools/puzzle27v2.py reading 20, VARIANT LOOPT) ------------------------------------------------------
+	// AFTER the gate hangs whole from the first tic, rusted (FoundGate): old selves of the eve's three leaves in the row's
+	// frames AFTER, open onto their far sides AFTER; nothing done on the eve makes or changes an old self of a leaf (then.zs
+	// OldHang, OldUnhang, OldBlocker pass the leaves by), so a leaf hung on the eve outside the row leaves its frame empty
+	// AFTER. The first time he is in the hall AFTER the game says FOUND_SAYS once, and Doom's own in the gatehouse AFTER
+	// (AfterCompany) come out at him. On the eve the tenant's coming into the hall bursts the wall for good at both times
+	// (BurstNow: a quake and a blast; the eve's hole EVE_HOLE_TAG opened, EveHole; AFTER's as HoleTick lays it), the
+	// eve's hall goes darker, and a company of four follows (EveCompanyTick).
+	const EVE_HOLE_TAG = 956;      // (tools/map_vacant.py EVE_HOLE_TAG)
+	const EVE_MOUTH_H = 128;
+	const FOUND_SAYS = "This door was found hanging.\nNobody has hung it yet.";
+	bool burstKept, foundSaid, eveHoleOpen;
+	int burstAt, companyMade, foundSays, foundGateMade, afterCompanyMade, afterCompanyLet, hallDarkened;
+	Array<Actor> afterCompany;
+
+	void FoundGate()
+	{
+		for (int k = 1; k <= 3; k++)
+		{
+			let g = h.FindFrame(ROW0 + k - 1 + THEN_ID * AFTER);
+			if (!g || g.door) continue;
+			AjarDoor leaf = null;
+			let di = ThinkerIterator.Create("AjarDoor");
+			AjarDoor d;
+			while (d = AjarDoor(di.Next())) if (!d.IsOld() && d.args[1] == HINGE && Num(d) == LEAF0 + k - 1) leaf = d;
+			if (!leaf) continue;
+			let o = AjarDoor(Actor.Spawn("AjarDoor", g.pos));
+			if (!o) continue;
+			o.args[1] = AjarDoor.OLD;
+			o.oldOf = leaf;
+			o.oldColour = leaf.Colour();
+			o.oldYears = 50;
+			int far = h.FarCopy(leaf, AFTER);
+			o.oldShut = !far;
+			o.args[0] = far;
+			h.Hang(o, g);
+			foundGateMade++;
+			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: found hanging AFTER: leaf %d in %d, open onto %d", k, g.args[0], far);
+		}
+	}
+	// Doom's own in the gatehouse AFTER, from the first tic: two imps and a demon at skills 1 to 3, one of each more at 4
+	// and 5; let loose at him the first time he is in the hall AFTER (FoundGateTick)
+	void AfterCompany()
+	{
+		static const string kind[] = { "DoomImp", "Demon", "DoomImp", "DoomImp", "Demon" };
+		static const double along[] = { 0, 0, 0, 96, 96 };
+		static const int at[] = { 1, 2, 3, 1, 3 };
+		int n = G_SkillPropertyInt(SKILLP_ACSReturn) >= 3 ? 5 : 3;
+		for (int i = 0; i < n; i++)
+		{
+			Line m = FarLine(at[i], AFTER);
+			if (!m) continue;
+			Vector2 nv = Front(m), p = Mid(m) + nv * (120 + along[i]);
+			let a = Actor.Spawn(kind[i], (p, level.PointInSector(p).floorplane.ZAtPoint(p)));
+			if (!a) continue;
+			a.angle = VectorAngle(-nv.x, -nv.y);
+			a.bNoBlockMonst = true;          // (the far sides' recesses block The Chasm's tenants: these come through)
+			afterCompany.Push(a);
+			afterCompanyMade++;
+		}
+	}
+	void FoundGateTick()
+	{
+		let mo = players[consoleplayer].mo;
+		if (!foundSaid && mo && InHall(mo.pos.xy, AFTER))
+		{
+			foundSaid = true;
+			SayLong(FOUND_SAYS);
+			foundSays++;
+			for (int i = 0; i < afterCompany.Size(); i++)
+			{
+				Actor a = afterCompany[i];
+				if (!a || a.health <= 0) continue;
+				if (!(mo.player.cheats & CF_NOTARGET)) { a.target = mo; a.SetState(a.SeeState); }
+				afterCompanyLet++;
+			}
+			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: in the hall AFTER at t=%d: found hanging said, %d of Doom's let loose", level.maptime, afterCompanyLet);
+		}
+	}
+	// the tenant is in the hall: the wall bursts at both times, for good
+	void BurstNow()
+	{
+		burstKept = true;
+		burstAt = level.maptime;
+		let mo = players[consoleplayer].mo;
+		if (mo) mo.A_Quake(6, 35, 0, 8192, "");
+		S_StartSound("world/barrelx", CHAN_AUTO, 0, 1.0, ATTN_NONE);
+		// the eve's hall goes darker
+		for (int i = 0; i < level.sectors.Size(); i++)
+		{
+			Sector s = level.sectors[i];
+			if (!InHall(s.centerspot, EVE)) continue;
+			s.SetLightLevel(max(72, s.lightlevel - 72));
+			hallDarkened++;
+		}
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the wall bursts for good at t=%d (the eve's hall darker: %d sectors)", level.maptime, hallDarkened);
+	}
+	void EveHole()
+	{
+		if (!burstKept || eveHoleOpen) return;
+		let it = level.CreateSectorTagIterator(EVE_HOLE_TAG);
+		int i = it.Next();
+		if (i < 0) return;
+		Sector s = level.sectors[i];
+		double fz = s.floorplane.ZAtPoint(s.centerspot), want = fz + EVE_MOUTH_H;
+		s.MoveCeiling(4096, s.ceilingplane.PointToDist(s.centerspot, want), -1, 1, false);
+		if (abs(s.ceilingplane.ZAtPoint(s.centerspot) - want) > 0.01) return;
+		eveHoleOpen = true;
+		static const double dx[] = { -18, -26, 40, 52, 30, -52, -78, -64 };
+		static const double dy[] = { 18, -26, 28, -30, 0, 44, -14, -56 };
+		for (int k = 0; k < 8; k++)
+		{
+			Vector2 p = s.centerspot + (dx[k], dy[k]);
+			let rb = Actor.Spawn("AjarGateRubble", (p, level.PointInSector(p).floorplane.ZAtPoint(p)));
+			if (rb) { rb.frame = k % 2; rb.angle = 180; }
+		}
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the eve's wall burst at t=%d", level.maptime);
+	}
+	// after the tenant, two imps and two demons through the gate into the eve's hall, one every 25 tics from a second on
+	void EveCompanyTick()
+	{
+		if (!burstKept || companyMade >= 4 || level.maptime < burstAt + 35 + 25 * companyMade) return;
+		static const string kind[] = { "DoomImp", "Demon", "DoomImp", "Demon" };
+		static const int at[] = { 1, 3, 3, 1 };
+		Line l = RowLine(at[companyMade], EVE);
+		if (!l) { companyMade = 4; return; }
+		Vector2 n = Front(l), p = Mid(l) + n * (56 + 48 * (companyMade / 2));
+		let a = Actor.Spawn(kind[companyMade], (p, level.PointInSector(p).floorplane.ZAtPoint(p)));
+		companyMade++;
+		if (!a) return;
+		a.angle = VectorAngle(n.x, n.y);
+		Actor.Spawn("TeleportFog", (p, a.pos.z));
+		let mo = players[consoleplayer].mo;
+		if (mo && mo.health > 0 && !(mo.player.cheats & CF_NOTARGET)) { a.target = mo; a.SetState(a.SeeState); }
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the company %d (%s) through the gate at t=%d at (%.0f,%.0f)", companyMade, a.GetClassName(), level.maptime, p.x, p.y);
 	}
 
 }

@@ -129,8 +129,9 @@ NIGHT_FAR = FAR0 + NIGHT_DOOR    # 304: its far side, 324 AFTER, 344 on the eve
 HUNG0 = 1                        # the doorway the night room's door hangs in on the eve as the level begins
 # Where the doors lean on the eve as the level begins (MAP10's own coordinates, facing; the sector each must stand in);
 # door 3 in The Chasm (CHASM_LEAN). The far side each is placed with: LEAN_FAR
-LEAN = {FLIP: (-1344, -880, 180, 144),  # the Flip: XA's room 144, facing west: seen from door 148's arch (x -1512..-1496)
-        8: (-32, -696, 0, 55),          # the gate's left leaf: in the study (the console room 55, behind id's door 69),
+# (the gate as a loop, 2026-12-21: the Flip no longer leans in XA's room 144: it hangs on the eve from the first tic in the
+# brass frame's twin, PINK, onto the hall: night_room(), FLIP_HUNG0)
+LEAN = {8: (-32, -696, 0, 55),          # the gate's left leaf: in the study (the console room 55, behind id's door 69),
                                         # against its west wall, facing east, the way in (eve27.study27: Doom's things
                                         # round it; PLAN.md, "MAP27: the study, Doom's own things"); the cave is bare
         9: (1183, 1600, 180, 0)}        # the gate's middle leaf: the store, where its two aisles cross (x 1087..1280,
@@ -261,6 +262,10 @@ HOLE_LINE = 827
 HOLE = (1984, -528, 2016, -400)  # AFTER the hole (hinge.zs HOLE_TAG: shut, its ceiling on its floor, until burst; 112
                                  # high when burst); on the eve the alcove's mouth, 128 high, always open
 HOLE_TAG = 952                   # (hinge.zs HOLE_TAG)
+EVE_HOLE_TAG = 956               # the gate as a loop (2026-12-21): the eve's hole, shut too until the tenant comes into the
+                                 # hall, then burst for good at both times (hinge.zs EVE_HOLE_TAG, HoleTick)
+BLUE_CARD_AT = (2128, -464)      # the gate as a loop: id's blue card AFTER lies in the pocket (v2's reading 20, BLUE_AT)
+FLIP_HUNG0 = True                # the gate as a loop: the Flip hangs in the brass frame's twin on the eve from the first tic
 EVE_MOUTH_H = 128                # the eve's alcove mouth's height (the hole's sector on the eve): AFTER the bricked-up mouth
                                  # on the hall's face while whole is as high (tools/gfx_hinge.py BRICK27["mouth"])
 MOUTH_ID = 952                   # AFTER: the hole's face toward the hall, its line id (hinge.zs MOUTH_ID: USE there while
@@ -497,7 +502,11 @@ def burst_wall(p, eve):
         p.sides[q["sidefront"]]["texturetop"] = gfx_hinge.BRICK27["name"]
         q.update(id=MOUTH_ID, special=130, arg0=MOUTH_ID, playeruse=True, repeatspecial=True)
         p.notes.append(f"line {pieces[1]}: the hole's face AFTER bricked up ({gfx_hinge.BRICK27['name']}), line id {MOUTH_ID}")
-    SEAM_NODE[(p.number, pieces[1])] = "PK" if eve else None      # (AFTER shut: the parts check takes it as a wall)
+    if eve:
+        # the gate as a loop: the eve's mouth shut until the tenant comes (its upper the hall's own wall down to the floor)
+        p.sides[q["sidefront"]]["texturetop"] = HALL_LOOK[BEFORE]["wall"]
+        q["dontpegtop"] = True
+    SEAM_NODE[(p.number, pieces[1])] = None      # (shut at both times until burst: the parts check takes it as a wall)
     p.notes.append(f"line {HOLE_LINE}: the burst wall's hole, line {pieces[1]} (y {HOLE[1]}..{HOLE[3]})")
 
 
@@ -789,6 +798,11 @@ def night_room(m, t, look=None):
                 c.line((xx, lo), (xx, hi), id=HOME_MOUTH)
             for cx, cy in ((32, 48), (32, 208), (288, 48), (288, 208)):
                 c.thing(x + cx, y + cy, 35)          # candelabra
+    # the gate as a loop (2026-12-21): the Flip hung on the eve from the first tic in the brass frame's twin, PINK, onto the
+    # hall (hinge.zs Next(): its first hang in MAP27 onto PINK); 24 in front of the frame's face, in the night room
+    if FLIP_HUNG0:
+        t.before.thing(x + 320 - 24, (lo + hi) / 2, ajarmap.DOOR_T, angle=180,
+                       args=(FAR0 + FLIP_HALL, HINGE, BRASS + THEN_ID * BEFORE))
     # the brass frame (east end), 128 wide; its twin on the eve a bare doorway with no home
     t.frame((x + 320, lo), (x + 320, hi), (1, 0), BRASS, z, only=both, height=128, stub=STUB_W, fit=True,
             then=dict(trim=BRASS_TRIM, home=NIGHT_FAR + THEN_ID), before=dict(trim=EVE_TRIM))
@@ -849,11 +863,19 @@ def pocket(m, t, secret):
             c.room(POCKET, floor=0, ceil=POCKET_H, light=112, special=secret, **look)
             for x in (HOLE[0], HOLE[2]):        # (whole: its two faces' uppers hang from the ceiling, as the walls beside)
                 c.line((x, HOLE[1]), (x, HOLE[3]), dontpegtop=True)
+            x, y = BLUE_CARD_AT
+            c.thing(x, y, 5)                     # id's blue card, out of its closet in the hall (level())
         else:
-            c.room(HOLE, floor=0, ceil=EVE_MOUTH_H, light=lk["light"], **look)
+            # (the gate as a loop: shut as AFTER's until the tenant comes into the hall: hinge.zs HoleTick opens it to
+            # EVE_MOUTH_H for good)
+            c.room(HOLE, floor=0, ceil=0, light=lk["light"], id=EVE_HOLE_TAG, **look)
             c.room(POCKET, floor=0, ceil=POCKET_H, light=lk["light"], **look)
+            for x in (HOLE[0], HOLE[2]):
+                c.line((x, HOLE[1]), (x, HOLE[3]), dontpegtop=True)
     (a, b) = FOUND_MOUTH
-    t.frame(a, b, (1, 0), FOUND_FRAME, FOUND_FLOOR, only=(THEN, BEFORE), stub=FOUND_STUB)
+    # (the gate as a loop: G takes no ten-year door at either time, as the hinge doorways: NO_TENYEAR)
+    t.frame(a, b, (1, 0), FOUND_FRAME, FOUND_FLOOR, only=(THEN, BEFORE), stub=FOUND_STUB,
+            then=dict(only=NO_TENYEAR), before=dict(only=NO_TENYEAR))
 
 
 def own_map(secret):
@@ -905,6 +927,10 @@ def level(wadf, xl):
         assert pieces[3].sector_at((x + ox, y + oy)) is not None, f"door {n} leans in the void"
         pieces[3].things.append(dict(x=float(x + ox), y=float(y + oy), angle=angle, type=ajarmap.DOOR_T, arg0=FAR0 + n,
                                      arg1=HINGE, **every))
+    # the gate as a loop: id's blue card AFTER is taken out of its closet; it lies in the pocket (pocket())
+    blue = [i for i, th in enumerate(pieces[0].things) if th is not None and th["type"] == 5]
+    assert len(blue) == 1, f"MAP27: id's blue cards AFTER: {blue}"
+    pieces[0].remove_thing(blue[0])
     # the found door: Ajar's RED, hung AFTER in frame 124 from the first tic (24 in front of its face, in the pocket)
     after = pieces[0]
     x, y = FOUND_AT
