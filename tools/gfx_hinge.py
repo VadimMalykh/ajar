@@ -540,10 +540,17 @@ def row_frame_textures(out):
 
 def make_gate(out):
     tex = ["\n// The gate lab (tools/gfx_hinge.py, make_gate): three leaves of id's BIGDOOR5 with Ajar's iron over the three\n"]
-    whole = gate_drawing()
+    import gfx_gate27                                   # MAP27's gate's looks and ages (AJAR_GATE27, AJAR_GATE27_AGE)
+    pick = gfx_gate27.choice()
+    whole = gate_drawing() if pick is None else None
+    if pick is not None:
+        tex.append(gfx_gate27.leaves(out, *pick))
     for k, spr in ((1, "AJGA"), (2, "AJGB"), (3, "AJGC")):
-        out[f"patches/AJGO{k}.png"] = third(whole, k).png()
-        body = f'\tPatch "{GATE_FACE}", 0, 0\n\tPatch "AJGO{k}", 0, 0\n'
+        if pick is None:
+            out[f"patches/AJGO{k}.png"] = third(whole, k).png()
+            body = f'\tPatch "{GATE_FACE}", 0, 0\n\tPatch "AJGO{k}", 0, 0\n'
+        else:
+            body = f'\tPatch "AJGL{k}", 0, 0\n'
         sx, sy = 128 / 64, 128 / 96
         tex.append(f"Sprite {spr}A0, 128, 128\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n\tOffset 64, 128\n{body}}}\n")
         tex.append(f"Graphic AJGH{k}, 128, 128\n{{\n\tXScale {sx:.6f}\n\tYScale {sy:.6f}\n{body}}}\n")
