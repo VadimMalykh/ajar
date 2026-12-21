@@ -69648,3 +69648,83 @@ by the session):
 the eve's house the way on then needs; how the mastermind, the burst wall and the secret stand with it (the
 secret reachable whatever he did); BLUE's rack in The Chasm with it; how the rusted gate AFTER is shown to be the
 source of AFTER's company.
+
+## MAP27: the gate as a loop, the rough version (built 2026-12-21, not merged)
+
+A rough playable version of "the gate as a loop of his own hand" above, on branch `map27-gate`, to be played from
+its worktree (`cd .wt/ajar/map27-gate && MAP=MAP27 ./run.sh`) and judged. Not merged; nothing of it is in main.
+
+**What was built.**
+- AFTER from the first tic the gate hangs whole in the row (127-129): the old selves of the eve's three leaves,
+  rusted (translation `AjarRust27`), open onto the gatehouse, not takeable (hinge.zs `FoundGate`). They depend on
+  nothing done on the eve: a leaf leaves no old self anywhere (then.zs `OldHang`, `OldUnhang`, `OldBlocker` pass
+  MAP27's leaves and row by), so a leaf hung on the eve outside the row leaves its frame empty AFTER.
+- The row takes only the leaves ("This frame is the gate's. / The %s door will not hang in it."); a leaf may hang
+  in any 128 frame on the eve and opens onto the gatehouse there.
+- The ten-year door hangs only in its own frame TF: the found door's frame G refuses it at both times
+  (NO_TENYEAR, as the hinge doorways).
+- The Flip starts hung on the eve in the brass frame's twin (230), PINK, onto the hall; its old self AFTER in 210
+  opens onto the hall (so AFTER doorway 1 and the brass frame both reach the hall from the start).
+- The first time he is in the hall AFTER: "This door was found hanging. / Nobody has hung it yet." once, and
+  Doom's own in the gatehouse AFTER (two imps and a demon at skills 1-3, three imps and two demons at 4-5) are let
+  loose at him (`AfterCompany`, `FoundGateTick`).
+- The pocket is walled on the eve too (sector tag 956) until the tenant comes into the hall; then the wall bursts
+  for good at both times (`BurstNow`: a quake and a blast, the eve's hole opened with rubble, AFTER's as before),
+  the eve's hall goes darker (24 sectors, -72), and two imps and two demons come through the gate into the eve's
+  hall one after another (`EveCompanyTick`). "Only while a tenant lives" is gone; VACANT_SAYS and SETTLED are
+  silent.
+- The blue card AFTER lies in the pocket (2128, -464), not in the hall.
+
+**The model** (tools/puzzle27v2.py, VARIANT LOOPT = LOOPE + TY_TF_ONLY; tools/puzzle27.py builds with it):
+states 49251 / 30539 without kills; way out yes, 14 door moves, 2 journeys; the secret 16 + lever, 4 journeys;
+wayOutWithoutTheGate 0 (no way out with the tenant still waiting: AFTER the night room is reached only from XB,
+which needs the blue card in the pocket, which needs the burst, which needs the gate whole); lostFromTheWayOut 0,
+lostFromTheSecret 0, shutIn 0, noWayBackToTheEve 0, ok=1, with kills and without. The variants on the way: LOOP
+(leaves only in the row) lost 80; LOOPR (leaves anywhere, the row only leaves) ok=1 but a leaf outside the row had an
+old self AFTER; LOOPE (no old self outside the row) lost 78, all with the found door in hand and the ten-year
+door in G; LOOPS (leaf stands) lost 120; LOOPT ok.
+
+**The plain way, move by move** (smoke mode 1 walks it to MAP28, 64 checks):
+1. AFTER: take the ten-year door; 2. hang it in TF; to the eve.
+3. W: take the left leaf (the study). W, doorway 1 (VIOLET) into the night room, the brass twin (the Flip, PINK)
+   into the hall. 4. The left leaf in the row's left frame.
+5. Through it into the gatehouse, the ledges to platform 31: take the right leaf. Back, the gatehouse, the hall,
+   the night room. 6. The right leaf in the brass twin, taking the Flip (AFTER 210 stays empty). The row refuses the
+   Flip.
+7. Through the right leaf into the gatehouse, the ledges: the Flip in the far doorway (GREEN, onto the store).
+8. The store: take the middle leaf. Back through the far doorway, the ledges, the gatehouse, the hall. 9. The
+   middle leaf in the row's middle frame.
+10. Through it, the ledges: take YELLOW. 11. YELLOW in the far doorway, taking the Flip.
+12. The ledges back, the gatehouse, through the right leaf into the night room, doorway 1 into W: the Flip in
+    doorway 1, taking VIOLET (onto PINK, the hall).
+13. W into the hall, the left leaf into the gatehouse, the right leaf into the night room: VIOLET in the brass
+    twin, taking the right leaf (AFTER its old self in 210: the way out).
+14. The night room, 152, XB, XA, through YELLOW's far side into The Chasm, the ledges, the gatehouse, the left leaf
+    into the hall: the right leaf in the row's right frame. The gate is whole; the tenant comes; he leaves the hall
+    by the Flip; the wall bursts; the company comes.
+Then: W, TF to AFTER; doorway 1 (the Flip's old self) into the hall (the line, Doom's own let loose); the pocket,
+the blue card; the found gate into the gatehouse, the ledges, YELLOW's old self into XA; 148 with the card, XB,
+152, the passage, the night room, the brass frame's mouth: MAP28.
+
+**Rough.** No new pictures: the rusted leaves are the leaves' sprite tinted. The eve's hole is a plain sector
+raised to 128 with rubble, no burst animation of its own beyond the quake and the blast. The eve's company spawns
+in front of the row with a teleport fog (they "come through" a walled row). Doom's own AFTER wait in the
+gatehouse until he first stands in the hall AFTER, however he gets there. No "saved AFTER", no BLUE's rack, no
+study photograph. STORY.md is not changed.
+
+**Smoke modes.** Mode 1 (the plain way, rewritten) and mode 2 (the start, changed to the new start) pass; mode 28
+is new (views: the rusted gate AFTER, the burst on the eve, the eve's hall after it, the Flip in the brass twin).
+The other MAP27 modes were not changed; which of them no longer hold is listed below.
+
+Run on the built package (not mended; their scripts walk the version in main):
+- hold: 4 (the eve's house, 69 checks), 8 (11), 14 (17), 15 (3), 25 (36); 13 runs with no checks.
+- fail: 3 (4 of 55: flipTakenDownByScriptNothingChanges, layoutBXAByD3, layoutBIntoXA, layoutBXATo148);
+  5 (2 of 15: monstersAsIdsForTheSkill, chasmTenantsTheSameOnTheEve: Doom's own added at both times);
+  6 (8 of 72: chasmShutAtBothTimes, chasmEveAsAfter, chasmDoorInD3, afterD3OpensOntoTheChasm, ...);
+  7 (the secret way's script, 8 of 108: tenRefusedInFoundTwinWhileFoundHangs, tenSwapsForFoundAfter,
+  tenHangsInEmptyFoundFrame, case3...: it swaps the ten-year door in G, which LOOPT forbids; the model's
+  secret way, 16 + lever, carries the found door through TF instead and is not scripted yet);
+  10 (4 of 18, the music AFTER: musicHouseAfter, musicAfterWalkIn, ...); 11 (4 of 54: warTenantsForTheSkill,
+  warEveCopyPaired, warAfterD3Open, warAfterChasmDoorShotsCross); 19 (no end: the tenant's coming with the
+  player in each place, its SETTLED lines); 20 (no end: settledSaidAsItTurnsFree); 21 (10 of 30: the wall made
+  whole again after a kill: the burst is now for good); 22 (2 of 4: loadKeepsWhole, loadKeepsSecretBrickDeaths).
