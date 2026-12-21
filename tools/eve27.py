@@ -803,7 +803,8 @@ def g9(d):
 
 def m6(d):
     """Room 70's east wall between the pillars (x 1792, y -1280): FOUR COLUMNS. / FOUND ON THE SITE."""
-    d.wall("brassplate", 685, None, z=52)
+    d.wall("brassplate", 686, None, z=80, scale=50)      # (the frame S stands in 685 since 2026-12-21: beside it, over the
+                                                         # north column)
 
 
 # G10: the console room 55 (54, 56, 57, 59, 100, 101) as the control room: the switchboard and the chart recorder
@@ -1077,6 +1078,7 @@ def check(d, doors):
         keep.append((f"door {n}'s lean", (x, y), (x, y)))
     tx, ty, *_r = V.TEN_LEAN
     keep.append(("the ten-year door's lean", (tx, ty), (tx, ty)))
+    keep.append(("the frame S", (1792, -1344), (1792, -1216)))
     keep.append(("the ten-year frame", (-1360, 2048), (-1296, 2048)))
     keep.append(("the row's mouths", (1984, V.ROW_TOP - 384), (1984, V.ROW_TOP)))
     keep.append(("the burst wall's hole", (1984, V.HOLE[1]), (1984, V.HOLE[3])))
@@ -1119,7 +1121,7 @@ def check(d, doors):
                            f"{S['heightceiling'] - S['heightfloor']} to its ceiling")
         for what, a, b in keep:
             g = box_seg(c, t["r"], a, b)
-            if g < CLEAR:
+            if g < CLEAR and not (t["row"] == "M6" and what == "the frame S"):      # (its plate hangs beside it)
                 bad.append(f"{name}: {g:.0f} from {what} (< {CLEAR})")
         if t["kind"] != "solid":
             continue
@@ -1180,7 +1182,7 @@ def study_lean():
     """Where the study's subject leans on the eve (MAP10's x, y, facing, sector): since the gate (stages (b) and (c))
     the gate's left leaf L, map_vacant.LEAN[8], where The Chasm's door (door 5, no more) leaned."""
     import map_vacant as V
-    return V.LEAN[8]
+    return (*V.S_AT, 70)              # (since 2026-12-21 hung in the frame S)
 
 
 def _sput(d, kind, key, x, y, z=0, angle=0, args=(), h=1):

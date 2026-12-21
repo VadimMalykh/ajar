@@ -131,12 +131,25 @@ HUNG0 = 1                        # the doorway the night room's door hangs in on
 # door 3 in The Chasm (CHASM_LEAN). The far side each is placed with: LEAN_FAR
 # (the gate as a loop, 2026-12-21: the Flip no longer leans in XA's room 144: it hangs on the eve from the first tic in the
 # brass frame's twin, PINK, onto the hall: night_room(), FLIP_HUNG0)
-LEAN = {8: (-32, -696, 0, 55),          # the gate's left leaf: in the study (the console room 55, behind id's door 69),
-                                        # against its west wall, facing east, the way in (eve27.study27: Doom's things
-                                        # round it; PLAN.md, "MAP27: the study, Doom's own things"); the cave is bare
-        9: (1183, 1600, 180, 0)}        # the gate's middle leaf: the store, where its two aisles cross (x 1087..1280,
+# (Doom's part follows its door, 2026-12-21: the gate's left leaf no longer leans in the study: it hangs on the eve from
+# the first tic in the frame S, the museum's way's end: S_FRAME, S_CUT)
+LEAN = {9: (1183, 1600, 180, 0)}        # the gate's middle leaf: the store, where its two aisles cross (x 1087..1280,
                                         # y 1537..1662), facing west, down the aisle from the store's west side
-LEAN_FAR = {FLIP: FAR0 + FLIP_STORE, 8: FAR0 + 8, 9: FAR0 + 9}
+LEAN_FAR = {FLIP: FAR0 + FLIP_STORE, 9: FAR0 + 9}
+# Doom's part follows its door (PLAN.md of that name, 2026-12-21; tools/puzzle27v2.py VARIANT OUTANY): the frame S, for
+# the gate's leaves only (hinge.zs Refuses), 128 wide, in the end wall of the room of the four columns (sector 70, line
+# 685: the mouth of id's passage 74, cut away), at both times; the left leaf hangs in it on the eve from the first tic.
+# He starts AFTER in hall 58, looking down it into room 70 (Vadim's picture 6), inside Doom's first part (DOOM_AREA).
+S_FRAME = 106                    # 126 AFTER, 146 on the eve (hinge.zs S_A, S_E)
+S_CUT = (685, 0)                 # from (1792, -1216) to (1792, -1344)
+S_AT = (1768, -1280, 180)        # the leaf hung in it: 24 in front of its face
+S_LEAF = 8
+START_THING, START_AT = 3, (320, -1168, 0)      # id's player 1 start (in room 134), and where it stands now
+GUN_THING, GUN_AT = 99, (416, -1216)            # id's shotgun, which lay by id's start (-864, 1952): by the new one
+# Doom's first part AFTER: what is reached from hall 58 without door 166 (id's sectors; doom_area() floods it and refuses
+# another set), marked user_doom27 1, the rest of the house AFTER 2 (map27.zs: still until Doom is out)
+DOOM_DOOR = 166
+DOOM_AREA = {54, 55, 56, 57, 58, 59, 60, 61, 66, 67, 68, 69, 70, 71, 72, 100, 101, 165, 175, 176, 177, 178}
 MUSIC = C.MUSIC["MAP27"]         # the house AFTER plays MAP27's own (D_ROMER2), as before, not Refueling Base's
 
 # id's 30 shut sectors (the door sectors that stand shut as the map begins: rooms.txt of the outline)
@@ -264,9 +277,6 @@ HOLE = (1984, -528, 2016, -400)  # AFTER the hole (hinge.zs HOLE_TAG: shut, its 
 HOLE_TAG = 952                   # (hinge.zs HOLE_TAG)
 EVE_HOLE_TAG = 956               # the gate as a loop (2026-12-21): the eve's hole, shut too until the tenant comes into the
                                  # hall, then burst for good at both times (hinge.zs EVE_HOLE_TAG, HoleTick)
-BLUE_CARD_AT = (2076, -464)      # the gate as a loop: id's blue card AFTER lies in the pocket (v2's reading 20, BLUE_AT): 60
-                                 # in from the hole, before the mastermind's bones (hinge.zs: the hole's centre + 112; at
-                                 # 2128 their sprite hid the card, Vadim 2026-12-21), so that it is seen first from the hole
 FLIP_HUNG0 = True                # the gate as a loop: the Flip hangs in the brass frame's twin on the eve from the first tic
 EVE_MOUTH_H = 128                # the eve's alcove mouth's height (the hole's sector on the eve): AFTER the bricked-up mouth
                                  # on the hall's face while whole is as high (tools/gfx_hinge.py BRICK27["mouth"])
@@ -403,6 +413,29 @@ def eve_look(p):
         eve27.dress(p, FACES)                   # its own things (AJAR_THINGS27, eve27.TABLE): none, unless a row is on
 
 
+def doom_area(p):
+    """AFTER: Doom's first part, flooded from hall 58 over every two-sided line but door 166's (doors, steps and lifts
+    count as open: nothing of it leads out another way), marked for map27.zs; the rest of id's house marked 2."""
+    near = {}
+    for l in p.lines:
+        if l is not None and "sideback" in l:
+            a, b = (p.sides[l[k]]["sector"] for k in ("sidefront", "sideback"))
+            near.setdefault(a, set()).add(b)
+            near.setdefault(b, set()).add(a)
+    seen, todo = {58}, [58]
+    while todo:
+        for b in near.get(todo.pop(), ()):
+            if b not in seen and b != DOOM_DOOR:
+                seen.add(b)
+                todo.append(b)
+    if seen != DOOM_AREA:
+        raise ValueError(f"MAP27: Doom's first part AFTER is {sorted(seen)}, not {sorted(DOOM_AREA)}")
+    for i, s in enumerate(p.sectors):
+        if s is not None:
+            s["user_doom27"] = 1 if i in seen else 3 if i == DOOM_DOOR else 2
+    p.notes.append(f"Doom's first part AFTER: sectors {sorted(seen)}, shut by door {DOOM_DOOR}")
+
+
 def house(wadf, xl, eve):
     k = EVE_N if eve else AFTER_N
     dx = SHIFT * (2 if eve else 1)
@@ -414,6 +447,11 @@ def house(wadf, xl, eve):
     dead_switch(p)
     if eve:
         eve_rules(p)
+    else:
+        doom_area(p)
+        x, y, a = START_AT
+        p.move_thing(START_THING, x, y, a)
+        p.move_thing(GUN_THING, *GUN_AT)
     H.hinge_faces(p, eve, DOORS)
     hall_side(p, eve)
     if eve:
@@ -422,6 +460,9 @@ def house(wadf, xl, eve):
         eve_look(p)
     fid = TEN + THEN_ID * (BEFORE if eve else THEN)
     p.cut(*TEN_CUT, fid, fid - THEN_ID if eve else fid + THEN_ID)
+    sid = S_FRAME + THEN_ID * (BEFORE if eve else THEN)
+    p.cut(*S_CUT, sid, sid - THEN_ID if eve else sid + THEN_ID, width=128, height=128, stub=STUB_W, fit=True,
+          trim=EVE_TRIM if eve else DK_TRIM, only=NO_TENYEAR)
     gate_row(p, eve)
     burst_wall(p, eve)
     # id's exit door 152: its inner face (786, made a wall of 152 by trim()) the passage's mouth to the night room
@@ -865,8 +906,6 @@ def pocket(m, t, secret):
             c.room(POCKET, floor=0, ceil=POCKET_H, light=112, special=secret, **look)
             for x in (HOLE[0], HOLE[2]):        # (whole: its two faces' uppers hang from the ceiling, as the walls beside)
                 c.line((x, HOLE[1]), (x, HOLE[3]), dontpegtop=True)
-            x, y = BLUE_CARD_AT
-            c.thing(x, y, 5)                     # id's blue card, out of its closet in the hall (level())
         else:
             # (the gate as a loop: shut as AFTER's until the tenant comes into the hall: hinge.zs HoleTick opens it to
             # EVE_MOUTH_H for good)
@@ -895,6 +934,7 @@ def own_map(secret):
         t.used(FAR0 + FLIP_HALL + THEN_ID * when, "the Flip's PINK side")
     for when in (THEN, BEFORE):
         t.used(TEN + THEN_ID * when, "the ten-year frame")
+        t.used(S_FRAME + THEN_ID * when, "the museum's way's frame S")
         t.used(DK + THEN_ID * when, "The Chasm's far doorway")
         for n in LEAVES:
             t.used(FAR0 + n + THEN_ID * when, f"the gate's leaf {n}'s far side")
@@ -929,10 +969,10 @@ def level(wadf, xl):
         assert pieces[3].sector_at((x + ox, y + oy)) is not None, f"door {n} leans in the void"
         pieces[3].things.append(dict(x=float(x + ox), y=float(y + oy), angle=angle, type=ajarmap.DOOR_T, arg0=FAR0 + n,
                                      arg1=HINGE, **every))
-    # the gate as a loop: id's blue card AFTER is taken out of its closet; it lies in the pocket (pocket())
-    blue = [i for i, th in enumerate(pieces[0].things) if th is not None and th["type"] == 5]
-    assert len(blue) == 1, f"MAP27: id's blue cards AFTER: {blue}"
-    pieces[0].remove_thing(blue[0])
+    # the gate's left leaf hung on the eve in the frame S from the first tic
+    x, y, angle = S_AT
+    eve.things.append(dict(x=float(x + 2 * SHIFT), y=float(y), angle=angle, type=ajarmap.DOOR_T, arg0=FAR0 + S_LEAF,
+                           arg1=HINGE, arg2=S_FRAME + THEN_ID * BEFORE, **every))
     # the found door: Ajar's RED, hung AFTER in frame 124 from the first tic (24 in front of its face, in the pocket)
     after = pieces[0]
     x, y = FOUND_AT
