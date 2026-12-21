@@ -69324,3 +69324,13 @@ perspective differ; the door is open and the bath alike in both (looked at). In 
 by the tray's near rim from the standing view (it lies in the tray).
 
 **Not played by Vadim.**
+
+**The last round (2026-12-21, the session's; `wt.sh pack` at f3e020f, main fc32834 merged in: side-entry-frame's
+SIDEE and far-side-out's MAP19).** Against the worker's full build of 4d37b6b the packed package differs only in what
+main brought (MAP19.wad, the lodge's files, mapinfo, sndinfo, ajar.zs, enemies.zs, map19.zs, pass.zs, onside.zs,
+onsidetest3.zs): MAP22.wad and every AJSV picture are the same bytes. Against main's package only MAP22.wad, the
+AJSV pictures, onside.zs and side22test.zs differ; ajar-classic.pk3 395 of 395 identical. On the packed package,
+`+vid_preferbackend 2`: MAP22 MODE 18 347 checks, 0 failed; MODE 1 106 checks, 0 failed (both with `TIMEOUT=1500`: at
+the default 170 s the runs are cut on a loaded machine, MODE 18 waits 12200 tics). The session's look (the niche
+from the bed, the tray in T, the bath through its doorway in T): as the worker says. Merged with that.
+**Not played by Vadim.**
