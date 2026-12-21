@@ -139,7 +139,8 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
    is a line to NOW, and NOW is where the monsters already are ("Something is coming the other way").
    (Shown, in play; the word "Doom" is never used and the leak is never explained in words.)
 11. **The Institute is shut and left**; NOW it is a ruin, and every clock in it stands at a quarter to
-    twelve. When it was left is not said. One part of it stays, to watch what Doom holds ("The gate", below).
+    twelve. When it was left is not said. One part of it stays, to watch what Doom holds: the
+    keepers of the animal house ("The gate", below).
 12. **The player comes from NOW** and tries to mend it, and every mend is a cause: the green door that
     started the study of doors, the depot door that made the experiment reach AFTER (and what followed him
     through rig 2 that night: "Monsters THEN, the rule", below), the experiment he runs himself, the town's
@@ -200,8 +201,12 @@ Decided with Vadim on 2026-12-21 (`PLAN.md`, "MAP27: the gate is how Doom comes 
    door beside the stores' red door). The Institute calls it "the site". (Told: the plate "FOUR COLUMNS. /
    FOUND ON THE SITE." in MAP27, built. To be shown: a photograph of the neck in the study, the two red doors
    side by side, which the player stood before in MAP25.)
-2. **The Institute is shut and left, and one part of it stays** to study the site: its people go in and bring
-   things out. MAP27's house is theirs. That is why the eve's house is lit and at work seventy years after
+2. **The Institute is shut and left, and one part of it stays** to study the site: the keepers of the animal
+   house (MAP23), who had kept and studied what came through for three years before anyone knew what it
+   was (point 6 of the story, above). They go in and bring things out. MAP27's house is theirs, and its
+   study is their specimen room, which MAP23 shows THEN with only its first plinths filled, and NOW as
+   the one kept door in the ruin (decided with Vadim on 2026-12-21; to build, nothing built: `PLAN.md`,
+   "Owed", MAP23 and MAP27). That is why the eve's house is lit and at work seventy years after
    THEN, thirty years after NOW's ruin, and "always was the Institute's". When that work began, and how long
    before the eve the finds were made, is not said: long ago.
 3. **The study** is the room where the finds stand: Doom's things on numbered plinths, and with them one of
@@ -271,6 +276,7 @@ one BEFORE and leaves the other in the depot) is shown and stays.
 - MAP22 "Day Return": the town, NOW and THEN (the 14th). His earlier self takes the door found in the depot to
   the bus. (To start NOW in the depot's ruin: to build; as built it starts THEN.)
 - MAP23 "Sleeping Dogs": the animal house, NOW and THEN (before the 15th). The animals that came through rig 2.
+  Its keepers are the part of the Institute that stays (to build: their specimen room, which is MAP27's study).
 - MAP24 "Left Hanging": the endurance wing, NOW, THEN (the 14th) and BEFORE. The green door; door No. 1.
 - MAP25 "Open Door Policy": NOW, THEN (the 15th) and AFTER. He runs Experiment 1.
 - MAP26 "Any Door Will Do": AFTER, space only.
@@ -310,7 +316,8 @@ one BEFORE and leaves the other in the depot) is shown and stays.
   the 15th, and this line and the gap "who takes the forty-year door out of the machine" below change with it.
 - THEN is a named day per level, not a running clock: levels carry no state.
 - The eve shows a lit Institute thirty years after NOW's ruin. Explained 2026-12-21: it is the house of the
-  part of the Institute that stayed to study the site ("The gate", point 2). Nothing in the level says so yet.
+  part of the Institute that stayed to study the site ("The gate", point 2). Nothing in the level says so yet. To say it:
+  the keepers' specimen room in MAP23 THEN and its kept door NOW (`PLAN.md`, "Owed", MAP23).
 - Why RED is not rusted in MAP30: by assertion (Vadim's choice, option C).
 - Whether the town NOW is the night of levels 2 to 10: not said.
 - Built: a pocket of lines before the machine's leaf AFTER stops Doom's own from walking THEN in MAP25.
