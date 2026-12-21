@@ -60,6 +60,10 @@
 //      in hand by the empty frame (the status bar's picture AJEYA0); hung in the ten-year frame AFTER, seen from the
 //      room and from either side of the open leaf; its other leaf in the frame's twin on the eve, the same; checks
 //      that every picture is the aged one (AJEY, AJDE11, AJEYA0). MAP24's new door: MAP24 MODE=3's view of bay C.
+//  28  the gate's look board (tools/smoke_MAP27_28.cfg; task map27-gate-look, 2026-12-21; the board's packages were
+//      built with the four looks of commit aac4cd34's tools/gfx_gate27.py; now brown tech, picked): the leaves
+//      leaning, the gate shut in the row (STAGED: the row's faces set by script, GateLookViews27), one leaf missing,
+//      the gatehouse's far sides, a leaf in the hand.
 //   8  after the found door and the lever (by script), the plain way out built (the model's layout at the end of MODE
 //      1, by script) and taken AFTER with the cards: the level ends to MAPINFO's next.
 //  18  the gate (the gate lab's G1, G2, G7 in MAP27): each leaf alone in doorway 3 onto its third of the gatehouse,
@@ -423,6 +427,7 @@ class Map27Test : HingeTest
 		else if (mode == 25) Door25(mo);
 		else if (mode == 26) SrViews27(mo);
 		else if (mode == 27) TenViews27(mo);
+		else if (mode == 28) GateLookViews27(mo);
 		PathTick();
 		Drive27(mo);
 		if (mode < 18 && tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);     // (MODE 1: only if the level has not ended)
@@ -3990,6 +3995,40 @@ class Map27Test : HingeTest
 		V(mo, 33, A(1300, -464), 0, "AFTER: the wall burst, from mid-hall (a tenant lives in the hall on the eve), for comparison with view 30");
 		if (Before(34)) { viewT.Destroy(); hg.tenant = null; }
 		if (tic == 20 + 70 * 34) { Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails); CVar.FindCVar("ajar_done").SetInt(1); }
+	}
+
+	// === MODE=28: the gate's look board (task map27-gate-look; tools/smoke_MAP27_28.cfg: a shot at 50 + 70 n) =========
+	// The leaves' look: tools/gfx_gate27.py (brown tech; the board's four looks: commit aac4cd34). Run with -nomonsters and
+	// EXTRA="+r_drawplayersprites 0". The level hangs no leaf drawn in the row (a leaf hung there is an opening onto
+	// its third of the gatehouse), so views 3 to 6 are STAGED for the board: the row's three lines left empty and their
+	// faces set to the leaves seen shut (AJGS1..3, the faces the gatehouse shows), as the gate would stand shut in the
+	// row; view 6 with the middle face left empty (the row's own empty frame).
+	void RowFaces(string a, string b, string c)
+	{
+		for (int i = 0; i < 3; i++)
+		{
+			string t = i == 0 ? a : i == 1 ? b : c;
+			Line l = L(ROW_E + i);
+			if (l && t != "") l.sidedef[0].SetTexture(Side.mid, TexMan.CheckForTexture(t, TexMan.Type_Any));
+		}
+	}
+	void GateLookViews27(Actor mo)
+	{
+		if (tic == 2) hg.gateSpent = true;
+		if (tic == 3) for (int k = 8; k <= 10; k++) Info(String.Format("leaf %d at (%.0f, %.0f) angle %.0f", k, door[k].pos.x, door[k].pos.y, door[k].angle));
+		V(mo, 0, E(300, -640), 176, "the eve: the gate's left leaf leaning in the study, from the arch (as MODE 23's view 0)");
+		V(mo, 1, E(120, -780), 141, "the eve: the left leaf leaning in the study, close at a slant");
+		V(mo, 2, E(980, 1600), 0, "the eve: the gate's middle leaf leaning at the store's aisle cross");
+		if (Before(3)) RowFaces("AJGS1", "AJGS2", "AJGS3");
+		V(mo, 3, E(1200, 128), 0, "the eve, STAGED: the gate shut in the row, from the hall's middle");
+		V(mo, 4, E(1780, 128), 0, "the eve, STAGED: the gate shut in the row, close");
+		V(mo, 5, E(1640, -260), 46, "the eve, STAGED: the gate shut in the row, at a slant from the hall's south");
+		if (Before(6)) RowFaces("AJGS1", "AJROWF", "AJGS3");
+		V(mo, 6, E(1500, 128), 0, "the eve, STAGED: the middle leaf missing from the row (two hung)");
+		V(mo, 7, E(1560, 3904), 180, "the eve: the gatehouse, no leaf hung: the three far sides, the gate shut (as MODE 23's view 9)");
+		if (Before(8)) { RowFaces("AJROWF", "AJROWF", "AJROWF"); Carry(door[9]); }
+		V(mo, 8, E(1300, 128), 0, "the eve: the middle leaf carried (its picture in the hand)");
+		if (tic == 20 + 70 * 9) { Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails); CVar.FindCVar("ajar_done").SetInt(1); }
 	}
 
 	// === MODE=24: The Chasm's pads' views (tools/smoke_MAP27_24.cfg: a shot at 50 + 70 n) ==============================
