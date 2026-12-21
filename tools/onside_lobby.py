@@ -159,19 +159,79 @@ def recess(mm, lb, y2, light):
     mm.line((x1, lb.wall), (x2, lb.wall), upper=mh2.BALCONY.get("wall", "AJWALL"))
 
 
-def rail_jobs(lb, look, turn, z):
-    """The rail lying flat at the ledge's edge in T: its top (seen from the ledge: the rail from the lobby's side) and its
-    underside (from T's floor: from the gallery's side), baked from U's own rail (its line's middle texture, masked)
-    as onside bakes a plane. Returns the two pictures' names and the T-space box they are laid over."""
-    x1 = lb.dx + lb.tdx
-    box = (x1, lb.toy + GZ, x1 + 512, lb.toy + GZ + RAIL_H)
-    rects = [(x1 + a, box[1], x1 + b, box[3]) for a, b in RAIL]
+def rail_jobs(lb, look, turn):
+    """The rail lying flat in a copy whose turn lays U's y along its z (T, pit B): its two faces (up 1: the face whose
+    normal is the copy's +z; -1 the other), baked from U's own rail (its line's middle texture, masked) as onside bakes
+    a plane. Returns the two pictures' names, the box they are laid over, the runs' rectangles in it (the cells to be
+    tagged) and the plane's height, all in onside's T-space (Turn.pT: before the map's measure, Turn.A)."""
+    pts = [turn.pT((lb.dx + x, lb.dy + FACE_Y, z)) for x in (0, 512) for z in (GZ, GZ + RAIL_H)]    # (T-space: onside's)
+    box = (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts))
+    z = pts[0][2]
+    rects = []
+    for a, b in RAIL:
+        xa, xb = turn.pT((lb.dx + a, lb.dy + FACE_Y, GZ))[0], turn.pT((lb.dx + b, lb.dy + FACE_Y, GZ))[0]
+        rects.append((min(xa, xb), box[1], max(xa, xb), box[3]))
     names = []
     for up in (1, -1):
         nm = onside._name()
         onside.JOBS.append((nm, "flat", dict(look=look, turn=turn, box=box, z=z, up=up, rects=rects, stamps=())))
         names.append(nm)
-    return names, box, rects
+    return names, box, rects, z
+
+
+def rail_slab(m, turn, rail, tags, at, light):
+    """The rail lying flat (rail_jobs's) as a solid 3D floor 1 thick under its plane, one control sector for each run,
+    at `at` (x, y), 96 apart (Sector_Set3dFloor: tag, 1 solid, flags 1 no light effects, alpha: drawn as its picture's
+    own alpha says, the rail's clear parts clear). `tags`: the copy's tagged cells' tags, one for each run."""
+    names, box, _, z = rail
+    top = turn.A(2, z)
+    w, h = int(round(box[2] - box[0])), int(round(box[3] - box[1]))
+    raw = dict(hidden=True)
+    turn.flat_scale(raw, "floor", ((-box[0]) % w, box[3] % h))
+    turn.flat_scale(raw, "ceiling", ((-box[0]) % w, box[3] % h))
+    for k, tag in enumerate(tags):
+        rx, ry = at[0] + 96 * k, at[1]
+        m.sector(rect(rx, ry, rx + 64, ry + 64), floor=top - 1, ceil=top, light=light, ftex=names[1],
+                 ctex=names[0], wall="AJRAIL", raw=dict(raw))
+        m.line((rx, ry), (rx, ry + 64), special=160, args=(tag, 1, 1, RAIL_ALPHA, 0), dontdraw=True)
+        for p, q in (((rx, ry + 64), (rx + 64, ry + 64)), ((rx + 64, ry + 64), (rx + 64, ry)), ((rx + 64, ry), (rx, ry))):
+            m.line(p, q, dontdraw=True)
+
+
+RAIL_FLIPPED = "AJSBRLF"    # AJRAIL upside down (src/textures.side3: a TEXTURES lump, FlipY)
+
+
+def rail_upright(m, lb, chunk, turn):
+    """The rail standing upside down in a copy turned half about x (pit A, copy B): its line's two sides given the rail's
+    picture flipped (RAIL_FLIPPED) as their middle texture, its bottom (U's top bar) where the turn puts U's z 144.
+    The lines are the copy's own, between its cells (the copy's chunk, as onside.turned left it)."""
+    verts, lines, sides, sectors, _ = chunk
+    yr = turn.p(lb.dx, lb.dy + FACE_Y, GZ)[1]
+    zb = min(turn.p(lb.dx, lb.dy + FACE_Y, GZ)[2], turn.p(lb.dx, lb.dy + FACE_Y, GZ + RAIL_H)[2])
+    runs = []
+    for a, b in RAIL:
+        xa, xb = turn.p(lb.dx + a, lb.dy, 0)[0], turn.p(lb.dx + b, lb.dy, 0)[0]
+        runs.append((min(xa, xb), max(xa, xb)))
+    n = 0
+    for ld in lines:
+        if "sideback" not in ld:
+            continue
+        (x1, y1), (x2, y2) = verts[ld["v1"]], verts[ld["v2"]]
+        if abs(y1 - yr) > 0.01 or abs(y2 - yr) > 0.01:
+            continue
+        lo, hi = min(x1, x2), max(x1, x2)
+        if not any(a - 0.01 <= lo and hi <= b + 0.01 for a, b in runs):
+            continue
+        fl = max(sectors[sides[ld[k]]["sector"]]["heightfloor"] for k in ("sidefront", "sideback"))
+        for k in ("sidefront", "sideback"):
+            sd = sides[ld[k]]
+            sd["texturemiddle"] = RAIL_FLIPPED
+            sd["offsety_mid"] = float(zb - fl)
+            sd["offsetx_mid"] = float((x1 if k == "sidefront" else -x2) % 64)
+        ld["dontpegbottom"] = True
+        n += 1
+    assert n, (yr, runs)
+    return n
 
 
 def build(m, base, lb, *, prefix, control, tags, dpit_a, dpit_b, anchors, numbers_at, light=None):
@@ -196,27 +256,29 @@ def build(m, base, lb, *, prefix, control, tags, dpit_a, dpit_b, anchors, number
     hb = onside.Turn.general(((1, 0, 0), (0, -1, 0), (0, 0, -1)), (0, 2 * lb.wall + B_T, BZ[0] + BZ[1]), k=1.0)
     x1, x2 = lb.b
     bhole = (x1 + lb.tdx, lb.toy + BZ[0], x2 + lb.tdx, lb.toy + BZ[1])     # B lying in T's floor (T-space)
-    rail_z = WALL_Y - FACE_Y                                                # the ledge's top (T-space z)
     n0 = len(m.chunks)
     cx, cy = control
     with onside.names(prefix):
         tsrc = composite(base, lb, FE, B_T, light)
-        rail_names, rail_box, rail_rects = rail_jobs(lb, onside.Look(tsrc), turn, rail_z)
+        rail_t = rail_jobs(lb, onside.Look(tsrc), turn)
         info = onside.turned(m, tsrc, turn, control=(cx, cy), tags=tags, name="T-lobby", hole=bhole,
-                             more=[(composite(base, lb, -FZM, B_T, light), pa)], tagged=rail_rects)
+                             more=[(composite(base, lb, -FZM, B_T, light), pa)], tagged=rail_t[2])
         t2 = tags + 400
         # (pit A shows B's recess only far off and aslant: 64 deep, a depth floats keep exact, where 76.8 left the
         # recess's end unfound by the bake, its picture MISSING)
         pita = onside.turned(m, composite(base, lb, 0, 64, light), hta, control=(cx, cy + 400), tags=t2,
                              name="pit A")
+        rail_upright(m, lb, m.chunks[-1], hta)
         t3 = t2 + 200
-        pitb = onside.turned(m, composite(base, lb, -FFLOOR, 0, light), pb, control=(cx, cy + 800), tags=t3,
-                             name="pit B")
+        srcb = composite(base, lb, -FFLOOR, 0, light)
+        rail_b = rail_jobs(lb, onside.Look(srcb), pb)
+        pitb = onside.turned(m, srcb, pb, control=(cx, cy + 800), tags=t3, name="pit B", tagged=rail_b[2])
         t4 = t3 + 400
         copyb = onside.turned(m, composite(base, lb, -FFLOOR, B_COPY, light), hb, control=(cx, cy + 1200), tags=t4,
                               name="copy B")
+        rail_upright(m, lb, m.chunks[-1], hb)
     assert info["hole_tag"] < t2 and max(info["tagged"]) < t2, (info["controls"], info["hole_tag"])
-    assert t2 + pita["controls"] < t3 and t3 + pitb["controls"] < t4, (pita["controls"], pitb["controls"])
+    assert t2 + pita["controls"] < t3 and max([t3 + pitb["controls"]] + pitb["tagged"]) < t4, (pita["controls"], pitb["controls"])
     portal_a, rail_tag = t4 + copyb["controls"] + 1, t4 + copyb["controls"] + 2
     assert portal_a < tags + 1400
     side22._hidden(m, n0)
@@ -224,8 +286,8 @@ def build(m, base, lb, *, prefix, control, tags, dpit_a, dpit_b, anchors, number
     spots = [info["box"], pita["box"], pitb["box"], copyb["box"]]
     for i, bx in enumerate(spots):
         for poly in m.polys:
-            pb = _bbox(poly)
-            assert pb[2] <= bx[0] or pb[0] >= bx[2] or pb[3] <= bx[1] or pb[1] >= bx[3] + 1e-6, (i, bx, pb)
+            qb = _bbox(poly)
+            assert qb[2] <= bx[0] or qb[0] >= bx[2] or qb[3] <= bx[1] or qb[1] >= bx[3] + 1e-6, (i, bx, qb)
         for bx2 in spots[i + 1:]:
             assert bx2[2] <= bx[0] or bx2[0] >= bx[2] or bx2[3] <= bx[1] or bx2[1] >= bx[3], (bx, bx2)
     out.update(T=info, pitA=pita, pitB=pitb, copyB=copyb, tags=(tags, portal_a, rail_tag))
@@ -252,20 +314,9 @@ def build(m, base, lb, *, prefix, control, tags, dpit_a, dpit_b, anchors, number
             for p, q in (((px, py + 64), (px + 64, py + 64)), ((px + 64, py + 64), (px + 64, py)),
                          ((px + 64, py), (px, py))):
                 m.line(p, q, dontdraw=True)
-    # --- the rail in T: a solid 3D floor 1 thick under the ledge's top, one control sector for each run (Sector_Set3dFloor:
-    # tag, 1 solid, flags 1 no light effects, alpha: drawn as its picture's own alpha says, the rail's clear parts clear)
-    top = turn.A(2, rail_z)
-    w, h = int(rail_box[2] - rail_box[0]), int(rail_box[3] - rail_box[1])
-    raw = dict(hidden=True)
-    turn.flat_scale(raw, "floor", ((-rail_box[0]) % w, rail_box[3] % h))
-    turn.flat_scale(raw, "ceiling", ((-rail_box[0]) % w, rail_box[3] % h))
-    for k, tag in enumerate(info["tagged"]):
-        rx, ry = cx + 96 * k, cy + 1600
-        m.sector(rect(rx, ry, rx + 64, ry + 64), floor=top - 1, ceil=top, light=light, ftex=rail_names[1],
-                 ctex=rail_names[0], wall="AJRAIL", raw=dict(raw))
-        m.line((rx, ry), (rx, ry + 64), special=160, args=(tag, 1, 1, RAIL_ALPHA, 0), dontdraw=True)
-        for p, q in (((rx, ry + 64), (rx + 64, ry + 64)), ((rx + 64, ry + 64), (rx + 64, ry)), ((rx + 64, ry), (rx, ry))):
-            m.line(p, q, dontdraw=True)
+    # --- the rail lying flat in T and in pit B: solid 3D floors (rail_slab)
+    rail_slab(m, turn, rail_t, info["tagged"], (cx, cy + 1600), light)
+    rail_slab(m, pb, rail_b, pitb["tagged"], (cx, cy + 1700), light)
     # --- the numbers ----------------------------------------------------------------------------------------------
     nx, ny = numbers_at
     # A: the side lab's lying frame (SIDE2's AjarSideTurn), yaw 0
