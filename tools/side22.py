@@ -147,6 +147,11 @@ def room(m, dx, dy):
     face = frozenset((a, b))
     assert m.lineprops.get(face, {}).get("mid") == f"AJ2D{mh2.LOOK}", ("106's door is not the excerpt's face", m.lineprops.get(face))
     del m.lineprops[face]                                   # (the face's middle texture would hang in the open door)
+    # the excerpt's line properties of MAP02's bath door here (its door lines, sector numbers of MAP02's map, and its
+    # jambs; no sector of the excerpt has these edges): this bath has an open doorway, so they go
+    for p, q in ((w(0, 144), w(0, 208)), (w(-16, 144), w(-16, 208)), (w(-16, 144), w(0, 144)), (w(-16, 208), w(0, 208))):
+        assert frozenset((p, q)) in m.lineprops, ("the excerpt's bath door of 106 is not where it was", p, q)
+        del m.lineprops[frozenset((p, q))]
     first = len(m.sectors)
     keep = mh2.m, mh2.HALL
     mh2.m, mh2.HALL = m, (mh2.HALL[0] + dy, mh2.HALL[1] + dy)

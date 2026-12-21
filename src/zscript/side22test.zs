@@ -6,17 +6,25 @@
 // number of the side lab's SIDE2 holds): the room x 16..272, y 304..560 (its back wall), the niche y 560..588 over the
 // bed's head (the bed x 16..80, y 400..536, its pillow from 512; the table x 80..104 and the lamp on it 86..98, y
 // 512..536), the door x 112..176 between y 288 (the hall's side, mouth line 330) and 304, the hall y 160..288, the bath
-// east of x 288 through its open doorway (no door); the hole x 104..168, y 378.4..532; T at t.user_oy (U's floor its wall), x as in U.
+// east of x 288 through its open doorway (no door); the hole x 104..168, y 378.4..532; T at t.user_oy (U's floor its
+// wall), x as in U.
 //   18  the door opens; through it nothing turns; the thing out of reach upright (from the floor, the pillow, the table,
 //       the lamp's top, and pressing into the back wall under it); into the hole walking, running, eyes level, 20 up,
 //       20 and 90 down, at a slant of 30, stepped in from the side (P exact, lands unharmed, not stuck); the rim holds;
 //       runs across (facts); the way back by the same frame, the lab's eight cases (P's inverse exact, then the span to
 //       the rim, facing the door); the round trip twice; on out of the door into the hall; the thing walked to in T
 //       and taken, then gone upright; a door carried down and back (still in his hands, nowhere to put it down in the
-//       room or in T); the turn while he stands in T, and while he is in the span; monsters of the hall kept out
+//       room or in T); the turn while he stands in T, and while he is in the span; monsters of the hall kept out.
+//       After his play of 2026-12-21: the thing out of reach by real movement (ReachRuns: walking, running and
+//       strafe-running at the wall under it from the quilt, the pillow, the floor, the table and the lamp, slanting,
+//       sliding along the wall, pressed into the corner by the bed's head, runs started over a step's phase, thrown at
+//       the wall at up to 29.9 a tic; and with 4 to spare: a probe of radius 6 in its place); the tray in T no trap;
+//       the door, opened by USE, still open 300 and 2000 tics later and at the end (Door_Open)
 //   19  pictures: the room from the door, the niche from below, the hole from the rim, T after the drop, T up at the
 //       door overhead, the tray in T, the move's pairs in and back (tools/onside_compare.py), the span's middle and
-//       end, the hall with 106's door open and from the hall with it shut
+//       end, the hall with 106's door open and from the hall with it shut; then (17..21, after a real USE of the door
+//       at tic 1180) the niche from the bed, the door from U and the same view in T 2000 tics after USE, the bath
+//       through its open doorway from U and in T (pairs for onside_compare)
 
 class AjarSide22Test : EventHandler
 {
@@ -582,10 +590,121 @@ class AjarSide22Test : EventHandler
 		RunAt(mo, "reachRunFromTheLampAtTheWall", (92, 530, 44), 100, RUNKEY, 0, 30);
 		RunAt(mo, "reachStrafeRunFromTheLamp", (92, 524, 44), 150 - 38.66, RUNKEY, SIDEKEY, 30);
 		RunAt(mo, "reachRunFromTheTable", (115, 524, 24), 150, RUNKEY, 0, 30);
+		// pressed into the corner by the bed's head (the west wall and the back wall) from the pillow: there a move
+		// slides along neither wall, so his speed builds up while he stands, and each tic's move is tried that far into
+		// the corner (the run that took it on main's 106 of 2026-12-21, as he did: "just staying on the bed"); facing
+		// the corner and on either side of it, running and walking, with and without a strafe toward the west wall
+		Corner(mo, "reachCornerRun", RUNKEY, 0);
+		Corner(mo, "reachCornerStrafeRun", RUNKEY, -SIDEKEY);
+		Corner(mo, "reachCornerWalk", WALKKEY, 0);
+		Corner(mo, "reachCornerStrafeWalk", WALKKEY, -SIDEWALK);
+		// the touch at a tried place depends on where the last step before the wall ended (its phase): runs and
+		// strafe-runs from the quilt started 0.7 apart over a step's length, and from the floor over the lamp
+		Sweep(mo, "reachRunSweep", 16, (40, 410, 20), 90, RUNKEY, 0);
+		Sweep(mo, "reachStrafeRunSweep", 16, (40, 400, 20), 90 + 38.66, RUNKEY, SIDEKEY);
+		Sweep(mo, "reachRunSweepFromTheLamp", 12, (150, 538, 0), 168, RUNKEY, 0);
 		// thrown at the wall under it faster than he can run (as by a blast): 14.9 a tic (one step), 22 and 29.9 (cut
 		// into steps of 15 at most)
-		static const double flung[] = { 14.9, 22, 29.9 };
-		for (int k = 0; k < 3; k++) Flung(mo, String.Format("reachFlung%d", int(flung[k])), flung[k]);
+		Flung(mo, "reachFlung15", 14.9);
+		Flung(mo, "reachFlung22", 22);
+		Flung(mo, "reachFlung30", 29.9);
+		// the margin: the thing as it is but 4 wider (radius 6), in its place, the real one put by: not touched by a run
+		// at the wall under it from the bed, from the pillow, by a strafe-run, or thrown at it at 29.9 (main's 106 of
+		// 2026-12-21, 16 in at radius 8, was touched by such a probe 12 in from the bed: 4 short of it)
+		Margin(mo, "reachMarginRunFromTheBed", (40, 450, 20), 90, RUNKEY, 0);
+		Margin(mo, "reachMarginRunFromThePillow", (40, 530, 24), 90, RUNKEY, 0);
+		Margin(mo, "reachMarginStrafeRun", (40, 410, 20), 90 + 38.66, RUNKEY, SIDEKEY);
+		Margin(mo, "reachMarginFlung30", (40, 500, 24), 90, 0, 0, 29.9);
+		Margin(mo, "reachMarginRunFromTheLamp", (92, 530, 44), 135, RUNKEY, 0);
+		if (At()) s.PlaceShelf(t);
+	}
+	Actor wider;
+	void Margin(PlayerPawn mo, string name, Vector3 from, double a, int f, int sd, double fling = 0)
+	{
+		if (At())
+		{
+			if (!s.shelfU || !s.shelfT) s.PlaceShelf(t);
+			Vector3 at = s.shelfU.pos;
+			s.shelfU.Destroy();
+			s.shelfU = null;
+			if (wider) wider.Destroy();
+			wider = Actor.Spawn("AjarSideShelfSoul", at);
+			if (wider) wider.A_SetSize(GetDefaultByType("AjarSideShelfSoul").radius + 4, -1);
+			Put(mo, from, a);
+			mo.FindFloorCeiling();
+			mo.A_SetHealth(50);
+			Keys(f, sd);
+			runTook = -1;
+		}
+		if (Seg(40))
+		{
+			if (tt == 0 && fling > 0) mo.vel.xy = W2((0, fling)) - W2((0, 0));
+			if (runTook < 0 && (!wider || mo.health != 50)) { runTook = tt; runWhere = Where(mo); }
+			if (tt == 39)
+			{
+				Keys(); mo.vel.xy = (0, 0);
+				Check(name, runTook < 0 && wider && mo.health == 50,
+					String.Format("radius %.0f: ", wider ? wider.radius : 0) .. (runTook < 0 ? "untouched; at the end " .. Where(mo) : String.Format("taken %d tics in, at ", runTook) .. runWhere));
+				mo.A_SetHealth(100);
+				if (wider) wider.Destroy();
+			}
+		}
+	}
+	int sweepTook;
+	string sweepSaid;
+	void Sweep(PlayerPawn mo, string name, int n, Vector3 at, double a, int f, int sd, double gap = 0.7)
+	{
+		if (At()) { sweepTook = 0; sweepSaid = ""; }
+		for (int k = 0; k < n; k++)
+		{
+			Vector2 d = Actor.AngleToVector(a, gap * k);
+			if (At())
+			{
+				if (!s.shelfU || !s.shelfT) s.PlaceShelf(t);
+				Put(mo, (at.x - d.x, at.y - d.y, at.z), a);
+				mo.FindFloorCeiling();
+				mo.A_SetHealth(50);
+				Keys(f, sd);
+				runTook = -1;
+			}
+			if (Seg(45))
+			{
+				if (runTook < 0 && (!s.shelfU || mo.health != 50))
+				{
+					runTook = tt; sweepTook++;
+					if (sweepSaid == "") sweepSaid = String.Format("; the first: run %d, %d tics in, at ", k, tt) .. Where(mo);
+				}
+				if (tt == 44) { Keys(); mo.vel.xy = (0, 0); mo.A_SetHealth(100); }
+			}
+		}
+		if (At()) Check(name, sweepTook == 0, String.Format("%d of %d runs took it", sweepTook, n) .. sweepSaid);
+	}
+	void Corner(PlayerPawn mo, string name, int f, int sd)
+	{
+		if (At()) { sweepTook = 0; sweepSaid = ""; }
+		for (int k = 0; k < 12; k++)
+		{
+			double a = 95 + 7 * k;                     // 95..172: from along the west wall to along the back wall
+			if (At())
+			{
+				if (!s.shelfU || !s.shelfT) s.PlaceShelf(t);
+				Put(mo, (40, 528, 24), a);
+				mo.FindFloorCeiling();
+				mo.A_SetHealth(50);
+				Keys(f, sd);
+				runTook = -1;
+			}
+			if (Seg(40))
+			{
+				if (runTook < 0 && (!s.shelfU || mo.health != 50))
+				{
+					runTook = tt; sweepTook++;
+					if (sweepSaid == "") sweepSaid = String.Format("; the first: facing %.0f, %d tics in, at ", a, tt) .. Where(mo);
+				}
+				if (tt == 39) { Keys(); mo.vel.xy = (0, 0); mo.A_SetHealth(100); }
+			}
+		}
+		if (At()) Check(name, sweepTook == 0, String.Format("%d of 12 runs took it", sweepTook) .. sweepSaid);
 	}
 	void Flung(PlayerPawn mo, string name, double speed)
 	{
@@ -812,7 +931,12 @@ class AjarSide22Test : EventHandler
 		TurnInT(mo);
 		TurnInSpan(mo);
 		Quiet(mo);
-		if (At()) Done("side22");
+		if (At())
+		{
+			Check("doorStaysOpenToTheEnd", DoorTop() > 107.9 && forced == 0,
+				String.Format("its top %.1f, %d tics after USE (the turn and the hall's company between); the tests had to open it on %d tics", DoorTop(), tic - useTic, forced));
+			Done("side22");
+		}
 	}
 
 	// === MODE 19: pictures ===========================================================================================
@@ -908,11 +1032,11 @@ class AjarSide22Test : EventHandler
 			TView(mo, String.Format("T: the same view turned (the door overhead), %d tics after USE (its top %.1f)", tic - LATE_USE, DoorTop()), (230, 470, 41), (144, 296, 50));
 			Pair("the door long after USE, U and T", 18, 19);
 		}
-		if (LateAt(20)) { vn = 20; ViewTo(mo, "U: the bath through its open doorway (its tub and sink)", (200, 470, 41), (330, 500, 30)); }
+		if (LateAt(20)) { vn = 20; ViewTo(mo, "U: the bath through its open doorway (its tub and sink)", (190, 480, 41), (400, 480, 30)); }
 		if (LateAt(21))
 		{
 			vn = 21;
-			TView(mo, "T: the same view turned (the bath's doorway in T's wall, on its side)", (200, 470, 41), (330, 500, 30));
+			TView(mo, "T: the same view turned (the bath's doorway in T's wall, on its side)", (190, 480, 41), (400, 480, 30));
 			Pair("the bath through its doorway, U and T", 20, 21);
 		}
 		if (LateAt(22))
