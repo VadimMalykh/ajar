@@ -498,6 +498,12 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP22 "Day Return"
 
+- **The lobby on its side** (agreed with Vadim 2026-12-21, "yes, go with A"): **built 2026-12-21 in the worktree
+  `side-lobby-22`, not merged when this was written, not played by him** ("MAP22: the lobby on its side, as built",
+  at the end). Owed: his play of it (the baron on the gallery after the turn, key 1 fetched through A, the ledge,
+  T's floor and B; his bones on the gallery in MAP02, MAP10 and MAP30); then the start NOW (below) fitted round it.
+  Left as built: B's box reaches the rail (the design had the baron passing south of it); the doorway's far end in
+  the copies shows the frame's face, not the square. **A**.
 - **The start: NOW, in the depot's ruin, the door hung in the fitters' trial frame** (decided with Vadim
   2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end; `STORY.md`,
   point 8 and "Two of him on the 14th"). The level starts THEN on the square and nothing says how he came forty
@@ -1943,10 +1949,11 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   with A")**: the turned lobby is the way up to the gallery, the baron with key 1 on the gallery after the turn; the
   design, the lab and what MAP22 gets after it: "The lobby on its side: the design agreed, and the lab", at the end.
   **The lab built 2026-12-21 (map SIDE3, `MAP=SIDE3 ./run.sh`), not played by him.** Room 106 stays as the
-  introduction. **Next: the lobby on its side in MAP22 itself** (not begun; "What MAP22 gets", in that section:
-  the baron on the gallery, key 1 dropped there, his bones up in MAP02, MAP10 and MAP30, `puzzle22.py`, MODE 1's
-  walk), to be fitted to "The forty-year door's day" (another session's, 2026-12-21: MAP22 to start NOW in the
-  depot's ruin).
+  introduction. **The lobby on its side in MAP22 itself built 2026-12-21** (worktree `side-lobby-22`, not merged
+  when this was written, **not played by him**; "MAP22: the lobby on its side, as built", at the end: the baron on
+  the gallery, key 1 dropped there, his bones up in MAP02, MAP10 and MAP30, `puzzle22.py`, MODE 1's walk, MODE 20
+  and 21), to be fitted to "The forty-year door's day" (another session's, 2026-12-21: MAP22 to start NOW in the
+  depot's ruin). Owed: his play of it.
   **The lying frame for Doom's rooms, built in the lab 2026-12-21** ("The side lab: the lying frame in Entryway's
   hall", at the end; SIDEE, `tools/onside_slope.py`): **waits for his play** (`MAP=SIDEE ./run.sh`). Then Entryway's
   first hall as MAP26's start: the frame there in the **east** pocket (the session's, after the lab: from id's start
