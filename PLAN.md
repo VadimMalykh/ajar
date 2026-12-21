@@ -390,6 +390,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   level as built (the outline check).
 - The fence against monsters at the stretch's two gates (the outline check) was built 2026-12-04 with it: a
   blockmonsters line across the first leg 64 from the way in and across the last 80 from the way out.
+- A new beginning, "the porter's round" ("you are the far side" made a puzzle, moved here from MAP19's prologue),
+  designed and modelled 2026-12-21 (`tools/puzzle18ride.py all`, no dead end): "MAP18: the porter's round", at
+  the end. **Waits for Vadim's word; nothing built.**
 
 ### MAP19 "On Paper"
 
@@ -68846,3 +68849,64 @@ understand that someone was investigating Doom world for some time. But who and 
   picture as an object (a framed print with its caption strip), not a sketch.
 - A small model of the moves (the leaves, the two states of AFTER, the ways out, the secret) before the brief,
   and every necessary step seen in the level, not only proved.
+
+## MAP18: the porter's round ('you are the far side' as a puzzle): the design, as put to Vadim (task ride18-design, 2026-12-21; Claude on Fable, the model by a worker on Opus)
+
+**Vadim** (2026-12-21, after playing MAP19's prologue): "I tried map19 and I'm not sure if I understand the idea ...
+If it's the whole Idea I would rather say it's quite weak." Then, on A (rebuild it as a real puzzle): "Yes, I agree
+with A, but for new puzzle let's consider some other map. map19 is already puzzle heavy, I don't think we need to
+further complicate it. Maybe map18?"
+
+**Why MAP18.** No thief or porter in it today; no solver proof to keep; one time; free ground south of the entrance
+hall (y < 256, x 2880..4544). His note of 2026-11-23: most of its frames are optional ("I can pretty much finish the
+map without using most of them"): this beginning is needed. And its end teaches the level's own lever, pulse and
+shutter in small, before the delay hall.
+
+**The design.** `R`: the sealed room he starts in, the far side of the staff door `S` (no frame, no stand). `P1` the
+store (round frame 1; YELLOW `D` leans there). `H` the hall (round frames 2 and 3 facing across it; VIOLET `E` leans
+there). `FD`: D's far side, a lever at its end. `X`: E's far side, a shutter at its end, beyond it a drop into the
+entrance hall (`OUT`, one way). P1 and H meet only through R. The round is 1, 2, 3, cyclic. Two bell-pushes: one in
+R, one in H (the porter's own, at his post by the staff rail); none in P1, so the room never leaves the store without
+him (variant (e) says why). Both mean: the porter takes S down and hangs it in the next empty frame
+of the round after its present one (a full frame is passed by; none empty: it stays). He does it with the player
+inside (who goes with his room) or outside (who stays). At the start S is on the porter's back; the first ring (from
+inside: the only bell in reach) hangs it in 1. S is staff: never taken down or swapped by him. He carries one door at
+most; it leaves his hands only into an empty frame or by a swap with a hung door (not S); no door is taken down from
+inside its far side. The end: the lever in FD sends a pulse out through D's frame, across H, in through the frame
+opposite and along X; the shutter is up while the pulse lives. So OUT only from FD while D and E hang in 2 and 3
+(either way round); anything else opposite (S: into his own room; nothing: the wall), nothing happens.
+**The solution**: ring (S to 1); out, take D; in, ring (S to 2); out, hang D in 3; take E; ring the hall's bell (S
+passes 3, goes to 1: his own room sent away to free its frame); hang E in 2; into FD, lever, run.
+
+**The model** (`tools/puzzle18ride.py`, on the branch `ride18-design` until the build is merged; standalone; in ajar-tools: `python3
+tools/puzzle18ride.py all`; exit 0, exit 1 if a claim of the design fails). State: S, where he is, D and E
+(leaning, in hand, in 1/2/3). Every move counts one. Results:
+1. 86 reachable states. The shortest solution is the intended one, 12 moves (the hall's bell may come before or
+   after "take E"); the intended sequence replayed reaches OUT.
+2. No dead end: OUT is reachable from every reachable state.
+3. Never OUT with a door in hand (by construction: both doors hang).
+4. Each is needed (removed, no solution): the bell in H; S leaving H while he stays outside R; the visit to P1.
+
+**The variants** (switches of the model):
+- (a) no bells outside R, "ring inside and step out before the porter comes" a move (the step out all he does
+  first): 113 states, 12 moves (ring and step out to H sends S to 1). **33 dead states**: in P1 with S at H (19; the
+  first: ring; ring and step out to P1), in H with S at P1 before D is fetched (4), in FD or X with no way on (10).
+- (b) E leans inside FD: 65 states, 14 moves; (c) a stand in R: 142, 12 moves; both no dead end, all three needed.
+- (d) (a) and (b): 87 states, 14 moves, **23 dead states** (left in P1 or H without his room; two doors in P1).
+  In (a) and (d) no outside bell to remove; S leaving H while he is outside, and P1, are still needed.
+- (e) **a bell in P1 too** (the design as first put, before the change of 2026-12-21): 124 states, 12 moves, **8
+  dead states: two doors and one frame in P1.** He carries E into P1 (S in 1), rings P1's bell (S to 2: his room
+  leaves him in the store), hangs E in 1, takes D. Hands and frame 1 full, the bell moves S only between 2 and 3, a
+  swap changes nothing, FD and X lead back to P1. Shortest way in: ring x3; out to H; take E; in; ring (S to 1);
+  out to P1; P1's bell; hang E in 1; take D. Hence no bell in the store. With it, (b) (95 states) and (c) (200)
+  had the same 8 dead; (a) and (d) have no outside bell and are unchanged.
+
+**The pulse (code read, no lab).** `AjarPulse` (`src/zscript/clock.zs:58`) is a real projectile (flat, 40 above the
+emitter's floor, speed 20); the delay lanes' loops are only the line portals of hung Pairs it flies through
+(`ClockPath`). A hung coloured door links frame line and far-side line both ways as a Pair does
+(`getPortalDestination`, `aftertest.zs`); nothing in the pulse checks a door's kind. With no loop here it bursts on
+X's end within tics, so the shutter's hold is the contact's `args[1]` (no loop), to be tried in a lab at build time,
+with: both ways round; far sides level with the hall at its height; the aim into the second frame; S or nothing
+opposite (it must burst harmlessly, also inside R); the hold long enough for lever, FD, H and X on foot.
+
+**Waits for his word: yes or no to the design; nothing is built.**
