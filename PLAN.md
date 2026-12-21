@@ -701,6 +701,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   id hangs it before Entryway's exit door) AFTER in front of the night room, nothing NOW or THEN; a place marked,
   not a ready-made way out (BLUE in the brass frame still makes it); (2) and (3) above, the sky and the list of
   doors. He answered the order alone; (2) and (3) were neither taken nor refused.
+  **Superseded 2026-12-22**: MAP25 now leads to MAP27, and MAP26 comes after it ("The play order: MAP25, MAP27, MAP26, MAP28", at the end).
 - **The night room NOW behind the yellow door: a brass frame that does nothing** (told to Vadim 2026-12-05, his to
   say). Since the neck is open NOW the room is walked into; with DN shut THEN it is not taken by Doom's stone and
   shows Ajar's room with the blue-inlaid brass frame, dead NOW (with DN open THEN Doom's stone covers it, as built
@@ -825,6 +826,9 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
+- **Since the swap it follows MAP27** (2026-12-22, "The play order: MAP25, MAP27, MAP26, MAP28", at the end):
+  `PLAN.md`'s "No wide door before MAP27" and any start words that assume MAP25 just behind him are to be looked at;
+  MAP34 returns here.
 
 ### MAP27 "Vacant Possession"
 
@@ -895,6 +899,10 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   The built puzzle of the leaves (the mastermind in the hall, the burst wall, the secret way to MAP34) is
   gone through again with it. The rough version first; the model, the full checks and the look after his yes.
   **A**: the story's first cause, and the player cannot read it.
+- **Since the swap it follows MAP25** (2026-12-22, "The play order: MAP25, MAP27, MAP26, MAP28", at the end): he meets the
+  128-wide door here first (it was MAP26's): its first meeting must be simple; and he arrives with what MAP25 left
+  him, not MAP26's stock: supplies for play. **Task map27-gate**: after main is merged into it, its mode 1 must end
+  in MAP26.
 - **The keepers' things on the eve** (agreed with Vadim, 2026-12-21, with MAP23's specimen room: "Owed", MAP23,
   and "MAP23 and MAP27: the keepers are the part that stays", at the end; nothing built): the study's first
   plinths hold the same animal things as MAP23's specimen room; the empty cellar (the cyberdemon's cave AFTER)
@@ -69951,3 +69959,33 @@ identical, 9 differ (mapinfo.txt, MAP22.wad, MAP02/MAP10/MAP30.wad by one thing 
 onsidelobby.zs, onsidelobbytest.zs, side22test.zs), 706 new pictures. Merged after it. **Not played by Vadim.**
 Next, on his word only: his play of MAP22's lobby, of SIDE3, of SIDEE and of room 106's mends; the start NOW (Owed,
 MAP22) fitted round the lobby; Entryway's hall as MAP26's start.
+
+## The play order: MAP25, MAP27, MAP26, MAP28 (Vadim, 2026-12-22; by order alone)
+
+Vadim, 2026-12-22: "BTW shouldn't we swap maps 26 and 27 now?", and to the answer: "Yes, let's swap then, it makes
+more sense". The order is now MAP25 "Open Door Policy", MAP27 "Vacant Possession", MAP26 "Any Door Will Do", MAP28
+"Return to Depot". The lumps, the files and the names keep their numbers.
+
+**Why.** MAP27 is being rebuilt (task `map27-gate`, not merged) so that Doom holds one sealed room of the Institute
+AFTER and the player himself lets it out on the eve. MAP26 shows Doom's Earth at large, so it comes after the cause,
+not before it.
+
+**What was changed** (task `swap-26-27`, built by Claude on Opus):
+- `src/mapinfo.txt`, `next`: MAP25 to MAP27, MAP27 to MAP26, MAP26 to MAP28, MAP34 to MAP26 (else the secret route
+  would skip MAP26). MAP27's `secretnext` stays MAP34. Every way out of these maps ends by Exit_Normal or Exit_Secret,
+  which read these; none names a map. The classic package holds the maps alone and has no list of its own.
+- The tests: `map27test.zs` (MODES 1 and 8, `levelEndsToNext`) and `map34.zs` (MODE 4, now `levelLeftForMAP26`) expect
+  MAP26. MAP25's and MAP26's walks check no name.
+- `STORY.md`: the levels' lines, and "The gate", point 6 and the paragraph after point 11, where they said he had
+  seen MAP26 before MAP27.
+
+**What it leaves.**
+- The automap's label and the save menu show the lump's number: MAP27 comes before MAP26 there.
+- A full renumbering is not done: about 600 mentions in 83 files of `tools/` and `src/`, 1,100 lines of this file.
+  Traps: id's Monster Condo is also "MAP27" in `tools/classic.py` and `tools/map_hinge.py`, and `classic.py`'s music
+  table goes by id's numbers. It must not start before task `map27-gate` is merged.
+- No level's start says where he comes from, and nothing is taken or given between these maps; MAP34 keeps his arms
+  and gives them back in its own way out, whatever comes next. What merely becomes odd: MAP26 no longer follows
+  Entryway with Underhalls (the link of 2026-12-05, "Owed", MAP25), and the 128-wide door is met first in MAP27
+  ("Owed", MAP27).
+- The sections above this one that say "MAP27 to MAP28" or "MAP26 to MAP27" are history.

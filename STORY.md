@@ -221,7 +221,7 @@ Decided with Vadim on 2026-12-21 (`PLAN.md`, "MAP27: the gate is how Doom comes 
    Doom's make. How it came onto the site is not said.
 6. **The player's hand (MAP27; shown, never told).** As changed on the evening of 2026-12-21, Vadim's pick
    ("A"; `PLAN.md`, "MAP27: the gate as a loop of his own hand", at the end):
-   - He starts AFTER, on Doom's Earth, as MAP25 and MAP26 left him. In the hall the gate stands whole and
+   - He starts AFTER, on Doom's Earth, as MAP25 left him. In the hall the gate stands whole and
      old, rusted into its frames, and what lives AFTER comes out of it. It cannot be taken down. The game's
      own line for it is said there: "This door was found hanging. / Nobody has hung it yet."
    - By the ten-year door he goes to the eve, to take it down before it rusts. On the eve the row is empty:
@@ -247,8 +247,8 @@ Decided with Vadim on 2026-12-21 (`PLAN.md`, "MAP27: the gate is how Doom comes 
 
 How Vadim put it, 2026-12-21: "So I moved to AFTER to see if I can prevent that leak. Then I moved to THE EVE
 and actually caused that leak, which then get to THEN with experiment 15th THEN (map25)". His first order (a
-peaceful AFTER, then the gate hung) is not kept: AFTER is already Doom's in MAP25 and MAP26, and the study and
-Doom's AFTER are both effects of the same gate. Its sense is kept: he goes to the eve to prevent it, and
+peaceful AFTER, then the gate hung) is not kept: AFTER is already Doom's in MAP25, and the study and Doom's
+AFTER are both effects of the same gate. Its sense is kept: he goes to the eve to prevent it, and
 causes it.
 
 ## Where the two found doors come from: open, on purpose
@@ -279,9 +279,10 @@ one BEFORE and leaves the other in the depot) is shown and stays.
   Its keepers are the part of the Institute that stays (to build: their specimen room, which is MAP27's study).
 - MAP24 "Left Hanging": the endurance wing, NOW, THEN (the 14th) and BEFORE. The green door; door No. 1.
 - MAP25 "Open Door Policy": NOW, THEN (the 15th) and AFTER. He runs Experiment 1.
-- MAP26 "Any Door Will Do": AFTER, space only.
 - MAP27 "Vacant Possession": AFTER and the eve, by a ten-year door. The gate to Doom's own world: found hanging
   AFTER, hung by him on the eve (to build; "The gate").
+- MAP26 "Any Door Will Do": AFTER, space only: Doom's Earth at large, after its cause.
+  The play order is MAP25, MAP27, MAP26, MAP28 (Vadim, 2026-12-22); the lumps keep their numbers.
 - MAP28 "Return to Depot": through the machine to the held 15th, by rig 2 (the bench machine, set to 36
   hours back) to the night of the 13th; the door left in the depot, and he stranded there.
 - MAP29 "Second Fix": THEN, the night of the 13th and the 14th (NOW's square only through door 4, after the
