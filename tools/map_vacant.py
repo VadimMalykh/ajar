@@ -132,23 +132,37 @@ HUNG0 = 1                        # the doorway the night room's door hangs in on
 # (the gate as a loop, 2026-12-21: the Flip no longer leans in XA's room 144: it hangs on the eve from the first tic in the
 # brass frame's twin, PINK, onto the hall: night_room(), FLIP_HUNG0)
 # (Doom's part follows its door, 2026-12-21: the gate's left leaf no longer leans in the study: it hangs on the eve from
-# the first tic in the frame S, the museum's way's end: S_FRAME, S_CUT)
+# the first tic in the frame S, in hall 58: S_FRAME, S_CUT)
 LEAN = {9: (1183, 1600, 180, 0)}        # the gate's middle leaf: the store, where its two aisles cross (x 1087..1280,
                                         # y 1537..1662), facing west, down the aisle from the store's west side
 LEAN_FAR = {FLIP: FAR0 + FLIP_STORE, 9: FAR0 + 9}
 # Doom's part follows its door (PLAN.md of that name, 2026-12-21; tools/puzzle27v2.py VARIANT OUTANY): the frame S, for
-# the gate's leaves only (hinge.zs Refuses), 128 wide, in the end wall of the room of the four columns (sector 70, line
-# 685: the mouth of id's passage 74, cut away), at both times; the left leaf hangs in it on the eve from the first tic.
+# the gate's leaves only (hinge.zs Refuses), 128 wide, at both times; the left leaf hangs in it on the eve from the first
+# tic. Since the second rough version (2026-12-22) it stands in the end wall of hall 58's north arm (line 431, 256 wide,
+# the middle of it, facing south down the hall): room 70, the four columns, is a memorable place and stays as it was.
 # He starts AFTER in hall 58, looking down it into room 70 (Vadim's picture 6), inside Doom's first part (DOOM_AREA).
 S_FRAME = 106                    # 126 AFTER, 146 on the eve (hinge.zs S_A, S_E)
-S_CUT = (685, 0)                 # from (1792, -1216) to (1792, -1344)
-S_AT = (1768, -1280, 180)        # the leaf hung in it: 24 in front of its face
+S_CUT = (431, 64)                # from (576, -640) to (704, -640)
+S_MOUTH = ((576, -640), (704, -640))
+S_AT = (640, -664, 270)          # the leaf hung in it: 24 in front of its face
+S_SEC = 58
 S_LEAF = 8
 START_THING, START_AT = 3, (320, -1168, 0)      # id's player 1 start (in room 134), and where it stands now
 GUN_THING, GUN_AT = 99, (416, -1216)            # id's shotgun, which lay by id's start (-864, 1952): by the new one
 # Doom's first part AFTER: what is reached from hall 58 without door 166 (id's sectors; doom_area() floods it and refuses
 # another set), marked user_doom27 1, the rest of the house AFTER 2 (map27.zs: still until Doom is out)
 DOOM_DOOR = 166
+# Door 166 is the Institute's fire door at both times (2026-12-22, Vadim: "this door should be closed (kind of fire-door
+# that we had in map25)"): shut on the eve too, MAP25's steel leaf on both faces, its jambs MAP25's trim, AFTER both
+# rusted (MAP25's own AFTER); a Doom door by the player's USE (150 tics), no monster opens it or passes it
+# (blockmonsters) until it is burst (map27.zs BurstDoor).
+FIRE_FACES = (75, 76)            # its two faces: 164 | 166, 165 | 166
+FIRE_JAMBS = (63, 64, 65, 66, 67, 68)     # one-sided, of 164, 166, 165
+FIRE_LOOK = {False: ("AJ0B0128", "AJ0TRIM", "AJ0TRIF"), True: ("AJBO0128", "AJTRIM", "AJTRIMF")}   # (by eve)
+# The eve's own small company in Doom's first part from the start: it came through the open leaf (type, x, y, angle)
+EVE_COMPANY_TID = 640
+EVE_COMPANY = ((3001, 560, -800, 250), (3001, 720, -860, 225), (3001, 940, -1200, 180), (3002, 660, -1190, 180),
+               (3002, 1080, -1110, 180), (3005, 640, -900, 230))
 DOOM_AREA = {54, 55, 56, 57, 58, 59, 60, 61, 66, 67, 68, 69, 70, 71, 72, 100, 101, 165, 175, 176, 177, 178}
 MUSIC = C.MUSIC["MAP27"]         # the house AFTER plays MAP27's own (D_ROMER2), as before, not Refueling Base's
 
@@ -437,6 +451,35 @@ def doom_area(p):
     p.notes.append(f"Doom's first part AFTER: sectors {sorted(seen)}, shut by door {DOOM_DOOR}")
 
 
+def fire_door(p, eve):
+    """Door 166 the Institute's fire door (FIRE_FACES ...)."""
+    leaf, trim, flat = FIRE_LOOK[eve]
+    s = p.sectors[DOOM_DOOR]
+    s.update(heightceiling=s["heightfloor"], textureceiling=flat)
+    for i in FIRE_FACES:
+        l = p.lines[i]
+        if p.side_sector(i, 1) != DOOM_DOOR:
+            raise ValueError(f"MAP27: line {i} is not door {DOOM_DOOR}'s face")
+        p.set_line(i, "Door_Raise", 0, 16, 150, on="playeruse", repeat=True)
+        l["blockmonsters"] = True
+        l.pop("dontpegtop", None)
+        sd = H.own_side(p, i)
+        for k in [k for k in sd if k.startswith(("offset", "scale"))]:
+            del sd[k]
+        sd["texturetop"] = leaf
+    for i in FIRE_JAMBS:
+        sd = H.own_side(p, i)
+        sd.update(texturemiddle=trim)
+    p.notes.append(f"door {DOOM_DOOR}: the Institute's fire door ({leaf}), shut, no monster through it")
+
+
+def eve_company(p):
+    for kind, x, y, angle in EVE_COMPANY:
+        if p.sector_at((x + p.dx, y + p.dy)) != S_SEC:
+            raise ValueError(f"MAP27: the eve's company at ({x}, {y}) is not in hall {S_SEC}")
+        p.add_thing(kind, x, y, angle, id=p.tag(EVE_COMPANY_TID))
+
+
 def house(wadf, xl, eve, gate=True):
     k = EVE_N if eve else AFTER_N
     dx = SHIFT * (2 if eve else 1)
@@ -465,6 +508,10 @@ def house(wadf, xl, eve, gate=True):
         sid = S_FRAME + THEN_ID * (BEFORE if eve else THEN)
         p.cut(*S_CUT, sid, sid - THEN_ID if eve else sid + THEN_ID, width=128, height=128, stub=STUB_W, fit=True,
               trim=EVE_TRIM if eve else DK_TRIM, only=NO_TENYEAR)
+        next(l for l in p.lines if l is not None and l.get("id") == sid)["blockmonsters"] = True   # (as the far doorway's)
+        fire_door(p, eve)
+        if eve:
+            eve_company(p)
     gate_row(p, eve)
     burst_wall(p, eve)
     # id's exit door 152: its inner face (786, made a wall of 152 by trim()) the passage's mouth to the night room
@@ -602,7 +649,7 @@ def walk_graph(p, eve):
     def fc(s):
         S = p.sectors[s]
         f, c = S["heightfloor"], S["heightceiling"]
-        if not eve and c <= f and s not in hinge:
+        if (not eve or s == DOOM_DOOR) and c <= f and s not in hinge:      # (on the eve the fire door alone is shut)
             c = H.open_height(p, s)
         return f, c
 

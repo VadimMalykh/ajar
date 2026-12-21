@@ -1342,7 +1342,7 @@ class AjarThenHandler : EventHandler
 		c.at = at;
 		c.weight = a.Mass;
 		c.bodyRadius = a.radius;
-		c.A_SetTranslation('AjarDust');
+		c.A_SetTranslation(AjarHinge.Vacant() ? 'AjarDustAfter' : 'AjarDust');      // (MAP27: as its bones, hinge.zs: AjarDust came out a white blur in a leaf's light)
 		if (of && !atStart) c.FadeIn();
 		corpses.Push(c);
 		if (CVar.GetCVar("ajar_autotest").GetInt())

@@ -1644,6 +1644,8 @@ def make_all():
     gfx_eve27body.make(out)
     import gfx_study27                                           # ... the study's plinths, tags, page, switch (eve27.study27)
     gfx_study27.make(out)
+    import gfx_fire27                                            # ... the burst fire door's pieces (map27.zs BurstDoor)
+    gfx_fire27.make(out)
     import gfx_jigsaw                                           # the jigsaw wall lab: the yard's far wall, floor, stripe
     gfx_jigsaw.make(out)
     import gfx_blank                                             # the blank door lab: the blank leaves, their backs, plates

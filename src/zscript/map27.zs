@@ -334,7 +334,9 @@ class Map27 : EventHandler
 
 // --- Doom's part follows its door (PLAN.md of that name, 2026-12-21; the rough version) ---------------------------------
 // AFTER Doom holds one closed part of the house: the museum's way (hall 58 and what opens off it), the study and the lift
-// corridor, shut by id's door 166 (the sectors marked user_doom27 1, the door 3: map_vacant.doom_area). He starts in it.
+// corridor, shut by door 166 (the sectors marked user_doom27 1, the door 3: map_vacant.doom_area), at both times the
+// Institute's fire door, which no monster opens or passes (map_vacant.fire_door). He starts in it. On the eve a small
+// company that came through the leaf hanging there lives in it too (map_vacant.eve_company, tid EVE_COMPANY).
 // The rest of the house AFTER (marked 2; 4 id's blue door 148; 5 the hinge doorways' door sectors, hinge.zs's) is STILL
 // from the load: the eve's rooms ten years left. Still() takes each line's and sector's look from its twin on the eve
 // (walls with their offsets and scales, flats, light, a little darker and paler), opens id's doors as the eve's arches
@@ -420,6 +422,8 @@ extend class Map27
 				if (s && t && MarkOf(s) >= REST && MarkOf(s) != DOOR166 && done.Find(s) == done.Size()) { done.Push(s); StillSector(s, t); }
 			}
 			if (mf == DOOR166 || mb == DOOR166) continue;
+			string own = TexMan.GetName(l.sidedef[0].GetTexture(Side.mid));
+			if (own ~== "AJ0TRIM") continue;             // (the fire door's jambs, rusted: as they are)
 			int id = l.GetID(0);
 			if (id > 0 && id < 10000 && id != AjarHinge.MOUTH_ID) continue;       // (the frames' and far sides' own lines: hinge.zs, ajar.zs; id's tags are 10000 and up)
 			int at = stL.Size();
@@ -578,6 +582,7 @@ extend class Map27
 		}
 		for (int i = 0; i < away.Size(); i++) BringBack(i);
 		BurstDoor();
+		FreeCompany();
 		let mo = players[consoleplayer].mo;
 		if (mo) mo.A_Quake(6, 45, 0, 8192, "");
 		S_StartSound("world/barrelx", CHAN_AUTO, 0, 1.0, ATTN_NONE);
@@ -586,11 +591,12 @@ extend class Map27
 		if (CVar.GetCVar("ajar_autotest").GetInt())
 			Console.Printf("AJARTEST info Doom is out at t=%d: leaf %d in %d on the eve; %d things back, door 166 burst %d", level.maptime, AjarHinge.LeafK(AjarHinge.Num(leaf)), outFrame, away.Size(), brokenOpen);
 	}
-	// id's door 166 burst, at both times: open for good, broken edges, its rubble on both sides
+	// The fire door 166 burst, at both times, for good: its way open, its frame whole, no monster held any more; the leaf
+	// torn in pieces (tools/gfx_fire27.py), AFTER the same pieces ten years rusted: the big half lying outside it, the
+	// other leaning on the south jamb, the leaf's torn top in its slot, scraps. The way by them 64 and more (96 between the
+	// leaning half and the north jamb).
 	void BurstDoor()
 	{
-		TextureID none, edge = TexMan.CheckForTexture("AJGHOLE", TexMan.Type_Any);
-		none.SetNull();
 		for (int t = 0; t < doorS.Size(); t++)
 		{
 			Sector s = doorS[t];
@@ -601,33 +607,66 @@ extend class Map27
 				if (!l.backsector) continue;
 				Sector o = l.frontsector == s ? l.backsector : l.frontsector;
 				top = min(top, o.ceilingplane.ZAtPoint(o.centerspot));
+				l.special = 0;
+				l.flags &= ~Line.ML_BLOCKMONSTERS;
 			}
 			CeilTo(s, top);
 			if (abs(s.ceilingplane.ZAtPoint(s.centerspot) - top) < 0.01) brokenOpen++;
-			double high = top - s.floorplane.ZAtPoint(s.centerspot);
-			Vector2 sz = TexMan.GetScaledSize(edge);
-			for (int i = 0; i < s.lines.Size(); i++)
-			{
-				Line l = s.lines[i];
-				if (!l.backsector) continue;
-				l.special = 0;
-				l.flags &= ~Line.ML_BLOCKMONSTERS;
-				Side sd = l.sidedef[l.frontsector == s ? 1 : 0];
-				l.sidedef[0].SetTexture(Side.mid, none);
-				l.sidedef[1].SetTexture(Side.mid, none);
-				sd.SetTexture(Side.mid, edge);
-				sd.SetTextureXOffset(Side.mid, 0); sd.SetTextureYOffset(Side.mid, 0);
-				sd.SetTextureXScale(Side.mid, sz.x / l.delta.Length());
-				sd.SetTextureYScale(Side.mid, sz.y / high);
-			}
-			static const double dx[] = { -34, -58, 30, 52, -82, 78, 26 };
-			static const double dy[] = { 38, -20, -40, 22, 10, -46, 48 };
-			for (int k = 0; k < 7; k++)
-			{
-				Vector2 p = s.centerspot + (dx[k], dy[k]);
-				let rb = Actor.Spawn("AjarGateRubble", (p, level.PointInSector(p).floorplane.ZAtPoint(p)));
-				if (rb) { rb.frame = k % 2; rb.angle = 45 * k; }
-			}
+			bool old = t == 0;               // (doorS: AFTER, the eve)
+			Vector2 c = s.centerspot;
+			Wreck(old, 0, c + (-122, 48), 0, 18);
+			Wreck(old, 1, c + (0, -62), 0, 0);
+			Wreck(old, 2, c, top, 0);
+			Wreck(old, 3, c + (72, 26), 0, 40);
+			Wreck(old, 3, c + (104, -52), 0, 160);
+			Wreck(old, 3, c + (-84, -34), 0, 260);
+			Vector2 b = c + (0, -48);
+			Actor.Spawn("AjarFireWreckBlock", (b, level.PointInSector(b).floorplane.ZAtPoint(b)));
 		}
 	}
+	static void Wreck(bool old, int f, Vector2 p, double z, double angle)
+	{
+		if (f != 2) z = level.PointInSector(p).floorplane.ZAtPoint(p);
+		let w = Actor.Spawn(old ? "AjarFireWreckOld" : "AjarFireWreck", (p, z));
+		if (w) { w.frame = f; w.angle = angle; }
+	}
+	// the eve's company behind the door is loose, and has heard it
+	const EVE_COMPANY = 20640;          // (map_vacant.EVE_COMPANY_TID, the eve's tag)
+	int companyFreed;
+	void FreeCompany()
+	{
+		let mo = players[consoleplayer].mo;
+		let it = level.CreateActorIterator(EVE_COMPANY);
+		Actor a;
+		while (a = it.Next())
+		{
+			if (a.health <= 0) continue;
+			companyFreed++;
+			if (a.target || !mo || mo.health <= 0 || (mo.player.cheats & CF_NOTARGET)) continue;
+			a.target = mo;
+			a.SetState(a.SeeState);
+		}
+	}
+}
+
+// The burst fire door's pieces, each a model (src/modeldef.txt, tools/gfx_fire27.py): frames A to D
+class AjarFireWreck : Actor
+{
+	Default { Radius 16; Height 8; +NOBLOCKMAP +NOGRAVITY +DONTSPLASH }
+	States
+	{
+	Spawn:
+		AJ7F A -1;
+		Stop;
+	Other:
+		AJ7F BCD -1;
+		Stop;
+	}
+}
+class AjarFireWreckOld : AjarFireWreck { }
+// the leaning half stands in the way (unseen)
+class AjarFireWreckBlock : Actor
+{
+	Default { Radius 16; Height 80; +SOLID +INVISIBLE +NOGRAVITY +DONTSPLASH }
+	States { Spawn: TNT1 A -1; Stop; }
 }

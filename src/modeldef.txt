@@ -1,0 +1,65 @@
+// MAP27's burst fire door (tools/gfx_fire27.py makes the models and skins; map27.zs AjarFireWreck)
+Model AjarFireWreck
+{
+	Path "models"
+	Model 0 "ajfirea.obj"
+	Skin 0 "ajfirenew.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex AJ7F A 0 0
+}
+Model AjarFireWreck
+{
+	Path "models"
+	Model 0 "ajfireb.obj"
+	Skin 0 "ajfirenew.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex AJ7F B 0 0
+}
+Model AjarFireWreck
+{
+	Path "models"
+	Model 0 "ajfirec.obj"
+	Skin 0 "ajfirenew.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex AJ7F C 0 0
+}
+Model AjarFireWreck
+{
+	Path "models"
+	Model 0 "ajfired.obj"
+	Skin 0 "ajfirenew.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex AJ7F D 0 0
+}
+Model AjarFireWreckOld
+{
+	Path "models"
+	Model 0 "ajfirea.obj"
+	Skin 0 "ajfireold.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex AJ7F A 0 0
+}
+Model AjarFireWreckOld
+{
+	Path "models"
+	Model 0 "ajfireb.obj"
+	Skin 0 "ajfireold.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex AJ7F B 0 0
+}
+Model AjarFireWreckOld
+{
+	Path "models"
+	Model 0 "ajfirec.obj"
+	Skin 0 "ajfireold.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex AJ7F C 0 0
+}
+Model AjarFireWreckOld
+{
+	Path "models"
+	Model 0 "ajfired.obj"
+	Skin 0 "ajfireold.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex AJ7F D 0 0
+}
