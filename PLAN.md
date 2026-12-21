@@ -848,10 +848,13 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   is dressed as the house's big run, with MAP23's bars and run card, which also pays "the cyberdemon's cave a
   cellar 700 wide with nothing in it", below. In one task with MAP23's room or after it, so that the things are
   the same. **B**.
-- **Doom's own doors look medieval, not Doom's** (Vadim, 2026-12-20, same message: "that doors itself, looks
+- ~~**Doom's own doors look medieval, not Doom's** (Vadim, 2026-12-20, same message: "that doors itself, looks
   more like something mideval, rather then doom's, right? Maybe we could rethink that later."). A new look for
   them, as a look board for his choice; with the item above, since what the door is decides how it looks.
-  **B**.
+  **B**.~~ Picked by Vadim on 2026-12-21 from the board (https://claude.ai/artifact/U9SMsHEVy5K8euQmb8Wy2j, four
+  looks, his word: "Option 2"): brown tech, built in task `map27-gate-look` ("MAP27: the gate's look: brown tech",
+  at the end). Still owed of it: the leaves as bodies (a leaning leaf is a flat card); how a hung leaf shows in the
+  row (today an opening onto the gatehouse); the rusted age shown AFTER (built in, unused: with the gate's task).
 - **Vadim, 2026-12-18: "secret exit is better, but could we put blue door in some other place at least?"** The
   secret night room's BLUE leans beside its own frame. The model's study (2026-12-18) says where else it can stand:
   never leaning loose; on a rack of its own, going into no frame but its own; as an ordinary 64 door at six places
@@ -69710,3 +69713,39 @@ surgery, and he called the level good as played.
 - MAP23's other owed item (the stones go, a device built after rig 2) is a thing of the same department: one
   design may hold both.
 - NOW's kept door must not read as a way in: no frame, no handle to try that answers.
+
+## MAP27: the gate's look: brown tech (Vadim's pick, 2026-12-21)
+
+Task `map27-gate-look` (a worker on Opus). Vadim, 2026-12-20, of the gate's leaves: "looks more like something
+mideval, rather then doom's". **The board** (https://claude.ai/artifact/U9SMsHEVy5K8euQmb8Wy2j): four looks, each one
+picture of 384 by 128 over the three leaves (a shuffled gate told from a whole one; each leaf alone says its third),
+each new and old (ten years on, rusted), photographed in MAP27 (MODE 28) and flat at 4x:
+- 0 as it was: id's BIGDOOR5 three times with Ajar's iron arch, straps and boss (timber; the reference);
+- 1 UAC steel: BIGDOOR2's top band, edges and hazard foot, BIGDOOR1's brushed plate and its UAC band across the three;
+- 2 brown tech: id's BIGDOOR4 made wide and mirrored about the middle leaf; **picked: "Option 2"**;
+- 3 Doom's hell: the Icon of Sin's face (ZZZFACE4) across the three, green marble, dark iron bands.
+
+**How the picture is made** (`tools/gfx_gate27.py`, called by `tools/gfx_hinge.make_gate`): nothing of id's is in the
+repository. The look is a list of pieces of id's textures by name, each cut out by a TEXTURES WallTexture of its size
+(AJGXnnn: BIGDOOR4 at its corner), laid on the gate's 384 by 128: BIGDOOR4's left 64 at the left end, its columns 32..96
+twice toward the middle, then the same turned over (FlipX) to the right end. The game puts them together from the
+player's IWAD when it loads. AJAR_GATE27=0 builds the timber gate as before (make_gate's own path); the board's looks
+1 and 3 are in commit aac4cd34.
+- **New** (what every leaf shows today, at both times): AJGL1..3 (the leaves), and as before AJGA, AJGB, AJGC A0
+  (leaning), AJGH1..3 (in the hand), AJGS1..3 (far side), AJGF1..3 (face). hinge.zs is not touched.
+- **Old, built in and unused** (for the task that shows the gate rusted AFTER): AJGU1..3 (Ajar's drawing of the rust:
+  runs from the rivets and the bands' seams, the leaves' edges eaten, the paint gone in patches, the foot stained;
+  laid with `Style Overlay`, since CopyAlpha copies its alpha into the leaf and left it see-through), AJGK1..3 (the
+  old leaves: BIGDOOR4's pieces dulled by Blend 96,66,44 at 0.24, the rust over them), sprites AJGD, AJGI, AJGW A0
+  (leaning: hinge.zs would list them in AjarDoor's states so that they load), AJGJ1..3 (hand), AJGT1..3 (far side),
+  AJGE1..3 (face).
+- **MODE 28** (`src/zscript/map27test.zs` GateLookViews27, `tools/smoke_MAP27_28.cfg`): the leaves leaning in the
+  study (two views) and the store, the gate shut in the row from the hall's middle, close, at a slant, one leaf
+  missing (these four STAGED: the row's faces set to AJGS1..3 by script, since the level draws no leaf hung in the
+  row), the gatehouse's far sides, a leaf in the hand. `tools/board27gate_page.py` made the board's pictures and page.
+
+**What is weak in brown tech** (the worker's eye): the middle module of BIGDOOR4 repeats four times, mirrored, and
+reads busy; the middle leaf holds the mirror's seam, two pipe joints face to face; BIGDOOR4 is rust-brown already, so
+the old age differs least of the four from the new one (darker, the runs and the stained foot, not much more); a leaf
+leaning alone reads as a Doom wall panel more than as a door; the hazard stripes at the foot (meeting in a chevron at
+the middle) are what says "door" most.
