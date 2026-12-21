@@ -593,6 +593,19 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   the thing at the end of the run, its look and its name, the intake board's last lines ("BY THE STONE",
   "SINCE: BY THE STONES."), and `STORY.md`, point 6. To settle first: what the device is called and how it
   sits with rig 2 standing set 36 hours back on the 13th to the 15th. **A**: a thing in the level with no cause.
+- **The keepers' specimen room: MAP27's study in MAP23** (Vadim, 2026-12-21: "in map23 we probably see part of
+  the same department, who were studying Doom animals ... So what if we add to map23 some part of map27 that had
+  Doom things lab and maybe something else?"; agreed the same day: "Yes, let's add this, not builds for map23 in
+  this session, only plan and story"). **Nothing built; a design first.** "MAP23 and MAP27: the keepers are the
+  part that stays", at the end. To build:
+  - THEN: MAP27's study (id's console room behind door 69, in the Institute's look) as a side wing of the animal
+    house, the keepers' specimen room: the same numbered plinths with tags, the same desk with the log, the
+    glass bell with the skull; only the first plinths filled, with animal things, the rest bare. Nothing "found
+    on the site" in it: THEN is before the 15th.
+  - NOW: that room's door shut and kept, light under it, the plate "SEALED / BY ORDER / NO ENTRY" that hangs in
+    MAP27; the one kept thing in the ruin, not entered.
+  - The level's puzzle is not touched (played by him 2026-12-10: "map23 is good").
+  **B**: seen early, explained later; and the story's "one part stays" is shown nowhere yet.
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
   file): the hall doubled, the north passage, the lecture room, the surgery, the bone room, the gallery, the stalls'
   run to y 1920, two secrets. **Played by Vadim, 2026-12-10: "map23 is good"**, with no note on the new fights
@@ -814,19 +827,27 @@ secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": a
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
 - **How Doom comes to Earth AFTER, told** (Vadim, 2026-12-20: "in map27 we have special door to the doom own
   world. So obviously this is how monsters get to the earth AFTER, right? But this part of story is not clear by
-  now."). **Decided with Vadim on 2026-12-21, nothing built** (his word: "add this to plan and story (don't
-  start building yet)"): `STORY.md`, "The gate", and "MAP27: the gate is how Doom comes to Earth AFTER", at the
-  end. To build, by that section:
-  - the gate hangs whole on the eve when the level starts, and stands old and rusted AFTER (today its leaves
-    lean in the study, and AFTER is Doom's all the same: the play says the gate does not matter);
-  - the leaves taken down on the eve: AFTER is the Institute, forty years on, lit and whole, at once: one room
-    and what is seen from it, a dead end;
-  - the gate hung again is the way on;
+  now."). **Decided with Vadim on 2026-12-21**: `STORY.md`, "The gate", and "MAP27: the gate is how Doom comes
+  to Earth AFTER", at the end. **Changed the same evening to a loop of his own hand** (his pick: "Yes, I like
+  it, let's go with A"), and the hold ("don't start building yet") lifted ("Start the plan"): "MAP27: the gate
+  as a loop of his own hand", at the end. **Being built: task `map27-gate`, a rough version for him to play
+  first.** To build:
+  - AFTER, from the start, the gate stands whole in the hall's row, old and rusted in, not to be taken down;
+    Doom's own come out of it; there the line "This door was found hanging. / Nobody has hung it yet.";
+  - on the eve the row is empty, the three leaves stand as finds, the house is lit and quiet;
+  - hanging the three leaves is on the plain way out, and at the third Doom comes through into the eve's
+    house, seen;
   - in the study a photograph of MAP25's neck, the two red doors side by side: "the site";
-  - maybe one plate in the saved AFTER ("EXPERIMENT 1. NO RESULT.", the words to settle).
-  The built puzzle of the leaves (the mastermind in the hall, the burst wall, the secret way to MAP34) is the
-  same mechanism in small and is gone through again with it. A model of the moves before any brief.
+  - not in it: the saved AFTER (an extra for later if he asks: the gate taken down after he hung it).
+  The built puzzle of the leaves (the mastermind in the hall, the burst wall, the secret way to MAP34) is
+  gone through again with it. The rough version first; the model, the full checks and the look after his yes.
   **A**: the story's first cause, and the player cannot read it.
+- **The keepers' things on the eve** (agreed with Vadim, 2026-12-21, with MAP23's specimen room: "Owed", MAP23,
+  and "MAP23 and MAP27: the keepers are the part that stays", at the end; nothing built): the study's first
+  plinths hold the same animal things as MAP23's specimen room; the empty cellar (the cyberdemon's cave AFTER)
+  is dressed as the house's big run, with MAP23's bars and run card, which also pays "the cyberdemon's cave a
+  cellar 700 wide with nothing in it", below. In one task with MAP23's room or after it, so that the things are
+  the same. **B**.
 - **Doom's own doors look medieval, not Doom's** (Vadim, 2026-12-20, same message: "that doors itself, looks
   more like something mideval, rather then doom's, right? Maybe we could rethink that later."). A new look for
   them, as a look board for his choice; with the item above, since what the door is decides how it looks.
@@ -994,12 +1015,12 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   still. The Chasm's ledges AFTER under fire (lost souls and cacodemons over the nukage), the 64 gap to platform 31
   at a walk, the lava pits' pads (AFTER a fall costs 40 to 60 health), and the cave AFTER with id's cyberdemon
   (skills 3 to 5) between the ledge and the found door are the places to watch.
-- **B: What the Institute's own things say on the eve, as the errand of MAP28 (the depot)**: with MAP28's outline
-  ("MAP27 comes just before the trip THEN to the depot").
+- ~~**B: What the Institute's own things say on the eve, as the errand of MAP28 (the depot)**~~: closed
+  2026-12-21. MAP28 stays wordless about the errand (Vadim, 2026-12-08, "Owed", MAP28), so the eve owes it no
+  words; put to him so in the plan of 2026-12-21 and not objected to ("Start the plan").
 - **B: Music: the eve's still piece and the last fight's are stand-ins; Vadim chooses.** (AFTER plays by place:
   the house D_ROMER2, The Chasm D_THEDA3; the eve AJM_EMY3.)
-- **B: Where the level's way out leads**: `next = "MAP27"` until MAP28 is built, so the plain way out begins the
-  level again.
+- ~~**B: Where the level's way out leads**~~: `next = "MAP28"` since MAP28 was built (`src/mapinfo.txt`).
 - **B: the memorable things of its parts that go to the maps 11 to 20** (Vadim, 2026-12-06): what is put into a
   part there to be remembered is put into the same part here. With each part's task: "Across the maps", below.
 - **B: the store (the fitters' shop: numbered bays, a workbench in each) appears in one of the earlier maps** (Vadim,
@@ -69600,3 +69621,92 @@ of the build now prints its seconds ("time: ...") and a table at the end (tools/
 - **SEED is set** (`games/ajar.conf` in the flow's repository, commit 0242edc): the five cache files go into every
   new worktree and back into main with a packed package. A worktree made before this merge has no cache: its first
   build is a full one.
+
+## MAP27: the gate as a loop of his own hand (Vadim's pick "A", 2026-12-21; a rough version to play first, nothing built)
+
+Follows "MAP27: the gate is how Doom comes to Earth AFTER", above. The result is in `STORY.md`, "The gate", points
+6 to 10. Task `map27-gate`; the doors' look board is task `map27-gate-look`.
+
+**Vadim, 2026-12-21, on starting the plan:** "The only concern, as we discussed Doom door should already hang at
+the start, then I remove it, and then I hang it again. But it won't look like a loop. It just looks like someone
+hang it before and I basically didn't change anything. Maybe we can think of some ideas to make it more like a
+loop (so it's me who actually opened the Gate and let Doom world on Earth AFTER)?"
+
+**Three ideas put to him (Claude on Fable); his word: "Yes, I like it, let's go with A".**
+
+- **A, taken: "Nobody has hung it yet".** AFTER the gate stands whole and rusted in from the start, Doom's own
+  come out of it, it cannot be taken down. He goes to the eve to take it down before it rusts: the row is empty,
+  the leaves stand as finds, the house is lit and quiet. The way on exists only in the house Doom broke, so he
+  hangs them, and at the third Doom comes through before his eyes. The found door's rule and its line. Named to
+  him as weak: no saved AFTER is seen; what changes before his eyes is the eve.
+- B, not taken: the gate hangs on the eve from the start but locked, a skull-key door; the key lies only in
+  Doom's AFTER and he brings it back. The Institute hung it, so he is half the cause.
+- C, not taken: he sees a man in his armour hang the last leaf, and at the end sees himself arrive. Needs a step
+  back within the eve, which the level has not.
+- The saved AFTER (one room) is out of the first version; offered as a later extra, the gate taken down after he
+  hung it.
+
+**What the level has for it already** (a reader's report of 2026-12-21, `file:line` as it gave them; not looked at
+by the session):
+
+- The leaves lean on the eve today (hinge doors 8 to 10: the study, the store, The Chasm's far platform;
+  `tools/map_vacant.py:132-138, 897-907`), so "never hung" is the level as built.
+- A leaf hung in the row on the eve already has an old self in the row AFTER (frames 127 to 129), but it is
+  never drawn: `ShowDoor` sends every door in a row frame to `RowLeaf`, which hides it
+  (`src/zscript/hinge.zs:334, 1175-1190`), and there is no aged leaf picture (`ShowLeaf`, `hinge.zs:1163-1173`).
+  The rusted gate AFTER from the start is new drawing and a state "found whole" that does not wait for his hand.
+- The tenant: `TenantTick`, `SpawnTenant` (`hinge.zs:1363-1413`), on the eve, when the row is whole. The burst
+  wall AFTER while it lives in the hall: `HoleTick`, `HoleFaces27` (`hinge.zs:1516-1619`).
+- AFTER keeps id's things; the eve has no monsters (`tools/map_vacant.py:306-310`). Nothing moves a company by
+  state here; MAP30's `Map30Company` Away/Back does (`src/zscript/map30.zs:216-227, 320-368`).
+- Should the saved AFTER come back: a time door's far side is found by position (`ClockedTwin`,
+  `src/zscript/then.zs:1571-1602`) and the time is read from x alone (`then.zs:213-222`), so the saved room would
+  stand in AFTER's band at another y, with a branch for MAP27 in `ClockedTwin`.
+
+**To design before the brief (the session's):** what comes through at the third leaf and where it goes; what of
+the eve's house the way on then needs; how the mastermind, the burst wall and the secret stand with it (the
+secret reachable whatever he did); BLUE's rack in The Chasm with it; how the rusted gate AFTER is shown to be the
+source of AFTER's company.
+
+## MAP23 and MAP27: the keepers are the part that stays; the study in MAP23 (agreed with Vadim, 2026-12-21; nothing built)
+
+**Vadim, 2026-12-21:** "In map27 we see that part of Institute which haven't shut down immediately after incident
+and at least for some time was trying to study Doom world. But in map23 we probably see part of the same
+department, who were studying Doom animals (starting 3 years before incident, but they could then continue I
+guess). So what if we add to map23 some part of map27 that had Doom things lab and maybe something else? Would it
+make sense? It's just for discussion and adding to plan if we agreed, not to build map23 in this session."
+
+**Claude's answer (on Fable), agreed by him: "Yes, let's add this, not builds for map23 in this session, only plan
+and story".** It answers "who stayed" (`STORY.md`, "The gate", point 2, until now "one part of it"): the keepers
+of the animal house had studied what came through for three years before anyone knew what it was. One limit:
+MAP23's THEN is before the 15th, so nothing "found on the site" stands there; the site's finds and the gate come
+later. So MAP23 shows the room earlier in its life, not the lab as it is on the eve. The four things agreed:
+
+1. **MAP23 THEN: MAP27's study as the keepers' specimen room.** The same shape (id's console room behind door 69;
+   MAP27's room 55, where the left leaf leans), the same numbered plinths with tags, the same desk with the log,
+   the glass bell with the skull. Only the first plinths filled, with animal things; the rest bare. In MAP27 he
+   finds the row full, the door at its end.
+2. **MAP23 NOW: that room's door shut and kept**, light under it, the plate "SEALED / BY ORDER / NO ENTRY"
+   (MAP27's: `tools/gfx_eve27.py:588`). The one kept thing in the ruin; not entered.
+3. **MAP27, the eve:** the first plinths hold the same animal things as in MAP23; the empty cellar (the
+   cyberdemon's cave AFTER) dressed as the house's big run, with MAP23's bars and run card.
+4. **`STORY.md`:** "one part of it stays" is "the keepers stay" (done with this note: the story's point 11, "The
+   gate", point 2, the levels' line for MAP23, "Open").
+
+The study is not among the seven parts placed in the maps 11 to 20 ("MAP27's parts in the maps 11 to 20: the
+placement"), so MAP23 is its only earlier place. No more geometry than this one room: MAP23 has its bone room and
+surgery, and he called the level good as played.
+
+**For the session that designs it** (Claude's notes; nothing designed):
+
+- Where the wing sits in MAP23's plan, measured as the placement's boxes were; a wing with no frame in it, joined
+  to one region, needed no entry in a proof in the maps 11 to 17: to be checked for MAP23's proof.
+- What the animal things are. MAP27's eleven things on the plinths stay (his pick of the board, 2026-12-07), so
+  the animal things are either among what the study has already (the skull under its bell) or stand on plinths
+  of their own before number 1; the numbers on the tags must agree in both maps.
+- The log's first pages in MAP23, in the voice of MAP27's log (`src/zscript/study27.zs`), if any words at all;
+  MAP23's counter says "SPECIMENS / CAME THROUGH RIG 2" already.
+- Things as bodies, signs sized to their wall; the room identical in both maps where it is the same thing.
+- MAP23's other owed item (the stones go, a device built after rig 2) is a thing of the same department: one
+  design may hold both.
+- NOW's kept door must not read as a way in: no frame, no handle to try that answers.
