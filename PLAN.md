@@ -69013,3 +69013,9 @@ carpet; in T the soulsphere lies in its tray in the floor by the bed's head; wal
 wall: he is set at the hole's rim, facing the door.
 
 **Not played by Vadim.**
+
+**The last round (2026-12-21, the session's; `wt.sh pack` at c9bddaa, main c3cd2ee merged in: notes alone).** The packed
+package is the worker's full build of 759aa85 entry for entry (`tools/pkgdiff.py`: ajar.pk3 8386 of 8386 identical,
+ajar-classic.pk3 172 of 172), so its checks above are the round's. The session's look at the pictures (v00, v01, v07,
+v09, v13, v14: the room from its door, the niche from below, T after the drop, the tray, the span's end, the hall with
+106's door open): the room, the hole and the niche agree upright and turned; nothing missing. Merged with that.
