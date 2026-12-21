@@ -69586,3 +69586,17 @@ of the build now prints its seconds ("time: ...") and a table at the end (tools/
   build/cache-classic-1.zip build/cache-classic-2.zip build/cache-checks.json, so that a new worktree starts warm and
   wt.sh pack carries them into main with the package (about 200 MB through the scratch). pack and the merge's "the
   package is taken, nothing built" work as before: a kept part writes its files again (the classic package is new).
+- **The last round** (2026-12-21 evening, Claude on Fable, continued from the handover above). The pack that ran when
+  the handover was written was cut by a reboot at 16:52; packed again. On main's code before the lobby's lab: both
+  packages identical to main's entry for entry (tools/pkgdiff.py: 8396 of 8396, the classic package 395 of 395),
+  a second pack with nothing changed 20 s. Then side-lobby-lab was merged into main under it; the turn taken, main
+  merged: its `SIDE3` went from tools/build.py into tools/build_gen.py, where the maps are listed now (the one
+  conflict in code). The pack of that, 3374ec85: 16 minutes (a map added: maps and pictures made again 14, the
+  classic package 2.5), identical to main's new package, 9211 of 9211 and 395 of 395. Smoke MODE=1 on it against
+  main's package: MAP01 32 lines, MAP16 116, MAP19 230 (paperDone checks=90 failed=0), the same lines in both, none
+  failed, no script error. MAP19's lines after paperDone depend on the machine's load (245 in a run at load 46, 230
+  at load 4 to 11, of the same bytes): compare two runs made at the same load, and by the sorted lines, since the
+  ambushers' lines change their order from run to run.
+- **SEED is set** (`games/ajar.conf` in the flow's repository, commit 0242edc): the five cache files go into every
+  new worktree and back into main with a packed package. A worktree made before this merge has no cache: its first
+  build is a full one.
