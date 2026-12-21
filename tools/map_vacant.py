@@ -432,7 +432,8 @@ def doom_area(p):
         raise ValueError(f"MAP27: Doom's first part AFTER is {sorted(seen)}, not {sorted(DOOM_AREA)}")
     for i, s in enumerate(p.sectors):
         if s is not None:
-            s["user_doom27"] = 1 if i in seen else 3 if i == DOOM_DOOR else 2
+            s["user_doom27"] = (1 if i in seen else 3 if i == DOOM_DOOR else 4 if i == 148 else
+                                5 if i == HALL["sector"] or i in [d["sector"] for d in DOORS.values()] else 2)
     p.notes.append(f"Doom's first part AFTER: sectors {sorted(seen)}, shut by door {DOOM_DOOR}")
 
 

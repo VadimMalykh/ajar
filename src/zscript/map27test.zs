@@ -213,8 +213,7 @@ class Map27Test : HingeTest
 	double YOf(Vector2 v) { return v.y; }
 	bool LeavesAtStart()
 	{
-		return door[8] && door[9] && door[10] && !door[8].frame && !door[9].frame && !door[10].frame && (door[8].pos.xy - ChasmLean()).Length() < 1
-			&& (ChasmLean() - E(-32, -696)).Length() < 1
+		return door[8] && door[9] && door[10] && door[8].frame == F(Map27.S_E) && !door[9].frame && !door[10].frame
 			&& (door[9].pos.xy - E(1183, 1600)).Length() < 1 && (door[10].pos.xy - K(-2948, 406, 2)).Length() < 1;
 	}
 	// a door leaning on platform 31 (door 3, the right leaf: map_vacant.CHASM_LEAN, in a V at its west tip) taken by a
@@ -588,153 +587,171 @@ class Map27Test : HingeTest
 		Check("flipOldSelfAfterOntoTheStore", o && o.IsOld() && o.oldOf == flip && AjarHinge.FlipSide(o) == 1 && LinkedTo(fa, AX + 1) && LinkedTo(AX + 1, fa) && Walled(AX + 2, "AJFO4"),
 			DoorS(o) .. "; " .. Line_(fa) .. "; " .. Line_(AX + 1) .. "; " .. Line_(AX + 2));
 	}
-	// the model's shortest way out (tools/puzzle27.py VARIANT LOOPT, the gate as a loop, the rough version of 2026-12-21:
-	// fourteen door moves, two journeys through the ten-year door). Within a place the player is put down where the next
-	// step begins (Walk poses him before the line he walks through); the ledges and the house's passages are walked.
+	// the model's shortest way out (tools/puzzle27.py VARIANT OUTANY, Doom's part follows its door, 2026-12-21: eight door
+	// moves, two journeys through the ten-year door). Within a place the player is put down where the next step begins (Walk
+	// poses him before the line he walks through); the ledges, door 166 and the house's passages are walked.
 	void KillAfterCompany() { for (int i = 0; i < hg.afterOwn.Size(); i++) { Actor a = hg.afterOwn[i]; if (a && a.health > 0) { a.bDormant = false; a.DamageMobj(null, null, 100000, 'None'); } } }
-	bool NoLeafOldSelfOutsideTheRow()
+	// the four out of the leaf he hung on the eve
+	int KillEveCompany()
 	{
-		let di = ThinkerIterator.Create("AjarDoor");
-		AjarDoor d;
-		while (d = AjarDoor(di.Next())) if (d.IsOld() && AjarHinge.LeafK(AjarHinge.Num(d)) && !(d.frame && AjarHinge.RowOf(d.frame.args[0]))) return false;
-		return true;
+		int n = 0;
+		let ti = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(ti.Next())) if (a.bIsMonster && a.health > 0 && TimeOf(a) == AjarHinge.EVE && !lv.IsTenant(a) && !(a is "AjarGateTenant")) { n++; a.bDormant = false; a.DamageMobj(null, null, 100000, 'None'); }
+		return n;
 	}
+	// how much of the house AFTER is as on the eve: the sectors of the rest whose floor's flat is their twin's, and all
+	int, int LikeTheEve()
+	{
+		int same, all;
+		for (int i = 0; i < lv.stS.Size(); i++)
+		{
+			Sector a = lv.stS[i];
+			for (int j = 0; j < a.lines.Size(); j++)
+			{
+				Line l = a.lines[j], e = LineNear((l.v1.p + l.v2.p) / 2 + (SHIFT, 0));
+				if (!e) continue;
+				Sector t = l.frontsector == a ? e.frontsector : e.backsector;
+				if (!t) continue;
+				all++;
+				if (t.GetTexture(Sector.floor) == a.GetTexture(Sector.floor) && t.GetTexture(Sector.ceiling) == a.GetTexture(Sector.ceiling)) same++;
+				break;
+			}
+		}
+		return same, all;
+	}
+	// living monsters and lying items that can be met AFTER in the house outside Doom's first part
+	int, int MetOutside()
+	{
+		int m, it;
+		let ti = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(ti.Next()))
+		{
+			if (Map27.MarkOf(a.CurSector) < Map27.REST || a.bNoBlockmap) continue;
+			if (a.bIsMonster && a.health > 0) m++;
+			else if (a is "Inventory" && !Inventory(a).owner && a.bSpecial) it++;
+		}
+		return m, it;
+	}
+	Key KeyAfter(class<Key> c)
+	{
+		let ti = ThinkerIterator.Create(c);
+		Key k;
+		while (k = Key(ti.Next())) if (!k.owner && TimeOf(k) == AjarHinge.AFTER) return k;
+		return null;
+	}
+	void StillChecks(string w, bool still)
+	{
+		int m, it, same, all;
+		[m, it] = MetOutside();
+		[same, all] = LikeTheEve();
+		Key bk = KeyAfter("BlueCard"), yk = KeyAfter("YellowCard");
+		bool cards = bk && yk && bk.bNoBlockmap == still && yk.bNoBlockmap == still && bk.bInvisible == still && yk.bInvisible == still;
+		if (still) Check(w, lv.isStill && !lv.doomOut && m == 0 && it == 0 && same == all && all > 60 && cards, String.Format("monsters %d, items %d outside; %d of %d sectors as on the eve; cards hidden %d; put away %d", m, it, same, all, cards, lv.away.Size()));
+		else Check(w, lv.doomOut && m > 20 && it > 20 && same * 4 < all && cards, String.Format("monsters %d, items %d outside; %d of %d sectors as on the eve; cards lie %d", m, it, same, all, cards));
+	}
+	string Door166() { return String.Format("AFTER %.0f, the eve %.0f", OpenAt(A(-96, -1120)), OpenAt(E(-96, -1120))); }
 	void TheWay(Actor mo)
 	{
 		if (At())
 		{
-			Check("startAfterOnIdsStart", TimeOf(mo) == AjarHinge.AFTER && (mo.pos.xy - A(-1312, 2080)).Length() < 1 && !h.carried, Where(mo));
+			Check("startAfterInTheMuseumsWay", TimeOf(mo) == AjarHinge.AFTER && (mo.pos.xy - A(320, -1168)).Length() < 1 && !h.carried && Map27.MarkOf(mo.CurSector) == Map27.PART, Where(mo));
 			Check("startLayout", door[4].frame == F(EF + 1) && flip.frame == F(BR_E) && AjarHinge.FlipSide(flip) == 2 && hg.Next() == 1 && !F(EF + 3).door && !F(DK_E).door
-				&& hg.afterState[1] == AjarHinge.S_MOVED && hg.afterOwner[1] == 4 && !h.wayOutBuilt && NoDoorway2() && LeavesAtStart() && hg.foundGateMade == 3,
+				&& hg.afterState[1] == AjarHinge.S_MOVED && hg.afterOwner[1] == 4 && !h.wayOutBuilt && NoDoorway2() && LeavesAtStart(),
 				DoorS(door[4]) .. "; " .. FlipS() .. "; " .. LeavesS());
+			AjarDoor o = F(Map27.S_A).door;
+			Check("startLeafsOldSelfInS", o && o.IsOld() && o.oldOf == door[8] && LinkedTo(Map27.S_A, AX + 8) && !F(ROW_A).door && !F(ROW_A + 1).door && !F(ROW_A + 2).door, DoorS(o));
+			StillChecks("startHouseStill", true);
 		}
+		// AFTER on foot out of Doom's part by door 166 (real USE) into the still house
+		Go("afterHallToDoor166", "200,-1120;-40,-1120", 1, 140, -40, -1120);
+		if (At()) { PoseT(mo, 1, -40, -1120, 180); PressUse(mo); }
+		if (Seg(60) && tt == 59) Check("afterDoor166Opens", OpenAt(A(-96, -1120)) >= 56, Door166());
+		Go("afterIntoTheStillHouse", "-180,-1120;-300,-1120", 1, 80, -300, -1120);
 		// 1, 2: the ten-year door, hung in its frame AFTER
 		if (At()) { Pose(mo, ten.pos.x, ten.pos.y + 40, 270); ten.Used(mo); }
 		if (At()) Check("m1TenTaken", h.carried == ten, SaidNow());
 		if (At()) { PoseAt(mo, TEN_A, 40); PressUse(mo); }
 		if (At()) Check("m2TenHungAfter", ten.frame == F(TEN_A) && LinkedTo(TEN_A, TEN_E), SaidNow());
 		Walk(mo, "tenToTheEve", TEN_A, TEN_E, 30);
-		// 3: the left leaf in the study
-		if (At()) { PoseFront(mo, door[8]); door[8].Used(mo); }
-		if (At()) Check("m3TakeTheLeftLeaf", h.carried == door[8], SaidNow());
-		// W, doorway 1 (VIOLET) into the night room, the brass frame's twin (the Flip, PINK) into the hall
-		Walk(mo, "eveD1IntoTheNightRoom", EF + 1, EX + 4, 30);
-		Walk(mo, "eveBrassIntoTheHall", BR_E, EX + 2, 30);
-		// (the row takes only the leaves: shown at move 6 with the Flip)
-		// 4: the left leaf in the row's left frame
-		if (At()) UseAt(mo, ROW_E, 32);
-		if (At()) Check("m4LeftLeafInTheRow", door[8].frame == F(ROW_E) && !h.carried && LinkedTo(ROW_E, EX + 8) && NoLeafOldSelfOutsideTheRow(), SaidNow());
-		// through it into the gatehouse, the ledges to platform 31: 5, the right leaf
-		Walk(mo, "eveRowIntoTheGatehouse", ROW_E, EX + 8, 30);
+		// the eve: by the left leaf in S into the gatehouse, the ledges to platform 31: 3, the right leaf
+		Walk(mo, "eveSIntoTheGatehouse", Map27.S_E, EX + 8, 30);
 		GoK("eveLedgesOut1", GateToCorridor(8) .. ";" .. Ledge(), 2, 1100, -2944, 448);
 		if (At()) TakeOnPlatform(mo, door[10]);
-		if (At()) Check("m5TakeTheRightLeaf", h.carried == door[10], SaidNow());
+		if (At()) Check("m3TakeTheRightLeaf", h.carried == door[10] && !lv.doomOut, SaidNow());
 		GoK("eveLedgesBack1", LedgeBack() .. ";" .. CorridorToGate(8), 2, 1100, -860, GateFrontY(8));
-		Walk(mo, "eveGatehouseIntoTheHall1", EX + 8, ROW_E, 30);
-		Walk(mo, "eveHallIntoTheNightRoom1", EX + 2, BR_E, 30);
-		// 6: the right leaf in the brass frame's twin, taking the Flip: the night room opens onto the gatehouse on the eve;
-		// AFTER the brass frame stands empty (a leaf outside the row leaves no old self)
+		Walk(mo, "eveGatehouseOutByS1", EX + 8, Map27.S_E, 30);
+		// doorway 1 (VIOLET) into the night room, the brass frame's twin (the Flip, PINK) into the hall
+		Walk(mo, "eveD1IntoTheNightRoom", EF + 1, EX + 4, 30);
+		Walk(mo, "eveBrassIntoTheHall", BR_E, EX + 2, 30);
+		// 4: the right leaf in the row: Doom is out
+		if (At()) StillChecks("stillUntilALeafHangs", true);
+		if (At()) UseAt(mo, ROW_E + 2, 32);
+		if (Seg(3) && tt == 2)
+		{
+			Check("m4RightLeafInTheRow", door[10].frame == F(ROW_E + 2) && !h.carried && LinkedTo(ROW_E + 2, EX + 10), SaidNow());
+			Check("doomIsOut", lv.doomOut && lv.outFrame == ROW_E + 2 && lv.brokenOpen == 2 && OpenAt(A(-96, -1120)) >= 95 && OpenAt(E(-96, -1120)) >= 95, "door 166: " .. Door166());
+			StillChecks("houseDoomsAgain", false);
+			Check("companyBehindTheLeavesAfter", hg.afterCompanyMade >= 4 && !hg.afterCompanyLoose, String.Format("%d", hg.afterCompanyMade));
+			AjarDoor o = F(ROW_A + 2).door;
+			Check("rightLeafsOldSelfInTheRow", o && o.IsOld() && !o.bInvisible && LinkedTo(ROW_A + 2, AX + 10), DoorS(o));
+		}
+		if (Seg(200) && tt == 199) { Check("eveCompanyOutOfTheLeaf", hg.companyMade == 4 && hg.companyDropped == 0, String.Format("%d came, %d did not", hg.companyMade, hg.companyDropped)); Info(String.Format("killed by script on the eve: %d", KillEveCompany())); }
+		// by it into the gatehouse, the ledges: 5, YELLOW
+		Walk(mo, "eveRowIntoTheGatehouse", ROW_E + 2, EX + 10, 30);
+		GoK("eveLedgesOut2", GateToCorridor(10) .. ";" .. Ledge(), 2, 1100, -2944, 448);
+		if (At()) TakeOnPlatform(mo, door[3]);
+		if (At()) Check("m5TakeYellow", h.carried == door[3], SaidNow());
+		GoK("eveLedgesBack2", LedgeBack() .. ";" .. CorridorToGate(8), 2, 1100, -860, GateFrontY(8));
+		Walk(mo, "eveGatehouseOutByS2", EX + 8, Map27.S_E, 30);
+		// (YELLOW in hand: S refuses it, before its leaf is taken)
+		if (At()) { h.said = ""; UseAt(mo, Map27.S_E, 32); }
+		if (At()) Check("sRefusesYellow", h.carried == door[3] && door[8].frame == F(Map27.S_E), SaidNow());
+		// 6: YELLOW in doorway 1, taking VIOLET
+		if (At()) UseLeaf(mo, door[4]);
+		if (At()) Check("m6YellowInD1TakingViolet", door[3].frame == F(EF + 1) && h.carried == door[4] && LinkedTo(EF + 1, EX + 3), SaidNow());
+		Walk(mo, "eveD1IntoXA", EF + 1, EX + 3, 30);
+		Go("eveXAToXB", XAToXB(), 2, 160, -1560, -864);
+		Go("eveXBTo152", XBTo152(), 2, 260, -1632, -776);
+		Go("evePassageToNightRoom", PassageToNightRoom(), 2, 240, -2096, -500);
+		// 7: VIOLET in the brass frame's twin, taking the Flip: AFTER its old self there, the way out
 		if (At()) UseLeaf(mo, flip);
 		if (At())
 		{
-			Check("m6RightLeafInBrassTakingTheFlip", door[10].frame == F(BR_E) && h.carried == flip && LinkedTo(BR_E, EX + 10), SaidNow() .. "; " .. Line_(BR_E));
-			Check("leafFrameEmptyAfter", !F(BR_A).door && !LinkedTo(BR_A, AX + 10) && !LinkedTo(BR_A, AX + 2) && NoLeafOldSelfOutsideTheRow(), Line_(BR_A) .. "; " .. DoorS(F(BR_A).door));
+			AjarDoor o = F(BR_A).door;
+			Check("m7VioletInBrassTakingTheFlip", door[4].frame == F(BR_E) && h.carried == flip && LinkedTo(BR_E, EX + 4), SaidNow() .. "; " .. FlipS());
+			Check("wayOutBuiltAfter", o && o.IsOld() && o.oldOf == door[4] && h.wayOutBuilt && AllExit(AjarHinge.AFTER) && NoneExit(AjarHinge.EVE), DoorS(o) .. "; " .. Mouths());
 		}
-		// (the Flip in hand: the row refuses it)
-		if (At()) { h.said = ""; UseAt(mo, ROW_E + 1, 32); }
-		if (At()) Check("rowRefusesTheFlip", h.carried == flip && !F(ROW_E + 1).door && Said("This frame is the gate's."), SaidNow());
-		// back in the night room: through the right leaf into the gatehouse, the ledges: 7, the Flip in the far doorway
-		Walk(mo, "eveBrassIntoTheGatehouse", BR_E, EX + 10, 30);
-		GoK("eveLedgesOut2", GateToCorridor(10) .. ";" .. Ledge(), 2, 1100, -2944, 448);
-		if (At()) UseAt(mo, DK_E, 32);
-		if (At()) Check("m7FlipInFarOntoTheStore", flip.frame == F(DK_E) && !h.carried && AjarHinge.FlipSide(flip) == 1 && LinkedTo(DK_E, EX + 1), SaidNow() .. "; " .. FlipS());
-		// into the store: 8, the middle leaf
-		Walk(mo, "eveFarIntoTheStore", DK_E, EX + 1, 30);
-		if (At()) { Pose(mo, door[9].pos.x - 40, door[9].pos.y, 0); door[9].Used(mo); }
-		if (At()) Check("m8TakeTheMiddleLeaf", h.carried == door[9], SaidNow());
-		Walk(mo, "eveStoreIntoTheChasm", EX + 1, DK_E, 30);
-		GoK("eveLedgesBack2", LedgeBack() .. ";" .. CorridorToGate(8), 2, 1100, -860, GateFrontY(8));
-		Walk(mo, "eveGatehouseIntoTheHall2", EX + 8, ROW_E, 30);
-		// 9: the middle leaf in the row's middle frame
-		if (At()) UseAt(mo, ROW_E + 1, 32);
-		if (At()) Check("m9MiddleLeafInTheRow", door[9].frame == F(ROW_E + 1) && !h.carried && !hg.Whole(AjarHinge.EVE), SaidNow());
-		// through it, the ledges: 10, YELLOW; 11, YELLOW in the far doorway taking the Flip
-		Walk(mo, "eveRowIntoTheGatehouse2", ROW_E + 1, EX + 9, 30);
-		GoK("eveLedgesOut3", GateToCorridor(9) .. ";" .. Ledge(), 2, 1100, -2944, 448);
-		if (At()) TakeOnPlatform(mo, door[3]);
-		if (At()) Check("m10TakeYellow", h.carried == door[3], SaidNow());
-		if (At()) UseLeaf(mo, flip);
-		if (At()) Check("m11YellowInFarTakingTheFlip", door[3].frame == F(DK_E) && h.carried == flip && LinkedTo(DK_E, EX + 3), SaidNow());
-		if (At()) Pose(mo, 9334, 5440, 180);      // (back where the ledges' way back begins: UseLeaf posed him before the far doorway)
-		// the ledges back, through the right leaf (the brass frame's twin) into the night room, doorway 1 into W
-		GoK("eveLedgesBack3", LedgeBack() .. ";" .. CorridorToGate(10), 2, 1100, -860, GateFrontY(10));
-		Walk(mo, "eveGatehouseIntoTheNightRoom", EX + 10, BR_E, 30);
-		Walk(mo, "eveNightRoomIntoW", EX + 4, EF + 1, 30);
-		// 12: the Flip in doorway 1, taking VIOLET: hung again, onto PINK, the hall
-		if (At()) UseLeaf(mo, door[4]);
-		if (At()) Check("m12FlipInD1TakingViolet", flip.frame == F(EF + 1) && h.carried == door[4] && AjarHinge.FlipSide(flip) == 2 && LinkedTo(EF + 1, EX + 2), SaidNow() .. "; " .. FlipS());
-		// W into the hall, through the left leaf into the gatehouse, through the right leaf into the night room
-		Walk(mo, "eveD1IntoTheHall", EF + 1, EX + 2, 30);
-		Walk(mo, "eveRowIntoTheGatehouse3", ROW_E, EX + 8, 30);
-		Walk(mo, "eveGatehouseIntoTheNightRoom2", EX + 10, BR_E, 30);
-		// 13: VIOLET in the brass frame's twin, taking the right leaf: AFTER its old self there, the way out
-		if (At()) UseLeaf(mo, door[10]);
-		if (At()) Check("m13VioletInBrassTakingTheRightLeaf", door[4].frame == F(BR_E) && h.carried == door[10] && h.wayOutBuilt && F(BR_A).door && F(BR_A).door.oldOf == door[4], SaidNow() .. "; " .. Mouths());
-		// the night room, the passage, 152's arch, XB, XA; through YELLOW's far side into The Chasm, the ledges back,
-		// the gatehouse, through the left leaf into the hall
 		if (At()) PoseT(mo, 2, -2096, -500, 270);
 		Go("eveNightRoomTo152", NightRoomTo152(), 2, 240, -1632, -700);
 		Go("eve152ToXA", From152ToXA(), 2, 330, -1420, -920);
-		Walk(mo, "eveXAIntoTheChasm", EX + 3, DK_E, 30);
-		GoK("eveLedgesBack4", LedgeBack() .. ";" .. CorridorToGate(8), 2, 1100, -860, GateFrontY(8));
-		Walk(mo, "eveGatehouseIntoTheHall3", EX + 8, ROW_E, 30);
-		// 14: the right leaf in the row's right frame: the gate is whole, the tenant comes
-		if (At()) { h.said = ""; UseAt(mo, ROW_E + 2, 32); }
-		if (At()) { wholeAt = level.maptime; Check("m14GateWhole", door[10].frame == F(ROW_E + 2) && !h.carried && hg.Whole(AjarHinge.EVE) && !hg.burstKept, SaidNow()); }
-		if (Seg(2) && tt == 1) Check("tenantComes", hg.tenantsMade == 1 && hg.comingSays == 1 && Said("Something big is coming through."), SaidNow() .. "; " .. TenantStr());
-		// out of the hall through the Flip (doorway 1) into W; the tenant comes into the hall: the wall bursts for good
-		Walk(mo, "eveHallIntoW", EX + 2, EF + 1, 30);
-		if (Seg(700))
-		{
-			if (tt == 699)
-			{
-				Sector eh = EveHoleSec();
-				double eo = eh ? eh.ceilingplane.ZAtPoint(eh.centerspot) - eh.floorplane.ZAtPoint(eh.centerspot) : -1;
-				Check("wallBurstAtBothTimes", hg.burstKept && hg.eveHoleOpen && hg.holeBurst && eo >= 127 && HoleOpen() > 100, String.Format("the eve's hole %.0f, AFTER's %.0f; burst at %d tics after the gate was whole; ", eo, HoleOpen(), hg.burstAt - wholeAt) .. TenantStr());
-				Check("eveCompanyCame", hg.companyMade == 4 && hg.hallDarkened > 0, String.Format("company %d, hall sectors darkened %d", hg.companyMade, hg.hallDarkened));
-				Check("noVacantNoSettled", hg.vacantSays == 0 && hg.settledSays == 0, String.Format("vacant %d, settled %d", hg.vacantSays, hg.settledSays));
-				HoldTenant();
-			}
-		}
+		Walk(mo, "eveXAToWByD1", EX + 3, EF + 1, 30);
+		// 8: the Flip in doorway 3, onto the store
+		if (At()) UseAt(mo, EF + 3, 32);
+		if (At()) Check("m8FlipInD3OntoTheStore", flip.frame == F(EF + 3) && !h.carried && AjarHinge.FlipSide(flip) == 1 && LinkedTo(EF + 3, EX + 1), SaidNow() .. "; " .. FlipS());
 		// to AFTER
 		if (At()) PoseAt(mo, TEN_E, 48);
 		Walk(mo, "tenToAfter", TEN_E, TEN_A, 30);
-		// AFTER: doorway 1 (the Flip's old self, id's door by USE) onto the hall
+		// AFTER on foot by the burst door 166 into the museum's way
+		if (At()) PoseT(mo, 1, -300, -1120, 0);
+		Go("afterByTheBurstDoor166", "-180,-1120;-40,-1120;200,-1120", 1, 140, 200, -1120);
+		// before S's old leaf: the gate's company comes out at him, once
+		if (At()) { Check("afterCompanyHeldAwayFromTheLeaf", !hg.afterCompanyLoose, ""); PoseAt(mo, Map27.S_A, 300); }
+		if (Seg(10) && tt == 9) { Check("afterCompanyLetLooseAtTheLeaf", hg.afterCompanyLoose && hg.afterCompanyLet > 0 && hg.afterCompanyLet == hg.afterCompanyMade, String.Format("let loose %d of %d", hg.afterCompanyLet, hg.afterCompanyMade)); KillAfterCompany(); }
+		Walk(mo, "afterSIntoTheGatehouse", Map27.S_A, AX + 8, 30);
+		Walk(mo, "afterGatehouseIntoTheHall", AX + 10, ROW_A + 2, 30);
+		// the hall: line 465 walked over opens id's closet 94: the blue card
+		if (At()) PoseT(mo, 1, 1376, 600, 270);
+		Go("afterLine465ToTheSteps", "1376,496;1376,464;1376,420;1440,420", 1, 160, 1440, 420);
+		Go("afterIntoCloset93", "1440,352", 1, 60, 1440, 352);
+		if (At()) Check("afterBlueCardTaken", mo.CountInv("BlueCard") > 0, Where(mo));
+		Walk(mo, "afterHallIntoTheGatehouse", ROW_A + 2, AX + 10, 30);
+		Walk(mo, "afterGatehouseOutByS", AX + 8, Map27.S_A, 30);
+		// doorway 1 (YELLOW's old self, id's door by USE) onto XA
 		if (At()) UseAt(mo, AF + 1, 32);
-		if (Seg(40) && tt == 39) Check("afterD1OpensOntoTheHall", Opening(DoorSec(AF + 1)) >= 56 && LinkedTo(AF + 1, AX + 2), String.Format("open %.0f; ", Opening(DoorSec(AF + 1))) .. Line_(AF + 1));
-		Walk(mo, "afterD1IntoTheHall", AF + 1, AX + 2, 30);
-		// the gate's line: not at the hall's mouth with no leaf of the row near in sight; said once he stands before the
-		// gate (300 before the row's middle frame), the gate's company (The Chasm's twins) let loose then
-		if (At()) { Check("afterCompanyHeldAwayFromTheGate", (!hg.afterCompanyLoose || DistToRow(mo) <= AjarHinge.FOUND_NEAR + 64), String.Format("loose %d, %.0f from the row's middle", hg.afterCompanyLoose, DistToRow(mo))); backPos = mo.pos; backAng = mo.angle; PoseAt(mo, ROW_A + 1, 300); }
-		if (Seg(10) && tt == 9) { Check("afterCompanyLetLooseAtTheGate", hg.afterCompanyLoose && hg.afterCompanyLet > 0 && hg.afterCompanyLet == hg.afterCompanyMade && !Said("This door was found hanging."), SaidNow() .. String.Format("; the gate's company let loose %d of %d", hg.afterCompanyLet, hg.afterCompanyMade)); KillAfterCompany(); Pose(mo, backPos.x, backPos.y, backAng); }
-		// the hall, through the burst wall into the pocket: the blue card
-		// the blue card lies in the pocket, in sight, where the walk takes it (map_vacant.BLUE_CARD_AT: before the bones)
-		if (At())
-		{
-			Actor bc = null;
-			let bi = ThinkerIterator.Create("BlueCard");
-			Actor b;
-			while (b = Actor(bi.Next())) if (!Inventory(b).owner) bc = b;
-			Check("afterBlueCardLiesInSight", bc && !bc.bInvisible && bc.alpha > 0 && (bc.pos.xy - A(2076, -464)).Length() < 1 && bc.CurSector == PocketSec(1),
-				bc ? Where(bc) : "no blue card lying in the level");
-		}
-		Go("afterHallToThePocket", HallToCard(), 1, 300, 2076, -464);
-		if (At()) Check("afterBlueCardInThePocket", mo.CountInv("BlueCard") > 0, Where(mo));
-		// through the found gate (the middle leaf's old self) into the gatehouse, the ledges; YELLOW's old self in the far
-		// doorway into XA (Doom's own of the gatehouse killed by script: the tests' player does not fight)
-		Walk(mo, "afterFoundGateIntoTheGatehouse", ROW_A + 1, AX + 9, 30);
-		GoK("afterLedgesOut", GateToCorridor(9) .. ";" .. Ledge(), 1, 1100, -2944, 448);
-		Walk(mo, "afterFarIntoXA", DK_A, AX + 3, 30);
+		if (Seg(40) && tt == 39) Check("afterD1OpensOntoXA", Opening(DoorSec(AF + 1)) >= 56 && LinkedTo(AF + 1, AX + 3), String.Format("open %.0f; ", Opening(DoorSec(AF + 1))) .. Line_(AF + 1));
+		Walk(mo, "afterD1IntoXA", AF + 1, AX + 3, 30);
 		// blue door 148 by real USE with the card, XB, door 152, the passage, the night room, into the brass frame's mouth
 		Go("afterXATo148", "-1420,-1000;-1450,-864", 1, 120, -1450, -864);
 		if (At()) { PoseT(mo, 1, -1450, -864, 180); PressUse(mo); }
@@ -782,10 +799,13 @@ class Map27Test : HingeTest
 	{
 		if (At())
 		{
+			StillChecks("houseStillAtTheStart", true);
+			Check("startInTheMuseumsWay", (mo.pos.xy - A(320, -1168)).Length() < 1, Where(mo));
+			Check("door166HoldsDoom", OpenAt(A(-96, -1120)) < 1 && (LineNear(A(-88, -1120)).flags & Line.ML_BLOCKMONSTERS) && (LineNear(A(-104, -1120)).flags & Line.ML_BLOCKMONSTERS), Door166());
 			// (the far face: the night room's door shut as that side's Doom door, its stub a slave of doorway 1's door sector,
 			// hinge.zs Slave; until 2026-12-08 a still mid texture, Walled)
 			Check("afterDoorway1Moved", hg.afterState[1] == AjarHinge.S_MOVED && hg.afterOwner[1] == 4 && Opening(DoorSec(AF + 1)) < 1 && L(AF + 1).special == 12 && L(AX + 4).special == 12
-				&& ShutDoorFace(AX + 4, "AJHB5"), Line_(AF + 1) .. "; " .. Line_(AX + 4) .. String.Format("; its back sector open %.0f", Opening(L(AX + 4).backsector)));
+				&& ShutDoorFace(AX + 4, "AJHIB5"), Line_(AF + 1) .. "; " .. Line_(AX + 4) .. String.Format("; its back sector open %.0f", Opening(L(AX + 4).backsector)));
 			Check("afterDoorway3Sealed", hg.afterState[3] == AjarHinge.S_SEALED && Walled(AF + 3, "AJHSEAL") && Walled(AX + 3, "AJHSEAL"), Line_(AF + 3) .. "; " .. Line_(AX + 3));
 			// (the gate as a loop, 2026-12-21: the Flip hangs on the eve from the first tic in the brass frame's twin, PINK,
 			// onto the hall; AFTER its old self there, open onto the hall; the store's side a wall at both times)
@@ -804,19 +824,14 @@ class Map27Test : HingeTest
 				Check("doorway2WallAsItsNeighbours" .. (t == 1 ? "After" : "Eve"), m && e && w && !m.backsector && mt == et && mt == wt && m.delta.Length() == 128,
 					String.Format("%s: the wall %s offset %.0f, east %s %.0f, west %s %.0f", TimeName(t == 1 ? AjarHinge.AFTER : AjarHinge.EVE), mt, mx, et, ex, wt, wx));
 			}
-			// the gate found hanging AFTER: the three leaves' old selves in the row in order, the old age (AJGD, AJGI, AJGW; far side AJGT), open onto the
-			// gatehouse; the eve's row empty
-			bool aw = true, ew = true;
-			string gs = "";
-			for (int n = 8; n <= 10; n++)
-			{
-				AjarDoor o = F(127 + n - 8).door;
-				aw = aw && o && o.IsOld() && AjarHinge.Num(o) == n && o.sprite == Actor.GetSpriteIndex(n == 8 ? 'AJGD' : n == 9 ? 'AJGI' : 'AJGW') && o.BackTex() == String.Format("AJGT%d", n - 7) && !o.bInvisible && LinkedTo(127 + n - 8, AX + n) && LinkedTo(AX + n, 127 + n - 8);
-				ew = ew && Walled(EX + n);
-				gs = gs .. DoorS(o) .. "; ";
-			}
-			Check("afterGateFoundHanging", aw && hg.foundGateMade == 3 && Walled(DK_A, "AJHSEAL"), gs .. Line_(DK_A) .. " (the far doorway, empty)");
-			Check("eveChasmShut", ew && Walled(DK_E), Line_(EX + CH) .. "; " .. Line_(DK_E));
+			// the left leaf in S at both times; the row empty at both
+			bool ew = true;
+			for (int n = 9; n <= 10; n++) ew = ew && Walled(EX + n);
+			AjarDoor so = F(Map27.S_A).door;
+			Check("leftLeafInS", door[8].frame == F(Map27.S_E) && LinkedTo(Map27.S_E, EX + 8) && so && so.IsOld() && so.oldOf == door[8] && !so.bInvisible && so.sprite == Actor.GetSpriteIndex('AJGD') && so.BackTex() == "AJGT1"
+				&& LinkedTo(Map27.S_A, AX + 8) && LinkedTo(AX + 8, Map27.S_A), DoorS(door[8]) .. "; " .. DoorS(so));
+			Check("afterRowEmpty", !F(ROW_A).door && !F(ROW_A + 1).door && !F(ROW_A + 2).door && Walled(ROW_A) && Walled(DK_A, "AJHSEAL"), Line_(ROW_A) .. "; " .. Line_(DK_A));
+			Check("eveOtherLeavesHangNowhere", ew && Walled(DK_E), Line_(EX + 9) .. "; " .. Line_(DK_E));
 			Check("eveRowEmpty", !F(147).door && !F(148).door && !F(149).door && Walled(147) && Walled(149), Line_(148));
 			Check("burstWallWholeAfter", !hg.holeBurst && HoleOpen() < 0.01, String.Format("hole %.0f", HoleOpen()));
 			Sector eh = EveHoleSec();
@@ -831,7 +846,6 @@ class Map27Test : HingeTest
 				&& PocketSec(1) != HoleSec() && fra != PocketSec(1) && swa != fra,
 				String.Format("secret: the pocket AFTER %d (sector %d), the hole %d, the eve's pocket %d, the found room %d / %d, the secret night room %d / %d (sectors %d, %d)", PocketSec(1).isSecret(), PocketSec(1).Index(),
 				HoleSec().isSecret(), PocketSec(2).isSecret(), fra.isSecret(), fre.isSecret(), swa.isSecret(), swe.isSecret(), fra.Index(), swa.Index()));
-			Check("mouthBrickedUpAfter", Bricked() && Run827().Left(2) == "ok", Face(MouthLine()) .. "; " .. Run827());
 			Check("eveMouthShut", !EveMouthPlain(), Face(EveMouth()));
 			// id's exit: no exit line and no exit switch at either time (sector 149 and its switch 784 cut away); only
 			// the night room's mouths (HOME_MOUTH), once the way out is built, and AFTER the secret night room's mouths
@@ -867,7 +881,6 @@ class Map27Test : HingeTest
 			WallAt(mo, "backPassageStore664Wall" .. w, t, 1840, 1024, 1744, 1024);
 			WallAt(mo, "backPassageHall662Wall" .. w, t, 1344, 736, 1472, 736);
 			WallAt(mo, "backPassageHall682Wall" .. w, t, 1960, -768, 1896, -832);
-			WallAt(mo, "backPassageCanteen685Wall" .. w, t, 1792, -1216, 1792, -1344);
 		}
 		// no card can be had: the blue lies in the south-east hall's closet 93, the yellow in the store's bay 32 (sector
 		// 35), and neither part is joined to the rest AFTER (doorway 3 sealed, doorway 1 onto the night room, the Flip's
@@ -878,8 +891,7 @@ class Map27Test : HingeTest
 			let ti = ThinkerIterator.Create("Key");
 			Key k;
 			while (k = Key(ti.Next())) if (!k.owner && TimeOf(k) == AjarHinge.AFTER) { if (k is "BlueCard") bc = k; else if (k is "YellowCard") yc = k; }
-			// (the gate as a loop: the blue card lies in the pocket, shut until the tenant comes)
-			Check("noCardCanBeHad", bc && bc.CurSector == PocketSec(1) && yc && yc.CurSector == level.PointInSector(A(1616, 1344)) && hg.afterState[3] == AjarHinge.S_SEALED
+			Check("noCardCanBeHad", bc && bc.CurSector == level.PointInSector(A(1440, 352)) && bc.bNoBlockmap && yc && yc.CurSector == level.PointInSector(A(1616, 1344)) && yc.bNoBlockmap && hg.afterState[3] == AjarHinge.S_SEALED
 				&& hg.afterState[1] == AjarHinge.S_MOVED && hg.afterOwner[1] == 4 && Walled(AX + 1) && wallsFailed == 0,
 				String.Format("blue %s, yellow %s; walls failed %d", bc ? Where(bc) : "none", yc ? Where(yc) : "none", wallsFailed));
 		}
@@ -890,27 +902,23 @@ class Map27Test : HingeTest
 		if (At()) Check("afterStoreSideWallWhileD1Open", Walled(AX + 1, "AJFO3") && Opening(DoorSec(AF + 1)) >= 56, Line_(AX + 1));
 		Walk(mo, "afterD1ToNightRoom", AF + 1, AX + 4, 30);
 		if (At()) Check("afterInTheNightRoom", InNightRoom(mo, 1), Where(mo));
-		// the gate as a loop: from the night room through the Flip's old self in the brass frame into the hall: the
-		// gate's line, once; Doom's own in the gatehouse let loose
+		// from the night room through the Flip's old self in the brass frame into the hall, still as the rest; id's closet with
+		// the blue card stands open there (the eve's arch), nothing lies in it
 		Walk(mo, "afterBrassIntoTheHall", BR_A, AX + 2, 30);
-		if (At()) PoseAt(mo, ROW_A + 1, 300);
-		if (Seg(20) && tt == 19) Check("afterCompanyLetLooseAtTheGate", hg.afterCompanyLoose && hg.afterCompanyMade >= 4 && hg.afterCompanyLet == hg.afterCompanyMade && !Said("This door was found hanging."),
-			SaidNow() .. String.Format("; the gate's company AFTER: %d made, %d let loose", hg.afterCompanyMade, hg.afterCompanyLet));
+		if (At()) PoseT(mo, 1, 1376, 600, 270);
+		Go("afterStillCloset94", "1376,496;1376,464;1376,420;1440,420;1440,352", 1, 220, 1440, 352);
+		if (At()) Check("afterNoCardInTheCloset", !mo.CountInv("BlueCard"), Where(mo));
 		Walk(mo, "afterHallToTheNightRoom", AX + 2, BR_A, 30);
+		// (doorway 1's timed door has shut meanwhile: opened again from the night room's side)
+		if (At()) UseAt(mo, AX + 4, 32);
+		if (Seg(40) && tt == 39) Check("afterD1OpensFromTheNightRoom", Opening(DoorSec(AF + 1)) >= 56, String.Format("open %.0f", Opening(DoorSec(AF + 1))));
 		Walk(mo, "afterNightRoomToD1", AX + 4, AF + 1, 30);
-		// from the night room on foot: the passage; door 152 from inside (its face 786, by USE)
+		// from the night room on foot: the passage, 152 (the eve's arch), XB; the blue door boarded up
 		if (At()) PoseT(mo, 1, -2096, -500, 270);
 		Go("afterNightRoomToPassage", NightRoomTo152(), 1, 240, -1632, -700);
-		if (At()) { PoseT(mo, 1, -1632, -700, 270); PressUse(mo); }
-		if (Seg(40) && tt == 39) Check("afterDoor152FromInside", OpenAt(A(-1632, -740)) >= 56, String.Format("open %.0f", OpenAt(A(-1632, -740))));
-		Go("afterPassageToXB", "-1632,-776;-1632,-800;-1690,-1000;-1660,-1190;-1568,-1190;-1568,-864", 1, 300, -1568, -864);
-		// blue door 148 from XB: its face 714 has no special (USE does nothing), and it stops the walker
-		if (At()) { PoseT(mo, 1, -1548, -864, 0); PressUse(mo); }
-		if (Seg(40) && tt == 39)
-		{
-			Line f714 = LineNear(A(-1512, -864));
-			Check("afterDoor148NoUseFromXB", OpenAt(A(-1504, -864)) < 1 && f714 && f714.special == 0, String.Format("open %.0f; face 714 special %d", OpenAt(A(-1504, -864)), f714 ? f714.special : -1));
-		}
+		Go("afterPassageToXB", "-1632,-776;-1632,-800;-1690,-1000;-1660,-1190;-1568,-1190;-1568,-864", 1, 340, -1568, -864);
+		if (At()) { mo.GiveInventory("BlueCard", 1); PoseT(mo, 1, -1548, -864, 0); PressUse(mo); }
+		if (Seg(40) && tt == 39) { Check("afterDoor148BoardedUp", OpenAt(A(-1504, -864)) < 1, String.Format("open %.0f", OpenAt(A(-1504, -864)))); mo.TakeInventory("BlueCard", 99); }
 		WallAt(mo, "afterDoor148ShutFromXB", 1, -1512, -800, -1512, -928);
 	}
 
@@ -2087,110 +2095,42 @@ class Map27Test : HingeTest
 		V(mo, 13, A(2448, -170), 270, "AFTER: BLUE's far side open, from the brass frame");
 		if (tic == 20 + 70 * 14) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
 	}
-	// === MODE=29: the gate as a loop, the rough version's views (tools/smoke_MAP27_29.cfg; 2026-12-21) ===============
+	// === MODE=29: Doom's part follows its door, the rough version's views (tools/smoke_MAP27_29.cfg; 2026-12-21) =========
+	void HouseViews(Actor mo, int n, string w)
+	{
+		V(mo, n, A(-200, -1120), 180, w .. "the octagon, just beyond door 166");
+		V(mo, n + 1, A(-400, -1180), 11, w .. "door 166 from the octagon");
+		V(mo, n + 2, A(-1240, 2240), 250, w .. "the room of the ten-year door");
+		V(mo, n + 3, Off(AF + 1, 220), InAngle(AF + 1) + 180, w .. "doorway 1 from the yard");
+		V(mo, n + 4, A(-260, 1500), 20, w .. "the tall room");
+		V(mo, n + 5, A(1240, 40), 12, w .. "the south-east hall, toward the row");
+		V(mo, n + 6, A(-1390, -864), 180, w .. "id's blue door 148");
+	}
 	void LoopViews27(Actor mo)
 	{
-		V(mo, 0, A(1400, 128), 0, "AFTER: the hall, the gate found hanging (rusted) in the row");
-		V(mo, 1, A(1760, 128), 0, "AFTER: the gate close");
-		if (Before(2)) hg.BurstNow();
-		V(mo, 2, E(1640, -464), 0, "the eve: the burst wall, just burst (by script)");
-		V(mo, 3, A(1640, -464), 0, "AFTER: the burst wall");
-		V(mo, 4, E(1400, 128), 0, "the eve: the hall, the row empty, the company through");
-		V(mo, 5, E(-2096, -488), 0, "the eve: the night room, the Flip in the brass frame's twin");
-		// the gate's two ages (2026-12-21, Vadim: "Doors AFTER are still wrong"): AFTER the found gate's old age
-		// (hinge.zs OldLeaf: AJGD, AJGI, AJGW leaning, AJGT far side, AJGE face), on the eve the leaves' new age
-		V(mo, 6, A(1640, -260), 46, "AFTER: the gate found hanging, at a slant from the hall's south");
-		V(mo, 7, A(1740, -40), 40, "AFTER: close to the row at a slant, a leaf beside its opening, the gatehouse through it");
-		V(mo, 8, A(1560, 3904), 180, "AFTER: the gatehouse, the three far sides (the old age)");
-		V(mo, 9, A(1400, 3800), 160, "AFTER: the gatehouse, the far sides close at a slant");
-		V(mo, 10, E(120, -780), 141, "the eve: the left leaf leaning in the study (the new age)");
-		V(mo, 11, E(980, 1600), 0, "the eve: the middle leaf leaning at the store's aisle cross (the new age)");
-		if (Before(12)) { HangIn(door[8], 147, mo); h.carried = null; }
-		V(mo, 12, E(1760, 128), 0, "the eve: the left leaf hung in the row's left frame (by script)");
-		if (Before(13)) { HangIn(door[10], 230, mo); h.carried = null; }
-		V(mo, 13, E(-2096, -488), 0, "the eve: the right leaf hung in the brass frame's twin (by script)");
-		if (Before(14)) Carry(door[9]);
-		V(mo, 14, E(1300, 128), 0, "the eve: the middle leaf in the hand (the new age)");
-		// "the gate has moved them across": AFTER's Chasm empty, the eve's with its dwellers; a dweller killed on the eve
-		// takes its twin away from the gatehouse AFTER, its old corpse AFTER in The Chasm
-		V(mo, 15, K(-960, -768, 2), 180, "the eve: just inside The Chasm (as MODE 12's view 1)");
-		V(mo, 16, K(-960, -768, 1), 180, "AFTER: the same spot: nothing living (the gate has moved them across)");
-		if (Before(17))
+		V(mo, 0, A(320, -1168), 0, "the start AFTER");
+		V(mo, 1, E(320, -1168), 0, "the same spot on the eve (Vadim's picture 6)");
+		V(mo, 2, A(1500, -1250), -4, "AFTER: the frame S, the left leaf's old self");
+		V(mo, 3, E(1500, -1250), -4, "the eve: the frame S, the left leaf");
+		V(mo, 4, E(1130, -1184), -3, "the eve: the museum's way toward the frame S, the finds");
+		V(mo, 5, E(1300, -1184), 175, "the eve: the finds, looking back");
+		V(mo, 6, E(1650, -1290), 100, "the eve: beside the frame S");
+		HouseViews(mo, 7, "BEFORE THE BREAK: ");
+		if (Before(8)) StillChecks("houseStill", true);
+		if (Before(14)) { PoseT(mo, 2, 1500, 128, 0); HangIn(door[10], ROW_E + 2, mo); h.carried = null; }
+		if (Before(15))
 		{
-			for (int j = 0; j < lv.monE.Size() && !gcCaco; j++) if (lv.monE[j] && lv.monE[j] is "Cacodemon" && lv.monE[j].health > 0) { gcCaco = lv.monE[j]; gcTwin = lv.monA[j]; gcJ = j; }
-			gcKills = level.killed_monsters;
-			gcTwinAt = gcTwin ? hg.InGatehouse(gcTwin.pos.xy, AjarHinge.AFTER) : false;
-			if (gcCaco) { Vector2 p = K(-1150, -736, 2); gcCaco.SetOrigin((p, FloorAt(p) + 8), false); gcCaco.bDormant = false; gcCaco.DamageMobj(null, mo, gcCaco.health + 100, 'None'); }
+			Check("doomIsOut", lv.doomOut && lv.brokenOpen == 2, Door166());
+			StillChecks("houseDooms", false);
 		}
-		V(mo, 17, A(1560, 3904), 180, "AFTER: the gatehouse after the eve's cacodemon was killed: its twin gone");
-		V(mo, 18, K(-960, -768, 1), 180, "AFTER: The Chasm: the killed cacodemon's old corpse");
-		if (tic == 20 + 70 * 18 + 20)
-		{
-			AjarThenCorpse c = gcCaco ? lv.oldA[gcJ] : null;
-			Check("gateCompanyIsTheChasmsTwins", hg.afterCompanyMade == lv.monA.Size() && hg.afterCompanyMade >= 4 && gcTwinAt, String.Format("%d moved of %d; the caco's twin in the gatehouse %d", hg.afterCompanyMade, lv.monA.Size(), gcTwinAt));
-			Check("eveKillTakesTheGatesTwin", gcCaco && gcTwinAt && !lv.monA[gcJ] && level.killed_monsters == gcKills + 1 && c && lv.InChasm(c.pos.xy) && !hg.InGatehouse(c.pos.xy, AjarHinge.AFTER),
-				String.Format("kills %d -> %d; the twin %s; old corpse %s, copy %d, in The Chasm %d", gcKills, level.killed_monsters, lv.monA[gcJ] ? "still there" : "gone", c ? Where(c) : "none", c ? Map27.CopyOf(c) : -9, c ? lv.InChasm(c.pos.xy) : 0));
-		}
-		if (tic == 20 + 70 * 14 + 30)
-		{
-			bool eveNew = true, afterOld = true;
-			string ws = "";
-			for (int n = 8; n <= 10; n++)
-			{
-				eveNew = eveNew && !door[n].IsOld() && AjarHinge.Hand(door[n]) == String.Format("AJGH%d", n - 7) && door[n].BackTex() == String.Format("AJGS%d", n - 7);
-				AjarDoor o = F(127 + n - 8).door;
-				afterOld = afterOld && o && o.IsOld() && o.BackTex() == String.Format("AJGT%d", n - 7) && AjarHinge.Hand(o) == String.Format("AJGJ%d", n - 7);
-				ws = ws .. String.Format("%d: %s / %s; ", n, door[n].BackTex(), o ? o.BackTex() : "none");
-			}
-			Check("gateEveNewAge", eveNew && door[8].sprite == Actor.GetSpriteIndex('AJGA') && door[10].sprite == Actor.GetSpriteIndex('AJGC'), ws);
-			Check("gateAfterOldAge", afterOld, ws);
-		}
-		// an old leaf close, AFTER (the middle one: 96 before it, facing it)
-		if (Before(19) && hg.foundLeaf.Size() > 1 && hg.foundLeaf[1]) { AjarDoor o = hg.foundLeaf[1]; gcLeafAt = o.pos.xy + o.AngleToVector(o.angle) * 96; gcLeafAng = o.angle + 180; }
-		V(mo, 19, gcLeafAt, gcLeafAng, "AFTER: the found gate's middle leaf (its old self) close");
-		// the blue card AFTER in the pocket behind the burst wall (burst by script in view 2): seen from the hole and from the
-		// hall through it (2026-12-21, Vadim could not find it: the mastermind's bones lay over it)
-		V(mo, 20, A(1964, -464), 0, "AFTER: from the hole into the pocket: the blue card");
-		V(mo, 21, A(1700, -464), 0, "AFTER: from the hall through the hole: the blue card");
-		// the tenant killed on the eve in the hall (by script): its bones AFTER where its corpse lies, none in the pocket
-		if (Before(22))
-		{
-			Vector2 p = E(1500, 300);
-			let t = Actor.Spawn("AjarGateTenant", (p, FloorAt(p)));
-			if (t) { hg.tenant = t; t.bDormant = false; t.DamageMobj(null, mo, t.health + 100, 'None'); }
-		}
-		V(mo, 22, A(1330, 300), 0, "AFTER: the tenant killed on the eve at (1500, 300): its bones here ten years on", 18);
-		V(mo, 23, A(1964, -464), 0, "AFTER: from the hole: no bones in the pocket");
-		if (tic == 20 + 70 * 23 + 30)
-		{
-			Actor b = GateBones();
-			Vector2 w = hg.tenant ? hg.tenant.pos.xy + (AjarHinge.SHIFT_X * (AjarHinge.AFTER - AjarHinge.EVE), 0) : (0, 0);
-			Check("tenantBonesWhereItDied", b && hg.tenant && hg.tenant.health <= 0 && (b.pos.xy - w).Length() < 1 && b.CurSector != PocketSec(1),
-				b ? Where(b) .. (hg.tenant ? String.Format("; the eve's corpse at (%.0f, %.0f)", hg.tenant.pos.x, hg.tenant.pos.y) : "; no tenant") : "no bones");
-		}
-		// the gate's company comes through: the tests' hold lifted, he in the hall; 420 tics later some are in the hall
-		if (tic == 20 + 70 * 24)
-		{
-			mo.player.cheats &= ~CF_NOTARGET;
-			PoseAt(mo, ROW_A + 1, 300);
-			for (int i = 0; i < hg.afterOwn.Size(); i++) { Actor a = hg.afterOwn[i]; if (a && a.health > 0) { a.bDormant = false; held.Delete(held.Find(a)); if (!a.FindInventory("AjarSense")) a.GiveInventoryType("AjarSense"); a.target = mo; a.SetState(a.SeeState); } }      // (Setup took their AjarSense: held)
-		}
-		if (tic == 20 + 70 * 24 + 420)
-		{
-			int alive = 0, inHall = 0;
-			string ws = "";
-			for (int i = 0; i < hg.afterOwn.Size(); i++)
-			{
-				Actor a = hg.afterOwn[i];
-				if (!a || a.health <= 0) continue;
-				alive++;
-				if (AjarHinge.InHall(a.pos.xy, AjarHinge.AFTER)) inHall++;
-				let sn = AjarSense(a.FindInventory("AjarSense"));
-				ws = ws .. String.Format("%s at (%.0f,%.0f,%.0f) target %s sense %d via %d; ", a.GetClassName(), a.pos.x, a.pos.y, a.pos.z, a.target ? String.Format("%s", a.target.GetClassName()) : "none", sn != null, sn && sn.via ? sn.via.Index() : -1);
-			}
-			Check("gateCompanyComesThrough", inHall > 0, String.Format("%d alive, %d in the hall after 12 s; ", alive, inHall) .. ws);
-		}
-		if (tic == 20 + 70 * 24 + 440) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
+		V(mo, 14, E(1500, 128), 0, "the eve: a leaf hung in the row (by script), the company out of it");
+		HouseViews(mo, 15, "AFTER THE BREAK: ");
+		V(mo, 22, E(-400, -1180), 11, "the eve: door 166 burst");
+		V(mo, 23, A(200, -1120), 180, "AFTER: door 166 burst, from the hall 58");
+		V(mo, 24, A(1640, -260), 38, "AFTER: the old leaf in the row, from the dark hall's south");
+		V(mo, 25, A(1800, 60), -28, "AFTER: the old leaf in the row close");
+		V(mo, 26, E(800, -1184), 0, "the eve: the hall 58 from its middle");
+		if (tic == 20 + 70 * 26 + 60) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
 	}
 	// === MODE=27: the ten-year door's second look ====================================================================
 	void TenViews27(Actor mo)

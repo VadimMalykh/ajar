@@ -92,7 +92,7 @@ class Map27 : EventHandler
 			}
 		}
 		if (chasmTrack == "") chasmTrack = "D_THEDA3";
-		if (!e.IsSaveGame) Twins();
+		if (!e.IsSaveGame) { Twins(); Still(); }
 	}
 
 	Sector Tagged(int tag) { let it = level.CreateSectorTagIterator(tag); int i = it.Next(); if (i < 0) return null; return level.sectors[i]; }
@@ -100,6 +100,7 @@ class Map27 : EventHandler
 	override void WorldTick()
 	{
 		Forward();
+		DoomTick();
 		for (int k = 0; k < 6; k++)
 		{
 			int dt = k < 3 ? 0 : EVE_TAGS, j = k % 3;
@@ -153,6 +154,7 @@ class Map27 : EventHandler
 	// AFTER (The Chasm's twins the gate has moved across: hinge.zs AfterCompany) comes through the gate
 	static bool KeepsIn(Actor a)
 	{
+		if (IsAway(a)) return true;
 		if (!NoCompany(a)) return false;
 		let hg = AjarHinge(EventHandler.Find("AjarHinge"));
 		return !(hg && hg.afterOwn.Find(a) < hg.afterOwn.Size());
@@ -325,6 +327,306 @@ class Map27 : EventHandler
 				a.ClearSecret();
 				level.GiveSecret(mo);
 				twinSecrets++;
+			}
+		}
+	}
+}
+
+// --- Doom's part follows its door (PLAN.md of that name, 2026-12-21; the rough version) ---------------------------------
+// AFTER Doom holds one closed part of the house: the museum's way (hall 58 and what opens off it), the study and the lift
+// corridor, shut by id's door 166 (the sectors marked user_doom27 1, the door 3: map_vacant.doom_area). He starts in it.
+// The rest of the house AFTER (marked 2; 4 id's blue door 148; 5 the hinge doorways' door sectors, hinge.zs's) is STILL
+// from the load: the eve's rooms ten years left. Still() takes each line's and sector's look from its twin on the eve
+// (walls with their offsets and scales, flats, light, a little darker and paler), opens id's doors as the eve's arches
+// stand, takes id's specials and damage off, boards up the blue door, and puts away everything of id's that stands
+// there (PutAway: no state, out of the blockmap, dormant: monsters, items, cards, lamps, corpses). What was id's is kept
+// in the arrays below. DoomTick: the first time a leaf of the gate hangs on the eve in any frame but S, Doom is out for
+// good (doomOut; DoomBreaksOut): id's house as it was, door 166 burst at both times with a quake and a blast, The Chasm's
+// dwellers behind the leaves AFTER (hinge.zs AfterCompany), a company of four on the eve before that leaf (hinge.zs
+// EveCompanyTick). Taken down again the leaf changes nothing. (With a leaf in his hand and none hung he cannot be
+// AFTER: no wide door goes through the ten-year frame, hinge.zs Narrow. So "no Doom at all AFTER" is never seen.)
+extend class Map27
+{
+	const S_A = 126;                    // the frame S AFTER, and on the eve (map_vacant.S_FRAME)
+	const S_E = 146;
+	const PART = 1; const REST = 2; const DOOR166 = 3; const BLUEDOOR = 4; const HINGED = 5;
+	const STILL_DARKER = 40;
+	const STILL_PALE = 96;              // (of 255: how much of the colour is gone)
+	bool isStill, doomOut;
+	int doomOutAt, outFrame, stillLines, stillSectors, brokenOpen;
+	Actor outLeaf;
+	Array<Line> stL;                    // the lines whose special, flags, sides are changed; id's own:
+	Array<int> stSp, stFl;
+	Array<int> stSideL, stSideK;        // per changed side: its line (in stL), which side; three parts each:
+	Array<string> stTex;
+	Array<double> stOX, stOY, stSX, stSY;
+	Array<Sector> stS;                  // the sectors, id's own:
+	Array<string> stFlat;               // (floor, ceiling)
+	Array<double> stFlatV;              // (floor: x, y offset, x, y scale, angle; ceiling the same)
+	Array<double> stCeil;
+	Array<int> stLight, stWant, stDmg;
+	Array<Actor> away;
+	Array<bool> awayNB, awaySpecial, awayDormant, awayInvisible;
+	Array<Sector> doorS;                // door 166: AFTER, on the eve
+
+	clearscope static int MarkOf(Sector s) { return s ? s.GetUDMFInt('user_doom27') : 0; }
+	clearscope static bool StillHouse()
+	{
+		if (!Vacant()) return false;
+		let me = Map27(EventHandler.Find("Map27"));
+		return me && me.isStill && !me.doomOut;
+	}
+	clearscope static bool IsAway(Actor a)
+	{
+		if (!a || !Vacant()) return false;
+		let me = Map27(EventHandler.Find("Map27"));
+		return me && me.isStill && !me.doomOut && me.away.Find(a) < me.away.Size();
+	}
+	static string LineKey(Line l, double dx) { return String.Format("%.0f,%.0f,%.0f,%.0f", l.v1.p.x + dx, l.v1.p.y, l.v2.p.x + dx, l.v2.p.y); }
+
+	void Still()
+	{
+		if (!Vacant()) return;
+		// the lines' twins on the eve, and through them the sectors'
+		Map<string, int> eve;
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.v1.p.x > 1.5 * SHIFT) eve.Insert(LineKey(l, -SHIFT), i);
+		}
+		Array<Sector> done;
+		int lost = 0;
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			int mf = MarkOf(l.frontsector), mb = MarkOf(l.backsector);
+			if (mf < REST && mb < REST) continue;
+			bool found;
+			int j;
+			[j, found] = eve.CheckValue(LineKey(l, 0));
+			if (!found) { lost++; continue; }
+			Line e = level.lines[j];
+			if (mf == DOOR166 || mb == DOOR166)
+			{
+				// door 166: it holds Doom (none of its monsters through it, nor opening it) until it is burst
+				Sector d = mf == DOOR166 ? l.frontsector : l.backsector, de = mf == DOOR166 ? e.frontsector : e.backsector;
+				if (!doorS.Size()) { doorS.Push(d); doorS.Push(de); }
+				l.flags |= Line.ML_BLOCKMONSTERS;
+				l.flags &= ~Line.ML_MONSTERSCANACTIVATE;
+			}
+			for (int k = 0; k < 2; k++)
+			{
+				Sector s = k ? l.backsector : l.frontsector, t = k ? e.backsector : e.frontsector;
+				if (s && t && MarkOf(s) >= REST && MarkOf(s) != DOOR166 && done.Find(s) == done.Size()) { done.Push(s); StillSector(s, t); }
+			}
+			if (mf == DOOR166 || mb == DOOR166) continue;
+			int id = l.GetID(0);
+			if (id && id != AjarHinge.MOUTH_ID) continue;       // (the frames' and far sides' own lines: hinge.zs, ajar.zs)
+			int at = stL.Size();
+			stL.Push(l); stSp.Push(l.special); stFl.Push(l.flags);
+			bool boards = mf == BLUEDOOR || mb == BLUEDOOR;
+			if (l.special != 130 && l.special != 156) l.special = 0;
+			int peg = Line.ML_DONTPEGTOP | Line.ML_DONTPEGBOTTOM;
+			l.flags = (l.flags & ~peg) | (e.flags & peg);
+			for (int k = 0; k < 2; k++)
+			{
+				Side a = l.sidedef[k], b = e.sidedef[k];
+				if (!a || !b || MarkOf(k ? l.backsector : l.frontsector) < REST) continue;
+				stSideL.Push(at); stSideK.Push(k);
+				for (int p = 0; p < 3; p++)
+				{
+					TextureID x = a.GetTexture(p);
+					stTex.Push(x.IsValid() && !x.IsNull() ? TexMan.GetName(x) : "");
+					stOX.Push(a.GetTextureXOffset(p)); stOY.Push(a.GetTextureYOffset(p));
+					stSX.Push(a.GetTextureXScale(p)); stSY.Push(a.GetTextureYScale(p));
+					TextureID y = b.GetTexture(p);
+					a.SetTexture(p, y);
+					a.SetTextureXOffset(p, b.GetTextureXOffset(p)); a.SetTextureYOffset(p, b.GetTextureYOffset(p));
+					a.SetTextureXScale(p, b.GetTextureXScale(p)); a.SetTextureYScale(p, b.GetTextureYScale(p));
+				}
+				if (boards && !(MarkOf(k ? l.backsector : l.frontsector) == BLUEDOOR) && l.backsector)
+				{
+					// (the blue door, shut: boarded up)
+					TextureID bd = TexMan.CheckForTexture(AjarHinge.SEAL, TexMan.Type_Any);
+					Sector o = k ? l.backsector : l.frontsector;
+					Vector2 sz = TexMan.GetScaledSize(bd);
+					double room = o.ceilingplane.ZAtPoint(o.centerspot) - o.floorplane.ZAtPoint(o.centerspot);
+					a.SetTexture(Side.top, bd);
+					a.SetTextureXOffset(Side.top, 0); a.SetTextureYOffset(Side.top, 0);
+					a.SetTextureXScale(Side.top, sz.x / max(1.0, l.delta.Length()));
+					a.SetTextureYScale(Side.top, room > 1 ? sz.y / room : 1);
+					l.flags &= ~peg;
+				}
+			}
+			stillLines++;
+		}
+		// what stands there
+		let ti = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(ti.Next()))
+		{
+			int m = MarkOf(a.CurSector);
+			if (m < REST || a.player || (a is "Inventory" && Inventory(a).owner)) continue;
+			string cn = a.GetClassName();
+			if (cn.Left(4) ~== "Ajar" || a is "TeleportDest" || a is "DynamicLight" || a is "PlayerPawn" || a is "SectorAction" || a is "MapSpot" || a.bNoSector) continue;
+			PutAway(a);
+		}
+		isStill = true;
+		if (CVar.GetCVar("ajar_autotest").GetInt())
+			Console.Printf("AJARTEST info the still house AFTER: %d lines (%d without a twin), %d sectors, %d things put away", stillLines, lost, stS.Size(), away.Size());
+	}
+	void StillSector(Sector s, Sector t)
+	{
+		stS.Push(s);
+		for (int p = 0; p < 2; p++)
+		{
+			stFlat.Push(TexMan.GetName(s.GetTexture(p)));
+			stFlatV.Push(s.GetXOffset(p)); stFlatV.Push(s.GetYOffset(p, false)); stFlatV.Push(s.GetXScale(p)); stFlatV.Push(s.GetYScale(p)); stFlatV.Push(s.GetAngle(p, false));
+			s.SetTexture(p, t.GetTexture(p));
+			s.SetXOffset(p, t.GetXOffset(p)); s.SetYOffset(p, t.GetYOffset(p, false));
+			s.SetXScale(p, t.GetXScale(p)); s.SetYScale(p, t.GetYScale(p));
+			s.SetAngle(p, t.GetAngle(p, false));
+		}
+		stLight.Push(s.lightlevel);
+		stWant.Push(max(min(t.lightlevel, 88), t.lightlevel - STILL_DARKER));
+		stDmg.Push(s.damageamount);
+		s.damageamount = 0;
+		s.SetLightLevel(stWant[stWant.Size() - 1]);
+		s.SetColor(Color(255, 236, 226), STILL_PALE);
+		double z = s.ceilingplane.ZAtPoint(s.centerspot), w = t.ceilingplane.ZAtPoint(t.centerspot);
+		stCeil.Push(z);
+		if (MarkOf(s) == REST && abs(z - w) > 0.01) CeilTo(s, w);
+	}
+	static void CeilTo(Sector s, double z)
+	{
+		double c = s.ceilingplane.ZAtPoint(s.centerspot);
+		if (abs(c - z) < 0.01) return;
+		if (s.ceilingdata) s.ceilingdata.Destroy();
+		s.MoveCeiling(4096, s.ceilingplane.PointToDist(s.centerspot, z), -1, z > c ? 1 : -1, false);
+	}
+	void PutAway(Actor a)
+	{
+		away.Push(a); awayNB.Push(a.bNoBlockmap); awaySpecial.Push(a.bSpecial); awayDormant.Push(a.bDormant); awayInvisible.Push(a.bInvisible);
+		if (!a.bNoBlockmap) a.A_ChangeLinkFlags(1);
+		a.bSpecial = false;
+		a.bInvisible = true;
+		if (a.bIsMonster) { a.bDormant = true; a.target = null; }
+		State nothing = a.FindState('Null');             // (no sprite, so none of its sprite's lights either)
+		if (nothing) a.SetState(nothing, true);
+		a.tics = -1;
+	}
+	void BringBack(int i)
+	{
+		Actor a = away[i];
+		if (!a || a.bDestroyed) return;
+		if (!awayNB[i]) a.A_ChangeLinkFlags(0);
+		a.bSpecial = awaySpecial[i];
+		a.bInvisible = awayInvisible[i];
+		a.bDormant = awayDormant[i];
+		a.SetState(a.SpawnState);
+	}
+
+	void DoomTick()
+	{
+		if (!Vacant() || !isStill || doomOut) return;
+		// (id's strobes and glows run on under the still house's light)
+		for (int i = 0; i < stS.Size(); i++) if (stS[i].lightlevel != stWant[i]) stS[i].SetLightLevel(stWant[i]);
+		let when = AjarThen.Find();
+		if (!when) return;
+		let di = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		while (d = AjarDoor(di.Next()))
+		{
+			if (!d.frame || d.IsOld() || !AjarHinge.LeafK(AjarHinge.Num(d)) || d.frame.args[0] == S_E || when.TimeOf(d.frame.pos.xy) != EVE_T) continue;
+			DoomBreaksOut(d);
+			return;
+		}
+	}
+	void DoomBreaksOut(AjarDoor leaf)
+	{
+		doomOut = true;
+		doomOutAt = level.maptime;
+		outLeaf = leaf;
+		outFrame = leaf.frame.args[0];
+		int n = 0;
+		for (int i = 0; i < stL.Size(); i++) { if (stL[i].special != 130 && stL[i].special != 156) stL[i].special = stSp[i]; stL[i].flags = stFl[i]; }
+		for (int i = 0; i < stSideL.Size(); i++)
+		{
+			Side a = stL[stSideL[i]].sidedef[stSideK[i]];
+			for (int p = 0; p < 3; p++, n++)
+			{
+				TextureID x;
+				if (stTex[n] == "") x.SetNull(); else x = TexMan.CheckForTexture(stTex[n], TexMan.Type_Any);
+				a.SetTexture(p, x);
+				a.SetTextureXOffset(p, stOX[n]); a.SetTextureYOffset(p, stOY[n]);
+				a.SetTextureXScale(p, stSX[n]); a.SetTextureYScale(p, stSY[n]);
+			}
+		}
+		for (int i = 0; i < stS.Size(); i++)
+		{
+			Sector s = stS[i];
+			for (int p = 0; p < 2; p++)
+			{
+				int v = (i * 2 + p) * 5;
+				s.SetTexture(p, TexMan.CheckForTexture(stFlat[i * 2 + p], TexMan.Type_Any));
+				s.SetXOffset(p, stFlatV[v]); s.SetYOffset(p, stFlatV[v + 1]); s.SetXScale(p, stFlatV[v + 2]); s.SetYScale(p, stFlatV[v + 3]); s.SetAngle(p, stFlatV[v + 4]);
+			}
+			s.SetLightLevel(stLight[i]);
+			s.damageamount = stDmg[i];
+			s.SetColor(Color(255, 255, 255), 0);
+			if (MarkOf(s) == REST) CeilTo(s, stCeil[i]);
+		}
+		for (int i = 0; i < away.Size(); i++) BringBack(i);
+		BurstDoor();
+		let mo = players[consoleplayer].mo;
+		if (mo) mo.A_Quake(6, 45, 0, 8192, "");
+		S_StartSound("world/barrelx", CHAN_AUTO, 0, 1.0, ATTN_NONE);
+		let hg = AjarHinge.Get();
+		if (hg) hg.DoomIsOut();
+		if (CVar.GetCVar("ajar_autotest").GetInt())
+			Console.Printf("AJARTEST info Doom is out at t=%d: leaf %d in %d on the eve; %d things back, door 166 burst %d", level.maptime, AjarHinge.LeafK(AjarHinge.Num(leaf)), outFrame, away.Size(), brokenOpen);
+	}
+	// id's door 166 burst, at both times: open for good, broken edges, its rubble on both sides
+	void BurstDoor()
+	{
+		TextureID none, edge = TexMan.CheckForTexture("AJGHOLE", TexMan.Type_Any);
+		none.SetNull();
+		for (int t = 0; t < doorS.Size(); t++)
+		{
+			Sector s = doorS[t];
+			double top = 1e9;
+			for (int i = 0; i < s.lines.Size(); i++)
+			{
+				Line l = s.lines[i];
+				if (!l.backsector) continue;
+				Sector o = l.frontsector == s ? l.backsector : l.frontsector;
+				top = min(top, o.ceilingplane.ZAtPoint(o.centerspot));
+			}
+			CeilTo(s, top);
+			if (abs(s.ceilingplane.ZAtPoint(s.centerspot) - top) < 0.01) brokenOpen++;
+			double high = top - s.floorplane.ZAtPoint(s.centerspot);
+			Vector2 sz = TexMan.GetScaledSize(edge);
+			for (int i = 0; i < s.lines.Size(); i++)
+			{
+				Line l = s.lines[i];
+				if (!l.backsector) continue;
+				l.special = 0;
+				l.flags &= ~Line.ML_BLOCKMONSTERS;
+				Side sd = l.sidedef[l.frontsector == s ? 1 : 0];
+				l.sidedef[0].SetTexture(Side.mid, none);
+				l.sidedef[1].SetTexture(Side.mid, none);
+				sd.SetTexture(Side.mid, edge);
+				sd.SetTextureXOffset(Side.mid, 0); sd.SetTextureYOffset(Side.mid, 0);
+				sd.SetTextureXScale(Side.mid, sz.x / l.delta.Length());
+				sd.SetTextureYScale(Side.mid, sz.y / high);
+			}
+			static const double dx[] = { -34, -58, 30, 52, -82, 78, 26 };
+			static const double dy[] = { 38, -20, -40, 22, 10, -46, 48 };
+			for (int k = 0; k < 7; k++)
+			{
+				Vector2 p = s.centerspot + (dx[k], dy[k]);
+				let rb = Actor.Spawn("AjarGateRubble", (p, level.PointInSector(p).floorplane.ZAtPoint(p)));
+				if (rb) { rb.frame = k % 2; rb.angle = 45 * k; }
 			}
 		}
 	}
