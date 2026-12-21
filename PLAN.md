@@ -69780,3 +69780,88 @@ reads busy; the middle leaf holds the mirror's seam, two pipe joints face to fac
 the old age differs least of the four from the new one (darker, the runs and the stained foot, not much more); a leaf
 leaning alone reads as a Doom wall panel more than as a door; the hazard stripes at the foot (meeting in a chevron at
 the middle) are what says "door" most.
+
+## MAP22: the lobby on its side, as built (task side-lobby-22, 2026-12-21; a worker on Opus for Claude on Fable)
+
+What "The lobby on its side: the design agreed, and the lab" said MAP22 gets after the lab (its "What MAP22 gets",
+(1) to (6)), built in the worktree `.wt/ajar/side-lobby-22`. **Not played by Vadim.**
+
+- **The copies** (`tools/side22.py` `lobby()`, called at the end of `tools/map_dayreturn.py` as `SIDE_LOBBY`, after
+  room 106 so that nothing of 106 moves). `onside_lobby.build` on MAP22's own lobby THEN (the hotel THEN is MAP02
+  moved by (-6400, 12288)): frame A lying in the lobby's floor (MAP02's x 352..416, y 266.4..420), frame B standing
+  in the gallery's back wall (x 96..160, z 112..240, where MAP02's old doorway to the terrace was), T at x + 3200 with
+  U's floor its wall at y 16500, pit A moved (3200, 4750), pit B (2300, 0), copy B behind the back wall; the 3D
+  floors' control sectors in rows from (9600, 8000), the floor portals' anchors at (9600, 10400), the sector tags from
+  7000 (MAP22 had none at 7000 or over; 106 uses 6000..6990), the picture names `AJSM` (`AJSL` is a sprite). All of it
+  THEN (5944 < y < 18232, asserted) and apart from every sector made before (asserted, the chunks' own sectors too).
+  The doorway's line portal onto the square (line id 251, special 156) is taken off the copies' source: in T and the
+  copies the doorway's far end shows the frame's face (AJFRAME), not the square.
+- **The frames are there from the start.** Before the turn nothing is on the gallery.
+- **Monsters** (`side22.lobby`): blockmonsters on every piece of A's rim, along the whole rail and its gap (walkers and
+  fliers alike), and on the west and east sides of a box before B's mouth, `B_BOX` (x 64..192, **y 448..576: from
+  the back wall to the rail**; its south side is the rail's): no monster stands where he comes out of B, none goes
+  into B's recess. **Not as the design had it** (the box to y 504, the baron passing south of it): out of B he keeps
+  his speed and slides on to the rail, landing at y 464.4 whatever way he went in (all of MODE 20's B cases); a baron
+  south of the short box had him land on the baron's head (z 176, "landed" never). So the box reaches the rail, and
+  the gallery's x 0..64 west of it is no monster's; the baron roams x 192..512. The player is blocked by none of
+  these lines. The lobby's company (`map_dayreturn.py` `spot`, `KEEP_OUT`) is not placed within 32 of A's hole.
+- **Key 1's baron** (`map_dayreturn.py` `bearer`) comes out at the turn on the gallery at MAP02's (336, 512), facing
+  south over the rail. **Not (384, 512) as the brief had it**: MAP30's lift excerpt has a chaingunner standing at
+  (400, 512) on its gallery (`places30.py`, "the balcony"), 16 from it; (336, 512) is the nearest place with room for
+  the bones beside him. The bones and the baron are at the same place.
+- **Key 1 drops** (`map22.zs`, `AjarKeyBearer`): key 1 alone (`Drops`), no longer given at his death. The key is made
+  where he last stood alive (`lastAlive`), still, no toss: so it lies where a living baron stood, on the gallery
+  (never over the rail's line, never in B's box: he cannot stand there). The line said is the old one and "The key
+  lies up on the gallery." An ordinary pick-up of AjarKey1. Its pair in T (`AjarSideLobbyHandler`, as SIDE3's pairs):
+  taken from T's floor when it lies low enough (the key near the back wall), out of reach when it lies by the rail.
+  The key over his head has a twin in T while he is in U (`AjarSideLobbyHandler.carried`, filled by
+  `AjarKeyBearer.Bear`: the bearer has no block to be found by).
+- **The gallery is reached only through B and left only by the gap**: its edges are the rail (blocking, 112 over the
+  lobby's floor and 72 over the desk's top), the gap (a drop of 112), the back wall with B's recess (to copy B) and
+  the side walls (void behind); MAP22 is `nojump`. Nothing on the lobby's floor stands higher than the desk (40) or
+  the sofa (40). The key on the gallery lies at 112; from the desk he reaches 96.
+- **His bones** (`map_hinges2.py`): on the gallery at (336, 512) in MAP02; MAP10 and MAP30 bring them with their
+  copies of the lobby (`ajarmap.excerpt`: old bones now come along also where they lie on what comes as scenery,
+  the gallery). MAP10 (-6064, 512), MAP30 (-2800, -8768).
+- **The model** (`tools/puzzle22.py`): hotelK gone; galleryT reached from hotelT one way and left to hotelT by the
+  gap; key 1 in galleryK, which "t" opens. Solvable in 10 door actions, 1,326,271 states (1,269,329 before), 0 stuck,
+  nothing can be lost.
+- **Tests.** MAP22 MODE 1 (`DayReturnTest`): after the turn the baron is killed on the gallery from the lobby's floor;
+  the key is fetched by real movement: into A, at rest on the ledge, off it to T's floor, into B, out on the gallery,
+  the key taken there, down the gap, on. MODE 20 (`OnSideLobbyTest`, `tools/smoke_MAP22_20.cfg`, quits on
+  `ajar_done`): SIDE3 MODE 1's checks at MAP22's places (the door carried left out: MODE 1 carries BLUE through both
+  frames) and MAP22's own: the turn's company (the other places' ambushers taken away), the baron on the gallery and
+  his key's twin, 30 s pressed by the player below (godmode, seen) with the lobby's company and a Cacodemon (a
+  flier): he never leaves the gallery, nothing comes onto it, none stands in or over A's hole; key 1 at rest on the
+  gallery where he died (the turn's baron after the 30 s; then barons killed at the rail, over the desk's east end, at the
+  gap's mouth, at the back wall twice, beside B's box), not taken from the lobby's floor
+  (running along under the face both ways, into the face under and beside it, on the desk), its pair (in reach or
+  not), taken on the gallery; out of B with a baron by B's box (east of it, at the rail and by the back wall); no dead end (from the
+  ledge, T's floor and the gallery back to the lobby's floor). MODE 21 (`tools/smoke_MAP22_21.cfg`): SIDE3 MODE 2's
+  29 views at MAP22's places, then MAP22's own (29..38). The test handler runs before `AjarSide` in MAP22's
+  EventHandlers, as in SIDE3 (after it the frames' moves are seen a tic late and the test's keys move him in a span).
+  `side22test.zs` takes room 106's AjarSideTurn by its shelf (three in the map now).
+- **Engine facts met**: ZScript names are case-blind: a field `overA` beside a method `OverA`, a local array `ledge`
+  beside the constant `LEDGE`, are redefinitions.
+- **Checks** (the full round on d858eeea (main ea3bcf6c in it), the build with the cache: a change of ZScript alone, 40 s; smoke with
+  `TIMEOUT=1800 EXTRA="+vid_preferbackend 2"`): MAP22 MODE 20 562 checks, 0 failed; MODE 21 the pictures (39);
+  MODE 1 114/0; MODE 2 14/0, 8 34/0, 9 34/0, 11 24/0, 12 1/0, 14 19/0, 15 6/0, 16 7/0, 17 dressDone, 18 347/0,
+  19 3/0, 40 10/0, the view modes 3, 4, 5, 6, 7, 10, 13 to their end with no check failed; MAP02 1..3, MAP10 1..3 to
+  their end (MAP02 MODE 1 out by the exit into MAP03); MAP30 1 34/0, 2 39/0, 3 24/0, 4 2/0, 5 64/0, 6 2/0, 7, 18,
+  23 33/0, 24, 25, 26 4/0, 27 8/0, 28 8/0, 29, 30 1/0 (the modes whose walk or views go into the hotel); SIDE3 1
+  518/0, 2; SIDE2 1 67/0, 2, 3 254/0, 4; SIDE 1 67/0, 2, 3 25/0, 4, 5 11/0, 6 8/0; SIDEE 1 51/0, 2, 3 235/0, 4.
+  mapcheck against main's code: map_hinges2, map_hinges10, map_asyouwere the same problems; map_dayreturn 3 more,
+  all "VOID thing" for the lobby's two AjarSideTurn things and its numbers thing in T (T is made of chunks mapcheck
+  does not see; room 106's AjarSideTurn is listed so on main). portalcheck MAP22: the lobby's doorway (portal 251)
+  clean. The model: 1,326,271 states (above); MAP22's proof in the build 87 s. Main merged again (453c7492, main
+  da5f02de: MAP27's gate's look, notes), built (the cache: maps and pictures made again, 32 minutes at load 35):
+  tools/pkgdiff.py against main's package: 9202 identical; differ only mapinfo.txt, MAP02, MAP10, MAP22, MAP30 and
+  map22.zs, onsidelobby.zs, onsidelobbytest.zs, side22test.zs; 681 AJSM pictures new; the classic package 395 of
+  395 identical. (MAP27's change touches none of the checks above: not run again.)
+- **What does not work / open**: in T and the copies the doorway's far end shows the frame's face, not the square
+  (the line portal taken off the copies' source). With `am_showkeys_always` the key's pair in T would be drawn on
+  the automap where T lies (off by default). The lobby's monsters' fireballs at a player below kill some of the
+  lobby's own company (infighting, as Doom has it). The fixed things' twins are cards (as in the lab).
+- **Pictures** (task scratch, `look/`): the lobby from the doorway before and after the turn (the baron on the
+  gallery, his key over him), the lobby's floor after his death at the rail and at the back wall, the ledge in T,
+  T's floor with the key's pair, the gallery out of B, MAP02's, MAP10's and MAP30's gallery with the bones.
