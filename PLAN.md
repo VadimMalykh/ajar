@@ -69484,3 +69484,14 @@ hotelT one way (A, the ledge, T's floor, B) and left by the gap; key 1 there aft
 (`KillBearer`, then key 1) fetches the key by the frames; a new mode for the lobby as SIDE3's MODE 1.
 (7) Another session decided the same day that MAP22 starts NOW in the depot's ruin ("The forty-year door's day",
 above): read it first, the hotel THEN and its turn must still stand as this design needs them.
+
+**Handover (2026-12-21 about 16:40; the session "MAP22's room on its side" may be closed by a logout).** The lab's
+code is committed on the branch `side-lobby-lab` (worktree `.wt/ajar/side-lobby-lab`), main 89c594d merged in
+(ede79cd); nothing of it is in main. Its last round was running: `wt.sh pack ajar side-lobby-lab` (a build of about
+an hour on the loaded machine; if it was killed, look for a left build container with `docker ps` and pack again),
+then on the packed package `tools/pkgdiff.py` against main's (only SIDE3.wad, its pictures, `textures.side3`, the
+shared ZScript and mapinfo may differ; the classic package identical) and, with `TIMEOUT=1800` and
+`EXTRA="+vid_preferbackend 2"`, `MAP=SIDE3 MODE=1` (518 checks, 0 failed, on the worker's build) and `MAP=MAP22 MODE=18`
+(347, 0 failed, on main); then a line of the round here and `wt.sh merge ajar side-lobby-lab`. The worker's checks
+and the session's look are above. After the merge: his play of SIDE3, of SIDEE and of room 106's mends; then "What
+MAP22 gets", above; then Entryway's hall as MAP26's start (the east pocket).
