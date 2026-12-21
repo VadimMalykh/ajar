@@ -68768,7 +68768,7 @@ enemies.zs, pass.zs, ajarmap.py and others). Main f85bbf9 merged in, `wt.sh pack
 models proved again). Against the worker's build the package differs in 8 entries and has 19 more, none of them the
 lab's (maps/SIDE2.wad, the AJSD pictures and onside.zs identical). All thirteen checks again on the packed package,
 `+vid_preferbackend 2`, no script error: SIDE2 1 67/0, 2 1/0, 3 254/0, 4 1/0; SIDE 1..6 67/0, 1/0, 25/0, 1/0, 11/0,
-8/0; BLANK 1 21/0; SIDEE 1 51/0, 2 1/0. Merged with that. **Not played by Vadim.**
+8/0; BLANK 1 21/0; SIDEE 1 51/0, 2 1/0. Merged with that. **Played by Vadim on 2026-12-21** (above).
 
 ## MAP27: the gate is how Doom comes to Earth AFTER: found hanging, taken down, hung again (decided with Vadim, 2026-12-21; nothing built)
 
