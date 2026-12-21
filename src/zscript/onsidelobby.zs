@@ -5,6 +5,7 @@
 //          places the copies are made of (lamps, candelabras, the candle), is seen in T at its turned place as a picture
 //          twin: the thing's own picture drawn on its wall as the side lab's imp is (AjarSideImp: a card about its own up
 //          axis, turned toward the eye, leaning near its axis), following its place, frame, facing and death each tic.
+//          So is a key borne over a monster's head (MAP22's baron, AjarKeyBearer.Bear: in `carried`, having no block).
 //          A twin is not solid, cannot be shot and hurts nobody; a fixed thing that is solid in U has unseen blocks in T
 //          where its body lies (AjarSideTwinBlock).
 //   Pairs  Every pick-up lying inside U (also one dropped or spawned after the map began) has a twin in T, the same
@@ -223,6 +224,7 @@ class AjarSideLobbyHandler : EventHandler
 	Array<Inventory> pu, pt;        // pick-ups: in U and their twins in T, pair by pair
 	int quieted;                    // monsters of U that lost him as their target while he was in T (the tests)
 	int madeTwins, madePairs, takenSync;
+	Array<Actor> carried;           // things of no block (a key borne over a monster's head, AjarKeyBearer): twinned in U
 
 	const SILL_PUSH = 3.0;
 	AjarSideTurn capped;            // the frame whose move caps his speed (A)
@@ -343,6 +345,16 @@ class AjarSideLobbyHandler : EventHandler
 				if (!inv.Owner && !Paired(inv)) MakePair(inv);
 			}
 			else if ((a.bIsMonster || a.bCorpse) && !Twinned(a))
+			{
+				let tw = AjarSideTwin.Make(lobby, a, false);
+				if (tw) { twins.Push(tw); madeTwins++; }
+			}
+		}
+		for (int i = carried.Size() - 1; i >= 0; i--)
+		{
+			Actor a = carried[i];
+			if (!a) { carried.Delete(i); continue; }
+			if (lobby.InU(a.pos) && !a.bInvisible && !Twinned(a))
 			{
 				let tw = AjarSideTwin.Make(lobby, a, false);
 				if (tw) { twins.Push(tw); madeTwins++; }

@@ -1068,8 +1068,10 @@ class AjarSide22Test : EventHandler
 			mode = CVar.GetCVar("ajar_autotest").GetInt();
 			s = AjarSide.Get();
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
+			// (room 106's turn: the one with the shelf; the lobby's two frames are AjarSideTurn things too)
 			let it = ThinkerIterator.Create("AjarSideTurn");
-			t = AjarSideTurn(it.Next());
+			AjarSideTurn ti;
+			while (ti = AjarSideTurn(it.Next())) if (ti.user_shelfz > 0) t = ti;
 			let di = ThinkerIterator.Create("AjarDoor");
 			AjarDoor d;
 			while (d = AjarDoor(di.Next())) if (d.IsClocked() && !d.IsShadow()) clocked = d;

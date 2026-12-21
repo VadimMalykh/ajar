@@ -328,3 +328,104 @@ def build(m, dx, dy):
             user_shelfx=float(su[0]), user_shelfy=float(su[1]), user_shelfz=float(su[2]), user_shelfkind=NICHE_THING,
             user_shelftx=float(st[0]), user_shelfty=float(st[1]), user_shelftz=float(st[2]))
     return dict(T=info, pit=pit, cx2=cx2, cy2=cy2, oy=oy, rooms=secs)
+
+
+# --- the hotel's lobby THEN on its side (PLAN.md, "The lobby on its side: the design agreed, and the lab", "What MAP22
+# gets", and "MAP22: the lobby on its side, as built"): the lab's (tools/onside_lobby.py, SIDE3) on MAP22's own lobby.
+# Places in MAP02's measure, moved by the hotel THEN's (dx, dy). T lies north of everything THEN, east of room 106's T
+# and pit (x -8000..-7200); the pits beside and beyond it; copy B behind the gallery's back wall (built into the map, as
+# the lab's); the controls and the portals' anchors east of everything, beyond 106's.
+LOBBY_TDX, LOBBY_TOY = 3200, 16500          # T: x as U's + 3200 (x -3968..-1984), U's floor its wall at y 16500
+LOBBY_DPIT_A = (3200, 4750)                 # pit A: under A's hole moved this (y about 17150..17740)
+LOBBY_DPIT_B = (2300, 0)                    # pit B: under T's B moved this (x -1668..316, y about 16520..17000)
+LOBBY_CONTROL = (9600, 8000)                # the 3D floors' control sectors (rows 400 apart, east)
+LOBBY_ANCHORS = (9600, 10400)               # the floor portals' anchor lines (references at + the pits' moves)
+LOBBY_TAGS = 7000                           # sector tags 7000..8399 (106's are 6000..6990)
+LOBBY_DOORWAY = (224, -16, 288, 0)          # the lobby's doorway onto the square (doorway 1: its line portal at y -16)
+B_BOX = (64, 504, 192, 576)                 # before B's mouth on the gallery: no monster in it (blockmonsters round it):
+                                            # he comes out of B into it (B x 96..160, its recess behind y 576); the
+                                            # baron (48 wide) passes south of it, 56 between it and the rail
+A_MARGIN = 32                               # the lobby's company comes out no nearer A's hole than this (its box)
+
+
+def lobby(m, dx, dy):
+    """The lobby THEN on its side into MAP22's map m (the hotel THEN moved by dx, dy from MAP02): frame A lying in the
+    lobby's floor, frame B standing in the gallery's back wall, T, the pits and copy B (onside_lobby.build), and the lines
+    that keep monsters where they belong: round A's hole, along the rail and its gap, round the box before B's mouth.
+    Returns onside_lobby.build's info."""
+    import onside_lobby as ol
+    lb = ol.Lobby(dx, dy, LOBBY_TDX, LOBBY_TOY)
+    door = lb.box(LOBBY_DOORWAY)
+    base = ol.clip(m, lb, [door])
+    # the doorway's far end in the copies: its line portal onto the square (Line_SetPortal) is the map's, not a copy's:
+    # there it is the doorway's own face (AJFRAME, as the line shows where its portal is not drawn)
+    pl = frozenset(((door[0], door[1]), (door[2], door[1])))
+    assert base.lineprops.get(pl, {}).get("special") == 156, ("the doorway's portal line is not where it was", base.lineprops.get(pl))
+    base.lineprops[pl] = {k: v for k, v in base.lineprops[pl].items() if k not in ("special", "args", "id")}
+    n0 = len(m.chunks)
+    before = [(i, _chunk_box(ch)) for i, ch in enumerate(m.chunks)]
+    info = ol.build(m, base, lb, prefix="AJSM", control=LOBBY_CONTROL, tags=LOBBY_TAGS, dpit_a=LOBBY_DPIT_A,
+                    dpit_b=LOBBY_DPIT_B, anchors=LOBBY_ANCHORS,
+                    numbers_at=(lb.a[0] + LOBBY_TDX + 32, LOBBY_TOY + 300))
+    # where they lie: THEN (AjarThen.TimeOf: y over 5944 and under 18232), on nothing of the map's own chunks (room
+    # 106's T, pit and controls: onside_lobby.build looks at the map's sectors only)
+    for key in ("T", "pitA", "pitB", "copyB"):
+        bx = info[key]["box"]
+        assert 5944 < bx[1] and bx[3] < 18232, (key, bx)
+    for verts, lines, sides, sectors, _ in m.chunks[n0:]:
+        for poly in _chunk_sectors((verts, lines, sides, sectors)):
+            for i, _ in before:
+                for q in _chunk_sectors(m.chunks[i][:4]):
+                    assert poly[2] <= q[0] or poly[0] >= q[2] or poly[3] <= q[1] or poly[1] >= q[3], (poly, q)
+    # the lobby's own walls lit evenly, as T's and the copies' are (the lab's, map_side3)
+    _even(m, [i for i, p in enumerate(m.polys) if min(q[0] for q in p) >= dx and max(q[0] for q in p) <= dx + 512
+              and min(q[1] for q in p) >= dy - 16 and max(q[1] for q in p) <= dy + 640])
+    # --- what keeps monsters where they belong (walkers and fliers; the player passes) ---------------------------------
+    # round A's hole: its rim, every piece of it
+    ax1, ay1, ax2, ay2 = lb.a
+    rim = [((ax1, ay1), (ax2, ay1)), ((ax2, ay1), (ax2, ay2)), ((ax2, ay2), (ax1, ay2)), ((ax1, ay2), (ax1, ay1))]
+
+    def on(p, a, b):
+        return ((b[0] - a[0]) * (p[1] - a[1]) == (b[1] - a[1]) * (p[0] - a[0])
+                and min(a[0], b[0]) <= p[0] <= max(a[0], b[0]) and min(a[1], b[1]) <= p[1] <= max(a[1], b[1]))
+    def length(key):
+        p, q = tuple(key)
+        return abs(q[0] - p[0]) + abs(q[1] - p[1])
+    pieces = [key for key in m.lineprops if any(all(on(p, a, b) for p in key) for a, b in rim)]
+    assert abs(sum(length(k) for k in pieces) - 2 * (ax2 - ax1 + ay2 - ay1)) < 1e-6, pieces    # (hole_into's, whole)
+    for key in pieces:
+        m.lineprops[key]["blockmonsters"] = True
+    # along the whole rail and its gap: no monster of the lobby comes onto the gallery, the baron never leaves it (the
+    # excerpt's lines: the two runs, the gap, the key rack's piece of the west run)
+    rail = [key for key in m.lineprops if all(p[1] == lb.face and dx <= p[0] <= dx + 512 for p in key)]
+    assert {(min(p[0] for p in k) - dx, max(p[0] for p in k) - dx) for k in rail} >= {(0, 224), (224, 288), (288, 512)}, rail
+    for key in rail:
+        m.lineprops[key]["blockmonsters"] = True
+    # the box before B's mouth: the gallery cut round it (after the copies' source was taken: the copies are the room as
+    # built), its three open sides blocking monsters
+    gi = [i for i, p in enumerate(m.polys) if _bbox(p) == (dx, lb.face, dx + 512, lb.wall)]
+    assert len(gi) == 1 and m.sectors[gi[0]]["floor"] == ol.GZ, gi
+    bb = lb.box(B_BOX)
+    ol.carve(m, gi[0], [(bb, dict(floor=ol.GZ))])
+    for a, b in (((bb[0], bb[3]), (bb[0], bb[1])), ((bb[0], bb[1]), (bb[2], bb[1])), ((bb[2], bb[1]), (bb[2], bb[3]))):
+        m.line(a, b, blockmonsters=True)
+    info.update(base=base, a_margin=A_MARGIN, b_box=bb)
+    return info
+
+
+def _chunk_sectors(chunk):
+    """The bounding boxes of a chunk's sectors (x1, y1, x2, y2)."""
+    verts, lines, sides, sectors = chunk[:4]
+    pts = {}
+    for ld in lines:
+        for k in ("sidefront", "sideback"):
+            if k in ld:
+                si = sides[ld[k]]["sector"]
+                pts.setdefault(si, []).extend((verts[ld["v1"]], verts[ld["v2"]]))
+    return [(min(p[0] for p in v), min(p[1] for p in v), max(p[0] for p in v), max(p[1] for p in v))
+            for v in pts.values()]
+
+
+def _chunk_box(chunk):
+    verts = chunk[0]
+    return (min(v[0] for v in verts), min(v[1] for v in verts), max(v[0] for v in verts), max(v[1] for v in verts))

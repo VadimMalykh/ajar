@@ -57,7 +57,7 @@ The turn and the keys. The first time the clocked door hangs, the times are
 joined and what is now comes through: that is the turn. Nothing is to be had
 from the districts before it: key 1 is carried by what then comes to the
 hotel, key 2 by what comes to the theatre. Here: an automatic key "t", got
-on first standing in sqN, opens hotelK, theatreK and museumK, where keys 1, 2
+on first standing in sqN, opens galleryK, theatreK and museumK, where keys 1, 2
 and 4 lie (key 4 is carried by what the turn brings to the museum; key 3
 lies in the dome now). Keys 1 and 2 open the museum and the dome; the
 shelter's brass door wants 3 and 4. (In
@@ -90,6 +90,14 @@ frame a way into the room on its side and back by the same frame (both in
 room106T: no door action, no frame a door goes into, no key). With it: 10 door
 actions, 1269329 states (56942 more: the states with the player in the room),
 0 stuck, nothing lost, the same solution.
+
+The lobby on its side (2026-12-21; PLAN.md, "MAP22: the lobby on its side, as
+built"): galleryT, the gallery over the hotel's lobby then, reached from
+hotelT one way only, through the lobby's frames (A lying in its floor, the
+turned lobby, B standing in the gallery's back wall: one move, no frame a door
+goes into on the way), before the turn too; left by the gap in its rail. Key 1
+lies there after "t" (galleryK: the spot where its baron, who comes out on
+the gallery, is killed); hotelK is gone.
 """
 import copy
 import sys
@@ -130,14 +138,18 @@ PUZZLE22 = dict(
         ("depotT", "sqT"), ("depotN", "sqN"),                   # the wicket: a step down, never in
         ("lineT", "lineE", "g"), ("lineE", "lineT", "g"),       # the gate: bolted on its east side
         ("sqT", "lineT", "34"), ("lineT", "sqT", "34"),         # the shelter's brass door
-        ("hotelT", "hotelK", "t"), ("hotelK", "hotelT", "t"),   # what the turn brings to the hotel has key 1
+        ("hotelT", "galleryT"), ("galleryT", "hotelT"),         # the gallery: by the lobby's frames (A, the ledge, T's
+                                                                # floor, B: one move, no frame a door goes into), down
+                                                                # by the gap in its rail
+        ("galleryT", "galleryK", "t"), ("galleryK", "galleryT"),     # ... key 1 lies there once the turn has brought
+                                                                # its baron (killed there, it drops where he dies)
         ("theatreT", "theatreK", "t"), ("theatreK", "theatreT", "t"),
         ("museumT", "museumK", "t"), ("museumK", "museumT", "t"),   # ... and to the museum key 4
         ("sqT", "depotT", "", "", {"gate": "up"}),              # the depot's bus gate, up: the lane and the depot
         ("sqN", "depotN", "", "", {"gate": "up"}),              # joined on foot, then and now (now as left then)
     ],
     causes=dict(gate=dict(states=("down", "up"), start="down", at=["depotT"])),
-    keys={"1": "hotelK", "2": "theatreK", "3": "domeN", "4": "museumK", "t": "sqN", "g": "lineE"},
+    keys={"1": "galleryK", "2": "theatreK", "3": "domeN", "4": "museumK", "t": "sqN", "g": "lineE"},
     auto="tg",
     doors={
         CLOCK: dict(clock=True, lean="depotT"),
