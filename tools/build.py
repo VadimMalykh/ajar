@@ -6,6 +6,23 @@ import sys
 import zipfile
 
 sys.path.insert(0, os.path.dirname(__file__))
+import time                                     # noqa: E402
+# Each step's seconds (AJAR build-cache, 2026-12-21): a line "time: <step>: <s> s" when it ends, and a table at the end
+_T0, TIMES = time.time(), []
+
+
+def timed(what, since):
+    TIMES.append((what, time.time() - since))
+    print(f"time: {what}: {TIMES[-1][1]:.1f} s", flush=True)
+
+
+def time_table():
+    print(f"build times (s), {time.time() - _T0:.0f} in all:")
+    for what, s in sorted(TIMES, key=lambda w: -w[1]):
+        if s >= 1 or what in ("maps", "pictures", "sounds", "music", "title", "zip", "squarecheck", "doorfacecheck"):
+            print(f"  {s:8.1f}  {what}")
+
+
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(root, "build"), exist_ok=True)
 
@@ -59,9 +76,11 @@ def kept_model(name, files, call, interpreter, quick_skips):
 # MAP27 (tools/classic.py, tools/map_vacant.py) the same way: its model (tools/puzzle27.py on tools/puzzle27v2.py,
 # Refueling Base's house) stops the build when a line fails (puzzle27.WANT); seven minutes under CPython, two under
 # PyPy (kept since 2026-12-10), and run even with AJAR_QUICK when none are kept for the two files.
+_t = time.time()
 lines26 = kept_model("MAP26", ["puzzle26.py"], "puzzle26.check",
                      "/usr/bin/python3" if os.path.exists("/usr/bin/python3") else sys.executable, True)
 lines27 = kept_model("MAP27", ["puzzle27.py", "puzzle27v2.py"], "puzzle27.build_lines", sys.executable, False)
+timed("MAP26's and MAP27's models", _t)
 
 # The levels' proofs that are not kept: found by the first pass below (the proof loop, after the maps are made),
 # which writes them to build/proofs-todo.pickle and starts this file again in its place (os.execve: the process and
@@ -118,7 +137,26 @@ if os.path.exists(todo_at):
             with open(kept_at, "w") as f:       # after each: a later failure keeps what was proved
                 json.dump(kept, f)
             print(f"    ({name}: proved in {time.time() - t:.0f} s, {usage.ru_maxrss // 1024} MB at most)", flush=True)
+            TIMES.append((f"proof {name}", time.time() - t))
 
+# the imports of the maps are where most of them are made: each top-level import is timed
+import builtins                                 # noqa: E402
+_import, _depth, _t_imports = builtins.__import__, [0], time.time()
+
+
+def _timed_import(name, globals=None, locals=None, fromlist=(), level=0):
+    if _depth[0] or (globals or {}).get("__name__") != "__main__" or name in sys.modules:
+        return _import(name, globals, locals, fromlist, level)
+    _depth[0] += 1
+    t = time.time()
+    try:
+        return _import(name, globals, locals, fromlist, level)
+    finally:
+        _depth[0] -= 1
+        timed(f"import {name}", t)
+
+
+builtins.__import__ = _timed_import
 import gfx
 import map_hinges1
 import map_hinges2
@@ -254,6 +292,8 @@ import map_side                                  # the side lab (onside.py the t
 MAPS["SIDE"] = map_side                         # that no other map's numbering moves
 import map_side2                                 # the side lab, step 2: MAP02's guest room turned and rolled: last, so
 MAPS["SIDE2"] = map_side2                       # that no other map's numbering moves
+builtins.__import__ = _import
+timed("imports (the maps made, and what they import)", _t_imports)
 
 
 from prove import proof                         # noqa: E402,F401 (the proof itself: tools/prove.py)
@@ -316,11 +356,15 @@ out = os.path.join(root, os.environ.get("AJAR_OUT") or os.path.join("build", "aj
 # AJAR_TITLE=n: Ajar's own title, menus and help page, look n (tools/gfx_title.py). Its files go in as they
 # are; a name ending in "+" is text to add to the end of that file (mapinfo.txt, language.txt, textures.txt).
 # With AJAR_TITLE=0 there is none of either, and every file goes in as it is.
+_t = time.time()
 title = gfx_title.make()
+timed("title", _t)
+_t = time.time()
 more = {name[:-1]: title.pop(name) for name in list(title) if name.endswith("+")}
 # the art may add text to a file the same way (MAP27's store, tools/gfx_eve27.py: its own zscript and editor numbers,
 # only when its idea asks for them)
 drawn = gfx.make_all()
+timed("pictures", _t)
 for name in [n for n in drawn if n.endswith("+")]:
     data = drawn.pop(name)
     more[name[:-1]] = more.get(name[:-1], b"") + (data if isinstance(data, bytes) else data.encode())
@@ -365,8 +409,17 @@ def switch_walls(wads, drawn):
     print(f"switches: {len(names)} pictures, none lower than its wall in {len(wads)} maps")
 
 
-wads = {name: mod.m.wad(name) for name, mod in MAPS.items()}
+wads = {}
+_t = time.time()
+for name, mod in MAPS.items():
+    _t1 = time.time()
+    wads[name] = mod.m.wad(name)
+    timed(f"wad {name}", _t1)
+timed("wads", _t)
+_t = time.time()
 switch_walls(wads, drawn)
+timed("switch_walls", _t)
+_t, _t_sfx, _t_music = time.time(), 0, 0
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     src = os.path.join(root, "src")
     # a map may ask for lines of its mapinfo.txt block to be changed (MAPINFO: {old line: new line}; MAP33's
@@ -400,16 +453,24 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     assert not more, more                       # text to add to a file that is not there
     for name, data in title.items():
         z.writestr(name, data)
-    for name, data in sfx.make_all().items():          # the door sounds, their sndinfo.txt and ajsounds.txt
+    _t1 = time.time()
+    _sounds = sfx.make_all()
+    _t_sfx = time.time() - _t1
+    for name, data in _sounds.items():          # the door sounds, their sndinfo.txt and ajsounds.txt
         z.writestr(name, data)
     # the music on trial, one list (ajmusic.txt) for the lab: the pieces written by tools/music.py, then any
     # recorded file put into trial/music/ (local to a worktree, never committed)
+    _t1 = time.time()
     tunes, own = music.make_all(), music_trial.make_all(root)
+    _t_music = time.time() - _t1
     tunes["ajmusic.txt"] += own.pop("ajmusic.txt")
     for name, data in {**tunes, **own}.items():
         z.writestr(name, data, zipfile.ZIP_STORED if name.startswith("music/AJT") else zipfile.ZIP_DEFLATED)
     for name, wad in wads.items():
         z.writestr(f"maps/{name}.wad", wad)
+TIMES += [("sounds", _t_sfx), ("music", _t_music)]
+print(f"time: sounds: {_t_sfx:.1f} s\ntime: music: {_t_music:.1f} s", flush=True)
+timed("zip (less the sounds and the music)", _t + _t_sfx + _t_music)
 print("built", out)
 
 
@@ -437,7 +498,9 @@ def sprite_clashes(path):
                   {k for k, w in whence.items() if len(w) > 1})
 
 
+_t = time.time()
 _clash = sprite_clashes(out)
+timed("sprite_clashes", _t)
 if _clash:
     sys.exit(f"sprites: {', '.join(_clash)} drawn twice under one name (two things, one picture shown): "
              "the package is written, the build fails")
@@ -448,6 +511,7 @@ print("sprites: no name drawn twice")
 # The quick package (AJAR_QUICK) has every map too: checked the same.
 import subprocess                                       # noqa: E402
 sys.stdout.flush()
+_t = time.time()
 _sq = subprocess.run([sys.executable, os.path.join(root, "tools", "squarecheck.py"), out, "--strict", "--quiet"],
                      env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
 if _sq.returncode:
@@ -456,9 +520,13 @@ if _sq.returncode:
 # A door leaf's face is one picture as wide as the leaf (Vadim, MAP20's back stair, 2026-12-18: the 64 steel leaf
 # begun again and cut on a 96 door; tools/doorfacecheck.py): a face whose picture repeats, is cut or is laid from
 # elsewhere than its edge fails the build. About 5 seconds.
+timed("squarecheck", _t)
 sys.stdout.flush()
+_t = time.time()
 _df = subprocess.run([sys.executable, os.path.join(root, "tools", "doorfacecheck.py"), out, "all"],
                      env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
 if _df.returncode:
     sys.exit(f"doorfacecheck: door faces whose picture is not as wide as the leaf (above; exit {_df.returncode}): "
              "the package is written, the build fails")
+timed("doorfacecheck", _t)
+time_table()
