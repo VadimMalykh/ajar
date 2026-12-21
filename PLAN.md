@@ -416,6 +416,12 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   which frames stand empty, the room as his luggage), or take the prologue out of MAP19; **waits for his word**, the
   prologue stays as built until then. The three picks (two stops; the hall's company blind to the lodge; BROWN)
   wait with it. Left out: see that section's "What does not work".
+  **Taken out 2026-12-21** on his word (to A, take it out): "Yes, I agree with A, but for new puzzle let's consider
+  some other map. map19 is already puzzle heavy, I don't think we need to further complicate it. Maybe map18?" Removed
+  by the task far-side-out ("You are the far side: the prologue taken out of MAP19", at the end): MAP19 is again as
+  before the prologue, the start in the pass hall. **Owed:** the idea as a puzzle of its own in another map (the map
+  and the design are with the Fable session; MAP18 is his suggestion); all the prologue's code is in history at
+  `f85bbf9`.
 
 ### MAP20 "High Water"
 
@@ -1941,7 +1947,9 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   the west pocket's hole is hidden behind the west pillar, the east one is seen).
 - **B: you are the far side** (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Built 2026-12-20** ("You are the far side: MAP19's prologue, as built", at the end), on his "let's build as you
-  picked and I'll see"; played by him 2026-12-21 and found weak as built (MAP19, below: waits for his word). Designed the same day: "You are the far side: the design, as put to Vadim", at the
+  picked and I'll see"; played by him 2026-12-21 and found weak as built (MAP19, below); taken out of MAP19 the same
+  day on his word ("map19 is already puzzle heavy ... Maybe map18?"; task far-side-out), owed as a puzzle of its own
+  in another map (map and design with the Fable session, MAP18 his suggestion). Designed the same day: "You are the far side: the design, as put to Vadim", at the
   end (a prologue of MAP19: a sealed waiting room, the porter's leaf hung first at a glass inspection cell, then at
   an issue booth over the pass hall; modelled, 47 states; nothing of MAP19 moves). What follows is the text of 12-12.
   One level begins inside a door's far side, shut, with no frame and empty hands, and the way opens where a porter
@@ -69223,3 +69231,29 @@ mended, with MAP26's task (a finer baked picture along the slope).
 **The last round (2026-12-21, the session's; `wt.sh pack` at 7f6b6d7, main 493d44b merged in: notes alone).** The
 packed package is the worker's full build of 36f501a entry for entry (`tools/pkgdiff.py`: ajar.pk3 8386 of 8386
 identical, ajar-classic.pk3 395 of 395), so its checks above are the round's. Merged with that.
+
+## You are the far side: the prologue taken out of MAP19 (task far-side-out, 2026-12-21; a worker on Opus for Claude on Fable)
+
+On Vadim's word of 2026-12-21 ("Yes, I agree with A, but for new puzzle let's consider some other map. map19 is already
+puzzle heavy ... Maybe map18?"). The code of the merge `f85bbf9` (far-side-design) reverted, its notes kept: gone are
+`lodge19.zs`, `lodge19test.zs`, `tools/gfx_lodge.py`, `tools/puzzle19pro.py`, `smoke_MAP19_8..12.cfg`, the gate lodge in
+`map_paper.py` (the start in the pass hall again, its south wall whole), the BROWN door (22) and `AjarDoor.staff`
+(`ajar.zs`, `enemies.zs`, `ajarmap.py`, `gfx.py`), the knock and stamp sounds (`sfx.py`), `AjarPassHandler.WaitForBegin`/
+`Begin` and `AjarPaper.Intro` (the pass issued at the load as before), the mapinfo, `zscript.zs`, `mapcheck.py` and
+`gfx_institute.py` changes. Nothing merged after it used any of it. `git diff f85bbf9^1 HEAD` over the 21 code files:
+empty but for side-room-22's two lines (`src/zscript.zs`: `side22test.zs`; `src/mapinfo.txt`: its event handlers). **All of it is in history at
+`f85bbf9`** for the puzzle owed in another map: the BROWN staff door and its pictures (`gfx_lodge.py`, `gfx.py`),
+`AjarGatePorter`, the knock and stamp sounds, `tools/puzzle19pro.py` (the 47-state model).
+
+**Checks (2026-12-21, on the package packed at `c95c8c9`, main with side-room-22 merged in).**
+- The build: no error; MAP19's measure() 203 lines (987 sectors, 70 walk areas, 426 nodes, 20 frames, 6 far sides,
+  633 crossings), as before the prologue.
+- Smoke MAP19 MODE 1..7: 120, 93, 88, 38, 72, 50, 6 pass lines, none failed, no script error (1 and 2 run again: at
+  load 80 they first ran into the 170 s limit; 5 finished its checks, then ran into it idling). 3 secrets in total.
+- Smoke MAP16 MODE 1..3: 72, 15, 117 pass lines, none failed; the same named checks as main's package (mode 3 runs
+  into its 170 s limit on both, main's stopped three checks earlier).
+- `mapcheck.py map_paper`: 987 sectors, 554 things, 207 monsters, 3 secret sectors, 0 problems. `portalcheck.py` MAP19:
+  as main's without 126, 127 and 222 (line numbers 4 lower).
+- `pkgdiff.py` against main's package: of the maps only MAP19.wad (the lodge's 32 sectors and 163 sides gone); the
+  shared ZScript (`ajar.zs`, `enemies.zs`, `pass.zs`, `map19.zs`, `zscript.zs`), `mapinfo.txt`, `sndinfo.txt`; 19 entries
+  only in main's (`lodge19*.zs`, the lodge's and BROWN's pictures, `ajknock`/`ajstamp`). The classic package identical.
