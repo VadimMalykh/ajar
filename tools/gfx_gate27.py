@@ -6,8 +6,9 @@ each alone still says which third it is (the gate lab: a shuffled gate must be t
 
 Nothing of id's is drawn here. A look is a list of pieces of id's textures and patches by name (cut out of the
 player's IWAD when the game loads: TEXTURES, a WallTexture of the piece's size with id's picture laid at minus its
-corner), laid on the 384 by 128 of the gate, and Ajar's own drawing over them (a transparent picture, CopyAlpha). The
-old age (ten years on, rusted to its frames) is the same door with a second picture of Ajar's over it: rust run from
+corner), laid on the 384 by 128 of the gate, and Ajar's own drawing over them (a transparent picture, Style Overlay:
+its colours laid by their alpha, the leaf staying opaque; CopyAlpha copies the alpha too, and the first shots showed
+the leaf see-through wherever the rust was: white runs on a leaning leaf, black blotches in the row). The old age (ten years on, rusted to its frames) is the same door with a second picture of Ajar's over it: rust run from
 the rivets and the seams, the paint or polish gone in patches, the foot stained; and id's pieces dulled (Blend).
 
 The switches (unset: the gate as it was built, file for file):
@@ -152,7 +153,7 @@ def _noise1(n, seed, smooth=3):
 
 
 def _blend(im, x, y, c, a):
-    """lay colour c at alpha a (0..1) over what the drawing holds at (x, y), as CopyAlpha will lay it on the door."""
+    """lay colour c at alpha a (0..1) over what the drawing holds at (x, y), as Style Overlay will lay it on the door."""
     if not (0 <= x < im.w and 0 <= y < im.h) or a <= 0:
         return
     p = im.px[y * im.w + x]
@@ -288,6 +289,6 @@ def leaves(out, look, old):
             body.append(f'\tPatch "{cut[(pc["src"], pc["sx"], pc["sy"], pc["w"], pc["h"])]}", {x}, {pc["dy"]}\n'
                         + (f"\t{{\n{''.join(opts)}\t}}\n" if opts else ""))
         for o in over:
-            body.append(f'\tPatch "{o}{k}", 0, 0\n\t{{\n\t\tStyle CopyAlpha\n\t}}\n')
+            body.append(f'\tPatch "{o}{k}", 0, 0\n\t{{\n\t\tStyle Overlay\n\t}}\n')
         tex.append(f"WallTexture AJGL{k}, 128, 128\n{{\n{''.join(body)}}}\n")
     return "".join(tex)
