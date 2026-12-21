@@ -106,6 +106,18 @@ READINGS (where the outline does not say, the plainest reading; each numbered, t
     door wider than 64 carried through the ten-year door hung in G (the scripts let it: G is not in hinge.zs Narrow; it
     needs the found door out of the hand, so a stand); tools/puzzle27.py's study counts the states where it could.
     `python3 tools/puzzle27.py study NAME ...` runs them.
+23. (OUTANY, OUT1U, 2026-12-21.) As OUT1, S's old self AFTER a way W - GH from the start (the player starts inside
+    Doom's area); OUTANY: Doom out for good the first time a leaf hangs on the eve in any frame but S (OUT_ANY).
+22. (OUT1, OUT1P, OUT3, 2026-12-21.) SPREAD1's house, but Doom comes out for good (DOOM_OUT, flag DOUT) the first time
+    one leaf (OUT1) or three (OUT3) hang in the row on the eve: the cards lie AFTER iff it is out; L's old self in S AFTER
+    is a way W - GH only then (the study sealed before); OUT_HOLE (OUT1P): from then the burst hole joins HL and W at
+    both times.
+21. (SPREAD1, SPREAD3, 2026-12-21: "Doom's part follows the gate", Vadim's choice.) LOOPT without FOUND_GATE and
+    LEAF_NO_OLD (a leaf hung on the eve has its old self AFTER in the same frame, a way from that frame's place to GH, as
+    BSR), the blue card in HL as BSR. STUDY_FRAME: a frame S in W (the study's), wide, at both times, taking the gate's
+    leaves only; L starts hung in it. SPREAD (1 or 3): id's cards lie AFTER (blue in HL, yellow in ST: both outside the
+    study's wing, which the model cannot tell from the rest of W) only while at least SPREAD leaves hang in the row on
+    the eve; a card taken is kept.
 """
 import sys
 import heapq
@@ -126,6 +138,7 @@ TYH, FDH, NONE, OWNH = 6, 7, 8, 9                # hand: a wide door 0..5, the t
 FRAMES = ["D1", "D2", "D3", "FAR", "BRASS", "K1", "K2", "K3"]
 SAY = ["D1|2", "D1|2", "D3", "FAR", "BRASS", "the row", "the row", "the row"]   # (D1 ~ D2, K1 ~ K2 ~ K3: reading 12)
 D1, D2, D3, FARF, BRASS, K1, K2, K3 = range(2, 10)   # a door's position: 0 leans, 1 in the hand, 2.. a frame
+SF = 23                                  # reading 21: a wide door's position: hung in S, the study's frame (W)
 LEANP, HANDP = 0, 1
 ROW = (K1, K2, K3)
 FAR_OF = {X: XA, NIGHT: NR, L: GH, M: GH, R: GH}
@@ -140,6 +153,7 @@ SBF = 30                                 # reading 18: a wide door's position: h
 STANDP = 31                              # reading 19: a wide door's position: on the stand (OWN_STAND on the eve)
 P64_SHIFT, P64_MASK = 11, 7 << 11        # reading 19 (flags): the 64 own door hung in TF or G: 1 TF AFTER, 2 TF on the eve
 P_TF_A, P_TF_E, P_G_A, P_G_E = 1, 2, 3, 4  # (its old self in TF AFTER), 3 G AFTER, 4 G on the eve (its old self in G AFTER)
+DOUT = 1 << 17                           # reading 22 (flags): Doom is out (set for good, DOOM_OUT)
 HB, GB, FDW = 1 << 14, 1 << 15, 1 << 16  # reading 19, the AFTER walks' extra only (never in a state): the hand is stopped at
                                          # the gate, at G; the found door as found is a way PK <-> FR AFTER
 TY_LEAN, TY_HAND, TY_TF, TY_G, TY_SB, TY_STAND = range(6)
@@ -161,7 +175,7 @@ def gate_blocks(hand):
 
 def after_extra(s):
     """the flags the AFTER walks hang on besides the cards"""
-    e = s[8] & (LEVER | OWN_FMASK)
+    e = s[8] & (LEVER | OWN_FMASK | DOUT)
     if OWN_X:
         e |= (s[8] & P64_MASK) | (HB if gate_blocks(s[2]) else 0) | (GB if G_NARROW and own_wide_hand(s[2]) else 0) \
             | (FDW if FD_FOUND_WAY and s[5] == FD_FOUND else 0)
@@ -260,6 +274,16 @@ LEAF_STAND = False        # reading 20 (for the coordinator's decision): each le
                           # takes a leaf back on the eve (a leaf leant there is picked up again as at the start)
 TY_TF_ONLY = False        # reading 20 (the coordinator's word, 2026-12-21): the ten-year door hangs only in TF, at both
                           # times; G refuses it (NO_TENYEAR), so no swap of it for the found door there
+STUDY_FRAME = False       # reading 21: the frame S in W (the study's), wide, at both times, the leaves only
+SPREAD = 0                # reading 21: the cards lie AFTER only while at least SPREAD leaves hang in the row (0: always)
+EXIT_NEEDS_DOOM = False   # reading 21, rule X: the way out (NR AFTER, NIGHT in BRASS) and the secret (SR AFTER, a door in
+                          # SB) count only while the cards' condition holds (Doom holds the house as he leaves)
+ROW_KEEPS = False         # reading 21, rule K: a leaf hung in the row on the eve is never taken down again (nor swapped)
+DOOM_OUT = 0              # reading 22 (OUT1, OUT3): Doom is out for good (flag DOUT) from the first time this many leaves
+                          # hang in the row on the eve; the cards lie AFTER iff it is out; S AFTER a way only then
+OUT_ANY = False           # reading 23 (OUTANY): Doom is out from the first time a leaf hangs on the eve in any frame but S
+OUT_SEAL = True           # reading 22: S's old self AFTER a way W - GH only once Doom is out (False, reading 23: always)
+OUT_HOLE = False          # reading 22 (OUT1P): from then the burst hole joins HL and W at both times
 BLUE_AT = HL              # reading 20: where the blue card lies AFTER (PK)
 SYMMETRY = True           # reading 12: D1 ~ D2, K1 ~ K2 ~ K3, and the leaves told apart by nothing (the gate: three
                           # leaves in the row)
@@ -270,12 +294,14 @@ HUNG0 = {NIGHT: D2}
 
 
 def frame_place(f):
-    return {D1: W, D2: W, D3: W, FARF: CP, BRASS: NR, SBF: SR}.get(f, H)
+    return {D1: W, D2: W, D3: W, FARF: CP, BRASS: NR, SBF: SR, SF: W}.get(f, H)
 
 
 def say(f):
     if f == SBF:
         return "SB's twin"
+    if f == SF:
+        return "S"
     return "D1" if f in (D1, D2) and D2 in NO_FRAMES else SAY[f - 2]
 
 
@@ -291,7 +317,19 @@ def gate_whole(pos):
 
 
 def hung(f):
-    return 2 <= f <= 9
+    return 2 <= f <= 9 or (f == SF and STUDY_FRAME)
+
+
+def row_count(pos):
+    return sum(1 for d in LEAVES if pos[d] in ROW)
+
+
+def cards_lie(pos, flags=0):
+    """reading 21: id's things lie AFTER (outside the study's wing) while Doom holds the house; reading 22: once Doom is
+    out"""
+    if DOOM_OUT:
+        return bool(flags & DOUT)
+    return row_count(pos) >= SPREAD
 
 
 def burst(tn):
@@ -371,6 +409,11 @@ def walks1(s):
     if pl in CHASM and t == AFT and NO_CHASM_AFTER:
         pass
     # plain walks
+    if OUT_HOLE and flags & DOUT:
+        if pl == H:
+            go(W, "the burst hole")
+        elif pl == W:
+            go(H, "the burst hole")
     if t == EVE:
         pairs = ((W, CV), (XA, XB), (XB, NR), (CC, CP), (GH, CC)) + ((H, PK),) * (not BURST_KEEP or burst(tn))
         for a, b in pairs:
@@ -446,7 +489,9 @@ def walks1(s):
         if FOUND_GATE and t == AFT and f in ROW:
             continue                    # (reading 20: the row AFTER is the found gate's, whatever hangs on the eve)
         if LEAF_NO_OLD and t == AFT and d in LEAVES:
-            continue                    # (reading 20: a leaf's frame outside the row stands empty AFTER)
+            continue
+        if DOOM_OUT and OUT_SEAL and t == AFT and f == SF and not flags & DOUT:
+            continue                    # (reading 22: the study AFTER sealed until Doom is out)                    # (reading 20: a leaf's frame outside the row stands empty AFTER)
         a = frame_place(f)
         if CHASM_D and d in LEAVES:
             # reading 15: a leaf hung in a frame has an eve mouth and an AFTER mouth in GH
@@ -526,8 +571,11 @@ def arrive(s):
     pl, t, hand, pos, ty, fd, fl, tn, flags = s
     if t == AFT:
         c = {ST: YB, BLUE_AT: BB}.get(pl, 0)
-        if c & ALLOWED:
+        if c & ALLOWED and (not (SPREAD or DOOM_OUT) or cards_lie(pos, flags)):
             flags |= c
+    if DOOM_OUT and t == EVE and (row_count(pos) >= DOOM_OUT
+                                  or (OUT_ANY and any(hung(pos[d]) and pos[d] != SF for d in LEAVES))):
+        flags |= DOUT                                        # (reading 22: Doom out for good)
     if TENANT == "none":
         return (pl, t, hand, pos, ty, fd, fl, tn, flags)     # (reading 16: no tenant)
     if TENANT != "gh" and tn == TN_DEAD and not gate_whole(pos) and not BURST_KEEP:
@@ -567,9 +615,10 @@ def eve_sr_links(pos, fl):
     return out
 
 
-def eve_links(pos, fl, fd, bur=True):
+def eve_links(pos, fl, fd, bur=True, hole=False):
     """the walks of the eve (all two-way) as pairs, under this layout"""
     pairs = [(W, CV), (XA, XB), (XB, NR), (GH, CC)] + ([(H, PK)] if bur or not BURST_KEEP else []) + \
+        ([(W, H)] if hole else []) + \
         ([] if NO_LEDGES_EVE or NO_LEDGES else [(CC, CP)])
     if SECRET_ROOM == "both":
         pairs += eve_sr_links(pos, fl)
@@ -597,7 +646,8 @@ def eve_part(s):
     pos, fl, fd = s[3], s[6], s[5]
     gshut = OWN_X and G_NARROW and own_wide_hand(s[2])     # (reading 19: G stops a wide door in hand)
     bur = burst(s[7])
-    key = (pos, fl, fd == FD_HUNG and not gshut, bur)
+    hole = bool(OUT_HOLE and s[8] & DOUT)
+    key = (pos, fl, fd == FD_HUNG and not gshut, bur, hole)
     t = EVE_PART.get(key)
     if t is None:
         parent = list(range(len(PLACES)))
@@ -606,7 +656,7 @@ def eve_part(s):
             while parent[a] != a:
                 parent[a] = parent[parent[a]]; a = parent[a]
             return a
-        for a, b in eve_links(pos, fl, FD_HAND if gshut else fd, bur):
+        for a, b in eve_links(pos, fl, FD_HAND if gshut else fd, bur, hole):
             ra, rb = find(a), find(b)
             if ra != rb:
                 parent[max(ra, rb)] = min(ra, rb)
@@ -667,16 +717,20 @@ def moves1(s):
     pl, t, hand, pos, ty, fd, fl, tn, flags = s
     out = []
     if t == EVE:
-        for f in tuple(range(2, 10)) + ((SBF,) if SECRET_ROOM == "both" else ()):
+        for f in tuple(range(2, 10)) + ((SBF,) if SECRET_ROOM == "both" else ()) + ((SF,) if STUDY_FRAME else ()):
             if frame_place(f) != pl or f in NO_FRAMES or f == own_frame(flags):
                 continue
             d = next((x for x in range(6) if pos[x] == f), None)
+            if ROW_KEEPS and f in ROW and d is not None:
+                continue                # (reading 21, rule K: Doom holds the row's leaves from the other side)
             if hand == NONE and d is not None:
                 q = list(pos); q[d] = HANDP
                 out.append((1, f"take {DOORS[d]} from {say(f)}", (pl, t, d, tuple(q), ty, fd, fl, tn, flags)))
             elif hand < 6:
                 if ROW_LEAVES_ONLY and f in ROW and hand not in LEAVES:
                     continue
+                if f == SF and hand not in LEAVES:
+                    continue            # (reading 21: S takes the gate's leaves alone)
                 if ROW_BOUND and (f in ROW) != (hand in LEAVES):
                     continue            # (reading 20: leaves and row belong together)
                 q = list(pos); q[hand] = f
@@ -946,6 +1000,27 @@ VARIANTS["LOOPE"] = dict(VARIANTS["LOOPR"], LEAF_NO_OLD=True)
 VARIANTS["LOOPS"] = dict(VARIANTS["LOOP"], LEAF_STAND=True)
 # the rough version as built (the coordinator's decision, 2026-12-21): LOOPE, the ten-year door in TF only
 VARIANTS["LOOPT"] = dict(VARIANTS["LOOPE"], TY_TF_ONLY=True)
+# reading 21 (2026-12-21, "Doom's part follows the gate", Vadim's choice): LOOPT without the found gate and without
+# LEAF_NO_OLD (the ordinary rule: a leaf on the eve, its old self AFTER), the blue card in HL, L hung in the study's frame
+# S at the start; the cards AFTER only while at least one leaf (SPREAD1) or all three (SPREAD3) hang in the row
+VARIANTS["SPREAD1"] = dict(VARIANTS["LOOPT"], FOUND_GATE=False, LEAF_NO_OLD=False, BLUE_AT=HL, STUDY_FRAME=True,
+                           HUNG0={NIGHT: D1, F: BRASS, L: SF}, SPREAD=1)
+VARIANTS["SPREAD3"] = dict(VARIANTS["SPREAD1"], SPREAD=3)
+# ... closing "take the card, then unmake Doom's hold" (Vadim, 2026-12-21): X the exits only while the condition holds,
+# K a leaf in the row stays there
+# reading 22 (2026-12-21, Vadim's form): Doom out for good from the first leaf in the row (OUT1) or the first whole
+# gate (OUT3): the cards AFTER iff out, the study AFTER sealed until then; OUT1P: the burst hole HL - W at both times
+VARIANTS["OUT1"] = dict(VARIANTS["SPREAD1"], SPREAD=0, DOOM_OUT=1)
+VARIANTS["OUT1P"] = dict(VARIANTS["OUT1"], OUT_HOLE=True)
+VARIANTS["OUT3"] = dict(VARIANTS["OUT1"], DOOM_OUT=3)
+# reading 23 (2026-12-21, Vadim: he starts AFTER inside Doom's area, the study's frame S there): Doom out for good the first
+# time a leaf hangs on the eve in any frame but S; S's old self AFTER a way W - GH from the start (not sealed); no hole.
+# OUT1U: the same with the flag set by the row alone
+VARIANTS["OUTANY"] = dict(VARIANTS["OUT1"], OUT_ANY=True, OUT_SEAL=False)
+VARIANTS["OUT1U"] = dict(VARIANTS["OUT1"], OUT_SEAL=False)
+for _n in ("SPREAD1", "SPREAD3"):
+    VARIANTS[_n + "X"] = dict(VARIANTS[_n], EXIT_NEEDS_DOOM=True)
+    VARIANTS[_n + "K"] = dict(VARIANTS[_n], ROW_KEEPS=True)
 
 
 def start():
@@ -957,10 +1032,14 @@ def where(s):
 
 
 def out_built(s):
+    if EXIT_NEEDS_DOOM and not cards_lie(s[3]):
+        return False
     return s[1] == AFT and s[3][NIGHT] == BRASS and NR in where(s)
 
 
 def secret(s):
+    if EXIT_NEEDS_DOOM and not cards_lie(s[3]):
+        return False
     if SECRET_ROOM:
         return s[1] == AFT and SR in where(s) and (SBF in s[3] or s[4] == TY_SB or bool(s[8] & OWN_SB))
     return s[1] == AFT and s[8] & LEVER and s[5] == FD_HUNG and FR in where(s)
@@ -1143,9 +1222,9 @@ def fmt_walk(walk):
 
 def show_state(s):
     pl, t, hand, pos, ty, fd, fl, tn, flags = s
-    where = " ".join(f"{DOORS[d]}@{'SB' if pos[d] == SBF else 'stand' if pos[d] == STANDP else ('lean' + ('@' + PLACES[pos[d] - LEAF_LEAN] if pos[d] >= LEAF_LEAN else '')) if pos[d] in (0,) or pos[d] >= LEAF_LEAN else 'hand' if pos[d] == 1 else FRAMES[pos[d] - 2]}" for d in range(6))
+    where = " ".join(f"{DOORS[d]}@{'SB' if pos[d] == SBF else 'S' if pos[d] == SF else 'stand' if pos[d] == STANDP else ('lean' + ('@' + PLACES[pos[d] - LEAF_LEAN] if pos[d] >= LEAF_LEAN else '')) if pos[d] in (0,) or pos[d] >= LEAF_LEAN else 'hand' if pos[d] == 1 else FRAMES[pos[d] - 2]}" for d in range(6))
     hs = {TYH: "TY", FDH: "FD", OWNH: "OWN", NONE: "-"}.get(hand, DOORS[hand] if hand < 6 else "?")
-    fls = ",".join(n for b, n in ((YB, "Y"), (BB, "B"), (D148, "d148"), (LEVER, "lever"), (OWN_HAND, "ownInHand"),
+    fls = ",".join(n for b, n in ((DOUT, "doomOut"), (YB, "Y"), (BB, "B"), (D148, "d148"), (LEVER, "lever"), (OWN_HAND, "ownInHand"),
                                   (OWN_SB, "ownInSB"), (OWN_TAKEN0, "ownTaken")) if flags & b)
     if own_frame(flags):
         fls += f",ownIn{FRAMES[own_frame(flags) - 2]}"
@@ -1162,11 +1241,11 @@ def show_state(s):
 
 def layout(s):
     pos = s[3]
-    return tuple(next((DOORS[d] for d in range(6) if pos[d] == f), "-") for f in range(2, 10))
+    return tuple(next((DOORS[d] for d in range(6) if pos[d] == f), "-") for f in tuple(range(2, 10)) + ((SF,) if STUDY_FRAME else ()))
 
 
 def lay_s(lay, fl=None):
-    return " ".join(f"{FRAMES[k]}:{d}" + (f"({PLACES[fl]})" if d == "F" and fl else "") for k, d in enumerate(lay))
+    return " ".join(f"{(FRAMES + ['S'])[k]}:{d}" + (f"({PLACES[fl]})" if d == "F" and fl else "") for k, d in enumerate(lay))
 
 
 # ---------------------------------------------------------------- what a way does

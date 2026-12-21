@@ -38,7 +38,8 @@ import puzzle27v2 as V
 
 VARIANT = "LOOPT" # (LOOPE with the ten-year door in TF only) the gate as a loop, the rough version (2026-12-21, v2's reading 20; PLAN.md "MAP27: the gate as a loop,
                   # the rough version"): `python3 tools/puzzle27.py way LOOP` (loses 80 states), `LOOPR`, `BSR` the others
-for _v in ("LOOP", "LOOPR", "LOOPS", "LOOPE", "BSR"):
+for _v in ("LOOP", "LOOPR", "LOOPS", "LOOPE", "BSR", "SPREAD1", "SPREAD3", "SPREAD1X", "SPREAD3X",
+           "SPREAD1K", "SPREAD3K", "OUT1", "OUT1P", "OUT3", "OUTANY", "OUT1U"):
     if __name__ == "__main__" and _v in sys.argv:
         VARIANT = _v
 # VARIANT = "BSR" # the level as built since 2026-12-16: BS (stages (b) and (c), with the study: B, v2's readings 1 to
@@ -51,7 +52,9 @@ for _v in ("LOOP", "LOOPR", "LOOPS", "LOOPE", "BSR"):
 def configure(no_kill=False):
     V.configure(SECRET_ROOM=None, TY_IN_SB=False, OWN_AT=None, OWN_FRAME=False, OWN_ANY=False, GATE_NARROW=False)
     V.configure(FOUND_GATE=False, ROW_BOUND=False, BURST_KEEP=False, BLUE_AT=V.HL, FL0=None, ROW_LEAVES_ONLY=False,
-                LEAF_NO_OLD=False, LEAF_STAND=False, TY_TF_ONLY=False)
+                LEAF_NO_OLD=False, LEAF_STAND=False, TY_TF_ONLY=False, STUDY_FRAME=False, SPREAD=0,
+                EXIT_NEEDS_DOOM=False, ROW_KEEPS=False, DOOM_OUT=0, OUT_HOLE=False,
+                OUT_ANY=False, OUT_SEAL=True)
     V.configure(VARIANT=VARIANT, **V.VARIANTS[VARIANT])
     V.configure(NO_KILL=no_kill)
     V.EVE_PART.clear()

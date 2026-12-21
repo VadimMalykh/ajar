@@ -69893,3 +69893,87 @@ Run on the built package (not mended; their scripts walk the version in main):
   player in each place, its SETTLED lines); 20 (no end: settledSaidAsItTurnsFree); 21 (10 of 30: the wall made
   whole again after a kill: the burst is now for good); 22 (2 of 4: loadKeepsWhole, loadKeepsSecretBrickDeaths).
 
+
+## MAP27: Doom's part follows its door (Vadim's shape, decided 2026-12-21 late; the model proved, nothing of it built)
+
+**Why.** Vadim played the rough loop (the section above) and: "Not sure if it read as loop... it doesn't quite read as
+that gate was the source for doom world frankly." His own shape, in his words: "Maybe like we had in map25, at first I
+see just limited part of AFTER accupied by doom. But to solve the level I need to move doom door into different place
+and when I return I see that now they occupied everything." "Yes, let's change it as discussed above. So I have better
+clue that the gate was causing doom leak, and with this the loop will read also better I think." The loop of his own
+hand ("found hanging / nobody has hung it yet") is given up for MAP27's gate; the line is already out of the level
+(commit 49846af1). The story's larger loop stays: the Doom's Earth of MAP25 and MAP26 is the AFTER he makes here.
+`STORY.md`, "The gate", points 6 to 9, is NOT yet rewritten: after his play of the rough build says the shape reads.
+
+**The rules, as agreed with him.**
+- The ordinary rule again for the gate's leaves: a leaf hung on the eve has its old self AFTER in the same frame; no
+  gate hangs AFTER by itself (no FOUND_GATE, no LEAF_NO_OLD).
+- **Doom's first part** AFTER is one closed area, and he STARTS AFTER inside it ("I start AFTER in that area, so I see
+  doom for sure. Outside that area there's no doom AFTER"). The area: the museum's way (the cross-shaped hall 58 with
+  60, 61, 70-72), the study 54-57 and the lift corridor 175-178; its one way out is id's door 166 to the octagon
+  (the reader's survey, 2026-12-21; his picture 6 is 58's east arm looking into room 70). Not the round hall (his
+  picture 7, the four cloakroom pods): it is 1,600 away and has four ways out. Told to him; he did not object.
+- **The frame S** ("the study's frame" in the model, place W): for leaves only, 128 wide. First candidate: room 70's
+  end wall, line 685 (x 1792, y -1344..-1216, exactly 128, the void of the cut passage 74 behind, 288 deep), where the
+  plate "FOUR COLUMNS. / FOUND ON THE SITE." hangs now (the plate moves beside it), between id's four green pillars.
+  Room 70's height is unverified (cut_place refuses under 128). Other candidates: lines 448 and 447 of the south arm.
+  On the eve the left leaf L starts HUNG in S (the Institute's test, "Door 5"), not leaning in the study.
+- **The exhibits** (eve27.py STUDY, STUDY_TABLE; study27.zs) move out of the study along the museum's way toward the
+  frame; the study keeps G10's desk and the log page. With them **the photograph** "the site": MAP25's stretch of the
+  long corridor by Entryway (his picture 8, THEN: `/tmp/claude-1000/-data-src-doom-doomer-ajar/9076b9b7-937f-4f46-ab63-926a381101b8/images/8.png`,
+  may be swept; the view: the long corridor toward the stairs, the red door at the right), taken from the same spot at
+  the time Doom holds it, a real smoke view made into a framed picture. Vadim: "they were investigating that occupied
+  part, found the door and put it into that experimental area, to study it better"; "It's occupied by doom for sure,
+  even if we close all fire doors. So we see what they were studying and where." (Claude's reading: the occupied view,
+  not the clean one; told to him, not yet answered.)
+- **Outside the area AFTER nothing is Doom's** until Doom is let out: no monsters, no id's items, no cards, and the
+  rooms in the eve's Institute look ten years left, not in id's look (an empty Doom base reads as "cleared"). Rough
+  build: walls, flats and light switched by script from the eve's twin, no furniture. If that cannot be done cheaply:
+  stop and tell Vadim before building further.
+- **The break, for good** (his: "once I let doom outside in THE EVE they break something... so after that even if I
+  return door back, doom won't be held in study room anymore"; "something happens with the door that holds that
+  before"). Flag DOOM_OUT, set for good the first time a leaf hangs on the eve in ANY frame other than S: Doom comes
+  out of that leaf, door 166 is burst at both times, and from then on AFTER is Doom's everywhere (id's look, monsters,
+  items, the blue card in id's closet in the hall, the yellow card), also when the leaf is carried back. This closes
+  the way he found ("let Doom in, take card, return to the eve, unmake that, exit"): the model counted 144 such ends
+  with the card simply kept.
+- Before the break he can take L down and hang it nowhere: AFTER then has no Doom in this house at all. He cannot
+  leave the map from it ("So I have to let doom in at the end?" Yes).
+- **The blue card** is back in id's closet in the hall (93/94 by line 465), there only once DOOM_OUT. The pocket, the
+  found door and the secret way are the secret alone again; the whole gate in the row (in order, hinge.zs rule T)
+  brings the mastermind, who bursts the pocket's wall for good; she may be killed (bones where she fell: built,
+  GateBonesTick). Vadim: "the main idea of secret was non-obvious that I should keep it alive" (read by Claude as: the
+  secret must keep a non-obvious step; the whole gate is that step now. Not confirmed by him in so many words).
+- The Chasm's dwellers are the gate's company AFTER (built in 49846af1): they wait in AFTER's gatehouse and come out of
+  whichever old leaf he first sees.
+
+**The model** (tools/puzzle27v2.py, variants added by the patch applied in this commit: STUDY_FRAME, SPREAD, DOOM_OUT,
+OUT_ANY...; tools/puzzle27.py still builds LOOPT until the level is rebuilt): **OUTANY ok=1** with kills and without,
+110200 / 72697 states; way out 8 door moves, 2 journeys; the secret 16 + lever, 4 journeys; lost 0, shut in 0, no way
+back 0; no way out without Doom let out; on the plain way at most one leaf in the row, the gate never whole, the
+tenant never comes, PK is not passed, L is never taken from S; the secret needs the whole gate. The plain way
+(`design/map27-spread/plainway_OUTANY.txt`): to the eve; through L in S into the gatehouse, the ledges, a leaf from
+platform 31 into the row (Doom is out); YELLOW from 31 into D1 taking VIOLET; VIOLET into BRASS taking the Flip; the
+Flip into D3 (onto the store). AFTER: W, S's old self to the gatehouse, the row's leaf into the hall, the blue card,
+back, YELLOW in D1 to XA, 148, XB, the night room. Told to Vadim that the first leaf need not move on the shortest
+way; not answered. OUT1U (the flag only at the row) gives the same. The exit in the model: AFTER, VIOLET hung in
+BRASS, the night room reached.
+
+**To build (the rough version, same task, same worktree), in this order:**
+1. map_vacant.py: frame S cut; L hung in it at the start (as FLIP_HUNG0, ~805); the start AFTER moved to his picture
+   6's viewpoint in 58's east arm facing room 70 (TF and the ten-year door stay in room 134); the blue card back in
+   id's closet; puzzle27.py to OUTANY.
+2. hinge.zs / then.zs: the leaves' ordinary old selves (FoundGate out); DOOM_OUT; the still house AFTER (monsters
+   held as Map30Company's Away/Back, items hidden: no mechanism exists yet; look and light from the eve's twin);
+   door 166 burst at both times with a quake and a blast heard; the company from the leaf he hung.
+3. The exhibits along the museum's way (eve27.check: ROW_SECTORS["D"], the lamp's facing, the page on G10's desk).
+4. Smoke mode 1 rewritten to OUTANY's plain way, mode 2 to the new start, a views mode: the start AFTER, the still
+   house beyond door 166, the same rooms after the break, door 166 burst.
+**Seen in the last package's pictures and owed to the build:** the old leaves AFTER in the dark hall read as dark
+panels, not as rusted doors (shots-rust/v29_06): the leaf's frame needs light on it wherever it hangs AFTER.
+**Rough still, from the section above:** the eve's company comes by teleport fog; the burst of 166 will be heard,
+not seen; the secret way's modes 3, 5-7, 10, 11, 19-22 are not rerun; BLUE's rack; the secret's clue lines.
+**Touches another item:** "The keepers' specimen room: MAP27's study in MAP23" (Owed, MAP23): the finds now stand in
+the museum's way, so MAP23's room follows them (to settle with that design).
+**Not this task:** the HUD shows no keys (Vadim, 2026-12-21: "game doesn't show me what keys I have"; he took the blue
+card without noticing). Offered as a small task of its own; not answered, not started.
