@@ -491,6 +491,15 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP22 "Day Return"
 
+- **The start: NOW, in the depot's ruin, the door hung in the fitters' trial frame** (decided with Vadim
+  2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end; `STORY.md`,
+  point 8 and "Two of him on the 14th"). The level starts THEN on the square and nothing says how he came forty
+  years back; since the time label (2026-12-20) the status bar says so from the first tic. Vadim, playing it:
+  "how did I get to 40 years back?". To build: a shut-in piece of the depot's ruin NOW by night, the start there
+  ("YOUR OWN TIME"), the door hanging in the fitters' trial frame at both times, "This door was found hanging. /
+  Nobody has hung it yet."; through it the fitters' corner by day and the tag; taken down there, the level is
+  where it starts today. The design is settled with him first; what it has to answer is listed in that section
+  ("What the build has to answer"). **A**.
 - **The forty-year door's two gaps, told** (Vadim, 2026-12-20; to discuss and maybe close later, nothing
   built): "we don't tell how it went from the bus 14th to the institute 15th (map25)? Just for plan now, maybe
   we could discuss and implement that part of story later." And, the same day: "add to plan both gaps to
@@ -1133,6 +1142,15 @@ builds it:
     excerpt's door lines (the waiting room's door: back=99, another sector in MAP28; it worked by the order of the
     sectors). MAP28 now puts its own right; MAP22 uses the same excerpt and was not looked at.
 - **The fights** after the first are untuned; he played them all and named none but the start.
+- **Why there are monsters on the night of the 13th, and the end that reads as "solved"** (decided with Vadim
+  2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end). Vadim: "in
+  map28 end somehow monsters still there THEN, even though I think I solved issue with experiment by hiding the
+  door, right?". Decided: they followed him through rig 2 from the 15th (`STORY.md`, "Monsters THEN, the
+  rule"); and hiding the door solves nothing, it is the cause. Owed: (1) whether and how the level shows that
+  they came after him (nothing in it does; the wicket's line is the nearest); (2) a check that all of the
+  night's company is dead before the level can end, or a reason why the 14th is quiet all the same; (3) his
+  reading of the end as "solved" says that "In the morning a door is found here. / You left it." is too quiet:
+  where "you caused it" lands, here or in MAP29's turn, is to settle with him. **B**.
 - **Answered 2026-12-08**: 36 hours stands ("yes 36, I simplified"); MAP27's night room need not meet MAP28's
   start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
   in that reality, right?"): MAP28 stays wordless about the errand; MAP07 gets no pass of pictures after MAP28
@@ -1247,6 +1265,15 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
 - ~~**B: the turn as more than a fixed view**~~ **Built 2026-12-11** (`map29-play2`; Vadim of the still picture
   in door 4: "What's this? Draft?"): door 4 opens onto NOW's square at night, a real place walked into and back;
   the three waves stand there and walk through. That he may walk through is Claude's decision, his to overrule.
+- **The way home: through door 4, by the door his earlier self hangs** (decided with Vadim 2026-12-21, **nothing
+  built**; "The forty-year door's day: two of him on the 14th", at the end; `STORY.md`, "Two of him on the
+  14th", point 5). Vadim, of MAP28's end: "somehow I later returned to NOW, how?". As built he can walk through
+  door 4 onto NOW's square after the turn (the kiosk's secret is there), but the level ends in the Palace's night
+  room THEN and nothing says door 4 is his way home; the time label reads "40 YEARS BACK" throughout
+  (`timelabel.zs`: to check what it shows on NOW's square). Owed, the design to him first: how the level tells
+  it (its end NOW through door 4, or a thing shown at the turn), with "no ready-made way out" and the night room
+  kept; and how MAP30's start AFTER "by LINE 6" (his word, 2026-12-11) follows from where MAP29 then ends: from
+  NOW no door leads on (`STORY.md`, "How a time door reaches"). **A**.
 - **C: the fights are not balanced by play**: the turn's three waves (19) and VIOLET's company (MAP01's five and
   fifteen more on the way back) are Claude's first numbers.
 - **His third play, 2026-12-11** (a Google Doc, four notes with four pictures; one is MAP11's board): he played past
@@ -69028,6 +69055,70 @@ package is the worker's full build of 759aa85 entry for entry (`tools/pkgdiff.py
 ajar-classic.pk3 172 of 172), so its checks above are the round's. The session's look at the pictures (v00, v01, v07,
 v09, v13, v14: the room from its door, the niche from below, T after the drop, the tray, the span's end, the hall with
 106's door open): the room, the hole and the niche agree upright and turned; nothing missing. Merged with that.
+
+## The forty-year door's day: two of him on the 14th (decided 2026-12-21 with Vadim; notes only, nothing built)
+
+**What he asked.** Playing MAP22 with the time label on (it reads "40 YEARS BACK" from the first tic): "Then I
+find the door and move to my own time, which doesn't make sense (how did I get to 40 years back?). I think the
+idea was that it's younger me, that lives 40 years ago and found that door, right?" And after the first answer:
+"Map28 ends 13th THEN, right? And I decided to hide the time door, and keep it there ... But somehow I later
+returned to NOW, how? Also in map28 end somehow monsters still there THEN, even though I think I solved issue
+with experiment by hiding the door, right?" He named four ways for who hangs the door on the bus: himself, for
+some reason; someone who finds it in the depot ("we're loosing that great moment where we find the door and
+hang before we left it there (in map28)"); an earlier him who knew nothing ("it's too big age difference and
+I'm already good fighter"); Institute staff, played. His word on the proposal below: "Ok, let's go this way. Do
+needed fixes in plan and story only for now. No build yet."
+
+**What was built and noted until today** (two readers, 2026-12-21):
+
+- MAP22 has started THEN since its first version (`tools/map_dayreturn.py`, the start "where MAP10 starts,
+  THEN"); no note and no line says how he came there. MAP21 ends with him THEN, but on the 14th's evening, and
+  MAP22 is the 14th by day. The label made the hole plain.
+- MAP28: he carries the door out of the Institute and "loses it where a door is one of many", leaning on the
+  fitters' stand (`map28depot.zs`, NightStand); "In the morning a door is found here. / You left it." The level
+  ends in the night room behind the square, THEN, the 13th.
+- MAP29 starts the same night ("Stranded THEN on the night before the turn, he fits the town's line to get
+  himself out."). At the turn he watches a marine in his own sprites (`Map29Marine`) set the door in door 4;
+  the notes call MAP22's player "the early player". Door 4 then opens onto NOW's square. The level ends in the
+  Palace's night room THEN; MAP30 starts AFTER "by LINE 6".
+- MAP28's last part has three fights "with no reason given", against the rule that THEN has no monsters but the
+  kept animals and those that come once a door joins the times.
+
+**Decided** (the result is in `STORY.md`: point 8, "Two of him on the 14th", "Monsters THEN, the rule", "Not the
+story"):
+
+1. **It is himself, earlier in his own life, not in years.** MAP22's player is the man from NOW who knows
+   nothing yet; MAP28's and MAP29's is the same man some levels later. That is his third way without the age,
+   and his first without the purpose; it is what MAP29 shows already.
+2. **The earlier self comes from NOW through the door itself.** On the 14th's morning the fitters find the door
+   on their stand and hang it in their trial frame, so it hangs NOW in the depot's ruin too. MAP22 starts
+   there, in his own time. This is the part of his fourth way that is kept: people of THEN find it and hang it,
+   in the depot only; nobody new is played.
+3. **The 13th's monsters followed him through rig 2** from the 15th, as the first animals came. Hiding the door
+   solves nothing: it is why the door is in the yard to be found.
+4. **The later self goes home through door 4**, by the door his earlier self has just hung.
+
+**Dropped**: a younger self of forty years ago; somebody of THEN hanging it on the bus, or played; the stranded
+self hanging it again on purpose. Two cheaper ways for MAP22's start were offered and not taken: the start kept
+THEN with a line such as "You have not come here yet." (answered six levels late), and the start at the bus's
+green door as MAP21 left him (the days run backwards).
+
+**What the build has to answer** (owed: MAP22, MAP28, MAP29 at the top; each design to him first):
+
+- *The depot is one place in MAP22, MAP28 and MAP29.* The trial frame stands in all three. On the 13th's night
+  in MAP28 it must not take the door: there "the only thing in the yard that takes a door without opening it is
+  the fitters' stand", and a door hung there would open a line to NOW. So the frame is shut away that night
+  (the fitters' shop, its shutter down) or the frame is not yet a frame; the stand and its line stay.
+- *The frame is one more frame in MAP22's puzzle.* He can hang the door there again at any time. `puzzle22.py`
+  is run with the frame at both times and the start NOW: every frame already in the level, the level's claims,
+  the secrets (the kiosk's shutter, BLUE's ambush, the depot's gate of the second version).
+- *The ruin NOW is shut in.* A pocket with the frame and no way into the town NOW, or the level gets a way
+  round its first half; and nothing of NOW's company may come THEN through it before the turn (the peace).
+- *The words.* The found-hanging line is the game's own; whether MAP22 uses it here is his to hear in place.
+  MAP22's music is set for a start THEN (`mapinfo`, the note there).
+- *MAP22's days.* NOW there is then forty years after the 14th's morning; "NOW runs day for day with THEN"
+  (`STORY.md`, "To be settled") stays open and is not made worse.
+- *The door's two gaps* (the bus to the machine; out of the machine before the 15th) are as they were.
 
 ## The side lab: the lying frame in Entryway's hall (task side-entry-frame, 2026-12-21; a worker on Opus for Claude on Fable)
 
