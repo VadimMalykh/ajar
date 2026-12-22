@@ -25,25 +25,46 @@ plane (onside's light layers, sloped).
 Pictures as onside's: every face baked, texel by texel, from what U shows there (LookL: Doom's rules for any
 line), but from the IWAD's own textures and flats (IwadPics) into textures/AJSE0000 on (classic package only: they
 are id's pictures). A sloped plane's picture is laid as GZDoom lays a flat on a slope: by x and y alone (projected
-from above), so its texel at (x, y) is baked from the point of the plane above (x, y). A wall's picture is laid
+from above), so its texel at (x, y) is baked from the point of the plane above (x, y); a steep plane's gets as many
+texels a unit of x as the slope is long there (fine(): 1 for a level plane, 5 for Entryway's slanting west and east
+walls, FINE at most), its flat's xscale that much larger, or each texel would be drawn out along the slope (SIDEE until
+2026-12-22: "smeared"). A wall's picture is laid
 from its front sector's ceiling's texture height (the sector's heightceiling field, which GZDoom keeps for that
 beside the plane equation): each cell gets the highest point of its ceiling there.
 """
+import contextlib
 import math
 import struct
 
 import onside
 
-PREFIX = "AJSE"
+PREFIX = ["AJSE"]
 JOBS = []
-_count = [0]
+_count = {}
 EPS = 1e-6
+FINE = 8                        # a sloped plane's picture: at most this many texels a unit along the slope
 
 
 def _name():
-    n = "%s%04d" % (PREFIX, _count[0])
-    _count[0] += 1
-    return n
+    k = _count[PREFIX[0]] = _count.get(PREFIX[0], -1) + 1
+    return "%s%04d" % (PREFIX[0], k)
+
+
+@contextlib.contextmanager
+def names(prefix):
+    """The pictures of the copies made inside this block are named <prefix>0000 on, counted on their own (as
+    onside.names): MAP26's hall (AJSF) is made before SIDEE, whose AJSE numbers stay as they were."""
+    was = PREFIX[0]
+    PREFIX[0] = prefix
+    try:
+        yield
+    finally:
+        PREFIX[0] = was
+
+
+def fine(pl):
+    """The texels a unit of x of plane pl's picture: the length of its slope over a unit of x, rounded up."""
+    return min(FINE, int(math.ceil(math.hypot(1.0, pl.a) - 1e-6)))
 
 
 class Plane:
@@ -352,9 +373,16 @@ def turned(recs, turn, *, control, tags, name="T", more=()):
         w, h = int(round(bx2 - bx1)), int(round(by2 - by1))
         g["name"] = _name()
         g["pan"] = ((-bx1) % w, by2 % h)
+        g["fine"] = fine(g["plane"])
         P = parts[g["plane"].part]
         JOBS.append((g["name"], "flat", dict(look=P["look"], turn=P["turn"], box=(bx1, by1, bx2, by2),
-                                              plane=g["plane"], rects=g["rects"])))
+                                              plane=g["plane"], rects=g["rects"], fine=g["fine"])))
+
+    def lay(d, part, g):
+        """Sector fields: plane group g's picture laid on `part` (its texels along the slope: fine())."""
+        turn.flat_scale(d, part, g["pan"])
+        if g["fine"] != 1:
+            d["xscale" + part] = d.get("xscale" + part, 1.0) * g["fine"]
     AX, AY, AZ = (lambda v: turn.A(0, v)), (lambda v: turn.A(1, v)), (lambda v: turn.A(2, v))
 
     def eq(pl):
@@ -422,8 +450,8 @@ def turned(recs, turn, *, control, tags, name="T", more=()):
         d = dict(texturefloor=g_f["name"], textureceiling=g_c["name"], lightlevel=c["light"])
         put_plane(d, "floor", c["ivs"][0][0], min(c["ivs"][0][0].at(x1), c["ivs"][0][0].at(x2)))
         put_plane(d, "ceiling", c["ivs"][-1][1], c["texz"])
-        turn.flat_scale(d, "floor", g_f["pan"])
-        turn.flat_scale(d, "ceiling", g_c["pan"])
+        lay(d, "floor", g_f)
+        lay(d, "ceiling", g_c)
         if c["tags"]:
             d["id"] = c["tags"][0]
             if len(c["tags"]) > 1:
@@ -568,8 +596,8 @@ def turned(recs, turn, *, control, tags, name="T", more=()):
         d = dict(texturefloor=gb["name"], textureceiling=gt["name"], lightlevel=light)
         put_plane(d, "floor", g["lo"], g["lo"].c)
         put_plane(d, "ceiling", g["hi"], g["texz"])
-        turn.flat_scale(d, "floor", gb["pan"])
-        turn.flat_scale(d, "ceiling", gt["pan"])
+        lay(d, "floor", gb)
+        lay(d, "ceiling", gt)
         rsecs.append(d)
         si = len(rsecs) - 1
         for p, q in zip(sq, sq[1:] + sq[:1]):
@@ -766,12 +794,14 @@ def bake(pics):
             bx1, by1, bx2, by2 = d["box"]
             w, h = int(round(bx2 - bx1)), int(round(by2 - by1))
             pl = d["plane"]
+            fn = d.get("fine", 1)
+            w *= fn
             n = d.get("n") or (pl.un[0], pl.un[1], 0.0)
             pts = []
             for j in range(h):
                 ty = by2 - j - 0.5
                 for i in range(w):
-                    tx = bx1 + i + 0.5
+                    tx = bx1 + (i + 0.5) / fn
                     pts.append((tx, ty, pl.at(tx)))
             if "secs" in d:                     # (halfturned: the face is where U's sectors of that plane lie)
                 face = [look.sector_at(*turn.backT(p)[:2]) in d["secs"] for p in pts]

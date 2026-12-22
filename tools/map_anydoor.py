@@ -3,14 +3,19 @@
 third version, as decided", "... the third version (built ...)", "... the fourth version, as decided" and "... the
 fourth version, as built"). Six of Doom II's maps, read from the player's own doom2.wad at build
 time (tools/classic.py: nothing of id's in the repository, only indices, offsets and checksums), and Ajar's own map
-between them. In build/ajar-classic.pk3 only; src/zscript/map26.zs is the level's code, tools/puzzle26.py its model.
+between them; and since 2026-12-22 a seventh, Entryway's first hall, where the level starts (tools/entry26.py). In build/ajar-classic.pk3 only; src/zscript/map26.zs is the level's code, tools/puzzle26.py its model.
 
 The places (piece numbers, offsets; coordinates below are the level's unless said "MAP0n's own"):
   H, K  Tricks and Traps (MAP08), piece 1, as it is (0, 0): the room of eight doors (the hub), the cyberdemon's room, and
         behind three of the hub's doors what id had there: NE the rocket launcher's hall and its demons, NW the room
         of the imps on the ledges (BLUE leans in the red skull's niche), SE the corridor and the pit of imps.
   C     The Crusher (MAP06), piece 2, at C_D: the crusher's box, the stairs, the hall, the river and the pen.
-  A     Underhalls (MAP02), piece 3, at A_D: from the start to the red card's trap; the level starts at id's start.
+  E     Entryway (MAP01), piece 7, at entry26.E_D: its first hall with the start ledge, and the green corridor; the level
+        starts at id's start there. The lying frame in the hall's floor, the room on its side it leads to, the green
+        armour in the niche: tools/entry26.py. A passage of Ajar's from the green corridor's end into A's room 7. Part
+        of A in the model (on foot, no door, no key).
+  A     Underhalls (MAP02), piece 3, at A_D: from id's start room (7; the level's own start until 2026-12-22) to the red
+        card's trap.
   D     Dead Simple (MAP07), piece 4, at D_D, tags 666 and 667 kept: the whole arena, its middle (the stair and the exit
         switch's block) replaced by Ajar's block: the stair that 667 raises (the first TEAL leaf leans at its top: the
         fourth version), frame 104 in its north face and the second doorway's far end in its east face.
@@ -31,7 +36,8 @@ room's north wall: the rusted TEAL leaf), 190 the brass frame (any door; BLUE's 
 sides 201 to 205 (RED C's box, BLUE the night room, GREEN A's closet, YELLOW K, VIOLET A's blue armour room); gates
 4001 to 4008 (the hub's doors); the doorways 151 (the pit's south wall) / 251 (the Circle's east court), 152 (The
 Citadel's courtyard) / 252 (D's block), 153 (the Circle's exit room, 64 wide) / 253 (The Citadel's start, 64 wide).
-Sector tags of the own map: TAG_* below (6000 on); pieces' tags are classic's (10000 n + id's)."""
+Sector tags of the own map: TAG_* below (6000 on), the turned hall's 7000 to 7900 (entry26); pieces' tags are classic's
+(10000 n + id's)."""
 import math
 import os
 import sys
@@ -39,6 +45,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 import ajarmap
 import classic
+import entry26
 from classic import Piece, HUB, far_id, NAMES, KEYS
 from udmf import Map
 
@@ -244,7 +251,7 @@ A_PAD, A_PAD_LINE = 94, 423        # the teleporter's pad and its line (WR Telep
 
 
 def underhalls(wadf, xl):
-    p = Piece(wadf, xl, "MAP02", A_N, *A_D, start=True)
+    p = Piece(wadf, xl, "MAP02", A_N, *A_D)
     p.set_sector(A_CLOSET, heightceiling=136)
     p.set_sector(A_ARMOUR, heightceiling=168)
     p.set_sector(A_SLIT, heightfloor=A_SLIT_Z[0], heightceiling=A_SLIT_Z[1])
@@ -740,6 +747,7 @@ def level(wadf, xl):
     pieces = [hub(wadf, xl), crusher(wadf, xl), underhalls(wadf, xl), arena(wadf, xl), circle(wadf, xl),
               citadel(wadf, xl)]
     m = own()
+    pieces += entry26.build(wadf, xl, m, pieces)
     # GREEN leans in A's entry hall, by frame 101 (MAP02's own (880, 1816))
     ajarmap.door(m, GREEN, 880 + A_D[0], 1816 + A_D[1], angle=90)
     # VIOLET leans in The Crusher's nook (shut until the switch)
@@ -1062,7 +1070,8 @@ def _ways_cut(lv, walls, spots, clear, point, pad=320, cell=8):
 
 
 # --- what the build prints ------------------------------------------------------------------------------------------
-PLACE_OF_PIECE = {H_N: "H", C_N: "C", A_N: "A", D_N: "D", O_N: "O", T_N: "T"}
+PLACE_OF_PIECE = {H_N: "H", C_N: "C", A_N: "A", D_N: "D", O_N: "O", T_N: "T",
+                  entry26.E_N: "A"}      # (Entryway's hall: on foot into A, no door and no key between)
 
 
 def place_of(pieces, m, x, y, piece=None, d_place=None):
@@ -1110,7 +1119,7 @@ def counts(pieces, m):
         out.append(f"    MAP26 {label}: {n['1-2']} / {n['3']} / {n['4-5']} monsters (skill 1-2 / 3 / 4-5); skill 3: {kinds}")
     out.append(f"    MAP26 in all: {tot['1-2']} / {tot['3']} / {tot['4-5']} "
                f"({tot['1-2'] / tot['3']:.2f} and {tot['4-5'] / tot['3']:.2f} of skill 3)")
-    return out + budget(pieces, m) + getattr(m, "barrel_lines", [])
+    return out + budget(pieces, m) + getattr(m, "barrel_lines", []) + [m.start_line]
 
 
 # --- the budget (the second version, point 6) ----------------------------------------------------------------------

@@ -624,11 +624,11 @@ map MAP33 "Third Person"
 // version (built 2026-12-09)"): rooms 2 and 3 on the paradox lab's rules (pdox.zs), then the specimen (spec.zs), the
 // rig (crew.zs, rig.zs) and the end (slow.zs, end.zs), each the lab's room at its place; his arms kept at the door and
 // given back in the way out (Map34Arms, map34.zs). The labs' tests' handlers drive their rooms' walks in MAP34's tests.
-// No level leads here yet (the secret way out of MAP26 or MAP27 is owed): MAP=MAP34 ./run.sh.
-// Its way out leads on to MAP28 (as MAP27's main way out does). The tests: MAP=MAP34 MODE=1, 3..7 tools/smoke.sh.
+// MAP27's secret way out leads here (its secretnext).
+// Its way out leads on to MAP26 (as MAP27's main way out does: the play order is MAP25, MAP27, MAP26, MAP28). The tests: MAP=MAP34 MODE=1, 3..7 tools/smoke.sh.
 map MAP34 "Borrowed Time"
 {
-	next = "MAP28"
+	next = "MAP26"
 	nointermission
 	nojump
 	nocrouch
@@ -762,10 +762,11 @@ map MAP24 "Left Hanging"
 // MAP25 (tools/map_opendoor.py, src/zscript/map25.zs; the leak: leak.zs, its graph and check tools/puzzle25.py).
 // The corridor runs into Doom II's Entryway at its north end: tools/classic.py joins the two in
 // build/ajar-classic.pk3, from the player's own doom2.wad; ajar.pk3 alone has a room of Doom's stone there instead.
-// Ajar's MAP25 hides Doom II's map of that name; its next is MAP26 (Doom II's own MAP26 without the classic package).
+// Ajar's MAP25 hides Doom II's map of that name; its next is MAP27 (Doom II's own MAP27 without the classic package).
+// The play order is MAP25, MAP27, MAP26, MAP28 (Vadim, 2026-12-22): by `next` alone, the lumps keep their numbers.
 map MAP25 "Open Door Policy"
 {
-	next = "MAP26"
+	next = "MAP27"
 	sky1 = "SKY1", 0
 	nointermission
 	nojump
@@ -775,23 +776,24 @@ map MAP25 "Open Door Policy"
 	EventHandlers = "AjarClassic", "AjarThenHandler", "AjarLeakHandler", "OpenDoorTest"
 }
 
-// MAP26 "Any Door Will Do" (tools/map_anydoor.py, src/zscript/map26.zs; its model tools/puzzle26.py): Underhalls,
+// MAP26 "Any Door Will Do" (tools/map_anydoor.py, src/zscript/map26.zs; its model tools/puzzle26.py): Entryway's first hall
+// (the start: tools/entry26.py, the lying frame in its floor by onside.zs's AjarSide), Underhalls,
 // Tricks and Traps' room of eight doors and its cyberdemon's room, The Crusher and Dead Simple, joined by Ajar's own
 // corridors, made at build time from the player's own doom2.wad into build/ajar-classic.pk3 only. Without that file
 // this entry names Doom II's own MAP26. Music by place (classic.zs): Ajar's places the level's own (AJM_ENGN, named in
 // map26.zs: OWN_MUSIC), each piece its map's, every change after a wait; from the first step into Dead Simple's arena
-// the level's own everywhere. `music` here is what plays from the load, so it is Underhalls', where the level starts.
+// the level's own everywhere. `music` here is what plays from the load, so it is Entryway's, where the level starts.
 // map07special: Dead Simple's 666 and 667, as id made them, count the whole level's mancubi and arachnotrons.
 map MAP26 "Any Door Will Do"
 {
-	next = "MAP27"
+	next = "MAP28"
 	sky1 = "SKY1", 0
 	nointermission
 	nojump
 	nocrouch
 	map07special
-	music = "D_STALKS"
-	EventHandlers = "AjarClassic", "Map26", "Map26Test"
+	music = "D_RUNNIN"
+	EventHandlers = "AjarClassic", "Map26", "Map26Test", "AjarEntry26Test", "AjarSide"          // (the tests first: as SIDEE)
 }
 
 // MAP27 "Vacant Possession", stage 1 (tools/map_vacant.py, src/zscript/map27.zs; its model tools/puzzle27.py; the
@@ -802,7 +804,7 @@ map MAP26 "Any Door Will Do"
 // from the load, where the level starts), the eve then.zs's BEFORE piece (AJM_EMY3).
 map MAP27 "Vacant Possession"
 {
-	next = "MAP28"
+	next = "MAP26"
 	secretnext = "MAP34"
 	sky1 = "SKY1", 0
 	nointermission

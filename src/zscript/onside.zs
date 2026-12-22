@@ -65,8 +65,9 @@ class AjarSideTurn : Actor
 	                                                // frame in U's measure, the standing frame's sill in T
 	double user_dpx, user_dpy;                      // the pit (what the hole's floor portal shows) lies moved by this
 	double user_shelfx, user_shelfy, user_shelfz;   // S6: the stimpack on the niche's sill in U (none: shelfz 0)
-	int user_shelfkind;                             // the niche's thing: 0 the lab's stimpack, 1 a soulsphere (MAP22)
-	double user_shelftx, user_shelfty, user_shelftz;// kind 1: the thing's middle in T (drawn there, lying in the tray)
+	int user_shelfkind;                             // the niche's thing: 0 the lab's stimpack, 1 a soulsphere (MAP22), 2 a
+	                                                // green armour (MAP26)
+	double user_shelftx, user_shelfty, user_shelftz;// kinds 1, 2: the thing's middle in T (drawn there, lying in the tray)
 	int user_yaw;                                   // S7: 180, the local frame is the map's turned half about the vertical
 	double user_cx2, user_cy2;                      // ... through (cx2 / 2, cy2 / 2)
 	double user_vcap;                               // S5: the move caps his speed out of T's wall (local +y) at this, a
@@ -628,6 +629,45 @@ class AjarSideShelfSoulT : Soulsphere
 	}
 }
 
+// MAP26's start, Entryway's hall (tools/entry26.py): a green armour, and the same one in T. By Doom's own rule for an armour:
+// who wears as much already leaves it lying (no ALWAYSPICKUP)
+class AjarSideShelfArmor : GreenArmor
+{
+	Default
+	{
+		+NOGRAVITY
+		Radius 2;       // (as the soulsphere's; out of his reach by height too: 88 over the stair's top)
+	}
+}
+
+class AjarSideShelfArmorT : GreenArmor
+{
+	Default
+	{
+		+NOGRAVITY +ROLLSPRITE +ROLLCENTER
+		Radius 8;
+	}
+}
+
+// its picture in the pit under the hole, whose niche is seen from the hole's rim just before the turn (the armour of T seen
+// then stands across T's y, so here it lies flat: seen from above); nobody comes there
+class AjarSideShelfArmorPit : Actor
+{
+	Default
+	{
+		+NOINTERACTION +NOBLOCKMAP +NOGRAVITY +FLATSPRITE +ROLLSPRITE +ROLLCENTER
+		Radius 2;
+		Height 2;
+	}
+	States
+	{
+	Spawn:
+		ARM1 A 6;
+		ARM1 B 6 Bright;
+		Loop;
+	}
+}
+
 class AjarSide : EventHandler
 {
 	const ROLL_TICS = 24;           // the roll a move leaves is eased to nothing over this many tics
@@ -656,14 +696,17 @@ class AjarSide : EventHandler
 	Vector3 spanF0, spanU0, spanAxis;               // the view at the start (stretched space) and the turn to the end's
 	double spanTurn;
 	bool spanGravity;
-	Inventory shelfU;               // the niche's thing in U and in T (AjarSideShelfStim / ...T, AjarSideShelfSoul / ...T)
+	Inventory shelfU;               // the niche's thing in U and in T (AjarSideShelfStim / ...T, AjarSideShelfSoul / ...T,
+	                                // AjarSideShelfArmor / ...T)
 	Inventory shelfT;
+	Actor shelfPit;                 // (kind 2: the same in the pit, a picture)
 	AjarSideTurn spanT;             // the span's box (S7: its local frame)
 
 	bool OnMap()
 	{
 		return level.mapname ~== "SIDE" || level.mapname ~== "SIDE2" || level.mapname ~== "SIDEE" || level.mapname ~== "MAP22"
-			|| level.mapname ~== "SIDE3";                   // (the lobby on its side: onsidelobby.zs)
+			|| level.mapname ~== "SIDE3"                    // (the lobby on its side: onsidelobby.zs)
+			|| level.mapname ~== "MAP26";                   // (its start, Entryway's hall: tools/entry26.py)
 	}
 
 	static AjarSide Get() { return AjarSide(EventHandler.Find("AjarSide")); }
@@ -913,21 +956,24 @@ class AjarSide : EventHandler
 	}
 
 	// The thing in the niche over the bed's head, in U and turned in T (S6): the lab's stimpack, or (user_shelfkind 1,
-	// MAP22) a soulsphere. The tests may place it again.
+	// MAP22) a soulsphere, or (2, MAP26) a green armour. The tests may place it again.
 	void PlaceShelf(AjarSideTurn t)
 	{
 		if (shelfU) shelfU.Destroy();
 		if (shelfT) shelfT.Destroy();
+		if (shelfPit) shelfPit.Destroy();
 		Vector3 u = (t.user_shelfx, t.user_shelfy, t.user_shelfz);
-		if (t.user_shelfkind == 1)
+		if (t.user_shelfkind == 1 || t.user_shelfkind == 2)
 		{
-			shelfU = Inventory(Actor.Spawn("AjarSideShelfSoul", t.L(u)));
+			class<Inventory> cu = "AjarSideShelfSoul", ct = "AjarSideShelfSoulT";
+			if (t.user_shelfkind == 2) { cu = "AjarSideShelfArmor"; ct = "AjarSideShelfArmorT"; }
+			shelfU = Inventory(Actor.Spawn(cu, t.L(u)));
 			// in T: lying in the niche's tray, drawn rolled with its middle where the turned sphere's is (user_shelft*;
 			// WorldOffset moves the picture, not the thing). The thing itself hangs in the tray with its top 4 over T's
 			// floor (z 0): a pick-up wholly under his feet is passed over, never touched (P_CheckPosition's PASSMOBJ)
 			Vector3 m = t.L((t.user_shelftx, t.user_shelfty, t.user_shelftz));
-			double fz = 4 - GetDefaultByType("AjarSideShelfSoulT").Height;
-			shelfT = Inventory(Actor.Spawn("AjarSideShelfSoulT", (m.xy, fz)));
+			double fz = 4 - GetDefaultByType(ct).Height;
+			shelfT = Inventory(Actor.Spawn(ct, (m.xy, fz)));
 			shelfT.roll = 90;
 			TextureID tex = shelfT.CurState.GetSpriteTexture(0);
 			double mid = 0;
@@ -937,6 +983,13 @@ class AjarSide : EventHandler
 				mid = off.y - size.y / 2;
 			}
 			shelfT.WorldOffset = (0, 0, m.z - (fz + mid));
+			// in the pit: where T draws it (T y is U's z, T z is U's y, both times k;
+			// a flat picture lies by its foot: its middle `mid` on from there)
+			if (t.user_shelfkind == 2)
+			{
+					shelfPit = Actor.Spawn("AjarSideShelfArmorPit", t.Pit((u.x + mid, t.user_y0 - t.user_shelftz * t.K(), (t.user_shelfty - t.user_oy) / t.K())));
+				shelfPit.angle = 180;
+			}
 			return;
 		}
 		shelfU = Inventory(Actor.Spawn("AjarSideShelfStim", u));
@@ -949,6 +1002,7 @@ class AjarSide : EventHandler
 	void SyncShelf()
 	{
 		bool gu = !shelfU || shelfU.Owner != null, gt = !shelfT || shelfT.Owner != null;
+		if (shelfPit && (gu || gt)) shelfPit.Destroy();
 		if (gu == gt) return;
 		if (!gu) { shelfU.Destroy(); shelfU = null; }
 		if (!gt) { shelfT.Destroy(); shelfT = null; }
