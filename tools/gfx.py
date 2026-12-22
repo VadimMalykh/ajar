@@ -1644,6 +1644,8 @@ def make_all():
     gfx_eve27body.make(out)
     import gfx_study27                                           # ... the study's plinths, tags, page, switch (eve27.study27)
     gfx_study27.make(out)
+    import gfx_spec23                                            # ... MAP23's specimen room's own (spec23.furnish)
+    gfx_spec23.make(out)
     import gfx_fire27                                            # ... the burst fire door's pieces (map27.zs BurstDoor)
     gfx_fire27.make(out)
     import gfx_rack27                                            # ... BLUE's rack and its lamp (rack27.zs)

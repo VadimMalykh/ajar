@@ -114,6 +114,7 @@ PICTURES = {
     "weigh": "the weigh record (lines)",
     "glass": "DO NOT TAP ON THE GLASS, over the glass (lines)",
     "keepers": "KEEPERS ONLY over a turnstile, passage's side (lines; z: the turnstile's head)",
+    "section": "the section's plate over the specimen room's door (lines: the department, the section)",
     "board": "a run's name board on its wall (run: a key of RUNS; the look says what the animals are)",
     "card": "the small board by a run's hatch (run)",
     # the house bigger (NOW only; look 3 paints them, the other looks borrow its painters)

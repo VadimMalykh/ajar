@@ -738,6 +738,50 @@ def house(c):
 t.both(house)
 
 # =================================================================================================================
+# 8. THE KEEPERS' SPECIMEN ROOM (PLAN.md, "MAP23: the keepers' specimen room")
+# =================================================================================================================
+# At the west end of the kennels' passage, in the wall x -1040, straight ahead of who walks down it. THEN a door that
+# opens by USE under the section's plate, a short corridor west and the room: no animal of the house passes the doorway
+# (its line and the door's bar monsters, who cannot open it either). In the classic package the room is MAP27's study,
+# cut from it (map_parts.level23); here, in the plain package, a stand-in of the house's own look and measure
+# (spec23.ROOM), the last sector of the map, its furniture (spec23.furnish) the last things, so that level23 takes both
+# off again. NOW nothing is behind the door: its leaf shut for good, whole, the notice on it, a gap 2 high at its foot
+# with the light behind it (AJSPLT) and its pool on the passage's floor (Doom's point light).
+import spec23
+SPEC_Y = (576, 640)                                                     # the door
+SPEC_X = (-1040, -1048, -1064, spec23.MOUTH[0][0] + spec23.AT[0])       # the wall, the leaf's face, its back, the mouth
+SPEC_MOUTH = tuple(y + spec23.AT[1] for _, y in spec23.MOUTH)           # the corridor's width: the study's mouth's
+SPEC_DOOR, SPEC_WAY = 2398, 2399                                        # THEN: the leaf's line, the doorway's (the tests)
+SPEC_GAP = 2
+SPEC_WING = {}
+
+
+def specimens(c):
+    (y1, y2), (wall, face, back, mouth) = SPEC_Y, SPEC_X
+    first = len(m.sectors)
+    c.room((face, y1, wall, y2), floor=0, ceil=96, wall=TRIM, ftex=TRIMF, ctex=TRIMF, light=c.light)
+    dressing(first, group="pens", wall="GR", ftex="GT", ctex="GT", way=True)
+    if c.now:
+        c.room((face - 8, y1, face, y2), floor=0, ceil=SPEC_GAP, wall="AJSPLT", ftex="AJSPLT", ctex="AJSPLT", light=255)
+        c.line((face, y1), (face, y2), upper="AJSPDN", exact=True, dontpegtop=True, blocking=True)
+        return
+    SPEC_WING["first"] = first
+    c.line((wall, y1), (wall, y2), id=SPEC_WAY, blockmonsters=True)
+    ajarmap.roomdoor(m, c.P((face, y1)), c.P((face, y2)), (-1, 0), 0, skin="AJSPDT", line_id=SPEC_DOOR)
+    for x in (face, back):
+        c.line((x, y1), (x, y2), monsteruse=False, blockmonsters=True)
+    first = len(m.sectors)
+    c.room((mouth, SPEC_MOUTH[0], back, SPEC_MOUTH[1]), floor=0, ceil=128, wall=LA, ftex=FA, ctex=KA)
+    dressing(first, group="passages", wall="KW", ftex="KF", ctex="KK", way=True)
+
+
+t.both(specimens)
+SPEC_WING["room"] = len(m.sectors)                                      # the stand-in: the last sector
+SPEC_ROOM = tuple(v + spec23.AT[k % 2] for k, v in enumerate(spec23.ROOM))
+t.then.room(SPEC_ROOM, floor=0, ceil=160, wall=LB, ftex=FL, ctex=KL)
+dressing(SPEC_WING["room"], group="hall", wall="HW", ftex="HF", ctex="HC")
+
+# =================================================================================================================
 # COMPANY, SUPPLIES, THE BUDGET (NOW's tenants; the specimens apart)
 # =================================================================================================================
 PART_OF = []            # (thing index, part) for every monster and pick-up: the budget by part
@@ -986,6 +1030,11 @@ if (os.environ.get("AJAR_DOGS") or "mix").strip() != "0":
     import dogs23                                                       # noqa: E402
     DOGS = dogs23.setting()
     dogs23.apply(sys.modules[__name__], DOGS)
+
+# the specimen room's things, after every other: NOW the light under its door; THEN its furniture (the last)
+t.now.thing(SPEC_X[1] + 4, sum(SPEC_Y) // 2, 9800, height=4, args=(255, 196, 112, 104))
+SPEC_WING["things"] = len(m.things)
+SPEC_PLACED = spec23.furnish(m, OFF, stand_in=True)
 
 if __name__ == "__main__":
     import sys
