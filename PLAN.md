@@ -654,6 +654,13 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   cannot walk to the hatch until he opens the door from inside (within reach; MODE=2 checks it). Straight through,
   or BLUE taken from in front of the door, never meets it. The mend offered: a brass door that stays open once
   opened. Not built.
+- **MODE 12 fails now and then, on main too** (found 2026-12-22 by task `map24-pit-far-side`): after the load,
+  `loadedBackNow` or `loadedThenAgain` (the walk through the clocked door) failed in 6 of 7 runs on the task's
+  package and in 3 of 6 on main's; its other checks pass every time. Cause not found. Plan: a reader, then a
+  worker: is it the test's walk or the door after a load. "MAP24: Vadim's note of 2026-12-22", at the end.
+- **Far side 222 (40 years back, the sealed store): 32 of blue trim over the door up to the ceiling**, the same
+  missing `upper=` as 242 had (2026-12-22). Seen only in the second history, where the Institute's blue is right,
+  so the face stays; the strip over it becomes the store's own wall with the next task in MAP24.
 
 ### MAP25 "Open Door Policy"
 
@@ -70269,3 +70276,43 @@ first history as the level starts it cannot be seen: only BLUE leads into the st
 which is there only in the second. With BLUE got, GREEN taken out of 141 again (the first history) and BLUE hung THEN
 he can stand in the store and see its blue surround (read from the code and the graph, not played). AJAR_LOOK24=0 (the
 plain level) has raw timber over 242, as it has over the piers' mouths.
+
+## MAP23: Vadim's note of 2026-12-22: the staff in Rosie's photograph (task `map23-keepers-photo`; a worker on Opus for Claude on Fable)
+
+His words: "Map23 - could we get more realistic institute staff pictures?" (his picture: the photograph "ROSIE. THE FIRST
+THROUGH RIG 2" on the yard's west wall NOW, close; the two keepers were a disc, a rectangle and two sticks each beside
+Doom's own shaded demon.)
+
+**What is drawn.** The two keepers of the clock department's SPECIMENS section at rig 2's first run, about 60 pixels
+tall as before (the scene's vanishing point is at eye height, so 63 and 61 pixels where they stand):
+- the one with the catch pole: young, lean, dark hair; braced back on his left foot in the print, both hands on the
+  pole, its butt past his rear hand, the coat drawn over the stride;
+- the other a step behind: older, heavy, bald on top with a ring of hair, glasses, a moustache; he writes on a clipboard
+  (its back to us, a sheet turned over its head) and looks at the animal.
+White coats with collar, lapels, shirt and tie, buttons, pockets, cuffs, folds, open under the last button; dark trousers
+and shoes; each with his shadow on the floor. The rig, the animal, the frame, the caption, NOW's cracks and foxing are
+as they were.
+
+**How** (`tools/gfx_dogs3.py`, beside `_lum_scene`). A person is a body of rounded parts, not flat shapes: a dict
+(`KEEPER_POLE`, `KEEPER_BOARD`) gives where body and face are turned, the coat as rows of ellipses from collar to hem,
+the limbs as joints with radii, hands, feet, and a pole or a board. `_person_body` makes of it the distance to the
+surface and the painted tone (face, lapels, buttons); `_person_pixels(name, hp, camx, horizon, wall)` looks at it from
+the camera's eye height, lights it (`PERSON_LIGHT`, the flash from the left; `PERSON_GLARE`, the frame's glare from the
+right; its own shadows, the hollows darker) and brings it down to the print's pixels, nine samples a pixel: a list of
+(x, y, luminance, cover) from the feet's spot. No sprite of Doom is in it. `_lum_scene` puts those into the scene's
+luminance, so the print's contrast, grain and fading go over them as over the wall. `_person_at` gives the pole's end
+past his front hand, from where `photo_parts` draws it on over the animal. The pixels are kept for the run
+(`lru_cache`): THEN and NOW are one drawing, made once.
+**For the other pictures with staff** (owed): a new dict for each person, `_person_pixels` with his height in pixels,
+and a tone to colour of the picture's own; under about 45 pixels a face is only shade.
+
+**Checks** (a build of this code into the task's scratch, exit 0; 49 minutes with five builds at once on the machine):
+- pkgdiff against main's package: 9923 entries in both, 4 differ, all this photograph's patches (AJDP3TH, AJDP3TO,
+  AJDP3NH, AJDP3NO; about 3000 pixels of each print, about 100 of each overlay: the pole). textures.txt and MAP23's
+  wad are the same, so MAP23's walks were not run again.
+- `MAP=MAP23` MODE=11 on GLES, main's package and this one: the views done, exit 0, no script error; the photograph
+  THEN and NOW from the test's close spot (132 east of the wall) and narrowed in (fov 50, looking up; NOW also at gamma
+  1.5): the keepers read as two men of one photograph with the animal, the pole runs through both hands to the noose.
+  NOW they are faded with the print and the longest crack still runs over them at the chest. His own spot (nearer, at a
+  slant) was not posed.
+- Cost: the whole photograph, THEN and NOW with both people, took 58 s by itself under PyPy on the loaded machine.
