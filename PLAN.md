@@ -70894,3 +70894,12 @@ later step it needed: the museum, the mancubus and key 4, the dome and key 3, th
 **Traps.** `level.total_secrets` and the hatch's `turn` are set in PostBeginPlay: not yet there in the first WorldTick. In ZScript a
 member of a returned vector (`GetScaledOffset(t).y`) does not compile: into a variable first. In MODE 20 the prize is not to be taken
 (`bSpecial` off) but in its own checks, or the rounds out of B and down by the gap take it and his health is no longer 100.
+
+**The last round on the packed package (2026-12-22).** Main had not moved (6b66ba81); `wt.sh pack` at 213e9d1. All smoke with
+`+vid_preferbackend 2`, checks/failed, no script error in any log: MAP22 MODE 1 112/0, 18 351/0, 19 3/0, 20 607/0, 21 2/0 and 22 2/0
+(19, 21 and 22: 22, 44 and 15 pictures); MAP26 14 366/0, 1 90/0; MAP02 1 (out by the exit), 2, 3; MAP10 1, 2, 3 to their end; MAP30 1 34/0,
+5 64/0. `mapcheck.py` map_dayreturn, map_hinges2, map_hinges10, map_asyouwere 32, 7, 16, 12 problems, as before. `portalcheck.py` MAP22 main's
+list but for the numbers of sectors and lines. `pkgdiff.py` against main's package: of the maps MAP22.wad alone (MAP02, MAP10 and MAP30 the same
+bytes); the new AJ2Y.N, AJ2N, AJ2G pictures; MAP22's baked AJSM pictures and three of AJSV (105's plate seen from 106); mapinfo.txt, map22.zs, onside.zs,
+onsidelobby.zs, onsidelobbytest.zs, side22test.zs; the classic package identical.
+MODE 21 has its five pictures with the hatch shut first (`v0`): the lab's pictures are 5 later in the row than their old numbers.
