@@ -71346,8 +71346,10 @@ The found doorway (G in the model) stops a door wider than 64 in hand, and says 
 **The clue for where it is does not work as designed.** Solid rock at full height (e.g. MAP24's wall near (-2455, 190))
 hides the whole platform from AFTER's gatehouse, from corridor 50 and from the ledges' first step: no point of those sees
 any point of the platform. The light is first in sight from the south ledge at MAP24's (-2788, -516), about half way
-along. Built as it is; what leads him onto the ledges AFTER is open (a second blue lamp in sight of the gatehouse is one
-way).
+along. **So a second blue lamp**, the same fixture, AFTER only, hangs in the gatehouse just north of the passage's mouth, 96 up
+(map_vacant.gatehouse): in sight from his whole walk between the gate's old leaves (MODE 35, 27 points), it says that BLUE's light
+belongs to the way over the ledges. No lamp on the ledges: they are beams 8 wide, and nothing of them is in sight from that walk;
+the 1860 without a light to where the rack's shows are accepted, he walked them on the eve.
 
 **The model** (tools/puzzle27v2.py reading 24, variant OUTBLUE; its listing design/map27-spread/secretway_OUTANY.txt):
 ok=1 with kills and without; way out 8 moves, 2 journeys; the secret way 16 moves and the lever, 4 journeys; nothing

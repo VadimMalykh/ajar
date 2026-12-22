@@ -4,7 +4,8 @@
 //       empty hands it is taken as any leaning door; with BLUE in hand and the rack empty it is put back; any other door
 //       in hand: refused (RACK_SAYS), whether BLUE stands there or not.
 //   BLUE hangs in the brass frame of the secret night room and in no other (OWN_SAYS: AjarHinge.Refuses).
-//   AjarOwnLamp   the blue lamp: on the rack's head, and over that brass frame (args[0] 1: on an arm from the wall behind it).
+//   AjarOwnLamp   the blue lamp: on the rack's head, and over that brass frame, and by the passage's mouth in
+//       the gatehouse AFTER (these two args[0] 1: on an arm from the wall behind it).
 //       Its glow is drawn larger the farther it is, so that it is seen as a light from across The Chasm.
 class AjarOwnRack : Actor
 {

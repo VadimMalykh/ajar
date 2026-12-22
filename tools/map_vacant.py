@@ -265,6 +265,10 @@ RACK_AT = (-2934.5, 504.5, 315)
 RACK_T, RACK_LAMP_T = 20910, 20911
 RACK_HEAD = 112
 SR_LAMP_Z = 120
+# and once more in the gatehouse AFTER, on its west wall just north of the passage's mouth (line of 64, MAP24's x -904, y -704
+# to -640; the mouth y -832 to -704), MOUTH_LAMP_Z over the floor: the clue that BLUE's light belongs to the way over the
+# ledges, in sight from his walk between the gate's old leaves (x -860, y -960 to -1216). Not on the ledges: beams 8 wide.
+MOUTH_LAMP_Z = 96
 # while AFTER is still the eve's things stand there too in the rooms he walks from door 166 to the ten-year door and in
 # those seen from that way (tools/eve27.py's rows; map27.zs KeepThings; PLAN.md, the full version, part 2, point 5): the
 # octagon, the round hall, the corridor 123 and room 134 with their wing; in sight (map27test.zs SeenFromTheWay) the canteen,
@@ -981,7 +985,7 @@ def gatehouse(m, t):
     place with it, map27.zs): the passage from 178 (the seam at line 146) east into the room; in the room's west wall the
     three leaves' far sides (blockmonsters: The Chasm's tenants do not leave by them; shots and sight cross), left to
     right from the north; on its floor the dais, its base the far wall over the gate's width, its apex toward the gate;
-    a tall red torch at each end of the dais. Big enough for the tenant (256 wide) to stand and turn: 512 by 704."""
+    a tall red torch at each end of the dais; AFTER the blue lamp by the passage's mouth (MOUTH_LAMP_Z). Big enough for the tenant (256 wide) to stand and turn: 512 by 704."""
     x1, y1, x2, y2 = GATEHOUSE
     music = C.MUSIC.get(CHASM, "")
     base_n, base_s, apex = (x2, GATE_TOP), (x2, GATE_TOP - 384), (DAIS_APEX, GATE_TOP - 192)
@@ -1002,6 +1006,8 @@ def gatehouse(m, t):
             m.line(c.P((bx, top)), c.P((bx, top - 128)), blockmonsters=True)
         for y in (GATE_TOP - 384 + 24, GATE_TOP - 24):
             c.thing(x2 - 24, y, TORCH)
+        if c.then:
+            c.thing(x1 + 0.5, (GATE_PASSAGE[3] + y2) / 2, RACK_LAMP_T, angle=0, height=MOUTH_LAMP_Z, args=(1,))
 
 
 def pocket(m, t, secret):

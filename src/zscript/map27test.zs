@@ -2452,10 +2452,43 @@ class Map27Test : HingeTest
 	}
 	// === MODE=35: BLUE's rack (rack27.zs): The Chasm's ledges AFTER on foot, back with a door 64 wide in hand; what the rack and
 	// BLUE's frame refuse; the found door's doorway and a wide door =====================================================
+	// the blue lamp by the passage's mouth in the gatehouse AFTER (map_vacant.gatehouse): its glass in clear sight from
+	// every point of his walk between the far sides of the gate's old leaves; it takes nothing of the mouth (y -832..-704)
+	void LampByTheMouth(Actor mo)
+	{
+		let li = ThinkerIterator.Create("AjarOwnLamp");
+		AjarOwnLamp a, m;
+		int inGate = 0, eve = 0;
+		while (a = AjarOwnLamp(li.Next()))
+		{
+			if (TimeOf(a) == AjarHinge.EVE) eve++;
+			if (AjarHinge.InGatehouse(a.pos.xy, AjarHinge.AFTER)) { inGate++; m = a; }
+		}
+		Check("oneLampInTheGatehouseAfterOnly", inGate == 1 && eve == 0, String.Format("in the gatehouse AFTER %d, on the eve %d", inGate, eve));
+		if (!m) return;
+		int seen = 0, all = 0;
+		string off = "";
+		Vector3 g = m.GlassAt();
+		for (int x = -880; x <= -840; x += 20)
+			for (int y = -960; y >= -1216; y -= 32)
+			{
+				Vector2 p = K(x, y, 1);
+				all++;
+				mo.SetOrigin((p, FloorAt(p)), false);
+				Vector3 d = g - (p, mo.pos.z + 41);
+				FLineTraceData ld;
+				bool hit = mo.LineTrace(VectorAngle(d.x, d.y), d.Length() - 8, -VectorAngle(d.xy.Length(), d.z), TRF_THRUACTORS, 41, 0, 0, ld);
+				if (!hit) seen++; else off = off .. String.Format("(%d,%d) ", x, y);
+			}
+		Check("lampSeenFromTheWalkBetweenTheOldLeaves", seen == all, String.Format("from %d of %d points; hidden from %s", seen, all, off == "" ? "none" : off));
+		Vector2 q = g.xy - K(0, 0, 1);
+		Check("lampClearOfTheMouth", !m.bSolid && q.y - 7 >= -704, String.Format("its glass at (%.0f,%.0f), the mouth ends at y -704", q.x, q.y));
+	}
 	void Rack27(Actor mo)
 	{
 		let rk = AjarOwnRack.Get();
 		if (Seg(5)) { }
+		if (At()) LampByTheMouth(mo);
 		if (At()) { blue = SrDoor(); PoseK(mo, 1, -860, GateFrontY(8), 90); }
 		GoK("afterLedgesOut", GateToCorridor(8) .. ";" .. Ledge(), 1, 1100, -2944, 448);
 		if (At()) { h.said = ""; PoseFront(mo, blue, 48); PressUse(mo); }
@@ -2525,8 +2558,8 @@ class Map27Test : HingeTest
 		V(mo, 0, K(-2890, 440, 1), 122, "AFTER: BLUE on its rack, close");
 		V(mo, 1, K(-2920, 400, 1), 100, "AFTER: BLUE on its rack, from the platform's south");
 		V(mo, 2, K(-2990, 452, 1), 20, "AFTER: the rack from the way in");
-		V(mo, 3, K(-2890, 440, 1), 122, "AFTER: BLUE on its rack, close, again");
-		V(mo, 4, K(-860, -768, 1), 180, "AFTER: from the gatehouse to its passage");
+		V(mo, 3, K(-860, -960, 1), 98, "AFTER: the lamp by the passage's mouth, from before S's old leaf");
+		V(mo, 4, K(-860, -1200, 1), 95, "AFTER: the lamp by the passage's mouth, from the walk's far end");
 		V(mo, 5, K(-1000, -768, 1), VectorAngle(-2934 + 1000, 504 + 768), "AFTER: from the passage toward the rack");
 		V(mo, 6, K(-1110, -772, 1), VectorAngle(-2934 + 1110, 504 + 772), "AFTER: corridor 50, toward the rack");
 		V(mo, 7, K(-1200, -772, 1), VectorAngle(-2934 + 1200, 504 + 772), "AFTER: the ledges' first step, toward the rack");
