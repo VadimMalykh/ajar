@@ -99,7 +99,10 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
    - Creatures there walked through the open hatch, back into the day of the trial. Nobody went forward;
      things came back. Nobody could well go: the hatch is kennel height, a man would have to crawl in
      where the animals come out, and from the first day (Rosie) a cage stands at its mouth. What came
-     through came no bigger than the hatch (the intake board's "TINY RIG 2 CAME SMALL" fits that). That is
+     through came no bigger than the hatch: pink demons (Rosie, Brutus), a knight (Duke), and on day 212
+     the big one, small: Tiny, the big run's cyberdemon ("DAY 212 TINY RIG 2 CAME SMALL" on the intake
+     board). It grew up in the house; nothing in the level says so but that line and its name. Door No. 1
+     had no part in it: rig 2's leaf is its own, fixed in the machine. That is
      what Machine 7 is for: the door a man walks through (point 7). The keepers caught them, and the animal house (MAP23) was built for them: three years
      old by THEN.
    - So the effect (the animals) comes three years before its cause (the 15th), the same shape as the green
@@ -114,7 +117,7 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
      run and the intake board says "BY THE STONE".) Within a year of the trial the clock department built
      the house machines of its own, after rig 2: rigs 3, 4 and 5, one at the far end of each stocked run
      (3 the kennels' run, the pink demons'; 4 the stalls' run, the knights'; 5 the big run). A stock rig is
-     a bench machine with a leaf of door No. 1's make fixed in it: a hatch, not a door to carry, as rig 2's. It turns
+     a bench machine with a leaf of door No. 1's make fixed in it: fixed as rig 2's, not a door to carry, but cut to its run's animal: rigs 3 and 4 a tall hatch, rig 5 a mouth wider and higher than a man's door (the big one comes through it full grown). It turns
      its leaf forward, as every machine does, "REACH: TEN YEARS ON" (not "AS SET": no machine is set, "How
      a time door reaches"), and opens from the run onto the same run ten years on.
      Whenever a run has no animal left alive, another of its kind comes through. So the house is never
@@ -124,7 +127,8 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
        then, and what stands in a run is what was left in it, since nobody enters a run to take an animal
        out. So the house is stocked from itself: the animal that comes through was kept here. It has no
        first time, as the found doors have none (point 8).
-     - Why nobody went through (decided only): the far side of a stock rig is a run with an animal in it.
+     - Why nobody went through (decided only): the far side of a stock rig is a run with an animal in it;
+       a man could walk into rig 5's mouth, and would stand in the big one's run.
        The Institute has never stood "after". Machine 7 is to be the door a man walks through, in a hall
        and not in a run (point 7).
      - NOW the three rigs stand dead in the ruin, where they stood. What the keepers saw through an open
@@ -156,8 +160,8 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
      leaf's own reach); until then how far the trials reached was not said.
 7. **The machine, Machine 7, was built for the other direction: a door to after.** In it a clocked door
    reaches twice as far. **Experiment 1 was planned with door No. 1: twenty years on.** It was announced
-   before the Institute had any other clocked door a man can carry or walk through (the stock rigs' leaves
-   are hatches fixed in their machines, point 6). It was to be the full-size door: to go and see where
+   before the Institute had any other clocked door a man can carry, or walk through to anywhere but an
+   animal's run (the stock rigs' leaves are fixed in their machines, at the ends of the runs, point 6). It was to be the full-size door: to go and see where
    the animals come from. (Told: the run card at the machine, "MACHINE 7 /
    EXPERIMENT 1 / DOOR No. 1, TEN-YEAR / REACH IN THE MACHINE / TWENTY YEARS ON", and the notices "EXPERIMENT
    1 TOMORROW / TODAY". Decided 2026-12-20; until then the plan of the experiment was said nowhere.)
@@ -241,7 +245,7 @@ stands in the levels and what is owed.
 
 ## The keepers: the part of the Institute that stays
 
-Decided 2026-12-22 (Claude on Fable, on Vadim's "go with story"; **he has not read it yet**), on top of what
+Decided 2026-12-22 (Claude on Fable, on Vadim's "go with story"; read by him the same day: "all looks good"), on top of what
 was agreed with him on 2026-12-21 ("The gate", point 2). Vadim calls them the "Doom world" department; the
 levels never do, since THEN the Institute does not know what its animals are.
 
@@ -400,8 +404,24 @@ one BEFORE and leaves the other in the depot) is shown and stays.
   part of the Institute that stayed to study the site ("The gate", point 2). Nothing in the level says so yet. To say it:
   the keepers' specimen room in MAP23 THEN and its kept door NOW (`PLAN.md`, "Owed", MAP23).
 - Why RED is not rusted in MAP30: by assertion (Vadim's choice, option C).
-- Whether the town NOW is the night of levels 2 to 10: not said.
-- Built: a pocket of lines before the machine's leaf AFTER stops Doom's own from walking THEN in MAP25.
+- **The town NOW of MAP30 is the night of MAP08**: shown, never told. At a barred gate in the High Street he
+  sees a marine standing at MAP08's start, the two look at each other, and the marine goes in at the store's
+  door; MAP08's start shows the other side of the same moment (shots in the street, a marine at the arcade's
+  gate who looks in and walks off). Built 2026-12-20 (`src/zscript/otherone.zs`; `PLAN.md`, "The other one in
+  the town was you"). It is the second earlier self of MAP30, before the one of the capsule (point 13), and
+  easy to miss: he is seen only from a narrow band before the gate. MAP22's town NOW is that same night
+  (`PLAN.md`). That levels 2 to 10 are all one night is taken for granted (they are night levels) and said
+  nowhere.
+- **MAP25 does not show the leak as it happens**, only its result. In the story what lives AFTER comes back
+  through the machine's door on the 15th (point 9). In the level THEN has no monster at all, before or after
+  he hangs the door: the leak is the building NOW, Doom's from the first tic. And a guard for play keeps it
+  so: monsters in Ajar follow the player through a hung door, so three lines AFTER, before the machine's
+  leaf, stop them (their shots and their sight too; not him) from following him THEN while he plays
+  (`tools/map_opendoor_machine.py`, `POCKET`). The pocket is no thing of the world, and the level gives no
+  reason for it. The reading that fits both (Claude's, 2026-12-22): they come through once he has left the
+  hall. The pocket's rule, "Nothing of Doom's goes THEN: THEN stays at peace" (2026-12-02), was Claude's
+  particular, not Vadim's word. Vadim, 2026-12-22: "Why on actual experiment they cannot do that?" So the pocket
+  is to go, and what chases him AFTER is to follow him THEN: **to build**, `PLAN.md`, "Owed", MAP25.
 - The first history's three regulator clocks are owed (`PLAN.md`, "Owed").
 
 - **To be settled (in `PLAN.md`, "Owed", since 2026-12-20; nothing decided, but where a line says so):**
@@ -413,7 +433,7 @@ one BEFORE and leaves the other in the depot) is shown and stays.
   - **The forty-year door and the people of THEN** (Vadim, 2026-12-20: "it was there all 40 years ... So it
     means everyone in institute could use it from their own time to get 40 years before THEN, right? Or maybe
     nobody can do that because of the monsters?"). What the decided rules and the levels as built already
-    give; Claude's reading, not yet his word:
+    give (Claude's reading; Vadim read it on 2026-12-22 with the rest of this file, "all looks good"):
     - A hung time door is in two frames at once, forty years apart, and not in the years between ("Now and
       then, the frame is empty."). So it never hung in the machine for forty years: what hangs in the machine
       NOW in MAP21 is the door that hangs there on the 14th.

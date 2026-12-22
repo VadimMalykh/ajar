@@ -672,9 +672,37 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   cannot walk to the hatch until he opens the door from inside (within reach; MODE=2 checks it). Straight through,
   or BLUE taken from in front of the door, never meets it. The mend offered: a brass door that stays open once
   opened. Not built.
+- **MODE 12 fails now and then, on main too** (found 2026-12-22 by task `map24-pit-far-side`): after the load,
+  `loadedBackNow` or `loadedThenAgain` (the walk through the clocked door) failed in 8 of 11 runs on the task's
+  packages (the last round's two among them: he had not moved from x 60 when it was checked) and in 3 of 6 on
+  main's: too few to tell the rates apart; its other checks pass every time. Cause not found. Plan: a reader, then a
+  worker: is it the test's walk or the door after a load. "MAP24: Vadim's note of 2026-12-22", at the end.
+- **Far side 222 (40 years back, the sealed store): 32 of blue trim over the door up to the ceiling**, the same
+  missing `upper=` as 242 had (2026-12-22). Seen only in the second history, where the Institute's blue is right,
+  so the face stays; the strip over it becomes the store's own wall with the next task in MAP24.
 
 ### MAP25 "Open Door Policy"
 
+- **The pocket before the machine's leaf goes: the leak seen in play. To build, nothing built.** Vadim, 2026-12-22,
+  re-reading the story: "so why we need this? We know that leak happened that way (mosters followed thourh that door
+  im machine) Why on actual experiment they cannot do that?" And when the session started the task: "No, just add to
+  plan, no builds here" (the task `map25-pocket-out` was dropped the same hour, nothing built).
+  As built: three lines AFTER before frame 210, the far end of the machine's frame (`tools/map_opendoor_machine.py`,
+  `POCKET`: blockmonsters, blockhitscan, blockprojectiles, blocksight; the player walks through), so that nothing
+  of AFTER follows him THEN. The reason was Claude's particular of 2026-12-02 ("Nothing of Doom's goes THEN: THEN
+  stays at peace"), never his word; no play problem is on record; and it is against the story, where what lives
+  AFTER comes back through that very door on the 15th (`STORY.md`, point 9).
+  Plan: the lines out, so that the game's own rule (monsters are led through a hung door after the player,
+  `src/zscript/enemies.zs`) works at the machine's leaf; the test `caNothingThenAfterTheChase`
+  (`src/zscript/half25.zs`) turned round (the demon that chased him AFTER stands in the hall THEN); a look at what
+  else relied on THEN's peace (`tools/puzzle25.py`, MAP25's tests and smoke cfgs, a fire door the puzzle needs shut
+  with a monster in its way, a monster THEN that he cannot kill with what he has there): if the puzzle can be
+  broken by it, that comes back to him before anything is built. Not looked at yet: whether MAP21's or MAP28's
+  hall shares these lines (MAP34 has a pocket of its own, from which this one was copied).
+  Open with it, his to say: THEN has no monster placed and the arrival AFTER is quiet (no monster in the machine
+  hall, the post, the corridor, the passage, the night room), so with the pocket gone the leak is seen only by a
+  player who retreats THEN with something after him. Whether the level also shows them come through by itself (a
+  scene when he first comes back THEN, or at its end) is not decided.
 - **Played by him 2026-12-18** (Vadim: "24, 25, 32 - played", to the list of the versions that waited for his play; no
   note with it: taken as all right until he says, Claude's reading). The "not played" and "not seen" lines below
   are from before that.
@@ -862,6 +890,36 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
+- **D: the doors have too little work past the start** (Vadim, 2026-12-22, from play: "Monsters besides red door
+  and daemon in yellow door. Was the idea to get them infight somehow? I tried several strategies trying to do that,
+  and sometimes it worked, more ofthen it didn't. So as a result I'm trying to kill cyber deamon myself, and then kill
+  all stuff in red foor myself, later when I have more amo. It's not a request for any change"; and: "still would be
+  good to have our doors used more in the game. Basically besides the start (where we already use 3 doors - green,
+  red and yellow) in other places use is minimal. And they all in fixed places. So I use pair to get inside key area
+  and get all 3 keys (why that?) Also might we add more places when we use pair, or normal doors somewhere in the
+  map to create new puzzle or modify the one that the map already has?"). What a reader found (2026-12-22, in the
+  code, nothing run):
+  - **The fight by doors was the level's main idea and works seldom, for four reasons in the code.** (a) the key
+    gates' leash (`enemies.zs`, about 1069..1080): a door in W, NW or SE shuts after 150 tics and no monster is led
+    through it; (b) a monster making for a door is muted and never fires through it (about 1262..1277), so "rockets
+    come through" of the first version's text was never built; (c) a monster is led to another only when that one is
+    already its target (about 1134..1141): somebody must be hit first, and MODE 4 sets off the first rocket itself;
+    (d) a monster never woken notices through a door only what is in front within 64, or after a shot it heard
+    (about 1051..1054). The designed way was YELLOW hung in The Crusher's frames 102 or 103, facing the pen; for
+    the horde alone, the crusher. Not asked to be changed; if it is taken up, these four are where.
+  - **Of 18 places that take a door, five hangings are needed** (RED, YELLOW, the leaf, BLUE twice at most); 101,
+    102, 103, 107, 108 and the arena's three are for fights that seldom come about. From the SE gate to the arena
+    (the pit, the Circle, The Citadel: 62 and 174 of id's on skill 3) no carried door is needed and The Citadel has
+    no frame at all; its towers lost their purpose when the skulls went behind the bars.
+  - **The skulls are an optional walk back** (the bars, for a BLUE left behind); taken with BLUE in hand they do
+    nothing, which is what he asked ("why that?").
+  **In work, rough, not for merge before his play: task `map26-pair-loose`** (worktree `.wt/ajar/map26-pair-loose`):
+  the Pair's two leaves both loose, one at the arena's stair as now, one on a tower of The Citadel; the night room
+  whole (no pane, no rusted leaf, no skulls; the bars shut for good): he walks in through BLUE from the start, sees
+  the brass frame, and BLUE is brought in after him with the Pair (a leaf carried in through BLUE, the other hung
+  outside, BLUE taken down and carried through). It is the fourth version's put-aside (a), whose stuck state went
+  with point 6. Proposed to him beside it and not begun: the fight by doors made to work (the four above) with
+  frames and held-back ammunition in the Circle and The Citadel.
 - **Since the swap it follows MAP27** (2026-12-22, "The play order: MAP25, MAP27, MAP26, MAP28", at the end):
   `PLAN.md`'s "No wide door before MAP27" and any start words that assume MAP25 just behind him are to be looked at;
   MAP34 returns here.
@@ -70228,8 +70286,10 @@ checks, 0 failed; MODE 5 64, 0; MAP22 MODE 20 562, 0. Merged after it. **Not pla
 **Vadim, 2026-12-22**, asked what the plans hold for MAP23 ("Institute "Doom world" department") and whether the
 story describes it well. Answered: the cause is told well (rig 2, `STORY.md` point 6), the people are not (no
 name, nothing of the forty years between, nothing of what they learned, the stones a known hole). His word: "Yes,
-go with story, then with map23 changes." The story was then decided by Claude on Fable and **he has not read it
-yet**: `STORY.md`, point 6 (the stock rigs) and "The keepers: the part of the Institute that stays".
+go with story, then with map23 changes." The story was then decided by Claude on Fable: `STORY.md`, point 6 (the
+stock rigs) and "The keepers: the part of the Institute that stays". He read all of `STORY.md` the same day:
+"Remaining I read and all looks good", with four questions (`story-read`: answered, and the lines they were about
+reworded).
 
 **The story in short.** The keepers are a section of the clock department, SPECIMENS. After rig 2's trial the
 department built them three stock rigs, 3 to 5, one in each stocked run: a bench machine with a hatch of door
@@ -70520,6 +70580,94 @@ and ZScript differ; the classic package 459 of 459 identical to the labs worker'
 351, 0; MODE 20 618, 0 (with the door carried through both frames, moved from SIDE3); MAP26 MODE 1 90, 0; no script
 error in any log. (A smoke run needs `TIMEOUT=` for the long modes: the script's default of 170 s cut four of the six
 at first.) Merged after it. **Not played by Vadim.**
+
+## MAP24: Vadim's note of 2026-12-22: the trial pit's far side is a boarded-up doorway of raw timber (task `map24-pit-far-side`; a worker on Opus for Claude on Fable)
+
+His words: "Map24 - but how this got there before institute started studying doors (I haven't touched green door yet)"
+(his picture: BEFORE, at the trial pit's railing: a blue slab several storeys high out of the pit, a blue door at its
+foot).
+
+**What it was.** BLUE's far side BEFORE (line 242, the pit's west wall) wore BLUE's trim and its shut blue face from the
+first tic, while the frames BEFORE had been raw timber since 2026-12-20 (task story-frames, which left it out). The pit
+is 416 high (-160..256), the doorway 96, and a two-sided line with no upper of its own shows the other side's trim: 320
+of blue over the doorway. The same strip stood on the other side too, over the back of the far side's stub, in the face
+yard A has west of the pit (256 high, seen from the ground).
+
+**Built.**
+- tools/ajarmap.py: `RAW_BOARDS`, `RAW_FAR` (raw timber trim, the boards); `recess(blank=)` holds for a far side too:
+  its face while its door is not hung, written on the portal line's sides as `user_shut`.
+- src/zscript/rawframe.zs `AjarRawFrame.Blank` (called by `AjarHandler.Link`): a side's `user_shut` is its shut face
+  whatever door it is of. `user_blank` by itself would not do it: it stands in only for AJFRAME, and must (a coloured
+  door shut in a raw frame shows its own face).
+- tools/gfx_rawframe.py `boards_face`: AJRAWBD, 64 by 96: the raw frame's planed stop, seven rough boards across, nailed
+  at both ends, the dark in the gaps.
+- tools/map_lefthanging.py: 242 is built with `RAW_FAR`. Both walls over it are then the pit's shoring with the wall
+  over it, and yard A's own wall, by look24's hook as over the piers' mouths, in line with the walls beside them.
+- The puzzle, every link, 202, 222 and 243 are as they were: with BLUE hung BEFORE 242 opens, taken down it is boards.
+- map24.zs MODE=11 (tools/smoke_MAP24_11.cfg, 21 views): 242 boards, open with BLUE in 146, boards again; 202, 222, 203,
+  223, 243 with their doors' faces; six views of the pit.
+
+**Checks** (2026-12-22; ./build.sh rc 0; after it only MODE=11's yard view was added, its map24.zs put into the built
+package for the runs):
+- puzzle24 solvable in 13 door actions (165172 states, 0 stuck, as before), doorfacecheck 0, mapcheck 0 problems (286
+  sectors, 248 things), portalcheck MAP24 the same 23 lines as main's.
+- pkgdiff against main's: maps/MAP24.wad (the recess's and stub's two sectors and their lines), AJRAWBD (new),
+  AJ42SDB1 and AJ42SDB2 (the same two pictures, their names exchanged), AJ42SBB0 (64 rows longer at its foot, the rest
+  the same), zscript/map24.zs, zscript/rawframe.zs. No other map; the classic package identical.
+- MAP24 MODE 1 77 checks, 2 154, 6 96, 8 20, 9 1, 10 3, 11 10 (GL and GLES), 40 14: 0 failed; 3 84 views, 5 83 views,
+  7 views.
+- **MODE 12 fails now and then, on main too**: after the load `loadedBackNow` or `loadedThenAgain` (he has not got
+  through the clocked door within 24 tics; at times he has not moved at all). Seven runs here, six with a failure; six
+  runs of main's package, three with one. Why is not found (a monster in his way, or the keys, on a loaded machine);
+  the checks of the company itself passed in every run. The runs are too few to say that the two rates are the same.
+- Looked at, before and after, from the south rail, the east rail, the pit's floor, yard A west of the pit, 242 shut
+  and open: no blue but the leaf of BLUE itself through the open doorway; the walls run on over the doorway in line.
+
+**Left as it is.** 222 (THEN, the sealed store) has BLUE's door face and 32 of blue over it up to the ceiling. In the
+first history as the level starts it cannot be seen: only BLUE leads into the store, and BLUE is behind the brass door,
+which is there only in the second. With BLUE got, GREEN taken out of 141 again (the first history) and BLUE hung THEN
+he can stand in the store and see its blue surround (read from the code and the graph, not played). AJAR_LOOK24=0 (the
+plain level) has raw timber over 242, as it has over the piers' mouths.
+
+## MAP23: Vadim's note of 2026-12-22: the staff in Rosie's photograph (task `map23-keepers-photo`; a worker on Opus for Claude on Fable)
+
+His words: "Map23 - could we get more realistic institute staff pictures?" (his picture: the photograph "ROSIE. THE FIRST
+THROUGH RIG 2" on the yard's west wall NOW, close; the two keepers were a disc, a rectangle and two sticks each beside
+Doom's own shaded demon.)
+
+**What is drawn.** The two keepers of the clock department's SPECIMENS section at rig 2's first run, about 60 pixels
+tall as before (the scene's vanishing point is at eye height, so 63 and 61 pixels where they stand):
+- the one with the catch pole: young, lean, dark hair; braced back on his left foot in the print, both hands on the
+  pole, its butt past his rear hand, the coat drawn over the stride;
+- the other a step behind: older, heavy, bald on top with a ring of hair, glasses, a moustache; he writes on a clipboard
+  (its back to us, a sheet turned over its head) and looks at the animal.
+White coats with collar, lapels, shirt and tie, buttons, pockets, cuffs, folds, open under the last button; dark trousers
+and shoes; each with his shadow on the floor. The rig, the animal, the frame, the caption, NOW's cracks and foxing are
+as they were.
+
+**How** (`tools/gfx_dogs3.py`, beside `_lum_scene`). A person is a body of rounded parts, not flat shapes: a dict
+(`KEEPER_POLE`, `KEEPER_BOARD`) gives where body and face are turned, the coat as rows of ellipses from collar to hem,
+the limbs as joints with radii, hands, feet, and a pole or a board. `_person_body` makes of it the distance to the
+surface and the painted tone (face, lapels, buttons); `_person_pixels(name, hp, camx, horizon, wall)` looks at it from
+the camera's eye height, lights it (`PERSON_LIGHT`, the flash from the left; `PERSON_GLARE`, the frame's glare from the
+right; its own shadows, the hollows darker) and brings it down to the print's pixels, nine samples a pixel: a list of
+(x, y, luminance, cover) from the feet's spot. No sprite of Doom is in it. `_lum_scene` puts those into the scene's
+luminance, so the print's contrast, grain and fading go over them as over the wall. `_person_at` gives the pole's end
+past his front hand, from where `photo_parts` draws it on over the animal. The pixels are kept for the run
+(`lru_cache`): THEN and NOW are one drawing, made once.
+**For the other pictures with staff** (owed): a new dict for each person, `_person_pixels` with his height in pixels,
+and a tone to colour of the picture's own; under about 45 pixels a face is only shade.
+
+**Checks** (a build of this code into the task's scratch, exit 0; 49 minutes with five builds at once on the machine):
+- pkgdiff against main's package: 9923 entries in both, 4 differ, all this photograph's patches (AJDP3TH, AJDP3TO,
+  AJDP3NH, AJDP3NO; about 3000 pixels of each print, about 100 of each overlay: the pole). textures.txt and MAP23's
+  wad are the same, so MAP23's walks were not run again.
+- `MAP=MAP23` MODE=11 on GLES, main's package and this one: the views done, exit 0, no script error; the photograph
+  THEN and NOW from the test's close spot (132 east of the wall) and narrowed in (fov 50, looking up; NOW also at gamma
+  1.5): the keepers read as two men of one photograph with the animal, the pole runs through both hands to the noose.
+  NOW they are faded with the print and the longest crack still runs over them at the chest. His own spot (nearer, at a
+  slant) was not posed.
+- Cost: the whole photograph, THEN and NOW with both people, took 58 s by itself under PyPy on the loaded machine.
 
 ## MAP26: the turned hall on another wall; the zombies back (task entry26-wall, 2026-12-22; a worker on Opus for Claude on Fable)
 
