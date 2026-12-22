@@ -594,16 +594,12 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP23 "Sleeping Dogs"
 
-- **The stones go; a thing built after rig 2 brings the animals** (Vadim, 2026-12-20; to design, nothing
-  built): "maybe we could figure out the way to get rid of that stones, and use something built after that
-  rig2, that can get more anymals from the future?" Today each run is stocked by a pad of Doom's stone at its
-  end (`AjarStockGate`, `src/zscript/map23.zs:5-11`), which nobody in the story put there; the intake board of
-  2026-12-20 calls it "BY THE STONE". Wanted: the Institute's own device, made after the bench machine (a
-  later rig, or a small fixed door to after in each run), through which a new animal of the run's kind
-  comes when the run is empty. The puzzle's rule stays (no animal can be lost for good); what changes is
-  the thing at the end of the run, its look and its name, the intake board's last lines ("BY THE STONE",
-  "SINCE: BY THE STONES."), and `STORY.md`, point 6. To settle first: what the device is called and how it
-  sits with rig 2 standing set 36 hours back on the 13th to the 15th. **A**: a thing in the level with no cause.
+- **The stones go; the stock rigs bring the animals** (Vadim, 2026-12-20: "maybe we could figure out the way to
+  get rid of that stones, and use something built after that rig2, that can get more anymals from the future?").
+  **Decided 2026-12-22, being built in task `map23-rigs`**: rigs 3, 4 and 5 of the clock department, one at the
+  end of each stocked run, in place of the three pads of Doom's stone; the intake board's two lines; NOW the
+  rigs dead where they stood. The design and Vadim's words: "MAP23: the keepers' story and the stock rigs", at
+  the end; the story: `STORY.md`, point 6. **A**: a thing in the level with no cause.
 - **The keepers' specimen room: MAP27's study in MAP23** (Vadim, 2026-12-21: "in map23 we probably see part of
   the same department, who were studying Doom animals ... So what if we add to map23 some part of map27 that had
   Doom things lab and maybe something else?"; agreed the same day: "Yes, let's add this, not builds for map23 in
@@ -616,6 +612,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   - NOW: that room's door shut and kept, light under it, the plate "SEALED / BY ORDER / NO ENTRY" that hangs in
     MAP27; the one kept thing in the ruin, not entered.
   - The level's puzzle is not touched (played by him 2026-12-10: "map23 is good").
+  - **Waits for task `map27-gate`** (2026-12-22, agreed between the two sessions): that task moves the finds out
+    of the study to the cloakroom's pods and gives the study to Doom on the eve, and changes the code the room
+    is cut from. The room is built after its merge; its notes: "MAP23: the keepers' story and the stock rigs",
+    at the end. Point 3 (MAP27's side) waits with it.
   **B**: seen early, explained later; and the story's "one part stays" is shown nowhere yet.
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
   file): the hall doubled, the north passage, the lecture room, the surgery, the bone room, the gallery, the stalls'
@@ -70165,3 +70165,59 @@ the packed one: 9915 of 9918 identical, MAP02, MAP10 and MAP30's wads differ, 5 
 AJ30QA, AJ30QVF, AJ30QVW), the classic package 839 of 839 identical. On the packed package, `+vid_preferbackend
 2`: MAP02 MODE 1 and 2 to their end, nothing failed; MAP10 MODE 3 to its end, nothing failed; MAP30 MODE 1 34
 checks, 0 failed; MODE 5 64, 0; MAP22 MODE 20 562, 0. Merged after it. **Not played by Vadim.**
+
+## MAP23: the keepers' story and the stock rigs (decided 2026-12-22; the rigs in task `map23-rigs`, the room waits)
+
+**Vadim, 2026-12-22**, asked what the plans hold for MAP23 ("Institute "Doom world" department") and whether the
+story describes it well. Answered: the cause is told well (rig 2, `STORY.md` point 6), the people are not (no
+name, nothing of the forty years between, nothing of what they learned, the stones a known hole). His word: "Yes,
+go with story, then with map23 changes." The story was then decided by Claude on Fable and **he has not read it
+yet**: `STORY.md`, point 6 (the stock rigs) and "The keepers: the part of the Institute that stays".
+
+**The story in short.** The keepers are a section of the clock department, SPECIMENS. After rig 2's trial the
+department built them three stock rigs, 3 to 5, one in each stocked run: a bench machine with a hatch of door
+No. 1's make fixed in it, set ten years on, opening onto the same run ten years on. What stands there is what
+was left in that run when the house was left on the 15th, so the house is stocked from itself, with no first
+time. On the 15th the counter stops (1 097), the animals stay in their runs and the specimen room is sealed by
+order; a door shut THEN keeps Doom out, so NOW it is the one whole room, with light under the door. On the eve
+the same section has the site's finds on the same numbered plinths.
+
+**The stock rigs, as to be built** (task `map23-rigs`; MAP23's own files only):
+- Three, where the pads are: rig 3 in the kennels' run (pad KPAD, the demon), rig 4 in the stalls' run (SPAD, the
+  hell knight), rig 5 in the big run (BPAD, the cyberdemon). The isolation run has none, as today.
+- A body, not a floor picture: rig 2's make (MAP28: the housing's two cheeks, the plate over the mouth, the
+  trays), standing in the run with its back to the run's end, the mouth toward the run, the throat dark. The
+  animal is put into the throat and walks out; no teleport fog and no flat of Doom's. The mouth takes its
+  animal: 64 wide for the demon and the knight, 128 wide and high enough for the big one.
+- Plates over the mouths: "THE CLOCK DEPARTMENT / RIG 3 / STOCK MACHINE / REACH AS SET: / TEN YEARS ON" (4, 5).
+- The intake board: "DAY 380 PINKY RIG 3" for "... BY THE STONE", and "SINCE: RIGS 3 TO 5." for "SINCE: BY THE
+  STONES."; NOW's kept words as today ("RIG 2", "ALWAYS ANOTHER").
+- NOW: the same three bodies where they stood, dead: rusted, the mouth shuttered, no light, the plate still
+  read. Nothing comes out NOW, as today.
+- The rule is not touched: `AjarStockGate` restocks as it does (the same wait, the same kinds, the big run's
+  "keep" tag), "There is always another." is said as today, and `tools/puzzle23.py` is not changed.
+
+**The specimen room: what is settled for whoever builds it** (after `map27-gate` is merged):
+- The place is the study's room (id's room 55) with the row of plinths in it, before the row was moved out: on
+  the eve, in `map27-gate`, the finds stand in the four pods of the round hall 96 and the study keeps only its
+  desk and the log page, inside Doom's part behind a fire door. That gives the move a trace across the maps.
+  It is the reading of both sessions (Claude's), not yet Vadim's word.
+- Where it can hang in MAP23 (it must hang on a place built at both times; the hall is NOW only). Measured
+  2026-12-22: the stalls' leg, east wall x 1536, y 288..1536 (nothing of the map east of it); the kennels'
+  passage and west leg, west wall x -1040, y 544..1216; the big run's passage, south wall y -1456, x 944..1072
+  (sealed but by frames: not there). The study is 320 by 768 with its dais and steps, the way in 128 wide in its
+  east wall near the south end.
+- How it is cut: `tools/map_parts.part` cuts a part out of the dressed eve house and sews it to an edge of the
+  host map; it needs doom2.wad, so the seven parts of the maps 11 to 20 are in the classic package only, and
+  `PARTS` has no study. `eve27.study27` is not callable for another map as it is (module positions, MAP27's
+  sector 134). To settle first: a part as those seven (classic only), or the room drawn by MAP23's own generator.
+- The numbers: MAP27's row is 1 to 8 on plinths and pallets and 9 to 11 on the table (11 the skull under the
+  bell). The animal things take the first numbers in MAP23, so MAP27's finds move up by as many (point 3 of
+  2026-12-21, MAP27's side, with the cellar as the big run): one task with the room or after it.
+- The door THEN carries the section's name ("THE CLOCK DEPARTMENT / SPECIMENS"); NOW it is shut and sealed
+  ("SEALED / BY ORDER / NO ENTRY", `n_sealed` in `tools/gfx_eve27.py`), light under it, no handle that answers.
+- The log's first pages, in the voice of MAP27's log (`src/zscript/study27.zs`, four entries of three lines):
+  not written. They are where "what three years taught them" is told, if anywhere.
+- The proof: `tools/puzzle23.py` is a hand-written graph and does not read the map; the bigger house added
+  rooms and left it alone. A wing with no frame joined to one region needs no entry.
+
