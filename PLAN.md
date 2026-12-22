@@ -766,6 +766,21 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
   in Entryway's hall, the lying frame", at the end). For his play: the hole seen from the start (it is there, but dark,
   half behind the east pillar), the green armour in the niche and in the turned hall's tray, the rim of the green
   corridor's shaft in the turned hall that holds him back, the passage down into Underhalls.
+  **Played by him on 2026-12-22**: "map26 - ok, but why can't I go into this hole (it's on the floor now)? Maybe we better
+  make some other wall as a floor to avoid that? Also could we put zombies back?", and then: "maybe we put it as a
+  secret in map26? I mean we can put on wall something good (mega, BFG??), but hide side frame, so I need to open it
+  first (and figure out that should be side frame somewhere)?" **Built rough on 2026-12-22, NOT MERGED, waits for
+  his play: worktree `.wt/ajar/entry26-wall`** (branch `entry26-wall`, code d3cdb3e1, notes 75b7b663; its own section
+  is in that branch's `PLAN.md`; `cd /data/src/doom/doomer/.wt/ajar/entry26-wall && MAP=MAP26 ./run.sh`): the
+  turned hall on the east wall (the corridor's mouth high in a side wall, no rim), a megasphere in the niche (his
+  BFG not taken: the fights are not tuned), the frame under a hatch flush in the floor beside the east pillar, opened
+  once by USE at its edge, a counted secret when he first stands in the turned hall, id's zombies back by MAP22's
+  twin rule (nobody hurts anybody across the turn). His to judge: whether the hatch is findable; the leaf has no
+  motion (should it get one); zombies are not seen through the standing frame in the turned hall; the steel joints
+  in the hole's sides jump a little on the way in. After his word: mend, merge main into it (the side labs are
+  out of main since: two conflicts in comments, `onside.zs` head: keep S8, drop S4; `onside_slope.py` `turned()`
+  docstring: either wording, keep the `looks` sentence; then drop `AjarSide.moves` and its read in
+  `entry26test.zs`), pack, check, merge.
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
   waits for their play (the whole Circle of Death's, with id's monsters and the third version's tenants, and The
