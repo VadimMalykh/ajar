@@ -29,6 +29,10 @@
 //       moves S5 and S6 work in a local frame, (x, y) -> (user_cx2 - x, user_cy2 - y), angles + 180, in which every
 //       number of SIDE2's holds (AjarSideTurn.L, LV, LA): a point, a speed and an angle are taken into it, moved, and
 //       brought back. SIDE2's own (user_yaw 0) is its own local frame.
+//   S8  MAP26's hall (tools/entry26.py; PLAN.md, "MAP26: the turned hall on another wall"): the frame's foot points to U's
+//       EAST wall, which is T's floor (user_yaw 90: U is taken into the local frame by a quarter turn, T lies in it as it
+//       is), and the hole is shut by a hatch until he opens it by hand (AjarSideHatch): a counted secret. The niche's
+//       thing is a megasphere (user_shelfkind 3). Its zombies are seen in T by onsidelobby.zs's twins.
 
 // One per lying frame: its numbers (side22.py, onside_lobby.py, entry26.py write them).
 class AjarSideTurn : Actor
@@ -45,9 +49,11 @@ class AjarSideTurn : Actor
 	double user_dpx, user_dpy;                      // the pit (what the hole's floor portal shows) lies moved by this
 	double user_shelfx, user_shelfy, user_shelfz;   // S6: the thing on the niche's sill in U (none: shelfz 0)
 	int user_shelfkind;                             // the niche's thing: 0 the lab's stimpack, 1 a soulsphere (MAP22), 2 a
-	                                                // green armour (MAP26)
-	double user_shelftx, user_shelfty, user_shelftz;// kinds 1, 2: the thing's middle in T (drawn there, lying in the tray)
+	                                                // green armour, 3 a megasphere (MAP26)
+	double user_shelftx, user_shelfty, user_shelftz;// kinds 1 to 3: the thing's middle in T (drawn there, lying in the tray)
+	double user_shelffz;                            // ... and T's floor beside the tray
 	int user_yaw;                                   // S7: 180, the local frame is the map's turned half about the vertical
+	                                                // (90: a quarter, U only; below)
 	double user_cx2, user_cy2;                      // ... through (cx2 / 2, cy2 / 2)
 	double user_vcap;                               // S5: the move caps his speed out of T's wall (local +y) at this, a
 	                                                // tic (0: none; the lobby's A: he steps out onto its ledge, onsidelobby.zs)
@@ -79,11 +85,22 @@ class AjarSideTurn : Actor
 	// T: its footprint
 	bool InT(Vector3 p) { return p.x > user_tx1 && p.x < user_tx2 && p.y > user_oy && p.y < user_ty2; }
 
-	// S7: the local frame (a point, a speed or direction, an angle; each its own inverse)
-	Vector3 L(Vector3 p) { return user_yaw ? (user_cx2 - p.x, user_cy2 - p.y, p.z) : p; }
-	Vector2 L2(Vector2 p) { return user_yaw ? (user_cx2 - p.x, user_cy2 - p.y) : p; }
-	Vector3 LV(Vector3 v) { return user_yaw ? (-v.x, -v.y, v.z) : v; }
-	double LA(double a) { return user_yaw ? Actor.Normalize180(a + 180) : a; }
+	// S7: the local frame (a point, a speed or direction, an angle; with user_yaw 180 each its own inverse)
+	Vector3 L(Vector3 p) { return user_yaw == 90 ? (-p.y, p.x, p.z) : user_yaw ? (user_cx2 - p.x, user_cy2 - p.y, p.z) : p; }
+	Vector2 L2(Vector2 p) { return user_yaw == 90 ? (-p.y, p.x) : user_yaw ? (user_cx2 - p.x, user_cy2 - p.y) : p; }
+	Vector3 LV(Vector3 v) { return user_yaw == 90 ? (-v.y, v.x, v.z) : user_yaw ? (-v.x, -v.y, v.z) : v; }
+	double LA(double a) { return user_yaw ? Actor.Normalize180(a + user_yaw) : a; }
+	// (user_yaw 90, MAP26's hall, whose EAST wall is T's floor: the local frame is U turned a quarter about the vertical,
+	// (x, y) -> (-y, x), and T is built in it as it lies in the map. So U's points are taken out of it by the inverse, LI..;
+	// T's, TL.., are the map's own. With 180 both are L)
+	Vector3 LI(Vector3 q) { return user_yaw == 90 ? (q.y, -q.x, q.z) : L(q); }
+	Vector2 LI2(Vector2 q) { return user_yaw == 90 ? (q.y, -q.x) : L2(q); }
+	Vector3 LVI(Vector3 v) { return user_yaw == 90 ? (v.y, -v.x, v.z) : LV(v); }
+	double LAI(double a) { return user_yaw == 90 ? Actor.Normalize180(a - 90) : LA(a); }
+	Vector3 TL(Vector3 p) { return user_yaw == 90 ? p : L(p); }
+	Vector2 TL2(Vector2 p) { return user_yaw == 90 ? p : L2(p); }
+	Vector3 TLV(Vector3 v) { return user_yaw == 90 ? v : LV(v); }
+	double TLA(double a) { return user_yaw == 90 ? a : LA(a); }
 
 	// S5: P, U -> T through the lying frame, and back
 	bool HasFrame() { return user_fx2 > user_fx1; }
@@ -150,7 +167,7 @@ class AjarSideShelfSoulT : Soulsphere
 	}
 }
 
-// MAP26's start, Entryway's hall (tools/entry26.py): a green armour, and the same one in T. By Doom's own rule for an armour:
+// MAP26's start, Entryway's hall, until it became a secret (tools/entry26.py): a green armour, and the same one in T. By Doom's own rule for an armour:
 // who wears as much already leaves it lying (no ALWAYSPICKUP)
 class AjarSideShelfArmor : GreenArmor
 {
@@ -189,6 +206,114 @@ class AjarSideShelfArmorPit : Actor
 	}
 }
 
+// MAP26's secret (tools/entry26.py): a megasphere, the same in T, and its picture in the pit; always taken, as Doom's
+class AjarSideShelfMega : Megasphere
+{
+	Default
+	{
+		+NOGRAVITY -COUNTITEM
+		Radius 2;
+	}
+}
+
+class AjarSideShelfMegaT : Megasphere
+{
+	Default
+	{
+		+NOGRAVITY -COUNTITEM +ROLLSPRITE +ROLLCENTER
+		Radius 8;
+	}
+}
+
+class AjarSideShelfMegaPit : AjarSideShelfArmorPit
+{
+	States
+	{
+	Spawn:
+		MEGA ABCD 6 Bright;
+		Loop;
+	}
+}
+
+// and in the hall as T's standing frame shows it (the chunk of U behind T's wall): U's up is T's -y there, so the picture
+// lies flat, its foot toward the room: across the way he looks right after the move back (up, his head to the west)
+class AjarSideShelfMegaBack : AjarSideShelfMegaPit {}
+
+// The hatch over MAP26's lying frame (tools/entry26.py): shut, a solid 3D floor in the hole, flush with the hall's floor.
+// USE at its edge from outside (the lines' Thing_Activate) opens it, once and for good: the 3D floor's control sector is
+// moved away under everything, the leaf lies folded beside the hole (a sector raised, its floor the leaf's underside).
+// Rough: no motion, a sound. Not while somebody alive stands on it; what lies on it is swept off its west end. The frame
+// is a counted secret, given when he first stands in T.
+class AjarSideHatch : Actor
+{
+	double user_x1, user_y1, user_x2, user_y2;      // the hole
+	int user_ctag, user_leaftag, user_leafh;
+	bool open, found;
+	int refusals;
+	AjarSideTurn turn;
+	Default
+	{
+		Radius 1;
+		Height 1;
+		+NOINTERACTION +NOBLOCKMAP +NOGRAVITY +INVISIBLE +NOTONAUTOMAP
+	}
+	States
+	{
+	Spawn:
+		TNT1 A -1;
+		Stop;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		level.total_secrets++;
+		let it = ThinkerIterator.Create("AjarSideTurn");
+		turn = AjarSideTurn(it.Next());
+	}
+	override void Tick()
+	{
+		if (found || !turn) return;
+		let mo = players[consoleplayer].mo;
+		if (!mo || mo.health <= 0 || !turn.InT(mo.pos) || mo.pos.z > mo.floorz + 0.01) return;
+		found = true;
+		level.GiveSecret(mo);
+	}
+	bool Over(Actor a, double r) { return a.pos.x + r > user_x1 && a.pos.x - r < user_x2 && a.pos.y + r > user_y1 && a.pos.y - r < user_y2; }
+	override void Activate(Actor activator)
+	{
+		if (open || !activator || !activator.player) return;
+		Sector s = level.sectors[level.CreateSectorTagIterator(user_ctag).Next()];
+		double top = s.ceilingplane.ZatPoint(s.centerspot);     // (its own z is the hole's floor)
+		Array<Actor> lying;
+		let bi = BlockThingsIterator.CreateFromPos((user_x1 + user_x2) / 2, (user_y1 + user_y2) / 2, top - 64, 256, 160, false);
+		while (bi.Next())
+		{
+			Actor a = bi.thing;
+			if (!a || a.pos.z > top + 24) continue;
+			if (a.bSolid && a.health > 0 && Over(a, a.radius))
+			{
+				refusals++;
+				activator.A_StartSound("*usefail", CHAN_VOICE);
+				return;
+			}
+			if ((a.bCorpse || a is "Inventory") && Over(a, 0)) lying.Push(a);
+		}
+		open = true;
+		s.MoveFloor(4000, s.floorplane.PointToDist(s.centerspot, -1004), -1, -1, false, true);
+		s.MoveCeiling(4000, s.ceilingplane.PointToDist(s.centerspot, -1000), -1, -1, false);
+		Sector lf = level.sectors[level.CreateSectorTagIterator(user_leaftag).Next()];
+		double z = lf.floorplane.ZatPoint(lf.centerspot) + user_leafh;
+		lf.SetTexture(Sector.floor, TexMan.CheckForTexture("FLAT23", TexMan.Type_Any));
+		lf.MoveFloor(64, lf.floorplane.PointToDist(lf.centerspot, z), -1, 1, false, true);
+		for (int i = 0; i < lying.Size(); i++)
+		{
+			Vector2 to = (user_x1 - 24, clamp(lying[i].pos.y, user_y1 + 8, user_y2 - 8));
+			lying[i].SetOrigin((to, level.PointInSector(to).floorplane.ZatPoint(to)), false);
+		}
+		A_StartSound("doors/dr2_open", CHAN_BODY);
+	}
+}
+
 class AjarSide : EventHandler
 {
 	const ROLL_TICS = 24;           // the roll a move leaves is eased to nothing over this many tics
@@ -201,7 +326,6 @@ class AjarSide : EventHandler
 	double lastVelZ;                // his fall speed last tic (the tic he lands in the hole, the move takes it)
 	double rollFrom;
 	int rollLeft;
-	int moves;                      // falls in through a room's door: 0 (that move went with the labs; entry26test.zs reads it)
 	// the last move's numbers, for the tests: the eye and view before (upright) and after (turned or upright again)
 	Vector3 preEye, postEye, preVel, postVel;
 	double preAngle, prePitch, preRoll, postAngle, postPitch, postRoll;
@@ -215,6 +339,7 @@ class AjarSide : EventHandler
 	                                // AjarSideShelfArmor / ...T)
 	Inventory shelfT;
 	Actor shelfPit;                 // (kind 2: the same in the pit, a picture)
+	Actor shelfBack;                // (kind 3: the same behind T's standing frame, a picture)
 	AjarSideTurn spanT;             // the span's box (S7: its local frame)
 
 	bool OnMap()
@@ -311,7 +436,7 @@ class AjarSide : EventHandler
 		preEye = eye; preVel = v; preAngle = mo.angle; prePitch = mo.pitch; preRoll = mo.roll;
 		FrameView(t, t.L(eye), t.LV(v), t.LA(mo.angle), mo.pitch, mo.roll);
 		rVel = t.CapOut(rVel);
-		Place(mo, t.L(rEye), t.LA(rView.x), rView.y, rView.z, t.LV(rVel));
+		Place(mo, t.TL(rEye), t.TLA(rView.x), rView.y, rView.z, t.TLV(rVel));
 		frameIns++;
 		frameInTic = level.maptime;
 	}
@@ -320,8 +445,8 @@ class AjarSide : EventHandler
 		let pl = mo.player;
 		Vector3 eye = (mo.pos.x, mo.pos.y, pl.viewz);
 		preEye = eye; preVel = mo.vel; preAngle = mo.angle; prePitch = mo.pitch; preRoll = mo.roll;
-		FrameBackView(t, t.L(eye), t.LV(mo.vel), t.LA(mo.angle), mo.pitch, mo.roll);
-		Place(mo, t.L(rEye), t.LA(rView.x), rView.y, rView.z, t.LV(rVel));
+		FrameBackView(t, t.TL(eye), t.TLV(mo.vel), t.TLA(mo.angle), mo.pitch, mo.roll);
+		Place(mo, t.LI(rEye), t.LAI(rView.x), rView.y, rView.z, t.LVI(rVel));
 		frameBacks++;
 		frameBackTic = level.maptime;
 		SpanStart(mo, t);
@@ -340,8 +465,25 @@ class AjarSide : EventHandler
 		span0 = eye;
 		double x = clamp(eye.x, t.user_fx1 + 16, t.user_fx2 - 16);
 		double y = t.user_fy1 - SPAN_RIM;
-		Vector2 at = t.L2((x, y));
+		Vector2 at = t.LI2((x, y));
 		double fz = level.PointInSector(at).floorplane.ZatPoint(at);
+		// (MAP26: the stair's first step reaches under his box there; with somebody standing at the rim he has to stand as high
+		// as he would step, or neither can move out of the other)
+		if (t.user_yaw == 90)
+		{
+			bool taken = false;
+			let it = BlockThingsIterator.CreateFromPos(at.x, at.y, fz, 80, 48, false);
+			while (it.Next())
+			{
+				Actor o = it.thing;
+				if (o.bSolid && !o.player && abs(o.pos.x - at.x) < o.radius + 16 && abs(o.pos.y - at.y) < o.radius + 16 && o.pos.z < fz + 56 && o.pos.z + o.height > fz) taken = true;
+			}
+			for (int i = 0; taken && i < 4; i++)
+			{
+				Vector2 c = at + ((i & 1) ? 15.9 : -15.9, (i & 2) ? 15.9 : -15.9);
+				fz = max(fz, level.PointInSector(c).floorplane.ZatPoint(c));
+			}
+		}
 		span1 = (x, y, fz + viewHeight);
 		spanF0 = SFwd(a, p); spanU0 = SUp(a, p, r);
 		Vector3 f1 = SFwd(SPAN_FACE, 0), u1 = SUp(SPAN_FACE, 0, 0);
@@ -381,7 +523,7 @@ class AjarSide : EventHandler
 			v = SAngles(Rotate(spanF0, spanAxis, spanTurn * k), Rotate(spanU0, spanAxis, spanTurn * k));
 			e = span0 + (span1 - span0) * k;
 		}
-		if (spanT) { e = spanT.L(e); v.x = spanT.LA(v.x); }
+		if (spanT) { e = spanT.LI(e); v.x = spanT.LAI(v.x); }
 		return e, v;
 	}
 	void SpanStart(PlayerPawn mo, AjarSideTurn t)
@@ -419,23 +561,25 @@ class AjarSide : EventHandler
 	}
 
 	// The thing in the niche over the bed's head, in U and turned in T (S6): the lab's stimpack, or (user_shelfkind 1,
-	// MAP22) a soulsphere, or (2, MAP26) a green armour. The tests may place it again.
+	// MAP22) a soulsphere, or (2) a green armour, or (3, MAP26) a megasphere. The tests may place it again.
 	void PlaceShelf(AjarSideTurn t)
 	{
 		if (shelfU) shelfU.Destroy();
 		if (shelfT) shelfT.Destroy();
 		if (shelfPit) shelfPit.Destroy();
+		if (shelfBack) shelfBack.Destroy();
 		Vector3 u = (t.user_shelfx, t.user_shelfy, t.user_shelfz);
-		if (t.user_shelfkind == 1 || t.user_shelfkind == 2)
+		if (t.user_shelfkind >= 1 && t.user_shelfkind <= 3)
 		{
 			class<Inventory> cu = "AjarSideShelfSoul", ct = "AjarSideShelfSoulT";
 			if (t.user_shelfkind == 2) { cu = "AjarSideShelfArmor"; ct = "AjarSideShelfArmorT"; }
-			shelfU = Inventory(Actor.Spawn(cu, t.L(u)));
+			if (t.user_shelfkind == 3) { cu = "AjarSideShelfMega"; ct = "AjarSideShelfMegaT"; }
+			shelfU = Inventory(Actor.Spawn(cu, t.LI(u)));
 			// in T: lying in the niche's tray, drawn rolled with its middle where the turned sphere's is (user_shelft*;
 			// WorldOffset moves the picture, not the thing). The thing itself hangs in the tray with its top 4 over T's
 			// floor (z 0): a pick-up wholly under his feet is passed over, never touched (P_CheckPosition's PASSMOBJ)
-			Vector3 m = t.L((t.user_shelftx, t.user_shelfty, t.user_shelftz));
-			double fz = 4 - GetDefaultByType(ct).Height;
+			Vector3 m = t.TL((t.user_shelftx, t.user_shelfty, t.user_shelftz));
+			double fz = t.user_shelffz + 4 - GetDefaultByType(ct).Height;
 			shelfT = Inventory(Actor.Spawn(ct, (m.xy, fz)));
 			shelfT.roll = 90;
 			TextureID tex = shelfT.CurState.GetSpriteTexture(0);
@@ -448,10 +592,18 @@ class AjarSide : EventHandler
 			shelfT.WorldOffset = (0, 0, m.z - (fz + mid));
 			// in the pit: where T draws it (T y is U's z, T z is U's y, both times k;
 			// a flat picture lies by its foot: its middle `mid` on from there)
-			if (t.user_shelfkind == 2)
+			if (t.user_shelfkind >= 2)
 			{
-					shelfPit = Actor.Spawn("AjarSideShelfArmorPit", t.Pit((u.x + mid, t.user_y0 - t.user_shelftz * t.K(), (t.user_shelfty - t.user_oy) / t.K())));
-				shelfPit.angle = 180;
+				class<Actor> cp = "AjarSideShelfArmorPit";
+				if (t.user_shelfkind == 3) cp = "AjarSideShelfMegaPit";
+				shelfPit = Actor.Spawn(cp, t.LI(t.Pit((u.x + mid, t.user_y0 - t.user_shelftz * t.K(), (t.user_shelfty - t.user_oy) / t.K()))));
+				shelfPit.angle = t.LAI(180);
+				if (t.user_shelfkind == 3)
+				{
+					Vector3 b = t.TL(t.FrameT((u.x, u.y, u.z + mid)));
+					shelfBack = Actor.Spawn("AjarSideShelfMegaBack", (b.x, b.y + mid, b.z));
+					shelfBack.angle = 270;
+				}
 			}
 			return;
 		}
@@ -466,6 +618,7 @@ class AjarSide : EventHandler
 	{
 		bool gu = !shelfU || shelfU.Owner != null, gt = !shelfT || shelfT.Owner != null;
 		if (shelfPit && (gu || gt)) shelfPit.Destroy();
+		if (shelfBack && (gu || gt)) shelfBack.Destroy();
 		if (gu == gt) return;
 		if (!gu) { shelfU.Destroy(); shelfU = null; }
 		if (!gt) { shelfT.Destroy(); shelfT = null; }
@@ -479,9 +632,8 @@ class AjarSide : EventHandler
 		while (t = AjarSideTurn(ti.Next()))
 		{
 			if (!t.HasFrame()) continue;
-			Vector2 lp = t.L2(mo.pos.xy);
-			if (t.InFrameU(lp) && eye.z < t.user_fzm && mo.vel.z <= 0) { FrameIn(mo, t); return true; }
-			if (t.InFrameT(lp)) { FrameBack(mo, t); return true; }
+			if (t.InFrameU(t.L2(mo.pos.xy)) && eye.z < t.user_fzm && mo.vel.z <= 0) { FrameIn(mo, t); return true; }
+			if (t.InFrameT(t.TL2(mo.pos.xy))) { FrameBack(mo, t); return true; }
 		}
 		return false;
 	}

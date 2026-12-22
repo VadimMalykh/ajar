@@ -149,6 +149,24 @@ class LookL(onside.Look):
         return None
 
 
+class LookYaw(LookL):
+    """LookL for records turned by yaw90(): the pictures are looked up in the place as it lies in the level (its flats
+    are laid by the map's own x and y), the points and normals asked for turned back into it."""
+
+    def __init__(self, recs):
+        verts, lines, sides, secs = recs
+        super().__init__(([(y, -x) for x, y in verts], lines, sides, secs))
+
+    def sample(self, p, n):
+        return super().sample((p[1], -p[0], p[2]), (n[1], -n[0], n[2]))
+
+
+def yaw90(recs):
+    """Records turned a quarter about the vertical, (x, y) -> (-y, x): the place's east wall becomes the north one."""
+    verts, lines, sides, secs = recs
+    return [(-y, x) for x, y in verts], lines, sides, secs
+
+
 # --- the IWAD's pictures -------------------------------------------------------------------------------------------
 def _trim():
     import gfx
@@ -252,18 +270,18 @@ def _about_x(turn):
     return sz, sy
 
 
-def turned(recs, turn, *, control, tags, name="T", more=()):
+def turned(recs, turn, *, control, tags, name="T", more=(), looks=LookL):
     """`more`: further (recs, turn) parts built into the same copy (as onside.turned's), each turn a quarter about x
     either way made by onside.Turn.general(like=turn) (the same T-space and stretch); no cell may hold space of two
     parts (asserted); each face is baked from its own part. The lying frame: T, and behind the frame in T's wall
-    U as the move through it has it (P, T's own turn undone)."""
+    U as the move through it has it (P, T's own turn undone). `looks`: the class that looks the pictures up."""
     parts = []
     for pi, (rc, tn) in enumerate([(recs, turn)] + list(more)):
         assert tn.c == turn.c and tn.f == turn.f, f"onside_slope {name}: a part not made like the copy's turn"
         sz, sy = _about_x(tn)
         verts, lines, sides, secs = rc
         zs = sorted({float(s["heightfloor"]) for s in secs} | {float(s["heightceiling"]) for s in secs})
-        parts.append(dict(recs=rc, turn=tn, look=LookL(rc), sz=sz, sy=sy, zs=zs, t=tn.t,
+        parts.append(dict(recs=rc, turn=tn, look=looks(rc), sz=sz, sy=sy, zs=zs, t=tn.t,
                           xs={float(v[0]) + tn.t[0] for v in verts}))
     look, dx = parts[0]["look"], turn.t[0]
 
@@ -613,17 +631,23 @@ def turned(recs, turn, *, control, tags, name="T", more=()):
     return info
 
 
-def halfturned(recs, *, yh, zsum, d, name="pit"):
+def halfturned(recs, *, yh, zsum, d, name="pit", axis="x"):
     """`recs` (as turned's) turned half about the x axis and moved: (x, y, z) -> (x + d[0], yh - y + d[1], zsum - z),
     upside down and mirrored north to south (the pit: what lies beyond the lying frame in U's floor, T as the move's
     inverse has it). A half turn keeps walls walls and floors floors (a floor a ceiling), so every sector is copied as
     a sector, its lines the other way round; every face's picture is baked from what U shows there (as turned's), one
-    picture for each plane's height and facing, one for each side seen. Returns info with the records (an island)."""
+    picture for each plane's height and facing, one for each side seen. Returns info with the records (an island).
+    `axis` "y": about the y axis, (x, y, z) -> (yh - x + d[0], y + d[1], zsum - z), mirrored west to east."""
     verts, lines, sides, secs = recs
     look = LookL(recs)
-    tn = onside.Turn.general(((1, 0, 0), (0, -1, 0), (0, 0, -1)), (d[0], yh + d[1], zsum), k=1.0)
+    if axis == "y":
+        tn = onside.Turn.general(((-1, 0, 0), (0, 1, 0), (0, 0, -1)), (yh + d[0], d[1], zsum), k=1.0)
+    else:
+        tn = onside.Turn.general(((1, 0, 0), (0, -1, 0), (0, 0, -1)), (d[0], yh + d[1], zsum), k=1.0)
 
     def P(p):
+        if axis == "y":
+            return (float(yh - p[0] + d[0]), float(p[1] + d[1]))
         return (float(p[0] + d[0]), float(yh - p[1] + d[1]))
     rverts = [P(v) for v in verts]
     # each sector's box (U), by its lines
@@ -643,8 +667,8 @@ def halfturned(recs, *, yh, zsum, d, name="pit"):
     pics = {}
     for (z, up), ss in sorted(groups.items()):
         ub = [boxes[s] for s in ss]
-        x1, x2 = min(b[0] for b in ub) + d[0], max(b[2] for b in ub) + d[0]
-        y1, y2 = yh - max(b[3] for b in ub) + d[1], yh - min(b[1] for b in ub) + d[1]
+        (xa, ya), (xb, yb) = P((min(b[0] for b in ub), min(b[1] for b in ub))), P((max(b[2] for b in ub), max(b[3] for b in ub)))
+        x1, x2, y1, y2 = min(xa, xb), max(xa, xb), min(ya, yb), max(ya, yb)
         w, h = int(round(x2 - x1)), int(round(y2 - y1))
         nm = _name()
         JOBS.append((nm, "flat", dict(look=look, turn=tn, box=(x1, y1, x2, y2), plane=Plane(0.0, z, None, up, None),
@@ -741,7 +765,7 @@ def cut_hole(p, sector, ff, floor, tag=0):
     return hs
 
 
-def lying_frame(source, *, ff, floor, y0, dx, oy, k, dpit, control, tags, name):
+def lying_frame(source, *, ff, floor, y0, dx, oy, k, dpit, control, tags, name, yaw=0):
     """The copies of a room with a lying frame in its floor: `source(hole)` gives U's records (turned()'s recs) with
     the hole cut to that height (None: no hole). T is the room turned a quarter about x (onside.Turn(y0, dx, oy, k)),
     U's floor its wall with the standing frame's recess in it (the hole cut to floor - FE: FE deep), and behind the
@@ -749,7 +773,20 @@ def lying_frame(source, *, ff, floor, y0, dx, oy, k, dpit, control, tags, name):
     south end at the sill. The pit (what the hole's floor portal shows): T as P's inverse has it, the room turned half
     about x under the hole, built moved by dpit. Returns dict(T=info, pit=info, user=the AjarSideTurn's fields of the
     frame (onside.zs user_fx1.. user_dpy), fzm, ffloor): the caller cuts the real hole (cut_hole, floor `ffloor`, the
-    portal's tag), places the two chunks, the portal's anchors (anchors()) and the AjarSideTurn thing."""
+    portal's tag), places the two chunks, the portal's anchors (anchors()) and the AjarSideTurn thing.
+    `yaw` 90: T's floor is the place's EAST wall and the frame's foot points there (MAP26's hall). `source`, `ff` and
+    `dpit` are the level's as before; `y0` is the x of that wall (T's z 0). All is worked in a local frame, the place
+    turned a quarter about the vertical ((x, y) -> (-y, x): yaw90()), T built in it as it is (T's x: the level's -y, + dx),
+    the pit in the level's own; the fields are the local frame's (onside.zs, user_yaw 90)."""
+    world, pit_d, looks = source, dpit, LookL
+    if yaw:
+        assert yaw == 90, yaw
+        looks = LookYaw
+
+        def source(hole):
+            return yaw90(world(hole))
+        ff = (-ff[3], ff[0], -ff[1], ff[2])
+        dpit = (-dpit[1], dpit[0])
     fzm = floor - 16
     ffloor = fzm - FE
     user_fe = FE - floor                     # (onside.zs: T's frame plane is at oy - k fe, U's z -fe by T's own turn)
@@ -757,11 +794,14 @@ def lying_frame(source, *, ff, floor, y0, dx, oy, k, dpit, control, tags, name):
     turn = onside.Turn(y0, dx, oy, k=k)
     pt = onside.Turn.general(((1, 0, 0), (0, 0, -1), (0, 1, 0)), (dx, oy - k * user_fe + k * fzm, fzs - ff[1] / k),
                              k=k, like=turn)
-    T = turned(source(floor - FE), turn, control=control, tags=tags, name=name, more=[(source(fzm), pt)])
-    pit = halfturned(source(None), yh=ff[1] + ff[3], zsum=fzm - user_fe, d=dpit, name=name + " pit")
+    T = turned(source(floor - FE), turn, control=control, tags=tags, name=name, more=[(source(fzm), pt)],
+               looks=looks)
+    pit = halfturned(world(None), yh=ff[1] + ff[3], zsum=fzm - user_fe, d=pit_d, name=name + " pit", axis="y" if yaw else "x")
     user = dict(user_fx1=float(ff[0]), user_fy1=float(ff[1]), user_fx2=float(ff[2]), user_fy2=float(ff[3]),
                 user_fzm=float(fzm), user_fe=float(user_fe), user_fzs=float(fzs), user_dpx=float(dpit[0]),
                 user_dpy=float(dpit[1]))
+    if yaw:
+        user["user_yaw"] = yaw
     return dict(T=T, pit=pit, user=user, fzm=fzm, ffloor=ffloor, turn=turn, pt=pt)
 
 
@@ -788,6 +828,10 @@ def bake(pics):
     sizes = Sizes()
     out = {}
     for name, kind, d in JOBS:
+        if kind == "made":                      # a picture made of the IWAD's (MAP26's hatch): d(pics) -> (w, h, texels)
+            w, h, px = d(pics)
+            out[f"textures/{name}.png"] = onside._png(w, h, [bytearray(b"".join(bytes(c) for c in px[j * w:(j + 1) * w])) for j in range(h)])
+            continue
         look, turn = d["look"], d["turn"]
         look.sizes = sizes
         if kind == "flat":

@@ -4,6 +4,13 @@ The one place to look up what the story is. Written 2026-12-20 from `PLAN.md` an
 after Vadim went through the whole story once more. `PLAN.md` keeps how each decision was reached; this file
 keeps only the result. **Whoever changes a decision of the story changes it here in the same task.**
 
+**And in the novella's canon** (Vadim, 2026-12-22: "Yes, you can add that line"). A novella in English and
+Russian is written from this story in `/home/vadim/ajar-novella/` (its own folder, no repository of the
+flow, edited directly). Its `canon.md` is this file as of 2026-12-22 without build notes, level numbers,
+puzzle rules and Doom's names. Whoever changes a decision of the story here carries the result into that
+`canon.md` in the same task, in its words (not "to build", not a level number), or, when the folder is not
+there, says so to Vadim. What only changes how a level is built does not go there.
+
 Each point says how the player learns it: **told** (words on screen or on a sign), **shown** (a picture, a
 place, something he does), or **decided only** (true of the world, nowhere in the game).
 

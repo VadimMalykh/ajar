@@ -305,7 +305,7 @@ class Map26 : EventHandler
 //     way out of the room on foot, every one of the seven doors hung in 109 and in 190 by USE and only BLUE in 190 makes
 //     the way out, a leaf swapped for a colour and back, the frames 110 to 113 walked through both ways with GREEN, BLUE
 //     taken down out of 190 again (the way out shut), hung again, the level ended by the room's west mouth (levelExited);
-//   9 views (tools/smoke_MAP26_9.cfg: a screenshot at 50 + 70 n; 87 since the fifth version);
+//   9 views (tools/smoke_MAP26_9.cfg: a screenshot at 50 + 70 n; 89 since the fifth version);
 //  10 the look board's tour (tools/smoke_MAP26_10.cfg);
 //  11 The Citadel on foot with no key (2026-12-05: PLAN.md, "Owed"): every key taken, the monsters taken out, the
 //     player put once in the alcove's mouth behind id's start (the third doorway's far end, 253); from there he only
@@ -2012,8 +2012,11 @@ class Map26Test : EightTest
 		if (tic == 20 + 70 * 85 - 5) { HangIn(teal, FTC, mo); HangIn(teal2, FOY, mo); }
 		ViewAt(mo, 85, FOY, 170, 20, 0, "O: the Pair, 113 and 110: The Citadel's courtyard through the yard's leaf");
 		ViewAt(mo, 86, FTC, 170, 20, 0, "T: the Pair, 110 and 113: the Circle's yard through the courtyard's leaf");
-		if (tic == 20 + 70 * 87 - 5) { TakeDown(teal); TakeDown(teal2); }
-		if (tic == 20 + 70 * 87 + 30) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
+		if (tic == 20 + 70 * 87 - 5) { TakeDown(teal); TakeDown(teal2); HangIn(teal, FTF, mo); HangIn(teal2, FOX, mo); }
+		ViewAt(mo, 87, FTF, 170, 20, 0, "T: the Pair, 111 and 112: id's exit room through the forecourt's leaf");
+		ViewAt(mo, 88, FOX, 170, 20, 0, "O: the Pair, 112 and 111: the forecourt through the exit room's leaf");
+		if (tic == 20 + 70 * 89 - 5) { TakeDown(teal); TakeDown(teal2); }
+		if (tic == 20 + 70 * 89 + 30) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
 	}
 	void ViewP(Actor mo, int n, double x, double y, double ang, double pitch, string what)
 	{
