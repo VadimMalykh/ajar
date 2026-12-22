@@ -32,14 +32,16 @@ sectors and the portal's two anchors lie in MAP22's empty map north of everythin
 and anchors east of everything), so that the automap's time and the status bar's are THEN in them; none of it is on
 the automap (dontdraw, hidden). The pictures baked for them are AJSV0000 on (onside.names).
 
-The thing in the niche: NICHE_THING (onside.zs AjarSide.PlaceShelf): 1 a soulsphere, 0 the lab's stimpack. Out of
+The thing in the niche: NICHE_THING (onside.zs AjarSide.PlaceShelf): 4 key 1 (the real AjarKey1, since 2026-12-22: PLAN.md,
+"MAP22: key 1 in room 106, the lobby's frame a secret under a hatch"; so 106 is on the only way), 1 a soulsphere (until
+then), 0 the lab's stimpack. Out of
 reach upright by depth, not height. GZDoom touches a pick-up at the place a move is tried, before the wall stops the
 move: a step of a move is at most his radius less 1 (15; a faster move is cut into steps), so his middle is tried up to
 15 past the back wall's 16. After his play of 2026-12-21 ("I can take it without side frame, just staying on the bed":
-16 into the niche, radius 8, a run into the wall from the pillow took it) it stands 22 into a niche 28 deep, radius 2
-(AjarSideShelfSoul): the nearest a tried middle comes is 23, the touch needs under 18. The niche is too low to step into
+16 into the niche, radius 8, a run into the wall from the pillow took it) it stands 22 into a niche 28 deep, radius 2:
+the nearest a tried middle comes is 23, the touch needs under 18. The niche is too low to step into
 (its sill 60) and too short to stand in (44). In T it lies in the niche's tray in the floor (28 deep in U, 23.3 in T:
-under his step of 24, so the tray is no trap), drawn on the tray's floor under where the turned sphere's middle is.
+under his step of 24, so the tray is no trap), drawn on the tray's floor under where the turned thing's middle is.
 """
 import copy
 
@@ -55,7 +57,8 @@ DAYLIGHT = 40               # map_dayreturn.DAYLIGHT: the excerpt's rooms THEN a
 X0, Y0 = -1248, 144         # room 106 in MAP02 (map_hinges2.R106): its west wall, its hall wall
 LIGHT = 130                 # MAP02's 106 (THEN + DAYLIGHT)
 DOOR_ID = 330               # the room door's mouth line (the tests)
-NICHE_THING = 1             # the niche's thing: 1 a soulsphere (AjarSideShelfSoul), 0 the lab's stimpack
+NICHE_THING = 4             # the niche's thing: 4 key 1 (AjarKey1), 1 a soulsphere (AjarSideShelfSoul), 0 the lab's stimpack
+MID = {1: (26.5, 12.5), 4: (10, 14)}    # its picture's middle over its foot, half its width (SOULA0: 39 less 12.5; AJK1A0: 28 by 20)
 # the room's own measure: u from its west wall, v from its hall wall (MAP02's guest(), at(u, v))
 HOLE = (104, 74.4, 168, 228)            # the lying frame: map_side2.FF less (0, 304) (SIDE2's room starts at y 304)
 NICHE = (212, 256, 252, 284)            # over the bed's head (the bed u 192..256), 28 deep behind the back wall
@@ -169,6 +172,8 @@ def room(m, dx, dy):
     for p, q in ((a, b), (c, d)):
         assert m.lineprops[frozenset((p, q))].get("special") == 12, ("106's door is not guest()'s", p, q)
         m.line(p, q, special=11, args=(0, 24, 0))
+    if mh2.LOOK:                                            # its number, as the hall's other doors have (map_dayreturn)
+        m.line(a, b, upper=f"AJ2N{mh2.LOOK}6")
     # the lab's bedside table and the lamp on it, bodies (map_side2.furnish), in the row of the pillow
     carve(m, box(0, TABLE[1], 192, TABLE[3]), [(box(*TABLE), dict(floor=24, ftex="AJWOOD", side="AJWOOD")),
                                                (box(*LAMP), dict(floor=44, ftex="AJSDLB", side="AJSDLS"))])
@@ -320,13 +325,14 @@ def build(m, dx, dy):
             m.line(p, q, dontdraw=True)
     # the move's numbers (onside.zs AjarSideTurn), in the local frame: SIDE2's but for T's place and the thing
     su = (LOCAL_X - SHELF[0], LOCAL_Y + SHELF[1], NICHE_Z[0])                   # the thing in U, on the sill
-    mid = NICHE_Z[0] + 26.5 if NICHE_THING else NICHE_Z[0]                      # (SOULA0: 39 over its foot less 12.5)
-    # its middle turned into T (local), lying on the tray's floor (the rolled sphere 12.5 to its middle) if that is lower
-    st = (su[0], oy + K * mid, max((560 - su[1]) / K, -(NICHE[3] - NICHE[1]) / K + 12.5 if NICHE_THING else -1e9))
+    up, half = MID.get(NICHE_THING, (0, -1e9))
+    # its middle turned into T (local), lying on the tray's floor (rolled: half its width to its middle) if that is lower
+    st = (su[0], oy + K * (NICHE_Z[0] + up), max((560 - su[1]) / K, -(NICHE[3] - NICHE[1]) / K + half))
     fx1, fx2 = sorted((LOCAL_X - HOLE[0], LOCAL_X - HOLE[2]))
     m.thing(w(136, 0)[0], TY - 64, TURN_T,                                     # (it stands in T: anywhere would do)
             user_oy=int(oy), user_dx=0, user_y0=560, user_k=float(K), user_f2=0,
             user_nowaya=1, user_yaw=180, user_cx2=float(cx2), user_cy2=float(cy2),
+            user_dpx=float(-DPIT[0]), user_dpy=float(-DPIT[1]),                 # (the pit's place in the local frame)
             user_fx1=float(fx1), user_fy1=float(fy1), user_fx2=float(fx2), user_fy2=float(LOCAL_Y + HOLE[3]),
             user_fzm=float(FZM), user_fe=float(FE), user_fzs=float(FZS),
             user_shelfx=float(su[0]), user_shelfy=float(su[1]), user_shelfz=float(su[2]), user_shelfkind=NICHE_THING,
@@ -352,6 +358,10 @@ B_BOX = (64, 448, 192, 576)                 # before B's mouth on the gallery: n
                                             # tests 2026-12-21), so it reaches the rail; west of it the gallery's
                                             # x 0..64 is no monster's (the design had it to y 504, the baron passing
                                             # south of it: he then stood where the player lands)
+HATCH_AT = (9600, 10600)                    # the hatch's control sector
+HATCH_TAG, LEAF_TAG, HATCH_CTAG, HATCH_TID, SLIP_TID = 8620, 8621, 8622, 8623, 8624
+HATCH_T, SLIP_T = 20905, 20906              # AjarSideHatch (onside.zs), AjarHookSlip (map22.zs)
+DESK = (48, 408, 208, 448)                  # the reception desk (map_hinges2), the key rack on the wall behind it
 A_MARGIN = 32                               # the lobby's company comes out no nearer A's hole than this (its box)
 
 
@@ -402,6 +412,8 @@ def lobby(m, dx, dy):
     assert abs(sum(length(k) for k in pieces) - 2 * (ax2 - ax1 + ay2 - ay1)) < 1e-6, pieces    # (hole_into's, whole)
     for key in pieces:
         m.lineprops[key]["blockmonsters"] = True
+    hatch(m, lb, pieces)
+    slip(m, lb)
     # along the whole rail and its gap: no monster of the lobby comes onto the gallery, the baron never leaves it (the
     # excerpt's lines: the two runs, the gap, the key rack's piece of the west run)
     rail = [key for key in m.lineprops if all(p[1] == lb.face and dx <= p[0] <= dx + 512 for p in key)]
@@ -418,9 +430,56 @@ def lobby(m, dx, dy):
         if a[1] == b[1] == lb.face:
             continue                            # (a key of its own there would take the rail's props off that piece)
         m.line(a, b, blockmonsters=True)
+    # the key rack behind the desk, one picture on the face under the gallery (x 48..208): the box cuts its line at 64 and
+    # 192, and its pieces took the plain rail's properties (the rack was gone, 2026-12-21 to 12-22): each its part of it
+    if mh2.LOOK:
+        kx1, kx2 = dx + DESK[0], dx + DESK[2]
+        rack = m.lineprops[frozenset(((kx1, lb.face), (kx2, lb.face)))]
+        assert rack.get("lower", "").startswith("AJ2Y"), rack
+        assert kx1 < bb[0] < bb[2] < kx2, bb
+        for a, b in ((kx1, bb[0]), (bb[0], bb[2]), (bb[2], kx2)):
+            m.line((a, lb.face), (b, lb.face), **dict(rack, exact="lower", whole=((kx1, lb.face), (kx2, lb.face))))
     info.update(base=base, a_margin=A_MARGIN, b_box=bb)
     info["door"] = doorway(m, lb, info, n0)
     return info
+
+
+def hatch(m, lb, rim):
+    """The hatch over A (AjarSideHatch, onside.zs; as MAP26's, entry26.hatch): the hole's 3D floor (a solid one, its top the
+    leaf flush with the lobby's floor), its control sector and its thing; the lines at its edge used by hand; nothing of it
+    on the automap. `rim`: the line properties' keys of the hole's edge."""
+    import onside_lobby as ol
+    n = mh2.LOOK or "1"
+    x, y = HATCH_AT
+    ax1, ay1, ax2, ay2 = lb.a
+    lx1, ly1, lx2, ly2 = lb.box(ol.LEAF)
+    light = next(s["light"] for p, s in zip(m.polys, m.sectors) if _bbox(p)[2] == ax1 and s["ftex"] == "AJTRIMF")
+    # (its floor's flat and panning are the leaf's when it lies open: AjarSideHatch takes them from here)
+    m.sector(rect(x, y, x + 64, y + 64), floor=-ol.LEAF_H, ceil=0, light=light, wall="AJTRIM", ftex=f"AJ2G{n}B", ctex=f"AJ2G{n}T",
+             id=HATCH_CTAG, raw=dict(hidden=True, xpanningceiling=float(-ax1 % 64), ypanningceiling=float(ay2 % 154),
+                                     xpanningfloor=float(-lx1 % 32), ypanningfloor=float(ly2 % 154)))
+    m.line((x, y), (x, y + 64), special=160, args=(HATCH_TAG, 1, 1, 255, 0), dontdraw=True)
+    for p, q in (((x, y + 64), (x + 64, y + 64)), ((x + 64, y + 64), (x + 64, y)), ((x + 64, y), (x, y))):
+        m.line(p, q, dontdraw=True)
+    m.thing((ax1 + ax2) / 2, (ay1 + ay2) / 2, HATCH_T, id=HATCH_TID, user_x1=float(ax1), user_y1=float(ay1), user_x2=float(ax2),
+            user_y2=float(ay2), user_ctag=HATCH_CTAG, user_leaftag=LEAF_TAG, user_leafh=ol.LEAF_H)
+    # used from either side of a line (its thing refuses while somebody stands on the leaf)
+    use = dict(special=130, args=(HATCH_TID,), playeruse=True, playeruseback=True, repeatspecial=True, dontdraw=True)
+    for key in rim:
+        m.lineprops[key].update(use)
+    r = lb.box(ol.RIM)
+    for a, b in (((r[0], r[1]), (r[2], r[1])), ((r[2], r[1]), (r[2], r[3])), ((r[2], r[3]), (r[0], r[3])), ((r[0], r[3]), (r[0], r[1]))):
+        m.line(a, b, **use)
+    for a, b in (((lx1, ly1), (lx2, ly1)), ((lx2, ly1), (lx2, ly2)), ((lx2, ly2), (lx1, ly2)), ((lx1, ly2), (lx1, ly1))):
+        m.line(a, b, dontdraw=True)
+
+
+def slip(m, lb):
+    """USE at the desk from the lobby's side (every way to the rack crosses the desk's edge) says what hook 1 shows."""
+    x1, y1, x2, y2 = lb.box(DESK)
+    for a, b in (((x1, y1), (x2, y1)), ((x1, y1), (x1, y2)), ((x2, y1), (x2, y2))):
+        m.line(a, b, special=130, args=(SLIP_TID,), playeruse=True, playeruseback=True, repeatspecial=True)
+    m.thing((x1 + x2) / 2, (y1 + y2) / 2, SLIP_T, id=SLIP_TID)
 
 
 # --- the doorway onto the square, in T and the copies (PLAN.md, "MAP22: the lobby on its side, as built", "The doorway

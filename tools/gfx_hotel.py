@@ -9,6 +9,7 @@ Three whole-hotel looks, numbered 1 to 3. For look n:
   AJ2Q<n>  quilt   AJ2S<n>  sofa               AJ2E<n>  tub and basin sides
   AJ2D<n>, AJ2K<n><keys>  room doors           AJ2P<n><c>  lobby picture of door c
   AJ2X<n>  front doors   AJ2Y<n>  key rack     AJ2X<n>N  the front doors when new (MAP22 THEN)
+  AJ2Y<n>N, AJ2N<n><k>, AJ2G<n>T and B  the key rack, the doors' numbers and the lobby's hatch, MAP22 THEN (gfx_hatch22.py)
   AJ2VF1, AJ2VW1  the side frames' trace in the floor and over the gallery's doorway (gfx_sidetrace.py; look 1 only)
   AJ2Z<n>  the lobby's clock, stopped at 11:45  AJ2Z<n>N  the same new and going, at 11:40 (MAP22 THEN)
 The back of the house is the same in all three: AJ2KW/AJ2KF kitchen,
@@ -17,6 +18,7 @@ AJ2AW attic. Walls repeat every 32 across, as walls are cut at multiples of 32.
 import random
 
 import gfx_clock
+import gfx_hatch22
 from gfx import Img, shade, digit, hang_picture, BRASS, LOCKS, DOOR_COLOURS
 
 # name, and for each surface its colours
@@ -260,6 +262,7 @@ def make(out, rd, front, keyrack):
         kr = tiled(lobby, 160, 336)
         keyrack(kr)
         out[f"textures/AJ2Y{n}.png"] = kr.png()
+        gfx_hatch22.make(out, n, f, base, kr)                    # MAP22 THEN: the slip on hook 1, the doors' numbers, the hatch
         # the lobby's clock by the reception desk (map_hinges2.CLOCK), stopped at a quarter to twelve, forty years
         # of dust on it; AJ2Z<n>N the same clock new and going, at twenty to (MAP22 THEN: map_dayreturn)
         for suffix, aged, hm in (("", 0.6, gfx_clock.STOPPED), ("N", 0.0, gfx_clock.GOING)):
