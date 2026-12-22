@@ -19,7 +19,7 @@ The rule: nothing moves. A look changes wall textures and offsets, flats, hangs 
 after every other thing of the map. tools/look24_compare.py checks it.
 
 Untouched in every look: frames and their trim (the brass ones too), far sides and their surrounds (their uppers
-too), the door leaves, the clocked door and the ten-year door (things), the levers, the grates (AJGRATE), the
+too; but BEFORE's 242, raw timber in the pit's own wall, 2026-12-22), the door leaves, the clocked door and the ten-year door (things), the levers, the grates (AJGRATE), the
 railings (AJRAIL), the brass door, the passage behind it and the night room NOW (way_home: AJXW2, AJXG2, AJXC2),
 the water, and Doom's share: TANROCK2 where it is a side (the sump's stair and ledge), the RROCK09 floors,
 FLAT23 and SUPPORT3 (the hoist's deck, posts, beam, the lever's post), MIDBARS3, the TLITE6_4 lamp strips, F_SKY1.

@@ -14,6 +14,9 @@ hinge places on the left), so that it is known at once for a frame a door can be
   AJRAWFR   the empty face, 64 by 96 (AJFRAME's place): the dark of the recess behind a planed stop 2 wide, and on
             its left the two hinge places AJFRAME has its brass plates in (rows 14..26 and 70..82) cut into the stop
             as fresh housings, pencilled round, a screw's pilot hole top and bottom of each: a frame, no hinge yet
+  AJRAWBD   the same doorway boarded up, 64 by 96 (the shut face of MAP24's far side 242, in the trial pit;
+            ajarmap.RAW_FAR, 2026-12-22): the planed stop, and across it seven rough boards nailed at both ends, the
+            dark behind them in the gaps
 """
 import math
 import random
@@ -169,7 +172,40 @@ def empty_face():
     return fr
 
 
+def boards_face():
+    """The doorway boarded up: rough boards laid across between the stops, each its own tone and length,
+    a dark gap under each, two nails at each end."""
+    im = Img(64, 96, (26, 22, 18))
+    stop = Img(64, 96)
+    grain_up(stop, 0, 64, 0, 96, 5302)
+    for y in range(96):
+        for x in range(64):
+            if x < 2 or x >= 62 or y < 2:
+                im.set(x, y, stop.px[y * 64 + x][:3])
+    r = random.Random(5401)
+    #        top, height, tone, left end, right end
+    rows = ((3, 12, 0.86, 3, 61), (17, 13, 0.78, 2, 61), (32, 10, 0.90, 3, 62), (44, 12, 0.80, 3, 60),
+            (57, 13, 0.87, 2, 61), (72, 10, 0.76, 4, 62), (84, 12, 0.84, 3, 61))
+    for k, (top, high, tone, xa, xb) in enumerate(rows):
+        b = Img(64, high)
+        grain_along(b, 0, 64, 0, high, 5410 + k)
+        for x in range(xa, xb):
+            for y in range(high):
+                c = shade(b.px[y * 64 + x][:3], tone * (1.12 if y == 0 else 0.72 if y == high - 1 else 1.0)
+                          * (0.8 if x in (xa, xb - 1) else 1.0))
+                im.set(x, top + y, c)
+            for d, a in ((0, 0.75), (1, 0.4)):                  # its shadow in the gap
+                blend(im, x, top + high + d, (8, 6, 5), a)
+        for x in (xa + 3, xb - 5):
+            nail(im, x + r.randint(-1, 1), top + 2)
+            nail(im, x + r.randint(-1, 1), top + high - 4)
+        if k in (1, 4):
+            knot(im, 24 if k == 1 else 41, top + 6, 3.2, 1.9)
+    return im
+
+
 def make(out):
+    out["textures/AJRAWBD.png"] = boards_face().png()
     out["textures/AJRAWTR.png"] = trim_wall().png()
     out["flats/AJRAWTF.png"] = trim_flat().png()
     out["textures/AJRAWFR.png"] = empty_face().png()
