@@ -70518,3 +70518,33 @@ and ZScript differ; the classic package 459 of 459 identical to the labs worker'
 351, 0; MODE 20 618, 0 (with the door carried through both frames, moved from SIDE3); MAP26 MODE 1 90, 0; no script
 error in any log. (A smoke run needs `TIMEOUT=` for the long modes: the script's default of 170 s cut four of the six
 at first.) Merged after it. **Not played by Vadim.**
+
+## MAP26: the Pair's two leaves loose, rough (task map26-pair-loose, 2026-12-22; a worker on Opus for Claude on Fable)
+
+**Stopped at the model: the design as given has a skip. No map was built, there is nothing to play yet.**
+
+The design tried: both TEAL leaves loose (one at the arena's stair as now, one in The Citadel at the place of one of
+id's skulls), the night room whole (no pane: BLUE hung anywhere is a way in and out on foot), the skulls out and id's
+bars shut for good, frame 109 empty and taking any door, the brass frame as now.
+
+**The model**: `tools/puzzle26rough.py`, a variant of its own (`tools/puzzle26.py` and its kept lines are untouched,
+the build does not run it). Run by hand in `ajar-build:2`, `pypy3 tools/puzzle26rough.py full` (12 min, under 3 GB) and
+`... skips` (under a minute).
+- 1709242 states, 17921532 moves; the end is reached from every one of them (0 stuck).
+- **The shortest way is 12 moves and enters neither the Circle, The Citadel nor the arena**, and takes no leaf: the red
+  card; RED hung in N; the crusher's switch; the yellow card; BLUE hung in a hub gate; GREEN carried in through BLUE
+  and hung in 109; BLUE taken down, carried to Underhalls' closet (GREEN's far side, open since the trap), in through
+  GREEN, hung in the brass frame. It is point 7 (d) of the fourth version, harmless there because the night room was
+  shut until the first leaf; with the pane gone it is open as soon as BLUE is had (the yellow card; no blue card).
+- So nothing after BLUE is forced: not 667, not either leaf. 4876 of the 29862 states the end is a move from have no
+  667.
+- GREEN refused by the night room's frames alone does not mend it: 13 moves, GREEN hung in The Crusher's hall and RED
+  in 109.
+- With GREEN never taken, or RED never taken, there is no way that leaves out the Circle.
+
+**Measured for the next decision, not decided**: if BOTH frames of the night room (109 and the brass one) refuse
+GREEN, RED, YELLOW and VIOLET, so that only BLUE and the leaves hang there, the shortest way is 18 moves and there is
+none without the Circle, The Citadel, the arena, or either leaf. Whether a state is stuck then was not searched. It
+gives up "the brass frame takes any door" (the level's name).
+
+**Not done**: the map, the ZScript, the checks, the choice of the skull's place for the second leaf.
