@@ -70959,7 +70959,7 @@ health 100. The plasma rifle it picks up in the box. So it plays a player who ha
   second in both runs tried, about 1360 tics after the switch: the hell knights come through faster than a super shotgun
   kills them.
 - Back across the open hall, south of the stairs, the six awake at the hall's far end cost it health in some runs and
-  killed it in 2 of 12; behind the stairs (7 runs) it was not hit.
+  killed it in 2 of 12; behind the stairs (6 runs) it was not hit.
 - A shot into E's alcove at the height of its middle opens the lion's cage (the arch-vile) while clearing E's tenants.
 
 **Checks.** The package in the worktree's `build/` is main's of e0079700 with this branch's ZScript and MAP26's line of
