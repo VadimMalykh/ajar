@@ -831,6 +831,7 @@ a door reaches them (built 2026-12-10)", at the end).
   one: the south gate's passage is shut by a block until id's switch in the small room east of the start is used,
   and the bank before the gate is reached round by the north over id's steps (about 3600 from the alcove to the
   courtyard's doorway). No test had met it; whether a player finds the switch is to be seen in play.
+- **E: the key gates' leash is told nowhere.** Vadim, 2026-12-22, from play, RED hung in a key gate: "I put it into keyed door and try to get them under press. But nobody goes in my direction, they all go to the other wall." It is the built rule (`Leashed`, enemies.zs: nothing follows through a door hung in a key gate, "The leash" in the fourth version's notes), and nothing in the level says it; the first version's text still says "RED hung in any gate". Open, his to decide: the level tells it, or the leash goes for the horde. The demo (`DEMO=4 ./run.sh`) shows the play with RED in E.
 - **B: the way out's brass frame takes any door, in the other maps** (owed, not built, nothing designed). Vadim,
   2026-12-02, from play: "I noticed that many maps has specific exit frame, for example map26, on exit room has frame
   that only accepts blue door. But we don't need it, let it accept any door, just exit won't happen if it won't be
@@ -71567,3 +71568,43 @@ equal (0 lines, 0 things, at both times); tools/portalcheck.py --shown: main's e
 
 **Rough.** The volley's sounds were chosen by name and not listened to. The tests' player does not fight. In the still house
 the octagon is dim: the card and the benches are hard to make out there.
+
+## MAP26: the crusher's fight as a demo (built 2026-12-22)
+
+Vadim, 2026-12-22, after RED hung in a key gate brought nobody: "Could you save demo so I can see how it's proposed to
+play that?" `DEMO=4 ./run.sh`: a bot plays the fight in the ordinary game window, with captions, as `DEMO=3` does MAP32's
+room 3; about a minute and a half, then the game is the player's. `src/zscript/crusherdemo.zs` (Map26Demo, ajar_autotest
+20 on MAP26); as a test `MAP=MAP26 MODE=20 TIMEOUT=400 tools/smoke.sh` (`tools/smoke_MAP26_20.cfg`).
+
+**What it shows.** The hub, the way there left out. E is opened and its own tenants shot (else they come out behind RED,
+through E from its alcove). RED taken from N. At SE's blue jambs the caption: a key gate is yours alone, nothing follows
+through a door hung there; at E: a plain gate, what chases you follows. RED hung in E; the crusher's box; to the switch
+and back by the passage behind the crusher's stairs (64 wide), out of the horde's sight; a moment under the high press;
+through RED; the hub's west side held, back from the door. The press comes down on the first of them, goes up, the rest
+come and get rockets through RED into the crowd; it comes down again. A running count: into the box, crushed, came through.
+
+**Four runs** (skill 3, GLES, headless; the horde is 73; tics after the switch):
+| Run | Lived | Back through RED | Into the box | Crushed (the first) | Came through RED | Left at the end |
+|---|---|---|---|---|---|---|
+| 1 | yes, health 68 | 87 | 62 | 28 (429) | 17 | 13 at 1901 |
+| 2 | yes, health 8 | 84 | 64 | 38 (435) | 21 | 9 at 1918 |
+| 3 | yes, health 35 | 85 | 58 | 32 (429) | 16 | 12 at 1929 |
+| 4 | yes, health 48 | 84 | 63 | 43 (409) | 14 | 10 at 1925 |
+
+It can die in the second wave of hell knights (health 8 in run 2); it then says so, with the count.
+
+**Honest**: no god mode, no teleport, nobody woken, sent, hurt or killed by script (`honest` in the log); it moves by the
+running keys, takes, hangs and switches by USE, fires the real weapons. Given once, at the start: the place in the hub,
+the red card, shotgun, super shotgun, 50 shells, rocket launcher with the 14 rockets of NE's hall, SW's blue armour,
+health 100. The plasma rifle it picks up in the box. So it plays a player who has been behind NE and SW first.
+
+**What the building of it showed about the fight** (for "A", the tuning):
+- Without the launcher the bot held the first round of the press (20 crushed, 5 and 7 come through) and was killed in the
+  second in both runs tried, about 1360 tics after the switch: the hell knights come through faster than a super shotgun
+  kills them.
+- Back across the open hall, south of the stairs, the six awake at the hall's far end cost it health in some runs and
+  killed it in 2 of 12; behind the stairs (6 runs) it was not hit.
+- A shot into E's alcove at the height of its middle opens the lion's cage (the arch-vile) while clearing E's tenants.
+
+**Checks.** The package in the worktree's `build/` is main's of e0079700 with this branch's ZScript and MAP26's line of
+mapinfo put in (no level, picture or sound changed); MAP26's MODE 1: 92 checks, 0 failed, `levelExited`; DEMO=3 starts and plays as before.

@@ -91,6 +91,7 @@ version "4.10"
 #include "zscript/aftertest.zs"
 #include "zscript/map25.zs"
 #include "zscript/map26.zs"
+#include "zscript/crusherdemo.zs"          // MAP26's crusher's fight played by itself (DEMO=4 ./run.sh)
 #include "zscript/map27.zs"
 #include "zscript/map27test.zs"
 #include "zscript/theatre25.zs"
