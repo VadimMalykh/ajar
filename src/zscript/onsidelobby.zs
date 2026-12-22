@@ -30,6 +30,9 @@ class AjarSideLobby : Actor
 	double user_dx, user_oy, user_y0, user_k;
 	double user_tx1, user_ty1, user_tx2, user_ty2;
 	double user_gz, user_facey;
+	int user_piece;                 // (not 0) only what stands in sectors of this piece of a joined level (their user_piece)
+	int user_yaw;                   // 90: T's floor is U's EAST wall (MAP26's hall): U is first turned a quarter about the
+	                                // vertical, (x, y) -> (-y, x), as AjarSideTurn.L does (onside.zs)
 	Default
 	{
 		Radius 1;
@@ -43,9 +46,21 @@ class AjarSideLobby : Actor
 		Stop;
 	}
 	double K() { return user_k > 0 ? user_k : 1.0; }
-	Vector3 Turned(Vector3 p) { return (p.x + user_dx, user_oy + K() * p.z, (user_y0 - p.y) / K()); }
-	Vector3 Back(Vector3 q) { return (q.x - user_dx, user_y0 - K() * q.z, (q.y - user_oy) / K()); }
-	bool InU(Vector3 p) { return p.x > user_ux1 && p.x < user_ux2 && p.y > user_uy1 && p.y < user_uy2; }
+	Vector3 Turned(Vector3 p)
+	{
+		if (user_yaw == 90) p = (-p.y, p.x, p.z);
+		return (p.x + user_dx, user_oy + K() * p.z, (user_y0 - p.y) / K());
+	}
+	Vector3 Back(Vector3 q)
+	{
+		Vector3 p = (q.x - user_dx, user_y0 - K() * q.z, (q.y - user_oy) / K());
+		return user_yaw == 90 ? (p.y, -p.x, p.z) : p;
+	}
+	bool InU(Vector3 p)
+	{
+		return p.x > user_ux1 && p.x < user_ux2 && p.y > user_uy1 && p.y < user_uy2
+			&& (!user_piece || level.PointInSector(p.xy).GetUDMFInt('user_piece') == user_piece);
+	}
 	static bool InBox(Vector3 p, double x1, double y1, double x2, double y2)
 	{
 		return x2 > x1 && p.x > x1 && p.x < x2 && p.y > y1 && p.y < y2;
@@ -114,7 +129,7 @@ class AjarSideTwin : Actor
 		Translation = src.Translation;
 		Vector3 to = lobby.Turned(src.pos);
 		if ((to - pos).Length() > 1e-6) SetOrigin(to, true);
-		wa = src.angle;
+		wa = src.angle + lobby.user_yaw;
 		Pose();
 	}
 	double BearingOf(Vector3 p) { return VectorAngle(p.x - pos.x, -K() * (p.z - pos.z)); }
@@ -342,7 +357,7 @@ class AjarSideLobbyHandler : EventHandler
 			if (a is "Inventory")
 			{
 				let inv = Inventory(a);
-				if (!inv.Owner && !Paired(inv)) MakePair(inv);
+				if (!inv.Owner && !Paired(inv) && !(inv is "AjarSideShelfMega")) MakePair(inv);     // (the niche's: PlaceShelf)
 			}
 			else if ((a.bIsMonster || a.bCorpse) && !Twinned(a))
 			{

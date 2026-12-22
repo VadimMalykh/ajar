@@ -1,16 +1,20 @@
 // MAP26's start, Entryway's first hall with the lying frame (tools/entry26.py; onside.zs S5, S6; PLAN.md, "MAP26: the start in
 // Entryway's hall, the lying frame"): its tests, by the player's own moves, as SIDEE's (onsidetest3.zs) at MAP26's places.
 //   MAP=MAP26 MODE=n TIMEOUT=900 tools/smoke.sh   (EXTRA="+vid_preferbackend 2": GLES, Vadim's renderer)
-//   14  the start (id's place, facing north, empty hands); off the ledge into the hall; into the hole walking, running, eyes
-//       up and down, at a slant, stepped in from the stair's side (P once, exact; lands in T unharmed, not stuck); the rim;
-//       the way back's eight cases to the hole's south rim; two round trips; in T the walks to its ends and at the green
-//       corridor's shaft from every side (its rim holds); the armour not taken upright (walking, running, strafing, thrown,
-//       from the floor under the niche, the stair's flank and its top), left lying by who wears as much, taken in T out of
-//       the tray, gone from U; the tray no trap; taken in U, gone from T (and each time its picture in the pit); from the hall on foot into Underhalls' room 7 and
-//       back; GREEN carried from Underhalls' hall into Entryway's, into the hole, T and back, 8 USEs in each place put it
-//       down nowhere; Underhalls' monsters and flyers awake in room 7, 30 s: none crosses into the passage or the hall
-//   15  pictures (tools/smoke_MAP26_15.cfg, a screenshot at 50 + 70 n): the start's first sight, the hole, the move's pairs in
-//       and back (tools/onside_compare.py), T, the tray, the shaft, the niche, the passage and the opening from both sides
+//   14  the start (id's place, facing north, empty hands), the megasphere seen from it; off the ledge into the hall; id's
+//       monsters there by the skill; the hatch: shut it holds him, a zombie and a shot, no monster opens it, it does not open
+//       under somebody, USE at its edge opens it, once; the zombies seen in T (alive, moved, killed in U, their clip; shots at
+//       a twin; he is let go as a target; back in U they stand where T showed them; one on the rim when he comes out); the
+//       secret counted once; then with no monster: into the hole walking, running, eyes up and down, at a slant, stepped in
+//       from the side (P once, exact; lands in T unharmed, not stuck); the rim; the way back's eight cases; two round trips;
+//       T's ends, its north wall under the corridor's mouth, the slope at its other end and back to the frame; the megasphere
+//       not taken upright (walking, running, strafing, thrown, from the floor and the stair), taken in T out of the tray,
+//       gone from U; the tray no trap; taken in U, gone from T; from the hall on foot into Underhalls' room 7 and back; GREEN
+//       carried from Underhalls' hall into Entryway's, into the hole, T and back, 8 USEs in each place put it down nowhere;
+//       Underhalls' monsters and flyers awake in room 7, 30 s: none crosses into the passage or the hall
+//   15  pictures (tools/smoke_MAP26_15.cfg, a screenshot at 50 + 70 n), pairs for tools/onside_compare.py
+// Places in U are given in the turn's local frame, (x, y) -> (-y, x) (AjarSideTurn.L: the hall's east is its north), as
+// SIDEE's tests have them, and brought into the map by W, WA; T's are the map's, x less user_dx the local one.
 class AjarEntry26Test : EventHandler
 {
 	const WALKKEY = 0x1900;
@@ -19,15 +23,21 @@ class AjarEntry26Test : EventHandler
 	const EX = 640; const EY = -64;         // Entryway's coordinates to the level's (entry26.E_D)
 	const LEDGE = 56.0;
 	const FLOOR = 8.0;
-	const FX = 800.0;                       // the hole's middle (x)
-	const SX = 704.0;                       // the niche's middle (x); its wall at y 1216
-	const WALLY = 1216.0;
+	const FX = -1040.0;                     // the hole's middle (the local x: the level's y 1040)
+	const MX = 843.0; const MY = 1198.0;    // the megasphere's place in the niche (the level's; entry26.SHELF)
 	int tic, cur, tt, checks, fails, mode;
 	bool finished;
 	AjarSide s;
 	AjarSideTurn t;
 	AjarHandler h;
 	AjarDoor green;
+	AjarSideHatch hatch;
+	AjarSideLobbyHandler lh;
+	Vector3 W(Vector3 l) { return t.LI(l); }
+	double WA(double a) { return t.LAI(a); }
+	// the floor under his middle (what the engine stands him on where a script puts him)
+	double FloorAt(Vector2 p) { return level.PointInSector(p).floorplane.ZatPoint(p); }
+	double TZ(double x, double y) { return FloorAt((t.user_dx + x, y)); }
 
 	bool Testing() { int m = CVar.GetCVar("ajar_autotest").GetInt(); return (m == 14 || m == 15) && level.mapname ~== "MAP26"; }
 	bool Seg(int n)
@@ -134,28 +144,29 @@ class AjarEntry26Test : EventHandler
 	{
 		if (At())
 		{
-			Put(mo, start, a, pitch);
+			Vector3 at = W(start);
+			Put(mo, (at.xy, FloorAt(at.xy)), WA(a), pitch);
 			insWas = s.frameIns; fbWas = s.frameBacks; seen = false; landTic = 0;
 			Keys(key);
 			caseTic = tic;
 		}
 		if (Seg(160))
 		{
-			if (tap && !seen) Keys(tt % tap == 0 && mo.pos.z > FLOOR - 0.5 ? key : 0);
+			if (tap && !seen) Keys(tt % tap == 0 && mo.pos.z > -4 ? key : 0);
 			if (!seen && s.frameIns == insWas + 1)
 			{
 				seen = true;
 				Keys();
-				Vector3 want = t.FrameT(s.preEye);
+				Vector3 want = t.FrameT(t.L(s.preEye));
 				Info(String.Format("%s: moved %d tics after the start; before (U): eye ", name, tic - caseTic) .. Eye3(s.preEye, s.preAngle, s.prePitch, s.preRoll)
 					.. " speed " .. V3(s.preVel) .. "; after (T): eye " .. Eye3(s.postEye, s.postAngle, s.postPitch, s.postRoll) .. " speed " .. V3(s.postVel));
 				Check(name .. "Moved", InTFrame(mo), "in the standing frame's recess in T: " .. Where(mo));
 				Check(name .. "EyeKept", (s.postEye - want).Length() < 0.01, "eye " .. V3(s.postEye) .. ", P of it " .. V3(want));
-				Vector3 fu = AjarSide.SFwd(s.preAngle, s.prePitch), uu = AjarSide.SUp(s.preAngle, s.prePitch, s.preRoll);
+				Vector3 fu = AjarSide.SFwd(t.LA(s.preAngle), s.prePitch), uu = AjarSide.SUp(t.LA(s.preAngle), s.prePitch, s.preRoll);
 				Vector3 ft = AjarSide.SFwd(s.postAngle, s.postPitch), ut = AjarSide.SUp(s.postAngle, s.postPitch, s.postRoll);
 				double ef = (ft - t.BackD(fu)).Length(), eu = (ut - t.BackD(uu)).Length();
 				Check(name .. "ViewTurned", ef < 0.001 && eu < 0.001, String.Format("forward off by %.4f, up by %.4f", ef, eu));
-				Check(name .. "SpeedTurned", (s.postVel - t.BackV(s.preVel)).Length() < 0.01 && s.postVel.y > 1, "before " .. V3(s.preVel) .. ", after " .. V3(s.postVel));
+				Check(name .. "SpeedTurned", (s.postVel - t.BackV(t.LV(s.preVel))).Length() < 0.01 && s.postVel.y > 1, "before " .. V3(s.preVel) .. ", after " .. V3(s.postVel));
 			}
 			if (seen && !landTic && mo.pos.z <= mo.floorz + 0.01 && mo.vel.z == 0)
 			{
@@ -171,7 +182,7 @@ class AjarEntry26Test : EventHandler
 				Info(name .. " landed at " .. Where(mo));
 			}
 		}
-		// not stuck: a short step west (east the hall's slanting east wall is a steep slope in T), his speed then taken
+		// not stuck: a short step along T's floor, his speed then taken
 		if (At()) { mo.angle = 180; mo.pitch = 0; Keys(WALKKEY); landAt = mo.pos; }
 		if (Seg(8) && tt == 7)
 		{
@@ -182,10 +193,10 @@ class AjarEntry26Test : EventHandler
 	}
 	void Rim(PlayerPawn mo)
 	{
-		if (At()) { Put(mo, (FX, t.user_fy1 - 8, FLOOR), 90, 30); insWas = s.frameIns; landAt = mo.pos; }
+		if (At()) { Vector3 at = W((FX, t.user_fy1 - 8, 0)); Put(mo, (at.xy, FloorAt(at.xy)), WA(90), 30); insWas = s.frameIns; landAt = mo.pos; }
 		if (Seg(35) && tt == 34)
-			Check("rimHolds", s.frameIns == insWas && abs(mo.pos.z - FLOOR) < 0.01 && (mo.pos - landAt).Length() < 0.01,
-				"standing 8 short of the hole's south end (his box over it by 8): " .. Where(mo));
+			Check("rimHolds", s.frameIns == insWas && (mo.pos.xy - landAt.xy).Length() < 0.01 && mo.pos.z > FLOOR - 0.01,
+				"standing 8 short of the hole's west end (his box over it by 8): " .. Where(mo));
 	}
 	// the way back (S6): from T's floor (x as in U, 60 out from T's wall) into the standing frame at angle a, eyes p, the
 	// key held through the span; P's inverse exact on its tic; the span's end south of the hole, facing south; then 70
@@ -199,17 +210,17 @@ class AjarEntry26Test : EventHandler
 		if (!seen && s.frameBacks == fbWas + 1)
 		{
 			seen = true;
-			Vector3 want = t.FrameU(s.preEye);
+			Vector3 want = t.LI(t.FrameU(s.preEye));
 			Info(String.Format("%s: back %d tics after the start; before (T): eye ", name, tic - caseTic) .. Eye3(s.preEye, s.preAngle, s.prePitch, s.preRoll)
 				.. " speed " .. V3(s.preVel) .. "; after (U): eye " .. Eye3(s.postEye, s.postAngle, s.postPitch, s.postRoll) .. " speed " .. V3(s.postVel));
 			Check(name .. "Once", s.frameBackTic == level.maptime - 1 && s.spans == spansWas + 1, String.Format("the move %d tics ago, spans %d (were %d)", level.maptime - s.frameBackTic, s.spans, spansWas));
-			Check(name .. "InTheHole", t.InFrameU(mo.pos.xy), Where(mo));
+			Check(name .. "InTheHole", t.InFrameU(t.L2(mo.pos.xy)), Where(mo));
 			Check(name .. "EyeKept", (s.postEye - want).Length() < 0.01, "eye " .. V3(s.postEye) .. ", P's inverse of it " .. V3(want));
 			Vector3 fu = AjarSide.SFwd(s.preAngle, s.prePitch), uu = AjarSide.SUp(s.preAngle, s.prePitch, s.preRoll);
-			Vector3 ft = AjarSide.SFwd(s.postAngle, s.postPitch), ut = AjarSide.SUp(s.postAngle, s.postPitch, s.postRoll);
+			Vector3 ft = AjarSide.SFwd(t.LA(s.postAngle), s.postPitch), ut = AjarSide.SUp(t.LA(s.postAngle), s.postPitch, s.postRoll);
 			double ef = (ft - t.TurnD(fu)).Length(), eu = (ut - t.TurnD(uu)).Length();
 			Check(name .. "ViewTurned", ef < 0.001 && eu < 0.001, String.Format("forward off by %.4f, up by %.4f", ef, eu));
-			Check(name .. "SpeedTurned", (s.postVel - t.TurnV(s.preVel)).Length() < 0.01 && s.postVel.z > 0, "before " .. V3(s.preVel) .. ", after " .. V3(s.postVel));
+			Check(name .. "SpeedTurned", (t.LV(s.postVel) - t.TurnV(s.preVel)).Length() < 0.01 && s.postVel.z > 0, "before " .. V3(s.preVel) .. ", after " .. V3(s.postVel));
 			spanXY = true; spanSaid = "";
 			insAt = s.frameIns;
 			return false;
@@ -231,10 +242,12 @@ class AjarEntry26Test : EventHandler
 				double wx = clamp(s.preEye.x - t.user_dx, t.user_fx1 + 16, t.user_fx2 - 16);
 				Check(name .. "KeysDidNotMoveHim", spanXY, spanSaid);
 				Check(name .. "NoMoveInDuringSpan", s.frameIns == insAt, String.Format("ins %d (were %d)", s.frameIns, insAt));
-				Check(name .. "AtTheSouthRim", abs(mo.pos.x - wx) < 0.01 && abs(mo.pos.y - RIM_Y()) < 0.01 && abs(mo.pos.z - FLOOR) < 0.01 && t.InU(mo.pos),
-					String.Format("%d tics after the move; want (%.2f,%.2f,%.0f): ", level.maptime - s.frameBackTic, wx, RIM_Y(), FLOOR) .. Where(mo));
-				Check(name .. "FacingAwayFromTheBackWall", abs(Actor.DeltaAngle(mo.angle, AjarSide.SPAN_FACE)) < 0.01 && abs(mo.pitch) < 0.01 && abs(mo.roll) < 0.01
-					&& abs(mo.player.viewz - FLOOR - mo.ViewHeight) < 0.01, String.Format("viewz %.2f; ", mo.player.viewz) .. Where(mo));
+				Vector3 rim = W((wx, RIM_Y(), 0));
+				rim.z = FloorAt(rim.xy) + (name == "backOntoAZombie" ? 8 : 0);       // (as high as the stair's step under his box)
+				Check(name .. "AtTheWestRim", (mo.pos - rim).Length() < 0.01 && t.InU(mo.pos),
+					String.Format("%d tics after the move; want ", level.maptime - s.frameBackTic) .. V3(rim) .. ": " .. Where(mo));
+				Check(name .. "FacingAwayFromTheBackWall", abs(Actor.DeltaAngle(mo.angle, WA(AjarSide.SPAN_FACE))) < 0.01 && abs(mo.pitch) < 0.01 && abs(mo.roll) < 0.01
+					&& abs(mo.player.viewz - mo.pos.z - mo.ViewHeight) < 0.01, String.Format("viewz %.2f; ", mo.player.viewz) .. Where(mo));
 				Check(name .. "NoHarm", mo.health == 100, Where(mo));
 				Check(name .. "Unfrozen", !(mo.player.cheats & CF_TOTALLYFROZEN) && mo.bNoGravity == mo.Default.bNoGravity, String.Format("cheats %x", mo.player.cheats));
 				return true;
@@ -270,7 +283,7 @@ class AjarEntry26Test : EventHandler
 		{
 			Keys();
 			mo.vel.xy = (0, 0);
-			Check(name .. "NotStuck", (mo.pos - landAt).Length() > 8 && abs(mo.pos.z - FLOOR) < 0.01 && s.frameIns == insWas,
+			Check(name .. "NotStuck", (mo.pos - landAt).Length() > 8 && mo.pos.z > FLOOR - 0.01 && s.frameIns == insWas,
 				"walked west from " .. V3(landAt) .. " to " .. Where(mo));
 		}
 	}
@@ -278,7 +291,7 @@ class AjarEntry26Test : EventHandler
 	{
 		if (At())
 		{
-			Put(mo, TP(x, TY(FLOOR) + 60, 0), a, pitch);
+			Put(mo, TP(x, TY(FLOOR) + 60, TZ(x, TY(FLOOR) + 60)), a, pitch);
 			StartBack(mo);
 			Keys(key);
 		}
@@ -295,7 +308,7 @@ class AjarEntry26Test : EventHandler
 	{
 		if (At())
 		{
-			mo.angle = 90; mo.pitch = 0;
+			mo.angle = WA(90); mo.pitch = 0;
 			insWas = s.frameIns; fbWas = s.frameBacks; seen = false; landTic = 0;
 			Keys(WALKKEY);
 			caseTic = tic;
@@ -329,7 +342,7 @@ class AjarEntry26Test : EventHandler
 	// no move
 	void WalkOn(PlayerPawn mo)
 	{
-		if (At()) { mo.angle = 270; mo.pitch = 0; insWas = s.frameIns; fbWas = s.frameBacks; minZ = FLOOR; landAt = mo.pos; Keys(WALKKEY); }
+		if (At()) { mo.angle = WA(270); mo.pitch = 0; insWas = s.frameIns; fbWas = s.frameBacks; minZ = FLOOR; landAt = mo.pos; Keys(WALKKEY); }
 		if (Seg(30))
 		{
 			minZ = min(minZ, mo.pos.z);
@@ -337,7 +350,7 @@ class AjarEntry26Test : EventHandler
 			{
 				Keys();
 				mo.vel.xy = (0, 0);
-				Check("walkOnSouth", landAt.y - mo.pos.y > 100 && minZ > FLOOR - 0.01 && s.frameIns == insWas && s.frameBacks == fbWas
+				Check("walkOnWest", landAt.x - mo.pos.x > 100 && minZ > FLOOR - 0.01 && s.frameIns == insWas && s.frameBacks == fbWas
 					&& t.InU(mo.pos) && mo.health == 100, String.Format("from %s, lowest feet %.2f: ", V3(landAt), minZ) .. Where(mo));
 			}
 		}
@@ -356,14 +369,14 @@ class AjarEntry26Test : EventHandler
 		if (ViewAt(n + 1))
 		{
 			vn = n + 1;
-			s.TurnView(t, eye, (0, 0, 0), a, p, 0);
+			s.TurnView(t, t.L(eye), (0, 0, 0), t.LA(a), p, 0);
 			View(mo, what .. " turned", s.rEye, s.rView.x, s.rView.y, s.rView.z);
 			Pair(what, n, n + 1);
 		}
 	}
 	void FramePair(PlayerPawn mo, int n, string what, Vector3 eye, double a, double p)
 	{
-		if (ViewAt(n)) { vn = n; View(mo, what .. ": the tic before (U, in the hole just over the move's plane)", eye, a, p); }
+		if (ViewAt(n)) { vn = n; View(mo, what .. ": the tic before (U, in the hole just over the move's plane)", W(eye), WA(a), p); }
 		if (ViewAt(n + 1))
 		{
 			vn = n + 1;
@@ -379,7 +392,7 @@ class AjarEntry26Test : EventHandler
 		{
 			vn = n + 1;
 			s.FrameBackView(t, eye, (0, 0, 0), a, p, 0);
-			View(mo, what .. ": the tic of the move (U, in the hole)", s.rEye, s.rView.x, s.rView.y, s.rView.z);
+			View(mo, what .. ": the tic of the move (U, in the hole)", W(s.rEye), WA(s.rView.x), s.rView.y, s.rView.z);
 			Pair("back: " .. what, n, n + 1);
 		}
 	}
@@ -391,9 +404,9 @@ class AjarEntry26Test : EventHandler
 		{
 			Check("startAtIdsPlace", (mo.pos - (EX - 96, EY + 784, LEDGE)).Length() < 0.01 && abs(Actor.DeltaAngle(mo.angle, 90)) < 0.01 && PieceOf(mo) == 7
 				&& !h.carried && mo.health == 100, Where(mo));
-			Vector2 d = (SX, WALLY) - mo.pos.xy, f = (FX, t.user_fy2 - 16) - mo.pos.xy;
-			Check("theArmourIsSeenFromTheStart", s.shelfU && s.shelfT && mo.CheckSight(s.shelfU) && abs(Actor.DeltaAngle(mo.angle, VectorAngle(d.x, d.y))) < 40,
-				String.Format("%.1f off his way of looking; the hole's far end %.1f", Actor.DeltaAngle(mo.angle, VectorAngle(d.x, d.y)), Actor.DeltaAngle(mo.angle, VectorAngle(f.x, f.y))));
+			Vector2 d = (MX, MY) - mo.pos.xy;
+			Check("theMegasphereIsSeenFromTheStart", s.shelfU && s.shelfT && s.shelfPit && s.shelfBack && mo.CheckSight(s.shelfU) && abs(Actor.DeltaAngle(mo.angle, VectorAngle(d.x, d.y))) < 40,
+				String.Format("%.1f off his way of looking", Actor.DeltaAngle(mo.angle, VectorAngle(d.x, d.y))));
 			insWas = s.frameIns; seen = false; landTic = 0;
 			Keys(WALKKEY);
 		}
@@ -413,18 +426,174 @@ class AjarEntry26Test : EventHandler
 		if (Seg(30) && tt == 29) { Keys(); Check("theLedgeIsNotClimbed", mo.pos.y > EY + 832 && abs(mo.pos.z - FLOOR) < 0.01, Where(mo)); }
 	}
 
-	// --- the armour ---
-	void Bare(PlayerPawn mo, int worn = 0)
-	{
-		mo.TakeInventory("BasicArmor", 999);
-		if (worn) mo.GiveInventory("BlueArmor", 1);
-	}
-	int Armours()
+	// --- the hatch and the company ---------------------------------------------------------------------------------------
+	Actor zAlive, zDead, zRim;
+	int secretsWas, hpWas, companyN;
+	Vector3 shown;
+	int BoxCount(bool alive)
 	{
 		int n = 0;
-		let it = ThinkerIterator.Create("GreenArmor");
+		let it = ThinkerIterator.Create("Actor");
 		Actor a;
-		while (a = Actor(it.Next())) if (a is "AjarSideShelfArmor" || a is "AjarSideShelfArmorT") n++;
+		while (a = Actor(it.Next())) if (a.bIsMonster && (a.health > 0) == alive && lh.lobby.InU(a.pos) && PieceOf(a) == 7) n++;
+		return n;
+	}
+	AjarSideTwin TwinOf(Actor a)
+	{
+		for (int i = 0; i < lh.twins.Size(); i++) if (lh.twins[i] && lh.twins[i].src == a) return lh.twins[i];
+		return null;
+	}
+	string TwinSaid(Actor a)
+	{
+		let tw = TwinOf(a);
+		return Where(a) .. (tw ? "; its twin " .. V3(tw.pos) .. ", its place in T " .. V3(lh.lobby.Turned(a.pos)) : "; no twin");
+	}
+	bool TwinRight(Actor a)
+	{
+		let tw = TwinOf(a);
+		return tw && (tw.pos - lh.lobby.Turned(a.pos)).Length() < 0.01 && tw.sprite == a.sprite && tw.frame == a.frame && !tw.bSolid && !tw.bShootable;
+	}
+	// where a shot from the eye at (x, y) toward the hatch's middle ends
+	double ShotZ(PlayerPawn mo)
+	{
+		FLineTraceData d;
+		Vector3 eye = (mo.pos.xy, mo.player.viewz);
+		Vector3 v = (hatch.pos.xy, FLOOR) - eye;
+		mo.LineTrace(VectorAngle(v.x, v.y), 400, -atan2(v.z, v.xy.Length()), 0, eye.z - mo.pos.z, 0, 0, d);
+		return d.HitLocation.z;
+	}
+	void HatchWork(PlayerPawn mo)
+	{
+		if (At())
+		{
+			secretsWas = level.found_secrets;
+			int byskill = G_SkillPropertyInt(SKILLP_SpawnFilter), n = BoxCount(true);
+			Check("idsMonstersInTheHall", n == (byskill <= 2 ? 2 : byskill == 4 ? 5 : 6) && lh.twins.Size() == n, String.Format("%d alive (skill's filter %d), %d twins", n, byskill, lh.twins.Size()));
+			Check("theHatchIsShut", !hatch.open && level.total_secrets > 0, String.Format("secrets in the level %d", level.total_secrets));
+			Put(mo, (hatch.pos.xy, FLOOR), 90);
+			insWas = s.frameIns;
+		}
+		if (Seg(35) && tt == 34) Check("theShutHatchHoldsHim", abs(mo.pos.z - FLOOR) < 0.01 && s.frameIns == insWas, Where(mo));
+		if (At()) { Put(mo, (650, 1040, FloorAt((650, 1040))), 0); zRim = Actor.Spawn("ZombieMan", (hatch.pos.xy, FLOOR + 4)); }
+		if (Seg(35) && tt == 34)
+		{
+			Check("theShutHatchHoldsAZombie", zRim && abs(zRim.pos.z - FLOOR) < 0.01, Where(zRim));
+			double z = ShotZ(mo);
+			zRim.bShootable = false;
+			z = min(z, ShotZ(mo));
+			zRim.bShootable = true;
+			Check("theShutHatchStopsAShot", abs(z - FLOOR) < 0.5, String.Format("it ends at z %.2f", z));
+			bool any = false;
+			for (int i = 0; i < level.lines.Size(); i++)
+			{
+				Line l = level.lines[i];
+				if (l.special == Thing_Activate && l.args[0] == hatch.tid) any = any || l.Activate(zRim, 0, SPAC_Use) || l.Activate(zRim, 0, SPAC_MUse);
+			}
+			Check("noMonsterOpensIt", !any && !hatch.open);
+			btn = BT_USE;
+		}
+		if (Seg(4) && tt == 3)
+		{
+			Check("notUnderSomebody", !hatch.open && hatch.refusals == 1, String.Format("refused %d", hatch.refusals));
+			zRim.Destroy();
+			Put(mo, (hatch.pos.xy, FLOOR), 0);
+		}
+		if (At()) btn = BT_USE;
+		if (Seg(4) && tt == 3) { Check("notFromUponIt", !hatch.open); Put(mo, (650, 1040, FloorAt((650, 1040))), 0); }
+		if (At()) btn = BT_USE;
+		if (Seg(4) && tt == 3)
+		{
+			Sector lf = level.PointInSector((770, 986));
+			Check("useAtItsEdgeOpensIt", hatch.open && lf.floorplane.ZatPoint(lf.centerspot) == FLOOR + 4, String.Format("the leaf's top %.0f; ", lf.floorplane.ZatPoint(lf.centerspot)) .. Where(mo));
+			Check("openAShotGoesIn", ShotZ(mo) < FLOOR - 1, String.Format("it ends at z %.2f", ShotZ(mo)));
+			btn = BT_USE;
+		}
+		if (Seg(4) && tt == 3) Check("onceAndForGood", hatch.open && level.found_secrets == secretsWas, Where(mo));
+	}
+	// the zombies of the hall seen in T: one alive, one killed in U before
+	void Company(PlayerPawn mo)
+	{
+		if (At())
+		{
+			let it = ThinkerIterator.Create("ZombieMan");
+			Actor a;
+			while (a = Actor(it.Next())) if (t.InU(a.pos) && a.health > 0) { if (!zDead) zDead = a; else if (!zAlive) zAlive = a; }
+			zDead.DamageMobj(null, null, 1000, 'None');
+			companyN = lh.twins.Size();
+		}
+		if (Seg(60) && tt == 59) Check("theDeadOneLies", zDead && zDead.health <= 0 && TwinRight(zDead) && lh.pu.Size() == 1, String.Format("%d pick-ups paired; ", lh.pu.Size()) .. TwinSaid(zDead));
+		FrameIn(mo, "withZombies", (FX, t.user_fy1 - 40, 0), 90, 0, WALKKEY);
+		if (At())
+		{
+			Check("theSecretIsCounted", level.found_secrets == secretsWas + 1 && hatch.found, String.Format("%d (was %d) of %d", level.found_secrets, secretsWas, level.total_secrets));
+			Check("theLivingOneIsSeenInT", zAlive && zAlive.health > 0 && TwinRight(zAlive) && t.InT(TwinOf(zAlive).pos), TwinSaid(zAlive));
+			Check("theBodyIsSeenInT", zDead.health <= 0 && TwinRight(zDead) && zDead.vel.Length() == 0, TwinSaid(zDead));
+			Check("theClipIsInTToo", lh.pt.Size() == 1 && lh.pt[0] && t.InT(lh.pt[0].pos), lh.pt.Size() ? Where(lh.pt[0]) : "none");
+			// awake, walking, with him as its target
+			mo.player.cheats &= ~CF_NOTARGET;
+			hpWas = zAlive.health;
+			shown = zAlive.pos;
+			zAlive.target = mo;
+			zAlive.SetState(zAlive.SeeState);
+			insAt = 0;
+		}
+		if (Seg(105))
+		{
+			// (its own twin ticks after it: read here, before the handlers' tic, they agree)
+			if (!TwinRight(zAlive)) insAt++;
+			if (tt == 3)
+			{
+				Check("itLetsHimGo", zAlive.target != mo && lh.quieted > 0, String.Format("quieted %d", lh.quieted));
+				zAlive.SetState(zAlive.SeeState);
+				zAlive.target = zDead;              // (a walk: after the body)
+			}
+			if (tt == 40)
+			{
+				let tw = TwinOf(zAlive);
+				Vector3 eye = (mo.pos.xy, mo.player.viewz), d = tw.feet + tw.upDir * 30 - eye;
+				mo.angle = VectorAngle(d.x, d.y);
+				mo.pitch = -atan2(d.z, d.xy.Length());
+				for (int k = 0; k < 5; k++) mo.LineAttack(mo.angle, 2048, mo.pitch, 20, 'Hitscan', "BulletPuff");
+			}
+			if (tt == 104)
+			{
+				mo.pitch = 0;
+				mo.player.cheats |= CF_NOTARGET;
+				Check("shotsInTHurtNothingOfU", zAlive.health == hpWas, String.Format("its health %d (was %d)", zAlive.health, hpWas));
+				Check("nothingOfUHurtsHimInT", mo.health == 100, Where(mo));
+				Check("itsTwinFollows", insAt == 0, String.Format("off its place or picture on %d of 105 tics; it moved %.0f; ", insAt, (zAlive.pos - shown).Length()) .. TwinSaid(zAlive));
+				zAlive.target = null;
+				zAlive.SetState(zAlive.SpawnState);
+				shown = lh.lobby.Back(TwinOf(zAlive).pos);
+			}
+		}
+		BackSpan(mo, "backToTheZombies", FX, 270, WALKKEY);
+		if (At()) Check("itStandsWhereTShowedIt", zAlive && zAlive.health > 0 && (zAlive.pos - shown).Length() < 0.01, "shown at " .. V3(shown) .. ", it is " .. Where(zAlive));
+		// one stands where he comes out of the hole
+		FrameIn(mo, "withZombies2", (FX, t.user_fy1 - 40, 0), 90, 0, WALKKEY);
+		if (At()) { Vector3 at = W((FX, RIM_Y(), 0)); at.z = FloorAt(at.xy); zAlive.SetOrigin(at, false); }
+		BackSpan(mo, "backOntoAZombie", FX, 270, WALKKEY);
+		if (At())
+		{
+			Check("theSecretIsCountedOnce", level.found_secrets == secretsWas + 1);
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			Array<Actor> gone;
+			while (a = Actor(it.Next())) if (a.bIsMonster && PieceOf(a) == 7) gone.Push(a);
+			for (int i = 0; i < gone.Size(); i++) gone[i].Destroy();
+			for (int i = 0; i < lh.pu.Size(); i++) if (lh.pu[i]) lh.pu[i].Destroy();
+		}
+		if (Seg(4) && tt == 3) Check("goneFromUGoneFromT", lh.twins.Size() == 0 && lh.pu.Size() == 0, String.Format("%d twins, %d pairs", lh.twins.Size(), lh.pu.Size()));
+	}
+
+	// --- the megasphere ---
+	void Bare(PlayerPawn mo) { mo.TakeInventory("BasicArmor", 999); mo.A_SetHealth(100); }
+	int Megas()
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Megasphere");
+		Actor a;
+		while (a = Actor(it.Next())) if (a is "AjarSideShelfMega" || a is "AjarSideShelfMegaT") n++;
 		return n;
 	}
 	int runTook;
@@ -437,7 +606,7 @@ class AjarEntry26Test : EventHandler
 		{
 			if (!s.shelfU || !s.shelfT) s.PlaceShelf(t);
 			Bare(mo);
-			Put(mo, (x, y, level.PointInSector((x, y)).floorplane.ZatPoint((x, y))), a);
+			Put(mo, (x, y, FloorAt((x, y))), a);
 			mo.FindFloorCeiling();
 			if (fling > 0) mo.vel.xy = Actor.AngleToVector(a, fling);
 			Keys(f, sd);
@@ -457,47 +626,43 @@ class AjarEntry26Test : EventHandler
 			}
 		}
 	}
-	void Armour(PlayerPawn mo)
+	void Mega(PlayerPawn mo)
 	{
-		Reach(mo, "reachWalkUnderIt", SX, 1080, 90, WALKKEY, 0);
-		Reach(mo, "reachRunUnderIt", SX, 1060, 90, RUNKEY, 0);
-		Reach(mo, "reachRunFromTheStairsTop", 576, 1198, 2, RUNKEY, 0);
-		Reach(mo, "reachRunFromTheStairsTopSlant", 600, 1185, 12, RUNKEY, 0);
-		Reach(mo, "reachStrafeRunFromTheTop", 590, 1190, 5 - 38.66, RUNKEY, -SIDEKEY);
-		Reach(mo, "reachRunFromTheEast", 850, 1196, 178, RUNKEY, 0, 30);
-		Reach(mo, "reachStrafeRunUnderIt", SX, 1060, 90 + 38.66, RUNKEY, SIDEKEY);
-		Reach(mo, "reachSlideAlongTheWall", SX, 1170, 90, RUNKEY, SIDEKEY, 60, 9);
-		Reach(mo, "reachFlung30", SX, 1150, 90, 0, 0, 30, 0, 29.9);
-		Reach(mo, "reachFlung30FromTheTop", 600, 1190, 8, 0, 0, 30, 0, 29.9);
-		// in T: who wears the blue armour leaves it, by Doom's rule; who wears none takes it, and it is gone from U
-		double ty = TY(136 + 8.5);
-		if (At()) { Bare(mo, 1); Put(mo, (t.user_dx + FX, TY(FLOOR) + 130, 0), 180); WalkTo(t.user_dx + SX, ty); }
-		if (Seg(50)) { Walk(mo); if (tt == 49) { Keys(); Check("leftByWhoWearsMore", Armours() == 2 && s.shelfPit && mo.CountInv("BasicArmor") == 200 && t.InT(mo.pos), Where(mo)); } }
-		if (At()) { Bare(mo); Put(mo, (t.user_dx + FX, TY(FLOOR) + 130, 0), 180); WalkTo(t.user_dx + SX, ty); }
-		if (Seg(50)) { Walk(mo); if (tt == 49) { Keys(); Check("takenInTAndGoneFromU", Armours() == 0 && !s.shelfPit && !s.shelfU && !s.shelfT && mo.CountInv("BasicArmor") == 100 && t.InT(mo.pos), Where(mo)); } }
-		static const string side4[] = { "East", "North", "West", "South" };
+		Reach(mo, "reachWalkUnderIt", 800, 1180, 0, WALKKEY, 0);
+		Reach(mo, "reachRunUnderIt", 790, 1186, 5, RUNKEY, 0);
+		Reach(mo, "reachRunFromTheStairsTop", 590, 1192, 0, RUNKEY, 0);
+		Reach(mo, "reachStrafeRunFromTheTop", 590, 1194, -38.66, RUNKEY, -SIDEKEY);
+		Reach(mo, "reachRunFromTheSouth", 830, 1090, 100, RUNKEY, 0);
+		Reach(mo, "reachSlideAlongTheWall", 810, 1180, 0, RUNKEY, SIDEKEY, 60, 9);
+		Reach(mo, "reachFlung30", 780, 1186, 0, 0, 0, 30, 0, 29.9);
+		Reach(mo, "reachFlung30FromTheTop", 600, 1192, 0, 0, 0, 30, 0, 29.9);
+		double tx = t.user_shelftx, ty = t.user_shelfty;
+		if (At()) { Bare(mo); Put(mo, TP(FX, TY(FLOOR) + 130, TZ(FX, TY(FLOOR) + 130)), 180); WalkTo(tx, ty); }
+		if (Seg(60)) { Walk(mo); if (tt == 59) { Keys(); Check("takenInTAndGoneFromU", Megas() == 0 && !s.shelfPit && !s.shelfBack && !s.shelfU && !s.shelfT && mo.CountInv("BasicArmor") == 200 && mo.health == 200 && t.InT(mo.pos), Where(mo)); } }
+		static const string side3[] = { "South", "Out", "North", "In" };
 		for (int k = 0; k < 4; k++)
 		{
-			if (At()) { Put(mo, (t.user_dx + SX, TY(168), -28 / t.K()), 90 * k); mo.FindFloorCeiling(); landAt = mo.pos; }
+			if (At()) { Put(mo, (tx + 6, TY(168), FloorAt((tx + 6, TY(168)))), 90 * k); mo.FindFloorCeiling(); }     // (his whole box in the tray)
 			if (Seg(4) && tt == 3) { landAt = mo.pos; Keys(WALKKEY); }
 			if (Seg(16) && tt == 15)
 			{
 				Keys();
-				Check("outOfTheTray" .. side4[k], landAt.z < -23 && abs(mo.pos.z) < 0.01 && t.InT(mo.pos), "from " .. V3(landAt) .. " to " .. Where(mo));
+				// (north of the tray T's side wall, U's north wall, is 5 away: he stays)
+				Check("outOfTheTray" .. side3[k], landAt.z < t.user_shelffz - 18 && t.InT(mo.pos) && (k == 2 || mo.pos.z > landAt.z + 10), "from " .. V3(landAt) .. " to " .. Where(mo));
 			}
 		}
 		// the other way about (by the script's touch: no foot reaches it): taken in U, gone from T
 		if (At()) { Bare(mo); s.PlaceShelf(t); if (s.shelfU) s.shelfU.Touch(mo); }
-		if (Seg(3) && tt == 2) Check("takenInUAndGoneFromT", Armours() == 0 && !s.shelfPit && mo.CountInv("BasicArmor") == 100, Where(mo));
+		if (Seg(3) && tt == 2) Check("takenInUAndGoneFromT", Megas() == 0 && !s.shelfPit && mo.CountInv("BasicArmor") == 200, Where(mo));
 		if (At()) { Bare(mo); s.PlaceShelf(t); }
 	}
 
-	// --- T's floor: to its ends and at the green corridor's shaft (x -128..0 of Entryway's, its rim impassable) ---
+	// --- T's floor: to its ends, under the green corridor's mouth, up the slope at U's south end ---
 	void TGo(PlayerPawn mo, string name, double x, double y, double a, int key, double fling = 0, int sd = 0)
 	{
 		if (At())
 		{
-			Put(mo, (t.user_dx + x, y, 0), a);
+			Put(mo, TP(x, y, TZ(x, y)), a);
 			mo.FindFloorCeiling();
 			if (fling > 0) mo.vel.xy = Actor.AngleToVector(a, fling);
 			insWas = s.frameIns; fbWas = s.frameBacks; minZ = 1000; maxZ = -1000; seen = true;
@@ -513,27 +678,30 @@ class AjarEntry26Test : EventHandler
 			{
 				Keys();
 				mo.vel.xy = (0, 0);
-				Check(name, seen && s.frameIns == insWas && s.frameBacks == fbWas && minZ > -23.4 && mo.health == 100,
+				Check(name, seen && s.frameIns == insWas && s.frameBacks == fbWas && minZ > -0.01 && maxZ < 125 && mo.health >= 100,
 					String.Format("feet %.2f..%.2f: ", minZ, maxZ) .. Where(mo));
 			}
 		}
 	}
 	void TFloor(PlayerPawn mo)
 	{
-		double my = TY(92), ny = TY(128);       // the shaft's middle, its far rim
-		TGo(mo, "tEast", FX, my, 0, WALKKEY);
+		double my = TY(92);
 		TGo(mo, "tOut", FX, my, 90, WALKKEY);
-		TGo(mo, "tWestPastTheShaft", FX, ny + 122, 180, WALKKEY);
-		TGo(mo, "shaftFromTheEastWalk", 700, my, 180, WALKKEY);
-		TGo(mo, "shaftFromTheEastRun", 780, my, 180, RUNKEY, 0, SIDEKEY);
-		TGo(mo, "shaftFromTheEastFlung", 700, my, 180, RUNKEY, 29.9);
-		TGo(mo, "shaftFromTheWestRun", 400, my, 0, RUNKEY, 0, SIDEKEY);
-		TGo(mo, "shaftFromTheWestFlung", 440, my, 0, RUNKEY, 29.9);
-		TGo(mo, "shaftFromTheNorthRun", 576, ny + 100, 270, RUNKEY, 0, SIDEKEY);
-		TGo(mo, "shaftFromTheNorthFlung", 576, ny + 60, 270, RUNKEY, 29.9);
-		TGo(mo, "shaftItsCornerRun", 700, ny + 60, 215, RUNKEY, 29.9);
-		TGo(mo, "shaftItsOtherCornerRun", 440, ny + 80, 315, RUNKEY, 29.9);
-		TGo(mo, "shaftFromTheStairsBody", 650, TY(48) + 17, 180, RUNKEY);
+		TGo(mo, "tNorthUnderTheMouth", FX, my, 180, RUNKEY, 0, SIDEKEY);
+		TGo(mo, "tNorthFlung", -1130, my, 180, RUNKEY, 29.9);
+		TGo(mo, "tSouthUpTheSlope", FX, my, 0, WALKKEY);
+		TGo(mo, "tSouthUpTheSlopeRun", FX, my, 0, RUNKEY, 0, SIDEKEY);
+		TGo(mo, "tSouthUpTheSlopeFlung", -880, my, 0, RUNKEY, 29.9);
+		TGo(mo, "tSouthByTheLedgesFace", -880, TY(FLOOR) + 20, 0, RUNKEY, 29.9);
+		// from the slope's top back to the frame on foot
+		if (At()) { Put(mo, TP(-790, my, TZ(-790, my)), 180); StartBack(mo); WalkTo(t.user_dx + FX, TY(FLOOR) + 70); caseTic = 0; }
+		if (Seg(200))
+		{
+			Walk(mo);
+			if (!walking && !caseTic) { caseTic = tt; mo.angle = 270; Keys(WALKKEY); }
+			if (WatchBack(mo, "fromTheSlope")) Keys();
+			if (tt == 199) Check("fromTheSlopeBackThroughTheFrame", spanEnded, Where(mo));
+		}
 	}
 
 	// --- walks by corners -------------------------------------------------------------------------------------------------
@@ -606,7 +774,7 @@ class AjarEntry26Test : EventHandler
 		}
 		Route(mo, "greenCarriedIntoTheHall", RX.Size() - 1, 0, 7, green);
 		Use8(mo, "greenNotPutDownInTheHall");
-		FrameIn(mo, "greenIn", (FX, t.user_fy1 - 40, FLOOR), 90, 0, WALKKEY);
+		FrameIn(mo, "greenIn", (FX, t.user_fy1 - 40, 0), 90, 0, WALKKEY);
 		if (At()) Check("greenStillInHisHandsInT", h.carried == green, Where(mo));
 		Use8(mo, "greenNotPutDownInT");
 		BackSpan(mo, "greenBack", FX, 270, WALKKEY);
@@ -672,17 +840,20 @@ class AjarEntry26Test : EventHandler
 	void Mode14(PlayerPawn mo)
 	{
 		StartAndLedge(mo);
+		HatchWork(mo);
+		Company(mo);
 		double ys = t.user_fy1;
-		FrameIn(mo, "southWalk", (FX, ys - 40, FLOOR), 90, 0, WALKKEY);
-		FrameIn(mo, "southRun", (FX, ys - 60, FLOOR), 90, 0, RUNKEY);
-		FrameIn(mo, "southEyesUp20", (FX, ys - 40, FLOOR), 90, -20, WALKKEY);
-		FrameIn(mo, "southEyesDown20", (FX, ys - 40, FLOOR), 90, 20, WALKKEY);
-		FrameIn(mo, "southEyesDown90", (FX, ys - 40, FLOOR), 90, 90, WALKKEY);
-		// at a slant of 30 from the south-west (east of the hole the slanting east wall leaves no room for it)
-		FrameIn(mo, "slant30", (FX - 66, ys - 45, FLOOR), 60, 0, WALKKEY);
-		// stepped in from the west side, the stair's (the key a tic in 6; east of it is the slanting wall)
-		FrameIn(mo, "westStepIn", (FX - 38, ys + 77, FLOOR), 0, 0, WALKKEY, 6);
-		FrameIn(mo, "westStepInEyesDown20", (FX - 38, ys + 77, FLOOR), 0, 20, WALKKEY, 6);
+		FrameIn(mo, "westWalk", (FX, ys - 40, 0), 90, 0, WALKKEY);
+		FrameIn(mo, "westRun", (FX, ys - 60, 0), 90, 0, RUNKEY);
+		FrameIn(mo, "westEyesUp20", (FX, ys - 40, 0), 90, -20, WALKKEY);
+		FrameIn(mo, "westEyesDown20", (FX, ys - 40, 0), 90, 20, WALKKEY);
+		FrameIn(mo, "westEyesDown90", (FX, ys - 40, 0), 90, 90, WALKKEY);
+		// at a slant of 30, down the stair
+		FrameIn(mo, "slant30", (FX - 66, ys - 45, 0), 60, 0, WALKKEY);
+		// stepped in from the north side (the key a tic in 6), and over the folded leaf from the south
+		FrameIn(mo, "northStepIn", (FX - 38, ys + 100, 0), 0, 0, WALKKEY, 6);
+		FrameIn(mo, "northStepInEyesDown20", (FX - 38, ys + 100, 0), 0, 20, WALKKEY, 6);
+		FrameIn(mo, "overTheLeaf", (FX + 50, ys + 110, 0), 180, 0, WALKKEY, 6);
 		Rim(mo);
 		BackSpan(mo, "backWalk", FX, 270, WALKKEY);
 		BackSpan(mo, "backRun", FX, 270, RUNKEY);
@@ -692,12 +863,12 @@ class AjarEntry26Test : EventHandler
 		BackSpan(mo, "backRunEyesDown20", FX, 270, RUNKEY, 20);
 		BackSpan(mo, "backWalkSlant20", FX - 14, 290, WALKKEY, 0, 5);
 		BackSpan(mo, "backRunSlant20", FX - 14, 290, RUNKEY, 0, 5);
-		if (At()) Put(mo, (FX, RIM_Y(), FLOOR), 270);
+		if (At()) { Vector3 at = W((FX, RIM_Y(), 0)); Put(mo, (at.xy, FloorAt(at.xy)), WA(270)); }
 		RoundTrip(mo, "roundTrip1");
 		RoundTrip(mo, "roundTrip2");
 		WalkOn(mo);
 		TFloor(mo);
-		Armour(mo);
+		Mega(mo);
 		Route(mo, "fromTheHallToRoom7", 0, ROOM7, 3);
 		Route(mo, "fromRoom7BackIntoTheHall", ROOM7, 0, 7);
 		Carry(mo);
@@ -706,53 +877,57 @@ class AjarEntry26Test : EventHandler
 	}
 
 	// === MODE 15: pictures ===============================================================================================
+	Vector3 TE(double x, double y, double up = 41) { return TP(x, y, TZ(x, y) + up); }
+	void ViewTo(PlayerPawn mo, string what, Vector3 eye, Vector3 to)
+	{
+		Vector3 d = to - eye;
+		View(mo, what, eye, VectorAngle(d.x, d.y), -atan2(level.pixelstretch * d.z, d.xy.Length()) );
+	}
 	void Mode15(PlayerPawn mo)
 	{
-		double zm = t.user_fzm + 0.01, ez = FLOOR + 41, ys = t.user_fy1;
-		if (ViewAt(0)) { vn = 0; View(mo, "the start's first sight: the hall, the hole, the niche", (544, 720, LEDGE + 41), 90, 0); }
-		if (ViewAt(1)) { vn = 1; View(mo, "U: at the rim, its south end, looking down into it", (FX, ys - 18, ez), 90, 60); }
-		if (ViewAt(2)) { vn = 2; View(mo, "U: at the rim, its west side, looking down into it", (750, ys + 77, ez), 0, 55); }
-		if (ViewAt(3)) { vn = 3; View(mo, "U: the pit straight down from over the hole", (FX, ys + 62, ez), 90, 89); }
-		FramePair(mo, 4, "eyes down, facing north", (FX, ys + 77, zm), 90, 90);
-		FramePair(mo, 6, "eyes level, facing north", (FX, ys + 77, zm), 90, 0);
-		FramePair(mo, 8, "facing north, eyes down 45, near the south end", (FX, ys + 42, zm), 90, 45);
-		Vector3 st = TP(FX, TY(FLOOR) + 30, 41);
-		static const string dir[] = { "east (the slanting east wall)", "out into the room (T's +y: U's up)", "west (the shaft, the tray)", "at the wall, the frame" };
-		for (int d = 0; d < 4; d++) if (ViewAt(10 + d)) { vn = 10 + d; View(mo, "T just out of the frame, looking " .. dir[d], st, 90 * d, -5); }
-		double ly = TY(FLOOR) + 120;
-		if (ViewAt(14)) { vn = 14; View(mo, "T just after the drop: where he lands, looking on", TP(FX, ly, 41), 90, 5); }
-		if (ViewAt(15)) { vn = 15; View(mo, "T: from where he lands, the tray with the armour beside his way", TP(FX, ly, 41), 160, 20); }
-		if (ViewAt(16)) { vn = 16; View(mo, "T: the tray from close by, looking down", TP(FX - 40, TY(140), 41), 180, 35); }
-		if (ViewAt(17)) { vn = 17; View(mo, "T: looking up the hall (T's +z: the ledge at the top)", TP(FX, ly, 41), 90, -75); }
-		if (ViewAt(18)) { vn = 18; View(mo, "T: turned round, the standing frame in T's wall", TP(FX, ly - 10, 70), 270, 8); }
-		BackPair(mo, 19, "walking into the standing frame, eyes level", TP(FX, t.FramePlaneT() + 0.01, 70), 270, 0);
-		BackPair(mo, 21, "into the standing frame, eyes down 30", TP(FX - 6, t.FramePlaneT() + 0.01, 90), 270, 30);
-		if (ViewAt(23)) { vn = 23; View(mo, "U after coming up: from the hole at his height, looking north", (FX, ys + 77, FLOOR + 8), 90, 0); }
-		if (ViewAt(24)) { vn = 24; View(mo, "U: where the way back leaves him, facing south", (FX, RIM_Y(), ez), 270, 0); }
-		if (ViewAt(25)) { vn = 25; View(mo, "U: at the south rim, turned round to the hole and the niche", (FX, RIM_Y(), ez), 105, -5); }
-		if (ViewAt(26)) { vn = 26; View(mo, "T: the green corridor's shaft from its rim, looking down", TP(660, TY(92), 41), 180, 40); }
-		if (ViewAt(27)) { vn = 27; View(mo, "T: beside the slanting east wall, along it (the finer pictures)", TP(818, ly, 41), 60, -10); }
-		if (ViewAt(28)) { vn = 28; View(mo, "T: beside the slanting west wall", TP(340, ly, 41), 135, -10); }
-		TurnPair(mo, 29, "the niche, from the hall and in T", (760, 1040, 97), 115, -10);
+		double zm = t.user_fzm + 0.01, ez = FLOOR + 41, ys = t.user_fy1, ly = TY(FLOOR) + 120;
+		if (ViewAt(0)) { vn = 0; View(mo, "the start's first sight: the hall, the niche, the hatch", (544, 720, LEDGE + 41), 90, 0); }
+		if (ViewAt(1)) { vn = 1; View(mo, "U: from the hall's floor before the ledge, toward the niche", (590, 830, ez), 55, 0); }
+		if (ViewAt(2)) { vn = 2; View(mo, "U: the hatch shut, from its west end, where he would stand", (640, 1040, FloorAt((640, 1040)) + 41), 0, 30); }
+		if (ViewAt(3)) { vn = 3; View(mo, "U: the hatch shut, from beside it (north), looking down", (740, 1100, ez), 250, 45); }
+		if (ViewAt(4)) { vn = 4; View(mo, "U: the hatch shut, the ring pull from close by", (672, 1040, FloorAt((672, 1040)) + 41), 0, 60); }
+		if (tic == 20 + 70 * 5 - 5) hatch.Activate(mo);
+		if (ViewAt(5)) { vn = 5; View(mo, "U: the hatch open, from where he opened it", (640, 1040, FloorAt((640, 1040)) + 41), 0, 30); }
+		if (ViewAt(6)) { vn = 6; View(mo, "U: the hatch open, the leaf beside it, from the north", (740, 1100, ez), 260, 40); }
+		if (ViewAt(7)) { vn = 7; View(mo, "U: the pit straight down from over the hole", W((FX, ys + 62, ez)), WA(90), 89); }
+		FramePair(mo, 8, "eyes down, facing the wall", (FX, ys + 77, zm), 90, 90);
+		FramePair(mo, 10, "eyes level, facing the wall", (FX, ys + 77, zm), 90, 0);
+		FramePair(mo, 12, "facing the wall, eyes down 45, near the west end", (FX, ys + 42, zm), 90, 45);
+		static const string dir[] = { "U's south", "out into the room (T's +y: U's up)", "U's north (the tray)", "at the wall, the frame" };
+		for (int d = 0; d < 4; d++) if (ViewAt(14 + d)) { vn = 14 + d; View(mo, "T just out of the frame, looking " .. dir[d], TE(FX, TY(FLOOR) + 40), 90 * d, 0); }
+		if (ViewAt(18)) { vn = 18; View(mo, "T: from where he lands, the tray with the megasphere beside his way", TE(FX, ly), 152, 12); }
+		if (ViewAt(19)) { vn = 19; View(mo, "T: the tray from close by, looking down", TE(-1125, TY(140)), 160, 35); }
+		if (ViewAt(20)) { vn = 20; ViewTo(mo, "T: the green corridor's mouth, high in the side wall", TE(-960, TY(120)), TP(-1216, TY(92), 266)); }
+		if (ViewAt(21)) { vn = 21; View(mo, "T: looking up the hall", TE(FX, ly), 90, -70); }
+		if (ViewAt(22)) { vn = 22; View(mo, "T: turned round, the standing frame in T's wall, the leaf beside it", TE(FX, ly + 60), 270, 0); }
+		BackPair(mo, 23, "walking into the standing frame, eyes level", TP(FX, t.FramePlaneT() + 0.01, 90), 270, 0);
+		BackPair(mo, 25, "into the standing frame, eyes down 30", TP(FX - 6, t.FramePlaneT() + 0.01, 110), 270, 30);
+		if (ViewAt(27)) { vn = 27; Vector3 at = W((FX, RIM_Y(), 0)); View(mo, "U: where the way back leaves him, facing west", (at.xy, FloorAt(at.xy) + 41), WA(270), 0); }
+		if (ViewAt(28)) { vn = 28; View(mo, "U: the open hatch and the niche from the stair", (610, 1080, FloorAt((610, 1080)) + 41), 15, 5); }
+		TurnPair(mo, 29, "the niche, from the hall and in T", (700, 1140, 97), 20, -10);
 		TurnPair(mo, 31, "the green corridor's mouth, from the hall and in T", (576, 1000, 97), 90, 0);
-		if (ViewAt(33)) { vn = 33; View(mo, "U: the niche from under it, on the stair", (640, 1130, 24 + 41), 50, -30); }
-		if (ViewAt(34)) { vn = 34; View(mo, "the green corridor from the hall's mouth, looking north", (576, 1230, 97), 90, 0); }
-		if (ViewAt(35)) { vn = 35; View(mo, "the green corridor's east arm, the opening in line 302 on its left", (700, 1530, 97), 5, 0); }
-		if (ViewAt(36)) { vn = 36; View(mo, "the passage: out of line 302", (992, 1560, 97), 90, 0); }
-		if (ViewAt(37)) { vn = 37; View(mo, "the passage: east down the stair", (985, 1664, 97), 0, 5); }
-		if (ViewAt(38)) { vn = 38; View(mo, "the passage: from its foot back up the stair", (1390, 1664, 41), 180, 0); }
-		if (ViewAt(39)) { vn = 39; View(mo, "the passage: its foot, toward the opening", (1424, 1680, 41), 292, 0); }
-		if (ViewAt(40)) { vn = 40; View(mo, "the opening from the passage, into room 7", (1432, 1612, 41), 340, 0); }
-		if (ViewAt(41)) { vn = 41; View(mo, "the opening from inside room 7", (1640, 1570, 41), 170, 0); }
-		if (ViewAt(42)) { vn = 42; View(mo, "room 7 from id's start there, turned to the opening", (1728, 1584, 41), 180, 0); }
-		if (tic == 20 + 70 * 43 - 5) { s.PlaceShelf(t); if (s.shelfT) s.shelfT.Touch(mo); }
-		if (ViewAt(43)) { vn = 43; View(mo, "the armour taken: the niche in U, empty", (760, 1040, 97), 115, -10); }
-		if (ViewAt(44)) { vn = 44; View(mo, "the armour taken: the tray in T, empty", TP(FX, ly, 41), 160, 20); }
-		if (ViewAt(45)) { vn = 45; View(mo, "U: the hall from the stair's top, looking south to the ledge", (576, 1190, 89), 270, 0); }
-		TurnPair(mo, 46, "by the slanting east wall, along it", (812, 1130, 110), 60, 0);
-		if (tic == 20 + 70 * 48 - 5) s.PlaceShelf(t);
-		if (ViewAt(48)) { vn = 48; View(mo, "the pit itself (nobody stands there): its niche, the armour's picture", t.Pit((SX, 1160, 90)), 270, 45); }
-		if (ViewAt(49)) Done("entry26Pictures");
+		if (ViewAt(33)) { vn = 33; View(mo, "U: the zombies on the stair", (790, 960, 97), 150, 0); }
+		if (ViewAt(34)) { vn = 34; ViewTo(mo, "T: the same moment, the zombies on T's wall", TE(-960, TY(120)), lh.lobby.Turned((560, 1110, 56))); }
+		TurnPair(mo, 35, "the zombies, from the hall and in T", (790, 960, 97), 150, 0);
+		if (tic == 20 + 70 * 37 - 60)
+		{
+			let it = ThinkerIterator.Create("ZombieMan");
+			Actor a;
+			while (a = Actor(it.Next())) if (t.InU(a.pos) && a.health > 0) { a.DamageMobj(null, null, 1000, 'None'); break; }
+		}
+		TurnPair(mo, 37, "one killed, from the hall and in T", (790, 960, 97), 150, 0);
+		if (ViewAt(39)) { vn = 39; View(mo, "the opening from the passage, into room 7", (1432, 1612, 41), 340, 0); }
+		if (ViewAt(40)) { vn = 40; View(mo, "the opening from inside room 7", (1640, 1570, 41), 170, 0); }
+		if (ViewAt(41)) { vn = 41; View(mo, "the pit itself (nobody stands there): its niche, the megasphere's picture", W(t.Pit(t.L((700, 1190, 90)))), 180, 45); }
+		if (tic == 20 + 70 * 42 - 5) { if (s.shelfT) s.shelfT.Touch(mo); }
+		if (ViewAt(42)) { vn = 42; View(mo, "the megasphere taken: the niche in U, empty", (700, 1140, 97), 20, -10); }
+		if (ViewAt(43)) { vn = 43; View(mo, "the megasphere taken: the tray in T, empty", TE(FX, ly), 152, 12); }
+		if (ViewAt(44)) Done("entry26Pictures");
 	}
 
 	override void WorldTick()
@@ -768,9 +943,12 @@ class AjarEntry26Test : EventHandler
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
 			let it = ThinkerIterator.Create("AjarSideTurn");
 			t = AjarSideTurn(it.Next());
+			it = ThinkerIterator.Create("AjarSideHatch");
+			hatch = AjarSideHatch(it.Next());
+			lh = AjarSideLobbyHandler.Get();
 			mo.player.cheats |= CF_NOTARGET;
-			Check("turn", t && s && h, String.Format("turn %d side %d", t != null, s != null));
-			if (!t || !s || !h) { Done("entry26"); return; }
+			Check("turn", t && s && h && hatch && lh && lh.lobby, String.Format("turn %d side %d", t != null, s != null));
+			if (!t || !s || !h || !hatch || !lh || !lh.lobby) { Done("entry26"); return; }
 			Info("start " .. Where(mo));
 		}
 		cur = 2;
