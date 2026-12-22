@@ -668,8 +668,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   or BLUE taken from in front of the door, never meets it. The mend offered: a brass door that stays open once
   opened. Not built.
 - **MODE 12 fails now and then, on main too** (found 2026-12-22 by task `map24-pit-far-side`): after the load,
-  `loadedBackNow` or `loadedThenAgain` (the walk through the clocked door) failed in 6 of 7 runs on the task's
-  package and in 3 of 6 on main's; its other checks pass every time. Cause not found. Plan: a reader, then a
+  `loadedBackNow` or `loadedThenAgain` (the walk through the clocked door) failed in 8 of 11 runs on the task's
+  packages (the last round's two among them: he had not moved from x 60 when it was checked) and in 3 of 6 on
+  main's: too few to tell the rates apart; its other checks pass every time. Cause not found. Plan: a reader, then a
   worker: is it the test's walk or the door after a load. "MAP24: Vadim's note of 2026-12-22", at the end.
 - **Far side 222 (40 years back, the sealed store): 32 of blue trim over the door up to the ceiling**, the same
   missing `upper=` as 242 had (2026-12-22). Seen only in the second history, where the Institute's blue is right,
