@@ -795,6 +795,19 @@ for p in m.lineprops.values():
     for look, tex in ((map_hinges2.LOOK, "AJ2Z"), (map_hinges5.LOOK, "AJ5CK")):
         if look and p.get("mid") == f"{tex}{look}":
             p["mid"] = f"{tex}{look}N"
+# key 1's hook on the rack behind the desk is empty, a paper slip on it says 106: the key lies in room 106 (tools/side22.py;
+# PLAN.md, "MAP22: key 1 in room 106, the lobby's frame a secret under a hatch"); and the hall's room doors have their
+# numbers on them (gfx_hatch22.py; 106's own, a door that opens, in side22.room)
+if map_hinges2.LOOK:
+    _rack = [p for p in m.lineprops.values() if p.get("lower") == f"AJ2Y{map_hinges2.LOOK}"]
+    assert len(_rack) == 1, _rack
+    _rack[0]["lower"] = f"AJ2Y{map_hinges2.LOOK}N"
+    for _k, (_x, _y) in enumerate(((-352, map_hinges2.HALL[1]), (-352, map_hinges2.HALL[0]), (-800, map_hinges2.HALL[1]),
+                                   (-800, map_hinges2.HALL[0]), (-1248, map_hinges2.HALL[1]))):
+        _p = m.lineprops[frozenset((HX + t.then.dx + _x + u, _y + t.then.dy) for u in (96, 160))]
+        # (a room that opens: its door's leaf over the mouth; one that does not: a face on the wall)
+        assert _p.get("mid") == f"AJ2D{map_hinges2.LOOK}" or _p.get("special") == 12, (f"room 10{_k + 1}'s door", _p)
+        _p["mid" if "mid" in _p else "upper"] = f"AJ2N{map_hinges2.LOOK}{_k + 1}"
 m.things = [th for th in m.things if (th["x"], th["y"]) != (HX - 16 + t.then.dx, 272 + t.then.dy)]   # (MAP10's candle)
 ajarmap.doorway(St, 1, *MOUTHS[THEN, 1], (0, 1), 0, *hotel[0])
 ajarmap.doorway(St, 2, *MOUTHS[THEN, 5], (0, 1), 0, *station[0])
@@ -1041,6 +1054,7 @@ AVOID += [(p[0] - o[0] * 24, p[1] - o[1] * 24) for _, a, b, o, _, (h1, h2), *_ i
 # what no one of an area's company comes out in or over: (x1, y1, x2, y2, margin), NOW's coordinates. The lobby: frame A
 # lying in its floor (tools/side22.py, the lobby on its side; MAP02's x 352..416, y 266.4..420)
 KEEP_OUT = {"lobby": [(HX + 352, 266.4, HX + 416, 420, 32)]}
+PRIZE = (256, 480)                      # the gallery's soulsphere (MAP02's measure)
 TAKEN = []
 R = {CACO: 31, MANCUBUS: 48, ARACH: 64, BARON: 24, KNIGHT: 24, DEMON: 30, SPECTRE: 30, REVENANT: 20}
 TALL = {CACO: 56, MANCUBUS: 64, ARACH: 64, BARON: 64, KNIGHT: 64}
@@ -1118,7 +1132,7 @@ def ambush(part, name, cause, kind, n, *, angle=0, after=0, near=0, arg=0):
 
 
 def bearer(part, x, y, kind, key, angle=0, near=NEAR):
-    """The turn's ambusher that carries room key `key` (map22.zs, AjarKeyBearer): there on every difficulty."""
+    """The turn's ambusher that carries room key `key` (map22.zs, AjarKeyBearer; 0: none): there on every difficulty."""
     first = len(m.things)
     m.thing(*St.P((x, y)), ajarmap.AMBUSH_T, angle=angle, args=(TURN, kind, 0, near, key), skill=1)
     TAKEN.append((x, y, R.get(kind, 20), THEN))
@@ -1162,11 +1176,14 @@ ambush("then", "sqWT", TURN, KNIGHT, 2, angle=0, after=30)
 ambush("then", "sqST", TURN, CHAINGUNNER, 3, angle=90, after=30)
 ambush("then", "laneT", TURN, REVENANT, 2, angle=270, after=30)
 ambush("then", "sqST", TURN, CACO, 2, angle=90, after=30)
-# --- the hotel then: key 1's baron on the gallery over the lobby, facing south over the rail (the lobby on its side:
-# the gallery is reached only through its frames; key 1 drops where he dies, map22.zs AjarKeyBearer); MAP02's kind in
-# the halls. (336, 512), not over A's middle (384): MAP30's chaingunner stands at (400, 512) on its gallery, and his
-# old bones lie where he comes out (map_hinges2.py)
-bearer("then", HX + 336, 512, BARON, 1, angle=270)
+# --- the hotel then: a baron on the gallery over the lobby, facing south over the rail, beside the prize (the lobby on
+# its side: the gallery is reached only through its frames, a secret since 2026-12-22; he carries nothing: key 1 lies in
+# room 106, tools/side22.py); MAP02's kind in the halls. (336, 512), not over A's middle (384): MAP30's chaingunner
+# stands at (400, 512) on its gallery, and his old bones lie where he comes out (map_hinges2.py). The prize: a soulsphere
+# in the rail's gap, seen from the lobby's doorway and floor; its pair in T hangs out of reach from T's floor (north of
+# y 499 it would not)
+bearer("then", HX + 336, 512, BARON, 0, angle=270)
+items("then", (HX + PRIZE[0], PRIZE[1], 2013, THEN))
 ambush("then", "lobby", TURN, IMP, 4, angle=270, near=NEAR)
 ambush("then", "lobby", TURN, SERGEANT, 2, angle=270, near=NEAR)
 ambush("then", "hall", TURN, ZOMBIE, 3, angle=0, near=NEAR)

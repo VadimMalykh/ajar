@@ -1,5 +1,6 @@
 // MAP22's room 106 THEN and the room on its side in it: the checks (tools/side22.py; the move onside.zs S5..S7; PLAN.md,
-// "MAP22: the room on its side, as built").
+// "MAP22: the room on its side, as built"; the niche's thing is key 1 since 2026-12-22: "MAP22: key 1 in room 106, the
+// lobby's frame a secret under a hatch").
 //   MAP=MAP22 MODE=18 TIMEOUT=600 tools/smoke.sh      the room and its lying frame
 //   MAP=MAP22 MODE=19 TIMEOUT=600 tools/smoke.sh      its pictures (tools/smoke_MAP22_19.cfg, a screenshot at 50 + 70 n)
 // Points are given in the move's local frame (AjarSideTurn.L: the room turned half about the vertical, where every
@@ -79,6 +80,9 @@ class AjarSide22Test : EventHandler
 	bool InT(Vector3 p) { return p.x > -8000 && p.x < -7200 && p.y > TY - 180 && p.y < TY + 260; }
 	bool InPit(Vector3 p) { return p.x > -8000 && p.x < -7200 && p.y > PITY - 10 && p.y < PITY + 440; }
 	bool InHall(Vector3 p) { Vector3 l = W(p); return l.y > 160 && l.y < 288; }
+	bool HasKey(Actor mo) { return mo.CountInv("AjarKey1") > 0; }       // (the niche's thing is key 1, the real one)
+	// the thing back in its two places, out of his hands
+	void Again(Actor mo) { mo.TakeInventory("AjarKey1", 1); s.PlaceShelf(t); }
 	string Where(Actor a)
 	{
 		if (!a) return "gone";
@@ -290,7 +294,7 @@ class AjarSide22Test : EventHandler
 				Check(name .. "Once", s.frameIns == insWas + 1 && s.frameBacks == fbWas && landTic > 0, String.Format("ins %d (were %d), backs %d (were %d), landed %d; ", s.frameIns, insWas, s.frameBacks, fbWas, landTic) .. Where(mo));
 				Check(name .. "Unrolled", abs(mo.roll) < 0.01, String.Format("roll %.2f", mo.roll));
 				Check(name .. "ThingLeft", s.shelfT != null && s.shelfU != null, "the niche's thing in T and in U, after the drop");
-				if (!s.shelfT || !s.shelfU) s.PlaceShelf(t);
+				if (!s.shelfT || !s.shelfU) Again(mo);
 				Info(name .. " landed at " .. Where(mo));
 			}
 		}
@@ -323,7 +327,7 @@ class AjarSide22Test : EventHandler
 				Info(String.Format("%s (a fact): %s; lowest feet %.2f; ", name, s.frameIns != insWas ? "dropped into the frame and was moved into T" :
 					minZ < -0.01 ? "dipped but was carried over" : "carried over without dropping", minZ) .. Where(mo));
 				Check(name .. "NoHarm", mo.health == 100, Where(mo));
-				if (!s.shelfT || !s.shelfU) { Info(name .. ": the niche's thing taken; put back"); s.PlaceShelf(t); }
+				if (!s.shelfT || !s.shelfU) { Info(name .. ": the niche's thing taken; put back"); Again(mo); }
 			}
 		}
 	}
@@ -489,13 +493,13 @@ class AjarSide22Test : EventHandler
 			}
 		}
 	}
-	// the niche's thing out of reach upright: stood at the nearest of each stand, 35 tics, health 50; and walked into
+	// the niche's thing out of reach upright: stood at the nearest of each stand, 35 tics; and walked into
 	// the back wall under it from the pillow
 	void Reach(PlayerPawn mo, string name, Vector3 at, double z, int key = 0)
 	{
 		if (At())
 		{
-			if (!s.shelfU || !s.shelfT) s.PlaceShelf(t);
+			if (!s.shelfU || !s.shelfT) Again(mo);
 			Put(mo, at, 90);
 			mo.FindFloorCeiling();                          // (SetOrigin takes the floor under his middle only)
 			mo.A_SetHealth(50);
@@ -505,7 +509,7 @@ class AjarSide22Test : EventHandler
 		{
 			Keys();
 			mo.vel.xy = (0, 0);
-			Check(name, s.shelfU && s.shelfT && mo.health == 50 && abs(mo.pos.z - z) < 0.01,
+			Check(name, s.shelfU && s.shelfT && !HasKey(mo) && abs(mo.pos.z - z) < 0.01,
 				String.Format("the thing at local %s, his feet at %.2f (want %.0f): ", s.shelfU ? V3(W(s.shelfU.pos)) : "gone", mo.pos.z, z) .. Where(mo));
 			mo.A_SetHealth(100);
 		}
@@ -525,7 +529,7 @@ class AjarSide22Test : EventHandler
 	// running with a strafe (Doom's fastest, 1.28 times a run) held over tics, from the quilt, the pillow, the floor,
 	// the table and the lamp, at the back wall under it, slanting at it, and sliding along the wall under it with the
 	// strafe turned every few tics (after his play of 2026-12-21: "I can take it without side frame, just staying on
-	// the bed"). Each case: health 50 at the start, the thing in U and in T at the end, his health still 50.
+	// the bed"). Each case: the thing in U and in T at the end, no key in his hands.
 	const SIDEKEY = 0x2800;         // a strafe, running (Doom's sidemove 40)
 	const SIDEWALK = 0x1800;        // a strafe, walking (24)
 	int runTook;
@@ -534,7 +538,7 @@ class AjarSide22Test : EventHandler
 	{
 		if (At())
 		{
-			if (!s.shelfU || !s.shelfT) s.PlaceShelf(t);
+			if (!s.shelfU || !s.shelfT) Again(mo);
 			Put(mo, at, a);
 			mo.FindFloorCeiling();
 			mo.A_SetHealth(50);
@@ -544,12 +548,12 @@ class AjarSide22Test : EventHandler
 		if (Seg(tics))
 		{
 			if (flip && tt > 0 && tt % flip == 0) side = -side;
-			if (runTook < 0 && (!s.shelfU || mo.health != 50)) { runTook = tt; runWhere = Where(mo); }
+			if (runTook < 0 && (!s.shelfU || HasKey(mo))) { runTook = tt; runWhere = Where(mo); }
 			if (tt == tics - 1)
 			{
 				Keys();
 				mo.vel.xy = (0, 0);
-				Check(name, runTook < 0 && s.shelfU && s.shelfT && mo.health == 50,
+				Check(name, runTook < 0 && s.shelfU && s.shelfT && !HasKey(mo),
 					runTook < 0 ? "untouched; at the end " .. Where(mo) : String.Format("taken %d tics in, at ", runTook) .. runWhere);
 				mo.A_SetHealth(100);
 			}
@@ -616,20 +620,20 @@ class AjarSide22Test : EventHandler
 		Margin(mo, "reachMarginStrafeRun", (40, 410, 20), 90 + 38.66, RUNKEY, SIDEKEY);
 		Margin(mo, "reachMarginFlung30", (40, 500, 24), 90, 0, 0, 29.9);
 		Margin(mo, "reachMarginRunFromTheLamp", (92, 530, 44), 135, RUNKEY, 0);
-		if (At()) s.PlaceShelf(t);
+		if (At()) Again(mo);
 	}
 	Actor wider;
 	void Margin(PlayerPawn mo, string name, Vector3 from, double a, int f, int sd, double fling = 0)
 	{
 		if (At())
 		{
-			if (!s.shelfU || !s.shelfT) s.PlaceShelf(t);
+			if (!s.shelfU || !s.shelfT) Again(mo);
 			Vector3 at = s.shelfU.pos;
 			s.shelfU.Destroy();
 			s.shelfU = null;
 			if (wider) wider.Destroy();
-			wider = Actor.Spawn("AjarSideShelfSoul", at);
-			if (wider) wider.A_SetSize(GetDefaultByType("AjarSideShelfSoul").radius + 4, -1);
+			wider = Actor.Spawn("AjarKey1", at);
+			if (wider) { wider.A_SetSize(AjarSide.SHELF_R + 4, -1); wider.bNoGravity = true; }
 			Put(mo, from, a);
 			mo.FindFloorCeiling();
 			mo.A_SetHealth(50);
@@ -639,11 +643,11 @@ class AjarSide22Test : EventHandler
 		if (Seg(40))
 		{
 			if (tt == 0 && fling > 0) mo.vel.xy = W2((0, fling)) - W2((0, 0));
-			if (runTook < 0 && (!wider || mo.health != 50)) { runTook = tt; runWhere = Where(mo); }
+			if (runTook < 0 && (!wider || HasKey(mo))) { runTook = tt; runWhere = Where(mo); }
 			if (tt == 39)
 			{
 				Keys(); mo.vel.xy = (0, 0);
-				Check(name, runTook < 0 && wider && mo.health == 50,
+				Check(name, runTook < 0 && wider && !HasKey(mo),
 					String.Format("radius %.0f: ", wider ? wider.radius : 0) .. (runTook < 0 ? "untouched; at the end " .. Where(mo) : String.Format("taken %d tics in, at ", runTook) .. runWhere));
 				mo.A_SetHealth(100);
 				if (wider) wider.Destroy();
@@ -660,7 +664,7 @@ class AjarSide22Test : EventHandler
 			Vector2 d = Actor.AngleToVector(a, gap * k);
 			if (At())
 			{
-				if (!s.shelfU || !s.shelfT) s.PlaceShelf(t);
+				if (!s.shelfU || !s.shelfT) Again(mo);
 				Put(mo, (at.x - d.x, at.y - d.y, at.z), a);
 				mo.FindFloorCeiling();
 				mo.A_SetHealth(50);
@@ -669,7 +673,7 @@ class AjarSide22Test : EventHandler
 			}
 			if (Seg(45))
 			{
-				if (runTook < 0 && (!s.shelfU || mo.health != 50))
+				if (runTook < 0 && (!s.shelfU || HasKey(mo)))
 				{
 					runTook = tt; sweepTook++;
 					if (sweepSaid == "") sweepSaid = String.Format("; the first: run %d, %d tics in, at ", k, tt) .. Where(mo);
@@ -687,7 +691,7 @@ class AjarSide22Test : EventHandler
 			double a = 95 + 7 * k;                     // 95..172: from along the west wall to along the back wall
 			if (At())
 			{
-				if (!s.shelfU || !s.shelfT) s.PlaceShelf(t);
+				if (!s.shelfU || !s.shelfT) Again(mo);
 				Put(mo, (40, 528, 24), a);
 				mo.FindFloorCeiling();
 				mo.A_SetHealth(50);
@@ -696,7 +700,7 @@ class AjarSide22Test : EventHandler
 			}
 			if (Seg(40))
 			{
-				if (runTook < 0 && (!s.shelfU || mo.health != 50))
+				if (runTook < 0 && (!s.shelfU || HasKey(mo)))
 				{
 					runTook = tt; sweepTook++;
 					if (sweepSaid == "") sweepSaid = String.Format("; the first: facing %.0f, %d tics in, at ", a, tt) .. Where(mo);
@@ -716,7 +720,7 @@ class AjarSide22Test : EventHandler
 		if (At())
 		{
 			Check("thingLeftByTheDrops", s.shelfT && s.shelfU, String.Format("ins %d, backs %d", s.frameIns, s.frameBacks));
-			if (!s.shelfT || !s.shelfU) s.PlaceShelf(t);
+			if (!s.shelfT || !s.shelfU) Again(mo);
 			Info("the thing in U at local " .. V3(W(s.shelfU.pos)) .. ", in T " .. V3(s.shelfT.pos));
 			// walked over to it from 70 east (local) of it, on T's floor
 			Vector3 l = W(s.shelfT.pos);
@@ -728,10 +732,10 @@ class AjarSide22Test : EventHandler
 		{
 			Keys();
 			mo.vel.xy = (0, 0);
-			Check("thingTakenInT", !s.shelfT && mo.health > 100, Where(mo));
+			Check("thingTakenInT", !s.shelfT && HasKey(mo), Where(mo));
 		}
-		if (At()) Check("thingThenGoneInU", !s.shelfU, s.shelfU ? "still there " .. V3(s.shelfU.pos) : "gone");
-		if (At()) { mo.A_SetHealth(100); s.PlaceShelf(t); }
+		if (At()) Check("thingThenGoneInU", !s.shelfU && !s.shelfPit && !s.shelfBack && HasKey(mo), s.shelfU ? "still there " .. V3(s.shelfU.pos) : "gone");
+		if (At()) { mo.A_SetHealth(100); Again(mo); }
 		TrayT(mo);
 	}
 	// the niche's tray in T's floor is no trap: stood over its middle, then walking east (local) and west, he is on T's
@@ -755,7 +759,7 @@ class AjarSide22Test : EventHandler
 			Check("trayNoTrap", InT(mo.pos) && abs(mo.pos.z) < 0.01 && LX(mo.pos) > 80,
 				String.Format("his feet over the tray %.2f; then walked east: ", trayZ) .. Where(mo));
 		}
-		if (At()) { mo.A_SetHealth(100); s.PlaceShelf(t); }
+		if (At()) { mo.A_SetHealth(100); Again(mo); }
 	}
 	// the bath's open doorway in T (from the side lab's SIDE2, taken out 2026-12-22): an opening 53.3 high in T's wall, its
 	// sill 40 up: from T's floor he does not get into it, walking or running, and held at its sill 56 tall he does not
@@ -1113,7 +1117,8 @@ class AjarSide22Test : EventHandler
 			while (d = AjarDoor(di.Next())) if (d.IsClocked() && !d.IsShadow()) clocked = d;
 			Check("side22Turn", t && s && t.user_yaw == 180 && t.HasFrame(), String.Format("turn %d side %d", t != null, s != null));
 			if (!t || !s) { Done("side22"); return; }
-			Check("side22ThingPlaced", s.shelfU && s.shelfT && s.shelfU is "AjarSideShelfSoul" && s.shelfT is "AjarSideShelfSoulT",
+			Check("side22ThingPlaced", s.shelfU && s.shelfT && s.shelfU.GetClass() == "AjarKey1" && s.shelfT.GetClass() == "AjarKey1"
+				&& s.shelfU.radius == AjarSide.SHELF_R && s.shelfPit && s.shelfBack && !HasKey(mo),
 				s.shelfU ? s.shelfU.GetClassName() .. " " .. V3(s.shelfU.pos) : "none");
 			Info("start " .. Where(mo));
 		}
