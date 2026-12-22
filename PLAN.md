@@ -71638,3 +71638,8 @@ were a few pixels in the corner, which is his note again ("game doesn't show me 
 times Doom's size now (`DOOM_KEY_SCALE`, `DrawFullscreenKeys`), in columns of three from the right edge on the line of the
 game's keys, the game's keys left of them. Main brought MAP26's crusher demo: its caption (crusherdemo.zs) is lifted
 above the strip as the other captions are.
+
+**The last round** (the packed package, code 39d61ae1, main's 2ea8fe5a in it): MAP27 MODE 1 69 of 69, MODE 2 75 of 75;
+MAP25 MODE 1 131, MODE 9 91, MODE 10 91; MAP26 MODE 1 92, MODE 20 (the crusher demo as a test) its 4 marks, as main's;
+none failed, no script error or warning. Shots at `screenblocks` 11: MAP27's blue card plain top right; all six of Doom's
+keys in two columns right of the game's keys, also at 640x480; the demo's caption whole over the strip at 10.
