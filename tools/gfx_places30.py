@@ -923,6 +923,8 @@ def make(out):
     out[F + "AJ30QS.png"] = worn(aged_flat(src(out, "AJ2S1"), 5525), 5525, holes=1).png()
     out[F + "AJ30QN.png"] = aged_flat(src(out, "AJCLOTH"), 5526, dull=0.2, stain=1.0, dark=0.62).png()
     out[F + "AJ30QK.png"] = steel(src(out, "AJSTEEL"), 5527).png()
+    import gfx_sidetrace                                        # the side frames' trace, and the gallery's doorway's stone
+    gfx_sidetrace.make_after(out, walls["AJ30QM"], aged_flat(src(out, "AJARCH"), 5528, N=64))
     old = out.get("textures.txt", b"")
     old = old if isinstance(old, bytes) else old.encode()
     out["textures.txt"] = old + "".join(tex).encode()

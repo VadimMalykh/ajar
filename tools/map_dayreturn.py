@@ -782,7 +782,7 @@ for c in t.copies:
 ft, fs = len(m.things), len(m.sectors)
 # (nothing is nailed up THEN: a door that an excerpt leaves behind is its own face, shut; the hotel's front doors
 # are whole, with the day in their glass)
-hotel = [to_now(t.then, p) for p in ajarmap.excerpt(m, map_hinges2.m, (256, 96), HX + t.then.dx, t.then.dy,
+hotel = [to_now(t.then, p) for p in ajarmap.excerpt(m, map_hinges2.THEN, (256, 96), HX + t.then.dx, t.then.dy,
                                                     nailed=False)]
 station = [to_now(t.then, p) for p in ajarmap.excerpt(m, map_hinges5.m, (256, 64), SX + t.then.dx, t.then.dy,
                                                       nailed=False)]

@@ -505,8 +505,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   Left as built: B's box reaches the rail (the design had the baron passing south of it). ~~The doorway's far end in
   the copies shows the frame's face, not the square~~ (mended 2026-12-22: the square turned beyond it, ground and
   sky; "The doorway in T and the copies"). Open, small: with `am_showkeys_always` on the key's pair in T shows on the
-  automap; looking up T's doorway the sky is plain blue, not U's clouds. Asked of Vadim, no answer yet: should frames
-  A and B leave a trace in the hotel forty years on (MAP02, MAP10, MAP30)? **A**.
+  automap; looking up T's doorway the sky is plain blue, not U's clouds. Should frames
+  A and B leave a trace in the hotel forty years on (MAP02, MAP10, MAP30)? His answer 2026-12-22: "Yes, let's leave
+  some trace of side frames there, but not functional": **built 2026-12-22 (task `side-trace`), not played by him**
+  ("MAP02, MAP10, MAP30: the side frames' trace", at the end). **A**.
 - **The start: NOW, in the depot's ruin, the door hung in the fitters' trial frame** (decided with Vadim
   2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end; `STORY.md`,
   point 8 and "Two of him on the 14th"). The level starts THEN on the square and nothing says how he came forty
@@ -70093,3 +70095,73 @@ map27test.zs, map34.zs (the swap's). On the packed package, `+vid_preferbackend 
 failed; 2 91, 0; 3 16, 0; 4 2, 0; 5 6, 0; 6 31, 0; 7 15, 0; 8 57, 0; 9, 10, 13, 15 1, 0; 11 15, 0; 12 5, 0; 14
 to its end, 390 marks, none failed. Merged after it. **Not played by Vadim.** Open, his word: whether MAP25's hall
 (NOW and AFTER) gets the hole and the niche too.
+
+## MAP02, MAP10, MAP30: the side frames' trace (task side-trace, 2026-12-22; a worker on Opus for Claude on Fable)
+
+Vadim, 2026-12-22, asked whether MAP22's two side frames (the hotel's lobby THEN, "MAP22: the lobby on its side, as
+built") leave a trace in the hotel forty years on: "Yes, let's leave some trace of side frames there, but not
+functional". Built in the worktree `.wt/ajar/side-trace`. **Not played by Vadim.** Coordinates are MAP02's; MAP10's copy
+is moved by (-6400, 0), MAP30's by (-3136, -9280).
+
+- **Frame A, the lobby's floor** (`tools/sidetrace.py` `floor`): at A's rectangle, x 352..416, y 266.4..420, the steel
+  rim 4 wide (AJTRIMF; MAP22's frame shows no steel from above, so the brief's 4) and inside it (56 by 145.6) the hole
+  poured full, `AJ2VF1`: a trowelled screed, a hairline crack, a spill, a tin's rust ring, a corner flaked, dirt along
+  the steel. Height 0, the lobby's light, no special, no thing. The picture is 128 by 320 at two pixels a unit
+  (`xscalefloor` 2) and covers the patch once: nothing repeats.
+- **Frame B, over the gallery's doorway** (`over`): the upper face of the doorway's mouth (x 96..160, y 576), z 208..336,
+  is `AJ2VW1` 64 by 128: the wall AJ2M1 down to z 240, there the frame's lintel (4 high), the jambs' last 32 (4 wide),
+  between them painted brick a shade paler than the wall on the doorway's stone head, a dark joint round it. Until now
+  that whole face was the arch's stone up to the ceiling. The doorway itself, its lines and the garden's side are as
+  they were.
+- **The copies** (`blind`, called by `map_hinges10.py` and `places30.py`): the excerpt left a bare wall there; now the
+  doorway's mouth as a recess 16 deep (z 112..208, AJARCH) with a stone back (its own light: MAP10 160, the back 144;
+  MAP30 112 and 104, its jambs 88:
+  brighter, they stood as two white lines in the dark gallery; with the back at 72 it read as a black way on), the same picture over it, no way through, monsters kept out
+  of it (blockmonsters). MAP30's aged names (`ruin30.H_NAMES`, `H_FLATS`): `AJ30QVF` (the screed, cracked further, a
+  piece sunk), `AJ30QVW` (rust, the paint off the brick, one brick out), `AJ30QA` (the arch's stone); AJTRIMF stays, as
+  AJTRIM does on the hotel's own side of the break.
+- **The pictures**: `tools/gfx_sidetrace.py`, called by `gfx_hotel.make` and `gfx_places30.make`; the hotel's look 1 only
+  (with AJAR_HOTEL=0, 2 or 3 no trace is laid).
+
+**Traps, as met.** (1) `map_hinges2.THEN` is a copy of MAP02's map taken before the trace; MAP22 (`map_dayreturn.py`) and
+SIDE3 lift that one. (2) MAP30 names MAP02's sectors by number: A lies across two cells of the lobby's floor (34, 35);
+each keeps its number and gets a notch of A's outline (`onside_lobby.carve` would have cut them into 30 cells, and the
+rail and the walls beside them with them), and the three new sectors come after all others (317, 318, 319). (3) GZDoom
+shows a square flat of 128 in `flats/` as one of 64 at twice the sharpness; so AJ2VF1 is in `textures/` and its scale is
+the sector's. Its panning holds in the copies because both are moved by multiples of 64 and 160 (asserted in `blind`).
+(4) `sidetrace.py` cannot import `onside_lobby.py` for A and B (it would be made before MAP02 is done): it has the
+numbers itself and `onside_lobby.py` asserts that they are the same.
+
+**Checks** (the build of the committed code f0e0b3d7, smoke with `+vid_preferbackend 2`):
+- `tools/pkgdiff.py` against main's package: 9914 entries identical; MAP02, MAP10 and MAP30's wads differ, the five
+  pictures are new; MAP22, SIDE3 and every other map identical; the classic package 395 of 395 identical.
+- MAP02 MODE 1 23 checks, none failed, out by the exit; 2 and 3 (views) to their end. MAP10 1 and 2 to their end, 3 16
+  checks, none failed, out by the exit. MAP30 (checks/failed) 1 34/0, 2 39/0, 3 24/0, 4 2/0, 5 64/0, 6 2/0, 23 33/0,
+  26 4/0, 27 8/0, 28 8/0, 30 1/0; 7, 18, 24, 25, 29 (views) to their end. MAP22 1 114/0, 20 562/0.
+- `mapcheck.py` map_hinges2, map_hinges10, map_asyouwere: the problems of main's code (7, 16, 12), only the sector counts
+  and one sector's number differ. MAP02's sectors 0..316 compared with THEN's: all the same but the outlines of 34, 35.
+- `excerptcheck.py` (it reports differences on main too, exit 1): new are the blind doorway's darker light, its stone
+  back where the portal was, and the doorway's frame thing, which does not come along.
+- `portalcheck.py` MAP02: as on main; portal 201 (RED's far side upstairs), which listed the lobby's sector 34, now also
+  lists the three pieces laid into it (317..319), at the same floor and ceiling: outside the opening's height, not seen.
+- Pictures, before and after with the same eye (task scratch `look/`): ten views in each map.
+
+**What does not work / open.** In MAP30 the gallery's back wall is nearly black from the lobby's floor (it was before);
+the trace over the doorway is made out there only from near the desk, and plainly from the gallery itself, where he does
+not get. The pictures' views were taken by a small add-on in the scratch, not by a mode of the game: nothing of it is
+kept.
+
+**The last round and the merge (2026-12-22, about 06:00; the session "side rooms").** The session's look at the
+worker's sheets (MAP02's and MAP30's after-pictures): the poured patch in its steel rim reads at once from the
+lobby's doorway and from beside it, in MAP30 cracked and dimmed with the hall; over MAP02's doorway to the garden
+the pale brick in the old frame's steel stands on the stone head, the doorway open as before; in MAP30 the recess
+is a shut stone back and the brick shows its red where the plaster fell. Left as it is: MAP30's gallery wall is
+nearly black from the lobby's floor, as it was, so B's trace is faint there (the worker's question; the ruin's dark
+is its look). Accepted: the stone head over the doorway, the recess closed to monsters. Main merged (f7f99738: the
+play order, MAP26's start in Entryway's hall; PLAN.md both sections kept), the turn taken, `wt.sh pack` at 483799f
+(779 s). `tools/pkgdiff.py`: the worker's checked package against the packed one differs only in main's mapinfo.txt
+and ZScript (every map and picture identical, so the worker's checks stand for the maps); main's package against
+the packed one: 9915 of 9918 identical, MAP02, MAP10 and MAP30's wads differ, 5 pictures new (AJ2VF1, AJ2VW1,
+AJ30QA, AJ30QVF, AJ30QVW), the classic package 839 of 839 identical. On the packed package, `+vid_preferbackend
+2`: MAP02 MODE 1 and 2 to their end, nothing failed; MAP10 MODE 3 to its end, nothing failed; MAP30 MODE 1 34
+checks, 0 failed; MODE 5 64, 0; MAP22 MODE 20 562, 0. Merged after it. **Not played by Vadim.**

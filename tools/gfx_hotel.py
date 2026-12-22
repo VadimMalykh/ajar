@@ -9,6 +9,7 @@ Three whole-hotel looks, numbered 1 to 3. For look n:
   AJ2Q<n>  quilt   AJ2S<n>  sofa               AJ2E<n>  tub and basin sides
   AJ2D<n>, AJ2K<n><keys>  room doors           AJ2P<n><c>  lobby picture of door c
   AJ2X<n>  front doors   AJ2Y<n>  key rack     AJ2X<n>N  the front doors when new (MAP22 THEN)
+  AJ2VF1, AJ2VW1  the side frames' trace in the floor and over the gallery's doorway (gfx_sidetrace.py; look 1 only)
   AJ2Z<n>  the lobby's clock, stopped at 11:45  AJ2Z<n>N  the same new and going, at 11:40 (MAP22 THEN)
 The back of the house is the same in all three: AJ2KW/AJ2KF kitchen,
 AJ2AW attic. Walls repeat every 32 across, as walls are cut at multiples of 32.
@@ -132,6 +133,8 @@ def make(out, rd, front, keyrack):
     def both(name, im):
         out[f"textures/{name}.png"] = out[f"flats/{name}.png"] = im.png()
 
+    import gfx_sidetrace                                         # what MAP22's side frames left (tools/sidetrace.py)
+    gfx_sidetrace.make(out, wall("1", 224, "lobby"))
     for n, c in LOOKS.items():
         lobby, hall = wall(n, 336, "lobby"), wall(n, 128, "hall")
         out[f"textures/AJ2L{n}.png"] = lobby.png()
