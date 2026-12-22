@@ -239,7 +239,7 @@ def yard_after(S, X):
     hall3 = ("R2", dict(lv3, top=FLOOR_TOP_E))
     _rim(S, X, (4736, 3568, 4904, 3576), "s", 512, ("YL", dict(lv1, top=512, kind="parapet")), (4800, 3560))
     _rim(S, X, (5040, 3152, 5048, 3256), "w", FLOOR_TOP_E, hall1, (5032, 3200))         # (clear of the shutter,
-    _rim(S, X, (5040, 3464, 5048, 3568), "w", FLOOR_TOP_E, hall1, (5032, 3500))         # the GANTRY plate)
+    # (the GANTRY plate; and none north of it, 3464..3568: the barred frame A is there)
     _rim(S, X, (4744, 3144, 5040, 3152), "n", FLOOR_TOP_E, hall1, (4900, 3160))
     _rim(S, X, (4864, 2000, 4872, 2240), "w", FLOOR_TOP_E, hall3, (4856, 2120))
     _rim(S, X, (4744, 2240, 4864, 2248), "s", FLOOR_TOP_E, hall3, (4800, 2232))

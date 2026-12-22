@@ -608,6 +608,7 @@ extend class AjarTimeHandler
 		ThirdSelves();
 		GhostDoors();               // goes.zs: the earlier selves do again what they did to doors
 		CommonTick(mo);             // common.zs: the common place's fights
+		AheadTick(mo);              // ahead.zs: the later self behind the bars
 		LastTick(mo);               // last.zs: the last hall's fight
 		ThirdTouch(mo);
 		if (!paradox)
@@ -648,6 +649,7 @@ extend class AjarTimeHandler
 		ThirdExitShut();
 		LastBegin(mo);              // last.zs
 		CommonBegin(mo);            // common.zs
+		AheadBegin();               // ahead.zs: what this go sees of a later one
 		ThirdSchedule();
 		Say(ThirdWords(1, String.Format("Go 1 of %d. Your part ends at plate 1; a door with a clock\non it leads to before, into the start of the next part.", parts)));
 		LevelLocals.MakeAutoSave();
@@ -677,6 +679,7 @@ extend class AjarTimeHandler
 		ThirdExitShut();
 		LastBegin(mo);              // last.zs
 		CommonBegin(mo);            // common.zs
+		AheadBegin();               // ahead.zs: what this go sees of a later one
 		ThirdSchedule();
 		ThirdClearDoor(mo);
 		mo.A_SetBlend("white", 1.0, 40);
