@@ -611,6 +611,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   end of each stocked run, in place of the three pads of Doom's stone; the intake board's two lines; NOW the
   rigs dead where they stood. The design and Vadim's words: "MAP23: the keepers' story and the stock rigs", at
   the end; the story: `STORY.md`, point 6. **A**: a thing in the level with no cause.
+  The plates say "REACH: TEN YEARS ON", not "REACH AS SET: ..." (2026-12-22, "Rig 2 and the check frame", at the
+  end: no machine is set, each only turns its leaf forward; task `map23-rigs` was told).
 - **The keepers' specimen room: MAP27's study in MAP23** (Vadim, 2026-12-21: "in map23 we probably see part of
   the same department, who were studying Doom animals ... So what if we add to map23 some part of map27 that had
   Doom things lab and maybe something else?"; agreed the same day: "Yes, let's add this, not builds for map23 in
@@ -1140,6 +1142,17 @@ builds it:
   the trays are wall pictures round a frame (`tools/map_return.py:481-500`, `tools/gfx_quarter.py`); the 15th and the
   13th here, and the lab QUARTER. Plan and sizes in "Vadim's notes of 2026-12-22", at the end; built after
   `map23-rigs` (the stock rigs 3 to 5 are bodies "after rig 2"), from one body function for all four rigs.
+  **Changed 2026-12-22 by the item below**: the frame he walks through is no longer rig 2. That frame gets a
+  shallow body of its own as the check frame, and rig 2 is a second, small body in the same room.
+- **The frame of the 36 hours is the CHECK FRAME, and rig 2 stands beside it, forward only** (decided
+  2026-12-22 with Vadim, **nothing built**; "Rig 2 and the check frame", at the end; `STORY.md`, "How a time
+  door reaches" and point 6). Vadim: "the only way we're using small machine in the game is our 36 hours move
+  back ... Maybe for 36 hours we need to use something else". Owed, one task, no change to the puzzle or to
+  `tools/puzzle28.py`: (1) the plate, the leaf plate and the four lines that say "rig" reworded; (2) the check
+  frame's cheeks and head as shallow bodies, lit on the 15th, open and unwired on the 13th; (3) rig 2 as a
+  small body of its own with a hatch, a cage at its mouth, its plate "REACH: TEN YEARS ON" and the tag "STOOD
+  DOWN", the same on both days; (4) the lab QUARTER the same; (5) MAP23's photograph: its rig drawn as the
+  hatch machine. **A**: the story's one machine that goes both ways, and Machine 7 without a reason.
 - ~~**MAP22's corner**~~ (decor): built 2026-12-08 with the second version: the stand's rail and trestles under the
   leaning clocked door (`town.zs` Map22Stand, three wall sprites), the tag unmoved, MAP22's tests as they were.
 - ~~**The second version**~~: built and merged 2026-12-08 (task `map28-second`, with `map28-second-hill` joined into
@@ -1270,7 +1283,7 @@ builds it:
 - **Why there are monsters on the night of the 13th, and the end that reads as "solved"** (decided with Vadim
   2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end). Vadim: "in
   map28 end somehow monsters still there THEN, even though I think I solved issue with experiment by hiding the
-  door, right?". Decided: they followed him through rig 2 from the 15th (`STORY.md`, "Monsters THEN, the
+  door, right?". Decided: they followed him through rig 2 (since 2026-12-22 named the check frame, the item above) from the 15th (`STORY.md`, "Monsters THEN, the
   rule"); and hiding the door solves nothing, it is the cause. Owed: (1) whether and how the level shows that
   they came after him (nothing in it does; the wicket's line is the nearest); (2) a check that all of the
   night's company is dead before the level can end, or a reason why the 14th is quiet all the same; (3) his
@@ -70315,6 +70328,83 @@ The sorting is Claude's (Fable). Each note was first read against the code by a 
 
 The doc's title still reads "Map30 here should be backpack in theatre right": that note is no longer in it, and was
 built on 2026-12-19 (`map30-notes-1219`).
+
+## Rig 2 and the check frame (decided 2026-12-22 with Vadim; task `check-frame-story`, PLAN.md and STORY.md only, nothing built; Claude on Fable, one reader on Opus)
+
+Vadim, 2026-12-22: "We know that the Institute staff used small machine something 3 years before THEN to go to the
+future, and they got leak before THEN this way. But the only way we're using small machine in the game is our 36
+hours move back. Is anything there suggesting that that machine can at all move to the future several years? ...
+Is this clear that machine can move both - years to the future ahd hours to the past? Maybe for 36 hours we need
+to use something else (some 3rd test time door or something)? So that small machine will be inclusively for short
+future travels and we somehow have better idea about that?" To the proposal below: "Yes, go as suggested. Only
+plan and story for now, no builds in this session."
+
+**What the game had** (the reader's findings, in main on 2026-12-22):
+- Nothing built says rig 2 ever went forward. MAP23's counter, intake board and photograph say "came through rig
+  2", not from when (`tools/gfx_dogs.py:148-149`, `tools/gfx_dogs3.py:1656-1659`, `:1736`). The one hint that it
+  can be set otherwise was "AS SET" on its plate in MAP28 (`tools/gfx_quarter.py:90-139`).
+- Nothing shows it set: no dial, lever or setting plate. He hangs the clocked (forty-year) door in frame 142 on the
+  15th, its other leaf appears in frame 122 on the 13th (`then.zs:1599`, `tools/ajarthen.py:429-436`), he walks
+  through and takes it down from the 13th's side. In the code the 36 hours belong to the frame, not to the door:
+  `SpanFrom()` knows forty and ten years only (`ajar.zs:250`), `ClockReaches` and `ClockedTwin` name the rig's
+  frame (`then.zs:1587`, `:1599`).
+- A hole, not only an unclear spot: as built rig 2 took a full-size door and a man walked through it. A machine
+  that could also be set years on would have made Machine 7 and Experiment 1 needless.
+
+**Decided:**
+- **A machine only turns a door forward, and none is "set".** A bench machine turns its leaf by the leaf's own
+  reach (rig 2 and the stock rigs 3 to 5: ten years on); Machine 7 also doubles it.
+- **Rig 2 is forward only and truly quarter scale**: a bench machine with a small leaf fixed in it, a hatch at
+  kennel height, a cage at its mouth since the first day. Nobody went forward through it: a man would have to
+  crawl in where the animals come out. That is the reason for Machine 7, "the door a man walks through". Since
+  the stock rigs it is stood down. (Rosie is a pink demon, the photograph shows it: so the hatch is low and wide,
+  not "too small for anything but a dog". What came through came no bigger than the hatch; the board's "TINY RIG
+  2 CAME SMALL" fits.)
+- **The 36 hours belong to the check frame**, the frame he already uses, under a new name: the clock department's
+  instrument for a door booked to Machine 7. It holds any clocked door to 36 hours back and turns nothing forward;
+  the built trays (the 15TH's paper in IN on the 15th, in OUT on the 13th) and the two calendars are its check. It
+  is wired on the 14th for Experiment 1: hence "not wired yet" on the 13th, which strands him as before.
+- **Not a third time door** (Vadim's first thought): a 36-hour door he can carry would be hung anywhere on the
+  13th and take him home, and MAP29 needs him stranded; fixed in a frame it would need a new one-way device; and
+  a new door kind is first met simply in an earlier map. With the check frame the level plays exactly as built.
+
+**To build** (MAP28's list, "Owed"; one task, the making for a worker on Opus; after `map23-rigs`, whose body
+function rig 2 takes):
+1. **Words.** The plate (`tools/gfx_quarter.py:90-139`), both days: "THE CLOCK DEPARTMENT / CHECK FRAME / FOR
+   DOORS BOOKED / TO MACHINE 7 / HOLDS ANY CLOCK TO: / 36 HOURS / BACK" (seven lines as now; the worker fits
+   them). The leaf plate (`tools/map_return.py:67-69`): "DOOR HELD WHILE FRAME IS LIVE". `map28.zs:154`: "The
+   door is held while the frame is live.\nIt opens when the frame is empty." `then.zs:1641`: "The check frame is
+   not wired yet.\nNothing will hang in it." `quarter.zs:28`: "You take down the clocked door.\nOn both days,
+   the frame is empty." Unchanged: "The clocked door opens onto this very frame,\nthirty-six hours before (or
+   after)." (`quarter.zs:27`) and "This frame takes only the clocked door." (`then.zs:1720`). Names in the code
+   (rig, Rig2, quarter) may stay.
+2. **The check frame's body.** The frame stays in the east wall where it is (frames 142 and 122), so the scripted
+   walks hold (`map28test.zs:436-460`, `:795-804`; `quartertest.zs:792-915`). Its two cheeks and the head with
+   the plate become shallow bodies, 16 to 24 deep: instrument posts with dials and a lamp, the trays a real
+   shelf. The 15th: lit, a hum while a door hangs in it. The 13th: the same posts with their panels off, cables
+   coiled, no lamp. The calendars stay pictures (a calendar is flat). The view through the leaf to the second
+   calendar on the west wall is a planned clue (`tools/map_quarter.py:27-31`) and must stay.
+3. **Rig 2's body**, a second thing in the room (256x256x160), on the north or the south wall, where it hides
+   neither the trays and the calendar from the room's door nor the west wall's calendar from the leaf. Machine
+   7's make in small, in place of the proposal in "Vadim's notes of 2026-12-22" (which kept the full frame in
+   it): a body about 128 wide, 64 deep and 96 high on a plinth of bench height, two wings 32 wide, between them
+   an alcove with the hatch at its back, about 64 wide and 56 high, shut by a shutter; a head with the plate
+   "THE CLOCK DEPARTMENT / RIG 2 / BENCH MACHINE, / QUARTER SCALE / REACH: / TEN YEARS / ON" and under it a tag
+   "STOOD DOWN / STOCK: RIGS 3 TO 5". Before the mouth a barred cage about 64x64, its gate shut, a catch pole on
+   the wall beside it (the photograph's). The same on the 13th and the 15th: dark, no lamp, no hum. No way in:
+   the hatch and the cage are bodies, and `tools/mapcheck.py` shows no SLOT through them.
+4. **The lab QUARTER** (`tools/map_quarter.py:88-110`) the same, or without rig 2's body if the lab's room has
+   no place for it: the worker says which.
+5. **MAP23's photograph** ROSIE. THE FIRST THROUGH RIG 2. (`tools/gfx_dogs3.py:1742-1756`): its rig drawn as the
+   hatch machine with the cage, after 3 is built. Task `map23-keepers-photo` (the keepers as people) does not
+   touch the rig and was told.
+6. **Checks**: MAP28's and QUARTER's tests and smoke runs as they are (the walk, the hold, the take-down, the
+   refusal on the 13th), `tools/puzzle28.py` unchanged, the views of the room shot again on both days, and
+   `grep` that no built text says "REACH AS SET" or calls the frame "rig" any more.
+
+**Left open:** whether the check was ever made on door No. 1 (it stands on its rig in bay C on the 14th, MAP24)
+is not said. Whether rig 2's shut hatch should show anything of "ten years on" (a slit, a sound) is not decided:
+as planned it is dead and shut, and the plate and the cage tell it.
 
 ## The side labs taken out (task side-labs-out, 2026-12-22; a worker on Opus for Claude on Fable)
 
