@@ -8,6 +8,9 @@ but not functional"). The numbers are MAP02's; the pictures are tools/gfx_sidetr
                   THEN the frames themselves are there). ajarmap.excerpt brings it to MAP10 and MAP30.
   over(m)         frame B, standing in the gallery's back wall: the doorway to the garden stands in its opening; over it
                   the frame's lintel, the jambs' top and the brick between. MAP02: the upper face of the doorway's mouth.
+  room(m)         room 106 (the locked guest room where BLUE leans): the lying frame of its carpet (tools/side22.py) as frame
+                  A's trace, and the niche over the bed's head, empty, its wood dull and dusty (PLAN.md, "MAP02: room 106's
+                  trace of the lying frame").
   blind(m, ...)   the same in a copy, where excerpt() leaves the doorway out: its mouth as a shallow recess, no way on.
 """
 import ajarmap
@@ -21,6 +24,9 @@ ON = mh2.LOOK == "1"                    # (the pictures are drawn on the first l
 RIM = 4                                 # the steel's width seen in the floor and in the wall
 FILL_W, FILL_H = 64, 160                # AJ2VF1 in units (128 by 320 pixels). MAP10's and MAP30's copies are moved by
                                         # whole multiples of both, so the panning below holds there as it stands
+HOLE = (-1144, -84, -1080, 69.6)        # room 106's lying frame and niche: side22.py's HOLE and NICHE in MAP02 (it asserts
+NICHE = (-1036, -140, -996, -112)       # that they are its own)
+NICHE_Z = (60, 104)
 MOUTH = ((B[0], WALL_Y), (B[1], WALL_Y))
 
 
@@ -41,6 +47,13 @@ def floor(m):
     m.polys[north] = [(288, 408), (288, 448), (512, 448), (512, 408), (x2, 408), (x2, y2), (x1, y2), (x1, 408)]
     base = m.sectors[south]
     assert base == m.sectors[north]
+    _poured(m, A, base)
+    assert len(m.sectors) == n + 3
+
+
+def _poured(m, box, base):
+    """The rim and the filling in the hole `box` left in a floor whose sector is `base`: three sectors."""
+    x1, y1, x2, y2 = box
     a1, b1, a2, b2 = x1 + RIM, y1 + RIM, x2 - RIM, y2 - RIM
     mid = (x1 + x2) / 2
     for x, a in ((x1, a1), (x2, a2)):
@@ -50,7 +63,36 @@ def floor(m):
     m.sectors.append(dict(base, ftex="AJ2VF1", raw=dict(base["raw"], xscalefloor=2.0, yscalefloor=2.0,
                                                         xpanningfloor=float(-a1 % FILL_W),
                                                         ypanningfloor=float(b2 % FILL_H))))
-    assert len(m.sectors) == n + 3
+
+
+def room(m):
+    """Room 106's trace. Its floor's three cells along the hole keep their numbers and their outer edges uncut, as in
+    floor(): the end ones get a notch, the middle one, cut through, its west part; its east part, the rim, the filling and
+    the niche, five sectors, come after all the others."""
+    if not ON:
+        return
+    x1, y1, x2, y2 = HOLE
+    n = len(m.sectors)
+
+    def find(box):
+        return next(i for i, p in enumerate(m.polys) if set(p) == set(rect(*box)))
+    w, e = -1248, -1056                                 # the floor west of the bed (the pillow's row, the quilt's, the rest)
+    low, mid, high = find((w, -88, e, -64)), find((w, -64, e, 48)), find((w, 48, e, 144))
+    base = m.sectors[mid]
+    assert base["floor"] == 0 and base["ftex"] == mh2.ROOM["ftex"] and base == m.sectors[low] == m.sectors[high]
+    m.polys[low] = [(w, -88), (w, -64), (x1, -64), (x1, y1), (x2, y1), (x2, -64), (e, -64), (e, -88)]
+    m.polys[high] = [(w, 48), (w, 144), (e, 144), (e, 48), (x2, 48), (x2, y2), (x1, y2), (x1, 48)]
+    m.polys[mid] = rect(w, -64, x1, 48)
+    m.polys.append(rect(x2, -64, e, 48))
+    m.sectors.append(dict(base))
+    _poured(m, HOLE, base)
+    # the niche: side22.py's; the wallpaper under it hangs from the ceiling as the wall's beside it, the 8 over it are its
+    # wood (as THEN)
+    nx1, ny1, nx2, ny2 = NICHE
+    m.sector(rect(*NICHE), floor=NICHE_Z[0], ceil=NICHE_Z[1], light=base["light"], wall="AJ2VNW", ftex="AJ2VNF",
+             ctex="AJ2VNC", side=base["wall"])
+    m.line((nx1, ny2), (nx2, ny2), dontpegtop=True, dontpegbottom=True)
+    assert len(m.sectors) == n + 5
 
 
 def _clockwise(poly):
