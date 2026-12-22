@@ -334,7 +334,7 @@ class Map26Test : EightTest
 		}
 		Console.Printf("AJARTEST info the level ends at tic %d (next %s)", tic, e.NextMap);
 		Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
-		// MAP26's next is MAP26: the tests are not to start again
+		// MAP28 comes next: no test is to start there
 		CVar.FindCVar("ajar_autotest").SetInt(0);
 	}
 

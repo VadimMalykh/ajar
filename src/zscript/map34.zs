@@ -20,7 +20,7 @@
 //  4  the end: from the end's start room (put there at once, his arms taken at the level's start as in 3), mortal:
 //     the end room lab's MODE 4 run (endtest.zs Solution, once, driven at its place) until D opens; through D, down
 //     the way out: at the rack his arms back as he left them (the shotgun in his hands, the ammunition, the armour and
-//     health untouched by it), the words; Doom's exit door by USE, the exit line: the level left for MAP28. It leans on
+//     health untouched by it), the words; Doom's exit door by USE, the exit line: the level left for MAP26. It leans on
 //     chance (the Revenant's missile, the Cyberdemon's rockets): a run that fails says so and is run again.
 //  5  room 3: one body alone: over bridge 1, the lever, back over bridge 2 to island 2, and no further.
 //  6  room 3: go 1 crosses bridge 1 late; go 2 throws the lever before it has: the universe ends when go 1's self
@@ -381,7 +381,7 @@ class Map34Test : EventHandler
 	{
 		int mode = Mode();
 		if (!mode || !(level.mapname ~== "MAP34")) return;
-		if (mode == 4) Check("levelLeftForMAP28", e.NextMap ~== "MAP28" && stage == 9 && arms && arms.given, String.Format("next %s stage %d", e.NextMap, stage));
+		if (mode == 4) Check("levelLeftForMAP26", e.NextMap ~== "MAP26" && stage == 9 && arms && arms.given, String.Format("next %s stage %d", e.NextMap, stage));
 		Sum();
 		CVar.FindCVar("ajar_autotest").SetInt(0);       // the next level is not to take the test up
 	}
