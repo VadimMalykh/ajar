@@ -520,6 +520,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   (his question playing MAP02, 2026-12-22, "but what about room?"): **built 2026-12-22 (task `side-trace-106`), not
   played by him** ("MAP02: room 106's trace of the lying frame", at the end). The side labs are taken out
   ("The side labs taken out", at the end): MAP22 and MAP26 hold what they tried. **A**.
+- **The lobby's lying frame as a secret under a hatch, as MAP26's** (Vadim, 2026-12-22: "Can we actually make it same
+  way (as a secret) in map22 hall? And left it open in map22 room, so the player first learns concept and than maybe
+  notice that frame in hall and figure out how to open it?"): room 106's frame stays open, the lobby's goes under a
+  hatch. Nothing built; the design (what the lobby's turn carries today and what becomes of it) is being worked out
+  with him.
 - **The start: NOW, in the depot's ruin, the door hung in the fitters' trial frame** (decided with Vadim
   2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end; `STORY.md`,
   point 8 and "Two of him on the 14th"). The level starts THEN on the square and nothing says how he came forty
@@ -762,25 +767,22 @@ frame takes any door" (below: the other maps' frames stay owed there). Struck 20
 shot through a door reaches them": the geometry allows one cluster, three barrels among the pit's imps before the
 first doorway's end 151, on every skill; every other opening and the hub's gates were measured and take none (the
 table in "MAP26: barrels where a shot through a door reaches them (built 2026-12-10)", at the end).
-- **The new start, Entryway's first hall with the lying frame: built 2026-12-22, not played by him** ("MAP26: the start
-  in Entryway's hall, the lying frame", at the end). For his play: the hole seen from the start (it is there, but dark,
+- **The new start, Entryway's first hall with the lying frame: built and played by him 2026-12-22** ("MAP26: the start
+  in Entryway's hall, the lying frame", at the end). The first version, for his play: the hole seen from the start (it is there, but dark,
   half behind the east pillar), the green armour in the niche and in the turned hall's tray, the rim of the green
   corridor's shaft in the turned hall that holds him back, the passage down into Underhalls.
   **Played by him on 2026-12-22**: "map26 - ok, but why can't I go into this hole (it's on the floor now)? Maybe we better
   make some other wall as a floor to avoid that? Also could we put zombies back?", and then: "maybe we put it as a
   secret in map26? I mean we can put on wall something good (mega, BFG??), but hide side frame, so I need to open it
-  first (and figure out that should be side frame somewhere)?" **Built rough on 2026-12-22, NOT MERGED, waits for
-  his play: worktree `.wt/ajar/entry26-wall`** (branch `entry26-wall`, code d3cdb3e1, notes 75b7b663; its own section
-  is in that branch's `PLAN.md`; `cd /data/src/doom/doomer/.wt/ajar/entry26-wall && MAP=MAP26 ./run.sh`): the
-  turned hall on the east wall (the corridor's mouth high in a side wall, no rim), a megasphere in the niche (his
-  BFG not taken: the fights are not tuned), the frame under a hatch flush in the floor beside the east pillar, opened
-  once by USE at its edge, a counted secret when he first stands in the turned hall, id's zombies back by MAP22's
-  twin rule (nobody hurts anybody across the turn). His to judge: whether the hatch is findable; the leaf has no
-  motion (should it get one); zombies are not seen through the standing frame in the turned hall; the steel joints
-  in the hole's sides jump a little on the way in. After his word: mend, merge main into it (the side labs are
-  out of main since: two conflicts in comments, `onside.zs` head: keep S8, drop S4; `onside_slope.py` `turned()`
-  docstring: either wording, keep the `looks` sentence; then drop `AjarSide.moves` and its read in
-  `entry26test.zs`), pack, check, merge.
+  first (and figure out that should be side frame somewhere)?" **Built on 2026-12-22 (task
+  `entry26-wall`)**: the turned hall on the east wall (the corridor's mouth high in a side wall, no rim), a megasphere
+  in the niche (his BFG not taken: the fights are not tuned), the frame under a hatch flush in the floor beside the
+  east pillar, opened once by USE at its edge, a counted secret when he first stands in the turned hall, id's zombies
+  back by MAP22's twin rule (nobody hurts anybody across the turn). **Played by him 2026-12-22 in the rough version**:
+  he did not find the hatch by himself in a short play ("I didn't manage to find the secret yet"); told where it is:
+  "Yes, I tried. All looks good." Kept as built: megasphere, the leaf without a motion, no extra light. His plan for
+  finding it: the concept is learnt in MAP22 first (Owed MAP22, "The lobby's lying frame as a secret"). Merged
+  2026-12-22 (task `entry26-wall`). "MAP26: the turned hall on another wall; the zombies back", at the end.
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
   waits for their play (the whole Circle of Death's, with id's monsters and the third version's tenants, and The
@@ -70521,7 +70523,8 @@ at first.) Merged after it. **Not played by Vadim.**
 
 ## MAP26: the turned hall on another wall; the zombies back (task entry26-wall, 2026-12-22; a worker on Opus for Claude on Fable)
 
-**Rough, to be played by him before the merge.** Play it: in the worktree, `MAP=MAP26 ./run.sh`.
+**Played by him in the rough version on 2026-12-22 and kept as built**: he did not find the hatch by himself in a short
+play; told where it is: "Yes, I tried. All looks good." Play it: `MAP=MAP26 ./run.sh`.
 
 **His words**, on the first version (above, "MAP26: the start in Entryway's hall, the lying frame"), with a picture down the
 green corridor's shaft in T's floor: "map26 - ok, but why can't I go into this hole (it's on the floor now)? Maybe we
