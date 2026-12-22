@@ -336,7 +336,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   `tools/gfx_firstdoor.py` `person()`; MAP11, MAP21, MAP24), the board of honour's eight portraits
   (`tools/gfx_institute.py` `honour_board()`; MAP11, MAP21) and the wall newspaper's "people at the machine"
   (`tools/gfx_longrun.py` `newspaper()`; MAP21, MAP25). Plan: once he has seen MAP23's keepers and they pass, the
-  same hand for these, from that task's helper. That his note reaches these too is Claude's (Fable) reading.
+  same hand for these, from that task's helper. **They pass** (Vadim, 2026-12-22, after playing part of MAP23:
+  "Rigs and photo looks good"): these three are free to be drawn, a task of their own, not begun. That his note
+  reaches these too is Claude's (Fable) reading.
   "Vadim's notes of 2026-12-22", at the end.
 - **Played by hand and the fights tuned.** Nearly every build ends "not played by hand"; "fights tuned by play" is
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
@@ -612,7 +614,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 - ~~**The stones go; the stock rigs bring the animals** (Vadim, 2026-12-20: "maybe we could figure out the way to
   get rid of that stones, and use something built after that rig2, that can get more anymals from the future?").~~
-  **Built 2026-12-22 (task `map23-rigs`), not yet played by Vadim**: rigs 3, 4 and 5 of the clock department, small
+  **Built 2026-12-22 (task `map23-rigs`); played by Vadim the same day, not the whole map: "Rigs and photo looks
+  good"**: rigs 3, 4 and 5 of the clock department, small
   brothers of Machine 7, in place of the three pads; NOW dead where they stood; the intake board's two lines. "MAP23:
   the keepers' story and the stock rigs", at the end, "as built".
   The plates say "REACH: TEN YEARS ON", not "REACH AS SET: ..." (2026-12-22, "Rig 2 and the check frame", at the
@@ -633,6 +636,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
     of the study to the cloakroom's pods and gives the study to Doom on the eve, and changes the code the room
     is cut from. The room is built after its merge; its notes: "MAP23: the keepers' story and the stock rigs",
     at the end. Point 3 (MAP27's side) waits with it.
+  - **Vadim's word, 2026-12-22** (two questions put to him): the place is **the study as before the move** (he
+    first answered "We already moved it from that place in the latest map27"; asked again between the round hall
+    with the pods, the study as before the move, and both, he chose the study); it is made as **a part cut from
+    MAP27 in the classic package and a stand-in room in the plain one**. The section named above, "Vadim's word".
   **B**: seen early, explained later; and the story's "one part stays" is shown nowhere yet.
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
   file): the hall doubled, the north passage, the lecture room, the surgery, the bone room, the gallery, the stalls'
@@ -70365,7 +70372,8 @@ So the rigs are not rig 2's wall pictures but blocks, a small brother of Machine
 - The place is the study's room (id's room 55) with the row of plinths in it, before the row was moved out: on
   the eve, in `map27-gate`, the finds stand in the four pods of the round hall 96 and the study keeps only its
   desk and the log page, inside Doom's part behind a fire door. That gives the move a trace across the maps.
-  It is the reading of both sessions (Claude's), not yet Vadim's word.
+  It was the reading of both sessions (Claude's); **Vadim's word since 2026-12-22: "The study, as before the
+  move"** (below, "Vadim's word").
 - Where it can hang in MAP23 (it must hang on a place built at both times; the hall is NOW only). Measured
   2026-12-22: the stalls' leg, east wall x 1536, y 288..1536 (nothing of the map east of it); the kennels'
   passage and west leg, west wall x -1040, y 544..1216; the big run's passage, south wall y -1456, x 944..1072
@@ -70375,6 +70383,7 @@ So the rigs are not rig 2's wall pictures but blocks, a small brother of Machine
   host map; it needs doom2.wad, so the seven parts of the maps 11 to 20 are in the classic package only, and
   `PARTS` has no study. `eve27.study27` is not callable for another map as it is (module positions, MAP27's
   sector 134). To settle first: a part as those seven (classic only), or the room drawn by MAP23's own generator.
+  **Settled 2026-12-22: both, each in its package** (below, "Vadim's word").
 - The numbers: MAP27's row is 1 to 8 on plinths and pallets and 9 to 11 on the table (11 the skull under the
   bell). The animal things take the first numbers in MAP23, so MAP27's finds move up by as many (point 3 of
   2026-12-21, MAP27's side, with the cellar as the big run): one task with the room or after it.
@@ -70384,6 +70393,27 @@ So the rigs are not rig 2's wall pictures but blocks, a small brother of Machine
   not written. They are where "what three years taught them" is told, if anywhere.
 - The proof: `tools/puzzle23.py` is a hand-written graph and does not read the map; the bigger house added
   rooms and left it alone. A wing with no frame joined to one region needs no entry.
+
+**Vadim's word on the room, 2026-12-22** (after he played part of MAP23: "Rigs and photo looks good"; two questions
+by Claude on Fable, one reader on Opus before them):
+- **What the reader found.** MAP23 is in the plain package only (`tools/build_gen.py` `MAPS`; not in
+  `tools/classic.py` `levels()`) and wholly drawn by its own generator; MAP27 and MAP26 are in the classic package
+  only, and no plain map shows the study. The rule of "Decided" ("No copy of id's maps, changed or redrawn, goes
+  into the repository or the package") forbids MAP23's generator the study's own shape. A host carries a part by a
+  second, classic version of the whole map (`map_parts.plain_level`, `same_as_plain`, then `part()`; MAP13's
+  trials hall, `level13`), the plain map keeping its wall; or by a stand-in, as MAP25's `build(classic=False)`
+  (`tools/map_opendoor.py`), a plain room of Ajar's own on Entryway's spot.
+- **The place: "The study, as before the move."** Asked first whether THEN should show the study with its row, he
+  answered "We already moved it from that place in the latest map27"; asked again which place then (the round hall
+  with the pods as in the latest MAP27; the study as before the move; both), he chose the study. So MAP23 THEN
+  shows the lab's older home, the row of plinths still in it, and MAP27 on the eve shows it emptied to its desk
+  with the finds in the pods: the two maps differ on purpose.
+- **How it is made: "Cut part + stand-in."** Classic package: the real study cut from MAP27 and sewn to MAP23, so
+  a classic MAP23 (`want("MAP23")` in `classic.py`, a `PARTS` entry for the study; neither exists). Plain package:
+  a plain room of Ajar's own shape at the same door, with the same plinths, desk and bell. One furniture function
+  for both shells; the door THEN and the sealed door NOW are the same in both. The row is not in `eve27.study27`
+  after `map27-gate`: the part's dressing puts it back for MAP23.
+- Still waits for `map27-gate`'s merge (in flight on 2026-12-22, a rough version for his play first).
 
 ## Vadim's notes of 2026-12-22 (a Google Doc, four notes, five pictures): what was mended and what is owed (task `notes-1222`, PLAN.md only; Claude on Fable, four readers on Opus)
 
@@ -70677,6 +70707,8 @@ he can stand in the store and see its blue surround (read from the code and the 
 plain level) has raw timber over 242, as it has over the piers' mouths.
 
 ## MAP23: Vadim's note of 2026-12-22: the staff in Rosie's photograph (task `map23-keepers-photo`; a worker on Opus for Claude on Fable)
+
+**Seen by Vadim in play, 2026-12-22** (part of the map): "Rigs and photo looks good".
 
 His words: "Map23 - could we get more realistic institute staff pictures?" (his picture: the photograph "ROSIE. THE FIRST
 THROUGH RIG 2" on the yard's west wall NOW, close; the two keepers were a disc, a rectangle and two sticks each beside
