@@ -71374,11 +71374,10 @@ steered to a clear line at the patch (three seconds at most), fires into it for 
 the sound at the wall), it falls at both times, and she turns on him. Saved and loaded in the volley, it ends in the
 same fall.
 
-**4. The other modes**, on the package of the plain `./build.sh` (code 8c807602 for 1, 2, 7 and 11,
-8a194b6f for 19 to 22, 3e3f1640 for the rest; between them only the size of the volley's dust and lines of the tests changed):
+**4. The other modes**, the last round on the packed package (code 6807991d, main merged in), its modes' counts:
 1: 69 (ends in MAP26); 2: 75, and 75 with a save and a load twice, in the still house and after the burst; 3: 55; 4: 68; 5: 15;
 6: 72; 7: 95 (ends in MAP34); 10: 18; 11: 50 at skill 2 and at skill 4; 14: 16; 19: 18; 20: 12; 21: 26; 22: 5 (saved in the
-volley and with the wall down); 29: 3; 30: 9; 31: 2; 35, new, the rack: 20 (its two refusals, the found doorway stopping a wide
+volley and with the wall down); 29: 3; 30: 9; 31: 2; 35, new, the rack and the gatehouse's lamp: 23 (its two refusals, the found doorway stopping a wide
 door, the ledges AFTER walked out and back with BLUE in hand). None failed.
 Checks gone, with their reason:
 - 19 to 22: the SETTLED and VACANT lines, the wall whole again after a kill, a second mastermind after the first's death:
@@ -71403,9 +71402,8 @@ to the ten-year door is clear by 64, and MODE 2 walks it.
 **6.** STORY.md, "The gate", points 6 to 9. **7.** The card AFTER is rusted from its edges and nail and takes the wall's
 light. `eve27.check` runs inside every classic build (eve27.dress calls it): 1048 things (245 solid), 30 paints, clear.
 
-**Against main's package:** MAP11, PARTS and the rest of the classic pack main's bytes, MAP27 alone differs; room 70 equal (0 lines, 0 things, at both times);
-tools/portalcheck.py --shown: main's eight portals, no other. In ajar.pk3 MAP02, MAP23, MAP24 and MAP30 differ and the side labs are
-still there: main moved since this branch left it. Against part 1's package no map of ajar.pk3 differs.
+**Against main's package** (main at 6b66ba81): of all maps MAP27 alone differs, in either package; MAP11, PARTS main's bytes; room 70
+equal (0 lines, 0 things, at both times); tools/portalcheck.py --shown: main's eight portals, no other.
 
 **Rough.** The volley's sounds were chosen by name and not listened to. The tests' player does not fight. In the still house
 the octagon is dim: the card and the benches are hard to make out there.
