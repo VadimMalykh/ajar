@@ -70802,6 +70802,21 @@ Citadel is also sound (3,261,282 states, none stuck), with the same 13 moves.
 leaves and BLUE lean as every door does. The night room is `ajarmap.way_home`'s, as in the other maps, without the
 candelabrum that would stand in 109's doorway.
 
-@@TESTS@@
+**The tests** (`src/zscript/map26.zs`, `Map26Test`; `MAP=MAP26 MODE=n tools/smoke.sh`), each brought to the fifth
+version or left:
+- **1, rewritten from the leaf on**: a leaf out of the niche (the ledges down), the pit, the Circle to id's exit room, the
+  leaf hung in 112; the second leaf in 110; the Pair walked both ways; BLUE not reached before 667; 666, 667; BLUE into 104 and
+  through it; the bars refuse; the leaves to 109 and 111; BLUE carried in through the Pair into 190: `levelExited`. The
+  rough version's walk with the Pair (its MODE 16) is in it. He is put from place to place where id's ways are between,
+  as before.
+- **16, new**: the way without a leaf (GREEN in 109, BLUE walked in by Underhalls' closet): `levelExited`.
+- **2**: BLUE's way back is walked as every door's (it stopped at the pane).
+- **8**: the pane's, the rusted leaf's, the skulls' and the opening bars' checks are dropped with their subject. New: no skull
+  in the level; the bars refuse three cards and three skulls from both sides; no way out of the night room on foot; every
+  one of the seven doors hung in 109 and in 190, and only BLUE in 190 makes the way out; a leaf swapped for a colour and
+  back; 110 to 113 walked both ways with GREEN; the walk up the stair to 113; BLUE taken down out of 190 (the way out shut)
+  and hung again.
+- **9**: 87 views (69 on new); **10**: its words only.
+- **3 to 7, 11 to 15**: as they were (14 and 15 are the start's, `entry26test.zs`).
 
 **Not played.** Nothing of this version is played by Vadim: "Owed", MAP26, D and A.
