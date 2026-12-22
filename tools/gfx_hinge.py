@@ -550,7 +550,7 @@ def wall_bits(out):
                 d = ((x - r) ** 2 + (y - r) ** 2) ** 0.5 / r
                 if d < 1 - 0.25 * rnd.random():
                     im.set(x, y, (*shade((186, 170, 152), rnd.uniform(0.85, 1.1))[:3], int(a * (1 - d * d))))
-        out[f"sprites/AJWD{f}0.png"] = im.png(grab=(r, r))
+        out[f"sprites/AJWK{f}0.png"] = im.png(grab=(r, r))
 
 
 # AFTER in the still house (map27.zs KeepThings): the finds' two firesticks burnt out: id's own sprites by name, cut off

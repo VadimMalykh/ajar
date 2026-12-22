@@ -2331,7 +2331,7 @@ class AjarWallChip : Actor
 class AjarWallPuff : Actor
 {
 	Default { Radius 2; Height 2; +NOBLOCKMAP +NOGRAVITY +NOINTERACTION RenderStyle "Translucent"; Alpha 0.7; }
-	States { Spawn: AJWD A 4; AJWD B 5; AJWD C 6; Stop; }
+	States { Spawn: AJWK A 4; AJWK B 5; AJWK C 6; Stop; }
 	override void Tick() { Super.Tick(); SetOrigin(pos + (0, 0, 0.5), true); }
 }
 
