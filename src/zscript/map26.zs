@@ -27,6 +27,7 @@
 // - The stair risen (667: its first step at 24), 667 rises no more (2026-12-03, with the lion's cage: an arch-vile in
 //   the hub): Keep667. (In the third version the stair's rise also opened the door from the vestibule into the night
 //   room; since the fourth there is neither. BLUE leans at the stair's top: the fifth version.)
+//   Until then no USE reaches BLUE from the first step (StairReached).
 // - Everything on the Circle's island dead (what stood there at the load, wherever it is now), the strip north of it
 //   (id's tag 4: 50004) rises 128 to the ring's floor, in the ring's flat and no longer nukage: the island's bridge, and
 //   its prize can be fetched. Since the fourth version id's switch in 58 (line 462: S1 Plat_RaiseAndStayTx0 50004) does
@@ -198,8 +199,18 @@ class Map26 : EventHandler
 			stairUp = true;
 			stairAt = level.maptime;
 			Keep667();
+			StairReached();
 		}
 		if (!bridgeUp && islanders.Size() && !IslandersAlive()) RaiseBridge();
+	}
+
+	// The edge from the stair's first step (8) up to its top (40) lets no USE by until 667 has raised the step
+	// (map_anydoor.py, blockuse): BLUE leans up there, and hands reached it from the step before the last fight.
+	void StairReached()
+	{
+		let it = level.CreateSectorTagIterator(STAIR_TAG);
+		int i = it.Next();
+		if (i >= 0) for (int k = 0; k < level.sectors[i].lines.Size(); k++) level.sectors[i].lines[k].flags &= ~Line.ML_BLOCKUSE;
 	}
 
 	// Dead Simple's 667 is Doom's own (map07special, A_BossDeath): an arachnotron dies and none of its class lives, and

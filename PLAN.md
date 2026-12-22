@@ -789,13 +789,15 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP26 "Any Door Will Do"
 
-The fourth version (built 2026-12-03: "MAP26 "Any Door Will Do": the fourth version, as built (2026-12-03)", at the
-end: the whole Circle of Death, The Citadel, the way out in its exit building behind id's three bars, the Pair). Struck
-with it: "an exit puzzle", "a Pair somewhere in MAP26", "more of Circle of Death", and MAP26 in "the way out's brass
-frame takes any door" (below: the other maps' frames stay owed there). Struck 2026-12-10: C, "barrels put where a
-shot through a door reaches them": the geometry allows one cluster, three barrels among the pit's imps before the
-first doorway's end 151, on every skill; every other opening and the hub's gates were measured and take none (the
-table in "MAP26: barrels where a shot through a door reaches them (built 2026-12-10)", at the end).
+The fifth version (built 2026-12-22: "MAP26 "Any Door Will Do": the fifth version (built 2026-12-22)", at the end:
+BLUE the last fight's prize, both leaves of the Pair loose, the night room whole, four frames more), on the fourth
+(built 2026-12-03: "... the fourth version, as built (2026-12-03)": the whole Circle of Death, The Citadel, the way
+out in its exit building behind id's three bars, the Pair). Struck with the fourth: "an exit puzzle", "a Pair
+somewhere in MAP26", "more of Circle of Death", and MAP26 in "the way out's brass frame takes any door" (below: the
+other maps' frames stay owed there). Struck 2026-12-10: C, "barrels put where a shot through a door reaches them": the
+geometry allows one cluster, three barrels among the pit's imps before the first doorway's end 151, on every skill;
+every other opening and the hub's gates were measured and take none (the table in "MAP26: barrels where a shot through
+a door reaches them (built 2026-12-10)", at the end).
 - **The new start, Entryway's first hall with the lying frame: built 2026-12-22, not played by him** ("MAP26: the start
   in Entryway's hall, the lying frame", at the end). For his play: the hole seen from the start (it is there, but dark,
   half behind the east pillar), the green armour in the niche and in the turned hall's tray, the rim of the green
@@ -819,10 +821,7 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
   waits for their play (the whole Circle of Death's, with id's monsters and the third version's tenants, and The
   Citadel's, 174 of id's on skill 3, included; both new in the fourth version and never played).
-  Nor played since the night room lost its grille (2026-12-05: a pane of glass in the mouth of BLUE's far side,
-  "MAP26: the night room without its grille (built 2026-12-05)"): seen in shots only; monsters following through
-  BLUE into the recess behind the pane were not tested. Told to Vadim as his to judge: the pane, or no pane and a
-  brass frame that takes BLUE only (against B below).
+  (The pane of 2026-12-05 in the mouth of BLUE's far side went with the fifth version: D, below.)
   For that play, from the walk of 2026-12-05 ("The owed walk and the three views", at the end): no skull and no
   card is wanted between the alcove and the courtyard, but the way into the castle is id's own and is not a straight
   one: the south gate's passage is shut by a block until id's switch in the small room east of the start is used,
@@ -846,6 +845,7 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
   - **MAP13, MAP15 (the plain frame, VIOLET's) and MAP24: to build**, each with the frame open and a pane of glass
     over the door's far side in the night room, as MAP26 has (the survey's variant C, clean in all three). He has
     not judged MAP26's pane in play yet: if he refuses it there, these three go back to one-door frames.
+    (Since MAP26's fifth version, 2026-12-22, MAP26 has no pane any more: the pane is his to judge in MAP24 and MAP15.)
     **What became of the three (2026-12-11, task `frames-pane`; "The way out's brass frame with a pane: MAP24
     (built 2026-12-11)", at the end):**
     - ~~MAP24~~ **built**: frame 106 plain brass, any door hangs in it, only BLUE makes the way out; BLUE's far
@@ -917,28 +917,12 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
     no frame at all; its towers lost their purpose when the skulls went behind the bars.
   - **The skulls are an optional walk back** (the bars, for a BLUE left behind); taken with BLUE in hand they do
     nothing, which is what he asked ("why that?").
-  **Built rough on 2026-12-22, NOT MERGED, waits for his play: worktree `.wt/ajar/map26-pair-loose`** (branch
-  `map26-pair-loose`, code 87ef414b; its own section is at the end of that branch's `PLAN.md`;
-  `cd /data/src/doom/doomer/.wt/ajar/map26-pair-loose && MAP=MAP26 ./run.sh`):
-  - **The first design failed in the model and was not built** (BLUE in the hub as now, the night room without its
-    pane, a leaf on a tower): 12 moves from the hub with no Circle, no Citadel, no arena, no leaf (GREEN carried in
-    through BLUE and hung in 109, BLUE walked in by Underhalls' closet). It is "Owed", B's known reason for `only`
-    and for the pane; the session (Claude on Fable) took the pane out without seeing it. Refusing the other colours
-    in 109 and 190 mends it (18 moves) and was not taken: it undoes B.
-  - **What is built** (`tools/puzzle26rough.py`, V2: 1,246,514 states, none stuck, the Circle, The Citadel and 667
-    each forced; with the frames, V2F, 1,247,003, the same): BLUE is the last fight's prize, at the top of the
-    arena's stair; both TEAL leaves loose in hub NW behind the yellow card's gate (one in the niche, one beside it);
-    the night room whole (no pane, 109 empty, no skulls, the bars shut for good); three new frames, 110 in The
-    Citadel's courtyard, 111 in the forecourt, 112 in the Circle's exit room (The Citadel's start and the east
-    court took none). A scripted walk with the Pair ends the level (MODE 16, the player put from place to place).
-  - **His to judge:** the Pair is not needed, GREEN (13 moves, a long walk back) or RED with GREEN in The Crusher's
-    hall (15) stand in for it, the Pair's way is 18; The Crusher and the yellow card are needed only for the
-    leaves; BLUE no longer shows the night room from the hub; whether the Pair has work in the middle at all
-    while the fight by doors is as it is. MODES 1, 8, 9 and 10 and `puzzle26.py` still describe the fourth version.
-  - After his word: mend, the model proper (`puzzle26.py`), the tests, the look, merge main, pack, check, merge;
-    or `wt.sh rm ajar map26-pair-loose`.
-  Proposed to him beside it and not begun: the fight by doors made to work (the four above) with held-back
-  ammunition in the Circle and The Citadel.
+  **Built: the fifth version** (2026-12-22; Vadim: "Let's merge and make final version and I'll play later. If any
+  issues it will be separete task for fixes."; its section, with what was accepted, is at the end). Still owed under D:
+  - The fight by doors made to work (the four reasons above), with held-back ammunition in the Circle and The Citadel:
+    proposed to Vadim, not asked for.
+  - The fifth version is not played by him: the Pair's way and GREEN's, monsters that follow through BLUE into the
+    night room, whether the frames in the middle have work.
 - **Since the swap it follows MAP27** (2026-12-22, "The play order: MAP25, MAP27, MAP26, MAP28", at the end):
   `PLAN.md`'s "No wide door before MAP27" and any start words that assume MAP25 just behind him are to be looked at;
   MAP34 returns here.
@@ -70755,96 +70739,68 @@ worker's run beside it (1 check; the task's earlier package 0): that walk fails 
 near a rig. **For Vadim's play**: whether the rigs read as machines from the runs, rig 5 NOW (very dark from the
 run), the kennels' name board on its new wall.
 
-## MAP26: the Pair's two leaves loose, rough (task map26-pair-loose, 2026-12-22; a worker on Opus for Claude on Fable)
+## MAP26 "Any Door Will Do": the fifth version (built 2026-12-22)
 
-**The first design had a skip and was not built (below). Variant V2 was then chosen and is built rough, to be played:
-"Built rough", at this section's end.**
+> Task `map26-pair-loose`; a worker on Opus for Claude on Fable. Vadim, 2026-12-22, of the doors ("Owed", MAP26, D): "our
+> doors have not enough work in the map", and of the rough version: "Let's merge and make final version and I'll play
+> later. If any issues it will be separete task for fixes."
 
-The design tried: both TEAL leaves loose (one at the arena's stair as now, one in The Citadel at the place of one of
-id's skulls), the night room whole (no pane: BLUE hung anywhere is a way in and out on foot), the skulls out and id's
-bars shut for good, frame 109 empty and taking any door, the brass frame as now.
+**What it is** (`tools/map_anydoor.py`, `src/zscript/map26.zs`; "own" coordinates are the id map's). The fourth version
+("... the fourth version, as built") but for this:
+- **BLUE is the last fight's prize**: it leans at the top of the arena's stair (Dead Simple's own (-656, -200)), where a
+  TEAL leaf leaned; 667 raises the stair's first step. Before that BLUE is seen up there and not reached: the top's edge
+  lets no USE by (`blockuse`) until the step has risen (`Map26.StairReached`). The test found that a USE from the first
+  step took it over the edge, 72 on and 32 up; the fourth version's leaf had the same hole.
+- **Both leaves of the Pair are loose**, in the hub's NW behind the yellow card's gate: one in id's red skull's niche
+  (1120, 3232), one just outside it on the slanted wall to the west (1033, 3314); the niche is 64 wide and holds one.
+  Taking either lets the ledges down (it was BLUE).
+- **The night room is whole**: no pane, no rusted leaf, no skulls. Frame 109 in its north wall is empty and takes any door,
+  as 190 (brass) does. BLUE hung anywhere, or any door hung in 109 or 190, is the way in; there is no other.
+- **id's three bars never open.** A USE at them, from either side, with any card, skull or door: "The bars are rusted
+  shut." (as MAP28's court gate). Their lines carry Thing_Activate for a tid nobody has (2695); `Map26.Bars` refuses them
+  and says it. They keep id's key-door strips.
+- **Four ordinary frames more**, 128 by 128, any door, id's walls round them untouched:
 
-**The model**: `tools/puzzle26rough.py`, a variant of its own (`tools/puzzle26.py` and its kept lines are untouched,
-the build does not run it). Run by hand in `ajar-build:2`, `pypy3 tools/puzzle26rough.py full` (12 min, under 3 GB) and
-`... skips` (under a minute).
-- 1709242 states, 17921532 moves; the end is reached from every one of them (0 stuck).
-- **The shortest way is 12 moves and enters neither the Circle, The Citadel nor the arena**, and takes no leaf: the red
-  card; RED hung in N; the crusher's switch; the yellow card; BLUE hung in a hub gate; GREEN carried in through BLUE
-  and hung in 109; BLUE taken down, carried to Underhalls' closet (GREEN's far side, open since the trap), in through
-  GREEN, hung in the brass frame. It is point 7 (d) of the fourth version, harmless there because the night room was
-  shut until the first leaf; with the pane gone it is open as soon as BLUE is had (the yellow card; no blue card).
-- So nothing after BLUE is forced: not 667, not either leaf. 4876 of the 29862 states the end is a move from have no
-  667.
-- GREEN refused by the night room's frames alone does not mend it: 13 moves, GREEN hung in The Crusher's hall and RED
-  in 109.
-- With GREEN never taken, or RED never taken, there is no way that leaves out the Circle.
-
-**Measured for the next decision, not decided**: if BOTH frames of the night room (109 and the brass one) refuse
-GREEN, RED, YELLOW and VIOLET, so that only BLUE and the leaves hang there, the shortest way is 18 moves and there is
-none without the Circle, The Citadel, the arena, or either leaf. Whether a state is stuck then was not searched. It
-gives up "the brass frame takes any door" (the level's name).
-
-**Not done**: the map, the ZScript, the checks, the choice of the skull's place for the second leaf.
-
-**Two variants, model only (2026-12-22, after the skip above).** BLUE's home is the top of the arena's stair (after
-667); the rest as the rough design: the night room whole, no skulls, the bars shut for good, 109 and the brass frame
-taking any door. V2: both leaves where BLUE leaned (hub NW, the yellow card's gate); V2T: both in The Citadel.
-`pypy3 tools/puzzle26rough.py full V2`, `... ways V2` (and V2T; 9 and 31 min for the full ones, under 3 GB).
-
-| | V2 | V2T |
+| frame | where | wall, own coordinates |
 |---|---|---|
-| states / moves | 1246514 / 13224127 | 3261282 / 35942534 |
-| stuck states | 0 | 0 |
-| Circle, The Citadel, 667 | each forced | each forced |
-| shortest way, no leaf in it | 13 moves | 13 moves (the same) |
-| shortest, RED standing in for the Pair | 15 | 15 |
-| shortest, the Pair bringing BLUE in | 18 | 14 |
+| 110 | The Citadel's courtyard (sector 39) | west wall x -368, y 496..624, 64 north of the doorway to the arena (152) |
+| 111 | The Citadel's forecourt (Ajar's) | north wall y 2376, x 360..488, 104 east of the bars; its stub 48 deep, not 80 (190's recess is behind) |
+| 112 | the Circle's exit room (sector 118) | north wall y 2688, x 2240..2368; two of id's lines of 64 (830, 831) joined to one, no wall moved |
+| 113 | the yard one stair up from the Circle's east court (sector 67) | north wall y 1728 (line 318), x 1968..2096 |
 
-- **The Pair is not needed in either.** The 13 moves: the red card; YELLOW hung in N; the blue card; 666; 667; BLUE
-  taken, hung in a hub gate; GREEN carried in through it, hung in 109; BLUE taken down, walked through Underhalls'
-  closet and GREEN, hung in the brass frame. With RED: RED in 109, GREEN in The Crusher's hall as the way to it.
-- Without a leaf, GREEN or RED must hang in the night room: YELLOW and VIOLET, alone or together, do not do it.
-- **RED's Crusher and the yellow card are no longer forced**: only BLUE's gate (NW) asked for that card. In V2 the
-  Pair's way needs it (the leaves are behind that gate), in V2T nothing does.
+  The Citadel's start and the east court itself (sector 95) have no wall that takes one (slanted, or rooms behind).
 
-### Built rough (2026-12-22): V2 with three frames more
+**The model** (`tools/puzzle26.py`, rewritten; `tools/puzzle26rough.py` is gone): seven doors, a state one integer, the
+frames exactly the built ones. Set to the fourth version's level its engine gives that version's own numbers (935,973
+states, 7,527,272 moves, 42,657 states the end is a move from, shortest 15), when the player's stretch is kept as that
+model kept it; the file's text has the one difference. The lines (17 min under CPython on a busy machine; kept beside the
+file's hash as before):
+- 1,247,003 states, 14,920,720 moves; **the end is reached from every one**; the shortest way 13 moves.
+- In every state: no YELLOW without the red card; no leaf without the yellow card; the pit, the Circle and the arena
+  only with the blue card; The Citadel only with the red and the blue card; the arena only by The Citadel; the blue
+  armour room only with VIOLET; VIOLET only after the switch; **BLUE and the stair's top only after 667**; the night
+  room only through BLUE or a door hung in it; the end only with BLUE in 190 and 667 (25,575 states).
+- Forced (without it everything is searched and there is no end): **the Circle, The Citadel, 666, 667**.
+- Free: the Pair (13 moves with no leaf); The Crusher, the yellow card and the Pair together (13); GREEN in the night room
+  (RED there: 15); every colour in the night room (the Pair brings BLUE in: 18); the fourth version's four orders (C and
+  K, the trap and the closet, either first: 15, 13, 13, 14).
+- Gone with the fourth version: "no BLUE without the yellow card", "the brass frame's half only after 667" (it is BLUE now).
 
-**To play**: `cd /data/src/doom/doomer/.wt/ajar/map26-pair-loose && MAP=MAP26 ./run.sh` (reads that worktree's
-`build/ajar.pk3` and `build/ajar-classic.pk3`; the main checkout has nothing of it). Not merged, waits for his play.
+**Accepted, not to be mended** (the session's, before the merge):
+- The Pair is not needed. GREEN stands in for it (BLUE hung in the hub, GREEN carried in through it and hung in 109,
+  BLUE walked in by Underhalls' closet), or RED with GREEN in The Crusher's hall. It is the level's name.
+- The Crusher and the yellow card are needed only for the leaves.
+- BLUE no longer shows the night room from the hub early on.
 
-**What is built** (`tools/map_anydoor.py`, `src/zscript/map26.zs`; "own" coordinates are the id map's):
-- BLUE leans at the top of the arena's stair (Dead Simple's own (-656, -200)), where the loose TEAL leaf leaned.
-- Both TEAL leaves are loose, in the hub's NW: one in the niche where BLUE leaned (1120, 3232), the other just outside
-  it on the slanted wall to the west (1033, 3314): the niche is 64 wide and holds one leaf. Taking either lets the ledges
-  down (it was BLUE).
-- The night room is whole, no pane: BLUE hung anywhere is a way in and out on foot. 109 empty, any door; 190 as it was.
-- No skulls; the three bars have no special and never open.
-- Three ordinary frames more, 128 by 128, any door:
-  - **110**, The Citadel's courtyard (sector 39): its west wall x -368, y 496..624, 64 north of the doorway to the arena.
-  - **111**, the forecourt: its north wall y 2376, x 360..488, 104 east of the bars. Its stub is 48 deep, not 80 (the
-    brass frame's recess is behind).
-  - **112**, the Circle's exit room (sector 118): its north wall y 2688, x 2240..2368. id's wall there is lines of 64; two
-    of them (830, 831) were joined to one. No wall was moved. Further west its open leaf stood across the doorway to The
-    Citadel and a USE at the leaf met the doorway.
-- **Left out, no wall that takes a frame**: The Citadel's start (the block round the alcove has slanted sides and walls
-  of 64 to 96; the gatehouse's walls have rooms, not void, behind them; the nearest wall that takes one is about 1000
-  away) and the Circle's east court, sector 95 (its long walls are slanted, the one straight wall of 128 holds the doorway's far end
-  251). The yard one stair up from the court (sector 67) has straight walls that take one, e.g. line 318, y 1728, x
-  1872..2472: not built, it is not the place asked for.
+**Why not otherwise.** BLUE left in the hub with the night room whole has a skip: 12 moves with no Circle, no Citadel, no
+arena and no leaf (GREEN hung in 109 as above). It is what the pane kept out. To refuse the other colours in 109 and
+190 mends it as well (18 moves) and undoes "the brass frame takes any door" ("Owed", MAP26, B). Both leaves in The
+Citadel is also sound (3,261,282 states, none stuck), with the same 13 moves.
 
-**The model, V2F** (V2 with all five frames; `pypy3 tools/puzzle26rough.py full V2F`, 10 min, `ways V2F`): 1247003
-states, 15343827 moves, 0 stuck; the Circle, The Citadel and 667 each still forced; the shortest way 13 moves, the same as V2's,
-with no leaf in it; RED instead of the Pair 15, the Pair bringing BLUE in 18. The map has three of the five frames. That set was
-not searched by itself; V2 (none of them) and V2F (all) both have no stuck state, and equal frames are merged in the model.
+**The look.** Frames and stubs wear what every frame of MAP26 wears, in id's walls (110, 112, 113) and the forecourt's (111). The
+leaves and BLUE lean as every door does. The night room is `ajarmap.way_home`'s, as in the other maps, without the
+candelabrum that would stand in 109's doorway.
 
-**Checks**: MODE 16 (new, `tools/smoke_MAP26_16.cfg`), the way with the Pair: 32 checks, 0 failed, `levelExited=1`. It takes, hangs
-and walks through every door by the player's USE and keys, in god mode with the arena's monsters only, but is PUT from
-place to place (the three cards given): the long ways between are not walked in it.
-On the package to be played: `classic.py mapcheck MAP26` 97 problems, the same list as main's; `thingcheck` 20, as main;
-`itemcheck` 0; `leafcheck`: the leaves in 109 to 112 and 190 stand clear.
+@@TESTS@@
 
-**Rough or missing**: MODES 1, 8, 9 and 10 are the fourth version's and fail or stop on this one (they want the rusted
-leaf, the skulls, the pane); `tools/puzzle26.py`, the build's model, still describes the fourth version; no look pass
-(the second leaf only stands against its wall; the bars look like id's key doors and say nothing when used); fights,
-budget and texts untouched; saves of the merged MAP26 do not fit this one. **The Pair is still not needed** (GREEN or
-RED can stand in for it).
+**Not played.** Nothing of this version is played by Vadim: "Owed", MAP26, D and A.

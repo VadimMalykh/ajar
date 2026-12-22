@@ -124,7 +124,7 @@ H_DOORS = (78, 76, 37, 34, 32, 46, 43, 84)
 H_NICHE = 93                       # the red skull's niche: a TEAL leaf leans there
 # the two TEAL leaves: one in the niche (id's red skull at (1120, 3216)), which is 64 wide and holds one leaf; the other
 # beside its mouth, on the slanted wall west of it (line 563, (1088, 3264) to (960, 3328)), 20 off it
-NW_LEAVES = ((1120, 3232, 270), (1033, 3314, 63))
+NW_LEAVES = ((1120, 3232, 90), (1033, 3314, 63))
 # the walls trim() leaves behind the alcoves, as (line, its first vertex, its second): each a seam into an own sector
 SEAMS_H = {"N": (123, (1920, 2880), (2112, 2880)), "S": (67, (2080, 2344), (1952, 2344)),
            "SW": (101, (1856, 2336), (1768, 2424)), "W": (58, (1760, 2528), (1760, 2656))}
@@ -695,6 +695,9 @@ def own():
     s1 = [(-720 + dx, -288 + dy), (-592 + dx, -288 + dy), (-592 + dx, -256 + dy), (-720 + dx, -256 + dy)]
     m.sector(s1, floor=8, ceil=D_SKY, id=667, wall="BRICK4", side="STEP1", ftex="RROCK19", ctex="F_SKY1", light=192,
              d_look="d_step")
+    # a USE from the first step does not reach over the top's edge until 667 has raised the step (map26.zs, WorldTick):
+    # it reached BLUE, 72 on and 32 up, before the last fight (found by the test, 2026-12-22)
+    m.line((-720 + dx, -256 + dy), (-592 + dx, -256 + dy), blockuse=True)
     m.sector([(-720 + dx, -256 + dy), (-592 + dx, -256 + dy), (-592 + dx, -176 + dy), (-720 + dx, -176 + dy)],
              floor=40, ceil=D_SKY, wall="BRICK4", side="STEP1", ftex="RROCK20", ctex="F_SKY1", light=192,
              d_look="d_top")
