@@ -89,6 +89,10 @@ def far_id(colour):
 RAW_TRIM = ("AJRAWTR", "AJRAWTF")
 RAW_FACE = "AJRAWFR"
 RAW_FRAME = dict(trim=RAW_TRIM, blank=RAW_FACE)
+# ... and a far side that stands BEFORE, where nobody knows of doors yet (MAP24's trial pit, 242, 2026-12-22): the same
+# timber, and while its door is not hung a doorway boarded up, not the door's colour (`blank` on a far side: user_shut)
+RAW_BOARDS = "AJRAWBD"
+RAW_FAR = dict(trim=RAW_TRIM, blank=RAW_BOARDS)
 
 
 def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=None, arch=None, trim=None,
@@ -119,8 +123,9 @@ def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=Non
     box, past the line, is in a sector: a mancubus (radius 48) and an arachnotron (64) need more than 48).
     `fit`: the picture on the portal line (the shut door's face, the empty frame) scaled to the mouth, where that is
     not 64 by 96 (MAP26: 128 by 128; unscaled, its 64 by 96 picture stood twice side by side over a gap 32 high).
-    `blank` (frames only): the empty face, not AJFRAME, also each time the frame is emptied (RAW_FRAME: BEFORE's
-    builders' doorway; the portal line's sides carry it as user_blank, src/zscript/rawframe.zs).
+    `blank`: a frame's empty face, not AJFRAME, also each time the frame is emptied (RAW_FRAME: BEFORE's
+    builders' doorway; the portal line's sides carry it as user_blank, src/zscript/rawframe.zs); a far side's
+    face while its door is not hung, not the shut door of its colour (RAW_FAR; carried as user_shut).
     """
     h = height or DOOR_H
     b1 = (m1[0] + out[0] * DEPTH, m1[1] + out[1] * DEPTH)
@@ -146,9 +151,9 @@ def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=Non
     # Line_SetPortal: target id, this line, type 1 (teleporter), align to floor
     width = ((m2[0] - m1[0]) ** 2 + (m2[1] - m1[1]) ** 2) ** 0.5
     scale = {"midscale": (64 / width, DOOR_H / h)} if fit and (abs(width - 64) > 1e-6 or h != DOOR_H) else {}
-    if blank and not (arch or far_colour):
+    if blank and not arch:
         mid = blank
-        scale = dict(scale, sideuser=dict(user_blank=blank))
+        scale = dict(scale, sideuser={"user_shut" if far_colour else "user_blank": blank})
     m.line(b1, b2, id=line_id, special=156, args=(target, 0, 1, 1), mid=mid, **scale)
     if arch == "frame" or not (arch or far_colour):
         m.line(m1, m2, special=130, args=(line_id,), playeruse=True, repeatspecial=True)

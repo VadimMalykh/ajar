@@ -70221,3 +70221,51 @@ the same section has the site's finds on the same numbered plinths.
 - The proof: `tools/puzzle23.py` is a hand-written graph and does not read the map; the bigger house added
   rooms and left it alone. A wing with no frame joined to one region needs no entry.
 
+
+## MAP24: Vadim's note of 2026-12-22: the trial pit's far side is a boarded-up doorway of raw timber (task `map24-pit-far-side`; a worker on Opus for Claude on Fable)
+
+His words: "Map24 - but how this got there before institute started studying doors (I haven't touched green door yet)"
+(his picture: BEFORE, at the trial pit's railing: a blue slab several storeys high out of the pit, a blue door at its
+foot).
+
+**What it was.** BLUE's far side BEFORE (line 242, the pit's west wall) wore BLUE's trim and its shut blue face from the
+first tic, while the frames BEFORE had been raw timber since 2026-12-20 (task story-frames, which left it out). The pit
+is 416 high (-160..256), the doorway 96, and a two-sided line with no upper of its own shows the other side's trim: 320
+of blue over the doorway. The same strip stood on the other side too, over the back of the far side's stub, in the face
+yard A has west of the pit (256 high, seen from the ground).
+
+**Built.**
+- tools/ajarmap.py: `RAW_BOARDS`, `RAW_FAR` (raw timber trim, the boards); `recess(blank=)` holds for a far side too:
+  its face while its door is not hung, written on the portal line's sides as `user_shut`.
+- src/zscript/rawframe.zs `AjarRawFrame.Blank` (called by `AjarHandler.Link`): a side's `user_shut` is its shut face
+  whatever door it is of. `user_blank` by itself would not do it: it stands in only for AJFRAME, and must (a coloured
+  door shut in a raw frame shows its own face).
+- tools/gfx_rawframe.py `boards_face`: AJRAWBD, 64 by 96: the raw frame's planed stop, seven rough boards across, nailed
+  at both ends, the dark in the gaps.
+- tools/map_lefthanging.py: 242 is built with `RAW_FAR`. Both walls over it are then the pit's shoring with the wall
+  over it, and yard A's own wall, by look24's hook as over the piers' mouths, in line with the walls beside them.
+- The puzzle, every link, 202, 222 and 243 are as they were: with BLUE hung BEFORE 242 opens, taken down it is boards.
+- map24.zs MODE=11 (tools/smoke_MAP24_11.cfg, 21 views): 242 boards, open with BLUE in 146, boards again; 202, 222, 203,
+  223, 243 with their doors' faces; six views of the pit.
+
+**Checks** (2026-12-22; ./build.sh rc 0; after it only MODE=11's yard view was added, its map24.zs put into the built
+package for the runs):
+- puzzle24 solvable in 13 door actions (165172 states, 0 stuck, as before), doorfacecheck 0, mapcheck 0 problems (286
+  sectors, 248 things), portalcheck MAP24 the same 23 lines as main's.
+- pkgdiff against main's: maps/MAP24.wad (the recess's and stub's two sectors and their lines), AJRAWBD (new),
+  AJ42SDB1 and AJ42SDB2 (the same two pictures, their names exchanged), AJ42SBB0 (64 rows longer at its foot, the rest
+  the same), zscript/map24.zs, zscript/rawframe.zs. No other map; the classic package identical.
+- MAP24 MODE 1 77 checks, 2 154, 6 96, 8 20, 9 1, 10 3, 11 10 (GL and GLES), 40 14: 0 failed; 3 84 views, 5 83 views,
+  7 views.
+- **MODE 12 fails now and then, on main too**: after the load `loadedBackNow` or `loadedThenAgain` (he has not got
+  through the clocked door within 24 tics; at times he has not moved at all). Seven runs here, six with a failure; six
+  runs of main's package, three with one. Why is not found (a monster in his way, or the keys, on a loaded machine);
+  the checks of the company itself passed in every run. The runs are too few to say that the two rates are the same.
+- Looked at, before and after, from the south rail, the east rail, the pit's floor, yard A west of the pit, 242 shut
+  and open: no blue but the leaf of BLUE itself through the open doorway; the walls run on over the doorway in line.
+
+**Left as it is.** 222 (THEN, the sealed store) has BLUE's door face and 32 of blue over it up to the ceiling. In the
+first history as the level starts it cannot be seen: only BLUE leads into the store, and BLUE is behind the brass door,
+which is there only in the second. With BLUE got, GREEN taken out of 141 again (the first history) and BLUE hung THEN
+he can stand in the store and see its blue surround (read from the code and the graph, not played). AJAR_LOOK24=0 (the
+plain level) has raw timber over 242, as it has over the piers' mouths.
