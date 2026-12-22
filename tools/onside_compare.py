@@ -1,8 +1,8 @@
-"""The side lab's pictures compared (PLAN.md, "The side lab, step 1: the box"): each pair a test mode names (a line
+"""The rooms on their side: pictures compared (PLAN.md, "The side lab, step 1: the box"): each pair a test mode names (a line
 "AJARTEST pair <what> <view a> <view b>" in its log; the views are the screenshots in order, one each 70 tics) is
 counted pixel by pixel, the way tools/lefthand_compare.py counts the mirror's.
 
-    MAP=SIDE MODE=2 tools/smoke.sh "$S/m2"      (MODE 4 and 5 name pairs too)
+    MAP=MAP22 MODE=19 tools/smoke.sh "$S/m2"    (MAP22 MODE 21 and MAP26 MODE 15 name pairs too)
     docker run --rm -u "$(id -u):$(id -g)" -v "$S/m2":/d -v "$PWD/tools":/t:ro ajar-pil python3 /t/onside_compare.py /d
 
 A pixel differs when one of its channels differs by more than THRESHOLD (24 of 255). The rows of the HUD and of the

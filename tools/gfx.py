@@ -1044,7 +1044,7 @@ def bolt_leaf(rd, wall, T, w):
 
 def trim_img():
     """A frame's trim (textures/AJTRIM, flats/AJTRIMF): also baked into the classic package's turned copies by
-    tools/onside_slope.py (SIDEE's lying frame), which has no build's pictures to read it from."""
+    tools/onside_slope.py (MAP26's lying frame), which has no build's pictures to read it from."""
     trim = Img(64, 64, (70, 74, 82))
     trim.noise(5, 15)
     for y in range(0, 64, 16):
@@ -1690,7 +1690,7 @@ def make_all():
     gfx_site30.make(out)
     import gfx_rawframe                                          # BEFORE's frames: the builders' doorway (MAP24, MAP30)
     gfx_rawframe.make(out)
-    import gfx_side                                              # the side lab: the box's faces, the halls, the lamp; then
+    import gfx_side                                              # MAP22's rooms on their side: the lamp by 106's bed; then
     gfx_side.make(out)                                           # the turned copies' faces baked from them (tools/onside.py)
     gfx_institute.make_photo(out)                                # MAP11's photograph at the lodge (textures.txt: after it is made)
     import gfx_longrun; gfx_longrun.make_photo(out)              # ... MAP21's lobby NOW: the same over the key board's ghost

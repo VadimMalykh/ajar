@@ -1,15 +1,15 @@
-// The lobby on its side (tools/onside_lobby.py; the lab SIDE3, tools/map_side3.py; PLAN.md, "The lobby on its side: the
+// The lobby on its side (MAP22's THEN: tools/onside_lobby.py, tools/side22.py; PLAN.md, "The lobby on its side: the
 // design agreed, and the lab"). The two frames' moves are the side lab's (onside.zs S5..S7: two AjarSideTurn things).
 // Here: what stands and lies in the lobby U is seen in the turned lobby T.
 //   Twins  Every monster, alive or dead, inside U (the lobby and the gallery), and every fixed thing that stands in the
 //          places the copies are made of (lamps, candelabras, the candle), is seen in T at its turned place as a picture
-//          twin: the thing's own picture drawn on its wall as the side lab's imp is (AjarSideImp: a card about its own up
+//          twin: the thing's own picture drawn on its wall as the side lab's imp was (a card about its own up
 //          axis, turned toward the eye, leaning near its axis), following its place, frame, facing and death each tic.
 //          So is a key borne over a monster's head (MAP22's baron, AjarKeyBearer.Bear: in `carried`, having no block).
 //          A twin is not solid, cannot be shot and hurts nobody; a fixed thing that is solid in U has unseen blocks in T
 //          where its body lies (AjarSideTwinBlock).
 //   Pairs  Every pick-up lying inside U (also one dropped or spawned after the map began) has a twin in T, the same
-//          thing at its turned place, drawn lying (rolled a quarter, as SIDE's stimpack on its wall), taken where it can be
+//          thing at its turned place, drawn lying (rolled a quarter), taken where it can be
 //          touched; taken in either place, it is gone from both (onside.zs SyncShelf, made general).
 //   Sill   A's move caps his speed out of T's wall (AjarSideTurn.user_vcap, onside.zs CapOut): he steps out of the
 //          standing frame onto the ledge, not thrown over it. Where he comes down on the frame's sill (the slant and
@@ -58,7 +58,7 @@ class AjarSideLobby : Actor
 	bool InT(Vector3 p) { return p.x > user_tx1 && p.x < user_tx2 && p.y > user_ty1 && p.y < user_ty2; }
 }
 
-// A thing of U drawn at its turned place in T (AjarSideImp's card, onside.zs: the picture its source shows this tic).
+// A thing of U drawn at its turned place in T (a card: the picture its source shows this tic).
 class AjarSideTwin : Actor
 {
 	Actor src;
@@ -69,7 +69,7 @@ class AjarSideTwin : Actor
 	double bearing, leanDir, leanTo, lean, eyeAxis;
 	Vector3 upDir;
 	bool posed;
-	const LEAN_MIN = 30;            // as AjarSideImp's
+	const LEAN_MIN = 30;            // (the side lab's imp's)
 	const LEAN_MAX = 30;
 	const LEAN_STEP = 30;
 	const LEAN_HOLD = 2;
@@ -128,7 +128,7 @@ class AjarSideTwin : Actor
 	}
 	int Rot16() { return int(((SpriteAngle + 202.5) % 360 + 360) % 360 / 22.5) % 16; }
 
-	// AjarSideImp.Pose: the card turned toward the eye about its up axis (+y from its feet on the wall), leaning near
+	// The card turned toward the eye about its up axis (+y from its feet on the wall), leaning near
 	// its axis; its pivot moved so that its lowest row is at the wall and the sprite's origin at its feet
 	void Pose()
 	{
@@ -264,7 +264,7 @@ class AjarSideLobbyHandler : EventHandler
 		return false;
 	}
 	// the T twin of a pick-up lying in U: the same thing at the turned place of its foot, out of the wall by 10, drawn
-	// rolled a quarter (as SIDE's stimpack on its wall, onside.zs PlaceThings)
+	// rolled a quarter
 	Vector3 PairPlace(Inventory u)
 	{
 		Vector3 f = lobby.Turned(u.pos);

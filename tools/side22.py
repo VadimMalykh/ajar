@@ -9,7 +9,8 @@ day as the excerpt's rooms are. THEN its door opens as any room's (nothing naile
 cross its doorway (blockmonsters on the door's two lines: the turn's company of the hall stays out). The side lab's guest room's bedside table and lamp (bodies)
 beside the bed's head; a niche high in the back wall over the bed's head; and the lying frame in the floor.
 
-The lying frame is the side lab's (tools/map_side2.py, SIDE2; src/zscript/onside.zs S5, S6), the same numbers in the
+The lying frame is the side lab's (its maps, SIDE2 the guest room's and SIDE3 the lobby's, were taken out on 2026-12-22,
+their generators map_side2.py and map_side3.py with them; src/zscript/onside.zs S5, S6), the same numbers in the
 room's own measure (u from its west wall, v from its hall wall): the hole u 104..168, v 74.4..228 (64 by 153.6, its far
 end 28 from the back wall), its jambs the frames' trim down to FFLOOR, a visual floor portal there onto the pit. 106
 lies south of its hall, SIDE2's room north of its: the room is SIDE2's turned half about the vertical (and mirrored in
@@ -331,7 +332,7 @@ def build(m, dx, dy):
 
 
 # --- the hotel's lobby THEN on its side (PLAN.md, "The lobby on its side: the design agreed, and the lab", "What MAP22
-# gets", and "MAP22: the lobby on its side, as built"): the lab's (tools/onside_lobby.py, SIDE3) on MAP22's own lobby.
+# gets", and "MAP22: the lobby on its side, as built"): the lab's (tools/onside_lobby.py) on MAP22's own lobby.
 # Places in MAP02's measure, moved by the hotel THEN's (dx, dy). T lies north of everything THEN, east of room 106's T
 # and pit (x -8000..-7200); the pits beside and beyond it; copy B behind the gallery's back wall (built into the map, as
 # the lab's); the controls and the portals' anchors east of everything, beyond 106's.
