@@ -86,17 +86,6 @@ def _row(d):
     import gfx_spec23 as G
     import gfx_study27 as S
     for n, (kind, x, y) in enumerate(ROW, 1):
-        # what stands on the plinth: at the plinth's very middle and before its top in the list. The engine paints sprites
-        # back to front by their middles' distance, without depth: of two at one place the later in the list is painted
-        # first, so this one is over the plinth's top from every side (a unit behind it, its foot went under the top)
-        if n == 1:
-            _put(d, "free", "collar", x, y, S.PLINTH_H, FACE)
-        elif n == 2:
-            _put(d, "free", "horn", x, y, S.PLINTH_H, FACE)
-        elif n == 3:
-            _box(d, x, y, G.SLAB_W, G.SLAB_D, G.SLAB_H, "print_top", "print_front", "print_back", "print_end",
-                 z=S.PLINTH_H + G.REST_H - 1)
-            _box(d, x, y, G.REST_W, G.REST_D, G.REST_H, "rest_top", "rest_side", "rest_side", "rest_end", z=S.PLINTH_H)
         if kind == "pallet":
             P = _box(d, x, y, S.PALLET_W, S.PALLET_D, S.PALLET_H, "pallet_top", "pallet_side", "pallet_side", "pallet_end")
             for u in (-24, 0, 24):
@@ -110,6 +99,17 @@ def _row(d):
         if n in G.CARD_TEXT:
             h = _art(f"card{n}")[1]
             _put(d, "wall", f"card{n}", *P(0, depth / 2 + 0.3), (top - h) / 2, FACE)
+        # what stands on it: at the plinth's very middle and after its top in the list. The engine paints sprites back to
+        # front by their middles' distance; of two at one place the later in the list is painted over the earlier, so this
+        # one stands on the top from every side (tried in the engine: a unit behind, or earlier, the top goes over its foot)
+        if n == 1:
+            _put(d, "free", "collar", x, y, top, FACE)
+        elif n == 2:
+            _put(d, "free", "horn", x, y, top, FACE)
+        elif n == 3:
+            _box(d, x, y, G.REST_W, G.REST_D, G.REST_H, "rest_top", "rest_side", "rest_side", "rest_end", z=top)
+            _box(d, x, y, G.SLAB_W, G.SLAB_D, G.SLAB_H, "print_top", "print_front", "print_back", "print_end",
+                 z=top + G.REST_H - 1)
     x, y, face = TABLE
     P = _box(d, x, y, S.FT_W, S.FT_D, S.FT_H, "ft_top", "ft_front", "ft_back", "ft_end", face=face)
     us, r = TABLE_BLOCKS
