@@ -793,7 +793,7 @@ map MAP26 "Any Door Will Do"
 	nocrouch
 	map07special
 	music = "D_RUNNIN"
-	EventHandlers = "AjarClassic", "Map26", "Map26Test", "AjarEntry26Test", "AjarSide"          // (the tests first: a press they make is seen by the move in the same tic)
+	EventHandlers = "AjarClassic", "Map26", "Map26Test", "AjarEntry26Test", "AjarSide", "AjarSideLobbyHandler"          // (the tests first: a press they make is seen by the move in the same tic)
 }
 
 // MAP27 "Vacant Possession", stage 1 (tools/map_vacant.py, src/zscript/map27.zs; its model tools/puzzle27.py; the
@@ -1605,4 +1605,5 @@ DoomEdNums
 {
 	20900 = AjarSideTurn              // a lying frame's numbers, for the move (user_ fields)
 	20904 = AjarSideLobby             // the lobby on its side's numbers, for its things in T (onsidelobby.zs; user_ fields)
+	20905 = AjarSideHatch             // the hatch over MAP26's lying frame (tools/entry26.py, onside.zs; user_ fields)
 }
