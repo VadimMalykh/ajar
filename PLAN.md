@@ -71654,3 +71654,51 @@ replayed hang of a Pair leaf links its twin (by reading it does: ajar.zs:1165-11
 
 **Mode 6's `windByUse`**: to be run with this version's checks on a quiet machine (load 27 to 30 on 2026-12-23,
 three other tasks building).
+
+## MAP33: the Pair behind bars: the rough version (built 2026-12-23, to be played)
+
+Built as the design above has it (task `map33-goes-together`, not merged): no solver model, no detail pass, not the
+full round of checks. To play: `MAP=MAP33 ./run.sh` in the worktree.
+
+**What stands where** (`tools/map_station.py`).
+- Frame A, line 105: the terrace's east wall, mouth (5040, 3472..3536), by the way in from the stack court. Leaf A
+  leans at the terrace's south wall (4960, 3172), 330 from the frame and not beside it: the wall between carries the
+  GANTRY plate, the shutter and the wind plate, and there it lies on part 1's level, so group 1 is on whoever takes it.
+- Frame B, line 106: R's east wall north of the steel door, mouth (7040, 2984..3048), on a landing at height 0 (the
+  terrace's) up five steps of 21 from x 6824. Leaf B leans on R's floor south of the steel door (7020, 2784).
+- Each mouth's line carries the bars (`FRAME_BARS`: blocking, the grille tiled to the mouth's 96) and the frame's USE.
+- Moved for it: R's SWITCHGEAR plate to the south of the steel door (one pilaster there gone), the rim over the
+  terrace's east wall north of 3464 gone.
+- New things 20176 `AjarThirdAhead` (`ajarthird.standin`, `ajarthird.emptied`).
+
+**The code**: `src/zscript/ahead.zs` (new), called from `ThirdBegin`, `ThirdNextGo` and `ThirdTick` (third.zs);
+`ajar.zs` not touched. `AheadBegin` hangs leaf B by `DoorSet` in go 1 and marks it touched, so that `FirstDoors` leans
+it again for go 2 and no log has it. `AheadTick`: while the Pair is open self 2 stands behind B's bars, and a bullet each 4
+tics leaves A's side of the bars for the nearest of group 1 it sees within 70 degrees of the frame's way; the puff lets
+it through the player, and no monster turns on it. The pump shed's three things are not seen in go 1 (its doorway has no door:
+it always stood open).
+
+**Checks.** `tools/mapcheck.py map_station`: 0 problems. 
+- `MAP=MAP33 MODE=8` (new, `tools/smoke_MAP33_8.cfg`): 31 checks, 0 failed, on the package in `build/`, once under
+  backend 1 and once under GLES (`+vid_preferbackend 2`).
+  In it: B hung at go 1's start and not to be taken (a press through the opening is refused); A hung, the Pair open, the
+  stand-in there; its fire takes group 1 from 2400 to about 820 in 850 tics by itself, no shot on the player; the player
+  pushed for 40 tics, a zombie, a cacodemon and a lost soul all stop at the bars of A and of B; taken down, the figure goes, hung, it
+  is back; go 2: both leaves lean, B alone is a shut door, the Pair opens at self 1's tic; of 88 shots of
+  the player's through the bars 70 hit, 700 damage (GLES run; 52 of 91 in the other), autoaim finds a target in most; go 3: both hung by the record.
+  It goes by teleports and script: R won by script, the shots are LineAttack calls and not a weapon's key, and the end for a plate never held
+  is switched off (no self of this short run holds one).
+- `MODE=1`, the three goes to the level's exit: 334 checks, 0 failed, levelExited (nobody hangs the Pair in it). Run before
+  the grille's last change, which is of its picture only.
+- `tools/portalcheck.py` 105 and 106: nothing of the level can show inside either opening under GLES.
+- Not run: modes 2 to 7 (6's `windByUse` among them), skills other than 3, the other maps.
+
+**What the engine did.** Bars on the mouth's own line trouble neither the door, nor USE, nor the shots; the replayed
+hang links the twin with no change of ajar.zs.
+
+**Left rough.** The leaf of A stands open across part of the stack court's doorway. The stand-in alone would kill group 1
+in about 35 seconds (by its rate), so go 1's fight is easier than it was. In go 2 nothing says that the Pair has opened (the timetable's
+"1 is in the yard" is the cue). In go 3 self 2's shots from R are not fired again. The figure only turns
+and flashes. The wall beside frame B is burnt white by the leaf's glow.
+The package in `build/` is `./build.sh`'s with that last change of the grille put into MAP33's text by a script
+(the text compared with the generator's own: the same bytes); the next build makes it so by itself.

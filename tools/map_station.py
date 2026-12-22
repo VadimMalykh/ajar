@@ -148,7 +148,7 @@ COAL = 0x58585C
 STEELC = 0x9CA4AC
 RAIL = dict(mid="AJRAIL", midboth=True, blocking=True, dontpegbottom=True)
 BARS = dict(mid="AJGRIL", midboth=True, blocking=True, dontpegbottom=True)
-FRAME_BARS = dict(BARS, midscale=(1, 64 / 96))   # ... to the top of a frame's mouth, 96 high (the picture is 64)
+FRAME_BARS = dict(BARS, wrapmidtex=True)         # ... to the top of a frame's mouth, 96 high (the picture is 64, its crossbar at 32: under the eyes)
 
 
 class _Holes:
