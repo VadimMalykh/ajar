@@ -645,9 +645,20 @@ def n_fire_card(old=False):
     import gfx_look25_after as LG
     im = LG.notice_card(None, 192, None, card=(240, 238, 228))
     if old:
+        import random
         was = [list(p) for p in im.px]
         LG.age80(im, 2766, nail=True)
         im.px = [[(a + b) // 2 for a, b in zip(p, q)] for p, q in zip(was, im.px)]
+        rnd = random.Random(2767)
+        run = [max(0.0, rnd.gauss(0.22, 0.2)) for _ in range(im.w)]           # how far the rust ran down each column
+        run = [(run[x - 1] + run[x] * 2 + run[(x + 1) % im.w]) / 4 for x in range(im.w)]
+        for y in range(im.h):
+            for x in range(im.w):
+                p = im.px[y * im.w + x]
+                edge = min(x, y, im.w - 1 - x, im.h - 1 - y)
+                k = max(0.0, 0.8 - edge * 0.11) + run[x] * (1 - 0.5 * y / im.h) + rnd.uniform(-0.08, 0.1)
+                k = min(0.85, max(0.0, k))
+                im.px[y * im.w + x] = [int(0.66 * (a * (1 - k) + b * k)) for a, b in zip(p[:3], (128, 66, 34))] + list(p[3:])
     return im, 0
 
 
