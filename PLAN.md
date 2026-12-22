@@ -605,14 +605,13 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP23 "Sleeping Dogs"
 
-- **The stones go; the stock rigs bring the animals** (Vadim, 2026-12-20: "maybe we could figure out the way to
-  get rid of that stones, and use something built after that rig2, that can get more anymals from the future?").
-  **Decided 2026-12-22, being built in task `map23-rigs`**: rigs 3, 4 and 5 of the clock department, one at the
-  end of each stocked run, in place of the three pads of Doom's stone; the intake board's two lines; NOW the
-  rigs dead where they stood. The design and Vadim's words: "MAP23: the keepers' story and the stock rigs", at
-  the end; the story: `STORY.md`, point 6. **A**: a thing in the level with no cause.
+- ~~**The stones go; the stock rigs bring the animals** (Vadim, 2026-12-20: "maybe we could figure out the way to
+  get rid of that stones, and use something built after that rig2, that can get more anymals from the future?").~~
+  **Built 2026-12-22 (task `map23-rigs`), not yet played by Vadim**: rigs 3, 4 and 5 of the clock department, small
+  brothers of Machine 7, in place of the three pads; NOW dead where they stood; the intake board's two lines. "MAP23:
+  the keepers' story and the stock rigs", at the end, "as built".
   The plates say "REACH: TEN YEARS ON", not "REACH AS SET: ..." (2026-12-22, "Rig 2 and the check frame", at the
-  end: no machine is set, each only turns its leaf forward; task `map23-rigs` was told).
+  end: no machine is set, each only turns its leaf forward): built so.
 - **The keepers' specimen room: MAP27's study in MAP23** (Vadim, 2026-12-21: "in map23 we probably see part of
   the same department, who were studying Doom animals ... So what if we add to map23 some part of map27 that had
   Doom things lab and maybe something else?"; agreed the same day: "Yes, let's add this, not builds for map23 in
@@ -70312,6 +70311,39 @@ the same section has the site's finds on the same numbered plinths.
 - The rule is not touched: `AjarStockGate` restocks as it does (the same wait, the same kinds, the big run's
   "keep" tag), "There is always another." is said as today, and `tools/puzzle23.py` is not changed.
 
+**The stock rigs, as built** (2026-12-22, task `map23-rigs`). The body changed while it was being built: Vadim's play
+note of the day on MAP28's rig 2, "doesn't look like machine at all. It's just frame and I was missing it all this
+time. Can we make it more similar to how big machine looks, just smaller? Not as just frame and drawing on the wall?"
+So the rigs are not rig 2's wall pictures but blocks, a small brother of Machine 7:
+- **The body, one function for any map**: `tools/rig_body.py`, `body(c, at, out, plate, size, dead, shut, ...)`: two
+  towers 48 deep and lower than the room, between them the head up to the ceiling with the plate, under it the mouth 24
+  back. Sizes S (mouth 64 by 96, towers 32 wide, 128 high) and B (128 by 128, 40, 160). The caller cuts its room with the
+  returned `features`. MAP28's rig 2 is to be rebuilt from it (a task of its own): its plate into `PLATES`, with a sill
+  there when its mouth is to be a low hatch (the function takes it; no rig has one yet).
+- **The plates** say "THE CLOCK DEPARTMENT / RIG 3 / STOCK MACHINE / REACH: / TEN YEARS ON" (4, 5): "REACH AS SET:" of the
+  design above went the same day (no machine is set; its leaf's own reach turns it forward).
+- **The pictures**: `tools/gfx_rig_body.py`, AJRG + part + size + T/N, with `gfx_longrun`'s own helpers for the machine
+  (vent, cream band, lamps, scope, reel, keys); P3 to P5 the plates, L R the towers' fronts, E I their sides, H the
+  head's, J the jambs, V B the throat THEN, S the shutter NOW. N is the same drawing dead, Machine 7's ruin, then rust.
+- **The places** (NOW's coordinates; the same at both times): rig 3 on the kennels' run's north wall at its east end, x
+  -144..-16, y 1168..1216, mouth south: the east wall by the pad is the opening to the hall NOW. Rig 4 on the stalls'
+  run's west wall, x 1152..1200, y 1408..1536, mouth east: the pad lay in the run's middle. Rig 5 on the big run's north
+  end, x 680..888, y 512..560, mouth south. THEN each throat goes on 80 (rig 5: 104) behind the wall.
+- **Moved for them**: the kennels' name board from the north wall to the south one between the gates of pens 2 and 3
+  (x -416..-288); NOW a medikit in the kennels, a box of shells in the stalls, shells and cells in the big run.
+- **`AjarStockGate`**: the thing stands in the throat; what comes walks out (3 a tic, `WalkOut`) and only then looks
+  about; the line before the mouth (ids 2395 to 2397) keeps every other monster out, so that none can hang in a throat.
+  While it is in there its bones NOW lie before the machine (`Stands`, asked by `then.zs`: at the throats' place NOW are
+  the north passage and the hall).
+- **Checks**: MODE=2 tells each restock in its throat (`aDoomGateRestocks`, `anotherBigOne`, `rig4RestocksTheStalls`),
+  each animal out of it within 105 tics (`rig3sDemonOutOfItsThroat`, `rig5sBigOneOutOfItsThroat`,
+  `rig4sKnightOutOfItsThroat`) and `noTeleportFogFromTheRigs`. MODE=12: the views.
+  On the built package: MODE=1 63 checks (levelExited=1), 2 57 (main 52), 6 27, 10 26, none failed; mapcheck 0
+  problems; `puzzle23.py` untouched. On the package before the plates' new words MODE=3 and 8 as main's (knights 10 of
+  10, the big one 9 of 10; ten fights of ten), and one MODE=1 run of three with `guardsShutIn=0`, the check known to
+  fail now and then (see MAP24's notes above), not the rigs' place. Found by the way, main's too: `puzzle23.py all`
+  ends in a ValueError in `describe()` at its last variant (`frame_on_ledge`), after 110 lines.
+
 **The specimen room: what is settled for whoever builds it** (after `map27-gate` is merged):
 - The place is the study's room (id's room 55) with the row of plinths in it, before the row was moved out: on
   the eve, in `map27-gate`, the finds stand in the four pods of the round hall 96 and the study keeps only its
@@ -70666,3 +70698,13 @@ and a tone to colour of the picture's own; under about 45 pixels a face is only 
   NOW they are faded with the print and the longest crack still runs over them at the chest. His own spot (nearer, at a
   slant) was not posed.
 - Cost: the whole photograph, THEN and NOW with both people, took 58 s by itself under PyPy on the loaded machine.
+
+**The stock rigs: the last round** (2026-12-22, on the package packed at bcc383e, main 93b89aee in it): pkgdiff
+against main's package: 9 entries differ and 37 are new, all MAP23's (its map, its pictures, textures.txt,
+map23.zs, then.zs), the classic package identical; mapcheck 0 problems; `puzzle23.py all` as before; mode 1 63
+checks, 0 failed, the level left; mode 2 57, 0 failed; mode 6 27, 0 failed; mode 8 ten fights fought (Y dead in
+9); mode 3: the press's trial 5 failed its walk to the bones NOW (2 checks), as main's own package did in the
+worker's run beside it (1 check; the task's earlier package 0): that walk fails now and then and is nowhere
+near a rig. **For Vadim's play**: whether the rigs read as machines from the runs, rig 5 NOW (very dark from the
+run), the kennels' name board on its new wall.
+

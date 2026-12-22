@@ -112,9 +112,8 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
      yard, as a dog run, with a hatch to the pens (the pink demons' run, the knights', the barons', the big
      one's; the keepers' rule 1 is "NEVER ENTER A RUN").
    - **The stock rigs** (decided 2026-12-22, Claude on Fable on Vadim's "go with story"; his wish of
-     2026-12-20: "something built after that rig2, that can get more anymals from the future". **To build**:
-     `PLAN.md`, "Owed", MAP23. Until it is built the level shows a pad of Doom's stone at the end of each
-     run and the intake board says "BY THE STONE".) Within a year of the trial the clock department built
+     2026-12-20: "something built after that rig2, that can get more anymals from the future". **Built** 2026-12-22:
+     `PLAN.md`, "MAP23: the keepers' story and the stock rigs", "as built".) Within a year of the trial the clock department built
      the house machines of its own, after rig 2: rigs 3, 4 and 5, one at the far end of each stocked run
      (3 the kennels' run, the pink demons'; 4 the stalls' run, the knights'; 5 the big run). A stock rig is
      a bench machine with a leaf of door No. 1's make fixed in it: fixed as rig 2's, not a door to carry, but cut to its run's animal: rigs 3 and 4 a tall hatch, rig 5 a mouth wider and higher than a man's door (the big one comes through it full grown). It turns
