@@ -336,7 +336,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   `tools/gfx_firstdoor.py` `person()`; MAP11, MAP21, MAP24), the board of honour's eight portraits
   (`tools/gfx_institute.py` `honour_board()`; MAP11, MAP21) and the wall newspaper's "people at the machine"
   (`tools/gfx_longrun.py` `newspaper()`; MAP21, MAP25). Plan: once he has seen MAP23's keepers and they pass, the
-  same hand for these, from that task's helper. That his note reaches these too is Claude's (Fable) reading.
+  same hand for these, from that task's helper. **They pass** (Vadim, 2026-12-22, after playing part of MAP23:
+  "Rigs and photo looks good"): these three are free to be drawn, a task of their own, not begun. That his note
+  reaches these too is Claude's (Fable) reading.
   "Vadim's notes of 2026-12-22", at the end.
 - **Played by hand and the fights tuned.** Nearly every build ends "not played by hand"; "fights tuned by play" is
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
@@ -607,7 +609,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 - ~~**The stones go; the stock rigs bring the animals** (Vadim, 2026-12-20: "maybe we could figure out the way to
   get rid of that stones, and use something built after that rig2, that can get more anymals from the future?").~~
-  **Built 2026-12-22 (task `map23-rigs`), not yet played by Vadim**: rigs 3, 4 and 5 of the clock department, small
+  **Built 2026-12-22 (task `map23-rigs`); played by Vadim the same day, not the whole map: "Rigs and photo looks
+  good"**: rigs 3, 4 and 5 of the clock department, small
   brothers of Machine 7, in place of the three pads; NOW dead where they stood; the intake board's two lines. "MAP23:
   the keepers' story and the stock rigs", at the end, "as built".
   The plates say "REACH: TEN YEARS ON", not "REACH AS SET: ..." (2026-12-22, "Rig 2 and the check frame", at the
@@ -70675,6 +70678,8 @@ he can stand in the store and see its blue surround (read from the code and the 
 plain level) has raw timber over 242, as it has over the piers' mouths.
 
 ## MAP23: Vadim's note of 2026-12-22: the staff in Rosie's photograph (task `map23-keepers-photo`; a worker on Opus for Claude on Fable)
+
+**Seen by Vadim in play, 2026-12-22** (part of the map): "Rigs and photo looks good".
 
 His words: "Map23 - could we get more realistic institute staff pictures?" (his picture: the photograph "ROSIE. THE FIRST
 THROUGH RIG 2" on the yard's west wall NOW, close; the two keepers were a disc, a rectangle and two sticks each beside
