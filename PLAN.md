@@ -70150,3 +70150,18 @@ numbers itself and `onside_lobby.py` asserts that they are the same.
 the trace over the doorway is made out there only from near the desk, and plainly from the gallery itself, where he does
 not get. The pictures' views were taken by a small add-on in the scratch, not by a mode of the game: nothing of it is
 kept.
+
+**The last round and the merge (2026-12-22, about 06:00; the session "side rooms").** The session's look at the
+worker's sheets (MAP02's and MAP30's after-pictures): the poured patch in its steel rim reads at once from the
+lobby's doorway and from beside it, in MAP30 cracked and dimmed with the hall; over MAP02's doorway to the garden
+the pale brick in the old frame's steel stands on the stone head, the doorway open as before; in MAP30 the recess
+is a shut stone back and the brick shows its red where the plaster fell. Left as it is: MAP30's gallery wall is
+nearly black from the lobby's floor, as it was, so B's trace is faint there (the worker's question; the ruin's dark
+is its look). Accepted: the stone head over the doorway, the recess closed to monsters. Main merged (f7f99738: the
+play order, MAP26's start in Entryway's hall; PLAN.md both sections kept), the turn taken, `wt.sh pack` at 483799f
+(779 s). `tools/pkgdiff.py`: the worker's checked package against the packed one differs only in main's mapinfo.txt
+and ZScript (every map and picture identical, so the worker's checks stand for the maps); main's package against
+the packed one: 9915 of 9918 identical, MAP02, MAP10 and MAP30's wads differ, 5 pictures new (AJ2VF1, AJ2VW1,
+AJ30QA, AJ30QVF, AJ30QVW), the classic package 839 of 839 identical. On the packed package, `+vid_preferbackend
+2`: MAP02 MODE 1 and 2 to their end, nothing failed; MAP10 MODE 3 to its end, nothing failed; MAP30 MODE 1 34
+checks, 0 failed; MODE 5 64, 0; MAP22 MODE 20 562, 0. Merged after it. **Not played by Vadim.**
