@@ -17,7 +17,9 @@ end of its run, and one left with its gate open walks away from it.
 A monster alive THEN shows NOW as its bones while the clocked door hangs nowhere
 (from the first tic); killed THEN, its bones are there for good. Bones weigh (pen
 1's scales, AjarKennelScales) and a big one's are a step (AjarKennel, kennel.zs).
-Each run THEN has a Doom gate that stocks it (AjarStockGate, map23.zs).
+Each run THEN has a stock rig that stocks it (RIGS; AjarStockGate, map23.zs), a machine of the clock department's:
+rig 3 on the kennels' run's north wall at its east end, rig 4 on the stalls' run's west wall, rig 5 on the big run's
+north end; NOW the same three bodies, dead and shuttered.
 
 Places (NOW's coordinates; x east, y north):
   yard     (0, -256, 640, 512) the start: line 6's shelter, the clocked door
@@ -77,6 +79,7 @@ import ajarmap
 import ajarthen
 import budget
 import puzzle23
+import rig_body
 from ajarmap import RED, BLUE, far_id
 from ajarthen import Times, Part, NOW, THEN, heights
 from udmf import Map, rect
@@ -92,7 +95,6 @@ CO, LA, AR, LB = Part("CO"), Part("LA"), Part("AR"), Part("LB")
 FL, FC, FA, FR = Part("FL"), Part("FC"), Part("FA"), Part("FR")
 KL, KC, KA = Part("KL"), Part("KC"), Part("KA")
 STONE = "TANROCK2"                          # Doom's stone NOW
-PAD = "GATE3"                               # a Doom gate's pad THEN
 TRIM, TRIMF = "AJTRIM", "AJTRIMF"
 GLASS = dict(mid="AJGLAS", midboth=True, blocking=True, blockeverything=True, blockhitscan=True,
              blockprojectiles=True, blocksight=True, blocksound=True)
@@ -104,7 +106,7 @@ CHAINGUNNER, KNIGHT, BARON, REVENANT, SOUL, CACO, MANCUBUS, VILE, CYBER = 65, 69
 # tags, tids, causes (map23.zs has the same)
 KEN_DOGS, STALL_DOGS, BIG_ONE, GUARDS = 2311, 2312, 2313, 2314      # the specimens' tids (not counted as kills)
 TENANT2, TENANT3 = 2315, 2316               # THEN: the tenants of pens 2 and 3 (specimens; the third version)
-KEN_RUN, STALL_RUN, BIG_RUN, CRUSH = 2321, 2322, 2323, 2324         # THEN: the sectors a Doom gate watches; the crush
+KEN_RUN, STALL_RUN, BIG_RUN, CRUSH = 2321, 2322, 2323, 2324         # THEN: the sectors a stock rig watches; the crush
 PEN1_GATE, STALL_GATE, ISO_GATE, CRUSH_GATE = 21, 22, 23, 24        # THEN: the gates' causes (tid), lever by lever
 PEN2_GATE, PEN3_GATE = 26, 27               # THEN: pens 2 and 3's gates (the third version), on AjarPenLever
 GATE_TAG = {PEN1_GATE: 61, STALL_GATE: 62, ISO_GATE: 63, CRUSH_GATE: 64, PEN2_GATE: 65, PEN3_GATE: 66}
@@ -117,6 +119,8 @@ BRASS_TAG = 2330                            # NOW: the brass door's sector (its 
 LOCKED = 2340                               # THEN: "Locked for the night." (the house's front door)
 BRASS_LINE = 2390                           # its mouth on the crush's side (the tests)
 SCALES_T, GATE_T = 20193, 20194             # AjarKennelScales (kennel.zs), AjarStockGate (map23.zs)
+RIG_MOUTH = {3: 2395, 4: 2396, 5: 2397}      # THEN: the lines before the stock rigs' mouths (AjarStockGate opens them to what comes)
+RIG_LIT = 140                               # NOW the dead rigs' pictures' own light, as MAP21's dead machine's (the runs: 120)
 PRESS, PRESS_T = 25, 20209                  # THEN: the crush's press (its lever's tid), AjarCrushPress (map23.zs)
 HOME23 = puzzle23.HOME23                    # NOW: the night room's brass frame (any door); BLUE's far sides 202, 222
 HATCH_FLOOR, HATCH_CEIL = 24, 56
@@ -167,7 +171,7 @@ def pane(c, box):
 
 def gate(c, box, cause, high, *, tags=(), start=1):
     """A pen's or a stall's gate THEN: a shutter on its lever (found open), held while anything stands under
-    it; NOW gone (open floor). `tags`: more tags for the sector THEN (the run a Doom gate watches)."""
+    it; NOW gone (open floor). `tags`: more tags for the sector THEN (the run a stock rig watches)."""
     if c.then:
         c.room(box, floor=0, ceil=high, wall="AJSHUT", ftex=TRIMF, ctex=TRIMF, light=c.light, id=GATE_TAG[cause],
                raw=dict(heights(ceils=(0, high), hold=True), **moreids(*tags)))
@@ -209,20 +213,58 @@ def stone(c, a, b):
     c.line(a, b, mid=STONE, exact=True)
 
 
-def run(c, box, pad_box, tag, ceil):
-    """A run: THEN its sectors carry `tag` (its Doom gate watches them) and the gate's pad (Doom's stone, a
-    teleporter's, flush with the floor) is cut into it; NOW plain."""
-    base = dict(floor=0, ceil=ceil, wall=CO, ftex=FC, ctex=KC, light=c.light)
+# The stock rigs (PLAN.md, "MAP23: the keepers' story and the stock rigs"): the clock department's machines 3, 4 and 5,
+# one in each stocked run at both times, small brothers of Machine 7 (the body: tools/rig_body.py). THEN the mouth is
+# open onto a dark throat that goes on behind the wall (nothing of the map is there THEN); the animal is put there and
+# walks out (AjarStockGate). NOW the mouth is shut by a rusted shutter.
+# at: the middle of the body's back, on the wall; out: the way the mouth looks; deep: the throat's last part, where
+# the animal is put (wider than it is), behind RIG_LIP of a lighter one
+RIG_LIP = 16
+RIGS = {3: dict(at=(-80, 1216), out=(0, -1), size="S", deep=64),
+        4: dict(at=(1152, 1472), out=(1, 0), size="S", deep=64),
+        5: dict(at=(784, 560), out=(0, -1), size="B", deep=88)}
+RIG_BOX = {n: rig_body.Body(r["at"], r["out"], r["size"]).all for n, r in RIGS.items()}
+
+
+def rig(c, n, tag):
+    """Rig n's body, and THEN its throat; the features the run round it is cut with."""
+    r = RIGS[n]
+    raw = dict(raw=moreids(tag)) if c.then else {}
+    first = len(m.sectors)
+    b = rig_body.body(c, r["at"], r["out"], n, size=r["size"], dead=c.now, light=152 if c.then else c.light,
+                      lit=None if c.then else RIG_LIT, ftex=TRIMF, ctex=TRIMF, **raw)
+    dressing(first, group="pens", ftex="ST", ctex="ST")                 # (brushed steel)
+    h, back = b.half, -RIG_LIP - r["deep"]
     if c.then:
-        # one whole pad, laid from the box's own corner and as large as the box: the pads are not on the 64 grid
-        # (a flat is laid from the world's), and the big one's is 128 square
-        w = pad_box[2] - pad_box[0]
-        laid = dict(xpanningfloor=float(-pad_box[0] % w), ypanningfloor=float(pad_box[3] % w),
-                    xscalefloor=64.0 / w, yscalefloor=64.0 / w)
-        fit(c, box, [(pad_box, dict(ftex=PAD, light=c.light + 24, raw=dict(moreids(tag), **laid)))],
-            raw=moreids(tag), **base)
-    else:
-        c.room(box, **base)
+        base = dict(floor=0, ceil=b.size["high"], wall=f"AJRGV{r['size']}T", ftex=TRIMF, ctex=TRIMF, **raw)
+        first = len(m.sectors)
+        c.room(b.box(-h, -RIG_LIP, h, 0), light=96, **base)
+        c.room(b.box(-h, back, h, -RIG_LIP), light=64, **base)
+        dressing(first, group="runs", ftex="RF", ctex="ST")
+        c.line(b.P(-h, back), b.P(h, back), mid=f"AJRGB{r['size']}T", exact=True)
+        # the line between the towers' fronts lets no monster in; it lets out what the rig brings (AjarStockGate)
+        c.line(b.P(-h, rig_body.WING), b.P(h, rig_body.WING), id=RIG_MOUTH[n], blockmonsters=True)
+    return b.features
+
+
+def rig_gate(n, *args):
+    """Rig n's AjarStockGate THEN, in its throat's deep part, facing out."""
+    r = RIGS[n]
+    b = rig_body.Body(r["at"], r["out"], r["size"])
+    t.then.thing(*b.P(0, -RIG_LIP - r["deep"] // 2), GATE_T, angle={(0, -1): 270, (1, 0): 0}[r["out"]],
+                 args=(*args, *(0,) * (4 - len(args)), RIG_MOUTH[n]))
+
+
+def run(c, box, n, tag, ceil, features=()):
+    """A run and the stock rig n in it: THEN its sectors, the rig's mouth and throat too, carry `tag` (the rig
+    watches them)."""
+    body = rig(c, n, tag)
+    first = len(m.sectors)
+    fit(c, box, [*features, *body], floor=0, ceil=ceil, wall=CO, ftex=FC, ctex=KC, light=c.light,
+        **(dict(raw=moreids(tag)) if c.then else {}))
+    for i in range(first, len(m.sectors)):                              # the towers: the run's wall behind (their tops are never seen)
+        if m.sectors[i].get("d_rig"):
+            DRESS[i] = dict(group="runs", wall="RW", ftex="RF", ctex="RC")
 
 
 # =================================================================================================================
@@ -339,11 +381,10 @@ KTURN_E = (-80, 944, -16, 960)
 S1_BOX, CLOSET = (-792, 528, -728, 544), (-808, 448, -712, 528)
 S2_BOX, SECRET2 = (-824, 456, -808, 520), (-920, 440, -824, 536)   # the second shutter; BLUE's room behind it
 BLUE_AT = (-884, 488)                                                   # BLUE leans there, facing the shutter
-KPAD = (-144, 1056, -80, 1120)
 
 
 def kennels(c):
-    run(c, KRUN, KPAD, KEN_RUN, 160)
+    run(c, KRUN, 3, KEN_RUN, 160)
     for i, (x1, x2) in enumerate(PENS):
         tags = dict(id=PEN1) if c.now and i == 0 else dict(raw=moreids(KEN_RUN)) if c.then else {}
         if c.then and i == 2:
@@ -394,7 +435,7 @@ for k, (kind, tid) in enumerate(zip(TENANTS, (TENANT2, TENANT3))):
     t.then.thing(PMID[k + 1], ROW_Y, kind, angle=0, id=tid, ambush=True, skill=1)
 t.now.thing(PMID[0] - 72, 670, SCALES_T, angle=270, height=40, args=(PEN1, 400, S1, 96))   # the readout, west of the hatch
 t.now.thing(-760, 450, SCALES_T, angle=90, height=40, args=(PEN1, 1000, S2, 96))        # ... and in the closet: 1000
-t.then.thing(-112, 1088, GATE_T, angle=180, args=(KEN_RUN, DEMON, KEN_DOGS))
+rig_gate(3, KEN_RUN, DEMON, KEN_DOGS)
 for x, y in ((-600, 1088), (-480, 1136), (-360, 1040)):                 # three demons, asleep, facing the turnstile
     t.then.thing(x, y, DEMON, angle=180, id=KEN_DOGS, skill=1)
 
@@ -410,11 +451,10 @@ SPASS = {THEN: (1088, 160, 1536, 288), NOW: (1088, 160, 1536, 224)}
 SLEG = {THEN: (1424, 288, 1536, 1536), NOW: (1424, 224, 1536, 1536)}
 STURN = (1408, 1344, 1424, 1408)
 SLEDGES = [(1176, 240, 1240, 496), (1320, 240, 1384, 496), (1240, 240, 1320, 304)]   # NOW: west, east, round the end
-SPAD = (1248, 1440, 1312, 1504)
 
 
 def stalls(c):
-    run(c, SRUN, SPAD, STALL_RUN, 160)
+    run(c, SRUN, 4, STALL_RUN, 160)
     c.sector(SFUNNEL, floor=0, ceil=160, wall=CO, ftex=FC, ctex=KC, **(dict(raw=moreids(STALL_RUN)) if c.then else {}))
     gate(c, SGATE, STALL_GATE, 128, tags=(STALL_RUN,))
     if c.then:
@@ -435,7 +475,7 @@ t.frame((1216, 160), (1152, 160), (0, -1), 103)
 t.line((1216, 160), (1152, 160), upper=LA, dontpegtop=True)
 lever_then((1392, 288), (1328, 288), STALL_GATE)                        # the stall's gate, east of its hatch
 t.cause(1280, 224, STALL_GATE, 2, tag=GATE_TAG[STALL_GATE], start=1)
-t.then.thing(1280, 1472, GATE_T, angle=270, args=(STALL_RUN, KNIGHT, STALL_DOGS))
+rig_gate(4, STALL_RUN, KNIGHT, STALL_DOGS)
 for x, y in ((1232, 1152), (1328, 1248)):                               # two knights, asleep, facing the turnstile
     t.then.thing(x, y, KNIGHT, angle=0, id=STALL_DOGS, skill=1)
 
@@ -486,17 +526,12 @@ CLEDGES = [(656, -1344, 720, -1040), (848, -1344, 912, -1040), (720, -1344, 848,
 BPASS = {THEN: (560, -1456, 1072, -1312), NOW: (560, -1456, 1072, -1360)}
 BONES_LIT = (720, 32, 848, 160)                                         # NOW: a hole in the roof over the big one's bones
 DOOR_LIT = (848, -1168, 912, -1040)                                     # NOW: the east ledge before the brass door, lit
-BPAD = (720, 416, 848, 544)
 BIG_AT = (784, 96)                                                      # the big one THEN; its bones NOW
 BRASS_Y = (-1136, -1072)
 
 
 def big(c):
-    if c.then:
-        run(c, BRUN, BPAD, BIG_RUN, 192)
-    else:
-        fit(c, BRUN, [(BONES_LIT, dict(light=200, ctex="F_SKY1"))], floor=0, ceil=192, wall=CO, ftex=FC, ctex=KC,
-            light=c.light)
+    run(c, BRUN, 5, BIG_RUN, 192, [(BONES_LIT, dict(light=200, ctex="F_SKY1"))] if c.now else ())
     c.sector(BFUNNEL, floor=0, ceil=192, wall=CO, ftex=FC, ctex=KC, **(dict(raw=moreids(BIG_RUN)) if c.then else {}))
     gate(c, BGATE, CRUSH_GATE, 160, tags=(BIG_RUN,))
     if c.then:
@@ -533,7 +568,7 @@ for a, b in (((848, -1360), (912, -1360)), ((1000, -1360), (1064, -1360))):
     t.now.cut(a, b)
     t.now.line(a, b, mid=ajarthen.LEVER[NOW], exact=True, dontpegbottom=True)
 t.cause(1000, -1400, CRUSH_GATE, 2, tag=GATE_TAG[CRUSH_GATE], start=1)
-t.then.thing(784, 480, GATE_T, angle=270, args=(BIG_RUN, CYBER, BIG_ONE, CRUSH))
+rig_gate(5, BIG_RUN, CYBER, BIG_ONE, CRUSH)
 t.then.thing(*BIG_AT, CYBER, angle=270, id=BIG_ONE, ambush=True, skill=1)    # deaf: it wakes by scent (the passage)
 # NOW: the brass door in the crush's east wall, on the ledge (keys 1 and 2, from either side), a passage east, and
 # the night room north of it: ajarmap.way_home with BLUE (PLAN.md, "MAP23: the way out built, BLUE, the press").
@@ -730,6 +765,8 @@ def spot(box, r=20):
             continue
         if any(math.hypot(x - ax, y - ay) < 72 + r for ax, ay in AVOID):
             continue
+        if any(b[0] - r - 8 < x < b[2] + r + 8 and b[1] - r - 8 < y < b[3] + r + 8 for b in RIG_BOX.values()):
+            continue
         if any(math.hypot(x - th["x"], y - th["y"]) < r + 28 for th in m.things):
             continue
         TAKEN.append((x, y, r))
@@ -783,7 +820,7 @@ put("hall", (32, 720, 736, 1184), CHAINGUNNER, 3, 270)
 # shotgun; behind the second shutter BLUE's room (the plasma rifle, a cell pack, the blue armour that was the
 # yard's secret's; its megasphere went to that secret)
 items("kennels", (-760, 480, ajarmap.KEY_T["1"]), (-736, 500, 82), (-780, 500, 2049), (-848, 456, 2004), (-848, 512, 2019),
-      (-900, 456, 17), (-600, 620, 2049), (-200, 620, 2049), (-860, 1180, 2048), (-100, 1180, 2012), (-984, 1000, 2049),
+      (-900, 456, 17), (-600, 620, 2049), (-200, 620, 2049), (-860, 1180, 2048), (-100, 1136, 2012), (-984, 1000, 2049),
       (-40, 1000, 2046), (-500, 1180, 2008))
 put("kennels", (-880, 980, -48, 1200), DEMON, 5, 0)
 put("kennels", (-880, 980, -48, 1200), SPECTRE, 4, 0)
@@ -793,7 +830,7 @@ ambush("kennels", (-880, 980, -48, 1200), 1, SERGEANT, 2, angle=270, after=1)
 ambush("kennels", (-880, 980, -48, 1200), 1, KNIGHT, 1, angle=270, after=2)
 # --- the stalls NOW: imps, revenants, a knight; the rocket launcher; on the ledge key 2, a soul sphere and rockets
 items("stalls", (1280, 272, ajarmap.KEY_T["2"]), (1352, 272, 2013), (1280, 900, 2003), (1250, 920, 2046),
-      (1320, 920, 2046), (1180, 1500, 2049), (1380, 1500, 2048), (1480, 600, 2046), (1480, 1200, 2049),
+      (1320, 920, 2046), (1180, 1568, 2049), (1380, 1500, 2048), (1480, 600, 2046), (1480, 1200, 2049),
       (1180, 700, 2012), (1380, 700, 2010), (1380, 760, 2010), (1112, 192, 2046), (1500, 192, 2049),
       (1208, 272, 2046), (1380, 1100, 2046), (1180, 1100, 2049), (1280, 1300, 2049), (1280, 1100, 2012))
 put("stalls", (1168, 700, 1392, 1520), IMP, 7, 270)
@@ -830,7 +867,7 @@ ambush("guards", (16, 1296, 240, 1456), 10 + RED, IMP, 4, angle=0, after=1)
 ambush("guards", (32, 720, 736, 1184), 10 + RED, DEMON, 2, angle=90, after=1)
 ambush("guards", (32, 720, 736, 1184), 10 + RED, CACO, 2, angle=90, after=3)
 # --- the big run NOW: cacodemons, lost souls, a mancubus at the crush; the last fight when the brass door opens
-items("big run", (700, 500, 2049), (870, 500, 17), (700, -800, 2046), (870, -800, 2012), (680, 300, 2047),
+items("big run", (700, 464, 2049), (870, 464, 17), (700, -800, 2046), (870, -800, 2012), (680, 300, 2047),
       (880, 300, 2047), (680, -400, 2049), (880, -400, 17), (784, -600, 2046), (680, -1200, 2012),
       (880, -1250, 17))
 _first = len(m.things)

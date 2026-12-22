@@ -1655,8 +1655,8 @@ def p_days(w, spec, then):
 
 INTAKE = ("INTAKE",
           ("DAY 1", "ROSIE", "RIG 2"), ("DAY 9", "BRUTUS", "RIG 2"), ("DAY 40", "DUKE", "RIG 2"),
-          ("DAY 212", "TINY", "RIG 2  CAME SMALL"), ("DAY 380", "PINKY", "BY THE STONE"),
-          "SINCE: BY THE STONES.", "THERE IS ALWAYS ANOTHER.")
+          ("DAY 212", "TINY", "RIG 2  CAME SMALL"), ("DAY 380", "PINKY", "RIG 3"),
+          "SINCE: RIGS 3 TO 5.", "THERE IS ALWAYS ANOTHER.")
 INTAKE_KEEP = ("RIG 2", "ALWAYS ANOTHER")          # NOW: what is still to be read
 
 

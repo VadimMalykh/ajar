@@ -594,12 +594,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP23 "Sleeping Dogs"
 
-- **The stones go; the stock rigs bring the animals** (Vadim, 2026-12-20: "maybe we could figure out the way to
-  get rid of that stones, and use something built after that rig2, that can get more anymals from the future?").
-  **Decided 2026-12-22, being built in task `map23-rigs`**: rigs 3, 4 and 5 of the clock department, one at the
-  end of each stocked run, in place of the three pads of Doom's stone; the intake board's two lines; NOW the
-  rigs dead where they stood. The design and Vadim's words: "MAP23: the keepers' story and the stock rigs", at
-  the end; the story: `STORY.md`, point 6. **A**: a thing in the level with no cause.
+- ~~**The stones go; the stock rigs bring the animals** (Vadim, 2026-12-20: "maybe we could figure out the way to
+  get rid of that stones, and use something built after that rig2, that can get more anymals from the future?").~~
+  **Built 2026-12-22 (task `map23-rigs`), not yet played by Vadim**: rigs 3, 4 and 5 of the clock department, small
+  brothers of Machine 7, in place of the three pads; NOW dead where they stood; the intake board's two lines. "MAP23:
+  the keepers' story and the stock rigs", at the end, "as built".
 - **The keepers' specimen room: MAP27's study in MAP23** (Vadim, 2026-12-21: "in map23 we probably see part of
   the same department, who were studying Doom animals ... So what if we add to map23 some part of map27 that had
   Doom things lab and maybe something else?"; agreed the same day: "Yes, let's add this, not builds for map23 in
@@ -70196,6 +70195,31 @@ the same section has the site's finds on the same numbered plinths.
   read. Nothing comes out NOW, as today.
 - The rule is not touched: `AjarStockGate` restocks as it does (the same wait, the same kinds, the big run's
   "keep" tag), "There is always another." is said as today, and `tools/puzzle23.py` is not changed.
+
+**The stock rigs, as built** (2026-12-22, task `map23-rigs`). The body changed while it was being built: Vadim's play
+note of the day on MAP28's rig 2, "doesn't look like machine at all. It's just frame and I was missing it all this
+time. Can we make it more similar to how big machine looks, just smaller? Not as just frame and drawing on the wall?"
+So the rigs are not rig 2's wall pictures but blocks, a small brother of Machine 7:
+- **The body, one function for any map**: `tools/rig_body.py`, `body(c, at, out, plate, size, dead, shut, ...)`: two
+  towers 48 deep and lower than the room, between them the head up to the ceiling with the plate, under it the mouth 24
+  back. Sizes S (mouth 64 by 96, towers 32 wide, 128 high) and B (128 by 128, 40, 160). The caller cuts its room with the
+  returned `features`. MAP28's rig 2 is to be rebuilt from it (a task of its own): its plate into `PLATES`.
+- **The pictures**: `tools/gfx_rig_body.py`, AJRG + part + size + T/N, with `gfx_longrun`'s own helpers for the machine
+  (vent, cream band, lamps, scope, reel, keys); P3 to P5 the plates, L R the towers' fronts, E I their sides, H the
+  head's, J the jambs, V B the throat THEN, S the shutter NOW. N is the same drawing dead, Machine 7's ruin, then rust.
+- **The places** (NOW's coordinates; the same at both times): rig 3 on the kennels' run's north wall at its east end, x
+  -144..-16, y 1168..1216, mouth south: the east wall by the pad is the opening to the hall NOW. Rig 4 on the stalls'
+  run's west wall, x 1152..1200, y 1408..1536, mouth east: the pad lay in the run's middle. Rig 5 on the big run's north
+  end, x 680..888, y 512..560, mouth south. THEN each throat goes on 80 (rig 5: 104) behind the wall.
+- **Moved for them**: the kennels' name board from the north wall to the south one between the gates of pens 2 and 3
+  (x -416..-288); NOW a medikit in the kennels, a box of shells in the stalls, shells and cells in the big run.
+- **`AjarStockGate`**: the thing stands in the throat; what comes walks out (3 a tic, `WalkOut`) and only then looks
+  about; the line before the mouth (ids 2395 to 2397) keeps every other monster out, so that none can hang in a throat.
+  While it is in there its bones NOW lie before the machine (`Stands`, asked by `then.zs`: at the throats' place NOW are
+  the north passage and the hall).
+- **Checks**: MODE=2 tells each restock in its throat (`aDoomGateRestocks`, `anotherBigOne`, `rig4RestocksTheStalls`),
+  each animal out of it within 105 tics (`rig3sDemonOutOfItsThroat`, `rig5sBigOneOutOfItsThroat`,
+  `rig4sKnightOutOfItsThroat`) and `noTeleportFogFromTheRigs`. MODE=12: the views.
 
 **The specimen room: what is settled for whoever builds it** (after `map27-gate` is merged):
 - The place is the study's room (id's room 55) with the row of plinths in it, before the row was moved out: on

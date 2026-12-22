@@ -1696,6 +1696,8 @@ def make_all():
     import gfx_longrun; gfx_longrun.make_photo(out)              # ... MAP21's lobby NOW: the same over the key board's ghost
     gfx_longrun.make_run_card(out)                               # the machine's face B THEN, the run card (twice the size)
     gfx_quarter.make_plates(out)                                 # the rig's plate (MAP28, QUARTER), twice the size
+    import gfx_rig_body                                          # the bench machines' bodies (MAP23's stock rigs, 3 to 5)
+    gfx_rig_body.make(out)
     import gfx_photo                                             # ... MAP24's: the same print in the lobby, the camera BEFORE
     gfx_photo.make(out)
     out.check()                                                  # no picture changed by a second writer
