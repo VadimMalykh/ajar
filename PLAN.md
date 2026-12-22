@@ -71643,3 +71643,58 @@ above the strip as the other captions are.
 MAP25 MODE 1 131, MODE 9 91, MODE 10 91; MAP26 MODE 1 92, MODE 20 (the crusher demo as a test) its 4 marks, as main's;
 none failed, no script error or warning. Shots at `screenblocks` 11: MAP27's blue card plain top right; all six of Doom's
 keys in two columns right of the game's keys, also at 640x480; the demo's caption whole over the strip at 10.
+
+## MAP22: the start NOW in the fitters' trial bay, the design (2026-12-23, Claude on Fable; put to Vadim the same day, a rough version to play first)
+
+Owed, MAP22, "The start: NOW, in the depot's ruin"; "The forty-year door's day: two of him on the 14th", "What the
+build has to answer". Vadim, 2026-12-23: "Start NOW - ok", "let's discuss and start". Facts by three readers (the
+level, the model, the depot in MAP10, 28, 29, 30). Coordinates are MAP22's NOW; THEN is + (0, 12288).
+
+**The place: a trial bay behind the middle garage door of the yard's north wall.** The garage's picture on that wall
+already shows three shut steel bay doors, THEN and NOW, at about x -366..-274, -238..-146 and -110..-18, z 48..176
+(`tools/gfx_depot.py:407-417, 544-546`), in every map with the yard. The middle one is the trial bay's:
+- *The bay*: x -256..-120, from the wall (y 992) to about y 1088, ground 48, a real room at both times in MAP22 only.
+  These x are clear of MAP28's underground recesses behind that wall (F's at x -320..-256, PINK's at x -120..-56,
+  y 1088..1152, tops at -128) and of MAP22's cache (x -496..-400) and MAP10's PINK room (x 96..416).
+- *The trial frame*: in the bay's north wall, its mouth south, recess and stub behind it (y about 1088..1152). A new
+  twinned pair of MAP22, **the clocked door only** (as 105/125). The clocked door starts hung in it
+  (`t.clocked(..., frame=...)`, as MAP21's in 101).
+- *THEN, the 14th by day*: the bay door is up (open onto the yard, about 92 wide), the bay lit. The fitters' tag
+  ("FOUND IN THE YARD. / NOT OURS.") hangs over the frame, no longer over the stand. The stand keeps its rail and
+  is empty: he left the door there on the 13th's night, the fitters found it in the morning and hung it to try it.
+- *NOW*: the bay door is down, rusted, as the picture has it: the bay is the shut-in pocket. A hole in its roof with
+  the night sky and fallen stuff under it says how he came in; there is no way out but the door. Nothing of Doom's
+  is in it. **He starts here**, facing the hanging door.
+- *The other maps need nothing built*: on the 13th's night (MAP28, MAP29) and NOW (MAP10, MAP30) the bay door is shut,
+  which is what their picture shows already; in MAP28 it is why the door can only be left on the stand. To look at
+  after the build: the same picture's door NOW against MAP22's bay door NOW (one look).
+
+**The walk.** NOW in the bay; through the door; the bay by day; out under the bay door into the yard THEN. With the
+door taken down the level is where it starts today (the door loose in the depot THEN, the peace).
+
+**The turn** is today "any clocked door hung" (`then.zs` `Company`, `joinedAt`; `map22.zs:72-96`), so a door hung
+at the start would fire it in the first tics, with every cause-64 ambush. It becomes: the first hanging in a
+twinned frame other than the trial frame, which is what its words say ("The line runs to the same stop, forty years
+on."). The trial frame is quiet for a reason the level shows: its NOW side is sealed and empty.
+
+**The puzzle.** `tools/puzzle22.py`: places bayN and bayT (bayT joins depotT freely; bayN joins nothing), the new
+pair, the start in bayN with the clocked door hung there; run plain, `all` and `keys`. To hold: 0 stuck, nothing
+lost, no key spared, the gate and the lobby's frame as before. He can hang the door in the trial frame again at any
+time: the bay NOW is a dead end.
+
+**Words and music.** "This door was found hanging. / Nobody has hung it yet." on the first taking down of the clocked
+door, at either time (the game's line: `found.zs:178`, `hinge.zs:1075`; neither covers a clocked door). The start
+plays NOW's piece, THEN before the turn the peace piece as today (`mapinfo.txt:465-477`). The time label needs
+nothing (`timelabel.zs`, by position). The tests `startsThen`, `clockedLeansInDepotThen`,
+`peaceMusicFromTheMapinfo` (`map22.zs:548-559`) and the modes' walks change with the start.
+
+**Left open, his to say after play**: whether the found-hanging line is right here; the bay's size (136 by about 90:
+small); a look through the rusted door onto NOW's yard and its company (not built).
+
+**The door's two gaps, as put to him 2026-12-23** (nothing decided): gap 1 (the bus to the machine): the Institute's
+hand, told by a second tag in the fitters' style (the field trials' crew takes a door "not ours" off the bus, the
+clock department puts it in Machine 7, built for a door to after); the tag must not name door 4 (MAP22's turn may be
+doors 2, 4, 7 or the 20's door 3). MAP22 as built agrees: he leaves by BLUE with the door hung behind him. Gap 2 (out
+of the machine before the 15th): only his hand can do it (it leans NOW in MAP23, 24, 25, nobody is NOW but him, and
+a door left THEN to stand forty years would age forty years a round): settled with MAP21's other way out (Owed,
+MAP21), not here. Neither changes MAP22's build.
