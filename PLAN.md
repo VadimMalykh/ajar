@@ -70678,3 +70678,13 @@ and a tone to colour of the picture's own; under about 45 pixels a face is only 
   NOW they are faded with the print and the longest crack still runs over them at the chest. His own spot (nearer, at a
   slant) was not posed.
 - Cost: the whole photograph, THEN and NOW with both people, took 58 s by itself under PyPy on the loaded machine.
+
+**The stock rigs: the last round** (2026-12-22, on the package packed at bcc383e, main 93b89aee in it): pkgdiff
+against main's package: 9 entries differ and 37 are new, all MAP23's (its map, its pictures, textures.txt,
+map23.zs, then.zs), the classic package identical; mapcheck 0 problems; `puzzle23.py all` as before; mode 1 63
+checks, 0 failed, the level left; mode 2 57, 0 failed; mode 6 27, 0 failed; mode 8 ten fights fought (Y dead in
+9); mode 3: the press's trial 5 failed its walk to the bones NOW (2 checks), as main's own package did in the
+worker's run beside it (1 check; the task's earlier package 0): that walk fails now and then and is nowhere
+near a rig. **For Vadim's play**: whether the rigs read as machines from the runs, rig 5 NOW (very dark from the
+run), the kennels' name board on its new wall.
+
