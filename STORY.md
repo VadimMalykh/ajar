@@ -420,7 +420,8 @@ one BEFORE and leaves the other in the depot) is shown and stays.
   (`tools/map_opendoor_machine.py`, `POCKET`). The pocket is no thing of the world, and the level gives no
   reason for it. The reading that fits both (Claude's, 2026-12-22): they come through once he has left the
   hall. The pocket's rule, "Nothing of Doom's goes THEN: THEN stays at peace" (2026-12-02), was Claude's
-  particular, not Vadim's word; whether the level should show them come through at its end is his to say.
+  particular, not Vadim's word. Vadim, 2026-12-22: "Why on actual experiment they cannot do that?" So the pocket
+  is to go, and what chases him AFTER is to follow him THEN: **to build**, `PLAN.md`, "Owed", MAP25.
 - The first history's three regulator clocks are owed (`PLAN.md`, "Owed").
 
 - **To be settled (in `PLAN.md`, "Owed", since 2026-12-20; nothing decided, but where a line says so):**
