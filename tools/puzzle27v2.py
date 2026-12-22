@@ -106,6 +106,11 @@ READINGS (where the outline does not say, the plainest reading; each numbered, t
     door wider than 64 carried through the ten-year door hung in G (the scripts let it: G is not in hinge.zs Narrow; it
     needs the found door out of the hand, so a stand); tools/puzzle27.py's study counts the states where it could.
     `python3 tools/puzzle27.py study NAME ...` runs them.
+24. (OUTBLUE, 2026-12-22: PLAN.md "MAP27: Doom's part follows its door, the full version, part 2".) OUTANY with reading 19's
+    B2os-CP: BLUE 64 on a rack of its own on The Chasm's far platform, SB 64; the rack takes only BLUE, BLUE hangs only in
+    SB; G stops a wide door in hand. OWN_T_STRICT: the rack stands AFTER alone (as built), not at both times (reading 5).
+    ORDERED: the gate is whole only with each leaf in its own frame of the row (hinge.zs rule T), the leaves told apart:
+    the check that reading 12's "any order" says the same (OUTBLUEO; tools/puzzle27_order.py).
 23. (OUTANY, OUT1U, 2026-12-21.) As OUT1, S's old self AFTER a way W - GH from the start (the player starts inside
     Doom's area); OUTANY: Doom out for good the first time a leaf hangs on the eve in any frame but S (OUT_ANY).
 22. (OUT1, OUT1P, OUT3, 2026-12-21.) SPREAD1's house, but Doom comes out for good (DOOM_OUT, flag DOUT) the first time
@@ -189,7 +194,7 @@ def own_at_start(flags):
 
 def own_here(pl, t):
     """reading 19: the player at the own door's start (its stand): there at its time; in The Chasm at both (reading 5)"""
-    return pl == OWN_AT and (t == OWN_T or pl in CHASM)
+    return pl == OWN_AT and (t == OWN_T or (pl in CHASM and not OWN_T_STRICT))
 
 
 def stand_holds(s):
@@ -239,6 +244,8 @@ OWN_ANY = False           # reading 18, as the game has it without GATE_NARROW: 
 OWN_X = False             # reading 19 (2026-12-18, the study "BLUE elsewhere"): the own door's rules below in place of
                           # reading 18's own-door code (which stays as it is for VARIANT=BSR, the level's check)
 OWN_T = AFT               # reading 19: the time the own door starts at (on the eve: B3); in The Chasm both (reading 5)
+OWN_T_STRICT = False      # reading 24: in The Chasm too its start (the rack) is there at OWN_T alone
+ORDERED = False           # reading 24: the gate whole only in order, the leaves told apart (no reading 12)
 OWN_STAND = False         # reading 19: it starts on a door stand at OWN_AT (night.zs NightStand, fitter.zs AjarFitterStand):
                           # any door the player holds there is leant on it, taken again, swapped for the one on it
 OWN_NARROW = False        # reading 19: the own door is 64 wide (an ordinary Ajar door; SB 64 too): through the gate and
@@ -313,6 +320,8 @@ def configure(**kw):
 
 
 def gate_whole(pos):
+    if ORDERED:
+        return (pos[L], pos[M], pos[R]) == (K1, K2, K3)
     return {pos[L], pos[M], pos[R]} == {K1, K2, K3}
 
 
@@ -675,7 +684,7 @@ def canon(s):
         # order
         q = list(pos)
         of = own_frame(s[8])
-        for grp in ((D1, D2), (K1, K2, K3)):
+        for grp in ((D1, D2),) if ORDERED else ((D1, D2), (K1, K2, K3)):
             held = sorted((d for d in range(6) if pos[d] in grp))
             if [pos[d] for d in held] != list(grp[:len(held)]) or len(held) < len(grp):
                 free = sorted(grp)
@@ -687,7 +696,9 @@ def canon(s):
         if of != own_frame(s[8]):
             s = s[:8] + ((s[8] & ~OWN_FMASK) | (of << OWN_SHIFT),)
     lp = sorted(pos[3:6])
-    if lp != list(pos[3:6]) or s[2] in LEAVES or pos != s[3]:
+    if ORDERED:
+        s = s[:3] + (pos,) + s[4:]
+    elif lp != list(pos[3:6]) or s[2] in LEAVES or pos != s[3]:
         hand = LEAVES[lp.index(HANDP)] if s[2] in LEAVES else s[2]
         s = (s[0], s[1], hand, pos[:3] + tuple(lp)) + s[4:]
     if COLLAPSE:
@@ -1018,6 +1029,11 @@ VARIANTS["OUT3"] = dict(VARIANTS["OUT1"], DOOM_OUT=3)
 # OUT1U: the same with the flag set by the row alone
 VARIANTS["OUTANY"] = dict(VARIANTS["OUT1"], OUT_ANY=True, OUT_SEAL=False)
 VARIANTS["OUT1U"] = dict(VARIANTS["OUT1"], OUT_SEAL=False)
+# reading 24 (2026-12-22): the level with BLUE on its rack on The Chasm's far platform AFTER; OUTBLUEO the same, the gate in order
+VARIANTS["OUTBLUE"] = dict(VARIANTS["OUTANY"], OWN_X=True, OWN_AT=CP, OWN_T=AFT, OWN_T_STRICT=True, OWN_NARROW=True, OWN_64="sb",
+                           OWN_STAND=True, OWN_STAND_ONLY=True, G_NARROW=True, FD_FOUND_WAY=True, FD_BACK=True)
+VARIANTS["OUTBLUEO"] = dict(VARIANTS["OUTBLUE"], ORDERED=True)
+VARIANTS["OUTBLUE2"] = dict(VARIANTS["OUTBLUE"], OWN_T_STRICT=False)     # (reading 5: the rack at both times)
 for _n in ("SPREAD1", "SPREAD3"):
     VARIANTS[_n + "X"] = dict(VARIANTS[_n], EXIT_NEEDS_DOOM=True)
     VARIANTS[_n + "K"] = dict(VARIANTS[_n], ROW_KEEPS=True)

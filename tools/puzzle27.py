@@ -36,10 +36,11 @@ import sys
 import puzzle27v2 as V
 
 
-VARIANT = "OUTANY" # Doom's part follows its door, the rough version (2026-12-21, v2's reading 23; PLAN.md "MAP27: Doom's
-                   # part follows its door"); `python3 tools/puzzle27.py way LOOPT` and the others: the shapes before it
+VARIANT = "OUTBLUE" # Doom's part follows its door (2026-12-21, v2's reading 23: OUTANY) with BLUE on its rack on The Chasm's far
+                    # platform AFTER (2026-12-22, reading 24; PLAN.md "MAP27: Doom's part follows its door, the full version,
+                    # part 2"); `python3 tools/puzzle27.py way LOOPT` and the others: the shapes before it
 for _v in ("LOOP", "LOOPR", "LOOPS", "LOOPE", "BSR", "SPREAD1", "SPREAD3", "SPREAD1X", "SPREAD3X",
-           "SPREAD1K", "SPREAD3K", "LOOPT", "OUT1", "OUT1P", "OUT3", "OUTANY", "OUT1U"):
+           "SPREAD1K", "SPREAD3K", "LOOPT", "OUT1", "OUT1P", "OUT3", "OUTANY", "OUT1U", "OUTBLUE", "OUTBLUEO", "OUTBLUE2"):
     if __name__ == "__main__" and _v in sys.argv:
         VARIANT = _v
 # VARIANT = "BSR" # the level as built since 2026-12-16: BS (stages (b) and (c), with the study: B, v2's readings 1 to
@@ -54,7 +55,9 @@ def configure(no_kill=False):
     V.configure(FOUND_GATE=False, ROW_BOUND=False, BURST_KEEP=False, BLUE_AT=V.HL, FL0=None, ROW_LEAVES_ONLY=False,
                 LEAF_NO_OLD=False, LEAF_STAND=False, TY_TF_ONLY=False, STUDY_FRAME=False, SPREAD=0,
                 EXIT_NEEDS_DOOM=False, ROW_KEEPS=False, DOOM_OUT=0, OUT_HOLE=False,
-                OUT_ANY=False, OUT_SEAL=True)
+                OUT_ANY=False, OUT_SEAL=True, OWN_X=False, OWN_T=V.AFT, OWN_T_STRICT=False, ORDERED=False,
+                OWN_STAND=False, OWN_NARROW=False, OWN_64="game", OWN_EVE_HANG=True, OWN_STAND_ONLY=False,
+                GATE_LETS_OWN=False, G_NARROW=False, FD_FOUND_WAY=False, FD_BACK=False)
     V.configure(VARIANT=VARIANT, **V.VARIANTS[VARIANT])
     V.configure(NO_KILL=no_kill)
     V.EVE_PART.clear()
@@ -144,6 +147,9 @@ def check(way=False, no_kill=False):
 # the gate whole (the tenant come: the blue card in the burst pocket); the secret way 16 and the lever (4 journeys).
 # Doom's part follows its door (2026-12-21, VARIANT OUTANY): the way out 8 door moves (2 journeys), never without Doom let
 # out (a leaf hung on the eve in another frame than S), the gate not needed; the secret way needs the whole gate.
+# BLUE on its rack (2026-12-22, VARIANT OUTBLUE): the same numbers; the secret way's listing in
+# design/map27-spread/secretway_OUTANY.txt, walked by map27test.zs's MODE 7. The gate whole only in order, as hinge.zs has it
+# (OUTBLUEO), says the same: tools/puzzle27_order.py.
 WANT = ("puzzle27: states=", "puzzle27: wayOut=yes moves=8", "puzzle27: secretWayOut=yes moves=16+lever",
         "puzzle27: wayOutWithoutDoomOut=0", "puzzle27: noKills: wayOutWithoutDoomOut=0",
         "puzzle27: secretWithoutTheGate=0", "puzzle27: noKills: secretWithoutTheGate=0",
