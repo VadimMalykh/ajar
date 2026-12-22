@@ -70911,4 +70911,15 @@ version or left:
 - **9**: 89 views (69 on new); **10**: its words only.
 - **3 to 7, 11 to 15**: as they were (14 and 15 are the start's, `entry26test.zs`).
 
+**The runs** (2026-12-22, on main's code with entry26-wall in it; checks/failed): MODE 1 92/0 and 16 29/0, both to
+`levelExited`; 8 101/0 at `+skill` 0, 2 and 4 (`levelExited`); 2 91/0, 3 16/0, 4 2/0, 5 6/0, 6 31/0, 7 15/0, 9 1/0
+(GLES), 10 1/0, 11 15/0, 12 5/0, 13 1/0 (GLES), 14 366/0, 15 1/0; MAP24's MODE 1 77/0 and MAP15's, both to `levelExited`.
+- `thingcheck` 20 problems, `mapcheck` 99, `itemcheck` 0, each main's own list line for line (none is this version's).
+  `leafcheck`: main's list and one line NEAR more, the bars' line that only refuses, 91 from frame 190.
+- `portalcheck.py` names sectors behind 109 to 113 (none within the opening's height for 112); the views through them in
+  GLES (9: 75, 85 to 88) show none of them.
+- Budget as before: skill 3 monsters' hp 52,260, ammunition 112,430 (x2.15); skill 1 x4.02, skill 4 x1.48.
+- A plain full `./build.sh` passed on the code before main's entry26-wall came in; after it MAP26's level alone was
+  made anew, on main's package with this version's `map26.zs`. The last round's `pack` is the first full build of both.
+
 **Not played.** Nothing of this version is played by Vadim: "Owed", MAP26, D and A.
