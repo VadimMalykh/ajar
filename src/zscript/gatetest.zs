@@ -487,7 +487,7 @@ extend class HingeTest
 		int n = 0;
 		let ci = ThinkerIterator.Create("AjarThenCorpse");
 		Actor c;
-		while (c = Actor(ci.Next())) if (AjarHinge.InHall(c.pos.xy, AjarHinge.AFTER) || AjarHinge.InGatehouse(c.pos.xy, AjarHinge.AFTER)) n++;
+		while (c = Actor(ci.Next())) if (!(AjarHinge.Vacant() && !(AjarThenCorpse(c).who is "AjarGateTenant")) && (AjarHinge.InHall(c.pos.xy, AjarHinge.AFTER) || AjarHinge.InGatehouse(c.pos.xy, AjarHinge.AFTER))) n++;     // (MAP27: the tenant's own, not a company's dead)
 		let ti = ThinkerIterator.Create("SpiderMastermind");           // (a stand-in, the tenant itself)
 		while (c = Actor(ti.Next())) if (when.TimeOf(c.pos.xy) == AjarHinge.AFTER) n++;
 		return n;

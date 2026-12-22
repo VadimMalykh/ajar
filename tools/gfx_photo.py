@@ -50,14 +50,15 @@ def _over(im, x, y, c, a):
     p[3] = int(round(na * 255))
 
 
-def photograph():
-    """The print, 96 x 72 (48 x 36 on the wall): the engine's view grey, gone yellow, grained, in a paper margin."""
-    with open(SOURCE, "rb") as f:
+def photograph(source=SOURCE, size=PRINT[2:], seed=2412, plate=(0.08, 0.6, 0.32)):
+    """The print, 96 x 72 (48 x 36 on the wall): the engine's view grey, gone yellow, grained, in a paper margin. (Another
+    source, twice the size less its margins, for another print: gfx_eve27 n_site_photo.)"""
+    with open(source, "rb") as f:
         src = unpng(f.read())
-    w, h = PRINT[2] - 2 * MARGIN, PRINT[3] - 2 * MARGIN
+    w, h = size[0] - 2 * MARGIN, size[1] - 2 * MARGIN
     assert (src.w, src.h) == (2 * w, 2 * h), (src.w, src.h)
-    rnd = random.Random(2412)
-    im = Img(PRINT[2], PRINT[3], PAPER)
+    rnd = random.Random(seed)
+    im = Img(size[0], size[1], PAPER)
     lum = []
     for y in range(h):
         for x in range(w):
@@ -65,7 +66,7 @@ def photograph():
             for dy in (0, 1):
                 for dx in (0, 1):
                     r, g, b, _ = src.px[(2 * y + dy) * src.w + 2 * x + dx]
-                    s += 0.08 * r + 0.6 * g + 0.32 * b                 # an old plate: blind to red
+                    s += plate[0] * r + plate[1] * g + plate[2] * b                 # an old plate: blind to red
             lum.append(s / 4 / 255)
     lo, hi = sorted(lum)[len(lum) // 50], sorted(lum)[-len(lum) // 50]
     for y in range(h):

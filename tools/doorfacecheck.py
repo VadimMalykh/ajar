@@ -56,6 +56,8 @@ BY_DESIGN = {
     "AJ30A2FS": "the same roll shutter in MAP30's AFTER (after30.py ages AJ22FS)",
     "AJGBRK27": "MAP27's bricked-up mouth: id's wall laid as the wall round it lies, its seam drawn where the mouth's "
                 "edges fall (gfx_hinge.BRICK27, map_vacant.burst_wall checks the offset)",
+    "AJGBRK2E": "the same on the eve, its mortar fresh (gfx_hinge.BRICK27E, map_vacant.eve_mouth checks the offset)",
+    "AJGBRK2S": "the same AFTER in the still house, its mortar old (gfx_hinge.BRICK27S; map27.zs Still)",
 }
 
 

@@ -608,6 +608,60 @@ def n_brass_plate():
     return im, 0
 
 
+def n_site_photo2():
+    """The second photograph of the site, by the first: Doom II's Entryway as it begins (MAP01's start room, its steps
+    in a wedge up to the green corridor between two pillars, two zombiemen on them), the engine's own view of MAP25 in
+    his own time (assets/photo/site25b.png: from (-72, 740), north; cropped, exposed longer, 504 x 376)."""
+    return n_site_photo("site25b.png", 2528, (0.08, 0.6, 0.32))
+
+
+def n_site_photo(source="site25.png", seed=2527, plate=(0.75, 0.2, 0.05)):
+    """The photograph beside the frame S: the corridor the gate's door was found in, in Doom's hands. The engine's own
+    view (assets/photo/site25.png: MAP25 in his own time, (-96, -500), north, Vadim's picture 8's spot, cropped and
+    reduced to 504 x 376) as an old print (gfx_photo.photograph; its plate sees red, so that what stands in the
+    corridor shows against the green walls), framed, its title on a brass strip. Drawn at four times the size (scale
+    25): 72 x 61 on the wall."""
+    import os
+    import gfx_photo as Ph
+    pr = Ph.photograph(os.path.join(Ph.ROOT, "assets", "photo", source), (256, 192), seed, plate)
+    im = spr(292, 248)
+    im.rect(4, 4, 292, 248, SHADOW)
+    im.rect(0, 0, 288, 244, WOOD_D)
+    im.rect(2, 2, 286, 242, WOOD)
+    im.frame(12, 12, 276, 212, WOOD_D, 2)
+    for y in range(pr.h):
+        for x in range(pr.w):
+            im.px[(y + 16) * im.w + x + 16] = list(pr.px[y * pr.w + x])
+    im.rect(88, 216, 200, 238, BRASS)
+    im.frame(88, 216, 200, 238, BRASS_D, 2)
+    words(im, "THE SITE", 144, 222, (36, 26, 14), 2)
+    return im, 0
+
+
+def n_fire_card(old=False):
+    """MAP25's card by its fire doors, FIRE DOOR / KEEP SHUT, as it hangs in his own time (gfx_opendoor.notice, look 2),
+    by the fire door 166 (map_vacant.fire_cards). `old`: ten years on, AFTER: half way to MAP25's own aged card
+    (gfx_look25_after.age80), all its corners there."""
+    import gfx_look25_after as LG
+    im = LG.notice_card(None, 192, None, card=(240, 238, 228))
+    if old:
+        import random
+        was = [list(p) for p in im.px]
+        LG.age80(im, 2766, nail=True)
+        im.px = [[(a + b) // 2 for a, b in zip(p, q)] for p, q in zip(was, im.px)]
+        rnd = random.Random(2767)
+        run = [max(0.0, rnd.gauss(0.22, 0.2)) for _ in range(im.w)]           # how far the rust ran down each column
+        run = [(run[x - 1] + run[x] * 2 + run[(x + 1) % im.w]) / 4 for x in range(im.w)]
+        for y in range(im.h):
+            for x in range(im.w):
+                p = im.px[y * im.w + x]
+                edge = min(x, y, im.w - 1 - x, im.h - 1 - y)
+                k = max(0.0, 0.8 - edge * 0.11) + run[x] * (1 - 0.5 * y / im.h) + rnd.uniform(-0.08, 0.1)
+                k = min(0.85, max(0.0, k))
+                im.px[y * im.w + x] = [int(0.66 * (a * (1 - k) + b * k)) for a, b in zip(p[:3], (128, 66, 34))] + list(p[3:])
+    return im, 0
+
+
 def n_plate(s, w=None, sc=1):
     """A small stencilled plate: s on a pale board (what a room is: RECORDS, BOILER 1 ...)."""
     w = w or len(s) * 6 * sc + 14
@@ -730,7 +784,8 @@ def art():
     """ART and, after it, the store's things of the idea chosen (eve27.store(): AJAR_STORE27, eve27.STORE; none for
     idea 0, so that its package is main's file for file)."""
     import eve27
-    out = ART + STORE_ART.get(eve27.store(), [])
+    out = ART + STORE_ART.get(eve27.store(), []) + [("sitephoto", n_site_photo), ("sitephoto2", n_site_photo2),
+                                                           ("firecard", n_fire_card), ("firecard_old", lambda: n_fire_card(True))]     # (the photographs of the site, the fire door's cards: last)
     assert len(out) <= 26 * len(SPRS), len(out)
     return out
 

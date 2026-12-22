@@ -105,6 +105,7 @@ version "4.10"
 #include "zscript/eve27.zs"
 #include "zscript/eve27body.zs"
 #include "zscript/study27.zs"
+#include "zscript/rack27.zs"
 #include "zscript/partstest.zs"           // the parts lab's tests (map PARTS: five parts of MAP27's eve off a corridor)
 #include "zscript/jigsaw.zs"
 #include "zscript/jigsawtest.zs"

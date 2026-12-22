@@ -233,8 +233,10 @@ def eve(wadf, xl):
             saved.append((obj, copy.deepcopy(obj)))
             obj.clear()
     try:
-        p = map_vacant.house(wadf, xl, True)
+        eve27.GATE = False              # (MAP27's frame S and the finds before it are not the earlier maps')
+        p = map_vacant.house(wadf, xl, True, gate=False)
     finally:
+        eve27.GATE = True
         for obj, was in saved:
             obj.clear()
             if isinstance(obj, dict):
