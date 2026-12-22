@@ -774,6 +774,21 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
   in Entryway's hall, the lying frame", at the end). For his play: the hole seen from the start (it is there, but dark,
   half behind the east pillar), the green armour in the niche and in the turned hall's tray, the rim of the green
   corridor's shaft in the turned hall that holds him back, the passage down into Underhalls.
+  **Played by him on 2026-12-22**: "map26 - ok, but why can't I go into this hole (it's on the floor now)? Maybe we better
+  make some other wall as a floor to avoid that? Also could we put zombies back?", and then: "maybe we put it as a
+  secret in map26? I mean we can put on wall something good (mega, BFG??), but hide side frame, so I need to open it
+  first (and figure out that should be side frame somewhere)?" **Built rough on 2026-12-22, NOT MERGED, waits for
+  his play: worktree `.wt/ajar/entry26-wall`** (branch `entry26-wall`, code d3cdb3e1, notes 75b7b663; its own section
+  is in that branch's `PLAN.md`; `cd /data/src/doom/doomer/.wt/ajar/entry26-wall && MAP=MAP26 ./run.sh`): the
+  turned hall on the east wall (the corridor's mouth high in a side wall, no rim), a megasphere in the niche (his
+  BFG not taken: the fights are not tuned), the frame under a hatch flush in the floor beside the east pillar, opened
+  once by USE at its edge, a counted secret when he first stands in the turned hall, id's zombies back by MAP22's
+  twin rule (nobody hurts anybody across the turn). His to judge: whether the hatch is findable; the leaf has no
+  motion (should it get one); zombies are not seen through the standing frame in the turned hall; the steel joints
+  in the hole's sides jump a little on the way in. After his word: mend, merge main into it (the side labs are
+  out of main since: two conflicts in comments, `onside.zs` head: keep S8, drop S4; `onside_slope.py` `turned()`
+  docstring: either wording, keep the `looks` sentence; then drop `AjarSide.moves` and its read in
+  `entry26test.zs`), pack, check, merge.
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
   waits for their play (the whole Circle of Death's, with id's monsters and the third version's tenants, and The
@@ -853,6 +868,36 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
+- **D: the doors have too little work past the start** (Vadim, 2026-12-22, from play: "Monsters besides red door
+  and daemon in yellow door. Was the idea to get them infight somehow? I tried several strategies trying to do that,
+  and sometimes it worked, more ofthen it didn't. So as a result I'm trying to kill cyber deamon myself, and then kill
+  all stuff in red foor myself, later when I have more amo. It's not a request for any change"; and: "still would be
+  good to have our doors used more in the game. Basically besides the start (where we already use 3 doors - green,
+  red and yellow) in other places use is minimal. And they all in fixed places. So I use pair to get inside key area
+  and get all 3 keys (why that?) Also might we add more places when we use pair, or normal doors somewhere in the
+  map to create new puzzle or modify the one that the map already has?"). What a reader found (2026-12-22, in the
+  code, nothing run):
+  - **The fight by doors was the level's main idea and works seldom, for four reasons in the code.** (a) the key
+    gates' leash (`enemies.zs`, about 1069..1080): a door in W, NW or SE shuts after 150 tics and no monster is led
+    through it; (b) a monster making for a door is muted and never fires through it (about 1262..1277), so "rockets
+    come through" of the first version's text was never built; (c) a monster is led to another only when that one is
+    already its target (about 1134..1141): somebody must be hit first, and MODE 4 sets off the first rocket itself;
+    (d) a monster never woken notices through a door only what is in front within 64, or after a shot it heard
+    (about 1051..1054). The designed way was YELLOW hung in The Crusher's frames 102 or 103, facing the pen; for
+    the horde alone, the crusher. Not asked to be changed; if it is taken up, these four are where.
+  - **Of 18 places that take a door, five hangings are needed** (RED, YELLOW, the leaf, BLUE twice at most); 101,
+    102, 103, 107, 108 and the arena's three are for fights that seldom come about. From the SE gate to the arena
+    (the pit, the Circle, The Citadel: 62 and 174 of id's on skill 3) no carried door is needed and The Citadel has
+    no frame at all; its towers lost their purpose when the skulls went behind the bars.
+  - **The skulls are an optional walk back** (the bars, for a BLUE left behind); taken with BLUE in hand they do
+    nothing, which is what he asked ("why that?").
+  **In work, rough, not for merge before his play: task `map26-pair-loose`** (worktree `.wt/ajar/map26-pair-loose`):
+  the Pair's two leaves both loose, one at the arena's stair as now, one on a tower of The Citadel; the night room
+  whole (no pane, no rusted leaf, no skulls; the bars shut for good): he walks in through BLUE from the start, sees
+  the brass frame, and BLUE is brought in after him with the Pair (a leaf carried in through BLUE, the other hung
+  outside, BLUE taken down and carried through). It is the fourth version's put-aside (a), whose stuck state went
+  with point 6. Proposed to him beside it and not begun: the fight by doors made to work (the four above) with
+  frames and held-back ammunition in the Circle and The Citadel.
 - **Since the swap it follows MAP27** (2026-12-22, "The play order: MAP25, MAP27, MAP26, MAP28", at the end):
   `PLAN.md`'s "No wide door before MAP27" and any start words that assume MAP25 just behind him are to be looked at;
   MAP34 returns here.
@@ -70219,8 +70264,10 @@ checks, 0 failed; MODE 5 64, 0; MAP22 MODE 20 562, 0. Merged after it. **Not pla
 **Vadim, 2026-12-22**, asked what the plans hold for MAP23 ("Institute "Doom world" department") and whether the
 story describes it well. Answered: the cause is told well (rig 2, `STORY.md` point 6), the people are not (no
 name, nothing of the forty years between, nothing of what they learned, the stones a known hole). His word: "Yes,
-go with story, then with map23 changes." The story was then decided by Claude on Fable and **he has not read it
-yet**: `STORY.md`, point 6 (the stock rigs) and "The keepers: the part of the Institute that stays".
+go with story, then with map23 changes." The story was then decided by Claude on Fable: `STORY.md`, point 6 (the
+stock rigs) and "The keepers: the part of the Institute that stays". He read all of `STORY.md` the same day:
+"Remaining I read and all looks good", with four questions (`story-read`: answered, and the lines they were about
+reworded).
 
 **The story in short.** The keepers are a section of the clock department, SPECIMENS. After rig 2's trial the
 department built them three stock rigs, 3 to 5, one in each stocked run: a bench machine with a hatch of door
