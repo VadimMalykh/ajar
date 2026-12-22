@@ -1606,6 +1606,7 @@ class AjarHinge : EventHandler
 		{
 			Vector3 p = (mid + along * frandom[ajwall](-52, 52) + n * 2, z + frandom[ajwall](18, 112));
 			let pf = Actor.Spawn("AjarWallPuff", p);
+			Actor.Spawn("BulletPuff", p + (n * 4, 0));     // (id's own spark, bright)
 			if (pf && k == 0) pf.A_StartSound("doors/dr2_clos", CHAN_BODY, CHANF_OVERLAP, 0.45, ATTN_NORM, frandom[ajwall](1.7, 2.2));
 			for (int q = 0; q < 2; q++)
 			{
@@ -2324,14 +2325,14 @@ class AjarGateTenant : SpiderMastermind
 // the bricks of the bricked-up mouth as she shoots it down (AjarHinge.Struck): a chip and a puff of brick dust
 class AjarWallChip : Actor
 {
-	Default { Radius 2; Height 2; Gravity 0.7; Scale 0.5; +NOBLOCKMAP +NOTELEPORT +DROPOFF +DONTSPLASH +CANNOTPUSH }
+	Default { Radius 2; Height 2; Gravity 0.7; Scale 0.9; +NOBLOCKMAP +NOTELEPORT +DROPOFF +DONTSPLASH +CANNOTPUSH }
 	States { Spawn: AJWC AB -1; Stop; }
 	override void Tick() { Super.Tick(); if (pos.z <= floorz) vel.xy *= 0.7; if (GetAge() > 175) Destroy(); }
 }
 class AjarWallPuff : Actor
 {
-	Default { Radius 2; Height 2; +NOBLOCKMAP +NOGRAVITY +NOINTERACTION RenderStyle "Translucent"; Alpha 0.7; }
-	States { Spawn: AJWK A 4; AJWK B 5; AJWK C 6; Stop; }
+	Default { Radius 2; Height 2; +NOBLOCKMAP +NOGRAVITY +NOINTERACTION Scale 2; RenderStyle "Translucent"; Alpha 0.85; }     // (seen from across the hall)
+	States { Spawn: AJWK A 5; AJWK B 7; AJWK C 9; Stop; }
 	override void Tick() { Super.Tick(); SetOrigin(pos + (0, 0, 0.5), true); }
 }
 
