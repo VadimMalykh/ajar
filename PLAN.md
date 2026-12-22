@@ -70487,3 +70487,19 @@ two torches and the shells, are NOW's own. The bed, the walls, the bath's side a
 **What does not work / open.** The patch is the lobby's picture, so its crack and its rust ring are the same in both
 places. In MAP30 the back wall over the bed is nearly black, as it was: the niche is made out from by the bed, hardly from
 the door.
+
+**The last round and the merge of the two together (2026-12-22; the session "side rooms" continued).** `side-trace-106`
+was joined into `side-labs-out` (`wt.sh join`; PLAN.md: both sections kept), so this section and "The side labs taken
+out" went in as one task. The session's look at the worker's pictures of room 106: the poured patch in its steel rim
+lies where THEN's hole is, before BLUE; the empty niche over the bed's head stands where THEN's does. Left as they
+are: NOW's furniture against THEN's (a blue torch where the bedside table and lamp stood, a door on the bath), the
+patch's crack and rust ring the same as the lobby's (one picture), MAP30's niche hardly seen from the door. The labs'
+last mentions struck after the join: "Owed" MAP22, a comment each in `tools/sidetrace.py` and `tools/map_hinges2.py`.
+Main merged twice (notes only), the turn taken, `wt.sh pack` at 9db69a8 (2231 s). `tools/pkgdiff.py`, the packed
+package against the labs worker's checked one: 8055 of 8057 identical, MAP02's and MAP30's wads differ, the trace's
+six pictures new; against the trace worker's: no map differs, the labs' maps and pictures gone, 8 entries of mapinfo
+and ZScript differ; the classic package 459 of 459 identical to the labs worker's. On the packed package,
+`+vid_preferbackend 2`: MAP02 MODE 1 out by the exit; MAP30 MODE 1 34 checks, 0 failed; MODE 5 64, 0; MAP22 MODE 18
+351, 0; MODE 20 618, 0 (with the door carried through both frames, moved from SIDE3); MAP26 MODE 1 90, 0; no script
+error in any log. (A smoke run needs `TIMEOUT=` for the long modes: the script's default of 170 s cut four of the six
+at first.) Merged after it. **Not played by Vadim.**
