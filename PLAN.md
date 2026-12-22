@@ -330,6 +330,14 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### All maps from 17 on
 
+- **The Institute's people in the other pictures drawn as people** (2026-12-22, from Vadim's note on MAP23: "could
+  we get more realistic institute staff pictures?"). MAP23's photograph of Rosie is mended by task
+  `map23-keepers-photo`. The same rect-and-disc figures stand in the painting THE FIRST DOOR (four staff,
+  `tools/gfx_firstdoor.py` `person()`; MAP11, MAP21, MAP24), the board of honour's eight portraits
+  (`tools/gfx_institute.py` `honour_board()`; MAP11, MAP21) and the wall newspaper's "people at the machine"
+  (`tools/gfx_longrun.py` `newspaper()`; MAP21, MAP25). Plan: once he has seen MAP23's keepers and they pass, the
+  same hand for these, from that task's helper. That his note reaches these too is Claude's (Fable) reading.
+  "Vadim's notes of 2026-12-22", at the end.
 - **Played by hand and the fights tuned.** Nearly every build ends "not played by hand"; "fights tuned by play" is
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
@@ -1123,6 +1131,12 @@ model is `tools/puzzle28.py`. It is in the game's order: MAP27's `next` and MAP3
 `secretnext` is still MAP34); its own `next` is MAP29 since MAP29's first version (2026-12-10; MAP29's `next` is MAP30 since MAP30's first version, 2026-12-12). Owed, each struck by the task that
 builds it:
 
+- **Rig 2 as a body, in the big machine's kind** (2026-12-22, Vadim: "small machine "rig2" doesn't look like
+  machine at all. It's just frame and I was missing it all this time. Can we make it more similar to how big machine
+  looks, just smaller? Not as just frame and drawing on the wall?"). Yes. Today the housing's cheeks, the plate and
+  the trays are wall pictures round a frame (`tools/map_return.py:481-500`, `tools/gfx_quarter.py`); the 15th and the
+  13th here, and the lab QUARTER. Plan and sizes in "Vadim's notes of 2026-12-22", at the end; built after
+  `map23-rigs` (the stock rigs 3 to 5 are bodies "after rig 2"), from one body function for all four rigs.
 - ~~**MAP22's corner**~~ (decor): built 2026-12-08 with the second version: the stand's rail and trestles under the
   leaning clocked door (`town.zs` Map22Stand, three wall sprites), the tag unmoved, MAP22's tests as they were.
 - ~~**The second version**~~: built and merged 2026-12-08 (task `map28-second`, with `map28-second-hill` joined into
@@ -1470,6 +1484,12 @@ orange drum on wheels; AFTER's heaps are boxes, the auditorium's seats the town'
 **It is a
 version, not the map. Owed**, each struck by the task that builds it:
 
+- **The store's arcade's gate and THE ARCADE: two faces of one wall that are not one wall** (2026-12-22, Vadim, NOW,
+  at the pier between them: "this wall, and the same wall from the other side are visible not the same wall"). The
+  gate's view is a portal onto the copy of MAP08's arcade, 256 wide and 1408 long, and it is shown 48 units INSIDE
+  the passage beside it (16 of pier between the two mouths); length, height and pictures disagree as well. A design
+  question (which of the two moves), with Claude's proposal, in "Vadim's notes of 2026-12-22", at the end. MAP29
+  and MAP30's other times share the code (their gate is boarded), MAP08 has the original.
 - ~~**THEN as MAP29 leaves it**~~ (built 2026-12-16, task `map30-then29`: "Stage 4 as built" at the end of "MAP29: the
   fourth version: the reading, the model, and the design"; frame b YELLOW only and plated, the hours' boards and the
   clocks at 3.30 THEN, the lamps at MAP29's places, MAP29's roof at X3's way out, the exchange's door; not played by
@@ -70221,3 +70241,70 @@ the same section has the site's finds on the same numbered plinths.
 - The proof: `tools/puzzle23.py` is a hand-written graph and does not read the map; the bigger house added
   rooms and left it alone. A wing with no frame joined to one region needs no entry.
 
+## Vadim's notes of 2026-12-22 (a Google Doc, four notes, five pictures): what was mended and what is owed (task `notes-1222`, PLAN.md only; Claude on Fable, four readers on Opus)
+
+Vadim: "Please go with fixed from the file ... For bigger tasks (or then needs discussion) just add to plan."
+The sorting is Claude's (Fable). Each note was first read against the code by a reader; nothing here was built.
+
+1. **MAP30: "this wall, and the same wall from the other side are visible not the same wall"** (two pictures, NOW,
+   at the corner pier of the High Street's west front: left the covered passage, right the barred gate). **Owed, a
+   design question** (MAP30's list, above).
+   - What it is. The passage is THE ARCADE (`tools/map_secondfix_town.py:174`, `:588-609`): x 1560..2048,
+     y -1600..-1472, 488 long, 128 wide, glass roof at 200, shop pictures AJ29R1..R3 on both walls, its west end an
+     open arch onto back lane L1 (the brick wall he sees is the lane's far wall). The gate is "the store's arcade's
+     gate" (`OTHER_GATE`, `:252-279`): y -1456..-1328, so the pier is 16 thick. Behind its bars is no alley of the
+     town but a view-only portal (`tools/other30.py:60-133`, NOW only; `src/zscript/otherone.zs:83-84`) onto a copy
+     of MAP08's arcade (`tools/map_hinges8.py:376-394`): 1408 long, 256 wide, walls 512 high, its south side the
+     "houses" front AJ8XS, the gate centred with 64 of wall each side ("The other one in the town, as built").
+   - So the copy is seen at y -1520..-1264: its south wall stands 48 inside the passage. Four things disagree at
+     the pier: the place (overlapping, where 16 apart is what the pier says), the length (488 against 1408, the
+     copy running on through lane L1, whose wall is unbroken), the height (a glass roof at 200 against a 512 front
+     with upper windows), and what each face says is behind it (shops off a passage; a street front of houses).
+   - What does not mend it: sliding the portal 64 south (`other30.py:41`, `otherone.zs:84`) makes the two faces
+     flush with the pier, a wall 16 thick with shops on both sides and all else as before, and the view then
+     differs from MAP08's, where the gate is centred.
+   - Claude's proposal: MAP08's arcade is the older place and must stay itself, so the town gives way. Between the
+     passage's north wall and the copy's seen south wall (y -1520) a block as deep as both faces claim: at least 128
+     (a shop each way), so THE ARCADE moves about 176 south (to y -1776..-1648), with its arch onto L1, in MAP29
+     and all four times of MAP30; if the block to the south has no room, the gate and the store's front move north
+     instead. The lengths then never meet in one view (from the gate L1 is not seen, from L1 the copy is not).
+     MAP08's own view out has a dark lane where the passage's mouth is (`map_hinges8.py:396-407`): it moves with
+     it. To check after: `smoke_MAP30_44/45`, the walks through the passage in MAP29 and MAP30, `portalcheck.py`.
+     Waits for his word only if neither move fits; the session that takes it tries the first.
+2. **MAP23: "could we get more realistic institute staff pictures?"** (the photograph ROSIE, THE FIRST THROUGH
+   RIG 2: two keepers as pictograms beside Doom's pinky from its sprite). **A fix**: task `map23-keepers-photo`,
+   its own section. The other pictures with such figures: owed, "All maps from 17 on", above.
+3. **MAP24: "but how this got there before institute started studying doors (I haven't touched green door yet)"**
+   (50 YEARS BACK, at the trial pit's railing: a blue slab several storeys high, a blue door at its foot). **A
+   fix**: task `map24-pit-far-side`, its own section. It is BLUE's far side 242; the slab was no object but the
+   recess's own trim on the 320 of wall above the doorway, which got no `upper=` (as MAP21's once), and the far
+   side kept the Institute's blue where the frames of that time were made raw timber on 2026-12-20.
+4. **MAP28 "(and other where we have it)": rig 2 "doesn't look like machine at all"** (the 15th: a doorway in a
+   thin frame, a picture of a cabinet each side, the plate above). **Owed** (MAP28's list, above); bigger than a
+   fix, and tied to `map23-rigs`.
+   - Where it is: only MAP28 has the rig itself, on the 15th (frame 142, works) and the 13th (frame 122, not
+     wired), and the lab QUARTER (`tools/map_quarter.py:88-110`, the same lines copied). MAP21 and MAP25 have only
+     the shut CALIBRATION door, MAP23 a photograph of it. No body anywhere: south to north on the room's east wall
+     trays 64, housing side 32, mouth 64, housing side 32, calendar 64, all pictures (`tools/gfx_quarter.py`).
+   - The big machine (Machine 7; MAP21 `tools/map_longrun.py:251-304`, MAP25, MAP28 `tools/map_return.py:229-314`):
+     blocks to the ceiling, 256 wide, 192 deep: a main body, two wings 80x64 in front, an alcove between them and
+     the frame at its back; a dais, a desk, banks 128 high and consoles 48 high before it; one picture per face
+     (`tools/gfx_longrun.py`, `m_shell` and `face_*`), cables as floor flats, the hall brighter and a hum while it
+     runs.
+   - Claude's proposal: half the big machine each way (a quarter of its floor): a body 128 wide, about 48 to 64
+     deep, with the frame left where it is at the back of an alcove between two wings 32 wide, a head across the
+     mouth carrying the plate, the wings' fronts and sides in the machine's enamel with louvres and a lamp; before
+     it a low dais and one console 48 high with the cables on the floor to it. The room (256x256x160, empty) has
+     the space. The 13th: the same body open and unwired (panels off, cables coiled, no lamp). A hum on the 15th
+     while it is set. The frame stays in the wall, so the scripted walks hold (`map28test.zs:436-460`, `:795-804`;
+     `quartertest.zs:792-915`); the views (`map28test.zs:905-931`) are shot again.
+   - To mind: wings 48 deep hide about 16 of the calendar and of the trays from the room's door, 96 deep about 43:
+     the pictures move outward by that much. The view through the leaf to the second calendar on the west wall is
+     a planned clue (`tools/map_quarter.py:27-31`) and must stay. MAP23's photograph shows the rig's present look
+     (`tools/gfx_dogs3.py:1742-1756`): drawn again after. The stock rigs' plan ("Owed", MAP23; the section of
+     `map23-rigs`) says "rig 2's make (the housing's two cheeks, the plate over the mouth, the trays)", which rig 2
+     has only as pictures: that session was told (2026-12-22) to build real bodies in one function that rig 2
+     takes afterwards.
+
+The doc's title still reads "Map30 here should be backpack in theatre right": that note is no longer in it, and was
+built on 2026-12-19 (`map30-notes-1219`).
