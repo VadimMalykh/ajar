@@ -69989,3 +69989,11 @@ not before it.
   Entryway with Underhalls (the link of 2026-12-05, "Owed", MAP25), and the 128-wide door is met first in MAP27
   ("Owed", MAP27).
 - The sections above this one that say "MAP27 to MAP28" or "MAP26 to MAP27" are history.
+
+**Checks** (2026-12-22, on the package packed at 20a39212, each run beside main's of 42a622e1; software GL): MAP25
+MODE 1 131 of 131, on to MAP27; MAP27 MODE 1 85 of 85, on to MAP26; MAP27 MODE 7 109 of 109, on to MAP34; MAP26 MODE
+1 89 of 89, on to MAP28; MAP34 MODE 4 every check, on to MAP26. The same checks as on main's package but for the next
+map's name (and the first lines of the next map's own test, which begins before the last map's hands over, as before).
+`tools/pkgdiff.py` against main's: ajar.pk3 9913 of 9917 entries identical, `mapinfo.txt`, `map26.zs` (a comment),
+`map27test.zs` and `map34.zs` differ; the classic package 395 of 395 identical. Not run: MAP27 MODE 8. Not played by
+Vadim.
