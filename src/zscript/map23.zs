@@ -2,21 +2,31 @@
 // and "... the first playable version"): the level's own script, and its checks (SleepingDogsTest, below). THEN is
 // NOW + (0, -8192). Bones, their scales and steps: then.zs and kennel.zs.
 //
-// AjarStockGate (20194, THEN): a run's Doom gate, a pad of Doom's stone at the far end of the run. args[0]: the tag
-// of the run's sectors (its pen's or stall's too: UDMF moreids); args[1]: the DoomEdNum of its kind (3002 demon, 69
+// AjarStockGate (20194, THEN): a run's stock rig, a machine of the clock department's (tools/rig_body.py). The thing
+// stands in the last part of the rig's dark throat and faces out. args[0]: the tag of the run's sectors (its pen's or
+// stall's and the rig's own mouth and throat too: UDMF moreids); args[1]: the DoomEdNum of its kind (3002 demon, 69
 // hell knight, 16 cyberdemon); args[2]: the tid it gives what it brings; args[3]: a keep tag (the crush): while a
-// dead one of its kind lies in a sector of that tag it brings none. When no monster of its kind is alive in the run
-// (one led off out of it counts as gone) and WAIT tics have passed since the last one was, and nothing solid stands
-// on the pad, one arrives there with teleport fog and its sound; it counts for no kill total (a specimen), and while
-// the times are apart its bones show NOW at once, as every specimen's do. The first time: "There is always another."
+// dead one of its kind lies in a sector of that tag it brings none; args[4]: the id of the line before the mouth, which
+// keeps monsters out of it. When no monster of its kind is alive in the run (one led off out of it counts as gone) and
+// WAIT tics have passed since the last one was, and nothing solid stands in the throat, one is put there, without fog
+// or sound, and walks out by itself (WalkOut): asleep on its feet until it is clear of the machine, then as any
+// other of the run. It counts for no kill total (a specimen), and while the times are apart its bones show NOW at
+// once, as every specimen's do: before the machine, where it will come to stand (Stands: NOW there is no throat, and
+// other rooms lie there). The first time: "There is always another."
 class AjarStockGate : Actor
 {
 	const WAIT = 175;          // five seconds
+	const STEP = 3;            // the walk out, a tic
 	Array<int> secs, keep;
 	class<Actor> kind;
 	int lastHere;
 	int brought;               // (the tests)
-	double px1, py1, px2, py2; // the pad
+	double px1, py1, px2, py2; // the throat's last part
+	Vector2 dir;               // out of the throat
+	double toMouth;            // from here to the line before the mouth
+	double halfWide;           // ... half its length
+	Actor comer;               // what is on its way out
+	int walked;                // the tics it has
 
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
@@ -49,7 +59,62 @@ class AjarStockGate : Actor
 			px1 = min(px1, min(l.v1.p.x, l.v2.p.x)); py1 = min(py1, min(l.v1.p.y, l.v2.p.y));
 			px2 = max(px2, max(l.v1.p.x, l.v2.p.x)); py2 = max(py2, max(l.v1.p.y, l.v2.p.y));
 		}
+		dir = (cos(angle), sin(angle));
+		let li = level.CreateLineIdIterator(args[4]);
+		while ((s = li.Next()) >= 0)
+		{
+			Line l = level.Lines[s];
+			toMouth = (l.v1.p - pos.xy) dot dir;
+			halfWide = (l.v2.p - l.v1.p).Length() / 2;
+		}
 		lastHere = level.maptime;
+	}
+
+	void Bar(bool shut)
+	{
+		let li = level.CreateLineIdIterator(args[4]);
+		int s;
+		while ((s = li.Next()) >= 0) level.Lines[s].flags = shut ? level.Lines[s].flags | Line.ML_BLOCKMONSTERS : level.Lines[s].flags & ~Line.ML_BLOCKMONSTERS;
+	}
+
+	// how far out the middle of a comes to stand, from here: clear of the line and of the towers beside it
+	double Clear(Actor a) { return toMouth + a.radius + 8; }
+
+	bool InThroat(Vector2 p)
+	{
+		Vector2 v = p - pos.xy;
+		double along = v dot dir, across = abs(v.x * dir.y - v.y * dir.x);
+		return along < toMouth && along > -128 && across <= halfWide && secs.Find(level.PointInSector(p).Index()) != secs.Size();
+	}
+
+	// where a stands, for its bones at another time: one in a rig's throat or mouth stands before the machine
+	static Vector2 Stands(Actor a)
+	{
+		let it = ThinkerIterator.Create("AjarStockGate");
+		AjarStockGate g;
+		while (g = AjarStockGate(it.Next())) if (g.InThroat(a.pos.xy)) return g.pos.xy + g.dir * g.Clear(a);
+		return a.pos.xy;
+	}
+
+	// one tic of the walk out: held in its standing state, its legs moved by hand; what hurts it or wakes it on the way
+	// is remembered (its target) and acted on once it is out
+	void WalkOut()
+	{
+		if (comer.health <= 0) { Bar(true); comer = null; return; }
+		double left = Clear(comer) - ((comer.pos.xy - pos.xy) dot dir);
+		if (left < 0.5)
+		{
+			let a = comer;
+			comer = null;
+			Bar(true);
+			a.SetState(a.target ? a.SeeState : a.SpawnState);
+			return;
+		}
+		if (comer.tics != -1 && !comer.InStateSequence(comer.CurState, comer.FindState("Pain")))
+			comer.SetState(comer.SpawnState, true);
+		else if (comer.tics != -1) return;                  // (it flinches: a moment)
+		comer.tics = -1;
+		if (comer.TryMove(comer.pos.xy + dir * min(STEP, left), 0)) { walked++; comer.frame = (walked / 6) % 4; }
 	}
 
 	bool InRun(Vector2 p) { return secs.Find(level.PointInSector(p).Index()) != secs.Size(); }
@@ -91,6 +156,7 @@ class AjarStockGate : Actor
 	override void Tick()
 	{
 		Super.Tick();
+		if (comer) WalkOut();
 		if (!kind || level.maptime % 5) return;
 		if (Alive()) { lastHere = level.maptime; return; }
 		if (level.maptime - lastHere < WAIT || Kept() || !PadClear(0)) return;
@@ -101,7 +167,10 @@ class AjarStockGate : Actor
 		a.ChangeTid(args[2]);
 		a.ClearCounters();
 		if (kind == "Cyberdemon") a.bAmbush = true;         // the big one wakes by sight (AjarSleepingDogs wakes it too)
-		Actor.Spawn("TeleportFog", pos);
+		a.tics = -1;
+		comer = a;
+		walked = 0;
+		Bar(false);
 		lastHere = level.maptime;
 		brought++;
 		let th = AjarThenHandler.Get();
@@ -109,7 +178,7 @@ class AjarStockGate : Actor
 		let sd = AjarSleepingDogs.Get();
 		if (sd) sd.Another();
 		if (CVar.GetCVar("ajar_autotest").GetInt())
-			Console.Printf("AJARTEST info a Doom gate brought a %s at (%.0f,%.0f), t=%d (%d so far)", a.GetClassName(), pos.x, pos.y, level.maptime, brought);
+			Console.Printf("AJARTEST info a stock rig brought a %s at (%.0f,%.0f), t=%d (%d so far)", a.GetClassName(), pos.x, pos.y, level.maptime, brought);
 	}
 }
 
@@ -119,7 +188,7 @@ class AjarStockGate : Actor
 // head), comes on down once nothing alive holds it, to BOTTOM over the floor, waits LOW_WAIT and goes up again. While
 // the player stands in the crush it waits where it is: it never comes down on him. What it kills is not ground to
 // gibs (+DONTGIB): an ordinary corpse, so its bones NOW are an ordinary big one's (a step, a weight: then.zs,
-// kennel.zs) and the big one's Doom gate keeps off (AjarStockGate.Kept). A pull while it moves does nothing.
+// kennel.zs) and the big one's stock rig keeps off (AjarStockGate.Kept). A pull while it moves does nothing.
 class AjarCrushPress : Actor
 {
 	const BOTTOM = 40;
@@ -467,12 +536,12 @@ class AjarSleepingDogs : EventHandler
 //     removed, the specimens and the guards real; a lure that does not work in its time is finished by the script
 //   2 the rules, posed: bones at the first tic; "Not dead yet."; three demons in pen 1 open both shutters (BLUE not
 //     to be had with the door in hand); one killed there through the hatch holds the scales with the door hung;
-//     all three dead: the second shutter open for good; a Doom gate restocks; the big one killed outside the
+//     all three dead: the second shutter open for good; a stock rig restocks; the big one killed outside the
 //     crush: another, its bones a step; penned alive in the crush: its bones gone when the door hangs, unless
 //     pressed; the press kills, goes up, waits for the player; the brass frame takes RED (any door since
 //     2026-12-10) and makes no way out, BLUE swapped in for it makes it, and it refuses the clocked door;
 //     RED hung THEN is an old RED NOW
-//   3 measurements (nothing has to pass): three demons dead in pen 1 and the Doom gate's next; knight into the
+//   3 measurements (nothing has to pass): three demons dead in pen 1 and the stock rig's next; knight into the
 //     stall, the big one into the crush (and its rockets at the hatch and behind the pier), a specimen left with
 //     its gate open and the player NOW, the guards led through; a demon at pen 1's hatch; the press (six trials:
 //     its time to kill, the bones a step to the ledge)
@@ -758,15 +827,16 @@ class SleepingDogsTest : EventHandler
 			AjarKennelScales s;
 			while (s = AjarKennelScales(si.Next())) if (s.args[1] == 1000) sc2 = s;
 			if (mode != 3) mo.player.cheats |= CF_GODMODE;
-			if (mode == 4 || mode == 5 || mode == 7 || mode == 9 || mode == 11) mo.player.cheats |= CF_NOTARGET;
+			if (mode == 4 || mode == 5 || mode == 7 || mode == 9 || mode == 11 || mode == 12) mo.player.cheats |= CF_NOTARGET;
 			Info(String.Format("clocked %d shadow %d red %d blue %d; scales %d %d; monsters to kill %d", clocked != null, shadow != null, red != null, blue != null, sc1 != null, sc2 != null, level.total_monsters));
 		}
 		if (mode == 1 || mode == 4 || mode == 5 || mode == 6 || mode == 7 || (mode == 8 && tic == 1)) ClearOrdinary();
-		if (mode == 9 || mode == 10 || mode == 11) ClearOrdinary(true);       // (the bone room's exhibits kept: they are part of it)
+		if (mode == 9 || mode == 10 || mode == 11 || mode == 12) ClearOrdinary(true);       // (the bone room's exhibits kept: they are part of it)
 		cur = 0;
 		if (mode == 1) Walk(mo);
 		else if (mode == 9) Views9(mo);
 		else if (mode == 11) Views11(mo);
+		else if (mode == 12) Views12(mo);
 		else if (mode == 10) Round(mo);
 		else if (mode == 6) Row(mo);
 		else if (mode == 7) Views3(mo);
@@ -1109,7 +1179,7 @@ class SleepingDogsTest : EventHandler
 		if (S())
 		{
 			Check("threeDeadHold1200WithTheDoorHung", clocked.frame == F(102) && Reads(sc1, 1200) && sc1.IsOpen() && sc2.IsOpen(), ScaleInfo(sc1) .. "; " .. ScaleInfo(sc2));
-			Info(String.Format("the kennels' Doom gate: %d brought; demons alive THEN %d", KenGateBrought(), CountAlive(KEN_DOGS)));
+			Info(String.Format("the kennels' stock rig: %d brought; demons alive THEN %d", KenGateBrought(), CountAlive(KEN_DOGS)));
 			Next();
 		}
 		// --- RED, from the guard room (its guards are bones in the pen's place); the clocked door stays in 102
@@ -1314,6 +1384,25 @@ class SleepingDogsTest : EventHandler
 	AjarThenCorpse cyberBones;
 	void HangIn(int id) { if (h.carried == clocked) h.carried = null; else if (clocked.frame) return; h.Hang(clocked, F(id)); }
 	void TakeDown() { if (clocked.frame) h.carried = h.Unhang(clocked.frame); }
+	Actor rigged;              // what a stock rig has just brought
+	bool fogSeen;
+	int fogNow;
+	int rigsOut;
+	// what came is watched out of the throat: clear of the machine (its middle past `at`, its y NOW's, or x) in three
+	// seconds, no teleport fog THEN anywhere meanwhile (NOW the ordinary ambushers arrive in theirs)
+	void OutOfItsRig(string name, double at, bool alongX = false)
+	{
+		if (!S()) return;
+		First();
+		let it = ThinkerIterator.Create("TeleportFog");
+		Actor f;
+		while (f = Actor(it.Next())) { if (InThen(f)) { fogSeen = true; Info("teleport fog THEN at " .. Where(f)); } else fogNow++; }
+		bool done = rigged && (alongX ? rigged.pos.x > at : NowY(rigged) < at);
+		if (!done && Age() <= 105) return;
+		Check(name, done && rigged.health > 0, String.Format("after %d tics: %s", Age(), Where(rigged)));
+		rigsOut++;
+		Next();
+	}
 	void Rules(Actor mo)
 	{
 		if (S()) Wait(1);
@@ -1400,7 +1489,7 @@ class SleepingDogsTest : EventHandler
 			Check("secondShutterShutAgain", sc2.IsShut() || sc2.held, ScaleInfo(sc2));
 			Next();
 		}
-		// the other two killed: the run's Doom gate brings another
+		// the other two killed: the run's stock rig brings another
 		if (S()) { Kill(dogs[0], mo); Kill(dogs[2], mo); Next(); }
 		if (S())
 		{
@@ -1408,11 +1497,13 @@ class SleepingDogsTest : EventHandler
 			let a = OneOf(KEN_DOGS);
 			if (a || Age() > 300)
 			{
-				Check("aDoomGateRestocks", a && InThen(a) && a.pos.x > -144 && a.pos.x < -80 && NowY(a) > 1056 && NowY(a) < 1120 && !a.bCountKill, String.Format("after %d tics: %s", Age(), Where(a)));
+				Check("aDoomGateRestocks", a && InThen(a) && a.pos.x > -112 && a.pos.x < -48 && NowY(a) > 1184 && NowY(a) < 1296 && !a.bCountKill, String.Format("after %d tics: %s", Age(), Where(a)));
 				Check("alwaysAnother", Said("There is always another."), h.said);
+				rigged = a;
 				Next();
 			}
 		}
+		OutOfItsRig("rig3sDemonOutOfItsThroat", 1168 - 30);
 		// all three dead in the pen: 1200 for good, the second shutter open with the door hung and the hands empty
 		if (S()) Wait(80);
 		if (S())
@@ -1436,15 +1527,17 @@ class SleepingDogsTest : EventHandler
 			cyber2 = OneOf(BIG_ONE);
 			if (cyber2 || Age() > 300)
 			{
-				Check("anotherBigOne", cyber2 && InThen(cyber2) && NowY(cyber2) > 416 && !cyber2.bCountKill, String.Format("after %d tics: %s", Age(), Where(cyber2)));
+				Check("anotherBigOne", cyber2 && InThen(cyber2) && NowY(cyber2) > 536 && NowY(cyber2) < 664 && !cyber2.bCountKill, String.Format("after %d tics: %s", Age(), Where(cyber2)));
+				rigged = cyber2;
 				Next();
 			}
 		}
+		OutOfItsRig("rig5sBigOneOutOfItsThroat", 512 - 40);
 		if (S()) Wait(20);
 		if (S()) { let st = StepOf(cyberBones); Check("itsBonesStayAStep", st && st.bSolid, st ? String.Format("solid %d", st.bSolid) : "none"); Next(); }
 		if (S()) { TakeDown(); Next(); }
 		if (S()) Wait(3);
-		if (S()) { let b = BonesOf(cyber2, false); Check("theNewOnesBonesNow", b && StepOf(b) && b.pos.y > 416, b ? String.Format("(%.0f,%.0f)", b.pos.x, b.pos.y) : "none"); Next(); }
+		if (S()) { let b = BonesOf(cyber2, false); Check("theNewOnesBonesNow", b && StepOf(b) && b.pos.y > 416 && b.pos.y < 512, b ? String.Format("(%.0f,%.0f)", b.pos.x, b.pos.y) : "none"); Next(); }
 		// killed in the crush: none comes
 		if (S()) { Bring(cyber2, null, 784, -1168); cyber2.target = null; Next(); }
 		if (S()) Wait(5);
@@ -1558,7 +1651,21 @@ class SleepingDogsTest : EventHandler
 		if (S()) Wait(35);                  // the key let go: USE a few tics after the last press is still held (usedown)
 		if (S()) { Check("brassDoorUseKeyUp", !mo.player.usedown, Where(mo)); Use(mo, 180); }
 		if (S()) Wait(40);
-		if (S()) { Check("brassDoorOpensFromInside", CZ(920, -1104) > 48 + 64, String.Format("ceiling %.0f", CZ(920, -1104))); Done(); }
+		if (S()) { Check("brassDoorOpensFromInside", CZ(920, -1104) > 48 + 64, String.Format("ceiling %.0f", CZ(920, -1104))); Next(); }
+		// the stalls' run emptied: rig 4 brings a knight, and it walks out (it looks east: its x)
+		if (S()) { Of(STALL_DOGS, dogs); for (int i = 0; i < dogs.Size(); i++) Kill(dogs[i], mo); Next(); }
+		if (S())
+		{
+			First();
+			rigged = OneOf(STALL_DOGS);
+			if (rigged || Age() > 300)
+			{
+				Check("rig4RestocksTheStalls", rigged && InThen(rigged) && rigged.pos.x > 1072 && rigged.pos.x < 1176 && abs(NowY(rigged) - 1472) < 1 && !rigged.bCountKill, String.Format("after %d tics: %s", Age(), Where(rigged)));
+				Next();
+			}
+		}
+		OutOfItsRig("rig4sKnightOutOfItsThroat", 1200 + 24, true);
+		if (S()) { Check("noTeleportFogFromTheRigs", !fogSeen, String.Format("%d walks watched; NOW, the ambushers' own: seen in %d looks", rigsOut, fogNow)); Done(); }
 	}
 
 	// === MODE=3: measurements ==========================================================================
@@ -1573,7 +1680,7 @@ class SleepingDogsTest : EventHandler
 		while (a = Actor(it.Next())) g.Push(a);
 		for (int i = 0; i < g.Size(); i++) g[i].Destroy();
 		ClearOrdinary();
-		Info(String.Format("MODE 3: the Doom gates taken away (%d), ordinary company cleared", g.Size()));
+		Info(String.Format("MODE 3: the stock rigs taken away (%d), ordinary company cleared", g.Size()));
 	}
 	void Heal(Actor mo) { mo.health = 100000; mo.player.health = 100000; }
 	int Hurt(Actor mo) { return 100000 - mo.health; }
@@ -1588,8 +1695,8 @@ class SleepingDogsTest : EventHandler
 
 	void Measure(Actor mo)
 	{
-		// H (first, while the Doom gates stand): three demons penned in pen 1 and shot dead through its hatch with
-		// the door hung: what the scales read for good; the kennels' Doom gate brings another: can it get at the
+		// H (first, while the stock rigs stand): three demons penned in pen 1 and shot dead through its hatch with
+		// the door hung: what the scales read for good; the kennels' stock rig brings another: can it get at the
 		// player, at the hatch and by the turnstile?
 		if (S())
 		{
@@ -1624,7 +1731,7 @@ class SleepingDogsTest : EventHandler
 			newDog = OneOf(KEN_DOGS);
 			if (newDog || Age() > 600)
 			{
-				Info(String.Format("H: the kennels' Doom gate after the three: %s after %d tics", newDog ? "another demon at " .. Where(newDog) : "nothing", Age()));
+				Info(String.Format("H: the kennels' stock rig after the three: %s after %d tics", newDog ? "another demon at " .. Where(newDog) : "nothing", Age()));
 				if (newDog) Wake(newDog, mo);
 				closest = 1e9;
 				Next();
@@ -1681,7 +1788,7 @@ class SleepingDogsTest : EventHandler
 			}
 		}
 		if (S()) { results = String.Format("knight into the stall: %d of 10, %d tics on average; shut in by the lever after: %d of 10", entered3, entered3 ? sumTics / entered3 : 0, shut3); Info(results); Next(); }
-		// B: the big one in its run, a fresh one (asleep, as a Doom gate brings it); the player stands at the lever
+		// B: the big one in its run, a fresh one (asleep, as a stock rig brings it); the player stands at the lever
 		// beside the crush's glass THEN and does not move: the level's handler wakes it by scent; does it come into
 		// the crush, how fast, does it ever see him (CheckSight, either way through the glass), is he hurt; the
 		// lever pulled from where he stands: is it shut in?
@@ -2149,7 +2256,7 @@ class SleepingDogsTest : EventHandler
 			Check("tenantsBonesNowFromTheFirstTic", StandIns() == 8 && b2 && b3 && abs(b2.pos.x - PMID[1]) < 1 && abs(b2.pos.y - ROWY) < 1 && abs(b3.pos.x - PMID[2]) < 1 && abs(b3.pos.y - ROWY) < 1 && b2.alpha >= 1 && b3.alpha >= 1,
 				String.Format("%d stand-ins; %s; %s", StandIns(), b2 ? String.Format("(%.0f,%.0f)", b2.pos.x, b2.pos.y) : "none", b3 ? String.Format("(%.0f,%.0f)", b3.pos.x, b3.pos.y) : "none"));
 			Check("pens23GatesShutAtTheStart", Gate(PMID[1], 952) < 1 && Gate(PMID[2], 952) < 1 && Gate(PMID[0], 952) > 100, String.Format("gates %.0f %.0f %.0f", Gate(PMID[0], 952), Gate(PMID[1], 952), Gate(PMID[2], 952)));
-			// the kennels' Doom gate away (the round is walked in the run); the three demons penned in pen 1, asleep
+			// the kennels' stock rig away (the round is walked in the run); the three demons penned in pen 1, asleep
 			let it = ThinkerIterator.Create("AjarStockGate");
 			AjarStockGate g;
 			while (g = AjarStockGate(it.Next())) if (g.args[0] == 2321) { g.Destroy(); break; }
@@ -2158,7 +2265,7 @@ class SleepingDogsTest : EventHandler
 			static const int DY[] = { 880, 752, 880 };
 			for (int i = 0; i < pen3.Size() && i < 3; i++) { Bring(pen3[i], null, DX[i], DY[i]); pen3[i].target = null; pen3[i].bAmbush = true; pen3[i].SetState(pen3[i].SpawnState); }
 			SetGate(21, 0);
-			Info(String.Format("m6: the kennels' Doom gate taken away; %d demons put in pen 1, its gate shut", pen3.Size()));
+			Info(String.Format("m6: the kennels' stock rig taken away; %d demons put in pen 1, its gate shut", pen3.Size()));
 			Next();
 		}
 		// shots in the passage: at pen 1's hatch and at each tenant through its pane (the noise of each, as a shot's)
@@ -2393,7 +2500,7 @@ class SleepingDogsTest : EventHandler
 		V(mo, "NOW the house's front: its door, frame 101", 420, 280, 90);
 		V(mo, "NOW the hall from its door", 320, 620, 90);
 		V(mo, "NOW the kennels' run from the hall: pens on the south side", -40, 1120, 200);
-		V(mo, "THEN the kennels' run from the turnstile: the demons, the Doom gate", -880, 1088 + OFF, 0);
+		V(mo, "THEN the kennels' run from the turnstile: the demons, the stock rig", -880, 1088 + OFF, 0);
 		V(mo, "THEN pen 1 through its hatch, the lever", -760, 600 + OFF, 80);
 		V(mo, "NOW the kennels' passage: frame 102, the readout, S1", -560, 610, 190);
 		V(mo, "NOW the stalls' run from its north end: the knights' bones, the funnel", 1280, 1500, 270);
@@ -2404,7 +2511,7 @@ class SleepingDogsTest : EventHandler
 		V(mo, "THEN the isolation run from frame 124", 40, 1376 + OFF, 0);
 		V(mo, "THEN the passage over the isolation pen", 600, 1550 + OFF, 0);
 		V(mo, "NOW the big run from the gateway: the big one's bones", 680, 440, 280);
-		V(mo, "THEN the big run from its Doom gate: the big one", 784, 400 + OFF, 270);
+		V(mo, "THEN the big run from its stock rig: the big one", 784, 400 + OFF, 270);
 		V(mo, "NOW the crush from the funnel: the ledges, the brass door", 784, -900, 270, 10);
 		V(mo, "NOW the brass door from the big run's floor, at the funnel", 700, -880, 313, 4);
 		V(mo, "THEN the crush through its glass, from the lever", LEVER_X, LEVER_Y + OFF, 95, -4);
@@ -2502,6 +2609,41 @@ class SleepingDogsTest : EventHandler
 		if (S()) { Info("views done"); Console.Printf("AJARTEST sleepingDogsViews11=1"); Next(); }
 	}
 
+	// === MODE=12: views of the stock rigs (two shots a view as MODE=4; tools/smoke_MAP23_12.cfg) =====================
+	// Each rig from its run THEN and NOW, from a slant and before it; a plate close, new and old; then each run emptied
+	// and its rig watched for 280 tics, four shots: the animal comes about five seconds after the last one died, walks out
+	// and stands before the machine.
+	void Emptied(Actor mo, string what, int tid, double x, double y, double ang, double pitch = 0)
+	{
+		if (S())
+		{
+			Array<Actor> l;
+			Of(tid, l);
+			for (int i = 0; i < l.Size(); i++) { l[i].bNoBlood = true; Kill(l[i], mo); }
+			View(mo, what, x, y + OFF, ang, pitch);
+			Next();
+		}
+		if (S()) Wait(279);
+	}
+	void Views12(Actor mo)
+	{
+		if (S()) { mo.bInvisible = true; Wait(15); }
+		V(mo, "THEN rig 3 from the kennels' run", -250, 1020 + OFF, 45, -6);
+		V(mo, "NOW rig 3 from the kennels' run", -250, 1020, 45, -6);
+		V(mo, "THEN rig 4 from the stalls' run", 1370, 1340 + OFF, 148, -6);
+		V(mo, "NOW rig 4 from the stalls' run", 1370, 1340, 148, -6);
+		V(mo, "THEN rig 5 from the big run", 700, 200 + OFF, 75, -8);
+		V(mo, "NOW rig 5 from the big run", 700, 200, 75, -8);
+		V(mo, "THEN rig 3's plate, close", -80, 1090 + OFF, 90, -32);
+		V(mo, "NOW rig 3's plate, close", -80, 1090, 90, -32);
+		V(mo, "THEN rig 4 across the run", 1390, 1472 + OFF, 180, -6);
+		V(mo, "NOW rig 3 and the doorway from the hall", 120, 1110, 170, -2);
+		Emptied(mo, "THEN rig 3 brings a demon", KEN_DOGS, -230, 1030, 48, -4);
+		Emptied(mo, "THEN rig 4 brings a hell knight", STALL_DOGS, 1380, 1400, 158, -4);
+		Emptied(mo, "THEN rig 5 brings the big one", BIG_ONE, 690, 180, 72, -8);
+		if (S()) { Info("views done"); Console.Printf("AJARTEST sleepingDogsViews12=1"); Next(); }
+	}
+
 	// === MODE=9: views of the house bigger (two a view, as MODE=4; tools/smoke_MAP23_9.cfg) =========================
 	// Each new place from where a player first sees it; the cupboard and the panel opened by USE; THEN the run's north
 	// wall shuttered. The bone room's exhibits are kept (they stand among the cases); the rest of NOW's company cleared.
@@ -2537,9 +2679,9 @@ class SleepingDogsTest : EventHandler
 		V(mo, "NOW the run through a window, from the gallery", -592, 1280, 270, 4);
 		V(mo, "NOW the kennels' run's north wall: the gallery's windows and its doorway", -500, 1010, 90);
 		V(mo, "THEN the kennels' run's north wall: the windows and the doorway shuttered", -500, 1010 + OFF, 90);
-		V(mo, "NOW the kennels' name board, east of the gallery's doorway", -96, 1100, 90, -10);
+		V(mo, "NOW the kennels' name board, between the gates of pens 2 and 3", -352, 1100, 270, -10);
 		V(mo, "NOW the stalls' run from its old north end, the new length beyond", 1280, 1400, 90);
-		V(mo, "THEN the stalls' run from the pad, the new length beyond", 1280, 1420 + OFF, 90);
+		V(mo, "THEN the stalls' run from the rig, the new length beyond", 1280, 1420 + OFF, 90);
 		V(mo, "NOW the hall's east half from the opening to the stalls' run", 1128, 1088, 200);
 		V(mo, "NOW the lectern on its dais under the board, from the first tier", 832, 1660, 270, 6);
 		V(mo, "NOW the surgery's west cabinet and the table, close", 200, 1700, 110, 8);
@@ -2749,7 +2891,7 @@ class SleepingDogsTest : EventHandler
 		-1030, 1088, 0, -8, 0,     // plates 6: KEEPERS ONLY (kennels)
 		1530, 1376, 180, -8, 0,    // plates 6: KEEPERS ONLY (stalls)
 		208, 1610, 270, -8, 1,     // plates 6: KEEPERS ONLY (isolation)
-		-96, 1100, 90, -12, 0,     // plates 7: the kennels' name board (east of the gallery's doorway since the house is bigger)
+		-352, 1100, 270, -12, 0,   // plates 7: the kennels' name board (between the gates of pens 2 and 3 since rig 3 stands where it was)
 		1248, 1024, 0, -12, 0,     // plates 7: the stalls' name board
 		480, 1440, 270, -12, 0,    // plates 7: the isolation run's name board
 		752, 288, 0, -12, 0,       // plates 7: the big run's name board

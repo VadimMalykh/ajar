@@ -604,7 +604,8 @@ class AjarLeftHanging : EventHandler
 //   5 the tour of the look board (tools/look24.py; tools/board24_shots.sh, whose header numbers the shots)
 //   11 BEFORE's frames are builders' doorways, the pattern plate, the maker's plate (2026-12-20; PLAN.md, the section
 //     of that name): the empty faces by time and history (141..144 AJRAWFR, 121 AJFRAME, 146 AJRAWFR in the first
-//     history and AJFRAME in the second), 141 raw again once GREEN is taken down; and the views
+//     history and AJFRAME in the second), 141 raw again once GREEN is taken down; the trial pit's far side 242 boarded up until BLUE hangs
+//     BEFORE and again once it is taken down (2026-12-22); and the views
 //     (tools/smoke_MAP24_11.cfg: a shot at 70 n; for GLES EXTRA="+vid_preferbackend 2")
 //   12 the hall's first company THEN comes once he stands THEN (task map24-company, 2026-12-20): none of the nine in
 //     the hall THEN at the start and while he is NOW; the cause 18 set on his first tic THEN (through the clocked door
@@ -2387,8 +2388,27 @@ class LeftHangingTest : EventHandler
 		if (At()) { Check("rawAgainWhenTakenDown", Face(141) ~== "AJRAWFR", Faces());
 			View(mo, "first history again: pier A BEFORE, 141 empty again", 320, 2 * OFF + 830, 90); }
 		if (Seg(69)) {}
-		if (At()) { Check("raw146FirstHistoryAgain", Face(146) ~== "AJRAWFR", Faces()); Console.Printf("AJARTEST leftHangingViews=%d", viewN); Done(); }
+		if (At()) { Check("raw146FirstHistoryAgain", Face(146) ~== "AJRAWFR", Faces());
+			// (2026-12-22, task map24-pit-far-side) the trial pit's far side 242: boards, no blue, until BLUE hangs BEFORE
+			Check("pitBoardedShut", Face(242) ~== "AJRAWBD", Pit());
+			Check("otherFarSidesAsBefore", Face(202) ~== "AJDR2" && Face(222) ~== "AJDR2" && Face(203) ~== "AJDR3" && Face(223) ~== "AJDR3" && Face(243) ~== "AJDR3", Pit());
+			View(mo, "the trial pit BEFORE from its rail: the far side 242 boarded up, the pit's own wall over it", 560, 2 * OFF + 1010, 140, 25); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "the trial pit BEFORE from its east rail: the west wall whole over the boards", 610, 2 * OFF + 1130, 180, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the trial pit BEFORE from its floor: the boards", 520, 2 * OFF + 1120, 180, -8);
+		if (Seg(69)) {}
+		if (At()) View(mo, "yard A BEFORE west of the pit: the face over the far side's back, the yard's own wall", 60, 2 * OFF + 1120, 0);
+		if (Seg(69)) {}
+		if (At()) { ScriptHang(blue, 146); h.carried = null; Check("pitOpenWithBlueIn146", Face(242) == "", Pit());
+			View(mo, "the trial pit BEFORE from its rail, BLUE hung in 146: the far side open", 560, 2 * OFF + 1010, 140, 25); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "the trial pit BEFORE from its floor, BLUE hung in 146: the far side open", 520, 2 * OFF + 1120, 180, -8);
+		if (Seg(69)) {}
+		if (At()) { ScriptUnhang(blue); PutBack(blue); Check("pitBoardedAgain", Face(242) ~== "AJRAWBD", Pit());
+			Console.Printf("AJARTEST leftHangingViews=%d", viewN); Done(); }
 	}
+	string Pit() { return String.Format("242 %s, 222 %s, 202 %s, 243 %s, 223 %s, 203 %s", Face(242), Face(222), Face(202), Face(243), Face(223), Face(203)); }
 	void View(Actor mo, string what, double x, double y, double ang, double pitch = 0)
 	{
 		Pose(mo, x, y, ang, pitch);

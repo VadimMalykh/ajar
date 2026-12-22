@@ -355,7 +355,9 @@ for c in (t.then, t.before):                                           # BLUE's 
     other = t.copies[0 if c.then else 1]
     t.used(c.far_line(BLUE), f"far side {BLUE}")
     ajarmap.recess(m, c.P(FAR_N[0]), c.P(FAR_N[1]), (-1, 0), PIT_Z if c.before else 0, c.far_line(BLUE),
-                   other.far_line(BLUE), far_colour=BLUE)
+                   other.far_line(BLUE), far_colour=BLUE, **(ajarmap.RAW_FAR if c.before else {}))
+# (242, the pit's, is a boarded-up doorway of the pit's timber, no blue: BEFORE nobody has studied doors yet; the wall
+# over it is the pit's own, tools/look24.py's hook as over the piers' mouths. PLAN.md, task map24-pit-far-side)
 # the first history's trim of 146 (BEFORE): since 2026-12-20 the builders' doorway of new timber, as every frame
 # BEFORE (ajarmap.RAW_FRAME; PLAN.md, "BEFORE's frames are builders' doorways, the pattern plate, the maker's plate"),
 # its empty face too (AJRAWFR; the second history's AJFRAME, as before); until then the plain trim (AJTRIM, AJTRIMF)

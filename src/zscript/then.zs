@@ -1323,13 +1323,13 @@ class AjarThenHandler : EventHandler
 		return true;
 	}
 
-	// a's old corpse at the time `at` (NOW unless said), where a stands; `of` a: a stand-in for a while it lives
+	// a's old corpse at the time `at` (NOW unless said), where a stands (one still in a stock rig's throat: before it, map23.zs); `of` a: a stand-in for a while it lives
 	AjarThenCorpse OldCorpse(Actor a, Actor of, int at = AjarThen.T_NOW)
 	{
 		State s = a.FindState("Death");
 		for (int k = 0; s && s.Tics != -1 && k < 64; k++) s = s.NextState;
 		if (!s) return null;
-		Vector2 p = when.At(a.pos.xy, at);
+		Vector2 p = when.At(AjarStockGate.Stands(a), at);
 		double z = level.PointInSector(p).floorplane.ZAtPoint(p);
 		let c = AjarThenCorpse(Actor.Spawn("AjarThenCorpse", (p, z)));
 		if (!c) return null;
@@ -1402,7 +1402,7 @@ class AjarThenHandler : EventHandler
 	// fades in again from there rather than a second one beside it.
 	bool Returns(Actor a, int u = AjarThen.T_NOW)
 	{
-		Vector2 p = when.At(a.pos.xy, u);
+		Vector2 p = when.At(AjarStockGate.Stands(a), u);
 		for (int i = 0; i < corpses.Size(); i++)
 		{
 			let c = corpses[i];
@@ -1438,7 +1438,7 @@ class AjarThenHandler : EventHandler
 			else c.FadeOut();
 		}
 		if (!kept) { OldCorpse(a, null, u); return; }
-		Vector2 p = when.At(a.pos.xy, u);
+		Vector2 p = when.At(AjarStockGate.Stands(a), u);
 		kept.SetOrigin((p, level.PointInSector(p).floorplane.ZAtPoint(p)), false);
 		kept.angle = a.angle;
 		kept.of = null;

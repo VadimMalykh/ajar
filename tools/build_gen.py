@@ -158,12 +158,6 @@ import map_flip                                  # the 64 Flip's lab (flip.zs, f
 MAPS["FLIP"] = map_flip                         # numbering moves
 import map_asyouwere                             # MAP30 "As You Were" (then.zs, leak.zs AFTER, map30test.zs): last,
 MAPS["MAP30"] = map_asyouwere                   # so that no other map's numbering moves
-import map_side                                  # the side lab (onside.py the turned copy, onside.zs, onsidetest.zs): last, so
-MAPS["SIDE"] = map_side                         # that no other map's numbering moves
-import map_side2                                 # the side lab, step 2: MAP02's guest room turned and rolled: last, so
-MAPS["SIDE2"] = map_side2                       # that no other map's numbering moves
-import map_side3                                 # the side lab: MAP02's lobby on its side (onside_lobby.py): last, so
-MAPS["SIDE3"] = map_side3                       # that no other map's numbering moves
 builtins.__import__ = _import
 timed("imports (the maps made, and what they import)", _t_imports)
 
