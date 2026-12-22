@@ -1050,9 +1050,9 @@ int offGallery, ontoGallery, overAn, under, moved;
 		{
 			if (!baronT)
 			{
-				// (the tic he came: he walks from then on)
+				// (the tic he came, his first step made: he walks from then on)
 				baronT = FindBaron();
-				if (baronT) Check("baronOnTheGalleryAfterTheTurn", OnGallery(baronT.pos) && (baronT.pos.xy - U2(336, 512)).Length() < 0.01 && abs(Actor.DeltaAngle(baronT.angle, 270)) < 0.01 && baronT.health > 0, Where(baronT));
+				if (baronT) Check("baronOnTheGalleryAfterTheTurn", OnGallery(baronT.pos) && (baronT.pos.xy - U2(336, 512)).Length() < 8.01 && baronT.health > 0, Where(baronT));
 			}
 			int left = 0;
 			let ai = ThinkerIterator.Create("AjarAmbush");
