@@ -70005,5 +70005,5 @@ MODE 1 131 of 131, on to MAP27; MAP27 MODE 1 85 of 85, on to MAP26; MAP27 MODE 7
 1 89 of 89, on to MAP28; MAP34 MODE 4 every check, on to MAP26. The same checks as on main's package but for the next
 map's name (and the first lines of the next map's own test, which begins before the last map's hands over, as before).
 `tools/pkgdiff.py` against main's: ajar.pk3 9913 of 9917 entries identical, `mapinfo.txt`, `map26.zs` (a comment),
-`map27test.zs` and `map34.zs` differ; the classic package 395 of 395 identical. Not run: MAP27 MODE 8. Not played by
+`map27test.zs` and `map34.zs` differ; the classic package 395 of 395 identical. MAP27 MODE 8: 11 of 11, goes on to MAP26. Not played by
 Vadim.
