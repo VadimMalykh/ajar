@@ -70223,6 +70223,11 @@ So the rigs are not rig 2's wall pictures but blocks, a small brother of Machine
 - **Checks**: MODE=2 tells each restock in its throat (`aDoomGateRestocks`, `anotherBigOne`, `rig4RestocksTheStalls`),
   each animal out of it within 105 tics (`rig3sDemonOutOfItsThroat`, `rig5sBigOneOutOfItsThroat`,
   `rig4sKnightOutOfItsThroat`) and `noTeleportFogFromTheRigs`. MODE=12: the views.
+  On the built package: MODE=1 63 checks (levelExited=1), 2 57 (main 52), 6 27, 10 26, none failed; mapcheck 0
+  problems; `puzzle23.py` untouched. On the package before the plates' new words MODE=3 and 8 as main's (knights 10 of
+  10, the big one 9 of 10; ten fights of ten), and one MODE=1 run of three with `guardsShutIn=0`, the check known to
+  fail now and then (see MAP24's notes above), not the rigs' place. Found by the way, main's too: `puzzle23.py all`
+  ends in a ValueError in `describe()` at its last variant (`frame_on_ledge`), after 110 lines.
 
 **The specimen room: what is settled for whoever builds it** (after `map27-gate` is merged):
 - The place is the study's room (id's room 55) with the row of plinths in it, before the row was moved out: on
