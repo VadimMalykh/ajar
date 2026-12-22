@@ -956,8 +956,8 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   platform AFTER, a blue lamp by the gatehouse's passage mouth leading to the ledges. **MAP27 still owes** (none of
   it started): Vadim's ear and hand on what no test judges (how loud the roar, the blows and the volley are; how hard
   the knight, the six and the leaf's company are together with what he carries on the eve; he has not played the
-  secret way of this version); a stand-in for the mastermind at skills 1 and 2 (his to ask); the HUD that shows no
-  keys (a task of its own, offered, not started). MAP23's keepers' room is MAP23's item (the session
+  secret way of this version); a stand-in for the mastermind at skills 1 and 2 (his to ask); ~~the HUD that shows no
+  keys (a task of its own, offered, not started)~~ (built 2026-12-22, task `doom-statusbar`: Doom's own bar). MAP23's keepers' room is MAP23's item (the session
   keepers-story). **What follows is the history of how it came to this.** Vadim played the rough loop and it did not read
   ("it doesn't quite read as that gate was the source for doom world frankly"). His own shape, "Doom's part follows
   its door", is agreed and proved in the model (OUTANY, ok=1, the way out 8 door moves). He played its first rough
@@ -71608,3 +71608,38 @@ health 100. The plasma rifle it picks up in the box. So it plays a player who ha
 
 **Checks.** The package in the worktree's `build/` is main's of e0079700 with this branch's ZScript and MAP26's line of
 mapinfo put in (no level, picture or sound changed); MAP26's MODE 1: 92 checks, 0 failed, `levelExited`; DEMO=3 starts and plays as before.
+
+## Doom's own status bar (built 2026-12-22, task `doom-statusbar`)
+
+Vadim took the blue card in MAP27 and did not see that he had it ("game doesn't show me what keys I have"); his word:
+"Let's just do doom's own bar". The game's own numbers were there since the first commit (2026-11-14, when Ajar was still
+planned standalone, without Doom's pictures; armour added later); no reason against Doom's bar is written anywhere.
+`AjarStatusBar` (ajar.zs) derives from GZDoom's `DoomStatusBar`, which draws all of its own: the strip at `screenblocks`
+10 and under the automap, the fullscreen HUD at 11, nothing at 12. With it, at every size:
+- *The game's keys*: top right as before. They are Keys with icons, so Doom's fullscreen HUD would draw them a second
+  time: `DrawFullscreenKeys` leaves them out, and where it shows Doom's keys the game's stand left of those.
+- *The carried door and the time label*: bottom right, `Foot()` over the screen's foot: on the strip's top edge, else over
+  Doom's rows of ammo and inventory (24 with one row; the same at 12). The door is whole now (28 of it was cut off).
+- *The Stray's timer, NAILED, the lever*: top middle as before.
+- *Captions near the foot* (THE END in loop.zs and finale.zs, the reel in time.zs, the demo's in fightdemo.zs) stand
+  higher by `AjarStatusBar.StripHeight` while the strip shows. `AjarDark` and the closing pictures cover the strip.
+
+**Checked.** Shots on GLES at 640x480, 1280x720 and 1920x1080, `screenblocks` 10, 11, 12 (MAP01, 05, 25, 27, the title, the
+automap, the dark, the demo, THE END); keys, door and Stray were given by a scratch script, not won in play. MAP27 MODE 1: 69,
+MODE 2: 75; MAP25 MODE 1: 131, MODE 9: 91, MODE 10: 91; none failed, MAP25's as main's package gives them.
+**Rough.** In Doom's fullscreen HUD the cards are Doom's own size: a few pixels in the top right corner, easy to miss; on
+the strip they are plain. The strip stays under the end's scene seen from the capsule (the numbers did too). The reel's
+caption was not looked at. tools/board27gate_page.py cuts the carried door's icon out of a shot's corner (124 x 152)
+and would now cut it short; that board is done with.
+
+**After the worker's shots (the session, 2026-12-22).** Vadim's `ajar.ini` has `screenblocks=11` for Doom, so what he
+gets is Doom's fullscreen HUD, not the strip; the strip is one press of the screen-size-down key away. There Doom's cards
+were a few pixels in the corner, which is his note again ("game doesn't show me what keys I have"): they are drawn three
+times Doom's size now (`DOOM_KEY_SCALE`, `DrawFullscreenKeys`), in columns of three from the right edge on the line of the
+game's keys, the game's keys left of them. Main brought MAP26's crusher demo: its caption (crusherdemo.zs) is lifted
+above the strip as the other captions are.
+
+**The last round** (the packed package, code 39d61ae1, main's 2ea8fe5a in it): MAP27 MODE 1 69 of 69, MODE 2 75 of 75;
+MAP25 MODE 1 131, MODE 9 91, MODE 10 91; MAP26 MODE 1 92, MODE 20 (the crusher demo as a test) its 4 marks, as main's;
+none failed, no script error or warning. Shots at `screenblocks` 11: MAP27's blue card plain top right; all six of Doom's
+keys in two columns right of the game's keys, also at 640x480; the demo's caption whole over the strip at 10.
