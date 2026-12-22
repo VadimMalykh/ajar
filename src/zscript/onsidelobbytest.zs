@@ -1,22 +1,19 @@
-// The lobby on its side: the checks (tools/map_side3.py, onside_lobby.py; the moves onside.zs S5..S7, the things
+// MAP22's lobby on its side THEN: the checks (tools/side22.py lobby, onside_lobby.py; the moves onside.zs S5..S7, the things
 // onsidelobby.zs; PLAN.md, "The lobby on its side: the design agreed, and the lab" and "MAP22: the lobby on its side, as
-// built"). The same checks in the lab and in MAP22's lobby THEN (tools/side22.py lobby), at each map's places.
-//   MAP=SIDE3 MODE=1 TIMEOUT=900 tools/smoke.sh     the frames, the ledge, the rail, the rounds, the door carried, the things
-//   MAP=SIDE3 MODE=2 TIMEOUT=600 tools/smoke.sh     pictures (tools/smoke_SIDE3_2.cfg, a screenshot at 50 + 70 n)
-//   MAP=MAP22 MODE=20 TIMEOUT=1800 tools/smoke.sh   MODE 1's checks at MAP22's places (no door carried: MAP22's MODE 1
-//                                                   carries BLUE through both frames), then MAP22's own (Lobby22): the
+// built"). (The first part of MODE 20 and of MODE 21 was the lab's, SIDE3 MODE 1 and 2, taken out 2026-12-22.)
+//   MAP=MAP22 MODE=20 TIMEOUT=1800 tools/smoke.sh   the frames, the ledge, the rail, the rounds, the clocked door carried
+//                                                   through both frames and back, the things; then (Lobby22): the
 //                                                   baron after the turn on the gallery, pressed for 30 s by the player
 //                                                   below with the lobby's company and a Cacodemon; key 1 dropped where
 //                                                   he dies, at rest on the gallery, not taken from below; out of B with
 //                                                   a baron by B's box; the key's pair in T; no dead end
-//   MAP=MAP22 MODE=21 TIMEOUT=900 tools/smoke.sh    MODE 2's pictures at MAP22's places, then MAP22's (tools/smoke_MAP22_21.cfg)
+//   MAP=MAP22 MODE=21 TIMEOUT=900 tools/smoke.sh    pictures (tools/smoke_MAP22_21.cfg, a screenshot at 50 + 70 n)
 //   MAP=MAP22 MODE=22 TIMEOUT=600 tools/smoke.sh    the doorway onto the square: its far end in U, in T and in the copies
 //                                                   (tools/smoke_MAP22_22.cfg, 12 pictures, the automap, 2 close)
 // The places (MAP02's measure; in the map moved by the lobby's (dx, dy), AjarSideLobby user_ux1, user_uy1: U3, U2): U the
 // lobby x 0..512, y 0..448, the gallery y 448..576 (floor 112), the rail along y 448 (its gap x 224..288); A lying in
 // the lobby's floor x 352..416, y 266.4..420; B standing in the back wall x 96..160, z 112..240, its recess to y 633.6
-// (copy B beyond). T (T3, T2: x as U's moved by dx + tdx, y counted from toy): U's floor its wall at y toy (the lab's
-// 3600), the ledge z 106.67 over y toy..toy + 134.4, the rail on to toy + 172.8 (but over the gap), T's floor z 0 from
+// (copy B beyond). T (T3, T2: x as U's moved by dx + tdx, y counted from toy): U's floor its wall at y toy, the ledge z 106.67 over y toy..toy + 134.4, the rail on to toy + 172.8 (but over the gap), T's floor z 0 from
 // the ledge's face to toy + 403.2; A in T's wall x 352..416, z 130..258 (its move caps his speed out of the wall:
 // user_vcap); B in T's floor x 96..160, y toy + 134.4 .. toy + 288. tA the AjarSideTurn of A (yaw 0, the map's frame),
 // tB of B (yaw 180: its local frame, tB.L).
@@ -33,14 +30,13 @@ class OnSideLobbyTest : EventHandler
 	AjarSideLobbyHandler lh;
 	AjarHandler h;
 	AjarSideTurn tA, tB;
-	AjarDoor red;
-	bool map22;                     // MAP22's lobby THEN (modes 20, 21: the lab's 1, 2 there, and its own)
+	AjarDoor clocked;               // (the door carried)
 	double dx, dy, tdx, toy;        // the places: U moved by (dx, dy) from MAP02's; T's x U's + tdx, U's floor its wall at y toy
 
 	static bool Testing()
 	{
 		int m = CVar.GetCVar("ajar_autotest").GetInt();
-		return (m == 1 || m == 2) && level.mapname ~== "SIDE3" || (m == 20 || m == 21 || m == 22) && level.mapname ~== "MAP22";
+		return (m == 20 || m == 21 || m == 22) && level.mapname ~== "MAP22";
 	}
 	Vector3 U3(double x, double y, double z) { return (x + dx, y + dy, z); }
 	Vector2 U2(double x, double y) { return (x + dx, y + dy); }
@@ -89,7 +85,7 @@ class OnSideLobbyTest : EventHandler
 		return String.Format("%s (%.1f,%.1f,%.1f) a%.1f p%.1f r%.1f v(%.1f,%.1f,%.1f) hp%d", place, a.pos.x, a.pos.y, a.pos.z,
 			a.angle, a.pitch, a.roll, a.vel.x, a.vel.y, a.vel.z, a.health);
 	}
-	bool Carrying() { return h.carried != null && h.carried == red; }
+	bool Carrying() { return h.carried != null && h.carried == clocked; }
 
 	// --- the player's controls (side22test.zs's) ------------------------------------------------------------------------
 	int fwd, side;
@@ -474,7 +470,7 @@ class OnSideLobbyTest : EventHandler
 		}
 	}
 
-	// --- the door carried through both frames -------------------------------------------------------------------------
+	// --- the clocked door (taken where it leans THEN) carried through both frames, in and back -------------------------------------------------------------------------
 	void UseAround(PlayerPawn mo, string name)
 	{
 		int took = 0;
@@ -492,7 +488,8 @@ class OnSideLobbyTest : EventHandler
 	{
 		if (At())
 		{
-			Put(mo, (176 + 40, -200, 0), 180);
+			Vector2 at = (200, 12288 + 960);                // (side22test.zs's Carry)
+			Put(mo, (at, level.PointInSector(at).floorplane.ZatPoint(at)), 0);
 			PressUse(mo);
 		}
 		if (At()) Check("carryTookTheDoor", Carrying(), h.said);
@@ -530,8 +527,8 @@ class OnSideLobbyTest : EventHandler
 	void Mode1(PlayerPawn mo)
 	{
 		// into the lobby on foot: nothing turns
-		// (MAP22: from the doorway's mouth, inside its line portal onto the square; the lab: from its corridor)
-		if (At()) { Put(mo, U3(256, map22 ? -8 : -100, 0), 90); insWas = s.frameIns; Keys(WALKKEY); lastPos = mo.pos; maxStep = 0; seen = false; }
+		// (from the doorway's mouth, inside its line portal onto the square)
+		if (At()) { Put(mo, U3(256, -8, 0), 90); insWas = s.frameIns; Keys(WALKKEY); lastPos = mo.pos; maxStep = 0; seen = false; }
 		if (Seg(60))
 		{
 			maxStep = max(maxStep, (mo.pos.xy - lastPos.xy).Length());
@@ -622,10 +619,10 @@ class OnSideLobbyTest : EventHandler
 		Round(mo, "round1", true);
 		Round(mo, "round2", false);
 		if (At()) Check("noOpeningOfTEntered", !outOfRoom, outOfRoom ? outSaid : "every tic in T in its own room");
-		if (!map22) Carry(mo);
+		Carry(mo);
 		Things(mo);
-		if (map22) Lobby22(mo);
-		if (At()) Done(map22 ? "lobby22" : "side3");
+		Lobby22(mo);
+		if (At()) Done("lobby22");
 	}
 
 	// the things: twins and pairs
@@ -776,7 +773,8 @@ class OnSideLobbyTest : EventHandler
 			while (a = Actor(it.Next())) if (!Inventory(a).Owner && (InU(a.pos) || InT(a.pos))) left++;      // (MAP22: its others lie elsewhere)
 			Check("stimpackTakenInTGoneInU", mo.health > 50 && left == 0, String.Format("health %d, stimpacks left %d", mo.health, left));
 			mo.player.cheats &= ~CF_GODMODE;
-			if (map22) { mo.player.cheats |= CF_GODMODE | CF_NOTARGET; if (baron) { baron.ClearCounters(); baron.Destroy(); } }
+			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+			if (baron) { baron.ClearCounters(); baron.Destroy(); }
 		}
 	}
 
@@ -825,7 +823,7 @@ class OnSideLobbyTest : EventHandler
 		double ay = (tA.user_fy1 + tA.user_fy2) / 2, by = (tB.user_fy1 + tB.user_fy2) / 2, bx = (tB.user_fx1 + tB.user_fx2) / 2;
 		if (tic == 2)
 		{
-			if (map22) Lobby22Things();
+			Lobby22Things();
 			let it = ThinkerIterator.Create("DoomImp");
 			imp = Actor(it.Next());
 			if (imp) imp.bDormant = true;
@@ -854,13 +852,12 @@ class OnSideLobbyTest : EventHandler
 		if (ViewAt(26)) { vn = 26; ViewTo(mo, "T: the west hall's mouth overhead, from the ledge", T3(60, 60, LEDGE + 41), T3(0, 70, 300)); }
 		if (ViewAt(27)) { vn = 27; ViewTo(mo, "T: the upstairs hall's mouth, from the ledge", T3(450, 120, LEDGE + 41), T3(512, 240, 290)); }
 		if (ViewAt(28)) { vn = 28; View(mo, "T: the doorway overhead, from T's floor", T3(256, 100, 41), 90, -80); }
-		if (!map22 && ViewAt(29)) Done("side3Pictures");
-		if (map22) Views22(mo);
+		Views22(mo);
 	}
 
 	// === MAP22's lobby THEN (MODE 20 after the lab's checks; MODE 21 after its pictures) ===============================
 	// the lab's things, the test's own in MAP22 (nothing lies or stands in its lobby before the turn): an imp on the
-	// lobby's floor, an imp's body, a stimpack on the gallery 24 from its back wall (map_side3.py's)
+	// lobby's floor, an imp's body, a stimpack on the gallery 24 from its back wall
 	void Lobby22Things()
 	{
 		let i1 = Actor.Spawn("DoomImp", U3(400, 150, 0));
@@ -1332,12 +1329,8 @@ int offGallery, ontoGallery, overAn, under, moved;
 		if (!Testing() || finished) return;
 		let mo = PlayerPawn(players[consoleplayer].mo);
 		if (!mo) return;
-		map22 = level.mapname ~== "MAP22";
-		if (map22)
-		{
-			let th = AjarThenHandler.Get();
-			if (!th || !th.ready) return;
-		}
+		let th = AjarThenHandler.Get();
+		if (!th || !th.ready) return;
 		tic++;
 		if (tic == 1)
 		{
@@ -1351,21 +1344,21 @@ int offGallery, ontoGallery, overAn, under, moved;
 			while (t = AjarSideTurn(it.Next())) { if (t.user_yaw == 180 && t.user_shelfz == 0) tB = t; else if (t.user_vcap > 0) tA = t; }
 			let di = ThinkerIterator.Create("AjarDoor");
 			AjarDoor d;
-			while (d = AjarDoor(di.Next())) if (d.Colour() == 1 && !map22) red = d;
+			while (d = AjarDoor(di.Next())) if (d.IsClocked() && !d.IsShadow()) clocked = d;
 			if (lh && lh.lobby) { dx = lh.lobby.user_ux1; dy = lh.lobby.user_uy1; tdx = lh.lobby.user_dx; toy = lh.lobby.user_oy; }
-			Check(map22 ? "lobby22Numbers" : "side3Numbers", tA && tB && s && lh && lh.lobby && tA.HasFrame() && tB.HasFrame() && (red || map22)
+			Check("lobby22Numbers", tA && tB && s && lh && lh.lobby && tA.HasFrame() && tB.HasFrame() && clocked
 				&& (!tA || abs(tA.user_dx - tdx) < 0.01 && abs(tA.user_oy - toy) < 0.01),
-				String.Format("A %d B %d side %d lobby %d red %d; U at (%.0f,%.0f), T x + %.0f, oy %.0f", tA != null, tB != null, s != null, lh != null && lh.lobby != null, red != null, dx, dy, tdx, toy));
-			if (!tA || !tB || !s || !lh || !lh.lobby) { Done(map22 ? "lobby22" : "side3"); return; }
+				String.Format("A %d B %d side %d lobby %d clocked %d; U at (%.0f,%.0f), T x + %.0f, oy %.0f", tA != null, tB != null, s != null, lh != null && lh.lobby != null, clocked != null, dx, dy, tdx, toy));
+			if (!tA || !tB || !s || !lh || !lh.lobby) { Done("lobby22"); return; }
 			mo.player.cheats |= CF_NOTARGET;
 			Info("start " .. Where(mo));
-			if (mode == 1 || mode == 20) Info(String.Format("A: fx %.1f..%.1f fy %.1f..%.1f fzs %.2f oy %.1f; B: fx %.1f..%.1f fy %.1f..%.1f fzs %.2f oy %.1f cx2 %.1f cy2 %.1f",
+			if (mode == 20) Info(String.Format("A: fx %.1f..%.1f fy %.1f..%.1f fzs %.2f oy %.1f; B: fx %.1f..%.1f fy %.1f..%.1f fzs %.2f oy %.1f cx2 %.1f cy2 %.1f",
 				tA.user_fx1, tA.user_fx2, tA.user_fy1, tA.user_fy2, tA.user_fzs, tA.user_oy, tB.user_fx1, tB.user_fx2, tB.user_fy1, tB.user_fy2, tB.user_fzs, tB.user_oy, tB.user_cx2, tB.user_cy2));
 			if (mode == 20) Lobby22Things();
 		}
 		cur = 2;
-		if (mode == 1 || mode == 20) Mode1(mo);
-		else if (mode == 2 || mode == 21) Mode2(mo);
+		if (mode == 20) Mode1(mo);
+		else if (mode == 21) Mode2(mo);
 		else if (mode == 22) Views22Door(mo);
 		if (holding) Apply(mo);
 		Drive(mo);

@@ -330,6 +330,14 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### All maps from 17 on
 
+- **The Institute's people in the other pictures drawn as people** (2026-12-22, from Vadim's note on MAP23: "could
+  we get more realistic institute staff pictures?"). MAP23's photograph of Rosie is mended by task
+  `map23-keepers-photo`. The same rect-and-disc figures stand in the painting THE FIRST DOOR (four staff,
+  `tools/gfx_firstdoor.py` `person()`; MAP11, MAP21, MAP24), the board of honour's eight portraits
+  (`tools/gfx_institute.py` `honour_board()`; MAP11, MAP21) and the wall newspaper's "people at the machine"
+  (`tools/gfx_longrun.py` `newspaper()`; MAP21, MAP25). Plan: once he has seen MAP23's keepers and they pass, the
+  same hand for these, from that task's helper. That his note reaches these too is Claude's (Fable) reading.
+  "Vadim's notes of 2026-12-22", at the end.
 - **Played by hand and the fights tuned.** Nearly every build ends "not played by hand"; "fights tuned by play" is
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
@@ -508,7 +516,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   automap; looking up T's doorway the sky is plain blue, not U's clouds. Should frames
   A and B leave a trace in the hotel forty years on (MAP02, MAP10, MAP30)? His answer 2026-12-22: "Yes, let's leave
   some trace of side frames there, but not functional": **built 2026-12-22 (task `side-trace`), not played by him**
-  ("MAP02, MAP10, MAP30: the side frames' trace", at the end). **A**.
+  ("MAP02, MAP10, MAP30: the side frames' trace", at the end). Room 106's lying frame and niche left theirs too
+  (his question playing MAP02, 2026-12-22, "but what about room?"): **built 2026-12-22 (task `side-trace-106`), not
+  played by him** ("MAP02: room 106's trace of the lying frame", at the end). The side labs are taken out
+  ("The side labs taken out", at the end): MAP22 and MAP26 hold what they tried. **A**.
 - **The start: NOW, in the depot's ruin, the door hung in the fitters' trial frame** (decided with Vadim
   2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end; `STORY.md`,
   point 8 and "Two of him on the 14th"). The level starts THEN on the square and nothing says how he came forty
@@ -599,6 +610,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   **Built 2026-12-22 (task `map23-rigs`), not yet played by Vadim**: rigs 3, 4 and 5 of the clock department, small
   brothers of Machine 7, in place of the three pads; NOW dead where they stood; the intake board's two lines. "MAP23:
   the keepers' story and the stock rigs", at the end, "as built".
+  The plates say "REACH: TEN YEARS ON", not "REACH AS SET: ..." (2026-12-22, "Rig 2 and the check frame", at the
+  end: no machine is set, each only turns its leaf forward): built so.
 - **The keepers' specimen room: MAP27's study in MAP23** (Vadim, 2026-12-21: "in map23 we probably see part of
   the same department, who were studying Doom animals ... So what if we add to map23 some part of map27 that had
   Doom things lab and maybe something else?"; agreed the same day: "Yes, let's add this, not builds for map23 in
@@ -752,6 +765,21 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
   in Entryway's hall, the lying frame", at the end). For his play: the hole seen from the start (it is there, but dark,
   half behind the east pillar), the green armour in the niche and in the turned hall's tray, the rim of the green
   corridor's shaft in the turned hall that holds him back, the passage down into Underhalls.
+  **Played by him on 2026-12-22**: "map26 - ok, but why can't I go into this hole (it's on the floor now)? Maybe we better
+  make some other wall as a floor to avoid that? Also could we put zombies back?", and then: "maybe we put it as a
+  secret in map26? I mean we can put on wall something good (mega, BFG??), but hide side frame, so I need to open it
+  first (and figure out that should be side frame somewhere)?" **Built rough on 2026-12-22, NOT MERGED, waits for
+  his play: worktree `.wt/ajar/entry26-wall`** (branch `entry26-wall`, code d3cdb3e1, notes 75b7b663; its own section
+  is in that branch's `PLAN.md`; `cd /data/src/doom/doomer/.wt/ajar/entry26-wall && MAP=MAP26 ./run.sh`): the
+  turned hall on the east wall (the corridor's mouth high in a side wall, no rim), a megasphere in the niche (his
+  BFG not taken: the fights are not tuned), the frame under a hatch flush in the floor beside the east pillar, opened
+  once by USE at its edge, a counted secret when he first stands in the turned hall, id's zombies back by MAP22's
+  twin rule (nobody hurts anybody across the turn). His to judge: whether the hatch is findable; the leaf has no
+  motion (should it get one); zombies are not seen through the standing frame in the turned hall; the steel joints
+  in the hole's sides jump a little on the way in. After his word: mend, merge main into it (the side labs are
+  out of main since: two conflicts in comments, `onside.zs` head: keep S8, drop S4; `onside_slope.py` `turned()`
+  docstring: either wording, keep the `looks` sentence; then drop `AjarSide.moves` and its read in
+  `entry26test.zs`), pack, check, merge.
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
   waits for their play (the whole Circle of Death's, with id's monsters and the third version's tenants, and The
@@ -831,6 +859,36 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
+- **D: the doors have too little work past the start** (Vadim, 2026-12-22, from play: "Monsters besides red door
+  and daemon in yellow door. Was the idea to get them infight somehow? I tried several strategies trying to do that,
+  and sometimes it worked, more ofthen it didn't. So as a result I'm trying to kill cyber deamon myself, and then kill
+  all stuff in red foor myself, later when I have more amo. It's not a request for any change"; and: "still would be
+  good to have our doors used more in the game. Basically besides the start (where we already use 3 doors - green,
+  red and yellow) in other places use is minimal. And they all in fixed places. So I use pair to get inside key area
+  and get all 3 keys (why that?) Also might we add more places when we use pair, or normal doors somewhere in the
+  map to create new puzzle or modify the one that the map already has?"). What a reader found (2026-12-22, in the
+  code, nothing run):
+  - **The fight by doors was the level's main idea and works seldom, for four reasons in the code.** (a) the key
+    gates' leash (`enemies.zs`, about 1069..1080): a door in W, NW or SE shuts after 150 tics and no monster is led
+    through it; (b) a monster making for a door is muted and never fires through it (about 1262..1277), so "rockets
+    come through" of the first version's text was never built; (c) a monster is led to another only when that one is
+    already its target (about 1134..1141): somebody must be hit first, and MODE 4 sets off the first rocket itself;
+    (d) a monster never woken notices through a door only what is in front within 64, or after a shot it heard
+    (about 1051..1054). The designed way was YELLOW hung in The Crusher's frames 102 or 103, facing the pen; for
+    the horde alone, the crusher. Not asked to be changed; if it is taken up, these four are where.
+  - **Of 18 places that take a door, five hangings are needed** (RED, YELLOW, the leaf, BLUE twice at most); 101,
+    102, 103, 107, 108 and the arena's three are for fights that seldom come about. From the SE gate to the arena
+    (the pit, the Circle, The Citadel: 62 and 174 of id's on skill 3) no carried door is needed and The Citadel has
+    no frame at all; its towers lost their purpose when the skulls went behind the bars.
+  - **The skulls are an optional walk back** (the bars, for a BLUE left behind); taken with BLUE in hand they do
+    nothing, which is what he asked ("why that?").
+  **In work, rough, not for merge before his play: task `map26-pair-loose`** (worktree `.wt/ajar/map26-pair-loose`):
+  the Pair's two leaves both loose, one at the arena's stair as now, one on a tower of The Citadel; the night room
+  whole (no pane, no rusted leaf, no skulls; the bars shut for good): he walks in through BLUE from the start, sees
+  the brass frame, and BLUE is brought in after him with the Pair (a leaf carried in through BLUE, the other hung
+  outside, BLUE taken down and carried through). It is the fourth version's put-aside (a), whose stuck state went
+  with point 6. Proposed to him beside it and not begun: the fight by doors made to work (the four above) with
+  frames and held-back ammunition in the Circle and The Citadel.
 - **Since the swap it follows MAP27** (2026-12-22, "The play order: MAP25, MAP27, MAP26, MAP28", at the end):
   `PLAN.md`'s "No wide door before MAP27" and any start words that assume MAP25 just behind him are to be looked at;
   MAP34 returns here.
@@ -1122,6 +1180,23 @@ model is `tools/puzzle28.py`. It is in the game's order: MAP27's `next` and MAP3
 `secretnext` is still MAP34); its own `next` is MAP29 since MAP29's first version (2026-12-10; MAP29's `next` is MAP30 since MAP30's first version, 2026-12-12). Owed, each struck by the task that
 builds it:
 
+- **Rig 2 as a body, in the big machine's kind** (2026-12-22, Vadim: "small machine "rig2" doesn't look like
+  machine at all. It's just frame and I was missing it all this time. Can we make it more similar to how big machine
+  looks, just smaller? Not as just frame and drawing on the wall?"). Yes. Today the housing's cheeks, the plate and
+  the trays are wall pictures round a frame (`tools/map_return.py:481-500`, `tools/gfx_quarter.py`); the 15th and the
+  13th here, and the lab QUARTER. Plan and sizes in "Vadim's notes of 2026-12-22", at the end; built after
+  `map23-rigs` (the stock rigs 3 to 5 are bodies "after rig 2"), from one body function for all four rigs.
+  **Changed 2026-12-22 by the item below**: the frame he walks through is no longer rig 2. That frame gets a
+  shallow body of its own as the check frame, and rig 2 is a second, small body in the same room.
+- **The frame of the 36 hours is the CHECK FRAME, and rig 2 stands beside it, forward only** (decided
+  2026-12-22 with Vadim, **nothing built**; "Rig 2 and the check frame", at the end; `STORY.md`, "How a time
+  door reaches" and point 6). Vadim: "the only way we're using small machine in the game is our 36 hours move
+  back ... Maybe for 36 hours we need to use something else". Owed, one task, no change to the puzzle or to
+  `tools/puzzle28.py`: (1) the plate, the leaf plate and the four lines that say "rig" reworded; (2) the check
+  frame's cheeks and head as shallow bodies, lit on the 15th, open and unwired on the 13th; (3) rig 2 as a
+  small body of its own with a hatch, a cage at its mouth, its plate "REACH: TEN YEARS ON" and the tag "STOOD
+  DOWN", the same on both days; (4) the lab QUARTER the same; (5) MAP23's photograph: its rig drawn as the
+  hatch machine. **A**: the story's one machine that goes both ways, and Machine 7 without a reason.
 - ~~**MAP22's corner**~~ (decor): built 2026-12-08 with the second version: the stand's rail and trestles under the
   leaning clocked door (`town.zs` Map22Stand, three wall sprites), the tag unmoved, MAP22's tests as they were.
 - ~~**The second version**~~: built and merged 2026-12-08 (task `map28-second`, with `map28-second-hill` joined into
@@ -1252,7 +1327,7 @@ builds it:
 - **Why there are monsters on the night of the 13th, and the end that reads as "solved"** (decided with Vadim
   2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end). Vadim: "in
   map28 end somehow monsters still there THEN, even though I think I solved issue with experiment by hiding the
-  door, right?". Decided: they followed him through rig 2 from the 15th (`STORY.md`, "Monsters THEN, the
+  door, right?". Decided: they followed him through rig 2 (since 2026-12-22 named the check frame, the item above) from the 15th (`STORY.md`, "Monsters THEN, the
   rule"); and hiding the door solves nothing, it is the cause. Owed: (1) whether and how the level shows that
   they came after him (nothing in it does; the wicket's line is the nearest); (2) a check that all of the
   night's company is dead before the level can end, or a reason why the 14th is quiet all the same; (3) his
@@ -1469,6 +1544,12 @@ orange drum on wheels; AFTER's heaps are boxes, the auditorium's seats the town'
 **It is a
 version, not the map. Owed**, each struck by the task that builds it:
 
+- **The store's arcade's gate and THE ARCADE: two faces of one wall that are not one wall** (2026-12-22, Vadim, NOW,
+  at the pier between them: "this wall, and the same wall from the other side are visible not the same wall"). The
+  gate's view is a portal onto the copy of MAP08's arcade, 256 wide and 1408 long, and it is shown 48 units INSIDE
+  the passage beside it (16 of pier between the two mouths); length, height and pictures disagree as well. A design
+  question (which of the two moves), with Claude's proposal, in "Vadim's notes of 2026-12-22", at the end. MAP29
+  and MAP30's other times share the code (their gate is boarded), MAP08 has the original.
 - ~~**THEN as MAP29 leaves it**~~ (built 2026-12-16, task `map30-then29`: "Stage 4 as built" at the end of "MAP29: the
   fourth version: the reading, the model, and the design"; frame b YELLOW only and plated, the hours' boards and the
   clocks at 3.30 THEN, the lamps at MAP29's places, MAP29's roof at X3's way out, the exchange's door; not played by
@@ -2005,7 +2086,11 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
 - **B: the room on its side** (his "Sounds great", "Yes, let's add too"). The Tilted door of the first day's table,
   as a place: a room he knows, entered turned a quarter, its floor a wall. **A lab first**, with one room of ours and
   one of id's ("Especially if we could do this with some Doom room (map26-27), but with our own room would be great
-  also"). No map chosen: a wing or a secret, after the lab.
+  also").
+  **The four side labs (maps SIDE, SIDE2, SIDE3, SIDEE) were taken out on 2026-12-22, on his word ("remove unneeded labs
+  and their mentions"; "The side labs taken out", at the end). What they tried is in MAP22, the hotel THEN (SIDE2's guest
+  room: room 106; SIDE3's lobby: the lobby), and at MAP26's start (SIDEE's hall of Entryway); SIDE, the plain box with the
+  imp on its wall, is in no map. What follows tells how it came about; the labs' names in it are no longer maps to play.**
   **The lab, step 1, built 2026-12-20** ("The side lab, step 1: the box", at the end; map SIDE): on a plain box the
   fall out of the ceiling keeps the picture, the way back through a frame in the floor and the hands at it work.
   Played by Vadim on 2026-12-20: "it's working". **The lab, step 2, built 2026-12-20** ("The side lab, step 2", at
@@ -2042,14 +2127,14 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   lobby THEN] and make it part of puzzle somehow?" **The lobby on its side, agreed by him the same day ("yes, go
   with A")**: the turned lobby is the way up to the gallery, the baron with key 1 on the gallery after the turn; the
   design, the lab and what MAP22 gets after it: "The lobby on its side: the design agreed, and the lab", at the end.
-  **The lab built 2026-12-21 (map SIDE3, `MAP=SIDE3 ./run.sh`), not played by him.** Room 106 stays as the
+  The lab built 2026-12-21 (map SIDE3). Room 106 stays as the
   introduction. **The lobby on its side in MAP22 itself built 2026-12-21** (worktree `side-lobby-22`, not merged
   when this was written, **not played by him**; "MAP22: the lobby on its side, as built", at the end: the baron on
   the gallery, key 1 dropped there, his bones up in MAP02, MAP10 and MAP30, `puzzle22.py`, MODE 1's walk, MODE 20
   and 21), to be fitted to "The forty-year door's day" (another session's, 2026-12-21: MAP22 to start NOW in the
   depot's ruin). Owed: his play of it.
   **The lying frame for Doom's rooms, built in the lab 2026-12-21** ("The side lab: the lying frame in Entryway's
-  hall", at the end; SIDEE, `tools/onside_slope.py`): **waits for his play** (`MAP=SIDEE ./run.sh`). Then Entryway's
+  hall", at the end; SIDEE, `tools/onside_slope.py`). Then Entryway's
   first hall as MAP26's start: the frame there in the **east** pocket (the session's, after the lab: from id's start
   the west pocket's hole is hidden behind the west pillar, the east one is seen). **MAP26's start built 2026-12-22, on
   his "Go with map26"; not played by him** ("MAP26: the start in Entryway's hall, the lying frame", at the end). Open,
@@ -2152,7 +2237,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    the far side once its map is agreed (designed 2026-12-20 as MAP19's prologue and put to him: "You are the far
    side: the design, as put to Vadim", at the end; built 2026-12-20 on his "let's build as you picked and I'll
    see": "You are the far side: MAP19's prologue, as built", at the end; his play owed). No place among 1 to 13 yet. The room on its side: the lab's plan agreed 2026-12-20
-   ("Plan is ok, go"), step 1 built the same day ("The side lab, step 1: the box", at the end), step 2 owed. The title's scene: built 2026-12-19 ("The
+   ("Plan is ok, go"), step 1 built the same day ("The side lab, step 1: the box", at the end), and by now MAP22's and MAP26's (Surprises, B, above). The title's scene: built 2026-12-19 ("The
    title's scene, as built", at the end of this file).
    The photograph: designed 2026-12-19 and put to him ("The photograph at the lodge: the design", at the end);
    answered 2026-12-19, "Yes, let's go as proposed" (both picks Claude's: between the board of honour and the
@@ -70253,3 +70338,245 @@ So the rigs are not rig 2's wall pictures but blocks, a small brother of Machine
 - The proof: `tools/puzzle23.py` is a hand-written graph and does not read the map; the bigger house added
   rooms and left it alone. A wing with no frame joined to one region needs no entry.
 
+## Vadim's notes of 2026-12-22 (a Google Doc, four notes, five pictures): what was mended and what is owed (task `notes-1222`, PLAN.md only; Claude on Fable, four readers on Opus)
+
+Vadim: "Please go with fixed from the file ... For bigger tasks (or then needs discussion) just add to plan."
+The sorting is Claude's (Fable). Each note was first read against the code by a reader; nothing here was built.
+
+1. **MAP30: "this wall, and the same wall from the other side are visible not the same wall"** (two pictures, NOW,
+   at the corner pier of the High Street's west front: left the covered passage, right the barred gate). **Owed, a
+   design question** (MAP30's list, above).
+   - What it is. The passage is THE ARCADE (`tools/map_secondfix_town.py:174`, `:588-609`): x 1560..2048,
+     y -1600..-1472, 488 long, 128 wide, glass roof at 200, shop pictures AJ29R1..R3 on both walls, its west end an
+     open arch onto back lane L1 (the brick wall he sees is the lane's far wall). The gate is "the store's arcade's
+     gate" (`OTHER_GATE`, `:252-279`): y -1456..-1328, so the pier is 16 thick. Behind its bars is no alley of the
+     town but a view-only portal (`tools/other30.py:60-133`, NOW only; `src/zscript/otherone.zs:83-84`) onto a copy
+     of MAP08's arcade (`tools/map_hinges8.py:376-394`): 1408 long, 256 wide, walls 512 high, its south side the
+     "houses" front AJ8XS, the gate centred with 64 of wall each side ("The other one in the town, as built").
+   - So the copy is seen at y -1520..-1264: its south wall stands 48 inside the passage. Four things disagree at
+     the pier: the place (overlapping, where 16 apart is what the pier says), the length (488 against 1408, the
+     copy running on through lane L1, whose wall is unbroken), the height (a glass roof at 200 against a 512 front
+     with upper windows), and what each face says is behind it (shops off a passage; a street front of houses).
+   - What does not mend it: sliding the portal 64 south (`other30.py:41`, `otherone.zs:84`) makes the two faces
+     flush with the pier, a wall 16 thick with shops on both sides and all else as before, and the view then
+     differs from MAP08's, where the gate is centred.
+   - Claude's proposal: MAP08's arcade is the older place and must stay itself, so the town gives way. Between the
+     passage's north wall and the copy's seen south wall (y -1520) a block as deep as both faces claim: at least 128
+     (a shop each way), so THE ARCADE moves about 176 south (to y -1776..-1648), with its arch onto L1, in MAP29
+     and all four times of MAP30; if the block to the south has no room, the gate and the store's front move north
+     instead. The lengths then never meet in one view (from the gate L1 is not seen, from L1 the copy is not).
+     MAP08's own view out has a dark lane where the passage's mouth is (`map_hinges8.py:396-407`): it moves with
+     it. To check after: `smoke_MAP30_44/45`, the walks through the passage in MAP29 and MAP30, `portalcheck.py`.
+     Waits for his word only if neither move fits; the session that takes it tries the first.
+2. **MAP23: "could we get more realistic institute staff pictures?"** (the photograph ROSIE, THE FIRST THROUGH
+   RIG 2: two keepers as pictograms beside Doom's pinky from its sprite). **A fix**: task `map23-keepers-photo`,
+   its own section. The other pictures with such figures: owed, "All maps from 17 on", above.
+3. **MAP24: "but how this got there before institute started studying doors (I haven't touched green door yet)"**
+   (50 YEARS BACK, at the trial pit's railing: a blue slab several storeys high, a blue door at its foot). **A
+   fix**: task `map24-pit-far-side`, its own section. It is BLUE's far side 242; the slab was no object but the
+   recess's own trim on the 320 of wall above the doorway, which got no `upper=` (as MAP21's once), and the far
+   side kept the Institute's blue where the frames of that time were made raw timber on 2026-12-20.
+4. **MAP28 "(and other where we have it)": rig 2 "doesn't look like machine at all"** (the 15th: a doorway in a
+   thin frame, a picture of a cabinet each side, the plate above). **Owed** (MAP28's list, above); bigger than a
+   fix, and tied to `map23-rigs`.
+   - Where it is: only MAP28 has the rig itself, on the 15th (frame 142, works) and the 13th (frame 122, not
+     wired), and the lab QUARTER (`tools/map_quarter.py:88-110`, the same lines copied). MAP21 and MAP25 have only
+     the shut CALIBRATION door, MAP23 a photograph of it. No body anywhere: south to north on the room's east wall
+     trays 64, housing side 32, mouth 64, housing side 32, calendar 64, all pictures (`tools/gfx_quarter.py`).
+   - The big machine (Machine 7; MAP21 `tools/map_longrun.py:251-304`, MAP25, MAP28 `tools/map_return.py:229-314`):
+     blocks to the ceiling, 256 wide, 192 deep: a main body, two wings 80x64 in front, an alcove between them and
+     the frame at its back; a dais, a desk, banks 128 high and consoles 48 high before it; one picture per face
+     (`tools/gfx_longrun.py`, `m_shell` and `face_*`), cables as floor flats, the hall brighter and a hum while it
+     runs.
+   - Claude's proposal: half the big machine each way (a quarter of its floor): a body 128 wide, about 48 to 64
+     deep, with the frame left where it is at the back of an alcove between two wings 32 wide, a head across the
+     mouth carrying the plate, the wings' fronts and sides in the machine's enamel with louvres and a lamp; before
+     it a low dais and one console 48 high with the cables on the floor to it. The room (256x256x160, empty) has
+     the space. The 13th: the same body open and unwired (panels off, cables coiled, no lamp). A hum on the 15th
+     while it is set. The frame stays in the wall, so the scripted walks hold (`map28test.zs:436-460`, `:795-804`;
+     `quartertest.zs:792-915`); the views (`map28test.zs:905-931`) are shot again.
+   - To mind: wings 48 deep hide about 16 of the calendar and of the trays from the room's door, 96 deep about 43:
+     the pictures move outward by that much. The view through the leaf to the second calendar on the west wall is
+     a planned clue (`tools/map_quarter.py:27-31`) and must stay. MAP23's photograph shows the rig's present look
+     (`tools/gfx_dogs3.py:1742-1756`): drawn again after. The stock rigs' plan ("Owed", MAP23; the section of
+     `map23-rigs`) says "rig 2's make (the housing's two cheeks, the plate over the mouth, the trays)", which rig 2
+     has only as pictures: that session was told (2026-12-22) to build real bodies in one function that rig 2
+     takes afterwards.
+
+The doc's title still reads "Map30 here should be backpack in theatre right": that note is no longer in it, and was
+built on 2026-12-19 (`map30-notes-1219`).
+
+## Rig 2 and the check frame (decided 2026-12-22 with Vadim; task `check-frame-story`, PLAN.md and STORY.md only, nothing built; Claude on Fable, one reader on Opus)
+
+Vadim, 2026-12-22: "We know that the Institute staff used small machine something 3 years before THEN to go to the
+future, and they got leak before THEN this way. But the only way we're using small machine in the game is our 36
+hours move back. Is anything there suggesting that that machine can at all move to the future several years? ...
+Is this clear that machine can move both - years to the future ahd hours to the past? Maybe for 36 hours we need
+to use something else (some 3rd test time door or something)? So that small machine will be inclusively for short
+future travels and we somehow have better idea about that?" To the proposal below: "Yes, go as suggested. Only
+plan and story for now, no builds in this session."
+
+**What the game had** (the reader's findings, in main on 2026-12-22):
+- Nothing built says rig 2 ever went forward. MAP23's counter, intake board and photograph say "came through rig
+  2", not from when (`tools/gfx_dogs.py:148-149`, `tools/gfx_dogs3.py:1656-1659`, `:1736`). The one hint that it
+  can be set otherwise was "AS SET" on its plate in MAP28 (`tools/gfx_quarter.py:90-139`).
+- Nothing shows it set: no dial, lever or setting plate. He hangs the clocked (forty-year) door in frame 142 on the
+  15th, its other leaf appears in frame 122 on the 13th (`then.zs:1599`, `tools/ajarthen.py:429-436`), he walks
+  through and takes it down from the 13th's side. In the code the 36 hours belong to the frame, not to the door:
+  `SpanFrom()` knows forty and ten years only (`ajar.zs:250`), `ClockReaches` and `ClockedTwin` name the rig's
+  frame (`then.zs:1587`, `:1599`).
+- A hole, not only an unclear spot: as built rig 2 took a full-size door and a man walked through it. A machine
+  that could also be set years on would have made Machine 7 and Experiment 1 needless.
+
+**Decided:**
+- **A machine only turns a door forward, and none is "set".** A bench machine turns its leaf by the leaf's own
+  reach (rig 2 and the stock rigs 3 to 5: ten years on); Machine 7 also doubles it.
+- **Rig 2 is forward only and truly quarter scale**: a bench machine with a small leaf fixed in it, a hatch at
+  kennel height, a cage at its mouth since the first day. Nobody went forward through it: a man would have to
+  crawl in where the animals come out. That is the reason for Machine 7, "the door a man walks through". Since
+  the stock rigs it is stood down. (Rosie is a pink demon, the photograph shows it: so the hatch is low and wide,
+  not "too small for anything but a dog". What came through came no bigger than the hatch; the board's "TINY RIG
+  2 CAME SMALL" fits.)
+- **The 36 hours belong to the check frame**, the frame he already uses, under a new name: the clock department's
+  instrument for a door booked to Machine 7. It holds any clocked door to 36 hours back and turns nothing forward;
+  the built trays (the 15TH's paper in IN on the 15th, in OUT on the 13th) and the two calendars are its check. It
+  is wired on the 14th for Experiment 1: hence "not wired yet" on the 13th, which strands him as before.
+- **Not a third time door** (Vadim's first thought): a 36-hour door he can carry would be hung anywhere on the
+  13th and take him home, and MAP29 needs him stranded; fixed in a frame it would need a new one-way device; and
+  a new door kind is first met simply in an earlier map. With the check frame the level plays exactly as built.
+
+**To build** (MAP28's list, "Owed"; one task, the making for a worker on Opus; after `map23-rigs`, whose body
+function rig 2 takes):
+1. **Words.** The plate (`tools/gfx_quarter.py:90-139`), both days: "THE CLOCK DEPARTMENT / CHECK FRAME / FOR
+   DOORS BOOKED / TO MACHINE 7 / HOLDS ANY CLOCK TO: / 36 HOURS / BACK" (seven lines as now; the worker fits
+   them). The leaf plate (`tools/map_return.py:67-69`): "DOOR HELD WHILE FRAME IS LIVE". `map28.zs:154`: "The
+   door is held while the frame is live.\nIt opens when the frame is empty." `then.zs:1641`: "The check frame is
+   not wired yet.\nNothing will hang in it." `quarter.zs:28`: "You take down the clocked door.\nOn both days,
+   the frame is empty." Unchanged: "The clocked door opens onto this very frame,\nthirty-six hours before (or
+   after)." (`quarter.zs:27`) and "This frame takes only the clocked door." (`then.zs:1720`). Names in the code
+   (rig, Rig2, quarter) may stay.
+2. **The check frame's body.** The frame stays in the east wall where it is (frames 142 and 122), so the scripted
+   walks hold (`map28test.zs:436-460`, `:795-804`; `quartertest.zs:792-915`). Its two cheeks and the head with
+   the plate become shallow bodies, 16 to 24 deep: instrument posts with dials and a lamp, the trays a real
+   shelf. The 15th: lit, a hum while a door hangs in it. The 13th: the same posts with their panels off, cables
+   coiled, no lamp. The calendars stay pictures (a calendar is flat). The view through the leaf to the second
+   calendar on the west wall is a planned clue (`tools/map_quarter.py:27-31`) and must stay.
+3. **Rig 2's body**, a second thing in the room (256x256x160), on the north or the south wall, where it hides
+   neither the trays and the calendar from the room's door nor the west wall's calendar from the leaf. Machine
+   7's make in small, in place of the proposal in "Vadim's notes of 2026-12-22" (which kept the full frame in
+   it): a body about 128 wide, 64 deep and 96 high on a plinth of bench height, two wings 32 wide, between them
+   an alcove with the hatch at its back, about 64 wide and 56 high, shut by a shutter; a head with the plate
+   "THE CLOCK DEPARTMENT / RIG 2 / BENCH MACHINE, / QUARTER SCALE / REACH: / TEN YEARS / ON" and under it a tag
+   "STOOD DOWN / STOCK: RIGS 3 TO 5". Before the mouth a barred cage about 64x64, its gate shut, a catch pole on
+   the wall beside it (the photograph's). The same on the 13th and the 15th: dark, no lamp, no hum. No way in:
+   the hatch and the cage are bodies, and `tools/mapcheck.py` shows no SLOT through them.
+4. **The lab QUARTER** (`tools/map_quarter.py:88-110`) the same, or without rig 2's body if the lab's room has
+   no place for it: the worker says which.
+5. **MAP23's photograph** ROSIE. THE FIRST THROUGH RIG 2. (`tools/gfx_dogs3.py:1742-1756`): its rig drawn as the
+   hatch machine with the cage, after 3 is built. Task `map23-keepers-photo` (the keepers as people) does not
+   touch the rig and was told.
+6. **Checks**: MAP28's and QUARTER's tests and smoke runs as they are (the walk, the hold, the take-down, the
+   refusal on the 13th), `tools/puzzle28.py` unchanged, the views of the room shot again on both days, and
+   `grep` that no built text says "REACH AS SET" or calls the frame "rig" any more.
+
+**Left open:** whether the check was ever made on door No. 1 (it stands on its rig in bay C on the 14th, MAP24)
+is not said. Whether rig 2's shut hatch should show anything of "ten years on" (a slit, a sound) is not decided:
+as planned it is dead and shut, and the plate and the cage tell it.
+
+## The side labs taken out (task side-labs-out, 2026-12-22; a worker on Opus for Claude on Fable)
+
+Vadim, told that the four labs need no play of their own: "Ok then remove unneeded labs and their mentions". All that
+is in play of the room on its side is in MAP22 (room 106 and the lobby THEN) and at MAP26's start.
+
+**Went.** The maps SIDE, SIDE2, SIDE3 and SIDEE: `tools/map_side.py`, `map_side2.py`, `map_side3.py`, `map_sidee.py`,
+their lines in `build_gen.py` and `classic.py`, their mapinfo entries, their tests (`onsidetest.zs`, `onsidetest2.zs`,
+`onsidetest3.zs`, `tools/smoke_SIDE*.cfg`, `tools/onside_lean.py`, the lab's half of `onsidelobbytest.zs`), their lines
+in `ajar.zs`, and their pictures (AJSD0000 on, AJSB0000 on, AJSE0000 on, the box's faces and halls, the sprite AJSLA0).
+From `onside.zs` what only they ran: S1 to S4 (the fall in through a room's door, the way back by a door hung in T's
+floor, the hands and the lid at that frame, the lamp and the imp in T: AjarSideLamp, LampTurned, Lid, CopyLeaf,
+CopyGlow, AjarSideImp), DoomEdNums 20901 to 20903. No number or picture name of theirs is to be used again.
+
+**Kept, and why.** `onside.py`, `onside_slope.py`, `onside_lobby.py`, `side22.py`, `entry26.py`, `sidetrace.py`: they
+build the real maps (in `onside.turned` the arguments `closed`, `lid`, `leaves`, `mirror`, and Turn's axis "y", which
+only the labs gave, stand unused: left, not to change a shared function while two other tasks work on it).
+`onside_compare.py` reads the pairs of MAP22 MODE 19 and 21 and MAP26 MODE 15. `gfx_side.py` draws the lamp by 106's bed
+(AJSDLS, AJSDLB) and bakes MAP22's copies. `src/textures.side3` has the flipped rail (AJSBRLF), MAP22's. The niche's
+stimpack (`user_shelfkind` 0) is `side22.NICHE_THING`'s other value. `AjarSide.moves` stays 0: `entry26test.zs` reads it.
+
+**What a lab alone tested, moved.** SIDE3 MODE 1 carried a door in and back through both of the lobby's frames, with USE
+pressed eight ways on the ledge, the gallery and T's floor: now in MAP22 MODE 20, with the clocked door. SIDE2 MODE 1's
+bath doorway in T (its sill too high from the floor, too low for him at the sill): now in MAP22 MODE 18. **Tested nowhere
+now, since no map has it:** S1 to S4 above, the rolled rooms (axis "y", dropped by Vadim on 2026-12-20).
+
+**Checks**, on the full build of the committed code. `tools/pkgdiff.py` against main's package: ajar.pk3 8049 of 8057
+entries identical, every map and every picture among them; the 8 that differ are mapinfo.txt, textures.side3 (its
+comment), zscript.zs, ajar.zs, onside.zs, onsidelobby.zs and the two tests changed; gone are 1866, the three maps, their
+three test files and the labs' pictures. ajar-classic.pk3: 459 of 459 identical, gone SIDEE and its 379 pictures. Smoke with `+vid_preferbackend 2`,
+0 failed in each: MAP22 MODE 1 114, 18 351 (347 and the bath's 4), 20 618 (562 and the carried door's 56), 21 1 (39
+pictures); MAP26 MODE 1 90, 14 285; MAP02 MODE 1 to the level's end, line for line as on main's package. No engine
+warning or error in any log (main's: none).
+
+**Mentions left.** `SIDE` alone in `then.zs`, `quarter.zs`, `ajarthen.py`, the maps of MAP28 and QUARTER and others is
+the held 15th or an ordinary word. `side22.py`, `onside.zs`, `onside_lobby.py` and the tests' heads say where their numbers came
+from (SIDE2, SIDE3). `entry26.py`, `entry26test.zs`, `map_hinges2.py` and `sidetrace.py` were left alone, being in work in the tasks
+entry26-wall and side-trace-106: `entry26.py` and `entry26test.zs` still name `map_sidee.py` and `onsidetest3.zs`. Not played by Vadim (nothing in play changed).
+
+## MAP02: room 106's trace of the lying frame (task side-trace-106, 2026-12-22; a worker on Opus for Claude on Fable)
+
+Vadim, playing MAP02 on 2026-12-22: "I see side frame leftovers in hall, but what about room?" Room 106 THEN (MAP22)
+has the lying frame in its carpet and the niche over the bed's head; 106 NOW (MAP02, locked, BLUE leaning) showed
+nothing of them. Built in the worktree `.wt/ajar/side-trace-106`. **Not played by Vadim.** Coordinates are MAP02's.
+
+- **The lying frame** (`tools/sidetrace.py` `room`): at the hole's rectangle, x -1144..-1080, y -84..69.6, the steel rim
+  4 wide (AJTRIMF) and inside it (56 by 145.6) the hole poured full, the lobby's own picture AJ2VF1: it reads at once
+  in the room's 130 light on the red carpet, so there is no variant. Height 0, no special, no thing.
+- **The niche**: x -1036..-996, y -140..-112, sill 60, top 104: 40 wide and **28 deep, THEN's present depth** (32 was the
+  first build's, before "room 106 after his play: three mends"). Empty. Its own pictures (`gfx_sidetrace.niche`, from
+  AJWOOD): `AJ2VNW` its back and sides (dull, damp from above, dust along the foot), `AJ2VNF` its sill under dust,
+  `AJ2VNC` its top. The 8 over it are wood, as THEN.
+- **MAP30**: its excerpt holds 106, entered (its door torn off), on Doom's side of the break: the same, with `AJ30QVF`
+  for the screed and `AJ30QVN`, `AJ30QVS`, `AJ30QVT` for the niche (greyer, a board split). **MAP10**: 106 is a shut door's
+  face (locked in MAP02): nothing; its wad is byte for byte main's.
+- MAP22, SIDE2, SIDE3 lift `map_hinges2.THEN`, taken before the trace, or call `guest()`: unchanged. `side22.py` asserts
+  that sidetrace's numbers are its own. The hotel's look 1 only.
+
+**Traps.** (1) The hole crosses three cells of 106's floor (173, 174, 175) and cuts 174 through: it keeps its number as
+its west part, the east part is a new sector; with the rim, the filling and the niche, five new sectors after all others
+(320..324). (2) MAP30's niche first took AJ30TW (the ruin's furniture): its gone boards with joists behind them stood in
+a hole 40 wide as loose dark blocks; hence pictures of its own.
+
+**Checks** (the build of the committed code a92cc5c6, smoke with `+vid_preferbackend 2`, no script error):
+- `tools/pkgdiff.py` against main's package: 9921 entries identical, MAP02's and MAP30's wads differ (five sectors more
+  each, things the same), six pictures new; the classic package 839 of 839 identical.
+- MAP02 MODE 1 23 checks, none failed, out by the exit; 2 and 3 (views) to their end. MAP30 1 34/0, 5 64/0. MAP10 3 16
+  checks, none failed (1 and 2 not run: its wad is main's). MAP22 1 114/0, 18 (106 THEN) 347/0.
+- `tools/mapcheck.py` map_hinges2, map_hinges10, map_asyouwere: main's problems (7, 16, 12) and no other; only the sector
+  counts and one sector's number differ. `tools/portalcheck.py` MAP02: the same portals and sectors as main's.
+- The build's solver: MAP02 10 door actions, 3434 states, MAP10 616,939, MAP22 1,326,271, MAP30 813; 0 stuck in each.
+- Pictures with the same eye before and after, and of MAP22's 106 THEN (task scratch `look/`, a camera add-on not kept):
+  the patch and the niche stand at THEN's hole and niche.
+
+**106 NOW against THEN, found and left** (the room is not redesigned): THEN has a bedside table and a lamp by the bed's
+head, NOW none (movable; a blue torch, (-1072, -90), stands on their place); THEN's bath is an open doorway, NOW has its
+door (THEN's door was taken off by the mends of 2026-12-21, for the copies in T); the light 130 against 170, and BLUE's
+two torches and the shells, are NOW's own. The bed, the walls, the bath's side and the room's door agree.
+
+**What does not work / open.** The patch is the lobby's picture, so its crack and its rust ring are the same in both
+places. In MAP30 the back wall over the bed is nearly black, as it was: the niche is made out from by the bed, hardly from
+the door.
+
+**The last round and the merge of the two together (2026-12-22; the session "side rooms" continued).** `side-trace-106`
+was joined into `side-labs-out` (`wt.sh join`; PLAN.md: both sections kept), so this section and "The side labs taken
+out" went in as one task. The session's look at the worker's pictures of room 106: the poured patch in its steel rim
+lies where THEN's hole is, before BLUE; the empty niche over the bed's head stands where THEN's does. Left as they
+are: NOW's furniture against THEN's (a blue torch where the bedside table and lamp stood, a door on the bath), the
+patch's crack and rust ring the same as the lobby's (one picture), MAP30's niche hardly seen from the door. The labs'
+last mentions struck after the join: "Owed" MAP22, a comment each in `tools/sidetrace.py` and `tools/map_hinges2.py`.
+Main merged twice (notes only), the turn taken, `wt.sh pack` at 9db69a8 (2231 s). `tools/pkgdiff.py`, the packed
+package against the labs worker's checked one: 8055 of 8057 identical, MAP02's and MAP30's wads differ, the trace's
+six pictures new; against the trace worker's: no map differs, the labs' maps and pictures gone, 8 entries of mapinfo
+and ZScript differ; the classic package 459 of 459 identical to the labs worker's. On the packed package,
+`+vid_preferbackend 2`: MAP02 MODE 1 out by the exit; MAP30 MODE 1 34 checks, 0 failed; MODE 5 64, 0; MAP22 MODE 18
+351, 0; MODE 20 618, 0 (with the door carried through both frames, moved from SIDE3); MAP26 MODE 1 90, 0; no script
+error in any log. (A smoke run needs `TIMEOUT=` for the long modes: the script's default of 170 s cut four of the six
+at first.) Merged after it. **Not played by Vadim.**
