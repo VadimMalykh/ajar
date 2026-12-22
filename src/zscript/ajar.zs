@@ -4714,10 +4714,60 @@ class AjarCarpets : AjarExhibit
 	States { Spawn: AJCR A -1; Stop; }
 }
 
-class AjarStatusBar : BaseStatusBar
+// Doom's own status bar (the strip with the face at screenblocks 10, Doom's fullscreen HUD at 11, nothing at 12), and
+// the game's things with it: the game's keys top right, the Stray door's timer and the lever top middle, the carried
+// door and the time label bottom right, over the strip or over Doom's ammo. PLAN.md, "Doom's own status bar".
+class AjarStatusBar : DoomStatusBar
 {
 	HUDFont big;
 	HUDFont small;             // (the time label: timelabel.zs)
+	int shown;                 // the state last drawn (HUD_StatusBar, HUD_Fullscreen, HUD_None)
+	double doomKeysX;          // the left edge of Doom's keys in the fullscreen HUD, from the right (0: none held)
+
+	const AMMO_ROW = 20;       // a row of Doom's fullscreen HUD, bottom right (DrawFullScreenStuff)
+
+	// how much of the screen's foot Doom's strip takes, for what is drawn over the picture in a screen `high` high
+	// (the captions of RenderOverlay, drawn after the bar): 0 without the strip
+	static ui int StripHeight(int high)
+	{
+		let sb = AjarStatusBar(StatusBar);
+		if (!sb || sb.shown != HUD_StatusBar) return 0;
+		return int(ceil(double(Screen.GetHeight() - sb.GetTopOfStatusBar()) * high / Screen.GetHeight()));
+	}
+
+	// how far the carried door and the time label stand off the screen's foot, in the HUD's units: the strip's height,
+	// else Doom's rows of ammo and inventory (one row always, so that nothing jumps with the weapon in hand)
+	double Foot()
+	{
+		Vector2 k = GetHUDScale();
+		if (shown == HUD_StatusBar) return (Screen.GetHeight() - GetTopOfStatusBar()) / k.y;
+		double rows = 1;
+		Ammo a1, a2;
+		[a1, a2] = GetCurrentAmmo();
+		if (a1 && a2 && a2 != a1) rows++;
+		if (CPlayer.mo.InvSel && !Level.NoInventoryBar) rows++;
+		return rows * AMMO_ROW + 4;
+	}
+
+	// Doom's keys in the fullscreen HUD, as DoomStatusBar draws them, but without the game's own (they are Keys with an
+	// icon too, and are drawn larger beside these: Draw)
+	override void DrawFullscreenKeys()
+	{
+		Vector2 at = (-10, 2);
+		int row = 0;
+		double wide = 0;
+		for (let i = CPlayer.mo.Inv; i; i = i.Inv)
+		{
+			if (!(i is "Key") || i is "AjarKey" || !i.Icon.IsValid()) continue;
+			if (row == 3) { at = (at.x - wide - 2, 2); wide = 0; row = 0; }
+			DrawTexture(i.Icon, at, DI_SCREEN_RIGHT_TOP | DI_ITEM_LEFT_TOP);
+			Vector2 size = TexMan.GetScaledSize(i.Icon);
+			at.y += size.y + 2;
+			wide = max(wide, size.x);
+			row++;
+			doomKeysX = at.x;
+		}
+	}
 
 	// the icons of the keys the HUD shows, right to left: room keys 4..1, then the machine's first key (ledger25.zs)
 	// and its second (theatre25.zs)
@@ -4735,35 +4785,29 @@ class AjarStatusBar : BaseStatusBar
 	override void Init()
 	{
 		Super.Init();
-		SetSize(0, 320, 200);
 		big = HUDFont.Create("BIGFONT");
 		small = HUDFont.Create("SMALLFONT");
 	}
 
 	override void Draw(int state, double TicFrac)
 	{
+		shown = state;
+		doomKeysX = 0;
 		Super.Draw(state, TicFrac);
 		BeginHUD();
-		// health bottom left, ammo of the weapon in hand next to it
-		DrawString(big, FormatNumber(CPlayer.health, 3), (12, -24), DI_SCREEN_LEFT_BOTTOM, Font.CR_RED);
-		// armour over it, when there is any: green, or blue for the better kind
-		let arm = BasicArmor(CPlayer.mo.FindInventory("BasicArmor"));
-		if (arm && arm.Amount > 0) DrawString(big, FormatNumber(arm.Amount, 3), (12, -44), DI_SCREEN_LEFT_BOTTOM,
-			arm.SavePercent > 0.4 ? Font.CR_BLUE : Font.CR_GREEN);
-		Ammo a1, a2;
-		[a1, a2] = GetCurrentAmmo();
-		if (a1) DrawString(big, FormatNumber(a1.Amount, 3), (76, -24), DI_SCREEN_LEFT_BOTTOM, Font.CR_GOLD);
-		// room keys held, top right (and MAP25's key from the theatre's lighting booth, drawn as MAP03's key 3)
+		// room keys held, top right (and MAP25's key from the theatre's lighting booth, drawn as MAP03's key 3),
+		// left of Doom's where the fullscreen HUD has those
 		Array<String> icons;
 		KeyIcons(CPlayer.mo).Split(icons, " ", TOK_SKIPEMPTY);
-		int kx = -8;
+		int kx = doomKeysX < 0 ? int(doomKeysX) - 8 : -8;
 		for (int k = 0; k < icons.Size(); k++)
 		{
 			DrawImage(icons[k], (kx, 8), DI_SCREEN_RIGHT_TOP | DI_ITEM_RIGHT_TOP, 1.0, (-1, -1), (2, 2));
 			kx -= 62;
 		}
 		// the time the player stands in, MAP22 to MAP30, left of the carried door's icon (timelabel.zs)
-		AjarTimeLabel.Draw(self, small, CPlayer);
+		double up = Foot();
+		AjarTimeLabel.Draw(self, small, CPlayer, up);
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
 		if (!h) return;
 		// an open Stray door: how long it has left, always
@@ -4792,7 +4836,7 @@ class AjarStatusBar : BaseStatusBar
 		}
 		if (!h.carried) return;
 		// (the clocked door by its sprite: AJDR10 is the time door's, gfx_time.py, which shares its number)
-		DrawImage(h.carried.args[1] == AjarDoor.CLOCKED ? "AJDTA0" : h.carried.args[1] == AjarDoor.TENYEAR ? h.carried.TenYearHand() : AjarHinge.IsHinge(h.carried) ? AjarHinge.Hand(h.carried) : AjarFlip.IsFlip(h.carried) ? AjarFlip.Hand(h.carried) : AjarBlank.IsBlank(h.carried) ? AjarBlank.Back(h.carried) : AjarHatch.IsHatch(h.carried) ? AjarHatch.HAND : AjarTrio.IsTrio(h.carried) ? AjarTrio.Back(h.carried) : String.Format("AJDR%d", h.carried.args[1]), (-8, 28),
+		DrawImage(h.carried.args[1] == AjarDoor.CLOCKED ? "AJDTA0" : h.carried.args[1] == AjarDoor.TENYEAR ? h.carried.TenYearHand() : AjarHinge.IsHinge(h.carried) ? AjarHinge.Hand(h.carried) : AjarFlip.IsFlip(h.carried) ? AjarFlip.Hand(h.carried) : AjarBlank.IsBlank(h.carried) ? AjarBlank.Back(h.carried) : AjarHatch.IsHatch(h.carried) ? AjarHatch.HAND : AjarTrio.IsTrio(h.carried) ? AjarTrio.Back(h.carried) : String.Format("AJDR%d", h.carried.args[1]), (-8, -up),
 			DI_SCREEN_RIGHT_BOTTOM | DI_ITEM_RIGHT_BOTTOM, 1.0, (-1, -1), (1.5, 1.5));
 	}
 }

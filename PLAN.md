@@ -955,8 +955,8 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   platform AFTER, a blue lamp by the gatehouse's passage mouth leading to the ledges. **MAP27 still owes** (none of
   it started): Vadim's ear and hand on what no test judges (how loud the roar, the blows and the volley are; how hard
   the knight, the six and the leaf's company are together with what he carries on the eve; he has not played the
-  secret way of this version); a stand-in for the mastermind at skills 1 and 2 (his to ask); the HUD that shows no
-  keys (a task of its own, offered, not started). MAP23's keepers' room is MAP23's item (the session
+  secret way of this version); a stand-in for the mastermind at skills 1 and 2 (his to ask); ~~the HUD that shows no
+  keys (a task of its own, offered, not started)~~ (built 2026-12-22, task `doom-statusbar`: Doom's own bar). MAP23's keepers' room is MAP23's item (the session
   keepers-story). **What follows is the history of how it came to this.** Vadim played the rough loop and it did not read
   ("it doesn't quite read as that gate was the source for doom world frankly"). His own shape, "Doom's part follows
   its door", is agreed and proved in the model (OUTANY, ok=1, the way out 8 door moves). He played its first rough
@@ -71567,3 +71567,26 @@ equal (0 lines, 0 things, at both times); tools/portalcheck.py --shown: main's e
 
 **Rough.** The volley's sounds were chosen by name and not listened to. The tests' player does not fight. In the still house
 the octagon is dim: the card and the benches are hard to make out there.
+
+## Doom's own status bar (built 2026-12-22, task `doom-statusbar`)
+
+Vadim took the blue card in MAP27 and did not see that he had it ("game doesn't show me what keys I have"); his word:
+"Let's just do doom's own bar". The game's own numbers were there since the first commit (2026-11-14, when Ajar was still
+planned standalone, without Doom's pictures; armour added later); no reason against Doom's bar is written anywhere.
+`AjarStatusBar` (ajar.zs) derives from GZDoom's `DoomStatusBar`, which draws all of its own: the strip at `screenblocks`
+10 and under the automap, the fullscreen HUD at 11, nothing at 12. With it, at every size:
+- *The game's keys*: top right as before. They are Keys with icons, so Doom's fullscreen HUD would draw them a second
+  time: `DrawFullscreenKeys` leaves them out, and where it shows Doom's keys the game's stand left of those.
+- *The carried door and the time label*: bottom right, `Foot()` over the screen's foot: on the strip's top edge, else over
+  Doom's rows of ammo and inventory (24 with one row; the same at 12). The door is whole now (28 of it was cut off).
+- *The Stray's timer, NAILED, the lever*: top middle as before.
+- *Captions near the foot* (THE END in loop.zs and finale.zs, the reel in time.zs, the demo's in fightdemo.zs) stand
+  higher by `AjarStatusBar.StripHeight` while the strip shows. `AjarDark` and the closing pictures cover the strip.
+
+**Checked.** Shots on GLES at 640x480, 1280x720 and 1920x1080, `screenblocks` 10, 11, 12 (MAP01, 05, 25, 27, the title, the
+automap, the dark, the demo, THE END); keys, door and Stray were given by a scratch script, not won in play. MAP27 MODE 1: 69,
+MODE 2: 75; MAP25 MODE 1: 131, MODE 9: 91, MODE 10: 91; none failed, MAP25's as main's package gives them.
+**Rough.** In Doom's fullscreen HUD the cards are Doom's own size: a few pixels in the top right corner, easy to miss; on
+the strip they are plain. The strip stays under the end's scene seen from the capsule (the numbers did too). The reel's
+caption was not looked at. tools/board27gate_page.py cuts the carried door's icon out of a shot's corner (124 x 152)
+and would now cut it short; that board is done with.
