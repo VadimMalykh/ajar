@@ -251,7 +251,7 @@ things(CANDELABRA, (196, 24), (316, 24))
 things(CANDLE, (68, 428))
 things(LAMP, (488, 424))
 things(TECHLAMP, (24, 552), (488, 552))                                   # the balcony
-# the old bones of a baron: MAP22's key-keeper of the hotel, killed there THEN, where it stood: on the gallery, where it
+# the old bones of a baron: MAP22's of the hotel (key 1's keeper until 2026-12-22), killed there THEN, where it stood: on the gallery, where it
 # comes out at the turn (MAP22's (HX + 336, 512), and MAP22's hotel THEN is this lobby moved by HX; the lobby on its
 # side, PLAN.md "MAP22: the lobby on its side, as built"; until then (360, 300) on the lobby's floor; not at 384: MAP30's
 # chaingunner stands at (400, 512) on its gallery, places30.py). A prop (town.zs,

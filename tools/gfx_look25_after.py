@@ -349,7 +349,7 @@ def paste_top(im, p):
     return im
 
 
-def notice_card(label, h, lamp):
+def notice_card(label, h, lamp, card=(222, 218, 200)):
     """The fire door's card (gfx_opendoor.notice: FIRE DOOR / KEEP SHUT, the place's name over it), alone: rows
     look25_after.notice_crop of the texture, the wall round it transparent. (Its release button is not drawn AFTER:
     there is none to push.)"""
@@ -358,7 +358,7 @@ def notice_card(label, h, lamp):
     y1, y2, by = LA.notice_rows(label, h, lamp)
     w = 64
     im = blank(w, r1 - r0)
-    red, ink, card = (186, 40, 32), (40, 52, 96), (222, 218, 200)
+    red, ink = (186, 40, 32), (40, 52, 96)
     lines = ([(label, ink), ("-", red)] if label else []) + [("FIRE DOOR", red), ("KEEP SHUT", red)]
     x1, x2 = 3, 61
     Y1, Y2 = y1 - r0, y2 - r0

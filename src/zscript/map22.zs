@@ -14,7 +14,7 @@
 // The turn: the first time the clocked door hangs in a twinned frame (AjarThenHandler.joinedAt, then.zs). Once:
 // the line on the screen; the music THEN from the quiet piece to the fight's; the square's company NOW (tid
 // SQUARE_TID) woken and set on the player. What it brings THEN comes by ambush (cause 64, ajar.zs), each when the
-// player is next there; three of those carry keys 1, 2 and 4 (AjarKeyBearer). Taking the clocked door down undoes nothing.
+// player is next there; two of those carry keys 2 and 4 (AjarKeyBearer). Taking the clocked door down undoes nothing.
 class AjarDayReturn : EventHandler
 {
 	const SQUARE_TID = 2201;
@@ -98,17 +98,12 @@ class AjarDayReturn : EventHandler
 
 // A room key carried by a monster (an ambusher of the turn with args[4]: AjarHandler.AmbushTick): it shows over
 // the bearer's head, the game's own key, and when the bearer dies (or is gone by any way) the key is the player's
-// at once, wherever the body falls: no key can drop out of reach. Key 1 (the hotel's baron, who comes out on the
-// gallery over the lobby: PLAN.md, "MAP22: the lobby on its side, as built") is not given: it drops where he died (the
-// last place he stood alive, on the gallery: lines that block monsters keep him there), an ordinary pick-up with no
-// toss, to be fetched through the lobby's frames.
+// at once, wherever the body falls: no key can drop out of reach. (Key 1 lies in room 106 since 2026-12-22: PLAN.md, "MAP22:
+// key 1 in room 106, the lobby's frame a secret under a hatch".)
 class AjarKeyBearer : Actor
 {
 	Actor bearer;
 	int key;
-	Vector3 lastAlive;             // where the bearer last stood alive (key 1 drops there)
-	bool seenAlive;
-	static bool Drops(int key) { return key == 1; }
 	Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION +FORCEXYBILLBOARD }
 	States
 	{
@@ -132,14 +127,9 @@ class AjarKeyBearer : Actor
 		if (!k) return null;
 		k.bearer = m;
 		k.key = key;
-		k.lastAlive = m.pos;                // (killed before the key's first tic: where he stood, not where the blow threw him)
-		k.seenAlive = true;
 		if (key == 2) k.SetStateLabel("Key2");
 		else if (key == 3) k.SetStateLabel("Key3");
 		else if (key == 4) k.SetStateLabel("Key4");
-		// (MAP22's lobby on its side: the key over his head has a twin in T while he is in U; it has no block to be found by)
-		let lh = AjarSideLobbyHandler.Get();
-		if (lh) lh.carried.Push(k);
 		return k;
 	}
 
@@ -148,23 +138,10 @@ class AjarKeyBearer : Actor
 		Super.Tick();
 		if (bearer && bearer.health > 0)
 		{
-			lastAlive = bearer.pos;
-			seenAlive = true;
 			SetOrigin(bearer.pos + (0, 0, bearer.height + 10), true);
 			return;
 		}
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
-		if (Drops(key))
-		{
-			Vector3 at = seenAlive ? lastAlive : bearer ? bearer.pos : pos - (0, 0, 66);
-			let k = Inventory(Actor.Spawn(String.Format("AjarKey%d", key), at));
-			if (k) { k.vel = (0, 0, 0); k.ClearInterpolation(); }
-			if (h) h.Say(String.Format("It carried key %d.\nThe key lies up on the gallery.", key));
-			if (CVar.GetCVar("ajar_autotest").GetInt())
-				Console.Printf("AJARTEST info key %d dropped at t=%d at (%.1f,%.1f,%.1f)", key, level.maptime, at.x, at.y, at.z);
-			Destroy();
-			return;
-		}
 		let mo = players[consoleplayer].mo;
 		if (mo)
 		{
@@ -174,6 +151,28 @@ class AjarKeyBearer : Actor
 		if (h) h.Say(String.Format("It carried key %d.", key));
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info key %d given at t=%d", key, level.maptime);
 		Destroy();
+	}
+}
+
+// The reception desk of the hotel THEN (tools/side22.py, slip: the desk's edge used by hand from the lobby's floor): what
+// hook 1 of the key rack shows (gfx_hatch22.py, AJ2Y1N).
+class AjarHookSlip : Actor
+{
+	int said;                      // (the tests)
+	Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY +INVISIBLE +NOTONAUTOMAP }
+	States
+	{
+	Spawn:
+		TNT1 A -1;
+		Stop;
+	}
+	override void Activate(Actor activator)
+	{
+		// (from the gallery over it a USE reaches the desk's edge too: 2D)
+		if (!activator || !activator.player || activator.pos.z > 40) return;
+		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (h) h.Say("Hook 1 is empty.\nThe slip on it says 106.");
+		said++;
 	}
 }
 
@@ -415,8 +414,6 @@ class DayReturnTest : EventHandler
 	void Use(Actor mo, double ang) { mo.angle = ang; mo.pitch = 0; PressUse(mo); Next(); }
 	void Wait(int n) { First(); if (Age() >= n) Next(); }
 	// Wait until key's bearer has come (at most n tics), then kill it, as the player would
-	Vector3 bearerAt, bearerDied, killedFrom;
-	double bearerAngle;
 	void KillBearer(Actor mo, int key, int n)
 	{
 		First();
@@ -424,28 +421,26 @@ class DayReturnTest : EventHandler
 		if (b && b.bearer)
 		{
 			Info(String.Format("key %d's bearer: a %s at (%.0f,%.0f,%.0f) after %d tics", key, b.bearer.GetClassName(), b.bearer.pos.x, b.bearer.pos.y, b.bearer.pos.z, Age()));
-			bearerAt = b.bearer.pos;            // (he has not moved: NOTARGET, the tests' own)
-			bearerAngle = b.bearer.angle;
-			bearerDied = b.bearer.pos;
-			killedFrom = mo.pos;
 			b.bearer.DamageMobj(mo, mo, b.bearer.health + 1000, 'None');
 			Next();
 			return;
 		}
 		if (Age() > n) { Check(String.Format("bearerOfKey%dCame", key), false, Where(mo)); Next(); }
 	}
-	// --- the lobby on its side (tools/side22.py lobby: MAP02's lobby moved by (HX, OFF); T x as U's + LOBBY_TDX, U's floor
-	// its wall at y LOBBY_TOY; the ledge z 106.67 over y LOBBY_TOY..+134.4, T's floor z 0 beyond it)
-	const LOBBY_TDX = 3200;
-	const LOBBY_TOY = 16500;
-	bool InGallery(Vector2 p) { return p.x > HX && p.x < HX + 512 && p.y > OFF + 448 && p.y < OFF + 576; }
-	bool OnLedge(Actor mo) { return mo.pos.x > HX + LOBBY_TDX && mo.pos.x < HX + LOBBY_TDX + 512 && mo.pos.y > LOBBY_TOY && mo.pos.y < LOBBY_TOY + 134.4 && abs(mo.pos.z - 106.6667) < 0.01; }
-	Inventory KeyLying(int key)
+	// --- room 106 on its side (tools/side22.py: MAP02's room moved by (HX, OFF); T106: U's floor its wall at y T106Y, he comes
+	// out of it southward)
+	const T106Y = 16256;
+	Vector2 shelfAt;
+	bool InT106(Vector3 p) { return p.x > -8000 && p.x < -7200 && p.y > T106Y - 180 && p.y < T106Y + 80; }
+	// walked back into the standing frame until the way back's span is over
+	int backsWas;
+	void BackOut(Actor mo, double ang)
 	{
-		let it = ThinkerIterator.Create(String.Format("AjarKey%d", key));
-		Inventory k;
-		while (k = Inventory(it.Next())) if (!k.Owner && (k.pos.x < HX + 1000 && k.pos.y < OFF + 1000)) return k;   // (the one in U, not its pair in T)
-		return null;
+		let sd = AjarSide.Get();
+		if (First()) { pushAngle = ang; pushing = true; walking = false; backsWas = sd.frameBacks; }
+		if (pushing && sd.frameBacks == backsWas + 1) { pushing = false; Keys(); }
+		if (!pushing && sd.spanLeft == 0) { Next(); return; }
+		if (Age() > 300) { Check("backOutOfTheFrame", false, Where(mo)); pushing = false; Keys(); Next(); }
 	}
 	// walked (pushAngle) into a lying frame until its move is made (AjarSide.frameIns), then at rest where it puts him (on
 	// the ledge after A, on the gallery after B); `slide`: at rest on the floor, his speed what it is (B's move keeps his fall)
@@ -810,44 +805,41 @@ class DayReturnTest : EventHandler
 		if (S()) Go(mo, 64, -24);
 		if (S()) Use(mo, 90);
 		if (S()) { Check("clockedBackIn104", h.carried == blue && F(104).door && F(124).door && (F(104).door == clocked || F(124).door == clocked), h.said); Next(); }
-		// BLUE through the clocked door, THEN; line 1: the hotel, key 1's baron
+		// BLUE through the clocked door, THEN; line 1: the hotel, key 1
 		if (S()) Through(mo, 90);
 		if (S()) { Check("blueCarriedToThen", InThen(mo) && h.carried == blue, Where(mo)); Next(); }
 		if (S()) Go(mo, -320, OFF - 24);
 		if (S()) Through(mo, 90);
 		if (S()) { Check("line1ToHotel", InThen(mo) && mo.pos.x < HX + 600 && mo.pos.x > HX - 2000, Where(mo)); Next(); }
-		// key 1's baron stands on the gallery over the lobby (the lobby on its side: tools/side22.py lobby); killed from
-		// the lobby's floor, his key drops where he died; it is fetched through the lobby's frames: into A lying in the
-		// floor, at rest on the ledge in the turned lobby T, along it to the gap in the rail, off it onto T's floor, into B
-		// lying there, out of B standing in the gallery's back wall, the key taken on the gallery, down by the gap
-		if (S()) KillBearer(mo, 1, 350);
-		if (S()) Wait(5);
-		if (S())
-		{
-			Check("key1BaronOnTheGallery", abs(bearerAt.z - 112) < 0.01 && InGallery(bearerAt.xy) && abs(Actor.DeltaAngle(bearerAngle, 270)) < 0.01,
-				String.Format("he came at (%.1f,%.1f,%.1f) facing %.0f", bearerAt.x, bearerAt.y, bearerAt.z, bearerAngle));
-			Check("key1KilledFromTheLobbysFloor", abs(killedFrom.z) < 0.01 && killedFrom.x > HX && killedFrom.x < HX + 512 && killedFrom.y > OFF && killedFrom.y < OFF + 448,
-				String.Format("he shot from (%.1f,%.1f,%.1f)", killedFrom.x, killedFrom.y, killedFrom.z));
-			let k = KeyLying(1);
-			Check("key1NotGivenButDropped", !h.Has(mo, 1) && Said("It carried key 1.") && Said("gallery") && k, h.said);
-			Check("key1LiesOnTheGallery", k && abs(k.pos.z - 112) < 0.01 && InGallery(k.pos.xy) && k.vel.Length() < 0.001
-				&& (k.pos.xy - bearerDied.xy).Length() < 0.01, k ? String.Format("the key at (%.1f,%.1f,%.1f), he died at (%.1f,%.1f)", k.pos.x, k.pos.y, k.pos.z, bearerDied.x, bearerDied.y) : "no key lying");
-			Next();
-		}
-		if (S()) Go(mo, HX + 384, OFF + 230);                  // A's south end (A: x 352..416, y 266.4..420)
-		if (S()) IntoFrame(mo, 90, false);
-		if (S()) { Check("key1RunAtRestOnTheLedge", OnLedge(mo) && h.carried == blue, Where(mo)); Next(); }
-		if (S()) Go(mo, HX + LOBBY_TDX + 256, LOBBY_TOY + 80);   // along the ledge to the gap in the rail lying flat
-		if (S()) Go(mo, HX + LOBBY_TDX + 256, LOBBY_TOY + 300);  // off the ledge, down onto T's floor
-		if (S()) { Check("key1RunOnTFloor", abs(mo.pos.z) < 0.01 && mo.pos.y > LOBBY_TOY + 134 && mo.health > 0, Where(mo)); Next(); }
-		if (S()) Go(mo, HX + LOBBY_TDX + 128, LOBBY_TOY + 340);  // beyond B's far end (B: x 96..160, y TOY + 134.4..288)
+		// key 1 lies in room 106 (tools/side22.py): the slip on the rack read at the desk; west along the hall to its door
+		// (the last on the south side: its mouth HX - 1152..-1088, y 160), in by its door, into the frame lying in its
+		// floor (HX - 1144..-1080, y -84..69.6), the key taken in the turned room T106 (its shelf's twin), back by the
+		// same frame, out, BLUE carried all the way
+		if (S()) { h.said = ""; Go(mo, HX + 128, OFF + 386); }
+		if (S()) Use(mo, 90);
+		if (S()) { Check("hook1SaysRoom106", Said("Hook 1 is empty.") && Said("106"), h.said); Next(); }
+		if (S()) Go(mo, HX + 128, OFF + 300);
+		if (S()) Go(mo, HX + 40, OFF + 224);
+		if (S()) Go(mo, HX - 1120, OFF + 224);
+		if (S()) Go(mo, HX - 1120, OFF + 190);
+		if (S()) Use(mo, 270);
+		if (S()) Wait(40);
+		if (S()) { Check("room106Opens", DoorOpen(HX - 1120, OFF + 152), Shut(HX - 1120, OFF + 152)); Next(); }
+		if (S()) Go(mo, HX - 1120, OFF + 108);
+		if (S()) { let sd = AjarSide.Get(); Check("key1InTheNicheOf106", sd.shelfU && sd.shelfT && sd.shelfU is "AjarKey1" && !h.Has(mo, 1), Where(mo)); Next(); }
 		if (S()) IntoFrame(mo, 270, true);
-		if (S()) { Check("key1RunOutOnTheGallery", abs(mo.pos.z - 112) < 0.01 && InGallery(mo.pos.xy) && h.carried == blue && !h.Has(mo, 1), Where(mo)); Next(); }
-		if (S()) { let k = KeyLying(1); Go(mo, k ? k.pos.x : HX + 336, k ? k.pos.y : OFF + 512); }
-		if (S()) { Check("key1TakenOnTheGallery", h.Has(mo, 1) && !KeyLying(1) && abs(mo.pos.z - 112) < 0.01, Where(mo)); Next(); }
-		if (S()) Go(mo, HX + 256, OFF + 490);
-		if (S()) Go(mo, HX + 256, OFF + 300);                  // down by the gap
-		if (S()) { Check("key1RunDownTheGap", abs(mo.pos.z) < 0.01 && mo.pos.y < OFF + 448 && h.Has(mo, 1) && h.carried == blue, Where(mo)); Next(); }
+		if (S()) { Check("key1RunIn106OnItsSide", InT106(mo.pos) && h.carried == blue && mo.health == 100, Where(mo)); Next(); }
+		if (S()) { let sd = AjarSide.Get(); if (sd.shelfT) shelfAt = sd.shelfT.pos.xy; Go(mo, shelfAt.x - 70, shelfAt.y); }      // (clear of the lamp out of the wall)
+		if (S()) Go(mo, shelfAt.x, shelfAt.y);
+		if (S()) { let sd = AjarSide.Get(); Check("key1TakenIn106OnItsSide", h.Has(mo, 1) && !sd.shelfU && !sd.shelfT && h.carried == blue, Where(mo)); Next(); }
+		if (S()) Go(mo, HX - 1112, T106Y - 90);
+		if (S()) BackOut(mo, 90);
+		if (S()) { Check("key1RunBackIn106", abs(mo.pos.z) < 0.01 && mo.pos.x > HX - 1248 && mo.pos.x < HX - 992 && mo.pos.y > OFF - 112 && mo.pos.y < OFF + 144 && h.carried == blue, Where(mo)); Next(); }
+		if (S()) Go(mo, HX - 1120, OFF + 120);
+		if (S()) Go(mo, HX - 1120, OFF + 224);
+		if (S()) { Check("key1RunOutOf106", h.Has(mo, 1) && h.carried == blue && mo.pos.y > OFF + 160, Where(mo)); Next(); }
+		if (S()) Go(mo, HX + 100, OFF + 224);
+		if (S()) Go(mo, HX + 256, OFF + 200);
 		if (S()) Put(mo, HX + 256, OFF + 60, 270);
 		if (S()) Through(mo, 270);
 		if (S()) { Check("backFromHotel", InThen(mo) && abs(mo.pos.x + 320) < 40 && mo.pos.y < OFF, Where(mo)); Next(); }

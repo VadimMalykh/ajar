@@ -48,9 +48,10 @@ class AjarSideTurn : Actor
 	                                                // frame in U's measure, the standing frame's sill in T
 	double user_dpx, user_dpy;                      // the pit (what the hole's floor portal shows) lies moved by this
 	double user_shelfx, user_shelfy, user_shelfz;   // S6: the thing on the niche's sill in U (none: shelfz 0)
-	int user_shelfkind;                             // the niche's thing: 0 the lab's stimpack, 1 a soulsphere (MAP22), 2 a
+	int user_shelfkind;                             // the niche's thing: 0 the lab's stimpack, 1 a soulsphere (MAP22 until
+	                                                // 2026-12-22), 4 key 1 (MAP22's room 106 since), 2 a
 	                                                // green armour, 3 a megasphere (MAP26)
-	double user_shelftx, user_shelfty, user_shelftz;// kinds 1 to 3: the thing's middle in T (drawn there, lying in the tray)
+	double user_shelftx, user_shelfty, user_shelftz;// kinds 1 to 4: the thing's middle in T (drawn there, lying in the tray)
 	double user_shelffz;                            // ... and T's floor beside the tray
 	int user_yaw;                                   // S7: 180, the local frame is the map's turned half about the vertical
 	                                                // (90: a quarter, U only; below)
@@ -239,11 +240,26 @@ class AjarSideShelfMegaPit : AjarSideShelfArmorPit
 // lies flat, its foot toward the room: across the way he looks right after the move back (up, his head to the west)
 class AjarSideShelfMegaBack : AjarSideShelfMegaPit {}
 
-// The hatch over MAP26's lying frame (tools/entry26.py): shut, a solid 3D floor in the hole, flush with the hall's floor.
+// MAP22's room 106 (tools/side22.py): the niche's thing is key 1 itself (AjarKey1, in U and in T: PlaceShelf kind 4); its
+// pictures in the pit and behind T's standing frame, as the megasphere's
+class AjarSideShelfKeyPit : AjarSideShelfArmorPit
+{
+	States
+	{
+	Spawn:
+		AJK1 A -1;
+		Stop;
+	}
+}
+
+// The hatch over MAP26's lying frame (tools/entry26.py) and over the one in MAP22's lobby (tools/side22.py, hatch): shut, a
+// solid 3D floor in the hole, flush with the hall's floor.
 // USE at its edge from outside (the lines' Thing_Activate) opens it, once and for good: the 3D floor's control sector is
-// moved away under everything, the leaf lies folded beside the hole (a sector raised, its floor the leaf's underside).
+// moved away under everything, the leaf lies folded beside the hole (a sector raised, its floor the leaf's underside: the
+// flat and panning of the control sector's own floor).
 // Rough: no motion, a sound. Not while somebody alive stands on it; what lies on it is swept off its west end. The frame
-// is a counted secret, given when he first stands in T.
+// is a counted secret, given when he first stands in T: the T of the frame it lies over (`turn`; its footprint is the turn's
+// own in MAP26, in MAP22's lobby, whose map has three frames, the lobby's: AjarSideLobby).
 class AjarSideHatch : Actor
 {
 	double user_x1, user_y1, user_x2, user_y2;      // the hole
@@ -251,6 +267,7 @@ class AjarSideHatch : Actor
 	bool open, found;
 	int refusals;
 	AjarSideTurn turn;
+	AjarSideLobby lobby;                            // (none: the turn has T's footprint itself)
 	Default
 	{
 		Radius 1;
@@ -268,13 +285,18 @@ class AjarSideHatch : Actor
 		Super.PostBeginPlay();
 		level.total_secrets++;
 		let it = ThinkerIterator.Create("AjarSideTurn");
-		turn = AjarSideTurn(it.Next());
+		AjarSideTurn t;
+		while (t = AjarSideTurn(it.Next())) if (t.HasFrame() && t.InFrameU(t.L2(((user_x1 + user_x2) / 2, (user_y1 + user_y2) / 2)))) turn = t;
+		if (!turn || turn.user_ty2 > turn.user_oy) return;
+		it = ThinkerIterator.Create("AjarSideLobby");
+		lobby = AjarSideLobby(it.Next());
 	}
+	bool InT(Vector3 p) { return lobby ? lobby.InT(p) : turn && turn.InT(p); }
 	override void Tick()
 	{
 		if (found || !turn) return;
 		let mo = players[consoleplayer].mo;
-		if (!mo || mo.health <= 0 || !turn.InT(mo.pos) || mo.pos.z > mo.floorz + 0.01) return;
+		if (!mo || mo.health <= 0 || !InT(mo.pos) || mo.pos.z > mo.floorz + 0.01) return;
 		found = true;
 		level.GiveSecret(mo);
 	}
@@ -303,7 +325,9 @@ class AjarSideHatch : Actor
 		s.MoveCeiling(4000, s.ceilingplane.PointToDist(s.centerspot, -1000), -1, -1, false);
 		Sector lf = level.sectors[level.CreateSectorTagIterator(user_leaftag).Next()];
 		double z = lf.floorplane.ZatPoint(lf.centerspot) + user_leafh;
-		lf.SetTexture(Sector.floor, TexMan.CheckForTexture("FLAT23", TexMan.Type_Any));
+		lf.SetTexture(Sector.floor, s.GetTexture(Sector.floor));
+		lf.SetXOffset(Sector.floor, s.GetXOffset(Sector.floor));
+		lf.SetYOffset(Sector.floor, s.GetYOffset(Sector.floor));
 		lf.MoveFloor(64, lf.floorplane.PointToDist(lf.centerspot, z), -1, 1, false, true);
 		for (int i = 0; i < lying.Size(); i++)
 		{
@@ -320,6 +344,7 @@ class AjarSide : EventHandler
 	const ROLL_SIGN = 1.0;          // GZDoom's roll against the turned view's (measured in the side lab)
 	const SPAN_TICS = 14;           // S6: the move back's span
 	const SPAN_FACE = 270.0;        // ... he ends facing this (south: the room's door)
+	const SHELF_R = 2;              // the radius of the niche's key in U (side22.py: 22 in, touched under 18)
 	const SPAN_RIM = 16.0;          // ... his middle this far south of the hole's south edge
 	bool hold;                      // the tests pose the player in U or T without being moved
 	int frameIns, frameInTic, frameBacks, frameBackTic;
@@ -339,7 +364,7 @@ class AjarSide : EventHandler
 	                                // AjarSideShelfArmor / ...T)
 	Inventory shelfT;
 	Actor shelfPit;                 // (kind 2: the same in the pit, a picture)
-	Actor shelfBack;                // (kind 3: the same behind T's standing frame, a picture)
+	Actor shelfBack;                // (kinds 3, 4: the same behind T's standing frame, a picture)
 	AjarSideTurn spanT;             // the span's box (S7: its local frame)
 
 	bool OnMap()
@@ -561,7 +586,8 @@ class AjarSide : EventHandler
 	}
 
 	// The thing in the niche over the bed's head, in U and turned in T (S6): the lab's stimpack, or (user_shelfkind 1,
-	// MAP22) a soulsphere, or (2) a green armour, or (3, MAP26) a megasphere. The tests may place it again.
+	// until 2026-12-22 MAP22's) a soulsphere, or (2) a green armour, or (3, MAP26) a megasphere, or (4, MAP22) key 1: the
+	// real AjarKey1 in both, made small. The tests may place it again.
 	void PlaceShelf(AjarSideTurn t)
 	{
 		if (shelfU) shelfU.Destroy();
@@ -569,11 +595,12 @@ class AjarSide : EventHandler
 		if (shelfPit) shelfPit.Destroy();
 		if (shelfBack) shelfBack.Destroy();
 		Vector3 u = (t.user_shelfx, t.user_shelfy, t.user_shelfz);
-		if (t.user_shelfkind >= 1 && t.user_shelfkind <= 3)
+		if (t.user_shelfkind >= 1 && t.user_shelfkind <= 4)
 		{
 			class<Inventory> cu = "AjarSideShelfSoul", ct = "AjarSideShelfSoulT";
 			if (t.user_shelfkind == 2) { cu = "AjarSideShelfArmor"; ct = "AjarSideShelfArmorT"; }
 			if (t.user_shelfkind == 3) { cu = "AjarSideShelfMega"; ct = "AjarSideShelfMegaT"; }
+			if (t.user_shelfkind == 4) { cu = "AjarKey1"; ct = "AjarKey1"; }
 			shelfU = Inventory(Actor.Spawn(cu, t.LI(u)));
 			// in T: lying in the niche's tray, drawn rolled with its middle where the turned sphere's is (user_shelft*;
 			// WorldOffset moves the picture, not the thing). The thing itself hangs in the tray with its top 4 over T's
@@ -582,6 +609,13 @@ class AjarSide : EventHandler
 			double fz = t.user_shelffz + 4 - GetDefaultByType(ct).Height;
 			shelfT = Inventory(Actor.Spawn(ct, (m.xy, fz)));
 			shelfT.roll = 90;
+			if (t.user_shelfkind == 4)
+			{
+				shelfU.A_SetSize(SHELF_R, -1);          // (out of his reach by the niche's depth, as the soulsphere was)
+				shelfT.A_SetSize(8, -1);
+				shelfU.bNoGravity = shelfT.bNoGravity = true;
+				shelfT.bRollSprite = shelfT.bRollCenter = true;
+			}
 			TextureID tex = shelfT.CurState.GetSpriteTexture(0);
 			double mid = 0;
 			if (tex.IsValid())
@@ -596,12 +630,15 @@ class AjarSide : EventHandler
 			{
 				class<Actor> cp = "AjarSideShelfArmorPit";
 				if (t.user_shelfkind == 3) cp = "AjarSideShelfMegaPit";
+				if (t.user_shelfkind == 4) cp = "AjarSideShelfKeyPit";
 				shelfPit = Actor.Spawn(cp, t.LI(t.Pit((u.x + mid, t.user_y0 - t.user_shelftz * t.K(), (t.user_shelfty - t.user_oy) / t.K()))));
 				shelfPit.angle = t.LAI(180);
-				if (t.user_shelfkind == 3)
+				if (t.user_shelfkind >= 3)
 				{
+					class<Actor> cb = "AjarSideShelfMegaBack";
+					if (t.user_shelfkind == 4) cb = "AjarSideShelfKeyPit";
 					Vector3 b = t.TL(t.FrameT((u.x, u.y, u.z + mid)));
-					shelfBack = Actor.Spawn("AjarSideShelfMegaBack", (b.x, b.y + mid, b.z));
+					shelfBack = Actor.Spawn(cb, (b.x, b.y + mid, b.z));
 					shelfBack.angle = 270;
 				}
 			}
@@ -617,6 +654,8 @@ class AjarSide : EventHandler
 	void SyncShelf()
 	{
 		bool gu = !shelfU || shelfU.Owner != null, gt = !shelfT || shelfT.Owner != null;
+		if (shelfU && gu) shelfU = null;                // (a key is the player's own thing from then on)
+		if (shelfT && gt) shelfT = null;
 		if (shelfPit && (gu || gt)) shelfPit.Destroy();
 		if (shelfBack && (gu || gt)) shelfBack.Destroy();
 		if (gu == gt) return;

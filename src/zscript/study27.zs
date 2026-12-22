@@ -165,7 +165,7 @@ class AjarStudy27Switch : AjarStudy27PartWall   // the switch's face (SW1COMP): 
 
 class AjarStudy27Log : AjarStudy27PartFlat     // the log page lying on the desk: USE shows its entries in turn
 {
-	int reads;                     // USEs so far (the entry shown is reads % 4)
+	int reads;                     // USEs so far (the entry shown is reads % 6)
 
 	Default
 	{
@@ -176,13 +176,17 @@ class AjarStudy27Log : AjarStudy27PartFlat     // the log page lying on the desk
 	}
 	// the log's entries; broken into lines for the screen only. The fourth since 2026-12-08 (The Chasm shares our clock,
 	// map27.zs; it said "It has no date of ours."): a first wording, Vadim's to change.
+	// The fifth since 2026-12-22 (the fire door 166 burst by the leaf hung outside the wing: map27.zs); the sixth
+	// too (the gate, which the row begun by the fifth's leaf makes: PLAN.md, the full version, part 2, point 3).
 	clearscope static string Entry(int k)
 	{
 		static const string entries[] = {
 			"Door 5. Test 1. Two clocks set together.\nOne carried through and kept there an hour.\nBrought back, they agree.",
 			"Test 2. The ten-year door moves the clock\nten years. This door does not move it at all.",
 			"Test 3. Four hundred yards of line paid out\nthrough it. The line is not in the house,\nnor under it.",
-			"So: not another year. Another place.\nThe same day there as here."
+			"So: not another year. Another place.\nThe same day there as here.",
+			"What comes through keeps to the rooms\nround its door. The fire door has held.\nNo door found on the site leaves this wing.",
+			"The three doors are one gate. The row in the\ntrials hall was built for it. All three hung:\nnot tried. Not to be tried."
 		};
 		return entries[k % entries.Size()];
 	}

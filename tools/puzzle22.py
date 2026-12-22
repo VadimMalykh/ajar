@@ -4,6 +4,7 @@ arch-vile; the way out is gated"), checked before the map is built.
 
     python3 tools/puzzle22.py              PUZZLE22: solution, states, stuck, lost
     python3 tools/puzzle22.py all          that, and every variant
+    python3 tools/puzzle22.py keys         that, and it without each room key
 
 MAP10's square forty years earlier, by day, the bus new; and the same square
 now, at night, the old bus. Regions THEN end in T, NOW in N. The goal is
@@ -86,18 +87,24 @@ a walk.
 
 Room 106 of the hotel then (2026-12-21; PLAN.md, "MAP22: the room on its side,
 as built"): room106T, off hotelT by an ordinary door both ways, its lying
-frame a way into the room on its side and back by the same frame (both in
-room106T: no door action, no frame a door goes into, no key). With it: 10 door
-actions, 1269329 states (56942 more: the states with the player in the room),
-0 stuck, nothing lost, the same solution.
+frame a way into the room on its side and back by the same frame (no door
+action, no frame a door goes into).
 
 The lobby on its side (2026-12-21; PLAN.md, "MAP22: the lobby on its side, as
-built"): galleryT, the gallery over the hotel's lobby then, reached from
-hotelT one way only, through the lobby's frames (A lying in its floor, the
-turned lobby, B standing in the gallery's back wall: one move, no frame a door
-goes into on the way), before the turn too; left by the gap in its rail. Key 1
-lies there after "t" (galleryK: the spot where its baron, who comes out on
-the gallery, is killed); hotelK is gone.
+built"): the gallery over the hotel's lobby then, reached from hotelT one way
+only, through the lobby's frames, before the turn too; left by the gap in its
+rail.
+
+The two frames' roles since 2026-12-22 (PLAN.md, "MAP22: key 1 in room 106, the
+lobby's frame a secret under a hatch"): key 1 lies in 106 on its side
+(side106T: upright it is out of reach), from the start, before the turn "t" as
+after it, so that 106's frame is on the only way. The lobby's is optional:
+lobbyT (the lobby on its side, by frame A under its hatch: the level's fourth
+secret) and galleryT (by B, one way: the prize). Both are regions, so "can be
+lost for good: nothing" says that the secret can be had from every state from
+which the goal still can. With it: 10 door actions, 1,387,344 states, 0 stuck,
+nothing lost for good. No key can be done without (`python3 tools/puzzle22.py
+keys`: each of the four taken out, no solution).
 """
 import copy
 import sys
@@ -125,7 +132,9 @@ PUZZLE22 = dict(
     home_door=BLUE,
     walk=[
         ("sqT", "hotelT"), ("hotelT", "sqT"),                   # line 1
-        ("hotelT", "room106T"), ("room106T", "hotelT"),         # room 106 then: its door, and the room on its side
+        ("hotelT", "room106T"), ("room106T", "hotelT"),         # room 106 then: its door ...
+        ("room106T", "side106T"), ("side106T", "room106T"),     # ... and the room on its side, by the lying frame both ways:
+                                                                # key 1 lies there (upright it is out of reach)
         ("sqT", "stationT"), ("stationT", "sqT"),               # line 5
         ("theatreT", "pitT"), ("pitT", "stop2T"), ("stop2T", "pitT"),   # the stage door: a drop; door 2 of the 20
         ("theatreN", "pitN"), ("pitN", "stop2N"), ("stop2N", "pitN"),
@@ -138,18 +147,18 @@ PUZZLE22 = dict(
         ("depotT", "sqT"), ("depotN", "sqN"),                   # the wicket: a step down, never in
         ("lineT", "lineE", "g"), ("lineE", "lineT", "g"),       # the gate: bolted on its east side
         ("sqT", "lineT", "34"), ("lineT", "sqT", "34"),         # the shelter's brass door
-        ("hotelT", "galleryT"), ("galleryT", "hotelT"),         # the gallery: by the lobby's frames (A, the ledge, T's
-                                                                # floor, B: one move, no frame a door goes into), down
+        ("hotelT", "lobbyT"), ("lobbyT", "hotelT"),             # the lobby on its side (the level's fourth secret,
+                                                                # counted on first standing there): by A under its
+                                                                # hatch, and back by A
+        ("lobbyT", "galleryT"), ("galleryT", "hotelT"),         # ... out by B on the gallery (the prize), one way; down
                                                                 # by the gap in its rail
-        ("galleryT", "galleryK", "t"), ("galleryK", "galleryT"),     # ... key 1 lies there once the turn has brought
-                                                                # its baron (killed there, it drops where he dies)
         ("theatreT", "theatreK", "t"), ("theatreK", "theatreT", "t"),
         ("museumT", "museumK", "t"), ("museumK", "museumT", "t"),   # ... and to the museum key 4
         ("sqT", "depotT", "", "", {"gate": "up"}),              # the depot's bus gate, up: the lane and the depot
         ("sqN", "depotN", "", "", {"gate": "up"}),              # joined on foot, then and now (now as left then)
     ],
     causes=dict(gate=dict(states=("down", "up"), start="down", at=["depotT"])),
-    keys={"1": "galleryK", "2": "theatreK", "3": "domeN", "4": "museumK", "t": "sqN", "g": "lineE"},
+    keys={"1": "side106T", "2": "theatreK", "3": "domeN", "4": "museumK", "t": "sqN", "g": "lineE"},
     auto="tg",
     doors={
         CLOCK: dict(clock=True, lean="depotT"),
@@ -174,6 +183,13 @@ def no_pit(p=PUZZLE22):
     """The theatre with no way out but RED, at both times."""
     q = copy.deepcopy(p)
     q["walk"] = [w for w in q["walk"] if not {"pitT", "pitN"} & set(w[:2])]
+    return q
+
+
+def without_key(k, p=PUZZLE22):
+    """p with room key k nowhere: is it needed? (every door that wants it stays shut)"""
+    q = copy.deepcopy(p)
+    q["keys"][k] = "nowhere"
     return q
 
 
@@ -208,6 +224,9 @@ def main(args):
         report(no_pit(), "the theatre with no way out but RED", quiet=True)
         for f in (F7, F6, F3B, F4):             # (RED hangs in door 2's at the start)
             report(without_frame(f), f"without frame {f}", quiet=True)
+    if "keys" in args:
+        for k in "1234":
+            report(without_key(k), f"without key {k}", quiet=True)
 
 
 if __name__ == "__main__":

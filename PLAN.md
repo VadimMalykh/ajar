@@ -510,8 +510,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 - **The lobby on its side** (agreed with Vadim 2026-12-21, "yes, go with A"): **built 2026-12-21, merged 2026-12-22
   (task `side-lobby-22`), not played by him** ("MAP22: the lobby on its side, as built",
-  at the end). Owed: his play of it (the baron on the gallery after the turn, key 1 fetched through A, the ledge,
-  T's floor and B; his bones on the gallery in MAP02, MAP10 and MAP30); then the start NOW (below) fitted round it.
+  at the end). Owed: his play of it (the baron on the gallery after the turn; key 1 lies in room 106 since 2026-12-22,
+  the way through A, the ledge, T's floor and B is a secret: the next item; his bones on the gallery in MAP02, MAP10 and MAP30); then the start NOW (below) fitted round it.
   Left as built: B's box reaches the rail (the design had the baron passing south of it). ~~The doorway's far end in
   the copies shows the frame's face, not the square~~ (mended 2026-12-22: the square turned beyond it, ground and
   sky; "The doorway in T and the copies"). Open, small: with `am_showkeys_always` on the key's pair in T shows on the
@@ -524,9 +524,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   ("The side labs taken out", at the end): MAP22 and MAP26 hold what they tried. **A**.
 - **The lobby's lying frame as a secret under a hatch, as MAP26's** (Vadim, 2026-12-22: "Can we actually make it same
   way (as a secret) in map22 hall? And left it open in map22 room, so the player first learns concept and than maybe
-  notice that frame in hall and figure out how to open it?"): room 106's frame stays open, the lobby's goes under a
-  hatch. Nothing built; the design (what the lobby's turn carries today and what becomes of it) is being worked out
-  with him.
+  notice that frame in hall and figure out how to open it?"; then "Yes go with key and lobby's frame as a secret"):
+  **built 2026-12-22 (task `map22-lobby-hatch`), not played by him** ("MAP22: key 1 in room 106, the lobby's frame a
+  secret under a hatch", at the end). To look at when playing: is the slip on hook 1 (106) read, or found by USE at the
+  desk; is room 106 found by the number on its door; is the lying frame there understood as the way to key 1; is the
+  hatch in the lobby noticed after that, and opened; is the soulsphere up on the gallery seen from the floor, and wanted.
 - **The start: NOW, in the depot's ruin, the door hung in the fitters' trial frame** (decided with Vadim
   2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end; `STORY.md`,
   point 8 and "Two of him on the 14th"). The level starts THEN on the square and nothing says how he came forty
@@ -938,9 +940,25 @@ Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling 
 and five doors, the night room behind id's exit door, The Chasm's ledges, the found door in the cave's bay and the
 secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
-- **How Doom comes to Earth AFTER, told** (Vadim, 2026-12-20: "in map27 we have special door to the doom own
+- ~~**How Doom comes to Earth AFTER, told**~~ **Built 2026-12-22** (Vadim, 2026-12-20: "in map27 we have special door to the doom own
   world. So obviously this is how monsters get to the earth AFTER, right? But this part of story is not clear by
-  now."). **WHERE IT STANDS (2026-12-22, afternoon; read this first).** Vadim played the rough loop and it did not read
+  now."). **BUILT (2026-12-22, task `map27-gate`, the full version; read this first).**
+  "Doom's part follows its door", Vadim's shape, after his play of the second rough version ("All good in general,
+  let's continue"; "Otherwise all look good (I didn't play the whole map though)") and his two notes on it (the dead
+  of ten years ago looked eighty years old; "it's difficult to understand how that happens when I just put the door
+  out, any clues"). As built: the sections "MAP27: Doom's part follows its door" to "... the full version, part 2",
+  at the end. In short: he starts AFTER in Doom's one part behind the Institute's fire door (id's door 166), the
+  house beyond it ten years left, its things under dust; on the eve the left leaf hangs in the frame S in that wing,
+  six of Doom's with it; the first leaf hung outside S brings a hell knight that beats the fire door down for good (a
+  roar, three blows, claw tears in the steel), and Doom's company walks out of the hung leaf; AFTER is then Doom's
+  everywhere; what he killed on the eve lies AFTER dried, not as dust; the whole gate in the row is the secret's
+  (the mastermind shoots the bricked wall down before his eyes); BLUE stands 64 wide on its rack on The Chasm's far
+  platform AFTER, a blue lamp by the gatehouse's passage mouth leading to the ledges. **MAP27 still owes** (none of
+  it started): Vadim's ear and hand on what no test judges (how loud the roar, the blows and the volley are; how hard
+  the knight, the six and the leaf's company are together with what he carries on the eve; he has not played the
+  secret way of this version); a stand-in for the mastermind at skills 1 and 2 (his to ask); the HUD that shows no
+  keys (a task of its own, offered, not started). MAP23's keepers' room is MAP23's item (the session
+  keepers-story). **What follows is the history of how it came to this.** Vadim played the rough loop and it did not read
   ("it doesn't quite read as that gate was the source for doom world frankly"). His own shape, "Doom's part follows
   its door", is agreed and proved in the model (OUTANY, ok=1, the way out 8 door moves). He played its first rough
   version on the eve and it was not yet his idea ("Study room should be with monsters already in THE EVE (but
@@ -984,16 +1002,19 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   move, is in that branch's `PLAN.md`, not in main's. As built there (the model's variant LOOPT, ok=1 with kills
   and without: the plain way 14 door moves and 2 journeys and it needs the gate whole; the secret 16 and the
   lever; nothing lost, nobody shut in): the gate AFTER whole from tic 1, as openings onto the gatehouse; the
-  found line and three to five of Doom's own at his first visit to the hall AFTER; the Flip starts hung PINK in
+  The Chasm's dwellers' AFTER twins as the gate's company, let loose when he first has a hung leaf of the gate in
+  sight within 512 (no line said) ("the gate has moved them across": AFTER's Chasm holds nothing living); the Flip starts hung PINK in
   the brass frame on the eve; the row takes only leaves ("This frame is the gate's."); a leaf hung outside the
   row has no old self AFTER (the frame stands empty); the ten-year door hangs only in its own frame (G refuses
   it: with it there the model lost 78 states, all with the found door in hand); at the third leaf the tenant,
   the pocket's wall burst on the eve and AFTER for good, the hall darker, two imps and two demons; the blue
   card AFTER in the pocket. Scripted: mode 1 (the plain way, 64 checks) and mode 2. **Rough, named to him:**
   the gate AFTER reads as three openings, not as rusted leaves in their frames; the eve's company comes by
-  teleport fog; Doom's own AFTER wait for his first visit; the leaves there are still timber.
+  teleport fog; the gate's company AFTER stands held in the gatehouse until the line. (Done in the branch since his
+  first play: the gate AFTER in brown tech's old age, the gate's line gone, the company moved across, the tenant's bones where it
+  died, the blue card in sight.)
   **After his yes** (the full version, the same task): merge main (brown tech; the rusted age's names are in
-  `tools/gfx_gate27.py`'s docstring) and show the gate AFTER as rusted leaves; the company through the gate;
+  `tools/gfx_gate27.py`'s docstring) and show the gate AFTER as rusted leaves (both done in the branch); the company through the gate;
   the secret way scripted again (mode 7 swaps the ten-year door in G, now refused) and modes 3, 5, 6, 10, 11, 19
   to 22 mended to the new rules; the secret's clue lines (the "tenant alive" rule is gone) and where its count
   sits now that the pocket is on the plain way; what comes at skills 1 and 2; BLUE's rack; the study's
@@ -1029,7 +1050,9 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - **Vadim, 2026-12-18: "secret exit is better, but could we put blue door in some other place at least?"** The
   secret night room's BLUE leans beside its own frame. The model's study (2026-12-18) says where else it can stand:
   never leaning loose; on a rack of its own, going into no frame but its own; as an ordinary 64 door at six places
-  AFTER. **Decided (Vadim, 2026-12-18): "Blue door as proposed. Add to plan, don't build now."** So, to build: BLUE
+  AFTER. **Decided (Vadim, 2026-12-18): "Blue door as proposed. Add to plan, don't build now."** **Built 2026-12-22 in task `map27-gate`** (the full
+  version, part 2; the ledges are walked with the door in hand; the rack's light is not in sight from the gatehouse,
+  so a blue lamp by the passage mouth leads to the ledges). As it was decided: BLUE
   an ordinary 64 door (its brass frame 64 too) on a rack of its own on The Chasm's far platform AFTER, the rack taking
   only BLUE, BLUE going into no frame but its own (reading B2os-CP). First the two open things: a scripted run over
   the ledges with a door in hand, and how he learns where BLUE is. "MAP27: BLUE somewhere else: the model's study",
@@ -70924,6 +70947,627 @@ version or left:
   made anew, on main's package with this version's `map26.zs`. The last round's `pack` is the first full build of both.
 
 **Not played.** Nothing of this version is played by Vadim: "Owed", MAP26, D and A.
+
+## MAP22: key 1 in room 106, the lobby's frame a secret under a hatch (task map22-lobby-hatch, 2026-12-22; a worker on Opus for Claude on Fable)
+
+Decided with Vadim: the two swap roles. Room 106's lying frame, open, is on the only way (key 1 is behind it) and
+teaches the thing; the lobby's lies under a hatch as MAP26's, optional, a counted secret with a prize seen from below.
+
+**Room 106** (`side22.NICHE_THING` 4, `onside.zs` `PlaceShelf` kind 4). Key 1 stands in the niche over the bed's head where
+the soulsphere stood, and lies in T's tray. Both are the real `AjarKey1` (locks and tests ask for that class by name; a
+subclass is not counted), their size set after the spawn: radius 2 in U (`SHELF_R`; out of reach upright by the niche's depth),
+8 in T. Taken in either place it goes from the other, from the pit and from behind T's standing frame
+(`AjarSideShelfKeyPit`), so U and T show the same. It lies there from the start, before the turn as after it.
+
+**The baron** (336, 512) is an ambusher like the others: no key over his head, no line, no drop. What only key 1 used is out:
+`AjarKeyBearer.Drops`, `lastAlive`, the gallery's line, `AjarSideLobbyHandler.carried`.
+
+**What tells him.** `tools/gfx_hatch22.py`, MAP22 THEN only: `AJ2Y1N`, the key rack with a paper slip, 106, hung on hook 1 and
+the first row's hooks numbered in brass; `AJ2N11`..`AJ2N16`, the hall's room doors with 101 to 106 on enamel plates
+(no door of the hotel carried a number, in MAP02 neither: all six got theirs here, so that 106 is one of a row). USE at the
+desk's edge from the lobby's floor: "Hook 1 is empty. The slip on it says 106." (`AjarHookSlip`, DoomEdNum 20906, map22.zs).
+**A fault of `side-lobby-22` mended with it:** the rack was not in MAP22 at all since 2026-12-21. The box before B's mouth cuts the rack's
+line at x 64 and 192, and the pieces took the plain rail's properties (udmf.py: a piece takes the first whole line it lies on):
+bare wall behind the desk in U, the rack in T. Its three pieces now have their part of the picture each.
+
+**The hatch** (`side22.hatch`, `onside_lobby.frame_into`; numbers in MAP02's measure). A's box is where it was; round it the steel rim (348..420 by
+262.4..424, AJTRIMF), in it a solid 3D floor, its top the lobby's checkered flat 6 and 5 out of step, a fold down its middle, a
+ring pull at the south end (`AJ2G1T`). USE at the rim or the hole's edge opens it for good. The leaf then lies folded double, 32 by
+153.6 and 4 high, on the floor EAST of the hole (424..456): between the hole and the lamp, clear of the runner; in T, too, his way from A
+to the rail's gap is on the other side. T, the pits and copy B are built with it open: nobody comes to them, or sees them, with it shut
+but for copy B through B from the floor, from where neither A nor the leaf comes into view.
+`AjarSideHatch` finds its frame by its own middle (`InFrameU`), MAP22 having three, and asks the lobby (`AjarSideLobby.InT`) where the turn
+has no footprint of T of its own; the open leaf's flat and panning are those of the control sector's floor.
+**The secret**: MAP22's fourth, given when he first stands in T.
+
+**The prize**: a soulsphere at (256, 480) in the rail's gap, seen from the doorway and from the floor. In T its pair hangs 72 over
+the floor, out of his reach. Pairs of things that hover over their foot are now drawn where the turned thing's middle is
+(`onsidelobby.zs`; it was 18 too high for a soulsphere; a key or a clip, whose middle is under 16, as before).
+
+**The model** (`puzzle22.py`): built is the preferred variant, the key in 106 from the start. Key 1 in `side106T`; `lobbyT` and `galleryT`
+optional regions. 10 door actions, 1,387,344 states, 0 stuck, "can be lost for good: nothing", which takes the two optional regions in: the
+secret can be had from every state from which the goal can. `puzzle22.py keys`: with any of keys 1 to 4 taken out, no solution
+(415,423, 431,640, 896,472 and 890,296 states). The solution takes key 1 after keys 2 and 3 and before key 4, and needs every
+later step it needed: the museum, the mancubus and key 4, the dome and key 3, the shelter's door, BLUE into HOME.
+
+**Traps.** `level.total_secrets` and the hatch's `turn` are set in PostBeginPlay: not yet there in the first WorldTick. In ZScript a
+member of a returned vector (`GetScaledOffset(t).y`) does not compile: into a variable first. In MODE 20 the prize is not to be taken
+(`bSpecial` off) but in its own checks, or the rounds out of B and down by the gap take it and his health is no longer 100.
+
+**The last round on the packed package (2026-12-22).** Main had not moved (6b66ba81); `wt.sh pack` at 213e9d1. All smoke with
+`+vid_preferbackend 2`, checks/failed, no script error in any log: MAP22 MODE 1 112/0, 18 351/0, 19 3/0, 20 607/0, 21 2/0 and 22 2/0
+(19, 21 and 22: 22, 44 and 15 pictures); MAP26 14 366/0, 1 90/0; MAP02 1 (out by the exit), 2, 3; MAP10 1, 2, 3 to their end; MAP30 1 34/0,
+5 64/0. `mapcheck.py` map_dayreturn, map_hinges2, map_hinges10, map_asyouwere 32, 7, 16, 12 problems, as before. `portalcheck.py` MAP22 main's
+list but for the numbers of sectors and lines. `pkgdiff.py` against main's package: of the maps MAP22.wad alone (MAP02, MAP10 and MAP30 the same
+bytes); the new AJ2Y.N, AJ2N, AJ2G pictures; MAP22's baked AJSM pictures and three of AJSV (105's plate seen from 106); mapinfo.txt, map22.zs, onside.zs,
+onsidelobby.zs, onsidelobbytest.zs, side22test.zs; the classic package identical.
+MODE 21 has its five pictures with the hatch shut first (`v0`): the lab's pictures are 5 later in the row than their old numbers.
+
+**The round after the turn (2026-12-22).** Main had brought MAP26's fifth version (e0079700); `wt.sh pack` at 9b5fdd2, no editor number and no
+class name twice. All smoke with `+vid_preferbackend 2`, checks/failed, no script error in any log: MAP22 MODE 1 112/0 (`levelExited`) and 20 607/0;
+MAP26 1 92/0 and 16 29/0 (`levelExited`), 8 101/0 at `+skill` 0, 2 and 4 (`levelExited`), 2 91/0, 3 16/0, 4 2/0, 5 6/0, 6 31/0, 7 15/0, 9 1/0, 10 1/0,
+11 15/0, 12 5/0, 13 1/0, 14 366/0, 15 1/0: that version's own numbers. `puzzle26.py`, run by the pack: 1,247,003 states, every line True, 13 moves.
+`pkgdiff.py` against main's package: the same list as in the round before (of the maps MAP22.wad alone, its pictures, mapinfo.txt, this task's
+scripts), the classic package identical. MAP22's other modes, MAP02, MAP10, MAP30 and the map checks were not run again: their bytes are main's or
+the round before's.
+
+## MAP27: the gate as a loop, the rough version (built 2026-12-21, not merged)
+
+A rough playable version of "the gate as a loop of his own hand" above, on branch `map27-gate`, to be played from
+its worktree (`cd .wt/ajar/map27-gate && MAP=MAP27 ./run.sh`) and judged. Not merged; nothing of it is in main.
+
+**What was built.**
+- AFTER from the first tic the gate hangs whole in the row (127-129): the old selves of the eve's three leaves,
+  in the gate's old age (brown tech ten years on: below), open onto the gatehouse, not takeable (hinge.zs `FoundGate`). They depend on
+  nothing done on the eve: a leaf leaves no old self anywhere (then.zs `OldHang`, `OldUnhang`, `OldBlocker` pass
+  MAP27's leaves and row by), so a leaf hung on the eve outside the row leaves its frame empty AFTER.
+- The row takes only the leaves ("This frame is the gate's. / The %s door will not hang in it."); a leaf may hang
+  in any 128 frame on the eve and opens onto the gatehouse there.
+- The ten-year door hangs only in its own frame TF: the found door's frame G refuses it at both times
+  (NO_TENYEAR, as the hinge doorways).
+- The Flip starts hung on the eve in the brass frame's twin (230), PINK, onto the hall; its old self AFTER in 210
+  opens onto the hall (so AFTER doorway 1 and the brass frame both reach the hall from the start).
+- At the gate AFTER the gate's company in the gatehouse AFTER (The Chasm's dwellers' twins: below) is let loose at
+  him, once (`AfterCompany`, `FoundGateTick`). No line is said (below).
+- The pocket is walled on the eve too (sector tag 956) until the tenant comes into the hall; then the wall bursts
+  for good at both times (`BurstNow`: a quake and a blast, the eve's hole opened with rubble, AFTER's as before),
+  the eve's hall goes darker (24 sectors, -72), and two imps and two demons come through the gate into the eve's
+  hall one after another (`EveCompanyTick`). "Only while a tenant lives" is gone; VACANT_SAYS and SETTLED are
+  silent.
+- The blue card AFTER lies in the pocket (2128, -464), not in the hall.
+
+**The model** (tools/puzzle27v2.py, VARIANT LOOPT = LOOPE + TY_TF_ONLY; tools/puzzle27.py builds with it):
+states 49251 / 30539 without kills; way out yes, 14 door moves, 2 journeys; the secret 16 + lever, 4 journeys;
+wayOutWithoutTheGate 0 (no way out with the tenant still waiting: AFTER the night room is reached only from XB,
+which needs the blue card in the pocket, which needs the burst, which needs the gate whole); lostFromTheWayOut 0,
+lostFromTheSecret 0, shutIn 0, noWayBackToTheEve 0, ok=1, with kills and without. The variants on the way: LOOP
+(leaves only in the row) lost 80; LOOPR (leaves anywhere, the row only leaves) ok=1 but a leaf outside the row had an
+old self AFTER; LOOPE (no old self outside the row) lost 78, all with the found door in hand and the ten-year
+door in G; LOOPS (leaf stands) lost 120; LOOPT ok.
+
+**The plain way, move by move** (smoke mode 1 walks it to MAP28, 64 checks):
+1. AFTER: take the ten-year door; 2. hang it in TF; to the eve.
+3. W: take the left leaf (the study). W, doorway 1 (VIOLET) into the night room, the brass twin (the Flip, PINK)
+   into the hall. 4. The left leaf in the row's left frame.
+5. Through it into the gatehouse, the ledges to platform 31: take the right leaf. Back, the gatehouse, the hall,
+   the night room. 6. The right leaf in the brass twin, taking the Flip (AFTER 210 stays empty). The row refuses the
+   Flip.
+7. Through the right leaf into the gatehouse, the ledges: the Flip in the far doorway (GREEN, onto the store).
+8. The store: take the middle leaf. Back through the far doorway, the ledges, the gatehouse, the hall. 9. The
+   middle leaf in the row's middle frame.
+10. Through it, the ledges: take YELLOW. 11. YELLOW in the far doorway, taking the Flip.
+12. The ledges back, the gatehouse, through the right leaf into the night room, doorway 1 into W: the Flip in
+    doorway 1, taking VIOLET (onto PINK, the hall).
+13. W into the hall, the left leaf into the gatehouse, the right leaf into the night room: VIOLET in the brass
+    twin, taking the right leaf (AFTER its old self in 210: the way out).
+14. The night room, 152, XB, XA, through YELLOW's far side into The Chasm, the ledges, the gatehouse, the left leaf
+    into the hall: the right leaf in the row's right frame. The gate is whole; the tenant comes; he leaves the hall
+    by the Flip; the wall bursts; the company comes.
+Then: W, TF to AFTER; doorway 1 (the Flip's old self) into the hall (the line, Doom's own let loose); the pocket,
+the blue card; the found gate into the gatehouse, the ledges, YELLOW's old self into XA; 148 with the card, XB,
+152, the passage, the night room, the brass frame's mouth: MAP28.
+
+**Rough.** The eve's hole is a plain sector
+raised to 128 with rubble, no burst animation of its own beyond the quake and the blast. The eve's company spawns
+in front of the row with a teleport fog (they "come through" a walled row). Doom's own AFTER wait in the
+gatehouse until he first stands in the hall AFTER, however he gets there. No "saved AFTER", no BLUE's rack, no
+study photograph. STORY.md is not changed.
+
+**The gate AFTER in its old age** (2026-12-21, Vadim after his play: "Doors AFTER are still wrong": he saw the
+timber leaves, BIGDOOR5, tinted). After main's merge (the gate's look, brown tech) the three old selves of the found
+gate show the old age's own pictures from tic 1 (hinge.zs `OldLeaf`): leaning AJGD, AJGI, AJGW A0 (listed in
+AjarHingePlate's states so that they load), far side AJGT1..3, face AJGE1..3 (`AfterFarFace`), in the hand AJGJ1..3
+(never: they are not takeable). The tint `AjarRust27` is gone. Every leaf itself, at either time, shows the new age
+(AJGL1..3, AJGA/B/C, AJGH, AJGS, AJGF). No leaf has an old self anywhere else AFTER (then.zs passes the leaves by), so
+the brass frame 210 AFTER holds VIOLET's old self at the end of the plain way, no leaf. Mode 29's views 6 to 14 and its
+checks gateEveNewAge, gateAfterOldAge show and test both ages.
+
+**The gate's line is gone; the company's moment** (2026-12-21, Vadim: "It's showing this message whenever I come
+here. There's no door here", in a brick corridor AFTER with no gate in sight). Why it fired there: the test was "in
+the hall AFTER", a rectangle (x 384..2000, y -864..736 and an annex) that holds corridors and rooms with no gate in
+sight; it "repeated" because SayLong prints a long line twice to hold it five seconds, and each new start of the
+level said it anew. On his choice of a new shape the line "This door was found hanging. / Nobody has hung it yet." is
+no longer said at the gate at all (the found door's own take line, hinge.zs, is another thing and stays). The gate's
+company AFTER is let loose the first time he stands AFTER with a hung leaf of the gate in clear sight within 512
+(`FOUND_NEAR`, `FoundGateTick`; `afterCompanyLoose` is saved: once in the level), or when he first comes into the
+gatehouse AFTER by another way (else they would stand still before him).
+
+**The tenant's bones where it died** (2026-12-21, Vadim killed it in the eve's hall: "the corpse is still inside
+pocket (it's not the place where she was actually killed)"). Killed on the eve, its old remains (`AjarGateBones`,
+the AjarDustAfter tint) lie AFTER at the twin of the spot where its corpse lies on the eve, followed each tic
+(`GateBonesTick`, `BonesAfter`: nudged to the nearest open floor of the hall if that spot is none); not killed, they
+lie in the pocket as before. Mode 29 view 22 and check tenantBonesWhereItDied.
+
+**The blue card in sight** (2026-12-21: he took it unseen; from the hole the mastermind's bones at (2112, -464) hid
+it at (2128, -464), mode 29's first view 20 shows it). Now `BLUE_CARD_AT = (2076, -464)`, before the bones, the first
+thing in the pocket from the hole and from the hall through it; mode 1 checks afterBlueCardLiesInSight and walks to
+it (HallToCard).
+
+**The gate has moved them across** (2026-12-21, Vadim: "It looks a little bit strange that monsters in doom world are
+exactly the same in THE EVE and AFTER"). The eve's Chasm keeps its dwellers as id placed them (skills 1-3: the
+cacodemon and three lost souls; 4-5: three cacodemons and seven lost souls). AFTER's Chasm holds nothing living: at
+load the dwellers' AFTER twins (map27.zs `Twins`, `monA`; the map is unchanged, `tenants()` puts them in both copies
+as before) are moved by hinge.zs `AfterCompany` into AFTER's gatehouse before the leaves' far sides (`PlaceAtGate`:
+cacodemons first, nearest; each within its leaf's 128; flyers stacked by 64 where the floor is full), held still in
+their spawn state (`Hold`: no look; a hit wakes one), and they are the gate's company, let loose at the line's
+moment; the made-up imps and demons are gone. At skill 4 all ten (three cacodemons, seven lost souls) find a place. The twin rule stands: a dweller killed on the eve takes its twin away
+unseen wherever it stands (counted once) and its old corpse lies AFTER in The Chasm where the eve's came to rest;
+killed AFTER changes nothing on the eve. The eve's company after the third leaf is unchanged. `Map27.KeepsIn` lets the
+moved twins through doors (AjarSense); `NoCompany` keeps then.zs's company from taking them.
+
+**Smoke modes.** Mode 1 (the plain way, rewritten) and mode 2 (the start, changed to the new start) pass; mode 29
+is new (`tools/smoke_MAP27_29.cfg`, LoopViews27; it was 28 until main's MODE 28, the gate's look views, came in; views: the rusted gate AFTER, the burst on the eve, the eve's hall after it, the Flip in the brass twin).
+The other MAP27 modes were not changed; which of them no longer hold is listed below.
+
+Run on the built package (not mended; their scripts walk the version in main):
+- hold: 4 (the eve's house, 69 checks), 8 (11), 14 (17), 15 (3), 25 (36); 13 runs with no checks.
+- fail: 3 (4 of 55: flipTakenDownByScriptNothingChanges, layoutBXAByD3, layoutBIntoXA, layoutBXATo148);
+  5 (2 of 15: monstersAsIdsForTheSkill, chasmTenantsTheSameOnTheEve: Doom's own added at both times);
+  6 (8 of 72: chasmShutAtBothTimes, chasmEveAsAfter, chasmDoorInD3, afterD3OpensOntoTheChasm, ...);
+  7 (the secret way's script, 8 of 108: tenRefusedInFoundTwinWhileFoundHangs, tenSwapsForFoundAfter,
+  tenHangsInEmptyFoundFrame, case3...: it swaps the ten-year door in G, which LOOPT forbids; the model's
+  secret way, 16 + lever, carries the found door through TF instead and is not scripted yet);
+  10 (4 of 18, the music AFTER: musicHouseAfter, musicAfterWalkIn, ...); 11 (4 of 54: warTenantsForTheSkill,
+  warEveCopyPaired, warAfterD3Open, warAfterChasmDoorShotsCross); 19 (no end: the tenant's coming with the
+  player in each place, its SETTLED lines); 20 (no end: settledSaidAsItTurnsFree); 21 (10 of 30: the wall made
+  whole again after a kill: the burst is now for good); 22 (2 of 4: loadKeepsWhole, loadKeepsSecretBrickDeaths).
+
+
+## MAP27: Doom's part follows its door (Vadim's shape, decided 2026-12-21 late; the model proved, nothing of it built)
+
+**Why.** Vadim played the rough loop (the section above) and: "Not sure if it read as loop... it doesn't quite read as
+that gate was the source for doom world frankly." His own shape, in his words: "Maybe like we had in map25, at first I
+see just limited part of AFTER accupied by doom. But to solve the level I need to move doom door into different place
+and when I return I see that now they occupied everything." "Yes, let's change it as discussed above. So I have better
+clue that the gate was causing doom leak, and with this the loop will read also better I think." The loop of his own
+hand ("found hanging / nobody has hung it yet") is given up for MAP27's gate; the line is already out of the level
+(commit 49846af1). The story's larger loop stays: the Doom's Earth of MAP25 and MAP26 is the AFTER he makes here.
+`STORY.md`, "The gate", points 6 to 9, is NOT yet rewritten: after his play of the rough build says the shape reads.
+
+**The rules, as agreed with him.**
+- The ordinary rule again for the gate's leaves: a leaf hung on the eve has its old self AFTER in the same frame; no
+  gate hangs AFTER by itself (no FOUND_GATE, no LEAF_NO_OLD).
+- **Doom's first part** AFTER is one closed area, and he STARTS AFTER inside it ("I start AFTER in that area, so I see
+  doom for sure. Outside that area there's no doom AFTER"). The area: the museum's way (the cross-shaped hall 58 with
+  60, 61, 70-72), the study 54-57 and the lift corridor 175-178; its one way out is id's door 166 to the octagon
+  (the reader's survey, 2026-12-21; his picture 6 is 58's east arm looking into room 70). Not the round hall (his
+  picture 7, the four cloakroom pods): it is 1,600 away and has four ways out. Told to him; he did not object.
+- **The frame S** ("the study's frame" in the model, place W): for leaves only, 128 wide. First candidate: room 70's
+  end wall, line 685 (x 1792, y -1344..-1216, exactly 128, the void of the cut passage 74 behind, 288 deep), where the
+  plate "FOUR COLUMNS. / FOUND ON THE SITE." hangs now (the plate moves beside it), between id's four green pillars.
+  Room 70's height is unverified (cut_place refuses under 128). Other candidates: lines 448 and 447 of the south arm.
+  On the eve the left leaf L starts HUNG in S (the Institute's test, "Door 5"), not leaning in the study.
+- **The exhibits** (eve27.py STUDY, STUDY_TABLE; study27.zs) move out of the study along the museum's way toward the
+  frame; the study keeps G10's desk and the log page. With them **the photograph** "the site": MAP25's stretch of the
+  long corridor by Entryway (his picture 8, THEN: `/tmp/claude-1000/-data-src-doom-doomer-ajar/9076b9b7-937f-4f46-ab63-926a381101b8/images/8.png`,
+  may be swept; the view: the long corridor toward the stairs, the red door at the right), taken from the same spot at
+  the time Doom holds it, a real smoke view made into a framed picture. Vadim: "they were investigating that occupied
+  part, found the door and put it into that experimental area, to study it better"; "It's occupied by doom for sure,
+  even if we close all fire doors. So we see what they were studying and where." (Claude's reading: the occupied view,
+  not the clean one; told to him, not yet answered.)
+- **Outside the area AFTER nothing is Doom's** until Doom is let out: no monsters, no id's items, no cards, and the
+  rooms in the eve's Institute look ten years left, not in id's look (an empty Doom base reads as "cleared"). Rough
+  build: walls, flats and light switched by script from the eve's twin, no furniture. If that cannot be done cheaply:
+  stop and tell Vadim before building further.
+- **The break, for good** (his: "once I let doom outside in THE EVE they break something... so after that even if I
+  return door back, doom won't be held in study room anymore"; "something happens with the door that holds that
+  before"). Flag DOOM_OUT, set for good the first time a leaf hangs on the eve in ANY frame other than S: Doom comes
+  out of that leaf, door 166 is burst at both times, and from then on AFTER is Doom's everywhere (id's look, monsters,
+  items, the blue card in id's closet in the hall, the yellow card), also when the leaf is carried back. This closes
+  the way he found ("let Doom in, take card, return to the eve, unmake that, exit"): the model counted 144 such ends
+  with the card simply kept.
+- Before the break he can take L down and hang it nowhere: AFTER then has no Doom in this house at all. He cannot
+  leave the map from it ("So I have to let doom in at the end?" Yes).
+- **The blue card** is back in id's closet in the hall (93/94 by line 465), there only once DOOM_OUT. The pocket, the
+  found door and the secret way are the secret alone again; the whole gate in the row (in order, hinge.zs rule T)
+  brings the mastermind, who bursts the pocket's wall for good; she may be killed (bones where she fell: built,
+  GateBonesTick). Vadim: "the main idea of secret was non-obvious that I should keep it alive" (read by Claude as: the
+  secret must keep a non-obvious step; the whole gate is that step now. Not confirmed by him in so many words).
+- The Chasm's dwellers are the gate's company AFTER (built in 49846af1): they wait in AFTER's gatehouse and come out of
+  whichever old leaf he first sees.
+
+**The model** (tools/puzzle27v2.py, variants added by the patch applied in this commit: STUDY_FRAME, SPREAD, DOOM_OUT,
+OUT_ANY...; tools/puzzle27.py still builds LOOPT until the level is rebuilt): **OUTANY ok=1** with kills and without,
+110200 / 72697 states; way out 8 door moves, 2 journeys; the secret 16 + lever, 4 journeys; lost 0, shut in 0, no way
+back 0; no way out without Doom let out; on the plain way at most one leaf in the row, the gate never whole, the
+tenant never comes, PK is not passed, L is never taken from S; the secret needs the whole gate. The plain way
+(`design/map27-spread/plainway_OUTANY.txt`): to the eve; through L in S into the gatehouse, the ledges, a leaf from
+platform 31 into the row (Doom is out); YELLOW from 31 into D1 taking VIOLET; VIOLET into BRASS taking the Flip; the
+Flip into D3 (onto the store). AFTER: W, S's old self to the gatehouse, the row's leaf into the hall, the blue card,
+back, YELLOW in D1 to XA, 148, XB, the night room. Told to Vadim that the first leaf need not move on the shortest
+way; not answered. OUT1U (the flag only at the row) gives the same. The exit in the model: AFTER, VIOLET hung in
+BRASS, the night room reached.
+
+**To build (the rough version, same task, same worktree), in this order:**
+1. map_vacant.py: frame S cut; L hung in it at the start (as FLIP_HUNG0, ~805); the start AFTER moved to his picture
+   6's viewpoint in 58's east arm facing room 70 (TF and the ten-year door stay in room 134); the blue card back in
+   id's closet; puzzle27.py to OUTANY.
+2. hinge.zs / then.zs: the leaves' ordinary old selves (FoundGate out); DOOM_OUT; the still house AFTER (monsters
+   held as Map30Company's Away/Back, items hidden: no mechanism exists yet; look and light from the eve's twin);
+   door 166 burst at both times with a quake and a blast heard; the company from the leaf he hung.
+3. The exhibits along the museum's way (eve27.check: ROW_SECTORS["D"], the lamp's facing, the page on G10's desk).
+4. Smoke mode 1 rewritten to OUTANY's plain way, mode 2 to the new start, a views mode: the start AFTER, the still
+   house beyond door 166, the same rooms after the break, door 166 burst.
+**Seen in the last package's pictures and owed to the build:** the old leaves AFTER in the dark hall read as dark
+panels, not as rusted doors (shots-rust/v29_06): the leaf's frame needs light on it wherever it hangs AFTER.
+**Rough still, from the section above:** the eve's company comes by teleport fog; the burst of 166 will be heard,
+not seen; the secret way's modes 3, 5-7, 10, 11, 19-22 are not rerun; BLUE's rack; the secret's clue lines.
+**Touches another item:** "The keepers' specimen room: MAP27's study in MAP23" (Owed, MAP23): the finds now stand in
+the museum's way, so MAP23's room follows them (to settle with that design).
+**Not this task:** the HUD shows no keys (Vadim, 2026-12-21: "game doesn't show me what keys I have"; he took the blue
+card without noticing). Offered as a small task of its own; not answered, not started.
+
+## MAP27: Doom's part follows its door, the rough version (built 2026-12-21, not merged)
+
+Branch `map27-gate`, for Vadim's play: `cd /data/src/doom/doomer/.wt/ajar/map27-gate && MAP=MAP27 ./run.sh`. The rules
+are the section above; this is what is built, and how.
+
+**The map** (tools/map_vacant.py). The frame S (126 AFTER, 146 on the eve) is cut in id's line 685, 128 by 128; it
+takes the gate's leaves only ("This frame was made for the doors found here."). L hangs in it on the eve from the
+start. He starts AFTER at (320, -1168) of MAP10's, in the museum's way; id's shotgun lies beside him (moved from id's
+start, or he would meet Doom's part with a pistol). The blue card is id's again, in the closet. Every sector of the
+house AFTER carries `user_doom27`: 1 Doom's first part, 2 the rest, 3 door 166, 4 the blue door 148, 5 the hinge
+doorways' sectors (`doom_area`).
+
+**The still house** (src/zscript/map27.zs, the last block). One map, id's house as before; at the load `Still()`
+finds each line's twin on the eve by its ends' places and copies the eve's look onto the rest AFTER: wall textures with
+offsets, scales and pegging, flats, the ceilings of id's doors (they stand open as the eve's arches), light 40 lower,
+colours paler. Id's specials and damage are off there; the blue door is boarded up (an exit without Doom would open
+otherwise). What was id's is kept in arrays. Monsters, items, cards, lamps and corpses there (258) are put away where
+they stand: no picture, out of the blockmap, dormant (`PutAway`, `BringBack`). It needed no second map.
+Door 166 keeps id's face before the break and holds Doom: no monster passes or opens it; he may open it.
+
+**DOOM_OUT** (`DoomTick`, `DoomBreaksOut`): the first leaf hanging on the eve in any frame but S. For good: id's look,
+light, specials and things back; door 166 open at both times with broken edges and rubble, a quake and a blast; The
+Chasm's dwellers into the gatehouse AFTER, let loose when he first has an old leaf in clear sight within 512; two imps
+and two demons out of the leaf he hung, by teleport fog, from a second on. Not to be seen in play: "L taken down and
+hung nowhere, so no Doom at all AFTER". The ten-year door lets no wide door through, so with L in his hand he cannot
+go AFTER to look.
+
+**The leaves' old selves** are the ordinary rule again (FoundGate out of hinge.zs and then.zs), each with a warm light
+on it wherever it hangs AFTER.
+
+**The finds** (tools/eve27.py STUDY) stand along the way from the hall 58 to S on the eve, facing the aisle, the lamp on
+the leaf; the study keeps the desk and the log page. **The photograph** THE SITE hangs beside S (gfx_eve27
+`n_site_photo`, assets/photo/site25.png): the engine's own view of MAP25 in his own time from (-96, -500) facing north,
+his picture 8's corridor with the red door, an imp in it. (Its PNG must be written by gfx.Img.png: gfx.unpng
+undoes no row filters.) Occupied or clean is still his to say; the clean one is the
+same shot at (6048, -500).
+
+**The earlier maps** that take parts of this house (map_parts.eve: MAP11's wing is this hall and room 70) get it
+without the gate's things: `house(gate=False)`, `eve27.GATE`. MAP11 and PARTS were compared: main's byte for byte.
+
+**The plain way, as he plays it** (eight door moves, two journeys; mode 1 does each step in the built map):
+1. AFTER, from the start west by door 166 into the still house; to the room of the ten-year door; take it (1), hang it
+   in its frame (2); through to the eve.
+2. By the left leaf in S into the gatehouse, the ledges to platform 31: take the right leaf (3); back out by S.
+3. Doorway 1 (VIOLET) to the night room, through the Flip in the brass frame into the hall; hang the leaf in the row
+   (4): Doom is out.
+4. Through it to the gatehouse, the ledges: take YELLOW (5); out by S; YELLOW in doorway 1, taking VIOLET (6).
+5. XA, XB, the passage, the night room: VIOLET in the brass frame, taking the Flip (7). Back to the yard; the Flip in
+   doorway 3 (8).
+6. By the ten-year door to AFTER; the burst 166, S's old leaf, the gatehouse, the row's old leaf, the hall: the blue
+   card. Back the same way; doorway 1 to XA, the blue door, XB, the night room, the brass frame: MAP28.
+
+**Checks.** The model OUTANY: ok=1 with kills and without (110200 / 72697 states), way out 8 moves and 2 journeys, the
+secret 16 and the lever, 4 journeys. On the package of the plain `./build.sh`: mode 1 (the plain way) 59 of 59, ending
+in MAP28; mode 2 (the start AFTER, the still house, its walls and shut ways) 47 of 47, and again 47 through a save and
+a load in the still house; mode 29 (27 views) 3 of 3. eve27.check clear. tools/portalcheck.py: the eight portals it
+names on main's package, no other; S's four lines clean. The tests' player does not fight, and monsters are held or
+killed by script: how hard the start is with Doom awake round him is for the play.
+
+**Rough.** The company comes by teleport fog; 166's burst is heard, not seen; the still house has no furniture and its
+doorways no trace of ten years beyond the paler, darker look; the still house's rooms go to id's look at once, unseen
+from the eve; a new player's words for none of this are written.
+**Left out, not run:** the secret way's modes (3, 5 to 7, 10, 11, 19 to 22) and the study's (14, 17, 23 and the views
+that look for L or the finds in the study) still expect the older layout; the secret's clue lines; BLUE's rack;
+STORY.md; MAP23's keepers' room, which follows the finds; the HUD's keys.
+
+## MAP27: Doom's part follows its door, the second rough version (built 2026-12-22, not merged)
+
+Branch `map27-gate`, for Vadim's play: `cd /data/src/doom/doomer/.wt/ajar/map27-gate && MAP=MAP27 ./run.sh`. What the
+section above says holds where this one says nothing else.
+
+**His words on the first one** (2026-12-22):
+- "Exponats, should be here, not in study room"; "with the cloakroom pods - yes exactly, in those 4 pods I meant to be
+  exponates".
+- "Study room should be with monsters already in THE EVE (but without Doom decoration yet). This is because the door is
+  open there. And this door should be closed (kind of fire-door that we had in map25)"
+- "So they left that all room to let doom world to occupy to study it more closely. What I've done, I put doom door
+  outside study room, and it allowed doom world to occupy the whole institute. And once it's done, it should be
+  unfixable. So this somehow broke that fire-door for example, so even if I try to put everything back, it won't be
+  fixed already."
+- "only monsters in THE EVE, not Doom decoration."
+- "could we find other place for the frame? This is one of our 'memorable' places, that we showed in some earlier map.
+  Four columns. So it's better to keep it exactly same way here. ... Any other wall would be ok."
+- on the burst with its stone edge and rubble: "maybe not this way, as it looks like there was a wall there, but it
+  wasn't, it was a door"
+- "Photo is ok, but could we have another one, where Entryway is better visible?"
+
+**Room 70, the four columns, is main's again** at both times: no frame, find, lamp or photograph, the plate "FOUR
+COLUMNS. / FOUND ON THE SITE." where main has it. Compared in the two classic packages: its 15 lines (with their sides
+and sectors) and its things (16 AFTER, 5 on the eve), 0 differ but for the mark `user_doom27` on the sector.
+
+**S stands in the end wall of hall 58's south arm** (tools/map_vacant.py `S_CUT`: line 447, (736, -1920) to
+(608, -1920), facing north), with all that was S's: L on it from the start, its old self AFTER with its light, the
+plate, the way to the gatehouse, the lines no monster crosses. Tried first: the north arm's end wall, line 431; it
+fits, but through it the hall 62 behind could be drawn into the picture on his renderer (portalcheck: two portals main
+has not). The closet 71's end wall, 526, faces the way in, but id's door 72 before it is shut AFTER and it opens off
+room 70 between the columns. 432, 433, 437 have too little behind them; 435 and 443 are seen only at a slant.
+S is not in sight from door 166 nor from the start AFTER: it shows down the hall's arm from the crossing, about 600 in.
+So the start AFTER is not turned. The model did not change: the frame is on the same side of the same doors.
+
+**Door 166 is the Institute's fire door at both times** (`fire_door`): MAP25's steel faces, rusted AFTER; shut; his USE
+opens it, it shuts itself after 150 tics; no monster opens it or passes it.
+**Six monsters in Doom's part on the eve from the start** (`EVE_COMPANY`: 3 imps, 2 demons, a cacodemon, in hall 58);
+the rooms there keep the Institute's look.
+
+**The break bursts the fire door** (map27.zs `BurstDoor`, `Wreck`), for good, also when the leaf is carried back: the
+frame stays straight; the big half of the steel leaf lies buckled in the octagon, a second piece leans in the frame at
+the south jamb, a torn strip hangs from the lintel, three scraps; no stone. AFTER the same pieces, rusted. They are
+models (tools/gfx_fire27.py, src/modeldef.txt); 64 and more of the opening is clear. The
+six are then free (`FreeCompany`), besides the two imps and two demons out of the leaf he hung.
+
+**The finds stand in the round hall's four pods** (tools/eve27.py STUDY), each with its number card, facing out: pod
+113 the skull pillar, the green firestick, the green pillar; 115 the barrel and the marble block; 98 the lamp and the
+blue firestick; 110 the table with the small finds. The coats, counters and the CLOAKS plate went out of them; the
+benches and the floor of the hall stay. The switch's slab is 138 high on its pallet and a pod 128: it stands against
+pod 110's outer south wall, facing the way in from the octagon, with a photograph on either side of it. The study keeps
+its desk and the log page.
+
+**The second photograph** (gfx_eve27 `n_site_photo2`, assets/photo/site25b.png; both plates THE SITE). Three candidates,
+the engine's views of MAP25 in his own time (task scratch, look2/photo2-a, -b, -c):
+- a, built: from (-72, 740) facing north: the view of MAP01's start, the steps between the two pillars, two zombiemen.
+- b: from (-110, 760), turned off north (the angle was not kept): the same steps at a slant, the zombiemen larger.
+- c: from (330, 900), turned the same way: the big room with its light block and pillars.
+
+**An old corpse AFTER in MAP27** takes the grey-brown of its bones (then.zs `OldCorpse`, AjarDustAfter): in the light on
+a leaf the usual dust was a white blur.
+
+**Checks**, on the package of the plain `./build.sh` (code cf6354ae and the commit after it). The model OUTANY, the
+build's kept lines (tools/puzzle27*.py not touched): ok=1, way out 8 moves and 2 journeys. eve27.check clear. Mode 1 (the
+plain way, on the eve through the fire door and out by the burst one) 66 of 66, ending in MAP28; mode 2 (the fire door
+holds monsters, the six inside and none outside before the break, burst and open at both times after it, with the leaf
+taken back too) 61 of 61, and again 61 with a save and a load after the break; mode 29 (33 views) 3 of 3.
+tools/portalcheck.py --shown: main's eight portals, no other; S's two clean. MAP11 (both packages) and PARTS byte for
+byte main's; in the classic package MAP27 alone differs. In the other one MAP02, 10, 22 and 30 differ too: the merge
+side-lobby-22, which main has and this branch not yet.
+
+**Rough.** The company out of the leaf comes by teleport fog; the burst is heard, and seen only if he comes to look; the
+wreck's pieces can be walked through but for the leaning one; AFTER the wreck is hard to make out in the dark; the
+eve's six cannot be judged by the tests, whose player does not fight.
+**Left out, not run:** as in the section above (modes 3, 5 to 7, 10, 11, 14, 17, 19 to 23, the secret way and its clue
+lines, BLUE's rack, STORY.md, MAP23's keepers' room, the HUD's keys).
+
+## MAP27: Doom's part follows its door, the full version, part 1 (built 2026-12-22, not merged)
+
+Vadim, after the second rough version: "All good in general, let's continue. Just some notes: these guys I killed just 10
+years ago, but corpses look like it was 80 years ago"; "it's difficult to understand how that happens when I just put the
+door out, any clues". And: "Otherwise all look good (I didn't play the whole map though)". Main merged in first (the play
+order 25, 27, 26, 28).
+
+**Ten-year corpses.** Whatever is killed on the eve lies AFTER in its own colours, browned and dried, no longer bright: the
+translation `AjarDried` (src/trnslate.txt), given in then.zs `OldCorpse` and to the bones by the gate (hinge.zs). In MAP27
+only; the other maps keep `AjarDust`.
+
+**The break is told, and made by somebody** (map27.zs, `BreakBegins` to `BreakerOut`). At the moment the leaf hangs outside
+S (t0) Doom is out AFTER as before; the model has not changed. On the eve the fire door 166 does not burst at t0 any more,
+and the barrel blast is gone. A hell knight, the breaker, stands inside the wing at the door:
+- t0+10 he roars (`knight/sight`), heard through the whole house, from the door's direction (attenuation 0.2);
+- t0+35, +70, +105 he strikes. At each blow the leaf is driven out and jumps in its frame (`AjarFireJolt`), dust falls from
+  the lintel, a small quake is felt within 1024. The sound: `doors/dr2_clos` at pitch 0.5 with `cyber/hoof` at 0.55;
+- the third blow bursts the door (`BurstDoor`): the same two lower, `weapons/sawhit` at 0.5 for the tearing, `spider/walk`
+  at 0.45, the big quake of 45 tics. The six of the wing are free, and he walks out over the wreck, then an ordinary monster.
+
+The door does not answer USE during the blows. If it stands open at t0 he roars at once and strikes when it has shut itself.
+He cannot be hurt before the burst. All of it is kept in a saved game. AFTER, the door is burst from t0, as it was ten years
+before. His bones are no step (then.zs): a hell knight's lie 24 high and shut the burst doorway AFTER in the first test.
+
+**The wreck** (tools/gfx_fire27.py): three parallel claw tears go right through the big half, their edges bent out and the
+steel round them bulged. It lies tilted, its face to the octagon. It is solid now (stepped over, 14 and 22 high), the leaning
+piece too: 96 of the opening's 128 are clear. The scraps and the hanging strip are still walked through. AFTER it has a light
+of its own, rust-coloured.
+
+**The leaf's company** (hinge.zs `EveCompanyTick`): two imps and two demons wait in the gatehouse beside the leaf's far side,
+out of his sight, and walk through the leaf one after another, the first about a second after it hangs, then each once the
+one before is out: the four take about eight seconds. No frame needs the teleport fog (147 to 149, 151, 153, 230, 145 tried);
+it stays in the code for a leaf with no room beside it.
+
+**The card FIRE DOOR / KEEP SHUT** of MAP25 hangs by door 166 on both sides on the eve, and aged AFTER (map_vacant.py
+`fire_cards`, gfx_eve27.py). None in room 70.
+
+**The log's fifth entry** (study27.zs): "What comes through keeps to the rooms round its door. The fire door has held. No door
+found on the site leaves this wing."
+
+**New test modes**: 30 (the fire door open at t0, the leaf in doorway 3), 31 (a save and a load during the blows), 32 and 34
+(the break seen from doorway 3 and from the octagon; both hold the picture at the first blow and at the burst), 33 (the
+company through the row's leaf, the corpses).
+
+**Checks**, all on the package of the plain `./build.sh` (code 4d8d9d62). The model OUTANY, not touched: ok=1, way out 8 moves
+and 2 journeys. Mode 1 (ends in MAP26) 69 of 69; mode 2 70 of 70, and again 70 with a save and a load after the burst; mode
+29 3 of 3; mode 30 9 of 9; mode 31 (saved and loaded during the blows) 2 of 2. tools/portalcheck.py --shown: main's eight
+portals, no other. Against main's package: ajar.pk3's maps all byte for byte main's; in the classic package MAP27 alone
+differs (838 of 839 entries the same, MAP11 and PARTS among them). Room 70: 0 lines and 0 things differ, at both times.
+
+**Rough.** The sounds are chosen by name and pitch and were not listened to: the tests run without sound. If he stays right
+before the leaf he hung (71 in front in mode 32), the first of the company comes out and the next wait behind it five
+seconds, then are let go in the gatehouse and come as ordinary monsters. The scraps have no body. AFTER the card is bright
+in the wreck's light. The tests' player does not fight: how hard the knight, the six and the company are together is for
+play.
+**Part 2 owes:** modes 3, 5 to 7, 10, 11, 14, 17, 19 to 23, the secret way and its clue lines, BLUE's rack, the still
+house's furniture, STORY.md, MAP23's keepers' room, the HUD's keys.
+
+## MAP27: Doom's part follows its door, the full version, part 2: as designed (2026-12-22, Claude on Fable; nothing of it built)
+
+Vadim, 2026-12-22, on the second rough version: "All good in general, let's continue." "Otherwise all look good (I
+didn't play the whole map though)". His two notes are part 1's (the section above). The points left open before his
+play stay as built (S in sight only from the crossing, photograph a, any leaf outside S lets Doom out, id's shotgun
+by the start, the eve's six their own set); the HUD's keys are not this task. Part 1's pictures were looked at by the
+session: the ten-year corpses, the knight over the wreck and the claw tears read; the card AFTER is too bright (7).
+Everything below is Claude's design on facts gathered by readers; BLUE's place is Vadim's word of 2026-12-18.
+
+**1. BLUE on its rack** ("MAP27: BLUE somewhere else: the model's study": reading B2os-CP, "Blue door as proposed").
+In this order, and stop with a report where one fails:
+- The model: OUTANY with B2os-CP (BLUE 64, its brass frame SB 64, on a rack of its own on The Chasm's far platform
+  AFTER, the rack taking only BLUE, BLUE hanging only in SB; the study ran on the older BSR). ok=1 with kills and
+  without; nothing lost, nobody shut in; the plain way still 8 moves and 2 journeys. The secret way's listing, move by
+  move, is stored as `design/map27-spread/secretway_OUTANY.txt` (none is stored today).
+- A scripted run AFTER from the far platform over the ledges to the gatehouse with a 64 door in hand, in the built
+  map. If the ledges cannot be walked so: the cave (B2os-CV), Vadim's fallback of 2026-12-18, proved the same way.
+- Built: BLUE and SB 64 wide (`map_vacant.secret_room`), the rack inlaid blue (a body: uprights and a foot, not a
+  picture), the two refusals each with its line, in the voice of hinge.zs's others: another door at the rack, "This
+  rack is the blue door's.\nThe %s door will not stand in it."; BLUE at another frame, "The blue door goes in its own
+  frame.\nIt will not hang in this one." A wide door in hand does not pass the found door's doorway G (the study:
+  "G is not covered").
+- How he learns where it is: a blue light on the rack, in sight across The Chasm from AFTER's gatehouse, where the
+  plain way passes AFTER; SB in the secret room empty, inlaid the same blue, the same light on it. No words. Proved by
+  a view from the gatehouse; if the platform is not in sight from there, from the ledges' first step, and said.
+
+**2. The secret way scripted** (mode 7) to the stored listing, BLUE's trip in it, each step done in the built map
+(reused doors and one-way ways checked against the model). The level wants the gate "in order" (hinge.zs rule T) and
+the model counts any order as whole: the two are made to say the same before anything else; if they cannot, report.
+
+**3. The secret's clues.**
+- Out: SETTLED and VACANT_SAYS (never said now, and untrue: the wall falls at once). COMING stays.
+- The bricked mouth at both times: the eve's pocket wall shows the same patch, the mortar fresh. USE on it on the eve:
+  "Bricked up not long ago.\nNothing you carry will bring it down."; AFTER as it is ("Bricked up years ago. ...").
+- The log's sixth entry (study27.zs, after part 1's fifth): "The three doors are one gate. The row in the\ntrials
+  hall was built for it. All three hung:\nnot tried. Not to be tried."
+- **The mastermind brings the wall down before his eyes** (the lesson of Vadim's note on the fire door: a burst with
+  no cause in sight is not understood). The flag is set as now when she enters the hall (the model is not touched).
+  Then she turns to the bricked patch and fires into it for about a second (puffs and chips on the bricks, the sound
+  at the wall), the patch falls as built at both times, and only then she turns on him. Where she has no line of fire
+  from where she enters, she is steered toward it first (hinge.zs `Steer`), three seconds at most. A save and a load
+  in between end in the same fall.
+
+**4. The other modes** (3, 5, 6, 10, 11, 14, 17, 19 to 23): each check holds, is rewritten for the new rule, or goes
+with its reason written in the section "as built" (a check of a rule that is gone: the SETTLED lines, the wall made
+whole again after a kill, the finds in the study).
+
+**5. The still house keeps its things.** While AFTER is still (before the break) the eve's furniture and dressing in
+the rooms he walks from door 166 to the ten-year door, and in sight of that way, stand there too: the octagon (benches,
+palms), the round hall (benches, the finds in the four pods with their cards, the switch slab), corridor 123 and room
+134 (notice board, bench, fire point, porter's desk, key board). Ten years left: a light dust tint of their own (a new
+translation, about a third of the way to the forty-year dust, not pale), the palms dead (brown), the finds' lamp and
+firesticks dark. Bodies as on the eve, his way clear by 64 everywhere. They go when the house goes to id's look (he is
+on the eve then). Mode 2 checks them there before the break and gone after it. `Still()` copies no things today and
+the game has no aged twin of a piece of furniture: if this needs more than twins shown and hidden by map27.zs's
+`PutAway` and `BringBack`, stop and report.
+
+**6. `STORY.md`, "The gate", points 6 to 9** (they tell the loop; another session, keepers-story, is rewriting point
+2, point 11 and "Open": touch 6 to 9 only). What they say now:
+- 6: He starts AFTER inside the one part Doom holds, the museum's way behind the Institute's fire door; the rest of
+  the house stands ten years left and nothing of Doom's is in it. On the eve the Institute has hung one leaf, "Door
+  5", in a frame of its own in that wing, and lets what comes through keep the rooms round it, to study it: the fire
+  door holds them. To go on he must hang a leaf of the gate outside the wing. The first one lets Doom out: a knight
+  comes through and beats the fire door down, for good. AFTER is then Doom's everywhere. He cannot leave without it.
+- 7: The Institute hung the first leaf; he carried Doom past the fire door. The whole gate is the secret's: all three
+  in their row bring the mastermind.
+- 8: The loop of the story stays: the Doom's Earth he walked in MAP25, and walks again in MAP26, is the AFTER he makes
+  here. Effect before cause is left to the found door alone.
+- 9: A saved AFTER is in the level: the still house of the start, lost for good at the break. "No Doom at all" (the
+  first leaf down, hung nowhere) is in the rules and cannot be seen in play.
+
+**7. Left from part 1.** The card "FIRE DOOR / KEEP SHUT" AFTER takes the wall's light and ten years' rust (it shows
+bright in Doom's look). `eve27.check`: the build's log showed no line of it: found where it runs, and run.
+
+**Not in this task:** MAP23's keepers' room (the session keepers-story has it; it waits for this merge; Claude's
+reading told to it: MAP23 THEN shows the study with the plinths in it, before the finds were moved to the pods; not
+Vadim's word); a stand-in for the mastermind at skills 1 and 2 (his to ask); the HUD's keys (offered, not started).
+
+## MAP27: Doom's part follows its door, the full version, part 2 (built 2026-12-22, not merged)
+
+The seven points of the section "as designed" above.
+
+**1. BLUE on its rack** (src/zscript/rack27.zs, tools/gfx_rack27.py; placed by map_vacant.py; editor numbers 20910, 20911).
+A brass stand inlaid with blue, a body, on The Chasm's far platform AFTER, with a blue lamp of its own. BLUE and the frame
+SB are 64 wide. BLUE comes off by USE and goes back by USE. Another door in hand: "This rack is the blue door's.\nThe %s
+door will not stand in it."; BLUE at any frame but SB: "The blue door goes in its own frame.\nIt will not hang in this one."
+The found doorway (G in the model) stops a door wider than 64 in hand, and says so.
+**The clue for where it is does not work as designed.** Solid rock at full height (e.g. MAP24's wall near (-2455, 190))
+hides the whole platform from AFTER's gatehouse, from corridor 50 and from the ledges' first step: no point of those sees
+any point of the platform. The light is first in sight from the south ledge at MAP24's (-2788, -516), about half way
+along. **So a second blue lamp**, the same fixture, AFTER only, hangs in the gatehouse just north of the passage's mouth, 96 up
+(map_vacant.gatehouse): in sight from his whole walk between the gate's old leaves (MODE 35, 27 points), it says that BLUE's light
+belongs to the way over the ledges. No lamp on the ledges: they are beams 8 wide, and nothing of them is in sight from that walk;
+the 1860 without a light to where the rack's shows are accepted, he walked them on the eve.
+
+**The model** (tools/puzzle27v2.py reading 24, variant OUTBLUE; its listing design/map27-spread/secretway_OUTANY.txt):
+ok=1 with kills and without; way out 8 moves, 2 journeys; the secret way 16 moves and the lever, 4 journeys; nothing
+lost, nobody shut in. The same with the gate counted whole only in its order, left, middle, right
+(tools/puzzle27_order.py): ok=1 with kills and without, the same numbers.
+
+**2. The secret way as MODE 7 walks it**, the stored listing move by move:
+1, 2 AFTER: the ten-year door taken, hung in its frame; to the eve. 3 the left leaf out of S (in and out by the fire
+door). 4 by the night room and the Flip into the hall, the left leaf into the row (its company comes out). 5, 6 the Flip
+taken and hung again: onto the store. 7 the middle leaf picked up in the store. 8, 9 the middle leaf into the brass frame
+for the Flip, the Flip back for the leaf: onto the hall. 10 the middle leaf into the row. 11 over the ledges, the right
+leaf off the platform, and back. 12 it into the row: the gate is whole, the mastermind comes, he runs out by the PINK
+side, she fires the wall down. AFTER by the ten-year door, through the burst wall: 13 the found door. Back to the eve with
+it: 14 hung in the pocket's frame; through it, the lever: the found room's gate stands open AFTER. AFTER again, through the row's old
+left leaf and over the ledges: 15 BLUE off its rack; back with it, through the burst wall, the found doorway and the found room's gate:
+16 BLUE into SB, and out to MAP34. On the way it checks the refusals of the found door and of the ten-year door.
+
+**3. The secret's clues** (hinge.zs, gfx_hinge.py, study27.zs). SETTLED and VACANT_SAYS are gone, COMING stays. The mouth is
+bricked at both times: the eve's mortar is fresh (AJGBRK2E, "Bricked up not long ago. ..."), the still house shows it dry
+(AJGBRK2S). The log has its sixth entry. **The mastermind's volley** (`WallTick`, `Struck`, `BurstNow`): in the hall she is
+steered to a clear line at the patch (three seconds at most), fires into it for 38 tics (chips, dust and sparks on the bricks,
+the sound at the wall), it falls at both times, and she turns on him. Saved and loaded in the volley, it ends in the
+same fall.
+
+**4. The other modes**, the last round on the packed package (code 6807991d, main merged in), its modes' counts:
+1: 69 (ends in MAP26); 2: 75, and 75 with a save and a load twice, in the still house and after the burst; 3: 55; 4: 68; 5: 15;
+6: 72; 7: 95 (ends in MAP34); 10: 18; 11: 50 at skill 2 and at skill 4; 14: 16; 19: 18; 20: 12; 21: 26; 22: 5 (saved in the
+volley and with the wall down); 29: 3; 30: 9; 31: 2; 35, new, the rack and the gatehouse's lamp: 23 (its two refusals, the found doorway stopping a wide
+door, the ledges AFTER walked out and back with BLUE in hand). None failed.
+Checks gone, with their reason:
+- 19 to 22: the SETTLED and VACANT lines, the wall whole again after a kill, a second mastermind after the first's death:
+  she comes once and the wall stays down (part 1). In their place the volley's order and the fall.
+- 21: no monsters on the eve, the eve's mouth never bricked: the company is there, the mouth is bricked.
+- 6, 14: the left leaf leaning in the study: it hangs in S. 14's and 17's places are the round hall's pods now.
+- 11: AFTER, The Chasm's dwellers kept in it and not led through a door: once Doom is out they are the gate's company and
+  do come through. Still checked: the shots both ways, and that they wait in the gatehouse.
+- 4: door 166 as an open arch: it is the fire door (MODE 1 and 2 open it). New there: id's teleporters are dead in the
+  still house and back after the break.
+Doom is let out first where a check needs id's own lifts, teleporters or nukage AFTER, and the company is killed where one
+of it could stand in a doorway the test uses. 17, 23, 32 to 34, 36 and 37 are views and count nothing.
+
+**5. The still house keeps its things** (map27.zs `KeepThings`, map_vacant.py `KEEP_ROWS` and `keep_rooms`,
+src/trnslate.txt). A tic into the level the eve's things of the marked sectors get a copy AFTER (`AjarStillThing`,
+`AjarStillSolid`: 465, 80 of them solid), in a dust tint a third of the way to the forty-year dust; the palms brown, the
+lamp and the firesticks out. The design says to stop if more than twins shown and hidden by `PutAway` and `BringBack` is
+needed: these are plain copies, made at the start and destroyed at the break, so that was taken as within it, and is said
+here. Kept beyond the design's list, because the way sees them: the canteen, the yard and way 117. The way from door 166
+to the ten-year door is clear by 64, and MODE 2 walks it.
+
+**6.** STORY.md, "The gate", points 6 to 9. **7.** The card AFTER is rusted from its edges and nail and takes the wall's
+light. `eve27.check` runs inside every classic build (eve27.dress calls it): 1048 things (245 solid), 30 paints, clear.
+
+**Against main's package** (main at 6b66ba81): of all maps MAP27 alone differs, in either package; MAP11, PARTS main's bytes; room 70
+equal (0 lines, 0 things, at both times); tools/portalcheck.py --shown: main's eight portals, no other.
+
+**Rough.** The volley's sounds were chosen by name and not listened to. The tests' player does not fight. In the still house
+the octagon is dim: the card and the benches are hard to make out there.
 
 ## MAP26: the crusher's fight as a demo (built 2026-12-22)
 

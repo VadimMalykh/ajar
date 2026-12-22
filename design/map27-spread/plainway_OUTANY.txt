@@ -1,0 +1,18 @@
+one shortest way out:
+    AFTER W   MOVE: take the ten-year door   [hand: the ten-year door]
+    AFTER W   MOVE: hang the ten-year door in TF
+    AFTER W   through the ten-year door (in TF) to EVE
+    EVE   W   walk W -> GH -> CC -> CP  [via through leaf in S; ledges]  ** ledges x1
+    EVE   CP  MOVE: pick up a leaf in CP   [hand: leaf]
+    EVE   CP  walk CP -> CC -> GH -> W -> NR -> HL  [via ledges; through leaf in S; through NIGHT in D1; through F in BRASS]  ** ledges x1
+    EVE   HL  MOVE: hang leaf in the row
+    EVE   HL  walk HL -> GH -> CC -> CP  [via through leaf in the row; ledges]  ** ledges x1
+    EVE   CP  MOVE: pick up X in CP   [hand: X]
+    EVE   CP  walk CP -> CC -> GH -> W  [via ledges; through leaf in S]  ** ledges x1
+    EVE   W   MOVE: hang X in D1, taking NIGHT   [hand: NIGHT]
+    EVE   W   walk W -> XA -> XB -> NR  [via through X in D1]
+    EVE   NR  MOVE: hang NIGHT in BRASS, taking F   [hand: F]
+    EVE   NR  walk NR -> XB -> XA -> W  [via through X in D1]
+    EVE   W   MOVE: hang F in D3 (the Flip onto ST)
+    EVE   W   through the ten-year door (in TF) to AFTER
+    AFTER W   walk W -> GH -> HL -> GH -> W -> XA -> XB -> NR  [via through leaf in S; through leaf in the row; through leaf in the row; through leaf in S; through X in D1; blue door 148]

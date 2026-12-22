@@ -7,7 +7,7 @@ Every number below is MAP02's (the lobby x 0..512, y 0..448, floor 0, ceiling 33
 moved by the excerpt's (dx, dy).
 
   U       the lobby as built. Frame A lies in the checkered floor east of the runner (A: 64 by 153.6, its north
-          end 28 from the face under the gallery), its jambs the frames' trim down to FFLOOR, a visual floor portal
+          end 28 from the face under the gallery; under a hatch: frame_into, side22.hatch), its jambs the frames' trim down to FFLOOR, a visual floor portal
           there onto pit A. Frame B stands in the gallery's back wall (x 96..160, z 112..240), its recess B_REAL deep,
           and beyond it copy B, joined to it.
   T       U turned a quarter about x (onside.Turn, k 1.2): the gallery's back wall its floor, the face under the
@@ -51,6 +51,11 @@ GZ = 112                    # the gallery's floor
 A = (352, 266.4, 416, 420)  # frame A lying in the checkered floor east of the runner, B's place mirrored about the
                             # lobby's middle (its north end 28 from the face; not under the rail's gap: the session's
                             # decision of 2026-12-21, PLAN.md)
+RIM_W = 4                   # A lies under a hatch (PLAN.md, "MAP22: key 1 in room 106, the lobby's frame a secret under a
+                            # hatch"; side22.hatch, onside.zs AjarSideHatch): a steel rim this wide round it
+RIM = (A[0] - RIM_W, A[1] - RIM_W, A[2] + RIM_W, A[3] + RIM_W)
+LEAF, LEAF_H = (424, 266.4, 456, 420), 4       # ... the leaf open, folded double on the floor east of it (the ways he goes,
+LEAF_TOP = f"AJ2G{mh2.LOOK or 1}B"             # in U and in T, are west of it); its underside (gfx_hatch22.py)
 A_VCAP = 3.0                # A's move caps his speed out of T's wall at this a tic (the session's decision, 2026-12-21;
                             # onside.zs CapOut); standing still on A's sill in T he is carried on out over it at the
                             # same speed (onsidelobby.zs SILL_PUSH): he comes to rest on the ledge within 96 of T's wall
@@ -94,17 +99,41 @@ def carve(mm, i, features):
     mm.sectors.extend(tmp.sectors[1:])
 
 
-def hole_into(mm, ff, floor, tag=0):
-    """A lying frame's hole ff cut into the floor's sectors, its floor at `floor`, its jambs the frames' trim
-    (side22.hole_into, for an excerpt's sectors)."""
+def frame_into(mm, lb, floor, tag=0, shut=0):
+    """Frame A cut into the lobby's floor: the hatch's steel rim, the hole in it, its floor at `floor` (None: none, the
+    lobby's floor there), its jambs the frames' trim (side22.hole_into, for an excerpt's sectors), and the leaf folded open
+    beside it. `shut` (the hatch's 3D floor's tag): as the level has it at the load, the leaf's place flat floor."""
+    ff = lb.a
     fx1, fy1, fx2, fy2 = ff
+    lx1, _, _, ly2 = lb.box(LEAF)
     for i in range(len(mm.polys)):
         bx = _bbox(mm.polys[i])
-        cut = (max(bx[0], fx1), max(bx[1], fy1), min(bx[2], fx2), min(bx[3], fy2))
-        if cut[0] >= cut[2] or cut[1] >= cut[3]:
+        raw = mm.sectors[i]["raw"]
+        pan = dict(raw, xpanningfloor=float(-lx1 % 32), ypanningfloor=float(ly2 % 154))
+        feats = [(lb.box(RIM), dict(ftex="AJTRIMF")),
+                 (lb.box(LEAF), dict(id=side22.LEAF_TAG, side="AJTRIM") if shut else
+                  dict(floor=LEAF_H, side="AJTRIM", ftex=LEAF_TOP, raw=pan))]
+        if floor is None:
+            feats.insert(1, (ff, {k: mm.sectors[i][k] for k in ("ftex",)}))
+        else:
+            hole = dict(floor=floor, side="AJTRIM", ftex="AJTRIMF")
+            if tag:
+                hole["id"] = tag
+            if shut:
+                hole["raw"] = dict(raw, moreids=str(shut))
+            feats.insert(1, (ff, hole))
+        cuts = []
+        for r, change in feats:
+            cut = (max(bx[0], r[0]), max(bx[1], r[1]), min(bx[2], r[2]), min(bx[3], r[3]))
+            if cut[0] < cut[2] and cut[1] < cut[3]:
+                cuts.append((cut, change))
+        if not cuts:
             continue
         assert mm.sectors[i]["floor"] == 0, f"the lying frame over a sector not of the lobby's floor: {bx}"
-        carve(mm, i, [(cut, dict(floor=floor, side="AJTRIM", ftex="AJTRIMF", **({"id": tag} if tag else {})))])
+        assert "moreids" not in raw and not mm.sectors[i]["id"], mm.sectors[i]
+        carve(mm, i, cuts)
+    if floor is None:
+        return
 
     def on_rim(a, b):
         if a[0] == b[0] and a[0] in (fx1, fx2):
@@ -142,12 +171,12 @@ class Lobby:
 
 
 def composite(base, lb, a_depth, b_depth, light):
-    """A copy's source: the lobby as built (base, _clip of the map before the frames), A's hole a_depth deep (none: 0),
-    B's recess b_depth deep behind the back wall (none: 0), each closed by the frames' trim."""
+    """A copy's source: the lobby as built (base, _clip of the map before the frames), A's hole a_depth deep (none: 0)
+    with its hatch lying open (T, and what is seen through the frames, is only ever come to with it open), B's recess
+    b_depth deep behind the back wall (none: 0), each closed by the frames' trim."""
     src = copy.deepcopy(base)
     src.line_hook = side22.pegged(src)
-    if a_depth:
-        hole_into(src, lb.a, -a_depth)
+    frame_into(src, lb, -a_depth if a_depth else None)
     if b_depth:
         recess(src, lb, lb.wall + b_depth, light)
     return src
@@ -300,7 +329,7 @@ def build(m, base, lb, *, prefix, control, tags, dpit_a, dpit_b, anchors, number
     xj = [x for x in copyb["xcuts"] if abs(x - x1) < 1e-6 or abs(x - x2) < 1e-6]
     assert len(xj) == 2, copyb["xcuts"]
     xj = sorted(xj + [x for x in copyb["xcuts"] if xj[0] < x < xj[1]])     # (copy B's cells may be cut across it)
-    hole_into(m, lb.a, FFLOOR, portal_a)
+    frame_into(m, lb, FFLOOR, portal_a, shut=side22.HATCH_TAG)
     recess(m, lb, yj, light)
     m.cut(*[(x, yj) for x in xj])
     for xa, xb in zip(xj, xj[1:]):

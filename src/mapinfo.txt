@@ -1605,5 +1605,8 @@ DoomEdNums
 {
 	20900 = AjarSideTurn              // a lying frame's numbers, for the move (user_ fields)
 	20904 = AjarSideLobby             // the lobby on its side's numbers, for its things in T (onsidelobby.zs; user_ fields)
-	20905 = AjarSideHatch             // the hatch over MAP26's lying frame (tools/entry26.py, onside.zs; user_ fields)
+	20905 = AjarSideHatch             // the hatch over MAP26's lying frame and MAP22's lobby's (tools/entry26.py, side22.py; onside.zs; user_ fields)
+	20906 = AjarHookSlip              // what hook 1 of the hotel's key rack THEN shows, at a USE of the desk (MAP22, map22.zs)
+	20910 = AjarOwnRack               // MAP27: BLUE's rack on The Chasm's far platform AFTER (rack27.zs)
+	20911 = AjarOwnLamp               // ... its blue lamp; args[0] 1: on an arm from the wall behind it
 }

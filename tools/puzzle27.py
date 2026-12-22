@@ -36,7 +36,14 @@ import sys
 import puzzle27v2 as V
 
 
-VARIANT = "BSR"   # the level as built since 2026-12-16: BS (stages (b) and (c), with the study: B, v2's readings 1 to
+VARIANT = "OUTBLUE" # Doom's part follows its door (2026-12-21, v2's reading 23: OUTANY) with BLUE on its rack on The Chasm's far
+                    # platform AFTER (2026-12-22, reading 24; PLAN.md "MAP27: Doom's part follows its door, the full version,
+                    # part 2"); `python3 tools/puzzle27.py way LOOPT` and the others: the shapes before it
+for _v in ("LOOP", "LOOPR", "LOOPS", "LOOPE", "BSR", "SPREAD1", "SPREAD3", "SPREAD1X", "SPREAD3X",
+           "SPREAD1K", "SPREAD3K", "LOOPT", "OUT1", "OUT1P", "OUT3", "OUTANY", "OUT1U", "OUTBLUE", "OUTBLUEO", "OUTBLUE2"):
+    if __name__ == "__main__" and _v in sys.argv:
+        VARIANT = _v
+# VARIANT = "BSR" # the level as built since 2026-12-16: BS (stages (b) and (c), with the study: B, v2's readings 1 to
                   # 14, with the left leaf in W, reading 17; until 2026-12-16 the level's) and the secret night room
                   # behind the gate with its own door, which the gate (64) does not let through (reading 18: PLAN.md
                   # "MAP27: the secret night room, as built"); SB, reading 16, was stage (b) alone, never built: its
@@ -45,6 +52,12 @@ VARIANT = "BSR"   # the level as built since 2026-12-16: BS (stages (b) and (c),
 
 def configure(no_kill=False):
     V.configure(SECRET_ROOM=None, TY_IN_SB=False, OWN_AT=None, OWN_FRAME=False, OWN_ANY=False, GATE_NARROW=False)
+    V.configure(FOUND_GATE=False, ROW_BOUND=False, BURST_KEEP=False, BLUE_AT=V.HL, FL0=None, ROW_LEAVES_ONLY=False,
+                LEAF_NO_OLD=False, LEAF_STAND=False, TY_TF_ONLY=False, STUDY_FRAME=False, SPREAD=0,
+                EXIT_NEEDS_DOOM=False, ROW_KEEPS=False, DOOM_OUT=0, OUT_HOLE=False,
+                OUT_ANY=False, OUT_SEAL=True, OWN_X=False, OWN_T=V.AFT, OWN_T_STRICT=False, ORDERED=False,
+                OWN_STAND=False, OWN_NARROW=False, OWN_64="game", OWN_EVE_HANG=True, OWN_STAND_ONLY=False,
+                GATE_LETS_OWN=False, G_NARROW=False, FD_FOUND_WAY=False, FD_BACK=False)
     V.configure(VARIANT=VARIANT, **V.VARIANTS[VARIANT])
     V.configure(NO_KILL=no_kill)
     V.EVE_PART.clear()
@@ -75,14 +88,17 @@ def check(way=False, no_kill=False):
     fs = V.way_facts(states, par, bs) if secs else None
     j1, j2 = V.min_journeys(V.out_built), V.min_journeys(V.secret)
     lines = ["puzzle27: model=Refueling Base, id's back passages shut; the second version: the Flip, doorway 2 walled, "
-             "the gate's three leaves (W: the study, ST, CP), the row in HL, the gatehouse, the tenant by rule T, the found door "
-             "behind the burst wall, the left leaf in the study, the secret night room and its own door (tools/puzzle27v2.py VARIANT=BSR, the walks folded)",
+             "the gate's three leaves (W: hung in the frame S, ST, CP), the row in HL, the gatehouse, the tenant by rule T, the found door "
+             "behind the burst wall, Doom's part follows its door, the secret night room and its own door (tools/puzzle27v2.py VARIANT=" + VARIANT + ", the walks folded)",
              f"puzzle27: states={n}",
              f"puzzle27: wayOut={'yes' if ends else 'NO'} moves={dist[be][0] if ends else '-'}",
              f"puzzle27: secretWayOut={'yes' if secs else 'NO'} moves={dist[bs][0] - 1 if secs else '-'}+lever",
              f"puzzle27: journeys: way out {fe['journeys'] if fe else '-'} (fewest {j1[0] if j1 else '-'} with "
              f"{j1[1] if j1 else '-'} moves), secret {fs['journeys'] if fs else '-'} (fewest {j2[0] if j2 else '-'} with "
              f"{j2[1] - 1 if j2 else '-'}+lever)",
+             f"puzzle27: wayOutWithoutTheGate={sum(1 for i in ends if states[i][7] == V.TN_GH)}",
+             f"puzzle27: wayOutWithoutDoomOut={sum(1 for i in ends if not states[i][8] & V.DOUT)}",
+             f"puzzle27: secretWithoutTheGate={sum(1 for i in secs if states[i][7] == V.TN_GH)}",
              f"puzzle27: lostFromTheWayOut={len(lost1)}",
              f"puzzle27: lostFromTheSecret={len(lost2)}",
              f"puzzle27: shutIn={len(shut)}",
@@ -127,7 +143,16 @@ def check(way=False, no_kill=False):
 # Stages (b) and (c) (2026-12-07; the gate's three leaves, the row, the gatehouse, the tenant, the found door behind the
 # burst wall): v2's search, the walks folded; with kills and without; the secret way 14 door moves and the lever. With
 # the secret night room (2026-12-16): its own door taken and hung in its brass frame, 16 and the lever.
-WANT = ("puzzle27: states=", "puzzle27: wayOut=yes moves=10", "puzzle27: secretWayOut=yes moves=16+lever",
+# The gate as a loop, the rough version (2026-12-21, VARIANT LOOPT): the way out 14 door moves (2 journeys), never without
+# the gate whole (the tenant come: the blue card in the burst pocket); the secret way 16 and the lever (4 journeys).
+# Doom's part follows its door (2026-12-21, VARIANT OUTANY): the way out 8 door moves (2 journeys), never without Doom let
+# out (a leaf hung on the eve in another frame than S), the gate not needed; the secret way needs the whole gate.
+# BLUE on its rack (2026-12-22, VARIANT OUTBLUE): the same numbers; the secret way's listing in
+# design/map27-spread/secretway_OUTANY.txt, walked by map27test.zs's MODE 7. The gate whole only in order, as hinge.zs has it
+# (OUTBLUEO), says the same: tools/puzzle27_order.py.
+WANT = ("puzzle27: states=", "puzzle27: wayOut=yes moves=8", "puzzle27: secretWayOut=yes moves=16+lever",
+        "puzzle27: wayOutWithoutDoomOut=0", "puzzle27: noKills: wayOutWithoutDoomOut=0",
+        "puzzle27: secretWithoutTheGate=0", "puzzle27: noKills: secretWithoutTheGate=0",
         "puzzle27: lostFromTheWayOut=0", "puzzle27: lostFromTheSecret=0", "puzzle27: shutIn=0",
         "puzzle27: noWayBackToTheEve=0", "puzzle27: ok=1",
         "puzzle27: noKills: states=", "puzzle27: noKills: lostFromTheWayOut=0", "puzzle27: noKills: lostFromTheSecret=0",
@@ -221,7 +246,7 @@ _V_DEFAULTS = {k: getattr(V, k) for k in ("H", "FAR_EVE_ONLY", "REVIVE", "TENANT
                                            "GATE_NARROW", "OWN_ANY", "OWN_X", "OWN_T", "OWN_STAND", "OWN_NARROW", "OWN_64",
                                            "OWN_EVE_HANG", "GATE_LETS_OWN", "G_NARROW", "FD_FOUND_WAY", "OWN_STAND_ONLY", "FD_PLACE",
                                            "ROW_LEAVES_ONLY", "OPEN174", "NO_SWAP4", "FLIP_MODE", "FLIP_FIRST", "LEAN",
-                                           "HUNG0")}
+                                           "HUNG0", "FOUND_GATE", "ROW_BOUND", "BURST_KEEP", "BLUE_AT", "LEAF_NO_OLD", "LEAF_STAND", "TY_TF_ONLY")}
 
 
 def study_lines(name, way=True):
