@@ -1240,23 +1240,6 @@ model is `tools/puzzle28.py`. It is in the game's order: MAP27's `next` and MAP3
 `secretnext` is still MAP34); its own `next` is MAP29 since MAP29's first version (2026-12-10; MAP29's `next` is MAP30 since MAP30's first version, 2026-12-12). Owed, each struck by the task that
 builds it:
 
-- **Rig 2 as a body, in the big machine's kind** (2026-12-22, Vadim: "small machine "rig2" doesn't look like
-  machine at all. It's just frame and I was missing it all this time. Can we make it more similar to how big machine
-  looks, just smaller? Not as just frame and drawing on the wall?"). Yes. Today the housing's cheeks, the plate and
-  the trays are wall pictures round a frame (`tools/map_return.py:481-500`, `tools/gfx_quarter.py`); the 15th and the
-  13th here, and the lab QUARTER. Plan and sizes in "Vadim's notes of 2026-12-22", at the end; built after
-  `map23-rigs` (the stock rigs 3 to 5 are bodies "after rig 2"), from one body function for all four rigs.
-  **Changed 2026-12-22 by the item below**: the frame he walks through is no longer rig 2. That frame gets a
-  shallow body of its own as the check frame, and rig 2 is a second, small body in the same room.
-- **The frame of the 36 hours is the CHECK FRAME, and rig 2 stands beside it, forward only** (decided
-  2026-12-22 with Vadim, **nothing built**; "Rig 2 and the check frame", at the end; `STORY.md`, "How a time
-  door reaches" and point 6). Vadim: "the only way we're using small machine in the game is our 36 hours move
-  back ... Maybe for 36 hours we need to use something else". Owed, one task, no change to the puzzle or to
-  `tools/puzzle28.py`: (1) the plate, the leaf plate and the four lines that say "rig" reworded; (2) the check
-  frame's cheeks and head as shallow bodies, lit on the 15th, open and unwired on the 13th; (3) rig 2 as a
-  small body of its own with a hatch, a cage at its mouth, its plate "REACH: TEN YEARS ON" and the tag "STOOD
-  DOWN", the same on both days; (4) the lab QUARTER the same; (5) MAP23's photograph: its rig drawn as the
-  hatch machine. **A**: the story's one machine that goes both ways, and Machine 7 without a reason.
 - ~~**MAP22's corner**~~ (decor): built 2026-12-08 with the second version: the stand's rail and trestles under the
   leaning clocked door (`town.zs` Map22Stand, three wall sprites), the tag unmoved, MAP22's tests as they were.
 - ~~**The second version**~~: built and merged 2026-12-08 (task `map28-second`, with `map28-second-hill` joined into

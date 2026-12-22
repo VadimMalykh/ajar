@@ -97,3 +97,60 @@ Model AjarOwnLamp
 	Scale 1.0 1.0 1.2
 	FrameIndex AJ7R C 0 0
 }
+// MAP28's check frame and rig 2: the cage, the catch pole, the trays, the fittings, the lamp (tools/gfx_bench.py; checkframe.zs)
+Model AjarBenchPart
+{
+	Path "models"
+	Model 0 "ajbencha.obj"
+	Skin 0 "ajbench.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8R A 0 0
+}
+Model AjarBenchPart
+{
+	Path "models"
+	Model 0 "ajbenchb.obj"
+	Skin 0 "ajbench.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8R B 0 0
+}
+Model AjarBenchPart
+{
+	Path "models"
+	Model 0 "ajbenchc.obj"
+	Skin 0 "ajbench.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8R C 0 0
+}
+Model AjarBenchPart
+{
+	Path "models"
+	Model 0 "ajbenchd.obj"
+	Skin 0 "ajbench.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8R D 0 0
+}
+Model AjarBenchPart
+{
+	Path "models"
+	Model 0 "ajbenche.obj"
+	Skin 0 "ajbench.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8R E 0 0
+}
+Model AjarBenchPart
+{
+	Path "models"
+	Model 0 "ajbenchf.obj"
+	Skin 0 "ajbench.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8R F 0 0
+}
+Model AjarBenchPart
+{
+	Path "models"
+	Model 0 "ajbenchg.obj"
+	Skin 0 "ajbench.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8R G 0 0
+}
