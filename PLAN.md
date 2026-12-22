@@ -667,6 +667,14 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   cannot walk to the hatch until he opens the door from inside (within reach; MODE=2 checks it). Straight through,
   or BLUE taken from in front of the door, never meets it. The mend offered: a brass door that stays open once
   opened. Not built.
+- **MODE 12 fails now and then, on main too** (found 2026-12-22 by task `map24-pit-far-side`): after the load,
+  `loadedBackNow` or `loadedThenAgain` (the walk through the clocked door) failed in 8 of 11 runs on the task's
+  packages (the last round's two among them: he had not moved from x 60 when it was checked) and in 3 of 6 on
+  main's: too few to tell the rates apart; its other checks pass every time. Cause not found. Plan: a reader, then a
+  worker: is it the test's walk or the door after a load. "MAP24: Vadim's note of 2026-12-22", at the end.
+- **Far side 222 (40 years back, the sealed store): 32 of blue trim over the door up to the ceiling**, the same
+  missing `upper=` as 242 had (2026-12-22). Seen only in the second history, where the Institute's blue is right,
+  so the face stays; the strip over it becomes the store's own wall with the next task in MAP24.
 
 ### MAP25 "Open Door Policy"
 
@@ -70550,3 +70558,91 @@ and ZScript differ; the classic package 459 of 459 identical to the labs worker'
 351, 0; MODE 20 618, 0 (with the door carried through both frames, moved from SIDE3); MAP26 MODE 1 90, 0; no script
 error in any log. (A smoke run needs `TIMEOUT=` for the long modes: the script's default of 170 s cut four of the six
 at first.) Merged after it. **Not played by Vadim.**
+
+## MAP24: Vadim's note of 2026-12-22: the trial pit's far side is a boarded-up doorway of raw timber (task `map24-pit-far-side`; a worker on Opus for Claude on Fable)
+
+His words: "Map24 - but how this got there before institute started studying doors (I haven't touched green door yet)"
+(his picture: BEFORE, at the trial pit's railing: a blue slab several storeys high out of the pit, a blue door at its
+foot).
+
+**What it was.** BLUE's far side BEFORE (line 242, the pit's west wall) wore BLUE's trim and its shut blue face from the
+first tic, while the frames BEFORE had been raw timber since 2026-12-20 (task story-frames, which left it out). The pit
+is 416 high (-160..256), the doorway 96, and a two-sided line with no upper of its own shows the other side's trim: 320
+of blue over the doorway. The same strip stood on the other side too, over the back of the far side's stub, in the face
+yard A has west of the pit (256 high, seen from the ground).
+
+**Built.**
+- tools/ajarmap.py: `RAW_BOARDS`, `RAW_FAR` (raw timber trim, the boards); `recess(blank=)` holds for a far side too:
+  its face while its door is not hung, written on the portal line's sides as `user_shut`.
+- src/zscript/rawframe.zs `AjarRawFrame.Blank` (called by `AjarHandler.Link`): a side's `user_shut` is its shut face
+  whatever door it is of. `user_blank` by itself would not do it: it stands in only for AJFRAME, and must (a coloured
+  door shut in a raw frame shows its own face).
+- tools/gfx_rawframe.py `boards_face`: AJRAWBD, 64 by 96: the raw frame's planed stop, seven rough boards across, nailed
+  at both ends, the dark in the gaps.
+- tools/map_lefthanging.py: 242 is built with `RAW_FAR`. Both walls over it are then the pit's shoring with the wall
+  over it, and yard A's own wall, by look24's hook as over the piers' mouths, in line with the walls beside them.
+- The puzzle, every link, 202, 222 and 243 are as they were: with BLUE hung BEFORE 242 opens, taken down it is boards.
+- map24.zs MODE=11 (tools/smoke_MAP24_11.cfg, 21 views): 242 boards, open with BLUE in 146, boards again; 202, 222, 203,
+  223, 243 with their doors' faces; six views of the pit.
+
+**Checks** (2026-12-22; ./build.sh rc 0; after it only MODE=11's yard view was added, its map24.zs put into the built
+package for the runs):
+- puzzle24 solvable in 13 door actions (165172 states, 0 stuck, as before), doorfacecheck 0, mapcheck 0 problems (286
+  sectors, 248 things), portalcheck MAP24 the same 23 lines as main's.
+- pkgdiff against main's: maps/MAP24.wad (the recess's and stub's two sectors and their lines), AJRAWBD (new),
+  AJ42SDB1 and AJ42SDB2 (the same two pictures, their names exchanged), AJ42SBB0 (64 rows longer at its foot, the rest
+  the same), zscript/map24.zs, zscript/rawframe.zs. No other map; the classic package identical.
+- MAP24 MODE 1 77 checks, 2 154, 6 96, 8 20, 9 1, 10 3, 11 10 (GL and GLES), 40 14: 0 failed; 3 84 views, 5 83 views,
+  7 views.
+- **MODE 12 fails now and then, on main too**: after the load `loadedBackNow` or `loadedThenAgain` (he has not got
+  through the clocked door within 24 tics; at times he has not moved at all). Seven runs here, six with a failure; six
+  runs of main's package, three with one. Why is not found (a monster in his way, or the keys, on a loaded machine);
+  the checks of the company itself passed in every run. The runs are too few to say that the two rates are the same.
+- Looked at, before and after, from the south rail, the east rail, the pit's floor, yard A west of the pit, 242 shut
+  and open: no blue but the leaf of BLUE itself through the open doorway; the walls run on over the doorway in line.
+
+**Left as it is.** 222 (THEN, the sealed store) has BLUE's door face and 32 of blue over it up to the ceiling. In the
+first history as the level starts it cannot be seen: only BLUE leads into the store, and BLUE is behind the brass door,
+which is there only in the second. With BLUE got, GREEN taken out of 141 again (the first history) and BLUE hung THEN
+he can stand in the store and see its blue surround (read from the code and the graph, not played). AJAR_LOOK24=0 (the
+plain level) has raw timber over 242, as it has over the piers' mouths.
+
+## MAP23: Vadim's note of 2026-12-22: the staff in Rosie's photograph (task `map23-keepers-photo`; a worker on Opus for Claude on Fable)
+
+His words: "Map23 - could we get more realistic institute staff pictures?" (his picture: the photograph "ROSIE. THE FIRST
+THROUGH RIG 2" on the yard's west wall NOW, close; the two keepers were a disc, a rectangle and two sticks each beside
+Doom's own shaded demon.)
+
+**What is drawn.** The two keepers of the clock department's SPECIMENS section at rig 2's first run, about 60 pixels
+tall as before (the scene's vanishing point is at eye height, so 63 and 61 pixels where they stand):
+- the one with the catch pole: young, lean, dark hair; braced back on his left foot in the print, both hands on the
+  pole, its butt past his rear hand, the coat drawn over the stride;
+- the other a step behind: older, heavy, bald on top with a ring of hair, glasses, a moustache; he writes on a clipboard
+  (its back to us, a sheet turned over its head) and looks at the animal.
+White coats with collar, lapels, shirt and tie, buttons, pockets, cuffs, folds, open under the last button; dark trousers
+and shoes; each with his shadow on the floor. The rig, the animal, the frame, the caption, NOW's cracks and foxing are
+as they were.
+
+**How** (`tools/gfx_dogs3.py`, beside `_lum_scene`). A person is a body of rounded parts, not flat shapes: a dict
+(`KEEPER_POLE`, `KEEPER_BOARD`) gives where body and face are turned, the coat as rows of ellipses from collar to hem,
+the limbs as joints with radii, hands, feet, and a pole or a board. `_person_body` makes of it the distance to the
+surface and the painted tone (face, lapels, buttons); `_person_pixels(name, hp, camx, horizon, wall)` looks at it from
+the camera's eye height, lights it (`PERSON_LIGHT`, the flash from the left; `PERSON_GLARE`, the frame's glare from the
+right; its own shadows, the hollows darker) and brings it down to the print's pixels, nine samples a pixel: a list of
+(x, y, luminance, cover) from the feet's spot. No sprite of Doom is in it. `_lum_scene` puts those into the scene's
+luminance, so the print's contrast, grain and fading go over them as over the wall. `_person_at` gives the pole's end
+past his front hand, from where `photo_parts` draws it on over the animal. The pixels are kept for the run
+(`lru_cache`): THEN and NOW are one drawing, made once.
+**For the other pictures with staff** (owed): a new dict for each person, `_person_pixels` with his height in pixels,
+and a tone to colour of the picture's own; under about 45 pixels a face is only shade.
+
+**Checks** (a build of this code into the task's scratch, exit 0; 49 minutes with five builds at once on the machine):
+- pkgdiff against main's package: 9923 entries in both, 4 differ, all this photograph's patches (AJDP3TH, AJDP3TO,
+  AJDP3NH, AJDP3NO; about 3000 pixels of each print, about 100 of each overlay: the pole). textures.txt and MAP23's
+  wad are the same, so MAP23's walks were not run again.
+- `MAP=MAP23` MODE=11 on GLES, main's package and this one: the views done, exit 0, no script error; the photograph
+  THEN and NOW from the test's close spot (132 east of the wall) and narrowed in (fov 50, looking up; NOW also at gamma
+  1.5): the keepers read as two men of one photograph with the animal, the pole runs through both hands to the noose.
+  NOW they are faded with the print and the longest crack still runs over them at the chest. His own spot (nearer, at a
+  slant) was not posed.
+- Cost: the whole photograph, THEN and NOW with both people, took 58 s by itself under PyPy on the loaded machine.
