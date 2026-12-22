@@ -10,6 +10,11 @@ AjarDustCrate = "0:255=%[0.14,0.12,0.10]:[0.78,0.70,0.58]"
 // MAP25 AFTER (after.zs, AjarAfterRemains): what was killed NOW, forty years on: darker than AjarDust, grey-brown, no
 // blood colour left (every index by its brightness onto one dull ramp).
 AjarDustAfter = "0:255=%[0.08,0.07,0.06]:[0.60,0.55,0.47]"
+// MAP27 AFTER (then.zs OldCorpse, hinge.zs AjarGateBones): killed on the eve, ten years on (Vadim, 2026-12-22: "these guys
+// I killed just 10 years ago, but corpses look like it was 80 years ago"): dried and darkened, still the creature. Each
+// ramp of Doom's palette at half its colour and two thirds of its light; the reds (blood, a cacodemon's hide) a dark
+// maroon brown, a cacodemon's blue blood near black.
+AjarDried = "0:2=[0,0,0]:[13,10,7]", "3:3=[51,49,45]:[51,49,45]", "4:4=[176,168,154]:[176,168,154]", "5:8=[18,17,16]:[4,4,4]", "9:12=[33,34,24]:[11,13,5]", "13:15=[49,40,32]:[38,29,22]", "16:31=[159,127,117]:[87,49,45]", "32:47=[82,43,40]:[24,11,9]", "48:63=[171,156,140]:[120,89,67]", "64:79=[113,86,64]:[27,23,15]", "80:95=[165,157,145]:[96,91,84]", "96:111=[90,86,79]:[24,23,21]", "112:127=[109,149,93]:[9,13,7]", "128:143=[125,111,95]:[52,42,34]", "144:151=[102,88,71]:[41,34,24]", "152:159=[85,82,67]:[39,39,29]", "160:167=[171,163,107]:[60,33,18]", "168:175=[89,41,33]:[89,41,33]", "176:191=[89,41,33]:[36,16,13]", "192:199=[37,31,37]:[37,31,37]", "200:207=[37,31,37]:[12,10,12]", "208:215=[176,168,154]:[141,92,54]", "216:223=[133,85,50]:[92,52,27]", "224:231=[176,168,154]:[166,158,68]", "232:235=[87,49,26]:[67,31,18]", "236:239=[49,40,30]:[27,19,12]", "240:247=[12,10,12]:[0,0,0]", "248:249=[149,110,74]:[164,148,89]", "250:254=[149,99,131]:[54,14,46]", "255:255=[101,76,70]:[101,76,70]"
 // The manned room lab (crew.zs, AjarCrewFigure): the player's later self at a post, the player's green turned to a
 // pale steel blue (the earlier selves keep the player's own colours).
 AjarLater = "112:127=[200,224,255]:[24,40,88]"
