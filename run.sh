@@ -19,6 +19,9 @@
 # the room with its open front (2026-11-21), does not win: in ten runs of three
 # times through the four goes it never got below 10 left, and after the fourth
 # go the fight begins anew. Watch it; keys and mouse would play along with it.
+# DEMO=4 ./run.sh plays MAP26's crusher's fight by itself, as it is meant to be played: RED hung in the hub's plain
+# east gate, the crusher's switch, back under the press and through RED, the hub's side held. An honest bot with
+# captions (src/zscript/crusherdemo.zs; PLAN.md, "MAP26: the crusher's fight as a demo"); after it the game is yours.
 cd "$(dirname "$0")"
 [ -f build/ajar.pk3 ] || ./build.sh
 LOOK='vid_rendermode|vid_gamma|vid_brightness|vid_contrast|vid_saturation|gl_lightmode|gl_tonemap'
@@ -35,6 +38,7 @@ fi
 # monsters and palette) must not be under Ajar.
 DEMOARGS=()
 [ "${DEMO:-}" = 3 ] && { DEMOARGS=(+set ajar_autotest 20); MAP=MAP32; }
+[ "${DEMO:-}" = 4 ] && { DEMOARGS=(+set ajar_autotest 20); MAP=MAP26; }
 START=(+map "${MAP:-MAP01}")
 [ "${MAP:-}" = TITLE ] && START=()
 # build/ajar-classic.pk3 (Doom II's own maps joined, MAP=CLASSIC) is made by ./build.sh from your doom2.wad
