@@ -87,7 +87,7 @@ DoomEdNums
 	20191 = AjarStream                // ... a stream from the cellar's pipe while the valve is open (both times)
 	20192 = AjarRumble                // ... the heap's rumble NOW while it moves
 	20193 = AjarKennelScales          // the kennel lab (kennel.zs): a pen's scales NOW, its readout and its shutter
-	20194 = AjarStockGate             // MAP23 (map23.zs): a run's Doom gate THEN, which stocks it with its kind
+	20194 = AjarStockGate             // MAP23 (map23.zs): a run's stock rig THEN, which stocks it with its kind
 	20209 = AjarCrushPress            // ... MAP23's press THEN: the crush's roof comes down on what is penned in it
 	20204 = AjarPenLever              // ... MAP23's pens 2 and 3 THEN: their gates' levers, "Occupied." while the tenant lives
 	20040 = AjarZone
