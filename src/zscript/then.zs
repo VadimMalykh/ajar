@@ -1340,7 +1340,7 @@ class AjarThenHandler : EventHandler
 		c.of = of;
 		c.who = a;
 		c.at = at;
-		c.weight = a.Mass;
+		c.weight = Map27.IsBreaker(a) ? 0 : a.Mass;      // (MAP27's breaker may die in the burst fire door: its bones are no step there, kennel.zs)
 		c.bodyRadius = a.radius;
 		c.A_SetTranslation(AjarHinge.Vacant() ? 'AjarDried' : 'AjarDust');      // (MAP27: ten years, not forty)
 		if (of && !atStart) c.FadeIn();

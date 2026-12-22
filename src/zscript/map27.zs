@@ -101,6 +101,7 @@ class Map27 : EventHandler
 	{
 		Forward();
 		DoomTick();
+		BreakTick();
 		for (int k = 0; k < 6; k++)
 		{
 			int dt = k < 3 ? 0 : EVE_TAGS, j = k % 3;
@@ -157,7 +158,7 @@ class Map27 : EventHandler
 		if (IsAway(a)) return true;
 		if (!NoCompany(a)) return false;
 		let hg = AjarHinge(EventHandler.Find("AjarHinge"));
-		return !(hg && hg.afterOwn.Find(a) < hg.afterOwn.Size());
+		return !(hg && (hg.afterOwn.Find(a) < hg.afterOwn.Size() || hg.eveOwn.Find(a) < hg.eveOwn.Size()));
 	}
 	bool IsTenant(Actor a) { return a && (monA.Find(a) < monA.Size() || monE.Find(a) < monE.Size()); }
 
@@ -343,9 +344,9 @@ class Map27 : EventHandler
 // stand, takes id's specials and damage off, boards up the blue door, and puts away everything of id's that stands
 // there (PutAway: no state, out of the blockmap, dormant: monsters, items, cards, lamps, corpses). What was id's is kept
 // in the arrays below. DoomTick: the first time a leaf of the gate hangs on the eve in any frame but S, Doom is out for
-// good (doomOut; DoomBreaksOut): id's house as it was, door 166 burst at both times with a quake and a blast, The Chasm's
-// dwellers behind the leaves AFTER (hinge.zs AfterCompany), a company of four on the eve before that leaf (hinge.zs
-// EveCompanyTick). Taken down again the leaf changes nothing. (With a leaf in his hand and none hung he cannot be
+// good (doomOut; DoomBreaksOut): id's house as it was, door 166 burst AFTER, and on the eve a little later by a hell
+// knight from inside (BreakBegins, BreakTick), The Chasm's dwellers behind the leaves AFTER (hinge.zs AfterCompany), a
+// company of four on the eve walking out of that leaf (hinge.zs EveCompanyTick). Taken down again the leaf changes nothing. (With a leaf in his hand and none hung he cannot be
 // AFTER: no wide door goes through the ten-year frame, hinge.zs Narrow. So "no Doom at all AFTER" is never seen.)
 extend class Map27
 {
@@ -581,47 +582,47 @@ extend class Map27
 			if (MarkOf(s) == REST) CeilTo(s, stCeil[i]);
 		}
 		for (int i = 0; i < away.Size(); i++) BringBack(i);
-		BurstDoor();
-		FreeCompany();
-		let mo = players[consoleplayer].mo;
-		if (mo) mo.A_Quake(6, 45, 0, 8192, "");
-		S_StartSound("world/barrelx", CHAN_AUTO, 0, 1.0, ATTN_NONE);
+		BreakBegins();
 		let hg = AjarHinge.Get();
 		if (hg) hg.DoomIsOut();
 		if (CVar.GetCVar("ajar_autotest").GetInt())
-			Console.Printf("AJARTEST info Doom is out at t=%d: leaf %d in %d on the eve; %d things back, door 166 burst %d", level.maptime, AjarHinge.LeafK(AjarHinge.Num(leaf)), outFrame, away.Size(), brokenOpen);
+			Console.Printf("AJARTEST info Doom is out at t=%d: leaf %d in %d on the eve; %d things back, door 166 burst AFTER %d", level.maptime, AjarHinge.LeafK(AjarHinge.Num(leaf)), outFrame, away.Size(), brokenOpen);
 	}
-	// The fire door 166 burst, at both times, for good: its way open, its frame whole, no monster held any more; the leaf
-	// torn in pieces (tools/gfx_fire27.py), AFTER the same pieces ten years rusted: the big half lying outside it, the
-	// other leaning on the south jamb, the leaf's torn top in its slot, scraps. The way by them 64 and more (96 between the
-	// leaning half and the north jamb).
-	void BurstDoor()
+	// The fire door 166 burst, for good, at time t (0 AFTER, 1 the eve: doorS): its way open, its frame whole, no monster held
+	// any more; the leaf torn in pieces (tools/gfx_fire27.py), AFTER the same pieces ten years rusted, with a light on them:
+	// the big half lying outside it, bulged outward and clawed through, the other leaning on the south jamb, the leaf's torn
+	// top in its slot (over every head), scraps (walked over). The two halves are solid (AjarFireWreckBlock, AjarFireWreckLow);
+	// the opening is clear for 96 of its 128 beside the leaning one, and 67 deep between it and the big one.
+	void BurstDoor(int t)
 	{
-		for (int t = 0; t < doorS.Size(); t++)
+		if (t >= doorS.Size()) return;
+		Sector s = doorS[t];
+		double top = 1e9;
+		for (int i = 0; i < s.lines.Size(); i++)
 		{
-			Sector s = doorS[t];
-			double top = 1e9;
-			for (int i = 0; i < s.lines.Size(); i++)
-			{
-				Line l = s.lines[i];
-				if (!l.backsector) continue;
-				Sector o = l.frontsector == s ? l.backsector : l.frontsector;
-				top = min(top, o.ceilingplane.ZAtPoint(o.centerspot));
-				l.special = 0;
-				l.flags &= ~Line.ML_BLOCKMONSTERS;
-			}
-			CeilTo(s, top);
-			if (abs(s.ceilingplane.ZAtPoint(s.centerspot) - top) < 0.01) brokenOpen++;
-			bool old = t == 0;               // (doorS: AFTER, the eve)
-			Vector2 c = s.centerspot;
-			Wreck(old, 0, c + (-122, 48), 0, 18);
-			Wreck(old, 1, c + (0, -62), 0, 0);
-			Wreck(old, 2, c, top, 0);
-			Wreck(old, 3, c + (72, 26), 0, 40);
-			Wreck(old, 3, c + (104, -52), 0, 160);
-			Wreck(old, 3, c + (-84, -34), 0, 260);
-			Vector2 b = c + (0, -48);
-			Actor.Spawn("AjarFireWreckBlock", (b, level.PointInSector(b).floorplane.ZAtPoint(b)));
+			Line l = s.lines[i];
+			if (!l.backsector) continue;
+			Sector o = l.frontsector == s ? l.backsector : l.frontsector;
+			top = min(top, o.ceilingplane.ZAtPoint(o.centerspot));
+			l.special = 0;
+			l.flags &= ~Line.ML_BLOCKMONSTERS;
+		}
+		CeilTo(s, top);
+		if (abs(s.ceilingplane.ZAtPoint(s.centerspot) - top) < 0.01) brokenOpen++;
+		bool old = t == 0;
+		Vector2 c = s.centerspot;
+		Vector2 lie = c + (-150, 56);
+		Wreck(old, 0, lie, 0, 18);
+		Wreck(old, 1, c + (0, -62), 0, 0);
+		Wreck(old, 2, c, top, 0);
+		Wreck(old, 3, c + (72, 26), 0, 40);
+		Wreck(old, 3, c + (104, -52), 0, 160);
+		Wreck(old, 3, c + (-84, -34), 0, 260);
+		Stand("AjarFireWreckBlock", c + (0, -48));
+		for (int i = 0; i < 6; i++)
+		{
+			let w = Stand("AjarFireWreckLow", lie + Actor.RotateVector(((i % 2) ? 18 : -18, (i / 2 - 1) * 30), 18));
+			if (w && i % 2) w.A_SetSize(-1, 22);
 		}
 	}
 	static void Wreck(bool old, int f, Vector2 p, double z, double angle)
@@ -629,6 +630,156 @@ extend class Map27
 		if (f != 2) z = level.PointInSector(p).floorplane.ZAtPoint(p);
 		let w = Actor.Spawn(old ? "AjarFireWreckOld" : "AjarFireWreck", (p, z));
 		if (w) { w.frame = f; w.angle = angle; }
+	}
+	static Actor Stand(class<Actor> k, Vector2 p) { return Actor.Spawn(k, (p, level.PointInSector(p).floorplane.ZAtPoint(p))); }
+
+	// --- the break told (2026-12-22, Vadim of the burst: "it's difficult to understand how that happens when I just put the
+	// door out, any clues") ---------------------------------------------------------------------------------------------
+	// When a leaf hangs outside S on the eve (DoomBreaksOut) all is Doom's AFTER at once, and AFTER the fire door has long
+	// been burst. On the eve it is burst before his ears and eyes, by one of Doom's own a fire door does not hold: a hell
+	// knight (the breaker; at every skill) inside the wing, at the door, out of the opening's sight. Its roar at the door
+	// (ROAR_T tics on), three blows (BLOW_N) on the steel (BLOW1, each BLOW_STEP after), at each the leaf driven out and back
+	// (AjarFireJolt), dust from the lintel, a small quake near it; with the third the door bursts (BurstDoor), the big quake,
+	// the six are free (FreeCompany), and the knight walks out by the wreck, from then on a monster as any other. If the
+	// door stands open as the leaf hangs, the roar comes at once and the blows once it has shut itself. From the leaf on the
+	// door answers no USE. Until the burst the knight is moved by hand (no thought, no hurt). All of it is in a saved game.
+	enum EBreak { B_NONE, B_WAIT, B_BLOWS, B_BURST };
+	const ROAR_T = 10; const BLOW1 = 35; const BLOW_STEP = 35; const BLOW_N = 3;
+	const HEARD = 0.2;                  // (these sounds' attenuation: through the whole house, from the door's side)
+	int breakState, breakBase, blows, roarAt, burstAt;
+	int blowAt[BLOW_N];
+	Actor breaker;
+	AjarFireJolt doorMark;              // at the leaf's outer face: the sounds' place, the jolt, the dust
+	int breakerWay, breakerStuck;       // (its way out: the next of BreakerPoint's; -1 let go)
+
+	static bool IsBreaker(Actor a) { if (!Vacant()) return false; let me = Get(); return me && a && me.breaker == a; }
+	Vector2 DoorPoint(double x, double y) { return doorS[1].centerspot + (x + 96, y + 1120); }      // (MAP10's numbers, on the eve)
+	double DoorOpen() { Sector s = doorS[1]; return s.ceilingplane.ZAtPoint(s.centerspot) - s.floorplane.ZAtPoint(s.centerspot); }
+	void DoorDeaf()
+	{
+		Sector s = doorS[1];
+		for (int i = 0; i < s.lines.Size(); i++) if (s.lines[i].backsector) s.lines[i].special = 0;
+	}
+	void BreakBegins()
+	{
+		if (doorS.Size() < 2) return;
+		BurstDoor(0);
+		DoorDeaf();
+		bool open = DoorOpen() > 0.5;
+		Vector2 m = DoorPoint(-104, -1120);
+		doorMark = AjarFireJolt(Actor.Spawn("AjarFireJolt", (m, doorS[1].floorplane.ZAtPoint(doorS[1].centerspot))));
+		// in the hall's corner south of the door, beside it: seen through the open door only from the opening itself
+		Vector2 p = DoorPoint(-38, -1254);
+		breaker = Actor.Spawn("HellKnight", (p, level.PointInSector(p).floorplane.ZAtPoint(p)));
+		if (breaker)
+		{
+			breaker.angle = 90;
+			ByHand(breaker);
+			breaker.bInvulnerable = true; breaker.bNoDamage = true;
+		}
+		breakState = open ? B_WAIT : B_BLOWS;
+		breakBase = level.maptime;
+		if (open) Roar();
+		SayBreak(String.Format("the breaker %s, the fire door %s", breaker ? String.Format("at (%.0f,%.0f)", breaker.pos.x, breaker.pos.y) : "has no place", open ? "open: it waits until that has shut" : "shut"));
+	}
+	static void SayBreak(string s) { if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the break at t=%d: %s", level.maptime, s); }
+	void Roar()
+	{
+		roarAt = level.maptime;
+		if (doorMark) doorMark.A_StartSound("knight/sight", CHAN_VOICE, CHANF_OVERLAP, 1.0, HEARD);
+		SayBreak("the roar");
+	}
+	// a monster moved by hand: it stands in its own first state, without thought; LetGo gives it back to Doom
+	static void ByHand(Actor a)
+	{
+		a.target = null;
+		a.SetState(a.SpawnState, true);
+		a.tics = -1;
+		NoSense(a);
+	}
+	// (ajar.zs gives every monster its AjarSense a tic after it is made: taken from one moved by hand each tic)
+	static void NoSense(Actor a) { let si = a ? a.FindInventory("AjarSense") : null; if (si) si.Destroy(); }
+	static bool StillByHand(Actor a) { return a && a.health > 0 && a.tics == -1 && a.InStateSequence(a.CurState, a.SpawnState); }
+	static void LetGo(Actor a)
+	{
+		if (!a || a.health <= 0) return;
+		a.bInvulnerable = a.Default.bInvulnerable; a.bNoDamage = a.Default.bNoDamage;
+		if (!a.FindInventory("AjarSense")) a.GiveInventoryType("AjarSense");
+		if (!StillByHand(a)) return;                     // (hurt meanwhile: awake by itself)
+		let mo = players[consoleplayer].mo;
+		if (mo && mo.health > 0 && !(mo.player.cheats & CF_NOTARGET)) { a.target = mo; a.SetState(a.SeeState); }
+		else a.SetState(a.SpawnState);
+	}
+	// one tic of its walk toward `to` at its own pace, its walking pictures by hand; true once it is there
+	static bool March(Actor a, Vector2 to, out int stuck)
+	{
+		Vector2 d = to - a.pos.xy;
+		double n = d.Length(), pace = a.Default.speed / max(1, a.SeeState.tics);
+		if (n < 0.5) return true;
+		a.angle = VectorAngle(d.x, d.y);
+		a.frame = (level.maptime / 5) % 4;
+		if (a.TryMove(a.pos.xy + d / n * min(n, pace), 1)) { a.SetZ(a.floorz); stuck = 0; }
+		else stuck++;
+		return n <= pace && stuck == 0;
+	}
+	void BreakTick()
+	{
+		if (breakState == B_NONE || doorS.Size() < 2) return;
+		if (breakState == B_BURST) { BreakerOut(); return; }
+		if (breakState == B_WAIT)
+		{
+			NoSense(breaker);
+			if (DoorOpen() > 0.5) return;
+			breakState = B_BLOWS;
+			breakBase = level.maptime - BLOW1 + 24;          // (it comes to the door meanwhile)
+			SayBreak("the fire door has shut itself");
+		}
+		NoSense(breaker);
+		int at = level.maptime - breakBase;
+		if (!roarAt && at >= ROAR_T) Roar();
+		int next = BLOW1 + BLOW_STEP * blows;
+		if (breaker)
+		{
+			Vector2 strike = DoorPoint(-60, -1120), to = breaker.pos.y < strike.y - 2 ? DoorPoint(-36, -1120) : strike;     // (along the wall first)
+			int no;
+			if (at < next - 10 || (breaker.pos.xy - strike).Length() > 40) March(breaker, to, no);
+			if (at >= next - 10 && (breaker.pos.xy - strike).Length() <= 40)
+			{
+				breaker.angle = 180;
+				breaker.frame = at >= next ? 6 : at >= next - 4 ? 5 : 4;        // (its blow: E, F, G)
+			}
+			else if (blows > 0 && at < next - BLOW_STEP + 8) breaker.frame = 6;
+		}
+		if (at < next) return;
+		blowAt[blows++] = level.maptime;
+		SayBreak(String.Format("blow %d", blows));
+		if (doorMark) doorMark.Struck(blows == BLOW_N);
+		if (blows < BLOW_N) return;
+		breakState = B_BURST;
+		burstAt = level.maptime;
+		BurstDoor(1);
+		FreeCompany();
+		let mo = players[consoleplayer].mo;
+		if (mo) mo.A_Quake(6, 45, 0, 8192, "");
+		if (breaker) { breaker.bInvulnerable = false; breaker.bNoDamage = false; }
+		SayBreak(String.Format("the fire door bursts; %d of the wing free", companyFreed));
+	}
+	// after the burst: out by the wreck into the octagon on its own feet, then (or once hurt, or before somebody in its way) let go
+	void BreakerOut()
+	{
+		if (breakerWay < 0) return;
+		static const double wx[] = { -140, -160, -236 };
+		static const double wy[] = { -1126, -1160, -1196 };
+		NoSense(breaker);
+		if (level.maptime < burstAt + 12) return;
+		if (StillByHand(breaker) && breakerStuck < 6)
+		{
+			if (March(breaker, DoorPoint(wx[breakerWay], wy[breakerWay]), breakerStuck)) breakerWay++;
+			if (breakerWay < 3) return;
+		}
+		breakerWay = -1;
+		LetGo(breaker);
+		if (breaker) SayBreak(String.Format("the breaker let go at (%.0f,%.0f)", breaker.pos.x, breaker.pos.y));
 	}
 	// the eve's company behind the door is loose, and has heard it
 	const EVE_COMPANY = 20640;          // (map_vacant.EVE_COMPANY_TID, the eve's tag)
@@ -663,10 +814,109 @@ class AjarFireWreck : Actor
 		Stop;
 	}
 }
-class AjarFireWreckOld : AjarFireWreck { }
-// the leaning half stands in the way (unseen)
+// AFTER the two halves have a light on them, the old leaves' own (hinge.zs LeafLight), or they are lost in the dark
+// (attached again now and then: a saved game keeps the actor)
+class AjarFireWreckOld : AjarFireWreck
+{
+	override void Tick()
+	{
+		Super.Tick();
+		if (frame < 2 && (level.maptime % 35 == 1 || GetAge() < 2))
+			A_AttachLight('rust', DynamicLight.PointLight, Color(255, 255, 214, 170), frame ? 144 : 208, frame ? 144 : 208, DynamicLight.LF_ATTENUATE, (frame ? 0 : -48, 0, 80));
+	}
+}
+// the leaning half stands in the way (unseen); solid from the moment nobody stands where it is, so that the burst puts it
+// on no one
 class AjarFireWreckBlock : Actor
 {
-	Default { Radius 16; Height 80; +SOLID +INVISIBLE +NOGRAVITY +DONTSPLASH }
+	Default { Radius 16; Height 80; +INVISIBLE +NOGRAVITY +DONTSPLASH }
 	States { Spawn: TNT1 A -1; Stop; }
+	override void Tick()
+	{
+		Super.Tick();
+		if (bSolid) return;
+		let it = BlockThingsIterator.Create(self, radius + 64);
+		while (it.Next())
+		{
+			Actor a = it.thing;
+			if (a == self || a.health <= 0 || !(a.bIsMonster || a.player)) continue;
+			double r = radius + a.radius;
+			if (abs(a.pos.x - pos.x) < r && abs(a.pos.y - pos.y) < r) return;
+		}
+		bSolid = true;
+	}
+}
+// the big half on the floor, in six low pieces: stepped onto
+class AjarFireWreckLow : AjarFireWreckBlock
+{
+	Default { Height 14; +ACTLIKEBRIDGE }         // (its door side higher: BurstDoor)
+}
+// the shut fire door as a blow strikes it from inside: the leaf driven out before its own face for JOLT tics (a model,
+// frame E) and jumping in its frame, dust from the lintel, the blow's sounds
+class AjarFireJolt : Actor
+{
+	const JOLT = 7;
+	int shownUntil;
+	bool shifted;
+	Default { Radius 8; Height 96; +NOBLOCKMAP +NOGRAVITY +DONTSPLASH }
+	States
+	{
+	Spawn:
+		AJ7F E -1;
+		Stop;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		if (!shownUntil) bInvisible = true;
+	}
+	void Struck(bool last)
+	{
+		let lv = Map27.Get();
+		double q = Map27.HEARD;
+		A_StartSound("doors/dr2_clos", CHAN_BODY, CHANF_OVERLAP, 1.0, q, last ? 0.35 : 0.5);
+		A_StartSound("cyber/hoof", CHAN_WEAPON, CHANF_OVERLAP, 1.0, q, last ? 0.4 : 0.55);
+		if (last)
+		{
+			A_StartSound("weapons/sawhit", CHAN_ITEM, CHANF_OVERLAP, 1.0, q, 0.5);      // (the steel tearing)
+			A_StartSound("spider/walk", CHAN_5, CHANF_OVERLAP, 1.0, q, 0.45);           // (and falling)
+		}
+		else
+		{
+			A_Quake(3, 12, 0, 1024, "");
+			bInvisible = false;
+			shownUntil = level.maptime + JOLT;
+			Shift(true);
+		}
+		// dust: a curtain off the lintel's whole width, out of the wall's face, falling to the floor; some of it a haze
+		for (int i = 0; i < (last ? 260 : 150); i++)
+		{
+			bool haze = i % 3 == 0;
+			int g = random[Dust27](188, 232);
+			A_SpawnParticle(Color(g, g - 8, g - 26), SPF_FULLBRIGHT, random[Dust27](35, 65), haze ? frandom[Dust27](14, 26) : frandom[Dust27](3, 8), 0,
+				frandom[Dust27](-46, -27), frandom[Dust27](-70, 70), frandom[Dust27](80, 98),
+				frandom[Dust27](-1.1, 0), frandom[Dust27](-0.3, 0.3), haze ? frandom[Dust27](-0.9, 0) : frandom[Dust27](-1.2, 0.3), 0, 0, haze ? -0.02 : -0.08,
+				haze ? 0.45 : 1.0, -1, haze ? 0.3 : 0.02);
+		}
+	}
+	// the leaf jumps LIFT up in its frame and falls back
+	const LIFT = 5;
+	void Shift(bool on)
+	{
+		let lv = Map27.Get();
+		if (!lv || shifted == on || lv.doorS.Size() < 2) return;
+		shifted = on;
+		Sector s = lv.doorS[1];
+		double z = s.floorplane.ZAtPoint(s.centerspot);
+		Map27.CeilTo(s, z + (on ? LIFT : 0));
+		SetZ(z + (on ? LIFT : 0));
+	}
+	override void Tick()
+	{
+		Super.Tick();
+		if (IsFrozen()) { shownUntil++; return; }
+		if (bInvisible || level.maptime < shownUntil) return;
+		bInvisible = true;
+		Shift(false);
+	}
 }

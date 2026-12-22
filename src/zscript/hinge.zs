@@ -1692,6 +1692,7 @@ class AjarHinge : EventHandler
 			// (old bones: the tenant lived and died in the ten years between, so in after.zs's tint for what lies dead years
 			// on AFTER (AjarDustAfter: grey-brown, no blood left; then.zs's AjarDust came out a pale blur in the lit pocket);
 			// Vadim, 2026-12-08: "After 10 years mastermind's corpse is still fresh?")
+			// (MAP27 since 2026-12-22: AjarDried, ten years as all its old corpses)
 			bonesHome = b;
 			let bones = Actor.Spawn("AjarGateBones", (b, level.PointInSector(b).floorplane.ZAtPoint(b)));
 			if (bones) { bones.angle = 30; bones.A_SetTranslation(Vacant() ? 'AjarDried' : 'AjarDustAfter'); holeDress.Push(bones); }
@@ -1920,18 +1921,137 @@ class AjarHinge : EventHandler
 		}
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the eve's wall burst at t=%d", level.maptime);
 	}
-	// Doom comes out of the leaf he hung (map27.zs DoomBreaksOut): two imps and two demons on the eve before its frame, one every 25
-	// tics from a second on, each where there is room for it; one that finds none in five seconds does not come
+	// Doom comes out of the leaf he hung (map27.zs DoomBreaksOut): two imps and two demons walk out of it on the eve, one
+	// after another from a second on (2026-12-22; until then they came by teleport fog before its frame). As it hangs they
+	// stand in the gatehouse beside that leaf's far side, where he does not see them through the open leaf (HideAt, Seen);
+	// each walks before the opening, through it, clear of the frame and a little aside (Map27.March, by hand), then it is a monster as any
+	// other. One he hurts on the way, or stands before, is let go where it is and finds him as Ajar's monsters do, through the
+	// door (eveOwn: Map27.KeepsIn). The leaf taken down meanwhile: those still in the gatehouse are let go there. If one
+	// finds no place beside the far side, it comes by the fog before the frame as before (FogOne).
+	const COMPANY = 4;
+	const EVE_FIRST = 35; const EVE_NEXT = 25;
+	Array<Actor> eveOwn;                // the four, once made
+	Array<int> eveStep, eveStuck;       // each: 0 waits, 1 to before the opening, 2 into it, 3 out before the frame, 4 let go
+	int companyThrough, companyFog;       // (the tests: walked through; came by fog)
+	clearscope static string EveKind(int k) { return k % 2 ? "Demon" : "DoomImp"; }
+	// does he see a body of radius r at p through the far side fa, whose leaf hangs in the frame line fr?
+	static bool Seen(Vector2 p, double r, Line fr, Line fa, Actor mo)
+	{
+		Vector2 n1 = Front(fr), n2 = Front(fa), m1 = Mid(fr), m2 = Mid(fa);
+		Vector2 r1 = (-n1.y, n1.x), r2 = (n2.y, -n2.x);          // (his right as he looks in; the same beyond)
+		double d = (mo.pos.xy - m1) dot n1, side = (mo.pos.xy - m1) dot r1, half = fa.delta.Length() / 2 + 4;
+		if (d <= 0) return false;                                // (behind the frame's wall)
+		for (int k = 0; k < 4; k++)
+		{
+			Vector2 q = p + ((k & 1) ? r : -r, (k & 2) ? r : -r) - m2;
+			double deep = q dot n2, lat = q dot r2;
+			if (deep <= 0) continue;
+			if (abs(side + (lat - side) * d / (d + deep)) < half) return true;
+		}
+		return false;
+	}
+	bool HideAt(Actor a, Line fr, Line fa, Actor mo)
+	{
+		Vector2 n = Front(fa), t = (-n.y, n.x), best;
+		double cost = 1e9;
+		for (int side = -1; side <= 1; side += 2)
+			for (double lat = 64 + a.radius + 8; lat <= 560; lat += 16)
+				for (double deep = a.radius + 4; deep <= 440; deep += 16)
+				{
+					if (lat + deep >= cost) break;
+					Vector2 p = Mid(fa) + n * deep + t * side * lat;
+					if (!InGatehouse(p, EVE) || Seen(p, a.radius, fr, fa, mo)) continue;
+					a.SetOrigin((p, level.PointInSector(p).floorplane.ZAtPoint(p)), false);
+					if (!a.TestMobjLocation()) continue;
+					best = p;
+					cost = lat + deep;
+				}
+		if (cost > 1e8) return false;
+		a.SetOrigin((best, level.PointInSector(best).floorplane.ZAtPoint(best)), false);
+		a.angle = VectorAngle(-n.x, -n.y);
+		return true;
+	}
 	void EveCompanyTick()
 	{
 		let lv = Map27.Get();
-		if (!lv || !lv.doomOut || companyMade + companyDropped >= 4) return;
-		int k = companyMade + companyDropped;
-		if (level.maptime < lv.doomOutAt + 35 + 25 * k) return;
-		static const string kind[] = { "DoomImp", "Demon", "DoomImp", "Demon" };
+		if (!lv || !lv.doomOut) return;
+		let mo = players[consoleplayer].mo;
+		let ol = AjarDoor(lv.outLeaf);
+		int k = ol ? LeafK(Num(ol)) : 0;
+		Line fa = k ? FarLine(k, EVE) : null;
+		if (!eveOwn.Size())
+		{
+			Line fr = L(lv.outFrame);
+			for (int i = 0; i < COMPANY; i++)
+			{
+				Actor a = null;
+				if (fa && fr && mo)
+				{
+					Vector2 p = Mid(fa) + Front(fa) * 200;
+					a = Actor.Spawn(EveKind(i), (p, level.PointInSector(p).floorplane.ZAtPoint(p)));
+					if (a && !HideAt(a, fr, fa, mo)) { a.ClearCounters(); a.Destroy(); a = null; }
+				}
+				if (a)
+				{
+					Map27.ByHand(a);
+					a.bNoBlockMonst = true;           // (the far sides and the row block monsters: these come through)
+					a.bSolid = false;                 // (past each other to before the opening; solid from there)
+					companyMade++;
+					if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the company %d (%s) waits beside the far side of leaf %d at (%.0f,%.0f), for frame %d", i + 1, a.GetClassName(), k, a.pos.x, a.pos.y, lv.outFrame);
+				}
+				eveOwn.Push(a); eveStep.Push(0); eveStuck.Push(0);
+			}
+		}
+		AjarFrame hung = ol ? ol.frame : null;
+		Line fr = hung ? L(hung.args[0]) : null;
+		for (int i = 0; i < COMPANY; i++)
+		{
+			Actor a = eveOwn[i];
+			if (a && eveStep[i] < 4) Map27.NoSense(a);
+			if (level.maptime < lv.doomOutAt + EVE_FIRST + EVE_NEXT * i) continue;
+			if (!a) { if (eveStep[i] == 0 && FogOne(i, lv.outFrame)) eveStep[i] = 4; continue; }
+			if (a.health <= 0) continue;
+			if (eveStep[i] == 4)
+			{
+				if (a.bNoBlockMonst && !InGatehouse(a.pos.xy, EVE) && !(fr && BoxNear(a, fr, 0))) a.bNoBlockMonst = false;
+				continue;
+			}
+			bool inside = InGatehouse(a.pos.xy, EVE);
+			bool go = !Map27.StillByHand(a) || !fa || !fr || eveStuck[i] > (eveStep[i] == 3 ? 6 : i > 0 && eveOwn[i - 1] && eveOwn[i - 1].health > 0 && fr && (eveOwn[i - 1].pos.xy - Mid(fr)).Length() < 128 ? 175 : 35);
+			if (!go)
+			{
+				if (eveStep[i] == 0) { if (i > 0 && eveOwn[i - 1] && eveOwn[i - 1].health > 0 && eveStep[i - 1] < 3) continue; eveStep[i] = 1; }
+				Vector2 n = Front(fa);
+				int st = eveStuck[i];
+				bool clear = i == 0 || !eveOwn[i - 1] || eveOwn[i - 1].health <= 0 || eveStep[i - 1] == 4;      // (one after another)
+				if (eveStep[i] == 1 && Map27.March(a, Mid(fa) + n * (a.radius + 24), st) && clear) { eveStep[i] = 2; a.bSolid = true; }
+				else if (eveStep[i] == 2 && inside) Map27.March(a, a.pos.xy - n * 64, st);
+				else if (eveStep[i] == 2) { eveStep[i] = 3; companyThrough++; if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the company %d (%s) through the leaf into frame %d at t=%d at (%.0f,%.0f)", i + 1, a.GetClassName(), hung.args[0], level.maptime, a.pos.x, a.pos.y); }
+				if (eveStep[i] == 3)
+				{
+					// clear of the frame, then off to one side, out of the next one's way
+					static const double aside[] = { -76, 76, -150, 150 };
+					Vector2 fn = Front(fr), off = a.pos.xy - Mid(fr);
+					double out_ = off dot fn, clr = a.radius + 28;
+					if (out_ < clr - 1) Map27.March(a, a.pos.xy + fn * 64, st);
+					else go = Map27.March(a, Mid(fr) + fn * (clr + 56) + (-fn.y, fn.x) * aside[i], st);
+				}
+				eveStuck[i] = st;
+			}
+			if (!go) continue;
+			if (eveStep[i] < 3 && CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the company %d (%s) let go in the gatehouse at (%.0f,%.0f), step %d, stuck %d", i + 1, a.GetClassName(), a.pos.x, a.pos.y, eveStep[i], eveStuck[i]);
+			eveStep[i] = 4;
+			a.bSolid = true;
+			Map27.LetGo(a);
+			if (a.target) a.A_StartSound(a.SeeSound, CHAN_VOICE);
+		}
+	}
+	// (the fallback) one before the frame by teleport fog, where there is room for it
+	bool FogOne(int k, int frame)
+	{
 		static const double side[] = { -34, 34, 0, -70, 70 };
-		Line l = L(lv.outFrame);
-		if (!l) { companyDropped = 4 - companyMade; return; }
+		Line l = L(frame);
+		if (!l) return true;
 		Vector2 n = Front(l), t = l.delta.Unit();
 		double z = l.frontsector.floorplane.ZAtPoint(Mid(l));
 		for (int q = 0; q < 20; q++)
@@ -1940,19 +2060,19 @@ class AjarHinge : EventHandler
 			if (!level.IsPointInLevel((p, z))) continue;
 			double fz = level.PointInSector(p).floorplane.ZAtPoint(p);
 			if (abs(fz - z) > 24) continue;
-			let a = Actor.Spawn(kind[k], (p, fz));
+			let a = Actor.Spawn(EveKind(k), (p, fz));
 			if (!a) continue;
 			if (!a.TestMobjLocation() || !a.CheckPosition(p)) { a.ClearCounters(); a.Destroy(); continue; }
-			companyMade++;
-			companyTries = 0;
+			companyFog++;
 			a.angle = VectorAngle(n.x, n.y);
 			Actor.Spawn("TeleportFog", (p, a.pos.z));
 			let mo = players[consoleplayer].mo;
 			if (mo && mo.health > 0 && !(mo.player.cheats & CF_NOTARGET)) { a.target = mo; a.SetState(a.SeeState); }
-			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the company %d (%s) out of frame %d at t=%d at (%.0f,%.0f)", companyMade, a.GetClassName(), lv.outFrame, level.maptime, p.x, p.y);
-			return;
+			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the company %d (%s) by fog before frame %d at t=%d at (%.0f,%.0f)", k + 1, a.GetClassName(), frame, level.maptime, p.x, p.y);
+			return true;
 		}
-		if (++companyTries > 175) { companyTries = 0; companyDropped++; }
+		if (++companyTries > 175) { companyTries = 0; companyDropped++; return true; }
+		return false;
 	}
 
 }

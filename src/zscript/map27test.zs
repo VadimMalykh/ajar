@@ -71,6 +71,12 @@
 //      gateEveNewAge, gateAfterOldAge; The Chasm at both times (AFTER nothing living: the gate's company is its
 //      dwellers' twins), the eve's cacodemon killed: its twin gone from the gatehouse AFTER, its old corpse AFTER in The
 //      Chasm (gateCompanyIsTheChasmsTwins, eveKillTakesTheGatesTwin).
+//  30  the break with the fire door standing open as the leaf hangs, in doorway 3 (2026-12-22): a place for the leaf's
+//      company for every frame; the roar at once, the blows once it has shut; the company through doorway 3; ten-year corpses.
+//  34  as 32, the blows and the burst from the octagon before the door.
+//  31  the break saved and loaded between the leaf's hanging and the burst (tools/smoke_MAP27_31.cfg): the same burst.
+//  32  the break's views: the fire door and its card, the blows, the burst, the breaker, the wreck at both times; 33 the
+//      company out of the row's leaf, the ten-year corpses beside fresh ones (their cfgs take a shot every 3 tics).
 //   8  after the found door and the lever (by script), the plain way out built (the model's layout at the end of MODE
 //      1, by script) and taken AFTER with the cards: the level ends to MAPINFO's next.
 //  18  the gate (the gate lab's G1, G2, G7 in MAP27): each leaf alone in doorway 3 onto its third of the gatehouse,
@@ -436,6 +442,10 @@ class Map27Test : HingeTest
 		else if (mode == 27) TenViews27(mo);
 		else if (mode == 28) GateLookViews27(mo);
 		else if (mode == 29) LoopViews27(mo);
+		else if (mode == 30) BreakOpen27(mo);
+		else if (mode == 31) BreakSave27(mo);
+		else if (mode == 32 || mode == 34) BreakViews27(mo, mode == 34);
+		else if (mode == 33) CompanyViews27(mo);
 		PathTick();
 		Drive27(mo);
 		if (mode < 18 && tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);     // (MODE 1: only if the level has not ended)
@@ -672,16 +682,17 @@ class Map27Test : HingeTest
 			Line l = LineNear((k ? -88 : -104, -1120) + o);
 			if (!l || (l.flags & Line.ML_BLOCKMONSTERS) || l.special != 0) return false;
 		}
-		int n = 0, blocks = 0;
+		int n = 0, blocks = 0, low = 0;
 		let ti = ThinkerIterator.Create("Actor");
 		Actor a;
 		while (a = Actor(ti.Next()))
 		{
 			if ((a.pos.xy - (-96, -1120) - o).Length() > 200) continue;
 			if (a is "AjarFireWreck" && (a is "AjarFireWreckOld") == (t == 1)) n++;
-			if (a is "AjarFireWreckBlock") blocks++;
+			if (a is "AjarFireWreckLow") { if (a.bSolid) low++; }
+			else if (a is "AjarFireWreckBlock" && a.bSolid) blocks++;
 		}
-		return OpenAt((-96, -1120) + o) >= 95 && n == 6 && blocks == 1;
+		return OpenAt((-96, -1120) + o) >= 95 && n == 6 && blocks == 1 && low == 6;
 	}
 	// a monster of the map's put before the door's way (inside) and stepped through it: does it pass?
 	bool MonsterPasses(int t)
@@ -714,6 +725,90 @@ class Map27Test : HingeTest
 		int all, inside, away;
 		[all, inside, away] = EveCompany();
 		Check(w, all == 6 && inside == 6 && away == 0, String.Format("%d living, %d in Doom's part, %d outside", all, inside, away));
+	}
+	// on the eve since a leaf hangs outside S and until the burst: shut or shutting, nobody of Doom's through it, no USE
+	bool EveDoorHolds()
+	{
+		for (int k = 0; k < 2; k++)
+		{
+			Line l = LineNear(E(k ? -88 : -104, -1120));
+			if (!l || !(l.flags & Line.ML_BLOCKMONSTERS) || l.special != 0) return false;
+		}
+		return !lv.burstAt && lv.brokenOpen == 1;
+	}
+	// what happened from the leaf's hanging on, watched each tic
+	int breakerHp, useAtBlows, freedAtBlows, breakHurt;
+	double breakerLetX;
+	bool breakBad;
+	Array<int> compIn, compOut;         // the leaf's company: seen in the gatehouse; the tic it was first out of it, before the frame
+	Array<double> compOff;              // ... and how far off the frame's middle, along it, it came out
+	Array<Actor> fogs;
+	void WatchBreak(Actor mo)
+	{
+		if (!lv.burstAt && lv.companyFreed) breakBad = true;
+		if (lv.breaker && lv.breakerWay == -1 && !breakerLetX) breakerLetX = lv.breaker.pos.x - 2 * SHIFT;
+		Line fr = L(lv.outFrame);
+		while (compIn.Size() < 4) { compIn.Push(0); compOut.Push(0); compOff.Push(0); }
+		for (int i = 0; i < hg.eveOwn.Size() && fr; i++)
+		{
+			Actor a = hg.eveOwn[i];
+			if (!a) continue;
+			if (AjarHinge.InGatehouse(a.pos.xy, AjarHinge.EVE)) { compIn[i] = level.maptime; continue; }
+			if (compOut[i]) continue;
+			compOut[i] = level.maptime;
+			Vector2 d = a.pos.xy - (fr.v1.p + fr.v2.p) / 2;
+			compOff[i] = max(abs(d dot fr.delta.Unit()), abs(d dot AjarHinge.Front(fr)));
+		}
+		let ti = ThinkerIterator.Create("TeleportFog");
+		Actor f;
+		while (f = Actor(ti.Next())) if (fogs.Find(f) == fogs.Size()) fogs.Push(f);
+	}
+	bool CompanyWalked()
+	{
+		bool ok = hg.companyMade == 4 && hg.companyThrough == 4 && hg.companyFog == 0 && hg.companyDropped == 0 && fogs.Size() == 0;
+		for (int i = 0; i < 4 && ok; i++) ok = compIn[i] > 0 && compOut[i] == compIn[i] + 1 && compOff[i] < 40 && (i == 0 || compOut[i] > compOut[i - 1]);
+		return ok;
+	}
+	string CompanyS()
+	{
+		string s = String.Format("frame %d: %d made, %d through, %d by fog, %d not; fogs %d;", lv.outFrame, hg.companyMade, hg.companyThrough, hg.companyFog, hg.companyDropped, fogs.Size());
+		for (int i = 0; i < compIn.Size(); i++) s = s .. String.Format(" %d out at +%d, %.0f from the frame's middle;", i + 1, compOut[i] - lv.doomOutAt, compOff[i]);
+		return s;
+	}
+	bool BreakInOrder()
+	{
+		return !breakBad && lv.roarAt >= lv.doomOutAt && lv.blows == 3 && lv.roarAt < lv.blowAt[0] && lv.blowAt[1] == lv.blowAt[0] + 35 && lv.blowAt[2] == lv.blowAt[1] + 35
+			&& lv.burstAt == lv.blowAt[2] && lv.breakState == Map27.B_BURST && lv.companyFreed == 6;
+	}
+	string BreakS() { return String.Format("from the leaf: roar +%d, blows %d: +%d +%d +%d, burst +%d; freed %d; the knight %s, health %d, way %d", lv.roarAt - lv.doomOutAt, lv.blows, lv.blowAt[0] - lv.doomOutAt, lv.blowAt[1] - lv.doomOutAt, lv.blowAt[2] - lv.doomOutAt,
+		lv.burstAt - lv.doomOutAt, lv.companyFreed, Where(lv.breaker), lv.breaker ? lv.breaker.health : -1, lv.breakerWay); }
+	// a solid piece of the wreck in the player's own box
+	bool SolidWreckIn(Actor mo)
+	{
+		let ti = ThinkerIterator.Create("AjarFireWreckBlock");
+		Actor a;
+		while (a = Actor(ti.Next())) if (a.bSolid && abs(a.pos.x - mo.pos.x) < a.radius + mo.radius && abs(a.pos.y - mo.pos.y) < a.radius + mo.radius && a.pos.z + a.height > mo.pos.z) return true;
+		return false;
+	}
+	// every old corpse AFTER is ten years old in its look; the six's, the breaker's and the company's are there
+	string corpsesSaid;
+	bool TenYearCorpses()
+	{
+		int n, bad, knights, steps;
+		let si = ThinkerIterator.Create("AjarKennelStep");
+		Actor st;
+		while (st = Actor(si.Next())) if ((st.pos.xy - A(-96, -1120)).Length() < 200) steps++;
+		let ti = ThinkerIterator.Create("AjarThenCorpse");
+		AjarThenCorpse k;
+		while (k = AjarThenCorpse(ti.Next()))
+		{
+			if (TimeOf(k) != AjarHinge.AFTER) continue;
+			n++;
+			if (k.Translation != Translation.GetID('AjarDried')) bad++;
+			if (k.who == lv.breaker && lv.breaker && (k.pos.xy + (SHIFT, 0) - lv.breaker.pos.xy).Length() < 32) knights++;
+		}
+		corpsesSaid = String.Format("%d old corpses AFTER, %d of another look, the breaker's %d; steps of bones by the door %d", n, bad, knights, steps);
+		return n >= 7 && bad == 0 && knights == 1 && steps == 0;
 	}
 	string Door166() { return String.Format("AFTER %.0f, the eve %.0f", OpenAt(A(-96, -1120)), OpenAt(E(-96, -1120))); }
 	void TheWay(Actor mo)
@@ -762,13 +857,24 @@ class Map27Test : HingeTest
 		if (Seg(3) && tt == 2)
 		{
 			Check("m4RightLeafInTheRow", door[10].frame == F(ROW_E + 2) && !h.carried && LinkedTo(ROW_E + 2, EX + 10), SaidNow());
-			Check("doomIsOut", lv.doomOut && lv.outFrame == ROW_E + 2 && lv.brokenOpen == 2 && lv.companyFreed == 6 && OpenAt(A(-96, -1120)) >= 95 && OpenAt(E(-96, -1120)) >= 95 && FireBurst(1) && FireBurst(2), "door 166: " .. Door166());
+			Check("doomIsOut", lv.doomOut && lv.outFrame == ROW_E + 2 && lv.brokenOpen == 1 && lv.companyFreed == 0 && OpenAt(A(-96, -1120)) >= 95 && EveDoorHolds(), "door 166: " .. Door166());
 			StillChecks("houseDoomsAgain", false);
 			Check("companyBehindTheLeavesAfter", hg.afterCompanyMade >= 4 && !hg.afterCompanyLoose, String.Format("%d", hg.afterCompanyMade));
 			AjarDoor o = F(ROW_A + 2).door;
 			Check("rightLeafsOldSelfInTheRow", o && o.IsOld() && !o.bInvisible && LinkedTo(ROW_A + 2, AX + 10), DoorS(o));
 		}
-		if (Seg(200) && tt == 199) { Check("eveCompanyOutOfTheLeaf", hg.companyMade == 4 && hg.companyDropped == 0, String.Format("%d came, %d did not", hg.companyMade, hg.companyDropped)); Info(String.Format("killed by script on the eve: %d", KillEveCompany())); }
+		if (At()) PoseT(mo, 2, 1500, 128, 0);          // (out of the way of what comes out)
+		if (Seg(340))
+		{
+			WatchBreak(mo);
+			if (tt == 339)
+			{
+				Check("eveBreakInOrder", BreakInOrder(), BreakS());
+				Check("eveCompanyOutOfTheLeaf", CompanyWalked(), CompanyS());
+				Check("eveBreakerWalksOut", lv.breaker && lv.breakerWay == -1 && breakerLetX < -200, String.Format("let go at x %.0f; ", breakerLetX) .. Where(lv.breaker));
+			}
+		}
+		if (At()) { Check("fireDoorBurstAtBothTimes", FireBurst(1) && FireBurst(2), Door166()); Info(String.Format("killed by script on the eve: %d", KillEveCompany())); }
 		// by it into the gatehouse, the ledges: 5, YELLOW
 		Walk(mo, "eveRowIntoTheGatehouse", ROW_E + 2, EX + 10, 30);
 		GoK("eveLedgesOut2", GateToCorridor(10) .. ";" .. Ledge(), 2, 1100, -2944, 448);
@@ -1006,7 +1112,30 @@ class Map27Test : HingeTest
 		}
 		// the first leaf hung on the eve outside S: burst at both times, the company free
 		if (At()) { CompanyCheck("eveCompanyInsideStill"); PoseT(mo, 2, 1500, 128, 0); HangIn(door[10], ROW_E + 2, mo); h.carried = null; }
-		if (Seg(5) && tt == 4) Check("burstAtBothTimes", lv.doomOut && lv.companyFreed == 6 && FireBurst(1) && FireBurst(2), Door166());
+		// AFTER it is burst at once; on the eve the breaker first (map27.zs BreakTick): the door whole and deaf, the knight
+		// unhurt, he at the door's very face as it bursts
+		if (Seg(5) && tt == 4) Check("burstAfterAtOnceNotYetOnTheEve", lv.doomOut && FireBurst(1) && EveDoorHolds() && lv.companyFreed == 0 && lv.breakState == Map27.B_BLOWS && lv.breaker && lv.breaker.health > 0 && !(lv.breaker.pos.x < 2 * SHIFT - 64), Door166() .. "; " .. BreakS());
+		if (At()) { PoseT(mo, 2, -160, -1120, 0); PressUse(mo); }
+		if (Seg(45))
+		{
+			WatchBreak(mo);
+			if (tt % 5 == 0) { PressUse(mo); if (lv.blows) useAtBlows++; }
+			if (tt == 40) { breakerHp = lv.breaker.health; lv.breaker.DamageMobj(mo, mo, 5000, 'None'); }
+			if (tt == 44) Check("breakerUnhurtBeforeTheBurst", lv.breaker && lv.breaker.health == breakerHp && lv.breakState == Map27.B_BLOWS, BreakS());
+		}
+		if (At()) { Check("fireDoorDeafDuringTheBlows", OpenAt(E(-96, -1120)) < 6 && lv.blows >= 1 && useAtBlows >= 2, String.Format("USE %d times; ", useAtBlows) .. Door166()); PoseT(mo, 2, -121, -1160, 0); }
+		if (Seg(110))
+		{
+			WatchBreak(mo);
+			if (lv.burstAt && level.maptime == lv.burstAt + 2) Check("burstOnNobody", !SolidWreckIn(mo), Where(mo));
+			if (lv.burstAt && level.maptime == lv.burstAt + 3) Path("-160,-1160;-300,-1200", 2);
+		}
+		if (At()) { StopPath(); Check("walkedAwayFromTheBurst", (mo.pos.xy - E(-300, -1200)).Length() < 40, Where(mo)); }
+		if (At()) Check("breakInOrder", BreakInOrder(), BreakS());
+		if (Seg(150)) { WatchBreak(mo); if (tt == 149) Check("companyThroughTheRowsLeaf", CompanyWalked(), CompanyS()); }
+		if (At()) Check("burstAtBothTimes", lv.doomOut && lv.companyFreed == 6 && FireBurst(1) && FireBurst(2), Door166());
+		if (At()) { Info(String.Format("killed by script on the eve: %d", KillEveCompany())); Check("breakerKillable", lv.breaker && lv.breaker.health <= 0, ""); }
+		if (Seg(60) && tt == 59) Check("tenYearCorpses", TenYearCorpses() , corpsesSaid);
 		if (At()) Check("monstersPassTheBurstDoor", MonsterPasses(1) && MonsterPasses(2), Door166());
 		// the leaf taken down again: nothing is mended
 		if (At()) UseLeaf(mo, door[10]);
@@ -2212,7 +2341,7 @@ class Map27Test : HingeTest
 		if (Before(14)) { PoseT(mo, 2, 1500, 128, 0); HangIn(door[10], ROW_E + 2, mo); h.carried = null; }
 		if (Before(15))
 		{
-			Check("doomIsOut", lv.doomOut && lv.brokenOpen == 2, Door166());
+			Check("doomIsOut", lv.doomOut && lv.brokenOpen == 1 && FireBurst(1), Door166());
 			StillChecks("houseDooms", false);
 		}
 		V(mo, 14, E(1500, 128), 0, "the eve: a leaf hung in the row (by script), the company out of it");
@@ -2229,6 +2358,121 @@ class Map27Test : HingeTest
 		V(mo, 31, E(-900, 640), 180, "the eve: pod 115 close");
 		V(mo, 32, E(600, -1180), 278, "the eve: the frame S down the hall's south arm, from the way in");
 		if (tic == 20 + 70 * 32 + 60) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
+	}
+	// === MODE=30: the break with the fire door standing open as the leaf hangs, the leaf in doorway 3 (2026-12-22) ======
+	void BreakOpen27(Actor mo)
+	{
+		// the company of the leaf: for each frame of the eve but S a hidden place beside each leaf's far side for an imp and a
+		// demon (he 40 before the frame), and room before the frame for the demon as it comes out
+		if (At())
+		{
+			static const int fr[] = { 147, 148, 149, 151, 153, 230, 145 };
+			string s = "", none = "";
+			for (int q = 0; q < 7; q++)
+			{
+				Line l = L(fr[q]);
+				if (!l) { none = none .. fr[q] .. " (no line) "; continue; }
+				PoseAt(mo, fr[q], 40);
+				for (int k = 1; k <= 3; k++)
+					for (int i = 0; i < 2; i++)
+					{
+						Line fa = hg.FarLine(k, AjarHinge.EVE);
+						Vector2 p = Mouth(AjarHinge.FAR0 + 7 + k + 40) + Inward(AjarHinge.FAR0 + 7 + k + 40) * 200;
+						let a = Actor.Spawn(AjarHinge.EveKind(i), (p.x, p.y, FloorAt(p)));
+						bool hid = a && hg.HideAt(a, l, fa, mo);
+						if (hid && k == 1 && i == 1) s = s .. String.Format("%d: (%.0f,%.0f) ", fr[q], a.pos.x - 2 * SHIFT, a.pos.y);
+						if (!hid) none = none .. String.Format("%d leaf %d no place; ", fr[q], k);
+						if (a && k == 1 && i == 1)
+						{
+							Vector2 o = Off(fr[q], a.radius + 48);
+							a.SetOrigin((o.x, o.y, FloorAt(o)), false);
+							bool was = mo.bSolid; mo.bSolid = false;
+							if (!a.TestMobjLocation()) none = none .. String.Format("%d no room before it; ", fr[q]);
+							mo.bSolid = was;
+						}
+						if (a) { a.ClearCounters(); a.Destroy(); }
+					}
+			}
+			Check("companyHasAPlaceForEveryFrame", none == "", none .. "| a demon beside leaf 1: " .. s);
+		}
+		if (At()) { Check("noKnightBeforeTheBreak", !lv.breaker && lv.breakState == 0 && FireShut(2), Door166()); PoseT(mo, 2, -160, -1120, 0); PressUse(mo); }
+		if (Seg(40) && tt == 39) Check("fireDoorOpen", OpenAt(E(-96, -1120)) >= 56, Door166());
+		if (At()) { PoseAt(mo, EF + 3, 40); HangIn(door[8], EF + 3, mo); h.carried = null; }
+		if (Seg(3) && tt == 2) Check("roarAtOnceBlowsWait", lv.breakState == Map27.B_WAIT && lv.roarAt - lv.doomOutAt <= 1 && !lv.blows && !F(Map27.S_E).door && EveDoorHolds() && !SeesBreaker(mo), BreakS());
+		if (At()) PoseAt(mo, EF + 3, 300, true, 60);
+		if (Seg(420)) { WatchBreak(mo); if (tt == 419) { Check("breakAfterTheDoorShuts", BreakInOrder() && lv.blowAt[0] - lv.doomOutAt > 60, BreakS()); Check("companyThroughDoorway3", CompanyWalked(), CompanyS()); } }
+		if (At()) { Check("burstAtBothTimesLeafInD3", FireBurst(1) && FireBurst(2), Door166()); KillEveCompany(); }
+		if (Seg(60) && tt == 59) { Check("breakerKilled", lv.breaker && lv.breaker.health <= 0, ""); Check("tenYearCorpsesD3", TenYearCorpses(), corpsesSaid); }
+		if (tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
+	}
+	// the breaker in his straight sight through the open fire door (from the octagon's far side before it)
+	bool SeesBreaker(Actor mo)
+	{
+		if (!lv.breaker) return false;
+		Vector3 was = mo.pos;
+		bool sees = false;
+		static const double sx[] = { -140, -200, -300, -300, -400 };
+		static const double sy[] = { -1120, -1150, -1120, -1000, -1200 };
+		for (int i = 0; i < 5; i++) { mo.SetOrigin((E(sx[i], sy[i]), 0), false); if (mo.CheckSight(lv.breaker, SF_IGNOREVISIBILITY)) sees = true; }
+		mo.SetOrigin(was, false);
+		return sees;
+	}
+	// === MODE=31: a save and a load between the leaf's hanging and the burst (tools/smoke_MAP27_31.cfg) ================
+	void BreakSave27(Actor mo)
+	{
+		if (Seg(60)) { }
+		if (At()) { PoseT(mo, 2, 1500, 128, 0); HangIn(door[10], ROW_E + 2, mo); h.carried = null; }
+		if (Seg(300))
+		{
+			WatchBreak(mo);
+			if (tt % 10 == 0 && tt < 120) Info(String.Format("%d after the leaf; ", tt) .. BreakS());
+			if (tt == 299) { Check("breakInOrderSaved", BreakInOrder() && FireBurst(1) && FireBurst(2), BreakS()); Check("companySaved", CompanyWalked(), CompanyS()); }
+		}
+		if (tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
+	}
+	// === MODE=32, 33: the break's and the company's views (the cfgs take a shot every 3 tics) =========================
+	int heldAt;
+	void BreakViews27(Actor mo, bool close)
+	{
+		V(mo, 0, E(-330, -1180), 14, "the eve: the fire door shut, its card, from the octagon");
+		V(mo, 1, E(60, -1160), 200, "the eve: the fire door shut, its card, from the hall 58");
+		if (Before(2)) { PoseAt(mo, EF + 3, 72, false); HangIn(door[8], EF + 3, mo); h.carried = null; }
+		if (tic == 20 + 70 * 2) { PoseAt(mo, EF + 3, 72, false); Vector2 d = E(-104, -1120) - mo.pos.xy; mo.angle = VectorAngle(d.x, d.y); Info("view: the fire door from doorway 3's place " .. Where(mo) .. String.Format(" at %d; the leaf hangs since %d", level.maptime, lv.doomOutAt)); }
+		if (close && tic == 20 + 70 * 2 + 1) PoseT(mo, 2, -440, -1150, 5);
+		// (the picture held at the first blow and at the burst: a slow renderer draws none of their few tics)
+		if (level.maptime == lv.blowAt[0] + 5 && lv.blows == 1 || lv.burstAt && level.maptime == lv.burstAt + 5) { heldAt = tic; level.SetFrozen(true); }
+		if (heldAt && tic == heldAt + 25) { heldAt = 0; level.SetFrozen(false); }
+		V(mo, 8, E(-330, -1130), 28, "the eve: the wreck, close, the tears", 14);
+		V(mo, 9, E(-246, -1150), 90, "the eve: the wreck, above the big half", 38);
+		V(mo, 10, A(-420, -1160), 11, "AFTER: the wreck, its light, from the octagon");
+		V(mo, 11, A(-330, -1130), 28, "AFTER: the wreck, close", 14);
+		V(mo, 12, A(-330, -1180), 14, "AFTER: the card and the burst door");
+		if (tic == 20 + 70 * 13) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
+	}
+	void CompanyViews27(Actor mo)
+	{
+		if (tic == 60) { PoseT(mo, 2, 1740, 90, 8); HangIn(door[10], ROW_E + 1, mo); h.carried = null; Info(String.Format("the leaf hangs at %d", level.maptime)); }
+		if (tic == 400)
+		{
+			int n = 0;
+			let it = level.CreateActorIterator(Map27.EVE_COMPANY);
+			Actor a;
+			while (a = it.Next()) { a.bDormant = false; a.DamageMobj(null, null, 100000, 'None'); n++; }
+			Info(String.Format("the six killed on the eve: %d", n));
+		}
+		if (tic == 420)
+		{
+			// fresh ones beside them AFTER
+			static const string kind[] = { "DoomImp", "Demon", "Cacodemon", "HellKnight" };
+			KillNear(mo, A(760, -1400), 800);
+			static const double kx[] = { 660, 640, 765, 560 };
+			static const double ky[] = { -1330, -1180, -1625, -1260 };
+			for (int i = 0; i < 4; i++) { let a = Actor.Spawn(kind[i], (A(kx[i], ky[i]), 0)); if (a) { a.SetZ(a.floorz); a.ClearCounters(); a.DamageMobj(null, null, 100000, 'None'); } }
+		}
+		V(mo, 8, A(620, -1200), 290, "AFTER: hall 58's south arm (on the way there)", 8);
+		V(mo, 9, A(620, -1200), 290, "AFTER: hall 58's south arm, killed on the eve, some fresh beside them", 8);
+		V(mo, 10, A(860, -1560), 235, "AFTER: toward the frame S's light", 8);
+		if (tic == 20 + 70 * 11) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
 	}
 	// === MODE=27: the ten-year door's second look ====================================================================
 	void TenViews27(Actor mo)
@@ -4004,7 +4248,7 @@ class Map27Test : HingeTest
 				Check("burstAtOnceWhileAfter", gTicA && gTicB && gTicB - gTicA <= 1 && HoleOpen() >= 111, String.Format("in the hall at %d, the wall burst at %d; hole %.0f", gTicA, gTicB, HoleOpen()));
 				Check("mouthHoleWhileBurst", HoleFaced() && Run827().Left(2) == "ok", Face(MouthLine()) .. "; " .. Run827());
 				Check("burstDressed", hg.holeDress.Size() == hg.HoleDressWant(), String.Format("%d", hg.holeDress.Size()));
-				Check("burstBonesOld", GateBones() && GateBones().Translation == Translation.GetID('AjarDustAfter'), GateBones() ? String.Format("the bones' translation %d, AjarDustAfter's %d", GateBones().Translation, Translation.GetID('AjarDustAfter')) : "no bones");
+				Check("burstBonesOld", GateBones() && GateBones().Translation == Translation.GetID('AjarDried'), GateBones() ? String.Format("the bones' translation %d, AjarDried's %d", GateBones().Translation, Translation.GetID('AjarDried')) : "no bones");
 				Check("tenantNotAfter", BonesAfter() == 0 && hg.comingSays >= 1, String.Format("%d", BonesAfter()));
 				Next();
 			}
