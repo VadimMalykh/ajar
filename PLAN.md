@@ -70574,3 +70574,81 @@ in the wreck's light. The tests' player does not fight: how hard the knight, the
 play.
 **Part 2 owes:** modes 3, 5 to 7, 10, 11, 14, 17, 19 to 23, the secret way and its clue lines, BLUE's rack, the still
 house's furniture, STORY.md, MAP23's keepers' room, the HUD's keys.
+
+## MAP27: Doom's part follows its door, the full version, part 2: as designed (2026-12-22, Claude on Fable; nothing of it built)
+
+Vadim, 2026-12-22, on the second rough version: "All good in general, let's continue." "Otherwise all look good (I
+didn't play the whole map though)". His two notes are part 1's (the section above). The points left open before his
+play stay as built (S in sight only from the crossing, photograph a, any leaf outside S lets Doom out, id's shotgun
+by the start, the eve's six their own set); the HUD's keys are not this task. Part 1's pictures were looked at by the
+session: the ten-year corpses, the knight over the wreck and the claw tears read; the card AFTER is too bright (7).
+Everything below is Claude's design on facts gathered by readers; BLUE's place is Vadim's word of 2026-12-18.
+
+**1. BLUE on its rack** ("MAP27: BLUE somewhere else: the model's study": reading B2os-CP, "Blue door as proposed").
+In this order, and stop with a report where one fails:
+- The model: OUTANY with B2os-CP (BLUE 64, its brass frame SB 64, on a rack of its own on The Chasm's far platform
+  AFTER, the rack taking only BLUE, BLUE hanging only in SB; the study ran on the older BSR). ok=1 with kills and
+  without; nothing lost, nobody shut in; the plain way still 8 moves and 2 journeys. The secret way's listing, move by
+  move, is stored as `design/map27-spread/secretway_OUTANY.txt` (none is stored today).
+- A scripted run AFTER from the far platform over the ledges to the gatehouse with a 64 door in hand, in the built
+  map. If the ledges cannot be walked so: the cave (B2os-CV), Vadim's fallback of 2026-12-18, proved the same way.
+- Built: BLUE and SB 64 wide (`map_vacant.secret_room`), the rack inlaid blue (a body: uprights and a foot, not a
+  picture), the two refusals each with its line, in the voice of hinge.zs's others: another door at the rack, "This
+  rack is the blue door's.\nThe %s door will not stand in it."; BLUE at another frame, "The blue door goes in its own
+  frame.\nIt will not hang in this one." A wide door in hand does not pass the found door's doorway G (the study:
+  "G is not covered").
+- How he learns where it is: a blue light on the rack, in sight across The Chasm from AFTER's gatehouse, where the
+  plain way passes AFTER; SB in the secret room empty, inlaid the same blue, the same light on it. No words. Proved by
+  a view from the gatehouse; if the platform is not in sight from there, from the ledges' first step, and said.
+
+**2. The secret way scripted** (mode 7) to the stored listing, BLUE's trip in it, each step done in the built map
+(reused doors and one-way ways checked against the model). The level wants the gate "in order" (hinge.zs rule T) and
+the model counts any order as whole: the two are made to say the same before anything else; if they cannot, report.
+
+**3. The secret's clues.**
+- Out: SETTLED and VACANT_SAYS (never said now, and untrue: the wall falls at once). COMING stays.
+- The bricked mouth at both times: the eve's pocket wall shows the same patch, the mortar fresh. USE on it on the eve:
+  "Bricked up not long ago.\nNothing you carry will bring it down."; AFTER as it is ("Bricked up years ago. ...").
+- The log's sixth entry (study27.zs, after part 1's fifth): "The three doors are one gate. The row in the\ntrials
+  hall was built for it. All three hung:\nnot tried. Not to be tried."
+- **The mastermind brings the wall down before his eyes** (the lesson of Vadim's note on the fire door: a burst with
+  no cause in sight is not understood). The flag is set as now when she enters the hall (the model is not touched).
+  Then she turns to the bricked patch and fires into it for about a second (puffs and chips on the bricks, the sound
+  at the wall), the patch falls as built at both times, and only then she turns on him. Where she has no line of fire
+  from where she enters, she is steered toward it first (hinge.zs `Steer`), three seconds at most. A save and a load
+  in between end in the same fall.
+
+**4. The other modes** (3, 5, 6, 10, 11, 14, 17, 19 to 23): each check holds, is rewritten for the new rule, or goes
+with its reason written in the section "as built" (a check of a rule that is gone: the SETTLED lines, the wall made
+whole again after a kill, the finds in the study).
+
+**5. The still house keeps its things.** While AFTER is still (before the break) the eve's furniture and dressing in
+the rooms he walks from door 166 to the ten-year door, and in sight of that way, stand there too: the octagon (benches,
+palms), the round hall (benches, the finds in the four pods with their cards, the switch slab), corridor 123 and room
+134 (notice board, bench, fire point, porter's desk, key board). Ten years left: a light dust tint of their own (a new
+translation, about a third of the way to the forty-year dust, not pale), the palms dead (brown), the finds' lamp and
+firesticks dark. Bodies as on the eve, his way clear by 64 everywhere. They go when the house goes to id's look (he is
+on the eve then). Mode 2 checks them there before the break and gone after it. `Still()` copies no things today and
+the game has no aged twin of a piece of furniture: if this needs more than twins shown and hidden by map27.zs's
+`PutAway` and `BringBack`, stop and report.
+
+**6. `STORY.md`, "The gate", points 6 to 9** (they tell the loop; another session, keepers-story, is rewriting point
+2, point 11 and "Open": touch 6 to 9 only). What they say now:
+- 6: He starts AFTER inside the one part Doom holds, the museum's way behind the Institute's fire door; the rest of
+  the house stands ten years left and nothing of Doom's is in it. On the eve the Institute has hung one leaf, "Door
+  5", in a frame of its own in that wing, and lets what comes through keep the rooms round it, to study it: the fire
+  door holds them. To go on he must hang a leaf of the gate outside the wing. The first one lets Doom out: a knight
+  comes through and beats the fire door down, for good. AFTER is then Doom's everywhere. He cannot leave without it.
+- 7: The Institute hung the first leaf; he carried Doom past the fire door. The whole gate is the secret's: all three
+  in their row bring the mastermind.
+- 8: The loop of the story stays: the Doom's Earth he walked in MAP25, and walks again in MAP26, is the AFTER he makes
+  here. Effect before cause is left to the found door alone.
+- 9: A saved AFTER is in the level: the still house of the start, lost for good at the break. "No Doom at all" (the
+  first leaf down, hung nowhere) is in the rules and cannot be seen in play.
+
+**7. Left from part 1.** The card "FIRE DOOR / KEEP SHUT" AFTER takes the wall's light and ten years' rust (it shows
+bright in Doom's look). `eve27.check`: the build's log showed no line of it: found where it runs, and run.
+
+**Not in this task:** MAP23's keepers' room (the session keepers-story has it; it waits for this merge; Claude's
+reading told to it: MAP23 THEN shows the study with the plinths in it, before the finds were moved to the pods; not
+Vadim's word); a stand-in for the mastermind at skills 1 and 2 (his to ask); the HUD's keys (offered, not started).
