@@ -32,7 +32,8 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
   and come home, and nothing more; it could not step ten years ahead. The player, from NOW, cannot go on
   from NOW by a door.
 - **Past a door's own time only a machine reaches.** Machine 7 turns a door forward and doubles it (from
-  THEN, with the forty-year door, AFTER). The bench machine, rig 2, reaches as it is set (in MAP28, 36 hours
+  THEN, with the forty-year door, AFTER). A bench machine reaches as it is set: the animal house's stock rigs ten
+  years on (point 6), rig 2 (in MAP28) 36 hours
   back).
 - **The same doors, later.** MAP27's ten-year door is the clock department's make that lasted into AFTER:
   from AFTER it reaches ten years back, the eve. MAP30 starts AFTER, and its bus goes back the same way:
@@ -89,26 +90,44 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
    - So the effect (the animals) comes three years before its cause (the 15th), the same shape as the green
      door: the Institute's animals are the catastrophe's own, kept before it happened. The Institute does not
      know that. To it they are what lives "after", and Experiment 1 is the full-size door, to go and see.
-   - Later animals did not need the rig. The animal house keeps each kind in a run of its own: a long
+   - Later animals did not need rig 2. The animal house keeps each kind in a run of its own: a long
      yard, as a dog run, with a hatch to the pens (the pink demons' run, the knights', the barons', the big
-     one's; the keepers' rule 1 is "NEVER ENTER A RUN"). At the far end of each run lies a pad of Doom's
-     stone, and whenever a run has no animal left alive, a new one of its kind appears on that pad, as
-     Doom's creatures arrive anywhere. The intake board calls it "BY THE STONE". So the house is never
-     empty ("There is always another."): the leak in small, years before the experiment. How the stones
-     came into the runs is not said. (In the level it is also the rule that no animal can be lost for the
-     puzzle: `AjarStockGate`, `src/zscript/map23.zs`.)
+     one's; the keepers' rule 1 is "NEVER ENTER A RUN").
+   - **The stock rigs** (decided 2026-12-22, Claude on Fable on Vadim's "go with story"; his wish of
+     2026-12-20: "something built after that rig2, that can get more anymals from the future". **To build**:
+     `PLAN.md`, "Owed", MAP23. Until it is built the level shows a pad of Doom's stone at the end of each
+     run and the intake board says "BY THE STONE".) Within a year of the trial the clock department built
+     the house machines of its own, after rig 2: rigs 3, 4 and 5, one at the far end of each stocked run
+     (3 the kennels' run, the pink demons'; 4 the stalls' run, the knights'; 5 the big run). A stock rig is
+     a bench machine with a leaf of door No. 1's make fixed in it: a hatch, not a door to carry. It is set
+     forward for good, "REACH AS SET: TEN YEARS ON", and opens from the run onto the same run ten years on.
+     Whenever a run has no animal left alive, another of its kind comes through. So the house is never
+     empty ("There is always another."): the leak in small, years before the experiment. (In the level it
+     is also the rule that no animal can be lost for the puzzle: `AjarStockGate`, `src/zscript/map23.zs`.)
+     - Why always the run's kind (decided only): ten years on lies after the 15th. The house is left by
+       then, and what stands in a run is what was left in it, since nobody enters a run to take an animal
+       out. So the house is stocked from itself: the animal that comes through was kept here. It has no
+       first time, as the found doors have none (point 8).
+     - Why nobody went through (decided only): the far side of a stock rig is a run with an animal in it.
+       The Institute has never stood "after". Machine 7 is to be the door a man walks through, in a hall
+       and not in a run (point 7).
+     - NOW the three rigs stand dead in the ruin, where they stood. What the keepers saw through an open
+       hatch is not said.
+     - Rig 2 has no part in the stocking, so on the 13th to the 15th it is free to stand set the other way.
    - On the 13th to the 15th the rig stands set the other way, 36 hours back: the calibration for Experiment
      1. That setting is what the player uses in MAP28.
    - Told, and never explained in words: the counter in the animal house, "SPECIMENS / CAME THROUGH RIG 2 /
      DAYS KEPT / 1 096", NOW stopped at 1 097; the intake board there ("DAY 1 ROSIE RIG 2" ... "SINCE: BY
-     THE STONES."); the photograph "ROSIE. THE FIRST THROUGH RIG 2."; the rig's plate in MAP28, "THE CLOCK
+     THE STONES."; with the stock rigs: "DAY 380 PINKY RIG 3", "SINCE: RIGS 3 TO 5.", and each rig's plate,
+     "THE CLOCK DEPARTMENT / RIG 3 / STOCK MACHINE / REACH AS SET: TEN YEARS ON"); the photograph "ROSIE. THE FIRST THROUGH RIG 2."; the rig's plate in MAP28, "THE CLOCK
      DEPARTMENT / RIG 2 / BENCH MACHINE, QUARTER SCALE / REACH AS SET: 36 HOURS BACK"; the shut CALIBRATION
      doorway in the machine hall of MAP21 and MAP25. The player puts it together after MAP25 (a door in a
      machine reaches years on) and MAP28 (he stands at rig 2). Decided 2026-12-20; until then the rig had no
      place in the story and the animals no cause. How far the trials reached is not said.
 7. **The machine, Machine 7, was built for the other direction: a door to after.** In it a clocked door
    reaches twice as far. **Experiment 1 was planned with door No. 1: twenty years on.** It was announced
-   before the Institute had any other clocked door. It was to be the full-size door: to go and see where
+   before the Institute had any other clocked door a man can carry or walk through (the stock rigs' leaves
+   are hatches fixed in their machines, point 6). It was to be the full-size door: to go and see where
    the animals come from. (Told: the run card at the machine, "MACHINE 7 /
    EXPERIMENT 1 / DOOR No. 1, TEN-YEAR / REACH IN THE MACHINE / TWENTY YEARS ON", and the notices "EXPERIMENT
    1 TOMORROW / TODAY". Decided 2026-12-20; until then the plan of the experiment was said nowhere.)
@@ -140,7 +159,7 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
    (Shown, in play; the word "Doom" is never used and the leak is never explained in words.)
 11. **The Institute is shut and left**; NOW it is a ruin, and every clock in it stands at a quarter to
     twelve. When it was left is not said. One part of it stays, to watch what Doom holds: the
-    keepers of the animal house ("The gate", below).
+    keepers of the animal house ("The keepers" and "The gate", below).
 12. **The player comes from NOW** and tries to mend it, and every mend is a cause: the green door that
     started the study of doors, the depot door that made the experiment reach AFTER (and what followed him
     through rig 2 that night: "Monsters THEN, the rule", below), the experiment he runs himself, the town's
@@ -190,6 +209,36 @@ stands in the levels and what is owed.
 7. **Play order**: MAP22 is played six levels before MAP28, so he hangs the door before he has left it there:
    the effect before its cause, as the animals (point 6) and the green door (point 3).
 
+## The keepers: the part of the Institute that stays
+
+Decided 2026-12-22 (Claude on Fable, on Vadim's "go with story"; **he has not read it yet**), on top of what
+was agreed with him on 2026-12-21 ("The gate", point 2). Vadim calls them the "Doom world" department; the
+levels never do, since THEN the Institute does not know what its animals are.
+
+1. **Who.** The keepers are a section of the clock department: SPECIMENS. The clock department's rig brought
+   the animals (point 6), so the people who caught and kept them were its own, and the animal house is the
+   section's house. (Told: the counter, "SPECIMENS / CAME THROUGH RIG 2"; the keepers' rules; the rigs'
+   plates, "THE CLOCK DEPARTMENT", to build. To build: the section's name on the specimen room's door.)
+2. **Three years, THEN.** They keep, weigh and number. The house is theirs: the runs and the stock rigs, the
+   surgery, the bone room, the lecture room, and the specimen room, where what is kept of the animals stands
+   on numbered plinths beside a desk with the log. (Shown: the rooms, in the ruin NOW. To build: the specimen
+   room THEN, with only its first plinths filled. What the log says of three years is not written yet.)
+3. **The 15th.** The house is kept to the 15th and no day more: the counter stops at 1 097. The animals are
+   left in their runs (rule 1; it is why the stock rigs find them there, point 6). The specimen room is shut
+   and sealed by order. (Told: the counter NOW. To build: the sealed door.)
+4. **NOW, forty years on.** A door shut THEN has kept Doom out ever since (point 10), so the sealed room is
+   the one place in the house that Doom never held. There is light under its door: the section still has
+   the room on its supply. Where the keepers themselves are NOW is not said; nobody is met, and the door is
+   no way in. (To build.)
+5. **The eve, thirty years after that.** They hold a house of the Institute again and study the site: the
+   finds stand on the same numbered plinths, begun with the animal things ("The gate", points 2 and 3). When
+   they came back into the house is not said. Where the row stands on the eve is MAP27's design (task
+   `map27-gate`, in flight on 2026-12-22: the finds moved out to the cloakroom's pods, the study given up to
+   Doom behind a fire door; so MAP23 THEN shows the room before the row was moved out of it).
+6. **What it gives the story.** The eve's house is no new thing: the same section, the same row of plinths,
+   seventy years on. And the people who stand Doom's own door by on the eve, as one more find, are the
+   people who had kept its animals in runs.
+
 ## The gate: how Doom comes to the Earth of AFTER
 
 Decided with Vadim on 2026-12-21 (`PLAN.md`, "MAP27: the gate is how Doom comes to Earth AFTER", at the end).
@@ -202,7 +251,7 @@ Decided with Vadim on 2026-12-21 (`PLAN.md`, "MAP27: the gate is how Doom comes 
    FOUND ON THE SITE." in MAP27, built. To be shown: a photograph of the neck in the study, the two red doors
    side by side, which the player stood before in MAP25.)
 2. **The Institute is shut and left, and one part of it stays** to study the site: the keepers of the animal
-   house (MAP23), who had kept and studied what came through for three years before anyone knew what it
+   house (MAP23; "The keepers", above), who had kept and studied what came through for three years before anyone knew what it
    was (point 6 of the story, above). They go in and bring things out. MAP27's house is theirs, and its
    study is their specimen room, which MAP23 shows THEN with only its first plinths filled, and NOW as
    the one kept door in the ruin (decided with Vadim on 2026-12-21; to build, nothing built: `PLAN.md`,
@@ -276,7 +325,8 @@ one BEFORE and leaves the other in the depot) is shown and stays.
 - MAP22 "Day Return": the town, NOW and THEN (the 14th). His earlier self takes the door found in the depot to
   the bus. (To start NOW in the depot's ruin: to build; as built it starts THEN.)
 - MAP23 "Sleeping Dogs": the animal house, NOW and THEN (before the 15th). The animals that came through rig 2.
-  Its keepers are the part of the Institute that stays (to build: their specimen room, which is MAP27's study).
+  Its keepers are the part of the Institute that stays (to build: the stock rigs in place of the stones; their
+  specimen room, which is MAP27's study).
 - MAP24 "Left Hanging": the endurance wing, NOW, THEN (the 14th) and BEFORE. The green door; door No. 1.
 - MAP25 "Open Door Policy": NOW, THEN (the 15th) and AFTER. He runs Experiment 1.
 - MAP27 "Vacant Possession": AFTER and the eve, by a ten-year door. The gate to Doom's own world: found hanging
@@ -325,8 +375,7 @@ one BEFORE and leaves the other in the depot) is shown and stays.
 - The first history's three regulator clocks are owed (`PLAN.md`, "Owed").
 
 - **To be settled (in `PLAN.md`, "Owed", since 2026-12-20; nothing decided, but where a line says so):**
-  - MAP23's stones are to go: the later animals are to come through a thing the Institute built after
-    rig 2. Point 6 changes with it.
+  - (MAP23's stones: decided 2026-12-22, the stock rigs, point 6. To build: `PLAN.md`, "Owed", MAP23.)
   - (How Doom's creatures come to the Earth of AFTER: decided 2026-12-21, "The gate", above. To build:
     `PLAN.md`, "Owed", MAP27.)
   - The look of Doom's own doors (they read as medieval).
