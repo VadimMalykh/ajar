@@ -148,6 +148,7 @@ COAL = 0x58585C
 STEELC = 0x9CA4AC
 RAIL = dict(mid="AJRAIL", midboth=True, blocking=True, dontpegbottom=True)
 BARS = dict(mid="AJGRIL", midboth=True, blocking=True, dontpegbottom=True)
+FRAME_BARS = dict(BARS, midscale=(1, 64 / 96))   # ... to the top of a frame's mouth, 96 high (the picture is 64)
 
 
 class _Holes:
@@ -1023,7 +1024,7 @@ ajarthird.win(m, 7000, 2880, H_R, STEEL)
 # the barred frame B on its landing, and leaf B leaning on the floor on the other side of the steel door's mouth
 # (leaf A and frame A: the terrace, below). The stand-in go 1 sees behind B's bars stands 44 before them (ahead.zs)
 ajarmap.recess(m, *B_MOUTH, (1, 0), G, F_RHALL, F_TERR, color=G_WAY)
-m.line(*B_MOUTH, **BARS)
+m.line(*B_MOUTH, **FRAME_BARS)
 ajarthird.standin(m, 6996, 3016, 0, F_TERR, F_RHALL, 1, 2)
 # the posts: (kind, x, y, angle, the place it stands, skill)
 MID = lambda b: ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
@@ -1355,7 +1356,7 @@ ajarthird.wind(m, *WIND1, 180, face=1)
 # leaf A leans at the south wall (on part 1's level: whoever takes it has group 1 on them), leaf B in R
 A_MOUTH = ((5040, 3536), (5040, 3472))
 ajarmap.recess(m, *A_MOUTH, (1, 0), G, F_TERR, F_RHALL, color=Y_WAY)
-m.line(*A_MOUTH, **BARS)
+m.line(*A_MOUTH, **FRAME_BARS)
 ajarmap.pair(m, ajarmap.TEAL, (4960, 3172, 90), (7020, 2784, 180))
 # the cache at the ledge's west end: 2 boxes of rockets, a box of shells, a medikit
 items(2046, (4000, 3500), (4000, 3550))

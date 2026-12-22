@@ -2744,8 +2744,10 @@ extend class AjarTimeHandler
 	}
 
 	// Is anything let through the bars at (x, y), the room's side, going `dx`? The player pushed is asked elsewhere.
-	bool Barred8(double x, double y, double z)
+	bool Barred8(PlayerPawn mo, double x, double y, double z)
 	{
+		bool was = mo.bSolid;
+		mo.bSolid = false;          // (the player stands there: only the bars are asked)
 		static const string who[] = { "ZombieMan", "Cacodemon", "LostSoul" };
 		bool all = true;
 		for (int k = 0; k < 3; k++)
@@ -2753,13 +2755,14 @@ extend class AjarTimeHandler
 			class<Actor> c = who[k];
 			Actor a = Actor.Spawn(c, (x - 40, y, z));
 			if (!a) { all = false; continue; }
-			bool in = false;
-			for (int j = 1; j <= 60 && !in; j++) { if (!a.TryMove((x - 40 + j, y), 1)) break; in = a.pos.x > x; }
+			bool past = false;
+			for (int j = 1; j <= 60 && !past; j++) { if (!a.TryMove((x - 40 + j, y), 1)) break; past = a.pos.x > x; }
 			Console.Printf("AJARTEST info a %s before the bars at x %d comes to x %.0f", who[k], x, a.pos.x);
-			if (in) all = false;
+			if (past) all = false;
 			a.ClearCounters();
 			a.Destroy();
 		}
+		mo.bSolid = was;
 		return all;
 	}
 
@@ -2784,6 +2787,7 @@ extend class AjarTimeHandler
 	void Map33Ahead(PlayerPawn mo, int t)
 	{
 		if (paradox) { if (!m3Pdx) { m3Pdx = t + 1; Check("noParadox", false); Console.Printf("AJARTEST info paradox: %s", paradoxWhy); } return; }
+		if (tgo > 1 && ot == 0) heldLast = 0x7FFFFFFF;     // (no self here ever held its plate: that end is not asked)
 		if (tgo == 1) Ahead8One(mo, t);
 		else if (tgo == 2) Ahead8Two(mo);
 		else Ahead8Three(mo);
@@ -2833,7 +2837,7 @@ extend class AjarTimeHandler
 		if (o == 110)
 		{
 			Console.Printf("AJARTEST info go 1: the player pushed at A's bars for 40 tics is at (%.1f,%.1f)", mo.pos.x, mo.pos.y);
-			Check("noWayThroughA", mo.pos.x <= 5040 - mo.radius + 1 && mo.pos.x > 5000 && Barred8(5040, 3504, 8));
+			Check("noWayThroughA", mo.pos.x <= 5040 - mo.radius + 1 && mo.pos.x > 5000 && Barred8(mo, 5040, 3504, 8));
 		}
 		// the views (smoke_MAP33_8.cfg); from 330 on beside the way of its fire
 		if (o >= 112 && o < 190) At8(mo, 4976, 3504, 0);
@@ -2902,7 +2906,7 @@ extend class AjarTimeHandler
 		if (o == 110)
 		{
 			Console.Printf("AJARTEST info go 2: the player pushed at B's bars for 40 tics is at (%.1f,%.1f)", mo.pos.x, mo.pos.y);
-			Check("noWayThroughB", mo.pos.x <= 7040 - mo.radius + 1 && mo.pos.x > 7000 && Barred8(7040, 3016, 8));
+			Check("noWayThroughB", mo.pos.x <= 7040 - mo.radius + 1 && mo.pos.x > 7000 && Barred8(mo, 7040, 3016, 8));
 		}
 		if (o > 110 && o < 340) At8(mo, 6990, 3016, 0);
 		else if (o >= 340 && o < 410) At8(mo, 7004, 3016, 0, -4);
