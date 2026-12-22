@@ -4,7 +4,7 @@ Nothing of it works or is a thing: a floor and a wall (Vadim, 2026-12-22: "let's
 but not functional"). The numbers are MAP02's; the pictures are tools/gfx_sidetrace.py's (the hotel's look 1 only).
 
   floor(m)        frame A, lying in the lobby's floor: its steel rim still in the floor, the hole poured full. Into
-                  MAP02's own map, after everything else and after map_hinges2.THEN is taken (what MAP22 and SIDE3 lift:
+                  MAP02's own map, after everything else and after map_hinges2.THEN is taken (what MAP22 lifts:
                   THEN the frames themselves are there). ajarmap.excerpt brings it to MAP10 and MAP30.
   over(m)         frame B, standing in the gallery's back wall: the doorway to the garden stands in its opening; over it
                   the frame's lintel, the jambs' top and the brick between. MAP02: the upper face of the doorway's mouth.

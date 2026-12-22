@@ -343,7 +343,7 @@ things(SERGEANT, (5240, 48), angle=180)
 things(ZOMBIE, (5240, 208), angle=180)
 
 # What MAP22's side frames left here, the lobby's two and room 106's (tools/sidetrace.py). THEN is this map without it:
-# what MAP22 and its lab SIDE3 lift the hotel of forty years ago from (the frames themselves stand there). Last of all: no sector's number moves.
+# what MAP22 lifts the hotel of forty years ago from (the frames themselves stand there). Last of all: no sector's number moves.
 THEN = copy.deepcopy(m)
 import sidetrace                                # noqa: E402  (it reads this module's numbers)
 sidetrace.floor(m)

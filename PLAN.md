@@ -518,8 +518,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   some trace of side frames there, but not functional": **built 2026-12-22 (task `side-trace`), not played by him**
   ("MAP02, MAP10, MAP30: the side frames' trace", at the end). Room 106's lying frame and niche left theirs too
   (his question playing MAP02, 2026-12-22, "but what about room?"): **built 2026-12-22 (task `side-trace-106`), not
-  played by him** ("MAP02: room 106's trace of the lying frame", at the end). SIDE3 and SIDEE need no play of their
-  own: MAP22's lobby and MAP26's start hold what they tried. **A**.
+  played by him** ("MAP02: room 106's trace of the lying frame", at the end). The side labs are taken out
+  ("The side labs taken out", at the end): MAP22 and MAP26 hold what they tried. **A**.
 - **The start: NOW, in the depot's ruin, the door hung in the fitters' trial frame** (decided with Vadim
   2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end; `STORY.md`,
   point 8 and "Two of him on the 14th"). The level starts THEN on the square and nothing says how he came forty
