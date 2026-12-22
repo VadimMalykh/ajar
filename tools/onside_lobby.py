@@ -1,7 +1,7 @@
 """The lobby on its side (PLAN.md, "The lobby on its side: the design agreed, and the lab"): MAP02's lobby and gallery as
 MAP22 has them THEN (ajarmap.excerpt of map_hinges2, lit by day), with two frames, the turned lobby T and what is seen
-through the frames. The lab (tools/map_side3.py, map SIDE3) calls build() on its excerpt; MAP22's generator is to call
-it on its own lobby THEN (as tools/side22.py calls the side lab's code for room 106).
+through the frames. MAP22's generator calls build() on its lobby THEN (tools/side22.py lobby); tried first in a lab
+map, SIDE3, taken out 2026-12-22.
 
 Every number below is MAP02's (the lobby x 0..512, y 0..448, floor 0, ceiling 336; the gallery y 448..576, floor 112),
 moved by the excerpt's (dx, dy).
@@ -22,7 +22,7 @@ moved by the excerpt's (dx, dy).
   copy B  what lies beyond B as seen from U: T as P_B has it, U turned half about x behind the back wall, joined to
           B's recess (built into U's own map: nothing else lies there).
 
-The moves (src/zscript/onside.zs S5..S7, AjarSide.Frames, unchanged): A is the side lab's lying frame (SIDE2) in the
+The moves (src/zscript/onside.zs S5..S7, AjarSide.Frames, unchanged): A is room 106's lying frame in the
 lobby's measure, an AjarSideTurn with user_yaw 0. B is the same move with U and T in each other's places: an
 AjarSideTurn with user_yaw 180 whose "U" is T (its hole in T's floor) and whose "T" is U (its standing frame in the
 back wall); in its local frame every number is A's kind (the sill 112, the gallery's floor). P_B (T -> U): (x, y, z)
@@ -54,7 +54,7 @@ A = (352, 266.4, 416, 420)  # frame A lying in the checkered floor east of the r
 A_VCAP = 3.0                # A's move caps his speed out of T's wall at this a tic (the session's decision, 2026-12-21;
                             # onside.zs CapOut); standing still on A's sill in T he is carried on out over it at the
                             # same speed (onsidelobby.zs SILL_PUSH): he comes to rest on the ledge within 96 of T's wall
-FZM, FE = -16, 48           # A: the move's plane in U, T's recess behind A's standing frame (U's measure); SIDE2's
+FZM, FE = -16, 48           # A: the move's plane in U, T's recess behind A's standing frame (U's measure); room 106's
 FFLOOR = FZM - FE
 B = (96, 160)               # frame B standing in the back wall
 BZ = (112, 240)             # ... from the gallery's floor up 128 (in T: 153.6 long)
@@ -245,7 +245,7 @@ def build(m, base, lb, *, prefix, control, tags, dpit_a, dpit_b, anchors, number
     light = light or glight
     out = dict(lobby=lb)
     turn = onside.Turn(lb.wall, lb.tdx, lb.toy, k=K)
-    # P_A, the move through A (U -> T): map_side2.PT in the lobby's measure
+    # P_A, the move through A (U -> T): side22's in the lobby's measure
     pa = onside.Turn.general(((1, 0, 0), (0, 0, -1), (0, 1, 0)),
                              (lb.tdx, lb.toy - K * FE + K * FZM, lb.fzs - lb.a[1] / K), k=K, like=turn)
     # pit A: P_A's inverse of T (U turned half about x under the hole), moved dpit_a
@@ -306,7 +306,7 @@ def build(m, base, lb, *, prefix, control, tags, dpit_a, dpit_b, anchors, number
     for xa, xb in zip(xj, xj[1:]):
         m.join((xa, yj), (xb, yj))
     first_u = len(m.sectors)        # (the sectors made since: the hole's pieces are carved in place, so not counted)
-    # --- the two floor portals: anchor and reference (map_side2's; Sector_SetPortal: tag, 0 visual, 0 floor, 0 anchor
+    # --- the two floor portals: anchor and reference (as side22's; Sector_SetPortal: tag, 0 visual, 0 floor, 0 anchor
     # / 1 the reference, alpha 0) ------------------------------------------------------------------------------------
     ax, ay = anchors
     for k, (tag, d) in enumerate(((portal_a, dpit_a), (info["hole_tag"], dpit_b))):
@@ -321,7 +321,7 @@ def build(m, base, lb, *, prefix, control, tags, dpit_a, dpit_b, anchors, number
     rail_slab(m, pb, rail_b, pitb["tagged"], (cx, cy + 1700), light)
     # --- the numbers ----------------------------------------------------------------------------------------------
     nx, ny = numbers_at
-    # A: the side lab's lying frame (SIDE2's AjarSideTurn), yaw 0
+    # A: a lying frame's AjarSideTurn, yaw 0
     m.thing(nx, ny, TURN_T, user_oy=float(lb.toy), user_dx=float(lb.tdx), user_y0=float(lb.wall), user_k=float(K),
             user_f2=0, user_nowaya=1, user_fx1=float(lb.a[0]), user_fy1=float(lb.a[1]), user_fx2=float(lb.a[2]),
             user_fy2=float(lb.a[3]), user_fzm=float(FZM), user_fe=float(FE), user_fzs=float(lb.fzs),

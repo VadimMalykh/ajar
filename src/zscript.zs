@@ -166,11 +166,8 @@ version "4.10"
 #include "zscript/map30.zs"               // MAP30 "As You Were": its own things (the signal out by day)
 #include "zscript/map30test.zs"           // MAP30 "As You Were": the town and the round, its tests
 #include "zscript/otherone.zs"            // the other one in the town: the marine at the store's arcade's gate, MAP08 and MAP30 (task other-one)
-#include "zscript/onside.zs"              // the side lab (map SIDE): the room on its side, the move into the turned copy and out
-#include "zscript/onsidetest.zs"
-#include "zscript/onsidetest2.zs"             // the side lab, step 2 (map SIDE2): its tests
-#include "zscript/onsidetest3.zs"             // and map SIDEE (Entryway's hall): its tests
-#include "zscript/onsidelobby.zs"             // the lobby on its side (map SIDE3): its things in T, twins and pairs
+#include "zscript/onside.zs"              // the room on its side (MAP22, MAP26): the move through a lying frame into the turned copy and back
+#include "zscript/onsidelobby.zs"             // MAP22's lobby on its side: its things in T, twins and pairs
 #include "zscript/onsidelobbytest.zs"         // and its tests
 #include "zscript/entry26test.zs"             // MAP26's start, Entryway's hall with the lying frame: its tests
 #include "zscript/side22test.zs"              // MAP22's room 106 THEN, the room on its side in it: its tests

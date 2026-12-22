@@ -1,4 +1,4 @@
-// The side lab, the lobby (map SIDE3; tools/onside_lobby.py rail_upright): the rail upside down, as it stands in the
+// MAP22's lobby on its side (tools/onside_lobby.py rail_upright): the rail upside down, as it stands in the
 // copies turned half about x (pit A, copy B).
 WallTexture "AJSBRLF", 64, 32
 {
