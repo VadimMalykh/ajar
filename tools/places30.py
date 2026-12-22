@@ -287,7 +287,7 @@ def build(m, P):
 
     # --- the hotel ------------------------------------------------------------------------------------------------------
     out["hotel"] = lift(m, hotel_source(), (256, 96), hx, hy)
-    blind = sidetrace.blind(m, hx, hy, 112, 104)    # the garden's doorway on the gallery (the side frames' trace)
+    blind = sidetrace.blind(m, hx, hy, 112, 104, jamb=88)    # the garden's doorway on the gallery (the side frames' trace)
     if blind is not None:
         m.sectors[blind]["d_light"] = 112
         out["hotel"].append(blind)

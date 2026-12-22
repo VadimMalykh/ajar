@@ -66,10 +66,11 @@ def over(m, dx=0, dy=0):
     m.line(*((x + dx, y + dy) for x, y in MOUTH), upper="AJ2VW1")
 
 
-def blind(m, dx, dy, light, dark):
+def blind(m, dx, dy, light, dark, jamb=None):
     """The doorway in a copy of the lobby moved by (dx, dy): its recess as deep as MAP02's before the portal's line,
     its stone at `light`, a stone back at `dark` (not black: it is to be seen that there is no way on); the gallery is scenery there, out of reach, and its monsters stay out of it. Returns
-    the sector's number (None with another look)."""
+    the sector's number (None with another look). `jamb`: the two jambs' own light, where the gallery is so dark that
+    their pale stone (east and west walls, which Doom draws lighter) would stand out as two lines."""
     assert dx % FILL_W == 0 and dy % FILL_H == 0, ("the poured floor's picture would shift", dx, dy)
     if not ON:
         return None
@@ -80,4 +81,7 @@ def blind(m, dx, dy, light, dark):
     over(m, dx, dy)
     m.line((x1, y), (x2, y), blockmonsters=True)
     m.line((x1, y2), (x2, y2), lit=dark)
+    if jamb is not None:
+        for x in (x1, x2):
+            m.line((x, y), (x, y2), lit=jamb)
     return i
