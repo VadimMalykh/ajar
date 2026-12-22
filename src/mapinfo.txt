@@ -1669,4 +1669,6 @@ DoomEdNums
 	20902 = AjarSideLampTurned        // the lamp in T, args[0] its look (0 a rolled sprite, 1 a flat sprite, 2 a rolled wall sprite)
 	20903 = AjarSideLid               // the leaf of the door hung in T's floor frame, lying flush beside the hole
 	20904 = AjarSideLobby             // the lobby on its side's numbers, for its things in T (onsidelobby.zs; user_ fields)
+	20910 = AjarOwnRack               // MAP27: BLUE's rack on The Chasm's far platform AFTER (rack27.zs)
+	20911 = AjarOwnLamp               // ... its blue lamp; args[0] 1: on an arm from the wall behind it
 }

@@ -1531,6 +1531,7 @@ class AjarHandler : EventHandler
 	{
 		if (AjarNight.FromStand(self, d, user)) return;     // a door on a stand: taken, or swapped for the one carried (night.zs)
 		if (AjarFitter.FromStand(self, d, user)) return;    // ... on a fitters' stand (fitter.zs)
+		if (AjarOwnRack.FromRack(self, d, user)) return;    // ... on MAP27's rack, another door in hand (rack27.zs)
 		if (carried)
 		{
 			Say("You can only carry one door.");

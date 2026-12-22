@@ -449,6 +449,7 @@ extend class Map27
 					a.SetTextureXOffset(p, b.GetTextureXOffset(p)); a.SetTextureYOffset(p, b.GetTextureYOffset(p));
 					a.SetTextureXScale(p, b.GetTextureXScale(p)); a.SetTextureYScale(p, b.GetTextureYScale(p));
 				}
+				if (id == AjarHinge.MOUTH_ID && !k) a.SetTexture(Side.top, TexMan.CheckForTexture(AjarHinge.BRICK27S, TexMan.Type_Any));      // (bricked up on the eve too, the mortar ten years older)
 				if (boards && !(MarkOf(k ? l.backsector : l.frontsector) == BLUEDOOR) && l.backsector)
 				{
 					// (the blue door, shut: boarded up)
@@ -531,9 +532,63 @@ extend class Map27
 		a.SetState(a.SpawnState);
 	}
 
+	// The still house keeps its things: the eve's furniture and what hangs and stands in the rooms marked user_keep27
+	// (map_vacant.KEEP_ROWS) stand AFTER at the same places, ten years dusty, until Doom is out (DoomBreaksOut takes them
+	// away). Made a tic into the level, once the eve's have their pictures. The finds: Doom's own things as pictures, the
+	// lamp out, the firesticks burnt out, no light of theirs.
+	Array<AjarStillThing> kept;
+	bool keptMade;
+	void KeepThings()
+	{
+		keptMade = true;
+		Array<Actor> eve;
+		let ti = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(ti.Next()))
+		{
+			if (!a.CurSector.GetUDMFInt('user_keep27')) continue;
+			if (a is "AjarStudy27") { if (AjarStudy27(a).thing) eve.Push(AjarStudy27(a).thing); }
+			else if (a is "AjarEve27" || a is "AjarEve27Part" || a is "AjarStudy27Part") eve.Push(a);
+		}
+		for (int i = 0; i < eve.Size(); i++)
+		{
+			a = eve[i];
+			Vector3 p = (a.pos.x - SHIFT, a.pos.y, a.pos.z);
+			if (MarkOf(level.PointInSector(p.xy)) < REST || CardAt(p)) continue;
+			bool block = a is "AjarEve27Solid";
+			let t = AjarStillThing(Actor.Spawn(block ? "AjarStillSolid" : "AjarStillThing", p, NO_REPLACE));
+			if (!t) continue;
+			t.of = a;
+			t.angle = a.angle;
+			t.Scale = a.Scale;
+			t.sprite = a.sprite;
+			t.frame = a.frame;
+			t.bInvisible = a.bInvisible;
+			t.bWallSprite = a.bWallSprite;
+			t.bFlatSprite = a.bFlatSprite;
+			if (block) t.A_SetSize(a.radius, a.height);
+			Name tr = 'AjarStillDust';
+			if (block && a.args[0] >= 0 && a.CurSector.GetUDMFInt('user_keep27') == 2) tr = 'AjarStillPalm';
+			if (a is "TechLamp") { tr = 'AjarStillOut'; t.frame = 0; }
+			if (a is "GreenTorch" || a is "ShortBlueTorch") { tr = 'AjarStillOut'; t.sprite = Actor.GetSpriteIndex('AJSO'); t.frame = a is "GreenTorch" ? 0 : 1; }
+			t.A_SetTranslation(tr);
+			kept.Push(t);
+		}
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the still house keeps %d of the eve's things", kept.Size());
+	}
+	// (the fire door's card hangs there already, its own old self: map_vacant.fire_cards)
+	bool CardAt(Vector3 p)
+	{
+		let ti = ThinkerIterator.Create("AjarEve27");
+		Actor a;
+		while (a = Actor(ti.Next())) if ((a.pos - p).Length() < 1) return true;
+		return false;
+	}
+
 	void DoomTick()
 	{
 		if (!Vacant() || !isStill || doomOut) return;
+		if (!keptMade && level.maptime >= 1) KeepThings();
 		// (id's strobes and glows run on under the still house's light)
 		for (int i = 0; i < stS.Size(); i++) if (stS[i].lightlevel != stWant[i]) stS[i].SetLightLevel(stWant[i]);
 		let when = AjarThen.Find();
@@ -582,6 +637,8 @@ extend class Map27
 			if (MarkOf(s) == REST) CeilTo(s, stCeil[i]);
 		}
 		for (int i = 0; i < away.Size(); i++) BringBack(i);
+		for (int i = 0; i < kept.Size(); i++) if (kept[i]) kept[i].Destroy();
+		kept.Clear();
 		BreakBegins();
 		let hg = AjarHinge.Get();
 		if (hg) hg.DoomIsOut();
@@ -918,5 +975,41 @@ class AjarFireJolt : Actor
 		if (bInvisible || level.maptime < shownUntil) return;
 		bInvisible = true;
 		Shift(false);
+	}
+}
+
+// a thing of the eve's standing AFTER in the still house (Map27.KeepThings gives it its picture, size and dust)
+class AjarStillThing : Actor
+{
+	Actor of;                      // the eve's own
+
+	Default
+	{
+		Radius 8;
+		Height 16;
+		+NOBLOCKMAP
+		+NOGRAVITY
+		+DONTSPLASH
+		+NOTAUTOAIMED
+		+NOINTERACTION
+	}
+	States
+	{
+	Spawn:
+		AJEP A -1;
+		Stop;
+	Sprites:           // only so that this sprite is loaded
+		AJSO AB -1;
+		Stop;
+	}
+}
+
+class AjarStillSolid : AjarStillThing
+{
+	Default
+	{
+		-NOBLOCKMAP
+		-NOINTERACTION
+		+SOLID
 	}
 }

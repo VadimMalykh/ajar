@@ -134,7 +134,7 @@ class AjarHinge : EventHandler
 	Array<string> faceTop;                 // per door n: the AFTER frame face's own upper texture (id's door)
 	int musicSet;
 	int foundTakenSays, foundHungSays, foundRefuseSays, narrowSays;     // (the tests)
-	int narrowSaidAt[3];             // per frame line (AFTER, the eve), and MAP27's gate (GATE_LINE)
+	int narrowSaidAt[NARROWS];       // per line of NarrowLine
 	bool foundTook, foundHad, foundAsFound, foundKnown;
 	int afterSaidAt, afterSays;
 	int syncs;                             // (the tests) line changes made by Sync
@@ -404,6 +404,7 @@ class AjarHinge : EventHandler
 		let me = Get();
 		if (me && h && f && me.GateBusy(h, f, user)) return true;      // (the gate lab: nothing in or out while a body is in the opening)
 		if (!me || !h || !h.carried || !f) return false;
+		if (Vacant() && AjarOwnRack.RefusesFrame(h, f)) return true;     // BLUE: its own frame and no other (rack27.zs)
 		// the found door: its own frame at either time, and no other
 		if (IsFound(h.carried) && f.args[0] != FOUND_A && f.args[0] != FOUND_E)
 		{
@@ -533,16 +534,25 @@ class AjarHinge : EventHandler
 
 	// The ten-year door's frame lets no door wider than itself through: its lines (both times) block the player
 	// while a wide door is in hand; walked into, it says so (once in three seconds at each). MAP27's gate (64 wide,
-	// GATE_LINE) the same, walked into from either side (2026-12-16: 128 in 64; the secret night room's own door).
+	// GATE_LINE) the same, walked into from either side (2026-12-16: 128 in 64). MAP27's found door the same (2026-12-22):
+	// its frame's two lines and its far side's two, while it hangs there.
+	const NARROWS = 7;
+	Line NarrowLine(int k)
+	{
+		if (k < 3) return L(k == 2 ? GATE_LINE : k ? TEN_E : TEN_A);
+		if (!Vacant()) return null;
+		if (k < 5) return L(k == 3 ? FOUND_A : FOUND_E);
+		return L(200 + FOUND_COLOUR + THEN_ID * (k - 4));
+	}
 	void Narrow()
 	{
 		let mo = players[consoleplayer].mo;
 		bool wide = h.carried && DoorWide(h.carried) > 64 + 1;
-		for (int k = 0; k < 3; k++)
+		for (int k = 0; k < NARROWS; k++)
 		{
-			Line l = L(k == 2 ? GATE_LINE : k ? TEN_E : TEN_A);
+			Line l = NarrowLine(k);
 			if (!l) continue;
-			if (!wide) { l.flags &= ~Line.ML_BLOCK_PLAYERS; continue; }
+			if (!wide || (k >= 3 && !l.getPortalDestination())) { l.flags &= ~Line.ML_BLOCK_PLAYERS; continue; }
 			l.flags |= Line.ML_BLOCK_PLAYERS;
 			if (!mo || (narrowSaidAt[k] && level.maptime - narrowSaidAt[k] < 105)) continue;
 			// walked into: in front of it within the walker's reach, between its ends, facing it (BlockingLine is not
@@ -1028,20 +1038,22 @@ class AjarHinge : EventHandler
 		h.Say("Ten years on its hinges.\nIt will not come off.");
 	}
 
-	// MAP27 AFTER: the hole's face toward the hall, while the wall is whole, the mouth bricked up (its special is there for
-	// USE to be seen: never run). Said from the hall only (its front), and not again within MOUTH_QUIET tics
+	// MAP27: the hole's face toward the hall at either time, while the wall is whole, the mouth bricked up (its special is there
+	// for USE to be seen: never run). Said from the hall only (its front), and not again within MOUTH_QUIET tics
 	bool MouthUsed(WorldEvent e)
 	{
 		Line l = e.ActivatedLine;
-		if (!Vacant() || !l || l.GetID(0) != MOUTH_ID) return false;
+		if (!Vacant() || !l || (l.GetID(0) != MOUTH_ID && l.GetID(0) != EVE_MOUTH_ID)) return false;
+		bool eve = l.GetID(0) == EVE_MOUTH_ID;
 		e.ShouldActivate = false;
 		if (!ready || e.ActivationType != SPAC_Use || !e.Thing || !e.Thing.player || holeBurst) return true;
 		if (level.PointOnLineSide(e.Thing.pos.xy, l) != 0) return true;
 		mouthUses++;
-		if (mouthSaidAt && level.maptime - mouthSaidAt < MOUTH_QUIET) return true;
-		mouthSaidAt = level.maptime ? level.maptime : 1;
-		mouthSays++;
-		SayLong(MOUTH_SAYS);
+		int was = eve ? mouthEveSaidAt : mouthSaidAt;
+		if (was && level.maptime - was < MOUTH_QUIET) return true;
+		if (eve) { mouthEveSaidAt = level.maptime ? level.maptime : 1; mouthEveSays++; }
+		else { mouthSaidAt = level.maptime ? level.maptime : 1; mouthSays++; }
+		SayLong(eve ? MOUTH_EVE_SAYS : MOUTH_SAYS);
 		e.Thing.A_StartSound("*usefail", CHAN_VOICE);
 		return true;
 	}
@@ -1102,10 +1114,9 @@ class AjarHinge : EventHandler
 	//     not take the tenant (GateNoCompany): the eve's tenant is not AFTER.
 	//   * MAP27's clues to the secret way (PLAN.md, "MAP27: the secret way's clues and its count", 2026-12-08): AFTER while
 	//     whole the hall's face of the hole is its mouth bricked up (HoleFaces27; USE there says so: MouthUsed); a tenant
-	//     that had come into the hall dies: the hall is vacant again (VacantTick); one comes again after a death: "Again."
-	//     (SpawnTenant). The pocket AFTER is a counted secret (the map's: tools/map_vacant.py pocket()). Since 2026-12-08
-	//     also before it is killed: wholly in and free, "It has the hall to itself." (SETTLED, Steer); and these lines stay
-	//     on the screen at least five seconds (SayLong).
+	//     (one comes again after a death: "Again.", SpawnTenant: since the gate as a loop there is one, ever); The pocket AFTER is a counted secret (the map's: tools/map_vacant.py pocket()). These lines stay
+	//     on the screen at least five seconds (SayLong). Since 2026-12-22 the eve's mouth shows the same patch, its mortar
+	//     fresh (EVE_MOUTH_ID), and the tenant brings it down before his eyes (WallTick).
 	const LEAF0 = 8;               // the leaves: hinge doors 8, 9, 10 (left, middle, right)
 	const ROW0 = 107;              // the row's frames 107..109 (+ 20 AFTER, + 40 the eve)
 	const SPARE = 116;             // the hall's other frame (136 AFTER, 156 the eve)
@@ -1116,34 +1127,31 @@ class AjarHinge : EventHandler
 	const COMING = "The gate is whole.\nSomething big is coming through.";      // (MAP27: as the tenant starts to come)
 	// MAP27, the secret way's clues (PLAN.md, "MAP27: the secret way's clues and its count", 2026-12-08; the words a first
 	// wording, Vadim's to change): a tenant comes again after one has died in this level (tenantDeaths, kept in a save);
-	// a tenant that had come into the hall dies: about a second later (VACANT_DELAY), if none lives then; USE AFTER at the
+	// USE AFTER at the
 	// hole's face toward the hall while the wall is whole (MOUTH_ID: map_vacant.MOUTH_ID; its upper the mouth bricked up,
 	// BRICK27, tools/gfx_hinge.py; burst, id's wall WALL27 and no special: HoleFaces27), from the hall, not more often
 	// than every MOUTH_QUIET tics
 	const COMING_AGAIN = "The gate is whole.\nSomething big is coming through. Again.";
-	const VACANT_SAYS = "The hall is vacant again.\nTen more years and it would have had a wall down.";
-	const VACANT_DELAY = 35;
 	const MOUTH_SAYS = "Bricked up years ago.\nNothing you carry will bring it down.";
-	// MAP27, before he kills it (2026-12-08; Vadim from play: "Some clue was promised that I
-	// need to leave spider mastermind alive, but I don't see any?"; the words a first wording, Vadim's to change): said
-	// once for each tenant as it is wholly in the hall and free (G_FREE), wherever the player is (settledSays)
-	const SETTLED = "It has the hall to itself.\nTen years of this and it will have a wall down.";
-	// MAP27's lines above (COMING, COMING_AGAIN, SETTLED, VACANT_SAYS, MOUTH_SAYS) stay on the screen at least SAY_LONG
+	const MOUTH_EVE_SAYS = "Bricked up not long ago.\nNothing you carry will bring it down.";      // (the eve: the same patch, its mortar fresh)
+	// MAP27's lines above (COMING, COMING_AGAIN, MOUTH_SAYS, MOUTH_EVE_SAYS) stay on the screen at least SAY_LONG
 	// tics: AjarHandler.Say shows a line by Console.MidPrint for con_midtime seconds (3 by default), so it is printed again
 	// as it is just before it would go, while it is still the last line said (h.said: a later line of any kind ends it).
 	// Each print also goes to the console's log.
 	const SAY_LONG = 175;
 	string longSaid;
 	int longUntil, longNext, longPrints;     // (the tests read longPrints)
-	int settledSays, settledAt, settledFor;  // (the tests: SETTLED said, when last; settledFor: the tenant it was said for)
 	const MOUTH_ID = 952;
+	const EVE_MOUTH_ID = 957;      // (tools/map_vacant.py EVE_MOUTH_ID)
 	const MOUTH_QUIET = 105;
 	const BRICK27 = "AJGBRK27";
+	const BRICK27S = "AJGBRK2S";    // (AFTER while the house is still: map27.zs Still)
 	const WALL27 = "BIGBRIK3";
-	int tenantDeaths, vacantAt, vacantSays, vacantDropped, againSays, mouthSays, mouthSaidAt;     // (the tests read the counts)
-	int diedAt, vacantSaidAt, mouthUses;      // (the tests: the last tenant's death, the last VACANT_SAYS said, USEs at the mouth)
+	const EVE_WALL27 = "AJIEX3";   // (the hall's wall on the eve, over its hole)
+	int tenantDeaths, againSays, mouthSays, mouthEveSays, mouthSaidAt, mouthEveSaidAt;     // (the tests read the counts)
+	int diedAt, mouthUses;      // (the tests: the last tenant's death, USEs at the mouth)
 	Actor mouthLight;              // MAP27 AFTER: the small neutral light before the bricked-up mouth, exactly while whole
-	enum EGate { G_NONE, G_COMING, G_ENTERING, G_FREE };
+	enum EGate { G_NONE, G_COMING, G_ENTERING, G_FREE, G_WALL };
 	bool hasGate, gateReady, gateSpent, gateNoRefuse, holeBurst;
 	Actor tenant, gateLure;
 	Array<double> holeOff;      // (MAP27: the burst wall's face's own offsets, both sides)
@@ -1300,29 +1308,16 @@ class AjarHinge : EventHandler
 		RowBlock();
 		TenantTick();
 		HoleTick();
-		VacantTick();
 	}
 
-	// MAP27: a tenant dies, however (its death counted for COMING_AGAIN); one that had come into the hall says VACANT_SAYS a
-	// little later (VacantTick)
+	// MAP27: a tenant dies, however (its death counted for COMING_AGAIN)
 	override void WorldThingDied(WorldEvent e)
 	{
 		if (!Vacant() || !hasGate || !e.Thing || !(e.Thing is "AjarGateTenant")) return;
 		tenantDeaths++;
 		diedAt = level.maptime;
 		bool cameIn = (e.Thing == tenant && tenantFirstIn > 0) || InHall(e.Thing.pos.xy, EVE);
-		if (cameIn) vacantAt = level.maptime + VACANT_DELAY;
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: a tenant dies at t=%d (deaths %d, %s)", level.maptime, tenantDeaths, cameIn ? "it had come into the hall" : "it had not come into the hall");
-	}
-	void VacantTick()
-	{
-		if (Vacant()) { vacantAt = 0; return; }      // (the gate as a loop, 2026-12-21: the wall stays down; nothing to say)
-		if (!vacantAt || level.maptime < vacantAt) return;
-		vacantAt = 0;
-		if ((tenant && tenant.health > 0) || !h) { vacantDropped++; return; }     // (another lives already: untrue)
-		SayLong(VACANT_SAYS);
-		vacantSays++;
-		vacantSaidAt = level.maptime;
 	}
 	// MAP27's clue lines, held SAY_LONG tics (above)
 	void SayLong(string msg)
@@ -1510,12 +1505,13 @@ class AjarHinge : EventHandler
 			Mute(held && (c - (mid + n * (r + 40))).Length() < 24);
 			Lure(held || !lined ? mid + n * (r + 40) : mid - n * 100);
 		}
+		else if (gatePhase == G_WALL) WallTick(c, r);
 		else if (InHall(c, EVE))
 		{
 			Line l = RowLine(2, EVE);
 			Vector2 n = Front(l);
 			double dist = (c - Mid(l)) dot n;
-			if (Vacant() && !burstKept) BurstNow();      // (the gate as a loop: the wall bursts at both times, for good)
+			if (Vacant()) burstKept = true;              // (the gate as a loop: the wall bursts at both times, for good: WallTick)
 			if (gatePhase == G_COMING) { tenantFirstIn = level.maptime; if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the tenant is through at t=%d (%d tics)", level.maptime, level.maptime - tenantAt); }
 			if (gatePhase == G_COMING || gatePhase == G_ENTERING)
 			{
@@ -1526,8 +1522,15 @@ class AjarHinge : EventHandler
 					Lure(Mid(l) + n * (r + 300));
 					return;
 				}
-				gatePhase = G_FREE;
 				tenant.bNoBlockMonst = false;
+				if (Vacant() && !wallFallen)
+				{
+					gatePhase = G_WALL;
+					wallSince = level.maptime;
+					if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the tenant turns to the bricked-up mouth at t=%d", level.maptime);
+					return;
+				}
+				gatePhase = G_FREE;
 				tenantClear = level.maptime;
 				tenant.reactiontime = 0;
 				tenant.speed = tenantSpeed;
@@ -1535,15 +1538,96 @@ class AjarHinge : EventHandler
 				tenant.target = pm && pm.health > 0 ? pm : null;
 				if (gateLure) gateLure.Destroy();
 				if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the tenant is wholly in at t=%d (%d tics after it came)", level.maptime, level.maptime - tenantAt);
-				if (Vacant() && h && settledFor != tenantsMade && !burstKept)      // (MAP27: once for each tenant, wherever he is)
-				{
-					settledFor = tenantsMade;
-					SayLong(SETTLED);
-					settledSays++;
-					settledAt = level.maptime;
-				}
 			}
 		}
+	}
+
+	// MAP27 (2026-12-22; PLAN.md, "MAP27: Doom's part follows its door, the full version, part 2", point 3): the wall is hers from
+	// the moment she comes into the hall (burstKept), and falls before his eyes: wholly in, she turns to the bricked-up mouth
+	// (from where she stands or, with no clear line to it, steered toward it, WALL_STEER tics at most), fires into it for
+	// WALL_FIRE tics (her own gun, her own pictures; chips and dust fly from the bricks where it is struck), the wall falls at both times (BurstNow), and
+	// only then she turns on him (G_FREE). Killed before that, the wall falls as she dies (HoleTick).
+	const WALL_STEER = 105;
+	const WALL_AIM = 20;           // (id's SpiderMastermind: her Missile state faces its target so long before it fires)
+	const WALL_FIRE = 38;
+	bool wallFallen;
+	int wallSince, wallFireAt, wallShots, wallChips;     // (wallShots: tics seen in her firing states, the tests)
+	Line EveMouth() { return L(EVE_MOUTH_ID); }
+	// from p (z of her gun) is the mouth's face in sight, not too much from the side
+	bool SeesMouth(Vector2 p, double z)
+	{
+		Line m = EveMouth();
+		if (!m) return false;
+		Vector2 n = Front(m), c = Mid(m), d = c - p;
+		if ((p - c) dot n < 0.42 * d.Length()) return false;
+		FLineTraceData ld;
+		tenant.LineTrace(VectorAngle(d.x, d.y), d.Length() + 32, 0, TRF_THRUACTORS | TRF_ABSPOSITION, z, p.x, p.y, ld);
+		return ld.HitType == TRACE_HitWall && ld.HitLine == m;
+	}
+	void WallTick(Vector2 c, double r)
+	{
+		Line m = EveMouth();
+		if (!m) { Freed(); return; }
+		if (!gateLure) gateLure = Actor.Spawn("AjarLure", tenant.pos);
+		Vector2 n = Front(m), mid = Mid(m);
+		tenant.bJustHit = false;
+		if (!wallFireAt)
+		{
+			if (!SeesMouth(c, tenant.pos.z + 48) && level.maptime - wallSince < WALL_STEER)
+			{
+				Mute(false);
+				Lure(mid + n * 330);
+				return;
+			}
+			wallFireAt = level.maptime;
+			if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the tenant fires at the mouth from t=%d, %d tics after it was in, at (%.0f,%.0f), its line %s", level.maptime, level.maptime - wallSince, c.x, c.y, SeesMouth(c, tenant.pos.z + 48) ? "clear" : "not clear");
+		}
+		int t = level.maptime - wallFireAt;
+		gateLure.SetOrigin((mid + n * 2, level.PointInSector(mid + n * 2).floorplane.ZAtPoint(mid)), false);
+		tenant.target = gateLure;
+		tenant.speed = 0;
+		tenant.angle = VectorAngle(mid.x - c.x, mid.y - c.y);
+		if (!tenant.InStateSequence(tenant.CurState, tenant.MissileState)) tenant.SetState(tenant.MissileState);
+		if (t >= WALL_AIM)
+		{
+			wallShots++;
+			if (t % 3 == 0) Struck(m, n, mid);
+		}
+		if (t < WALL_AIM + WALL_FIRE) return;
+		BurstNow();
+		Freed();
+	}
+	// the bricks struck: chips and a puff of dust off the face, the sound there
+	void Struck(Line m, Vector2 n, Vector2 mid)
+	{
+		Vector2 along = m.delta.Unit();
+		double z = level.PointInSector(mid + n * 4).floorplane.ZAtPoint(mid);
+		for (int k = 0; k < 2; k++)
+		{
+			Vector3 p = (mid + along * frandom[ajwall](-52, 52) + n * 2, z + frandom[ajwall](18, 112));
+			let pf = Actor.Spawn("AjarWallPuff", p);
+			if (pf && k == 0) pf.A_StartSound("doors/dr2_clos", CHAN_BODY, CHANF_OVERLAP, 0.45, ATTN_NORM, frandom[ajwall](1.7, 2.2));
+			for (int q = 0; q < 2; q++)
+			{
+				let ch = Actor.Spawn("AjarWallChip", p);
+				if (!ch) continue;
+				ch.vel = (n * frandom[ajwall](2, 6) + along * frandom[ajwall](-3, 3), frandom[ajwall](0, 5));
+				ch.frame = random[ajwall](0, 1);
+				wallChips++;
+			}
+		}
+	}
+	void Freed()
+	{
+		gatePhase = G_FREE;
+		tenantClear = level.maptime;
+		tenant.reactiontime = 0;
+		tenant.speed = tenantSpeed;
+		let pm = players[consoleplayer].mo;
+		tenant.target = pm && pm.health > 0 ? pm : null;
+		tenant.SetState(tenant.SeeState);
+		if (gateLure) gateLure.Destroy();
+		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info gate: the tenant is wholly in at t=%d (%d tics after it came)", level.maptime, level.maptime - tenantAt);
 	}
 
 	// --- AFTER follows the eve: the burst wall -------------------------------------------------------------------
@@ -1638,7 +1722,12 @@ class AjarHinge : EventHandler
 	{
 		MouthLightTick();
 		bool burst = tenant && tenant.health > 0 && InHall(tenant.pos.xy, EVE);
-		if (Vacant()) { burst = burstKept; EveHole(); }      // (the gate as a loop: burst for good once the tenant came in)
+		if (Vacant())      // (the gate as a loop: burst for good once the tenant came in: when she has shot it down, or is dead)
+		{
+			if (burstKept && !wallFallen && !(tenant && tenant.health > 0)) BurstNow();
+			burst = wallFallen;
+			EveHole();
+		}
 		if (burst == holeBurst) return;
 		if (!burst && PlayerBehindWall())
 		{
@@ -1885,7 +1974,7 @@ class AjarHinge : EventHandler
 	// the tenant is in the hall: the wall bursts at both times, for good
 	void BurstNow()
 	{
-		burstKept = true;
+		burstKept = wallFallen = true;
 		burstAt = level.maptime;
 		let mo = players[consoleplayer].mo;
 		if (mo) mo.A_Quake(6, 35, 0, 8192, "");
@@ -1902,7 +1991,7 @@ class AjarHinge : EventHandler
 	}
 	void EveHole()
 	{
-		if (!burstKept || eveHoleOpen) return;
+		if (!wallFallen || eveHoleOpen) return;
 		let it = level.CreateSectorTagIterator(EVE_HOLE_TAG);
 		int i = it.Next();
 		if (i < 0) return;
@@ -1911,6 +2000,13 @@ class AjarHinge : EventHandler
 		s.MoveCeiling(4096, s.ceilingplane.PointToDist(s.centerspot, want), -1, 1, false);
 		if (abs(s.ceilingplane.ZAtPoint(s.centerspot) - want) > 0.01) return;
 		eveHoleOpen = true;
+		Line m = EveMouth();
+		if (m)                         // (the hall's wall over the hole, and nothing to USE)
+		{
+			m.sidedef[0].SetTexture(Side.top, TexMan.CheckForTexture(EVE_WALL27, TexMan.Type_Any));
+			m.special = 0;
+			m.args[0] = 0;
+		}
 		static const double dx[] = { -18, -26, 40, 52, 30, -52, -78, -64 };
 		static const double dy[] = { 18, -26, 28, -30, 0, 44, -14, -56 };
 		for (int k = 0; k < 8; k++)
@@ -2223,6 +2319,20 @@ class AjarGatePostSide : Actor
 
 class AjarGateTenant : SpiderMastermind
 {
+}
+
+// the bricks of the bricked-up mouth as she shoots it down (AjarHinge.Struck): a chip and a puff of brick dust
+class AjarWallChip : Actor
+{
+	Default { Radius 2; Height 2; Gravity 0.7; Scale 0.5; +NOBLOCKMAP +NOTELEPORT +DROPOFF +DONTSPLASH +CANNOTPUSH }
+	States { Spawn: AJWC AB -1; Stop; }
+	override void Tick() { Super.Tick(); if (pos.z <= floorz) vel.xy *= 0.7; if (GetAge() > 175) Destroy(); }
+}
+class AjarWallPuff : Actor
+{
+	Default { Radius 2; Height 2; +NOBLOCKMAP +NOGRAVITY +NOINTERACTION RenderStyle "Translucent"; Alpha 0.7; }
+	States { Spawn: AJWD A 4; AJWD B 5; AJWD C 6; Stop; }
+	override void Tick() { Super.Tick(); SetOrigin(pos + (0, 0, 0.5), true); }
 }
 
 class AjarGateBones : Actor

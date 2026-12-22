@@ -71,3 +71,28 @@ Model AjarFireJolt
 	Scale 1.0 1.0 1.2
 	FrameIndex AJ7F E 0 0
 }
+// MAP27: BLUE's rack and its lamp (tools/gfx_rack27.py; rack27.zs)
+Model AjarOwnRack
+{
+	Path "models"
+	Model 0 "ajrack.obj"
+	Skin 0 "ajrack.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex AJ7R A 0 0
+}
+Model AjarOwnLamp
+{
+	Path "models"
+	Model 0 "ajracka.obj"
+	Skin 0 "ajracklamp.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex AJ7R B 0 0
+}
+Model AjarOwnLamp
+{
+	Path "models"
+	Model 0 "ajrackb.obj"
+	Skin 0 "ajracklamp.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex AJ7R C 0 0
+}

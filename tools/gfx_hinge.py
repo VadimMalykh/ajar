@@ -493,14 +493,86 @@ def brick27_seam():
     return im
 
 
+# ... and on the eve (2026-12-22): the same patch in the hall's wall as the Institute has it, bricked up lately: a wider seam of
+# pale new mortar round it, new mortar squeezed out of the bricks' courses (JOINTS: BRICK12's, by row) and smeared on them.
+BRICK27E = dict(BRICK27, name="AJGBRK2E", wall="AJIEX3", tw=64, th=256, seam=(188, 182, 170))
+# ... and AFTER while the house is still (map27.zs Still): the Institute's wall, the mortar old and dark as in Doom's look.
+BRICK27S = dict(BRICK27E, name="AJGBRK2S", seam=BRICK27["seam"])
+JOINTS = (9, 19, 29, 39, 50, 61, 72, 83, 93, 104, 115, 126)
+
+
+def fresh_mortar():
+    B = BRICK27E
+    im = Img(B["w"], B["h"], (0, 0, 0, 0))
+    top, c0 = B["h"] - B["mouth"], B["u0"] % B["w"]
+    rnd = random.Random(2731)
+    pale = lambda k=1.0: shade(B["seam"], k * rnd.uniform(0.86, 1.06))
+    for j in JOINTS:                                    # squeezed out along the courses, uneven, a drip here and there
+        for x in range(B["w"]):
+            if rnd.random() < 0.9:
+                im.set(x, top + j, pale(0.94))
+            if rnd.random() < 0.35:
+                im.set(x, top + j + 1, pale(0.86))
+        for _ in range(5):
+            x, n = rnd.randrange(B["w"]), rnd.randint(2, 5)
+            for k in range(n):
+                for q in range(2 if k < n - 1 else 1):
+                    if top + j + k < B["h"]:
+                        im.set((x + q) % B["w"], top + j + k, pale(0.96))
+    for _ in range(9):                                  # the trowel's smears
+        x, y, n = rnd.randrange(B["w"]), top + rnd.randint(8, 118), rnd.randint(7, 16)
+        for k in range(n):
+            for q in range(rnd.randint(1, 3)):
+                im.set((x + k) % B["w"], min(B["h"] - 1, y + q + k // 5), (*pale(0.9)[:3], 150))
+    for x in range(B["w"]):
+        for q in range(rnd.randint(3, 4)):
+            im.set(x, top - 1 + q, pale())
+    for y in range(top, B["h"]):
+        for q in range(-rnd.randint(2, 3), rnd.randint(2, 3)):
+            im.set((c0 + q) % B["w"], y, pale())
+    return im
+
+
+def wall_bits(out):
+    """What flies off the bricks as they are shot (hinge.zs Struck): two chips, three stages of a puff of dust."""
+    for f, (w, h, c) in zip("AB", ((7, 5, (150, 104, 82)), (5, 6, (178, 168, 152)))):
+        im = Img(w, h, (0, 0, 0, 0))
+        for y in range(h):
+            for x in range(w):
+                if (x, y) not in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+                    im.set(x, y, shade(c, 1.15 - 0.5 * y / h))
+        out[f"sprites/AJWC{f}0.png"] = im.png(grab=(w // 2, h - 1))
+    rnd = random.Random(2732)
+    for f, r, a in (("A", 5, 220), ("B", 9, 150), ("C", 13, 80)):
+        im = Img(2 * r + 2, 2 * r + 2, (0, 0, 0, 0))
+        for y in range(im.h):
+            for x in range(im.w):
+                d = ((x - r) ** 2 + (y - r) ** 2) ** 0.5 / r
+                if d < 1 - 0.25 * rnd.random():
+                    im.set(x, y, (*shade((186, 170, 152), rnd.uniform(0.85, 1.1))[:3], int(a * (1 - d * d))))
+        out[f"sprites/AJWD{f}0.png"] = im.png(grab=(r, r))
+
+
+# AFTER in the still house (map27.zs KeepThings): the finds' two firesticks burnt out: id's own sprites by name, cut off
+# under the flame.
+BURNT_OUT = ('\n// MAP27: the finds\' firesticks burnt out (tools/gfx_hinge.py, BURNT_OUT): id\'s sprites from under the flame\n'
+             'Sprite AJSOA0, 26, 57\n{\n\tOffset 14, 53\n\tPatch "TGRNA0", 0, -39\n}\n'
+             'Sprite AJSOB0, 17, 30\n{\n\tOffset 10, 29\n\tPatch "SMBTA0", 0, -43\n}\n')
+
+
 def brick27_textures(out):
-    B = BRICK27
-    out["patches/AJGBRKS.png"] = brick27_seam().png()
+    wall_bits(out)
+    return (brick27_one(out, BRICK27, "AJGBRKS", brick27_seam()) + brick27_one(out, BRICK27E, "AJGBRKE", fresh_mortar())
+            + brick27_one(out, BRICK27S, "AJGBRKS", brick27_seam()) + BURNT_OUT)
+
+
+def brick27_one(out, B, seam, pic):
+    out[f"patches/{seam}.png"] = pic.png()
     top = B["h"] - B["mouth"]
     wall = "".join(f'\tPatch "{B["wall"]}", {x}, {y}\n' for y in range(0, B["h"], B["th"]) for x in range(0, B["w"], B["tw"]))
     brick = "".join(f'\tPatch "{B["brick"]}", {x}, {top}\n' for x in range(0, B["w"], B["bw"]))
     return (f"\n// MAP27's bricked-up mouth (tools/gfx_hinge.py, brick27_textures): id's {B['wall']} and {B['brick']} by name, "
-            f"Ajar's seam\nWallTexture {B['name']}, {B['w']}, {B['h']}\n{{\n{wall}{brick}\tPatch \"AJGBRKS\", 0, 0\n}}\n")
+            f"Ajar's seam\nWallTexture {B['name']}, {B['w']}, {B['h']}\n{{\n{wall}{brick}\tPatch \"{seam}\", 0, 0\n}}\n")
 
 
 # MAP27's row on the eve (tools/map_vacant.py row(), hinge.zs RowBlank): each empty frame of the three as the eve's
