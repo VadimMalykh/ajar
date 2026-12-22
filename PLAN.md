@@ -70005,4 +70005,19 @@ wholly under his feet (as MAP22's: its top 4 over the floor).
 **Tests** (`src/zscript/entry26test.zs`; `EXTRA="+vid_preferbackend 2"`): MODE 14 by the player's own moves, MODE 15
 pictures (49; pairs for `tools/onside_compare.py`). MODE 1 now walks from the start into room 7 before it goes on; MODE 6
 starts with D_RUNNIN and waits for D_STALKS in room 7.
-RESULTS_HERE
+
+**Checks**, on one build of the committed code (2ce04b7a), `+vid_preferbackend 2`, checks/failed:
+- MAP26 MODE 14 285/0; 1 90/0, 2 91/0, 3 16/0, 4 2/0, 5 6/0, 6 31/0, 7 15/0, 8 57/0, 9 1/0, 10 1/0, 11 15/0, 12 5/0, 13 1/0,
+  15 1/0. In 14: 47 of Underhalls' monsters awake 30 s, none past the opening.
+- MODE 15's pairs: in 2.17, 2.53, 3.04%; back 0.004, 0.44%; the niche 0.41%; the corridor's mouth 0.31%; by the slanting
+  wall 0.01%.
+- SIDEE 1 51/0, 2 1/0, 3 235/0, 4 1/0 (in 2.15, 2.54, 3.06%, back 0.03, 0.49%; until now 2.36, 2.99, 3.15, 1.87, 1.85%);
+  SIDE2 1 67/0, 2 1/0, 3 254/0, 4 1/0; MAP22 18 347/0, 20 562/0.
+- `puzzle26.py` (unchanged) run anew: 935,973 states, all of them finish, 15 moves, the lines of main's proof. In 3 GB
+  it needs `PYPY_GC_MAJOR_COLLECT=1.25`; without it the run was killed.
+- `classic.py mapcheck MAP26`: one new line, a SLOT in T at floor 80 (the stair's body: a 3D floor the check does not
+  know; nobody stands there). `portalcheck.py`: as main's but for the sectors' and lines' numbers.
+- `pkgdiff.py` against main's package (which had `swap-26-27` in it already): the classic package differs in MAP26.wad,
+  SIDEE.wad and 30 AJSE pictures, 444 AJSF new; every other map identical. ajar.pk3: mapinfo.txt, zscript.zs,
+  map26.zs, onside.zs, entry26test.zs new; map27test.zs and map34.zs are that other task's.
+
