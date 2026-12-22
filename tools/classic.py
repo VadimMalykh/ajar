@@ -1523,7 +1523,7 @@ def build(out=os.environ.get("AJAR_CLASSIC_OUT") or "build/ajar-classic.pk3"):
                     print("\n".join("    " + n for n in eve27.NOTES))
             print(f"time: classic {name}: {time.time() - t:.1f} s", flush=True)
         t = time.time()
-        import onside_slope                      # the side lab's turned copies' faces (SIDEE), baked from the IWAD's
+        import onside_slope                      # the turned copies' faces (MAP26's start, SIDEE), baked from the IWAD's
         if onside_slope.JOBS:                    # own pictures: into this package only
             for name, data in sorted(onside_slope.bake(onside_slope.IwadPics(wadf.data)).items()):
                 z.writestr(name, data)
