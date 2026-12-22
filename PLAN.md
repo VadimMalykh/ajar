@@ -330,6 +330,14 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### All maps from 17 on
 
+- **The Institute's people in the other pictures drawn as people** (2026-12-22, from Vadim's note on MAP23: "could
+  we get more realistic institute staff pictures?"). MAP23's photograph of Rosie is mended by task
+  `map23-keepers-photo`. The same rect-and-disc figures stand in the painting THE FIRST DOOR (four staff,
+  `tools/gfx_firstdoor.py` `person()`; MAP11, MAP21, MAP24), the board of honour's eight portraits
+  (`tools/gfx_institute.py` `honour_board()`; MAP11, MAP21) and the wall newspaper's "people at the machine"
+  (`tools/gfx_longrun.py` `newspaper()`; MAP21, MAP25). Plan: once he has seen MAP23's keepers and they pass, the
+  same hand for these, from that task's helper. That his note reaches these too is Claude's (Fable) reading.
+  "Vadim's notes of 2026-12-22", at the end.
 - **Played by hand and the fights tuned.** Nearly every build ends "not played by hand"; "fights tuned by play" is
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
@@ -594,16 +602,12 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP23 "Sleeping Dogs"
 
-- **The stones go; a thing built after rig 2 brings the animals** (Vadim, 2026-12-20; to design, nothing
-  built): "maybe we could figure out the way to get rid of that stones, and use something built after that
-  rig2, that can get more anymals from the future?" Today each run is stocked by a pad of Doom's stone at its
-  end (`AjarStockGate`, `src/zscript/map23.zs:5-11`), which nobody in the story put there; the intake board of
-  2026-12-20 calls it "BY THE STONE". Wanted: the Institute's own device, made after the bench machine (a
-  later rig, or a small fixed door to after in each run), through which a new animal of the run's kind
-  comes when the run is empty. The puzzle's rule stays (no animal can be lost for good); what changes is
-  the thing at the end of the run, its look and its name, the intake board's last lines ("BY THE STONE",
-  "SINCE: BY THE STONES."), and `STORY.md`, point 6. To settle first: what the device is called and how it
-  sits with rig 2 standing set 36 hours back on the 13th to the 15th. **A**: a thing in the level with no cause.
+- **The stones go; the stock rigs bring the animals** (Vadim, 2026-12-20: "maybe we could figure out the way to
+  get rid of that stones, and use something built after that rig2, that can get more anymals from the future?").
+  **Decided 2026-12-22, being built in task `map23-rigs`**: rigs 3, 4 and 5 of the clock department, one at the
+  end of each stocked run, in place of the three pads of Doom's stone; the intake board's two lines; NOW the
+  rigs dead where they stood. The design and Vadim's words: "MAP23: the keepers' story and the stock rigs", at
+  the end; the story: `STORY.md`, point 6. **A**: a thing in the level with no cause.
 - **The keepers' specimen room: MAP27's study in MAP23** (Vadim, 2026-12-21: "in map23 we probably see part of
   the same department, who were studying Doom animals ... So what if we add to map23 some part of map27 that had
   Doom things lab and maybe something else?"; agreed the same day: "Yes, let's add this, not builds for map23 in
@@ -616,6 +620,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   - NOW: that room's door shut and kept, light under it, the plate "SEALED / BY ORDER / NO ENTRY" that hangs in
     MAP27; the one kept thing in the ruin, not entered.
   - The level's puzzle is not touched (played by him 2026-12-10: "map23 is good").
+  - **Waits for task `map27-gate`** (2026-12-22, agreed between the two sessions): that task moves the finds out
+    of the study to the cloakroom's pods and gives the study to Doom on the eve, and changes the code the room
+    is cut from. The room is built after its merge; its notes: "MAP23: the keepers' story and the stock rigs",
+    at the end. Point 3 (MAP27's side) waits with it.
   **B**: seen early, explained later; and the story's "one part stays" is shown nowhere yet.
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
   file): the hall doubled, the north passage, the lecture room, the surgery, the bone room, the gallery, the stalls'
@@ -1123,6 +1131,12 @@ model is `tools/puzzle28.py`. It is in the game's order: MAP27's `next` and MAP3
 `secretnext` is still MAP34); its own `next` is MAP29 since MAP29's first version (2026-12-10; MAP29's `next` is MAP30 since MAP30's first version, 2026-12-12). Owed, each struck by the task that
 builds it:
 
+- **Rig 2 as a body, in the big machine's kind** (2026-12-22, Vadim: "small machine "rig2" doesn't look like
+  machine at all. It's just frame and I was missing it all this time. Can we make it more similar to how big machine
+  looks, just smaller? Not as just frame and drawing on the wall?"). Yes. Today the housing's cheeks, the plate and
+  the trays are wall pictures round a frame (`tools/map_return.py:481-500`, `tools/gfx_quarter.py`); the 15th and the
+  13th here, and the lab QUARTER. Plan and sizes in "Vadim's notes of 2026-12-22", at the end; built after
+  `map23-rigs` (the stock rigs 3 to 5 are bodies "after rig 2"), from one body function for all four rigs.
 - ~~**MAP22's corner**~~ (decor): built 2026-12-08 with the second version: the stand's rail and trestles under the
   leaning clocked door (`town.zs` Map22Stand, three wall sprites), the tag unmoved, MAP22's tests as they were.
 - ~~**The second version**~~: built and merged 2026-12-08 (task `map28-second`, with `map28-second-hill` joined into
@@ -1470,6 +1484,12 @@ orange drum on wheels; AFTER's heaps are boxes, the auditorium's seats the town'
 **It is a
 version, not the map. Owed**, each struck by the task that builds it:
 
+- **The store's arcade's gate and THE ARCADE: two faces of one wall that are not one wall** (2026-12-22, Vadim, NOW,
+  at the pier between them: "this wall, and the same wall from the other side are visible not the same wall"). The
+  gate's view is a portal onto the copy of MAP08's arcade, 256 wide and 1408 long, and it is shown 48 units INSIDE
+  the passage beside it (16 of pier between the two mouths); length, height and pictures disagree as well. A design
+  question (which of the two moves), with Claude's proposal, in "Vadim's notes of 2026-12-22", at the end. MAP29
+  and MAP30's other times share the code (their gate is boarded), MAP08 has the original.
 - ~~**THEN as MAP29 leaves it**~~ (built 2026-12-16, task `map30-then29`: "Stage 4 as built" at the end of "MAP29: the
   fourth version: the reading, the model, and the design"; frame b YELLOW only and plated, the hours' boards and the
   clocks at 3.30 THEN, the lamps at MAP29's places, MAP29's roof at X3's way out, the exchange's door; not played by
@@ -70169,6 +70189,129 @@ the packed one: 9915 of 9918 identical, MAP02, MAP10 and MAP30's wads differ, 5 
 AJ30QA, AJ30QVF, AJ30QVW), the classic package 839 of 839 identical. On the packed package, `+vid_preferbackend
 2`: MAP02 MODE 1 and 2 to their end, nothing failed; MAP10 MODE 3 to its end, nothing failed; MAP30 MODE 1 34
 checks, 0 failed; MODE 5 64, 0; MAP22 MODE 20 562, 0. Merged after it. **Not played by Vadim.**
+
+## MAP23: the keepers' story and the stock rigs (decided 2026-12-22; the rigs in task `map23-rigs`, the room waits)
+
+**Vadim, 2026-12-22**, asked what the plans hold for MAP23 ("Institute "Doom world" department") and whether the
+story describes it well. Answered: the cause is told well (rig 2, `STORY.md` point 6), the people are not (no
+name, nothing of the forty years between, nothing of what they learned, the stones a known hole). His word: "Yes,
+go with story, then with map23 changes." The story was then decided by Claude on Fable and **he has not read it
+yet**: `STORY.md`, point 6 (the stock rigs) and "The keepers: the part of the Institute that stays".
+
+**The story in short.** The keepers are a section of the clock department, SPECIMENS. After rig 2's trial the
+department built them three stock rigs, 3 to 5, one in each stocked run: a bench machine with a hatch of door
+No. 1's make fixed in it, set ten years on, opening onto the same run ten years on. What stands there is what
+was left in that run when the house was left on the 15th, so the house is stocked from itself, with no first
+time. On the 15th the counter stops (1 097), the animals stay in their runs and the specimen room is sealed by
+order; a door shut THEN keeps Doom out, so NOW it is the one whole room, with light under the door. On the eve
+the same section has the site's finds on the same numbered plinths.
+
+**The stock rigs, as to be built** (task `map23-rigs`; MAP23's own files only):
+- Three, where the pads are: rig 3 in the kennels' run (pad KPAD, the demon), rig 4 in the stalls' run (SPAD, the
+  hell knight), rig 5 in the big run (BPAD, the cyberdemon). The isolation run has none, as today.
+- A body, not a floor picture: rig 2's make (MAP28: the housing's two cheeks, the plate over the mouth, the
+  trays), standing in the run with its back to the run's end, the mouth toward the run, the throat dark. The
+  animal is put into the throat and walks out; no teleport fog and no flat of Doom's. The mouth takes its
+  animal: 64 wide for the demon and the knight, 128 wide and high enough for the big one.
+- Plates over the mouths: "THE CLOCK DEPARTMENT / RIG 3 / STOCK MACHINE / REACH AS SET: / TEN YEARS ON" (4, 5).
+- The intake board: "DAY 380 PINKY RIG 3" for "... BY THE STONE", and "SINCE: RIGS 3 TO 5." for "SINCE: BY THE
+  STONES."; NOW's kept words as today ("RIG 2", "ALWAYS ANOTHER").
+- NOW: the same three bodies where they stood, dead: rusted, the mouth shuttered, no light, the plate still
+  read. Nothing comes out NOW, as today.
+- The rule is not touched: `AjarStockGate` restocks as it does (the same wait, the same kinds, the big run's
+  "keep" tag), "There is always another." is said as today, and `tools/puzzle23.py` is not changed.
+
+**The specimen room: what is settled for whoever builds it** (after `map27-gate` is merged):
+- The place is the study's room (id's room 55) with the row of plinths in it, before the row was moved out: on
+  the eve, in `map27-gate`, the finds stand in the four pods of the round hall 96 and the study keeps only its
+  desk and the log page, inside Doom's part behind a fire door. That gives the move a trace across the maps.
+  It is the reading of both sessions (Claude's), not yet Vadim's word.
+- Where it can hang in MAP23 (it must hang on a place built at both times; the hall is NOW only). Measured
+  2026-12-22: the stalls' leg, east wall x 1536, y 288..1536 (nothing of the map east of it); the kennels'
+  passage and west leg, west wall x -1040, y 544..1216; the big run's passage, south wall y -1456, x 944..1072
+  (sealed but by frames: not there). The study is 320 by 768 with its dais and steps, the way in 128 wide in its
+  east wall near the south end.
+- How it is cut: `tools/map_parts.part` cuts a part out of the dressed eve house and sews it to an edge of the
+  host map; it needs doom2.wad, so the seven parts of the maps 11 to 20 are in the classic package only, and
+  `PARTS` has no study. `eve27.study27` is not callable for another map as it is (module positions, MAP27's
+  sector 134). To settle first: a part as those seven (classic only), or the room drawn by MAP23's own generator.
+- The numbers: MAP27's row is 1 to 8 on plinths and pallets and 9 to 11 on the table (11 the skull under the
+  bell). The animal things take the first numbers in MAP23, so MAP27's finds move up by as many (point 3 of
+  2026-12-21, MAP27's side, with the cellar as the big run): one task with the room or after it.
+- The door THEN carries the section's name ("THE CLOCK DEPARTMENT / SPECIMENS"); NOW it is shut and sealed
+  ("SEALED / BY ORDER / NO ENTRY", `n_sealed` in `tools/gfx_eve27.py`), light under it, no handle that answers.
+- The log's first pages, in the voice of MAP27's log (`src/zscript/study27.zs`, four entries of three lines):
+  not written. They are where "what three years taught them" is told, if anywhere.
+- The proof: `tools/puzzle23.py` is a hand-written graph and does not read the map; the bigger house added
+  rooms and left it alone. A wing with no frame joined to one region needs no entry.
+
+## Vadim's notes of 2026-12-22 (a Google Doc, four notes, five pictures): what was mended and what is owed (task `notes-1222`, PLAN.md only; Claude on Fable, four readers on Opus)
+
+Vadim: "Please go with fixed from the file ... For bigger tasks (or then needs discussion) just add to plan."
+The sorting is Claude's (Fable). Each note was first read against the code by a reader; nothing here was built.
+
+1. **MAP30: "this wall, and the same wall from the other side are visible not the same wall"** (two pictures, NOW,
+   at the corner pier of the High Street's west front: left the covered passage, right the barred gate). **Owed, a
+   design question** (MAP30's list, above).
+   - What it is. The passage is THE ARCADE (`tools/map_secondfix_town.py:174`, `:588-609`): x 1560..2048,
+     y -1600..-1472, 488 long, 128 wide, glass roof at 200, shop pictures AJ29R1..R3 on both walls, its west end an
+     open arch onto back lane L1 (the brick wall he sees is the lane's far wall). The gate is "the store's arcade's
+     gate" (`OTHER_GATE`, `:252-279`): y -1456..-1328, so the pier is 16 thick. Behind its bars is no alley of the
+     town but a view-only portal (`tools/other30.py:60-133`, NOW only; `src/zscript/otherone.zs:83-84`) onto a copy
+     of MAP08's arcade (`tools/map_hinges8.py:376-394`): 1408 long, 256 wide, walls 512 high, its south side the
+     "houses" front AJ8XS, the gate centred with 64 of wall each side ("The other one in the town, as built").
+   - So the copy is seen at y -1520..-1264: its south wall stands 48 inside the passage. Four things disagree at
+     the pier: the place (overlapping, where 16 apart is what the pier says), the length (488 against 1408, the
+     copy running on through lane L1, whose wall is unbroken), the height (a glass roof at 200 against a 512 front
+     with upper windows), and what each face says is behind it (shops off a passage; a street front of houses).
+   - What does not mend it: sliding the portal 64 south (`other30.py:41`, `otherone.zs:84`) makes the two faces
+     flush with the pier, a wall 16 thick with shops on both sides and all else as before, and the view then
+     differs from MAP08's, where the gate is centred.
+   - Claude's proposal: MAP08's arcade is the older place and must stay itself, so the town gives way. Between the
+     passage's north wall and the copy's seen south wall (y -1520) a block as deep as both faces claim: at least 128
+     (a shop each way), so THE ARCADE moves about 176 south (to y -1776..-1648), with its arch onto L1, in MAP29
+     and all four times of MAP30; if the block to the south has no room, the gate and the store's front move north
+     instead. The lengths then never meet in one view (from the gate L1 is not seen, from L1 the copy is not).
+     MAP08's own view out has a dark lane where the passage's mouth is (`map_hinges8.py:396-407`): it moves with
+     it. To check after: `smoke_MAP30_44/45`, the walks through the passage in MAP29 and MAP30, `portalcheck.py`.
+     Waits for his word only if neither move fits; the session that takes it tries the first.
+2. **MAP23: "could we get more realistic institute staff pictures?"** (the photograph ROSIE, THE FIRST THROUGH
+   RIG 2: two keepers as pictograms beside Doom's pinky from its sprite). **A fix**: task `map23-keepers-photo`,
+   its own section. The other pictures with such figures: owed, "All maps from 17 on", above.
+3. **MAP24: "but how this got there before institute started studying doors (I haven't touched green door yet)"**
+   (50 YEARS BACK, at the trial pit's railing: a blue slab several storeys high, a blue door at its foot). **A
+   fix**: task `map24-pit-far-side`, its own section. It is BLUE's far side 242; the slab was no object but the
+   recess's own trim on the 320 of wall above the doorway, which got no `upper=` (as MAP21's once), and the far
+   side kept the Institute's blue where the frames of that time were made raw timber on 2026-12-20.
+4. **MAP28 "(and other where we have it)": rig 2 "doesn't look like machine at all"** (the 15th: a doorway in a
+   thin frame, a picture of a cabinet each side, the plate above). **Owed** (MAP28's list, above); bigger than a
+   fix, and tied to `map23-rigs`.
+   - Where it is: only MAP28 has the rig itself, on the 15th (frame 142, works) and the 13th (frame 122, not
+     wired), and the lab QUARTER (`tools/map_quarter.py:88-110`, the same lines copied). MAP21 and MAP25 have only
+     the shut CALIBRATION door, MAP23 a photograph of it. No body anywhere: south to north on the room's east wall
+     trays 64, housing side 32, mouth 64, housing side 32, calendar 64, all pictures (`tools/gfx_quarter.py`).
+   - The big machine (Machine 7; MAP21 `tools/map_longrun.py:251-304`, MAP25, MAP28 `tools/map_return.py:229-314`):
+     blocks to the ceiling, 256 wide, 192 deep: a main body, two wings 80x64 in front, an alcove between them and
+     the frame at its back; a dais, a desk, banks 128 high and consoles 48 high before it; one picture per face
+     (`tools/gfx_longrun.py`, `m_shell` and `face_*`), cables as floor flats, the hall brighter and a hum while it
+     runs.
+   - Claude's proposal: half the big machine each way (a quarter of its floor): a body 128 wide, about 48 to 64
+     deep, with the frame left where it is at the back of an alcove between two wings 32 wide, a head across the
+     mouth carrying the plate, the wings' fronts and sides in the machine's enamel with louvres and a lamp; before
+     it a low dais and one console 48 high with the cables on the floor to it. The room (256x256x160, empty) has
+     the space. The 13th: the same body open and unwired (panels off, cables coiled, no lamp). A hum on the 15th
+     while it is set. The frame stays in the wall, so the scripted walks hold (`map28test.zs:436-460`, `:795-804`;
+     `quartertest.zs:792-915`); the views (`map28test.zs:905-931`) are shot again.
+   - To mind: wings 48 deep hide about 16 of the calendar and of the trays from the room's door, 96 deep about 43:
+     the pictures move outward by that much. The view through the leaf to the second calendar on the west wall is
+     a planned clue (`tools/map_quarter.py:27-31`) and must stay. MAP23's photograph shows the rig's present look
+     (`tools/gfx_dogs3.py:1742-1756`): drawn again after. The stock rigs' plan ("Owed", MAP23; the section of
+     `map23-rigs`) says "rig 2's make (the housing's two cheeks, the plate over the mouth, the trays)", which rig 2
+     has only as pictures: that session was told (2026-12-22) to build real bodies in one function that rig 2
+     takes afterwards.
+
+The doc's title still reads "Map30 here should be backpack in theatre right": that note is no longer in it, and was
+built on 2026-12-19 (`map30-notes-1219`).
 
 ## The side labs taken out (task side-labs-out, 2026-12-22; a worker on Opus for Claude on Fable)
 
