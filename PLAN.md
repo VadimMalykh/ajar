@@ -70516,3 +70516,61 @@ wreck's pieces can be walked through but for the leaning one; AFTER the wreck is
 eve's six cannot be judged by the tests, whose player does not fight.
 **Left out, not run:** as in the section above (modes 3, 5 to 7, 10, 11, 14, 17, 19 to 23, the secret way and its clue
 lines, BLUE's rack, STORY.md, MAP23's keepers' room, the HUD's keys).
+
+## MAP27: Doom's part follows its door, the full version, part 1 (built 2026-12-22, not merged)
+
+Vadim, after the second rough version: "All good in general, let's continue. Just some notes: these guys I killed just 10
+years ago, but corpses look like it was 80 years ago"; "it's difficult to understand how that happens when I just put the
+door out, any clues". And: "Otherwise all look good (I didn't play the whole map though)". Main merged in first (the play
+order 25, 27, 26, 28).
+
+**Ten-year corpses.** Whatever is killed on the eve lies AFTER in its own colours, browned and dried, no longer bright: the
+translation `AjarDried` (src/trnslate.txt), given in then.zs `OldCorpse` and to the bones by the gate (hinge.zs). In MAP27
+only; the other maps keep `AjarDust`.
+
+**The break is told, and made by somebody** (map27.zs, `BreakBegins` to `BreakerOut`). At the moment the leaf hangs outside
+S (t0) Doom is out AFTER as before; the model has not changed. On the eve the fire door 166 does not burst at t0 any more,
+and the barrel blast is gone. A hell knight, the breaker, stands inside the wing at the door:
+- t0+10 he roars (`knight/sight`), heard through the whole house, from the door's direction (attenuation 0.2);
+- t0+35, +70, +105 he strikes. At each blow the leaf is driven out and jumps in its frame (`AjarFireJolt`), dust falls from
+  the lintel, a small quake is felt within 1024. The sound: `doors/dr2_clos` at pitch 0.5 with `cyber/hoof` at 0.55;
+- the third blow bursts the door (`BurstDoor`): the same two lower, `weapons/sawhit` at 0.5 for the tearing, `spider/walk`
+  at 0.45, the big quake of 45 tics. The six of the wing are free, and he walks out over the wreck, then an ordinary monster.
+
+The door does not answer USE during the blows. If it stands open at t0 he roars at once and strikes when it has shut itself.
+He cannot be hurt before the burst. All of it is kept in a saved game. AFTER, the door is burst from t0, as it was ten years
+before. His bones are no step (then.zs): a hell knight's lie 24 high and shut the burst doorway AFTER in the first test.
+
+**The wreck** (tools/gfx_fire27.py): three parallel claw tears go right through the big half, their edges bent out and the
+steel round them bulged. It lies tilted, its face to the octagon. It is solid now (stepped over, 14 and 22 high), the leaning
+piece too: 96 of the opening's 128 are clear. The scraps and the hanging strip are still walked through. AFTER it has a light
+of its own, rust-coloured.
+
+**The leaf's company** (hinge.zs `EveCompanyTick`): two imps and two demons wait in the gatehouse beside the leaf's far side,
+out of his sight, and walk through the leaf one after another, the first about a second after it hangs, then each once the
+one before is out: the four take about eight seconds. No frame needs the teleport fog (147 to 149, 151, 153, 230, 145 tried);
+it stays in the code for a leaf with no room beside it.
+
+**The card FIRE DOOR / KEEP SHUT** of MAP25 hangs by door 166 on both sides on the eve, and aged AFTER (map_vacant.py
+`fire_cards`, gfx_eve27.py). None in room 70.
+
+**The log's fifth entry** (study27.zs): "What comes through keeps to the rooms round its door. The fire door has held. No door
+found on the site leaves this wing."
+
+**New test modes**: 30 (the fire door open at t0, the leaf in doorway 3), 31 (a save and a load during the blows), 32 and 34
+(the break seen from doorway 3 and from the octagon; both hold the picture at the first blow and at the burst), 33 (the
+company through the row's leaf, the corpses).
+
+**Checks**, all on the package of the plain `./build.sh` (code 4d8d9d62). The model OUTANY, not touched: ok=1, way out 8 moves
+and 2 journeys. Mode 1 (ends in MAP26) 69 of 69; mode 2 70 of 70, and again 70 with a save and a load after the burst; mode
+29 3 of 3; mode 30 9 of 9; mode 31 (saved and loaded during the blows) 2 of 2. tools/portalcheck.py --shown: main's eight
+portals, no other. Against main's package: ajar.pk3's maps all byte for byte main's; in the classic package MAP27 alone
+differs (838 of 839 entries the same, MAP11 and PARTS among them). Room 70: 0 lines and 0 things differ, at both times.
+
+**Rough.** The sounds are chosen by name and pitch and were not listened to: the tests run without sound. If he stays right
+before the leaf he hung (71 in front in mode 32), the first of the company comes out and the next wait behind it five
+seconds, then are let go in the gatehouse and come as ordinary monsters. The scraps have no body. AFTER the card is bright
+in the wreck's light. The tests' player does not fight: how hard the knight, the six and the company are together is for
+play.
+**Part 2 owes:** modes 3, 5 to 7, 10, 11, 14, 17, 19 to 23, the secret way and its clue lines, BLUE's rack, the still
+house's furniture, STORY.md, MAP23's keepers' room, the HUD's keys.
