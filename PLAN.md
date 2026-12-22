@@ -70652,3 +70652,77 @@ bright in Doom's look). `eve27.check`: the build's log showed no line of it: fou
 **Not in this task:** MAP23's keepers' room (the session keepers-story has it; it waits for this merge; Claude's
 reading told to it: MAP23 THEN shows the study with the plinths in it, before the finds were moved to the pods; not
 Vadim's word); a stand-in for the mastermind at skills 1 and 2 (his to ask); the HUD's keys (offered, not started).
+
+## MAP27: Doom's part follows its door, the full version, part 2 (built 2026-12-22, not merged)
+
+The seven points of the section "as designed" above.
+
+**1. BLUE on its rack** (src/zscript/rack27.zs, tools/gfx_rack27.py; placed by map_vacant.py; editor numbers 20910, 20911).
+A brass stand inlaid with blue, a body, on The Chasm's far platform AFTER, with a blue lamp of its own. BLUE and the frame
+SB are 64 wide. BLUE comes off by USE and goes back by USE. Another door in hand: "This rack is the blue door's.\nThe %s
+door will not stand in it."; BLUE at any frame but SB: "The blue door goes in its own frame.\nIt will not hang in this one."
+The found doorway (G in the model) stops a door wider than 64 in hand, and says so.
+**The clue for where it is does not work as designed.** Solid rock at full height (e.g. MAP24's wall near (-2455, 190))
+hides the whole platform from AFTER's gatehouse, from corridor 50 and from the ledges' first step: no point of those sees
+any point of the platform. The light is first in sight from the south ledge at MAP24's (-2788, -516), about half way
+along. Built as it is; what leads him onto the ledges AFTER is open (a second blue lamp in sight of the gatehouse is one
+way).
+
+**The model** (tools/puzzle27v2.py reading 24, variant OUTBLUE; its listing design/map27-spread/secretway_OUTANY.txt):
+ok=1 with kills and without; way out 8 moves, 2 journeys; the secret way 16 moves and the lever, 4 journeys; nothing
+lost, nobody shut in. The same with the gate counted whole only in its order, left, middle, right
+(tools/puzzle27_order.py): ok=1 with kills and without, the same numbers.
+
+**2. The secret way as MODE 7 walks it**, the stored listing move by move:
+1, 2 AFTER: the ten-year door taken, hung in its frame; to the eve. 3 the left leaf out of S (in and out by the fire
+door). 4 by the night room and the Flip into the hall, the left leaf into the row (its company comes out). 5, 6 the Flip
+taken and hung again: onto the store. 7 the middle leaf picked up in the store. 8, 9 the middle leaf into the brass frame
+for the Flip, the Flip back for the leaf: onto the hall. 10 the middle leaf into the row. 11 over the ledges, the right
+leaf off the platform, and back. 12 it into the row: the gate is whole, the mastermind comes, he runs out by the PINK
+side, she fires the wall down. AFTER by the ten-year door, through the burst wall: 13 the found door. Back to the eve with
+it: 14 hung in the pocket's frame; through it, the lever: the found room's gate stands open AFTER. AFTER again, through the row's old
+left leaf and over the ledges: 15 BLUE off its rack; back with it, through the burst wall, the found doorway and the found room's gate:
+16 BLUE into SB, and out to MAP34. On the way it checks the refusals of the found door and of the ten-year door.
+
+**3. The secret's clues** (hinge.zs, gfx_hinge.py, study27.zs). SETTLED and VACANT_SAYS are gone, COMING stays. The mouth is
+bricked at both times: the eve's mortar is fresh (AJGBRK2E, "Bricked up not long ago. ..."), the still house shows it dry
+(AJGBRK2S). The log has its sixth entry. **The mastermind's volley** (`WallTick`, `Struck`, `BurstNow`): in the hall she is
+steered to a clear line at the patch (three seconds at most), fires into it for 38 tics (chips, dust and sparks on the bricks,
+the sound at the wall), it falls at both times, and she turns on him. Saved and loaded in the volley, it ends in the
+same fall.
+
+**4. The other modes**, on the package of the plain `./build.sh` (code 8c807602 for 1, 2, 7 and 11,
+8a194b6f for 19 to 22, 3e3f1640 for the rest; between them only the size of the volley's dust and lines of the tests changed):
+1: 69 (ends in MAP26); 2: 75, and 75 with a save and a load twice, in the still house and after the burst; 3: 55; 4: 68; 5: 15;
+6: 72; 7: 95 (ends in MAP34); 10: 18; 11: 50 at skill 2 and at skill 4; 14: 16; 19: 18; 20: 12; 21: 26; 22: 5 (saved in the
+volley and with the wall down); 29: 3; 30: 9; 31: 2; 35, new, the rack: 20 (its two refusals, the found doorway stopping a wide
+door, the ledges AFTER walked out and back with BLUE in hand). None failed.
+Checks gone, with their reason:
+- 19 to 22: the SETTLED and VACANT lines, the wall whole again after a kill, a second mastermind after the first's death:
+  she comes once and the wall stays down (part 1). In their place the volley's order and the fall.
+- 21: no monsters on the eve, the eve's mouth never bricked: the company is there, the mouth is bricked.
+- 6, 14: the left leaf leaning in the study: it hangs in S. 14's and 17's places are the round hall's pods now.
+- 11: AFTER, The Chasm's dwellers kept in it and not led through a door: once Doom is out they are the gate's company and
+  do come through. Still checked: the shots both ways, and that they wait in the gatehouse.
+- 4: door 166 as an open arch: it is the fire door (MODE 1 and 2 open it). New there: id's teleporters are dead in the
+  still house and back after the break.
+Doom is let out first where a check needs id's own lifts, teleporters or nukage AFTER, and the company is killed where one
+of it could stand in a doorway the test uses. 17, 23, 32 to 34, 36 and 37 are views and count nothing.
+
+**5. The still house keeps its things** (map27.zs `KeepThings`, map_vacant.py `KEEP_ROWS` and `keep_rooms`,
+src/trnslate.txt). A tic into the level the eve's things of the marked sectors get a copy AFTER (`AjarStillThing`,
+`AjarStillSolid`: 465, 80 of them solid), in a dust tint a third of the way to the forty-year dust; the palms brown, the
+lamp and the firesticks out. The design says to stop if more than twins shown and hidden by `PutAway` and `BringBack` is
+needed: these are plain copies, made at the start and destroyed at the break, so that was taken as within it, and is said
+here. Kept beyond the design's list, because the way sees them: the canteen, the yard and way 117. The way from door 166
+to the ten-year door is clear by 64, and MODE 2 walks it.
+
+**6.** STORY.md, "The gate", points 6 to 9. **7.** The card AFTER is rusted from its edges and nail and takes the wall's
+light. `eve27.check` runs inside every classic build (eve27.dress calls it): 1048 things (245 solid), 30 paints, clear.
+
+**Against main's package:** MAP11, PARTS and the rest of the classic pack main's bytes, MAP27 alone differs; room 70 equal (0 lines, 0 things, at both times);
+tools/portalcheck.py --shown: main's eight portals, no other. In ajar.pk3 MAP02, MAP23, MAP24 and MAP30 differ and the side labs are
+still there: main moved since this branch left it. Against part 1's package no map of ajar.pk3 differs.
+
+**Rough.** The volley's sounds were chosen by name and not listened to. The tests' player does not fight. In the still house
+the octagon is dim: the card and the benches are hard to make out there.
