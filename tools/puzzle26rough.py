@@ -3,6 +3,7 @@ its model. A variant of tools/puzzle26.py, which stays the built level's; the bu
 
     pypy3 tools/puzzle26rough.py skips     the searches for the shortest way, and the ways that leave a part out
     pypy3 tools/puzzle26rough.py full      every state reached, and those from which the end is not
+    pypy3 tools/puzzle26rough.py full V2   ... of a variant (VARIANTS); ways V2: its ways with and without the Pair
 
 What differs from puzzle26.py: the night room is one place, NR (BLUE's far side, the brass frame and frame 109 in it);
 TEAL is two leaves, TEAL1 at the arena's stair (DT) and TEAL2 in The Citadel (T), and a way only when both hang;
@@ -27,6 +28,8 @@ FPLACE = [PI[FRAMES[f]] for f in FL]
 DOORS = ["GREEN", "RED", "YELLOW", "BLUE", "VIOLET", "TEAL1", "TEAL2"]
 FAR = dict(GREEN="CL", RED="CB", YELLOW="K", BLUE="NR", VIOLET="AR")
 HOME = dict(GREEN="A", RED="aN", YELLOW="aW", BLUE="NW", VIOLET="CN", TEAL1="DT", TEAL2="T")
+# V2: BLUE at the arena's stair (after 667), both leaves where BLUE leaned; V2T: both leaves in The Citadel
+VARIANTS = {"V2": dict(BLUE="DT", TEAL1="NW", TEAL2="NW"), "V2T": dict(BLUE="DT", TEAL1="T", TEAL2="T")}
 GATE_KEY = dict(W="red", NW="yellow", SE="blue")
 BRASS = FL.index("BRASS")
 HOMEPOS, CARRIED = 30, 31                # a door's position: a frame's number, or one of these
@@ -82,12 +85,12 @@ def reach(pos, fl):
 
 
 @functools.lru_cache(maxsize=None)
-def groups(fl, n_home, y_home, b_home):
+def groups(fl, n_home, y_home, nw_home):
     """The frames that are one another's equal (puzzle26.canon), every gate taken as hung."""
     free = {"NE", "E", "SW"}
     if not n_home: free.add("N")
     if not y_home and fl & BIT["red"]: free.add("W")
-    if not b_home and fl & BIT["yellow"]: free.add("NW")
+    if not nw_home and fl & BIT["yellow"]: free.add("NW")
     par = list(range(len(PLACES)))
 
     def find(p):
@@ -105,9 +108,11 @@ def groups(fl, n_home, y_home, b_home):
 @functools.lru_cache(maxsize=400000)
 def canon(pos, fl):
     d = list(pos)
+    alike = HOME["TEAL1"] == HOME["TEAL2"]
+    nw_home = any(d[c] == HOMEPOS and HOME[DOORS[c]] == "NW" for c in range(7))
     for _ in range(2):
-        if d[5] != HOMEPOS and d[6] != HOMEPOS and d[5] > d[6]: d[5], d[6] = d[6], d[5]     # the leaves are alike
-        for g in groups(fl, d[1] == HOMEPOS, d[2] == HOMEPOS, d[3] == HOMEPOS):
+        if (alike or HOMEPOS not in (d[5], d[6])) and d[5] > d[6]: d[5], d[6] = d[6], d[5]     # the leaves are alike
+        for g in groups(fl, d[1] == HOMEPOS, d[2] == HOMEPOS, nw_home):
             for c, f in zip([c for c in range(7) if d[c] in g], g): d[c] = f
     return tuple(d)
 
@@ -211,6 +216,23 @@ def first_end(name, cut=(), ban=()):
     print(f"{name}: no ({len(par)} states, all searched, {time.time() - t0:.0f} s)", flush=True)
 
 
+def where(pos):
+    return ", ".join(f"{d} {'home' if p == HOMEPOS else 'carried' if p == CARRIED else FL[p]}" for d, p in zip(DOORS, pos))
+
+
+def ways():
+    """A variant's: what is forced; the ways with no leaf, by the colour that may hang in the night room; the Pair's."""
+    colours, leaves = ("GREEN", "RED", "YELLOW", "VIOLET"), ["TEAL1", "TEAL2"]
+    no = lambda cs: [(f, c) for f in ("N109", "BRASS") for c in cs]
+    first_end("a way that never enters the Circle", cut=["SP-CR"])
+    first_end("a way that never enters The Citadel", cut=["ON-T"])
+    first_end("a way without 667", ban=["667"])
+    first_end("a way with no leaf", ban=leaves)
+    for c in colours:
+        first_end(f"a way with no leaf, only {c} (and BLUE) hung in the night room", ban=leaves + no(set(colours) - {c}))
+    first_end("a way in which only the Pair brings BLUE in (no other colour hung in the night room)", ban=no(colours))
+
+
 def full():
     clear(); CUT.clear()
     t0 = time.time()
@@ -249,6 +271,12 @@ def full():
                 good[rev[j]] = 1
                 todo.append(rev[j])
     lost = [k for k in range(N) if not good[k]]
+    steps, j = ["through the brass frame: the end"], ends[0]
+    while par[j] >= 0:
+        steps.append(say(next(w for w, t in moves(states[par[j]]) if t == states[j])))
+        j = par[j]
+    print(f"the shortest way through: {len(steps)} moves")
+    for n, x in enumerate(steps[::-1], 1): print(f"    {n}. {x}")
     print(f"the end reached from every state: {not lost} ({N - len(lost)} of {N}; {len(lost)} stuck)")
     print(f"states the end is a move from: {len(ends)}; without 667 among them: "
           f"{sum(1 for k in ends if not states[k] & BIT['667'])}")
@@ -259,12 +287,23 @@ def full():
             j = par[j]
         at, pos, fl = unpack(states[k])
         print(f"  stuck after {len(steps)} moves, at {PLACES[at]}: " + "; ".join(steps[::-1]))
+        print("    doors: " + where(pos) + "; reached: " + " ".join(
+            p for p in PLACES if reach(pos, fl)[0][at] >> PI[p] & 1))
+    kinds = {}
+    for k in lost:
+        at, pos, fl = unpack(states[k])
+        kind = (PLACES[at], "BLUE " + where(pos).split("BLUE ")[1].split(",")[0])
+        kinds[kind] = kinds.get(kind, 0) + 1
+    for kind, n in sorted(kinds.items(), key=lambda x: -x[1])[:12]: print("  stuck, by place and BLUE:", n, *kind)
     print(f"done, {time.time() - t0:.0f} s", flush=True)
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["full"]:
+    if sys.argv[2:]: HOME.update(VARIANTS[sys.argv[2]])
+    if sys.argv[1:2] == ["full"]:
         full()
+    elif sys.argv[1:2] == ["ways"]:
+        ways()
     else:
         first_end("the shortest way through")
         first_end("a way that never enters the Circle", cut=["SP-CR"])

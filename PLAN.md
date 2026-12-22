@@ -70548,3 +70548,24 @@ none without the Circle, The Citadel, the arena, or either leaf. Whether a state
 gives up "the brass frame takes any door" (the level's name).
 
 **Not done**: the map, the ZScript, the checks, the choice of the skull's place for the second leaf.
+
+**Two variants, model only (2026-12-22, after the skip above).** BLUE's home is the top of the arena's stair (after
+667); the rest as the rough design: the night room whole, no skulls, the bars shut for good, 109 and the brass frame
+taking any door. V2: both leaves where BLUE leaned (hub NW, the yellow card's gate); V2T: both in The Citadel.
+`pypy3 tools/puzzle26rough.py full V2`, `... ways V2` (and V2T; 9 and 31 min for the full ones, under 3 GB).
+
+| | V2 | V2T |
+|---|---|---|
+| states / moves | 1246514 / 13224127 | 3261282 / 35942534 |
+| stuck states | 0 | 0 |
+| Circle, The Citadel, 667 | each forced | each forced |
+| shortest way, no leaf in it | 13 moves | 13 moves (the same) |
+| shortest, RED standing in for the Pair | 15 | 15 |
+| shortest, the Pair bringing BLUE in | 18 | 14 |
+
+- **The Pair is not needed in either.** The 13 moves: the red card; YELLOW hung in N; the blue card; 666; 667; BLUE
+  taken, hung in a hub gate; GREEN carried in through it, hung in 109; BLUE taken down, walked through Underhalls'
+  closet and GREEN, hung in the brass frame. With RED: RED in 109, GREEN in The Crusher's hall as the way to it.
+- Without a leaf, GREEN or RED must hang in the night room: YELLOW and VIOLET, alone or together, do not do it.
+- **RED's Crusher and the yellow card are no longer forced**: only BLUE's gate (NW) asked for that card. In V2 the
+  Pair's way needs it (the leaves are behind that gate), in V2T nothing does.
