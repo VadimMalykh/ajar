@@ -63,3 +63,11 @@ Model AjarFireWreckOld
 	Scale 1.0 1.0 1.0
 	FrameIndex AJ7F D 0 0
 }
+Model AjarFireJolt
+{
+	Path "models"
+	Model 0 "ajfiree.obj"
+	Skin 0 "ajfireleaf.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ7F E 0 0
+}

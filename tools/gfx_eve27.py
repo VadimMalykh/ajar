@@ -638,6 +638,19 @@ def n_site_photo(source="site25.png", seed=2527, plate=(0.75, 0.2, 0.05)):
     return im, 0
 
 
+def n_fire_card(old=False):
+    """MAP25's card by its fire doors, FIRE DOOR / KEEP SHUT, as it hangs in his own time (gfx_opendoor.notice, look 2),
+    by the fire door 166 (map_vacant.fire_cards). `old`: ten years on, AFTER: half way to MAP25's own aged card
+    (gfx_look25_after.age80), all its corners there."""
+    import gfx_look25_after as LG
+    im = LG.notice_card(None, 192, None, card=(240, 238, 228))
+    if old:
+        was = [list(p) for p in im.px]
+        LG.age80(im, 2766, nail=True)
+        im.px = [[(a + b) // 2 for a, b in zip(p, q)] for p, q in zip(was, im.px)]
+    return im, 0
+
+
 def n_plate(s, w=None, sc=1):
     """A small stencilled plate: s on a pale board (what a room is: RECORDS, BOILER 1 ...)."""
     w = w or len(s) * 6 * sc + 14
@@ -760,7 +773,8 @@ def art():
     """ART and, after it, the store's things of the idea chosen (eve27.store(): AJAR_STORE27, eve27.STORE; none for
     idea 0, so that its package is main's file for file)."""
     import eve27
-    out = ART + STORE_ART.get(eve27.store(), []) + [("sitephoto", n_site_photo), ("sitephoto2", n_site_photo2)]     # (the photographs of the site: last)
+    out = ART + STORE_ART.get(eve27.store(), []) + [("sitephoto", n_site_photo), ("sitephoto2", n_site_photo2),
+                                                           ("firecard", n_fire_card), ("firecard_old", lambda: n_fire_card(True))]     # (the photographs of the site, the fire door's cards: last)
     assert len(out) <= 26 * len(SPRS), len(out)
     return out
 

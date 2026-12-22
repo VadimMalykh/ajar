@@ -162,6 +162,10 @@ DOOM_DOOR = 166
 FIRE_FACES = (75, 76)            # its two faces: 164 | 166, 165 | 166
 FIRE_JAMBS = (63, 64, 65, 66, 67, 68)     # one-sided, of 164, 166, 165
 FIRE_LOOK = {False: ("AJ0B0128", "AJ0TRIM", "AJ0TRIF"), True: ("AJBO0128", "AJTRIM", "AJTRIMF")}   # (by eve)
+# its cards: id's line, along it, the foot over the floor: the octagon's slanting wall just south of the door, and the hall
+# 58's wall (96 wide) south of it
+FIRE_CARDS = ((47, 42), (72, 48))
+FIRE_CARD_Z = 76
 # The eve's own small company in Doom's first part from the start: it came through the open leaf (type, x, y, angle)
 EVE_COMPANY_TID = 640
 EVE_COMPANY = ((3001, 800, -1640, 135), (3001, 780, -1800, 110), (3001, 1040, -1180, 180), (3002, 860, -1080, 180),
@@ -476,6 +480,14 @@ def fire_door(p, eve):
     p.notes.append(f"door {DOOM_DOOR}: the Institute's fire door ({leaf}), shut, no monster through it")
 
 
+def fire_cards(p, eve):
+    """MAP25's card FIRE DOOR / KEEP SHUT by door 166, on both its sides (Vadim, 2026-12-22, of the burst: "any clues");
+    AFTER the same cards ten years on."""
+    d = eve27.Dress(p)
+    for line, at in FIRE_CARDS:
+        d.wall("firecard" if eve else "firecard_old", line, at, z=FIRE_CARD_Z)
+
+
 def eve_company(p):
     for kind, x, y, angle in EVE_COMPANY:
         if p.sector_at((x + p.dx, y + p.dy)) != S_SEC:
@@ -513,6 +525,7 @@ def house(wadf, xl, eve, gate=True):
               trim=EVE_TRIM if eve else DK_TRIM, only=NO_TENYEAR)
         next(l for l in p.lines if l is not None and l.get("id") == sid)["blockmonsters"] = True   # (as the far doorway's)
         fire_door(p, eve)
+        fire_cards(p, eve)
         if eve:
             eve_company(p)
     gate_row(p, eve)
