@@ -673,9 +673,9 @@ def stood_card():
         for x in range(w):
             im.px[y * w + x] = list(shade(card, 1.02 - 0.12 * y / h + 0.05 * (vn(x, y, 2353, 21) - 0.5))) + [255]
     bevel(im, 0, 0, w, h, card)
-    for x in (12, w - 13):                                        # the eyelets
-        im.disc(x, 9, 4, BRASS)
-        im.disc(x, 9, 2, (40, 38, 34))
+    for x in (8, w - 9):                                          # the eyelets
+        im.disc(x, 8, 3.5, BRASS)
+        im.disc(x, 8, 2, (40, 38, 34))
     lines_on(im, w // 2, 0, 96, (("STOOD DOWN", 12, RED, 3), ("STOCK: RIGS 3 TO 5", 38, INK, 2)))
     return im
 

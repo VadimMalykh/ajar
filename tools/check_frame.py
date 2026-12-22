@@ -4,6 +4,8 @@ calendars; and rig 2, the bench machine stood down, with its cage. One function 
 QUARTER (tools/map_quarter.py): the room is the same, 256 square and 160 high.
 
   dress(c, R, room, floor, light)    the room R in copy c (SIDE, the 15th; THEN, the 13th), its two bodies, their things
+                                     (called before the frame in the east wall is made: a line faces the sector that is
+                                     there first, and a frame is used from its front only; asserted)
 
 Places, from the room's south-west corner (its door in the west wall at y 96..160, the frame in the east wall likewise):
   the check frame   on the east wall (rig_body size "C"): two posts 32 wide, 24 deep, 128 high at y 56..88 and 168..200, the
@@ -36,6 +38,9 @@ def part(c, p, facing, k, z=0):
 def dress(c, R, room, floor, light):
     m, first = c.m, len(c.m.sectors)
     x1, y1, x2, y2 = R
+    px, py = c.P((x2, y1 + 128))
+    assert not any(min(x for x, _ in p) == px and min(y for _, y in p) < py < max(y for _, y in p) for p in m.polys), \
+        "the check frame's room is dressed before its frame is made"
     day = 5 if c.side else 3
     frame = rig_body.body(c, (x2, y1 + 128), (-1, 0), "C", size="C", floor=floor, light=light, lit=224 if c.side else None,
                           state=str(day), bare=0 if c.side else BARE)
