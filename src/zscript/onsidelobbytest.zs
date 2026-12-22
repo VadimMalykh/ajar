@@ -1,12 +1,15 @@
 // MAP22's lobby on its side THEN: the checks (tools/side22.py lobby, onside_lobby.py; the moves onside.zs S5..S7, the things
 // onsidelobby.zs; PLAN.md, "The lobby on its side: the design agreed, and the lab" and "MAP22: the lobby on its side, as
 // built"). (The first part of MODE 20 and of MODE 21 was the lab's, SIDE3 MODE 1 and 2, taken out 2026-12-22.)
-//   MAP=MAP22 MODE=20 TIMEOUT=1800 tools/smoke.sh   the frames, the ledge, the rail, the rounds, the clocked door carried
-//                                                   through both frames and back, the things; then (Lobby22): the
-//                                                   baron after the turn on the gallery, pressed for 30 s by the player
-//                                                   below with the lobby's company and a Cacodemon; key 1 dropped where
-//                                                   he dies, at rest on the gallery, not taken from below; out of B with
-//                                                   a baron by B's box; the key's pair in T; no dead end
+//   MAP=MAP22 MODE=20 TIMEOUT=1800 tools/smoke.sh   the hatch over A (shut: it holds him, a zombie and a shot; not opened
+//                                                   by a monster, from upon it or under somebody; opened by USE at its
+//                                                   edge), the secret counted once in T; the frames, the ledge, the rail,
+//                                                   the rounds, the clocked door carried through both frames and back, the
+//                                                   things; then (Lobby22): the baron after the turn on the gallery, with
+//                                                   no key, pressed for 30 s by the player below with the lobby's company
+//                                                   and a Cacodemon; the prize on the gallery, not taken from below nor
+//                                                   from T's floor, taken on the gallery; out of B with a baron by B's
+//                                                   box; no dead end
 //   MAP=MAP22 MODE=21 TIMEOUT=900 tools/smoke.sh    pictures (tools/smoke_MAP22_21.cfg, a screenshot at 50 + 70 n)
 //   MAP=MAP22 MODE=22 TIMEOUT=600 tools/smoke.sh    the doorway onto the square: its far end in U, in T and in the copies
 //                                                   (tools/smoke_MAP22_22.cfg, 12 pictures, the automap, 2 close)
@@ -38,6 +41,9 @@ class OnSideLobbyTest : EventHandler
 		int m = CVar.GetCVar("ajar_autotest").GetInt();
 		return (m == 20 || m == 21 || m == 22) && level.mapname ~== "MAP22";
 	}
+	AjarSideHatch hatch;
+	Inventory prize;                // the gallery's soulsphere: not to be taken (bSpecial off) but in its own checks
+	int secretsWas;
 	Vector3 U3(double x, double y, double z) { return (x + dx, y + dy, z); }
 	Vector2 U2(double x, double y) { return (x + dx, y + dy); }
 	Vector3 T3(double x, double yt, double z) { return (x + dx + tdx, toy + yt, z); }
@@ -543,9 +549,11 @@ class OnSideLobbyTest : EventHandler
 			}
 			if (tt == 59) Check("lobbyWalkedIn", seen, Where(mo));
 		}
+		HatchWork(mo);
 		// A from its south end
 		double ys = tA.user_fy1, ax = (tA.user_fx1 + tA.user_fx2) / 2;
 		FrameIn(mo, tA, "aWalk", (ax, ys - 40, 0), 90, 0, WALKKEY);
+		if (At()) Check("theSecretIsCounted", level.found_secrets == secretsWas + 1 && hatch.found, String.Format("%d (was %d) of %d", level.found_secrets, secretsWas, level.total_secrets));
 		FrameIn(mo, tA, "aRun", (ax, ys - 60, 0), 90, 0, RUNKEY);
 		FrameIn(mo, tA, "aEyesUp20", (ax, ys - 40, 0), 90, -20, WALKKEY);
 		FrameIn(mo, tA, "aEyesDown20", (ax, ys - 40, 0), 90, 20, WALKKEY);
@@ -622,7 +630,77 @@ class OnSideLobbyTest : EventHandler
 		Carry(mo);
 		Things(mo);
 		Lobby22(mo);
+		if (At()) Check("theSecretIsCountedOnce", level.found_secrets == secretsWas + 1, String.Format("%d (was %d)", level.found_secrets, secretsWas));
+		if (At()) Check("room106sKeyUntouched", s.shelfU && s.shelfT && !mo.CountInv("AjarKey1"));
 		if (At()) Done("lobby22");
+	}
+
+	// --- the hatch over A (AjarSideHatch), shut at the load ---------------------------------------------------------------
+	Actor zRim;
+	double ShotZ(PlayerPawn mo)
+	{
+		FLineTraceData d;
+		Vector3 eye = (mo.pos.xy, mo.player.viewz);
+		Vector3 v = (hatch.pos.xy, 0) - eye;
+		mo.LineTrace(VectorAngle(v.x, v.y), 400, -atan2(v.z, v.xy.Length()), 0, eye.z - mo.pos.z, 0, 0, d);
+		return d.HitLocation.z;
+	}
+	void HatchWork(PlayerPawn mo)
+	{
+		Vector3 edge = U3(384, 236, 0);
+		if (At())
+		{
+			secretsWas = level.found_secrets;
+			insWas = s.frameIns;
+			Sector lf = level.PointInSector(U2(440, 340));
+			Check("theHatchIsShut", !hatch.open && level.total_secrets == 4 && lf.floorplane.ZatPoint(lf.centerspot) == 0, String.Format("secrets in the level %d", level.total_secrets));
+			Put(mo, U3(384, 340, 30), 90);
+		}
+		if (Seg(35) && tt == 34) Check("theShutHatchHoldsHim", abs(mo.pos.z) < 0.01 && s.frameIns == insWas && InU(mo.pos), Where(mo));
+		if (At()) { Put(mo, U3(384, 220, 0), 90); Keys(RUNKEY); }
+		if (Seg(20) && tt == 19) { Keys(); mo.vel.xy = (0, 0); Check("theShutHatchIsRunAcross", abs(mo.pos.z) < 0.01 && s.frameIns == insWas && mo.pos.y > dy + 300, Where(mo)); }
+		if (At()) { Put(mo, edge, 90); zRim = Actor.Spawn("ZombieMan", U3(384, 340, 4)); }
+		if (Seg(35) && tt == 34)
+		{
+			Check("theShutHatchHoldsAZombie", zRim && abs(zRim.pos.z) < 0.01, Where(zRim));
+			double z = ShotZ(mo);
+			zRim.bShootable = false;
+			z = min(z, ShotZ(mo));
+			zRim.bShootable = true;
+			Check("theShutHatchStopsAShot", abs(z) < 0.5, String.Format("it ends at z %.2f", z));
+			bool any = false;
+			for (int i = 0; i < level.lines.Size(); i++)
+			{
+				Line l = level.lines[i];
+				if (l.special == Thing_Activate && l.args[0] == hatch.tid) any = any || l.Activate(zRim, 0, SPAC_Use) || l.Activate(zRim, 0, SPAC_MUse);
+			}
+			Check("noMonsterOpensIt", !any && !hatch.open);
+			PressUse(mo);
+			Check("notUnderSomebody", !hatch.open && hatch.refusals == 1, String.Format("refused %d", hatch.refusals));
+			zRim.ClearCounters();
+			zRim.Destroy();
+			Put(mo, U3(384, 340, 0), 0);
+		}
+		if (Seg(4) && tt == 3) { PressUse(mo); Check("notFromUponIt", !hatch.open && hatch.refusals == 2, Where(mo)); Put(mo, edge, 90); zRim = Actor.Spawn("ZombieMan", U3(384, 340, 4)); if (zRim) zRim.DamageMobj(null, null, 1000, 'None'); }
+		if (Seg(50) && tt == 49) PressUse(mo);
+		if (Seg(4) && tt == 3)
+		{
+			Sector lf = level.PointInSector(U2(440, 340));
+			Check("useAtItsEdgeOpensIt", hatch.open && lf.floorplane.ZatPoint(lf.centerspot) == 4, String.Format("the leaf's top %.0f; ", lf.floorplane.ZatPoint(lf.centerspot)) .. Where(mo));
+			Check("theLeafsPicture", TexMan.GetName(lf.GetTexture(Sector.floor)) == "AJ2G1B", TexMan.GetName(lf.GetTexture(Sector.floor)));
+			Check("theBodyOnItLiesBeside", zRim && zRim.bCorpse && abs(zRim.pos.z) < 0.01 && zRim.pos.x < dx + 352 && zRim.pos.x > dx + 300, Where(zRim));
+			if (zRim) zRim.Destroy();
+			Check("openAShotGoesIn", ShotZ(mo) < -1, String.Format("it ends at z %.2f", ShotZ(mo)));
+			PressUse(mo);
+			Check("onceAndForGood", hatch.open && level.found_secrets == secretsWas, Where(mo));
+		}
+		// the leaf on the floor beside the hole stops nobody: walked over, along it
+		if (At()) { Put(mo, U3(440, 230, 0), 90); maxZ = 0; Keys(WALKKEY); }
+		if (Seg(50))
+		{
+			maxZ = max(maxZ, mo.pos.z);
+			if (tt == 49) { Keys(); Check("overTheLeaf", maxZ == 4 && abs(mo.pos.z) < 0.01 && mo.pos.y > dy + 425 && s.frameIns == insWas, String.Format("highest %.2f; ", maxZ) .. Where(mo)); }
+		}
 	}
 
 	// the things: twins and pairs
@@ -779,10 +857,10 @@ class OnSideLobbyTest : EventHandler
 	}
 
 	// === MODE 2: pictures ===============================================================================================
-	int vn;
+	int vn, v0;                     // (v0: the pictures before the numbered ones, the hatch shut)
 	void View(PlayerPawn mo, string what, Vector3 eye, double a, double p, double r = 0)
 	{
-		Info(String.Format("view %d: %s; eye %s a%.2f p%.2f r%.2f", vn, what, V3(eye), a, p, r));
+		Info(String.Format("view %d: %s; eye %s a%.2f p%.2f r%.2f", vn + v0, what, V3(eye), a, p, r));
 		Hold(mo, eye, a, p, r);
 	}
 	void ViewTo(PlayerPawn mo, string what, Vector3 eye, Vector3 at)
@@ -790,8 +868,8 @@ class OnSideLobbyTest : EventHandler
 		Vector3 d = at - eye;
 		View(mo, what, eye, VectorAngle(d.x, d.y), -atan2(d.z, d.xy.Length()));
 	}
-	bool ViewAt(int n) { return tic == 20 + 70 * n; }
-	void Pair(string what, int a, int b) { Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST pair %s %d %d", what, a, b); }
+	bool ViewAt(int n) { return tic == 20 + 70 * (n + v0); }
+	void Pair(string what, int a, int b) { Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST pair %s %d %d", what, a + v0, b + v0); }
 	// the tic before a move (eye in t's local frame) and the tic of it
 	void FramePair(PlayerPawn mo, AjarSideTurn t, int n, string what, Vector3 eye, double a, double p)
 	{
@@ -828,6 +906,12 @@ class OnSideLobbyTest : EventHandler
 			imp = Actor(it.Next());
 			if (imp) imp.bDormant = true;
 		}
+		if (ViewAt(-5)) { vn = -5; View(mo, "MAP22: the lobby from its doorway, the hatch shut: the rack with its slip, the prize and B up on the gallery", U3(256, 8, 41), 90, -4); }
+		if (ViewAt(-4)) { vn = -4; ViewTo(mo, "MAP22: the hatch shut, from the runner", U3(300, 250, 41), U3(388, 340, 0)); }
+		if (ViewAt(-3)) { vn = -3; ViewTo(mo, "MAP22: the hatch shut, its ring pull, from its south end", U3(384, 226, 41), U3(376, 290, 0)); }
+		if (ViewAt(-2)) { vn = -2; ViewTo(mo, "MAP22: the key rack from before the desk", U3(110, 384, 41), U3(96, 448, 76)); }
+		if (ViewAt(-1)) { vn = -1; View(mo, "MAP22: the prize from the lobby's floor", U3(256, 200, 41), 90, -12); }
+		if (tic == 20 + 70 * v0 - 5) hatch.Activate(mo);
 		if (ViewAt(0)) { vn = 0; View(mo, "the lobby from its doorway: A lying in the carpet, B standing in the gallery's back wall", U3(256, 8, 41), 90, -4); }
 		double ax = (tA.user_fx1 + tA.user_fx2) / 2;
 		if (ViewAt(1)) { vn = 1; View(mo, "A from its rim, its south end", (ax, tA.user_fy1 - 18, 41), 90, 60); }
@@ -872,13 +956,22 @@ class OnSideLobbyTest : EventHandler
 		}
 		Actor.Spawn("Stimpack", U3(400, 552, 112));
 	}
-	AjarKeyBearer Bearer1()
+	Actor FindBaron()
+	{
+		let it = ThinkerIterator.Create("BaronOfHell");
+		Actor a;
+		while (a = Actor(it.Next())) if (InU(a.pos) && a.health > 0) return a;
+		return null;
+	}
+	bool Bearer1()
 	{
 		let it = ThinkerIterator.Create("AjarKeyBearer");
 		AjarKeyBearer b;
-		while (b = AjarKeyBearer(it.Next())) if (b.key == 1) return b;
-		return null;
+		while (b = AjarKeyBearer(it.Next())) if (b.key == 1 || b.key == 0) return true;
+		return false;
 	}
+	// (room 106's key, in its niche and in its T, is none of the lobby's)
+	bool Of106(Actor k) { return k == s.shelfU || k == s.shelfT; }
 	Inventory KeyInU()
 	{
 		let it = ThinkerIterator.Create("AjarKey1");
@@ -891,7 +984,7 @@ class OnSideLobbyTest : EventHandler
 		int n = 0;
 		let it = ThinkerIterator.Create("AjarKey1");
 		Inventory k;
-		while (k = Inventory(it.Next())) if (!k.Owner) n++;
+		while (k = Inventory(it.Next())) if (!k.Owner && !Of106(k)) n++;
 		return n;
 	}
 	void ClearKeys(PlayerPawn mo)
@@ -899,7 +992,7 @@ class OnSideLobbyTest : EventHandler
 		Array<Actor> gone;
 		let it = ThinkerIterator.Create("AjarKey1");
 		Actor k;
-		while (k = Actor(it.Next())) if (!Inventory(k).Owner) gone.Push(k);
+		while (k = Actor(it.Next())) if (!Inventory(k).Owner && !Of106(k)) gone.Push(k);
 		for (int i = 0; i < gone.Size(); i++) gone[i].Destroy();
 		mo.TakeInventory("AjarKey1", 1);
 	}
@@ -922,16 +1015,14 @@ class OnSideLobbyTest : EventHandler
 		return s;
 	}
 
-	AjarKeyBearer kb;
-	Actor b22, caco;
-	Vector3 b22At, diedAt;
+	Actor baronT, b22, caco;        // (baronT: the turn's)
+	Vector3 b22At;
 	bool fits;
 	Array<Actor> company;
 	Array<double> cx, cy;           // where the company stood when pressing began
 	int seenAt;
 int offGallery, ontoGallery, overAn, under, moved;
 	string offSaid, ontoSaid, overSaid;
-	Inventory key22;
 	void Lobby22(PlayerPawn mo)
 	{
 		// --- the turn (the times joined, as the clocked door hung in a twinned frame does: then.zs joinedAt): the
@@ -957,17 +1048,22 @@ int offGallery, ontoGallery, overAn, under, moved;
 		}
 		if (Seg(400))
 		{
-			kb = Bearer1();
+			if (!baronT)
+			{
+				// (the tic he came, his first step made: he walks from then on)
+				baronT = FindBaron();
+				if (baronT) Check("baronOnTheGalleryAfterTheTurn", OnGallery(baronT.pos) && (baronT.pos.xy - U2(336, 512)).Length() < 8.01 && baronT.health > 0, Where(baronT));
+			}
 			int left = 0;
 			let ai = ThinkerIterator.Create("AjarAmbush");
 			Actor a;
 			while (a = Actor(ai.Next())) if (a.args[0] == 64 && InU(a.pos)) left++;
-			if (!seen && kb && kb.bearer && left == 0)
+			if (!seen && baronT && left == 0)
 			{
 				seen = true;
-				let b = kb.bearer;
+				let b = baronT;
 				Info(String.Format("the turn's company came in %d tics; the baron %s", tt, Where(b)));
-				Check("baronOnTheGalleryAfterTheTurn", OnGallery(b.pos) && (b.pos.xy - U2(336, 512)).Length() < 0.01 && abs(Actor.DeltaAngle(b.angle, 270)) < 0.01 && b.health > 0, Where(b));
+				Check("baronStillOnTheGallery", OnGallery(b.pos) && b.health > 0, Where(b));
 				seenAt = tt;
 				Check("nothingOfTheTurnInAsHole", true);
 				company.Clear();
@@ -979,13 +1075,13 @@ int offGallery, ontoGallery, overAn, under, moved;
 					Check(String.Format("companyOnTheFloorNotOverA%d", i), OnLobbyFloor(company[i].pos) && !OverA(company[i]), Where(company[i]));
 				}
 			}
-			if (seen && tt == seenAt + 3 && kb && kb.bearer)
+			if (seen && tt == seenAt + 3 && baronT)
 			{
 				// (3 tics on: AjarSideLobbyHandler, after this handler, twins what came this tic)
-				Check("baronHasATwinInT", TwinOf(kb.bearer) != null, String.Format("twins %d", lh.twins.Size()));
-				Check("hisKeyHasATwinInT", TwinOf(kb) != null && TwinOf(kb).sprite == kb.sprite, String.Format("twins %d", lh.twins.Size()));
+				Check("baronHasATwinInT", TwinOf(baronT) != null, String.Format("twins %d", lh.twins.Size()));
+				Check("heCarriesNothing", !Bearer1() && KeysLying() == 0, String.Format("keys lying %d", KeysLying()));
 			}
-			if (tt == 399 && !seen) Check("baronOnTheGalleryAfterTheTurn", false, String.Format("bearer %d, still to come in the lobby %d", kb != null, left));
+			if (tt == 399 && !seen) Check("baronOnTheGalleryAfterTheTurn", false, String.Format("baron %d, still to come in the lobby %d", baronT != null, left));
 		}
 		// --- pressed: he stands below, seen and hunted (NOTARGET off; godmode), 525 tics under the gap, then 525 south of
 		// A; with the lobby's company and a Cacodemon (a flier, the test's own) going for him. The baron never leaves the
@@ -998,18 +1094,18 @@ int offGallery, ontoGallery, overAn, under, moved;
 			for (int i = 0; i < company.Size(); i++) { cx.Push(company[i] ? company[i].pos.x : 0); cy.Push(company[i] ? company[i].pos.y : 0); }
 			mo.player.cheats &= ~CF_NOTARGET;
 			Put(mo, U3(256, 400, 0), 90);
-			if (kb && kb.bearer) { kb.bearer.target = mo; kb.bearer.SetState(kb.bearer.SeeState); }
+			if (baronT) { baronT.target = mo; baronT.SetState(baronT.SeeState); }
 			for (int i = 0; i < company.Size(); i++) if (company[i]) { company[i].target = mo; company[i].SetState(company[i].SeeState); }
 			offGallery = ontoGallery = overAn = under = moved = 0;
 			offSaid = ontoSaid = overSaid = "";
-			lastPos = kb && kb.bearer ? kb.bearer.pos : (0, 0, 0);
+			lastPos = baronT ? baronT.pos : (0, 0, 0);
 			maxStep = 0;
 		}
 		if (Seg(1050))
 		{
 			mo.A_SetHealth(100);
 			if (tt == 525) Put(mo, U3(384, 230, 0), 90);
-			let b = kb ? kb.bearer : null;
+			let b = baronT;
 			if (b && b.health > 0)
 			{
 				if (!OnGallery(b.pos) || b.pos.y - b.radius < dy + 448 - 0.01) { offGallery++; if (offSaid == "") offSaid = String.Format("tic %d: ", tt) .. Where(b); }
@@ -1042,30 +1138,36 @@ int offGallery, ontoGallery, overAn, under, moved;
 				h.keepAmbushers = false;
 			}
 		}
-		// --- key 1: the turn's baron killed where he stands now (from the lobby's floor); then barons of the checks with
-		// a key each (AjarKeyBearer.Bear, as the turn gives it), killed at the rail, over the desk's east end, at the gap's
-		// mouth, at the back wall, beside B's box (east): the key at rest on the gallery where he died
+		// --- the turn's baron killed where he stands now (from the lobby's floor): he drops nothing, no key is spoken of
 		if (At())
 		{
-			let b = kb ? kb.bearer : null;
 			Put(mo, U3(256, 300, 0), 90);
-			if (b)
-			{
-				b.target = null;
-				diedAt = b.pos;
-				h.said = "";
-				b.DamageMobj(mo, mo, b.health + 1000, 'None');
-			}
-			b22 = b;
+			h.said = "";
+			if (baronT) { baronT.target = null; baronT.DamageMobj(mo, mo, baronT.health + 1000, 'None'); }
 		}
-		if (Seg(35) && tt == 34) { KeyRests(mo, "theTurnsBaron", diedAt); }
-		if (At()) { ClearKeys(mo); b22 = KillMe(b22); }
-		KillAt(mo, "atTheRail", 300, 473, 0);
-		KillAt(mo, "atTheRailOverTheDesk", 216.5, 473, 1);
-		KillAt(mo, "atTheGapsMouth", 256, 473, 2);
-		KillAt(mo, "atTheBackWall", 300, 551, 3);
-		KillAt(mo, "atTheBackWallEast", 420, 551, 4);
-		KillAt(mo, "besideBsBoxEast", 216.5, 540, 5);
+		if (Seg(35) && tt == 34) Check("theBaronDropsNothing", baronT && baronT.health <= 0 && KeysLying() == 0 && !mo.CountInv("AjarKey1") && h.said == "", String.Format("keys lying %d; said '%s'", KeysLying(), h.said));
+		if (At()) baronT = KillMe(baronT);
+		// --- the prize: the soulsphere in the rail's gap, its pair in T; not taken from the lobby's floor or the desk, nor
+		// from T's floor; taken on the gallery
+		if (At())
+		{
+			Check("thePrizeOnTheGallery", prize && OnGallery(prize.pos) && (prize.pos.xy - U2(256, 480)).Length() < 0.01, prize ? V3(prize.pos) : "none");
+			let kt = prize ? PairOf(prize) : null;
+			Check("thePrizeHasAPairInT", kt && (kt.pos - lh.PairPlace(prize)).Length() < 0.01, kt ? V3(kt.pos) : "none");
+			if (prize) prize.bSpecial = true;
+			if (kt) kt.bSpecial = true;
+		}
+		NotFromBelow(mo, "prize");
+		PairNotInT(mo);
+		if (At()) { Put(mo, U3(128, 540, 112), VectorAngle(256 - 128, 480 - 540)); Keys(WALKKEY); }
+		if (Seg(45) && tt == 44)
+		{
+			Keys();
+			bool gone = !prize || prize.Owner || !InU(prize.pos), pairLeft = false;
+			for (int i = 0; i < lh.pt.Size(); i++) if (lh.pt[i] is "Soulsphere") pairLeft = true;
+			Check("thePrizeTakenOnTheGallery", gone && !pairLeft && mo.health > 100, String.Format("pair left %d; ", pairLeft) .. Where(mo));
+			prize = null;
+		}
 		// --- out of B with a baron standing as near B as its box lets him (east of it, at the rail and by the back wall;
 		// the box reaches the rail, since he slides out of B to it): out on the gallery unharmed, not stuck, not inside him
 		OutOfB(mo, "outOfBBaronEastAtTheRail", 216.5, 473, 180);
@@ -1081,102 +1183,46 @@ int offGallery, ontoGallery, overAn, under, moved;
 		if (At()) Check("noOpeningOfTEnteredOnTheWayHome", !outOfRoom, outOfRoom ? outSaid : "every tic in T in its own room");
 	}
 
-	// the key where a baron died: at rest on the gallery, not given, the line said; never on the lobby's floor, never in
-	// B's box or recess, its box clear of the rail's line
-	void KeyRests(PlayerPawn mo, string name, Vector3 at)
-	{
-		key22 = KeyInU();
-		Check(name .. "KeyAtRestOnTheGallery", key22 && OnGallery(key22.pos) && key22.vel.Length() < 0.001 && abs(key22.pos.z - key22.floorz) < 0.01
-			&& (key22.pos.xy - at.xy).Length() < 0.01 && key22.pos.y - key22.radius > dy + 448 && !InBBox(key22.pos, 0),
-			key22 ? String.Format("key at %s (floor %.1f), he died at %s", V3(key22.pos), key22.floorz, V3(at)) : String.Format("no key lying (%d lying anywhere)", KeysLying()));
-		Check(name .. "KeyNotGivenLineSaid", !mo.CountInv("AjarKey1") && h.said.IndexOf("It carried key 1.") >= 0 && h.said.IndexOf("gallery") >= 0, h.said);
-	}
-	void KillAt(PlayerPawn mo, string name, double x, double y, int i)
-	{
-		if (At())
-		{
-			mo.player.cheats |= CF_NOTARGET;
-			b22 = Actor.Spawn("BaronOfHell", U3(x, y, 112));
-			if (b22) { b22.angle = 270; fits = b22.TestMobjLocation(); kb = AjarKeyBearer.Bear(b22, 1); }
-			Put(mo, U3(256, 300, 0), 90);
-			h.said = "";
-		}
-		if (Seg(3) && tt == 2)
-		{
-			Check(name .. "BaronStands", b22 && fits && OnGallery(b22.pos) && (b22.pos.xy - U2(x, y)).Length() < 0.01, b22 ? Where(b22) .. Blocked(b22) : "none");
-			if (b22) { diedAt = b22.pos; b22.DamageMobj(mo, mo, b22.health + 1000, 'None'); }
-		}
-		if (Seg(35) && tt == 34) KeyRests(mo, name, diedAt);
-		if (i <= 2) NotFromBelow(mo, name, i == 1);
-		if (i == 0) PairInT(mo, name, false);
-		if (i == 3) PairInT(mo, name, true);
-		else TakeOnGallery(mo, name);
-		if (At()) { ClearKeys(mo); b22 = KillMe(b22); }
-	}
-	// the key at the rail is not taken from below: running along the lobby's floor under the gallery's face, east and
-	// west, strafing into it; running straight into the face under it and beside it; on the desk under it (its top 40)
-	int tries;
+	// the prize is not taken from below: running along the lobby's floor under the gallery's face, east and west, strafing
+	// into it; running straight into the face under it and beside it; on the desk beside it (its top 40)
 	void Below(PlayerPawn mo, string name, Vector3 start, double a, int f, int sd, int n)
 	{
 		if (At()) { Put(mo, start, a); Keys(f, sd); }
 		if (Seg(n) && tt == n - 1)
 		{
 			Keys();
-			let k = KeyInU();
-			Check(name, !mo.CountInv("AjarKey1") && k && key22 && k == key22 && (k.pos.xy - diedAt.xy).Length() < 0.01 && mo.pos.z < 41,
-				String.Format("has %d; ", mo.CountInv("AjarKey1")) .. Where(mo));
+			Check(name, prize && !prize.Owner && InU(prize.pos) && mo.health == 100 && mo.pos.z < 41, Where(mo));
 		}
 	}
-	void NotFromBelow(PlayerPawn mo, string name, bool desk)
+	void NotFromBelow(PlayerPawn mo, string name)
 	{
-		Vector3 kp = diedAt;
-		double kx = kp.x - dx;
 		Below(mo, name .. "NotTakenRunningEastUnderTheFace", U3(226, 430, 0), 0, RUNKEY, -0x2800, 40);
 		Below(mo, name .. "NotTakenRunningWestUnderTheFace", U3(450, 430, 0), 180, RUNKEY, 0x2800, 40);
-		Below(mo, name .. "NotTakenRunIntoTheFaceUnder", U3(kx, 300, 0), 90, RUNKEY, 0, 40);
-		Below(mo, name .. "NotTakenRunIntoTheFaceBeside", U3(kx + 24, 300, 0), 80, RUNKEY, 0, 40);
-		if (desk)
-		{
-			Below(mo, name .. "NotTakenOnTheDeskAlong", U3(64, 430, 40), 0, RUNKEY, -0x2800, 30);
-			Below(mo, name .. "NotTakenOnTheDeskInto", U3(kx, 424, 40), 90, RUNKEY, 0, 20);
-		}
+		Below(mo, name .. "NotTakenRunIntoTheFaceUnder", U3(256, 300, 0), 90, RUNKEY, 0, 40);
+		Below(mo, name .. "NotTakenRunIntoTheFaceBeside", U3(280, 300, 0), 80, RUNKEY, 0, 40);
+		Below(mo, name .. "NotTakenOnTheDeskAlong", U3(64, 430, 40), 0, RUNKEY, -0x2800, 14);
+		Below(mo, name .. "NotTakenOffTheDesksEnd", U3(180, 430, 40), 20, RUNKEY, 0, 40);
 	}
-	// its pair in T: lying on the ledge's face; walked to along T's floor; taken (gone from the gallery) when it is low
-	// enough to touch, not taken when it lies higher than he reaches
-	void PairInT(PlayerPawn mo, string name, bool reach)
+	// its pair in T hangs on the ledge's face higher than he reaches: run to and along under it on T's floor
+	void PairNotInT(PlayerPawn mo)
 	{
-		if (At())
+		for (int i = 0; i < 3; i++)
 		{
-			let kt = key22 ? PairOf(key22) : null;
-			Check(name .. "KeyHasAPairInT", kt && (kt.pos - lh.PairPlace(key22)).Length() < 0.01, kt ? V3(kt.pos) : "none");
-			Info(String.Format("%s: the pair at %s (%.1f over T's floor)", name, kt ? V3(kt.pos) : "-", kt ? kt.pos.z : 0));
-			Put(mo, (kt ? kt.pos.x + 60 : dx + tdx + 300, toy + 134.4 + 17, 0), 180);
-			Keys(WALKKEY);
-		}
-		if (Seg(30) && tt == 29)
-		{
-			Keys();
-			if (reach) Check(name .. "PairTakenInTKeyGoneFromTheGallery", mo.CountInv("AjarKey1") > 0 && !KeyInU() && KeysLying() == 0, String.Format("has %d, lying %d; ", mo.CountInv("AjarKey1"), KeysLying()) .. Where(mo));
-			else Check(name .. "PairOutOfReachInT", !mo.CountInv("AjarKey1") && KeyInU() == key22, String.Format("has %d; ", mo.CountInv("AjarKey1")) .. Where(mo));
-		}
-	}
-	// taken on the gallery: walked to from 60 toward the gallery's middle
-	void TakeOnGallery(PlayerPawn mo, string name)
-	{
-		if (At())
-		{
-			if (KeyInU())
+			if (At())
 			{
-				Vector2 d = (U2(256, 500) - diedAt.xy).Unit();
-				Put(mo, (diedAt.xy + d * 60, 112), VectorAngle(-d.x, -d.y));
-				Keys(WALKKEY);
+				let kt = prize ? PairOf(prize) : null;
+				Info(String.Format("the prize's pair %.1f over T's floor", kt ? kt.pos.z : 0));
+				double px = dx + tdx + 256;
+				if (i == 0) Put(mo, (px + 60, toy + 134.4 + 17, 0), 180);
+				else if (i == 1) Put(mo, (px - 60, toy + 134.4 + 17, 0), 0);
+				else Put(mo, (px, toy + 134.4 + 120, 0), 270);
+				Keys(RUNKEY);
 			}
-		}
-		if (Seg(30) && tt == 29)
-		{
-			Keys();
-			if (mo.CountInv("AjarKey1") == 0 && KeysLying() == 0) return;      // (taken in T before: PairInT)
-			Check(name .. "KeyTakenOnTheGallery", mo.CountInv("AjarKey1") > 0 && KeysLying() == 0, String.Format("has %d, lying %d; ", mo.CountInv("AjarKey1"), KeysLying()) .. Where(mo));
+			if (Seg(30) && tt == 29)
+			{
+				Keys();
+				Check(String.Format("prizesPairOutOfReachInT%d", i), prize && !prize.Owner && PairOf(prize) && mo.health == 100, Where(mo));
+			}
 		}
 	}
 	void OutOfB(PlayerPawn mo, string name, double x, double y, double a)
@@ -1232,13 +1278,12 @@ int offGallery, ontoGallery, overAn, under, moved;
 		}
 	}
 
-	// MODE 21: MAP22's own pictures, after the lab's (n 29 on): the lobby before and after the turn, the key where it
-	// fell, the ledge, the key's pair in T, the gallery out of B
+	// MODE 21: MAP22's own pictures, after the lab's (n 29 on): the lobby before and after the turn, the prize, the hatch
+	// open
 	void Views22(PlayerPawn mo)
 	{
-		if (tic == 20 + 70 * 29 - 10)
+		if (tic == 20 + 70 * (29 + v0) - 10)
 		{
-			ClearKeys(mo);
 			let it = ThinkerIterator.Create("Actor");
 			Actor a;
 			Array<Actor> gone;
@@ -1246,9 +1291,10 @@ int offGallery, ontoGallery, overAn, under, moved;
 			for (int i = 0; i < gone.Size(); i++) KillMe(gone[i]);
 			mo.player.cheats |= CF_NOTARGET;
 		}
-		if (ViewAt(29)) { vn = 29; View(mo, "MAP22: the lobby from its doorway before the turn: A in the floor, B over the key board", U3(256, 8, 41), 90, -4); }
-		if (tic == 20 + 70 * 30 - 60)
+		if (ViewAt(29)) { vn = 29; View(mo, "MAP22: the lobby from its doorway before the turn, the hatch open", U3(256, 8, 41), 90, -4); }
+		if (tic == 20 + 70 * (30 + v0) - 60)
 		{
+			h.keepAmbushers = true;
 			let ai = ThinkerIterator.Create("AjarAmbush");
 			Array<Actor> away;
 			Actor a;
@@ -1258,36 +1304,13 @@ int offGallery, ontoGallery, overAn, under, moved;
 			if (th && th.joinedAt < 0) th.joinedAt = level.maptime;
 		}
 		if (ViewAt(30)) { vn = 30; View(mo, "MAP22: the same after the turn, the baron on the gallery", U3(256, 8, 41), 90, -4); }
-		if (tic == 20 + 70 * 31 - 30)
-		{
-			kb = Bearer1();
-			b22 = kb ? kb.bearer : null;
-			if (b22) { b22.SetOrigin(U3(300, 473, 112), false); b22.target = null; b22.vel = (0, 0, 0); }
-		}
-		if (ViewAt(31))
-		{
-			if (b22) b22.DamageMobj(mo, mo, b22.health + 1000, 'None');
-			vn = 31; ViewTo(mo, "MAP22: the lobby's floor after his death at the rail, the key where it fell", U3(300, 120, 41), U3(300, 473, 112));
-		}
-		if (ViewAt(32)) { vn = 32; ViewTo(mo, "MAP22: the same from the doorway", U3(256, 8, 41), U3(300, 473, 112)); }
-		if (ViewAt(33))
-		{
-			ClearKeys(mo);
-			b22 = KillMe(b22);
-			b22 = Actor.Spawn("BaronOfHell", U3(300, 551, 112));
-			if (b22) { kb = AjarKeyBearer.Bear(b22, 1); }
-		}
-		if (tic == 20 + 70 * 33 + 5 && b22) b22.DamageMobj(mo, mo, b22.health + 1000, 'None');
-		if (ViewAt(33)) { vn = 33; ViewTo(mo, "MAP22: the lobby's floor after his death at the back wall, the key where it fell (out of sight from below)", U3(300, 120, 41), U3(300, 551, 112)); }
-		if (ViewAt(34)) { vn = 34; ViewTo(mo, "MAP22: the same from the doorway", U3(256, 8, 41), U3(300, 551, 112)); }
-		if (ViewAt(35)) { vn = 35; View(mo, "MAP22: the ledge in T, just out of A", T3(384, 40, LEDGE + 41), 90, 10); }
-		if (ViewAt(36))
-		{
-			key22 = KeyInU();
-			let kt = key22 ? PairOf(key22) : null;
-			vn = 36; ViewTo(mo, "MAP22: T's floor, the key's pair on the ledge's face", T3(380, 330, 41), kt ? kt.pos : T3(300, 150, 12));
-		}
-		if (ViewAt(37)) { vn = 37; View(mo, "MAP22: the gallery just after coming out of B, the key ahead", U3(128, 556, 112 + 41), 300, 12); }
+		if (ViewAt(31)) { vn = 31; ViewTo(mo, "MAP22: the hatch open, from the runner: the hole, the leaf folded beside it", U3(310, 290, 41), U3(410, 345, 0)); }
+		if (ViewAt(32)) { vn = 32; ViewTo(mo, "MAP22: the hatch open, from its south end", U3(400, 220, 41), U3(405, 330, 0)); }
+		if (ViewAt(33)) { vn = 33; ViewTo(mo, "MAP22: the hatch open, from the gallery", U3(400, 470, 112 + 41), U3(400, 340, 0)); }
+		if (ViewAt(34)) { vn = 34; ViewTo(mo, "MAP22: T, A and the open leaf in the wall that is the lobby's floor, from T's floor", T3(330, 380, 41), T3(410, 0, 190)); }
+		if (ViewAt(35)) { vn = 35; ViewTo(mo, "MAP22: T, the key rack underfoot on the ledge (U's face under the gallery)", T3(240, 60, LEDGE + 41), T3(120, 80, LEDGE)); }
+		if (ViewAt(36)) { vn = 36; ViewTo(mo, "MAP22: T's floor, the prize's pair on the ledge's face", T3(300, 330, 41), T3(256, 150, 72)); }
+		if (ViewAt(37)) { vn = 37; ViewTo(mo, "MAP22: the gallery just after coming out of B, the prize ahead", U3(128, 556, 112 + 41), U3(256, 480, 112 + 20)); }
 		if (ViewAt(38)) { vn = 38; View(mo, "MAP22: the gallery from B's box, east along it", U3(128, 540, 112 + 41), 0, 8); }
 		if (ViewAt(39)) Done("lobby22Pictures");
 	}
@@ -1349,13 +1372,23 @@ int offGallery, ontoGallery, overAn, under, moved;
 			Check("lobby22Numbers", tA && tB && s && lh && lh.lobby && tA.HasFrame() && tB.HasFrame() && clocked
 				&& (!tA || abs(tA.user_dx - tdx) < 0.01 && abs(tA.user_oy - toy) < 0.01),
 				String.Format("A %d B %d side %d lobby %d clocked %d; U at (%.0f,%.0f), T x + %.0f, oy %.0f", tA != null, tB != null, s != null, lh != null && lh.lobby != null, clocked != null, dx, dy, tdx, toy));
-			if (!tA || !tB || !s || !lh || !lh.lobby) { Done("lobby22"); return; }
+			let hi = ThinkerIterator.Create("AjarSideHatch");
+			hatch = AjarSideHatch(hi.Next());
+			if (!tA || !tB || !s || !lh || !lh.lobby || !hatch) { Done("lobby22"); return; }
 			mo.player.cheats |= CF_NOTARGET;
 			Info("start " .. Where(mo));
 			if (mode == 20) Info(String.Format("A: fx %.1f..%.1f fy %.1f..%.1f fzs %.2f oy %.1f; B: fx %.1f..%.1f fy %.1f..%.1f fzs %.2f oy %.1f cx2 %.1f cy2 %.1f",
 				tA.user_fx1, tA.user_fx2, tA.user_fy1, tA.user_fy2, tA.user_fzs, tA.user_oy, tB.user_fx1, tB.user_fx2, tB.user_fy1, tB.user_fy2, tB.user_fzs, tB.user_oy, tB.user_cx2, tB.user_cy2));
+			let pi = ThinkerIterator.Create("Soulsphere");
+			Inventory p;
+			while (p = Inventory(pi.Next())) if (InU(p.pos)) prize = p;
+			if (mode == 20 && prize) prize.bSpecial = false;
+			if (mode == 20) for (int i = 0; i < lh.pt.Size(); i++) if (lh.pt[i] is "Soulsphere") lh.pt[i].bSpecial = false;
+			if (mode == 21) v0 = 5;
+			if (mode == 22) hatch.Activate(mo);
 			if (mode == 20) Lobby22Things();
 		}
+		if (tic == 3) Check("theHatchKnowsItsFrame", hatch.turn == tA && hatch.lobby == lh.lobby);      // (after its PostBeginPlay)
 		cur = 2;
 		if (mode == 20) Mode1(mo);
 		else if (mode == 21) Mode2(mo);
