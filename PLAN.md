@@ -70980,3 +70980,11 @@ list but for the numbers of sectors and lines. `pkgdiff.py` against main's packa
 bytes); the new AJ2Y.N, AJ2N, AJ2G pictures; MAP22's baked AJSM pictures and three of AJSV (105's plate seen from 106); mapinfo.txt, map22.zs, onside.zs,
 onsidelobby.zs, onsidelobbytest.zs, side22test.zs; the classic package identical.
 MODE 21 has its five pictures with the hatch shut first (`v0`): the lab's pictures are 5 later in the row than their old numbers.
+
+**The round after the turn (2026-12-22).** Main had brought MAP26's fifth version (e0079700); `wt.sh pack` at 9b5fdd2, no editor number and no
+class name twice. All smoke with `+vid_preferbackend 2`, checks/failed, no script error in any log: MAP22 MODE 1 112/0 (`levelExited`) and 20 607/0;
+MAP26 1 92/0 and 16 29/0 (`levelExited`), 8 101/0 at `+skill` 0, 2 and 4 (`levelExited`), 2 91/0, 3 16/0, 4 2/0, 5 6/0, 6 31/0, 7 15/0, 9 1/0, 10 1/0,
+11 15/0, 12 5/0, 13 1/0, 14 366/0, 15 1/0: that version's own numbers. `puzzle26.py`, run by the pack: 1,247,003 states, every line True, 13 moves.
+`pkgdiff.py` against main's package: the same list as in the round before (of the maps MAP22.wad alone, its pictures, mapinfo.txt, this task's
+scripts), the classic package identical. MAP22's other modes, MAP02, MAP10, MAP30 and the map checks were not run again: their bytes are main's or
+the round before's.
