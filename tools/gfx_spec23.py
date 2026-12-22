@@ -354,7 +354,7 @@ def slab_back():
     im = spr(w, h)
     for y in range(h):
         for x in range(w):
-            nx = 2.2 * (h32(x // 3, y // 2, 841) - 0.5) + 1.2 * (h32(x, y, 842) - 0.5)
+            nx = 0.5 * math.sin(x * 0.13 + 2 * math.sin(y * 0.05)) + 0.7 * (h32(x, y // 2, 842) - 0.5)
             im.set(x, y, lit(shade(PLASTER, 0.92), (nx * 0.3, 0.2 * (h32(x // 2, y, 843) - 0.5), 1), 0.4))
     return im
 
@@ -448,7 +448,7 @@ DOOR_W, DOOR_H = 64, 96
 PAINT = (78, 96, 116)               # the house's front door's paint (gfx_dogs3.BLUEDOOR)
 FRAME = (28, 28, 28)
 IRON = (46, 48, 52)
-WARM = (255, 236, 190)              # the light under it
+WARM = (255, 214, 136)              # the light under it
 
 
 def leaf(sealed):

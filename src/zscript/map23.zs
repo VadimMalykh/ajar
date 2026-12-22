@@ -2867,8 +2867,14 @@ class SleepingDogsTest : EventHandler
 	AjarStudy27Log specPage;
 	int specMon, specItems, specSecrets;
 	bool InWing(Actor a) { double y = a.pos.y - OFF; return InThen(a) && a.pos.x < -1040 && a.pos.x > -1600 && y > 400 && y < 1400; }
-	double LeafZ(bool then) { return CZ(then ? -1056 : -1052, 608 + (then ? OFF : 0)); }
-	Line LineOf(int id) { let it = level.CreateLineIdIterator(id); int i = it.Next(); return i >= 0 ? level.Lines[i] : null; }
+	double LeafZ(bool then) { return CZ(then ? -1056 : -1052, 608 + (then ? OFF : 0.0)); }
+	Line LineOf(int id)
+	{
+		let it = level.CreateLineIdIterator(id);
+		int i = it.Next();
+		if (i < 0) return null;
+		return level.Lines[i];
+	}
 	// a new monster of the kind walks west at the open door from the passage: how far west it comes
 	double Tried(string kind)
 	{
@@ -2883,6 +2889,7 @@ class SleepingDogsTest : EventHandler
 	void ReadPage(Actor mo, int n)
 	{
 		if (S()) { h.said = ""; Use(mo, 90); }
+		if (S()) Wait(6);
 		if (S())
 		{
 			string want = AjarStudy27Log.Entry23(n);
@@ -2904,8 +2911,7 @@ class SleepingDogsTest : EventHandler
 		}
 		V(mo, "THEN the kennels' passage, looking west: the door at its end", -560, 608 + OFF, 180);
 		V(mo, "THEN the door and the section's plate", -880, 608 + OFF, 180, -4);
-		if (S()) { Pose(mo, -1010, 608 + OFF, 180); PressUse(mo); Info(String.Format("view %d: (opening the door)", viewN++)); Next(); }
-		if (S()) Wait(139);
+		V(mo, "THEN the door, close", -950, 608 + OFF, 180, -2);
 		if (S()) { Pose(mo, -1010, 608 + OFF, 180); PressUse(mo); View(mo, "THEN through the open door", -960, 608 + OFF, 180); Next(); }
 		if (S()) Wait(139);
 		SV(mo, "the room from its way in", 246, -640, 150, 6);
@@ -2919,7 +2925,7 @@ class SleepingDogsTest : EventHandler
 		SV(mo, "the bare pallets 7 and 8", 90, -400, 100, 16);
 		SV(mo, "the finds' table: cards 9 to 11, the skull under its bell", 150, -232, 0, 12);
 		SV(mo, "place 11 close", 196, -190, 0, 14);
-		SV(mo, "the desk and the page", 205, -166, 90, 28);
+		SV(mo, "the desk and the page", 205, -152, 90, 32);
 		SV(mo, "the room from the desk", 200, -150, 250, 6);
 		V(mo, "NOW the kennels' passage, looking west: the sealed door, its light", -560, 608, 180);
 		V(mo, "NOW the sealed door", -900, 608, 180, 2);
@@ -2961,8 +2967,11 @@ class SleepingDogsTest : EventHandler
 		if (S())
 		{
 			Check("theDoorOpensByUse", LeafZ(true) >= 88, String.Format("its head %.0f", LeafZ(true)));
+			Vector3 at = mo.pos;
+			mo.SetOrigin((-700, at.y, at.z), false);                 // (out of their way)
 			double d = Tried("Demon"), k = Tried("HellKnight"), i = Tried("LostSoul");
-			Check("noAnimalThroughTheDoorway", d > -1040 && k > -1040 && i > -1040 && d < -990, String.Format("a demon came to x %.0f, a knight to %.0f, a lost soul to %.0f", d, k, i));
+			mo.SetOrigin(at, false);
+			Check("noAnimalThroughTheDoorway", d > -1040 && k > -1040 && i > -1040 && d < -1000 && k < -1000 && i < -1000, String.Format("a demon came to x %.0f, a knight to %.0f, a lost soul to %.0f", d, k, i));
 			Next();
 		}
 		if (S()) GoT(mo, -1100, 608);
@@ -2976,13 +2985,14 @@ class SleepingDogsTest : EventHandler
 		if (S()) GoT(mo, 84 + SPX, -400 + SPY);
 		if (S()) GoT(mo, 84 + SPX, -300 + SPY);
 		if (S()) GoT(mo, 120 + SPX, -230 + SPY);
-		if (S()) GoT(mo, 204 + SPX, -147 + SPY);
+		if (S()) GoT(mo, 212 + SPX, -147 + SPY);
 		if (S()) { Check("atTheDesk", specPage && specPage.Distance2D(mo) < 64, Where(mo)); Next(); }
 		ReadPage(mo, 0);
 		ReadPage(mo, 1);
 		ReadPage(mo, 2);
 		ReadPage(mo, 3);
 		if (S()) { h.said = ""; Use(mo, 90); }
+		if (S()) Wait(6);
 		if (S()) { Check("thenTheFirstAgain", h.said == AjarStudy27Log.Entry23(0)); Next(); }
 		// and out again, the door opened from inside
 		if (S()) GoT(mo, 120 + SPX, -230 + SPY);

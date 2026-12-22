@@ -1152,7 +1152,7 @@ def p_keepers(w, spec, then):
 
 def p_section(w, spec, then):
     """The department's name and the section's, over a door 96 high in a passage 128 high."""
-    slate_lines(w, spec, then, 127, (1, 2), 2, 418, 5)
+    slate_lines(w, spec, then, 127, (1, 2), 2, 418, 7)
 
 
 HEADS = dict(kennels="KENNELS", stalls="STALLS", isolation="ISOLATION", big="BIG RUN")
