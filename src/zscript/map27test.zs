@@ -2542,7 +2542,7 @@ class Map27Test : HingeTest
 			if (k && Before(n - 1)) { Pose(mo, XOf(E(1500, 400)), 400, 0); HangIn(door[8], EF + 3, mo); h.carried = null; }
 			if (k && tic > 20 + 70 * n) KillNear(mo, mo.pos.xy, 700);
 			V(mo, n, A(-280, -1040), 150, w .. "the octagon, its palms");
-			V(mo, n + 1, A(-520, -640), 50, w .. "the octagon's benches");
+			V(mo, n + 1, A(-740, -430), 118, w .. "the octagon's benches");
 			V(mo, n + 2, A(-608, 400), 270, w .. "the round hall, the finds' table in its pod");
 			V(mo, n + 3, A(-608, 480), 90, w .. "the round hall, the pod with the skull pillar and the firestick");
 			V(mo, n + 4, A(-270, 640), 0, w .. "the round hall, the pod with the lamp and the firestick");
