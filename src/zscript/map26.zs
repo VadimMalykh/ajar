@@ -4,7 +4,8 @@
 // piece 3, moved by (624, -400)), Tricks and Traps' room of eight doors, what is behind three of them (NE, NW, SE) and
 // its cyberdemon's room (H and K, piece 1, as it is), The Crusher (C, piece 2, moved by (4600, 1500)), Dead Simple (D,
 // piece 4, moved by (8000, 2000)), Circle of Death (O, piece 5, moved by (4400, -2200): whole since the fourth version)
-// and The Citadel (T, piece 6, moved by (11776, 0): the fourth version), joined by Ajar's own corridor (J1) and rooms,
+// and The Citadel (T, piece 6, moved by (11776, 0): the fourth version), and since 2026-12-22 Entryway's first hall, where the
+// level starts (piece 7, moved by (640, -64): tools/entry26.py; its lying frame is onside.zs's, its tests entry26test.zs), joined by Ajar's own corridor (J1) and rooms,
 // the night room at the end (in The Citadel's exit building, behind id's three bars). Nothing of id's is here: coordinates of the joined level
 // and ids given by map_anydoor.py.
 //   MAP=MAP26 ./run.sh                       (by hand)
@@ -73,7 +74,7 @@ class Map26 : EventHandler
 			int sp = level.lines[i].special;
 			if (sp == 243 || sp == 244 || sp == 74 || sp == 75) exitLines++;
 		}
-		// The music at the start is MAPINFO's, which the engine starts before any script runs: Underhalls' (the level
+		// The music at the start is MAPINFO's, which the engine starts before any script runs: Entryway's (the level
 		// starts there), so that no change of music is heard at the start. The level's own is named here (OWN_MUSIC)
 		// and given to classic.zs in place of MAPINFO's.
 		let c = AjarClassic.Get();
@@ -245,7 +246,8 @@ class Map26 : EventHandler
 
 // --- the tests ---------------------------------------------------------------------------------------------------------
 // Map26Test (on the eight doors lab's test, EightTest: its helpers, lines by id, walking, hanging):
-//   1 the way through, start to the way out, with its fights played: behind the trap with GREEN, the crusher's fight,
+//   1 the way through, start to the way out, with its fights played: from id's start in Entryway's hall on foot off the
+//     ledge, up the stair, through the green corridor and down the passage into Underhalls (2026-12-22); behind the trap with GREEN, the crusher's fight,
 //     the secret (the nook, VIOLET, the blue armour room, left by VIOLET alone), the waves, the cyberdemon's fight
 //     through YELLOW, the locks, BLUE out of NW's niche (the ledges down), BLUE hung early in E (through it BLUE's far
 //     side, behind the pane of glass in the night room's west mouth: walked and run at, nobody passes), the SE gate with the blue card, the pit, the first doorway into the Circle's
@@ -258,7 +260,7 @@ class Map26 : EventHandler
 //   4 the cyberdemon and a group through YELLOW: does the fight go on across the door, by Doom's rules alone and with
 //     MAP26's (LeadsToMonsters);
 //   5 the never-woken rule (DoomEyes);
-//   6 the music by place (Underhalls' from the load; the Circle's own, The Citadel's own), the last fight's flag;
+//   6 the music by place (Entryway's from the load, Underhalls' once in it; the Circle's own, The Citadel's own), the last fight's flag;
 //   7 the leash: YELLOW in W (a key gate) with the cyberdemon behind it; the gate shuts by itself, nothing is seen,
 //     fired or walked through it shut, the cyberdemon does not open it; from K the key opens it; YELLOW in E (a plain
 //     gate): the cyberdemon comes out;
@@ -290,9 +292,11 @@ class Map26 : EventHandler
 //     and 104, five views of each through it, two from its far side's room back, and the place of Vadim's picture
 //     (tools/smoke_MAP26_13.cfg; run it with +vid_preferbackend 2, his renderer, GLES); tools/portalcheck.py is the
 //     check of the build.
+//  14, 15 the start in Entryway's hall, its lying frame, the niche's armour, the passage: entry26test.zs.
 class Map26Test : EightTest
 {
 	const AX = 624; const AY = -400;          // Underhalls' offset
+	const EX = 640; const EY = -64;           // Entryway's (the start)
 	const CX2 = 4600; const CY2 = 1500;       // The Crusher's
 	const DX = 8000; const DY = 2000;         // Dead Simple's
 	const FA = 101; const FC1 = 102; const FC2 = 103; const FDN = 104; const FDYN = 105; const FDYS = 106;
@@ -308,7 +312,11 @@ class Map26Test : EightTest
 
 	static const int ids[] = { 101, 102, 103, 104, 105, 106, 107, 108, 109, 190, 201, 202, 203, 204, 205, 151, 251, 152, 252, 153, 253 };
 	AjarDoor violet, teal, tealRusted;
-	bool Testing26() { return CVar.GetCVar("ajar_autotest").GetInt() != 0 && level.mapname ~== "MAP26"; }
+	bool Testing26()
+	{
+		int m = CVar.GetCVar("ajar_autotest").GetInt();
+		return m != 0 && m != 14 && m != 15 && level.mapname ~== "MAP26";       // (14, 15: AjarEntry26Test)
+	}
 
 	override void WorldThingDamaged(WorldEvent e)
 	{
@@ -334,7 +342,7 @@ class Map26Test : EightTest
 		}
 		Console.Printf("AJARTEST info the level ends at tic %d (next %s)", tic, e.NextMap);
 		Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
-		// MAP26's next is MAP26: the tests are not to start again
+		// MAP28 comes next: no test is to start there
 		CVar.FindCVar("ajar_autotest").SetInt(0);
 	}
 
@@ -479,6 +487,31 @@ class Map26Test : EightTest
 		while (a = Actor(it.Next())) if ((a.pos.xy - (AX + 1040, AY + 320)).Length() < 32) return true;
 		return false;
 	}
+	// from the start into room 7: the ways' corners in turn, walked at (WalkTo); on every tic no step longer than a walk's
+	static const double WIX[] = { 544, 560, 576, 576, 576, 992, 992, 1424, 1424, 1520, 1600 };
+	static const double WIY[] = { 800, 900, 1160, 1300, 1536, 1536, 1664, 1664, 1616, 1608, 1580 };
+	int wiAt, wiDone;
+	double wiZ, wiJump;
+	Vector3 wiLast;
+	void WalkIn(Actor mo)
+	{
+		if (tt > 0) wiJump = max(wiJump, (mo.pos.xy - wiLast.xy).Length());
+		wiLast = mo.pos;
+		wiZ = max(wiZ, mo.pos.z);
+		if (wiAt < WIX.Size())
+		{
+			Vector2 g = (WIX[wiAt], WIY[wiAt]);
+			if ((mo.pos.xy - g).Length() < 12) { wiAt++; if (wiAt < WIX.Size()) g = (WIX[wiAt], WIY[wiAt]); }
+			if (wiAt < WIX.Size()) WalkTo(g.x, g.y);
+			else { Keys(); mo.vel = (0, 0, 0); wiDone = tt; }
+		}
+		if (tt == 499)
+		{
+			Keys();
+			Check("walksFromTheStartIntoUnderhalls", PieceOf(mo) == 3 && wiAt == WIX.Size() && abs(mo.pos.z) < 0.01 && wiJump < 17 && !h.carried,
+				String.Format("%d of %d corners, there after %d tics, the longest step %.2f; ", wiAt, WIX.Size(), wiDone, wiJump) .. Where(mo));
+		}
+	}
 	double ledges0;
 	Array<Actor> wentInBox, cameThrough, crushedList;
 	double ceil0, riverFrom;
@@ -506,10 +539,18 @@ class Map26Test : EightTest
 	void Through(Actor mo)
 	{
 		if (hordeWatched) TrackHorde();
-		// 1 A: the start, empty hands; the red door refuses without the red card
+		// 1 the start, Entryway's hall, empty hands; on foot off the ledge, by the stair and the green corridor and down the
+		// passage into Underhalls' room 7, by his own keys alone (WalkIn)
 		if (At())
 		{
-			Check("startsInUnderhalls", PieceOf(mo) == 3 && !h.carried && !mo.CountInv("RedCard"), Where(mo));
+			Check("startsInEntryway", PieceOf(mo) == 7 && (mo.pos - (EX - 96, EY + 784, 56)).Length() < 0.01 && abs(Actor.DeltaAngle(mo.angle, 90)) < 0.01
+				&& !h.carried && !mo.CountInv("RedCard"), Where(mo));
+			wiAt = 0; wiZ = 0; wiJump = 0; wiLast = mo.pos;
+		}
+		if (Seg(500)) WalkIn(mo);
+		// the red door refuses without the red card
+		if (At())
+		{
 			Info("kept for the fights: " .. Count());
 			imps.Clear(); for (int k = 0; k < closet.Size(); k++) imps.Push(closet[k]);
 			Pose(mo, 2016, 1448, 90);
@@ -1193,10 +1234,17 @@ class Map26Test : EightTest
 	// === MODE=6: the music ======================================================================================
 	void Musics26(Actor mo)
 	{
-		// Underhalls' from the load (MAPINFO's music), the level's own named by map26.zs: no change at the start
-		if (At()) Check("underhallsFromTheLoad", level.Music ~== "D_STALKS" && c.playing == "D_STALKS" && c.ownMusic == "AJM_ENGN" && c.musicChanges == 0
-			&& (musplaying.name == "" || musplaying.name ~== "D_STALKS"), String.Format("mapinfo %s, own %s, playing %s; %s", level.Music, c.ownMusic, musplaying.name, Music()));
-		if (Seg(72) && tt == 71) Check("noChangeAtTheStart", c.playing == "D_STALKS" && c.musicChanges == 0, Music());
+		// Entryway's from the load (MAPINFO's music), the level's own named by map26.zs: no change at the start
+		if (At()) Check("entrywaysFromTheLoad", level.Music ~== "D_RUNNIN" && c.playing == "D_RUNNIN" && c.ownMusic == "AJM_ENGN" && c.musicChanges == 0
+			&& PieceOf(mo) == 7 && (musplaying.name == "" || musplaying.name ~== "D_RUNNIN"), String.Format("mapinfo %s, own %s, playing %s; %s", level.Music, c.ownMusic, musplaying.name, Music()));
+		if (Seg(72) && tt == 71) Check("noChangeAtTheStart", c.playing == "D_RUNNIN" && c.musicChanges == 0, Music());
+		// in the turned hall, the green corridor and the passage it is Entryway's still; Underhalls' comes in room 7
+		if (At()) Pose(mo, EX + 160 - 2048, 1024 + 130, 90);
+		if (Seg(80) && tt == 79) Check("theTurnedHallIsEntryways", c.playing == "D_RUNNIN" && c.doomWant == "" && c.musicChanges == 0, Where(mo) .. "; " .. Music());
+		if (At()) Pose(mo, 1200, 1664, 0);
+		if (Seg(80) && tt == 79) Check("thePassageIsEntryways", c.playing == "D_RUNNIN" && c.doomWant == "" && c.musicChanges == 0, Where(mo) .. "; " .. Music());
+		if (At()) Pose(mo, 1504, 1600, 0);
+		WaitMusic("underhalls", "D_RUNNIN", "D_STALKS", mo);
 		if (At()) Pose(mo, 2016, 1900, 90);
 		WaitMusic("j1", "D_STALKS", "AJM_ENGN", mo);
 		if (At()) Pose(mo, 2016, 2592, 0);
@@ -1715,7 +1763,7 @@ class Map26Test : EightTest
 	}
 	void Views26(Actor mo)
 	{
-		View(mo, 0, AX + 1104, AY + 1950, 270, "A: Underhalls' start, looking south over the steps into the entry hall");
+		View(mo, 0, AX + 1104, AY + 1950, 270, "A: Underhalls' room 7 (id's start there), looking south over the steps into the entry hall");
 		View(mo, 1, AX + 720, AY + 1700, 90, "A: the entry hall's north side: frame 101, empty (GREEN leans to its right, out of the picture)");
 		View(mo, 2, 2016, 1448, 90, "A: the red door, Ajar's, in the entry hall's north-east wall");
 		if (tic == 20 + 70 * 3 - 5) HangIn(green, FA, mo);

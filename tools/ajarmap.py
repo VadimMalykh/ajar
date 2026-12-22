@@ -1504,6 +1504,8 @@ def excerpt(m, src, at, dx, dy, *, things=True, small=100000, without=(), nailed
     and old bones (BONES_T: MAP22's key-keepers, dead forty years) unless
     `bones` is True: MAP10's copies, forty years on, have them; MAP22's and
     MAP25's do not (there the keepers are alive, or the game lays them).
+    Old bones come along also where they lie on what comes as scenery (MAP02's
+    baron on its gallery).
     What comes along as scenery (Vadim, 2026-11-17: the pieces are to look
     as they do in their levels): whatever is seen from there and stands
     higher than anybody climbs (a balcony, a gallery, a stage, a bridge),
@@ -1691,7 +1693,8 @@ def excerpt(m, src, at, dx, dy, *, things=True, small=100000, without=(), nailed
             if t["type"] == BONES_T and not bones:
                 continue
             if any(inside(t["x"], t["y"], polys[i]) for i in ground) or (
-                    t["type"] in SCENERY_T and any(inside(t["x"], t["y"], polys[i]) for i in keep - ground)):
+                    (t["type"] in SCENERY_T or t["type"] == BONES_T) and any(inside(t["x"], t["y"], polys[i])
+                                                                         for i in keep - ground)):
                 m.things.append(dict(t, x=t["x"] + dx, y=t["y"] + dy))
     places = []
     for si in order:                               # a recess: the sector on the room's side of a portal line

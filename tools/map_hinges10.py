@@ -216,11 +216,12 @@ ajarmap.stray_place(m, 1, (-464, -816), (-464, -752), (-1, 0), 0, color=ROSE)
 # (Vadim, 2026-11-17: "bigger parts of other maps". ajarmap.excerpt lifts out of
 # a level all that can be walked without a door that is carried; where that
 # level had a frame or a far side there is a place for one of this level's.)
-import map_hinges2, map_hinges3, map_hinges5
+import map_hinges2, map_hinges3, map_hinges5, sidetrace
 HX, SX, TY = -6400, 3200, -4480                       # where the hotel, the station and the theatre are put
 # The hotel and the theatre come with their old bones (bones=True): MAP22's key-keepers, a baron in the lobby and one in
 # the orchestra pit, killed there THEN (PLAN.md, "Seen early, explained later"; MAP02's and MAP03's generators lay them)
 hotel = ajarmap.excerpt(m, map_hinges2.m, (256, 96), HX, 0, bones=True)  # MAP02's ground floor
+sidetrace.blind(m, HX, 0, 160, 144)                                  # its garden's doorway, seen on the gallery
 station = ajarmap.excerpt(m, map_hinges5.m, (256, 64), SX, 0)        # MAP05: concourse, platforms, tracks
 theatre = ajarmap.excerpt(m, map_hinges3.m, (-200, 1352), 0, TY,     # MAP03: foyer, house, the rooms behind
                           without=[(224, 912 + TY, 672, 1008 + TY), (224, 896 + TY, 288, 912 + TY)],   # (the stage door, its pit and the pit's line are this level's)

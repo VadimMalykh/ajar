@@ -782,7 +782,7 @@ for c in t.copies:
 ft, fs = len(m.things), len(m.sectors)
 # (nothing is nailed up THEN: a door that an excerpt leaves behind is its own face, shut; the hotel's front doors
 # are whole, with the day in their glass)
-hotel = [to_now(t.then, p) for p in ajarmap.excerpt(m, map_hinges2.m, (256, 96), HX + t.then.dx, t.then.dy,
+hotel = [to_now(t.then, p) for p in ajarmap.excerpt(m, map_hinges2.THEN, (256, 96), HX + t.then.dx, t.then.dy,
                                                     nailed=False)]
 station = [to_now(t.then, p) for p in ajarmap.excerpt(m, map_hinges5.m, (256, 64), SX + t.then.dx, t.then.dy,
                                                       nailed=False)]
@@ -1038,6 +1038,9 @@ AVOID += [(192, 424), (192, 560), (288, 568)]                               # th
 AVOID += [(-288, -616), (-224, -616)]                                       # the kiosk's window, its shutter's handle
 AVOID += [(p[0] - o[0] * 24, p[1] - o[1] * 24) for _, a, b, o, _, (h1, h2), *_ in POSTS
           for p in (((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), ((h1[0] + h2[0]) / 2, (h1[1] + h2[1]) / 2))]   # the posts
+# what no one of an area's company comes out in or over: (x1, y1, x2, y2, margin), NOW's coordinates. The lobby: frame A
+# lying in its floor (tools/side22.py, the lobby on its side; MAP02's x 352..416, y 266.4..420)
+KEEP_OUT = {"lobby": [(HX + 352, 266.4, HX + 416, 420, 32)]}
 TAKEN = []
 R = {CACO: 31, MANCUBUS: 48, ARACH: 64, BARON: 24, KNIGHT: 24, DEMON: 30, SPECTRE: 30, REVENANT: 20}
 TALL = {CACO: 56, MANCUBUS: 64, ARACH: 64, BARON: 64, KNIGHT: 64}
@@ -1075,6 +1078,9 @@ def spot(name, r=20, tall=56):
         x = round((x1 + r + halton(k, 2) * (x2 - x1 - 2 * r)) / 8) * 8
         y = round((y1 + r + halton(k, 3) * (y2 - y1 - 2 * r)) / 8) * 8
         if not (x1 + r <= x <= x2 - r and y1 + r <= y <= y2 - r):
+            continue
+        if any(x + r + mg > ex1 and x - r - mg < ex2 and y + r + mg > ey1 and y - r - mg < ey2
+               for ex1, ey1, ex2, ey2, mg in KEEP_OUT.get(name, ())):
             continue
         if any(max(abs(x - tx), abs(y - ty)) < r + tr + 8 for tx, ty, tr, tw in TAKEN if tw == when):
             continue
@@ -1156,8 +1162,11 @@ ambush("then", "sqWT", TURN, KNIGHT, 2, angle=0, after=30)
 ambush("then", "sqST", TURN, CHAINGUNNER, 3, angle=90, after=30)
 ambush("then", "laneT", TURN, REVENANT, 2, angle=270, after=30)
 ambush("then", "sqST", TURN, CACO, 2, angle=90, after=30)
-# --- the hotel then: key 1's baron in the lobby; MAP02's kind in the halls
-bearer("then", HX + 360, 300, BARON, 1, angle=270)
+# --- the hotel then: key 1's baron on the gallery over the lobby, facing south over the rail (the lobby on its side:
+# the gallery is reached only through its frames; key 1 drops where he dies, map22.zs AjarKeyBearer); MAP02's kind in
+# the halls. (336, 512), not over A's middle (384): MAP30's chaingunner stands at (400, 512) on its gallery, and his
+# old bones lie where he comes out (map_hinges2.py)
+bearer("then", HX + 336, 512, BARON, 1, angle=270)
 ambush("then", "lobby", TURN, IMP, 4, angle=270, near=NEAR)
 ambush("then", "lobby", TURN, SERGEANT, 2, angle=270, near=NEAR)
 ambush("then", "hall", TURN, ZOMBIE, 3, angle=0, near=NEAR)
@@ -1363,6 +1372,12 @@ dress28.rest_controls(m, STAND22_CONTROLS, STAND22_TAGS, DAY, D)
 # made before it moves (its sectors, things and numbers).
 import side22                                                           # noqa: E402
 SIDE106 = side22.build(m, HX + t.then.dx, t.then.dy)
+# The hotel's lobby THEN on its side (tools/side22.py lobby, tools/onside_lobby.py; PLAN.md, "MAP22: the lobby on its side,
+# as built"): frame A lying in the lobby's floor, frame B standing in the gallery's back wall, T, the pits and copy B;
+# after room 106, so that nothing of it moves
+import onside_lobby                                                     # noqa: E402
+assert KEEP_OUT["lobby"] == [(HX + onside_lobby.A[0], onside_lobby.A[1], HX + onside_lobby.A[2], onside_lobby.A[3], side22.A_MARGIN)]
+SIDE_LOBBY = side22.lobby(m, HX + t.then.dx, t.then.dy)
 
 if __name__ == "__main__":
     import sys

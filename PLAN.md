@@ -498,6 +498,17 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP22 "Day Return"
 
+- **The lobby on its side** (agreed with Vadim 2026-12-21, "yes, go with A"): **built 2026-12-21, merged 2026-12-22
+  (task `side-lobby-22`), not played by him** ("MAP22: the lobby on its side, as built",
+  at the end). Owed: his play of it (the baron on the gallery after the turn, key 1 fetched through A, the ledge,
+  T's floor and B; his bones on the gallery in MAP02, MAP10 and MAP30); then the start NOW (below) fitted round it.
+  Left as built: B's box reaches the rail (the design had the baron passing south of it). ~~The doorway's far end in
+  the copies shows the frame's face, not the square~~ (mended 2026-12-22: the square turned beyond it, ground and
+  sky; "The doorway in T and the copies"). Open, small: with `am_showkeys_always` on the key's pair in T shows on the
+  automap; looking up T's doorway the sky is plain blue, not U's clouds. Should frames
+  A and B leave a trace in the hotel forty years on (MAP02, MAP10, MAP30)? His answer 2026-12-22: "Yes, let's leave
+  some trace of side frames there, but not functional": **built 2026-12-22 (task `side-trace`), not played by him**
+  ("MAP02, MAP10, MAP30: the side frames' trace", at the end). **A**.
 - **The start: NOW, in the depot's ruin, the door hung in the fitters' trial frame** (decided with Vadim
   2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end; `STORY.md`,
   point 8 and "Two of him on the 14th"). The level starts THEN on the square and nothing says how he came forty
@@ -692,6 +703,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   id hangs it before Entryway's exit door) AFTER in front of the night room, nothing NOW or THEN; a place marked,
   not a ready-made way out (BLUE in the brass frame still makes it); (2) and (3) above, the sky and the list of
   doors. He answered the order alone; (2) and (3) were neither taken nor refused.
+  **Superseded 2026-12-22**: MAP25 now leads to MAP27, and MAP26 comes after it ("The play order: MAP25, MAP27, MAP26, MAP28", at the end).
 - **The night room NOW behind the yellow door: a brass frame that does nothing** (told to Vadim 2026-12-05, his to
   say). Since the neck is open NOW the room is walked into; with DN shut THEN it is not taken by Doom's stone and
   shows Ajar's room with the blue-inlaid brass frame, dead NOW (with DN open THEN Doom's stone covers it, as built
@@ -737,6 +749,10 @@ frame takes any door" (below: the other maps' frames stay owed there). Struck 20
 shot through a door reaches them": the geometry allows one cluster, three barrels among the pit's imps before the
 first doorway's end 151, on every skill; every other opening and the hub's gates were measured and take none (the
 table in "MAP26: barrels where a shot through a door reaches them (built 2026-12-10)", at the end).
+- **The new start, Entryway's first hall with the lying frame: built 2026-12-22, not played by him** ("MAP26: the start
+  in Entryway's hall, the lying frame", at the end). For his play: the hole seen from the start (it is there, but dark,
+  half behind the east pillar), the green armour in the niche and in the turned hall's tray, the rim of the green
+  corridor's shaft in the turned hall that holds him back, the passage down into Underhalls.
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
   waits for their play (the whole Circle of Death's, with id's monsters and the third version's tenants, and The
@@ -816,6 +832,9 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
+- **Since the swap it follows MAP27** (2026-12-22, "The play order: MAP25, MAP27, MAP26, MAP28", at the end):
+  `PLAN.md`'s "No wide door before MAP27" and any start words that assume MAP25 just behind him are to be looked at;
+  MAP34 returns here.
 
 ### MAP27 "Vacant Possession"
 
@@ -827,7 +846,42 @@ secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": a
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
 - **How Doom comes to Earth AFTER, told** (Vadim, 2026-12-20: "in map27 we have special door to the doom own
   world. So obviously this is how monsters get to the earth AFTER, right? But this part of story is not clear by
-  now."). **Decided with Vadim on 2026-12-21**: `STORY.md`, "The gate", and "MAP27: the gate is how Doom comes
+  now."). **WHERE IT STANDS (2026-12-22, afternoon; read this first).** Vadim played the rough loop and it did not read
+  ("it doesn't quite read as that gate was the source for doom world frankly"). His own shape, "Doom's part follows
+  its door", is agreed and proved in the model (OUTANY, ok=1, the way out 8 door moves). He played its first rough
+  version on the eve and it was not yet his idea ("Study room should be with monsters already in THE EVE (but
+  without Doom decoration yet)... And this door should be closed (kind of fire-door that we had in map25)... So they
+  left that all room to let doom world to occupy to study it more closely"; the finds "in those 4 pods"; room 70's
+  four columns "exactly same way"; the burst "looks like there was a wall there, but it wasn't, it was a door").
+  **The second rough version is built in task `map27-gate` (commits e28c7b0a to 373e263f, 2026-12-22), not merged:
+  it waits for Vadim's play**: `cd /data/src/doom/doomer/.wt/ajar/map27-gate && MAP=MAP27 ./run.sh`. As built: on
+  the eve Doom's part (the museum's way: hall 58 with room 70 and the study) is shut by the Institute's fire door in
+  id's door 166 (he opens it, it shuts itself, no monster opens or passes it) and holds six of Doom's (three imps,
+  two demons, a cacodemon) in the Institute's look, with no Doom decoration on the eve; the finds and two
+  photographs of the site are in the four pods of the round hall 96 (the cloakroom), outside it; room 70 is main's
+  again at both times; the frame S with the left leaf is in the end wall of hall 58's south arm (line 447), in
+  sight only from the hall's crossing; the first leaf hung on the eve in any frame outside S bursts the fire door
+  for good at both times, as a broken door (the frame straight, the steel leaf torn), and the eve's six walk out;
+  he still starts AFTER inside Doom's part with id's shotgun, and AFTER is as in the first rough version (the still
+  house, then Doom's everywhere, the blue card in id's closet). Checked on the worktree's package: the model OUTANY
+  ok=1; mode 1 66 of 66 (ends in MAP28: it must end in MAP26 once main's new play order, task `swap-26-27`, is
+  merged into the branch), mode 2 61 of 61, also through a save and load after the break, mode 29 3 of 3,
+  portalcheck as main, room 70 equal to main's, MAP11 and PARTS main's bytes. The branch does not hold main's
+  side-lobby-22 yet (both changed `then.zs`). The rules, his words and what is built: that branch's `PLAN.md`,
+  "MAP27: Doom's part follows its door" and the two sections after it (none is in main's). **Next step:** his play.
+  **After his yes** (the full version, the same task): the secret way's modes and the study's (3, 5 to 7, 10, 11,
+  14, 17, 19 to 23) to the new layout; the secret's clue lines; BLUE's rack; the company through the leaf instead
+  of teleport fog; the wreck of the fire door lit AFTER and its pieces solid; ten years' traces and furniture in
+  the still house; how hard the start and the eve's six are (the tests' player does not fight); `STORY.md`, "The
+  gate", points 6 to 9 (they still tell the loop); MAP23's keepers' room follows the finds; main merged in; then
+  the last round and the merge. **After his no:** what did not read, from him, before anything else is built.
+  **Waits for his word:** whether S in sight only from the crossing is right; the second photograph a (as built:
+  Entryway's start room from afar), b (closer, two zombiemen on its steps; Claude would take b) or c; whether the
+  first leaf must be the one that moves (as built any leaf outside S lets Doom out); whether id's shotgun by the
+  start is right; whether the eve's six stay their own set (killing them changes nothing AFTER); the HUD that shows
+  no keys (a task of its own, offered, not started). Not to be seen in play: "the left leaf taken down, so no Doom
+  AFTER at all" (the ten-year door lets no wide door through).
+  What follows here is the history of the loop version. **Decided with Vadim on 2026-12-21**: `STORY.md`, "The gate", and "MAP27: the gate is how Doom comes
   to Earth AFTER", at the end. **Changed the same evening to a loop of his own hand** (his pick: "Yes, I like
   it, let's go with A"), and the hold ("don't start building yet") lifted ("Start the plan"): "MAP27: the gate
   as a loop of his own hand", at the end. **The rough version is built in the worktree of task `map27-gate`
@@ -864,6 +918,10 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   The built puzzle of the leaves (the mastermind in the hall, the burst wall, the secret way to MAP34) is
   gone through again with it. The rough version first; the model, the full checks and the look after his yes.
   **A**: the story's first cause, and the player cannot read it.
+- **Since the swap it follows MAP25** (2026-12-22, "The play order: MAP25, MAP27, MAP26, MAP28", at the end): he meets the
+  128-wide door here first (it was MAP26's): its first meeting must be simple; and he arrives with what MAP25 left
+  him, not MAP26's stock: supplies for play. **Task map27-gate**: after main is merged into it, its mode 1 must end
+  in MAP26.
 - **The keepers' things on the eve** (agreed with Vadim, 2026-12-21, with MAP23's specimen room: "Owed", MAP23,
   and "MAP23 and MAP27: the keepers are the part that stays", at the end; nothing built): the study's first
   plinths hold the same animal things as MAP23's specimen room; the empty cellar (the cyberdemon's cave AFTER)
@@ -1989,14 +2047,18 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   with A")**: the turned lobby is the way up to the gallery, the baron with key 1 on the gallery after the turn; the
   design, the lab and what MAP22 gets after it: "The lobby on its side: the design agreed, and the lab", at the end.
   **The lab built 2026-12-21 (map SIDE3, `MAP=SIDE3 ./run.sh`), not played by him.** Room 106 stays as the
-  introduction. **Next: the lobby on its side in MAP22 itself** (not begun; "What MAP22 gets", in that section:
-  the baron on the gallery, key 1 dropped there, his bones up in MAP02, MAP10 and MAP30, `puzzle22.py`, MODE 1's
-  walk), to be fitted to "The forty-year door's day" (another session's, 2026-12-21: MAP22 to start NOW in the
-  depot's ruin).
+  introduction. **The lobby on its side in MAP22 itself built 2026-12-21** (worktree `side-lobby-22`, not merged
+  when this was written, **not played by him**; "MAP22: the lobby on its side, as built", at the end: the baron on
+  the gallery, key 1 dropped there, his bones up in MAP02, MAP10 and MAP30, `puzzle22.py`, MODE 1's walk, MODE 20
+  and 21), to be fitted to "The forty-year door's day" (another session's, 2026-12-21: MAP22 to start NOW in the
+  depot's ruin). Owed: his play of it.
   **The lying frame for Doom's rooms, built in the lab 2026-12-21** ("The side lab: the lying frame in Entryway's
   hall", at the end; SIDEE, `tools/onside_slope.py`): **waits for his play** (`MAP=SIDEE ./run.sh`). Then Entryway's
   first hall as MAP26's start: the frame there in the **east** pocket (the session's, after the lab: from id's start
-  the west pocket's hole is hidden behind the west pillar, the east one is seen).
+  the west pocket's hole is hidden behind the west pillar, the east one is seen). **MAP26's start built 2026-12-22, on
+  his "Go with map26"; not played by him** ("MAP26: the start in Entryway's hall, the lying frame", at the end). Open,
+  not mended there: MAP25 shows the same hall NOW and AFTER (`classic.entryway_open`) with id's things in it and with
+  no hole and no niche.
 - **B: you are the far side: DROPPED 2026-12-21 on his word** ("I guess let's remove that idea completely"; "You are the far side: dropped", at the end; nothing of it is owed) (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Built 2026-12-20** ("You are the far side: MAP19's prologue, as built", at the end), on his "let's build as you
   picked and I'll see"; played by him 2026-12-21 and found weak as built (MAP19, below); taken out of MAP19 the same
@@ -22181,8 +22243,10 @@ times are joined, and what is now comes through. From that moment:
 - **key 1 is carried by what comes to the hotel** (its biggest: a baron in
   the lobby) **and key 2 by what comes to the theatre** (down by the stage,
   where MAP10 has key 1). A bearer shows its key over its head; killed, the
-  key is the player's at once ("It carried key 1."). Before the turn there
-  are no keys anywhere;
+  key is the player's at once ("It carried key 1."). (Since 2026-12-21 key 1's
+  baron stands on the gallery and key 1 drops where he dies, to be fetched
+  through the lobby's frames: "MAP22: the lobby on its side, as built".) Before
+  the turn there are no keys anywhere;
 - the music then changes from the quiet piece to the fight's.
 Taking the clocked door down again shuts the line and undoes nothing: then
 is no longer quiet, which is what the levels after this one are given.
@@ -22356,7 +22420,8 @@ stop in two waves, 3 and 30 seconds on. Taking the clocked door down undoes
 nothing.
 
 **Keys.** None before the turn. Key 1: the hotel lobby's baron (at
-HX + 360, 300); key 2: a baron in the theatre's orchestra pit (1104,
+HX + 360, 300; since 2026-12-21 on the gallery at HX + 336, 512, the key dropped where he dies: "MAP22: the lobby
+on its side, as built"); key 2: a baron in the theatre's orchestra pit (1104,
 -3960), where MAP10 has key 1. Both there on every difficulty. A bearer
 shows its key over its head (`AjarKeyBearer`); when it dies, or is gone,
 the key is in the player's inventory at once: "It carried key N."
@@ -27262,7 +27327,8 @@ answered by something the player does and not by a text, and no change to the ea
    changes in any early map. It answers question 14 there (bare, or the machine: neither). How the brass frame's
    mouth is shown dark, and whether the room is a level's own night room or one of no level, is MAP30's design.
 2. **The bones of MAP22's three key-keepers.** The answer is built: `tools/map_dayreturn.py` places key 1's baron in
-   the hotel's lobby THEN (`bearer("then", HX + 360, 300, BARON, 1)`), key 2's baron in the theatre's orchestra pit
+   the hotel's lobby THEN (`bearer("then", HX + 360, 300, BARON, 1)`; since 2026-12-21 on its gallery, (HX + 336,
+   512), and the bones with him: "MAP22: the lobby on its side, as built"), key 2's baron in the theatre's orchestra pit
    (`bearer("then", 1104, 520 + TY, BARON, 2)`) and key 4's mancubus in the museum's great hall (`MANCUBUS_AT =
    (-736, -280)`); keys 1 and 2 open the places where 3 and 4 are and 3 and 4 the way out, so whoever finishes MAP22
    has killed all three there, forty years ago. Seen: their old remains in MAP02's lobby, MAP03's orchestra pit and
@@ -39310,7 +39376,8 @@ door, key or monster moves; each map has one thing more (MAP10 three).
   solid, not shot, not counted. `args[0]`: 1 a baron, 2 a mancubus (a table, for more). With `ajar_autotest` it
   prints `AJARTEST info old bones of a <class> at (x,y)`.
 - **Where.** MAP02's lobby: a baron at (360, 300), the spot where MAP22's key 1 baron stands (MAP10's hotel is
-  MAP02 moved by HX). MAP03's orchestra pit: a baron at (1104, 600), 80 along the pit from MAP22's (1104, 520),
+  MAP02 moved by HX). (Since 2026-12-21 on the gallery at (336, 512), in MAP02, MAP10 and MAP30: "MAP22: the lobby on
+  its side, as built".) MAP03's orchestra pit: a baron at (1104, 600), 80 along the pit from MAP22's (1104, 520),
   because in MAP10 key 1 lies exactly there. MAP06's great hall: a mancubus at (176, 720), open floor between the
   way through and the west bench (MAP06's hall is not the room MAP10 and MAP22 have, so the place is Claude's
   choice). MAP10: the hotel's and the theatre's come with the excerpts, the museum's lies at MAP22's own spot
@@ -69771,6 +69838,336 @@ reads busy; the middle leaf holds the mirror's seam, two pipe joints face to fac
 the old age differs least of the four from the new one (darker, the runs and the stained foot, not much more); a leaf
 leaning alone reads as a Doom wall panel more than as a door; the hazard stripes at the foot (meeting in a chevron at
 the middle) are what says "door" most.
+
+## MAP22: the lobby on its side, as built (task side-lobby-22, 2026-12-21; a worker on Opus for Claude on Fable)
+
+What "The lobby on its side: the design agreed, and the lab" said MAP22 gets after the lab (its "What MAP22 gets",
+(1) to (6)), built in the worktree `.wt/ajar/side-lobby-22`. **Not played by Vadim.**
+
+- **The copies** (`tools/side22.py` `lobby()`, called at the end of `tools/map_dayreturn.py` as `SIDE_LOBBY`, after
+  room 106 so that nothing of 106 moves). `onside_lobby.build` on MAP22's own lobby THEN (the hotel THEN is MAP02
+  moved by (-6400, 12288)): frame A lying in the lobby's floor (MAP02's x 352..416, y 266.4..420), frame B standing
+  in the gallery's back wall (x 96..160, z 112..240, where MAP02's old doorway to the terrace was), T at x + 3200 with
+  U's floor its wall at y 16500, pit A moved (3200, 4750), pit B (2300, 0), copy B behind the back wall; the 3D
+  floors' control sectors in rows from (9600, 8000), the floor portals' anchors at (9600, 10400), the sector tags from
+  7000 (MAP22 had none at 7000 or over; 106 uses 6000..6990), the picture names `AJSM` (`AJSL` is a sprite). All of it
+  THEN (5944 < y < 18232, asserted) and apart from every sector made before (asserted, the chunks' own sectors too).
+  The doorway's line portal onto the square (line id 251, special 156) is taken off the copies' source; beyond the
+  far end T, pit B and copy B go on into the square turned ("The doorway in T and the copies", below).
+- **The frames are there from the start.** Before the turn nothing is on the gallery.
+- **Monsters** (`side22.lobby`): blockmonsters on every piece of A's rim, along the whole rail and its gap (walkers and
+  fliers alike), and on the west and east sides of a box before B's mouth, `B_BOX` (x 64..192, **y 448..576: from
+  the back wall to the rail**; its south side is the rail's): no monster stands where he comes out of B, none goes
+  into B's recess. **Not as the design had it** (the box to y 504, the baron passing south of it): out of B he keeps
+  his speed and slides on to the rail, landing at y 464.4 whatever way he went in (all of MODE 20's B cases); a baron
+  south of the short box had him land on the baron's head (z 176, "landed" never). So the box reaches the rail, and
+  the gallery's x 0..64 west of it is no monster's; the baron roams x 192..512. The player is blocked by none of
+  these lines. The lobby's company (`map_dayreturn.py` `spot`, `KEEP_OUT`) is not placed within 32 of A's hole.
+- **Key 1's baron** (`map_dayreturn.py` `bearer`) comes out at the turn on the gallery at MAP02's (336, 512), facing
+  south over the rail. **Not (384, 512) as the brief had it**: MAP30's lift excerpt has a chaingunner standing at
+  (400, 512) on its gallery (`places30.py`, "the balcony"), 16 from it; (336, 512) is the nearest place with room for
+  the bones beside him. The bones and the baron are at the same place.
+- **Key 1 drops** (`map22.zs`, `AjarKeyBearer`): key 1 alone (`Drops`), no longer given at his death. The key is made
+  where he last stood alive (`lastAlive`), still, no toss: so it lies where a living baron stood, on the gallery
+  (never over the rail's line, never in B's box: he cannot stand there). The line said is the old one and "The key
+  lies up on the gallery." An ordinary pick-up of AjarKey1. Its pair in T (`AjarSideLobbyHandler`, as SIDE3's pairs):
+  taken from T's floor when it lies low enough (the key near the back wall), out of reach when it lies by the rail.
+  The key over his head has a twin in T while he is in U (`AjarSideLobbyHandler.carried`, filled by
+  `AjarKeyBearer.Bear`: the bearer has no block to be found by).
+- **The gallery is reached only through B and left only by the gap**: its edges are the rail (blocking, 112 over the
+  lobby's floor and 72 over the desk's top), the gap (a drop of 112), the back wall with B's recess (to copy B) and
+  the side walls (void behind); MAP22 is `nojump`. Nothing on the lobby's floor stands higher than the desk (40) or
+  the sofa (40). The key on the gallery lies at 112; from the desk he reaches 96.
+- **His bones** (`map_hinges2.py`): on the gallery at (336, 512) in MAP02; MAP10 and MAP30 bring them with their
+  copies of the lobby (`ajarmap.excerpt`: old bones now come along also where they lie on what comes as scenery,
+  the gallery). MAP10 (-6064, 512), MAP30 (-2800, -8768).
+- **The model** (`tools/puzzle22.py`): hotelK gone; galleryT reached from hotelT one way and left to hotelT by the
+  gap; key 1 in galleryK, which "t" opens. Solvable in 10 door actions, 1,326,271 states (1,269,329 before), 0 stuck,
+  nothing can be lost.
+- **Tests.** MAP22 MODE 1 (`DayReturnTest`): after the turn the baron is killed on the gallery from the lobby's floor;
+  the key is fetched by real movement: into A, at rest on the ledge, off it to T's floor, into B, out on the gallery,
+  the key taken there, down the gap, on. MODE 20 (`OnSideLobbyTest`, `tools/smoke_MAP22_20.cfg`, quits on
+  `ajar_done`): SIDE3 MODE 1's checks at MAP22's places (the door carried left out: MODE 1 carries BLUE through both
+  frames) and MAP22's own: the turn's company (the other places' ambushers taken away), the baron on the gallery and
+  his key's twin, 30 s pressed by the player below (godmode, seen) with the lobby's company and a Cacodemon (a
+  flier): he never leaves the gallery, nothing comes onto it, none stands in or over A's hole; key 1 at rest on the
+  gallery where he died (the turn's baron after the 30 s; then barons killed at the rail, over the desk's east end, at the
+  gap's mouth, at the back wall twice, beside B's box), not taken from the lobby's floor
+  (running along under the face both ways, into the face under and beside it, on the desk), its pair (in reach or
+  not), taken on the gallery; out of B with a baron by B's box (east of it, at the rail and by the back wall); no dead end (from the
+  ledge, T's floor and the gallery back to the lobby's floor). MODE 21 (`tools/smoke_MAP22_21.cfg`): SIDE3 MODE 2's
+  29 views at MAP22's places, then MAP22's own (29..38). The test handler runs before `AjarSide` in MAP22's
+  EventHandlers, as in SIDE3 (after it the frames' moves are seen a tic late and the test's keys move him in a span).
+  `side22test.zs` takes room 106's AjarSideTurn by its shelf (three in the map now).
+- **Engine facts met**: ZScript names are case-blind: a field `overA` beside a method `OverA`, a local array `ledge`
+  beside the constant `LEDGE`, are redefinitions.
+- **Checks** (the full round on d858eeea (main ea3bcf6c in it), the build with the cache: a change of ZScript alone, 40 s; smoke with
+  `TIMEOUT=1800 EXTRA="+vid_preferbackend 2"`): MAP22 MODE 20 562 checks, 0 failed; MODE 21 the pictures (39);
+  MODE 1 114/0; MODE 2 14/0, 8 34/0, 9 34/0, 11 24/0, 12 1/0, 14 19/0, 15 6/0, 16 7/0, 17 dressDone, 18 347/0,
+  19 3/0, 40 10/0, the view modes 3, 4, 5, 6, 7, 10, 13 to their end with no check failed; MAP02 1..3, MAP10 1..3 to
+  their end (MAP02 MODE 1 out by the exit into MAP03); MAP30 1 34/0, 2 39/0, 3 24/0, 4 2/0, 5 64/0, 6 2/0, 7, 18,
+  23 33/0, 24, 25, 26 4/0, 27 8/0, 28 8/0, 29, 30 1/0 (the modes whose walk or views go into the hotel); SIDE3 1
+  518/0, 2; SIDE2 1 67/0, 2, 3 254/0, 4; SIDE 1 67/0, 2, 3 25/0, 4, 5 11/0, 6 8/0; SIDEE 1 51/0, 2, 3 235/0, 4.
+  mapcheck against main's code: map_hinges2, map_hinges10, map_asyouwere the same problems; map_dayreturn 3 more,
+  all "VOID thing" for the lobby's two AjarSideTurn things and its numbers thing in T (T is made of chunks mapcheck
+  does not see; room 106's AjarSideTurn is listed so on main). portalcheck MAP22: the lobby's doorway (portal 251)
+  clean. The model: 1,326,271 states (above); MAP22's proof in the build 87 s. Main merged again (453c7492, main
+  da5f02de: MAP27's gate's look, notes), built (the cache: maps and pictures made again, 32 minutes at load 35):
+  tools/pkgdiff.py against main's package: 9202 identical; differ only mapinfo.txt, MAP02, MAP10, MAP22, MAP30 and
+  map22.zs, onsidelobby.zs, onsidelobbytest.zs, side22test.zs; 681 AJSM pictures new; the classic package 395 of
+  395 identical. (MAP27's change touches none of the checks above: not run again.)
+- **What does not work / open**: ~~in T and the copies the doorway's far end shows the frame's face, not the square
+  (the line portal taken off the copies' source)~~ (mended: "The doorway in T and the copies", below). With
+  `am_showkeys_always` the key's pair in T is drawn on the automap where T lies (off by default; not simple: below).
+  The lobby's monsters' fireballs at a player below kill some of the lobby's own company (infighting, as Doom has
+  it). The fixed things' twins are cards (as in the lab).
+- **Pictures** (task scratch, `look/`): the lobby from the doorway before and after the turn (the baron on the
+  gallery, his key over him), the lobby's floor after his death at the rail and at the back wall, the ledge in T,
+  T's floor with the key's pair, the gallery out of B, MAP02's, MAP10's and MAP30's gallery with the bones.
+
+**The doorway in T and the copies** (2026-12-22, task side-lobby-22, a worker on Opus for Claude on Fable). In U the
+lobby's doorway onto the square is a line portal (251 onto the square's 151); in T and the copies its far end was the
+portal line's face, so the room and its turned copy differed. **Where the far end is seen** (MODE 22's pictures before
+the mend): in T from every place he stands (the ledge at the rail's gap straight up, the ledge by A, T's floor at B
+and at its far end, under the ledge's edge); in copy B from the gallery through B (small, behind the copy's rail) and
+from the lobby's floor by the doorway (a few pixels); in pit B only from T's floor at B's west rim looking steeply down
+through B (from the ledge the key board's twin and the flat rail hide it); **never in pit A** (through A the eye's
+slope is at least 0.42, the hole being 64 deep over 154; the doorway lies 266 beyond A's far end, its top 96 under the
+portal's plane: every ray passes under it), so pit A is left as it was. **What is built** (`tools/side22.py`
+`doorway`, `outside_src`; `onside.py` and `onside_lobby.py` unchanged): the square beyond the doorway as the lobby
+sees it, in U's measure: the square's arch 16 deep (its 1677: floor AJARCHF, light 176) between the facade 144 high
+(light 170), the arch's jambs AJARCH laid from the sky's 512 down (dontpegbottom, as the square's 5186, 5187), the
+paving AJJ1PV before the hotel (its 162, light 244) and the asphalt AJJ1AS (light 224) on to 640 past the far end, x
+-64..576 (MAP02's), the flats laid from the square's origin (y panning 32: the portal moves the view by 32); over it
+the sky at 512. No houses, no bus. Nothing of the square stands within 128 of the doorway outside but the arch (the
+nearest thing, the lamp 2028, is 218 off). That source is turned by `onside.turned` with each copy's own turn (T's;
+pit B's; copy B's half turn) moved onto free ground THEN (by (4800, 0), (3600, 0), (10400, 3000); control sectors
+from (1536, 17400), tags 8400 on, the portals' anchors from (5000, 17900); all asserted apart from everything), its
+faces baked as the copies' (AJSM0681 on), off the automap as T is. **Joined**: T's far end (3 cells, a ceiling at
+493.3) by a ceiling portal (Sector_SetPortal tag 8600, type 0, plane 1); pit B's (3 cells, a floor at -557.3, pit B
+itself seen through B's floor portal) by a floor portal (tag 8601): a portal seen through a portal, drawn; copy B's
+(one line) by a line portal (Line_SetPortal, line 8602 onto 8603, type 0, no plane anchor: the heights are the same).
+**The sky, the engine's way (a)**: the source's sky faces show a mark (AJFRAME) and are never baked: a plane on the
+sky's side is F_SKY1 (in T the ceiling, U's far end; in pit B and copy B the floor), and each wall of the outside gets
+a closed sector behind it (8 deep, floor = ceiling: the lowest floor beside it under a sky ceiling, the highest
+ceiling over a sky floor; F_SKY1 both; the line with no upper and no lower texture), over which GZDoom draws the sky
+(hw_walls.cpp SkyTop and SkyBottom: "if the back sector is closed the sky must be drawn"; for a sky floor only where
+the line has no lower texture: with udmf's default lower the lab drew the wall). All of it tagged 2200 (AJ22SKY, the
+sky transfer). Planes that face away from every eye (T's floors, pit B's ceilings) and copy B's facade back are
+AJTRIM, not baked. Proved first in a lab map of Doom II's textures (task scratch `door/lab/`: a ceiling hole onto a
+sky shaft, a wall doorway upside down onto a ground ceiling over a sky floor, straight and through a line portal, a
+floor portal in a floor portal onto a sky floor), then in MAP22; the same in GLES (`+vid_preferbackend 2`) and backend
+1. Ways (b) and (c) were not needed. **What still differs**: the sky seen in T looking up the doorway (U's horizontal)
+is Doom's sky as it is drawn overhead, AJ22SKY's top, a plain light blue, not the band of clouds that the doorway
+shows in U; in copy B and pit B likewise from below and above. Doom's sky cannot be turned.
+**Not done: the key's pair on the automap.** With `am_showkeys_always` GZDoom draws every Key that has MF_SPECIAL
+wherever it lies ("Keys on the automap by time"); `+NOTONAUTOMAP` on the pair does not hide it (tried: MODE 22's
+automap picture shows the pair's mark beside him in T with the flag set). The pair must keep MF_SPECIAL to be taken
+by touch; the way would be the THEN rule's (its flag off while he is not in T), not a flag in its class. Left.
+**Tests.** `MAP=MAP22 MODE=22 TIMEOUT=600` (`onsidelobbytest.zs` Views22Door, `tools/smoke_MAP22_22.cfg`): 15
+pictures, the doorway in U (the reference), in T from five places, through A, through B into copy B and pit B (two of
+them through a field of view of 15), the automap in T beside the key's pair. **Checks** on a build of the committed code (23a042c7): MAP22 MODE 20 562 of 562, MODE 21 1 of 1 (39 pictures), MODE 1 114 of 114, MODE 18 347 of 347, MODE 22 1 of 1 (15 pictures); portalcheck MAP22 as before plus the new portal 8602 clean; mapcheck map_dayreturn 32 problems as before; tools/pkgdiff.py against the package before: 9890 identical, MAP22's wad and onsidelobbytest.zs differ, 25 AJSM pictures new (SIDE3, MAP02, MAP10, MAP30 identical), the classic package 395 of 395 identical. onside*.py not changed: SIDE3 and SIDE2 not run again.
+**Pictures** (task scratch `door/`, the same name before and after): `before-NN-*.png`, `after-NN-*.png`.
+
+**The last round and the merge (2026-12-22, about 01:15; the session "the lobby on its side").** The session's look
+at both workers' pictures: B over the gallery and A east of the carpet from the doorway; the baron on the gallery
+with the "1" over him; "It carried key 1. The key lies up on the gallery."; the key seen from the floor when he dies
+at the rail, not when at the back wall (the line tells it); the key's pair on the ledge's face in T; the bones on
+MAP02's gallery from the lobby's floor; T's doorway open to sky. Accepted against the brief: B's box to the rail,
+the baron and the bones at (336, 512). Main (notes only) merged, the turn taken, `wt.sh pack` at a1e7dc0 (266 s with
+the cache). On that package, `+vid_preferbackend 2`: MAP22 MODE 20 562 checks, 0 failed; MODE 1 114, 0; MODE 18 347,
+0; MODE 22 1, 0. `tools/pkgdiff.py` against main's: the classic package 395 of 395 identical; ajar.pk3 9202
+identical, 9 differ (mapinfo.txt, MAP22.wad, MAP02/MAP10/MAP30.wad by one thing each, the bones, map22.zs,
+onsidelobby.zs, onsidelobbytest.zs, side22test.zs), 706 new pictures. Merged after it. **Not played by Vadim.**
+Next, on his word only: his play of MAP22's lobby, of SIDE3, of SIDEE and of room 106's mends; the start NOW (Owed,
+MAP22) fitted round the lobby; Entryway's hall as MAP26's start.
+
+## The play order: MAP25, MAP27, MAP26, MAP28 (Vadim, 2026-12-22; by order alone)
+
+Vadim, 2026-12-22: "BTW shouldn't we swap maps 26 and 27 now?", and to the answer: "Yes, let's swap then, it makes
+more sense". The order is now MAP25 "Open Door Policy", MAP27 "Vacant Possession", MAP26 "Any Door Will Do", MAP28
+"Return to Depot". The lumps, the files and the names keep their numbers.
+
+**Why.** MAP27 is being rebuilt (task `map27-gate`, not merged) so that Doom holds one sealed room of the Institute
+AFTER and the player himself lets it out on the eve. MAP26 shows Doom's Earth at large, so it comes after the cause,
+not before it.
+
+**What was changed** (task `swap-26-27`, built by Claude on Opus):
+- `src/mapinfo.txt`, `next`: MAP25 to MAP27, MAP27 to MAP26, MAP26 to MAP28, MAP34 to MAP26 (else the secret route
+  would skip MAP26). MAP27's `secretnext` stays MAP34. Every way out of these maps ends by Exit_Normal or Exit_Secret,
+  which read these; none names a map. The classic package holds the maps alone and has no list of its own.
+- The tests: `map27test.zs` (MODES 1 and 8, `levelEndsToNext`) and `map34.zs` (MODE 4, now `levelLeftForMAP26`) expect
+  MAP26. MAP25's and MAP26's walks check no name.
+- `STORY.md`: the levels' lines, and "The gate", point 6 and the paragraph after point 11, where they said he had
+  seen MAP26 before MAP27.
+
+**What it leaves.**
+- The automap's label and the save menu show the lump's number: MAP27 comes before MAP26 there.
+- A full renumbering is not done: about 600 mentions in 83 files of `tools/` and `src/`, 1,100 lines of this file.
+  Traps: id's Monster Condo is also "MAP27" in `tools/classic.py` and `tools/map_hinge.py`, and `classic.py`'s music
+  table goes by id's numbers. It must not start before task `map27-gate` is merged.
+- No level's start says where he comes from, and nothing is taken or given between these maps; MAP34 keeps his arms
+  and gives them back in its own way out, whatever comes next. What merely becomes odd: MAP26 no longer follows
+  Entryway with Underhalls (the link of 2026-12-05, "Owed", MAP25), and the 128-wide door is met first in MAP27
+  ("Owed", MAP27).
+- The sections above this one that say "MAP27 to MAP28" or "MAP26 to MAP27" are history.
+
+**Checks** (2026-12-22, on the package packed at 20a39212, each run beside main's of 42a622e1; software GL): MAP25
+MODE 1 131 of 131, on to MAP27; MAP27 MODE 1 85 of 85, on to MAP26; MAP27 MODE 7 109 of 109, on to MAP34; MAP26 MODE
+1 89 of 89, on to MAP28; MAP34 MODE 4 every check, on to MAP26. The same checks as on main's package but for the next
+map's name (and the first lines of the next map's own test, which begins before the last map's hands over, as before).
+`tools/pkgdiff.py` against main's: ajar.pk3 9913 of 9917 entries identical, `mapinfo.txt`, `map26.zs` (a comment),
+`map27test.zs` and `map34.zs` differ; the classic package 395 of 395 identical. MAP27 MODE 8: 11 of 11, goes on to MAP26. Not played by
+Vadim.
+
+## MAP26: the start in Entryway's hall, the lying frame (task entry-start-26, 2026-12-22; a worker on Opus for Claude on Fable)
+
+His word: Entryway's first hall with the lying frame as MAP26's start, then MAP26 as it is. Built in
+`tools/entry26.py` (called last by `map_anydoor.level`); the classic package only. **Not played by Vadim.**
+Play it: `cd <worktree> && MAP=MAP26 ./run.sh`.
+
+**The hall** is piece 7, MAP01 at (640, -64), tags 70000 on: sectors 0, 2..7 and 52 (the green corridor), the rest
+walled as SIDEE's U; none of id's things but the start, (-96, 784) facing north, on the ledge (level (544, 720), z 56).
+He drops 48 into the hall; nothing leads back up. Hall: level x 256..896, y 640..1216; corridor x 512..1152, y
+1216..1600. Offsets of 64s keep id's flats where they lie.
+**The hole**: x 128..192, y 1098.4..1252 in Entryway's coordinates (level (768, 1034.4)..(832, 1188)), the mirror of
+SIDEE's, `onside_slope.lying_frame`, pictures `AJSF*` (`onside_slope.names`; SIDEE's stay `AJSE*`). T (the turned hall)
+at x + -2048, z 0 at y 1024: (-1792, 650)..(-896, 1341), 290 cells, 50 planes, 41 control sectors at (-4096.., -4600), tags
+7000 on; the pit moved by (-5120, 0); the floor portal 7900, its anchor at (-8192, -4600). All off the automap. The turn is
+an AjarSideTurn (`user_nowaya` 1); `AjarSide.OnMap` has MAP26. Out by the same frame, at the hole's south rim, facing south.
+**The niche**: over lines 23 and 24, x 32..96, z 136..200, 28 deep, SUPPORT2, light 208; a **green armour** 22 in
+(`user_shelfkind` 2: AjarSideShelfArmor, ...ArmorT), 88 over the stair's top. Taken in T it is gone from U and the other
+way. Doom's own rule for armour is kept: who wears as much already leaves it lying.
+**The way on**: line 302 opened (floor 56, ceiling 128), Ajar's own passage: north and east in the corridor's look
+(TEKGREN2, FLOOR3_3, GRNLITE1), seven steps of 8 down (treads of 32, x 1088..1280), at the foot room 7's look
+(STONE4, FLAT5_5, FLAT5_4, 72 high), round frame 101's recess to an opening in room 7's west wall, x 1456, y 1576..1640.
+About 584 along its middle, two bends, nowhere under 64 wide. `blockmonsters` on line 302 and on the opening. Lit from
+224 to 144 down the stair.
+**What follows**: Underhalls is no longer the start; music D_RUNNIN from the load, D_STALKS in room 7 by the rule that
+was there; the model: piece 7 is part of A (`PLACE_OF_PIECE`), START as before.
+
+**Differs from the brief, and why.**
+- *The passage is not straight.* Frame 101's stub reaches y 1584 at x 1280..1408, so the last stretch comes from the
+  north, round it.
+- *The shaft's rim in T.* The green corridor is part of the copies (it is seen from the hall), so its mouth is a hole
+  128 by 86 in T's floor, 320 deep, with no way out of it. Its rim is impassable (Doom's flag): he looks in and does
+  not fall. (SIDEE has the same shaft without the rim.)
+- *A third armour, a picture, in the pit.* The niche is seen through the hole before the turn; without it the armour came
+  up on the turn (views 4 and 5). AjarSideShelfArmorPit, a flat sprite, no pick-up, goes with the other two. MAP22's
+  soulsphere (kind 1) and SIDEE's stimpack have none.
+- *The green corridor is cut in two along y 1504* (`cut_corridor`), nothing to be seen: `portalcheck.py` named it behind
+  frame 101's line, where the GLES renderer can draw it into a view out of that frame.
+**The baked pictures** are finer along a steep plane (`onside_slope.fine`: 1 to 8 columns per unit), so SIDEE's changed
+too: beside the slanting wall T is now as sharp as U (views 46 and 47).
+**Engine facts.** A flat sprite (+FLATSPRITE) lies from the thing's spot by the picture's own offset: its middle is
+`offset.y - height / 2` away, along the way its angle says. In T the pick-up's `Touch` runs only while its box is not
+wholly under his feet (as MAP22's: its top 4 over the floor).
+
+**Tests** (`src/zscript/entry26test.zs`; `EXTRA="+vid_preferbackend 2"`): MODE 14 by the player's own moves, MODE 15
+pictures (49; pairs for `tools/onside_compare.py`). MODE 1 now walks from the start into room 7 before it goes on; MODE 6
+starts with D_RUNNIN and waits for D_STALKS in room 7.
+
+**Checks**, on one build of the committed code (2ce04b7a), `+vid_preferbackend 2`, checks/failed:
+- MAP26 MODE 14 285/0; 1 90/0, 2 91/0, 3 16/0, 4 2/0, 5 6/0, 6 31/0, 7 15/0, 8 57/0, 9 1/0, 10 1/0, 11 15/0, 12 5/0, 13 1/0,
+  15 1/0. In 14: 47 of Underhalls' monsters awake 30 s, none past the opening.
+- MODE 15's pairs: in 2.17, 2.53, 3.04%; back 0.004, 0.44%; the niche 0.41%; the corridor's mouth 0.31%; by the slanting
+  wall 0.01%.
+- SIDEE 1 51/0, 2 1/0, 3 235/0, 4 1/0 (in 2.15, 2.54, 3.06%, back 0.03, 0.49%; until now 2.36, 2.99, 3.15, 1.87, 1.85%);
+  SIDE2 1 67/0, 2 1/0, 3 254/0, 4 1/0; MAP22 18 347/0, 20 562/0.
+- `puzzle26.py` (unchanged) run anew: 935,973 states, all of them finish, 15 moves, the lines of main's proof. In 3 GB
+  it needs `PYPY_GC_MAJOR_COLLECT=1.25`; without it the run was killed.
+- `classic.py mapcheck MAP26`: one new line, a SLOT in T at floor 80 (the stair's body: a 3D floor the check does not
+  know; nobody stands there). `portalcheck.py`: as main's but for the sectors' and lines' numbers.
+- `pkgdiff.py` against main's package (which had `swap-26-27` in it already): the classic package differs in MAP26.wad,
+  SIDEE.wad and 30 AJSE pictures, 444 AJSF new; every other map identical. ajar.pk3: mapinfo.txt, zscript.zs,
+  map26.zs, onside.zs, entry26test.zs new; map27test.zs and map34.zs are that other task's.
+
+
+**The last round and the merge (2026-12-22, about 05:30; the session "side rooms").** The session's look at the
+worker's pictures (`start`, `best`, `turned-hall`, `passage`): from the start the armour in its niche is plain to
+see beside the corridor's mouth, the hole is dark and half behind the east pillar (left so: the armour is what
+asks the question, the hole is met on the way to the stair); the frame's steel, the tray with the armour in T's
+floor, the corridor's shaft in T, the passage from Entryway's green to Underhalls' stone and the opening into
+room 7 agree. The blue triangles in the green corridor are id's own wall picture. Accepted against the brief: the
+passage's last stretch from the north, the shaft's rim in T, the armour's picture in the pit, the corridor split at
+y 1504, Doom's own rule for the armour. Not done: SIDEE's T has the same shaft without the rim (a lab, left). Main
+merged (e71e3647: the play order MAP25, MAP27, MAP26, MAP28; PLAN.md both sections kept), the turn taken,
+`wt.sh pack` at 6ae9e88 (1225 s). `tools/pkgdiff.py`, the worker's checked package against the packed one: the
+classic package 839 of 839 identical; ajar.pk3 9914 of 9918, the four that differ mapinfo.txt, map26.zs,
+map27test.zs, map34.zs (the swap's). On the packed package, `+vid_preferbackend 2`: MAP26 MODE 1 90 checks, 0
+failed; 2 91, 0; 3 16, 0; 4 2, 0; 5 6, 0; 6 31, 0; 7 15, 0; 8 57, 0; 9, 10, 13, 15 1, 0; 11 15, 0; 12 5, 0; 14
+to its end, 390 marks, none failed. Merged after it. **Not played by Vadim.** Open, his word: whether MAP25's hall
+(NOW and AFTER) gets the hole and the niche too.
+
+## MAP02, MAP10, MAP30: the side frames' trace (task side-trace, 2026-12-22; a worker on Opus for Claude on Fable)
+
+Vadim, 2026-12-22, asked whether MAP22's two side frames (the hotel's lobby THEN, "MAP22: the lobby on its side, as
+built") leave a trace in the hotel forty years on: "Yes, let's leave some trace of side frames there, but not
+functional". Built in the worktree `.wt/ajar/side-trace`. **Not played by Vadim.** Coordinates are MAP02's; MAP10's copy
+is moved by (-6400, 0), MAP30's by (-3136, -9280).
+
+- **Frame A, the lobby's floor** (`tools/sidetrace.py` `floor`): at A's rectangle, x 352..416, y 266.4..420, the steel
+  rim 4 wide (AJTRIMF; MAP22's frame shows no steel from above, so the brief's 4) and inside it (56 by 145.6) the hole
+  poured full, `AJ2VF1`: a trowelled screed, a hairline crack, a spill, a tin's rust ring, a corner flaked, dirt along
+  the steel. Height 0, the lobby's light, no special, no thing. The picture is 128 by 320 at two pixels a unit
+  (`xscalefloor` 2) and covers the patch once: nothing repeats.
+- **Frame B, over the gallery's doorway** (`over`): the upper face of the doorway's mouth (x 96..160, y 576), z 208..336,
+  is `AJ2VW1` 64 by 128: the wall AJ2M1 down to z 240, there the frame's lintel (4 high), the jambs' last 32 (4 wide),
+  between them painted brick a shade paler than the wall on the doorway's stone head, a dark joint round it. Until now
+  that whole face was the arch's stone up to the ceiling. The doorway itself, its lines and the garden's side are as
+  they were.
+- **The copies** (`blind`, called by `map_hinges10.py` and `places30.py`): the excerpt left a bare wall there; now the
+  doorway's mouth as a recess 16 deep (z 112..208, AJARCH) with a stone back (its own light: MAP10 160, the back 144;
+  MAP30 112 and 104, its jambs 88:
+  brighter, they stood as two white lines in the dark gallery; with the back at 72 it read as a black way on), the same picture over it, no way through, monsters kept out
+  of it (blockmonsters). MAP30's aged names (`ruin30.H_NAMES`, `H_FLATS`): `AJ30QVF` (the screed, cracked further, a
+  piece sunk), `AJ30QVW` (rust, the paint off the brick, one brick out), `AJ30QA` (the arch's stone); AJTRIMF stays, as
+  AJTRIM does on the hotel's own side of the break.
+- **The pictures**: `tools/gfx_sidetrace.py`, called by `gfx_hotel.make` and `gfx_places30.make`; the hotel's look 1 only
+  (with AJAR_HOTEL=0, 2 or 3 no trace is laid).
+
+**Traps, as met.** (1) `map_hinges2.THEN` is a copy of MAP02's map taken before the trace; MAP22 (`map_dayreturn.py`) and
+SIDE3 lift that one. (2) MAP30 names MAP02's sectors by number: A lies across two cells of the lobby's floor (34, 35);
+each keeps its number and gets a notch of A's outline (`onside_lobby.carve` would have cut them into 30 cells, and the
+rail and the walls beside them with them), and the three new sectors come after all others (317, 318, 319). (3) GZDoom
+shows a square flat of 128 in `flats/` as one of 64 at twice the sharpness; so AJ2VF1 is in `textures/` and its scale is
+the sector's. Its panning holds in the copies because both are moved by multiples of 64 and 160 (asserted in `blind`).
+(4) `sidetrace.py` cannot import `onside_lobby.py` for A and B (it would be made before MAP02 is done): it has the
+numbers itself and `onside_lobby.py` asserts that they are the same.
+
+**Checks** (the build of the committed code f0e0b3d7, smoke with `+vid_preferbackend 2`):
+- `tools/pkgdiff.py` against main's package: 9914 entries identical; MAP02, MAP10 and MAP30's wads differ, the five
+  pictures are new; MAP22, SIDE3 and every other map identical; the classic package 395 of 395 identical.
+- MAP02 MODE 1 23 checks, none failed, out by the exit; 2 and 3 (views) to their end. MAP10 1 and 2 to their end, 3 16
+  checks, none failed, out by the exit. MAP30 (checks/failed) 1 34/0, 2 39/0, 3 24/0, 4 2/0, 5 64/0, 6 2/0, 23 33/0,
+  26 4/0, 27 8/0, 28 8/0, 30 1/0; 7, 18, 24, 25, 29 (views) to their end. MAP22 1 114/0, 20 562/0.
+- `mapcheck.py` map_hinges2, map_hinges10, map_asyouwere: the problems of main's code (7, 16, 12), only the sector counts
+  and one sector's number differ. MAP02's sectors 0..316 compared with THEN's: all the same but the outlines of 34, 35.
+- `excerptcheck.py` (it reports differences on main too, exit 1): new are the blind doorway's darker light, its stone
+  back where the portal was, and the doorway's frame thing, which does not come along.
+- `portalcheck.py` MAP02: as on main; portal 201 (RED's far side upstairs), which listed the lobby's sector 34, now also
+  lists the three pieces laid into it (317..319), at the same floor and ceiling: outside the opening's height, not seen.
+- Pictures, before and after with the same eye (task scratch `look/`): ten views in each map.
+
+**What does not work / open.** In MAP30 the gallery's back wall is nearly black from the lobby's floor (it was before);
+the trace over the doorway is made out there only from near the desk, and plainly from the gallery itself, where he does
+not get. The pictures' views were taken by a small add-on in the scratch, not by a mode of the game: nothing of it is
+kept.
+
+**The last round and the merge (2026-12-22, about 06:00; the session "side rooms").** The session's look at the
+worker's sheets (MAP02's and MAP30's after-pictures): the poured patch in its steel rim reads at once from the
+lobby's doorway and from beside it, in MAP30 cracked and dimmed with the hall; over MAP02's doorway to the garden
+the pale brick in the old frame's steel stands on the stone head, the doorway open as before; in MAP30 the recess
+is a shut stone back and the brick shows its red where the plaster fell. Left as it is: MAP30's gallery wall is
+nearly black from the lobby's floor, as it was, so B's trace is faint there (the worker's question; the ruin's dark
+is its look). Accepted: the stone head over the doorway, the recess closed to monsters. Main merged (f7f99738: the
+play order, MAP26's start in Entryway's hall; PLAN.md both sections kept), the turn taken, `wt.sh pack` at 483799f
+(779 s). `tools/pkgdiff.py`: the worker's checked package against the packed one differs only in main's mapinfo.txt
+and ZScript (every map and picture identical, so the worker's checks stand for the maps); main's package against
+the packed one: 9915 of 9918 identical, MAP02, MAP10 and MAP30's wads differ, 5 pictures new (AJ2VF1, AJ2VW1,
+AJ30QA, AJ30QVF, AJ30QVW), the classic package 839 of 839 identical. On the packed package, `+vid_preferbackend
+2`: MAP02 MODE 1 and 2 to their end, nothing failed; MAP10 MODE 3 to its end, nothing failed; MAP30 MODE 1 34
+checks, 0 failed; MODE 5 64, 0; MAP22 MODE 20 562, 0. Merged after it. **Not played by Vadim.**
 
 ## MAP27: the gate as a loop, the rough version (built 2026-12-21, not merged)
 

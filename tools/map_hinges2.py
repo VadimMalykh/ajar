@@ -25,6 +25,7 @@ BLUE, which leads to the cellar and key 2. Keys 2 and 3 together open
 suite 203 upstairs: GREEN, which leads to the terrace. From there: garden,
 stone doorway, balcony, VIOLET, and a drop to the lobby.
 """
+import copy
 import os
 
 import ajarmap
@@ -250,10 +251,13 @@ things(CANDELABRA, (196, 24), (316, 24))
 things(CANDLE, (68, 428))
 things(LAMP, (488, 424))
 things(TECHLAMP, (24, 552), (488, 552))                                   # the balcony
-# the old bones of a baron: MAP22's key-keeper of the hotel, killed there THEN, where it stood (MAP10's (HX + 360,
-# 300), and MAP10's hotel is this lobby moved by HX). A prop (town.zs, AjarOldBones): seen here, explained in MAP22
-# (PLAN.md, "Seen early, explained later"). MAP10's copy of the lobby brings it (excerpt(bones=True)); MAP22's does not
-things(ajarmap.BONES_T, (360, 300), args=(1,))
+# the old bones of a baron: MAP22's key-keeper of the hotel, killed there THEN, where it stood: on the gallery, where it
+# comes out at the turn (MAP22's (HX + 336, 512), and MAP22's hotel THEN is this lobby moved by HX; the lobby on its
+# side, PLAN.md "MAP22: the lobby on its side, as built"; until then (360, 300) on the lobby's floor; not at 384: MAP30's
+# chaingunner stands at (400, 512) on its gallery, places30.py). A prop (town.zs,
+# AjarOldBones): seen here, explained in MAP22 (PLAN.md, "Seen early, explained later"). MAP10's and MAP30's copies of
+# the lobby bring it (excerpt(bones=True): the gallery comes along as scenery, the bones with it); MAP22's does not
+things(ajarmap.BONES_T, (336, 512), args=(1,))
 # the ground-floor hall: two of the staff at the far end
 things(ZOMBIE, (-1000, 200), (-1150, 250))
 things(CANDLE, (-16, 176), (-16, 272))
@@ -337,6 +341,13 @@ things(POOL, (3500, 220))
 # the way out: two more between you and it
 things(SERGEANT, (5240, 48), angle=180)
 things(ZOMBIE, (5240, 208), angle=180)
+
+# What MAP22's two side frames left here (tools/sidetrace.py). THEN is this map without it: what MAP22 and its lab SIDE3
+# lift the hotel of forty years ago from (the frames themselves stand there). Last of all: no sector's number moves.
+THEN = copy.deepcopy(m)
+import sidetrace                                # noqa: E402  (it reads this module's numbers)
+sidetrace.floor(m)
+sidetrace.over(m)
 
 # The same level as a graph, for tools/solve.py. Keep in step with the above.
 PUZZLE = dict(

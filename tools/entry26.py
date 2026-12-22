@@ -1,0 +1,325 @@
+"""MAP26's start: Doom II's first hall with the lying frame in its floor, and the passage from it into Underhalls (PLAN.md,
+"MAP26: the start in Entryway's hall, the lying frame"). tools/map_anydoor.py's level() calls build() last of all; in
+build/ajar-classic.pk3 only, as the whole level: id's geometry and pictures from the player's own doom2.wad.
+
+The hall: Entryway (MAP01), piece 7, moved by E_D: the hall with its chevron stair and the start ledge (sectors 0, 2..7)
+and the green corridor (52) to its far end, line 302. Everything else of the map walled as classic.Piece.trim walls it
+(line 1 behind the start and passage 9 beside the ledge among it), and none of id's things but the start: he stands on
+the ledge (56) at id's place, facing north, and drops 48 into the hall; no way back up to the ledge.
+
+The lying frame, as SIDEE's (tools/map_sidee.py) but in the EAST pocket beside the stair, which is seen from the start:
+the hole FF in the hall's floor; T, the hall turned a quarter about x with the standing frame in its wall and the copy of
+the hall behind that frame, at x + T_DX; the pit under the hole, moved by DPIT (tools/onside_slope.py, lying_frame). T,
+the pit, their control sectors and the floor portal's anchors lie on empty map far west and south of everything, off the
+automap.
+The green corridor is open in the copies too (line 302 is not seen from the hall, nor from its copies: there it is the
+wall). Line 21, the hall's mouth of it, lies in T's floor, 128 by 86: a shaft 320 deep, with no way back out of it. So
+its rim in T is impassable (Doom's own flag, as at a ledge nobody is to step off): he looks down it and does not fall.
+
+The niche, NICHE, 64 by 64 high in the north wall over the stair's east flank (lines 23 and 24), 28 deep (MAP22's room
+106: its tray in T is then under his step), a green armour in it, 88 over the stair's top. Its twin lies in T in the
+niche's tray, beside his way from the frame (src/zscript/onside.zs, PlaceShelf kind 2).
+
+The passage: from line 302 (its floor 56, its ceiling 128) north, east down seven steps of 8, and south round frame
+101's recess into Underhalls' room 7 by an opening 64 wide in its west wall (line 6). The green corridor's own look to
+the foot of the stair, room 7's from there. No monster crosses line 302 nor the opening (blockmonsters): the copies of
+the hall show none.
+"""
+import classic
+import onside_slope
+from classic import Piece
+from udmf import Map
+
+E_N = 7                             # the piece's number: its tags 70000 on
+E_D = (640, -64)                    # Entryway's coordinates to the level's
+KEEP = (0, 2, 3, 4, 5, 6, 7, 52)
+HALL, FLOOR = 0, 8                  # the hall's floor sector: the lying frame lies in it
+START = 0                           # id's thing 0, (-96, 784) facing north
+# (Entryway's own coordinates)
+FF = (128, 1098.4, 192, 1252)       # the hole: the mirror of SIDEE's in the west pocket
+Y0 = 1280                           # the hall's north wall: T's floor
+U_BOX = (-384, 704, 256, 1280)
+NICHE = (32, 1280, 96, 1308)        # over lines 23 (x 32..64) and 24 (x 64..96)
+NICHE_Z = (136, 200)
+NICHE_LINES = (23, 24)
+SHELF = (64, 1302)                  # the armour: 22 into the niche
+ARMOUR = (31, 17)                   # ARM1A0, wide and high: in T it lies on its side on the tray's floor
+END = 302                           # the green corridor's far end, x 320..384 at y 1664
+MOUTH21 = (-128, 0, 56, 128)        # line 21's opening: x from, to; the corridor's floor, its ceiling
+K = 1.2
+TURN_T = 20900                      # AjarSideTurn (src/zscript/onside.zs)
+CORRIDOR = 52
+# (the level's)
+CUT_Y, CUT_LINES = 1504, ((296, 32), (127, 96))     # frame 101's line; the corridor's two end walls, how far along each
+T_DX, T_OY = -2048, 1024            # T: x as U's + T_DX, U's z 0 at this y
+DPIT = (-5120, 0)                   # the pit: under the hole moved by this
+CONTROL, TAGS = (-4096, -4600), 7000        # the 3D floors' control sectors, 96 apart eastward
+ANCHOR, PORTAL_TAG = (-8192, -4600), 7900   # the floor portal's anchor (its reference at ANCHOR + DPIT)
+PICS = "AJSF"                       # the baked pictures' names
+# the passage: the level's coordinates
+WEST7, OPENING = 6, (1576, 1640)    # Underhalls' room 7's west wall (x 1456, y 1512..1640) and the opening in it
+STEPS_X, TREAD = 1088, 32           # the first step down's edge, the treads (id's in the hall: 32)
+LAST = 1280                         # the foot of the stair: from here on room 7's look, 72 high
+
+
+class Chunk:
+    """A copy as a piece of the level (map_sidee.Chunk): off the automap, its walls lit evenly, the hall's music."""
+
+    def __init__(self, info, name):
+        self.verts, self.lines, self.sides, self.sectors = info["records"]
+        self.things, self.seams = [], []
+        self.name, self.dx, self.dy, self.number = name, 0, 0, 0
+        self.keep, self.exits, self.untranslated, self.notes = set(), [], {}, []
+        self._box = info["box"]
+        for ld in self.lines:
+            ld["dontdraw"] = True
+        for sd in self.sides:
+            sd["nofakecontrast"] = True
+        for s in self.sectors:
+            s.update(hidden=True, user_music=classic.MUSIC["MAP01"], user_piece=E_N)
+
+    def bounds(self):
+        return self._box
+
+    def sector_at(self, p):
+        return None                 # (the level's own checks look at the places on foot)
+
+
+def lv(x, y):
+    return (x + E_D[0], y + E_D[1])
+
+
+def lvbox(b):
+    return lv(b[0], b[1]) + lv(b[2], b[3])
+
+
+def niche(m):
+    """The niche's sector, its south edge the two seams'. Its walls the metal of id's jambs beside it (lines 355, 358),
+    lit as the stair's top is."""
+    x1, y1, x2, y2 = NICHE
+    m.sector([lv(x1, y1), lv(x1, y2), lv(x2, y2), lv(x2, y1), lv((x1 + x2) / 2, y1)], floor=NICHE_Z[0], ceil=NICHE_Z[1],
+             light=208, wall="SUPPORT2", ftex="FLOOR0_1", ctex="FLOOR4_1",
+             raw=dict(user_music=classic.MUSIC["MAP01"], user_piece=E_N))
+
+
+def hall(wadf, xl):
+    p = Piece(wadf, xl, "MAP01", E_N, *E_D, start=True)
+    p.trim(sectors=KEEP)
+    assert p.things[START]["type"] == 1 and (p.things[START]["x"], p.things[START]["y"]) == lv(-96, 784), p.things[START]
+    for i, t in enumerate(p.things):
+        if t is not None and i != START:
+            p.remove_thing(i)
+    for i in NICHE_LINES:
+        l = p.lines[i]
+        p.seam(i, p.verts[l["v1"]], p.verts[l["v2"]])
+    return p
+
+
+def source(wadf, xl, hole):
+    """The place the copies are made of: the hall, the green corridor, the niche; the hole cut to `hole` (None: none)."""
+    p = hall(wadf, xl)
+    if hole is not None:
+        onside_slope.cut_hole(p, HALL, FF, hole)
+    m = Map()
+    niche(m)
+    return classic.records([p], m)[:4]
+
+
+def passage(m):
+    """From line 302 to the opening in room 7's west wall: 64 wide or more all along (at its narrowest, between the
+    corner before frame 101's recess and the opening's north jamb, 65)."""
+    x1, y1 = lv(320, 1664)
+    x2 = x1 + 64
+    green = dict(wall="TEKGREN2", side="STEP2", ftex="FLOOR3_3", ctex="GRNLITE1",
+                 raw=dict(user_music=classic.MUSIC["MAP01"], user_piece=E_N))
+    stone = dict(wall="STONE4", ftex="FLAT5_5", ctex="FLAT5_4", light=144,
+                 raw=dict(user_music=classic.MUSIC["MAP01"], user_piece=E_N, xpanningfloor=16.0, ypanningfloor=48.0,
+                          xpanningceiling=16.0, ypanningceiling=48.0))      # (room 7's flats lie so)
+    ya, yb = 1632, 1696
+    m.sector([(x1, y1), (x1, yb), (x2, yb), (x2, ya), (x2, y1)], floor=56, ceil=128, light=224, **green)
+    m.sector([(x2, ya), (x2, yb), (STEPS_X, yb), (STEPS_X, ya)], floor=56, ceil=128, light=224, **green)
+    n = (LAST - STEPS_X) // TREAD
+    assert STEPS_X + n * TREAD == LAST and 56 - 8 * (n + 1) == 0
+    for k in range(n):
+        a = STEPS_X + TREAD * k
+        m.sector([(a, ya), (a, yb), (a + TREAD, yb), (a + TREAD, ya)], floor=48 - 8 * k, ceil=128, light=216 - 11 * k, **green)
+    m.line((LAST, ya), (LAST, yb), upper="STONE4")
+    w = 1456
+    m.sector([(LAST, ya), (LAST, yb), (1392, yb), (w, yb), (w, OPENING[1]), (w, OPENING[0]), (1414, OPENING[0]), (1414, 1590),
+              (1392, 1590), (1392, ya)], floor=0, ceil=72, **stone)
+    return (x2, ya), (x2, yb)
+
+
+def cut_corridor(p):
+    """The green corridor cut in two along frame 101's line (CUT_Y; no difference to be seen): with his renderer a sector
+    that reaches from behind a frame to before it can be drawn into the view out of that frame (tools/portalcheck.py)."""
+    y0 = CUT_Y
+    ends = []
+    for i, a in CUT_LINES:
+        l = p.lines[i]
+        v = p.verts[l["v1"]]
+        w = p.verts[l["v2"]]
+        assert v[0] == w[0] and min(v[1], w[1]) < y0 < max(v[1], w[1]) and abs(y0 - v[1]) == a, (i, v, w)
+        p.split(i, a)
+        ends.append((v[0], y0))
+    n = len(p.sectors)
+    p.sectors.append(dict(p.sectors[CORRIDOR]))
+    p.sectors[n].pop("id", None)
+    for l in p.lines:
+        for k in ("sidefront", "sideback"):
+            if l is not None and k in l and p.sides[l[k]]["sector"] == CORRIDOR:
+                if (p.verts[l["v1"]][1] + p.verts[l["v2"]][1]) / 2 > y0:
+                    assert min(p.verts[l["v1"]][1], p.verts[l["v2"]][1]) >= y0
+                    p.sides[l[k]]["sector"] = n
+    a, b = sorted(ends)                         # west to east: its right, the front, is the south
+    p.sides += [dict(sector=CORRIDOR), dict(sector=n)]
+    p.lines.append(dict(v1=p.vertex(a), v2=p.vertex(b), sidefront=len(p.sides) - 2, sideback=len(p.sides) - 1, twosided=True,
+                        dontdraw=True))
+    p.notes.append(f"sector {CORRIDOR} cut in two along y {y0}")
+
+
+def segments(p):
+    return [(p.verts[l["v1"]], p.verts[l["v2"]]) for l in p.lines if l is not None]
+
+
+def _near(a, b, c, d):
+    """The distance between the segments a-b and c-d (0 when they cross)."""
+    import math
+
+    def pt(p, q, r):
+        dx, dy = r[0] - q[0], r[1] - q[1]
+        t = max(0, min(1, ((p[0] - q[0]) * dx + (p[1] - q[1]) * dy) / (dx * dx + dy * dy)))
+        return math.hypot(p[0] - q[0] - t * dx, p[1] - q[1] - t * dy)
+
+    def cr(o, u, v):
+        return (u[0] - o[0]) * (v[1] - o[1]) - (u[1] - o[1]) * (v[0] - o[0])
+    if (cr(a, b, c) > 0) != (cr(a, b, d) > 0) and (cr(c, d, a) > 0) != (cr(c, d, b) > 0):
+        return 0.0
+    return min(pt(a, c, d), pt(b, c, d), pt(c, a, b), pt(d, a, b))
+
+
+def apart(what, segs, others, gap, but=frozenset()):
+    """Every line of `segs` at least `gap` from every one of `others` (void between), but for those that touch at the
+    points `but` (a seam's two ends)."""
+    for a, b in segs:
+        for c, d in others:
+            if min(a[0], b[0]) - gap > max(c[0], d[0]) or min(c[0], d[0]) - gap > max(a[0], b[0]) \
+                    or min(a[1], b[1]) - gap > max(c[1], d[1]) or min(c[1], d[1]) - gap > max(a[1], b[1]):
+                continue
+            if {tuple(a), tuple(b), tuple(c), tuple(d)} & but:
+                continue
+            assert _near(a, b, c, d) >= gap - 1e-6, f"MAP26's start, {what}: {a}-{b} within {gap} of {c}-{d}"
+
+
+def open_west(under):
+    """The opening in Underhalls' room 7's west wall (line 6), for the passage; no monster of Underhalls crosses it."""
+    a = under.verts[under.lines[WEST7]["v1"]]
+    assert a == (1456, 1512), a
+    k = under.split(WEST7, OPENING[0] - a[1])[1]
+    under.seam(k, (1456, OPENING[0]), (1456, OPENING[1]))
+    under.lines[k]["blockmonsters"] = True
+    return k
+
+
+def build(wadf, xl, m, pieces):
+    """The hall and its two copies as pieces (to go after `pieces`), the niche, the passage, the portal's anchors and the
+    AjarSideTurn into the own map m; the opening into Underhalls (of `pieces`) cut."""
+    before = [s for p in pieces for s in segments(p)] + [(a, b) for poly in m.polys for a, b in zip(poly, poly[1:] + poly[:1])]
+    under = next(p for p in pieces if p.name == "MAP02")
+    ff = lvbox(FF)
+    with onside_slope.names(PICS):
+        fr = onside_slope.lying_frame(lambda hole: source(wadf, xl, hole), ff=ff, floor=FLOOR, y0=Y0 + E_D[1], dx=T_DX,
+                                      oy=T_OY, k=K, dpit=DPIT, control=CONTROL, tags=TAGS, name="MAP26's hall")
+    T, pit = fr["T"], fr["pit"]
+    assert TAGS + T["controls"] < PORTAL_TAG, T["controls"]
+    # the shaft of the green corridor in T's floor: its rim impassable
+    x1, x2 = lv(MOUTH21[0], 0)[0] + T_DX, lv(MOUTH21[1], 0)[0] + T_DX
+    y1, y2 = T_OY + K * MOUTH21[2], T_OY + K * MOUTH21[3]
+    verts, lines, _, _ = T["records"]
+    rim = 0
+    for ld in lines:
+        a, b = verts[ld["v1"]], verts[ld["v2"]]
+        on = [all(abs(v[0] - x) < 0.01 and y1 - 0.01 < v[1] < y2 + 0.01 for v in (a, b)) for x in (x1, x2)] + \
+            [all(abs(v[1] - y) < 0.01 and x1 - 0.01 < v[0] < x2 + 0.01 for v in (a, b)) for y in (y1, y2)]
+        if any(on):
+            assert "sideback" in ld, (a, b)
+            ld["blocking"] = True
+            rim += abs(a[0] - b[0]) + abs(a[1] - b[1])
+    assert abs(rim - 2 * (x2 - x1 + y2 - y1)) < 0.01, ("the shaft's rim in T", rim)
+    # the real hall
+    p = hall(wadf, xl)
+    onside_slope.cut_hole(p, HALL, FF, fr["ffloor"], PORTAL_TAG)
+    cut_corridor(p)
+    l = p.lines[END]
+    ends302 = {tuple(p.verts[l["v1"]]), tuple(p.verts[l["v2"]])}
+    p.seam(END, p.verts[l["v1"]], p.verts[l["v2"]])
+    l["blockmonsters"] = True
+    for sd in p.sides:                          # lit evenly, as its copies are (their pictures carry the room's light only)
+        if sd is not None:
+            sd["nofakecontrast"] = True
+    first = len(m.polys)
+    niche(m)
+    n_even = len(m.polys)
+    passage(m)
+    open_west(under)
+    onside_slope.anchors(m, ANCHOR, DPIT, PORTAL_TAG)
+    for s in m.sectors[-2:]:
+        s["raw"] = dict(s["raw"], hidden=True)
+    for poly in m.polys[-2:]:
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            m.line(a, b, dontdraw=True)
+    hook = m.line_hook
+    even = set(range(first, n_even))
+
+    def lit(ld, sides, a, b, si, other, given):
+        if hook:
+            hook(ld, sides, a, b, si, other, given)
+        for k in ("sidefront", "sideback"):
+            if k in ld and sides[ld[k]]["sector"] in even:
+                sides[ld[k]]["nofakecontrast"] = True
+    m.line_hook = lit
+    # the turn: its numbers in the level's coordinates
+    ub = lvbox(U_BOX)
+    sx, sy = lv(*SHELF)
+    depth = (NICHE[3] - NICHE[1]) / K
+    box = T["box"]
+    m.thing(sx + T_DX, T_OY + 300, TURN_T, user_oy=T_OY, user_dx=T_DX, user_k=K, user_y0=Y0 + E_D[1], user_ux1=ub[0],
+            user_uy1=ub[1], user_ux2=ub[2], user_uy2=ub[3], user_tx1=float(ub[0] + T_DX), user_tx2=float(ub[2] + T_DX),
+            user_ty2=float(box[3]), user_nowaya=1, user_shelfx=float(sx), user_shelfy=float(sy),
+            user_shelfz=float(NICHE_Z[0]), user_shelfkind=2, user_shelftx=float(sx + T_DX),
+            user_shelfty=float(T_OY + K * (NICHE_Z[0] + ARMOUR[1] / 2)),
+            user_shelftz=float(max((Y0 - SHELF[1]) / K, ARMOUR[0] / 2 - depth)), d_place="A", **fr["user"])
+    # --- everything apart ---------------------------------------------------------------------------------------------
+    edges = [[(a, b) for a, b in zip(q, q[1:] + q[:1])] for q in m.polys]
+    own_niche = [e for q in edges[first:n_even] for e in q]
+    own_passage = [e for q in edges[n_even:-2] for e in q]
+    west = {(1456, y) for y in (1512,) + OPENING}
+    hall_segs = segments(p)
+    apart("the hall and the rest of the level", hall_segs + own_niche, before, 16)
+    apart("the passage and the rest of the level", own_passage, before, 6, but=west)
+    apart("the passage and the hall", own_passage, hall_segs, 16, but=ends302)
+    x1, _, x2, _ = lvbox(NICHE)
+    south = {(x, Y0 + E_D[1]) for x in (x1, (x1 + x2) / 2, x2)}
+    apart("the niche and the hall", own_niche, hall_segs, 16, but=south | {lv(0, 1280), lv(128, 1280)})
+    for q in pieces:
+        for poly in [[e[0] for e in hall_segs]] + m.polys[first:-2]:
+            c = (sum(v[0] for v in poly) / len(poly), sum(v[1] for v in poly) / len(poly))
+            assert q.sector_at(c) is None, f"MAP26's start: {c} lies in {q.name}"
+    # the copies, their controls and the anchors: boxes apart from each other and from every place on foot
+    c = T["controls"]
+    boxes = dict(T=T["box"], pit=pit["box"], controls=(CONTROL[0], CONTROL[1], CONTROL[0] + 96 * c, CONTROL[1] + 64),
+                 anchor=ANCHOR + (ANCHOR[0] + 64, ANCHOR[1] + 64),
+                 reference=(ANCHOR[0] + DPIT[0], ANCHOR[1] + DPIT[1], ANCHOR[0] + DPIT[0] + 64, ANCHOR[1] + DPIT[1] + 64))
+    allv = [v for s in before + hall_segs + own_passage for v in s]
+    boxes["level"] = (min(v[0] for v in allv), min(v[1] for v in allv), max(v[0] for v in allv), max(v[1] for v in allv))
+    names = list(boxes)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            r, s = boxes[a], boxes[b]
+            assert r[2] + 64 <= s[0] or s[2] + 64 <= r[0] or r[3] + 64 <= s[1] or s[3] + 64 <= r[1], (a, r, b, s)
+    tags = {s.get("id") for q in pieces + [p] for s in q.sectors if s is not None} | {s["id"] for s in m.sectors}
+    assert not tags & set(range(TAGS, PORTAL_TAG)), "MAP26's start: a tag of the copies in use"
+    m.start_line = (f"    MAP26's start: Entryway's hall at {E_D}, the hole {tuple(ff)}; T {tuple(T['box'])}: {T['cells']} cells, "
+                    f"{T['planes']} planes, {T['controls']} control sectors, {T['sides']} sides' pictures; the pit "
+                    f"{tuple(pit['box'])}: {pit['sectors']} sectors, {pit['planes']} planes, {pit['sides']} sides' pictures")
+    return [p, Chunk(T, "Entryway's hall turned"), Chunk(pit, "Entryway's hall under the frame")]
