@@ -71631,3 +71631,10 @@ MODE 2: 75; MAP25 MODE 1: 131, MODE 9: 91, MODE 10: 91; none failed, MAP25's as 
 the strip they are plain. The strip stays under the end's scene seen from the capsule (the numbers did too). The reel's
 caption was not looked at. tools/board27gate_page.py cuts the carried door's icon out of a shot's corner (124 x 152)
 and would now cut it short; that board is done with.
+
+**After the worker's shots (the session, 2026-12-22).** Vadim's `ajar.ini` has `screenblocks=11` for Doom, so what he
+gets is Doom's fullscreen HUD, not the strip; the strip is one press of the screen-size-down key away. There Doom's cards
+were a few pixels in the corner, which is his note again ("game doesn't show me what keys I have"): they are drawn three
+times Doom's size now (`DOOM_KEY_SCALE`, `DrawFullscreenKeys`), in columns of three from the right edge on the line of the
+game's keys, the game's keys left of them. Main brought MAP26's crusher demo: its caption (crusherdemo.zs) is lifted
+above the strip as the other captions are.

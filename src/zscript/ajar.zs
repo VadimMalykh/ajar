@@ -4725,6 +4725,7 @@ class AjarStatusBar : DoomStatusBar
 	double doomKeysX;          // the left edge of Doom's keys in the fullscreen HUD, from the right (0: none held)
 
 	const AMMO_ROW = 20;       // a row of Doom's fullscreen HUD, bottom right (DrawFullScreenStuff)
+	const DOOM_KEY_SCALE = 3.0;   // Doom's cards and skulls in the fullscreen HUD (DrawFullscreenKeys)
 
 	// how much of the screen's foot Doom's strip takes, for what is drawn over the picture in a screen `high` high
 	// (the captions of RenderOverlay, drawn after the bar): 0 without the strip
@@ -4753,19 +4754,21 @@ class AjarStatusBar : DoomStatusBar
 	// icon too, and are drawn larger beside these: Draw)
 	override void DrawFullscreenKeys()
 	{
-		Vector2 at = (-10, 2);
+		// three times Doom's size (a card of 7 x 5 is a few pixels in the corner and was not seen), in columns of
+		// three from the right edge, on the line of the game's keys; `at` is a column's top right corner
+		Vector2 at = (-8, 8);
 		int row = 0;
 		double wide = 0;
 		for (let i = CPlayer.mo.Inv; i; i = i.Inv)
 		{
 			if (!(i is "Key") || i is "AjarKey" || !i.Icon.IsValid()) continue;
-			if (row == 3) { at = (at.x - wide - 2, 2); wide = 0; row = 0; }
-			DrawTexture(i.Icon, at, DI_SCREEN_RIGHT_TOP | DI_ITEM_LEFT_TOP);
+			if (row == 3) { at = (at.x - wide - 6, 8); wide = 0; row = 0; }
+			DrawTexture(i.Icon, at, DI_SCREEN_RIGHT_TOP | DI_ITEM_RIGHT_TOP, 1.0, (-1, -1), (DOOM_KEY_SCALE, DOOM_KEY_SCALE));
 			Vector2 size = TexMan.GetScaledSize(i.Icon);
-			at.y += size.y + 2;
-			wide = max(wide, size.x);
+			at.y += size.y * DOOM_KEY_SCALE + 4;
+			wide = max(wide, size.x * DOOM_KEY_SCALE);
 			row++;
-			doomKeysX = at.x;
+			doomKeysX = at.x - wide;
 		}
 	}
 
