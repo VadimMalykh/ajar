@@ -516,7 +516,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   automap; looking up T's doorway the sky is plain blue, not U's clouds. Should frames
   A and B leave a trace in the hotel forty years on (MAP02, MAP10, MAP30)? His answer 2026-12-22: "Yes, let's leave
   some trace of side frames there, but not functional": **built 2026-12-22 (task `side-trace`), not played by him**
-  ("MAP02, MAP10, MAP30: the side frames' trace", at the end). **A**.
+  ("MAP02, MAP10, MAP30: the side frames' trace", at the end). Room 106's lying frame and niche left theirs too
+  (his question playing MAP02, 2026-12-22, "but what about room?"): **built 2026-12-22 (task `side-trace-106`), not
+  played by him** ("MAP02: room 106's trace of the lying frame", at the end). The side labs are taken out
+  ("The side labs taken out", at the end): MAP22 and MAP26 hold what they tried. **A**.
 - **The start: NOW, in the depot's ruin, the door hung in the fitters' trial frame** (decided with Vadim
   2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end; `STORY.md`,
   point 8 and "Two of him on the 14th"). The level starts THEN on the square and nothing says how he came forty
@@ -2039,7 +2042,11 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
 - **B: the room on its side** (his "Sounds great", "Yes, let's add too"). The Tilted door of the first day's table,
   as a place: a room he knows, entered turned a quarter, its floor a wall. **A lab first**, with one room of ours and
   one of id's ("Especially if we could do this with some Doom room (map26-27), but with our own room would be great
-  also"). No map chosen: a wing or a secret, after the lab.
+  also").
+  **The four side labs (maps SIDE, SIDE2, SIDE3, SIDEE) were taken out on 2026-12-22, on his word ("remove unneeded labs
+  and their mentions"; "The side labs taken out", at the end). What they tried is in MAP22, the hotel THEN (SIDE2's guest
+  room: room 106; SIDE3's lobby: the lobby), and at MAP26's start (SIDEE's hall of Entryway); SIDE, the plain box with the
+  imp on its wall, is in no map. What follows tells how it came about; the labs' names in it are no longer maps to play.**
   **The lab, step 1, built 2026-12-20** ("The side lab, step 1: the box", at the end; map SIDE): on a plain box the
   fall out of the ceiling keeps the picture, the way back through a frame in the floor and the hands at it work.
   Played by Vadim on 2026-12-20: "it's working". **The lab, step 2, built 2026-12-20** ("The side lab, step 2", at
@@ -2076,14 +2083,14 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   lobby THEN] and make it part of puzzle somehow?" **The lobby on its side, agreed by him the same day ("yes, go
   with A")**: the turned lobby is the way up to the gallery, the baron with key 1 on the gallery after the turn; the
   design, the lab and what MAP22 gets after it: "The lobby on its side: the design agreed, and the lab", at the end.
-  **The lab built 2026-12-21 (map SIDE3, `MAP=SIDE3 ./run.sh`), not played by him.** Room 106 stays as the
+  The lab built 2026-12-21 (map SIDE3). Room 106 stays as the
   introduction. **The lobby on its side in MAP22 itself built 2026-12-21** (worktree `side-lobby-22`, not merged
   when this was written, **not played by him**; "MAP22: the lobby on its side, as built", at the end: the baron on
   the gallery, key 1 dropped there, his bones up in MAP02, MAP10 and MAP30, `puzzle22.py`, MODE 1's walk, MODE 20
   and 21), to be fitted to "The forty-year door's day" (another session's, 2026-12-21: MAP22 to start NOW in the
   depot's ruin). Owed: his play of it.
   **The lying frame for Doom's rooms, built in the lab 2026-12-21** ("The side lab: the lying frame in Entryway's
-  hall", at the end; SIDEE, `tools/onside_slope.py`): **waits for his play** (`MAP=SIDEE ./run.sh`). Then Entryway's
+  hall", at the end; SIDEE, `tools/onside_slope.py`). Then Entryway's
   first hall as MAP26's start: the frame there in the **east** pocket (the session's, after the lab: from id's start
   the west pocket's hole is hidden behind the west pillar, the east one is seen). **MAP26's start built 2026-12-22, on
   his "Go with map26"; not played by him** ("MAP26: the start in Entryway's hall, the lying frame", at the end). Open,
@@ -2186,7 +2193,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    the far side once its map is agreed (designed 2026-12-20 as MAP19's prologue and put to him: "You are the far
    side: the design, as put to Vadim", at the end; built 2026-12-20 on his "let's build as you picked and I'll
    see": "You are the far side: MAP19's prologue, as built", at the end; his play owed). No place among 1 to 13 yet. The room on its side: the lab's plan agreed 2026-12-20
-   ("Plan is ok, go"), step 1 built the same day ("The side lab, step 1: the box", at the end), step 2 owed. The title's scene: built 2026-12-19 ("The
+   ("Plan is ok, go"), step 1 built the same day ("The side lab, step 1: the box", at the end), and by now MAP22's and MAP26's (Surprises, B, above). The title's scene: built 2026-12-19 ("The
    title's scene, as built", at the end of this file).
    The photograph: designed 2026-12-19 and put to him ("The photograph at the lodge: the design", at the end);
    answered 2026-12-19, "Yes, let's go as proposed" (both picks Claude's: between the board of honour and the
@@ -70398,3 +70405,101 @@ function rig 2 takes):
 **Left open:** whether the check was ever made on door No. 1 (it stands on its rig in bay C on the 14th, MAP24)
 is not said. Whether rig 2's shut hatch should show anything of "ten years on" (a slit, a sound) is not decided:
 as planned it is dead and shut, and the plate and the cage tell it.
+
+## The side labs taken out (task side-labs-out, 2026-12-22; a worker on Opus for Claude on Fable)
+
+Vadim, told that the four labs need no play of their own: "Ok then remove unneeded labs and their mentions". All that
+is in play of the room on its side is in MAP22 (room 106 and the lobby THEN) and at MAP26's start.
+
+**Went.** The maps SIDE, SIDE2, SIDE3 and SIDEE: `tools/map_side.py`, `map_side2.py`, `map_side3.py`, `map_sidee.py`,
+their lines in `build_gen.py` and `classic.py`, their mapinfo entries, their tests (`onsidetest.zs`, `onsidetest2.zs`,
+`onsidetest3.zs`, `tools/smoke_SIDE*.cfg`, `tools/onside_lean.py`, the lab's half of `onsidelobbytest.zs`), their lines
+in `ajar.zs`, and their pictures (AJSD0000 on, AJSB0000 on, AJSE0000 on, the box's faces and halls, the sprite AJSLA0).
+From `onside.zs` what only they ran: S1 to S4 (the fall in through a room's door, the way back by a door hung in T's
+floor, the hands and the lid at that frame, the lamp and the imp in T: AjarSideLamp, LampTurned, Lid, CopyLeaf,
+CopyGlow, AjarSideImp), DoomEdNums 20901 to 20903. No number or picture name of theirs is to be used again.
+
+**Kept, and why.** `onside.py`, `onside_slope.py`, `onside_lobby.py`, `side22.py`, `entry26.py`, `sidetrace.py`: they
+build the real maps (in `onside.turned` the arguments `closed`, `lid`, `leaves`, `mirror`, and Turn's axis "y", which
+only the labs gave, stand unused: left, not to change a shared function while two other tasks work on it).
+`onside_compare.py` reads the pairs of MAP22 MODE 19 and 21 and MAP26 MODE 15. `gfx_side.py` draws the lamp by 106's bed
+(AJSDLS, AJSDLB) and bakes MAP22's copies. `src/textures.side3` has the flipped rail (AJSBRLF), MAP22's. The niche's
+stimpack (`user_shelfkind` 0) is `side22.NICHE_THING`'s other value. `AjarSide.moves` stays 0: `entry26test.zs` reads it.
+
+**What a lab alone tested, moved.** SIDE3 MODE 1 carried a door in and back through both of the lobby's frames, with USE
+pressed eight ways on the ledge, the gallery and T's floor: now in MAP22 MODE 20, with the clocked door. SIDE2 MODE 1's
+bath doorway in T (its sill too high from the floor, too low for him at the sill): now in MAP22 MODE 18. **Tested nowhere
+now, since no map has it:** S1 to S4 above, the rolled rooms (axis "y", dropped by Vadim on 2026-12-20).
+
+**Checks**, on the full build of the committed code. `tools/pkgdiff.py` against main's package: ajar.pk3 8049 of 8057
+entries identical, every map and every picture among them; the 8 that differ are mapinfo.txt, textures.side3 (its
+comment), zscript.zs, ajar.zs, onside.zs, onsidelobby.zs and the two tests changed; gone are 1866, the three maps, their
+three test files and the labs' pictures. ajar-classic.pk3: 459 of 459 identical, gone SIDEE and its 379 pictures. Smoke with `+vid_preferbackend 2`,
+0 failed in each: MAP22 MODE 1 114, 18 351 (347 and the bath's 4), 20 618 (562 and the carried door's 56), 21 1 (39
+pictures); MAP26 MODE 1 90, 14 285; MAP02 MODE 1 to the level's end, line for line as on main's package. No engine
+warning or error in any log (main's: none).
+
+**Mentions left.** `SIDE` alone in `then.zs`, `quarter.zs`, `ajarthen.py`, the maps of MAP28 and QUARTER and others is
+the held 15th or an ordinary word. `side22.py`, `onside.zs`, `onside_lobby.py` and the tests' heads say where their numbers came
+from (SIDE2, SIDE3). `entry26.py`, `entry26test.zs`, `map_hinges2.py` and `sidetrace.py` were left alone, being in work in the tasks
+entry26-wall and side-trace-106: `entry26.py` and `entry26test.zs` still name `map_sidee.py` and `onsidetest3.zs`. Not played by Vadim (nothing in play changed).
+
+## MAP02: room 106's trace of the lying frame (task side-trace-106, 2026-12-22; a worker on Opus for Claude on Fable)
+
+Vadim, playing MAP02 on 2026-12-22: "I see side frame leftovers in hall, but what about room?" Room 106 THEN (MAP22)
+has the lying frame in its carpet and the niche over the bed's head; 106 NOW (MAP02, locked, BLUE leaning) showed
+nothing of them. Built in the worktree `.wt/ajar/side-trace-106`. **Not played by Vadim.** Coordinates are MAP02's.
+
+- **The lying frame** (`tools/sidetrace.py` `room`): at the hole's rectangle, x -1144..-1080, y -84..69.6, the steel rim
+  4 wide (AJTRIMF) and inside it (56 by 145.6) the hole poured full, the lobby's own picture AJ2VF1: it reads at once
+  in the room's 130 light on the red carpet, so there is no variant. Height 0, no special, no thing.
+- **The niche**: x -1036..-996, y -140..-112, sill 60, top 104: 40 wide and **28 deep, THEN's present depth** (32 was the
+  first build's, before "room 106 after his play: three mends"). Empty. Its own pictures (`gfx_sidetrace.niche`, from
+  AJWOOD): `AJ2VNW` its back and sides (dull, damp from above, dust along the foot), `AJ2VNF` its sill under dust,
+  `AJ2VNC` its top. The 8 over it are wood, as THEN.
+- **MAP30**: its excerpt holds 106, entered (its door torn off), on Doom's side of the break: the same, with `AJ30QVF`
+  for the screed and `AJ30QVN`, `AJ30QVS`, `AJ30QVT` for the niche (greyer, a board split). **MAP10**: 106 is a shut door's
+  face (locked in MAP02): nothing; its wad is byte for byte main's.
+- MAP22, SIDE2, SIDE3 lift `map_hinges2.THEN`, taken before the trace, or call `guest()`: unchanged. `side22.py` asserts
+  that sidetrace's numbers are its own. The hotel's look 1 only.
+
+**Traps.** (1) The hole crosses three cells of 106's floor (173, 174, 175) and cuts 174 through: it keeps its number as
+its west part, the east part is a new sector; with the rim, the filling and the niche, five new sectors after all others
+(320..324). (2) MAP30's niche first took AJ30TW (the ruin's furniture): its gone boards with joists behind them stood in
+a hole 40 wide as loose dark blocks; hence pictures of its own.
+
+**Checks** (the build of the committed code a92cc5c6, smoke with `+vid_preferbackend 2`, no script error):
+- `tools/pkgdiff.py` against main's package: 9921 entries identical, MAP02's and MAP30's wads differ (five sectors more
+  each, things the same), six pictures new; the classic package 839 of 839 identical.
+- MAP02 MODE 1 23 checks, none failed, out by the exit; 2 and 3 (views) to their end. MAP30 1 34/0, 5 64/0. MAP10 3 16
+  checks, none failed (1 and 2 not run: its wad is main's). MAP22 1 114/0, 18 (106 THEN) 347/0.
+- `tools/mapcheck.py` map_hinges2, map_hinges10, map_asyouwere: main's problems (7, 16, 12) and no other; only the sector
+  counts and one sector's number differ. `tools/portalcheck.py` MAP02: the same portals and sectors as main's.
+- The build's solver: MAP02 10 door actions, 3434 states, MAP10 616,939, MAP22 1,326,271, MAP30 813; 0 stuck in each.
+- Pictures with the same eye before and after, and of MAP22's 106 THEN (task scratch `look/`, a camera add-on not kept):
+  the patch and the niche stand at THEN's hole and niche.
+
+**106 NOW against THEN, found and left** (the room is not redesigned): THEN has a bedside table and a lamp by the bed's
+head, NOW none (movable; a blue torch, (-1072, -90), stands on their place); THEN's bath is an open doorway, NOW has its
+door (THEN's door was taken off by the mends of 2026-12-21, for the copies in T); the light 130 against 170, and BLUE's
+two torches and the shells, are NOW's own. The bed, the walls, the bath's side and the room's door agree.
+
+**What does not work / open.** The patch is the lobby's picture, so its crack and its rust ring are the same in both
+places. In MAP30 the back wall over the bed is nearly black, as it was: the niche is made out from by the bed, hardly from
+the door.
+
+**The last round and the merge of the two together (2026-12-22; the session "side rooms" continued).** `side-trace-106`
+was joined into `side-labs-out` (`wt.sh join`; PLAN.md: both sections kept), so this section and "The side labs taken
+out" went in as one task. The session's look at the worker's pictures of room 106: the poured patch in its steel rim
+lies where THEN's hole is, before BLUE; the empty niche over the bed's head stands where THEN's does. Left as they
+are: NOW's furniture against THEN's (a blue torch where the bedside table and lamp stood, a door on the bath), the
+patch's crack and rust ring the same as the lobby's (one picture), MAP30's niche hardly seen from the door. The labs'
+last mentions struck after the join: "Owed" MAP22, a comment each in `tools/sidetrace.py` and `tools/map_hinges2.py`.
+Main merged twice (notes only), the turn taken, `wt.sh pack` at 9db69a8 (2231 s). `tools/pkgdiff.py`, the packed
+package against the labs worker's checked one: 8055 of 8057 identical, MAP02's and MAP30's wads differ, the trace's
+six pictures new; against the trace worker's: no map differs, the labs' maps and pictures gone, 8 entries of mapinfo
+and ZScript differ; the classic package 459 of 459 identical to the labs worker's. On the packed package,
+`+vid_preferbackend 2`: MAP02 MODE 1 out by the exit; MAP30 MODE 1 34 checks, 0 failed; MODE 5 64, 0; MAP22 MODE 18
+351, 0; MODE 20 618, 0 (with the door carried through both frames, moved from SIDE3); MAP26 MODE 1 90, 0; no script
+error in any log. (A smoke run needs `TIMEOUT=` for the long modes: the script's default of 170 s cut four of the six
+at first.) Merged after it. **Not played by Vadim.**

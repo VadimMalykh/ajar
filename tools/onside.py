@@ -1,9 +1,9 @@
-"""The room on its side (PLAN.md, "The room on its side"; the side lab, map SIDE: tools/map_side.py): a place built a
+"""The room on its side (PLAN.md, "The room on its side"; MAP22: tools/side22.py, tools/onside_lobby.py): a place built a
 second time, turned a quarter about the x axis, from its own description.
 
     import onside
     src = Map()                         # the upright place, built on its own: its rooms and what is seen through
-    ...                                 # its frames, joined as if no portal were there (map_side.composite)
+    ...                                 # its frames, joined as if no portal were there (side22.composite)
     turn = onside.Turn(y0=384, dx=1024, dy=0)
     info = onside.turned(m, src, turn, control=(4096, 0), tags=3000)
 
@@ -36,11 +36,11 @@ textures, offsets and pegging were upright, and wherever the copy's cells cut it
     middle y offset moved to the slab's top (GZDoom lays a 3D floor's side from the slab's top, hw_walls.cpp
     BuildFFBlock); a second neighbour slab in the same side goes through flag 32 (lower texture), whose picture is
     baked a second time with its top moved by the difference of the two slabs' tops.
-Textures are named AJSD0000 on (textures/, used both as walls and as flats). Light: each cell takes the light of the
+Textures are named AJSD0000 on, or by names() (textures/, used both as walls and as flats; AJSD was the side labs'). Light: each cell takes the light of the
 upright sectors it is made of, which must be the same (asserted: a cell of two lights would need a light 3D floor).
 
-What is not turned here: things (onside.zs and map_side.py place turned ones by Turn.p), slopes, 3D floors upright,
-line portals (the place is given joined: map_side.composite), a sector that is not a rectangle (Entryway's hall is not
+What is not turned here: things (onside.zs and onsidelobby.zs place turned ones), slopes, 3D floors upright,
+line portals (the place is given joined: side22.composite), a sector that is not a rectangle (Entryway's hall is not
 all rectangles: tools/onside_slope.py turns any place about x, its slanting walls sloped planes).
 """
 import bisect
@@ -66,8 +66,7 @@ def _name():
 @contextlib.contextmanager
 def names(prefix):
     """The pictures of the copies made inside this block are named <prefix>0000 on (a 4-letter prefix), counted on
-    their own: MAP22's room on its side (tools/side22.py, AJSV) is made before the side lab's maps, whose AJSD numbers
-    stay as they were."""
+    their own: MAP22's room on its side (tools/side22.py) AJSV, its lobby AJSM."""
     was = _prefix[0]
     _prefix[0] = prefix
     try:
@@ -98,7 +97,7 @@ class Turn:
         """Any quarter or half turn R (a signed permutation, det 1) with the stretch k, as the map p -> F R p + b (F the
         stretch along each axis of the copy, by which U axis it comes from). `like`: a Turn whose T-space and stretch
         this one shares (its pivot c and f), so that several parts can be built into one copy (turned(more=)); the
-        side lab's floor frame (map SIDE2): the move through it, P, beside T's own turn."""
+        lying frame: the move through it, P, beside T's own turn."""
         self = cls.__new__(cls)
         self.y0 = self.dx = self.dy = self.dz = None
         self.k, self.axis, self.R = k, "general", tuple(tuple(r) for r in R)
@@ -354,7 +353,7 @@ def turned(dest, src, turn, *, control, tags, name="T", hole=None, closed=None, 
     right to left). (A flat sprite cannot be the lid: GZDoom drew it as one row of the leaf smeared along it, in all of
     five ways tried; PLAN.md, "The side lab, step 1".) `more`: further (src, turn) parts built into the same copy, each
     turn made by Turn.general(like=turn) (the same T-space and stretch); no cell may hold space of two parts (asserted),
-    and each face is baked from its own part (SIDE2's floor frame: T and, behind the frame in T's wall, U as the move
+    and each face is baked from its own part (the lying frame: T and, behind the frame in T's wall, U as the move
     through it has it). `tagged`: rectangles in the copy whose cells get a tag each (info["tagged"], in order: the lobby's
     rail, tools/onside_lobby.py, a 3D floor put into them). Returns info."""
     look = Look(src)

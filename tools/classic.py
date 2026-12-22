@@ -1478,9 +1478,6 @@ def levels(wadf, xl, only=None):
     if want("MAP20"):
         import map_parts                         # MAP20 with the cistern, north of the pump house (map_parts.level20;
         out["MAP20"] = map_parts.level20(wadf, xl)     # the plain package's MAP20 is tools/map_highwater.py as ever)
-    if want("SIDEE"):
-        import map_sidee                         # the side lab, step 2: Entryway's hall on its side (tools/map_sidee.py)
-        out["SIDEE"] = map_sidee.level(wadf, xl)
     if os.environ.get("AJAR_LOOKTRY") == "1":
         import looktry                           # a try-out, not levels of the game (tools/looktry.py): other Doom II
         out.update(looktry.levels(wadf, xl, want))    # maps in the Institute's look; unset, nothing of it is built
@@ -1523,7 +1520,7 @@ def build(out=os.environ.get("AJAR_CLASSIC_OUT") or "build/ajar-classic.pk3"):
                     print("\n".join("    " + n for n in eve27.NOTES))
             print(f"time: classic {name}: {time.time() - t:.1f} s", flush=True)
         t = time.time()
-        import onside_slope                      # the turned copies' faces (MAP26's start, SIDEE), baked from the IWAD's
+        import onside_slope                      # the turned copies' faces (MAP26's start), baked from the IWAD's
         if onside_slope.JOBS:                    # own pictures: into this package only
             for name, data in sorted(onside_slope.bake(onside_slope.IwadPics(wadf.data)).items()):
                 z.writestr(name, data)
