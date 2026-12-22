@@ -17,6 +17,7 @@ Each name ends in the time: T new, N dead: the same drawing with every element d
   AJRGJS (24x128), JB (24x160)     the mouth's jambs, from the towers' tops down
   AJRGVS (64x96), VB (64x128)      new: a throat's lining; AJRGBS (64x96), BB (128x128)  its back: the leaf, shut
   AJRGSS (64x96), SB (128x128)     dead: the rusted shutter
+  AJRGF<n>            under a low hatch, down from its sill (only for a rig whose PLATES entry has one; none yet)
 Drawn at Machine 7's size, then put to twice it (the small rigs' plates to four times) for the rust and the plates' small
 words, and put together at the wall's size in textures.txt.
 """
@@ -30,7 +31,6 @@ from gfx_power import h32, mix
 from gfx_quarter import ALU, BLUE_INK, ENAMEL, INK, RED
 
 NAME = "AJRG"
-SCALE = {"P3": 4, "P4": 4}                                    # dots to a unit of the wall, where not 2
 WHITE = (244, 244, 238)
 STEEL = (92, 98, 106)
 SLATE = (58, 64, 72)
@@ -308,18 +308,19 @@ def head_side(then):
     return finish(im, 0 if then else 1, 8401)
 
 
-# a rig's plate: which size of machine it is on, its number and its two last words (what it is, how far it reaches)
+# a rig's plate: which size of machine it is on, its number, what it is, how far it reaches; and, for a machine with a
+# low hatch in place of a mouth down to the floor, the hatch's sill (a fifth, 8 to 64; rig_body.body takes it from here)
 PLATES = {3: ("S", "RIG 3", "STOCK MACHINE", "TEN YEARS ON"), 4: ("S", "RIG 4", "STOCK MACHINE", "TEN YEARS ON"),
           5: ("B", "RIG 5", "STOCK MACHINE", "TEN YEARS ON")}
 
 
 def plate(n, then):
     """The head over the mouth and its plate: white enamel, blue ink, the card's face, large enough to be read from the
-    run. The big size's 256 by 128 as the other pictures; the small one's 256 by 256 (SCALE 4): the long words need the
+    run. The big size's 256 by 128 as the other pictures; the small one's 256 by 256 (4 to a unit): the long words need the
     finer dots."""
-    size, name, what, reach = PLATES[n]
+    size, name, what, reach = PLATES[n][:4]
     big = size == "B"
-    s = SCALE.get(f"P{n}", 2) // 2
+    s = 1 if big else 2
     w, h = (256 if big else 128), 128
     im = enamel(w, h, 2350 + n)
     head_and_foot(im, plinth=False)
@@ -346,7 +347,7 @@ def plate(n, then):
         line(name, 22, BLUE_INK, 5)
         line(what, 52, INK, 2)
         im.rect(w // 2 - 60, y1 + 65, w // 2 + 60, y1 + 66, BLUE_INK)
-        line("REACH AS SET:", 70, INK, 2)
+        line("REACH:", 70, INK, 2)
         line(reach, 84, RED, 3)
     else:
         line("THE CLOCK", 13, BLUE_INK, 3)
@@ -363,7 +364,7 @@ def plate(n, then):
             line(name, 59, BLUE_INK, 8)
         line(what, 111, INK, 3)
         im.rect(w // 2 - 80, y1 + 137, w // 2 + 80, y1 + 139, BLUE_INK)
-        line("REACH AS SET:", 150, INK, 3)
+        line("REACH:", 150, INK, 3)
         line(reach, 178, RED, 3)
     im.noise(1, 2360 + n)
     if not then:
@@ -374,6 +375,20 @@ def plate(n, then):
                 for d in range(2 * s):
                     blend(im, x - s + d, y + 2 * s + i, RUSTS[1], 0.7 * (1 - i / 26 / s))
     return im
+
+
+def breast(size, sill, then):
+    """Under a low hatch, from its sill to the floor: a panel with louvres, the rail and the plinth of the towers."""
+    w, dead = (64 if size == "S" else 128), 0 if then else 1
+    im = Img(w, sill)
+    GL.fill(im, 0, 0, w, sill, GL.GB, 0.012, 8500)
+    GL.cyl_h(im, 0, 0, w, 3, ALU, 1.25, 0.6)                      # the sill's edge
+    foot = max(4, sill - RAIL)
+    if foot > 14:
+        GL.louvres(im, 8, 6, w - 8, foot - 2, GL.GB, 3)
+    GL.cyl_h(im, 0, foot, w, foot + 3, ALU, 1.3, 0.6)
+    im.rect(0, foot + 3, w, sill, GL.PLINTH_C)
+    return finish(im, dead, 8510)
 
 
 def jamb(size, then):
@@ -494,11 +509,13 @@ def shutter(size):
 
 
 def pictures():
-    """{name: Img at twice the size (SCALE: 4 times)}."""
+    """{name: Img at twice the size (a small rig's plate: 4 times)}."""
     out = {}
     for then, T in ((True, "T"), (False, "N")):
         for n in PLATES:
             out[f"{NAME}P{n}{T}"] = plate(n, then)
+            if len(PLATES[n]) > 4:
+                out[f"{NAME}F{n}{T}"] = breast(PLATES[n][0], PLATES[n][4], then)
         for k in "SB":
             out[f"{NAME}L{k}{T}"] = tower(k, True, then)
             out[f"{NAME}R{k}{T}"] = tower(k, False, then)
@@ -518,7 +535,7 @@ def make(out):
     entries = []
     for name, im in pictures().items():
         out[f"patches/{name}H.png"] = im.png()
-        k = float(SCALE.get(name[4:6], 2))
+        k = 4.0 if name[4] == "P" and PLATES[int(name[5])][0] == "S" else 2.0
         entries.append(f'WallTexture "{name}", {im.w}, {im.h}\n{{\n\tXScale {k}\n\tYScale {k}\n\tWorldPanning\n'
                        f'\tPatch "{name}H", 0, 0\n}}\n')
     old = out.get("textures.txt", b"")

@@ -70203,7 +70203,10 @@ So the rigs are not rig 2's wall pictures but blocks, a small brother of Machine
 - **The body, one function for any map**: `tools/rig_body.py`, `body(c, at, out, plate, size, dead, shut, ...)`: two
   towers 48 deep and lower than the room, between them the head up to the ceiling with the plate, under it the mouth 24
   back. Sizes S (mouth 64 by 96, towers 32 wide, 128 high) and B (128 by 128, 40, 160). The caller cuts its room with the
-  returned `features`. MAP28's rig 2 is to be rebuilt from it (a task of its own): its plate into `PLATES`.
+  returned `features`. MAP28's rig 2 is to be rebuilt from it (a task of its own): its plate into `PLATES`, with a sill
+  there when its mouth is to be a low hatch (the function takes it; no rig has one yet).
+- **The plates** say "THE CLOCK DEPARTMENT / RIG 3 / STOCK MACHINE / REACH: / TEN YEARS ON" (4, 5): "REACH AS SET:" of the
+  design above went the same day (no machine is set; its leaf's own reach turns it forward).
 - **The pictures**: `tools/gfx_rig_body.py`, AJRG + part + size + T/N, with `gfx_longrun`'s own helpers for the machine
   (vent, cream band, lamps, scope, reel, keys); P3 to P5 the plates, L R the towers' fronts, E I their sides, H the
   head's, J the jambs, V B the throat THEN, S the shutter NOW. N is the same drawing dead, Machine 7's ruin, then rust.

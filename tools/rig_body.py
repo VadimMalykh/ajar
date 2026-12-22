@@ -46,10 +46,12 @@ def body(c, at, out, plate, *, size="S", dead=False, shut=None, floor=0, light=2
       shut   the mouth closed by the rusted shutter, 8 in from its front (default: as `dead`); else it is open to the
              wall, where the map puts what is in it (a throat, a frame's recess) from P(-half, 0) to P(half, 0)
       light, ftex, ctex, raw   the mouth's sector's; lit: the pictures' own light (a dead machine in a dark room)
+    A low hatch in place of the mouth: a sill in the rig's PLATES entry (32: an opening 64 by 64 in the small size); the
+    mouth's sector then stands on it, a panel of its own (AJRGF<plate>) under it.
     The map cuts the room round it with the returned Body's features in its fit(): the towers (raised sectors, marked
     d_rig=1) and the mouth's place, where the room has none (None)."""
     assert pictures.PLATES[plate][0] == size, (plate, size)
-    b = Body(at, out, size)
+    b, sill = Body(at, out, size), (*pictures.PLATES[plate], 0)[4]
     s, T = b.size, "N" if dead else "T"
     shut = dead if shut is None else shut
     h, w, P = b.half, b.wide, b.P
@@ -59,11 +61,12 @@ def body(c, at, out, plate, *, size="S", dead=False, shut=None, floor=0, light=2
     more = dict(lit=lit) if lit else {}
     top = dict(floor=floor + s["top"], ftex=ftex, d_rig=1)
     b.features = [(b.box(-w, 0, -h, WING), top), (b.box(h, 0, w, WING), top), (b.box(-h, 0, h, BACK), None)]
-    b.mouth = c.room(b.box(-h, BACK - 8 if shut else 0, h, BACK), floor=floor, ceil=floor + s["high"], light=light,
+    b.mouth = c.room(b.box(-h, BACK - 8 if shut else 0, h, BACK), floor=floor + sill, ceil=floor + s["high"], light=light,
                      wall=tex("J"), ftex=ftex, ctex=ctex, **(dict(raw=raw) if raw else {}))
     if shut:
-        c.line(P(-h, BACK - 8), P(h, BACK - 8), mid=tex("S"), exact=True, **more)
-    c.line(P(-h, BACK), P(h, BACK), upper=f"{NAME}P{plate}{T}", **more)
+        c.line(P(-h, BACK - 8), P(h, BACK - 8), mid=tex("S"), exact=True, dontpegbottom=True, **more)
+    c.line(P(-h, BACK), P(h, BACK), upper=f"{NAME}P{plate}{T}",
+           **(dict(lower=f"{NAME}F{plate}{T}") if sill else {}), **more)
     for k, (part, u0, u1) in enumerate((("L", -w, -h), ("R", h, w))):
         c.line(P(u0, WING), P(u1, WING), lower=tex(part), exact="lower", **more)
         inner, outer = (u1, u0) if k == 0 else (u0, u1)
