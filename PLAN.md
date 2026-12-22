@@ -910,13 +910,28 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
     no frame at all; its towers lost their purpose when the skulls went behind the bars.
   - **The skulls are an optional walk back** (the bars, for a BLUE left behind); taken with BLUE in hand they do
     nothing, which is what he asked ("why that?").
-  **In work, rough, not for merge before his play: task `map26-pair-loose`** (worktree `.wt/ajar/map26-pair-loose`):
-  the Pair's two leaves both loose, one at the arena's stair as now, one on a tower of The Citadel; the night room
-  whole (no pane, no rusted leaf, no skulls; the bars shut for good): he walks in through BLUE from the start, sees
-  the brass frame, and BLUE is brought in after him with the Pair (a leaf carried in through BLUE, the other hung
-  outside, BLUE taken down and carried through). It is the fourth version's put-aside (a), whose stuck state went
-  with point 6. Proposed to him beside it and not begun: the fight by doors made to work (the four above) with
-  frames and held-back ammunition in the Circle and The Citadel.
+  **Built rough on 2026-12-22, NOT MERGED, waits for his play: worktree `.wt/ajar/map26-pair-loose`** (branch
+  `map26-pair-loose`, code 87ef414b; its own section is at the end of that branch's `PLAN.md`;
+  `cd /data/src/doom/doomer/.wt/ajar/map26-pair-loose && MAP=MAP26 ./run.sh`):
+  - **The first design failed in the model and was not built** (BLUE in the hub as now, the night room without its
+    pane, a leaf on a tower): 12 moves from the hub with no Circle, no Citadel, no arena, no leaf (GREEN carried in
+    through BLUE and hung in 109, BLUE walked in by Underhalls' closet). It is "Owed", B's known reason for `only`
+    and for the pane; the session (Claude on Fable) took the pane out without seeing it. Refusing the other colours
+    in 109 and 190 mends it (18 moves) and was not taken: it undoes B.
+  - **What is built** (`tools/puzzle26rough.py`, V2: 1,246,514 states, none stuck, the Circle, The Citadel and 667
+    each forced; with the frames, V2F, 1,247,003, the same): BLUE is the last fight's prize, at the top of the
+    arena's stair; both TEAL leaves loose in hub NW behind the yellow card's gate (one in the niche, one beside it);
+    the night room whole (no pane, 109 empty, no skulls, the bars shut for good); three new frames, 110 in The
+    Citadel's courtyard, 111 in the forecourt, 112 in the Circle's exit room (The Citadel's start and the east
+    court took none). A scripted walk with the Pair ends the level (MODE 16, the player put from place to place).
+  - **His to judge:** the Pair is not needed, GREEN (13 moves, a long walk back) or RED with GREEN in The Crusher's
+    hall (15) stand in for it, the Pair's way is 18; The Crusher and the yellow card are needed only for the
+    leaves; BLUE no longer shows the night room from the hub; whether the Pair has work in the middle at all
+    while the fight by doors is as it is. MODES 1, 8, 9 and 10 and `puzzle26.py` still describe the fourth version.
+  - After his word: mend, the model proper (`puzzle26.py`), the tests, the look, merge main, pack, check, merge;
+    or `wt.sh rm ajar map26-pair-loose`.
+  Proposed to him beside it and not begun: the fight by doors made to work (the four above) with held-back
+  ammunition in the Circle and The Citadel.
 - **Since the swap it follows MAP27** (2026-12-22, "The play order: MAP25, MAP27, MAP26, MAP28", at the end):
   `PLAN.md`'s "No wide door before MAP27" and any start words that assume MAP25 just behind him are to be looked at;
   MAP34 returns here.
