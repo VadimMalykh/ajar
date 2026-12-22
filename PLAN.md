@@ -70828,3 +70828,21 @@ hurts nothing; the megasphere; the secret once; every way in and back; T's floor
 **Traps.** Behind T's standing frame lies a third copy of the hall (not a portal): what stands in U and is to be seen from
 there needs a picture of its own (`AjarSideShelfMegaBack`). At the west rim the stair's step is under his box: he stands at
 8 as Doom puts him, but with somebody at that very spot he must stand at 16, or neither can move out of the other.
+
+**The last round on the packed package (2026-12-22, a worker on Opus for the session "side rooms" continued).** Main
+merged in three times, since it moved twice during the round (the side labs out; MAP24's far side 242 and MAP23's photograph;
+MAP23's stock rigs), the labs' leftovers here dropped (S4 in onside.zs's head, `AjarSide.moves`). `wt.sh pack` at
+e1c7fb7d. `tools/pkgdiff.py`:
+main's package against it: ajar.pk3 8097 of 8101 identical (mapinfo.txt, entry26test.zs, onside.zs, onsidelobby.zs
+differ; no map), the classic package MAP26.wad and the AJSF pictures; the classic package the same byte for byte in
+all three packs. All smoke with `+vid_preferbackend 2`, checks/failed, no script error in any log.
+- On the pack itself: MAP26 MODE 14 366/0, 1 90/0; MAP22 MODE 1 114/0, 18 351/0, 20 618/0.
+- On the pack before it (MAP23's rigs not in; of these maps' files only then.zs differs, the place of old corpses): MAP22
+  MODE 21 1/0 and 22 1/0 (pictures); MAP02 1 (out by the exit), 2, 3; MAP10 1, 2, 3 (out by the exit); MAP30 1 34/0,
+  5 64/0. MAP30's other modes and `excerptcheck.py` not run again: the wads of MAP02, MAP10 and MAP30 are main's.
+- On the first pack: MAP26 MODE 15 1/0 (49 pictures, each within 3% of the ones made before his play), 2 91/0, 3 16/0,
+  4 2/0, 5 6/0, 6 31/0, 7 15/0, 8 57/0, 9 1/0, 10 1/0, 11 15/0, 12 5/0, 13 1/0; `classic.py mapcheck MAP26` 99 problems
+  as above; `portalcheck.py` MAP26 main's list but for the numbers of sectors and lines, MAP02 and MAP22 as main's;
+  `mapcheck.py` map_hinges2, map_hinges10, map_asyouwere, map_dayreturn 7, 16, 12, 32, as before.
+- `puzzle26.py`: 935,973 states, every line True, 15 moves (in 3 GB only with `PYPY_GC_MAJOR_COLLECT=1.25`; without it
+  the container ends silently before the result).
