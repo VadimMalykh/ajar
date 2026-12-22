@@ -13,8 +13,8 @@ other thing of the map. One bend: THEN's sky sectors get a tag and one line the 
 day; the map's own sky is AJ7SKY, a clear night, in every build). tools/dogs_compare.py checks it.
 
 Untouched in every look: frames and their trim, far sides, the door leaves, the clocked door, RED, BLUE, the levers
-(the press's too), the glass (and the crush's glass strip, the press's face over it), the scales' readouts, S1 and
-S2, the brass door, the night room NOW (way_home) and its passage, and Doom's share: the stone where the hatches were NOW, the Doom gates' pads THEN, Doom's front door NOW (its
+(the press's too), the stock rigs' own pictures (tools/gfx_rig_body.py), the glass (and the crush's glass strip, the press's face over it), the scales' readouts, S1 and
+S2, the brass door, the night room NOW (way_home) and its passage, and Doom's share: the stone where the hatches were NOW, Doom's front door NOW (its
 leaf and its tracks; the wall over it is the house's).
 
 Groups: yard (the yard at both times), hall (NOW), runs, pens, passages, plates (every picture), things (the decor
@@ -148,7 +148,6 @@ def apply(S, n):
     for i, s in enumerate(secs):
         b, T = nbox(i), is_then(i)
         sky = s["ctex"] == "F_SKY1"
-        pad = s["ftex"] == S.PAD
         if i in NEW:
             how = dict(NEW[i])
             if how.pop("shutter", False):           # THEN: a window or doorway shuttered (its back the gates' leaf)
@@ -174,7 +173,7 @@ def apply(S, n):
             KEEP.append(i)
         elif within(b, S.KRUN) or within(b, S.SRUN) or b == SFUN or within(b, S.BRUN) or b == BFUN or \
                 (T and b == S.IRUN) or (not T and b in (ANTE, GUARD)):
-            dress(i, "runs", "RW", ftex=None if pad else "RF", ctex=None if sky else "RC")
+            dress(i, "runs", "RW", ftex="RF", ctex=None if sky else "RC")
         elif not T and b == DOORWAY:
             dress(i, "runs", "RW", ftex="RF", ctex="RC", way=True)
         elif b in PEN_BOXES:
@@ -378,8 +377,9 @@ def hang(S, L, D):
                 note="6, KEEPERS ONLY", lines=("KEEPERS ONLY",), head=96)
 
     # 7. the name boards: one on each run's wall, a small one by its hatch in the passage
-    # (the kennels' board: east of the gallery's doorway since the house is bigger; its windows were here)
-    for a, b, out, run, whens in (((-168, 1216), (-24, 1216), (0, 1), "kennels", BOTH),
+    # (the kennels' board: on the south wall between the gates of pens 2 and 3 since rig 3 stands on the north one, where
+    # it was, east of the gallery's doorway)
+    for a, b, out, run, whens in (((-416, 960), (-288, 960), (0, -1), "kennels", BOTH),
                                   ((1408, 960), (1408, 1088), (1, 0), "stalls", BOTH),
                                   ((384, 1280), (576, 1280), (0, -1), "isolation", BOTH),
                                   ((912, 224), (912, 352), (1, 0), "big", BOTH)):

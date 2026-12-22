@@ -13,6 +13,7 @@ NOW: the whitewash green with algae from the floor up and grey above, fallen in 
 rotted through at the foot, some gone; the straw black and thin, the paviours heaved; the slates cracked, the chalk
 half rubbed off; the tar dull. Drawn a little lighter than it would be, to read at light 120.
 """
+import functools
 import math
 import random
 
@@ -1655,8 +1656,8 @@ def p_days(w, spec, then):
 
 INTAKE = ("INTAKE",
           ("DAY 1", "ROSIE", "RIG 2"), ("DAY 9", "BRUTUS", "RIG 2"), ("DAY 40", "DUKE", "RIG 2"),
-          ("DAY 212", "TINY", "RIG 2  CAME SMALL"), ("DAY 380", "PINKY", "BY THE STONE"),
-          "SINCE: BY THE STONES.", "THERE IS ALWAYS ANOTHER.")
+          ("DAY 212", "TINY", "RIG 2  CAME SMALL"), ("DAY 380", "PINKY", "RIG 3"),
+          "SINCE: RIGS 3 TO 5.", "THERE IS ALWAYS ANOTHER.")
 INTAKE_KEEP = ("RIG 2", "ALWAYS ANOTHER")          # NOW: what is still to be read
 
 
@@ -1749,6 +1750,299 @@ def photo_tones(then):
     """The animal's tones in textures.txt (a desaturated translation from the print's darkest to its lightest)."""
     lo, hi = (DARK_P, LIGHT_P) if then else FADE_P
     return tuple(",".join(f"{v / 255:.3f}" for v in c) for c in (lo, hi))
+
+
+# The people in a print: a person is a body of rounded parts (a coat lofted over ellipses, limbs, head, hands), lit from
+# the left as the rest of the scene and seen from the camera's eye height, brought down to the print's pixels nine
+# samples a pixel. Coordinates: 60 to a grown man's height, x right in the print, y up from the floor, z to the camera.
+# front, look: where the body and the face are turned (x, z); coat: rows from the collar to the hem (y, its middle x and
+# z, half its breadth, half its depth); limbs: (material, joints with their radii); hands: (middle, half sizes);
+# feet: (heel, toe); pole: its butt and the end of the drawn part, past the front hand (photo_parts draws the rest).
+KEEPER_POLE = dict(                       # young, lean, dark hair, parted: braced back, the pole in both hands
+    front=(0.8, 0.6), look=(0.93, 0.37), head=(-3.6, 55.2, 0.6), nod=0.12, hair="dark", seed=3,
+    coat=((50.2, -4.0, 0, 2.6, 2.2), (48.6, -4.1, 0, 5.6, 2.9), (46.5, -4.1, 0, 6.7, 3.5), (42, -3.7, 0.2, 6.2, 4.2),
+          (36, -2.8, 0.3, 5.1, 3.9), (31, -2.0, 0.3, 5.7, 4.9), (25, -1.2, 0.3, 6.4, 6.5), (18.6, -0.7, 0.3, 7.0, 8.2)),
+    limbs=(("coat", ((-8.2, 46.6, 4.8, 2.5), (-7.6, 36.4, 9.6, 2.1), (0.6, 34.9, 8.6, 1.6))),
+           ("coat", ((0.0, 46.6, -4.4, 2.5), (6.6, 38.4, -1.0, 2.0), (13.2, 34.2, 3.4, 1.55))),
+           ("cloth", ((-4.2, 29, 2.4, 3.6), (-6.4, 15.6, 5.2, 2.5), (-12.2, 3.0, 2.2, 1.7))),
+           ("cloth", ((0.8, 29, -2.2, 3.5), (6.0, 16.0, 0.6, 2.4), (10.4, 3.0, 1.6, 1.7)))),
+    hands=(((2.9, 34.5, 8.6), (1.9, 1.8, 1.6)), ((15.4, 33.3, 4.2), (1.9, 1.8, 1.6))),
+    feet=(((-13.4, 1.5, 1.4), (-8.0, 1.1, 5.0)), ((9.4, 1.5, 1.2), (15.6, 1.1, 3.4))),
+    pole=((-3.4, 35.3, 9.0), (18.4, 32.9, 3.6)))
+KEEPER_BOARD = dict(                      # older, heavy, bald on top, glasses and a moustache: writes on his clipboard
+    front=(0.5, 0.866), look=(0.86, 0.51), head=(0.6, 55.4, 0.8), nod=0.2, hair="bald", seed=11,
+    coat=((50.4, 0, 0, 2.8, 2.4), (48.8, 0, 0, 5.8, 3.2), (46.5, 0, 0.1, 7.0, 4.1), (42, 0, 0.5, 6.9, 5.2),
+          (36, 0.2, 0.9, 6.9, 5.9), (31, 0.2, 0.8, 7.0, 5.9), (25, 0.1, 0.4, 7.0, 5.6), (18.0, 0, 0.2, 7.3, 5.7)),
+    limbs=(("coat", ((-6.0, 46.6, 3.6, 2.6), (-8.6, 36.6, 5.6, 2.3), (-0.6, 38.6, 10.2, 1.7))),
+           ("coat", ((6.0, 46.6, -3.4, 2.6), (9.2, 36.6, 0.0, 2.2), (7.6, 35.4, 7.2, 1.7))),
+           ("cloth", ((-3.0, 28, 1.8, 3.6), (-3.4, 15.5, 2.8, 2.6), (-3.6, 3.0, 1.8, 1.9))),
+           ("cloth", ((3.2, 28, -1.6, 3.6), (4.0, 15.5, 0.0, 2.6), (4.4, 3.0, -1.4, 1.9)))),
+    hands=(((1.5, 40.6, 11.2), (1.9, 1.6, 1.6)), ((7.6, 36.4, 10.2), (1.5, 1.9, 1.6))),
+    feet=(((-4.0, 1.5, 0.6), (-2.6, 1.2, 6.6)), ((3.8, 1.5, -2.6), (8.0, 1.2, 2.2))),
+    board=((4.2, 38.8, 10.6), 3.6, 4.6))
+PERSON_LIGHT = (-0.46, 0.7, 0.55)         # to the light: the flash, left of the camera and over it
+PERSON_GLARE = (0.86, 0.1, -0.1)          # and to the frame's glare at the right, which lights their far edges
+PERSON_TONES = {"coat": 0.98, "cloth": 0.29, "shoe": 0.13, "skin": 0.84, "dark": 0.18, "bald": 0.3, "pole": 0.16,
+                "board": 0.4}
+
+
+def _person_body(who):
+    """`who` (KEEPER_*) as (dist, tone): dist(x, y, z) the distance to his surface and what is there, tone(x, y, z,
+    what) how light it is painted."""
+    fx, fz = who["front"]
+    lx, lz = who["look"]
+    hx, hy, hz = who["head"]
+    cn, sn = math.cos(who["nod"]), math.sin(who["nod"])
+    coat, seed = who["coat"], who["seed"]
+    top, hem = coat[0][0], coat[-1][0]
+
+    def limb(p, joints, fold):
+        best = 99.0
+        for (ax, ay, az, ra), (bx, by, bz, rb) in zip(joints, joints[1:]):
+            dx, dy, dz = bx - ax, by - ay, bz - az
+            n2 = dx * dx + dy * dy + dz * dz
+            t = min(1.0, max(0.0, ((p[0] - ax) * dx + (p[1] - ay) * dy + (p[2] - az) * dz) / n2))
+            r = ra + (rb - ra) * t
+            if fold:                                             # the cloth's creases, across it and drawn aslant
+                r += fold * math.sin(t * math.sqrt(n2) * 1.7 + (p[0] - p[2]) * 0.6 + seed)
+            best = min(best, math.dist(p, (ax + dx * t, ay + dy * t, az + dz * t)) - r)
+        return best
+
+    def egg(x, y, z, a, b, c):
+        k = math.sqrt((x / a) ** 2 + (y / b) ** 2 + (z / c) ** 2)
+        return (k - 1) * min(a, b, c) if k < 1 else k * (k - 1) / math.sqrt((x / a ** 2) ** 2 + (y / b ** 2) ** 2
+                                                                           + (z / c ** 2) ** 2)
+
+    def trunk(y):                                                # the coat: (its middle there, breadth, depth)
+        yy = min(top, max(hem, y))
+        for a, b in zip(coat, coat[1:]):
+            if yy >= b[0]:
+                t = (a[0] - yy) / (a[0] - b[0])
+                return [a[i] + (b[i] - a[i]) * t for i in range(1, 5)]
+
+    def local(x, y, z):                                          # on the coat: to his left, to his front
+        cx, cz, rs, rf = trunk(y)
+        x, z = x - cx, z - cz
+        return x * fz - z * fx, x * fx + z * fz, rs, rf
+
+    def face(x, y, z):                                           # on the head: to his left, up, to his front
+        x, y, z = (x - hx) / 1.1, (y - hy) / 1.1, (z - hz) / 1.1
+        s, f = x * lz - z * lx, x * lx + z * lz
+        return s, y * cn + f * sn, f * cn - y * sn
+
+    def dist(x, y, z):
+        p = (x, y, z)
+        s, f, rs, rf = local(x, y, z)
+        a = math.atan2(s, f)
+        low = max(0.0, (38 - y) / (38 - hem))                     # the skirt hangs in folds, deeper to the hem
+        k = 1 + 0.1 * low * math.sin(5 * a + seed) + 0.04 * low * math.sin(9 * a + 2 * seed)
+        k += 0.026 * math.sin(y * 1.3 + 2.2 * a + seed) * (1 - low)     # drawn across the chest and the back
+        d = (math.hypot(s / (rs * k), f / (rf * k)) - 1) * min(rs, rf)
+        d = max(d, y - top, hem - y)
+        for m, joints in who["limbs"]:
+            if m == "coat":
+                e = limb(p, joints, 0.17)
+                h = max(0.0, 1.1 - abs(d - e)) / 1.1             # sewn on: a soft join
+                d = min(d, e) - h * h * 0.27
+            elif hem - 2 < y < 33:                               # the skirt drawn over the thighs
+                e = max(limb(p, joints[:2], 0) - 1.1, hem - y)
+                h = max(0.0, 3 - abs(d - e)) / 3
+                d = max(min(d, e) - h * h * 0.75, hem - y)
+        best, what = d, "coat"
+        for m, joints in who["limbs"]:
+            if m != "coat" and y < 32:
+                e = limb(p, joints, 0.12)
+                if e < best:
+                    best, what = e, m
+        for (ax, ay, az), (bx, by, bz) in who["feet"]:
+            e = max(limb(p, ((ax, ay, az, 1.6), (bx, by, bz, 1.35)), 0), -y)
+            if e < best:
+                best, what = e, "shoe"
+        for (cx, cy, cz), (a, b, c) in who["hands"]:
+            e = egg(x - cx, y - cy, z - cz, a, b, c)
+            if e < best:
+                best, what = e, "skin"
+        if "pole" in who:
+            (ax, ay, az), (bx, by, bz) = who["pole"]
+            e = limb(p, ((ax, ay, az, 0.75), (bx, by, bz, 0.75)), 0)
+            if e < best:
+                best, what = e, "pole"
+        if "board" in who:                                       # its back to us, its head away from him and up
+            (cx, cy, cz), w, h = who["board"]
+            s, f = (x - cx) * fz - (z - cz) * fx, (x - cx) * fx + (z - cz) * fz
+            u, n = (y - cy) * 0.8 + f * 0.6, f * 0.8 - (y - cy) * 0.6
+            e = max(abs(s) - w, abs(u) - h, abs(n) - 0.35)
+            if e < best:
+                best, what = e, "board"
+        if y > 47:                                               # the neck, the head
+            s, u, f = face(x, y, z)
+            e = limb(p, ((hx - lx * 0.6, hy - 2, hz - lz * 0.6, 1.75), (coat[1][1], coat[1][0], coat[1][2], 2.1)), 0)
+            g = egg(s, u - 0.6, f + 0.3, 3.0, 3.7, 3.6)           # the skull, the jaw, the nose, the brow, the ears
+            h = egg(s, u + 1.9, f - 0.9, 2.2, 2.4, 2.4)
+            t = max(0.0, 1.4 - abs(g - h)) / 1.4
+            g = min(g, h) - t * t * 0.35
+            g = min(g, limb((s, u, f), ((0, 0.6, 3.1, 0.35), (0, -0.9, 3.9, 0.62)), 0))
+            g = min(g, egg(s, u - 1.0, f - 2.6, 2.1, 0.5, 0.9), egg(abs(s) - 3.0, u + 0.4, f + 0.2, 0.5, 1.1, 0.8))
+            e = min(e, g)                                        # (a head a tenth larger than these numbers)
+            w = "skin"
+            if who["hair"] == "dark":                            # combed over from the parting, short at the neck
+                h = max(egg(s + 0.2, u - 1.3, f + 0.8, 3.3, 3.7, 3.9), 1.5 + 0.45 * f - 0.25 * s - u if f > 0.4 else
+                        -0.4 - u if f > -0.7 else -2.2 - u)
+                h += 0.16 * math.sin(3 * s + 1.5 * f)
+            else:                                                # a ring from ear to ear
+                h = max(egg(s, u - 0.2, f + 0.8, 3.4, 3.2, 3.7), u - 1.6, -2.0 - u, f - 0.1)
+            if h < e:
+                e, w = h, who["hair"]
+            if e < best:
+                best, what = e, w
+        return best, what
+
+    def tone(x, y, z, what):
+        v = PERSON_TONES[what]
+        if what == "skin" and y > 50.5:
+            s, u, f = face(x, y, z)
+            if f > 1:
+                e = math.hypot((abs(s) - 1.25) / 0.75, (u - 0.25) / 0.5)
+                if e < 1:                                        # the eyes in the brow's shadow; behind glass, lit
+                    v = 0.2 if who["hair"] == "dark" else 0.62
+                elif who["hair"] == "bald" and e < 1.8:          # his glasses' rims
+                    v = 0.34
+                elif abs(u + 2.35) < 0.3 and abs(s) < 1.1:       # the mouth
+                    v = 0.34
+                elif who["hair"] == "bald" and abs(u + 1.75) < 0.45 and abs(s) < 1.5:
+                    v = 0.4
+            if who["hair"] == "bald" and abs(u - 0.4) < 0.22 and -0.3 < f <= 2.6:
+                v = 0.25                                         # their arm to the ear
+        elif what == "coat" and any(math.dist((x, y, z), c) < 2.5 for c, _ in who["hands"]):
+            v = 0.6                                              # the cuff's edge
+        elif what == "coat":
+            s, f, rs, rf = local(x, y, z)
+            if f > 0.35 * rf and math.hypot(s / rs, f / rf) < 1.25:
+                w = max(0.0, (y - 41.5) * 0.3)                  # the neck's opening: shirt, tie; the lapels; the edge
+                if y > 41.5 and abs(s) < w:
+                    v = 0.16 if abs(s) < 0.6 else 0.85
+                elif y > 41.5 and abs(s) < w + 0.45:
+                    v = 0.5
+                elif y > 41.5 and abs(abs(s) - w - 2.0 + max(0.0, y - 46) * 0.3) < 0.28:
+                    v = 0.62
+                elif y < 26 and abs(s + 0.5) < (26 - y) * 0.16:  # open under the last button
+                    v = 0.2
+                elif y <= 41.5 and abs(s + 0.5) < 0.32:
+                    v = 0.55
+                elif y < 41 and min(abs(y - b) for b in (39.4, 34.4, 29.4)) < 0.5 and abs(s - 0.6) < 0.5:
+                    v = 0.25                                     # the buttons
+                elif abs(y - 42.6) < 0.33 and 2.6 < s < 5.4 or abs(y - 30.2) < 0.33 and 2.6 < abs(s) < 5.6:
+                    v = 0.5                                      # the pockets' edges
+                elif 38.8 < y < 42.6 and (abs(s - 2.6) < 0.25 or abs(s - 5.4) < 0.25):
+                    v = 0.75
+        elif what == "board":
+            (cx, cy, cz), w, h = who["board"]
+            f = (x - cx) * fx + (z - cz) * fz
+            if f * 0.8 - (y - cy) * 0.6 < -0.05 or (y - cy) * 0.8 + f * 0.6 > h - 1.5:   # the sheets, one turned over
+                v = 0.95
+        return v
+
+    return dist, tone
+
+
+@functools.lru_cache(None)
+def _person_pixels(name, hp, camx, horizon, wall):
+    """The person `name` (KEEPER_...) hp pixels high as [(x, y, luminance, cover)] from his feet's spot (y down), the
+    camera camx to the right of it and `horizon` over it, the back wall's foot `wall` pixels over it; first his
+    shadow on the floor, then himself."""
+    who = globals()[name]
+    dist, tone = _person_body(who)
+    k = 60 / hp
+    n = math.sqrt(sum(c * c for c in PERSON_LIGHT))
+    li = [c / n for c in PERSON_LIGHT]
+    ox, oy, oz = camx * k, horizon * k, 200.0
+    SS = 3
+
+    def lit(x, y, z, reach):                                     # 0 in shadow .. 1
+        t, r = 0.6, 1.0
+        while t < reach:
+            d = dist(x + li[0] * t, y + li[1] * t, z + li[2] * t)[0]
+            if d < 0.02:
+                return 0.0, t
+            r = min(r, 5 * d / t)
+            t += max(0.25, d * 0.8)
+        return r, reach
+
+    def ray(px, py, floor):
+        """What is seen at (px, py): (luminance, True), or if `floor` a shadow on it (depth, False), or None."""
+        dx, dy, dz = px - ox, py - oy, -oz
+        m = math.sqrt(dx * dx + dy * dy + dz * dz)
+        dx, dy, dz = dx / m, dy / m, dz / m
+        t, end = (oz - 17) / -dz, (oz + 17) / -dz
+        near[0] = 99.0
+        while t < end:
+            x, y, z = ox + dx * t, oy + dy * t, oz + dz * t
+            d, what = dist(x, y, z)
+            near[0] = min(near[0], d)
+            if d < 0.03:
+                break
+            t += d * 0.75
+        else:
+            if not floor:
+                return None
+            t = oy / -dy
+            x, z = ox + dx * t, oz + dz * t
+            if not -45 < z < 14:
+                return None
+            r, far = lit(x, 0.0, z, 60)
+            return (1 - r) * 0.7 * math.exp(-far / 26 if r == 0 else -1.0), False
+        e = 0.12
+        nx = dist(x + e, y, z)[0] - dist(x - e, y, z)[0]
+        ny = dist(x, y + e, z)[0] - dist(x, y - e, z)[0]
+        nz = dist(x, y, z + e)[0] - dist(x, y, z - e)[0]
+        m = math.sqrt(nx * nx + ny * ny + nz * nz) or 1.0
+        nx, ny, nz = nx / m, ny / m, nz / m
+        x, y, z = x + nx * 0.1, y + ny * 0.1, z + nz * 0.1
+        ao = 1.0                                                 # the light that finds its way into a hollow
+        for h, f in ((0.8, 0.34), (2.0, 0.2), (4.0, 0.08)):
+            ao -= f * max(0.0, 1 - dist(x + nx * h, y + ny * h, z + nz * h)[0] / h)
+        dif = max(0.0, nx * li[0] + ny * li[1] + nz * li[2])
+        if dif > 0:
+            dif *= lit(x, y, z, 14)[0]
+        dif += 0.32 * max(0.0, sum(a * b for a, b in zip((nx, ny, nz), PERSON_GLARE))) * max(0.3, ao)
+        rim = 0.7 + 0.3 * min(1.0, 1.6 * abs(nx * dx + ny * dy + nz * dz))
+        return tone(x, y, z, what) * (0.45 * max(0.2, ao) + 0.68 * dif) * rim, True
+
+    near = [0.0]
+    out, body = [], []
+    for y in range(-int(hp * 1.04), int(hp * 0.16)):
+        for x in range(-int(hp * 0.36), int(hp * 0.7)):
+            v = c = s = 0.0
+            r = ray((x + 0.5) * k, -(y + 0.5) * k, y >= -wall)
+            if near[0] > 1.3 * k:                                # nothing of him in this pixel
+                if r and r[0] > 0.05:
+                    out.append((x, y, 0.05, r[0]))
+                continue
+            for j in range(SS):
+                for i in range(SS):
+                    r = ray((x + (i + 0.5) / SS) * k, -(y + (j + 0.5) / SS) * k, y >= -wall and i == j)
+                    if r and r[1]:
+                        v, c = v + r[0], c + 1
+                    elif r:
+                        s += r[0]
+            if s > 0.05:
+                out.append((x, y, 0.05, s / SS))
+            if c:
+                body.append((x, y, v / c, c / (SS * SS)))
+    return out + body
+
+
+def _person_at(name, x, y, z, hp, camx, horizon):
+    """Where the point (x, y, z) of the person is in the print, from his feet's spot (y down)."""
+    k = 60 / hp
+    ox, oy, oz = camx * k, horizon * k, 200.0
+    f = oz / (oz - z)
+    return (ox + (x - ox) * f) / k, -(oy + (y - oy) * f) / k
+
+
+# the two at rig 2's first run: who, his feet's spot in the scene, his height in pixels
+PHOTO_KEEPERS = (("KEEPER_BOARD", 17, 124, 63), ("KEEPER_POLE", 43, 121, 61))
+PHOTO_EYE = (97, 65)                      # the scene's vanishing point: the camera opposite its middle, at eye height
 
 
 def _lum_scene(W, H, seed):
@@ -1852,48 +2146,9 @@ def _lum_scene(W, H, seed):
             d = math.hypot((x - (ox1 + ox2) / 2) / 1.6, (y - HZ) * 1.4) / 46
             if d < 1:
                 put(x, y, 0.75, 0.55 * (1 - d) ** 1.5)
-    # the keepers: white coats, dark trousers; the nearer one holds the catch pole out with both hands
-    for (bx, by, hp, hair, pole) in ((22, 127, 62, 0.18, False), (44, 121, 60, 0.55, True)):
-        sh = hp * 0.14
-        rect(bx - sh - 2, by - 1, bx + sh + 8, by + 2, 0.0, 0.3)            # the shadow at the feet
-        leg = hp * 0.075
-        for dx in (-leg - 1, 1):
-            rect(bx + dx, by - hp * 0.28, bx + dx + leg, by - 1, 0.16)       # the trousers
-            rect(bx + dx - 1, by - 2, bx + dx + leg + 1.5, by, 0.06)        # the shoes
-        y_sh, y_hem = by - hp * 0.8, by - hp * 0.26
-        for y in range(int(y_sh), int(y_hem) + 1):                          # the coat
-            t = (y - y_sh) / max(1, y_hem - y_sh)
-            half = sh * (0.92 + 0.22 * t)
-            for x in range(int(bx - half), int(bx + half) + 1):
-                f = (x - (bx - half)) / (2 * half)
-                v = 0.95 - max(0.0, f - 0.55) * 0.55
-                if abs(x - bx) < 0.6 and y > y_sh + 3:
-                    v = 0.7                                                  # its front edge
-                put(x, y, v)
-        for k in range(3):                                                  # buttons, a breast pocket
-            put(int(bx) + 1, int(y_sh + 6 + k * 6), 0.4)
-        rect(bx - sh * 0.7, y_sh + 5, bx - sh * 0.2, y_sh + 6, 0.62)
-        rect(bx - 2, y_sh - 1, bx + 3, y_sh + 3, 0.78)                      # the collar, a tie
-        put(int(bx), int(y_sh + 2), 0.2)
-        put(int(bx), int(y_sh + 3), 0.2)
-        rad = hp * 0.075
-        hx, hy = bx + 0.5, by - hp * 0.885
-        disc(hx - 0.3, hy - rad * 0.3, rad, hair)                           # the hair
-        disc(hx + 0.5, hy + rad * 0.15, rad * 0.8, 0.62)                    # the face (turned to the rig)
-        put(int(hx + rad * 0.45), int(hy), 0.3)                             # an eye
-        rect(hx - rad - 0.5, hy - rad * 0.1, hx - rad + 1, hy + rad * 0.5, 0.55)   # an ear
-        rect(hx - 1, hy + rad - 1, hx + 2, hy + rad + 1, 0.5)              # the neck
-        if pole:                                                            # both arms forward to the pole
-            for k in range(9):
-                rect(bx + sh - 2 + k, y_sh + 8 + k * 0.4, bx + sh + k, y_sh + 12 + k * 0.4, 0.86)
-            disc(bx + sh + 8, y_sh + 12, 1.6, 0.55)
-        else:                                                               # a clipboard against his chest
-            for k in range(6):
-                rect(bx + sh - 1, y_sh + 10 + k, bx + sh + 1, y_sh + 11 + k, 0.86)
-            rect(bx - 3, y_sh + 12, bx + sh + 2, y_sh + 24, 0.92)
-            rect(bx - 3, y_sh + 12, bx + sh + 2, y_sh + 13, 0.3)
-            for k in range(3):
-                rect(bx - 2, y_sh + 15 + k * 3, bx + sh, y_sh + 16 + k * 3, 0.6)
+    for name, bx, by, hp in PHOTO_KEEPERS:                       # the keepers, each with his shadow on the floor
+        for x, y, v, a in _person_pixels(name, hp, PHOTO_EYE[0] - bx, by - PHOTO_EYE[1], by - HZ):
+            put(bx + x, by + y, v, a)
     return L
 
 
@@ -1996,15 +2251,16 @@ def photo_parts(wall, spec, then):
         z += 14
     # over the animal: the pole from the keeper's hands to the noose round its neck
     sx, sy = px0 + m, py0 + m
-    pole = shade(dark, 1.4)
-    hx, hy = 44 + 60 * 0.14 + 8, 121 - 60 * 0.8 + 12
+    name, bx, by, hp = PHOTO_KEEPERS[1]                          # (its butt and his hands on it: _person_pixels)
+    hx, hy = _person_at(name, *globals()[name]["pole"][1], hp, PHOTO_EYE[0] - bx, by - PHOTO_EYE[1])
+    hx, hy = bx + hx, by + hy - 0.5
     nxk, nyk = PHOTO_SPRITE[1] + 14, PHOTO_SPRITE[2] + 16
     n = 120
     for i in range(n + 1):
         x = hx + (nxk - hx) * i / n
         y = hy + (nyk - hy) * i / n
-        for dy in (0, 1):
-            over.px[(sy + int(y) + dy) * W2 + sx + int(x)] = list(pole) + [255]
+        for dy, v in ((0, 0.2), (1, 0.04)):
+            over.px[(sy + int(y) + dy) * W2 + sx + int(x)] = list(mix(dark, light, v)) + [255]
     for k in range(40):                                          # the noose
         a = 2 * math.pi * k / 40
         x, y = nxk + 5 * math.cos(a), nyk + 3 + 6 * math.sin(a)
