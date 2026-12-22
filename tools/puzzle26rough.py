@@ -1,5 +1,5 @@
 """MAP26, the rough version with the Pair's two leaves loose (PLAN.md, "MAP26: the Pair's two leaves loose, rough"):
-its model. A variant of tools/puzzle26.py, which stays the built level's; the build does not run this one. Its result: a skip (the shortest way needs no leaf), so the version was not built.
+its model. A variant of tools/puzzle26.py, which stays the built level's; the build does not run this one. The first design had a skip and was not built; V2 is built rough, with three of V2F's five frames.
 
     pypy3 tools/puzzle26rough.py skips     the searches for the shortest way, and the ways that leave a part out
     pypy3 tools/puzzle26rough.py full      every state reached, and those from which the end is not
@@ -23,13 +23,15 @@ GATES = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 BEHIND = dict(N="aN", NE="NE", E="aE", SE="SC", S="J1", SW="aSW", W="aW", NW="NW")
 FRAMES = {g: "H" for g in GATES}
 FRAMES.update(FA="A", C1="CH", C2="CH", DN="DA", DYN="DY", DYS="DY", PIT="SC", O108="R36", N109="NR", BRASS="NR")
+if "V2F" in sys.argv:                    # V2 with five frames more: The Citadel's three, the exit room's, the east court's
+    FRAMES.update(TA="T", TB="T", TC="T", OD="ON", CE="CR")
 FL = list(FRAMES)
 FPLACE = [PI[FRAMES[f]] for f in FL]
 DOORS = ["GREEN", "RED", "YELLOW", "BLUE", "VIOLET", "TEAL1", "TEAL2"]
 FAR = dict(GREEN="CL", RED="CB", YELLOW="K", BLUE="NR", VIOLET="AR")
 HOME = dict(GREEN="A", RED="aN", YELLOW="aW", BLUE="NW", VIOLET="CN", TEAL1="DT", TEAL2="T")
-# V2: BLUE at the arena's stair (after 667), both leaves where BLUE leaned; V2T: both leaves in The Citadel
-VARIANTS = {"V2": dict(BLUE="DT", TEAL1="NW", TEAL2="NW"), "V2T": dict(BLUE="DT", TEAL1="T", TEAL2="T")}
+# V2F: V2 and five frames more (FRAMES). V2: BLUE at the arena's stair (after 667), both leaves where BLUE leaned; V2T: both leaves in The Citadel
+VARIANTS = {"V2": dict(BLUE="DT", TEAL1="NW", TEAL2="NW"), "V2F": dict(BLUE="DT", TEAL1="NW", TEAL2="NW"), "V2T": dict(BLUE="DT", TEAL1="T", TEAL2="T")}
 GATE_KEY = dict(W="red", NW="yellow", SE="blue")
 BRASS = FL.index("BRASS")
 HOMEPOS, CARRIED = 30, 31                # a door's position: a frame's number, or one of these

@@ -70521,7 +70521,8 @@ at first.) Merged after it. **Not played by Vadim.**
 
 ## MAP26: the Pair's two leaves loose, rough (task map26-pair-loose, 2026-12-22; a worker on Opus for Claude on Fable)
 
-**Stopped at the model: the design as given has a skip. No map was built, there is nothing to play yet.**
+**The first design had a skip and was not built (below). Variant V2 was then chosen and is built rough, to be played:
+"Built rough", at this section's end.**
 
 The design tried: both TEAL leaves loose (one at the arena's stair as now, one in The Citadel at the place of one of
 id's skulls), the night room whole (no pane: BLUE hung anywhere is a way in and out on foot), the skulls out and id's
@@ -70569,3 +70570,45 @@ taking any door. V2: both leaves where BLUE leaned (hub NW, the yellow card's ga
 - Without a leaf, GREEN or RED must hang in the night room: YELLOW and VIOLET, alone or together, do not do it.
 - **RED's Crusher and the yellow card are no longer forced**: only BLUE's gate (NW) asked for that card. In V2 the
   Pair's way needs it (the leaves are behind that gate), in V2T nothing does.
+
+### Built rough (2026-12-22): V2 with three frames more
+
+**To play**: `cd /data/src/doom/doomer/.wt/ajar/map26-pair-loose && MAP=MAP26 ./run.sh` (reads that worktree's
+`build/ajar.pk3` and `build/ajar-classic.pk3`; the main checkout has nothing of it). Not merged, waits for his play.
+
+**What is built** (`tools/map_anydoor.py`, `src/zscript/map26.zs`; "own" coordinates are the id map's):
+- BLUE leans at the top of the arena's stair (Dead Simple's own (-656, -200)), where the loose TEAL leaf leaned.
+- Both TEAL leaves are loose, in the hub's NW: one in the niche where BLUE leaned (1120, 3232), the other just outside
+  it on the slanted wall to the west (1033, 3314): the niche is 64 wide and holds one leaf. Taking either lets the ledges
+  down (it was BLUE).
+- The night room is whole, no pane: BLUE hung anywhere is a way in and out on foot. 109 empty, any door; 190 as it was.
+- No skulls; the three bars have no special and never open.
+- Three ordinary frames more, 128 by 128, any door:
+  - **110**, The Citadel's courtyard (sector 39): its west wall x -368, y 496..624, 64 north of the doorway to the arena.
+  - **111**, the forecourt: its north wall y 2376, x 360..488, 104 east of the bars. Its stub is 48 deep, not 80 (the
+    brass frame's recess is behind).
+  - **112**, the Circle's exit room (sector 118): its north wall y 2688, x 2240..2368. id's wall there is lines of 64; two
+    of them (830, 831) were joined to one. No wall was moved. Further west its open leaf stood across the doorway to The
+    Citadel and a USE at the leaf met the doorway.
+- **Left out, no wall that takes a frame**: The Citadel's start (the block round the alcove has slanted sides and walls
+  of 64 to 96; the gatehouse's walls have rooms, not void, behind them; the nearest wall that takes one is about 1000
+  away) and the Circle's east court, sector 95 (its long walls are slanted, the one straight wall of 128 holds the doorway's far end
+  251). The yard one stair up from the court (sector 67) has straight walls that take one, e.g. line 318, y 1728, x
+  1872..2472: not built, it is not the place asked for.
+
+**The model, V2F** (V2 with all five frames; `pypy3 tools/puzzle26rough.py full V2F`, 10 min, `ways V2F`): 1247003
+states, 15343827 moves, 0 stuck; the Circle, The Citadel and 667 each still forced; the shortest way 13 moves, the same as V2's,
+with no leaf in it; RED instead of the Pair 15, the Pair bringing BLUE in 18. The map has three of the five frames. That set was
+not searched by itself; V2 (none of them) and V2F (all) both have no stuck state, and equal frames are merged in the model.
+
+**Checks**: MODE 16 (new, `tools/smoke_MAP26_16.cfg`), the way with the Pair: 32 checks, 0 failed, `levelExited=1`. It takes, hangs
+and walks through every door by the player's USE and keys, in god mode with the arena's monsters only, but is PUT from
+place to place (the three cards given): the long ways between are not walked in it.
+On the package to be played: `classic.py mapcheck MAP26` 97 problems, the same list as main's; `thingcheck` 20, as main;
+`itemcheck` 0; `leafcheck`: the leaves in 109 to 112 and 190 stand clear.
+
+**Rough or missing**: MODES 1, 8, 9 and 10 are the fourth version's and fail or stop on this one (they want the rusted
+leaf, the skulls, the pane); `tools/puzzle26.py`, the build's model, still describes the fourth version; no look pass
+(the second leaf only stands against its wall; the bars look like id's key doors and say nothing when used); fights,
+budget and texts untouched; saves of the merged MAP26 do not fit this one. **The Pair is still not needed** (GREEN or
+RED can stand in for it).

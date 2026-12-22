@@ -32,6 +32,9 @@
 //   its prize can be fetched. Since the fourth version id's switch in 58 (line 462: S1 Plat_RaiseAndStayTx0 50004) does
 //   it too: whichever comes first, and only once (the other is then refused: WorldLinePreActivated, WorldTick).
 // - The night room's bars (tags 6004 to 6006) are id's key doors with skull locks, from either side: nothing here.
+// ROUGH, branch map26-pair-loose (PLAN.md, "MAP26: the Pair's two leaves loose, rough"): BLUE leans at the arena stair's
+// top, both TEAL leaves in NW (taking either lets the ledges down), the night room is whole, the bars never open, three
+// frames more (110 to 112). MODE=16 is its walk; MODES 1, 8, 9 and 10 are still the fourth version's and fail on it.
 // The doors' rules for MAP26 alone (AjarSense, enemies.zs: Wide, DoomEyes, LeadsToMonsters, Leashed) are there, and
 // the leash of the hub's key gates (doomlab.zs, AjarDoomLab.Leash).
 
@@ -60,7 +63,7 @@ class Map26 : EventHandler
 	int waveAt, wave2At, lastFightAt, ledgesAt, stairAt, bridgeAt, bridgeRefused;
 	int exitLines;                   // lines with an exit special at the load (none: id's exits are off; the way out is built)
 	Array<Actor> islanders;          // what stood on the island at the load
-	AjarDoor blueDoor;
+	Array<AjarDoor> nwLeaves;        // (rough) the two TEAL leaves leaning in NW
 	Actor keeper667;                 // an arachnotron out of the world once 667 has risen (Keep667)
 	const KEEP_X = 3400; const KEEP_Y = 1260;     // (in the waves' waiting room; unlinked, it is nowhere)
 
@@ -85,11 +88,12 @@ class Map26 : EventHandler
 		}
 		let it = ThinkerIterator.Create("AjarDoor");
 		AjarDoor d;
-		while (d = AjarDoor(it.Next())) if (d.args[1] == 2) blueDoor = d;
+		while (d = AjarDoor(it.Next())) if (d.args[1] == 8) nwLeaves.Push(d);
 		let ai = ThinkerIterator.Create("Actor");
 		Actor a;
 		while (a = Actor(ai.Next())) if (a.bIsMonster && a.health > 0 && OnIsland(a)) islanders.Push(a);
 	}
+	bool LeafTaken() { for (int i = 0; i < nwLeaves.Size(); i++) if (nwLeaves[i] && (nwLeaves[i].carried || nwLeaves[i].frame)) return true; return false; }
 	static bool OnIsland(Actor a)
 	{
 		for (int k = 0; k < a.CurSector.CountTags(); k++) if (a.CurSector.GetTag(k) == ISLAND_TAG) return true;
@@ -172,7 +176,7 @@ class Map26 : EventHandler
 			wave2At = level.maptime;
 			Wave(TID_WAVE2, WAVE2_N);
 		}
-		if (!ledgesDown && blueDoor && (blueDoor.carried || blueDoor.frame))
+		if (!ledgesDown && LeafTaken())
 		{
 			ledgesDown = true;
 			ledgesAt = level.maptime;
@@ -310,8 +314,9 @@ class Map26Test : EightTest
 	const TAG_J1DOOR = 6001; const TAG_LEDGES = 10027; const TAG_PLATFORM = 10022; const TAG_STAIRS = 10011; const TAG_NOOK = 20091;
 	const TAG_TRAP = 30001; const TAG_CRUSH = 20013; const TAG_RIVER = 20090;
 
-	static const int ids[] = { 101, 102, 103, 104, 105, 106, 107, 108, 109, 190, 201, 202, 203, 204, 205, 151, 251, 152, 252, 153, 253 };
-	AjarDoor violet, teal, tealRusted;
+	static const int ids[] = { 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 190, 201, 202, 203, 204, 205, 151, 251, 152, 252, 153, 253 };
+	AjarDoor violet, teal, tealRusted, teal2;     // (rough: teal the one in NW's niche, teal2 the one beside it, none rusted)
+	const FTC = 110; const FTF = 111; const FOX = 112;     // (rough) The Citadel's courtyard, its forecourt; the Circle's exit room
 	bool Testing26()
 	{
 		int m = CVar.GetCVar("ajar_autotest").GetInt();
@@ -430,7 +435,8 @@ class Map26Test : EightTest
 				else if (d.args[1] == 4) yellow = d;
 				else if (d.args[1] == 5) violet = d;
 				else if (d.args[1] == 8 && d.rusted) tealRusted = d;
-				else if (d.args[1] == 8) teal = d;
+				else if (d.args[1] == 8 && d.pos.x > 1100) teal = d;
+				else if (d.args[1] == 8) teal2 = d;
 			}
 			mo.player.cheats |= CF_GODMODE;
 			if (mode != 1 && mode != 5) mo.player.cheats |= CF_NOTARGET;
@@ -453,7 +459,7 @@ class Map26Test : EightTest
 				Info(String.Format("line %d: %.0f wide, %.0f high, 32 in front: piece %d (%.0f,%.0f)", ids[k], l.delta.Length(), Opening(l.backsector), level.PointInSector(p).GetUDMFInt('user_piece'), p.x, p.y));
 			}
 			BarrelCensus();
-			if (mode == 1 || mode == 4 || mode == 5) Census(true);
+			if (mode == 1 || mode == 4 || mode == 5 || mode == 16) Census(true);
 			else if (mode != 9 && mode != 8 && mode != 10 && mode != 12) ClearMonsters();
 			if (mode == 13) FarSidesInfo();
 		}
@@ -473,8 +479,109 @@ class Map26Test : EightTest
 		else if (mode == 11) CitadelWalk(mo);
 		else if (mode == 12) Barrels26(mo);
 		else if (mode == 13) FarSides26(mo);
+		else if (mode == 16) PairWalk(mo);
 		Drive(mo);
-		if (mode != 1 && mode != 9 && mode != 10 && mode != 11 && mode != 12 && mode != 13 && tic == cur + 2) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
+		if (mode != 1 && mode != 9 && mode != 10 && mode != 11 && mode != 12 && mode != 13 && mode != 16 && tic == cur + 2) Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails);
+	}
+
+	// === MODE=16 (rough): the way with the Pair ==================================================================
+	// The three cards given, the arena's monsters alone kept. Put from place to place (id's own ways between are MODE 1's
+	// and 11's); every door taken, hung and walked through by the player's own USE and keys.
+	void Shot(string what) { Info(String.Format("view at tic %d: %s; ", tic, what) .. Where(players[consoleplayer].mo)); }
+	void Walked(Actor mo, string name, int from, int to, int piece, AjarDoor held = null)
+	{
+		if (At()) Into(mo, from, 60);
+		if (Seg(45) && tt == 44) { Keys(); Check(name, CameOut(mo, to, piece) && h.carried == held, OutAt(mo, to)); }
+	}
+	void HangHere(Actor mo, AjarDoor d, int id, string name)
+	{
+		if (At()) PoseAt(mo, id, 48);
+		if (At()) PressUse(mo);
+		if (At()) Check(name, d.frame && d.frame.args[0] == id && !h.carried, h.said);
+		if (Seg(10)) {}
+	}
+	void TakeHere(Actor mo, AjarDoor d, int id, string name)
+	{
+		if (At()) UseLeaf(mo, d, id);
+		if (At()) PressUse(mo);
+		if (At()) Check(name, h.carried == d && !d.frame, h.said .. "; " .. Where(mo));
+	}
+	void PairWalk(Actor mo)
+	{
+		if (At())
+		{
+			for (int k = 0; k < horde.Size(); k++) Remove(horde[k]);
+			for (int k = 0; k < closet.Size(); k++) Remove(closet[k]);
+			for (int k = 0; k < wave.Size(); k++) Remove(wave[k]);
+			for (int k = 0; k < wave2.Size(); k++) Remove(wave2[k]);
+			Remove(cyber);
+			mo.GiveInventory("RedCard", 1); mo.GiveInventory("YellowCard", 1); mo.GiveInventory("BlueCard", 1);
+			Check("theDoorsAtHome", teal && teal2 && !tealRusted && !teal.frame && !teal2.frame && !blue.frame && (blue.pos.xy - (DX - 656, DY - 200)).Length() < 1
+				&& ThingsIn("BlueSkull", -32768, -32768, 32767, 32767) + ThingsIn("RedSkull", -32768, -32768, 32767, 32767) + ThingsIn("YellowSkull", -32768, -32768, 32767, 32767) == 0,
+				"the leaves " .. Where(teal) .. ", " .. Where(teal2) .. "; BLUE " .. Where(blue));
+		}
+		// 1 hub NW by the yellow card; both leaves; the first out through the gate
+		if (At()) PoseAt(mo, NW, 48);
+		if (At()) PressUse(mo);
+		if (Seg(40) && tt == 39) Check("nwOpensWithTheYellowCard", GateOpen(NW) > 56, String.Format("%.0f open", GateOpen(NW)));
+		if (At()) Pose(mo, 1110, 3420, 262);
+		if (Seg(80) && tt == 5) Shot("the two leaves in hub NW");
+		if (At()) { ledges0 = FloorOf(TAG_LEDGES); Pose(mo, 1120, 3300, 270); }
+		if (At()) PressUse(mo);
+		if (At()) Check("theNichesLeafTaken", h.carried == teal, h.said .. "; " .. Where(mo));
+		if (Seg(60) && tt == 59) Check("theLedgesGoDownWithALeaf", lv.ledgesDown && FloorOf(TAG_LEDGES) < ledges0 - 32, String.Format("the ledges' floor %.0f (from %.0f)", FloorOf(TAG_LEDGES), ledges0));
+		if (At()) { Pose(mo, 1808, 2784, 315); PressUse(mo); }
+		if (Seg(40)) {}
+		if (At()) WalkTo(1900, 2680);
+		if (Seg(40) && tt == 39) { walking = false; Keys(); Check("backIntoTheHubWithTheLeaf", PieceOf(mo) == 1 && InHub(mo) && h.carried == teal, Where(mo)); }
+		// 2 the Circle's exit room: the leaf hung in the new frame there; the second leaf brought through the doorway into The
+		// Citadel, hung in the courtyard's new frame; the Pair walked both ways
+		HangHere(mo, teal, FOX, "aLeafHungInTheExitRoom112");
+		if (At()) { Vector2 n = (cos(teal2.angle), sin(teal2.angle)); Pose(mo, teal2.pos.x + n.x * 48, teal2.pos.y + n.y * 48, teal2.angle + 180); }
+		if (At()) PressUse(mo);
+		if (At()) Check("theLeafBesideTheNicheTaken", h.carried == teal2, h.said .. "; " .. Where(mo));
+		Walked(mo, "theSecondLeafIntoTheCitadel", WAY3IN, WAY3OUT, 6, teal2);
+		HangHere(mo, teal2, FTC, "aLeafHungInTheCourtyard110");
+		Walked(mo, "thePairFromTheCourtyardToTheExitRoom", FTC, FOX, 5);
+		Walked(mo, "andBack", FOX, FTC, 6);
+		// 3 the arena: 666, 667, up the stair, BLUE
+		Walked(mo, "intoTheArena", WAY2IN, WAY2OUT, 4);
+		if (At()) for (int k = 0; k < mancubi.Size(); k++) Kill(mancubi[k], mo);
+		if (Seg(140) && tt == 139) Check("mancubiDead666", FloorOf(666) < 100, String.Format("a 666 sector's floor %.0f", FloorOf(666)));
+		if (At()) for (int k = 0; k < arachs.Size(); k++) Kill(arachs[k], mo);
+		if (Seg(140) && tt == 139) Check("arachnotronsDead667", FloorOf(667) > 23.9 && lv.stairUp, String.Format("the first step %.1f", FloorOf(667)));
+		if (At()) Pose(mo, DX - 656, DY - 400, 90);
+		if (Seg(80) && tt == 5) Shot("BLUE at the stair's top");
+		if (At()) { Pose(mo, DX - 656, DY - 330, 90); WalkTo(DX - 656, DY - 236); }
+		if (Seg(40) && tt == 39) { walking = false; Keys(); Check("upTheStair", abs(mo.pos.z - 40) < 0.1, Where(mo)); }
+		if (At()) { Pose(mo, DX - 656, DY - 246, 90); PressUse(mo); }
+		if (At()) Check("blueTakenAtTheStairsTop", h.carried == blue, h.said .. "; " .. Where(mo));
+		// 4 BLUE in the arena's frame 104: into the night room on foot, across it, back out
+		HangHere(mo, blue, FDN, "blueHungInTheArena104");
+		Walked(mo, "throughBlueIntoTheNightRoom", FDN, FBLUE, 0);
+		if (At()) Pose(mo, NX + 24, NY + 176, 337);
+		if (Seg(80) && tt == 5) Shot("the night room entered through BLUE");
+		if (At()) WalkTo(NX + 280, NY + 128);
+		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("acrossTheWholeRoom", PieceOf(mo) == 0 && mo.pos.x > NX + 200, Where(mo)); }
+		if (At()) { Pose(mo, NX + 224, NY + 100, 270); PressUse(mo); }
+		if (Seg(40) && tt == 39) Check("theBarsStayShut", BarOpen(0) < 1 && BarOpen(1) < 1 && BarOpen(2) < 1, Bars());
+		if (At()) Pose(mo, NX + 224, NY + 170, 270);
+		if (Seg(80) && tt == 5) Shot("the bars from inside, the forecourt beyond");
+		Walked(mo, "backOutThroughBlue", FBLUE, FDN, 4);
+		// 5 the second leaf in through BLUE, into 109; the first into the forecourt's new frame
+		TakeHere(mo, teal2, FTC, "theCourtyardsLeafTakenDown");
+		Walked(mo, "aLeafCarriedInThroughBlue", FDN, FBLUE, 0, teal2);
+		HangHere(mo, teal2, FNR, "aLeafHungIn109");
+		Walked(mo, "outAgainThroughBlue", FBLUE, FDN, 4);
+		TakeHere(mo, teal, FOX, "theExitRoomsLeafTakenDown");
+		HangHere(mo, teal, FTF, "theOtherLeafHungInTheForecourt111");
+		// 6 BLUE taken down, carried in through the Pair, hung in the brass frame; through it
+		TakeHere(mo, blue, FDN, "blueTakenDown");
+		Walked(mo, "blueCarriedInThroughThePair", FTF, FNR, 0, blue);
+		HangHere(mo, blue, BRASS, "blueInTheBrassFrame");
+		if (At()) Check("theWayOutBuilt", h.wayOutBuilt, h.said);
+		if (At()) Into(mo, BRASS, 48);
+		if (Seg(60) && tt == 59) { Check("levelNotEnded", false, Where(mo)); Console.Printf("AJARTEST map26Done=1 checks=%d failed=%d", checks, fails); }
 	}
 
 	// === MODE=1: the way through ================================================================================

@@ -1,7 +1,9 @@
 """MAP26 "Any Door Will Do": the fourth version (PLAN.md, "MAP26 "Any Door Will Do": the first version, as decided",
 "... the first playable version", "... the second version, as decided", "... the second version (built ...)", "... the
 third version, as decided", "... the third version (built ...)", "... the fourth version, as decided" and "... the
-fourth version, as built"). Six of Doom II's maps, read from the player's own doom2.wad at build
+fourth version, as built"). ROUGH, branch map26-pair-loose (PLAN.md, "MAP26: the Pair's two leaves loose, rough"): BLUE
+leans at the arena's stair, both TEAL leaves are loose in the hub's NW, the night room is whole, no skulls, the bars shut
+for good, three frames more (110 to 112). Where the text below says otherwise it is the fourth version's. Six of Doom II's maps, read from the player's own doom2.wad at build
 time (tools/classic.py: nothing of id's in the repository, only indices, offsets and checksums), and Ajar's own map
 between them; and since 2026-12-22 a seventh, Entryway's first hall, where the level starts (tools/entry26.py). In build/ajar-classic.pk3 only; src/zscript/map26.zs is the level's code, tools/puzzle26.py its model.
 
@@ -60,6 +62,7 @@ T_D = (11776, 0)                   # The Citadel, east of Dead Simple (on the 64
 
 # --- ids --------------------------------------------------------------------------------------------------------
 F_A, F_C1, F_C2, F_DN, F_DYN, F_DYS, F_PIT, F_O, F_NR = 101, 102, 103, 104, 105, 106, 107, 108, 109
+F_TC, F_TF, F_OX = 110, 111, 112   # (rough) The Citadel's courtyard, its forecourt; the Circle's exit room
 BRASS = ajarmap.HOME               # 190
 WAY = 1                            # the first doorway: 151 in the pit's south wall, 251 in the Circle's east court
 WAY2 = 2                           # the second: 152 in The Citadel's courtyard, 252 in D's block
@@ -116,7 +119,9 @@ H_KEEP = (30, 35, 74, 75, 36, 33, 31, 45, 42, 82, 78, 76, 37, 34, 32, 46, 43, 84
 H_ALCOVES = (74, 75, 36, 33, 31, 45, 42, 82, 77, 66, 18, 28, 44, 39, 83)
 H_DOORS = (78, 76, 37, 34, 32, 46, 43, 84)
 H_NICHE = 93                       # the red skull's niche: BLUE leans there
-NICHE_BLUE = (1120, 3232)          # (id's red skull at (1120, 3216), 16 further in)
+# (rough) the two TEAL leaves: one in the niche, where BLUE leaned (id's red skull at (1120, 3216)); the niche is 64 wide and holds one leaf, so the other
+# leans beside its mouth, on the slanted wall west of it (line 563, (1088, 3264) to (960, 3328)), 20 off it
+NW_LEAVES = ((1120, 3232, 270), (1033, 3314, 63))
 # the walls trim() leaves behind the alcoves, as (line, its first vertex, its second): each a seam into an own sector
 SEAMS_H = {"N": (123, (1920, 2880), (2112, 2880)), "S": (67, (2080, 2344), (1952, 2344)),
            "SW": (101, (1856, 2336), (1768, 2424)), "W": (58, (1760, 2528), (1760, 2656))}
@@ -422,6 +427,9 @@ O_SECRETS = (29, 107, 116)
 O_COURT_WAY = (151, 0)             # the first doorway's far end (251): the east court's north wall, 128 long
 O_ROOM_FRAME = (437, 96)           # frame 108: room 36's west wall, y 960..1088
 O_EXIT_WAY = (827, 0)              # the third doorway's near end (153): id's exit switch, 64 wide
+O_EXIT_WALL = (830, 831)           # (rough) the exit room's north wall is three lines of 64 in a row (y 2688); frame 112
+                                   # takes the east two as one, x 2240..2368. Further west its leaf stood across the third
+                                   # doorway (153), and a USE at the leaf met the doorway
 O_CHANGED = {141: 69, 142: 69, 215: 3003}  # id's arachnotrons: two hell knights, a baron
 O_PRIZE = (2019, 480, 1376)        # a blue armour, on the island
 # Ajar's tenants (the third version's: about 21 more on skill 3): (kind, from skill 1, from 3, from 4)
@@ -452,6 +460,19 @@ def circle(wadf, xl):
     m1, m2, out = p.cut(line, at, 150 + WAY3, 250 + WAY3, width=64, height=128, arch="frame", stub=STUB_W, fit=True)
     mid = ((m1[0] + m2[0]) / 2 - out[0] * 24, (m1[1] + m2[1]) / 2 - out[1] * 24)
     p.add_thing(ajarmap.DOOR_T, mid[0] - p.dx, mid[1] - p.dy, arg0=250 + WAY3, arg2=150 + WAY3, arg3=1)
+    # (rough) frame 112 in the exit room's north wall: two of its lines joined to one (no wall moves)
+    i1, i2 = O_EXIT_WALL
+    l1, l2 = p.lines[i1], p.lines[i2]
+    assert l1["v2"] == l2["v1"] and "sideback" not in l1 and "sideback" not in l2
+    l1["v2"] = l2["v2"]
+    p.lines[i2] = None
+    gone = l2["sidefront"]
+    del p.sides[gone]                              # (GZDoom refuses a map with a side no line uses)
+    for l in p.lines:
+        for k in ("sidefront", "sideback"):
+            if l is not None and l.get(k, -1) > gone:
+                l[k] -= 1
+    p.cut(i1, 0, F_OX, HUB["E"][1], width=128, height=128, stub=STUB_W, fit=True)
     # Ajar's tenants: cacodemons over the three nukages, hell knights on the ring's west half, and on the island
     spots = grid(p, O_INNER, (40, 870, 920, 1760), 128, avoid=[(480, 1312)], margin=40)
     spots = [q for q in spots if not (360 <= q[0] <= 600 and 1190 <= q[1] <= 1800)]    # (off the island and the strip)
@@ -486,6 +507,7 @@ T_STEP = "STEP6"                   # the step's face (16, from 9 up to the forec
 T_ALCOVE, T_ALCOVE_CEIL = 180, 136
 T_ALCOVE_WAY = (2, 0)              # the alcove's back wall, 64 long
 T_COURT_WAY = (404, 128)           # the courtyard's (39) west wall
+T_COURT_FRAME = ((-368, 432), (-368, 720), 64)      # (rough) frame 110: the same wall north of that doorway, y 496..624
 T_SKULLS = (370, 404, 405)
 T_SPIDERS = (226, 433)
 # Ajar's block in the hole (MAP19's own coordinates; own() adds T_D)
@@ -521,6 +543,11 @@ def citadel(wadf, xl):
     m1, m2, out = p.cut(line, at, 150 + WAY2, 250 + WAY2, width=128, height=128, arch="frame", stub=STUB_W, fit=True)
     mid = ((m1[0] + m2[0]) / 2 - out[0] * 24, (m1[1] + m2[1]) / 2 - out[1] * 24)
     p.add_thing(ajarmap.DOOR_T, mid[0] - p.dx, mid[1] - p.dy, arg0=250 + WAY2, arg2=150 + WAY2, arg3=1)
+    a, b, at = T_COURT_FRAME                       # (rough) frame 110 in what the doorway left of the wall
+    a, b = (a[0] + p.dx, a[1] + p.dy), (b[0] + p.dx, b[1] + p.dy)
+    line, = [i for i, l in enumerate(p.lines) if l is not None and "sideback" not in l
+             and tuple(p.verts[l["v1"]]) == a and tuple(p.verts[l["v2"]]) == b]
+    p.cut(line, at, F_TC, HUB["E"][1], width=128, height=128, stub=STUB_W, fit=True)
     return p
 
 
@@ -652,7 +679,6 @@ def own():
     m.sector([(1760, 2528), (1760, 2656), (1632, 2656), (1632, 2528)], ceil=136, **hall, d_look="w")      # W
     ajarmap.door(m, RED, 2016, 2928, angle=270)
     ajarmap.door(m, YELLOW, 1680, 2592, angle=0)
-    ajarmap.door(m, BLUE, NICHE_BLUE[0], NICHE_BLUE[1], angle=270)
     # behind SW: armour (NE's supplies are id's now: the launcher's hall). Ajar's own ammunition is gone (the second
     # version, point 6): id's alone stand over x2 on skill 3 (the budget, below)
     m.thing(1800, 2366, 2019, d_place="H")
@@ -717,17 +743,12 @@ def way_out(m):
             tex = {ajarmap.BLUE: "DOORBLU", ajarmap.RED: "DOORRED", ajarmap.YELLOW: "DOORYEL"}[colour]
             m.sector(poly, floor=0, ceil=0, wall=tex, ftex="RROCK02", ctex="FLAT20", light=144, id=TAG_BARS[colour],
                      raw=dict(user_music=classic.MUSIC["MAP19"], user_piece=T_N))
-            # each face opens it, from either side, with its skull alone; it stays open (Door_LockedRaise, wait 0).
-            # Both sides usable: which side of a shared line is its front is the map's to say (the night room's face
-            # was built with the bar in front, and USE from the room did nothing)
-            for p, q in ((poly[0], poly[1]), (poly[2], poly[3])):
-                m.line(p, q, special=13, args=(TAG_BARS[colour], 16, 0, T_LOCKS[colour]), playeruse=True,
-                       playeruseback=True, repeatspecial=True)
+            # (rough: no special on them, they stay shut for good; the skulls are out of the level)
         else:
             m.sector(poly, floor=0, ceil=128, **T_LOOK, raw=dict(user_music=classic.MUSIC["MAP19"], user_piece=T_N))
     # the night room
     first = len(m.things)
-    ajarmap.way_home(m, nx + tx, ny + ty, BLUE, grille="glass", width=128, height=128, stub=STUB_W, fit=True)
+    ajarmap.way_home(m, nx + tx, ny + ty, BLUE, width=128, height=128, stub=STUB_W, fit=True)
     # the candelabrum in the east half's north-east corner goes: it would stand in the rusted frame's doorway
     gone = [k for k in range(first, len(m.things)) if m.things[k]["type"] == 35
             and (m.things[k]["x"], m.things[k]["y"]) == (nx + tx + 288, ny + ty + 208)]
@@ -736,9 +757,10 @@ def way_out(m):
     # frame 109 in the east half's north wall, 128 wide (x 176..304), its recess in the thick wall's void
     ajarmap.recess(m, (nx + 176 + tx, ny + 256 + ty), (nx + 304 + tx, ny + 256 + ty), (0, 1), 0, F_NR, HUB["E"][1],
                    height=128, stub=STUB_W, fit=True)
-    # the three skulls on the runner before the brass frame; the room's supplies in the east half, before the bars
-    for k, (colour, a, b, kind) in enumerate(T_BARS):
-        m.thing(nx + 256 + tx, ny + 104 + 24 * k + ty, kind, d_place="NR")
+    # (rough) frame 111 in the forecourt's north wall, east of the bars (x 360..488): its stub 48 deep, not 80, to end 8
+    # short of the brass frame's recess (x 320..416 from y 2448 up)
+    ajarmap.recess(m, (360 + tx, yb + ty), (488 + tx, yb + ty), (0, 1), 0, F_TF, HUB["E"][1], height=128, stub=48, fit=True)
+    # the room's supplies in the east half, before the bars
     for t, x, y in ((2013, nx + 208, ny + 40), (2012, nx + 240, ny + 40)):
         m.thing(x + tx, y + ty, t, d_place="NR")
 
@@ -752,10 +774,9 @@ def level(wadf, xl):
     ajarmap.door(m, GREEN, 880 + A_D[0], 1816 + A_D[1], angle=90)
     # VIOLET leans in The Crusher's nook (shut until the switch)
     ajarmap.door(m, VIOLET, C_VIOLET[0] + C_D[0], C_VIOLET[1] + C_D[1], angle=180)
-    # the Pair (the fourth version): the first TEAL leaf leans at the top of D's stair, the second hangs in frame 109
-    # in the night room's east half, rusted to it
-    nx, ny = T_NIGHT
-    ajarmap.pair(m, TEAL, (-656 + D_D[0], -200 + D_D[1], 270), (nx + 240 + T_D[0], ny + 232 + T_D[1], 90, F_NR), rusted=1)
+    # (rough) BLUE leans at the top of D's stair, where the first TEAL leaf did; both TEAL leaves are loose, in the hub's NW
+    ajarmap.door(m, BLUE, -656 + D_D[0], -200 + D_D[1], angle=270)
+    ajarmap.pair(m, TEAL, *NW_LEAVES)
     m.places = [t.pop("d_place", None) for t in m.things]     # (counts(): where each of the own map's things is)
     classic.music_by_place(pieces, m)
     check_void(pieces, m)
