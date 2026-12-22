@@ -701,6 +701,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   id hangs it before Entryway's exit door) AFTER in front of the night room, nothing NOW or THEN; a place marked,
   not a ready-made way out (BLUE in the brass frame still makes it); (2) and (3) above, the sky and the list of
   doors. He answered the order alone; (2) and (3) were neither taken nor refused.
+  **Superseded 2026-12-22**: MAP25 now leads to MAP27, and MAP26 comes after it ("The play order: MAP25, MAP27, MAP26, MAP28", at the end).
 - **The night room NOW behind the yellow door: a brass frame that does nothing** (told to Vadim 2026-12-05, his to
   say). Since the neck is open NOW the room is walked into; with DN shut THEN it is not taken by Doom's stone and
   shows Ajar's room with the blue-inlaid brass frame, dead NOW (with DN open THEN Doom's stone covers it, as built
@@ -829,6 +830,9 @@ table in "MAP26: barrels where a shot through a door reaches them (built 2026-12
 - (Not MAP26's any more: the secret way out to MAP34. Vadim, 2026-12-02: "Yes, let's do secret exit in map27". It is
   MAP27's, to be designed with MAP27's outline: "MAP34 "Borrowed Time"", A, below, and "The secret way out is
   MAP27's", at the end. The look pass is done: "Look: MAP26, Ajar's own rooms".)
+- **Since the swap it follows MAP27** (2026-12-22, "The play order: MAP25, MAP27, MAP26, MAP28", at the end):
+  `PLAN.md`'s "No wide door before MAP27" and any start words that assume MAP25 just behind him are to be looked at;
+  MAP34 returns here.
 
 ### MAP27 "Vacant Possession"
 
@@ -840,31 +844,41 @@ secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": a
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
 - **How Doom comes to Earth AFTER, told** (Vadim, 2026-12-20: "in map27 we have special door to the doom own
   world. So obviously this is how monsters get to the earth AFTER, right? But this part of story is not clear by
-  now."). **WHERE IT STANDS (2026-12-22; read this first).** Vadim played the rough loop and it did not read
+  now."). **WHERE IT STANDS (2026-12-22, afternoon; read this first).** Vadim played the rough loop and it did not read
   ("it doesn't quite read as that gate was the source for doom world frankly"). His own shape, "Doom's part follows
-  its door", is agreed, proved in the model (OUTANY, ok=1, the way out 8 door moves) and **built as a rough version
-  in task `map27-gate` (commits 1913cebf to 0417afc2, 2026-12-22), not merged: it waits for Vadim's play**:
-  `cd /data/src/doom/doomer/.wt/ajar/map27-gate && MAP=MAP27 ./run.sh`. He starts AFTER inside Doom's one closed
-  area (the museum's way with the study, held by id's door 166; id's shotgun beside him), where the left leaf hangs
-  in the new frame S (room 70's end wall) on the eve as the Institute's test, the finds and the photograph of the
-  site (MAP25's corridor, occupied) along the way to it; outside the area the house AFTER is still and in the
-  Institute's look (a script copies the eve's walls, flats and light and puts id's 258 things away; the blue door
-  boarded up); the first time a leaf hangs on the eve in any frame outside S, Doom is out for good, door 166 is
-  burst at both times, and AFTER is Doom's everywhere (the blue card then in id's closet in the hall); the pocket
-  and the whole gate are the secret alone. Checked on the worktree's package: mode 1 (the plain way, 59 of 59, ends
-  in MAP28), mode 2 (the start and the still house, 47 of 47, also through a save and load), mode 29 (27 views),
-  portalcheck as main. The rules with his words and the model: that branch's `PLAN.md`, "MAP27: Doom's part follows
-  its door"; what is built, how, and the plain way as he plays it: the section after it, "..., the rough version"
-  (neither is in main's). **Next step:** his play. **After his yes** (the full version, the same task): the secret
-  way's modes and the study's (3, 5 to 7, 10, 11, 14, 17, 19 to 23) to the new layout; the secret's clue lines;
-  BLUE's rack; the company through the leaf instead of teleport fog and 166's burst seen; ten years' traces and
-  furniture in the still house; how hard the start is (the tests' player does not fight); `STORY.md`, "The gate",
-  points 6 to 9 (they still tell the loop); MAP23's keepers' room follows the finds; then the last round and the
-  merge. **After his no:** what did not read, from him, before anything else is built. **Waits for his word:** the
-  photograph occupied (as built) or clean (the same shot at (6048, -500)); whether the first leaf must be the one
-  that moves (as built it need not: a second leaf from platform 31 lets Doom out); whether id's shotgun by the
-  start is right; the HUD that shows no keys (a task of its own, offered, not started). Not to be seen in play:
-  "the left leaf taken down, so no Doom AFTER at all" (the ten-year door lets no wide door through).
+  its door", is agreed and proved in the model (OUTANY, ok=1, the way out 8 door moves). He played its first rough
+  version on the eve and it was not yet his idea ("Study room should be with monsters already in THE EVE (but
+  without Doom decoration yet)... And this door should be closed (kind of fire-door that we had in map25)... So they
+  left that all room to let doom world to occupy to study it more closely"; the finds "in those 4 pods"; room 70's
+  four columns "exactly same way"; the burst "looks like there was a wall there, but it wasn't, it was a door").
+  **The second rough version is built in task `map27-gate` (commits e28c7b0a to 373e263f, 2026-12-22), not merged:
+  it waits for Vadim's play**: `cd /data/src/doom/doomer/.wt/ajar/map27-gate && MAP=MAP27 ./run.sh`. As built: on
+  the eve Doom's part (the museum's way: hall 58 with room 70 and the study) is shut by the Institute's fire door in
+  id's door 166 (he opens it, it shuts itself, no monster opens or passes it) and holds six of Doom's (three imps,
+  two demons, a cacodemon) in the Institute's look, with no Doom decoration on the eve; the finds and two
+  photographs of the site are in the four pods of the round hall 96 (the cloakroom), outside it; room 70 is main's
+  again at both times; the frame S with the left leaf is in the end wall of hall 58's south arm (line 447), in
+  sight only from the hall's crossing; the first leaf hung on the eve in any frame outside S bursts the fire door
+  for good at both times, as a broken door (the frame straight, the steel leaf torn), and the eve's six walk out;
+  he still starts AFTER inside Doom's part with id's shotgun, and AFTER is as in the first rough version (the still
+  house, then Doom's everywhere, the blue card in id's closet). Checked on the worktree's package: the model OUTANY
+  ok=1; mode 1 66 of 66 (ends in MAP28: it must end in MAP26 once main's new play order, task `swap-26-27`, is
+  merged into the branch), mode 2 61 of 61, also through a save and load after the break, mode 29 3 of 3,
+  portalcheck as main, room 70 equal to main's, MAP11 and PARTS main's bytes. The branch does not hold main's
+  side-lobby-22 yet (both changed `then.zs`). The rules, his words and what is built: that branch's `PLAN.md`,
+  "MAP27: Doom's part follows its door" and the two sections after it (none is in main's). **Next step:** his play.
+  **After his yes** (the full version, the same task): the secret way's modes and the study's (3, 5 to 7, 10, 11,
+  14, 17, 19 to 23) to the new layout; the secret's clue lines; BLUE's rack; the company through the leaf instead
+  of teleport fog; the wreck of the fire door lit AFTER and its pieces solid; ten years' traces and furniture in
+  the still house; how hard the start and the eve's six are (the tests' player does not fight); `STORY.md`, "The
+  gate", points 6 to 9 (they still tell the loop); MAP23's keepers' room follows the finds; main merged in; then
+  the last round and the merge. **After his no:** what did not read, from him, before anything else is built.
+  **Waits for his word:** whether S in sight only from the crossing is right; the second photograph a (as built:
+  Entryway's start room from afar), b (closer, two zombiemen on its steps; Claude would take b) or c; whether the
+  first leaf must be the one that moves (as built any leaf outside S lets Doom out); whether id's shotgun by the
+  start is right; whether the eve's six stay their own set (killing them changes nothing AFTER); the HUD that shows
+  no keys (a task of its own, offered, not started). Not to be seen in play: "the left leaf taken down, so no Doom
+  AFTER at all" (the ten-year door lets no wide door through).
   What follows here is the history of the loop version. **Decided with Vadim on 2026-12-21**: `STORY.md`, "The gate", and "MAP27: the gate is how Doom comes
   to Earth AFTER", at the end. **Changed the same evening to a loop of his own hand** (his pick: "Yes, I like
   it, let's go with A"), and the hold ("don't start building yet") lifted ("Start the plan"): "MAP27: the gate
@@ -899,6 +913,10 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   The built puzzle of the leaves (the mastermind in the hall, the burst wall, the secret way to MAP34) is
   gone through again with it. The rough version first; the model, the full checks and the look after his yes.
   **A**: the story's first cause, and the player cannot read it.
+- **Since the swap it follows MAP25** (2026-12-22, "The play order: MAP25, MAP27, MAP26, MAP28", at the end): he meets the
+  128-wide door here first (it was MAP26's): its first meeting must be simple; and he arrives with what MAP25 left
+  him, not MAP26's stock: supplies for play. **Task map27-gate**: after main is merged into it, its mode 1 must end
+  in MAP26.
 - **The keepers' things on the eve** (agreed with Vadim, 2026-12-21, with MAP23's specimen room: "Owed", MAP23,
   and "MAP23 and MAP27: the keepers are the part that stays", at the end; nothing built): the study's first
   plinths hold the same animal things as MAP23's specimen room; the empty cellar (the cyberdemon's cave AFTER)
@@ -69958,6 +69976,44 @@ identical, 9 differ (mapinfo.txt, MAP22.wad, MAP02/MAP10/MAP30.wad by one thing 
 onsidelobby.zs, onsidelobbytest.zs, side22test.zs), 706 new pictures. Merged after it. **Not played by Vadim.**
 Next, on his word only: his play of MAP22's lobby, of SIDE3, of SIDEE and of room 106's mends; the start NOW (Owed,
 MAP22) fitted round the lobby; Entryway's hall as MAP26's start.
+
+## The play order: MAP25, MAP27, MAP26, MAP28 (Vadim, 2026-12-22; by order alone)
+
+Vadim, 2026-12-22: "BTW shouldn't we swap maps 26 and 27 now?", and to the answer: "Yes, let's swap then, it makes
+more sense". The order is now MAP25 "Open Door Policy", MAP27 "Vacant Possession", MAP26 "Any Door Will Do", MAP28
+"Return to Depot". The lumps, the files and the names keep their numbers.
+
+**Why.** MAP27 is being rebuilt (task `map27-gate`, not merged) so that Doom holds one sealed room of the Institute
+AFTER and the player himself lets it out on the eve. MAP26 shows Doom's Earth at large, so it comes after the cause,
+not before it.
+
+**What was changed** (task `swap-26-27`, built by Claude on Opus):
+- `src/mapinfo.txt`, `next`: MAP25 to MAP27, MAP27 to MAP26, MAP26 to MAP28, MAP34 to MAP26 (else the secret route
+  would skip MAP26). MAP27's `secretnext` stays MAP34. Every way out of these maps ends by Exit_Normal or Exit_Secret,
+  which read these; none names a map. The classic package holds the maps alone and has no list of its own.
+- The tests: `map27test.zs` (MODES 1 and 8, `levelEndsToNext`) and `map34.zs` (MODE 4, now `levelLeftForMAP26`) expect
+  MAP26. MAP25's and MAP26's walks check no name.
+- `STORY.md`: the levels' lines, and "The gate", point 6 and the paragraph after point 11, where they said he had
+  seen MAP26 before MAP27.
+
+**What it leaves.**
+- The automap's label and the save menu show the lump's number: MAP27 comes before MAP26 there.
+- A full renumbering is not done: about 600 mentions in 83 files of `tools/` and `src/`, 1,100 lines of this file.
+  Traps: id's Monster Condo is also "MAP27" in `tools/classic.py` and `tools/map_hinge.py`, and `classic.py`'s music
+  table goes by id's numbers. It must not start before task `map27-gate` is merged.
+- No level's start says where he comes from, and nothing is taken or given between these maps; MAP34 keeps his arms
+  and gives them back in its own way out, whatever comes next. What merely becomes odd: MAP26 no longer follows
+  Entryway with Underhalls (the link of 2026-12-05, "Owed", MAP25), and the 128-wide door is met first in MAP27
+  ("Owed", MAP27).
+- The sections above this one that say "MAP27 to MAP28" or "MAP26 to MAP27" are history.
+
+**Checks** (2026-12-22, on the package packed at 20a39212, each run beside main's of 42a622e1; software GL): MAP25
+MODE 1 131 of 131, on to MAP27; MAP27 MODE 1 85 of 85, on to MAP26; MAP27 MODE 7 109 of 109, on to MAP34; MAP26 MODE
+1 89 of 89, on to MAP28; MAP34 MODE 4 every check, on to MAP26. The same checks as on main's package but for the next
+map's name (and the first lines of the next map's own test, which begins before the last map's hands over, as before).
+`tools/pkgdiff.py` against main's: ajar.pk3 9913 of 9917 entries identical, `mapinfo.txt`, `map26.zs` (a comment),
+`map27test.zs` and `map34.zs` differ; the classic package 395 of 395 identical. MAP27 MODE 8: 11 of 11, goes on to MAP26. Not played by
+Vadim.
 
 ## MAP26: the start in Entryway's hall, the lying frame (task entry-start-26, 2026-12-22; a worker on Opus for Claude on Fable)
 
