@@ -219,28 +219,23 @@ Decided with Vadim on 2026-12-21 (`PLAN.md`, "MAP27: the gate is how Doom comes 
    eve; ten years on the Earth is Doom's; what lives there comes back through the machine's door to the 15th
    (point 9); the leak, and the site (point 10); the door found on the site; the study; the gate. The door is
    Doom's make. How it came onto the site is not said.
-6. **The player's hand (MAP27; shown, never told).** As changed on the evening of 2026-12-21, Vadim's pick
-   ("A"; `PLAN.md`, "MAP27: the gate as a loop of his own hand", at the end):
-   - He starts AFTER, on Doom's Earth, as MAP25 left him. In the hall the gate stands whole and
-     old, rusted into its frames, and what lives AFTER comes out of it. It cannot be taken down. The game's
-     own line for it is said there: "This door was found hanging. / Nobody has hung it yet."
-   - By the ten-year door he goes to the eve, to take it down before it rusts. On the eve the row is empty:
-     the three leaves stand as finds, never hung. The house is lit and quiet.
-   - The way on exists only in the house Doom broke. He hangs the leaves himself, and at the third Doom
-     comes through into the quiet house before his eyes.
-   - He went to prevent it, and there was nothing to prevent until he did it.
-7. **Nobody hung the gate before him.** The gate he finds AFTER is the one he hangs: found hanging, as the
-   forty-year door was. Not the Institute's test and no one else's hand: the Institute found the leaves,
-   tried one and stood them by.
-8. **Effect before cause is the loop, and the level shows it so**: AFTER is Doom's and the gate hangs there
-   while the row on the eve is still empty. That is the found door's rule, not "cause runs one way, then to
-   now, at once": what is found hanging is owed, and he pays it.
-9. **A saved AFTER is not in the level.** It was, in the first decision of the same day: the gate found
-   hanging on the eve too, taken down (AFTER the Institute, one room, a dead end), hung again. Vadim: "it
-   won't look like a loop. It just looks like someone hang it before and I basically didn't change anything".
-   It may come back as an extra, the gate taken down after he hung it. Then: strictly a saved AFTER has no
-   leak, no site, no study and no door, and the level does not follow that back; and it shows no forty-year
-   door and no green door and says nothing of where the found doors come from (next section).
+6. **The player's hand (MAP27; shown, never told).** As changed on 2026-12-21 and 22 (`PLAN.md`, "MAP27: Doom's
+   part follows its door", at the end; built):
+   - He starts AFTER, on Doom's Earth, as MAP25 left him, but inside the one part of the house that Doom holds: the
+     museum's way, behind the Institute's fire door. The rest of the house stands ten years left, dusty, its things
+     where they were, and nothing of Doom's is in it.
+   - By the ten-year door he goes to the eve. There the Institute has hung one leaf, "Door 5", in a frame of its
+     own in that wing, and lets what comes through keep the rooms round it, to study it: the fire door holds them.
+   - To go on he must hang a leaf of the gate outside the wing. The first one lets Doom out: a knight comes
+     through and beats the fire door down, for good. AFTER is then Doom's everywhere.
+   - He cannot leave without it.
+7. **The Institute hung the first leaf; he carried Doom past the fire door.** The whole gate is the secret's: all
+   three leaves in their row bring the mastermind. The Institute had the row built for them and never tried it.
+8. **The loop of the story stays**: the Doom's Earth he walked in MAP25, and walks again in MAP26, is the AFTER he
+   makes here. Effect before cause inside the level is left to the found door alone.
+9. **A saved AFTER is in the level**: the still house of the start, lost for good at the break. "No Doom at all"
+   (the Institute's leaf taken down, hung nowhere) is in the rules and cannot be seen in play: with a leaf in his hand
+   he cannot go AFTER.
 10. What the eve's house becomes once Doom is through, and what of it the way on needs, is the level's design
     (`PLAN.md`, "Owed", MAP27).
 11. It is MAP30's end in small: there, "opening the hall lets Doom back in for good" (point 13).
