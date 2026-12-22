@@ -749,10 +749,12 @@ frame takes any door" (below: the other maps' frames stay owed there). Struck 20
 shot through a door reaches them": the geometry allows one cluster, three barrels among the pit's imps before the
 first doorway's end 151, on every skill; every other opening and the hub's gates were measured and take none (the
 table in "MAP26: barrels where a shot through a door reaches them (built 2026-12-10)", at the end).
-- **The new start, Entryway's first hall with the lying frame: built 2026-12-22, not played by him** ("MAP26: the start
-  in Entryway's hall, the lying frame", at the end). For his play: the hole seen from the start (it is there, but dark,
-  half behind the east pillar), the green armour in the niche and in the turned hall's tray, the rim of the green
-  corridor's shaft in the turned hall that holds him back, the passage down into Underhalls.
+- **The new start, Entryway's first hall: the lying frame a SECRET under a hatch, a megasphere, id's zombies back:
+  rough, built 2026-12-22, to be played by him before the merge** ("MAP26: the turned hall on another wall; the zombies
+  back", at the end; the first version, played by him that day, "MAP26: the start in Entryway's hall, the lying frame").
+  For his play: is the megasphere in the wall asking the question from the start; is the hatch found, neither at once nor
+  never (steel rim, ring pull, beside the east pillar); the leaf that is only suddenly open (rough: to get a motion if
+  he keeps it); the turned hall on the east wall, whose floor slopes; the zombies seen in it.
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
   waits for their play (the whole Circle of Death's, with id's monsters and the third version's tenants, and The
@@ -70165,3 +70167,74 @@ the packed one: 9915 of 9918 identical, MAP02, MAP10 and MAP30's wads differ, 5 
 AJ30QA, AJ30QVF, AJ30QVW), the classic package 839 of 839 identical. On the packed package, `+vid_preferbackend
 2`: MAP02 MODE 1 and 2 to their end, nothing failed; MAP10 MODE 3 to its end, nothing failed; MAP30 MODE 1 34
 checks, 0 failed; MODE 5 64, 0; MAP22 MODE 20 562, 0. Merged after it. **Not played by Vadim.**
+
+## MAP26: the turned hall on another wall; the zombies back (task entry26-wall, 2026-12-22; a worker on Opus for Claude on Fable)
+
+**Rough, to be played by him before the merge.** Play it: in the worktree, `MAP=MAP26 ./run.sh`.
+
+**His words**, on the first version (above, "MAP26: the start in Entryway's hall, the lying frame"), with a picture down the
+green corridor's shaft in T's floor: "map26 - ok, but why can't I go into this hole (it's on the floor now)? Maybe we
+better make some other wall as a floor to avoid that? Also could we put zombies back?" And a little later: "Also, maybe we
+put it as a secret in map26? I mean we can put on wall something good (mega, BFG??), but hide side frame, so I need to
+open it first (and figure out that should be side frame somewhere)?"
+**The design (the session's).** T stands on a wall with no opening; id's monsters are back, seen in T by MAP22's rule; the
+frame is a counted secret under a hatch he opens by hand, a **megasphere** in the niche asks for it. The BFG was his other
+thought: the megasphere because MAP26's fights are not tuned yet (and three BFGs lie in the level already).
+
+**The wall: east** (Entryway's line 12, (192, 1280) to (256, 960)). It has no opening. North has the corridor's mouth (the
+defect); south has the ledge's recess, in T a pit in the floor, and lies behind him at the start; west would do, but there
+the hole and the niche are hidden behind the west pillar from id's start. The wall runs 5 to 1 off the north, so **T's floor
+slopes, 1 in 6, rising toward U's north**; the frame lies square to id's grid, not to the wall (square to the wall it would
+not fit between pillar and stair). T is walked all over with no flag and no stop anywhere: the corridor's mouth stands in
+T's side wall 160 and more over the floor, the stair, pillars and ledge are over his head or walls; U's south-east corner
+wall is a slope of 40 degrees he can walk up to z 107 and down again, the ledge's recess 53 over its top.
+**Numbers** (Entryway's coordinates; the level's are + (640, -64)). The hole x 52..205.6, y 1072..1136: its foot 15.2 to 28
+from the wall (sill in T 12.7 to 23.3, under his step), 48 clear to the pillar, over the stair's foot on the other side. He
+comes out at its west rim, facing west, before the stair (8 higher when somebody stands there: the stair's step is under his box). T: x is the level's -y - 192, y 1024 + 1.2 z, z (896 - the level's x) / 1.2; box (-1792, 650)..(-832, 1341),
+342 cells, 54 planes, 44 control sectors. The pit as before moved by (-5120, 0), now mirrored west to east. The niche: y
+1210..1275 in the east wall, z 136..200, 28 deep; the megasphere at (203, 1262), seen from the start past the pillar.
+**How the turn is made.** `onside_slope.lying_frame(yaw=90)`: the place is taken into a local frame by a quarter turn about
+the vertical ((x, y) -> (-y, x): east becomes north) and everything of before holds there; pictures are looked up in the
+place as it lies in the level (`LookYaw`); the pit is `halfturned(axis="y")`. In onside.zs `user_yaw` 90 (S8): U goes in by
+L and out by LI, T is the local frame itself (TL), unlike MAP22's 180 where both are turned.
+
+**The hatch** (`entry26.frame`, `hatch`, `hatch_pic`; `AjarSideHatch` in onside.zs, DoomEdNum 20905). A steel rim 4 wide flush
+in the floor (AJTRIMF, as MAP02's trace), in it the leaf: the hall's own flat laid out of step (picture AJSFHTCH, made at
+the build from the IWAD's flat), a fold along its middle, a ring pull at the west end. USE at its edge from outside (the
+rim's and the hole's lines: Thing_Activate, his USE only) opens it for good. The leaf lies **folded double** beside the hole on the pillar's
+side, 32 wide, 4 high (a whole leaf of 64 has no room between hole and pillar). T is built with it lying there: T
+is only entered with the hatch open. It does not open while somebody alive stands on it (he hears his own grunt); a body or
+a clip on it is put down off its west end. Not drawn on the automap.
+**What covers a floor portal, tried in the engine:** a solid 3D floor in the hole's sector, its top flush with the hall's
+floor, over the visual floor portal at the hole's bottom: the first way tried, and it works in GLES. Nothing of the pit is
+drawn while it is shut; it holds him, a zombie and a shot. To open, its control sector is moved to z -1000. Trap: a thing spawned in that
+sector has the hole's floor as its z (-56), not the 3D floor's top.
+**The secret**: MAP26's count goes up by one; given when he first stands in T (by script, the hatch's Tick). Nothing in the
+level needs it; `puzzle26.py` is unchanged.
+**The monsters**: id's own of piece 7's sectors by id's skills: two zombies on the stair always, three in the green corridor
+from skill 3, an imp there from skill 4. T shows them by MAP22's lobby's mechanism (`onsidelobby.zs`, its handler now in MAP26 too; a thing
+AjarSideLobby with `user_yaw` 90 and `user_piece` 7, the hall and corridor alone: the box also takes in some of
+Underhalls): a picture of each at its turned place, following it, dead ones as bodies, a dropped clip in both places.
+
+**For his play.** A twin in T can be walked through and takes no shot, as in MAP22's lobby: nobody hurts anybody across the turn, and the
+monsters of the hall let him go while he is in T. T's floor slopes. The hatch is a guess at "subtle but fair".
+**Rough**: the leaf has no motion (a sound, and it lies there); the megasphere's picture (four of it: U, T, the pit, and behind T's standing frame) hovers in the niche as Doom's does,
+and in T lies in the tray; monsters are not seen through the frame itself, only in T (as MAP22's).
+
+**Tests** (`src/zscript/entry26test.zs`, `EXTRA="+vid_preferbackend 2"`): MODE 14 as its head says, MODE 15 44 pictures.
+MODE 14 (about 12 minutes under load) and 15 want `entry26Done` / `entry26PicturesDone`.
+**Checks**, on a full build of d3cdb3e1 (only this file changed since): MAP26 MODE 14 366 checks, 0 failed (the hatch shut holds him, a zombie
+and a shot; USE at its edge; the zombies seen in T and back where T showed them, a killed one as a body, a shot at a twin
+hurts nothing; the megasphere; the secret once; every way in and back; T's floor to its ends); 15 1/0; 1 90/0; 2 91/0; 3 16/0; 4 2/0;
+5 6/0; 6 31/0; 7 15/0; 8 57/0; 9 1/0; 10 1/0; 11 15/0; 12 5/0; 13 1/0. MAP22 (the shared scripts): MODE 18 347/0, 20 562/0.
+- MODE 15's pairs, pixels that differ: in 2.45, 2.60, 3.04% (the steel's joints on the hole's sides jump a little), back
+  0.08 and 1.26% (the zombies, not shown through the standing frame), the niche 1.07, the corridor's mouth 3.7, the zombies
+  1.2, a body 0.95% (a picture on a wall is not the billboard, and they walk on between two shots).
+- `puzzle26.py`: as before, 935,973 states, every line True, 15 moves.
+- `classic.py mapcheck MAP26`: 97 problems before, 99 now: the three slots new are the niche itself and the pit's bottom,
+  where nobody walks. `portalcheck.py`: the same list as main's but for the numbers of sectors and lines.
+- `pkgdiff.py` against main's package: MAP26.wad and the AJSF pictures in the classic one; mapinfo.txt, entry26test.zs,
+  onside.zs and onsidelobby.zs in ajar.pk3; nothing else.
+**Traps.** Behind T's standing frame lies a third copy of the hall (not a portal): what stands in U and is to be seen from
+there needs a picture of its own (`AjarSideShelfMegaBack`). At the west rim the stair's step is under his box: he stands at
+8 as Doom puts him, but with somebody at that very spot he must stand at 16, or neither can move out of the other.
