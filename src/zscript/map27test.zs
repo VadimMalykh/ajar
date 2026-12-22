@@ -3153,6 +3153,7 @@ class Map27Test : HingeTest
 					}
 					int was = 0, now = 0;      // (a hit on any of them: another may stand in the way)
 					for (int i = 0; i < lv.monA.Size(); i++) was += DamageTo(Tenant(k, i));
+					PoseAt(mo, house, 40);     // (AFTER the company comes through and pushes him aside)
 					HitscanBy(mo, kShooter, house, chasm);
 					for (int i = 0; i < lv.monA.Size(); i++) now += DamageTo(Tenant(k, i));
 					kHit = now > was;
