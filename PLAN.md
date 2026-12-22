@@ -510,8 +510,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 - **The lobby on its side** (agreed with Vadim 2026-12-21, "yes, go with A"): **built 2026-12-21, merged 2026-12-22
   (task `side-lobby-22`), not played by him** ("MAP22: the lobby on its side, as built",
-  at the end). Owed: his play of it (the baron on the gallery after the turn, key 1 fetched through A, the ledge,
-  T's floor and B; his bones on the gallery in MAP02, MAP10 and MAP30); then the start NOW (below) fitted round it.
+  at the end). Owed: his play of it (the baron on the gallery after the turn; key 1 lies in room 106 since 2026-12-22,
+  the way through A, the ledge, T's floor and B is a secret: the next item; his bones on the gallery in MAP02, MAP10 and MAP30); then the start NOW (below) fitted round it.
   Left as built: B's box reaches the rail (the design had the baron passing south of it). ~~The doorway's far end in
   the copies shows the frame's face, not the square~~ (mended 2026-12-22: the square turned beyond it, ground and
   sky; "The doorway in T and the copies"). Open, small: with `am_showkeys_always` on the key's pair in T shows on the
@@ -524,9 +524,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   ("The side labs taken out", at the end): MAP22 and MAP26 hold what they tried. **A**.
 - **The lobby's lying frame as a secret under a hatch, as MAP26's** (Vadim, 2026-12-22: "Can we actually make it same
   way (as a secret) in map22 hall? And left it open in map22 room, so the player first learns concept and than maybe
-  notice that frame in hall and figure out how to open it?"): room 106's frame stays open, the lobby's goes under a
-  hatch. Nothing built; the design (what the lobby's turn carries today and what becomes of it) is being worked out
-  with him.
+  notice that frame in hall and figure out how to open it?"; then "Yes go with key and lobby's frame as a secret"):
+  **built 2026-12-22 (task `map22-lobby-hatch`), not played by him** ("MAP22: key 1 in room 106, the lobby's frame a
+  secret under a hatch", at the end). To look at when playing: is the slip on hook 1 (106) read, or found by USE at the
+  desk; is room 106 found by the number on its door; is the lying frame there understood as the way to key 1; is the
+  hatch in the lobby noticed after that, and opened; is the soulsphere up on the gallery seen from the floor, and wanted.
 - **The start: NOW, in the depot's ruin, the door hung in the fitters' trial frame** (decided with Vadim
   2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end; `STORY.md`,
   point 8 and "Two of him on the 14th"). The level starts THEN on the square and nothing says how he came forty
@@ -70846,3 +70848,49 @@ all three packs. All smoke with `+vid_preferbackend 2`, checks/failed, no script
   `mapcheck.py` map_hinges2, map_hinges10, map_asyouwere, map_dayreturn 7, 16, 12, 32, as before.
 - `puzzle26.py`: 935,973 states, every line True, 15 moves (in 3 GB only with `PYPY_GC_MAJOR_COLLECT=1.25`; without it
   the container ends silently before the result).
+
+## MAP22: key 1 in room 106, the lobby's frame a secret under a hatch (task map22-lobby-hatch, 2026-12-22; a worker on Opus for Claude on Fable)
+
+Decided with Vadim: the two swap roles. Room 106's lying frame, open, is on the only way (key 1 is behind it) and
+teaches the thing; the lobby's lies under a hatch as MAP26's, optional, a counted secret with a prize seen from below.
+
+**Room 106** (`side22.NICHE_THING` 4, `onside.zs` `PlaceShelf` kind 4). Key 1 stands in the niche over the bed's head where
+the soulsphere stood, and lies in T's tray. Both are the real `AjarKey1` (locks and tests ask for that class by name; a
+subclass is not counted), their size set after the spawn: radius 2 in U (`SHELF_R`; out of reach upright by the niche's depth),
+8 in T. Taken in either place it goes from the other, from the pit and from behind T's standing frame
+(`AjarSideShelfKeyPit`), so U and T show the same. It lies there from the start, before the turn as after it.
+
+**The baron** (336, 512) is an ambusher like the others: no key over his head, no line, no drop. What only key 1 used is out:
+`AjarKeyBearer.Drops`, `lastAlive`, the gallery's line, `AjarSideLobbyHandler.carried`.
+
+**What tells him.** `tools/gfx_hatch22.py`, MAP22 THEN only: `AJ2Y1N`, the key rack with a paper slip, 106, hung on hook 1 and
+the first row's hooks numbered in brass; `AJ2N11`..`AJ2N16`, the hall's room doors with 101 to 106 on enamel plates
+(no door of the hotel carried a number, in MAP02 neither: all six got theirs here, so that 106 is one of a row). USE at the
+desk's edge from the lobby's floor: "Hook 1 is empty. The slip on it says 106." (`AjarHookSlip`, DoomEdNum 20906, map22.zs).
+**A fault of `side-lobby-22` mended with it:** the rack was not in MAP22 at all since 2026-12-21. The box before B's mouth cuts the rack's
+line at x 64 and 192, and the pieces took the plain rail's properties (udmf.py: a piece takes the first whole line it lies on):
+bare wall behind the desk in U, the rack in T. Its three pieces now have their part of the picture each.
+
+**The hatch** (`side22.hatch`, `onside_lobby.frame_into`; numbers in MAP02's measure). A's box is where it was; round it the steel rim (348..420 by
+262.4..424, AJTRIMF), in it a solid 3D floor, its top the lobby's checkered flat 6 and 5 out of step, a fold down its middle, a
+ring pull at the south end (`AJ2G1T`). USE at the rim or the hole's edge opens it for good. The leaf then lies folded double, 32 by
+153.6 and 4 high, on the floor EAST of the hole (424..456): between the hole and the lamp, clear of the runner; in T, too, his way from A
+to the rail's gap is on the other side. T, the pits and copy B are built with it open: nobody comes to them, or sees them, with it shut
+but for copy B through B from the floor, from where neither A nor the leaf comes into view.
+`AjarSideHatch` finds its frame by its own middle (`InFrameU`), MAP22 having three, and asks the lobby (`AjarSideLobby.InT`) where the turn
+has no footprint of T of its own; the open leaf's flat and panning are those of the control sector's floor.
+**The secret**: MAP22's fourth, given when he first stands in T.
+
+**The prize**: a soulsphere at (256, 480) in the rail's gap, seen from the doorway and from the floor. In T its pair hangs 72 over
+the floor, out of his reach. Pairs of things that hover over their foot are now drawn where the turned thing's middle is
+(`onsidelobby.zs`; it was 18 too high for a soulsphere; a key or a clip, whose middle is under 16, as before).
+
+**The model** (`puzzle22.py`): built is the preferred variant, the key in 106 from the start. Key 1 in `side106T`; `lobbyT` and `galleryT`
+optional regions. 10 door actions, 1,387,344 states, 0 stuck, "can be lost for good: nothing", which takes the two optional regions in: the
+secret can be had from every state from which the goal can. `puzzle22.py keys`: with any of keys 1 to 4 taken out, no solution
+(415,423, 431,640, 896,472 and 890,296 states). The solution takes key 1 after keys 2 and 3 and before key 4, and needs every
+later step it needed: the museum, the mancubus and key 4, the dome and key 3, the shelter's door, BLUE into HOME.
+
+**Traps.** `level.total_secrets` and the hatch's `turn` are set in PostBeginPlay: not yet there in the first WorldTick. In ZScript a
+member of a returned vector (`GetScaledOffset(t).y`) does not compile: into a variable first. In MODE 20 the prize is not to be taken
+(`bSpecial` off) but in its own checks, or the rounds out of B and down by the gap take it and his health is no longer 100.
