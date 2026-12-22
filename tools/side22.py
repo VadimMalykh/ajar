@@ -46,6 +46,7 @@ import copy
 import ajarmap
 import map_hinges2 as mh2
 import onside
+import sidetrace
 from udmf import Map, rect
 
 K = 1.2
@@ -61,6 +62,8 @@ NICHE = (212, 256, 252, 284)            # over the bed's head (the bed u 192..25
 NICHE_Z = (60, 104)                     # (deeper than 28.8 and its tray in T is deeper than his step: a trap)
 SHELF = (236, 278)                      # the thing: 22 into the niche, on its sill, 4 off its middle away from the door
                                         # (seen whole from the door past the niche's near jamb)
+assert sidetrace.HOLE == (X0 + HOLE[0], Y0 - HOLE[3], X0 + HOLE[2], Y0 - HOLE[1])         # what they left forty years on
+assert sidetrace.NICHE == (X0 + NICHE[0], Y0 - NICHE[3], X0 + NICHE[2], Y0 - NICHE[1]) and sidetrace.NICHE_Z == NICHE_Z
 TABLE = (168, 208, 192, 232)            # the lab's bedside table (24 high) and the lamp on it (to 44): map_side2.furnish
 LAMP = (174, 214, 186, 226)
 FZM, FE = -16, 48                       # map_side2's: the move's plane, T's recess behind the frame (U's measure)

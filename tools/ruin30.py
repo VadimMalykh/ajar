@@ -383,6 +383,7 @@ H_NAMES = {
     "AJ2S1": ("AJ30QS",) * 2, "AJWOOD": ("AJ30TW",) * 2, "AJCLOTH": ("AJ30QN",) * 2, "AJSTEEL": ("AJ30QK",) * 2,
     "AJRAIL": ("AJ30TRL",) * 2, "AJ2E1": ("AJ30QT", "GRAY1"), "AJ2U1": ("AJ30QH", "PANEL7"),
     "AJTRIM": ("AJTRIM", "DOORTRAK"),
+    "AJ2VNW": ("AJ30QVN",) * 2,                                 # room 106's niche (tools/sidetrace.py)
     "AJ2VW1": ("AJ30QVW",) * 2, "AJARCH": ("AJ30QA",) * 2,      # the gallery's doorway (tools/sidetrace.py)
 }
 H_FLATS = {
@@ -391,6 +392,7 @@ H_FLATS = {
     "AJLITE": ("AJ30HL", "TLITE6_6"), "AJ2Q1": ("AJ30QQ",) * 2, "AJ2S1": ("AJ30QS",) * 2, "AJWOOD": ("AJ30TW",) * 2,
     "AJCLOTH": ("AJ30QN",) * 2, "AJSTEEL": ("AJ30QK",) * 2, "AJPILLOW": ("AJ30QN",) * 2, "AJWATER": ("AJ30QN",) * 2,
     "AJBOARD": ("AJ30TBD", "FLAT5_2"),
+    "AJ2VNF": ("AJ30QVS",) * 2, "AJ2VNC": ("AJ30QVT",) * 2,     # room 106's niche
     "AJ2VF1": ("AJ30QVF",) * 2, "AJARCHF": ("AJ30QA",) * 2,     # the side frames' trace (tools/sidetrace.py)
 }
 DINING = (-1920, -64, -1408, 512)                   # the dining room's Doom's names (the hall's are the others)

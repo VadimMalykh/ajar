@@ -8,6 +8,8 @@ side frames' trace").
   AJ2VW1    the gallery's back wall over the garden's doorway, 64 by 128 (z 208..336): the hotel's wall (AJ2M1) down to
             frame B's lintel (z 240), the frame's steel round what is left of its opening, walled up with painted brick
             over the doorway's stone head.
+  AJ2VNW, AJ2VNF, AJ2VNC   room 106's niche (AJWOOD THEN), forty years on: its back and sides (the top 44 rows are seen),
+            its sill under the dust, its top. AJ30QVN, AJ30QVS, AJ30QVT: the same eighty years on, for MAP30.
   AJ30QVF, AJ30QVW, AJ30QA   the two eighty years on, and the doorway's stone (AJARCH), for MAP30 (ruin30.H_NAMES).
 """
 import math
@@ -170,10 +172,46 @@ def over_door(wall):
     return im
 
 
+NICHE_H = 44                            # the niche's height: AJ2VNW's rows that are seen
+
+
+def niche(wood, part):
+    """Room 106's niche: `wood` AJWOOD's picture, its varnish gone dull and dark in the grain; `part` "wall" (dust lodged
+    along the foot, a stain run down from the top), "sill" (dust all over it, the boards
+    showing through), "top" (the bare wood). The noise wraps at 64: the flats are laid by the world."""
+    im = Img(64, 64)
+    for y in range(64):
+        for x in range(64):
+            c = O.get(wood, x, y)
+            if part != "wall" and y < 2:
+                c = O.get(wood, x, y + 2)                   # (AJWOOD's dark top edge: it would cross the sill)
+            g = sum(c) / 3
+            c = O.mix(c, (g * 1.02, g * 0.98, g * 0.92), 0.5)
+            c = shade(c, 0.70 + 0.26 * O.fbm(x, y, 7501, 64, 22, 3, 64))
+            grain = O.fbm(x * 4 % 256, y, 7502, 256, 9, 2, 64)      # fine streaks along the boards
+            c = shade(c, 0.93 + 0.14 * grain)
+            if part == "wall":
+                run = O.fbm(x, 0, 7503, 64, 7, 2)           # damp from above, longer in some places than in others
+                if y < 34 * max(0, run - 0.45) / 0.55 + 3:
+                    c = O.mix(c, (58, 44, 34), 0.35)
+                up = (NICHE_H - 1 - y) - 5 * O.fbm(x, 0, 7504, 64, 9, 2)
+                if up < 3:
+                    c = O.mix(c, (164, 154, 138), 0.55 * min(1, (3 - up) / 4))
+            elif part == "sill":
+                c = O.mix(c, (164, 154, 138), 0.34 + 0.42 * O.fbm(x, y, 7505, 64, 18, 3, 64))
+                c = shade(c, 0.97 + 0.06 * O.h32(x, y, 7506))
+            O.put(im, x, y, c)
+    return im
+
+
 def make(out, wall):
     """gfx_hotel.make's: `wall` the gallery's wall (AJ2M1's Img)."""
     out["textures/AJ2VF1.png"] = screed().png()
     out["textures/AJ2VW1.png"] = over_door(wall).png()
+    wood = unpng(out["textures/AJWOOD.png"])
+    out["textures/AJ2VNW.png"] = niche(wood, "wall").png()
+    out["flats/AJ2VNF.png"] = niche(wood, "sill").png()
+    out["flats/AJ2VNC.png"] = niche(wood, "top").png()
 
 
 # --- eighty years on (MAP30) -------------------------------------------------------------------------------------------
@@ -229,8 +267,29 @@ def aged_over(pic, aged_wall):
     return im
 
 
+def aged_niche(im, part):
+    """The niche's pictures (niche()) another forty years on: the wood grey and dark, damp in it, a board split, the dust
+    thicker. (Not AJ30TW, the ruin's furniture: its gone boards with joists behind them make no sense in a hole 40
+    wide.)"""
+    for y in range(64):
+        for x in range(64):
+            c = O.get(im, x, y)
+            g = sum(c) / 3
+            c = O.mix(O.mix(c, (g, g, g), 0.35), O.DUST, 0.30 if part == "sill" else 0.12)
+            c = O.mix(c, (52, 46, 38), 1.1 * max(0, O.fbm(x, y, 7601, 64, 26, 3, 64) - 0.45))
+            O.put(im, x, y, shade(c, 0.80 + 0.18 * O.fbm(x, y, 7602, 64, 9, 2, 64)))
+    if part == "wall":                                      # a board split
+        crack(im, [(17, 3), (19, 20), (16, 43)], 7603, dark=0.32)
+    elif part == "top":
+        crack(im, [(40, 0), (43, 30), (41, 63)], 7605, dark=0.35)
+    return im
+
+
 def make_after(out, aged_wall, stone):
     """gfx_places30.make's: `aged_wall` AJ30QM's Img, `stone` the doorway's stone aged (an Img)."""
     out["textures/AJ30QVF.png"] = aged_screed(unpng(out["textures/AJ2VF1.png"])).png()
     out["textures/AJ30QVW.png"] = aged_over(unpng(out["textures/AJ2VW1.png"]), aged_wall).png()
     out["flats/AJ30QA.png"] = stone.png()
+    out["textures/AJ30QVN.png"] = aged_niche(unpng(out["textures/AJ2VNW.png"]), "wall").png()
+    out["flats/AJ30QVS.png"] = aged_niche(unpng(out["flats/AJ2VNF.png"]), "sill").png()
+    out["flats/AJ30QVT.png"] = aged_niche(unpng(out["flats/AJ2VNC.png"]), "top").png()

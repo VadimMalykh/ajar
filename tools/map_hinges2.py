@@ -342,12 +342,13 @@ things(POOL, (3500, 220))
 things(SERGEANT, (5240, 48), angle=180)
 things(ZOMBIE, (5240, 208), angle=180)
 
-# What MAP22's two side frames left here (tools/sidetrace.py). THEN is this map without it: what MAP22 and its lab SIDE3
-# lift the hotel of forty years ago from (the frames themselves stand there). Last of all: no sector's number moves.
+# What MAP22's side frames left here, the lobby's two and room 106's (tools/sidetrace.py). THEN is this map without it:
+# what MAP22 and its lab SIDE3 lift the hotel of forty years ago from (the frames themselves stand there). Last of all: no sector's number moves.
 THEN = copy.deepcopy(m)
 import sidetrace                                # noqa: E402  (it reads this module's numbers)
 sidetrace.floor(m)
 sidetrace.over(m)
+sidetrace.room(m)
 
 # The same level as a graph, for tools/solve.py. Keep in step with the above.
 PUZZLE = dict(
