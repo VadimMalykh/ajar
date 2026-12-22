@@ -70077,3 +70077,19 @@ starts with D_RUNNIN and waits for D_STALKS in room 7.
   SIDEE.wad and 30 AJSE pictures, 444 AJSF new; every other map identical. ajar.pk3: mapinfo.txt, zscript.zs,
   map26.zs, onside.zs, entry26test.zs new; map27test.zs and map34.zs are that other task's.
 
+
+**The last round and the merge (2026-12-22, about 05:30; the session "side rooms").** The session's look at the
+worker's pictures (`start`, `best`, `turned-hall`, `passage`): from the start the armour in its niche is plain to
+see beside the corridor's mouth, the hole is dark and half behind the east pillar (left so: the armour is what
+asks the question, the hole is met on the way to the stair); the frame's steel, the tray with the armour in T's
+floor, the corridor's shaft in T, the passage from Entryway's green to Underhalls' stone and the opening into
+room 7 agree. The blue triangles in the green corridor are id's own wall picture. Accepted against the brief: the
+passage's last stretch from the north, the shaft's rim in T, the armour's picture in the pit, the corridor split at
+y 1504, Doom's own rule for the armour. Not done: SIDEE's T has the same shaft without the rim (a lab, left). Main
+merged (e71e3647: the play order MAP25, MAP27, MAP26, MAP28; PLAN.md both sections kept), the turn taken,
+`wt.sh pack` at 6ae9e88 (1225 s). `tools/pkgdiff.py`, the worker's checked package against the packed one: the
+classic package 839 of 839 identical; ajar.pk3 9914 of 9918, the four that differ mapinfo.txt, map26.zs,
+map27test.zs, map34.zs (the swap's). On the packed package, `+vid_preferbackend 2`: MAP26 MODE 1 90 checks, 0
+failed; 2 91, 0; 3 16, 0; 4 2, 0; 5 6, 0; 6 31, 0; 7 15, 0; 8 57, 0; 9, 10, 13, 15 1, 0; 11 15, 0; 12 5, 0; 14
+to its end, 390 marks, none failed. Merged after it. **Not played by Vadim.** Open, his word: whether MAP25's hall
+(NOW and AFTER) gets the hole and the niche too.
