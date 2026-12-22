@@ -119,9 +119,9 @@ class AjarOwnPost : Actor
 class AjarOwnLamp : Actor
 {
 	const GLASS = 13;                    // the glass's middle, over its foot or out of the wall
-	const LIGHT = 0x3C5CD0;
+	const LIGHT = 0x1038FF;
 	const REACH = 176;
-	const NEAR = 320;                    // the glow's own size up to here; beyond, as large to the eye as from here, almost
+	const NEAR = 190;                    // the glow's own size up to here; beyond, as large to the eye as from here, almost
 	Actor glow;
 	Default { Radius 6; Height 20; +NOGRAVITY +NOBLOCKMAP +DONTSPLASH +NOTELEPORT +BRIGHT }
 	States
@@ -149,6 +149,9 @@ class AjarOwnLamp : Actor
 		if (!glow || !mo) return;
 		double d = (mo.pos.xy - pos.xy).Length(), k = 0.75 * max(1.0, d / NEAR * 0.7);
 		glow.A_SetScale(min(k, 4.0));
+		// (just before the globe, toward him: its small pale core shows on the blue)
+		Vector3 g = GlassAt(), to = (mo.pos.xy, mo.pos.z + mo.player.viewheight) - g;
+		if (to.Length() > 16) glow.SetOrigin(g + to.Unit() * 8, true);
 	}
 }
 class AjarOwnGlow : Actor

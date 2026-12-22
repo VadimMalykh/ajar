@@ -2555,8 +2555,8 @@ class Map27Test : HingeTest
 				}
 			}
 		}
-		V(mo, 0, K(-2890, 440, 1), 122, "AFTER: BLUE on its rack, close");
-		V(mo, 1, K(-2920, 400, 1), 100, "AFTER: BLUE on its rack, from the platform's south");
+		V(mo, 0, K(-2920, 400, 1), 100, "AFTER: BLUE on its rack, from the platform's south");
+		V(mo, 1, K(-2872, 412, 1), 124, "AFTER: BLUE on its rack and the lamp on its head", -22);
 		V(mo, 2, K(-2990, 452, 1), 20, "AFTER: the rack from the way in");
 		V(mo, 3, K(-860, -960, 1), 98, "AFTER: the lamp by the passage's mouth, from before S's old leaf");
 		V(mo, 4, K(-860, -1200, 1), 95, "AFTER: the lamp by the passage's mouth, from the walk's far end");
@@ -2564,7 +2564,7 @@ class Map27Test : HingeTest
 		V(mo, 6, K(-1110, -772, 1), VectorAngle(-2934 + 1110, 504 + 772), "AFTER: corridor 50, toward the rack");
 		V(mo, 7, K(-1200, -772, 1), VectorAngle(-2934 + 1200, 504 + 772), "AFTER: the ledges' first step, toward the rack");
 		V(mo, 8, A(2448, -330), 90, "AFTER: the secret night room, its brass frame empty");
-		V(mo, 9, A(2400, -190), 60, "AFTER: the frame and its lamp, close");
+		V(mo, 9, A(2420, -270), 78, "AFTER: the frame and its lamp, close", -30);
 		V(mo, 10, A(2160, -420), VectorAngle(-176, -44), "AFTER: the pocket's side of the wall");
 		V(mo, 11, A(1840, -464), 0, "AFTER: the bricked-up mouth");
 		V(mo, 12, E(1840, -464), 0, "the eve: the bricked-up mouth, its mortar fresh");

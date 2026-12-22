@@ -72,12 +72,13 @@ Model AjarFireJolt
 	FrameIndex AJ7F E 0 0
 }
 // MAP27: BLUE's rack and its lamp (tools/gfx_rack27.py; rack27.zs)
+// (1.2: a model is drawn at 1/1.2 of its height; at 1.0 the door stood out over the rack's head and the lamp hung over it)
 Model AjarOwnRack
 {
 	Path "models"
 	Model 0 "ajrack.obj"
 	Skin 0 "ajrack.png"
-	Scale 1.0 1.0 1.0
+	Scale 1.0 1.0 1.2
 	FrameIndex AJ7R A 0 0
 }
 Model AjarOwnLamp
@@ -85,7 +86,7 @@ Model AjarOwnLamp
 	Path "models"
 	Model 0 "ajracka.obj"
 	Skin 0 "ajracklamp.png"
-	Scale 1.0 1.0 1.0
+	Scale 1.0 1.0 1.2
 	FrameIndex AJ7R B 0 0
 }
 Model AjarOwnLamp
@@ -93,6 +94,6 @@ Model AjarOwnLamp
 	Path "models"
 	Model 0 "ajrackb.obj"
 	Skin 0 "ajracklamp.png"
-	Scale 1.0 1.0 1.0
+	Scale 1.0 1.0 1.2
 	FrameIndex AJ7R C 0 0
 }

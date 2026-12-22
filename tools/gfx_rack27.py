@@ -103,13 +103,12 @@ def make(out):
             p = plain.px[y * 64 + x]
             im.px[(64 + y) * SKIN + x] = [int(v * 0.55) for v in p[:3]] + [255]
     out["models/ajrack.png"] = im.png()
-    blue = trim.px[18 * 64 + 20][:3]
     lp = Img(32, 32, (150, 118, 56))
     lp.noise(6, 271)
     for y in range(16):
-        f = max(0.0, 1 - abs(y - 6) / 7)                         # (whiter about its upper middle: lit from inside)
-        for x in range(32):
-            lp.px[y * 32 + x] = [int(min(255, b * 0.75 + 70 + (255 - b * 0.75 - 70) * 0.7 * f)) for b in blue] + [255]
+        f = max(0.0, 1 - abs(y - 7) / 7)                         # (a saturated blue, lighter about its middle: the lamp is
+        for x in range(32):                                      # a clue by its colour; its small pale core is the glow's)
+            lp.px[y * 32 + x] = [int(8 + 22 * f), int(28 + 52 * f), int(190 + 60 * f), 255]
     out["models/ajracklamp.png"] = lp.png()
     out["models/ajrack.obj"] = rack().obj()
     out["models/ajracka.obj"] = lamp(False).obj()
@@ -123,5 +122,6 @@ def make(out):
             d = math.hypot(x - 31.5, y - 31.5) / 32
             a = max(0.0, 1 - d)
             a = a * a * (0.55 + 0.45 * a)
-            g.px[y * 64 + x] = [int(90 + 130 * a), int(140 + 110 * a), 255, int(255 * a)]
+            k = max(0.0, 1 - d / 0.11)                           # (the core)
+            g.px[y * 64 + x] = [int(10 + 170 * k), int(44 + 150 * k), 255, int(255 * a)]
     out["sprites/AJ7RD0.png"] = g.png((32, 32))
