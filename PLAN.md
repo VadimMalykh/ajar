@@ -70043,3 +70043,79 @@ from the eve; a new player's words for none of this are written.
 **Left out, not run:** the secret way's modes (3, 5 to 7, 10, 11, 19 to 22) and the study's (14, 17, 23 and the views
 that look for L or the finds in the study) still expect the older layout; the secret's clue lines; BLUE's rack;
 STORY.md; MAP23's keepers' room, which follows the finds; the HUD's keys.
+
+## MAP27: Doom's part follows its door, the second rough version (built 2026-12-22, not merged)
+
+Branch `map27-gate`, for Vadim's play: `cd /data/src/doom/doomer/.wt/ajar/map27-gate && MAP=MAP27 ./run.sh`. What the
+section above says holds where this one says nothing else.
+
+**His words on the first one** (2026-12-22):
+- "Exponats, should be here, not in study room"; "with the cloakroom pods - yes exactly, in those 4 pods I meant to be
+  exponates".
+- "Study room should be with monsters already in THE EVE (but without Doom decoration yet). This is because the door is
+  open there. And this door should be closed (kind of fire-door that we had in map25)"
+- "So they left that all room to let doom world to occupy to study it more closely. What I've done, I put doom door
+  outside study room, and it allowed doom world to occupy the whole institute. And once it's done, it should be
+  unfixable. So this somehow broke that fire-door for example, so even if I try to put everything back, it won't be
+  fixed already."
+- "only monsters in THE EVE, not Doom decoration."
+- "could we find other place for the frame? This is one of our 'memorable' places, that we showed in some earlier map.
+  Four columns. So it's better to keep it exactly same way here. ... Any other wall would be ok."
+- on the burst with its stone edge and rubble: "maybe not this way, as it looks like there was a wall there, but it
+  wasn't, it was a door"
+- "Photo is ok, but could we have another one, where Entryway is better visible?"
+
+**Room 70, the four columns, is main's again** at both times: no frame, find, lamp or photograph, the plate "FOUR
+COLUMNS. / FOUND ON THE SITE." where main has it. Compared in the two classic packages: its 15 lines (with their sides
+and sectors) and its things (16 AFTER, 5 on the eve), 0 differ but for the mark `user_doom27` on the sector.
+
+**S stands in the end wall of hall 58's south arm** (tools/map_vacant.py `S_CUT`: line 447, (736, -1920) to
+(608, -1920), facing north), with all that was S's: L on it from the start, its old self AFTER with its light, the
+plate, the way to the gatehouse, the lines no monster crosses. Tried first: the north arm's end wall, line 431; it
+fits, but through it the hall 62 behind could be drawn into the picture on his renderer (portalcheck: two portals main
+has not). The closet 71's end wall, 526, faces the way in, but id's door 72 before it is shut AFTER and it opens off
+room 70 between the columns. 432, 433, 437 have too little behind them; 435 and 443 are seen only at a slant.
+S is not in sight from door 166 nor from the start AFTER: it shows down the hall's arm from the crossing, about 600 in.
+So the start AFTER is not turned. The model did not change: the frame is on the same side of the same doors.
+
+**Door 166 is the Institute's fire door at both times** (`fire_door`): MAP25's steel faces, rusted AFTER; shut; his USE
+opens it, it shuts itself after 150 tics; no monster opens it or passes it.
+**Six monsters in Doom's part on the eve from the start** (`EVE_COMPANY`: 3 imps, 2 demons, a cacodemon, in hall 58);
+the rooms there keep the Institute's look.
+
+**The break bursts the fire door** (map27.zs `BurstDoor`, `Wreck`), for good, also when the leaf is carried back: the
+frame stays straight; the big half of the steel leaf lies buckled in the octagon, a second piece leans in the frame at
+the south jamb, a torn strip hangs from the lintel, three scraps; no stone. AFTER the same pieces, rusted. They are
+models (tools/gfx_fire27.py, src/modeldef.txt); 64 and more of the opening is clear. The
+six are then free (`FreeCompany`), besides the two imps and two demons out of the leaf he hung.
+
+**The finds stand in the round hall's four pods** (tools/eve27.py STUDY), each with its number card, facing out: pod
+113 the skull pillar, the green firestick, the green pillar; 115 the barrel and the marble block; 98 the lamp and the
+blue firestick; 110 the table with the small finds. The coats, counters and the CLOAKS plate went out of them; the
+benches and the floor of the hall stay. The switch's slab is 138 high on its pallet and a pod 128: it stands against
+pod 110's outer south wall, facing the way in from the octagon, with a photograph on either side of it. The study keeps
+its desk and the log page.
+
+**The second photograph** (gfx_eve27 `n_site_photo2`, assets/photo/site25b.png; both plates THE SITE). Three candidates,
+the engine's views of MAP25 in his own time (task scratch, look2/photo2-a, -b, -c):
+- a, built: from (-72, 740) facing north: the view of MAP01's start, the steps between the two pillars, two zombiemen.
+- b: from (-110, 760), turned off north (the angle was not kept): the same steps at a slant, the zombiemen larger.
+- c: from (330, 900), turned the same way: the big room with its light block and pillars.
+
+**An old corpse AFTER in MAP27** takes the grey-brown of its bones (then.zs `OldCorpse`, AjarDustAfter): in the light on
+a leaf the usual dust was a white blur.
+
+**Checks**, on the package of the plain `./build.sh` (code cf6354ae and the commit after it). The model OUTANY, the
+build's kept lines (tools/puzzle27*.py not touched): ok=1, way out 8 moves and 2 journeys. eve27.check clear. Mode 1 (the
+plain way, on the eve through the fire door and out by the burst one) 66 of 66, ending in MAP28; mode 2 (the fire door
+holds monsters, the six inside and none outside before the break, burst and open at both times after it, with the leaf
+taken back too) 61 of 61, and again 61 with a save and a load after the break; mode 29 (33 views) 3 of 3.
+tools/portalcheck.py --shown: main's eight portals, no other; S's two clean. MAP11 (both packages) and PARTS byte for
+byte main's; in the classic package MAP27 alone differs. In the other one MAP02, 10, 22 and 30 differ too: the merge
+side-lobby-22, which main has and this branch not yet.
+
+**Rough.** The company out of the leaf comes by teleport fog; the burst is heard, and seen only if he comes to look; the
+wreck's pieces can be walked through but for the leaning one; AFTER the wreck is hard to make out in the dark; the
+eve's six cannot be judged by the tests, whose player does not fight.
+**Left out, not run:** as in the section above (modes 3, 5 to 7, 10, 11, 14, 17, 19 to 23, the secret way and its clue
+lines, BLUE's rack, STORY.md, MAP23's keepers' room, the HUD's keys).
