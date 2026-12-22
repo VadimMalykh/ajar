@@ -71698,3 +71698,55 @@ doors 2, 4, 7 or the 20's door 3). MAP22 as built agrees: he leaves by BLUE with
 of the machine before the 15th): only his hand can do it (it leans NOW in MAP23, 24, 25, nobody is NOW but him, and
 a door left THEN to stand forty years would age forty years a round): settled with MAP21's other way out (Owed,
 MAP21), not here. Neither changes MAP22's build.
+
+## MAP22: the start NOW, the rough version (built 2026-12-23, not merged; task map22-start-now; a worker on Opus for Claude on Fable)
+
+"MAP22: the start NOW in the fitters' trial bay, the design" (above), built as given, rough, to be played from the
+worktree. **It has a hole in its puzzle (next paragraph) and is not to be merged before that is settled**; the plain
+`./build.sh` stops on it at MAP22's proof, so the package is a build with `AJAR_QUICK=1`.
+
+**The hole: the level can be lost.** `tools/puzzle22.py`, plain: 8 door actions, 2,140,756 states, **47,800 stuck**. Not
+a fault of the model: every stuck state is one kind (a throwaway script sorted them all). The clocked door hangs in the
+trial frame, YELLOW hangs NOW (in 101, 102, 104 or 106, a quarter of the states each), the depot's bus gate is down, and
+the player is THEN, out of the depot. The depot THEN is entered only by YELLOW hung THEN or by the gate, its lever is
+inside, the wicket only lets out; and no other door joins the times. The shortest way into it, 6 door actions: take the
+clocked door down, raise the gate, hang the door on the bus (122: the turn), carry YELLOW from the station through it and
+hang it NOW (104), back THEN, take the clocked door down, into the depot, lower the gate, hang the door in the trial
+frame, out by the wicket. Before this version the clocked door leant in the depot only until it was first taken, so it
+could never be shut in there.
+- `all`: without RED's pit 44,296 stuck; without frame 102, 17,898; 123, 34,672; 106, 17,898; 104, 17,898; each
+  solvable in 8. `keys`: no solution without any one of the four, as before.
+- *A way out, not built, for the session to decide*: the trial frame takes no door once the turn has come (seen in the
+  level: the fitters' bay door THEN comes down at the turn). YELLOW cannot be NOW before the turn, so no stuck state is
+  left. Run in the model in its strictest form, the frame of no use after the first taking: 8 door actions, 1,724,816
+  states, 0 stuck, nothing lost for good.
+- `describe()` in puzzle22.py read a state one field too short (it had never had a stuck state to print): mended.
+
+**What is built** (NOW's coordinates; THEN + (0, 12288); `tools/map_dayreturn.py`, BAY and `trial_bay()`):
+- *The bay*, x -256..-120, y 1008..1088, ground 48, ceiling 204, at both times. THEN the opening x -238..-146 (92 wide),
+  y 992..1008, its head at 176, exactly the middle bay door of the garage's picture; the wall over and beside it the
+  garage's picture still. `square22.garage()` did not have to change: it lays its face over whatever is cut in it.
+- *NOW* the yard's wall is as it was, one-sided. The bay behind it stands free of it (8 of nothing between), the rusted
+  door's inner face at y 1000 (AJ22YDN, the yard's face mirrored and darker). The hole in the roof x -164..-124, y
+  1018..1066, under the map's own sky; under it two steps of 8 (56 and 64), walked over.
+- *The trial frame* 107 / 127, mouth x -224..-160 in the north wall, recess and stub to y 1152, the clocked door's alone;
+  the clocked door hung in it. The start (-204, 1030), facing north.
+- *The tag* over the frame THEN (AJ22YT0, `gfx_depot.trial_bay`); the plate over the stand gone, the stand empty.
+- *The turn* (`map22.zs`, AjarDayReturn.Quiet, InTrial): while the clocked door hangs in 107/127 `joinedAt` is put back
+  to -1 each tic, so neither the turn nor a cause-64 ambush sees it. `then.zs` is not touched.
+- *The found-hanging line* at the first taking down of the clocked door, at either time (FoundLine); it takes the place
+  of "You take down the clocked door. / Your own time and forty years back, the frame is empty." a tic later.
+- *Music*: the mapinfo's piece is NOW's (AJM_ENF2); THEN the peace's until the turn, as before.
+
+**Checks** (this rough version's): `tools/mapcheck.py` MAP22 32 problems, main's 32, the same lines, none at the bay;
+`tools/portalcheck.py` 107 and 127 clean; MODE 1 under `+vid_preferbackend 2` 121 checks, 0 failed (from the bay NOW: the
+bay door shut, over the heap, through the door, out into the yard THEN, the door taken down there and hung again with no
+turn; then as before, the clocked door fetched from the trial frame by YELLOW and hung in 124: the turn). The new MODE 23
+(`tools/smoke_MAP22_23.cfg`) takes the bay's views. `tools/pkgdiff.py` against main's package (f7d8b5ee): of the maps only
+MAP22.wad, and mapinfo.txt, map22.zs and four new pictures (AJ22YW0, AJ22YW, AJ22YT0, AJ22YDN). The other modes of MAP22
+are not mended: those that fetch the clocked door from the stand at (200, 960) THEN no longer find it there.
+
+**Rough**: the bay has no furniture; the raised bay door is not drawn THEN (the opening's head is plain steel); the sky in
+the hole is SKY1's plain dark top, no stars, so it reads as a dark hole; the heap is two flat steps of dirt; the leaf
+stands open into the small bay and fills the left third of the first view. From the first view the open door shows the
+yard by day at once: the bus, the sky.

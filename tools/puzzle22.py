@@ -203,7 +203,7 @@ def without_key(k, p=PUZZLE22):
 
 
 def describe(p, s):
-    here, carried, locs, keys, _, _, _, _, cs = s
+    here, carried, locs, keys, _, _, _, _, cs = s[:9]
     parts = [f"in {here}", f"holding {p['names'].get(carried, carried)}" if carried is not None else "empty hands"]
     for c, loc in zip(sorted(p["doors"]), locs):
         if c != carried:

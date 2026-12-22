@@ -1909,14 +1909,14 @@ class DayReturnTest : EventHandler
 		if (S()) { mo.bInvisible = true; Wait(15); }
 		V14(mo, false, "the first view: the bay, the hung door", -204, 1030, 90);
 		V14(mo, false, "the bay from before the frame, looking south at the shut door", -200, 1072, 270);
-		V14(mo, false, "the heap and the hole in the roof over it", -238, 1072, 325, -35);
-		V14(mo, false, "the heap", -238, 1072, 325, 20);
+		V14(mo, false, "the heap and the hole in the roof over it", -186, 1072, 312, -48);
+		V14(mo, false, "the heap", -186, 1078, 312, 22);
 		V14(mo, true, "the bay from just out of the frame, looking out to the yard", -192, 1072, 270);
 		V14(mo, true, "the trial frame and its tag from under the bay door", -188, 1000, 90, -8);
 		V14(mo, true, "the yard looking at the open bay", -192, 884, 90, -5);
 		V14(mo, true, "the yard looking at the open bay from past the bus", -96, 780, 112, -5);
 		V14(mo, true, "the yard's north side from YELLOW's canopy", 0, 640, 110, -5);
-		V14(mo, true, "the stand, empty", 256, 884, 90, 4);
+		V14(mo, true, "the stand, empty", 110, 944, 3, 8);
 		V14(mo, false, "the yard looking at the shut bay door", -192, 884, 90, -5);
 		V14(mo, false, "the yard looking at the shut bay door from past the bus", -96, 780, 112, -5);
 		if (S()) { mo.bInvisible = false; Info("views done"); Next(); }

@@ -469,8 +469,8 @@ def trial_bay(S, now):
                 ctex="AJBOARD")
     if now:
         ajarmap.fitted(S, BAY, [
-            (BAY_HOLE, dict(floor=D + 16, ceil=BAY_HOLE_TOP, ctex="F_SKY1", ftex="AJ22GDN", side="AJ22GRN", light=152)),
             (BAY_HEAP, dict(floor=D + 8, ftex="AJ22GDN", side="AJ22GRN", light=128)),
+            (BAY_HOLE, dict(floor=D + 16, ceil=BAY_HOLE_TOP, ctex="F_SKY1", ftex="AJ22GDN", side="AJ22GRN", light=152)),
         ], **room)
         S.sector(rect(d1, BAY_LEAF, d2, y1), **dict(room, ceil=BAY_DOOR_TOP, ctex="AJTRIMF", light=96))
         S.line((d1, BAY_LEAF), (d2, BAY_LEAF), mid="AJ22YDN", exact=True)
