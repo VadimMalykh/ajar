@@ -3154,6 +3154,10 @@ class Map27Test : HingeTest
 					int was = 0, now = 0;      // (a hit on any of them: another may stand in the way)
 					for (int i = 0; i < lv.monA.Size(); i++) was += DamageTo(Tenant(k, i));
 					PoseAt(mo, house, 40);     // (AFTER the company comes through and pushes him aside)
+					// (and id's own of the house, awake since Doom is out, do not stand in the line of the shot)
+					let hi = ThinkerIterator.Create("Actor");
+					Actor q;
+					while (q = Actor(hi.Next())) if (q.bIsMonster && q.health > 0 && !lv.IsTenant(q) && (q.pos.xy - mo.pos.xy).Length() < 700) { q.bDormant = false; q.DamageMobj(null, null, 100000, 'None'); }
 					HitscanBy(mo, kShooter, house, chasm);
 					for (int i = 0; i < lv.monA.Size(); i++) now += DamageTo(Tenant(k, i));
 					kHit = now > was;
