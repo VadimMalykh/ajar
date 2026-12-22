@@ -202,7 +202,7 @@ def cage():
         m.box(gx0, -G + 2.2, a, gx1, G - 2.2, b, "alu")
     for y in range(-15, 16, BARS):
         m.rod((X1 + 0.7, y, 5), (X1 + 0.7, y, H - 5), 0.8, "steel")
-    for z in (11, 43):                                                              # hinges, on the left
+    for z in (11, 33):                                                              # hinges, on the left, under the card
         m.box(gx1 - 0.6, -G - 4, z - 1.4, gx1 + 0.5, -G + 1.6, z + 1.4, "dark")
         m.rod((gx1 + 0.4, -G - 0.4, z - 3), (gx1 + 0.4, -G - 0.4, z + 3), 1.0, "brass")
     m.box(gx1 - 0.4, G - 8, 24, gx1 + 1.2, G + 6.5, 32, "dark", front="latch")      # the lock's plate, the bolt, the padlock
