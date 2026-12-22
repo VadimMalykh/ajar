@@ -508,7 +508,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   automap; looking up T's doorway the sky is plain blue, not U's clouds. Should frames
   A and B leave a trace in the hotel forty years on (MAP02, MAP10, MAP30)? His answer 2026-12-22: "Yes, let's leave
   some trace of side frames there, but not functional": **built 2026-12-22 (task `side-trace`), not played by him**
-  ("MAP02, MAP10, MAP30: the side frames' trace", at the end). **A**.
+  ("MAP02, MAP10, MAP30: the side frames' trace", at the end). Room 106's lying frame and niche left theirs too
+  (his question playing MAP02, 2026-12-22, "but what about room?"): **built 2026-12-22 (task `side-trace-106`), not
+  played by him** ("MAP02: room 106's trace of the lying frame", at the end). SIDE3 and SIDEE need no play of their
+  own: MAP22's lobby and MAP26's start hold what they tried. **A**.
 - **The start: NOW, in the depot's ruin, the door hung in the fitters' trial frame** (decided with Vadim
   2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end; `STORY.md`,
   point 8 and "Two of him on the 14th"). The level starts THEN on the square and nothing says how he came forty
@@ -70165,3 +70168,47 @@ the packed one: 9915 of 9918 identical, MAP02, MAP10 and MAP30's wads differ, 5 
 AJ30QA, AJ30QVF, AJ30QVW), the classic package 839 of 839 identical. On the packed package, `+vid_preferbackend
 2`: MAP02 MODE 1 and 2 to their end, nothing failed; MAP10 MODE 3 to its end, nothing failed; MAP30 MODE 1 34
 checks, 0 failed; MODE 5 64, 0; MAP22 MODE 20 562, 0. Merged after it. **Not played by Vadim.**
+
+## MAP02: room 106's trace of the lying frame (task side-trace-106, 2026-12-22; a worker on Opus for Claude on Fable)
+
+Vadim, playing MAP02 on 2026-12-22: "I see side frame leftovers in hall, but what about room?" Room 106 THEN (MAP22)
+has the lying frame in its carpet and the niche over the bed's head; 106 NOW (MAP02, locked, BLUE leaning) showed
+nothing of them. Built in the worktree `.wt/ajar/side-trace-106`. **Not played by Vadim.** Coordinates are MAP02's.
+
+- **The lying frame** (`tools/sidetrace.py` `room`): at the hole's rectangle, x -1144..-1080, y -84..69.6, the steel rim
+  4 wide (AJTRIMF) and inside it (56 by 145.6) the hole poured full, the lobby's own picture AJ2VF1: it reads at once
+  in the room's 130 light on the red carpet, so there is no variant. Height 0, no special, no thing.
+- **The niche**: x -1036..-996, y -140..-112, sill 60, top 104: 40 wide and **28 deep, THEN's present depth** (32 was the
+  first build's, before "room 106 after his play: three mends"). Empty. Its own pictures (`gfx_sidetrace.niche`, from
+  AJWOOD): `AJ2VNW` its back and sides (dull, damp from above, dust along the foot), `AJ2VNF` its sill under dust,
+  `AJ2VNC` its top. The 8 over it are wood, as THEN.
+- **MAP30**: its excerpt holds 106, entered (its door torn off), on Doom's side of the break: the same, with `AJ30QVF`
+  for the screed and `AJ30QVN`, `AJ30QVS`, `AJ30QVT` for the niche (greyer, a board split). **MAP10**: 106 is a shut door's
+  face (locked in MAP02): nothing; its wad is byte for byte main's.
+- MAP22, SIDE2, SIDE3 lift `map_hinges2.THEN`, taken before the trace, or call `guest()`: unchanged. `side22.py` asserts
+  that sidetrace's numbers are its own. The hotel's look 1 only.
+
+**Traps.** (1) The hole crosses three cells of 106's floor (173, 174, 175) and cuts 174 through: it keeps its number as
+its west part, the east part is a new sector; with the rim, the filling and the niche, five new sectors after all others
+(320..324). (2) MAP30's niche first took AJ30TW (the ruin's furniture): its gone boards with joists behind them stood in
+a hole 40 wide as loose dark blocks; hence pictures of its own.
+
+**Checks** (the build of the committed code a92cc5c6, smoke with `+vid_preferbackend 2`, no script error):
+- `tools/pkgdiff.py` against main's package: 9921 entries identical, MAP02's and MAP30's wads differ (five sectors more
+  each, things the same), six pictures new; the classic package 839 of 839 identical.
+- MAP02 MODE 1 23 checks, none failed, out by the exit; 2 and 3 (views) to their end. MAP30 1 34/0, 5 64/0. MAP10 3 16
+  checks, none failed (1 and 2 not run: its wad is main's). MAP22 1 114/0, 18 (106 THEN) 347/0.
+- `tools/mapcheck.py` map_hinges2, map_hinges10, map_asyouwere: main's problems (7, 16, 12) and no other; only the sector
+  counts and one sector's number differ. `tools/portalcheck.py` MAP02: the same portals and sectors as main's.
+- The build's solver: MAP02 10 door actions, 3434 states, MAP10 616,939, MAP22 1,326,271, MAP30 813; 0 stuck in each.
+- Pictures with the same eye before and after, and of MAP22's 106 THEN (task scratch `look/`, a camera add-on not kept):
+  the patch and the niche stand at THEN's hole and niche.
+
+**106 NOW against THEN, found and left** (the room is not redesigned): THEN has a bedside table and a lamp by the bed's
+head, NOW none (movable; a blue torch, (-1072, -90), stands on their place); THEN's bath is an open doorway, NOW has its
+door (THEN's door was taken off by the mends of 2026-12-21, for the copies in T); the light 130 against 170, and BLUE's
+two torches and the shells, are NOW's own. The bed, the walls, the bath's side and the room's door agree.
+
+**What does not work / open.** The patch is the lobby's picture, so its crack and its rust ring are the same in both
+places. In MAP30 the back wall over the bed is nearly black, as it was: the niche is made out from by the bed, hardly from
+the door.
