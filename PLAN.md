@@ -71591,3 +71591,59 @@ health 100. The plasma rifle it picks up in the box. So it plays a player who ha
 
 **Checks.** The package in the worktree's `build/` is main's of e0079700 with this branch's ZScript and MAP26's line of
 mapinfo put in (no level, picture or sound changed); MAP26's MODE 1: 92 checks, 0 failed, `levelExited`; DEMO=3 starts and plays as before.
+
+## MAP28: the check frame and rig 2, as built (2026-12-23, task map28-check-frame; a worker on Opus for Claude on Fable)
+
+"Rig 2 and the check frame (decided 2026-12-22 ...)", points 1 to 6, built. No change to the puzzle, to
+`tools/puzzle28.py` or to `STORY.md`. Not seen by Vadim yet.
+
+**One room, two maps.** `tools/check_frame.py`, `dress(c, R, room, floor, light)`, makes the calibration room of MAP28
+(`map_return.py`) and of the lab QUARTER (`map_quarter.py`: the same coordinates less 1056, 3072) on the 15th (SIDE) and
+the 13th (THEN). The lab has the place, so **it gets rig 2 too**; its rooms NOW and AFTER stay plain. The room is dressed
+*before* its frame is made: a line's front is the sector that was there first, and a frame is used from its front only (the
+lab had them the other way round, and QUARTER's MODE 9 found it: he could hang nothing). Asserted in `dress`.
+
+**Places** (MAP28, NOW's coordinates; the room x 1392..1648, y 4224..4480, 160 high; its door in the west wall, the frame in
+the east wall, both y 4320..4384):
+- **The check frame**, east wall round the frame, `rig_body.body` size "C": two posts 32 wide, 24 deep, 128 high (y 4280..4312
+  and 4392..4424), between them the head, 16 deep, from 96 up to the ceiling, with the plate; 8 of wall each side of the
+  frame's 64. The hung leaf stands open at about 103 degrees where it stood at 115 (the post stops it), the same at both
+  times. The 15th: the dial HOURS BACK with its hand at 36 (north post), the clocks HERE (15) and THERE (13), both at a
+  quarter to twelve (south post), three lamps, cables into the head, a lamp lit on the north post. The 13th: the fronts off
+  (two panels stand under the calendar), terminal strips, the cables coiled on pegs, the dials at rest, the lamp's socket
+  empty. The words HOURS BACK, HERE and THERE are the worker's addition.
+- **The check trays**, y 4232..4280: a cabinet 24 deep and 36 high, on it a rack, IN over OUT; the 15TH's paper, folded, a
+  body, in IN on the 15th and in OUT on the 13th.
+- **The calendars** stay pictures: the east one now 56 wide, y 4424..4480 (its block clear of the north post as seen from the
+  door), the west one as it was, y 4384..4416, seen through the leaf as before.
+- **Rig 2**, *south* wall by the door, x 1408..1536, size "H": two wings 32 wide, 56 deep, 128 high, the hatch 64 by 56 over
+  a plinth of 24, shuttered, the head up to the ceiling with the plate; the cage before it to y 4304 (64 wide, 56 high, on
+  the plinth), gate shut, bolted, padlocked. Why south: on the north wall it would stand before the west calendar as seen
+  through the leaf and before the east one from the door. It stands 16 off the west wall, so that the nook beside the cage is 48 wide
+  (with 0 it was 32: a SLOT). The way from the door to the frame keeps 32 from the cage.
+- **The card STOOD DOWN / STOCK: RIGS 3 TO 5** hangs on the *cage's front*, not under the plate as decided: at the head's
+  foot the cage's roof hid it from everywhere a player stands.
+- **The catch pole** on two hooks, south wall between rig 2 and the trays, 62 up.
+
+**What is a block and what a model.** Posts, heads, wings, plinth, cabinet: the map's, pictures `AJRG...` of
+`tools/gfx_rig_body.py` (P2O LHO RHO EHO IHO HHO JHO SHO F2O rig 2; PC5 PC3 LC5 RC5 LC3 RC3 EC IC JC HC + the day, FC3, KCF
+KCE the check frame and the cabinet). What has bars, wires or a round face: seven models of one actor, `AjarBenchPart`
+(DoomEdNum 20920, `src/zscript/checkframe.zs`, `args[0]` which), `tools/gfx_bench.py`: `models/ajbencha..g.obj`, one skin
+`models/ajbench.png`, sprites `AJ8R`. `gfx_quarter.py` keeps the calendars and CALIBRATION; its housing, trays and plate
+(AJ28HN HS TR PL) are gone.
+
+**`rig_body.py`**: sizes "H" and "C" (own wing depth, own head depth, a sill), `body(..., state=, bare=)`: the pictures' last letter,
+and the posts' fronts off over a base. Rigs 3 to 5 are drawn and built as before, byte for byte.
+
+**The hum**: `quarter.zs` FrameHum, `ajar/hum` at 0.35, pitch 1.6, from the frame on the 15th while a door hangs in it.
+
+**Words**: as decided, letter for letter (`map28.zs`, `then.zs`, `quarter.zs`, `gfx_return.py`, the plates).
+
+**The photograph** (`gfx_dogs3.py`, `_rig2_scene`): rig 2 as this machine, the same sizes, in perspective, ray by ray: the
+hatch up with the glare in it, the cage's gate swung back, a board with treads down from the plinth. The people, the animal
+and the caption as they were.
+
+**Tests changed, claims as before**: two imps that stood where rig 2 now is start at the same place across the room
+(`map28test.zs` MODE 5: y 4444 for 4260; `quartertest.zs` MODE 9: y 1360 for 1200). New: `MAP=MAP28 MODE=29`, 34 views of the room.
+
+@@CHECKS@@

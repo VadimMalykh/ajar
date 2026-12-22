@@ -753,7 +753,7 @@ def check_plate(day):
             screw(im, x, y, 3)
     lines_on(im, w // 2, y1, 142, (
         ("THE CLOCK DEPARTMENT", 12, BLUE_INK, 2), ("CHECK FRAME", 31, BLUE_INK, 4), ("FOR DOORS BOOKED", 60, INK, 3),
-        ("TO MACHINE 7", 80, INK, 3), ("HOLDS ANY CLOCK TO:", 111, INK, 2), ("BACK", 170, RED, 5)))
+        ("HOLDS ANY CLOCK TO:", 111, INK, 2), ("BACK", 170, RED, 5)))
     wd = 54 + 18 + GL.card_width("HOURS", 5)                      # 36 in the plates' larger digits, HOURS on its foot
     x0 = w // 2 - wd // 2
     for n, glyph in enumerate((THREE, SIX)):
@@ -762,6 +762,12 @@ def check_plate(day):
                 if on == "#":
                     im.rect(x0 + 30 * n + 3 * i, y1 + 130 + 3 * j, x0 + 30 * n + 3 * i + 3, y1 + 133 + 3 * j, RED)
     GL.card_words(im, "HOURS", x0 + 72, y1 + 135, RED, 5)
+    x0 = w // 2 - (GL.card_width("TO MACHINE ", 3) + 15) // 2     # (the card's own 7 reads as a 1 at this size)
+    GL.card_words(im, "TO MACHINE ", x0, y1 + 80, INK, 3)
+    x0 += GL.card_width("TO MACHINE ", 3)
+    im.rect(x0, y1 + 80, x0 + 15, y1 + 83, INK)
+    for j in range(12):
+        im.rect(x0 + 11 - j * 7 // 12, y1 + 83 + j, x0 + 15 - j * 7 // 12, y1 + 84 + j, INK)
     im.rect(w // 2 - 90, y1 + 102, w // 2 + 90, y1 + 104, BLUE_INK)
     im.noise(1, 2365 + day)
     return im

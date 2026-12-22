@@ -945,21 +945,21 @@ class Map28Test : EventHandler
 			View(mo, "the rest with the clocked door (the 15th)", (1280, 4400 + SY), 90, 0);
 		}
 		if (Seg(69)) {}
-		if (At()) View(mo, "the rig on the 15th from its room's doorway: the housing shut, 36 HOURS", (1410, 4352 + SY), 0, 0);
+		if (At()) View(mo, "the check frame on the 15th from its room's doorway: whole, 36 HOURS BACK", (1410, 4352 + SY), 0, 0);
 		if (Seg(69)) {}
 		if (At())
 		{
 			nh.UseStand(stand15, mo);
 			HangIn(mo, clocked, 142);
 			h.carried = null;
-			View(mo, "the rig on the 15th, the clocked door hung: the 13th through it, both calendars", (1410, 4352 + SY), 0, 0);
+			View(mo, "the check frame on the 15th, the clocked door hung: the 13th through it, both calendars", (1410, 4352 + SY), 0, 0);
 		}
 		if (Seg(69)) {}
-		if (At()) View(mo, "the rig's room's door held shut, from the corridor on the 15th: DOOR HELD WHILE FRAME IS LIVE", (1290, 4352 + SY), 0, 0);
+		if (At()) View(mo, "the check frame's room's door held shut, from the corridor on the 15th: DOOR HELD WHILE FRAME IS LIVE", (1290, 4352 + SY), 0, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the room's door held shut, from inside on the 13th (the leaf in the rig behind him)", (1560, 4352 + OFF), 180, 0);
+		if (At()) View(mo, "the room's door held shut, from inside on the 13th (the leaf in the check frame behind him)", (1560, 4352 + OFF), 180, 0);
 		if (Seg(69)) {}
-		if (At()) { TakeDown(mo, 142); h.carried = null; clocked.carried = true; View(mo, "the rig on the 13th: bare, the housing open, the room dark", (1410, 4352 + OFF), 0, 0); }
+		if (At()) { TakeDown(mo, 142); h.carried = null; clocked.carried = true; View(mo, "the check frame on the 13th: open, unwired, the room dark", (1410, 4352 + OFF), 0, 0); }
 		if (Seg(69)) {}
 		if (At()) View(mo, "the 13th's dark hall: its frames dressing only, the machine behind its shutter", HL(760, 120, OFF), 140, 0);
 		if (Seg(69)) {}
@@ -969,9 +969,9 @@ class Map28Test : EventHandler
 		if (At()) View(mo, "the 15th from the dais: the run card on the east tower", HL(500, 200, SY), 30, -6);
 		if (Seg(69)) {}
 		// the rig's plate (2026-12-20: THE CLOCK DEPARTMENT / RIG 2 / ...) from where the door is hung, both days
-		if (At()) View(mo, "the rig's plate on the 15th, from where the door is hung", (1570, 4352 + SY), 0, -30);
+		if (At()) View(mo, "the check frame's plate on the 15th, from where the door is hung", (1570, 4352 + SY), 0, -30);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the rig's plate on the 13th, from where the door is hung", (1570, 4352 + OFF), 0, -30);
+		if (At()) View(mo, "the check frame's plate on the 13th, from where the door is hung", (1570, 4352 + OFF), 0, -30);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the goods door on the 15th from the post: sealed for the experiment", (1060, 4272 + SY), 0, 0);
 		if (Seg(69)) {}
