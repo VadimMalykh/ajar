@@ -70256,8 +70256,10 @@ checks, 0 failed; MODE 5 64, 0; MAP22 MODE 20 562, 0. Merged after it. **Not pla
 **Vadim, 2026-12-22**, asked what the plans hold for MAP23 ("Institute "Doom world" department") and whether the
 story describes it well. Answered: the cause is told well (rig 2, `STORY.md` point 6), the people are not (no
 name, nothing of the forty years between, nothing of what they learned, the stones a known hole). His word: "Yes,
-go with story, then with map23 changes." The story was then decided by Claude on Fable and **he has not read it
-yet**: `STORY.md`, point 6 (the stock rigs) and "The keepers: the part of the Institute that stays".
+go with story, then with map23 changes." The story was then decided by Claude on Fable: `STORY.md`, point 6 (the
+stock rigs) and "The keepers: the part of the Institute that stays". He read all of `STORY.md` the same day:
+"Remaining I read and all looks good", with four questions (`story-read`: answered, and the lines they were about
+reworded).
 
 **The story in short.** The keepers are a section of the clock department, SPECIMENS. After rig 2's trial the
 department built them three stock rigs, 3 to 5, one in each stocked run: a bench machine with a hatch of door
