@@ -70750,7 +70750,8 @@ run), the kennels' name board on its new wall.
 - **BLUE is the last fight's prize**: it leans at the top of the arena's stair (Dead Simple's own (-656, -200)), where a
   TEAL leaf leaned; 667 raises the stair's first step. Before that BLUE is seen up there and not reached: the top's edge
   lets no USE by (`blockuse`) until the step has risen (`Map26.StairReached`). The test found that a USE from the first
-  step took it over the edge, 72 on and 32 up; the fourth version's leaf had the same hole.
+  step took it over the edge, 72 on and 32 up; the fourth version's leaf stood
+  at the same place.
 - **Both leaves of the Pair are loose**, in the hub's NW behind the yellow card's gate: one in id's red skull's niche
   (1120, 3232), one just outside it on the slanted wall to the west (1033, 3314); the niche is 64 wide and holds one.
   Taking either lets the ledges down (it was BLUE).

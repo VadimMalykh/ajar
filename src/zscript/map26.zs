@@ -2008,7 +2008,7 @@ class Map26Test : EightTest
 		ViewAt(mo, 81, FTC, 200, 60, 0, "T: the courtyard: frame 110, the doorway to the arena left of it");
 		ViewAt(mo, 82, FOX, 170, 30, 0, "O: id's exit room: frame 112 in its north wall");
 		ViewAt(mo, 83, FOY, 200, 60, 0, "O: the yard one stair up from the east court: frame 113 in its north wall");
-		View(mo, 84, 1110, 3420, 262, "NW: the two TEAL leaves, one in the niche, one beside it");
+		View(mo, 84, 1110, 3420, 262, "NW: the niche and the wall beside it with both leaves taken (view 33: with them)");
 		if (tic == 20 + 70 * 85 - 5) { HangIn(teal, FTC, mo); HangIn(teal2, FOY, mo); }
 		ViewAt(mo, 85, FOY, 170, 20, 0, "O: the Pair, 113 and 110: The Citadel's courtyard through the yard's leaf");
 		ViewAt(mo, 86, FTC, 170, 20, 0, "T: the Pair, 110 and 113: the Circle's yard through the courtyard's leaf");
