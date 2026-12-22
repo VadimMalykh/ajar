@@ -1847,7 +1847,9 @@ figure goes, the capsule door's look, RED leaving his hands, sound through the m
 
 ### MAP33 "Third Person"
 
-- **C: the Pair behind bars between two parts.** Was proposed to drop: kept (see "Decided").
+- **C: the Pair behind bars between two parts.** Was proposed to drop: kept (see "Decided"). Designed 2026-12-23 with
+  "the goes help each other", below, as one thing, and put to Vadim: "MAP33: the Pair behind bars, "the door hung
+  for you": the design, as put to Vadim", at the end; not answered, nothing built.
 - ~~**C: wrecks and scorched walls on the turbine hall's floor as go 1 sees it** from the gantry (the outline check:
   the outline has "bodies, wrecks, scorched walls"; built: the bodies at the posts). To solve first: the look
   and the detail pass are the same in every go ("nothing moves"), and this is seen in one go only.~~ Built
@@ -1864,7 +1866,7 @@ figure goes, the capsule door's look, RED leaving his hands, sound through the m
   last room. Maybe we can at least add something like, in my earlier go I see something that would help me later."
   Nothing designed; Claude's candidates (a setting read through glass, a secret left open, the floor that was
   walked, help passed forward by hand) in "Vadim's play notes of 2026-12-18", "MAP33: the goes help each other",
-  at the end.
+  at the end. Designed 2026-12-23 with the Pair, above: the same section.
 
 ### MAP34 "Borrowed Time"
 
@@ -71608,3 +71610,47 @@ health 100. The plasma rifle it picks up in the box. So it plays a player who ha
 
 **Checks.** The package in the worktree's `build/` is main's of e0079700 with this branch's ZScript and MAP26's line of
 mapinfo put in (no level, picture or sound changed); MAP26's MODE 1: 92 checks, 0 failed, `levelExited`; DEMO=3 starts and plays as before.
+
+## MAP33: the Pair behind bars, "the door hung for you": the design, as put to Vadim (2026-12-23, Claude on Fable; nothing built)
+
+Task `map33-goes-together`. Answers two owed items at once: "the Pair behind bars between two parts" and "the goes
+help each other" (Vadim, 2026-12-18). The generator is `tools/map_station.py` (`map_third.py` is the lab THIRD).
+
+**What the level allows (two readers, the code read, nothing run).** An earlier go never sees a later self, only what
+that self will have left; a later go sees the earlier selves alive. The record of a go is fixed: a later go cannot
+change what happened to an earlier one. And by the clock the later self is AHEAD wherever two parts are near: go 2
+fights the workshop at about 1 to 2 minutes and is in the yard at 2 to 3, go 1 reaches the pump room after two halls
+and the terrace at 6 to 7; the clocks meet only at the start (the boxes' glass onto S) and from 7:00 on (WAY1's lock,
+the gantry over R, the alarm). Waits today: go 1 on the terrace until 7:00; go 2 between R's win and the alarm.
+
+**Refused by that check: covering fire from the pump room into the workshop** (Claude's first design: a pen of
+monsters in the workshop, shot by self 1 through the Pair). Self 1 comes minutes after go 2 has left; a living pen in
+tag WORK would hold hall 2's win (third.zs:1185-1191); shots in the pump room are not recorded (last.zs:559-563);
+monsters do not aim through a door (optics.zs:17-19) and the 15 degree re-aim cannot work through one
+(common.zs:386-398); the workshop is window hall 2 and is seen from the terrace as go 2 leaves it.
+
+**The design: the two waits are joined by the Pair.** TEAL, two leaves. Leaf A leans on the yard's terrace (go 1)
+beside a frame whose mouth is barred; leaf B leans in the turbine hall R by the steel door (go 2) beside another.
+Sight and shots pass, nobody walks: the outline's "sight and shots between two selves, no walking" (PLAN 13976).
+- Go 1, on the terrace, the yard's group 1 on him: he hangs A. The level holds B as hung ("as the later self will
+  have left it": forced in ThirdBegin by DoorSet, not to be taken in go 1). The Pair opens, and behind the bars
+  stands his later self, green, firing past him into group 1: a stand-in played by the level, real damage. The
+  first time an earlier go sees a later self, and only through this door.
+- Go 2, R won, the wait for the alarm: B and the barred frame are beside his way to the steel door. He hangs B;
+  at self 1's tic A is hung again (plate.zs:340-363) and the Pair opens onto the terrace, where group 1 comes
+  again really (common.zs:203, 235) and self 1 fights it. He fires through the bars: he is the one go 1 saw.
+- Nothing is enforced, as with the gallery's fallen: if go 2 hangs no leaf or does not fire, group 1 still falls
+  by the record (common.zs:204) and no paradox comes of it. If go 1 hangs no leaf, go 2's door stays shut.
+- Go 3 sees both doors hung; self 2's shots from R are not recorded today (last.zs:605): for the full version.
+- With it, small: the pump shed (go 2's secret in the yard's west wall) stands open and emptied as go 1 sees the
+  yard from the terrace: seen ahead, of use later, as Vadim's own words had it.
+
+**To try in the engine before anything else** (a rough version in the worktree for Vadim to play; no model, no full
+checks before his word): bars on a frame's mouth (the mouth line carries USE special 130, ajarmap.py:159: bars on
+that edge or just before it); the stand-in's fire (monsters cannot aim through a door: fired by script from the
+terrace's side of the mouth, the figure drawn behind the bars); go 2's aim through the door when the two floors
+differ (autoaim finds nothing then, PLAN 2758: frame B on a floor of the terrace's height, or free look); that a
+replayed hang of a Pair leaf links its twin (by reading it does: ajar.zs:1165-1182).
+
+**Mode 6's `windByUse`**: to be run with this version's checks on a quiet machine (load 27 to 30 on 2026-12-23,
+three other tasks building).
