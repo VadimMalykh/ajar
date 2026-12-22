@@ -677,6 +677,26 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP25 "Open Door Policy"
 
+- **The pocket before the machine's leaf goes: the leak seen in play. To build, nothing built.** Vadim, 2026-12-22,
+  re-reading the story: "so why we need this? We know that leak happened that way (mosters followed thourh that door
+  im machine) Why on actual experiment they cannot do that?" And when the session started the task: "No, just add to
+  plan, no builds here" (the task `map25-pocket-out` was dropped the same hour, nothing built).
+  As built: three lines AFTER before frame 210, the far end of the machine's frame (`tools/map_opendoor_machine.py`,
+  `POCKET`: blockmonsters, blockhitscan, blockprojectiles, blocksight; the player walks through), so that nothing
+  of AFTER follows him THEN. The reason was Claude's particular of 2026-12-02 ("Nothing of Doom's goes THEN: THEN
+  stays at peace"), never his word; no play problem is on record; and it is against the story, where what lives
+  AFTER comes back through that very door on the 15th (`STORY.md`, point 9).
+  Plan: the lines out, so that the game's own rule (monsters are led through a hung door after the player,
+  `src/zscript/enemies.zs`) works at the machine's leaf; the test `caNothingThenAfterTheChase`
+  (`src/zscript/half25.zs`) turned round (the demon that chased him AFTER stands in the hall THEN); a look at what
+  else relied on THEN's peace (`tools/puzzle25.py`, MAP25's tests and smoke cfgs, a fire door the puzzle needs shut
+  with a monster in its way, a monster THEN that he cannot kill with what he has there): if the puzzle can be
+  broken by it, that comes back to him before anything is built. Not looked at yet: whether MAP21's or MAP28's
+  hall shares these lines (MAP34 has a pocket of its own, from which this one was copied).
+  Open with it, his to say: THEN has no monster placed and the arrival AFTER is quiet (no monster in the machine
+  hall, the post, the corridor, the passage, the night room), so with the pocket gone the leak is seen only by a
+  player who retreats THEN with something after him. Whether the level also shows them come through by itself (a
+  scene when he first comes back THEN, or at its end) is not decided.
 - **Played by him 2026-12-18** (Vadim: "24, 25, 32 - played", to the list of the versions that waited for his play; no
   note with it: taken as all right until he says, Claude's reading). The "not played" and "not seen" lines below
   are from before that.
