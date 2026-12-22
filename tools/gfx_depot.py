@@ -595,6 +595,7 @@ def garage(out, then_look=1):
     out["textures/AJBHFD0.png"] = DR.plate_on(slice_of(N0, 640, 704), 512, GROUND + DEPOT_POST_TOP).png()
     out["textures/AJBHFDN.png"] = DR.plate_on(slice_of(NN, 640, 704), 512, GROUND + DEPOT_POST_TOP, now=True).png()
     out["textures/AJBHDP0.png"] = DR.fitters_tag_on(slice_of(N0, 704, 832)).png()
+    trial_bay(out, ground_then, ground_now, NN)
     defs = []
     for name, face, x1, x2, kind in (("AJBHBY0", "AJBGW0", 64, 192, "bays"), ("AJBHNS0", "AJBGE0", 320, 384, "nosmoke")):
         w = Wall(x2 - x1, 512, 512, 0, 64)
@@ -607,6 +608,43 @@ def garage(out, then_look=1):
     old = old if isinstance(old, bytes) else old.encode()
     out["textures.txt"] = old + ("\n// the depot's garage (tools/gfx_depot.py): MAP22's look's pictures on its wings\n"
                                  + "\n".join(defs)).encode()
+
+
+BAY_W, BAY_CEIL, BAY_H = 136, 204, 156   # the trial bay's long walls; its ceiling's height; from the yard's 48 up to it
+BAY_DOOR = (274, 366)                    # the middle bay door on the garage's face (AJBGN), from the west
+
+
+def trial_bay(out, ground_then, ground_now, garage_now):
+    """MAP22's fitters' trial bay behind the garage's middle bay door (tools/map_dayreturn.py, trial_bay; task
+    map22-start-now), each picture hung from the ceiling:
+      AJ22YW0, AJ22YW  136 x 156  a wall of it, THEN and NOW: the yard's brick (the garage's ground storey's)
+      AJ22YT0          136 x 156  THEN the wall with the trial frame (its mouth 32..96 from the left, 96 high): the
+                       fitters' tag over the frame
+      AJ22YDN           92 x 128  NOW the shut bay door from inside: the face the yard has, seen from behind, darker"""
+    import gfx_dayreturn as DR
+
+    def wall(ground):
+        g, im = ground(192), Img(BAY_W, BAY_H)
+        for y in range(BAY_H):
+            r = (512 - BAY_CEIL + y) * g.w
+            im.px[y * BAY_W:(y + 1) * BAY_W] = [list(p) for p in g.px[r:r + BAY_W]]
+        return im
+    then = wall(ground_then)
+    out["textures/AJ22YW0.png"] = then.png()
+    out["textures/AJ22YW.png"] = wall(ground_now).png()
+    card = Img(128, 160)                 # (fitters_tag_on draws the card 144..104 over the last row)
+    for y in range(BAY_H):
+        card.px[y * 128:(y + 1) * 128] = [list(p) for p in then.px[y * BAY_W:y * BAY_W + 128]]
+    DR.fitters_tag_on(card)
+    for y in range(BAY_H):
+        then.px[y * BAY_W:y * BAY_W + 128] = [list(p) for p in card.px[y * 128:(y + 1) * 128]]
+    out["textures/AJ22YT0.png"] = then.png()
+    x1, x2 = BAY_DOOR
+    door = Img(x2 - x1, R_FOOT - R_COURSE)
+    for y in range(door.h):
+        for x in range(door.w):
+            door.set(x, y, shade(tuple(garage_now.px[(R_COURSE + y) * garage_now.w + x2 - 1 - x][:3]), 0.8))
+    out["textures/AJ22YDN.png"] = door.png()
 
 
 def wicket_window(look=DAY, seed=7300):

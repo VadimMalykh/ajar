@@ -105,6 +105,13 @@ lost for good: nothing" says that the secret can be had from every state from
 which the goal still can. With it: 10 door actions, 1,387,344 states, 0 stuck,
 nothing lost for good. No key can be done without (`python3 tools/puzzle22.py
 keys`: each of the four taken out, no solution).
+
+The start NOW (2026-12-23; PLAN.md, "MAP22: the start NOW in the fitters' trial
+bay, the design"): the depot's trial bay behind the yard's middle garage door,
+bayT (open onto the yard then) and bayN (shut in: it joins nothing), the trial
+frame in its north wall at both times (107/127, twins, the clocked door's
+alone). The level starts in bayN with the clocked door hung there. The turn
+key "t" is got in sqN as before: bayN gives nothing.
 """
 import copy
 import sys
@@ -118,19 +125,21 @@ F2, F7, F4 = 101, 102, 104                      # the old bus's frames now: door
 F5 = 105                                        # the night room's south wall now; then (125) east of the gate
 F6 = 123                                        # door 6 of the bus then: no twin
 F3B = 106                                       # door 3 of the 20, at the other stop: now; then = + THEN_ID
+FT = 107                                        # the fitters' trial frame in the depot's bay: now; then = + THEN_ID
 
 PUZZLE22 = dict(
-    start="sqT", goal="exit", names={**NAMES, CLOCK: "the clocked door"}, complete=True,
+    start="bayN", goal="exit", names={**NAMES, CLOCK: "the clocked door"}, complete=True,
     old=True,                                   # the old door rule (PLAN.md, "The two laws in MAP21, MAP22 and MAP24")
-    frames={F2: "sqN", F7: "sqN", F4: "sqN", F5: "lineN", F3B: "stop2N",
+    frames={F2: "sqN", F7: "sqN", F4: "sqN", F5: "lineN", F3B: "stop2N", FT: "bayN",
             F2 + THEN_ID: "sqT", F7 + THEN_ID: "sqT", F4 + THEN_ID: "sqT", F5 + THEN_ID: "lineE",
-            F3B + THEN_ID: "stop2T", F6: "sqT", HOME: "lineE"},
-    twins={f: f + THEN_ID for f in (F2, F7, F4, F5, F3B)},
+            F3B + THEN_ID: "stop2T", FT + THEN_ID: "bayT", F6: "sqT", HOME: "lineE"},
+    twins={f: f + THEN_ID for f in (F2, F7, F4, F5, F3B, FT)},
     then_frames=(F6, HOME),
-    only={F5: CLOCK, F5 + THEN_ID: CLOCK, HOME: BLUE},     # (no frame of a bus is the clocked door's alone)
+    only={F5: CLOCK, F5 + THEN_ID: CLOCK, FT: CLOCK, FT + THEN_ID: CLOCK, HOME: BLUE},     # (no frame of a bus is the clocked door's alone)
     home_frame=HOME,
     home_door=BLUE,
     walk=[
+        ("bayT", "depotT"), ("depotT", "bayT"),                 # the trial bay then, open onto the yard (bayN: shut in)
         ("sqT", "hotelT"), ("hotelT", "sqT"),                   # line 1
         ("hotelT", "room106T"), ("room106T", "hotelT"),         # room 106 then: its door ...
         ("room106T", "side106T"), ("side106T", "room106T"),     # ... and the room on its side, by the lying frame both ways:
@@ -161,7 +170,7 @@ PUZZLE22 = dict(
     keys={"1": "side106T", "2": "theatreK", "3": "domeN", "4": "museumK", "t": "sqN", "g": "lineE"},
     auto="tg",
     doors={
-        CLOCK: dict(clock=True, lean="depotT"),
+        CLOCK: dict(clock=True, frame=FT),
         RED: dict(home="theatreN", home_then="theatreT", frame=F2 + THEN_ID),
         YELLOW: dict(home="depotN", home_then="depotT", lean="stationT"),
         BLUE: dict(home="lineN", home_then="lineT", lean="theatreN"),

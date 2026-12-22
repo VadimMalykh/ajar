@@ -15,9 +15,10 @@ All of MAP10's town twice (tools/ajarthen.py, src/zscript/then.zs):
         no station: doors 1 and 5 of the old bus are Doom's stone.
   THEN  forty years earlier, by day, NOW + OFF (12288 north): the new bus, the
         kiosk shut (its door a plain wall; behind its barred window the same
-        room as NOW's, bare), the shelter, the depot (the clocked door leans
-        in its fitters' corner, under their tag: FOUND IN THE YARD. NOT
-        OURS.), the theatre, the other
+        room as NOW's, bare), the shelter, the depot (off its yard the
+        fitters' trial bay, open: the clocked door hangs in its frame, under
+        the fitters' tag: FOUND IN THE YARD. NOT OURS.; NOW the bay is shut in
+        and the level starts there), the theatre, the other
         stop with the new 20, the observatory, the museum, and the two places
         the fixed lines go, the hotel (MAP02, line 1) and the station (MAP05,
         line 5; YELLOW on its far platform), the excerpts as MAP10 lifts them
@@ -433,13 +434,62 @@ over(St, (NX + 320, NY + 96), (NX + 320, NY + 160), "AJXW2")
 # THE DEPOT (YELLOW's far side), beyond the lane, at both times
 # =================================================================================================================
 FITTERS = (320, 944, 512, 992)          # THEN: the fitters' bench along the north wall, east of the clocked door
-PLATE4 = ((192, 992), (320, 992))       # ... the fitters' tag over the clocked door: FOUND IN THE YARD. NOT OURS.
-STAND22 = ((192, 972), (320, 972))      # THEN: the door rest under the tag (dress28.rest; MAP28's rests' body, as wide as
-                                        # the tag and the wing's), its rail's line; the rail 5 behind it (the
-                                        # test's walk stands at (200, 960)), 18 deep, 2 of floor behind it
+STAND22 = ((192, 972), (320, 972))      # THEN: the fitters' door rest (dress28.rest; MAP28's rests' body), its rail's
+                                        # line; the rail 5 behind it, 18 deep, 2 of floor behind it. Empty since task
+                                        # map22-start-now: the fitters found the door on it and hung it to try it (BAY)
 STAND22_TAGS = (2296, 2297)             # ... its 3D floors, the rail's and the stretchers'
 STAND22_CONTROLS = None                 # ... their control sectors (set below: east of everything)
 CACHE = (-496, 992, -400, 1056)         # NOW: the cache in the far corner (MAP10's key 2), a secret
+
+# The fitters' trial bay (task map22-start-now; PLAN.md, "MAP22: the start NOW in the fitters' trial bay, the design"),
+# behind the middle one of the three bay doors in the garage's picture on the yard's north wall (gfx_depot.garage_faces:
+# x -238..-146, z 48..176): a room at both times, the trial frame 107 / 127 in its north wall (twins, the clocked door's
+# alone), the clocked door hung in it at the start, the player before it NOW.
+#   THEN the bay door is up: the opening in the wall (BAY_WALL deep) onto the yard; the fitters' tag over the frame.
+#   NOW  the bay door is down, rusted: the yard's wall as its picture has it, one-sided, nothing cut in it; the bay a
+#        room of its own, shut in, the door's inner face at BAY_LEAF, 8 of nothing between it and the yard's wall. A hole
+#        in its roof with the night sky over it, what fell in under it: two steps of 8, walked over. The frame is the
+#        only way out.
+BAY = (-256, 1008, -120, 1088)          # the room
+BAY_DOOR = (-238, -146)                 # the bay door's x (the picture's)
+BAY_DOOR_TOP = square22.COURSE_TOP      # ... and its top (176: 128 over the yard)
+BAY_CEIL = D + 156                      # over the frame's head (D + 96) the tag, 40 high, on its nail
+BAY_LEAF = 1000                         # NOW the shut door's inner face
+TRIAL = ((-224, 1088), (-160, 1088))    # the trial frame's mouth
+BAY_HEAP = (-168, 1012, -120, 1072)     # NOW: what fell in, 8 high ...
+BAY_HOLE = (-164, 1018, -124, 1066)     # ... and 16 under the hole in the roof
+BAY_HOLE_TOP = BAY_CEIL + 40            # the roof's thickness, seen up the hole
+
+
+def trial_bay(S, now):
+    """The bay at one time (its frame apart: t.clock_frame below), before square22.garage() draws the yard's faces."""
+    (x1, y1, x2, y2), (d1, d2) = BAY, BAY_DOOR
+    brick, north = ("AJ22YW", "AJ22YW") if now else ("AJ22YW0", "AJ22YT0")
+    room = dict(floor=D, ceil=BAY_CEIL, light=104 if now else DAY - 24, wall=brick, ftex="AJQOC" if ten.LOOK else "AJSTEEL",
+                ctex="AJBOARD")
+    if now:
+        ajarmap.fitted(S, BAY, [
+            (BAY_HOLE, dict(floor=D + 16, ceil=BAY_HOLE_TOP, ctex="F_SKY1", ftex="AJ22GDN", side="AJ22GRN", light=152)),
+            (BAY_HEAP, dict(floor=D + 8, ftex="AJ22GDN", side="AJ22GRN", light=128)),
+        ], **room)
+        S.sector(rect(d1, BAY_LEAF, d2, y1), **dict(room, ceil=BAY_DOOR_TOP, ctex="AJTRIMF", light=96))
+        S.line((d1, BAY_LEAF), (d2, BAY_LEAF), mid="AJ22YDN", exact=True)
+    else:
+        S.sector(rect(*BAY), **room)
+        S.sector(rect(d1, 992, d2, y1), **dict(room, ceil=BAY_DOOR_TOP, ctex="AJTRIMF", wall="AJTRIM"))
+    (a, b) = TRIAL
+    # the walls, each one picture laid from its left end as it is faced, from the ceiling down
+    for p, q, tex, parts in (((x1, y2), (x2, y2), north, (a, b)), ((x2, y1), (x1, y1), brick, ((d2, y1), (d1, y1))),
+                             ((x1, y1), (x1, y2), brick, None), ((x2, y2), (x2, y1), brick, None)):
+        whole = (S.P(p), S.P(q))
+        if not parts:
+            S.line(p, q, mid=tex, whole=whole)
+            continue
+        S.line(p, parts[0], mid=tex, whole=whole)
+        S.line(parts[1], q, mid=tex, whole=whole)
+        S.line(*parts, upper=tex, whole=whole, dontpegtop=True)
+
+
 for c in t.copies:
     S = AT_[c.when]
     buses = dict(ftex="AJQRF" if ten.LOOK else "AJSTEEL", side=f"AJ{LIVERY[c.when]}US", floor=D + ajarmap.BUS_H)
@@ -471,12 +521,12 @@ for c in t.copies:
     S.line((432, 448), (496, 448), lower=BRICK, upper="AJTRIM")
     things(S, LAMP, (-488, 968), (-440, 568))
     if c.then:
-        S.cut(*PLATE4)
-        S.line(*PLATE4, mid="AJ22P4", dontpegbottom=True, exact=True)
         things(S, TECHLAMP, (472, 968))
     else:
         S.sector(rect(*CACHE), floor=D, ceil=D + 112, light=120, wall=BRICK, ftex="AJQOC" if ten.LOOK else "AJSTEEL",
                  ctex="AJTRIMF", special=1024)
+    trial_bay(S, c.now)
+t.clock_frame(*TRIAL, (0, 1), 107, floor=D, when=(NOW, THEN))
 t.far((-32, 192 + DY), (32, 192 + DY), (0, -1), YELLOW, floor=D, stub=square22.YELLOW_STUB)   # (its stub 72 since
 # task depot-fence: square22.YELLOW_STUB)
 
@@ -889,11 +939,12 @@ laid_from(sector_at(HX + 1800 + t.then.dx, 224 + t.then.dy), sector_at(HX + 1700
 # =================================================================================================================
 # DOORS
 # =================================================================================================================
-m.thing(-64 + t.then.dx, -592 + t.then.dy, 1, angle=90)                         # the start: where MAP10 starts, THEN
+m.thing(-204, 1030, 1, angle=90)                # the start: NOW, in the trial bay, facing the door (until task
+                                                # map22-start-now: THEN, where MAP10 starts)
 ajarmap.door(m, RED, *St.P((-192, 8)), frame=101 + THEN_ID)                    # RED hung in door 2 THEN
 ajarmap.door(m, YELLOW, *St.P((SX + 1700, 1250)), angle=180)                   # on the station's far platform THEN
 ajarmap.door(m, BLUE, 600, 1450 + TY, angle=180)                               # in the rooms behind the foyer NOW
-t.clocked(256, 966, 270, when=THEN)                                            # the fitters' corner THEN, under the plate
+t.clocked(-192, 1068, 270, frame=107)                                          # hung in the fitters' trial frame
 
 # =================================================================================================================
 # THE NEW BUS'S ROUTE PLATES, AS MAP28'S (PLAN.md, "MAP28: the dressing of the goods cellar and the exit": the same
@@ -1378,7 +1429,7 @@ if (os.environ.get("AJAR_TOWN") or TOWN_DEFAULT).strip() != "0":
 if ten.LOOK:
     m.thing(*ten.STAND_AT, ten.STAND_T, angle=0, args=(4,))
 
-# the fitters' door rest's two 3D floors (THEN, under the tag; dress28.rest_controls): their control sectors east of
+# the fitters' door rest's two 3D floors (THEN; dress28.rest_controls): their control sectors east of
 # everything
 STAND22_CONTROLS = (max(p[0] for poly in m.polys for p in poly) + 256, OFF[1])
 dress28.rest_controls(m, STAND22_CONTROLS, STAND22_TAGS, DAY, D)
