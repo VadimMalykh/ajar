@@ -172,4 +172,5 @@ version "4.10"
 #include "zscript/onsidetest3.zs"             // and map SIDEE (Entryway's hall): its tests
 #include "zscript/onsidelobby.zs"             // the lobby on its side (map SIDE3): its things in T, twins and pairs
 #include "zscript/onsidelobbytest.zs"         // and its tests
+#include "zscript/entry26test.zs"             // MAP26's start, Entryway's hall with the lying frame: its tests
 #include "zscript/side22test.zs"              // MAP22's room 106 THEN, the room on its side in it: its tests

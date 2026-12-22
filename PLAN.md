@@ -746,6 +746,10 @@ frame takes any door" (below: the other maps' frames stay owed there). Struck 20
 shot through a door reaches them": the geometry allows one cluster, three barrels among the pit's imps before the
 first doorway's end 151, on every skill; every other opening and the hub's gates were measured and take none (the
 table in "MAP26: barrels where a shot through a door reaches them (built 2026-12-10)", at the end).
+- **The new start, Entryway's first hall with the lying frame: built 2026-12-22, not played by him** ("MAP26: the start
+  in Entryway's hall, the lying frame", at the end). For his play: the hole seen from the start (it is there, but dark,
+  half behind the east pillar), the green armour in the niche and in the turned hall's tray, the rim of the green
+  corridor's shaft in the turned hall that holds him back, the passage down into Underhalls.
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
   waits for their play (the whole Circle of Death's, with id's monsters and the third version's tenants, and The
@@ -2028,7 +2032,10 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   **The lying frame for Doom's rooms, built in the lab 2026-12-21** ("The side lab: the lying frame in Entryway's
   hall", at the end; SIDEE, `tools/onside_slope.py`): **waits for his play** (`MAP=SIDEE ./run.sh`). Then Entryway's
   first hall as MAP26's start: the frame there in the **east** pocket (the session's, after the lab: from id's start
-  the west pocket's hole is hidden behind the west pillar, the east one is seen).
+  the west pocket's hole is hidden behind the west pillar, the east one is seen). **MAP26's start built 2026-12-22, on
+  his "Go with map26"; not played by him** ("MAP26: the start in Entryway's hall, the lying frame", at the end). Open,
+  not mended there: MAP25 shows the same hall NOW and AFTER (`classic.entryway_open`) with id's things in it and with
+  no hole and no niche.
 - **B: you are the far side: DROPPED 2026-12-21 on his word** ("I guess let's remove that idea completely"; "You are the far side: dropped", at the end; nothing of it is owed) (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Built 2026-12-20** ("You are the far side: MAP19's prologue, as built", at the end), on his "let's build as you
   picked and I'll see"; played by him 2026-12-21 and found weak as built (MAP19, below); taken out of MAP19 the same
@@ -69951,3 +69958,51 @@ identical, 9 differ (mapinfo.txt, MAP22.wad, MAP02/MAP10/MAP30.wad by one thing 
 onsidelobby.zs, onsidelobbytest.zs, side22test.zs), 706 new pictures. Merged after it. **Not played by Vadim.**
 Next, on his word only: his play of MAP22's lobby, of SIDE3, of SIDEE and of room 106's mends; the start NOW (Owed,
 MAP22) fitted round the lobby; Entryway's hall as MAP26's start.
+
+## MAP26: the start in Entryway's hall, the lying frame (task entry-start-26, 2026-12-22; a worker on Opus for Claude on Fable)
+
+His word: Entryway's first hall with the lying frame as MAP26's start, then MAP26 as it is. Built in
+`tools/entry26.py` (called last by `map_anydoor.level`); the classic package only. **Not played by Vadim.**
+Play it: `cd <worktree> && MAP=MAP26 ./run.sh`.
+
+**The hall** is piece 7, MAP01 at (640, -64), tags 70000 on: sectors 0, 2..7 and 52 (the green corridor), the rest
+walled as SIDEE's U; none of id's things but the start, (-96, 784) facing north, on the ledge (level (544, 720), z 56).
+He drops 48 into the hall; nothing leads back up. Hall: level x 256..896, y 640..1216; corridor x 512..1152, y
+1216..1600. Offsets of 64s keep id's flats where they lie.
+**The hole**: x 128..192, y 1098.4..1252 in Entryway's coordinates (level (768, 1034.4)..(832, 1188)), the mirror of
+SIDEE's, `onside_slope.lying_frame`, pictures `AJSF*` (`onside_slope.names`; SIDEE's stay `AJSE*`). T (the turned hall)
+at x + -2048, z 0 at y 1024: (-1792, 650)..(-896, 1341), 290 cells, 50 planes, 41 control sectors at (-4096.., -4600), tags
+7000 on; the pit moved by (-5120, 0); the floor portal 7900, its anchor at (-8192, -4600). All off the automap. The turn is
+an AjarSideTurn (`user_nowaya` 1); `AjarSide.OnMap` has MAP26. Out by the same frame, at the hole's south rim, facing south.
+**The niche**: over lines 23 and 24, x 32..96, z 136..200, 28 deep, SUPPORT2, light 208; a **green armour** 22 in
+(`user_shelfkind` 2: AjarSideShelfArmor, ...ArmorT), 88 over the stair's top. Taken in T it is gone from U and the other
+way. Doom's own rule for armour is kept: who wears as much already leaves it lying.
+**The way on**: line 302 opened (floor 56, ceiling 128), Ajar's own passage: north and east in the corridor's look
+(TEKGREN2, FLOOR3_3, GRNLITE1), seven steps of 8 down (treads of 32, x 1088..1280), at the foot room 7's look
+(STONE4, FLAT5_5, FLAT5_4, 72 high), round frame 101's recess to an opening in room 7's west wall, x 1456, y 1576..1640.
+About 584 along its middle, two bends, nowhere under 64 wide. `blockmonsters` on line 302 and on the opening. Lit from
+224 to 144 down the stair.
+**What follows**: Underhalls is no longer the start; music D_RUNNIN from the load, D_STALKS in room 7 by the rule that
+was there; the model: piece 7 is part of A (`PLACE_OF_PIECE`), START as before.
+
+**Differs from the brief, and why.**
+- *The passage is not straight.* Frame 101's stub reaches y 1584 at x 1280..1408, so the last stretch comes from the
+  north, round it.
+- *The shaft's rim in T.* The green corridor is part of the copies (it is seen from the hall), so its mouth is a hole
+  128 by 86 in T's floor, 320 deep, with no way out of it. Its rim is impassable (Doom's flag): he looks in and does
+  not fall. (SIDEE has the same shaft without the rim.)
+- *A third armour, a picture, in the pit.* The niche is seen through the hole before the turn; without it the armour came
+  up on the turn (views 4 and 5). AjarSideShelfArmorPit, a flat sprite, no pick-up, goes with the other two. MAP22's
+  soulsphere (kind 1) and SIDEE's stimpack have none.
+- *The green corridor is cut in two along y 1504* (`cut_corridor`), nothing to be seen: `portalcheck.py` named it behind
+  frame 101's line, where the GLES renderer can draw it into a view out of that frame.
+**The baked pictures** are finer along a steep plane (`onside_slope.fine`: 1 to 8 columns per unit), so SIDEE's changed
+too: beside the slanting wall T is now as sharp as U (views 46 and 47).
+**Engine facts.** A flat sprite (+FLATSPRITE) lies from the thing's spot by the picture's own offset: its middle is
+`offset.y - height / 2` away, along the way its angle says. In T the pick-up's `Touch` runs only while its box is not
+wholly under his feet (as MAP22's: its top 4 over the floor).
+
+**Tests** (`src/zscript/entry26test.zs`; `EXTRA="+vid_preferbackend 2"`): MODE 14 by the player's own moves, MODE 15
+pictures (49; pairs for `tools/onside_compare.py`). MODE 1 now walks from the start into room 7 before it goes on; MODE 6
+starts with D_RUNNIN and waits for D_STALKS in room 7.
+RESULTS_HERE
