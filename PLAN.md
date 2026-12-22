@@ -953,9 +953,25 @@ Built on Refueling Base (Doom II's MAP10) since 2026-12-06: "MAP27 on Refueling 
 and five doors, the night room behind id's exit door, The Chasm's ledges, the found door in the cave's bay and the
 secret way out to MAP34. (Monster Condo's version, "MAP27 "Vacant Possession": as built (2026-12-05)", is history.)
 MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It still owes:
-- **How Doom comes to Earth AFTER, told** (Vadim, 2026-12-20: "in map27 we have special door to the doom own
+- ~~**How Doom comes to Earth AFTER, told**~~ **Built 2026-12-22** (Vadim, 2026-12-20: "in map27 we have special door to the doom own
   world. So obviously this is how monsters get to the earth AFTER, right? But this part of story is not clear by
-  now."). **WHERE IT STANDS (2026-12-22, afternoon; read this first).** Vadim played the rough loop and it did not read
+  now."). **BUILT (2026-12-22, task `map27-gate`, the full version; read this first).**
+  "Doom's part follows its door", Vadim's shape, after his play of the second rough version ("All good in general,
+  let's continue"; "Otherwise all look good (I didn't play the whole map though)") and his two notes on it (the dead
+  of ten years ago looked eighty years old; "it's difficult to understand how that happens when I just put the door
+  out, any clues"). As built: the sections "MAP27: Doom's part follows its door" to "... the full version, part 2",
+  at the end. In short: he starts AFTER in Doom's one part behind the Institute's fire door (id's door 166), the
+  house beyond it ten years left, its things under dust; on the eve the left leaf hangs in the frame S in that wing,
+  six of Doom's with it; the first leaf hung outside S brings a hell knight that beats the fire door down for good (a
+  roar, three blows, claw tears in the steel), and Doom's company walks out of the hung leaf; AFTER is then Doom's
+  everywhere; what he killed on the eve lies AFTER dried, not as dust; the whole gate in the row is the secret's
+  (the mastermind shoots the bricked wall down before his eyes); BLUE stands 64 wide on its rack on The Chasm's far
+  platform AFTER, a blue lamp by the gatehouse's passage mouth leading to the ledges. **MAP27 still owes** (none of
+  it started): Vadim's ear and hand on what no test judges (how loud the roar, the blows and the volley are; how hard
+  the knight, the six and the leaf's company are together with what he carries on the eve; he has not played the
+  secret way of this version); a stand-in for the mastermind at skills 1 and 2 (his to ask); the HUD that shows no
+  keys (a task of its own, offered, not started). MAP23's keepers' room is MAP23's item (the session
+  keepers-story). **What follows is the history of how it came to this.** Vadim played the rough loop and it did not read
   ("it doesn't quite read as that gate was the source for doom world frankly"). His own shape, "Doom's part follows
   its door", is agreed and proved in the model (OUTANY, ok=1, the way out 8 door moves). He played its first rough
   version on the eve and it was not yet his idea ("Study room should be with monsters already in THE EVE (but
@@ -1047,7 +1063,9 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - **Vadim, 2026-12-18: "secret exit is better, but could we put blue door in some other place at least?"** The
   secret night room's BLUE leans beside its own frame. The model's study (2026-12-18) says where else it can stand:
   never leaning loose; on a rack of its own, going into no frame but its own; as an ordinary 64 door at six places
-  AFTER. **Decided (Vadim, 2026-12-18): "Blue door as proposed. Add to plan, don't build now."** So, to build: BLUE
+  AFTER. **Decided (Vadim, 2026-12-18): "Blue door as proposed. Add to plan, don't build now."** **Built 2026-12-22 in task `map27-gate`** (the full
+  version, part 2; the ledges are walked with the door in hand; the rack's light is not in sight from the gatehouse,
+  so a blue lamp by the passage mouth leads to the ledges). As it was decided: BLUE
   an ordinary 64 door (its brass frame 64 too) on a rack of its own on The Chasm's far platform AFTER, the rack taking
   only BLUE, BLUE going into no frame but its own (reading B2os-CP). First the two open things: a scripted run over
   the ledges with a door in hand, and how he learns where BLUE is. "MAP27: BLUE somewhere else: the model's study",
