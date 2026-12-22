@@ -1,5 +1,5 @@
-"""The room on its side for a place whose walls slant (the side lab, step 2: Entryway's first hall, map SIDEE,
-tools/map_sidee.py; PLAN.md, "The side lab, step 2"). tools/onside.py turns a place of axis-aligned boxes; this turns
+"""The room on its side for a place whose walls slant (MAP26's start, Entryway's first hall:
+tools/entry26.py; PLAN.md, "The side lab, step 2"). tools/onside.py turns a place of axis-aligned boxes; this turns
 any Doom place (its sectors any polygons), about the x axis only (onside.Turn, axis "x", any k):
 
     info = onside_slope.turned(recs, turn, control=(x, y), tags=3000)
@@ -8,9 +8,9 @@ any Doom place (its sectors any polygons), about the x axis only (onside.Turn, a
 them is turned). The copy comes back as records in info["records"] (an island: classic.py puts it in as a piece).
 turned(more=[(recs2, turn2)]) builds further parts into the same copy (a quarter turn about x either way, made like
 `turn`); halfturned() turns a place half about x (sectors stay sectors, upside down); lying_frame() makes with them
-the copies of a room with a lying frame in its floor (SIDEE: T with the standing frame's recess, U as the move has it
+the copies of a room with a lying frame in its floor (T with the standing frame's recess, U as the move has it
 behind it, the pit), cut_hole() the hole in a classic Piece, anchors() the floor portal's lines. A level's generator
-calls them as tools/map_sidee.py does (PLAN.md, "The side lab: the lying frame in Entryway's hall").
+calls them as tools/entry26.py does (PLAN.md, "The side lab: the lying frame in Entryway's hall").
 
 How. U's lines that are not along y cut the copy's x into strips (at every vertex's x); in a strip each line is
 y = m x + b and they never cross, so the place between two of them is one sector (a trapezoid). The heights of the
@@ -23,11 +23,11 @@ interval where the light changes (a slanting step of Entryway's stair) a non-sol
 plane (onside's light layers, sloped).
 
 Pictures as onside's: every face baked, texel by texel, from what U shows there (LookL: Doom's rules for any
-line), but from the IWAD's own textures and flats (IwadPics) into textures/AJSE0000 on (classic package only: they
+line), but from the IWAD's own textures and flats (IwadPics) into textures/AJSF0000 on (names(); classic package only: they
 are id's pictures). A sloped plane's picture is laid as GZDoom lays a flat on a slope: by x and y alone (projected
 from above), so its texel at (x, y) is baked from the point of the plane above (x, y); a steep plane's gets as many
 texels a unit of x as the slope is long there (fine(): 1 for a level plane, 5 for Entryway's slanting west and east
-walls, FINE at most), its flat's xscale that much larger, or each texel would be drawn out along the slope (SIDEE until
+walls, FINE at most), its flat's xscale that much larger, or each texel would be drawn out along the slope (until
 2026-12-22: "smeared"). A wall's picture is laid
 from its front sector's ceiling's texture height (the sector's heightceiling field, which GZDoom keeps for that
 beside the plane equation): each cell gets the highest point of its ceiling there.
@@ -53,7 +53,7 @@ def _name():
 @contextlib.contextmanager
 def names(prefix):
     """The pictures of the copies made inside this block are named <prefix>0000 on, counted on their own (as
-    onside.names): MAP26's hall (AJSF) is made before SIDEE, whose AJSE numbers stay as they were."""
+    onside.names): MAP26's hall AJSF (AJSE was the side lab's)."""
     was = PREFIX[0]
     PREFIX[0] = prefix
     try:
@@ -173,7 +173,7 @@ def _trim():
     return gfx.trim_img()
 
 
-# Ajar's own pictures a copy may show (the lying frame's jambs and floor, SIDEE): made as the build makes them
+# Ajar's own pictures a copy may show (the lying frame's jambs and floor): made as the build makes them
 AJAR_PICS = {"AJTRIM": _trim, "AJTRIMF": _trim}
 
 
@@ -273,7 +273,7 @@ def _about_x(turn):
 def turned(recs, turn, *, control, tags, name="T", more=(), looks=LookL):
     """`more`: further (recs, turn) parts built into the same copy (as onside.turned's), each turn a quarter about x
     either way made by onside.Turn.general(like=turn) (the same T-space and stretch); no cell may hold space of two
-    parts (asserted); each face is baked from its own part. SIDEE's lying frame: T, and behind the frame in T's wall
+    parts (asserted); each face is baked from its own part. The lying frame: T, and behind the frame in T's wall
     U as the move through it has it (P, T's own turn undone). `looks`: the class that looks the pictures up."""
     parts = []
     for pi, (rc, tn) in enumerate([(recs, turn)] + list(more)):
@@ -633,7 +633,7 @@ def turned(recs, turn, *, control, tags, name="T", more=(), looks=LookL):
 
 def halfturned(recs, *, yh, zsum, d, name="pit", axis="x"):
     """`recs` (as turned's) turned half about the x axis and moved: (x, y, z) -> (x + d[0], yh - y + d[1], zsum - z),
-    upside down and mirrored north to south (SIDEE's pit: what lies beyond the lying frame in U's floor, T as the move's
+    upside down and mirrored north to south (the pit: what lies beyond the lying frame in U's floor, T as the move's
     inverse has it). A half turn keeps walls walls and floors floors (a floor a ceiling), so every sector is copied as
     a sector, its lines the other way round; every face's picture is baked from what U shows there (as turned's), one
     picture for each plane's height and facing, one for each side seen. Returns info with the records (an island).
@@ -731,8 +731,8 @@ def halfturned(recs, *, yh, zsum, d, name="pit", axis="x"):
                 records=(rverts, rlines, rsides, rsecs))
 
 
-# --- the lying frame in a Doom room (SIDEE; PLAN.md, "The side lab: the lying frame in Entryway's hall") ----------
-# As SIDE2's (tools/map_side2.py, onside.zs S5, S6), for any room of a classic piece turned about x with its back wall
+# --- the lying frame in a Doom room (PLAN.md, "The side lab: the lying frame in Entryway's hall") ----------
+# As room 106's (tools/side22.py, onside.zs S5, S6), for any room of a classic piece turned about x with its back wall
 # facing south at y0 (U's north wall: T's floor). The hole ff = (x1, y1, x2, y2) lies in a floor at `floor`: its jambs
 # the frames' trim down to floor - 64, a visual floor portal there onto the pit. 16 under the floor is the move's plane
 # (FZM); T's recess behind the standing frame is FE (48) deep in U's measure.
@@ -806,7 +806,7 @@ def lying_frame(source, *, ff, floor, y0, dx, oy, k, dpit, control, tags, name, 
 
 
 def anchors(m, at, dpit, tag):
-    """The hole's visual floor portal (as map_side2's): the anchor line at `at` and the reference at at + dpit, in the
+    """The hole's visual floor portal (as side22's): the anchor line at `at` and the reference at at + dpit, in the
     udmf Map m (Sector_SetPortal: tag, type 0, plane 0 the floor, 0 the anchor / 1 the reference, alpha 0: the floor's
     own picture not drawn over it). The view moves by the reference's middle less the anchor's."""
     from udmf import rect

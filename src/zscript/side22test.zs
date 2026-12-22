@@ -13,7 +13,7 @@
 //       20 and 90 down, at a slant of 30, stepped in from the side (P exact, lands unharmed, not stuck); the rim holds;
 //       runs across (facts); the way back by the same frame, the lab's eight cases (P's inverse exact, then the span to
 //       the rim, facing the door); the round trip twice; on out of the door into the hall; the thing walked to in T
-//       and taken, then gone upright; a door carried down and back (still in his hands, nowhere to put it down in the
+//       and taken, then gone upright; the bath's doorway in T lets nobody in; a door carried down and back (still in his hands, nowhere to put it down in the
 //       room or in T); the turn while he stands in T, and while he is in the span; monsters of the hall kept out.
 //       After his play of 2026-12-21: the thing out of reach by real movement (ReachRuns: walking, running and
 //       strafe-running at the wall under it from the quilt, the pillow, the floor, the table and the lamp, slanting,
@@ -120,7 +120,7 @@ class AjarSide22Test : EventHandler
 	}
 	double DoorTop() { Vector2 p = W2((144, 296)); return DoorSector().ceilingplane.ZatPoint(p); }
 
-	// --- the player's controls (as onsidetest2.zs) ---------------------------------------------------------------------
+	// --- the player's controls -----------------------------------------------------------------------------------------
 	int fwd, side;
 	void Keys(int f = 0, int sd = 0) { fwd = f; side = sd; }
 	void Drive(PlayerPawn mo)
@@ -757,6 +757,41 @@ class AjarSide22Test : EventHandler
 		}
 		if (At()) { mo.A_SetHealth(100); s.PlaceShelf(t); }
 	}
+	// the bath's open doorway in T (from the side lab's SIDE2, taken out 2026-12-22): an opening 53.3 high in T's wall, its
+	// sill 40 up: from T's floor he does not get into it, walking or running, and held at its sill 56 tall he does not
+	// fit (52 tall, the control, does)
+	void BathWay(PlayerPawn mo)
+	{
+		double x = t.user_dx + 272, y = t.user_oy + 64;         // (local: the doorway's west edge; 64 out of U's floor)
+		for (int k = 0; k < 2; k++)
+		{
+			if (At()) { Put(mo, (x - 40, y, 0), 0); Keys(k ? RUNKEY : WALKKEY); }
+			if (Seg(40) && tt == 39)
+			{
+				Keys();
+				mo.vel = (0, 0, 0);
+				Check(k ? "bathWayFromTheFloorRun" : "bathWayFromTheFloor", InT(mo.pos) && LX(mo.pos) < x - mo.radius + 0.5 && LX(mo.pos) > x - 30 && mo.pos.z < 0.5, Where(mo));
+			}
+		}
+		for (int k = 0; k < 2; k++)
+		{
+			double hgt = k == 0 ? 56 : 52;
+			if (At()) { Put(mo, (x - 40, y, 40.5), 0); mo.bNoGravity = true; mo.height = hgt; }
+			if (Seg(40))
+			{
+				mo.vel = (0, 0, 0);
+				mo.height = hgt;
+				mo.TryMove(W2((LX(mo.pos) + 4, y)), 0);
+				if (tt == 39)
+				{
+					if (k == 0) Check("bathWayStopsHim", LX(mo.pos) < x - mo.radius + 0.5, "56 tall at the sill, moved east 40 tics: " .. Where(mo));
+					else Check("bathWayLetsA52Through", LX(mo.pos) > x + mo.radius, String.Format("52 tall, the control: floorz %.2f ceilingz %.2f; ", mo.floorz, mo.ceilingz) .. Where(mo));
+					mo.bNoGravity = false;
+					mo.height = mo.Default.height;
+				}
+			}
+		}
+	}
 	// a door carried (the clocked door, taken where it leans THEN): down through the frame and back, USE everywhere in
 	// the room and in T (nothing takes a door there), out of the door: still in his hands
 	void UseAround(PlayerPawn mo, string name)
@@ -927,6 +962,7 @@ class AjarSide22Test : EventHandler
 		RoundTrip(mo, "roundTrip2");
 		WalkOut(mo, "walkOutByTheDoor");
 		ShelfT(mo);
+		BathWay(mo);
 		Carry(mo);
 		TurnInT(mo);
 		TurnInSpan(mo);

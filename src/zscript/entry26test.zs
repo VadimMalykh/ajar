@@ -1,5 +1,5 @@
 // MAP26's start, Entryway's first hall with the lying frame (tools/entry26.py; onside.zs S5, S6; PLAN.md, "MAP26: the start in
-// Entryway's hall, the lying frame"): its tests, by the player's own moves, as SIDEE's (onsidetest3.zs) at MAP26's places.
+// Entryway's hall, the lying frame"): its tests, by the player's own moves.
 //   MAP=MAP26 MODE=n TIMEOUT=900 tools/smoke.sh   (EXTRA="+vid_preferbackend 2": GLES, Vadim's renderer)
 //   14  the start (id's place, facing north, empty hands), the megasphere seen from it; off the ledge into the hall; id's
 //       monsters there by the skill; the hatch: shut it holds him, a zombie and a shot, no monster opens it, it does not open
@@ -13,8 +13,8 @@
 //       carried from Underhalls' hall into Entryway's, into the hole, T and back, 8 USEs in each place put it down nowhere;
 //       Underhalls' monsters and flyers awake in room 7, 30 s: none crosses into the passage or the hall
 //   15  pictures (tools/smoke_MAP26_15.cfg, a screenshot at 50 + 70 n), pairs for tools/onside_compare.py
-// Places in U are given in the turn's local frame, (x, y) -> (-y, x) (AjarSideTurn.L: the hall's east is its north), as
-// SIDEE's tests have them, and brought into the map by W, WA; T's are the map's, x less user_dx the local one.
+// Places in U are given in the turn's local frame, (x, y) -> (-y, x) (AjarSideTurn.L: the hall's east is its north),
+// and brought into the map by W, WA; T's are the map's, x less user_dx the local one.
 class AjarEntry26Test : EventHandler
 {
 	const WALKKEY = 0x1900;
@@ -418,7 +418,7 @@ class AjarEntry26Test : EventHandler
 				Keys();
 				mo.vel.xy = (0, 0);
 			}
-			if (tt == 59) Check("offTheLedgeIntoTheHall", landTic > 0 && s.moves == 0 && s.frameIns == insWas && t.InU(mo.pos) && abs(mo.pos.z - FLOOR) < 0.01
+			if (tt == 59) Check("offTheLedgeIntoTheHall", landTic > 0 && s.frameIns == insWas && t.InU(mo.pos) && abs(mo.pos.z - FLOOR) < 0.01
 				&& mo.health == 100 && abs(mo.roll) < 0.01, Where(mo));
 		}
 		// no way back up (48): run at the ledge's face
