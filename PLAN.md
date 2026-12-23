@@ -1897,18 +1897,14 @@ figure goes, the capsule door's look, RED leaving his hands, sound through the m
   t 1701 to 1703); its container paused by turns round t 1700: failed 2 of 2, as on 12-10 (0, by the script at 1771).
   `tools/smoke_MAP33_6.cfg` now holds USE 40 tics (the script's fallback is at 70): 2 of 2 passed with the same pauses.
   Likely open to the same: the cfgs that hold USE 3 to 12 tics (TEST_2, LAST_2, THIRD_4, 9, WATER_4, MAP33_2, 4).
-- **An idea, to design (Vadim, 2026-12-18): the goes help each other.** "Level idea was that several temporal
+- ~~**An idea, to design (Vadim, 2026-12-18): the goes help each other.** "Level idea was that several temporal
   copies are going through the map together. But in practice they only place where they're really together is the
   last room. Maybe we can at least add something like, in my earlier go I see something that would help me later."
-  Nothing designed; Claude's candidates (a setting read through glass, a secret left open, the floor that was
-  walked, help passed forward by hand) in "Vadim's play notes of 2026-12-18", "MAP33: the goes help each other",
-  at the end. Designed 2026-12-23 with the Pair, above, and refused in play the same day: still an idea to design.
-  Second try, on his "let's try number 1 and 2" (2026-12-23): the gantry fight (the turbine hall's second wave comes
-  when self 1 steps onto the gantry; his shots from above are fired again in go 2; all ten dead opens a bay of stores)
-  and part 3 seen ahead as left; a rough version in the worktree of task `map33-goes-together`, **his play owed**:
-  "MAP33: the gantry fight and part 3 seen ahead: the rough version", at the end. If he takes it, the full version
-  is owed: modes 3, 4, 5 and 7, the other skills, GLES after the last change, the wave arriving before wave 1 is won,
-  the tuning (go 1's crossing: free to run, dear to fight from; the stores), mode 7's two lost views.
+  The first design, with the Pair, above, was refused in play on 2026-12-23.~~ **Built** 2026-12-23 as the gantry
+  fight (the turbine hall's second wave comes when self 1 steps onto the gantry; his shots from above are fired
+  again in go 2; all of it dead opens a bay of stores) and part 3 seen ahead as left, and taken by Vadim in play on
+  2026-12-23 ("played, looks ok"): "MAP33: the gantry fight and part 3 seen ahead: the full version", at the end
+  (the design and the first checks: "...: the rough version", before it). Nothing of it is owed.
 
 ### MAP34 "Borrowed Time"
 
@@ -72286,3 +72282,70 @@ go 2 (nor in go 1): no fire from there, and nothing there for the groups to turn
 (the wall) is out of the barons' reach. The plate's picture is the one of a self on a plate. What go 1 leaves of the
 wave does not matter to go 2 (it comes whole again). Shots can still cross the steel door's line; nothing walks
 or flies over it. What the stores hold is a guess.
+
+## MAP33: the gantry fight and part 3 seen ahead: the full version (built 2026-12-23; Vadim played the rough version and took it)
+
+Vadim on the rough version (2026-12-23): "yes, played, looks ok". The design and what stands where are the section before
+this one's and did not move: the wave's ten places and kinds, that it comes at self 1's first step on the gantry and holds
+nothing, the plate and its 70 tics, the stores and what they hold, GSHUT open, part 3 as left.
+
+**What changed since the rough version.**
+- *The emptied bays are shut.* Of the three bays the chaingunners left, one is the stores; the other two, in the south wall
+  (6016 to 6112) and in the east wall (y 2304 to 2400), had stood as empty monster posts. Their floors are gone, and
+  the piece of R's own wall behind each has the stores' shutter's picture, of the same width and pegged as it is
+  (map_station.py, SHUT_BAYS): the stores' shutter is one of three shut bays, and the one that opens. No sector is behind
+  them. The revenants' three bays stay as they were. The mastermind's soot keeps clear of the shut bay as it did of the open
+  one (FAN_BAYS). power33.py's R_BAYS has the three that are left.
+- *The plate's picture: nothing to change.* The plate on the first casing is an AjarThirdWind as every other plate that
+  winds, and has worn their picture, AJW3, from the start: that picture is two arrowheads on to a plate with a self on it. The
+  rough version's "the picture of a self on a plate" was this one.
+- *gantry.zs*: gwDealt1, what of the first self's damage hit the first fight and not the wave: for the tests, no rule changed.
+  *The wave before wave 1 is won* needed no mend in the game: every rule held as it was written.
+
+**Test mode 9** (`tools/smoke_MAP33_9.cfg`): as mode 8, but in go 2 the first self steps onto the gantry while R's first fight
+lives. Checked: all of the wave at its places and at his tic, both shutters shut; the first fight alone holds the steel door,
+and its death (by script, 450 tics later) opens it with the wave alive; the player 300 tics behind the open door in the
+wave's sight, then a cacodemon and a baron of the wave driven at it: none past its line; the stores shut until all of the
+wave is dead, open then; every written shot fired again, at what lives of both; go 3: puppets only, nothing fired again,
+the steel door and the stores' shutter each at go 2's tic.
+
+**The other tests.** Mode 8 has cameras now (the pump shed emptied, the shut bays, the stores from the gantry and from the casing,
+R through the steel door) and checks the wave's cast by skill; it and mode 9 hold on every skill. Mode 7 lost three views, not
+two (a dead mancubus's two, and casing 1's standing floodlights), and has two new: the wave come, from the gantry's middle
+in go 1; the east wall's row of shut bays with the stores open, in go 2, where the script waits for the first self and kills
+the wave. Mended for the test's reason: mode 4's cfg pressed USE at 6100, before the death on stand 2, since go 1 stands
+four seconds longer on the gantry (now 6300, held 40 tics); modes 3 and 7's cfgs shot at the old tics; mode 8's and 9's count of
+part 3's bodies was skill 3's.
+
+**The crossing, measured again** (skill 3, without armour; nothing of the wave changed for it). At a run from end to end
+(121 tics): 0 health lost in five runs of five (and in the six on the other skills). Standing at the rail and firing for 20
+seconds: 677, 764, 579, 1208 and 1859 lost. Standing in the middle and firing for 4 seconds: 293, 233, 168, 242 and 285.
+The rail for 20 seconds on skill 1: 93, 519; on skill 2: 245, 1260; on skill 4: 3179, 1523.
+
+**Checks**, on the full plain build of e03f8a2f (after it only PLAN.md and mode 3's cfg changed). 0 failed in all but one, a
+lab's own (THIRD's mode 8, below).
+- MAP33, skill 3: mode 1 366, 2 60, 3 377, 4 189, 5 its 55 views, 6 73, 7 335, 8 37 (three runs), 9 35. Under
+  `+vid_preferbackend 2`: 7 339, 8 37.
+- MAP33, modes 8 and 9 on skills 1, 2 and 4: 37 and 35 each. The wave: 2 mancubi, 2 barons, 1 cacodemon on skill 1; 3, 2, 2
+  on 2; 4, 3, 3 on 3 and 4.
+- Mode 8 on skill 3, the shots of go 1 fired again in go 2: 204 of 204, 182 of 182, 186 of 186; 3647 to 5258 damage of the wave's
+  6600, 4 to 6 of the ten left. Mode 9: 204 of 204, 146 hit, 4381 damage, 1566 of it the first fight's; 8 left.
+- The maps that use what changed in common.zs and last.zs are MAP33 and the labs THIRD, LAST and YARD. THIRD 3 53, 4 37
+  (its gantry has no wave: still the paradox), 5 25, 6 52, 7 58, 9 20; LAST 1 108, 2 49, 3 64; YARD 1 47, 2 50, 4 32.
+  MAP32 and MAP34 have none of these things (map32.zs only passes the damage on): MAP32 2 1, 3 81, 9 8; MAP34 4 7.
+- THIRD 8 16, 1 failed, `longRWon`, and on main's package the same: the lab's test, not this task's. It asks at tic 40 whether R
+  is won, 38 tics after its script kills the posts; since 2026-11-24 a dying pain elemental still counts, and one of R's posts
+  is a pain elemental. Left as found (the check would be asked later).
+- mapcheck, itemcheck, thingcheck and budget over the 76 generators, against the same of the commit this task began from
+  (d96cdbcb): only MAP33's lines differ. MAP33: 0 problems in the first three (they look at the things of every skill at once);
+  budget x1.70 on skill 3 (was x1.75), x3.48 on skill 1 (was x3.64).
+- `tools/portalcheck.py --shown` MAP33: one portal, 103 in the switchyard, the same as in main's package. The views on GLES
+  (the shed, the shut bays and the stores from the gantry and the casing, R through the steel door) looked at: nothing
+  hidden shows, and they are the other renderer's.
+- Editor numbers 20176 and 20177: free on main and in the open branches (map21-test-frame, map27-mode11-steady,
+  map27-row-leaf, map29-end-now).
+
+**Left as it is, and why.** The wave stands at the same ten places every time: go 2 meets what go 1 saw. The rail's wall side is
+out of the barons' reach; the mancubi and the cacodemons reach it. Shots cross the steel door's line, nothing walks or flies
+over it. What go 1 leaves of the wave does not matter to go 2. The stores hold what they held when he played.
+Not seen by him: the two shut bays.
