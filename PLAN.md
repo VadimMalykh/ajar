@@ -71776,3 +71776,37 @@ the clocked door from the stand at (200, 960) THEN, where it no longer is, and s
 the hole is SKY1's plain dark top, no stars, so it reads as a dark hole; the heap is two flat steps of dirt; the leaf
 stands open into the small bay and fills the left quarter of the first view. From the first view the open door shows the
 yard by day at once: the bus, the sky.
+
+## MAP22's start NOW: where it stands, for the session that goes on (2026-12-23 06:20, Claude on Fable)
+
+**Built, not merged, waits for Vadim's play**: the rough version in this worktree (`map22-start-now`; `MAP=MAP22
+./run.sh` here), the two sections above. He was told what to judge: the bay's size and the first view (the open leaf
+still fills the left quarter; a deeper bay would reach over the place of MAP28's fitters' shop, y 1152 on), the bay
+door coming down at the turn (the hole's mend; the other way named to him: the wicket letting in as well as out),
+the found-hanging line. Nothing of it is his word yet.
+
+**The full version, after his play** (a worker on Opus; then the last round and the merge):
+- main merged in first (this branch lacks the merges of 2026-12-23: MAP27's still secrets, MAP28's check frame,
+  MAP23's specimen room, `map22-small-mends`, which changed `tools/square22.py`, `side22.py`, `onsidelobby.zs`);
+- the bay furnished as bodies (a fitters' bench, a trestle), the roof's hole with NOW's night sky;
+- modes 2, 10, 14, 18 and 20 mended (they fetch the door from the stand; 18 and 20 set `joinedAt` themselves), every
+  mode of MAP22 run, the modes of other maps that start in MAP22's way looked at (`smoke_MAP20_22`, `_25_22`, ...
+  are other maps' mode 22, not MAP22's);
+- the plain `./build.sh` with MAP22's proof (`prove.py`; only `AJAR_QUICK=1` was built so far);
+- one look: the middle garage door NOW in MAP10 against MAP22's bay door NOW (the same picture; nothing to build);
+- at the merge: Owed, MAP22, "The start: NOW" struck, `STORY.md` point 8 and "Two of him", point 2 ("to build" out),
+  the line of levels 21 to 30; MAP28's and MAP29's "trial frame" lines in "What the build has to answer" answered
+  (the bay door is shut there: nothing to build).
+
+**Waits for his word, holds nothing**: the door's two gaps as put to him (the design section above, its last
+paragraph): gap 1 the Institute's hand with a second tag, gap 2 left for MAP21's other way out.
+
+**MAP22's three C items, as told to him 2026-12-23** (a reader's findings; none was ever designed): lodgers in the
+new bus go against the lodger's rule (new frames; MAP10's two in the old bus NOW would fit, MAP22's NOW being
+MAP10's night); the hotel and the station NOW are a real addition, and MAP10's old bus door 1 does lead to the hotel
+NOW while MAP22's is stone (a clash to settle); PINK's room is MAP10's secret over the depot (x 96..416, y 1072..1328
+in MAP22's frame, clear of the bay), MAP22 has no PINK door. Claude's lean, told to him: decide them after the start
+is played. Not answered.
+
+**Merged today**: `map22-small-mends` (T's doorway sky, key 1's pair off the automap, the bench to the first-aid
+wall and the bin to its other end in the five squares): "MAP22: small mends", above in main's file.
