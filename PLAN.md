@@ -430,8 +430,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   **Taken out 2026-12-21** on his word (to A, take it out): "Yes, I agree with A, but for new puzzle let's consider
   some other map. map19 is already puzzle heavy, I don't think we need to further complicate it. Maybe map18?" Removed
   by the task far-side-out ("You are the far side: the prologue taken out of MAP19", at the end): MAP19 is again as
-  before the prologue, the start in the pass hall. **Owed:** the idea as a puzzle of its own in another map (the map
-  and the design are with the Fable session; MAP18 is his suggestion); all the prologue's code is in history at
+  before the prologue, the start in the pass hall. ~~**Owed:** the idea as a puzzle of its own in another map (the map
+  and the design are with the Fable session; MAP18 is his suggestion)~~ (not owed: dropped altogether later that
+  day, "I guess let's remove that idea completely"; "You are the far side: dropped", at the end); all the prologue's code is in history at
   `f85bbf9`.
 
 ### MAP20 "High Water"
@@ -616,6 +617,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP23 "Sleeping Dogs"
 
+**Played by Vadim, 2026-12-23: "map23 played, all looks good."** That closes what waited for his play below: the
+stock rigs in the whole map, the keepers' specimen room, the bone room's revenants as mounted. **MAP23 owes nothing
+of its own**; the one thing open that is named here is MAP27's (the keepers' things on the eve: "Owed", MAP27).
+
 - ~~**The stones go; the stock rigs bring the animals** (Vadim, 2026-12-20: "maybe we could figure out the way to
   get rid of that stones, and use something built after that rig2, that can get more anymals from the future?").~~
   **Built 2026-12-22 (task `map23-rigs`); played by Vadim the same day, not the whole map: "Rigs and photo looks
@@ -628,7 +633,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   the same department, who were studying Doom animals ... So what if we add to map23 some part of map27 that had
   Doom things lab and maybe something else?"; his word on the place, 2026-12-22: "The study, as before the move", a part
   cut from MAP27 in the classic package and a stand-in room in the plain one).~~ **Built 2026-12-22 (task
-  `map23-specimen-room`), not yet played by Vadim**: THEN the study with its row begun, NOW its door sealed with
+  `map23-specimen-room`), played by Vadim 2026-12-23 ("all looks good")**: THEN the study with its row begun, NOW its door sealed with
   light under it, at the west end of the kennels' passage; the puzzle untouched. "MAP23: the keepers' specimen room",
   at the end.
   **Still owed, MAP27's side** (point 3 of "MAP23 and MAP27: the keepers are the part that stays"): the eve's numbers
@@ -646,7 +651,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   front frames A to L; no new sprite was needed); a dormant actor does not tick, so the frame holds, and waking
   sets the See state as before. MODE=10 on that script: 26 checks, 0 failed (dormant at the start and before the
   prize, woken with it, all four off their plinths). Seen in MODE=9's shots only; for play: whether they read as
-  mounted.
+  mounted (closed by his play of 2026-12-23, no note on them).
 - Nothing else owed. (The earlier item, "the mancubus's fire does not kill the demons penned in pen 1 in the map",
   was the test's, not the map's: in 10 fights in the map the demons died 20 of 30, the lab's 25 of 30: "MAP23: the
   mancubus and the penned demons (2026-12-04)".)
@@ -1050,7 +1055,8 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - **Since the swap it follows MAP25** (2026-12-22, "The play order: MAP25, MAP27, MAP26, MAP28", at the end): he meets the
   128-wide door here first (it was MAP26's): its first meeting must be simple; and he arrives with what MAP25 left
   him, not MAP26's stock: supplies for play. **Task map27-gate**: after main is merged into it, its mode 1 must end
-  in MAP26.
+  in MAP26. (`map27-gate` is merged, 97eb287a, and MAP27's `next` is `"MAP26"` in `src/mapinfo.txt`: read
+  2026-12-23, the mode not run again for this note.)
 - **The keepers' things on the eve** (agreed with Vadim, 2026-12-21, with MAP23's specimen room: "Owed", MAP23,
   and "MAP23 and MAP27: the keepers are the part that stays", at the end; nothing built): the study's first
   plinths hold the same animal things as MAP23's specimen room; the empty cellar (the cyberdemon's cave AFTER)
@@ -1064,7 +1070,8 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   looks, his word: "Option 2"): brown tech, built in task `map27-gate-look` ("MAP27: the gate's look: brown tech",
   at the end). Still owed of it: the leaves as bodies (a leaning leaf is a flat card); how a hung leaf shows in the
   row (today an opening onto the gatehouse); the rusted age shown AFTER (built in, unused: with the gate's task).
-- **Vadim, 2026-12-18: "secret exit is better, but could we put blue door in some other place at least?"** The
+- ~~**Vadim, 2026-12-18: "secret exit is better, but could we put blue door in some other place at least?"**~~
+  **Built 2026-12-22 and merged with `map27-gate`: BLUE on its rack, nothing owed of it** (struck 2026-12-23). The
   secret night room's BLUE leans beside its own frame. The model's study (2026-12-18) says where else it can stand:
   never leaning loose; on a rack of its own, going into no frame but its own; as an ordinary 64 door at six places
   AFTER. **Decided (Vadim, 2026-12-18): "Blue door as proposed. Add to plan, don't build now."** **Built 2026-12-22 in task `map27-gate`** (the full
@@ -1993,7 +2000,9 @@ yet). Of the other two nothing is built, and each has its design to settle first
 - **Played by hand.** Vadim played the whole level on 2026-12-02 (skill 3); room 6 and the fight were rebuilt after
   that play and are not yet played. (His notes of 2026-12-06 are of rooms 4 and 5; they say nothing of room 6 or
   the fight, so this stays as it is.)
-- **Where the level's way out leads** (the outline check): `next = "MAP34"` "for now", so the exit begins the
+- ~~**Where the level's way out leads**~~ **Built 2026-12-22, nothing owed** (struck 2026-12-23): `next = "MAP26"`
+  in `src/mapinfo.txt` since the play order MAP25, MAP27, MAP26, MAP28 (commit 20a39212), so MAP34 returns to where
+  MAP27's plain way out leads. As it stood before (the outline check): `next = "MAP34"` "for now", so the exit begins the
   level again. MAP27's secret way out now leads in (the found door, its room and the gate, an Exit_Secret to MAP34:
   built 2026-12-05 on Monster Condo, again 2026-12-06 on Refueling Base: "MAP27 on Refueling Base: stage 2 as built
   (2026-12-06)"); MAP34's own way out is to lead where
@@ -2120,9 +2129,13 @@ frame, door, key or monster moves, and the proofs stay as they are.
 
 Vadim, 2026-12-12, on MAP30's end ("It left the feeling that you was watching movie rather than played just another
 Doom mode"), asked for more moments of that kind, "something unexpected, which keeps your suprise and interest during
-the game". Five are agreed; his words, each idea as told, what was withdrawn and what each still has to settle are in
+the game". Five were agreed; his words, each idea as told, what was withdrawn and what each still has to settle are in
 "Surprises: the other one in the town, the photograph, the room on its side, the title's scene, the far side; no
-second ending (2026-12-12)", at the end. **Nothing is designed and nothing is built.** Each is a task of its own with
+second ending (2026-12-12)", at the end. **As it stands on 2026-12-23** (until then this line read "nothing is
+designed and nothing is built"): four are built, the other one in the town (2026-12-20), the photograph (2026-12-19,
+played: "all looks good"), the title's scene (2026-12-19) and the room on its side (MAP22's room 106 and lobby,
+MAP26's start in Entryway's hall); the fifth, the far side, was dropped on his word (2026-12-21). What each still
+waits for (his play of MAP22's lobby and of MAP26's start among it) is in its own item below. Each was a task of its own with
 a design to him first; the first three of the list are of the "seen early, explained later" kind, above, and keep
 its rule: no sector of play, frame, door, key or monster of an early map moves.
 
@@ -2210,8 +2223,9 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
 - **B: you are the far side: DROPPED 2026-12-21 on his word** ("I guess let's remove that idea completely"; "You are the far side: dropped", at the end; nothing of it is owed) (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Built 2026-12-20** ("You are the far side: MAP19's prologue, as built", at the end), on his "let's build as you
   picked and I'll see"; played by him 2026-12-21 and found weak as built (MAP19, below); taken out of MAP19 the same
-  day on his word ("map19 is already puzzle heavy ... Maybe map18?"; task far-side-out), owed as a puzzle of its own
-  in another map (map and design with the Fable session, MAP18 his suggestion). Designed the same day: "You are the far side: the design, as put to Vadim", at the
+  day on his word ("map19 is already puzzle heavy ... Maybe map18?"; task far-side-out), ~~owed as a puzzle of its own
+  in another map (map and design with the Fable session, MAP18 his suggestion)~~ (not owed: the idea was dropped
+  after that, as this item's first line says). Designed the same day: "You are the far side: the design, as put to Vadim", at the
   end (a prologue of MAP19: a sealed waiting room, the porter's leaf hung first at a glass inspection cell, then at
   an issue booth over the pass hall; modelled, 47 states; nothing of MAP19 moves). What follows is the text of 12-12.
   One level begins inside a door's far side, shut, with no frame and empty hands, and the way opens where a porter
@@ -2303,7 +2317,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    no play of any map changes); a design of "the other one in the town" to him; the lab of the room on its side;
    the far side once its map is agreed (designed 2026-12-20 as MAP19's prologue and put to him: "You are the far
    side: the design, as put to Vadim", at the end; built 2026-12-20 on his "let's build as you picked and I'll
-   see": "You are the far side: MAP19's prologue, as built", at the end; his play owed). No place among 1 to 13 yet. The room on its side: the lab's plan agreed 2026-12-20
+   see": "You are the far side: MAP19's prologue, as built", at the end; played 2026-12-21, found weak, taken out of MAP19
+   and the idea dropped the same day: nothing owed). No place among 1 to 13 yet. The room on its side: the lab's plan agreed 2026-12-20
    ("Plan is ok, go"), step 1 built the same day ("The side lab, step 1: the box", at the end), and by now MAP22's and MAP26's (Surprises, B, above). The title's scene: built 2026-12-19 ("The
    title's scene, as built", at the end of this file).
    The photograph: designed 2026-12-19 and put to him ("The photograph at the lodge: the design", at the end);
@@ -2318,9 +2333,15 @@ One item at a time, each a task of its own, struck above when it is merged.
    own section says room 5 and the window are not owed); 7's Stray door's rule, bridge and night room look built
    with MAP29, MAP28 and MAP30 (the Stray rule after MAP29's fourth version: not checked). Still open of 4: MAP21's
    three, MAP22's three, MAP33's Pair behind bars. Open and in no item: the GLES doors (top of Owed), the fought
-   walk by script (17 on, and MAP30's), PINK's store, the four carried over (7), MAP27's BLUE on its rack (decided
-   2026-12-18, "don't build now"), and the small mends under MAP12, 25, 28, 33 and 34. After the photograph, by 14:
+   walk by script (17 on, and MAP30's), PINK's store, the four carried over (7), ~~MAP27's BLUE on its rack (decided
+   2026-12-18, "don't build now")~~ (built 2026-12-22: 16, below), and the small mends under MAP12, 25, 28, 33 and 34. After the photograph, by 14:
    the design of "the other one in the town", then the lab of the room on its side.
+16. **Read again 2026-12-23** (Claude on Fable, a notes task, `owed-stale-lines`; not Vadim's word). Out of date in
+   15: MAP27's BLUE on its rack is built (2026-12-22, with `map27-gate`); 14's five are four built and one dropped
+   (the Surprises header, above). Struck the same day: MAP19's "the far side as a puzzle in another map" (dropped),
+   MAP34's "where the way out leads" (`next = "MAP26"`), and MAP23's items that waited for his play ("map23 played,
+   all looks good"). Not read again for this: the other maps' lists. Next, his to say: MAP29's way home, MAP30's
+   bus frames, the staff pictures, the GLES doors.
 
 ## Pitch
 
