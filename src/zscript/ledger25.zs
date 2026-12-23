@@ -1043,6 +1043,67 @@ extend class OpenDoorTest
 		return n;
 	}
 
+	// === MODE=23: the test frame of the 14th in the hall THEN, empty; its wreck AFTER; the night keys' box shut
+	// (tools/stand21.py, post21.key_box; tools/smoke_MAP25_23.cfg shoots every 35 tics) ==============================
+	// a point of the hall (MAP21's numbers), THEN (at OFF) or AFTER (at AX)
+	void StandPose(Actor mo, double x, double y, double at, double ang, double pitch = 0) { Pose(mo, 640 + x + at, 1408 + y, ang, pitch); }
+	void StandView(Actor mo, double x, double y, double at, double ang, double pitch, string what)
+	{
+		StandPose(mo, x, y, at, ang, pitch);
+		mo.player.camera = mo;
+		Info(String.Format("view (%d,%d) %d at t=%d: %s", int(x), int(y), int(ang), level.maptime, what));
+	}
+	void StandUse(Actor mo, double x, double y) { StandPose(mo, x, y, OFF, 90); h.said = ""; PressUse(mo); }
+	Vector2 LeafEnd(AjarDoor d, int sign) { return d.pos.xy + Actor.AngleToVector(d.angle - 90) * 32 * sign; }
+	// d hung in the machine (its copy at `at`): between the wings, whose faces are x 464 and 560, by 2 at least (leaf.zs;
+	// MAP21's MODE=9 had this check until 2026-12-23, its door no longer hangs in the machine)
+	void LeafOffTheWings(string what, AjarDoor d, double at)
+	{
+		Vector2 p = LeafEnd(d, -1), q = LeafEnd(d, 1);
+		double a = p.x - 640 - at, b = q.x - 640 - at;
+		Check(what, d.frame && min(a, b) >= 466 - 0.001 && max(a, b) <= 558 + 0.001, String.Format("the leaf from x %.1f to %.1f, frame %d", a, b, d.frame ? d.frame.args[0] : 0));
+	}
+	void StandTest(Actor mo)
+	{
+		AjarFrame f = F(172);
+		if (At())
+		{
+			mo.bInvisible = true;
+			Check("tfStandsEmptyThen", f && !f.door && InThen(f) && (f.pos.xy - (640 + 256 + OFF, 1408 + 352)).Length() < 40, f ? Where(f) : "no frame 172");
+			Check("tfNoneNow", f && !h.TwinFrame(f) && FloorAt((640 + 216, 1408 + 360)) == MH_FLOOR && FloorAt((640 + 216 + OFF, 1408 + 360)) == MH_FLOOR + 144,
+				String.Format("the post's place: %.0f NOW, %.0f THEN", FloorAt((640 + 216, 1408 + 360)), FloorAt((640 + 216 + OFF, 1408 + 360))));
+			StandUse(mo, 256, 312);
+		}
+		if (At()) { Check("tfEmptyHands", !h.carried && !f.door && h.said == "An empty frame. It wants a door.", h.said); red.Used(mo); }
+		if (At()) StandUse(mo, 256, 312);
+		if (At()) { Check("tfRefusesRed", h.carried == red && !f.door && h.said == "This frame takes only the clocked door.", h.said); StandPose(mo, 700, 60, OFF, 270); h.DropDoor(red, mo); h.carried = null; clocked.Used(mo); }     // (RED put down clear of the frame)
+		if (At()) StandUse(mo, 256, 312);
+		if (At()) { Check("tfRefusesTheClockedDoor", h.carried == clocked && !f.door && h.said == "This frame has no other time.\nThe clocked door will not hang in it.", h.said); StandUse(mo, 440, 736); }
+		if (At()) Check("nightKeysBoxSilent", h.said == "" && h.carried == clocked, h.said);
+		if (At()) StandView(mo, 24, 384, OFF, 0, 0, "the 15th THEN from the west doorway: the empty test frame, the machine beyond");
+		if (End(69)) StandView(mo, 256, 200, OFF, 90, -6, "THEN before the empty test frame: the plate and the tag");
+		if (End(70)) StandView(mo, 512, 64, OFF, 118, 0, "THEN from the hall's south side: the empty test frame and the machine");
+		if (End(70)) StandView(mo, 340, 560, OFF, 245, 0, "THEN the test frame from behind");
+		if (End(70)) StandView(mo, 480, 610, OFF, 90, 0, "THEN the brass shutter and the night keys' box, its lid shut");
+		if (End(70)) StandView(mo, 440, 690, OFF, 90, 5, "THEN the night keys' box, near: the lid, the hasp");
+		// the clocked door in the machine, by script: its leaves off the wings; AFTER the wreck
+		if (End(70)) { let lg = AjarLedger.Get(); lg.TurnKeys(null); lg.RaiseShutter(512); h.UseFrame(F(170), mo); }
+		if (End(35))
+		{
+			Check("tfClockedInTheMachine", clocked.frame == F(170) && shadow.frame == F(210) && !h.carried, h.said);
+			LeafOffTheWings("clockedLeafKeepsOffTheWings", clocked, OFF);
+			LeafOffTheWings("shadowLeafKeepsOffTheWings", shadow, AX);
+			StandView(mo, 24, 384, AX, 0, 4, "AFTER from the west doorway: the wreck of the test frame");
+		}
+		if (End(70)) StandView(mo, 256, 236, AX, 90, 14, "AFTER the wreck from the south: the plate on the fallen lintel");
+		if (End(70)) StandView(mo, 350, 500, AX, 230, 14, "AFTER the wreck from the north-east");
+		if (End(70)) StandView(mo, 430, 200, AX, 136, 6, "AFTER the wreck from the machine's mouth's side");
+		if (End(70)) StandView(mo, 256, 300, AX, 90, 40, "AFTER the wreck, near, down on it");
+		if (End(70)) { StandPose(mo, 262, 290, AX, 90); WalkTo(640 + 262 + AX, 1408 + 480); }
+		if (End(70)) { Check("tfWalkedOverTheWreck", mo.pos.y > 1408 + 440, Where(mo)); walking = false; Keys(); }
+		if (At()) Done();
+	}
+
 	// === MODE=5: the tour's views of the machine hall, after the others (view numbers go on from theirs) ========
 	// (x, y, angle, pitch, state: 0 THEN, 1 NOW untaken); at MKEYS the desk's keys are turned (the shutter goes up),
 	// from MHANG on the clocked door hangs in 170 (its other leaf AFTER in 210) and the machine runs. (Until 2026-12-03

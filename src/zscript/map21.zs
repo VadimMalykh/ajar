@@ -925,7 +925,7 @@ class LongRunTest : EventHandler
 		if (S()) { Check("key1AmbushOneCyberdemonAtTheStreetDoors", CyberAmbush(), CyberAmbushInfo()); Next(); }
 		if (S()) Go(mo, KEY1_X, OFF + 600);                                         // up to the wall, under the board
 		if (S()) { Check("key1", h.Has(mo, 1), Where(mo)); watchCyber = true; keyTic = tic; Next(); }
-		if (S()) Wait(250);
+		if (S()) Wait(350);                                                         // (the cyberdemon is in 227 to 251 tics after the key)
 		if (S()) { Check("key1Ambush", Ambushers(1) == 0, String.Format("%d still to come", Ambushers(1))); Next(); }
 		if (S()) { Check("key1CyberdemonCameInAtTheStreetDoors", CyberIn(), CyberInInfo()); Next(); }
 		if (S()) Go(mo, LX + 330, OFF + 470);

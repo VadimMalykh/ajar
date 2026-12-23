@@ -184,10 +184,14 @@ def key_box_feature(at=MAP21):
     return KEY_BOX, dict(floor=at.z + KEY_BOX_H, side="AJ21KS", ftex="AJ21KT")
 
 
-def key_box(c, tid, at=MAP21):
+def key_box(c, tid=0, at=MAP21, lid=False):
     """... its front: the plate DUTY ROOM / NIGHT KEYS 1 AND 2 over its two locks (tools/gfx_testframe21.py: AJ21KB0
     the locks empty, AJ21KB1 both keys turned; map21.zs AjarNightKeys shows it). USE works the thing `tid`; the line
-    has the same number."""
+    has the same number. `lid` (MAP25, the 15th): the same cabinet under its shut steel lid (AJ21KB2), a face only, no
+    USE and nothing said, as the brass shutter beside it."""
     x1, y1, x2, _ = KEY_BOX
+    if lid:
+        c.line(at.p((x1, y1)), at.p((x2, y1)), lower="AJ21KB2", exact="lower")
+        return
     c.line(at.p((x1, y1)), at.p((x2, y1)), lower="AJ21KB0", exact="lower", id=tid, special=130, args=(tid,),
            playeruse=True, playeruseback=True, repeatspecial=True)

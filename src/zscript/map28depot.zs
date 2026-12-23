@@ -114,7 +114,8 @@ class Map28Depot : EventHandler
 	// The door left for the morning (2026-12-20; PLAN.md, "The story's experiment: the run card at the machine and the
 	// door left for the morning"): the clocked door left on the yard's stand stays there for good once he is through the
 	// wicket into the lane (one way, empty hands). The first time he stands in the lane with it on the stand, said
-	// once: it is found there on the 14th, and the Institute puts it into the machine on the 15th. The pair of MAP24's
+	// once: it is found there on the 14th. By that evening it hangs in the clock department's test frame in the machine
+	// hall (MAP21), and he hangs it in the machine himself, on the 15th (MAP25). The pair of MAP24's
 	// "A door was found here.\nYou left it hanging." (map24.zs).
 	const LEFT_FOR_MORNING = "In the morning a door is found here.\nYou left it.";
 	const YARD_STAND = 2959;                 // the yard's stand (NightStand's tid; tools/map_return_depot.py STAND_TID)

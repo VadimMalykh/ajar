@@ -69,6 +69,7 @@ import ajarwater as W
 import budget
 import map_institute1 as I1
 import post21                       # the security post and the corridor's first stretch: MAP25 lays them too
+import stand21                      # the test frame's stand: MAP25 and MAP28 lay it too
 import puzzle21
 import heap21                       # the heap of crates in the goods bay
 from ajarmap import RED, BLUE, GREEN, far_id
@@ -265,25 +266,8 @@ CONSOLES = [(64, 128, 128, 256), (896, 128, 960, 256)]                          
 # it the machine's body, no frame. NOW the frame stands empty and takes no door (CLOCK_SHUT).
 MACHINE_SHUTTER, MACHINE_SHUTTER_TEX = (480, 312, 544, 320), "AJMHSH2"
 # The test frame 102 / 122 (Vadim, 2026-12-23; PLAN.md, "MAP21: the forty-year door in a test frame, a rough version"):
-# free-standing on the hall's west floor, its mouth to the south as the machine's, the clocked door's alone at both
-# times; the Institute took the door off the town bus on the 14th and hung it here. A body of timber: two posts and a
-# lintel on feet, boarded in behind (the space behind the portal line that lets things through it), propped to the
-# ceiling over the mouth (the mouth's sector ends at the frame's head, so what is over it is a face up to the ceiling).
-TF, TF_STUB = (224, 352, 288), 32                                               # the mouth: x1, y, x2; the stub's depth
-_x1, _y, _x2 = TF
-_yb = _y + ajarmap.DEPTH + TF_STUB                                              # the end of the stub, 400
-def stand(now):
-    """The test frame's body in the hall (features for fit()), at one time."""
-    s = "N" if now else ""
-    post = dict(floor=144, side="AJ21TP" + s, ftex="AJ21TW" + s)
-    board = dict(floor=104, side="AJ21TS" + s, ftex="AJ21TW" + s)
-    foot = dict(floor=6, side="AJ21TW" + s, ftex="AJ21TW" + s)
-    return ([((x, y, x + 16, y + 24), foot) for x in (_x1 - 16, _x2) for y in (_y - 24, _yb + 8)]
-            + [((_x1 - 12, _y + 16, _x1, _yb), board), ((_x2, _y + 16, _x2 + 12, _yb), board)]
-            + [((x, _y, x + 16, _y + 16), post) for x in (_x1 - 16, _x2)]
-            + [((_x1 - 16, _yb, _x2 + 16, _yb + 8), post), ((_x1, _y, _x2, _yb), None)])
-
-
+# free-standing on the hall's west floor, the clocked door's alone at both times; the Institute took the door off the
+# town bus on the 14th and hung it here. Its body: tools/stand21.py, which MAP25 and MAP28 lay as well.
 DUCTS = [(0, 416, 384, 448), (640, 416, 1024, 448), (416, 208, 448, 256), (576, 208, 608, 256)]
 for c in t.copies:
     if c.then:
@@ -292,7 +276,7 @@ for c in t.copies:
     else:
         furn = [(r, dict(ftex="AJIFE2")) for r in BANKS + CONSOLES]
     furn += [(r, dict(ftex="AJUDU3" if c.now else "AJUDU2")) for r in DUCTS]
-    furn += stand(c.now)
+    furn += stand21.stand(c.now)
     if c.then:
         furn += [((480, 320, 544, 384), pillar("MC")), (MACHINE_SHUTTER, dict(floor=96, side=MACHINE_SHUTTER_TEX)),
                  post21.key_box_feature()]
@@ -317,15 +301,9 @@ apparatus(548, 158, SMALL_T)                                                    
 # the machine's frame, NOW alone and with no twin: it takes no door in this level (then.zs, ClockedRefuses)
 t.now.frame((480, 320), (544, 320), (0, 1), 101, twin=False, only=ajarthen.CLOCK_SHUT, trim=ajarthen.CLOCK_TRIM)
 # the test frame: the portal pair, and the faces over its mouth up to the ceiling (THEN the plate and the paper tag)
-t.clock_frame((_x1, _y), (_x2, _y), (0, 1), 102, stub=TF_STUB)
+t.clock_frame(*stand21.MOUTH, 102, stub=stand21.TF_STUB)
 for c in t.copies:
-    s = "N" if c.now else ""
-    c.line((_x1, _y), (_x2, _y), upper="AJ21TF" + s, exact=True, **OVER)
-    c.line((_x1, _yb), (_x2, _yb), upper="AJ21TC" + s, exact=True, **OVER)
-    for x in (_x1, _x2):
-        for y1, y2 in ((_y, _y + 16), (_y + 16, _yb)):
-            c.line((x, y1), (x, y2), upper="AJ21TC" + s, **OVER)
-    c.line((_x1 - 16, _yb + 8), (_x2 + 16, _yb + 8), lower="AJ21TB" + s, exact="lower")     # its back: TEST FRAME
+    stand21.faces(c, old=c.now)
 post21.key_box(t.then, KEYS)
 t.then.thing(440, 736, KEYS_T, id=KEYS)
 # the machine's faces (PLAN.md, "MAP21: the machine's faces"): each one picture at the face's width, laid from the
@@ -349,7 +327,7 @@ for c in t.copies:
     c.line((480, 320), (544, 320), upper=GL.mach_name("O", c.now))             # over 101's mouth, to the ceiling
     for x in (480, 544):    # 101's sides: the recess runs into the machine's pillars, whose face they showed; the
         c.line((x, 320), (x, 336), lower=ajarthen.CLOCK_TRIM[0], dontpegbottom=True)    # trim, as in a wall
-t.clocked((_x1 + _x2) // 2, _y - 20, 90, frame=102)                             # found hung in the test frame
+t.clocked(256, 332, 90, frame=102)                             # found hung in the test frame
 t.line((480, 176), (544, 176), special=130, args=(DESK,), playeruse=True, playeruseback=True, repeatspecial=True,   # its panel faces the machine
        now=dict(lower="AJTHK3"), then=dict(lower="AJTHK2"))
 t.now.thing(512, 192, DESK_T, id=DESK)                                         # one desk thing: it tells the times apart

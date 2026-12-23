@@ -41,8 +41,9 @@ import ajarmap
 import budget
 import gfx_longrun as GL
 import post21
+import stand21
 import puzzle25 as P
-from ajarthen import Part, NOW, THEN, AFTER, CLOCK_TRIM, leak, DOOMS, ADOPTED, AR, THEN_ID
+from ajarthen import Part, NOW, THEN, AFTER, CLOCK_ONLY, CLOCK_TRIM, leak, DOOMS, ADOPTED, AR, THEN_ID
 
 O = (640, 1408)                 # the hall's south-west corner NOW (THEN: + map_opendoor.OFF); MAP21's (0, 0)
 SIZE = (1024, 768)
@@ -173,15 +174,24 @@ def build(lv):
             furn += [(r, dict(floor=FLOOR + 48, ftex=GL.name("CK", 1), side=GL.name("CN", 1))) for r in CONSOLES]
             base = dict(wall=EX, ftex=FE, ctex=KE, id=LIGHT_TAG, light=176)
             furn.append((SHUTTER, dict(ceil=FLOOR, wall=SHUTTER_TEX, ctex="AJTRIMF", id=SHUTTER_TAG)))
+            over = stand21.stand(z=FLOOR) + [post21.key_box_feature(AT)]      # MAP21's test frame, the night keys' box
         elif c.now:                             # NOW: the machine whole, no frame (its recess the machine's body)
-            furn = [(POCKET, {})]
+            furn, over = [(POCKET, {})], [(stand21.FOOT, {})]                 # (AFTER's wreck of the test frame: its grid)
             base = dict(DOOM_HALL, light=NOW_LIGHT, raw=leak(P.SRC))
             machine = [(r, ch if ch is not None else pillar("MC")) for r, ch in MACHINE]
         else:                                   # AFTER: NOW's dead hall, frame 170's far end in the machine's face
-            furn = [(POCKET, {})]
+            furn, over = [(POCKET, {})], [stand21.hole()]                     # (its wreck: laid below)
             base = dict(DOOM_HALL, light=AFTER_LIGHT)
-        furn += [(r, dict(ftex="AJUDU2" if c.then else "AJUDU3")) for r in DUCTS]
+        furn += [(r, dict(ftex="AJUDU2" if c.then else "AJUDU3")) for r in DUCTS] + over
         fit(c, (0, 0) + SIZE, machine + [DAIS, DESK_BOX] + furn, floor=FLOOR, ceil=FLOOR + H, **base)
+    # MAP21's test frame (tools/stand21.py; PLAN.md, "The test frame in MAP25 and MAP28"): on the 15th it stands as on the
+    # 14th, empty; the clocked door's alone and with no twin, so that it takes no door at all (then.zs ClockedRefuses).
+    # Not one of the leak's frames (puzzle25.FRAMES), as 170 is not. AFTER its wreck, MAP28's; NOW nothing
+    a, b, out = stand21.MOUTH
+    then.frame(L(a), L(b), out, stand21.EMPTY, FLOOR, twin=False, only=CLOCK_ONLY, trim=CLOCK_TRIM,
+               stub=stand21.TF_STUB)
+    stand21.faces(then, AT)
+    stand21.wreck(t.after, AT, [(r, dict(ftex="AJUDU3")) for r in DUCTS], floor=FLOOR, ceil=FLOOR + H, **DOOM_HALL, light=AFTER_LIGHT)
     # the frame: THEN the clocked door's alone (its trim says so), its far end AFTER (ajarthen.Times.machine_frame:
     # then.zs MachineFrame); not one of the leak's frames, none NOW
     t.machine_frame(L((480, 320)), L((544, 320)), (0, 1), FRAME, FLOOR)
@@ -336,6 +346,7 @@ def surroundings(lv):
         then.cut(a, b)
         then.line(a, b, mid=FACES[sh], exact=True)
     post21.north_shutter(then, AT)
+    post21.key_box(then, at=AT, lid=True)                              # the night keys' box, its lid shut: a face too
     # NOW: the ruined post (MAP21's plan in Doom's look): the desk's wreck, stubs of the pass office's counter, no glass;
     # in the east wall, where the goods edge and the turnstile were, Doom's stone
     side, top = WRECK["desk"]

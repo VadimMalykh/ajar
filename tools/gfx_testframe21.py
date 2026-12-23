@@ -1,6 +1,5 @@
 """MAP21's test frame and the night keys' box (Vadim, 2026-12-23; PLAN.md, "MAP21: the forty-year door in a test
-frame, a rough version"; tools/map_longrun.py stand(), tools/post21.py key_box()). A rough version: the last look is
-the second stage's.
+frame, a rough version" and "The test frame in MAP25 and MAP28"; tools/stand21.py, tools/post21.py key_box()).
 
 The test frame, THEN new pine, NOW (the name + N) the same forty years on, grey and dusty, the paper tag gone:
   AJ21TW   64x64    plain timber (a wall and a flat): the feet, every top
@@ -14,7 +13,15 @@ The test frame, THEN new pine, NOW (the name + N) the same forty years on, grey 
 The night keys' box THEN:
   AJ21KB0, AJ21KB1  64x64 (four times the size): the plate DUTY ROOM / NIGHT KEYS 1 AND 2 over two locks; the locks
                     empty, both keys turned
+  AJ21KB2  64x64    MAP25, the 15th: the same cabinet and plate, a steel lid shut over the locks, hinged under the plate,
+                    its hasp padlocked
   AJ21KS   64x64    its sides; AJ21KT its top (a flat)
+The wreck of the stand, eighty years on in the roofless hall (MAP25 and MAP28 AFTER; stand21.WRECK), grey rotten timber:
+  AJ21TGR  64x64    a flat (twice the size): the grain, running east (turned along each timber), every top
+  AJ21TLR  64x32    a lying timber's side (twice the size), its top edge rounded with rot
+  AJ21TPR  16x112   the post left standing and the other's stump (four times the size), splintered at the break
+  AJ21TWR  64x64    what is left of the side's boards (twice the size), laid from their top
+  AJ21TFR  88.4x17  the fallen lintel's face (four times the size) with the plate, TEST FRAME barely to be read
 """
 import random
 
@@ -203,15 +210,202 @@ def box_side():
     return im
 
 
+def box_lid():
+    """The box under its shut lid: box_front's cabinet, plate and screws, no lock to be seen."""
+    k = 4
+    im = Img(64 * k, 64 * k, GB)
+    bevel(im, 0, 0, im.w, im.h, GB, 4, True)
+    im.noise(3, 61)
+    im.rect(13, 15, 249, 87, shade(GB, 0.5))                                  # the plate, as box_front's
+    im.rect(10, 12, 246, 84, PLATE)
+    im.frame(10, 12, 246, 84, (30, 44, 92), 3)
+    words(im, "DUTY ROOM", 128, 24, (24, 36, 84), 4)
+    words(im, "NIGHT KEYS 1 AND 2", 128, 62, INK, 2)
+    lid = shade(GB, 1.12)
+    x1, y1, x2, y2 = 16, 100, 240, 236                                        # the lid, standing out from the front
+    im.rect(x1 + 5, y1 + 6, x2 + 6, y2 + 7, shade(GB, 0.42))                  # its shadow
+    im.rect(x1, y1, x2, y2, lid)
+    for i in range(5):                                                        # its edges turned: light above, dark below
+        im.rect(x1 + i, y1 + i, x2 - i, y1 + i + 1, shade(lid, 1.28 - 0.05 * i))
+        im.rect(x1 + i, y1 + i, x1 + i + 1, y2 - i, shade(lid, 1.18 - 0.03 * i))
+        im.rect(x1 + i, y2 - i - 1, x2 - i, y2 - i, shade(lid, 0.6 + 0.06 * i))
+        im.rect(x2 - i - 1, y1 + i, x2 - i, y2 - i, shade(lid, 0.7 + 0.05 * i))
+    im.rect(36, 124, 220, 126, shade(lid, 0.66))                              # a pressed panel
+    im.rect(36, 124, 38, 196, shade(lid, 0.72))
+    im.rect(36, 194, 220, 196, shade(lid, 1.22))
+    im.rect(218, 124, 220, 196, shade(lid, 1.16))
+    for cx in (62, 194):                                                      # two hinges: the leaf, the knuckles
+        im.rect(cx - 22, 94, cx + 22, 116, shade(ALU, 0.62))
+        im.rect(cx - 23, 92, cx + 21, 114, shade(ALU, 0.88))
+        for i in range(3):
+            a = cx - 22 + 15 * i
+            for y in range(90, 102):
+                im.rect(a, y, a + 13, y + 1, shade(ALU, 1.12 - 0.06 * abs(y - 94)))
+            im.rect(a + 13, 90, a + 15, 102, shade(ALU, 0.42))
+        screw(im, cx - 14, 108, ALU)
+        screw(im, cx + 12, 108, ALU)
+    steel, brass = shade(ALU, 0.94), (206, 166, 78)
+    im.rect(115, 172, 145, 226, shade(lid, 0.5))                              # the hasp: a strap over the lid's edge
+    im.rect(112, 168, 142, 222, steel)
+    im.rect(112, 168, 142, 170, shade(steel, 1.2))
+    im.rect(140, 168, 142, 222, shade(steel, 0.66))
+    for y in (176, 188):
+        screw(im, 127, y, ALU)
+    for y in range(196, 222):                                                 # the padlock's shackle through its staple
+        for x in range(112, 143):
+            d = ((x - 127) ** 2 + (max(0, 208 - y)) ** 2) ** 0.5
+            if 8 <= d <= 12:
+                im.set(x, y, shade(ALU, 1.2 if x < 127 else 0.74))
+    im.rect(111, 219, 147, 249, shade(GB, 0.4))                               # its brass body
+    im.rect(108, 216, 144, 246, brass)
+    im.rect(108, 216, 144, 219, shade(brass, 1.22))
+    im.rect(108, 216, 111, 246, shade(brass, 1.12))
+    im.rect(108, 243, 144, 246, shade(brass, 0.58))
+    im.rect(141, 216, 144, 246, shade(brass, 0.66))
+    im.disc(126, 229, 4, (36, 28, 18))
+    im.rect(125, 230, 128, 239, (36, 28, 18))
+    for x in (14, 244):
+        for y in (92, 246):
+            screw(im, x, y, GB)
+    return im
+
+
+# --- the wreck: eighty years in the open ------------------------------------------------------------------------------
+def rot(im, seed, along=True):
+    """Eighty years of rain: the grain opened in long dark checks, pale ridges, black damp, a little moss. `along`: the
+    grain runs across the picture (a lying timber), else upright. The picture repeats, so the marks wrap round it."""
+    rnd = random.Random(seed)
+    w, h = (im.w, im.h) if along else (im.h, im.w)
+    def dab(u, v, k=None, c=None):
+        x, y = (u % w, v % h) if along else (v % h, u % w)
+        p = im.px[y * im.w + x]
+        im.set(x, y, shade(p[:3], k) if c is None else tuple(int(p[i] * 0.55 + c[i] * 0.45) for i in range(3)))
+    for v in range(h):                                                        # the grain: every line its own tone
+        k = 0.82 + 0.3 * rnd.random()
+        for u in range(w):
+            dab(u, v, k)
+    for _ in range(w * h // 420):                                             # checks, a light lip under each
+        u, v, n = rnd.randrange(w), rnd.randrange(h), rnd.randrange(12, 60)
+        for i in range(n):
+            if i and rnd.random() < 0.06:
+                v += rnd.choice((-1, 1))
+            dab(u + i, v, 0.42)
+            dab(u + i, v + 1, 1.16)
+    for _ in range(max(1, w * h // 5000)):                                    # damp, black; moss
+        u, v, r = rnd.randrange(w), rnd.randrange(h), rnd.randrange(4, 11)
+        c = rnd.choice(((44, 42, 38), (44, 42, 38), (84, 98, 52)))
+        for _ in range(r * r * 2):
+            a, b = rnd.gauss(0, r), rnd.gauss(0, r * 0.45)
+            dab(int(u + a), int(v + b), c=c)
+    im.noise(4, seed + 1)
+    return im
+
+
+ROTTEN = (128, 123, 110)
+
+
+def grain():
+    return rot(Img(128, 128, shade(ROTTEN, 0.94)), 81)
+
+
+def lying():
+    im = rot(Img(128, 64, shade(ROTTEN, 0.84)), 83)
+    rnd = random.Random(84)
+    for x in range(im.w):
+        for y in range(0, 2 + int(2 * rnd.random())):                         # the upper arris worn pale
+            im.set(x, y, shade(ROTTEN, 1.18 - 0.08 * y))
+    return im
+
+
+def standing():
+    """The post, 16 by 112 at four times the size: one timber, splintered where it broke (each splinter of the map's
+    is laid from its own top), its bolts bleeding rust."""
+    im = rot(Img(64, 448, shade(ROTTEN, 0.92)), 85, along=False)
+    rnd = random.Random(86)
+    im.rect(0, 0, 3, im.h, shade(ROTTEN, 1.1))
+    im.rect(61, 0, 64, im.h, shade(ROTTEN, 0.5))
+    for x in range(64):                                                       # the break: fresh-torn wood gone brown, spikes
+        n = 5 + int(16 * abs(((x * 5) % 17) / 17 - 0.5) + 6 * rnd.random())
+        for y in range(n):
+            im.set(x, y, shade((104, 84, 60), 1.2 - 0.7 * y / n if (x // 2) % 3 else 0.55))
+    for y in (120, 300):
+        for i in range(46):                                                   # rust run down from the bolt
+            for x in range(-3, 4):
+                if rnd.random() < 0.8 - i / 60:
+                    im.set(32 + x, y + i, shade((112, 70, 42), 0.8 + 0.3 * rnd.random()))
+        im.disc(33, y + 1, 6, (40, 32, 26))
+        im.disc(32, y, 6, (116, 74, 46))
+        im.disc(30, y - 2, 2, (150, 104, 70))
+    return im
+
+
+def side_boards():
+    """What is left of the boards at its side: upright, rotted through at their upper ends, gaps between them."""
+    im = rot(Img(128, 128, shade(ROTTEN, 0.86)), 87, along=False)
+    rnd = random.Random(88)
+    for x in range(0, 128, 16):
+        im.rect(x, 0, x + 2, 128, (34, 31, 28))
+        im.rect(x + 2, 0, x + 3, 128, shade(ROTTEN, 1.08))
+    for x in range(128):
+        for y in range(2 + int(9 * rnd.random() ** 2)):
+            im.set(x, y, shade((78, 66, 50), 0.7 + 0.5 * rnd.random()))
+    for x in range(9, 128, 16):
+        im.disc(x, 34, 2, (104, 64, 40))
+    return im
+
+
+def fallen_front():
+    """The lintel's face as it lies, 88.4 by 17 at four times the size: the enamel plate hangs from one screw, chipped to
+    the rusted steel; of TEST FRAME what the rust has left."""
+    w, h = 354, 68
+    im = rot(Img(w, h, shade(ROTTEN, 0.9)), 89)
+    rnd = random.Random(90)
+    for x in range(w):
+        for y in range(2 + int(3 * rnd.random())):
+            im.set(x, y, shade(ROTTEN, 1.18 - 0.06 * y))
+        for y in range(h - 8, h):                                             # the foot of it in the wet
+            im.set(x, y, shade(im.px[y * w + x][:3], 0.62))
+    pw, ph = 246, 40                                                          # the plate, as front()'s, then turned a little
+    pl = Img(pw, ph, (170, 164, 144))
+    pl.frame(0, 0, pw, ph, (78, 64, 58), 2)
+    words(pl, "TEST FRAME", pw // 2, 10, (126, 117, 105), 4)
+    for _ in range(44):                                                       # the enamel gone in chips, from the edges in
+        x, r = rnd.randrange(pw), rnd.randrange(2, 7)
+        y = rnd.choice((0, ph - 1, 0, ph - 1, rnd.randrange(ph)))
+        for yy in range(y - r, y + r + 1):
+            for xx in range(x - r - 2, x + r + 3):
+                if 0 <= xx < pw and 0 <= yy < ph and ((xx - x) / (r + 2)) ** 2 + ((yy - y) / r) ** 2 < 0.7 + 0.5 * rnd.random():
+                    pl.set(xx, yy, shade((104, 62, 38), 0.75 + 0.45 * rnd.random()))
+    for _ in range(14):                                                       # rust run down over it
+        x, n = rnd.randrange(pw), rnd.randrange(8, ph)
+        for y in range(n):
+            p = pl.px[y * pw + x]
+            pl.set(x, y, tuple(int(p[i] * 0.6 + (118, 74, 46)[i] * 0.4) for i in range(3)))
+    slope, x0, y0 = 0.045, 40, 8
+    for pas in (0, 1):                                                        # its shadow, then itself
+        for y in range(ph):
+            for x in range(pw):
+                X, Y = x0 + x + (3 if pas == 0 else 0), y0 + y + int(x * slope) + (3 if pas == 0 else 0)
+                if 0 <= Y < h:
+                    im.set(X, Y, (36, 32, 28) if pas == 0 else pl.px[y * pw + x][:3])
+    im.disc(x0 + 8, y0 + 8, 3, (96, 60, 38))                                  # the screw that holds, the hole of the other
+    im.disc(x0 + pw - 9, y0 + 8 + int(pw * slope), 3, (30, 26, 22))
+    for x in (12, 338):
+        im.disc(x + 1, 31, 5, (38, 32, 26))
+        im.disc(x, 30, 5, (110, 70, 44))
+        im.disc(x - 1, 28, 2, (146, 102, 68))
+    return im
+
+
 def make(out):
     """Called late, once textures.txt is made (gfx.py): the pictures drawn larger are put together there."""
     entries = []
 
-    def big(name, im, k):
+    def big(name, im, k, kind="WallTexture"):
         key = f"patches/{name}H.png"
         assert key not in out, key
         out[key] = im.png()
-        entries.append(f'WallTexture "{name}", {im.w}, {im.h}\n{{\n\tXScale {k}.0\n\tYScale {k}.0\n\tWorldPanning\n'
+        entries.append(f'{kind} "{name}", {im.w}, {im.h}\n{{\n\tXScale {k}.0\n\tYScale {k}.0\n\tWorldPanning\n'
                        f'\tPatch "{name}H", 0, 0\n}}\n')
 
     for old, s in ((False, ""), (True, "N")):
@@ -225,6 +419,12 @@ def make(out):
         big("AJ21TP" + s, post(old), 2)
     big("AJ21KB0", box_front(False), 4)
     big("AJ21KB1", box_front(True), 4)
+    big("AJ21KB2", box_lid(), 4)
+    big("AJ21TGR", grain(), 2, "Flat")
+    big("AJ21TLR", lying(), 2)
+    big("AJ21TPR", standing(), 4)
+    big("AJ21TWR", side_boards(), 2)
+    big("AJ21TFR", fallen_front(), 4)
     out["textures/AJ21KS.png"] = out["flats/AJ21KT.png"] = box_side().png()
     was = out.get("textures.txt", b"")
     was = was if isinstance(was, bytes) else was.encode()

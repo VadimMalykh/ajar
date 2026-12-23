@@ -53,6 +53,10 @@
 //     east alcove's door, the closet's lift ridden up, its door, the closet,
 //     its switch (the terrace's alcove opens), down off the lift, the terrace and back, up to the green corridor
 //  22 its views (smoke_MAP25_22.cfg shoots every 70 tics)
+//  23 the machine hall's test frame (tools/stand21.py; StandTest, ledger25.zs): THEN empty: what it says to empty hands,
+//     to RED and to the clocked door, none of them hung; none NOW; the night keys' box under its lid, silent; the
+//     clocked door's leaf in the machine clear of its wings (leaf.zs); its views, and its wreck's AFTER, walked over
+//     (smoke_MAP25_23.cfg shoots every 35 tics)
 // The machine hall (ledger25.zs, tools/map_opendoor_machine.py): its frame 170 THEN, its other leaf AFTER in 210; MODE=1
 // makes the trip (5b, after step 5: AjarTheatreTrip.Trip), fetches the machine's first key from the stores' closet NOW
 // (5c), then the experiment (step E, Experiment: both keys into the desk at one USE), then through the machine AFTER,
@@ -215,6 +219,7 @@ class OpenDoorTest : EventHandler
 		else if (mode == 30) BoardViews(mo);                             // MAP25's AFTER look board (after25look.zs)
 		else if (mode == 21) EntrywayMore(mo);                           // more of Entryway NOW and AFTER (below)
 		else if (mode == 22) EntrywayViews(mo);                          // ... its views (smoke_MAP25_22.cfg shoots)
+		else if (mode == 23) StandTest(mo);                              // the hall's empty test frame THEN, its wreck AFTER (ledger25.zs)
 		if (mode >= 2 && mode <= 4 && tic == cur + 1) Done();
 		Drive(mo);
 	}
