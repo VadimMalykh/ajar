@@ -324,6 +324,7 @@ class Map26 : EventHandler
 //  16 the way without a leaf (the fifth version: PLAN.md, "accepted"): YELLOW and the blue card, the last fight, BLUE from
 //     the stair's top hung in the hub; GREEN carried in through it and hung in 109; BLUE taken down, walked in by
 //     Underhalls' closet (GREEN's far side) and hung in the brass frame (levelExited).
+//  20 the crusher's fight as a demo, by a bot (DEMO=4 ./run.sh): crusherdemo.zs, Map26Demo.
 //  14, 15 the start in Entryway's hall, its lying frame, the niche's armour, the passage: entry26test.zs.
 class Map26Test : EightTest
 {
@@ -348,7 +349,7 @@ class Map26Test : EightTest
 	bool Testing26()
 	{
 		int m = CVar.GetCVar("ajar_autotest").GetInt();
-		return m != 0 && m != 14 && m != 15 && level.mapname ~== "MAP26";       // (14, 15: AjarEntry26Test)
+		return m != 0 && m != 14 && m != 15 && m != 20 && level.mapname ~== "MAP26";       // (14, 15: AjarEntry26Test; 20: Map26Demo, crusherdemo.zs)
 	}
 
 	override void WorldThingDamaged(WorldEvent e)

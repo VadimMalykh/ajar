@@ -793,7 +793,7 @@ map MAP26 "Any Door Will Do"
 	nocrouch
 	map07special
 	music = "D_RUNNIN"
-	EventHandlers = "AjarClassic", "Map26", "Map26Test", "AjarEntry26Test", "AjarSide", "AjarSideLobbyHandler"          // (the tests first: a press they make is seen by the move in the same tic)
+	EventHandlers = "AjarClassic", "Map26", "Map26Test", "Map26Demo", "AjarEntry26Test", "AjarSide", "AjarSideLobbyHandler"          // (the tests first: a press they make is seen by the move in the same tic)
 }
 
 // MAP27 "Vacant Possession", stage 1 (tools/map_vacant.py, src/zscript/map27.zs; its model tools/puzzle27.py; the

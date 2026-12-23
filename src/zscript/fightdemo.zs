@@ -59,8 +59,8 @@ extend class AjarTimeHandler
 	ui void FdOverlay(RenderEvent e)
 	{
 		if (fdCap1 == "" || !(level.mapname ~== "MAP32")) return;
-		int y = fdCap2 != "" ? 352 : 364;
-		Screen.Dim("black", 0.55, 0, int(Screen.GetHeight() * (y - 6) / 400.), Screen.GetWidth(), Screen.GetHeight());
+		int strip = AjarStatusBar.StripHeight(400), y = (fdCap2 != "" ? 352 : 364) - strip;
+		Screen.Dim("black", 0.55, 0, int(Screen.GetHeight() * (y - 6) / 400.), Screen.GetWidth(), int(Screen.GetHeight() * (406 - y - strip) / 400.));
 		Screen.DrawText(SmallFont, Font.CR_GOLD, 320 - SmallFont.StringWidth(fdCap1) / 2, y, fdCap1, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
 		if (fdCap2 != "")
 			Screen.DrawText(SmallFont, Font.CR_WHITE, 320 - SmallFont.StringWidth(fdCap2) / 2, y + 14, fdCap2, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);

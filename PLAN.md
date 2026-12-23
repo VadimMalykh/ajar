@@ -820,6 +820,7 @@ a door reaches them (built 2026-12-10)", at the end).
   one: the south gate's passage is shut by a block until id's switch in the small room east of the start is used,
   and the bank before the gate is reached round by the north over id's steps (about 3600 from the alcove to the
   courtyard's doorway). No test had met it; whether a player finds the switch is to be seen in play.
+- **E: the key gates' leash is told nowhere.** Vadim, 2026-12-22, from play, RED hung in a key gate: "I put it into keyed door and try to get them under press. But nobody goes in my direction, they all go to the other wall." It is the built rule (`Leashed`, enemies.zs: nothing follows through a door hung in a key gate, "The leash" in the fourth version's notes), and nothing in the level says it; the first version's text still says "RED hung in any gate". Open, his to decide: the level tells it, or the leash goes for the horde. The demo (`DEMO=4 ./run.sh`) shows the play with RED in E.
 - **B: the way out's brass frame takes any door, in the other maps** (owed, not built, nothing designed). Vadim,
   2026-12-02, from play: "I noticed that many maps has specific exit frame, for example map26, on exit room has frame
   that only accepts blue door. But we don't need it, let it accept any door, just exit won't happen if it won't be
@@ -944,8 +945,8 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   platform AFTER, a blue lamp by the gatehouse's passage mouth leading to the ledges. **MAP27 still owes** (none of
   it started): Vadim's ear and hand on what no test judges (how loud the roar, the blows and the volley are; how hard
   the knight, the six and the leaf's company are together with what he carries on the eve; he has not played the
-  secret way of this version); a stand-in for the mastermind at skills 1 and 2 (his to ask); the HUD that shows no
-  keys (a task of its own, offered, not started). MAP23's keepers' room is MAP23's item (the session
+  secret way of this version); a stand-in for the mastermind at skills 1 and 2 (his to ask); ~~the HUD that shows no
+  keys (a task of its own, offered, not started)~~ (built 2026-12-22, task `doom-statusbar`: Doom's own bar). MAP23's keepers' room is MAP23's item (the session
   keepers-story). **What follows is the history of how it came to this.** Vadim played the rough loop and it did not read
   ("it doesn't quite read as that gate was the source for doom world frankly"). His own shape, "Doom's part follows
   its door", is agreed and proved in the model (OUTANY, ok=1, the way out 8 door moves). He played its first rough
@@ -71556,6 +71557,81 @@ equal (0 lines, 0 things, at both times); tools/portalcheck.py --shown: main's e
 
 **Rough.** The volley's sounds were chosen by name and not listened to. The tests' player does not fight. In the still house
 the octagon is dim: the card and the benches are hard to make out there.
+
+## MAP26: the crusher's fight as a demo (built 2026-12-22)
+
+Vadim, 2026-12-22, after RED hung in a key gate brought nobody: "Could you save demo so I can see how it's proposed to
+play that?" `DEMO=4 ./run.sh`: a bot plays the fight in the ordinary game window, with captions, as `DEMO=3` does MAP32's
+room 3; about a minute and a half, then the game is the player's. `src/zscript/crusherdemo.zs` (Map26Demo, ajar_autotest
+20 on MAP26); as a test `MAP=MAP26 MODE=20 TIMEOUT=400 tools/smoke.sh` (`tools/smoke_MAP26_20.cfg`).
+
+**What it shows.** The hub, the way there left out. E is opened and its own tenants shot (else they come out behind RED,
+through E from its alcove). RED taken from N. At SE's blue jambs the caption: a key gate is yours alone, nothing follows
+through a door hung there; at E: a plain gate, what chases you follows. RED hung in E; the crusher's box; to the switch
+and back by the passage behind the crusher's stairs (64 wide), out of the horde's sight; a moment under the high press;
+through RED; the hub's west side held, back from the door. The press comes down on the first of them, goes up, the rest
+come and get rockets through RED into the crowd; it comes down again. A running count: into the box, crushed, came through.
+
+**Four runs** (skill 3, GLES, headless; the horde is 73; tics after the switch):
+| Run | Lived | Back through RED | Into the box | Crushed (the first) | Came through RED | Left at the end |
+|---|---|---|---|---|---|---|
+| 1 | yes, health 68 | 87 | 62 | 28 (429) | 17 | 13 at 1901 |
+| 2 | yes, health 8 | 84 | 64 | 38 (435) | 21 | 9 at 1918 |
+| 3 | yes, health 35 | 85 | 58 | 32 (429) | 16 | 12 at 1929 |
+| 4 | yes, health 48 | 84 | 63 | 43 (409) | 14 | 10 at 1925 |
+
+It can die in the second wave of hell knights (health 8 in run 2); it then says so, with the count.
+
+**Honest**: no god mode, no teleport, nobody woken, sent, hurt or killed by script (`honest` in the log); it moves by the
+running keys, takes, hangs and switches by USE, fires the real weapons. Given once, at the start: the place in the hub,
+the red card, shotgun, super shotgun, 50 shells, rocket launcher with the 14 rockets of NE's hall, SW's blue armour,
+health 100. The plasma rifle it picks up in the box. So it plays a player who has been behind NE and SW first.
+
+**What the building of it showed about the fight** (for "A", the tuning):
+- Without the launcher the bot held the first round of the press (20 crushed, 5 and 7 come through) and was killed in the
+  second in both runs tried, about 1360 tics after the switch: the hell knights come through faster than a super shotgun
+  kills them.
+- Back across the open hall, south of the stairs, the six awake at the hall's far end cost it health in some runs and
+  killed it in 2 of 12; behind the stairs (6 runs) it was not hit.
+- A shot into E's alcove at the height of its middle opens the lion's cage (the arch-vile) while clearing E's tenants.
+
+**Checks.** The package in the worktree's `build/` is main's of e0079700 with this branch's ZScript and MAP26's line of
+mapinfo put in (no level, picture or sound changed); MAP26's MODE 1: 92 checks, 0 failed, `levelExited`; DEMO=3 starts and plays as before.
+
+## Doom's own status bar (built 2026-12-22, task `doom-statusbar`)
+
+Vadim took the blue card in MAP27 and did not see that he had it ("game doesn't show me what keys I have"); his word:
+"Let's just do doom's own bar". The game's own numbers were there since the first commit (2026-11-14, when Ajar was still
+planned standalone, without Doom's pictures; armour added later); no reason against Doom's bar is written anywhere.
+`AjarStatusBar` (ajar.zs) derives from GZDoom's `DoomStatusBar`, which draws all of its own: the strip at `screenblocks`
+10 and under the automap, the fullscreen HUD at 11, nothing at 12. With it, at every size:
+- *The game's keys*: top right as before. They are Keys with icons, so Doom's fullscreen HUD would draw them a second
+  time: `DrawFullscreenKeys` leaves them out, and where it shows Doom's keys the game's stand left of those.
+- *The carried door and the time label*: bottom right, `Foot()` over the screen's foot: on the strip's top edge, else over
+  Doom's rows of ammo and inventory (24 with one row; the same at 12). The door is whole now (28 of it was cut off).
+- *The Stray's timer, NAILED, the lever*: top middle as before.
+- *Captions near the foot* (THE END in loop.zs and finale.zs, the reel in time.zs, the demo's in fightdemo.zs) stand
+  higher by `AjarStatusBar.StripHeight` while the strip shows. `AjarDark` and the closing pictures cover the strip.
+
+**Checked.** Shots on GLES at 640x480, 1280x720 and 1920x1080, `screenblocks` 10, 11, 12 (MAP01, 05, 25, 27, the title, the
+automap, the dark, the demo, THE END); keys, door and Stray were given by a scratch script, not won in play. MAP27 MODE 1: 69,
+MODE 2: 75; MAP25 MODE 1: 131, MODE 9: 91, MODE 10: 91; none failed, MAP25's as main's package gives them.
+**Rough.** In Doom's fullscreen HUD the cards are Doom's own size: a few pixels in the top right corner, easy to miss; on
+the strip they are plain. The strip stays under the end's scene seen from the capsule (the numbers did too). The reel's
+caption was not looked at. tools/board27gate_page.py cuts the carried door's icon out of a shot's corner (124 x 152)
+and would now cut it short; that board is done with.
+
+**After the worker's shots (the session, 2026-12-22).** Vadim's `ajar.ini` has `screenblocks=11` for Doom, so what he
+gets is Doom's fullscreen HUD, not the strip; the strip is one press of the screen-size-down key away. There Doom's cards
+were a few pixels in the corner, which is his note again ("game doesn't show me what keys I have"): they are drawn three
+times Doom's size now (`DOOM_KEY_SCALE`, `DrawFullscreenKeys`), in columns of three from the right edge on the line of the
+game's keys, the game's keys left of them. Main brought MAP26's crusher demo: its caption (crusherdemo.zs) is lifted
+above the strip as the other captions are.
+
+**The last round** (the packed package, code 39d61ae1, main's 2ea8fe5a in it): MAP27 MODE 1 69 of 69, MODE 2 75 of 75;
+MAP25 MODE 1 131, MODE 9 91, MODE 10 91; MAP26 MODE 1 92, MODE 20 (the crusher demo as a test) its 4 marks, as main's;
+none failed, no script error or warning. Shots at `screenblocks` 11: MAP27's blue card plain top right; all six of Doom's
+keys in two columns right of the game's keys, also at 640x480; the demo's caption whole over the strip at 10.
 
 ## MAP23: the keepers' specimen room (built 2026-12-22, task `map23-specimen-room`; a worker on Opus for Claude on Fable)
 
