@@ -89,7 +89,7 @@ class Map:
         order; so is a common place's comer (20174, ajarthird.comer: args[0])."""
         seen, out = {}, []
         for t in self.things:
-            kind = t["args"][1] if t["type"] == 20169 else t["args"][0] if t["type"] == 20174 else t["type"]
+            kind = t["args"][1] if t["type"] == 20169 else t["args"][0] if t["type"] in (20174, 20176) else t["type"]
             if "skill" in t:
                 out.append(t["skill"])
             elif kind in MONSTERS:
@@ -254,7 +254,7 @@ class Map:
             midboth = p.pop("midboth", False)
             midscale = p.pop("midscale", None)     # (x, y): the middle texture's scale on both sides (ajarmap.recess, fit)
             lit = p.pop("lit", None)               # the wall's own light, whatever the room's (a lit screen)
-            sideuser = p.pop("sideuser", None)     # UDMF user fields for both its sides (MAP24's histories: user_h1top..)
+            sideuser = p.pop("sideuser", None)     # UDMF user fields for both its sides (MAP24's parts that follow a door: user_h1top..)
             lower = p.pop("lower", None)           # texture of the step, both sides
             lowery = p.pop("lowery", 0)            # the lower texture's offset down, both sides (a door picture laid
                                                    # from its foot on a step's face: square22.north_side)

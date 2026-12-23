@@ -355,7 +355,10 @@ class AjarHinge : EventHandler
 		int n = Num(d);
 		// (MAP27, the gate as a loop: the gate found hanging AFTER, its old age, is drawn: FoundGate, ShowLeaf)
 		if (d.frame && RowOf(d.frame.args[0]) && Vacant() && d.IsOld() && LeafK(n)) { ShowLeaf(d); return; }
-		if (d.frame && RowOf(d.frame.args[0])) { RowLeaf(d); return; }      // (the gate lab: no leaf drawn in the row)
+		// (MAP27 on the eve, 2026-12-23: a leaf of the gate hung in the row stands open at its jamb as in S, its new look,
+		// exactly where its old self stands AFTER)
+		if (d.frame && EveRow(d.frame.args[0]) && Vacant() && LeafK(n)) { ShowLeaf(d); return; }
+		if (d.frame && RowOf(d.frame.args[0])) { RowLeaf(d); return; }      // (the gate lab, and any other door in the row: not drawn)
 		if (n == FLIP) { ShowFlip(d); return; }       // (the flip lab)
 		if (LeafK(n)) { ShowLeaf(d); return; }        // (the gate lab)
 		static const name spr[] = { 'AJH1', 'AJH1', 'AJH2', 'AJH3', 'AJH4', 'AJH5', 'AJH6', 'AJH7', 'AJH8', 'AJH9' };
@@ -1168,10 +1171,11 @@ class AjarHinge : EventHandler
 	// tools/gfx_hinge.py row_frame_textures), not AJFRAME flush in the wall
 	clearscope static string RowBlank(int id, string tex)
 	{
-		if (Vacant() && tex ~== "AJFRAME" && id >= ROW0 + 2 * THEN_ID && id <= ROW0 + 2 + 2 * THEN_ID) return "AJROWF";
+		if (Vacant() && tex ~== "AJFRAME" && EveRow(id)) return "AJROWF";
 		return tex;
 	}
 	clearscope static int RowOf(int id) { for (int t = 1; t <= 2; t++) { int k = id - ROW0 - THEN_ID * t; if (k >= 0 && k <= 2) return k + 1; } return 0; }
+	clearscope static bool EveRow(int id) { return id >= ROW0 + 2 * THEN_ID && id <= ROW0 + 2 + 2 * THEN_ID; }      // (the row's, on the eve)
 	clearscope static bool GateNoCompany(Actor a) { return a is "AjarGateTenant"; }
 	Line RowLine(int k, int t) { return L(ROW0 + k - 1 + THEN_ID * t); }
 	Line FarLine(int k, int t) { return L(FAR0 + LEAF0 + k - 1 + THEN_ID * t); }
@@ -1226,7 +1230,8 @@ class AjarHinge : EventHandler
 	{
 		d.A_AttachLight('rust', DynamicLight.PointLight, Color(255, 255, 214, 170), 144, 144, DynamicLight.LF_ATTENUATE, (52, 0, 88));
 	}
-	// a door in a frame of the row: not drawn; its box at the frame's mouth, so that USE there takes it
+	// a door in a frame of the row (the gate lab; MAP27: any but the gate's leaves): not drawn; its box at the frame's mouth,
+	// so that USE there takes it
 	static void RowLeaf(AjarDoor d)
 	{
 		d.A_RemoveLight('glow');

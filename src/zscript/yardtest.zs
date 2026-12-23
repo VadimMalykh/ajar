@@ -453,7 +453,7 @@ extend class AjarTimeHandler
 		if (way && cmOpen[j] >= 0 && o == cmOpen[j] + 70) Check(String.Format("wayAsItWas%d_%d", k, j), way.IsOpen() && way.keyed == HELD_OPEN && !ytWayBad2);
 		// the self leaves the yard: no longer there, no longer shootable
 		if (o == cmLeave[j] + 1 && g)
-			Check(String.Format("selfLeaves%d_%d", k, j), !g.bShootable && !CommonThere(i) && CmAt((t.x[o - 1], t.y[o - 1])) < 0);
+			Check(String.Format("selfLeaves%d_%d", k, j), (!g.bShootable || GantryThere(i)) && !CommonThere(i) && CmAt((t.x[o - 1], t.y[o - 1])) < 0);
 	}
 
 	// --- the aiming again: a direct check (mode 2, go 1, before any group) ----------------

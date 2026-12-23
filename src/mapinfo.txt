@@ -62,6 +62,8 @@ DoomEdNums
 	20173 = AjarThirdCommon           // ... a common place the parts go through on their own levels (common.zs; the lab YARD)
 	20174 = AjarThirdComer            // ... a monster of a part's group there
 	20175 = AjarThirdWay              // ... a part's way on from its level, a shutter its group's death opens
+	20176 = AjarThirdSecond           // ... a monster of a window hall's second wave (gantry.zs; MAP33's turbine hall)
+	20177 = AjarThirdEmptied          // ... a sector whose things are not seen before a go (gantry.zs; MAP33's pump shed)
 	20520 = AjarThirdLamp             // ... a work floodlight beside a post that bursts: whole, or its wreck with the body (MAP33)
 	20180 = AjarThen                  // the then and now lab (then.zs): the shift from NOW to THEN
 	20181 = AjarThenCause             // ... a fixture THEN whose setting puts NOW in a state (a long cause)
@@ -542,6 +544,7 @@ DoomEdNums
 	20212 = AjarHangingBarrow         // something on wheels
 	20213 = AjarCamera24              // MAP24 BEFORE: the plate camera at pier D (the photograph at the lodge)
 	20214 = AjarLodgePhoto            // MAP24's lobby THEN and NOW: the photograph it took, shown once it has
+	20215 = AjarSiteBoard             // MAP24 BEFORE: the builders' board in yard A (tools/gfx_siteboard.py)
 }
 
 // MAP25's decor (tools/look25.py places them, src/zscript/decor25.zs; the leak shows and hides them): sprites only,

@@ -15,6 +15,11 @@ blank cut at pattern 201 in the hall, YELLOW one cut at pattern 204 in X2. The n
 the street with RED in the brass frame and YELLOW in b, it is day. The level is won by VIOLET hung in the brass frame
 (he leaves with whatever he carries: RED).
 
+Since 2026-12-23 (task map29-end-now, the ROUGH version of the end NOW; Vadim: "Yes go with 1 for map29 end") the PUZZLE
+ends NOW: the night room over the shelter, reached on foot from NOW's square (its brass door stands open), VIOLET's far
+side in it, and frame 128, where VIOLET is hung from inside; 190 takes RED alone. The table of variants and the model m29v4.py still know the
+old end (VIOLET in 190): they disagree with this until the finished version.
+
 Frame ids: b 106, c 107, X2's 109, the brass frame ajarmap.HOME (190); the patterns' ids are RED's and YELLOW's far
 sides, ajarmap.far_id: 201, 204 (ajarmap.pattern takes any line id; a blank cut there takes the pattern's id as its
 far side, blank.zs B4, and its colour, so it IS the RED or YELLOW door with the usual far side).
@@ -35,7 +40,8 @@ import ajarmap                                   # noqa: E402
 import solve                                     # noqa: E402
 from ajarmap import RED, YELLOW, VIOLET, PINK    # noqa: E402
 
-B, C, X2F, BRASS = 106, 107, 109, ajarmap.HOME
+B, C, X2F, BRASS = 106, 107, 109, ajarmap.HOME      # (BRASS: since 2026-12-23 RED's plain frame, no way out)
+WAYOUT = 128                                     # the brass frame in NOW's night room (map_secondfix NOW_FRAME)
 PAT_RED, PAT_YELLOW = ajarmap.far_id(RED), ajarmap.far_id(YELLOW)       # 201, 204
 BLANK1, BLANK2 = ajarmap.BLANKS[:2]
 NIGHT, DAY = "night", "day"
@@ -60,6 +66,9 @@ WAYS = [
     ("x3x2", "X3", "X2", None, False), ("x2x1", "X2", "X1", None, False),
     ("x3out", "X3", "street", None, False), ("x2out", "X2", "street", None, False), ("x1out", "X1", "street", None, False),
     ("palace front", "street", "palace", NIGHT, False), ("palace front", "palace", "street", NIGHT, False),
+    # the end NOW (2026-12-23): the turn's gate and door 4, both ways, once the morning has come
+    ("door 4", "street", "now", DAY, False), ("door 4", "now", "street", DAY, False),
+    ("shelter", "now", "nightroom", None, False), ("shelter", "nightroom", "now", None, False),     # its open doorway, the stair
 ]
 
 
@@ -82,9 +91,9 @@ def puzzle(drop=(), always=(), dawn_hung=None, dawn_at=("street",), brass_only=N
             continue
         hour = None if name in always else hour
         walk.append((a, b, "", "squeeze" if squeeze else "", {"hour": hour} if hour else {}))
-    frames = {B: "palace", BRASS: "palace", X2F: "X2", C: "market", PAT_RED: "hall", PAT_YELLOW: "X2"}
+    frames = {B: "palace", BRASS: "palace", WAYOUT: "nightroom", X2F: "X2", C: "market", PAT_RED: "hall", PAT_YELLOW: "X2"}
     patterns = {PAT_RED: RED, PAT_YELLOW: YELLOW}
-    doors = {VIOLET: dict(home="palace", lean="vault"), PINK: dict(home="X3", frame=C),
+    doors = {VIOLET: dict(home="nightroom", lean="vault"), PINK: dict(home="X3", frame=C),
              BLANK1: dict(blank=True, lean="shop"), BLANK2: dict(blank=True, lean="shop")}
     stays = {C: PINK}
     if "PINK" in drop:
@@ -92,11 +101,9 @@ def puzzle(drop=(), always=(), dawn_hung=None, dawn_at=("street",), brass_only=N
     for f, k in ((PAT_RED, "201"), (PAT_YELLOW, "204")):
         if k in drop:
             del patterns[f], frames[f]
-    only = {B: tuple(b_takes), X2F: tuple(x2_takes)}
-    if brass_only:
-        only[BRASS] = tuple(brass_only)
+    only = {B: tuple(b_takes), X2F: tuple(x2_takes), BRASS: tuple(brass_only or (RED,))}
     return dict(
-        start="street", goal="exit", complete=True, home_frame=BRASS,
+        start="street", goal="exit", complete=True, home_frame=WAYOUT, home_door=VIOLET,
         names={**ajarmap.NAMES, BLANK1: "BLANK I", BLANK2: "BLANK II"},
         walk=walk, frames=frames, patterns=patterns, only=only, stays=stays, doors=doors, optional=OPTIONAL,
         daybreak=dict(hours=(NIGHT, DAY), at=tuple(dawn_at), hung=dawn_hung or {BRASS: RED, B: YELLOW},
@@ -113,7 +120,7 @@ def _where(p, s):
     out = {}
     for c, loc in zip(sorted(p["doors"]), s[2]):
         name = COLOUR.get(c) or COLOUR.get(p["patterns"].get(cutat.get(c)), f"uncut B{(BLANK1, BLANK2).index(c) + 1}")
-        out[name] = {("frame", B): "b", ("frame", BRASS): "brass", ("frame", X2F): "109", ("frame", C): "c",
+        out[name] = {("frame", B): "b", ("frame", BRASS): "brass", ("frame", WAYOUT): "night room", ("frame", X2F): "109", ("frame", C): "c",
                      ("carried",): "hands"}.get(loc, loc)
     return out
 

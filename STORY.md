@@ -70,8 +70,9 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
    endurance wing it is building is for them: clocks to run there for years under watch, each in a room of
    its own. Hence the row of like doorways, and in one of them, one morning, a door. The wing is finished,
    but what is tested in it is doors. (Decided 2026-12-04; the building site 2026-12-23, from the novella.
-   **Shown nowhere now, to build**: a builders' board on the site BEFORE, `PLAN.md`, "Owed", MAP24. Until
-   2026-12-23 it was shown by MAP24's first history, clocks on test where the other history had doors on
+   Told: the builders' board on the site BEFORE (MAP24, built 2026-12-23), "THE INSTITUTE / ENDURANCE WING /
+   FOR THE CLOCK DEPARTMENT / ROOMS FOR CLOCKS TO RUN / FOR YEARS UNDER WATCH, / EACH IN A ROOM OF ITS OWN".
+   Until then it was shown by MAP24's first history, clocks on test where the other history had doors on
    test; that history is dropped, point 3.)
 2. **The ten-year door is the clock department's own make, and it came out of the green door: door No. 1.**
    Studying how the found green door joins two places (point 3), the Institute found that two times can be
@@ -82,13 +83,13 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
    ten-year door, door No. 1." It is the first idea of the game, taken up again through the novella; his
    reason there: as a closed circle it is much stronger, otherwise the found green door stands to one side
    of the story. From 2026-12-04 until then door No. 1 was an invention with no forerunner, which "exists
-   whether or not a door was ever found". **To build**: one line on a wall that tells it, `PLAN.md`,
-   "Owed", MAP24; until then the game does not say how the door was made.)
+   whether or not a door was ever found". Told by one line of the
+   maker's plate, built 2026-12-23: "FROM THE STUDY OF THE FIRST DOOR".)
    It joins a frame with the same frame
    ten years away: its pair is THEN and BEFORE (see "How a time door reaches"). THEN it stands on its rig in
    bay C of the endurance wing (MAP24); it, or one of its make, is met again in MAP27, lasted into AFTER. (Told: the maker's
-   plate on the rig, "THE CLOCK DEPARTMENT / DOOR No. 1 / REACH TEN YEARS / BOOKED: EXPERIMENT 1, THE 15TH",
-   decided 2026-12-20.) It is not a copy of the found door, and the word "prototype" is not used.
+   plate on the rig, "THE CLOCK DEPARTMENT / DOOR No. 1 / FROM THE STUDY OF THE FIRST DOOR / REACH TEN YEARS /
+   BOOKED: EXPERIMENT 1, THE 15TH", decided 2026-12-20, the line of the study 2026-12-23.) It is not a copy of the found door, and the word "prototype" is not used.
 3. **The found door: one history, and the cause comes after.** (Decided 2026-12-23; `PLAN.md`, "MAP24 and
    the story: one history", at the end.)
    - The player finds a green door hanging NOW in room A of the endurance wing, takes it, carries it THEN,
@@ -119,9 +120,7 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
    - Told: "A door was found here. / You left it hanging.", "Fifty years on it hangs / where you found it."
      Shown: the painting THE FIRST DOOR (MAP11's lobby, MAP21's, MAP24), the photograph of the marine beside
      the door, ringed, "NOT STAFF. WHO?".
-   - **As built, MAP24 still has the two histories** (a bare lobby wall and "CLOCK C / DAYS RUNNING /
-     3 652" at the start; "Nobody found a door here. / The institute never studied doors." when he takes the
-     door down again): **to build**, `PLAN.md`, "Owed", MAP24.
+   - Built so in MAP24 on 2026-12-23 (task `map24-one-history`).
 4. **Frames come after the door.** BEFORE there is no Institute frame anywhere: a frame BEFORE is a builders'
    doorway of raw timber (MAP24's piers, MAP30's town "to open next spring"). The Institute's frames are
    copies of the one the door was found in. (Shown: the raw frames BEFORE. Told: the plate at frame A, "FRAME

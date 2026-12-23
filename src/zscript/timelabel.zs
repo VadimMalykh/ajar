@@ -10,8 +10,9 @@
 // then.zs's times are slots, not the story's times: MAP27 keeps AFTER in the THEN slot and the eve in the BEFORE slot
 // (tools/map_vacant.py, hinge.zs AjarHinge.AFTER, EVE), MAP28 the 13th in THEN and the held 15th in SIDE
 // (tools/map_return.py). So this one table, per level, from slot to label: a level and slot it does not know shows
-// nothing (and fails the test, timelabeltest.zs). A level with no time system (MAP26, AFTER throughout; MAP29, THEN
-// only) has one entry, slot NONE.
+// nothing (and fails the test, timelabeltest.zs). A level with no time system (MAP26, AFTER throughout) has
+// one entry, slot NONE. MAP29 has none either, but two times all the same: THEN, and NOW's square through door 4 (and
+// the night room behind its shelter), north of Map29.NOW_Y (2026-12-23; until then one entry, "40 YEARS BACK").
 //
 // The same table names the pair of times in the clocked doors' take-down line (ajar.zs UseFrame: "Now and then, the
 // frame is empty." and the ten-year door's "Then and before, ..."): in a level the table covers, the two times the
@@ -46,7 +47,8 @@ class AjarTimeLabel
 			"MAP28:1:40 YEARS BACK, THE 13TH:forty years back, the 13th:-40",
 			"MAP28:4:40 YEARS BACK, THE 15TH:forty years back, the 15th:-40",     // (the SIDE slot: the held 15th)
 			"MAP28:3:40 YEARS ON:forty years on:40",
-			"MAP29:-1:40 YEARS BACK:forty years back:-40",
+			"MAP29:0:YOUR OWN TIME:your own time:0",           // (no AjarThen: SlotAt tells NOW's square by its place)
+			"MAP29:1:40 YEARS BACK:forty years back:-40",
 			"MAP30:0:YOUR OWN TIME:your own time:0",
 			"MAP30:1:40 YEARS BACK:forty years back:-40",
 			"MAP30:2:50 YEARS BACK:fifty years back:-50",
@@ -88,9 +90,10 @@ class AjarTimeLabel
 		return -1;
 	}
 
-	// the slot the spot p is at in this level: NONE without a time system
+	// the slot the spot p is at in this level: NONE without a time system (MAP29: by its place)
 	static clearscope int SlotAt(Vector2 p)
 	{
+		if (level.mapname ~== "MAP29") return p.y > Map29.NOW_Y ? AjarThen.T_NOW : AjarThen.T_THEN;
 		let w = AjarThen(ThinkerIterator.Create("AjarThen").Next());
 		return w ? w.TimeOf(p) : NONE;
 	}

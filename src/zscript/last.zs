@@ -560,7 +560,7 @@ extend class AjarTimeHandler
 	{
 		bool alarm = AlarmOn();
 		if (!alarm && !CommonFollows()) return;
-		bool write = alarm || CommonWrites(mo);
+		bool write = alarm || CommonWrites(mo) || GantryWrites(mo);        // (gantry.zs)
 		AjarTake t = takes[takes.Size() - 1];
 		int clip = mo.CountInv("Clip"), shell = mo.CountInv("Shell");
 		if (write)
@@ -595,7 +595,7 @@ extend class AjarTimeHandler
 			if (!g) continue;
 			AjarTake t = takes[i];
 			bool pale = PaleAt(t, ot);
-			bool yard = CommonThere(i);
+			bool yard = CommonThere(i) || GantryThere(i);       // (gantry.zs: on the gantry over a hall's second wave)
 			g.bShootable = (alarm || yard) && !pale;
 			let ls = AjarLastSelf(g);
 			bool held = alarm && g.bShootable && ls && LastStagger(ls, i);

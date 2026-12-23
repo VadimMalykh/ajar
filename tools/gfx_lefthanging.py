@@ -15,15 +15,12 @@ import gfx_institute as GI
 from gfx import BRASS, digit, levers, text
 from gfx_then import dead_lever
 
-# The two histories (PLAN.md, "MAP24: the first door is found NOW and left BEFORE", 2026-12-04): the notices above are
-# the second history's (the door found); the first's are the bare wall over frame 121 and the clock department's card
-# in bay C (map_lefthanging puts both names on the sides, user_h1.. and user_h2..; map24.zs swaps them). And BEFORE
-# the plot's gate: a rail gate as the dig's railings (AJRAIL), its two lock plates (keys 1 and 2) on both faces; open
-# while its leaf is up (map24.zs shows the open picture then); its posts.
-NOTICE_FIRST = "AJLHB0"                             # the wall over 121 with no card (the first history)
-NOTICE2_FIRST = "AJLHC1"                            # the clock department's card, bay C THEN (the first history)
-LINES2_FIRST = [("CLOCKS", "r"), ("ON TEST", "r"), ("ARE TO BE", "r"), ("KEPT", "r"), ("WOUND.", "r"), ("-", "r"),
-                ("A STOPPED", "b"), ("CLOCK IS", "b"), ("A LOST", "b"), ("RUN.", "b")]
+# The card over 121 follows the door in 141 (PLAN.md, "MAP24: the first door is found NOW and left BEFORE", 2026-12-04):
+# without it the wall there is bare (map_lefthanging puts both names on the side, user_h1top and user_h2top; map24.zs
+# swaps them). Bay C's card hangs from the first tic (one history, 2026-12-23). And BEFORE the plot's gate: a rail gate as
+# the dig's railings (AJRAIL), its two lock plates (keys 1 and 2) on both faces; open while its leaf is up (map24.zs shows
+# the open picture then); its posts.
+NOTICE_FIRST = "AJLHB0"                             # the wall over 121 with no card (no door in 141)
 GATE_SHUT, GATE_OPEN, GATE_POST = "AJLHGS", "AJLHGO", "AJLHGP"
 GATE_H = 40
 
@@ -126,7 +123,6 @@ def make(out):
     out[f"textures/{NOTICE2}.png"] = notice(SHIFT2, LINES2, (3, 40, 61, 166)).png()
     out[f"textures/{STRING}.png"] = string().png()
     out[f"textures/{NOTICE_FIRST}.png"] = GI.on_wall(LOOK, PART, 64, SHIFT).png()
-    out[f"textures/{NOTICE2_FIRST}.png"] = notice(SHIFT2, LINES2_FIRST, (3, 40, 61, 166)).png()
     out[f"textures/{GATE_SHUT}.png"] = gate(True).png()
     out[f"textures/{GATE_OPEN}.png"] = gate(False).png()
     out[f"textures/{GATE_POST}.png"] = post().png()
