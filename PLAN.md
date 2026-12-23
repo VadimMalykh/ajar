@@ -665,28 +665,14 @@ of its own**; the one thing open that is named here is MAP27's (the keepers' thi
   2026-12-05)"), nor since what the fitters did BEFORE shows only once he has been away and the painting paints the
   pier the door hangs in (2026-12-05: "MAP24: found only once he has been away; the painting shows the pier (built
   2026-12-05)", at the end of this file: seen in MODE=3's shots only; `found` over a save and load not checked).
-- **One history: the first history goes, and door No. 1 comes out of the green door** (decided 2026-12-23, Vadim:
-  "in THEN the Institute always studies doors, and the clock department always exists too"; `STORY.md`, points 1 to
-  3; what to change, file by file, and what was found: "MAP24 and the story: one history", at the end). **To
-  build, nothing of it built:**
-  - *The Institute's dressing the same from the first tic*, THEN and NOW: the lobby painting (always pier A's, no
-    bare wall, no pier D's), the frame letters A to E, the frames on the lobby plan, bay C's record "FRAME C / DAYS
-    ON TEST / 3 652" (never "CLOCK C / DAYS RUNNING"), bay C's card "FRAMES OFF TEST ARE TO BE KEPT HUNG." (never
-    "CLOCKS ON TEST ARE TO BE KEPT WOUND.").
-  - *What follows the door in pier A stays as built* (choice A): frame A's plates, record, card and watchers, the
-    old door THEN and NOW, the brass door and the last fight NOW, the tag and the brass pier BEFORE. The other
-    piers' own tag and card too, without a line.
-  - *The lines*: "Nobody found a door here. / The institute never studied doors." and "It was found after all. /
-    You left it hanging." go; "A door was found here. / You left it hanging." is said for pier A only.
-  - *The link on a wall*: one line on door No. 1's maker's plate in bay C that it came of the study of the first
-    door (proposed: "FROM THE STUDY OF THE FIRST DOOR"; the plate is full and must grow). His to see on a sheet.
-  - *Clocks before doors, shown again*: a builders' board on the site BEFORE that names the wing as rooms for the
-    clock department's clocks (`STORY.md`, point 1). His to see on a sheet.
-  - *The tests and comments that state the two histories.*
+- **One history: built 2026-12-23** (task `map24-one-history`; "MAP24: one history, as built", at the end). Left of it:
   - **Open, asked of Vadim 2026-12-23**: the photograph in the lobby from the first tic (as MAP11 and MAP21 have
     it NOW), or only after the camera has fired, as built.
-  - The weak spot of choice A, named to him: at the start the painting says a door was found and frame A stands
-    empty THEN, while NOW the green door hangs in that same frame. For his play once it is built.
+  - The weak spot of choice A, named to him, for his play: at the start the painting says a door was found and frame A
+    stands empty THEN, while NOW the green door hangs in that same frame.
+  - His to see in play: bay C's wall (the card 10 higher, the maker's plate of nine lines under it, its foot 13 over the
+    floor: can he read it standing?); the builders' board BEFORE, first through the ten-year door in 122, then as he comes
+    out of 142; the pattern plate alone beside the empty frame A; and that nothing is said when GREEN leaves pier D.
 - The piers' own tags BEFORE and cards THEN and NOW (2026-12-05) are seen in MODE=3's shots only, no look board.
   (The first history's dressing and its three regulator clocks, owed here until 2026-12-23, are dropped with the
   first history: the item above.)
@@ -700,11 +686,6 @@ of its own**; the one thing open that is named here is MAP27's (the keepers' thi
   packages (the last round's two among them: he had not moved from x 60 when it was checked) and in 3 of 6 on
   main's: too few to tell the rates apart; its other checks pass every time. Cause not found. Plan: a reader, then a
   worker: is it the test's walk or the door after a load. "MAP24: Vadim's note of 2026-12-22", at the end.
-- **Far side 222 (40 years back, the sealed store): 32 of blue trim over the door up to the ceiling**, the same
-  missing `upper=` as 242 had (2026-12-22). Seen only in the second history, where the Institute's blue is right,
-  so the face stays; the strip over it becomes the store's own wall with the next task in MAP24. (2026-12-23: the
-  two histories go, the item "One history" above. Whoever takes this looks whether the face follows the door in
-  pier A, and stays as it is, or was the Institute's dressing, and is then the same from the first tic.)
 
 ### MAP25 "Open Door Policy"
 

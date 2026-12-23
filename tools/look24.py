@@ -106,7 +106,7 @@ class Look:
         self.flats = {}               # name -> (look, slot, time)
         self.sprites = set()          # (kind, look, time)
         self.faces = []
-        self.twins = {}               # a texture of the second history -> its twin of the first (2026-12-04)
+        self.twins = {}               # a texture that follows a door BEFORE -> its twin without the door
         self.by = {}                  # ... -> the frames whose door it follows, where not frame A's (2026-12-05)
         self.problems = []
         self.collect = False
@@ -158,27 +158,14 @@ class Look:
                               hi=-1e9, shift=0, force=self.tex[base].get("force") if base else None)
         return name
 
-    def variant(self, of, fixed, **params):
-        """Another texture for the place of the picture `of` (None: none), named as pic's `fixed`: the same wall
-        under it, other parameters; nothing hangs it (map24.zs swaps it in). Its heights, its wall and its column
-        are `of`'s (apply copies them once they are found)."""
-        if of is None:
-            return None
-        tx = self.tex[of]
-        name = f"AJ4{tx['look']}P{fixed}{tx['time']}"
-        assert name not in self.tex, name
-        self.tex[name] = dict(tx, params=dict(tx["params"], **params), same=of)
-        return name
-
-
     def twin(self, of, by=None, **params):
-        """The first history's twin of the picture `of` (PLAN.md, "MAP24: the first door is found NOW and left
-        BEFORE", 2026-12-04): its name with Q for P (AJ4<look>Q<nn><time>), the same wall under it, other parameters
+        """The twin of the picture `of`, shown while the door it follows does not hang BEFORE (PLAN.md, "MAP24: the
+        first door is found NOW and left BEFORE", 2026-12-04; which parts have one: "MAP24: one history, as built",
+        2026-12-23): its name with Q for P (AJ4<look>Q<nn><time>), the same wall under it, other parameters
         (bare=True: the wall alone). Nothing hangs it: the hook writes both names on the sides `of` is on
-        (user_h1<part>, user_h2<part>) and map24.zs swaps them. None for None (look 0). `by` (2026-12-05, PLAN.md
-        "MAP24: found in any pier, the string moved by hand, a clean night room"): the mask of BEFORE's frames whose
-        colour door the picture follows (map_lefthanging.BY, STUDIED; the hook writes it as user_hby<part>); None:
-        frame A's, 141 (the cause 11)."""
+        (user_h1<part> the twin, user_h2<part> `of`) and map24.zs swaps them. None for None (look 0). `by`
+        (2026-12-05): the mask of BEFORE's frames whose colour door the picture follows (map_lefthanging.BY; the hook
+        writes it as user_hby<part>); None: frame A's, 141 (the cause 11)."""
         if of is None:
             return None
         name = of[:4] + "Q" + of[5:]
@@ -190,8 +177,8 @@ class Look:
         return name
 
     def wall_twin(self, of, group, slot, time, **params):
-        """A wall of the second history (`of`, a wall texture) and its first history's twin: the slot `slot`
-        with `params`, laid as `of` is (its heights copied once found)."""
+        """A wall shown while a colour door hangs BEFORE in 141 (`of`, a wall texture) and its twin while none does:
+        the slot `slot` with `params`, laid as `of` is (its heights copied once found)."""
         if of is None:
             return None
         name = self.wall(group, slot, time, **params)
@@ -365,7 +352,7 @@ def apply(S, n):
         if tx.get("wall_of"):
             o = L.tex[tx["wall_of"]]
             tx.update(lo=min(tx["lo"], o["lo"]), hi=max(tx["hi"], o["hi"]))
-    for tx in L.tex.values():               # a picture's variant (Look.variant): its heights and wall are the picture's
+    for tx in L.tex.values():               # a picture's twin (Look.twin): its heights and wall are the picture's
         if tx.get("same"):
             o = L.tex[tx["same"]]
             tx.update(lo=o["lo"], hi=o["hi"], shift=o["shift"])
@@ -402,13 +389,6 @@ def apply(S, n):
 # THE PICTURES (group plates; each painted over the wall of its own place's look). Places in NOW's coordinates;
 # `out` the way the viewer looks at it.
 # =============================================================================================================
-# THE FIRST DOOR's variants (2026-12-05): (colour, the BEFORE frame the door hangs in) -> v of AJ4<look>PF<v><time>
-# (map24.zs ShowPainting asks for the same); G and B the first two (frame A's, as before 2026-12-05), W the bare wall
-PAINT_V = {(3, 141): "G", (3, 142): "C", (3, 144): "D", (3, 143): "E", (3, 146): "H",
-           (2, 141): "B", (2, 142): "1", (2, 144): "2", (2, 143): "3", (2, 146): "4"}
-PAINT_LETTER = {141: "A", 142: "C", 144: "D", 143: "E", 146: None}      # the pier's letter BEFORE (146: none)
-
-
 def hang(S, L, D):
     m = S.m
     OFF = S.OFF[1]
@@ -465,23 +445,23 @@ def hang(S, L, D):
                 z, more = z + 48, dict(tag=G.TAG)
             name = pic(a, b, out, t, "letter", L.wall(g, slot, t, **pr), parts=("top",), note=f"letter {letter}",
                        letter=letter, z=z, **more)
-            if t != Bf:                            # THEN and NOW the letters are the second history's: bare wall
-                L.twin(name, bare=True, by=S.STUDIED)       # (doors studied: a door found in any pier, 2026-12-05)
-            elif letter == "A":                    # BEFORE pier A's tag is the second's: the letter alone, as high
+            if t != Bf:                            # THEN and NOW the letters hang from the first tic
+                continue
+            if letter == "A":                      # BEFORE pier A without its tag: the letter alone, as high
                 L.twin(name, tag=None)
             else:                                  # piers C, D, E (2026-12-05): the tag while a colour door hangs in
                 L.twin(name, tag=None, z=z - 48, by=S.BY[letter])   # it; without, the letter alone as it was
     # 2. the records beside frame A (the test room) and frame C (bay C)
-    for t in (T, N):                        # (the first history: no record A; record C the clock department's run)
+    for t in (T, N):                        # (record A follows the door in 141; record C hangs from the first tic)
         L.twin(pic((168, 912), (248, 912), (0, 1), t, "record", L.wall("lobby", "TW", t), note="record A",
                    lines=G.RECORD["A"], letter="A"), bare=True)
-        L.twin(pic((712, 576), (792, 576), (0, 1), t, "record", L.wall("hall", "BW", t, F=0), note="record C",
-                   lines=G.RECORD["C"], letter="C"), lines=G.RECORD_FIRST["C"], by=S.STUDIED)
+        pic((712, 576), (792, 576), (0, 1), t, "record", L.wall("hall", "BW", t, F=0), note="record C",
+            lines=G.RECORD["C"], letter="C")
     # 3. the plan: the lobby THEN and NOW; BEFORE a site board on each face of the old building
     P = plan(S)
-    for t in (T, N):                        # (the first history: the same plan without the frames' letters)
-        L.twin(pic((64, 512), (192, 512), (0, 1), t, "plan", L.wall("lobby", "LW", t), note="plan (lobby)", plan=P,
-                   title=G.PLAN_TITLE[t]), plan=dict(P, frames=[]), by=S.STUDIED)
+    for t in (T, N):
+        pic((64, 512), (192, 512), (0, 1), t, "plan", L.wall("lobby", "LW", t), note="plan (lobby)", plan=P,
+            title=G.PLAN_TITLE[t])
     pic((S.OLD[0], 512), (S.OLD[0], 640), (1, 0), Bf, "plan", L.wall("site", "SO", Bf), note="plan (yard A)",
         plan=P, title=G.PLAN_TITLE[Bf])
     pic((S.OLD[2], 640), (S.OLD[2], 512), (-1, 0), Bf, "plan", L.wall("site", "SO", Bf), note="plan (yard B)",
@@ -510,31 +490,24 @@ def hang(S, L, D):
         for k, (x1, x2) in enumerate(((896, 1024), (1216, 1344))):
             pic((x1, 0), (x2, 0), (0, -1), t, "chart", hw(x1, x2, t, -1), note=f"chart {k + 1}", n=k + 1)
     # 8. the second version: the rig's second notice THEN, bay C's north wall east of frame 122 (last, so that the
-    # pictures before it keep their names)
-    L.twin(pic(*S.NOTICE2_AT, (0, 1), T, "notice", L.wall("hall", "BW", T, F=0), note="the notice, bay C",
-               lines=[w for w, _ in S.G.LINES2], card=2, letter="C", z=90, maker=G.MAKER),    # (under its card the
-           # ten-year door's maker's plate, both histories, since 2026-12-20: gfx_firstdoor.maker)
-           lines=[w for w, _ in S.G.LINES2_FIRST], clock=True, by=S.STUDIED)    # (the first history: the clock
-                                                                                # department's)
+    # pictures before it keep their names), and under its card the ten-year door's maker's plate (gfx_firstdoor.maker).
+    # The plate is 68 wide since it says what the door came of (2026-12-23): the picture takes 4 more of the wall either
+    # side of S.NOTICE2_AT than the plain level's card, and the card hangs 10 higher over it
+    AT = tuple((x + dx, y) for (x, y), dx in zip(S.NOTICE2_AT, (-4, 4)))
+    pic(*AT, (0, 1), T, "notice", L.wall("hall", "BW", T, F=0), note="the notice, bay C",
+        lines=[w for w, _ in S.G.LINES2], card=2, letter="C", z=100, maker=G.MAKER)
     # 9. THE FIRST DOOR (PLAN.md, "The first door's loop made readable"; tools/gfx_firstdoor.py), last, so that the
     # pictures before it keep their names. The painting on the lobby's west wall north of frame B, THEN fresh and NOW
-    # aged, under names of its own (AJ4<look>PF<v><time>; v G the green door, B the blue one, W the bare wall: the
-    # painting never painted) that map24.zs swaps as the door hung BEFORE in 141 comes and goes. The plate beside
-    # frame A, THEN and NOW, over the watcher before that wall. (BEFORE the tag under pier A's letter: 1. above.)
-    # Since 2026-12-05 (PLAN.md, "MAP24: found only once he has been away; the painting shows the pier") the painted
-    # pier wears the letter of the pier the door was found in: a variant per colour and pier (PAINT_V; 146 wears no
-    # letter BEFORE: its painting has the tag alone)
+    # aged, from the first tic whatever hangs BEFORE: the green door on pier A (one history, PLAN.md "MAP24 and the
+    # story: one history", 2026-12-23), under a name of its own (AJ4<look>PFG<time>: the tests find it by that). The
+    # plates beside frame A, THEN and NOW, over the watcher before that wall: the pattern plate (FRAME A / THE PATTERN,
+    # 2026-12-20) from the first tic, the specimen's (THE FIRST DOOR / FOUND HANGING) under it with the door in 141.
+    # (BEFORE the tag under pier A's letter: 1. above.)
     for t in (T, N):
-        g = pic((0, 480), (0, 352), (-1, 0), t, "painting", L.wall("lobby", "LW", t),
-                note="the painting THE FIRST DOOR", fixed="FG", colour=3)
-        L.variant(g, "FB", colour=2)
-        L.variant(g, "FW", bare=True)
-        for (colour, pier), v in PAINT_V.items():
-            if v not in "GB":
-                L.variant(g, "F" + v, colour=colour, letter=PAINT_LETTER[pier])
+        pic((0, 480), (0, 352), (-1, 0), t, "painting", L.wall("lobby", "LW", t),
+            note="the painting THE FIRST DOOR", fixed="FG", colour=3)
         L.twin(pic((356, 912), (428, 912), (0, 1), t, "specimen", L.wall("lobby", "TW", t),
-                   note="the plate THE FIRST DOOR", lines=G.SPECIMEN, pattern=G.PATTERN), bare=True)    # (and over it
-        # the pattern plate, FRAME A / THE PATTERN, since 2026-12-20: the second history's, as the specimen)
+                   note="the plates beside frame A", lines=G.SPECIMEN, pattern=G.PATTERN), lines=())
     # 10. (2026-12-05, PLAN.md "MAP24: found in any pier, the string moved by hand, a clean night room") a door found
     # at C, D or E: the card over frame A, ON TEST. DO NOT REMOVE. (THEN, and its state NOW), hangs at that spot too
     # while a colour door hangs BEFORE in its pier, at the height it hangs over frame A (the frame's head). The wall
@@ -548,16 +521,16 @@ def hang(S, L, D):
                        lines=G.NOTICE, letter=letter, z=z), bare=True, by=S.BY[letter])
     # 11. (2026-12-20, PLAN.md "BEFORE's frames are builders' doorways, the pattern plate, the maker's plate") NOW the
     # ten-year door's maker's plate where the rig was, bay C's north wall east of 102 (THEN under the rig's notice, 8.
-    # above), dulled, both histories (last, so that the pictures before it keep their names)
-    pic(*S.NOTICE2_AT, (0, 1), N, "maker", L.wall("hall", "BW", N, F=0), note="the maker's plate, bay C",
+    # above), dulled (last, so that the pictures before it keep their names)
+    pic(*AT, (0, 1), N, "maker", L.wall("hall", "BW", N, F=0), note="the maker's plate, bay C",
         lines=G.MAKER)
 
 
 # =============================================================================================================
 # THE DECOR THINGS (group things): not solid, args (look, time: 0 NOW, 1 THEN, 2 BEFORE); appended last
 # =============================================================================================================
-SPOTS = [  # kind, x, y (NOW's), times[, history: 1 the second only, 2 the first only (args[2]); 0 or none both]
-    ("watcher", 232, 880, "BTN", 1), ("watcher", 400, 880, "BTN", 1),    # (frame A's: the second history's)
+SPOTS = [  # kind, x, y (NOW's), times[, 1: there only while a colour door hangs BEFORE in 141 (args[2])]
+    ("watcher", 232, 880, "BTN", 1), ("watcher", 400, 880, "BTN", 1),    # (frame A's: with the door in it)
     ("watcher", 752, 548, "BTN"),
     # BEFORE: materials by the piers, the old building and the dig's railings
     ("heap", 200, 960, "B"), ("heap", 910, 640, "B"), ("heap", 980, 160, "B"), ("heap", 980, 1000, "B"),
@@ -673,8 +646,8 @@ def make_hook(S, L, D):
         if kind == "yard":
             slot, pr = what_stands(p, q, t)
             name = L.wall("site", slot, t, **pr)
-            if slot == "SH" and name and name not in L.twins:     # the brass pier: the second history's; the
-                L.wall_twin(name, "site", "SP", t, n=None)        # first's a plain pier (2026-12-04)
+            if slot == "SH" and name and name not in L.twins:     # the brass pier: once a door hangs in 141; until
+                L.wall_twin(name, "site", "SP", t, n=None)        # then a plain pier (2026-12-04)
             return name
         if kind == "rock":
             return L.wall("site", "SD", t, above=what_stands(p, q, t)[0])
@@ -733,7 +706,7 @@ def make_hook(S, L, D):
                         sd["offsetx_" + part] = round(u, 3)
                     else:
                         sd.pop("offsetx_" + part, None)
-                hp = "bot" if part == "bottom" else part     # the two histories' textures on the side (map24.zs)
+                hp = "bot" if part == "bottom" else part     # with and without the door: both names (map24.zs)
                 if name in L.twins:
                     sd["user_h2" + hp], sd["user_h1" + hp] = name, L.twins[name]
                     if name in L.by:                            # (the frames it follows, where not frame A's)

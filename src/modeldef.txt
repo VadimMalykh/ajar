@@ -187,3 +187,12 @@ Model AjarBayPart
 	Scale 1.0 1.0 1.2
 	FrameIndex AJ8B D 0 0
 }
+// MAP24's builders' board BEFORE (tools/gfx_siteboard.py; hanging.zs AjarSiteBoard)
+Model AjarSiteBoard
+{
+	Path "models"
+	Model 0 "ajsite.obj"
+	Skin 0 "ajsite.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ4S A 0 0
+}

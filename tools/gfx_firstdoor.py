@@ -28,7 +28,7 @@ stays yard A's: a painter's licence. MAP11's and MAP21's paintings (gfx_institut
                                    SITE. / NOT OURS., brass, over the watcher that stands before that wall; and over
                                    it the pattern plate (spec pattern: FRAME A / THE PATTERN / ..., 2026-12-20)
     maker(w, lines, time), p_maker the ten-year door's maker's plate in bay C (2026-12-20): THE CLOCK DEPARTMENT /
-                                   DOOR No. 1 / REACH TEN YEARS / BOOKED: EXPERIMENT 1, THE 15TH, riveted aluminium
+                                   DOOR No. 1 / FROM THE STUDY OF THE FIRST DOOR / REACH TEN YEARS / BOOKED: EXPERIMENT 1, THE 15TH, riveted aluminium
     tag(w, spec)                   MAP24's fitters' tag on pier A BEFORE, under its letter: FOUND / HANGING. /
                                    NOT OURS., a card on a nail in MAP22's pencil hand (gfx_dayreturn.fitters_tag_on)
 
@@ -398,11 +398,8 @@ PAINT_TOP = 196                             # the frame's top over the floor
 
 
 def p_painting(w, spec, time):
-    """THE FIRST DOOR on the lobby's west wall: THEN fresh, NOW aged; colour (3 GREEN, 2 BLUE) the leaf's; letter the
-    pier's (the pier the door was left in: "A" when not given, None none); bare: nothing (the painting was never
-    painted: the wall as beside it)."""
-    if spec.get("bare"):
-        return
+    """THE FIRST DOOR on the lobby's west wall: THEN fresh, NOW aged; colour (3 GREEN) the leaf's; letter the pier's ("A"
+    when not given)."""
     pic, boxes = framed(PAINT_W, PAINT_H, time == "N", spec.get("colour", GREEN), spec.get("letter", "A"))
     c1, ztop = (w.w - pic.w) // 2, spec.get("z", 0) + PAINT_TOP
     for x1, y1, x2, y2 in boxes:
@@ -414,12 +411,13 @@ def p_specimen(w, spec, time):
     """The plate beside frame A, THEN and NOW: brass engraved black in the narrow face (4 lines in 72), over the
     watcher that stands before this wall; NOW tarnished, still legible. With spec pattern (2026-12-20, PLAN.md
     "BEFORE's frames are builders' doorways, the pattern plate, the maker's plate"): the pattern plate, the same
-    brass, PATTERN_GAP over it (FRAME A / THE PATTERN / EVERY FRAME OF / THE INSTITUTE / IS CUT TO IT)."""
+    brass, PATTERN_GAP over it (FRAME A / THE PATTERN / EVERY FRAME OF / THE INSTITUTE / IS CUT TO IT). Without
+    lines (no door in the frame yet): the pattern plate alone, where it hangs."""
     lines = spec["lines"]
     aged = time == "N"
     cx = w.w // 2
     brass = mix(BRASS, (116, 104, 74), 0.45) if aged else BRASS
-    bot = engraved(w, lines, cx, SPECIMEN_TOP, brass, BRASS_INK, aged, 941)
+    bot = engraved(w, lines, cx, SPECIMEN_TOP, brass, BRASS_INK, aged, 941) if lines else SPECIMEN_TOP
     if spec.get("pattern"):
         pat = spec["pattern"]
         engraved(w, pat, cx, SPECIMEN_TOP + PATTERN_GAP + plate_height(pat), brass, BRASS_INK, aged, 947)
@@ -496,15 +494,17 @@ def engraved(w, lines, cx, top, metal, ink, aged, seed, space=4, rivets=False, p
 # The ten-year door's maker's plate (2026-12-20, PLAN.md "BEFORE's frames are builders' doorways, the pattern plate,
 # the maker's plate"): the clock department's, at frame 122 in bay C THEN under the rig's second notice (its card from
 # z 90 up), so at a standing man's eye from where he takes the door; NOW at the same place where the rig was. Spun
-# aluminium (MAP21's apparatus edge, gfx_longrun.ALU) riveted, engraved black, the spaces 2 wide (seven lines, 62 in 64)
-MAKER_TOP = 84
+# aluminium (MAP21's apparatus edge, gfx_longrun.ALU) riveted, engraved black, the spaces 2 wide. Nine lines since
+# 2026-12-23 (FROM THE STUDY / OF THE FIRST DOOR), 68 wide on 72 of wall, its foot at 13 over the skirting: so it hangs 10
+# higher than the seven lines did, and so does the card over it (look24.py: z 100)
+MAKER_TOP = 94
 ALU_PLATE, ALU_INK = (196, 200, 204), (24, 26, 30)
 
 
 def maker(w, lines, time):
     aged = time == "N"
     metal = mix(ALU_PLATE, (120, 116, 100), 0.4) if aged else ALU_PLATE
-    engraved(w, lines, w.w // 2, MAKER_TOP, metal, ALU_INK, aged, 953, space=2, rivets=True, pad=7)     # (62 in 64)
+    engraved(w, lines, w.w // 2, MAKER_TOP, metal, ALU_INK, aged, 953, space=2, rivets=True, pad=7)     # (68 in 72)
     if aged:                                                    # a white bloom of corrosion along its foot
         r = random.Random(957)
         bot = MAKER_TOP - plate_height(lines)

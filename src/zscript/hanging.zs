@@ -39,6 +39,39 @@ class AjarHangingBarrow : AjarHangingDecor      // something on wheels
 	States { Spawn: AJ49 A -1; Stop; }
 }
 
+// The builders' board BEFORE in yard A (PLAN.md, "MAP24: one history, as built"; tools/gfx_siteboard.py makes the model;
+// tools/map_lefthanging.py, SITE_BOARD): seen only; what stops a body is a row of eight unseen blocks along it, laid when
+// it begins (it stands square to the axes: the angle 90)
+class AjarSiteBoard : Actor
+{
+	Default
+	{
+		Radius 8;
+		Height 108;
+		RenderRadius 128;
+		+NOINTERACTION +NOBLOCKMAP +NOGRAVITY +DONTSPLASH +NOTELEPORT +NOTAUTOAIMED
+	}
+	States { Spawn: AJ4S A -1; Stop; }
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		Vector2 along = Actor.AngleToVector(angle - 90), back = -Actor.AngleToVector(angle);
+		for (int k = 0; k < 8; k++) Actor.Spawn("AjarSiteBoardBlock", (pos.xy + along * (16 * k - 56) + back * 2, pos.z));
+	}
+}
+
+class AjarSiteBoardBlock : Actor
+{
+	Default
+	{
+		Radius 8;
+		Height 108;
+		+SOLID +DONTTHRUST +NOBLOOD +NOTAUTOAIMED +DONTSPLASH
+		-SHOOTABLE
+	}
+	States { Spawn: TNT1 A -1; Stop; }
+}
+
 // The photograph at the lodge (PLAN.md, "The photograph at the lodge: the design" and "..., as built"): BEFORE a plate
 // camera on a tripod in yard B, lens to pier D (frame 144), whose shutter goes once, when a colour door is first hung
 // there (AjarLeftHanging.TendCamera, map24.zs); from then on the photograph it took hangs in the lobby THEN and NOW.
