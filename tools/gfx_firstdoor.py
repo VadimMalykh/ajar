@@ -52,7 +52,8 @@ LEAF_OPEN = 62                              # the leaf's swing out of the wall's
 WATCHERS = ((232, 880), (400, 880))         # look24.SPOTS: the watchers either side of frame A
 NORTH = 1216                                # yard A's north edge: the Institute's buildings (the slot SB)
 OLD_FACE = 694                              # the old building's west face (x 1024), brought into the picture
-STAFF = ((220, 700, 0), (268, 762, 1), (372, 748, 2), (430, 692, 3))      # four staff: x, y, which
+STAFF = ((211, 716, 0), (266, 762, 1), (372, 748, 2), (443, 712, 3))      # four staff: x, y, which (their feet on the canvas)
+STAFF_HAIR = (0.14, 0.62, 0.29, 0.17)       # their hair's tones in gfx_dogs3.STAFF_HEADS
 LETTER_Z = 144                              # pier A's letter BEFORE (look24.py raises it 48: the tag is under it)
 TAG = ("FOUND", "HANGING.", "NOT OURS.")
 TAG_TOP, TAG_BOT = 130, 99                  # the card on pier A's face over the mouth (the mouth's head is 96)
@@ -139,42 +140,20 @@ def leaf(colour):
     return im
 
 
-def person(im, bx, by, hp, which):
-    """A member of staff in a white coat, seen from behind (a little turned), feet at (bx, by), hp high."""
-    coat, shadow = (234, 232, 222), (190, 190, 186)
-    hair = ((58, 46, 38), (150, 148, 142), (96, 70, 46), (40, 36, 34))[which % 4]
-    trousers = ((52, 52, 60), (70, 62, 54), (46, 48, 56), (60, 60, 64))[which % 4]
-    sh = max(1.0, hp * 0.13)                                   # half the shoulders
-    for k in range(int(hp * 0.1)):                             # its shadow on the clay
-        over(im, int(bx - sh + k), int(by), (70, 56, 40), 0.35)
-    leg = max(1, int(round(hp * 0.07)))
-    top_leg = by - hp * 0.27
-    for dx in (-leg - 0.3, 0.3):
-        for y in range(int(top_leg), int(by)):
-            for x in range(int(round(bx + dx)), int(round(bx + dx)) + leg):
-                over(im, x, y, trousers)
-    y_sh, y_hem = by - hp * 0.80, by - hp * 0.24
-    for y in range(int(y_sh), int(y_hem) + 1):
-        t = (y - y_sh) / max(1, y_hem - y_sh)
-        half = sh * (0.95 + 0.2 * t)
-        for x in range(int(math.floor(bx - half)), int(math.ceil(bx + half))):
-            f = (x + 0.5 - (bx - half)) / (2 * half)
-            col = mix(coat, shadow, max(0.0, f - 0.45) * 1.4)
-            over(im, x, y, col, min(1.0, x + 1 - (bx - half), bx + half - x))
-    if which == 3:                                             # a clipboard held out at his side
-        cx = int(bx + sh + 1)
-        for y in range(int(by - hp * 0.6), int(by - hp * 0.42)):
-            over(im, cx, y, (150, 120, 80))
-            over(im, cx + 1, y, (236, 232, 214))
-    rad = max(1.0, hp * 0.085)
-    hx, hy = bx + (0.3 if which % 2 else -0.3), by - hp * 0.89
-    for y in range(int(hy - rad) - 1, int(hy + rad) + 2):
-        for x in range(int(hx - rad) - 1, int(hx + rad) + 2):
-            d = math.hypot(x + 0.5 - hx, y + 0.5 - hy)
-            if d <= rad + 0.5:
-                side = x + 0.5 > hx + rad * 0.4 and y + 0.5 > hy - rad * 0.2
-                over(im, x, y, (204, 164, 132) if side else hair, min(1.0, rad + 0.5 - d))
-    over(im, int(bx), int(y_sh) - 1, shade(coat, 0.9), 0.7)       # the collar
+def person(im, bx, by, hp, which, eye):
+    """A member of staff in a white coat before the door, feet at (bx, by), hp high, the painter's eye `eye` pixels
+    over the feet: gfx_dogs3.STAFF's yard0 .. yard3, lit from the left, in this painting's colours."""
+    from gfx_dogs3 import PERSON_TONES, staff_pixels
+    trousers = ((52, 52, 60), (84, 74, 62), (46, 48, 56), (60, 60, 66))[which]
+    hair = ((76, 57, 45), (152, 150, 144), (124, 88, 54), (58, 50, 46))[which]
+    paint = dict(coat=(236, 233, 222), skin=(238, 190, 154), hair=hair, cloth=trousers, hose=(188, 146, 120),
+                 shoe=(48, 40, 36), board=(110, 101, 84))
+    base = dict(PERSON_TONES, hair=STAFF_HAIR[which])            # (a tone is painted in: the colour is what it stands for)
+    tints = tuple((m, tuple(v / 255 / base[m] for v in c)) for m, c in paint.items()) + (("shadow", (0.2, 0.16, 0.12)),)
+    ix, iy = int(round(bx)), int(round(by))
+    px = staff_pixels(f"yard{which}", round(hp, 2), round(im.w / 2 - bx, 2), round(eye, 2), 10 ** 6, tints, (0.64, 0.5))
+    for x, y, c, a in px:
+        over(im, ix + x, iy + y, [min(255, 255 * v) for v in c], a)
 
 
 def scene(w, h, aged=False, colour=GREEN, letter="A"):
@@ -304,7 +283,7 @@ def scene(w, h, aged=False, colour=GREEN, letter="A"):
                     if col:
                         over(im, i, j, col, a)
         else:
-            person(im, bx, by, f * 56 / d, k)
+            person(im, bx, by, f * 56 / d, k, by - hy)
     # paint: brushwork, and the years
     for j in range(h):
         for i in range(w):

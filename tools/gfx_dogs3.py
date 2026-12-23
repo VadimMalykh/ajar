@@ -1788,7 +1788,105 @@ KEEPER_BOARD = dict(                      # older, heavy, bald on top, glasses a
 PERSON_LIGHT = (-0.46, 0.7, 0.55)         # to the light: the flash, left of the camera and over it
 PERSON_GLARE = (0.86, 0.1, -0.1)          # and to the frame's glare at the right, which lights their far edges
 PERSON_TONES = {"coat": 0.98, "cloth": 0.29, "shoe": 0.13, "skin": 0.84, "dark": 0.18, "bald": 0.3, "pole": 0.16,
-                "board": 0.4}
+                "board": 0.4, "hair": 0.2, "hose": 0.6}
+
+
+# The Institute's other people (2026-12-23: the painting THE FIRST DOOR, gfx_firstdoor; the board of honour,
+# gfx_institute; the wall newspaper, gfx_longrun). The same body, put together by _staff from a head (STAFF_HEADS) and a
+# pose given in the person's own terms (to his left, up, to his front). A head: cut the hair's ("part" combed over from a
+# parting, "back" combed back, "crop", "ring" bald on top, "bob" to the jaw, "waves" the same in waves, "long" to the
+# shoulders, "bun"), hairtone its tone, wide and jaw the face's breadth, and glasses, moustache, beard, lips, old (the lines
+# of the face), skin (its tone).
+STAFF_HEADS = dict(
+    vera=dict(cut="waves", hairtone=0.56, wide=1.04, jaw=1.1, old=1, lips=0.42),          # near sixty, grey waves
+    anton=dict(cut="back", hairtone=0.62, wide=0.97, jaw=1.0, old=1, moustache=0.42, skin=0.8),
+    nina=dict(cut="bun", hairtone=0.29, wide=0.93, jaw=0.86, lips=0.36, skin=0.88),       # thirty, fair, a bun
+    rita=dict(cut="bob", hairtone=0.13, wide=1.0, jaw=0.95, glasses=1, lips=0.36),        # forty, a black bob, glasses
+    lena=dict(cut="long", hairtone=0.2, wide=0.92, jaw=0.84, lips=0.36, skin=0.9),        # the youngest
+    boris=dict(cut="ring", hairtone=0.3, wide=1.12, jaw=1.3, old=1, skin=0.82),           # heavy, bald
+    pavel=dict(cut="part", hairtone=0.14, wide=0.94, jaw=0.98),                           # thirty, lean, dark
+    osip=dict(cut="crop", hairtone=0.17, wide=1.03, jaw=1.05, glasses=1, beard=0.24))     # a dark beard, glasses
+
+
+def _staff(head, front=(0, 1), look=(0, 1), arms=((), ()), hands=(), build=1.0, belly=0.0, woman=False, nod=0.08, wear="coat",
+           stride=0.0, seed=1, **more):
+    """A person for _person_body: head a name of STAFF_HEADS; front, look as there (x, z; made unit length); arms: each
+    the joints from the shoulder (to his left, up, to his front, radius), hands (to his left, up, to his front); build: the breadth, belly
+    how far it stands out; woman: narrower, a waist, stockings under the hem; wear: "coat" (white), or for a portrait
+    "jacket", "blouse", "roll" (a roll-neck), "shirt" (open at the neck)."""
+    (fx, fz), (lx, lz) = [(a / math.hypot(a, b), b / math.hypot(a, b)) for a, b in (front, look)]
+
+    def at(s, y, f, *r):                                         # his own terms to the picture's
+        return (s * fz + f * fx, y, f * fz - s * fx) + r
+
+    b, g = build, belly
+    rows = ((50.5, 0, 2.5, 2.2), (49.4, 0, 3.9 * b, 2.7), (47.9, 0, 5.3 * b, 3.3), (46, 0, 6.6 * b, 4.0),
+            (42, g * 0.3, 6.4 * b, 4.5 + g * 0.5),
+            (36, g, 5.9 * b, 4.5 + g), (31, g, 6.2 * b, 4.9 + g), (25, g * 0.6, 6.6 * b, 5.2 + g * 0.6),
+            (18.3, 0, 7.0 * b, 5.5))
+    if woman:
+        rows = ((50.2, 0, 2.2, 2.0), (49.0, 0, 3.3 * b, 2.5), (47.4, 0, 5.2 * b, 3.1), (45.4, 0, 5.9 * b, 3.9),
+                (42, 0.4, 5.6 * b, 4.5),
+                (36, 0, 4.7 * b, 3.7), (31, 0, 5.6 * b, 4.6), (25, 0, 6.4 * b, 5.3), (18.0, 0, 6.8 * b, 5.6))
+    coat = tuple((y, *at(0, y, f)[::2], w, d) for y, f, w, d in rows)
+    m, th, kn, an = ("hose", 2.6, 1.75, 1.05) if woman else ("cloth", 3.4, 2.5, 1.75)
+    limbs, feet = [("coat", tuple(at(*j) for j in a)) for a in arms if a], []
+    for k, st in ((-1, stride), (1, -stride)):
+        limbs.append((m, (at(2.9 * k, 29, 0, th), at(3.0 * k, 15.5, 0.8 + st * 0.6, kn), at(3.1 * k, 3, st - 0.6, an))))
+        feet.append((at(3.1 * k, 1.5, st - 1.4), at(4.1 * k, 1.1, st + 4.0)))
+    who = dict(front=(fx, fz), look=(lx, lz), nod=nod, hair="hair",
+               head=(fx * 0.5 + lx * 0.3, 55.3 - 0.5 * woman + 1.2 * ("big" in more), fz * 0.5 + lz * 0.3),
+               seed=seed, coat=coat, limbs=tuple(limbs), hands=tuple((at(*h), (1.6, 1.7, 1.6)) for h in hands),
+               feet=tuple(feet), wear=wear, face=STAFF_HEADS[head], **more)
+    if "board" in more:
+        who["board"] = (at(*more["board"][0]), *more["board"][1:])
+    return who
+
+
+def _arm(k, *joints, b=1.0):
+    """An arm from the shoulder of side k (-1 his right, 1 his left), out over the sleeve's joints."""
+    return ((5.9 * k * b, 44.8, 0, 2.4),) + joints
+
+
+_BUST = dict(arms=(_arm(-1, (-7.4, 36, 0.4, 2.3)), _arm(1, (7.4, 36, 0.4, 2.3))))
+_DOWN_R = _arm(-1, (-8.0, 36.4, -0.6, 2.1), (-8.0, 27.2, 1.6, 1.6))
+_DOWN_L = _arm(1, (8.0, 36.4, -0.6, 2.1), (8.0, 27.2, 1.6, 1.6))
+_POCKET_R = _arm(-1, (-9.0, 36.6, -1.4, 2.2), (-6.2, 30.0, 3.4, 1.9))
+_POCKET_L = _arm(1, (9.0, 36.6, -1.4, 2.2), (6.2, 30.0, 3.4, 1.9))
+BIG = 1.4
+STAFF = dict(
+    # the board of honour's eight, head and shoulders, in the board's order
+    honour0=_staff("vera", (0.25, 1), (0.1, 1), build=1.02, woman=True, wear="blouse", cloth=0.3, seed=2, **_BUST),
+    honour1=_staff("anton", (-0.3, 1), (-0.22, 1), wear="jacket", cloth=0.24, seed=3, **_BUST),
+    honour2=_staff("nina", (0.35, 1), (0.25, 1), build=0.95, woman=True, wear="coat", seed=4, **_BUST),
+    honour3=_staff("rita", (-0.2, 1), (-0.05, 1), woman=True, wear="blouse", cloth=0.17, seed=5, **_BUST),
+    honour4=_staff("lena", (-0.4, 1), (-0.3, 1), build=0.92, woman=True, wear="coat", seed=6, **_BUST),
+    honour5=_staff("boris", (0.2, 1), (0.12, 1), build=1.18, belly=1.0, wear="shirt", cloth=0.42, seed=7,
+                   arms=(_arm(-1, (-9, 36, 0.4, 2.7), b=1.18), _arm(1, (9, 36, 0.4, 2.7), b=1.18))),
+    honour6=_staff("pavel", (0.35, 1), (0.28, 1), wear="jacket", cloth=0.15, seed=8, **_BUST),
+    honour7=_staff("osip", (-0.25, 1), (-0.12, 1), build=1.06, wear="roll", cloth=0.33, seed=9, **_BUST),
+    # the painting's four, in the yard before the door: from behind, their heads turned to it
+    yard0=_staff("pavel", (0.35, -1), (0.97, -0.25), seed=3, arms=(                       # his hands behind his back
+        _arm(-1, (-8.6, 37, -2.6, 2.2), (-1.6, 30.6, -6.2, 1.6)), _arm(1, (8.6, 37, -2.6, 2.2), (1.6, 31.4, -6.4, 1.6))),
+        hands=((-0.4, 30.2, -7.4), (0.6, 31.8, -7.4))),
+    yard1=_staff("anton", (0.9, -0.5), (0.95, -0.3), seed=5, nod=-0.1, arms=(             # he points at the leaf
+        _arm(-1, (-7.6, 45.0, 6.0, 2.0), (-5.6, 46.4, 13.6, 1.5)), _DOWN_L), hands=((-5.4, 46.6, 15.4), (8.0, 25.4, 2.2))),
+    yard2=_staff("nina", (-0.45, -1), (-0.97, -0.25), seed=4, build=0.97, woman=True, arms=(_POCKET_R, _POCKET_L)),
+    # (his board at his side, a hand to his beard)
+    yard3=_staff("osip", (-0.85, -0.45), (-0.95, -0.3), seed=7, nod=0.05, build=1.04, arms=(
+        _arm(-1, (-7.4, 37.6, 5.6, 2.2), (-1.6, 45.6, 7.4, 1.6)), _arm(1, (8.4, 36.4, -0.8, 2.1), (8.8, 30.4, 1.8, 1.6))),
+        hands=((-0.8, 48.4, 6.8), (8.8, 28.6, 2.6)), board=((9.6, 25.4, 3.0), 3.8, 4.8), held=((0.1, -0.995), 1.0, 0.0)),
+    # the newspaper's five at the machine, from the left (big: their heads a little large, to read at 23 pixels a person)
+    press0=_staff("osip", (0.3, 1), (0.2, 1), seed=3, big=BIG, arms=(_DOWN_R, _DOWN_L), hands=((-8, 25.4, 2.2), (8, 25.4, 2.2))),
+    press1=_staff("rita", (0.2, 1), (0.1, 1), seed=5, big=BIG, woman=True, arms=(                 # her hands folded before her
+        _arm(-1, (-7.6, 36.6, 0.6, 2.1), (-1.8, 30.8, 6.4, 1.5)), _arm(1, (7.6, 36.6, 0.6, 2.1), (1.8, 31.4, 6.6, 1.5))),
+        hands=((-0.6, 30.4, 7.4), (0.6, 31.6, 7.6))),
+    press2=_staff("boris", (0, 1), (0, 1), seed=7, big=BIG, build=1.14, belly=1.4, arms=(_POCKET_R, _POCKET_L)),
+    press3=_staff("lena", (-0.2, 1), (-0.1, 1), seed=6, big=BIG, build=0.94, woman=True, arms=(_DOWN_R, _DOWN_L),
+                  hands=((-8, 25.4, 2.2), (8, 25.4, 2.2))),
+    press4=_staff("pavel", (-0.35, 1), (-0.25, 1), seed=8, big=BIG, arms=(                        # a clipboard under his arm
+        _DOWN_R, _arm(1, (8.2, 36.6, 0, 2.1), (3.4, 34.6, 6.6, 1.5))), hands=((-8, 25.4, 2.2), (2.0, 34.4, 7.6)),
+        board=((3.6, 37.6, 7.4), 3.0, 4.2)))
 
 
 def _person_body(who):
@@ -1798,6 +1896,8 @@ def _person_body(who):
     lx, lz = who["look"]
     hx, hy, hz = who["head"]
     cn, sn = math.cos(who["nod"]), math.sin(who["nod"])
+    (tx, tz), up, lean = who.get("held", ((fx, fz), 0.8, 0.6))   # which way the board's back is turned; how it leans
+    big = who.get("big", 1.1)                                    # the head, against the numbers below
     coat, seed = who["coat"], who["seed"]
     top, hem = coat[0][0], coat[-1][0]
 
@@ -1831,9 +1931,53 @@ def _person_body(who):
         return x * fz - z * fx, x * fx + z * fz, rs, rf
 
     def face(x, y, z):                                           # on the head: to his left, up, to his front
-        x, y, z = (x - hx) / 1.1, (y - hy) / 1.1, (z - hz) / 1.1
+        x, y, z = (x - hx) / big, (y - hy) / big, (z - hz) / big
         s, f = x * lz - z * lx, x * lx + z * lz
         return s, y * cn + f * sn, f * cn - y * sn
+
+    def staff_head(s, u, f):
+        """A head of STAFF_HEADS at (s, u, f): the distance to the flesh, and to the hair."""
+        h = who["face"]
+        w, j, cut = h["wide"], h["jaw"], h["cut"]
+        deep = 1.1 if "big" in who else 0.0                     # the hair lower on a small one's brow, to be seen at all
+        g = egg(s, u - 0.6, f + 0.3, 3.0 * w, 3.7, 3.6)           # the skull, the jaw, joined; nose, brow, cheeks, ears
+        e = egg(s, u + 1.9, f - 0.9, 2.2 * j, 2.4, 2.4)
+        t = max(0.0, 1.4 - abs(g - e)) / 1.4
+        g = min(g, e) - t * t * 0.35
+        g = min(g, limb((s, u, f), ((0, 0.6, 3.1, 0.35), (0, -0.9, 3.9, 0.58)), 0))
+        g = min(g, egg(s, u - 1.05, f - 2.55, 2.0 * w, 0.45, 0.9), egg(abs(s) - 1.6, u + 0.9, f - 2.0, 1.0, 0.8, 0.9))
+        g = min(g, egg(abs(s) - 3.0 * w, u + 0.4, f + 0.2, 0.5, 1.1, 0.8))
+        a = math.atan2(s, f + 0.6)
+        if cut == "part":                                        # over from his left, short at the neck
+            r = max(egg(s + 0.2, u - 1.3, f + 0.8, 3.3 * w, 3.7, 3.9),
+                    1.6 - deep + 0.4 * f - 0.28 * s - u if f > 0.4 else -0.4 - deep - u if f > -0.7 else -2.4 - u)
+            r += 0.16 * math.sin(3 * s + 1.5 * f)
+        elif cut == "back":                                      # a high brow, thick, over the ears
+            r = max(egg(s, u - 1.4, f + 1.0, 3.45 * w, 3.7, 4.1),
+                    1.5 - deep + 0.42 * f + 0.1 * abs(s) - u if f > 0.2 else -0.9 - deep - u if f > -0.9 else -2.9 - u)
+            r += 0.14 * math.sin(4 * s)
+        elif cut == "crop":
+            r = max(egg(s, u - 1.0, f + 0.6, 3.2 * w, 3.7, 3.7),
+                    1.1 - deep + 0.45 * f + 0.05 * s * s - u if f > 0.4 else -0.6 - u if f > -0.7 else -2.2 - u)
+        elif cut == "ring":
+            r = max(egg(s, u - 0.2, f + 0.8, 3.45 * w, 3.2, 3.7), u - 1.5, -2.0 - u, f - 0.1)
+        elif cut == "bun":                                       # parted in the middle, over the ears, a knot behind
+            r = max(egg(s, u - 0.9, f + 0.7, 3.5 * w, 3.75, 3.9), 2.5 - 0.26 * s * s - u if f > 0.5 else -1.9 - u)
+            r = min(r + 0.25 * max(0.0, 0.5 - abs(s)), egg(s, u - 0.6, f + 4.6, 2.0, 1.9, 1.7))
+        else:                                                    # down past the ears: a cap with the face's opening cut out
+            low = {"bob": -3.0, "waves": -2.7, "long": -6.4}[cut]
+            k = 0.3 * math.sin(1.9 * u + 2.5 * a) if cut == "waves" else 0.07 * math.sin(9 * a)
+            r = egg(s, u - 0.8, f + 0.7, 3.65 * w, 3.9, 4.0)
+            if u < 0.8:                                          # hanging, a little fuller at the ends
+                r = math.hypot(s / (3.65 * w + 0.05 * (0.8 - u)), (f + 0.7) / 3.9) * 3.7 - 3.7
+            r = max(r - k, low - u)
+            part = 0.35 * abs(s - 0.8)                           # the fringe: from a parting, or cut straight
+            top = 2.7 - part if cut != "bob" else 1.9
+            r = max(r, -max(abs(s) - (2.3 if u > -2 else 2.5) * w, u - top, 0.3 - f))
+        if h.get("beard"):
+            b = max(egg(s, u + 2.0, f - 1.0, 2.55 * j, 2.75, 2.7), u + 1.2 - 0.5 * max(0.0, abs(s) - 1.6), -0.9 - f)
+            r = min(r, b)
+        return g, r
 
     def dist(x, y, z):
         p = (x, y, z)
@@ -1874,8 +2018,8 @@ def _person_body(who):
                 best, what = e, "pole"
         if "board" in who:                                       # its back to us, its head away from him and up
             (cx, cy, cz), w, h = who["board"]
-            s, f = (x - cx) * fz - (z - cz) * fx, (x - cx) * fx + (z - cz) * fz
-            u, n = (y - cy) * 0.8 + f * 0.6, f * 0.8 - (y - cy) * 0.6
+            s, f = (x - cx) * tz - (z - cz) * tx, (x - cx) * tx + (z - cz) * tz
+            u, n = (y - cy) * up + f * lean, f * up - (y - cy) * lean
             e = max(abs(s) - w, abs(u) - h, abs(n) - 0.35)
             if e < best:
                 best, what = e, "board"
@@ -1894,6 +2038,13 @@ def _person_body(who):
                 h = max(egg(s + 0.2, u - 1.3, f + 0.8, 3.3, 3.7, 3.9), 1.5 + 0.45 * f - 0.25 * s - u if f > 0.4 else
                         -0.4 - u if f > -0.7 else -2.2 - u)
                 h += 0.16 * math.sin(3 * s + 1.5 * f)
+            elif who["hair"] == "hair":
+                g, h = staff_head(s, u, f)
+                e = min(limb(p, ((hx - lx * 0.6, hy - 2, hz - lz * 0.6, 1.75), (coat[1][1], coat[1][0], coat[1][2], 2.1)), 0), g)
+                if who["wear"] == "roll":                        # its collar, turned over
+                    g = limb(p, ((coat[0][1], 49.6, coat[0][2], 2.9), (hx * 0.5, 51.4, hz * 0.5, 2.6)), 0)
+                    if g < best:
+                        best, what = g, "coat"
             else:                                                # a ring from ear to ear
                 h = max(egg(s, u - 0.2, f + 0.8, 3.4, 3.2, 3.7), u - 1.6, -2.0 - u, f - 0.1)
             if h < e:
@@ -1902,7 +2053,96 @@ def _person_body(who):
                 best, what = e, w
         return best, what
 
+    def staff_tone(x, y, z, what):
+        """What is painted on one of the STAFF: the face, the hair's strands, the clothes."""
+        h = who["face"]
+        s, u, f = face(x, y, z)
+        if what == "hair":
+            v = h["hairtone"]
+            if h.get("beard") and u < -1.2 and f > 0:            # the mouth in the beard
+                return 0.5 if abs(u + 2.45) < 0.24 and abs(s) < 0.9 else h["beard"]
+            if h["cut"] in ("bob", "long", "waves") and u < 0:
+                return v * (1 + 0.16 * math.sin(7 * math.atan2(s, f + 0.6)))
+            return v * (1 + 0.14 * math.sin(5 * s + 2 * f))
+        if what == "skin":
+            v = h.get("skin", 0.84)
+            if y < 50.8 or f < 1:
+                return v * (0.95 if y < 50.8 else 1.0) if not (h.get("glasses") and y > 50.8 and abs(u - 0.4) < 0.22
+                                                             and f > -0.3) else 0.2
+            e = math.hypot((abs(s) - 1.25) / 0.68, (u - 0.2) / 0.42)
+            if "big" in who:                                     # a face of three pixels: the eyes' shade, the mouth's
+                return 0.2 if e < 1 else h.get("moustache", 0.5) if abs(u + 2.1) < 0.4 and abs(s) < 1.0 else min(1.0, v * 1.2)
+            if h.get("glasses"):
+                g = math.hypot((abs(s) - 1.3) / 1.12, (u - 0.1) / 0.92)
+                if 0.86 < g < 1.12 or abs(u - 0.35) < 0.2 and abs(s) < 0.5:
+                    return 0.2
+            if e < 1:
+                return 0.16
+            if abs(u - 1.15 + 0.12 * abs(abs(s) - 1.2)) < 0.24 and 0.5 < abs(s) < 2.05:
+                return min(v * 0.62, h["hairtone"] + 0.1)        # the brows
+            if h.get("moustache") and abs(u + 1.72 + 0.15 * abs(s)) < 0.42 and abs(s) < 1.6:
+                return h["moustache"]
+            if abs(u + 2.35) < (0.32 if h.get("lips") else 0.24) and abs(s) < 1.05:
+                return h.get("lips", 0.48)
+            if h.get("old") and -2.7 < u < -0.9 and abs(abs(s) - 0.75 + (u + 0.9) * 0.45) < 0.17:
+                return v * 0.72                                  # from the nose to the mouth's corners
+            if abs(u + 1.25) < 0.16 and abs(s) < 0.55:
+                return v * 0.6                                   # under the nose
+            return v
+        if what != "coat":
+            return PERSON_TONES[what]
+        wear, v = who["wear"], who.get("cloth", 0.98)
+        s, f, rs, rf = local(x, y, z)
+        if any(math.dist((x, y, z), c) < 2.4 for c, _ in who["hands"]):
+            return v * 0.62                                      # the cuff's edge
+        if math.hypot(s / rs, f / rf) > 1.25:                    # a sleeve
+            return v
+        if wear == "roll":
+            return v * (0.9 if int((y + 60) * 1.4) % 2 else 1.0)
+        if f < -0.3 * rf:                                        # the back: the half belt, its buttons, the vent, the seam
+            if wear == "coat" and abs(y - 33.4) < 1.0 and abs(s) < 3.8:
+                return 0.5 if abs(y - 33.4) > 0.7 or abs(abs(s) - 3.0) < 0.35 else 0.9
+            if wear == "coat" and abs(s) < (0.45 if y < 26 else 0.2):
+                return 0.35 if y < 26 else 0.75
+            return v
+        if f <= 0.3 * rf:
+            return v
+        w = max(0.0, (y - 41.5) * 0.3)
+        if wear == "shirt":                                      # open at the neck, its collar's points, the braces
+            if y > 46.8 and abs(s) < (y - 46.8) * 0.42:
+                return who["face"].get("skin", 0.84) * 0.92
+            if y > 46 and abs(abs(s) - (y - 46.8) * 0.42 - 0.9) < 0.9:
+                return v * (0.5 if abs(s) - (y - 46.8) * 0.42 > 1.4 else 1.25)
+            return 0.14 if abs(abs(s) - 3.9) < 0.75 else v * 0.7 if abs(s) < 0.25 else v
+        if wear == "blouse":                                     # a dark costume, a white collar laid over it, a brooch
+            if y > 46.4 and abs(s) < (y - 46.4) * 0.32:
+                return 0.7
+            if y > 45.6 and abs(s) < 0.6 + (y - 45.6) * 1.0:
+                return 0.93
+            if math.hypot(s, y - 44.9) < 0.6:
+                return 0.8
+            return v * 0.55 if abs(s) < 0.2 else v
+        if y > 41.5 and abs(s) < w:                              # the opening: shirt and tie; a woman's blouse
+            if wear == "coat" and who["face"].get("lips"):
+                return 0.6 if abs(s) > (y - 45) * 0.3 else who["face"].get("skin", 0.84)
+            return 0.13 if abs(s) < (1.1 if "big" in who else 0.75 - 0.25 * (y > 47.6)) else 0.92
+        if y > 41.5 and abs(s) < w + 0.45:
+            return v * 0.55
+        if y > 41.5 and abs(abs(s) - w - 2.0 + max(0.0, y - 46) * 0.3) < 0.28:
+            return v * 0.62                                      # the lapels
+        if y < 26 and abs(s + 0.5) < (26 - y) * 0.16:
+            return 0.2
+        if y <= 41.5 and abs(s + 0.5) < 0.32:
+            return v * 0.55
+        if y < 41 and min(abs(y - b) for b in (39.4, 34.4, 29.4)) < 0.5 and abs(s - 0.6) < 0.5:
+            return 0.25
+        if abs(y - 42.6) < 0.33 and 2.6 < s < 5.4 or abs(y - 30.2) < 0.33 and 2.6 < abs(s) < 5.6:
+            return v * 0.5
+        return v
+
     def tone(x, y, z, what):
+        if "face" in who and what != "board":
+            return staff_tone(x, y, z, what)
         v = PERSON_TONES[what]
         if what == "skin" and y > 50.5:
             s, u, f = face(x, y, z)
@@ -1942,8 +2182,8 @@ def _person_body(who):
                     v = 0.75
         elif what == "board":
             (cx, cy, cz), w, h = who["board"]
-            f = (x - cx) * fx + (z - cz) * fz
-            if f * 0.8 - (y - cy) * 0.6 < -0.05 or (y - cy) * 0.8 + f * 0.6 > h - 1.5:   # the sheets, one turned over
+            f = (x - cx) * tx + (z - cz) * tz
+            if f * up - (y - cy) * lean < -0.05 or (y - cy) * up + f * lean > h - 1.5:   # the sheets, one turned over
                 v = 0.95
         return v
 
@@ -1955,13 +2195,39 @@ def _person_pixels(name, hp, camx, horizon, wall):
     """The person `name` (KEEPER_...) hp pixels high as [(x, y, luminance, cover)] from his feet's spot (y down), the
     camera camx to the right of it and `horizon` over it, the back wall's foot `wall` pixels over it; first his
     shadow on the floor, then himself."""
-    who = globals()[name]
+    return _person_draw(globals()[name], hp, camx, horizon, wall)
+
+
+@functools.lru_cache(None)
+def staff_pixels(name, hp, camx, horizon, wall, tints=None, light=(0.45, 0.68), SS=3):
+    """One of STAFF, as _person_pixels. tints, for a picture in colour: a tuple of (material, (r, g, b)) that the
+    luminance is multiplied by (materials: PERSON_TONES; "skin", "hair", "coat", ...; "shadow" the colour itself of the
+    shadow on the floor): then each entry has a colour (0..1 each) in the luminance's place. light, SS: _person_draw's."""
+    box = (-int(hp * 0.36), int(hp * 0.7), -int(hp * 1.1) - 1, int(hp * 0.16))
+    return _person_draw(STAFF[name], hp, camx, horizon, wall, dict(tints) if tints else None, box, SS, 0.0, light)
+
+
+@functools.lru_cache(None)
+def staff_portrait(name, w, h, hp, top, cx):
+    """One of STAFF as a portrait w x h, head and shoulders: (x, y, luminance, cover) in the print; the crown `top`
+    pixels under its upper edge, his middle at cx; hp the whole person's height in pixels, were he all there."""
+    foot = top + hp                                              # (the head's crown is about 60 up)
+    x0 = math.floor(cx)
+    px = _person_draw(STAFF[name], hp, 0, hp * 54 / 60, -10 ** 6, None, (-x0, w - x0, -foot, h - foot), 4, cx - x0,
+                      (0.66, 0.52))                              # a studio's: soft
+    return [(x0 + x, foot + y, v, a) for x, y, v, a in px]
+
+
+def _person_draw(who, hp, camx, horizon, wall, tints=None, box=None, SS=3, shift=0.0, light=(0.45, 0.68)):
+    """The work of _person_pixels, staff_pixels and staff_portrait. box: the pixels looked at (x1, x2, y1, y2, from his
+    feet's spot); SS x SS samples a pixel; shift: his middle, a part of a pixel right of that spot; light: how much of
+    it comes from all round, how much from PERSON_LIGHT."""
     dist, tone = _person_body(who)
     k = 60 / hp
     n = math.sqrt(sum(c * c for c in PERSON_LIGHT))
     li = [c / n for c in PERSON_LIGHT]
     ox, oy, oz = camx * k, horizon * k, 200.0
-    SS = 3
+    x1, x2, y1, y2 = box or (-int(hp * 0.36), int(hp * 0.7), -int(hp * 1.04), int(hp * 0.16))
 
     def lit(x, y, z, reach):                                     # 0 in shadow .. 1
         t, r = 0.6, 1.0
@@ -1995,7 +2261,7 @@ def _person_pixels(name, hp, camx, horizon, wall):
             if not -45 < z < 14:
                 return None
             r, far = lit(x, 0.0, z, 60)
-            return (1 - r) * 0.7 * math.exp(-far / 26 if r == 0 else -1.0), False
+            return (1 - r) * 0.7 * math.exp(-far / 26 if r == 0 else -1.0), False, "shadow"
         e = 0.12
         nx = dist(x + e, y, z)[0] - dist(x - e, y, z)[0]
         ny = dist(x, y + e, z)[0] - dist(x, y - e, z)[0]
@@ -2011,29 +2277,33 @@ def _person_pixels(name, hp, camx, horizon, wall):
             dif *= lit(x, y, z, 14)[0]
         dif += 0.32 * max(0.0, sum(a * b for a, b in zip((nx, ny, nz), PERSON_GLARE))) * max(0.3, ao)
         rim = 0.7 + 0.3 * min(1.0, 1.6 * abs(nx * dx + ny * dy + nz * dz))
-        return tone(x, y, z, what) * (0.45 * max(0.2, ao) + 0.68 * dif) * rim, True
+        return tone(x, y, z, what) * (light[0] * max(0.2, ao) + light[1] * dif) * rim, True, what
 
     near = [0.0]
     out, body = [], []
-    for y in range(-int(hp * 1.04), int(hp * 0.16)):
-        for x in range(-int(hp * 0.36), int(hp * 0.7)):
+    dark = tints["shadow"] if tints else 0.05
+    for y in range(y1, y2):
+        for x in range(x1, x2):
             v = c = s = 0.0
-            r = ray((x + 0.5) * k, -(y + 0.5) * k, y >= -wall)
+            rgb = [0.0, 0.0, 0.0]
+            r = ray((x + 0.5 - shift) * k, -(y + 0.5) * k, y >= -wall)
             if near[0] > 1.3 * k:                                # nothing of him in this pixel
                 if r and r[0] > 0.05:
-                    out.append((x, y, 0.05, r[0]))
+                    out.append((x, y, dark, r[0]))
                 continue
             for j in range(SS):
                 for i in range(SS):
-                    r = ray((x + (i + 0.5) / SS) * k, -(y + (j + 0.5) / SS) * k, y >= -wall and i == j)
+                    r = ray((x + (i + 0.5) / SS - shift) * k, -(y + (j + 0.5) / SS) * k, y >= -wall and i == j)
                     if r and r[1]:
                         v, c = v + r[0], c + 1
+                        if tints:
+                            rgb = [a + min(1.1, r[0]) * b for a, b in zip(rgb, tints[r[2]])]
                     elif r:
                         s += r[0]
             if s > 0.05:
-                out.append((x, y, 0.05, s / SS))
+                out.append((x, y, dark, s / SS))
             if c:
-                body.append((x, y, v / c, c / (SS * SS)))
+                body.append((x, y, tuple(a / c for a in rgb) if tints else v / c, c / (SS * SS)))
     return out + body
 
 
