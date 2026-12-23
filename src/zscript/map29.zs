@@ -738,6 +738,7 @@ class Map29 : EventHandler
 	// A start for playing the end alone (the cvar ajar_m29start 1; MAP=MAP29 ./run.sh +set ajar_m29start 1): the night's
 	// work done by script (RED cut and hung in 190, YELLOW in b), the morning come and the turn over with no scene, he in
 	// the vault before VIOLET with a middling pack. All else is the level's own from there: VIOLET's company, the turn's.
+	// ajar_m29start 2: the same, and nobody alive meets him from there on (NobodyComes).
 	void StartInTheVault(PlayerPawn mo)
 	{
 		let h = H();
@@ -774,6 +775,16 @@ class Map29 : EventHandler
 		mo.GiveInventory("Shell", 50);
 		mo.GiveInventory("Clip", 200);
 	}
+	// Start 2: no company comes. No monster stands in this level at its start: all are AjarAmbush things (VIOLET's, the
+	// turn's waves, the town's places), taken away here before any is due. With them go the figures of the first wave on
+	// NOW's square (Map29Figure: gone with its ambusher).
+	void NobodyComes()
+	{
+		let it = ThinkerIterator.Create("AjarAmbush");
+		AjarAmbush a;
+		while (a = AjarAmbush(it.Next())) { a.Destroy(); startKept++; }
+	}
+	int startKept;                         // (the tests) start 2: how many were kept from coming
 	bool startLooked;
 	const VAULT_X = 3896;                  // the vault's middle, by its door (map_secondfix.sdp(1400, 320)): VIOLET leans at x 4114
 	const VAULT_Y = -2560;
@@ -784,7 +795,9 @@ class Map29 : EventHandler
 		if (!startLooked)              // (the level's first tic: its wipe is still over the screen)
 		{
 			startLooked = true;
-			if (level.maptime <= 2 && CVar.GetCVar("ajar_m29start").GetInt() == 1) StartInTheVault(mo);
+			int start = level.maptime <= 2 ? CVar.GetCVar("ajar_m29start").GetInt() : 0;
+			if (start == 1 || start == 2) StartInTheVault(mo);
+			if (start == 2) NobodyComes();
 		}
 		if (mo && mo.player) { WorkTick(); AutoWait(mo); }
 		if (Waiting()) PassTheNight();

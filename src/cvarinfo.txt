@@ -1,7 +1,7 @@
 server noarchive int ajar_autotest = 0;
 server noarchive int ajar_only = 0;
 server noarchive int ajar_lodger_look = 0;
-server noarchive int ajar_m29start = 0;       // MAP29 (map29.zs StartInTheVault): 1 the level starts by day in the vault, the night's work done, VIOLET leaning before him, armed: for playing its end
+server noarchive int ajar_m29start = 0;       // MAP29 (map29.zs StartInTheVault): 1 the level starts by day in the vault, the night's work done, VIOLET leaning before him, armed: for playing its end; 2 the same with everybody dead already: no company comes
 user noarchive bool ajar_pass_inset = true;
 user bool ajar_timelabel = true;         // the time label on the status bar, MAP22 to MAP30 (timelabel.zs; a trial, 2026-12-20): off to compare
 server noarchive int ajar_timelabeltest = 0;  // its test (timelabeltest.zs): 1 every time of MAP22..MAP30 and the label's text; 2 the look (each time held for pictures)

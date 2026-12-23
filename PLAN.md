@@ -72119,7 +72119,9 @@ Task `map29-end-now`. Vadim: "Yes go with 1 for map29 end". A version for him to
 **To play it:** in the worktree, `MAP=MAP29 ./run.sh +set ajar_m29start 1`: by day in the vault, VIOLET leaning before
 him, the night's work done by script (RED in 190, YELLOW in b), the turn over, a shotgun, a super shotgun, a chaingun,
 green armour and shells and bullets given (`map29.zs`, `StartInTheVault`; Claude's guess at a pack). VIOLET's company and
-the turn's come as they do in the level.
+the turn's come as they do in the level. `MAP=MAP29 ./run.sh +set ajar_m29start 2`: the same start with everybody dead
+already: none of the 86 ambushers comes, up to the end (`NobodyComes`; mode 50). No bodies lie about: the level has no
+monster but those.
 
 **Built.**
 - *The way out NOW* (`map_secondfix.now_square`, `now_night_room`): the shelter's brass door is an empty brass frame, id
