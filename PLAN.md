@@ -1856,12 +1856,12 @@ figure goes, the capsule door's look, RED leaving his hands, sound through the m
   and the detail pass are the same in every go ("nothing moves"), and this is seen in one go only.~~ Built
   2026-12-10, "MAP33: the wrecks and the scorched walls (built 2026-12-10)", at the end: the marks are tied to
   the bodies, so they are in go 1 from the start, in go 2 from each death, in go 3 by the record.
-- **To check later (Vadim, 2026-12-10: "add that to plan to check later"): test mode 6's `windByUse` fails.** In
-  the last round of `map33-wrecks` (2026-12-10) it was 0 twice running, and the same on main's own package: the
-  cfg's USE at t 1700 did not arrive and the script's fallback wound the clock at 1771 (`windInGoOne=1` passed).
-  It had passed that morning on main's e76a8b7 package; the round ran at a load average of 34 to 40. Not found:
-  the load, or something main brought. To do: run `tools/smoke_MAP33_6.cfg` on main's package on a quiet machine;
-  if it still fails, find what changed since e76a8b7. Details in "MAP33: the wrecks and the scorched walls".
+- ~~**Test mode 6's `windByUse` fails** (Vadim, 2026-12-10: "add that to plan to check later").~~ Checked 2026-12-23
+  on main's package (ed180e12): the test's fault, not the game's. The cfg held USE for 3 tics only; when the game
+  stalls, several tics run at once and the press is lost. Old cfg, plain: 4 of 4 runs passed (load 6 to 24, wound at
+  t 1701 to 1703); its container paused by turns round t 1700: failed 2 of 2, as on 12-10 (0, by the script at 1771).
+  `tools/smoke_MAP33_6.cfg` now holds USE 40 tics (the script's fallback is at 70): 2 of 2 passed with the same pauses.
+  Likely open to the same: the cfgs that hold USE 3 to 12 tics (TEST_2, LAST_2, THIRD_4, 9, WATER_4, MAP33_2, 4).
 - **An idea, to design (Vadim, 2026-12-18): the goes help each other.** "Level idea was that several temporal
   copies are going through the map together. But in practice they only place where they're really together is the
   last room. Maybe we can at least add something like, in my earlier go I see something that would help me later."
