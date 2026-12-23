@@ -38,10 +38,10 @@ sys.path.insert(0, os.path.dirname(__file__))
 import gfx_power
 
 B36 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-# R's five bays (map_station.py names them BAYS, and then gives the name to the last hall's eight); the sixth, by the
-# steel door, is the stores' shutter now (map_station.py, STORE)
-R_BAYS = [(5376, 2048, 5472, 2144), (6016, 2048, 6112, 2144), (6624, 2048, 6720, 2144),
-          (6944, 2304, 7040, 2400), (6944, 2560, 7040, 2656)]
+# R's three bays (map_station.py names them BAYS, and then gives the name to the last hall's eight); of its other three
+# one, by the steel door, is the stores' shutter now (STORE there) and two are shut, a wall with that shutter's picture
+# (SHUT_BAYS there: the map's own lines, not dressed here)
+R_BAYS = [(5376, 2048, 5472, 2144), (6624, 2048, 6720, 2144), (6944, 2560, 7040, 2656)]
 DOOM_TEX = {"MARBGRAY", "SUPPORT3"}
 
 # MAP33's look as chosen by Vadim from the look board (2026-11-26): group -> look (1 "Temple of Power",

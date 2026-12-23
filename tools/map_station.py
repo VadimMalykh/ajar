@@ -1006,8 +1006,12 @@ R_BOX = (5056, 2048, 7040, 3264)
 CASINGS = [(5248, 2560, 5888, 2752), (6208, 2560, 6848, 2752)]       # the two turbines, 96 high
 SPIDER_PIT = (5888, 2496, 6208, 2816)                                 # between them, 40 deep
 CONDENSERS = [(5376, 2880, 5568, 3072), (6528, 2880, 6720, 3072)]    # 32 deep
-BAYS = [(5376, 2048, 5472, 2144), (6016, 2048, 6112, 2144), (6624, 2048, 6720, 2144),     # south wall
-        (6944, 2304, 7040, 2400), (6944, 2560, 7040, 2656)]     # east wall, 96 high (a third, by the steel door, is the stores now)
+BAYS = [(5376, 2048, 5472, 2144), (6624, 2048, 6720, 2144), (6944, 2560, 7040, 2656)]   # south wall, south, east; 96 high
+# Three more had chaingunners, who are not here any more (the second wave, below): the one by the steel door is the
+# stores (STORE), the other two are shut for good, each a piece of R's own wall with the stores' shutter's picture on
+# it, of its width and pegged as it is (no sector behind: nothing of it can show through a door on GLES). So the
+# stores' shutter is one of a row of shut bays, of which one opens.
+SHUT_BAYS = [(6016, 2048, 6112, 2144), (6944, 2304, 7040, 2400)]     # south wall, east wall: where their floors were
 CASING_H, PIT_SPIDER, PIT_COND, BAY_H = 96, 40, 32, 96
 rfeat = [(c, dict(floor=RF + CASING_H, side="AJBOLT", ftex="AJTRIMF", color=STEELC)) for c in CASINGS]
 rfeat.append((SPIDER_PIT, dict(floor=RF - PIT_SPIDER, ftex="AJPIT", light=150)))
@@ -1021,6 +1025,10 @@ for x1, y1, x2, y2 in CASINGS + BAYS:                         # the islands: no 
     for a, b in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x2, y2), (x1, y2)), ((x1, y2), (x1, y1))):
         if not (a[0] == b[0] == 7040 or a[1] == b[1] == 2048):     # (not along R's walls)
             m.line(a, b, blockmonsters=True)
+for x1, y1, x2, y2 in SHUT_BAYS:
+    a, b = ((x1, y1), (x2, y1)) if y1 == R_BOX[1] else ((x2, y1), (x2, y2))
+    m.cut(a, b)
+    m.line(a, b, mid="AJSHUT", dontpegbottom=True)
 ajarthird.hall(m, 5100, 2100, H_R, 2, RT, GANTRY)
 ajarthird.watch(m, 5120, 3328, GANTRY, H_R, 1)
 ajarthird.win(m, 7000, 3330, H_R, GSHUT, always=True)     # (open in every go: the gantry is part 1's ground)
@@ -1033,8 +1041,8 @@ ajarthird.wind(m, *WINDR, 180)
 MID = lambda b: ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
 POSTS = [(68, *MID(CONDENSERS[0]), 270, CONDENSERS[0], 1), (68, *MID(CONDENSERS[1]), 270, CONDENSERS[1], 2),
          (7, *MID(SPIDER_PIT), 90, SPIDER_PIT, 3),
-         (66, *MID(BAYS[0]), 90, BAYS[0], 1), (66, *MID(BAYS[2]), 90, BAYS[2], 2),
-         (66, *MID(BAYS[4]), 180, BAYS[4], 2),
+         (66, *MID(BAYS[0]), 90, BAYS[0], 1), (66, *MID(BAYS[1]), 90, BAYS[1], 2),
+         (66, *MID(BAYS[2]), 180, BAYS[2], 2),
          (71, 5300, 2300, 90, None, 1), (71, 6150, 3100, 270, None, 2), (71, 6560, 2300, 90, None, 3),
          (71, 5900, 2200, 90, None, 4)]
 # THE SECOND WAVE (gantry.zs; PLAN.md, "MAP33: the gantry fight and part 3 seen ahead: the rough version"): it comes
@@ -1062,7 +1070,7 @@ LAMP_T = 20520                               # AjarThirdLamp
 # its plate: none.
 FAN_KINDS = (67, 7, 16)
 FAN_W, FAN_SHIFT_MAX, SOUTH = 160, 96, 3
-FAN_BAYS = [b for b in BAYS if b[1] == R_BOX[1]]
+FAN_BAYS = [b for b in BAYS + SHUT_BAYS if b[1] == R_BOX[1]]     # (a shut one too: no soot over its shutter)
 # The burn down the edge (args[4] = 4 d + 1): north from the post over its own floor to its edge d away, where the
 # floor drops DRIP_DROP or more (a casing's top: its face toward the gantry); hung from that edge by third.zs.
 DRIP_DROP, NORTH = 48, 1

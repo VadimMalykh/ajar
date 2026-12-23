@@ -1,5 +1,5 @@
 // A WINDOW HALL'S SECOND WAVE, fought by two goes at once (PLAN.md, "MAP33: the gantry fight and part 3 seen ahead:
-// the rough version"; the hall and its watch: third.zs). AjarThirdSecond things (20176, ajarthird.second: args[0] the
+// the rough version" and "...: the full version"; the hall and its watch: third.zs). AjarThirdSecond things (20176, ajarthird.second: args[0] the
 // monster's editor number, args[1] the hall's) name a hall that an AjarThirdWatch watches: the place over it (MAP33's
 // gantry over the turbine hall) that an earlier self crosses. With them the watch is no paradox. Instead:
 //  * in the watched self's own go (MAP33's go 1) the wave comes when the player first stands in the place, alive, and
@@ -28,7 +28,8 @@ extend class AjarTimeHandler
 	Array<Actor> gwMon;         // the wave's monsters of this go, and which of them count as kills
 	Array<int> gwKill;
 	// the tests: what the watched self fired again from the place in this go, of that what hit, the damage it did
-	int gwShots, gwHits, gwDealt;
+	// (gwDealt all of it in the hall; gwDealt1 what of it was not the wave's: the first fight's, the wave come before it is won)
+	int gwShots, gwHits, gwDealt, gwDealt1;
 
 	bool GantryOn() { return seconds.Size() > 0; }
 
@@ -67,7 +68,7 @@ extend class AjarTimeHandler
 		if (tgo <= GantryPart()) { GantryClear(mo); gwDone = -1; }
 		gwMon.Clear(); gwKill.Clear();          // (after the hall's go they are the hall's: held unseen under its record)
 		gwCame = -1;
-		gwShots = gwHits = gwDealt = 0;
+		gwShots = gwHits = gwDealt = gwDealt1 = 0;
 	}
 
 	// (their missiles have no shooter then: CommonClear takes them)
@@ -197,6 +198,10 @@ extend class AjarTimeHandler
 	// (CommonDamaged) the measure
 	void GantryDamaged(WorldEvent e)
 	{
-		if (GantryOn() && e.DamageSource is "AjarGhost" && e.Thing.bIsMonster && HallAt(e.Thing.pos.xy) == gwHi) gwDealt += e.Damage;
+		if (GantryOn() && e.DamageSource is "AjarGhost" && e.Thing.bIsMonster && HallAt(e.Thing.pos.xy) == gwHi)
+		{
+			gwDealt += e.Damage;
+			if (gwMon.Find(e.Thing) == gwMon.Size()) gwDealt1 += e.Damage;
+		}
 	}
 }
