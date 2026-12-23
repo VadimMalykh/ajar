@@ -16,8 +16,8 @@ the street with RED in the brass frame and YELLOW in b, it is day. The level is 
 (he leaves with whatever he carries: RED).
 
 Since 2026-12-23 (task map29-end-now, the ROUGH version of the end NOW; Vadim: "Yes go with 1 for map29 end") the PUZZLE
-ends at the shelter on NOW's square: VIOLET hung in frame 128 there; 190 takes RED alone; VIOLET's far side is the night
-room behind the shelter, which has no other way in or out. The table of variants and the model m29v4.py still know the
+ends NOW: the night room over the shelter, reached on foot from NOW's square (its brass door stands open), VIOLET's far
+side in it, and frame 128, where VIOLET is hung from inside; 190 takes RED alone. The table of variants and the model m29v4.py still know the
 old end (VIOLET in 190): they disagree with this until the finished version.
 
 Frame ids: b 106, c 107, X2's 109, the brass frame ajarmap.HOME (190); the patterns' ids are RED's and YELLOW's far
@@ -41,7 +41,7 @@ import solve                                     # noqa: E402
 from ajarmap import RED, YELLOW, VIOLET, PINK    # noqa: E402
 
 B, C, X2F, BRASS = 106, 107, 109, ajarmap.HOME      # (BRASS: since 2026-12-23 RED's plain frame, no way out)
-WAYOUT = 128                                     # the brass frame at the shelter on NOW's square (map_secondfix NOW_FRAME)
+WAYOUT = 128                                     # the brass frame in NOW's night room (map_secondfix NOW_FRAME)
 PAT_RED, PAT_YELLOW = ajarmap.far_id(RED), ajarmap.far_id(YELLOW)       # 201, 204
 BLANK1, BLANK2 = ajarmap.BLANKS[:2]
 NIGHT, DAY = "night", "day"
@@ -68,6 +68,7 @@ WAYS = [
     ("palace front", "street", "palace", NIGHT, False), ("palace front", "palace", "street", NIGHT, False),
     # the end NOW (2026-12-23): the turn's gate and door 4, both ways, once the morning has come
     ("door 4", "street", "now", DAY, False), ("door 4", "now", "street", DAY, False),
+    ("shelter", "now", "nightroom", None, False), ("shelter", "nightroom", "now", None, False),     # its open doorway, the stair
 ]
 
 
@@ -90,7 +91,7 @@ def puzzle(drop=(), always=(), dawn_hung=None, dawn_at=("street",), brass_only=N
             continue
         hour = None if name in always else hour
         walk.append((a, b, "", "squeeze" if squeeze else "", {"hour": hour} if hour else {}))
-    frames = {B: "palace", BRASS: "palace", WAYOUT: "now", X2F: "X2", C: "market", PAT_RED: "hall", PAT_YELLOW: "X2"}
+    frames = {B: "palace", BRASS: "palace", WAYOUT: "nightroom", X2F: "X2", C: "market", PAT_RED: "hall", PAT_YELLOW: "X2"}
     patterns = {PAT_RED: RED, PAT_YELLOW: YELLOW}
     doors = {VIOLET: dict(home="nightroom", lean="vault"), PINK: dict(home="X3", frame=C),
              BLANK1: dict(blank=True, lean="shop"), BLANK2: dict(blank=True, lean="shop")}
@@ -119,7 +120,7 @@ def _where(p, s):
     out = {}
     for c, loc in zip(sorted(p["doors"]), s[2]):
         name = COLOUR.get(c) or COLOUR.get(p["patterns"].get(cutat.get(c)), f"uncut B{(BLANK1, BLANK2).index(c) + 1}")
-        out[name] = {("frame", B): "b", ("frame", BRASS): "brass", ("frame", WAYOUT): "shelter", ("frame", X2F): "109", ("frame", C): "c",
+        out[name] = {("frame", B): "b", ("frame", BRASS): "brass", ("frame", WAYOUT): "night room", ("frame", X2F): "109", ("frame", C): "c",
                      ("carried",): "hands"}.get(loc, loc)
     return out
 

@@ -72124,14 +72124,18 @@ already: none of the 86 ambushers comes, up to the end (`NobodyComes`; mode 50).
 monster but those.
 
 **Built.**
-- *The way out NOW* (`map_secondfix.now_square`, `now_night_room`): the shelter's brass door is an empty brass frame, id
-  128 (`NOW_FRAME`; 190 is RED's), where MAP10's working frame stands. Behind it `way_home`'s room at MAP10's, MAP22's
-  and MAP28's place (MAP22's coordinates (304, -560)), floor 0: VIOLET's far side in its west end. The brass frame that
-  `way_home` has in the east end IS the shelter's door, so the east end is bare wall. The room has no way in but VIOLET.
-  Both mouths are `way_home`'s: VIOLET hung, walking into the frame ends the level. A warm light over the frame, under
-  the canopy, with no fixture yet. squarecheck: that
-  light is the one difference from MAP22's square NOW, entered in its `OWED` ("MAP29 NOW dressing"; while it stands
-  there another change of MAP29 NOW's dressing would pass unseen); all else 0.
+- *The way out NOW* (`map_secondfix.now_square`, `now_night_room`), the second form. The first had the brass frame in the
+  shelter's outer wall, VIOLET hung in it from the square; Vadim, having played it, 2026-12-23: "Ok, I found exit, bu why
+  this way? Where's our way-out?" Now it is the game's own: the shelter's brass door stands open (an empty doorway in its
+  brass trim, x 288..352, y -208 in MAP22's coordinates; MAP29's (2464..2528, 8688); no frame, it takes no door). Behind it
+  a foot of 16 and four steps of 16 up to the night room over the shelter, at MAP10's, MAP22's and MAP28's place
+  ((304, -560), floor 64), `way_home`'s for VIOLET, clean: her far side in the west end, the empty plain brass frame 128
+  (`NOW_FRAME`; 190 is RED's) in the east end. He walks up with VIOLET in his hands, hangs her in 128, the room opens onto
+  itself, and walking into either end ends the level. The room's gold runner comes down the stair, three warm lights (at
+  the doorway, on the stair, on the landing), no fixtures. Where MAP22 THEN's stair starts at the door, this one starts
+  16 behind it: otherwise a body 48 wide met the doorway's lintel (mapcheck). squarecheck: the light at the doorway is
+  the one difference from MAP22's square NOW, entered in its `OWED` ("MAP29 NOW dressing"; while it stands there another
+  change of MAP29 NOW's dressing would pass unseen); the open doorway itself (stone in MAP22 NOW) counts as a door place.
 - *The Palace's back room* (`map_secondfix_v4.night_room`): the same walls (the fitters' sheet calls it the night room);
   190 in a plain trim for RED alone (`only=5`, no way out); its west end bare wall; no exit there.
 - *Frame b is YELLOW's alone.* A bay also takes "the way-out door", which `fitter.zs` reads off frame 190: with 190
@@ -72139,30 +72143,32 @@ monster but those.
   VIOLET too, which it took until now; hung there it would have opened from the Palace into the shut night room NOW.
 - *The time label*: YOUR OWN TIME on NOW's square (the other maps' words for NOW), 40 YEARS BACK elsewhere, by the place
   (`AjarTimeLabel.SlotAt`, `Map29.NOW_Y`).
-- *The model* (`puzzle29v4.PUZZLE`): door 4 by day both ways, the end at 128, 190 RED's alone: 8 door actions, 493
+- *The model* (`puzzle29v4.PUZZLE`): door 4 by day both ways, the end at 128 in the night room, reached on foot from the square, 190 RED's alone: 8 door actions, 503
   states, 0 stuck, nothing lost for good. **Its table of variants and `m29v4.py` still know the old end.**
 
-**Through door 4 the frame is seen from one side only.** Standing THEN 60 to 100 before door 4 and to its east (about
-(2330, 644), looking north-west) he sees the lit brass frame, and in the doorway itself, turned left, its edge. From straight before the door, from the gateway and from
+**Through door 4 the lit doorway is seen from one side only.** Standing THEN 60 to 100 before door 4 and to its east (about
+(2330, 644), looking north-west) he sees the lit open doorway and the foot of its stair, and in door 4 itself, turned left, its edge. From straight before the door, from the gateway and from
 the turn's camera (2276, -2) he does not: the shelter stands 256 to the side and 208 on, and the doorway is 64 wide and
 32 deep. No lamp mends that: from the gateway the view through the door ends well short of the shelter. Stepping out NOW
-he looks south and has the frame about 50 degrees to his left, just outside a 90 degree view.
+he looks south and has the doorway about 50 degrees to his left, just outside a 90 degree view.
 What would bring it into the turn (not done, a choice for the finished version): the turn's camera put east of door 4.
 
-**Rough, owed to the finished version:** the fights on the new walk; a fixture for the light; the night room's bare east
-end; the words on hanging VIOLET, the game's own, "opens onto the room it hangs in", which is not true of a frame in the
-shelter's wall; the variants and `m29v4.py`; the tests below.
+**Rough, owed to the finished version:** the fights on the new walk; fixtures for the lights; the variants and `m29v4.py`; the tests below.
+
+**"This frame takes the PINK door / and no other."**, said twice in his play with VIOLET in hand, is true and stays: it is
+frame 110, in X3's north end (its trim inlaid with pink), which takes PINK alone, and PINK is in the level, the ten-year-old
+door rusted in frame c between the market and X3. Frame b says "This bay is fitted for the YELLOW door."
 
 **He is to judge:** whether the walk home is found without help; whether the shelter reads as the way out; the length of
-the walk with the companies in; the night room behind VIOLET; RED left hanging.
+the walk with the companies in; RED left hanging.
 
-**Tests.** New: mode 38 (the walk home by real movement and USE from the vault to the level's end; it passed twice on the
-built package, 23 of 23), mode 39 (pictures).
+**Tests.** New: mode 38 (the walk home by real movement and USE from the vault, in at the shelter's doorway, up into the night
+room, VIOLET hung there, out through it: 27 of 27), mode 50 (the same with everybody dead: 32 of 32), mode 39 (pictures).
 MAP29's older modes that check something, each run once on a package of these scripts and this map (1 and 2 before the
 change to frame b, the rest after it). Because the end moved, these fail and are left so:
 - mode 6 (the whole day by hand, with and without companies): `violetSwappedIntoTheBrassFrame` (190 refuses VIOLET),
-  `eightDoorActions` (7: the last is now at the shelter), `wentHome` (it leaves by the Palace).
-- mode 19 (door 4's doorway): `noFrameNowButTheDoorway` (NOW has a second frame, the shelter's).
+  `eightDoorActions` (7: the last is now over the shelter), `wentHome` (it leaves by the Palace).
+- mode 19 (door 4's doorway): `noFrameNowButTheDoorway` (NOW has a second frame, the night room's).
 Failing on main too, so not from this: mode 47 `firstWaveStandsInView`, `figuresGoneAtTheTurn`; the time label test's
 MAP27 (`timeInTest_MAP27_NONE`, `tenYearTakeDown`). All others pass, the label test on MAP29 too. The picture modes (4, 5,
 10, 12, 16, 20, 21, 26, 27, 29 to 32, 34, 36, 42, 43) check nothing and were not run; of them those that pose at 190 or

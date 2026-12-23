@@ -344,7 +344,7 @@ class Map29 : EventHandler
 	const WORK_DELAY = 70;                 // the night's work told this long after the last line is hung
 	const WAIT = 350;                      // the night goes in ten seconds
 	const BRASS_FRAME = 190;               // the Palace's back room's frame, RED's alone (brass, the way out's too, until 2026-12-23), frame b (YELLOW's)
-	const WAY_OUT_FRAME = 128;             // the way out: the brass frame at the shelter on NOW's square (map_secondfix NOW_FRAME; VIOLET's)
+	const WAY_OUT_FRAME = 128;             // the way out: the brass frame in the night room over NOW's shelter (map_secondfix NOW_FRAME)
 	const FRAME_B = 106;
 	const FACE = 90;                       // the wait: he turns to the gate (north)
 	const DAY = 224;                       // MAP22's square THEN (map_dayreturn.DAY)
@@ -697,7 +697,7 @@ class Map29 : EventHandler
 
 	// --- the night's work told ---------------------------------------------------------------------------------------
 	// the two lines hung: RED in the night room's brass frame, YELLOW in frame b (frame b takes
-	// nothing else, since 2026-12-23 not VIOLET either: the way out is the shelter's)
+	// nothing else, since 2026-12-23 not VIOLET either: the way out is NOW's, over the shelter)
 	bool LinesHung()
 	{
 		let h = H();

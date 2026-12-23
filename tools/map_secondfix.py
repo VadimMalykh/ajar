@@ -599,7 +599,7 @@ square()
 # back, the pockets past its ends, the strip behind it and the lane behind that, as MAP22 has them NOW: NOW_LANE,
 # since Vadim's fourth play, 2026-12-11; what led out of the lane shut for good), the kiosk (its door a
 # plain wall, its window's shutter down), the museum's side (its door shut), the fence with its posters, the shelter
-# (its brass door Doom's stone, the route board), the stop's post with its clock stopped at a quarter to twelve
+# (its brass door open, behind it the stair up to the way out; the route board), the stop's post with its clock stopped at a quarter to twelve
 # (MAP10's), the lamps.
 # The old bus's doors: 1, 2, 5, 7, 8 Doom's stone, 6 the brass frame's stone, 3 GREEN's shut face (no portal), 4 the
 # turn's doorway (its frame end: a leafless door fixed in it, so nothing hangs there). No frame, no pick-up. Its own
@@ -643,9 +643,10 @@ KIOSK_GAP = (-448, -384)                # its doorway in the front at y -640 (16
 KIOSK_MEGA = (-352, -768)               # the megasphere
 NOW_WICKET = (432, 496)                 # the depot's gate from the lane (MAP28's wicket) under the porch: Doom's stone
 NOW_HEAD_TAG = 2950                     # the old bus's heads' 3D floors: tags from here on (none of MAP29's own)
-NOW_FRAME = 128                         # the way out's brass frame at the shelter (MAP28's id for its own; 190 is RED's)
-NOW_FRAME_MOUTH = ((288, -208), (352, -208))
-NOW_NIGHT_ROOM = (304, -560)            # the night room's south-west corner (MAP10's, MAP22's, MAP28's), floor 0 here
+NOW_FRAME = 128                         # the way out's brass frame in the night room (MAP28's id for its own; 190 is RED's)
+NOW_SHELTER_DOOR = (288, -216, 352, -208)       # the shelter's brass door, open: its trim, no door, no frame
+NOW_LINE = 64                           # the night room's floor over the shelter (MAP10's, MAP22's, MAP28's LINE)
+NOW_NIGHT_ROOM = (304, -560)            # ... its south-west corner (theirs)
 NOW_CTL_Y = NDY                         # their control sectors west of everything, at NOW's y
 
 
@@ -679,7 +680,7 @@ def now_square():
     the gateway with the street seen over it, MAP22's fixtures as NOW finds them, the lamps, the benches as bodies,
     then (finish) the old bus a block, the open ground under NOW's sky at SKY_TOP with the houses round it, the lamps'
     pools, the sky rule (the lane's north side the fence alone since task depot-fence: depot_side()). What is the level's own is laid over it: the kiosk open (its door gone, the
-    secret), its window's shutter down behind the bars, the museum's door shut, the shelter's brass door Doom's stone,
+    secret), its window's shutter down behind the bars, the museum's door shut, the shelter's brass door open,
     the route board with line 4 lit, the old bus's doors (1, 2, 5, 7, 8 Doom's stone, 6 the brass frame's stone, 3
     GREEN's shut face, 4 the turn's doorway's frame end, its plate lost), the wicket Doom's stone, the stop's post, the
     sky transfer. (Until 2026-12-13 its own code: the sky at the bus's height, the bus free-standing as two faces, no
@@ -726,13 +727,11 @@ def now_square():
     S.line((k1, -640), (k2, -640), mid="AJ29KS", upper="AJQK", dontpegtop=True)
     S.line((k1, -656), (k2, -656), upper="AJSAFE", dontpegtop=True)
     S.thing(*KIOSK_MEGA, 83)
-    # the shelter's brass door Doom's stone; the route board: line 4 lit (it runs: the turn's doorway)
-    # (since 2026-12-23 no stone: the level's way out, an empty brass frame where MAP10's working one stands; Vadim:
-    # "Yes go with 1 for map29 end". VIOLET hung in it opens onto the night room behind, now_night_room() below)
-    ajarmap.recess(S, *NOW_FRAME_MOUTH, (0, -1), 0, NOW_FRAME, ajarmap.far_id(VIOLET), trim=BRASS,
-                   home=ajarmap.far_id(VIOLET))
-    S.line(*NOW_FRAME_MOUTH, id=ajarmap.HOME_MOUTH)
-    S.thing(320, -180, 9800, height=84, args=(255, 196, 112, 120))      # lit: a warm light over it, under the canopy (a
+    # the shelter's brass door open; the route board: line 4 lit (it runs: the turn's doorway)
+    # (since 2026-12-23 no stone: the door stands open, an empty doorway in its brass trim, and behind it the stair up
+    # to the level's way out, now_night_room() below)
+    S.sector(rect(*NOW_SHELTER_DOOR), floor=0, ceil=96, light=170, wall=BRASS[0], ftex=BRASS[1], ctex=BRASS[1])
+    S.thing(320, -180, 9800, height=84, args=(255, 196, 112, 120))      # lit: a warm light at it, under the canopy (a
     #                                                                     fixture for it is the finished version's)
     for i in range(8):
         p, q = (512, -56 - 16 * i), (512, -72 - 16 * i)
@@ -793,18 +792,28 @@ def now_square():
 
 
 def now_night_room(S):
-    """The night room of the way out, behind the shelter where MAP10, MAP22 and MAP28 have theirs (ajarmap.way_home's
-    room, clean): VIOLET's far side in its west end; the brass frame that way_home has in the east end is the shelter's
-    door, so the east end is the room's bare wall. No way in but VIOLET. Both mouths, the frame's and the far side's, are
-    way_home's (HOME_MOUTH): VIOLET hung in the frame, walking into either ends the level (AjarHandler.ComeHome)."""
+    """The way out NOW (2026-12-23), over the shelter where MAP10, MAP22 and MAP28 have theirs: ajarmap.way_home for
+    VIOLET, clean, on the floor NOW_LINE, and MAP22 THEN's way up to it: behind the shelter's open doorway four steps of 16,
+    160 wide, a landing, the night room's north side open over 144. He walks up with VIOLET in his hands, hangs it in the
+    brass frame NOW_FRAME in the room's east end, and the room opens onto itself (AjarHandler.ComeHome)."""
     x, y = NOW_NIGHT_ROOM
-    ajarmap.room(S, [x, x + 320], [y, y + 96, y + 160, y + 256], lambda i, j: j == 1, ceil=160, light=150,
-                 wall="AJXW2", ftex="AJXG2", rug="AJXR2", ctex="AJXC2", floor=0)
-    a, b = (x, y + 96), (x, y + 160)
-    ajarmap.recess(S, a, b, (-1, 0), 0, ajarmap.far_id(VIOLET), NOW_FRAME, far_colour=VIOLET)
-    S.line(a, b, id=ajarmap.HOME_MOUTH, upper="AJXW2", dontpegtop=True)      # (over it the room's wall, as MAP28's)
-    for cx, cy in ((32, 48), (32, 208), (288, 48), (288, 208)):
-        S.thing(x + cx, y + cy, 35)                               # candelabra
+    ajarmap.way_home(S, x, y, VIOLET, floor=NOW_LINE, frame=NOW_FRAME)
+    passage = dict(light=170, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
+    # (the runner comes down the stair to the doorway, and two warm lights: from the square it is to read as a lit way in)
+    up = dict(steps=4, depth=16, ceil=NOW_LINE + 96)
+    # (a foot of 16 before the first step: with the steps at the doorway, 96 high, a body 48 wide met its lintel)
+    for x1, x2, look in ((288, 352, dict(passage, ftex="AJXR2", light=200)), (352, 448, dict(passage, light=200))):
+        S.sector(rect(x1, -232, x2, -216), floor=0, ceil=NOW_LINE + 96, **look)
+        ajarmap.stairs(S, (x1, -232), (x2, -232), (0, -1), 0, NOW_LINE, **up, **look)
+    for i in range(4):                                   # (over the risers too)
+        S.line((288, -232 - 16 * i), (352, -232 - 16 * i), lower="AJXR2")
+    S.line((288, -216), (352, -216), upper="AJXW2", dontpegtop=True)        # over the doorway, from the stair
+    S.thing(320, -250, 9800, height=56, args=(255, 196, 112, 112))
+    S.thing(400, -312, 9800, height=72, args=(255, 196, 112, 144))
+    S.sector(rect(288, y + 256, 448, -296), floor=NOW_LINE, ceil=NOW_LINE + 96, **passage)
+    S.line((x, y + 256), (448, y + 256), upper="AJXW2", dontpegtop=True)
+    for xx in (x, x + 320):                              # over the far side and the frame, the room's wall
+        S.line((xx, y + 96), (xx, y + 160), upper="AJXW2", dontpegtop=True)
 
 
 _now = now_square()
