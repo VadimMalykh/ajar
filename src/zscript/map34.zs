@@ -26,6 +26,16 @@
 //  6  room 3: go 1 crosses bridge 1 late; go 2 throws the lever before it has: the universe ends when go 1's self
 //     reaches bridge 1. (The second version's MODE 4; its rooms 4 to 6 and the fight are gone, and their modes.)
 //  7  room 3 THEN: go 1 waits on bridge 1 THEN; go 2 throws the lever while it is there: the universe ends.
+//  8  the specimen's stray rocket: go 1 baits W1, and the creature begins a volley as he stands before K's clocked
+//     doorway and goes through it: none of its rockets flies at him THEN (north, through F), W2 stays whole; go 2,
+//     its record played to the end from beside the box: W2 still whole.
+//  9  other arms at the rack: every weapon, a backpack, more ammunition than fits without one, the plasma rifle in
+//     his hands (from the level's start); then the fist in his hands; then the chainsaw, a super shotgun with no
+//     shells, no pistol. Each taken, shown on the shelves, given back as it was.
+// 10  the walk (3), then the game it saved as he landed in the end's hall loaded (tools/smoke_MAP34_10.cfg: the
+//     autosave itself), everything as it was saved, the end (4) from there to the exit. Leans on chance as 4 does.
+// 11  the rig's four goes, W coming down behind him: saved in the middle of it, loaded, he runs back at it: down,
+//     sealed, he outside; saved and loaded again once it is sealed: still shut; on to the end's start room.
 // THEN is NOW + (0, 8192), past y 6144. Room 2 (floor 0): N y 0..512, P x 192..320 over the trench y 512..832, F to
 // 1152, G x 224..288 at y 1152..1168, the passage to 1296; the doorway 102 in N's east wall at y 192..256, the lever
 // at y 264..328 (seized NOW: thing 6031); cause 31; the start (256, 64); the hatch's window x 160..352 in N's south
@@ -361,14 +371,15 @@ class Map34Test : EventHandler
 		return s;
 	}
 
-	// The tests' own arms before the level takes them (MODE 3, 4 and 1): a shotgun in his hands, its shells, the
+	// The tests' own arms before the level takes them (MODE 3, 4, 10, 11 and 1; MODE 9: Outfit): a shotgun in his hands, its shells, the
 	// pistol start's pistol and bullets, and green armour, so that what is taken and given back is more than a pistol
 	override void PlayerEntered(PlayerEvent e)
 	{
 		int mode = Mode();
-		if (!(level.mapname ~== "MAP34") || (mode != 1 && mode != 3 && mode != 4)) return;
+		if (!(level.mapname ~== "MAP34") || (mode != 1 && mode != 3 && mode != 4 && mode != 9 && mode != 10 && mode != 11)) return;
 		let mo = players[e.PlayerNumber].mo;
 		if (!mo) return;
+		if (mode == 9) { Outfit(PlayerPawn(mo), 0); return; }
 		mo.GiveInventory("Shotgun", 1);
 		let sh = mo.FindInventory("Shell");
 		if (sh) sh.Amount = 17;
@@ -381,7 +392,9 @@ class Map34Test : EventHandler
 	{
 		int mode = Mode();
 		if (!mode || !(level.mapname ~== "MAP34")) return;
-		if (mode == 4) Check("levelLeftForMAP26", e.NextMap ~== "MAP26" && stage == 9 && arms && arms.given, String.Format("next %s stage %d", e.NextMap, stage));
+		if (mode >= 8 && !(mode == 10 && stage == 9)) return;       // (a game loaded: the level goes on)
+		if (mode == 10) CVar.FindCVar("ajar_done").SetInt(1);
+		if (mode == 4 || mode == 10) Check("levelLeftForMAP26", e.NextMap ~== "MAP26" && stage == 9 && arms && arms.given, String.Format("next %s stage %d", e.NextMap, stage));
 		Sum();
 		CVar.FindCVar("ajar_autotest").SetInt(0);       // the next level is not to take the test up
 	}
@@ -410,6 +423,8 @@ class Map34Test : EventHandler
 		if (!c2) c2 = tn.FindCause(31);
 		if (!c3) c3 = tn.FindCause(32);
 		int t = tic++;
+		if (!live && t > 0) { loads++; Loaded(mo, mode); }          // a saved game has just been loaded
+		live = true;
 		if (!th.paradox) { if (mortal) mo.player.cheats &= ~CF_GODMODE; else mo.player.cheats |= CF_GODMODE; }
 		if (t % 35 == 0)
 			Console.Printf("AJARTEST t=%d pos=(%d,%d,%d) %s room=%d go=%d ot=%d at=%d selves=%d causes=%d,%d bridges=%d,%d,%d THEN %d,%d,%d paradox=%d health=%d stage=%d",
@@ -423,6 +438,11 @@ class Map34Test : EventHandler
 		else if (mode == 5) Alone(mo, t);
 		else if (mode == 6) EarlyThrow(mo, t);
 		else if (mode == 7) ThenUnder(mo, t);
+		else if (mode == 8) Stray(mo, t);
+		else if (mode == 9) OtherArms(mo, t);
+		else if (mode == 10) WalkLoadEnd(mo, t);
+		else if (mode == 11) WayDownLoad(mo, t);
+		Note(mo);
 	}
 
 	// ======================================================================================
@@ -637,7 +657,7 @@ class Map34Test : EventHandler
 				Check("theGameSavedAsHeLands", arms.saved && arms.savedAt > stageAt, String.Format("saved %d at %d", arms.saved, arms.savedAt));
 				Next();
 				stage = 5;
-				Sum();
+				if (Mode() == 3) Sum();
 			}
 		}
 	}
@@ -869,6 +889,280 @@ class Map34Test : EventHandler
 		}
 	}
 
+
+	// ======================================================================================
+	// MODE 8: the specimen's stray rocket
+	int volleyAt, volleyFired, strays;
+	void Finish() { Sum(); CVar.FindCVar("ajar_done").SetInt(1); }
+	Vector2 SP(double x, double y) { return (SPEC_X + x, SPEC_Y + y); }
+	void Stray(PlayerPawn mo, int t)
+	{
+		if (t == 3) Go(mo, SPEC_X + 230, SPEC_Y + 40, 45);
+		if (t < 5 || summed || !spec.Ready()) return;
+		let a = spec.It();
+		int g = GoNum(), key = 80 + g;
+		// a rocket of the creature's flying north: at him THEN
+		let it = ThinkerIterator.Create("AjarSpecRocket");
+		Actor r;
+		while (r = Actor(it.Next())) if (r.bMissile && r.vel.y > 1) strays++;
+		if (t == 4000) { Check("strayRunInTime", false, String.Format("go %d leg %d", g, legNow)); Finish(); return; }
+		if (g == 1)
+		{
+			if (Leg(0, key) && spec.Bait(mo, SP(667, 461), SP(728, 516), spec.w1, SP(728, 516))) Next();
+			if (Leg(1, key) && spec.w1.IsOpen() && To(mo, SP(750, 300))) Next();
+			Leg2(mo, 2, key, SP(840, 300));
+			if (Leg(3, key) && To(mo, SP(1000, 352)))
+			{
+				a.target = mo;
+				a.SetState(a.MissileState);         // (chance begins it anywhere on this way; here for certain)
+				volleyAt = t;
+				volleyFired = spec.keeper.firedRec;
+				Next();
+			}
+			if (Leg(4, key) && Since() >= 12) Next();       // its first rocket at him here, NOW; the rest are due THEN
+			if (Leg(5, key) && (!InThen(mo) ? To(mo, SP(1100, 352)) : true)) Next();
+			Leg2(mo, 6, key, SP(1000, OFF + 352));
+			Leg2(mo, 7, key, SP(976, OFF + 208));
+			if (Leg(8, key) && t >= volleyAt + 140)
+			{
+				Check("strayTheVolleyBegunAtHimNow", spec.keeper.firedRec > volleyFired && InThen(mo), String.Format("%d fired since it began", spec.keeper.firedRec - volleyFired));
+				Check("strayNoneFiredAtHimThen", strays == 0 && spec.w2.bursts == 0 && !spec.w2.blown && spec.w2.IsShut(),
+					String.Format("north for %d tics, W2 opened %d times, %.2f open", strays, spec.w2.bursts, spec.w2.Opened()));
+				Next();
+			}
+			Leg2(mo, 9, key, SP(912, OFF + 380));
+			if (Leg(10, key)) To(mo, SP(912, OFF + 520));
+		}
+		if (g == 2)
+		{
+			if (Leg(0, key) && Since() == 3) Check("strayGo2ItsRecordPlayed", spec.keeper.played && spec.w2.IsShut());
+			if (Leg(0, key) && Since() > 3 && !spec.keeper.played)
+			{
+				Check("strayW2WholeWhenItIsPlayedAgain", spec.keeper.replayed > 0 && strays == 0 && spec.w2.bursts == 0 && spec.w2.IsShut(),
+					String.Format("%d rockets again, north for %d tics, W2 opened %d times, %.2f open", spec.keeper.replayed, strays, spec.w2.bursts, spec.w2.Opened()));
+				Finish();
+			}
+		}
+	}
+
+	// ======================================================================================
+	// MODE 9: other arms than the walk's
+	const OUTFITS = 3;
+	int outfitN;
+	string outfitWas, outfitShows;
+	class<Weapon> outfitHeld;
+	// the weapons, the ammunition with its limits, the backpack: in a fixed order
+	string ArmsList(PlayerPawn mo)
+	{
+		static const name what[] = { 'Fist', 'Chainsaw', 'Pistol', 'Shotgun', 'SuperShotgun', 'Chaingun', 'RocketLauncher', 'PlasmaRifle', 'BFG9000', 'Clip', 'Shell', 'RocketAmmo', 'Cell', 'Backpack' };
+		string s = "";
+		for (int i = 0; i < what.Size(); i++)
+		{
+			class<Inventory> c = what[i];
+			let v = mo.FindInventory(c);
+			if (!v) continue;
+			if (v is "Ammo") s.AppendFormat(" %s %d/%d", what[i], v.Amount, v.MaxAmount);
+			else s.AppendFormat(" %s", what[i]);
+		}
+		return s;
+	}
+	void Outfit(PlayerPawn mo, int n)
+	{
+		static const name guns[] = { 'Chainsaw', 'Pistol', 'Shotgun', 'SuperShotgun', 'Chaingun', 'RocketLauncher', 'PlasmaRifle', 'BFG9000' };
+		static const name ammo[] = { 'Clip', 'Shell', 'RocketAmmo', 'Cell' };
+		static const int amt[] = { 387, 93, 71, 555,   212, 3, 0, 40,   0, 0, 100, 1 };       // (over 200, 50, 50, 300: the backpack's)
+		static const string has[] = { "11111111", "01101111", "10010100" };
+		static const name hand[] = { 'PlasmaRifle', 'Fist', 'Chainsaw' };
+		if (!mo.FindInventory("Backpack")) mo.GiveInventory("Backpack", 1);
+		for (int i = 0; i < guns.Size(); i++)
+		{
+			class<Inventory> c = guns[i];
+			bool want = has[n].Mid(i, 1) == "1";
+			if (want && !mo.FindInventory(c)) mo.GiveInventory(c, 1);
+			if (!want && mo.FindInventory(c)) mo.TakeInventory(c, 1);
+		}
+		for (int i = 0; i < ammo.Size(); i++)
+		{
+			class<Inventory> c = ammo[i];
+			if (!mo.FindInventory(c)) mo.GiveInventory(c, 1);
+			let v = mo.FindInventory(c);
+			if (v) v.Amount = amt[n * 4 + i];
+		}
+		class<Weapon> h1 = hand[n];
+		let w = Weapon(mo.FindInventory(h1));
+		if (w) { mo.player.ReadyWeapon = w; mo.player.PendingWeapon = WP_NOCHANGE; }
+		outfitHeld = h1;
+		outfitWas = ArmsList(mo);
+		outfitShows = "";
+		int k = 0;
+		for (int i = 0; i < guns.Size(); i++) if (has[n].Mid(i, 1) == "1") outfitShows.AppendFormat(" %d:%s", k++, guns[i]);
+	}
+	void OtherArms(PlayerPawn mo, int t)
+	{
+		if (summed || t < 5) return;
+		int key = 90 + outfitN;
+		if (Leg(0, key) && Since() >= 5)
+		{
+			Check(String.Format("outfit%dTakenAndShown", outfitN), arms.taken && !arms.given && FistOnly(mo) && mo.FindInventory("Backpack")
+				&& Shelves("Map34ArmsShelf") == outfitShows && Shelves("Map34ArmsRack") == outfitShows,
+				String.Format("shelf%s; now%s", Shelves("Map34ArmsShelf"), ArmsList(mo)));
+			Next();
+		}
+		if (Leg(1, key) && Since() >= 40) { Go(mo, END_X + 1120, END_Y - 60, 270); Next(); }      // (the fist up in his hands)
+		if (Leg(2, key) && (To(mo, (END_X + 1120, END_Y - 200)) || arms.given)) Next();
+		if (Leg(3, key) && Since() >= 70)
+		{
+			let w = mo.player.ReadyWeapon;
+			Check(String.Format("outfit%dBackAsItWas", outfitN), arms.given && ArmsList(mo) == outfitWas && arms.healthAtGive == arms.healthAfterGive
+				&& arms.armorAtGive == arms.armorAfterGive && Shelves("Map34ArmsRack") == "", String.Format("was%s; is%s", outfitWas, ArmsList(mo)));
+			Check(String.Format("outfit%dInHisHandsAgain", outfitN), w && w.GetClass() == outfitHeld,
+				String.Format("was %s, is %s", outfitHeld.GetClassName(), w ? w.GetClassName() : 'none'));
+			outfitN++;
+			if (outfitN == OUTFITS) { Finish(); return; }
+			// the next: as at the level's start, the arms not yet taken
+			Go(mo, 256, 64, 90);
+			Outfit(mo, outfitN);
+			arms.taken = arms.given = false;
+			arms.held = null;
+			arms.weapons.Clear(); arms.ammoKept.Clear(); arms.ammoAmt.Clear();
+		}
+	}
+
+	// ======================================================================================
+	// A saved game loaded in the middle (MODE 10, 11). `live` is not saved: false in the first tic after a load. What
+	// the last tic left is noted each tic (Note), so the saved game holds what it is to be when it is loaded.
+	transient bool live;
+	int loads;                  // times loaded, as the game that is on remembers it
+	int askAt;                  // the tic (tic) the cfg is asked to load
+	int notedHealth, notedArmor, notedMega;
+	Vector3 notedAt;
+	double notedWay;
+	string notedArms;
+	void Note(PlayerPawn mo)
+	{
+		if (Mode() < 10) return;
+		notedAt = mo.pos;
+		notedHealth = mo.health;
+		notedArmor = Map34Arms.ArmorOf(mo);
+		notedMega = MegaInHall();
+		notedArms = ArmsSaid(mo);
+		notedWay = rig.way ? rig.way.Opened() : -1;
+	}
+	// after the save: everything made other than it was, and the cfg asked to load
+	void Spoil(PlayerPawn mo)
+	{
+		Go(mo, 256, 64, 90);
+		mo.A_SetHealth(57);
+		mo.player.health = 57;
+		mo.GiveInventory("Shotgun", 1);
+		askAt = tic;
+		CVar.FindCVar("ajar_flipload").SetInt(1);
+	}
+	void Loaded(PlayerPawn mo, int mode)
+	{
+		Info(String.Format("loaded (%d) at t=%d: at (%d,%d,%d), noted (%d,%d,%d)", loads, tic, mo.pos.x, mo.pos.y, mo.pos.z, notedAt.x, notedAt.y, notedAt.z));
+		Check(String.Format("load%dHimAsSaved", loads), (mo.pos - notedAt).Length() < 40 && mo.health >= notedHealth && Map34Arms.ArmorOf(mo) >= notedArmor
+			&& FistOnly(mo) && arms.taken && !arms.given && arms.weapons.Size() == 2 && arms.held == "Shotgun" && !askAt,
+			String.Format("%s (noted %s); kept %d weapons, held %s", ArmsSaid(mo), notedArms, arms.weapons.Size(), arms.held ? arms.held.GetClassName() : 'none'));
+		if (mode == 10)
+			Check("loadedInTheEndsHall", arms.saved && mo.pos.x > END_X && mo.pos.y > END_Y && mo.pos.z < END_Z + 25 && !th.goes && !th.paradox
+				&& th.won.Find(4) < th.won.Size() && th.won.Find(5) < th.won.Size() && rig.way.sealed && rig.way.IsShut(),
+				String.Format("saved %d at %d, now %d, rooms over %d, W sealed %d", arms.saved, arms.savedAt, level.maptime, th.won.Size(), rig.way.sealed));
+		if (mode == 11 && loads == 1)
+			Check("loadedWhileTheWayComesDown", rig.way.behind && !rig.way.sealed && rig.way.Opened() > 0.05 && rig.way.Opened() < 0.95
+				&& abs(rig.way.Opened() - notedWay) < 0.2 && rig.way.Past(mo) > 0,
+				String.Format("%.2f open, noted %.2f, he %.0f past it", rig.way.Opened(), notedWay, rig.way.Past(mo)));
+		if (mode == 11 && loads == 2)
+			Check("loadedOnceItIsSealed", rig.way.behind && rig.way.sealed && rig.way.IsShut() && !th.CrewWayOpen(57) && rig.way.Past(mo) > 0,
+				String.Format("%.2f open, he %.0f past it", rig.way.Opened(), rig.way.Past(mo)));
+	}
+
+	// MODE 10: the walk, the hall's own autosave loaded, the end from where he stands in it
+	bool endOn;
+	void WalkLoadEnd(PlayerPawn mo, int t)
+	{
+		if (endOn)
+		{
+			TheEnd(mo, t);
+			if (stage == 1 && t == stageAt + 35 * 150) { Check("theEndSolvedDOpen", false, "not in 150 seconds"); stage = 8; Sum(); }
+			if (stage == 8) CVar.FindCVar("ajar_done").SetInt(1);
+			return;
+		}
+		if (stage != 5) { Walkthrough(mo, t); if (summed) CVar.FindCVar("ajar_done").SetInt(1); return; }
+		if (!loads)
+		{
+			if (!askAt && tic > legAt + 20) Spoil(mo);
+			else if (askAt && tic == askAt + 350) { Check("theAutosaveLoaded", false, "no load in ten seconds"); Finish(); }
+			return;
+		}
+		endOn = true;
+		endt.fromHall = true;
+		mortal = true;
+		stage = 1; stageAt = t;
+	}
+
+	// MODE 11: W coming down behind him, saved and loaded
+	int waySavedAt, wayDownAt, wayLoadedAt, wayIn;
+	void WayDownLoad(PlayerPawn mo, int t)
+	{
+		if (summed) return;
+		if (t == 3) { Walkthrough(mo, t); Go(mo, 1200, 5408, 0); stage = 2; stageAt = t; return; }
+		if (th.paradox || stage < 4) { Walkthrough(mo, t); if (summed) Finish(); return; }
+		let w = rig.way;
+		if (!loads)
+		{
+			if (askAt) { if (tic == askAt + 350) { Check("theWaySaveLoaded", false, "no load in ten seconds"); Finish(); } return; }
+			To(mo, (RIG_X + 1700, 5408));
+			if (!waySavedAt && w.behind && w.Opened() < 0.8) { waySavedAt = t; LevelLocals.MakeAutoSave(); Info(String.Format("saved with W %.2f open, he %.0f past it", w.Opened(), w.Past(mo))); }
+			if (waySavedAt && t == waySavedAt + 30)
+			{
+				Check("wayDownWithNoLoad", w.sealed && w.IsShut());
+				Spoil(mo);
+			}
+			return;
+		}
+		int key = 110 + loads;
+		if (loads == 1)
+		{
+			if (Leg(0, key))
+			{
+				if (!wayLoadedAt) wayLoadedAt = t;
+				// straight back at it, at a run
+				mo.angle = 180;
+				mo.vel.xy = (-RUN, 0);
+				if (w.Past(mo) < 0) wayIn++;
+				if (!wayDownAt && w.sealed) wayDownAt = t;
+				if (t == wayLoadedAt + 175)
+				{
+					Check("wayDownAfterTheLoad", w.sealed && w.IsShut() && wayDownAt && wayDownAt - wayLoadedAt <= 14 && wayIn <= 1 && w.Past(mo) >= 0 && w.Past(mo) < 24,
+						String.Format("down %d tics after the load, in its way %d tics, he %.1f past it, %.2f open", wayDownAt - wayLoadedAt, wayIn, w.Past(mo), w.Opened()));
+					LevelLocals.MakeAutoSave();
+					Next();
+				}
+				return;
+			}
+			if (Leg(1, key) && !askAt) { To(mo, (RIG_X + 1700, 5408)); if (Since() == 30) Spoil(mo); }
+			else if (askAt && tic == askAt + 350) { Check("theSealedSaveLoaded", false, "no load in ten seconds"); Finish(); }
+			return;
+		}
+		if (Leg(0, key))
+		{
+			mo.angle = 180;
+			mo.vel.xy = (-RUN, 0);
+			if (Since() >= 100)
+			{
+				Check("sealedAfterTheSecondLoad", w.sealed && w.IsShut() && w.Past(mo) >= 0 && w.Past(mo) < 24, String.Format("he %.1f past it, %.2f open", w.Past(mo), w.Opened()));
+				Next();
+			}
+		}
+		Leg2(mo, 1, key, (3088, 5376));
+		Leg2(mo, 2, key, (3088, 4864));
+		if (Leg(3, key) && (To(mo, (END_X - 160, 4864)) || Since() > 400))
+		{
+			Check("onToTheEndsStartRoom", mo.pos.x > END_X - 180 && FistOnly(mo) && !arms.saved, String.Format("at (%d,%d)", mo.pos.x, mo.pos.y));
+			Finish();
+		}
+	}
 
 	// ======================================================================================
 	// MODE 1: views. A view every 80 tics from t = 20, held 70; the shot is about 35 into it.

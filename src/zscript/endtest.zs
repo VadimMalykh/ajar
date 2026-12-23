@@ -45,6 +45,7 @@ class EndTest : EventHandler
 	Vector2 o;
 	double oz;
 	bool driven, drivenDone, drivenFailed;
+	bool fromHall;              // it begins below the drop (MAP34's MODE 10: the game saved there, loaded)
 	int redFrame;               // RED's frame's line id (the lab's REDF)
 	int RedId() { return redFrame ? redFrame : REDF; }
 	Vector2 R(double x, double y) { return (o.x + x, o.y + y); }
@@ -742,7 +743,7 @@ class EndTest : EventHandler
 		case 0:
 			if (driven) DrivenStart(mo); else RunStart(mo);
 			SetRp(1);
-			Route(48, -140, 48, -20, 48, 48);
+			if (fromHall) Route(48, 48); else Route(48, -140, 48, -20, 48, 48);
 			break;
 		case 1:         // down the drop, the megasphere
 			if (Aside(mo)) break;

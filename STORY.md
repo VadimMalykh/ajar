@@ -421,6 +421,9 @@ one BEFORE and leaves the other in the depot) is shown and stays.
   then his way home.
 - MAP30 "As You Were": AFTER, NOW, THEN and BEFORE by the bus; the end.
 
+The bus on the town's square has its eight doors at every time, in every level that shows it; which of them lead
+anywhere is the time's (decided by Vadim's note of 2026-12-20, built in MAP30 on 2026-12-23).
+
 ## Open, or unsaid on purpose
 
 - **Monsters THEN, the rule** (decided 2026-12-20): THEN has no monsters but the Institute's kept animals
@@ -478,7 +481,6 @@ one BEFORE and leaves the other in the depot) is shown and stays.
   - (How Doom's creatures come to the Earth of AFTER: decided 2026-12-21, "The gate", above. To build:
     `PLAN.md`, "Owed", MAP27.)
   - The look of Doom's own doors (they read as medieval).
-  - The bus keeps its number of frames in every level and time (MAP30's has two).
   - **The forty-year door and the people of THEN** (Vadim, 2026-12-20: "it was there all 40 years ... So it
     means everyone in institute could use it from their own time to get 40 years before THEN, right? Or maybe
     nobody can do that because of the monsters?"). What the decided rules and the levels as built already

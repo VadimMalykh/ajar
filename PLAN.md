@@ -1541,6 +1541,10 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   NOW no door leads on (`STORY.md`, "How a time door reaches"). **A**. **Designed 2026-12-23 and put to him**
   ("MAP29: the way home: the design, as put to Vadim", at the end): Claude's pick, the level ends NOW at the
   shelter's brass frame with VIOLET carried through door 4; the other way, a scene after the swap. Not answered.
+- **The bus on the 14th by day is not the same** in MAP22 THEN (1, 5, 8 open lines, 2, 4, 7 frames, 6 a brass frame, 3
+  GREEN's far side) and in MAP29 THEN by day (1, 2, 3, 5, 6 shut folding doors); and MAP30's route board has three lamps
+  for frames a, b, c where the other maps' has the eight lines. Found by a reader 2026-12-23, not looked into: his to
+  say.
 - **C: the fights are not balanced by play**: the turn's three waves (19) and VIOLET's company (MAP01's five and
   fifteen more on the way back) are Claude's first numbers.
 - **His third play, 2026-12-11** (a Google Doc, four notes with four pictures; one is MAP11's board): he played past
@@ -1655,18 +1659,10 @@ version, not the map. Owed**, each struck by the task that builds it:
   MAP29 (they stand where its night room, the exchange and the houses are). The frames and the model (ROUND's graph)
   are meant to stay. What moves here is known only when MAP29's model exists: built with or after MAP29's fourth
   version, not before. BLUE at the stop (hung NOW) is nobody's of MAP29: not asked again, his to say.
-- **The bus keeps its frames** (Vadim, 2026-12-20; to design, nothing built): "it's bus that looks differently
-  every time (especially in map30 - where it has only 2 frames). I understand that we travel between different
-  timelines ... but still difficult to explain why it could have only 2 frames (and only one AFTER and BEFORE)
-  after all. Maybe at least number of frames we could keep, but make some of them functional or not based on
-  timeline?" The bus is one thing across MAP10, MAP22, MAP28, MAP29 and MAP30 (MAP22's has six numbered doors);
-  in MAP30 it has two frames, and one only AFTER and BEFORE. Plan (his, a line): the same number of frames on
-  the bus in every level and at every time, and the level decides which of them work: a frame that leads
-  nowhere there is shut, dead or empty and says so by its look, not missing. The session that takes it up
-  first has a reader list the bus as built in each of the five levels and at each time (frames, their
-  numbers, plates, which lead where), then settles what a frame out of use looks like, and checks MAP30's
-  round and its solver against the added frames (a frame more is a place more to hang a door). **A**: a
-  thing the player sees and cannot explain. `STORY.md` gets a line when it is decided.
+- ~~**The bus keeps its frames**~~ (Vadim, 2026-12-20: "Maybe at least number of frames we could keep, but make some
+  of them functional or not based on timeline?") **Built 2026-12-23** (task `map30-bus-places`; "MAP30: the bus keeps
+  its eight door places", at the end): the bus has its eight door places at each of the four times; the round's three
+  doorways stay as they were, every other place is shut. **Not seen by him.**
 - **The flood's balance, by his play.** Measured in the lab (few runs): the gallery can be held for a minute or more
   while the ammunition lasts (he dies there after 52 to 164 s), and dropping at once and running to RED costs nothing
   (2.3 s, no damage). If the gallery must not be held: less ammunition, fliers earlier in the mix, or a way up for
@@ -1937,17 +1933,11 @@ MAP34 now owes, each struck by the task that builds it:
     doorway, the floor marks small; the hatch at the start reads as an open niche (no glass that shows) and the
     weapons on its shelf and on the rack are small and far back.
   - **The earlier selves carry the rifle**, and appear on the spot at their time (the figures of the crew are
-    the rooms of goes' own, drawn armed though he has only his fists here).
+    the rooms of goes' own, drawn armed though he has only his fists here). Looked into 2026-12-23, nothing built:
+    where they come from and what it would take is in "MAP34: the leftovers (2026-12-23)", at the end.
   - **Both megaspheres**: he comes to the end full from the specimen's, so the end's lies unused unless he is
     hurt. Kept as built until he has played the end; then one of them may go.
   - **Secrets**: none in this version; whether the level has any is not settled.
-  - **Not tested**: loading the game saved at the end hall (only that it is saved); arms other than the tests'
-    own at the rack (a backpack, the later weapons).
-  - **The specimen's stray rocket**: in one run of the walk of 2026-12-09 the creature's second rocket of go 1
-    opened W2 before the bait (`w2OpenedByItsRocket` failed; passed when run again). Not looked into: whether a
-    player can have W2 opened for him the same way ("MAP34: the rig's dead end ...", "The last round"). **Seen a second time, 2026-12-11**
-    (the last round of `map34-start-grace`, load average about 40: failed at ot 691 in one run, passed at ot 892
-    in the next on the same package, and at ot 838 on the package before): it comes and goes with the machine's load.
   - ~~**The rig once it is over**: W stays open and the time doors are shut, so one who walks back in and steps off
     F into the pit has no way out (read from the scripts 2026-12-09, not run; "MAP34: the rig's dead end after the
     plate that forgets (mended 2026-12-09)", at the end). Vadim's choice: W shut behind him, or a drop behind W.~~
@@ -1956,8 +1946,8 @@ MAP34 now owes, each struck by the task that builds it:
     on shuts behind him (built 2026-12-11)", at the end): once the room is over and he is 8 clear of W on its far
     side, W comes down in 12 tics and stays shut for good; one who runs back into its way is put out on the far
     side; it says nothing. It is the rule of every manned room (the labs CREW and RIG too). **Not played by him;
-    his to judge** ("we'll see"): whether the wall coming down behind him reads, or startles. Not tested: a game
-    saved and loaded while the wall is coming down.
+    his to judge** ("we'll see"): whether the wall coming down behind him reads, or startles. (A game saved
+    and loaded while it comes down, and once it is shut: tested 2026-12-23, right.)
   - **The rig's minute waits for START**, built 2026-12-10 after his play note of that day ("give me time to
     understand the puzzle and make some plan"): nothing in the rig runs until he throws a START lever (N's for go 1,
     F's for every later go); the design is the session's, **not played by him** ("MAP34: the rig's minute waits for
@@ -72383,6 +72373,137 @@ session's):
 **Left out**: nothing of what was decided. **Not Vadim's word yet**: the bay's look THEN and NOW, the bay door coming down at
 the turn, the found-hanging line. Pictures of the last look were in the task's scratch folder (deleted with the merge);
 `MAP=MAP22 MODE=23` takes them again.
+
+## MAP34: the leftovers (2026-12-23)
+
+Task `map34-leftovers` (a worker on Opus): the specimen's stray rocket, the three things not tested, and a reading of
+where the earlier selves' rifle comes from. Files: `src/zscript/spec.zs` (the mend), `src/zscript/map34.zs` (MODE 8 to
+11), `src/zscript/endtest.zs` (its driven run may begin below the drop), `tools/smoke_MAP34_8.cfg` to `_11.cfg`. No
+map, no picture.
+
+### The stray rocket: the level's fault, not the test's; mended
+
+**The cause.** The creature fires in volleys of three, aimed anew at each shot, and Doom's volley does not look again
+whether it still sees its target. THEN is the same map 8192 to the north. When he goes through K's clocked doorway
+with a volley under way, the shots still due are aimed at where he stands THEN: almost straight north, through the
+cell's north mouth and F, into W2, which they open. From the valve (976, 208) the line meets W2 at x 437 of the room;
+the log of 2026-12-09 has the burst there ((629, 5307) on the map). So W2 is opened in go 1 without a bait, and since
+its rockets fly again in go 2, W2 is opened again at the same tic of go 2 and stands open once the creature is fed
+again. **A player can have it**: he has only to walk on through W1 to the doorway while it fires, and he skips the
+second bait. The machine's load has no part in it: whether a volley is under way then is Doom's chance. (The lab SPEC has
+THEN 4096 off: the same shots go wider there, and from the valve miss W2.)
+
+**The mend** (spec.zs, AjarSpecimen: AtItsTime, A_SpecFace, A_SpecAttack): it turns to and fires at a target at its own
+time only; one gone to the other time ends the volley, and the creature goes back to looking for him. Nothing else is
+changed: a shot already in the air flies on, and one who is NOW behind a wall is still fired at. W2 then opens
+only to a shot at somebody in F, as designed.
+
+**The proof: MODE 8.** He baits W1, a volley is begun by the script as he stands before the doorway (chance made
+certain), its first rocket is fired at him NOW, and he walks through; then go 2 is waited out until the record has been
+played. With the old spec.zs in the same package 2 of its 4 checks fail (two rockets north; W2 opened in go 1 at (630,
+5307), and again in go 2); with the new one all 4 pass.
+
+### The three things not tested: all three right, nothing to mend
+
+- **MODE 9, other arms at the rack**, three outfits: all eight weapons, a backpack and more ammunition than fits
+  without one (387, 93, 71, 555), the plasma rifle in his hands; six weapons, the fist in his hands; chainsaw, super
+  shotgun and rocket launcher with no shells, the chainsaw in his hands. Each is taken, shown on both shelves in
+  Doom's order, and given back the same to the round, with the limits, the backpack and what was in his hands. The
+  first is given at the level's start; for the other two the test puts Map34Arms back to "not yet taken".
+- **MODE 10, the game saved at the end hall**: the whole walk (MODE 3), then everything is made other than it was and
+  the hall's own autosave is loaded (`load auto00`, with `autosavecount 1`). He stands where he landed, fist only, his
+  arms still kept, health and armour, the rooms over and W sealed as saved; from there the end is solved, his arms are
+  back at the rack, and the level is left for MAP26. It leans on chance as MODE 4 does.
+- **MODE 11, W coming down behind him**: the rig's four goes, then a save with W part of the way down and he past
+  it. Loaded, it is still coming down; he runs straight back at it and stays outside, and it is down and sealed.
+  Saved and loaded again once it is sealed: shut for good; he goes on to the end's start room.
+
+### The earlier selves' rifle: where it comes from (a reading; nothing built)
+
+- **The selves of a go**: class `AjarGhost` (`src/zscript/time.zs:272`, `PLAY A`). `RecordTake` writes down the player's own
+  sprite and frame each tic (`time.zs:1089`), and `PlayGhosts` shows them (`time.zs:1182`); one whose killed go is over
+  runs to its door in `PLAY` by name (`time.zs:1167`). The rig's figures at their posts: `AjarCrewFigure`, an `AjarGhost`
+  (`src/zscript/crew.zs:135`), spawned at `crew.zs:648`, its frame A or E, the translation AjarLater. `PLAY` is Doom's
+  marine, who holds the rifle in every frame, whatever is in his hands.
+- **Shared**: `time.zs` with every fight and room of goes (MAP31, MAP32 and the labs), the class AjarGhost with MAP33 too
+  (`third.zs:759` spawns it), `crew.zs` with the labs CREW and RIG. MAP34 is the only level of these whose player has the fist only.
+- **What it would take**: first the art, which is most of it: the marine without a gun, frames A to D (walking) and E (the
+  figure's pose; F if he punches), each from five sides, 25 to 30 pictures drawn for the game (Doom's own cannot be
+  shipped changed), to stand beside Doom's marine without looking foreign. Then little code, in one of two ways: (1) where
+  the picture is shown, `PLAY` is exchanged for the new sprite when the level says "unarmed" (a virtual or a flag;
+  `time.zs` three places, `crew.zs` one); (2) the player's own sprite is exchanged while his arms are kept (Map34Arms),
+  so that the record holds it by itself, but then the engine sets `PLAY` again at each of his states, and the order of
+  the handlers matters. (1) is the safer. Frames G on (pain, death) could stay Doom's.
+
+### The checks
+
+On the plain build of dc067381, on a loaded machine (load average 42 to 79). Every MAP34 mode twice, failed 0 each time:
+
+| MAP34 MODE | checks | runs |
+|---|---|---|
+| 1 (views) | 18 pictures | 2 |
+| 3 | 156 | 2 |
+| 4 | 7 | 2 |
+| 5 | 3 | 2 |
+| 6 | 3 | 2 |
+| 7 | 4 | 2 |
+| 8 (new) | 4 | 2 |
+| 9 (new) | 9 | 2 |
+| 10 (new) | 164 | 2 |
+| 11 (new) | 115 | 2 |
+
+`w2OpenedByItsRocket` passed in all four walks (MODE 3 and 10, go 2's ot 721 to 829). `tools/puzzle34.py`: the least
+number of selves is 4, as before. No script error or warning in the logs.
+The labs, once each, failed 0: SPEC 3 (16), 4 (17), 5 (4), 7 (3), 8 (17), 10 (16); END 4 (2). SPEC 6 and 9 (the bait's
+measurements, 22000 tics each) were not run again.
+
+**Not tested**: play by hand; a volley begun at him by chance, not by the script, just as he goes through the doorway;
+arms that are not Doom's own.
+
+## MAP30: the bus keeps its eight door places (built 2026-12-23)
+
+Task `map30-bus-places`; a worker on Opus for Claude on Fable. Vadim, 2026-12-20: "it's bus that looks differently every
+time (especially in map30 - where it has only 2 frames). I understand that we travel between different timelines ... but
+still difficult to explain why it could have only 2 frames (and only one AFTER and BEFORE) after all. Maybe at least
+number of frames we could keep, but make some of them functional or not based on timeline?"
+
+The bus has eight door places in MAP10, MAP22, MAP28 and MAP29 at every time: 1 to 6 in its south face, 7 and 8 in its
+north face (7 behind 5, 8 behind 2). MAP30's had 3, 4 and 5 alone, one or two a time, the rest panels, and none on the
+lane's side. It has all eight at each of its four times now, at the same places to the unit (`ajarmap.bus()` places them,
+as for every other map; that function is not changed). What stands where:
+
+| place | BEFORE | THEN | NOW | AFTER |
+|---|---|---|---|---|
+| 1, 2 | folding door | folding door | stone | stone |
+| 3 | folding door | folding door | **way** AFTER | **way** NOW |
+| 4 | folding door | **way** NOW | **way** THEN | stone, its plate lost |
+| 5 | **way** THEN | **way** BEFORE | stone | stone |
+| 6 | folding door | folding door | stone in brass trim | stone in brass trim |
+| 7, 8 (the lane) | folding door | folding door | stone | stone |
+
+- **The ways are as they were**: the three doorways' openings, squeezes, vestibules, ids and word plates.
+- **NOW and AFTER** (the old bus): as MAP22's and MAP29's NOW: a recess 16 deep in the door's trim, Doom's stone TANROCK2
+  at its back, 6's trim brass, the number plate `AJBN<n>` over it. AFTER's bus wears no age of its own (`after30.KIND` has
+  no picture of the bus: body and plates are NOW's), so its shut places are NOW's too. Place 4's lost plate (`AJBN0`) shows
+  AFTER only: NOW the word plate is over it.
+- **THEN and BEFORE** (bus 10): the bus's folding door `AJ29BO`, as MAP29 by day, 4 deep in the trim; its route plate
+  `AJ28BP<n>` on the panel at its right, no plate over it. Two of those panels also carry the end of a word plate (THEN
+  3's, BEFORE 4's): `AJ30KE5T` and `AJ30KE7B` are drawn on MAP28's panel with the route plate
+  (`gfx_asyouwere.ROUTE_AT`), the word plate on them as before.
+- MAP29 by day shows 7 and 8 with their blinds still down (`map29.zs` raises the south face's only); here they are
+  folding doors as the others.
+- **No place is a frame**: nothing hangs there, nothing is used. The puzzle the solver is given is main's (the same key in
+  `build/proofs.json`), and so is its output: 6 door actions, 813 states, 0 stuck.
+- Code: `map_asyouwere.shut_place()`, `bus()`. Seen in pictures at the four times from the square and the lane, in both
+  renderers (GLES too): nothing shows behind or beside the recesses.
+
+- **Checks** (2026-12-23): the full build with its own checks, `squarecheck` 0 in all; against main's package only
+  `maps/MAP30.wad` and the two panels' patches differ; all 44 modes of `tools/smoke_MAP30_*.cfg` with no check failed (46
+  at its second start: the first time the engine crashed while starting, before any map; the machine was very loaded).
+
+**Vadim's to judge**: whether the bus now reads as the one bus of MAP22 and MAP29; whether the ways still stand out among
+the shut places (the word plates and the open dark doorways say it); by day the route plates (N4 with its night hours
+beside place 4 BEFORE) next to the word plates.
 
 
 ## MAP27: the keepers' things on the eve, as built (2026-12-23, task map27-keepers-eve; a worker on Opus for Claude on Fable)
