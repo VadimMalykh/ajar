@@ -330,6 +330,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### All maps from 17 on
 
+- **The board of honour's name strips** (MAP11, MAP21) are blank, as before the portraits were drawn as people
+  (2026-12-23, "The Institute's people drawn as people", at the end). Asked of him that day, not answered: should
+  they carry names?
 - **Played by hand and the fights tuned.** Nearly every build ends "not played by hand"; "fights tuned by play" is
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
@@ -1540,7 +1543,20 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   kept; and how MAP30's start AFTER "by LINE 6" (his word, 2026-12-11) follows from where MAP29 then ends: from
   NOW no door leads on (`STORY.md`, "How a time door reaches"). **A**. **Designed 2026-12-23 and put to him**
   ("MAP29: the way home: the design, as put to Vadim", at the end): Claude's pick, the level ends NOW at the
-  shelter's brass frame with VIOLET carried through door 4; the other way, a scene after the swap. Not answered.
+  shelter's brass frame with VIOLET carried through door 4; the other way, a scene after the swap. **Answered 2026-12-23: "Yes go with 1 for map29 end"** (the end NOW).
+  **A rough version is built and waits for his play** (task `map29-end-now`, a worker on Opus; its branch and worktree
+  `.wt/ajar/map29-end-now` are NOT merged; its PLAN.md there has "MAP29: the end NOW: the rough version (2026-12-23)").
+  His start by day in the vault: `cd /data/src/doom/doomer/.wt/ajar/map29-end-now && MAP=MAP29 ./run.sh +set ajar_m29start 1`
+  (no `wt.sh pack` there while he plays from it). Built: the shelter's empty brass frame (id 128) NOW with the night
+  room behind it, 190 RED's alone and no exit, the label YOUR OWN TIME beyond door 4; a walk from the vault to the end
+  (mode 38) passes. **For the finished version, after his play:** the turn's camera east of door 4 (the lit frame is
+  not seen straight through the door, nor by the scene; no lamp mends it); modes 6 and 19 rewritten (they fail because
+  the end moved); the solver's variants table and `m29v4.py`; the fights on the new walk; a fixture for the light over
+  the frame (squarecheck's one exception there); the words on hanging VIOLET ("opens onto the room it hangs in", not
+  true at the shelter); the night room's bare far end; `fitter.zs`: frame b now takes YELLOW only and refuses VIOLET
+  (to check against MAP30's frames); the notes "RED is the door he never leaves hanging" / "RED goes home in his
+  hands" and `STORY.md` "the level ends in the Palace's night room THEN" rewritten (RED stays hung in 190; MAP30's
+  RED AFTER, far side 261 at the bank's own spot, can be that line eighty years on: a reader, in that branch's notes).
 - **The bus on the 14th by day is not the same** in MAP22 THEN (1, 5, 8 open lines, 2, 4, 7 frames, 6 a brass frame, 3
   GREEN's far side) and in MAP29 THEN by day (1, 2, 3, 5, 6 shut folding doors); and MAP30's route board has three lamps
   for frames a, b, c where the other maps' has the eight lines. Found by a reader 2026-12-23, not looked into: his to
@@ -1663,6 +1679,9 @@ version, not the map. Owed**, each struck by the task that builds it:
   of them functional or not based on timeline?") **Built 2026-12-23** (task `map30-bus-places`; "MAP30: the bus keeps
   its eight door places", at the end): the bus has its eight door places at each of the four times; the round's three
   doorways stay as they were, every other place is shut. **Not seen by him.**
+- **The bus's place 3** is MAP30's doorway between NOW and AFTER, where MAP10, MAP22 and MAP29 show GREEN's shut far
+  side at the same place. Put to him 2026-12-23 with the bus's eight places, not answered: leave it, or move the
+  doorway to place 6 (the brass one, LINE 6, the one line the story lets lead forward).
 - **The flood's balance, by his play.** Measured in the lab (few runs): the gallery can be held for a minute or more
   while the ammunition lasts (he dies there after 52 to 164 s), and dropping at once and running to RED costs nothing
   (2.3 s, no damage). If the gallery must not be held: less ammunition, fliers earlier in the mix, or a way up for
@@ -72504,6 +72523,30 @@ as for every other map; that function is not changed). What stands where:
 **Vadim's to judge**: whether the bus now reads as the one bus of MAP22 and MAP29; whether the ways still stand out among
 the shut places (the word plates and the open dark doorways say it); by day the route plates (N4 with its night hours
 beside place 4 BEFORE) next to the word plates.
+
+## Owed read on 2026-12-23: what is open and can run beside other tasks
+
+Three readers went through all of Owed for Vadim's "What else in our plans that we can do in parallel with running
+sessions?" (Claude on Fable). Built from it the same day: the staff pictures, MAP34's leftovers, MAP30's bus places;
+MAP29's end NOW as a rough version (Owed, MAP29). What the reading left, by kind; the lines are in the maps' lists.
+- **Ready, no word needed:** MAP12's mode 2 walk fails on main (the test's fault); MAP24's mode 12 fails now and
+  then after a load; MAP26's "no wide door before MAP27" and start words after the play-order swap; MAP25's Entryway
+  hall NOW and AFTER without the hole and niche; MAP27's skills 4 and 5 not run; `ajarmap.excerpt`'s `back=` (MAP28;
+  MAP22 uses it); the GLES doors (top of Owed; many engine runs); the fought walk by script, 17 on and MAP30's.
+- **A design to him first:** MAP30's arcade (the gate and THE ARCADE disagree; a proposal is in "Vadim's notes of
+  2026-12-22"); MAP28's "why monsters on the 13th" and an end that reads solved; MAP34's look board and whether it
+  has secrets; the Stray door's rule in the town THEN (a lab first); the four carried over into maps 1 to 10;
+  MAP22's three (lodgers in the new bus, the hotel and station NOW, PINK's room) and the forty-year door's two gaps
+  told; MAP21's three; MAP27's gate leaves and seven wall pictures as bodies; PINK's store.
+- **His answer only:** MAP21's way out, A or B; MAP24's photograph (from the first tic or after the camera) and
+  whether the brass door stays open; MAP25's leak scene and the dead brass frame; MAP26's leash and the fight by
+  doors; the exit frames (MAP13 one-door, the inlay, MAP17's barred frame); MAP28's hill steps; MAP29's call office
+  and look board; MAP30's look board and the builder's name; MAP34's name; and the three of this day: the board's
+  name strips, the bus's place 3, the earlier selves' rifle (MAP34: 25 to 30 new pictures of an unarmed marine and
+  a sprite swap in code shared with MAP31, 32, 33; Claude would leave it).
+- MAP24's "one history" was decided in another session the same day ("MAP24 and the story: one history", above):
+  not taken here.
+
 
 
 ## MAP27: the keepers' things on the eve, as built (2026-12-23, task map27-keepers-eve; a worker on Opus for Claude on Fable)
