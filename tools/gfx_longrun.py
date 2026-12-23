@@ -1298,6 +1298,59 @@ def passboard(n, shift=0, part="AR"):
     return im
 
 
+def print_line(im, x1, y, x2, ink, seed):
+    """A line of a newspaper's small print, two pixels high, from x1 to x2: words of uneven letters, not a bar."""
+    r = random.Random(seed)
+    x = x1
+    while x < x2:
+        for _ in range(min(x2 - x, r.choice((2, 3, 4, 4, 5, 6, 7)))):
+            blend(im, x, y, ink, r.choice((0.25, 0.5, 0.6, 0.95)))
+            blend(im, x, y + 1, ink, r.uniform(0.6, 1.0))
+            x += 1
+        x += 1
+
+
+PRESS = ((6.3, 23.2), (17, 22), (28, 23.4), (39, 21.6), (49.7, 23))            # the five: where each stands, how tall
+
+
+def press_photo(im, x0, y0):
+    """The newspaper's photograph, 56 x 32 from (x0, y0): people at the machine, five of the staff in a row before its
+    cabinets (gfx_dogs3.STAFF's press0 .. press4), full length on the hall's floor, in newsprint's greys. The
+    machine is dark and plain behind them, its lamps over their heads: at this size a head reads only so."""
+    from gfx_dogs3 import staff_pixels
+    W, H, FLOOR = 56, 32, 27
+    L = [0.0] * (W * H)
+    r = random.Random(5150)
+    for y in range(H):
+        for x in range(W):
+            c = x % 11                                           # five cabinets, a seam between each two
+            if y >= FLOOR:                                       # the floor, lighter toward the flash
+                v = 0.5 + 0.035 * (y - FLOOR)
+            elif y == 0:
+                v = 0.6                                          # their tops, lit
+            elif y >= FLOOR - 2:
+                v = 0.1                                          # the plinth
+            else:
+                v = 0.47 - 0.006 * y + (0.08 if c == 1 else -0.2 if c == 0 else 0)
+                if 1 <= y < 5 and 2 <= c <= 9:                   # a window in each: two rows of lamps, some lit
+                    v = 0.1
+                    if y in (2, 4) and c % 2 == 1:
+                        v = 0.72 if r.random() < 0.45 else 0.28
+            L[y * W + x] = v
+    foot = H - 2
+    for k, (bx, hp) in enumerate(PRESS):
+        ix = int(bx)
+        for x, y, v, a in staff_pixels(f"press{k}", hp, W / 2 - bx, 15, foot - FLOOR, None, (0.62, 0.62), 4):
+            if 0 <= ix + x < W and 0 <= foot + y < H:
+                i = (foot + y) * W + ix + x
+                L[i] += (min(1.0, v) - L[i]) * a
+    for y in range(H):
+        for x in range(W):
+            v = L[y * W + x] + (0.012 if (x + y) % 2 else -0.012)         # the block's screen
+            g = 40 + 196 * min(1.0, max(0.0, v))                 # printer's black on the paper: neither quite
+            im.set(x0 + x, y0 + y, (round(g), round(g), round(g * 0.975)))
+
+
 def newspaper(n, shift=0, part="CO"):
     """128 wide on the corridor's wall (CO, look 2): a wall newspaper."""
     im = on_wall(2, part, 128, shift)
@@ -1334,13 +1387,10 @@ def newspaper(n, shift=0, part="CO"):
         ys = range(py1, y2 - 6, 5) if col == 0 else range(py1 + 46, y2 - 6, 5)
         for y in ys:
             ln = rnd.randrange(30, 52) if col == 0 else rnd.randrange(30, 46)
-            im.rect(x0, y, x0 + ln, y + 2, (120, 120, 128))
-    im.rect(px1 + 52, py1 + 44, px1 + 108, py1 + 76, (150, 150, 148))   # a photograph: people at the machine
-    for k in range(5):
-        x = px1 + 56 + k * 10
-        im.rect(x, py1 + 58, x + 6, py1 + 76, (226, 224, 216))
-        im.disc(x + 3, py1 + 54, 2.5, (110, 100, 96))
-    im.rect(px1 + 56, py1 + 47, px1 + 104, py1 + 52, (70, 70, 74))
+            if col == 0 and py1 + 42 < y < py1 + 78:              # (the photograph's place)
+                continue
+            print_line(im, x0, y, x0 + ln, (84, 84, 92), 5200 + 1000 * n + 200 * col + y)
+    press_photo(im, px1 + 52, py1 + 44)                          # a photograph: people at the machine
     for x in range(x1 + 2, x2 - 2, 9):                           # pins
         im.disc(x, y1 + 20, 0.8, head)
     im.noise(2, 5110 + n)

@@ -330,16 +330,6 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### All maps from 17 on
 
-- **The Institute's people in the other pictures drawn as people** (2026-12-22, from Vadim's note on MAP23: "could
-  we get more realistic institute staff pictures?"). MAP23's photograph of Rosie is mended by task
-  `map23-keepers-photo`. The same rect-and-disc figures stand in the painting THE FIRST DOOR (four staff,
-  `tools/gfx_firstdoor.py` `person()`; MAP11, MAP21, MAP24), the board of honour's eight portraits
-  (`tools/gfx_institute.py` `honour_board()`; MAP11, MAP21) and the wall newspaper's "people at the machine"
-  (`tools/gfx_longrun.py` `newspaper()`; MAP21, MAP25). Plan: once he has seen MAP23's keepers and they pass, the
-  same hand for these, from that task's helper. **They pass** (Vadim, 2026-12-22, after playing part of MAP23:
-  "Rigs and photo looks good"): these three are free to be drawn, a task of their own, not begun. That his note
-  reaches these too is Claude's (Fable) reading.
-  "Vadim's notes of 2026-12-22", at the end.
 - **Played by hand and the fights tuned.** Nearly every build ends "not played by hand"; "fights tuned by play" is
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
@@ -1548,7 +1538,9 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   (`timelabel.zs`: to check what it shows on NOW's square). Owed, the design to him first: how the level tells
   it (its end NOW through door 4, or a thing shown at the turn), with "no ready-made way out" and the night room
   kept; and how MAP30's start AFTER "by LINE 6" (his word, 2026-12-11) follows from where MAP29 then ends: from
-  NOW no door leads on (`STORY.md`, "How a time door reaches"). **A**.
+  NOW no door leads on (`STORY.md`, "How a time door reaches"). **A**. **Designed 2026-12-23 and put to him**
+  ("MAP29: the way home: the design, as put to Vadim", at the end): Claude's pick, the level ends NOW at the
+  shelter's brass frame with VIOLET carried through door 4; the other way, a scene after the swap. Not answered.
 - **C: the fights are not balanced by play**: the turn's three waves (19) and VIOLET's company (MAP01's five and
   fifteen more on the way back) are Claude's first numbers.
 - **His third play, 2026-12-11** (a Google Doc, four notes with four pictures; one is MAP11's board): he played past
@@ -70504,7 +70496,7 @@ The sorting is Claude's (Fable). Each note was first read against the code by a 
      Waits for his word only if neither move fits; the session that takes it tries the first.
 2. **MAP23: "could we get more realistic institute staff pictures?"** (the photograph ROSIE, THE FIRST THROUGH
    RIG 2: two keepers as pictograms beside Doom's pinky from its sprite). **A fix**: task `map23-keepers-photo`,
-   its own section. The other pictures with such figures: owed, "All maps from 17 on", above.
+   its own section. The other pictures with such figures: built 2026-12-23, task `staff-as-people`, at the end.
 3. **MAP24: "but how this got there before institute started studying doors (I haven't touched green door yet)"**
    (50 YEARS BACK, at the trial pit's railing: a blue slab several storeys high, a blue door at its foot). **A
    fix**: task `map24-pit-far-side`, its own section. It is BLUE's far side 242; the slab was no object but the
@@ -70791,7 +70783,8 @@ right; its own shadows, the hollows darker) and brings it down to the print's pi
 luminance, so the print's contrast, grain and fading go over them as over the wall. `_person_at` gives the pole's end
 past his front hand, from where `photo_parts` draws it on over the animal. The pixels are kept for the run
 (`lru_cache`): THEN and NOW are one drawing, made once.
-**For the other pictures with staff** (owed): a new dict for each person, `_person_pixels` with his height in pixels,
+**For the other pictures with staff** (built 2026-12-23, task `staff-as-people`, at the end):
+a new dict for each person, `_person_pixels` with his height in pixels,
 and a tone to colour of the picture's own; under about 45 pixels a face is only shade.
 
 **Checks** (a build of this code into the task's scratch, exit 0; 49 minutes with five builds at once on the machine):
@@ -72046,6 +72039,105 @@ new pictures of 4 and 5 go to him on a sheet at 4x first):
 Places that could also carry the link, not proposed now: a caption under MAP21's painting THEN; one more entry in
 the keepers' log of MAP27 (`src/zscript/study27.zs:187-191`, "So: not another year. Another place."); the optics
 lab's blackboard in MAP11 (`tools/gfx_institute.py:1427-1450`).
+
+## MAP29: the way home: the design, as put to Vadim (2026-12-23)
+
+Task `map29-way-home` (Claude on Fable; two readers, nothing built, nothing run). Owed, MAP29, "The way home".
+
+**What stands (read from the code, main at c591eb59).**
+- The forty-year door in door 4 of bus 10 is hung by the player himself, in MAP22's turn. In MAP29 his later self
+  watches it from behind the gate (`Map29Marine`, `map29.zs`), and after the turn door 4 is walked both ways, also
+  with a door in hand (`map29test.zs`, mode 19). So door 4 is "an old door he left hanging": his own build.
+- The level ends THEN: VIOLET, out of the vault by day, comes back by the stair and RED into the Palace's night room
+  and is swapped for RED in brass frame 190; he leaves with RED in his hands (his answer of 2026-12-13, to "where does
+  RED rest": "Why he can't exit with door in hand?"). Nothing says door 4 is the way home, and nothing stands on
+  NOW's square to leave by: the shelter's brass door there is Doom's stone in brass trim, as MAP22's NOW.
+- The time label reads "40 YEARS BACK" on NOW's square too (`timelabel.zs`: one row for MAP29, no AjarThen).
+- The town's night room was at the shelter in every other map of the square: over it in MAP10 (NOW: a working
+  brass frame 191 at the shelter's door, with bus door 6) and in MAP22 (THEN), behind it in MAP28 (THEN). MAP29's
+  moved into the Palace with the fourth version's model.
+- MAP30 starts AFTER at the shelter's door, a shut face with LINE 6 over it. ("By LINE 6" was Claude's pick,
+  taken with his "Everything else - as proposed", not his own word as Owed had it.)
+- By day the Palace is shut from inside too. With a door in hand the one way from its back room to the street is
+  YELLOW in frame b into X2 and X2's way out (`puzzle29v4.py`, WAYS; walked by the tests inward only).
+
+**The design (Claude's pick): the level ends NOW, at the shelter, and he carries the way out there himself.**
+1. The night room goes back to the shelter, on NOW's square: `way_home`'s room and its empty brass frame where
+   MAP10's frame stands. The game's rule is untouched (the home door into the brass frame, then out): only the
+   frame's place is new, and the walk to it is the story: VIOLET from the vault, by RED into the Palace's back
+   room, out by YELLOW and X2, up the street, through the door he hung forty years ago, across NOW's square.
+2. Frame 190 in the Palace stays RED's frame for the night's line and stops being a brass way-out frame (plain, RED
+   alone), so the level has one end and the back room does not read as the place to hang VIOLET.
+3. It is shown, not said: at the turn the view through door 4 holds the shelter's lit, empty brass frame (the sign
+   for "the way out is hung here" since MAP05); whoever walks through for the kiosk passes it. The time label reads
+   NOW beyond door 4.
+4. MAP30 follows by the place: MAP29 ends as he leaves NOW by the shelter's door, the Institute's line, and MAP30
+   begins as he steps out of the same door forty years on. The machine between stays unseen, as today.
+
+**What it costs, and the one thing that is his to pick.**
+- RED stays hung in the Palace THEN: there is no swap any more, so "RED goes home in his hands" falls, and RED's
+  line is one MAP30 never takes down (MAP30 does not show the back room; it has a RED in the end's old cell,
+  frame 111: to be read against this before the build). The other way keeps the swap and RED in his hands and
+  builds no new end: **the scene** (below).
+- New to prove: the way out with VIOLET by YELLOW, X2 and the street by day with the companies in; `puzzle29v4.py`'s
+  end; `squarecheck.py` against MAP22's NOW (a frame's own place is set aside; the room behind it wants an
+  exception as the kiosk's); the shelter NOW in MAP30 (a LINE 6 face at all four times there, stone in MAP22 and
+  MAP29, a working frame in MAP10: three states of one door at one time, not looked into here).
+
+**The other way: the scene.** Everything stays as built to the swap in the Palace. As he leaves the night room a
+short scene, made as the turn's is, shows him with RED crossing the square and going through door 4, the label
+turning to NOW; then MAP30. Cheap, the model untouched, RED in his hands. Weak: he watches his way home instead of
+walking it, and the Palace by day is shut, so how he came to the square is not shown.
+
+**After his pick:** a rough playable version in a worktree first (the end alone, from the vault on), for him to
+play; the model, the full checks and the merge after that.
+
+## The Institute's people drawn as people (built 2026-12-23; task `staff-as-people`; a worker on Opus for Claude on Fable)
+
+From Vadim's note on MAP23 ("could we get more realistic institute staff pictures?"); MAP23's photograph was the first
+(task `map23-keepers-photo`, passed by him). The same hand now for the three other pictures. No map changed; every
+texture's name and size, each picture's composition and its titles are as they were.
+
+**What is drawn.**
+- **THE FIRST DOOR** (`tools/gfx_firstdoor.py`, `person`; MAP11, MAP21, MAP24): the four staff at the same places
+  across the yard, in white coats with the half belt and the vent, lit from the left, each with a shadow on the clay:
+  a man with his hands behind his back, an old man pointing at the leaf, a woman with her hands in her pockets, a
+  bearded man with a hand to his beard and a clipboard at his side. The two in front stand 16 and 20 units deeper in
+  the yard than before: their feet were under the canvas's edge.
+- **The board of honour** (`tools/gfx_institute.py`, `_hb_portrait`; MAP21 THEN, and aged in MAP11 and MAP21 NOW):
+  eight studio portraits, 19 x 26 each: a woman near sixty with grey waves; an old man, moustache, jacket and tie; a
+  fair woman of thirty, her hair pinned back; a woman with a black bob and glasses; a girl with long dark hair in a
+  white coat; a heavy bald man in braces; a lean dark man in a suit; a bearded man in glasses and a roll-neck. Forty
+  years on, prints 2 and 5 (from 0) are gone as before, and the water stain, the slipped and the curled print are the
+  old ones.
+- **The wall newspaper** (`tools/gfx_longrun.py`, `press_photo`; MAP21 THEN, MAP25's machine hall): five of the same
+  people, full length, in a row before the machine's cabinets, in newsprint's greys. They are 23 pixels tall, so their
+  heads are drawn about a quarter larger than life and a face is hair, the eyes' shade and a chin, no more.
+- **No bars for print**: the newspaper's columns (`print_line`) and the two lines under each portrait (`_hb_words`)
+  are words now, in the same places and of the same lengths. The name strips on the board are blank as before.
+
+**The helper** (`tools/gfx_dogs3.py`, after `PERSON_TONES`). `STAFF_HEADS`: eight heads (the hair's cut and tone, the
+face's breadth, glasses, moustache, beard, lips, age). `_staff(head, front, look, arms, hands, ...)`: a person from a
+head and a pose in the person's own terms (left, up, front). `STAFF`: the seventeen. `staff_pixels` draws one at a
+height in pixels, in luminance or, with `tints`, in colour; `staff_portrait` head and shoulders in a small print. All
+go through `_person_draw`, which was `_person_pixels`; MAP23's two keepers come out the same to the last digit. For
+one more picture: a new line in `STAFF`. What it can do: a face reads from about 75 pixels a person (a head of 12);
+under 25, only with `big`.
+
+**Checks** (a build of this code into the task's scratch; 37 minutes for the plain package with four builds at once on
+the machine):
+- pkgdiff against main's package: 8419 entries in both, 31 differ, all of them textures with these pictures (THE FIRST
+  DOOR's 20 of MAP24 and AJIFD2, AJIFD3, AJIMO1; the board AJUHB2, AJIMO3; the newspaper AJUWN1 to 3, AJ44P0GT of
+  MAP24's set, AJ5Q017T and AJ5Q019T of MAP25). Every map's wad and textures.txt are the same, so no walk was run
+  again. The classic package: 491 entries, all identical.
+- In the engine (the container, OpenGL, a camera put before each picture; not a smoke cfg of the repository, no
+  monsters): MAP11 (the aged board, the aged painting), MAP21 THEN (the new board, the painting, the newspaper): exit
+  0, no script error; from the floor and close, each reads as people. MAP24 and MAP25 were not posed.
+- Cost: the three together about two minutes of the pictures' part of a build under PyPy on the loaded machine, once
+  (the build's cache keeps them after).
+
+**For Vadim to judge**: whether the eight look like people of the Institute, and each like someone else; whether the
+painting's four are right from where he stands; whether the newspaper's five read as people at his distance.
 
 ## MAP34: the leftovers (2026-12-23)
 
