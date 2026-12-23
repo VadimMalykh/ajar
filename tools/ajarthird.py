@@ -21,7 +21,6 @@ LEVER_T = 20171     # AjarThirdLever: a plate on a stand's wall that works one o
 VENT_T = 20172      # AjarThirdVent: a point of a last hall's floor that a steam lever blows over
 COMMON_T = 20173    # AjarThirdCommon: a COMMON PLACE the parts go through on their own levels (one to a map)
 COMER_T = 20174     # AjarThirdComer: a monster of a part's group there, come when that part's go stands on its level
-AHEAD_T = 20176     # AjarThirdAhead: what an earlier go sees of a later one (ahead.zs)
 WAY_T = 20175       # AjarThirdWay: a part's way on from its level, a shutter its group's death opens
 FIGHT = 9           # the fight number of the AjarZone over the whole map (the paradox's room)
 
@@ -352,18 +351,6 @@ def way(m, x, y, part, shutter_tag, *, not_before=0):
         m.thing(x, y, WAY_T, args=(part, shutter_tag, not_before))
     else:
         m.thing(x, y, WAY_T, args=(part, shutter_tag))
-
-
-def standin(m, x, y, angle, near, far, group, go):
-    """THE LATER SELF SEEN BEHIND BARS (ahead.zs): in the goes before `go` the leaf of the Pair that leans nearest
-    frame `far` hangs there from the start, and while the Pair is open self `go` stands at x, y (before `far`'s bars,
-    facing `angle`, them) and fires out of frame `near` at part `group`'s group in the common place."""
-    m.thing(x, y, AHEAD_T, angle=angle, args=(0, near, far, group, go))
-
-
-def emptied(m, x, y, go):
-    """The things to pick up in this place's sector are not seen before go `go`: as that go will have left it."""
-    m.thing(x, y, AHEAD_T, args=(1, 0, 0, 0, go))
 
 
 def rim(m, a, b):

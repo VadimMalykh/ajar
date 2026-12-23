@@ -138,7 +138,6 @@ WOUT, WIN_, WLOB = 3377, 3378, 3379                     # the workshop
 CATSHUT, ASHSHUT, PUMPSHUT = 3380, 3381, 3382           # the ways on its win opens: the boiler house's two, the workshop's
 H_YARD, H_WORK, H_R, H_BOIL, H_TOWER = 1, 2, 3, 4, 5    # the window halls' numbers
 F_BLUE, F_VIOLET, F_PINK, F_CACHE = 101, 102, 103, 104  # frames
-F_TERR, F_RHALL = 105, 106     # the Pair behind bars (TEAL): A on the yard's terrace (go 1), B in R by the steel door (go 2)
 
 Y_ROOM, Y_WAY = 0xF2EAD0, 0xFFE070      # part 1: its rooms, and its corridors and doorways (yellow)
 G_ROOM, G_WAY = 0xDCECDA, 0x98EC8C      # part 2 (green)
@@ -148,7 +147,6 @@ COAL = 0x58585C
 STEELC = 0x9CA4AC
 RAIL = dict(mid="AJRAIL", midboth=True, blocking=True, dontpegbottom=True)
 BARS = dict(mid="AJGRIL", midboth=True, blocking=True, dontpegbottom=True)
-FRAME_BARS = dict(BARS, wrapmidtex=True)         # ... to the top of a frame's mouth, 96 high (the picture is 64, its crossbar at 32: under the eyes)
 
 
 class _Holes:
@@ -1001,14 +999,6 @@ rfeat = [(c, dict(floor=RF + CASING_H, side="AJBOLT", ftex="AJTRIMF", color=STEE
 rfeat.append((SPIDER_PIT, dict(floor=RF - PIT_SPIDER, ftex="AJPIT", light=150)))
 rfeat += [(c, dict(floor=RF - PIT_COND, ftex="AJPIT", light=150)) for c in CONDENSERS]
 rfeat += [(b, dict(floor=RF + BAY_H, side="AJBRICK", ftex="AJTRIMF")) for b in BAYS]
-# THE PAIR BEHIND BARS, its end B (PLAN.md, "MAP33: the Pair behind bars ... the rough version"): beside the steel
-# door, up five steps to a landing at the terrace's height (0: autoaim finds nothing through a door whose ends differ
-# in height), its south side 16 north of the door's jamb, its north side the east wall's last bay
-B_LAND = (6944, 2960, 7040, 3072)
-B_STEPS = [(6824 + 24 * i, 2960, 6848 + 24 * i, 3072) for i in range(5)]
-B_MOUTH = ((7040, 3048), (7040, 2984))
-rfeat += [(s, dict(floor=RF + round(-RF * (i + 1) / 6), side="AJTRIM", ftex="AJTRIMF")) for i, s in enumerate(B_STEPS)]
-rfeat.append((B_LAND, dict(floor=G, side="AJTRIM", ftex="AJTRIMF")))
 area(R_BOX, D.place("R", M, rfeat), floor=RF, ceil=384, light=168, color=HALLC, id=RT)
 for x1, y1, x2, y2 in [SPIDER_PIT] + CONDENSERS:              # the pits: railings nothing passes
     for a, b in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x2, y2), (x1, y2)), ((x1, y2), (x1, y1))):
@@ -1021,11 +1011,6 @@ ajarthird.hall(m, 5100, 2100, H_R, 2, RT, GANTRY)
 ajarthird.watch(m, 5120, 3328, GANTRY, H_R, 1)
 ajarthird.win(m, 7000, 3330, H_R, GSHUT)
 ajarthird.win(m, 7000, 2880, H_R, STEEL)
-# the barred frame B on its landing, and leaf B leaning on the floor on the other side of the steel door's mouth
-# (leaf A and frame A: the terrace, below). The stand-in go 1 sees behind B's bars stands 44 before them (ahead.zs)
-ajarmap.recess(m, *B_MOUTH, (1, 0), G, F_RHALL, F_TERR, color=G_WAY)
-m.line(*B_MOUTH, **FRAME_BARS)
-ajarthird.standin(m, 6996, 3016, 0, F_TERR, F_RHALL, 1, 2)
 # the posts: (kind, x, y, angle, the place it stands, skill)
 MID = lambda b: ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
 POSTS = [(67, 5408, 2656, 90, CASINGS[0], 1), (67, 5728, 2656, 90, CASINGS[0], 2),
@@ -1352,12 +1337,6 @@ ajartime.shutter(m, (5040, 3392), (5040, 3264), (1, 0), G, WAY1, nomonsters=True
 ajarthird.way(m, 5010, 3330, 1, WAY1, not_before=GANTRY_NOT_BEFORE)
 WIND1 = (5038, 3208)
 ajarthird.wind(m, *WIND1, 180, face=1)
-# the Pair behind bars, its end A: the barred frame in the terrace's east wall, by the way in from the stack court;
-# leaf A leans at the south wall (on part 1's level: whoever takes it has group 1 on them), leaf B in R
-A_MOUTH = ((5040, 3536), (5040, 3472))
-ajarmap.recess(m, *A_MOUTH, (1, 0), G, F_TERR, F_RHALL, color=Y_WAY)
-m.line(*A_MOUTH, **FRAME_BARS)
-ajarmap.pair(m, ajarmap.TEAL, (4960, 3172, 90), (7020, 2784, 180))
 # the cache at the ledge's west end: 2 boxes of rockets, a box of shells, a medikit
 items(2046, (4000, 3500), (4000, 3550))
 items(2049, (4050, 3525))
@@ -1401,7 +1380,6 @@ SHED_SECS = [m.sector(rect(*SHED), floor=FLOOR2, ceil=FLOOR2 + 96, light=144, co
                       ftex="AJTRIMF", id=YPLACE)]
 items(2046, (4000, 2450), (4000, 2560))                 # what the clerk's nook had: 2 boxes of rockets, a blue armour
 items(2019, (4050, 2505))
-ajarthird.emptied(m, 4060, 2540, 2)                      # (go 1 sees it as go 2 leaves it)
 FLOOR_OUT = [(YX1, YY1), (YX2, YY1), (YX2, E_STAIRS[1]), (E_STAIRS[0], E_STAIRS[1]), (E_STAIRS[0], E_STAIRS[3]),
              (YX2, E_STAIRS[3]), (YX2, YY2), (YX1, YY2), (YX1, W_STAIRS[3]), (W_STAIRS[2], W_STAIRS[3]),
              (W_STAIRS[2], W_STAIRS[1]), (YX1, W_STAIRS[1]), (YX1, SHED_NOTCH[3]), (SHED_NOTCH[2], SHED_NOTCH[3]),

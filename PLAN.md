@@ -1849,7 +1849,8 @@ figure goes, the capsule door's look, RED leaving his hands, sound through the m
 
 - **C: the Pair behind bars between two parts.** Was proposed to drop: kept (see "Decided"). Designed 2026-12-23 with
   "the goes help each other", below, as one thing, and put to Vadim: "MAP33: the Pair behind bars, "the door hung
-  for you": the design, as put to Vadim", at the end; not answered, nothing built.
+  for you": the design, as put to Vadim", at the end; a rough version played 2026-12-23: "No, I don't like it"
+  ("MAP33: the Pair behind bars: played and refused", at the end): taken out, the item stays owed with no design.
 - ~~**C: wrecks and scorched walls on the turbine hall's floor as go 1 sees it** from the gantry (the outline check:
   the outline has "bodies, wrecks, scorched walls"; built: the bodies at the posts). To solve first: the look
   and the detail pass are the same in every go ("nothing moves"), and this is seen in one go only.~~ Built
@@ -1866,7 +1867,7 @@ figure goes, the capsule door's look, RED leaving his hands, sound through the m
   last room. Maybe we can at least add something like, in my earlier go I see something that would help me later."
   Nothing designed; Claude's candidates (a setting read through glass, a secret left open, the floor that was
   walked, help passed forward by hand) in "Vadim's play notes of 2026-12-18", "MAP33: the goes help each other",
-  at the end. Designed 2026-12-23 with the Pair, above: the same section.
+  at the end. Designed 2026-12-23 with the Pair, above, and refused in play the same day: still an idea to design.
 
 ### MAP34 "Borrowed Time"
 
@@ -71702,3 +71703,16 @@ in about 35 seconds (by its rate), so go 1's fight is easier than it was. In go 
 and flashes. The wall beside frame B is burnt white by the leaf's glow.
 The package in `build/` is `./build.sh`'s with that last change of the grille put into MAP33's text by a script
 (the text compared with the generator's own: the same bytes); the next build makes it so by itself.
+
+## MAP33: the Pair behind bars: played and refused (Vadim, 2026-12-23)
+
+Vadim played the rough version from the worktree. In go 2 at 6:20 he stood before the turbine hall's barred frame, his
+leaf hung and shut (self 1 hangs the terrace's leaf only after 6:38): "Not sure if I get idea". Told what the door
+does and that the green figure of go 1 was himself: **"No, I don't like it."** No reason given.
+
+The code is taken out again in this task (frames 105 and 106, `ahead.zs`, mode 8, the shed emptied in go 1): the
+commits a6351c4d to e0f412b7 stay in the history for whoever wants the parts that worked in the engine (bars on a
+frame's mouth, a Pair leaf held hung by the level for one go, a replayed hang that links its twin, shots and autoaim
+through a barred door between floors of one height). Both items stay owed with no design: "the Pair behind bars
+between two parts" and "the goes help each other". What the rough version showed besides his word: a later go meets
+a shut door and nothing says what it waits for; the help changes nothing that the record has not fixed already.

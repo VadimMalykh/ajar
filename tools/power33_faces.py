@@ -154,11 +154,11 @@ def hang(S, L, ROLE):
     th = L.wall("TH", F=S.RF, part=2)
     for x in (5344, 5472, 5984, 6112, 6592, 6720):                     # (32 wide, beside the south bays)
         pic((x, 2048), (x + 32, 2048), (0, -1), "pilaster", th, note="R pilaster")
-    for y in (2128, 2448, 3184):                                       # (2720: the steel door's plate stands there)
+    for y in (2128, 2448, 2720, 3184):
         pic((7040, y), (7040, y + 64), (1, 0), "pilaster", th, note="R pilaster")
     for y in (2144, 3168):
         pic((5056, y), (5056, y + 64), (-1, 0), "pilaster", th, note="R pilaster")
-    beside((7040, 2752), (7040, 2816), (1, 0), ("SWITCHGEAR",), S.RF + 96, -1, 2)      # (north of it: the barred frame B)
+    beside((7040, 2944), (7040, 3008), (1, 0), ("SWITCHGEAR",), S.RF + 96, 1, 2)
     import power33
     for x1, y1, x2, y2 in power33.R_BAYS:
         if y1 == 2048:
