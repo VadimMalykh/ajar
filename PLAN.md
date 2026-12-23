@@ -330,16 +330,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### All maps from 17 on
 
-- **The Institute's people in the other pictures drawn as people** (2026-12-22, from Vadim's note on MAP23: "could
-  we get more realistic institute staff pictures?"). MAP23's photograph of Rosie is mended by task
-  `map23-keepers-photo`. The same rect-and-disc figures stand in the painting THE FIRST DOOR (four staff,
-  `tools/gfx_firstdoor.py` `person()`; MAP11, MAP21, MAP24), the board of honour's eight portraits
-  (`tools/gfx_institute.py` `honour_board()`; MAP11, MAP21) and the wall newspaper's "people at the machine"
-  (`tools/gfx_longrun.py` `newspaper()`; MAP21, MAP25). Plan: once he has seen MAP23's keepers and they pass, the
-  same hand for these, from that task's helper. **They pass** (Vadim, 2026-12-22, after playing part of MAP23:
-  "Rigs and photo looks good"): these three are free to be drawn, a task of their own, not begun. That his note
-  reaches these too is Claude's (Fable) reading.
-  "Vadim's notes of 2026-12-22", at the end.
+- **The board of honour's name strips** (MAP11, MAP21) are blank, as before the portraits were drawn as people
+  (2026-12-23, "The Institute's people drawn as people", at the end). Asked of him that day, not answered: should
+  they carry names?
 - **Played by hand and the fights tuned.** Nearly every build ends "not played by hand"; "fights tuned by play" is
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
@@ -537,15 +530,12 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
   desk; is room 106 found by the number on its door; is the lying frame there understood as the way to key 1; is the
   hatch in the lobby noticed after that, and opened; is the soulsphere up on the gallery seen from the floor, and wanted.
   (Of these he named nothing on 2026-12-23: taken as nothing wrong.)
-- **The start: NOW, in the depot's ruin, the door hung in the fitters' trial frame** (decided with Vadim
-  2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end; `STORY.md`,
-  point 8 and "Two of him on the 14th"). The level starts THEN on the square and nothing says how he came forty
-  years back; since the time label (2026-12-20) the status bar says so from the first tic. Vadim, playing it:
-  "how did I get to 40 years back?". To build: a shut-in piece of the depot's ruin NOW by night, the start there
-  ("YOUR OWN TIME"), the door hanging in the fitters' trial frame at both times, "This door was found hanging. /
-  Nobody has hung it yet."; through it the fitters' corner by day and the tag; taken down there, the level is
-  where it starts today. The design is settled with him first; what it has to answer is listed in that section
-  ("What the build has to answer"). **A**.
+- ~~**The start: NOW, in the depot's ruin, the door hung in the fitters' trial frame**~~ **Decided against by Vadim,
+  2026-12-23, after the rough version**: "Frankly, I liked old version much more. When it starts on bus square same way
+  as map10". The start stays THEN on the square; the clocked door hangs in the fitters' trial frame, which tells how there
+  comes to be a way between the times. **Built 2026-12-23** (task `map22-start-now`; "MAP22: the door found hanging in the
+  fitters' trial bay, the start as it was", at the end). **His to look at when he plays**: the bay THEN and NOW, the bay
+  door coming down at the turn, the found-hanging line.
 - **The forty-year door's two gaps, told** (Vadim, 2026-12-20; to discuss and maybe close later, nothing
   built): "we don't tell how it went from the bus 14th to the institute 15th (map25)? Just for plan now, maybe
   we could discuss and implement that part of story later." And, the same day: "add to plan both gaps to
@@ -642,9 +632,10 @@ of its own**; the one thing open that is named here is MAP27's (the keepers' thi
   `map23-specimen-room`), played by Vadim 2026-12-23 ("all looks good")**: THEN the study with its row begun, NOW its door sealed with
   light under it, at the west end of the kennels' passage; the puzzle untouched. "MAP23: the keepers' specimen room",
   at the end.
-  **Still owed, MAP27's side** (point 3 of "MAP23 and MAP27: the keepers are the part that stays"): the eve's numbers
+  ~~**Still owed, MAP27's side** (point 3 of "MAP23 and MAP27: the keepers are the part that stays"): the eve's numbers
   move up by the animal things, and the keepers' things stand on the eve ("Owed", MAP27, "The keepers' things on the
-  eve"): the same pictures, sprite AJYC.
+  eve"): the same pictures, sprite AJYC.~~ **Built 2026-12-23** ("MAP27: the keepers' things on the eve, as built", at
+  the end).
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
   file): the hall doubled, the north passage, the lecture room, the surgery, the bone room, the gallery, the stalls'
   run to y 1920, two secrets. **Played by Vadim, 2026-12-10: "map23 is good"**, with no note on the new fights
@@ -1072,11 +1063,23 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   through, the first he carries is the right leaf over The Chasm's ledges (an involved step, the map's own). His
   to ask if the start is thin or the wide door's first use is lost on him.
 - **The keepers' things on the eve** (agreed with Vadim, 2026-12-21, with MAP23's specimen room: "Owed", MAP23,
-  and "MAP23 and MAP27: the keepers are the part that stays", at the end; nothing built): the study's first
-  plinths hold the same animal things as MAP23's specimen room; the empty cellar (the cyberdemon's cave AFTER)
+  and "MAP23 and MAP27: the keepers are the part that stays", at the end): ~~the study's first
+  plinths hold the same animal things as MAP23's specimen room~~ **Built 2026-12-23** (the first plinths stand in the
+  round hall's south pod, not in the study, which has none since 2026-12-22; "MAP27: the keepers' things on the eve,
+  as built", at the end). ~~**Still owed:** the empty cellar (the cyberdemon's cave AFTER)
   is dressed as the house's big run, with MAP23's bars and run card, which also pays "the cyberdemon's cave a
-  cellar 700 wide with nothing in it", below. In one task with MAP23's room or after it, so that the things are
-  the same. **B**.
+  cellar 700 wide with nothing in it", below. **B**.~~ **Built 2026-12-23** (the same section, "The big run"): MAP23's
+  planks, for its big run has no bars. Nothing owed of this item; not played by Vadim yet.
+- **MODE 11 made steady** (found 2026-12-23 in the last round of `map27-keepers-eve`; small, a test's mend, no change of
+  play): The Chasm's war mode fails about every second run, on main too. On the eve its three lost souls kill each
+  other, and three checks then have no living pair ("pair -1": `warLoadUndoesTheKillSinceTheSave`,
+  `warKilledAfterAliveOnTheEve`, `warThenKilledOnTheEveOldCorpseInstead`); main's own miss is
+  `warAfterChasmDoorShotsCross`. To do: the tenants kept from each other in the test, or those checks named as
+  skipped when no pair lives; then four runs in a row with none failed. **C**.
+- **Open of MAP27 on 2026-12-23, in one place** (Claude on Fable, for the session that goes on): this item above;
+  the gate's leaf hung in the row on the eve is not drawn, only its opening (under "Doom's own doors", below:
+  Claude would take it next, small); the gate's leaves as bodies (the same item: only if the flat leaf bothers
+  Vadim in play); the music's stand-ins (his to choose); his play of the keepers' things and the big run.
 - ~~**Doom's own doors look medieval, not Doom's** (Vadim, 2026-12-20, same message: "that doors itself, looks
   more like something mideval, rather then doom's, right? Maybe we could rethink that later."). A new look for
   them, as a look board for his choice; with the item above, since what the door is decides how it looks.
@@ -1236,7 +1239,7 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
     in the Institute, and nothing there can carry the errand or a memorable thing. MAP17 and MAP18 got things of
     their own in front of the Institute's walls (look 4); this house has none.
   - *What the look pass itself left* ("What still reads as Doom", in its section): the gallery 1500 long and
-    bare, the cyberdemon's cave a cellar 700 wide with nothing in it, the booths with no counter, the roof-light
+    bare, ~~the cyberdemon's cave a cellar 700 wide with nothing in it~~ (the big run, built 2026-12-23), the booths with no counter, the roof-light
     reading as an office ceiling, the pool Doom's saturated blue.
   - Proposed: a look board of the eve's rooms with their own things, room by room (the usual board), the
     memorable things of the seven parts decided on the same board; then the fights from his play. The errand's
@@ -1550,7 +1553,24 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   kept; and how MAP30's start AFTER "by LINE 6" (his word, 2026-12-11) follows from where MAP29 then ends: from
   NOW no door leads on (`STORY.md`, "How a time door reaches"). **A**. **Designed 2026-12-23 and put to him**
   ("MAP29: the way home: the design, as put to Vadim", at the end): Claude's pick, the level ends NOW at the
-  shelter's brass frame with VIOLET carried through door 4; the other way, a scene after the swap. Not answered.
+  shelter's brass frame with VIOLET carried through door 4; the other way, a scene after the swap. **Answered 2026-12-23: "Yes go with 1 for map29 end"** (the end NOW).
+  **A rough version is built and waits for his play** (task `map29-end-now`, a worker on Opus; its branch and worktree
+  `.wt/ajar/map29-end-now` are NOT merged; its PLAN.md there has "MAP29: the end NOW: the rough version (2026-12-23)").
+  His start by day in the vault: `cd /data/src/doom/doomer/.wt/ajar/map29-end-now && MAP=MAP29 ./run.sh +set ajar_m29start 1`
+  (no `wt.sh pack` there while he plays from it). Built: the shelter's empty brass frame (id 128) NOW with the night
+  room behind it, 190 RED's alone and no exit, the label YOUR OWN TIME beyond door 4; a walk from the vault to the end
+  (mode 38) passes. **For the finished version, after his play:** the turn's camera east of door 4 (the lit frame is
+  not seen straight through the door, nor by the scene; no lamp mends it); modes 6 and 19 rewritten (they fail because
+  the end moved); the solver's variants table and `m29v4.py`; the fights on the new walk; a fixture for the light over
+  the frame (squarecheck's one exception there); the words on hanging VIOLET ("opens onto the room it hangs in", not
+  true at the shelter); the night room's bare far end; `fitter.zs`: frame b now takes YELLOW only and refuses VIOLET
+  (to check against MAP30's frames); the notes "RED is the door he never leaves hanging" / "RED goes home in his
+  hands" and `STORY.md` "the level ends in the Palace's night room THEN" rewritten (RED stays hung in 190; MAP30's
+  RED AFTER, far side 261 at the bank's own spot, can be that line eighty years on: a reader, in that branch's notes).
+- **The bus on the 14th by day is not the same** in MAP22 THEN (1, 5, 8 open lines, 2, 4, 7 frames, 6 a brass frame, 3
+  GREEN's far side) and in MAP29 THEN by day (1, 2, 3, 5, 6 shut folding doors); and MAP30's route board has three lamps
+  for frames a, b, c where the other maps' has the eight lines. Found by a reader 2026-12-23, not looked into: his to
+  say.
 - **C: the fights are not balanced by play**: the turn's three waves (19) and VIOLET's company (MAP01's five and
   fifteen more on the way back) are Claude's first numbers.
 - **His third play, 2026-12-11** (a Google Doc, four notes with four pictures; one is MAP11's board): he played past
@@ -1665,18 +1685,13 @@ version, not the map. Owed**, each struck by the task that builds it:
   MAP29 (they stand where its night room, the exchange and the houses are). The frames and the model (ROUND's graph)
   are meant to stay. What moves here is known only when MAP29's model exists: built with or after MAP29's fourth
   version, not before. BLUE at the stop (hung NOW) is nobody's of MAP29: not asked again, his to say.
-- **The bus keeps its frames** (Vadim, 2026-12-20; to design, nothing built): "it's bus that looks differently
-  every time (especially in map30 - where it has only 2 frames). I understand that we travel between different
-  timelines ... but still difficult to explain why it could have only 2 frames (and only one AFTER and BEFORE)
-  after all. Maybe at least number of frames we could keep, but make some of them functional or not based on
-  timeline?" The bus is one thing across MAP10, MAP22, MAP28, MAP29 and MAP30 (MAP22's has six numbered doors);
-  in MAP30 it has two frames, and one only AFTER and BEFORE. Plan (his, a line): the same number of frames on
-  the bus in every level and at every time, and the level decides which of them work: a frame that leads
-  nowhere there is shut, dead or empty and says so by its look, not missing. The session that takes it up
-  first has a reader list the bus as built in each of the five levels and at each time (frames, their
-  numbers, plates, which lead where), then settles what a frame out of use looks like, and checks MAP30's
-  round and its solver against the added frames (a frame more is a place more to hang a door). **A**: a
-  thing the player sees and cannot explain. `STORY.md` gets a line when it is decided.
+- ~~**The bus keeps its frames**~~ (Vadim, 2026-12-20: "Maybe at least number of frames we could keep, but make some
+  of them functional or not based on timeline?") **Built 2026-12-23** (task `map30-bus-places`; "MAP30: the bus keeps
+  its eight door places", at the end): the bus has its eight door places at each of the four times; the round's three
+  doorways stay as they were, every other place is shut. **Not seen by him.**
+- **The bus's place 3** is MAP30's doorway between NOW and AFTER, where MAP10, MAP22 and MAP29 show GREEN's shut far
+  side at the same place. Put to him 2026-12-23 with the bus's eight places, not answered: leave it, or move the
+  doorway to place 6 (the brass one, LINE 6, the one line the story lets lead forward).
 - **The flood's balance, by his play.** Measured in the lab (few runs): the gallery can be held for a minute or more
   while the ammunition lasts (he dies there after 52 to 164 s), and dropping at once and running to RED costs nothing
   (2.3 s, no damage). If the gallery must not be held: less ammunition, fliers earlier in the mix, or a way up for
@@ -1952,17 +1967,11 @@ MAP34 now owes, each struck by the task that builds it:
     doorway, the floor marks small; the hatch at the start reads as an open niche (no glass that shows) and the
     weapons on its shelf and on the rack are small and far back.
   - **The earlier selves carry the rifle**, and appear on the spot at their time (the figures of the crew are
-    the rooms of goes' own, drawn armed though he has only his fists here).
+    the rooms of goes' own, drawn armed though he has only his fists here). Looked into 2026-12-23, nothing built:
+    where they come from and what it would take is in "MAP34: the leftovers (2026-12-23)", at the end.
   - **Both megaspheres**: he comes to the end full from the specimen's, so the end's lies unused unless he is
     hurt. Kept as built until he has played the end; then one of them may go.
   - **Secrets**: none in this version; whether the level has any is not settled.
-  - **Not tested**: loading the game saved at the end hall (only that it is saved); arms other than the tests'
-    own at the rack (a backpack, the later weapons).
-  - **The specimen's stray rocket**: in one run of the walk of 2026-12-09 the creature's second rocket of go 1
-    opened W2 before the bait (`w2OpenedByItsRocket` failed; passed when run again). Not looked into: whether a
-    player can have W2 opened for him the same way ("MAP34: the rig's dead end ...", "The last round"). **Seen a second time, 2026-12-11**
-    (the last round of `map34-start-grace`, load average about 40: failed at ot 691 in one run, passed at ot 892
-    in the next on the same package, and at ot 838 on the package before): it comes and goes with the machine's load.
   - ~~**The rig once it is over**: W stays open and the time doors are shut, so one who walks back in and steps off
     F into the pit has no way out (read from the scripts 2026-12-09, not run; "MAP34: the rig's dead end after the
     plate that forgets (mended 2026-12-09)", at the end). Vadim's choice: W shut behind him, or a drop behind W.~~
@@ -1971,8 +1980,8 @@ MAP34 now owes, each struck by the task that builds it:
     on shuts behind him (built 2026-12-11)", at the end): once the room is over and he is 8 clear of W on its far
     side, W comes down in 12 tics and stays shut for good; one who runs back into its way is put out on the far
     side; it says nothing. It is the rule of every manned room (the labs CREW and RIG too). **Not played by him;
-    his to judge** ("we'll see"): whether the wall coming down behind him reads, or startles. Not tested: a game
-    saved and loaded while the wall is coming down.
+    his to judge** ("we'll see"): whether the wall coming down behind him reads, or startles. (A game saved
+    and loaded while it comes down, and once it is shut: tested 2026-12-23, right.)
   - **The rig's minute waits for START**, built 2026-12-10 after his play note of that day ("give me time to
     understand the puzzle and make some plan"): nothing in the rig runs until he throws a START lever (N's for go 1,
     F's for every later go); the design is the session's, **not played by him** ("MAP34: the rig's minute waits for
@@ -69439,11 +69448,17 @@ green door as MAP21 left him (the days run backwards).
   in MAP28 it must not take the door: there "the only thing in the yard that takes a door without opening it is
   the fitters' stand", and a door hung there would open a line to NOW. So the frame is shut away that night
   (the fitters' shop, its shutter down) or the frame is not yet a frame; the stand and its line stay.
+  **Answered 2026-12-23**: the frame is in MAP22's trial bay, behind the middle garage door of the yard's north wall,
+  and that bay is shut on the 13th's night: in MAP28 and MAP29 the garage's picture there shows its door down already.
+  Nothing to build in either.
 - *The frame is one more frame in MAP22's puzzle.* He can hang the door there again at any time. `puzzle22.py`
   is run with the frame at both times and the start NOW: every frame already in the level, the level's claims,
-  the secrets (the kiosk's shutter, BLUE's ambush, the depot's gate of the second version).
+  the secrets (the kiosk's shutter, BLUE's ambush, the depot's gate of the second version). **Answered 2026-12-23**: run
+  with the frame at both times and the start THEN, as it stays (Vadim's word that day): 0 stuck, once the bay door THEN
+  comes down at the turn.
 - *The ruin NOW is shut in.* A pocket with the frame and no way into the town NOW, or the level gets a way
   round its first half; and nothing of NOW's company may come THEN through it before the turn (the peace).
+  **Answered 2026-12-23**: the bay NOW is such a pocket, seen and entered through the hung door only.
 - *The words.* The found-hanging line is the game's own; whether MAP22 uses it here is his to hear in place.
   MAP22's music is set for a start THEN (`mapinfo`, the note there).
 - *MAP22's days.* NOW there is then forty years after the 14th's morning; "NOW runs day for day with THEN"
@@ -70517,7 +70532,7 @@ The sorting is Claude's (Fable). Each note was first read against the code by a 
      Waits for his word only if neither move fits; the session that takes it tries the first.
 2. **MAP23: "could we get more realistic institute staff pictures?"** (the photograph ROSIE, THE FIRST THROUGH
    RIG 2: two keepers as pictograms beside Doom's pinky from its sprite). **A fix**: task `map23-keepers-photo`,
-   its own section. The other pictures with such figures: owed, "All maps from 17 on", above.
+   its own section. The other pictures with such figures: built 2026-12-23, task `staff-as-people`, at the end.
 3. **MAP24: "but how this got there before institute started studying doors (I haven't touched green door yet)"**
    (50 YEARS BACK, at the trial pit's railing: a blue slab several storeys high, a blue door at its foot). **A
    fix**: task `map24-pit-far-side`, its own section. It is BLUE's far side 242; the slab was no object but the
@@ -70804,7 +70819,8 @@ right; its own shadows, the hollows darker) and brings it down to the print's pi
 luminance, so the print's contrast, grain and fading go over them as over the wall. `_person_at` gives the pole's end
 past his front hand, from where `photo_parts` draws it on over the animal. The pixels are kept for the run
 (`lru_cache`): THEN and NOW are one drawing, made once.
-**For the other pictures with staff** (owed): a new dict for each person, `_person_pixels` with his height in pixels,
+**For the other pictures with staff** (built 2026-12-23, task `staff-as-people`, at the end):
+a new dict for each person, `_person_pixels` with his height in pixels,
 and a tone to colour of the picture's own; under about 45 pixels a face is only shade.
 
 **Checks** (a build of this code into the task's scratch, exit 0; 49 minutes with five builds at once on the machine):
@@ -72111,6 +72127,554 @@ walking it, and the Palace by day is shut, so how he came to the square is not s
 
 **After his pick:** a rough playable version in a worktree first (the end alone, from the vault on), for him to
 play; the model, the full checks and the merge after that.
+
+## The Institute's people drawn as people (built 2026-12-23; task `staff-as-people`; a worker on Opus for Claude on Fable)
+
+From Vadim's note on MAP23 ("could we get more realistic institute staff pictures?"); MAP23's photograph was the first
+(task `map23-keepers-photo`, passed by him). The same hand now for the three other pictures. No map changed; every
+texture's name and size, each picture's composition and its titles are as they were.
+
+**What is drawn.**
+- **THE FIRST DOOR** (`tools/gfx_firstdoor.py`, `person`; MAP11, MAP21, MAP24): the four staff at the same places
+  across the yard, in white coats with the half belt and the vent, lit from the left, each with a shadow on the clay:
+  a man with his hands behind his back, an old man pointing at the leaf, a woman with her hands in her pockets, a
+  bearded man with a hand to his beard and a clipboard at his side. The two in front stand 16 and 20 units deeper in
+  the yard than before: their feet were under the canvas's edge.
+- **The board of honour** (`tools/gfx_institute.py`, `_hb_portrait`; MAP21 THEN, and aged in MAP11 and MAP21 NOW):
+  eight studio portraits, 19 x 26 each: a woman near sixty with grey waves; an old man, moustache, jacket and tie; a
+  fair woman of thirty, her hair pinned back; a woman with a black bob and glasses; a girl with long dark hair in a
+  white coat; a heavy bald man in braces; a lean dark man in a suit; a bearded man in glasses and a roll-neck. Forty
+  years on, prints 2 and 5 (from 0) are gone as before, and the water stain, the slipped and the curled print are the
+  old ones.
+- **The wall newspaper** (`tools/gfx_longrun.py`, `press_photo`; MAP21 THEN, MAP25's machine hall): five of the same
+  people, full length, in a row before the machine's cabinets, in newsprint's greys. They are 23 pixels tall, so their
+  heads are drawn about a quarter larger than life and a face is hair, the eyes' shade and a chin, no more.
+- **No bars for print**: the newspaper's columns (`print_line`) and the two lines under each portrait (`_hb_words`)
+  are words now, in the same places and of the same lengths. The name strips on the board are blank as before.
+
+**The helper** (`tools/gfx_dogs3.py`, after `PERSON_TONES`). `STAFF_HEADS`: eight heads (the hair's cut and tone, the
+face's breadth, glasses, moustache, beard, lips, age). `_staff(head, front, look, arms, hands, ...)`: a person from a
+head and a pose in the person's own terms (left, up, front). `STAFF`: the seventeen. `staff_pixels` draws one at a
+height in pixels, in luminance or, with `tints`, in colour; `staff_portrait` head and shoulders in a small print. All
+go through `_person_draw`, which was `_person_pixels`; MAP23's two keepers come out the same to the last digit. For
+one more picture: a new line in `STAFF`. What it can do: a face reads from about 75 pixels a person (a head of 12);
+under 25, only with `big`.
+
+**Checks** (a build of this code into the task's scratch; 37 minutes for the plain package with four builds at once on
+the machine):
+- pkgdiff against main's package: 8419 entries in both, 31 differ, all of them textures with these pictures (THE FIRST
+  DOOR's 20 of MAP24 and AJIFD2, AJIFD3, AJIMO1; the board AJUHB2, AJIMO3; the newspaper AJUWN1 to 3, AJ44P0GT of
+  MAP24's set, AJ5Q017T and AJ5Q019T of MAP25). Every map's wad and textures.txt are the same, so no walk was run
+  again. The classic package: 491 entries, all identical.
+- In the engine (the container, OpenGL, a camera put before each picture; not a smoke cfg of the repository, no
+  monsters): MAP11 (the aged board, the aged painting), MAP21 THEN (the new board, the painting, the newspaper): exit
+  0, no script error; from the floor and close, each reads as people. MAP24 and MAP25 were not posed.
+- Cost: the three together about two minutes of the pictures' part of a build under PyPy on the loaded machine, once
+  (the build's cache keeps them after).
+
+**For Vadim to judge**: whether the eight look like people of the Institute, and each like someone else; whether the
+painting's four are right from where he stands; whether the newspaper's five read as people at his distance.
+
+## MAP22: the start NOW in the fitters' trial bay, the design (2026-12-23, Claude on Fable; put to Vadim the same day, a rough version to play first)
+
+Owed, MAP22, "The start: NOW, in the depot's ruin"; "The forty-year door's day: two of him on the 14th", "What the
+build has to answer". Vadim, 2026-12-23: "Start NOW - ok", "let's discuss and start". Facts by three readers (the
+level, the model, the depot in MAP10, 28, 29, 30). Coordinates are MAP22's NOW; THEN is + (0, 12288).
+
+**The place: a trial bay behind the middle garage door of the yard's north wall.** The garage's picture on that wall
+already shows three shut steel bay doors, THEN and NOW, at about x -366..-274, -238..-146 and -110..-18, z 48..176
+(`tools/gfx_depot.py:407-417, 544-546`), in every map with the yard. The middle one is the trial bay's:
+- *The bay*: x -256..-120, from the wall (y 992) to about y 1088, ground 48, a real room at both times in MAP22 only.
+  These x are clear of MAP28's underground recesses behind that wall (F's at x -320..-256, PINK's at x -120..-56,
+  y 1088..1152, tops at -128) and of MAP22's cache (x -496..-400) and MAP10's PINK room (x 96..416).
+- *The trial frame*: in the bay's north wall, its mouth south, recess and stub behind it (y about 1088..1152). A new
+  twinned pair of MAP22, **the clocked door only** (as 105/125). The clocked door starts hung in it
+  (`t.clocked(..., frame=...)`, as MAP21's in 101).
+- *THEN, the 14th by day*: the bay door is up (open onto the yard, about 92 wide), the bay lit. The fitters' tag
+  ("FOUND IN THE YARD. / NOT OURS.") hangs over the frame, no longer over the stand. The stand keeps its rail and
+  is empty: he left the door there on the 13th's night, the fitters found it in the morning and hung it to try it.
+- *NOW*: the bay door is down, rusted, as the picture has it: the bay is the shut-in pocket. A hole in its roof with
+  the night sky and fallen stuff under it says how he came in; there is no way out but the door. Nothing of Doom's
+  is in it. **He starts here**, facing the hanging door.
+- *The other maps need nothing built*: on the 13th's night (MAP28, MAP29) and NOW (MAP10, MAP30) the bay door is shut,
+  which is what their picture shows already; in MAP28 it is why the door can only be left on the stand. To look at
+  after the build: the same picture's door NOW against MAP22's bay door NOW (one look).
+
+**The walk.** NOW in the bay; through the door; the bay by day; out under the bay door into the yard THEN. With the
+door taken down the level is where it starts today (the door loose in the depot THEN, the peace).
+
+**The turn** is today "any clocked door hung" (`then.zs` `Company`, `joinedAt`; `map22.zs:72-96`), so a door hung
+at the start would fire it in the first tics, with every cause-64 ambush. It becomes: the first hanging in a
+twinned frame other than the trial frame, which is what its words say ("The line runs to the same stop, forty years
+on."). The trial frame is quiet for a reason the level shows: its NOW side is sealed and empty.
+
+**The puzzle.** `tools/puzzle22.py`: places bayN and bayT (bayT joins depotT until the turn; bayN joins nothing),
+the new pair, the start in bayN with the clocked door hung there; run plain, `all` and `keys`. To hold: 0 stuck, nothing
+lost but the bay itself, no key spared, the gate and the lobby's frame as before. He can hang the door in the trial
+frame again until the turn: the bay NOW is a dead end.
+*The hole and its mend (2026-12-23).* As first designed bayT joined depotT for good, and the rough version's model found
+47,800 stuck states: YELLOW hung NOW, the clocked door hung in the trial frame, the gate down, the player outside. The
+mend: **the fitters' bay door THEN comes down at the turn and stays down.** YELLOW cannot be NOW before the turn, so no
+such state is left. The model: 8 door actions as before, 1,656,676 states, 0 stuck; all variants of `all` in 8, 0 stuck;
+no solution without any one key. Lost for good are bayN and bayT alone, with nothing in them (`optional`).
+
+**Words and music.** "This door was found hanging. / Nobody has hung it yet." on the first taking down of the clocked
+door, at either time (the game's line: `found.zs:178`, `hinge.zs:1075`; neither covers a clocked door). The start
+plays NOW's piece, THEN before the turn the peace piece as today (`mapinfo.txt:465-477`). The time label needs
+nothing (`timelabel.zs`, by position). The tests `startsThen`, `clockedLeansInDepotThen`,
+`peaceMusicFromTheMapinfo` (`map22.zs:548-559`) and the modes' walks change with the start.
+
+**Left open, his to say after play**: whether the found-hanging line is right here; the bay's size (136 by about 90:
+small); a look through the rusted door onto NOW's yard and its company (not built).
+
+**The door's two gaps, as put to him 2026-12-23** (nothing decided): gap 1 (the bus to the machine): the Institute's
+hand, told by a second tag in the fitters' style (the field trials' crew takes a door "not ours" off the bus, the
+clock department puts it in Machine 7, built for a door to after); the tag must not name door 4 (MAP22's turn may be
+doors 2, 4, 7 or the 20's door 3). MAP22 as built agrees: he leaves by BLUE with the door hung behind him. Gap 2 (out
+of the machine before the 15th): only his hand can do it (it leans NOW in MAP23, 24, 25, nobody is NOW but him, and
+a door left THEN to stand forty years would age forty years a round): settled with MAP21's other way out (Owed,
+MAP21), not here. Neither changes MAP22's build.
+
+## MAP22: the start NOW, the rough version (built 2026-12-23, not merged; task map22-start-now; a worker on Opus for Claude on Fable)
+
+"MAP22: the start NOW in the fitters' trial bay, the design" (above), built as given, rough, to be played from the
+worktree. Its first build had a hole in its puzzle, mended the same day (the next two
+paragraphs). The packages are builds with `AJAR_QUICK=1`; the plain `./build.sh`, with MAP22's proof, has not been run.
+
+**The hole, as the first build had it: the level could be lost.** `tools/puzzle22.py`, plain: 8 door actions, 2,140,756 states, **47,800 stuck**. Not
+a fault of the model: every stuck state is one kind (a throwaway script sorted them all). The clocked door hangs in the
+trial frame, YELLOW hangs NOW (in 101, 102, 104 or 106, a quarter of the states each), the depot's bus gate is down, and
+the player is THEN, out of the depot. The depot THEN is entered only by YELLOW hung THEN or by the gate, its lever is
+inside, the wicket only lets out; and no other door joins the times. The shortest way into it, 6 door actions: take the
+clocked door down, raise the gate, hang the door on the bus (122: the turn), carry YELLOW from the station through it and
+hang it NOW (104), back THEN, take the clocked door down, into the depot, lower the gate, hang the door in the trial
+frame, out by the wicket. Before this version the clocked door leant in the depot only until it was first taken, so it
+could never be shut in there.
+- `all`: without RED's pit 44,296 stuck; without frame 102, 17,898; 123, 34,672; 106, 17,898; 104, 17,898; each
+  solvable in 8. `keys`: no solution without any one of the four, as before.
+- `describe()` in puzzle22.py read a state one field too short (it had never had a stuck state to print): mended.
+
+**The mend: the bay door THEN comes down at the turn** (decided by the session).
+- *The model*: plain 8 door actions, 1,656,676 states, 0 stuck. `all`: without RED's pit 1,507,984 states, frame 102
+  552,316, 123 1,004,948, 106 551,840, 104 552,316, each in 8, 0 stuck. `keys`: no solution without 1, 2, 3 or 4. Lost for
+  good: bayN and bayT, which are `optional` (nothing is in them). solve.py has no link that shuts at a key, and a change
+  of it would make every level's proof again; so the way from the yard into the bay is there only while the clocked door
+  hangs in the trial frame, which after the turn is never. That leaves out only carrying the door back in before the
+  turn, which gains nothing. The rule word for word (joined until key t), with the solver patched in a throwaway script:
+  8 door actions, 1,657,076 states, 0 stuck, the same two places lost.
+- *The level*: the door is a sector of its own in the opening, y 992..1000, tag 2298 (`BAY_DOOR_TAG`); its ceiling is the
+  leaf. Up, its foot hangs 16 under the lintel, in sight from both sides; down, its face is the garage's picture, so it
+  reads as its two neighbours (AJ22YD0, its inner face). `AjarDayReturn.BayDoor` (map22.zs) brings it down at 3 a tic
+  with Doom's door sound from the tic after the turn. Nothing opens it again.
+- *If he is in the bay at the turn* (he cannot be: the turn is a hanging on a bus): the door stays up while he is in the
+  bay or under the door, and comes down once he is out. MODE 23 puts him there by script and sees both.
+- *The start* is now (-176, 1017), angle 92, in the bay's south end, as far back as a body fits; the heap and the hole in
+  the roof moved into the north-east corner, beside the frame (x -160..-120, y 1036..1088), to leave that floor free. The
+  frame and the day in it are the middle of the view; the leaf still takes about its left quarter, close by: the bay is
+  too shallow (80, and the door's niche of 8) for the leaf to stand farther off.
+
+**What is built** (NOW's coordinates; THEN + (0, 12288); `tools/map_dayreturn.py`, BAY and `trial_bay()`):
+- *The bay*, x -256..-120, y 1008..1088, ground 48, ceiling 204, at both times. THEN the opening x -238..-146 (92 wide),
+  y 992..1008, its head at 176, exactly the middle bay door of the garage's picture; the wall over and beside it the
+  garage's picture still. `square22.garage()` did not have to change: it lays its face over whatever is cut in it.
+- *NOW* the yard's wall is as it was, one-sided. The bay behind it stands free of it (8 of nothing between), the rusted
+  door's inner face at y 1000 (AJ22YDN, the yard's face mirrored and darker). The hole in the roof
+  x -158..-124, y 1040..1084, under the map's own sky; under it two steps of 8 (56 and 64), walked over.
+- *The trial frame* 107 / 127, mouth x -224..-160 in the north wall, recess and stub to y 1152, the clocked door's alone;
+  the clocked door hung in it. The start: above.
+- *The tag* over the frame THEN (AJ22YT0, `gfx_depot.trial_bay`); the plate over the stand gone, the stand empty.
+- *The turn* (`map22.zs`, AjarDayReturn.Quiet, InTrial): while the clocked door hangs in 107/127 `joinedAt` is put back
+  to -1 each tic, so neither the turn nor a cause-64 ambush sees it. `then.zs` is not touched.
+- *The found-hanging line* at the first taking down of the clocked door, at either time (FoundLine); it takes the place
+  of "You take down the clocked door. / Your own time and forty years back, the frame is empty." a tic later.
+- *Music*: the mapinfo's piece is NOW's (AJM_ENF2); THEN the peace's until the turn, as before.
+
+**Checks** (this rough version's): `tools/mapcheck.py` MAP22 32 problems, main's 32, the same lines, none at the bay;
+`tools/portalcheck.py` 107 and 127 clean; MODE 1 under `+vid_preferbackend 2` 124 checks, 0 failed (from the bay NOW: the
+bay door shut, over the heap, through the door, out into the yard THEN, the door taken down there and hung again with no
+turn; then as before, the clocked door fetched from the trial frame by YELLOW and hung in 124: the turn; the
+bay door down after it, and the clocked door carried up to it from the yard with no way in and nothing to hang it in).
+The new MODE 23
+(`tools/smoke_MAP22_23.cfg`) takes the bay's views and has three
+checks of the bay door (0 failed). `tools/pkgdiff.py` against main's package (f7d8b5ee): of the maps only
+MAP22.wad, and mapinfo.txt, map22.zs and five new pictures (AJ22YW0,
+AJ22YW, AJ22YT0, AJ22YD0, AJ22YDN). The other modes of MAP22
+are not mended. Run once, before the bay door: 8, 9, 11, 12, 15, 16, 17, 19, 21, 22 and 40 pass; 2, 10, 14, 18 and 20 fail, since they fetch
+the clocked door from the stand at (200, 960) THEN, where it no longer is, and since 18 and 20 make the turn by setting
+`joinedAt` themselves while the door hangs in the trial frame, where it is put back.
+
+**Rough**: the bay has no furniture;  the sky in
+the hole is SKY1's plain dark top, no stars, so it reads as a dark hole; the heap is two flat steps of dirt; the leaf
+stands open into the small bay and fills the left quarter of the first view. From the first view the open door shows the
+yard by day at once: the bus, the sky.
+
+## MAP22's start NOW: where it stands, for the session that goes on (2026-12-23 06:20, Claude on Fable)
+
+(Overtaken the same day: he played the rough version and wants the old start. What was built is the next section.)
+
+**Built, not merged, waits for Vadim's play**: the rough version in this worktree (`map22-start-now`; `MAP=MAP22
+./run.sh` here), the two sections above. He was told what to judge: the bay's size and the first view (the open leaf
+still fills the left quarter; a deeper bay would reach over the place of MAP28's fitters' shop, y 1152 on), the bay
+door coming down at the turn (the hole's mend; the other way named to him: the wicket letting in as well as out),
+the found-hanging line. Nothing of it is his word yet.
+
+**The full version, after his play** (a worker on Opus; then the last round and the merge):
+- main merged in first (this branch lacks the merges of 2026-12-23: MAP27's still secrets, MAP28's check frame,
+  MAP23's specimen room, `map22-small-mends`, which changed `tools/square22.py`, `side22.py`, `onsidelobby.zs`);
+- the bay furnished as bodies (a fitters' bench, a trestle), the roof's hole with NOW's night sky;
+- modes 2, 10, 14, 18 and 20 mended (they fetch the door from the stand; 18 and 20 set `joinedAt` themselves), every
+  mode of MAP22 run, the modes of other maps that start in MAP22's way looked at (`smoke_MAP20_22`, `_25_22`, ...
+  are other maps' mode 22, not MAP22's);
+- the plain `./build.sh` with MAP22's proof (`prove.py`; only `AJAR_QUICK=1` was built so far);
+- one look: the middle garage door NOW in MAP10 against MAP22's bay door NOW (the same picture; nothing to build);
+- at the merge: Owed, MAP22, "The start: NOW" struck, `STORY.md` point 8 and "Two of him", point 2 ("to build" out),
+  the line of levels 21 to 30; MAP28's and MAP29's "trial frame" lines in "What the build has to answer" answered
+  (the bay door is shut there: nothing to build).
+
+**Waits for his word, holds nothing**: the door's two gaps as put to him (the design section above, its last
+paragraph): gap 1 the Institute's hand with a second tag, gap 2 left for MAP21's other way out.
+
+**MAP22's three C items, as told to him 2026-12-23** (a reader's findings; none was ever designed): lodgers in the
+new bus go against the lodger's rule (new frames; MAP10's two in the old bus NOW would fit, MAP22's NOW being
+MAP10's night); the hotel and the station NOW are a real addition, and MAP10's old bus door 1 does lead to the hotel
+NOW while MAP22's is stone (a clash to settle); PINK's room is MAP10's secret over the depot (x 96..416, y 1072..1328
+in MAP22's frame, clear of the bay), MAP22 has no PINK door. Claude's lean, told to him: decide them after the start
+is played. Not answered.
+
+**Merged today**: `map22-small-mends` (T's doorway sky, key 1's pair off the automap, the bench to the first-aid
+wall and the bin to its other end in the five squares): "MAP22: small mends", above in main's file.
+
+## MAP22: the door found hanging in the fitters' trial bay, the start as it was (built 2026-12-23; task map22-start-now; a worker on Opus for Claude on Fable)
+
+Vadim, 2026-12-23, after the rough version with the start NOW: "Frankly, I liked old version much more. When it starts on
+bus square same way as map10. Maybe we return start how it was, but time door keep in test frame? So it kind of explained
+how I get there, because someone found it and put into frame?"
+
+So the start is again as it was (THEN, where MAP10 starts, the peace piece from the mapinfo), and the rest of the rough
+version stays: "MAP22: the start NOW, the rough version" (above) holds for the bay's shape, the trial frame, the turn, the
+bay door and the found-hanging line. What is new or different against it:
+
+- **The start**: (-64, -592) + THEN, angle 90, as main has it; `mapinfo.txt`'s MAP22 is main's.
+- **The bay NOW** is the dead-end pocket behind the hung door: the same room forty years on, its rusted door down, dim
+  (light 72, the yard's is 150), its roof whole. He sees it through the door THEN and can step in; there is nothing in it.
+- **The hole in the roof is gone, and the heap under it.** The first one read as a dark hole because the sky was seen only
+  at its top: the bay is 80 deep and its ceiling is 115 over his eye, so any line of sight up through it is steeper than
+  50 degrees, and there SKY1 (128 high) is the plain colour the engine puts over its picture. Tried once more, wide and low (104
+  by 56, the roof 8 thick), looked at from the frame's mouth: a flat brown panel. A hole low enough to show the sky's
+  picture would have to be in the walls, which are the garage's.
+- **The furniture**, bodies at both times at the same places (`tools/gfx_bay22.py`, `AjarBayPart` 20670 in `map22.zs`,
+  `modeldef.txt`: models, made of MAP28's calibration room's Kit, `gfx_bench.py`, with a skin a time): along the east wall the
+  fitters' bench, 72 long, 24 deep, 34 high, a vice on its front edge, a toolbox, a mallet, a brass hinge, on the shelf
+  under it a box of parts and an oil can; by the west wall, behind the open leaf, a trestle 48 long. NOW the wood is dried
+  grey, the iron rusted, the brass brown; the bench's front plank has snapped and hangs to the floor, the shelf's middle board is
+  through and the can with it, the toolbox stands open, the trestle is down on one end. Each is solid (three unseen
+  AjarEve27Solid's under it). Free between them: 90 wide from the trestle to the vice, the bay door's opening whole.
+  Each face is drawn from outside only: drawn from both sides, as Kit does it, the clocked door's light lit one of the two and
+  the slanted boards flickered in the dim bay (MAP28's models are drawn from both sides and were not looked at for this).
+- **The tests**: MODE 1 is main's walk, with the bay on its way (in under the open door THEN, through the hung door to
+  the bay NOW, its door shut, back, the door taken down: the line; hung there again: no turn; taken again), and after the
+  turn the bay door down and no way in. `clockedLeansInDepotThen` is now `clockedHangsInTheTrialFrame`. MODE 2, 10, 14,
+  18 and 20 fetch the door from the trial frame; 18 and 20 have it in the hands from then on, so the `joinedAt` they set
+  themselves counts; MODE 21, a mode of pictures, takes the door from the trial frame to 124 before its after-the-turn
+  picture (without that the baron would not have come, and nothing said so). MODE 23's views are the start's and the bay's.
+- **Texts**: no line of the game's says where the clocked door is in MAP22 but the tag itself. `STORY.md`: point 8, "Two of
+  him on the 14th" point 2, MAP22's line among the levels, the open point on where the levels start with the door.
+
+**The model** (`tools/puzzle22.py`; the start sqT, the clocked door hung in 107/127, bayT to the yard while it hangs
+there): plain 10 door actions, 1,387,744 states, 0 stuck; `all`: without RED's pit 1,263,464 states, frame 102 426,573, 123
+803,417, 106 426,213, 104 426,573, each in 10, 0 stuck. Lost for good: bayN and bayT alone (`optional`, nothing in them).
+`keys`: no solution without 1, 2, 3 or 4. Main's plain has 10 door actions and 1,387,344 states.
+
+**Checks** (the package of `AJAR_QUICK=1 ./build.sh` in the worktree, main's c591eb59 in it; the plain build is the
+session's):
+- `tools/mapcheck.py` MAP22: 30 problems, main's 30, the same lines; none at the bay.
+- `tools/portalcheck.py` on the package, 107 and 127: clean.
+- MAP22's proof by itself (`tools/prove.py`, 105 s): 10 door actions, 1,387,744 states, 0 stuck, "can be lost for good:
+  bayN, bayT".
+- `tools/pkgdiff.py` against main's package: of the maps MAP22.wad alone; `mapinfo.txt` (one editor number), `modeldef.txt`,
+  `map22.zs`, `side22test.zs`, `onsidelobbytest.zs`; new: five pictures of the bay (AJ22YW0, YW, YT0, YD0, YDN), four
+  models, their two skins and four sprites that are never seen. Nothing else of 8,434 entries.
+- Every mode of MAP22, 1 to 23 and 40, run once each with `tools/smoke.sh`: 0 failed each, no script error. The counts: 1 124
+  checks (and out by the way out to MAP23), 2 14, 8 34, 9 34, 10 1, 11 24, 12 1, 14 19, 15 6, 16 7, 18 351, 19 3, 20 607, 21
+  2, 22 3, 23 4, 40 10; 3, 4, 5, 6, 7, 13 and 17 are views or logs with no checks and ran to their end. MODE 1 and 23 also under
+  `+vid_preferbackend 2`: 124 and 4, 0 failed.
+- **Other maps**: none of their modes is touched: the changed code runs on MAP22 only (AjarDayReturn and its tests), and
+  `smoke_MAP20_22`, `_25_22`, `_27_22`, `_30_22` are those maps' own mode 22. The door probe's MAP22 rows are the bus's
+  frames.
+- The same picture's middle garage door in MAP10, MAP28 and MAP29 was not looked at again: `square22.garage()` and its
+  pictures are main's.
+
+**Left out**: nothing of what was decided. **Not Vadim's word yet**: the bay's look THEN and NOW, the bay door coming down at
+the turn, the found-hanging line. Pictures of the last look were in the task's scratch folder (deleted with the merge);
+`MAP=MAP22 MODE=23` takes them again.
+
+## MAP34: the leftovers (2026-12-23)
+
+Task `map34-leftovers` (a worker on Opus): the specimen's stray rocket, the three things not tested, and a reading of
+where the earlier selves' rifle comes from. Files: `src/zscript/spec.zs` (the mend), `src/zscript/map34.zs` (MODE 8 to
+11), `src/zscript/endtest.zs` (its driven run may begin below the drop), `tools/smoke_MAP34_8.cfg` to `_11.cfg`. No
+map, no picture.
+
+### The stray rocket: the level's fault, not the test's; mended
+
+**The cause.** The creature fires in volleys of three, aimed anew at each shot, and Doom's volley does not look again
+whether it still sees its target. THEN is the same map 8192 to the north. When he goes through K's clocked doorway
+with a volley under way, the shots still due are aimed at where he stands THEN: almost straight north, through the
+cell's north mouth and F, into W2, which they open. From the valve (976, 208) the line meets W2 at x 437 of the room;
+the log of 2026-12-09 has the burst there ((629, 5307) on the map). So W2 is opened in go 1 without a bait, and since
+its rockets fly again in go 2, W2 is opened again at the same tic of go 2 and stands open once the creature is fed
+again. **A player can have it**: he has only to walk on through W1 to the doorway while it fires, and he skips the
+second bait. The machine's load has no part in it: whether a volley is under way then is Doom's chance. (The lab SPEC has
+THEN 4096 off: the same shots go wider there, and from the valve miss W2.)
+
+**The mend** (spec.zs, AjarSpecimen: AtItsTime, A_SpecFace, A_SpecAttack): it turns to and fires at a target at its own
+time only; one gone to the other time ends the volley, and the creature goes back to looking for him. Nothing else is
+changed: a shot already in the air flies on, and one who is NOW behind a wall is still fired at. W2 then opens
+only to a shot at somebody in F, as designed.
+
+**The proof: MODE 8.** He baits W1, a volley is begun by the script as he stands before the doorway (chance made
+certain), its first rocket is fired at him NOW, and he walks through; then go 2 is waited out until the record has been
+played. With the old spec.zs in the same package 2 of its 4 checks fail (two rockets north; W2 opened in go 1 at (630,
+5307), and again in go 2); with the new one all 4 pass.
+
+### The three things not tested: all three right, nothing to mend
+
+- **MODE 9, other arms at the rack**, three outfits: all eight weapons, a backpack and more ammunition than fits
+  without one (387, 93, 71, 555), the plasma rifle in his hands; six weapons, the fist in his hands; chainsaw, super
+  shotgun and rocket launcher with no shells, the chainsaw in his hands. Each is taken, shown on both shelves in
+  Doom's order, and given back the same to the round, with the limits, the backpack and what was in his hands. The
+  first is given at the level's start; for the other two the test puts Map34Arms back to "not yet taken".
+- **MODE 10, the game saved at the end hall**: the whole walk (MODE 3), then everything is made other than it was and
+  the hall's own autosave is loaded (`load auto00`, with `autosavecount 1`). He stands where he landed, fist only, his
+  arms still kept, health and armour, the rooms over and W sealed as saved; from there the end is solved, his arms are
+  back at the rack, and the level is left for MAP26. It leans on chance as MODE 4 does.
+- **MODE 11, W coming down behind him**: the rig's four goes, then a save with W part of the way down and he past
+  it. Loaded, it is still coming down; he runs straight back at it and stays outside, and it is down and sealed.
+  Saved and loaded again once it is sealed: shut for good; he goes on to the end's start room.
+
+### The earlier selves' rifle: where it comes from (a reading; nothing built)
+
+- **The selves of a go**: class `AjarGhost` (`src/zscript/time.zs:272`, `PLAY A`). `RecordTake` writes down the player's own
+  sprite and frame each tic (`time.zs:1089`), and `PlayGhosts` shows them (`time.zs:1182`); one whose killed go is over
+  runs to its door in `PLAY` by name (`time.zs:1167`). The rig's figures at their posts: `AjarCrewFigure`, an `AjarGhost`
+  (`src/zscript/crew.zs:135`), spawned at `crew.zs:648`, its frame A or E, the translation AjarLater. `PLAY` is Doom's
+  marine, who holds the rifle in every frame, whatever is in his hands.
+- **Shared**: `time.zs` with every fight and room of goes (MAP31, MAP32 and the labs), the class AjarGhost with MAP33 too
+  (`third.zs:759` spawns it), `crew.zs` with the labs CREW and RIG. MAP34 is the only level of these whose player has the fist only.
+- **What it would take**: first the art, which is most of it: the marine without a gun, frames A to D (walking) and E (the
+  figure's pose; F if he punches), each from five sides, 25 to 30 pictures drawn for the game (Doom's own cannot be
+  shipped changed), to stand beside Doom's marine without looking foreign. Then little code, in one of two ways: (1) where
+  the picture is shown, `PLAY` is exchanged for the new sprite when the level says "unarmed" (a virtual or a flag;
+  `time.zs` three places, `crew.zs` one); (2) the player's own sprite is exchanged while his arms are kept (Map34Arms),
+  so that the record holds it by itself, but then the engine sets `PLAY` again at each of his states, and the order of
+  the handlers matters. (1) is the safer. Frames G on (pain, death) could stay Doom's.
+
+### The checks
+
+On the plain build of dc067381, on a loaded machine (load average 42 to 79). Every MAP34 mode twice, failed 0 each time:
+
+| MAP34 MODE | checks | runs |
+|---|---|---|
+| 1 (views) | 18 pictures | 2 |
+| 3 | 156 | 2 |
+| 4 | 7 | 2 |
+| 5 | 3 | 2 |
+| 6 | 3 | 2 |
+| 7 | 4 | 2 |
+| 8 (new) | 4 | 2 |
+| 9 (new) | 9 | 2 |
+| 10 (new) | 164 | 2 |
+| 11 (new) | 115 | 2 |
+
+`w2OpenedByItsRocket` passed in all four walks (MODE 3 and 10, go 2's ot 721 to 829). `tools/puzzle34.py`: the least
+number of selves is 4, as before. No script error or warning in the logs.
+The labs, once each, failed 0: SPEC 3 (16), 4 (17), 5 (4), 7 (3), 8 (17), 10 (16); END 4 (2). SPEC 6 and 9 (the bait's
+measurements, 22000 tics each) were not run again.
+
+**Not tested**: play by hand; a volley begun at him by chance, not by the script, just as he goes through the doorway;
+arms that are not Doom's own.
+
+## MAP30: the bus keeps its eight door places (built 2026-12-23)
+
+Task `map30-bus-places`; a worker on Opus for Claude on Fable. Vadim, 2026-12-20: "it's bus that looks differently every
+time (especially in map30 - where it has only 2 frames). I understand that we travel between different timelines ... but
+still difficult to explain why it could have only 2 frames (and only one AFTER and BEFORE) after all. Maybe at least
+number of frames we could keep, but make some of them functional or not based on timeline?"
+
+The bus has eight door places in MAP10, MAP22, MAP28 and MAP29 at every time: 1 to 6 in its south face, 7 and 8 in its
+north face (7 behind 5, 8 behind 2). MAP30's had 3, 4 and 5 alone, one or two a time, the rest panels, and none on the
+lane's side. It has all eight at each of its four times now, at the same places to the unit (`ajarmap.bus()` places them,
+as for every other map; that function is not changed). What stands where:
+
+| place | BEFORE | THEN | NOW | AFTER |
+|---|---|---|---|---|
+| 1, 2 | folding door | folding door | stone | stone |
+| 3 | folding door | folding door | **way** AFTER | **way** NOW |
+| 4 | folding door | **way** NOW | **way** THEN | stone, its plate lost |
+| 5 | **way** THEN | **way** BEFORE | stone | stone |
+| 6 | folding door | folding door | stone in brass trim | stone in brass trim |
+| 7, 8 (the lane) | folding door | folding door | stone | stone |
+
+- **The ways are as they were**: the three doorways' openings, squeezes, vestibules, ids and word plates.
+- **NOW and AFTER** (the old bus): as MAP22's and MAP29's NOW: a recess 16 deep in the door's trim, Doom's stone TANROCK2
+  at its back, 6's trim brass, the number plate `AJBN<n>` over it. AFTER's bus wears no age of its own (`after30.KIND` has
+  no picture of the bus: body and plates are NOW's), so its shut places are NOW's too. Place 4's lost plate (`AJBN0`) shows
+  AFTER only: NOW the word plate is over it.
+- **THEN and BEFORE** (bus 10): the bus's folding door `AJ29BO`, as MAP29 by day, 4 deep in the trim; its route plate
+  `AJ28BP<n>` on the panel at its right, no plate over it. Two of those panels also carry the end of a word plate (THEN
+  3's, BEFORE 4's): `AJ30KE5T` and `AJ30KE7B` are drawn on MAP28's panel with the route plate
+  (`gfx_asyouwere.ROUTE_AT`), the word plate on them as before.
+- MAP29 by day shows 7 and 8 with their blinds still down (`map29.zs` raises the south face's only); here they are
+  folding doors as the others.
+- **No place is a frame**: nothing hangs there, nothing is used. The puzzle the solver is given is main's (the same key in
+  `build/proofs.json`), and so is its output: 6 door actions, 813 states, 0 stuck.
+- Code: `map_asyouwere.shut_place()`, `bus()`. Seen in pictures at the four times from the square and the lane, in both
+  renderers (GLES too): nothing shows behind or beside the recesses.
+
+- **Checks** (2026-12-23): the full build with its own checks, `squarecheck` 0 in all; against main's package only
+  `maps/MAP30.wad` and the two panels' patches differ; all 44 modes of `tools/smoke_MAP30_*.cfg` with no check failed (46
+  at its second start: the first time the engine crashed while starting, before any map; the machine was very loaded).
+
+**Vadim's to judge**: whether the bus now reads as the one bus of MAP22 and MAP29; whether the ways still stand out among
+the shut places (the word plates and the open dark doorways say it); by day the route plates (N4 with its night hours
+beside place 4 BEFORE) next to the word plates.
+
+## Owed read on 2026-12-23: what is open and can run beside other tasks
+
+Three readers went through all of Owed for Vadim's "What else in our plans that we can do in parallel with running
+sessions?" (Claude on Fable). Built from it the same day: the staff pictures, MAP34's leftovers, MAP30's bus places;
+MAP29's end NOW as a rough version (Owed, MAP29). What the reading left, by kind; the lines are in the maps' lists.
+- **Ready, no word needed:** MAP12's mode 2 walk fails on main (the test's fault); MAP24's mode 12 fails now and
+  then after a load; MAP26's "no wide door before MAP27" and start words after the play-order swap; MAP25's Entryway
+  hall NOW and AFTER without the hole and niche; MAP27's skills 4 and 5 not run; `ajarmap.excerpt`'s `back=` (MAP28;
+  MAP22 uses it); the GLES doors (top of Owed; many engine runs); the fought walk by script, 17 on and MAP30's.
+- **A design to him first:** MAP30's arcade (the gate and THE ARCADE disagree; a proposal is in "Vadim's notes of
+  2026-12-22"); MAP28's "why monsters on the 13th" and an end that reads solved; MAP34's look board and whether it
+  has secrets; the Stray door's rule in the town THEN (a lab first); the four carried over into maps 1 to 10;
+  MAP22's three (lodgers in the new bus, the hotel and station NOW, PINK's room) and the forty-year door's two gaps
+  told; MAP21's three; MAP27's gate leaves and seven wall pictures as bodies; PINK's store.
+- **His answer only:** MAP21's way out, A or B; MAP24's photograph (from the first tic or after the camera) and
+  whether the brass door stays open; MAP25's leak scene and the dead brass frame; MAP26's leash and the fight by
+  doors; the exit frames (MAP13 one-door, the inlay, MAP17's barred frame); MAP28's hill steps; MAP29's call office
+  and look board; MAP30's look board and the builder's name; MAP34's name; and the three of this day: the board's
+  name strips, the bus's place 3, the earlier selves' rifle (MAP34: 25 to 30 new pictures of an unarmed marine and
+  a sprite swap in code shared with MAP31, 32, 33; Claude would leave it).
+- MAP24's "one history" was decided in another session the same day ("MAP24 and the story: one history", above):
+  not taken here.
+
+
+
+## MAP27: the keepers' things on the eve, as built (2026-12-23, task map27-keepers-eve; a worker on Opus for Claude on Fable)
+
+**Built: the keepers' three things with the finds, and the cellar as the big run** ("The big run", below). Not played by
+Vadim.
+
+**What stands where** (MAP10's numbers, the eve + 2 SHIFT). ROSIE's collar, DUKE's shed horn and TINY's prints, MAP23's
+own pictures (AJYC, args[0] 52 and up), stand side by side as they do in MAP23, in the round hall's south pod 113:
+
+| pod | its things, from the left as seen | places |
+|---|---|---|
+| 113, south | 1 the collar, 2 the horn, 3 the prints | (-688, 658), (-608, 658), (-528, 658), facing 270 |
+| 110, north, across the hall from it | 7 the green firestick, the table with 13 POISON, 14 the screen, 11 the skull, 8 the green pillar | (-512, 230), the table (-608, 226) as it was, (-704, 230), facing 90 |
+| 98, east | 9 the blue firestick, 6 the red pillar, 4 the lamp | (-84, 704), (-84, 648), (-84, 592), facing 180 |
+| 115, west | 12 the marble, 5 the barrel | as they were |
+| 110's outer south wall | 10 the switch | as it was |
+
+- **Three finds moved for it** (the worker's choice): the keepers' three were to stand first and together, and only 113
+  holds a row of three with room between. Its three went to 98 (the red pillar, the lamp 12 south and the blue firestick
+  16 north to let it in) and to the two sides of the table (the green ones). So the keepers' pod faces their skull. The four
+  pods are full now: 98 has 16 between its plinths, 110 has 10 between a plinth and the table.
+- **The numbers**: 1, 2, 3 and 11 as in MAP23; the site's ten in their old order, 1 to 7 now 4 to 10, 8 to 10 now 12 to
+  14. The cards on the three plinths are MAP23's: "ROSIE / COLLAR / DAY 1", "DUKE / HORN, SHED", "TINY / PRINT, DAY 212 /
+  PRINT, DAY 1 000". No entry of the log and no line of the level names a number: no word is changed.
+- **AFTER**, while the house is still, the eve's things stand in the pods under ten years' dust (`map27.zs` `KeepThings`): the
+  three and the numbers with them, by the same rule, nothing added. Once Doom is out nothing of the finds is shown, as before.
+
+**Where in the code.** `tools/eve27.py`: `STUDY` (each find with its number), `KEEPERS`, `study27`; `_box` takes both sheets'
+parts by `spec23._art`. `tools/gfx_study27.py`: `FIND_NO27`, and four pictures after MAP23's in AJYA (tags 9, 10 and 12, a
+tag with two figures 24 wide; the table's top with 13, 14, 11). MAP23's table keeps its own top, 9 to 11.
+
+**Checks** (the classic package: MAP27 is in no other; built from code 7e173dac; main at 5d36e275):
+- The build: whole, `eve27.check` clear. `mapcheck`: 281 problems, main's list line for line, no SLOT at a pod.
+  `portalcheck`: main's list.
+- `pkgdiff`: MAP27's map (36 things more), four new pictures and the two scripts differ; every other map and picture, MAP23's
+  among them, is identical.
+- MODE 14: 19 checks, none failed (16 on main). New: stKeepersThreeOnPlinths, stNumbers, stEveryPlaceReached48Wide (a walker
+  48 wide out of the hall to all fourteen places; it is stopped by a plinth and between two of them). Changed:
+  stStudyBuilt counts 98 parts, not 65.
+- None failed, and main's counts run beside it: MODE 1 69, 2 75, 5 15, 6 72, 7 95, 8 11, 11 50, 35 23, 38 11.
+- MODE 17's views (now 36: each thing at its new place, the keepers' close, the pods AFTER), looked at in the software
+  renderer and with `+vid_preferbackend 2`.
+
+**Rough.** A number's tag hides the lower middle of its thing from straight ahead, as in MAP23. From the hall, 24 higher, the
+cards on the plinths' fronts are cut by the floor's edge; they read from inside the pod. The green firestick lights the
+north pod green.
+
+### The big run
+
+**The design said "MAP23's bars"; MAP23's big run has none** (a pair of plank gates, a plank leaf, glass), so the front is
+of MAP23's planks (decided by Claude on Fable, 2026-12-23), drawn by MAP23's own painters: `gfx_dogs3`'s `plank_gate`,
+ledges, straps, bolt, tar and post, and its card "BIG RUN / TINY" unchanged. The cave is 160 high and MAP23's gates 176 and
+more, so the front is a fence: 132 high (MAP23's leaf cut over its third ledge), its posts 140, a black beam over the gate.
+
+**Where** (MAP10's numbers): the cave itself is the run. The front stands along x -1256 from the north wall (y -1237) to
+the south one (y -1856). Its gate is before the mouth and as wide, 88 (y -1440..-1352), open, the leaf folded back on the
+run's side. Between the front and the east wall is the keepers' way, 72 wide, to the bay. The card hangs by the gate, on the
+side to the bay, its foot at 61 as in MAP23.
+
+| time | what stands |
+|---|---|
+| the eve | the front, whole and clean |
+| AFTER, the house still | the same, under ten years' dust, its gate open: row G12's things are kept (`KeepThings`), nothing added but sector 183 in the row |
+| AFTER, Doom out | cleared with the rest (`DoomBreaksOut`); in its place (`TornRun`) planks broken off at the two walls, four stumps, and on the floor the leaf, the card and two planks. Pictures without bodies: monsters, shots and he pass as on main |
+
+**Things, not map lines**, as all the eve's furniture is: pictures `AjarEve27PartWall` and `PartFlat`, and one row of unseen
+blocks (`AjarEve27Solid`, 16 square, about 10 between two: nothing walks through). The still house copies and clears them
+already.
+
+**Where in the code.** `tools/gfx_run27.py` (the pictures, whole and torn; they are the last of `gfx_eve27body.PARTS`),
+`tools/eve27.py` `run27`, `map27.zs` `TornRun`. Checks: `map27test.zs` MODE 39, views MODE 40. Four test paths through the
+cave in `map27test.zs` (used by no mode) now go by the gate and the keepers' way: `eve27.check` reads them as walks.
+
+**Checks** (built whole from code f3bdc4d1; main's code as at 5d36e275):
+- `eve27.check` clear. It leaves the cave out of the 96 kept clear of hinge doorway 3: that doorway is in the next room,
+  behind id's one-sided wall (lines 719 and 725). `mapcheck`: main's 281 problems, line for line, no SLOT at the run.
+  `portalcheck`: main's list. `pkgdiff`: MAP27's map (109 things more than main, sector 183 marked kept), 21 new pictures
+  (17 the run's) and three scripts differ; every other map, MAP23's among them, is identical.
+- MODE 39: 17 checks, none failed. On the eve and in the still house the front stands with its card, a walker 48 wide goes
+  from the mouth to the ledge's foot, from the ledge to the mouth, and to the bay and back; one 32 wide gets through the
+  front only at the gate. Doom out: nothing of it left but ten torn pictures, the same walks free, a walker 48 wide goes
+  across the front's line everywhere, a shot along it meets only the wall, and the cyberdemon comes over it to him in the
+  same 21 tics, at the same place, as on main.
+- None failed, main's counts: MODE 1 69, 2 75, 5 15, 6 72, 7 95, 8 11, 35 23, 38 11; MODE 14 19.
+- **MODE 11 (The Chasm at war) is not steady, on main either**: 50 checks; of four runs of this package two failed none, one
+  failed 5 and one 3; of four runs of main two failed none and two failed 1 (warAfterChasmDoorShotsCross). The fight is
+  live: on the eve The Chasm's three lost souls ram each other, and where too few outlive it the later checks have no pair
+  to try ("pair -1"). Those failures were seen only in this package's runs; the ramming is in main's too (one soul left at
+  7 of 100). Nothing of the run is in The Chasm. The test wants its tenants kept alive: not done here.
+- Not tested: a save and a load with the torn front standing (it is of the eve's furniture's own actors).
+- MODE 40's views in the software renderer and with `+vid_preferbackend 2`, looked at.
+
+**Rough.** From the steps nothing of the run is seen, from the annex only the gate; the card shows from the mouth on. From
+close by, the card is above the eye (as in MAP23). The torn planks at the two walls are one plane each: seen along the front's
+line they are a thin edge. The cyberdemon walks over the leaf on the floor.
+
+**The last round (2026-12-23, Claude on Fable), in the task's turn.** Packed twice: at f3aefb8 (main's map22-start-now
+and staff-as-people merged in), then at 48e441c when the turn brought map34-leftovers and map30-bus-places. On the first
+pack: `mapcheck` MAP27 the worker's list line for line; MODE 39 17, 14 19, 2 75, 38 11, 5 15, 35 23, 8 11, 6 72, 7 95,
+1 69 checks, none failed. **MODE 11 (The Chasm's war): 3 of 50 failed in the first run, none in the second.** The three
+(`warLoadUndoesTheKillSinceTheSave`, `warKilledAfterAliveOnTheEve`, `warThenKilledOnTheEveOldCorpseInstead`) say "pair -1":
+the eve's lost souls had killed each other (`warEveTenantsWake`: "LostSoul hp 19 after LostSoul; gone"), so no living pair
+was left to test. Nothing of this task is in The Chasm, and main fails the same mode in two runs of four (the worker's
+count, another check): read as the test's own chance, not proven, and not mended here. **Owed, small: MODE 11 made steady**
+(its tenants kept from each other, or the checks skipped by name when no pair lives). The second pack differs from the
+first in MAP30's map, two of its pictures and three scripts of MAP34's alone; the classic package, where MAP27 lies, is
+the same byte for byte; on it MODE 39 17, 1 69, 7 95, none failed. The session's look at the pictures: the south pod's
+three with their cards, the north pod's table with 13, 14 and the skull at 11, the gate with its beam and the card
+BIG RUN / TINY from the mouth and from the annex, the front along the keepers' way on the eve and dusty in the still
+house, the stumps, the planks and the leaf on the floor with the cyberdemon by them once Doom is out.
+**For Vadim's eye when he plays** (Claude's choices, none his word): planks, not bars (MAP23's big run has none); the
+skull kept at 11 and the site's finds at 4 to 10 and 12 to 14; the three finds moved to make the south pod free.
 
 ## MAP33: the Pair behind bars, "the door hung for you": the design, as put to Vadim (2026-12-23, Claude on Fable; nothing built)
 

@@ -1335,6 +1335,7 @@ DoomEdNums
 	20403 = Map28DepotVoice           // MAP28: the wicket's words while it is held
 	// the dressing (map28dress.zs)
 	20660 = Map28DeskLamp             // MAP28: the line office's desk lamp THEN (on the desk's pedestal)
+	20670 = AjarBayPart               // MAP22: the fitters' trial bay's bench and trestle, args[0] which (tools/map_dayreturn.py; map22.zs)
 }
 
 // The specimen lab (tools/map_spec.py, src/zscript/spec.zs; PLAN.md, "The specimen lab (map SPEC): what it has to show"
