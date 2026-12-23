@@ -855,8 +855,8 @@ extend class AjarTimeHandler
 				go, k, m3YIn[i], cmCome[k], cmLeave[k], want, m3YHall[i], alarmAt, hall, m3YOut[i]);
 			Check(String.Format("selfFiresApart%d_%d", go, k), !m3YOut[i] && !m3YOverlap && m3YIn[i] == want && want > 0
 				&& (alarmAt < 0 || cmLeave[k] <= alarmAt));
-			if (go == 2 && m3GTo) Check("gantryShotsFiredAgain", m3GFired == GantryShots33() && m3GFired > 20 && gwHits > 0);
-			if (go == 2) Console.Printf("AJARTEST info go 2: the first self fired %d of its %d gantry shots again, %d hit, %d damage", m3GFired, GantryShots33(), gwHits, gwDealt);
+			if (go == 2 && m3GTo) Check("gantryShotsFiredAgain", m3GFired == GantryShots33() && m3GFired > 20);     // (what they hit: mode 8; here go 2's script has the wave dead before they come)
+			if (go == 2) Console.Printf("AJARTEST info go 2: the first self fired %d of its %d gantry shots again, %d hit, %d damage", m3GFired, GantryShots33(), m3GHits, m3GDealt);
 		}
 	}
 
@@ -970,6 +970,7 @@ extend class AjarTimeHandler
 		// what each earlier self fires, and where it is then: in the yard (its fight there, from its group's tic to
 		// its leaving) or from the alarm (the last hall), never else; never both at once
 		bool alarm = AlarmOn();
+		if (k == 2) { m3GHits = gwHits; m3GDealt = gwDealt; }       // (gone at go 3's start)
 		for (int i = 0; i < k - 1 && i < 2 && i < ghosts.Size(); i++)
 		{
 			let ls = AjarLastSelf(ghosts[i]);
@@ -1368,6 +1369,7 @@ extend class AjarTimeHandler
 				int j = t.evTic[e];
 				// (what it fired in the yard's fight before is the yard's: Yard33Checks)
 				if (j <= alarmTic && cmCome[1] >= 0 && j >= cmCome[1] && j < t.x.Size() && CmAt((t.x[j], t.y[j])) >= 0) { yard++; continue; }
+				if (j <= alarmTic && j < t.x.Size() && SecTagged((t.x[j], t.y[j]), M33_GANTRY_TAG)) continue;       // (and from the gantry: gantry.zs)
 				if (t.evKind[e] == 1) bullets++;
 				if (t.evKind[e] == 0) missiles++;
 				if (j <= alarmTic) early++;
@@ -2730,6 +2732,7 @@ extend class AjarTimeHandler
 	}
 
 	// --- the second wave (gantry.zs) -------------------------------------------------------------------
+	int m3GHits, m3GDealt;
 	int m3GFired;               // what the first self fired from the gantry in go 2 (Yard33Checks)
 	int m3GFrom, m3GTo;
 	const M33_GFIGHT = 140;     // go 1 stays and fires so many tics in modes 1, 3, 4 and 7
@@ -2993,6 +2996,7 @@ extend class AjarTimeHandler
 		if (!g8Won)
 		{
 			g8Won = o;
+			g8Shots = GantryShots33();      // (the last tic's shot was written the tic after go 1's count)
 			Console.Printf("AJARTEST info go 2 at %d: the first self has left the gantry: %d of its %d shots fired again, %d hit, %d damage; the wave %d health of %d, %d alive",
 				o, gwShots, g8Shots, gwHits, gwDealt, WaveHealth8(), g8Hp, GantryLiving33());
 			Check("shotsFiredAgain", gwShots == g8Shots);
