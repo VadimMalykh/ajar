@@ -175,6 +175,20 @@ class Map27Walker48 : Actor     // MODE 14: 48 wide, walked by TryMove
 	Default { Radius 24; Height 56; MaxStepHeight 24; +SOLID; +NOGRAVITY }
 }
 
+// MODE 11: The Chasm's tenants kept alive for the checks that need a living pair (given to each by War27; no other mode,
+// no game has one): what a monster of its own time does to one (another tenant's ram or ball, the gate's company) hurts
+// it nothing. The player's, the pits', a script's and any other time's hurts count as ever
+class Map27Guard : Inventory
+{
+	Default { Inventory.MaxAmount 1; +INVENTORY.UNDROPPABLE; +INVENTORY.UNTOSSABLE }
+	override void ModifyDamage(int damage, Name damageType, out int newdamage, bool passive, Actor inflictor, Actor source, int flags)
+	{
+		if (!passive || !owner || !source || !source.bIsMonster) return;
+		let w = AjarThen.Find();
+		if (w && w.TimeOf(source.pos.xy) == w.TimeOf(owner.pos.xy)) newdamage = 0;
+	}
+}
+
 class Map27Test : HingeTest
 {
 	const BR_A = 210; const BR_E = 230;      // the brass frame AFTER, its twin on the eve (the bare doorway)
@@ -3396,7 +3410,25 @@ class Map27Test : HingeTest
 	// there) at time k's copy; its tenants set before the door after him: none in the house, ever; no AjarSense leads
 	// one through; a hitscan of his through the door hits one, a missile of one's through the door hurts him; one pushed
 	// at the line by script (TryMove in steps of 8 from 24 in front) does not cross it
-	int kEsc, kVia, kHit, kCross;
+	// The two shots leave nothing to chance: AFTER the tenants come through the door, and a lost soul between him and it
+	// took both (his hitscan "hit" one, the ball hurt him 0). So those near either side of the door are set aside, that
+	// time's tenants stand still until the ball has ended (SHOT_TICS; it flies 11), and no blow moves him; then they go on
+	// after him. Only what hurt him in those tics is counted: the ball
+	const SHOT_TICS = 30;
+	void StandStill(int k, Actor mo, bool on)
+	{
+		mo.bDontThrust = on;
+		for (int i = 0; i < lv.monA.Size(); i++)
+		{
+			Actor o = Tenant(k, i);
+			if (!o || o.health <= 0) continue;
+			o.vel = (0, 0, 0);
+			o.bSkullFly = false;
+			o.SetState(on || !o.SeeState ? o.SpawnState : o.SeeState);
+			if (on) o.tics = -1;
+		}
+	}
+	int kEsc, kVia, kHit, kCross, kBall;
 	double kNear;
 	Actor kShooter;
 	string kPush;
@@ -3409,7 +3441,7 @@ class Map27Test : HingeTest
 			mo.player.cheats |= CF_BUDDHA;
 			mo.A_SetHealth(300);
 			Rouse(k, chasm, mo);
-			kEsc = 0; kVia = 0; kHit = 0; kCross = 0; kNear = 1e9; kShooter = null; kPush = "";
+			kEsc = 0; kVia = 0; kHit = 0; kCross = 0; kBall = 0; kNear = 1e9; kShooter = null; kPush = "";
 			Info(name .. ": the door " .. Line_(house) .. " | " .. Line_(chasm) .. "; the player " .. Where(mo) .. "; tenants " .. Tenants27(k));
 		}
 		if (Seg(700))
@@ -3433,13 +3465,13 @@ class Map27Test : HingeTest
 					Vector2 p = Off(chasm, 96);
 					kShooter.SetOrigin((p, FloorAt(p) + 8), false);
 					kShooter.vel = (0, 0, 0);
-					// (the rest of its time's tenants set aside for the shot: with the door onto the gatehouse they crowd
-					// before it, and one in the line takes the missile meant for him)
+					// (the rest of its time's tenants set aside for the shot, from both sides of the door: with the door
+					// onto the gatehouse they crowd before it, and one in the line takes the missile meant for him)
 					int side = 0;
 					for (int i = 0; i < lv.monA.Size(); i++)
 					{
 						Actor o = Tenant(k, i);
-						if (!o || o == kShooter || o.health <= 0 || (o.pos.xy - Off(chasm, 96)).Length() > 400) continue;
+						if (!o || o == kShooter || o.health <= 0 || ((o.pos.xy - Off(chasm, 96)).Length() > 400 && (o.pos.xy - Off(house, 40)).Length() > 400)) continue;
 						Vector2 q = Off(chasm, 300 + 40 * (side / 2), (side % 2 ? 1 : -1) * 150);
 						o.SetOrigin((q, FloorAt(q) + 8), false);
 						o.vel = (0, 0, 0);
@@ -3455,8 +3487,15 @@ class Map27Test : HingeTest
 					HitscanBy(mo, kShooter, house, chasm);
 					for (int i = 0; i < lv.monA.Size(); i++) now += DamageTo(Tenant(k, i));
 					kHit = now > was;
+					StandStill(k, mo, true);
+					kBall = -DamageFrom(mo, kShooter);
 					MissileBy(kShooter, mo, chasm, house, "CacodemonBall");
 				}
+			}
+			if (tt == 300 + SHOT_TICS && kShooter)
+			{
+				kBall += DamageFrom(mo, kShooter);
+				StandStill(k, mo, false);
 			}
 			if (tt == 500 && k)
 			{
@@ -3484,8 +3523,7 @@ class Map27Test : HingeTest
 					Check(name .. "KeptIn", kEsc == 0 && !kCross, String.Format("tenant-tics outside The Chasm %d; the nearest came %.0f in front of its line; ", kEsc, kNear) .. kPush);
 					Check(name .. "NotLedThrough", kVia == 0, String.Format("tenant-tics with a door to make for %d", kVia));
 				}
-				int hurtIn = kShooter ? DamageFrom(mo, kShooter) : 0;
-				Check(name .. "ShotsCross", kHit && hurtIn > 0, String.Format("his hitscan through the door hit %d; the tenant's missile through it hurt him %d", kHit, hurtIn));
+				Check(name .. "ShotsCross", kHit && kBall > 0, String.Format("his hitscan through the door hit %d; the tenant's missile through it hurt him %d", kHit, kBall));
 				mo.player.cheats &= ~CF_BUDDHA;
 				mo.player.cheats |= CF_GODMODE;
 				Calm(mo);
@@ -3671,6 +3709,7 @@ class Map27Test : HingeTest
 			for (int i = 0; i < lv.secA.Size(); i++) { secZA.Push(FZ(lv.secA[i])); secZE.Push(FZ(lv.secE[i])); }
 			Check("warEachCopyOnItsOwnAtStart", ok, off .. Tenants27(0) .. " | " .. Tenants27(1));
 			Info(String.Format("The Chasm's items paired: %d; that count AFTER: %d", lv.itemA.Size(), CountingItems()));
+			for (int i = 0; i < lv.monE.Size(); i++) if (lv.monE[i]) lv.monE[i].GiveInventoryType("Map27Guard");     // (AFTER's: once found untouched, below)
 		}
 		// the left leaf hung in doorway 3 on the eve (taken in the study): the octagon onto the gatehouse, The Chasm's;
 		// nothing put to sleep or woken at the step, AFTER's as they were
@@ -3704,6 +3743,7 @@ class Map27Test : HingeTest
 			Check("warEveTenantsWake", awake > 0, String.Format("%d after him; ", awake) .. Tenants27(1));
 			Check("warEveTenantsFire", Fire(1) > 0, String.Format("their missiles and blows at him: %d; his health %d", Fire(1), mo.health));
 			Check("warAfterUntouchedMeanwhile", ok && Fire(0) == 0, String.Format("their fire %d; ", Fire(0)) .. off .. "AFTER's: " .. Tenants27(0));
+			for (int i = 0; i < lv.monA.Size(); i++) if (lv.monA[i]) lv.monA[i].GiveInventoryType("Map27Guard");
 			heard = false;
 			mo.bDontThrust = false;
 		}
