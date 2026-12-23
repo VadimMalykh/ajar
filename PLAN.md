@@ -71650,7 +71650,7 @@ and the caption as they were.
 model, QUARTER's map, `map28test.zs`) was put into that package from the worktree's tools. **The last commit has not had a full
 build**: the machine was overloaded and the second build was stopped from outside; `wt.sh pack` makes it.
 - MAP28, 0 failed in every mode: 3 (the whole walk) 140 checks by its own count; lines passed in 4: 57, 5: 47 (twice), 6: 28,
-  7: 133, 9: 100, 10: 161, 13: 34, 14: 26, 16: 71, 17: 33. QUARTER, 0 failed: 1: 25, 2: 11, 3: 12, 4: 11, 5: 33, 6: 14, 7: 8,
+  7: 133, 9: 100, 10: 161, 13: 34, 14: 26, 16: 71, 17: 33; the views 8, 11, 12, 28 ran through. QUARTER, 0 failed: 1: 25, 2: 11, 3: 12, 4: 11, 5: 33, 6: 14, 7: 8,
   8: 11, 9: 21 (twice; main's package 21).
 - MAP23 (its map and scripts are main's), 0 failed: 1 (the way through) 121 lines passed, 2: 90, and the views 11 (the photograph)
   and 12.
