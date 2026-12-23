@@ -72127,7 +72127,9 @@ the turn's come as they do in the level.
   and MAP28's place (MAP22's coordinates (304, -560)), floor 0: VIOLET's far side in its west end. The brass frame that
   `way_home` has in the east end IS the shelter's door, so the east end is bare wall. The room has no way in but VIOLET.
   Both mouths are `way_home`'s: VIOLET hung, walking into the frame ends the level. A warm light over the frame, under
-  the canopy, with no fixture yet. squarecheck: 0 differences, no exception needed.
+  the canopy, with no fixture yet. squarecheck: that
+  light is the one difference from MAP22's square NOW, entered in its `OWED` ("MAP29 NOW dressing"; while it stands
+  there another change of MAP29 NOW's dressing would pass unseen); all else 0.
 - *The Palace's back room* (`map_secondfix_v4.night_room`): the same walls (the fitters' sheet calls it the night room);
   190 in a plain trim for RED alone (`only=5`, no way out); its west end bare wall; no exit there.
 - *Frame b is YELLOW's alone.* A bay also takes "the way-out door", which `fitter.zs` reads off frame 190: with 190
