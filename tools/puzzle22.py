@@ -106,21 +106,21 @@ which the goal still can. With it: 10 door actions, 1,387,344 states, 0 stuck,
 nothing lost for good. No key can be done without (`python3 tools/puzzle22.py
 keys`: each of the four taken out, no solution).
 
-The start NOW (2026-12-23; PLAN.md, "MAP22: the start NOW in the fitters' trial
-bay, the design"): the depot's trial bay behind the yard's middle garage door,
-bayT (open onto the yard then) and bayN (shut in: it joins nothing), the trial
-frame in its north wall at both times (107/127, twins, the clocked door's
-alone). The level starts in bayN with the clocked door hung there. At the turn
-the bay door then comes down for good. (With the bay open for ever: 47,800
-stuck states, YELLOW hung now, the clocked door in the trial frame, the gate
-down, the player outside.) The solver has no link that shuts at a key, and
-needs none: from depotT the bay is entered here only while the clocked door
-hangs in the trial frame. After the turn that is never again, as in the level.
-Before it the level also lets him carry the door back in and hang it again:
-the state that makes is one he was in, or could be in, without having carried
-it out (his hands were full: no other door moved), so the states are the
-level's, and only ways are left out. bayN and bayT are lost with the bay door:
-`optional`.
+The fitters' trial bay (2026-12-23; PLAN.md, "MAP22: the door found hanging in
+the fitters' trial bay, the start as it was"): the depot's bay behind the
+yard's middle garage door, bayT (open onto the yard then) and bayN (shut in: it
+joins nothing), the trial frame in its north wall at both times (107/127,
+twins, the clocked door's alone). The clocked door hangs there at the start; the
+level starts on the square then, as before. At the turn the bay door then
+comes down for good. (With the bay open for ever: 47,800 stuck states, YELLOW
+hung now, the clocked door in the trial frame, the gate down, the player
+outside.) The solver has no link that shuts at a key, and needs none: from
+depotT the bay is entered here only while the clocked door hangs in the trial
+frame. After the turn that is never again, as in the level. Before it the level
+also lets him carry the door back in and hang it again: the state that makes is
+one he was in, or could be in, without having carried it out (his hands were
+full: no other door moved), so the states are the level's, and only ways are
+left out. bayN and bayT are lost with the bay door: `optional`.
 """
 import copy
 import sys
@@ -137,7 +137,7 @@ F3B = 106                                       # door 3 of the 20, at the other
 FT = 107                                        # the fitters' trial frame in the depot's bay: now; then = + THEN_ID
 
 PUZZLE22 = dict(
-    start="bayN", goal="exit", names={**NAMES, CLOCK: "the clocked door"}, complete=True,
+    start="sqT", goal="exit", names={**NAMES, CLOCK: "the clocked door"}, complete=True,
     old=True,                                   # the old door rule (PLAN.md, "The two laws in MAP21, MAP22 and MAP24")
     frames={F2: "sqN", F7: "sqN", F4: "sqN", F5: "lineN", F3B: "stop2N", FT: "bayN",
             F2 + THEN_ID: "sqT", F7 + THEN_ID: "sqT", F4 + THEN_ID: "sqT", F5 + THEN_ID: "lineE",

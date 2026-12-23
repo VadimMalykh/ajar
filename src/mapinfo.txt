@@ -464,8 +464,8 @@ map MAP21 "In the Long Run"
 
 // Act 3, level 2 (tools/map_dayreturn.py, src/zscript/map22.zs; kennel.zs, bones as steps): MAP10's square then, by day, and now. The music
 // follows the time: AjarThenHandler plays the level's own piece then (AJM_EMY4 in peace, AJM_EMY5 after the turn:
-// map22.zs names them), AJM_ENF2 now (map22.zs too). `music` here is NOW's piece, since the level starts NOW and this is what plays
-// before the first tic. The sky: SKY1 now (MAP10's), AJ22SKY then (a sky transfer in the map).
+// map22.zs names them), AJM_ENF2 now (map22.zs too). `music` here is the peace piece, since the level starts THEN and this is what plays
+// before the first tic (with NOW's piece here it was heard for a fraction of a second). The sky: SKY1 now (MAP10's), AJ22SKY then (a sky transfer in the map).
 // Ajar's MAP22 hides Doom II's map of that name (the Doom door lab, doomlab.zs, ran on it).
 map MAP22 "Day Return"
 {
@@ -474,7 +474,7 @@ map MAP22 "Day Return"
 	nointermission
 	nojump
 	nocrouch
-	music = "AJM_ENF2"
+	music = "AJM_EMY4"
 	EventHandlers = "AjarThenHandler", "AjarKennel", "AjarDayReturn", "DayReturnTest", "Map28DressTest", "AjarSide22Test", "OnSideLobbyTest", "AjarSide", "AjarSideLobbyHandler"
 }
 
@@ -1333,6 +1333,7 @@ DoomEdNums
 	20403 = Map28DepotVoice           // MAP28: the wicket's words while it is held
 	// the dressing (map28dress.zs)
 	20660 = Map28DeskLamp             // MAP28: the line office's desk lamp THEN (on the desk's pedestal)
+	20670 = AjarBayPart               // MAP22: the fitters' trial bay's bench and trestle, args[0] which (tools/map_dayreturn.py; map22.zs)
 }
 
 // The specimen lab (tools/map_spec.py, src/zscript/spec.zs; PLAN.md, "The specimen lab (map SPEC): what it has to show"

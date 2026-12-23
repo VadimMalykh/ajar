@@ -17,8 +17,8 @@ All of MAP10's town twice (tools/ajarthen.py, src/zscript/then.zs):
         kiosk shut (its door a plain wall; behind its barred window the same
         room as NOW's, bare), the shelter, the depot (off its yard the
         fitters' trial bay, open: the clocked door hangs in its frame, under
-        the fitters' tag: FOUND IN THE YARD. NOT OURS.; NOW the bay is shut in
-        and the level starts there), the theatre, the other
+        the fitters' tag: FOUND IN THE YARD. NOT OURS.; NOW the bay is shut
+        in), the theatre, the other
         stop with the new 20, the observatory, the museum, and the two places
         the fixed lines go, the hotel (MAP02, line 1) and the station (MAP05,
         line 5; YELLOW on its far platform), the excerpts as MAP10 lifts them
@@ -441,18 +441,20 @@ STAND22_TAGS = (2296, 2297)             # ... its 3D floors, the rail's and the 
 STAND22_CONTROLS = None                 # ... their control sectors (set below: east of everything)
 CACHE = (-496, 992, -400, 1056)         # NOW: the cache in the far corner (MAP10's key 2), a secret
 
-# The fitters' trial bay (task map22-start-now; PLAN.md, "MAP22: the start NOW in the fitters' trial bay, the design"),
-# behind the middle one of the three bay doors in the garage's picture on the yard's north wall (gfx_depot.garage_faces:
-# x -238..-146, z 48..176): a room at both times, the trial frame 107 / 127 in its north wall (twins, the clocked door's
-# alone), the clocked door hung in it at the start, the player before it NOW.
+# The fitters' trial bay (task map22-start-now; PLAN.md, "MAP22: the door found hanging in the fitters' trial bay, the
+# start as it was"), behind the middle one of the three bay doors in the garage's picture on the yard's north wall
+# (gfx_depot.garage_faces: x -238..-146, z 48..176): a room at both times, the trial frame 107 / 127 in its north wall
+# (twins, the clocked door's alone), the clocked door hung in it at the start: found on the stand and hung to be tried.
 #   THEN the bay door is up at the start, its foot in sight under the lintel; the fitters' tag over the frame. At the
 #        turn it comes down for good (map22.zs, BayDoor), and is then the picture's shut door, as its two neighbours:
 #        its face is the yard's wall over the leaf's ceiling, the garage's picture laid by its place. So the clocked
 #        door cannot be left in the depot after the turn, where the player could be shut out from it (puzzle22.py).
 #   NOW  the bay door is down, rusted: the yard's wall as its picture has it, one-sided, nothing cut in it; the bay a
-#        room of its own, shut in, the door's inner face at BAY_LEAF, 8 of nothing between it and the yard's wall. A hole
-#        in its roof with the night sky over it, what fell in under it: two steps of 8, walked over. The frame is the
-#        only way out.
+#        room of its own, shut in and dim, the door's inner face at BAY_LEAF, 8 of nothing between it and the yard's
+#        wall: a pocket, reached by the hung door alone. Its roof is whole (a hole with the night sky in it was tried:
+#        so near, the sky is seen only at its top, which is plain, and it read as a dark hole).
+# Its furniture, the same at both times and forty years apart (tools/gfx_bay22.py: models; map22.zs, AjarBayPart): the
+# fitters' bench along the east wall, a trestle by the west one, behind the open leaf; solid by AjarEve27Solid's.
 BAY = (-256, 1008, -120, 1088)          # the room
 BAY_DOOR = (-238, -146)                 # the bay door's x (the picture's)
 BAY_DOOR_TOP = square22.COURSE_TOP      # ... and its top (176: 128 over the yard)
@@ -460,31 +462,32 @@ BAY_CEIL = D + 156                      # over the frame's head (D + 96) the tag
 BAY_LEAF = 1000                         # the bay door's inner face, at both times (THEN its outer one is the wall's)
 BAY_DOOR_UP = BAY_DOOR_TOP - 16         # THEN, up: its foot 16 under the lintel, 112 over the ground
 BAY_DOOR_TAG = 2298                     # ... its leaf's sector (its ceiling moves)
+BAY_NOW = 72                            # NOW's light in it
 TRIAL = ((-224, 1088), (-160, 1088))    # the trial frame's mouth
-BAY_HEAP = (-160, 1036, -120, 1088)     # NOW: what fell in, 8 high, beside the frame ...
-BAY_HOLE = (-158, 1040, -124, 1084)     # ... and 16 under the hole in the roof
-BAY_HOLE_TOP = BAY_CEIL + 40            # the roof's thickness, seen up the hole
+BAY_PART, BAY_SOLID = 20670, 20302      # AjarBayPart (args[0]: which model), AjarEve27Solid (args[0] -1: unseen; [2], [3]: radius, height)
+BAY_BENCH = (-121, 1048, 180, 0, ((-133, 1024), (-133, 1048), (-133, 1072)), 12, 34)      # x, y, angle, the model THEN
+BAY_TRESTLE = (-255, 1036, 0, 1, ((-247, 1020), (-247, 1036), (-247, 1052)), 8, 28)       # (NOW + 2), its solids
 
 
 def trial_bay(S, now):
     """The bay at one time (its frame apart: t.clock_frame below), before square22.garage() draws the yard's faces."""
     (x1, y1, x2, y2), (d1, d2) = BAY, BAY_DOOR
     brick, north = ("AJ22YW", "AJ22YW") if now else ("AJ22YW0", "AJ22YT0")
-    room = dict(floor=D, ceil=BAY_CEIL, light=104 if now else DAY - 24, wall=brick, ftex="AJQOC" if ten.LOOK else "AJSTEEL",
-                ctex="AJBOARD")
+    room = dict(floor=D, ceil=BAY_CEIL, light=BAY_NOW if now else DAY - 24, wall=brick,
+                ftex="AJQOC" if ten.LOOK else "AJSTEEL", ctex="AJBOARD")
+    S.sector(rect(*BAY), **room)
     if now:
-        ajarmap.fitted(S, BAY, [
-            (BAY_HEAP, dict(floor=D + 8, ftex="AJ22GDN", side="AJ22GRN", light=128)),
-            (BAY_HOLE, dict(floor=D + 16, ceil=BAY_HOLE_TOP, ctex="F_SKY1", ftex="AJ22GDN", side="AJ22GRN", light=152)),
-        ], **room)
-        S.sector(rect(d1, BAY_LEAF, d2, y1), **dict(room, ceil=BAY_DOOR_TOP, ctex="AJTRIMF", light=96))
+        S.sector(rect(d1, BAY_LEAF, d2, y1), **dict(room, ceil=BAY_DOOR_TOP, ctex="AJTRIMF", light=BAY_NOW - 8))
         S.line((d1, BAY_LEAF), (d2, BAY_LEAF), mid="AJ22YDN", exact=True)
     else:
-        S.sector(rect(*BAY), **room)
         reveal = dict(room, ctex="AJTRIMF", wall="AJTRIM")
         S.sector(rect(d1, 992, d2, BAY_LEAF), **dict(reveal, ceil=BAY_DOOR_UP, id=BAY_DOOR_TAG))
         S.sector(rect(d1, BAY_LEAF, d2, y1), **dict(reveal, ceil=BAY_DOOR_TOP))
         S.line((d1, BAY_LEAF), (d2, BAY_LEAF), upper="AJ22YD0", exact=True, dontpegtop=True)
+    for x, y, angle, part, solids, radius, height in (BAY_BENCH, BAY_TRESTLE):
+        S.thing(x, y, BAY_PART, angle=angle, args=(part + 2 * now,))
+        for sx, sy in solids:
+            S.thing(sx, sy, BAY_SOLID, args=(-1, 0, radius, height))
     (a, b) = TRIAL
     # the walls, each one picture laid from its left end as it is faced, from the ceiling down
     for p, q, tex, parts in (((x1, y2), (x2, y2), north, (a, b)), ((x2, y1), (x1, y1), brick, ((d2, y1), (d1, y1))),
@@ -947,8 +950,7 @@ laid_from(sector_at(HX + 1800 + t.then.dx, 224 + t.then.dy), sector_at(HX + 1700
 # =================================================================================================================
 # DOORS
 # =================================================================================================================
-m.thing(-176, 1017, 1, angle=92)               # the start: NOW, in the trial bay's south end, clear of the leaf's swing,
-                                                # facing the hung door (until task map22-start-now: THEN, where MAP10 starts)
+m.thing(-64 + t.then.dx, -592 + t.then.dy, 1, angle=90)                         # the start: where MAP10 starts, THEN
 ajarmap.door(m, RED, *St.P((-192, 8)), frame=101 + THEN_ID)                    # RED hung in door 2 THEN
 ajarmap.door(m, YELLOW, *St.P((SX + 1700, 1250)), angle=180)                   # on the station's far platform THEN
 ajarmap.door(m, BLUE, 600, 1450 + TY, angle=180)                               # in the rooms behind the foyer NOW
