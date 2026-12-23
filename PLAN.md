@@ -71693,7 +71693,11 @@ five wads that differ put into the package of the first two mends; no full build
   map_return_hill): build_gen.py's part down to "the levels' puzzles" is run first, then mapcheck in the same process
   (runpy). All five in one process pass 3 GB: MAP30 by itself.
 - `squarecheck.py --strict` 0 in all six comparisons.
-@@WALKS@@
+- Walks, none failed, no script error: MAP22 MODE 1 (out by the exit), MAP10 MODE 1 to its end (it counts no checks), MAP28
+  MODE 3, MAP29 MODE 1, MAP30 MODE 1; and MAP29 MODE 35, the turn's company: 19 of 19 came in each of three runs, the third
+  wave at the Palace 98 to 99 seconds after the turn.
+- `pkgdiff.py` against main's: the five maps' wads, the first two mends' files and a comment in town.zs (and MAP27's
+  scripts, main's newer ones, not in this branch yet); the classic package, made anew, 490 of 490 identical.
 - Pictures THEN and NOW from (130, -270) looked at: the bench closes on the wall, the bin stands free between it and the tub.
 
 **Checks of the first two** (`+vid_preferbackend 2`; the build in the scratch folder; a full build, then the pickers' one
