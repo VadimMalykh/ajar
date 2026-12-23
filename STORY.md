@@ -258,18 +258,23 @@ levels never do, since THEN the Institute does not know what its animals are.
 1. **Who.** The keepers are a section of the clock department: SPECIMENS. The clock department's rig brought
    the animals (point 6), so the people who caught and kept them were its own, and the animal house is the
    section's house. (Told: the counter, "SPECIMENS / CAME THROUGH RIG 2"; the keepers' rules; the rigs'
-   plates, "THE CLOCK DEPARTMENT", to build. To build: the section's name on the specimen room's door.)
+   plates, "THE CLOCK DEPARTMENT"; the plate over the specimen room's door, "THE CLOCK DEPARTMENT / SPECIMENS",
+   at both times.)
 2. **Three years, THEN.** They keep, weigh and number. The house is theirs: the runs and the stock rigs, the
    surgery, the bone room, the lecture room, and the specimen room, where what is kept of the animals stands
-   on numbered plinths beside a desk with the log. (Shown: the rooms, in the ruin NOW. To build: the specimen
-   room THEN, with only its first plinths filled. What the log says of three years is not written yet.)
+   on numbered plinths beside a desk with the log. (Shown: the rooms, in the ruin NOW; the specimen room THEN,
+   a row built longer than they need: ROSIE's collar, DUKE's shed horn, TINY's prints of day 212 and day 1 000,
+   the skull under its glass, every other place bare.) The log says that the skull came through rig 2 alight, never
+   alive that they could tell, and is on no intake board; and that the animals of the stock rigs come through
+   already numbered, though nobody here branded them: "they were kept here. By us, it seems, and left. Nobody
+   has asked when."
 3. **The 15th.** The house is kept to the 15th and no day more: the counter stops at 1 097. The animals are
    left in their runs (rule 1; it is why the stock rigs find them there, point 6). The specimen room is shut
-   and sealed by order. (Told: the counter NOW. To build: the sealed door.)
+   and sealed by order. (Told: the counter NOW; the notice on the sealed door, "SEALED / BY ORDER / NO ENTRY".)
 4. **NOW, forty years on.** A door shut THEN has kept Doom out ever since (point 10), so the sealed room is
    the one place in the house that Doom never held. There is light under its door: the section still has
    the room on its supply. Where the keepers themselves are NOW is not said; nobody is met, and the door is
-   no way in. (To build.)
+   no way in. (Shown: the one whole, clean door in the ruin, the light on the floor before it.)
 5. **The eve, thirty years after that.** They hold a house of the Institute again and study the site: the
    finds stand on the same numbered plinths, begun with the animal things ("The gate", points 2 and 3). When
    they came back into the house is not said. Where the row stands on the eve is MAP27's design (task
@@ -294,8 +299,8 @@ Decided with Vadim on 2026-12-21 (`PLAN.md`, "MAP27: the gate is how Doom comes 
    house (MAP23; "The keepers", above), who had kept and studied what came through for three years before anyone knew what it
    was (point 6 of the story, above). They go in and bring things out. MAP27's house is theirs, and its
    study is their specimen room, which MAP23 shows THEN with only its first plinths filled, and NOW as
-   the one kept door in the ruin (decided with Vadim on 2026-12-21; to build, nothing built: `PLAN.md`,
-   "Owed", MAP23 and MAP27). That is why the eve's house is lit and at work seventy years after
+   the one kept door in the ruin (decided with Vadim on 2026-12-21; MAP23's side built 2026-12-22; MAP27's side,
+   the keepers' things on the eve, to build: `PLAN.md`, "Owed", MAP27). That is why the eve's house is lit and at work seventy years after
    THEN, thirty years after NOW's ruin, and "always was the Institute's". When that work began, and how long
    before the eve the finds were made, is not said: long ago.
 3. **The study** is the room where the finds stand: Doom's things on numbered plinths, and with them one of
@@ -360,8 +365,8 @@ one BEFORE and leaves the other in the depot) is shown and stays.
 - MAP22 "Day Return": the town, NOW and THEN (the 14th). His earlier self takes the door found in the depot to
   the bus. (To start NOW in the depot's ruin: to build; as built it starts THEN.)
 - MAP23 "Sleeping Dogs": the animal house, NOW and THEN (before the 15th). The animals that came through rig 2.
-  Its keepers are the part of the Institute that stays (to build: the stock rigs in place of the stones; their
-  specimen room, which is MAP27's study).
+  Its keepers are the part of the Institute that stays (the stock rigs; their specimen room THEN, which is MAP27's
+  study, its door sealed NOW).
 - MAP24 "Left Hanging": the endurance wing, NOW, THEN (the 14th) and BEFORE. The green door; door No. 1.
 - MAP25 "Open Door Policy": NOW, THEN (the 15th) and AFTER. He runs Experiment 1.
 - MAP27 "Vacant Possession": AFTER and the eve, by a ten-year door. The gate to Doom's own world: found hanging
@@ -402,8 +407,8 @@ one BEFORE and leaves the other in the depot) is shown and stays.
   the 15th, and this line and the gap "who takes the forty-year door out of the machine" below change with it.
 - THEN is a named day per level, not a running clock: levels carry no state.
 - The eve shows a lit Institute thirty years after NOW's ruin. Explained 2026-12-21: it is the house of the
-  part of the Institute that stayed to study the site ("The gate", point 2). Nothing in the level says so yet. To say it:
-  the keepers' specimen room in MAP23 THEN and its kept door NOW (`PLAN.md`, "Owed", MAP23).
+  part of the Institute that stayed to study the site ("The gate", point 2). Nothing in the level says so yet. MAP23
+  says it: the keepers' specimen room THEN and its kept door NOW (built 2026-12-22).
 - Why RED is not rusted in MAP30: by assertion (Vadim's choice, option C).
 - **The town NOW of MAP30 is the night of MAP08**: shown, never told. At a barred gate in the High Street he
   sees a marine standing at MAP08's start, the two look at each other, and the marine goes in at the store's

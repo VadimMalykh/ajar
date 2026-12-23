@@ -75,6 +75,11 @@ PARTS = {
     # id's line 117 (to its sector 117, not kept)
     "CISTERN": dict(secs=(119, 127, 139, 140, 120, 121, 122),
                     mouth=(117, (-1408, 1168), (-1560, 1208)), solid=()),
+    # the study (the console room 55, its light 54, the dais 56, the steps 57, the console's block 100, the alcove 101 over
+    # the steps' north end); in by door 69's arch from the east (id's line 516 to 68, not kept). The eve of the parts has
+    # not the finds in it (eve27.GATE False): G10's furniture alone
+    "STUDY": dict(secs=(54, 55, 56, 57, 100, 101),
+                  mouth=(516, (256, -576), (256, -704)), solid=(101,)),
 }
 ORDER = ("CISTERN", "TRIALS", "GALLERY", "STORE", "WAITING")     # west to east along the corridor
 WORDS = {"WAITING": "WAITING HALL", "TRIALS": "TRIALS HALL", "STORE": "FITTERS", "GALLERY": "GALLERY", "CISTERN": "CISTERN"}
@@ -125,6 +130,7 @@ MOUTHS = {
     ("GALLERY", 187): dict(w=256, wall="EX", shift=0, room=256, head=168),     # the gallery's west, to the round hall
     ("GALLERY", 213): dict(w=128, wall="EX", shift=32, room=256, head=120),    # its north end, doorway 1's yard side
     ("GALLERY", 818): dict(w=192, wall="CA", shift=0, room=240, head=72),      # the canteen's west
+    ("STUDY", 946): dict(w=184, wall="LA", shift=8, room=256, head=128),       # the study's south, to the lift 59
     ("STORE", 280): dict(w=128, wall="AR", shift=0, room=72, head=68),         # alcove 31's east
     ("STORE", 374): dict(w=128, wall="AR", shift=0, room=72, head=68),         # bay 33's east
 }
@@ -2685,5 +2691,70 @@ def level14(wadf, xl):
                  f"({DX14}, {DY14}); bay 7's bench off ({len(off_bench)} things); finds: {'; '.join(found)}; residents "
                  f"{len(lodged)} in the store, {len(CORRIDOR14_RESIDENTS)} in the corridor; key 3's ambush "
                  f"{sum(len(w[3]) for w in AMBUSH14)} in the store, {sum(len(w[3]) for w in AMBUSH14_CANTEEN)} in the canteen")
+    piece.notes += notes
+    return [piece], m
+
+
+# --- MAP23 "Sleeping Dogs" with MAP27's study as the keepers' specimen room THEN ---------------------------------------
+# PLAN.md, "MAP23: the keepers' specimen room". The first part in a map with two times (ajarthen.Times): it lies in the
+# THEN copy alone, west of the kennels' passage, at + (-1408, 1280) of NOW's coordinates, THEN + (0, -8192): MAP10's (0, 0)
+# at (-1408, -6912), all multiples of 64. The plain level has a room there already, the stand-in (map_sleepingdogs,
+# section 8): its sector is the map's last and its furniture the map's last things, so both are taken off a copy, and the
+# corridor's west end is the edge the part's mouth is sewn to. The doorway, the door, the corridor, the light NOW, every
+# thing before the stand-in's: the plain level's, checked (outside_kept). No WINGS row: the plate over the door is the
+# house's own (dogs23, 10).
+def _outside(m, first, room, box):
+    """The map's records but the wing's: every line with a side in a sector before `first` or in the corridor and the
+    doorway (up to `room`), its ends, flags and sides (their sector's own fields among them); and the other sectors'."""
+    verts, lines, sides, sectors, _ = m.parts()
+
+    def side(ld, k):
+        if k not in ld:
+            return None
+        sd = dict(sides[ld[k]])
+        i = sd.pop("sector")
+        return (i, tuple(sorted(sd.items())), tuple(sorted(sectors[i].items())))
+    out = set()
+    for ld in lines:
+        ss = [side(ld, k) for k in ("sidefront", "sideback")]
+        if any(s and s[0] >= room for s in ss) or {verts[ld["v1"]], verts[ld["v2"]]} == set(box):
+            continue
+        flags = tuple(sorted((k, v) for k, v in ld.items() if k not in ("v1", "v2", "sidefront", "sideback")))
+        out.add((verts[ld["v1"]], verts[ld["v2"]], flags, *ss))
+    return out, sectors[:room]
+
+
+def level23(wadf, xl):
+    """MAP23 for the classic package: the plain level (tools/map_sleepingdogs.py, imported afresh: plain_level), its
+    stand-in taken off and the study sewn on. tools/classic.py levels(): MAP23."""
+    import spec23
+    S = plain_level(("map_sleepingdogs",))
+    W = S.SPEC_WING
+    notes = [same_as_plain("MAP23", S.m)]
+    m = copy.deepcopy(S.m)
+    assert W["room"] == len(m.sectors) - 1, ("the stand-in is the map's last sector", W, len(m.sectors))
+    del m.sectors[W["room"]:], m.polys[W["room"]:], m.things[W["things"]:]
+    dx, dy = spec23.AT[0] + S.OFF[0], spec23.AT[1] + S.OFF[1]
+    piece = part(wadf, xl, "STUDY", dx, dy, number=1)
+    # lit as THEN's rooms are: steady, the floor at THEN's own light (id's blinking light over its middle taken off)
+    piece.sectors[55]["lightlevel"] = S.t.light[1]
+    piece.sectors[54].pop("special", None)
+    # the study's things: G10's furniture came with the part; the row, the table, the page at their old places
+    placed = spec23.furnish(m, S.OFF, stand_in=False)
+    for t in placed:
+        assert piece.sector_at((t["x"] + dx, t["y"] + dy)) in PARTS["STUDY"]["secs"], ("a thing outside the study", t)
+    # the stand-in has the very same row (kind, key, place; the floors under them are each room's own)
+    there = [(t["kind"], t["key"], t["x"], t["y"], t["z"]) for t in S.SPEC_PLACED]
+    here = [(t["kind"], t["key"], t["x"], t["y"], t["z"]) for t in placed]
+    assert there[len(there) - len(here):] == here, "the row is one row in both rooms"
+    a, b = mouth("STUDY", dx, dy)
+    was, now = (_outside(k, W["first"], W["room"], (a, b)) for k in (S.m, m))
+    assert was == now, ("MAP23 outside the wing is not the plain level's", len(was[0] ^ now[0]))
+    assert m.things[:W["things"]] == S.m.things[:W["things"]] and m._skills()[:W["things"]] == S.m._skills()[:W["things"]]
+    door = tuple(S.t.then.P((S.SPEC_X[0], y)) for y in S.SPEC_Y)
+    notes.append(wing_apart(m, W["first"], [piece], door))
+    notes.append(f"MAP23's specimen room THEN: MAP27's study at + ({dx}, {dy}), its mouth {a}-{b} the end of the corridor behind "
+                 f"the doorway {door[0]}-{door[1]}; {len(placed)} things of the row; outside the room the plain level's "
+                 f"{len(was[0])} lines, {W['room']} sectors and {W['things']} things, field for field")
     piece.notes += notes
     return [piece], m

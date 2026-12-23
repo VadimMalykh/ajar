@@ -1150,6 +1150,11 @@ def p_keepers(w, spec, then):
     slate_lines(w, spec, then, 118, (1,), 3, 416)
 
 
+def p_section(w, spec, then):
+    """The department's name and the section's, over a door 96 high in a passage 128 high."""
+    slate_lines(w, spec, then, 127, (1, 2), 2, 418, 8)
+
+
 HEADS = dict(kennels="KENNELS", stalls="STALLS", isolation="ISOLATION", big="BIG RUN")
 
 
@@ -2419,7 +2424,7 @@ def photo_parts(wall, spec, then):
     return base, over, (sx, sy)
 
 
-PICTURES = {"shelter": p_shelter, "house": p_house, "plan": p_plan, "gate": p_gate, "hatch": p_hatch,
+PICTURES = {"shelter": p_shelter, "section": p_section, "house": p_house, "plan": p_plan, "gate": p_gate, "hatch": p_hatch,
             "lever": p_lever, "rules": p_rules, "weigh": p_weigh, "glass": p_glass, "keepers": p_keepers,
             "board": p_board, "card": p_card, "bones": p_bones, "skulls": p_skulls, "bigbones": p_bigbones,
             "counter": p_counter, "cabinet": p_cabinet, "days": p_days, "intake": p_intake}
