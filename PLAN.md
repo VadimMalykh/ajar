@@ -1553,20 +1553,27 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   kept; and how MAP30's start AFTER "by LINE 6" (his word, 2026-12-11) follows from where MAP29 then ends: from
   NOW no door leads on (`STORY.md`, "How a time door reaches"). **A**. **Designed 2026-12-23 and put to him**
   ("MAP29: the way home: the design, as put to Vadim", at the end): Claude's pick, the level ends NOW at the
-  shelter's brass frame with VIOLET carried through door 4; the other way, a scene after the swap. **Answered 2026-12-23: "Yes go with 1 for map29 end"** (the end NOW).
-  **A rough version is built and waits for his play** (task `map29-end-now`, a worker on Opus; its branch and worktree
-  `.wt/ajar/map29-end-now` are NOT merged; its PLAN.md there has "MAP29: the end NOW: the rough version (2026-12-23)").
-  His start by day in the vault: `cd /data/src/doom/doomer/.wt/ajar/map29-end-now && MAP=MAP29 ./run.sh +set ajar_m29start 1`
-  (no `wt.sh pack` there while he plays from it). Built: the shelter's empty brass frame (id 128) NOW with the night
-  room behind it, 190 RED's alone and no exit, the label YOUR OWN TIME beyond door 4; a walk from the vault to the end
-  (mode 38) passes. **For the finished version, after his play:** the turn's camera east of door 4 (the lit frame is
-  not seen straight through the door, nor by the scene; no lamp mends it); modes 6 and 19 rewritten (they fail because
-  the end moved); the solver's variants table and `m29v4.py`; the fights on the new walk; a fixture for the light over
-  the frame (squarecheck's one exception there); the words on hanging VIOLET ("opens onto the room it hangs in", not
-  true at the shelter); the night room's bare far end; `fitter.zs`: frame b now takes YELLOW only and refuses VIOLET
-  (to check against MAP30's frames); the notes "RED is the door he never leaves hanging" / "RED goes home in his
-  hands" and `STORY.md` "the level ends in the Palace's night room THEN" rewritten (RED stays hung in 190; MAP30's
-  RED AFTER, far side 261 at the bank's own spot, can be that line eighty years on: a reader, in that branch's notes).
+  shelter's brass frame with VIOLET carried through door 4; the other way, a scene after the swap. **Answered
+  2026-12-23**: "Yes go with 1 for map29 end": the end NOW. **Built and merged 2026-12-23 as a rough version**
+  (task `map29-end-now`; "MAP29: the end NOW: the rough version", at the end). He played its first form (the
+  frame in the shelter's outer wall): "Ok, I found exit, bu why this way? Where's our way-out?"; it was rebuilt
+  as the game's own way out (the night room over the shelter, walked into, VIOLET hung inside); to that, asked
+  for his play notes: "No, just merge". He has not said he played the second form. **Owed, the finished
+  version:**
+  - the turn's camera east of door 4, so that the shelter's lit doorway is in the turn's view (coming out of door
+    4 it is about 50 degrees to his left, out of view);
+  - the fights on the walk home (by day through the Palace, X2 and the street; NOW's square), none placed for it;
+  - fixtures for the three warm lights at the shelter's doorway and stair; the stair's steps (the runner, flat);
+  - `puzzle29v4.py`'s table of variants and `m29v4.py`, which still know the old end;
+  - mode 6 (`violetSwappedIntoTheBrassFrame`, `eightDoorActions`, `wentHome`) and mode 19
+    (`noFrameNowButTheDoorway`) fail since the end moved: the tests are to follow it;
+  - `squarecheck.py`'s OWED entry "MAP29 NOW dressing" (the light at the doorway) taken out again once the
+    shelter's door NOW is one thing in MAP10 (a working brass frame), MAP22 (stone in brass trim) and MAP29 (an
+    open doorway to the night room): to settle, with MAP30's shut LINE 6 face AFTER;
+  - the notes that say RED goes home in his hands (the list in "For the finished version: RED left hung, read
+    against MAP30", in that section) and `STORY.md:282`;
+  - the start for playing the end alone stays: `ajar_m29start` 1 (with the companies) and 2 (nobody alive).
+  - `fitter.zs`: frame b takes YELLOW only now and refuses VIOLET: to check against MAP30's frames;
 - **The bus on the 14th by day is not the same** in MAP22 THEN (1, 5, 8 open lines, 2, 4, 7 frames, 6 a brass frame, 3
   GREEN's far side) and in MAP29 THEN by day (1, 2, 3, 5, 6 shut folding doors); and MAP30's route board has three lamps
   for frames a, b, c where the other maps' has the eight lines. Found by a reader 2026-12-23, not looked into: his to
@@ -72131,6 +72138,9 @@ short scene, made as the turn's is, shows him with RED crossing the square and g
 turning to NOW; then MAP30. Cheap, the model untouched, RED in his hands. Weak: he watches his way home instead of
 walking it, and the Palace by day is shut, so how he came to the square is not shown.
 
+**His pick (2026-12-23): "Yes go with 1 for map29 end"**: the level ends NOW at the shelter, VIOLET carried through
+door 4; the scene after the swap is not built. ("MAP29: the end NOW: the rough version", below.)
+
 **After his pick:** a rough playable version in a worktree first (the end alone, from the vault on), for him to
 play; the model, the full checks and the merge after that.
 
@@ -72681,6 +72691,84 @@ BIG RUN / TINY from the mouth and from the annex, the front along the keepers' w
 house, the stumps, the planks and the leaf on the floor with the cyberdemon by them once Doom is out.
 **For Vadim's eye when he plays** (Claude's choices, none his word): planks, not bars (MAP23's big run has none); the
 skull kept at 11 and the site's finds at 4 to 10 and 12 to 14; the three finds moved to make the south pod free.
+
+## MAP29: the end NOW: the rough version (2026-12-23)
+
+Task `map29-end-now`. Vadim: "Yes go with 1 for map29 end". A version for him to play, not the finished one.
+
+**To play it:** in the worktree, `MAP=MAP29 ./run.sh +set ajar_m29start 1`: by day in the vault, VIOLET leaning before
+him, the night's work done by script (RED in 190, YELLOW in b), the turn over, a shotgun, a super shotgun, a chaingun,
+green armour and shells and bullets given (`map29.zs`, `StartInTheVault`; Claude's guess at a pack). VIOLET's company and
+the turn's come as they do in the level. `MAP=MAP29 ./run.sh +set ajar_m29start 2`: the same start with everybody dead
+already: none of the 86 ambushers comes, up to the end (`NobodyComes`; mode 50). No bodies lie about: the level has no
+monster but those.
+
+**Built.**
+- *The way out NOW* (`map_secondfix.now_square`, `now_night_room`), the second form. The first had the brass frame in the
+  shelter's outer wall, VIOLET hung in it from the square; Vadim, having played it, 2026-12-23: "Ok, I found exit, bu why
+  this way? Where's our way-out?" Now it is the game's own: the shelter's brass door stands open (an empty doorway in its
+  brass trim, x 288..352, y -208 in MAP22's coordinates; MAP29's (2464..2528, 8688); no frame, it takes no door). Behind it
+  a foot of 16 and four steps of 16 up to the night room over the shelter, at MAP10's, MAP22's and MAP28's place
+  ((304, -560), floor 64), `way_home`'s for VIOLET, clean: her far side in the west end, the empty plain brass frame 128
+  (`NOW_FRAME`; 190 is RED's) in the east end. He walks up with VIOLET in his hands, hangs her in 128, the room opens onto
+  itself, and walking into either end ends the level. The room's gold runner comes down the stair, three warm lights (at
+  the doorway, on the stair, on the landing), no fixtures. Where MAP22 THEN's stair starts at the door, this one starts
+  16 behind it: otherwise a body 48 wide met the doorway's lintel (mapcheck). squarecheck: the light at the doorway is
+  the one difference from MAP22's square NOW, entered in its `OWED` ("MAP29 NOW dressing"; while it stands there another
+  change of MAP29 NOW's dressing would pass unseen); the open doorway itself (stone in MAP22 NOW) counts as a door place.
+- *The Palace's back room* (`map_secondfix_v4.night_room`): the same walls (the fitters' sheet calls it the night room);
+  190 in a plain trim for RED alone (`only=5`, no way out); its west end bare wall; no exit there.
+- *Frame b is YELLOW's alone.* A bay also takes "the way-out door", which `fitter.zs` reads off frame 190: with 190
+  RED's it took RED and spoiled the night (mode 3 found it). The rule now passes over a frame of `only=5`. So b refuses
+  VIOLET too, which it took until now; hung there it would have opened from the Palace into the shut night room NOW.
+- *The time label*: YOUR OWN TIME on NOW's square (the other maps' words for NOW), 40 YEARS BACK elsewhere, by the place
+  (`AjarTimeLabel.SlotAt`, `Map29.NOW_Y`).
+- *The model* (`puzzle29v4.PUZZLE`): door 4 by day both ways, the end at 128 in the night room, reached on foot from the square, 190 RED's alone: 8 door actions, 503
+  states, 0 stuck, nothing lost for good. **Its table of variants and `m29v4.py` still know the old end.**
+
+**Through door 4 the lit doorway is seen from one side only.** Standing THEN 60 to 100 before door 4 and to its east (about
+(2330, 644), looking north-west) he sees the lit open doorway and the foot of its stair, and in door 4 itself, turned left, its edge. From straight before the door, from the gateway and from
+the turn's camera (2276, -2) he does not: the shelter stands 256 to the side and 208 on, and the doorway is 64 wide and
+32 deep. No lamp mends that: from the gateway the view through the door ends well short of the shelter. Stepping out NOW
+he looks south and has the doorway about 50 degrees to his left, just outside a 90 degree view.
+What would bring it into the turn (not done, a choice for the finished version): the turn's camera put east of door 4.
+
+**Rough, owed to the finished version:** the fights on the new walk; fixtures for the lights; the variants and `m29v4.py`; the tests below.
+
+**"This frame takes the PINK door / and no other."**, said twice in his play with VIOLET in hand, is true and stays: it is
+frame 110, in X3's north end (its trim inlaid with pink), which takes PINK alone, and PINK is in the level, the ten-year-old
+door rusted in frame c between the market and X3. Frame b says "This bay is fitted for the YELLOW door."
+
+**He is to judge:** whether the walk home is found without help; whether the shelter reads as the way out; the length of
+the walk with the companies in; RED left hanging.
+
+**Tests.** New: mode 38 (the walk home by real movement and USE from the vault, in at the shelter's doorway, up into the night
+room, VIOLET hung there, out through it: 27 of 27), mode 50 (the same with everybody dead: 32 of 32), mode 39 (pictures).
+MAP29's older modes that check something, each run once on a package of these scripts and this map (1 and 2 before the
+change to frame b, the rest after it). Because the end moved, these fail and are left so:
+- mode 6 (the whole day by hand, with and without companies): `violetSwappedIntoTheBrassFrame` (190 refuses VIOLET),
+  `eightDoorActions` (7: the last is now over the shelter), `wentHome` (it leaves by the Palace).
+- mode 19 (door 4's doorway): `noFrameNowButTheDoorway` (NOW has a second frame, the night room's).
+Failing on main too, so not from this: mode 47 `firstWaveStandsInView`, `figuresGoneAtTheTurn`; the time label test's
+MAP27 (`timeInTest_MAP27_NONE`, `tenYearTakeDown`). All others pass, the label test on MAP29 too. The picture modes (4, 5,
+10, 12, 16, 20, 21, 26, 27, 29 to 32, 34, 36, 42, 43) check nothing and were not run; of them those that pose at 190 or
+in the back room now show RED's frame.
+
+### For the finished version: RED left hung, read against MAP30 (a reader, 2026-12-23)
+
+- Nothing MAP30 shows THEN or NOW contradicts RED staying hung in the Palace's frame 190: the back room is not built
+  in MAP30 and the bank shows only its shut front.
+- AFTER, MAP30's RED hangs in the old cell's frame 111 with its far side 261 in the old hall's west wall
+  (`tools/ajarend.py:634-639`; `src/zscript/loop.zs:24-25`), and that hall stands at the safe deposit's place: 261 is
+  the bank's own RED spot, 192 east of MAP29's pattern 201 (`tools/map_secondfix.py:815`, 1364). So the RED he leaves
+  hung at MAP29's end can be the same line, found eighty years on; no note said until now where 111's RED came from.
+- The notes that go stale with the new end and are to be rewritten in the finished version: PLAN.md "RED is the door
+  he never leaves hanging" and "RED was not left hanging" (about lines 61929-61933), "P: RED goes home in his hands"
+  (about 63529, 63400), and `STORY.md:282` "the level ends in the Palace's night room THEN". "RED is not rusted in
+  MAP30" then rests on Vadim's option C alone (`STORY.md:452`, by assertion), with 261 named as the bank end of the
+  line left in 190.
+- Open, older than this task: MAP30's auditorium has an unbroken south wall where MAP29 has the 96-wide opening to the
+  back room (`tools/map_secondfix_town.py:428-430` against `tools/map_secondfix_v4.py:63`, 231-241).
 
 ## MAP33: the Pair behind bars, "the door hung for you": the design, as put to Vadim (2026-12-23, Claude on Fable; nothing built)
 
