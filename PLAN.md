@@ -72600,3 +72600,20 @@ cave in `map27test.zs` (used by no mode) now go by the gate and the keepers' way
 **Rough.** From the steps nothing of the run is seen, from the annex only the gate; the card shows from the mouth on. From
 close by, the card is above the eye (as in MAP23). The torn planks at the two walls are one plane each: seen along the front's
 line they are a thin edge. The cyberdemon walks over the leaf on the floor.
+
+**The last round (2026-12-23, Claude on Fable), in the task's turn.** Packed twice: at f3aefb8 (main's map22-start-now
+and staff-as-people merged in), then at 48e441c when the turn brought map34-leftovers and map30-bus-places. On the first
+pack: `mapcheck` MAP27 the worker's list line for line; MODE 39 17, 14 19, 2 75, 38 11, 5 15, 35 23, 8 11, 6 72, 7 95,
+1 69 checks, none failed. **MODE 11 (The Chasm's war): 3 of 50 failed in the first run, none in the second.** The three
+(`warLoadUndoesTheKillSinceTheSave`, `warKilledAfterAliveOnTheEve`, `warThenKilledOnTheEveOldCorpseInstead`) say "pair -1":
+the eve's lost souls had killed each other (`warEveTenantsWake`: "LostSoul hp 19 after LostSoul; gone"), so no living pair
+was left to test. Nothing of this task is in The Chasm, and main fails the same mode in two runs of four (the worker's
+count, another check): read as the test's own chance, not proven, and not mended here. **Owed, small: MODE 11 made steady**
+(its tenants kept from each other, or the checks skipped by name when no pair lives). The second pack differs from the
+first in MAP30's map, two of its pictures and three scripts of MAP34's alone; the classic package, where MAP27 lies, is
+the same byte for byte; on it MODE 39 17, 1 69, 7 95, none failed. The session's look at the pictures: the south pod's
+three with their cards, the north pod's table with 13, 14 and the skull at 11, the gate with its beam and the card
+BIG RUN / TINY from the mouth and from the annex, the front along the keepers' way on the eve and dusty in the still
+house, the stumps, the planks and the leaf on the floor with the cyberdemon by them once Doom is out.
+**For Vadim's eye when he plays** (Claude's choices, none his word): planks, not bars (MAP23's big run has none); the
+skull kept at 11 and the site's finds at 4 to 10 and 12 to 14; the three finds moved to make the south pod free.
