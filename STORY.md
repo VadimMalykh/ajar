@@ -214,10 +214,10 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
    goes round:
    - the night of the 13th: the player, his later self, leaves it leaning on the fitters' stand in the bus
      depot (MAP28);
-   - the 14th's morning: the fitters find it ("FOUND IN THE YARD. NOT OURS.") and hang it in their trial
-     frame, to try it. From then it hangs in that frame NOW too, in the depot's ruin. (Decided 2026-12-21;
-     **to build**: `PLAN.md`, "Owed", MAP22. As built it leans on the stand under the tag.)
-   - the 14th, a quarter to twelve: the player, his earlier self, come through it from NOW, takes it down,
+   - the 14th's morning: the fitters find it on the stand ("FOUND IN THE YARD. NOT OURS.") and hang it in
+     their trial frame, to try it. From then it hangs in that frame NOW too, in the depot's ruin. (Decided
+     2026-12-21; built 2026-12-23: MAP22's trial bay off the depot's yard, the tag over the frame.)
+   - the 14th, a quarter to twelve: the player, his earlier self, finds it hanging there, takes it down,
      carries it to the bus and hangs it in door 4, which is the turn (MAP22; in MAP29 his later self watches
      him do it). See "Two of him on the 14th", below;
    - the 14th's evening: it hangs in the machine (MAP21); the 15th: he hangs it there himself (MAP25);
@@ -254,19 +254,19 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
 
 Decided with Vadim on 2026-12-21 (`PLAN.md`, "The forty-year door's day: two of him on the 14th", at the end).
 He asked, playing MAP22 with the time label on: "how did I get to 40 years back?", and of MAP28's end:
-"somehow I later returned to NOW, how?". **Of what is new here nothing is built yet**: each point says what
-stands in the levels and what is owed.
+"somehow I later returned to NOW, how?". Each point says what stands in the levels and what is owed.
 
 1. **Both are the player, the man from NOW.** "Earlier" and "later" count his own life, level by level, not
    his years: the two are of one age but for the levels between them. There is no younger self of forty years
    ago, nobody of THEN hangs the door on the bus, and nobody else is played.
-2. **The earlier self is the man of MAP22.** He knows nothing of the experiment yet. In his own time, in the
-   ruin of the bus depot, he finds a door hanging in a frame ("This door was found hanging. / Nobody has hung
-   it yet." is the game's line for such a door). He goes through: forty years back, the depot at work, the
-   fitters' tag over the door. He takes it down, and from then he is THEN with a loose door and no way home
-   until it hangs again. He hangs it on the bus, in door 4: the turn. (Built: the level from the door in the
-   depot on, the tag, the turn and its line. **To build**: the start NOW and the frame; as built MAP22 starts
-   THEN on the square with nothing to say how he came there.)
+2. **The earlier self is the man of MAP22.** He knows nothing of the experiment yet. The level starts THEN, on
+   the square before the bus, where MAP10 starts. In the depot he finds the door hanging in the fitters' trial
+   frame, their tag over it, and through it the same bay in his own time, forty years on, shut in: somebody of
+   THEN found the door and hung it, and so there is a way between the two times, which is how he can be here.
+   He takes it down ("This door was found hanging. / Nobody has hung it yet.", the game's line for such a door),
+   and from then he is THEN with a loose door and no way home until it hangs again. He hangs it on the bus, in
+   door 4: the turn. (Built 2026-12-23. A start NOW, in the bay, was decided 2026-12-21, built roughly and
+   played; Vadim, 2026-12-23: "I liked old version much more. When it starts on bus square same way as map10".)
 3. **The later self is the man of MAP28 and MAP29.** He has run Experiment 1 (MAP25) and seen AFTER. He takes
    the door out of the machine, carries it by the check frame to the night of the 13th and loses it in the depot, "where
    a door is one of many", so that it can never hang in the machine. He is stranded THEN. (Built. The game
@@ -403,8 +403,8 @@ one BEFORE and leaves the other in the depot) is shown and stays.
 ## Levels 21 to 30, a line each
 
 - MAP21 "In the Long Run": NOW and THEN (the 14th). The forty-year door is met, hung in the machine.
-- MAP22 "Day Return": the town, NOW and THEN (the 14th). His earlier self takes the door found in the depot to
-  the bus. (To start NOW in the depot's ruin: to build; as built it starts THEN.)
+- MAP22 "Day Return": the town, NOW and THEN (the 14th). His earlier self takes the door found in the depot,
+  hung in the fitters' trial frame, to the bus. (It starts THEN, on the square: decided 2026-12-23.)
 - MAP23 "Sleeping Dogs": the animal house, NOW and THEN (before the 15th). The animals that came through rig 2.
   Its keepers are the part of the Institute that stays (the stock rigs; their specimen room THEN, which is MAP27's
   study, its door sealed NOW).
@@ -512,8 +512,8 @@ one BEFORE and leaves the other in the depot) is shown and stays.
     MAP21 ends with it hung in the machine; MAP25 starts with it leaning NOW in the start hall, and he hangs
     it in the machine himself. Nothing chosen. It turns up on NOW's side, where there is nobody but him: if
     the door only ever moves by his hand, one telling closes this gap and the one above.
-    The levels start with the door in four different places (hung in the machine in MAP21, leaning in the
-    depot in MAP22 (to be: hung in the fitters' frame there), leaning NOW in MAP23, MAP24 and MAP25), since
+    The levels start with the door in four different places (hung in the machine in MAP21, hung in the
+    fitters' trial frame in MAP22's depot, leaning NOW in MAP23, MAP24 and MAP25), since
     levels carry no state: whatever is told has to live with that.
 
 ## Not the story (dropped, so that nobody takes them up again by mistake)

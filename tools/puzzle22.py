@@ -105,6 +105,22 @@ lost for good: nothing" says that the secret can be had from every state from
 which the goal still can. With it: 10 door actions, 1,387,344 states, 0 stuck,
 nothing lost for good. No key can be done without (`python3 tools/puzzle22.py
 keys`: each of the four taken out, no solution).
+
+The fitters' trial bay (2026-12-23; PLAN.md, "MAP22: the door found hanging in
+the fitters' trial bay, the start as it was"): the depot's bay behind the
+yard's middle garage door, bayT (open onto the yard then) and bayN (shut in: it
+joins nothing), the trial frame in its north wall at both times (107/127,
+twins, the clocked door's alone). The clocked door hangs there at the start; the
+level starts on the square then, as before. At the turn the bay door then
+comes down for good. (With the bay open for ever: 47,800 stuck states, YELLOW
+hung now, the clocked door in the trial frame, the gate down, the player
+outside.) The solver has no link that shuts at a key, and needs none: from
+depotT the bay is entered here only while the clocked door hangs in the trial
+frame. After the turn that is never again, as in the level. Before it the level
+also lets him carry the door back in and hang it again: the state that makes is
+one he was in, or could be in, without having carried it out (his hands were
+full: no other door moved), so the states are the level's, and only ways are
+left out. bayN and bayT are lost with the bay door: `optional`.
 """
 import copy
 import sys
@@ -118,19 +134,23 @@ F2, F7, F4 = 101, 102, 104                      # the old bus's frames now: door
 F5 = 105                                        # the night room's south wall now; then (125) east of the gate
 F6 = 123                                        # door 6 of the bus then: no twin
 F3B = 106                                       # door 3 of the 20, at the other stop: now; then = + THEN_ID
+FT = 107                                        # the fitters' trial frame in the depot's bay: now; then = + THEN_ID
 
 PUZZLE22 = dict(
     start="sqT", goal="exit", names={**NAMES, CLOCK: "the clocked door"}, complete=True,
     old=True,                                   # the old door rule (PLAN.md, "The two laws in MAP21, MAP22 and MAP24")
-    frames={F2: "sqN", F7: "sqN", F4: "sqN", F5: "lineN", F3B: "stop2N",
+    frames={F2: "sqN", F7: "sqN", F4: "sqN", F5: "lineN", F3B: "stop2N", FT: "bayN",
             F2 + THEN_ID: "sqT", F7 + THEN_ID: "sqT", F4 + THEN_ID: "sqT", F5 + THEN_ID: "lineE",
-            F3B + THEN_ID: "stop2T", F6: "sqT", HOME: "lineE"},
-    twins={f: f + THEN_ID for f in (F2, F7, F4, F5, F3B)},
+            F3B + THEN_ID: "stop2T", FT + THEN_ID: "bayT", F6: "sqT", HOME: "lineE"},
+    twins={f: f + THEN_ID for f in (F2, F7, F4, F5, F3B, FT)},
     then_frames=(F6, HOME),
-    only={F5: CLOCK, F5 + THEN_ID: CLOCK, HOME: BLUE},     # (no frame of a bus is the clocked door's alone)
+    only={F5: CLOCK, F5 + THEN_ID: CLOCK, FT: CLOCK, FT + THEN_ID: CLOCK, HOME: BLUE},     # (no frame of a bus is the clocked door's alone)
+    optional=("bayN", "bayT"),                  # shut off for good at the turn: nothing is in them
     home_frame=HOME,
     home_door=BLUE,
     walk=[
+        ("bayT", "depotT"),                                     # the trial bay then, onto the yard; in again while the
+        ("depotT", "bayT", "", "", {"hung": (CLOCK, FT)}),      # clocked door hangs there: above (bayN: shut in)
         ("sqT", "hotelT"), ("hotelT", "sqT"),                   # line 1
         ("hotelT", "room106T"), ("room106T", "hotelT"),         # room 106 then: its door ...
         ("room106T", "side106T"), ("side106T", "room106T"),     # ... and the room on its side, by the lying frame both ways:
@@ -161,7 +181,7 @@ PUZZLE22 = dict(
     keys={"1": "side106T", "2": "theatreK", "3": "domeN", "4": "museumK", "t": "sqN", "g": "lineE"},
     auto="tg",
     doors={
-        CLOCK: dict(clock=True, lean="depotT"),
+        CLOCK: dict(clock=True, frame=FT),
         RED: dict(home="theatreN", home_then="theatreT", frame=F2 + THEN_ID),
         YELLOW: dict(home="depotN", home_then="depotT", lean="stationT"),
         BLUE: dict(home="lineN", home_then="lineT", lean="theatreN"),
@@ -194,7 +214,7 @@ def without_key(k, p=PUZZLE22):
 
 
 def describe(p, s):
-    here, carried, locs, keys, _, _, _, _, cs = s
+    here, carried, locs, keys, _, _, _, _, cs = s[:9]
     parts = [f"in {here}", f"holding {p['names'].get(carried, carried)}" if carried is not None else "empty hands"]
     for c, loc in zip(sorted(p["doors"]), locs):
         if c != carried:
