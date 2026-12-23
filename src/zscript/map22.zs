@@ -11,7 +11,13 @@
 // the museum's on the square (key 1; mouth line 301 NOW, 321 THEN), the dome's (key 2; 302, 322), the shelter's
 // brass door THEN (keys 3 and 4; 310). Key 3 lies on the dome's floor NOW.
 
-// The turn: the first time the clocked door hangs in a twinned frame (AjarThenHandler.joinedAt, then.zs). Once:
+// The clocked door hangs at the start in the fitters' trial frame 107/127 (twins, the clocked door's alone), in the
+// depot's trial bay: the fitters found it on their stand and hung it to try it (task map22-start-now; PLAN.md, "MAP22: the
+// door found hanging in the fitters' trial bay, the start as it was"). THEN the bay stands open onto the yard until the
+// turn, when its door comes down for good (BayDoor, below); NOW it is a shut-in pocket behind the hung door.
+//
+// The turn: the first time the clocked door hangs in a twinned frame other than the trial frame. While it hangs in
+// that one, the joining of the times (AjarThenHandler.joinedAt, then.zs) is not counted (Quiet, below). Once:
 // the line on the screen; the music THEN from the quiet piece to the fight's; the square's company NOW (tid
 // SQUARE_TID) woken and set on the player. What it brings THEN comes by ambush (cause 64, ajar.zs), each when the
 // player is next there; two of those carry keys 2 and 4 (AjarKeyBearer). Taking the clocked door down undoes nothing.
@@ -21,6 +27,7 @@ class AjarDayReturn : EventHandler
 	const PEACE = "AJM_EMY4";             // the mapinfo's `music` too: the level starts THEN, and that one plays before the first tic
 	const FIGHT = "AJM_EMY5";
 	const NOW_PIECE = "AJM_ENF2";         // NOW: Paradox Engine, Shuffle (theme 27)
+	const TRIAL = 107;                    // the fitters' trial frame NOW (THEN + AjarThen.THEN_ID)
 	bool turned;
 	int turnedAt;
 	int woken;                 // the square's company woken at the turn (the tests)
@@ -67,13 +74,72 @@ class AjarDayReturn : EventHandler
 		return s == 1 ? "The first aid was put away.\nForty years on, it is still there." : "The first aid was left out.\nForty years on, nothing is left of it.";
 	}
 
+	// The clocked door hangs in the trial frame: the times are joined, but in a shut-in bay NOW where nothing is
+	bool InTrial()
+	{
+		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (!h) return false;
+		AjarFrame a = h.FindFrame(TRIAL), b = h.FindFrame(TRIAL + AjarThen.THEN_ID);
+		return (a && a.door) || (b && b.door);
+	}
+
+	// That joining is no turn: joinedAt is put back each tic it hangs there, before anything asks for it (the ambushes
+	// of cause 64 ask in the next tic's AjarHandler; the map's handlers run after AjarThenHandler, in mapinfo's order)
+	void Quiet(AjarThenHandler th) { if (!turned && th.joinedAt >= 0 && InTrial()) th.joinedAt = -1; }
+
+	// The found door's line (the game's own: found.zs, hinge.zs), the first time the clocked door is taken down
+	bool foundSaid;
+	void FoundLine()
+	{
+		if (foundSaid) return;
+		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (!h || !h.carried || !h.carried.IsClocked()) return;
+		foundSaid = true;
+		h.Say("This door was found hanging.\nNobody has hung it yet.");
+	}
+
+	// The fitters' bay door THEN (map_dayreturn.py, BAY_DOOR_TAG): up at the start; from the turn on it comes down, with
+	// a door's sound, and stays down, so that the clocked door cannot be left in there with the player shut out of the
+	// depot (tools/puzzle22.py). At the turn the clocked door hangs on a bus, so the player is not in the bay; were he in
+	// it (or under the door) all the same, it waits, up, until he is out. A body under it holds it where it is
+	const BAY_DOOR = 2298;
+	const BAY_SPEED = 3;
+	int bayState;               // 0 up, 1 coming down, 2 down
+	int bayHeld;               // the tics it waited for him (the tests)
+	static bool InBayThen(Actor mo)
+	{
+		double y = mo.pos.y - 12288, r = mo.radius;
+		return mo.pos.x > -256 - r && mo.pos.x < -120 + r && y > 992 - r && y < 1104;
+	}
+	void BayDoor()
+	{
+		if (bayState == 2) return;
+		let it = level.CreateSectorTagIterator(BAY_DOOR);
+		int i = it.Next();
+		if (i < 0) { bayState = 2; return; }
+		Sector s = level.sectors[i];
+		if (bayState == 0)
+		{
+			let mo = players[consoleplayer].mo;
+			if (mo && InBayThen(mo)) { bayHeld++; return; }
+			bayState = 1;
+			s.StartSoundSequence(2 /* the ceiling's channel */, 'DoorCloseNormal', 0);
+		}
+		double now = s.CenterCeiling(), to = s.CenterFloor();
+		if (now > to) s.MoveCeiling(min(BAY_SPEED, now - to), s.ceilingplane.PointToDist(s.centerspot, to), -1, -1, false);
+		if (s.CenterCeiling() <= to + 0.01) { bayState = 2; s.StopSoundSequence(2); }
+	}
+
 	override void WorldTick()
 	{
 		if (!Here()) return;
 		SayCauses();
-		if (turned) return;
+		FoundLine();
+		if (turned) { BayDoor(); return; }
 		let th = AjarThenHandler.Get();
-		if (!th || !th.ready || th.joinedAt < 0) return;
+		if (!th || !th.ready) return;
+		Quiet(th);
+		if (th.joinedAt < 0) return;
 		turned = true;
 		turnedAt = level.maptime;
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
@@ -176,8 +242,37 @@ class AjarHookSlip : Actor
 	}
 }
 
+// The fitters' trial bay's furniture, models (tools/gfx_bay22.py, src/modeldef.txt; tools/map_dayreturn.py, trial_bay):
+// nothing to touch; solid by the unseen AjarEve27Solid's under it.
+//   args[0]  THEN: 0 the bench, 1 the trestle; NOW: 2, 3 the same two, forty years on
+class AjarBayPart : Actor
+{
+	Default
+	{
+		Radius 8;
+		Height 8;
+		RenderRadius 64;
+		+NOINTERACTION +NOBLOCKMAP +NOGRAVITY +DONTSPLASH +NOTELEPORT
+	}
+	States
+	{
+	Spawn:
+		AJ8B ABCD 0;
+	Stand:
+		AJ8B # -1;
+		Stop;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		SetStateLabel("Stand");
+		frame = clamp(args[0], 0, 3);
+	}
+}
+
 // The checks: MAP=MAP22 MODE=n tools/smoke.sh.
-//   1 the solver's way through (tools/puzzle22.py), to the way out: through every door and doorway on foot and by
+//   1 the solver's way through (tools/puzzle22.py), to the way out (in the fitters' trial bay a look through the hung
+//     door at the bay NOW, the door taken down and hung there again: no turn): through every door and doorway on foot and by
 //     USE (hanging, taking, swapping, the brass door's lock), the walks inside a place posed (the excerpts are
 //     walkable by construction: ajarmap.excerpt); the bearers killed by the script; checks on the way
 //   2 the turn by itself (posed): the clocked door hung in 124 (an ordinary frame), the line, the music, the square's company woken, the
@@ -204,6 +299,7 @@ class AjarHookSlip : Actor
 //      (tools/smoke_MAP22_16.cfg); with the old bus a block, through door 8's doorway (3) both ways, from the lane to
 //      the other stop and back: an imp walks through, a hitscan shot and an imp's fireball pass through and hit a
 //      zombieman waiting on the far side
+//   23 views of the start and of the fitters' trial bay at both times (tools/smoke_MAP22_23.cfg)
 class DayReturnTest : EventHandler
 {
 	const OFF = 12288;
@@ -503,9 +599,10 @@ class DayReturnTest : EventHandler
 		else if (mode == 14) Gate14(mo);
 		else if (mode == 15) Houses15(mo);
 		else if (mode == 16) Now16(mo);
+		else if (mode == 23) Bay23(mo);
 		if (mode == 14 && watching) GateWatch();
 		Drive(mo);
-		if (tic % 70 == 0 && mode != 3 && mode != 12 && mode != 14 && mode != 15 && mode != 16) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
+		if (tic % 70 == 0 && mode != 3 && mode != 12 && mode != 14 && mode != 15 && mode != 16 && mode != 23) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
 
 	void Done() { Console.Printf("AJARTEST dayReturnDone=1 checks=%d failed=%d", checks, fails); Next(); }
@@ -525,7 +622,7 @@ class DayReturnTest : EventHandler
 	// === MODE=1: the way through ===================================================================
 	// The solver's way (tools/puzzle22.py), in one of its orders, with a look at every new thing on it: the peace
 	// first (the museum, the brass door and the dome locked; door 8 to the other stop and its door 4 to the library);
-	// YELLOW in the 20's frame 126 for the depot; the clocked door into 124 (the turn); key 2; the dome then with key
+	// YELLOW in the 20's frame 126 for the depot; the fitters' trial bay; the clocked door into 124 (the turn); key 2; the dome then with key
 	// 2, out by its stair carrying nothing; RED to the theatre now, BLUE, out by the pit to the other stop; BLUE in
 	// 104 for the night room now, the gate as before; key 1, the brass door shut with keys 1 and 2; the museum now
 	// with key 1; key 3 in the dome now, out by its stair carrying BLUE; key 4 from the museum's mancubus then; the
@@ -540,6 +637,13 @@ class DayReturnTest : EventHandler
 	bool AtStop2(Actor mo, bool then) { double y = mo.pos.y - (then ? OFF : 0); return InThen(mo) == then && abs(mo.pos.x) < 640 && y > BY - 288 && y < BY + 432; }
 	bool InHall(Actor mo, bool then) { double y = mo.pos.y - (then ? OFF : 0); return InThen(mo) == then && mo.pos.x > -1168 && mo.pos.x < -528 && y > -640 && y < -128; }
 
+	// the fitters' trial bay (map_dayreturn.py, BAY), its door's reveal with it
+	bool InBay(Actor mo, bool then) { double y = mo.pos.y - (then ? OFF : 0); return InThen(mo) == then && mo.pos.x > -256 && mo.pos.x < -120 && y > 992 && y < 1104; }
+	double BayGap() { Sector s = SectorAt(-192, OFF + 996); return s.CenterCeiling() - s.CenterFloor(); }
+	bool BayShut() { return BayGap() < 0.01; }
+	string BayInfo() { return String.Format("the bay door %.0f over the ground, held %d", BayGap(), DR().bayHeld); }
+	bool ClockedInTrial() { return F(107) && F(127) && F(107).door && F(127).door && F(107).door.IsClocked() && F(127).door.IsClocked(); }
+
 	void Walk(Actor mo)
 	{
 		if (S()) { Wait(2); }
@@ -550,14 +654,14 @@ class DayReturnTest : EventHandler
 			// the old door rule (2026-11-28): every door hung THEN at the start has its old self NOW in the twin
 			// from the first tic; here RED alone (121): old RED NOW in 101, forty years, onto RED's far side NOW
 			Check("oldRedNowIn101FromTheFirstTic", oldAtFirstTic == "RED in 101 (40 years, onto 201)" && OldSelf(101, red, 40, 201), "at the first tic: " .. oldAtFirstTic);
-			Check("clockedLeansInDepotThen", clocked && !clocked.frame && !clocked.carried && InThen(clocked) && clocked.pos.y > OFF + 544 && clocked.pos.y < OFF + 992);
+			Check("clockedHangsInTheTrialFrame", ClockedInTrial() && clocked && clocked.frame, clocked && clocked.frame ? String.Format("in %d", clocked.frame.args[0]) : "not hung");
 			Check("yellowLeansOnPlatformThen", yellow && !yellow.frame && InThen(yellow) && yellow.pos.x > SX);
 			Check("blueLeansInTheatreNow", blue && !blue.frame && !InThen(blue) && blue.pos.y < 0);
 			Check("noKeys", !h.Has(mo, 1) && !h.Has(mo, 2) && !h.Has(mo, 3) && !h.Has(mo, 4));
 			Check("peaceMusicThen", th.musicThen == 1 && th.ThenMusic() == "AJM_EMY4", th.ThenMusic());
 			// the piece the engine starts by itself, before any tic, is the peace's: nothing of NOW's is heard at the start
 			Check("peaceMusicFromTheMapinfo", level.Music ~== "AJM_EMY4" && th.nowMusic == "AJM_ENF2" && (musplaying.name == "" || musplaying.name ~== "AJM_EMY4"), String.Format("mapinfo %s, now %s, playing %s", level.Music, th.nowMusic, musplaying.name));
-			Check("notTurned", !DR().turned && th.joinedAt < 0);
+			Check("notTurnedThoughTheTimesAreJoined", th.Linked() && !DR().turned && th.joinedAt < 0 && Left(64) > 0, String.Format("linked %d, joinedAt %d, %d of the turn's to come", th.Linked(), th.joinedAt, Left(64)));
 			Check("gatesCompanyWaits", Left(62) > 0, String.Format("%d", Left(62)));
 			Check("frame104Ordinary", F(104) && F(124) && F(104).args[4] == 0 && F(124).args[4] == 0, F(104) ? String.Format("only %d / %d", F(104).args[4], F(124).args[4]) : "no 104");
 			Check("frames106And126", F(106) && F(126) && !F(106).door && !F(126).door);
@@ -636,15 +740,51 @@ class DayReturnTest : EventHandler
 		if (S()) { Check("yellowIn126", F(126).door == yellow && yellow.args[0] == 224 && OldSelf(106, yellow, 40, 204) && !h.carried, h.said .. "; old: " .. OldDoors()); Next(); }
 		if (S()) Through(mo, 90);
 		if (S()) { Check("yellowFrom126ToDepotThen", InThen(mo) && mo.pos.y > OFF + 544 && mo.pos.y < OFF + 700 && abs(mo.pos.z - 48) < 1, Where(mo)); Next(); }
-		if (S()) Go(mo, 96, OFF + 700);
-		if (S()) Go(mo, 96, OFF + 960);
-		if (S()) Go(mo, 200, OFF + 960);
-		if (S()) Use(mo, 0);
-		if (S()) { Check("tookClocked", h.carried == clocked, h.said); Next(); }
+		if (S()) Go(mo, -96, OFF + 700);
+		if (S()) Go(mo, -96, OFF + 900);
+		if (S()) Go(mo, -192, OFF + 930);
+		// the fitters' trial bay: in under its open door, through the hung door to the bay NOW, a shut-in pocket, and back;
+		// the door taken down (the found door's line) and hung there again; nothing of it is the turn
+		if (S()) Go(mo, -192, OFF + 1040);
+		if (S()) { Check("inUnderTheBayDoorThen", InBay(mo, true) && abs(mo.pos.z - 48) < 1, Where(mo)); Next(); }
+		if (S()) Through(mo, 90);
+		if (S()) { Check("throughTheTrialFrameToTheBayNow", InBay(mo, false), Where(mo)); Next(); }
+		if (S()) Go(mo, -192, 1030);
+		if (S()) Push(mo, 270, 40);
+		if (S()) { Check("theBayDoorIsShutNow", InBay(mo, false) && mo.pos.y > 1000, Where(mo)); Next(); }
+		if (S()) Go(mo, -188, 1040);
+		if (S()) Through(mo, 90);
+		if (S()) { Check("backThroughTheTrialFrameToTheBayThen", InBay(mo, true), Where(mo)); Next(); }
+		if (S()) Wait(3);
+		if (S()) { Check("stillPeaceMusicThen", th.musicThen == 1 && th.ThenMusic() == "AJM_EMY4", th.ThenMusic()); Next(); }
+		if (S()) Go(mo, -192, OFF + 1064);
+		if (S()) { h.said = ""; Next(); }
+		if (S()) Use(mo, 90);
+		if (S()) Wait(3);
+		if (S())
+		{
+			Check("tookClockedFromTheTrialFrame", h.carried && h.carried.IsClocked() && !F(107).door && !F(127).door);
+			Check("foundHangingSaid", h.said == "This door was found hanging.\nNobody has hung it yet.", h.said);
+			h.said = "";
+			Next();
+		}
+		if (S()) Use(mo, 90);
+		if (S()) Wait(70);
+		if (S())
+		{
+			Check("hungInTheTrialFrameAgain", !h.carried && ClockedInTrial(), h.said);
+			Check("noTurnFromTheTrialFrame", !DR().turned && th.joinedAt < 0 && !Said("forty years on") && MonstersThen() == 0 && Left(64) > 0 && th.ThenMusic() == "AJM_EMY4", h.said);
+			Next();
+		}
+		if (S()) { h.said = ""; Next(); }
+		if (S()) Use(mo, 90);
+		if (S()) Wait(3);
+		if (S()) { Check("tookClocked", h.carried && h.carried.IsClocked() && !F(107).door && !F(127).door && !Said("found hanging"), h.said); Next(); }
 		if (S()) { Check("stillPeace", !DR().turned && MonstersThen() == 0); Next(); }
 		// out by the gate: a step down, never in
-		if (S()) Go(mo, 96, OFF + 960);
-		if (S()) Go(mo, 96, OFF + 700);
+		if (S()) Go(mo, -192, OFF + 930);
+		if (S()) Go(mo, -96, OFF + 900);
+		if (S()) Go(mo, -96, OFF + 700);
 		if (S()) Go(mo, 464, OFF + 640);
 		if (S()) Go(mo, 464, OFF + 420);
 		if (S()) Wait(15);
@@ -663,6 +803,21 @@ class DayReturnTest : EventHandler
 			Check("fightMusicThen", th.ThenMusic() == "AJM_EMY5" && th.musicThen == 1, th.ThenMusic());
 			Next();
 		}
+		// the fitters' bay door has come down; with the clocked door in hand before it in the yard THEN (posed), there is
+		// no way in and nothing to hang it in; back in 124: no second turn
+		if (S()) Wait(70);
+		if (S()) { Check("bayDoorDownAfterTheTurn", BayShut() && DR().bayState == 2 && DR().bayHeld == 0, BayInfo()); Next(); }
+		if (S()) Use(mo, 90);
+		if (S()) Put(mo, -192, OFF + 960, 90);
+		if (S()) Push(mo, 90, 40);
+		if (S()) Use(mo, 90);
+		if (S()) Wait(3);
+		if (S()) { Check("trialFrameOutOfReachAfterTheTurn", h.carried && h.carried.IsClocked() && !F(107).door && !F(127).door && mo.pos.y < OFF + 992 && BayShut(), Where(mo) .. " " .. BayInfo()); Next(); }
+		if (S()) Put(mo, 64, OFF - 24, 90);
+		if (S()) { h.said = ""; Next(); }
+		if (S()) Use(mo, 90);
+		if (S()) Wait(3);
+		if (S()) { Check("backIn124NoSecondTurn", F(124).door && F(104).door && !h.carried && !Said("Something is coming"), h.said); Next(); }
 		if (S()) Through(mo, 90);
 		if (S()) { Check("throughClockedToNow", !InThen(mo) && abs(mo.pos.x - 64) < 40 && mo.pos.y < 0 && mo.pos.y > -300, Where(mo)); Next(); }
 		if (S()) Wait(3);
@@ -1001,8 +1156,8 @@ class DayReturnTest : EventHandler
 			Check("squareCompanyStands", Standing() > 0, String.Format("%d", Standing()));
 			Next();
 		}
-		if (S()) Put(mo, 200, OFF + 960, 0);
-		if (S()) Use(mo, 0);
+		if (S()) Put(mo, -192, OFF + 1064, 90);         // (from the fitters' trial frame)
+		if (S()) Use(mo, 90);
 		if (S()) { Check("tookClocked", h.carried == clocked, h.said); Next(); }
 		if (S()) Put(mo, 64, OFF - 120, 90);
 		if (S()) Go(mo, 64, OFF - 28);
@@ -1108,8 +1263,8 @@ class DayReturnTest : EventHandler
 		V(mo, "NOW the bus's back", 620, 420, 200);
 		V(mo, "THEN the bus's front", -620, OFF + 72, 0);
 		V(mo, "THEN the depot from YELLOW's far side: the new buses", 0, OFF + 620, 90, -4);
-		V(mo, "THEN the fitters' corner: the clocked door under the fitters' tag", 40, OFF + 900, 15, -6);
-		V(mo, "THEN the fitters' tag close: FOUND IN THE YARD. NOT OURS.", 256, OFF + 860, 90, 12);
+		V(mo, "THEN the fitters' corner: their stand, empty", 40, OFF + 900, 15, -6);
+		V(mo, "THEN the fitters' trial bay: the clocked door hung, the tag FOUND IN THE YARD. NOT OURS.", -192, OFF + 884, 90, -5);
 		V(mo, "NOW the depot: the old buses, the cache in the far corner", 300, 700, 135, -4);
 		V(mo, "NOW the cache", -448, 940, 90);
 		V(mo, "THEN the night room's east part from HOME: the gate's bolt side, the bars", 600, OFF - 432, 180);
@@ -1169,12 +1324,12 @@ class DayReturnTest : EventHandler
 		V(mo, "THEN the gallery from the cellar's stair", -1528, OFF + 176, 0);
 		// the two laws (2026-11-28): RED hangs THEN in 121 from the start, so old RED hangs NOW in 101
 		V(mo, "NOW door 2 of the old bus close: old RED in 101, forty years (RED hangs THEN in 121)", -192, -110, 90, 2);
-		// the fitters' stand under the tag THEN (MAP28 leaves the clocked door on it the night before). It stands in a
+		// the fitters' stand THEN (MAP28 leaves the clocked door on it the night before; here the fitters have it). It stands in a
 		// pocket 64 deep (x 128..320) between the north wall and a parked bus (y 928), open to the west only: from the
 		// west, from inside the pocket, and from the front off the bus's roof (z 192), looking down
-		V(mo, "THEN the fitters' stand from the west, along the wall: a trestle's side, the door leaning on the rail", 104, OFF + 950, 8, -4);
-		V(mo, "THEN the fitters' stand from inside the pocket: the rail, both trestles, the door, the tag over them", 150, OFF + 940, 22, -8);
-		V(mo, "THEN the fitters' stand from the front, off the bus's roof: the door on the rail, the trestles, the tag", 256, OFF + 922, 90, 50);
+		V(mo, "THEN the fitters' stand from the west, along the wall: a trestle's side, the rail", 104, OFF + 950, 8, -4);
+		V(mo, "THEN the fitters' stand from inside the pocket: the rail, both trestles", 150, OFF + 940, 22, -8);
+		V(mo, "THEN the fitters' stand from the front, off the bus's roof: the rail, the trestles", 256, OFF + 922, 90, 50);
 		if (S()) { Info("views done"); Next(); }
 	}
 
@@ -1614,9 +1769,9 @@ class DayReturnTest : EventHandler
 		if (S()) Use(mo, 90);
 		if (S()) { Check("redBackIn121", F(121).door == red && !h.carried, h.said); Next(); }
 		if (S()) Wait(35);
-		// the turn: the clocked door from the fitters' corner into 124
-		if (S()) Put(mo, 200, OFF + 960, 0);
-		if (S()) Use(mo, 0);
+		// the turn: the clocked door from the fitters' trial frame into 124
+		if (S()) Put(mo, -192, OFF + 1064, 90);         // (from the fitters' trial frame)
+		if (S()) Use(mo, 90);
 		if (S()) { Check("tookClockedForTheTurn", h.carried == clocked, h.said); h.keepAmbushers = true; Next(); }   // they stay and come, as in play
 		if (S()) Put(mo, 64, OFF - 120, 90);
 		if (S()) Go(mo, 64, OFF - 28);
@@ -1826,6 +1981,46 @@ class DayReturnTest : EventHandler
 		if (S()) Done();
 	}
 
+	// === MODE=23: views of the start, the fitters' trial bay at both times (tools/smoke_MAP22_23.cfg; three shots a view)
+	void Bay23(Actor mo)
+	{
+		if (S()) { mo.bInvisible = true; Wait(15); }
+		V14(mo, true, "the first view, at the start on the square", -64, -592, 90);
+		V14(mo, true, "the yard looking at the open bay", -192, 884, 90, -5);
+		V14(mo, true, "the bay THEN from the yard, a little to the west: the bench", -224, 940, 62, 4);
+		V14(mo, true, "the trial frame and its tag from under the bay door, NOW through it", -188, 1000, 90, -8);
+		V14(mo, true, "the bay THEN from just out of the frame, looking out to the yard", -192, 1072, 270);
+		V14(mo, true, "the bench THEN", -196, 1048, 0, 18);
+		V14(mo, true, "the trestle THEN", -182, 1020, 160, 18);
+		V14(mo, false, "the bay NOW from just out of the frame, looking south at the shut door", -192, 1072, 270);
+		V14(mo, false, "the bay NOW: the frame, the day THEN through it", -188, 1018, 90);
+		V14(mo, false, "the bay NOW from before the frame, up at the roof", -192, 1076, 285, -50);
+		V14(mo, false, "the bench NOW", -196, 1048, 0, 18);
+		V14(mo, false, "the trestle NOW", -182, 1020, 160, 18);
+		V14(mo, true, "the yard's north side from YELLOW's canopy", 0, 640, 110, -5);
+		V14(mo, true, "the stand, empty", 110, 944, 3, 8);
+		V14(mo, false, "the yard looking at the shut bay door", -192, 884, 90, -5);
+		// the turn, the player put into the bay THEN in the same tic: the bay door waits for him; out, it comes down
+		if (S()) Put(mo, -192, OFF + 1064, 90);
+		if (S()) Use(mo, 90);
+		if (S()) Wait(3);
+		if (S()) Put(mo, 64, OFF - 24, 90);
+		if (S()) Use(mo, 90);
+		if (S()) Put(mo, -192, OFF + 1040, 270);
+		if (S()) Wait(70);
+		if (S()) { Check("bayDoorWaitsWhileHeIsInTheBay", DR().turned && BayGap() > 100 && DR().bayState == 0 && DR().bayHeld > 60, BayInfo()); Next(); }
+		if (S()) Put(mo, -192, OFF + 920, 90);
+		if (S()) Wait(18);
+		if (S()) { Check("bayDoorComingDown", DR().bayState == 1 && BayGap() > 8 && BayGap() < 100, BayInfo()); Next(); }
+		if (S()) Wait(50);
+		if (S()) { Check("bayDoorDownOnceHeIsOut", BayShut() && DR().bayState == 2, BayInfo()); Next(); }
+		if (S()) { Info(String.Format("after the turn's views from tic %d", tic)); Next(); }
+		V14(mo, true, "after the turn: the bay door down, its two neighbours", -192, 884, 90, -5);
+		V14(mo, true, "after the turn: the yard's north side from YELLOW's canopy", 0, 640, 110, -5);
+		if (S()) { mo.bInvisible = false; Info("views done"); Next(); }
+		if (S()) Done();
+	}
+
 	// === MODE=10: views of the gate and the posts (tools/smoke_MAP22_10.cfg: a screenshot every 70 tics from tic 300,
 	// at 370 + 70 j). View k is posed at tic 305 + 140 k, its causes set (and snapped) in the same tic, so that its two
 	// shots fall at 65 and 135 tics into it (the later kept). The clocked door is hung in 124 first (the turn; nothing
@@ -1849,8 +2044,8 @@ class DayReturnTest : EventHandler
 	void Views10(Actor mo)
 	{
 		if (S()) { NoAmbush(); Next(); }
-		if (S()) Put(mo, 200, OFF + 960, 0);
-		if (S()) Use(mo, 0);
+		if (S()) Put(mo, -192, OFF + 1064, 90);         // (from the fitters' trial frame)
+		if (S()) Use(mo, 90);
 		if (S()) Put(mo, 64, OFF - 120, 90);
 		if (S()) Go(mo, 64, OFF - 28);
 		if (S()) Use(mo, 90);
