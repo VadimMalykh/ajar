@@ -757,6 +757,14 @@ of its own**; the one thing open that is named here is MAP27's (the keepers' thi
     show that parts in some earlier maps too"): hangs on the item above; nothing to show while no part of Entryway is
     a room of the Institute. Listed also under "Across the maps: seen early, explained later".
 
+- **MODE 17 to be made steady** (found 2026-12-23 in the last round of `map21-test-frame`; small, a test's mend, no change
+  of play; not started): `hoAsleepAgain` fails now and then ("1 awake"), on main's code too. The mode puts the spine's
+  138 monsters AFTER back to sleep and 150 tics later wants none awake; but the shot before it has also woken some 40
+  of the wings' monsters, which the mode does not hold in its list and leaves awake, and lost souls born after the list was made
+  (a pain elemental's, by the look of it). They walk on into H after the player and hit a sleeper on the way (seen: a cacodemon's ball, a lost soul's charge), which
+  wakes with that attacker for its target. To do: `SpineAsleep` (`src/zscript/half25.zs`) stills every monster AFTER, not
+  the spine's alone, and takes the spat lost souls away; then the mode ten times with none failed. **C**.
+
 ### MAP26 "Any Door Will Do"
 
 The fifth version (built 2026-12-22: "MAP26 "Any Door Will Do": the fifth version (built 2026-12-22)", at the end:
@@ -73210,9 +73218,10 @@ frame; the first shows the stand beside the machine, the fourth has the open lea
 - MAP21: MODE 1 four times 107/0, 2 17/0, 4 23/0, 9 49/0, 40 and 44 10/0; the views 3, 5, 7, 8, 41, 42, 43, 45 ran through.
 - MAP25: MODE 1 twice 131/0, 2 and 3 23/0, 4 17/0, 6 22/0, 7 5/0, 8 28/0, 9 91/0, 10 91/0 (three runs), 13 13/0, 14 9/0,
   15 45/0, 16 12/0 (twice; the chase demon AFTER gets past the wreck), 18 19/0, 19 13/0, 20 41/0, 21 51/0, 23 10/0, 40 16/0;
-  the views 0, 5 to 5f, 11, 12, 22, 30, 30b ran through. **MODE 17 4/0 in eight runs and 4/1 in one** (`hoAsleepAgain`, one
-  monster of the spine awake after the test had put it to sleep); eight runs on main's package 4/0. Not explained: it may be
-  a shot in the air when they are put to sleep (`SpineAsleep` leaves missiles), not looked at. Not mended.
+  the views 0, 5 to 5f, 11, 12, 22, 30, 30b ran through. **MODE 17 4/0 in 23 runs and 4/1 in one** (`hoAsleepAgain`, one
+  monster of the spine awake after the test had put it to sleep); main's package 4/0 in 21 runs. The test's
+  own, not the stand's or the wreck's: with the sleep and the check repeated in one run it failed 6 times in 26 on
+  main's package of 12-23, which has neither (this task's package: none in 34). What wakes them, and the mend: "Owed", MAP25.
 - MAP28: MODE 3 140/0 (and 140/0 before), 4 24/0 and 5 14/0 (twice each), 7 100/0, 9 66/0, 10 127/0, 13 30/0, 14 16/0, 16 38/0,
   30 8/0; the views 6, 8, 11, 12, 17, 28, 29 ran through.
 - `portalcheck.py`: 172 clean in both maps; no portal shows more than on main. `mapcheck.py`: two new SLOTs in each of MAP25
