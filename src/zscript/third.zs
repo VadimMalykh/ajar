@@ -567,6 +567,7 @@ extend class AjarTimeHandler
 		for (int k = 1; k <= parts; k++) { h.Link(TimeDoorId(k), 0, TIME_TEX); h.Link(BoxDoorId(k), 0, TIME_TEX); }
 		LastLoaded();               // last.zs: a last hall?
 		CommonLoaded();             // common.zs: a common place?
+		GantryLoaded();             // gantry.zs: a hall's second wave?
 	}
 
 	clearscope static string ThirdClock(int t) { return String.Format("%d:%02d", t / 35 / 60, t / 35 % 60); }
@@ -607,6 +608,7 @@ extend class AjarTimeHandler
 		ThirdRecordSelf(mo);
 		ThirdSelves();
 		GhostDoors();               // goes.zs: the earlier selves do again what they did to doors
+		GantryTick(mo);             // gantry.zs: a hall's second wave
 		CommonTick(mo);             // common.zs: the common place's fights
 		LastTick(mo);               // last.zs: the last hall's fight
 		ThirdTouch(mo);
@@ -640,6 +642,7 @@ extend class AjarTimeHandler
 		takes.Clear(); logs.Clear(); ghosts.Clear(); parted.Clear();
 		takes.Push(new("AjarThirdTake")); logs.Push(new("AjarGoLog"));
 		slotCls.Clear();
+		GantryBegin(mo);            // gantry.zs
 		ThirdHallsBegin();
 		ThirdPosts();
 		ThirdMarks();
@@ -669,6 +672,7 @@ extend class AjarTimeHandler
 		parted.Clear();
 		tgo++;
 		ot = 0;
+		GantryBegin(mo);            // gantry.zs
 		ThirdHallsBegin();
 		ThirdPosts();
 		ThirdMarks();
@@ -1183,7 +1187,7 @@ extend class AjarTimeHandler
 			}
 			if (!any && !HasWinner(i)) continue;
 			bool lives = HallLives(i);              // (every tic: it follows the hall's monsters)
-			if (alive || lives) continue;
+			if (alive || lives || GantryOwed(i)) continue;     // (gantry.zs: its second wave is still to come)
 			wonTic[i] = ot;
 			Say(any ? "The hall is won: the shutters it held shut open." : "Nothing lives here any more: the way on opens.");
 		}
@@ -1192,6 +1196,7 @@ extend class AjarTimeHandler
 		{
 			AjarThirdWatch wt = watches[w];
 			int hi = HallIx(wt.args[1]), s = wt.args[2] - 1;
+			if (GantryOn() && w == gwW) continue;       // (gantry.zs: it brings the hall's second wave instead)
 			if (hi < 0 || halls[hi].args[1] != tgo || wonTic[hi] >= 0 || s < 0 || s >= takes.Size() - 1) continue;
 			if (watchTic[w] < 0 || ot < watchTic[w] || s >= ghosts.Size() || !ghosts[s]) continue;
 			EndUniverse(mo, s, String.Format("Your earlier self came onto the gantry at %s,\nand then everything in the hall below was dead. Here it is not.",
@@ -1249,7 +1254,7 @@ extend class AjarTimeHandler
 			AjarShutter s = FindShutter(winners[i].args[1]);
 			if (hi < 0 || !s) continue;
 			int part = halls[hi].args[1];
-			bool want = tgo < part || (tgo == part && wonTic[hi] >= 0) || (tgo > part && wonTic[hi] >= 0 && ot >= wonTic[hi]);
+			bool want = winners[i].args[2] || tgo < part || (tgo == part && wonTic[hi] >= 0) || (tgo > part && wonTic[hi] >= 0 && ot >= wonTic[hi]);
 			HoldShutter(s, want, now);
 		}
 		ThirdLocks(now);
@@ -1398,7 +1403,8 @@ extend class AjarTimeHandler
 			int hi = HallIx(watches[w].args[1]);
 			if (watchTic[w] >= 0 && hi >= 0 && halls[hi].args[1] == tgo)
 			{
-				tLine.Push(String.Format("%d comes onto the gantry  %s  (the hall below must be won)", s + 1, ThirdClock(watchTic[w])));
+				tLine.Push(String.Format(GantryOn() && w == gwW ? "%d comes onto the gantry  %s  (the hall's second wave comes with him)"
+					: "%d comes onto the gantry  %s  (the hall below must be won)", s + 1, ThirdClock(watchTic[w])));
 				tColor.Push(colours[min(s, 2)]);
 			}
 		}
@@ -1429,6 +1435,9 @@ extend class AjarTimeHandler
 		int way = CommonWindNext(waits);
 		bool toWay = way >= 0 && (to < 0 || way < to);
 		if (toWay) to = way;
+		int gw = GantryNext();      // gantry.zs: ... and before a hall's second wave
+		bool toGantry = gw >= 0 && (to < 0 || gw - WIND_LEAD < to);
+		if (toGantry) { to = gw - WIND_LEAD; toWay = false; }
 		if (to < 0 && waits)
 		{
 			Say(String.Format("Your way on opens at %s, once nothing of them lives:\nuntil then there is nothing to wind on to.", ThirdClock(waits)));
@@ -1441,6 +1450,7 @@ extend class AjarTimeHandler
 		mo.A_SetBlend("white", 0.5, 14);
 		mo.A_StartSound("switches/normbutn", CHAN_AUTO);
 		if (toWay) Say(String.Format("The clock goes on to %s: two seconds before\nyour way on from the yard opens.", ThirdClock(ot)));
+		else if (toGantry) Say(String.Format("The clock goes on to %s: two seconds before\nyour earlier self %d comes onto the gantry.", ThirdClock(ot), GantrySelf() + 1));
 		else Say(String.Format("The clock goes on to %s: two seconds before\nyour earlier self %d steps onto plate %d.", ThirdClock(ot), who + 1, who + 1));
 	}
 
@@ -1466,7 +1476,8 @@ extend class AjarTimeHandler
 			near = winds[i] && mo.Distance3D(winds[i]) <= 512 && mo.CheckSight(winds[i], SF_IGNOREVISIBILITY);
 		if (!near) return;
 		int who;
-		int next = ThirdWindNext(who);
+		int next = ThirdWindNext(who), gw = GantryNext();
+		if (gw >= 0 && (next < 0 || gw < next)) next = gw;
 		if (next < 0 || next - ot <= 35 * 10) return;
 		windSaid = ot;
 		windSays++;

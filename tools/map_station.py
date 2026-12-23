@@ -661,6 +661,13 @@ def put(kind, pts, floor, angle=0, skill=None, **kw):
         m.thing(px, py, kind, angle=angle, **kw)
 
 
+def put3(kind, pts, floor, angle=0):
+    """put(), of part 3's where goes 1 and 2 see it: each a fallen thing (ajarthird.fallen), dead in the goes before
+    part 3's, as that go will leave it."""
+    for x, y in pts:
+        ajarthird.fallen(m, *spot(x, y, ajartime.RADIUS[kind], floor), 3, kind, angle=angle)
+
+
 def items_on(floor, kind, *pts):
     """Items at the free floor nearest each of `pts`."""
     for x, y in pts:
@@ -709,6 +716,12 @@ def mon(kind, pts, angle=0, skill=None):
             m.thing(x, y, kind, angle=angle, skill=skill)
         else:
             m.thing(x, y, kind, angle=angle)
+
+
+def mon3(kind, pts, angle=0):
+    """mon(), of part 3's where goes 1 and 2 see it (put3)."""
+    for x, y in pts:
+        ajarthird.fallen(m, x, y, 3, kind, angle=angle)
 
 
 def items(kind, *pts):
@@ -1009,18 +1022,27 @@ for x1, y1, x2, y2 in CASINGS + BAYS:                         # the islands: no 
             m.line(a, b, blockmonsters=True)
 ajarthird.hall(m, 5100, 2100, H_R, 2, RT, GANTRY)
 ajarthird.watch(m, 5120, 3328, GANTRY, H_R, 1)
-ajarthird.win(m, 7000, 3330, H_R, GSHUT)
+ajarthird.win(m, 7000, 3330, H_R, GSHUT, always=True)     # (open in every go: the gantry is part 1's ground)
 ajarthird.win(m, 7000, 2880, H_R, STEEL)
+# the plate that winds the clock on to two seconds before self 1 comes onto the gantry: on the first casing's west end,
+# before whoever has dropped in from the mezzanine
+WINDR = (CASINGS[0][0] - 2, 2656)
+ajarthird.wind(m, *WINDR, 180)
 # the posts: (kind, x, y, angle, the place it stands, skill)
 MID = lambda b: ((b[0] + b[2]) // 2, (b[1] + b[3]) // 2)
-POSTS = [(67, 5408, 2656, 90, CASINGS[0], 1), (67, 5728, 2656, 90, CASINGS[0], 2),
-         (67, 6368, 2656, 90, CASINGS[1], 1), (67, 6688, 2656, 90, CASINGS[1], 3),
-         (68, *MID(CONDENSERS[0]), 270, CONDENSERS[0], 1), (68, *MID(CONDENSERS[1]), 270, CONDENSERS[1], 2),
+POSTS = [(68, *MID(CONDENSERS[0]), 270, CONDENSERS[0], 1), (68, *MID(CONDENSERS[1]), 270, CONDENSERS[1], 2),
          (7, *MID(SPIDER_PIT), 90, SPIDER_PIT, 3),
-         (66, *MID(BAYS[0]), 90, BAYS[0], 1), (65, *MID(BAYS[1]), 90, BAYS[1], 1), (66, *MID(BAYS[2]), 90, BAYS[2], 2),
-         (65, *MID(BAYS[3]), 180, BAYS[3], 1), (66, *MID(BAYS[4]), 180, BAYS[4], 2), (65, *MID(BAYS[5]), 180, BAYS[5], 3),
+         (66, *MID(BAYS[0]), 90, BAYS[0], 1), (66, *MID(BAYS[2]), 90, BAYS[2], 2),
+         (66, *MID(BAYS[4]), 180, BAYS[4], 2),
          (71, 5300, 2300, 90, None, 1), (71, 6150, 3100, 270, None, 2), (71, 6560, 2300, 90, None, 3),
          (71, 5900, 2200, 90, None, 4)]
+# THE SECOND WAVE (gantry.zs; PLAN.md, "MAP33: the gantry fight and part 3 seen ahead: the rough version"): it comes
+# when self 1 steps onto the gantry, in go 1 for the player, in go 2 at that tic again: the four mancubi on the casings
+# and three in the bays' chaingunners' place (barons, on the floor north of the casings, open to the gantry's shots and
+# theirs to it) are no posts any more; three cacodemons over the south side. (kind, x, y, angle, z over the floor, skill)
+SECOND = [(67, 5408, 2656, 90, 0, 1), (67, 5728, 2656, 90, 0, 2), (67, 6368, 2656, 90, 0, 1), (67, 6688, 2656, 90, 0, 3),
+          (3003, 5720, 2860, 90, 0, 1), (3003, 6048, 2880, 90, 0, 1), (3003, 6376, 2860, 90, 0, 3),
+          (3005, 5560, 2420, 90, 224, 1), (3005, 6048, 2420, 90, 224, 2), (3005, 6560, 2420, 90, 224, 3)]
 # The wrecks and the scorched walls (PLAN.md, "MAP33: the wrecks and the scorched walls (built 2026-12-10)";
 # src/zscript/third.zs, Bursts and ThirdMarks): a post whose monster bursts when it dies (a mancubus, an
 # arachnotron, the mastermind) leaves with its body a scorch on its floor (third.zs sizes it to the floor), soot up
@@ -1044,8 +1066,7 @@ FAN_BAYS = [b for b in BAYS if b[1] == R_BOX[1]]
 # floor drops DRIP_DROP or more (a casing's top: its face toward the gantry); hung from that edge by third.zs.
 DRIP_DROP, NORTH = 48, 1
 # a floodlight's place, from its post: beside it, outside the monster's body, away from its line to the hall's middle
-LAMP_AT = {(5408, 2656): (-40, 36), (5728, 2656): (-40, 36), (6368, 2656): (40, 36), (6688, 2656): (40, 36),
-           MID(CONDENSERS[0]): (-48, 48), MID(CONDENSERS[1]): (48, 48), MID(SPIDER_PIT): (-110, 110)}
+LAMP_AT = {MID(CONDENSERS[0]): (-48, 48), MID(CONDENSERS[1]): (48, 48), MID(SPIDER_PIT): (-110, 110)}
 LAMP_R, LAMP_CLEAR = 12, 16                  # the tripod's spread; clear of every wall and step by so much
 WRECK_R, WRECK_CLEAR = 28, 8                 # the toppled floodlight (AJ3QB, 56 long, turning to the eye) and its clearance
 
@@ -1078,8 +1099,7 @@ for kind, x, y, ang, place, sk in POSTS:
         MARKS[(x, y)] = (1 << SOUTH, fan_shift(x), drip_at(x, y))
     elif kind in BURSTS:
         MARKS[(x, y)] = (0, 0, drip_at(x, y))
-assert MARKS == {(5408, 2656): (8, -96, 4 * 96 + 1), (5728, 2656): (8, 0, 4 * 96 + 1), (6368, 2656): (8, 0, 4 * 96 + 1),
-                 (6688, 2656): (8, 96, 4 * 96 + 1), MID(SPIDER_PIT): (8, -96, 0),
+assert MARKS == {MID(SPIDER_PIT): (8, -96, 0),
                  MID(CONDENSERS[0]): (0, 0, 0), MID(CONDENSERS[1]): (0, 0, 0)}, MARKS
 for kind, x, y, ang, place, sk in POSTS:
     mk = MARKS.get((x, y), (0, 0, 0))
@@ -1158,7 +1178,7 @@ for kind, x, y, ang, place, sk in POSTS:
         assert (x2, y2) == (x, y) or math.hypot(lx - x2, ly - y2) >= ajartime.RADIUS[k2] + LAMP_R, ("a floodlight on a post", x, y)
     assert all(math.hypot(lx - a, ly - b) >= 4 * WRECK_R for a, b, *_ in LAMPS), ("two floodlights together", x, y)
     LAMPS.append((lx, ly, x, y, sk))
-assert len(LAMPS) == sum(1 for p in POSTS if p[0] in BURSTS) == 7
+assert len(LAMPS) == sum(1 for p in POSTS if p[0] in BURSTS) == 3
 
 # The sight from the gantry: R in pieces of (x1, y1, x2, y2, floor, ceil), the gantry over it
 def tiles(box, feats, floor, ceil):
@@ -1185,6 +1205,17 @@ for kind, x, y, ang, place, sk in POSTS:
     seen = [e for e in eyes if ajartime.seen(R_SPACES, e, body)]
     assert seen, ("a post not in sight from the gantry", kind, x, y)
     SEEN_FROM[(x, y)] = seen[len(seen) // 2]
+# the second wave: each where it stands (the mancubi on a casing's top, the barons on the floor, the cacodemons in the
+# air), its middle in sight of the gantry from most of its length
+for kind, x, y, ang, z, sk in SECOND:
+    r = ajartime.RADIUS[kind]
+    assert stands(x, y, r + 8, RF + CASING_H if kind == 67 else RF), ("no room for the second wave", kind, x, y)
+    f = floor_at(x, y) + z
+    assert f + ajartime.HEIGHT[kind] < 384
+    eyes = [(gx, 3328, G + 41) for gx in range(5088, 7024, 32)]
+    n = sum(1 for e in eyes if ajartime.seen(R_SPACES, e, (x, y, f + 28)))
+    assert n >= .6 * len(eyes), ("the gantry does not see it", kind, x, y, n)
+    ajarthird.second(m, x, y, H_R, kind, angle=ang, z=z, skill=sk)
 
 # =====================================================================================
 # PART 2, green: the machine side
@@ -1380,6 +1411,7 @@ SHED_SECS = [m.sector(rect(*SHED), floor=FLOOR2, ceil=FLOOR2 + 96, light=144, co
                       ftex="AJTRIMF", id=YPLACE)]
 items(2046, (4000, 2450), (4000, 2560))                 # what the clerk's nook had: 2 boxes of rockets, a blue armour
 items(2019, (4050, 2505))
+ajarthird.emptied(m, 4060, 2540, 2)                      # (go 1 sees it open and emptied: its second self has been in it)
 FLOOR_OUT = [(YX1, YY1), (YX2, YY1), (YX2, E_STAIRS[1]), (E_STAIRS[0], E_STAIRS[1]), (E_STAIRS[0], E_STAIRS[3]),
              (YX2, E_STAIRS[3]), (YX2, YY2), (YX1, YY2), (YX1, W_STAIRS[3]), (W_STAIRS[2], W_STAIRS[3]),
              (W_STAIRS[2], W_STAIRS[1]), (YX1, W_STAIRS[1]), (YX1, SHED_NOTCH[3]), (SHED_NOTCH[2], SHED_NOTCH[3]),
@@ -1615,9 +1647,9 @@ area(RELAY, D.place("relay", M, [(c, dict(floor=96, side="AJBOLT", ftex="AJTRIMF
      ceil=192, light=168, color=R_ROOM)
 ajarmap.recess(m, (2944, 1856), (2944, 1920), (-1, 0), G, far_id(PINK), F_PINK, far_colour=PINK)
 ajartime.glass(m, (3008, 2176), (3520, 2176), (0, -1), G)          # onto the workshop (from its side)
-mon(3001, [(3300, 1950), (3500, 2080)], angle=180)
-mon(9, [(3100, 2080), (3500, 1900)], angle=180)
-mon(65, [(3200, 2000), (3400, 1960)], angle=270)
+mon3(3001, [(3300, 1950), (3500, 2080)], angle=180)
+mon3(9, [(3100, 2080), (3500, 1900)], angle=180)
+mon3(65, [(3200, 2000), (3400, 1960)], angle=270)
 items(2049, (3540, 1880))
 items(2012, (3000, 2100))
 items(2046, (3380, 2110))
@@ -1664,14 +1696,14 @@ CHANNEL = (4416, 960, 4544, 1088)
 m.sector(rect(*CHANNEL), floor=-8, ceil=SKY, ctex="F_SKY1", light=200, wall="AJBRICK", ftex="AJTRIMF", color=R_WAY)
 # the fight: a mancubus on each island, revenants on the south ledge, cacodemons and a pain elemental
 # over the water, spectres in it, imps on the banks' foot, two hell knights at the outfall
-put(67, [((min(p[0] for p in i) + max(p[0] for p in i)) // 2, (min(p[1] for p in i) + max(p[1] for p in i)) // 2)
-         for i in ISLANDS], ISLE, angle=90)
-put(66, [(3420, 420), (3700, 420), (3980, 420), (4200, 440)], LEDGE3, angle=90)
-put(3005, [(3560, 1300), (3760, 760), (4150, 1000), (3700, 1420), (4150, 1250)], PW, angle=90)
-put(71, [(3820, 980)], PW, angle=90)
-put(58, [(3480, 1000), (3800, 1100), (4100, 760), (3660, 700), (4180, 1150)], PW, angle=90)
-put(3001, [(3220, 1380), (3200, 1000), (3330, 640), (3640, 530), (4200, 560), (4200, 1420)], PG, angle=0)
-put(69, [(4450, 992), (4450, 1056)], -8, angle=180)
+put3(67, [((min(p[0] for p in i) + max(p[0] for p in i)) // 2, (min(p[1] for p in i) + max(p[1] for p in i)) // 2)
+          for i in ISLANDS], ISLE, angle=90)
+put3(66, [(3420, 420), (3700, 420), (3980, 420), (4200, 440)], LEDGE3, angle=90)
+put3(3005, [(3560, 1300), (3760, 760), (4150, 1000), (3700, 1420), (4150, 1250)], PW, angle=90)
+put3(71, [(3820, 980)], PW, angle=90)
+put3(58, [(3480, 1000), (3800, 1100), (4100, 760), (3660, 700), (4180, 1150)], PW, angle=90)
+put3(3001, [(3220, 1380), (3200, 1000), (3330, 640), (3640, 530), (4200, 560), (4200, 1420)], PG, angle=0)
+put3(69, [(4450, 992), (4450, 1056)], -8, angle=180)
 m.thing(*spot(3220, 1150, 16, PG, solid=False), 2004, angle=0)          # a plasma rifle on the dry path
 items_on(PG, 17, (3250, 820))
 items_on(PG, 2047, (3420, 560), (3900, 520), (3160, 1260), (4300, 640))
@@ -1750,8 +1782,8 @@ items_on(TF, 17, tower_at(452, 250), tower_at(452, 70))
 # --- behind the tower's exit: a passage north (on to the yard's corner piece, above), steps down into the
 # duct's west end behind part 3's way on from the yard (WAY3, a shutter its group's death opens) -------------
 m.sector(rect(4736, 1616, 4864, 1984), floor=TF, ceil=TF + 128, light=150, color=R_WAY)
-put(65, [(4770, 1700), (4830, 1860)], TF, angle=270)
-put(3001, [(4830, 1760), (4770, 1940)], TF, angle=270)
+put3(65, [(4770, 1700), (4830, 1860)], TF, angle=270)
+put3(3001, [(4830, 1760), (4770, 1940)], TF, angle=270)
 items_on(TF, 2049, (4800, 1660))
 items_on(TF, 2046, (4770, 1820))
 items_on(TF, 2012, (4800, 1950))
@@ -1766,9 +1798,9 @@ area(DUCT, D.place("duct", M, [((5056 + 256 * i, 1856, 5056 + 256 * i + 32, 1888
 DUCT_WINDOWS = [(5120, 5344), (5504, 5984), (6144, 6592), (6752, 7008)]
 for x1, x2 in DUCT_WINDOWS:
     ajartime.glass(m, (x1, 2048), (x2, 2048), (0, -1), RF, top=112)
-mon(58, [(5600, 1950), (6300, 1950), (6900, 1950)], angle=180)
-mon(3001, [(5900, 1950)], angle=180)
-mon(69, [(6080, 1950), (6640, 1950)], angle=180)                  # (part 3, longer: two hell knights)
+mon3(58, [(5600, 1950), (6300, 1950), (6900, 1950)], angle=180)
+mon3(3001, [(5900, 1950)], angle=180)
+mon3(69, [(6080, 1950), (6640, 1950)], angle=180)                  # (part 3, longer: two hell knights)
 items(2046, (5300, 1950))
 items(2011, (5200, 1950), (6600, 1950))
 m.sector(rect(7040, 1856, 7616, 1984), floor=RF, ceil=RF + 128, light=150, color=R_WAY)

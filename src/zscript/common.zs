@@ -391,7 +391,7 @@ extend class AjarTimeHandler
 		Actor a;
 		while (a = Actor(it.Next()))
 		{
-			if (!a.bIsMonster || a.health <= 0 || !a.bShootable || a.player || a is "AjarGhost" || !InCommon(a.pos.xy)) continue;
+			if (!a.bIsMonster || a.health <= 0 || !a.bShootable || a.player || a is "AjarGhost" || !AimsAt(from.pos.xy, a.pos.xy)) continue;
 			Vector2 d = a.pos.xy - at.xy;
 			if (abs(Actor.DeltaAngle(ang, VectorAngle(d.x, d.y))) > AIM_AGAIN) continue;
 			double l = (a.pos + (0, 0, a.height / 2) - at).Length();
@@ -423,6 +423,7 @@ extend class AjarTimeHandler
 		int i = ghosts.Find(g);
 		cmFiring = null;
 		if (i >= ghosts.Size() || i >= cmShots.Size()) return;
+		if (GantryThere(i)) { gwShots++; if (cmFireHit) gwHits++; return; }
 		cmShots[i]++;
 		if (cmFireHit) cmShotsHit[i]++;
 	}
@@ -434,6 +435,7 @@ extend class AjarTimeHandler
 		if (a) m.vel = (a.pos + (0, 0, a.height / 2) - m.pos).Unit() * m.vel.Length();
 		int i = ghosts.Find(g);
 		if (i >= ghosts.Size() || i >= cmShots.Size()) return;
+		if (GantryThere(i)) { gwShots++; cmMissile.Push(m); cmMissileOf.Push(100 + i); return; }     // (100 +: gantry.zs's)
 		cmShots[i]++;
 		cmMissile.Push(m); cmMissileOf.Push(i);
 	}
@@ -450,10 +452,11 @@ extend class AjarTimeHandler
 			if (e.Thing.health <= 0) cmDied[i] = 1;
 		}
 		if (!e.Thing.bIsMonster || e.Thing.player || e.Thing is "AjarGhost") return;
+		GantryDamaged(e);           // gantry.zs
 		if (cmFiring && e.DamageSource == cmFiring) cmFireHit = true;
 		if (!e.Inflictor) return;
 		int s = cmMissile.Find(e.Inflictor);
-		if (s < cmMissile.Size() && cmMissileOf[s] >= 0) { cmShotsHit[cmMissileOf[s]]++; cmMissileOf[s] = -1; }
+		if (s < cmMissile.Size() && cmMissileOf[s] >= 0) { if (cmMissileOf[s] >= 100) gwHits++; else cmShotsHit[cmMissileOf[s]]++; cmMissileOf[s] = -1; }
 	}
 
 	// --- the timetable -------------------------------------------------------------

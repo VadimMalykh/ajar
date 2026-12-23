@@ -22,6 +22,8 @@ VENT_T = 20172      # AjarThirdVent: a point of a last hall's floor that a steam
 COMMON_T = 20173    # AjarThirdCommon: a COMMON PLACE the parts go through on their own levels (one to a map)
 COMER_T = 20174     # AjarThirdComer: a monster of a part's group there, come when that part's go stands on its level
 WAY_T = 20175       # AjarThirdWay: a part's way on from its level, a shutter its group's death opens
+SECOND_T = 20176    # AjarThirdSecond: a monster of a window hall's second wave, come with the earlier self on the gantry
+EMPTIED_T = 20177   # AjarThirdEmptied: what lies in this thing's sector is not seen before a go
 FIGHT = 9           # the fight number of the AjarZone over the whole map (the paradox's room)
 
 
@@ -100,11 +102,30 @@ def watch(m, x, y, tag, h, go=1):
     m.thing(x, y, WATCH_T, args=(tag, h, go))
 
 
-def win(m, x, y, h, shutter_tag):
+def win(m, x, y, h, shutter_tag, *, always=False):
     """The AjarShutter of `shutter_tag` is opened by hall h's win: open in
     the goes before its fight's, shut in that go until the win, and in later
-    goes as it was then."""
-    m.thing(x, y, WIN_T, args=(h, shutter_tag))
+    goes as it was then. `always`: it stands open in every go (MAP33's
+    gantry: part 1's ground, the win no matter)."""
+    m.thing(x, y, WIN_T, args=(h, shutter_tag, 1) if always else (h, shutter_tag))
+
+
+def second(m, x, y, h, kind, angle=0, z=0, skill=None):
+    """A monster of Doom editor number `kind` in window hall h's SECOND WAVE
+    (gantry.zs): it comes here, `z` over the floor (a flyer), when the self that
+    hall's watch() names stands in the watched place: in that self's own go the
+    player, in the hall's go the earlier self by its record. The hall's win
+    waits for it, and the watch is no paradox then. `skill` as post()'s."""
+    kw = {"height": float(z)} if z else {}
+    if skill:
+        kw["skill"] = skill
+    m.thing(x, y, SECOND_T, angle=angle, args=(kind, h), **kw)
+
+
+def emptied(m, x, y, go):
+    """What lies to be picked up in the sector at x, y is not seen before go
+    `go` (gantry.zs): the later self will have taken it."""
+    m.thing(x, y, EMPTIED_T, args=(go,))
 
 
 def lock(m, x, y, h, outer, inner, lobby):

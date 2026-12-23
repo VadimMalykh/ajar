@@ -30,8 +30,10 @@
 //     yard, the terrace, the gantry); at go 2's start each one's monster alive
 //     in its place and no body (the workshop not won then, its way on shut); at
 //     go 3's start nothing spawned again.
-//  2  go 2 too slow (it stays in box 2): the gantry paradox when the first
-//     self comes onto it; then USE (smoke_MAP33_2.cfg): go 2's start loaded.
+//  2  go 2 too slow (it stays in box 2): the first self comes onto the gantry
+//     over R not won, which is no paradox any more (gantry.zs: the second wave
+//     comes); the end when it has left its plate for the last time; then USE
+//     (smoke_MAP33_2.cfg): go 2's start loaded.
 //  3  as 1, with views: places where a player would stand, each held 70 tics
 //     and named in the log; smoke_MAP33_3.cfg shoots in the middle of each
 //     (its waits are the views' tics t + 35, from a run's log: a change to the
@@ -50,7 +52,7 @@
 //     smoke_MAP33_6.cfg presses USE at t M33_USE_T: the clock at 6:58, the
 //     record pale over the stretch, halls 1 and 4 with their empty tics; way 1
 //     open at 7:00, the gantry, plate 1 (as mode 2: the door + 50). Go 2 in
-//     box 2: R won by script, the clock wound on in steps (ThirdWindTo, as
+//     box 2: R's first fight won by script (not R: its second wave is to come), the clock wound on in steps (ThirdWindTo, as
 //     THIRD MODE=8): way 1 shut before 7:00 and open from it, the first self
 //     pale and not in the yard's fight over its stretch, there after it, onto
 //     the gantry at or after 7:00, no paradox.
@@ -62,6 +64,9 @@
 //     go 2's views come when the fight lets them, so their tics move between runs by up to about 60:
 //     smoke_MAP33_7.cfg shoots every 60 tics over go 2's and go 3's views (a view is held 70), at t + 35 for the
 //     gantry's in go 1; the shot inside a view's hold is the view's (the log's "view N ... t T": shot T + 3 to T + 67).
+//  8  the second wave of R (gantry.zs) and part 3 seen ahead, by teleports: go 1 from the terrace onto the gantry, run
+//     over it once and then fought from it (no god mode there: the health lost is measured); go 2: R's posts killed by
+//     script, the plate on the casing, the wave with the first self and what it fires again, STEEL; go 3: the record.
 // In every mode but 5 the marks of R's bursting posts are checked every tic against the bodies (MarkTick33).
 // Modes 1 to 5 and 7 give way 1 M33_TEST_GATE seconds by script at the start (the
 // map's 420 would hold go 1 seven minutes): go 1 waits for M33_GANTRY anyway.
@@ -92,6 +97,8 @@ extend class AjarTimeHandler
 	const M33_GSHUT = 3352;
 	const M33_STEEL = 3353;
 	const M33_GANTRY_TAG = 3346;
+	const M33_SOOTS = 1;
+	const M33_BURST = 3;        // R's bursting posts (two arachnotrons, the mastermind) and their soots (skill 3)
 	const M33_TSHUT = 3357;     // the cooling tower's exit (window hall 5's win opens it)
 	const M33_TF = -64;         // the tower's floor
 	const M33_RF = -128;        // the turbine hall's floor, the yard's
@@ -399,6 +406,13 @@ extend class AjarTimeHandler
 	{
 		int n = 0;
 		for (int i = 0; i < postIs.Size(); i++) if (postIs[i] is "AjarFigure") n++;
+		return n;
+	}
+
+	int GantryLiving33()
+	{
+		int n = 0;
+		for (int i = 0; i < gwMon.Size(); i++) if (gwMon[i] && gwMon[i].health > 0) n++;
 		return n;
 	}
 
@@ -841,6 +855,8 @@ extend class AjarTimeHandler
 				go, k, m3YIn[i], cmCome[k], cmLeave[k], want, m3YHall[i], alarmAt, hall, m3YOut[i]);
 			Check(String.Format("selfFiresApart%d_%d", go, k), !m3YOut[i] && !m3YOverlap && m3YIn[i] == want && want > 0
 				&& (alarmAt < 0 || cmLeave[k] <= alarmAt));
+			if (go == 2 && m3GTo) Check("gantryShotsFiredAgain", m3GFired == GantryShots33() && m3GFired > 20 && gwHits > 0);
+			if (go == 2) Console.Printf("AJARTEST info go 2: the first self fired %d of its %d gantry shots again, %d hit, %d damage", m3GFired, GantryShots33(), gwHits, gwDealt);
 		}
 	}
 
@@ -964,6 +980,7 @@ extend class AjarTimeHandler
 			if (yard && alarm) m3YOverlap = true;
 			if (d <= 0) continue;
 			if (yard) m3YIn[i] += d;
+			else if (GantryThere(i)) m3GFired += d;
 			else if (alarm) m3YHall[i] += d;
 			else m3YOut[i] += d;
 		}
@@ -1032,6 +1049,7 @@ extend class AjarTimeHandler
 		if (mode == 2) { Map33Paradox(mo, t); return; }
 		if (mode == 4) { Map33StandSave(mo, t); return; }
 		if (mode == 6) { Map33Gate(mo, t); return; }
+		if (mode == 8) { Map33Second(mo, t); return; }
 		m3Shots = mode == 3;
 		if (paradox) { if (!m3Pdx) { m3Pdx = t; Check("noParadox", false); Console.Printf("AJARTEST info paradox: %s", paradoxWhy); } return; }
 		// measures (not while a view is held)
@@ -1098,7 +1116,7 @@ extend class AjarTimeHandler
 			Check("goOneBegun", tgo == 1 && parts == 3 && plates.Size() == 2 && halls.Size() == 5 && exitDoor && !Selves3() && locks.Size() == 3 && lastMark);
 			Console.Printf("AJARTEST info posts %d, bodies %d (of %d that leave one), monsters in the level %d, guards %d", posts.Size(), Bodies33(), WantBodies33(), level.total_monsters, guards.Size());
 			// the future seen: a body at each post that leaves one, nothing alive in R, its shutters open
-			Check("bodiesInR", posts.Size() >= 14 && Bodies33() == WantBodies33() && !HallLives(r) && Open3(M33_GSHUT) && Open3(M33_STEEL));
+			Check("bodiesInR", posts.Size() >= 9 && GantryOn() && seconds.Size() == 10 && gwCame < 0 && !gwMon.Size() && Bodies33() == WantBodies33() && !HallLives(r) && Open3(M33_GSHUT) && Open3(M33_STEEL));
 			MarksGoOne33();             // (and with each body of a post that bursts, its marks)
 			Check("gateShutAtTheStart", Shut3(M33_GATE) && HallLives(yard));
 			Check("towerOpenBeforeItsGo", Open3(M33_TSHUT) && halls.Size() == 5);
@@ -1265,15 +1283,16 @@ extend class AjarTimeHandler
 			if (o == m3Mark + 1) Look(mo, mo.pos.xy, 270, 24);
 			if (o == m3Mark + 6)
 			{
-				Check("gantryOverBodies", SecTagged(mo.pos.xy, M33_GANTRY_TAG) && mo.pos.z == 0 && !HallLives(r) && Bodies33() == WantBodies33()
-					&& Open3(M33_GSHUT));
+				Check("gantryOverBodies", SecTagged(mo.pos.xy, M33_GANTRY_TAG) && mo.pos.z == 0 && Bodies33() == WantBodies33()
+					&& Open3(M33_GSHUT) && gwCame >= 0 && gwMon.Size() == seconds.Size() && HallLives(r));      // (over the first fight's bodies, the second wave alive)
 				View33(mo, "R from the gantry (go 1): the bodies at the posts", 5600, 3330, 300, 22);
 				int bad = 0, s, t, e, w, l;
 				for (int i = 0; i < posts.Size(); i++) if (postBursts[i] && MarksAt33(i) != 1) bad++;
 				[s, t, e, w, l] = MarkCounts33();
-				Check("marksFromTheGantry", !bad && Burst33() == 7 && s == 7 && t == 5 && e == 4 && w == 7 && !l);
+				Check("marksFromTheGantry", !bad && Burst33() == M33_BURST && s == M33_BURST && t == M33_SOOTS && e == 0 && w == M33_BURST && !l);
 				ViewW33(mo, "R from the gantry over casing 1 and condenser 1 (go 1): the soot up the wall, the burns down the casing, the floodlights fallen", 5560, 3330, 270, 6);
 			}
+			if (o >= m3Mark + 8 && GantryFight33(mo)) return;
 			if (o >= m3Mark + 8)
 			{
 				if (m3Wrecks && m3Hold <= 0 && Once33(22))
@@ -1378,7 +1397,7 @@ extend class AjarTimeHandler
 		}
 		if (o == 1)
 		{
-			Check("rAliveAndIdle", PostsLiving() == posts.Size() && PostsIdle33() && !Bodies33() && Shut3(M33_GSHUT) && Shut3(M33_STEEL) && !tdOpen);
+			Check("rAliveAndIdle", PostsLiving() == posts.Size() && PostsIdle33() && !Bodies33() && Open3(M33_GSHUT) && Shut3(M33_STEEL) && !tdOpen && gwCame < 0 && !gwMon.Size());
 			Check("noMarksAtGoTwosStart", MarksNone33());
 			Check("firstSelf", Selves3() == 1 && SelfAsRecord(0));
 			Check("yardHidden", HallThings(yard, true) == 0 && HallThings(yard, false) > 0 && HallPuppets(yard) > 0);
@@ -1408,7 +1427,7 @@ extend class AjarTimeHandler
 		{
 			Check("rWonOpensTheSteelDoorAndTheGantry", Open3(M33_STEEL) && Open3(M33_GSHUT) && !HallLives(r));
 			Console.Printf("AJARTEST info R won at %d of go 2; the first self comes onto the gantry at %d", wonTic[r], watchTic.Size() ? watchTic[0] : -1);
-			Check("rWonBeforeTheFirstSelfComes", watchTic.Size() == 1 && watchTic[0] > wonTic[r]);
+			Check("rWonOnlyAfterTheSecondWave", watchTic.Size() == 1 && gwCame == watchTic[0] && wonTic[r] > gwCame && !GantryLiving33());
 			// every bursting post's marks came with its monster's death, and all are there now
 			MarkReport33("R won");
 			Console.Printf("AJARTEST info marks: %d deaths of bursting posts in go 2, %d with all their marks the tic after", m3MkDeaths, m3MkAtDeath);
@@ -1512,6 +1531,8 @@ extend class AjarTimeHandler
 		}
 		if (m3Step == 9)
 		{
+			// (the second wave: fought when it has come; until then the hall is empty and not won)
+			if (wonTic[r] < 0 && gwCame >= 0) { Fight33(mo, r, true); m3RTo = o; }
 			if (wonTic[r] < 0 || o < wonTic[r] + 20) return;
 			if (m3Wrecks && Once33(26)) { ViewW33(mo, "R won (go 2), from the floor at its west end: no floodlight standing", 5150, 2820, 0, -2); return; }
 			if (m3Wrecks && Once33(27)) { ViewW33(mo, "R won (go 2), seen from the gantry (a camera): every post's marks", 6048, 3330, 270, 6); return; }
@@ -1607,7 +1628,7 @@ extend class AjarTimeHandler
 		if (o == 2)
 		{
 			Check("twoSelves", Selves3() == 2 && SelfAsRecord(0) && SelfAsRecord(1));
-			Check("rPlayedFromItsStart", HallPuppets(r) >= posts.Size() && HallThings(r, true) == 0 && Shut3(M33_STEEL) && Shut3(M33_GSHUT));
+			Check("rPlayedFromItsStart", HallPuppets(r) >= posts.Size() && HallThings(r, true) == 0 && Shut3(M33_STEEL) && Open3(M33_GSHUT));
 			Check("workshopPlayed", HallPuppets(work) > 0 && HallThings(work, true) == 0);
 			Check("pinkAsAtTheStart", !Door32(6).frame);
 			for (int i = 0; i < tLine.Size(); i++) Console.Printf("AJARTEST info timetable: %s", tLine[i]);
@@ -1623,9 +1644,9 @@ extend class AjarTimeHandler
 			// no mark before the record's first death of a bursting post
 			bool none = true;
 			for (int i = 0; i < posts.Size(); i++) if (postBursts[i] && (i >= m3MkDied.Size() || m3MkDied[i] < 0 || o < m3MkDied[i]) && MarksAt33(i) != 0) none = false;
-			Check("noMarksAtGoThreesStart", none && Burst33() == 7);
+			Check("noMarksAtGoThreesStart", none && Burst33() == M33_BURST);
 		}
-		if (wonTic[r] > 0 && o == wonTic[r] - 1) Check("shuttersShutBeforeRWasWon", Shut3(M33_STEEL) && Shut3(M33_GSHUT));
+		if (wonTic[r] > 0 && o == wonTic[r] - 1) Check("steelShutBeforeRWasWon", Shut3(M33_STEEL) && Open3(M33_GSHUT));
 		if (wonTic[r] >= 0 && o == wonTic[r] + 13) Check("shuttersOpenAsRWasWon", Open3(M33_STEEL) && Open3(M33_GSHUT));
 		if (wonTic[yard] >= 0 && o == wonTic[yard] + 40) Check("gateOpenAsTheYardWasWon3", Open3(M33_GATE));
 		// the tower's exit: shut while anything lives in the tower
@@ -2201,7 +2222,7 @@ extend class AjarTimeHandler
 		int s, t, e, w, l;
 		[s, t, e, w, l] = MarkCounts33();
 		for (int i = 0; i < posts.Size(); i++) if (postBursts[i] && MarksAt33(i) != 0) return false;
-		return Burst33() == 7 && !s && !t && !e && !w && l == 7;
+		return Burst33() == M33_BURST && !s && !t && !e && !w && l == M33_BURST;
 	}
 
 	// every bursting post's marks there, no floodlight standing
@@ -2210,7 +2231,7 @@ extend class AjarTimeHandler
 		int s, t, e, w, l;
 		[s, t, e, w, l] = MarkCounts33();
 		for (int i = 0; i < posts.Size(); i++) if (postBursts[i] && MarksAt33(i) != 1) return false;
-		return Burst33() == 7 && s == 7 && t == 5 && e == 4 && w == 7 && !l;
+		return Burst33() == M33_BURST && s == M33_BURST && t == M33_SOOTS && e == 0 && w == M33_BURST && !l;
 	}
 
 	// the tics of go 2 at which the test saw each bursting post's monster dead are the engine's (third.zs's postDied)
@@ -2239,7 +2260,7 @@ extend class AjarTimeHandler
 		Console.Printf("AJARTEST info marks: %d posts of %d burst (%d scorches, %d soots, %d burns down an edge, %d floodlights); scorch radii%s; soots%s",
 			Burst33(), posts.Size(), s, soots.Size(), drips.Size(), lamps.Size(), ScorchRadii33(), Soots33());
 		MarkReport33("at the start");
-		Check("marksAtTheStart", Burst33() == 7 && !bad && s == 7 && soots.Size() == 5 && t == 5 && drips.Size() == 4 && e == 4 && lamps.Size() == 7 && w == 7 && !l
+		Check("marksAtTheStart", Burst33() == M33_BURST && !bad && s == M33_BURST && soots.Size() == M33_SOOTS && t == M33_SOOTS && drips.Size() == 0 && e == 0 && lamps.Size() == M33_BURST && w == M33_BURST && !l
 			&& MarksOnlyAtBursting33()
 			&& ScorchesOnTheirFloors33());
 	}
@@ -2315,11 +2336,11 @@ extend class AjarTimeHandler
 			if (posts[i].args[1] == 67 && fat < 0) fat = i;
 			if (posts[i].args[1] == 68 && ara < 0) ara = i;
 		}
-		if (fat < 0 || ara < 0) return false;
-		Vector2 f = posts[fat].pos.xy, a = posts[ara].pos.xy;
+		if (ara < 0) return false;
+		Vector2 f = fat < 0 ? (0, 0) : posts[fat].pos.xy, a = posts[ara].pos.xy;       // (no mancubus's post any more: its views are not taken)
 		// (from the floor on the casing's north side, as casing 1's view at the start: no floodlight standing over the post)
-		if (Once33(23)) { ViewW33(mo, String.Format("a mancubus dead on its casing (go 2), from the floor 180 off on the casing's north side: its floodlight gone from the casing's top (post at %d,%d)", f.x, f.y), f.x, f.y + 180, 270, -14); return true; }
-		if (Once33(24))
+		if (fat >= 0 && Once33(23)) { ViewW33(mo, String.Format("a mancubus dead on its casing (go 2), from the floor 180 off on the casing's north side: its floodlight gone from the casing's top (post at %d,%d)", f.x, f.y), f.x, f.y + 180, 270, -14); return true; }
+		if (fat >= 0 && Once33(24))
 		{
 			// (along its casing, on its top)
 			double fz = level.PointInSector(f).floorplane.ZAtPoint(f), x2 = f.x + 200;
@@ -2343,7 +2364,7 @@ extend class AjarTimeHandler
 			{
 				m3Pdx = -1;
 				Check("loadedGoTwoStart", tgo == 2 && ot < 5 && !paradox && mo.health > 0 && takes.Size() == 2 && takes[0].x.Size() > alarmAt
-					&& PostsLiving() == posts.Size() && Shut3(M33_GSHUT) && !Bodies33());
+					&& PostsLiving() == posts.Size() && Open3(M33_GSHUT) && !Bodies33() && gwCame < 0 && !gwMon.Size());
 				Check("noMarksAfterLoad", MarksNone33());
 				m3Mark = ot;
 			}
@@ -2361,8 +2382,8 @@ extend class AjarTimeHandler
 			{
 				m3Pdx = t;
 				Console.Printf("AJARTEST info paradox at t %d, ot %d: %s", t, ot, paradoxWhy);
-				Check("gantryParadox", tgo == 2 && paradoxCopy == 1 && mo.health <= 0 && paradoxWhy.IndexOf("gantry") >= 0 && ot == watchTic[0]
-					&& wonTic[HallIx(3)] < 0 && PostsLiving() > 0);
+				Check("tooLateParadox", tgo == 2 && paradoxCopy == 0 && mo.health <= 0 && paradoxWhy.IndexOf("never opened") >= 0 && ot == heldLast + 2
+					&& ot > watchTic[0] + 35 && wonTic[HallIx(3)] < 0 && PostsLiving() > 0);
 			}
 			if (t == m3Pdx + 200) Check("theDarkAfter", ParadoxDark());
 			// (USE: smoke_MAP33_2.cfg presses it, +use)
@@ -2372,7 +2393,12 @@ extend class AjarTimeHandler
 		NewGo33(mo);
 		LockChecks33();
 		if (tgo == 1) { Checks33One(mo); Go33One(mo); }
-		else if (tgo == 2) Go33Two(mo, true);
+		else if (tgo == 2)
+		{
+			// (the first self comes onto the gantry over R not won: no paradox any more, the second wave comes)
+			if (watchTic[0] >= 0 && ot == watchTic[0] + 35) Check("noGantryParadox", !paradox && gwCame == watchTic[0] && gwMon.Size() == seconds.Size() && wonTic[HallIx(3)] < 0);
+			Go33Two(mo, true);
+		}
 	}
 
 	// --- mode 6: the gantry's time lock as the map has it ----------------------------------------
@@ -2515,7 +2541,7 @@ extend class AjarTimeHandler
 			while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && HallAt(a.pos.xy) == r) a.DamageMobj(mo, mo, 10000, 'None');
 			for (int i = 0; i < hallOwn.Size(); i++) if (hallOwn[i] && hallOwnOf[i] == r && hallOwn[i].health > 0) hallOwn[i].DamageMobj(mo, mo, 10000, 'None');
 		}
-		if (o == 100) Check("rWonByScript", wonTic[r] >= 0 && wonTic[r] < 100);
+		if (o == 100) Check("rNotWonBeforeTheSecondWave", wonTic[r] < 0 && gwSaid && gwCame < 0 && !HallLives(r) && Shut3(M33_STEEL));
 		if (o > 2 && o < M33_GATE_T && (way.keyed || !way.IsShut())) m3WayBad2++;
 		// the samples: wound to each, looked at the tic after
 		if (o >= 100 && m3Sample < M33_SAMPLES.Size() && (!m3SampleAt || o == m3SampleAt + 10))
@@ -2542,8 +2568,8 @@ extend class AjarTimeHandler
 		{
 			m3SelfGantry = true;
 			m3Mark = o;
-			Console.Printf("AJARTEST info go 2: the first self onto the gantry at %d (R won at %d)", o, wonTic[r]);
-			Check("selfOntoTheGantryAfterSeven", o >= M33_GATE_T && o == watchTic[0] && wonTic[r] >= 0 && way.keyed == HELD_OPEN);
+			Console.Printf("AJARTEST info go 2: the first self onto the gantry at %d (R won at %d: not yet)", o, wonTic[r]);
+			Check("selfOntoTheGantryAfterSeven", o >= M33_GATE_T && o == watchTic[0] && wonTic[r] < 0 && gwCame == o && gwMon.Size() == seconds.Size() && way.keyed == HELD_OPEN);
 		}
 		if (m3SelfGantry && o == m3Mark + 35)
 		{
@@ -2701,6 +2727,322 @@ extend class AjarTimeHandler
 		case 54: return 8400, 3060, F, 10, -6, "L from its floor: the control room's panes behind the two northern bays";
 		}
 		return 0, 0, 0, 0, 0, "";
+	}
+
+	// --- the second wave (gantry.zs) -------------------------------------------------------------------
+	int m3GFired;               // what the first self fired from the gantry in go 2 (Yard33Checks)
+	int m3GFrom, m3GTo;
+	const M33_GFIGHT = 140;     // go 1 stays and fires so many tics in modes 1, 3, 4 and 7
+	const M33_GHP = 10000;
+
+	// The health what stands on the gantry loses, measured: no god mode, much health.
+	void Naked33(PlayerPawn mo, bool on)
+	{
+		if (on) { mo.player.cheats &= ~CF_GODMODE; mo.player.health = mo.health = M33_GHP; mo.TakeInventory("BasicArmor", 1000); }
+		else mo.player.health = mo.health = 100;
+	}
+
+	// The nearest of the wave faced, a bullet each 4 tics and a rocket each 24, as a player's keys could (nothing killed
+	// by script), the ammunition spent, so that the record sees it.
+	void GantryFire33(PlayerPawn mo)
+	{
+		Actor best = null;
+		double bd = 1e12;
+		for (int i = 0; i < gwMon.Size(); i++)
+		{
+			Actor a = gwMon[i];
+			if (!a || a.health <= 0 || !mo.CheckSight(a)) continue;
+			double d = a.Distance3D(mo);
+			if (d < bd) { bd = d; best = a; }
+		}
+		if (!best) return;
+		Face(mo, best);
+		if (mo.CountInv("Clip") < 20 || mo.CountInv("RocketAmmo") < 3) { mo.GiveInventory("Clip", 60); mo.GiveInventory("RocketAmmo", 5); return; }
+		if (ot % 4 == 1)
+		{
+			mo.TakeInventory("Clip", 1);
+			mo.LineAttack(mo.angle, 8192, mo.pitch, 5 * random(1, 3), 'Hitscan', "BulletPuff");
+			mo.A_StartSound("weapons/chngun", CHAN_WEAPON);
+		}
+		if (ot % 24 == 2) { mo.TakeInventory("RocketAmmo", 1); mo.SpawnPlayerMissile("Rocket"); }
+	}
+
+	// Modes 1, 3, 4, 7: go 1 stands in the gantry's middle and fires for M33_GFIGHT tics. True while it does.
+	bool GantryFight33(PlayerPawn mo)
+	{
+		if (m3Mode == 2 || m3Mode == 6 || m3GTo) return false;
+		if (!m3GFrom) { m3GFrom = ot; Naked33(mo, true); }
+		mo.player.cheats &= ~CF_GODMODE;
+		mo.vel.xy = (0, 0);
+		if (ot < m3GFrom + M33_GFIGHT) { GantryFire33(mo); return true; }
+		m3GTo = ot;
+		Console.Printf("AJARTEST info go 1 on the gantry, standing and firing for %d tics: %d health lost, %d of the wave's %d left; %d shots written from there",
+			ot - m3GFrom, M33_GHP - mo.health, GantryLiving33(), gwMon.Size(), GantryShots33());
+		Naked33(mo, false);
+		mo.player.cheats |= CF_GODMODE;
+		mo.pitch = 0;
+		return false;
+	}
+
+	// The shots of the first take fired from the gantry.
+	int GantryShots33()
+	{
+		AjarTake t = takes[0];
+		int n = 0;
+		for (int e = 0; e < t.evTic.Size(); e++)
+		{
+			int j = t.evTic[e];
+			if (j < t.x.Size() && SecTagged((t.x[j], t.y[j]), M33_GANTRY_TAG)) n++;
+		}
+		return n;
+	}
+
+	// --- mode 8 ---------------------------------------------------------------------------------------
+	int g8Lost, g8Left, g8Plate, g8Won, g8Shots, g8Go, g8Hp, g8Wave, g8Seen, g8MaxSelf, g8Real, g8Pup, g8Kills;
+	int g8Total;
+	bool g8Shut;
+
+	int Shed8(bool seen)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Inventory");
+		Inventory v;
+		Sector s = level.PointInSector((4050, 2505));
+		while (v = Inventory(it.Next())) if (!v.owner && v.CurSector == s && v.bInvisible != seen) n++;
+		return n;
+	}
+
+	void At8(PlayerPawn mo, double x, double y, double ang, double pitch = 0)
+	{
+		double z = level.PointInSector((x, y)).floorplane.ZAtPoint((x, y));
+		if (mo.pos != (x, y, z)) mo.SetOrigin((x, y, z), false);
+		mo.vel = (0, 0, 0);
+		mo.angle = ang; mo.pitch = pitch;
+	}
+
+	// Part 3's fallen things: how many, with a body due, the bodies there, living monsters of them.
+	int, int, int, int Fallen8()
+	{
+		int n, want, body, living;
+		for (int i = 0; i < fallenAt.Size(); i++)
+		{
+			if (fallenAt[i].args[0] != 3) continue;
+			n++;
+			if (LeavesBody(AjarHandler.AmbushClass(fallenAt[i].args[1]))) want++;
+			if (fallenIs[i] is "AjarFigure") body++;
+			else if (fallenIs[i] && fallenIs[i].health > 0) living++;
+		}
+		return n, want, body, living;
+	}
+
+	int WaveHealth8()
+	{
+		int n = 0;
+		for (int i = 0; i < gwMon.Size(); i++) if (gwMon[i] && gwMon[i].health > 0) n += gwMon[i].health;
+		return n;
+	}
+
+	// The missiles in R and over it that earlier selves fired, really.
+	int SelfMissiles8()
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bMissile && a.target is "AjarGhost" && HallAt(a.pos.xy) == gwHi) n++;
+		return n;
+	}
+
+	void Map33Second(PlayerPawn mo, int t)
+	{
+		if (paradox) { if (!m3Pdx) { m3Pdx = t + 1; Check("noParadox", false); Console.Printf("AJARTEST info paradox: %s", paradoxWhy); } return; }
+		if (tgo > 1 && ot == 0) heldLast = 0x7FFFFFFF;     // (no self here ever held its plate: that end is not asked)
+		if (tgo == 1) Second8One(mo);
+		else if (tgo == 2) Second8Two(mo);
+		else Second8Three(mo);
+	}
+
+	const G8_ON = 700;          // go 1 steps onto the gantry
+
+	void Second8One(PlayerPawn mo)
+	{
+		int o = ot, n, want, body, living;
+		if (o == 2)
+		{
+			[n, want, body, living] = Fallen8();
+			Console.Printf("AJARTEST info part 3's fallen things in go 1: %d, %d leave a body, %d bodies, %d living", n, want, body, living);
+			Check("partThreeFallenInGoOne", n > 30 && body == want && !living);
+			Check("shedEmptiedInGoOne", Shed8(false) == 3 && !Shed8(true));
+			Check("noWaveAtTheStart", gwCame < 0 && !gwMon.Size() && !HallLives(gwHi) && Open3(M33_GSHUT));
+			g8Total = level.total_monsters; g8Kills = level.killed_monsters;
+		}
+		if (o < 5) return;
+		if (o < G8_ON) At8(mo, 4960, 3230, 270);
+		if (o == 20) Check("groupOneCame", cmCome[1] >= 0);
+		if (o == G8_ON - 1) { Check("noWaveBeforeTheGantry", gwCame < 0 && !gwMon.Size()); g8Total = level.total_monsters; }
+		if (o == G8_ON) { At8(mo, 5080, 3330, 0); Naked33(mo, true); }
+		if (o == G8_ON + 1)
+		{
+			// (the script runs after the tic's own: so the step is seen the tic after)
+			Check("waveComesInGoOne", gwCame == o && gwMon.Size() == seconds.Size() && GantryLiving33() == gwMon.Size() && level.total_monsters == g8Total + gwMon.Size());
+			Check("bodiesUnderTheWave", Bodies33() == WantBodies33() && Open3(M33_GSHUT));
+			int on = 0;
+			for (int i = 0; i < gwMon.Size(); i++) if (gwMon[i].target == mo) on++;
+			Check("waveTurnsOnThePlayer", on == gwMon.Size());
+			Console.Printf("AJARTEST info said: %s", Doors().said);
+		}
+		if (o >= G8_ON && o < 2200) mo.player.cheats &= ~CF_GODMODE;
+		// the crossing at a run, once from end to end
+		if (o > G8_ON && !g8Left)
+		{
+			mo.angle = 0; mo.vel = (16, 0, 0);
+			if (mo.pos.x >= 7000)
+			{
+				g8Left = o; g8Lost = M33_GHP - mo.health;
+				Console.Printf("AJARTEST info go 1: over the gantry at a run in %d tics, %d health lost; %d of the wave alive", o - G8_ON, g8Lost, GantryLiving33());
+				Check("theCrossingCanBeRun", o - G8_ON < 160);
+			}
+			return;
+		}
+		if (!g8Left) return;
+		// then a fight from it: standing at the rail in two places
+		if (o == g8Left + 1) { Naked33(mo, true); g8Hp = WaveHealth8(); }
+		if (o > g8Left && o <= g8Left + 700)
+		{
+			double x = o < g8Left + 350 ? 5800 : 6300;
+			if (mo.pos.x != x) At8(mo, x, 3296, 270);
+			mo.vel = (0, 0, 0);
+			GantryFire33(mo);
+			if ((o - g8Left) % 70 == 0)
+				Console.Printf("AJARTEST info go 1 at %d, standing at the rail and firing for %d tics: %d health lost; the wave %d health of %d, %d alive", o, o - g8Left,
+					M33_GHP - mo.health, WaveHealth8(), g8Hp, GantryLiving33());
+			if (o == g8Left + 700)
+			{
+				g8Shots = GantryShots33();
+				Check("theWaveFires", mo.health < M33_GHP);
+				Check("shotsFromTheGantryWritten", g8Shots > 50);
+				Console.Printf("AJARTEST info go 1: %d shots written from the gantry", g8Shots);
+			}
+			return;
+		}
+		if (o == g8Left + 701) { Naked33(mo, false); At8(mo, 7240, 3330, 0); }
+		if (o == g8Left + 740) At8(mo, 576, 2420, 90);     // box 2: go 2
+	}
+
+	void Second8Two(PlayerPawn mo)
+	{
+		int o = ot, n, want, body, living, r = gwHi;
+		if (o == 1)
+		{
+			[n, want, body, living] = Fallen8();
+			Check("waveGoneAtGoTwosStart", gwCame < 0 && !gwMon.Size() && PostsLiving() == posts.Size() && Shut3(M33_STEEL) && Open3(M33_GSHUT));
+			Check("partThreeFallenInGoTwo", n > 30 && body == want && !living);
+			Check("shedFullInGoTwo", Shed8(true) == 3 && !Shed8(false));
+			for (int i = 0; i < tLine.Size(); i++) Console.Printf("AJARTEST info timetable: %s", tLine[i]);
+			Check("timetableSaysTheWave", tLine.Size() && tLine[0].IndexOf("1 comes onto the gantry") == 0 && tLine[0].IndexOf("second wave") > 0);
+			Console.Printf("AJARTEST info the first self onto the gantry at %d; monsters in the level %d, killed %d", watchTic[gwW], level.total_monsters, level.killed_monsters);
+		}
+		// the views of part 3 as left: the relay room through its glass, the tower's passage over the yard
+		if (o >= 5 && o < 75) At8(mo, 3264, 2300, 270, 2);
+		else if (o >= 75 && o < 145) At8(mo, 3420, 2230, 262, 2);
+		else if (o >= 145 && o < 1e9 && o < 215) At8(mo, 5150, 2400, 63, 0);
+		if (o == 215)
+		{
+			for (int i = 0; i < postIs.Size(); i++) if (postIs[i] && postIs[i].health > 0) postIs[i].DamageMobj(mo, mo, 10000, 'None');
+		}
+		if (o > 215 && o < 400 && o % 5 == 0) KillR8(mo);
+		if (o >= 215 && gwCame < 0 && !g8Plate) At8(mo, 5190, 2656, 0, 0);
+		if (o == 400)
+		{
+			Console.Printf("AJARTEST info said: %s", Doors().said);
+			Check("notWonBeforeTheWave", gwSaid && wonTic[r] < 0 && !HallLives(r) && Shut3(M33_STEEL));
+			// the plate on the casing
+			AjarThirdWind wp = null;
+			for (int i = 0; i < winds.Size(); i++) if (HallAt(winds[i].pos.xy) == r) wp = winds[i];
+			Check("plateInSight", wp && mo.CheckSight(wp, SF_IGNOREVISIBILITY) && mo.Distance2D(wp) < 64);
+			TestWind(mo, wp);
+			g8Plate = o;
+			return;
+		}
+		if (g8Plate && !g8Seen)
+		{
+			g8Seen = o;
+			Console.Printf("AJARTEST info the plate on the casing at %d: the clock at %d; said: %s", g8Plate, o, Doors().said);
+			Check("windsToTheWave", o == watchTic[gwW] - WIND_LEAD && gwCame < 0);
+		}
+		if (o <= 400) return;
+		if (gwCame < 0) { At8(mo, 5150, 3150, 0); return; }
+		if (o == gwCame)
+		{
+			Check("waveComesWithTheFirstSelf", o == watchTic[gwW] && gwMon.Size() == seconds.Size() && GantryLiving33() == gwMon.Size() && ghosts[0].bShootable);
+			g8Hp = WaveHealth8(); g8Wave = o;
+			Console.Printf("AJARTEST info said: %s", Doors().said);
+		}
+		bool there = GantryThere(0);
+		if (there && ghosts[0].bShootable) g8MaxSelf++;
+		if (GantryLiving33() && !Shut3(M33_STEEL)) g8Shut = true;
+		// the player stands in the hall's north-west corner and does nothing; two views
+		if (there)
+		{
+			if (o < g8Wave + 350) At8(mo, 5150, 3150, 340, 0);
+			else At8(mo, 5700, 2960, 50, -14);
+			if ((o - g8Wave) % 70 == 0)
+				Console.Printf("AJARTEST info go 2 at %d: the first self at (%d,%d): %d fired again from the gantry, %d hit, %d damage; the wave %d health of %d, %d alive",
+					o, ghosts[0].pos.x, ghosts[0].pos.y, gwShots, gwHits, gwDealt, WaveHealth8(), g8Hp, GantryLiving33());
+			return;
+		}
+		if (!g8Won)
+		{
+			g8Won = o;
+			Console.Printf("AJARTEST info go 2 at %d: the first self has left the gantry: %d of its %d shots fired again, %d hit, %d damage; the wave %d health of %d, %d alive",
+				o, gwShots, g8Shots, gwHits, gwDealt, WaveHealth8(), g8Hp, GantryLiving33());
+			Check("shotsFiredAgain", gwShots == g8Shots);
+			Check("theyHurtTheWave", gwHits > 10 && gwDealt > 200);
+			Check("theSelfCanBeShotThere", g8MaxSelf > 600);
+			Check("steelShutWhileTheWaveLives", !g8Shut && wonTic[r] < 0);
+		}
+		if (o > g8Won + 20 && wonTic[r] < 0 && o % 5 == 0) KillR8(mo);
+		if (wonTic[r] >= 0 && o == wonTic[r] + 40)
+		{
+			Check("wonAndSteelOpen", wonTic[r] > g8Wave && Open3(M33_STEEL) && !GantryLiving33());
+			g8Kills = level.killed_monsters;
+			Console.Printf("AJARTEST info R won at %d; monsters in the level %d, killed %d", wonTic[r], level.total_monsters, level.killed_monsters);
+			At8(mo, 192, 2424, 90);      // box 3: go 3
+		}
+	}
+
+	void KillR8(PlayerPawn mo)
+	{
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && HallAt(a.pos.xy) == gwHi) a.DamageMobj(mo, mo, 10000, 'None');
+		for (int i = 0; i < hallOwn.Size(); i++) if (hallOwn[i] && hallOwnOf[i] == gwHi && hallOwn[i].health > 0) hallOwn[i].DamageMobj(mo, mo, 10000, 'None');
+	}
+
+	void Second8Three(PlayerPawn mo)
+	{
+		int o = ot, n, want, body, living, r = gwHi;
+		if (o == 1)
+		{
+			[n, want, body, living] = Fallen8();
+			Check("partThreeAliveInGoThree", n > 30 && !body && living == n);
+			Check("noWaveInGoThree", gwCame < 0 && !gwMon.Size() && HallThings(r, true) == 0);
+		}
+		if (o == 10) { TestWind(mo, null, g8Wave - 20); return; }
+		if (o < g8Wave - 20 || o <= 10) return;
+		At8(mo, 5300, 1960, 60, 0);         // (the duct: R through its glass)
+		if (o > g8Wave && ghosts[0] && OnGantry(ghosts[0].pos.xy))
+		{
+			g8Pup = max(g8Pup, HallPuppets(r));
+			if (SelfMissiles8() || HallThings(r, true) || ghosts[0].bShootable) g8Real++;
+			g8Go++;
+		}
+		if (o == g8Wave + 690)
+		{
+			Console.Printf("AJARTEST info go 3: %d tics looked at with the first self on the gantry, up to %d puppets in R; %d tics with something real; %d shots fired again", g8Go, g8Pup, g8Real, gwShots);
+			Check("puppetsOnly", g8Go > 600 && g8Pup > gwMon.Size() + 5 && !g8Real);
+			Check("noShotDoubled", !gwShots && gwCame < 0 && !gwMon.Size());
+			Check("mode8Done", true);
+		}
 	}
 }
 
