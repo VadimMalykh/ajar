@@ -7,6 +7,8 @@
 // small things behind their cards (the POISON sign, a computer screen, the lost soul under its bell: AjarStudy27Part,
 // sprites of id's pictures). The log page lies on the room's desk.
 // MAP23's specimen room THEN is the same room before (tools/spec23.py): the same parts, AJYC's and its own log pages.
+// Its three things (ROSIE's collar, DUKE's horn, TINY's prints, AJYC's) stand on the eve too, numbers 1 to 3 as there;
+// the site's finds are 4 to 10 and 12 to 14 (since 2026-12-23; tools/eve27.py STUDY), the skull 11 in both.
 // The eve's start sector says that it is built (user_study27 1) and where The Chasm's door leans (user_doorleanx,
 // user_doorleany: MAP10's numbers; tools/map_vacant.py LEAN[5]).
 class AjarStudy27 : Actor          // one of Doom's things on its plinth: args[0] which (gfx_study27.THINGS' order)

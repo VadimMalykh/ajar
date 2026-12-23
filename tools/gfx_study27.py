@@ -2,11 +2,12 @@
 merged)"): The Chasm's door leans in the console room, and Doom's own things that the Institute brought back through
 it stand there (tools/eve27.py study27 places them; src/zscript/study27.zs shows them).
 
-On the floor the big things, each on a plinth of the Institute's make with a numbered tag (1 to 8): id's own actors,
+On the floor the big things, each on a plinth of the Institute's make with a numbered tag (4 to 10 and 12; 1 to 3 are
+the keepers' things of MAP23's specimen room, gfx_spec23): id's own actors,
 spawned on their plinths as Doom draws them (THINGS; nothing of theirs is drawn here), and two fragments of Doom's
 walls on pallets: a switch (SW1COMP, Vadim's pick) sawn out with its computer wall round it, and a marble block
-with its face (MARBFACE). On the last board's trestle table the small things behind their cards (9 to
-11, FINDS): the POISON sign (BRNPOIS) and a computer screen (COMPSTA1) sawn out, each on an easel, and the lost soul's
+with its face (MARBFACE). On the last board's trestle table the small things behind their cards (13,
+14 and 11, FINDS, FIND_NO27): the POISON sign (BRNPOIS) and a computer screen (COMPSTA1) sawn out, each on an easel, and the lost soul's
 skull (SKULA1) under a glass bell. Everything of id's is composed in TEXTURES of id's own patches and textures by
 name (SLAB: sprite AJYB), so nothing of id's art is copied into the package. Drawn here (PARTS: sprite AJYA; PATCHES):
 the plinths, the pallet, the tags, the trestle table, the easel, the bell, the sawn edges and the log page.
@@ -42,8 +43,7 @@ MARBLE = ("marble", "a block sawn out of a marble wall with its face (id's MARBF
 
 # Vadim's second word (2026-12-07: "I liked Lost Soul and some doom signs from the last version though. We can leave
 # them. So they're on the table, and some bigger ones (like pillars, or fragments of walls) nearby in the study
-# room."): the last board's trestle table, and on it the small things, each behind its card (9 to 11, the floor's
-# tags 1 to 8 before them). key: (its card, what it is, its scale in hundredths)
+# room."): the last board's trestle table, and on it the small things, each behind its card. key: (its card in MAP23 (MAP27's: FIND_NO27), what it is, its scale in hundredths)
 FT_W, FT_D, FT_H = 132, 32, 30          # the finds' trestle table: along the wall, deep, high
 FT_STEP = 42                            # the finds (and their cards) 42 apart along it
 FINDS = [
@@ -52,6 +52,9 @@ FINDS = [
     ("lostsoul", 11, "the lost soul's horned skull, burnt out, under a glass bell (id's SKULA1)", 62),
 ]
 FIND_OF = {k: i for i, (k, *_r) in enumerate(FINDS)}
+# The numbers above are MAP23's (its table stands bare but for the skull, 11). On MAP27's eve the keepers' three things
+# are 1 to 3 (tools/gfx_spec23.py), so the site's ten finds are 4 to 10 and 12 to 14: the table's three cards there
+FIND_NO27 = (13, 14, 11)
 
 PLINTH_W, PLINTH_H = 40, 12         # a plinth: 40 square, 12 high
 PALLET_W, PALLET_D, PALLET_H = 80, 32, 10       # the switch's pallet
@@ -101,12 +104,15 @@ def pallet_side(w=PALLET_W):
 
 
 def tag(n):
-    """The numbered tag before a plinth: a white card in a thin black frame, the figure on it, leaning on a foot."""
-    im = spr(TAG_W, TAG_H)
-    im.rect(0, 0, TAG_W, TAG_H - 2, (236, 234, 224))
-    im.frame(0, 0, TAG_W, TAG_H - 2, INK)
-    digit(im, str(n), TAG_W // 2 - 3, 2, INK, 2)
-    im.rect(2, TAG_H - 2, TAG_W - 2, TAG_H, shade(INK, 1.6))       # the foot
+    """The numbered tag before a plinth: a white card in a thin black frame, the figure on it, leaning on a foot (two
+    figures: a card as much wider)."""
+    w = TAG_W + 8 * (len(str(n)) - 1)
+    im = spr(w, TAG_H)
+    im.rect(0, 0, w, TAG_H - 2, (236, 234, 224))
+    im.frame(0, 0, w, TAG_H - 2, INK)
+    for k, ch in enumerate(str(n)):
+        digit(im, ch, TAG_W // 2 - 3 + 8 * k, 2, INK, 2)
+    im.rect(2, TAG_H - 2, w - 2, TAG_H, shade(INK, 1.6))       # the foot
     return im
 
 
@@ -139,9 +145,9 @@ def figures(im, s, cx, y, c, sc=1):
         digit(im, ch, round(cx - w / 2) + k * 4 * sc, y, c, sc)
 
 
-def ft_top():
+def ft_top(nos=tuple(f[1] for f in FINDS)):
     """The trestle table's top, from above, its row 0 at the wall (FT_W by FT_D): three boards along it, and by its
-    front edge before each find its white card lying flat, the figure 9 to 11 read from the front."""
+    front edge before each find its white card lying flat, its number (nos) read from the front."""
     w, d = FT_W, FT_D
     im = spr(w, d)
     pl = [0, 11, 22, d]
@@ -149,7 +155,7 @@ def ft_top():
         im.rect(0, pl[k], w, pl[k + 1], shade(WOOD, (1.16, 1.06, 1.2)[k]))
         im.rect(0, pl[k + 1] - 1, w, pl[k + 1], shade(WOOD, 0.68))
     grain(im, 0, 0, w, d, 5, 3131)
-    for i, (_k, n, _w, _s) in enumerate(FINDS):
+    for i, n in enumerate(nos):
         cx = w / 2 + (i - (len(FINDS) - 1) / 2) * FT_STEP
         x0, y0 = round(cx - 8), d - 15
         im.rect(x0 + 1, y0 + 1, x0 + 17, y0 + 15, shade(WOOD, 0.62))     # its shadow
@@ -312,7 +318,9 @@ PARTS = [
     ("ft_front", ft_front, "wall"),
     ("ft_back", ft_back, "wall"),
     ("ft_end", ft_end, "wall"),
-] + [(f"tag{n}", (lambda n: lambda: tag(n))(n), "wall") for n in range(1, 9)]
+] + [(f"tag{n}", (lambda n: lambda: tag(n))(n), "wall") for n in range(1, 9)] + [
+    (f"tag{n}", (lambda n: lambda: tag(n))(n), "wall") for n in (9, 10, 12)] + [    # (since 2026-12-23: MAP27's alone,
+    ("ft_top27", lambda: ft_top(FIND_NO27), "flat")]                                # after MAP23's, whose args stay)
 PART_OF = {k: i for i, (k, _, _) in enumerate(PARTS)}
 KIND_OF = {k: kind for k, _, kind in PARTS}
 assert len(PARTS) <= 26
