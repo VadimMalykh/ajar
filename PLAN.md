@@ -71607,8 +71607,8 @@ lab had them the other way round, and QUARTER's MODE 9 found it: he could hang n
 the east wall, both y 4320..4384):
 - **The check frame**, east wall round the frame, `rig_body.body` size "C": two posts 32 wide, 24 deep, 128 high (y 4280..4312
   and 4392..4424), between them the head, 16 deep, from 96 up to the ceiling, with the plate; 8 of wall each side of the
-  frame's 64. The hung leaf stands open at about 103 degrees where it stood at 115 (the post stops it), the same at both
-  times. The 15th: the dial HOURS BACK with its hand at 36 (north post), the clocks HERE (15) and THERE (13), both at a
+  frame's 64. The hung leaf stands open at about 103 degrees where it stood at 115 (reckoned from `leaf.zs`, not measured: the post
+  stops it), the same at both times; open, it stands before the north post's dial. The 15th: the dial HOURS BACK with its hand at 36 (north post), the clocks HERE (15) and THERE (13), both at a
   quarter to twelve (south post), three lamps, cables into the head, a lamp lit on the north post. The 13th: the fronts off
   (two panels stand under the calendar), terminal strips, the cables coiled on pegs, the dials at rest, the lamp's socket
   empty. The words HOURS BACK, HERE and THERE are the worker's addition.
@@ -71646,4 +71646,18 @@ and the caption as they were.
 **Tests changed, claims as before**: two imps that stood where rig 2 now is start at the same place across the room
 (`map28test.zs` MODE 5: y 4444 for 4260; `quartertest.zs` MODE 9: y 1360 for 1200). New: `MAP=MAP28 MODE=29`, 34 views of the room.
 
-@@CHECKS@@
+**Checks** (2026-12-23). The package: one full build, of 90aa1277; what changed after it (this task's pictures, the cage's
+model, QUARTER's map, `map28test.zs`) was put into that package from the worktree's tools. **The last commit has not had a full
+build**: the machine was overloaded and the second build was stopped from outside; `wt.sh pack` makes it.
+- MAP28, 0 failed in every mode: 3 (the whole walk) 140 checks by its own count; lines passed in 4: 57, 5: 47 (twice), 6: 28,
+  7: 133, 9: 100, 10: 161, 13: 34, 14: 26, 16: 71, 17: 33. QUARTER, 0 failed: 1: 25, 2: 11, 3: 12, 4: 11, 5: 33, 6: 14, 7: 8,
+  8: 11, 9: 21 (twice; main's package 21).
+- MAP23 (its map and scripts are main's), 0 failed: 1 (the way through) 121 lines passed, 2: 90, and the views 11 (the photograph)
+  and 12.
+- `mapcheck`: QUARTER 0 problems, MAP28 the same 11 as before, no SLOT at the hatch or the cage. `portalcheck`: MAP28's list as
+  before, QUARTER two fewer.
+- `pkgdiff` against main at 2ea8fe5a: MAP28, QUARTER, this task's pictures, models and scripts, the photograph; MAP23's map and
+  the 36 pictures of rigs 3 to 5 identical. `tools/puzzle28.py` untouched.
+- `grep`: no built text says REACH AS SET or calls the frame a rig.
+- The room's 34 views in the software renderer and with `+vid_preferbackend 2`: the same, nothing shows through the leaf.
+
