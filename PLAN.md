@@ -72730,3 +72730,32 @@ MAP28 are byte for byte the same.
 - Tests: `leaf.zs`'s case of a leaf between the machine's wings has no map now (it was MODE 9's first check: MAP25's
   frame 170 is the same place); the look boards' scripts (`tools/board21_shots.sh`, `tools/clockdoor_shots.sh`) were not
   run on the new places.
+
+### Where it stands, for whoever goes on (2026-12-23, the session "Ivory forty-year door Machine 7 relocation")
+
+Vadim asked for the change on 2026-12-23 (the door not in Machine 7 on the 14th; the Institute takes it off the bus
+into a test frame; he comes through it from NOW; "before that noone put door into machine and run it", so the
+machine first holds a door and first runs in MAP25) and said "Start the plan". The plan he read:
+`/home/vadim/.claude/plans/79d9722f-230e-4cf7-81c5-5ba3cd3a7e66-drafts/plan-for-review.md`. The rough version
+above is built and committed in this worktree, **not merged, not packed: it waits for his play**
+(`cd /data/src/doom/doomer/.wt/ajar/map21-test-frame && MAP=MAP21 ./run.sh`; no `wt.sh pack` while he plays there).
+
+Waits for his word, asked of him with the rough version:
+1. The stand: a timber box up to the ceiling, entered from the south only, its back boarded. Good so, or lower and
+   open-looking from behind.
+2. The spot (west floor beside the machine) and the words: plate "TEST FRAME", tag "FOUND HUNG / ON A TOWN BUS. /
+   NOT OURS.", "At the other time the machine is shut. / The clocked door cannot open onto it.", "Locked off for
+   the night. / Experiment 1 is tomorrow.", the box's lines.
+3. MAP25's start: as built (the door leaning NOW in the start hall; recommended) or rebuilt round the test frame.
+4. The novella: `/home/vadim/ajar-novella/canon.md` (lines 95-96, 174-180) has him swap door No. 1 out of the
+   machine on the night of the 14th and the Institute start it; the game now says no door is in the machine before
+   he hangs it on the 15th. Keep the novella's telling or bring it into line: his to say. Nothing there is touched.
+
+The second stage, after his play (one worker on Opus, then the round and the merge): the same stand in the hall
+of MAP25 (THEN empty, AFTER a wreck) and of MAP28 (the held 15th and AFTER, taking no door; none on the 13th), the
+key box in MAP25's hall under a shut lid (`tools/post21.py` is shared); `STORY.md` point 8, "Two of him" point 4,
+MAP21's level line, "The machine starts twice" (goes), the people of THEN, the two gaps (the first closes, the
+second becomes: from the test frame on the 14th's evening to leaning NOW in MAP25); "Owed" MAP21 (the way out: A
+built) and MAP22 (the two gaps); the comment at `src/zscript/map28depot.zs:116`; the tests left above; the 250-tic
+wait of `key1Ambush` (it failed in 1 run of 4, as once on 12-11 on main's code); `/home/vadim/ajar-novella/game/
+places.md` after the build. The proof of MAP21 took 2759 MB of the build's 3 GB: one more door action may not fit.
