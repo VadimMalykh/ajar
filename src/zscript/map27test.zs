@@ -3145,7 +3145,8 @@ class Map27Test : HingeTest
 	string RunShut(int t, double r, bool shut)      // across the front's line, but at the gate, each 4: where it is not as `shut`
 	{
 		string s = "";
-		for (int y = -1856 + int(r) + 1; y < -1240 - int(r); y += 4)
+		// (torn: not at the two ends, where a walker 48 wide has no room on id's map either: a box, the corner's slant)
+		for (int y = shut ? -1856 + int(r) + 1 : -1808; y < (shut ? -1240 - int(r) : -1296); y += 4)
 		{
 			if (shut && y > -1456 && y < -1336) continue;
 			string by = Walk48(String.Format("-1220,%d; %d,%d", y, shut ? -1316 : -1300, y), t, r);
