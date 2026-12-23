@@ -54,6 +54,7 @@ version "4.10"
 #include "zscript/last.zs"
 #include "zscript/lasttest.zs"
 #include "zscript/common.zs"
+#include "zscript/gantry.zs"              // MAP33: the turbine hall's second wave, the shed emptied
 #include "zscript/yardtest.zs"
 #include "zscript/map33.zs"
 #include "zscript/then.zs"
