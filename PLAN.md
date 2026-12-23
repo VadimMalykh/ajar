@@ -71798,8 +71798,10 @@ it, and no special on it. No monster, pick-up, secret, frame or carried door in 
 collar, the horn) turns its face to the player as MAP27's finds do; the slab is a body. A number's tag hides the
 lower middle of what stands behind it when seen straight from the front.
 
-**The last round (2026-12-23, Claude on Fable), on the package packed at e38cb41** (main's doom-statusbar,
-map26-crusher-demo and map27-still-secrets merged in; no line of the room's code changed by them): MODE 13 19
+**The last round (2026-12-23, Claude on Fable), on the package packed at dee1144, in the task's turn** (main's
+doom-statusbar, map26-crusher-demo, map27-still-secrets and map28-check-frame merged in; the round was run once
+before at e38cb41 with the same results, then again when the turn brought map28-check-frame, which redraws the
+rig in Rosie's photograph; mapcheck 0 problems): MODE 13 19
 checks, none failed, on the plain package and with the classic one; MODE 1 63 checks, none failed, levelExited=1
 on both (the plain run needs more than 600 seconds of the software renderer beside other sessions' builds: its
 first run was cut at the limit with nothing failed, the run with 1200 passed); MODE 2 57, 6 27, 10 26, none
