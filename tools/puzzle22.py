@@ -110,8 +110,17 @@ The start NOW (2026-12-23; PLAN.md, "MAP22: the start NOW in the fitters' trial
 bay, the design"): the depot's trial bay behind the yard's middle garage door,
 bayT (open onto the yard then) and bayN (shut in: it joins nothing), the trial
 frame in its north wall at both times (107/127, twins, the clocked door's
-alone). The level starts in bayN with the clocked door hung there. The turn
-key "t" is got in sqN as before: bayN gives nothing.
+alone). The level starts in bayN with the clocked door hung there. At the turn
+the bay door then comes down for good. (With the bay open for ever: 47,800
+stuck states, YELLOW hung now, the clocked door in the trial frame, the gate
+down, the player outside.) The solver has no link that shuts at a key, and
+needs none: from depotT the bay is entered here only while the clocked door
+hangs in the trial frame. After the turn that is never again, as in the level.
+Before it the level also lets him carry the door back in and hang it again:
+the state that makes is one he was in, or could be in, without having carried
+it out (his hands were full: no other door moved), so the states are the
+level's, and only ways are left out. bayN and bayT are lost with the bay door:
+`optional`.
 """
 import copy
 import sys
@@ -136,10 +145,12 @@ PUZZLE22 = dict(
     twins={f: f + THEN_ID for f in (F2, F7, F4, F5, F3B, FT)},
     then_frames=(F6, HOME),
     only={F5: CLOCK, F5 + THEN_ID: CLOCK, FT: CLOCK, FT + THEN_ID: CLOCK, HOME: BLUE},     # (no frame of a bus is the clocked door's alone)
+    optional=("bayN", "bayT"),                  # shut off for good at the turn: nothing is in them
     home_frame=HOME,
     home_door=BLUE,
     walk=[
-        ("bayT", "depotT"), ("depotT", "bayT"),                 # the trial bay then, open onto the yard (bayN: shut in)
+        ("bayT", "depotT"),                                     # the trial bay then, onto the yard; in again while the
+        ("depotT", "bayT", "", "", {"hung": (CLOCK, FT)}),      # clocked door hangs there: above (bayN: shut in)
         ("sqT", "hotelT"), ("hotelT", "sqT"),                   # line 1
         ("hotelT", "room106T"), ("room106T", "hotelT"),         # room 106 then: its door ...
         ("room106T", "side106T"), ("side106T", "room106T"),     # ... and the room on its side, by the lying frame both ways:

@@ -13,7 +13,7 @@
 
 // The start (task map22-start-now; PLAN.md, "MAP22: the start NOW in the fitters' trial bay, the design"): NOW, shut in
 // the depot's trial bay, the clocked door hung in the trial frame 107/127 (twins, the clocked door's alone); THEN the
-// bay stands open onto the yard.
+// bay stands open onto the yard until the turn, when its door comes down for good (BayDoor, below).
 //
 // The turn: the first time the clocked door hangs in a twinned frame other than the trial frame. While it hangs in
 // that one, the joining of the times (AjarThenHandler.joinedAt, then.zs) is not counted (Quiet, below). Once:
@@ -97,12 +97,44 @@ class AjarDayReturn : EventHandler
 		h.Say("This door was found hanging.\nNobody has hung it yet.");
 	}
 
+	// The fitters' bay door THEN (map_dayreturn.py, BAY_DOOR_TAG): up at the start; from the turn on it comes down, with
+	// a door's sound, and stays down, so that the clocked door cannot be left in there with the player shut out of the
+	// depot (tools/puzzle22.py). At the turn the clocked door hangs on a bus, so the player is not in the bay; were he in
+	// it (or under the door) all the same, it waits, up, until he is out. A body under it holds it where it is
+	const BAY_DOOR = 2298;
+	const BAY_SPEED = 3;
+	int bayState;               // 0 up, 1 coming down, 2 down
+	int bayHeld;               // the tics it waited for him (the tests)
+	static bool InBayThen(Actor mo)
+	{
+		double y = mo.pos.y - 12288, r = mo.radius;
+		return mo.pos.x > -256 - r && mo.pos.x < -120 + r && y > 992 - r && y < 1104;
+	}
+	void BayDoor()
+	{
+		if (bayState == 2) return;
+		let it = level.CreateSectorTagIterator(BAY_DOOR);
+		int i = it.Next();
+		if (i < 0) { bayState = 2; return; }
+		Sector s = level.sectors[i];
+		if (bayState == 0)
+		{
+			let mo = players[consoleplayer].mo;
+			if (mo && InBayThen(mo)) { bayHeld++; return; }
+			bayState = 1;
+			s.StartSoundSequence(2 /* the ceiling's channel */, 'DoorCloseNormal', 0);
+		}
+		double now = s.CenterCeiling(), to = s.CenterFloor();
+		if (now > to) s.MoveCeiling(min(BAY_SPEED, now - to), s.ceilingplane.PointToDist(s.centerspot, to), -1, -1, false);
+		if (s.CenterCeiling() <= to + 0.01) { bayState = 2; s.StopSoundSequence(2); }
+	}
+
 	override void WorldTick()
 	{
 		if (!Here()) return;
 		SayCauses();
 		FoundLine();
-		if (turned) return;
+		if (turned) { BayDoor(); return; }
 		let th = AjarThenHandler.Get();
 		if (!th || !th.ready) return;
 		Quiet(th);
@@ -578,6 +610,9 @@ class DayReturnTest : EventHandler
 
 	// the fitters' trial bay (map_dayreturn.py, BAY), its door's reveal with it
 	bool InBay(Actor mo, bool then) { double y = mo.pos.y - (then ? OFF : 0); return InThen(mo) == then && mo.pos.x > -256 && mo.pos.x < -120 && y > 992 && y < 1104; }
+	double BayGap() { Sector s = SectorAt(-192, OFF + 996); return s.CenterCeiling() - s.CenterFloor(); }
+	bool BayShut() { return BayGap() < 0.01; }
+	string BayInfo() { return String.Format("the bay door %.0f over the ground, held %d", BayGap(), DR().bayHeld); }
 	bool ClockedInTrial() { return F(107) && F(127) && F(107).door && F(127).door && F(107).door.IsClocked() && F(127).door.IsClocked(); }
 
 	void Walk(Actor mo)
@@ -609,9 +644,9 @@ class DayReturnTest : EventHandler
 		if (S()) Go(mo, -192, 1030);
 		if (S()) Push(mo, 270, 40);
 		if (S()) { Check("theBayDoorIsShutNow", InBay(mo, false) && mo.pos.y > 1000, Where(mo)); Next(); }
-		if (S()) Go(mo, -144, 1042);                        // (over the heap under the roof's hole)
+		if (S()) Go(mo, -141, 1062);                        // (over the heap under the roof's hole)
 		if (S()) { Check("onTheHeap", InBay(mo, false) && abs(mo.pos.z - 64) < 1, Where(mo)); Next(); }
-		if (S()) Go(mo, -192, 1050);
+		if (S()) Go(mo, -188, 1040);
 		if (S()) Through(mo, 90);
 		if (S()) { Check("throughTheTrialFrameToTheBayThen", InBay(mo, true), Where(mo)); Next(); }
 		if (S()) Wait(3);
@@ -740,6 +775,21 @@ class DayReturnTest : EventHandler
 			Check("fightMusicThen", th.ThenMusic() == "AJM_EMY5" && th.musicThen == 1, th.ThenMusic());
 			Next();
 		}
+		// the fitters' bay door has come down; with the clocked door in hand before it in the yard THEN (posed), there is
+		// no way in and nothing to hang it in; back in 124: no second turn
+		if (S()) Wait(70);
+		if (S()) { Check("bayDoorDownAfterTheTurn", BayShut() && DR().bayState == 2 && DR().bayHeld == 0, BayInfo()); Next(); }
+		if (S()) Use(mo, 90);
+		if (S()) Put(mo, -192, OFF + 960, 90);
+		if (S()) Push(mo, 90, 40);
+		if (S()) Use(mo, 90);
+		if (S()) Wait(3);
+		if (S()) { Check("trialFrameOutOfReachAfterTheTurn", h.carried && h.carried.IsClocked() && !F(107).door && !F(127).door && mo.pos.y < OFF + 992 && BayShut(), Where(mo) .. " " .. BayInfo()); Next(); }
+		if (S()) Put(mo, 64, OFF - 24, 90);
+		if (S()) { h.said = ""; Next(); }
+		if (S()) Use(mo, 90);
+		if (S()) Wait(3);
+		if (S()) { Check("backIn124NoSecondTurn", F(124).door && F(104).door && !h.carried && !Said("Something is coming"), h.said); Next(); }
 		if (S()) Through(mo, 90);
 		if (S()) { Check("throughClockedToNow", !InThen(mo) && abs(mo.pos.x - 64) < 40 && mo.pos.y < 0 && mo.pos.y > -300, Where(mo)); Next(); }
 		if (S()) Wait(3);
@@ -1907,10 +1957,10 @@ class DayReturnTest : EventHandler
 	void Bay23(Actor mo)
 	{
 		if (S()) { mo.bInvisible = true; Wait(15); }
-		V14(mo, false, "the first view: the bay, the hung door", -204, 1030, 90);
+		V14(mo, false, "the first view: the bay, the hung door", -176, 1017, 92);
 		V14(mo, false, "the bay from before the frame, looking south at the shut door", -200, 1072, 270);
-		V14(mo, false, "the heap and the hole in the roof over it", -186, 1072, 312, -48);
-		V14(mo, false, "the heap", -186, 1078, 312, 22);
+		V14(mo, false, "the heap and the hole in the roof over it", -190, 1020, 45, -45);
+		V14(mo, false, "the heap", -190, 1020, 45, 15);
 		V14(mo, true, "the bay from just out of the frame, looking out to the yard", -192, 1072, 270);
 		V14(mo, true, "the trial frame and its tag from under the bay door", -188, 1000, 90, -8);
 		V14(mo, true, "the yard looking at the open bay", -192, 884, 90, -5);
@@ -1919,6 +1969,23 @@ class DayReturnTest : EventHandler
 		V14(mo, true, "the stand, empty", 110, 944, 3, 8);
 		V14(mo, false, "the yard looking at the shut bay door", -192, 884, 90, -5);
 		V14(mo, false, "the yard looking at the shut bay door from past the bus", -96, 780, 112, -5);
+		// the turn, the player put into the bay THEN in the same tic: the bay door waits for him; out, it comes down
+		if (S()) Put(mo, -192, OFF + 1064, 90);
+		if (S()) Use(mo, 90);
+		if (S()) Wait(3);
+		if (S()) Put(mo, 64, OFF - 24, 90);
+		if (S()) Use(mo, 90);
+		if (S()) Put(mo, -192, OFF + 1040, 270);
+		if (S()) Wait(70);
+		if (S()) { Check("bayDoorWaitsWhileHeIsInTheBay", DR().turned && BayGap() > 100 && DR().bayState == 0 && DR().bayHeld > 60, BayInfo()); Next(); }
+		if (S()) Put(mo, -192, OFF + 920, 90);
+		if (S()) Wait(18);
+		if (S()) { Check("bayDoorComingDown", DR().bayState == 1 && BayGap() > 8 && BayGap() < 100, BayInfo()); Next(); }
+		if (S()) Wait(50);
+		if (S()) { Check("bayDoorDownOnceHeIsOut", BayShut() && DR().bayState == 2, BayInfo()); Next(); }
+		if (S()) { Info(String.Format("after the turn's views from tic %d", tic)); Next(); }
+		V14(mo, true, "after the turn: the bay door down, its two neighbours", -192, 884, 90, -5);
+		V14(mo, true, "after the turn: the yard's north side from YELLOW's canopy", 0, 640, 110, -5);
 		if (S()) { mo.bInvisible = false; Info("views done"); Next(); }
 		if (S()) Done();
 	}

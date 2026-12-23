@@ -445,7 +445,10 @@ CACHE = (-496, 992, -400, 1056)         # NOW: the cache in the far corner (MAP1
 # behind the middle one of the three bay doors in the garage's picture on the yard's north wall (gfx_depot.garage_faces:
 # x -238..-146, z 48..176): a room at both times, the trial frame 107 / 127 in its north wall (twins, the clocked door's
 # alone), the clocked door hung in it at the start, the player before it NOW.
-#   THEN the bay door is up: the opening in the wall (BAY_WALL deep) onto the yard; the fitters' tag over the frame.
+#   THEN the bay door is up at the start, its foot in sight under the lintel; the fitters' tag over the frame. At the
+#        turn it comes down for good (map22.zs, BayDoor), and is then the picture's shut door, as its two neighbours:
+#        its face is the yard's wall over the leaf's ceiling, the garage's picture laid by its place. So the clocked
+#        door cannot be left in the depot after the turn, where the player could be shut out from it (puzzle22.py).
 #   NOW  the bay door is down, rusted: the yard's wall as its picture has it, one-sided, nothing cut in it; the bay a
 #        room of its own, shut in, the door's inner face at BAY_LEAF, 8 of nothing between it and the yard's wall. A hole
 #        in its roof with the night sky over it, what fell in under it: two steps of 8, walked over. The frame is the
@@ -454,10 +457,12 @@ BAY = (-256, 1008, -120, 1088)          # the room
 BAY_DOOR = (-238, -146)                 # the bay door's x (the picture's)
 BAY_DOOR_TOP = square22.COURSE_TOP      # ... and its top (176: 128 over the yard)
 BAY_CEIL = D + 156                      # over the frame's head (D + 96) the tag, 40 high, on its nail
-BAY_LEAF = 1000                         # NOW the shut door's inner face
+BAY_LEAF = 1000                         # the bay door's inner face, at both times (THEN its outer one is the wall's)
+BAY_DOOR_UP = BAY_DOOR_TOP - 16         # THEN, up: its foot 16 under the lintel, 112 over the ground
+BAY_DOOR_TAG = 2298                     # ... its leaf's sector (its ceiling moves)
 TRIAL = ((-224, 1088), (-160, 1088))    # the trial frame's mouth
-BAY_HEAP = (-168, 1012, -120, 1072)     # NOW: what fell in, 8 high ...
-BAY_HOLE = (-164, 1018, -124, 1066)     # ... and 16 under the hole in the roof
+BAY_HEAP = (-160, 1036, -120, 1088)     # NOW: what fell in, 8 high, beside the frame ...
+BAY_HOLE = (-158, 1040, -124, 1084)     # ... and 16 under the hole in the roof
 BAY_HOLE_TOP = BAY_CEIL + 40            # the roof's thickness, seen up the hole
 
 
@@ -476,7 +481,10 @@ def trial_bay(S, now):
         S.line((d1, BAY_LEAF), (d2, BAY_LEAF), mid="AJ22YDN", exact=True)
     else:
         S.sector(rect(*BAY), **room)
-        S.sector(rect(d1, 992, d2, y1), **dict(room, ceil=BAY_DOOR_TOP, ctex="AJTRIMF", wall="AJTRIM"))
+        reveal = dict(room, ctex="AJTRIMF", wall="AJTRIM")
+        S.sector(rect(d1, 992, d2, BAY_LEAF), **dict(reveal, ceil=BAY_DOOR_UP, id=BAY_DOOR_TAG))
+        S.sector(rect(d1, BAY_LEAF, d2, y1), **dict(reveal, ceil=BAY_DOOR_TOP))
+        S.line((d1, BAY_LEAF), (d2, BAY_LEAF), upper="AJ22YD0", exact=True, dontpegtop=True)
     (a, b) = TRIAL
     # the walls, each one picture laid from its left end as it is faced, from the ceiling down
     for p, q, tex, parts in (((x1, y2), (x2, y2), north, (a, b)), ((x2, y1), (x1, y1), brick, ((d2, y1), (d1, y1))),
@@ -939,8 +947,8 @@ laid_from(sector_at(HX + 1800 + t.then.dx, 224 + t.then.dy), sector_at(HX + 1700
 # =================================================================================================================
 # DOORS
 # =================================================================================================================
-m.thing(-204, 1030, 1, angle=90)                # the start: NOW, in the trial bay, facing the door (until task
-                                                # map22-start-now: THEN, where MAP10 starts)
+m.thing(-176, 1017, 1, angle=92)               # the start: NOW, in the trial bay's south end, clear of the leaf's swing,
+                                                # facing the hung door (until task map22-start-now: THEN, where MAP10 starts)
 ajarmap.door(m, RED, *St.P((-192, 8)), frame=101 + THEN_ID)                    # RED hung in door 2 THEN
 ajarmap.door(m, YELLOW, *St.P((SX + 1700, 1250)), angle=180)                   # on the station's far platform THEN
 ajarmap.door(m, BLUE, 600, 1450 + TY, angle=180)                               # in the rooms behind the foyer NOW
