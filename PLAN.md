@@ -72329,7 +72329,10 @@ session's):
 - `tools/pkgdiff.py` against main's package: of the maps MAP22.wad alone; `mapinfo.txt` (one editor number), `modeldef.txt`,
   `map22.zs`, `side22test.zs`, `onsidelobbytest.zs`; new: five pictures of the bay (AJ22YW0, YW, YT0, YD0, YDN), four
   models, their two skins and four sprites that are never seen. Nothing else of 8,434 entries.
-- Every mode of MAP22, @@MODES@@
+- Every mode of MAP22, 1 to 23 and 40, run once each with `tools/smoke.sh`: 0 failed each, no script error. The counts: 1 124
+  checks (and out by the way out to MAP23), 2 14, 8 34, 9 34, 10 1, 11 24, 12 1, 14 19, 15 6, 16 7, 18 351, 19 3, 20 607, 21
+  2, 22 3, 23 4, 40 10; 3, 4, 5, 6, 7, 13 and 17 are views or logs with no checks and ran to their end. MODE 1 and 23 also under
+  `+vid_preferbackend 2`: 124 and 4, 0 failed.
 - **Other maps**: none of their modes is touched: the changed code runs on MAP22 only (AjarDayReturn and its tests), and
   `smoke_MAP20_22`, `_25_22`, `_27_22`, `_30_22` are those maps' own mode 22. The door probe's MAP22 rows are the bus's
   frames.
