@@ -343,7 +343,8 @@ class Map29 : EventHandler
 	const FAR_CRASH = 900;                 // the gate's crash heard at the player beyond this
 	const WORK_DELAY = 70;                 // the night's work told this long after the last line is hung
 	const WAIT = 350;                      // the night goes in ten seconds
-	const BRASS_FRAME = 190;               // the night room's brass frame (RED's), frame b (YELLOW's): the fourth version
+	const BRASS_FRAME = 190;               // the Palace's back room's frame, RED's alone (brass, the way out's too, until 2026-12-23), frame b (YELLOW's)
+	const WAY_OUT_FRAME = 128;             // the way out: the brass frame in the night room over NOW's shelter (map_secondfix NOW_FRAME)
 	const FRAME_B = 106;
 	const FACE = 90;                       // the wait: he turns to the gate (north)
 	const DAY = 224;                       // MAP22's square THEN (map_dayreturn.DAY)
@@ -695,8 +696,8 @@ class Map29 : EventHandler
 	}
 
 	// --- the night's work told ---------------------------------------------------------------------------------------
-	// the two lines hung: RED in the night room's brass frame, YELLOW in frame b (VIOLET, the way out's door, hung in
-	// frame b, is not the night's work; frame b takes nothing else)
+	// the two lines hung: RED in the night room's brass frame, YELLOW in frame b (frame b takes
+	// nothing else, since 2026-12-23 not VIOLET either: the way out is NOW's, over the shelter)
 	bool LinesHung()
 	{
 		let h = H();
@@ -734,9 +735,70 @@ class Map29 : EventHandler
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the wait begins at t=%d", level.maptime);
 	}
 
+	// A start for playing the end alone (the cvar ajar_m29start 1; MAP=MAP29 ./run.sh +set ajar_m29start 1): the night's
+	// work done by script (RED cut and hung in 190, YELLOW in b), the morning come and the turn over with no scene, he in
+	// the vault before VIOLET with a middling pack. All else is the level's own from there: VIOLET's company, the turn's.
+	// ajar_m29start 2: the same, and nobody alive meets him from there on (NobodyComes).
+	void StartInTheVault(PlayerPawn mo)
+	{
+		let h = H();
+		if (!h || !mo || morning || waitFrom >= 0) return;
+		static const int BLANK[] = { AjarBlank.BLANK1, AjarBlank.BLANK2 };
+		static const int PATTERN[] = { 201, 204 };
+		static const int FRAME[] = { BRASS_FRAME, FRAME_B };
+		for (int k = 0; k < 2; k++)
+		{
+			AjarDoor d, x;
+			let di = ThinkerIterator.Create("AjarDoor");
+			while (x = AjarDoor(di.Next())) if (x.args[1] == BLANK[k]) d = x;
+			AjarPattern p, y;
+			let pi = ThinkerIterator.Create("AjarPattern");
+			while (y = AjarPattern(pi.Next())) if (y.args[0] == PATTERN[k]) p = y;
+			let f = h.FindFrame(FRAME[k]);
+			if (!d || !p || !f || h.carried) { Console.Printf("ajar_m29start: a blank, a pattern or a frame is not there"); return; }
+			let s = AjarFitter.StandOf(d);
+			if (s) s.door = null;
+			h.carried = d;
+			d.carried = true;
+			d.Hide();
+			AjarFitter.UsePattern(h, p, mo);
+			h.UseFrame(f, mo);
+		}
+		MorningNow(mo);
+		mo.SetOrigin((VAULT_X, VAULT_Y, FloorAt((VAULT_X, VAULT_Y))), false);
+		mo.angle = 0;
+		mo.pitch = 0;
+		mo.vel = (0, 0, 0);
+		mo.ClearInterpolation();
+		static const class<Inventory> PACK[] = { "Backpack", "Shotgun", "SuperShotgun", "Chaingun", "GreenArmor" };
+		for (int k = 0; k < PACK.Size(); k++) mo.GiveInventory(PACK[k], 1);
+		mo.GiveInventory("Shell", 50);
+		mo.GiveInventory("Clip", 200);
+	}
+	// Start 2: no company comes. No monster stands in this level at its start: all are AjarAmbush things (VIOLET's, the
+	// turn's waves, the town's places), taken away here before any is due. With them go the figures of the first wave on
+	// NOW's square (Map29Figure: gone with its ambusher).
+	void NobodyComes()
+	{
+		let it = ThinkerIterator.Create("AjarAmbush");
+		AjarAmbush a;
+		while (a = AjarAmbush(it.Next())) { a.Destroy(); startKept++; }
+	}
+	int startKept;                         // (the tests) start 2: how many were kept from coming
+	bool startLooked;
+	const VAULT_X = 3896;                  // the vault's middle, by its door (map_secondfix.sdp(1400, 320)): VIOLET leans at x 4114
+	const VAULT_Y = -2560;
+
 	override void WorldTick()
 	{
 		let mo = PlayerPawn(players[consoleplayer].mo);
+		if (!startLooked)              // (the level's first tic: its wipe is still over the screen)
+		{
+			startLooked = true;
+			int start = level.maptime <= 2 ? CVar.GetCVar("ajar_m29start").GetInt() : 0;
+			if (start == 1 || start == 2) StartInTheVault(mo);
+			if (start == 2) NobodyComes();
+		}
 		if (mo && mo.player) { WorkTick(); AutoWait(mo); }
 		if (Waiting()) PassTheNight();
 		if (InScene()) SceneTick();

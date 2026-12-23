@@ -187,8 +187,11 @@ OWED = {
     # square-29, MAP30 NOW and THEN in task square-30, MAP28 THEN in square-28 (struck in the squares' join, as MAP29
     # NOW's bus body: MAP22 NOW's and MAP10's two plain panels beside their frames in doors 2 and 7 were carried down
     # from the strip's sky by their wall hook, 80 rows off, and MAP30 NOW had copied them; mended there): all struck,
-    # what is left is the level's own (OWN). Empty: since the squares' join the build runs the check (tools/build.py,
+    # what is left is the level's own (OWN). Empty but for MAP29's light (below): since the squares' join the build runs the check (tools/build.py,
     # --strict), and a difference not listed here fails it
+    # MAP29 NOW, since its end is at the shelter (task map29-end-now, 2026-12-23): one light, thing 9800, at the shelter's
+    # brass doorway, open here (stone in MAP22 NOW: a door place, set aside), the way up to the level's way out. The rough version's; the finished one gives it a fixture or strikes it with this.
+    ("MAP29", "NOW", "dressing"): "the light at the shelter's open doorway, the way to MAP29's way out (rough version)",
 }
 
 # --- what is not dressing (RULES "play", "door places") ------------------------------------------------------------

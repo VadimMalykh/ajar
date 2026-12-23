@@ -142,6 +142,18 @@
 //      cvar m37part): 1 at night the call office and the cold store (BLANK IV and V through the site frame's Stray
 //      doors), the light well (the roof stair), not NOW's kiosk (door 4 shut); 2 by day all four.
 //      AJARTEST map29SecretsNight=1, map29SecretsDay=1.
+// The end NOW (2026-12-23, the rough version; map_secondfix NOW_FRAME, map29.zs StartInTheVault):
+//   38 the walk home with VIOLET by real movement and real USE, from Vadim's own start in the vault (StartInTheVault):
+//      VIOLET taken, the stair, through RED into the Palace's back room (190 refuses VIOLET, the room's west wall bare,
+//      no exit there), through YELLOW in b into X2, its way out, the street, the fallen gate, door 4, NOW's square (the
+//      time label's words before and after), in at the shelter's open doorway (it takes no door), up the stair into the
+//      night room, VIOLET hung in the brass frame there (128) from inside, out through it: the level ends.
+//      AJARTEST map29HomeNow=1.
+//   50 the same walk from the level's own start with everybody dead (the cvar ajar_m29start 2, set here), a monster left
+//      in the level and the companies let stay (the other modes take both away): nobody alive, due or come shortly
+//      after the start, with VIOLET taken, through door 4, in the night room and at the end. AJARTEST map29HomeAllDead=1.
+//      Its counter-test, which must fail: EXTRA="+set ajar_m29start 1".
+//   39 pictures of it (tools/smoke_MAP29_39.cfg: one every 40 tics; the list at Pictures39).
 // The safe deposit's points are MAP01's coordinates + SD (2496, -2880), as map_secondfix.SD.
 
 class Map29Test : EventHandler
@@ -164,7 +176,7 @@ class Map29Test : EventHandler
 	AjarHandler h;
 	AjarDoor door;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 37 && k != 15 && k != 17 && k != 18 && k != 22) || (k >= 1 && k <= 9)) && level.mapname ~== "MAP29"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (k == 50 || (k >= 10 && k <= 39 && k != 15 && k != 17 && k != 18 && k != 22) || (k >= 1 && k <= 9)) && level.mapname ~== "MAP29"; }
 	bool Check(string what, bool ok, string info = "")
 	{
 		checks++;
@@ -410,6 +422,8 @@ class Map29Test : EventHandler
 		else if (mode == 35) Walk35(mo);
 		else if (mode == 36) Pictures36(mo);
 		else if (mode == 37) Secrets37(mo);
+		else if (mode == 38 || mode == 50) Home38(mo);
+		else if (mode == 39) Pictures39(mo);
 	}
 	// a save loaded (modes 17, 18: the cfg saves and loads): what stood at the load. (A transient field is not in the
 	// save: after a load it is false again. WorldLoaded is not seen with the save's handler.)
@@ -2068,6 +2082,7 @@ class Map29Test : EventHandler
 		if (p.x >= 2800 && p.x <= 3504 && p.y >= -1472 && p.y <= -1344) return "yard stair";
 		if (p.x >= 2880 && p.x <= 4416 && p.y >= -1344 && p.y <= -192) return "yard";
 		if (p.x >= 2048 && p.x <= 2480 && p.y >= -2944 && p.y <= 64) return "street";
+		if (p.x >= 2480 && p.x <= 2800 && p.y >= 8336 && p.y <= 8592) return "night room NOW";
 		if (p.y > Map29.NOW_Y) return "now";
 		if (p.x >= 1536 && p.x <= 2816 && p.y > 64 && p.y <= 1152) return "square";
 		return "elsewhere";
@@ -2572,11 +2587,192 @@ class Map29Test : EventHandler
 	}
 	override void WorldUnloaded(WorldEvent e)
 	{
+		if (AllDead50()) CVar.FindCVar("ajar_m29start").SetInt(0);
+		if (Testing() && !finished && (AllDead50() || CVar.GetCVar("ajar_autotest").GetInt() == 38))
+		{
+			Nobody50("AtTheEnd");
+			Check("wentHomeNowThroughViolet", home6 && h && !h.carried && violet && violet.frame == F(HOME_NOW) && h.wayOutBuilt && lastIn == "night room NOW", "last in " .. lastIn .. ", hand " .. (h ? Hand() : "?"));
+			Done(Done38());
+			CVar.FindCVar("ajar_autotest").SetInt(0);
+			return;
+		}
 		if (!Testing() || finished || CVar.GetCVar("ajar_autotest").GetInt() != 6) return;
 		CompaniesOnTheDaysWay();
 		Check("wentHomeThroughVioletWithRed", home6 && h && h.carried == b1 && b1.Label() == "RED", "hand " .. (h ? Hand() : "?"));
 		Done(Done6());
 		CVar.FindCVar("ajar_autotest").SetInt(0);       // (the next map's tests stay out)
+	}
+
+	// --- 38, 39: the end NOW (2026-12-23, the rough version) -----------------------------------------------------------
+	const HOME_NOW = 128;                  // map_secondfix NOW_FRAME: the brass frame in the night room over NOW's shelter
+	const VIOLET_FAR = 205;
+	const HOME_MOUTH = 590;
+	// the exits by crossing among the way out's mouths: how many are south of NOW_Y (none, ever), how many north
+	string Mouths(out int then, out int now)
+	{
+		then = now = 0;
+		int all = 0;
+		let it = level.CreateLineIdIterator(HOME_MOUTH);
+		int i;
+		while ((i = it.Next()) >= 0)
+		{
+			Line l = level.lines[i];
+			all++;
+			if (l.special == 243 && (l.activation & SPAC_Cross)) { if (l.v1.p.y > Map29.NOW_Y) now++; else then++; }
+		}
+		return String.Format("%d mouth lines, exits %d THEN, %d NOW", all, then, now);
+	}
+	string lastIn;                 // the last step's place: where he was as the level ended
+	void Home38(Actor mo)
+	{
+		int a, b;
+		string s;
+		if (S())
+		{
+			mo.bDontThrust = true;
+			mo.player.cheats |= CF_NOTARGET;
+			FindDoors();
+			M().StartInTheVault(PlayerPawn(mo));
+			Next();
+		}
+		if (S() && Waited(5))
+		{
+			Check("startsByDayInTheVault", M().morning && M().turnAt >= 0 && Region(mo) == "vault" && !h.carried && violet && !violet.frame, RW(mo) .. "; " .. DoorS(violet));
+			Check("theNightsLinesHang", M().LinesHung() && LinkedTo(BRASS, PAT_RED) && LinkedTo(PAT_RED, BRASS) && LinkedTo(FRAME_B, PAT_YELLOW), DoorS(b1) .. "; " .. DoorS(b2));
+			Check("theWayOutsFrameEmpty", F(HOME_NOW) && !F(HOME_NOW).door && F(HOME_NOW).pos.y > Map29.NOW_Y && !h.wayOutBuilt, LineWords(HOME_NOW));
+			Nobody50("AtTheStart");
+			s = Mouths(a, b);
+			Check("noExitYet", a == 0 && b == 0, s);
+			Check("labelThen", AjarTimeLabel.Text(mo) == "40 YEARS BACK", AjarTimeLabel.Text(mo));
+			Next();
+		}
+		TakeAt(mo, "tookViolet", violet, 1618 + SDX, 320 + SDY, 0);
+		if (S() && (!AllDead50() || Waited(70))) { Nobody50("WithVioletTaken"); Next(); }      // (her company would have come by now)
+		WS(mo, 1200, 320);
+		LobbyUpTheStair(mo, "violet");
+		Through(mo, "violetThroughRedIntoTheBackRoom", PAT_RED, "nightroom");
+		// 190 is RED's alone
+		UseAt(mo, BRASS);
+		if (S()) { Check("redsFrameRefusesViolet", h.carried == violet && b1.frame == F(BRASS) && !h.wayOutBuilt, SaidNow()); Next(); }
+		WM(mo, 1480, -3808); RunOn(mo, 180, 20);
+		if (S()) { Check("theBackRoomsWestEndIsAWall", Region(mo) == "nightroom" && mo.pos.x > 1424, RW(mo)); Next(); }
+		WM(mo, 1584, -3760);
+		NightRoomToFrameB(mo);
+		UseAt(mo, FRAME_B);
+		if (S()) { Check("frameBRefusesViolet", h.carried == violet && b2.frame == F(FRAME_B), SaidNow()); Next(); }
+		Through(mo, "violetThroughYellowIntoX2", FRAME_B, "X2");
+		X2OutToStreet(mo, "violet");
+		if (S()) { Check("violetStillInHand", h.carried == violet, RW(mo)); Next(); }
+		WM(mo, 2224, -850); WM(mo, 2224, -300); WM(mo, 2288, -60);
+		if (S() && (M().gateDown || Waited(200))) { Check("theGateIsDown", M().gateDown, ""); Next(); }
+		WM(mo, 2288, 110);
+		IsIn(mo, "violetThroughTheGate", "square", 0);
+		WM(mo, 2218, 200); WM(mo, 2218, 480); WM(mo, 2240, 600);
+		if (S() && Ahead(mo, 90, 70))
+		{
+			Check("violetThroughDoor4", Region(mo) == "now" && h.carried == violet, RW(mo));
+			Check("labelNow", AjarTimeLabel.Text(mo) == "YOUR OWN TIME", AjarTimeLabel.Text(mo));
+			Nobody50("ThroughDoor4");
+			Next();
+		}
+		// in at the shelter's open doorway: no frame there, a USE with VIOLET in hand does nothing
+		WM(mo, 2496, 8716);
+		UseNow(mo, 270);
+		Pause(2);
+		if (S())
+		{
+			int near = 0;
+			let fi = ThinkerIterator.Create("AjarFrame");
+			AjarFrame f;
+			while (f = AjarFrame(fi.Next())) if ((f.pos.xy - (2496, 8680)).Length() < 100) near++;
+			Check("theShelterDoorwayTakesNoDoor", !near && h.carried == violet && !violet.frame && !h.wayOutBuilt && h.said == "", String.Format("%d frames near; ", near) .. SaidNow());
+			Next();
+		}
+		WM(mo, 2496, 8650); WM(mo, 2550, 8560);
+		IsIn(mo, "upTheStairIntoTheNightRoom", "night room NOW", 64);
+		if (S()) { Check("violetCarriedIn", h.carried == violet, RW(mo)); Next(); }
+		WM(mo, 2640, 8464);
+		UseAt(mo, HOME_NOW);
+		if (S())
+		{
+			s = Mouths(a, b);
+			Check("heStandsInTheNightRoom", Region(mo) == "night room NOW" && abs(mo.pos.z - 64) < 2, RW(mo));
+			if (Check("violetHungInTheNightRoom", violet.frame == F(HOME_NOW) && !h.carried && h.wayOutBuilt && LinkedTo(HOME_NOW, VIOLET_FAR) && LinkedTo(VIOLET_FAR, HOME_NOW),
+				SaidNow() .. "; " .. DoorS(violet))) actions++;
+			Check("theWayOutSaid", h.said.IndexOf("That is the way out.") >= 0, SaidNow());
+			Check("theExitsNowOnly", a == 0 && b > 0, s);
+			Check("twoDoorActionsByDay", actions == 2, String.Format("%d", actions));
+			Nobody50("InTheNightRoom");
+			home6 = true;
+			Next();
+		}
+		W(mo, Off(HOME_NOW, 40), 500);
+		if (S()) { lastIn = Region(mo); if (Ahead(mo, InAngle(HOME_NOW) + 180, 40)) Next(); }
+		if (S() && Waited(70)) { Check("wentHomeNow", false, "still in the level: " .. RW(mo)); Done(Done38()); }
+	}
+	// 50: the start with everybody dead. The cvar is set before the level's first tic, so that the level's own start
+	// runs (one given on the command line is left: the counter-test).
+	bool AllDead50() { return Testing() && CVar.GetCVar("ajar_autotest").GetInt() == 50; }
+	string Done38() { return AllDead50() ? "map29HomeAllDead" : "map29HomeNow"; }
+	int came50;                    // monsters that came after the level's start
+	override void WorldLoaded(WorldEvent e)
+	{
+		if (e.IsSaveGame || !AllDead50()) return;
+		if (!CVar.GetCVar("ajar_m29start").GetInt()) CVar.FindCVar("ajar_m29start").SetInt(2);
+		AjarHandler(EventHandler.Find("AjarHandler")).keepAmbushers = true;
+		FindDoors();               // (the blanks, before the start cuts them)
+		came50 = 0;
+	}
+	void Nobody50(string when)
+	{
+		if (!AllDead50()) return;
+		int alive = 0, due = 0;
+		string who;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (a is "AjarAmbush") due++;
+			if (a.bIsMonster && a.health > 0 && alive++ < 4) who = who .. String.Format("; %s at (%.0f, %.0f)", a.GetClassName(), a.pos.x, a.pos.y);
+		}
+		Check("nobodyAlive" .. when, !alive && !due && !came50 && M().startKept,
+			String.Format("%d alive, %d due, %d came; %d kept from coming at the start%s", alive, due, came50, M().startKept, who));
+	}
+
+	// 39 (day, the night's work done by script at tic 2; one picture every 40 tics):
+	//   1 NOW, straight ahead as he comes out of door 4; 2 from door 4, turned to the shelter; 3 the shelter's open doorway, 110 before it
+	//   4 at a slant from the east; 5 at the doorway, inward; 6 the landing, into the night room
+	//   7 in the night room: the empty brass frame; 8 VIOLET's far side; 9 from the landing back out onto the square
+	//   10 THEN, 60 before door 4 from the east; 11 100 before it; 12 THEN, from the gateway
+	//   13 VIOLET hung (at 485): the brass frame from the west; 14 close; 15 the far side, open
+	//   16 the frame at a slant; 17 the far side at a slant; 18 the doorway again
+	//   19 THEN: 190 with RED
+	void Pictures39(Actor mo)
+	{
+		if (tic == 1) { mo.bDontThrust = true; mo.player.cheats |= CF_NOTARGET; FindDoors(); }
+		if (tic == 2) M().StartInTheVault(PlayerPawn(mo));
+		if (tic == 483) { Carry(violet); HangBy(mo, violet, HOME_NOW); }
+		if (tic == 5) Pose(mo, 2240, 8860, 270);
+		if (tic == 45) Pose(mo, 2240, 8850, 326);
+		if (tic == 85) Pose(mo, 2496, 8800, 270);
+		if (tic == 125) Pose(mo, 2560, 8820, 235);
+		if (tic == 165) Pose(mo, 2496, 8715, 270);
+		if (tic == 205) Pose(mo, 2540, 8606, 285);
+		if (tic == 245) Pose(mo, 2520, 8464, 0);
+		if (tic == 285) Pose(mo, 2760, 8464, 180);
+		if (tic == 325) Pose(mo, 2496, 8606, 90);
+		if (tic == 365) Pose(mo, 2330, 644, 139);
+		if (tic == 405) Pose(mo, 2376, 604, 139);
+		if (tic == 445) Pose(mo, 2288, 60, 96);
+		if (tic == 485) Pose(mo, 2520, 8464, 0);
+		if (tic == 525) Pose(mo, 2740, 8464, 0);
+		if (tic == 565) Pose(mo, 2760, 8464, 180);
+		if (tic == 605) Pose(mo, 2700, 8400, 32);
+		if (tic == 645) Pose(mo, 2600, 8540, 200);
+		if (tic == 685) Pose(mo, 2496, 8800, 270);
+		if (tic == 725) Pose(mo, 1500, -3808, 0);
+		mo.vel = (0, 0, 0);
+		if (tic == 800) Done("map29Pictures39");
 	}
 
 	// --- 7: the ways by the hour and the morning's conditions (posed starts; real movement and real USE) --------------
@@ -3477,6 +3673,7 @@ class Map29Test : EventHandler
 	}
 	override void WorldThingSpawned(WorldEvent e)
 	{
+		if (AllDead50() && tic > 0 && e.Thing && e.Thing.bIsMonster) came50++;
 		if (!Testing() || CVar.GetCVar("ajar_autotest").GetInt() != 6) return;
 		let a = e.Thing;
 		if (!a || !a.bIsMonster) return;
