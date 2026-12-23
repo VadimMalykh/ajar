@@ -24,10 +24,11 @@ What this module lays:
   frame c      MAP30's (107, the market hall's east wall x 3216, y -3456..-3392, a reveal of 4, the frame's mouth at x
                3220, facing west), PINK hung in it from the start, ten years rusted (ajarmap.door(old=10)).
   frame b      MAP30's place (106, the auditorium's south wall on its lowest tier, x 1184..1248, a reveal of 4, the mouth
-               at y -3572, facing north), a bay (YELLOW, and the way-out door VIOLET), its brass plate west of it.
-  the night room   ajarmap.way_home (VIOLET's far side in its west end, the brass frame 190 in its east end) south of the
-               Palace at x 1424..1744, y -3936..-3680, floor 48: a passage 96 wide (x 1536..1632) from the auditorium's
-               back tier (floor 48) through its south wall.
+               at y -3572, facing north), a bay (YELLOW alone; until 2026-12-23 the way-out door VIOLET too), its brass plate west of it.
+  the back room   (until 2026-12-23 the level's night room, ajarmap.way_home; the way out is NOW's now, at the shelter:
+               map_secondfix.now_square) south of the Palace at x 1424..1744, y -3936..-3680, floor 48: frame 190 in its
+               east end, RED's alone (recess only=5, a plain trim, no way out), its west end bare wall; a passage 96 wide
+               (x 1536..1632) from the auditorium's back tier (floor 48) through its south wall.
   the night door   from the lobby's south wall (x 3600..3696, where bay 105 was) south and west to the market hall's east
                wall (y -3232..-3136): a staff passage 96 wide (floor 0, 8 the last stretch), the door at its end opening
                from the passage's side only (as the call office's front door) and a jib door from the market's (its wall,
@@ -35,7 +36,7 @@ What this module lays:
 """
 import ajarmap
 import backrooms as XR
-from ajarmap import BLUE, YELLOW, PINK, VIOLET
+from ajarmap import RED, BLUE, YELLOW, PINK, VIOLET
 from udmf import rect
 
 X1, X2, X3 = XR.X1, XR.X2, XR.X3
@@ -213,7 +214,7 @@ def frame_c(M):
 
 
 def frame_b(M):
-    """Frame b in the auditorium's south wall on its lowest tier: a bay (YELLOW; and VIOLET, the way-out door), a reveal
+    """Frame b in the auditorium's south wall on its lowest tier: a bay (YELLOW alone since 2026-12-23), a reveal
     of the auditorium's wall before it, its brass plate on the wall west of it."""
     m = M.m
     T = M.TOWN
@@ -228,11 +229,19 @@ def frame_b(M):
 
 
 def night_room(M):
-    """The night room south of the Palace (way_home: VIOLET's far side, the brass frame), its passage from the
-    auditorium's back tier."""
+    """The Palace's back room, RED's: the night room's walls (the fitters' sheet names it so), frame 190 in its east end
+    for RED alone, in a plain trim (since 2026-12-23, Vadim: "Yes go with 1 for map29 end": the way out is NOW's, at the
+    shelter; until then ajarmap.way_home stood here), its passage from the auditorium's back tier."""
     m = M.m
     T = M.TOWN
-    ajarmap.way_home(m, *NIGHT_ROOM, VIOLET, floor=NIGHT_FLOOR)
+    x, y = NIGHT_ROOM
+    ajarmap.room(m, [x, x + 320], [y, y + 96, y + 160, y + 256], lambda i, j: j == 1, ceil=NIGHT_FLOOR + 160, light=150,
+                 wall="AJXW2", ftex="AJXG2", rug="AJXR2", ctex="AJXC2", floor=NIGHT_FLOOR)
+    ajarmap.recess(m, (x + 320, y + 96), (x + 320, y + 160), (1, 0), NIGHT_FLOOR, ajarmap.HOME, ajarmap.far_id(RED),
+                   home=ajarmap.far_id(RED), only=5)
+    m.line((x + 320, y + 96), (x + 320, y + 160), upper="AJXW2", dontpegtop=True)      # over the frame the room's wall
+    for cx, cy in ((32, 48), (32, 208), (288, 48), (288, 208)):
+        m.thing(x + cx, y + cy, 35)                               # candelabra
     x1, y1, x2, y2 = NIGHT_PASSAGE
     m.sector(rect(*NIGHT_PASSAGE), floor=NIGHT_FLOOR, ceil=NIGHT_FLOOR + 128, **NIGHT_HALL)
     m.cut((x1, y2), (x2, y2))

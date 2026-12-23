@@ -110,7 +110,9 @@ class AjarFitter play
 	static bool WayOutDoor(AjarHandler h, AjarDoor d)
 	{
 		let g = h.FindFrame(HOME);
-		return d && g && g.args[1] && g.args[4] != 4 && !d.IsPair() && d.args[0] == g.args[1];
+		// (5: a plain frame for one door, no way out: MAP29's since 2026-12-23, RED's; its way out is another frame, and
+		// its bay takes its own door alone)
+		return d && g && g.args[1] && g.args[4] != 4 && g.args[4] != 5 && !d.IsPair() && d.args[0] == g.args[1];
 	}
 
 	static bool Fits(AjarHandler h, AjarDoor d, AjarFrame f) { return Fitted(d) == f.args[1] || WayOutDoor(h, d); }

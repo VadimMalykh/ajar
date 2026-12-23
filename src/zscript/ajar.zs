@@ -1595,6 +1595,7 @@ class AjarHandler : EventHandler
 			&& !(level.mapname ~== "UTURN")      // (the return wall lab's company: its tests keep or clear them, uturntest.zs)
 			&& !(level.mapname ~== "TRIO")       // (the Trio lab's pen: triotest.zs)
 			&& !(level.mapname ~== "MAP11" && autotest == 12) && !(level.mapname ~== "MAP13" && autotest == 4)     // (the wings' residents, counted then cleared: map11wing.zs, map13test.zs)
+			&& !(level.mapname ~== "MAP29" && autotest == 50)      // (its start with everybody dead: a monster left in the level is to be seen, map29test.zs)
 			&& !(level.mapname ~== "FLIP")       // (the 64 Flip lab's imp: fliptest.zs)
 			&& !(level.mapname ~== "BOOTH")      // (the control booth trial's company: boothtest.zs)
 			&& !(level.mapname ~== "LOOP")       // (the loop lab's flood and MAP01's company: looptest.zs)
