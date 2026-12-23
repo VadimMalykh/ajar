@@ -643,6 +643,9 @@ KIOSK_GAP = (-448, -384)                # its doorway in the front at y -640 (16
 KIOSK_MEGA = (-352, -768)               # the megasphere
 NOW_WICKET = (432, 496)                 # the depot's gate from the lane (MAP28's wicket) under the porch: Doom's stone
 NOW_HEAD_TAG = 2950                     # the old bus's heads' 3D floors: tags from here on (none of MAP29's own)
+NOW_FRAME = 128                         # the way out's brass frame at the shelter (MAP28's id for its own; 190 is RED's)
+NOW_FRAME_MOUTH = ((288, -208), (352, -208))
+NOW_NIGHT_ROOM = (304, -560)            # the night room's south-west corner (MAP10's, MAP22's, MAP28's), floor 0 here
 NOW_CTL_Y = NDY                         # their control sectors west of everything, at NOW's y
 
 
@@ -724,7 +727,13 @@ def now_square():
     S.line((k1, -656), (k2, -656), upper="AJSAFE", dontpegtop=True)
     S.thing(*KIOSK_MEGA, 83)
     # the shelter's brass door Doom's stone; the route board: line 4 lit (it runs: the turn's doorway)
-    stone((288, -208), (352, -208), (0, -1), trim=BRASS)
+    # (since 2026-12-23 no stone: the level's way out, an empty brass frame where MAP10's working one stands; Vadim:
+    # "Yes go with 1 for map29 end". VIOLET hung in it opens onto the night room behind, now_night_room() below)
+    ajarmap.recess(S, *NOW_FRAME_MOUTH, (0, -1), 0, NOW_FRAME, ajarmap.far_id(VIOLET), trim=BRASS,
+                   home=ajarmap.far_id(VIOLET))
+    S.line(*NOW_FRAME_MOUTH, id=ajarmap.HOME_MOUTH)
+    S.thing(320, -180, 9800, height=84, args=(255, 196, 112, 120))      # lit: a warm light over it, under the canopy (a
+    #                                                                     fixture for it is the finished version's)
     for i in range(8):
         p, q = (512, -56 - 16 * i), (512, -72 - 16 * i)
         piece(p, q, f"AJR{i + 1}{7 if i + 1 == 4 else 0}", exact=True)
@@ -779,7 +788,23 @@ def now_square():
             elif s["id"] != NOW_SKY_TAG:
                 ids = str(s["raw"].get("moreids", "")).split()
                 s["raw"] = dict(s["raw"], moreids=" ".join(ids + [str(NOW_SKY_TAG)]))
+    now_night_room(S)
     return first, len(m.sectors), counts, nxt
+
+
+def now_night_room(S):
+    """The night room of the way out, behind the shelter where MAP10, MAP22 and MAP28 have theirs (ajarmap.way_home's
+    room, clean): VIOLET's far side in its west end; the brass frame that way_home has in the east end is the shelter's
+    door, so the east end is the room's bare wall. No way in but VIOLET. Both mouths, the frame's and the far side's, are
+    way_home's (HOME_MOUTH): VIOLET hung in the frame, walking into either ends the level (AjarHandler.ComeHome)."""
+    x, y = NOW_NIGHT_ROOM
+    ajarmap.room(S, [x, x + 320], [y, y + 96, y + 160, y + 256], lambda i, j: j == 1, ceil=160, light=150,
+                 wall="AJXW2", ftex="AJXG2", rug="AJXR2", ctex="AJXC2", floor=0)
+    a, b = (x, y + 96), (x, y + 160)
+    ajarmap.recess(S, a, b, (-1, 0), 0, ajarmap.far_id(VIOLET), NOW_FRAME, far_colour=VIOLET)
+    S.line(a, b, id=ajarmap.HOME_MOUTH, upper="AJXW2", dontpegtop=True)      # (over it the room's wall, as MAP28's)
+    for cx, cy in ((32, 48), (32, 208), (288, 48), (288, 208)):
+        S.thing(x + cx, y + cy, 35)                               # candelabra
 
 
 _now = now_square()

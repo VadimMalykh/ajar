@@ -1550,7 +1550,9 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   kept; and how MAP30's start AFTER "by LINE 6" (his word, 2026-12-11) follows from where MAP29 then ends: from
   NOW no door leads on (`STORY.md`, "How a time door reaches"). **A**. **Designed 2026-12-23 and put to him**
   ("MAP29: the way home: the design, as put to Vadim", at the end): Claude's pick, the level ends NOW at the
-  shelter's brass frame with VIOLET carried through door 4; the other way, a scene after the swap. Not answered.
+  shelter's brass frame with VIOLET carried through door 4; the other way, a scene after the swap. **Answered
+  2026-12-23**: "Yes go with 1 for map29 end": the end NOW. A **rough version** to play stands in the task
+  `map29-end-now` ("MAP29: the end NOW: the rough version", at the end); the finished one is owed.
 - **C: the fights are not balanced by play**: the turn's three waves (19) and VIOLET's company (MAP01's five and
   fifteen more on the way back) are Claude's first numbers.
 - **His third play, 2026-12-11** (a Google Doc, four notes with four pictures; one is MAP11's board): he played past
@@ -72104,5 +72106,28 @@ short scene, made as the turn's is, shows him with RED crossing the square and g
 turning to NOW; then MAP30. Cheap, the model untouched, RED in his hands. Weak: he watches his way home instead of
 walking it, and the Palace by day is shut, so how he came to the square is not shown.
 
+**His pick (2026-12-23): "Yes go with 1 for map29 end"**: the level ends NOW at the shelter, VIOLET carried through
+door 4; the scene after the swap is not built. ("MAP29: the end NOW: the rough version", below.)
+
 **After his pick:** a rough playable version in a worktree first (the end alone, from the vault on), for him to
 play; the model, the full checks and the merge after that.
+
+## MAP29: the end NOW: the rough version (2026-12-23)
+
+Task `map29-end-now`. (What is built, what is rough, the tests that fail, what he is to judge: below, written as built.)
+
+### For the finished version: RED left hung, read against MAP30 (a reader, 2026-12-23)
+
+- Nothing MAP30 shows THEN or NOW contradicts RED staying hung in the Palace's frame 190: the back room is not built
+  in MAP30 and the bank shows only its shut front.
+- AFTER, MAP30's RED hangs in the old cell's frame 111 with its far side 261 in the old hall's west wall
+  (`tools/ajarend.py:634-639`; `src/zscript/loop.zs:24-25`), and that hall stands at the safe deposit's place: 261 is
+  the bank's own RED spot, 192 east of MAP29's pattern 201 (`tools/map_secondfix.py:815`, 1364). So the RED he leaves
+  hung at MAP29's end can be the same line, found eighty years on; no note said until now where 111's RED came from.
+- The notes that go stale with the new end and are to be rewritten in the finished version: PLAN.md "RED is the door
+  he never leaves hanging" and "RED was not left hanging" (about lines 61929-61933), "P: RED goes home in his hands"
+  (about 63529, 63400), and `STORY.md:282` "the level ends in the Palace's night room THEN". "RED is not rusted in
+  MAP30" then rests on Vadim's option C alone (`STORY.md:452`, by assertion), with 261 named as the bank end of the
+  line left in 190.
+- Open, older than this task: MAP30's auditorium has an unbroken south wall where MAP29 has the 96-wide opening to the
+  back room (`tools/map_secondfix_town.py:428-430` against `tools/map_secondfix_v4.py:63`, 231-241).

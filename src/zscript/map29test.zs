@@ -142,6 +142,13 @@
 //      cvar m37part): 1 at night the call office and the cold store (BLANK IV and V through the site frame's Stray
 //      doors), the light well (the roof stair), not NOW's kiosk (door 4 shut); 2 by day all four.
 //      AJARTEST map29SecretsNight=1, map29SecretsDay=1.
+// The end NOW (2026-12-23, the rough version; map_secondfix NOW_FRAME, map29.zs StartInTheVault):
+//   38 the walk home with VIOLET by real movement and real USE, from Vadim's own start in the vault (StartInTheVault):
+//      VIOLET taken, the stair, through RED into the Palace's back room (190 refuses VIOLET, the room's west wall bare,
+//      no exit there), through YELLOW in b into X2, its way out, the street, the fallen gate, door 4, NOW's square (the
+//      time label's words before and after), VIOLET hung in the empty brass frame at the shelter (128), into it: the
+//      level ends. AJARTEST map29HomeNow=1.
+//   39 pictures of it (tools/smoke_MAP29_39.cfg: one every 40 tics; the list at Pictures39).
 // The safe deposit's points are MAP01's coordinates + SD (2496, -2880), as map_secondfix.SD.
 
 class Map29Test : EventHandler
@@ -164,7 +171,7 @@ class Map29Test : EventHandler
 	AjarHandler h;
 	AjarDoor door;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 37 && k != 15 && k != 17 && k != 18 && k != 22) || (k >= 1 && k <= 9)) && level.mapname ~== "MAP29"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return ((k >= 10 && k <= 39 && k != 15 && k != 17 && k != 18 && k != 22) || (k >= 1 && k <= 9)) && level.mapname ~== "MAP29"; }
 	bool Check(string what, bool ok, string info = "")
 	{
 		checks++;
@@ -410,6 +417,8 @@ class Map29Test : EventHandler
 		else if (mode == 35) Walk35(mo);
 		else if (mode == 36) Pictures36(mo);
 		else if (mode == 37) Secrets37(mo);
+		else if (mode == 38) Home38(mo);
+		else if (mode == 39) Pictures39(mo);
 	}
 	// a save loaded (modes 17, 18: the cfg saves and loads): what stood at the load. (A transient field is not in the
 	// save: after a load it is false again. WorldLoaded is not seen with the save's handler.)
@@ -2572,11 +2581,133 @@ class Map29Test : EventHandler
 	}
 	override void WorldUnloaded(WorldEvent e)
 	{
+		if (Testing() && !finished && CVar.GetCVar("ajar_autotest").GetInt() == 38)
+		{
+			Check("wentHomeNowThroughViolet", home6 && h && !h.carried && violet && violet.frame == F(HOME_NOW) && h.wayOutBuilt, "hand " .. (h ? Hand() : "?"));
+			Done("map29HomeNow");
+			CVar.FindCVar("ajar_autotest").SetInt(0);
+			return;
+		}
 		if (!Testing() || finished || CVar.GetCVar("ajar_autotest").GetInt() != 6) return;
 		CompaniesOnTheDaysWay();
 		Check("wentHomeThroughVioletWithRed", home6 && h && h.carried == b1 && b1.Label() == "RED", "hand " .. (h ? Hand() : "?"));
 		Done(Done6());
 		CVar.FindCVar("ajar_autotest").SetInt(0);       // (the next map's tests stay out)
+	}
+
+	// --- 38, 39: the end NOW (2026-12-23, the rough version) -----------------------------------------------------------
+	const HOME_NOW = 128;                  // map_secondfix NOW_FRAME: the brass frame at the shelter on NOW's square
+	const VIOLET_FAR = 205;
+	const HOME_MOUTH = 590;
+	// the exits by crossing among the way out's mouths: how many are south of NOW_Y (none, ever), how many north
+	string Mouths(out int then, out int now)
+	{
+		then = now = 0;
+		int all = 0;
+		let it = level.CreateLineIdIterator(HOME_MOUTH);
+		int i;
+		while ((i = it.Next()) >= 0)
+		{
+			Line l = level.lines[i];
+			all++;
+			if (l.special == 243 && (l.activation & SPAC_Cross)) { if (l.v1.p.y > Map29.NOW_Y) now++; else then++; }
+		}
+		return String.Format("%d mouth lines, exits %d THEN, %d NOW", all, then, now);
+	}
+	void Home38(Actor mo)
+	{
+		int a, b;
+		string s;
+		if (S())
+		{
+			mo.bDontThrust = true;
+			mo.player.cheats |= CF_NOTARGET;
+			FindDoors();
+			M().StartInTheVault(PlayerPawn(mo));
+			Next();
+		}
+		if (S() && Waited(5))
+		{
+			Check("startsByDayInTheVault", M().morning && M().turnAt >= 0 && Region(mo) == "vault" && !h.carried && violet && !violet.frame, RW(mo) .. "; " .. DoorS(violet));
+			Check("theNightsLinesHang", M().LinesHung() && LinkedTo(BRASS, PAT_RED) && LinkedTo(PAT_RED, BRASS) && LinkedTo(FRAME_B, PAT_YELLOW), DoorS(b1) .. "; " .. DoorS(b2));
+			Check("theShelterFrameEmpty", F(HOME_NOW) && !F(HOME_NOW).door && F(HOME_NOW).pos.y > Map29.NOW_Y && !h.wayOutBuilt, LineWords(HOME_NOW));
+			s = Mouths(a, b);
+			Check("noExitYet", a == 0 && b == 0, s);
+			Check("labelThen", AjarTimeLabel.Text(mo) == "40 YEARS BACK", AjarTimeLabel.Text(mo));
+			Next();
+		}
+		TakeAt(mo, "tookViolet", violet, 1618 + SDX, 320 + SDY, 0);
+		WS(mo, 1200, 320);
+		LobbyUpTheStair(mo, "violet");
+		Through(mo, "violetThroughRedIntoTheBackRoom", PAT_RED, "nightroom");
+		// 190 is RED's alone
+		UseAt(mo, BRASS);
+		if (S()) { Check("redsFrameRefusesViolet", h.carried == violet && b1.frame == F(BRASS) && !h.wayOutBuilt, SaidNow()); Next(); }
+		WM(mo, 1480, -3808); RunOn(mo, 180, 20);
+		if (S()) { Check("theBackRoomsWestEndIsAWall", Region(mo) == "nightroom" && mo.pos.x > 1424, RW(mo)); Next(); }
+		WM(mo, 1584, -3760);
+		NightRoomToFrameB(mo);
+		Through(mo, "violetThroughYellowIntoX2", FRAME_B, "X2");
+		X2OutToStreet(mo, "violet");
+		if (S()) { Check("violetStillInHand", h.carried == violet, RW(mo)); Next(); }
+		WM(mo, 2224, -850); WM(mo, 2224, -300); WM(mo, 2288, -60);
+		if (S() && (M().gateDown || Waited(200))) { Check("theGateIsDown", M().gateDown, ""); Next(); }
+		WM(mo, 2288, 110);
+		IsIn(mo, "violetThroughTheGate", "square", 0);
+		WM(mo, 2218, 200); WM(mo, 2218, 480); WM(mo, 2240, 600);
+		if (S() && Ahead(mo, 90, 70))
+		{
+			Check("violetThroughDoor4", Region(mo) == "now" && h.carried == violet, RW(mo));
+			Check("labelNow", AjarTimeLabel.Text(mo) == "YOUR OWN TIME", AjarTimeLabel.Text(mo));
+			Next();
+		}
+		UseAt(mo, HOME_NOW);
+		if (S())
+		{
+			s = Mouths(a, b);
+			if (Check("violetHungAtTheShelter", violet.frame == F(HOME_NOW) && !h.carried && h.wayOutBuilt && LinkedTo(HOME_NOW, VIOLET_FAR) && LinkedTo(VIOLET_FAR, HOME_NOW),
+				SaidNow() .. "; " .. DoorS(violet))) actions++;
+			Check("theWayOutSaid", h.said.IndexOf("That is the way out.") >= 0, SaidNow());
+			Check("theExitsNowOnly", a == 0 && b > 0, s);
+			Check("twoDoorActionsByDay", actions == 2, String.Format("%d", actions));
+			home6 = true;
+			Next();
+		}
+		W(mo, Off(HOME_NOW, 40), 500);
+		if (S() && Ahead(mo, InAngle(HOME_NOW) + 180, 40)) Next();
+		if (S() && Waited(70)) { Check("wentHomeNow", false, "still in the level: " .. RW(mo)); Done("map29HomeNow"); }
+	}
+
+	// 39: 1 the back room at night, 190 empty; 2 its bare west end; the start in the vault by script at 82: 3 VIOLET as he
+	// starts; 4 190 with RED hung; through door 4 after the turn, from THEN: 5 straight before it, 6 from the gateway, 7
+	// from the east 60 before it and 8 from the east 100 before it (the one side the shelter is seen from), 9 as he stands before it in the door's middle, turned; NOW: 10 the shelter from door 4, 11 the empty
+	// frame close, 12 straight ahead as he comes out of door 4; VIOLET hung by script at 482: 13 from door 4, 14 close, 15 at the mouth,
+	// 16 at a slant from the west; 17 from the east; 18 in the night room looking at VIOLET's far side; 19 its east end.
+	void Pictures39(Actor mo)
+	{
+		if (tic == 1) { mo.bDontThrust = true; mo.player.cheats |= CF_NOTARGET; FindDoors(); }
+		if (tic == 5) Pose(mo, 1470, -3808, 0);
+		if (tic == 45) Pose(mo, 1700, -3808, 180);
+		if (tic == 82) M().StartInTheVault(PlayerPawn(mo));
+		if (tic == 125) Pose(mo, 1500, -3808, 0);
+		if (tic == 165) Pose(mo, 2240, 600, 90);
+		if (tic == 205) Pose(mo, 2288, 60, 96);
+		if (tic == 245) Pose(mo, 2330, 644, 139);
+		if (tic == 285) Pose(mo, 2376, 604, 139);
+		if (tic == 325) Pose(mo, 2258, 690, 130);
+		if (tic == 365) Pose(mo, 2240, 8850, 320);
+		if (tic == 405) Pose(mo, 2496, 8790, 270);
+		if (tic == 445) Pose(mo, 2240, 8860, 270);
+		if (tic == 482) { Carry(violet); HangBy(mo, violet, HOME_NOW); }
+		if (tic == 485) Pose(mo, 2240, 8850, 320);
+		if (tic == 525) Pose(mo, 2496, 8790, 270);
+		if (tic == 565) Pose(mo, 2496, 8715, 270);
+		if (tic == 605) Pose(mo, 2440, 8740, 310);
+		if (tic == 645) Pose(mo, 2580, 8740, 215);
+		if (tic == 685) Pose(mo, 2760, 8464, 180);
+		if (tic == 725) Pose(mo, 2520, 8464, 0);
+		mo.vel = (0, 0, 0);
+		if (tic == 800) Done("map29Pictures39");
 	}
 
 	// --- 7: the ways by the hour and the morning's conditions (posed starts; real movement and real USE) --------------
