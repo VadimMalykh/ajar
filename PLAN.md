@@ -1903,6 +1903,12 @@ figure goes, the capsule door's look, RED leaving his hands, sound through the m
   Nothing designed; Claude's candidates (a setting read through glass, a secret left open, the floor that was
   walked, help passed forward by hand) in "Vadim's play notes of 2026-12-18", "MAP33: the goes help each other",
   at the end. Designed 2026-12-23 with the Pair, above, and refused in play the same day: still an idea to design.
+  Second try, on his "let's try number 1 and 2" (2026-12-23): the gantry fight (the turbine hall's second wave comes
+  when self 1 steps onto the gantry; his shots from above are fired again in go 2; all ten dead opens a bay of stores)
+  and part 3 seen ahead as left; a rough version in the worktree of task `map33-goes-together`, **his play owed**:
+  "MAP33: the gantry fight and part 3 seen ahead: the rough version", at the end. If he takes it, the full version
+  is owed: modes 3, 4, 5 and 7, the other skills, GLES after the last change, the wave arriving before wave 1 is won,
+  the tuning (go 1's crossing: free to run, dear to fight from; the stores), mode 7's two lost views.
 
 ### MAP34 "Borrowed Time"
 
