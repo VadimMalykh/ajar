@@ -763,7 +763,8 @@ of its own**; the one thing open that is named here is MAP27's (the keepers' thi
   of the wings' monsters, which the mode does not hold in its list and leaves awake, and lost souls born after the list was made
   (a pain elemental's, by the look of it). They walk on into H after the player and hit a sleeper on the way (seen: a cacodemon's ball, a lost soul's charge), which
   wakes with that attacker for its target. To do: `SpineAsleep` (`src/zscript/half25.zs`) stills every monster AFTER, not
-  the spine's alone, and takes the spat lost souls away; then the mode ten times with none failed. **C**.
+  the spine's alone, and takes the late lost souls and the shots in the air away; then the mode ten times with none failed. Tried in a scratch
+  package of main's code with the sleep and the check repeated in one run: none failed in 35, where 6 in 26 had. **C**.
 
 ### MAP26 "Any Door Will Do"
 
@@ -73221,7 +73222,8 @@ frame; the first shows the stand beside the machine, the fourth has the open lea
   the views 0, 5 to 5f, 11, 12, 22, 30, 30b ran through. **MODE 17 4/0 in 23 runs and 4/1 in one** (`hoAsleepAgain`, one
   monster of the spine awake after the test had put it to sleep); main's package 4/0 in 21 runs. The test's
   own, not the stand's or the wreck's: with the sleep and the check repeated in one run it failed 6 times in 26 on
-  main's package of 12-23, which has neither (this task's package: none in 34). What wakes them, and the mend: "Owed", MAP25.
+  main's package of 12-23, which has neither (this task's package: 1 in 60, the same
+  sleeper hit by the same cacodemon). What wakes them, and the mend: "Owed", MAP25.
 - MAP28: MODE 3 140/0 (and 140/0 before), 4 24/0 and 5 14/0 (twice each), 7 100/0, 9 66/0, 10 127/0, 13 30/0, 14 16/0, 16 38/0,
   30 8/0; the views 6, 8, 11, 12, 17, 28, 29 ran through.
 - `portalcheck.py`: 172 clean in both maps; no portal shows more than on main. `mapcheck.py`: two new SLOTs in each of MAP25
@@ -73235,6 +73237,12 @@ frame; the first shows the stand beside the machine, the fourth has the open lea
 - A quick build skips the solver, so MAP21's full proof is owed to the pack. `puzzle25.py` and `puzzle28.py` are
   unchanged from main and were run by themselves, exit 0: the FAIL lines of `puzzle28.py` are its record of older designs and the
   what-if "far_take", none in the design as built.
+
+**The last round**, on the packed build of bf1b23c8 (main d41c3e4c in it), checks/failed, no script error: MAP21 MODE 1 twice 107/0,
+2 17/0, 4 23/0, 9 49/0, 44 10/0, 45 ran through; MAP25 MODE 1 131/0, 16 12/0, 17 three times 4/0, 23 10/0; MAP28 MODE 4 24/0,
+5 14/0, 30 8/0; and MAP24 MODE 2 153/0, MAP27 MODE 3 55/0, MAP29 MODE 2 24/0, MAP33 MODE 1 without a failed line, to its end.
+`pkgdiff.py` against main's package: MAP21, MAP25, MAP28, the AJ21 pictures, textures.txt, mapinfo.txt and this task's eight
+scripts, nothing else.
 
 **Still open.**
 - The novella: `/home/vadim/ajar-novella/canon.md` (lines 95-96, 174-180) has him swap door No. 1 out of the machine on the
