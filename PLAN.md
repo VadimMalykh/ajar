@@ -1070,6 +1070,16 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   is dressed as the house's big run, with MAP23's bars and run card, which also pays "the cyberdemon's cave a
   cellar 700 wide with nothing in it", below. **B**.~~ **Built 2026-12-23** (the same section, "The big run"): MAP23's
   planks, for its big run has no bars. Nothing owed of this item; not played by Vadim yet.
+- **MODE 11 made steady** (found 2026-12-23 in the last round of `map27-keepers-eve`; small, a test's mend, no change of
+  play): The Chasm's war mode fails about every second run, on main too. On the eve its three lost souls kill each
+  other, and three checks then have no living pair ("pair -1": `warLoadUndoesTheKillSinceTheSave`,
+  `warKilledAfterAliveOnTheEve`, `warThenKilledOnTheEveOldCorpseInstead`); main's own miss is
+  `warAfterChasmDoorShotsCross`. To do: the tenants kept from each other in the test, or those checks named as
+  skipped when no pair lives; then four runs in a row with none failed. **C**.
+- **Open of MAP27 on 2026-12-23, in one place** (Claude on Fable, for the session that goes on): this item above;
+  the gate's leaf hung in the row on the eve is not drawn, only its opening (under "Doom's own doors", below:
+  Claude would take it next, small); the gate's leaves as bodies (the same item: only if the flat leaf bothers
+  Vadim in play); the music's stand-ins (his to choose); his play of the keepers' things and the big run.
 - ~~**Doom's own doors look medieval, not Doom's** (Vadim, 2026-12-20, same message: "that doors itself, looks
   more like something mideval, rather then doom's, right? Maybe we could rethink that later."). A new look for
   them, as a look board for his choice; with the item above, since what the door is decides how it looks.
