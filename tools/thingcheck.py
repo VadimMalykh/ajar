@@ -30,7 +30,7 @@ for name in sys.argv[1:]:
     T = [dict(t, type=t["args"][1]) if t["type"] == 20169 else t for t in T]
     # a comer of a common place (ajarthird.comer) is checked as the monster it will be, at its height (a flyer):
     # the groups of the parts can all be there at once
-    T = [dict(t, type=t["args"][0]) if t["type"] == 20174 else t for t in T]
+    T = [dict(t, type=t["args"][0]) if t["type"] in (20174, 20176) else t for t in T]
     T = [t for t in T if t["type"] in R]
     bad = 0
     for i, a in enumerate(T):

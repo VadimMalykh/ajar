@@ -1915,24 +1915,35 @@ figure goes, the capsule door's look, RED leaving his hands, sound through the m
 
 ### MAP33 "Third Person"
 
-- **C: the Pair behind bars between two parts.** Was proposed to drop: kept (see "Decided").
+- **C: the Pair behind bars between two parts.** Was proposed to drop: kept (see "Decided"). Designed 2026-12-23 with
+  "the goes help each other", below, as one thing, and put to Vadim: "MAP33: the Pair behind bars, "the door hung
+  for you": the design, as put to Vadim", at the end; a rough version played 2026-12-23: "No, I don't like it"
+  ("MAP33: the Pair behind bars: played and refused", at the end): taken out, the item stays owed with no design.
 - ~~**C: wrecks and scorched walls on the turbine hall's floor as go 1 sees it** from the gantry (the outline check:
   the outline has "bodies, wrecks, scorched walls"; built: the bodies at the posts). To solve first: the look
   and the detail pass are the same in every go ("nothing moves"), and this is seen in one go only.~~ Built
   2026-12-10, "MAP33: the wrecks and the scorched walls (built 2026-12-10)", at the end: the marks are tied to
   the bodies, so they are in go 1 from the start, in go 2 from each death, in go 3 by the record.
-- **To check later (Vadim, 2026-12-10: "add that to plan to check later"): test mode 6's `windByUse` fails.** In
-  the last round of `map33-wrecks` (2026-12-10) it was 0 twice running, and the same on main's own package: the
-  cfg's USE at t 1700 did not arrive and the script's fallback wound the clock at 1771 (`windInGoOne=1` passed).
-  It had passed that morning on main's e76a8b7 package; the round ran at a load average of 34 to 40. Not found:
-  the load, or something main brought. To do: run `tools/smoke_MAP33_6.cfg` on main's package on a quiet machine;
-  if it still fails, find what changed since e76a8b7. Details in "MAP33: the wrecks and the scorched walls".
-- **An idea, to design (Vadim, 2026-12-18): the goes help each other.** "Level idea was that several temporal
+- ~~**Test mode 6's `windByUse` fails** (Vadim, 2026-12-10: "add that to plan to check later").~~ Checked 2026-12-23
+  on main's package (ed180e12): the test's fault, not the game's. The cfg held USE for 3 tics only; when the game
+  stalls, several tics run at once and the press is lost. Old cfg, plain: 4 of 4 runs passed (load 6 to 24, wound at
+  t 1701 to 1703); its container paused by turns round t 1700: failed 2 of 2, as on 12-10 (0, by the script at 1771).
+  `tools/smoke_MAP33_6.cfg` now holds USE 40 tics (the script's fallback is at 70): 2 of 2 passed with the same pauses.
+  Likely open to the same: the cfgs that hold USE 3 to 12 tics (TEST_2, LAST_2, THIRD_4, 9, WATER_4, MAP33_2, 4).
+- ~~**An idea, to design (Vadim, 2026-12-18): the goes help each other.** "Level idea was that several temporal
   copies are going through the map together. But in practice they only place where they're really together is the
   last room. Maybe we can at least add something like, in my earlier go I see something that would help me later."
-  Nothing designed; Claude's candidates (a setting read through glass, a secret left open, the floor that was
-  walked, help passed forward by hand) in "Vadim's play notes of 2026-12-18", "MAP33: the goes help each other",
-  at the end.
+  The first design, with the Pair, above, was refused in play on 2026-12-23.~~ **Built** 2026-12-23 as the gantry
+  fight (the turbine hall's second wave comes when self 1 steps onto the gantry; his shots from above are fired
+  again in go 2; all of it dead opens a bay of stores) and part 3 seen ahead as left, and taken by Vadim in play on
+  2026-12-23 ("played, looks ok"): "MAP33: the gantry fight and part 3 seen ahead: the full version", at the end
+  (the design and the first checks: "...: the rough version", before it). Nothing of it is owed. Not yet seen by
+  him: the two bays the chaingunners left (R's south wall and east wall), shut with the stores' shutter picture
+  after his play.
+- **A test to mend: the lab THIRD's mode 8, `longRWon`, fails 1 of 17**, on main's package too (found 2026-12-23 in
+  this task's checks of the other maps; not this task's). It asks at tic 40 whether R is won, 38 tics after its
+  script kills the posts; since 2026-11-24 a dying pain elemental still counts, and one of R's posts is one. The
+  mend: ask later (`src/zscript/thirdtest.zs`, the cfg of THIRD's mode 8). No change of play.
 
 ### MAP34 "Borrowed Time"
 
@@ -72834,3 +72845,251 @@ leaf; square on, the open leaves hide much of the view through the gate.
 
 In the task's turn main brought `map29-end-now` (code in `ajar.zs`, `fitter.zs` and MAP29's own): packed again at 3e966a5,
 and on that package none failed: MAP27's MODE 1 70, 41 19, 7 95, 11 50, 2 75, the lab's MODE 18 36.
+
+## MAP33: the Pair behind bars, "the door hung for you": the design, as put to Vadim (2026-12-23, Claude on Fable; nothing built)
+
+Task `map33-goes-together`. Answers two owed items at once: "the Pair behind bars between two parts" and "the goes
+help each other" (Vadim, 2026-12-18). The generator is `tools/map_station.py` (`map_third.py` is the lab THIRD).
+
+**What the level allows (two readers, the code read, nothing run).** An earlier go never sees a later self, only what
+that self will have left; a later go sees the earlier selves alive. The record of a go is fixed: a later go cannot
+change what happened to an earlier one. And by the clock the later self is AHEAD wherever two parts are near: go 2
+fights the workshop at about 1 to 2 minutes and is in the yard at 2 to 3, go 1 reaches the pump room after two halls
+and the terrace at 6 to 7; the clocks meet only at the start (the boxes' glass onto S) and from 7:00 on (WAY1's lock,
+the gantry over R, the alarm). Waits today: go 1 on the terrace until 7:00; go 2 between R's win and the alarm.
+
+**Refused by that check: covering fire from the pump room into the workshop** (Claude's first design: a pen of
+monsters in the workshop, shot by self 1 through the Pair). Self 1 comes minutes after go 2 has left; a living pen in
+tag WORK would hold hall 2's win (third.zs:1185-1191); shots in the pump room are not recorded (last.zs:559-563);
+monsters do not aim through a door (optics.zs:17-19) and the 15 degree re-aim cannot work through one
+(common.zs:386-398); the workshop is window hall 2 and is seen from the terrace as go 2 leaves it.
+
+**The design: the two waits are joined by the Pair.** TEAL, two leaves. Leaf A leans on the yard's terrace (go 1)
+beside a frame whose mouth is barred; leaf B leans in the turbine hall R by the steel door (go 2) beside another.
+Sight and shots pass, nobody walks: the outline's "sight and shots between two selves, no walking" (PLAN 13976).
+- Go 1, on the terrace, the yard's group 1 on him: he hangs A. The level holds B as hung ("as the later self will
+  have left it": forced in ThirdBegin by DoorSet, not to be taken in go 1). The Pair opens, and behind the bars
+  stands his later self, green, firing past him into group 1: a stand-in played by the level, real damage. The
+  first time an earlier go sees a later self, and only through this door.
+- Go 2, R won, the wait for the alarm: B and the barred frame are beside his way to the steel door. He hangs B;
+  at self 1's tic A is hung again (plate.zs:340-363) and the Pair opens onto the terrace, where group 1 comes
+  again really (common.zs:203, 235) and self 1 fights it. He fires through the bars: he is the one go 1 saw.
+- Nothing is enforced, as with the gallery's fallen: if go 2 hangs no leaf or does not fire, group 1 still falls
+  by the record (common.zs:204) and no paradox comes of it. If go 1 hangs no leaf, go 2's door stays shut.
+- Go 3 sees both doors hung; self 2's shots from R are not recorded today (last.zs:605): for the full version.
+- With it, small: the pump shed (go 2's secret in the yard's west wall) stands open and emptied as go 1 sees the
+  yard from the terrace: seen ahead, of use later, as Vadim's own words had it.
+
+**To try in the engine before anything else** (a rough version in the worktree for Vadim to play; no model, no full
+checks before his word): bars on a frame's mouth (the mouth line carries USE special 130, ajarmap.py:159: bars on
+that edge or just before it); the stand-in's fire (monsters cannot aim through a door: fired by script from the
+terrace's side of the mouth, the figure drawn behind the bars); go 2's aim through the door when the two floors
+differ (autoaim finds nothing then, PLAN 2758: frame B on a floor of the terrace's height, or free look); that a
+replayed hang of a Pair leaf links its twin (by reading it does: ajar.zs:1165-1182).
+
+**Mode 6's `windByUse`**: to be run with this version's checks on a quiet machine (load 27 to 30 on 2026-12-23,
+three other tasks building).
+
+## MAP33: the Pair behind bars: the rough version (built 2026-12-23, to be played)
+
+Built as the design above has it (task `map33-goes-together`, not merged): no solver model, no detail pass, not the
+full round of checks. To play: `MAP=MAP33 ./run.sh` in the worktree.
+
+**What stands where** (`tools/map_station.py`).
+- Frame A, line 105: the terrace's east wall, mouth (5040, 3472..3536), by the way in from the stack court. Leaf A
+  leans at the terrace's south wall (4960, 3172), 330 from the frame and not beside it: the wall between carries the
+  GANTRY plate, the shutter and the wind plate, and there it lies on part 1's level, so group 1 is on whoever takes it.
+- Frame B, line 106: R's east wall north of the steel door, mouth (7040, 2984..3048), on a landing at height 0 (the
+  terrace's) up five steps of 21 from x 6824. Leaf B leans on R's floor south of the steel door (7020, 2784).
+- Each mouth's line carries the bars (`FRAME_BARS`: blocking, the grille tiled to the mouth's 96) and the frame's USE.
+- Moved for it: R's SWITCHGEAR plate to the south of the steel door (one pilaster there gone), the rim over the
+  terrace's east wall north of 3464 gone.
+- New things 20176 `AjarThirdAhead` (`ajarthird.standin`, `ajarthird.emptied`).
+
+**The code**: `src/zscript/ahead.zs` (new), called from `ThirdBegin`, `ThirdNextGo` and `ThirdTick` (third.zs);
+`ajar.zs` not touched. `AheadBegin` hangs leaf B by `DoorSet` in go 1 and marks it touched, so that `FirstDoors` leans
+it again for go 2 and no log has it. `AheadTick`: while the Pair is open self 2 stands behind B's bars, and a bullet each 4
+tics leaves A's side of the bars for the nearest of group 1 it sees within 70 degrees of the frame's way; the puff lets
+it through the player, and no monster turns on it. The pump shed's three things are not seen in go 1 (its doorway has no door:
+it always stood open).
+
+**Checks.** `tools/mapcheck.py map_station`: 0 problems. 
+- `MAP=MAP33 MODE=8` (new, `tools/smoke_MAP33_8.cfg`): 31 checks, 0 failed, on the package in `build/`, once under
+  backend 1 and once under GLES (`+vid_preferbackend 2`).
+  In it: B hung at go 1's start and not to be taken (a press through the opening is refused); A hung, the Pair open, the
+  stand-in there; its fire takes group 1 from 2400 to about 820 in 850 tics by itself, no shot on the player; the player
+  pushed for 40 tics, a zombie, a cacodemon and a lost soul all stop at the bars of A and of B; taken down, the figure goes, hung, it
+  is back; go 2: both leaves lean, B alone is a shut door, the Pair opens at self 1's tic; of 88 shots of
+  the player's through the bars 70 hit, 700 damage (GLES run; 52 of 91 in the other), autoaim finds a target in most; go 3: both hung by the record.
+  It goes by teleports and script: R won by script, the shots are LineAttack calls and not a weapon's key, and the end for a plate never held
+  is switched off (no self of this short run holds one).
+- `MODE=1`, the three goes to the level's exit: 334 checks, 0 failed, levelExited (nobody hangs the Pair in it). Run before
+  the grille's last change, which is of its picture only.
+- `tools/portalcheck.py` 105 and 106: nothing of the level can show inside either opening under GLES.
+- Not run: modes 2 to 7 (6's `windByUse` among them), skills other than 3, the other maps.
+
+**What the engine did.** Bars on the mouth's own line trouble neither the door, nor USE, nor the shots; the replayed
+hang links the twin with no change of ajar.zs.
+
+**Left rough.** The leaf of A stands open across part of the stack court's doorway. The stand-in alone would kill group 1
+in about 35 seconds (by its rate), so go 1's fight is easier than it was. In go 2 nothing says that the Pair has opened (the timetable's
+"1 is in the yard" is the cue). In go 3 self 2's shots from R are not fired again. The figure only turns
+and flashes. The wall beside frame B is burnt white by the leaf's glow.
+The package in `build/` is `./build.sh`'s with that last change of the grille put into MAP33's text by a script
+(the text compared with the generator's own: the same bytes); the next build makes it so by itself.
+
+## MAP33: the Pair behind bars: played and refused (Vadim, 2026-12-23)
+
+Vadim played the rough version from the worktree. In go 2 at 6:20 he stood before the turbine hall's barred frame, his
+leaf hung and shut (self 1 hangs the terrace's leaf only after 6:38): "Not sure if I get idea". Told what the door
+does and that the green figure of go 1 was himself: **"No, I don't like it."** No reason given.
+
+The code is taken out again in this task (frames 105 and 106, `ahead.zs`, mode 8, the shed emptied in go 1): the
+commits a6351c4d to e0f412b7 stay in the history for whoever wants the parts that worked in the engine (bars on a
+frame's mouth, a Pair leaf held hung by the level for one go, a replayed hang that links its twin, shots and autoaim
+through a barred door between floors of one height). Both items stay owed with no design: "the Pair behind bars
+between two parts" and "the goes help each other". What the rough version showed besides his word: a later go meets
+a shut door and nothing says what it waits for; the help changes nothing that the record has not fixed already.
+
+## MAP33: the gantry fight and part 3 seen ahead: the rough version (built 2026-12-23, to be played)
+
+The second try, after the refusal above: no door that waits, no figure played by the level, help that changes something.
+
+**The design, as given.**
+1. The turbine hall R has a second wave. It comes when self 1 steps onto the gantry over the hall.
+2. Go 1: R lies as won, as before; at the player's first step on the gantry the wave comes, alive, and fires up. What the player
+   fires from the gantry is written down. Nothing has to be killed; the shutter at the gantry's east end (GSHUT) is open in every go.
+3. Go 2: R's first fight as before. The wave comes at self 1's first tic on the gantry, at the same places; self 1 crosses above,
+   can be shot (never harmed) and fires the written shots again, really, aimed again at what lives in R. No paradox at the
+   gantry any more.
+   R is won, and the steel door open, on the first fight alone (changed the same day, before it was played: the wave must never
+   stand between go 2 and its plate; at first the win waited for the wave). The wave's death, by whoever's shots, opens the
+   STORES: a closet 128 north of the steel door, with a soulsphere, a box of rockets and a cell pack for the last hall (to be
+   tuned). Shut in go 1, where it is seen from the gantry; in go 3 its shutter opens at the tic it did in go 2.
+4. A plate in R winds the clock on to two seconds before self 1 comes.
+5. Go 3: R is its record, puppets only; self 1 fires nothing there.
+6. Seen ahead: in go 1 the pump shed is open and emptied; part 3's monsters in the relay room, the pond, the duct and the tower's
+   passage lie dead in goes 1 and 2, as go 3 will leave them.
+
+**What stands where.** The wave (skill): mancubi on the casings where their posts were (1, 2, 1, 3); barons on the floor north of
+the casings at (5720,2860), (6048,2880), (6376,2860) (1, 1, 3); cacodemons over the south side at (5560,2420), (6048,2420),
+(6560,2420) (1, 2, 3). Ten on skill 3, 6600 health. The brief said "3 barons leave the posts"; R's posts had none: the bays'
+kind 65 is a chaingunner. The three chaingunners are gone from the bays (which stand empty) and three barons are in the wave.
+The plate: the west end of the first casing (5246,2656), before whoever drops in from the mezzanine.
+With the mancubi no posts, their scorches, soots, burns and floodlights are gone too (three bursting posts are left of seven).
+
+**The code.** `src/zscript/gantry.zs` (new; its head has the rules): AjarThirdSecond (20176, `ajarthird.second`), AjarThirdEmptied
+(20177, `ajarthird.emptied`), GantryBegin, GantryTick, GantryCome, GantryThere, GantryWrites, AimsAt, GantryLives, GantryStores, GantryWon, GantryNext. Changed:
+third.zs (ThirdTick, ThirdBegin, ThirdNextGo, ThirdFuture, ThirdShutters: a win thing's args[2]: 1 keeps its shutter open, 2 makes it the stores'; HallLives leaves the wave out, ThirdSchedule,
+ThirdWind, ThirdWindHint), common.zs (CommonAim, CommonFired, CommonAimMissile, CommonDamaged), last.zs (LastRecordFire,
+LastSelvesFight), map_station.py (SECOND, WINDR, put3, mon3), LANGUAGE (MAP33_GO2, THIRD_SECOND1, THIRD_SECOND2, THIRD_SECONDWAIT,
+THIRD_SECONDDEAD). The stores: map_station.py, STORE (3386), in the place of R's third east bay (power33.py's list of the bays too).
+
+**The steel door and the wave.** STEEL's face had a block-monsters line already (`ajartime.shutter`, nomonsters), so nothing was
+added: a baron and a cacodemon driven at the open door stop at it, the player goes through. The stores' shutter has one too.
+
+**Checks.** `tools/mapcheck.py map_station`: 0 problems. All on the package in `build/`, 0 failed. That package is the build of
+c4fca85f with MAP33's wad made again by its generator alone and the changed scripts and texts put in, not a full `./build.sh`
+(the old wad made the same way was the full build's, byte for byte; the new map asks for no picture the package lacks).
+- `MAP=MAP33 MODE=8` (`tools/smoke_MAP33_8.cfg`): 36 checks. Go 1: the wave comes on the first step and turns on the player, whose
+  shots are written; the stores shut. Go 2: the steel door opens on the first fight alone, before the wave came, and stays
+  open; the plate winds to 70 tics before self 1; the wave comes at self 1's tic; 204 of 204 shots fired again, 135 hit, 4027
+  damage of the wave's 6600; no monster through the open steel door; the stores shut while any of the wave lives, open after with
+  their three things. Go 3: puppets only, no shot fired again, the stores' shutter at go 2's tic. By teleports; R's first fight and
+  the rest of the wave are killed by script.
+- `MODE=1`, the three goes to the exit: 359 checks. Go 2 leaves R at its win, before self 1 comes; the wave is never fought there.
+- `MODE=2`: 60 checks (its paradox is the one of the plate left for the last time). `MODE=6`: 73 checks.
+- Not run: modes 3, 4, 5 and 7 (7's two views of a dead mancubus's post are not taken any more), skills other than 3, the other
+  maps; GLES not since the stores. In all of them the script's player has god mode, but for go 1 on the gantry.
+
+**How hard the crossing is.** At a run from end to end (121 tics): 0 health lost in every run. Standing at the rail and firing for 20
+seconds: 394, 786, 2269 and 2438 lost in four runs, without armour; standing in the middle for 4 seconds: 86, 452 and 458.
+
+**Go 2's time.** Decided: the wave holds nothing. A go 1 that dashed over costs go 2 only the stores: it can leave R as soon as the
+first fight is won, the wave come or not, and be on plate 2 as before this task. Each second go 1 stays on the gantry or on its
+plate gives go 2 one more for the ten, and what go 1 shot from up there is shot for it.
+
+**What go 2 loses.** The two chaingunners and two imps of the tower's passage no longer stand alive across from the yard's floor in
+go 2 (nor in go 1): no fire from there, and nothing there for the groups to turn on.
+
+**Left rough.** The bays of the chaingunners stand empty. The wave comes in one fog, always at the same ten places. The rail's far side
+(the wall) is out of the barons' reach. The plate's picture is the one of a self on a plate. What go 1 leaves of the
+wave does not matter to go 2 (it comes whole again). Shots can still cross the steel door's line; nothing walks
+or flies over it. What the stores hold is a guess.
+
+## MAP33: the gantry fight and part 3 seen ahead: the full version (built 2026-12-23; Vadim played the rough version and took it)
+
+Vadim on the rough version (2026-12-23): "yes, played, looks ok". The design and what stands where are the section before
+this one's and did not move: the wave's ten places and kinds, that it comes at self 1's first step on the gantry and holds
+nothing, the plate and its 70 tics, the stores and what they hold, GSHUT open, part 3 as left.
+
+**What changed since the rough version.**
+- *The emptied bays are shut.* Of the three bays the chaingunners left, one is the stores; the other two, in the south wall
+  (6016 to 6112) and in the east wall (y 2304 to 2400), had stood as empty monster posts. Their floors are gone, and
+  the piece of R's own wall behind each has the stores' shutter's picture, of the same width and pegged as it is
+  (map_station.py, SHUT_BAYS): the stores' shutter is one of three shut bays, and the one that opens. No sector is behind
+  them. The revenants' three bays stay as they were. The mastermind's soot keeps clear of the shut bay as it did of the open
+  one (FAN_BAYS). power33.py's R_BAYS has the three that are left.
+- *The plate's picture: nothing to change.* The plate on the first casing is an AjarThirdWind as every other plate that
+  winds, and has worn their picture, AJW3, from the start: that picture is two arrowheads on to a plate with a self on it. The
+  rough version's "the picture of a self on a plate" was this one.
+- *gantry.zs*: gwDealt1, what of the first self's damage hit the first fight and not the wave: for the tests, no rule changed.
+  *The wave before wave 1 is won* needed no mend in the game: every rule held as it was written.
+
+**Test mode 9** (`tools/smoke_MAP33_9.cfg`): as mode 8, but in go 2 the first self steps onto the gantry while R's first fight
+lives. Checked: all of the wave at its places and at his tic, both shutters shut; the first fight alone holds the steel door,
+and its death (by script, 450 tics later) opens it with the wave alive; the player 300 tics behind the open door in the
+wave's sight, then a cacodemon and a baron of the wave driven at it: none past its line; the stores shut until all of the
+wave is dead, open then; every written shot fired again, at what lives of both; go 3: puppets only, nothing fired again,
+the steel door and the stores' shutter each at go 2's tic.
+
+**The other tests.** Mode 8 has cameras now (the pump shed emptied, the shut bays, the stores from the gantry and from the casing,
+R through the steel door) and checks the wave's cast by skill; it and mode 9 hold on every skill. Mode 7 lost three views, not
+two (a dead mancubus's two, and casing 1's standing floodlights), and has two new: the wave come, from the gantry's middle
+in go 1; the east wall's row of shut bays with the stores open, in go 2, where the script waits for the first self and kills
+the wave. Mended for the test's reason: mode 4's cfg pressed USE at 6100, before the death on stand 2, since go 1 stands
+four seconds longer on the gantry (now 6300, held 40 tics); modes 3 and 7's cfgs shot at the old tics; mode 8's and 9's count of
+part 3's bodies was skill 3's.
+
+**The crossing, measured again** (skill 3, without armour; nothing of the wave changed for it). At a run from end to end
+(121 tics): 0 health lost in five runs of five (and in the six on the other skills). Standing at the rail and firing for 20
+seconds: 677, 764, 579, 1208 and 1859 lost. Standing in the middle and firing for 4 seconds: 293, 233, 168, 242 and 285.
+The rail for 20 seconds on skill 1: 93, 519; on skill 2: 245, 1260; on skill 4: 3179, 1523.
+
+**Checks**, on the full plain build of e03f8a2f (after it only PLAN.md and mode 3's cfg changed). 0 failed in all but one, a
+lab's own (THIRD's mode 8, below).
+- MAP33, skill 3: mode 1 366, 2 60, 3 377, 4 189, 5 its 55 views, 6 73, 7 335, 8 37 (three runs), 9 35. Under
+  `+vid_preferbackend 2`: 7 339, 8 37.
+- MAP33, modes 8 and 9 on skills 1, 2 and 4: 37 and 35 each. The wave: 2 mancubi, 2 barons, 1 cacodemon on skill 1; 3, 2, 2
+  on 2; 4, 3, 3 on 3 and 4.
+- Mode 8 on skill 3, the shots of go 1 fired again in go 2: 204 of 204, 182 of 182, 186 of 186; 3647 to 5258 damage of the wave's
+  6600, 4 to 6 of the ten left. Mode 9: 204 of 204, 146 hit, 4381 damage, 1566 of it the first fight's; 8 left.
+- The maps that use what changed in common.zs and last.zs are MAP33 and the labs THIRD, LAST and YARD. THIRD 3 53, 4 37
+  (its gantry has no wave: still the paradox), 5 25, 6 52, 7 58, 9 20; LAST 1 108, 2 49, 3 64; YARD 1 47, 2 50, 4 32.
+  MAP32 and MAP34 have none of these things (map32.zs only passes the damage on): MAP32 2 1, 3 81, 9 8; MAP34 4 7.
+- THIRD 8 16, 1 failed, `longRWon`, and on main's package the same: the lab's test, not this task's. It asks at tic 40 whether R
+  is won, 38 tics after its script kills the posts; since 2026-11-24 a dying pain elemental still counts, and one of R's posts
+  is a pain elemental. Left as found (the check would be asked later).
+- mapcheck, itemcheck, thingcheck and budget over the 76 generators, against the same of the commit this task began from
+  (d96cdbcb): only MAP33's lines differ. MAP33: 0 problems in the first three (they look at the things of every skill at once);
+  budget x1.70 on skill 3 (was x1.75), x3.48 on skill 1 (was x3.64).
+- `tools/portalcheck.py --shown` MAP33: one portal, 103 in the switchyard, the same as in main's package. The views on GLES
+  (the shed, the shut bays and the stores from the gantry and the casing, R through the steel door) looked at: nothing
+  hidden shows, and they are the other renderer's.
+- Editor numbers 20176 and 20177: free on main and in the open branches (map21-test-frame, map27-mode11-steady,
+  map27-row-leaf, map29-end-now).
+
+**Left as it is, and why.** The wave stands at the same ten places every time: go 2 meets what go 1 saw. The rail's wall side is
+out of the barons' reach; the mancubi and the cacodemons reach it. Shots cross the steel door's line, nothing walks or flies
+over it. What go 1 leaves of the wave does not matter to go 2. The stores hold what they held when he played.
+Not seen by him: the two shut bays.
+
+**The last round (2026-12-23, Claude on Fable; the checks run by a worker on Opus).** Main merged in three times (MAP22, MAP27,
+MAP30 and MAP34's code; MAP29's end NOW; MAP27's row leaf), PLAN.md's conflict each time, both sides kept, main's first.
+On the pack of 7392a5bd (the first merge), 0 failed: mapcheck, itemcheck and thingcheck for `map_station`; MAP33 skill 3
+modes 1 366, 2 60, 3 373, 4 189, 6 73, 7 339, 8 37, 9 35 (3 and 7 differ from the counts above only in how often the
+"as it was" checks are asked while a fight lasts); modes 8 and 9 on skills 1 and 4; MAP34 4, 8, 9, 10, 11; THIRD 4; LAST 1.
+On the pack of 9ea474d0 (all of main, the one merged), 0 failed: MAP33 modes 1 366, 8 37, 9 35, mapcheck 0 problems. What
+the later two merges brought is MAP29's and MAP27's own, with lines for MAP29 alone in `timelabel.zs`, `fitter.zs` and
+`ajar.zs`, and `hinge.zs`'s row leaf: nothing MAP33 uses. Not run in the last round: mode 5 (the views), GLES (run on
+the build before main was merged, above).
