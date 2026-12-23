@@ -1243,6 +1243,11 @@ model is `tools/puzzle28.py`. It is in the game's order: MAP27's `next` and MAP3
 `secretnext` is still MAP34); its own `next` is MAP29 since MAP29's first version (2026-12-10; MAP29's `next` is MAP30 since MAP30's first version, 2026-12-12). Owed, each struck by the task that
 builds it:
 
+- **The check frame and rig 2: Vadim's play** (built 2026-12-23, "MAP28: the check frame and rig 2, as built", at the
+  end; nothing of it is left to build). His to see: rig 2 as a machine (his note of 2026-12-22), the check frame's posts
+  on both days, the hum while a door hangs (not checked by ear), and the 13th, where the room is as dark as before and
+  rig 2 is only dimly seen.
+
 - ~~**MAP22's corner**~~ (decor): built 2026-12-08 with the second version: the stand's rail and trestles under the
   leaning clocked door (`town.zs` Map22Stand, three wall sprites), the tag unmoved, MAP22's tests as they were.
 - ~~**The second version**~~: built and merged 2026-12-08 (task `map28-second`, with `map28-second-hill` joined into
@@ -71730,13 +71735,17 @@ and the caption as they were.
 (`map28test.zs` MODE 5: y 4444 for 4260; `quartertest.zs` MODE 9: y 1360 for 1200). New: `MAP=MAP28 MODE=29`, 34 views of the room.
 
 **Checks** (2026-12-23). The package: one full build, of 90aa1277; what changed after it (this task's pictures, the cage's
-model, QUARTER's map, `map28test.zs`) was put into that package from the worktree's tools. **The last commit has not had a full
-build**: the machine was overloaded and the second build was stopped from outside; `wt.sh pack` makes it.
-- MAP28, 0 failed in every mode: 3 (the whole walk) 140 checks by its own count; lines passed in 4: 57, 5: 47 (twice), 6: 28,
-  7: 133, 9: 100, 10: 161, 13: 34, 14: 26, 16: 71, 17: 33; the views 8, 11, 12, 28 ran through. QUARTER, 0 failed: 1: 25, 2: 11, 3: 12, 4: 11, 5: 33, 6: 14, 7: 8,
-  8: 11, 9: 21 (twice; main's package 21).
-- MAP23 (its map and scripts are main's), 0 failed: 1 (the way through) 121 lines passed, 2: 90, and the views 11 (the photograph)
-  and 12.
+model, QUARTER's map, `map28test.zs`) was put into that package from the worktree's tools. The last commit's first full
+build is the last round's (`wt.sh pack`, with main's status bar merged, eeb551b2): every mode below was run again on that
+package as it is, 28 runs, 0 failed, and the counts below are that round's (the first counts written here were too high:
+the counter had also taken the tests' position lines).
+- MAP28, 0 failed in every mode, checks by the level's own count: 3 (the whole walk) 140, 4: 24, 5: 14 (twice), 7: 100,
+  9: 66, 10: 127, 13: 30, 14: 16, 16: 38; the views 6, 17 and 29 ran through (8, 11, 12, 28 before the last round).
+  QUARTER, 0 failed: 1: 21, 2: 7, 3: 8, 4: 7, 5: 12, 6: 10, 7: 4, 8: 6, 9: 17 (twice); the views' mode 10 ran through.
+- MAP23 (its map and scripts are main's), 0 failed: 1 (the way through) 63 and the level left, 2: 57, and the views 11 (the
+  photograph) and 12.
+- With Doom's status bar (merged before the last round) the views' modes show no health and ammo and the time label a
+  little higher: the bar draws nothing at `screenblocks 12`, which the view scripts set. The room is the same.
 - `mapcheck`: QUARTER 0 problems, MAP28 the same 11 as before, no SLOT at the hatch or the cage. `portalcheck`: MAP28's list as
   before, QUARTER two fewer.
 - `pkgdiff` against main at 2ea8fe5a: MAP28, QUARTER, this task's pictures, models and scripts, the photograph; MAP23's map and
