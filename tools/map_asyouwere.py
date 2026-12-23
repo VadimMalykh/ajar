@@ -55,8 +55,12 @@ The ground, in NOW's coordinates:
   the bus's line  three fixed doorways in the bus's south face (ajarmap.doorway 1, 2, 3), each a door of the bus 64
                   wide, 8 deep, then a squeeze 48 wide (16 deep: empty hands), a vestibule (y 728..760), the doorway's
                   mouth at y 760: 1 NOW (151) / AFTER (251) at slot 2, x 2080..2144; 2 NOW (152) / THEN (252) at slot
-                  3, x 2208..2272 (MAP29's door 4); 3 THEN (153) / BEFORE (253) at slot 4, x 2336..2400. Each time's bus
-                  has only its doors (AFTER 1, NOW 1 and 2, THEN 2 and 3, BEFORE 3); the other slots are its panels.
+                  3, x 2208..2272 (MAP29's door 4); 3 THEN (153) / BEFORE (253) at slot 4, x 2336..2400. The bus has
+                  its eight door places at every time (task map30-bus-places, 2026-12-23; as MAP10, 22, 28 and 29 have
+                  them: south 1..6, slots 0..5; north 7 at slot 4 and 8 at slot 1), and the time's doorways are at
+                  their places among them (AFTER 1 at place 3, NOW 1 and 2 at 3 and 4, THEN 2 and 3 at 4 and 5, BEFORE
+                  3 at 5); every other place is a door out of use, shut (shut_place(): NOW and AFTER Doom's stone in
+                  the door's trim, 6 in brass, the old number plates; THEN and BEFORE the bus's folding door).
                   NOW and AFTER the old bus's pictures (livery B), THEN and BEFORE bus 10's (E). Over each door a
                   plate saying where it goes (PLATE; tools/gfx_asyouwere.py): THE SAME STOP / FORTY YEARS ON, ...
                   (task map30-street: 108 wide over its door and the panels either side, the words 10 high on two
@@ -791,19 +795,56 @@ def told(cp):
     cp.line(*NAMES_AT, mid="AJ30N")
 
 
+# the bus's door places (task map30-bus-places, 2026-12-23; PLAN.md, "MAP30: the bus keeps its eight door places"): 1..6
+# in the south face at slots 0..5, 7 and 8 in the north face at slots 4 and 1 (square22.ground's, every map's bus). The
+# time's doorways (BUS, BUS_SLOT) are at place slot + 1; each other place is shut, in the look the other maps give it:
+#   NOW and AFTER (the old bus; AFTER's body is NOW's, its pictures not aged: after30's KIND has no name of the bus, so
+#   its places are NOW's too): map_secondfix's and map_dayreturn's stone(): a recess 16 deep in the door's trim, Doom's
+#   stone at its back, 6's trim brass; over each its number plate AJBN<n>, 4's the lost one (AJBN0; NOW a doorway is there)
+#   THEN and BEFORE (bus 10): MAP29's by day: a lip 4 deep in the trim, the bus's own folding door AJ29BO shut behind it;
+#   over it no plate (AJ28BTP), the route plate AJ28BP<n> on the piece at its right as one faces it (6's the bus's end)
+# No place is a frame: nothing hangs there, nothing is used.
+NORTH_SLOTS = {7: 4, 8: 1}
+SHUT_STONE, SHUT_LEAF = "TANROCK2", "AJ29BO"
+BRASS_PLACE, LOST_PLATE = 6, 4
+SHUT_BACKS = []         # (a, b, props): each shut place's back, laid once the bus's body is made (bus_body gives a room's
+                        # back the room's trim)
+
+
+def shut_place(cp, n, a, b):
+    """Door place n (its mouth a-b in the bus's face, NOW's coordinates) out of use at cp's time."""
+    L, day = LOOKS[cp.when], cp.when in (THEN, BEFORE)
+    d = 1 if n <= 6 else -1
+    deep = 4 if day else 16
+    wall, flat = ("AJXA", "AJXAF") if n == BRASS_PLACE and not day else ("AJTRIM", "AJTRIMF")
+    x1, x2, y1, y2 = a[0], b[0], *sorted((a[1], a[1] + d * deep))
+    cp.room((x1, y1, x2, y2), floor=0, ceil=ajarmap.DOOR_H, light=L["light"] + (10 if day else 0), wall=wall, ftex=flat,
+            ctex=flat)
+    # (the back a lower of the body, whose top is BUS_H: the leaf, 96 high, laid from the lintel; the stone from the floor)
+    SHUT_BACKS.append((cp.P((x1, a[1] + d * deep)), cp.P((x2, a[1] + d * deep)),
+                       dict(lower=SHUT_LEAF, lowery=ajarmap.BUS_H - ajarmap.DOOR_H) if day else
+                       dict(lower=SHUT_STONE, dontpegbottom=True)))
+    if day:
+        cp.line(a, b, upper="AJ28BTP")
+        if n > 6:
+            cp.line((x1 - 64, a[1]), a, lower=f"AJ28BP{n}")
+        else:
+            cp.line(b, (x2 + (48 if n == 6 else 64), a[1]), lower=f"AJ28BP{n}")
+    elif n == LOST_PLATE:
+        cp.line(a, b, upper="AJBN0")
+
+
 def bus(cp):
-    """The bus at the stop, free-standing; in its south face the doorways this time has, each behind a squeeze."""
+    """The bus at the stop, free-standing, its eight door places at every time: in its south face the doorways this
+    time has, each behind a squeeze, the other places shut (shut_place)."""
     L, w = LOOKS[cp.when], cp.when
     doors = sorted(n for n, ends in BUS.items() if w in ends)
-    slots = [BUS_SLOT[n] for n in doors]
     strip = dict(floor=0, ftex=L["slabs"], light=L["light"] + 20)      # (MAP22's: the stop's strips 20 over the square)
     k = len(m.sectors)
-    mouths = ajarmap.bus(cp, BUS_X, BUS_Y, face=1, first=1, slots=slots, free=True, livery=L["bus"],     # (first=1:
-                                                                                    # MAP22's panels; the plates MAP30's)
-                         block=SKY_TOP, **strip)
+    south = ajarmap.bus(cp, BUS_X, BUS_Y, face=1, first=1, free=True, livery=L["bus"], block=SKY_TOP, **strip)
     k2 = len(m.sectors)
-    ajarmap.bus(cp, BUS_X, BUS_Y + ajarmap.BUS_H, face=-1, first=7, slots=(), free=True, livery=L["bus"],
-                block=SKY_TOP, wall=L["fence"], **strip)
+    north = ajarmap.bus(cp, BUS_X, BUS_Y + ajarmap.BUS_H, face=-1, first=7, slots=tuple(NORTH_SLOTS.values()), free=True,
+                        livery=L["bus"], block=SKY_TOP, wall=L["fence"], **strip)
     for i in (k, k2):                   # the strips laid under the low sky as the square's ground, so that
         m.sectors[i]["d_strip"] = True  # (not lit by the lamps' pools NOW: square_pools)
         m.sectors[i]["ceil"] = SKY_LOW  # raise_square_sky() raises them and closes them where they meet the shelter
@@ -817,7 +858,13 @@ def bus(cp):
     # either side (gfx_asyouwere: AJ30K<livery><piece><time> the panel's picture with the plate's end on it)
     import gfx_asyouwere
     assert gfx_asyouwere.PLATES_AT[TN[w]] == (L["bus"], tuple((n, PLATE[n, w]) for n in doors)), (w, doors)
-    for n, (a, b) in zip(doors, mouths):
+    places = dict(enumerate(south + north, 1))
+    working = {BUS_SLOT[n] + 1 for n in doors}
+    for n, (a, b) in places.items():        # (before the doorways: where a shut place's route plate is on a panel with a
+        if n not in working:                # word plate's end, the panel is AJ30K's, with both: gfx_asyouwere.ROUTE_AT)
+            shut_place(cp, n, a, b)
+    for n in doors:
+        a, b = places[BUS_SLOT[n] + 1]
         x0 = a[0]
         cp.line(a, b, upper=f"AJ30P{L['bus']}{PLATE[n, w]}")                 # its plate: where it goes
         p = 2 + 2 * n                                                       # (ajarmap.bus's piece of door n's slot)
@@ -1673,6 +1720,8 @@ _tag = BUS_HEAD_TAG
 for _k, _cp in enumerate(t.copies):
     _tag = ajarmap.bus_body(m, *_cp.P((BUS_X, BUS_Y)), sky=SKY_TOP, tag=_tag, control=(BUS_CONTROL[0] + 96 * _k, BUS_CONTROL[1]),
                             livery=LOOKS[_cp.when]["bus"])
+for _a, _b, _props in SHUT_BACKS:       # the shut places' backs (shut_place)
+    m.line(_a, _b, **_props)
 assert _tag <= 3100, _tag            # (3080..3099 free: no other sector tag of MAP30 there)
 rooms()
 # the frames: a in the square's pier; b in the picture house's auditorium (its south wall, the lowest tier, facing north
