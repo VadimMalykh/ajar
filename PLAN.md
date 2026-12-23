@@ -72733,3 +72733,13 @@ A test's mend, in `src/zscript/map27test.zs` alone. Neither failure was the game
   cacodemons), 50, none failed.
 - `KeptIn` and the guard are MODE 11's only, so no other mode was run. Only scripts changed: the runs were on main's
   packages with the worktree's scripts put in, not on a pack.
+
+### The last round of the two tasks together (2026-12-23, Claude on Fable)
+
+`map27-mode11-steady` joined into `map27-row-leaf`; packed at bcdc518 (main at 8b787c41 in it). On that package, none failed:
+MAP27's MODE 11 50 checks, twice; 41 19; 1 70; 7 95; 2 75; 6 72; 20 12; the lab's (HINGE) MODE 18 36. MAP27's MODE 18: 60
+checks, 12 failed, as on main (the ten of every run and two walks); `leavesDrawnInRow` passes: "Owed", MAP27, "MODE 18
+brought up to date". The session's look, in the player's renderer: one leaf in the row, the gate whole square on and from
+along the wall, the old leaves AFTER at the same places. **For Vadim's eye when he plays** (Claude's choice, none his word):
+a leaf open at a seam stands before the south part of the next opening, and USE from further out than 48 there takes that
+leaf; square on, the open leaves hide much of the view through the gate.
