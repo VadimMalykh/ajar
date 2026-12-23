@@ -71736,3 +71736,17 @@ it, and no special on it. No monster, pick-up, secret, frame or carried door in 
 (the furniture that came with the study stays): a specimen room with a control room's plate in it. A free thing (the
 collar, the horn) turns its face to the player as MAP27's finds do; the slab is a body. A number's tag hides the
 lower middle of what stands behind it when seen straight from the front.
+
+**The last round (2026-12-23, Claude on Fable), on the package packed at e38cb41** (main's doom-statusbar,
+map26-crusher-demo and map27-still-secrets merged in; no line of the room's code changed by them): MODE 13 19
+checks, none failed, on the plain package and with the classic one; MODE 1 63 checks, none failed, levelExited=1
+on both (the plain run needs more than 600 seconds of the software renderer beside other sessions' builds: its
+first run was cut at the limit with nothing failed, the run with 1200 passed); MODE 2 57, 6 27, 10 26, none
+failed. The last look at the worker's pictures: the room, the row, the four filled places, the door THEN and the
+sealed door NOW with its light stand as designed, in both shells.
+
+**Kept as they are, for Vadim's eye when he plays** (Claude's choices, none his word): the plate "CONTROL ROOM",
+the switchboard and the recorder stay in the room as in MAP27's study, under a door that says "SPECIMENS" (they
+are what makes the room MAP27's; the plate goes if he says so); the number cards stand before the things as in
+MAP27's row and hide a thing's middle from straight ahead; the collar and the horn turn to the player as Doom's
+things do, the slab is a body.
