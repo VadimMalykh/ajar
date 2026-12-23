@@ -71960,6 +71960,8 @@ argument put right in the built map: the map made from the committed code has th
 
 ## MAP24 and the story: one history, the green door as the first cause of door No. 1 (decided 2026-12-23; notes only, the map to build)
 
+(Built 2026-12-23, all but the photograph: "MAP24: one history, as built", at the end.)
+
 Task `green-door-line`, notes alone (`STORY.md`, this file, the novella's `canon.md`). Claude on Fable, with four
 readers on Opus for the inventory. Nothing of the map is changed by it: what the map owes is in "Owed", MAP24.
 
@@ -72739,3 +72741,66 @@ in the back room now show RED's frame.
   line left in 190.
 - Open, older than this task: MAP30's auditorium has an unbroken south wall where MAP29 has the 96-wide opening to the
   back room (`tools/map_secondfix_town.py:428-430` against `tools/map_secondfix_v4.py:63`, 231-241).
+
+## MAP24: one history, as built (2026-12-23, task map24-one-history; a worker on Opus for Claude on Fable)
+
+**Built: choice A of "MAP24 and the story: one history"** (items 1 to 7), and far side 222. Not played by Vadim. Item 8, the
+photograph, is as it was and waits for his answer ("Owed", MAP24).
+
+**The Institute's dressing is one, THEN and NOW, from the first tic to the end**: the painting THE FIRST DOOR (the green
+door on pier A, lettered A, whatever hangs where), the frames' letters, the lobby's plan with its frames, record C ("FRAME C
+/ DAYS ON TEST / 3 652"), bay C's card ("FRAMES OFF TEST ARE TO BE KEPT HUNG. ..."), the maker's plate, and the pattern
+plate beside frame A ("FRAME A / THE PATTERN / ..."; alone there until the door is hung, the specimen under it only then).
+The first history's pictures are gone (CLOCKS ON TEST, CLOCK C, the plan without frames, the bare lobby wall), and the
+painting in BLUE and of the other piers.
+
+**What follows a door hung BEFORE**, both ways, as it did:
+
+| the door in | what follows it |
+|---|---|
+| 141 | THEN and NOW: the card over 121 and 101, record A, the specimen THE FIRST DOOR, the watchers; the plug before the brass door, the last fight NOW. BEFORE, once he has been away: pier A's tag, its watchers, the brass pier 146 and its trim |
+| 142, 143, 144 | the card beside that pier's frame THEN and NOW; BEFORE, once he has been away, the pier's own tag |
+
+**What is said**: "A door was found here. / You left it hanging." for 141 alone, once, when he has been away; "Fifty years on
+it hangs / where you found it." as before. "Nobody found a door here. / The institute never studied doors." and "It was found
+after all. / You left it hanging." are gone: nothing is said for another pier, or when a door is taken down.
+
+**The link** (item 4): the maker's plate reads THE CLOCK / DEPARTMENT / DOOR No. 1 / FROM THE STUDY / OF THE FIRST DOOR / REACH
+TEN YEARS / BOOKED: / EXPERIMENT 1 / THE 15TH, THEN and NOW. Nine lines for seven: the plate is 68 wide (it was 61) and
+nearly to the skirting (its foot 13 over the floor), and the card over it THEN hangs 10 higher, whole, with its pin and wall
+above it. No other map shows this plate.
+
+**The builders' board BEFORE** (item 5): "THE INSTITUTE / ENDURANCE WING / FOR THE CLOCK DEPARTMENT / ROOMS FOR CLOCKS TO RUN /
+FOR YEARS UNDER WATCH, / EACH IN A ROOM OF ITS OWN", painted boards under a small ledge, on two posts with struts behind; a
+model (`tools/gfx_siteboard.py`: ajsite.obj, ajsite.png; `AjarSiteBoard`, number 20215). It stands in yard A at (832, 320),
+facing pier C 256 to the north: he has it before him as he comes out of 142, and sees it through door No. 1 from bay C THEN.
+It stops him (`AjarSiteBoardBlock`, eight in a row); on foot he passes it east and west.
+
+**Far side 222**: over the door stands the store's own wall (an `upper=`, `tools/map_lefthanging.py`), as over 242 since 2026-12-22. Its face
+follows no door in pier A: it is BLUE's shut leaf from the first tic, the Institute's own, and opens while BLUE hangs THEN.
+
+**Where in the code.** `tools/look24.py` (which pictures have a twin without the door), `tools/gfx_look24.py` `MAKER`,
+`tools/gfx_firstdoor.py` `p_specimen` (no lines: the pattern plate alone), `src/zscript/map24.zs`: `ShowMarks`, `Wants`,
+`Tends`, the masks `user_hby<part>`; in the tests `FixLook`, `Institute` (every picture THEN and NOW that follows no door is
+as it was at the first tic), `InstituteHung`. `tools/puzzle24.py`: comments only.
+
+**Found on the way.**
+- NOW the lobby's plan is its bare board, the print gone from it, in this look since it was chosen: so "the plan's frames" are
+  seen THEN only (and on the two site boards BEFORE).
+- `tools/mapcheck.py` reads walls, not things: the ways past the builders' board are walked in MODE 11.
+
+**Checks** (a plain ./build.sh, rc 0, of code b9cf2fbd, which holds main at 5fa7ee39; compared with main's package at 6c020688):
+- The build: MAP24 solvable in 13 door actions, 165172 states, 0 stuck, as before; squarecheck and doorfacecheck clear.
+- `mapcheck` 0 problems (286 sectors, 249 things: the board one more), `thingcheck` 0, `itemcheck` 0; `portalcheck` MAP24:
+  main's list line for line.
+- `look24_compare` (the plain level made with AJAR_LOOK24=0, put into the same package): all the same.
+- `pkgdiff`: MAP24's map; AJ44P0IT and AJ44P0LN (card and plate), AJ44Q0HN and AJ44Q0JT (the pattern plate alone); 34 pictures
+  gone (the first history's, the painting's other piers and BLUE); ajsite.obj, ajsite.png and AJ4SA0 new; mapinfo.txt,
+  modeldef.txt, hanging.zs, map24.zs. hinge.zs and map27test.zs differ by main's later task map27-row-leaf alone. No other
+  map; the classic package identical.
+- MAP24 MODE 1: 77 checks, 2: 153, 6: 96, 8: 20, 9: 1, 10: 3, 11: 14 (GL and `+vid_preferbackend 2`), 40: 14: 0 failed; 3: 86
+  views. MODE 12: four runs of 17 checks, one clean; `loadedBackNow` failed in two and `loadedThenAgain` in one, the two known
+  to fail on main now and then ("Owed", MAP24); every other check passed in each.
+- New in the tests: `instituteStudiesDoorsFromTheFirstTic` (MODE 1, 2), `instituteTheSameToTheEnd` (1), `instituteTheSame...`
+  with GREEN, BLUE and nothing in 141 (2), `siteBoardBeforeOnly`, `siteBoardStopsHim`, `wayEastOfTheSiteBoard`,
+  `wayWestOfTheSiteBoard` (11), and 13 views more in MODE 11, two in MODE 3.
