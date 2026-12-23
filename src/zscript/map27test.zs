@@ -2464,12 +2464,12 @@ class Map27Test : HingeTest
 	const SEC_N = 13; const SEC_CLOSET = 4; const SEC_ARCH = 8;
 	bool inArch, secFlagA, secFlagB;
 	string secStood;
-	Sector SecS(int k) { return level.PointInSector(A(secAt[2 * k], secAt[2 * k + 1])); }
+	Sector SecretNo(int k) { return level.PointInSector(A(secAt[2 * k], secAt[2 * k + 1])); }
 	int SecFound(Actor mo) { return level.found_secrets == mo.player.secretcount ? level.found_secrets : -1; }
 	int, int, int SecState()     // of the thirteen: held back, secret, marked as once secret (the automap's)
 	{
 		int held, sec, was;
-		for (int k = 0; k < SEC_N; k++) { Sector s = SecS(k); if (lv.HeldSecret(s)) held++; if (s.isSecret()) sec++; if (s.wasSecret()) was++; }
+		for (int k = 0; k < SEC_N; k++) { Sector s = SecretNo(k); if (lv.HeldSecret(s)) held++; if (s.isSecret()) sec++; if (s.wasSecret()) was++; }
 		return held, sec, was;
 	}
 	string SecStr(Actor mo)
@@ -2494,7 +2494,7 @@ class Map27Test : HingeTest
 		if (t < 0 || t > 4 * SEC_N) return false;
 		if (t == 0) secStood = "";
 		if (t % 4 == 0 && t < 4 * SEC_N) SecPose(mo, t / 4);
-		if (t % 4 == 3) secStood = secStood .. String.Format("%d%s ", mo.CurSector.Index(), mo.CurSector == SecS(t / 4) && mo.pos.z <= mo.floorz ? "" : " NOT IN IT");
+		if (t % 4 == 3) secStood = secStood .. String.Format("%d%s ", mo.CurSector.Index(), mo.CurSector == SecretNo(t / 4) && mo.pos.z <= mo.floorz ? "" : " NOT IN IT");
 		return t == 4 * SEC_N;
 	}
 	void SecWalkIn(Actor mo) { inArch = false; PoseT(mo, 1, -860, 640, 180); Path("-948,640;-1030,640", 1); }
@@ -2503,7 +2503,7 @@ class Map27Test : HingeTest
 	{
 		if (tic == 1) { st = 1; stT = -1; }
 		sn = 0;
-		Sector arch = SecS(SEC_ARCH), pod = level.PointInSector(A(-1030, 640));
+		Sector arch = SecretNo(SEC_ARCH), pod = level.PointInSector(A(-1030, 640));
 		if (mo.CurSector == arch) inArch = true;
 		if (S())
 		{
@@ -2551,7 +2551,7 @@ class Map27Test : HingeTest
 			if (ph == 3 && stT == 5) { Check("sinceTheSaveAnotherFound", SecIs(mo, false, 2, 11), SecStr(mo)); CVar.FindCVar("ajar_flipload").SetInt(1); }
 			if (ph == 4)
 			{
-				Check("foundStaysFoundAfterALoad", !secFlagB && SecIs(mo, false, 1, 12) && !arch.isSecret() && SecS(SEC_CLOSET).isSecret(), SecStr(mo));
+				Check("foundStaysFoundAfterALoad", !secFlagB && SecIs(mo, false, 1, 12) && !arch.isSecret() && SecretNo(SEC_CLOSET).isSecret(), SecStr(mo));
 				Next();
 			}
 		}
