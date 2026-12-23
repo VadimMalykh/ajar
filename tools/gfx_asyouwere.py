@@ -96,6 +96,10 @@ SIDE = 48                                   # the plate's strip beyond the door'
 # plates each time's bus carries (checked there against PLATES_AT)
 PANEL_V = {p: (p * 3 + 1) % 5 for p in (3, 5, 7, 9)}
 PLATES_AT = {"N": ("B", ((1, 1), (2, 2))), "A": ("B", ((1, 2),)), "T": ("E", ((2, 1), (3, 3))), "B": ("E", ((3, 4),))}
+# the panels that carry a word plate's end and stand at the right of a door place out of use, whose route plate is there
+# (task map30-bus-places, 2026-12-23; map_asyouwere.shut_place): THEN door 3's, BEFORE door 4's. The panel is then drawn
+# from MAP28's piece with that door's route plate (gfx_return_dressb, patch AJ28BP<n>H: the same panel at the same size)
+ROUTE_AT = {("T", 5): 3, ("B", 7): 4}
 
 
 def panel_name(L, p):
@@ -170,7 +174,9 @@ def plates(out, entries):
             p = 2 + 2 * n
             for q, cols, at in ((p - 1, (0, SIDE), 128 - SIDE), (p + 1, (SIDE + 128, 2 * SIDE + 128), 0)):
                 if q not in panels:
-                    panels[q] = doubled(unpng(out[panel_name(L, q)]))
+                    route = ROUTE_AT.get((T, q))
+                    panels[q] = unpng(out[f"patches/AJ28BP{route}H.png"]) if route else \
+                        doubled(unpng(out[panel_name(L, q)]))
                 piece = crop(strip, *cols)
                 for y in range(piece.h):
                     panels[q].px[y * 128 + at:y * 128 + at + SIDE] = piece.px[y * SIDE:(y + 1) * SIDE]
