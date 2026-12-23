@@ -58,7 +58,7 @@ class AjarTimeLabelTest : EventHandler
 			"MAP26:-1=40 YEARS ON",
 			"MAP27:0=", "MAP27:1=40 YEARS ON", "MAP27:2=30 YEARS ON",      // (MAP27 has nothing NOW: map_vacant.py)
 			"MAP28:0=YOUR OWN TIME", "MAP28:1=40 YEARS BACK, THE 13TH", "MAP28:3=40 YEARS ON", "MAP28:4=40 YEARS BACK, THE 15TH",
-			"MAP29:-1=40 YEARS BACK",
+			"MAP29:0=YOUR OWN TIME", "MAP29:1=40 YEARS BACK",      // (no AjarThen: NOW's square by its place)
 			"MAP30:0=YOUR OWN TIME", "MAP30:1=40 YEARS BACK", "MAP30:2=50 YEARS BACK", "MAP30:3=40 YEARS ON",
 			"MAP31:-1="
 		};
@@ -77,6 +77,7 @@ class AjarTimeLabelTest : EventHandler
 	static void Slots(AjarThen w, out Array<int> ts)
 	{
 		ts.Clear();
+		if (!w && level.mapname ~== "MAP29") { ts.Push(AjarThen.T_NOW); ts.Push(AjarThen.T_THEN); return; }
 		if (!w) { ts.Push(AjarTimeLabel.NONE); return; }
 		for (int t = AjarThen.T_NOW; t <= AjarThen.T_SIDE; t++) if (w.Has(t)) ts.Push(t);
 	}
@@ -92,6 +93,7 @@ class AjarTimeLabelTest : EventHandler
 			Vector2 c = s.centerspot;
 			if (level.PointInSector(c) != s) continue;
 			if (w && w.TimeOf(c) != t) continue;
+			if (!w && AjarTimeLabel.SlotAt(c) != t) continue;
 			double fz = s.floorplane.ZAtPoint(c), cz = s.ceilingplane.ZAtPoint(c);
 			if (cz - fz < 72 || s.damageamount > 0) continue;
 			double x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
@@ -155,7 +157,7 @@ class AjarTimeLabelTest : EventHandler
 			[found, p] = SpotAt(w, t);
 			if (!found) p = w ? (w.At(w.Now(start.xy), t), start.z) : start;
 			Put(mo, p);
-			int at = w ? w.TimeOf(mo.pos.xy) : AjarTimeLabel.NONE;
+			int at = w ? w.TimeOf(mo.pos.xy) : AjarTimeLabel.SlotAt(mo.pos.xy);
 			string got = AjarTimeLabel.Text(mo);
 			Check("label_" .. tn, at == t && got == wanted, String.Format("at %s (%.0f,%.0f%s), said \"%s\", wanted \"%s\"",
 				SlotName(at), mo.pos.x, mo.pos.y, found ? "" : ", no sector of it", got, wanted));
