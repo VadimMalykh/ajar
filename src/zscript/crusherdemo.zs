@@ -43,7 +43,7 @@ class Map26Demo : EightTest
 	override void RenderOverlay(RenderEvent e)
 	{
 		if (cap1 == "" || !(level.mapname ~== "MAP26")) return;
-		int y = cap2 != "" ? 332 : 346;          // (over the status bar)
+		int y = (cap2 != "" ? 332 : 346) - AjarStatusBar.StripHeight(400);          // (over the status bar, and over Doom's strip when it shows)
 		Screen.Dim("black", 0.6, 0, int(Screen.GetHeight() * (y - 6) / 400.), Screen.GetWidth(), int(Screen.GetHeight() * (cap2 != "" ? 34 : 20) / 400.));
 		Screen.DrawText(SmallFont, Font.CR_GOLD, 320 - SmallFont.StringWidth(cap1) / 2, y, cap1, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
 		if (cap2 != "") Screen.DrawText(SmallFont, Font.CR_WHITE, 320 - SmallFont.StringWidth(cap2) / 2, y + 14, cap2, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);

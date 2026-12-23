@@ -182,7 +182,7 @@ LAMPS = [(-480, -176), (192, -80), (-480, -608), (192, -608), (480, -80), (-616,
          (-256, 424), (288, 424)]                                                                  # the lane at night
 POOLS = ((112, 25), (80, 50), (48, 80))  # MAP10's pools (map_return_depot.MAP10_POOLS)
 SPOTS = [("tub", 0, -384), ("tub", 0, 320), ("tub", -476, -456), ("tub", -476, -280),
-         ("bin", -216, -384), ("bin", 208, -384), ("bin", -216, 320), ("bin", 216, 320)]   # MAP22's (look22.SPOTS)
+         ("bin", -216, -384), ("bin", 80, -384), ("bin", -216, 320), ("bin", 216, 320)]   # MAP22's (look22.SPOTS)
 STOP_POST = (208, -232)                  # the stop's post and its clock (MAP22's stand)
 NIGHT = dict(light=150, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
 PASSAGE = dict(light=170, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
@@ -600,7 +600,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     ajarmap.fitted(th, ZB(box), [(ZB(r), ch) for r, ch in pools(LAMPS, lt, box) + [
         ((-448, -640, -256, -576), dict(ceil=128, ctex=SOFFIT, wall=KIOSK)),          # before the kiosk: its canopy
         ((-512, -432, -448, -304), dict(ceil=128, ctex="AJBOARD", wall=MUSEUM))]      # before the museum's door
-        + bench((-192, -400, -64, -368), "S") + bench((64, -400, 192, -368), "S")],
+        + bench((-192, -400, -64, -368), "S") + bench((96, -400, 224, -368), "S")],
         floor=0, light=lt, ftex=ASPHALT, wall=FENCE, **SKY)
     for b, back in square22.BENCHES[:2]:                 # each face its own picture (the place's bench)
         square22.lay_bench(m, ab(b), back, now=False)

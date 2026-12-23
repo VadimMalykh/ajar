@@ -505,6 +505,17 @@ DOOR_IDS = (8602, 8603)                     # copy B's line portal: its line (th
 DOOR_D = dict(T=(4800, 0), pitB=(3600, 0), copyB=(10400, 3000))     # each outside: its copy's turn moved this far
 DOOR_CONTROL = (1536, 17400)                # the outsides' control sectors, rows 200 apart, and the portals' anchors
 DOOR_ANCHORS = (5000, 17900)
+# T's sky (task map22-small-mends, 2026-12-23): looking up T's doorway he looks at U's horizon, but the engine's sky is the
+# world's, upright: over him was its cap, a plain blue. So the sky of T's outside is a sky box: a room apart (SKY_ROOM)
+# whose ceiling and walls show THEN's sky laid on its side as T is (gfx_side.sky_box: the engine's dome of the same
+# picture, turned), seen from its middle (SkyViewpoint) in every sky plane and sky wall of the outside (a SkyPicker in each
+# of its sectors), at no distance and without a seam, as a sky. Pit B's and copy B's outsides keep the engine's.
+SKY_ROOM = (3000, 17300)                    # its south-west corner
+SKY_SIDE, SKY_UP, SKY_DOWN = 480, 200, 10   # its side, and its ceiling and floor from the viewpoint's height (the engine
+                                            # draws heights K times: 200 up is seen as 240, half the side)
+SKY_TID = 8610
+SKY_PICS = dict(top="AJSMSKT", n="AJSMSKN", e="AJSMSKE", s="AJSMSKS", w="AJSMSKW")
+SKY_BOX = {}                                # what gfx_side draws them from: sky (the picture's name)
 
 
 def outside_src(lb):
@@ -652,6 +663,36 @@ def _skyed(m, jobs, chunk, sky_up, unseen_up, unseen_wall=None):
     return len(sky_planes), len(walls)
 
 
+def _sky_box(m, outside):
+    """T's sky (SKY_ROOM, above): the room, its viewpoint, and a picker in every sector of the chunk `outside` whose ceiling
+    is the sky."""
+    import onside_lobby as ol
+    assert abs(SKY_UP * ol.K - SKY_SIDE / 2) < 1e-6
+    sky = [p["upper"] for p in m.lineprops.values() if p.get("special") == 190 and tuple(p.get("args", ()))[:2] == (SKY_TAG, 255)]
+    assert len(sky) == 1, sky
+    SKY_BOX["sky"] = sky[0]
+    assert not any(t.get("id") == SKY_TID for t in m.things)
+    x, y = SKY_ROOM
+    d = SKY_SIDE
+    verts = [(float(x), float(y)), (float(x), float(y + d)), (float(x + d), float(y + d)), (float(x + d), float(y))]
+    sides = [dict(sector=0, texturemiddle=SKY_PICS[k], scaley_mid=ol.K) for k in "wnes"]     # (each from its left as seen)
+    lines = [dict(v1=i, v2=(i + 1) % 4, sidefront=i, blocking=True) for i in range(4)]
+    # (the flat's picture begins at the room's north-west corner)
+    sectors = [dict(heightfloor=0, heightceiling=SKY_UP + SKY_DOWN, texturefloor="AJTRIMF", textureceiling=SKY_PICS["top"],
+                    lightlevel=255, xpanningceiling=float(-x % d), ypanningceiling=float((y + d) % d))]
+    every = dict({f"skill{k}": True for k in range(1, 6)}, single=True, coop=True, dm=True)
+    m.chunks.append((verts, lines, sides, sectors, [dict(x=x + d / 2, y=y + d / 2, height=float(SKY_DOWN), type=9080, angle=0,
+                                                         id=SKY_TID, **every)]))
+    n = 0
+    for i, s in enumerate(outside[3]):
+        if s["textureceiling"] == "F_SKY1" and s["heightceiling"] > s["heightfloor"]:
+            x1, y1, x2, y2 = _cell_box(outside, i)
+            outside[4].append(dict(x=(x1 + x2) / 2, y=(y1 + y2) / 2, type=9081, angle=0, arg0=SKY_TID, arg1=1, **every))   # (1: the ceiling)
+            n += 1
+    assert n
+    return n
+
+
 def doorway(m, lb, info, n0):
     """The outside beyond the doorway's far end, in T, pit B and copy B (above). n0: the first of the lobby's chunks
     (T, pit A, pit B, copy B, in onside_lobby.build's order)."""
@@ -695,6 +736,8 @@ def doorway(m, lb, info, n0):
             unseen = lambda a, b: abs(a[1] - yb) < 1e-6 and abs(b[1] - yb) < 1e-6
         planes, walls = _skyed(m, onside.JOBS[j0:], m.chunks[-1], sky_up, unseen_up, unseen)
         res.update(sky_planes=planes, sky_walls=walls)
+        if key == "T":
+            t_out = m.chunks[-1]
         ch = chunks[key]
         if key == "copyB":
             # a line portal (Line_SetPortal: the outside's line, type 0 visual, no plane anchor: the same heights)
@@ -732,6 +775,7 @@ def doorway(m, lb, info, n0):
                     m.line(p, q, dontdraw=True)
             res["cells"] = len(cells)
         out[key] = res
+    out["T"]["sky_box"] = _sky_box(m, t_out)
     _hidden(m, n1)
     # where they lie: THEN, on nothing made before, nor on each other
     mine = [_chunk_sectors(ch[:4]) for ch in m.chunks[n1:]] + [[_bbox(p)] for p in m.polys[np0:]]

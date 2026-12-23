@@ -16,6 +16,7 @@
 //     follows through the rig, killed on the 13th; none from the corridor), BLUE at the held room door, the machine
 //     holds again, AFTER's monster through the leaf
 //   6 views (tools/smoke_MAP28_6.cfg shoots at 70 n)
+//   29 views of the check frame's room, both days: the check frame, rig 2 (task map28-check-frame)
 // NOW's coordinates; the 13th (THEN) y + 4096, the 15th (SIDE) y + 8192, AFTER y - 4096. The hall x -128..896, y
 // 3584..4352 (its local frame: HL(x, y)); the post x 912..1168, y 4160..4480, its turnstile (a squeeze) x 1168..1184,
 // y 4384..4432, the goods door beside it x 1168..1184, y 4224..4320; the corridor x 1184..1376, y 4096..4576 (the rest's
@@ -43,7 +44,7 @@ class Map28Test : EventHandler
 	Actor fatso, rev, baron, knight;
 	int viewN;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return k >= 3 && k <= 6 && level.mapname ~== "MAP28"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (k >= 3 && k <= 6 || k == 29) && level.mapname ~== "MAP28"; }
 	bool Seg(int n)
 	{
 		bool now = tic >= cur && tic < cur + n;
@@ -279,7 +280,7 @@ class Map28Test : EventHandler
 		cur = 2;
 		sn = 0;
 		if (handed) return;             // MODE 3 on at the depot: Map28DepotTest walks and counts into ours
-		if (!finished && mode != 6 && mode != 4 && tic - stepAt > STEP_LIMIT)
+		if (!finished && mode != 6 && mode != 29 && mode != 4 && tic - stepAt > STEP_LIMIT)
 		{
 			Check(String.Format("step%dInTime", step), false, "timed out: " .. Where(mo) .. "; " .. Doors());
 			Done();
@@ -289,6 +290,7 @@ class Map28Test : EventHandler
 		else if (mode == 4) Arranged(mo);
 		else if (mode == 5) Edges(mo);
 		else if (mode == 6) Views(mo);
+		else if (mode == 29) RoomViews(mo);
 		Drive(mo);
 	}
 	void FindCast()
@@ -793,7 +795,7 @@ class Map28Test : EventHandler
 			h.carried = null;
 			nh.UseStand(stand15, mo);       // the clocked door off the rest
 			Pose(mo, 1600, 4352 + SY, 0);
-			inside = Put("DoomImp", 1440, 4260 + SY, 0, mo);
+			inside = Put("DoomImp", 1440, 4444 + SY, 0, mo);     // (4260 until rig 2 stood there: the same place across the room)
 			imp.SetOrigin((1280, 4140 + SY, FloorAt((1280, 4140 + SY))), false);
 			imp.ClearInterpolation();
 			HangIn(mo, clocked, 142);
@@ -860,6 +862,47 @@ class Map28Test : EventHandler
 		}
 	}
 
+	// === MODE=29: the check frame's room on the 15th and the 13th (tools/smoke_MAP28_29.cfg shoots at 70 n) =============
+	void RoomViews(Actor mo)
+	{
+		static const string what[] = { "from its door", "the check frame, near", "the check frame, from its south side", "the north post, its lamp",
+			"the south post, its clocks", "the check trays", "the calendar and the north post", "rig 2 from the front", "rig 2 from the check frame", "rig 2's end",
+			"its cage, near", "the hatch through the cage", "its plate and tag", "the catch pole", "from the check frame to the door" };
+		static const double at[] = { 1410, 4352, 0, 0,  1550, 4352, 0, -8,  1575, 4300, 25, -6,  1585, 4385, 0, -22,
+			1590, 4306, 0, -4,  1585, 4262, 0, 6,  1570, 4425, 0, -4,  1472, 4440, 270, -4,  1610, 4410, 225, -2,  1590, 4252, 180, -4,
+			1530, 4350, 235, 12,  1472, 4340, 270, 10,  1472, 4370, 270, -34,  1580, 4300, 270, -6,  1625, 4352, 180, 0 };
+		if (At())
+		{
+			mo.bInvisible = true;
+			mo.player.cheats |= CF_NOTARGET;
+			MachineOut(mo);
+			h.carried = null;
+			clocked.carried = true;
+			Clear(AjarThen.T_SIDE);
+		}
+		if (Seg(294)) {}                    // (the words of the take-down gone)
+		for (int day = 15; day >= 13; day -= 2)
+		{
+			double dy = day == 15 ? SY : OFF;
+			for (int i = 0; i < what.Size(); i++)
+			{
+				if (At()) View(mo, String.Format("the %dth: %s", day, what[i]), (at[4 * i], at[4 * i + 1] + dy), at[4 * i + 2], at[4 * i + 3]);
+				if (Seg(69)) {}
+			}
+			if (day == 13) continue;
+			if (At()) { HangIn(mo, clocked, 142); h.carried = null; View(mo, "the 15th: from its door, the clocked door hung", (1410, 4352 + SY), 0, 0); }
+			if (Seg(69)) {}
+			if (At()) { Info(String.Format("the check frame hums: %d", still.hums)); View(mo, "the 15th: near, the clocked door hung", (1550, 4352 + SY), 0, -8); }
+			if (Seg(69)) {}
+			if (At()) View(mo, "the 15th: through the leaf, the 13th's west calendar", (1580, 4336 + SY), 6, -6);
+			if (Seg(69)) {}
+			if (At()) View(mo, "the 13th: near, the leaf in the frame", (1550, 4352 + OFF), 0, -8);
+			if (Seg(69)) {}
+			if (At()) { TakeDown(mo, 142); h.carried = null; clocked.carried = true; }
+		}
+		if (At()) Done();
+	}
+
 	// === MODE=6: views (tools/smoke_MAP28_6.cfg shoots at 70 n) ======================================================
 	void View(Actor mo, string what, Vector2 p, double ang, double pitch = 0)
 	{
@@ -902,21 +945,21 @@ class Map28Test : EventHandler
 			View(mo, "the rest with the clocked door (the 15th)", (1280, 4400 + SY), 90, 0);
 		}
 		if (Seg(69)) {}
-		if (At()) View(mo, "the rig on the 15th from its room's doorway: the housing shut, 36 HOURS", (1410, 4352 + SY), 0, 0);
+		if (At()) View(mo, "the check frame on the 15th from its room's doorway: whole, 36 HOURS BACK", (1410, 4352 + SY), 0, 0);
 		if (Seg(69)) {}
 		if (At())
 		{
 			nh.UseStand(stand15, mo);
 			HangIn(mo, clocked, 142);
 			h.carried = null;
-			View(mo, "the rig on the 15th, the clocked door hung: the 13th through it, both calendars", (1410, 4352 + SY), 0, 0);
+			View(mo, "the check frame on the 15th, the clocked door hung: the 13th through it, both calendars", (1410, 4352 + SY), 0, 0);
 		}
 		if (Seg(69)) {}
-		if (At()) View(mo, "the rig's room's door held shut, from the corridor on the 15th: DOOR HELD WHILE RIG IS LIVE", (1290, 4352 + SY), 0, 0);
+		if (At()) View(mo, "the check frame's room's door held shut, from the corridor on the 15th: DOOR HELD WHILE FRAME IS LIVE", (1290, 4352 + SY), 0, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the room's door held shut, from inside on the 13th (the leaf in the rig behind him)", (1560, 4352 + OFF), 180, 0);
+		if (At()) View(mo, "the room's door held shut, from inside on the 13th (the leaf in the check frame behind him)", (1560, 4352 + OFF), 180, 0);
 		if (Seg(69)) {}
-		if (At()) { TakeDown(mo, 142); h.carried = null; clocked.carried = true; View(mo, "the rig on the 13th: bare, the housing open, the room dark", (1410, 4352 + OFF), 0, 0); }
+		if (At()) { TakeDown(mo, 142); h.carried = null; clocked.carried = true; View(mo, "the check frame on the 13th: open, unwired, the room dark", (1410, 4352 + OFF), 0, 0); }
 		if (Seg(69)) {}
 		if (At()) View(mo, "the 13th's dark hall: its frames dressing only, the machine behind its shutter", HL(760, 120, OFF), 140, 0);
 		if (Seg(69)) {}
@@ -926,9 +969,9 @@ class Map28Test : EventHandler
 		if (At()) View(mo, "the 15th from the dais: the run card on the east tower", HL(500, 200, SY), 30, -6);
 		if (Seg(69)) {}
 		// the rig's plate (2026-12-20: THE CLOCK DEPARTMENT / RIG 2 / ...) from where the door is hung, both days
-		if (At()) View(mo, "the rig's plate on the 15th, from where the door is hung", (1570, 4352 + SY), 0, -30);
+		if (At()) View(mo, "the check frame's plate on the 15th, from where the door is hung", (1570, 4352 + SY), 0, -30);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the rig's plate on the 13th, from where the door is hung", (1570, 4352 + OFF), 0, -30);
+		if (At()) View(mo, "the check frame's plate on the 13th, from where the door is hung", (1570, 4352 + OFF), 0, -30);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the goods door on the 15th from the post: sealed for the experiment", (1060, 4272 + SY), 0, 0);
 		if (Seg(69)) {}

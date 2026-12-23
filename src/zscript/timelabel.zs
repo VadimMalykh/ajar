@@ -118,8 +118,9 @@ class AjarTimeLabel
 	}
 
 	// the status bar's label (AjarStatusBar.Draw): small, upper case, quiet, right-aligned left of the carried door's
-	// icon (which takes x -104..-8 from the right edge), its foot on the line of the health and ammo figures' feet
-	static ui void Draw(BaseStatusBar sb, HUDFont fnt, PlayerInfo pl)
+	// icon (which takes x -104..-8 from the right edge), `foot` over the screen's foot as the door is
+	// (AjarStatusBar.Foot)
+	static ui void Draw(BaseStatusBar sb, HUDFont fnt, PlayerInfo pl, double foot)
 	{
 		if (!pl || !pl.mo) return;
 		let cv = CVar.FindCVar("ajar_timelabel");      // (this machine's own value, at once: the player's copy of a user cvar
@@ -127,6 +128,6 @@ class AjarTimeLabel
 		if (cv && !cv.GetBool()) return;
 		string s = Text(pl.mo);
 		if (s == "") return;
-		sb.DrawString(fnt, s, (-112, -16), BaseStatusBar.DI_SCREEN_RIGHT_BOTTOM | BaseStatusBar.DI_TEXT_ALIGN_RIGHT, Font.CR_GRAY, 0.8);
+		sb.DrawString(fnt, s, (-112, -16 - foot), BaseStatusBar.DI_SCREEN_RIGHT_BOTTOM | BaseStatusBar.DI_TEXT_ALIGN_RIGHT, Font.CR_GRAY, 0.8);
 	}
 }

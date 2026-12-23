@@ -1644,17 +1644,21 @@ def make_all():
     gfx_eve27body.make(out)
     import gfx_study27                                           # ... the study's plinths, tags, page, switch (eve27.study27)
     gfx_study27.make(out)
+    import gfx_spec23                                            # ... MAP23's specimen room's own (spec23.furnish)
+    gfx_spec23.make(out)
     import gfx_fire27                                            # ... the burst fire door's pieces (map27.zs BurstDoor)
     gfx_fire27.make(out)
     import gfx_rack27                                            # ... BLUE's rack and its lamp (rack27.zs)
     gfx_rack27.make(out)
+    import gfx_bench                                             # MAP28's check frame and rig 2: the cage, dials, trays (models)
+    gfx_bench.make(out)
     import gfx_jigsaw                                           # the jigsaw wall lab: the yard's far wall, floor, stripe
     gfx_jigsaw.make(out)
     import gfx_blank                                             # the blank door lab: the blank leaves, their backs, plates
     gfx_blank.make(out)
     import gfx_night                                             # the night lab: clocks, plates, shutters, the stand
     gfx_night.make(out)
-    import gfx_quarter                                           # the quarter lab: the rig's plate, housing, trays, calendars
+    import gfx_quarter                                           # the quarter lab: the check frame's calendars, the room's sign
     gfx_quarter.make(out)
     import gfx_return                                            # MAP28: the hall's calendar on the 13th, its signs and plate
     gfx_return.make(out)
@@ -1699,8 +1703,7 @@ def make_all():
     gfx_institute.make_photo(out)                                # MAP11's photograph at the lodge (textures.txt: after it is made)
     import gfx_longrun; gfx_longrun.make_photo(out)              # ... MAP21's lobby NOW: the same over the key board's ghost
     gfx_longrun.make_run_card(out)                               # the machine's face B THEN, the run card (twice the size)
-    gfx_quarter.make_plates(out)                                 # the rig's plate (MAP28, QUARTER), twice the size
-    import gfx_rig_body                                          # the bench machines' bodies (MAP23's stock rigs, 3 to 5)
+    import gfx_rig_body                                          # the bench machines' bodies (MAP23's stock rigs, 3 to 5; MAP28's rig 2 and check frame)
     gfx_rig_body.make(out)
     import gfx_photo                                             # ... MAP24's: the same print in the lobby, the camera BEFORE
     gfx_photo.make(out)

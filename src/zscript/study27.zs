@@ -6,6 +6,7 @@
 // pallets (a switch, SW1COMP, its face AjarStudy27Switch; a marble block), boxes of parts; and on a trestle table the
 // small things behind their cards (the POISON sign, a computer screen, the lost soul under its bell: AjarStudy27Part,
 // sprites of id's pictures). The log page lies on the room's desk.
+// MAP23's specimen room THEN is the same room before (tools/spec23.py): the same parts, AJYC's and its own log pages.
 // The eve's start sector says that it is built (user_study27 1) and where The Chasm's door leans (user_doorleanx,
 // user_doorleany: MAP10's numbers; tools/map_vacant.py LEAN[5]).
 class AjarStudy27 : Actor          // one of Doom's things on its plinth: args[0] which (gfx_study27.THINGS' order)
@@ -91,7 +92,7 @@ class AjarStudy27Barrel : ExplosiveBarrel   // the barrel: id's own to look at; 
 	}
 }
 
-// a part of a plinth, the switch's slab, a tag: args[0] the picture (sprite AJYA, AJYB by args[0] / 26, frame
+// a part of a plinth, the switch's slab, a tag: args[0] the picture (sprite AJYA, AJYB, AJYC by args[0] / 26, frame
 // args[0] % 26: gfx_study27.index), args[1] its scale in hundredths (0: as drawn). Not shot, in nobody's way (a
 // plinth's solid part is AjarEve27Solid, unseen).
 class AjarStudy27Part : Actor
@@ -113,12 +114,13 @@ class AjarStudy27Part : Actor
 		Stop;
 	Sprites:           // only so that these sprites are loaded
 		AJYB A -1;
+		AJYC A -1;
 		Stop;
 	}
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
-		static const name sprs[] = { 'AJYA', 'AJYB' };     // (gfx_study27.SPRS)
+		static const name sprs[] = { 'AJYA', 'AJYB', 'AJYC' };     // (gfx_study27.SPRS; AJYC: MAP23's specimen room's, gfx_spec23)
 		sprite = GetSpriteIndex(sprs[clamp(args[0] / 26, 0, sprs.Size() - 1)]);
 		frame = args[0] % 26;
 		if (args[1] > 0) Scale = (args[1] / 100., args[1] / 100.);
@@ -164,8 +166,8 @@ class AjarStudy27Switch : AjarStudy27PartWall   // the switch's face (SW1COMP): 
 }
 
 class AjarStudy27Log : AjarStudy27PartFlat     // the log page lying on the desk: USE shows its entries in turn
-{
-	int reads;                     // USEs so far (the entry shown is reads % 6)
+{                                  // (args[2] 1: MAP23's: the same room and section, seventy years before)
+	int reads;                     // USEs so far (the entry shown is reads % the entries: 6, MAP23's 4)
 
 	Default
 	{
@@ -190,11 +192,22 @@ class AjarStudy27Log : AjarStudy27PartFlat     // the log page lying on the desk
 		};
 		return entries[k % entries.Size()];
 	}
+	// MAP23's, the keepers' specimen room THEN (PLAN.md, "MAP23: the keepers' specimen room")
+	clearscope static string Entry23(int k)
+	{
+		static const string entries[] = {
+			"Specimens. We keep, weigh and number.\nWhat is kept of them stands on the row.\nThe row was built longer than we need.",
+			"The skull under glass came through rig 2\nalight. Never alive, that we could tell.\nIt is on no intake board. It still burns.",
+			"Rigs 3 to 5 give the run's own kind, always.\nEach comes through with our number on it\nalready. We have branded none of them.",
+			"So: they were kept here. By us, it seems,\nand left. Nobody has asked when."
+		};
+		return entries[k % entries.Size()];
+	}
 	override bool Used(Actor user)
 	{
 		let pm = PlayerPawn(user);
 		if (!pm || !pm.player) return false;
-		string s = Entry(reads);
+		string s = args[2] == 1 ? Entry23(reads) : Entry(reads);
 		reads++;
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
 		if (h) h.Say(s);

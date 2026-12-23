@@ -487,7 +487,7 @@ SQUARE_LAMPS = ((1696, 528), (1696, 96), (2368, 96), (2368, 624), (2656, 624))  
                                                                     # BEFORE: 64 clear between it and the bus), (480, -80)
 LANE_LAMPS_MORE = ((1920, 1128), (2464, 1128))  # the two more on the lane's north side (square22.LAMPS: MAP28's, MAP29's)
 TUBS = ((1700, 248), (1700, 424), (2176, 320), (2176, 1024))       # THEN and BEFORE (square22.THINGS: gone NOW)
-BINS = ((1960, 320), (2384, 320), (1960, 1024), (2392, 1024))
+BINS = ((1960, 320), (2256, 320), (1960, 1024), (2392, 1024))
 # (FORE_BENCH ((2232, -176, 2344, -144), "S"), the forecourt's bench facing the gate: gone at every time, 2026-12-16)
 FORE_LAMPS = ((2072, -200), (2204, -152))       # the forecourt's (MAP22's HS_LAMPS (-104, -904), (28, -856)), not AFTER
 STREET_CLOCK = (2336, 16)               # the street clock on its post by the gate (MAP22's (160, -688)), not AFTER
@@ -685,10 +685,12 @@ def gate(cp):
         for a, b, tex in ((WF, k1, L["fence"]), (k1, k2, "AJQFB"), (k2, p1, L["fence"])):
             cp.cut((a, GATE_Y), (b, GATE_Y))
             cp.line((a, GATE_Y), (b, GATE_Y), **dict(fence, lower=tex))
-    for a, b in GATE_PIERS:                 # the piers' faces on the square's side blocking (MAP22's), the east one's
-        cp.cut((a, GATE_Y), (b, GATE_Y))    # cut where MAP22's is (its columns from there)
-        cp.line((a, GATE_Y), (b, GATE_Y), blocking=True)
-    cp.cut((2368, GATE_Y))
+    # the piers' faces on the square's side, blocking, as MAP22's (square22.gateway): the east one's in two pieces, each
+    # one picture whatever of the square's grid (the bench's end) crosses it
+    cp.cut((q1 + 16, GATE_Y))
+    for a, b in ((p1, p2), (q1, q1 + 16), (q1 + 16, q2)):
+        cp.cut((a, GATE_Y), (b, GATE_Y))
+        cp.line((a, GATE_Y), (b, GATE_Y), lower=stone, blocking=True, exact="lower")
     # the forecourt as MAP29's street has it, what of it is seen from the square (MAP22's, task square-30): the lamps by
     # the gate and the street clock on its post (not AFTER: the forecourt is R1's, taken and given back), by day the
     # first-aid post on the west front

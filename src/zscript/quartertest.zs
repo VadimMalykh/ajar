@@ -843,7 +843,7 @@ class QuarterTest : EventHandler
 			Check("walkedThirteenthToFifteenth", TimeOf(mo) == AjarThen.T_SIDE && mo.pos.x < 592, Where(mo));
 			// a monster follows: an imp on the 15th after him, he goes through to the 13th and on to the room's far corner
 			mo.player.cheats &= ~CF_NOTARGET;
-			follower = Put("DoomImp", 400, 1200 + SY, 0, mo);
+			follower = Put("DoomImp", 400, 1360 + SY, 0, mo);     // (1200 until rig 2 stood there: the same place across the room)
 			Pose(mo, 556, 1280 + SY, 0);
 			Keys(WALKKEY);
 		}

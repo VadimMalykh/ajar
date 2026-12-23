@@ -142,7 +142,7 @@ class Map28Scene : EventHandler
 
 // The goods door's words (map_return.py: VOICE_T 20386; the lines of the door's faces set it off, Thing_Activate):
 // args[0] 1 the 13th's, bolted on the post's side (said from the corridor while it is shut; args[1] its sector tag),
-// 2 the 15th's, sealed for the experiment (said from either side); 3 the rig's room's door, held (said while it is shut);
+// 2 the 15th's, sealed for the experiment (said from either side); 3 the check frame's room's door, held (said while it is shut);
 // 4 the cave's lever in the transit house NOW (map_return_hill.py, tid 2907): rusted solid; 5 the barrier across the
 // footbridge's south end THEN (tid 2908): condemned, wired to be blown (the blast takes the barrier, map28hill.zs);
 // NOW in the court (Vadim's notes of 2026-12-09): 6 the gate across the roof steps' foot (tid 2918), rusted shut, 8 the
@@ -151,7 +151,7 @@ class Map28Voice : Actor
 {
 	const BOLTED = "Bolted on the other side.\nIt opens from the post.";
 	const SEALED = "Sealed for the experiment.\nIt stays shut today.";
-	const HELD = "The door is held while the rig is live.\nIt opens when the rig is empty.";
+	const HELD = "The door is held while the frame is live.\nIt opens when the frame is empty.";
 	const RUSTED = "The lever is rusted solid.";
 	const CONDEMNED = "The footbridge is condemned.\nIt is wired to be blown on the 16th.";
 	// NOW (Vadim's notes of 2026-12-09): the court's gate (6), the rusted blasting box (7), the stile's door (8)
@@ -183,10 +183,10 @@ class Map28Voice : Actor
 	}
 }
 
-// The wing's watcher (named in MAP28's MAPINFO): the checkpoint's words, and the rig's room's interlock (map_return.py:
+// The wing's watcher (named in MAP28's MAPINFO): the checkpoint's words, and the interlock of the check frame's room (map_return.py:
 // the room's door, sector tag 2870 on both days):
-// the door stands open (its head at OPEN_Z) while the rig is empty, and is held shut on the 15th and the 13th alike while
-// anything hangs in the rig (the clocked door in 142, its leaf in 122). It moves as Ceiling_MoveToValue moves a ceiling,
+// the door stands open (its head at OPEN_Z) while the check frame is empty, and is held shut on the 15th and the 13th alike while
+// anything hangs in it (the clocked door in 142, its leaf in 122). It moves as Ceiling_MoveToValue moves a ceiling,
 // which does not crush: it waits while something stands under it, and goes on when that has gone.
 class Map28Rig : EventHandler
 {
