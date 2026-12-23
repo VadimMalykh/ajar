@@ -664,11 +664,36 @@ extend class Map27
 		for (int i = 0; i < away.Size(); i++) BringBack(i);
 		for (int i = 0; i < kept.Size(); i++) if (kept[i]) kept[i].Destroy();
 		kept.Clear();
+		TornRun();
 		BreakBegins();
 		let hg = AjarHinge.Get();
 		if (hg) hg.DoomIsOut();
 		if (CVar.GetCVar("ajar_autotest").GetInt())
 			Console.Printf("AJARTEST info Doom is out at t=%d: leaf %d in %d on the eve; %d things back, door 166 burst AFTER %d", level.maptime, AjarHinge.LeafK(AjarHinge.Num(leaf)), outFrame, away.Size(), brokenOpen);
+	}
+	// What is left of the big run's front in the cave (tools/eve27.py run27; its pictures tools/gfx_run27.py): planks at the
+	// two walls, the posts' stumps, the gate's leaf, the card and a plank on the floor. Pictures only (AjarEve27Part:
+	// no body, no interaction): the cave is as id's to a monster, a shot and the player.
+	enum ETorn { TORN_S = 120, TORN_N, TORN_STUMP30, TORN_STUMP17, TORN_LEAF, TORN_CARD, TORN_PLANK };    // (gfx_eve27body.PARTS)
+	static void TornRun()
+	{
+		Torn("AjarEve27PartWall", TORN_S, -1261, -1827, 0);
+		Torn("AjarEve27PartWall", TORN_N, -1261, -1251.5, 0);
+		Torn("AjarEve27Part", TORN_STUMP30, -1261, -1347, 0);
+		Torn("AjarEve27Part", TORN_STUMP17, -1261, -1445, 0);
+		Torn("AjarEve27Part", TORN_STUMP17, -1261, -1580, 0);
+		Torn("AjarEve27Part", TORN_STUMP30, -1261, -1716, 0);
+		Torn("AjarEve27PartFlat", TORN_LEAF, -1356, -1420, 200);
+		Torn("AjarEve27PartFlat", TORN_CARD, -1222, -1506, 24);
+		Torn("AjarEve27PartFlat", TORN_PLANK, -1300, -1612, 70);
+		Torn("AjarEve27PartFlat", TORN_PLANK, -1226, -1690, 160);
+	}
+	static void Torn(class<Actor> k, int part, double x, double y, double angle)
+	{
+		Vector2 p = (x + SHIFT, y);
+		double z = level.PointInSector(p).floorplane.ZAtPoint(p) + (k == "AjarEve27PartFlat" ? 1 : 0);
+		let w = Actor.Spawn(k, (p, z), NO_REPLACE);
+		if (w) { w.args[0] = part; w.angle = angle; }
 	}
 	// The fire door 166 burst, for good, at time t (0 AFTER, 1 the eve: doorS): its way open, its frame whole, no monster held
 	// any more; the leaf torn in pieces (tools/gfx_fire27.py), AFTER the same pieces ten years rusted, with a light on them:

@@ -29,6 +29,7 @@ import re
 
 import gfx_eve27 as A
 import gfx_eve27body as B
+import gfx_run27 as R27
 
 ROWS = ("G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11", "G12", "G13",
         "M1", "M2", "M3", "M4", "M5", "M6", "M7")
@@ -856,6 +857,70 @@ def g12(d):
     pipe_run(d, "the way 117", WAY_RUN, B.RUN_Z["way"], start=12, end=12, flow=-1,
              valves=((0, 60), (6, 90)), flows=((2, 130), (4, 128)))
     furn(d, "workbench", 569)
+    run27(d)
+
+
+# The big run (Vadim's MAP23 card BIG RUN / TINY; PLAN.md, "MAP27: the keepers' things on the eve, as built"): the
+# cellar's cave is the run, shut off from the way in by a front of MAP23's planks (gfx_run27) from the cave's north
+# wall to its south one, its keepers' side at x RUN_X: 72 clear from there to the east wall, the way to the bay. The
+# gate, 88, right before the mouth, stands open, its leaf folded back on the run's side of the front. In the way: one
+# row of blocks from RUN_X to 16 west of it, 10 between two (nothing walks through). AFTER the still house keeps it
+# all, dusty (G12 is one of map_vacant.KEEP_ROWS); with Doom out map27.zs TornRun puts the torn front there.
+RUN_X, RUN_N, RUN_S = -1256, -1237, -1856          # the front's face to the keepers; the cave's walls there
+RUN_GATE = (-1440, -1352)                          # the gate: the mouth's own width
+RUN_SECS = (179, 183)                              # the cave
+RUN_WHY = "the run's front: it divides the cave, its gate 88 wide (map27test.zs MODE 39 walks both ways)"
+
+
+def run27(d):
+    src = open(os.path.join(HERE, "..", "src/zscript/map27.zs")).read()
+    assert int(re.search(r"\bTORN_S = (\d+)", src).group(1)) == B.PART_OF["torn_s"], "map27.zs ETorn: not gfx_eve27body.PARTS' numbers"
+    e, w = RUN_X - 1, RUN_X - 9                    # its two faces, planks and posts flush (no slit beside a post)
+    s, n = RUN_GATE
+
+    def panel(key, y, faces=(0, 180)):
+        for a in faces:
+            d.part(key, e if a == 0 else w, y, 0, a)
+        d.part("run_cap", RUN_X - 5, y, R27.H, 0, width=100 * B.part(key).w / R27.PANEL)
+
+    def post(y, faces=(0, 180)):
+        for a in faces:
+            d.part("run_post", e if a == 0 else w, y, 0, a)
+    # south of the gate: its post, six panels, five posts between them, one at the wall
+    pitch = (s - 5 - (RUN_S + 5)) / 6
+    for i in range(7):
+        post(s - 5 - i * pitch)
+        if i < 6:
+            panel("run_panel", s - 5 - (i + 0.5) * pitch)
+    # north of it: the leaf lies on the run's side of its first 88
+    post(n + 5, (0,))
+    panel("run_panel", n + 10 + 29, (0,))
+    post(n + 73, (0,))
+    d.part("run_panel37", e, (n + 78 + RUN_N) / 2, 0, 0)
+    d.part("run_panel27", w, RUN_N - 13.5, 0, 180)
+    d.part("run_cap", RUN_X - 5, (n + 78 + RUN_N) / 2, R27.H, 0, width=100 * 37 / R27.PANEL)
+    # the gate: its two jambs, the beam over it, the leaf (its hinges at the north jamb)
+    d.part("run_post", RUN_X - 5, n, 0, 270)
+    d.part("run_post", RUN_X - 5, s, 0, 90)
+    mid = (s + n) / 2
+    for a, x in ((0, e), (180, w)):
+        d.part("run_beam", x, mid, R27.POST_H, a)
+    d.part("run_beamunder", RUN_X - 5, mid, R27.POST_H, 0)
+    for a, y in ((90, n + 10), (270, s - 10)):
+        d.part("run_beam", RUN_X - 5, y, R27.POST_H, a, width=8)
+    lx = w - 2                                     # the leaf's back; 5 thick
+    d.part("run_leaf", lx - 5, n + 44, 0, 180)
+    d.part("run_leafend", lx - 2.5, n, 0, 270)
+    d.part("run_leafend", lx - 2.5, n + 88, 0, 90)
+    d.part("run_cap", lx - 2.5, n + 44, R27.H, 0, width=100 * 88 / R27.PANEL)
+    # MAP23's card, at MAP23's height, by the gate on the side to the bay
+    d.part("run_card", e + 1, s - 10 - 6 - 26, R27.CARD_Z, 0)
+    # in the way
+    for a, b in ((n, RUN_N), (RUN_S, s)):
+        k = max(2, math.ceil((b - a - 16) / 26) + 1)
+        for i in range(k):
+            d.put(None, "solid", RUN_X - 8, a + 8 + i * (b - a - 16) / (k - 1), 0, 8, 0, why=RUN_WHY)
+
 
 
 WAY_RUN = (572, 573, 571, 570, 564, 565, 566)     # from the doorway into 118 (x -1744, y 128) to the walk's (-1560, 1208)
@@ -889,7 +954,7 @@ ROW_SECTORS = {
     "G9": (58, 60, 61, 70, 71, 72), "M6": (70,),
     "G10": (54, 55, 56, 57, 59, 100, 101),
     "G11": (157, 158, 160, 161, 162, 163, 164, 165, 166), "M7": (157, 163),
-    "G12": (117, 118, 109, 156, 150, 155, 154, 153, 167, 168, 169, 170, 171, 173, 179, 180, 184, 185),
+    "G12": (117, 118, 109, 156, 150, 155, 154, 153, 167, 168, 169, 170, 171, 173, 179, 180, 183, 184, 185),
     "G13": (141, 142, 143, 144, 145, 146, 147, 148),
     "D": (54, 55, 56, 57, 96, 98, 110, 113, 115),      # the finds in the round hall's pods and on one's outer wall, the
                                                # log page in the study (study27)
@@ -1131,6 +1196,8 @@ def check(d, doors):
                 bad.append(f"{name}: {t['z'] + t['h']:.0f} high in sector {home[0]}, "
                            f"{S['heightceiling'] - S['heightfloor']} to its ceiling")
         for what, a, b in keep:
+            if home and home[0] in RUN_SECS and what.startswith("hinge doorway 3's"):
+                continue                              # (id's walls 725 and 719 between: the cave's north wall, no way)
             g = box_seg(c, t["r"], a, b)
             if g < CLEAR:
                 bad.append(f"{name}: {g:.0f} from {what} (< {CLEAR})")

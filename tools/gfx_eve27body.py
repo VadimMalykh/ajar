@@ -24,6 +24,7 @@ for a wall at a size no room has are stood up smaller (their scale in FURN, and 
 import math
 import random
 
+import gfx_run27
 import gfx_eve27 as A
 from gfx import Img, shade
 from gfx_bus import blend
@@ -1404,7 +1405,7 @@ PARTS = [
     ("shelf_top", shelf_top, "flat"), ("shelf_edge", shelf_edge, "wall"),
     ("jar_a", lambda: jar(8, 12, (176, 60, 50)), "free"), ("jar_b", lambda: jar(7, 9, (190, 170, 110)), "free"),
     ("jar_c", lambda: jar(9, 14, (120, 150, 110)), "free"),
-]
+] + gfx_run27.PARTS                 # the big run's front in the cave (eve27.run27), and what is left of it (map27.zs TornRun)
 PART_OF = {k: i for i, (k, _, _) in enumerate(PARTS)}
 KIND_OF = {k: kind for k, _, kind in PARTS}
 assert len(PARTS) == len(PART_OF), "a part's key twice"
