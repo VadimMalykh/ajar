@@ -1919,7 +1919,13 @@ figure goes, the capsule door's look, RED leaving his hands, sound through the m
   fight (the turbine hall's second wave comes when self 1 steps onto the gantry; his shots from above are fired
   again in go 2; all of it dead opens a bay of stores) and part 3 seen ahead as left, and taken by Vadim in play on
   2026-12-23 ("played, looks ok"): "MAP33: the gantry fight and part 3 seen ahead: the full version", at the end
-  (the design and the first checks: "...: the rough version", before it). Nothing of it is owed.
+  (the design and the first checks: "...: the rough version", before it). Nothing of it is owed. Not yet seen by
+  him: the two bays the chaingunners left (R's south wall and east wall), shut with the stores' shutter picture
+  after his play.
+- **A test to mend: the lab THIRD's mode 8, `longRWon`, fails 1 of 17**, on main's package too (found 2026-12-23 in
+  this task's checks of the other maps; not this task's). It asks at tic 40 whether R is won, 38 tics after its
+  script kills the posts; since 2026-11-24 a dying pain elemental still counts, and one of R's posts is one. The
+  mend: ask later (`src/zscript/thirdtest.zs`, the cfg of THIRD's mode 8). No change of play.
 
 ### MAP34 "Borrowed Time"
 
