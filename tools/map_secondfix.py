@@ -1838,13 +1838,13 @@ TOWN = map_secondfix_town
 MEASURE += V4.build(sys.modules[__name__])                           # the fourth version's ground (stage 1)
 
 # The model (tools/build.py proves it: tools/solve.py): the fourth version's, tools/puzzle29v4.py PUZZLE, the one source
-# (stage 0, 2026-12-13; PLAN.md "Stage 0 as built"), with frame b a bay as built (map_secondfix_v4.frame_b: YELLOW and
-# the way-out door VIOLET; puzzle29v4's variant "b a bay", the same proof). The building site's frame, BLANK IV and V and
+# (stage 0, 2026-12-13; PLAN.md "Stage 0 as built"), with frame b a bay as built (map_secondfix_v4.frame_b: YELLOW
+# alone; until 2026-12-23 the way-out door VIOLET too). The building site's frame, BLANK IV and V and
 # the two stray places (the call office, the cold store: secrets) stand in the level but are out of the PUZZLE:
 # solve.py refuses `daybreak` together with `sites`/`pool` (stage 0), and they lead nowhere the puzzle needs. Since
 # stage 3 they are a second puzzle of their own (SITE_PUZZLE, below).
 import puzzle29v4                                                    # noqa: E402
-PUZZLE = puzzle29v4.puzzle(b_takes=(ajarmap.YELLOW, VIOLET))
+PUZZLE = puzzle29v4.puzzle()      # (frame b YELLOW's alone since 2026-12-23: 190 names no way-out door any more, fitter.zs WayOutDoor)
 # The building site, proved by itself (stage 3, 2026-12-16; tools/build.py's PUZZLES, as MAP12's test bay): its frame
 # (160, a site frame), BLANK IV and V on the trestle and the two stray places a blank hung there opens onto, the call
 # office (its front door opens from inside onto the street) and the market's cold store (its door from inside onto the

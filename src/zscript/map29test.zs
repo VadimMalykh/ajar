@@ -2647,6 +2647,8 @@ class Map29Test : EventHandler
 		if (S()) { Check("theBackRoomsWestEndIsAWall", Region(mo) == "nightroom" && mo.pos.x > 1424, RW(mo)); Next(); }
 		WM(mo, 1584, -3760);
 		NightRoomToFrameB(mo);
+		UseAt(mo, FRAME_B);
+		if (S()) { Check("frameBRefusesViolet", h.carried == violet && b2.frame == F(FRAME_B), SaidNow()); Next(); }
 		Through(mo, "violetThroughYellowIntoX2", FRAME_B, "X2");
 		X2OutToStreet(mo, "violet");
 		if (S()) { Check("violetStillInHand", h.carried == violet, RW(mo)); Next(); }

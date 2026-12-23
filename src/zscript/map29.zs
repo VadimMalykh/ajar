@@ -696,8 +696,8 @@ class Map29 : EventHandler
 	}
 
 	// --- the night's work told ---------------------------------------------------------------------------------------
-	// the two lines hung: RED in the night room's brass frame, YELLOW in frame b (VIOLET, the way out's door, hung in
-	// frame b, is not the night's work; frame b takes nothing else)
+	// the two lines hung: RED in the night room's brass frame, YELLOW in frame b (frame b takes
+	// nothing else, since 2026-12-23 not VIOLET either: the way out is the shelter's)
 	bool LinesHung()
 	{
 		let h = H();
@@ -774,13 +774,18 @@ class Map29 : EventHandler
 		mo.GiveInventory("Shell", 50);
 		mo.GiveInventory("Clip", 200);
 	}
+	bool startLooked;
 	const VAULT_X = 3896;                  // the vault's middle, by its door (map_secondfix.sdp(1400, 320)): VIOLET leans at x 4114
 	const VAULT_Y = -2560;
 
 	override void WorldTick()
 	{
 		let mo = PlayerPawn(players[consoleplayer].mo);
-		if (level.maptime == 5 && CVar.GetCVar("ajar_m29start").GetInt() == 1) StartInTheVault(mo);
+		if (!startLooked)              // (the level's first tic: its wipe is still over the screen)
+		{
+			startLooked = true;
+			if (level.maptime <= 2 && CVar.GetCVar("ajar_m29start").GetInt() == 1) StartInTheVault(mo);
+		}
 		if (mo && mo.player) { WorkTick(); AutoWait(mo); }
 		if (Waiting()) PassTheNight();
 		if (InScene()) SceneTick();

@@ -24,7 +24,7 @@ What this module lays:
   frame c      MAP30's (107, the market hall's east wall x 3216, y -3456..-3392, a reveal of 4, the frame's mouth at x
                3220, facing west), PINK hung in it from the start, ten years rusted (ajarmap.door(old=10)).
   frame b      MAP30's place (106, the auditorium's south wall on its lowest tier, x 1184..1248, a reveal of 4, the mouth
-               at y -3572, facing north), a bay (YELLOW, and the way-out door VIOLET), its brass plate west of it.
+               at y -3572, facing north), a bay (YELLOW alone; until 2026-12-23 the way-out door VIOLET too), its brass plate west of it.
   the back room   (until 2026-12-23 the level's night room, ajarmap.way_home; the way out is NOW's now, at the shelter:
                map_secondfix.now_square) south of the Palace at x 1424..1744, y -3936..-3680, floor 48: frame 190 in its
                east end, RED's alone (recess only=5, a plain trim, no way out), its west end bare wall; a passage 96 wide
@@ -214,7 +214,7 @@ def frame_c(M):
 
 
 def frame_b(M):
-    """Frame b in the auditorium's south wall on its lowest tier: a bay (YELLOW; and VIOLET, the way-out door), a reveal
+    """Frame b in the auditorium's south wall on its lowest tier: a bay (YELLOW alone since 2026-12-23), a reveal
     of the auditorium's wall before it, its brass plate on the wall west of it."""
     m = M.m
     T = M.TOWN
