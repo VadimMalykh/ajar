@@ -1064,6 +1064,13 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   him, not MAP26's stock: supplies for play. **Task map27-gate**: after main is merged into it, its mode 1 must end
   in MAP26. (`map27-gate` is merged, 97eb287a, and MAP27's `next` is `"MAP26"` in `src/mapinfo.txt`: read
   2026-12-23, the mode not run again for this note.)
+  **Closed 2026-12-23, Claude's reading, not his word on these two points**: he played MAP27 that day in the new
+  order ("I played map27 and all looks good except this note", the note being id's secrets) and named neither.
+  Read in the code the same day (a reader): nothing is taken or given between MAP25 and MAP27; AFTER he starts by
+  id's shotgun with id's things of Doom's part round him (a bullet box, rockets, the launcher, medikits, green
+  armour by the study); the first 128-wide leaf he meets hangs already in S in his start hall and is walked
+  through, the first he carries is the right leaf over The Chasm's ledges (an involved step, the map's own). His
+  to ask if the start is thin or the wide door's first use is lost on him.
 - **The keepers' things on the eve** (agreed with Vadim, 2026-12-21, with MAP23's specimen room: "Owed", MAP23,
   and "MAP23 and MAP27: the keepers are the part that stays", at the end; nothing built): the study's first
   plinths hold the same animal things as MAP23's specimen room; the empty cellar (the cyberdemon's cave AFTER)
@@ -1076,7 +1083,12 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   **B**.~~ Picked by Vadim on 2026-12-21 from the board (https://claude.ai/artifact/U9SMsHEVy5K8euQmb8Wy2j, four
   looks, his word: "Option 2"): brown tech, built in task `map27-gate-look` ("MAP27: the gate's look: brown tech",
   at the end). Still owed of it: the leaves as bodies (a leaning leaf is a flat card); how a hung leaf shows in the
-  row (today an opening onto the gatehouse); the rusted age shown AFTER (built in, unused: with the gate's task).
+  row (today an opening onto the gatehouse); ~~the rusted age shown AFTER (built in, unused: with the gate's task)~~.
+  **Read against the code 2026-12-23** (a reader, main at 322f5535; nothing run): the rusted age is built and shown
+  (`hinge.zs` `OldLeaf`, the old sprites AJGD/I/W with a light; `map27test.zs` checks AJGD in S AFTER). Still open:
+  a leaf is a flat card as every carried door is (`AjarDoor`, +WALLSPRITE; no model of the gate in `modeldef.txt`);
+  a leaf hung in the row on the eve is not drawn at all, only its opening onto the gatehouse (`RowLeaf`, invisible),
+  while in S it stands open at the jamb and AFTER the row shows its old self.
 - ~~**Vadim, 2026-12-18: "secret exit is better, but could we put blue door in some other place at least?"**~~
   **Built 2026-12-22 and merged with `map27-gate`: BLUE on its rack, nothing owed of it** (struck 2026-12-23). The
   secret night room's BLUE leans beside its own frame. The model's study (2026-12-18) says where else it can stand:
