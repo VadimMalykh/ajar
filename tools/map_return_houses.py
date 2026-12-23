@@ -143,8 +143,8 @@ def gate(S, light, sky_tag):
     S.cut((q1, GATE_Y), (q1 + 16, GATE_Y))                      # (the east pier's face in MAP22's pieces: 176..192 one
     S.line((q1, GATE_Y), (q1 + 16, GATE_Y), lower=GATE_STONE, blocking=True, exact="lower")    # whatever pool
                                                                 # crosses it; first, so that its pieces find it)
-    for x1, x2 in GATE_PIERS:                                   # the piers' faces on the square's side
-        S.line((x1, GATE_Y), (x2, GATE_Y), lower=GATE_STONE, blocking=True)
+    for x1, x2 in ((p1, p2), (q1 + 16, q2)):                    # the piers' faces on the square's side
+        S.line((x1, GATE_Y), (x2, GATE_Y), lower=GATE_STONE, blocking=True, exact="lower")
     for x in GATE:                                              # their returns to the passage, pegged as the faces
         S.line((x, GATE_BACK), (x, GATE_Y), lower=GATE_STONE)
     S.line((wf, GATE_Y), (p1, GATE_Y), lower=HS_LOOK["fence"], blocking=True, exact="lower")

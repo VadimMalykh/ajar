@@ -25,7 +25,7 @@ class AjarTownTub : AjarTownDecor           // something planted: between the be
 	States { Spawn: AJJT A -1; Stop; }
 }
 
-class AjarTownBin : AjarTownDecor           // a litter bin at a bench's outer end
+class AjarTownBin : AjarTownDecor           // a litter bin at a bench's end
 {
 	Default { Height 32; }
 	States { Spawn: AJJB A -1; Stop; }

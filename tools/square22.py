@@ -126,7 +126,7 @@ THINGS = {
 }
 STAND_NOW_ARGS = (4,)       # (the stop's post at (208, -232) and the street clock by the gate at (160, -688))
 GONE = ("the planted tubs at (-476, -456), (-476, -280), (0, -384), (0, 320)",
-        "the litter bins at (-216, -384), (208, -384), (-216, 320), (216, 320)",
+        "the litter bins at (-216, -384), (80, -384), (-216, 320), (216, 320)",
         "the iron gate's bars between the piers (a fence panel NOW)",
         "the first-aid post on the forecourt's west front (AJ29FA)")
 
@@ -194,7 +194,9 @@ class Here:
 # 29, 30 take them from here): seat 16, armrests 24, back 32 (2026-12-13: the back first at 44 stood over the
 # player's eye, 41, and hid the square; 44 and 28 were MAP30's lane benches, tools/map_asyouwere.py)
 # =================================================================================================================
-BENCHES = [((-192, -400, -64, -368), "S"), ((64, -400, 192, -368), "S"),       # in the square, facing the bus
+# The square's east bench stands with its end against the first-aid post's wall (x 224), and the bin at its other end,
+# (80, -384): 32 west of there until 2026-12-23, the gap between them no way for him and leading nowhere, the bin in it.
+BENCHES = [((-192, -400, -64, -368), "S"), ((96, -400, 224, -368), "S"),       # in the square, facing the bus
            ((-192, 304, -64, 336), "N"), ((64, 304, 192, 336), "N")]           # in the lane, facing the bus
 BENCH_SEAT_H, BENCH_END_H, BENCH_BACK_H = 16, 24, 32    # the seat, the armrests (the ends), the back
 BENCH_BACK_D, BENCH_END_W = 8, 8                        # the back's depth, the ends' width
@@ -256,9 +258,13 @@ def lay_bench(m, box, back, *, now):
     m.line((x1, yb), (x2, yb), lower=p["rear"], exact="lower")
     m.line((x1, yi), (x2, yi), lower=p["front"], exact="lower")
     m.line((x1, yf), (x2, yf), lower=p["edge"], exact="lower")
-    # an end seen from outside: the west end from the west has the north on its left, the east end the south
-    m.line((x1, y1), (x1, y2), lower=p["end_r"] if south else p["end_l"], exact="lower")
-    m.line((x2, y1), (x2, y2), lower=p["end_l"] if south else p["end_r"], exact="lower")
+    # an end seen from outside: the west end from the west has the north on its left, the east end the south; none where
+    # the bench stands against a wall (no ground beyond it: the wall there keeps its own pictures)
+    boxes = [(min(v[0] for v in q), min(v[1] for v in q), max(v[0] for v in q), max(v[1] for v in q)) for q in m.polys]
+    if any(b[2] == x1 and b[1] < y2 and b[3] > y1 for b in boxes):
+        m.line((x1, y1), (x1, y2), lower=p["end_r"] if south else p["end_l"], exact="lower")
+    if any(b[0] == x2 and b[1] < y2 and b[3] > y1 for b in boxes):
+        m.line((x2, y1), (x2, y2), lower=p["end_l"] if south else p["end_r"], exact="lower")
     for x in (x1 + END_W, x2 - END_W):
         m.line((x, min(yi, yf)), (x, max(yi, yf)), lower=p["arm"], exact="lower")
 
@@ -362,7 +368,7 @@ def ground(m, cp, *, now, light, livery):
     ajarmap.fitted(cp, (-512, -640, 224, -48), [
         ((-448, -640, -256, -576), low(wall="AJQK", ctex="AJQSC")),              # before the kiosk: its canopy
         ((-512, -432, -448, -304), low(wall="AJQMP")),                           # before the museum's door
-        ((-192, -400, -64, -368), SEAT), ((64, -400, 192, -368), SEAT),          # (bodies: bench_bodies())
+        ((-192, -400, -64, -368), SEAT), ((96, -400, 224, -368), SEAT),          # (bodies: bench_bodies())
     ], floor=0, light=L, **PAVE, **SQUARE)
     porch(cp, (-448, -640, -256, -576), Q("AJQKF"), "NEW", peg=False)
     porch(cp, (-512, -432, -448, -304), Q("AJQMF"), "NES", peg=False)
@@ -471,8 +477,11 @@ def gateway(m, cp, *, now, light):
     cp.sector(rect(p1, GATE_BACK, p2, GATE_Y), **pier)
     cp.sector(rect(q1, GATE_BACK, q2, GATE_Y), **pier)
     cp.sector(rect(GATE[0], GATE_BACK, GATE[1], GATE_Y), floor=0, ftex=look["slabs"], wall=HOUSES_W, **street_sky)
-    for x1, x2 in GATE_PIERS:                                           # the piers' faces on the square's side
-        cp.line((x1, GATE_Y), (x2, GATE_Y), lower=stone, blocking=True)
+    # the piers' faces on the square's side; the east one's in two pieces, its first 16 and the rest (the bench's end cut
+    # it there until 2026-12-23), each one picture whatever of the square's grid crosses it: the same in every map
+    cp.cut((q1 + 16, GATE_Y))
+    for x1, x2 in ((p1, p2), (q1, q1 + 16), (q1 + 16, q2)):
+        cp.line((x1, GATE_Y), (x2, GATE_Y), lower=stone, blocking=True, exact="lower")
     for x in GATE:              # their returns to the passage, pegged as the faces: the stone is not the passage's
         cp.line((x, GATE_BACK), (x, GATE_Y), lower=stone)   # wall, so `carried` does not hang it from the passage's sky
     if now:                     # NOW's panels laid by their place (gfx_square.ALIGNED), the piece with its corner out
