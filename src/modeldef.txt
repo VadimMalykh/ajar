@@ -154,3 +154,36 @@ Model AjarBenchPart
 	Scale 1.0 1.0 1.2
 	FrameIndex AJ8R G 0 0
 }
+// MAP22's fitters' trial bay: the bench and the trestle, THEN (A, B) and NOW (C, D) (tools/gfx_bay22.py; map22.zs)
+Model AjarBayPart
+{
+	Path "models"
+	Model 0 "ajbay22a.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8B A 0 0
+}
+Model AjarBayPart
+{
+	Path "models"
+	Model 0 "ajbay22b.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8B B 0 0
+}
+Model AjarBayPart
+{
+	Path "models"
+	Model 0 "ajbay22c.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8B C 0 0
+}
+Model AjarBayPart
+{
+	Path "models"
+	Model 0 "ajbay22d.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8B D 0 0
+}

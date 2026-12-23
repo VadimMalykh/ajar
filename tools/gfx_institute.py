@@ -1057,11 +1057,16 @@ def long_wall(n):
 
 # === the board of honour, OUR BEST WORKERS ===========================================================================
 # One board, drawn at two times: new in MAP21 THEN (gfx_longrun.honour_board, AJUHB2, look 2's lobby) and forty years
-# on in look 3's lobby (long_wall(3), AJIMO3: MAP11, MAP21 NOW). The same eight people in the same order: their
-# portraits come from one stream of draws (Random(7830)), in one order, whatever the time; what time does is drawn
-# with a stream of its own (Random(1840)), so that the new board stays as it was drawn first (AJUHB2 to the pixel).
+# on in look 3's lobby (long_wall(3), AJIMO3: MAP11, MAP21 NOW). The same eight people in the same order, whatever the
+# time: gfx_dogs3.STAFF's honour0 .. honour7 (until 2026-12-23 discs and rectangles from a stream of draws; the greys
+# behind them and the lengths of the lines under them are still that stream's); what time does is drawn with a stream
+# of its own (Random(1840)).
 HONOUR_RECT = (20, 34, 236, 126)
 HONOUR_GONE = (2, 5)                     # the two prints taken down
+HONOUR_GREY = (194, 160, 152, 168, 181, 166, 179, 175)
+HONOUR_LINES = ((15, 16), (13, 13), (14, 12), (11, 11), (11, 12), (17, 15), (13, 12), (14, 11))
+# how large and where each sits in the print: the whole person's height, the crown's row, the middle
+HONOUR_POSE = ((79, 4, 9.3), (81, 3, 9.8), (78, 4, 9.0), (80, 4, 9.6), (77, 4, 10.0), (82, 3, 9.5), (80, 3, 9.2), (81, 4, 9.7))
 _HB_CLOTH, _HB_WEAVE, _HB_FADED = (142, 40, 36), (110, 30, 28), (172, 112, 96)
 
 
@@ -1071,13 +1076,44 @@ def _hb_print(k, x1, y1):
     return x0 - 1, y1 + 29, x0 + 20, y1 + 57
 
 
+def _hb_portrait(im, k, x0, y0):
+    """Print k's person on its grey, 19 x 26 from (x0, y0): a studio portrait, head and shoulders, brought out a little
+    harder than it is seen, as a print is."""
+    from gfx_dogs3 import staff_portrait
+    W, H = 19, 26
+    v = [im.px[(y0 + y) * im.w + x0 + x][0] / 255 for y in range(H) for x in range(W)]
+    body = [0.0] * (W * H)
+    for x, y, lum, a in staff_portrait(f"honour{k}", W, H, *HONOUR_POSE[k]):
+        v[y * W + x] += (min(1.0, lum) - v[y * W + x]) * a
+        body[y * W + x] = a
+    for y in range(H):
+        for x in range(W):
+            i = y * W + x
+            if body[i]:
+                near = [v[yy * W + xx] for yy in range(max(0, y - 1), min(H, y + 2))
+                        for xx in range(max(0, x - 1), min(W, x + 2))]
+                g = v[i] + 0.55 * body[i] * (v[i] - sum(near) / len(near))
+                g = round(255 * min(0.95, max(0.07, g)))
+                im.set(x0 + x, y0 + y, (g, g, max(0, g - 4)))
+
+
+def _hb_words(im, x1, y, x2, c, seed):
+    """A line of small lettering on the board, a pixel high: words, not a bar."""
+    r = random.Random(seed)
+    x = x1
+    while x < x2:
+        for _ in range(min(x2 - x, r.randrange(2, 6))):
+            blend(im, x, y, c, r.uniform(0.6, 1.0))
+            x += 1
+        x += 1
+
+
 def honour_board(im, rect, aged=False):
     """The board of honour on im (its wall drawn), in rect: red cloth in a wooden frame, OUR BEST WORKERS in gilt,
     eight black-and-white studio portraits, each its own person, a name strip and two lines under each. `aged`: the
     same board forty years on in an abandoned building (the cloth faded where it was bare, darker and redder where the
     two prints taken down covered it, the six left yellowed, one slipped, one curled, one stained; the frame dull and
     chipped, dust on its ledge). The caller adds the noise (and, aged, the wall's drips)."""
-    rnd = random.Random(7830)                                    # the eight people: one stream, one order
     x1, y1, x2, y2 = rect
     if not aged:
         im.rect(x1, y1, x2, y2, _HB_CLOTH)
@@ -1103,50 +1139,23 @@ def honour_board(im, rect, aged=False):
     for k in range(8):
         x0 = x1 + 14 + k * 25
         py1, py2 = y1 + 30, y1 + 56
-        bg = rnd.randrange(150, 196)
+        bg = HONOUR_GREY[k]
         im.rect(x0 - 1, py1 - 1, x0 + 20, py2 + 1, (236, 234, 226))           # the print's white border
         im.rect(x0, py1, x0 + 19, py2, (bg, bg, bg - 4))
         for y in range(py1, py2):                                # a studio's light: paler behind the head
             for x in range(x0, x0 + 19):
                 blend(im, x, y, (250, 250, 246), max(0, 0.35 - math.hypot(x - x0 - 9.5, y - py1 - 9) / 30))
-        face_c = rnd.randrange(196, 232)
-        cx, cy = x0 + 9.5 + rnd.uniform(-1, 1), py1 + 10 + rnd.uniform(-1, 1)
-        r = rnd.uniform(3.8, 4.8)
-        jacket = rnd.randrange(34, 92)
-        im.rect(x0 + 2, py1 + 17, x0 + 17, py2, (jacket, jacket, jacket))      # shoulders
-        im.rect(x0 + 1, py1 + 19, x0 + 18, py2, (jacket, jacket, jacket))
-        im.rect(round(cx) - 2, py1 + 16, round(cx) + 2, py1 + 19, (face_c, face_c, face_c))   # neck
-        if rnd.random() < 0.7:                                   # a white collar, a tie
-            im.rect(round(cx) - 3, py1 + 17, round(cx) + 3, py1 + 20, (240, 240, 236))
-            im.rect(round(cx) - 1, py1 + 18, round(cx) + 1, py2 - 2, (jacket // 2, jacket // 2, jacket // 2))
-        im.disc(cx, cy, r, (face_c, face_c, face_c - 4))
-        hair = rnd.randrange(20, 110)
-        style = rnd.randrange(4)
-        for y in range(int(cy - r - 1), int(cy + 1)):
-            for x in range(int(cx - r - 1), int(cx + r + 2)):
-                d = math.hypot(x - cx, (y - cy) * 1.1)
-                if d <= r + 0.8 and (y < cy - r * (0.35 if style else 0.1) or (style == 2 and abs(x - cx) > r - 1.5)):
-                    im.set(x, y, (hair, hair, hair))
-        if style == 3:                                           # a woman's hair, to the shoulders
-            for y in range(int(cy), int(cy + r + 4)):
-                for x in (round(cx - r - 1), round(cx - r), round(cx + r), round(cx + r + 1)):
-                    im.set(x, y, (hair, hair, hair))
-        for ex in (-1.8, 1.8):                                   # eyes, a mouth
-            im.set(round(cx + ex), round(cy), (60, 60, 60))
-        im.set(round(cx), round(cy + 2.4), (120, 120, 118))
-        if rnd.random() < 0.3:                                   # glasses
-            for ex in (-1.8, 1.8):
-                im.frame(round(cx + ex) - 1, round(cy) - 1, round(cx + ex) + 2, round(cy) + 2, (40, 40, 40), 1)
+        _hb_portrait(im, k, x0, py1)
         if aged:                                                 # the print off the board, the cloth it covered
             prints[k] = _hb_take(im, cloth, _hb_print(k, x1, y1))
             paper = shade((206, 190, 148), old.uniform(0.95, 1.03))
-        lines = [x0 + 4 + rnd.randrange(8, 15) for kk in range(2)]
         if aged and k == 5:                                      # its name strip hangs from its left pin
             _hb_hanging_strip(im, cloth, x0, y1 + 60, paper)
         else:
             im.rect(x0, y1 + 60, x0 + 19, y1 + 64, paper)                      # the name strip, its lines
         for kk in range(2):
-            im.rect(x0 + 1, y1 + 68 + kk * 5, lines[kk], y1 + 69 + kk * 5, shade(paper, 0.95) if aged else paper)
+            _hb_words(im, x0 + 1, y1 + 68 + kk * 5, x0 + 1 + HONOUR_LINES[k][kk], shade(paper, 0.95) if aged else paper,
+                      7830 + k * 2 + kk)
     if aged:
         _hb_aged_prints(im, old, cloth, prints, x1, y1)
         _hb_aged_frame(im, old, rect)
