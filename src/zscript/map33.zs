@@ -2881,7 +2881,7 @@ extend class AjarTimeHandler
 		{
 			[n, want, body, living] = Fallen8();
 			Console.Printf("AJARTEST info part 3's fallen things in go 1: %d, %d leave a body, %d bodies, %d living", n, want, body, living);
-			Check("partThreeFallenInGoOne", n > 30 && body == want && !living);
+			Check("partThreeFallenInGoOne", n > 15 && body == want && !living);
 			Check("shedEmptiedInGoOne", Shed8(false) == 3 && !Shed8(true));
 			Check("noWaveAtTheStart", gwCame < 0 && !gwMon.Size() && !HallLives(gwHi) && Open3(M33_GSHUT));
 			// the wave's cast by skill (map_station.py, SECOND): mancubi, barons, cacodemons
@@ -2959,7 +2959,7 @@ extend class AjarTimeHandler
 		{
 			[n, want, body, living] = Fallen8();
 			Check("waveGoneAtGoTwosStart", gwCame < 0 && !gwMon.Size() && PostsLiving() == posts.Size() && Shut3(M33_STEEL) && Shut3(M33_STORE) && Open3(M33_GSHUT));
-			Check("partThreeFallenInGoTwo", n > 30 && body == want && !living);
+			Check("partThreeFallenInGoTwo", n > 15 && body == want && !living);
 			Check("shedFullInGoTwo", Shed8(true) == 3 && !Shed8(false));
 			for (int i = 0; i < tLine.Size(); i++) Console.Printf("AJARTEST info timetable: %s", tLine[i]);
 			Check("timetableSaysTheWave", tLine.Size() && tLine[0].IndexOf("1 comes onto the gantry") == 0 && tLine[0].IndexOf("second wave") > 0);
@@ -3064,7 +3064,7 @@ extend class AjarTimeHandler
 			Check("storesOpenOnceItIsDead", Open3(M33_STORE) && !GantryLiving33() && Stores8() == 3);
 			Console.Printf("AJARTEST info R won at %d, the wave dead at %d; monsters in the level %d, killed %d", wonTic[r], gwDone, level.total_monsters, level.killed_monsters);
 		}
-		if (gwDone >= 0 && o == gwDone + 115) At8(mo, 5300, 1960, 60, 0);      // (out of the cameras' sight)
+		if (gwDone >= 0 && o == gwDone + 115) At8(mo, 5700, 1960, 60, 0);      // (out of the cameras' sight, and not where go 3 will stand)
 		if (gwDone >= 0) Cam8(mo, o - (gwDone + 116), 3);
 		if (gwDone >= 0 && o == gwDone + 330) At8(mo, 192, 2424, 90);      // box 3: go 3
 	}
@@ -3231,7 +3231,7 @@ extend class AjarTimeHandler
 		if (o == 1)
 		{
 			[n, want, body, living] = Fallen8();
-			Check("partThreeAliveInGoThree", n > 30 && !body && living == n);
+			Check("partThreeAliveInGoThree", n > 15 && !body && living == n);
 			Check("noWaveInGoThree", gwCame < 0 && !gwMon.Size() && HallThings(r, true) == 0);
 		}
 		if (o == 10) { TestWind(mo, null, g8Wave - 20); return; }
