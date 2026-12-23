@@ -71744,7 +71744,9 @@ bay door shut, over the heap, through the door, out into the yard THEN, the door
 turn; then as before, the clocked door fetched from the trial frame by YELLOW and hung in 124: the turn). The new MODE 23
 (`tools/smoke_MAP22_23.cfg`) takes the bay's views. `tools/pkgdiff.py` against main's package (f7d8b5ee): of the maps only
 MAP22.wad, and mapinfo.txt, map22.zs and four new pictures (AJ22YW0, AJ22YW, AJ22YT0, AJ22YDN). The other modes of MAP22
-are not mended: those that fetch the clocked door from the stand at (200, 960) THEN no longer find it there.
+are not mended. Run once: 8, 9, 11, 12, 15, 16, 17, 19, 21, 22 and 40 pass; 2, 10, 14, 18 and 20 fail, since they fetch
+the clocked door from the stand at (200, 960) THEN, where it no longer is, and since 18 and 20 make the turn by setting
+`joinedAt` themselves while the door hangs in the trial frame, where it is put back.
 
 **Rough**: the bay has no furniture; the raised bay door is not drawn THEN (the opening's head is plain steel); the sky in
 the hole is SKY1's plain dark top, no stars, so it reads as a dark hole; the heap is two flat steps of dirt; the leaf
