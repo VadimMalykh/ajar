@@ -139,13 +139,15 @@
 //      eve's furniture with depth, the signs smaller"): Vadim's seven places of his play notes, then each kind of
 //      body from a slant and from the front. Its cameras are Eb() (not E(): eve27.py's check takes every E() for a walk).
 //  14  the study (tools/eve27.py study27, study27.zs; PLAN.md, "MAP27: the study, Doom's own things"): Doom's six
-//      things stand on their plinths as id's own actors, solid, and the switch's face; the three finds on the table
+//      things stand on their plinths as id's own actors, solid, and the switch's face; the keepers' three things (MAP23's
+//      specimen room's) on theirs with their cards, 1 to 3, every other number before its thing (4 to 10, 12; 13, 14, 11 on
+//      the table), each place reached by a walker 48 wide (stKeepersThreeOnPlinths, stNumbers, stEveryPlaceReached48Wide); the three finds on the table
 //      (30 up on the dais), the marble block's face on its pallet; the gate's left leaf leans in the study (in The
 //      Chasm's door's place: that door is the gate's three leaves since stages (b) and (c)) and the cave is bare; the switch thrown by USE and back (SW2COMP, SW1COMP), nothing else moved by it; the
 //      barrel takes three bullets and a rocket and stands; the log page read by USE (six entries, the seventh USE the
 //      first again); the left leaf taken by USE in the study, hung in doorway 3, leaning again. MODES 1, 6, 10 and
 //      11 fetch the left leaf from the study (ChasmLean, PoseFront).
-//  17  the study's views, 0 to 23 (tools/smoke_MAP27_17.cfg takes the screenshots; the board was tools/board27d_page.py). Its
+//  17  the study's views, 0 to 31 (tools/smoke_MAP27_17.cfg takes the screenshots; the board was tools/board27d_page.py). Its
 //      cameras are Es() (not E(), as 13's).
 // id's monsters are held still in every mode (Deactivate: dormant; map27.zs holdAll), but The Chasm's in MODE 11 and 12;
 // the tests bring their own where they need one. Each
@@ -161,6 +163,11 @@
 // and the south-east hall, doorway 2's far face as was, EX + 2 / AX + 2; doorway 2's frame face is no more), 3 the
 // exit's (X), 4 the night room's (NIGHT), 8, 9, 10 the gate's leaves (CH: 8, the left, the study's; The Chasm's door,
 // 5, is no more since stages (b) and (c): L leans where it leaned in the study).
+
+class Map27Walker48 : Actor     // MODE 14: 48 wide, walked by TryMove
+{
+	Default { Radius 24; Height 56; MaxStepHeight 24; +SOLID; +NOGRAVITY }
+}
 
 class Map27Test : HingeTest
 {
@@ -4758,6 +4765,107 @@ class Map27Test : HingeTest
 			Check(name, Flat(h.said) == want, String.Format("said \"%s\"; reads %d; ", Flat(h.said), stPage ? stPage.reads : -1) .. Where(mo));
 		}
 	}
+	// the keepers' three things of MAP23's specimen room, 1 to 3, and every number of the row (tools/eve27.py STUDY; the
+	// pictures' numbers: gfx_study27.PART_OF, gfx_spec23.PART_OF)
+	Actor PartAt(int k, double x, double y, double r)       // the study's part k within r of (x, y) on the eve
+	{
+		let ti = ThinkerIterator.Create("AjarStudy27Part");
+		Actor a;
+		while (a = Actor(ti.Next())) if (a.args[0] == k && !(a is "AjarStudy27Log") && (a.pos.xy - E(x, y)).Length() < r) return a;
+		return null;
+	}
+	int PartsOf(int k)
+	{
+		int n = 0;
+		let ti = ThinkerIterator.Create("AjarStudy27Part");
+		Actor a;
+		while (a = Actor(ti.Next())) if (a.args[0] == k && TimeOf(a) == AjarHinge.EVE) n++;
+		return n;
+	}
+	// a walker 48 wide along the path (MAP10's numbers, on the eve; "; " between, so that eve27.walks() does not take it
+	// for the player's walk, 32 clear of a body), in steps of 4, never off the floor: "" or where it stopped
+	string Walk48(string path)
+	{
+		Array<string> q, c;
+		path.Split(q, "; ");
+		Actor w;
+		string bad = "";
+		for (int i = 0; i < q.Size() && bad == ""; i++)
+		{
+			c.Clear();
+			q[i].Split(c, ",");
+			Vector2 to = E(c[0].ToInt(), c[1].ToInt());
+			if (!w)
+			{
+				w = Actor.Spawn("Map27Walker48", (to, FloorAt(to)), NO_REPLACE);
+				if (!w) return "no walker";
+				if (!w.TestMobjLocation()) bad = String.Format("no room at the start (%s)", q[i]);
+				continue;
+			}
+			Vector2 from = w.pos.xy;
+			int n = max(1, int(ceil((to - from).Length() / 4)));
+			for (int k = 1; k <= n; k++)
+			{
+				if (!w.TryMove(from + (to - from) * k / n, true)) { bad = String.Format("stopped at (%.0f,%.0f) on the way to %s by %s", w.pos.x - 2 * SHIFT, w.pos.y, q[i], w.BlockingMobj ? w.BlockingMobj.GetClassName() .. "" : "a wall"); break; }
+				w.SetZ(FloorAt(w.pos.xy));
+			}
+		}
+		if (w) w.Destroy();
+		return bad;
+	}
+	void Keepers27(Actor mo)
+	{
+		if (!At()) return;
+		static const int thing[] = { 52, 53, 54 };              // the collar, the horn, the slab's front
+		static const int tag[] = { 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, -1, 20 };     // the picture of the tag 1 ... 10, 12
+		static const int px[] = { -688, -608, -528, -84, -1128, -84, -512, -704, -84, -608, 0, -1128 };
+		static const int py[] = { 658, 658, 658, 592, 604, 648, 230, 230, 704, 174, 0, 682 };
+		int stand = 0, cards = 0, tags = 0, kinds = 0;
+		string s = "";
+		for (int k = 0; k < 3; k++)
+		{
+			Actor a = PartAt(thing[k], px[k], py[k], 4), b = PartAt(61 + k, px[k], py[k], 24);
+			double up = a ? a.pos.z - FloorAt(a.pos.xy) : -1;
+			if (a && abs(up - (k == 2 ? 15 : 12)) < 0.5) stand++;
+			if (b && b.pos.y < py[k] - 20) cards++;
+			s = s .. String.Format("%d: %s %.0f up, card %s; ", k + 1, a ? "there" : "none", up, b ? "there" : "none");
+		}
+		Check("stKeepersThreeOnPlinths", stand == 3 && cards == 3, s);
+		// each number's tag once on the eve, before its thing; no tag of another number; the table's top with 13, 14, 11
+		s = "";
+		for (int n = 1; n <= 12; n++)
+		{
+			if (n == 11) continue;
+			if (PartsOf(tag[n - 1]) == 1 && PartAt(tag[n - 1], px[n - 1], py[n - 1], 24)) tags++;
+			else s = s .. String.Format("%d: %d of it; ", n, PartsOf(tag[n - 1]));
+		}
+		static const int kind[] = { 0, 1, 2, 3, 4, 5 };         // study27.zs Kind's order: the lamp ... the blue firestick
+		static const int no[] = { 4, 5, 6, 7, 8, 9 };
+		let ti = ThinkerIterator.Create("AjarStudy27");
+		AjarStudy27 d;
+		while (d = AjarStudy27(ti.Next()))
+			for (int k = 0; k < 6; k++) if (d.args[0] == kind[k] && (d.pos.xy - E(px[no[k] - 1], py[no[k] - 1])).Length() < 2) kinds++;
+		bool pallets = stSwitch && (stSwitch.pos.xy - E(px[9], py[9])).Length() < 16 && PartAt(31, px[11], py[11], 16);
+		bool skull = PartAt(37, -650, 227, 4) != null;          // the third card's place on the table, 11's
+		Check("stNumbers", tags == 11 && kinds == 6 && pallets && skull && PartsOf(21) == 1 && PartsOf(6) == 0,
+			String.Format("tags %d of 11 before their things %sDoom's six at 4 to 9: %d; 10 and 12 on their pallets %d; the table's top 13, 14, 11: %d (MAP23's: %d), the skull at 11 %d", tags, s, kinds, pallets, PartsOf(21), PartsOf(6), skull));
+		// every place reached by a walker 48 wide out of the round hall
+		static const string way[] = {
+			"-608,440; -688,540; -688,608", "-608,440; -608,608", "-608,440; -528,540; -528,608",
+			"-608,440; -360,440; -340,640; -140,640; -134,592", "-608,440; -860,440; -880,640; -1000,640; -1080,604", "-608,440; -360,440; -340,640; -134,648",
+			"-608,440; -512,350; -512,278", "-608,440; -704,350; -704,278",
+			"-608,440; -360,440; -340,640; -140,640; -134,700", "-608,440; -400,400; -400,130; -608,130", "-608,440; -608,270",
+			"-608,440; -860,440; -880,640; -1000,640; -1084,682", "-608,440; -566,350; -566,270", "-608,440; -650,350; -650,270" };
+		int got = 0;
+		s = "";
+		for (int k = 0; k < way.Size(); k++)
+		{
+			string w = Walk48(way[k]);
+			if (w == "") got++;
+			else s = s .. String.Format("%d %s; ", k + 1, w);
+		}
+		Check("stEveryPlaceReached48Wide", got == way.Size(), String.Format("%d of %d places; %s", got, way.Size(), s));
+	}
 	bool Standing(Actor a) { return a && a.health > 0 && a.InStateSequence(a.CurState, a.SpawnState); }
 	void Study27(Actor mo)
 	{
@@ -4800,7 +4908,7 @@ class Map27Test : HingeTest
 				if (q.args[0] == 31 && abs(up - 10) < 0.5) marble++;       // the marble block's face (AJYB F), on its pallet
 			}
 			Info(String.Format("the study: user_study27 %d; %d of Doom's things: %s%d parts; the switch %s; the page %s", AjarStudy27.Bits(), things, s, parts, stSwitch ? "yes" : "no", stPage ? "yes" : "no"));
-			Check("stStudyBuilt", AjarStudy27.Bits() == 1 && things == 6 && parts == 65 && stSwitch != null && stBarrel != null && stPage != null
+			Check("stStudyBuilt", AjarStudy27.Bits() == 1 && things == 6 && parts == 98 && stSwitch != null && stBarrel != null && stPage != null
 				&& door[CH].frame == F(Map27.S_E), String.Format("things %d, parts %d; ", things, parts) .. DoorS(door[CH]));
 			Check("stDoomsOwnOnPlinths", ids == 6 && solid == 6 && raised == 6, String.Format("id's classes %d, solid %d, 12 up on their plinths %d", ids, solid, raised));
 			Check("stTableAndMarble", finds == 3 && marble == 1, String.Format("finds on the table %d: %s; the marble's face on its pallet %d", finds, fs, marble));
@@ -4810,6 +4918,7 @@ class Map27Test : HingeTest
 			for (int n = 1; n < door.Size(); n++) if (door[n] && (door[n].pos.xy - E(-672, -1600)).Length() < 128) near++;
 			Check("stCaveBare", near == 0, String.Format("doors near the cave's old lean %d", near));
 		}
+		Keepers27(mo);
 		// the switch: USE from before its face throws it (SW2COMP), USE again throws it back (SW1COMP); nothing moves
 		if (At()) { stHeights = Heights(); stMovers = Movers(); stDoorAt = door[CH].pos; h.said = ""; if (stSwitch) PoseFront(mo, stSwitch, 44); PressUse(mo); }
 		if (Seg(35) && tt == 34) Check("stSwitchThrown", stSwitch != null && stSwitch.frame == 1 && stSwitch.uses == 1, String.Format("frame %d, uses %d; ", stSwitch ? stSwitch.frame : -1, stSwitch ? stSwitch.uses : -1) .. Where(mo));
@@ -4857,17 +4966,17 @@ class Map27Test : HingeTest
 		AjarStudy27Log page = AjarStudy27Log(pi.Next());
 		V(mo, 0, Es(300, -640), 176, "the study: the first sight, from its way in (id's door 69, an arch)", 2);
 		V(mo, 1, Es(-608, -60), 90, "the round hall from the way in: the switch's slab against the north pod, the photographs beside it", 2);
-		V(mo, 2, Es(-608, 470), 90, "the round hall: the south pod's three", 2);
-		VThing(mo, 3, -84, 604, 180, -30, 90, "thing 1: the tall techno lamp, close from a slant");
-		VThing(mo, 4, -1128, 604, 0, 30, 90, "thing 2: the barrel, close from a slant");
-		VThing(mo, 5, -688, 658, 270, 30, 90, "thing 3: the short red pillar with the skull, close from a slant");
-		VThing(mo, 6, -608, 658, 270, 30, 90, "thing 4: the tall green firestick, close from a slant");
-		VThing(mo, 7, -528, 658, 270, -30, 90, "thing 5: the tall green pillar, close from a slant");
-		VThing(mo, 8, -84, 688, 180, 30, 90, "thing 6: the short blue firestick, close from a slant");
-		VThing(mo, 9, -608, 174, 270, -30, 110, "thing 7: the switch on its pallet, from a slant", 4);
+		V(mo, 2, Es(-608, 470), 90, "the round hall: the south pod's three, the keepers'", 2);
+		VThing(mo, 3, -84, 592, 180, -30, 90, "thing 4: the tall techno lamp, close from a slant");
+		VThing(mo, 4, -1128, 604, 0, 30, 90, "thing 5: the barrel, close from a slant");
+		VThing(mo, 5, -84, 648, 180, 30, 90, "thing 6: the short red pillar with the skull, close from a slant");
+		VThing(mo, 6, -512, 230, 90, 30, 90, "thing 7: the tall green firestick, close from a slant");
+		VThing(mo, 7, -704, 230, 90, -30, 90, "thing 8: the tall green pillar, close from a slant");
+		VThing(mo, 8, -84, 704, 180, 30, 90, "thing 9: the short blue firestick, close from a slant");
+		VThing(mo, 9, -608, 174, 270, -30, 110, "thing 10: the switch on its pallet, from a slant", 4);
 		if (tic == 20 + 70 * 10 - 3 && sw) sw.Used(mo);
-		VThing(mo, 10, -608, 174, 270, -30, 110, "thing 7: the switch thrown by USE (SW2COMP)", 4);
-		VThing(mo, 11, -1128, 604, 0, 0, 70, "a tag close (thing 2's, the barrel's)", 22);
+		VThing(mo, 10, -608, 174, 270, -30, 110, "thing 10: the switch thrown by USE (SW2COMP)", 4);
+		VThing(mo, 11, -1128, 604, 0, 0, 70, "a tag close (thing 5's, the barrel's)", 22);
 		V(mo, 12, Es(-860, 645), 180, "the round hall: the west pod's two");
 		V(mo, 13, Es(212, -150), 90, "the study: the log page on the desk", 30);
 		if (tic == 20 + 70 * 14 + 2 && page) page.Used(mo);
@@ -4877,12 +4986,21 @@ class Map27Test : HingeTest
 		V(mo, 16, Es(470, -640), 180, "the study from the cross-shaped hall, looking in through the arch");
 		V(mo, 17, Es(-672, -1440), 270, "the cave, where The Chasm's door (then the left leaf) leaned until the study: bare");
 		V(mo, 18, Es(-608, 340), 270, "the finds' table in the north pod, from before it", 8);
-		V(mo, 19, Es(-566, 276), 270, "find 9: the POISON sign sawn out of The Chasm's wall, on its easel", 12);
-		V(mo, 20, Es(-608, 276), 270, "find 10: the computer screen sawn out of its panel, on its easel", 12);
+		V(mo, 19, Es(-566, 276), 270, "find 13: the POISON sign sawn out of The Chasm's wall, on its easel", 12);
+		V(mo, 20, Es(-608, 276), 270, "find 14: the computer screen sawn out of its panel, on its easel", 12);
 		V(mo, 21, Es(-650, 276), 270, "find 11: the lost soul's skull under its glass bell", 12);
-		VThing(mo, 22, -1128, 682, 0, -30, 110, "thing 8: the marble block on its pallet, from a slant", 4);
-		V(mo, 23, Es(-350, 645), 0, "the round hall: the east pod's two");
-		cur = 20 + 70 * 23 + 30;
+		VThing(mo, 22, -1128, 682, 0, -30, 110, "thing 12: the marble block on its pallet, from a slant", 4);
+		V(mo, 23, Es(-350, 645), 0, "the round hall: the east pod's three");
+		// the keepers' three (2026-12-23), each from where he stands before it, and from a slant
+		VThing(mo, 24, -688, 658, 270, 0, 64, "thing 1: ROSIE's collar, from before it", 22);
+		VThing(mo, 25, -608, 658, 270, 0, 64, "thing 2: DUKE's horn, from before it", 22);
+		VThing(mo, 26, -528, 658, 270, 0, 64, "thing 3: TINY's prints, from before them", 22);
+		VThing(mo, 27, -688, 658, 270, 30, 80, "thing 1 from a slant", 18);
+		VThing(mo, 28, -608, 658, 270, 30, 80, "thing 2 from a slant", 18);
+		VThing(mo, 29, -528, 658, 270, -30, 80, "thing 3 from a slant", 18);
+		V(mo, 30, Es(-608, 400), 270, "the north pod from the hall, the keepers' pod behind him", 4);
+		V(mo, 31, Es(-460, 470), 120, "the south pod from the side", 6);
+		cur = 20 + 70 * 31 + 30;
 	}
 	// === MODE=25: doorway 1 AFTER, the night room's door's old self as Doom's door, from both sides (tools/smoke_MAP27_25.cfg
 	// takes a screenshot every 6 tics through A and B, then saves and loads for D). A: from the yard, 160 before the frame

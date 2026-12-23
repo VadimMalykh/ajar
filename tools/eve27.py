@@ -919,9 +919,9 @@ def dress(p, doors):
                  f"{len(d.painted)} paints; the check: clear")
     mine = [t for t in d.placed if t["row"] == "D"]
     lx, ly, _a, ls = study_lean()
-    NOTES.append(f"MAP27 the study: {sum(1 for t in mine if t['kind'] == 'thing')} of Doom's things on plinths, the "
+    NOTES.append(f"MAP27 the study: the keepers' {len(KEEPERS)} things and {sum(1 for t in mine if t['kind'] == 'thing')} of Doom's on plinths, the "
                  f"switch and the marble block on pallets ({len(STUDY)} tags); the finds' table with "
-                 f"{sum(1 for t in mine if t['kind'] == 'free')} finds; "
+                 f"{sum(1 for t in mine if t['kind'] == 'free' and t['key'] not in KEEPERS)} finds; "
                  f"{'the log page' if any(t['kind'] == 'log' for t in mine) else 'no log page (G10 off)'}; "
                  f"{len(mine)} things ({sum(1 for t in mine if t['kind'] == 'solid')} solid); the gate's left leaf "
                  f"hangs in S at ({lx}, {ly}) (sector {ls}); the check: clear")
@@ -1177,17 +1177,24 @@ STUDY_FACE = 270                          # the plinths' fronts and tags: south,
 # marble block; 98 (west) the lamp and the blue firestick; 110 (north) the finds' table. The switch's slab (138 on its
 # pallet, a pod is 128) stands against pod 110's outer south wall, facing the way in from the octagon, the two
 # photographs of the site on the wall at its two sides. The study keeps G10's desk and the log page. The paragraph above tells how they stood at first.
-STUDY = (("lamp", -84, 604, 180), ("barrel", -1128, 604, 0), ("skullcol", -688, 658, 270),
-         ("greentorch", -608, 658, 270), ("greencol", -528, 658, 270),
-         ("bluetorch", -84, 688, 180), ("switch", -608, 174, 270),
-         ("marble", -1128, 682, 0))
+# SINCE 2026-12-23 (PLAN.md, "MAP27: the keepers' things on the eve, as built") the keepers' three things of MAP23's
+# specimen room are 1 to 3, in one pod side by side as they stand there: 113, whose three went to the red pillar's
+# place between the lamp and the blue firestick (98) and to the two sides of the finds' table (110, across the hall
+# from the keepers', with the skull, 11, theirs too). The site's ten are 4 to 10 and 12 to 14. (number, thing, x, y,
+# facing); a pod's things: 113 1 2 3; 98 9 6 4 and 110 7 13 14 11 8 from the left as seen; 115 12 5; the switch 10.
+STUDY = ((1, "collar", -688, 658, 270), (2, "horn", -608, 658, 270), (3, "prints", -528, 658, 270),
+         (4, "lamp", -84, 592, 180), (5, "barrel", -1128, 604, 0), (6, "skullcol", -84, 648, 180),
+         (7, "greentorch", -512, 230, 90), (8, "greencol", -704, 230, 90),
+         (9, "bluetorch", -84, 704, 180), (10, "switch", -608, 174, 270),
+         (12, "marble", -1128, 682, 0))
+KEEPERS = ("collar", "horn", "prints")    # MAP23's: tools/gfx_spec23.py's pictures (AJYC), tools/spec23.py's way to stand
 CASE = "a pod, a showcase: nothing behind the finds"
 # the photographs: id's line (pod 110's outer south wall), along it, over the floor
 STUDY_PHOTOS = (("sitephoto", 389, 48, 44), ("sitephoto2", 389, 208, 44))
 # Vadim's second word (the same day: "I liked Lost Soul and some doom signs from the last version though. We can leave
 # them. So they're on the table, and some bigger ones (like pillars, or fragments of walls) nearby in the study
 # room."): the last board's trestle table, a body, where it stood (against the dais's east wall, line 505, x 256, its
-# middle at y -232; sector 56, floor 16), with the small things on it behind their cards 9 to 11 (gfx_study27.FINDS);
+# middle at y -232; sector 56, floor 16), with the small things on it behind their cards, then 9 to 11 (gfx_study27.FINDS);
 # and the marble block (8, a fragment of a wall, as the switch is) on its pallet on the dais's west side. The dais
 # (56) is a band round the steps 57: wide only at its two walls, so it holds the table at one and one block at the
 # other; a second new fragment has no room (72 clear) on the floor or the dais.
@@ -1223,7 +1230,7 @@ def _box(d, x, y, W, D, H, top, front, back, end, z=0, front_kind="wall", face=S
     """A box standing at (x, y) (its middle), facing `face`: its top lying at z + H, its front, back and ends
     upright (each 0.5 inside its edge, as eve27.furn's), each facing out of the box as furn's parts do (its picture
     reads as drawn from the side it faces). Returns P(u, v): along the front (u) and out of it (v)."""
-    import gfx_study27 as S
+    from spec23 import _art
     a = math.radians(face)
     nx, ny = round(math.cos(a), 9), round(math.sin(a), 9)
     tx, ty = -ny, nx
@@ -1232,21 +1239,22 @@ def _box(d, x, y, W, D, H, top, front, back, end, z=0, front_kind="wall", face=S
     def P(u, v):
         return x + tx * u + nx * v, y + ty * u + ny * v
 
-    def A(k):
-        return (S.index(k), S.scale(k)) if S.scale(k) else (S.index(k),)
-    _sput(d, "flat", top, *P(0, 0), z + H, an, A(top))
-    _sput(d, front_kind, front, *P(0, D / 2 - 0.5), z, an, A(front), S.height(front))
-    _sput(d, "wall", back, *P(0, -D / 2 + 0.5), z, an + 180, A(back), S.height(back))
+    _sput(d, "flat", top, *P(0, 0), z + H, an, _art(top)[0])
+    _sput(d, front_kind, front, *P(0, D / 2 - 0.5), z, an, *_art(front))
+    _sput(d, "wall", back, *P(0, -D / 2 + 0.5), z, an + 180, *_art(back))
     for s in (-1, 1):
-        _sput(d, "wall", end, *P(s * (W / 2 - 0.5), 0), z, at_ if s > 0 else at_ + 180, A(end), S.height(end))
+        _sput(d, "wall", end, *P(s * (W / 2 - 0.5), 0), z, at_ if s > 0 else at_ + 180, *_art(end))
     return P
 
 
 def study27(d, page=True):
-    """The study: Doom's things on their plinths with their tags, the switch on its pallet, the page on the desk."""
+    """The finds in the round hall's pods: the keepers' things and Doom's on their plinths with their tags, the switch and
+    the marble on pallets, the table's three; the page on the study's desk."""
+    import gfx_spec23 as G
     import gfx_study27 as S
+    from spec23 import _art
     lx, ly, _a, _s = study_lean()
-    for n, (key, x, y, face) in enumerate(STUDY, 1):
+    for n, key, x, y, face in STUDY:
         if key in ("switch", "marble"):
             P = _box(d, x, y, S.PALLET_W, S.PALLET_D, S.PALLET_H, "pallet_top", "pallet_side", "pallet_side", "pallet_end",
                      face=face)
@@ -1263,13 +1271,23 @@ def study27(d, page=True):
             P = _box(d, x, y, S.PLINTH_W, S.PLINTH_W, S.PLINTH_H, "plinth_top", "plinth_side", "plinth_side", "plinth_side",
                      face=face)
             d.put(None, "solid", x, y, 0, S.PLINTH_W // 2, why=CASE)
-            k = S.THING_OF[key]
-            _sput(d, "thing", key, x, y, S.PLINTH_H, face, (k,), S.THINGS[k][5])
             depth, top = S.PLINTH_W, S.PLINTH_H
+            if key not in KEEPERS:
+                k = S.THING_OF[key]
+                _sput(d, "thing", key, x, y, S.PLINTH_H, face, (k,), S.THINGS[k][5])
         _sput(d, "wall", f"tag{n}", *P(0, depth / 2 - 2), top, face, (S.index(f"tag{n}"),), S.TAG_H)
-    # the finds' table, its cards on its top; on it the finds, each behind its card, 9 to 11 from the left as seen
+        if key in KEEPERS:                               # as spec23._row: the card on the plinth's front, then the thing at
+            card, h = _art(f"card{n}")                   # the plinth's very middle, after its top in the list
+            _sput(d, "wall", f"card{n}", *P(0, depth / 2 + 0.3), (top - h) / 2, face, card, h)
+            if key == "prints":
+                _box(d, x, y, G.REST_W, G.REST_D, G.REST_H, "rest_top", "rest_side", "rest_side", "rest_end", z=top, face=face)
+                _box(d, x, y, G.SLAB_W, G.SLAB_D, G.SLAB_H, "print_top", "print_front", "print_back", "print_end",
+                     z=top + G.REST_H - 1, face=face)
+            else:
+                _sput(d, "free", key, x, y, top, face, *_art(key))
+    # the finds' table, its cards on its top; on it the finds, each behind its card: 13, 14, 11 from the left as seen
     tx_, ty_, tf = STUDY_TABLE
-    P = _box(d, tx_, ty_, S.FT_W, S.FT_D, S.FT_H, "ft_top", "ft_front", "ft_back", "ft_end", face=tf)
+    P = _box(d, tx_, ty_, S.FT_W, S.FT_D, S.FT_H, "ft_top27", "ft_front", "ft_back", "ft_end", face=tf)
     us, r = STUDY_TABLE_BLOCKS
     for u in us:
         d.put(None, "solid", *P(u, 0), 0, r)
