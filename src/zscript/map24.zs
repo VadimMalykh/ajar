@@ -2304,8 +2304,21 @@ class LeftHangingTest : EventHandler
 			Info(String.Format("the times first joined at tic %d (cause 64 due %d), the ten-year door in %d", th.joinedAt, AjarThenHandler.JoinedDue(), ten && ten.frame ? ten.frame.args[0] : 0));
 			Check("rawFacesBefore", Face(141) ~== "AJRAWFR" && Face(143) ~== "AJRAWFR" && Face(144) ~== "AJRAWFR", Faces());
 			Check("instituteFacesLater", Face(121) ~== "AJFRAME" && Face(123) ~== "AJFRAME" && Face(124) ~== "AJFRAME" && Face(126) ~== "AJFRAME", Faces());
-			Check("raw146NoDoorIn141", Face(146) ~== "AJRAWFR", Faces());
-			View(mo, "at the start: pier A BEFORE, 141 empty: the builders' doorway", 320, 2 * OFF + 830, 90); }
+			Check("raw146NoDoorIn141", Face(146) ~== "AJRAWFR", Faces()); }
+		// (2026-12-23) the Institute's dressing from the first tic
+		if (At()) View(mo, "at the start: bay C NOW: record C, the maker's plate where the rig was", 832, 250, 90, -10);
+		if (Seg(69)) {}
+		if (At()) View(mo, "at the start: the lobby THEN: the painting THE FIRST DOOR", 210, OFF + 416, 180, -14);
+		if (Seg(69)) {}
+		if (At()) View(mo, "at the start: the lobby NOW: the painting THE FIRST DOOR", 210, 416, 180, -14);
+		if (Seg(69)) {}
+		if (At()) View(mo, "at the start: the lobby THEN: the plan of the wing with its frames", 128, OFF + 370, 90, -20);
+		if (Seg(69)) {}
+		if (At()) View(mo, "at the start: the lobby NOW: the plan's board, the print gone from it, as ever", 128, 370, 90, -20);
+		if (Seg(69)) {}
+		if (At()) View(mo, "at the start: bay C THEN: record C, the frame's letter, the card and the maker's plate", 832, OFF + 250, 90, -10);
+		if (Seg(69)) {}
+		if (At()) View(mo, "at the start: pier A BEFORE, 141 empty: the builders' doorway", 320, 2 * OFF + 830, 90);
 		if (Seg(69)) {}
 		if (At()) View(mo, "at the start: pier C BEFORE, 142: the ten-year door's other leaf in the raw frame", 832, 2 * OFF + 470, 90);
 		if (Seg(69)) {}
@@ -2413,7 +2426,7 @@ class LeftHangingTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "at the start: the lobby THEN, the plan with its frames", 128, OFF + 330, 90, -22);
 		if (Seg(69)) {}
-		if (At()) View(mo, "at the start: the lobby NOW, the plan with its frames", 128, 330, 90, -22);
+		if (At()) View(mo, "at the start: the lobby NOW, the plan's board, the print gone", 128, 330, 90, -22);
 		if (Seg(69)) {}
 		if (At()) View(mo, "at the start: yard A BEFORE: room A's plot railed off, its gate shut (keys 1 and 2), 141 empty", 320, 2 * OFF + 300, 90);
 		if (Seg(69)) {}
