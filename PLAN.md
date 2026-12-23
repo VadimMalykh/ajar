@@ -642,9 +642,10 @@ of its own**; the one thing open that is named here is MAP27's (the keepers' thi
   `map23-specimen-room`), played by Vadim 2026-12-23 ("all looks good")**: THEN the study with its row begun, NOW its door sealed with
   light under it, at the west end of the kennels' passage; the puzzle untouched. "MAP23: the keepers' specimen room",
   at the end.
-  **Still owed, MAP27's side** (point 3 of "MAP23 and MAP27: the keepers are the part that stays"): the eve's numbers
+  ~~**Still owed, MAP27's side** (point 3 of "MAP23 and MAP27: the keepers are the part that stays"): the eve's numbers
   move up by the animal things, and the keepers' things stand on the eve ("Owed", MAP27, "The keepers' things on the
-  eve"): the same pictures, sprite AJYC.
+  eve"): the same pictures, sprite AJYC.~~ **Built 2026-12-23** ("MAP27: the keepers' things on the eve, as built", at
+  the end).
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
   file): the hall doubled, the north passage, the lecture room, the surgery, the bone room, the gallery, the stalls'
   run to y 1920, two secrets. **Played by Vadim, 2026-12-10: "map23 is good"**, with no note on the new fights
@@ -1065,11 +1066,13 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   in MAP26. (`map27-gate` is merged, 97eb287a, and MAP27's `next` is `"MAP26"` in `src/mapinfo.txt`: read
   2026-12-23, the mode not run again for this note.)
 - **The keepers' things on the eve** (agreed with Vadim, 2026-12-21, with MAP23's specimen room: "Owed", MAP23,
-  and "MAP23 and MAP27: the keepers are the part that stays", at the end; nothing built): the study's first
-  plinths hold the same animal things as MAP23's specimen room; the empty cellar (the cyberdemon's cave AFTER)
+  and "MAP23 and MAP27: the keepers are the part that stays", at the end): ~~the study's first
+  plinths hold the same animal things as MAP23's specimen room~~ **Built 2026-12-23** (the first plinths stand in the
+  round hall's south pod, not in the study, which has none since 2026-12-22; "MAP27: the keepers' things on the eve,
+  as built", at the end). **Still owed:** the empty cellar (the cyberdemon's cave AFTER)
   is dressed as the house's big run, with MAP23's bars and run card, which also pays "the cyberdemon's cave a
-  cellar 700 wide with nothing in it", below. In one task with MAP23's room or after it, so that the things are
-  the same. **B**.
+  cellar 700 wide with nothing in it", below. **B**. Not begun: MAP23's big run has no bars, its gates are planks;
+  what its front is has to be decided first (the same section, "The big run: not built").
 - ~~**Doom's own doors look medieval, not Doom's** (Vadim, 2026-12-20, same message: "that doors itself, looks
   more like something mideval, rather then doom's, right? Maybe we could rethink that later."). A new look for
   them, as a look board for his choice; with the item above, since what the door is decides how it looks.
@@ -72040,3 +72043,89 @@ new pictures of 4 and 5 go to him on a sheet at 4x first):
 Places that could also carry the link, not proposed now: a caption under MAP21's painting THEN; one more entry in
 the keepers' log of MAP27 (`src/zscript/study27.zs:187-191`, "So: not another year. Another place."); the optics
 lab's blackboard in MAP11 (`tools/gfx_institute.py:1427-1450`).
+
+
+## MAP27: the keepers' things on the eve, as built (2026-12-23, task map27-keepers-eve; a worker on Opus for Claude on Fable)
+
+**Built: the keepers' three things with the finds. Not built: the cellar as the big run** (below, why). Not played by
+Vadim.
+
+**What stands where** (MAP10's numbers, the eve + 2 SHIFT). ROSIE's collar, DUKE's shed horn and TINY's prints, MAP23's
+own pictures (AJYC, args[0] 52 and up), stand side by side as they do in MAP23, in the round hall's south pod 113:
+
+| pod | its things, from the left as seen | places |
+|---|---|---|
+| 113, south | 1 the collar, 2 the horn, 3 the prints | (-688, 658), (-608, 658), (-528, 658), facing 270 |
+| 110, north, across the hall from it | 7 the green firestick, the table with 13 POISON, 14 the screen, 11 the skull, 8 the green pillar | (-512, 230), the table (-608, 226) as it was, (-704, 230), facing 90 |
+| 98, east | 9 the blue firestick, 6 the red pillar, 4 the lamp | (-84, 704), (-84, 648), (-84, 592), facing 180 |
+| 115, west | 12 the marble, 5 the barrel | as they were |
+| 110's outer south wall | 10 the switch | as it was |
+
+- **Three finds moved for it** (the worker's choice): the keepers' three were to stand first and together, and only 113
+  holds a row of three with room between. Its three went to 98 (the red pillar, the lamp 12 south and the blue firestick
+  16 north to let it in) and to the two sides of the table (the green ones). So the keepers' pod faces their skull. The four
+  pods are full now: 98 has 16 between its plinths, 110 has 10 between a plinth and the table.
+- **The numbers**: 1, 2, 3 and 11 as in MAP23; the site's ten in their old order, 1 to 7 now 4 to 10, 8 to 10 now 12 to
+  14. The cards on the three plinths are MAP23's: "ROSIE / COLLAR / DAY 1", "DUKE / HORN, SHED", "TINY / PRINT, DAY 212 /
+  PRINT, DAY 1 000". No entry of the log and no line of the level names a number: no word is changed.
+- **AFTER**, while the house is still, the eve's things stand in the pods under ten years' dust (`map27.zs` `KeepThings`): the
+  three and the numbers with them, by the same rule, nothing added. Once Doom is out nothing of the finds is shown, as before.
+
+**Where in the code.** `tools/eve27.py`: `STUDY` (each find with its number), `KEEPERS`, `study27`; `_box` takes both sheets'
+parts by `spec23._art`. `tools/gfx_study27.py`: `FIND_NO27`, and four pictures after MAP23's in AJYA (tags 9, 10 and 12, a
+tag with two figures 24 wide; the table's top with 13, 14, 11). MAP23's table keeps its own top, 9 to 11.
+
+**Checks** (the classic package: MAP27 is in no other; built from code 7e173dac; main at 5d36e275):
+- The build: whole, `eve27.check` clear. `mapcheck`: 281 problems, main's list line for line, no SLOT at a pod.
+  `portalcheck`: main's list.
+- `pkgdiff`: MAP27's map (36 things more), four new pictures and the two scripts differ; every other map and picture, MAP23's
+  among them, is identical.
+- MODE 14: 19 checks, none failed (16 on main). New: stKeepersThreeOnPlinths, stNumbers, stEveryPlaceReached48Wide (a walker
+  48 wide out of the hall to all fourteen places; it is stopped by a plinth and between two of them). Changed:
+  stStudyBuilt counts 98 parts, not 65.
+- None failed, and main's counts run beside it: MODE 1 69, 2 75, 5 15, 6 72, 7 95, 8 11, 11 50, 35 23, 38 11.
+- MODE 17's views (now 36: each thing at its new place, the keepers' close, the pods AFTER), looked at in the software
+  renderer and with `+vid_preferbackend 2`.
+
+**Rough.** A number's tag hides the lower middle of its thing from straight ahead, as in MAP23. From the hall, 24 higher, the
+cards on the plinths' fronts are cut by the floor's edge; they read from inside the pod. The green firestick lights the
+north pod green.
+
+### The big run: not built, what is to decide
+
+**MAP23's big run has no bars.** The design took them from there ("MAP23's bars", also in the note agreed on 2026-12-21).
+In the built level its gateway THEN is a pair of plank gates (`gfx_dogs3.gateway`, 176 high), its crush gate a plank leaf
+(`gate_leaf`), its yard side glass; look 2 had a barred gate, and the look picked was 3. Rows of bars are only on the
+photograph's cage. (The cave has a grille of its own at both times: id's MIDSPACE in its two windows, lines 737 and
+738.) So there is nothing to copy, and what the front is made of is a choice: planks as in MAP23, or bars drawn for
+MAP27 (then the two big runs differ).
+
+**The card can be used as it is**: `gfx_dogs3.p_card`, a slate "BIG RUN / TINY" with a tick; no rig, no pen number.
+
+**The cave's measures.** He comes in by door 174 (x -736..-608, y -1488), turns west in 167, climbs the steps (x -800 to
+-992, y -1664..-1536, 128 wide, up to 56), goes north through the annex (x -1088..-992) and west through a mouth 88 wide
+(y -1440..-1352, x -1184..-1088) into the cave (x -1760..-1184, y -1856..-1232, floor 56, 160 high). Two places for a front:
+
+```
+ north            windows          mouth y -1440..-1352
+   +-----181------182-----------.
+   |                       F2  |=====+-------+
+   |                        :  gate  | annex |
+   |      the run           :  +-----+       |
+ ledge                      :  |void |       F1
+ 180   cyber (-1376,-1696)  :  |     |       :gate  steps  167  <- 174
+   |                        :  +bay--+-------:------------------+
+   +------------------------:--+
+                         x -1256  x -1184   x -992
+```
+
+- **F2, the cave itself is the run**: a front along x -1256 from the north wall (y -1237) to the south wall (y -1856), 619
+  long, the gate in it before the mouth (y -1440..-1352, 88 wide), and between front and wall a keepers' way 72 wide to the
+  bay. It reads as a run's front, 600 of it; the card beside the gate is seen from the mouth, not from the steps.
+- **F1, at the head of the steps**: a front across x -992 (y -1664..-1536), 128 wide: the gate 64 and 32 of front at each
+  side. Seen from the foot of the steps with its card; but it narrows a way of 128 to 64, and it is a gate more than a
+  front.
+
+**AFTER has two states.** While the house is still, id's monsters are put away and what stands on the eve in the cave
+(marked `user_keep27` with row G12) stands there too, dusty: the front would be whole. `DoomBreaksOut` clears those things
+and brings id's back: the torn front (stumps, bent bars, no gate) belongs to that moment, drawn without bodies.
