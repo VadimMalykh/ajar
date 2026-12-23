@@ -26,6 +26,7 @@
 //    cell with a hall on each side, so a player behind it in F is seen as one before it in H) and it is deaf
 //    (AMBUSH: no sound wakes it). In a first go (and after the plate that forgets) it is simply a monster. Only the last
 //    go's record is played: it holds what the creature did with every earlier self about.
+//    It fires only at one who is at its own time: a target gone through the clocked doorway ends its volley.
 //  2 THE CAUSE, FED (0) OR STARVED (1). Starved: the creature is not there NOW, kept aside (not killed:
 //    LIMBO_X/Y, out of every zone), and its bones lie in the cell. Fed again: the bones are gone and it stands
 //    at home in the cell, whole, asleep (if it is played: at home until the record has it there). A player in
@@ -57,18 +58,35 @@ class AjarSpecimen : Cyberdemon
 	States
 	{
 	Missile:
-		CYBR E 6 A_FaceTarget;
+		CYBR E 6 A_SpecFace();
 		CYBR F 12 A_SpecAttack;
-		CYBR E 12 A_FaceTarget;
+		CYBR E 12 A_SpecFace();
 		CYBR F 12 A_SpecAttack;
-		CYBR E 12 A_FaceTarget;
+		CYBR E 12 A_SpecFace();
 		CYBR F 12 A_SpecAttack;
 		Goto See;
 	}
 
+	// Its target is at its own time. THEN is far to the north of NOW on the same map (8192 in MAP34): a shot aimed at
+	// one who has gone through the clocked doorway in the middle of a volley flew north, through F, into W2, and W2 was
+	// opened without its bait, in this go and (played again) in every later one (PLAN.md, "MAP34: the leftovers").
+	bool AtItsTime()
+	{
+		let tn = AjarThenHandler.Get();
+		return target && (!tn || !tn.when || tn.when.InThen(target.pos.xy) == tn.when.InThen(pos.xy));
+	}
+
+	// It turns to its target; one gone to the other time ends the volley.
+	state A_SpecFace()
+	{
+		if (!AtItsTime()) return SeeState;
+		A_FaceTarget();
+		return null;
+	}
+
 	void A_SpecAttack()
 	{
-		if (!target) return;
+		if (!AtItsTime()) return;
 		A_FaceTarget();
 		Actor m = SpawnMissile(target, "AjarSpecRocket");
 		let k = AjarSpecCell.Keeper();
