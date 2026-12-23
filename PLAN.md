@@ -1076,10 +1076,10 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   and "MAP23 and MAP27: the keepers are the part that stays", at the end): ~~the study's first
   plinths hold the same animal things as MAP23's specimen room~~ **Built 2026-12-23** (the first plinths stand in the
   round hall's south pod, not in the study, which has none since 2026-12-22; "MAP27: the keepers' things on the eve,
-  as built", at the end). **Still owed:** the empty cellar (the cyberdemon's cave AFTER)
+  as built", at the end). ~~**Still owed:** the empty cellar (the cyberdemon's cave AFTER)
   is dressed as the house's big run, with MAP23's bars and run card, which also pays "the cyberdemon's cave a
-  cellar 700 wide with nothing in it", below. **B**. Not begun: MAP23's big run has no bars, its gates are planks;
-  what its front is has to be decided first (the same section, "The big run: not built").
+  cellar 700 wide with nothing in it", below. **B**.~~ **Built 2026-12-23** (the same section, "The big run"): MAP23's
+  planks, for its big run has no bars. Nothing owed of this item; not played by Vadim yet.
 - ~~**Doom's own doors look medieval, not Doom's** (Vadim, 2026-12-20, same message: "that doors itself, looks
   more like something mideval, rather then doom's, right? Maybe we could rethink that later."). A new look for
   them, as a look board for his choice; with the item above, since what the door is decides how it looks.
@@ -1239,7 +1239,7 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
     in the Institute, and nothing there can carry the errand or a memorable thing. MAP17 and MAP18 got things of
     their own in front of the Institute's walls (look 4); this house has none.
   - *What the look pass itself left* ("What still reads as Doom", in its section): the gallery 1500 long and
-    bare, the cyberdemon's cave a cellar 700 wide with nothing in it, the booths with no counter, the roof-light
+    bare, ~~the cyberdemon's cave a cellar 700 wide with nothing in it~~ (the big run, built 2026-12-23), the booths with no counter, the roof-light
     reading as an office ceiling, the pool Doom's saturated blue.
   - Proposed: a look board of the eve's rooms with their own things, room by room (the usual board), the
     memorable things of the seven parts decided on the same board; then the fights from his play. The errand's
@@ -72059,7 +72059,7 @@ lab's blackboard in MAP11 (`tools/gfx_institute.py:1427-1450`).
 
 ## MAP27: the keepers' things on the eve, as built (2026-12-23, task map27-keepers-eve; a worker on Opus for Claude on Fable)
 
-**Built: the keepers' three things with the finds. Not built: the cellar as the big run** (below, why). Not played by
+**Built: the keepers' three things with the finds, and the cellar as the big run** ("The big run", below). Not played by
 Vadim.
 
 **What stands where** (MAP10's numbers, the eve + 2 SHIFT). ROSIE's collar, DUKE's shed horn and TINY's prints, MAP23's
@@ -72103,41 +72103,51 @@ tag with two figures 24 wide; the table's top with 13, 14, 11). MAP23's table ke
 cards on the plinths' fronts are cut by the floor's edge; they read from inside the pod. The green firestick lights the
 north pod green.
 
-### The big run: not built, what is to decide
+### The big run
 
-**MAP23's big run has no bars.** The design took them from there ("MAP23's bars", also in the note agreed on 2026-12-21).
-In the built level its gateway THEN is a pair of plank gates (`gfx_dogs3.gateway`, 176 high), its crush gate a plank leaf
-(`gate_leaf`), its yard side glass; look 2 had a barred gate, and the look picked was 3. Rows of bars are only on the
-photograph's cage. (The cave has a grille of its own at both times: id's MIDSPACE in its two windows, lines 737 and
-738.) So there is nothing to copy, and what the front is made of is a choice: planks as in MAP23, or bars drawn for
-MAP27 (then the two big runs differ).
+**The design said "MAP23's bars"; MAP23's big run has none** (a pair of plank gates, a plank leaf, glass), so the front is
+of MAP23's planks (decided by Claude on Fable, 2026-12-23), drawn by MAP23's own painters: `gfx_dogs3`'s `plank_gate`,
+ledges, straps, bolt, tar and post, and its card "BIG RUN / TINY" unchanged. The cave is 160 high and MAP23's gates 176 and
+more, so the front is a fence: 132 high (MAP23's leaf cut over its third ledge), its posts 140, a black beam over the gate.
 
-**The card can be used as it is**: `gfx_dogs3.p_card`, a slate "BIG RUN / TINY" with a tick; no rig, no pen number.
+**Where** (MAP10's numbers): the cave itself is the run. The front stands along x -1256 from the north wall (y -1237) to
+the south one (y -1856). Its gate is before the mouth and as wide, 88 (y -1440..-1352), open, the leaf folded back on the
+run's side. Between the front and the east wall is the keepers' way, 72 wide, to the bay. The card hangs by the gate, on the
+side to the bay, its foot at 61 as in MAP23.
 
-**The cave's measures.** He comes in by door 174 (x -736..-608, y -1488), turns west in 167, climbs the steps (x -800 to
--992, y -1664..-1536, 128 wide, up to 56), goes north through the annex (x -1088..-992) and west through a mouth 88 wide
-(y -1440..-1352, x -1184..-1088) into the cave (x -1760..-1184, y -1856..-1232, floor 56, 160 high). Two places for a front:
+| time | what stands |
+|---|---|
+| the eve | the front, whole and clean |
+| AFTER, the house still | the same, under ten years' dust, its gate open: row G12's things are kept (`KeepThings`), nothing added but sector 183 in the row |
+| AFTER, Doom out | cleared with the rest (`DoomBreaksOut`); in its place (`TornRun`) planks broken off at the two walls, four stumps, and on the floor the leaf, the card and two planks. Pictures without bodies: monsters, shots and he pass as on main |
 
-```
- north            windows          mouth y -1440..-1352
-   +-----181------182-----------.
-   |                       F2  |=====+-------+
-   |                        :  gate  | annex |
-   |      the run           :  +-----+       |
- ledge                      :  |void |       F1
- 180   cyber (-1376,-1696)  :  |     |       :gate  steps  167  <- 174
-   |                        :  +bay--+-------:------------------+
-   +------------------------:--+
-                         x -1256  x -1184   x -992
-```
+**Things, not map lines**, as all the eve's furniture is: pictures `AjarEve27PartWall` and `PartFlat`, and one row of unseen
+blocks (`AjarEve27Solid`, 16 square, about 10 between two: nothing walks through). The still house copies and clears them
+already.
 
-- **F2, the cave itself is the run**: a front along x -1256 from the north wall (y -1237) to the south wall (y -1856), 619
-  long, the gate in it before the mouth (y -1440..-1352, 88 wide), and between front and wall a keepers' way 72 wide to the
-  bay. It reads as a run's front, 600 of it; the card beside the gate is seen from the mouth, not from the steps.
-- **F1, at the head of the steps**: a front across x -992 (y -1664..-1536), 128 wide: the gate 64 and 32 of front at each
-  side. Seen from the foot of the steps with its card; but it narrows a way of 128 to 64, and it is a gate more than a
-  front.
+**Where in the code.** `tools/gfx_run27.py` (the pictures, whole and torn; they are the last of `gfx_eve27body.PARTS`),
+`tools/eve27.py` `run27`, `map27.zs` `TornRun`. Checks: `map27test.zs` MODE 39, views MODE 40. Four test paths through the
+cave in `map27test.zs` (used by no mode) now go by the gate and the keepers' way: `eve27.check` reads them as walks.
 
-**AFTER has two states.** While the house is still, id's monsters are put away and what stands on the eve in the cave
-(marked `user_keep27` with row G12) stands there too, dusty: the front would be whole. `DoomBreaksOut` clears those things
-and brings id's back: the torn front (stumps, bent bars, no gate) belongs to that moment, drawn without bodies.
+**Checks** (built whole from code f3bdc4d1; main's code as at 5d36e275):
+- `eve27.check` clear. It leaves the cave out of the 96 kept clear of hinge doorway 3: that doorway is in the next room,
+  behind id's one-sided wall (lines 719 and 725). `mapcheck`: main's 281 problems, line for line, no SLOT at the run.
+  `portalcheck`: main's list. `pkgdiff`: MAP27's map (109 things more than main, sector 183 marked kept), 21 new pictures
+  (17 the run's) and three scripts differ; every other map, MAP23's among them, is identical.
+- MODE 39: 17 checks, none failed. On the eve and in the still house the front stands with its card, a walker 48 wide goes
+  from the mouth to the ledge's foot, from the ledge to the mouth, and to the bay and back; one 32 wide gets through the
+  front only at the gate. Doom out: nothing of it left but ten torn pictures, the same walks free, a walker 48 wide goes
+  across the front's line everywhere, a shot along it meets only the wall, and the cyberdemon comes over it to him in the
+  same 21 tics, at the same place, as on main.
+- None failed, main's counts: MODE 1 69, 2 75, 5 15, 6 72, 7 95, 8 11, 35 23, 38 11; MODE 14 19.
+- **MODE 11 (The Chasm at war) is not steady, on main either**: 50 checks; of four runs of this package two failed none, one
+  failed 5 and one 3; of four runs of main two failed none and two failed 1 (warAfterChasmDoorShotsCross). The fight is
+  live: on the eve The Chasm's three lost souls ram each other, and where too few outlive it the later checks have no pair
+  to try ("pair -1"). Those failures were seen only in this package's runs; the ramming is in main's too (one soul left at
+  7 of 100). Nothing of the run is in The Chasm. The test wants its tenants kept alive: not done here.
+- Not tested: a save and a load with the torn front standing (it is of the eve's furniture's own actors).
+- MODE 40's views in the software renderer and with `+vid_preferbackend 2`, looked at.
+
+**Rough.** From the steps nothing of the run is seen, from the annex only the gate; the card shows from the mouth on. From
+close by, the card is above the eye (as in MAP23). The torn planks at the two walls are one plane each: seen along the front's
+line they are a thin edge. The cyberdemon walks over the leaf on the floor.

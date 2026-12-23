@@ -338,8 +338,8 @@ Decided with Vadim on 2026-12-21 (`PLAN.md`, "MAP27: the gate is how Doom comes 
    was (point 6 of the story, above). They go in and bring things out. MAP27's house is theirs, and its
    study is their specimen room, which MAP23 shows THEN with only its first plinths filled, and NOW as
    the one kept door in the ruin (decided with Vadim on 2026-12-21; MAP23's side built 2026-12-22; MAP27's side,
-   the keepers' things on the eve with the finds, built 2026-12-23, the cellar as the big run still to build:
-   `PLAN.md`, "Owed", MAP27). That is why the eve's house is lit and at work seventy years after
+   the keepers' things on the eve with the finds, and the cellar as the big run, built 2026-12-23:
+   `PLAN.md`, at the end). That is why the eve's house is lit and at work seventy years after
    THEN, thirty years after NOW's ruin, and "always was the Institute's". When that work began, and how long
    before the eve the finds were made, is not said: long ago.
 3. **The study** is the room where the finds stand: Doom's things on numbered plinths, and with them one of
