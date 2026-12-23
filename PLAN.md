@@ -509,9 +509,14 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP22 "Day Return"
 
+**Played by Vadim, 2026-12-23: "map22 and 26 were also played, all good (for side frames)."** That closes his play
+of the lobby on its side, of room 106 after its three mends and of the lobby's frame as a secret under its hatch
+(the first two items below). Not closed by it: the traces in MAP02, MAP10 and MAP30 (other maps), and the start NOW
+(task `map22-start-now`, another session's).
+
 - **The lobby on its side** (agreed with Vadim 2026-12-21, "yes, go with A"): **built 2026-12-21, merged 2026-12-22
-  (task `side-lobby-22`), not played by him** ("MAP22: the lobby on its side, as built",
-  at the end). Owed: his play of it (the baron on the gallery after the turn; key 1 lies in room 106 since 2026-12-22,
+  (task `side-lobby-22`), played by him 2026-12-23 ("all good (for side frames)")** ("MAP22: the lobby on its side, as built",
+  at the end). ~~Owed: his play of it~~ (played; as built: the baron on the gallery after the turn; key 1 lies in room 106 since 2026-12-22,
   the way through A, the ledge, T's floor and B is a secret: the next item; his bones on the gallery in MAP02, MAP10 and MAP30); then the start NOW (below) fitted round it.
   Left as built: B's box reaches the rail (the design had the baron passing south of it). ~~The doorway's far end in
   the copies shows the frame's face, not the square~~ (mended 2026-12-22: the square turned beyond it, ground and
@@ -527,10 +532,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 - **The lobby's lying frame as a secret under a hatch, as MAP26's** (Vadim, 2026-12-22: "Can we actually make it same
   way (as a secret) in map22 hall? And left it open in map22 room, so the player first learns concept and than maybe
   notice that frame in hall and figure out how to open it?"; then "Yes go with key and lobby's frame as a secret"):
-  **built 2026-12-22 (task `map22-lobby-hatch`), not played by him** ("MAP22: key 1 in room 106, the lobby's frame a
+  **built 2026-12-22 (task `map22-lobby-hatch`), played by him 2026-12-23 ("all good (for side frames)")** ("MAP22: key 1 in room 106, the lobby's frame a
   secret under a hatch", at the end). To look at when playing: is the slip on hook 1 (106) read, or found by USE at the
   desk; is room 106 found by the number on its door; is the lying frame there understood as the way to key 1; is the
   hatch in the lobby noticed after that, and opened; is the soulsphere up on the gallery seen from the floor, and wanted.
+  (Of these he named nothing on 2026-12-23: taken as nothing wrong.)
 - **The start: NOW, in the depot's ruin, the door hung in the fitters' trial frame** (decided with Vadim
   2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end; `STORY.md`,
   point 8 and "Two of him on the 14th"). The level starts THEN on the square and nothing says how he came forty
@@ -840,7 +846,8 @@ a door reaches them (built 2026-12-10)", at the end).
   he did not find the hatch by himself in a short play ("I didn't manage to find the secret yet"); told where it is:
   "Yes, I tried. All looks good." Kept as built: megasphere, the leaf without a motion, no extra light. His plan for
   finding it: the concept is learnt in MAP22 first (Owed MAP22, "The lobby's lying frame as a secret"). Merged
-  2026-12-22 (task `entry26-wall`). "MAP26: the turned hall on another wall; the zombies back", at the end.
+  2026-12-22 (task `entry26-wall`). **Played again by him 2026-12-23, as merged: "all good (for side frames)": nothing
+  owed of the start.** "MAP26: the turned hall on another wall; the zombies back", at the end.
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
   waits for their play (the whole Circle of Death's, with id's monsters and the third version's tenants, and The
@@ -2135,7 +2142,7 @@ second ending (2026-12-12)", at the end. **As it stands on 2026-12-23** (until t
 designed and nothing is built"): four are built, the other one in the town (2026-12-20), the photograph (2026-12-19,
 played: "all looks good"), the title's scene (2026-12-19) and the room on its side (MAP22's room 106 and lobby,
 MAP26's start in Entryway's hall); the fifth, the far side, was dropped on his word (2026-12-21). What each still
-waits for (his play of MAP22's lobby and of MAP26's start among it) is in its own item below. Each was a task of its own with
+waits for is in its own item below (MAP22's lobby and room 106 and MAP26's start: played by him 2026-12-23, "all good"). Each was a task of its own with
 a design to him first; the first three of the list are of the "seen early, explained later" kind, above, and keep
 its rule: no sector of play, frame, door, key or monster of an early map moves.
 
@@ -2201,7 +2208,7 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   2026-12-21** ("MAP22: the room on its side, as built", at the end): the lab's lying frame and its way back in
   the hotel THEN, the niche's thing a soulsphere. **Played by him on 2026-12-21: "It kind of working"**, four points:
   the thing taken from the bed, the room's door shut upright and open turned, the bath's door not opened in the
-  turned room (the three mends, **built and merged 2026-12-21, not played by him**: "MAP22: room 106 after his play:
+  turned room (the three mends, **built and merged 2026-12-21, played by him 2026-12-23 ("all good (for side frames)")**: "MAP22: room 106 after his play:
   three mends", at the end),
   and "this room is too small ... Maybe we make side version of something bigger, for example this one? [the hotel's
   lobby THEN] and make it part of puzzle somehow?" **The lobby on its side, agreed by him the same day ("yes, go
@@ -2209,15 +2216,15 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   design, the lab and what MAP22 gets after it: "The lobby on its side: the design agreed, and the lab", at the end.
   The lab built 2026-12-21 (map SIDE3). Room 106 stays as the
   introduction. **The lobby on its side in MAP22 itself built 2026-12-21** (worktree `side-lobby-22`, not merged
-  when this was written, **not played by him**; "MAP22: the lobby on its side, as built", at the end: the baron on
+  when this was written, **played by him 2026-12-23 ("all good (for side frames)")**; "MAP22: the lobby on its side, as built", at the end: the baron on
   the gallery, key 1 dropped there, his bones up in MAP02, MAP10 and MAP30, `puzzle22.py`, MODE 1's walk, MODE 20
   and 21), to be fitted to "The forty-year door's day" (another session's, 2026-12-21: MAP22 to start NOW in the
-  depot's ruin). Owed: his play of it.
+  depot's ruin). ~~Owed: his play of it.~~
   **The lying frame for Doom's rooms, built in the lab 2026-12-21** ("The side lab: the lying frame in Entryway's
   hall", at the end; SIDEE, `tools/onside_slope.py`). Then Entryway's
   first hall as MAP26's start: the frame there in the **east** pocket (the session's, after the lab: from id's start
   the west pocket's hole is hidden behind the west pillar, the east one is seen). **MAP26's start built 2026-12-22, on
-  his "Go with map26"; not played by him** ("MAP26: the start in Entryway's hall, the lying frame", at the end). Open,
+  his "Go with map26"; played by him 2026-12-22 and again 2026-12-23, "all good"** ("MAP26: the start in Entryway's hall, the lying frame", at the end). Open,
   not mended there: MAP25 shows the same hall NOW and AFTER (`classic.entryway_open`) with id's things in it and with
   no hole and no niche.
 - **B: you are the far side: DROPPED 2026-12-21 on his word** ("I guess let's remove that idea completely"; "You are the far side: dropped", at the end; nothing of it is owed) (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
@@ -2340,7 +2347,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    15: MAP27's BLUE on its rack is built (2026-12-22, with `map27-gate`); 14's five are four built and one dropped
    (the Surprises header, above). Struck the same day: MAP19's "the far side as a puzzle in another map" (dropped),
    MAP34's "where the way out leads" (`next = "MAP26"`), and MAP23's items that waited for his play ("map23 played,
-   all looks good"). Not read again for this: the other maps' lists. Next, his to say: MAP29's way home, MAP30's
+   all looks good"), and the side frames' play items of MAP22 and MAP26 ("map22 and 26 were also played, all good
+   (for side frames)"; task `side-frames-played`). Not read again for this: the other maps' lists. Next, his to say: MAP29's way home, MAP30's
    bus frames, the staff pictures, the GLES doors.
 
 ## Pitch
