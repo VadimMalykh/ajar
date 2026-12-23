@@ -69,11 +69,17 @@
 //  31  the break saved and loaded between the leaf's hanging and the burst (tools/smoke_MAP27_31.cfg): the same burst.
 //  32  the break's views: the fire door and its card, the blows, the burst, the breaker, the wreck at both times; 33 the
 //      company out of the row's leaf, the ten-year corpses beside fresh ones (their cfgs take a shot every 3 tics).
+//  41  a gate's leaf drawn in the row on the eve (2026-12-23; tools/smoke_MAP27_41.cfg saves and loads): each of the three
+//      hung, in all six orders and one at a time, stands at PoseLeaf's pose with its own picture, and its old self AFTER
+//      at the same place; the three hung, each taken by real USE from six spots straight before its own opening (which
+//      leaf comes off from each: the log's "row use" lines); a leaf hung, saved, taken, loaded: drawn, at its pose.
+//      Door 3 put in the row past its refusal: not drawn.
+//  42  its views (tools/smoke_MAP27_42.cfg takes the screenshots; EXTRA="+r_drawplayersprites 0").
 //   8  after the found door and the lever (by script), the plain way out built (the model's layout at the end of MODE
 //      1, by script) and taken AFTER with the cards: the level ends to MAPINFO's next.
 //  18  the gate (the gate lab's G1, G2, G7 in MAP27): each leaf alone in doorway 3 onto its third of the gatehouse,
 //      through and back, AFTER its old self with the yellow lock; the gate whole (by script, no tenant): its links, no
-//      posts, the old selves AFTER, the leaves not drawn in the row; walks across at every place of the 384 and at
+//      posts, the old selves AFTER, the leaves drawn in the row; walks across at every place of the 384 and at
 //      slants, both ways; the gatehouse's music; the six orders' posts and walks at every seam (none trapped); door 3
 //      in the row (the hall onto XA, AFTER too; no tenant); AFTER the old gate walked through, an old leaf rusted, the
 //      posts as the eve's; a cacodemon and a lost soul in the gatehouse kept there by its far sides.
@@ -442,7 +448,7 @@ class Map27Test : HingeTest
 		else if (mode == 15) FlipSave27(mo);
 		else if (mode == 16) FlipViews27(mo);
 		else if (mode == 17) StudyViews27(mo);
-		else if (mode >= 18 && mode <= 23) Gate27(mo, mode);
+		else if ((mode >= 18 && mode <= 23) || mode == 41) Gate27(mo, mode);
 		else if (mode == 24) PadViews27(mo);
 		else if (mode == 25) Door25(mo);
 		else if (mode == 26) SrViews27(mo);
@@ -459,6 +465,7 @@ class Map27Test : HingeTest
 		else if (mode == 38) StillSecrets27(mo);
 		else if (mode == 39) RunFront27(mo);
 		else if (mode == 40) RunViews27(mo);
+		else if (mode == 42) RowViews27(mo);
 		PathTick();
 		Drive27(mo);
 		if (mode < 18 && tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);     // (MODE 1: only if the level has not ended)
@@ -876,6 +883,7 @@ class Map27Test : HingeTest
 			Check("companyBehindTheLeavesAfter", hg.afterCompanyMade >= 4 && !hg.afterCompanyLoose, String.Format("%d", hg.afterCompanyMade));
 			AjarDoor o = F(ROW_A + 2).door;
 			Check("rightLeafsOldSelfInTheRow", o && o.IsOld() && !o.bInvisible && LinkedTo(ROW_A + 2, AX + 10), DoorS(o));
+			Check("rightLeafInTheRowWhereItsOldSelfStands", RowLeaves(0, 0, 3) == "", RowLeaves(0, 0, 3) .. DoorS(door[10]));
 		}
 		if (At()) PoseT(mo, 2, 1500, 128, 0);          // (out of the way of what comes out)
 		if (Seg(340))
@@ -4160,6 +4168,7 @@ class Map27Test : HingeTest
 		else if (mode == 21) G27Wall(mo);
 		else if (mode == 22) G27Save(mo);
 		else if (mode == 23) G27Views(mo);
+		else if (mode == 41) G27RowLeaf(mo);
 		stT++;
 		gMax = max(gMax, TenantsAlive());
 		// the line said as each tenant came
@@ -4194,6 +4203,160 @@ class Map27Test : HingeTest
 		if (check) Check(name, there && yok && !trapped, info);
 		else Info(name .. ": " .. info);
 		Next();
+	}
+
+	// the row on the eve with leaves a, b, c in its frames (0: none): each drawn, its new picture by its kind, open at the
+	// frame's first jamb by the full 115 degrees, as wide and as high as the opening (leaf.zs PoseLeaf), no light; and its old
+	// self AFTER in the same frame at the same place less the time's shift, the same angle and scale. "": all so
+	string RowLeaves(int a, int b, int c)
+	{
+		static const name eve[] = { 'AJGA', 'AJGB', 'AJGC' };
+		string bad = "";
+		for (int i = 0; i < 3; i++)
+		{
+			int k = i == 0 ? a : i == 1 ? b : c;
+			AjarDoor d = F(ROW_E + i).door, o = F(ROW_A + i).door;
+			if (!k) { if (d) bad = bad .. String.Format("a door in frame %d; ", i + 1); continue; }
+			if (!d || d != Leaf(k)) { bad = bad .. String.Format("leaf %d not in frame %d; ", k, i + 1); continue; }
+			let r = AjarLeafRoom.Of(d.frame);
+			Vector2 u = r.Way(false, AjarLeafRoom.OPEN), p = r.Hinge(false) + u * 64;
+			if (d.bInvisible || d.sprite != Actor.GetSpriteIndex(eve[k - 1]) || d.glowR) bad = bad .. String.Format("leaf %d not drawn as itself; ", k);
+			if ((d.pos.xy - p).Length() > 0.01 || abs(Actor.DeltaAngle(d.angle, VectorAngle(u.x, u.y) + 90)) > 0.01 || abs(d.Scale.X - 2) > 0.01 || abs(d.Scale.Y - 128.0 / 96) > 0.01)
+				bad = bad .. String.Format("leaf %d not at its pose (wanted (%.1f,%.1f)); ", k, p.x, p.y);
+			if (!o || !o.IsOld() || o.oldOf != d || o.bInvisible || (o.pos - d.pos + (SHIFT, 0, 0)).Length() > 0.01 || abs(Actor.DeltaAngle(o.angle, d.angle)) > 0.01 || (o.Scale - d.Scale).Length() > 0.001)
+				bad = bad .. String.Format("leaf %d's old self AFTER elsewhere: ", k) .. DoorS(o) .. "; ";
+		}
+		return bad;
+	}
+
+	// === MODE=41: the gate's leaf drawn in the row on the eve ===================================================
+	int useOwn[3], useWrong, hangWrong;
+	void G27RowLeaf(Actor mo)
+	{
+		static const int perm[] = { 1, 2, 3,  1, 3, 2,  2, 1, 3,  2, 3, 1,  3, 1, 2,  3, 2, 1,  1, 0, 0,  0, 1, 0,  0, 0, 1,  0, 2, 0,  3, 0, 0,  1, 0, 3 };
+		static const string kind[] = { "left", "middle", "right" };
+		for (int p = 0; p < 12; p++)
+			if (S())
+			{
+				int a = perm[3 * p], b = perm[3 * p + 1], cc = perm[3 * p + 2];
+				KillEveCompany();
+				Arrange(a, b, cc, true);
+				Check(String.Format("rowDrawn%d%d%d", a, b, cc), RowLeaves(a, b, cc) == "", RowLeaves(a, b, cc));
+				Next();
+			}
+		// a door not a leaf, put in the row by script past the row's own refusal: not drawn, its box at the frame's middle
+		if (S())
+		{
+			KillEveCompany();
+			Arrange(0, 0, 0, true);
+			AjarDoor x = door[3];
+			Carry(x);
+			h.carried = null;
+			h.Hang(x, F(ROW_E + 1));
+			Check("xNotDrawnInTheRow", x.frame == F(ROW_E + 1) && x.bInvisible && (x.pos.xy - Off(ROW_E + 1, 20)).Length() < 0.01, DoorS(x));
+			Carry(x);
+			h.carried = null;
+			Next();
+		}
+		// the gate whole, each leaf by USE from straight before its own opening: 48 and 24 out from the mouth (x 1984), at the
+		// opening's middle and its north and south quarter; from 96 out (the opening out of reach) and looking at the leaf itself
+		// from the same spots: told, not checked
+		for (int look = 0; look < 2; look++)
+			for (int i = 0; i < 3; i++)
+			{
+				for (int s = 0; s < 9; s++)
+					if (S())
+					{
+						KillEveCompany();
+						Arrange(1, 2, 3, true);
+						int off = s < 3 ? 48 : s < 6 ? 24 : 96, dy = (s % 3) == 0 ? 0 : (s % 3) == 1 ? 32 : -32;
+						Vector2 at = E(1984 - off, 256 - 128 * i + dy);
+						AjarDoor own = Leaf(i + 1);
+						Pose(mo, at.x, at.y, look ? VectorAngle(own.pos.x - at.x, own.pos.y - at.y) : 0);
+						h.said = "";
+						PressUse(mo);
+						string took = !h.carried ? "nothing" : h.carried == own ? "its own" : "ANOTHER: the " .. (h.carried == Leaf(1) ? "left" : h.carried == Leaf(2) ? "middle" : h.carried == Leaf(3) ? "right" : "?");
+						if (!look && s < 6 && h.carried == own) useOwn[i]++;
+						if (!look && s < 6 && h.carried != own) useWrong++;
+						Info(String.Format("row use, %s: %s's opening, %d out, %s: takes %s; ", look ? "looking at the leaf" : "straight", kind[i], off, dy == 0 ? "middle" : dy > 0 ? "north quarter" : "south quarter", took) .. SaidNow());
+						Next();
+					}
+				if (!look && S()) { Check(String.Format("%sLeafTakenFromBeforeItsOpening", kind[i]), useOwn[i] > 0, String.Format("%d of 6 spots", useOwn[i])); Next(); }
+			}
+		// the other way: a leaf in the hand, its frame empty, the leaf of the frame south of it hung and standing before the
+		// opening's south part: USE straight at the empty frame hangs it there and takes nothing
+		for (int i = 0; i < 2; i++)
+			for (int s = 0; s < 9; s++)
+				if (S())
+				{
+					KillEveCompany();
+					Arrange(0, i ? 0 : 2, 3, true);
+					int off = s < 3 ? 48 : s < 6 ? 24 : 96, dy = (s % 3) == 0 ? 0 : (s % 3) == 1 ? 32 : -32;
+					Vector2 at = E(1984 - off, 256 - 128 * i + dy);
+					AjarDoor own = Leaf(i + 1);
+					h.carried = own;
+					own.carried = true;
+					Pose(mo, at.x, at.y, 0);
+					h.said = "";
+					PressUse(mo);
+					bool hung = own.frame == F(ROW_E + i) && !h.carried;
+					if (s < 6 && !hung) hangWrong++;
+					Info(String.Format("row hang: the %s leaf into its frame, %d out, %s: %s; ", kind[i], off, dy == 0 ? "middle" : dy > 0 ? "north quarter" : "south quarter", hung ? "hung there" : own.frame ? "SWAPPED into the neighbour's frame" : "nothing") .. SaidNow());
+					Next();
+				}
+		if (S()) { Check("hungFromBeforeItsOpeningWithTheNextLeafStanding", hangWrong == 0, String.Format("%d of 12 spots not", hangWrong)); Next(); }
+		// one leaf hung (the middle), saved, taken since, loaded
+		if (S())
+		{
+			if (stT == 0) { KillEveCompany(); Arrange(0, 2, 0, true); Pose(mo, XOf(E(1500, 128)), 128, 0); }
+			if (stT == 5) { CVar.FindCVar("ajar_flipsave").SetInt(1); Next(); }
+		}
+		if (S())
+		{
+			int ph = CVar.FindCVar("ajar_flipphase").GetInt();
+			if (ph == 1 && !gFlag) { gFlag = true; Carry(Leaf(2)); Info("saved; the leaf taken since: " .. DoorS(Leaf(2))); CVar.FindCVar("ajar_flipload").SetInt(1); }
+			if (ph == 2)
+			{
+				Check("drawnAfterALoad", RowLeaves(0, 2, 0) == "" && !h.carried, RowLeaves(0, 2, 0) .. DoorS(Leaf(2)));
+				UseAt(mo, ROW_E + 1, 40);
+				Check("takenAfterALoad", h.carried == Leaf(2) && Walled(ROW_E + 1), SaidNow());
+				Next();
+			}
+		}
+		if (S())
+		{
+			Info(String.Format("row use, straight: %d of 18 spots take another leaf or none", useWrong));
+			Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
+			CVar.FindCVar("ajar_done").SetInt(1);
+			Next();
+		}
+	}
+
+	// === MODE=42: its views ======================================================================================
+	void ClearRow27()
+	{
+		// (Doom's part's company, on the eve and AFTER, and id's in the hall AFTER: out of the shots)
+		let ti = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(ti.Next())) if (a.bIsMonster && !lv.IsTenant(a) && (AjarHinge.InHall(a.pos.xy, TimeOf(a)) || AjarHinge.InGatehouse(a.pos.xy, TimeOf(a)))) a.bInvisible = true;
+	}
+	void RowViews27(Actor mo)
+	{
+		if (tic == 2) hg.gateSpent = true;
+		if (tic > 2) ClearRow27();
+		if (Before(0)) Arrange(0, 2, 0, true);
+		V(mo, 0, E(1500, 128), 0, "the eve: the middle leaf hung in the row, square on");
+		if (Before(1)) Arrange(1, 2, 3, true);
+		V(mo, 1, E(1500, 128), 0, "the eve: the gate whole, square on");
+		V(mo, 2, E(1880, -200), 80, "the eve: the gate whole, from the south along the wall");
+		V(mo, 3, E(1621, 233), 335, "the eve: the gate whole, along the right leaf's own line: the leaves edge-on");
+		V(mo, 4, E(1400, 3904), 180, "the eve: the gate whole, from inside the gatehouse, the hall through it");
+		if (Before(5)) Arrange(3, 1, 2, true);
+		V(mo, 5, E(1500, 128), 0, "the eve: out of order (right, left, middle), its posts, square on");
+		V(mo, 6, E(1800, 130), 12, "the eve: out of order, close: the post at the seam of frames 1 and 2 at the foot of its leaf's hinge");
+		if (Before(7)) Arrange(1, 2, 3, true);
+		V(mo, 7, A(1500, 128), 0, "AFTER: the gate's old leaves, square on");
+		if (tic == 20 + 70 * 7 + 60) { Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails); CVar.FindCVar("ajar_done").SetInt(1); }
 	}
 
 	// === MODE=18: the gate (G1, G2, G7 in MAP27) =====================================================================
@@ -4232,7 +4395,7 @@ class Map27Test : HingeTest
 			Check("wholeLinks", hg.Whole(AjarHinge.EVE) && LinkedTo(ROW_E, LF_E) && LinkedTo(ROW_E + 1, LF_E + 1) && LinkedTo(ROW_E + 2, LF_E + 2) && LinkedTo(LF_E + 1, ROW_E + 1), Line_(ROW_E + 1));
 			Check("wholeNoPosts", hg.postsOn == 0, String.Format("%d", hg.postsOn));
 			Check("wholeAfterOldSelves", hg.Whole(AjarHinge.AFTER) && LinkedTo(ROW_A + 1, LF_A + 1), Line_(ROW_A + 1));
-			Check("leavesNotDrawnInRow", Leaf(1).bInvisible && Leaf(2).bInvisible && Leaf(3).bInvisible, DoorS(Leaf(2)));
+			Check("leavesDrawnInRow", RowLeaves(1, 2, 3) == "", RowLeaves(1, 2, 3) .. DoorS(Leaf(2)));
 			Next();
 		}
 		// straight across at every y of the 384 (the player's box 32), and back

@@ -1092,6 +1092,8 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   a leaf is a flat card as every carried door is (`AjarDoor`, +WALLSPRITE; no model of the gate in `modeldef.txt`);
   a leaf hung in the row on the eve is not drawn at all, only its opening onto the gatehouse (`RowLeaf`, invisible),
   while in S it stands open at the jamb and AFTER the row shows its old self.
+  **Built 2026-12-23**: hung in the row on the eve it is drawn too, open at its jamb as in S, where its old self stands
+  AFTER ("MAP27: the gate's leaf drawn in the row on the eve", at the end).
 - ~~**Vadim, 2026-12-18: "secret exit is better, but could we put blue door in some other place at least?"**~~
   **Built 2026-12-22 and merged with `map27-gate`: BLUE on its rack, nothing owed of it** (struck 2026-12-23). The
   secret night room's BLUE leans beside its own frame. The model's study (2026-12-18) says where else it can stand:
@@ -72670,3 +72672,34 @@ BIG RUN / TINY from the mouth and from the annex, the front along the keepers' w
 house, the stumps, the planks and the leaf on the floor with the cyberdemon by them once Doom is out.
 **For Vadim's eye when he plays** (Claude's choices, none his word): planks, not bars (MAP23's big run has none); the
 skull kept at 11 and the site's finds at 4 to 10 and 12 to 14; the three finds moved to make the south pod free.
+
+## MAP27: the gate's leaf drawn in the row on the eve (built 2026-12-23, task map27-row-leaf; a worker on Opus for Claude on Fable)
+
+**What is drawn.** A leaf of the gate hung in the hall's row on the eve (frames 147, 148, 149) stands open at the first jamb of
+its frame, 115 degrees from shut, with its new picture and no light: as in frame S, and exactly where its old self stands AFTER.
+It is the same actor at `PoseLeaf`'s pose; `ShowDoor` (`hinge.zs`) now sends it to `ShowLeaf`. It is not solid, as in S. Any
+other door in the row (the row refuses them; only a script gets one in) and the HINGE lab's row stay undrawn (`RowLeaf`).
+**It replaces the choice of 2026-12-07** ("Leaves in the row are not drawn"), made because a leaf at a seam stands before its
+neighbour's opening. It does; AFTER the row has shown its leaves so since 2026-12-22.
+
+**USE** (real presses, the three leaves hung; "out" is from the mouth, x 1984). Each frame's result was the same for all three:
+
+| he stands straight before the opening, looking straight at it | 48 out | 24 out | 96 out |
+|---|---|---|---|
+| its middle | its own leaf | its own | nothing (out of reach) |
+| its north quarter | its own | its own | nothing |
+| its south quarter | its own | its own | the leaf of the frame south of it, which stands there before him (149 has none: nothing) |
+
+With a leaf in the hand and the frame empty the same spots hang it there; at the south quarter from 96 out it is swapped with
+the leaf before him. Looking at the leaf itself, its own is taken from the north quarter; from the south quarter 48 out the
+neighbour's, which the aim meets first (149: nothing); from the other spots nothing, the leaf is out of reach.
+**Checks.** New: MODE 41 (19 checks, none failed: every order of the leaves, one alone, two; door 3 forced into the row; USE; a
+save and a load) and its views, MODE 42. MODE 18 has `leavesDrawnInRow` for `leavesNotDrawnInRow`, MODE 1 one more,
+`rightLeafInTheRowWhereItsOldSelfStands`. Against main's package, each run: MODE 1 70 (main 69), 2 75, 6 72, 7 95, 20 12,
+HINGE 18 36, none failed, the counts main's; MODE 33 (views, no checks) logs the same.
+**MODE 18 fails on main too**: of 60 checks the same 10 in every run of either package (it was not brought up to the left leaf
+in S at the start and the row's refusal of door 3), and up to five more of its walks across the row, other ones each time
+(main 2, 5, 0; this package 2, 2, 2, 1), read as Doom's company standing in the way. Not mended here.
+**Rough.** A leaf is still a flat card. Square on, the three hide a good part of the view through, so a shuffled view tells less
+than it did; each post stands at a leaf's hinge and is seen beside it. In the software renderer (not the player's) a leaf is
+drawn taller, its foot below the floor, and from inside the gatehouse only one of the three is seen through the opening.
