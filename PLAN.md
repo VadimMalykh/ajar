@@ -72141,7 +72141,7 @@ the turn's come as they do in the level.
   states, 0 stuck, nothing lost for good. **Its table of variants and `m29v4.py` still know the old end.**
 
 **Through door 4 the frame is seen from one side only.** Standing THEN 60 to 100 before door 4 and to its east (about
-(2330, 644), looking north-west) he sees the lit brass frame. From straight before the door, from the gateway and from
+(2330, 644), looking north-west) he sees the lit brass frame, and in the doorway itself, turned left, its edge. From straight before the door, from the gateway and from
 the turn's camera (2276, -2) he does not: the shelter stands 256 to the side and 208 on, and the doorway is 64 wide and
 32 deep. No lamp mends that: from the gateway the view through the door ends well short of the shelter. Stepping out NOW
 he looks south and has the frame about 50 degrees to his left, just outside a 90 degree view.
@@ -72154,7 +72154,8 @@ shelter's wall; the variants and `m29v4.py`; the tests below.
 **He is to judge:** whether the walk home is found without help; whether the shelter reads as the way out; the length of
 the walk with the companies in; the night room behind VIOLET; RED left hanging.
 
-**Tests.** New: mode 38 (the walk home by real movement and USE from the vault to the level's end), mode 39 (pictures).
+**Tests.** New: mode 38 (the walk home by real movement and USE from the vault to the level's end; it passed twice on the
+built package, 23 of 23), mode 39 (pictures).
 MAP29's older modes that check something, each run once on a package of these scripts and this map (1 and 2 before the
 change to frame b, the rest after it). Because the end moved, these fail and are left so:
 - mode 6 (the whole day by hand, with and without companies): `violetSwappedIntoTheBrassFrame` (190 refuses VIOLET),
