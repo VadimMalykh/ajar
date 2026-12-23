@@ -796,7 +796,8 @@ class AjarSide22Test : EventHandler
 			}
 		}
 	}
-	// a door carried (the clocked door, taken where it leans THEN): down through the frame and back, USE everywhere in
+	// a door carried (the clocked door, taken from the fitters' trial frame THEN: in his hands it is out of that frame, where
+	// the turn below would not count: map22.zs, Quiet): down through the frame and back, USE everywhere in
 	// the room and in T (nothing takes a door there), out of the door: still in his hands
 	void UseAround(PlayerPawn mo, string name)
 	{
@@ -816,8 +817,8 @@ class AjarSide22Test : EventHandler
 		if (At())
 		{
 			Free(mo);
-			PutW(mo, (200, OFF + 960, 0), 0);
-			mo.SetOrigin((200, OFF + 960, level.PointInSector((200, OFF + 960)).floorplane.ZatPoint((200, OFF + 960))), false);
+			Vector2 at = (-192, OFF + 1064);
+			PutW(mo, (at, level.PointInSector(at).floorplane.ZatPoint(at)), 90);
 			PressUse(mo);
 		}
 		if (At()) Check("carryTookTheClockedDoor", Carrying(), h.said);
