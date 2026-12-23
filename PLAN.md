@@ -1070,12 +1070,13 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   is dressed as the house's big run, with MAP23's bars and run card, which also pays "the cyberdemon's cave a
   cellar 700 wide with nothing in it", below. **B**.~~ **Built 2026-12-23** (the same section, "The big run"): MAP23's
   planks, for its big run has no bars. Nothing owed of this item; not played by Vadim yet.
-- **MODE 11 made steady** (found 2026-12-23 in the last round of `map27-keepers-eve`; small, a test's mend, no change of
+- ~~**MODE 11 made steady** (found 2026-12-23 in the last round of `map27-keepers-eve`; small, a test's mend, no change of
   play): The Chasm's war mode fails about every second run, on main too. On the eve its three lost souls kill each
   other, and three checks then have no living pair ("pair -1": `warLoadUndoesTheKillSinceTheSave`,
   `warKilledAfterAliveOnTheEve`, `warThenKilledOnTheEveOldCorpseInstead`); main's own miss is
   `warAfterChasmDoorShotsCross`. To do: the tenants kept from each other in the test, or those checks named as
-  skipped when no pair lives; then four runs in a row with none failed. **C**.
+  skipped when no pair lives; then four runs in a row with none failed. **C**.~~ **Built 2026-12-23**: the tenants are
+  kept alive in the test, and both shots of ShotsCross have nothing in their way ("MAP27: MODE 11 made steady", at the end).
 - **Open of MAP27 on 2026-12-23, in one place** (Claude on Fable, for the session that goes on): this item above;
   the gate's leaf hung in the row on the eve is not drawn, only its opening (under "Doom's own doors", below:
   Claude would take it next, small); the gate's leaves as bodies (the same item: only if the flat leaf bothers
@@ -72670,3 +72671,24 @@ BIG RUN / TINY from the mouth and from the annex, the front along the keepers' w
 house, the stumps, the planks and the leaf on the floor with the cyberdemon by them once Doom is out.
 **For Vadim's eye when he plays** (Claude's choices, none his word): planks, not bars (MAP23's big run has none); the
 skull kept at 11 and the site's finds at 4 to 10 and 12 to 14; the three finds moved to make the south pod free.
+
+## MAP27: MODE 11 made steady (built 2026-12-23, task map27-mode11-steady; a worker on Opus for Claude on Fable)
+
+A test's mend, in `src/zscript/map27test.zs` alone. Neither failure was the game's fault.
+
+- **"pair -1".** The Chasm's three lost souls ram each other and the gate's company hits them too. The checks after the
+  fight kill one pair and need another: with fewer than two pairs of souls left they had none. Seen in two of seven runs
+  of main's code (3 failed, and 4 with `warLostSoulKilledOnTheEveNothingAfter`; more when the cacodemon dies as well).
+- **`warAfterChasmDoorShotsCross`.** AFTER the tenants come through the door. A lost soul between him and the door takes
+  both shots: his hitscan "hit one of them", the cacodemon's ball hurt him 0. Mostly this did not show, because the check
+  counted all the cacodemon had ever done to him, not that ball. The failure itself did not come by chance in these runs;
+  in two of ten the soul stood on the ball's line, just behind him or level with him. With a soul put there by script
+  main's code gives hit 1, ball 0 (four of six places tried), the mended test hurts him in all six.
+- **The mend.** `Map27Guard`, an item War27 gives each tenant: what a monster of its own time does to it hurts nothing; he,
+  the pits, a script and the other time hurt it as before. AFTER's get it only once `warAfterUntouchedMeanwhile` has
+  looked at them. In `KeptIn` the tenants near either side of the door are set aside for the shots, that time's stand
+  still for 30 tics (the ball flies 11), no blow moves him, and only that ball is counted.
+- **Runs.** MODE 11 eight times in a row, 50 checks, none failed; once more at Doom's skill 4 (seven souls, three
+  cacodemons), 50, none failed.
+- `KeptIn` and the guard are MODE 11's only, so no other mode was run. Only scripts changed: the runs were on main's
+  packages with the worktree's scripts put in, not on a pack.
