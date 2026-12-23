@@ -1551,8 +1551,25 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   NOW no door leads on (`STORY.md`, "How a time door reaches"). **A**. **Designed 2026-12-23 and put to him**
   ("MAP29: the way home: the design, as put to Vadim", at the end): Claude's pick, the level ends NOW at the
   shelter's brass frame with VIOLET carried through door 4; the other way, a scene after the swap. **Answered
-  2026-12-23**: "Yes go with 1 for map29 end": the end NOW. A **rough version** to play stands in the task
-  `map29-end-now` ("MAP29: the end NOW: the rough version", at the end); the finished one is owed.
+  2026-12-23**: "Yes go with 1 for map29 end": the end NOW. **Built and merged 2026-12-23 as a rough version**
+  (task `map29-end-now`; "MAP29: the end NOW: the rough version", at the end). He played its first form (the
+  frame in the shelter's outer wall): "Ok, I found exit, bu why this way? Where's our way-out?"; it was rebuilt
+  as the game's own way out (the night room over the shelter, walked into, VIOLET hung inside); to that, asked
+  for his play notes: "No, just merge". He has not said he played the second form. **Owed, the finished
+  version:**
+  - the turn's camera east of door 4, so that the shelter's lit doorway is in the turn's view (coming out of door
+    4 it is about 50 degrees to his left, out of view);
+  - the fights on the walk home (by day through the Palace, X2 and the street; NOW's square), none placed for it;
+  - fixtures for the three warm lights at the shelter's doorway and stair; the stair's steps (the runner, flat);
+  - `puzzle29v4.py`'s table of variants and `m29v4.py`, which still know the old end;
+  - mode 6 (`violetSwappedIntoTheBrassFrame`, `eightDoorActions`, `wentHome`) and mode 19
+    (`noFrameNowButTheDoorway`) fail since the end moved: the tests are to follow it;
+  - `squarecheck.py`'s OWED entry "MAP29 NOW dressing" (the light at the doorway) taken out again once the
+    shelter's door NOW is one thing in MAP10 (a working brass frame), MAP22 (stone in brass trim) and MAP29 (an
+    open doorway to the night room): to settle, with MAP30's shut LINE 6 face AFTER;
+  - the notes that say RED goes home in his hands (the list in "For the finished version: RED left hung, read
+    against MAP30", in that section) and `STORY.md:282`;
+  - the start for playing the end alone stays: `ajar_m29start` 1 (with the companies) and 2 (nobody alive).
 - **C: the fights are not balanced by play**: the turn's three waves (19) and VIOLET's company (MAP01's five and
   fifteen more on the way back) are Claude's first numbers.
 - **His third play, 2026-12-11** (a Google Doc, four notes with four pictures; one is MAP11's board): he played past
