@@ -65,7 +65,7 @@ NOW's coordinates (THEN y + 4096, SIDE y + 8192, AFTER y - 4096):
                 wall (x 1248..1312, y 4096; the 15th);
                 the rig's room R x 1392..1648, y 4224..4480 (the quarter lab's R moved by (1056, 3072)), its doorway from
                 the corridor at x 1376..1392, y 4320..4384: the room's door (tag 2870, head 112 open; CALIBRATION over it,
-                the plate DOOR HELD WHILE RIG IS LIVE on its leaf), shut on both days while anything hangs in the rig
+                the plate DOOR HELD WHILE FRAME IS LIVE on its leaf), shut on both days while anything hangs in the rig
                 (map28.zs Map28Rig); the rig
                 in its east wall (x 1648, y 4320..4384): 142 the 15th (the clocked door only), 122 on the 13th (bare).
   the way out   (the 13th only) the corridor x -384..-144, y 3904..4032 from the west doorway; its south leg x -384..-224,
@@ -146,6 +146,7 @@ the last part's.
 """
 import ajarmap
 import ajarthen
+import check_frame
 import dress28
 import gfx_institute
 import gfx_longrun as GL
@@ -480,23 +481,15 @@ for c in (t.side, t.then):
     c.thing(1200, 4272, VOICE_T, id=VOICE_TID[c.when], args=(1 if c.then else 2, GOODS_TAG if c.then else 0))
     # the rig's room, its doorway, the rig: the quarter lab's (tools/map_quarter.py, moved by QL)
     # the room's door (the interlock; map28.zs Map28Rig): a rising lab door in the doorway, open while the rig is empty,
-    # held shut on both days while anything hangs in it; its face both sides, DOOR HELD WHILE RIG IS LIVE, and USE at
+    # held shut on both days while anything hangs in it; its face both sides, DOOR HELD WHILE FRAME IS LIVE, and USE at
     # it held says so (Map28Voice 3)
     c.room(R_DOOR, **dict(ROOM, floor=WING_FLOOR, ceil=WING_FLOOR + 112), light=LIGHT["room"][c.when], id=ROOM_DOOR_TAG)
     for p_, q_ in ((q((320, 1312)), q((320, 1248))), (q((336, 1248)), q((336, 1312)))):
         c.line(p_, q_, upper=ROOM_DOOR_TEX, dontpegtop=True, special=130, args=(ROOM_VOICE_TID[c.when],), playeruse=True,
                playeruseback=True, repeatspecial=True)
     c.thing(1360, 4300, VOICE_T, id=ROOM_VOICE_TID[c.when], args=(3, ROOM_DOOR_TAG))
-    c.room(R, **dict(ROOM, **wf), light=LIGHT["room"][c.when])
-    import gfx_quarter as GQ
-    d = 5 if c.side else 3
-    for (y1, y2), tex in (((1152, 1216), GQ.TRAYS), ((1216, 1248), GQ.SIDE_S), ((1312, 1344), GQ.SIDE_N),
-                          ((1344, 1408), GQ.CAL_A)):
-        c.cut(q((592, y2)), q((592, y1)))
-        c.line(q((592, y2)), q((592, y1)), mid=f"{tex}{d}", exact=True)
-    c.line(q((592, 1312)), q((592, 1248)), upper=f"{GQ.PLATE}{d}")
-    c.cut(q((336, 1312)), q((336, 1344)))
-    c.line(q((336, 1312)), q((336, 1344)), mid=f"{GQ.CAL_B}{d}", exact=True)
+    # the room itself: the check frame's body, its trays and calendars, rig 2 with its cage (tools/check_frame.py)
+    check_frame.dress(c, R, {k: v for k, v in ROOM.items() if k != "ceil"}, WING_FLOOR, LIGHT["room"][c.when])
 t.rig_frame(q((592, 1312)), q((592, 1248)), (1, 0), RIG, WING_FLOOR, bare_trim=("AJTRIM", "AJTRIMF"))     # 142 the 15th, 122 the 13th
 # RED's far side: the corridor's south wall, on the 15th only
 t.far((1248, 4096), (1312, 4096), (0, -1), RED, WING_FLOOR, now=False, then=False, after=False, target=t.side.fid(MACH))     # 241

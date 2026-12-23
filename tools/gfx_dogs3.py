@@ -1740,8 +1740,8 @@ PHOTO_TOP = 140                           # its top over the floor
 PHOTO_PRINT = (16, 16, 200, 150)          # the print in the frame: x, y, w, h (with its paper margin of 3)
 PHOTO_SCENE = 3                           # the margin
 PHOTO_SPRITE = ("SARGA2A8", 80, 76, False)      # the animal: patch, x and y of its top left in the scene, flipped
-PHOTO_RIG = (70, 160, 94, 136, 22, 41, 100)      # in the scene: the housing's x1, x2, the opening's x1, x2, the
-                                                 # housing's top, the opening's head, the back wall's foot
+PHOTO_HZ = 100                            # in the scene: the back wall's foot
+PHOTO_HATCH = (121, 68, 40)               # the hatch's middle and how far its glare reaches over what stands before it
 DARK_P, LIGHT_P = (38, 30, 22), (232, 218, 178)  # gfx_photo's brown-black and cream
 FADE_P = ((70, 58, 44), (214, 196, 154))         # NOW: the same print, faded and yellowed
 
@@ -2045,9 +2045,183 @@ PHOTO_KEEPERS = (("KEEPER_BOARD", 17, 124, 63), ("KEEPER_POLE", 43, 121, 61))
 PHOTO_EYE = (97, 65)                      # the scene's vanishing point: the camera opposite its middle, at eye height
 
 
+# Rig 2 in the print: the bench machine of MAP28 (tools/check_frame.py, rig_body's size "H"; gfx_bench's cage) as boxes, in
+# units, seen by a camera at the scene's vanishing point: x right from the machine's middle, y up from the floor, z out of
+# the back wall. One unit is RIG2_S pixels at the back wall, whose foot is PHOTO_HZ; the camera RIG2_D from it.
+RIG2_X, RIG2_S, RIG2_D, RIG2_EYE = 38, 0.625, 300, 56
+
+
+def _rig2_boxes():
+    """(x0, y0, z0, x1, y1, z1, material): the plinth, the wings, the head, the alcove's back, the hatch's frame and its
+    shutter, run up; the cage on the plinth, its gate swung back to the right; the board the animals come down by."""
+    B = []
+
+    def add(x0, y0, z0, x1, y1, z1, what):
+        B.append((min(x0, x1), y0, min(z0, z1), max(x0, x1), y1, max(z0, z1), what))
+    for s in (-1, 1):
+        add(s * 32, 0, 0, s * 64, 128, 56, "wing")
+        add(s * 31, 126, 0, s * 65, 129, 57, "edge")
+        add(s * 28, 24, 24, s * 32, 82, 27, "edge")                      # the hatch's frame
+        add(s * 31.5, 24, 80, s * 28.5, 80, 77, "bar")                   # the cage's corners, its rails, its bars
+        for y in (24, 50, 77.4):
+            add(s * 31.5, y, 56, s * 29, y + 2.6, 80, "bar")
+        for z in (61, 69):
+            add(s * 31, 24, z, s * 29.2, 80, z + 2, "bar")
+        for x in (19.5, 25):
+            add(s * x, 24, 77.4, s * (x + 1.9), 80, 79.4, "bar")
+    add(-32, 0, 0, 32, 24, 80, "plinth")
+    add(-32, 80, 0, 32, 160, 24, "head")
+    add(-32, 24, 0, 32, 80, 8, "glare")
+    add(-29, 74, 24, 29, 81, 29, "shutter")
+    for y in (24, 78):                                                   # the cage's front, its roof
+        add(-31, y, 77, 31, y + 2.6, 80, "bar")
+    for x in range(-20, 21, 10):
+        add(x - 1, 78, 24, x + 1, 79.8, 79, "bar")
+    for k in range(6):                                                   # the gate, turned right back: its bars, its frame
+        add(23 + 7 * k, 27, 80.4 + 3 * k, 25.2 + 7 * k, 76, 82.4 + 3 * k, "gate")
+        for y in (26, 50, 74):
+            add(23 + 7 * k, y, 80.4 + 3 * k, 30.2 + 7 * k, y + 2.8, 83.4 + 3 * k, "gate")
+    for k in range(12):                                                  # the board, its treads
+        add(-20, 22 - 2 * k, 80 + 3.5 * k, 20, 24 - 2 * k, 83.5 + 3.5 * k, "board" if k % 3 else "tread")
+    return B
+
+
+def _rig2_tone(what, x, y, z, n, seed):
+    """The bare tone of the machine's material at a spot of it, `n` the axis its face looks along."""
+    if what == "wing":
+        v = 0.66 + 0.05 * (vn(int(x), int(y + z), seed + 3, 14) - 0.5)
+        u = abs(x) - 32
+        if y < 9:
+            return 0.24
+        if n == 2:
+            if u < 1.5 or u > 30.5:
+                return 0.86
+            if 98 < y < 120 and 5 < u < 27:                              # louvres
+                return v * (0.42 if int(y) % 4 < 2 else 1.06)
+            if 74 < y < 92 and x < 0:                                    # a dial
+                d = math.hypot(u - 16, y - 83)
+                if d < 9:
+                    return 0.24 if d > 7.4 else 0.3 if abs((u - 16) * 0.8 - (y - 83) * 0.6) < 0.9 and y > 82 else 0.95
+            if 68 < y < 69.5 or 20 < y < 21.5:
+                return v * 0.6
+            if 26 < y < 62 and 5 < u < 27:                               # a panel, its screws
+                e = min(u - 5, 27 - u, y - 26, 62 - y)
+                return v * (0.62 if e < 1.2 else 1.1)
+        elif n == 0 and (int(z) % 28 == 0 or 60 < y < 61.5):
+            return v * 0.62
+        return v
+    if what == "head":
+        return 0.64 if 96 < y < 158 else 0.5
+    if what == "plinth":
+        if n == 1:
+            return 0.5 if int(z) % 6 > 1 else 0.24                        # the cage's drained floor
+        return 0.34 if y < 21 else 0.72
+    if what == "board" or what == "tread":
+        return (0.6 if what == "board" else 0.36) + 0.08 * (vn(int(x), int(z * 3), seed + 4, 5) - 0.5)
+    return {"edge": 0.86, "bar": 0.26, "gate": 0.24, "shutter": 0.55 if int(y * 2) % 4 else 0.3}[what]
+
+
+_RIG2 = {}
+
+
+def _rig2_scene(W, H, seed):
+    """Rig 2's pixels (x, y, tone, cover), nine rays a pixel, lit by the flash from the camera's left, with the shadows it
+    throws and the hatch's glare on the cage, the board and the floor before it."""
+    if (W, H, seed) in _RIG2:                                             # (NOW's print is THEN's, faded)
+        return _RIG2[W, H, seed]
+    boxes = _rig2_boxes()
+    ex, ey, ez = (PHOTO_EYE[0] - 97) / RIG2_S - RIG2_X, RIG2_EYE, RIG2_D
+    m = math.sqrt(0.42 ** 2 + 0.5 ** 2 + 0.76 ** 2)
+    li = (-0.42 / m, 0.5 / m, 0.76 / m)
+    BIG = 1e9
+
+    def cast(ox, oy, oz, dx, dy, dz, skip=None):
+        """The nearest box along a ray: distance, box, the axis of the face."""
+        best, who, ax = BIG, None, 0
+        ix, iy, iz = 1 / (dx or 1e-9), 1 / (dy or 1e-9), 1 / (dz or 1e-9)
+        for b in boxes:
+            if b is skip:
+                continue
+            a0, a1 = (b[0] - ox) * ix, (b[3] - ox) * ix
+            b0, b1 = (b[1] - oy) * iy, (b[4] - oy) * iy
+            c0, c1 = (b[2] - oz) * iz, (b[5] - oz) * iz
+            a0, a1 = (a0, a1) if a0 < a1 else (a1, a0)
+            b0, b1 = (b0, b1) if b0 < b1 else (b1, b0)
+            c0, c1 = (c0, c1) if c0 < c1 else (c1, c0)
+            near = max(a0, b0, c0)
+            if 0.01 < near < best and near < min(a1, b1, c1):
+                best, who, ax = near, b, 0 if near == a0 else 1 if near == b0 else 2
+        return best, who, ax
+
+    def hatch_light(x, y, z, nx, ny, nz):
+        """The glare that falls on a face."""
+        hx, hy, hz = -x, 52 - y, 8 - z
+        d = math.sqrt(hx * hx + hy * hy + hz * hz) + 1e-6
+        f = max(0.0, (nx * hx + ny * hy + nz * hz) / d) * max(0.0, -hz / d)
+        return 0.9 * f / (1 + (d / 62) ** 2)
+
+    out = []
+    SS = 3
+    for py in range(H):
+        for px in range(72, W):                                          # (left of it only the keepers)
+            v = c = sh = lit = 0.0
+            for j in range(SS):
+                for i in range(SS):
+                    dx, dy, dz = (px + (i + 0.5) / SS - PHOTO_EYE[0]) / RIG2_S, -(py + (j + 0.5) / SS - PHOTO_EYE[1]) / RIG2_S, -RIG2_D
+                    t, b, ax = cast(ex, ey, ez, dx, dy, dz)
+                    if b:
+                        x, y, z = ex + dx * t, ey + dy * t, ez + dz * t
+                        if b[6] == "glare":                              # the far side: a glare, mottled, smoke at its head
+                            q = 1.0 - 0.3 * max(0.0, vn(int(x * 1.5), int(y * 1.5), seed + 1, 11) - 0.45) - (0.12 if y > 70 else 0)
+                            v, c = v + q * (1 - 0.12 * max(0.0, abs(x) - 22) / 10), c + 1
+                            continue
+                        n = [0.0, 0.0, 0.0]
+                        n[ax] = -1.0 if (dx, dy, dz)[ax] > 0 else 1.0
+                        dif = max(0.0, sum(p * q for p, q in zip(n, li)))
+                        if dif and cast(x + 0.05 * n[0], y + 0.05 * n[1], z + 0.05 * n[2], *li, skip=b)[1]:
+                            dif = 0.0
+                        v += min(1.0, _rig2_tone(b[6], x, y, z, ax, seed) * (0.5 + 0.66 * dif) + 0.7 * hatch_light(x, y, z, *n))
+                        c += 1
+                    elif i == j:                                         # the wall and the floor: its shadow, the glare
+                        if dy < 0 and -ey / dy < 1:
+                            t, n = -ey / dy, (0, 1, 0)
+                        else:
+                            t, n = 1.0, (0, 0, 1)
+                        x, y, z = ex + dx * t, ey + dy * t, ez + dz * t
+                        sh += 1.0 if cast(x, y + 0.05 * n[1], z + 0.05 * n[2], *li)[1] else 0.0
+                        lit += hatch_light(x, y, z, *n)
+            k = SS * SS
+            if c < k:
+                if sh:
+                    out.append((px, py, 0.05, 0.42 * sh / SS))
+                if lit > 0.02:
+                    out.append((px, py, 1.0, min(0.7, 0.9 * lit / SS)))
+            if c:
+                out.append((px, py, v / c, c / k))
+    s = RIG2_S * RIG2_D / (RIG2_D - 24)                                   # the plate on its head: MAP28's, what can be read of it
+    x0, x1 = (round(PHOTO_EYE[0] + (RIG2_X + u) * s) for u in (-30, 30))
+    y0, y1 = (round(PHOTO_EYE[1] + (RIG2_EYE - y) * s) for y in (155, 98))
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            e = min(x - x0, y - y0, x1 - 1 - x, y1 - 1 - y)
+            out.append((x, y, 0.4 if e == 0 else 0.93 - 0.05 * (x - x0) / (x1 - x0), 1.0))
+    from gfx_look22 import NARROW
+    mid = (x0 + x1) // 2
+    tmp = Img(34, 6, (0, 0, 0, 0))
+    text(tmp, "RIG 2", 0, 0, (255, 255, 255), 1)
+    out += [(mid - 14 + x, y0 + 5 + y, 0.16, 1.0) for y in range(5) for x in range(30) if tmp.px[y * 34 + x][3]]
+    for line, y in (("REACH", 14), ("TEN YEARS", 21), ("ON", 28)):
+        for k, ch in enumerate(line):
+            g = NARROW.get(ch)
+            out += [(mid - 2 * len(line) + 4 * k + i, y0 + y + j, 0.24, 1.0) for j in range(5) for i in range(3)
+                    if g and g[j * 3 + i] == "1"]
+    _RIG2[W, H, seed] = out
+    return out
+
+
 def _lum_scene(W, H, seed):
     """The scene in the print as luminance (0..1), W x H, and the floor glow's mask: the rig's room seen from the
-    door, rig 2 against the back wall (its frame open, the far side's glare in it, the housing's lamp lit), two keepers
+    door, rig 2 against the back wall (_rig2_scene: its hatch up, the glare of ten years on in it, its cage's gate open), two keepers
     in white coats standing back at the left, one with a catch pole held out. The animal is not here (the sprite)."""
     L = [0.6] * (W * H)
     rnd = random.Random(seed)
@@ -2076,7 +2250,7 @@ def _lum_scene(W, H, seed):
                 if d < 1:
                     put(x, y, v, f * (1 - d) ** 1.6)
 
-    sx1, sx2, ox1, ox2, top, otop, HZ = PHOTO_RIG
+    HZ = PHOTO_HZ
     for y in range(H):                                           # the back wall: glazed tiles, a darker dado
         for x in range(W):
             if y < HZ:
@@ -2094,58 +2268,8 @@ def _lum_scene(W, H, seed):
                 if int(u // 18) % 2 == int((y - HZ) ** 0.8 // 6) % 2:
                     v -= 0.03
             L[y * W + x] = v
-    # the rig: housing sides 52..73 and 121..142 from y 22, the top over the opening, the frame's trim, the opening
-    for y in range(top + 4, HZ + 3):                             # its shadow on the back wall, to the right
-        rect(sx2, y, sx2 + 9 - (y - top) // 14, y + 1, 0.0, 0.3)
-    rect(sx1 - 6, top + 3, sx1, HZ + 2, 0.46)                    # the left housing's side, seen (lit less)
-    for y in range(top + 3, HZ + 2):
-        put(sx1 - 6, y, 0.3)
-    rect(sx1, top, sx2, HZ + 1, 0.7)                             # blue-grey enamel
-    for x in range(sx1, sx2):                                    # lit from the left (the flash at the camera)
-        for y in range(top, HZ + 1):
-            put(x, y, 0.7 - 0.08 * (x - sx1) / (sx2 - sx1))
-    rect(sx1, top, sx2, top + 2, 0.9)                            # the aluminium edge
-    rect(sx1, HZ - 5, sx2, HZ + 1, 0.28)                         # the plinth
-    for x0 in (sx1, ox2 + 3):                                    # each side: louvres, the lamp, a panel
-        w = 21
-        for y in range(top + 9, top + 28, 3):
-            rect(x0 + 4, y, x0 + w - 4, y + 1, 0.4)
-        glow(x0 + w / 2, top + 37, 12, 1.0, 0.5)
-        disc(x0 + w / 2, top + 37, 3.2, 0.22)
-        disc(x0 + w / 2, top + 37, 2.4, 1.0)
-        rect(x0 + 3, top + 47, x0 + w - 3, top + 48, 0.5)
-        rect(x0 + 3, top + 70, x0 + w - 3, top + 71, 0.5)
-        rect(x0 + 3, top + 47, x0 + 4, top + 71, 0.5)
-        rect(x0 + w - 4, top + 47, x0 + w - 3, top + 71, 0.5)
-        for px, py in ((x0 + 5, top + 49), (x0 + w - 6, top + 49), (x0 + 5, top + 68), (x0 + w - 6, top + 68)):
-            put(px, py, 0.35)
-    rect(ox1 - 3, otop, ox2 + 3, HZ, 0.3)                        # the frame's trim
-    rect(ox1 - 3, otop, ox1 - 2, HZ, 0.5)
-    for y in range(otop + 1, HZ):                                # the far side: a glare, mottled, smoke at its head
-        for x in range(ox1, ox2):
-            t = (y - otop) / (HZ - otop)
-            v = 0.95 - 0.18 * t
-            v -= 0.32 * max(0.0, vn(x, y, seed + 1, 7) - 0.45)
-            if t > 0.72:
-                v -= 0.25 * (t - 0.72) / 0.28 * (0.5 + vn(x, y, seed + 2, 4))
-            L[y * W + x] = v
-    rect(ox1 + 3, top + 3, ox2 - 3, otop - 3, 0.93)              # the plate: RIG 2. / REACH: / 36 HOURS.
-    rect(ox1 + 3, top + 3, ox2 - 3, top + 4, 0.35)
-    rect(ox1 + 3, otop - 4, ox2 - 3, otop - 3, 0.35)
-    tmp = Img(40, 6, (0, 0, 0, 0))
-    text(tmp, "RIG 2", 0, 0, (255, 255, 255), 1)
-    for y in range(5):
-        for x in range(30):
-            if tmp.px[y * 40 + x][3]:
-                put(ox1 + 7 + x, top + 6 + y, 0.25)
-    rect(ox1 + 7, top + 13, ox2 - 9, top + 14, 0.5)
-    for y in range(otop, HZ + 30):                               # the glare spilled on the floor in front of it
-        for x in range(ox1 - 30, ox2 + 30):
-            if y < HZ:
-                continue
-            d = math.hypot((x - (ox1 + ox2) / 2) / 1.6, (y - HZ) * 1.4) / 46
-            if d < 1:
-                put(x, y, 0.75, 0.55 * (1 - d) ** 1.5)
+    for x, y, v, a in _rig2_scene(W, H, seed):
+        put(x, y, v, a)
     for name, bx, by, hp in PHOTO_KEEPERS:                       # the keepers, each with his shadow on the floor
         for x, y, v, a in _person_pixels(name, hp, PHOTO_EYE[0] - bx, by - PHOTO_EYE[1], by - HZ):
             put(bx + x, by + y, v, a)
@@ -2265,12 +2389,13 @@ def photo_parts(wall, spec, then):
         a = 2 * math.pi * k / 40
         x, y = nxk + 5 * math.cos(a), nyk + 3 + 6 * math.sin(a)
         over.px[(sy + int(y)) * W2 + sx + int(x)] = list(shade(dark, 1.8)) + [255]
-    sx1, sx2, ox1, ox2, top, otop, HZ = PHOTO_RIG                # the animal's hind half in the frame's glare
-    veil = mix(dark, light, 0.9)
-    for y in range(otop + 1, HZ):
-        for x in range(ox1, ox2):
-            t = (y - otop) / (HZ - otop)
-            bl(over, sx + x, sy + y, veil, 0.5 - 0.3 * t)
+    hx, hy, hr = PHOTO_HATCH                                     # the hatch's glare, over the animal's back
+    veil = mix(dark, light, 0.95)
+    for y in range(hy - hr, hy + hr):
+        for x in range(hx - hr, hx + hr):
+            d = math.hypot(x - hx, y - hy) / hr
+            if d < 1 and 0 <= x < sw and 0 <= y < shh:
+                bl(over, sx + x, sy + y, veil, 0.42 * (1 - d) ** 1.3)
     if then:                                                     # the glass: a glint across the corner
         for i in range(70):
             for k in range(6):

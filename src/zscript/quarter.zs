@@ -17,7 +17,7 @@
 // The engine's own time freeze (Level.setFrozen, PowerTimeFreezer, +NOTIMEFREEZE) is not used: it is the whole
 // level's (quartertest.zs MODE 3 measures it; PLAN.md says what it does).
 //
-// The rig's words (the quarter lab's): the clocked door hung in the rig's frame (then.zs, RigFrame) says that it opens
+// The check frame's words (the quarter lab's rig until 2026-12-23): the clocked door hung in it (then.zs, RigFrame) says that it opens
 // 36 hours back (RIG_HUNG), in place of the clocked door's usual line.
 
 class AjarStillness : EventHandler
@@ -25,7 +25,7 @@ class AjarStillness : EventHandler
 	const HELD_STAT = Thinker.STAT_INFO;   // a list the engine does not tick (doombase.zs: "Thinkers that don't actually think")
 	const SHOT_REACH = 96;                 // shotsHeld: a shot of the player's is held this far from where it was fired
 	const RIG_HUNG = "The clocked door opens onto this very frame,\nthirty-six hours before (or after).";
-	const RIG_DOWN = "You take down the clocked door.\nOn both days, the rig is empty.";
+	const RIG_DOWN = "You take down the clocked door.\nOn both days, the frame is empty.";
 	const MACHINE_DOWN = "You take down the clocked door.\nThe 15th runs on.";
 
 	AjarHandler h;
@@ -52,6 +52,18 @@ class AjarStillness : EventHandler
 	// the rig's words
 	Array<AjarFrame> rigs;
 	Array<AjarDoor> rigWas;
+	// the hum of the check frame at work: low, from the frame itself, while a door hangs in it (the 15th's side alone; the
+	// machine hall's own sound, higher and quieter). Asked for on every tic (CHANF_LOOPING: not started again while it
+	// plays), so a load brings it back
+	const HUM_VOLUME = 0.35;
+	const HUM_PITCH = 1.6;
+	int hums;                              // begun so many times (the tests)
+	void FrameHum(AjarFrame f, bool on, bool was)
+	{
+		if (on) f.A_StartSound("ajar/hum", CHAN_BODY, CHANF_LOOPING, HUM_VOLUME, ATTN_NORM, HUM_PITCH);
+		else if (was) f.A_StopSound(CHAN_BODY);
+		if (on && !was) hums++;
+	}
 
 	static AjarStillness Get() { return AjarStillness(EventHandler.Find("AjarStillness")); }
 
@@ -229,6 +241,7 @@ class AjarStillness : EventHandler
 			AjarDoor d = f ? f.door : null;
 			if (d != rigWas[i] && d && d.IsClocked() && !d.IsShadow()) h.Say(RIG_HUNG);
 			if (!d && rigWas[i] && rigWas[i].IsClocked() && h.carried == rigWas[i]) h.Say(RIG_DOWN);
+			if (f) FrameHum(f, d != null, rigWas[i] != null);
 			rigWas[i] = d;
 		}
 	}

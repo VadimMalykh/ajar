@@ -93,6 +93,7 @@ class Map27 : EventHandler
 		}
 		if (chasmTrack == "") chasmTrack = "D_THEDA3";
 		if (!e.IsSaveGame) { Twins(); Still(); }
+		HoldSecrets();
 	}
 
 	Sector Tagged(int tag) { let it = level.CreateSectorTagIterator(tag); int i = it.Next(); if (i < 0) return null; return level.sectors[i]; }
@@ -341,8 +342,9 @@ class Map27 : EventHandler
 // The rest of the house AFTER (marked 2; 4 id's blue door 148; 5 the hinge doorways' door sectors, hinge.zs's) is STILL
 // from the load: the eve's rooms ten years left. Still() takes each line's and sector's look from its twin on the eve
 // (walls with their offsets and scales, flats, light, a little darker and paler), opens id's doors as the eve's arches
-// stand, takes id's specials and damage off, boards up the blue door, and puts away everything of id's that stands
-// there (PutAway: no state, out of the blockmap, dormant: monsters, items, cards, lamps, corpses). What was id's is kept
+// stand, takes id's specials and damage off (HoldSecrets: and holds id's secrets back), boards up the blue door, and puts
+// away everything of id's that stands there (PutAway: no state, out of the blockmap, dormant: monsters, items, cards,
+// lamps, corpses). What was id's is kept
 // in the arrays below. DoomTick: the first time a leaf of the gate hangs on the eve in any frame but S, Doom is out for
 // good (doomOut; DoomBreaksOut): id's house as it was, door 166 burst AFTER, and on the eve a little later by a hell
 // knight from inside (BreakBegins, BreakTick), The Chasm's dwellers behind the leaves AFTER (hinge.zs AfterCompany), a
@@ -368,6 +370,7 @@ extend class Map27
 	Array<double> stFlatV;              // (floor: x, y offset, x, y scale, angle; ceiling the same)
 	Array<double> stCeil;
 	Array<int> stLight, stWant, stDmg;
+	Array<int> stSecret;                // (id's secret flags, held back while the house is still: HoldSecrets)
 	Array<Actor> away;
 	Array<bool> awayNB, awaySpecial, awayDormant, awayInvisible;
 	Array<Sector> doorS;                // door 166: AFTER, on the eve
@@ -503,6 +506,27 @@ extend class Map27
 		stCeil.Push(z);
 		if (MarkOf(s) == REST && abs(z - w) > 0.01) CeilTo(s, w);
 	}
+	// Doom's secrets come with Doom (2026-12-23, Vadim: "It counts as a secret where there's no doom yet. I guess it
+	// shouldn't?"): while the house is still no sector in the Institute's look is a secret, so walking into it says and
+	// counts nothing; DoomBreaksOut gives the flags back. WASSECRET is held with it, else the automap draws the sector as
+	// a secret found. level.total_secrets stays: the tally counts Doom's secrets, and the way out always lets Doom out.
+	// Once only (stSecret is in a saved game; a game saved before this has none, and gets it at its load).
+	const SECRETS = Sector.SECF_SECRET | Sector.SECF_WASSECRET;
+	void HoldSecrets()
+	{
+		if (!StillHouse() || stSecret.Size()) return;
+		for (int i = 0; i < stS.Size(); i++)
+		{
+			stSecret.Push(stS[i].Flags & SECRETS);
+			stS[i].Flags &= ~SECRETS;
+		}
+	}
+	// (the tests) id's secret, held back now
+	bool HeldSecret(Sector s)
+	{
+		int i = stS.Find(s);
+		return StillHouse() && i < stSecret.Size() && (stSecret[i] & Sector.SECF_SECRET);
+	}
 	static void CeilTo(Sector s, double z)
 	{
 		double c = s.ceilingplane.ZAtPoint(s.centerspot);
@@ -633,6 +657,7 @@ extend class Map27
 			}
 			s.SetLightLevel(stLight[i]);
 			s.damageamount = stDmg[i];
+			if (i < stSecret.Size()) s.Flags |= stSecret[i];
 			s.SetColor(Color(255, 255, 255), 0);
 			if (MarkOf(s) == REST) CeilTo(s, stCeil[i]);
 		}
