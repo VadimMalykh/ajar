@@ -18,11 +18,11 @@ class Map28Scene : EventHandler
 	const OY = 3584;
 	const SY = 8192;            // SIDE's y, from NOW's
 	// the cast's tids (map_return.CAST_PLACES, in that order)
-	const IMP1 = 2801;          // (300,400) east, (720,400) west, (250,90) north-east, (760,610) south-west
+	const IMP1 = 2801;          // (348,400) east, (720,400) west, (250,90) north-east, (760,610) south-west
 	const IMP2 = 2802;
 	const IMP3 = 2803;
 	const IMP4 = 2804;
-	const DEMON1 = 2805;        // (300,300) east, (690,250) west, (512,70) north
+	const DEMON1 = 2805;        // (300,280) east, (690,250) west, (512,70) north
 	const DEMON2 = 2806;
 	const DEMON3 = 2807;
 	const SOUL1 = 2808;         // (512,250) charging the mouth; (640,560) in the air

@@ -52,13 +52,13 @@ class ClockDoorLookViews : EventHandler
 		if (tic < 20 || (tic - 20) % 70 || !h || !clocked) return;
 		int i = (tic - 20) / 70;
 		string what;
-		if (i == 0) { what = "a: THEN, the machine's frame 121, the door hung"; Pose(mo, 545, OFF + 182, 100); }
-		else if (i == 1) { what = "b: THEN, the machine from further back, past the desk"; Pose(mo, 720, OFF + 50, 127); }
-		else if (i == 2) { what = "c: NOW, the machine's frame 101, the door hung"; Pose(mo, 545, 182, 100); }
+		if (i == 0) { what = "a: THEN, the test frame 122, the door hung"; Pose(mo, 289, OFF + 214, 100); }
+		else if (i == 1) { what = "b: THEN, the test frame from further back"; Pose(mo, 400, OFF + 90, 119); }
+		else if (i == 2) { what = "c: NOW, the test frame 102, the door hung"; Pose(mo, 289, 214, 100); }
 		else if (i == 3) { what = "e: NOW, the corridor's frame 103, empty"; Pose(mo, 1392, 480, 0); }
 		else if (i == 4)
 		{
-			UseAt(mo, 512, 280, 90);                 // taken from 101
+			UseAt(mo, 256, 312, 90);                 // taken from 102
 			UseAt(mo, 1460, 480, 0);                 // hung in 103, and so in 123 THEN
 			what = String.Format("d: THEN, the pocket's frame 123, the door hung (%d)", h.FindFrame(123).door != null);
 			Pose(mo, 1352, OFF + 352, 42);

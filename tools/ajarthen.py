@@ -579,6 +579,8 @@ CLOCK_MACHINE = 8                       # AjarFrame args[4]: a machine's frame T
                                         # AFTER (then.zs, MachineFrame; Times.machine_frame)
 NO_TENYEAR = 9                          # AjarFrame args[4]: any door but the ten-year door (then.zs, ClockedRefuses; MAP24's frame A)
 CLOCK_RIG, RIG_BARE = 10, 11            # AjarFrame args[4]: the rig's frame SIDE, its bare twin THEN (then.zs; Times.rig_frame)
+CLOCK_SHUT = 13                         # AjarFrame args[4]: the machine's frame NOW in MAP21: the clocked door's, and it takes
+                                        # no door, the machine being shut at the other time (then.zs, ClockedRefuses)
 LOCKED_T = 20186                        # AjarThenLocked (then.zs)
 AMBUSH_BOLTS, AMBUSH_CAUSE = 62, 63     # AjarAmbush causes (ajar.zs): a sector tag first open; a cause first set to a setting
 

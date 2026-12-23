@@ -460,45 +460,14 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   **Built 2026-12-10**: "MAP21: the lobby and the gallery THEN as designed (built 2026-12-10)", at the end (the
   board of honour has its own wall THEN, the south wall east of the street doors). **Seen by Vadim in play,
   2026-12-10:** all four (the cage, the key board with key 1, the evening doors, the board of honour); no note.
-- **A way out that does not start the machine** (Vadim, 2026-12-20; **planned only, nothing built, A or B not
-  chosen**): "In map21 to open exit door we actually launch machine, which looks exactly like actual experiment
-  next day (map25). I think we need to come out with different exit idea for this level, it looks strange that
-  we launch machine here just to open exit door." And, of the plan below: "It's just to add to plan, not
-  implement right now."
-  - *Today*: THEN, keys 1 and 2 turn at the machine's desk (`AjarLongRunDesk`, `src/zscript/map21.zs`); with the
-    clocked door hung in 101 the machine starts (the hall's light 176 to 240, `weapons/bfgf`, "The machine starts
-    on the door it was found with.") and holds the north shutter up (`post21.north_shutter`); behind it the
-    night room, GREEN hung in HOME is the way out (`puzzle21.built_exit`: the walk hallT to nightT needs "12"
-    and the clocked door hung in 101). MAP25 has the same hall, the same two keys at the desk, the same light
-    and sound (`AjarLedger`, `src/zscript/ledger25.zs`). The run card of `story-experiment` (Experiment 1
-    booked for door No. 1, tomorrow) speaks against a start on the 14th too.
-  - **A (Claude's recommendation): the keys lock up, they start nothing.** The hall's notice already says
-    "EXPERIMENT 1 TOMORROW ... LOCK UP", and key 1 is the porter's key from his board. The brass shutter becomes
-    the duty room's night door, with a two-lock key box beside it (a body, not a picture) and a plate ("DUTY
-    ROOM / NIGHT KEYS 1 AND 2"): both keys turned there, the shutter goes up and stays up, with a shutter's
-    sound and nothing else. The machine stays dark all level, the door only hangs in it; the desk THEN is
-    sealed, USE: "Locked off for the night. Experiment 1 is tomorrow." MAP25 is then the only time the machine
-    runs, and "The machine starts twice" leaves `STORY.md`. The puzzle keeps its shape: GREEN comes into the
-    hall THEN only through 101, so the vestibule, BLUE and the hall's fight stay needed. "Take the door out and
-    the shutter comes down" goes.
-    To build: the solver first (the shutter by the keys alone, set from the hall's side and never undone, the
-    build and the model agreeing on that; a way out, no stuck state, nothing lost, every cause and the
-    vestibule still needed); then one worker (key box and plate in `post21.py`, the sealed desk, `map21.zs`
-    without the start, the autotest `outByTheWayOut`, which reads `desk.running`); the same key box in MAP25's
-    hall, which shares `post21`, its locks under a shut lid there, since MAP25's player holds keys 1 and 2 for
-    the desk; a full build with MAP21's proof, smoke tests of MAP21 and MAP25; `STORY.md` in the same task.
-  - **B: the way out as a fourth long cause.** THEN the two keys lock the fire shutter down for the night; NOW
-    the room behind it was kept from Doom for forty years ("The shutter has been down for forty years."), and
-    the way out is built there, NOW. It is the level's own rule and shows "what a door shut THEN keeps out NOW"
-    (`STORY.md`, point 10) for the first time. Much dearer: the night room moves to NOW, the solver gets a
-    fourth cause, the hall's big fight no longer comes out of that wall, and how the shutter opens NOW is not
-    found yet. A design round with the solver before anything else.
-  - *Dropped*: out by the staff's way (turnstile, pass office, the pocket's night grille): GREEN would reach it
-    through the pocket, the hall NOW would not be needed, and BLUE and the beam fall out of the puzzle. A dry
-    run or lamp test: still the machine starting.
-  - *Waits for his word*: A or B; the wording of the plate and the two lines; whether he must leave with the
-    clocked door in hand (the shutter no longer needs it hung; it would answer the second gap of MAP22's item
-    below, "who took it out of the machine": he did. Left out unless he says so).
+- ~~**A way out that does not start the machine**~~ (Vadim, 2026-12-20: "In map21 to open exit door we actually launch
+  machine, which looks exactly like actual experiment next day (map25). I think we need to come out with different
+  exit idea for this level"). **Built 2026-12-23** (task `map21-test-frame`), **the rough version played by him the same
+  day ("looks good")**: Claude's A. The keys lock up and start nothing: a two-lock key box beside the brass shutter (DUTY
+  ROOM / NIGHT KEYS 1 AND 2) raises it for good, the desk THEN is locked off for the night, the machine is dark and shut
+  all level, and the door hangs in the clock department's test frame beside it. "MAP21: the forty-year door in a test
+  frame, a rough version" and "The test frame in MAP25 and MAP28 (the second stage)", at the end. Not taken: B (the way
+  out as a fourth long cause, NOW), and that he must leave with the clocked door in hand.
 
 ### MAP22 "Day Return"
 
@@ -536,25 +505,21 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
   comes to be a way between the times. **Built 2026-12-23** (task `map22-start-now`; "MAP22: the door found hanging in the
   fitters' trial bay, the start as it was", at the end). **His to look at when he plays**: the bay THEN and NOW, the bay
   door coming down at the turn, the found-hanging line.
-- **The forty-year door's two gaps, told** (Vadim, 2026-12-20; to discuss and maybe close later, nothing
-  built): "we don't tell how it went from the bus 14th to the institute 15th (map25)? Just for plan now, maybe
-  we could discuss and implement that part of story later." And, the same day: "add to plan both gaps to
-  discuss (and maybe close) later: 14th - from bus to machine; 14-15th from machine to other frame in
-  institute so then I put it to machine again 15th." The two gaps in the door's round (`STORY.md`, point 8):
-  1. **The 14th: from the bus to the machine.** MAP22 leaves it on the bus; in MAP21, the 14th's evening, it
-     hangs in the machine ("The machine starts on the door it was found with.").
-  2. **The 14th's evening to the 15th: out of the machine again.** MAP21 ends with it hung in the machine
-     (the machine runs only while it hangs there); MAP25 starts with it leaning NOW in the start hall
-     (`tools/map_opendoor.py`, in no frame), and he hangs it in the machine THEN himself. Nothing says who
-     took it down or where it was. Claude's note: it turns up on NOW's side, where there is nobody but him,
-     which leans to his own hand; not decided.
+- **The forty-year door's gap, told** (Vadim, 2026-12-20; to discuss and maybe close later): "add to plan both gaps to
+  discuss (and maybe close) later: 14th - from bus to machine; 14-15th from machine to other frame in institute so
+  then I put it to machine again 15th." The two gaps in the door's round (`STORY.md`, point 8):
+  1. ~~**The 14th: from the bus to the machine.**~~ **Closed 2026-12-23** (task `map21-test-frame`): the field trials' crew
+     takes it off the bus ("not ours"), the clock department hangs it in a test frame in the machine hall (MAP21), and
+     nobody puts it in the machine before he does, on the 15th (MAP25).
+  2. **From the test frame on the 14th's evening to leaning NOW in MAP25's start hall** (until 2026-12-23: "out of the
+     machine again"). MAP25 starts with it leaning NOW in the start hall (`tools/map_opendoor.py`, in no frame).
+     Nothing says who took it down or where it was. Claude's note: it turns up on NOW's side, where there is
+     nobody but him, which leans to his own hand; not decided.
 
-  One telling may close both (if the door only ever moves by his hand). Which level tells it is open too: MAP22 (where the door leaves the bus), MAP21 (where it hangs in the
-  machine on the 14th's evening), MAP25 (the field trials room) or MAP29 (where he watches himself carry it to
-  the bus). The two ways named so far, and the two questions of the same day that go with it (who of THEN could
-  have used the door; NOW day for day with THEN), are in `STORY.md`, "Open, or unsaid on purpose", "To be
-  settled". The session that takes it up settles the story with Vadim first and writes it into `STORY.md`.
-  **B**.
+  Which level tells the second is open: MAP21 (where it hangs on the 14th's evening) or MAP25. The two questions of the
+  same day that go with it (who of THEN could have used the door; NOW day for day with THEN) are in `STORY.md`,
+  "Open, or unsaid on purpose", "To be settled". The session that takes it up settles the story with Vadim first and
+  writes it into `STORY.md`. **B**.
 - ~~**The square NOW as the reference's place forty years on**~~ **Built 2026-12-13** (task `square-now`; PLAN.md,
   "The square with the bus is one place: the reference"): NOW the houses round the square over the open ground
   under the night sky at 512 (the museum's storeys dead and boarded), the depot's range NOW, the old bus a block,
@@ -791,6 +756,15 @@ of its own**; the one thing open that is named here is MAP27's (the keepers' thi
   - **That part in an earlier map** (Vadim, 2026-12-11: "Also if we do this way, we can later do like for map27 -
     show that parts in some earlier maps too"): hangs on the item above; nothing to show while no part of Entryway is
     a room of the Institute. Listed also under "Across the maps: seen early, explained later".
+
+- **MODE 17 to be made steady** (found 2026-12-23 in the last round of `map21-test-frame`; small, a test's mend, no change
+  of play; not started): `hoAsleepAgain` fails now and then ("1 awake"), on main's code too. The mode puts the spine's
+  138 monsters AFTER back to sleep and 150 tics later wants none awake; but the shot before it has also woken some 40
+  of the wings' monsters, which the mode does not hold in its list and leaves awake, and lost souls born after the list was made
+  (a pain elemental's, by the look of it). They walk on into H after the player and hit a sleeper on the way (seen: a cacodemon's ball, a lost soul's charge), which
+  wakes with that attacker for its target. To do: `SpineAsleep` (`src/zscript/half25.zs`) stills every monster AFTER, not
+  the spine's alone, and takes the late lost souls and the shots in the air away; then the mode ten times with none failed. Tried in a scratch
+  package of main's code with the sleep and the check repeated in one run: none failed in 35, where 6 in 26 had. **C**.
 
 ### MAP26 "Any Door Will Do"
 
@@ -73139,3 +73113,141 @@ as it was at the first tic), `InstituteHung`. `tools/puzzle24.py`: comments only
 - New in the tests: `instituteStudiesDoorsFromTheFirstTic` (MODE 1, 2), `instituteTheSameToTheEnd` (1), `instituteTheSame...`
   with GREEN, BLUE and nothing in 141 (2), `siteBoardBeforeOnly`, `siteBoardStopsHim`, `wayEastOfTheSiteBoard`,
   `wayWestOfTheSiteBoard` (11), and 13 views more in MODE 11, two in MODE 3.
+
+## MAP21: the forty-year door in a test frame, a rough version (2026-12-23)
+
+Vadim, 2026-12-23: the ivory door hanging in Machine 7 on the evening of the 14th "makes no sense, because the machine
+is being prepared for the next day's experiment"; the Institute collects it from the bus on the 14th "and hangs it in a
+separate test frame, like the trial frame at the depot"; the player comes through it from NOW into THEN out of that
+frame, and it is he who puts it into the machine and runs it, in MAP25 and not before. Task map21-test-frame, stage 1: a
+rough version to play (a worker on Opus for Claude on Fable). It takes in option A of "A way out that does not start
+the machine" (Owed, MAP21).
+
+**What is built.**
+- *The test frame* 102 NOW / 122 THEN, the clocked door's alone at both times, the door hung in it at the start
+  (`tools/map_longrun.py`, TF, `stand()`). It stands free on the hall's west floor, west of the machine: the mouth
+  x 224..288 at y 352, facing south as the machine's; the body x 208..304, y 352..408, feet from 328 to 432. Two posts
+  and a lintel on feet, boarded in behind; 80 of floor to the machine, 208 to the west wall. The mouth lies 32 north of the
+  machine's (320): seen from the start (512, 64) the machine's corner then just clears it. A door is entered from one side
+  only (a portal line has one front), so the stand has one mouth and a back, as every frame in the game.
+  Over the mouth the body goes up to the ceiling: the mouth's sector ends at the frame's head (96), and what is over
+  it is a wall face up to the hall's ceiling (256). It is drawn as two props and a brace jacked to the ceiling. The posts
+  (144), the side boards (104) and the feet (6) are lower, with the hall seen over them.
+  THEN new pine, the plate TEST FRAME and the fitters' paper tag FOUND HUNG / ON A TOWN BUS. / NOT OURS. on the lintel,
+  TEST FRAME stencilled on its back; NOW the same grey with dust, the plate faded, of the tag the nail and a corner
+  (`tools/gfx_testframe21.py`).
+- *The machine* takes no door and never runs. THEN its own shutter is down over its mouth (MAP25's SHUTTER, laid as
+  MAP28's on the 13th), its body behind it, no frame 121. NOW frame 101 stands empty with no twin (`ajarthen.CLOCK_SHUT`,
+  args[4] 13; `then.zs` ClockedRefuses): the clocked door gets "At the other time the machine is shut. / The clocked door
+  cannot open onto it.", any other door "This frame takes only the clocked door."
+- *The desk* THEN: "Locked off for the night. / Experiment 1 is tomorrow."; NOW smashed, as it was.
+- *The night keys' box* THEN (`post21.key_box`, laid by MAP21 alone; `map21.zs` AjarNightKeys, thing 20585, tid and line
+  2142): a steel cabinet 64 wide, 12 deep, 64 high at x 408..472 against the north wall, west of the brass shutter, DUTY
+  ROOM / NIGHT KEYS 1 AND 2 over its two locks. Lines: "Two keys turn here: 1 and 2.", "Key 1 is missing.", "Key 2 is
+  missing."; with both "You turn both keys. / The duty room's shutter goes up."; after "Both keys are turned. / The shutter
+  stays up." The shutter goes up for good with its sound; no light changes, no other sound.
+- Gone: the machine's start, run and stop with their lines, the hall's light (tag 2102).
+
+**The model** (`tools/puzzle21.py`, `test_frame()`; until now `MACHINE_BUILT`): 102/122 for 101/121, the turning of the
+keys a key of its own ("t") taken at the box in the hall THEN with keys 1 and 2, for good. Solvable in 16 door
+actions, 4,299,141 states, 0 stuck, nothing can be lost for good; CPython, 1468 s and 2766 MB at most when run by itself:
+about 300 MB under the build's cap of 3 GB, so a further action in this model may not fit.
+`describe()` unpacks a state's ten fields again.
+
+**Checked** (a quick build; the full build after it, with the proof on, has every one of its 8,473 entries the same): MODE
+1, the whole level by the solver's way out to MAP22, 107 checks, run four times: three times 0 failed, once
+`key1Ambush` and `key1CyberdemonCameInAtTheStreetDoors` (the pair that failed once on 12-11 too). The test waits 250
+tics after key 1 and the cyberdemon came at 227, 237 and 247 in the runs that passed, just after 250 in the one that did
+not; at 239 on main's package. A test wait too short, not the level: raise it in the second stage. The rest, once each:
+MODE 2 17, 4 23, 9 49, 40 10 and 44 10, 0 failed; the view modes 3, 5, 7, 8, 41, 42 and 43 run to their end. New: MODE 45,
+the test frame's and the box's views (`tools/smoke_MAP21_45.cfg`), looked at in the main renderer and with
+`+vid_preferbackend 2`. `portalcheck.py`: 102 and 122 clean. `mapcheck.py map_longrun`: four SLOTs, all on top of the
+stand's side boards (104 up, out of reach). `pkgdiff.py` against main's package: of the maps only MAP21 differs, MAP25 and
+MAP28 are byte for byte the same.
+
+**Played by Vadim, 2026-12-23: "looks good".** The stand's shape and spot, the plate, the tag and all the lines stay as
+built, and MAP25's start stays as built. What was left for the second stage is the next section.
+
+## The test frame in MAP25 and MAP28 (the second stage, 2026-12-23)
+
+Task map21-test-frame, stage 2 (a worker on Opus for Claude on Fable). The plan Vadim read:
+`/home/vadim/.claude/plans/79d9722f-230e-4cf7-81c5-5ba3cd3a7e66-drafts/plan-for-review.md`. MAP21's look and play are the
+first stage's; only its test's wait at key 1 changed.
+
+**What stands where at which time.** One stand, `tools/stand21.py` (moved out of `map_longrun.py`), laid by the three maps
+at the same place of the same hall: the mouth x 224..288 at y 352, everything within x 208..304, y 328..432.
+
+| time | map | the stand |
+|---|---|---|
+| the 13th, 23:45 | MAP28 THEN | none: it is set up on the 14th |
+| the 14th, evening | MAP21 THEN | the door hung in it (122) |
+| the 15th | MAP25 THEN, MAP28 SIDE (held) | as on the 14th, plate and tag still on it, **empty** (172) |
+| forty years on | MAP21 NOW | the same in grey and dust, the door in it (102); MAP25's NOW hall is sealed: nothing |
+| eighty years on | MAP25 AFTER, MAP28 AFTER | **a wreck**, the same in both |
+
+- *Empty on the 15th.* An AjarFrame of kind 6 (CLOCK_ONLY), line id and tid 172 in both maps, with no twin: no new code, no
+  new words. It takes no door. What is heard there (checked by USE in both maps):
+  - empty hands, both maps: "An empty frame. It wants a door."
+  - a colour door (RED in MAP25, BLUE in MAP28), both maps: "This frame takes only the clocked door."
+  - the clocked door, MAP25: "This frame has no other time. / The clocked door will not hang in it."
+  - the clocked door, MAP28: "The clocked door's clock does not reach this time. / It will not hang in this frame."
+
+  It is not in `puzzle25.py`'s FRAMES nor in `puzzle28.py`.
+- *The wreck* (`stand21.wreck`): the west front post still stands, broken off about 100 up; the east one snapped at its foot
+  and lies back across the frame's floor; the lintel lies along the front feet, the plate on its face hanging from one
+  screw, chipped and faded; the boards a rotted heap, two stubs of the west side still nailed to the post. Every timber is
+  a body of its own with its grain along it (`rotationfloor`); all but the post and the two stubs is under a step (24), so
+  he walks over it. No frame, no USE, no line. Its polygons are cut exactly (Fractions) out of the footprint, not by a grid
+  over the hall. Pictures: AJ21T.R in `tools/gfx_testframe21.py`.
+- *The night keys' box* in MAP25 THEN (`post21.key_box(lid=True)`): the same cabinet and plate under a shut steel lid,
+  hinged, the hasp padlocked (AJ21KB2); no USE, nothing said, as the brass shutter beside it. None in MAP28 (its hall has
+  no brass shutter) nor in MAP25 NOW and AFTER.
+
+**What moved in MAP28.** The held 15th's first imp (2801) from (300, 400) to (348, 400) and first demon (2805) from (300, 300)
+to (300, 280): 24 and 18 clear of the stand as they are held (staging the minute lets each take a step). AFTER's medikit from
+(240, 384) to (176, 384), before the wreck, seen from the west doorway as before. The test's walks to f1 and f3 on the 15th
+go round the stand's west side; one camera moved. MAP25: nothing was in the way.
+
+**Tests.** New: MAP25 MODE 23 (what the frame says, the box silent, the wreck walked over, the views) and MAP28 MODE 30 (the same,
+and none on the 13th). `leaf.zs`'s case of a leaf between the machine's wings (MAP21's MODE 9 until the first stage) is in
+MAP25's MODE 23: both leaves, frames 170 and 210, from x 466 to 480, the wing's face at 464. MAP21's `key1Ambush` waits 350 tics.
+`tools/clockdoor_shots.sh`: its three machine views are the test frame's (the first stage moved the cameras, now the
+page's captions too). `tools/board21_shots.sh`: none of its 18 places stands in the
+frame; the first shows the stand beside the machine, the fourth has the open leaf at the picture's edge; nothing to change.
+
+**Checks**, on a quick build (`AJAR_QUICK=1`) of commit 87cfe660, checks/failed, no script error in any log:
+- MAP21: MODE 1 four times 107/0, 2 17/0, 4 23/0, 9 49/0, 40 and 44 10/0; the views 3, 5, 7, 8, 41, 42, 43, 45 ran through.
+- MAP25: MODE 1 twice 131/0, 2 and 3 23/0, 4 17/0, 6 22/0, 7 5/0, 8 28/0, 9 91/0, 10 91/0 (three runs), 13 13/0, 14 9/0,
+  15 45/0, 16 12/0 (twice; the chase demon AFTER gets past the wreck), 18 19/0, 19 13/0, 20 41/0, 21 51/0, 23 10/0, 40 16/0;
+  the views 0, 5 to 5f, 11, 12, 22, 30, 30b ran through. **MODE 17 4/0 in 23 runs and 4/1 in one** (`hoAsleepAgain`, one
+  monster of the spine awake after the test had put it to sleep); main's package 4/0 in 21 runs. The test's
+  own, not the stand's or the wreck's: with the sleep and the check repeated in one run it failed 6 times in 26 on
+  main's package of 12-23, which has neither (this task's package: 1 in 60, the same
+  sleeper hit by the same cacodemon). What wakes them, and the mend: "Owed", MAP25.
+- MAP28: MODE 3 140/0 (and 140/0 before), 4 24/0 and 5 14/0 (twice each), 7 100/0, 9 66/0, 10 127/0, 13 30/0, 14 16/0, 16 38/0,
+  30 8/0; the views 6, 8, 11, 12, 17, 28, 29 ran through.
+- `portalcheck.py`: 172 clean in both maps; no portal shows more than on main. `mapcheck.py`: two new SLOTs in each of MAP25
+  and MAP28 (map_return's import wants `map_hinges7` imported before it, on main too), and MAP21's four, all of the
+  same kind: the top of the stand's sides, floor 104 over the hall's, out of reach. The wreck gives none.
+- The views of MODE 23 and 30 were shot with `+vid_preferbackend 1` and `2` and looked at. In the container both are GLES (1 is Vulkan, which
+  fails there, and GZDoom falls back): nothing was seen in desktop OpenGL or Vulkan.
+- `pkgdiff.py` against main's package (6c020688): MAP21, MAP25, MAP28, the AJ21 pictures, textures.txt, mapinfo.txt and
+  this task's scripts; the rest is main's own code of 12-23, not merged here yet (MAP29, MAP27's test, `cvarinfo.txt`, ajar,
+  fitter, hinge, timelabel).
+- A quick build skips the solver, so MAP21's full proof is owed to the pack. `puzzle25.py` and `puzzle28.py` are
+  unchanged from main and were run by themselves, exit 0: the FAIL lines of `puzzle28.py` are its record of older designs and the
+  what-if "far_take", none in the design as built.
+
+**The last round**, on the packed build of bf1b23c8 (main d41c3e4c in it), checks/failed, no script error: MAP21 MODE 1 twice 107/0,
+2 17/0, 4 23/0, 9 49/0, 44 10/0, 45 ran through; MAP25 MODE 1 131/0, 16 12/0, 17 three times 4/0, 23 10/0; MAP28 MODE 4 24/0,
+5 14/0, 30 8/0; and MAP24 MODE 2 153/0, MAP27 MODE 3 55/0, MAP29 MODE 2 24/0, MAP33 MODE 1 without a failed line, to its end.
+`pkgdiff.py` against main's package: MAP21, MAP25, MAP28, the AJ21 pictures, textures.txt, mapinfo.txt and this task's eight
+scripts, nothing else.
+
+**Still open.**
+- The novella: `/home/vadim/ajar-novella/canon.md` (lines 95-96, 174-180) has him swap door No. 1 out of the machine on the
+  night of the 14th and the Institute start it; the game says no door is in the machine before he hangs it on the 15th.
+  Vadim's to say: keep the novella's telling or bring it into line. Nothing there is touched;
+  `/home/vadim/ajar-novella/game/places.md` follows the game after the merge.
+- How the door comes from the test frame on the 14th's evening to leaning NOW in MAP25's start hall ("Owed", MAP22).
+- MAP21's proof took 2,766 MB of the build's 3 GB: a further door action in it may not fit.

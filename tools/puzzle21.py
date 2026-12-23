@@ -273,7 +273,7 @@ def nm(p, c):
 
 
 def describe(p, s):
-    here, carried, locs, keys, _, _, _, _, cs = s
+    here, carried, locs, keys, _, _, _, _, cs, _ = s
     parts = [f"in {here}"]
     parts.append(f"holding {nm(p, carried)}" if carried is not None else "empty hands")
     tw = solve._twins(p)
@@ -420,9 +420,36 @@ BUILT_ANY["complete"] = True
 # 104, so 124 refuses the door in hand. Mended: 16 door actions, 2,377,061 states, 0 stuck, nothing lost.
 # The brass frame takes any door since 2026-12-10 (tools/frame_survey.py; PLAN.md, "The way out's brass frame takes
 # any door"): 16 door actions, 3,230,497 states, 0 stuck, nothing lost, the same parts needed as with GREEN's alone.
-BUILT = built_exit(second="clock")
-BUILT["old"] = True
-BUILT["complete"] = True
+MACHINE_BUILT = built_exit(second="clock")       # (as built until 2026-12-23)
+MACHINE_BUILT["old"] = True
+MACHINE_BUILT["complete"] = True
+
+
+def test_frame(p=MACHINE_BUILT):
+    """The clocked door in a frame of its own (Vadim, 2026-12-23; PLAN.md, "MAP21: the forty-year door in a test
+    frame, a rough version"). It hangs at the start in 102/122, the test frame on the hall's floor, the clocked
+    door's alone at both times as the machine's frame was. The machine's frame (101/121) takes no door in this
+    level: no frame here. The brass shutter onto the night room THEN goes up for good once keys 1 and 2 are turned
+    at the key box beside it, in the hall THEN; the doors have nothing to do with it. The turning is a key of its
+    own ("t"), taken on arriving at the box (`boxT`) with both keys."""
+    q = without_frame(101, p=p)
+    f, t = TEST_FRAME, TEST_FRAME + THEN_ID
+    q["frames"][f], q["frames"][t] = "hallN", "hallT"
+    q["twins"][f] = t
+    q["only"][f] = CLOCK
+    q["doors"][CLOCK]["frame"] = f
+    q["walk"] = [w for w in q["walk"] if set(w[:2]) != {"hallT", "nightT"}]
+    q["walk"] += [("hallT", "boxT", "12"), ("boxT", "hallT"), ("hallT", "nightT", "t"), ("nightT", "hallT", "t")]
+    q["keys"]["t"] = "boxT"
+    q["auto"] = "ut"
+    assert not {101, 121} & (set(q["frames"]) | set(q["only"]) | set(q["twins"])), q
+    return q
+
+
+# The door in the test frame, the shutter by the keys alone (2026-12-23): 16 door actions, 4,299,141 states, 0 stuck,
+# nothing lost; without a way in by the vestibule's bolted doors no solution.
+TEST_FRAME = 102
+BUILT = test_frame()
 
 
 def main(args):

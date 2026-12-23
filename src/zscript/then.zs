@@ -1639,6 +1639,8 @@ extend class AjarHandler
 	// leaf in it is taken down as any, both leaves at once.
 	const CLOCK_RIG = 10;
 	const RIG_BARE = 11;
+	const CLOCK_SHUT = 13;                 // MAP21's machine frame NOW (ajarthen.CLOCK_SHUT): THEN the machine is shut, no twin: no door hangs in it
+	const CLOCK_SHUT_WORDS = "At the other time the machine is shut.\nThe clocked door cannot open onto it.";
 	const RIG_BARE_WORDS = "The check frame is not wired yet.\nNothing will hang in it.";
 	bool RigFrame(AjarFrame f)
 	{
@@ -1707,13 +1709,18 @@ extend class AjarHandler
 	}
 
 	// UseFrame: what the clocked door does not do; and a frame that takes it only (args[4] 6: MAP21's
-	// machine frame, at both times, and its corridor's first frame, now) takes no other door. The same for
+	// test frame, at both times, and its corridor's first frame, now) takes no other door. The same for
 	// the ten-year door, between THEN and BEFORE; and neither hangs at a time its clock does not reach.
 	bool ClockedRefuses(AjarFrame f)
 	{
 		if (carried && RigBare(f))
 		{
 			Say(RIG_BARE_WORDS);
+			return true;
+		}
+		if (carried && f.args[4] == CLOCK_SHUT)
+		{
+			Say(carried.IsClocked() ? CLOCK_SHUT_WORDS : "This frame takes only the clocked door.");
 			return true;
 		}
 		if (carried && !carried.IsClocked() && (f.args[4] == 6 || MachineFrame(f) || RigFrame(f)))

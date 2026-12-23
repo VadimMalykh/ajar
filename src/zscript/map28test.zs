@@ -16,6 +16,8 @@
 //     follows through the rig, killed on the 13th; none from the corridor), BLUE at the held room door, the machine
 //     holds again, AFTER's monster through the leaf
 //   6 views (tools/smoke_MAP28_6.cfg shoots at 70 n)
+//   30 the empty test frame of the 15th (tools/stand21.py): what it says to empty hands, to BLUE and to the clocked
+//     door, none of them hung; none on the 13th; its views on the 15th and of its wreck AFTER
 //   29 views of the check frame's room, both days: the check frame, rig 2 (task map28-check-frame)
 // NOW's coordinates; the 13th (THEN) y + 4096, the 15th (SIDE) y + 8192, AFTER y - 4096. The hall x -128..896, y
 // 3584..4352 (its local frame: HL(x, y)); the post x 912..1168, y 4160..4480, its turnstile (a squeeze) x 1168..1184,
@@ -44,7 +46,7 @@ class Map28Test : EventHandler
 	Actor fatso, rev, baron, knight;
 	int viewN;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (k >= 3 && k <= 6 || k == 29) && level.mapname ~== "MAP28"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (k >= 3 && k <= 6 || k == 29 || k == 30) && level.mapname ~== "MAP28"; }
 	bool Seg(int n)
 	{
 		bool now = tic >= cur && tic < cur + n;
@@ -280,7 +282,7 @@ class Map28Test : EventHandler
 		cur = 2;
 		sn = 0;
 		if (handed) return;             // MODE 3 on at the depot: Map28DepotTest walks and counts into ours
-		if (!finished && mode != 6 && mode != 29 && mode != 4 && tic - stepAt > STEP_LIMIT)
+		if (!finished && mode != 6 && mode != 29 && mode != 30 && mode != 4 && tic - stepAt > STEP_LIMIT)
 		{
 			Check(String.Format("step%dInTime", step), false, "timed out: " .. Where(mo) .. "; " .. Doors());
 			Done();
@@ -291,6 +293,7 @@ class Map28Test : EventHandler
 		else if (mode == 5) Edges(mo);
 		else if (mode == 6) Views(mo);
 		else if (mode == 29) RoomViews(mo);
+		else if (mode == 30) TestFrame(mo);
 		Drive(mo);
 	}
 	void FindCast()
@@ -370,11 +373,13 @@ class Map28Test : EventHandler
 		if (St() && W(mo, HL(900, 736, SY))) Next();
 		if (St() && W(mo, HL(700, 600, SY))) Next();
 		if (St() && W(mo, HL(250, 560, SY))) Next();
+		if (St() && W(mo, HL(150, 480, SY))) Next();
 		if (St() && W(mo, HL(150, 300, SY))) Next();
 		if (St() && W(mo, HL(40, 192, SY), 6)) Next();
 		if (St()) { UseAt(mo, 180); Next(); }
 		if (St() && Waited(1)) { Check("blueHungInF1", blue.frame == F(134) && Dest(134) == 242 && !h.carried, Doors()); Next(); }
 		if (St() && W(mo, HL(150, 300, SY))) Next();
+		if (St() && W(mo, HL(150, 480, SY))) Next();
 		if (St() && W(mo, HL(250, 560, SY))) Next();
 		if (St() && W(mo, HL(700, 600, SY))) Next();
 		if (St() && W(mo, HL(900, 736, SY))) Next();
@@ -402,12 +407,17 @@ class Map28Test : EventHandler
 			if (h.carried != red15) { Info("RED taken by script"); red15.Used(mo); }
 			Next();
 		}
+		// (round the west side of the test frame's stand, x 208..304, y 328..432: since 2026-12-23)
 		if (St() && W(mo, HL(300, 236, SY))) Next();
-		if (St() && W(mo, HL(250, 450, SY))) Next();
+		if (St() && W(mo, HL(150, 300, SY))) Next();
+		if (St() && W(mo, HL(150, 480, SY))) Next();
+		if (St() && W(mo, HL(256, 560, SY))) Next();
 		if (St() && W(mo, HL(256, 720, SY), 6)) Next();
 		if (St()) { UseAt(mo, 90); Next(); }
 		if (St() && Waited(1)) { Check("redHungInF3", red15.frame == F(136) && Dest(136) == 241 && Dest(241) == 136 && !h.carried, Doors()); Next(); }
-		if (St() && W(mo, HL(256, 450, SY))) Next();
+		if (St() && W(mo, HL(256, 560, SY))) Next();
+		if (St() && W(mo, HL(150, 480, SY))) Next();
+		if (St() && W(mo, HL(150, 300, SY))) Next();
 		if (St() && W(mo, HL(300, 236, SY))) Next();
 		if (St() && W(mo, HL(512, 236, SY))) Next();
 		if (St() && W(mo, HL(512, 290, SY), 5)) Next();
@@ -903,6 +913,68 @@ class Map28Test : EventHandler
 		if (At()) Done();
 	}
 
+	// === MODE=30: the test frame, empty on the 15th, a wreck AFTER (tools/smoke_MAP28_30.cfg shoots every 35 tics) ==========
+	void TestFrame(Actor mo)
+	{
+		if (Seg(15)) {}
+		if (At())
+		{
+			mo.bInvisible = true;
+			mo.player.cheats |= CF_NOTARGET;
+			Kill(AjarThen.T_AFTER);
+			AjarFrame f = F(172);
+			Check("theTestFrameStandsEmptyOnThe15th", f && !f.door && TimeOf(f) == AjarThen.T_SIDE && (f.pos.xy - HL(256, 352, SY)).Length() < 40, Where(f));
+			Check("noTestFrameAtTheOtherTimes", !h.FrameAt(f, AjarThen.T_THEN) && !h.FrameAt(f, AjarThen.T_AFTER) && FloorAt(HL(216, 360, OFF)) == 0 && FloorAt(HL(216, 360, SY)) == 144,
+				String.Format("the post's place: %.0f on the 13th, %.0f on the 15th", FloorAt(HL(216, 360, OFF)), FloorAt(HL(216, 360, SY))));
+			let imp = Map28Scene.Tid(Map28Scene.IMP1), demon = Map28Scene.Tid(Map28Scene.DEMON1);
+			Check("theCastClearOfTheStand", imp && demon && ClearOfStand(imp) >= 16 && ClearOfStand(demon) >= 16, String.Format("the imp %.0f, the demon %.0f clear", imp ? ClearOfStand(imp) : -1, demon ? ClearOfStand(demon) : -1));
+			View(mo, "the held 15th from the west doorway: the empty test frame, the cast", HL(24, 384, SY), 0, 0);
+		}
+		if (Seg(69)) {}
+		if (At()) View(mo, "the held 15th: the empty stand, its plate and tag, the imp east of it, the demon south of it", HL(190, 180, SY), 72, -4);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the held 15th: the stand and the machine from the south", HL(440, 60, SY), 118, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the held 15th: the stand from behind, the imp beside it", HL(330, 580, SY), 250, 0);
+		if (Seg(69)) {}
+		if (At()) { Clear(AjarThen.T_SIDE); Pose(mo, HX(256), HY(312, SY), 90); UseAt(mo, 90); }
+		if (At()) { Check("emptyHandsAtTheTestFrame", !h.carried && !F(172).door && h.said == "An empty frame. It wants a door.", h.said); }
+		if (At()) { blue.Used(mo); Pose(mo, HX(256), HY(312, SY), 90); UseAt(mo, 90); }
+		if (At()) { Check("blueRefusedAtTheTestFrame", h.carried == blue && !F(172).door && h.said == "This frame takes only the clocked door.", h.said); HangIn(mo, blue, 134); h.carried = null; }
+		if (At()) { MachineOut(mo); Pose(mo, HX(256), HY(312, SY), 90); }
+		if (At()) { Check("theClockedDoorInHand", h.carried == clocked && !clocked.frame, Doors()); UseAt(mo, 90); }
+		if (At())
+		{
+			Check("theClockedDoorRefusedAtTheTestFrame", h.carried == clocked && !F(172).door && h.said == "The clocked door's clock does not reach this time.\nIt will not hang in this frame.", h.said);
+			View(mo, "the test frame, near, empty: the clocked door refused", HL(256, 250, SY), 90, -8);
+		}
+		if (Seg(69)) {}
+		// AFTER: the wreck
+		if (At()) View(mo, "AFTER from the west doorway: the wreck, the medikit before it", HL(24, 384, AY), 0, 4);
+		if (Seg(69)) {}
+		if (At()) View(mo, "AFTER the wreck from the south: the plate on the fallen lintel", HL(300, 262, AY), 122, 18);
+		if (Seg(69)) {}
+		if (At()) View(mo, "AFTER the wreck from the north-east", HL(350, 500, AY), 230, 14);
+		if (Seg(69)) {}
+		if (At()) View(mo, "AFTER the wreck from the machine's mouth's side", HL(430, 200, AY), 136, 6);
+		if (Seg(69)) {}
+		if (At()) View(mo, "AFTER the wreck, near, down on it", HL(256, 300, AY), 90, 40);
+		if (Seg(69)) {}
+		// it stops nobody: walked over from the south, off to the north
+		if (At()) { Clear(AjarThen.T_AFTER); Pose(mo, HX(262), HY(290, AY), 90); }
+		if (Seg(60)) { Aim(mo, HL(262, 480, AY)); Keys(mo.pos.y < HY(470, AY) ? WALKKEY : 0); }
+		if (At()) { Keys(); Check("walkedOverTheWreck", mo.pos.y > HY(440, AY), Where(mo)); }
+		if (At()) { Info(String.Format("the 13th, where it is not yet: floor %.0f", FloorAt(HL(256, 380, OFF)))); View(mo, "the 13th: no test frame", HL(256, 200, OFF), 90, 0); }
+		if (Seg(69)) {}
+		if (At()) Done();
+	}
+	// how far a's box is from the stand's footprint
+	double ClearOfStand(Actor a)
+	{
+		Vector2 p = a.pos.xy - HL(256, 380, SY);
+		return max(abs(p.x) - 48, abs(p.y) - 52) - a.radius;
+	}
+
 	// === MODE=6: views (tools/smoke_MAP28_6.cfg shoots at 70 n) ======================================================
 	void View(Actor mo, string what, Vector2 p, double ang, double pitch = 0)
 	{
@@ -981,7 +1053,7 @@ class Map28Test : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the covered way, south to the transit house's north door", (-256, 3600 + OFF), 270, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the 15th's west doorway, shut", HL(300, 384, SY), 180, 0);
+		if (At()) View(mo, "the 15th's west doorway, shut", HL(180, 384, SY), 180, 0);
 		if (Seg(69)) {}
 		if (At()) Done();
 	}

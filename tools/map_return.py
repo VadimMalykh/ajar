@@ -152,8 +152,9 @@ import gfx_institute
 import gfx_longrun as GL
 import map_opendoor_machine as MM
 import post21
+import stand21
 from ajarmap import RED, BLUE
-from ajarthen import Times, Part, NOW, THEN, AFTER, SIDE, CO, LA, AR, FC, FA, KC, KA, CLOCK_TRIM
+from ajarthen import Times, Part, NOW, THEN, AFTER, SIDE, CO, LA, AR, FC, FA, KC, KA, CLOCK_ONLY, CLOCK_TRIM
 from udmf import Map
 
 m = Map()
@@ -190,6 +191,9 @@ LIGHT = {"hall": {THEN: 120, SIDE: 208}, "post": {THEN: 96, SIDE: 200}, "corrido
          "room": {THEN: 96, SIDE: 200}, "way": {THEN: 112}, "covered": {THEN: 112}}
 # (the dressing, 2026-12-11: the 13th's hall 96 -> 120 under its own ceiling fittings, the way out 96 and the covered way
 # 80 -> 112, each lit by fittings with stepped pools, the covered way's end door under a lamp of its own: dress28.py)
+
+
+HALL_SPOT = post21.Spot(O, 0)           # where MAP21's hall is laid, for tools/stand21.py
 
 
 def L(p):
@@ -262,7 +266,7 @@ def hall(c):
         machine = [(r, None if r == RECESS else pillar) for r in MACHINE_BOXES]
         furn = [((MM.DAIS[0]), dict(floor=8, side="AJ0B4", ftex="FLOOR5_1")),
                 (MM.DESK_BOX[0], dict(floor=48, ftex="AJ0DT", side="AJ0DS"))]
-        furn += [(r, dict(ftex="AJ0DU")) for r in MM.DUCTS]
+        furn += [(r, dict(ftex="AJ0DU")) for r in MM.DUCTS] + [stand21.hole()]
         base = dict(DOOM_HALL, light=LIGHT_AFTER)
     else:
         # the 13th: the mouth's recess is the machine's body (no frame), a steel shutter 96 high before it
@@ -273,9 +277,12 @@ def hall(c):
         furn += [(r, dict(ftex="AJUDU2")) for r in MM.DUCTS]
         if c.then:
             furn.append((MM.SHUTTER, dict(floor=96, side=MM.SHUTTER_TEX)))
+        else:                                   # the 15th: MAP21's test frame, set up on the 14th (tools/stand21.py)
+            furn += stand21.stand()
         base = dict(wall=EX, ftex=FE, ctex=KE, light=LIGHT["hall"][c.when])
     if dead:
         fit(c, (0, 0) + SIZE, machine + furn, floor=0, ceil=H, **base)
+        stand21.wreck(c, HALL_SPOT, [(r, dict(ftex="AJ0DU")) for r in MM.DUCTS], floor=0, ceil=H, **base)            # ... AFTER its wreck, MAP25's
         return
     # the 13th and the 15th (the dressing, 2026-12-11): ajarmap.shaped, so that the fittings' pools join up; the
     # machine's recess on the 15th is no sector (the frame's), as fit()'s None
@@ -301,6 +308,12 @@ LIGHT_AFTER = 160
 LAMP13 = (40, 296)
 for c in (t.then, t.side, t.after):
     hall(c)
+
+# the test frame on the 15th (tools/stand21.py; PLAN.md, "The test frame in MAP25 and MAP28"): it stands empty, the
+# clocked door's alone and with no twin: it takes no door (then.zs ClockedRefuses). None on the 13th, a wreck AFTER
+t.side.frame(*(L(p) for p in stand21.MOUTH[:2]), stand21.MOUTH[2], stand21.EMPTY, twin=False, only=CLOCK_ONLY,
+             trim=CLOCK_TRIM, stub=stand21.TF_STUB)
+stand21.faces(t.side, HALL_SPOT)
 
 # the machine's frame: the 15th 141 (the clocked door's alone), AFTER 161 (its leaf); none on the 13th
 t.machine_frame(L((480, 320)), L((544, 320)), (0, 1), MACH, when=SIDE)
@@ -538,7 +551,7 @@ HILL.build(m, t)
 # AFTER: the start, what he is given, the company, the megasphere
 t.after.thing(*START, 1, angle=0)
 for (x, y), kind in (((48, 304), 2001), ((48, 464), 2002), ((96, 304), 2049), ((96, 464), 2048), ((144, 304), 2003),
-                     ((144, 464), 2046), ((192, 304), 2046), ((192, 464), 2018), ((240, 384), 2012)):
+                     ((144, 464), 2046), ((192, 304), 2046), ((192, 464), 2018), ((176, 384), 2012)):
     t.after.thing(*L((x, y)), kind)          # a shotgun, a chaingun, shells, bullets, a rocket launcher, rockets, armour, a medikit
 # AFTER's company: the level's opening fight (Vadim, 2026-12-08: "start battle could be bigger"), twenty at skill 3 and
 # up, in two beats. The first awake: the first version's eight where they stood, with the chaingunners, two imps and a
@@ -571,9 +584,9 @@ t.clocked(*L((512, 300)), 90, frame=t.side.fid(MACH), when=SIDE)
 for x, colour in ((440, RED), (584, BLUE)):
     ajarmap.door(m, colour, *t.side.P(L((x, 232))), angle=270)
 # the cast of the 15th, as each stood at 11.45 (map28.zs Map28Scene sets it going; the stillness holds it)
-CAST_PLACES = [  # (local x, y, kind, angle, z)
-    (300, 400, 3001, 0, 0), (720, 400, 3001, 180, 0), (250, 90, 3001, 45, 0), (760, 610, 3001, 225, 0),   # imps
-    (300, 300, 3002, 0, 0), (690, 250, 3002, 180, 0), (512, 70, 3002, 90, 0),                         # demons
+CAST_PLACES = [  # (local x, y, kind, angle, z); the first imp and the first demon east and south of the test frame's stand
+    (348, 400, 3001, 0, 0), (720, 400, 3001, 180, 0), (250, 90, 3001, 45, 0), (760, 610, 3001, 225, 0),   # imps
+    (300, 280, 3002, 0, 0), (690, 250, 3002, 180, 0), (512, 70, 3002, 90, 0),                         # demons
     (512, 250, 3006, 90, 24), (640, 560, 3006, 135, 40),                                               # lost souls
     (180, 620, 3005, 0, 32),                                                                           # a cacodemon
     (940, 300, 69, 180, 0), (840, 72, 3003, 90, 0),                                                    # a hell knight, a baron
