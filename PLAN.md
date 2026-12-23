@@ -72711,7 +72711,11 @@ actions, 4,299,141 states, 0 stuck, nothing can be lost for good; CPython, 1468 
 about 300 MB under the build's cap of 3 GB, so a further action in this model may not fit.
 `describe()` unpacks a state's ten fields again.
 
-**Checked** (the quick build of 2026-12-23): MODE 1, the whole level by the solver's way out to MAP22, 107 checks, 0 failed;
+**Checked** (a quick build; the full build after it, with the proof on, has every one of its 8,473 entries the same): MODE
+1, the whole level by the solver's way out to MAP22, 107 checks, run four times: three times 0 failed, once
+`key1Ambush` and `key1CyberdemonCameInAtTheStreetDoors` (the pair that failed once on 12-11 too). The test waits 250
+tics after key 1 and the cyberdemon came at 227, 237 and 247 in the runs that passed, just after 250 in the one that did
+not; at 239 on main's package. A test wait too short, not the level: raise it in the second stage. The rest, once each:
 MODE 2 17, 4 23, 9 49, 40 10 and 44 10, 0 failed; the view modes 3, 5, 7, 8, 41, 42 and 43 run to their end. New: MODE 45,
 the test frame's and the box's views (`tools/smoke_MAP21_45.cfg`), looked at in the main renderer and with
 `+vid_preferbackend 2`. `portalcheck.py`: 102 and 122 clean. `mapcheck.py map_longrun`: four SLOTs, all on top of the
