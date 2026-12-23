@@ -2663,8 +2663,8 @@ class AjarTimeHandler : EventHandler
 		ParadoxOverlay(e);         // paradox.zs: the white of the end, and the black
 		if (reel && reel < 4)
 		{
-			if (caption != "") Screen.DrawText(BigFont, Font.CR_GOLD, 320 - BigFont.StringWidth(caption) / 2, 360, caption, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
-			if (reel == 2) Screen.DrawText(SmallFont, Font.CR_GRAY, 320 - SmallFont.StringWidth("USE: the next") / 2, 384, "USE: the next", DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
+			if (caption != "") Screen.DrawText(BigFont, Font.CR_GOLD, 320 - BigFont.StringWidth(caption) / 2, 360 - AjarStatusBar.StripHeight(400), caption, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
+			if (reel == 2) Screen.DrawText(SmallFont, Font.CR_GRAY, 320 - SmallFont.StringWidth("USE: the next") / 2, 384 - AjarStatusBar.StripHeight(400), "USE: the next", DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
 			return;
 		}
 		if (paradox) return;                // paradox.zs: no clock in a universe that is over

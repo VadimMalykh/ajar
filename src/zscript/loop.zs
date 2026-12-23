@@ -798,6 +798,6 @@ class AjarLoop : EventHandler
 	{
 		if (finale) { finale.Draw(e, caption); return; }
 		if (caption == "") return;
-		Screen.DrawText(BigFont, Font.CR_GOLD, 320 - BigFont.StringWidth(caption) / 2, 360, caption, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
+		Screen.DrawText(BigFont, Font.CR_GOLD, 320 - BigFont.StringWidth(caption) / 2, 360 - AjarStatusBar.StripHeight(400), caption, DTA_VirtualWidth, 640, DTA_VirtualHeight, 400);
 	}
 }
