@@ -610,9 +610,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   Asked 2026-12-13 ("All should be identical (for it's corresponding time), because it's the same place") and built
   the same day: NOW's square is THEN's forty years on, houses round it, in MAP22, MAP10, MAP29 and MAP30, and MAP28's
   night square is MAP22's THEN ("The squares joined: the benches and the checker in step", at the end). **Not played
-  by him.** Left of it, in every map: the nook 32 wide between the east bench's end and the first-aid post's wall
-  (mapcheck's SLOT; it leads nowhere). **Not mended 2026-12-23**: THEN and BEFORE the litter bin stands in it; three ways,
-  his or the session's to choose ("MAP22: small mends", at the end).
+  by him.** ~~Left of it, in every map: the nook 32 wide between the east bench's end and the first-aid post's wall
+  (mapcheck's SLOT; it leads nowhere).~~ Mended 2026-12-23: the bench stands against the wall, the bin at its other end
+  ("MAP22: small mends", at the end).
 
 ### MAP23 "Sleeping Dogs"
 
@@ -1412,7 +1412,8 @@ builds it:
   paper, the brass door, the museum's door without its lock plate, the stop's clock) or the reference's mends that
   MAP22 gets in task `square-now` (the four benches as bodies, the lane's two lamps). "MAP28: the square on the night
   of the 13th as MAP22's THEN", at the end. **Left**: the blinds are floors now (the level's script reads them so);
-  the nook between the east bench and the first-aid wall is 32 wide (mapcheck's one new SLOT, the reference's bench);
+  ~~the nook between the east bench and the first-aid wall is 32 wide (mapcheck's one new SLOT, the reference's bench)~~
+  (gone 2026-12-23, "MAP22: small mends");
   the walls under the houses' soffits still take the lamps' pools (the fronts over them do not). Not played by him.
 
 ### MAP29 "Second Fix"
@@ -71648,8 +71649,7 @@ keys in two columns right of the game's keys, also at 640x480; the demo's captio
 
 ## MAP22: small mends (task map22-small-mends, 2026-12-23; a worker on Opus for Claude on Fable)
 
-Three small items of "Owed" were asked for: two are built, the third (the nook) stopped and waits for a choice. **Not
-played by Vadim.**
+Three small items of "Owed", all three built. **Not played by Vadim.**
 
 **T's doorway shows U's sky.** Looking up T's doorway he looks at U's horizon, but the engine's sky is the world's,
 upright: over him was its cap, one plain blue. Now the sky of T's outside is a **sky box** (`tools/side22.py` `_sky_box`,
@@ -71672,24 +71672,35 @@ own measure of a touch (the boxes meet; not over his head, not 32 under his feet
 is shown. `then.zs` leaves alone a key whose flag is off. The rule holds for MAP26's hall too (the same handler).
 MODE 22 has a check (`theKeysPairIsNotOnTheAutomap`), and its automap picture waits longer before the shot.
 
-**The nook by the east bench: not mended.** The shift was tried on paper only. The nook (MAP22's x 192..224, y
--400..-368) is empty NOW and AFTER, but THEN and BEFORE the **litter bin** stands in the middle of it, (208, -384), in MAP22,
-MAP28, MAP29 and MAP30: the bench moved 32 east (x 96..224) stands on it. The first-aid
-handle is no hindrance: its plate hangs over the bench's 32.
-Three ways:
-- **A** the bench to the wall, the bin to its other end, (80, -384), at each time that has it (recommended: the least
-  change);
-- **B** the bench to the wall, the bin by it gone at every time;
-- **C** the bench where it is, the nook filled by the bin as a body 32 square at all times (NOW and AFTER its rusted shell).
-A touches `square22.py` (BENCHES, ground, the table's texts), `look22.py` SPOTS, `map_return_square.py`
-(the bench's box, SPOTS; MAP29 takes its bins from there) and `map_asyouwere.py` BINS.
+**The nook by the east bench is gone** (the bench to the wall, the session's choice of three ways). The square's east
+bench stands with its end against the first-aid post's wall, MAP22's x 96..224 (64..192 until now, and a nook 32 wide beside
+it), and the litter bin, which stood in that nook THEN and BEFORE, is at the bench's other end, **(80, -384)**. The same in
+every map and at every time: `square22.py` (BENCHES, ground(), GONE's text), `look22.py` SPOTS,
+`map_return_square.py` (the bench, SPOTS; MAP29 takes its bins from there), `map_asyouwere.py` BINS; MAP10's comes from
+square22. (Older sections of these notes still name the old places.)
+- **The bin's place is free** at each of the four times and maps that have it: nothing nearer than the tub at (0, -384), both
+  of them sprites that stop nobody. NOW and AFTER have no bin and no trace of one. Between the two benches it is 160 clear.
+- The bench has no end face where it stands against a wall (`square22.bench_bodies` asks whether ground lies beyond it).
+- **The gate's east pier** had its face cut at x 192 by the bench's end, and its stone began anew there. The bench's end
+  now cuts it at 216, so the two pieces are given outright, 176..192 and 192..224, each one picture (`exact="lower"`), in
+  square22, map_return_houses, map_secondfix and map_asyouwere: the stone looks as it did.
+- **MAP29**: two spots of the turn's third wave stood in the bench's box, and moved with it, to (128, -376) and (192, -376).
 
-**Checks** (`+vid_preferbackend 2`; the build in the scratch folder; a full build, then the pickers' one
+**Checks of the nook** (`+vid_preferbackend 2`; a quick package: every map made by build_gen.py's own imports in its order, the
+five wads that differ put into the package of the first two mends; no full build of this commit yet):
+- `mapcheck.py`: the nook's SLOT gone at every time, nothing new: MAP22 30 problems (32), MAP10 15 (16), MAP29 2 (4), MAP30
+  8 (12), MAP28 10, none of them a SLOT. MAP28's map_return imports only after the maps before it (a circle through
+  map_return_hill): build_gen.py's part down to "the levels' puzzles" is run first, then mapcheck in the same process
+  (runpy). All five in one process pass 3 GB: MAP30 by itself.
+- `squarecheck.py --strict` 0 in all six comparisons.
+@@WALKS@@
+- Pictures THEN and NOW from (130, -270) looked at: the bench closes on the wall, the bin stands free between it and the tub.
+
+**Checks of the first two** (`+vid_preferbackend 2`; the build in the scratch folder; a full build, then the pickers' one
 argument put right in the built map: the map made from the committed code has the same TEXTMAP to the byte):
 - MAP22 MODE 1 112 checks, out by the exit; MODE 18 351 checks, MODE 20 607 (a key taken from T's floor by walking among them),
   21 and 22 to their end; MAP29 MODE 1 49 and MAP30 MODE 1 34; MAP10 MODE 1 to its end; MAP26 MODE 14 366 (the same handler):
   none failed, no script error. MAP28 has no MODE 1: its walk is MODE 3, 140 checks, out by the exit.
-- `mapcheck.py` map_dayreturn, map_hinges10, map_secondfix, map_asyouwere: 32, 16, 4, 12 problems, as before (the nook's
-  SLOT among them). map_return cannot be imported by itself (a circle through map_return_hill): MAP28's map is main's.
+- `mapcheck.py` map_dayreturn, map_hinges10, map_secondfix, map_asyouwere: 32, 16, 4, 12 problems (the nook's SLOT among them).
 - `squarecheck.py --strict` 0 in all six comparisons. `pkgdiff.py` against main's: MAP22's wad (the sky box's room, its
   9 things), onsidelobby.zs and onsidelobbytest.zs differ, 5 pictures new, 8355 identical; the classic package 490 of 490.

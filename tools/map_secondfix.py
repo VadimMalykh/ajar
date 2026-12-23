@@ -900,12 +900,13 @@ def street():
     m.sector(rect(p1, GATE_BACK, p2, FENCE_Y), **pier)
     m.sector(rect(q1, GATE_BACK, q2, FENCE_Y), **pier)
     m.sector(rect(GATE[0][0], GATE_BACK, GATE[1][0], FENCE_Y), floor=0, ftex=SLABS, wall=HOUSES_W, **open_)
-    # the piers' faces on the square's side; the east one's first 16 one picture from its west end wherever the
-    # square's grid cuts it (the bench's end at x 2360: MAP22's bench is a slab there, its face whole to x 2368)
+    # the piers' faces on the square's side; the east one's first 16, and the rest of it, each one picture from its west
+    # end wherever the square's grid cuts it (the bench's end at x 2392: MAP22's bench is a slab there, its face whole)
     m.line((GATE_PIERS[0][0], FENCE_Y), (GATE_PIERS[0][1], FENCE_Y), lower=GATE_STONE, blocking=True)
     q1, q2 = GATE_PIERS[1]
+    m.cut((q1 + 16, FENCE_Y))               # (the bench's end was there until 2026-12-23)
     m.line((q1, FENCE_Y), (q1 + 16, FENCE_Y), lower=GATE_STONE, blocking=True, exact="lower")
-    m.line((q1 + 16, FENCE_Y), (q2, FENCE_Y), lower=GATE_STONE, blocking=True)
+    m.line((q1 + 16, FENCE_Y), (q2, FENCE_Y), lower=GATE_STONE, blocking=True, exact="lower")
     for x in (GATE[0][0], GATE[1][0]):          # their returns to the passage, pegged as the faces
         m.line((x, GATE_BACK), (x, FENCE_Y), lower=GATE_STONE)
     m.line((WF, FENCE_Y), (p1, FENCE_Y), lower=FENCE, blocking=True, exact="lower")
@@ -1572,7 +1573,7 @@ CLOCKS = [((CLOCK_POST[0] + CLOCK_POST[2]) // 2, CLOCK_POST[1] - 1, 270, CLOCK_P
 # stop's post); the third west and south of those. 64 apart at the least.
 WAVE_SPOTS = [[N((64 + dx, -56 - 64 * k)) for k in range(5) for dx in (-32, 32)][:9],
               [N(p) for p in ((-32, -56), (-32, -120), (-32, -184), (160, -184), (160, -248), (160, -312))],
-              [N(p) for p in ((-32, -248), (-32, -312), (96, -376), (160, -376))]]
+              [N(p) for p in ((-32, -248), (-32, -312), (128, -376), (192, -376))]]
 # (NOW's kiosk, open since the second version: no wave's spot in it, none within 128 of its megasphere)
 for _spot in sum(WAVE_SPOTS, []):
     _k = N(KIOSK_IN[:2]), N(KIOSK_IN[2:])
