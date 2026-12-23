@@ -73083,3 +73083,13 @@ lab's own (THIRD's mode 8, below).
 out of the barons' reach; the mancubi and the cacodemons reach it. Shots cross the steel door's line, nothing walks or flies
 over it. What go 1 leaves of the wave does not matter to go 2. The stores hold what they held when he played.
 Not seen by him: the two shut bays.
+
+**The last round (2026-12-23, Claude on Fable; the checks run by a worker on Opus).** Main merged in three times (MAP22, MAP27,
+MAP30 and MAP34's code; MAP29's end NOW; MAP27's row leaf), PLAN.md's conflict each time, both sides kept, main's first.
+On the pack of 7392a5bd (the first merge), 0 failed: mapcheck, itemcheck and thingcheck for `map_station`; MAP33 skill 3
+modes 1 366, 2 60, 3 373, 4 189, 6 73, 7 339, 8 37, 9 35 (3 and 7 differ from the counts above only in how often the
+"as it was" checks are asked while a fight lasts); modes 8 and 9 on skills 1 and 4; MAP34 4, 8, 9, 10, 11; THIRD 4; LAST 1.
+On the pack of 9ea474d0 (all of main, the one merged), 0 failed: MAP33 modes 1 366, 8 37, 9 35, mapcheck 0 problems. What
+the later two merges brought is MAP29's and MAP27's own, with lines for MAP29 alone in `timelabel.zs`, `fitter.zs` and
+`ajar.zs`, and `hinge.zs`'s row leaf: nothing MAP33 uses. Not run in the last round: mode 5 (the views), GLES (run on
+the build before main was merged, above).
