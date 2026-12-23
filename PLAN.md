@@ -622,27 +622,16 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   the keepers' story and the stock rigs", at the end, "as built".
   The plates say "REACH: TEN YEARS ON", not "REACH AS SET: ..." (2026-12-22, "Rig 2 and the check frame", at the
   end: no machine is set, each only turns its leaf forward): built so.
-- **The keepers' specimen room: MAP27's study in MAP23** (Vadim, 2026-12-21: "in map23 we probably see part of
+- ~~**The keepers' specimen room: MAP27's study in MAP23** (Vadim, 2026-12-21: "in map23 we probably see part of
   the same department, who were studying Doom animals ... So what if we add to map23 some part of map27 that had
-  Doom things lab and maybe something else?"; agreed the same day: "Yes, let's add this, not builds for map23 in
-  this session, only plan and story"). **Nothing built; a design first.** "MAP23 and MAP27: the keepers are the
-  part that stays", at the end. To build:
-  - THEN: MAP27's study (id's console room behind door 69, in the Institute's look) as a side wing of the animal
-    house, the keepers' specimen room: the same numbered plinths with tags, the same desk with the log, the
-    glass bell with the skull; only the first plinths filled, with animal things, the rest bare. Nothing "found
-    on the site" in it: THEN is before the 15th.
-  - NOW: that room's door shut and kept, light under it, the plate "SEALED / BY ORDER / NO ENTRY" that hangs in
-    MAP27; the one kept thing in the ruin, not entered.
-  - The level's puzzle is not touched (played by him 2026-12-10: "map23 is good").
-  - **Waits for task `map27-gate`** (2026-12-22, agreed between the two sessions): that task moves the finds out
-    of the study to the cloakroom's pods and gives the study to Doom on the eve, and changes the code the room
-    is cut from. The room is built after its merge; its notes: "MAP23: the keepers' story and the stock rigs",
-    at the end. Point 3 (MAP27's side) waits with it.
-  - **Vadim's word, 2026-12-22** (two questions put to him): the place is **the study as before the move** (he
-    first answered "We already moved it from that place in the latest map27"; asked again between the round hall
-    with the pods, the study as before the move, and both, he chose the study); it is made as **a part cut from
-    MAP27 in the classic package and a stand-in room in the plain one**. The section named above, "Vadim's word".
-  **B**: seen early, explained later; and the story's "one part stays" is shown nowhere yet.
+  Doom things lab and maybe something else?"; his word on the place, 2026-12-22: "The study, as before the move", a part
+  cut from MAP27 in the classic package and a stand-in room in the plain one).~~ **Built 2026-12-22 (task
+  `map23-specimen-room`), not yet played by Vadim**: THEN the study with its row begun, NOW its door sealed with
+  light under it, at the west end of the kennels' passage; the puzzle untouched. "MAP23: the keepers' specimen room",
+  at the end.
+  **Still owed, MAP27's side** (point 3 of "MAP23 and MAP27: the keepers are the part that stays"): the eve's numbers
+  move up by the animal things, and the keepers' things stand on the eve ("Owed", MAP27, "The keepers' things on the
+  eve"): the same pictures, sprite AJYC.
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
   file): the hall doubled, the north passage, the lecture room, the surgery, the bone room, the gallery, the stalls'
   run to y 1920, two secrets. **Played by Vadim, 2026-12-10: "map23 is good"**, with no note on the new fights
@@ -69106,7 +69095,7 @@ understand that someone was investigating Doom world for some time. But who and 
   the log on the desk calls it "Door 5" and says it was tried (`src/zscript/study27.zs:182-185`: the two
   clocks, the four hundred yards of line, "not another year. Another place. / The same day there as here.").
 - Nothing in the level is called a museum. "FOUR COLUMNS. / FOUND ON THE SITE." is one brass plate in room 70
-  (`tools/gfx_eve27.py:606`); there is a plate "SEALED / BY ORDER / NO ENTRY" too (`gfx_eve27.py:588`).
+  (`tools/gfx_eve27.py:606`); there is a plate "SEALED / BY ORDER / NO ENTRY" too (`gfx_eve27.py`, `n_sealed`).
 - Hanging the three leaves in order in the row of the hall's east wall makes the gate whole; a spider
   mastermind comes into the hall and stays ("The gate is whole. / Something big is coming through.", "It has
   the hall to itself. / Ten years of this and it will have a wall down.", `src/zscript/hinge.zs:1077-1091`),
@@ -69919,7 +69908,7 @@ later. So MAP23 shows the room earlier in its life, not the lab as it is on the 
    the glass bell with the skull. Only the first plinths filled, with animal things; the rest bare. In MAP27 he
    finds the row full, the door at its end.
 2. **MAP23 NOW: that room's door shut and kept**, light under it, the plate "SEALED / BY ORDER / NO ENTRY"
-   (MAP27's: `tools/gfx_eve27.py:588`). The one kept thing in the ruin; not entered.
+   (MAP27's: `n_sealed` in `tools/gfx_eve27.py`). The one kept thing in the ruin; not entered.
 3. **MAP27, the eve:** the first plinths hold the same animal things as in MAP23; the empty cellar (the
    cyberdemon's cave AFTER) dressed as the house's big run, with MAP23's bars and run card.
 4. **`STORY.md`:** "one part of it stays" is "the keepers stay" (done with this note: the story's point 11, "The
@@ -71567,3 +71556,59 @@ equal (0 lines, 0 things, at both times); tools/portalcheck.py --shown: main's e
 
 **Rough.** The volley's sounds were chosen by name and not listened to. The tests' player does not fight. In the still house
 the octagon is dim: the card and the benches are hard to make out there.
+
+## MAP23: the keepers' specimen room (built 2026-12-22, task `map23-specimen-room`; a worker on Opus for Claude on Fable)
+
+**The design in short.** The study of MAP27 as it was before the finds were moved out of it, seventy years before, as a
+wing of the animal house. The way in is in the wall x -1040 at y 576..640, the west end of the kennels' passage,
+straight ahead of who walks down it. THEN a door that opens by USE under "THE CLOCK DEPARTMENT / SPECIMENS", a short
+corridor, the room: the row of eight numbered places, the table with 9 to 11, the desk with the log. Four are filled:
+1 ROSIE's collar, 2 DUKE's shed horn, 3 TINY's prints of day 212 and day 1 000, 11 the skull under its bell (MAP27's own);
+the rest stand bare. NOW the same doorway holds a whole, clean leaf with "SEALED / BY ORDER / NO ENTRY", light under
+it, and no special on it. No monster, pick-up, secret, frame or carried door in the wing: the level's counts and
+`tools/puzzle23.py` are as they were.
+
+**What was built.**
+- `tools/map_sleepingdogs.py`, section 8, `specimens(c)`: the doorway (a reveal 8 deep, 96 high), THEN the door
+  (`ajarmap.roomdoor`, line 2398) and the corridor x -1152..-1064, 128 wide and high. The doorway's line (2399) and the
+  door's two block monsters, and no monster may USE it. NOW a gap 2 high, full bright, under the leaf's picture, and
+  Doom's point light (thing 9800, warm, radius 104) in the reveal. `SPEC_WING` keeps where the wing starts in the lists.
+- The plain package's room is a stand-in, Ajar's own rectangle: `spec23.ROOM`, 320 by 688, one floor, 160 high, the
+  house's hall look. It is the map's last sector and its furniture the last things.
+- `tools/spec23.py`, `furnish(m, off, stand_in)`: one function for both rooms, at the places of the old
+  `eve27.study27` (commit d62a7d9b). In the plain package it adds G10's furniture against the stand-in's walls; the
+  study brings its own. `_walked` proves every place, the table and the page are reached with 48 clear.
+- **The classic MAP23**: `tools/classic.py` `levels()` MAP23, `map_parts.level23`: the plain level imported afresh and
+  compared with the package's bytes, the stand-in taken off a copy, `PARTS["STUDY"]` sewn on at MAP10 + (-1408, -6912)
+  (NOW's + (-1408, 1280)); its mouth is id's line 516. `_outside` checks that every line, side, sector and thing
+  outside the room is the plain level's, field for field. The first part in a map with two times: it lies in THEN alone.
+- The part is sectors 54 to 57 **and 100 and 101** (the console's block and the alcove over the steps' north end): left
+  out, they would have become pillars of wall. The study's south shutter (line 946) is closed as other parts' are. The
+  room's floor is at THEN's own light and id's blinking light is off.
+- The pictures: `tools/gfx_spec23.py`, sprite AJYC (`AjarStudy27Part`, args[0] from 52; no new editor number), the
+  door's leaves AJSPDT and AJSPDN, the light AJSPLT; the plate is `dogs23.hang` 10 (`gfx_dogs3.p_section`), aged NOW.
+- The log: `AjarStudy27Log` with args[2] 1 reads `Entry23`, four entries; MAP27's six are untouched.
+- `dogs23.decor`: the store at (-1016, 566) stands at (-1016, 1190) now, both times, out of the door's way.
+- `tools/mapcheck.py` knows the eve's and the study's furniture (pictures without a body; 20302 has its args' radius).
+- **Sprites on a plinth.** GZDoom paints sprites back to front by their middles' distance, without depth among them.
+  A free thing a few units behind a plinth's middle had its foot painted over by the plinth's top. So it stands at
+  the very middle and comes after the top in the list (tried in the engine).
+
+**Checks**, on both packages built from code 3146861f (branch cut at 97eb287a, main not merged in since):
+- `mapcheck`: 0 problems on the plain map and on the classic one (`classic.py mapcheck MAP23`), 126 monster things and 4
+  secret sectors in both. `level23`'s own compare: the plain level byte for byte, and the same outside the room.
+- `portalcheck --shown`: four portals (103, 123, 202, 222) in either package, the same four as in main's; none by the wing.
+  MODE 13 on the classic package once more with `+vid_preferbackend 2`: nothing hidden shows through the open door.
+- MODE 13, new (`tools/smoke_MAP23_13.cfg`): 19 checks, none failed, plain and classic. The player walks from the
+  passage by USE through the door to the desk and out again; the log gives its four pages in order, then the first; a
+  demon, a knight and a lost soul stop at the doorway; NOW no USE opens the door; nothing the level counts is in the wing.
+- MODE 2: 57; 6: 27; 10: 26, none failed, plain and classic: main's counts.
+- MODE 1: 63, none failed, the level left, on both. In the plain package's first run one of the 63 failed,
+  `stallGateShut` ("gate 36.0"): a lured knight was still in the stalls' gateway when the gate came down, and it shut 36
+  tics later. The rerun passed, as did both classic runs (the first of those was cut by its time limit on a loaded
+  machine, before the exit). Like `guardsShutIn` it hangs on how the animals happen to walk: run it again.
+
+**Not done, or rough.** The room keeps G10's "CONTROL ROOM" plate, its switchboard and its recorder, as the design says
+(the furniture that came with the study stays): a specimen room with a control room's plate in it. A free thing (the
+collar, the horn) turns its face to the player as MAP27's finds do; the slab is a body. A number's tag hides the
+lower middle of what stands behind it when seen straight from the front.
