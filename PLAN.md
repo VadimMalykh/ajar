@@ -663,9 +663,31 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   2026-12-05)"), nor since what the fitters did BEFORE shows only once he has been away and the painting paints the
   pier the door hangs in (2026-12-05: "MAP24: found only once he has been away; the painting shows the pier (built
   2026-12-05)", at the end of this file: seen in MODE=3's shots only; `found` over a save and load not checked).
-- The first history's dressing is a first take in words: no look board; the regulator clocks (three in room A in the
-  first history) not built. The piers' own tags BEFORE and cards THEN and NOW (2026-12-05) are seen in MODE=3's shots
-  only, no look board.
+- **One history: the first history goes, and door No. 1 comes out of the green door** (decided 2026-12-23, Vadim:
+  "in THEN the Institute always studies doors, and the clock department always exists too"; `STORY.md`, points 1 to
+  3; what to change, file by file, and what was found: "MAP24 and the story: one history", at the end). **To
+  build, nothing of it built:**
+  - *The Institute's dressing the same from the first tic*, THEN and NOW: the lobby painting (always pier A's, no
+    bare wall, no pier D's), the frame letters A to E, the frames on the lobby plan, bay C's record "FRAME C / DAYS
+    ON TEST / 3 652" (never "CLOCK C / DAYS RUNNING"), bay C's card "FRAMES OFF TEST ARE TO BE KEPT HUNG." (never
+    "CLOCKS ON TEST ARE TO BE KEPT WOUND.").
+  - *What follows the door in pier A stays as built* (choice A): frame A's plates, record, card and watchers, the
+    old door THEN and NOW, the brass door and the last fight NOW, the tag and the brass pier BEFORE. The other
+    piers' own tag and card too, without a line.
+  - *The lines*: "Nobody found a door here. / The institute never studied doors." and "It was found after all. /
+    You left it hanging." go; "A door was found here. / You left it hanging." is said for pier A only.
+  - *The link on a wall*: one line on door No. 1's maker's plate in bay C that it came of the study of the first
+    door (proposed: "FROM THE STUDY OF THE FIRST DOOR"; the plate is full and must grow). His to see on a sheet.
+  - *Clocks before doors, shown again*: a builders' board on the site BEFORE that names the wing as rooms for the
+    clock department's clocks (`STORY.md`, point 1). His to see on a sheet.
+  - *The tests and comments that state the two histories.*
+  - **Open, asked of Vadim 2026-12-23**: the photograph in the lobby from the first tic (as MAP11 and MAP21 have
+    it NOW), or only after the camera has fired, as built.
+  - The weak spot of choice A, named to him: at the start the painting says a door was found and frame A stands
+    empty THEN, while NOW the green door hangs in that same frame. For his play once it is built.
+- The piers' own tags BEFORE and cards THEN and NOW (2026-12-05) are seen in MODE=3's shots only, no look board.
+  (The first history's dressing and its three regulator clocks, owed here until 2026-12-23, are dropped with the
+  first history: the item above.)
 - **The vestibule behind the brass door: the door shuts behind him** (told to Vadim 2026-12-05, his to say). The
   vestibule is an L, 32 deep in front of the leaf; with the leaf shut again (150 tics) a player in BLUE's corner
   cannot walk to the hatch until he opens the door from inside (within reach; MODE=2 checks it). Straight through,
@@ -678,7 +700,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   worker: is it the test's walk or the door after a load. "MAP24: Vadim's note of 2026-12-22", at the end.
 - **Far side 222 (40 years back, the sealed store): 32 of blue trim over the door up to the ceiling**, the same
   missing `upper=` as 242 had (2026-12-22). Seen only in the second history, where the Institute's blue is right,
-  so the face stays; the strip over it becomes the store's own wall with the next task in MAP24.
+  so the face stays; the strip over it becomes the store's own wall with the next task in MAP24. (2026-12-23: the
+  two histories go, the item "One history" above. Whoever takes this looks whether the face follows the door in
+  pier A, and stays as it is, or was the Institute's dressing, and is then the same from the first tic.)
 
 ### MAP25 "Open Door Policy"
 
@@ -18902,7 +18926,12 @@ Nobody tells it. Each line is something the player does or walks through.
    institute studied time before doors, its clock department the old core
    that built the ten-year door; it learnt of doors from the one found on
    its site, which the player took NOW from the wing's room A and left
-   there BEFORE: "MAP24: the first door is found NOW and left BEFORE".)
+   there BEFORE: "MAP24: the first door is found NOW and left BEFORE".
+   2026-12-23: and from that door it learnt time. Studying how the found
+   door joins two places, its clock department came to build the ten-year
+   door. There is one history: THEN has always had the study of doors and
+   the clock department, and he is in it before he has left the door:
+   "MAP24 and the story: one history", at the end.)
 2. **The clock department made a door keep its when**: the door to before.
    (2026-12-20) That door is its door No. 1, ten years back (MAP24's rig:
    "THE CLOCK DEPARTMENT / DOOR No. 1 / REACH TEN YEARS"). The player's tool
@@ -68335,7 +68364,8 @@ stands THEN.
   at (1344, 200), two settings, no sectors, no lever. `AjarLeftHanging.WorldTick` (map24.zs) sets it to 1 the first
   tic the console player stands THEN (`th.when.TimeOf` is `T_THEN`); nothing sets it back. He starts NOW and THEN is
   first reached by the clocked door, so that is right after the times are joined, and always in the first history
-  (BEFORE, where 141 is, is reached only from THEN). The nine are **ambush cause 63** (`AMBUSH_CAUSE`, `CauseDue`) on
+  (BEFORE, where 141 is, is reached only from THEN; 2026-12-23: read "before he has hung a door BEFORE", the first
+  history is dropped). The nine are **ambush cause 63** (`AMBUSH_CAUSE`, `CauseDue`) on
   `18 * 16 + 1` = 289, `after` 0: the ambush's own wait, 20..45 tics after the cause is due (seen: 22..47). No new
   ambush number, nothing changed in ajar.zs, then.zs or the ambush mechanism; cause 64 untouched.
 - **As the mechanism is:** each comes with a TeleportFog and its see sound, its target the player. A spot taken (the
@@ -69120,7 +69150,8 @@ understand that someone was investigating Doom world for some time. But who and 
   said (found hanging; not the Institute's next test, which would make the Institute the first cause); the
   saved AFTER is one room and what is seen from it, with maybe one plate ("EXPERIMENT 1. NO RESULT.").
 - **The weak spot, named to Vadim:** strictly a saved AFTER has no leak, no site and no door. The level does
-  not follow it back, as MAP24's first history does not.
+  not follow it back, as MAP24's first history does not. (2026-12-23: MAP24's first history is dropped, "MAP24 and
+  the story: one history", at the end. The weak spot here stands by itself.)
 
 **For the session that builds it** (Claude's notes; none of this is designed):
 
@@ -71879,3 +71910,104 @@ argument put right in the built map: the map made from the committed code has th
 - `mapcheck.py` map_dayreturn, map_hinges10, map_secondfix, map_asyouwere: 32, 16, 4, 12 problems (the nook's SLOT among them).
 - `squarecheck.py --strict` 0 in all six comparisons. `pkgdiff.py` against main's: MAP22's wad (the sky box's room, its
   9 things), onsidelobby.zs and onsidelobbytest.zs differ, 5 pictures new, 8355 identical; the classic package 490 of 490.
+
+## MAP24 and the story: one history, the green door as the first cause of door No. 1 (decided 2026-12-23; notes only, the map to build)
+
+Task `green-door-line`, notes alone (`STORY.md`, this file, the novella's `canon.md`). Claude on Fable, with four
+readers on Opus for the inventory. Nothing of the map is changed by it: what the map owes is in "Owed", MAP24.
+
+**Whence.** The novella (`/home/vadim/ajar-novella/canon.md`, "The story, in the world's order", points 1 and 2,
+and "Decided for the prose", 2026-12-23) took up the first idea of the game: the Institute began with the green
+door, and by studying it found the way to join times as well as places. Vadim, 2026-12-23, of the game: "I want
+to bring this green door line into the game. The idea: the Institute studied the green door, and that is how it
+came to build the ten-year door, door No. 1. When the player first reaches THEN, they are already in the timeline
+where the green door was found, even though they have not left it in BEFORE yet. The canon says that the history
+without doors stays in the game. That is no longer true: in THEN the Institute always studies doors, and the
+clock department always exists too." To the list of edits and choice A below: "Yes, agreed. Please change in
+story and notes, and for map changes add in plan what's needed to change."
+
+**What it undoes.** "MAP24: the first door is found NOW and left BEFORE" (2026-12-04) made two histories, on his
+question from play ("when I return to then I still have frames, so they know and study doors"; of three ways
+offered he took the third, "maybe was institute, but it was studying something else, not doors"), and with them
+door No. 1 as the clock department's invention "in either history", the answer to his "if institute wasn't
+studying doors at all, how do I get to the past in the first place?". That question is now answered the other
+way round: he is already in the history in which the door was found, so he will leave it.
+
+**What was found** (main at 6061234b; the line numbers are of that commit):
+
+- Outside MAP24 nothing the player meets contradicts the new line. MAP11's lobby and MAP21's hang THE FIRST DOOR
+  without condition (`tools/map_institute1.py:162`, `tools/map_longrun.py:778`), thirteen levels before MAP24:
+  MAP24's opening was the only place in the game where nobody had found a door.
+- Nothing in the game says how door No. 1 was made. "The clock department built it either way" stood only in a
+  comment (`tools/gfx_look24.py:159-163`) and in `STORY.md`.
+- No bay holds clocks, in either history, and the three regulator clocks were never built. The first history as
+  built is: bay C's record "CLOCK C / DAYS RUNNING / 3 652" and its card "CLOCKS ON TEST ARE TO BE KEPT WOUND. -
+  A STOPPED CLOCK IS A LOST RUN."; bare wall for the painting, the frame letters and the plan's frames; bare wall
+  at frame A; and two lines. Door No. 1 stands on its rig in bay C with its maker's plate in both.
+- There is no single switch (`src/zscript/map24.zs:63-89`). `held` has a bit for each pier BEFORE with a colour
+  door in it; STUDIED is any of 141, 142, 143, 144, 146; cause 11 (the plug before the brass door NOW, and the
+  last fight) is 141 alone. THEN and NOW follow at once and turn back when the door is taken down; BEFORE's parts
+  and the lines wait until he has been away (`found`).
+- The solution (13 door actions) hangs GREEN in pier D at step 6 and takes it down again at step 7, so as built
+  the Institute "studies doors", stops, and studies them again at step 11 (pier A).
+- **The puzzle needs one change to stay**: the plug waits for a door in 141. A reader ran the model with the plug
+  open from the start: solved in 4 door actions, GREEN, both keys, the hoist, the valve and the gate needless.
+  (With the brass door locked by keys 1 and 2 instead: 11 actions, hanging GREEN in 141 needless.) So "the wing
+  no longer changes" can only be the Institute's dressing, and `tools/puzzle24.py` stays as it is.
+
+**The choice** (the session's proposal; his "Yes, agreed"):
+
+- **A, taken: the Institute's dressing is fixed, frame A follows the door.** What the Institute knows is the same
+  from the first tic; what the door itself leaves (in frame A, in room A NOW, on the pier BEFORE) comes when he
+  has hung it. The puzzle is untouched and the change at frame A stays as the moment. Its weak spot: at the start
+  the painting says a door was found and frame A stands empty THEN, while NOW the green door hangs in that frame.
+- **B, not taken: the green door in frame A THEN from the first tic**, the closed circle shown, he carrying the
+  door past itself. Then nothing the Institute knows may change when he hangs it, and the brass door needs
+  another reason to open: a new step of the puzzle, to be proved in the model and played rough first. An old
+  GREEN in 121 from the start may also open a way THEN that the model does not have.
+
+**What he sees after hanging it in pier A, under A.** Kept: THEN "A door was found here. / You left it hanging."
+and the old green door in frame A with its plates and record; NOW the door rusted to its frame in room A, "Fifty
+years on it hangs / where you found it.", the brass door where there was wall, the sump drained, the last fight;
+BEFORE, once he has been away, the tag "FOUND HANGING. NOT OURS.", the watchers and the brass pier; the
+photograph. Lost: the painting coming onto a bare wall, the letters, the plan, bay C's record and card changing.
+The recognition moves before the act, as in MAP22: he passes the painting of a green door on his first steps
+THEN, then finds that door NOW in room A.
+
+**What to change in the map** (for the task that builds it; a design to Vadim is not needed for 1 to 3, the two
+new pictures of 4 and 5 go to him on a sheet at 4x first):
+
+1. *Fixed from the first tic, THEN and NOW* (today by STUDIED): the painting, always lettered A
+   (`map24.zs:290-345`, `ShowPainting`; the bare-wall variant "FW", `tools/look24.py:531`, and the per-pier
+   letter go); the frame letters (`look24.py:468-469`); the plan with its frames (`look24.py:482-484`); record C
+   (`look24.py:478-479`; `RECORD_FIRST`, `tools/gfx_look24.py:147-149`, goes); bay C's card (`LINES2_FIRST`,
+   `tools/gfx_lefthanging.py:25-26`, texture AJLHC1, and its twin `look24.py:514-518`, go).
+2. *Left to follow the door in 141*: cause 11 and the plug (`tools/map_lefthanging.py:293-303`), the last fight
+   (`:815-820`), the card over frame A (`NOTICE_FIRST`, `gfx_lefthanging.py:23`, stays as the state before),
+   record A, the two plates at frame A, the watchers, pier A's tag, pier 146's brass and BLUE trim. And each
+   other pier's own tag BEFORE and card "ON TEST. / DO NOT / REMOVE." THEN and NOW (`look24.py:545-548`). To
+   judge on the look: whether the pattern plate ("FRAME A / THE PATTERN / EVERY FRAME OF / THE INSTITUTE / IS CUT
+   TO IT") belongs to the fixed set, as something the Institute knows.
+3. *The lines* (`map24.zs:132-147`): "Nobody found a door here.\nThe institute never studied doors." (`:140`) and
+   "It was found after all.\nYou left it hanging." (`:139`) go; "A door was found here.\nYou left it hanging."
+   (`:138`) is said on 141 alone, not at step 6 for pier D; "Fifty years on it hangs\nwhere you found it." stays.
+4. *The link*: door No. 1's maker's plate (`gfx_look24.py:165`, painter `tools/gfx_firstdoor.py:517-539`) fills 62
+   of its 64 units, so it grows by a line or a second plate stands beside it. Proposed: "FROM THE STUDY OF THE
+   FIRST DOOR". Not a copy, and not the word "prototype".
+5. *The builders' board BEFORE*: the wing as the clock department's, rooms for clocks to run for years under
+   watch, each in a room of its own (`STORY.md`, point 1). A new picture and a place on the site; furniture is
+   never flat, so a board on posts.
+6. *The checks*: MODE 1 `Way` (firstHistoryAtTheStart, paintingBareAtTheStart, noNoticeOverTheEmptyFrame121,
+   hungInPierDStudiedThenAndNowAtOnce, takenFromPierDNotFoundAtOnce, secondHistory..., eachLineOnce); MODE 2
+   `Rules` and `Found` (firstHistoryStays, firstHistoryAgainAtOnce, secondHistoryAgain..., greenIn14xStudied,
+   blueIn146Studied); MODE 3 `Views` and MODE 11 `RawViews` (the "first history" views, and the shot counts of
+   `tools/smoke_MAP24_3.cfg` and `_11.cfg`); MODE 12 secondHistoryNothingMore stands (cause 11 only);
+   `tools/look24_compare.py:8, 16-20, 42, 112, 213-221` (the history fields it allows).
+7. *The comments that state the two histories*: `gfx_look24.py:159-163`, `look24.py:175-200` and `:515-516`,
+   `gfx_lefthanging.py:18-22`, `look24_compare.py:16-18`, `tools/udmf.py:257`, `tools/puzzle24.py:15-17` and
+   `:28-30`, `map24.zs:16-34`.
+8. *The photograph*, if he says from the first tic: `map24.zs:172-209`, `src/zscript/hanging.zs:187-211`.
+
+Places that could also carry the link, not proposed now: a caption under MAP21's painting THEN; one more entry in
+the keepers' log of MAP27 (`src/zscript/study27.zs:187-191`, "So: not another year. Another place."); the optics
+lab's blackboard in MAP11 (`tools/gfx_institute.py:1427-1450`).
