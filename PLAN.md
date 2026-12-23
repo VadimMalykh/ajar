@@ -954,10 +954,12 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   everywhere; what he killed on the eve lies AFTER dried, not as dust; the whole gate in the row is the secret's
   (the mastermind shoots the bricked wall down before his eyes); BLUE stands 64 wide on its rack on The Chasm's far
   platform AFTER, a blue lamp by the gatehouse's passage mouth leading to the ledges. **MAP27 still owes** (none of
-  it started): Vadim's ear and hand on what no test judges (how loud the roar, the blows and the volley are; how hard
+  it started): ~~Vadim's ear and hand on what no test judges (how loud the roar, the blows and the volley are; how hard
   the knight, the six and the leaf's company are together with what he carries on the eve; he has not played the
-  secret way of this version); a stand-in for the mastermind at skills 1 and 2 (his to ask); ~~the HUD that shows no
-  keys (a task of its own, offered, not started)~~ (built 2026-12-22, task `doom-statusbar`: Doom's own bar). MAP23's keepers' room is MAP23's item (the session
+  secret way of this version)~~ (closed 2026-12-23, Vadim: "I played map27 and all looks good except
+  this note"; the note: id's secrets in the still house, task map27-still-secrets); ~~a stand-in for the mastermind at
+  skills 1 and 2 (his to ask)~~ (dropped 2026-12-23, Vadim: "No, keep mastermind": it comes at every skill); ~~the HUD
+  that shows no keys (a task of its own, offered, not started)~~ (built 2026-12-22, task `doom-statusbar`: Doom's own bar). MAP23's keepers' room is MAP23's item (the session
   keepers-story). **What follows is the history of how it came to this.** Vadim played the rough loop and it did not read
   ("it doesn't quite read as that gate was the source for doom world frankly"). His own shape, "Doom's part follows
   its door", is agreed and proved in the model (OUTANY, ok=1, the way out 8 door moves). He played its first rough
@@ -1131,7 +1133,8 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   secret exit to MAP34. Way out 10 moves; **the secret now the longer way, 14 + lever**. Not seen by Vadim yet.)
   **Still owed of it, for play to settle**: the secret way crosses the hall twice with the tenant alive in it and
   nothing has measured how hard that is (the hall has no cover; killing it shuts the wall AFTER); the mastermind
-  comes at every skill (what stands in for it at skills 1 and 2 is not decided); skills 4 and 5 not run; the
+  comes at every skill (what stands in for it at skills 1 and 2 is not decided) (decided 2026-12-23, Vadim: "No, keep
+  mastermind"); skills 4 and 5 not run; the
   hole's soffit shows grey at a close slant; from far the gatehouse's floor is a sliver through the opening; the
   log page's "Door 5." names a door the level no longer has (asked of Vadim 2026-12-07); **the secret way had no clue
   and was not counted** (Vadim, 2026-12-08, from play: all 17 secrets found, no secret exit; he killed the
@@ -71493,7 +71496,8 @@ bright in Doom's look). `eve27.check`: the build's log showed no line of it: fou
 
 **Not in this task:** MAP23's keepers' room (the session keepers-story has it; it waits for this merge; Claude's
 reading told to it: MAP23 THEN shows the study with the plinths in it, before the finds were moved to the pods; not
-Vadim's word); a stand-in for the mastermind at skills 1 and 2 (his to ask); the HUD's keys (offered, not started).
+Vadim's word); ~~a stand-in for the mastermind at skills 1 and 2 (his to ask)~~ (dropped 2026-12-23, Vadim: "No, keep
+mastermind": it comes at every skill); the HUD's keys (offered, not started).
 
 ## MAP27: Doom's part follows its door, the full version, part 2 (built 2026-12-22, not merged)
 
@@ -71566,7 +71570,9 @@ light. `eve27.check` runs inside every classic build (eve27.dress calls it): 104
 **Against main's package** (main at 6b66ba81): of all maps MAP27 alone differs, in either package; MAP11, PARTS main's bytes; room 70
 equal (0 lines, 0 things, at both times); tools/portalcheck.py --shown: main's eight portals, no other.
 
-**Rough.** The volley's sounds were chosen by name and not listened to. The tests' player does not fight. In the still house
+**Rough.** The volley's sounds were chosen by name and not listened to. The tests' player does not fight. (Both closed
+2026-12-23, Vadim: "I played map27 and all looks good except this note"; the note: id's secrets in the still house, task
+map27-still-secrets.) In the still house
 the octagon is dim: the card and the benches are hard to make out there.
 
 ## MAP26: the crusher's fight as a demo (built 2026-12-22)
@@ -71643,3 +71649,45 @@ above the strip as the other captions are.
 MAP25 MODE 1 131, MODE 9 91, MODE 10 91; MAP26 MODE 1 92, MODE 20 (the crusher demo as a test) its 4 marks, as main's;
 none failed, no script error or warning. Shots at `screenblocks` 11: MAP27's blue card plain top right; all six of Doom's
 keys in two columns right of the game's keys, also at 640x480; the demo's caption whole over the strip at 10.
+
+## MAP27: id's secrets do not count while the house is still (built 2026-12-23)
+
+**Vadim** (2026-12-22, from play): "Map27 - It counts as a secret where there's no doom yet. I guess it shouldn't?" AFTER,
+the house still the Institute's, he walks into the round hall's east pod, where the finds stand: "A secret is revealed!".
+
+**The cause.** The pod's arch is one of id's secret sectors of Refueling Base. classic.py copies id's sector specials
+into the house AFTER; on the eve map_vacant.py `no_damage` takes them off. AFTER, `Map27.Still()` put the Institute's
+look on those sectors and took their damage off, but left them secret.
+
+**The rule.** Doom's secrets come with Doom. While the house AFTER is still, no sector in the Institute's look is a
+secret: no words, no sound, no count. When Doom breaks out each of id's is a secret again. `level.total_secrets` is 18 at
+every moment: the tally counts Doom's secrets, and the way out always lets Doom out.
+
+**How** (map27.zs `HoldSecrets`, `DoomBreaksOut`; no map byte changes). The flags SECF_SECRET and SECF_WASSECRET of each
+still sector are kept in `stSecret` at the load, and given back at the break. WASSECRET goes too: a sector with it and
+without SECRET is one found, and the engine's automap draws it so (not tried here). `stSecret` is
+in a saved game, so a load neither clears a flag given back nor makes a found secret new. A game saved before this gets its flags held at its load.
+
+**The sectors.** Held back, thirteen (id's numbers; the map's own are lower from 71 on: arch 116 is 107): 5, 12, 26, 34, 49,
+111, 112, 114, 116, 120, 121, 122, 180. Secret from the start, five: 59, 71, 101, The Chasm's 62, and Ajar's own pocket
+behind the bricked wall (it has no mark, so nothing holds it back; nobody gets into it before the wall falls,
+which is after the break).
+
+**Checked.** MODE 38 (new, `tools/smoke_MAP27_38.cfg`), 11 checks: while still, the pod's arch walked through and each of
+the thirteen stood in, nothing found; saved, Doom let out and the arch found, loaded: still, nothing found; Doom out: all
+thirteen secret, the arch counts once; saved, another found, loaded: the arch stays found; then all thirteen counted; 18
+throughout. The tests' counts (MODES 2, 4, 11) are flagged and held back together. Not tried: a game saved before this.
+
+Every MAP27 mode on the package of 8bae0e34, checks passed: 1: 69; 2: 75; 3: 55; 4: 68; 5: 15; 6: 72; 7: 95; 8: 11;
+10: 18; 11: 50 at skill 2 and at skill 4; 14: 16; 15: 3; 20: 12; 21: 26; 22: 5; 27: 3; 29: 3; 30: 9; 31: 2; 35: 23. The
+views (9, 12, 13, 16, 17, 23, 24, 26, 28, 32 to 34, 36, 37) ran to their end; their pictures were not looked at.
+MODE 19 aborted there: MODE 38's new `SecS(k)` hid HingeTest's `Secs(tics)` (ZScript takes no notice of case). Renamed
+and packed again (f88b55a7; map27test.zs alone differs from the first package), and on that: 19: 18; 38: 11; 2: 75;
+21: 26; 22: 5.
+**Two modes fail, and on main's package too** (not mended, the reasons not looked into): 25, the same 6 of 36 (the checks
+`night...SlaveDoor`); 18, 11 of 60 here and 14 on main (the leaves' places at the start and what follows from them are the
+same ten; the rest are walks at the seams, which differ from run to run).
+Against main's package: those two .zs files alone differ, no map; tools/portalcheck.py --shown as main's.
+
+**Seen and not changed, waiting for Vadim's word.** 120, 121 and 122 touch: they are the ring, the step and the middle of
+one nook of id's, so one find there counts three times, against "One find, one secret" (2026-11-28).
