@@ -72831,3 +72831,6 @@ brought up to date". The session's look, in the player's renderer: one leaf in t
 along the wall, the old leaves AFTER at the same places. **For Vadim's eye when he plays** (Claude's choice, none his word):
 a leaf open at a seam stands before the south part of the next opening, and USE from further out than 48 there takes that
 leaf; square on, the open leaves hide much of the view through the gate.
+
+In the task's turn main brought `map29-end-now` (code in `ajar.zs`, `fitter.zs` and MAP29's own): packed again at 3e966a5,
+and on that package none failed: MAP27's MODE 1 70, 41 19, 7 95, 11 50, 2 75, the lab's MODE 18 36.
