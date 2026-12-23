@@ -514,8 +514,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   the way through A, the ledge, T's floor and B is a secret: the next item; his bones on the gallery in MAP02, MAP10 and MAP30); then the start NOW (below) fitted round it.
   Left as built: B's box reaches the rail (the design had the baron passing south of it). ~~The doorway's far end in
   the copies shows the frame's face, not the square~~ (mended 2026-12-22: the square turned beyond it, ground and
-  sky; "The doorway in T and the copies"). Open, small: with `am_showkeys_always` on the key's pair in T shows on the
-  automap; looking up T's doorway the sky is plain blue, not U's clouds. Should frames
+  sky; "The doorway in T and the copies"). ~~Open, small: with `am_showkeys_always` on the key's pair in T shows on the
+  automap; looking up T's doorway the sky is plain blue, not U's clouds.~~ (both mended 2026-12-23: "MAP22: small mends",
+  at the end). Should frames
   A and B leave a trace in the hotel forty years on (MAP02, MAP10, MAP30)? His answer 2026-12-22: "Yes, let's leave
   some trace of side frames there, but not functional": **built 2026-12-22 (task `side-trace`), not played by him**
   ("MAP02, MAP10, MAP30: the side frames' trace", at the end). Room 106's lying frame and niche left theirs too
@@ -610,7 +611,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   the same day: NOW's square is THEN's forty years on, houses round it, in MAP22, MAP10, MAP29 and MAP30, and MAP28's
   night square is MAP22's THEN ("The squares joined: the benches and the checker in step", at the end). **Not played
   by him.** Left of it, in every map: the nook 32 wide between the east bench's end and the first-aid post's wall
-  (mapcheck's SLOT; it leads nowhere).
+  (mapcheck's SLOT; it leads nowhere). **Not mended 2026-12-23**: THEN and BEFORE the litter bin stands in it; three ways,
+  his or the session's to choose ("MAP22: small mends", at the end).
 
 ### MAP23 "Sleeping Dogs"
 
@@ -70098,10 +70100,10 @@ sky transfer). Planes that face away from every eye (T's floors, pit B's ceiling
 AJTRIM, not baked. Proved first in a lab map of Doom II's textures (task scratch `door/lab/`: a ceiling hole onto a
 sky shaft, a wall doorway upside down onto a ground ceiling over a sky floor, straight and through a line portal, a
 floor portal in a floor portal onto a sky floor), then in MAP22; the same in GLES (`+vid_preferbackend 2`) and backend
-1. Ways (b) and (c) were not needed. **What still differs**: the sky seen in T looking up the doorway (U's horizontal)
+1. Ways (b) and (c) were not needed. **What still differs** (T's mended 2026-12-23 by a sky box: "MAP22: small mends", at the end): the sky seen in T looking up the doorway (U's horizontal)
 is Doom's sky as it is drawn overhead, AJ22SKY's top, a plain light blue, not the band of clouds that the doorway
 shows in U; in copy B and pit B likewise from below and above. Doom's sky cannot be turned.
-**Not done: the key's pair on the automap.** With `am_showkeys_always` GZDoom draws every Key that has MF_SPECIAL
+**Not done: the key's pair on the automap** (done 2026-12-23: "MAP22: small mends", at the end). With `am_showkeys_always` GZDoom draws every Key that has MF_SPECIAL
 wherever it lies ("Keys on the automap by time"); `+NOTONAUTOMAP` on the pair does not hide it (tried: MODE 22's
 automap picture shows the pair's mark beside him in T with the flag set). The pair must keep MF_SPECIAL to be taken
 by touch; the way would be the THEN rule's (its flag off while he is not in T), not a flag in its class. Left.
@@ -71643,3 +71645,51 @@ above the strip as the other captions are.
 MAP25 MODE 1 131, MODE 9 91, MODE 10 91; MAP26 MODE 1 92, MODE 20 (the crusher demo as a test) its 4 marks, as main's;
 none failed, no script error or warning. Shots at `screenblocks` 11: MAP27's blue card plain top right; all six of Doom's
 keys in two columns right of the game's keys, also at 640x480; the demo's caption whole over the strip at 10.
+
+## MAP22: small mends (task map22-small-mends, 2026-12-23; a worker on Opus for Claude on Fable)
+
+Three small items of "Owed" were asked for: two are built, the third (the nook) stopped and waits for a choice. **Not
+played by Vadim.**
+
+**T's doorway shows U's sky.** Looking up T's doorway he looks at U's horizon, but the engine's sky is the world's,
+upright: over him was its cap, one plain blue. Now the sky of T's outside is a **sky box** (`tools/side22.py` `_sky_box`,
+SKY_ROOM; `tools/gfx_side.py` `dome`, `sky_box`): a room 480 square and 210 high apart from everything, THEN, at (3000,
+17300), off the automap, a SkyViewpoint (9080, tid 8610) in its middle, and a SkyPicker (9081, args 8610, 1: the ceiling
+alone) in each of the 8 sectors of T's outside whose ceiling is the sky; the closed sky sectors beside its walls take
+their front's sky and need none. Its ceiling and walls (`AJSMSKT`, `N`, `E`, `S`, `W`) are THEN's own sky (the picture the
+sky transfer names, AJJ1SKY) as the engine's dome shows it, turned as T is. `dome` is GZDoom 4.12's (hw_skydome.cpp:
+SkyVertexDoom, SetupMatrices; the caps, the transfer's mirroring). Proved against the engine: U's sky through U's doorway
+0.75 of 255 off the function, T's sky close under the doorway 0.37 off it, clouds and sun at their places. From where he
+can stand in T he sees the low part of that sky, pale over the ground and bluer away from it, as low over U's square; the
+clouds begin higher than those places show. **Left as they were**: pit B's and copy B's outsides (the engine's sky, seen
+small through B); the same box turned their way would do it.
+**Engine facts**: SkyPicker's args[1] is 1 for the ceiling alone and 2 for the floor alone; a pitch of p is drawn as
+atan(1.2 tan p).
+
+**The key's pair is off the automap** (`src/zscript/onsidelobby.zs`, MakePair, TouchKeys). The engine draws every Key
+that has its pick-up flag (`bSpecial`), so a key's pair in T has none, and the handler takes it for him by the engine's
+own measure of a touch (the boxes meet; not over his head, not 32 under his feet). The key itself in U keeps its flag and
+is shown. `then.zs` leaves alone a key whose flag is off. The rule holds for MAP26's hall too (the same handler).
+MODE 22 has a check (`theKeysPairIsNotOnTheAutomap`), and its automap picture waits longer before the shot.
+
+**The nook by the east bench: not mended.** The shift was tried on paper only. The nook (MAP22's x 192..224, y
+-400..-368) is empty NOW and AFTER, but THEN and BEFORE the **litter bin** stands in the middle of it, (208, -384), in MAP22,
+MAP28, MAP29 and MAP30: the bench moved 32 east (x 96..224) stands on it. The first-aid
+handle is no hindrance: its plate hangs over the bench's 32.
+Three ways:
+- **A** the bench to the wall, the bin to its other end, (80, -384), at each time that has it (recommended: the least
+  change);
+- **B** the bench to the wall, the bin by it gone at every time;
+- **C** the bench where it is, the nook filled by the bin as a body 32 square at all times (NOW and AFTER its rusted shell).
+A touches `square22.py` (BENCHES, ground, the table's texts), `look22.py` SPOTS, `map_return_square.py`
+(the bench's box, SPOTS; MAP29 takes its bins from there) and `map_asyouwere.py` BINS.
+
+**Checks** (`+vid_preferbackend 2`; the build in the scratch folder; a full build, then the pickers' one
+argument put right in the built map: the map made from the committed code has the same TEXTMAP to the byte):
+- MAP22 MODE 1 112 checks, out by the exit; MODE 18 351 checks, MODE 20 607 (a key taken from T's floor by walking among them),
+  21 and 22 to their end; MAP29 MODE 1 49 and MAP30 MODE 1 34; MAP10 MODE 1 to its end; MAP26 MODE 14 366 (the same handler):
+  none failed, no script error. MAP28 has no MODE 1: its walk is MODE 3, 140 checks, out by the exit.
+- `mapcheck.py` map_dayreturn, map_hinges10, map_secondfix, map_asyouwere: 32, 16, 4, 12 problems, as before (the nook's
+  SLOT among them). map_return cannot be imported by itself (a circle through map_return_hill): MAP28's map is main's.
+- `squarecheck.py --strict` 0 in all six comparisons. `pkgdiff.py` against main's: MAP22's wad (the sky box's room, its
+  9 things), onsidelobby.zs and onsidelobbytest.zs differ, 5 pictures new, 8355 identical; the classic package 490 of 490.
