@@ -12,7 +12,8 @@
 //      the night room, the passage, door 152 from inside, XB, blue door 148 shut from behind; doorway 3 shut for good;
 //      the Flip's two sides walls at both times; doorway 2 gone (no frame) and its yard side a wall at both times, laid
 //      on as its neighbours; no card can be had; the back passages wall at both times; id's exit switch gone. The
-//      secret way's count and its clue (PLAN.md, "MAP27: the secret way's clues and its count"): 18 secrets, all AFTER,
+//      secret way's count and its clue (PLAN.md, "MAP27: the secret way's clues and its count"): 18 secrets, all AFTER
+//      (13 of them id's in the still house, held back until Doom is out: MODE 38),
 //      the pocket AFTER one of them and nothing else of the secret way; the mouth AFTER bricked up, the eve's open.
 //   3  the rules: nothing AFTER comes off its hinges, the Flip's sides AFTER no USE while it hangs nowhere, the
 //      ten-year frame and a wide door, empty doorways, the lock stays with the doorway (the exit's door and the Flip in
@@ -90,6 +91,10 @@
 //      USE there says nothing; killed: it stays down.
 //  22  a save and a load in the volley: the same fall; and with the wall down, the tenant dead (tools/smoke_MAP27_22.cfg).
 //  37  the volley's pictures, each held (tools/smoke_MAP27_37.cfg).
+//  38  id's secrets and the still house (map27.zs HoldSecrets; tools/smoke_MAP27_38.cfg saves and loads twice): while it is
+//      still the arch of the round hall's east pod walked through, and each of the thirteen held back stood in: nothing
+//      found; saved, Doom let out and the arch found, loaded: still, nothing found; Doom out: all thirteen secrets again,
+//      the arch counts once; saved, another found, loaded: the arch stays found; then the thirteen counted; 18 throughout.
 //  35  BLUE's rack: the ledges AFTER both ways on foot, back with BLUE in hand; what the rack and BLUE refuse; the found
 //      door's doorway and a wide door.   36  views of part 2: the rack, its light from across The Chasm, its frame.
 //  23  the gate's views (tools/smoke_MAP27_23.cfg takes the screenshots; the contact sheet sheet_gate27.jpg); 29 to 33
@@ -170,7 +175,7 @@ class Map27Test : HingeTest
 	Array<string> monClass;
 	Array<int> monCount;
 	int itemsAfter, itemsEve, monstersEve;            // (the eve's: in its house; The Chasm's below)
-	int secretsAfter, secretsEve, hurtsAfter, hurtsEve, hurtsEveChasm;
+	int secretsAfter, secretsHeld, secretsEve, hurtsAfter, hurtsEve, hurtsEveChasm;
 	int monChasm[2], itemChasm[2], lsChasm[2], cacoChasm[2], otherChasm[2];     // The Chasm's: [0] AFTER's copy, [1] the eve's
 	string tenantsAt;                                 // (the report: The Chasm's tenants AFTER, kind and place)
 	string cybers;
@@ -438,6 +443,7 @@ class Map27Test : HingeTest
 		else if (mode == 35) Rack27(mo);
 		else if (mode == 36) PartTwoViews27(mo);
 		else if (mode == 37) VolleyViews27(mo);
+		else if (mode == 38) StillSecrets27(mo);
 		PathTick();
 		Drive27(mo);
 		if (mode < 18 && tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);     // (MODE 1: only if the level has not ended)
@@ -532,6 +538,7 @@ class Map27Test : HingeTest
 			Sector s = level.sectors[i];
 			int t = when.TimeOf(s.centerspot);
 			if (s.isSecret()) { if (t == AjarHinge.EVE) secretsEve++; else if (t == AjarHinge.AFTER) secretsAfter++; }
+			else if (lv.HeldSecret(s)) secretsHeld++;      // (id's, held back while the house is still: map27.zs HoldSecrets)
 			if (s.damageamount > 0) { if (t == AjarHinge.EVE) { if (Map27.Copy(s) == 1) hurtsEveChasm++; else hurtsEve++; } else if (t == AjarHinge.AFTER) hurtsAfter++; }
 		}
 		Info(String.Format("The Chasm's tenants: AFTER %d (lost souls %d, cacodemons %d, others %d), on the eve %d (%d, %d, %d); items AFTER %d, on the eve %d; its hurting sectors on the eve %d; paired by map27.zs: %d tenants, %d items",
@@ -542,7 +549,7 @@ class Map27Test : HingeTest
 		Info("the Flip: " .. DoorS(flip));
 		Info("ten-year " .. DoorS(ten) .. "; start " .. Where(mo) .. String.Format("; skill %d", G_SkillPropertyInt(SKILLP_ACSReturn)));
 		Info("keys: " .. cards);
-		Info(String.Format("secret sectors AFTER %d, on the eve %d (level %d); hurting sectors AFTER %d, on the eve %d", secretsAfter, secretsEve, level.total_secrets, hurtsAfter, hurtsEve));
+		Info(String.Format("secret sectors AFTER %d and %d held back, on the eve %d (level %d); hurting sectors AFTER %d, on the eve %d", secretsAfter, secretsHeld, secretsEve, level.total_secrets, hurtsAfter, hurtsEve));
 		Info("the Flip's sides: the store " .. Line_(EX + 1) .. " | " .. Line_(AX + 1) .. "; the hall " .. Line_(EX + 2) .. " | " .. Line_(AX + 2));
 		for (int n = 1; n <= 3; n += 2)
 		{
@@ -1132,8 +1139,8 @@ class Map27Test : HingeTest
 			// the secret way's count and its clue (2026-12-08): 18 secrets, all AFTER; the pocket AFTER is one of them, and
 			// nothing else of the secret way is (the hole, the eve's pocket, the found room, the secret night room behind its
 			// gate: 2026-12-16)
-			Check("eighteenSecretsAllAfter", level.total_secrets == 18 && secretsAfter == 18 && secretsEve == 0,
-				String.Format("level %d, AFTER %d, the eve %d", level.total_secrets, secretsAfter, secretsEve));
+			Check("eighteenSecretsAllAfter", level.total_secrets == 18 && secretsAfter + secretsHeld == 18 && secretsHeld == 13 && secretsEve == 0,
+				String.Format("level %d, AFTER %d and %d held back, the eve %d", level.total_secrets, secretsAfter, secretsHeld, secretsEve));
 			Sector fra = level.PointInSector(A(2528, -544)), fre = level.PointInSector(E(2528, -544)), swa = level.PointInSector(A(2448, -240)), swe = level.PointInSector(E(2560, -350));
 			Check("thePocketAfterIsTheSecret", PocketSec(1).isSecret() && !HoleSec().isSecret() && !PocketSec(2).isSecret() && !fra.isSecret() && !fre.isSecret() && !swa.isSecret() && !swe.isSecret()
 				&& PocketSec(1) != HoleSec() && fra != PocketSec(1) && swa != fra,
@@ -1514,8 +1521,8 @@ class Map27Test : HingeTest
 		if (At())
 		{
 			// (the eve's house; its Chasm is Doom's at both times, and counts once, AFTER: map27.zs)
-			Check("eveNothingCountedButTheCompany", monstersEve == 6 && itemsEve == 0 && secretsEve == 0 && level.total_secrets == secretsAfter,
-				String.Format("in the eve's house monsters %d items %d secrets %d (its Chasm: %d tenants, %d items, counted AFTER); level totals: monsters %d items %d secrets %d (AFTER's secrets %d)", monstersEve, itemsEve, secretsEve, monChasm[1], itemChasm[1], level.total_monsters, level.total_items, level.total_secrets, secretsAfter));
+			Check("eveNothingCountedButTheCompany", monstersEve == 6 && itemsEve == 0 && secretsEve == 0 && level.total_secrets == secretsAfter + secretsHeld,
+				String.Format("in the eve's house monsters %d items %d secrets %d (its Chasm: %d tenants, %d items, counted AFTER); level totals: monsters %d items %d secrets %d (AFTER's secrets %d and %d held back)", monstersEve, itemsEve, secretsEve, monChasm[1], itemChasm[1], level.total_monsters, level.total_items, level.total_secrets, secretsAfter, secretsHeld));
 			Check("eveNothingHurts", hurtsEve == 0 && hurtsAfter > 0, String.Format("hurting sectors in the eve's house %d (its Chasm's %d), AFTER %d", hurtsEve, hurtsEveChasm, hurtsAfter));
 			// the teleporters: id's monsters' four and the player's 1011, no special on the eve, id's AFTER
 			bool ok = true;
@@ -2450,6 +2457,119 @@ class Map27Test : HingeTest
 		}
 		if (tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
 	}
+	// === MODE=38: id's secrets and the still house (tools/smoke_MAP27_38.cfg) =========================================
+	// a point in each of the thirteen (id's 5, 12, 26, 34, 49, 111, 112, 114, 116, 120, 121, 122, 180), MAP10's numbers
+	static const double secAt[] = { 1472, 2244, 956, 1792, 2080, 1472, 1412, 1344, 892, 1248, -608, 312, -268, 640, -608, 584, -948, 640,
+		-1824, 1172, -1824, 1204, -1824, 1248, -1856, -1696 };
+	const SEC_N = 13; const SEC_CLOSET = 4; const SEC_ARCH = 8;
+	bool inArch, secFlagA, secFlagB;
+	string secStood;
+	Sector SecretNo(int k) { return level.PointInSector(A(secAt[2 * k], secAt[2 * k + 1])); }
+	int SecFound(Actor mo) { return level.found_secrets == mo.player.secretcount ? level.found_secrets : -1; }
+	int, int, int SecState()     // of the thirteen: held back, secret, marked as once secret (the automap's)
+	{
+		int held, sec, was;
+		for (int k = 0; k < SEC_N; k++) { Sector s = SecretNo(k); if (lv.HeldSecret(s)) held++; if (s.isSecret()) sec++; if (s.wasSecret()) was++; }
+		return held, sec, was;
+	}
+	string SecStr(Actor mo)
+	{
+		int held, sec, was;
+		[held, sec, was] = SecState();
+		int all = 0;
+		for (int i = 0; i < level.sectors.Size(); i++) if (level.sectors[i].isSecret()) all++;
+		return String.Format("found %d (the player's %d) of %d; of the thirteen held back %d, secret %d, once secret %d; secret in the level %d; the house still %d; ", level.found_secrets, mo.player.secretcount, level.total_secrets, held, sec, was, all, Map27.StillHouse()) .. Where(mo);
+	}
+	bool SecIs(Actor mo, bool still, int found, int left)      // left: how many of the thirteen are yet to be found
+	{
+		int held, sec, was;
+		[held, sec, was] = SecState();
+		return Map27.StillHouse() == still && SecFound(mo) == found && level.total_secrets == 18 && held == (still ? SEC_N : 0) && sec == (still ? 0 : left) && was == (still ? 0 : SEC_N);
+	}
+	void SecPose(Actor mo, int k) { PoseT(mo, 1, secAt[2 * k], secAt[2 * k + 1], 180); }
+	// each of the thirteen stood in for 4 tics, from step tic t0; true at the end
+	bool SecRound(Actor mo, int t0)
+	{
+		int t = stT - t0;
+		if (t < 0 || t > 4 * SEC_N) return false;
+		if (t == 0) secStood = "";
+		if (t % 4 == 0 && t < 4 * SEC_N) SecPose(mo, t / 4);
+		if (t % 4 == 3) secStood = secStood .. String.Format("%d%s ", mo.CurSector.Index(), mo.CurSector == SecretNo(t / 4) && mo.pos.z <= mo.floorz ? "" : " NOT IN IT");
+		return t == 4 * SEC_N;
+	}
+	void SecWalkIn(Actor mo) { inArch = false; PoseT(mo, 1, -860, 640, 180); Path("-948,640;-1030,640", 1); }
+	void SecBreak(Actor mo) { PoseT(mo, 2, 1500, 128, 0); HangIn(door[10], ROW_E + 2, mo); h.carried = null; }
+	void StillSecrets27(Actor mo)
+	{
+		if (tic == 1) { st = 1; stT = -1; }
+		sn = 0;
+		Sector arch = SecretNo(SEC_ARCH), pod = level.PointInSector(A(-1030, 640));
+		if (mo.CurSector == arch) inArch = true;
+		if (S())
+		{
+			if (stT == 0) Check("stillHoldsTheThirteenBack", SecIs(mo, true, 0, 0) && secretsAfter == 5 && secretsHeld == 13, SecStr(mo));
+			if (stT == 1) SecWalkIn(mo);
+			if (stT == 60) { StopPath(); Check("stillPodWalkedIntoNoSecret", inArch && mo.CurSector == pod && SecIs(mo, true, 0, 0), SecStr(mo)); Next(); }
+		}
+		if (S() && SecRound(mo, 0))
+		{
+			Check("stillNoneOfThemCounts", secStood.IndexOf("NOT") < 0 && SecIs(mo, true, 0, 0), "stood in " .. secStood .. "; " .. SecStr(mo));
+			CVar.FindCVar("ajar_flipsave").SetInt(1);
+			Next();
+		}
+		if (S())
+		{
+			int ph = CVar.FindCVar("ajar_flipphase").GetInt();
+			if (ph == 1 && !secFlagA) { secFlagA = true; stT = 0; SecBreak(mo); }
+			if (ph == 1 && stT == 5) SecPose(mo, SEC_ARCH);
+			if (ph == 1 && stT == 10) { Check("sinceTheSaveDoomOutAndOneFound", SecIs(mo, false, 1, 12), SecStr(mo)); CVar.FindCVar("ajar_flipload").SetInt(1); }
+			if (ph == 2)
+			{
+				Check("stillAfterALoad", !secFlagA && SecIs(mo, true, 0, 0), SecStr(mo));
+				Next();
+			}
+		}
+		if (S())
+		{
+			if (stT == 0) SecWalkIn(mo);
+			if (stT == 60) { StopPath(); Check("stillAfterALoadNoSecret", inArch && mo.CurSector == pod && SecIs(mo, true, 0, 0), SecStr(mo)); }
+			if (stT == 61) SecBreak(mo);
+			if (stT == 64)
+			{
+				Check("doomOutTheThirteenAreSecretsAgain", SecIs(mo, false, 0, 13), SecStr(mo));
+				Map27.CeilTo(arch, 128);      // (id's lift door of the pod, opened)
+				SecWalkIn(mo);
+			}
+			if (stT == 124) { StopPath(); Check("doomOutThePodCounts", inArch && mo.CurSector == pod && SecIs(mo, false, 1, 12), SecStr(mo)); inArch = false; }
+			if (stT == 126) SecWalkIn(mo);
+			if (stT == 186) { StopPath(); Check("doomOutThePodCountsOnce", inArch && mo.CurSector == pod && SecIs(mo, false, 1, 12), SecStr(mo)); CVar.FindCVar("ajar_flipsave").SetInt(1); Next(); }
+		}
+		if (S())
+		{
+			int ph = CVar.FindCVar("ajar_flipphase").GetInt();
+			if (ph == 3 && !secFlagB) { secFlagB = true; stT = 0; SecPose(mo, SEC_CLOSET); }
+			if (ph == 3 && stT == 5) { Check("sinceTheSaveAnotherFound", SecIs(mo, false, 2, 11), SecStr(mo)); CVar.FindCVar("ajar_flipload").SetInt(1); }
+			if (ph == 4)
+			{
+				Check("foundStaysFoundAfterALoad", !secFlagB && SecIs(mo, false, 1, 12) && !arch.isSecret() && SecretNo(SEC_CLOSET).isSecret(), SecStr(mo));
+				Next();
+			}
+		}
+		if (S())
+		{
+			if (stT == 0) SecPose(mo, SEC_ARCH);
+			if (stT == 5) Check("foundCountsNoMoreAfterALoad", mo.CurSector == arch && SecIs(mo, false, 1, 12), SecStr(mo));
+			if (SecRound(mo, 6))
+			{
+				Check("eachOfThemCountsOnce", secStood.IndexOf("NOT") < 0 && SecIs(mo, false, 13, 0), "stood in " .. secStood .. "; " .. SecStr(mo));
+				Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
+				CVar.FindCVar("ajar_done").SetInt(1);
+				Next();
+			}
+		}
+		stT++;
+	}
+
 	// === MODE=35: BLUE's rack (rack27.zs): The Chasm's ledges AFTER on foot, back with a door 64 wide in hand; what the rack and
 	// BLUE's frame refuse; the found door's doorway and a wide door =====================================================
 	// the blue lamp by the passage's mouth in the gatehouse AFTER (map_vacant.gatehouse): its glass in clear sight from
@@ -3395,8 +3515,8 @@ class Map27Test : HingeTest
 				String.Format("paired: %d tenants, %d items", lv.monA.Size(), lv.itemA.Size()));
 			int after = 0;
 			for (int i = 0; i < monCount.Size(); i++) after += monCount[i];
-			Check("warCountedOnce", level.total_monsters == after + 6 && level.total_secrets == secretsAfter && secretsEve == 0,
-				String.Format("level: monsters %d (AFTER's %d, The Chasm's with them, and the gate's company of 6), secrets %d (AFTER's %d, the eve's %d), items %d", level.total_monsters, after, level.total_secrets, secretsAfter, secretsEve, level.total_items));
+			Check("warCountedOnce", level.total_monsters == after + 6 && level.total_secrets == secretsAfter + secretsHeld && secretsEve == 0,
+				String.Format("level: monsters %d (AFTER's %d, The Chasm's with them, and the gate's company of 6), secrets %d (AFTER's %d and %d held back, the eve's %d), items %d", level.total_monsters, after, level.total_secrets, secretsAfter, secretsHeld, secretsEve, level.total_items));
 			// each copy's tenants on their own, as id's ambush monsters: none asleep, none after anyone, each where id put it
 			bool ok = lv.oldA.Size() == lv.monA.Size();
 			string off = "";
