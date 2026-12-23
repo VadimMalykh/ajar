@@ -72140,6 +72140,10 @@ as for every other map; that function is not changed). What stands where:
 - Code: `map_asyouwere.shut_place()`, `bus()`. Seen in pictures at the four times from the square and the lane, in both
   renderers (GLES too): nothing shows behind or beside the recesses.
 
+- **Checks** (2026-12-23): the full build with its own checks, `squarecheck` 0 in all; against main's package only
+  `maps/MAP30.wad` and the two panels' patches differ; all 44 modes of `tools/smoke_MAP30_*.cfg` with no check failed (46
+  at its second start: the first time the engine crashed while starting, before any map; the machine was very loaded).
+
 **Vadim's to judge**: whether the bus now reads as the one bus of MAP22 and MAP29; whether the ways still stand out among
 the shut places (the word plates and the open dark doorways say it); by day the route plates (N4 with its night hours
 beside place 4 BEFORE) next to the word plates.
