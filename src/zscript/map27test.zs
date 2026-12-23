@@ -147,7 +147,7 @@
 //      barrel takes three bullets and a rocket and stands; the log page read by USE (six entries, the seventh USE the
 //      first again); the left leaf taken by USE in the study, hung in doorway 3, leaning again. MODES 1, 6, 10 and
 //      11 fetch the left leaf from the study (ChasmLean, PoseFront).
-//  17  the study's views, 0 to 31 (tools/smoke_MAP27_17.cfg takes the screenshots; the board was tools/board27d_page.py). Its
+//  17  the study's views, 0 to 35 (tools/smoke_MAP27_17.cfg takes the screenshots; the board was tools/board27d_page.py). Its
 //      cameras are Es() (not E(), as 13's).
 // id's monsters are held still in every mode (Deactivate: dormant; map27.zs holdAll), but The Chasm's in MODE 11 and 12;
 // the tests bring their own where they need one. Each
@@ -4864,7 +4864,9 @@ class Map27Test : HingeTest
 			if (w == "") got++;
 			else s = s .. String.Format("%d %s; ", k + 1, w);
 		}
-		Check("stEveryPlaceReached48Wide", got == way.Size(), String.Format("%d of %d places; %s", got, way.Size(), s));
+		// (and the walker is stopped by a plinth and between two of them: 40 apart in the keepers' pod)
+		string w1 = Walk48("-608,440; -608,656"), w2 = Walk48("-648,440; -648,656");
+		Check("stEveryPlaceReached48Wide", got == way.Size() && w1 != "" && w2 != "", String.Format("%d of %d places; %sinto a plinth: %s; between two: %s", got, way.Size(), s, w1, w2));
 	}
 	bool Standing(Actor a) { return a && a.health > 0 && a.InStateSequence(a.CurState, a.SpawnState); }
 	void Study27(Actor mo)
@@ -5000,7 +5002,12 @@ class Map27Test : HingeTest
 		VThing(mo, 29, -528, 658, 270, -30, 80, "thing 3 from a slant", 18);
 		V(mo, 30, Es(-608, 400), 270, "the north pod from the hall, the keepers' pod behind him", 4);
 		V(mo, 31, Es(-460, 470), 120, "the south pod from the side", 6);
-		cur = 20 + 70 * 31 + 30;
+		// AFTER, while the house is still: the eve's things stand there under ten years' dust (map27.zs KeepThings)
+		V(mo, 32, A(-608, 470), 90, "AFTER, the still house: the south pod's three", 2);
+		V(mo, 33, A(-608, 340), 270, "AFTER, the still house: the finds' table and its two pillars", 8);
+		V(mo, 34, A(-350, 645), 0, "AFTER, the still house: the east pod's three");
+		VThing(mo, 35, -528 - SHIFT, 658, 270, 0, 64, "AFTER: thing 3, TINY's prints under the dust", 22);
+		cur = 20 + 70 * 35 + 30;
 	}
 	// === MODE=25: doorway 1 AFTER, the night room's door's old self as Doom's door, from both sides (tools/smoke_MAP27_25.cfg
 	// takes a screenshot every 6 tics through A and B, then saves and loads for D). A: from the yard, 160 before the frame
