@@ -476,7 +476,7 @@ class OnSideLobbyTest : EventHandler
 		}
 	}
 
-	// --- the clocked door (taken where it leans THEN) carried through both frames, in and back -------------------------------------------------------------------------
+	// --- the clocked door (taken from the fitters' trial frame THEN) carried through both frames, in and back -------------------------------------------------------------------------
 	void UseAround(PlayerPawn mo, string name)
 	{
 		int took = 0;
@@ -494,8 +494,8 @@ class OnSideLobbyTest : EventHandler
 	{
 		if (At())
 		{
-			Vector2 at = (200, 12288 + 960);                // (side22test.zs's Carry)
-			Put(mo, (at, level.PointInSector(at).floorplane.ZatPoint(at)), 0);
+			Vector2 at = (-192, 12288 + 1064);              // (side22test.zs's Carry: the fitters' trial frame)
+			Put(mo, (at, level.PointInSector(at).floorplane.ZatPoint(at)), 90);
 			PressUse(mo);
 		}
 		if (At()) Check("carryTookTheDoor", Carrying(), h.said);
@@ -1300,6 +1300,9 @@ int offGallery, ontoGallery, overAn, under, moved;
 			Actor a;
 			while (a = Actor(ai.Next())) if (a.args[0] == 64 && !InU(a.pos)) away.Push(a);
 			for (int i = 0; i < away.Size(); i++) away[i].Destroy();
+			// the turn: the clocked door out of the fitters' trial frame, where it is none (map22.zs, Quiet), into 124
+			let f = h.FindFrame(AjarDayReturn.TRIAL), g = h.FindFrame(124);
+			if (f && f.door && g && !g.door) h.Hang(h.Unhang(f), g);
 			let th = AjarThenHandler.Get();
 			if (th && th.joinedAt < 0) th.joinedAt = level.maptime;
 		}
