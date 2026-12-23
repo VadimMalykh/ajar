@@ -72224,8 +72224,12 @@ The second try, after the refusal above: no door that waits, no figure played by
 2. Go 1: R lies as won, as before; at the player's first step on the gantry the wave comes, alive, and fires up. What the player
    fires from the gantry is written down. Nothing has to be killed; the shutter at the gantry's east end (GSHUT) is open in every go.
 3. Go 2: R's first fight as before. The wave comes at self 1's first tic on the gantry, at the same places; self 1 crosses above,
-   can be shot (never harmed) and fires the written shots again, really, aimed again at what lives in R. R is won, and the steel
-   door open, only when the wave has come and is dead. No paradox at the gantry any more.
+   can be shot (never harmed) and fires the written shots again, really, aimed again at what lives in R. No paradox at the
+   gantry any more.
+   R is won, and the steel door open, on the first fight alone (changed the same day, before it was played: the wave must never
+   stand between go 2 and its plate; at first the win waited for the wave). The wave's death, by whoever's shots, opens the
+   STORES: a closet 128 north of the steel door, with a soulsphere, a box of rockets and a cell pack for the last hall (to be
+   tuned). Shut in go 1, where it is seen from the gantry; in go 3 its shutter opens at the tic it did in go 2.
 4. A plate in R winds the clock on to two seconds before self 1 comes.
 5. Go 3: R is its record, puppets only; self 1 fires nothing there.
 6. Seen ahead: in go 1 the pump shed is open and emptied; part 3's monsters in the relay room, the pond, the duct and the tower's
@@ -72239,35 +72243,40 @@ The plate: the west end of the first casing (5246,2656), before whoever drops in
 With the mancubi no posts, their scorches, soots, burns and floodlights are gone too (three bursting posts are left of seven).
 
 **The code.** `src/zscript/gantry.zs` (new; its head has the rules): AjarThirdSecond (20176, `ajarthird.second`), AjarThirdEmptied
-(20177, `ajarthird.emptied`), GantryBegin, GantryTick, GantryCome, GantryThere, GantryWrites, AimsAt, GantryOwed, GantryNext. Changed:
-third.zs (ThirdTick, ThirdBegin, ThirdNextGo, ThirdFuture, ThirdShutters: a win thing's args[2] keeps its shutter open, ThirdSchedule,
+(20177, `ajarthird.emptied`), GantryBegin, GantryTick, GantryCome, GantryThere, GantryWrites, AimsAt, GantryLives, GantryStores, GantryWon, GantryNext. Changed:
+third.zs (ThirdTick, ThirdBegin, ThirdNextGo, ThirdFuture, ThirdShutters: a win thing's args[2]: 1 keeps its shutter open, 2 makes it the stores'; HallLives leaves the wave out, ThirdSchedule,
 ThirdWind, ThirdWindHint), common.zs (CommonAim, CommonFired, CommonAimMissile, CommonDamaged), last.zs (LastRecordFire,
-LastSelvesFight), map_station.py (SECOND, WINDR, put3, mon3), LANGUAGE (MAP33_GO2, THIRD_SECOND1, THIRD_SECOND2, THIRD_SECONDWAIT).
+LastSelvesFight), map_station.py (SECOND, WINDR, put3, mon3), LANGUAGE (MAP33_GO2, THIRD_SECOND1, THIRD_SECOND2, THIRD_SECONDWAIT,
+THIRD_SECONDDEAD). The stores: map_station.py, STORE (3386), in the place of R's third east bay (power33.py's list of the bays too).
 
-**Checks.** `tools/mapcheck.py map_station`: 0 problems. On the package in `build/`:
-- `MAP=MAP33 MODE=8` (new, `tools/smoke_MAP33_8.cfg`): 29 checks, 0 failed (GLES too, on a scratch package of the same code). Go 1: the
-  wave comes on the first step and turns on the player, whose shots are written; go 2: the plate winds to 70 tics before self 1, the
-  wave comes at self 1's tic, 204 of 204 shots are fired again, 124 hit, 3793 damage of the wave's 6600; the steel door is shut
-  while any of it lives and open after; go 3: up to 38 puppets, nothing real, no shot fired again. By teleports; R's first
-  fight and the rest of the wave are killed by script; the end for a plate never held is switched off (no self of it holds one).
-- `MODE=1`, the three goes to the exit: 359 checks, 0 failed.
-- `MODE=6` (the cfg holding USE for 40 tics; `windByUse` passed) 73 checks and `MODE=2` 60 checks, 0 failed, both once, on the scratch package.
-  Mode 2's paradox is now the one of the plate left for the last time: go 2 idle in its box is no longer stopped at the gantry.
-- Not run: modes 3, 4, 5 and 7 (7's two views of a dead mancubus's post are not taken any more), skills other than 3, the other maps.
-  In all of them the script's player has god mode, but for go 1 on the gantry: there the health lost is measured.
+**The steel door and the wave.** STEEL's face had a block-monsters line already (`ajartime.shutter`, nomonsters), so nothing was
+added: a baron and a cacodemon driven at the open door stop at it, the player goes through. The stores' shutter has one too.
+
+**Checks.** `tools/mapcheck.py map_station`: 0 problems. All on the package in `build/`, 0 failed. That package is the build of
+c4fca85f with MAP33's wad made again by its generator alone and the changed scripts and texts put in, not a full `./build.sh`
+(the old wad made the same way was the full build's, byte for byte; the new map asks for no picture the package lacks).
+- `MAP=MAP33 MODE=8` (`tools/smoke_MAP33_8.cfg`): 36 checks. Go 1: the wave comes on the first step and turns on the player, whose
+  shots are written; the stores shut. Go 2: the steel door opens on the first fight alone, before the wave came, and stays
+  open; the plate winds to 70 tics before self 1; the wave comes at self 1's tic; 204 of 204 shots fired again, 135 hit, 4027
+  damage of the wave's 6600; no monster through the open steel door; the stores shut while any of the wave lives, open after with
+  their three things. Go 3: puppets only, no shot fired again, the stores' shutter at go 2's tic. By teleports; R's first fight and
+  the rest of the wave are killed by script.
+- `MODE=1`, the three goes to the exit: 359 checks. Go 2 leaves R at its win, before self 1 comes; the wave is never fought there.
+- `MODE=2`: 60 checks (its paradox is the one of the plate left for the last time). `MODE=6`: 73 checks.
+- Not run: modes 3, 4, 5 and 7 (7's two views of a dead mancubus's post are not taken any more), skills other than 3, the other
+  maps; GLES not since the stores. In all of them the script's player has god mode, but for go 1 on the gantry.
 
 **How hard the crossing is.** At a run from end to end (121 tics): 0 health lost in every run. Standing at the rail and firing for 20
 seconds: 394, 786, 2269 and 2438 lost in four runs, without armour; standing in the middle for 4 seconds: 86, 452 and 458.
 
-**A thing to decide: go 2's time.** Until now R had to be won before self 1 came. Now go 2 can only begin on the wave when self 1
-comes, and must still be on plate 2 for 15 seconds while self 1 holds plate 1. If go 1 runs over, rings the alarm at once and holds
-its 30 seconds and no more, go 2 has about 15 seconds to kill the ten (reckoned from the routes' tics, not played); if it does not, the
-go ends with "left its plate for the last time". Each second go 1 stays on the gantry or on its plate gives go 2 one more, and the
-line on go 1's first step says so. Nothing in the level enforces it.
+**Go 2's time.** Decided: the wave holds nothing. A go 1 that dashed over costs go 2 only the stores: it can leave R as soon as the
+first fight is won, the wave come or not, and be on plate 2 as before this task. Each second go 1 stays on the gantry or on its
+plate gives go 2 one more for the ten, and what go 1 shot from up there is shot for it.
 
 **What go 2 loses.** The two chaingunners and two imps of the tower's passage no longer stand alive across from the yard's floor in
 go 2 (nor in go 1): no fire from there, and nothing there for the groups to turn on.
 
 **Left rough.** The bays of the chaingunners stand empty. The wave comes in one fog, always at the same ten places. The rail's far side
 (the wall) is out of the barons' reach. The plate's picture is the one of a self on a plate. What go 1 leaves of the
-wave does not matter to go 2 (it comes whole again). The timetable's line says "him", the level's other lines "it".
+wave does not matter to go 2 (it comes whole again). Shots can still cross the steel door's line; nothing walks
+or flies over it. What the stores hold is a guess.

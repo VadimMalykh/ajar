@@ -1187,9 +1187,10 @@ extend class AjarTimeHandler
 			}
 			if (!any && !HasWinner(i)) continue;
 			bool lives = HallLives(i);              // (every tic: it follows the hall's monsters)
-			if (alive || lives || GantryOwed(i)) continue;     // (gantry.zs: its second wave is still to come)
+			if (alive || lives) continue;
 			wonTic[i] = ot;
-			Say(any ? "The hall is won: the shutters it held shut open." : "Nothing lives here any more: the way on opens.");
+			string gw = GantryWon(i);               // (gantry.zs: its second wave is still to come)
+			Say(gw != "" ? gw : any ? "The hall is won: the shutters it held shut open." : "Nothing lives here any more: the way on opens.");
 		}
 		// a watched self comes into its place while the hall is not won
 		for (int w = 0; w < watches.Size(); w++)
@@ -1228,7 +1229,7 @@ extend class AjarTimeHandler
 		Actor a;
 		while (a = Actor(it.Next()))
 		{
-			if (!a.bIsMonster || HallAt(a.pos.xy) != h) continue;
+			if (!a.bIsMonster || HallAt(a.pos.xy) != h || gwMon.Find(a) < gwMon.Size()) continue;     // (its second wave holds nothing: gantry.zs)
 			if (a.health > 0)
 			{
 				lives = true;
@@ -1254,7 +1255,7 @@ extend class AjarTimeHandler
 			AjarShutter s = FindShutter(winners[i].args[1]);
 			if (hi < 0 || !s) continue;
 			int part = halls[hi].args[1];
-			bool want = winners[i].args[2] || tgo < part || (tgo == part && wonTic[hi] >= 0) || (tgo > part && wonTic[hi] >= 0 && ot >= wonTic[hi]);
+			bool want = winners[i].args[2] == 2 ? GantryStores(hi) : winners[i].args[2] == 1 || tgo < part || (tgo == part && wonTic[hi] >= 0) || (tgo > part && wonTic[hi] >= 0 && ot >= wonTic[hi]);
 			HoldShutter(s, want, now);
 		}
 		ThirdLocks(now);
@@ -1403,7 +1404,7 @@ extend class AjarTimeHandler
 			int hi = HallIx(watches[w].args[1]);
 			if (watchTic[w] >= 0 && hi >= 0 && halls[hi].args[1] == tgo)
 			{
-				tLine.Push(String.Format(GantryOn() && w == gwW ? "%d comes onto the gantry  %s  (the hall's second wave comes with him)"
+				tLine.Push(String.Format(GantryOn() && w == gwW ? "%d comes onto the gantry  %s  (the hall's second wave comes with it)"
 					: "%d comes onto the gantry  %s  (the hall below must be won)", s + 1, ThirdClock(watchTic[w])));
 				tColor.Push(colours[min(s, 2)]);
 			}

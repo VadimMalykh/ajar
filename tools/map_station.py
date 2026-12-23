@@ -129,6 +129,7 @@ SKY = 448                       # an open yard's sky
 YARD, WORK, RT, BOIL = 3341, 3342, 3343, 3344          # the window halls' sector tags
 GANTRY = 3346                   # the gantry: R's second tag, the watched place
 GATE, GSHUT, STEEL, EXIT, OUT, RELAYSHUT = 3351, 3352, 3353, 3354, 3355, 3356
+STORE = 3386                                    # the stores beside the steel door (R's second wave dead opens them)
 TOWER, TSHUT = 3347, 3357       # the cooling tower (window hall 5) and its exit's shutter
 LASTT, ALARM = 3358, 3359       # the last hall L (its floor, pedestals, bays, cabinets, steps); stand 3's gate
 # the lobbies (ajarthird.lock): each window hall's outer shutter, inner shutter, lobby
@@ -1006,7 +1007,7 @@ CASINGS = [(5248, 2560, 5888, 2752), (6208, 2560, 6848, 2752)]       # the two t
 SPIDER_PIT = (5888, 2496, 6208, 2816)                                 # between them, 40 deep
 CONDENSERS = [(5376, 2880, 5568, 3072), (6528, 2880, 6720, 3072)]    # 32 deep
 BAYS = [(5376, 2048, 5472, 2144), (6016, 2048, 6112, 2144), (6624, 2048, 6720, 2144),     # south wall
-        (6944, 2304, 7040, 2400), (6944, 2560, 7040, 2656), (6944, 3072, 7040, 3168)]     # east wall, 96 high
+        (6944, 2304, 7040, 2400), (6944, 2560, 7040, 2656)]     # east wall, 96 high (a third, by the steel door, is the stores now)
 CASING_H, PIT_SPIDER, PIT_COND, BAY_H = 96, 40, 32, 96
 rfeat = [(c, dict(floor=RF + CASING_H, side="AJBOLT", ftex="AJTRIMF", color=STEELC)) for c in CASINGS]
 rfeat.append((SPIDER_PIT, dict(floor=RF - PIT_SPIDER, ftex="AJPIT", light=150)))
@@ -1038,7 +1039,7 @@ POSTS = [(68, *MID(CONDENSERS[0]), 270, CONDENSERS[0], 1), (68, *MID(CONDENSERS[
          (71, 5900, 2200, 90, None, 4)]
 # THE SECOND WAVE (gantry.zs; PLAN.md, "MAP33: the gantry fight and part 3 seen ahead: the rough version"): it comes
 # when self 1 steps onto the gantry, in go 1 for the player, in go 2 at that tic again: the four mancubi on the casings
-# and three in the bays' chaingunners' place (barons, on the floor north of the casings, open to the gantry's shots and
+# and three in the place of the bays' chaingunners (barons, on the floor north of the casings, open to the gantry's shots and
 # theirs to it) are no posts any more; three cacodemons over the south side. (kind, x, y, angle, z over the floor, skill)
 SECOND = [(67, 5408, 2656, 90, 0, 1), (67, 5728, 2656, 90, 0, 2), (67, 6368, 2656, 90, 0, 1), (67, 6688, 2656, 90, 0, 3),
           (3003, 5720, 2860, 90, 0, 1), (3003, 6048, 2880, 90, 0, 1), (3003, 6376, 2860, 90, 0, 3),
@@ -1561,6 +1562,17 @@ items(2046, (4900, 2480))
 ajartime.shutter(m, (7040, 2944), (7040, 2816), (1, 0), RF, STEEL, nomonsters=True, color=G_WAY)
 MOUTHS.append(((7040, 2944), (7040, 2816)))
 ajarmap.stairs(m, (7056, 2816), (7056, 2944), (1, 0), RF, -RF, steps=8, depth=32, ceil=G + 128, color=G_WAY)
+# THE STORES, in the place of R's third east bay, 128 north of the steel door: a closet behind a shutter that the death
+# of R's second wave opens (gantry.zs), with something for the last hall (rough, to be tuned). It is of the hall
+# (id RT), so that go 3 sees in it what go 2's record has
+ajartime.shutter(m, (7040, 3168), (7040, 3072), (1, 0), RF, STORE, nomonsters=True, color=G_WAY)
+no_monsters((7056, 3072), (7056, 3168))                  # (the closet is of the hall: its border there too)
+STORE_BOX = (7056, 3072, 7152, 3168)
+m.sector(rect(*STORE_BOX), floor=RF, ceil=RF + 128, light=176, color=G_WAY, id=RT)
+items(2013, (7116, 3120))
+items(2046, (7090, 3096))
+items(17, (7090, 3144))
+ajarthird.win(m, 7000, 3120, H_R, STORE, wave=True)
 # the passage on to stand 2 over the last hall (below), from the west
 m.sector(rect(7312, 2816, 7616, 2944), ceil=128, light=176, color=G_WAY)
 # stand 2's supplies, before it: a soulsphere, a blue armour, 2 cell packs, 2 boxes of rockets

@@ -7,7 +7,9 @@
 //    fight. Nothing waits for its death.
 //  * in the hall's go (go 2) it comes at the tic that self comes into the place by its record (watchTic), at the same
 //    points. The self there can be shot (never harmed) and fires again what it fired from there, aimed again at what
-//    lives in the hall. The hall is not won before the wave has come and is dead.
+//    lives in the hall. The hall's win does not wait for it (it never stands between that go and its plate): its
+//    death, whoever's shots did it, opens the hall's STORES, the shutters of the AjarThirdWin things with args[2] 2
+//    (ajarthird.win, wave=True), shut until then; in a later go they open at the tic they did (gwDone).
 //  * in a later go the hall's record shows all of it (its missiles and puffs too): nothing comes, nothing is fired.
 // At the start of each go up to the hall's own what the go before left of the wave goes, and the kill counters with it.
 // One such hall to a map. And AjarThirdEmptied (20177, ajarthird.emptied): what lies to be picked up in its sector is
@@ -22,7 +24,7 @@ extend class AjarTimeHandler
 	Array<AjarThirdEmptied> emptied;
 	int gwHi, gwW;              // the hall and the watch (indices; gwHi is only right with a wave: GantryOn)
 	int gwCame;                 // the tic of this go at which the wave came (-1: not yet)
-	bool gwSaid;                // said that the hall waits for it
+	int gwDone;                 // the tic of the hall's go at which all of it was dead (-1: not; kept for the later goes)
 	Array<Actor> gwMon;         // the wave's monsters of this go, and which of them count as kills
 	Array<int> gwKill;
 	// the tests: what the watched self fired again from the place in this go, of that what hit, the damage it did
@@ -40,7 +42,7 @@ extend class AjarTimeHandler
 		AjarThirdSecond a;
 		while (a = AjarThirdSecond(it.Next())) seconds.Push(a);
 		if (!seconds.Size()) return;
-		gwCame = gwHi = gwW = -1;
+		gwCame = gwDone = gwHi = gwW = -1;
 		int n = seconds[0].args[1];
 		gwHi = HallIx(n);
 		for (int i = 0; i < watches.Size(); i++) if (watches[i].args[1] == n) gwW = i;
@@ -62,10 +64,9 @@ extend class AjarTimeHandler
 				if (!v.owner && !v.bDropped && v.CurSector == emptied[i].CurSector) v.bInvisible = tgo < emptied[i].args[0];
 		}
 		if (!GantryOn()) return;
-		if (tgo <= GantryPart()) GantryClear(mo);
+		if (tgo <= GantryPart()) { GantryClear(mo); gwDone = -1; }
 		gwMon.Clear(); gwKill.Clear();          // (after the hall's go they are the hall's: held unseen under its record)
 		gwCame = -1;
-		gwSaid = false;
 		gwShots = gwHits = gwDealt = 0;
 	}
 
@@ -89,11 +90,30 @@ extend class AjarTimeHandler
 	// ThirdTick, after the earlier selves are where they are, before the fights.
 	void GantryTick(PlayerPawn mo)
 	{
-		if (!GantryOn() || gwCame >= 0) return;
+		if (!GantryOn()) return;
+		if (gwCame >= 0)
+		{
+			if (tgo != GantryPart() || gwDone >= 0 || GantryLives()) return;
+			gwDone = ot;
+			LastSay(GantryWords("THIRD_SECONDDEAD"));
+			return;
+		}
 		bool now;
 		if (tgo == GantrySelf() + 1) now = mo.health > 0 && OnGantry(mo.pos.xy);
 		else now = tgo == GantryPart() && watchTic[gwW] >= 0 && ot >= watchTic[gwW];
 		if (now) GantryCome(mo);
+	}
+
+	bool GantryLives()
+	{
+		for (int i = 0; i < gwMon.Size(); i++) if (gwMon[i] && gwMon[i].health > 0) return true;
+		return false;
+	}
+
+	// (ThirdShutters) Are hall i's stores open?
+	bool GantryStores(int i)
+	{
+		return GantryOn() && i == gwHi && tgo >= GantryPart() && gwDone >= 0 && ot >= gwDone;
 	}
 
 	void GantryCome(PlayerPawn mo)
@@ -160,16 +180,11 @@ extend class AjarTimeHandler
 		return InCommon(to);
 	}
 
-	// (ThirdFuture) Hall i's first fight is over: does its win wait for the wave? (Living, it is the hall's: HallLives.)
-	bool GantryOwed(int i)
+	// (ThirdFuture) What is said when hall i is won and its wave is still to come ("": nothing of the wave's).
+	string GantryWon(int i)
 	{
-		if (!GantryOn() || i != gwHi || gwCame >= 0) return false;
-		if (!gwSaid)
-		{
-			gwSaid = true;
-			if (watchTic[gwW] >= 0) Say(String.Format(GantryWords("THIRD_SECONDWAIT"), ThirdClock(watchTic[gwW])));
-		}
-		return true;
+		if (!GantryOn() || i != gwHi || gwCame >= 0 || watchTic[gwW] < ot) return "";
+		return String.Format(GantryWords("THIRD_SECONDWAIT"), ThirdClock(watchTic[gwW]));
 	}
 
 	// (ThirdWind, ThirdWindHint) The tic the wave comes, while winding on would go to WIND_LEAD before it (else -1).

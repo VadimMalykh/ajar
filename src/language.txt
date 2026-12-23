@@ -6,10 +6,11 @@
 [enu default]
 
 MAP33_GO1 = "Go 1 of 3. The gatehouse of the power station. This go is the first part,\nthe yellow way along the north: the coal yard, the boiler house, the gantry,\nstand 1 over the switchgear hall. Plate 1 there rings the alarm: hold it\n30 seconds in all, and the door with a clock on it opens, into the next part.";
-MAP33_GO2 = "Go 2 of 3. The start again: your first go is setting off behind the glass.\nThis way is the second part, the green one through the middle: the workshop,\nthe turbine hall (a second wave comes there with your first self on the\ngantry: it is won with both dead), stand 2: at the alarm hold plate 2,\n15 seconds in all while plate 1 is held.";
+MAP33_GO2 = "Go 2 of 3. The start again: your first go is setting off behind the glass.\nThis way is the second part, the green one through the middle: the workshop,\nthe turbine hall (won, it opens the steel door; with your first self on the\ngantry more of them come, for its stores), stand 2: at the alarm hold plate 2,\n15 seconds in all while plate 1 is held.";
 MAP33_GO3 = "Go 3 of 3. The start again: your first two goes are setting off behind the\nglass. This way is the third part, the red one along the south: the\nswitchyard, the pond and its tower, the duct, stand 3. At the alarm its gate\nopens: cross the hall to the exit door, open while both plates are held,\nand up behind it, in the control room, the master switch ends the level.";
 MAP33_WAY1 = "the gantry opens %s";
-THIRD_SECOND1 = "The hall below is your second go's fight, and this is its second wave.\nWhat you shoot from up here is shot for you then, and the longer you\nstay up here, the longer that go has for it.";
-THIRD_SECOND2 = "Your first self is on the gantry, and the hall's second wave comes.\nWhat was shot from up there is shot again.";
-THIRD_SECONDWAIT = "The first of them are dead. More come with your first self on the gantry,\nat %s: the plate on the turbine winds the clock on.";
+THIRD_SECOND1 = "The hall below is your second go's fight, and this is its second wave.\nWhat you do to them from up here is done again for that go: once they\nare all dead there, the stores beside the steel door open for it.";
+THIRD_SECOND2 = "Your first self is on the gantry, and the hall's second wave comes.\nWhat was shot from up there is shot again. All of them dead opens\nthe stores beside the steel door.";
+THIRD_SECONDDEAD = "Nothing of the second wave lives: the stores beside the steel door are open.";
+THIRD_SECONDWAIT = "The hall is won: the steel door is open. More of them come with your\nfirst self on the gantry, at %s: all of them dead opens the stores beside\nthe door. The plate on the turbine winds the clock on to them.";
 THIRD_WINDHINT = "Your earlier self is %s away.\nThe plate on the wall winds the clock on.";
