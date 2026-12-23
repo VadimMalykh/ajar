@@ -72670,3 +72670,59 @@ BIG RUN / TINY from the mouth and from the annex, the front along the keepers' w
 house, the stumps, the planks and the leaf on the floor with the cyberdemon by them once Doom is out.
 **For Vadim's eye when he plays** (Claude's choices, none his word): planks, not bars (MAP23's big run has none); the
 skull kept at 11 and the site's finds at 4 to 10 and 12 to 14; the three finds moved to make the south pod free.
+
+## MAP21: the forty-year door in a test frame, a rough version (2026-12-23)
+
+Vadim, 2026-12-23: the ivory door hanging in Machine 7 on the evening of the 14th "makes no sense, because the machine
+is being prepared for the next day's experiment"; the Institute collects it from the bus on the 14th "and hangs it in a
+separate test frame, like the trial frame at the depot"; the player comes through it from NOW into THEN out of that
+frame, and it is he who puts it into the machine and runs it, in MAP25 and not before. Task map21-test-frame, stage 1: a
+rough version to play (a worker on Opus for Claude on Fable). It takes in option A of "A way out that does not start
+the machine" (Owed, MAP21).
+
+**What is built.**
+- *The test frame* 102 NOW / 122 THEN, the clocked door's alone at both times, the door hung in it at the start
+  (`tools/map_longrun.py`, TF, `stand()`). It stands free on the hall's west floor, west of the machine: the mouth
+  x 224..288 at y 352, facing south as the machine's; the body x 208..304, y 352..408, feet from 328 to 432. Two posts
+  and a lintel on feet, boarded in behind; 80 of floor to the machine, 208 to the west wall. The mouth lies 32 north of the
+  machine's (320): seen from the start (512, 64) the machine's corner then just clears it. A door is entered from one side
+  only (a portal line has one front), so the stand has one mouth and a back, as every frame in the game.
+  Over the mouth the body goes up to the ceiling: the mouth's sector ends at the frame's head (96), and what is over
+  it is a wall face up to the hall's ceiling (256). It is drawn as two props and a brace jacked to the ceiling. The posts
+  (144), the side boards (104) and the feet (6) are lower, with the hall seen over them.
+  THEN new pine, the plate TEST FRAME and the fitters' paper tag FOUND HUNG / ON A TOWN BUS. / NOT OURS. on the lintel,
+  TEST FRAME stencilled on its back; NOW the same grey with dust, the plate faded, of the tag the nail and a corner
+  (`tools/gfx_testframe21.py`).
+- *The machine* takes no door and never runs. THEN its own shutter is down over its mouth (MAP25's SHUTTER, laid as
+  MAP28's on the 13th), its body behind it, no frame 121. NOW frame 101 stands empty with no twin (`ajarthen.CLOCK_SHUT`,
+  args[4] 13; `then.zs` ClockedRefuses): the clocked door gets "At the other time the machine is shut. / The clocked door
+  cannot open onto it.", any other door "This frame takes only the clocked door."
+- *The desk* THEN: "Locked off for the night. / Experiment 1 is tomorrow."; NOW smashed, as it was.
+- *The night keys' box* THEN (`post21.key_box`, laid by MAP21 alone; `map21.zs` AjarNightKeys, thing 20585, tid and line
+  2142): a steel cabinet 64 wide, 12 deep, 64 high at x 408..472 against the north wall, west of the brass shutter, DUTY
+  ROOM / NIGHT KEYS 1 AND 2 over its two locks. Lines: "Two keys turn here: 1 and 2.", "Key 1 is missing.", "Key 2 is
+  missing."; with both "You turn both keys. / The duty room's shutter goes up."; after "Both keys are turned. / The shutter
+  stays up." The shutter goes up for good with its sound; no light changes, no other sound.
+- Gone: the machine's start, run and stop with their lines, the hall's light (tag 2102).
+
+**The model** (`tools/puzzle21.py`, `test_frame()`; until now `MACHINE_BUILT`): 102/122 for 101/121, the turning of the
+keys a key of its own ("t") taken at the box in the hall THEN with keys 1 and 2, for good. Solvable in 16 door
+actions, 4,299,141 states, 0 stuck, nothing can be lost for good; CPython, 1468 s and 2766 MB at most when run by itself:
+about 300 MB under the build's cap of 3 GB, so a further action in this model may not fit.
+`describe()` unpacks a state's ten fields again.
+
+**Checked** (the quick build of 2026-12-23): MODE 1, the whole level by the solver's way out to MAP22, 107 checks, 0 failed;
+MODE 2 17, 4 23, 9 49, 40 10 and 44 10, 0 failed; the view modes 3, 5, 7, 8, 41, 42 and 43 run to their end. New: MODE 45,
+the test frame's and the box's views (`tools/smoke_MAP21_45.cfg`), looked at in the main renderer and with
+`+vid_preferbackend 2`. `portalcheck.py`: 102 and 122 clean. `mapcheck.py map_longrun`: four SLOTs, all on top of the
+stand's side boards (104 up, out of reach). `pkgdiff.py` against main's package: of the maps only MAP21 differs, MAP25 and
+MAP28 are byte for byte the same.
+
+**Left for the second stage.**
+- The stand and the night keys' box in MAP25 and MAP28 (the same hall): the box there under a shut lid or its shutter's
+  state settled, since MAP25's player holds keys 1 and 2 for the desk.
+- `STORY.md` point 8 and the gaps, "The machine starts twice"; "Owed", MAP21 (the item above, A) and MAP22.
+- The final look: the timber, the part over the mouth up to the ceiling, the stand from behind; what the hall's walls say.
+- Tests: `leaf.zs`'s case of a leaf between the machine's wings has no map now (it was MODE 9's first check: MAP25's
+  frame 170 is the same place); the look boards' scripts (`tools/board21_shots.sh`, `tools/clockdoor_shots.sh`) were not
+  run on the new places.
