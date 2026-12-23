@@ -62,26 +62,30 @@ MONSTERS = {3004, 9, 3001, 3002, 58, 65, 69, 3003, 66, 3006, 3005, 67, 68, 71, 6
 # MAP25's (decor25.zs), MAP33's detail (decor33.zs), MAP25's AFTER look (after25look.zs: wall sprites, markers),
 # the rig's crew boards and plates (rig.zs: wall sprites), MAP29's (map29.zs: unseen voices, the stop's post, the works order,
 # the fitters' notices on the rails and the lantern's lintel, the porch's board, the ways' hours boards; map29town.zs: the
-# market's clock; map30.zs: the market's clock THEN, the safe deposit's porch clock and board)
+# market's clock; map30.zs: the market's clock THEN, the safe deposit's porch clock and board; checkframe.zs: MAP28's models)
 ON_WALL = {20043, 20045, 20047, 20048, 20051, 20052, 20053, 20071, 20165, 20171, 20193, 20199, 20202, 20203,
            20182, 20210, 20211, 20212, 20214, 20220, 20221, 20222, 20223, 20233, 20234, 20235, 20252, 20450, 20451,
            20422, 20460, 20461, 20463,
            20572, 20574, 20575, 20576, 20577, 20578, 20580, 20582, 20583, 20584, 20701,
-           20710, 20711}  # (the end room lab: a latch in its plate, the door D's thing before it, the
+           20710, 20711, 20920}  # (the end room lab: a latch in its plate, the door D's thing before it, the
                                         # lamps, the painted letters)
 # (20098: MAP17's checker lamps, AjarCheckLamp, radius 6: on a post against a wall)
+# the eve's and the study's furniture (eve27.zs, eve27body.zs, study27.zs; in MAP23's specimen room THEN, spec23.py): pictures
+# that nothing touches, half a unit off a wall some of them; only 20302, their unseen solid block, has a body (args[2]),
+# and it may touch the wall it stands against (9800: Doom's point light, no body either)
+FURNITURE = {9800, 20300, 20301, 20320, 20321, 20322, 20330, 20331, 20332, 20333, 20334, 20335}
 RADIUS = {20098: 6, 20213: 10, 3002: 30, 58: 30, 69: 24, 3003: 24, 3005: 31, 67: 48, 68: 64, 71: 31, 66: 20, 16: 40, 20462: 20, 20464: 40}
 for t in m.things:
     x, y = t["x"], t["y"]
-    s = sector_at(x + 0.5, y + 0.5)
+    s = sector_at(x + 0.5, y + 0.5) or (sector_at(x, y) if t["type"] in FURNITURE else [])
     if not s:
         print(f"VOID thing {t['type']} at {x},{y}")
         bad += 1
         continue
     sec = m.sectors[s[0]]
     ty = t["args"][1] if t["type"] == 20169 else t["args"][0] if t["type"] == 20174 else t["type"]     # (a fallen thing, ajarthird.fallen, or a comer, ajarthird.comer: where its monster will stand)
-    r = RADIUS.get(ty, 20 if ty in MONSTERS else 16)
-    if t["type"] in (20001, 20002) or t["type"] in ON_WALL:
+    r = t["args"][2] - 1 if ty == 20302 else RADIUS.get(ty, 20 if ty in MONSTERS else 16)
+    if t["type"] in (20001, 20002) or t["type"] in ON_WALL or t["type"] in FURNITURE:
         continue
     for dx in (-r, 0, r):
         for dy in (-r, 0, r):

@@ -1332,13 +1332,16 @@ int offGallery, ontoGallery, overAn, under, moved;
 		if (ViewAt(10)) { vn = 10; ViewTo(mo, "door: T, from T's floor at B's west rim down through B into pit B", T3(88, 240, 41), T3(256, 365, -557)); }
 		if (ViewAt(11)) { vn = 11; View(mo, "door: T, from T's floor under the ledge's edge, up", T3(256, 180, 41), 270, -70); }
 		// the automap (smoke_MAP22_22.cfg: am_showkeys_always 1): key 1 lying on the lobby's floor, its pair in T, the
-		// player beside the pair in T: the pair's key mark is drawn (GZDoom draws every key lying, +NOTONAUTOMAP or not)
+		// player beside the pair in T: no mark there (GZDoom draws every key that has its pick-up flag: the pair has none,
+		// onsidelobby.zs TouchKeys), the key's own on the lobby's floor
 		if (tic == 20 + 70 * 11) Actor.Spawn("AjarKey1", U3(300, 200, 0));
 		if (ViewAt(12))
 		{
 			vn = 12;
 			Inventory kt = lh.pt.Size() ? lh.pt[lh.pt.Size() - 1] : null;
 			Info(String.Format("door: the key's pair %s", kt ? V3(kt.pos) : "none"));
+			Inventory ku = lh.pu.Size() ? lh.pu[lh.pu.Size() - 1] : null;
+			Check("theKeysPairIsNotOnTheAutomap", ku is "AjarKey1" && kt is "AjarKey1" && ku.bSpecial && !kt.bSpecial);
 			View(mo, "door: the automap in T beside the key's pair", kt ? kt.pos + (0, 96, 0) : T3(300, 300, 41), 270, 0);
 		}
 		// views 8 and 10 again through a narrow field of view (smoke_MAP22_22.cfg: fov 15), the far end close

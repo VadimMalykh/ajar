@@ -430,8 +430,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   **Taken out 2026-12-21** on his word (to A, take it out): "Yes, I agree with A, but for new puzzle let's consider
   some other map. map19 is already puzzle heavy, I don't think we need to further complicate it. Maybe map18?" Removed
   by the task far-side-out ("You are the far side: the prologue taken out of MAP19", at the end): MAP19 is again as
-  before the prologue, the start in the pass hall. **Owed:** the idea as a puzzle of its own in another map (the map
-  and the design are with the Fable session; MAP18 is his suggestion); all the prologue's code is in history at
+  before the prologue, the start in the pass hall. ~~**Owed:** the idea as a puzzle of its own in another map (the map
+  and the design are with the Fable session; MAP18 is his suggestion)~~ (not owed: dropped altogether later that
+  day, "I guess let's remove that idea completely"; "You are the far side: dropped", at the end); all the prologue's code is in history at
   `f85bbf9`.
 
 ### MAP20 "High Water"
@@ -508,14 +509,20 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP22 "Day Return"
 
+**Played by Vadim, 2026-12-23: "map22 and 26 were also played, all good (for side frames)."** That closes his play
+of the lobby on its side, of room 106 after its three mends and of the lobby's frame as a secret under its hatch
+(the first two items below). Not closed by it: the traces in MAP02, MAP10 and MAP30 (other maps), and the start NOW
+(task `map22-start-now`, another session's).
+
 - **The lobby on its side** (agreed with Vadim 2026-12-21, "yes, go with A"): **built 2026-12-21, merged 2026-12-22
-  (task `side-lobby-22`), not played by him** ("MAP22: the lobby on its side, as built",
-  at the end). Owed: his play of it (the baron on the gallery after the turn; key 1 lies in room 106 since 2026-12-22,
+  (task `side-lobby-22`), played by him 2026-12-23 ("all good (for side frames)")** ("MAP22: the lobby on its side, as built",
+  at the end). ~~Owed: his play of it~~ (played; as built: the baron on the gallery after the turn; key 1 lies in room 106 since 2026-12-22,
   the way through A, the ledge, T's floor and B is a secret: the next item; his bones on the gallery in MAP02, MAP10 and MAP30); then the start NOW (below) fitted round it.
   Left as built: B's box reaches the rail (the design had the baron passing south of it). ~~The doorway's far end in
   the copies shows the frame's face, not the square~~ (mended 2026-12-22: the square turned beyond it, ground and
-  sky; "The doorway in T and the copies"). Open, small: with `am_showkeys_always` on the key's pair in T shows on the
-  automap; looking up T's doorway the sky is plain blue, not U's clouds. Should frames
+  sky; "The doorway in T and the copies"). ~~Open, small: with `am_showkeys_always` on the key's pair in T shows on the
+  automap; looking up T's doorway the sky is plain blue, not U's clouds.~~ (both mended 2026-12-23: "MAP22: small mends",
+  at the end). Should frames
   A and B leave a trace in the hotel forty years on (MAP02, MAP10, MAP30)? His answer 2026-12-22: "Yes, let's leave
   some trace of side frames there, but not functional": **built 2026-12-22 (task `side-trace`), not played by him**
   ("MAP02, MAP10, MAP30: the side frames' trace", at the end). Room 106's lying frame and niche left theirs too
@@ -525,10 +532,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 - **The lobby's lying frame as a secret under a hatch, as MAP26's** (Vadim, 2026-12-22: "Can we actually make it same
   way (as a secret) in map22 hall? And left it open in map22 room, so the player first learns concept and than maybe
   notice that frame in hall and figure out how to open it?"; then "Yes go with key and lobby's frame as a secret"):
-  **built 2026-12-22 (task `map22-lobby-hatch`), not played by him** ("MAP22: key 1 in room 106, the lobby's frame a
+  **built 2026-12-22 (task `map22-lobby-hatch`), played by him 2026-12-23 ("all good (for side frames)")** ("MAP22: key 1 in room 106, the lobby's frame a
   secret under a hatch", at the end). To look at when playing: is the slip on hook 1 (106) read, or found by USE at the
   desk; is room 106 found by the number on its door; is the lying frame there understood as the way to key 1; is the
   hatch in the lobby noticed after that, and opened; is the soulsphere up on the gallery seen from the floor, and wanted.
+  (Of these he named nothing on 2026-12-23: taken as nothing wrong.)
 - **The start: NOW, in the depot's ruin, the door hung in the fitters' trial frame** (decided with Vadim
   2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end; `STORY.md`,
   point 8 and "Two of him on the 14th"). The level starts THEN on the square and nothing says how he came forty
@@ -609,10 +617,15 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   Asked 2026-12-13 ("All should be identical (for it's corresponding time), because it's the same place") and built
   the same day: NOW's square is THEN's forty years on, houses round it, in MAP22, MAP10, MAP29 and MAP30, and MAP28's
   night square is MAP22's THEN ("The squares joined: the benches and the checker in step", at the end). **Not played
-  by him.** Left of it, in every map: the nook 32 wide between the east bench's end and the first-aid post's wall
-  (mapcheck's SLOT; it leads nowhere).
+  by him.** ~~Left of it, in every map: the nook 32 wide between the east bench's end and the first-aid post's wall
+  (mapcheck's SLOT; it leads nowhere).~~ Mended 2026-12-23: the bench stands against the wall, the bin at its other end
+  ("MAP22: small mends", at the end).
 
 ### MAP23 "Sleeping Dogs"
+
+**Played by Vadim, 2026-12-23: "map23 played, all looks good."** That closes what waited for his play below: the
+stock rigs in the whole map, the keepers' specimen room, the bone room's revenants as mounted. **MAP23 owes nothing
+of its own**; the one thing open that is named here is MAP27's (the keepers' things on the eve: "Owed", MAP27).
 
 - ~~**The stones go; the stock rigs bring the animals** (Vadim, 2026-12-20: "maybe we could figure out the way to
   get rid of that stones, and use something built after that rig2, that can get more anymals from the future?").~~
@@ -622,27 +635,16 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   the keepers' story and the stock rigs", at the end, "as built".
   The plates say "REACH: TEN YEARS ON", not "REACH AS SET: ..." (2026-12-22, "Rig 2 and the check frame", at the
   end: no machine is set, each only turns its leaf forward): built so.
-- **The keepers' specimen room: MAP27's study in MAP23** (Vadim, 2026-12-21: "in map23 we probably see part of
+- ~~**The keepers' specimen room: MAP27's study in MAP23** (Vadim, 2026-12-21: "in map23 we probably see part of
   the same department, who were studying Doom animals ... So what if we add to map23 some part of map27 that had
-  Doom things lab and maybe something else?"; agreed the same day: "Yes, let's add this, not builds for map23 in
-  this session, only plan and story"). **Nothing built; a design first.** "MAP23 and MAP27: the keepers are the
-  part that stays", at the end. To build:
-  - THEN: MAP27's study (id's console room behind door 69, in the Institute's look) as a side wing of the animal
-    house, the keepers' specimen room: the same numbered plinths with tags, the same desk with the log, the
-    glass bell with the skull; only the first plinths filled, with animal things, the rest bare. Nothing "found
-    on the site" in it: THEN is before the 15th.
-  - NOW: that room's door shut and kept, light under it, the plate "SEALED / BY ORDER / NO ENTRY" that hangs in
-    MAP27; the one kept thing in the ruin, not entered.
-  - The level's puzzle is not touched (played by him 2026-12-10: "map23 is good").
-  - **Waits for task `map27-gate`** (2026-12-22, agreed between the two sessions): that task moves the finds out
-    of the study to the cloakroom's pods and gives the study to Doom on the eve, and changes the code the room
-    is cut from. The room is built after its merge; its notes: "MAP23: the keepers' story and the stock rigs",
-    at the end. Point 3 (MAP27's side) waits with it.
-  - **Vadim's word, 2026-12-22** (two questions put to him): the place is **the study as before the move** (he
-    first answered "We already moved it from that place in the latest map27"; asked again between the round hall
-    with the pods, the study as before the move, and both, he chose the study); it is made as **a part cut from
-    MAP27 in the classic package and a stand-in room in the plain one**. The section named above, "Vadim's word".
-  **B**: seen early, explained later; and the story's "one part stays" is shown nowhere yet.
+  Doom things lab and maybe something else?"; his word on the place, 2026-12-22: "The study, as before the move", a part
+  cut from MAP27 in the classic package and a stand-in room in the plain one).~~ **Built 2026-12-22 (task
+  `map23-specimen-room`), played by Vadim 2026-12-23 ("all looks good")**: THEN the study with its row begun, NOW its door sealed with
+  light under it, at the west end of the kennels' passage; the puzzle untouched. "MAP23: the keepers' specimen room",
+  at the end.
+  **Still owed, MAP27's side** (point 3 of "MAP23 and MAP27: the keepers are the part that stays"): the eve's numbers
+  move up by the animal things, and the keepers' things stand on the eve ("Owed", MAP27, "The keepers' things on the
+  eve"): the same pictures, sprite AJYC.
 - **Bigger**: built 2026-12-09 as designed ("MAP23: the house bigger (built 2026-12-09)", at the end of this
   file): the hall doubled, the north passage, the lecture room, the surgery, the bone room, the gallery, the stalls'
   run to y 1920, two secrets. **Played by Vadim, 2026-12-10: "map23 is good"**, with no note on the new fights
@@ -655,7 +657,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   front frames A to L; no new sprite was needed); a dormant actor does not tick, so the frame holds, and waking
   sets the See state as before. MODE=10 on that script: 26 checks, 0 failed (dormant at the start and before the
   prize, woken with it, all four off their plinths). Seen in MODE=9's shots only; for play: whether they read as
-  mounted.
+  mounted (closed by his play of 2026-12-23, no note on them).
 - Nothing else owed. (The earlier item, "the mancubus's fire does not kill the demons penned in pen 1 in the map",
   was the test's, not the map's: in 10 fights in the map the demons died 20 of 30, the lab's 25 of 30: "MAP23: the
   mancubus and the penned demons (2026-12-04)".)
@@ -672,9 +674,31 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   2026-12-05)"), nor since what the fitters did BEFORE shows only once he has been away and the painting paints the
   pier the door hangs in (2026-12-05: "MAP24: found only once he has been away; the painting shows the pier (built
   2026-12-05)", at the end of this file: seen in MODE=3's shots only; `found` over a save and load not checked).
-- The first history's dressing is a first take in words: no look board; the regulator clocks (three in room A in the
-  first history) not built. The piers' own tags BEFORE and cards THEN and NOW (2026-12-05) are seen in MODE=3's shots
-  only, no look board.
+- **One history: the first history goes, and door No. 1 comes out of the green door** (decided 2026-12-23, Vadim:
+  "in THEN the Institute always studies doors, and the clock department always exists too"; `STORY.md`, points 1 to
+  3; what to change, file by file, and what was found: "MAP24 and the story: one history", at the end). **To
+  build, nothing of it built:**
+  - *The Institute's dressing the same from the first tic*, THEN and NOW: the lobby painting (always pier A's, no
+    bare wall, no pier D's), the frame letters A to E, the frames on the lobby plan, bay C's record "FRAME C / DAYS
+    ON TEST / 3 652" (never "CLOCK C / DAYS RUNNING"), bay C's card "FRAMES OFF TEST ARE TO BE KEPT HUNG." (never
+    "CLOCKS ON TEST ARE TO BE KEPT WOUND.").
+  - *What follows the door in pier A stays as built* (choice A): frame A's plates, record, card and watchers, the
+    old door THEN and NOW, the brass door and the last fight NOW, the tag and the brass pier BEFORE. The other
+    piers' own tag and card too, without a line.
+  - *The lines*: "Nobody found a door here. / The institute never studied doors." and "It was found after all. /
+    You left it hanging." go; "A door was found here. / You left it hanging." is said for pier A only.
+  - *The link on a wall*: one line on door No. 1's maker's plate in bay C that it came of the study of the first
+    door (proposed: "FROM THE STUDY OF THE FIRST DOOR"; the plate is full and must grow). His to see on a sheet.
+  - *Clocks before doors, shown again*: a builders' board on the site BEFORE that names the wing as rooms for the
+    clock department's clocks (`STORY.md`, point 1). His to see on a sheet.
+  - *The tests and comments that state the two histories.*
+  - **Open, asked of Vadim 2026-12-23**: the photograph in the lobby from the first tic (as MAP11 and MAP21 have
+    it NOW), or only after the camera has fired, as built.
+  - The weak spot of choice A, named to him: at the start the painting says a door was found and frame A stands
+    empty THEN, while NOW the green door hangs in that same frame. For his play once it is built.
+- The piers' own tags BEFORE and cards THEN and NOW (2026-12-05) are seen in MODE=3's shots only, no look board.
+  (The first history's dressing and its three regulator clocks, owed here until 2026-12-23, are dropped with the
+  first history: the item above.)
 - **The vestibule behind the brass door: the door shuts behind him** (told to Vadim 2026-12-05, his to say). The
   vestibule is an L, 32 deep in front of the leaf; with the leaf shut again (150 tics) a player in BLUE's corner
   cannot walk to the hatch until he opens the door from inside (within reach; MODE=2 checks it). Straight through,
@@ -687,7 +711,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   worker: is it the test's walk or the door after a load. "MAP24: Vadim's note of 2026-12-22", at the end.
 - **Far side 222 (40 years back, the sealed store): 32 of blue trim over the door up to the ceiling**, the same
   missing `upper=` as 242 had (2026-12-22). Seen only in the second history, where the Institute's blue is right,
-  so the face stays; the strip over it becomes the store's own wall with the next task in MAP24.
+  so the face stays; the strip over it becomes the store's own wall with the next task in MAP24. (2026-12-23: the
+  two histories go, the item "One history" above. Whoever takes this looks whether the face follows the door in
+  pier A, and stays as it is, or was the Institute's dressing, and is then the same from the first tic.)
 
 ### MAP25 "Open Door Policy"
 
@@ -820,7 +846,8 @@ a door reaches them (built 2026-12-10)", at the end).
   he did not find the hatch by himself in a short play ("I didn't manage to find the secret yet"); told where it is:
   "Yes, I tried. All looks good." Kept as built: megasphere, the leaf without a motion, no extra light. His plan for
   finding it: the concept is learnt in MAP22 first (Owed MAP22, "The lobby's lying frame as a secret"). Merged
-  2026-12-22 (task `entry26-wall`). "MAP26: the turned hall on another wall; the zombies back", at the end.
+  2026-12-22 (task `entry26-wall`). **Played again by him 2026-12-23, as merged: "all good (for side frames)": nothing
+  owed of the start.** "MAP26: the turned hall on another wall; the zombies back", at the end.
 - **A: played by hand and the fights tuned.** Every fight ran in the tests only, the player in god mode. Plan: as
   "All maps from 17 on". Vadim, 2026-12-02, on the fights: "Not sure yet, let me try couple more times": the tuning
   waits for their play (the whole Circle of Death's, with id's monsters and the third version's tenants, and The
@@ -954,10 +981,12 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   everywhere; what he killed on the eve lies AFTER dried, not as dust; the whole gate in the row is the secret's
   (the mastermind shoots the bricked wall down before his eyes); BLUE stands 64 wide on its rack on The Chasm's far
   platform AFTER, a blue lamp by the gatehouse's passage mouth leading to the ledges. **MAP27 still owes** (none of
-  it started): Vadim's ear and hand on what no test judges (how loud the roar, the blows and the volley are; how hard
+  it started): ~~Vadim's ear and hand on what no test judges (how loud the roar, the blows and the volley are; how hard
   the knight, the six and the leaf's company are together with what he carries on the eve; he has not played the
-  secret way of this version); a stand-in for the mastermind at skills 1 and 2 (his to ask); ~~the HUD that shows no
-  keys (a task of its own, offered, not started)~~ (built 2026-12-22, task `doom-statusbar`: Doom's own bar). MAP23's keepers' room is MAP23's item (the session
+  secret way of this version)~~ (closed 2026-12-23, Vadim: "I played map27 and all looks good except
+  this note"; the note: id's secrets in the still house, task map27-still-secrets); ~~a stand-in for the mastermind at
+  skills 1 and 2 (his to ask)~~ (dropped 2026-12-23, Vadim: "No, keep mastermind": it comes at every skill); ~~the HUD
+  that shows no keys (a task of its own, offered, not started)~~ (built 2026-12-22, task `doom-statusbar`: Doom's own bar). MAP23's keepers' room is MAP23's item (the session
   keepers-story). **What follows is the history of how it came to this.** Vadim played the rough loop and it did not read
   ("it doesn't quite read as that gate was the source for doom world frankly"). His own shape, "Doom's part follows
   its door", is agreed and proved in the model (OUTANY, ok=1, the way out 8 door moves). He played its first rough
@@ -1033,7 +1062,15 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - **Since the swap it follows MAP25** (2026-12-22, "The play order: MAP25, MAP27, MAP26, MAP28", at the end): he meets the
   128-wide door here first (it was MAP26's): its first meeting must be simple; and he arrives with what MAP25 left
   him, not MAP26's stock: supplies for play. **Task map27-gate**: after main is merged into it, its mode 1 must end
-  in MAP26.
+  in MAP26. (`map27-gate` is merged, 97eb287a, and MAP27's `next` is `"MAP26"` in `src/mapinfo.txt`: read
+  2026-12-23, the mode not run again for this note.)
+  **Closed 2026-12-23, Claude's reading, not his word on these two points**: he played MAP27 that day in the new
+  order ("I played map27 and all looks good except this note", the note being id's secrets) and named neither.
+  Read in the code the same day (a reader): nothing is taken or given between MAP25 and MAP27; AFTER he starts by
+  id's shotgun with id's things of Doom's part round him (a bullet box, rockets, the launcher, medikits, green
+  armour by the study); the first 128-wide leaf he meets hangs already in S in his start hall and is walked
+  through, the first he carries is the right leaf over The Chasm's ledges (an involved step, the map's own). His
+  to ask if the start is thin or the wide door's first use is lost on him.
 - **The keepers' things on the eve** (agreed with Vadim, 2026-12-21, with MAP23's specimen room: "Owed", MAP23,
   and "MAP23 and MAP27: the keepers are the part that stays", at the end; nothing built): the study's first
   plinths hold the same animal things as MAP23's specimen room; the empty cellar (the cyberdemon's cave AFTER)
@@ -1046,8 +1083,14 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   **B**.~~ Picked by Vadim on 2026-12-21 from the board (https://claude.ai/artifact/U9SMsHEVy5K8euQmb8Wy2j, four
   looks, his word: "Option 2"): brown tech, built in task `map27-gate-look` ("MAP27: the gate's look: brown tech",
   at the end). Still owed of it: the leaves as bodies (a leaning leaf is a flat card); how a hung leaf shows in the
-  row (today an opening onto the gatehouse); the rusted age shown AFTER (built in, unused: with the gate's task).
-- **Vadim, 2026-12-18: "secret exit is better, but could we put blue door in some other place at least?"** The
+  row (today an opening onto the gatehouse); ~~the rusted age shown AFTER (built in, unused: with the gate's task)~~.
+  **Read against the code 2026-12-23** (a reader, main at 322f5535; nothing run): the rusted age is built and shown
+  (`hinge.zs` `OldLeaf`, the old sprites AJGD/I/W with a light; `map27test.zs` checks AJGD in S AFTER). Still open:
+  a leaf is a flat card as every carried door is (`AjarDoor`, +WALLSPRITE; no model of the gate in `modeldef.txt`);
+  a leaf hung in the row on the eve is not drawn at all, only its opening onto the gatehouse (`RowLeaf`, invisible),
+  while in S it stands open at the jamb and AFTER the row shows its old self.
+- ~~**Vadim, 2026-12-18: "secret exit is better, but could we put blue door in some other place at least?"**~~
+  **Built 2026-12-22 and merged with `map27-gate`: BLUE on its rack, nothing owed of it** (struck 2026-12-23). The
   secret night room's BLUE leans beside its own frame. The model's study (2026-12-18) says where else it can stand:
   never leaning loose; on a rack of its own, going into no frame but its own; as an ordinary 64 door at six places
   AFTER. **Decided (Vadim, 2026-12-18): "Blue door as proposed. Add to plan, don't build now."** **Built 2026-12-22 in task `map27-gate`** (the full
@@ -1131,7 +1174,8 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   secret exit to MAP34. Way out 10 moves; **the secret now the longer way, 14 + lever**. Not seen by Vadim yet.)
   **Still owed of it, for play to settle**: the secret way crosses the hall twice with the tenant alive in it and
   nothing has measured how hard that is (the hall has no cover; killing it shuts the wall AFTER); the mastermind
-  comes at every skill (what stands in for it at skills 1 and 2 is not decided); skills 4 and 5 not run; the
+  comes at every skill (what stands in for it at skills 1 and 2 is not decided) (decided 2026-12-23, Vadim: "No, keep
+  mastermind"); skills 4 and 5 not run; the
   hole's soffit shows grey at a close slant; from far the gatehouse's floor is a sliver through the opening; the
   log page's "Door 5." names a door the level no longer has (asked of Vadim 2026-12-07); **the secret way had no clue
   and was not counted** (Vadim, 2026-12-08, from play: all 17 secrets found, no secret exit; he killed the
@@ -1240,23 +1284,11 @@ model is `tools/puzzle28.py`. It is in the game's order: MAP27's `next` and MAP3
 `secretnext` is still MAP34); its own `next` is MAP29 since MAP29's first version (2026-12-10; MAP29's `next` is MAP30 since MAP30's first version, 2026-12-12). Owed, each struck by the task that
 builds it:
 
-- **Rig 2 as a body, in the big machine's kind** (2026-12-22, Vadim: "small machine "rig2" doesn't look like
-  machine at all. It's just frame and I was missing it all this time. Can we make it more similar to how big machine
-  looks, just smaller? Not as just frame and drawing on the wall?"). Yes. Today the housing's cheeks, the plate and
-  the trays are wall pictures round a frame (`tools/map_return.py:481-500`, `tools/gfx_quarter.py`); the 15th and the
-  13th here, and the lab QUARTER. Plan and sizes in "Vadim's notes of 2026-12-22", at the end; built after
-  `map23-rigs` (the stock rigs 3 to 5 are bodies "after rig 2"), from one body function for all four rigs.
-  **Changed 2026-12-22 by the item below**: the frame he walks through is no longer rig 2. That frame gets a
-  shallow body of its own as the check frame, and rig 2 is a second, small body in the same room.
-- **The frame of the 36 hours is the CHECK FRAME, and rig 2 stands beside it, forward only** (decided
-  2026-12-22 with Vadim, **nothing built**; "Rig 2 and the check frame", at the end; `STORY.md`, "How a time
-  door reaches" and point 6). Vadim: "the only way we're using small machine in the game is our 36 hours move
-  back ... Maybe for 36 hours we need to use something else". Owed, one task, no change to the puzzle or to
-  `tools/puzzle28.py`: (1) the plate, the leaf plate and the four lines that say "rig" reworded; (2) the check
-  frame's cheeks and head as shallow bodies, lit on the 15th, open and unwired on the 13th; (3) rig 2 as a
-  small body of its own with a hatch, a cage at its mouth, its plate "REACH: TEN YEARS ON" and the tag "STOOD
-  DOWN", the same on both days; (4) the lab QUARTER the same; (5) MAP23's photograph: its rig drawn as the
-  hatch machine. **A**: the story's one machine that goes both ways, and Machine 7 without a reason.
+- **The check frame and rig 2: Vadim's play** (built 2026-12-23, "MAP28: the check frame and rig 2, as built", at the
+  end; nothing of it is left to build). His to see: rig 2 as a machine (his note of 2026-12-22), the check frame's posts
+  on both days, the hum while a door hangs (not checked by ear), and the 13th, where the room is as dark as before and
+  rig 2 is only dimly seen.
+
 - ~~**MAP22's corner**~~ (decor): built 2026-12-08 with the second version: the stand's rail and trestles under the
   leaning clocked door (`town.zs` Map22Stand, three wall sprites), the tag unmoved, MAP22's tests as they were.
 - ~~**The second version**~~: built and merged 2026-12-08 (task `map28-second`, with `map28-second-hill` joined into
@@ -1410,7 +1442,8 @@ builds it:
   paper, the brass door, the museum's door without its lock plate, the stop's clock) or the reference's mends that
   MAP22 gets in task `square-now` (the four benches as bodies, the lane's two lamps). "MAP28: the square on the night
   of the 13th as MAP22's THEN", at the end. **Left**: the blinds are floors now (the level's script reads them so);
-  the nook between the east bench and the first-aid wall is 32 wide (mapcheck's one new SLOT, the reference's bench);
+  ~~the nook between the east bench and the first-aid wall is 32 wide (mapcheck's one new SLOT, the reference's bench)~~
+  (gone 2026-12-23, "MAP22: small mends");
   the walls under the houses' soffits still take the lamps' pools (the fronts over them do not). Not played by him.
 
 ### MAP29 "Second Fix"
@@ -1986,7 +2019,9 @@ yet). Of the other two nothing is built, and each has its design to settle first
 - **Played by hand.** Vadim played the whole level on 2026-12-02 (skill 3); room 6 and the fight were rebuilt after
   that play and are not yet played. (His notes of 2026-12-06 are of rooms 4 and 5; they say nothing of room 6 or
   the fight, so this stays as it is.)
-- **Where the level's way out leads** (the outline check): `next = "MAP34"` "for now", so the exit begins the
+- ~~**Where the level's way out leads**~~ **Built 2026-12-22, nothing owed** (struck 2026-12-23): `next = "MAP26"`
+  in `src/mapinfo.txt` since the play order MAP25, MAP27, MAP26, MAP28 (commit 20a39212), so MAP34 returns to where
+  MAP27's plain way out leads. As it stood before (the outline check): `next = "MAP34"` "for now", so the exit begins the
   level again. MAP27's secret way out now leads in (the found door, its room and the gate, an Exit_Secret to MAP34:
   built 2026-12-05 on Monster Condo, again 2026-12-06 on Refueling Base: "MAP27 on Refueling Base: stage 2 as built
   (2026-12-06)"); MAP34's own way out is to lead where
@@ -2113,9 +2148,13 @@ frame, door, key or monster moves, and the proofs stay as they are.
 
 Vadim, 2026-12-12, on MAP30's end ("It left the feeling that you was watching movie rather than played just another
 Doom mode"), asked for more moments of that kind, "something unexpected, which keeps your suprise and interest during
-the game". Five are agreed; his words, each idea as told, what was withdrawn and what each still has to settle are in
+the game". Five were agreed; his words, each idea as told, what was withdrawn and what each still has to settle are in
 "Surprises: the other one in the town, the photograph, the room on its side, the title's scene, the far side; no
-second ending (2026-12-12)", at the end. **Nothing is designed and nothing is built.** Each is a task of its own with
+second ending (2026-12-12)", at the end. **As it stands on 2026-12-23** (until then this line read "nothing is
+designed and nothing is built"): four are built, the other one in the town (2026-12-20), the photograph (2026-12-19,
+played: "all looks good"), the title's scene (2026-12-19) and the room on its side (MAP22's room 106 and lobby,
+MAP26's start in Entryway's hall); the fifth, the far side, was dropped on his word (2026-12-21). What each still
+waits for is in its own item below (MAP22's lobby and room 106 and MAP26's start: played by him 2026-12-23, "all good"). Each was a task of its own with
 a design to him first; the first three of the list are of the "seen early, explained later" kind, above, and keep
 its rule: no sector of play, frame, door, key or monster of an early map moves.
 
@@ -2181,7 +2220,7 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   2026-12-21** ("MAP22: the room on its side, as built", at the end): the lab's lying frame and its way back in
   the hotel THEN, the niche's thing a soulsphere. **Played by him on 2026-12-21: "It kind of working"**, four points:
   the thing taken from the bed, the room's door shut upright and open turned, the bath's door not opened in the
-  turned room (the three mends, **built and merged 2026-12-21, not played by him**: "MAP22: room 106 after his play:
+  turned room (the three mends, **built and merged 2026-12-21, played by him 2026-12-23 ("all good (for side frames)")**: "MAP22: room 106 after his play:
   three mends", at the end),
   and "this room is too small ... Maybe we make side version of something bigger, for example this one? [the hotel's
   lobby THEN] and make it part of puzzle somehow?" **The lobby on its side, agreed by him the same day ("yes, go
@@ -2189,22 +2228,23 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   design, the lab and what MAP22 gets after it: "The lobby on its side: the design agreed, and the lab", at the end.
   The lab built 2026-12-21 (map SIDE3). Room 106 stays as the
   introduction. **The lobby on its side in MAP22 itself built 2026-12-21** (worktree `side-lobby-22`, not merged
-  when this was written, **not played by him**; "MAP22: the lobby on its side, as built", at the end: the baron on
+  when this was written, **played by him 2026-12-23 ("all good (for side frames)")**; "MAP22: the lobby on its side, as built", at the end: the baron on
   the gallery, key 1 dropped there, his bones up in MAP02, MAP10 and MAP30, `puzzle22.py`, MODE 1's walk, MODE 20
   and 21), to be fitted to "The forty-year door's day" (another session's, 2026-12-21: MAP22 to start NOW in the
-  depot's ruin). Owed: his play of it.
+  depot's ruin). ~~Owed: his play of it.~~
   **The lying frame for Doom's rooms, built in the lab 2026-12-21** ("The side lab: the lying frame in Entryway's
   hall", at the end; SIDEE, `tools/onside_slope.py`). Then Entryway's
   first hall as MAP26's start: the frame there in the **east** pocket (the session's, after the lab: from id's start
   the west pocket's hole is hidden behind the west pillar, the east one is seen). **MAP26's start built 2026-12-22, on
-  his "Go with map26"; not played by him** ("MAP26: the start in Entryway's hall, the lying frame", at the end). Open,
+  his "Go with map26"; played by him 2026-12-22 and again 2026-12-23, "all good"** ("MAP26: the start in Entryway's hall, the lying frame", at the end). Open,
   not mended there: MAP25 shows the same hall NOW and AFTER (`classic.entryway_open`) with id's things in it and with
   no hole and no niche.
 - **B: you are the far side: DROPPED 2026-12-21 on his word** ("I guess let's remove that idea completely"; "You are the far side: dropped", at the end; nothing of it is owed) (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Built 2026-12-20** ("You are the far side: MAP19's prologue, as built", at the end), on his "let's build as you
   picked and I'll see"; played by him 2026-12-21 and found weak as built (MAP19, below); taken out of MAP19 the same
-  day on his word ("map19 is already puzzle heavy ... Maybe map18?"; task far-side-out), owed as a puzzle of its own
-  in another map (map and design with the Fable session, MAP18 his suggestion). Designed the same day: "You are the far side: the design, as put to Vadim", at the
+  day on his word ("map19 is already puzzle heavy ... Maybe map18?"; task far-side-out), ~~owed as a puzzle of its own
+  in another map (map and design with the Fable session, MAP18 his suggestion)~~ (not owed: the idea was dropped
+  after that, as this item's first line says). Designed the same day: "You are the far side: the design, as put to Vadim", at the
   end (a prologue of MAP19: a sealed waiting room, the porter's leaf hung first at a glass inspection cell, then at
   an issue booth over the pass hall; modelled, 47 states; nothing of MAP19 moves). What follows is the text of 12-12.
   One level begins inside a door's far side, shut, with no frame and empty hands, and the way opens where a porter
@@ -2296,7 +2336,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    no play of any map changes); a design of "the other one in the town" to him; the lab of the room on its side;
    the far side once its map is agreed (designed 2026-12-20 as MAP19's prologue and put to him: "You are the far
    side: the design, as put to Vadim", at the end; built 2026-12-20 on his "let's build as you picked and I'll
-   see": "You are the far side: MAP19's prologue, as built", at the end; his play owed). No place among 1 to 13 yet. The room on its side: the lab's plan agreed 2026-12-20
+   see": "You are the far side: MAP19's prologue, as built", at the end; played 2026-12-21, found weak, taken out of MAP19
+   and the idea dropped the same day: nothing owed). No place among 1 to 13 yet. The room on its side: the lab's plan agreed 2026-12-20
    ("Plan is ok, go"), step 1 built the same day ("The side lab, step 1: the box", at the end), and by now MAP22's and MAP26's (Surprises, B, above). The title's scene: built 2026-12-19 ("The
    title's scene, as built", at the end of this file).
    The photograph: designed 2026-12-19 and put to him ("The photograph at the lodge: the design", at the end);
@@ -2311,9 +2352,16 @@ One item at a time, each a task of its own, struck above when it is merged.
    own section says room 5 and the window are not owed); 7's Stray door's rule, bridge and night room look built
    with MAP29, MAP28 and MAP30 (the Stray rule after MAP29's fourth version: not checked). Still open of 4: MAP21's
    three, MAP22's three, MAP33's Pair behind bars. Open and in no item: the GLES doors (top of Owed), the fought
-   walk by script (17 on, and MAP30's), PINK's store, the four carried over (7), MAP27's BLUE on its rack (decided
-   2026-12-18, "don't build now"), and the small mends under MAP12, 25, 28, 33 and 34. After the photograph, by 14:
+   walk by script (17 on, and MAP30's), PINK's store, the four carried over (7), ~~MAP27's BLUE on its rack (decided
+   2026-12-18, "don't build now")~~ (built 2026-12-22: 16, below), and the small mends under MAP12, 25, 28, 33 and 34. After the photograph, by 14:
    the design of "the other one in the town", then the lab of the room on its side.
+16. **Read again 2026-12-23** (Claude on Fable, a notes task, `owed-stale-lines`; not Vadim's word). Out of date in
+   15: MAP27's BLUE on its rack is built (2026-12-22, with `map27-gate`); 14's five are four built and one dropped
+   (the Surprises header, above). Struck the same day: MAP19's "the far side as a puzzle in another map" (dropped),
+   MAP34's "where the way out leads" (`next = "MAP26"`), and MAP23's items that waited for his play ("map23 played,
+   all looks good"), and the side frames' play items of MAP22 and MAP26 ("map22 and 26 were also played, all good
+   (for side frames)"; task `side-frames-played`). Not read again for this: the other maps' lists. Next, his to say: MAP29's way home, MAP30's
+   bus frames, the staff pictures, the GLES doors.
 
 ## Pitch
 
@@ -18919,7 +18967,12 @@ Nobody tells it. Each line is something the player does or walks through.
    institute studied time before doors, its clock department the old core
    that built the ten-year door; it learnt of doors from the one found on
    its site, which the player took NOW from the wing's room A and left
-   there BEFORE: "MAP24: the first door is found NOW and left BEFORE".)
+   there BEFORE: "MAP24: the first door is found NOW and left BEFORE".
+   2026-12-23: and from that door it learnt time. Studying how the found
+   door joins two places, its clock department came to build the ten-year
+   door. There is one history: THEN has always had the study of doors and
+   the clock department, and he is in it before he has left the door:
+   "MAP24 and the story: one history", at the end.)
 2. **The clock department made a door keep its when**: the door to before.
    (2026-12-20) That door is its door No. 1, ten years back (MAP24's rig:
    "THE CLOCK DEPARTMENT / DOOR No. 1 / REACH TEN YEARS"). The player's tool
@@ -68352,7 +68405,8 @@ stands THEN.
   at (1344, 200), two settings, no sectors, no lever. `AjarLeftHanging.WorldTick` (map24.zs) sets it to 1 the first
   tic the console player stands THEN (`th.when.TimeOf` is `T_THEN`); nothing sets it back. He starts NOW and THEN is
   first reached by the clocked door, so that is right after the times are joined, and always in the first history
-  (BEFORE, where 141 is, is reached only from THEN). The nine are **ambush cause 63** (`AMBUSH_CAUSE`, `CauseDue`) on
+  (BEFORE, where 141 is, is reached only from THEN; 2026-12-23: read "before he has hung a door BEFORE", the first
+  history is dropped). The nine are **ambush cause 63** (`AMBUSH_CAUSE`, `CauseDue`) on
   `18 * 16 + 1` = 289, `after` 0: the ambush's own wait, 20..45 tics after the cause is due (seen: 22..47). No new
   ambush number, nothing changed in ajar.zs, then.zs or the ambush mechanism; cause 64 untouched.
 - **As the mechanism is:** each comes with a TeleportFog and its see sound, its target the player. A spot taken (the
@@ -69107,7 +69161,7 @@ understand that someone was investigating Doom world for some time. But who and 
   the log on the desk calls it "Door 5" and says it was tried (`src/zscript/study27.zs:182-185`: the two
   clocks, the four hundred yards of line, "not another year. Another place. / The same day there as here.").
 - Nothing in the level is called a museum. "FOUR COLUMNS. / FOUND ON THE SITE." is one brass plate in room 70
-  (`tools/gfx_eve27.py:606`); there is a plate "SEALED / BY ORDER / NO ENTRY" too (`gfx_eve27.py:588`).
+  (`tools/gfx_eve27.py:606`); there is a plate "SEALED / BY ORDER / NO ENTRY" too (`gfx_eve27.py`, `n_sealed`).
 - Hanging the three leaves in order in the row of the hall's east wall makes the gate whole; a spider
   mastermind comes into the hall and stays ("The gate is whole. / Something big is coming through.", "It has
   the hall to itself. / Ten years of this and it will have a wall down.", `src/zscript/hinge.zs:1077-1091`),
@@ -69137,7 +69191,8 @@ understand that someone was investigating Doom world for some time. But who and 
   said (found hanging; not the Institute's next test, which would make the Institute the first cause); the
   saved AFTER is one room and what is seen from it, with maybe one plate ("EXPERIMENT 1. NO RESULT.").
 - **The weak spot, named to Vadim:** strictly a saved AFTER has no leak, no site and no door. The level does
-  not follow it back, as MAP24's first history does not.
+  not follow it back, as MAP24's first history does not. (2026-12-23: MAP24's first history is dropped, "MAP24 and
+  the story: one history", at the end. The weak spot here stands by itself.)
 
 **For the session that builds it** (Claude's notes; none of this is designed):
 
@@ -69920,7 +69975,7 @@ later. So MAP23 shows the room earlier in its life, not the lab as it is on the 
    the glass bell with the skull. Only the first plinths filled, with animal things; the rest bare. In MAP27 he
    finds the row full, the door at its end.
 2. **MAP23 NOW: that room's door shut and kept**, light under it, the plate "SEALED / BY ORDER / NO ENTRY"
-   (MAP27's: `tools/gfx_eve27.py:588`). The one kept thing in the ruin; not entered.
+   (MAP27's: `n_sealed` in `tools/gfx_eve27.py`). The one kept thing in the ruin; not entered.
 3. **MAP27, the eve:** the first plinths hold the same animal things as in MAP23; the empty cellar (the
    cyberdemon's cave AFTER) dressed as the house's big run, with MAP23's bars and run card.
 4. **`STORY.md`:** "one part of it stays" is "the keepers stay" (done with this note: the story's point 11, "The
@@ -70098,10 +70153,10 @@ sky transfer). Planes that face away from every eye (T's floors, pit B's ceiling
 AJTRIM, not baked. Proved first in a lab map of Doom II's textures (task scratch `door/lab/`: a ceiling hole onto a
 sky shaft, a wall doorway upside down onto a ground ceiling over a sky floor, straight and through a line portal, a
 floor portal in a floor portal onto a sky floor), then in MAP22; the same in GLES (`+vid_preferbackend 2`) and backend
-1. Ways (b) and (c) were not needed. **What still differs**: the sky seen in T looking up the doorway (U's horizontal)
+1. Ways (b) and (c) were not needed. **What still differs** (T's mended 2026-12-23 by a sky box: "MAP22: small mends", at the end): the sky seen in T looking up the doorway (U's horizontal)
 is Doom's sky as it is drawn overhead, AJ22SKY's top, a plain light blue, not the band of clouds that the doorway
 shows in U; in copy B and pit B likewise from below and above. Doom's sky cannot be turned.
-**Not done: the key's pair on the automap.** With `am_showkeys_always` GZDoom draws every Key that has MF_SPECIAL
+**Not done: the key's pair on the automap** (done 2026-12-23: "MAP22: small mends", at the end). With `am_showkeys_always` GZDoom draws every Key that has MF_SPECIAL
 wherever it lies ("Keys on the automap by time"); `+NOTONAUTOMAP` on the pair does not hide it (tried: MODE 22's
 automap picture shows the pair's mark beside him in T with the flag set). The pair must keep MF_SPECIAL to be taken
 by touch; the way would be the THEN rule's (its flag off while he is not in T), not a flag in its class. Left.
@@ -71493,7 +71548,8 @@ bright in Doom's look). `eve27.check`: the build's log showed no line of it: fou
 
 **Not in this task:** MAP23's keepers' room (the session keepers-story has it; it waits for this merge; Claude's
 reading told to it: MAP23 THEN shows the study with the plinths in it, before the finds were moved to the pods; not
-Vadim's word); a stand-in for the mastermind at skills 1 and 2 (his to ask); the HUD's keys (offered, not started).
+Vadim's word); ~~a stand-in for the mastermind at skills 1 and 2 (his to ask)~~ (dropped 2026-12-23, Vadim: "No, keep
+mastermind": it comes at every skill); the HUD's keys (offered, not started).
 
 ## MAP27: Doom's part follows its door, the full version, part 2 (built 2026-12-22, not merged)
 
@@ -71566,7 +71622,9 @@ light. `eve27.check` runs inside every classic build (eve27.dress calls it): 104
 **Against main's package** (main at 6b66ba81): of all maps MAP27 alone differs, in either package; MAP11, PARTS main's bytes; room 70
 equal (0 lines, 0 things, at both times); tools/portalcheck.py --shown: main's eight portals, no other.
 
-**Rough.** The volley's sounds were chosen by name and not listened to. The tests' player does not fight. In the still house
+**Rough.** The volley's sounds were chosen by name and not listened to. The tests' player does not fight. (Both closed
+2026-12-23, Vadim: "I played map27 and all looks good except this note"; the note: id's secrets in the still house, task
+map27-still-secrets.) In the still house
 the octagon is dim: the card and the benches are hard to make out there.
 
 ## MAP26: the crusher's fight as a demo (built 2026-12-22)
@@ -71643,6 +71701,357 @@ above the strip as the other captions are.
 MAP25 MODE 1 131, MODE 9 91, MODE 10 91; MAP26 MODE 1 92, MODE 20 (the crusher demo as a test) its 4 marks, as main's;
 none failed, no script error or warning. Shots at `screenblocks` 11: MAP27's blue card plain top right; all six of Doom's
 keys in two columns right of the game's keys, also at 640x480; the demo's caption whole over the strip at 10.
+
+## MAP27: id's secrets do not count while the house is still (built 2026-12-23)
+
+**Vadim** (2026-12-22, from play): "Map27 - It counts as a secret where there's no doom yet. I guess it shouldn't?" AFTER,
+the house still the Institute's, he walks into the round hall's east pod, where the finds stand: "A secret is revealed!".
+
+**The cause.** The pod's arch is one of id's secret sectors of Refueling Base. classic.py copies id's sector specials
+into the house AFTER; on the eve map_vacant.py `no_damage` takes them off. AFTER, `Map27.Still()` put the Institute's
+look on those sectors and took their damage off, but left them secret.
+
+**The rule.** Doom's secrets come with Doom. While the house AFTER is still, no sector in the Institute's look is a
+secret: no words, no sound, no count. When Doom breaks out each of id's is a secret again. `level.total_secrets` is 18 at
+every moment: the tally counts Doom's secrets, and the way out always lets Doom out.
+
+**How** (map27.zs `HoldSecrets`, `DoomBreaksOut`; no map byte changes). The flags SECF_SECRET and SECF_WASSECRET of each
+still sector are kept in `stSecret` at the load, and given back at the break. WASSECRET goes too: a sector with it and
+without SECRET is one found, and the engine's automap draws it so (not tried here). `stSecret` is
+in a saved game, so a load neither clears a flag given back nor makes a found secret new. A game saved before this gets its flags held at its load.
+
+**The sectors.** Held back, thirteen (id's numbers; the map's own are lower from 71 on: arch 116 is 107): 5, 12, 26, 34, 49,
+111, 112, 114, 116, 120, 121, 122, 180. Secret from the start, five: 59, 71, 101, The Chasm's 62, and Ajar's own pocket
+behind the bricked wall (it has no mark, so nothing holds it back; nobody gets into it before the wall falls,
+which is after the break).
+
+**Checked.** MODE 38 (new, `tools/smoke_MAP27_38.cfg`), 11 checks: while still, the pod's arch walked through and each of
+the thirteen stood in, nothing found; saved, Doom let out and the arch found, loaded: still, nothing found; Doom out: all
+thirteen secret, the arch counts once; saved, another found, loaded: the arch stays found; then all thirteen counted; 18
+throughout. The tests' counts (MODES 2, 4, 11) are flagged and held back together. Not tried: a game saved before this.
+
+Every MAP27 mode on the package of 8bae0e34, checks passed: 1: 69; 2: 75; 3: 55; 4: 68; 5: 15; 6: 72; 7: 95; 8: 11;
+10: 18; 11: 50 at skill 2 and at skill 4; 14: 16; 15: 3; 20: 12; 21: 26; 22: 5; 27: 3; 29: 3; 30: 9; 31: 2; 35: 23. The
+views (9, 12, 13, 16, 17, 23, 24, 26, 28, 32 to 34, 36, 37) ran to their end; their pictures were not looked at.
+MODE 19 aborted there: MODE 38's new `SecS(k)` hid HingeTest's `Secs(tics)` (ZScript takes no notice of case). Renamed
+and packed again (f88b55a7; map27test.zs alone differs from the first package), and on that: 19: 18; 38: 11; 2: 75;
+21: 26; 22: 5.
+**Two modes fail, and on main's package too** (not mended, the reasons not looked into): 25, the same 6 of 36 (the checks
+`night...SlaveDoor`); 18, 11 of 60 here and 14 on main (the leaves' places at the start and what follows from them are the
+same ten; the rest are walks at the seams, which differ from run to run).
+Against main's package: those two .zs files alone differ, no map; tools/portalcheck.py --shown as main's.
+
+**Seen and not changed, waiting for Vadim's word.** 120, 121 and 122 touch: they are the ring, the step and the middle of
+one nook of id's, so one find there counts three times, against "One find, one secret" (2026-11-28).
+
+## MAP28: the check frame and rig 2, as built (2026-12-23, task map28-check-frame; a worker on Opus for Claude on Fable)
+
+"Rig 2 and the check frame (decided 2026-12-22 ...)", points 1 to 6, built. No change to the puzzle, to
+`tools/puzzle28.py` or to `STORY.md`. Not seen by Vadim yet.
+
+**One room, two maps.** `tools/check_frame.py`, `dress(c, R, room, floor, light)`, makes the calibration room of MAP28
+(`map_return.py`) and of the lab QUARTER (`map_quarter.py`: the same coordinates less 1056, 3072) on the 15th (SIDE) and
+the 13th (THEN). The lab has the place, so **it gets rig 2 too**; its rooms NOW and AFTER stay plain. The room is dressed
+*before* its frame is made: a line's front is the sector that was there first, and a frame is used from its front only (the
+lab had them the other way round, and QUARTER's MODE 9 found it: he could hang nothing). Asserted in `dress`.
+
+**Places** (MAP28, NOW's coordinates; the room x 1392..1648, y 4224..4480, 160 high; its door in the west wall, the frame in
+the east wall, both y 4320..4384):
+- **The check frame**, east wall round the frame, `rig_body.body` size "C": two posts 32 wide, 24 deep, 128 high (y 4280..4312
+  and 4392..4424), between them the head, 16 deep, from 96 up to the ceiling, with the plate; 8 of wall each side of the
+  frame's 64. The hung leaf stands open at about 103 degrees where it stood at 115 (reckoned from `leaf.zs`, not measured: the post
+  stops it), the same at both times; open, it stands before the north post's dial. The 15th: the dial HOURS BACK with its hand at 36 (north post), the clocks HERE (15) and THERE (13), both at a
+  quarter to twelve (south post), three lamps, cables into the head, a lamp lit on the north post. The 13th: the fronts off
+  (two panels stand under the calendar), terminal strips, the cables coiled on pegs, the dials at rest, the lamp's socket
+  empty. The words HOURS BACK, HERE and THERE are the worker's addition.
+- **The check trays**, y 4232..4280: a cabinet 24 deep and 36 high, on it a rack, IN over OUT; the 15TH's paper, folded, a
+  body, in IN on the 15th and in OUT on the 13th.
+- **The calendars** stay pictures: the east one now 56 wide, y 4424..4480 (its block clear of the north post as seen from the
+  door), the west one as it was, y 4384..4416, seen through the leaf as before.
+- **Rig 2**, *south* wall by the door, x 1408..1536, size "H": two wings 32 wide, 56 deep, 128 high, the hatch 64 by 56 over
+  a plinth of 24, shuttered, the head up to the ceiling with the plate; the cage before it to y 4304 (64 wide, 56 high, on
+  the plinth), gate shut, bolted, padlocked. Why south: on the north wall it would stand before the west calendar as seen
+  through the leaf and before the east one from the door. It stands 16 off the west wall, so that the nook beside the cage is 48 wide
+  (with 0 it was 32: a SLOT). The way from the door to the frame keeps 32 from the cage.
+- **The card STOOD DOWN / STOCK: RIGS 3 TO 5** hangs on the *cage's front*, not under the plate as decided: at the head's
+  foot the cage's roof hid it from everywhere a player stands.
+- **The catch pole** on two hooks, south wall between rig 2 and the trays, 62 up.
+
+**What is a block and what a model.** Posts, heads, wings, plinth, cabinet: the map's, pictures `AJRG...` of
+`tools/gfx_rig_body.py` (P2O LHO RHO EHO IHO HHO JHO SHO F2O rig 2; PC5 PC3 LC5 RC5 LC3 RC3 EC IC JC HC + the day, FC3, KCF
+KCE the check frame and the cabinet). What has bars, wires or a round face: seven models of one actor, `AjarBenchPart`
+(DoomEdNum 20920, `src/zscript/checkframe.zs`, `args[0]` which), `tools/gfx_bench.py`: `models/ajbencha..g.obj`, one skin
+`models/ajbench.png`, sprites `AJ8R`. `gfx_quarter.py` keeps the calendars and CALIBRATION; its housing, trays and plate
+(AJ28HN HS TR PL) are gone.
+
+**`rig_body.py`**: sizes "H" and "C" (own wing depth, own head depth, a sill), `body(..., state=, bare=)`: the pictures' last letter,
+and the posts' fronts off over a base. Rigs 3 to 5 are drawn and built as before, byte for byte.
+
+**The hum**: `quarter.zs` FrameHum, `ajar/hum` at 0.35, pitch 1.6, from the frame on the 15th while a door hangs in it.
+
+**Words**: as decided, letter for letter (`map28.zs`, `then.zs`, `quarter.zs`, `gfx_return.py`, the plates).
+
+**The photograph** (`gfx_dogs3.py`, `_rig2_scene`): rig 2 as this machine, the same sizes, in perspective, ray by ray: the
+hatch up with the glare in it, the cage's gate swung back, a board with treads down from the plinth. The people, the animal
+and the caption as they were.
+
+**Tests changed, claims as before**: two imps that stood where rig 2 now is start at the same place across the room
+(`map28test.zs` MODE 5: y 4444 for 4260; `quartertest.zs` MODE 9: y 1360 for 1200). New: `MAP=MAP28 MODE=29`, 34 views of the room.
+
+**Checks** (2026-12-23). The package: one full build, of 90aa1277; what changed after it (this task's pictures, the cage's
+model, QUARTER's map, `map28test.zs`) was put into that package from the worktree's tools. The last commit's first full
+build is the last round's (`wt.sh pack`, with main's status bar merged, eeb551b2): every mode below was run again on that
+package as it is, 28 runs, 0 failed, and the counts below are that round's (the first counts written here were too high:
+the counter had also taken the tests' position lines).
+- MAP28, 0 failed in every mode, checks by the level's own count: 3 (the whole walk) 140, 4: 24, 5: 14 (twice), 7: 100,
+  9: 66, 10: 127, 13: 30, 14: 16, 16: 38; the views 6, 17 and 29 ran through (8, 11, 12, 28 before the last round).
+  QUARTER, 0 failed: 1: 21, 2: 7, 3: 8, 4: 7, 5: 12, 6: 10, 7: 4, 8: 6, 9: 17 (twice); the views' mode 10 ran through.
+- MAP23 (its map and scripts are main's), 0 failed: 1 (the way through) 63 and the level left, 2: 57, and the views 11 (the
+  photograph) and 12.
+- With Doom's status bar (merged before the last round) the views' modes show no health and ammo and the time label a
+  little higher: the bar draws nothing at `screenblocks 12`, which the view scripts set. The room is the same.
+- `mapcheck`: QUARTER 0 problems, MAP28 the same 11 as before, no SLOT at the hatch or the cage. `portalcheck`: MAP28's list as
+  before, QUARTER two fewer.
+- `pkgdiff` against main at 2ea8fe5a: MAP28, QUARTER, this task's pictures, models and scripts, the photograph; MAP23's map and
+  the 36 pictures of rigs 3 to 5 identical. `tools/puzzle28.py` untouched.
+- `grep`: no built text says REACH AS SET or calls the frame a rig.
+- The room's 34 views in the software renderer and with `+vid_preferbackend 2`: the same, nothing shows through the leaf.
+
+## MAP23: the keepers' specimen room (built 2026-12-22, task `map23-specimen-room`; a worker on Opus for Claude on Fable)
+
+**The design in short.** The study of MAP27 as it was before the finds were moved out of it, seventy years before, as a
+wing of the animal house. The way in is in the wall x -1040 at y 576..640, the west end of the kennels' passage,
+straight ahead of who walks down it. THEN a door that opens by USE under "THE CLOCK DEPARTMENT / SPECIMENS", a short
+corridor, the room: the row of eight numbered places, the table with 9 to 11, the desk with the log. Four are filled:
+1 ROSIE's collar, 2 DUKE's shed horn, 3 TINY's prints of day 212 and day 1 000, 11 the skull under its bell (MAP27's own);
+the rest stand bare. NOW the same doorway holds a whole, clean leaf with "SEALED / BY ORDER / NO ENTRY", light under
+it, and no special on it. No monster, pick-up, secret, frame or carried door in the wing: the level's counts and
+`tools/puzzle23.py` are as they were.
+
+**What was built.**
+- `tools/map_sleepingdogs.py`, section 8, `specimens(c)`: the doorway (a reveal 8 deep, 96 high), THEN the door
+  (`ajarmap.roomdoor`, line 2398) and the corridor x -1152..-1064, 128 wide and high. The doorway's line (2399) and the
+  door's two block monsters, and no monster may USE it. NOW a gap 2 high, full bright, under the leaf's picture, and
+  Doom's point light (thing 9800, warm, radius 104) in the reveal. `SPEC_WING` keeps where the wing starts in the lists.
+- The plain package's room is a stand-in, Ajar's own rectangle: `spec23.ROOM`, 320 by 688, one floor, 160 high, the
+  house's hall look. It is the map's last sector and its furniture the last things.
+- `tools/spec23.py`, `furnish(m, off, stand_in)`: one function for both rooms, at the places of the old
+  `eve27.study27` (commit d62a7d9b). In the plain package it adds G10's furniture against the stand-in's walls; the
+  study brings its own. `_walked` proves every place, the table and the page are reached with 48 clear.
+- **The classic MAP23**: `tools/classic.py` `levels()` MAP23, `map_parts.level23`: the plain level imported afresh and
+  compared with the package's bytes, the stand-in taken off a copy, `PARTS["STUDY"]` sewn on at MAP10 + (-1408, -6912)
+  (NOW's + (-1408, 1280)); its mouth is id's line 516. `_outside` checks that every line, side, sector and thing
+  outside the room is the plain level's, field for field. The first part in a map with two times: it lies in THEN alone.
+- The part is sectors 54 to 57 **and 100 and 101** (the console's block and the alcove over the steps' north end): left
+  out, they would have become pillars of wall. The study's south shutter (line 946) is closed as other parts' are. The
+  room's floor is at THEN's own light and id's blinking light is off.
+- The pictures: `tools/gfx_spec23.py`, sprite AJYC (`AjarStudy27Part`, args[0] from 52; no new editor number), the
+  door's leaves AJSPDT and AJSPDN, the light AJSPLT; the plate is `dogs23.hang` 10 (`gfx_dogs3.p_section`), aged NOW.
+- The log: `AjarStudy27Log` with args[2] 1 reads `Entry23`, four entries; MAP27's six are untouched.
+- `dogs23.decor`: the store at (-1016, 566) stands at (-1016, 1190) now, both times, out of the door's way.
+- `tools/mapcheck.py` knows the eve's and the study's furniture (pictures without a body; 20302 has its args' radius).
+- **Sprites on a plinth.** GZDoom paints sprites back to front by their middles' distance, without depth among them.
+  A free thing a few units behind a plinth's middle had its foot painted over by the plinth's top. So it stands at
+  the very middle and comes after the top in the list (tried in the engine).
+
+**Checks**, on both packages built from code 3146861f (branch cut at 97eb287a, main not merged in since):
+- `mapcheck`: 0 problems on the plain map and on the classic one (`classic.py mapcheck MAP23`), 126 monster things and 4
+  secret sectors in both. `level23`'s own compare: the plain level byte for byte, and the same outside the room.
+- `portalcheck --shown`: four portals (103, 123, 202, 222) in either package, the same four as in main's; none by the wing.
+  MODE 13 on the classic package once more with `+vid_preferbackend 2`: nothing hidden shows through the open door.
+- MODE 13, new (`tools/smoke_MAP23_13.cfg`): 19 checks, none failed, plain and classic. The player walks from the
+  passage by USE through the door to the desk and out again; the log gives its four pages in order, then the first; a
+  demon, a knight and a lost soul stop at the doorway; NOW no USE opens the door; nothing the level counts is in the wing.
+- MODE 2: 57; 6: 27; 10: 26, none failed, plain and classic: main's counts.
+- MODE 1: 63, none failed, the level left, on both. In the plain package's first run one of the 63 failed,
+  `stallGateShut` ("gate 36.0"): a lured knight was still in the stalls' gateway when the gate came down, and it shut 36
+  tics later. The rerun passed, as did both classic runs (the first of those was cut by its time limit on a loaded
+  machine, before the exit). Like `guardsShutIn` it hangs on how the animals happen to walk: run it again.
+
+**Not done, or rough.** The room keeps G10's "CONTROL ROOM" plate, its switchboard and its recorder, as the design says
+(the furniture that came with the study stays): a specimen room with a control room's plate in it. A free thing (the
+collar, the horn) turns its face to the player as MAP27's finds do; the slab is a body. A number's tag hides the
+lower middle of what stands behind it when seen straight from the front.
+
+**The last round (2026-12-23, Claude on Fable), on the package packed at dee1144, in the task's turn** (main's
+doom-statusbar, map26-crusher-demo, map27-still-secrets and map28-check-frame merged in; the round was run once
+before at e38cb41 with the same results, then again when the turn brought map28-check-frame, which redraws the
+rig in Rosie's photograph; mapcheck 0 problems): MODE 13 19
+checks, none failed, on the plain package and with the classic one; MODE 1 63 checks, none failed, levelExited=1
+on both (the plain run needs more than 600 seconds of the software renderer beside other sessions' builds: its
+first run was cut at the limit with nothing failed, the run with 1200 passed); MODE 2 57, 6 27, 10 26, none
+failed. The last look at the worker's pictures: the room, the row, the four filled places, the door THEN and the
+sealed door NOW with its light stand as designed, in both shells.
+
+**Kept as they are, for Vadim's eye when he plays** (Claude's choices, none his word): the plate "CONTROL ROOM",
+the switchboard and the recorder stay in the room as in MAP27's study, under a door that says "SPECIMENS" (they
+are what makes the room MAP27's; the plate goes if he says so); the number cards stand before the things as in
+MAP27's row and hide a thing's middle from straight ahead; the collar and the horn turn to the player as Doom's
+things do, the slab is a body.
+
+
+## MAP22: small mends (task map22-small-mends, 2026-12-23; a worker on Opus for Claude on Fable)
+
+Three small items of "Owed", all three built. **Not played by Vadim.**
+
+**T's doorway shows U's sky.** Looking up T's doorway he looks at U's horizon, but the engine's sky is the world's,
+upright: over him was its cap, one plain blue. Now the sky of T's outside is a **sky box** (`tools/side22.py` `_sky_box`,
+SKY_ROOM; `tools/gfx_side.py` `dome`, `sky_box`): a room 480 square and 210 high apart from everything, THEN, at (3000,
+17300), off the automap, a SkyViewpoint (9080, tid 8610) in its middle, and a SkyPicker (9081, args 8610, 1: the ceiling
+alone) in each of the 8 sectors of T's outside whose ceiling is the sky; the closed sky sectors beside its walls take
+their front's sky and need none. Its ceiling and walls (`AJSMSKT`, `N`, `E`, `S`, `W`) are THEN's own sky (the picture the
+sky transfer names, AJJ1SKY) as the engine's dome shows it, turned as T is. `dome` is GZDoom 4.12's (hw_skydome.cpp:
+SkyVertexDoom, SetupMatrices; the caps, the transfer's mirroring). Proved against the engine: U's sky through U's doorway
+0.75 of 255 off the function, T's sky close under the doorway 0.37 off it, clouds and sun at their places. From where he
+can stand in T he sees the low part of that sky, pale over the ground and bluer away from it, as low over U's square; the
+clouds begin higher than those places show. **Left as they were**: pit B's and copy B's outsides (the engine's sky, seen
+small through B); the same box turned their way would do it.
+**Engine facts**: SkyPicker's args[1] is 1 for the ceiling alone and 2 for the floor alone; a pitch of p is drawn as
+atan(1.2 tan p).
+
+**The key's pair is off the automap** (`src/zscript/onsidelobby.zs`, MakePair, TouchKeys). The engine draws every Key
+that has its pick-up flag (`bSpecial`), so a key's pair in T has none, and the handler takes it for him by the engine's
+own measure of a touch (the boxes meet; not over his head, not 32 under his feet). The key itself in U keeps its flag and
+is shown. `then.zs` leaves alone a key whose flag is off. The rule holds for MAP26's hall too (the same handler).
+MODE 22 has a check (`theKeysPairIsNotOnTheAutomap`), and its automap picture waits longer before the shot.
+
+**The nook by the east bench is gone** (the bench to the wall, the session's choice of three ways). The square's east
+bench stands with its end against the first-aid post's wall, MAP22's x 96..224 (64..192 until now, and a nook 32 wide beside
+it), and the litter bin, which stood in that nook THEN and BEFORE, is at the bench's other end, **(80, -384)**. The same in
+every map and at every time: `square22.py` (BENCHES, ground(), GONE's text), `look22.py` SPOTS,
+`map_return_square.py` (the bench, SPOTS; MAP29 takes its bins from there), `map_asyouwere.py` BINS; MAP10's comes from
+square22. (Older sections of these notes still name the old places.)
+- **The bin's place is free** at each of the four times and maps that have it: nothing nearer than the tub at (0, -384), both
+  of them sprites that stop nobody. NOW and AFTER have no bin and no trace of one. Between the two benches it is 160 clear.
+- The bench has no end face where it stands against a wall (`square22.bench_bodies` asks whether ground lies beyond it).
+- **The gate's east pier** had its face cut at x 192 by the bench's end, and its stone began anew there. The bench's end
+  now cuts it at 216, so the two pieces are given outright, 176..192 and 192..224, each one picture (`exact="lower"`), in
+  square22, map_return_houses, map_secondfix and map_asyouwere: the stone looks as it did.
+- **MAP29**: two spots of the turn's third wave stood in the bench's box, and moved with it, to (128, -376) and (192, -376).
+
+**Checks of the nook** (`+vid_preferbackend 2`; a quick package: every map made by build_gen.py's own imports in its order, the
+five wads that differ put into the package of the first two mends; no full build of this commit yet):
+- `mapcheck.py`: the nook's SLOT gone at every time, nothing new: MAP22 30 problems (32), MAP10 15 (16), MAP29 2 (4), MAP30
+  8 (12), MAP28 10, none of them a SLOT. MAP28's map_return imports only after the maps before it (a circle through
+  map_return_hill): build_gen.py's part down to "the levels' puzzles" is run first, then mapcheck in the same process
+  (runpy). All five in one process pass 3 GB: MAP30 by itself.
+- `squarecheck.py --strict` 0 in all six comparisons.
+- Walks, none failed, no script error: MAP22 MODE 1 (out by the exit), MAP10 MODE 1 to its end (it counts no checks), MAP28
+  MODE 3, MAP29 MODE 1, MAP30 MODE 1; and MAP29 MODE 35, the turn's company: 19 of 19 came in each of three runs, the third
+  wave at the Palace 98 to 99 seconds after the turn.
+- `pkgdiff.py` against main's: the five maps' wads, the first two mends' files and a comment in town.zs (and MAP27's
+  scripts, main's newer ones, not in this branch yet); the classic package, made anew, 490 of 490 identical.
+- Pictures THEN and NOW from (130, -270) looked at: the bench closes on the wall, the bin stands free between it and the tub.
+
+**Checks of the first two** (`+vid_preferbackend 2`; the build in the scratch folder; a full build, then the pickers' one
+argument put right in the built map: the map made from the committed code has the same TEXTMAP to the byte):
+- MAP22 MODE 1 112 checks, out by the exit; MODE 18 351 checks, MODE 20 607 (a key taken from T's floor by walking among them),
+  21 and 22 to their end; MAP29 MODE 1 49 and MAP30 MODE 1 34; MAP10 MODE 1 to its end; MAP26 MODE 14 366 (the same handler):
+  none failed, no script error. MAP28 has no MODE 1: its walk is MODE 3, 140 checks, out by the exit.
+- `mapcheck.py` map_dayreturn, map_hinges10, map_secondfix, map_asyouwere: 32, 16, 4, 12 problems (the nook's SLOT among them).
+- `squarecheck.py --strict` 0 in all six comparisons. `pkgdiff.py` against main's: MAP22's wad (the sky box's room, its
+  9 things), onsidelobby.zs and onsidelobbytest.zs differ, 5 pictures new, 8355 identical; the classic package 490 of 490.
+
+## MAP24 and the story: one history, the green door as the first cause of door No. 1 (decided 2026-12-23; notes only, the map to build)
+
+Task `green-door-line`, notes alone (`STORY.md`, this file, the novella's `canon.md`). Claude on Fable, with four
+readers on Opus for the inventory. Nothing of the map is changed by it: what the map owes is in "Owed", MAP24.
+
+**Whence.** The novella (`/home/vadim/ajar-novella/canon.md`, "The story, in the world's order", points 1 and 2,
+and "Decided for the prose", 2026-12-23) took up the first idea of the game: the Institute began with the green
+door, and by studying it found the way to join times as well as places. Vadim, 2026-12-23, of the game: "I want
+to bring this green door line into the game. The idea: the Institute studied the green door, and that is how it
+came to build the ten-year door, door No. 1. When the player first reaches THEN, they are already in the timeline
+where the green door was found, even though they have not left it in BEFORE yet. The canon says that the history
+without doors stays in the game. That is no longer true: in THEN the Institute always studies doors, and the
+clock department always exists too." To the list of edits and choice A below: "Yes, agreed. Please change in
+story and notes, and for map changes add in plan what's needed to change."
+
+**What it undoes.** "MAP24: the first door is found NOW and left BEFORE" (2026-12-04) made two histories, on his
+question from play ("when I return to then I still have frames, so they know and study doors"; of three ways
+offered he took the third, "maybe was institute, but it was studying something else, not doors"), and with them
+door No. 1 as the clock department's invention "in either history", the answer to his "if institute wasn't
+studying doors at all, how do I get to the past in the first place?". That question is now answered the other
+way round: he is already in the history in which the door was found, so he will leave it.
+
+**What was found** (main at 6061234b; the line numbers are of that commit):
+
+- Outside MAP24 nothing the player meets contradicts the new line. MAP11's lobby and MAP21's hang THE FIRST DOOR
+  without condition (`tools/map_institute1.py:162`, `tools/map_longrun.py:778`), thirteen levels before MAP24:
+  MAP24's opening was the only place in the game where nobody had found a door.
+- Nothing in the game says how door No. 1 was made. "The clock department built it either way" stood only in a
+  comment (`tools/gfx_look24.py:159-163`) and in `STORY.md`.
+- No bay holds clocks, in either history, and the three regulator clocks were never built. The first history as
+  built is: bay C's record "CLOCK C / DAYS RUNNING / 3 652" and its card "CLOCKS ON TEST ARE TO BE KEPT WOUND. -
+  A STOPPED CLOCK IS A LOST RUN."; bare wall for the painting, the frame letters and the plan's frames; bare wall
+  at frame A; and two lines. Door No. 1 stands on its rig in bay C with its maker's plate in both.
+- There is no single switch (`src/zscript/map24.zs:63-89`). `held` has a bit for each pier BEFORE with a colour
+  door in it; STUDIED is any of 141, 142, 143, 144, 146; cause 11 (the plug before the brass door NOW, and the
+  last fight) is 141 alone. THEN and NOW follow at once and turn back when the door is taken down; BEFORE's parts
+  and the lines wait until he has been away (`found`).
+- The solution (13 door actions) hangs GREEN in pier D at step 6 and takes it down again at step 7, so as built
+  the Institute "studies doors", stops, and studies them again at step 11 (pier A).
+- **The puzzle needs one change to stay**: the plug waits for a door in 141. A reader ran the model with the plug
+  open from the start: solved in 4 door actions, GREEN, both keys, the hoist, the valve and the gate needless.
+  (With the brass door locked by keys 1 and 2 instead: 11 actions, hanging GREEN in 141 needless.) So "the wing
+  no longer changes" can only be the Institute's dressing, and `tools/puzzle24.py` stays as it is.
+
+**The choice** (the session's proposal; his "Yes, agreed"):
+
+- **A, taken: the Institute's dressing is fixed, frame A follows the door.** What the Institute knows is the same
+  from the first tic; what the door itself leaves (in frame A, in room A NOW, on the pier BEFORE) comes when he
+  has hung it. The puzzle is untouched and the change at frame A stays as the moment. Its weak spot: at the start
+  the painting says a door was found and frame A stands empty THEN, while NOW the green door hangs in that frame.
+- **B, not taken: the green door in frame A THEN from the first tic**, the closed circle shown, he carrying the
+  door past itself. Then nothing the Institute knows may change when he hangs it, and the brass door needs
+  another reason to open: a new step of the puzzle, to be proved in the model and played rough first. An old
+  GREEN in 121 from the start may also open a way THEN that the model does not have.
+
+**What he sees after hanging it in pier A, under A.** Kept: THEN "A door was found here. / You left it hanging."
+and the old green door in frame A with its plates and record; NOW the door rusted to its frame in room A, "Fifty
+years on it hangs / where you found it.", the brass door where there was wall, the sump drained, the last fight;
+BEFORE, once he has been away, the tag "FOUND HANGING. NOT OURS.", the watchers and the brass pier; the
+photograph. Lost: the painting coming onto a bare wall, the letters, the plan, bay C's record and card changing.
+The recognition moves before the act, as in MAP22: he passes the painting of a green door on his first steps
+THEN, then finds that door NOW in room A.
+
+**What to change in the map** (for the task that builds it; a design to Vadim is not needed for 1 to 3, the two
+new pictures of 4 and 5 go to him on a sheet at 4x first):
+
+1. *Fixed from the first tic, THEN and NOW* (today by STUDIED): the painting, always lettered A
+   (`map24.zs:290-345`, `ShowPainting`; the bare-wall variant "FW", `tools/look24.py:531`, and the per-pier
+   letter go); the frame letters (`look24.py:468-469`); the plan with its frames (`look24.py:482-484`); record C
+   (`look24.py:478-479`; `RECORD_FIRST`, `tools/gfx_look24.py:147-149`, goes); bay C's card (`LINES2_FIRST`,
+   `tools/gfx_lefthanging.py:25-26`, texture AJLHC1, and its twin `look24.py:514-518`, go).
+2. *Left to follow the door in 141*: cause 11 and the plug (`tools/map_lefthanging.py:293-303`), the last fight
+   (`:815-820`), the card over frame A (`NOTICE_FIRST`, `gfx_lefthanging.py:23`, stays as the state before),
+   record A, the two plates at frame A, the watchers, pier A's tag, pier 146's brass and BLUE trim. And each
+   other pier's own tag BEFORE and card "ON TEST. / DO NOT / REMOVE." THEN and NOW (`look24.py:545-548`). To
+   judge on the look: whether the pattern plate ("FRAME A / THE PATTERN / EVERY FRAME OF / THE INSTITUTE / IS CUT
+   TO IT") belongs to the fixed set, as something the Institute knows.
+3. *The lines* (`map24.zs:132-147`): "Nobody found a door here.\nThe institute never studied doors." (`:140`) and
+   "It was found after all.\nYou left it hanging." (`:139`) go; "A door was found here.\nYou left it hanging."
+   (`:138`) is said on 141 alone, not at step 6 for pier D; "Fifty years on it hangs\nwhere you found it." stays.
+4. *The link*: door No. 1's maker's plate (`gfx_look24.py:165`, painter `tools/gfx_firstdoor.py:517-539`) fills 62
+   of its 64 units, so it grows by a line or a second plate stands beside it. Proposed: "FROM THE STUDY OF THE
+   FIRST DOOR". Not a copy, and not the word "prototype".
+5. *The builders' board BEFORE*: the wing as the clock department's, rooms for clocks to run for years under
+   watch, each in a room of its own (`STORY.md`, point 1). A new picture and a place on the site; furniture is
+   never flat, so a board on posts.
+6. *The checks*: MODE 1 `Way` (firstHistoryAtTheStart, paintingBareAtTheStart, noNoticeOverTheEmptyFrame121,
+   hungInPierDStudiedThenAndNowAtOnce, takenFromPierDNotFoundAtOnce, secondHistory..., eachLineOnce); MODE 2
+   `Rules` and `Found` (firstHistoryStays, firstHistoryAgainAtOnce, secondHistoryAgain..., greenIn14xStudied,
+   blueIn146Studied); MODE 3 `Views` and MODE 11 `RawViews` (the "first history" views, and the shot counts of
+   `tools/smoke_MAP24_3.cfg` and `_11.cfg`); MODE 12 secondHistoryNothingMore stands (cause 11 only);
+   `tools/look24_compare.py:8, 16-20, 42, 112, 213-221` (the history fields it allows).
+7. *The comments that state the two histories*: `gfx_look24.py:159-163`, `look24.py:175-200` and `:515-516`,
+   `gfx_lefthanging.py:18-22`, `look24_compare.py:16-18`, `tools/udmf.py:257`, `tools/puzzle24.py:15-17` and
+   `:28-30`, `map24.zs:16-34`.
+8. *The photograph*, if he says from the first tic: `map24.zs:172-209`, `src/zscript/hanging.zs:187-211`.
+
+Places that could also carry the link, not proposed now: a caption under MAP21's painting THEN; one more entry in
+the keepers' log of MAP27 (`src/zscript/study27.zs:187-191`, "So: not another year. Another place."); the optics
+lab's blackboard in MAP11 (`tools/gfx_institute.py:1427-1450`).
 
 ## MAP22: the start NOW in the fitters' trial bay, the design (2026-12-23, Claude on Fable; put to Vadim the same day, a rough version to play first)
 

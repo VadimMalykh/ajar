@@ -8,9 +8,9 @@ manner (MAP11's walls of look 2, gfx_institute.on_wall; the plate's white enamel
                      leaves, their seam in the middle (one picture for the door's width: tools/doorfacecheck.py)
   AJ28RSE  96 wide   the goods door on the 15th: AJ28RGD with a paper strip pasted
                      across their seam with the Institute's stamp, a small notice SEALED at eye height
-  AJ28RDR  64 by 160 the rig's room's door, laid from the corridor's ceiling (upper unpegged): over the head (48) the
+  AJ28RDR  64 by 160 the check frame's room's door, laid from the corridor's ceiling (upper unpegged): over the head (48) the
                      lab's CALIBRATION sign (gfx_quarter's AJ28SGN), below it the rising leaf (112) with its enamel plate
-                     DOOR HELD / WHILE RIG / IS LIVE at eye height
+                     DOOR HELD / WHILE FRAME / IS LIVE at eye height
   AJ28RSO  64 wide   (2026-12-20) AJ28RSG forty years on: MAP21's hall NOW over the same doorway, shut
   AJ28RCD  64 by 96  (2026-12-20) the same doorway shut, as MAP21 (the 14th) and MAP25 (the 15th) show it: the Institute's
                      double doors, no word; AJ28RCO the same forty years on (MAP21 NOW)
@@ -155,7 +155,7 @@ def room_door(out):
     im.rect(4, top + 1, 61, top + 25, (60, 60, 64))
     im.rect(3, top, 60, top + 24, ENAMEL)
     im.frame(3, top, 60, top + 24, BLUE_INK, 1)
-    for k, s_ in enumerate(("DOOR HELD", "WHILE RIG", "IS LIVE")):
+    for k, s_ in enumerate(("DOOR HELD", "WHILE FRAME", "IS LIVE")):
         narrow(im, s_, 32 - narrow_width(s_) // 2, top + 3 + k * 7, BLUE_INK if k != 2 else (150, 40, 34))
     im.noise(1, 2853)
     return im

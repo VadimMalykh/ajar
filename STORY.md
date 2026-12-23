@@ -66,24 +66,62 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
 ## The story, in the world's order
 
 1. **The Institute studied time before doors.** The clock department is its old core. When it was founded is
-   not said; BEFORE it already stands as "the old building". (Shown: MAP24's first history, clocks on test
-   where the other history has doors on test. Decided 2026-12-04.)
-2. **The ten-year door is the clock department's own make: door No. 1.** It joins a frame with the same frame
-   ten years away: its pair is THEN and BEFORE (see "How a time door reaches"). It exists whether or not a door was ever found. THEN it stands on its rig in
+   not said; BEFORE it already stands as "the old building". BEFORE it is an institute of clocks, and the
+   endurance wing it is building is for them: clocks to run there for years under watch, each in a room of
+   its own. Hence the row of like doorways, and in one of them, one morning, a door. The wing is finished,
+   but what is tested in it is doors. (Decided 2026-12-04; the building site 2026-12-23, from the novella.
+   **Shown nowhere now, to build**: a builders' board on the site BEFORE, `PLAN.md`, "Owed", MAP24. Until
+   2026-12-23 it was shown by MAP24's first history, clocks on test where the other history had doors on
+   test; that history is dropped, point 3.)
+2. **The ten-year door is the clock department's own make, and it came out of the green door: door No. 1.**
+   Studying how the found green door joins two places (point 3), the Institute found that two times can be
+   joined in a like way (Vadim: space and time are one continuum, so the step is a natural one), and in the
+   end its clock department built door No. 1. So the time doors are not a line of their own beside the
+   colour doors: the green door is the first cause of door No. 1, of the experiment and of what came.
+   (Decided 2026-12-23, Vadim: "the Institute studied the green door, and that is how it came to build the
+   ten-year door, door No. 1." It is the first idea of the game, taken up again through the novella; his
+   reason there: as a closed circle it is much stronger, otherwise the found green door stands to one side
+   of the story. From 2026-12-04 until then door No. 1 was an invention with no forerunner, which "exists
+   whether or not a door was ever found". **To build**: one line on a wall that tells it, `PLAN.md`,
+   "Owed", MAP24; until then the game does not say how the door was made.)
+   It joins a frame with the same frame
+   ten years away: its pair is THEN and BEFORE (see "How a time door reaches"). THEN it stands on its rig in
    bay C of the endurance wing (MAP24); it, or one of its make, is met again in MAP27, lasted into AFTER. (Told: the maker's
    plate on the rig, "THE CLOCK DEPARTMENT / DOOR No. 1 / REACH TEN YEARS / BOOKED: EXPERIMENT 1, THE 15TH",
-   decided 2026-12-20.) It was never a copy of a found door, and the word "prototype" is not used.
-3. **The found door.** There are two histories.
-   - The first: nobody found a door, and the Institute never studied doors. MAP24 starts in this history,
-     unmarked, and in it the player finds the green door hanging in room A, NOW. How it came there is not
-     said. (The notes of 2026-12-04 had the wing's joiners make it; that was never shown, and since
-     2026-12-20 it is no answer: see "Where the two found doors come from".)
-   - The second, the one every other level is in: the player takes that green door NOW and hangs it BEFORE in
-     a pier of the building site. The fitters find it ("FOUND HANGING. NOT OURS.") and the Institute studies
-     doors from that morning on: the found door taught it space.
-   - Told: "A door was found here. / You left it hanging.", "Nobody found a door here. / The institute never
-     studied doors.", "Fifty years on it hangs / where you found it." Shown: the painting THE FIRST DOOR
-     (MAP11's lobby, MAP24), the photograph of the marine beside the door, ringed, "NOT STAFF. WHO?".
+   decided 2026-12-20.) It is not a copy of the found door, and the word "prototype" is not used.
+3. **The found door: one history, and the cause comes after.** (Decided 2026-12-23; `PLAN.md`, "MAP24 and
+   the story: one history", at the end.)
+   - The player finds a green door hanging NOW in room A of the endurance wing, takes it, carries it THEN,
+     goes through door No. 1 to BEFORE and hangs it in a pier of the building site. The fitters find it
+     ("FOUND HANGING. NOT OURS.") and the Institute studies doors from that morning on: the found door
+     taught it space, and in the end time (point 2). How the door came to hang in room A is not said (see
+     "Where the two found doors come from").
+   - **THEN has always had both the study of doors and the clock department** (Vadim, 2026-12-23: "in THEN
+     the Institute always studies doors, and the clock department always exists too"). When he first stands
+     THEN, the painting hangs in the lobby and door No. 1 stands on its rig in bay C, though in his own
+     life he has not yet left the green door BEFORE. He is already in the history in which the Institute
+     studies doors, so he will leave it (Vadim: "they are already in the timeline where the green door was
+     found, even though they have not left it in BEFORE yet"). And he carries it there through door No. 1,
+     the door that exists because he did. One more place where the effect is met before its cause ("Two of
+     him on the 14th", point 7).
+   - **There is no history without doors.** From 2026-12-04 to 2026-12-23 there was one, MAP24's first
+     history: nobody found a door, the Institute never studied doors, and the wing had clocks on test until
+     he hung the door BEFORE. It is dropped ("Not the story"). Levels 11 and 21 never had it: their lobbies
+     hang the painting without condition.
+   - **What still follows his hand in MAP24 is the door's own trace, not what the Institute knows** (the
+     session's proposal, choice A; Vadim, 2026-12-23: "Yes, agreed"). The Institute's dressing is the same
+     from the first tic: the painting, the frame letters, the plan, bay C's record and card. Frame A's own
+     plates and record, the old door in it THEN and NOW, the brass door NOW and the pier's tag BEFORE come
+     when he has hung it, as before: the puzzle needs the brass door to wait for that. The weak spot, named
+     to him: at the start the painting says a door was found and frame A stands empty THEN, while NOW the
+     green door hangs in that same frame. (Not taken, choice B: the door in frame A THEN from the first
+     tic. Then nothing may change when he hangs it, and the brass door needs another reason to open.)
+   - Told: "A door was found here. / You left it hanging.", "Fifty years on it hangs / where you found it."
+     Shown: the painting THE FIRST DOOR (MAP11's lobby, MAP21's, MAP24), the photograph of the marine beside
+     the door, ringed, "NOT STAFF. WHO?".
+   - **As built, MAP24 still has the two histories** (a bare lobby wall and "CLOCK C / DAYS RUNNING /
+     3 652" at the start; "Nobody found a door here. / The institute never studied doors." when he takes the
+     door down again): **to build**, `PLAN.md`, "Owed", MAP24.
 4. **Frames come after the door.** BEFORE there is no Institute frame anywhere: a frame BEFORE is a builders'
    doorway of raw timber (MAP24's piers, MAP30's town "to open next spring"). The Institute's frames are
    copies of the one the door was found in. (Shown: the raw frames BEFORE. Told: the plate at frame A, "FRAME
@@ -201,7 +239,7 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
     twelve. When it was left is not said. One part of it stays, to watch what Doom holds: the
     keepers of the animal house ("The keepers" and "The gate", below).
 12. **The player comes from NOW** and tries to mend it, and every mend is a cause: the green door that
-    started the study of doors, the depot door that made the experiment reach AFTER (and what followed him
+    started the study of doors and so led to door No. 1 and the experiment itself (point 2), the depot door that made the experiment reach AFTER (and what followed him
     through the check frame that night: "Monsters THEN, the rule", below), the experiment he runs himself, the town's
     lines he hangs in MAP29 that stay eighty years, the gate he finds hanging AFTER and
     hangs himself on the eve (MAP27, to build; "The gate", below). Nobody tells it; it is shown.
@@ -258,18 +296,23 @@ levels never do, since THEN the Institute does not know what its animals are.
 1. **Who.** The keepers are a section of the clock department: SPECIMENS. The clock department's rig brought
    the animals (point 6), so the people who caught and kept them were its own, and the animal house is the
    section's house. (Told: the counter, "SPECIMENS / CAME THROUGH RIG 2"; the keepers' rules; the rigs'
-   plates, "THE CLOCK DEPARTMENT", to build. To build: the section's name on the specimen room's door.)
+   plates, "THE CLOCK DEPARTMENT"; the plate over the specimen room's door, "THE CLOCK DEPARTMENT / SPECIMENS",
+   at both times.)
 2. **Three years, THEN.** They keep, weigh and number. The house is theirs: the runs and the stock rigs, the
    surgery, the bone room, the lecture room, and the specimen room, where what is kept of the animals stands
-   on numbered plinths beside a desk with the log. (Shown: the rooms, in the ruin NOW. To build: the specimen
-   room THEN, with only its first plinths filled. What the log says of three years is not written yet.)
+   on numbered plinths beside a desk with the log. (Shown: the rooms, in the ruin NOW; the specimen room THEN,
+   a row built longer than they need: ROSIE's collar, DUKE's shed horn, TINY's prints of day 212 and day 1 000,
+   the skull under its glass, every other place bare.) The log says that the skull came through rig 2 alight, never
+   alive that they could tell, and is on no intake board; and that the animals of the stock rigs come through
+   already numbered, though nobody here branded them: "they were kept here. By us, it seems, and left. Nobody
+   has asked when."
 3. **The 15th.** The house is kept to the 15th and no day more: the counter stops at 1 097. The animals are
    left in their runs (rule 1; it is why the stock rigs find them there, point 6). The specimen room is shut
-   and sealed by order. (Told: the counter NOW. To build: the sealed door.)
+   and sealed by order. (Told: the counter NOW; the notice on the sealed door, "SEALED / BY ORDER / NO ENTRY".)
 4. **NOW, forty years on.** A door shut THEN has kept Doom out ever since (point 10), so the sealed room is
    the one place in the house that Doom never held. There is light under its door: the section still has
    the room on its supply. Where the keepers themselves are NOW is not said; nobody is met, and the door is
-   no way in. (To build.)
+   no way in. (Shown: the one whole, clean door in the ruin, the light on the floor before it.)
 5. **The eve, thirty years after that.** They hold a house of the Institute again and study the site: the
    finds stand on the same numbered plinths, begun with the animal things ("The gate", points 2 and 3). When
    they came back into the house is not said. Where the row stands on the eve is MAP27's design (task
@@ -294,8 +337,8 @@ Decided with Vadim on 2026-12-21 (`PLAN.md`, "MAP27: the gate is how Doom comes 
    house (MAP23; "The keepers", above), who had kept and studied what came through for three years before anyone knew what it
    was (point 6 of the story, above). They go in and bring things out. MAP27's house is theirs, and its
    study is their specimen room, which MAP23 shows THEN with only its first plinths filled, and NOW as
-   the one kept door in the ruin (decided with Vadim on 2026-12-21; to build, nothing built: `PLAN.md`,
-   "Owed", MAP23 and MAP27). That is why the eve's house is lit and at work seventy years after
+   the one kept door in the ruin (decided with Vadim on 2026-12-21; MAP23's side built 2026-12-22; MAP27's side,
+   the keepers' things on the eve, to build: `PLAN.md`, "Owed", MAP27). That is why the eve's house is lit and at work seventy years after
    THEN, thirty years after NOW's ruin, and "always was the Institute's". When that work began, and how long
    before the eve the finds were made, is not said: long ago.
 3. **The study** is the room where the finds stand: Doom's things on numbered plinths, and with them one of
@@ -349,9 +392,11 @@ One possible reading, Vadim's own, for whoever writes near it; it is a reading, 
 - In ours the Doom world leaks into the Institute THEN, and earlier too (the animals of rig 2, point 6); the
   Institute is shut and left, and never makes a forty-year door.
 
-How it sits with what is built: nothing shown contradicts it. MAP24 shows the world before and after the
-player hangs the green door BEFORE, and says of neither how the door came to hang in room A, NOW, where he
-finds it. The forty-year door's round (point 8) has no first time. The player's hand in both (he hangs the
+How it sits with what is built: nothing shown contradicts it. MAP24 does not say how the green door came to
+hang in room A, NOW, where he finds it. (Since 2026-12-23 there is one history, point 3. The nearest reading
+of the level is then that it hangs in room A because he left it BEFORE: a round with no first time, as the
+forty-year door's. That is Claude's reading; the game does not say it, and who made the door stays open as
+before.) The forty-year door's round (point 8) has no first time. The player's hand in both (he hangs the
 one BEFORE and leaves the other in the depot) is shown and stays.
 
 ## Levels 21 to 30, a line each
@@ -360,8 +405,8 @@ one BEFORE and leaves the other in the depot) is shown and stays.
 - MAP22 "Day Return": the town, NOW and THEN (the 14th). His earlier self takes the door found in the depot to
   the bus. (To start NOW in the depot's ruin: to build; as built it starts THEN.)
 - MAP23 "Sleeping Dogs": the animal house, NOW and THEN (before the 15th). The animals that came through rig 2.
-  Its keepers are the part of the Institute that stays (to build: the stock rigs in place of the stones; their
-  specimen room, which is MAP27's study).
+  Its keepers are the part of the Institute that stays (the stock rigs; their specimen room THEN, which is MAP27's
+  study, its door sealed NOW).
 - MAP24 "Left Hanging": the endurance wing, NOW, THEN (the 14th) and BEFORE. The green door; door No. 1.
 - MAP25 "Open Door Policy": NOW, THEN (the 15th) and AFTER. He runs Experiment 1.
 - MAP27 "Vacant Possession": AFTER and the eve, by a ten-year door. The gate to Doom's own world: found hanging
@@ -402,8 +447,8 @@ one BEFORE and leaves the other in the depot) is shown and stays.
   the 15th, and this line and the gap "who takes the forty-year door out of the machine" below change with it.
 - THEN is a named day per level, not a running clock: levels carry no state.
 - The eve shows a lit Institute thirty years after NOW's ruin. Explained 2026-12-21: it is the house of the
-  part of the Institute that stayed to study the site ("The gate", point 2). Nothing in the level says so yet. To say it:
-  the keepers' specimen room in MAP23 THEN and its kept door NOW (`PLAN.md`, "Owed", MAP23).
+  part of the Institute that stayed to study the site ("The gate", point 2). Nothing in the level says so yet. MAP23
+  says it: the keepers' specimen room THEN and its kept door NOW (built 2026-12-22).
 - Why RED is not rusted in MAP30: by assertion (Vadim's choice, option C).
 - **The town NOW of MAP30 is the night of MAP08**: shown, never told. At a barred gate in the High Street he
   sees a marine standing at MAP08's start, the two look at each other, and the marine goes in at the store's
@@ -423,7 +468,9 @@ one BEFORE and leaves the other in the depot) is shown and stays.
   hall. The pocket's rule, "Nothing of Doom's goes THEN: THEN stays at peace" (2026-12-02), was Claude's
   particular, not Vadim's word. Vadim, 2026-12-22: "Why on actual experiment they cannot do that?" So the pocket
   is to go, and what chases him AFTER is to follow him THEN: **to build**, `PLAN.md`, "Owed", MAP25.
-- The first history's three regulator clocks are owed (`PLAN.md`, "Owed").
+- **The photograph in MAP24's lobby** comes only after the camera BEFORE has fired (MAP11 and MAP21 have it
+  NOW without condition). With one history it could hang from the first tic, the flash then explaining a
+  picture he has already seen. Asked of Vadim on 2026-12-23, not chosen: `PLAN.md`, "Owed", MAP24.
 
 - **To be settled (in `PLAN.md`, "Owed", since 2026-12-20; nothing decided, but where a line says so):**
   - (MAP23's stones: decided 2026-12-22, the stock rigs, point 6. To build: `PLAN.md`, "Owed", MAP23.)
@@ -470,7 +517,11 @@ one BEFORE and leaves the other in the depot) is shown and stays.
 
 ## Not the story (dropped, so that nobody takes them up again by mistake)
 
-- The ten-year door as a copy of the found time door, or as learned from the colour doors.
+- The ten-year door as a copy of a found door. (It is not a copy; since 2026-12-23 it does come out of the
+  study of the green door, point 2.)
+- A history without doors: nobody found a door, the Institute never studied doors, the endurance wing had
+  clocks on test (MAP24's first history, 2026-12-04 to 2026-12-23), and with it door No. 1 as an invention
+  with no forerunner, and the three regulator clocks once owed for that history's room A.
 - A later, improved forty-year door made by the Institute.
 - A second end for MAP30.
 - MAP23's THEN after the 15th (the levels' days would jump forward and back, and the house is years old).

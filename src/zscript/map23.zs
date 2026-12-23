@@ -563,6 +563,11 @@ class AjarSleepingDogs : EventHandler
 //     kennels' run by the gallery's doorway, the hall
 //   11 views of where the animals came from (2026-12-20; tools/smoke_MAP23_11.cfg, two a view, as 4): the day
 //     counter in the yard and in the isolation run, the intake board, the photograph, THEN and NOW from one spot
+//   13 the keepers' specimen room (PLAN.md, "MAP23: the keepers' specimen room"; the plain package's stand-in and the
+//     classic package's study alike; tools/smoke_MAP23_13.cfg: two shots a view, as 4, then quits once the checks are
+//     through): views of the door and the room THEN and the sealed door NOW; the walk THEN from the passage by USE
+//     through the door to the desk, the log's four pages in order; no animal through the doorway; NOW no USE opens the
+//     door; nothing in the wing that the level counts
 //   8 the row's fights, as the kennel lab's MODE 8 part D (tools/smoke_MAP23_8.cfg quits when through): a mancubus
 //     in pen 2, a hell knight in pen 3 (asleep, deaf, facing east), three demons in pen 1 (its gate shut), the player
 //     held at the west hatch's mouth (health 100000, no god mode); at t 0 the noise of a shot, the demons set on him.
@@ -827,16 +832,17 @@ class SleepingDogsTest : EventHandler
 			AjarKennelScales s;
 			while (s = AjarKennelScales(si.Next())) if (s.args[1] == 1000) sc2 = s;
 			if (mode != 3) mo.player.cheats |= CF_GODMODE;
-			if (mode == 4 || mode == 5 || mode == 7 || mode == 9 || mode == 11 || mode == 12) mo.player.cheats |= CF_NOTARGET;
+			if (mode == 4 || mode == 5 || mode == 7 || mode == 9 || mode == 11 || mode == 12 || mode == 13) mo.player.cheats |= CF_NOTARGET;
 			Info(String.Format("clocked %d shadow %d red %d blue %d; scales %d %d; monsters to kill %d", clocked != null, shadow != null, red != null, blue != null, sc1 != null, sc2 != null, level.total_monsters));
 		}
 		if (mode == 1 || mode == 4 || mode == 5 || mode == 6 || mode == 7 || (mode == 8 && tic == 1)) ClearOrdinary();
-		if (mode == 9 || mode == 10 || mode == 11 || mode == 12) ClearOrdinary(true);       // (the bone room's exhibits kept: they are part of it)
+		if (mode == 9 || mode == 10 || mode == 11 || mode == 12 || mode == 13) ClearOrdinary(true);       // (the bone room's exhibits kept: they are part of it)
 		cur = 0;
 		if (mode == 1) Walk(mo);
 		else if (mode == 9) Views9(mo);
 		else if (mode == 11) Views11(mo);
 		else if (mode == 12) Views12(mo);
+		else if (mode == 13) Specimens(mo);
 		else if (mode == 10) Round(mo);
 		else if (mode == 6) Row(mo);
 		else if (mode == 7) Views3(mo);
@@ -2846,6 +2852,175 @@ class SleepingDogsTest : EventHandler
 		{
 			Check("roundClosedInTheHall", mo.pos.x > 0 && mo.pos.y > 592 && mo.pos.y < 1216 && !InThen(mo), Where(mo));
 			Check("bothNewSecretsFound", level.found_secrets == 2, String.Format("%d of %d", level.found_secrets, level.total_secrets));
+			let c = CVar.FindCVar("ajar_done");
+			if (c) c.SetInt(1);
+			Done();
+		}
+	}
+
+	// === MODE=13: the keepers' specimen room (tools/map_sleepingdogs.py, section 8; tools/spec23.py) ==================
+	// Its places are MAP27's study's (MAP10's coordinates + (-1408, 1280), THEN), the same in both packages.
+	const SPEC_DOOR = 2398;
+	const SPEC_WAY = 2399;
+	const SPX = -1408;
+	const SPY = 1280;
+	AjarStudy27Log specPage;
+	int specMon, specItems, specSecrets;
+	bool InWing(Actor a) { double y = a.pos.y - OFF; return InThen(a) && a.pos.x < -1040 && a.pos.x > -1600 && y > 400 && y < 1400; }
+	double LeafZ(bool then) { return CZ(then ? -1056 : -1052, 608 + (then ? OFF : 0.0)); }
+	Line LineOf(int id)
+	{
+		let it = level.CreateLineIdIterator(id);
+		int i = it.Next();
+		if (i < 0) return null;
+		return level.Lines[i];
+	}
+	// a new monster of the kind walks west at the open door from the passage: how far west it comes
+	double Tried(string kind)
+	{
+		Actor a = Actor.Spawn(kind, (-980, 608 + OFF, FZ(-980, 608 + OFF)));
+		if (!a) return -9999;
+		for (int i = 0; i < 60; i++) if (!a.TryMove((a.pos.x - 4, a.pos.y), true)) break;
+		double x = a.pos.x;
+		a.Destroy();
+		return x;
+	}
+	void SV(Actor mo, string what, double x, double y, double ang, double pitch = 0) { V(mo, "THEN " .. what, x + SPX, y + SPY + OFF, ang, pitch); }
+	void ReadPage(Actor mo, int n)
+	{
+		if (S()) { h.said = ""; Use(mo, 90); }
+		if (S()) Wait(6);
+		if (S())
+		{
+			string want = AjarStudy27Log.Entry23(n);
+			Check(String.Format("logPage%d", n + 1), h.said == want && want != "", h.said);
+			Next();
+		}
+		if (S()) Wait(36);
+	}
+	void Specimens(Actor mo)
+	{
+		if (S())
+		{
+			mo.bInvisible = true;
+			let pi = ThinkerIterator.Create("AjarStudy27Log");
+			specPage = AjarStudy27Log(pi.Next());
+			Info(String.Format("the room: %s", level.PointInSector((-1312, 700 + OFF)).GetUDMFInt('user_piece') ? "the study cut from MAP27" : "the stand-in"));
+			Info(String.Format("the level counts %d monsters, %d items, %d secrets", level.total_monsters, level.total_items, level.total_secrets));
+			Wait(15);
+		}
+		V(mo, "THEN the kennels' passage, looking west: the door at its end", -560, 608 + OFF, 180);
+		V(mo, "THEN the door and the section's plate", -880, 608 + OFF, 180, -4);
+		V(mo, "THEN the door, close", -950, 608 + OFF, 180, -2);
+		if (S()) { Pose(mo, -1010, 608 + OFF, 180); PressUse(mo); View(mo, "THEN through the open door", -960, 608 + OFF, 180); Next(); }
+		if (S()) Wait(139);
+		SV(mo, "the room from its way in", 246, -640, 150, 6);
+		SV(mo, "the row from the south", 96, -690, 90, 8);
+		SV(mo, "place 1: ROSIE's collar", 208, -640, 90, 22);
+		SV(mo, "place 2: DUKE's horn", 96, -640, 90, 22);
+		SV(mo, "place 3: TINY's prints", -16, -640, 90, 22);
+		SV(mo, "place 3 from a slant", -40, -520, 295, 22);
+		SV(mo, "place 1 from a slant", 160, -625, 45, 20);
+		SV(mo, "the bare places 4 to 6", 96, -520, 100, 18);
+		SV(mo, "the bare pallets 7 and 8", 90, -400, 100, 16);
+		SV(mo, "the finds' table: cards 9 to 11, the skull under its bell", 150, -232, 0, 12);
+		SV(mo, "place 11 close", 196, -190, 0, 14);
+		SV(mo, "the desk and the page", 205, -152, 90, 32);
+		SV(mo, "the room from the desk", 200, -150, 250, 6);
+		V(mo, "NOW the kennels' passage, looking west: the sealed door, its light", -560, 608, 180);
+		V(mo, "NOW the sealed door", -900, 608, 180, 2);
+		V(mo, "NOW the sealed door, close", -960, 620, 190, 0);
+		V(mo, "NOW the light at its foot", -976, 600, 180, 24);
+		// --- the checks
+		if (S())
+		{
+			Check("fourSecretsStill", level.total_secrets == 4, String.Format("%d", level.total_secrets));
+			int beings = 0, things = 0, frames = 0;
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			while (a = Actor(it.Next()))
+			{
+				if (a == mo || !InWing(a)) continue;
+				if (a.bIsMonster) beings++;
+				else if (a is "Inventory" || a.bCountItem || a.bCountSecret) things++;
+				else if (a is "AjarFrame" || a is "AjarDoor") frames++;
+			}
+			int sec = 0;
+			for (int i = 0; i < level.sectors.Size(); i++)
+			{
+				Vector2 c = level.sectors[i].centerspot;
+				if (c.x < -1040 && c.y < OFF / 2 && level.sectors[i].IsSecret()) sec++;
+			}
+			Check("nothingCountedInTheWing", !beings && !things && !frames && !sec, String.Format("monsters %d, pick-ups %d, frames and doors %d, secrets %d", beings, things, frames, sec));
+			let l = LineOf(SPEC_WAY);
+			Check("theDoorwayBarsMonsters", l && (l.flags & Line.ML_BLOCKMONSTERS));
+			l = LineOf(SPEC_DOOR);
+			Check("noMonsterOpensTheDoor", l && !(l.activation & SPAC_MUse) && (l.activation & SPAC_Use));
+			Check("theLogOnTheDesk", specPage && InWing(specPage) && specPage.reads == 0);
+			// the door is shut again (it shuts by itself after its views)
+			Check("theDoorShut", LeafZ(true) < 1, String.Format("%.0f", LeafZ(true)));
+			Put(mo, -700, 608 + OFF, 180);
+		}
+		if (S()) GoT(mo, -1012, 608);
+		if (S()) Use(mo, 180);
+		if (S()) Wait(50);
+		if (S())
+		{
+			Check("theDoorOpensByUse", LeafZ(true) >= 88, String.Format("its head %.0f", LeafZ(true)));
+			Vector3 at = mo.pos;
+			mo.SetOrigin((-700, at.y, at.z), false);                 // (out of their way)
+			double d = Tried("Demon"), k = Tried("HellKnight"), i = Tried("LostSoul");
+			mo.SetOrigin(at, false);
+			Check("noAnimalThroughTheDoorway", d > -1040 && k > -1040 && i > -1040 && d < -1000 && k < -1000 && i < -1000, String.Format("a demon came to x %.0f, a knight to %.0f, a lost soul to %.0f", d, k, i));
+			Next();
+		}
+		if (S()) GoT(mo, -1100, 608);
+		if (S()) { Check("throughTheDoor", mo.pos.x < -1064 && InThen(mo), Where(mo)); Next(); }
+		if (S()) GoT(mo, -1108, 640);
+		if (S()) GoT(mo, 160 + SPX, -640 + SPY);
+		if (S()) { Check("inTheRoom", mo.pos.x < -1152 - 16, Where(mo)); Next(); }
+		if (S()) GoT(mo, 152 + SPX, -519 + SPY);
+		if (S()) GoT(mo, 96 + SPX, -519 + SPY);
+		if (S()) GoT(mo, 96 + SPX, -407 + SPY);
+		if (S()) GoT(mo, 84 + SPX, -400 + SPY);
+		if (S()) GoT(mo, 84 + SPX, -300 + SPY);
+		if (S()) GoT(mo, 120 + SPX, -230 + SPY);
+		if (S()) GoT(mo, 212 + SPX, -147 + SPY);
+		if (S()) { Check("atTheDesk", specPage && specPage.Distance2D(mo) < 64, Where(mo)); Next(); }
+		ReadPage(mo, 0);
+		ReadPage(mo, 1);
+		ReadPage(mo, 2);
+		ReadPage(mo, 3);
+		if (S()) { h.said = ""; Use(mo, 90); }
+		if (S()) Wait(6);
+		if (S()) { Check("thenTheFirstAgain", h.said == AjarStudy27Log.Entry23(0)); Next(); }
+		// and out again, the door opened from inside
+		if (S()) GoT(mo, 120 + SPX, -230 + SPY);
+		if (S()) GoT(mo, 84 + SPX, -300 + SPY);
+		if (S()) GoT(mo, 84 + SPX, -400 + SPY);
+		if (S()) GoT(mo, 96 + SPX, -519 + SPY);
+		if (S()) GoT(mo, 152 + SPX, -519 + SPY);
+		if (S()) GoT(mo, 160 + SPX, -640 + SPY);
+		if (S()) GoT(mo, -1108, 640);
+		if (S()) GoT(mo, -1090, 608);
+		if (S()) { if (LeafZ(true) < 56) Use(mo, 0); else Next(); }
+		if (S()) Wait(50);
+		if (S()) GoT(mo, -990, 608);
+		if (S()) { Check("outAgain", mo.pos.x > -1040 && InThen(mo), Where(mo)); Next(); }
+		// NOW: shut for good
+		if (S()) Put(mo, -940, 608, 180);
+		if (S()) Go(mo, -1000, 608);
+		if (S()) { h.said = ""; Use(mo, 180); }
+		if (S()) Wait(50);
+		if (S())
+		{
+			Check("theSealedDoorDoesNotOpen", abs(LeafZ(false) - 2) < 0.1 && h.said == "", String.Format("its gap %.1f; said '%s'", LeafZ(false), h.said));
+			Next();
+		}
+		if (S()) Push(mo, 180, 50);
+		if (S())
+		{
+			Check("nobodyThroughTheSealedDoor", mo.pos.x > -1040 && !InThen(mo), Where(mo));
 			let c = CVar.FindCVar("ajar_done");
 			if (c) c.SetInt(1);
 			Done();

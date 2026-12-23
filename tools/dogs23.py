@@ -408,6 +408,12 @@ def hang(S, L, D):
         pic((480, 1472), (704, 1472), (0, 1), then, "intake", W("runs", "RW", then), note="9, the intake board")
         pic((0, 480), (0, 352), (-1, 0), then, "photo", W("yard", "YW", then), note="9, the photograph (yard)")
 
+    # 10. the section's plate over the specimen room's door, at the west end of the kennels' passage (2026-12-22, PLAN.md
+    # "MAP23: the keepers' specimen room"): THEN new, NOW aged over the sealed door
+    for then in BOTH:
+        pic((-1040, 544), (-1040, 672), (-1, 0), then, "section", W("passages", "KW", then), parts=("mid", "top"),
+            note="10, THE CLOCK DEPARTMENT / SPECIMENS", lines=("THE CLOCK DEPARTMENT", "SPECIMENS"))
+
     # the yard's own faces (group yard): the front door's face THEN, the gateway's gate is a slot (the hook)
     wallface((288, 528), (352, 528), (0, 1), True, W("yard", "HD", True), 64)
 
@@ -442,7 +448,7 @@ def decor(S, L):
     spots += [("bowl", 1280, 324, BOTH), ("bowl", 904, 1452, BOTH)]
     spots += [("bucket", -890, 658, BOTH), ("bucket", 1220, 276, (True,)), ("bucket", 1220, 210, (False,)),
               ("bucket", 850, 1502, (True,)), ("bucket", 700, -1326, (True,)), ("bucket", 700, -1374, (False,))]
-    spots += [("store", -1016, 566, BOTH), ("store", 1514, 1514, BOTH), ("store", 22, 1594, (True,)),
+    spots += [("store", -1016, 1190, BOTH), ("store", 1514, 1514, BOTH), ("store", 22, 1594, (True,)),
               ("store", 1050, -1436, BOTH)]
     for kind, x, y, whens in spots:
         L.sprites.add((kind, lk))

@@ -10,6 +10,7 @@
 //   Pairs  Every pick-up lying inside U (also one dropped or spawned after the map began) has a twin in T, the same
 //          thing at its turned place, drawn lying (rolled a quarter), taken where it can be
 //          touched; taken in either place, it is gone from both (onside.zs SyncShelf, made general).
+//          A key's twin has no pick-up flag, or the automap would show it (TouchKeys).
 //   Sill   A's move caps his speed out of T's wall (AjarSideTurn.user_vcap, onside.zs CapOut): he steps out of the
 //          standing frame onto the ledge, not thrown over it. Where he comes down on the frame's sill (the slant and
 //          side-step entries: little speed left) and stands there without walking, he is carried on out over the sill
@@ -293,6 +294,7 @@ class AjarSideLobbyHandler : EventHandler
 		t.bRollCenter = true;
 		t.roll = 90;
 		t.vel = (0, 0, 0);
+		if (t is "Key") t.bSpecial = false;     // (TouchKeys)
 		// what hovers over its foot (MAP22's soulsphere on the gallery) is drawn where the turned thing's middle is; what lies
 		// (a key, a clip) is near enough as it is
 		TextureID tex = t.CurState.GetSpriteTexture(0);
@@ -306,6 +308,22 @@ class AjarSideLobbyHandler : EventHandler
 		pu.Push(u);
 		pt.Push(t);
 		madePairs++;
+	}
+	// The keys' twins in T. With am_showkeys_always the engine draws every Key that has its pick-up flag (bSpecial) on the
+	// automap wherever it lies, +NOTONAUTOMAP or not: the key itself in U is shown, its twin has no flag and is not
+	// (then.zs KeyByTime leaves a key alone whose flag is off). So it is taken here, by the engine's own measure of a touch
+	// (P_CheckPosition: the boxes meet; P_TouchSpecialThing: not over his head, not 32 under his feet).
+	void TouchKeys(PlayerPawn mo)
+	{
+		if (!mo || mo.health <= 0 || !mo.bPickup) return;
+		for (int i = 0; i < pt.Size(); i++)
+		{
+			let k = pt[i];
+			if (!k || k.Owner || !(k is "Key") || k.InStateSequence(k.CurState, k.FindState("HoldAndDestroy"))) continue;
+			double reach = k.radius + mo.radius, up = k.pos.z - mo.pos.z;
+			if (abs(k.pos.x - mo.pos.x) >= reach || abs(k.pos.y - mo.pos.y) >= reach || up > mo.height || up < -32) continue;
+			k.Touch(mo);
+		}
 	}
 	// blocks along the body of a solid fixed thing lying in T: its radius across, its height along +y (k times)
 	void MakeBlocks(Actor a)
@@ -380,6 +398,7 @@ class AjarSideLobbyHandler : EventHandler
 			if (tw) tw.Destroy();
 			twins.Delete(i);
 		}
+		TouchKeys(PlayerPawn(players[consoleplayer].mo));
 		// the pairs: taken in one place, gone from the other; the one in T follows the one in U while it moves
 		for (int i = pu.Size() - 1; i >= 0; i--)
 		{
