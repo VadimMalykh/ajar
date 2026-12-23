@@ -254,7 +254,7 @@ class Map:
             midboth = p.pop("midboth", False)
             midscale = p.pop("midscale", None)     # (x, y): the middle texture's scale on both sides (ajarmap.recess, fit)
             lit = p.pop("lit", None)               # the wall's own light, whatever the room's (a lit screen)
-            sideuser = p.pop("sideuser", None)     # UDMF user fields for both its sides (MAP24's histories: user_h1top..)
+            sideuser = p.pop("sideuser", None)     # UDMF user fields for both its sides (MAP24's parts that follow a door: user_h1top..)
             lower = p.pop("lower", None)           # texture of the step, both sides
             lowery = p.pop("lowery", 0)            # the lower texture's offset down, both sides (a door picture laid
                                                    # from its foot on a step's face: square22.north_side)

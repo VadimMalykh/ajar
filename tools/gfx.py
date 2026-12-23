@@ -1652,6 +1652,8 @@ def make_all():
     gfx_rack27.make(out)
     import gfx_bench                                             # MAP28's check frame and rig 2: the cage, dials, trays (models)
     gfx_bench.make(out)
+    import gfx_siteboard                                         # MAP24 BEFORE: the builders' board (a model)
+    gfx_siteboard.make(out)
     import gfx_bay22                                             # MAP22's fitters' trial bay: the bench, the trestle (models)
     gfx_bay22.make(out)
     import gfx_jigsaw                                           # the jigsaw wall lab: the yard's far wall, floor, stripe

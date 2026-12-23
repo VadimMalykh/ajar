@@ -665,28 +665,14 @@ of its own**; the one thing open that is named here is MAP27's (the keepers' thi
   2026-12-05)"), nor since what the fitters did BEFORE shows only once he has been away and the painting paints the
   pier the door hangs in (2026-12-05: "MAP24: found only once he has been away; the painting shows the pier (built
   2026-12-05)", at the end of this file: seen in MODE=3's shots only; `found` over a save and load not checked).
-- **One history: the first history goes, and door No. 1 comes out of the green door** (decided 2026-12-23, Vadim:
-  "in THEN the Institute always studies doors, and the clock department always exists too"; `STORY.md`, points 1 to
-  3; what to change, file by file, and what was found: "MAP24 and the story: one history", at the end). **To
-  build, nothing of it built:**
-  - *The Institute's dressing the same from the first tic*, THEN and NOW: the lobby painting (always pier A's, no
-    bare wall, no pier D's), the frame letters A to E, the frames on the lobby plan, bay C's record "FRAME C / DAYS
-    ON TEST / 3 652" (never "CLOCK C / DAYS RUNNING"), bay C's card "FRAMES OFF TEST ARE TO BE KEPT HUNG." (never
-    "CLOCKS ON TEST ARE TO BE KEPT WOUND.").
-  - *What follows the door in pier A stays as built* (choice A): frame A's plates, record, card and watchers, the
-    old door THEN and NOW, the brass door and the last fight NOW, the tag and the brass pier BEFORE. The other
-    piers' own tag and card too, without a line.
-  - *The lines*: "Nobody found a door here. / The institute never studied doors." and "It was found after all. /
-    You left it hanging." go; "A door was found here. / You left it hanging." is said for pier A only.
-  - *The link on a wall*: one line on door No. 1's maker's plate in bay C that it came of the study of the first
-    door (proposed: "FROM THE STUDY OF THE FIRST DOOR"; the plate is full and must grow). His to see on a sheet.
-  - *Clocks before doors, shown again*: a builders' board on the site BEFORE that names the wing as rooms for the
-    clock department's clocks (`STORY.md`, point 1). His to see on a sheet.
-  - *The tests and comments that state the two histories.*
+- **One history: built 2026-12-23** (task `map24-one-history`; "MAP24: one history, as built", at the end). Left of it:
   - **Open, asked of Vadim 2026-12-23**: the photograph in the lobby from the first tic (as MAP11 and MAP21 have
     it NOW), or only after the camera has fired, as built.
-  - The weak spot of choice A, named to him: at the start the painting says a door was found and frame A stands
-    empty THEN, while NOW the green door hangs in that same frame. For his play once it is built.
+  - The weak spot of choice A, named to him, for his play: at the start the painting says a door was found and frame A
+    stands empty THEN, while NOW the green door hangs in that same frame.
+  - His to see in play: bay C's wall (the card 10 higher, the maker's plate of nine lines under it, its foot 13 over the
+    floor: can he read it standing?); the builders' board BEFORE, first through the ten-year door in 122, then as he comes
+    out of 142; the pattern plate alone beside the empty frame A; and that nothing is said when GREEN leaves pier D.
 - The piers' own tags BEFORE and cards THEN and NOW (2026-12-05) are seen in MODE=3's shots only, no look board.
   (The first history's dressing and its three regulator clocks, owed here until 2026-12-23, are dropped with the
   first history: the item above.)
@@ -700,11 +686,6 @@ of its own**; the one thing open that is named here is MAP27's (the keepers' thi
   packages (the last round's two among them: he had not moved from x 60 when it was checked) and in 3 of 6 on
   main's: too few to tell the rates apart; its other checks pass every time. Cause not found. Plan: a reader, then a
   worker: is it the test's walk or the door after a load. "MAP24: Vadim's note of 2026-12-22", at the end.
-- **Far side 222 (40 years back, the sealed store): 32 of blue trim over the door up to the ceiling**, the same
-  missing `upper=` as 242 had (2026-12-22). Seen only in the second history, where the Institute's blue is right,
-  so the face stays; the strip over it becomes the store's own wall with the next task in MAP24. (2026-12-23: the
-  two histories go, the item "One history" above. Whoever takes this looks whether the face follows the door in
-  pier A, and stays as it is, or was the Institute's dressing, and is then the same from the first tic.)
 
 ### MAP25 "Open Door Policy"
 
@@ -72001,6 +71982,8 @@ argument put right in the built map: the map made from the committed code has th
 
 ## MAP24 and the story: one history, the green door as the first cause of door No. 1 (decided 2026-12-23; notes only, the map to build)
 
+(Built 2026-12-23, all but the photograph: "MAP24: one history, as built", at the end.)
+
 Task `green-door-line`, notes alone (`STORY.md`, this file, the novella's `canon.md`). Claude on Fable, with four
 readers on Opus for the inventory. Nothing of the map is changed by it: what the map owes is in "Owed", MAP24.
 
@@ -73093,3 +73076,66 @@ On the pack of 9ea474d0 (all of main, the one merged), 0 failed: MAP33 modes 1 3
 the later two merges brought is MAP29's and MAP27's own, with lines for MAP29 alone in `timelabel.zs`, `fitter.zs` and
 `ajar.zs`, and `hinge.zs`'s row leaf: nothing MAP33 uses. Not run in the last round: mode 5 (the views), GLES (run on
 the build before main was merged, above).
+
+## MAP24: one history, as built (2026-12-23, task map24-one-history; a worker on Opus for Claude on Fable)
+
+**Built: choice A of "MAP24 and the story: one history"** (items 1 to 7), and far side 222. Not played by Vadim. Item 8, the
+photograph, is as it was and waits for his answer ("Owed", MAP24).
+
+**The Institute's dressing is one, THEN and NOW, from the first tic to the end**: the painting THE FIRST DOOR (the green
+door on pier A, lettered A, whatever hangs where), the frames' letters, the lobby's plan with its frames, record C ("FRAME C
+/ DAYS ON TEST / 3 652"), bay C's card ("FRAMES OFF TEST ARE TO BE KEPT HUNG. ..."), the maker's plate, and the pattern
+plate beside frame A ("FRAME A / THE PATTERN / ..."; alone there until the door is hung, the specimen under it only then).
+The first history's pictures are gone (CLOCKS ON TEST, CLOCK C, the plan without frames, the bare lobby wall), and the
+painting in BLUE and of the other piers.
+
+**What follows a door hung BEFORE**, both ways, as it did:
+
+| the door in | what follows it |
+|---|---|
+| 141 | THEN and NOW: the card over 121 and 101, record A, the specimen THE FIRST DOOR, the watchers; the plug before the brass door, the last fight NOW. BEFORE, once he has been away: pier A's tag, its watchers, the brass pier 146 and its trim |
+| 142, 143, 144 | the card beside that pier's frame THEN and NOW; BEFORE, once he has been away, the pier's own tag |
+
+**What is said**: "A door was found here. / You left it hanging." for 141 alone, once, when he has been away; "Fifty years on
+it hangs / where you found it." as before. "Nobody found a door here. / The institute never studied doors." and "It was found
+after all. / You left it hanging." are gone: nothing is said for another pier, or when a door is taken down.
+
+**The link** (item 4): the maker's plate reads THE CLOCK / DEPARTMENT / DOOR No. 1 / FROM THE STUDY / OF THE FIRST DOOR / REACH
+TEN YEARS / BOOKED: / EXPERIMENT 1 / THE 15TH, THEN and NOW. Nine lines for seven: the plate is 68 wide (it was 61) and
+nearly to the skirting (its foot 13 over the floor), and the card over it THEN hangs 10 higher, whole, with its pin and wall
+above it. No other map shows this plate.
+
+**The builders' board BEFORE** (item 5): "THE INSTITUTE / ENDURANCE WING / FOR THE CLOCK DEPARTMENT / ROOMS FOR CLOCKS TO RUN /
+FOR YEARS UNDER WATCH, / EACH IN A ROOM OF ITS OWN", painted boards under a small ledge, on two posts with struts behind; a
+model (`tools/gfx_siteboard.py`: ajsite.obj, ajsite.png; `AjarSiteBoard`, number 20215). It stands in yard A at (832, 320),
+facing pier C 256 to the north: he has it before him as he comes out of 142, and sees it through door No. 1 from bay C THEN.
+It stops him (`AjarSiteBoardBlock`, eight in a row); on foot he passes it east and west.
+
+**Far side 222**: over the door stands the store's own wall (an `upper=`, `tools/map_lefthanging.py`), as over 242 since 2026-12-22. Its face
+follows no door in pier A: it is BLUE's shut leaf from the first tic, the Institute's own, and opens while BLUE hangs THEN.
+
+**Where in the code.** `tools/look24.py` (which pictures have a twin without the door), `tools/gfx_look24.py` `MAKER`,
+`tools/gfx_firstdoor.py` `p_specimen` (no lines: the pattern plate alone), `src/zscript/map24.zs`: `ShowMarks`, `Wants`,
+`Tends`, the masks `user_hby<part>`; in the tests `FixLook`, `Institute` (every picture THEN and NOW that follows no door is
+as it was at the first tic), `InstituteHung`. `tools/puzzle24.py`: comments only.
+
+**Found on the way.**
+- NOW the lobby's plan is its bare board, the print gone from it, in this look since it was chosen: so "the plan's frames" are
+  seen THEN only (and on the two site boards BEFORE).
+- `tools/mapcheck.py` reads walls, not things: the ways past the builders' board are walked in MODE 11.
+
+**Checks** (a plain ./build.sh, rc 0, of code b9cf2fbd, which holds main at 5fa7ee39; compared with main's package at 6c020688):
+- The build: MAP24 solvable in 13 door actions, 165172 states, 0 stuck, as before; squarecheck and doorfacecheck clear.
+- `mapcheck` 0 problems (286 sectors, 249 things: the board one more), `thingcheck` 0, `itemcheck` 0; `portalcheck` MAP24:
+  main's list line for line.
+- `look24_compare` (the plain level made with AJAR_LOOK24=0, put into the same package): all the same.
+- `pkgdiff`: MAP24's map; AJ44P0IT and AJ44P0LN (card and plate), AJ44Q0HN and AJ44Q0JT (the pattern plate alone); 34 pictures
+  gone (the first history's, the painting's other piers and BLUE); ajsite.obj, ajsite.png and AJ4SA0 new; mapinfo.txt,
+  modeldef.txt, hanging.zs, map24.zs. hinge.zs and map27test.zs differ by main's later task map27-row-leaf alone. No other
+  map; the classic package identical.
+- MAP24 MODE 1: 77 checks, 2: 153, 6: 96, 8: 20, 9: 1, 10: 3, 11: 14 (GL and `+vid_preferbackend 2`), 40: 14: 0 failed; 3: 86
+  views. MODE 12: four runs of 17 checks, one clean; `loadedBackNow` failed in two and `loadedThenAgain` in one, the two known
+  to fail on main now and then ("Owed", MAP24); every other check passed in each.
+- New in the tests: `instituteStudiesDoorsFromTheFirstTic` (MODE 1, 2), `instituteTheSameToTheEnd` (1), `instituteTheSame...`
+  with GREEN, BLUE and nothing in 141 (2), `siteBoardBeforeOnly`, `siteBoardStopsHim`, `wayEastOfTheSiteBoard`,
+  `wayWestOfTheSiteBoard` (11), and 13 views more in MODE 11, two in MODE 3.

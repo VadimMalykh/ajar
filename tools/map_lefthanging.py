@@ -23,22 +23,20 @@ in frame 101, room A's doorway, at the start: PLAN.md, "MAP24: the first door is
 found NOW and left BEFORE", 2026-12-04; until then it hung BEFORE in 141 from the
 start) and BLUE (leans in the night room NOW).
 
-Two histories (2026-12-04): the cause 11 follows frame 141 (a colour door hung
-there BEFORE): 0 the first (from the start: the institute studied time, room A
-is an ordinary room, no brass door) and 1 the second (the door found: the test
-room, the brass door, frame A's old selves). Since 2026-12-05 a door left BEFORE
-in any pier is found: what speaks of doors in general (the painting, the frames'
-letters, the lobby's plan, record C, the rig's second notice) follows STUDIED, a
-colour door BEFORE in 141, 142, 143, 144 or 146, and so do the lines said; what is
-frame A's and room A's stays on the cause 11 (all of play: the plug, the brass
-door, the last fight); pier C's, D's, E's own fitters' tag BEFORE and the card
-beside its frame THEN and NOW follow that pier alone.
-The dressing of one history only: sides with UDMF user fields user_h1<part> and
-user_h2<part> (top, mid, bot: the texture that part shows in the first and in the
-second history), sectors with user_h1floor, user_h2floor, user_h1ceil,
-user_h2ceil, decor things with args[2] (1 the second only, 2 the first only);
-which frames it follows, user_hby<part> (decor args[3]: a mask, BY, STUDIED;
-none: 141's); map24.zs (AjarLeftHanging.ShowHistory) sets them.
+One history (2026-12-23, PLAN.md "MAP24 and the story: one history"): the Institute
+studies doors THEN and NOW from the first tic, so what it knows hangs from the first
+tic (the lobby's painting and plan, the frames' letters, record C, bay C's card and
+maker's plate, the pattern plate at frame A). What the door itself leaves follows it:
+frame A's own (the card over it, record A, the plate THE FIRST DOOR, the watchers;
+BEFORE pier A's tag and the brass pier) and all of play (the cause 11: the plug, the
+brass door, the last fight) a colour door hung BEFORE in 141; pier C's, D's, E's own
+fitters' tag BEFORE and the card beside its frame THEN and NOW that pier's.
+Such a part: a side with the UDMF user fields user_h1<part> and user_h2<part> (top,
+mid, bot: the texture that part shows without its door and with it), a sector with
+user_h1floor, user_h2floor, user_h1ceil, user_h2ceil, a decor thing with args[2] 1
+(there with its door only); which frames it follows, user_hby<part> (decor args[3]:
+a mask, BY; none: 141's); map24.zs (AjarLeftHanging.ShowMarks) sets them.
+BEFORE a builders' board on the site says what the wing is for: clocks (SITE_BOARD).
 GREEN's far side: NOW the sump, THEN the store, BEFORE the old building's cellar.
 BLUE's: NOW the night room's west end, THEN the sealed store at its place, BEFORE
 a sealed trial pit in yard A.
@@ -63,10 +61,9 @@ Places (NOW's coordinates; x east, y north):
   lobby    (0, 0, 640, 512) the start; frame 105 (B) in its west wall (no BEFORE);
            the clocked door leaning; in its north wall room A's mouth (256..384),
            open at all times (since 2026-12-04)
-  room A   (128, 528, 512, 912) THEN and NOW, the test room in the second
-           history: frame 101 / 121 (A) in its north wall (GREEN in 101 at the
-           start), THEN under the notice ON TEST. DO NOT REMOVE. (the second
-           history); NOW the brass door in its north wall behind a plug (432..496,
+  room A   (128, 528, 512, 912) THEN and NOW, the test room: frame 101 / 121 (A)
+           in its north wall (GREEN in 101 at the start), under the notice ON TEST.
+           DO NOT REMOVE. while a door hangs BEFORE in 141; NOW the brass door in its north wall behind a plug (432..496,
            912..928) that is the wall while the cause 11 is 0 and open while it is
            1 (it waits for anything standing in it), the door without a lock, and
            behind it the vestibule, an L (the column 432..496 × 944..976 and,
@@ -158,7 +155,7 @@ CISTERN, SUMP = 2410, 2411                  # NOW's basins
 OUT_A, OUT_B, OUT_C, OUT_D = 2412, 2413, 2414, 2415     # NOW's outfalls: before 101, 105, 102, 104
 OUT_E = 2416                                # THEN's outfall: the pump bay, before 123 (the pumps run THEN)
 OUT_N = 2417                                # NOW's outfall in the night room, before BLUE's far side 202
-MOUTH, HOIST, VALVE = 11, 12, 13            # the causes' tids: the history follows 141 (the plug); the hoist BEFORE;
+MOUTH, HOIST, VALVE = 11, 12, 13            # the causes' tids: the plug follows 141; the hoist BEFORE;
                                             # the valve THEN
 # the second version (PLAN.md, "MAP24 "Left Hanging": the second version, as decided"): the alcove entered (a cause
 # NOW the level's script sets, for the cacodemon's ambush); the belt THEN; the heap NOW (follows 123, gated by the
@@ -172,15 +169,12 @@ BRASS_LEAF = 2418                           # its leaf (only so that mapcheck kn
 GATE_LINE = 2491                            # BEFORE: the plot's gate (its line: map24.zs, the tests)
 A_FRAME = 141
 HOME_N = puzzle24.HOME                      # 106: the night room's brass frame (any door); 126 THEN, 146 BEFORE (BLUE's alone)
-# What a part of the two histories' dressing follows (2026-12-05; PLAN.md, "MAP24: found in any pier, the string moved
+# What a part that follows a door left BEFORE follows (2026-12-05; PLAN.md, "MAP24: found in any pier, the string moved
 # by hand, a clean night room"): a mask of BEFORE's frames, bit k for frame 141 + k; the part shows its second texture
 # while a colour door (GREEN or BLUE) hangs BEFORE in any frame of its mask, its first otherwise (map24.zs, the UDMF
 # field user_hby<part> of a side, user_hby<plane> of a sector, args[3] of a decor thing). Without one: frame A's, 141
-# (the cause 11: the test room, the brass door, frame A's old selves). STUDIED, "doors are studied": a colour door left
-# BEFORE in any pier the institute could find it in (141, 142, 143, 144, 146): what speaks of doors in general
+# (the cause 11: the card over frame A, record A, the brass door, the last fight)
 BY = dict(A=1, C=2, E=4, D=8)
-BY_146 = 32
-STUDIED = BY["A"] | BY["C"] | BY["E"] | BY["D"] | BY_146
 
 
 def fit(c, box, features, **base):
@@ -286,7 +280,7 @@ frame((0, 288), (0, 224), (-1, 0), 105, LB, times=LATER, tags={NOW: OUT_B})
 # frame A: 121 and 141 refuse the ten-year door (2026-12-04: hung in 121 it joined room A THEN to the plot BEFORE)
 frame((FIRST[0], 912), (FIRST[1], 912), (0, 1), 101, LA, tags={NOW: OUT_A},
       only_at={THEN: ajarthen.NO_TENYEAR, BEFORE: ajarthen.NO_TENYEAR})
-# THEN: the notice over the first frame (tools/gfx_lefthanging.py), the second history's; the first's the bare wall
+# THEN: the notice over the first frame (tools/gfx_lefthanging.py) with a door in 141; without, the bare wall
 assert (t.then.look, I1._shift((FIRST[0], 912), (FIRST[1], 912), (0, 1))) == (G.LOOK, G.SHIFT)
 t.then.line((FIRST[0], 912), (FIRST[1], 912), upper=G.NOTICE, exact=True, **OVER,
             sideuser=dict(user_h1top=G.NOTICE_FIRST, user_h2top=G.NOTICE))
@@ -356,11 +350,13 @@ for c in (t.then, t.before):                                           # BLUE's 
     t.used(c.far_line(BLUE), f"far side {BLUE}")
     ajarmap.recess(m, c.P(FAR_N[0]), c.P(FAR_N[1]), (-1, 0), PIT_Z if c.before else 0, c.far_line(BLUE),
                    other.far_line(BLUE), far_colour=BLUE, **(ajarmap.RAW_FAR if c.before else {}))
-# (242, the pit's, is a boarded-up doorway of the pit's timber, no blue: BEFORE nobody has studied doors yet; the wall
+    if c.then:                                                          # over 222 the store's own wall (2026-12-23; until
+        c.line(*FAR_N, upper=LA, **OVER)                                # then 32 of the far side's blue trim up to the ceiling)
+# (242, the pit's, is a boarded-up doorway of the pit's timber, no blue: BEFORE nobody has studied doors yet. The wall
 # over it is the pit's own, tools/look24.py's hook as over the piers' mouths. PLAN.md, task map24-pit-far-side)
-# the first history's trim of 146 (BEFORE): since 2026-12-20 the builders' doorway of new timber, as every frame
+# the trim of 146 (BEFORE) without a door in 141: since 2026-12-20 the builders' doorway of new timber, as every frame
 # BEFORE (ajarmap.RAW_FRAME; PLAN.md, "BEFORE's frames are builders' doorways, the pattern plate, the maker's plate"),
-# its empty face too (AJRAWFR; the second history's AJFRAME, as before); until then the plain trim (AJTRIM, AJTRIMF)
+# its empty face too (AJRAWFR; with a door in 141 AJFRAME, as before); until then the plain trim (AJTRIM, AJTRIMF)
 PLAIN_TRIM = ajarmap.RAW_TRIM
 for c in (t.then, t.before):                                           # frames 126 and 146, BLUE's alone, no way out
     first = len(m.polys)
@@ -371,8 +367,8 @@ for c in (t.then, t.before):                                           # frames 
         a2, b2 = c.P(HOME_AB[0]), c.P(HOME_AB[1])
         recess = next(i for i in range(first, len(m.polys)) if a2 in m.polys[i] and b2 in m.polys[i])
         m.line(a2, b2, back=recess)
-        # its trim, the second history's (brass inlaid BLUE); the first's the plain trim (the frame and its rule the
-        # same): the recess's and the stub's walls (and the upper over the mouth) and flats (map24.zs, ShowHistory)
+        # its trim: brass inlaid BLUE with a door in 141, the plain trim without (the frame and its rule the
+        # same): the recess's and the stub's walls (and the upper over the mouth) and flats (map24.zs, ShowMarks)
         for i in range(first, len(m.polys)):
             m.sectors[i]["raw"] = dict(m.sectors[i]["raw"], user_h1floor=PLAIN_TRIM[1], user_h2floor=BRASS_BLUE[1],
                                        user_h1ceil=PLAIN_TRIM[1], user_h2ceil=BRASS_BLUE[1])
@@ -472,8 +468,7 @@ t.ten_year(832, 480, 90, frame=122 + 0, when=THEN)
 NOTICE2_AT = ((880, 576), (944, 576))
 assert (t.then.look, I1._shift(*NOTICE2_AT, (0, 1))) == (G.LOOK, G.SHIFT2)
 t.then.cut(*NOTICE2_AT)                     # (the plain level's own cut: a look cuts the same piece for its card)
-t.then.line(*NOTICE2_AT, mid=G.NOTICE2, exact=True, sideuser=dict(user_h1mid=G.NOTICE2_FIRST, user_h2mid=G.NOTICE2,
-                                                                  user_hbymid=STUDIED))     # (doors studied)
+t.then.line(*NOTICE2_AT, mid=G.NOTICE2, exact=True)
 # a door found at C, D or E (2026-12-05): the card over frame A hangs beside that spot's frame too, THEN and NOW (the
 # wall over the frame has its letter): (letter, a, b, the way the viewer looks, the wall's look slot, the frame's head);
 # tools/look24.py hangs them (the plain level has no letters and no such card)
@@ -910,6 +905,14 @@ m.thing(CAMERA[0], CAMERA[1] + 2 * OFF[1], CAMERA_T,
         angle=int(round(math.degrees(math.atan2(-512 - CAMERA[1], 1792 - CAMERA[0])) % 360)))
 for _then in (0, 1):
     m.thing(1, 320 + _then * OFF[1], PHOTO_T, angle=0, height=18, args=(1 - _then,))      # (args[0] 1: NOW's, marked)
+
+# The builders' board BEFORE (PLAN.md, "MAP24 and the story: one history", item 5; tools/gfx_siteboard.py, the model;
+# hanging.zs, AjarSiteBoard): what the wing is built for: rooms for the clock department's clocks. It stands in yard A
+# facing pier C, 256 south of its mouth: the first thing before him as he comes out of the ten-year door, in the middle of
+# that doorway from bay C THEN too, and beside his way west to the plot's gate. 134 wide; clear of it 125 to the dig's
+# railing in the east, the open yard on the other sides
+SITE_BOARD, SITE_BOARD_T = (832, 320), 20215
+m.thing(SITE_BOARD[0], SITE_BOARD[1] + 2 * OFF[1], SITE_BOARD_T, angle=90)
 
 # The hall's first company THEN (task map24-company, 2026-12-20): THEN has no monsters but the kept animals and those
 # that come once a door has joined the times (STORY.md, "Monsters THEN, the rule"). The nine placed above become

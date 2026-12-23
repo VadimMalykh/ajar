@@ -250,8 +250,8 @@ def notice_card(time, second=False, lines=None, letter="A"):
 
 def p_notice(w, spec, time):
     z = spec.get("z", 96)
-    if spec.get("card") == 2:                                    # (clock: the first history's card, 2026-12-04)
-        w.paste(notice_card(time, True, LH.LINES2_FIRST if spec.get("clock") else None), 0 + (w.w - 64) // 2, z + 130)
+    if spec.get("card") == 2:
+        w.paste(notice_card(time, True), 0 + (w.w - 64) // 2, z + 130)
         return
     w.paste(notice_card(time, letter=spec.get("letter", "A")), 0 + (w.w - 64) // 2, z + 64)
 
