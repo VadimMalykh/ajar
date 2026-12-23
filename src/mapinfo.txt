@@ -1609,4 +1609,5 @@ DoomEdNums
 	20906 = AjarHookSlip              // what hook 1 of the hotel's key rack THEN shows, at a USE of the desk (MAP22, map22.zs)
 	20910 = AjarOwnRack               // MAP27: BLUE's rack on The Chasm's far platform AFTER (rack27.zs)
 	20911 = AjarOwnLamp               // ... its blue lamp; args[0] 1: on an arm from the wall behind it
+	20920 = AjarBenchPart             // MAP28, QUARTER: the check frame's and rig 2's models, args[0] which (tools/check_frame.py; checkframe.zs)
 }
