@@ -1705,6 +1705,7 @@ def make_all():
     gfx_institute.make_photo(out)                                # MAP11's photograph at the lodge (textures.txt: after it is made)
     import gfx_longrun; gfx_longrun.make_photo(out)              # ... MAP21's lobby NOW: the same over the key board's ghost
     gfx_longrun.make_run_card(out)                               # the machine's face B THEN, the run card (twice the size)
+    import gfx_testframe21; gfx_testframe21.make(out)            # MAP21's test frame, the night keys' box
     import gfx_rig_body                                          # the bench machines' bodies (MAP23's stock rigs, 3 to 5; MAP28's rig 2 and check frame)
     gfx_rig_body.make(out)
     import gfx_photo                                             # ... MAP24's: the same print in the lobby, the camera BEFORE

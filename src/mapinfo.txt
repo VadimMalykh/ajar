@@ -81,7 +81,8 @@ DoomEdNums
 	20230 = AjarLeakRegion            // the leak lab (leak.zs): a region of the leak NOW (a long cause: taken or not)
 	20231 = AjarLeakLimbo             // ... where a tenant waits while its region is untaken
 	20232 = AjarLeakHeld              // ... a fire door held open THEN says why (MAP25's D9)
-	20187 = AjarLongRunDesk           // MAP21's desk (map21.zs): keys 1 and 2 turned then start the machine
+	20187 = AjarLongRunDesk           // MAP21's desk (map21.zs): smashed NOW, locked off for the night THEN
+	20585 = AjarNightKeys             // MAP21's night keys' box THEN (map21.zs): keys 1 and 2 turned in it raise the brass shutter for good
 	20188 = AjarGoodsIn               // ... MAP21's goods-in THEN (map21.zs): crates on the belt, into the hatch; in dust NOW
 	20189 = AjarEmitterWreck          // ... the emitter's wreck NOW
 	20191 = AjarStream                // ... a stream from the cellar's pipe while the valve is open (both times)

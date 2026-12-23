@@ -32,6 +32,8 @@ STRETCH = (1312, 160, 1504, 640)        # the corridor's first stretch (MAP21's 
 GRILLE = ((1312, 640), (1504, 640))     # the night grille across it
 NIGHT_FROM = 832                        # beyond the grille: a night lamp's pool every 256 from here
 NORTH_SHUTTER = [(480, 768), (544, 768), (544, 784), (480, 784)]     # the brass shutter in the hall's north wall
+KEY_BOX = (408, 756, 472, 768)          # MAP21 (2026-12-23): the night keys' box against that wall, west of the shutter
+KEY_BOX_H = 64
 FRAME103 = ((1504, 448), (1504, 512), (1, 0))     # MAP21's frames in the stretch: in its east wall,
 FRAME104 = ((1344, 160), (1408, 160), (0, -1))    # ... in its south wall
 # pictures THEN: (a, b, looking at it, gfx_longrun's kind, the wall's part)
@@ -174,3 +176,18 @@ def north_shutter(c, at=MAP21, **k):
              light=160, **k)
     for x in (480, 544):
         c.line(at.p((x, 768)), at.p((x, 784)), mid="AJTRIM", dontpegbottom=True)
+
+
+def key_box_feature(at=MAP21):
+    """The night keys' box beside the brass shutter, THEN (PLAN.md, "A way out that does not start the machine", A):
+    a steel cabinet 64 wide, 12 deep and 64 high against the hall's north wall; a feature for fit() of the hall."""
+    return KEY_BOX, dict(floor=at.z + KEY_BOX_H, side="AJ21KS", ftex="AJ21KT")
+
+
+def key_box(c, tid, at=MAP21):
+    """... its front: the plate DUTY ROOM / NIGHT KEYS 1 AND 2 over its two locks (tools/gfx_testframe21.py: AJ21KB0
+    the locks empty, AJ21KB1 both keys turned; map21.zs AjarNightKeys shows it). USE works the thing `tid`; the line
+    has the same number."""
+    x1, y1, x2, _ = KEY_BOX
+    c.line(at.p((x1, y1)), at.p((x2, y1)), lower="AJ21KB0", exact="lower", id=tid, special=130, args=(tid,),
+           playeruse=True, playeruseback=True, repeatspecial=True)

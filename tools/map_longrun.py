@@ -11,12 +11,13 @@ places, never times: it has a far side at each time, and hung it leads to the
 one at its frame's time.
 
 Places (NOW's coordinates; x east, y north):
-  hall      (0, 0, 1024, 768), the start: the machine in the middle with its
-            frame 101 (the clocked door's alone, at both times; it hangs there
-            at the start); north of it the desk on a dais. THEN the brass
-            shutter in the north wall, open only while the machine runs (keys 1
-            and 2 turned at the desk THEN and the clocked door in 101), and the
-            night room (352..672, 784..1040) behind it: GREEN's far side in its
+  hall      (0, 0, 1024, 768), the start: the machine in the middle, dark all
+            level (THEN its own shutter down over its frame, NOW the frame, 101,
+            empty: it takes no door); west of it the test frame 102 (the clocked
+            door's alone, at both times; it hangs there at the start:
+            2026-12-23); south of the machine the desk on a dais. THEN the brass
+            shutter in the north wall, up for good once keys 1 and 2 are turned
+            at the night keys' box beside it, and the night room (352..672, 784..1040) behind it: GREEN's far side in its
             west end, the brass frame HOME in its east end (plain brass, any
             door since 2026-12-10); GREEN hung there is the way out, built. NOW the same room dead, GREEN's
             far side its only way in. NOW the hall is sealed: its only way is
@@ -149,8 +150,7 @@ DOOM_DOOR, TRACK = "BIGDOOR2", "DOORTRAK"   # Doom's room doors NOW
 
 # tags and tids
 BOLTS = 2100            # the vestibule's two bolted doors (ajarmap.bolted)
-SHUTTER = 2101          # the brass shutter THEN (opened by the machine)
-MACHINE_LIGHT = 2102    # the hall THEN: brighter once the machine runs
+SHUTTER = 2101          # the brass shutter THEN (opened by the night keys)
 BASIN, PDOOR, LAMP = 2110, 2111, 2112       # the cellar's pit (ajarwater), the store's pressure door, its lamps
 HEAP = 2120             # the heap's sectors (the belt; tools/heap21.py)
 HOLES = 2130            # optics' three holes (the beam)
@@ -159,6 +159,7 @@ VALVE, BELT, BEAM = 11, 12, 13              # the causes' tids (then.zs, map21.z
 DESK = 2140             # the desk (AjarLongRunDesk, map21.zs)
 LOCKED = 2141           # THEN's room doors: "Locked for the night." (AjarThenLocked)
 DESK_T = 20187
+KEYS, KEYS_T = 2142, 20585                  # the night keys' box by the brass shutter THEN (AjarNightKeys, map21.zs)
 
 ZOMBIE, SERGEANT, IMP, DEMON, SPECTRE = 3004, 9, 3001, 3002, 58
 CHAINGUNNER, KNIGHT, BARON, REVENANT, SOUL, CACO, MANCUBUS, ARACH = 65, 69, 3003, 66, 3006, 3005, 67, 68
@@ -249,7 +250,7 @@ def room_door(a, b, out, floor, wall_near, wall_far, name, *, thick=64):
 # =================================================================================================
 HALL = look(EX, FE, KE)
 MACHINE = [((384, 320, 480, 448), pillar("MC")), ((544, 320, 640, 448), pillar("MC")),
-           ((480, 384, 544, 448), pillar("MC")), ((480, 320, 544, 384), None),      # 101's recess in its south face
+           ((480, 384, 544, 448), pillar("MC")), ((480, 320, 544, 384), None),      # 101's recess in its south face (NOW)
            ((384, 256, 464, 320), pillar("MC")), ((560, 256, 640, 320), pillar("MC"))]   # its wings, either side of 101
 # the desk it is run from, south of it on a dais: through 101 the other time's desk and machine are in view
 DAIS = ((416, 112, 608, 208), dict(floor=8, side=Part("B4"), ftex=Part("FA")))
@@ -259,6 +260,30 @@ DESK_BOX = ((464, 144, 560, 176), box(40, "DT", "DS", floor=8))
 # times: NOW their covers are gone). NOW the banks' and consoles' footprints, and on the walls where they stood.
 BANKS = [(0, 448, 64, 704), (960, 448, 1024, 704)]                              # 128 high
 CONSOLES = [(64, 128, 128, 256), (896, 128, 960, 256)]                          # 48 high
+# THEN the machine's own shutter is down over its frame's mouth, all level: the look MAP25 has before the desk's keys
+# (tools/map_opendoor_machine.py SHUTTER, SHUTTER_TEX: held to its numbers in section 8) and MAP28 on the 13th; behind
+# it the machine's body, no frame. NOW the frame stands empty and takes no door (CLOCK_SHUT).
+MACHINE_SHUTTER, MACHINE_SHUTTER_TEX = (480, 312, 544, 320), "AJMHSH2"
+# The test frame 102 / 122 (Vadim, 2026-12-23; PLAN.md, "MAP21: the forty-year door in a test frame, a rough version"):
+# free-standing on the hall's west floor, its mouth to the south as the machine's, the clocked door's alone at both
+# times; the Institute took the door off the town bus on the 14th and hung it here. A body of timber: two posts and a
+# lintel on feet, boarded in behind (the space behind the portal line that lets things through it), propped to the
+# ceiling over the mouth (the mouth's sector ends at the frame's head, so what is over it is a face up to the ceiling).
+TF, TF_STUB = (224, 352, 288), 32                                               # the mouth: x1, y, x2; the stub's depth
+_x1, _y, _x2 = TF
+_yb = _y + ajarmap.DEPTH + TF_STUB                                              # the end of the stub, 400
+def stand(now):
+    """The test frame's body in the hall (features for fit()), at one time."""
+    s = "N" if now else ""
+    post = dict(floor=144, side="AJ21TP" + s, ftex="AJ21TW" + s)
+    board = dict(floor=104, side="AJ21TS" + s, ftex="AJ21TW" + s)
+    foot = dict(floor=6, side="AJ21TW" + s, ftex="AJ21TW" + s)
+    return ([((x, y, x + 16, y + 24), foot) for x in (_x1 - 16, _x2) for y in (_y - 24, _yb + 8)]
+            + [((_x1 - 12, _y + 16, _x1, _yb), board), ((_x2, _y + 16, _x2 + 12, _yb), board)]
+            + [((x, _y, x + 16, _y + 16), post) for x in (_x1 - 16, _x2)]
+            + [((_x1 - 16, _yb, _x2 + 16, _yb + 8), post), ((_x1, _y, _x2, _yb), None)])
+
+
 DUCTS = [(0, 416, 384, 448), (640, 416, 1024, 448), (416, 208, 448, 256), (576, 208, 608, 256)]
 for c in t.copies:
     if c.then:
@@ -267,8 +292,11 @@ for c in t.copies:
     else:
         furn = [(r, dict(ftex="AJIFE2")) for r in BANKS + CONSOLES]
     furn += [(r, dict(ftex="AJUDU3" if c.now else "AJUDU2")) for r in DUCTS]
-    fit(c, (0, 0, 1024, 768), MACHINE + [DAIS, DESK_BOX] + furn, **HALL,
-        **(dict(id=MACHINE_LIGHT, light=176) if c.then else {}))
+    furn += stand(c.now)
+    if c.then:
+        furn += [((480, 320, 544, 384), pillar("MC")), (MACHINE_SHUTTER, dict(floor=96, side=MACHINE_SHUTTER_TEX)),
+                 post21.key_box_feature()]
+    fit(c, (0, 0, 1024, 768), MACHINE + [DAIS, DESK_BOX] + furn, **HALL, **(dict(light=176) if c.then else {}))
     hang(c, (640, 0), (768, 0), "NB")                                           # the clock: going THEN, stopped NOW
 bank_front((64, 448), (64, 704))
 bank_front((960, 704), (960, 448))
@@ -286,7 +314,20 @@ apparatus(288, 736, TALL_T, solid=True)                                         
 apparatus(736, 736, TALL_T, solid=True)                                         # either side of the night room's wall
 apparatus(168, 584, TROLLEY_T)                                                  # a trolley left by the west bank
 apparatus(548, 158, SMALL_T)                                                    # on the desk
-frame((480, 320), (544, 320), (0, 1), 101, Part("MC"), clock=(NOW, THEN))
+# the machine's frame, NOW alone and with no twin: it takes no door in this level (then.zs, ClockedRefuses)
+t.now.frame((480, 320), (544, 320), (0, 1), 101, twin=False, only=ajarthen.CLOCK_SHUT, trim=ajarthen.CLOCK_TRIM)
+# the test frame: the portal pair, and the faces over its mouth up to the ceiling (THEN the plate and the paper tag)
+t.clock_frame((_x1, _y), (_x2, _y), (0, 1), 102, stub=TF_STUB)
+for c in t.copies:
+    s = "N" if c.now else ""
+    c.line((_x1, _y), (_x2, _y), upper="AJ21TF" + s, exact=True, **OVER)
+    c.line((_x1, _yb), (_x2, _yb), upper="AJ21TC" + s, exact=True, **OVER)
+    for x in (_x1, _x2):
+        for y1, y2 in ((_y, _y + 16), (_y + 16, _yb)):
+            c.line((x, y1), (x, y2), upper="AJ21TC" + s, **OVER)
+    c.line((_x1 - 16, _yb + 8), (_x2 + 16, _yb + 8), lower="AJ21TB" + s, exact="lower")     # its back: TEST FRAME
+post21.key_box(t.then, KEYS)
+t.then.thing(440, 736, KEYS_T, id=KEYS)
 # the machine's faces (PLAN.md, "MAP21: the machine's faces"): each one picture at the face's width, laid from the
 # face's start over every piece the hall's cells cut it into (exact="lower"); THEN look 1, NOW the same dead
 # (gfx_longrun, AJUM<face>1 and AJUX<face>1: look 1's machine in every look of the apparatus). The face a-b,
@@ -301,10 +342,14 @@ for c in t.copies:
     lit = dict(lit=MACHINE_LIT) if c.now else {}
     for a, b, face in MACHINE_FACES:
         c.line(a, b, lower=GL.mach_name(face, c.now), exact="lower", **lit)
+    if c.then:              # the machine's face over its shutter, and the shutter
+        c.line((480, 320), (544, 320), lower=GL.mach_name("O"), exact="lower")
+        c.line((480, 312), (544, 312), lower=MACHINE_SHUTTER_TEX, dontpegbottom=True)
+        continue
     c.line((480, 320), (544, 320), upper=GL.mach_name("O", c.now))             # over 101's mouth, to the ceiling
     for x in (480, 544):    # 101's sides: the recess runs into the machine's pillars, whose face they showed; the
         c.line((x, 320), (x, 336), lower=ajarthen.CLOCK_TRIM[0], dontpegbottom=True)    # trim, as in a wall
-t.clocked(512, 300, 90, frame=101)                                              # found hung in the machine
+t.clocked((_x1 + _x2) // 2, _y - 20, 90, frame=102)                             # found hung in the test frame
 t.line((480, 176), (544, 176), special=130, args=(DESK,), playeruse=True, playeruseback=True, repeatspecial=True,   # its panel faces the machine
        now=dict(lower="AJTHK3"), then=dict(lower="AJTHK2"))
 t.now.thing(512, 192, DESK_T, id=DESK)                                         # one desk thing: it tells the times apart
@@ -812,7 +857,8 @@ AREAS = {   # name: the box things stand in (NOW's coordinates unless THEN), its
     "optics": ((1168, 2336, 1648, 2816), NOW),
     "lobbyT": ((LX + 320, 40, LX + 992, 150), THEN), "lobbyE": ((LX + 850, 180, LX + 1000, 600), THEN),
 }
-AVOID = [(512, 300), (512, 64), (512, 160), (512, 230), (1040, 384), (1168, 240), (1490, 480), (1296, 304), (1248, 1280), (1300, 1472),
+AVOID = [(256, 312), (256, 384), (256, 440), (344, 352),                        # the test frame, the ways past it
+         (512, 300), (512, 64), (512, 160), (512, 230), (1040, 384), (1168, 240), (1490, 480), (1296, 304), (1248, 1280), (1300, 1472),
          (1520, 1312), (1936, 1520), (1408, 2272), (1568, 2336), (1408, 2576), (LX + 1008, 320), (LX + 16, 320),
          (2096, 1480), (1056, 2576), (1144, 1500), KEY1_AT,
          (1000, 1136), (1200, 1360), (672, 1616), (1408, 2700), (720, 1560), (1632, 2352),
@@ -990,7 +1036,8 @@ assert not PROBLEMS, PROBLEMS
 # onto it, shut, the plain MACHINE HALL face as MAP25 shows them (tools/gfx_opendoor_machine.py): a face only, 16 deep,
 # USE does nothing and says nothing. NOW Doom's stone, as everywhere the institute had a way. Laid last, so that nothing
 # else in the map is renumbered.
-from map_opendoor_machine import GATE_FACE
+from map_opendoor_machine import GATE_FACE, SHUTTER as _S25, SHUTTER_TEX as _T25
+assert (_S25, _T25) == (MACHINE_SHUTTER, MACHINE_SHUTTER_TEX), "the machine's shutter is MAP25's"
 WEST_DOORS = ((0, 352), (0, 416))
 (_, y0), (_, y1) = WEST_DOORS
 t.then.sector([(-16, y0), (0, y0), (0, y1), (-16, y1)], floor=0, ceil=128, wall=GATE_FACE, ftex="AJTRIMF",

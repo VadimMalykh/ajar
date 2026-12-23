@@ -1,7 +1,9 @@
 // MAP21 "In the Long Run" (tools/map_longrun.py; PLAN.md, "MAP21 "In the Long
 // Run""): the level's own script, and its checks (LongRunTest, below).
-// THEN is NOW + (0, 8192). Frames NOW / THEN: 101/121 the machine (the clocked
-// door's alone at both times), 103/123 the corridor's first stretch (NOW the
+// THEN is NOW + (0, 8192). Frames NOW / THEN: 102/122 the test frame in the
+// machine hall (the clocked door's alone at both times; it hangs there at the
+// start), 101 the machine's NOW, which takes no door (CLOCK_SHUT; THEN the
+// machine's shutter is down, no frame), 103/123 the corridor's first stretch (NOW the
 // clocked door's alone), 104/124 its south end (any door), 105/125 the cellar's
 // landing, 108/128 the goods bay, 106/126 optics, 110/130 the lobby; 190 the
 // brass frame HOME in the night room THEN (plain brass, any door since 2026-12-10, only GREEN makes the way out;
@@ -11,26 +13,12 @@
 // 1 open; found open), 12 the belt (0 standing, found; 1 running), 13 the beam
 // (0 off, 1 A, 2 B, 3 C; found at C).
 
-// The desk the machine is run from (thing 20187, one, NOW; its panel's line
-// does Thing_Activate on it at both times). NOW it is smashed. THEN, with keys 1
-// and 2, the keys are turned and stay turned (`started`). The machine runs while
-// the keys are turned and the clocked door hangs in its frame (101, or 121:
-// either time): the hall THEN brightens, a sound, and the brass shutter in the
-// north wall goes up onto the night room. Take the clocked door out of the
-// machine and it stops: the hall dims and the shutter comes down, but never
-// on anything that stands in it (it waits). Hang it back and it runs again
-// (PLAN.md, "MAP21: colour doors by time, the pass office, and the way out
-// built"; the graph's walk hallT <-> nightT, keys 12, the clocked door in 101).
+// The machine's desk (thing 20187, one, NOW; its panel's line does
+// Thing_Activate on it at both times). NOW it is smashed. THEN it is locked off
+// for the night: the machine stays dark all level and is first run in MAP25
+// (PLAN.md, "MAP21: the forty-year door in a test frame, a rough version").
 class AjarLongRunDesk : Actor
 {
-	const SHUTTER = 2101;
-	const LIGHT_TAG = 2102;
-	const OPEN_H = 128;        // the shutter up: its ceiling over its floor (the night room is 160 high)
-	const SPEED = 4;           // units a tic, either way
-	const DIM = 176; const BRIGHT = 240;
-	bool started;              // the keys are turned (for good)
-	bool running;              // ... and the clocked door is in the machine
-	int startedAt, runs, stops;
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
 
@@ -39,16 +27,27 @@ class AjarLongRunDesk : Actor
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
 		let w = AjarThen.Find();
 		if (!h || !w || !activator) return;
-		if (!w.InThen(activator.pos.xy))
-		{
-			h.Say("The desk is smashed.\nNothing on it works now.");
-			return;
-		}
-		if (started)
-		{
-			h.Say(running ? "The machine is running." : "The keys are turned. The machine waits\nfor the clocked door in its frame.");
-			return;
-		}
+		h.Say(w.InThen(activator.pos.xy) ? "Locked off for the night.\nExperiment 1 is tomorrow." : "The desk is smashed.\nNothing on it works now.");
+	}
+}
+
+// The night keys' box (thing 20585, THEN, by the brass shutter in the hall's north wall: post21.key_box). With
+// keys 1 and 2 both are turned and stay turned (`turned`), and the shutter goes up onto the night room for good,
+// with its sound and nothing else (the graph's walk hallT <-> nightT, puzzle21.test_frame).
+class AjarNightKeys : Actor
+{
+	const SHUTTER = 2101;
+	const OPEN_H = 128;        // the shutter up: its ceiling over its floor (the night room is 160 high)
+	const SPEED = 4;           // units a tic
+	bool turned;
+	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
+	States { Spawn: TNT1 A -1; Stop; }
+
+	override void Activate(Actor activator)
+	{
+		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (!h || !activator) return;
+		if (turned) { h.Say("Both keys are turned.\nThe shutter stays up."); return; }
 		bool k1 = h.Has(activator, 1), k2 = h.Has(activator, 2);
 		if (!k1 || !k2)
 		{
@@ -56,86 +55,42 @@ class AjarLongRunDesk : Actor
 			A_StartSound("*usefail", CHAN_AUTO);
 			return;
 		}
-		started = true;
-		startedAt = level.maptime;
-		if (InMachine())
-		{
-			Run(true);
-			h.Say("You turn the keys.\nThe machine starts on the door it was found with.");
-		}
-		else
-		{
-			h.Say("You turn the keys. The frame is empty:\nthe machine waits for the clocked door.");
-			A_StartSound("*usefail", CHAN_AUTO);
-		}
+		turned = true;
+		ShowTurned();
+		h.Say("You turn both keys.\nThe duty room's shutter goes up.");
+		A_StartSound("doors/dr1_open", CHAN_AUTO, 0, 1, ATTN_NORM);
 	}
 
-	static bool InMachine()
+	// the box's front: both keys in their locks, turned (the line has the thing's tid as its id)
+	void ShowTurned()
 	{
-		let h = AjarHandler(EventHandler.Find("AjarHandler"));
-		AjarFrame f = h ? h.FindFrame(101) : null;
-		return f && f.door && f.door.IsClocked();
+		TextureID tex = TexMan.CheckForTexture("AJ21KB1", TexMan.Type_Any);
+		let li = level.CreateLineIDIterator(tid);
+		int i;
+		while ((i = li.Next()) >= 0)
+			for (int k = 0; k < 2; k++)
+			{
+				Side sd = level.lines[i].sidedef[k];
+				if (sd && TexMan.GetName(sd.GetTexture(Side.bottom)) ~== "AJ21KB0") sd.SetTexture(Side.bottom, tex);
+			}
 	}
 
-	void Run(bool on)
-	{
-		running = on;
-		if (on) runs++; else stops++;
-		let si = level.CreateSectorTagIterator(LIGHT_TAG);
-		int s;
-		while ((s = si.Next()) >= 0) level.sectors[s].SetLightLevel(on ? BRIGHT : DIM);
-		S_StartSound(on ? "weapons/bfgf" : "plats/pt1_stop", CHAN_AUTO, CHANF_UI, 1, ATTN_NONE);
-		S_StartSound(on ? "doors/dr1_open" : "doors/dr1_clos", CHAN_AUTO, CHANF_UI, 0.6, ATTN_NONE);      // the shutter
-		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the machine %s at t=%d", on ? "runs" : "stops", level.maptime);
-	}
-
-	// Does anything stand in the shutter's doorway?
-	bool Occupied(Sector s)
-	{
-		double x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
-		for (int k = 0; k < s.lines.Size(); k++)
-		{
-			Line l = s.lines[k];
-			x1 = min(x1, min(l.v1.p.x, l.v2.p.x)); y1 = min(y1, min(l.v1.p.y, l.v2.p.y));
-			x2 = max(x2, max(l.v1.p.x, l.v2.p.x)); y2 = max(y2, max(l.v1.p.y, l.v2.p.y));
-		}
-		let it = ThinkerIterator.Create("Actor");
-		Actor a;
-		while (a = Actor(it.Next()))
-		{
-			if (!(a.player || a.bSolid || a.bShootable) || a.bNoBlockmap) continue;
-			if (a.pos.x + a.radius <= x1 || a.pos.x - a.radius >= x2 || a.pos.y + a.radius <= y1 || a.pos.y - a.radius >= y2) continue;
-			return true;
-		}
-		return false;
-	}
-
-	int waited;                // (the tests) tics the shutter has waited for something in its way
 	override void Tick()
 	{
 		Super.Tick();
-		if (!started) return;
-		bool want = InMachine();
-		if (want != running)
-		{
-			Run(want);
-			let h = AjarHandler(EventHandler.Find("AjarHandler"));
-			if (h) h.Say(h.said .. (want ? "\nThe machine runs again: the brass shutter goes up." : "\nThe machine stops: the brass shutter comes down."));
-		}
+		if (!turned) return;
 		let si = level.CreateSectorTagIterator(SHUTTER);
 		int i;
 		while ((i = si.Next()) >= 0)
 		{
 			Sector s = level.sectors[i];
-			double fz = s.floorplane.ZAtPoint(s.centerspot), cz = s.ceilingplane.ZAtPoint(s.centerspot);
-			double goal = fz + (running ? OPEN_H : 0);
-			if (abs(cz - goal) < 0.01) continue;
-			if (goal < cz && Occupied(s)) { waited++; continue; }
-			s.MoveCeiling(SPEED, s.ceilingplane.PointToDist(s.centerspot, goal), -1, goal > cz ? 1 : -1, false);
+			double goal = s.floorplane.ZAtPoint(s.centerspot) + OPEN_H;
+			if (s.ceilingplane.ZAtPoint(s.centerspot) < goal - 0.01)
+				s.MoveCeiling(SPEED, s.ceilingplane.PointToDist(s.centerspot, goal), -1, 1, false);
 		}
 	}
 
-	static AjarLongRunDesk Get() { return AjarLongRunDesk(ThinkerIterator.Create("AjarLongRunDesk").Next()); }
+	static AjarNightKeys Get() { return AjarNightKeys(ThinkerIterator.Create("AjarNightKeys").Next()); }
 }
 
 // The first time each long cause is changed, one line says it the long way.
@@ -419,13 +374,14 @@ class AjarEmitterWreck : Actor
 //  41 the pipe in the pit, real: views from an eye held still (tools/smoke_MAP21_41.cfg shoots every 70 tics)
 //  42 the lobby and the gallery THEN as designed: RED's cage, the key board, the street doors' evening light, the
 //     board of honour, at both times (views as 41; tools/smoke_MAP21_42.cfg)
-//   9 doors beside walls and levers (leaf.zs): the clocked door's leaf in the machine keeps off its wings, at both
+//   9 doors beside walls and levers (leaf.zs): the clocked door's leaf in the test frame, at both
 //     times alike; real USE presses at each cause's lever with a door hung beside it (RED, the clocked door hung
 //     THEN, the clocked door hung NOW and its shadow THEN) from in front of the lever, of its end nearer the frame
 //     and of the frame: the leaf (hung on the jamb away from the lever) is not between, the lever moves and the
 //     door stays; aimed at the leaf the door comes down, aimed at the empty frame it is hung; NOW
 //     the same levers are dead (said what a press does);
-//     the desk's panel at both times with the clocked door in the machine (posed; tools/smoke_MAP21_9.cfg)
+//     the desk's panel at both times with the clocked door in the test frame (posed; tools/smoke_MAP21_9.cfg)
+//  45 the test frame, the machine shut and the night keys' box: views (tools/smoke_MAP21_45.cfg shoots every 70 tics)
 class LongRunTest : EventHandler
 {
 	const OFF = 8192;
@@ -440,7 +396,7 @@ class LongRunTest : EventHandler
 	AjarHandler h;
 	AjarThenHandler th;
 	AjarDoor clocked, shadow, red, blue, green;
-	AjarLongRunDesk desk;
+	AjarNightKeys keyBox;
 	int viewN;
 	// --- bones as steps (kennel.zs, AjarKennel; on here since "The two laws in MAP21, MAP22 and MAP24"): a HellKnight
 	// killed THEN by script, and its bones NOW a step, solid
@@ -707,7 +663,7 @@ class LongRunTest : EventHandler
 		if (tic == 1)
 		{
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
-			desk = AjarLongRunDesk.Get();
+			keyBox = AjarNightKeys.Get();
 			let di = ThinkerIterator.Create("AjarDoor");
 			AjarDoor d;
 			while (d = AjarDoor(di.Next()))
@@ -723,9 +679,9 @@ class LongRunTest : EventHandler
 			let mi = ThinkerIterator.Create("Actor");          // (mode 1's are gone already: ajar.zs)
 			Actor a;
 			while (a = Actor(mi.Next())) if (a.bIsMonster) a.Destroy();
-			Info(String.Format("causes %d, cause sectors %d, emitters %d, belts %d, targets %d; clocked %d shadow %d red %d blue %d desk %d",
+			Info(String.Format("causes %d, cause sectors %d, emitters %d, belts %d, targets %d; clocked %d shadow %d red %d blue %d keys' box %d",
 				th.causes.Size(), th.secIdx.Size(), th.emitters.Size(), th.belts.Size(), th.targets.Size(),
-				clocked != null, shadow != null, red != null, blue != null, desk != null));
+				clocked != null, shadow != null, red != null, blue != null, keyBox != null));
 		}
 		cur = 0;
 		SeeCyberCome();
@@ -739,6 +695,7 @@ class LongRunTest : EventHandler
 		else if (mode == 42) LobbyViews(mo);
 		else if (mode == 43) NoteViews(mo);
 		else if (mode == 44) HeapWalks(mo);
+		else if (mode == 45) TestFrameViews(mo);
 		Drive(mo);
 		if (tic % 70 == 0 && mode != 3) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
@@ -751,12 +708,13 @@ class LongRunTest : EventHandler
 		if (S()) { Wait(2); }
 		if (S())
 		{
-			Check("clockedFoundIn101", F(101).door == clocked && F(121).door == shadow && clocked.frame == F(101), h.said);
+			Check("clockedFoundInTheTestFrame", F(102).door == clocked && F(122).door == shadow && clocked.frame == F(102), h.said);
+			Check("machineHasNoDoor", MachineDark(), MachineInfo());
 			Check("valveFoundOpen", Cause(VALVE).setting == 1 && abs(Water() - (-72)) < 1, String.Format("water %.1f", Water()));
 			Check("beltFoundStanding", Cause(BELT).setting == 0 && abs(FZ(2000, 1150) + 112) < 1);
 			Check("beamFoundAtC", Cause(BEAM).setting == 3 && CZ(1672, 2576) > 50 && CZ(1144, 2576) < -39);
 			Check("nowMusicAtStart", th.musicThen == 0);
-			Check("shutterShutAtStart", !desk.started && !desk.running && Shutter() < 1, String.Format("shutter %.0f", Shutter()));
+			Check("shutterShutAtStart", !keyBox.turned && Shutter() < 1, String.Format("shutter %.0f", Shutter()));
 			// the old door rule (2026-11-28): no colour door hangs THEN at the start, so there is no old door
 			Check("noOldDoorAtTheStart", oldAtFirstTic == "" && OldDoors() == "", oldAtFirstTic);
 			Check("frame104NowTheClockedDoorsAlone", F(104) && F(124) && F(104).args[4] == 6 && F(124).args[4] != 6 && F(103).args[4] == 6 && F(123).args[4] != 6,
@@ -785,21 +743,45 @@ class LongRunTest : EventHandler
 		if (S()) Go(mo, 512, 222);
 		if (S()) Use(mo, 270);
 		if (S()) { Check("deskSmashedNow", Said("smashed"), h.said); Next(); }
-		// through the clocked door into the hall THEN
+		// the machine NOW refuses the clocked door: taken from the test frame, carried to it, and hung back
+		if (S()) Go(mo, 340, 232);
+		if (S()) Go(mo, 256, 300);
+		if (S()) Use(mo, 90);
+		if (S()) { Check("tookClockedFromTheTestFrameNow", h.carried == clocked && !F(102).door && !F(122).door, h.said); Next(); }
+		if (S()) Go(mo, 340, 232);
+		if (S()) Go(mo, 512, 232);
 		if (S()) Go(mo, 512, 280);
+		if (S()) Use(mo, 90);
+		if (S()) { Check("machineRefusesTheClockedDoor", h.carried == clocked && MachineDark() && h.said == "At the other time the machine is shut.\nThe clocked door cannot open onto it.", h.said); Next(); }
+		if (S()) Go(mo, 512, 232);
+		if (S()) Go(mo, 340, 232);
+		if (S()) Go(mo, 256, 300);
+		if (S()) Use(mo, 90);
+		if (S()) { Check("clockedHungBackInTheTestFrame", F(102).door == clocked && F(122).door == shadow && !h.carried, h.said); Next(); }
+		// through the clocked door into the hall THEN
 		if (S()) Through(mo, 90);
-		if (S()) { Check("walkedIntoHallThen", InThen(mo) && mo.pos.y < OFF + 320 && abs(Actor.DeltaAngle(mo.angle, 270)) < 2, Where(mo)); Next(); }
+		if (S()) { Check("walkedIntoHallThen", InThen(mo) && mo.pos.y < OFF + 352 && abs(mo.pos.x - 256) < 24 && abs(Actor.DeltaAngle(mo.angle, 270)) < 2, Where(mo)); Next(); }
 		if (S()) Wait(3);
 		if (S()) { Check("thenMusicThen", th.musicThen == 1); Next(); }
+		if (S()) Go(mo, 340, OFF + 232);
 		if (S()) Go(mo, 512, OFF + 222);
 		if (S()) Use(mo, 270);
-		if (S()) { Check("deskWantsKeys", Said("keys") && !desk.started, h.said); Next(); }
-		// take it THEN: both frames empty
-		if (S()) Go(mo, 512, OFF + 290);
+		if (S()) { Check("deskLockedOffThen", h.said == "Locked off for the night.\nExperiment 1 is tomorrow.", h.said); Next(); }
+		// the night keys' box by the brass shutter, without its keys (round the test frame's east side: 80 wide)
+		if (S()) Go(mo, 344, OFF + 232);
+		if (S()) Go(mo, 344, OFF + 600);
+		if (S()) Go(mo, 440, OFF + 712);
 		if (S()) Use(mo, 90);
-		if (S()) { Check("tookClockedThen", h.carried == clocked && !F(101).door && !F(121).door, h.said); Next(); }
+		if (S()) Wait(20);
+		if (S()) { Check("keysBoxWantsKeys", h.said == "Two keys turn here: 1 and 2." && !keyBox.turned && Shutter() < 1, h.said); Next(); }
+		if (S()) Go(mo, 344, OFF + 600);
+		if (S()) Go(mo, 344, OFF + 232);
+		// take it THEN: both frames empty
+		if (S()) Go(mo, 256, OFF + 300);
+		if (S()) Use(mo, 90);
+		if (S()) { Check("tookClockedThen", h.carried == clocked && !F(102).door && !F(122).door, h.said); Next(); }
 		// to the vestibule THEN; the turnstile lets no door through
-		if (S()) Go(mo, 512, OFF + 232);
+		if (S()) Go(mo, 340, OFF + 232);
 		if (S()) Go(mo, 700, OFF + 232);
 		if (S()) Go(mo, 700, OFF + 384);
 		if (S()) Go(mo, 1250, OFF + 384);
@@ -1012,18 +994,18 @@ class LongRunTest : EventHandler
 		if (S()) { Check("boltsDrawn", Open(1032, 384) && Open(1304, 304) && mo.pos.x > 1040 && mo.pos.x < 1296 && !InThen(mo), Where(mo)); Next(); }
 		if (S()) Wait(300);
 		if (S()) { Check("hallWakes", Ambushers(62) == 0, String.Format("%d still to come", Ambushers(62))); Next(); }
-		// the clocked door back into the machine (the keys not turned yet: it stands)
+		// the clocked door back into the test frame
 		if (S()) Go(mo, 1100, 384);
 		if (S()) Go(mo, 960, 384);
 		if (S()) { Check("hallNowFromVestibule", mo.pos.x < 1024 && !InThen(mo), Where(mo)); Next(); }
 		if (S()) Go(mo, 700, 232);
-		if (S()) Go(mo, 512, 232);                                                  // between the machine's wings
-		if (S()) Go(mo, 512, 280);
+		if (S()) Go(mo, 340, 232);
+		if (S()) Go(mo, 256, 300);
 		if (S()) Use(mo, 90);
-		if (S()) { Check("clockedBackIn101", F(101).door == clocked && F(121).door == shadow && !desk.running && Shutter() < 1, h.said); Next(); }
+		if (S()) { Check("clockedBackInTheTestFrame", F(102).door == clocked && F(122).door == shadow && !keyBox.turned && Shutter() < 1, h.said); Next(); }
 
 		// --- BLUE hung THEN leads to the pass office THEN (the booth; the secret); the keys turned; the shutter --
-		if (S()) Go(mo, 512, 232);
+		if (S()) Go(mo, 340, 232);
 		if (S()) Go(mo, 700, 232);
 		if (S()) Go(mo, 960, 384);
 		if (S()) Go(mo, 1100, 384);
@@ -1045,17 +1027,21 @@ class LongRunTest : EventHandler
 		if (S()) Go(mo, 1100, 384);
 		if (S()) Go(mo, 960, 384);
 		if (S()) Go(mo, 700, 232);
-		if (S()) Go(mo, 512, 232);
-		if (S()) Go(mo, 512, 280);
+		if (S()) Go(mo, 340, 232);
+		if (S()) Go(mo, 256, 300);
 		if (S()) Through(mo, 90);
 		if (S()) { Check("blueIntoHallThen", InThen(mo) && h.carried == blue, Where(mo)); Next(); }
-		if (S()) Go(mo, 512, OFF + 222);
-		if (S()) Use(mo, 270);
+		if (S()) Go(mo, 344, OFF + 300);
+		if (S()) Go(mo, 344, OFF + 600);
+		if (S()) Go(mo, 440, OFF + 712);
+		if (S()) { hallLight = SectorAt(760, OFF + 600).lightlevel; Next(); }
+		if (S()) Use(mo, 90);
 		if (S()) Wait(5);
-		if (S()) { Check("machineStarts", desk.started && desk.running, h.said); Next(); }
+		if (S()) { Check("bothKeysTurned", keyBox.turned && Said("shutter goes up"), h.said); Next(); }
 		if (S()) Wait(60);
 		if (S()) { Check("shutterOpen", Shutter() > 100 && Open(512, OFF + 776), String.Format("shutter %.0f", Shutter())); Next(); }
-		if (S()) Go(mo, 700, OFF + 232);
+		if (S()) { Check("machineStaysDark", MachineDark() && SectorAt(760, OFF + 600).lightlevel == hallLight, MachineInfo() .. String.Format(", the hall's light %d (before the keys %d)", SectorAt(760, OFF + 600).lightlevel, hallLight)); Next(); }
+		if (S()) Go(mo, 700, OFF + 600);
 		if (S()) Go(mo, 700, OFF + 384);
 		if (S()) Go(mo, 1250, OFF + 384);
 		if (S()) Go(mo, 1250, OFF + 320);
@@ -1100,20 +1086,20 @@ class LongRunTest : EventHandler
 		if (S()) Go(mo, 1250, OFF + 384);
 		if (S()) Go(mo, 700, OFF + 384);
 		if (S()) Go(mo, 700, OFF + 232);
-		if (S()) Go(mo, 512, OFF + 232);
-		if (S()) Go(mo, 512, OFF + 290);
-		// the clocked door out of the machine: it stops, the shutter comes down; back: it runs, the shutter goes up
+		if (S()) Go(mo, 340, OFF + 232);
+		if (S()) Go(mo, 256, OFF + 300);
+		// the clocked door out of the test frame: the shutter stays up; and back
 		if (S()) Use(mo, 90);
 		if (S()) Wait(60);
-		if (S()) { Check("clockedOutShutterShuts", h.carried == clocked && !desk.running && Shutter() < 1, String.Format("shutter %.0f; ", Shutter()) .. h.said); Next(); }
+		if (S()) { Check("clockedOutShutterStaysUp", h.carried == clocked && !F(102).door && !F(122).door && Shutter() > 100, String.Format("shutter %.0f; ", Shutter()) .. h.said); Next(); }
 		if (S()) Use(mo, 90);
 		if (S()) Wait(60);
-		if (S()) { Check("clockedBackShutterOpens", F(121).door == clocked && desk.running && Shutter() > 100, String.Format("shutter %.0f; ", Shutter()) .. h.said); Next(); }
+		if (S()) { Check("clockedBackThen", F(122).door == clocked && F(102).door == shadow && Shutter() > 100, String.Format("shutter %.0f; ", Shutter()) .. h.said); Next(); }
 
 		// --- GREEN from the bay cellar (the belt standing); its ambush in the bay ----------------------------
 		if (S()) Through(mo, 90);
 		if (S()) { Check("backInHallNow", !InThen(mo), Where(mo)); Next(); }
-		if (S()) Go(mo, 512, 232);
+		if (S()) Go(mo, 340, 232);
 		if (S()) Go(mo, 700, 232);
 		if (S()) Go(mo, 960, 384);
 		if (S()) Go(mo, 1100, 384);
@@ -1161,13 +1147,14 @@ class LongRunTest : EventHandler
 		if (S()) Go(mo, 1100, 384);
 		if (S()) Go(mo, 960, 384);
 		if (S()) Go(mo, 700, 232);
-		if (S()) Go(mo, 512, 232);
-		if (S()) Go(mo, 512, 280);
-		if (S()) Use(mo, 90);                                                       // 101 takes only the clocked door
-		if (S()) { Check("plainRefusedAt101", h.carried == green && F(101).door && h.said == "This frame takes only the clocked door.", h.said); Next(); }
+		if (S()) Go(mo, 340, 232);
+		if (S()) Go(mo, 256, 300);
+		if (S()) { h.said = ""; Next(); }
+		if (S()) Use(mo, 90);                                                       // 102 takes only the clocked door
+		if (S()) { Check("plainRefusedAtTheTestFrame", h.carried == green && F(102).door && F(102).door.IsClocked() && h.said == "This frame takes only the clocked door.", h.said); Next(); }
 		if (S()) Through(mo, 90);
-		if (S()) Go(mo, 700, OFF + 232);
-		if (S()) Go(mo, 700, OFF + 600);
+		if (S()) Go(mo, 344, OFF + 300);
+		if (S()) Go(mo, 344, OFF + 600);
 		if (S()) Go(mo, 512, OFF + 700);
 		if (S()) Go(mo, 512, OFF + 860);
 		if (S()) { Check("throughTheShutter", InThen(mo) && mo.pos.y > OFF + 784 && h.carried == green, Where(mo)); Next(); }
@@ -1187,7 +1174,10 @@ class LongRunTest : EventHandler
 		// out: into the brass frame's mouth (WorldUnloaded says it)
 		if (S()) Push(mo, 0, 60);
 	}
-	int secretsWere;
+	int secretsWere, hallLight;
+	// the machine: NOW its frame empty, THEN no frame, its own shutter 96 high before its mouth
+	bool MachineDark() { return F(101) && !F(101).door && !F(121) && abs(FZ(512, OFF + 316) - 96) < 0.01; }
+	string MachineInfo() { return String.Format("101 %s, 121 %s, its shutter THEN %.0f high", !F(101) ? "none" : F(101).door ? "a door" : "empty", F(121) ? "a frame" : "none", FZ(512, OFF + 316)); }
 	double Shutter() { return CZ(512, OFF + 776) - FZ(512, OFF + 776); }
 	// the ambush of `cause` still to come that stands in the goods bay (NOW)
 	int InBay(int cause)
@@ -1211,7 +1201,7 @@ class LongRunTest : EventHandler
 	override void WorldUnloaded(WorldEvent e)
 	{
 		if (!Testing() || CVar.GetCVar("ajar_autotest").GetInt() != 1) return;
-		Console.Printf("AJARTEST outByTheWayOut=%d  (step %d, %s)", h && h.wayOutBuilt && desk && desk.running && th && players[consoleplayer].mo && th.when.InThen(players[consoleplayer].mo.pos.xy), step, e.NextMap);
+		Console.Printf("AJARTEST outByTheWayOut=%d  (step %d, %s)", h && h.wayOutBuilt && keyBox && keyBox.turned && th && players[consoleplayer].mo && th.when.InThen(players[consoleplayer].mo.pos.xy), step, e.NextMap);
 	}
 
 	// === MODE=2: the causes set by shots from NOW through the clocked door (posed) ===========================
@@ -1265,7 +1255,7 @@ class LongRunTest : EventHandler
 	void Shots(Actor mo)
 	{
 		if (S()) Wait(2);
-		if (S()) { Pose(mo, 512, 280, 90); PressUse(mo); Next(); }
+		if (S()) { Pose(mo, 256, 312, 90); PressUse(mo); Next(); }
 		if (S()) Wait(20);
 		if (S()) { Check("tookClocked", h.carried == clocked, h.said); Next(); }
 		// the valve, from the landing through 105: the target on the ledge, across the pit
@@ -1349,9 +1339,9 @@ class LongRunTest : EventHandler
 	void Views(Actor mo)
 	{
 		if (S()) { mo.bInvisible = true; Wait(15); }
-		if (S()) { View(mo, "the start NOW: the machine and its desk; through 101 the hall THEN, its desk and its clock", 512, 40, 90); Next(); }
+		if (S()) { View(mo, "the start NOW: the dark machine and its desk; west of it the test frame, through 102 the hall THEN", 512, 64, 90); Next(); }
 		if (S()) Wait(139);
-		if (S()) { View(mo, "the same spot THEN: through 121 the hall NOW", 512, OFF + 40, 90); Next(); }
+		if (S()) { View(mo, "the same spot THEN: the machine's shutter down; through 122 the hall NOW", 512, OFF + 64, 90); Next(); }
 		if (S()) Wait(139);
 		if (S()) { View(mo, "hall NOW from the north-east: the machine, Doom's stone, the benches' footprints", 980, 740, 215, 8); Next(); }
 		if (S()) Wait(139);
@@ -1370,11 +1360,11 @@ class LongRunTest : EventHandler
 		if (S()) Wait(139);
 		if (S()) { View(mo, "the machine NOW from the east", 980, 340, 180, -4); Next(); }
 		if (S()) Wait(139);
-		if (S()) { View(mo, "the machine THEN from the south at 300: the front, the towers, the alcove, 121", 512, OFF + 24, 90, -8); Next(); }
+		if (S()) { View(mo, "the machine THEN from the south at 300: the front, the towers, the alcove, its shutter", 512, OFF + 24, 90, -8); Next(); }
 		if (S()) Wait(139);
 		if (S()) { View(mo, "the machine NOW from the south at 300: the front, 101", 512, 24, 90, -8); Next(); }
 		if (S()) Wait(139);
-		if (S()) { View(mo, "THEN in the alcove before 121, looking up: the piece over the frame, the inner faces", 512, OFF + 240, 90, -45); Next(); }
+		if (S()) { View(mo, "THEN in the alcove before its shutter, looking up: the piece over it, the inner faces", 512, OFF + 240, 90, -45); Next(); }
 		if (S()) Wait(139);
 		if (S()) { View(mo, "NOW in the alcove before 101, looking up", 512, 240, 90, -45); Next(); }
 		if (S()) Wait(139);
@@ -1410,7 +1400,7 @@ class LongRunTest : EventHandler
 		if (S()) Wait(139);
 		if (S()) { View(mo, "frame 103 NOW from in front, empty: the wall over it", 1376, 480, 0, -14); Next(); }
 		if (S()) Wait(139);
-		if (S()) Hang(mo, 512, 280, 90);                    // the clocked door from 101 ...
+		if (S()) Hang(mo, 256, 312, 90);                    // the clocked door from 102 ...
 		if (S()) Wait(8);
 		if (S()) Hang(mo, 1470, 480, 0);                    // ... into 103 (its shadow in 123)
 		if (S()) Wait(8);
@@ -1423,12 +1413,12 @@ class LongRunTest : EventHandler
 		if (S()) Wait(139);
 		if (S()) { View(mo, "the corridor NOW straight at the clocked door in 103: opposite 123 THEN the turnstile, the clock's wall", 1390, 480, 0); Next(); }
 		if (S()) Wait(139);
-		if (S()) Hang(mo, 1470, 480, 0);                    // the clocked door back into 101
+		if (S()) Hang(mo, 1470, 480, 0);                    // the clocked door back into 102
 		if (S()) Wait(8);
-		if (S()) Hang(mo, 512, 280, 90);
+		if (S()) Hang(mo, 256, 312, 90);
 		if (S()) Wait(8);
-		if (S()) { Info(String.Format("the clocked door in 101: %d", F(101).door == clocked));
-			View(mo, "the start NOW again, the clocked door back in 101", 512, 40, 90); Next(); }
+		if (S()) { Info(String.Format("the clocked door in 102: %d", F(102).door == clocked));
+			View(mo, "the start NOW again, the clocked door back in 102", 512, 64, 90); Next(); }
 		if (S()) Wait(119);
 		// --- the cellar: the valve (found open)
 		if (S()) { View(mo, "the cellar NOW, the valve open (found): the pit full, the stream from the pipe onto the water, the dead lever VALVE", 1076, 1540, 212, 16); Next(); }
@@ -1439,7 +1429,7 @@ class LongRunTest : EventHandler
 		if (S()) Wait(139);
 		if (S()) { View(mo, "the cellar THEN, the valve shut: no stream", 1076, OFF + 1540, 212, 16); Next(); }
 		if (S()) Wait(139);
-		if (S()) { SetNow(VALVE, 1); Hang(mo, 512, 280, 90); }
+		if (S()) { SetNow(VALVE, 1); Hang(mo, 256, 312, 90); }
 		if (S()) Wait(8);
 		if (S()) Hang(mo, 1200, 1280, 0);
 		if (S()) Wait(8);
@@ -1511,20 +1501,11 @@ class LongRunTest : EventHandler
 		if (S()) Wait(139);
 		if (S()) { View(mo, "the night room THEN: the brass frame HOME, the candelabra", 380, OFF + 912, 0); Next(); }
 		if (S()) Wait(139);
-		// --- the machine: the clocked door back in 101, the keys turned: it runs, the shutter opens; taken out: shut
-		if (S()) Hang(mo, 1568, 2360, 270);
-		if (S()) Wait(8);
-		if (S()) Hang(mo, 512, 280, 90);
-		if (S()) Wait(8);
-		if (S()) { desk.started = true; Info(String.Format("the clocked door in 101: %d", F(101).door == clocked));
-			View(mo, "the hall THEN, the machine running: the shutter opening", 760, OFF + 520, 120); Next(); }
-		if (S()) Wait(119);
-		if (S()) { View(mo, "the hall THEN, the machine running: the shutter open, the night room", 512, OFF + 600, 90); Next(); }
+		// --- the night keys' box: shut, then both keys turned (by script): the shutter up for good
+		if (S()) { View(mo, "the hall THEN: the brass shutter down, the night keys' box beside it", 512, OFF + 600, 90); Next(); }
 		if (S()) Wait(139);
-		if (S()) Hang(mo, 512, 280, 90);
-		if (S()) Wait(8);
-		if (S()) { Info(String.Format("running %d", desk.running)); View(mo, "the hall THEN, the clocked door taken: the machine stopped, the shutter shut", 512, OFF + 600, 90); Next(); }
-		if (S()) Wait(129);
+		if (S()) { keyBox.turned = true; keyBox.ShowTurned(); View(mo, "the hall THEN, both keys turned: the shutter up, the night room", 512, OFF + 600, 90); Next(); }
+		if (S()) Wait(139);
 		// --- the two laws (2026-11-28): 104 NOW the clocked door's alone (its trim); BLUE hung THEN in 124 by script,
 		// so its old self hangs NOW in 104 all the same (PLAN.md, "The two laws in MAP21, MAP22 and MAP24")
 		if (S()) { HangIn(blue, F(124)); Info(String.Format("old BLUE in 104: %d", F(104).door && F(104).door.IsOld()));
@@ -1540,11 +1521,51 @@ class LongRunTest : EventHandler
 		if (S()) Wait(139);
 	}
 
+	// === MODE=45: the test frame, the machine shut, the night keys' box (a view each 70 tics, shot at its end) ==========
+	void TestFrameViews(Actor mo)
+	{
+		if (S()) { mo.bInvisible = true; Wait(15); }
+		if (S()) { View(mo, "the start NOW, as the player stands", 512, 64, 90); Next(); }
+		if (S()) Wait(69);
+		if (S()) { View(mo, "the start NOW, turned to the test frame", 512, 64, 131); Next(); }
+		if (S()) Wait(69);
+		if (S()) { View(mo, "NOW before the test frame, the hall THEN through it", 256, 200, 90); Next(); }
+		if (S()) Wait(69);
+		if (S()) { View(mo, "NOW the test frame from behind", 330, 560, 250); Next(); }
+		if (S()) Wait(69);
+		if (S()) { View(mo, "NOW the machine's empty frame", 512, 236, 90); Next(); }
+		if (S()) Wait(69);
+		if (S()) { View(mo, "THEN before the test frame: the plate and the tag", 256, OFF + 200, 90, -8); Next(); }
+		if (S()) Wait(69);
+		if (S()) { View(mo, "THEN close: the tag", 256, OFF + 280, 90, -36); Next(); }
+		if (S()) Wait(69);
+		if (S()) { View(mo, "THEN the test frame from the south-east", 370, OFF + 210, 125); Next(); }
+		if (S()) Wait(69);
+		if (S()) { View(mo, "THEN the test frame from behind", 340, OFF + 560, 245); Next(); }
+		if (S()) Wait(69);
+		if (S()) { View(mo, "THEN the machine, its shutter down", 512, OFF + 60, 90); Next(); }
+		if (S()) Wait(69);
+		if (S()) { View(mo, "THEN the machine's shutter, near", 512, OFF + 230, 90); Next(); }
+		if (S()) Wait(69);
+		if (S()) { View(mo, "THEN the brass shutter and the night keys' box", 480, OFF + 610, 90); Next(); }
+		if (S()) Wait(69);
+		if (S()) { View(mo, "THEN the night keys' box, near", 440, OFF + 690, 90, 5); Next(); }
+		if (S()) Wait(69);
+		if (S()) { keyBox.turned = true; keyBox.ShowTurned(); View(mo, "THEN both keys turned, the shutter up", 480, OFF + 660, 90, 3); Next(); }
+		if (S()) Wait(69);
+		if (S()) Hang(mo, 256, 312, 90);
+		if (S()) { View(mo, "NOW the test frame empty", 330, 200, 115); Next(); }
+		if (S()) Wait(68);
+		if (S()) { View(mo, "THEN the test frame empty", 330, OFF + 200, 115); Next(); }
+		if (S()) Wait(69);
+		if (S()) Done();
+	}
+
 	// === MODE=5: the wall over every frame and far side, from in front, THEN and NOW (PLAN.md, "MAP21: the pocket
 	// is the corridor"; tools/smoke_MAP21_5.cfg shoots every 35 tics, two a view, the later one kept) ===========
 	static const double FV[] = {
 		// x, y (NOW's), angle, pitch
-		512, 200, 90, -14,              //  0 101 / 121, in the machine
+		256, 232, 90, -14,              //  0 102 / 122, the test frame
 		1376, 480, 0, -14,              //  1 103 / 123, the corridor's (the pocket's) east wall
 		1376, 330, 270, -14,            //  2 104 / 124, its south end
 		1090, 1280, 0, -14,             //  3 105 / 125, the landing's east wall
@@ -1966,7 +1987,7 @@ class LongRunTest : EventHandler
 	{
 		if (tic < 3 || tic % 3) return;
 		int i = tic / 3 - 1;
-		if (i == 0) { MachineLeaf(); return; }
+		if (i == 0) { FrameLeaf(); return; }
 		i--;
 		if (i < 54) { LeverStep(mo, i / 18, (i / 6) % 3, i % 6); return; }
 		i -= 54;
@@ -1976,20 +1997,13 @@ class LongRunTest : EventHandler
 		if (i == 3) Done();
 	}
 
-	// the clocked door as found, in the machine (101) and its shadow THEN (121): between the wings, whose faces are
-	// x 464 and 560 (from the frame's wall at y 320 down to 256), by 2 at least; both leaves alike
-	void MachineLeaf()
+	// the clocked door as found, in the test frame (102), and its shadow THEN (122): both leaves alike (until 2026-12-23
+	// it hung between the machine's wings, and this checked that the leaf kept off them)
+	void FrameLeaf()
 	{
-		Vector2 a = End(clocked, -1), b = End(clocked, 1), c = End(shadow, -1), d = End(shadow, 1);
-		Check("clockedLeafKeepsOffTheWings", clocked.frame == F(101) && min(a.x, b.x) >= 466 - 0.001 && max(a.x, b.x) <= 558 + 0.001, LeafAt(clocked));
-		Check("shadowLeafKeepsOffTheWings", shadow.frame == F(121) && min(c.x, d.x) >= 466 - 0.001 && max(c.x, d.x) <= 558 + 0.001, LeafAt(shadow));
+		Check("clockedInTheTestFrame", clocked.frame == F(102) && shadow.frame == F(122), LeafAt(clocked));
 		Check("bothLeavesAlike", (shadow.pos - clocked.pos - (0, OFF, 0)).Length() < 0.001 && abs(Actor.DeltaAngle(shadow.angle, clocked.angle)) < 0.001,
 			LeafAt(clocked) .. "; " .. LeafAt(shadow));
-		// how far open: from shut (along the frame line, from the hinge to the other jamb) to the leaf
-		Vector2 hinge = abs(a.y - 320) < abs(b.y - 320) ? a : b, far = hinge == a ? b : a;
-		double shut = hinge.x < 512 ? 0 : 180;
-		Info(String.Format("the machine's leaf: hinge (%.2f,%.2f), far end (%.2f,%.2f), open %.2f degrees", hinge.x, hinge.y, far.x, far.y,
-			abs(Actor.DeltaAngle(shut, VectorAngle(far.x - hinge.x, far.y - hinge.y)))));
 	}
 
 	// lever L; which: 0 RED hung THEN, 1 the clocked door hung THEN, 2 the clocked door hung NOW (its shadow THEN).
@@ -2063,15 +2077,15 @@ class LongRunTest : EventHandler
 		if (h.carried == red) { h.carried = null; h.Hang(red, fn); }
 	}
 
-	// the desk's panel (y 176, facing the machine), the clocked door back in the machine
+	// the desk's panel (y 176, facing the machine), the clocked door back in the test frame
 	void DeskPanel(Actor mo, int step)
 	{
-		if (step == 0) { HangIn(clocked, F(101)); return; }
+		if (step == 0) { HangIn(clocked, F(102)); return; }
 		bool then = step == 1;
 		Aim(mo, (512, (then ? OFF : 0) + 224), (512, (then ? OFF : 0) + 176));
 		h.said = "";
 		PressUse(mo);
-		Check(then ? "deskPanelThen" : "deskPanelNow", (then ? h.said.IndexOf("key") >= 0 || h.said.IndexOf("Key") >= 0 : h.said.IndexOf("smashed") >= 0)
-			&& F(101).door == clocked && F(121).door == shadow && !h.carried, String.Format("%s: %s", Where(mo), h.said));
+		Check(then ? "deskPanelThen" : "deskPanelNow", (then ? h.said.IndexOf("Locked off for the night") >= 0 : h.said.IndexOf("smashed") >= 0)
+			&& F(102).door == clocked && F(122).door == shadow && !h.carried, String.Format("%s: %s", Where(mo), h.said));
 	}
 }
