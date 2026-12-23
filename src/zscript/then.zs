@@ -155,7 +155,7 @@
 // the shift (where BEFORE would lie: a map has one or the other). Its frames and far sides have the line ids of NOW's
 // + 2 x THEN_ID (IdStep). A colour door hung SIDE opens on its far side SIDE. The clocked door reaches SIDE only in
 // two frames: a machine's frame SIDE (CLOCK_MACHINE, as THEN's: its other leaf AFTER) and the rig's (CLOCK_RIG): hung
-// there, its other leaf hangs in the frame at the same spot THEN (RIG_BARE: "the rig is not wired yet", it takes no
+// there, its other leaf hangs in the frame at the same spot THEN (RIG_BARE: "the check frame is not wired yet", it takes no
 // door, but the leaf in it comes down as any). SIDE has no company and no old doors (as AFTER). Without args[2] 4
 // nothing is SIDE and every map is as before.
 //
@@ -1635,11 +1635,11 @@ extend class AjarHandler
 
 	// --- the rig (the quarter lab, PLAN.md "The quarter lab"; ajarthen.Times.rig_frame) --------------------------------
 	// A rig's frame SIDE (args[4] CLOCK_RIG) takes the clocked door only, and hung there its other leaf hangs in the
-	// frame at the same spot THEN (args[4] RIG_BARE): 36 hours back (rig 2's reach as set, its plate). The bare frame THEN takes no door ("not wired"); the
+	// frame at the same spot THEN (args[4] RIG_BARE): 36 hours back (MAP28's check frame, its plate; until 2026-12-23 called rig 2: the names here). The bare frame THEN takes no door ("not wired"); the
 	// leaf in it is taken down as any, both leaves at once.
 	const CLOCK_RIG = 10;
 	const RIG_BARE = 11;
-	const RIG_BARE_WORDS = "The rig is not wired yet.\nNothing will hang in it.";
+	const RIG_BARE_WORDS = "The check frame is not wired yet.\nNothing will hang in it.";
 	bool RigFrame(AjarFrame f)
 	{
 		let w = AjarThen.Find();

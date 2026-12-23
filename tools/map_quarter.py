@@ -35,6 +35,8 @@ BLUE lean by the machine. The player starts AFTER, facing the machine's leaf; th
 """
 import ajarmap
 import ajarthen
+import check_frame
+import gfx_quarter as GQ
 from ajarmap import RED, BLUE
 from ajarthen import Times, NOW, THEN, AFTER, SIDE, CO, LA, AR, FC, FA, FR, KC, KA, CLOCK_TRIM
 from udmf import Map
@@ -89,25 +91,12 @@ t.far((64, 1024), (128, 1024), (0, 1), BLUE, now=False, target=t.side.fid(BLUEF)
 PROBE_TAG = 900      # C AFTER: a sector the engine freeze probe moves (quartertest.zs MODE 3); nothing else uses it
 t.room(C, **CORRIDOR, **dict(per("corridor"), after=dict(per("corridor")["after"], id=PROBE_TAG)), only=(THEN, AFTER, SIDE))
 t.room(DOORWAY, **dict(ROOM, ceil=112), **per("room"), only=(THEN, AFTER, SIDE))
-t.room(R, **ROOM, **per("room"))
+t.room(R, **ROOM, **per("room"), only=(NOW, AFTER))
+for c in (t.side, t.then):      # R on the 15th and the 13th: the check frame's body, its trays and calendars, rig 2 with its cage, MAP28's
+    check_frame.dress(c, R, {k: v for k, v in ROOM.items() if k != "ceil"}, 0, LIGHT["room"][c.when])     # room (before the
+    c.line((320, 1312), (320, 1248), upper=GQ.SIGN)      # rig's frame: its line must face the room); CALIBRATION over the doorway, on C's side
 t.rig_frame((592, 1312), (592, 1248), (1, 0), RIG, bare_trim=("AJTRIM", "AJTRIMF"))     # 144 SIDE, 124 THEN
 t.frame((432, 1408), (496, 1408), (0, 1), PLAIN, only=(NOW, THEN))                     # 105 NOW, 125 THEN
-
-# the rig's things (tools/gfx_quarter.py): on R's east wall, south to north: the trays (y 1152..1216), the housing's
-# side (1216..1248), the frame, its plate over it (the mouth's upper), the housing's side (1312..1344), a calendar
-# (1344..1408); on its west wall, north of the doorway, the second calendar (1312..1344). The 15th's (5) and the
-# 13th's (3): on the 13th the housing is open, its cables coiled, the plate the same.
-import gfx_quarter as GQ
-for c in (t.side, t.then):
-    d = 5 if c.side else 3
-    for (y1, y2), tex in (((1152, 1216), GQ.TRAYS), ((1216, 1248), GQ.SIDE_S), ((1312, 1344), GQ.SIDE_N),
-                          ((1344, 1408), GQ.CAL_A)):
-        c.cut((592, y2), (592, y1))
-        c.line((592, y2), (592, y1), mid=f"{tex}{d}", exact=True)
-    c.line((592, 1312), (592, 1248), upper=f"{GQ.PLATE}{d}")
-    c.cut((336, 1312), (336, 1344))
-    c.line((336, 1312), (336, 1344), mid=f"{GQ.CAL_B}{d}", exact=True)
-    c.line((320, 1312), (320, 1248), upper=GQ.SIGN)          # CALIBRATION, over the doorway on C's side
 
 # --- things ---------------------------------------------------------------------------------------------------------
 t.after.thing(0, 320, 1, angle=270)                                    # the player, AFTER, facing the machine's leaf
