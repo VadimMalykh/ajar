@@ -330,16 +330,6 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### All maps from 17 on
 
-- **The Institute's people in the other pictures drawn as people** (2026-12-22, from Vadim's note on MAP23: "could
-  we get more realistic institute staff pictures?"). MAP23's photograph of Rosie is mended by task
-  `map23-keepers-photo`. The same rect-and-disc figures stand in the painting THE FIRST DOOR (four staff,
-  `tools/gfx_firstdoor.py` `person()`; MAP11, MAP21, MAP24), the board of honour's eight portraits
-  (`tools/gfx_institute.py` `honour_board()`; MAP11, MAP21) and the wall newspaper's "people at the machine"
-  (`tools/gfx_longrun.py` `newspaper()`; MAP21, MAP25). Plan: once he has seen MAP23's keepers and they pass, the
-  same hand for these, from that task's helper. **They pass** (Vadim, 2026-12-22, after playing part of MAP23:
-  "Rigs and photo looks good"): these three are free to be drawn, a task of their own, not begun. That his note
-  reaches these too is Claude's (Fable) reading.
-  "Vadim's notes of 2026-12-22", at the end.
 - **Played by hand and the fights tuned.** Nearly every build ends "not played by hand"; "fights tuned by play" is
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
@@ -70510,7 +70500,7 @@ The sorting is Claude's (Fable). Each note was first read against the code by a 
      Waits for his word only if neither move fits; the session that takes it tries the first.
 2. **MAP23: "could we get more realistic institute staff pictures?"** (the photograph ROSIE, THE FIRST THROUGH
    RIG 2: two keepers as pictograms beside Doom's pinky from its sprite). **A fix**: task `map23-keepers-photo`,
-   its own section. The other pictures with such figures: owed, "All maps from 17 on", above.
+   its own section. The other pictures with such figures: built 2026-12-23, task `staff-as-people`, at the end.
 3. **MAP24: "but how this got there before institute started studying doors (I haven't touched green door yet)"**
    (50 YEARS BACK, at the trial pit's railing: a blue slab several storeys high, a blue door at its foot). **A
    fix**: task `map24-pit-far-side`, its own section. It is BLUE's far side 242; the slab was no object but the
@@ -70797,7 +70787,8 @@ right; its own shadows, the hollows darker) and brings it down to the print's pi
 luminance, so the print's contrast, grain and fading go over them as over the wall. `_person_at` gives the pole's end
 past his front hand, from where `photo_parts` draws it on over the animal. The pixels are kept for the run
 (`lru_cache`): THEN and NOW are one drawing, made once.
-**For the other pictures with staff** (owed): a new dict for each person, `_person_pixels` with his height in pixels,
+**For the other pictures with staff** (built 2026-12-23, task `staff-as-people`, at the end):
+a new dict for each person, `_person_pixels` with his height in pixels,
 and a tone to colour of the picture's own; under about 45 pixels a face is only shade.
 
 **Checks** (a build of this code into the task's scratch, exit 0; 49 minutes with five builds at once on the machine):
@@ -72052,3 +72043,50 @@ new pictures of 4 and 5 go to him on a sheet at 4x first):
 Places that could also carry the link, not proposed now: a caption under MAP21's painting THEN; one more entry in
 the keepers' log of MAP27 (`src/zscript/study27.zs:187-191`, "So: not another year. Another place."); the optics
 lab's blackboard in MAP11 (`tools/gfx_institute.py:1427-1450`).
+
+## The Institute's people drawn as people (built 2026-12-23; task `staff-as-people`; a worker on Opus for Claude on Fable)
+
+From Vadim's note on MAP23 ("could we get more realistic institute staff pictures?"); MAP23's photograph was the first
+(task `map23-keepers-photo`, passed by him). The same hand now for the three other pictures. No map changed; every
+texture's name and size, each picture's composition and its titles are as they were.
+
+**What is drawn.**
+- **THE FIRST DOOR** (`tools/gfx_firstdoor.py`, `person`; MAP11, MAP21, MAP24): the four staff at the same places
+  across the yard, in white coats with the half belt and the vent, lit from the left, each with a shadow on the clay:
+  a man with his hands behind his back, an old man pointing at the leaf, a woman with her hands in her pockets, a
+  bearded man with a hand to his beard and a clipboard at his side. The two in front stand 16 and 20 units deeper in
+  the yard than before: their feet were under the canvas's edge.
+- **The board of honour** (`tools/gfx_institute.py`, `_hb_portrait`; MAP21 THEN, and aged in MAP11 and MAP21 NOW):
+  eight studio portraits, 19 x 26 each: a woman near sixty with grey waves; an old man, moustache, jacket and tie; a
+  fair woman of thirty, her hair pinned back; a woman with a black bob and glasses; a girl with long dark hair in a
+  white coat; a heavy bald man in braces; a lean dark man in a suit; a bearded man in glasses and a roll-neck. Forty
+  years on, prints 2 and 5 (from 0) are gone as before, and the water stain, the slipped and the curled print are the
+  old ones.
+- **The wall newspaper** (`tools/gfx_longrun.py`, `press_photo`; MAP21 THEN, MAP25's machine hall): five of the same
+  people, full length, in a row before the machine's cabinets, in newsprint's greys. They are 23 pixels tall, so their
+  heads are drawn about a quarter larger than life and a face is hair, the eyes' shade and a chin, no more.
+- **No bars for print**: the newspaper's columns (`print_line`) and the two lines under each portrait (`_hb_words`)
+  are words now, in the same places and of the same lengths. The name strips on the board are blank as before.
+
+**The helper** (`tools/gfx_dogs3.py`, after `PERSON_TONES`). `STAFF_HEADS`: eight heads (the hair's cut and tone, the
+face's breadth, glasses, moustache, beard, lips, age). `_staff(head, front, look, arms, hands, ...)`: a person from a
+head and a pose in the person's own terms (left, up, front). `STAFF`: the seventeen. `staff_pixels` draws one at a
+height in pixels, in luminance or, with `tints`, in colour; `staff_portrait` head and shoulders in a small print. All
+go through `_person_draw`, which was `_person_pixels`; MAP23's two keepers come out the same to the last digit. For
+one more picture: a new line in `STAFF`. What it can do: a face reads from about 75 pixels a person (a head of 12);
+under 25, only with `big`.
+
+**Checks** (a build of this code into the task's scratch; 37 minutes for the plain package with four builds at once on
+the machine):
+- pkgdiff against main's package: 8419 entries in both, 31 differ, all of them textures with these pictures (THE FIRST
+  DOOR's 20 of MAP24 and AJIFD2, AJIFD3, AJIMO1; the board AJUHB2, AJIMO3; the newspaper AJUWN1 to 3, AJ44P0GT of
+  MAP24's set, AJ5Q017T and AJ5Q019T of MAP25). Every map's wad and textures.txt are the same, so no walk was run
+  again. The classic package: 491 entries, all identical.
+- In the engine (the container, OpenGL, a camera put before each picture; not a smoke cfg of the repository, no
+  monsters): MAP11 (the aged board, the aged painting), MAP21 THEN (the new board, the painting, the newspaper): exit
+  0, no script error; from the floor and close, each reads as people. MAP24 and MAP25 were not posed.
+- Cost: the three together about two minutes of the pictures' part of a build under PyPy on the loaded machine, once
+  (the build's cache keeps them after).
+
+**For Vadim to judge**: whether the eight look like people of the Institute, and each like someone else; whether the
+painting's four are right from where he stands; whether the newspaper's five read as people at his distance.
