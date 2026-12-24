@@ -2307,15 +2307,6 @@ class DayReturnTest : EventHandler
 	double high26;
 	int post26;
 	int PostSetting() { return Cause(2212).setting; }
-	int niche26;
-	int NicheThings()
-	{
-		int n = 0;
-		let it = ThinkerIterator.Create("AjarKept");
-		Actor a;
-		while (a = Actor(it.Next())) if (a.pos.y > OFF + 980 && a.pos.y < OFF + 1040 && a.pos.x > 120 && a.pos.x < 200) n++;
-		return n;
-	}
 	void SpawnImp26(double x, int t, double z) { imp26 = Actor.Spawn("DoomImp", (x, 960 + t * OFF, z)); imp26.tics = -1; }
 	void Untried26(Actor mo)
 	{
@@ -2346,18 +2337,21 @@ class DayReturnTest : EventHandler
 		if (S()) { post26 = PostSetting(); Use(mo, 90); }
 		if (S()) Wait(60);
 		if (S()) { Check("postsHandleOverTheStair", PostSetting() != post26, Where(mo) .. String.Format("; %d, was %d", PostSetting(), post26)); Next(); }
-		// (put back as left out: its things from the second tread and from under the landing)
-		if (S()) { SetNow(2212, 0); niche26 = NicheThings(); Next(); }
+		// (left out again: from the second tread the two things at that end of its niche; the other two lie too far
+		// under the third)
+		if (S()) { SetNow(2212, 0); mo.health = mo.player.health = 20; Next(); }
 		if (S()) Go(mo, 124, OFF + 960);
 		if (S()) Push(mo, 90, 30);
-		if (S()) { Info("the niche from the stair: " .. Where(mo) .. String.Format("; things left out %d, was %d", NicheThings(), niche26)); niche26 = NicheThings(); Next(); }
-		if (S()) Put(mo, 480, OFF + 700, 90);
-		if (S()) Go(mo, 480, OFF + 900);
-		if (S()) Go(mo, 400, OFF + 955);
-		if (S()) Go(mo, 180, OFF + 955);
-		if (S()) Go(mo, 162, OFF + 970);
+		if (S()) { Check("firstAidFromTheStair", mo.health == 55, String.Format("health %d; ", mo.health) .. Where(mo)); Next(); }
+		// NOW, put away: the rest from the ground under the landing
+		if (S()) { SetNow(2212, 1); mo.health = mo.player.health = 20; Next(); }
+		if (S()) Put(mo, 480, 700, 90);
+		if (S()) Go(mo, 480, 900);
+		if (S()) Go(mo, 400, 955);
+		if (S()) Go(mo, 176, 950);
+		if (S()) { mo.health = mo.player.health = 20; Next(); }           // (a medikit of the yard's lay on the way)
 		if (S()) Push(mo, 90, 30);
-		if (S()) { Info("the niche from under the landing: " .. Where(mo) .. String.Format("; things left out %d, was %d", NicheThings(), niche26)); Next(); }
+		if (S()) { Check("firstAidNowUnderTheLanding", mo.health == 55, String.Format("health %d; ", mo.health) .. Where(mo)); mo.health = mo.player.health = 100; Next(); }
 		if (S()) Put(mo, 480, OFF + 900, 0);
 		// a body under each tread as the stair comes down, then as it goes up; a body on one as it goes up
 		for (int t = 1; t >= 0; t--) for (int i = 0; i < 3; i++)
