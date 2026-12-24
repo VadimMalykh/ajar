@@ -365,20 +365,39 @@ extend class OpenDoorTest
 		}
 		return n;
 	}
-	// every monster of the spine back on its spot, asleep (between the two counts)
+	// every monster AFTER back on its spot, asleep (between the two counts): the spine's, and the wings' that the shot
+	// woke too, which would walk on into H and hit a sleeper on the way (it wakes with that attacker for its target);
+	// the lost souls born since the list was made (atStart) and the shots in the air are taken away. A dormant one stays
+	// as it is: its spawn state would set it going.
+	Array<Actor> atStart;
 	void SpineAsleep()
 	{
-		for (int k = 0; k < spine.Size(); k++)
+		int put, souls, shots;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
 		{
-			Actor a = spine[k];
-			if (!a || a.health <= 0) continue;
-			a.SetOrigin(a.SpawnPoint, false);
+			bool after = a.pos.x < -3168;
+			if (a.bMissile) { if (after) { a.Destroy(); shots++; } continue; }
+			if (!a.bIsMonster || a.health <= 0) continue;
+			if (atStart.Find(a) == atStart.Size())
+			{
+				if (after && a is "LostSoul") { a.Destroy(); souls++; }
+				continue;
+			}
+			if (a.bDormant || !after && spine.Find(a) == spine.Size()) continue;
+			Vector3 p = a.SpawnPoint;
+			p.z += Level.PointInSector(p.xy).floorplane.ZatPoint(p.xy);
+			a.SetOrigin(p, false);
 			a.angle = a.SpawnAngle;
 			a.vel = (0, 0, 0);
+			a.bSkullFly = false; a.bJustHit = false; a.threshold = 0;
 			a.target = null; a.lastheard = null; a.lastenemy = null; a.goal = null;
 			a.SetState(a.SpawnState);
 			a.ClearInterpolation();
+			put++;
 		}
+		Info(String.Format("asleep again: %d monsters put back (the spine's list: %d), %d late lost souls and %d shots taken away", put, spine.Size(), souls, shots));
 	}
 	// the player NOTARGET until the shot: a shot (SoundAlert) at the vestibule's steps, the player seen from then on
 	void Shot(Actor mo) { mo.player.cheats &= ~CF_NOTARGET; mo.SoundAlert(mo); }
@@ -388,7 +407,12 @@ extend class OpenDoorTest
 		{
 			let it = ThinkerIterator.Create("Actor");
 			Actor a;
-			while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && a.pos.x < -3168 && !InWings(a.pos.xy)) { a.Activate(null); a.bSolid = true; spine.Push(a); }
+			while (a = Actor(it.Next()))
+			{
+				if (!a.bIsMonster || a.health <= 0) continue;
+				atStart.Push(a);
+				if (a.pos.x < -3168 && !InWings(a.pos.xy)) { a.Activate(null); a.bSolid = true; spine.Push(a); }
+			}
 			Info(String.Format("the horde: %d of the spine's monsters AFTER (the hall's and the source's with them)", spine.Size()));
 			// the doors as the first half's solution leaves them: D2..D8 open, FW3 and DU1 shut THEN
 			Door(73, 0); Door(81, 0);
