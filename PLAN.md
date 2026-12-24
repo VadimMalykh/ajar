@@ -73287,5 +73287,7 @@ VIOLET is what MAP30 has; before 2026-12-23, when b took VIOLET too, the two dif
 day's companies 86 (VIOLET carried home and hung in 128 NOW, `eightDoorActions`, `wentHomeNowThroughViolet`; RED still in 190
 and YELLOW in b at the end); 19: 56 (`noFrameNowButTheDoorway`: NOW two frames, the fixed doorway's and 128, which stands
 empty in the night room, none on the square); 9: 29, 4 and 3 (`theCameraEastOfDoor4`, `theShelterDoorwayInTheTurnsView`: at
-least twelve rays from the camera go through the open leaf and in at the shelter's doorway); 47: 7 (`noFigureStandsThen`); 38:
+least eight rays, a quarter of a degree apart, go from the camera through door 4 and in at the shelter's doorway; nine do: a
+strip of the doorway some 45 wide of the picture's 819, its stair and lamp in it. A camera nearer the leaf saw 16, with the
+leaf cut and a bollard before the stair: tried, not taken); 47: 7 (`noFigureStandsThen`); 38:
 27. All 0 failed. The scene is 268 tics (175 to 280 allowed).

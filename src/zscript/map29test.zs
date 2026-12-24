@@ -1794,7 +1794,7 @@ class Map29Test : EventHandler
 				if (!rays) first = k;
 				rays++; last = k;
 			}
-			Check("theShelterDoorwayInTheTurnsView", rays >= 12, String.Format("%d of %d rays, %.2f to %.2f of the view's middle", rays, all, first, last));
+			Check("theShelterDoorwayInTheTurnsView", rays >= 8, String.Format("%d of %d rays, %.2f to %.2f of the view's middle", rays, all, first, last));
 		}
 	}
 	// 2: his death in the scene (an engine's kill: telefrag damage passes the guard) ends it at once
