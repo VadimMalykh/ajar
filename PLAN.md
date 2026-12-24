@@ -73756,3 +73756,45 @@ The lodger is in no model and needs none (it moves no door and fills no frame, a
 - Owed's MAP21 line struck, and this section brought up to what was built.
 
 **His to say**: the lift as it plays; the sill's reward (the sphere, or a BFG); the lodgers' frames (105 and 108).
+
+## MAP21's lodgers (built 2026-12-24)
+
+Part 2 of "MAP21's three" above, built by a worker on Opus in task `map21-lodgers`.
+
+**In the level** (`tools/map_longrun.py`, after the pick-ups, placed last so that nothing placed before moves). Two
+lodgers (`AjarLodger`, thing 20005) NOW, none THEN, each in one frame, asleep until the player is within 320:
+- the goods bay's, frame 108, at (1936, 1488): every skill, since it is the one the level's own walk meets the rule by
+  (RED left THEN in 128);
+- the cellar landing's, frame 105, at (1200, 1280): "Short stay" and up. (MAP20's three are there from skills 1, 2 and
+  3; these two follow its first two.)
+MAP21 has 123 monsters at skill 3 with them (63 at skill 1, 96 at skill 2). Each part's ammunition over its monsters'
+health at skill 3: the bay 2.32, the cellar 2.03 (1.6 is the least allowed).
+
+**Where the law lives now**: `AjarLodger.TimesLaw` (`src/zscript/enemies.zs`), called from the lodger's Tick before the
+actor's own, the place in the tic MAP24's WorldTick had. MAP24's copy (LodgerHome, TendLodger) is gone.
+- Its home is the first frame it names (`args[1]`; MAP24's 102, not its second, 105). While an old door hangs there it is
+  gone at once, out, knocking or inside, and stays gone; when that door goes it is back there, asleep. Only on a map with
+  `AjarThen.OldDoors()` (MAP21, MAP24).
+- Out at any time but NOW it is home at once. On any map with an AjarThen: so MAP28's lodger has it now (MAP28 has no
+  old doors, so only this half).
+- A dead one stays dead. Without an AjarThen nothing of it runs.
+- Kills: as in MAP24, gone is kept inside, not removed. It stays in the level's count, and is met again once the door is
+  taken down THEN. A player who leaves the level with an old door still in its frame, and had not shot it before, ends
+  one kill short. MODE=1's walk takes RED back out of 128 later on.
+
+**MODE=48** (`tools/smoke_MAP21_48.cfg`; TIMEOUT=600) is the lodgers' test: 47 as well as 46 is the goods lift's (task
+`map21-goods-lift`, its views). The player is posed, the doors are hung and taken down by USE THEN, every other monster
+is removed. Two NOW and none THEN; asleep while he is away; each comes out of its frame; RED in 128 (BLUE in 125) while it
+is out: gone at once, not seen for 700 tics, the other one untouched; back asleep when the door goes; BLUE hung while it
+knocks: gone; put THEN by script: home; both shot: the level's total unchanged, 2 kills more; dead under an old door and
+after it.
+
+**Checks**, on the package of commit 60e5c25a: the build; the proof as before (16 door actions, 4,299,141 states, 0
+stuck); mapcheck the four SLOT lines of before; thingcheck 0; itemcheck the 2 OUT OF REACH of before. Smoke, all with 0
+failed: MAP21 MODE=48 26 checks, 1 107, 2 17, 9 49, 44 10; MAP24 MODE=6 96 (the moved law's regression test), 1 77
+(its lodger is removed there); MAP28 MODE=9 66 (it meets the lodger); MAP20 MODE=10 33 (its three lodgers). MAP24 MODE=7
+(views) looked at: knocking, out, and none with old GREEN in 102. TEST MODE=7 (the lodger's own): 5 of its 6 checks
+passed, the sixth, "freedFrameLetsItOut", was not reached before the cfg's end (the log shows it out again by then).
+
+**Not checked**: nothing played by hand, nor the two in a real fight among the rooms' other monsters; a lodger that walks
+THEN by itself through a hung clocked door (only one put there by script); the lodgers together with the goods lift's room.
