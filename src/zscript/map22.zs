@@ -6,7 +6,7 @@
 // of the gate THEN). The gate THEN: a bolted door (sector tag 2202, its bolt side line 311) across the night room,
 // opened by crossing the line north of frame 125. Far sides NOW / THEN: RED 201/221 the theatre's foyer, BLUE
 // 202/222 the night room, GREEN 203/223 door 3 (there is no GREEN), YELLOW 204/224 the depot. Fixed doorways:
-// 1 the hotel and 2 the station (THEN); door 8 of the 10 to door 1 of the 20, 3 NOW and 4 THEN; the pit under the
+// 1 the hotel and 2 the station (THEN), 10 the hotel NOW (door 1 of the old bus); door 8 of the 10 to door 1 of the 20, 3 NOW and 4 THEN; the pit under the
 // stage door to door 2 of the 20, 5 and 6; door 4 of the 20 to the observatory's library, 7 and 8. Locked doors:
 // the museum's on the square (key 1; mouth line 301 NOW, 321 THEN), the dome's (key 2; 302, 322), the shelter's
 // brass door THEN (keys 3 and 4; 310). Key 3 lies on the dome's floor NOW.
@@ -300,6 +300,8 @@ class AjarBayPart : Actor
 //      the other stop and back: an imp walks through, a hitscan shot and an imp's fireball pass through and hit a
 //      zombieman waiting on the far side
 //   23 views of the start and of the fitters' trial bay at both times (tools/smoke_MAP22_23.cfg)
+//   25 the hotel NOW behind door 1 (Hotel25, below; TIMEOUT=600): its company, no door, key or frame; through the doorway
+//      both ways; its rooms open and nailed; the side frames' traces; the gallery's bones by the law; views at the end
 class DayReturnTest : EventHandler
 {
 	const OFF = 12288;
@@ -578,6 +580,7 @@ class DayReturnTest : EventHandler
 			oldAtFirstTic = OldDoors();
 			Check("nobodyThenInPeace", MonstersThen() == 0, String.Format("%d alive then", MonstersThen()));
 			Info(String.Format("pick-ups lying then at the start: %d", ItemsThen()));
+			if (mode == 25) Hotel25Start();                   // (its company counted before it is removed)
 			if (mode != 2 && mode != 14)                      // (14: the turn's companies come to the gate)
 			{
 				let mi = ThinkerIterator.Create("Actor");
@@ -600,6 +603,7 @@ class DayReturnTest : EventHandler
 		else if (mode == 15) Houses15(mo);
 		else if (mode == 16) Now16(mo);
 		else if (mode == 23) Bay23(mo);
+		else if (mode == 25) Hotel25(mo);
 		if (mode == 14 && watching) GateWatch();
 		Drive(mo);
 		if (tic % 70 == 0 && mode != 3 && mode != 12 && mode != 14 && mode != 15 && mode != 16 && mode != 23) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
@@ -1253,7 +1257,7 @@ class DayReturnTest : EventHandler
 		V(mo, "THEN from the start: the square by day, the new bus, the day sky", -64, OFF - 592, 90, -6);
 		V(mo, "NOW from the start: MAP10's square at night, the old bus", -64, -592, 90, -6);
 		V(mo, "THEN the bus nearer: plates 1 to 6, RED in door 2", -64, OFF - 300, 90);
-		V(mo, "NOW the bus nearer: stone in 1 and 5, frame 101, the plate of 4 lost", -64, -300, 90);
+		V(mo, "NOW the bus nearer: stone in 5, frame 101, the plate of 4 lost", -64, -300, 90);
 		V(mo, "THEN along the bus from its west end", -360, OFF - 160, 20);
 		V(mo, "THEN door 6 (frame 123, brass) from the shelter", 320, OFF - 180, 90);
 		V(mo, "NOW door 6: brass, stone in it", 320, -180, 90);
@@ -2017,6 +2021,190 @@ class DayReturnTest : EventHandler
 		if (S()) { Info(String.Format("after the turn's views from tic %d", tic)); Next(); }
 		V14(mo, true, "after the turn: the bay door down, its two neighbours", -192, 884, 90, -5);
 		V14(mo, true, "after the turn: the yard's north side from YELLOW's canopy", 0, 640, 110, -5);
+		if (S()) { mo.bInvisible = false; Info("views done"); Next(); }
+		if (S()) Done();
+	}
+
+	// === MODE=25: the hotel NOW behind door 1 of the old bus (PLAN.md, "MAP22: the hotel NOW behind door 1") ==========
+	const HALL_N = 288;        // MAP02's hall between these two (map_hinges2.HALL)
+	const HALL_S = 160;
+	const GALLERY_Z = 112;
+	bool InHotelNow(Vector2 p) { return p.x > HX - 2100 && p.x < HX + 2400 && p.y > -320 && p.y < 1000; }
+	bool GalleryAmbusher(Actor a) { return a.args[1] == 3003 && (a.pos.xy - (HX + 336, OFF + 512)).Length() < 1; }
+	void Hotel25Start()
+	{
+		int zombies, sergeants, imps, others, squares, doors, keys, frames, props;
+		string what = "";
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (!InHotelNow(a.pos.xy)) continue;
+			if (a is "AjarFrame") { frames += a.args[0] != 260; what = what .. String.Format(" frame %d", a.args[0]); }
+			if (a is "AjarDoor") { doors += !(a.args[3] == 1); what = what .. String.Format(" door (%d, %d, %d, %d)", a.args[0], a.args[1], a.args[2], a.args[3]); }
+			if (a is "Key") keys++;
+			if (a is "AjarOldBones") props++;
+			if (!a.bIsMonster) continue;
+			if (a.tid == AjarDayReturn.SQUARE_TID) squares++;
+			if (a.GetClassName() == "ZombieMan") zombies++;
+			else if (a.GetClassName() == "ShotgunGuy") sergeants++;
+			else if (a.GetClassName() == "DoomImp") imps++;
+			else others++;
+		}
+		Check("hotelCompanyAsMap10s", zombies == 5 && imps == 5 && sergeants == 2 && others == 0, String.Format("%d zombies, %d imps, %d sergeants, %d others", zombies, imps, sergeants, others));
+		Check("notTheSquaresCompany", squares == 0);
+		Check("noDoorNoKeyNoFrame", doors == 0 && keys == 0 && frames == 0, String.Format("%d doors, %d keys, %d frames but the doorway's;", doors, keys, frames) .. what);
+		Check("noFixedBones", props == 0, String.Format("%d", props));
+		int portals = 0;
+		for (int i = 0; i < level.lines.Size(); i++)
+			if (level.lines[i].special == 156 && InHotelNow(level.lines[i].v1.p)) portals++;
+		Check("oneWayInOnly", portals == 1, String.Format("%d portal lines in the hotel NOW", portals));
+	}
+	// the bones lying NOW in the hotel, and the steps on them
+	int HotelBones()
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("AjarThenCorpse");
+		Actor a;
+		while (a = Actor(it.Next())) if (InHotelNow(a.pos.xy)) n++;
+		it = ThinkerIterator.Create("AjarKennelStep");
+		while (a = Actor(it.Next())) if (InHotelNow(a.pos.xy)) n++;
+		return n;
+	}
+	string FlatAt(double x, double y) { return TexMan.GetName(SectorAt(x, y).GetTexture(Sector.floor)); }
+	// room 10n's door, `u` its room's west wall in MAP02: USE from the hall, then walked at: into the room, or stopped by it
+	void RoomDoor25(Actor mo, int n, double u, bool north, bool opens)
+	{
+		double x = HX + u + 128, ang = north ? 90 : 270;
+		if (S()) Put(mo, x, north ? HALL_N - 24 : HALL_S + 24, ang);
+		if (S()) Use(mo, ang);
+		if (S()) Wait(40);
+		if (S()) Push(mo, ang, 40);
+		if (S())
+		{
+			bool isIn = north ? mo.pos.y > HALL_N + 32 : mo.pos.y < HALL_S - 32;
+			Check(String.Format(opens ? "room10%dOpens" : "room10%dNailedUp", n), isIn == opens && !InThen(mo), Where(mo));
+			Next();
+		}
+	}
+	void V25(Actor mo, string what, double x, double y, double ang, double pitch = 0)
+	{
+		if (S()) { Console.MidPrint(smallfont, ""); View(mo, what, x, y, ang, pitch); Next(); }
+		if (S()) Wait(50);
+		if (S()) { level.MakeScreenShot(); Next(); }
+		if (S()) Wait(20);
+	}
+	Actor baron25;
+	Vector2 baronAt;
+	void Hotel25(Actor mo)
+	{
+		if (S())                                               // of what the turn brings only the gallery's baron is to come
+		{
+			Array<Actor> all;
+			let it = ThinkerIterator.Create("AjarAmbush");
+			Actor a;
+			int kept = 0;
+			while (a = Actor(it.Next())) { if (GalleryAmbusher(a)) kept++; else all.Push(a); }
+			for (int i = 0; i < all.Size(); i++) all[i].Destroy();
+			h.keepAmbushers = true;                            // (a scripted run removes an ambusher as it comes)
+			Check("theGallerysBaronToCome", kept == 1, String.Format("%d", kept));
+			Next();
+		}
+		// in by door 1 of the old bus, out again
+		if (S()) Put(mo, -320, -64, 90);
+		if (S()) Through(mo, 90);
+		if (S()) { Check("inByDoor1", InHotelNow(mo.pos.xy) && !InThen(mo) && abs(mo.pos.x - (HX + 256)) < 32 && mo.pos.y > 0 && mo.pos.z == 0, Where(mo)); Next(); }
+		if (S()) Go(mo, HX + 256, 100);
+		if (S()) Through(mo, 270);
+		if (S()) { Check("outByDoor1", abs(mo.pos.x + 320) < 32 && mo.pos.y < 0 && mo.pos.y > -200 && !InThen(mo), Where(mo)); Next(); }
+		// the rooms
+		RoomDoor25(mo, 1, -352, true, true);
+		RoomDoor25(mo, 2, -352, false, true);
+		RoomDoor25(mo, 3, -800, true, true);
+		RoomDoor25(mo, 4, -800, false, true);
+		RoomDoor25(mo, 5, -1248, true, false);
+		RoomDoor25(mo, 6, -1248, false, false);
+		// frame A's rectangle poured full: its floor whole, walked over; frame B's doorway blind
+		if (S()) Put(mo, HX + 384, 236, 90);
+		if (S())
+		{
+			Check("frameAPoured", FlatAt(HX + 384, 343) == "AJ2VF1" && FlatAt(HX + 384, 268) == "AJTRIMF" && FZ(HX + 384, 343) == 0, FlatAt(HX + 384, 343) .. ", its rim " .. FlatAt(HX + 384, 268));
+			Next();
+		}
+		if (S()) Push(mo, 90, 70);
+		if (S()) { Check("walkedOverFrameA", mo.pos.y > 420 && mo.pos.z == 0 && !InThen(mo) && InHotelNow(mo.pos.xy), Where(mo)); Next(); }
+		if (S()) Put(mo, HX + 128, 540, 90);                    // (put on the gallery: nobody gets there NOW)
+		if (S()) Push(mo, 90, 60);
+		if (S()) { Check("frameBBlind", mo.pos.y < 600 && mo.pos.z == GALLERY_Z && !InThen(mo) && InHotelNow(mo.pos.xy), Where(mo)); Next(); }
+		// the bones: none before the turn; none while the baron THEN lives (the times joined); killed there, his at his twin's place
+		if (S()) { Check("noBonesBeforeTheTurn", HotelBones() == 0, String.Format("%d", HotelBones())); Next(); }
+		if (S()) Put(mo, -192, OFF + 1064, 90);         // (from the fitters' trial frame)
+		if (S()) Use(mo, 90);
+		if (S()) Put(mo, 64, OFF - 120, 90);
+		if (S()) Go(mo, 64, OFF - 28);
+		if (S()) Use(mo, 90);
+		if (S()) Wait(3);
+		if (S()) { Check("theTurn", DR().turned && F(124).door == clocked, h.said); Next(); }
+		if (S()) Put(mo, HX + 256, OFF + 100, 90);
+		if (S())
+		{
+			First();
+			if (!baron25)
+			{
+				let it = ThinkerIterator.Create("BaronOfHell");
+				Actor a;
+				while (a = Actor(it.Next())) if (a.health > 0 && a.pos.x > HX && a.pos.x < HX + 512 && a.pos.y > OFF) baron25 = a;
+			}
+			if (baron25) Next();
+			else if (Age() > 700) { Check("baronOnTheGalleryThen", false, "none came"); Next(); }
+		}
+		if (S()) Wait(70);
+		if (S())
+		{
+			Check("baronOnTheGalleryThen", baron25 && baron25.health > 0 && baron25.pos.z == GALLERY_Z, baron25 ? Where(baron25) : "none");
+			Check("aliveThenNoBonesNow", HotelBones() == 0 && !StepAt((HX + 336, 512)), String.Format("%d", HotelBones()));
+			Next();
+		}
+		V25(mo, "NOW the gallery from the lobby, the baron THEN not killed: no bones", HX + 256, 180, 76, -14);
+		if (S())
+		{
+			if (baron25) { baronAt = baron25.pos.xy; baron25.DamageMobj(mo, mo, baron25.health + 1000, 'None'); }
+			Next();
+		}
+		if (S()) Wait(35);
+		if (S())
+		{
+			let st = StepAt(baronAt - (0, OFF));
+			Check("killedThenBonesNow", st && st.bones && st.bones.who == baron25 && st.pos.z == GALLERY_Z && HotelBones() == 2, StepInfo(st) .. String.Format("; he died at (%.0f,%.0f)", baronAt.x, baronAt.y));
+			Next();
+		}
+		if (S()) Wait(35);
+		// the bones open no way: a big one's in the lobby under the gap in the gallery's rail, the highest it gets him
+		if (S()) { KillThen(HX + 256, 420); Next(); }
+		if (S()) Wait(10);
+		if (S()) Put(mo, HX + 256, 340, 90);
+		if (S()) Push(mo, 90, 90);
+		if (S())
+		{
+			let st = StepAt((HX + 256, 420));
+			Check("lobbyBonesNoWayUp", st && st.bSolid && mo.pos.z == 24 && mo.pos.y < 448, StepInfo(st) .. "; he " .. Where(mo));
+			ClearBones();
+			Next();
+		}
+		if (S()) { mo.bInvisible = true; Next(); }
+		V25(mo, "NOW door 1 from the square", -320, -150, 90);
+		V25(mo, "NOW the old bus from the square: door 1 open, 5 stone", -120, -300, 100);
+		V25(mo, "NOW the route board: 1 lit", 440, -130, 0);
+		V25(mo, "NOW the lobby from its doorway: frame A's rectangle poured full", HX + 256, 60, 66, 10);
+		V25(mo, "NOW frame A's rectangle close", HX + 384, 210, 90, 30);
+		V25(mo, "NOW the gallery from the lobby: the baron's bones", HX + 256, 180, 76, -14);
+		V25(mo, "NOW the bones on the gallery (put there)", HX + 200, 520, 357, 14);
+		V25(mo, "NOW frame B's outline over the blind doorway, from the lobby", HX + 128, 230, 90, -25);
+		V25(mo, "NOW frame B's outline from the gallery (put there)", HX + 128, 470, 90, -14);
+		V25(mo, "NOW the hall from the lobby's end", HX - 700, 224, 180);
+		V25(mo, "NOW 105's door nailed up", HX - 1120, 190, 90);
+		V25(mo, "NOW 106's door nailed up", HX - 1120, 262, 270);
+		V25(mo, "NOW from the lobby back through the doorway: the square", HX + 256, 130, 270);
 		if (S()) { mo.bInvisible = false; Info("views done"); Next(); }
 		if (S()) Done();
 	}

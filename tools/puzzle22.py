@@ -38,6 +38,8 @@ home_door: the gate parts the frame from BLUE's far side).
   stop2N, obsN, domeN, museumN   the same now. Key 3 lies in domeN
   theatreN  RED's far side now (as in MAP10): BLUE leans here. pitN as then
   depotN    YELLOW's far side now (as in MAP10); its wicket as then
+  hotelN    line 1 now (a fixed doorway, door 1 of the old bus): MAP10's hotel,
+            no frame, no key, no stand in it, nothing the way out needs
   lineN     the night room now, whole (the gate's wall is down): BLUE's far
             side and frame 105. MAP10's hole down into the shelter is shut by
             Doom's stone: with it open (lineN to sqN) the level can be lost,
@@ -121,6 +123,9 @@ also lets him carry the door back in and hang it again: the state that makes is
 one he was in, or could be in, without having carried it out (his hands were
 full: no other door moved), so the states are the level's, and only ways are
 left out. bayN and bayT are lost with the bay door: `optional`.
+
+The hotel now (2026-12-24; PLAN.md, "MAP22: the hotel NOW behind door 1"):
+hotelN, joined to sqN both ways.
 """
 import copy
 import sys
@@ -152,6 +157,7 @@ PUZZLE22 = dict(
         ("bayT", "depotT"),                                     # the trial bay then, onto the yard; in again while the
         ("depotT", "bayT", "", "", {"hung": (CLOCK, FT)}),      # clocked door hangs there: above (bayN: shut in)
         ("sqT", "hotelT"), ("hotelT", "sqT"),                   # line 1
+        ("sqN", "hotelN"), ("hotelN", "sqN"),                   # ... and now: an optional place, no frame in it
         ("hotelT", "room106T"), ("room106T", "hotelT"),         # room 106 then: its door ...
         ("room106T", "side106T"), ("side106T", "room106T"),     # ... and the room on its side, by the lying frame both ways:
                                                                 # key 1 lies there (upright it is out of reach)
