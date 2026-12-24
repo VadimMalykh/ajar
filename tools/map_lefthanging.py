@@ -887,7 +887,7 @@ items("fitters", (944, -176, 2023), (592, -240, 2019), (592, -112, 8))
 put("fitters", (FIT_MID[0], FIT_MID[1], FIT_MID[2], FIT_MID[3] - 48), IMP, 2, 90)
 put("fitters", (FIT_MID[0], FIT_MID[1], FIT_MID[2], FIT_MID[3] - 48), CHAINGUNNER, 1, 90, skill=3)
 # The lodger NOW (enemies.zs): its home bay C's frame 102; asleep till the player is within 320 of it; frames 102
-# and 105 only (args); gone while an old door hangs NOW in 102 (map24.zs)
+# and 105 only (args); gone while an old door hangs NOW in 102 (enemies.zs, AjarLodger.TimesLaw)
 _first = len(m.things)
 m.thing(832, 500, 20005, angle=270, args=(320, 102, 105))
 mark("bay C lodger", _first)

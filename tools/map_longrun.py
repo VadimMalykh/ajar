@@ -992,6 +992,13 @@ ajarmap.ambush(m, 1, CYBER, t.then.P(CYBER_AT), angle=90, after=6, skill=3)
 mark("lobby", first)
 items("night", (416, 912, 2015), (480, 912, 2015), (544, 912, 2015), (608, 912, 2015))   # the dead night room NOW
 items("secrets", (LX + 960, 320, 2019), (2176, 944, 2023), (2200, 920, 2018), (2160, 980, 2046))
+# --- the lodgers NOW (Ajar's own company; enemies.zs): one in the goods bay's 108, one in the cellar landing's 105 on
+# "Short stay" and up, each in its one frame (args: it sleeps till the player is that near; the frame) and gone while
+# an old door hangs in it (AjarLodger.TimesLaw). None THEN. Placed last, so that nothing placed before moves
+for part, (x, y), angle, fr, skill in (("bay", (1936, 1488), 270, 108, 1), ("cellar", (1200, 1280), 180, 105, 2)):
+    first = len(m.things)
+    t.now.thing(x, y, 20005, angle=angle, args=(320, fr), skill=skill)
+    mark(part, first)
 
 # --- the budget, part by part: each part's ammunition does at least 1.6 times its monsters' health (Resident)
 SKILLS = m._skills()
