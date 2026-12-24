@@ -49,6 +49,7 @@ The end (no goes; floor -256): the end room lab's room (map_end.end_room) with t
    landing in the hall the game is saved (map34.zs, Map34Arms). Behind D the way out: a passage south with the
    rack in its east wall, Doom's exit door, the exit line.
 """
+import ajarmap
 import ajartime
 import gfx_institute
 import map_end
@@ -334,6 +335,12 @@ assert min(b[2] - b[0] for b in (PASS_A, PASS_B)) >= 64 and min(b[3] - b[1] for 
 # === the end (the end room lab's room) ======================================================================
 _f = len(m.polys)
 END = map_end.end_room(m, (EX, EY), z=ZE, frame=106)
+# the glass's tunnel cut behind the portal lines of frame 106 and of RED's far side, one door at each end of it
+# (ajarmap.cut_behind: GLES drew its sill into the door)
+_x1, _y1, _x2, _y2 = map_end.WINDOW
+_g = m.polys.index(rect(EX + _x1, EY + _y1, EX + _x2, EY + _y2), _f)
+for _mouth, _way in ((map_end.RED_MOUTH[0], (1, 0)), (map_end.RED_FAR[0], (-1, 0))):
+    _g = ajarmap.cut_behind(m, _g, (EX + _mouth[0], EY + _mouth[1]), _way)
 built("the end", _f)
 # its asserts with this level's way in (room coordinates, the hall's floor 0): the neck, the start room, the passage
 R = lambda b, fl, ce: (b[0] - EX, b[1] - EY, b[2] - EX, b[3] - EY, fl, ce)
