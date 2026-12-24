@@ -73750,6 +73750,11 @@ map_hinges7's `bars`, frame 101's mouth), MAP34 201 (the pane's sector number to
   before: BLUE's far side through 101 shows the reservoir's window brighter under GLES (glass and water drawn in the
   other order; not foreign), and **131 through GREEN's far side, 76 out and 120 aside, a small patch of K's water** from the
   strip beside the door (3840..3888, 2080..2156), which touches 131's portal line: mend A's kind, not made.
+- *Checks*: only MAP20's wads differ from main's in both packages, by 28 sectors more (28 stubs in two); mapcheck 0 problems as
+  main's. All 24 smoke modes on both packages, the same counts, 0 failed (7 stops in PaneViews as on main). In the modes
+  without monsters every level, flow and tic is the same; where monsters are, their random waits differ, as main's do from one run
+  to the next (the Pair's company quiet at t=11549 and 11544 in two runs of main, 11539 here). MODE=6 counts the copy's and the
+  secret night room's map lines: 6 more each.
 
 ## MAP21's three: the design, and the goods lift's rough version (2026-12-24)
 
