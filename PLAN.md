@@ -463,7 +463,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 - ~~**A way out that does not start the machine**~~ (Vadim, 2026-12-20: "In map21 to open exit door we actually launch
   machine, which looks exactly like actual experiment next day (map25). I think we need to come out with different
   exit idea for this level"). **Built 2026-12-23** (task `map21-test-frame`), **the rough version played by him the same
-  day ("looks good")**: Claude's A. The keys lock up and start nothing: a two-lock key box beside the brass shutter (DUTY
+  day ("looks good")**, and as merged, with the same stand in MAP25's and MAP28's hall, on 2026-12-24 ("map21 - played",
+  no note): Claude's A. The keys lock up and start nothing: a two-lock key box beside the brass shutter (DUTY
   ROOM / NIGHT KEYS 1 AND 2) raises it for good, the desk THEN is locked off for the night, the machine is dark and shut
   all level, and the door hangs in the clock department's test frame beside it. "MAP21: the forty-year door in a test
   frame, a rough version" and "The test frame in MAP25 and MAP28 (the second stage)", at the end. Not taken: B (the way
@@ -2359,6 +2360,16 @@ One item at a time, each a task of its own, struck above when it is merged.
    all looks good"), and the side frames' play items of MAP22 and MAP26 ("map22 and 26 were also played, all good
    (for side frames)"; task `side-frames-played`). Not read again for this: the other maps' lists. Next, his to say: MAP29's way home, MAP30's
    bus frames, the staff pictures, the GLES doors.
+17. **Read again 2026-12-24** (a reader for Claude on Fable; not Vadim's word, but for his two "played"). Out of date
+   in 16's last line: MAP29's way home (the end NOW, a rough version), MAP30's bus frames and the staff pictures were
+   all built and merged 2026-12-23; the GLES doors are a task in flight (`gles-doors-view`). Vadim, 2026-12-24, to the
+   list of what waited for his play: "Map29 - played", "map21 - played", no note to either: MAP21's test frame and
+   MAP29's end NOW are played (MAP29's lines: struck by `map29-end-finished`). In flight the same day: MAP29's
+   finished end, the parts that needed no play (`map29-end-finished`), with the fights on the walk home to follow his
+   play; MAP25's MODE 17 (`map25-mode17-steady`). Next by 15's list: MAP21's three (no design), MAP22's three (the
+   findings put to him 2026-12-23, not answered), MAP33's Pair (no design); and startable without his word: the
+   fought walk by script (17 on, and MAP30's), MAP24's MODE 12, MAP25's pocket before the machine's leaf. Not seen by
+   him yet: MAP30's bus with its eight places, the staff pictures (MAP11, MAP21, MAP24, MAP25).
 
 ## Pitch
 
