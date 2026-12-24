@@ -96,7 +96,8 @@ RAW_FAR = dict(trim=RAW_TRIM, blank=RAW_BOARDS)
 
 
 def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=None, arch=None, trim=None,
-           home=0, chain=None, only=False, tag=0, height=None, stub=None, fit=False, blank=None):
+           home=0, chain=None, only=False, tag=0, height=None, stub=None, fit=False, blank=None,
+           stub_dry=False):
     """A 64-wide door recess whose mouth is m1-m2 and which goes `out` of the room.
 
     Frames (far_colour None) get an AjarFrame thing and a usable mouth line.
@@ -126,6 +127,11 @@ def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=Non
     `blank`: a frame's empty face, not AJFRAME, also each time the frame is emptied (RAW_FRAME: BEFORE's
     builders' doorway; the portal line's sides carry it as user_blank, src/zscript/rawframe.zs); a far side's
     face while its door is not hung, not the shut door of its colour (RAW_FAR; carried as user_shut).
+    `stub_dry` (with a `tag` that is a basin's: MAP20): the stub is cut in two 1 behind the portal line, and only the
+    sliver that touches the line keeps the tag; nothing needs water further in. GLES draws in a door's opening what
+    is in the sector behind its portal line (PLAN.md, "The GLES doors viewed"): the whole stub's water was a band.
+    Not the whole stub without the tag: the water's side then stands on the portal line, over the empty frame.
+    A stub in a lift car or on a belt keeps the tag whole: it moves with the recess.
     """
     h = height or DOOR_H
     b1 = (m1[0] + out[0] * DEPTH, m1[1] + out[1] * DEPTH)
@@ -145,9 +151,13 @@ def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=Non
     # GZDoom only lets things walk through a portal line that has real space
     # behind it, so every portal line gets a small dark stub sector at its back.
     st = stub or STUB
-    m.sector([b1, b2, (b2[0] + out[0] * st, b2[1] + out[1] * st),
-              (b1[0] + out[0] * st, b1[1] + out[1] * st)],
-             floor=floor, ceil=floor + h, light=96, wall=wall, ftex=flat, ctex=flat, id=tag)
+    cuts = [(0, 1, tag), (1, st, 0)] if stub_dry and tag else [(0, st, tag)]
+    q = lambda p, d: (p[0] + out[0] * d, p[1] + out[1] * d)
+    for near, deep, t in cuts:
+        m.sector([q(b1, near), q(b2, near), q(b2, deep), q(b1, deep)], floor=floor, ceil=floor + h, light=96,
+                 wall=wall, ftex=flat, ctex=flat, id=t)
+    if len(cuts) > 1:
+        m.line(q(b1, 1), q(b2, 1), upper="-", lower="-")
     # Line_SetPortal: target id, this line, type 1 (teleporter), align to floor
     width = ((m2[0] - m1[0]) ** 2 + (m2[1] - m1[1]) ** 2) ** 0.5
     scale = {"midscale": (64 / width, DOOR_H / h)} if fit and (abs(width - 64) > 1e-6 or h != DOOR_H) else {}
@@ -473,7 +483,7 @@ def way_pair(m, x, y, *, floor=0, turned=False, grate=None, frames=None, mouth=N
             cell = {P(a, 96), P(a, 160), P(b, 160), P(b, 96)}
             k = next(i for i in range(first, len(m.sectors)) if set(m.polys[i]) == cell)
             m.sectors[k].update(ftex=grate[1], id=grate[0])
-    brass = dict(trim=("AJXA", "AJXAF"), only=PAIR_ANY, **(dict(tag=grate[0]) if grate else {}), **tinted)
+    brass = dict(trim=("AJXA", "AJXAF"), only=PAIR_ANY, **(dict(tag=grate[0], stub_dry=True) if grate else {}), **tinted)
     recess(m, P(320, 96), P(320, 160), O(1, 0), floor, two, one, chain=(one, 0), **brass)
     recess(m, P(0, 96), P(0, 160), O(-1, 0), floor, one, two, chain=(two, 0), **brass)
     for xx in (0, 320):

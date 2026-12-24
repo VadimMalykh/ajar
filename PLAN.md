@@ -45,11 +45,15 @@ its own 153, gets a hollow over the head, the mouth and the leaf grow with the c
 doors only `hinge.zs` can raise; what GLES shows is a ceiling with a lamp over the lintel, the right picture a beam
 floating under the room's ceiling, no better. Claude's advice: leave them; a mend would be `hinge.zs` raising a recess only
 while its line leads elsewhere. **Vadim, 2026-12-24: "map27 - as they are": not mended, nothing owed.** "Mend B tried", at the end). Mended
-2026-12-24: MAP17 101, 103, 104, 201 | MAP20 151 | MAP08 106, 204 | MAP34 201 | MAP07 101 ("Mend A made"). MAP20 151 still shows a dark band
-of water from BLUE's far side: its own stub's, not the yard's. `recess()` gives the stub (behind the portal line) the
-recess's water tag and nothing needs it wet (a reader, 2026-12-24); the mend, task gles-map20-stub-water: a stub with no
-water tag in MAP20's frames, 151 first, viewed from the frame's own side too (the water may show an edge on the empty
-frame's picture). In the others nothing shows.
+2026-12-24: MAP17 101, 103, 104, 201 | MAP20 151 | MAP08 106, 204 | MAP34 201 | MAP07 101 ("Mend A made"). MAP20's wet
+frames (151 the one first seen) showed a dark band, the water of their own stubs: mended ("MAP20's stubs", at the end).
+**Left: MAP20 131** from GREEN's far side (76 out, 120 aside) shows a small patch of K's water under GLES: the wet strip
+beside the door (3840..3888, 2080..2156) touches 131's line. **Next step (not started; the session "GLES door mends" of 2026-12-24 ended at its size mark):**
+`ajarmap.cut_behind` on that strip in a task of its own, 131 viewed again through GREEN and from its own side, the smoke
+modes that pass K, and MAP20's mode 20 run twice on main and on the task (its save and load line differed by 3 tics
+after the stubs' mend and was not rerun; the modes whose timings differ where monsters walk vary on main too). The
+lab END keeps MAP34 201's fault (the end room there is `map_end.py`'s own; only the three maps were cut). In the others
+nothing shows.
 **To build (Claude on Fable, 2026-12-24, after the sheets): all 17, the small ones too**, since they are two mends: A (the
 window's or yard's sector cut along the door's line), which does; B (the recess's ceiling raised) in MAP27 does not (above). The lab PASS is not mended. Not viewed and still open: MAP26 105, 106 and 253, END 102 and 201, the labs EIGHT,
 LEFT and most of HINGE, the names `portalcheck.py --tall` adds in MAP20, 26, 29, 30, and floors that move later in play.
@@ -73809,6 +73813,42 @@ no map and no script of the game is changed.
   above it.
 
 **Vadim, 2026-12-24: "map27 - as they are".** MAP27's eight doorways are not mended and nothing is owed for them.
+
+**A pack thrown away leaves a bad build cache (2026-12-24, found in this task's last round; not mended).** `wt.sh pack`
+was started while the turn waited; the turn then merged main's new code (MAP22's hotel) into the worktree mid-build. Pack
+said "code changed ... pack again", rightly, but the second pack took MAP22.wad from the worktree's `build/cache-gen-*.zip`
+as the first had stored it: built from the old generator, keyed as the new (3620078 bytes against main's 3729674, the
+hotel's 158 sectors missing), with exit 0. Seen only by `tools/pkgdiff.py` against main's package: MAP22 differed where
+only MAP20 should. Mended by hand: the worktree's `build/cache-*` replaced by main's, then pack again (only MAP20
+differs). To mend in the flow or in `tools/buildcache.py`: a build thrown away for changed code must not keep what it
+cached, or the key is taken before the part reads. Until then: after "code changed ... pack again", delete the
+worktree's `build/cache-*` (or copy main's) first, and always pkgdiff the pack against main's package.
+
+**MAP20's stubs (2026-12-24)**, on main 6ec7bacd. Not only 151: every wet frame of MAP20 showed the band (with its water
+30 over the sill, from GREEN's far side, at all nine stands or nearly), since each stub had its basin's tag.
+- *Plan 1*, the whole stub without the tag (tried on 151): the band is gone, but the 3D floor draws its side where it meets
+  a sector without it, and that is now the portal line: a sheet of water stood over the empty frame's picture and over a
+  leaf hung alone, seen from over the water and from under it. Not taken.
+- *Plan 2*, taken: `ajarmap.recess(stub_dry=True)` cuts the stub in two 1 behind the portal line; the sliver at the line
+  keeps the tag, the rest has none. The water's side then stands behind the frame's picture. What is left of the band is
+  an edge 1 deep, a thin line at most from close by.
+- *Which*: all of MAP20's tagged recesses: 101, 102, 107, 108, 109, 111, 112, 113, 121, 131, 133, 135, 141, 142, 151, 152,
+  161 to 164, BLUE's and GREEN's far sides, the four brass frames of the two night rooms (`way_pair` with a grate; MAP20
+  alone calls it), the left-handed bath's two empty recesses. None had a reason to keep the tag. The default is as it was:
+  lift cars, belts and other maps' stubs keep the recess's tag.
+- *The own side*, main against new, the water held and its surface still, seven stands (120 straight, 60 out and 40 aside,
+  close at the sill), both backends, own light and full: 151 (dry, at -20 and at its brim, the eye over and, lowered
+  to 8 under the surface, under it; empty, BLUE, GREEN, a TEAL leaf alone), 101 (water 30, 60 and 200 over the sill), 113,
+  BLUE's far side in the reservoir: the same but for single pixels.
+- *Through the doors*, the real door hung, OpenGL against GLES: every band gone. Two things differ there still, as they did
+  before: BLUE's far side through 101 shows the reservoir's window brighter under GLES (glass and water drawn in the
+  other order; not foreign), and **131 through GREEN's far side, 76 out and 120 aside, a small patch of K's water** from the
+  strip beside the door (3840..3888, 2080..2156), which touches 131's portal line: mend A's kind, not made.
+- *Checks*: only MAP20's wads differ from main's in both packages, by 28 sectors more (28 stubs in two); mapcheck 0 problems as
+  main's. All 24 smoke modes on both packages, the same counts, 0 failed (7 stops in PaneViews as on main). In the modes
+  without monsters every level, flow and tic is the same; where monsters are, their random waits differ, as main's do from one run
+  to the next (the Pair's company quiet at t=11549 and 11544 in two runs of main, 11539 here). MODE=6 counts the copy's and the
+  secret night room's map lines: 6 more each.
 
 ## MAP21's three: the design, and the goods lift's rough version (2026-12-24)
 
