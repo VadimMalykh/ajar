@@ -1593,6 +1593,11 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
     shelter's door NOW is one thing in MAP10 (a working brass frame), MAP22 (stone in brass trim) and MAP29 (an
     open doorway to the night room): to settle, with MAP30's shut LINE 6 face AFTER;
   - the start for playing the end alone stays: `ajar_m29start` 1 (with the companies) and 2 (nobody alive).
+  - **the ammunition, counted 2026-12-25** ("MAP29's ammunition counted against its monsters", at the end): not
+    short at a fair aim (0, against MAP30's 74), with little to spare (8 to 30 shells' worth at the end), short from
+    a poorer aim on. Nothing to build. **To watch in his play:** the bank's arch-vile, which raised some 30 dead in
+    one fought run of three and left the hand with nothing to fire; and whether he comes to the walk home dry (then:
+    two more boxes of shells in the street by X2's way out, noted in that section, not proposed).
 - **The bus on the 14th by day is not the same** in MAP22 THEN (1, 5, 8 open lines, 2, 4, 7 frames, 6 a brass frame, 3
   GREEN's far side) and in MAP29 THEN by day (1, 2, 3, 5, 6 shut folding doors); and MAP30's route board has three lamps
   for frames a, b, c where the other maps' has the eight lines. Found by a reader 2026-12-23, not looked into: his to
