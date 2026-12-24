@@ -74264,6 +74264,19 @@ The hand finds shotgun, chaingun and pistol only on this walk, and one armour (1
 Three runs more of the same hand before the area names were last touched: 7, 8, 8 deaths; the market, the bank's lobby, the street and the square lost in all three of those. *So the square is not cleared
 by the table* (lost in 4 of the 6), and the market and the street are lost in all six.
 
+**Joined with the stalls step (the section before this one), the same day.** Both maps' legs now ask `Round` each tic, as MAP30's `Drive`
+does (`LedRound` in `map21.zs` and in `map29test.zs`; the leg's own patience stands while he is led, 700 tics at most; in MAP21 not for 70 tics
+after USE at a door). The two tables above are from before the join. One run of each since, to the end, 0 checks failed: MAP21 30,800 tics,
+49 fights, 2 deaths (the lobby THEN, both), dry in the corridor's middle and the gallery; MAP29 15,711 tics, 48 fights, 8 deaths (the market 2, the bank's
+lobby 2, its vault 1, the street before the gate 2, the square 1), dry in the vault and the street. So the lobby, the market and the street are lost
+in all seven runs; optics was won this once.
+What it did: in MAP29 it was never needed; in MAP21 once, on the way back to where a fight in the pocket had found him (3 points round a
+corner). No mend above does the same thing twice, all are kept: `DoorAgain` is for a shut door, which `Round` cannot open (it notes "no way round found": 16 times in that
+run, on the way back to a hold behind a steel door of the cellar's landing that had shut; after 250 tics the hold is given up and the
+walk's own leg goes on from there and passes); the slide through a door is a
+matter of `Through`, which does not ask `Round`; the hatch's x 1896 stays because it is proved, though `Round` might now find the way past the crate
+(not tried).
+
 **What they cannot tell**: what the two sections before say; and here: the market's company need not be met by walking into its gateway (a player can fight it
 from the street or from the gateway's edge, this hand walks in); VIOLET's company has a stair and a well to run to.
 Of MAP21's four secrets the walk counts two (the megasphere's is one), so what the others hold is not in these numbers.
