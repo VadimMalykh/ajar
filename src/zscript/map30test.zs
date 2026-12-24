@@ -82,6 +82,8 @@
 //    cell's frame on the building site (smoke_MAP30_46.cfg; for GLES: EXTRA="+vid_preferbackend 2").
 // 47 the fought walk (task fought-walk, 2026-12-24; foughtwalk.zs): the walk of mode 2 with every monster left in, no god
 //    mode, the hand fighting what it sees; the walk's own checks run with it (tools/fought.sh MAP30 47).
+// 48 the theatre's part of it alone (task fought-stalls-step, 2026-12-24): steps 22 to 25, from tunnel 1 to the
+//    foyer, with what the whole walk brings there (TheatreArms); two to three minutes (tools/fought.sh MAP30 48).
 
 class Map30Test : EventHandler
 {
@@ -226,11 +228,44 @@ class Map30Test : EventHandler
 			Vector2 d = walkGoal - mo.pos.xy;
 			if (d.Length() < 6) { walking = false; Keys(); }
 			else { mo.angle = VectorAngle(d.x, d.y); fwd = WALKKEY; }
+			if (fought) { Rest(mo); if (walking && AjarFoughtWalk.Get().Round(pp, walkGoal)) return; }
 		}
+		else if (fought && BackAt(pp)) return;
 		if (!(fwd || btn)) return;
 		pp.player.cmd.forwardmove = fwd;
 		pp.player.cmd.buttons = btn;
 		pp.HandleMovement();
+	}
+	// the fought walk: at rest off a step's last point, and the step not over: he came there at full pace and slid on, or a
+	// blow took him off it (the heap: in the air off its last tread as he passed x 904, then on by his pace onto the seats,
+	// 16 high, where the step asks for the floor): back to it, slowly, so that he stops there. True: he is on his way
+	int offTics;
+	bool backOn;
+	bool BackAt(PlayerPawn mo)
+	{
+		if (fwd || btn || !wx.Size() || wi < wx.Size()) { offTics = 0; backOn = false; return false; }
+		if (!backOn)
+		{
+			if (mo.vel.Length() > 0.1 || (walkGoal - mo.pos.xy).Length() < 12) { offTics = 0; return false; }
+			if (++offTics < 20) return false;
+			Info(String.Format("step %d: at rest at %s, off the step's last point by %.0f: back to it", step, WhereP(mo), (walkGoal - mo.pos.xy).Length()));
+			backOn = true;
+		}
+		if (AjarFoughtWalk.Get().Step(mo, walkGoal, 6)) { backOn = false; offTics = 0; return false; }
+		return true;
+	}
+	// the fought walk: where a leg of it gets nowhere, and against what, every 20 tics
+	Vector2 restAt;
+	int restTics;
+	void Rest(Actor mo)
+	{
+		if ((mo.pos.xy - restAt).Length() > 4) { restAt = mo.pos.xy; restTics = 0; return; }
+		if (++restTics % 20) return;
+		Line b = mo.BlockingLine;
+		Vector2 g = walkGoal - TPl(0, 0), v1, v2;
+		if (b) { v1 = b.v1.p - TPl(0, 0); v2 = b.v2.p - TPl(0, 0); }
+		Info(String.Format("step %d: at rest for %d tics at %s, to theatre (%.0f,%.0f); against %s, line %s", step, restTics, WhereP(mo), g.x, g.y,
+			mo.BlockingMobj ? String.Format("%s", mo.BlockingMobj.GetClassName()) : "nobody", b ? String.Format("(%.0f,%.0f)-(%.0f,%.0f)", v1.x, v1.y, v2.x, v2.y) : "none"));
 	}
 	void PressUse(Actor mo)
 	{
@@ -258,7 +293,7 @@ class Map30Test : EventHandler
 		{
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
 			mode = CVar.GetCVar("ajar_autotest").GetInt();
-			if (AjarFoughtWalk.On()) { fought = true; mode = 2; }
+			if (AjarFoughtWalk.On()) { fought = true; theatreOnly = mode == 48; mode = 2; }
 			// the town's three doors by the frames they hang in; MAP01's two by their colours, leaning
 			blue = F(105) ? F(105).door : null;
 			yellow = F(126) ? F(126).door : null;
@@ -276,6 +311,7 @@ class Map30Test : EventHandler
 			lt = LoopTest(EventHandler.Find("LoopTest"));
 			if (!fought) mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
 			stepTic = 1;
+			if (theatreOnly) { step = 22; PoseT(mo, 2200, 1472, 0); TheatreArms(PlayerPawn(mo)); }     // (not from the street's side: its monsters are all in still)
 			// the companies (task map30-company) out at once, but in modes 1 and 12..18, theirs
 			mc = Map30Company.Get();
 			if (mc && !fought && mode != 1 && mode != 45 && (mode < 12 || mode > 18)) mc.TakeOut();     // (45: the archway's, otherone.zs)
@@ -536,6 +572,11 @@ class Map30Test : EventHandler
 	}
 	void Walk(Actor mo)
 	{
+		if (theatreOnly && step == 26)
+		{
+			if (!finished) { Done(); AjarFoughtWalk.Get().Finish(PlayerPawn(mo), "the theatre walked"); }
+			return;
+		}
 		switch (step)
 		{
 		case 0: Bus(mo, 2112, AjarThen.T_AFTER, AjarThen.T_NOW, "busAfterToNow"); break;
@@ -713,6 +754,17 @@ class Map30Test : EventHandler
 	}
 	const WALK_END = 31;
 	bool fought;                    // mode 47: the walk fought
+	bool theatreOnly;               // mode 48: its steps 22 to 25
+	// what the whole walk brings to tunnel 1 (as a full run had it): every gun but the launcher, no shells,
+	// some bullets, no armour, health 43
+	void TheatreArms(PlayerPawn mo)
+	{
+		static const class<Inventory> ARMS[] = { "Shotgun", "SuperShotgun", "Chaingun" };
+		for (int i = 0; i < 3; i++) mo.GiveInventory(ARMS[i], 1);
+		mo.SetInventory("Shell", 0);
+		mo.SetInventory("Clip", 20);
+		mo.health = mo.player.health = 43;
+	}
 	string FoughtPlace(Actor mo)
 	{
 		static const string leg[] = { "the stop AFTER, to the bus", "the square NOW, to frame a", "the street NOW and the picture house, to b", "X2 NOW", "X1 NOW", "X1 NOW and the street back", "the square NOW, the bus",
