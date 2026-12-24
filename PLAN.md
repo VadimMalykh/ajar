@@ -560,9 +560,23 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
   same place forty years on", at the end. Not played by him. **Weak, his to judge**: the lamps' pools are faint on
   the asphalt; NOW's lane has two lamps more than MAP10 had.
 
-- **C: lodgers in the new bus after the turn; the hotel and the station NOW (doors 1 and 5 stay stone); PINK's
+- **C: ~~lodgers in the new bus after the turn~~; the hotel and the station NOW (doors 1 and 5 stay stone); PINK's
   room.** Was proposed to drop: kept, see "Decided" (the lodger's rule for forty years is written in "Seen early, explained later" and
   wants its own level).
+  **Planned 2026-12-24 and started on Vadim's "Start the plan"** (no answer to its two questions: Claude's picks stand).
+  What three readers found: MAP22's NOW is MAP10's night, and the two maps differed there in just these three things, so
+  the three are one job, MAP22's NOW brought to MAP10's plus what his day THEN changes in it; the proof takes no new frame
+  or door (one frame is about 3.3 times the states).
+  - ~~**The lodgers**~~ **built 2026-12-24** (task `map22-lodgers`; "MAP22's lodgers (built 2026-12-24)", at the end): not
+    "in the new bus" (THEN no lodger, ever, by the rule) but two NOW at the old bus, MAP10's two: door 2 (frame 101, every
+    skill) and door 7 (frame 102, skill 2 up), with the old door's law. Door 2 NOW holds old RED from the start, so its
+    lodger is there only once RED is taken down THEN. Not played by Vadim.
+  - **The hotel NOW behind door 1**, as MAP10's, the baron's bones by the level's law: in flight (task `map22-hotel-now`).
+  - **PINK's room over the depot**, MAP10's room at both times, entered NOW by an iron fire stair let down THEN (a sixth
+    long cause): a rough version for his play first, in flight (task `map22-pink-room`), not to be merged before he played.
+  - **The station NOW behind door 5**: owed, door 5 stays stone until its design is put to him, after the hotel is played.
+    Not settled: MAP10 fights 52 monsters there, too many for MAP22; YELLOW leans there NOW in MAP10 and THEN in MAP22,
+    so what stands on the platform NOW before he takes it THEN needs a rule the game does not have.
 - ~~**The town THEN round MAP22's square (Vadim, 2026-12-11, his fourth play's document): "Also as we have city
   THEN, logical to have it in map22, right? Just gate can be closed, so we won't make map22 essentially bigger."**~~
   **Built 2026-12-11/12** (task `map22-gate`), the way he chose of three ("For map22 - 1 is ok"): a shut iron gate
