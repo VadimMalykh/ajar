@@ -2,6 +2,7 @@
 // walk run on skill 3 with its monsters left in, no god mode, nothing given, and this hand to fight them. A test tool:
 // nothing here runs unless ajar_autotest is a fought mode (On(), below), so play never meets it.
 //   MAP30 MODE 47: its walk of mode 2, from the stop to THE END (map30test.zs, then looptest.zs)
+//   MAP30 MODE 48: a part of it, the theatre AFTER alone, from tunnel 1 to the foyer (task fought-stalls-step)
 //   MAP17 MODE 20: its walk of mode 1, from the hall to the way out (map17.zs)
 //   tools/fought.sh MAP30 47 <out> runs one three times and writes the tables.
 //
@@ -53,7 +54,7 @@ class AjarFoughtWalk : EventHandler
 	static bool On()
 	{
 		int m = CVar.GetCVar("ajar_autotest").GetInt();
-		return (m == 47 && level.mapname ~== "MAP30") || (m == 20 && level.mapname ~== "MAP17");
+		return ((m == 47 || m == 48) && level.mapname ~== "MAP30") || (m == 20 && level.mapname ~== "MAP17");
 	}
 	static AjarFoughtWalk Get() { return AjarFoughtWalk(EventHandler.Find("AjarFoughtWalk")); }
 
@@ -455,7 +456,7 @@ class AjarFoughtWalk : EventHandler
 		if (!offStand) return true;
 		if (!backAt) backAt = tic;
 		if (Coming(mo)) { Move(mo, false); return false; }
-		if (tic - backAt > 200) Note(String.Format("not back at where the fight found him (%.0f,%.0f), at (%.0f,%.0f,%.0f)", stand.x, stand.y, mo.pos.x, mo.pos.y, mo.pos.z));
+		if (tic - backAt > 200 && !roundX.Size()) Note(String.Format("not back at where the fight found him (%.0f,%.0f), at (%.0f,%.0f,%.0f)", stand.x, stand.y, mo.pos.x, mo.pos.y, mo.pos.z));
 		else if (!Step(mo, stand, 8)) return false;
 		offStand = false;
 		backAt = 0;
@@ -549,6 +550,7 @@ class AjarFoughtWalk : EventHandler
 		Vector2 d = p - mo.pos.xy;
 		double len = d.Length();
 		if (len <= tol) { slow = 0; return true; }
+		if (Round(mo, p)) return false;
 		if (len < 48) slow++; else slow = 0;
 		mo.angle = VectorAngle(d.x, d.y);
 		mo.player.cmd.forwardmove = int(clamp(len * WALKKEY / 48, min(WALKKEY, WALKKEY / 6 * (1 + slow / 10.)), WALKKEY));     // (slower as he comes near; harder if that does not bring him there, against a belt)
@@ -557,6 +559,110 @@ class AjarFoughtWalk : EventHandler
 		mo.HandleMovement();
 		mo.player.cmd.forwardmove = 0;
 		return false;
+	}
+
+	// --- the way round (task fought-stalls-step) ----------------------------------------------------------------------------
+	// A leg that gets nowhere: a blow has thrown him down where no straight way leads on (MAP30: off the stage or the heap
+	// into the pit, whose floor lies 32 under the heap's spill), and a walk's leg, or his way back to it, runs against a wall for good. Then as a player:
+	// on foot round it, on a grid of GRID units over GRID * SPAN each way, no step or drop over 24, no door, none of the bars.
+	// Called each tic of a leg toward p: true, he is led round and the leg waits.
+	const GRID = 16;
+	const SPAN = 64;
+	const STUCK = 35;
+	const MOST_ROUNDS = 6;          // ... so often for one goal
+	Array<double> roundX, roundY;   // the points of the way round, the next one last
+	Vector2 roundTo, stuckAt;
+	int stuckFor, roundTries, rounds;
+	bool onRound;
+	bool Round(PlayerPawn mo, Vector2 p)
+	{
+		if (onRound) return false;
+		if ((p - roundTo).Length() > 1) { roundTo = p; roundX.Clear(); roundY.Clear(); stuckFor = roundTries = 0; }
+		if ((mo.pos.xy - stuckAt).Length() > 8) { stuckAt = mo.pos.xy; stuckFor = 0; }
+		else if (++stuckFor >= STUCK && roundTries < MOST_ROUNDS) { stuckFor = 0; FindRound(mo, p); }
+		int n = roundX.Size() - 1;
+		if (n < 0) return false;
+		onRound = true;
+		if (Step(mo, (roundX[n], roundY[n]), 8)) { roundX.Pop(); roundY.Pop(); }
+		onRound = false;
+		return true;
+	}
+	void FindRound(PlayerPawn mo, Vector2 p)
+	{
+		roundX.Clear(); roundY.Clear();
+		FindBars();
+		if (Way(mo, mo.pos.xy, p, true) == 0) return;       // (only slow)
+		roundTries++;
+		string by = mo.BlockingMobj ? String.Format("%s", mo.BlockingMobj.GetClassName()) : mo.BlockingLine ? "a wall" : "nothing";
+		int cells = Search(mo, p, true);
+		if (!roundX.Size()) cells = Search(mo, p, false);   // (past what stands in the only way: it may go)
+		if (roundX.Size()) rounds++;
+		Note(String.Format("got nowhere at (%.0f,%.0f,%.0f) toward (%.0f,%.0f), against %s: %s (%d cells)", mo.pos.x, mo.pos.y, mo.pos.z, p.x, p.y, by,
+			roundX.Size() ? String.Format("round it on foot, %d points", roundX.Size()) : "no way round found", cells));
+	}
+	int Search(PlayerPawn mo, Vector2 p, bool things)
+	{
+		int w = 2 * SPAN + 1, last = -1;
+		Vector2 o = mo.pos.xy - (SPAN, SPAN) * GRID;
+		Array<int> from, queue;     // from: the cell he came from, one up; 0 not seen
+		Array<double> z;
+		from.Resize(w * w); z.Resize(w * w);
+		for (int i = 0; i < w * w; i++) from[i] = 0;
+		Array<Line> near;
+		for (int i = 0; i < bars.Size(); i++)
+		{
+			Vector2 a = bars[i].v1.p - mo.pos.xy, b = bars[i].v2.p - mo.pos.xy;
+			double r = GRID * (SPAN + 2);
+			if (min(a.x, b.x) < r && max(a.x, b.x) > -r && min(a.y, b.y) < r && max(a.y, b.y) > -r) near.Push(bars[i]);
+		}
+		bool pick = mo.bPickup, thru = mo.bThruActors;
+		mo.bPickup = false;
+		mo.bThruActors = !things;
+		int first = SPAN * w + SPAN;
+		from[first] = first + 1; z[first] = mo.floorz;
+		queue.Push(first);
+		static const int DX[] = { 1, -1, 0, 0 };
+		static const int DY[] = { 0, 0, 1, -1 };
+		for (int q = 0; q < queue.Size() && last < 0; q++)
+		{
+			int c = queue[q], cx = c % w, cy = c / w;
+			Vector2 a = o + (cx, cy) * GRID;
+			if ((a - p).Length() <= 48 && Way(mo, a, p, things) == 0) { last = c; break; }
+			for (int k = 0; k < 4; k++)
+			{
+				int nx = cx + DX[k], ny = cy + DY[k], n = ny * w + nx;
+				if (nx < 0 || ny < 0 || nx >= w || ny >= w || from[n]) continue;
+				Vector2 b = o + (nx, ny) * GRID;
+				bool shut = false;
+				for (int i = 0; i < near.Size() && !shut; i++) shut = Meets(near[i], a, b) < 1e6;
+				if (shut) continue;
+				FCheckPosition tm;
+				if (!mo.CheckPosition(b, false, tm) || abs(tm.floorz - z[c]) > 24 || tm.ceilingz - tm.floorz < mo.height || level.PointInSector(b).damageamount > 0) continue;
+				from[n] = c + 1; z[n] = tm.floorz;
+				queue.Push(n);
+			}
+		}
+		mo.bPickup = pick;
+		mo.bThruActors = thru;
+		if (last < 0) return queue.Size();
+		// from him to p, cell by cell; then only the corners of it
+		Array<double> px, py;
+		px.Push(p.x); py.Push(p.y);
+		for (int c = last; ; c = from[c] - 1)
+		{
+			px.Push(o.x + (c % w) * GRID); py.Push(o.y + (c / w) * GRID);
+			if (c == first) break;
+		}
+		Array<double> cx, cy;
+		for (int i = px.Size() - 1; i > 0; )
+		{
+			int j = max(0, i - 40);
+			while (j < i - 1 && Way(mo, (px[i], py[i]), (px[j], py[j]), things)) j++;
+			cx.Push(px[j]); cy.Push(py[j]);
+			i = j;
+		}
+		for (int i = cx.Size() - 1; i >= 0; i--) { roundX.Push(cx[i]); roundY.Push(cy[i]); }
+		return queue.Size();
 	}
 
 	// --- the walk's hold: where he left it --------------------------------------------------------------------------------
@@ -682,7 +788,7 @@ class AjarFoughtWalk : EventHandler
 		if (goal) { Hold(mo); detours++; return true; }
 		if (held)
 		{
-			if (tic - homeAt > 250) { notHome++; Note(String.Format("not back at (%.0f,%.0f), at (%.0f,%.0f,%.0f)", home.x, home.y, mo.pos.x, mo.pos.y, mo.pos.z)); }
+			if (tic - homeAt > 250 && !roundX.Size()) { notHome++; Note(String.Format("not back at (%.0f,%.0f), at (%.0f,%.0f,%.0f)", home.x, home.y, mo.pos.x, mo.pos.y, mo.pos.z)); }
 			else if (!Back(mo)) return true;
 			held = false;
 			mo.angle = homeAng; mo.pitch = homePitch;
