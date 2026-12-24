@@ -73813,3 +73813,195 @@ The lodger is in no model and needs none (it moves no door and fills no frame, a
 - Owed's MAP21 line struck, and this section brought up to what was built.
 
 **His to say**: the lift as it plays; the sill's reward (the sphere, or a BFG); the lodgers' frames (105 and 108).
+
+## The fought walk: the hand sidesteps; MAP30 and MAP17 walked again (2026-12-24, task fought-walk-sidestep; a worker on Opus for Claude on Fable)
+
+The second step of the tool of the section before this one, whose hand stood still while it shot. Test code only: no map and
+nothing a player meets changed. How to run it is as there (`tools/fought.sh MAP30 47 <out>`, `tools/fought.sh MAP17 20 <out>`).
+
+**How the hand moves in a fight** (`src/zscript/foughtwalk.zs`, `Move`). By the player's own controls at his running speed
+(forward and side keys, the engine's movement and collisions), facing what he shoots at. The first of these that applies:
+
+1. *He checks himself* when his own speed would take him off the leash, over an edge or through a door.
+2. *A missile* that would pass within 12 of his body in the next 45 tics: away from its line, or on a slant away from it; across
+   it only if it is 12 tics off or more.
+3. *Back* from what fights hand to hand: what only bites, and a lost soul, within 320; what has a claw and a missile (imp,
+   knight, baron, revenant) within 112 (not the cacodemon, whose bite the engine keeps in its missile state). Straight back, on a slant, or to the side, whichever is free. Not with the fist in hand.
+4. *The sidestep*, while something in sight can shoot, throw or fly at him: the side changes every 35 tics, and at once when
+   the way is shut; not into the line of a missile going past.
+
+*The leash*: within 192 of where the fight found him (the sidestep alone within 128, so that room is left to run from a
+missile), only where a straight free way leads back there; never by his own steps over a drop of more than 24, onto a hurting
+floor, over a line that does something, through a door (any portal), or past MAP30's breach (no line special: past it the end begins).
+The fight over, he runs back to where it found him, then to where he left the walk, and the walk goes on. Blows still throw him.
+Between fights the hand is as it was; the supplies he steps aside for may not lie past the breach either (in one trial run
+he fetched a clip there, the end began behind him and the walk's end failed).
+
+**Still a floor**, now a fairer one: no cover sought, no leaving the room, no waiting behind a door, nothing done against bullets
+but the sidestep, no picking of fights, no saving of ammunition. A fight he wins can be won; a fight he loses is to be looked at.
+
+**What the table says more.** Each DIED: what killed him, how many monsters were in sight and of what kind. DRY(which weapons ran
+dry in the row), NOTHING (he saw something and had nothing to fire), and a last column with the ammunition as the row closed and
+the weapons it would fire. An *area* (a part of the map, `FoughtArea`, `MtoArea`) beside the place (a step of the walk). `fights.txt`
+opens with the runs together: the areas lost in every run with each death, then the areas where a weapon ran dry in
+every run with what he had left, then those of some runs, then area by area; the rows of each run come after. The end's lines say how far
+from where a fight found him he ever was, the greatest drop, and what hurt him: thrown, at arm's length, shots.
+
+**MAP30, three runs, beside the pilot's.** f fights, d deaths, least health, shells/bullets spent; the last two columns deaths a run:
+
+| Area | run 1 | run 2 | run 3 | killed by | now | pilot |
+|---|---|---|---|---|---|---|
+| AFTER, the square (the stop) | 2f, 100, 3/0 | 3f, 100, 5/0 | 2f, 100, 5/0 | | 0 0 0 | 0 0 0 |
+| NOW, the square and its gateway | 7f, 30, 65/1 | 13f, 60, 54/14 | 14f d1, 56/9 | chaingunner | 0 0 1 | 3 2 2 |
+| NOW, the High Street north of y -2000 | 12f, 23, 13/26 | 20f, 36, 21/50 | 12f, 73, 15/32 | | 0 0 0 | 1 0 1 |
+| NOW, the street before the picture house, the market's mouth | 8f d2, 35/40 | 10f d2, 25/126 | 11f, 98, 37/128 | the baron 2, chaingunner, hell knight | 2 2 0 | 3 2 2 |
+| NOW, its front and foyer | 5f, 100, 16/2 | 4f, 60, 15/6 | 5f, 100, 12/26 | | 0 0 0 | 0 1 0 |
+| NOW, the auditorium | 7f d1, 8/131 | 4f d2, 4/14 | 5f d1, 4/15 | hell knights 3, revenant | 1 2 1 | 1 1 2 |
+| NOW, X2 and X1 | 2f d1, 0/0 | 1f, 100, 0/0 | 1f, 81, 0/0 | sergeant; with the fist | 1 0 0 | 0 1 1 |
+| THEN, the street | 6f, 85, 8/0 | 4f, 100, 10/0 | 4f, 81, 8/0 | | 0 0 0 | 0 0 0 |
+| THEN, the picture house | 4f, 59, 19/0 | 3f, 94, 19/0 | 4f, 51, 20/0 | | 0 0 0 | 1 1 0 |
+| THEN, the market and X3 | 3f, 59, 8/6 | 4f, 94, 7/10 | 4f, 51, 8/0 | | 0 0 0 | 1 0 1 |
+| AFTER, the theatre's corridor and wings | 1f d1, 24/29 | 2f d1, 20/0 | 2f d2, 40/25 | revenants 3, cacodemon | 1 1 2 | 4 5 3 |
+| AFTER, its stage and stalls | 11f d3, 44/0 | 10f d3, 48/0 | 4f d2, 25/0 | revenants 3, hell knights 3, mancubus, imp | 3 3 2 | 4 3 2 |
+| AFTER, the foyer, tunnel 2 and the lobby | 7f, 30, 8/0 | 9f d2, 12/0 | 7f, 79, 14/0 | chaingunner, mancubus | 0 2 0 | 0 0 0 |
+| AFTER, the hotel's hall | 7f d2, 21/10 | 5f d2, 0/0 | 8f d4, 5/0 | mancubus 3, imps 3, chaingunner, revenant | 2 2 4 | 2 2 3 |
+| AFTER, the dining room and the kitchen | 3f, 84, 3/2 | 2f, 91, 2/2 | none | | 0 0 0 | 0 0 0 |
+| In all: deaths | | | | | **10 12 10** | 20 18 17 |
+
+(The flood, run through: 84, 91 and 100 health.) Killed 130, 122, 124,
+taken out 11, 24, 23 (the pilot's 33, 38, 25). *Deaths with one monster in sight*: 4, 3, 1, so 8 of 32 (the pilot's 22 of 55);
+with two or three 16, with more 7, nobody 1 (a missile still in the air). What hurt him: 809 to 997 health a run by what was
+thrown, 223 to 435 at arm's length, 117 to 160 by bullets.
+
+*Lost in all three runs*, four areas (the pilot's six): **the stage and stalls AFTER, the hotel's hall, the auditorium NOW, the
+corridor and wings AFTER**. The square and its gateway and the street before the picture house, both on the pilot's list of the lost, are not:
+the first is won twice of three times, the second once.
+*A weapon ran dry in every run*: the auditorium and X2 NOW (nothing at all left by X2, each run), the street and the picture house's
+front THEN, the market THEN, and AFTER the corridor and wings, the stage and stalls and the hotel's hall (10 to 15 rockets, no launcher). Shells spent 275, 242,
+249 of 296, 264, 281 got; bullets 247, 222, 235. So a hand that fights better meets the same shortage: all four lost areas are places
+where he had nothing left to fire in every run. *That is the thing to look at first*, before any one fight: what lies in sight of the necessary
+way does not carry him from the picture house NOW on. (The market NOW, with the launcher, and the lane are off this walk still.)
+
+**The heap's step, `downTheHeapIntoTheStalls`: the walk, not the map.** Nothing blocked him. The walk's last point
+is at x 940 (the theatre's numbers), 12 short of the heap's last tread, 16 high, and it counted on him sliding on over the edge at x
+928, as he does at full pace. Stopped on the heap by a fight he starts again from standing, comes slowly, arrives, and stands with his
+body's edge on that tread, floor 16, where the step asks for floor 0: 900 tics at rest at (941, 187), nothing against him (logged every
+20 tics with the engine's blocking thing and line). In the fought mode the walk now has one point more, x 904. The step passes in all three runs, and every other check of the walk with it.
+
+**MAP17, three runs, beside the pilot's:**
+
+| Area | run 1 | run 2 | run 3 | killed by | now | pilot |
+|---|---|---|---|---|---|---|
+| the hall | 5f d1, 21/30 | 2f, 55, 18/2 | 3f, 4, 9/12 | zombie | 1 0 0 | 0 1 1 |
+| steel door A | 1f, 63, 3/0 | 7f d1, 6/98 | 1f, 24, 0/2 | hell knight | 0 1 0 | 1 0 0 |
+| the press hall | 16f, 53, 51/132 | 14f d1, 41/44 | 15f d1, 51/74 | revenant, imp | 0 1 1 | 1 4 0 |
+| steel door B | 5f, 73, 29/0 | 4f, 20, 18/0 | 7f d1, 28/2 | hell knight | 0 0 1 | 3 1 1 |
+| the dispatch wing | 2f, 31, 6/0 | 6f, 5, 21/45 | 3f, 20, 13/26 | | 0 0 0 | 0 3 4 |
+| the returns room | 1f, 87, 6/0 | 1f, 100, 6/0 | 1f, 46, 8/0 | | 0 0 0 | 1 0 0 |
+| the canteen and gallery (classic package) | 3f d1, 24/36 | 3f d2, 21/0 | 3f d2, 12/4 | hell knights 3, imp, spectre | 1 2 2 | 2 3 2 |
+| the kiln | 2f d1, 6/0 | 5f, 94, 16/0 | 1f, 56, 1/12 | his own rocket | 1 0 0 | 0 0 0 |
+| the corridor and the night room | 3f, 30, 11/0 | 6f, 54, 21/0 | 3f, 84, 10/0 | | 0 0 0 | 0 1 0 |
+| In all: deaths | | | | | **3 4 4** | 8 13 8 |
+
+Killed 101, 96, 92, taken out 0, 6, 7 (the pilot's 5, 10, 6). Deaths with one monster in sight: 1, 2, 0 (the pilot's hand, run three times more for this number: 5, 4, 3 of 10, 11, 11 deaths).
+*Lost in all three*: **the canteen where BLUE leans**, as in the pilot, with 2 to 7 monsters in sight, hell knights the
+killers. *A weapon ran dry in every run*: nowhere; rockets and launcher are found on the walk, 9 to 16 fired.
+
+**These three runs flatter him.** The same hand walked MAP17 to the end nine times more, eight while the walk round it was being mended
+(the doorways, below) and once with everything as committed: 4, 8, 6, 9, 5, 6, 8, 4, then 10 deaths. Over all twelve: 3 to 10, 5.9 a run, against the pilot's 8 to 13, 10.2 a run over its six; one
+monster in sight at 15 of the 71. Lost in how many of the twelve: the canteen and gallery 11, the hall 7, the press hall 7, steel door B 7,
+the dispatch wing 5 (dry there in 8), the kiln 5, the night room 4, steel door A 1. So steel door B and the dispatch wing are not cleared by the table above. In
+MAP30 the three runs agree much better. *For a map like MAP17 three runs name the worst place; they do not give the number.*
+
+**Stopped in a doorway.** The belts run on while he fights, so the crates come at other times than in the cleared walk. In three of the
+twelve runs something stood in the doorway or came through it at him, and a walk through GREEN, BLUE or VIOLET got nowhere (the pilot saw it once,
+`throughGreenToTheKiln`): most likely a crate, not proved, since it did not come again once the log named what stopped him. In the
+fought mode a walk that did not get half its way is now walked again, up to six times, he standing off the belt for two seconds first (`MtoWalk`).
+A check of the bay's crate (`thePairCarriedAReturnedCrateIntoTheBay`) failed in run 3 above because its watch stood still with the walk: it now runs on
+(all the checks passed in the last run).
+
+**A fault of the pilot's, mended.** A monster not yet listed that hurt him lengthened the list while its element was being set; the VM then stopped the
+level, the engine sat in its console until the TIMEOUT, and the reason stayed in the log's unwritten buffer. Seen once in some twenty runs. A
+fought run whose log stops growing for minutes is that kind of thing: a fault of the script, not a slow machine.
+
+**What the other maps would take.** Read from the tests' code, nothing wired, nothing run. Each needs its line in `AjarFoughtWalk.On()`
+(which also keeps `ajar.zs` from emptying the map at the load) and `Holds()` before its walk's clock; what is said here is what comes on top.
+
+| Map | its solution walk | the monsters in it now | can it carry the hand? |
+|---|---|---|---|
+| 18 | MODE 1 `TamWinningRun` (map18.zs), MODE 2 the other solution | taken out | no: starts posed at the lever with the doors hung by script, most of the level is not walked, and it races a pulse a hold would lose |
+| 19 | MODE 1 `Whole` (map19.zs) | taken out | not as it is: some 20 poses all over the map; the legs between must be walked first |
+| 20 | MODE 1 `Whole` (map20.zs), run with -nomonsters | taken out | not as it is: some 30 poses from pool to pool, 17 legs walked |
+| 21 | MODE 1 `Walk` (map21.zs) | taken out | **yes**, a small change: no poses, some 185 legs on foot, real USE |
+| 22 | MODE 1 `Walk` (map22.zs) | taken out, two key bearers killed by script | yes with changes: the check poses at the gate, the museum and the dome left out, the bearers left to the hand |
+| 23 | MODE 1 `Walk` (map23.zs) | taken out but the specimens and the guards, which are led | only if the hand spares those and does not hold while he lures them; else the walk is good (no poses, 116 legs) |
+| 24 | MODE 1 `Way` (map24.zs) | taken out as it goes | not as it is: its USE and its doors both pose him, some 50 times |
+| 25 | MODE 1 `WayThrough` (map25.zs, on in theatre25, ledger25, half25) | stilled, not solid | not as it is: poses across the map and between times, in four files |
+| 26 | MODE 1 `Through` (map26.zs) | taken out but the scripted fights' | no: some 56 poses, and its fights are scenes over lists of monsters |
+| 27 | MODE 1 `TheWay` (map27test.zs) | held still | yes with the most change: the holds taken off, legs of a fixed length of time made to arrive, the wall's break watched (it runs on the level's time) |
+| 28 | MODE 3 `Whole` (map28test.zs), handed on to `Walk` (map28depottest.zs) | in, killed by script as he comes; 1000 health | yes with changes: `Holds` in both handlers, the script's kills and the health left out; whether the 15th's stilled cast would be shot is not known |
+| 29 | MODE 6 `Play6` (map29test.zs) | none at night, the day's ambushers taken out as they come | **yes**, a small change: no poses; the morning's scene runs on its own clock with him frozen |
+| 31 | MODE 3 `SecretScript` (time.zs) | killed by script | no: posed throughout, earlier selves recorded on the fight's time |
+| 32 | MODE 3 `DoubleShiftScript` (map32.zs) | killed by script | no: as 31; its MODE 20 fights room 3 honestly already |
+| 33 | MODE 1 `Map33Tests` (map33.zs) | six tics of shots, then killed by script | no: three goes with recorded selves and an alarm on the go's time, which a hold does not stop |
+| 34 | MODE 3 `Walkthrough`, then MODE 4 `TheEnd` (map34.zs; MODE 10 joins them by a load) | in, he in god mode | no: recorded selves, his arms taken; MODE 4 is a mortal run already |
+
+The order I would take: 21 and 29; then 28, 22, 27; 23 with the exception for the specimens; then 20, 19, 24, 25 once their legs are walked. 18, 26, 31 to 34 not this way.
+
+**What a run takes.** The engine plays the walk at its own pace (35 tics a second at best; about 32 for MAP30, 28 to 30 for MAP17 on this machine,
+with other work on it): MAP30's 28,000 to 29,000 tics took 14 to 15 minutes, MAP17's 12,700 to 14,600 seven to eight. A fought run is some three times its cleared walk (9,600 tics in MAP30, some 4,000 in MAP17).
+So three runs of a map are 20 to 45 minutes of one container that takes half a gigabyte, and the five maps that can carry the hand
+some three to four hours, unattended. The wiring costs more than the running: each map's walk needs two or three runs before it goes on after its fights (MAP30's heap, MAP17's doorways).
+
+**What it cannot tell**, beside what the section before says: the hand's own movement loses sight of what it shoots at, so fights last longer (12,500 to 14,000
+tics of MAP30's walk against 10,800); a sidestep round a corner is cover he did not seek. In the square NOW he came three times off the back of a bench, 32
+high, which the way back let him do; no other edge in any run. Blows took him to 239 from where a fight found him at most. NOTHING also means
+nothing for that distance: rockets are not fired nearer than 256. The numbers of the three runs of a table are from the hand as committed but for the fault mended
+above, which cannot have changed them (it stops the level when it comes).
+
+**Checks.** A full build in the worktree, clean. `tools/pkgdiff.py` against main's package: of 8,458 entries only `foughtwalk.zs`,
+`map17.zs`, `map30test.zs` differ, and `map27test.zs` and `thirdtest.zs`, which main had moved meanwhile; every map and the classic
+package identical. The modes with checks on that package, 0 failed each: MAP30 1, 2, 3, 5, 10, 12 to 17, 19, 21, 23, 26, 27, 28, 30, 31, 32, 34,
+36, 37, 39, 44, 45, 46; MAP17 1 to 4, 7 to 10, 12 to 18; LOOP 1 and 2; MAP21 1. The fought modes three times each to their tables:
+MAP30's walk checks 0 failed in each; MAP17's 0, 0 and 1 (above), and 0 in the run of the package as committed.
+
+## Where the session of 2026-12-24 left off ("Next steps from project plans"; Claude on Fable)
+
+Vadim, 2026-12-24: "Let's go by our plans (in parallel). What's next?" A reader sorted all of Owed into ready, a design
+first, and his word; the ready items that no other session held were built by workers on Opus.
+
+**Merged this day by this session:** the excerpt's `back=` with its build check (`entryway-hall-excerpt-back`; MAP25's
+hall was NOT built, below); the tests made steady and MAP27 on Night shift (`tests-steady-map27-skills`); the fought
+walk, its pilot (`fought-walk`) and the hand that sidesteps (`fought-walk-sidestep`): the sections above.
+
+**The last round of `fought-walk-sidestep`** (on its packed package, main's maps of the day in it: the GLES mends of
+MAP17, 20, 08 and 27): MAP17's modes 1 and 2 and MAP30's mode 2 with no failed check; one fought run each, both to
+the level's end (MAP17: 32 fights, died 10 times; MAP30: 94 fights, died 13 times). **Not mended for sure: MAP30's
+step `downTheHeapIntoTheStalls` failed again in that one fought run** (he stood 900 tics at (1079,384,-48), then the
+walk went on), though the worker's mend had passed 3 of 3: the first thing for the next task on the tool.
+
+**The next step, the fought walk** (Owed, "All maps from 17 on", and MAP30's "A fought walk by script": both still
+owed). Claude's order, not Vadim's word: first the stalls step (above), then MAP30's ammunition on the necessary way (in every run of both hands he
+had nothing left to fire at the stage and stalls AFTER, the hotel's hall, the auditorium NOW and the theatre's corridor
+and wings; X2 NOW, the THEN street, the picture house front and the market ran dry each run too): `budget.py`'s count
+set against the table place by place, and a proposal to him before any map changes. Then MAP21 and MAP29 wired (a
+small change each), then 28, 22, 27; 23 if the hand spares the specimens; 20, 19, 24, 25 need their legs walked first;
+18, 26, 31 to 34 have no walk to carry the hand. MAP17: the canteen at BLUE is lost in every run; steel door B in 7
+of 12 and the dispatch wing in 5 of 12. A run takes about 15 minutes (MAP30) or 8 (MAP17).
+
+**Waits for Vadim's word** (put to him on 2026-12-24, not answered when this was written):
+- MAP25's Entryway hall (Owed, "Surprises": the hall NOW and AFTER without MAP26's hole and niche). AFTER is MAP26's
+  time, so the shut hatch and the niche with the megasphere belong there. His to say: NOW, forty years earlier, bare
+  (Claude's pick) or the hatch and niche there already; AFTER, the hatch only seen shut (Claude's pick) or opened in
+  MAP25 too; AFTER, id's clip, armour bonus and stimpack kept (Claude's pick) or gone as in MAP26's hall.
+- MAP27's MODE 18 brought up to date (10 of 60 checks fail on main; a test's mend that the notes hold for his word).
+- MAP25's pocket before the machine (monsters follow him THEN): on 2026-12-22 "just add to plan, no builds here".
+- Which design comes first of those that need one (MAP21's three, MAP22's three, MAP28's "why monsters on the 13th",
+  MAP33's Pair, MAP34's look and secrets, PINK's store, the four carried over): Claude's pick is MAP28's.
+- Does he play with autoaim on? With it on, the pilot's shots through BLUE from the square up into X1 (48 higher)
+  missed for ten seconds; the fought runs have it off.
+- MAP30's arcade gate and THE ARCADE overlap by 48 (Owed, MAP30): not started; the notes disagree on whether the
+  proposal of "Vadim's notes of 2026-12-22" may be built without his word.
+
+**Found and written into Owed, not mended:** MAP27's MODE 25 (six `night...SlaveDoor` checks; the test expects the top
+texture `AJHB5`, the level has `AJHIB5`: the test is likely out of date).
