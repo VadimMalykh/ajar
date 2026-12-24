@@ -36,11 +36,17 @@ design in this file against its generator, scripts and tests: about 1245 things 
 outline check", and in "The order", 8; what it dropped, and why, is in "The outline check (2026-12-04)", at the
 end, with how the check was made and what it cannot see.
 
-***Owed: doors through which Vadim's renderer may draw a foreign room*** (2026-12-16, found with MAP26's ceiling behind
-GREEN, which is mended). His GLES renderer does not clip what lies behind an open door's far side. `tools/portalcheck.py`
-names 135 more doors, in 33 maps (the labs among them), where a foreign floor or ceiling COULD show; most will not. One job of its own: a view
-through each under `+vid_preferbackend 2`, then mend only what is seen (as MAP26's: the far side moved to a wall with
-nothing behind it). The list: "Portals GLES can draw a foreign sector through", near the end of this file.
+***Owed: the doors through which Vadim's renderer draws a foreign room*** (2026-12-16; viewed 2026-12-24, nothing mended
+yet). His GLES renderer does not clip what lies behind an open door's far side. Every door `tools/portalcheck.py` names
+(130 places) was looked through under it: "The GLES doors viewed (2026-12-24)", at the end of this file, with the mends
+proposed, none of which moves a door or touches a puzzle. Seen, and left to mend: MAP27 321, 322, 323 and on the eve 341,
+342, 343, 151, 153 (the door's own recess; its mend is tried and does) | MAP17 101, 103, 104, 201 | MAP20 151 | MAP08 106,
+204 | MAP34 201 | MAP07 101 (a window or a yard beside the door; the mend is not tried). In the others nothing shows.
+**To build (Claude on Fable, 2026-12-24, after the sheets): all 17, the small ones too**, since they are two mends: A (the
+window's or yard's sector cut along the door's line) tried first on one window, MAP17's 104, viewed again with
+`tools/glesview.sh`, then the other eight; B (the recess's ceiling raised) in MAP27 once the recess is looked at with no
+door hung. The lab PASS is not mended. Not viewed and still open: MAP26 105, 106 and 253, END 102 and 201, the labs EIGHT,
+LEFT and most of HINGE, the names `portalcheck.py --tall` adds in MAP20, 26, 29, 30, and floors that move later in play.
 
 MAP01 to MAP16: nothing owed but what "New doors in maps 8 to 13", below, holds (the new doors, and the blank
 door's later uses if they fall in these maps) (01 to 10 were
@@ -73588,3 +73594,96 @@ times are skill 3's (MODE 19: its first shot 238 tics after the gate is whole, h
 - MODE 18 not run and not counted: its known failures wait for Vadim's word ("Owed", MAP27).
 - The views (9, 12, 13, 16, 17, 23, 24, 26, 28, 32 to 34, 36, 37, 40, 42) count nothing and were not run. No test fights: how
   hard the fights are on Night shift is still for play to say.
+### The GLES doors viewed (2026-12-24)
+
+Every door of "Portals GLES can draw a foreign sector through" looked through under Vadim's renderer (GLES,
+vid_preferbackend 2) and under one that clips, and the two pictures compared. Nothing is mended; main 02f42d2d.
+
+**How.** `tools/glesview.sh` (new) runs one engine per map (up to 8 portals a run) and backend, and compares:
+
+    PK=<folder with ajar.pk3 and ajar-classic.pk3> OUT=<scratch> tools/glesview.sh            # the list's every portal
+    ENTRIES="101@202*/103@205*L" PK=... OUT=... tools/glesview.sh MAP17                       # these, a real door hung
+    NATURAL=1 ENTRIES=... ...                                                                 # in the level's own light
+
+- The views: `src/zscript/glesview.zs` (new; does nothing unless the test cvar `ajar_glesview` is set). For a portal line
+  P it links P to some other portal line of the map, both ways, as a hung door does, and stands the player before that
+  opening at nine stands: 166 out straight; 116 out and 100 aside; 76 out and 120 aside; 80 out looking up 22 and down
+  22; 60 out and 40 aside. Out is from the portal line, 16 behind the mouth. What GLES draws in front of P's room depends
+  on P and on where the eye is, not on the opening's own room (but for its height: MAP27, below), so one opening per
+  stand was taken. `P@Q*` hangs the door that joins P and Q instead, its leaf open as in play; `L`, `R` take nine other
+  stands, all to one side.
+- The compare: `tools/glesview.py`. At full light (the light amplifier) the two backends draw the same to the pixel, but
+  for what moves by itself; each stand is taken twice, 9 tics apart, and the least difference counts. In the level's own
+  light they differ everywhere (GLES lights a room darker with distance), so the filter works only at full light.
+- **The clipping backend is 0 (desktop OpenGL), not 1.** 1 is Vulkan: the container has none and GZDoom falls back to GLES
+  without a word (its log: "GLES choosing mode"). So every smoke picture of tools/smoke.sh so far was GLES's. (The text of
+  "MAP26: the ceiling behind GREEN" has it that the smoke shots were OpenGL's: they were not; they did not stand where
+  it showed.)
+
+**The counts.** portalcheck.py --shown names 144 portals now (87 in ajar.pk3, 57 in ajar-classic.pk3), 14 of them in both
+packages (MAP13, MAP17, MAP20, MAP23: the same places): 130 places. Since 2026-12-16 new: MAP14 102, 204; MAP23's four in
+the classic package too; MAP26 110, 111, 113; MAP29 205; MAP30 261. Gone: MAP08 109, 206; MAP26 203 (mended). All 130 were
+viewed, 1161 stands of 1170 (the nine others: no opening of the map leaves the player room there: END 102 and 201, MAP26
+253). 33 places had a stand where the pictures differ (over 12 on average in a block of 16 by 16), and every one was looked
+at. In 14 it is water, a torch, a belt, a sky or a monster; in MAP26 104 and 252 a strip over the lintel that
+OpenGL leaves black and GLES fills with the trim (GLES is the better one there). In 17 a foreign thing shows: 14 in the
+game's maps and 3 in the lab PASS (101, 106, 107: a window's sill, small, linked by the helper only). Beyond the list
+("What the list does not name", below) MAP27's 151, 321 and 341 show it too: 17 in the game's maps.
+Sixteen views without a difference, one a map, were looked at as well: the door open, the room behind it right in each.
+
+**Seen, each with the real door hung.** "Aside" is the angle from straight before the door.
+
+| map | portal | from where | what shows | how plain |
+|---|---|---|---|---|
+| MAP17 | 103 | a frame, seen back from BLUE's, GREEN's or VIOLET's far side (VIOLET's: the night room), 40 to 58 aside, left | the sill of the window beside the frame (sector 210 of the classic map, floor 40), a grey slab across the door's lower half, before the leaf | very plain |
+| MAP17 | 104 | the same, from BLUE's and VIOLET's far side, right | the window's sill (211) the same | very plain |
+| MAP17 | 101 | from BLUE's far side, 45 to 58 aside, left | the window's sill (33) | plain |
+| MAP17 | 201 | RED's far side, through any frame (101, 102, 103, 104), about 58 aside, right | the other end of the same window (33) | plain, a narrow strip |
+| MAP20 | 151 | a frame, from BLUE's or GREEN's far side, left, from 35 aside | the yard's paving (329, floor 0; the frame's is -32), a pale slab over the flooded floor | very plain |
+| MAP27 | 323 (AFTER), 343 (the eve) | the third doorway's far side, through every frame 128 high, from everywhere, also straight | over the lintel (96 high) the ceiling of the door's own recess (sectors 152, 332), with a lamp, before the room's own | very plain |
+| MAP27 | 322, 321 (AFTER), 342, 341 (the eve) | the Flip's far sides, through every frame 128 high, from everywhere | the same over the 112 lintel (recesses 64, 44, 244, 224): a strip of ceiling and lamps | plain (321 in the dark: little) |
+| MAP27 | 151, 153 (the eve) | the same doorways' frames, seen back from a far side 128 high (344, 348 to 350) | the same (recesses 224, 332) | plain; not from 343 (96 high) |
+| MAP08 | 106 | a frame, from RED's, GREEN's or VIOLET's far side, 40 to 58 aside, left | the sill of the window beside it (417, floor 32) | plain |
+| MAP08 | 204 | YELLOW's far side, past the leaf's edge, left (90 out, 60 aside; the leaf hides the rest) | a corner of the window's sill (418) | small |
+| MAP34 | 201 | RED's far side through 106, right (40 to 56 out, 60 aside; further aside the wall stops the player) | the pane's sill (268) | small, near the floor |
+| MAP07 | 101 | the frame, from RED's or VIOLET's far side, about 58 aside, right | the sill of the window beside it (53, floor 32) | small |
+
+**The causes, each tried** (the maps changed in scratch copies of the packages, the same views taken again):
+- All but MAP27's: a window (or a yard) in the door's own wall whose one sector lies on both sides of the door's portal
+  line, so that it has corners in front of it and floor behind it. With these sectors' floors sunk to -900 every slab was
+  gone (MAP20's paving too; there the yard's water still showed, a dark band, so the floor alone is not the mend).
+- MAP27's: not id's corridor behind the door, as portalcheck.py's list has it (sector 148 for 323), but the door's own
+  recess, the sector behind the portal line, 32 deep. It touches the line, so GLES keeps it; its ceiling is 4 under the
+  lintel, and a door 128 high looks over the lintel. With the recess's ceiling at 900 the strip was gone in all
+  eight (in 321, 322, 323, 341, 342, 343 not a block differs any more; before 151 and 153 monsters walk: seen by eye).
+
+**The mends proposed (none made).** None touches a puzzle: no door, frame or far side moves.
+- MAP27, all eight: the recesses' ceilings raised (sectors 44, 64, 152 and their eve twins 224, 244, 332; the map's script
+  lets an AFTER sector follow its twin) to where no 128 high frame sees them; 900 was tried. Not looked at: whether the
+  recess is seen by itself with no door hung, or the leaf standing in it wants the old height.
+- MAP07 101, MAP08 106 and 204, MAP17 101, 201, 103, 104, MAP34 201: cut the window's sector in two along the door's portal
+  line carried on, 1 behind it: two sectors of the same floor, ceiling and look. The part behind has then no corner in
+  front of the line, and HWLinePortal::ClipSubsector drops it; nothing moves and nothing looks different. NOT tried: one
+  window first, then this viewing again (`ENTRIES=...`). If it does not do, the window goes 64 along its wall.
+- MAP20 151: the same cut through the yard's strip (329, and 327 beside it), its water with it. Not tried.
+- PASS (a lab): none, unless it is mended with the others' helper.
+
+**What the list does not name.** --shown counts the opening as high as the portal's own, and never the line's own recess.
+In MAP26 and MAP27 a door joins openings of 96 to 136, and a higher one looks over a lower one's lintel: `--shown --tall`
+(new) counts the opening as high as the map's highest of its width and names the recess. By it, or by hand, MAP26 101 and
+112 and MAP27 321, 341, 324, 131, 133 and 151 were viewed too: 321, 341 and 151 show it (above); in MAP26 101 only the trim
+over the lintel, as in 104; the others nothing. --tall names more in MAP20, MAP26, MAP29 and MAP30 for the sake of one high
+fixed way each (MAP20's 1440, the bus, MAP26's 203, 8 higher than its recess): not viewed. Nor the labs EIGHT, HINGE and
+LEFT, nor MAP26 105 and 106 (120 high as 104, which shows trim only).
+
+**Nothing shows** (at all nine stands, or those there are): END 102, 201 | FITTER 150 | MAP03 202 | MAP04 103 | MAP05 190 |
+MAP08 107, 203, 205, 271 | MAP09 205 | MAP10 101, 102, 151, 152, 153, 190, 191 | MAP13 105, 107 | MAP14 102, 204 | MAP17 203 |
+MAP18 101 | MAP19 102, 106, 107, 113, 253, 1873 | MAP20 102, 108 | MAP22 101, 102, 121, 122, 123, 151, 152, 153, 154, 202 |
+MAP23 103, 123, 202, 222 | MAP24 143, 243 | MAP25 202, 262 | MAP26 104, 107, 109, 110, 111, 113, 152, 190, 202, 204, 205, 251,
+252, 253, 4001, 4003 to 4007 | MAP27 121, 133, 141 | MAP28 200, 225 | MAP29 156, 160, 202, 205, 254, 2972, 2975 | MAP30 202, 222,
+242, 261, 262, 2975, 3075, 3175, 3275 | MAP32 3353 | MAP33 103 | MAP34 106, 3317, 3505, 3506 | PASS 711 | RIG 3105 | ROUND 101,
+121, 141 | CLASSIC and CLASSIC4 101, 102, 4001 | HINGE 327, 347 | PIECE 101, 102, 103.
+
+**What the viewing does not hold.** The maps as they stand at their start: a floor or ceiling that a lift, a flood or a
+switch moves later was not viewed at its other height. The monsters a map starts
+with are gone; those that come later walk through some views.
