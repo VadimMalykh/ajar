@@ -330,13 +330,13 @@ def front(a, b, out, d=32):
 
 
 def frame(a, b, out, n, sill, tag, place):
-    ajarmap.recess(m, a, b, out, sill, n, far_id(BLUE), tag=tag)
+    ajarmap.recess(m, a, b, out, sill, n, far_id(BLUE), tag=tag, stub_dry=True)
     FRAMES[n] = dict(basin=tag, sill=sill, place=place, mouth=((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), out=out)
     AVOID.append(front(a, b, out))
 
 
 def far(a, b, out, colour, sill, tag):
-    ajarmap.recess(m, a, b, out, sill, far_id(colour), 101, far_colour=colour, tag=tag)
+    ajarmap.recess(m, a, b, out, sill, far_id(colour), 101, far_colour=colour, tag=tag, stub_dry=True)
     FARS[colour] = dict(basin=tag, sill=sill, mouth=((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), out=out)
 
 
@@ -447,8 +447,11 @@ def empty_recess(mm, a, b, out, sill, tag):
     q = lambda p, d: (p[0] + out[0] * d, p[1] + out[1] * d)
     b1, b2 = q(a, ajarmap.DEPTH), q(b, ajarmap.DEPTH)
     mm.sector([a, b, b2, b1], floor=sill, ceil=sill + ajarmap.DOOR_H, light=176, id=tag, **TRIM)
-    mm.sector([b1, b2, q(b2, ajarmap.STUB), q(b1, ajarmap.STUB)], floor=sill, ceil=sill + ajarmap.DOOR_H, light=96,
-              id=tag, **TRIM)
+    # (the stub as recess(stub_dry=True) makes it: only the 1 behind the back line has the water)
+    for near, deep, t in ((0, 1, tag), (1, ajarmap.STUB, 0)):
+        mm.sector([q(b1, near), q(b2, near), q(b2, deep), q(b1, deep)], floor=sill, ceil=sill + ajarmap.DOOR_H,
+                  light=96, id=t, **TRIM)
+    mm.line(q(b1, 1), q(b2, 1), upper="-", lower="-")
     mm.line(b1, b2, mid="AJFRAME", blocking=True, blockeverything=True, blocksound=True)
 
 
@@ -789,7 +792,7 @@ for _y in EXIT_MOUTH:
 # basin, link no water. No ready-made way out: way_out is not called in this level.
 NIGHT = (NIGHT_STRIP[2], EXIT_MOUTH[0] - 128)      # its south-west corner, (6080, 1152)
 NIGHT_BOX = (NIGHT[0], NIGHT[1] - ajarmap.DEPTH - ajarmap.STUB, NIGHT[0] + 256, NIGHT[1] + 320 + ajarmap.DEPTH + ajarmap.STUB)
-NIGHT_SECTORS = range(len(m.sectors), len(m.sectors) + 19)  # its 15 cells (cut for the grates) and its two frames' recesses and stubs
+NIGHT_SECTORS = range(len(m.sectors), len(m.sectors) + 21)  # its 15 cells (cut for the grates), its two frames' recesses and stubs (each in two)
 GRATE = "AJGRATE"                                   # MAP24's outfall grate
 GRATE_S = (NIGHT[0] + 96, NIGHT[1], NIGHT[0] + 160, NIGHT[1] + 32)               # before the south frame
 GRATE_N = (NIGHT[0] + 96, NIGHT[1] + 288, NIGHT[0] + 160, NIGHT[1] + 320)        # before the north frame
@@ -983,7 +986,7 @@ SGRATE_W = (SNIGHT[0], SNIGHT[1] + 96, SNIGHT[0] + 32, SNIGHT[1] + 160)        #
 SGRATE_E = (SNIGHT[0] + 288, SNIGHT[1] + 96, SNIGHT[0] + 320, SNIGHT[1] + 160)  # before the east frame
 basin(TNS, 0, kind=W.OUTFALL, at=((SGRATE_W[0] + SGRATE_W[2]) / 2, (SGRATE_W[1] + SGRATE_W[3]) / 2))
 BASINS[TNS].update(floor=0, area=2 * 64 * 32)
-SNIGHT_SECTORS = range(len(m.sectors), len(m.sectors) + 19)
+SNIGHT_SECTORS = range(len(m.sectors), len(m.sectors) + 21)
 ajarmap.way_pair(m, *SNIGHT, grate=(TNS, GRATE), frames=(SECRET_W, SECRET_E), mouth=ajarmap.SECRET_MOUTH, rose=True)
 assert len(m.sectors) == SNIGHT_SECTORS.stop
 W.basin(m, TNS, BASINS[TNS]["area"], BASINS[TNS]["brim"], floor=BASINS[TNS]["floor"], kind=W.OUTFALL,
@@ -1120,7 +1123,7 @@ HFRAMES = {}            # the house's frames: no door but the blank ever hangs i
 
 
 def hframe(a, b, out, n, sill, tag):
-    ajarmap.recess(m, a, b, out, sill, n, far_id(BLUE), tag=tag)
+    ajarmap.recess(m, a, b, out, sill, n, far_id(BLUE), tag=tag, stub_dry=True)
     HFRAMES[n] = dict(basin=tag, sill=sill, place="house", mouth=((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), out=out)
     AVOID.append(front(a, b, out))
 
