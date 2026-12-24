@@ -28,3 +28,4 @@ server noarchive int ajar_booth_glass = 1;   // the control booth trial (map BOO
 server noarchive int ajar_booth_case = 0;    // the control booth trial's MODE=4 (boothtest.zs): 10 x weapon (1 shotgun, 3 rocket launcher, 4 plasma rifle) + run
 server noarchive string ajar_flood = "";   // the flood's lab (map FLOOD, flood.zs): its settings, "name=value" by commas (period, cap, mix, lead, corpse, seed, sink; the tests' len, take, cross)
 server noarchive string ajar_endshot = "";  // the closing pictures' camera (finale.zs AjarEndShot, tools/end_shots.sh): "x,y,angle,pitch[,z]"; "": none
+server noarchive string ajar_glesview = "";  // pictures through the portal lines named (glesview.zs, tools/glesview.py): "P/P@Q/P@Q*"; "": none

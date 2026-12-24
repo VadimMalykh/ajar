@@ -8,6 +8,8 @@
 # PK3=build/mine.pk3 tests another build (see AJAR_OUT in build.py). build/ajar-classic.pk3 (the joined
 # Doom II maps, tools/classic.py) is loaded after it when it is there; CLASSIC=build/other.pk3 names another.
 # CFG=name.cfg runs tools/name.cfg instead of tools/smoke_${MAP}_${MODE}.cfg (the door probe's: src/zscript/doorprobe.zs).
+# DOCKER_ARGS are added to the docker run, as build.sh's: a package from outside the worktree is
+#   DOCKER_ARGS="-v $S/pk:/pk:ro" PK3=../pk/x.pk3 CLASSIC=../pk/x-classic.pk3
 set -e
 cd "$(dirname "$0")/.."
 OUT="${1:-$PWD/build/smoke}"
@@ -19,7 +21,7 @@ mkdir -p "$OUT"
 # short of room (seen 2026-11-22). Its layers stay in the build cache, so this takes seconds. As in build.sh.
 docker image inspect ajar-tools >/dev/null 2>&1 || docker build -q -t ajar-tools tools >/dev/null
 docker run --rm -v "$PWD":/work:ro -v /opt/gzdoom:/opt/gzdoom:ro -v "$IWAD":/iwad/doom2.wad:ro \
-  -v "$OUT":/out -e HOME=/tmp/home -e LD_LIBRARY_PATH=/opt/gzdoom -e LIBGL_ALWAYS_SOFTWARE=1 \
+  -v "$OUT":/out $DOCKER_ARGS -e HOME=/tmp/home -e LD_LIBRARY_PATH=/opt/gzdoom -e LIBGL_ALWAYS_SOFTWARE=1 \
   -e PK3="${PK3:-build/ajar.pk3}" -e CLASSIC="${CLASSIC:-build/ajar-classic.pk3}" -e MAP="$MAP" -e MODE="$MODE" -e EXTRA="$EXTRA" -e CFG="${CFG:-smoke_${MAP}_${MODE}.cfg}" -e TIMEOUT="${TIMEOUT:-170}" ajar-tools \
   bash -c 'mkdir -p $HOME; cd /out; timeout ${TIMEOUT:-170} xvfb-run -a -s "-screen 0 1024x640x24" \
     /opt/gzdoom/gzdoom -iwad /iwad/doom2.wad -file /work/$PK3 $([ -f /work/$CLASSIC ] && echo /work/$CLASSIC) -nosound -shotdir /out \

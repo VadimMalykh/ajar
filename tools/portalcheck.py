@@ -1,5 +1,5 @@
 """What can be drawn through a door that has no clip plane: python3 tools/portalcheck.py build/ajar-classic.pk3 MAP26
-[id ...] [--dmax 1024] [--angle 70] [--shown]; MAP "all": every map of the package.
+[id ...] [--dmax 1024] [--angle 70] [--shown [--tall]]; MAP "all": every map of the package.
 
 GZDoom's GLES backend (Vadim's renderer: vid_preferbackend 2) draws a room seen through a line portal (an open door,
 special 156) without the clip plane the other backends have (its shaders_gles main.fp leaves the ClipDistance discard
@@ -19,6 +19,11 @@ side it calls clean has nothing that can be. Nothing is changed.
 sector, floor .. ceiling): a floor at or below the sill, or a ceiling at or above the top, is drawn outside the door's
 opening and never seen. (2026-12-16, every map of both packages: 136 portals so; MAP26's GREEN, 203 before its move,
 among them: Underhalls' sector 86, its ceiling 72 inside the opening 8 .. 136, at 62.)
+
+--tall, with --shown: the opening counted as high as the highest portal of the map as wide as this one (to 8). A door joins
+openings of different heights in MAP26 (96 to 136) and MAP27 (96 to 128): a higher one looks over the lower one's lintel.
+There the line's own recess is named too ("recess"): it lies behind the line, and with its ceiling at the lintel's height
+or below it GLES draws that ceiling over the lintel (MAP27's 321 to 323, 341 to 343, 151, 153, viewed 2026-12-24).
 """
 import collections
 import math
@@ -93,6 +98,9 @@ if __name__ == "__main__":
     shown = "--shown" in args
     if shown:
         args.remove("--shown")
+    tall = "--tall" in args
+    if tall:
+        args.remove("--tall")
     pk, mp, ids = args[0], args[1], {int(x) for x in args[2:]}
     z = zipfile.ZipFile(pk)
     maps = sorted(n[5:-4] for n in z.namelist() if n.startswith("maps/") and n.lower().endswith(".wad")) \
@@ -105,13 +113,28 @@ if __name__ == "__main__":
 
         def hz(s):
             return float(S[s].get('heightfloor', 0)), float(S[s].get('heightceiling', 0))
+
+        def recess(i):
+            ld = t['linedef'][i]
+            return int(t['sidedef'][int(ld['sideback'])]['sector']) if 'sideback' in ld and 'sidefront' in ld else None
+
+        def opening(i, seen=False):            # seen: no higher than its recess, where that is open (a line in a high wall)
+            ld = t['linedef'][i]
+            lo, hi = hz(int(t['sidedef'][int(ld['sidefront' if 'sidefront' in ld else 'sideback'])]['sector']))
+            if seen and recess(i) is not None and lo + 64 <= hz(recess(i))[1] < hi:
+                hi = hz(recess(i))[1]
+            a, b = t['vertex'][int(ld['v1'])], t['vertex'][int(ld['v2'])]
+            return math.hypot(b['x'] - a['x'], b['y'] - a['y']), lo, hi
+        every = [opening(i, True) for i, ld in enumerate(t['linedef']) if ld.get('special') == 156]
         for lid, i, a, b, hits in leaks(t, dmax, angle, ids):
             if shown:
-                ld = t['linedef'][i]
-                lo, hi = hz(int(t['sidedef'][int(ld['sidefront' if 'sidefront' in ld else 'sideback'])]['sector']))
-                hits = [h for h in hits if any(lo + 0.5 < v < hi - 0.5 for v in hz(h[1]))]
+                w, lo, hi = opening(i)
+                top = lo + max(z - y for x, y, z in every if abs(x - w) <= 8) if tall else hi
+                hits = [h for h in hits if any(lo + 0.5 < v < max(hi, top) - 0.5 for v in hz(h[1]))]
+                if tall and recess(i) is not None and hz(recess(i))[1] < top - 0.5:
+                    hits = [(0, recess(i), a)] + hits
                 if not hits:
                     continue
             print((f"{name} " if mp == "all" else "") + f"portal {lid} (line {i}, ({a[0]:.0f},{a[1]:.0f})-({b[0]:.0f},{b[1]:.0f})): "
-                  + (", ".join(f"sector {s} {hz(s)[0]:.0f}..{hz(s)[1]:.0f} at {d} ({r[0]:.0f},{r[1]:.0f})" for d, s, r in hits)
+                  + (", ".join(f"{'recess' if tall and s == recess(i) else 'sector'} {s} {hz(s)[0]:.0f}..{hz(s)[1]:.0f} at {d} ({r[0]:.0f},{r[1]:.0f})" for d, s, r in hits)
                      or "clean"))

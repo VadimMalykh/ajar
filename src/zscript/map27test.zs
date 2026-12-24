@@ -1835,7 +1835,10 @@ class Map27Test : HingeTest
 	Sector Tagged27(int tag) { let it = level.CreateSectorTagIterator(tag); int i = it.Next(); if (i < 0) return null; return level.sectors[i]; }
 	static double Off64(double u) { double r = u - 64 * floor(u / 64); return min(r, 64 - r); }     // how far u is off a 64 grid
 	// a fall into a lava pit at time t from the ledge at (lx, ly) (MAP24's numbers), then on foot along `path` to the
-	// pad: back in corridor 50 within n tics. Not in god mode, from 100: it hurts at both times (id's lava)
+	// pad: back in corridor 50 within n tics. Not in god mode, from 100: it hurts at both times (id's lava). The monsters
+	// held still by the test do not stand in his way meanwhile: on Night shift id has a cacodemon in pit 25, on the path;
+	// round it he was 192 tics in the lava instead of 111 or so, and dead (its hurt is half as much again there)
+	Array<Actor> pitSoft;
 	void PitFall(Actor mo, string name, int t, double lx, double ly, string path, int n)
 	{
 		if (At())
@@ -1845,6 +1848,8 @@ class Map27Test : HingeTest
 			mo.A_SetHealth(100);
 			Path(path, t, true);
 			pitStart = tic; pitArrived = 0; pitHealth = 0;
+			pitSoft.Clear();
+			for (int i = 0; i < held.Size(); i++) if (held[i] && held[i].bSolid && InChasm(held[i], t)) { held[i].bSolid = false; pitSoft.Push(held[i]); }
 		}
 		if (Seg(n))
 		{
@@ -1856,6 +1861,7 @@ class Map27Test : HingeTest
 					String.Format("%s: back in corridor 50 after %d tics with health %d (from 100); now %s", t == 1 ? "AFTER" : "the eve", pitArrived ? pitArrived - pitStart : -1, pitHealth, Where(mo)));
 				mo.A_SetHealth(100);
 				mo.player.cheats |= CF_GODMODE;
+				for (int i = 0; i < pitSoft.Size(); i++) if (pitSoft[i]) pitSoft[i].bSolid = true;
 			}
 		}
 	}
