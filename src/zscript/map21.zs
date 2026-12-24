@@ -697,7 +697,9 @@ class LongRunTest : EventHandler
 	void Through(Actor mo, double ang)
 	{
 		if (First()) { pushAngle = ang; pushing = true; walking = false; last = mo.pos.xy; jumped = false; afterJump = 0; }
-		if (!jumped && (mo.pos.xy - last).Length() > 100) { jumped = true; pushAngle = mo.angle; }
+		// (MODE=50: back from a fight to the door's very mouth he may slide through it again: then once more)
+		if (fought && jumped && (mo.pos.xy - last).Length() > 100) { jumped = false; afterJump = 0; pushAngle = ang; Info("slid back through the door: again, " .. Where(mo)); }
+		else if (!jumped && (mo.pos.xy - last).Length() > 100) { jumped = true; pushAngle = mo.angle; }
 		last = mo.pos.xy;
 		if (jumped && ++afterJump >= 14) { pushing = false; Keys(); Next(); return; }
 		if (Age() > 140) { Check("walkThrough", false, Where(mo)); pushing = false; Keys(); Next(); }
