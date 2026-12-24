@@ -6,16 +6,18 @@ the hole through the garage's face, the porch in the yard under it) built in MAP
         a doorway in the room's west wall (WAY); at the hole, its loading door, the stair's catch.
   NOW   MAP10's room, a counted secret: the doorway in the face shut (its shutter down, rusted), WAY filled with stone.
 
-The fire stair, the sixth of MAP22's long causes (CAUSE 2215; 0 up, the start; 1 down): three iron treads and a landing
-before the hole, 3D floors whose control sectors the cause moves (floor and ceiling together), in both copies. Up, the
-treads hang UP over where they lie, the landing folded under the porch's roof. Heard by map22.zs (StairSound): the
-control sectors lie off the map, where then.zs's rule would sound them.
+The fire stair, the sixth of MAP22's long causes (CAUSE 2215; 0 up, the start; 1 down): three iron treads, 3D floors whose
+control sectors the cause moves (floor and ceiling together), in both copies, and a landing before the hole that stays.
+Its measures: pinkstair22.py; its strings, handrail and counterweight a model (gfx_firestair22.py; map22.zs,
+AjarFireStair). Heard by map22.zs (StairSound): the control sectors lie off the map, where then.zs's rule would sound
+them.
 
 No frame and nothing to put a door down on, at either time: tools/puzzle22.py does not know the room.
 """
 import ajarmap
 import ajarthen
 import map_hinges10 as ten
+import pinkstair22 as stair
 import square22
 from ajarmap import PINK
 from ajarthen import NOW, THEN
@@ -31,13 +33,12 @@ DOOR = (-112, -64)                      # THEN's doorway in the garage's face (y
 WAY = ((X, Y + 16), (X, Y + 80))        # the doorway in the room's west wall, south of PINK's far side
 CATCH = ((224, 1000), (224, 1064))      # the lever, in the hole's west side
 CAUSE, TAG = 2215, 2208                 # the stair's cause; its control sectors' tag
-UP = 112                                # how far over their places the treads hang while it is up
-TREADS = [(80, 112, 72), (112, 144, 96), (144, 176, 120)]       # x1, x2, the top while it is down
 STAIR_Y = (928, 992)
-LANDING = (176, 320, PF)                # before the hole (as far as the fitters' door rest reaches: that is not cut)
-THICK, LANDING_THICK = 8, 4
+THICK, LANDING_THICK = 8, 8
 FIRST_TAG = 2270                        # the 3D floors' tags: at each time the four slabs', then the porch's roof
-IRON = {THEN: ("AJTRIM", "AJTRIMF"), NOW: ("AJ22GSN", "AJ22GKN")}       # (side, flat): NOW the gate's rusted leaf's
+IRON = {THEN: ("AJ22TS", "AJ22TP"), NOW: ("AJ22TSN", "AJ22TPN")}        # (side, flat)
+LEVER = {THEN: "AJ22SL", NOW: "AJ22SLN"}
+WALLS = {THEN: "AJBRICK", NOW: "AJXW2"}                 # THEN the depot's own brick; NOW MAP10's paper
 ROOM = dict(floor=PF, ceil=CEIL, wall="AJXW2", ctex="AJXC2")
 
 
@@ -45,6 +46,8 @@ def rooms(S, t, now, light):
     """The room, the hole, and THEN the way in, at one time; before square22.garage() draws the garage's face."""
     x1, y1, x2, y2 = X, Y, X + 320, Y + 256
     look = dict(ROOM, light=160 if now else 192, ftex="AJXG2" if now else "AJBOARD")
+    W = WALLS[NOW if now else THEN]
+    look.update(wall=W, ctex="AJXC2" if now else "AJBOARD")
     if now:
         look["color"] = ten.ROSE
     if now:
@@ -54,18 +57,18 @@ def rooms(S, t, now, light):
         ajarmap.fitted(S, (x1, y1, x2, y2), [(box, dict(floor=PF + 24, ftex="AJWOOD", side="AJWOOD")) for box in CRATES],
                        **look)
     S.sector(rect(*HOLE), floor=PF, ceil=PF + 96, light=light, wall="AJBRICK", ftex="AJTRIMF", ctex="AJTRIMF")
-    S.line((HOLE[0], Y), (HOLE[2], Y), upper="AJXW2", dontpegtop=True)
+    S.line((HOLE[0], Y), (HOLE[2], Y), upper=W, dontpegtop=True)
     # the east wall's brass frame, as MAP10's: stone in it NOW; THEN a roll shutter down in it (the first-aid posts')
     f1, f2 = (x2, y1 + 96), (x2, y1 + 160)
     S.sector([f1, f2, (x2 + 16, f2[1]), (x2 + 16, f1[1])], floor=PF, ceil=PF + 96, light=150, wall="AJXA", ftex="AJXAF",
              ctex="AJXAF")
     S.line((x2 + 16, f1[1]), (x2 + 16, f2[1]), mid="TANROCK2" if now else "AJ22FS", dontpegbottom=True)
-    S.line(f1, f2, upper="AJXW2", dontpegtop=True)
+    S.line(f1, f2, upper=W, dontpegtop=True)
     # the doorway in the west wall
     a, b = WAY
     S.sector([a, b, (x1 - 16, b[1]), (x1 - 16, a[1])], floor=PF, ceil=PF + 96, light=150, wall="AJTRIM", ftex="AJTRIMF",
              ctex="AJTRIMF")
-    S.line(a, b, upper="AJXW2", dontpegtop=True)
+    S.line(a, b, upper=W, dontpegtop=True)
     d1, d2 = DOOR
     if now:
         S.line((x1 - 16, a[1]), (x1 - 16, b[1]), mid="TANROCK2", dontpegbottom=True)
@@ -87,9 +90,9 @@ def fixtures(t):
     """PINK's far side (shut at both times), the stair's cause and its catch."""
     t.far((X, Y + 96), (X, Y + 160), (-1, 0), PINK, floor=PF)
     for c in t.copies:
-        c.line((X, Y + 96), (X, Y + 160), upper="AJXW2", dontpegtop=True)
+        c.line((X, Y + 96), (X, Y + 160), upper=WALLS[c.when], dontpegtop=True)
     t.cause(256, 1040, CAUSE, 2, tag=TAG, start=0)
-    t.lever(*CATCH, CAUSE)
+    t.lever(*CATCH, CAUSE, foot=False, tex=LEVER)
 
 
 def iron(m, S, when, light, control):
@@ -97,27 +100,30 @@ def iron(m, S, when, light, control):
     tags used."""
     k0 = FIRST_TAG + (0 if when == THEN else 5)
     y1, y2 = STAIR_Y
-    slabs = [(x1, x2, top, top + UP, THICK) for x1, x2, top in TREADS]
-    slabs.append((LANDING[0], LANDING[1], LANDING[2], ROOF[0], LANDING_THICK))
+    slabs = [(a, b, *stair.TREAD_Y, down, up, THICK) for a, b, down, up in stair.TREADS]
+    slabs.append((*stair.LANDING[:2], y1, y2, stair.LANDING[2], stair.LANDING[2], LANDING_THICK))
     edges = sorted({v for s in slabs for v in s[:2]} | {PORCH[0], PORCH[2]})
     for i, b in list(square22.sectors_in(m, (-512, y1, 512, y2), S).items()):
         lx, rx = b[0], b[2]
         cuts = [e + S.dx for e in edges if lx < e + S.dx < rx]
-        if cuts:
-            assert square22.is_rect(m.polys[i]), (when, b)
-            square22.split_rect(m, i, [lx, *cuts, rx], [b[1], b[3]], lambda *a: None)
+        for j, (c1, d1, c2, d2) in square22.split_rect(m, i, [lx, *cuts, rx], [b[1], b[3]],
+                                                       lambda *a: None) if cuts else [(i, b)]:
+            if stair.TREADS[0][0] <= c1 - S.dx and c2 - S.dx <= stair.TREADS[-1][1]:       # the strings' strips
+                ys = [e + S.dy for e in stair.TREAD_Y if d1 < e + S.dy < d2]
+                square22.split_rect(m, j, [c1, c2], [d1, *ys, d2], lambda *a: None)
     cx, cy = control
     side, flat = IRON[when]
-    for k, (x1, x2, down, up, thick) in enumerate(slabs):
-        under = square22.sectors_in(m, (x1, y1, x2, y2), S)
-        assert sum((b[2] - b[0]) * (b[3] - b[1]) for b in under.values()) == (x2 - x1) * (y2 - y1), (when, x1, x2)
+    for k, (x1, x2, ya, yb, down, up, thick) in enumerate(slabs):
+        under = square22.sectors_in(m, (x1, ya, x2, yb), S)
+        assert sum((b[2] - b[0]) * (b[3] - b[1]) for b in under.values()) == (x2 - x1) * (yb - ya), (when, x1, x2)
         for i in under:
             s = m.sectors[i]
             ids = str(s["raw"].get("moreids", "")).split()
             s["raw"] = dict(s["raw"], moreids=" ".join(ids + [str(k0 + k)]))
         y = cy + 96 * k
+        moves = {} if up == down else dict(id=TAG, raw=ajarthen.heights(floors=(up - thick, down - thick), ceils=(up, down)))
         m.sector(rect(cx, y, cx + 64, y + 64), floor=up - thick, ceil=up, light=light, wall=side, ftex=flat, ctex=flat,
-                 id=TAG, raw=ajarthen.heights(floors=(up - thick, down - thick), ceils=(up, down)))
+                 **moves)
         m.line((cx, y), (cx, y + 64), special=160, args=(k0 + k, 1, 1, 255))
     square22.roof3d(m, list(square22.sectors_in(m, PORCH, S)), *ROOF, tag=k0 + 4, control=(cx, cy + 96 * 4), light=light,
                     sides="AJTRIM")

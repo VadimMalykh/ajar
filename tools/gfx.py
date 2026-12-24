@@ -1656,6 +1656,8 @@ def make_all():
     gfx_siteboard.make(out)
     import gfx_bay22                                             # MAP22's fitters' trial bay: the bench, the trestle (models)
     gfx_bay22.make(out)
+    import gfx_firestair22                                       # MAP22's fire stair: its strings, rails, counterweight (models), its iron
+    gfx_firestair22.make(out)
     import gfx_jigsaw                                           # the jigsaw wall lab: the yard's far wall, floor, stripe
     gfx_jigsaw.make(out)
     import gfx_blank                                             # the blank door lab: the blank leaves, their backs, plates

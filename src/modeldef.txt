@@ -187,6 +187,279 @@ Model AjarBayPart
 	Scale 1.0 1.0 1.2
 	FrameIndex AJ8B D 0 0
 }
+// MAP22's fire stair, its strings, handrail and counterweight, from down (A) to up (Q) (tools/gfx_firestair22.py; map22.zs)
+Model AjarFireStair
+{
+	Path "models"
+	Model 0 "ajfs22a.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F A 0 0
+}
+Model AjarFireStair
+{
+	Path "models"
+	Model 0 "ajfs22b.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F B 0 0
+}
+Model AjarFireStair
+{
+	Path "models"
+	Model 0 "ajfs22c.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F C 0 0
+}
+Model AjarFireStair
+{
+	Path "models"
+	Model 0 "ajfs22d.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F D 0 0
+}
+Model AjarFireStair
+{
+	Path "models"
+	Model 0 "ajfs22e.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F E 0 0
+}
+Model AjarFireStair
+{
+	Path "models"
+	Model 0 "ajfs22f.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F F 0 0
+}
+Model AjarFireStair
+{
+	Path "models"
+	Model 0 "ajfs22g.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F G 0 0
+}
+Model AjarFireStair
+{
+	Path "models"
+	Model 0 "ajfs22h.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F H 0 0
+}
+Model AjarFireStair
+{
+	Path "models"
+	Model 0 "ajfs22i.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F I 0 0
+}
+Model AjarFireStair
+{
+	Path "models"
+	Model 0 "ajfs22j.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F J 0 0
+}
+Model AjarFireStair
+{
+	Path "models"
+	Model 0 "ajfs22k.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F K 0 0
+}
+Model AjarFireStair
+{
+	Path "models"
+	Model 0 "ajfs22l.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F L 0 0
+}
+Model AjarFireStair
+{
+	Path "models"
+	Model 0 "ajfs22m.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F M 0 0
+}
+Model AjarFireStair
+{
+	Path "models"
+	Model 0 "ajfs22n.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F N 0 0
+}
+Model AjarFireStair
+{
+	Path "models"
+	Model 0 "ajfs22o.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F O 0 0
+}
+Model AjarFireStair
+{
+	Path "models"
+	Model 0 "ajfs22p.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F P 0 0
+}
+Model AjarFireStair
+{
+	Path "models"
+	Model 0 "ajfs22q.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F Q 0 0
+}
+Model AjarFireStairNow
+{
+	Path "models"
+	Model 0 "ajfs22a.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F A 0 0
+}
+Model AjarFireStairNow
+{
+	Path "models"
+	Model 0 "ajfs22b.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F B 0 0
+}
+Model AjarFireStairNow
+{
+	Path "models"
+	Model 0 "ajfs22c.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F C 0 0
+}
+Model AjarFireStairNow
+{
+	Path "models"
+	Model 0 "ajfs22d.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F D 0 0
+}
+Model AjarFireStairNow
+{
+	Path "models"
+	Model 0 "ajfs22e.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F E 0 0
+}
+Model AjarFireStairNow
+{
+	Path "models"
+	Model 0 "ajfs22f.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F F 0 0
+}
+Model AjarFireStairNow
+{
+	Path "models"
+	Model 0 "ajfs22g.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F G 0 0
+}
+Model AjarFireStairNow
+{
+	Path "models"
+	Model 0 "ajfs22h.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F H 0 0
+}
+Model AjarFireStairNow
+{
+	Path "models"
+	Model 0 "ajfs22i.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F I 0 0
+}
+Model AjarFireStairNow
+{
+	Path "models"
+	Model 0 "ajfs22j.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F J 0 0
+}
+Model AjarFireStairNow
+{
+	Path "models"
+	Model 0 "ajfs22k.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F K 0 0
+}
+Model AjarFireStairNow
+{
+	Path "models"
+	Model 0 "ajfs22l.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F L 0 0
+}
+Model AjarFireStairNow
+{
+	Path "models"
+	Model 0 "ajfs22m.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F M 0 0
+}
+Model AjarFireStairNow
+{
+	Path "models"
+	Model 0 "ajfs22n.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F N 0 0
+}
+Model AjarFireStairNow
+{
+	Path "models"
+	Model 0 "ajfs22o.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F O 0 0
+}
+Model AjarFireStairNow
+{
+	Path "models"
+	Model 0 "ajfs22p.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F P 0 0
+}
+Model AjarFireStairNow
+{
+	Path "models"
+	Model 0 "ajfs22q.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F Q 0 0
+}
 // MAP24's builders' board BEFORE (tools/gfx_siteboard.py; hanging.zs AjarSiteBoard)
 Model AjarSiteBoard
 {
