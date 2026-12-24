@@ -300,6 +300,10 @@ class AjarBayPart : Actor
 //      the other stop and back: an imp walks through, a hitscan shot and an imp's fireball pass through and hit a
 //      zombieman waiting on the far side
 //   23 views of the start and of the fitters' trial bay at both times (tools/smoke_MAP22_23.cfg)
+//   24 the lodgers of 101 and 102 NOW (every other monster and every ambush removed; the player posed, the doors hung
+//      and taken down by USE): 101's gone from the first tic under old RED, back asleep and out once RED is taken down
+//      THEN, gone at once when RED hangs there again; 102's untouched by it, out of its own frame, sent home from THEN;
+//      what the clocked door in 122 does to it; both shot: the level's total unchanged, two kills more
 class DayReturnTest : EventHandler
 {
 	const OFF = 12288;
@@ -582,7 +586,7 @@ class DayReturnTest : EventHandler
 			{
 				let mi = ThinkerIterator.Create("Actor");
 				Actor a;
-				while (a = Actor(mi.Next())) if (a.bIsMonster) a.Destroy();
+				while (a = Actor(mi.Next())) if ((a.bIsMonster && !(mode == 24 && a is "AjarLodger")) || (mode == 24 && a is "AjarAmbush")) a.Destroy();
 			}
 		}
 		cur = 0;
@@ -600,6 +604,7 @@ class DayReturnTest : EventHandler
 		else if (mode == 15) Houses15(mo);
 		else if (mode == 16) Now16(mo);
 		else if (mode == 23) Bay23(mo);
+		else if (mode == 24) Lodgers24(mo);
 		if (mode == 14 && watching) GateWatch();
 		Drive(mo);
 		if (tic % 70 == 0 && mode != 3 && mode != 12 && mode != 14 && mode != 15 && mode != 16 && mode != 23) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
@@ -2019,6 +2024,169 @@ class DayReturnTest : EventHandler
 		V14(mo, true, "after the turn: the yard's north side from YELLOW's canopy", 0, 640, 110, -5);
 		if (S()) { mo.bInvisible = false; Info("views done"); Next(); }
 		if (S()) Done();
+	}
+
+	// === MODE=24: the lodgers of 101 and 102 NOW (enemies.zs, AjarLodger.TimesLaw; PLAN.md, "MAP22's lodgers"; as
+	// MAP21's MODE=48) =================================================================================================
+	AjarLodger lodgerIn[2];    // 0: 101's (door 2), 1: 102's (door 7)
+	bool lodgerWasThen[2];
+	int lodgersSeen, lodgersThen, lodgerBad, lodgerStirs, monsTotal, monsKilled;
+	bool blunder;              // (the test itself put one THEN)
+	Vector3 deadAt;
+	// the frame's mouth (its line 16 into the room): the middle, and which way the room is
+	Vector2 MouthN(AjarFrame f) { Vector2 dir = h.FindLine(f.args[0]).delta.Unit(); return (dir.y, -dir.x); }
+	Vector2 MouthMid(AjarFrame f) { Line l = h.FindLine(f.args[0]); return l.v1.p + l.delta / 2 + MouthN(f) * 16; }
+	// the player in front of a frame, a door in his hands or what he carries: USE
+	void UseAt(Actor mo, int f, AjarDoor d = null)
+	{
+		if (d) { if (d.frame) h.Unhang(d.frame); h.carried = d; d.carried = true; d.Hide(); }
+		Vector2 at = MouthMid(F(f)), p = at + MouthN(F(f)) * 40;
+		Pose(mo, p.x, p.y, VectorAngle(at.x - p.x, at.y - p.y));
+		PressUse(mo);
+	}
+	string Kills() { return String.Format("monsters %d (were %d), killed %d (were %d)", level.total_monsters, monsTotal, level.killed_monsters, monsKilled); }
+	string LodgerIs(AjarLodger l)
+	{
+		return l ? String.Format("%d's lodger: inside %d, awake %d, gone %d, hole %d, wait %d, health %d, at %s", l.args[1], l.inside, l.awake,
+			l.lawGone, l.hole ? l.hole.args[0] : 0, l.wait, l.health, Where(l)) : "no lodger";
+	}
+	bool LodgerHome(AjarLodger l)
+	{
+		return l && l.health > 0 && l.inside && !l.awake && !l.hole && l.bInvisible && !l.bSolid && !l.bShootable && (l.pos.xy - l.SpawnPoint.xy).Length() < 1;
+	}
+	// before door 2 and door 7 NOW: near enough to wake, with the frame in view
+	void Before2(Actor mo) { Pose(mo, -192, -260, 90); }
+	void Before7(Actor mo) { Pose(mo, 192, 280, 270); }      // (in front of the lane's bench)
+	// until it is out of its own frame NOW (`still`: or was out already, shut out, so with no frame to go back to)
+	void LodgerOut(AjarLodger l, string what, bool still = false)
+	{
+		First();
+		bool isOut = l.health > 0 && !l.inside;
+		if (!isOut && Age() < 700) return;
+		Check(what, isOut && (still || l.hole == F(l.args[1])) && !InThen(l), String.Format("after %d tics, at t=%d; %s", Age(), tic, LodgerIs(l)));
+		Next();
+	}
+	// n tics under an old door: it is not out and does not knock
+	void LodgerStaysGone(AjarLodger l, string what, int n)
+	{
+		if (First()) lodgerStirs = 0;
+		if (!LodgerHome(l)) lodgerStirs++;
+		if (Age() < n) return;
+		Check(what, lodgerStirs == 0 && l.lawGone && F(l.args[1]).door && F(l.args[1]).door.IsOld(), String.Format("%d tics of %d not at home; %s; %s", lodgerStirs, n, OldDoors(), LodgerIs(l)));
+		Next();
+	}
+	void LodgerShot(Actor mo, AjarLodger l) { l.DamageMobj(mo, mo, l.health, 'Hitscan', DMG_FORCED); }
+
+	void Lodgers24(Actor mo)
+	{
+		if (S())
+		{
+			let it = ThinkerIterator.Create("AjarLodger");
+			AjarLodger l;
+			while (l = AjarLodger(it.Next()))
+			{
+				lodgersSeen++;
+				if (InThen(l)) lodgersThen++;
+				if (l.args[1] == 101) lodgerIn[0] = l;
+				if (l.args[1] == 102) lodgerIn[1] = l;
+			}
+			monsTotal = level.total_monsters;
+			monsKilled = level.killed_monsters;
+			Check("twoLodgersNowNoneThen", lodgersSeen == 2 && !lodgersThen && lodgerIn[0] && lodgerIn[1],
+				String.Format("%d, %d THEN; %s; %s", lodgersSeen, lodgersThen, LodgerIs(lodgerIn[0]), LodgerIs(lodgerIn[1])));
+			Next();
+		}
+		let two = lodgerIn[0], seven = lodgerIn[1];         // (door 2's, door 7's)
+		if (!two || !seven) { if (S()) Done(); return; }
+		// all the way: only its own frame, and never two tics running out THEN (walked through a door: home the next)
+		for (int i = 0; i < 2; i++)
+		{
+			let l = lodgerIn[i];
+			bool then = l.health > 0 && !l.inside && InThen(l) && !blunder;
+			if ((l.hole && l.hole != F(l.args[1])) || (then && lodgerWasThen[i])) lodgerBad++;
+			if (then && !lodgerWasThen[i]) Info(String.Format("out THEN by itself at t=%d: %s", tic, LodgerIs(l)));
+			lodgerWasThen[i] = then;
+		}
+		if (S()) Wait(1);          // (the test's first tic comes before the monsters' own first)
+		if (S())
+		{
+			Check("goneAtItsFirstTicUnderOldRed", oldAtFirstTic.IndexOf("RED in 101") >= 0 && OldSelf(101, red, 40, 201) && LodgerHome(two) && two.lawGone, "the first tic: " .. oldAtFirstTic .. "; " .. LodgerIs(two));
+			Check("oneFrameEachCountedNotTheSquares", !two.args[2] && !seven.args[2] && two.args[0] == 320 && seven.args[0] == 320 && two.bCountKill && seven.bCountKill && !two.tid && !seven.tid, Kills());
+			Before2(mo);
+			Next();
+		}
+
+		// --- door 2 as he first finds it NOW: old RED in it, and nobody
+		if (S()) LodgerStaysGone(two, "notSeenUnderOldRed", 500);
+
+		// --- RED taken down THEN: it is back at home, asleep while he is there; NOW it comes out
+		if (S()) { UseAt(mo, 121); Next(); }
+		if (S()) Wait(1);
+		if (S()) { Check("backAsleepAsOldRedGoes", h.carried == red && !F(121).door && !F(101).door && LodgerHome(two) && !two.lawGone, h.said .. "; old: " .. OldDoors() .. "; " .. LodgerIs(two)); Next(); }
+		if (S()) Wait(140);
+		if (S()) { Check("asleepWhileHeIsThen", LodgerHome(two) && LodgerHome(seven), LodgerIs(two) .. "; " .. LodgerIs(seven)); Before2(mo); Next(); }
+		if (S()) LodgerOut(two, "comesOutOf101");
+		if (S()) Wait(35);
+
+		// --- RED hung THEN again while it is out: gone at once, and stays gone
+		if (S()) { Check("stillOutBeforeTheOldDoor", !two.inside, LodgerIs(two)); UseAt(mo, 121); Next(); }
+		if (S()) Wait(1);
+		if (S()) { Check("outAndGoneAsOldRedHangsIn101", F(121).door == red && OldSelf(101, red, 40, 201) && LodgerHome(two) && two.lawGone, h.said .. "; " .. OldDoors() .. "; " .. LodgerIs(two)); Before2(mo); Next(); }
+		if (S()) LodgerStaysGone(two, "staysGoneFrom101", 500);
+
+		// --- door 7's: untouched by all that; it comes out of its own frame; put THEN by script it is home at once
+		if (S()) { Check("door7sSleptOn", LodgerHome(seven) && !seven.lawGone && !F(102).door, LodgerIs(seven)); Before7(mo); Next(); }
+		if (S()) LodgerOut(seven, "comesOutOf102");
+		if (S()) Wait(35);
+		if (S()) { Check("stillOutBeforeItIsPutThen", !seven.inside, LodgerIs(seven)); blunder = true; seven.SetOrigin((300, OFF + 380, seven.pos.z), false); Next(); }
+		if (S()) Wait(1);
+		if (S()) { blunder = false; Check("sentHomeFromThen", LodgerHome(seven) && !InThen(seven), LodgerIs(seven)); Next(); }
+
+		// --- the clocked door hung in 122: its other self stands in 102 NOW, no old door. The law does not hold; the
+		// frame is shut as any with a door in it. First with the lodger at home ...
+		if (S()) { UseAt(mo, 122, clocked); Next(); }
+		if (S()) Wait(3);
+		if (S()) { Check("clockedIn122NoOldDoorIn102", F(122).door == clocked && F(102).door == shadow && !F(102).door.IsOld() && !seven.lawGone, h.said .. "; " .. LodgerIs(seven)); Before7(mo); lodgerStirs = 0; Next(); }
+		if (S())
+		{
+			First();
+			if (!seven.inside || seven.hole) lodgerStirs++;
+			if (Age() >= 400) { Check("doesNotComeOutOf102UnderTheClockedDoor", lodgerStirs == 0, String.Format("%d tics of 400 out or knocking; %s", lodgerStirs, LodgerIs(seven))); Next(); }
+		}
+		if (S()) { UseAt(mo, 122); Next(); }
+		if (S()) Wait(3);
+		if (S()) { Check("clockedTakenDown", h.carried == clocked && !F(122).door && !F(102).door, h.said .. "; " .. LodgerIs(seven)); Before7(mo); Next(); }
+		if (S()) LodgerOut(seven, "outOf102OnceTheClockedDoorIsGone");
+		// ... then with the lodger out: the door is in the player's hands still
+		if (S()) { UseAt(mo, 122); Next(); }
+		if (S()) Wait(3);
+		if (S()) { Check("clockedIn122WhileItIsOut", F(122).door == clocked && F(102).door == shadow, h.said .. "; " .. LodgerIs(seven)); Before7(mo); lodgerStirs = 0; Next(); }
+		if (S())
+		{
+			First();
+			if (seven.inside) lodgerStirs++;
+			if (Age() == 100) seven.DamageMobj(mo, mo, 25, 'Hitscan', DMG_FORCED);      // hurt it would go back in
+			if (Age() >= 500) { Check("outItIsShutOutByTheClockedDoor", lodgerStirs == 0, String.Format("%d tics of 500 inside; %s", lodgerStirs, LodgerIs(seven))); Next(); }
+		}
+		if (S()) { h.Unhang(clocked.frame); h.carried = null; h.Hang(clocked, F(127)); Before7(mo); Next(); }
+
+		// --- every kill can be had: both met and shot; dead they stay, whatever hangs in the frame
+		if (S()) LodgerOut(seven, "door7sOutToBeShot", true);
+		if (S()) { LodgerShot(mo, seven); UseAt(mo, 121); Next(); }
+		if (S()) Wait(1);
+		if (S()) { Check("backAsleepOnceMore", h.carried == red && !F(101).door && LodgerHome(two) && !two.lawGone, LodgerIs(two)); Before2(mo); Next(); }
+		if (S()) LodgerOut(two, "door2sOutToBeShot");
+		if (S()) { LodgerShot(mo, two); Next(); }
+		if (S()) Wait(35);
+		if (S()) { Check("bothKillsCounted", level.total_monsters == monsTotal && level.killed_monsters == monsKilled + 2, Kills()); deadAt = two.pos; UseAt(mo, 121); Next(); }
+		if (S()) Wait(70);
+		if (S())
+		{
+			Check("deadStaysDeadUnderOldRed", OldSelf(101, red, 40, 201) && two.health <= 0 && !two.inside && !two.bInvisible && (two.pos - deadAt).Length() < 1, LodgerIs(two));
+			Check("ownFrameAndNowAllAlong", lodgerBad == 0, String.Format("%d tics at another frame or time", lodgerBad));
+			Next();
+		}
+		if (S()) { CVar.FindCVar("ajar_done").SetInt(1); Done(); }
 	}
 
 	// === MODE=10: views of the gate and the posts (tools/smoke_MAP22_10.cfg: a screenshot every 70 tics from tic 300,
