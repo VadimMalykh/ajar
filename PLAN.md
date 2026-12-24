@@ -1726,8 +1726,15 @@ version, not the map. Owed**, each struck by the task that builds it:
     way x1.60; THEN 18, x1.51). The High Street is one sightline from the square's gateway: the companies along it
     wake together and fight each other before he is among them. If that is wrong in play: turn or part them.
   - **The flood's balance again**: he can now reach the old hall with the market's rocket launcher and backpack.
-  - **A fought walk by script**: the scripted walks (modes 1, 2, 3, 10) take the companies out first; the fights are
-    tested piece by piece (modes 12..18), not walked from the stop to THE END.
+  - ~~**A fought walk by script**: the scripted walks (modes 1, 2, 3, 10) take the companies out first; the fights are
+    tested piece by piece (modes 12..18), not walked from the stop to THE END.~~ Walked and fought from the stop to THE
+    END since 2026-12-24 (`tools/fought.sh MAP30 47 <out>`; MODE 48 the theatre only), its step into the stalls mended.
+  - **The ammunition on the necessary way** (what the fought walk found; "MAP30's ammunition counted against its
+    monsters", at the end): a player of fair aim who takes all on the way is 74 shells short, 33 if he looks into the
+    rooms AFTER; the market's sixteen come out into the street though "the market is a choice"; no launcher on the
+    way. Claude's pick, put to Vadim on 2026-12-24 and **waiting for his word**: the market's company stays in until
+    he steps in, the launcher AFTER into the green room, one box of shells by frame b; as a version for him to play
+    before any merge. Nothing built.
 - ~~**Secrets**, one a time at least~~ (the second version's stage 2 named them; left out of `map30-company`):
   designed 2026-12-19, four, one a time ("MAP30: the secrets, as designed", at the end); **built**, task
   `map30-secrets`, 2026-12-19 ("The secrets as built", after it): the kiosk NOW, the cold store THEN, the yard behind
@@ -74633,3 +74640,37 @@ Of MAP21's four secrets the walk counts two (the megasphere's is one), so what t
 **A run's package must not be replaced while the engine runs on it.** One MAP29 run came to its end (0 of 83 failed, 10 deaths, seen on its
 screen) and then stood in the console with "Corrupt zlib stream" at the change to MAP30, its log's last lines unwritten: I had put another package under
 the same name meanwhile. It is not in the table; another run took its place.
+
+## Where the second session of 2026-12-24 left off ("Continue the plans' next steps"; Claude on Fable)
+
+Started by Vadim's "Continue the plans' next steps from session ..." with the section "Where the session of 2026-12-24
+left off" above; three workers on Opus, in parallel.
+
+**Done this session:** the count of MAP30's ammunition (`map30-ammo-count`, notes, merged; its scripts kept as they
+were in `tools/ammocount/`); MAP30's step into the stalls, mended in the tool (`fought-stalls-step`: a leg that gets
+nowhere is walked round, `Round` in `foughtwalk.zs`; MODE 48, the theatre only); MAP21 (MODE 50) and MAP29 (MODE 52)
+wired into the fought walk (`fought-map21-map29`). The last two joined into one task, `fought-map21-map29`, and merged
+as one: the three sections above.
+
+**Waits for Vadim's word, new:** MAP30's ammunition. The proposal as put to him is in Owed, MAP30 ("The ammunition on
+the necessary way"): Claude's pick is the market's company kept in until he steps in, the launcher AFTER in the green
+room, one box of shells by frame b, built first as a version for him to play from its worktree. On his yes: a task of
+MAP30's generator, whether a turned or moved company stays asleep tried in the engine first, the count run again
+(`tools/ammocount/`, paths to be put right), then the fought walk (MODE 47, three runs) beside the tables above.
+
+**Still waiting for his word:** the six questions of "Where the session of 2026-12-24 left off", none answered.
+
+**Decided by Claude, not his word:** the hand goes on shooting MAP21's two lodgers. They attack him and a player
+would shoot them; their old-door rule is tested by the cleared walk and the lodgers' own modes, not by the fought one.
+
+**What the two new walks say, not yet looked at** (their section above has the tables): MAP21, lost in all three runs:
+the lobby THEN (the cyberdemon, never beaten by the hand) and optics NOW (BLUE's ambush; won once in the run after the
+join); the chaingun dry in all three at the pocket and the corridor's south end. MAP29, lost in all three: the market
+by day and the street before the gate; VIOLET's company in the bank kills him 3 to 4 times a run; the chaingun dry in
+the street, every run ends with no bullets. Whether MAP29 is short as MAP30 is, a count as MAP30's would tell: the
+next thing to propose, not started.
+
+**The next step of the fought walk:** MAP28, MAP22 and MAP27 wired (each with changes, see "What the other maps would
+take"; MAP22 was changed on 2026-12-24 by other sessions: the hotel NOW, lodgers); MAP23 if the hand spares the
+specimens; 20, 19, 24, 25 need their legs walked first. A map's drive must call `Round(mo, goal)` each tic for its
+own legs, as MAP30's `Drive` and MAP21's and MAP29's do. `Round` takes no drop over 24 and opens no door.
