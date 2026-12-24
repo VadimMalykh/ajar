@@ -45,11 +45,15 @@ its own 153, gets a hollow over the head, the mouth and the leaf grow with the c
 doors only `hinge.zs` can raise; what GLES shows is a ceiling with a lamp over the lintel, the right picture a beam
 floating under the room's ceiling, no better. Claude's advice: leave them; a mend would be `hinge.zs` raising a recess only
 while its line leads elsewhere. **Vadim, 2026-12-24: "map27 - as they are": not mended, nothing owed.** "Mend B tried", at the end). Mended
-2026-12-24: MAP17 101, 103, 104, 201 | MAP20 151 | MAP08 106, 204 | MAP34 201 | MAP07 101 ("Mend A made"). MAP20 151 still shows a dark band
-of water from BLUE's far side: its own stub's, not the yard's. `recess()` gives the stub (behind the portal line) the
-recess's water tag and nothing needs it wet (a reader, 2026-12-24); the mend, task gles-map20-stub-water: a stub with no
-water tag in MAP20's frames, 151 first, viewed from the frame's own side too (the water may show an edge on the empty
-frame's picture). In the others nothing shows.
+2026-12-24: MAP17 101, 103, 104, 201 | MAP20 151 | MAP08 106, 204 | MAP34 201 | MAP07 101 ("Mend A made"). MAP20's wet
+frames (151 the one first seen) showed a dark band, the water of their own stubs: mended ("MAP20's stubs", at the end).
+**Left: MAP20 131** from GREEN's far side (76 out, 120 aside) shows a small patch of K's water under GLES: the wet strip
+beside the door (3840..3888, 2080..2156) touches 131's line. **Next step (not started; the session "GLES door mends" of 2026-12-24 ended at its size mark):**
+`ajarmap.cut_behind` on that strip in a task of its own, 131 viewed again through GREEN and from its own side, the smoke
+modes that pass K, and MAP20's mode 20 run twice on main and on the task (its save and load line differed by 3 tics
+after the stubs' mend and was not rerun; the modes whose timings differ where monsters walk vary on main too). The
+lab END keeps MAP34 201's fault (the end room there is `map_end.py`'s own; only the three maps were cut). In the others
+nothing shows.
 **To build (Claude on Fable, 2026-12-24, after the sheets): all 17, the small ones too**, since they are two mends: A (the
 window's or yard's sector cut along the door's line), which does; B (the recess's ceiling raised) in MAP27 does not (above). The lab PASS is not mended. Not viewed and still open: MAP26 105, 106 and 253, END 102 and 201, the labs EIGHT,
 LEFT and most of HINGE, the names `portalcheck.py --tall` adds in MAP20, 26, 29, 30, and floors that move later in play.
@@ -350,6 +354,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
   fights that cannot be won on the supplies given (`budget.py` counts, nobody has fought).
+  *Wired so far: MAP17, MAP30, and since 2026-12-24 MAP21 and MAP29* (`tools/fought.sh`; "The fought walk: MAP21's and
+  MAP29's walks", at the end); the other maps not yet.
 - Vadim, 2026-12-11, of the versions that wait for his play in MAP24, MAP25 and MAP32 (the roof beams): "will play
   eventually, if any issues will report separately". Nothing to do for them until he does.
 - **The square with the bus the same in every map at each time** (Vadim, 2026-12-13: "All should be identical (for
@@ -560,9 +566,43 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
   same place forty years on", at the end. Not played by him. **Weak, his to judge**: the lamps' pools are faint on
   the asphalt; NOW's lane has two lamps more than MAP10 had.
 
-- **C: lodgers in the new bus after the turn; the hotel and the station NOW (doors 1 and 5 stay stone); PINK's
+- **C: ~~lodgers in the new bus after the turn~~; ~~the hotel~~ and the station NOW (door 5 stays stone); PINK's
   room.** Was proposed to drop: kept, see "Decided" (the lodger's rule for forty years is written in "Seen early, explained later" and
   wants its own level).
+  **Planned 2026-12-24 and started on Vadim's "Start the plan"** (no answer to its two questions: Claude's picks stand).
+  What three readers found: MAP22's NOW is MAP10's night, and the two maps differed there in just these three things, so
+  the three are one job, MAP22's NOW brought to MAP10's plus what his day THEN changes in it; the proof takes no new frame
+  or door (one frame is about 3.3 times the states).
+  - ~~**The lodgers**~~ **built 2026-12-24** (task `map22-lodgers`; "MAP22's lodgers (built 2026-12-24)", at the end): not
+    "in the new bus" (THEN no lodger, ever, by the rule) but two NOW at the old bus, MAP10's two: door 2 (frame 101, every
+    skill) and door 7 (frame 102, skill 2 up), with the old door's law. Door 2 NOW holds old RED from the start, so its
+    lodger is there only once RED is taken down THEN. Not played by Vadim.
+  - ~~**The hotel NOW behind door 1**~~ **built 2026-12-24** (task `map22-hotel-now`; "MAP22: the hotel NOW behind door 1
+    (built 2026-12-24)", at the end): door 1's stone is gone, MAP10's hotel stands behind it sector for sector (but no RED
+    leaning and no Stray place: plain wall), rooms 105 and 106 nailed up, the side frames' traces, MAP10's company of 12 and
+    its shotgun; the baron's bones on the gallery NOW by the level's law, where he fell THEN; the model's region hotelN
+    (1,454,656 states). Optional: nothing the way out needs is there. Not played by Vadim, and no fight fought there.
+  - **PINK's room over the depot**, MAP10's room at both times, entered NOW by an iron fire stair let down THEN (a sixth
+    long cause): a rough version for his play first (task `map22-pink-room`, worktree `.wt/ajar/map22-pink-room`, `MAP=MAP22
+    ./run.sh` there), not to be merged before he played. **Built rough 2026-12-24** (commit b24cda3a there, `tools/pinkroom22.py`,
+    MODE=26; its notes are that branch's last PLAN.md section): the stair is three thin iron treads and a landing as moving
+    3D floors. Sent back the same evening before his play and mended (commit a3e52086 there, the package in its `build/`):
+    the stair is dark iron with side strings, a handrail and a counterweight on cables from a girder, and swings like a
+    drawbridge on a landing that stays; THEN's room the depot's brick and planks; the catch the bus gate's lever under a
+    plate STAIR; a body in its way holds the stair (`held`, then.zs). MODE=26 83 checks, 0 failed. Seen as a stair from
+    YELLOW's side of the yard at both times; **from the bus gate the east parked bus hides all but its outer end, girder
+    and counterweight**: the worker's geometry (not tried) says the bus 24 east shows two treads, 56 the whole flight, and
+    MAP10's and MAP28's yards would need the same move: his to say after his play, or left. Still rough: the raised stair
+    covers the FIRST AID plate (the handle shows); the landing is a balcony NOW that MAP10 lacks; walking monsters under
+    the stair not tried. How to get there: that branch's PLAN.md section. **Waits for his play**, then: the model's region, the stair's trace in MAP10's and MAP28's yards,
+    the filled doorway's trace in MAP10's room, the looks.
+  - **Found by that worker, in main too by its word (not run on main's package): pushing about 3 seconds into the bus's
+    door 3 (GREEN's shut far side; the level has no GREEN, so its portal is never emptied) takes him to the other time, both
+    ways, from the level's start.** The mend is task `map22-door3-shut` (the GREEN half of `AjarDayReturn.ShutFar`, a check
+    in MODE=27): **mended 2026-12-24** ("MAP22: the bus's door 3 let him through to the other time", at the end; `ShutFars` shuts at the level's start every far side whose colour has no door in the level; only GREEN's two lines had the fault).
+  - **The station NOW behind door 5**: owed, door 5 stays stone until its design is put to him, after the hotel is played.
+    Not settled: MAP10 fights 52 monsters there, too many for MAP22; YELLOW leans there NOW in MAP10 and THEN in MAP22,
+    so what stands on the platform NOW before he takes it THEN needs a rule the game does not have.
 - ~~**The town THEN round MAP22's square (Vadim, 2026-12-11, his fourth play's document): "Also as we have city
   THEN, logical to have it in map22, right? Just gate can be closed, so we won't make map22 essentially bigger."**~~
   **Built 2026-12-11/12** (task `map22-gate`), the way he chose of three ("For map22 - 1 is ok"): a shut iron gate
@@ -1696,8 +1736,15 @@ version, not the map. Owed**, each struck by the task that builds it:
     way x1.60; THEN 18, x1.51). The High Street is one sightline from the square's gateway: the companies along it
     wake together and fight each other before he is among them. If that is wrong in play: turn or part them.
   - **The flood's balance again**: he can now reach the old hall with the market's rocket launcher and backpack.
-  - **A fought walk by script**: the scripted walks (modes 1, 2, 3, 10) take the companies out first; the fights are
-    tested piece by piece (modes 12..18), not walked from the stop to THE END.
+  - ~~**A fought walk by script**: the scripted walks (modes 1, 2, 3, 10) take the companies out first; the fights are
+    tested piece by piece (modes 12..18), not walked from the stop to THE END.~~ Walked and fought from the stop to THE
+    END since 2026-12-24 (`tools/fought.sh MAP30 47 <out>`; MODE 48 the theatre only), its step into the stalls mended.
+  - **The ammunition on the necessary way** (what the fought walk found; "MAP30's ammunition counted against its
+    monsters", at the end): a player of fair aim who takes all on the way is 74 shells short, 33 if he looks into the
+    rooms AFTER; the market's sixteen come out into the street though "the market is a choice"; no launcher on the
+    way. Claude's pick, put to Vadim on 2026-12-24 and **waiting for his word**: the market's company stays in until
+    he steps in, the launcher AFTER into the green room, one box of shells by frame b; as a version for him to play
+    before any merge. Nothing built.
 - ~~**Secrets**, one a time at least~~ (the second version's stage 2 named them; left out of `map30-company`):
   designed 2026-12-19, four, one a time ("MAP30: the secrets, as designed", at the end); **built**, task
   `map30-secrets`, 2026-12-19 ("The secrets as built", after it): the kiosk NOW, the cold store THEN, the yard behind
@@ -73773,6 +73820,54 @@ no map and no script of the game is changed.
 
 **Vadim, 2026-12-24: "map27 - as they are".** MAP27's eight doorways are not mended and nothing is owed for them.
 
+**A pack thrown away leaves a bad build cache (2026-12-24, found in this task's last round; mended
+2026-12-25, task `buildcache-key-before`).** `wt.sh pack`
+was started while the turn waited; the turn then merged main's new code (MAP22's hotel) into the worktree mid-build. Pack
+said "code changed ... pack again", rightly, but the second pack took MAP22.wad from the worktree's `build/cache-gen-*.zip`
+as the first had stored it: built from the old generator, keyed as the new (3620078 bytes against main's 3729674, the
+hotel's 158 sectors missing), with exit 0. Seen only by `tools/pkgdiff.py` against main's package: MAP22 differed where
+only MAP20 should. Mended by hand: the worktree's `build/cache-*` replaced by main's, then pack again (only MAP20
+differs).
+*Cause*: `tools/buildcache.py`, `run()`, called `_state(trace)`, which hashes what the part read, only after `make()`;
+the maps' modules had been imported long before, so the merge's new `map_dayreturn.py` was hashed for the old map.
+*The rule now*: each thing a part reads (file, folder's list, path asked after, zip entry, module looked up) is looked
+at just before its first read (`Trace.note`; what a part reads is known only as it reads) and again after `make()`; the
+part is kept only when nothing differs, else stderr says "sources changed during the build, not cached (...)".
+`build/cache-checks.json` the same (`tools/build.py`, `_checks_key()` before and after the checks). Keys and format are
+as they were: kept results stay valid; the second look costs under 1.5 s of a build. Test: `tools/test_buildcache.py`
+(its head says how to run it). A module the process had loaded before the part imports it (of the real parts only gen's
+`buildtime`, from `tools/build.py`) counts as it was when loaded, and is in the key now (until then it was not at all:
+`Trace.uses`, `_loaded`). So a thrown-away pack's `build/cache-*` need no longer be deleted. Still: always pkgdiff the
+pack against main's package.
+Not mended, the same gap in a narrower place: `build/proofs.json` and `build/puzzle26.json`, `puzzle27.json` take
+their key before, but do not look again after (a solver changed between the key and its run is kept as the old one's).
+
+**MAP20's stubs (2026-12-24)**, on main 6ec7bacd. Not only 151: every wet frame of MAP20 showed the band (with its water
+30 over the sill, from GREEN's far side, at all nine stands or nearly), since each stub had its basin's tag.
+- *Plan 1*, the whole stub without the tag (tried on 151): the band is gone, but the 3D floor draws its side where it meets
+  a sector without it, and that is now the portal line: a sheet of water stood over the empty frame's picture and over a
+  leaf hung alone, seen from over the water and from under it. Not taken.
+- *Plan 2*, taken: `ajarmap.recess(stub_dry=True)` cuts the stub in two 1 behind the portal line; the sliver at the line
+  keeps the tag, the rest has none. The water's side then stands behind the frame's picture. What is left of the band is
+  an edge 1 deep, a thin line at most from close by.
+- *Which*: all of MAP20's tagged recesses: 101, 102, 107, 108, 109, 111, 112, 113, 121, 131, 133, 135, 141, 142, 151, 152,
+  161 to 164, BLUE's and GREEN's far sides, the four brass frames of the two night rooms (`way_pair` with a grate; MAP20
+  alone calls it), the left-handed bath's two empty recesses. None had a reason to keep the tag. The default is as it was:
+  lift cars, belts and other maps' stubs keep the recess's tag.
+- *The own side*, main against new, the water held and its surface still, seven stands (120 straight, 60 out and 40 aside,
+  close at the sill), both backends, own light and full: 151 (dry, at -20 and at its brim, the eye over and, lowered
+  to 8 under the surface, under it; empty, BLUE, GREEN, a TEAL leaf alone), 101 (water 30, 60 and 200 over the sill), 113,
+  BLUE's far side in the reservoir: the same but for single pixels.
+- *Through the doors*, the real door hung, OpenGL against GLES: every band gone. Two things differ there still, as they did
+  before: BLUE's far side through 101 shows the reservoir's window brighter under GLES (glass and water drawn in the
+  other order; not foreign), and **131 through GREEN's far side, 76 out and 120 aside, a small patch of K's water** from the
+  strip beside the door (3840..3888, 2080..2156), which touches 131's portal line: mend A's kind, not made.
+- *Checks*: only MAP20's wads differ from main's in both packages, by 28 sectors more (28 stubs in two); mapcheck 0 problems as
+  main's. All 24 smoke modes on both packages, the same counts, 0 failed (7 stops in PaneViews as on main). In the modes
+  without monsters every level, flow and tic is the same; where monsters are, their random waits differ, as main's do from one run
+  to the next (the Pair's company quiet at t=11549 and 11544 in two runs of main, 11539 here). MODE=6 counts the copy's and the
+  secret night room's map lines: 6 more each.
+
 ## MAP21's three: the design, and the goods lift's rough version (2026-12-24)
 
 Owed's C items of MAP21 (the lift car as a bridge, bones as a rule of play, Ajar's own company in two times). Claude
@@ -74114,6 +74209,567 @@ fought walk in it): the proof as before (16 door actions, 4,299,141 states, 0 st
 1 (107), 2 (17), 9 (49), 44 (10); MAP24 MODE 6 (96); MAP25 MODE 23 (11); MAP28 MODE 5 (16) and 9 (66); MAP20 MODE 10
 (33): 0 failed in each. Not fought by script and not played by Vadim: the six monsters NOW of the lift's room, the two
 lodgers among the other monsters.
+
+## MAP30's ammunition counted against its monsters (2026-12-24, task map30-ammo-count; a worker on Opus for Claude on Fable)
+
+What the proposal to Vadim is decided from: a count, three new fought runs, four options. Nothing in the game, the generator
+or the tools changed, nothing is chosen. All of it is "Resident", the skill the fought run plays (skill 3 of 4), on main's
+package of 3d3b54c4.
+
+**In short: both, and by place.** NOW, from the street before the picture house to X2, it is the *map*: the market's sixteen
+monsters come out into the street at whoever stands before the picture house, and the way's ammunition was reckoned without
+them. AFTER, in the theatre and the hotel, it is mostly the *hand*: a rocket launcher, bullets and shells stand in the rooms
+beside his way, behind doors torn open, and the hand walks past them. A player who looks into no room is as short there as
+the hand.
+
+**How it is counted.** Every monster and pick-up out of the built map (MAP30.wad), put to the area it stands in; the walk's
+own points (`map30test.zs`, `Walk`) are "the necessary way". A pick-up is *on the way* when a man walking it sees it before
+him within 1024, or passes within 200 of it; *aside* when he sees it only by turning his head (through a doorway he passes);
+else *hidden*. One number for all: **a shell is 70 of health** (all its pellets hit), a bullet 10, a rocket 100, as in
+`budget.py`. "Shells' worth" below is health or damage divided by 70. A dead sergeant leaves 4 shells, a chaingunner 10
+bullets, a zombie 5.
+
+### The table
+
+Gives: shells/bullets lying on the way; "dead" what its monsters leave; "worth" the two together in shells' worth. Asks: its
+monsters, and their health in shells' worth. In, spent: shells/bullets the hand had at the area's first fight and spent
+there, runs 1, 2, 3. Deaths: runs 1, 2, 3.
+
+| Area, in the walk's order | gives | dead | worth | seen only aside | asks | in | spent | deaths |
+|---|---|---|---|---|---|---|---|---|
+| AFTER, the square (the stop) | 48/0, the shotgun | 0/5 | 49 | | 3: 2 | 48/50, 48/50, 48/50 | 4/0, 1/0, 1/0 | 0 0 0 |
+| NOW, the square and its gateway | 20/70, the chaingun | 8/10 | 39 | | 5: 5 | 44/50, 47/50, 47/50 | 58/6, 77/70, 56/32 | 0 2 0 |
+| NOW, the High Street north of y -2000 | 16/10, the super shotgun | 8/30 | 30 | 4 shells in the arcade | 12: 12 | 24/124, 6/80, 18/108 | 13/30, 17/6, 20/54 | 0 0 0 |
+| **NOW, the street before the picture house** | 8/10 | 0/0, the market's 12/20 | **9**, with the market's dead 24 | the market | 8: 30, **with the market's 16: 73** | 23/134, 13/84, 26/84 | 31/144, 25/88, 30/94 | 2 1 2 |
+| NOW, its front and foyer | 4/0 | 8/0 | 12 | | 4: 3 | 4/10, 8/26, 16/10 | 12/20, 12/22, 16/0 | 0 0 0 |
+| **NOW, the auditorium** | 4/10 | 0/0 | **5** | | 7: 12 | 4/0, 0/14, 4/10 | 4/0, 4/14, 5/20 | 1 2 1 |
+| **NOW, X2 and X1** | nothing | 8/0 | **8** | | 15: **33** | 0/0, 4/0, 3/0 | 0/0, 2/0, 3/0 | 1 0 0 |
+| THEN, the street | nothing | 0/0 | 0 | | 2: 2 | 8/0, 6/0, 8/0 | 8/0, 6/0, 8/0 | 0 0 0 |
+| THEN, the picture house | 20/0, the berserk | 0/0 | 20 | | nobody | 20/0, 20/0, 20/0 | 20/0, 24/0, 17/0 | 0 1 0 |
+| THEN, the market and X3 | 0/80 on a stall | 8/10 | 21 | | 16: 25 | 8/10, 4/10, 9/10 | 8/2, 4/34, 9/0 | 0 1 0 |
+| AFTER, the theatre's corridor and wings | 20/0, 1 rocket | 0/0 | 20 | **the launcher (2 rockets in it)**, 6 rockets, 50 bullets | nobody | 20/18, 20/61, 20/10 | 24/18, 20/61, 20/10 | 1 1 1 |
+| **AFTER, its stage and stalls** | 20/0, 5 rockets | 16/20 | **39** | 20 shells, 5 rockets (the pit) | 35: **78** | 16/0, 20/0, 20/0 | 37/0, 33/0, 43/0 | 3 0 5 |
+| AFTER, the foyer, tunnel 2 and the lobby | 0/10 | 4/20 | 8 | 4 shells | 9: 8 | 15/0, 23/0, 9/0 | 8/0, 26/0, 13/0 | 0 1 2 |
+| **AFTER, the hotel's hall** | 4/10 | 8/20 | **16** | 20 shells, 7 rockets | 10: **20** | 11/0, 12/0, 0/0 | 23/0, 1/0, 8/10 | 1 0 0 |
+| AFTER, the dining room and the kitchen | 20/50 | 0/0 | 27 | | 3: 10 | 0/50, 0/0, none | 5/20, 10/2, none | 0 0 0 |
+
+The areas are the fought table's (`FoughtArea`), which puts the hotel's room 102 (3 imps, 4 shells, a clip) with the lobby. A
+monster is counted where it stands, not where it comes to: the six at the exchange, the cacodemons and part of the archway's
+come north to him in the square, X2's seven come through frame b into the auditorium, the house's cacodemons and demons into
+the wings. That is why the hand spends in the wings, where "nobody" stands. (X2 and X1's 33 are X2's 25 and X1's 7, each
+rounded.) BEFORE nobody, no ammunition. The AFTER street before the breach gives 4 shells and 20 bullets more once he comes
+out by tunnel 3.
+
+### 1. What the map gives
+
+*Weapons*, where each is first got: the shotgun at the start; the chaingun in the forecourt NOW; the super shotgun at the
+exchange's porch NOW; the berserk in the foyer THEN. **The rocket launcher nowhere on the way**: one under the market's clock
+NOW, one in the star's dressing room AFTER. On the way lie 6 rockets AFTER, useless without it (the hand ended each run with
+10). No plasma. Without a backpack he holds 50 shells and 200 bullets, and the first areas give more than that: about 29
+shells' worth of what lies between the stop and the canopy cannot be picked up by one who fights thriftily.
+
+*Off the way:*
+- **The market NOW** (the launcher with 2 rockets, 10 rockets more, 40 shells, 50 bullets, a backpack, blue armour, three
+  medikits; about 64 shells' worth, the backpack's few not counted). 970 from the street to the clock, as much back. From the
+  street he can see two shell boxes, the bullet box and one of the rocket boxes through the north gateway, 930 to 975 away
+  and at right angles to his walk; the launcher not. What points him there: the town plan and the route board's third line,
+  THE MARKET, both at the stop. Nothing says there is a weapon in it. Going in brings X3's four (10 shells' worth) out by
+  frame c.
+- **The lane**: 50 bullets and two stimpacks behind the auditorium's back exit, some 140 from where he stands before frame b,
+  by USE on the doors; a sergeant and two zombies stand there with their backs to him. Not seen from the way, nothing points
+  there. 4 shells in the arcade, seen from the street at 434 with two spectres before them.
+- **The theatre's three dressing rooms AFTER**, on his right in the corridor, some 300 in, doors gone. The star's: launcher,
+  7 rockets, a medikit; the second: 50 bullets; the first: 8 shells and a medikit, not seen from the way. He walks past each
+  doorway at right angles.
+- **The hotel's six rooms**, 200 to 280 off the hall, doors gone, a nest in each: 28 shells, 7 rockets, two clips (4 of the
+  shells and the clips he sees before him, the rest only aside).
+- **The cloakroom AFTER**: a backpack, some 1000 from where he crosses the foyer, not seen.
+- The four secrets hold no ammunition (two soulspheres, blue armour, a megasphere).
+
+*Other skills*: the same pick-ups at every skill, but the game gives half as much again for each at "Just visiting", a
+quarter more at "Short stay". On the way with the market's come out: 145 monsters on "Resident" and as many on "Night shift"
+(they hurt half as much again), 112 on "Short stay", 76 on "Just visiting". Reckoned as in 5, at a fair aim, on the way
+alone, "Just visiting" is never short, "Short stay" by 16 shells (all round X2 NOW), "Night shift" as "Resident".
+
+### 2. What the map asks
+
+On the way 129 monsters, 16,800 of health, 240 shells' worth; with the market's sixteen 145 monsters, 19,780, 283 shells'
+worth. By kind the dear ones are few: NOW 3 cacodemons, 1 + 2 hell knights, 1 + 2 revenants (the second numbers X2's); THEN a
+hell knight and a revenant; AFTER in the house 2 knights, 2 revenants, a mancubus and 3 cacodemons, in the hotel a knight, a
+revenant and a mancubus.
+
+**The market's sixteen** (5 imps, 3 sergeants, 2 chaingunners, 3 demons, 2 hell knights, the baron; 2,980 of health, 43
+shells' worth) were designed as a choice ("the market is a choice"). They are not: eleven of them have a straight line of
+sight to the street before the picture house, they face it, and in all three runs the kinds killed or taken out NOW add up to
+all sixteen of them (in run 1 to all but one chaingunner), the baron and both knights each time; X3's two revenants never
+came. They ask more than the street's own eight.
+
+*Need not be killed*: the two spectres in the arcade and the lane's five; in the house the two revenants and the mancubus in
+the gods and the two knights in the pit, who never leave their places (PLAN.md, "Stage 3 as built"), 2,200 of health in all,
+31 shells' worth, but they shoot at him as he crosses; the hotel's nests, asleep until he passes their doorways, who then
+come into the hall.
+
+### 3. What `budget.py` says
+
+`budget.py map_asyouwere`: skill 3, 172 monsters, health 21,820, ammunition worth 40,530, **x1.86**; skill 1 96 monsters,
+x3.02. It knows only the whole map, not a place, not an order; `reckon()` can take a part. By times (this count, his start in
+it): the way NOW x1.65 at X1 (the note of 2026-12-13 had x1.60), the way to the end of THEN x1.62, to the end of the hotel
+x1.30. The house's rule is 1.6.
+
+Why it says plenty where the hand is dry:
+- **It takes the market's company and its prize together, or leaves out both.** In play the company comes and the prize
+  stays: NOW's way is then not x1.65 but **x1.25**, and the way to the hotel's end x1.15.
+- It counts every room, both launchers and both backpacks' rounds, and rockets for one who has no launcher. The ammunition
+  seen only aside, AFTER, is worth 80 shells; the way alone gives AFTER x0.95 of what it asks.
+- It knows no order and no limit of 50 shells: the plenty is in the first three areas, the need from the fourth on.
+- It counts MAP01's five and the old hall's supplies, past the breach, and the freed street's tenants.
+
+### 4. What the hand had and spent
+
+Three runs, each to THE END: 9, 9 and 11 deaths (81, 89, 98 fights). **22 of the 29 deaths with nothing left to fire** but
+rockets without a launcher. Shells spent 255, 262, 249 of 274, 276, 273 got; bullets 240, 297, 220 of 240, 295, 220 got and
+the pistol's 50; 10 rockets each run, none fired. Lost in every run: the street before the picture house, the auditorium, the
+theatre's corridor and wings. Dry in every run: the street and the auditorium NOW, X2 NOW, the street and the market THEN,
+and AFTER the wings, the stage and stalls and the hotel's hall. So the places are those of the runs before; the stage and
+stalls were won once in three, the hotel's hall twice. (`downTheHeapIntoTheStalls` failed in run 1, not in 2 and 3; the task
+`fought-stalls-step`'s.)
+
+*What `fights.txt` does not hold*: the ammunition as he came in. It has what he held as each fight closed and what he spent
+in it. "In" above is the first fight's two added up, so it has in it what he picked up on the way to that fight; what he
+picked up is in the log ("Picked up a clip."), not in the table.
+
+### 5. Map or hand
+
+**The hand's part.**
+- *His aim*: in the fights where nobody else killed anything he paid 1.4, 1.7 and 1.7 of damage for a point of health. All
+  pellets hitting is 1; a fair aim, taken here, 1.25 (four in five hit); the house's rule allows 1.6. So he shoots about as
+  badly as the rule expects, a third worse than a fair player.
+- *What he walks past*: AFTER the launcher and 7 rockets, the 50 bullets, most of the hotel's rooms (he took 4, 0 and 8
+  shells there of 28). Not that he cannot get there: he looks about him every 8 tics, some 40 units of walking, and a doorway
+  lines up for him over 16 to 36 units, so he mostly misses it. (Worked out from the map and his code, not watched.) THEN the
+  bullets on the stall: all 80 in one run, 10 in another, none in the third. In the shells he misses little: he got 273 to
+  276 of some 285 (184 lying on the way, 80 the dead's with the market's, the pit's 20).
+- *Shots at what he need not kill*: he shoots all he sees within 1024. Not measured (the log does not say at whom each shot
+  went).
+- *A death* costs him no ammunition and gives none: health 100, armour gone, ammunition as it was. At a second death in the
+  same step what he sees is taken out, 3,260, 3,350 and 5,250 of health a run, which *helps* him: without it he would have
+  been dry sooner. A player's death loads a save and gives the fight's ammunition back.
+
+**The map's part**: the same walk reckoned for a player of a given aim, who takes all that lies on the way, never holds more
+than 50 shells and 200 bullets, kills everybody on it, the market's come out. Short by, in shells, and where:
+
+| | takes only what is on the way | looks into the rooms AFTER as well |
+|---|---|---|
+| fair aim (1.25) | **74**: X2 NOW 30, X1 1, the THEN street 2, the stage and stalls 30, the lobby 1, the hotel's hall 9 | **33**, all NOW: X2 30, X1 1, the THEN street 2 |
+| the hand's aim (1.6) | 162: the street NOW 21, the auditorium 7, X2 41, X1 4, the THEN street 3, the house 66, the lobby 4, the hall 16 | 87: the same up to THEN, the house 12 |
+
+So with the best will he comes to X2's two knights and two revenants with next to nothing. If the market's company stayed in,
+the 33 would be 0. And one who goes *into* the market after the street's fight and takes the prize is short by 10 in all at a
+fair aim (0 if he looks into the rooms AFTER): the map does hold the answer, 970 off the way, and does not say so.
+
+### The options
+
+"Short" is as in the table above, for a fair aim: on the way alone / with the rooms looked into. Now: 74 / 33. They can be
+joined.
+
+1. **More on the way, where it runs out.** NOW: the 4 shells under the canopy (2100, -3240) and the 4 on the auditorium's top
+   tier (1610, -3340) become boxes of 20, and a third box stands by frame b beside the clip and the medikit (1260, -3530): 52
+   shells more. AFTER: a box of 50 bullets in the green room, by the shells there, and a second box of shells at the stage's
+   back. Short **4 / 0** (at the hand's aim 91 / 32). *He sees* boxes where a handful of shells lay; no fight changes. The
+   baron and his company still come out at him.
+2. **The market's company stays in the market** until he steps in (turned from the street, or moved out of its line; which of
+   the two holds is to be tried). Short **38 / 0**: NOW is mended by it alone, AFTER is left to the rooms. *He sees* the
+   street before the picture house with its own eight only, and the hall dark across it; the market is the choice the design
+   meant, launcher for a big fight. It takes the walk's biggest fight from the player who does not go in.
+3. **The launcher where he sees it.** (a) AFTER: the star's launcher and its rockets into the green room, where he comes out
+   of tunnel 1: the house's 6 to 11 rockets are then of use. Short **54 / 33**. (b) NOW: the market's launcher and its two
+   boxes just inside the north gateway, in sight of the street, in place of under the clock. Short 49 / 17; (a) and (b) 38 /
+   17. *He sees* a rocket launcher before the big house, and across the street a prize worth crossing for. NOW stays short at
+   X2. With 2, (a) is short 18 / 0.
+4. **Fewer in the two dearest places.** X2 NOW one hell knight and one revenant instead of two of each (800 less); in the
+   gods AFTER one revenant, no mancubus (900 less). Short **44 / 19**. *He sees* a smaller rush out of frame b while he
+   stands in the aisle, and one sniper in the house's back instead of three.
+
+*The map left as it is* would be right only if a player is meant to find the market's prize NOW and look into the dressing
+rooms AFTER; the count does not say that he does. Joined: 1 and 2, 0 / 0 (at the hand's aim 38 / 0); 1 and 3a, 0 / 0 (71 /
+32); 2 and 3a with the one box by frame b, 0 / 0 (69 / 3). The rule of 1.6 on the way alone is met by none of them at the
+stage and stalls.
+
+### What the count cannot tell
+
+- How a player aims, whether he looks into rooms, and what he brings: the walk starts with a pistol; one who comes from the
+  maps before has their weapons and rounds, and MAP30 takes nothing from him.
+- Monsters killing each other: 28 of 134, 20 of 129 and 18 of 109 dead were killed by others. The reckoning has none of it,
+  so it is on the hard side by a sixth to a fifth of the kills, less in health.
+- The fist, the berserk and running past: none counted. Nor health: it is ammunition only.
+- Sight is worked out from walls, floors and ceilings, not through hung doors, not past bodies or fences, at full light. The
+  market's boxes seen at 950 by night may not read at all.
+- The options are reckoned, not built or walked: whether a turned company stays asleep, and whether the new spots are free
+  floor, is for the task that builds one.
+
+The counting scripts were kept out of the repository (the task's scratch folder); the fought runs were not changed.
+
+## MAP22's lodgers (built 2026-12-24)
+
+Built by a worker on Opus in task `map22-lodgers`, on the model of "MAP21's lodgers" above.
+
+**In the level** (`tools/map_dayreturn.py`, THE LODGERS NOW, after everything else, room 106 and the lobby on its side
+too, so that nothing placed before moves or changes its number). Two lodgers (`AjarLodger`, thing 20005) at the old bus
+NOW, where MAP10 has its two; none THEN; each in one frame, asleep until the player is within 320:
+- door 2's, frame 101, at (-192, -24): every skill, since it is the one that shows the rule. RED hangs THEN in 121 at
+  the start, so old RED is in 101 NOW and this lodger is gone from the level's first tic; it is there once RED is taken
+  down THEN;
+- door 7's, frame 102, at (192, 168): "Short stay" and up.
+They have no tid: not of the square's company (2201), the turn does not wake them. No new ZScript for the law:
+`AjarLodger.TimesLaw` works in MAP22 as it stands. The model (`tools/puzzle22.py`) is not changed.
+MAP22 has 229 monsters at skill 3 with them (227 before; 117 at skill 1, 177 at skill 2; the bound is 200 to 250).
+Ammunition over the monsters' health at skill 3: the square 7.19; the square, the museum and the observatory now with
+all of THEN 1.69 (1.6 is the least allowed: whatever adds monsters THEN without supplies comes near it). No ammunition
+was added. The generator counts the budget's two lines with the square in them and the monsters again after the two.
+
+**MODE=24** (`tools/smoke_MAP22_24.cfg`, it quits on `ajar_done`; TIMEOUT=900). The player is posed, the doors are hung
+and taken down by USE THEN, every other monster and every ambush is removed. Two NOW and none THEN; door 2's gone at its
+first tic under old RED and not seen for 500 tics with the player before door 2; RED taken from 121: back asleep, out
+when he is near; RED hung again while it is out: gone at once and for 500 tics; door 7's asleep through all that, then
+out of its own frame; put THEN by script: home at once; both shot: the level's total unchanged, 2 kills more; dead under
+old RED it stays dead.
+- The clocked door hung in 122: its other self stands in 102 NOW, which is no old door, so the law does not hold and the
+  lodger is not "gone". The frame is shut to it as any with a door in it: at home it wakes when he is near and does not
+  come out (400 tics); out already, it is shut out: hurt, it finds no frame to go back into and hunts on (500 tics). It
+  comes out again once the door is taken down. In 500 tics it did not walk THEN through the hung door.
+
+**Checks**, on a package whose scripts are, byte for byte, those of commit 541a3449 and whose map is made by its
+generator: the build; the proof as before (10 door actions, 1,387,744 states, 0 stuck); squarecheck --strict passed. By
+hand (the build does not run them): mapcheck, thingcheck and itemcheck on map_dayreturn give the same lists as without the two
+(30 lines, 0, and the lobby gallery's soulsphere OUT OF REACH, which is reached through the frames). Smoke, 0 failed in each: MAP22
+MODE 24 27 checks, 1 124, 2 14, 14 19 (2 and 14 are the modes that keep the level's monsters). MAP10 MODE 1 to its end
+(it counts no checks): its 12 ambushers, no script error. MAP22's other modes were not run: they remove every monster,
+the two with them, in their first tic.
+
+**Not checked**: nothing played by hand; the two in a real fight with the square's company; a lodger that walks THEN by
+itself through the hung clocked door (only one put there by script).
+
+**The last round** (2026-12-24, the package of 55a94913, main in it; main had brought notes only): MAP22 MODE=24 27
+checks, MODE=1 124, MODE=2 14, MODE=14 19, 0 failed in each.
+
+## MAP22: the hotel NOW behind door 1 (built 2026-12-24)
+
+Task `map22-hotel-now`, built by a worker on Opus from the session's settled design. Door 1 of MAP22's old bus was Doom's
+stone; MAP10, the same square on the same night, has the hotel behind it. Now MAP22 has it too.
+
+**In the level** (`tools/map_dayreturn.py`, "THE HOTEL NOW"). Door 1 NOW is a fixed doorway (number 10: line ids 160 and
+260), both ways, onto the hotel NOW: MAP02's ground floor lifted by the calls MAP10 uses (`ajarmap.excerpt` of
+`map_hinges2.m`, `sidetrace.blind`), at MAP10's place, which is THEN's hotel less (0, 12288) exactly (asserted). Compared
+sector by sector and line by line with MAP10's: the same 153 sectors, no line different but the doorway's numbers.
+Nothing collided: the level's control sectors lie west of everything, the hotel among it.
+- Rooms 101 to 104 open, 105 and 106 nailed up; frame A's rectangle poured full in the lobby's floor, frame B's outline
+  bricked over the gallery's doorway, the doorway itself a blind recess.
+- MAP10's company (5 zombies, 5 imps, 2 sergeants) and pick-ups (shotgun, shells, clips, stimpacks, the lobby's armour),
+  standing. Not tid 2201: the turn does not wake them. The part "hotel now" of the budget: 12 monsters, 460 health,
+  ammunition 5.24 times that at skill 3, with nothing added. They are the last of the fights' things, so that no
+  other monster's place in the thinning by skill moved.
+- An optional place: no door, no key, no frame, no stand.
+- The route board NOW: lamp 1 is lit for good, as MAP10's; 3, 5 and 6 as they were. Door 5 is still stone.
+
+**MAP22's own against MAP10's**: no RED leaning there; no Stray door's place in the kitchen (plain wall); no fixed old
+bones on the gallery. The bones come by the law (`then.zs`, `kennel.zs`): the baron the turn brings onto the gallery
+THEN, killed there, lies NOW at the twin of the spot he fell on, a step 24 high. Mind the law's other half, as
+everywhere in MAP22: while the clocked door hangs nowhere, a baron still alive THEN shows NOW as his bones as well.
+The bones open no way: the highest floor to stand on in the lobby is 40 (the desk, the sofa's back), bones on it and a step
+up from them reach 88, the gallery is at 112; the nailed doors and the recess's back are one-sided walls.
+
+**The automap** needed nothing: it goes by the time's half of the map.
+
+**Numbers**: 239 monsters at skill 3 (227 before; 123, 184, 239, 239 by skill); the bound of 250 is untouched. With the
+two lodgers of task `map22-lodgers` 241.
+
+**The model** (`tools/puzzle22.py`): a region hotelN and the walk sqN to hotelN and back. 10 door actions, 1,454,656
+states (1,387,744 before), 0 stuck, lost for good only bayN and bayT. In the build 2029 MB at its peak (the cap is 3 GB)
+and 360 s, on a machine under a load of 45 to 60; about 170 s of processor time by itself.
+
+**MODE=25** (`tools/smoke_MAP22_25.cfg`, TIMEOUT=600; `Hotel25` in `map22.zs`), 24 checks: the company counted, none of it
+the square's; no door, key, frame or fixed bones, one portal line in the place; in by door 1 and out by real movement; 101
+to 104 open to USE, 105 and 106 not; frame A's floor whole and walked over; frame B's doorway blind; no bones NOW before the
+turn, none while the baron THEN lives with the times joined; killed THEN by the script, his bones NOW at the twin of
+where he fell; from a hell knight's bones under the gap in the gallery's rail no way up. Then 13 views (and one before the
+kill), a picture each.
+
+**Checks**, on the package of commit b3bf322d (against main's it differs in `MAP22.wad` and `map22.zs` alone):
+- The build: MAP22 NOW's square against MAP10's 0 differences (`squarecheck --strict`; a bus's door places are set aside
+  there, so door 1's stone was in no table), doorfacecheck 0.
+- `mapcheck` new against main: two WALL lines (the torches of the upstairs hall, scenery out of reach, as in THEN's copy
+  and in MAP10) and the two SLOT lines at the kitchen's counter that THEN's kitchen has; `thingcheck` 0; `itemcheck` the
+  one OUT OF REACH of before (the prize on the gallery THEN).
+- MAP22's modes, 0 failed in each: 1 (124 checks), 2 (14), 8 (34), 9 (34), 11 (24), 12 (1), 14 (19), 15 (6), 16 (7), 18
+  (351), 19 (3), 20 (607), 21 (2), 22 (3), 23 (4), 25 (24), 40 (10); 3, 4, 5, 6, 7, 10, 13 and 17 are pictures without
+  checks: run to their end. MAP10 MODE=1 (it has
+  no checks of its own): its 12 ambushers come, as ever.
+- `portalcheck`: for door 1 NOW (portal 160) the same one sector with `--shown` as for MAP10's door 1 (151) and for THEN's:
+  the square's west strip; the hotel's side (260) clean. So nothing viewed with `glesview`.
+- **What it costs** (`stat vm`, the square NOW from the start's place, the company asleep to begin with, main's package and
+  this one side by side, three runs of ten readings each): scripts 397 ms a ten tics before, 493 after (209..555 and
+  139..798), calls 369,000 and 466,000. About a quarter more, on a machine under a load of 57, where the runs of one
+  package differ by as much. With every monster killed both are the same (39..100 ms, 70,000 to 92,000 calls): what is added
+  is the twelve monsters, and one more open door for every monster to look through (`AjarSense`).
+
+**Not checked**: nothing played by hand; the fight in the hotel NOW (no monster was fought there); the frame rate on Vadim's
+machine; a monster of the square led in through door 1 or one of the hotel's led out (the doorway is built as the others).
+
+**Joined with the lodgers and checked together** (the last round, 2026-12-24, the package of d54d142d, main's lodgers in
+it): the proof 10 door actions, 1,454,656 states, 0 stuck; MAP22 MODE=25 24 checks, 24 27, 1 124, 2 14, 14 19, 18 351,
+20 607, 0 failed in each. 241 monsters at skill 3 with the two lodgers.
+
+## The fought walk: the step into the stalls (2026-12-24, task fought-stalls-step; a worker on Opus for Claude on Fable)
+
+MAP30's `downTheHeapIntoTheStalls` failed again after the point at x 904 (above). Test code only: no map and nothing a player
+meets changed.
+
+**The cause: he is in the pit, and the walk goes straight on.** (1079,384,-48) are the theatre's numbers, another place than
+(941,187): the pit before the stage, at the foot of the heap's spill. In the fight on the heap or the stage's edge a blow, or
+his own pace off a tread, takes him down there (floor -48; the spill's foot is 32 over it, and where he gets onto the spill beside it, it ends against a block of the fallen wall). The
+fight over, the walk went on with its next point on the heap, (1080,208), straight against the spill for the step's 900 tics.
+The ammunition task's failed run of the same day, at (1032,352,4), is the same leg: out of the pit, toward (1032,208),
+against the spill one piece further up. *Not the map's fault*: out of the pit there is the way a player takes, its step on the west
+side, the stalls, and the heap by its lane.
+
+**A second cause, found on the way.** Off the heap's last tread he can still be in the air as he passes x 904; that is no
+arrival for the step (it asks for the floor), and his pace carries him on against the seats, 16 high, where he stood at (822,203,16). Seen
+in one short run of the first version.
+
+**The mend.**
+- *In the tool* (`foughtwalk.zs`, `Round`, `FindRound`, `Search`): a leg on which he does not get 8 units on in 35 tics,
+  with no straight free way to its end, is walked round on foot: a search on a grid of 16, 1024 each way, no step or drop over 24, no door, no
+  hurting floor, none of the lines he keeps off in a fight; first round the things that stand there, then past them. Six times at most for one goal.
+  For the walk's legs (a map's test asks `Round` where it drives him: MAP30's `Drive`) and for his own way back to where he left the walk (`Step`, so MAP17
+  and whatever map comes next has that without a change). Not for supplies: what is not had on the straight way is left as before, so
+  that the tables can be set beside the old ones. The log: `FOUGHTNOTE ... got nowhere at ... round it on foot`. General, since any map with a pit
+  or a ledge has it; one more point would not have helped, he can fall from any part of the heap.
+- *In MAP30's test* (`BackAt`): at rest more than 12 off a step's last point with the step not over, he goes back to it, slowly, so that he
+  stops there. `Rest` logs every 20 tics what he stands against. The point at x 904 stays.
+
+**The short way**: `tools/fought.sh MAP30 48 <out>`, steps 22 to 25 alone, from tunnel 1 to the foyer, 3 to 5 minutes. He starts
+with what a full run had there (`TheatreArms`: three guns, no shells, 20 bullets, health 43, no armour). True to the full run
+in the theatre's monsters, the walk and the hand; not in the exact health and ammunition, which differ from run to run, and the street's monsters are all still
+alive (out of sight and hearing). It fails less often by itself than hoped: the pit's fault did not come in 3 short runs without
+the mend. So it was forced as well, in a trial package not kept in the code (`shove.py`, `slide.py` in the scratch folder): he is put into the pit on the way to (1080,208).
+
+| Runs | the step |
+|---|---|
+| full, the code before | 3 of 3 passed (and 2 of 3 in the ammunition task's, 1 failed at (1032,352,4)) |
+| forced into the pit, without the mend | failed, at rest at (1080,352,20) for 900 tics |
+| forced into the pit, with it | 3 of 3 passed: each at rest at the same spot for 35 tics, then round on foot |
+| forced onto the seats, with it | passed, back to the point |
+| short, with it | 10 of 10, no walk check failed |
+| **full, with it** | **5 of 5 passed** |
+
+The five full runs, each to THE END, no walk check failed:
+- run 1: 90 fights, died 14 times, low 7, dry 26, taken out 26, 30648 tics
+- run 2: 76 fights, died 10 times, low 9, dry 25, taken out 10, 27765 tics
+- run 3: 95 fights, died 13 times, low 18, dry 27, taken out 15, 29893 tics
+- run 4: 79 fights, died 9 times, low 3, dry 23, taken out 23, 29597 tics
+- run 5: 75 fights, died 12 times, low 5, dry 22, taken out 30, 29502 tics
+Lost in all five: the stage and stalls AFTER (3, 2, 5, 3, 5 deaths), the corridor and wings AFTER (2, 2, 1, 2, 3), the auditorium NOW (1 each). The hotel's
+hall, lost in all three runs of the section above, is lost here in three of five (2, 0, 2, 0, 1).
+In run 2 the fault came by itself: down in the pit at (1136,400,-48), his way back to the stage shut, round on foot in 6 points, and the step passed.
+
+**MAP17's fought run**: to MAP18 after 14,685 tics: 35 fights, died 3 times (steel door A once, the canteen and gallery twice), taken
+out 3; no walk check failed. No way round was needed in it.
+
+**Checks.** A full build of the worktree, clean. `tools/pkgdiff.py` against main's package: of 8,480 entries only `foughtwalk.zs` and
+`map30test.zs` differ, and MAP07, MAP08 and MAP34, which main had moved meanwhile; the classic package identical. 0 failed each: MAP30 1 (34 checks)
+and 2 (39), MAP17 1 and 2. The runs were made on main's package with these two files put in: `pkgdiff.py` finds it
+the same as the built one but for those three maps.
+
+**Not sure.** How often he falls into the pit (one of the five full runs, by the note above). A way round is not looked for over a drop of more than 24, nor through a door:
+a fall into a place with no other way out still ends in the step's time-out, with the note "no way round found". MAP17's
+walk is posed before its frames and asks `Round` only through `Step`.
+
+## The fought walk: MAP21's and MAP29's walks (2026-12-24, task fought-map21-map29; a worker on Opus for Claude on Fable)
+
+The next two maps on the tool of "The fought walk by script" and "The fought walk: the hand sidesteps" (above). Test code only:
+no map, nothing a player meets. `tools/fought.sh MAP21 50 <out>`, `tools/fought.sh MAP29 52 <out>`; MAP21's run is 29,000 to 30,000
+tics, 15 to 25 minutes on a busy machine, MAP29's 15,700 to 17,000, 6 to 12 minutes.
+
+**How they are wired.** `AjarFoughtWalk.On()` names both, so `ajar.zs` leaves their monsters in; the hand's own code is untouched.
+- *MAP21, MODE 50*: the walk of mode 1 (`map21.zs`, `LongRunTest`). `Holds` before its clock, no god mode, no "no target",
+  nobody taken out, the ambushers stay. `FoughtArea`: the hall, the vestibule, the pocket with the corridor's south end, the
+  corridor's middle and north end, the cellar's landing, its pit and store, the goods bay, its gallery, the bay cellar, optics, the lobby, the
+  night room, the goods lift, each THEN or NOW.
+- *MAP29, MODE 52*: the walk of mode 6 (`map29test.zs`), the night, the morning, the day and home NOW. The same, and the hand is not
+  asked while the wait or the scene runs or he is frozen. `FoughtArea`: `Region`'s places, "night", "day" or "NOW".
+
+**What the walks needed to go on after their fights.** MAP29: nothing on the way; one check, `gateDownAfterTheTurn`, takes the tic at which
+the gate was first seen down, for the hand may hold the walk just then. MAP21:
+- *Steel doors* shut again while he fights before or in them: no nearer for 20 tics with a door's line ahead, he presses USE again
+  (`DoorAgain`, up to eight times a leg).
+- *The hatch's stair*: the belt THEN is stopped at another tic than in mode 1, and a crate that stood at its end then stands
+  there NOW, in dust, over the first step's west part. Mode 1's line (x 1872) met it in one early run (`walkTo_1872_1150` failed). Here he goes by x 1896,
+  which no crate reaches. (By where the crate can stand and where he stopped, to the unit; the crate itself was not logged.) A player
+  walks round it.
+- *A door's mouth*: back from a fight to where it found him, a few units before the door he had just come through, he can slide
+  through it again; the walk then went off on the wrong side and every later check failed (one early run, at 103). It now sees that and walks
+  through once more. **This mend has not been seen at work**: the slide did not come again in the runs since.
+- *Key 1's cyberdemon* is timed by a count that runs on in a hold; the walk's own clock stands.
+- *Left out*: the two bodies of the bones' checks (`bonesOfAKnight...`, `bonesOfACyberdemon...`), a knight and a cyberdemon set and killed
+  by script in the lobby, no part of the walk: 105 checks instead of mode 1's 107.
+
+**MAP21, three runs, from the hall to the way out** (each left for MAP22, 0 of the walk's 105 checks failed). f fights, d deaths, least
+health, shells/bullets/rockets/cells spent; the areas in the order of the walk:
+
+| Area | run 1 | run 2 | run 3 | killed by |
+|---|---|---|---|---|
+| THEN, the pocket, before 123 | 3f, 100, 3/0/0/0 | 2f, 92, 7/0/0/0 | 1f, 100, 1/0/0/0 | |
+| NOW, the pocket, the corridor's south end | 8f d2, 27/179/0/0 | 3f, 52, 24/175/0/0 | 3f, 7, 29/170/0/0 | demon, revenant |
+| NOW, the corridor's middle | 4f, 96, 7/6/0/0 | 3f, 100, 8/0/0/0 | 2f, 17, 5/30/0/0 | |
+| NOW, the corridor's north end | 3f, 75, 9/0/0/0 | 1f, 87, 3/0/0/0 | 2f, 42, 4/24/0/0 | |
+| NOW, the cellar's landing | 9f, 100, 37/54/0/0 | 12f, 87, 35/56/0/0 | 15f, 42, 38/50/0/0 | |
+| NOW, the cellar's pit and store | none | 1f, 100, 2/0/0/0 | 1f, 67, 1/0/0/0 | |
+| NOW, the goods bay | 1f, 100, 1/0/0/0 | 2f, 100, 2/0/0/0 | 2f, 92, 2/0/0/0 | |
+| NOW, the goods bay's gallery | 1f, 5, 5/90/0/0 | 3f, 14, 6/72/0/0 | 14f, 82, 6/118/0/0 | |
+| THEN, the lobby | 2f d2, 4/0/0/37 | 2f d2, 4/0/0/195 | 2f d2, 8/92/0/0 | the cyberdemon 5, hell knight |
+| NOW, optics | 2f d2, 1/0/0/23 | 3f d1, 4/0/4/36 | 3f d2, 5/70/0/0 | lost souls 2, revenant 2, cacodemon |
+| NOW, the vestibule (the hall wakes) | 5f, 100, 2/0/17/114 | 7f, 59, 2/0/16/141 | 5f, 21, 20/6/26/0 | |
+| NOW, the hall | 1f, 100, 0/0/0/52 | none | 1f, 21, 0/0/7/0 | |
+| NOW, the bay cellar (GREEN) | 3f d2, 6/0/16/0 | 3f, 200, 8/0/0/27 | 5f, 115, 9/0/4/0 | his own rockets 2 |
+| In all: deaths | **8** | **3** | **4** | |
+
+Killed 95, 118, 111 (19, 35, 32 of them by each other), taken out 24, 1, 8; three never met in each run.
+*Lost in all three*: **the lobby THEN**, key 1's ambush: the cyberdemon, by itself in sight at 5 of the 6 deaths and twice in every run, so
+it was taken out each time and never beaten (the lobby took 4 shells and 37 cells, 4 and 195, 8 shells and 92 bullets); **optics NOW**, BLUE's ambush, 5 to 8 in
+sight at once: cacodemons, lost souls, demons, the revenant.
+*A weapon ran dry in every run*: the chaingun in **the pocket and the corridor's south end**, the first fight of the level: he comes out of 103 and the
+corridor's company comes to him there. He never had nothing to fire (the shotgun had 19 to 47 shells then), and from the corridor on he had
+enough: shells 102 to 128 of 176 to 199 got, bullets 303 to 560 of 520, rockets 20 to 37 of 42 or 43, cells 0 to 399 of 300 to 560.
+*Lost in one run only*: the pocket (2 deaths) and the bay cellar (his own rockets in the small room, a thing of this hand). Three runs of the same hand before
+the last mends: 4, 5 and 8 deaths; the lobby and optics lost in all three, the vestibule (the hall's company) in two of them, which the three
+runs above won. So the vestibule is not cleared by the table.
+
+**The two lodgers** (105 and 108, NOW): shot in every run, one or two shells each, as they came out at him, before the walk hung a door
+in their frames. The hand shoots what it sees and does not know that they are led away by an old door; nothing in the level's
+rules spares them (a lodger attacks). So these runs say nothing of the lodgers' rule, and a player who fires at once does not meet it.
+**The goods lift is not on this walk**: its room is not entered. Its fights are not
+fought by script yet. Three monsters are alive and never met at the end of every run; the log does not name them, and that they are the lift's is a guess.
+
+**MAP29, three runs, from the forecourt to the way out NOW** (each left for MAP30, 0 of the walk's 83 checks failed). The night
+has nobody, NOW nobody: every fight is by day.
+
+| Area | run 1 | run 2 | run 3 | killed by |
+|---|---|---|---|---|
+| the market | 4f d2, 4/6 | 3f d2, 2/8 | 3f d2, 2/4 | mancubus 4, imp 2 |
+| the Palace (and its back room) | 1f, 88, 7/38 | 2f, 23, 9/32 | 1f, 100, 3/56 | |
+| the bank's hall | 14f, 80, 32/130 | 8f, 17, 28/120 | 13f, 100, 30/128 | |
+| the bank's lobby | 12f d3, 37/165 | 8f, 100, 33/0 | 8f d3, 20/166 | hell knights 3, imp, arch-vile, revenant |
+| the bank's vault | 4f d1, 8/17 | 5f d3, 35/198 | 2f, 100, 3/0 | arch-vile 2, imp, hell knight |
+| the well and the service stair, the staff passage | 1f, 100, 6/0 | 2f, 100, 3/0 | 3f, 68, 3/0 | |
+| the street before the gate (the walk home) | 2f d2, 18/5 | 2f d2, 5/10 | 2f d2, 17/15 | revenants 3, hell knights 3 |
+| the square (the guard) | 1f, 44, 15/0 | 2f d2, 10/0 | 1f, 92, 16/0 | mancubus 2 |
+| In all: deaths | **8** | **9** | **7** | |
+
+(Shells/bullets; no rocket fired: 5 found, no launcher. Run 2 had three fights more between two places, 1 shell.) Killed 66, 65, 61, taken out 27, 30, 29: so two deaths at one place, and the fight's rest taken out,
+in the market and in the street in every run.
+*Lost in all three*: **the market** by day, the turn's company, 8 or 9 in sight as he comes in by the gateway (two mancubuses, two hell knights, four or five imps): 100 health
+and the armour gone in two to three seconds with hardly a shell fired, and dead again soon after he is stood up; **the street before the gate** with VIOLET, two revenants before him, the hell knight and
+the demons behind. **VIOLET's company** in the bank is a third: 3, 3 and 4 deaths a run, in the lobby or in the vault as the
+fight finds him, so no one area of it is lost in all three.
+*A weapon ran dry in every run*: the chaingun in the street before the gate. VIOLET's company takes the bullets (154 to 192 in hand before it, 0 to 8 after);
+what lies in X2 and on the pavement, the walk home's supplies, is fired off in that street, and at the end he has the shotgun, 16
+to 35 shells and no bullet. He never had nothing to fire. In all shells 95 to 127 of 111 to 161 got, bullets 361 to 369 of 311 to 319 and the start's 50: all of them.
+The hand finds shotgun, chaingun and pistol only on this walk, and one armour (100), gone in the market.
+Three runs more of the same hand before the area names were last touched: 7, 8, 8 deaths; the market, the bank's lobby, the street and the square lost in all three of those. *So the square is not cleared
+by the table* (lost in 4 of the 6), and the market and the street are lost in all six.
+
+**Joined with the stalls step (the section before this one), the same day.** Both maps' legs now ask `Round` each tic, as MAP30's `Drive`
+does (`LedRound` in `map21.zs` and in `map29test.zs`; the leg's own patience stands while he is led, 700 tics at most; in MAP21 not for 70 tics
+after USE at a door). The two tables above are from before the join. One run of each since, to the end, 0 checks failed: MAP21 30,800 tics,
+49 fights, 2 deaths (the lobby THEN, both), dry in the corridor's middle and the gallery; MAP29 15,711 tics, 48 fights, 8 deaths (the market 2, the bank's
+lobby 2, its vault 1, the street before the gate 2, the square 1), dry in the vault and the street. So the lobby, the market and the street are lost
+in all seven runs; optics was won this once.
+What it did: in MAP29 it was never needed; in MAP21 once, on the way back to where a fight in the pocket had found him (3 points round a
+corner). No mend above does the same thing twice, all are kept: `DoorAgain` is for a shut door, which `Round` cannot open (it notes "no way round found": 16 times in that
+run, on the way back to where a fight had found him, behind a steel door that had shut, twice at the cellar's landing and once at optics; each time the
+way back is given up after 200 to 250 tics, "not back", and the walk's own leg goes on from there and passes); the slide through a door is a
+matter of `Through`, which does not ask `Round`; the hatch's x 1896 stays because it is proved, though `Round` might now find the way past the crate
+(not tried).
+
+**What they cannot tell**: what the two sections before say; and here: the market's company need not be met by walking into its gateway (a player can fight it
+from the street or from the gateway's edge, this hand walks in); VIOLET's company has a stair and a well to run to.
+Of MAP21's four secrets the walk counts two (the megasphere's is one), so what the others hold is not in these numbers.
+
+**A run's package must not be replaced while the engine runs on it.** One MAP29 run came to its end (0 of 83 failed, 10 deaths, seen on its
+screen) and then stood in the console with "Corrupt zlib stream" at the change to MAP30, its log's last lines unwritten: I had put another package under
+the same name meanwhile. It is not in the table; another run took its place.
+
+## Where the second session of 2026-12-24 left off ("Continue the plans' next steps"; Claude on Fable)
+
+Started by Vadim's "Continue the plans' next steps from session ..." with the section "Where the session of 2026-12-24
+left off" above; three workers on Opus, in parallel.
+
+**Done this session:** the count of MAP30's ammunition (`map30-ammo-count`, notes, merged; its scripts kept as they
+were in `tools/ammocount/`); MAP30's step into the stalls, mended in the tool (`fought-stalls-step`: a leg that gets
+nowhere is walked round, `Round` in `foughtwalk.zs`; MODE 48, the theatre only); MAP21 (MODE 50) and MAP29 (MODE 52)
+wired into the fought walk (`fought-map21-map29`). The last two joined into one task, `fought-map21-map29`, and merged
+as one: the three sections above.
+
+**Waits for Vadim's word, new:** MAP30's ammunition. The proposal as put to him is in Owed, MAP30 ("The ammunition on
+the necessary way"): Claude's pick is the market's company kept in until he steps in, the launcher AFTER in the green
+room, one box of shells by frame b, built first as a version for him to play from its worktree. On his yes: a task of
+MAP30's generator, whether a turned or moved company stays asleep tried in the engine first, the count run again
+(`tools/ammocount/`, paths to be put right), then the fought walk (MODE 47, three runs) beside the tables above.
+
+**Still waiting for his word:** the six questions of "Where the session of 2026-12-24 left off", none answered.
+
+**Decided by Claude, not his word:** the hand goes on shooting MAP21's two lodgers. They attack him and a player
+would shoot them; their old-door rule is tested by the cleared walk and the lodgers' own modes, not by the fought one.
+
+**What the two new walks say, not yet looked at** (their section above has the tables): MAP21, lost in all three runs:
+the lobby THEN (the cyberdemon, never beaten by the hand) and optics NOW (BLUE's ambush; won once in the run after the
+join); the chaingun dry in all three at the pocket and the corridor's south end. MAP29, lost in all three: the market
+by day and the street before the gate; VIOLET's company in the bank kills him 3 to 4 times a run; the chaingun dry in
+the street, every run ends with no bullets. Whether MAP29 is short as MAP30 is, a count as MAP30's would tell: the
+next thing to propose, not started.
+
+**The next step of the fought walk:** MAP28, MAP22 and MAP27 wired (each with changes, see "What the other maps would
+take"; MAP22 was changed on 2026-12-24 by other sessions: the hotel NOW, lodgers); MAP23 if the hand spares the
+specimens; 20, 19, 24, 25 need their legs walked first. A map's drive must call `Round(mo, goal)` each tic for its
+own legs, as MAP30's `Drive` and MAP21's and MAP29's do. `Round` takes no drop over 24 and opens no door.
+
+**The last round of `fought-map21-map29`** (merged 2026-12-25 as 97deb9f2; two packs, since its turn brought the GLES
+mend of MAP20 from main). On the first package: MAP21 MODE 1 (107 checks), MAP29 MODE 6 (86), MAP30 MODE 2 (39) and
+MODE 48 (4), MAP17 MODE 1, 0 failed each; one fought run of MAP17 to MAP18 (41 fights, died 5 times), 0 walk checks
+failed. On the second, the one merged: one fought run of MAP30 MODE 48 (the theatre walked, 14 fights, died 4 times,
+0 walk checks failed) and MAP17 MODE 1 to its exit. `pkgdiff.py` of each package against main's: `foughtwalk.zs`,
+`map21.zs`, `map29test.zs` and `map30test.zs` differ, the other 8,476 entries and the classic package identical. The
+fought modes 50 and 52 were not run again on the merged package: three runs each before the join and one each on the
+joined code, in the workers' sections. (MAP17 MODE 1 prints three checks of MAP18 after its exit in some runs and not
+in others, by when the engine is stopped: `theShutterIsThere`, `theShutterIsDown`, `tealInTheLongLane` are not MAP17's.)
+
+## MAP22: the bus's door 3 let him through to the other time (mended 2026-12-24)
+
+Door 3 of the old bus NOW and of the new one THEN is GREEN's far side, and there is no GREEN in MAP22: a shut door for
+good. It was not shut. Pushed at for some two seconds it let the player through to the other time, both ways, from the
+first tic of the level, with no door hung and no turn.
+
+**Why.** Every portal line is built with a dummy target so that the engine makes it, a far side's its copy at the other
+time (`tools/ajarthen.py`, `Times.far`); `AjarHandler.WorldLoaded` empties the lines of the frames and of the doors it
+finds. A colour with no door in the level is never come to, so its two far sides stayed joined, drawn as a shut door.
+
+**How it was seen.** In a run, not in the code: the rough room over the depot (branch `map22-pink-room`) has PINK's far
+side and no PINK, and its walking test came out at the other time; the same push at door 3, on that branch's package,
+whose code for door 3 was main's, did the same both ways (120 tics). Not run on main's own package. It is as old as
+the map's first playable version (8f027d79, 2026-11-27), the far sides at two times being of dff366f2 the day before.
+
+**The mend.** `AjarDayReturn.ShutFars` (`src/zscript/map22.zs`), at the level's start: every far side whose colour has no
+door in the level is emptied at both times, and is a wall. Every portal line of MAP22 was listed: 203 and 223, GREEN's,
+were the only ones that nothing emptied (the 20's doors are frames and fixed doorways). A saved game keeps its open door:
+the mend is made when the level starts.
+
+**Checks**, on a package built whole from d9511174: the build; the proof as before (10 door actions, 1,387,744 states, 0
+stuck). Smoke, 0 failed in each: the new **MODE=27** (`tools/smoke_MAP22_27.cfg`: pushed at door 3 for five seconds THEN,
+then NOW, he stands before it in his own time) 3 checks, MODE=1 124, MODE=2 14, MODE=24 27. Not played by hand.
+
+**The last round** (2026-12-25, main's hotel, lodgers, MAP20 stubs and fought walk in it; the package against main's by
+`tools/pkgdiff.py`: `zscript/map22.zs` alone differs): MAP22 MODE=27 3 checks, 1 124, 25 24, 0 failed in each; before
+main's last two merges also 2 (14) and 24 (27).
 
 ## MAP22: PINK's room over the depot, a rough version (2026-12-24, not merged)
 
