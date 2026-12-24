@@ -58,6 +58,13 @@ Places (NOW's coordinates; x east, y north):
             their glass (and on the floor before them), and the board of honour
             hangs whole on the south wall east of them; NOW where the boards
             hung.
+  goods lift  east of the corridor (1520..2432, 528..720, -40), its doorway in
+            the pocket's stretch: a landing, the shaft (256 across, the car
+            its whole floor), the dispatch office, the strongroom's sill in its
+            east wall; north of the shaft's foot the stores (-200). THEN the
+            car is ridden; NOW it stands where it was left, a bridge or an
+            open shaft, and the stores' back stair climbs to the corridor
+            (section 7b; a fourth cause, 14, beside the main chain: no frame).
 Room doors NOW are Doom's (BIGDOOR2, USE); THEN the same doorways are the
 institute's doors, locked for the night. The checks: src/zscript/map21.zs.
 """
@@ -157,6 +164,7 @@ HEAP = 2120             # the heap's sectors (the belt; tools/heap21.py)
 HOLES = 2130            # optics' three holes (the beam)
 BELT_TAG = 921          # THEN's belt (ajarmap.BELT_TAG + 21)
 VALVE, BELT, BEAM = 11, 12, 13              # the causes' tids (then.zs, map21.zs)
+CAR_CAUSE, CAR = 14, 2150                   # the goods lift: its cause, the car's sectors (section 7b)
 DESK = 2140             # the desk (AjarLongRunDesk, map21.zs)
 LOCKED = 2141           # THEN's room doors: "Locked for the night." (AjarThenLocked)
 DESK_T = 20187
@@ -823,6 +831,164 @@ for x, y, k in ((LX + 300, 300, 18), (LX + 700, 120, 19), (LX + 820, 520, 20), (
     t.now.thing(x, y, k)                                                        # MAP11's fight, forty years on
 
 # =================================================================================================
+# 7b. THE GOODS LIFT (a fourth long cause, beside the main chain: no frame, no stand, nothing the chain needs)
+# =================================================================================================
+# A first, rough version (2026-12-24). West to east: the doorway in the corridor's east wall, in the pocket's stretch;
+# the landing; the shaft, the room's whole depth and 256 across, so that no run crosses it (tools' note "gaps are run
+# across"); the dispatch office; the sill of the strongroom in the office's east wall, 48 over its floor. North of the
+# shaft's foot the stores. The car is the shaft's floor, at both times one cause's (CAR_CAUSE: 0 down, found; 1 up), as
+# MAP24's hoist. THEN the levers call and send it (landing, office, stores, a post on the car itself), and a target on
+# the landing's north wall is seen from frame 104 NOW through the clocked door. NOW it stands where it was left.
+# Nothing is lost. THEN each place has a lever of its own, so the car always comes. NOW: up, the way is level; down, the
+# shaft's floor is open to the stores, whose back door opens from inside onto the stair to the corridor. Every way is
+# 64 wide or more, for a door in hand too, and nothing here takes a door.
+CAR_DOWN, CAR_UP = -200, LOW
+LIFT_WAY = (1504, 544, 1520, 624)                       # the doorway, 80 wide, 112 high
+LANDING = (1520, 528, 1776, 720)
+OFFICE = (2032, 528, 2352, 720)
+SILL, SILL_Z = (2352, 560, 2432, 688), LOW + 48         # the strongroom's recess
+STORES = (1808, 736, 2192, 864)
+STORES_WAY = (1840, 720, 1968, 736)                     # from the car's north side, at the shaft's foot
+CAR_BOX = (1776, 536, 2032, 712)                        # the car between its rails; 8 beyond them to the walls
+CAR_POST = (1872, 528, 1936, 544)                       # the post with its lever, on the car
+BACK_DOOR = ((1808, 752), (1808, 816))                  # the stores' back door, at the stair's foot
+LIFT_ROOM = look(AR, FR, KA, LOW)
+LIFT_NOW = dict(light=POCKET_NOW)                       # as the corridor's first stretch
+STORE_ROOM = look(AR, FR, KA, CAR_DOWN)
+SHAFT_WALL = PU
+FOOTPRINT = dict(ftex="AJIFR2")
+CRATE = dict(side="AJDSTOR", ftex="AJDSTOF")
+LANDING_CRATE = (1568, 672, 1632, 720)
+PORTER_BOX = (2304, 592, 2352, 656)                     # THEN: 24 high under the sill (NOW gone)
+OFFICE_DESKS = [(2144, 528, 2240, 576), (2112, 680, 2208, 720)]
+DOCKETS = (2224, 688, 2288, 720)
+STORE_RACKS = [(1872, 832, 2128, 864)]
+STORE_CRATES = [((2128, 736, 2192, 800), 64), ((2128, 800, 2192, 864), 48), ((2064, 736, 2128, 784), 32)]
+FALLEN = [((1888, 808, 1984, 840), 16), ((2096, 752, 2160, 816), 16)]      # NOW: racks down on their faces
+
+
+def car(c, here):
+    """The car: the shaft's whole floor, one tag, every piece of it moved alike; the rails stand on it."""
+    def deck(box, over=0, **k):
+        # (drawn up, as MAP24's hoist: then.zs puts it at its setting at the first tic)
+        c.room(box, **dict(here, floor=CAR_UP + over, ftex=Part("PT"), side=Part("PS"), id=CAR,
+                           raw=heights(floors=(CAR_DOWN + over, CAR_UP + over)), **k))
+    x1, y1, x2, y2 = CAR_BOX
+    px1, _, px2, py = CAR_POST
+    c.sector([(x1, y1), (x1, y2), (x2, y2), (x2, y1), (px2, y1), (px2, py), (px1, py), (px1, y1)],
+             **dict(here, floor=CAR_UP, ftex=Part("PT"), side=Part("PS"), id=CAR,
+                    raw=heights(floors=(CAR_DOWN, CAR_UP))))
+    deck(CAR_POST, over=56)
+    deck((x1, 528, px1, y1))
+    deck((px2, 528, x2, y1))
+    for a, b in ((x1, STORES_WAY[0]), (STORES_WAY[0], STORES_WAY[2]), (STORES_WAY[2], x2)):
+        deck((a, y2, b, 720))
+    rail = dict(mid="AJ21RAL" if c.then else "AJ21RL3", midboth=True, blocking=True, dontpegbottom=True)
+    for a, b in (((x1, y1), (px1, y1)), ((px2, y1), (x2, y1)), ((x1, y2), (STORES_WAY[0], y2)),
+                 ((STORES_WAY[2], y2), (x2, y2))):
+        c.line(a, b, **rail)
+    # the shaft's own walls under the landing's floor: 8 back from the room's walls, which go on over them
+    for box in ((x1, 520, x2, 528), (x1, 720, STORES_WAY[0], 728), (STORES_WAY[2], 720, x2, 728)):
+        c.room(box, floor=CAR_DOWN, ceil=LOW, wall=SHAFT_WALL, ftex=FP, ctex="AJTRIMF")
+        y = 528 if box[1] == 520 else 720
+        c.line((box[0], y), (box[2], y), upper=AR, **OVER)
+    c.room(STORES_WAY, floor=CAR_DOWN, ceil=LOW, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+    c.line((STORES_WAY[0], 720), (STORES_WAY[2], 720), upper=AR, **OVER)
+    c.line((STORES_WAY[0], 736), (STORES_WAY[2], 736), upper=AR, **OVER)
+    # the post's lever: a lower texture, so that it rides with the car
+    c.line((px1, py), (px2, py), lower="AJ21CP2" if c.then else "AJ21CP3",
+           **(dict(special=130, args=(CAR_CAUSE,), playeruse=True, playeruseback=True, repeatspecial=True)
+              if c.then else {}))
+
+
+def lift_lever(a, b, out):
+    t.lever(a, b, CAR_CAUSE, tex={NOW: picture(t.now, "D", AR, a, b, out, "LIFT"),
+                                  THEN: picture(t.then, "U", AR, a, b, out, "LIFT")})
+
+
+for c in t.copies:
+    here = dict(LIFT_ROOM, **(LIFT_NOW if c.now else {}))
+    c.room(LIFT_WAY, floor=LOW, ceil=LOW + 112, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", light=170)
+    x1, y1, x2, y2 = LIFT_WAY
+    sign(c, (x1, y1), (x1, y2), (1, 0), CO, "GOODS LIFT", 112)
+    c.line((x2, y1), (x2, y2), upper=AR, **OVER)
+    # the landing (its east edge shows the shaft's wall under it)
+    fit(c, LANDING, [(LANDING_CRATE, dict(CRATE, floor=LOW + 48) if c.then else FOOTPRINT)], **here)
+    car(c, here)
+    for x in (LANDING[2], OFFICE[0]):
+        c.line((x, 528), (x, 536), lower=SHAFT_WALL)
+        c.line((x, 536), (x, 712), lower=SHAFT_WALL)
+        c.line((x, 712), (x, 720), lower=SHAFT_WALL)
+    # the office: NOW its first 64 are one sector, the counted secret
+    first = (OFFICE[0], OFFICE[1], OFFICE[0] + 64, OFFICE[3])
+    c.room(first, **here, **(dict(special=1024) if c.now else {}))
+    if c.then:
+        feats = [(r, box(40, "DT", "DS", LOW)) for r in OFFICE_DESKS]
+        feats += [(DOCKETS, dict(floor=LOW + 96, ftex=ap("RT", "racks"), side=ap("RS", "racks"))),
+                  (PORTER_BOX, dict(CRATE, floor=LOW + 24))]
+    else:
+        feats = [(r, FOOTPRINT) for r in OFFICE_DESKS + [DOCKETS, PORTER_BOX]]
+    fit(c, (first[2], OFFICE[1], OFFICE[2], OFFICE[3]), feats, **here)
+    hang(c, (2080, 720), (2208, 720), "NB")                                     # the clock
+    # the strongroom's sill
+    c.room(SILL, floor=SILL_Z, ceil=SILL_Z + 128, wall=AR, ftex=FR, ctex="AJTRIMF", side="AJTRIM",
+           **(dict(special=1024, light=136) if c.now else {}))
+    c.line((SILL[0], SILL[1]), (SILL[0], SILL[3]), upper=AR, **OVER)
+    # the stores
+    if c.then:
+        feats = [(r, dict(floor=CAR_DOWN + 96, ftex=ap("RT", "racks"), side=ap("RS", "racks"))) for r in STORE_RACKS]
+        feats += [(r, dict(CRATE, floor=CAR_DOWN + h)) for r, h in STORE_CRATES]
+    else:
+        feats = [(r, FOOTPRINT) for r in STORE_RACKS + [r for r, _ in STORE_CRATES]]
+        feats += [(r, dict(floor=CAR_DOWN + h, ftex="AJ21CT3", side="AJ21CS3")) for r, h in FALLEN]
+    fit(c, STORES, feats, **STORE_ROOM, light=184 if c.then else 120)
+for x1, y1, x2, y2 in STORE_RACKS + [DOCKETS]:                                  # THEN the racks' long faces
+    t.then.cut((x1, y1), (x2, y1))
+    t.then.line((x1, y1), (x2, y1), lower=ap("RF", "racks"))
+apparatus(1696, 692, TROLLEY_T)                                                 # on the landing; on the first desk
+apparatus(2192, 552, SMALL_T)
+lift_lever((1712, 528), (1776, 528), (0, -1))                                   # the landing's, at the shaft's edge
+lift_lever((2032, 528), (2096, 528), (0, -1))                                   # the office's
+lift_lever((1968, 736), (2032, 736), (0, -1))                                   # the stores', beside the way in
+t.cause(1700, 624, CAR_CAUSE, 2, tag=CAR)                                       # 0 down (found), 1 up
+t.target(1546, 708, CAR_CAUSE, z=44)                                            # seen from 104 NOW, through the doorway
+t.locked(1540, 640, LOCKED)     # who says "Locked for the night." for every line with LOCKED: until 2026-12-24 the map had no
+                                # such thing, and the room doors THEN were silent too
+# the strongroom THEN: its inner hatch shut, in the recess's back wall; NOW Doom's stone where it was
+HATCH_IN = ((SILL[2], 592), (SILL[2], 656))
+th = t.then
+key = (th.look, AR, I1._shift(th.P(HATCH_IN[0]), th.P(HATCH_IN[1]), (1, 0)), "", "SAFE")
+th.cut(*HATCH_IN)
+th.line(*HATCH_IN, mid=I1.FACES.setdefault(key, f"AJID{th.look}{len(I1.FACES):02d}"), special=130, args=(LOCKED,),
+        playeruse=True, repeatspecial=True, exact=True, dontpegbottom=True)
+stone(t.now, *HATCH_IN)
+# the stores' back door and, NOW, its stair up to the corridor: both its doors open from inside alone (USE lines on
+# one side), the upper one flush with the corridor's wall. THEN the same door, locked for the night, and no more
+(bx, by1), (_, by2) = BACK_DOOR
+n = t.now
+top, foot = (1504, by1, 1520, by2), (1776, by1, 1792, by2)
+n.room((1792, by1, bx, by2), floor=CAR_DOWN, ceil=CAR_DOWN + 96, wall=TRACK, ftex="FLAT20", ctex="FLAT20", light=120)
+d = n.room(foot, floor=CAR_DOWN, ceil=CAR_DOWN, wall=DOOM_DOOR, ftex="FLAT20", ctex="FLAT20", light=120)
+n.line((1792, by1), (1792, by2), back=d, special=12, args=(0, 32, 150), playeruse=True, repeatspecial=True)
+n.room((1736, by1, 1776, by2), floor=CAR_DOWN, ceil=CAR_DOWN + 128, wall=STONE, ftex=STONE_FLAT, ctex=STONE_FLAT, light=104)
+for k in range(7):                                                              # seven treads, 20 up and 24 deep each
+    z = CAR_DOWN + 20 * (k + 1)
+    n.room((1712 - 24 * k, by1, 1736 - 24 * k, by2), floor=z, ceil=z + 128, wall=STONE, ftex=STONE_FLAT,
+           ctex=STONE_FLAT, light=104)
+n.room((1520, by1, 1568, by2), floor=LOW, ceil=LOW + 96, wall=STONE, ftex=STONE_FLAT, ctex=STONE_FLAT, light=120)
+d = n.room(top, floor=LOW, ceil=LOW, wall=DOOM_DOOR, ftex="FLAT20", ctex="FLAT20", light=120)
+n.line((1520, by1), (1520, by2), back=d, special=12, args=(0, 32, 150), playeruse=True, repeatspecial=True)
+n.line((1504, by1), (1504, by2), upper=CO, **OVER)                              # the corridor's side: its wall, flush
+for x1, x2 in ((1504, 1520), (1776, 1792)):
+    for y in (by1, by2):
+        n.line((x1, y), (x2, y), mid=TRACK, dontpegbottom=True)
+sign(n, *BACK_DOOR, (-1, 0), AR, "CORRIDOR", 96)
+key = (th.look, AR, I1._shift(th.P(BACK_DOOR[0]), th.P(BACK_DOOR[1]), (-1, 0)), "", "CORRIDOR")
+th.cut(*BACK_DOOR)
+th.line(*BACK_DOOR, mid=I1.FACES.setdefault(key, f"AJID{th.look}{len(I1.FACES):02d}"), special=130, args=(LOCKED,),
+        playeruse=True, repeatspecial=True, exact=True)
+
+# =================================================================================================
 # THE FIGHTS AND WHAT IS PICKED UP (Doom's monsters NOW; THEN is quiet but for key 1's ambush)
 # =================================================================================================
 AREAS = {   # name: the box things stand in (NOW's coordinates unless THEN), its copy
@@ -833,6 +999,7 @@ AREAS = {   # name: the box things stand in (NOW's coordinates unless THEN), its
     "bay": ((1584, 1232, 2016, 1520), NOW), "gallery": ((2040, 1104, 2152, 1440), NOW),
     "baycell": ((1912, 888, 2088, 1016), NOW),
     "optics": ((1168, 2336, 1648, 2816), NOW),
+    "stores": ((1936, 744, 2184, 856), NOW), "office": ((2088, 536, 2340, 712), NOW),
     "lobbyT": ((LX + 320, 40, LX + 992, 150), THEN), "lobbyE": ((LX + 850, 180, LX + 1000, 600), THEN),
 }
 AVOID = [(256, 312), (256, 384), (256, 440), (344, 352),                        # the test frame, the ways past it
@@ -990,6 +1157,17 @@ ambush("lobby", "lobbyE", 1, CACO, 2, angle=180, after=3)
 first = len(m.things)
 ajarmap.ambush(m, 1, CYBER, t.then.P(CYBER_AT), angle=90, after=6, skill=3)
 mark("lobby", first)
+# --- the goods lift NOW (a first guess): a small company, the stores' plain reward, the office's behind its secret, and
+# on the strongroom's sill, 48 up, what only a big monster's bones lead to
+for x, y in ((1744, 700), (2080, 552), (1832, 840)):
+    t.now.thing(x, y, 2028)                                                     # Doom's floor lamps, as the hall's
+items("lift", (1872, 776, 2049), (2160, 840, 2049), (1840, 792, 2048), (1872, 840, 2012), (2000, 840, 17),
+      (2320, 552, 2023), (2320, 696, 2046), (2280, 640, 2046))
+put("lift", "stores", IMP, 2, 180)
+put("lift", "stores", DEMON, 1, 180)
+put("lift", "office", KNIGHT, 1, 180)
+put("lift", "office", SERGEANT, 2, 180)
+items("secrets", (2408, 624, 2022))
 items("night", (416, 912, 2015), (480, 912, 2015), (544, 912, 2015), (608, 912, 2015))   # the dead night room NOW
 items("secrets", (LX + 960, 320, 2019), (2176, 944, 2023), (2200, 920, 2018), (2160, 980, 2046))
 

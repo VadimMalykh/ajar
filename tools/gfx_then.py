@@ -250,6 +250,8 @@ def pocket(out):
 # Plain first versions, in the rooms' looks (the apparatus is restyled later).
 #   AJ21Lnn(N)       a cause's lever THEN with its name plate over it (VALVE, BELT, BEAM), both states;
 #   AJ21Dnn          the same NOW: the plate faded, the lever gone (AJTHD3's rust);
+#   AJ21Unn(U)       the goods lift's levers THEN, plate LIFT: up in the cause's setting 0, down in 1, kept so by
+#                    then.zs (Levers); AJ21CP2(U), AJ21CP3 the lever on the car's own post; AJ21RL3 its rail NOW
 #   AJ21Fnn          NOW: the goods-in flap in the bay's west wall, shut, rusted (laid from the floor)
 #   AJ21Pnn          the pit's west wall behind the pipe, 512 high: the strap plates that hold it at its
 #                    flanges' heights (24, 88, 152 under the ceiling); NOW rusted, a rust run under its mouth
@@ -464,13 +466,49 @@ def _rail(posts):
     return im
 
 
+def _rail_rusted():
+    """AJ21RL3: the goods lift's rail NOW: AJ21RAL's, rusted through, its paint gone, a gap in the bar."""
+    im = _rail(True)
+    rnd = random.Random(2186)
+    for i, p in enumerate(im.px):
+        if p[3]:
+            f = rnd.uniform(0.6, 1.1) * (0.6 if i // 64 in (221, 255) else 1)
+            im.px[i] = list(shade(RUST if rnd.random() < 0.7 else RUST_D, f)) + [255]
+    im.rect(30, 214, 40, 224, (0, 0, 0, 0))
+    return im
+
+
+def _car_post(live, on):
+    """AJ21CP2, CP2U, CP3: the face of the post on the goods lift's car, 64 by 56: a steel plate with the lever on it,
+    up or down THEN; NOW rusted, the lever gone (the levers' own pictures: gfx.lever, _dead)."""
+    rnd = random.Random(2187)
+    wall = Img(64, 64, (150, 156, 160) if live else (96, 84, 74))
+    wall.noise(4 if live else 12, 2188)
+    full = lever(wall, on, 256) if live else _dead(wall)
+    im = Img(64, 56)
+    for y in range(56):
+        for x in range(64):
+            im.set(x, y, tuple(full.px[(y + 176) * 64 + x][:3]))
+    im.frame(0, 0, 64, 56, (70, 74, 78) if live else RUST_D, 2)
+    if not live:
+        for _ in range(16):
+            im.disc(rnd.randint(2, 61), rnd.randint(2, 53), rnd.uniform(1, 3), shade(RUST, rnd.uniform(0.6, 1.1)))
+    return im
+
+
 def causes(out):
+    import gfx
     import map_longrun
     from gfx import levers
     from gfx_institute import on_wall
     for (kind, look, part, shift, words), nm in map_longrun.PICTURES.items():
         if kind == "L":
             levers(out, nm, _plated(look, part, shift, words), 256)
+        elif kind == "U":                                        # a lever the game keeps at its cause's setting:
+            wall = _plated(look, part, shift, words)             # NAME up, NAMEU down (then.zs, Levers)
+            out[f"textures/{nm}.png"] = lever(wall, False, 256).png()
+            out[f"textures/{nm}U.png"] = lever(wall, True, 256).png()
+            gfx.PICTURE_SWITCHES.extend((nm, nm + "U"))
         elif kind == "D":
             out[f"textures/{nm}.png"] = _dead(_plated(look, part, shift, words)).png()
         elif kind == "F":
@@ -492,6 +530,10 @@ def causes(out):
         out[f"flats/AJ21PM{look}.png"] = _pipe_mouth(look).png()
     out["textures/AJ21RAL.png"] = _rail(True).png()
     out["textures/AJ21RAW.png"] = _rail(False).png()
+    out["textures/AJ21RL3.png"] = _rail_rusted().png()           # the goods lift: its rail NOW, the lever on the car
+    for nm, live, on in (("AJ21CP2", True, False), ("AJ21CP2U", True, True), ("AJ21CP3", False, False)):
+        out[f"textures/{nm}.png"] = _car_post(live, on).png()
+    gfx.PICTURE_SWITCHES.extend(("AJ21CP2", "AJ21CP2U"))
     rnd = random.Random(2180)
     bed = Img(64, 64, RUST_D)                                    # the belt NOW: its slats, rusted
     for y in range(0, 64, 8):
