@@ -434,6 +434,16 @@ class LongRunTest : EventHandler
 		return true;
 	}
 	int again;                 // the tries more of a leg (MODE=50)
+	// a leg that gets nowhere is walked round on foot (foughtwalk.zs, Round), as in MAP30; not while a door he pressed
+	// goes up; and the leg's own patience (Go) stands meanwhile, for so long at most
+	int led, pressedAt;
+	bool LedRound(PlayerPawn mo)
+	{
+		if (!fought || led > 700 || (again && tic - pressedAt < 70) || !AjarFoughtWalk.Get().Round(mo, walkGoal)) return false;
+		led++;
+		bestAt = tic;
+		return true;
+	}
 
 	const OFF = 8192;
 	const LX = 2560;
@@ -638,6 +648,7 @@ class LongRunTest : EventHandler
 			Vector2 d = walkGoal - mo.pos.xy;
 			double l = d.Length(), v = mo.vel.xy.Length();
 			if (l < 8 && v < 1.5) { walking = false; Keys(); }
+			else if (LedRound(pp)) return;
 			else
 			{
 				if (l > 2) mo.angle = VectorAngle(d.x, d.y);
@@ -675,12 +686,12 @@ class LongRunTest : EventHandler
 		if (First())
 		{
 			walkGoal = (x, y); walking = true; pushing = false;
-			best = 1e9; bestAt = tic; again = 0;
+			best = 1e9; bestAt = tic; again = led = 0;
 		}
 		double d = (walkGoal - mo.pos.xy).Length();
 		if (d < best - 4) { best = d; bestAt = tic; }
 		if (!walking) { Next(); return; }
-		if (fought && again < 8 && tic - bestAt > 20 && DoorAgain(mo)) { again++; bestAt = tic; }
+		if (fought && again < 8 && tic - bestAt > 20 && DoorAgain(mo)) { again++; bestAt = pressedAt = tic; }
 		if (tic - bestAt > 105)
 		{
 			Check(String.Format("walkTo_%d_%d", x, y), false, Where(mo));

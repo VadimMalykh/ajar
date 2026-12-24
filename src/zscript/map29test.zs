@@ -508,11 +508,22 @@ class Map29Test : EventHandler
 	string Where(Actor mo) { return String.Format("at (%.0f, %.0f, %.0f) angle %.0f", mo.pos.x, mo.pos.y, mo.pos.z, mo.angle); }
 	Vector2 SP(double x, double y) { return (x + SDX, y + SDY); }
 	void PoseS(Actor mo, double x, double y, double ang, double pitch = 0) { Pose(mo, x + SDX, y + SDY, ang, pitch); }
+	// MODE=52: a leg that gets nowhere is walked round on foot (foughtwalk.zs, Round), as in MAP30; the step's own limit
+	// stands meanwhile, for so long at most
+	int led;
+	bool LedRound(Actor mo, Vector2 p)
+	{
+		if (!fought || led > 700 || !AjarFoughtWalk.Get().Round(PlayerPawn(mo), p)) return false;
+		led++;
+		since++;
+		return true;
+	}
 	// real movement towards p: true once there (within 10), or after `limit` tics in the step
 	bool Go(Actor mo, Vector2 p, int limit = 400)
 	{
 		Vector2 d = p - mo.pos.xy;
-		if (d.Length() < 10 || Age() > limit) { mo.vel.xy = (0, 0); return true; }
+		if (d.Length() < 10 || Age() > limit) { mo.vel.xy = (0, 0); led = 0; return true; }
+		if (LedRound(mo, p)) return false;
 		mo.angle = VectorAngle(d.x, d.y);
 		let pp = PlayerPawn(mo);
 		pp.player.cmd.forwardmove = d.Length() < 48 ? RUNKEY / 4 : RUNKEY;
@@ -2348,7 +2359,8 @@ class Map29Test : EventHandler
 	bool GoSeen(Actor mo, Vector2 p, int limit = 400)
 	{
 		Vector2 d = p - SeenAt(mo.pos.xy);
-		if (d.Length() < 10 || Age() > limit) { mo.vel.xy = (0, 0); return true; }
+		if (d.Length() < 10 || Age() > limit) { mo.vel.xy = (0, 0); led = 0; return true; }
+		if (LedRound(mo, mo.pos.xy + d)) return false;
 		mo.angle = VectorAngle(d.x, d.y);
 		let pp = PlayerPawn(mo);
 		pp.player.cmd.forwardmove = d.Length() < 48 ? RUNKEY / 4 : RUNKEY;
