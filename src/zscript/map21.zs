@@ -394,11 +394,47 @@ class AjarEmitterWreck : Actor
 //  46 the goods lift, walked: THEN called, ridden, the stores and the office; NOW the bridge (a secret), the
 //     car sent down by a shot through 104, the shaft not run across, the door in
 //     hand through the stores and up the stair (TIMEOUT=1200)
+//  50 the fought walk (foughtwalk.zs): the walk of mode 1 with the monsters in and no god mode, the hand fighting what it
+//     sees; the walk's own checks run with it (tools/fought.sh MAP21 50)
 //  47 the goods lift: views (tools/smoke_MAP21_47.cfg shoots every 35 tics, two a view)
 //  48 the lodgers of 105 and 108 NOW (every other monster removed; the player posed, the doors hung by USE): each comes
 //     out of its frame, is gone while an old door hangs there, back when it goes, never THEN; the kill count (TIMEOUT=600)
 class LongRunTest : EventHandler
 {
+	// MODE=50, the fought walk (foughtwalk.zs): the walk of mode 1 with the monsters in and no god mode; while the hand
+	// holds the walk its clock (tic) stands, `played` goes on (the same as tic in every other mode)
+	bool fought;
+	int played;
+	string FoughtPlace(Actor mo) { return String.Format("step %d, %s", step, FoughtArea(mo)); }
+	// the part of the level he is in, by time, for the table's comparison of the runs
+	string FoughtArea(Actor mo)
+	{
+		double x = mo.pos.x, y = mo.pos.y;
+		string w = InThen(mo) ? "THEN, " : "NOW, ";
+		if (InThen(mo)) y -= OFF;
+		if (x > LX - 224) return w .. "the lobby";
+		if (x < 1032 && y < 784) return w .. "the hall";
+		if (x < 1032 && y < 1088) return w .. "the night room";
+		if (x < 1304 && y < 784) return w .. "the vestibule";
+		if (x < 1312 && y < 1088) return w .. "between rooms";
+		if (y > 2240) return w .. "optics";
+		if (x < 1312) return w .. (mo.pos.z < -60 ? "the cellar's pit and store" : "the cellar's landing");
+		if (x < (y < 864 ? 1524 : 1512)) return w .. (y < 700 ? "the pocket, the corridor's south end" : y < 1400 ? "the corridor's middle" : "the corridor's north end");
+		if (y > 864) return w .. (mo.pos.z > 40 ? "the goods bay's gallery" : mo.pos.z < -60 ? "the bay cellar" : "the goods bay");
+		return w .. "the goods lift";
+	}
+	// a door that shut again while he fought before it or in it: USE at it, as a player would; true: pressed
+	bool DoorAgain(Actor mo)
+	{
+		FLineTraceData t;
+		mo.LineTrace(mo.angle, 64, 0, TRF_THRUACTORS, 28, data: t);
+		if (t.HitType != TRACE_HitWall || !t.HitLine || t.HitLine.special != 12) return false;
+		PressUse(mo);
+		Info(String.Format("step %d: the door ahead is shut: USE, %s", step, Where(mo)));
+		return true;
+	}
+	int again;                 // the tries more of a leg (MODE=50)
+
 	const OFF = 8192;
 	const LX = 2560;
 	const WALKKEY = 0x1900;
@@ -527,8 +563,8 @@ class LongRunTest : EventHandler
 	// place is taken stays and tries again), so the cyberdemon's ambush thing gone is the cyberdemon come in there
 	Actor cyberWave;
 	bool watchCyber;
-	int keyTic, cyberCame;      // the tic it came (tic counts from 1), 0 not yet
-	void SeeCyberCome() { if (watchCyber && !cyberCame && !cyberWave) cyberCame = tic; }
+	int keyTic, cyberCame;      // the tic it came (`played`, which counts from 1), 0 not yet
+	void SeeCyberCome() { if (watchCyber && !cyberCame && !cyberWave) cyberCame = played; }
 	bool CyberIn() { return cyberCame > 0 && cyberCame - keyTic > 150 && Ambushers(1) == 0; }
 	string CyberInInfo()
 	{
@@ -639,11 +675,12 @@ class LongRunTest : EventHandler
 		if (First())
 		{
 			walkGoal = (x, y); walking = true; pushing = false;
-			best = 1e9; bestAt = tic;
+			best = 1e9; bestAt = tic; again = 0;
 		}
 		double d = (walkGoal - mo.pos.xy).Length();
 		if (d < best - 4) { best = d; bestAt = tic; }
 		if (!walking) { Next(); return; }
+		if (fought && again < 8 && tic - bestAt > 20 && DoorAgain(mo)) { again++; bestAt = tic; }
 		if (tic - bestAt > 105)
 		{
 			Check(String.Format("walkTo_%d_%d", x, y), false, Where(mo));
@@ -675,8 +712,18 @@ class LongRunTest : EventHandler
 		if (!mo) return;
 		th = AjarThenHandler.Get();
 		if (!th || !th.ready) return;
-		tic++;
 		int mode = CVar.GetCVar("ajar_autotest").GetInt();
+		played++;
+		if (AjarFoughtWalk.On())
+		{
+			fought = true;
+			mode = 1;
+			let fw = AjarFoughtWalk.Get();
+			fw.area = FoughtArea(mo);
+			SeeCyberCome();
+			if (tic && fw.Holds(PlayerPawn(mo), FoughtPlace(mo))) return;     // (the walk waits)
+		}
+		tic++;
 		if (tic == 1)
 		{
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
@@ -691,11 +738,11 @@ class LongRunTest : EventHandler
 				else if (d.args[1] == 2) blue = d;
 				else if (d.args[1] == 3) green = d;
 			}
-			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+			if (!fought) mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
 			oldAtFirstTic = OldDoors();
 			let mi = ThinkerIterator.Create("Actor");          // (mode 1's are gone already: ajar.zs)
 			Actor a;
-			while (a = Actor(mi.Next())) if (a.bIsMonster && !(mode == 48 && a is "AjarLodger")) a.Destroy();
+			while (a = Actor(mi.Next())) if (a.bIsMonster && !fought && !(mode == 48 && a is "AjarLodger")) a.Destroy();
 			Info(String.Format("causes %d, cause sectors %d, emitters %d, belts %d, targets %d; clocked %d shadow %d red %d blue %d keys' box %d",
 				th.causes.Size(), th.secIdx.Size(), th.emitters.Size(), th.belts.Size(), th.targets.Size(),
 				clocked != null, shadow != null, red != null, blue != null, keyBox != null));
@@ -743,6 +790,8 @@ class LongRunTest : EventHandler
 			Next();
 		}
 		// bones as steps: a HellKnight killed THEN in the lobby, where its own knight stands; its bones NOW a step
+		// (MODE=50 leaves both out: monsters set and killed by script, nothing of the walk)
+		if (fought && cur == step) { step += 6; entered = false; Info("the two bodies of the bones' checks left out"); return; }
 		if (S()) { KillThen(3456, 448); Next(); }
 		if (S()) Wait(10);
 		if (S()) { let s = StepAt((3456, 448)); Check("bonesOfAKnightKilledThenAStepNow", IsKnightsStep(s), StepInfo(s)); ClearBones(); Next(); }
@@ -944,7 +993,7 @@ class LongRunTest : EventHandler
 		// key 1's ambush on Resident holds one cyberdemon, its last wave, 6 s on, at the street doors THEN
 		if (S()) { Check("key1AmbushOneCyberdemonAtTheStreetDoors", CyberAmbush(), CyberAmbushInfo()); Next(); }
 		if (S()) Go(mo, KEY1_X, OFF + 600);                                         // up to the wall, under the board
-		if (S()) { Check("key1", h.Has(mo, 1), Where(mo)); watchCyber = true; keyTic = tic; Next(); }
+		if (S()) { Check("key1", h.Has(mo, 1), Where(mo)); watchCyber = true; keyTic = played; Next(); }
 		if (S()) Wait(350);                                                         // (the cyberdemon is in 227 to 251 tics after the key)
 		if (S()) { Check("key1Ambush", Ambushers(1) == 0, String.Format("%d still to come", Ambushers(1))); Next(); }
 		if (S()) { Check("key1CyberdemonCameInAtTheStreetDoors", CyberIn(), CyberInInfo()); Next(); }
@@ -1220,7 +1269,7 @@ class LongRunTest : EventHandler
 
 	override void WorldUnloaded(WorldEvent e)
 	{
-		if (!Testing() || CVar.GetCVar("ajar_autotest").GetInt() != 1) return;
+		if (!Testing() || (CVar.GetCVar("ajar_autotest").GetInt() != 1 && !fought)) return;
 		Console.Printf("AJARTEST outByTheWayOut=%d  (step %d, %s)", h && h.wayOutBuilt && keyBox && keyBox.turned && th && players[consoleplayer].mo && th.when.InThen(players[consoleplayer].mo.pos.xy), step, e.NextMap);
 	}
 
