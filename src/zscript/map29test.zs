@@ -112,8 +112,8 @@
 //      AJARTEST map29Pictures30=1, map29Pictures31=1.
 // Stage 3 (2026-12-16: the turn seen, map29.zs BeginScene, SceneTick, Turn):
 //    9 the scene, four parts on MAP29 anew (tools/smoke_MAP29_9.cfg sets the user cvar m29part): 1 the wait begun by
-//      script where he stands at the Palace (2224, -3000), no god: at its end the scene, its camera on the forecourt
-//      (CAM_*, its view), he held and guarded, the day already, no leaf, the doorway shut, no words; the marine from out
+//      script where he stands at the Palace (2224, -3000), no god: at its end the scene, its camera in the square east
+//      of door 4 (CAM_*, its view; once the doorway is open the shelter's lit doorway NOW is in it), he held and guarded, the day already, no leaf, the doorway shut, no words; the marine from out
 //      of the camera's view; every tic of it the camera his, he unmoved by a key held, harm tried and none taken, the
 //      marine's steps (never refused, never longer than a walk's, never on a solid thing, on the ground); the door set at
 //      door 4 facing it, the leaf then, the doorway still shut; the marine gone only out of view, then the doorway open,
@@ -1143,15 +1143,18 @@ class Map29Test : EventHandler
 		Edge(mo, "the lane, at the stone under the porch north", 2656, 9300, 90, 60);
 		if (S())
 		{
-			int pick = 0, frames = 0, fixed = 0;
+			int pick = 0, frames = 0, fixed = 0, square = 0;
 			let it = ThinkerIterator.Create("Inventory");
 			Inventory i;
 			while (i = Inventory(it.Next())) if (!i.owner && i.pos.y > Map29.NOW_Y && !InKiosk(i.pos.xy)) pick++;     // (the kiosk's megasphere: mode 25)
 			let fi = ThinkerIterator.Create("AjarFrame");
 			AjarFrame f;
-			while (f = AjarFrame(fi.Next())) if (f.pos.y > Map29.NOW_Y) { frames++; if (f.door && f.door.args[3] == 1) fixed++; }
+			while (f = AjarFrame(fi.Next())) if (f.pos.y > Map29.NOW_Y) { frames++; if (f.door && f.door.args[3] == 1) fixed++; else if (f != F(HOME_NOW)) square++; }
 			Check("noPickUpNow", pick == 0, String.Format("%d", pick));
-			Check("noFrameNowButTheDoorway", frames == 1 && fixed == 1, String.Format("%d frames, %d fixed", frames, fixed));
+			// (on the square none but the doorway's; in the night room over the shelter the way out's, 128, empty)
+			AjarFrame w = F(HOME_NOW);
+			Check("noFrameNowButTheDoorway", frames == 2 && fixed == 1 && square == 0 && w && !w.door && (w.pos.xy - (2800, 8464)).Length() < 32,
+				String.Format("%d frames, %d fixed, %d more on the square; 128 at (%.0f, %.0f)", frames, fixed, square, w ? w.pos.x : 0, w ? w.pos.y : 0));
 			Done("map29Doorway");
 		}
 	}
@@ -1628,7 +1631,7 @@ class Map29Test : EventHandler
 	Vector3 held9;
 	Vector2 figWas9;
 	int health9, harm9, camLost9, moved9, near9, jumps9, unfrozen9, unguarded9, seenAt9;
-	bool invul9, sawLoad9, setSeen9, goneSeen9, openSeen9, harmTried9;
+	bool invul9, sawLoad9, setSeen9, goneSeen9, openSeen9, harmTried9, shelterSeen9;
 	double maxStep9;
 	string nearWhat9;
 	int CountOf(class<Actor> cls) { int n = 0; let it = ThinkerIterator.Create(cls); while (it.Next()) n++; return n; }
@@ -1655,7 +1658,7 @@ class Map29Test : EventHandler
 		{
 			let c = m.cam;
 			Check("theSceneAtTheWaitsEnd", m.InScene() && m.sceneFrom == level.maptime && m.sceneFrom - m.waitFrom == Map29.WAIT, String.Format("from %d, the wait from %d", m.sceneFrom, m.waitFrom));
-			Check("theCameraOnTheForecourt", c && mo.player.camera == c && c.CameraFOV == Map29.CAM_FOV && c.pos.y < FENCE_Y - 16 && c.pos.x > 2224 && c.pos.x < 2352
+			Check("theCameraEastOfDoor4", c && mo.player.camera == c && c.CameraFOV == Map29.CAM_FOV && c.pos.y > FENCE_Y && c.pos.y < Map29.ROUTE_Y - 64 && c.pos.x > 2272
 				&& abs(c.pos.z - FloorAt(c.pos.xy) - Map29.CAM_Z) < 0.5,
 				c ? String.Format("at (%.0f, %.0f, %.0f) facing %.1f, pitch %.1f, fov %.0f", c.pos.x, c.pos.y, c.pos.z, c.angle, c.pitch, c.CameraFOV) : "none");
 			Check("heldAndGuarded", (mo.player.cheats & CF_TOTALLYFROZEN) && mo.bInvulnerable && m.turnAt < 0, Where(mo));
@@ -1775,6 +1778,23 @@ class Map29Test : EventHandler
 		{
 			openSeen9 = true;
 			Check("theDoorwayOpensInTheScene", m.DoorwayOpen() && m.InScene() && m.doorwayAt - m.figGoneAt >= Map29.OPEN_AFTER, String.Format("at %d", m.doorwayAt - m.sceneFrom));
+		}
+		if (openSeen9 && !shelterSeen9 && level.maptime >= m.doorwayAt + 5)
+		{
+			shelterSeen9 = true;
+			int rays = 0, all = 0;
+			double first = 0, last = 0;
+			for (double k = -Map29.CAM_FOV / 2; k <= Map29.CAM_FOV / 2; k += 0.25)     // (rays over the 4:3 view at the eye's height)
+			{
+				FLineTraceData t;
+				m.cam.LineTrace(m.cam.angle + k, 2048, 0, TRF_THRUACTORS, 0, data: t);
+				all++;
+				Vector3 at = t.HitLocation;
+				if (at.x < 2464 || at.x > 2624 || at.y > 8681 || at.y < 8300) continue;       // the shelter's doorway NOW and in behind it
+				if (!rays) first = k;
+				rays++; last = k;
+			}
+			Check("theShelterDoorwayInTheTurnsView", rays >= 12, String.Format("%d of %d rays, %.2f to %.2f of the view's middle", rays, all, first, last));
 		}
 	}
 	// 2: his death in the scene (an engine's kill: telefrag damage passes the guard) ends it at once
@@ -2569,37 +2589,22 @@ class Map29Test : EventHandler
 		WS(mo, 1200, 320);
 		LobbyUpTheStair(mo, "violet");
 		Through(mo, "violetThroughRedIntoTheNightRoom", PAT_RED, "nightroom");
-		// 8. VIOLET swapped into the brass frame for RED: the way home
-		UseAt(mo, BRASS);
-		if (S())
-		{
-			let f = F(BRASS);
-			if (Check("violetSwappedIntoTheBrassFrame", f && f.door == violet && h.carried == b1 && b1.Label() == "RED" && h.wayOutBuilt,
-				SaidNow() .. "; " .. DoorS(violet) .. "; hand " .. Hand())) actions++;
-			Check("eightDoorActions", actions == 8, String.Format("%d", actions));
-			home6 = true;
-			Info(String.Format("home through VIOLET at t=%d, RED in hand", level.maptime));
-			Next();
-		}
-		W(mo, Off(BRASS, 40), 500);
-		if (S() && Ahead(mo, InAngle(BRASS) + 180, 40)) Next();
-		if (S() && Waited(70)) { Check("wentHome", false, "still in the level: " .. RW(mo)); CompaniesOnTheDaysWay(); Done(Done6()); }
+		// the walk home (since 2026-12-23 the level ends NOW): RED's frame and b refuse VIOLET, through YELLOW into X2, the
+		// street, the fallen gate, door 4, NOW's square, the shelter's stair; 8. VIOLET hung in the night room; out through it
+		HomeFromTheBackRoom(mo);
 	}
+	bool Mode6() { return CVar.GetCVar("ajar_autotest").GetInt() == 6; }
+	string DoneHome() { return Mode6() ? Done6() : Done38(); }
 	override void WorldUnloaded(WorldEvent e)
 	{
 		if (AllDead50()) CVar.FindCVar("ajar_m29start").SetInt(0);
-		if (Testing() && !finished && (AllDead50() || CVar.GetCVar("ajar_autotest").GetInt() == 38))
-		{
-			Nobody50("AtTheEnd");
-			Check("wentHomeNowThroughViolet", home6 && h && !h.carried && violet && violet.frame == F(HOME_NOW) && h.wayOutBuilt && lastIn == "night room NOW", "last in " .. lastIn .. ", hand " .. (h ? Hand() : "?"));
-			Done(Done38());
-			CVar.FindCVar("ajar_autotest").SetInt(0);
-			return;
-		}
-		if (!Testing() || finished || CVar.GetCVar("ajar_autotest").GetInt() != 6) return;
-		CompaniesOnTheDaysWay();
-		Check("wentHomeThroughVioletWithRed", home6 && h && h.carried == b1 && b1.Label() == "RED", "hand " .. (h ? Hand() : "?"));
-		Done(Done6());
+		if (!Testing() || finished || !(AllDead50() || Mode6() || CVar.GetCVar("ajar_autotest").GetInt() == 38)) return;
+		Nobody50("AtTheEnd");
+		if (Mode6()) CompaniesOnTheDaysWay();
+		// RED and YELLOW stay hung THEN: he goes home with empty hands, through VIOLET
+		Check("wentHomeNowThroughViolet", home6 && h && !h.carried && violet && violet.frame == F(HOME_NOW) && h.wayOutBuilt && lastIn == "night room NOW"
+			&& b1 && b1.frame == F(BRASS) && b2 && b2.frame == F(FRAME_B), "last in " .. lastIn .. ", hand " .. (h ? Hand() : "?") .. "; " .. DoorS(b1) .. "; " .. DoorS(b2));
+		Done(DoneHome());
 		CVar.FindCVar("ajar_autotest").SetInt(0);       // (the next map's tests stay out)
 	}
 
@@ -2651,6 +2656,13 @@ class Map29Test : EventHandler
 		WS(mo, 1200, 320);
 		LobbyUpTheStair(mo, "violet");
 		Through(mo, "violetThroughRedIntoTheBackRoom", PAT_RED, "nightroom");
+		HomeFromTheBackRoom(mo);
+	}
+	// the way home from the back room with VIOLET in hand, to the level's end (modes 6, 38 and 50)
+	void HomeFromTheBackRoom(Actor mo)
+	{
+		int a, b;
+		string s;
 		// 190 is RED's alone
 		UseAt(mo, BRASS);
 		if (S()) { Check("redsFrameRefusesViolet", h.carried == violet && b1.frame == F(BRASS) && !h.wayOutBuilt, SaidNow()); Next(); }
@@ -2701,14 +2713,15 @@ class Map29Test : EventHandler
 				SaidNow() .. "; " .. DoorS(violet))) actions++;
 			Check("theWayOutSaid", h.said.IndexOf("That is the way out.") >= 0, SaidNow());
 			Check("theExitsNowOnly", a == 0 && b > 0, s);
-			Check("twoDoorActionsByDay", actions == 2, String.Format("%d", actions));
+			if (Mode6()) Check("eightDoorActions", actions == 8, String.Format("%d", actions));
+			else Check("twoDoorActionsByDay", actions == 2, String.Format("%d", actions));
 			Nobody50("InTheNightRoom");
 			home6 = true;
 			Next();
 		}
 		W(mo, Off(HOME_NOW, 40), 500);
 		if (S()) { lastIn = Region(mo); if (Ahead(mo, InAngle(HOME_NOW) + 180, 40)) Next(); }
-		if (S() && Waited(70)) { Check("wentHomeNow", false, "still in the level: " .. RW(mo)); Done(Done38()); }
+		if (S() && Waited(70)) { Check("wentHomeNow", false, "still in the level: " .. RW(mo)); if (Mode6()) CompaniesOnTheDaysWay(); Done(DoneHome()); }
 	}
 	// 50: the start with everybody dead. The cvar is set before the level's first tic, so that the level's own start
 	// runs (one given on the command line is left: the counter-test).

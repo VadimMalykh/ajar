@@ -90,6 +90,9 @@ The way in told by things, small mends (2026-12-11):
   sprites AJ29C0, AJ29D0  the light well's bulkhead lamp, lit and out (map29.zs Map29Bulkhead), drawn 60 by 42 at three
                     times; AJ29E0 its top (a flat sprite), AJ29F0 its ends (bulkhead, bulkhead_top, bulkhead_end)
   sprites AJ29G0    its light's pool on the well's floor, 128 across, added to the floor (map29.zs Map29Pool; light_pool)
+  sprites AJ29K0, AJ29L0, AJ29M0  the same fitting of brass, its top, its ends (map29town.zs Map29CageLamp, args[0] 1)
+  flats AJ29ZF, AJ29ZG, textures AJ29ZR, AJ29ZM  the stair up to NOW's night room: the treads and the risers of its
+                    runner and of the stone beside it (night_stair)
 The houses over the square (2026-12-11, Vadim's note "still not fixed - sky overlaps the buildings"; map_secondfix THE
 SKY OVER THE SQUARE): uppers laid from the sky's edge at 512 down to the square's walls at 144, by their place in the
 world (m.align: 64 wide, the same mirrored).
@@ -1372,10 +1375,14 @@ def scaffold_board(edge):
 IRON_GREEN = (44, 52, 46)               # the bulkhead's cast iron, painted
 
 
-def bulkhead(lit):
+LAMP_BRASS = (150, 116, 52)              # ... and the same fitting of brass (the night room's stair NOW)
+
+
+def bulkhead(lit, iron=IRON_GREEN):
     """The light well's bulkhead lamp over its gate (map29.zs Map29Bulkhead), from the front: drawn 60 by 42 at three
     times its size (20 by 14 on the wall). An oval of cast iron on four lugs, the frosted glass in it, two bars of its
-    cage across the glass; `lit` the glass glowing, warm at its middle, else grey."""
+    cage across the glass; `lit` the glass glowing, warm at its middle, else grey. `iron`: the body's metal (LAMP_BRASS: the lamps of the stair up to
+    NOW's night room)."""
     import math
     W, H = 60, 42
     im = Img(W, H, (0, 0, 0, 0))
@@ -1388,9 +1395,9 @@ def bulkhead(lit):
                 continue
             if r > 0.78:                                               # the iron body, lit from above
                 f = 1.25 - 0.5 * (y / H) - (0.25 if r > 0.95 else 0)
-                im.set(x, y, shade(IRON_GREEN, f))
+                im.set(x, y, shade(iron, f))
             elif r > 0.72:
-                im.set(x, y, shade(IRON_GREEN, 0.5))                   # the glass's seat
+                im.set(x, y, shade(iron, 0.5))                   # the glass's seat
             else:                                                      # the glass
                 g = r / 0.72
                 if lit:
@@ -1399,35 +1406,79 @@ def bulkhead(lit):
                     c = shade((176, 180, 176), 1.05 - 0.3 * g - 0.15 * (y / H))
                 im.set(x, y, c)
     for x0, y0 in ((2, 5), (W - 8, 5), (2, H - 11), (W - 8, H - 11)):  # the lugs, screwed to the wall
-        im.rect(x0, y0, x0 + 6, y0 + 6, shade(IRON_GREEN, 0.9))
+        im.rect(x0, y0, x0 + 6, y0 + 6, shade(iron, 0.9))
         im.disc(x0 + 3, y0 + 3, 1, (24, 26, 24))
     for y0 in (14, 26):                                                # the cage's two bars across the glass
-        im.rect(8, y0, W - 8, y0 + 2, shade(IRON_GREEN, 0.7))
-        im.rect(8, y0, W - 8, y0 + 1, shade(IRON_GREEN, 1.3))
-    im.rect(int(cx) - 1, 4, int(cx) + 1, H - 4, shade(IRON_GREEN, 0.75))   # ... and one down its middle
+        im.rect(8, y0, W - 8, y0 + 2, shade(iron, 0.7))
+        im.rect(8, y0, W - 8, y0 + 1, shade(iron, 1.3))
+    im.rect(int(cx) - 1, 4, int(cx) + 1, H - 4, shade(iron, 0.75))   # ... and one down its middle
     return im
 
 
-def bulkhead_top():
+def bulkhead_top(iron=IRON_GREEN):
     """Its top seen from above (a flat sprite 20 by 6): the iron's rounded back, its rib and the conduit's boss."""
-    im = Img(60, 18, shade(IRON_GREEN, 0.95))
+    im = Img(60, 18, shade(iron, 0.95))
     for y in range(18):
-        im.rect(0, y, 60, y + 1, shade(IRON_GREEN, 0.75 + 0.5 * (1 - abs(y - 8) / 9)))
-    im.rect(0, 8, 60, 9, shade(IRON_GREEN, 1.35))
-    im.disc(30, 3, 3, shade(IRON_GREEN, 0.7))                          # the conduit's boss at the wall
+        im.rect(0, y, 60, y + 1, shade(iron, 0.75 + 0.5 * (1 - abs(y - 8) / 9)))
+    im.rect(0, 8, 60, 9, shade(iron, 1.35))
+    im.disc(30, 3, 3, shade(iron, 0.7))                          # the conduit's boss at the wall
     for x in (0, 59):
-        im.rect(x, 0, x + 1, 18, shade(IRON_GREEN, 0.5))
+        im.rect(x, 0, x + 1, 18, shade(iron, 0.5))
     return im
 
 
-def bulkhead_end():
+def bulkhead_end(iron=IRON_GREEN):
     """Its ends (wall sprites 6 by 14): the iron's rounded side."""
     im = Img(18, 42, (0, 0, 0, 0))
     for y in range(3, 39):
         for x in range(18):
-            im.set(x, y, shade(IRON_GREEN, 0.7 + 0.5 * (1 - y / 42) - 0.15 * (x / 18)))
-    im.rect(0, 3, 18, 4, shade(IRON_GREEN, 1.3))
+            im.set(x, y, shade(iron, 0.7 + 0.5 * (1 - y / 42) - 0.15 * (x / 18)))
+    im.rect(0, 3, 18, 4, shade(iron, 1.3))
     return im
+
+
+def night_stair():
+    """The stair up to the night room NOW (map_secondfix.now_night_room), 2026-12-24: for the gold runner and for the
+    dark stone beside it a tread (a flat: four steps of 16 to its 64, their front edges at the rows 8, 24, 40, 56, where
+    the steps' lie in the world) and a riser (64 by 16). A tread is lit, with its rounded front edge brightest and the
+    next riser's shadow at its back; a riser is dark, darkest under the edge over it, with a brass rod at its foot on
+    the runner; the stone's front edges are brass strips. The runner has a dark border down each side (it lies at the
+    flat's columns 32..63, 0..31)."""
+    INK, BRASSY, GOLD, STONE = (20, 22, 36), (204, 170, 92), (176, 140, 66), (30, 30, 40)
+    out = {}
+    for k, (base, tread, riser) in enumerate(((GOLD, "AJ29ZF", "AJ29ZR"), (STONE, "AJ29ZG", "AJ29ZM"))):
+        t = Img(64, 64, base)
+        t.noise(5 if k == 0 else 4, 2990 + k)
+        r = Img(64, 16, shade(base, 0.52 if k == 0 else 0.6))
+        r.noise(4, 2992 + k)
+        if k == 0:
+            for y in range(64):                                    # the border: 2 of dark, 4 in from the edge
+                for x in (36, 37, 26, 27):
+                    t.set(x, y, INK)
+            for y in range(16):
+                for x in (4, 5, 58, 59):
+                    r.set(x, y, INK)
+        for y in range(64):                                        # d: from the step's front edge, 0..15
+            d = (y - 8) % 16
+            f = 1.25 if d < 2 else 1.0 if d < 12 else 0.9 - 0.1 * (d - 12)
+            for x in range(64):
+                p = t.px[y * 64 + x]
+                t.set(x, y, shade(BRASSY if k == 1 and d < 2 else p[:3], f))
+        for y in range(16):
+            f = 1.0 if k == 0 and y == 0 else 0.6 + 0.1 * y if y < 4 else 1.0
+            for x in range(64):
+                p = r.px[y * 64 + x]
+                r.set(x, y, shade(p[:3], f))
+        if k == 0:
+            r.rect(0, 0, 64, 1, shade(GOLD, 1.2))                  # the edge, rounded over
+            r.rect(0, 13, 64, 14, shade(BRASSY, 1.2))              # the rod, and its shadow
+            r.rect(0, 14, 64, 15, shade(BRASSY, 0.8))
+            r.rect(0, 15, 64, 16, shade(GOLD, 0.35))
+        else:
+            r.rect(0, 0, 64, 1, shade(BRASSY, 1.1))
+            r.rect(0, 1, 64, 2, shade(BRASSY, 0.7))
+        out[f"flats/{tread}.png"], out[f"textures/{riser}.png"] = t, r
+    return out
 
 
 def light_pool():
@@ -1468,6 +1519,11 @@ def make_second(out):
     out["sprites/AJ29E0.png"] = bulkhead_top().png(grab=(30, 9))
     out["sprites/AJ29F0.png"] = bulkhead_end().png(grab=(9, 42))
     out["sprites/AJ29G0.png"] = light_pool().png(grab=(64, 64))
+    out["sprites/AJ29K0.png"] = bulkhead(True, LAMP_BRASS).png(grab=(30, 42))
+    out["sprites/AJ29L0.png"] = bulkhead_top(LAMP_BRASS).png(grab=(30, 9))
+    out["sprites/AJ29M0.png"] = bulkhead_end(LAMP_BRASS).png(grab=(9, 42))
+    for path, im in night_stair().items():
+        out[path] = im.png()
     out["textures/AJ29DP.png"] = downpipe().png()
     out["flats/AJ29DG.png"] = drain().png()
     out["textures/AJ29KS.png"] = kiosk_shutter().png()

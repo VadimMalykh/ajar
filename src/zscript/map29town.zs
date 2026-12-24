@@ -60,7 +60,8 @@ class Map29Signal : Actor
 
 // the cold store's caged lamp (stage 2), on its south wall: the light well's bulkhead fitting (map29.zs Map29Bulkhead's
 // pictures, AJ29C0 lit, its top AJ29E0 and ends AJ29F0), but no Map29Bulkhead: Map29 puts every one of those out with
-// the street's lamps, and this one is indoors, lit by night and by day
+// the street's lamps, and this one is indoors, lit by night and by day. args[0] 1: the same fitting of brass (AJ29K0,
+// its top L, its ends M), the two on the stair up to NOW's night room; an iron one hangs over the shelter's doorway there
 class Map29CageLamp : Actor
 {
 	Default { Radius 4; Height 8; Scale 0.3333; +NOGRAVITY +NOBLOCKMAP +WALLSPRITE +NOTELEPORT +DONTTHRUST +NOINTERACTION }
@@ -69,18 +70,28 @@ class Map29CageLamp : Actor
 	Spawn:
 		AJ29 C -1 Bright;
 		Stop;
+	Brass:
+		AJ29 K -1 Bright;
+		Stop;
 	}
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
+		if (args[0] == 1) SetStateLabel("Brass");
 		Vector2 fwd = Actor.AngleToVector(angle, 1), right = Actor.AngleToVector(angle - 90, 1);
 		Vector2 mid = pos.xy - fwd * (Map29Bulkhead.DEPTH / 2.0);
 		let top = Map29BulkheadPart(Spawn("Map29BulkheadPart", (mid, pos.z + Map29Bulkhead.TALL)));
-		if (top) { top.angle = angle; top.bFlatSprite = true; top.bWallSprite = false; top.SetStateLabel("Top"); }
+		if (top)
+		{
+			top.angle = angle; top.bFlatSprite = true; top.bWallSprite = false;
+			if (args[0] == 1) top.SetStateLabel("BrassTop"); else top.SetStateLabel("Top");
+		}
 		for (int s = -1; s <= 1; s += 2)
 		{
 			let e = Spawn("Map29BulkheadPart", (mid + right * (s * Map29Bulkhead.HALF), pos.z));
-			if (e) e.angle = angle - 90 * s;
+			if (!e) continue;
+			e.angle = angle - 90 * s;
+			if (args[0] == 1) e.SetStateLabel("BrassEnd");
 		}
 	}
 }
@@ -254,7 +265,9 @@ class Map29Town : EventHandler
 		AjarAmbush a;
 		while (a = AjarAmbush(it.Next()))
 		{
-			if (a.args[0] != TURN || a.args[2] != 0 || a.args[4] != 0) continue;      // (door 4's first wave, not the town's companies)
+			// door 4's first wave alone: not the town's companies, nor the roofs' and the yard's five, which stand THEN on the
+			// same cause (until 2026-12-24 they had their figures too, standing there all night: mode 47)
+			if (a.args[0] != TURN || a.args[2] != 0 || a.args[4] != 0 || a.pos.y < Map29.NOW_Y) continue;
 			class<Actor> cls = AjarHandler.AmbushClass(a.args[1]);
 			if (!cls) continue;
 			let f = Map29Figure(Actor.Spawn("Map29Figure", (a.pos.xy, a.floorz)));
