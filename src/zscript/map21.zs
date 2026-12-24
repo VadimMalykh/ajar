@@ -1179,8 +1179,11 @@ class LongRunTest : EventHandler
 		if (S()) Use(mo, 0);
 		if (S()) Wait(40);
 		if (S()) Go(mo, 1600, 1312);
-		if (S()) Go(mo, 1872, 1260);
-		if (S()) Go(mo, 1872, 1150);
+		// (MODE=50: the belt was stopped at another tic than in mode 1, and a crate that stood at its end THEN stands there
+		// NOW, over the first step's west part, as far as x 1872: he goes down and up by the step's east part)
+		int hx = fought ? 1896 : 1872;
+		if (S()) Go(mo, hx, 1260);
+		if (S()) Go(mo, hx, 1150);
 		if (S()) Go(mo, 1936, 1150);
 		if (S()) Go(mo, 2000, 1150);
 		if (S()) Go(mo, 2000, 1050);
@@ -1194,8 +1197,8 @@ class LongRunTest : EventHandler
 		if (S()) Go(mo, 2000, 1050);
 		if (S()) Go(mo, 2000, 1150);
 		if (S()) Go(mo, 1936, 1150);
-		if (S()) Go(mo, 1872, 1150);
-		if (S()) Go(mo, 1872, 1260);
+		if (S()) Go(mo, hx, 1150);
+		if (S()) Go(mo, hx, 1260);
 		if (S()) { Check("upTheHatchStair", abs(mo.pos.z + 40) < 1, Where(mo)); Next(); }
 		if (S()) Go(mo, 1600, 1312);
 		if (S()) Use(mo, 180);

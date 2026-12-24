@@ -468,6 +468,7 @@ class Map29Test : EventHandler
 		if (r == "body") return w .. "the back rooms' ways";
 		if (r == "lobby" && mo.pos.z < -20) return w .. "the bank's well and service stair";
 		if (r == "lobby" || r == "hall" || r == "vault" || r == "gallery") return w .. "the bank's " .. r;
+		if (r == "X1" || r == "X2" || r == "X3") return w .. r;
 		return w .. (r == "elsewhere" ? "between places" : "the " .. r);
 	}
 	// a save loaded (modes 17, 18: the cfg saves and loads): what stood at the load. (A transient field is not in the
