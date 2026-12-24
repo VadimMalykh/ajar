@@ -6,6 +6,7 @@
 //   MAP17 MODE 20: its walk of mode 1, from the hall to the way out (map17.zs)
 //   MAP21 MODE 50: its walk of mode 1, from the hall to the way out (map21.zs)
 //   MAP29 MODE 52: its walk of mode 6, the night, the day and home NOW (map29test.zs)
+//   MAP27 MODE 56: its walk of mode 1, from the museum's way to the brass frame's mouth (map27test.zs)
 //   tools/fought.sh MAP30 47 <out> runs one three times and writes the tables.
 //
 // The hand is simple on purpose. Each tic the walk asks Holds(); while it answers true the walk waits (its clock too):
@@ -57,7 +58,8 @@ class AjarFoughtWalk : EventHandler
 	{
 		int m = CVar.GetCVar("ajar_autotest").GetInt();
 		return ((m == 47 || m == 48) && level.mapname ~== "MAP30") || (m == 20 && level.mapname ~== "MAP17") || (m == 50 && level.mapname ~== "MAP21")
-			|| (m == 52 && level.mapname ~== "MAP29");
+			|| (m == 52 && level.mapname ~== "MAP29")
+			|| (m == 56 && level.mapname ~== "MAP27");
 	}
 	static AjarFoughtWalk Get() { return AjarFoughtWalk(EventHandler.Find("AjarFoughtWalk")); }
 
@@ -812,6 +814,8 @@ class AjarFoughtWalk : EventHandler
 		List();
 		if (tic % 4 == 1) FindDoors(mo);
 	}
+	// (after it) he is elsewhere: no way back to where he left the walk
+	void Elsewhere() { held = offStand = hasStand = goingBack = false; goal = null; backAt = 0; roundX.Clear(); roundY.Clear(); }
 	void PassOver(PlayerPawn mo) { if (passing) { passing = false; Account(mo); Close(mo); } }
 
 	// --- the account --------------------------------------------------------------------------------------------------------

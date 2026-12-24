@@ -161,7 +161,10 @@
 //      11 fetch the left leaf from the study (ChasmLean, PoseFront).
 //  17  the study's views, 0 to 35 (tools/smoke_MAP27_17.cfg takes the screenshots; the board was tools/board27d_page.py). Its
 //      cameras are Es() (not E(), as 13's).
-// id's monsters are held still in every mode (Deactivate: dormant; map27.zs holdAll), but The Chasm's in MODE 11 and 12;
+//  56  the fought walk (foughtwalk.zs): the walk of mode 1 with nobody held still and no god mode, the hand fighting what it
+//      sees; the walk's own checks run with it (tools/fought.sh MAP27 56).
+// id's monsters are held still in every mode (Deactivate: dormant; map27.zs holdAll), but The Chasm's in MODE 11 and 12
+// and all of them in MODE 56;
 // the tests bring their own where they need one. Each
 // check is an AJARTEST name=0/1 line; the last line map27Done=1 checks=N failed=M.
 // Ids: hinge door n's doorway 130 + n AFTER, 150 + n on the eve (frame faces), its far side 320 + n / 340 + n; the night
@@ -294,7 +297,7 @@ class Map27Test : HingeTest
 		if (!Testing27()) return;
 		Console.Printf("AJARTEST info the level ends at tic %d (next %s)", tic, e.NextMap);
 		int mode = CVar.GetCVar("ajar_autotest").GetInt();
-		if (mode == 1 || mode == 8) Check("levelEndsToNext", e.NextMap ~== "MAP26", e.NextMap .. " (MAPINFO's next: MAP26)");
+		if (mode == 1 || mode == 8 || fought) Check("levelEndsToNext", e.NextMap ~== "MAP26", e.NextMap .. " (MAPINFO's next: MAP26)");
 		else if (mode == 7) Check("levelEndsToTheSecret", e.NextMap ~== "MAP34", e.NextMap .. " (MAPINFO's secretnext: MAP34)");
 		else Check("levelEndsInThisMode", false, e.NextMap);
 		Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);
@@ -334,6 +337,7 @@ class Map27Test : HingeTest
 		{
 			Vector2 d = walkGoal - mo.pos.xy;
 			if (d.Length() < 12) { walking = false; Keys(); mo.vel.x = 0; mo.vel.y = 0; }
+			else if (LedRound(pp)) return;
 			else { mo.angle = VectorAngle(d.x, d.y); fwd = running ? RUNKEY : WALKKEY; }
 		}
 		if (!(fwd || btn)) return;
@@ -348,9 +352,9 @@ class Map27Test : HingeTest
 	// walk the path in n tics; then check that the walker stands within r of (x, y) at time t
 	void Go(string name, string pts, int t, int n, double x, double y, double r = 40, bool k = false)
 	{
-		if (At()) Path(pts, t, k);
+		if (At()) { Path(pts, t, k); LegBegins(name); }
 		double ox = k ? KX : 0, oy = k ? KY : 0;
-		if (Seg(n) && tt == n - 1)
+		if (Seg(n) && (fought ? LegOver(n) : tt == n - 1))
 		{
 			bool ok = (mo_().pos.xy - (x + t * SHIFT + ox, y + oy)).Length() < r && TimeOf(mo_()) == (t == 1 ? AjarHinge.AFTER : AjarHinge.EVE);
 			StopPath();
@@ -439,12 +443,18 @@ class Map27Test : HingeTest
 		if (!Testing27()) return;
 		let mo = players[consoleplayer].mo;
 		if (!mo) return;
-		tic++;
 		int mode = CVar.GetCVar("ajar_autotest").GetInt();
+		if (AjarFoughtWalk.On())
+		{
+			fought = true;
+			mode = 1;
+			if (tic > 1 && FoughtHolds(PlayerPawn(mo))) return;     // (the walk waits)
+		}
+		tic++;
 		if (tic == 1) Setup(mo, mode);
 		cur = 2;
 		Hold();
-		if (tic > 1 && awakeSaid < 6) Awake();
+		if (tic > 1 && awakeSaid < 6 && !fought) Awake();
 		if (mode == 1) TheWay(mo);
 		else if (mode == 2) AfterAtStart(mo);
 		else if (mode == 3) Rules(mo);
@@ -528,11 +538,11 @@ class Map27Test : HingeTest
 			else if (d.args[1] == AjarDoor.TENYEAR && !d.IsShadow()) ten = d;
 			else if (AjarHinge.IsFound(d)) found = d;
 		}
-		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+		if (!fought) mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
 		// id's monsters: counted by class AFTER (and any on the eve: in its house, in its Chasm), then held still; in
 		// MODE 11 and 12 (The Chasm at war) The Chasm's tenants are not held: map27.zs keeps its two copies (holdAll off)
 		bool war = mode == 11 || mode == 12;
-		lv.holdAll = !war;
+		lv.holdAll = !war && !fought;
 		let ti = ThinkerIterator.Create("Actor");
 		Actor a;
 		string cards = "";
@@ -556,7 +566,7 @@ class Map27Test : HingeTest
 					if (k >= monClass.Size()) { monClass.Push(cn); monCount.Push(0); }
 					monCount[k]++;
 				}
-				if (war && ck >= 0) continue;
+				if (fought || (war && ck >= 0)) continue;
 				a.Deactivate(null);
 				a.bDormant = true;
 				held.Push(a);
@@ -796,10 +806,13 @@ class Map27Test : HingeTest
 		}
 		let ti = ThinkerIterator.Create("TeleportFog");
 		Actor f;
-		while (f = Actor(ti.Next())) if (fogs.Find(f) == fogs.Size()) fogs.Push(f);
+		// (MODE 56: only those by the leaf: AFTER id's monsters are awake now, and use id's teleporters)
+		while (f = Actor(ti.Next())) if (fogs.Find(f) == fogs.Size() && (!fought || !fr || (f.pos.xy - (fr.v1.p + fr.v2.p) / 2).Length() < 512)) fogs.Push(f);
 	}
 	bool CompanyWalked()
 	{
+		// (MODE 56: the hand shoots them as they come, some die in the leaf: all made, none by fog, each out or dead)
+		if (fought) return hg.companyMade == 4 && hg.companyFog == 0 && hg.companyDropped == 0 && fogs.Size() == 0 && CompanyOut();
 		bool ok = hg.companyMade == 4 && hg.companyThrough == 4 && hg.companyFog == 0 && hg.companyDropped == 0 && fogs.Size() == 0;
 		for (int i = 0; i < 4 && ok; i++) ok = compIn[i] > 0 && compOut[i] == compIn[i] + 1 && compOff[i] < 40 && (i == 0 || compOut[i] > compOut[i - 1]);
 		return ok;
@@ -812,8 +825,8 @@ class Map27Test : HingeTest
 	}
 	bool BreakInOrder()
 	{
-		return !breakBad && lv.roarAt >= lv.doomOutAt && lv.blows == 3 && lv.roarAt < lv.blowAt[0] && lv.blowAt[1] == lv.blowAt[0] + 35 && lv.blowAt[2] == lv.blowAt[1] + 35
-			&& lv.burstAt == lv.blowAt[2] && lv.breakState == Map27.B_BURST && lv.companyFreed == 6;
+		return !breakBad && lv.companyFreed == (fought ? sixAtTheLeaf : 6) && lv.roarAt >= lv.doomOutAt && lv.blows == 3 && lv.roarAt < lv.blowAt[0] && lv.blowAt[1] == lv.blowAt[0] + 35 && lv.blowAt[2] == lv.blowAt[1] + 35
+			&& lv.burstAt == lv.blowAt[2] && lv.breakState == Map27.B_BURST;
 	}
 	string BreakS() { return String.Format("from the leaf: roar +%d, blows %d: +%d +%d +%d, burst +%d; freed %d; the knight %s, health %d, way %d", lv.roarAt - lv.doomOutAt, lv.blows, lv.blowAt[0] - lv.doomOutAt, lv.blowAt[1] - lv.doomOutAt, lv.blowAt[2] - lv.doomOutAt,
 		lv.burstAt - lv.doomOutAt, lv.companyFreed, Where(lv.breaker), lv.breaker ? lv.breaker.health : -1, lv.breakerWay); }
@@ -846,6 +859,241 @@ class Map27Test : HingeTest
 		return n >= 7 && bad == 0 && knights == 1 && steps == 0;
 	}
 	string Door166() { return String.Format("AFTER %.0f, the eve %.0f", OpenAt(A(-96, -1120)), OpenAt(E(-96, -1120))); }
+	// === MODE=56: the fought walk ====================================================================================
+	// (PLAN.md, "The fought walk: MAP27's walk"; foughtwalk.zs) The way of mode 1 with nobody held still and no god mode. The walk's clock
+	// (tic) stands while the hand holds it. Its legs end when he is there, not when their time is up; a door that shut again
+	// is pressed again; the break runs on the level's time and is watched on it.
+	bool fought;
+	string legName;                      // the leg he is on, for the table's places
+	int legTics, legAt, legI, again, led, pressedAt, passed, retried;
+	double legBest;
+	int sixAtTheLeaf, gateTwins;         // of the six behind the fire door alive as the leaf hangs; the gate's company AFTER alive as he comes before S
+	void LegBegins(string name) { legName = name; legTics = legAt = again = led = passed = retried = 0; legI = -1; legBest = 1e9; pressedAt = -1000; }
+	// a leg along a path, n tics in mode 1: over once he is there, or 350 tics no nearer. The clock stands at its last tic till then
+	bool LegOver(int n)
+	{
+		let mo = mo_();
+		int first = cur - n;
+		legTics++;
+		double d = (walkGoal - mo.pos.xy).Length();
+		if (pathI != legI || d < legBest - 4) { legI = pathI; legBest = d; legAt = legTics; }
+		if (walking && again < 8 && legTics - legAt > 20 && legTics - pressedAt > 40 && DoorAgain(mo)) { again++; pressedAt = legAt = legTics; }
+		if (!PathDone() && legTics - legAt <= 350) { if (tt == n - 1) tic--; return false; }
+		tic = first + n - 1;
+		tt = n - 1;
+		return true;
+	}
+	// a leg that gets nowhere is walked round on foot, as in MAP30; not while a door he pressed goes up
+	bool LedRound(PlayerPawn mo)
+	{
+		if (!fought || led > 700 || legTics - pressedAt < 70 || !AjarFoughtWalk.Get().Round(mo, walkGoal)) return false;
+		led++;
+		legAt = legTics;
+		return true;
+	}
+	// a door that shut again while he fought before it or in it: USE at it (Doom's doors only: USE at a hung leaf takes it)
+	bool DoorAgain(Actor mo)
+	{
+		FLineTraceData t;
+		mo.LineTrace(mo.angle, 64, 0, TRF_THRUACTORS, 28, data: t);
+		if (t.HitType != TRACE_HitWall || !t.HitLine || t.HitLine.special < 11 || t.HitLine.special > 13) return false;
+		PressUse(mo);
+		Info(String.Format("%s: the door ahead is shut: USE, %s", legName, Where(mo)));
+		return true;
+	}
+	// a door pressed, n tics in mode 1: true on the tic it is to be checked. Fought: as soon as it stands open; pressed again
+	// if it does not
+	int opTics, opShut, opTries;
+	bool Opens(Actor mo, int n, Vector2 p)
+	{
+		if (!Seg(n)) return false;
+		if (!fought) return tt == n - 1;
+		if (tt == 0) { opTics = opShut = opTries = 0; }
+		opTics++;
+		opShut = OpenAt(p) < 1 ? opShut + 1 : 0;
+		if (OpenAt(p) < 56 && opTics < 1000)
+		{
+			// (a USE while it goes up would send it down again: only at a door that has stood shut for a while)
+			// (back from a fight he may stand out of its reach, a few units off: nearer first)
+			FLineTraceData ld;
+			mo.LineTrace(mo.angle, 128, 0, TRF_THRUACTORS, 28, data: ld);
+			Keys(opShut && ld.HitType == TRACE_HitWall && ld.Distance > 44 ? WALKKEY : 0);
+			if (opShut > 20 && opTries < 8) { opTries++; opShut = 0; PressUse(mo); }
+			if (tt == n - 1) tic--;
+			return false;
+		}
+		Keys();
+		tic = cur - 1;
+		return true;
+	}
+	// Walk through a door; fought: over 8 tics after he has come out; back from a fight on the wrong side or before it still: again
+	void Thru(Actor mo, string name, int from, int to, int n)
+	{
+		if (!fought) { Walk(mo, name, from, to, n); return; }
+		if (At()) { LegBegins(name); Into(mo, from); }
+		if (!Seg(n)) return;
+		int first = cur - n;
+		bool there = Near(mo, to, 200) && Past(to, mo.pos.xy) < 0;
+		if (there) passed++;
+		else { passed = 0; mo.angle = InAngle(from) + 180; }
+		if (passed < 8 && tt < n - 1) return;
+		if (!there && retried < 12)
+		{
+			retried++;
+			Info(String.Format("%s: not through (%s): again", name, OutAt(mo, to)));
+			Into(mo, from);
+			if (!DoorAgain(mo)) { mo.angle = InAngle(from) + 180; }
+			tic = first;
+			return;
+		}
+		tic = first + n - 1;
+		Keys();
+		Check(name, there, OutAt(mo, to));
+	}
+	int LivingSix()
+	{
+		int n = 0;
+		let it = level.CreateActorIterator(Map27.EVE_COMPANY);
+		Actor a;
+		while (a = it.Next()) if (a.health > 0) n++;
+		return n;
+	}
+	int LivingTwins() { int n = 0; for (int i = 0; i < hg.afterOwn.Size(); i++) if (hg.afterOwn[i] && hg.afterOwn[i].health > 0) n++; return n; }
+	bool CompanyOut()
+	{
+		for (int i = 0; i < hg.eveOwn.Size(); i++) if (hg.eveOwn[i] && hg.eveOwn[i].health > 0 && (i >= compOut.Size() || !compOut[i])) return false;
+		return hg.companyMade == 4;
+	}
+	// the break: over when the fire door is burst, the breaker let go and the leaf's four out or dead, n tics of the level's
+	// after the leaf hung at the least (mode 1's length); 2100 at the most
+	bool BreakOver(int n)
+	{
+		int at = level.maptime - lv.doomOutAt;
+		if (at < 2100 && (at < n || !lv.burstAt || lv.breakerWay >= 0 || !CompanyOut())) { if (tt == n - 1) tic--; return false; }
+		tic = cur - 1;
+		return true;
+	}
+	// each tic of the level's, before the walk's: true, the walk waits
+	bool FoughtHolds(PlayerPawn mo)
+	{
+		let fw = AjarFoughtWalk.Get();
+		if (lv.doomOut) WatchBreak(mo);
+		fw.area = FoughtArea(mo);
+		// put down elsewhere by the walk, or in the other time, with nothing left to fire: that fight's row ends there
+		if (fw.row && !fw.held && !fw.passing && (mo.pos.xy - fw.lastAt).Length() > 256) fw.Close(mo);
+		if (OutOfThePit(mo, fw)) return true;
+		return fw.Holds(mo, String.Format("%s, %s", legName, fw.area));
+	}
+	// The Chasm's floor under the ledges hurts and has no way up but the pads: thrown off a ledge he runs to the nearest pad on foot, shoots
+	// nothing (a row of its own), and from corridor 50 walks the leg on from there
+	Array<double> outX, outY;
+	bool inPit;
+	int pitFalls, pitTics, pitStill;
+	Vector2 pitAt;
+	bool OutOfThePit(PlayerPawn mo, AjarFoughtWalk fw)
+	{
+		int t = TimeOf(mo) == AjarHinge.AFTER ? 1 : 2;
+		if (!inPit)
+		{
+			if (!InChasm(mo, t) || mo.floorz > -40 || mo.pos.z > mo.floorz + 1) return false;
+			inPit = true;
+			pitFalls++;
+			pitTics = pitStill = 0;
+			outX.Clear(); outY.Clear();
+			fw.Note(String.Format("off the ledge into the pit at (%.0f,%.0f,%.0f) of MAP24, fall %d, last hurt by %s", mo.pos.x - KX - t * SHIFT, mo.pos.y - KY, mo.pos.z, pitFalls, fw.lastBlow));
+		}
+		pitTics++;
+		if (InCorridor50(mo, t) || mo.floorz > -40)
+		{
+			fw.PassOver(mo);
+			fw.Elsewhere();
+			inPit = false;
+			mo.vel = (0, 0, 0);
+			// on from the corridor's end of the ledges, both ways
+			Vector2 c = K(-1110, -772, t);
+			for (int i = 0; i < pathX.Size(); i++) if (((pathX[i], pathY[i]) - c).Length() < 1) { pathI = i; walking = false; legI = -1; }
+			Info(String.Format("%s: out of the pit after %d tics, health %d, %s", legName, pitTics, mo.health, Where(mo)));
+			return false;
+		}
+		fw.Pass(mo, legName .. ", in the pit, to its pad");
+		pitStill = (mo.pos.xy - pitAt).Length() < 2 ? pitStill + 1 : 0;
+		pitAt = mo.pos.xy;
+		if (!outX.Size() || pitStill > 35) { pitStill = 0; if (!PadWay(mo, t) && pitTics % 350 == 1) fw.Note("no way to a pad found at " .. Where(mo)); }
+		if (!outX.Size()) return true;
+		int n = outX.Size() - 1;
+		Vector2 d = (outX[n], outY[n]) - mo.pos.xy;
+		if (d.Length() < 16 && n > 0) { outX.Pop(); outY.Pop(); return true; }
+		mo.angle = VectorAngle(d.x, d.y);
+		mo.player.cmd.forwardmove = RUNKEY;
+		mo.player.cmd.sidemove = 0;
+		mo.player.cmd.buttons = 0;
+		mo.HandleMovement();
+		mo.player.cmd.forwardmove = 0;
+		return true;
+	}
+	// on foot from him to a pad that still teleports: a grid of 32, no step up over 24, any drop; the points, the next one last
+	bool PadWay(PlayerPawn mo, int t)
+	{
+		outX.Clear(); outY.Clear();
+		int w = 161, last = -1;
+		Vector2 o = mo.pos.xy - (80, 80) * 32;
+		Array<int> from, queue;
+		Array<double> z;
+		from.Resize(w * w); z.Resize(w * w);
+		for (int i = 0; i < w * w; i++) from[i] = 0;
+		bool pick = mo.bPickup, thru = mo.bThruActors;
+		mo.bPickup = false;
+		mo.bThruActors = true;
+		int first = 80 * w + 80;
+		from[first] = first + 1; z[first] = mo.floorz;
+		queue.Push(first);
+		static const int DX[] = { 1, -1, 0, 0 };
+		static const int DY[] = { 0, 0, 1, -1 };
+		for (int q = 0; q < queue.Size() && last < 0; q++)
+		{
+			int c0 = queue[q], cx = c0 % w, cy = c0 / w;
+			Sector s = level.PointInSector(o + (cx, cy) * 32);
+			for (int i = 0; i < padL.Size(); i++) if (padT[i] == t && padL[i].special == 70 && padL[i].backsector == s) last = c0;
+			for (int k = 0; k < 4 && last < 0; k++)
+			{
+				int nx = cx + DX[k], ny = cy + DY[k], n = ny * w + nx;
+				if (nx < 0 || ny < 0 || nx >= w || ny >= w || from[n]) continue;
+				FCheckPosition tm;
+				if (!mo.CheckPosition(o + (nx, ny) * 32, false, tm) || tm.floorz - z[c0] > 24 || tm.ceilingz - tm.floorz < mo.height) continue;
+				from[n] = c0 + 1; z[n] = tm.floorz;
+				queue.Push(n);
+			}
+		}
+		mo.bPickup = pick;
+		mo.bThruActors = thru;
+		if (last < 0) return false;
+		for (int c0 = last; c0 != first; c0 = from[c0] - 1) { outX.Push(o.x + (c0 % w) * 32); outY.Push(o.y + (c0 / w) * 32); }
+		return outX.Size() > 0;
+	}
+	// the part of the level he is in, by time, for the table's comparison of the runs
+	string FoughtArea(Actor mo)
+	{
+		int t = TimeOf(mo) == AjarHinge.AFTER ? 1 : 2;
+		string w = t == 2 ? "the eve, " : lv.doomOut ? "AFTER, " : "AFTER at the start, ";
+		if (AjarHinge.InGatehouse(mo.pos.xy, t == 1 ? AjarHinge.AFTER : AjarHinge.EVE)) return w .. "the gatehouse";
+		if (InChasm(mo, t))
+		{
+			Vector2 p = mo.pos.xy - K(0, 0, t);
+			if (mo.floorz < -40) return w .. "The Chasm's pits";
+			if (p.x > -1200) return w .. "corridor 50";
+			return w .. (p.x < -2850 && p.y > 380 ? "platform 31" : "The Chasm's ledges");
+		}
+		double x = mo.pos.x - t * SHIFT, y = mo.pos.y;
+		if (InNightRoom(mo, t)) return w .. "the night room";
+		if (x > 831 && y > -860 && y < 760) return w .. "the south-east hall";
+		if (x > 380 && x <= 831 && y > -400 && y < -170) return w .. "the hall's corridor";
+		if (Map27.MarkOf(level.PointInSector(A(x, y))) == Map27.PART || (x > -88 && y < -900)) return w .. "the museum's way (Doom's part)";
+		if (x < -1504 && y > -740) return w .. "the passage to the night room";
+		if (x < -1504 && y > -1400) return w .. "XB";
+		if (x < -1300 && y > -1400) return w .. "XA";
+		if (y > 700) return w .. "the north of the house (doorways 1 and 3)";
+		return w .. "the octagon";
+	}
 	void TheWay(Actor mo)
 	{
 		if (At())
@@ -861,31 +1109,31 @@ class Map27Test : HingeTest
 		// AFTER on foot out of Doom's part by door 166 (real USE) into the still house
 		Go("afterHallToDoor166", "200,-1120;-40,-1120", 1, 140, -40, -1120);
 		if (At()) { PoseT(mo, 1, -40, -1120, 180); PressUse(mo); }
-		if (Seg(60) && tt == 59) Check("afterDoor166Opens", OpenAt(A(-96, -1120)) >= 56, Door166());
+		if (Opens(mo, 60, A(-96, -1120))) Check("afterDoor166Opens", OpenAt(A(-96, -1120)) >= 56, Door166());
 		Go("afterIntoTheStillHouse", "-180,-1120;-300,-1120", 1, 80, -300, -1120);
 		// 1, 2: the ten-year door, hung in its frame AFTER
 		if (At()) { Pose(mo, ten.pos.x, ten.pos.y + 40, 270); ten.Used(mo); }
 		if (At()) Check("m1TenTaken", h.carried == ten, SaidNow());
 		if (At()) { PoseAt(mo, TEN_A, 40); PressUse(mo); }
 		if (At()) Check("m2TenHungAfter", ten.frame == F(TEN_A) && LinkedTo(TEN_A, TEN_E), SaidNow());
-		Walk(mo, "tenToTheEve", TEN_A, TEN_E, 30);
+		Thru(mo, "tenToTheEve", TEN_A, TEN_E, 30);
 		// on foot by the Institute's fire door 166 (real USE) into the sealed part, past its company, to S
 		if (At()) { Check("eveFireDoorShut", FireShut(2), Door166()); CompanyCheck("eveCompanyInside"); PoseT(mo, 2, -300, -1120, 0); }
 		Go("eveToTheFireDoor", "-160,-1120", 2, 60, -160, -1120);
 		if (At()) { PoseT(mo, 2, -160, -1120, 0); PressUse(mo); }
-		if (Seg(60) && tt == 59) Check("eveFireDoorOpensByUse", OpenAt(E(-96, -1120)) >= 56 && !lv.doomOut, Door166());
+		if (Opens(mo, 60, E(-96, -1120))) Check("eveFireDoorOpensByUse", OpenAt(E(-96, -1120)) >= 56 && !lv.doomOut, Door166());
 		Go("eveByTheFireDoorToS", "-40,-1120;300,-1160;500,-1170;650,-1300;650,-1600;672,-1840", 2, 240, 672, -1840);
 		if (Seg(150) && tt == 149) Check("eveFireDoorShutsItself", FireShut(2), Door166());
 		// the eve: by the left leaf in S into the gatehouse, the ledges to platform 31: 3, the right leaf
-		Walk(mo, "eveSIntoTheGatehouse", Map27.S_E, EX + 8, 30);
+		Thru(mo, "eveSIntoTheGatehouse", Map27.S_E, EX + 8, 30);
 		GoK("eveLedgesOut1", GateToCorridor(8) .. ";" .. Ledge(), 2, 1100, -2944, 448);
 		if (At()) TakeOnPlatform(mo, door[10]);
 		if (At()) Check("m3TakeTheRightLeaf", h.carried == door[10] && !lv.doomOut, SaidNow());
 		GoK("eveLedgesBack1", LedgeBack() .. ";" .. CorridorToGate(8), 2, 1100, -860, GateFrontY(8));
-		Walk(mo, "eveGatehouseOutByS1", EX + 8, Map27.S_E, 30);
+		Thru(mo, "eveGatehouseOutByS1", EX + 8, Map27.S_E, 30);
 		// doorway 1 (VIOLET) into the night room, the brass frame's twin (the Flip, PINK) into the hall
-		Walk(mo, "eveD1IntoTheNightRoom", EF + 1, EX + 4, 30);
-		Walk(mo, "eveBrassIntoTheHall", BR_E, EX + 2, 30);
+		Thru(mo, "eveD1IntoTheNightRoom", EF + 1, EX + 4, 30);
+		Thru(mo, "eveBrassIntoTheHall", BR_E, EX + 2, 30);
 		// 4: the right leaf in the row: Doom is out
 		if (At()) StillChecks("stillUntilALeafHangs", true);
 		if (At()) UseAt(mo, ROW_E + 2, 32);
@@ -894,30 +1142,33 @@ class Map27Test : HingeTest
 			Check("m4RightLeafInTheRow", door[10].frame == F(ROW_E + 2) && !h.carried && LinkedTo(ROW_E + 2, EX + 10), SaidNow());
 			Check("doomIsOut", lv.doomOut && lv.outFrame == ROW_E + 2 && lv.brokenOpen == 1 && lv.companyFreed == 0 && OpenAt(A(-96, -1120)) >= 95 && EveDoorHolds(), "door 166: " .. Door166());
 			StillChecks("houseDoomsAgain", false);
-			Check("companyBehindTheLeavesAfter", hg.afterCompanyMade >= 4 && !hg.afterCompanyLoose, String.Format("%d", hg.afterCompanyMade));
+			sixAtTheLeaf = LivingSix();
+			int behind = 4;                    // (MODE 56: fewer if he has killed more of The Chasm's on the eve)
+			if (fought) { behind = 0; for (int i = 0; i < lv.monA.Size(); i++) if (!Map27.Dead(lv.monA[i])) behind++; behind = min(behind, 4); }
+			Check("companyBehindTheLeavesAfter", hg.afterCompanyMade >= behind && !hg.afterCompanyLoose, String.Format("%d", hg.afterCompanyMade));
 			AjarDoor o = F(ROW_A + 2).door;
 			Check("rightLeafsOldSelfInTheRow", o && o.IsOld() && !o.bInvisible && LinkedTo(ROW_A + 2, AX + 10), DoorS(o));
 			Check("rightLeafInTheRowWhereItsOldSelfStands", RowLeaves(0, 0, 3) == "", RowLeaves(0, 0, 3) .. DoorS(door[10]));
 		}
-		if (At()) PoseT(mo, 2, 1500, 128, 0);          // (out of the way of what comes out)
+		if (At()) { PoseT(mo, 2, 1500, 128, 0); LegBegins("eveTheBreak"); }          // (out of the way of what comes out)
 		if (Seg(340))
 		{
-			WatchBreak(mo);
-			if (tt == 339)
+			if (!fought) WatchBreak(mo);          // (MODE 56: FoughtHolds, each tic of the level's)
+			if (fought ? BreakOver(340) : tt == 339)
 			{
 				Check("eveBreakInOrder", BreakInOrder(), BreakS());
 				Check("eveCompanyOutOfTheLeaf", CompanyWalked(), CompanyS());
 				Check("eveBreakerWalksOut", lv.breaker && lv.breakerWay == -1 && breakerLetX < -200, String.Format("let go at x %.0f; ", breakerLetX) .. Where(lv.breaker));
 			}
 		}
-		if (At()) { Check("fireDoorBurstAtBothTimes", FireBurst(1) && FireBurst(2), Door166()); Info(String.Format("killed by script on the eve: %d", KillEveCompany())); }
+		if (At()) { Check("fireDoorBurstAtBothTimes", FireBurst(1) && FireBurst(2), Door166()); if (!fought) Info(String.Format("killed by script on the eve: %d", KillEveCompany())); }
 		// by it into the gatehouse, the ledges: 5, YELLOW
-		Walk(mo, "eveRowIntoTheGatehouse", ROW_E + 2, EX + 10, 30);
+		Thru(mo, "eveRowIntoTheGatehouse", ROW_E + 2, EX + 10, 30);
 		GoK("eveLedgesOut2", GateToCorridor(10) .. ";" .. Ledge(), 2, 1100, -2944, 448);
 		if (At()) TakeOnPlatform(mo, door[3]);
 		if (At()) Check("m5TakeYellow", h.carried == door[3], SaidNow());
 		GoK("eveLedgesBack2", LedgeBack() .. ";" .. CorridorToGate(8), 2, 1100, -860, GateFrontY(8));
-		Walk(mo, "eveGatehouseOutByS2", EX + 8, Map27.S_E, 30);
+		Thru(mo, "eveGatehouseOutByS2", EX + 8, Map27.S_E, 30);
 		// on foot out by the burst door on the eve
 		if (At()) PoseT(mo, 2, 200, -1120, 180);
 		Go("eveOutByTheBurstDoor", "-40,-1110;-160,-1110;-300,-1120", 2, 120, -300, -1120);
@@ -927,7 +1178,7 @@ class Map27Test : HingeTest
 		// 6: YELLOW in doorway 1, taking VIOLET
 		if (At()) UseLeaf(mo, door[4]);
 		if (At()) Check("m6YellowInD1TakingViolet", door[3].frame == F(EF + 1) && h.carried == door[4] && LinkedTo(EF + 1, EX + 3), SaidNow());
-		Walk(mo, "eveD1IntoXA", EF + 1, EX + 3, 30);
+		Thru(mo, "eveD1IntoXA", EF + 1, EX + 3, 30);
 		Go("eveXAToXB", XAToXB(), 2, 160, -1560, -864);
 		Go("eveXBTo152", XBTo152(), 2, 260, -1632, -776);
 		Go("evePassageToNightRoom", PassageToNightRoom(), 2, 240, -2096, -500);
@@ -942,41 +1193,41 @@ class Map27Test : HingeTest
 		if (At()) PoseT(mo, 2, -2096, -500, 270);
 		Go("eveNightRoomTo152", NightRoomTo152(), 2, 240, -1632, -700);
 		Go("eve152ToXA", From152ToXA(), 2, 330, -1420, -920);
-		Walk(mo, "eveXAToWByD1", EX + 3, EF + 1, 30);
+		Thru(mo, "eveXAToWByD1", EX + 3, EF + 1, 30);
 		// 8: the Flip in doorway 3, onto the store
 		if (At()) UseAt(mo, EF + 3, 32);
 		if (At()) Check("m8FlipInD3OntoTheStore", flip.frame == F(EF + 3) && !h.carried && AjarHinge.FlipSide(flip) == 1 && LinkedTo(EF + 3, EX + 1), SaidNow() .. "; " .. FlipS());
 		// to AFTER
 		if (At()) PoseAt(mo, TEN_E, 48);
-		Walk(mo, "tenToAfter", TEN_E, TEN_A, 30);
+		Thru(mo, "tenToAfter", TEN_E, TEN_A, 30);
 		// AFTER on foot by the burst door 166 into the museum's way
 		if (At()) PoseT(mo, 1, -300, -1120, 0);
 		Go("afterByTheBurstDoor166", "-180,-1120;-40,-1120;200,-1120", 1, 140, 200, -1120);
 		// before S's old leaf: the gate's company comes out at him, once
-		if (At()) { Check("afterCompanyHeldAwayFromTheLeaf", !hg.afterCompanyLoose, ""); PoseAt(mo, Map27.S_A, 300); }
-		if (Seg(10) && tt == 9) { Check("afterCompanyLetLooseAtTheLeaf", hg.afterCompanyLoose && hg.afterCompanyLet > 0 && hg.afterCompanyLet == hg.afterCompanyMade, String.Format("let loose %d of %d", hg.afterCompanyLet, hg.afterCompanyMade)); KillAfterCompany(); }
-		Walk(mo, "afterSIntoTheGatehouse", Map27.S_A, AX + 8, 30);
-		Walk(mo, "afterGatehouseIntoTheHall", AX + 10, ROW_A + 2, 30);
+		if (At()) { Check("afterCompanyHeldAwayFromTheLeaf", !hg.afterCompanyLoose, ""); gateTwins = LivingTwins(); PoseAt(mo, Map27.S_A, 300); LegBegins("afterBeforeS"); }
+		if (Seg(10) && tt == 9) { Check("afterCompanyLetLooseAtTheLeaf", hg.afterCompanyLoose && hg.afterCompanyLet > 0 && hg.afterCompanyLet == (fought ? gateTwins : hg.afterCompanyMade), String.Format("let loose %d of %d", hg.afterCompanyLet, hg.afterCompanyMade)); if (!fought) KillAfterCompany(); }
+		Thru(mo, "afterSIntoTheGatehouse", Map27.S_A, AX + 8, 30);
+		Thru(mo, "afterGatehouseIntoTheHall", AX + 10, ROW_A + 2, 30);
 		// the hall: line 465 walked over opens id's closet 94: the blue card
 		if (At()) PoseT(mo, 1, 1376, 600, 270);
 		Go("afterLine465ToTheSteps", "1376,496;1376,464;1376,420;1440,420", 1, 160, 1440, 420);
 		Go("afterIntoCloset93", "1440,352", 1, 60, 1440, 352);
 		if (At()) Check("afterBlueCardTaken", mo.CountInv("BlueCard") > 0, Where(mo));
-		Walk(mo, "afterHallIntoTheGatehouse", ROW_A + 2, AX + 10, 30);
-		Walk(mo, "afterGatehouseOutByS", AX + 8, Map27.S_A, 30);
+		Thru(mo, "afterHallIntoTheGatehouse", ROW_A + 2, AX + 10, 30);
+		Thru(mo, "afterGatehouseOutByS", AX + 8, Map27.S_A, 30);
 		// doorway 1 (YELLOW's old self, id's door by USE) onto XA
-		if (At()) UseAt(mo, AF + 1, 32);
-		if (Seg(40) && tt == 39) Check("afterD1OpensOntoXA", Opening(DoorSec(AF + 1)) >= 56 && LinkedTo(AF + 1, AX + 3), String.Format("open %.0f; ", Opening(DoorSec(AF + 1))) .. Line_(AF + 1));
-		Walk(mo, "afterD1IntoXA", AF + 1, AX + 3, 30);
+		if (At()) { UseAt(mo, AF + 1, 32); LegBegins("afterAtDoorway1"); }
+		if (Opens(mo, 40, DoorSec(AF + 1).centerspot)) Check("afterD1OpensOntoXA", Opening(DoorSec(AF + 1)) >= 56 && LinkedTo(AF + 1, AX + 3), String.Format("open %.0f; ", Opening(DoorSec(AF + 1))) .. Line_(AF + 1));
+		Thru(mo, "afterD1IntoXA", AF + 1, AX + 3, 30);
 		// blue door 148 by real USE with the card, XB, door 152, the passage, the night room, into the brass frame's mouth
 		Go("afterXATo148", "-1420,-1000;-1450,-864", 1, 120, -1450, -864);
 		if (At()) { PoseT(mo, 1, -1450, -864, 180); PressUse(mo); }
-		if (Seg(60) && tt == 59) Check("afterDoor148OpensWithTheCard", OpenAt(A(-1504, -864)) >= 56, String.Format("open %.0f", OpenAt(A(-1504, -864))));
+		if (Opens(mo, 60, A(-1504, -864))) Check("afterDoor148OpensWithTheCard", OpenAt(A(-1504, -864)) >= 56, String.Format("open %.0f", OpenAt(A(-1504, -864))));
 		Go("afterXBTo152", "-1560,-864;" .. XBTo152(), 1, 300, -1632, -776);
 		if (At()) { PoseT(mo, 1, -1632, -776, 90); PressUse(mo); }
-		if (Seg(40) && tt == 39) Check("afterDoor152Opens", OpenAt(A(-1632, -740)) >= 56, String.Format("open %.0f", OpenAt(A(-1632, -740))));
-		if (At()) Path(PassageToNightRoom() .. ";-2096,-488;-1900,-488", 1);
-		if (Seg(300) && tt == 299) Check("intoTheBrassFrameEndsTheLevel", false, Where(mo) .. "; " .. Mouths());
+		if (Opens(mo, 40, A(-1632, -740))) Check("afterDoor152Opens", OpenAt(A(-1632, -740)) >= 56, String.Format("open %.0f", OpenAt(A(-1632, -740))));
+		if (At()) { Path(PassageToNightRoom() .. ";-2096,-488;-1900,-488", 1); LegBegins("afterIntoTheBrassFrame"); }
+		if (Seg(300) && (fought ? LegOver(300) : tt == 299)) Check("intoTheBrassFrameEndsTheLevel", false, Where(mo) .. "; " .. Mouths());
 	}
 
 	// --- the secret way's clues and its count (PLAN.md, "MAP27: the secret way's clues and its count", 2026-12-08) ----
