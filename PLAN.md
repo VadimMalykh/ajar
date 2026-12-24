@@ -74724,3 +74724,101 @@ failed. On the second, the one merged: one fought run of MAP30 MODE 48 (the thea
 fought modes 50 and 52 were not run again on the merged package: three runs each before the join and one each on the
 joined code, in the workers' sections. (MAP17 MODE 1 prints three checks of MAP18 after its exit in some runs and not
 in others, by when the engine is stopped: `theShutterIsThere`, `theShutterIsDown`, `tealInTheLongLane` are not MAP17's.)
+
+## MAP29's ammunition counted against its monsters (2026-12-25, task map29-ammo-count; a worker on Opus for Claude on Fable)
+
+The count of "MAP30's ammunition counted against its monsters" (above), done for MAP29 by the same method, with three new fought runs on
+main's package (667ab6c9). "Resident" (skill 3) unless said. Nothing in the game changed, nothing proposed. Scripts:
+`tools/ammocount/map29.py` and `map29runs.py`.
+
+**In short: MAP29 is not short as MAP30 is.** A player of fair aim (1.25) who takes what lies on the way is short by 0, wherever the
+turn's company meets him; MAP30's is short by 74. The room to spare is small: he ends with 8 to 30 shells' worth, and is short from an
+aim of about 1.35 on. **The fought walk's dry chaingun is the hand's doing**, and in 23 of its 26 deaths he had something to fire,
+in 21 of them 34 shells or more. The one open thing is the bank's arch-vile, who raises the dead there.
+
+**How it is counted.** As MAP30's: a shell 70 of health, a bullet 10; "on the way" is seen before him within 1024 or passed within 200;
+at most 50 shells and 200 bullets; the pistol's 50 bullets at the start; no health, no fist, no monsters killing each other. His way is
+MODE 6's (`map29test.zs`). Two things differ, because he walks most of the level twice, at night with nobody to shoot at:
+- the pick-ups are followed one by one. He takes a box when he passes within 320 of it with room for any of it; the rest of the box is
+  lost, as in Doom; a box he has no room for lies there for the day;
+- the turn's company (19) comes after him, so it is reckoned at three places: in the bank's hall before VIOLET, where all three runs
+  met it (18 or 19 of the 19); in the market, if he stands and fights there for a minute; in the street on the walk home.
+
+### What the map gives and asks
+
+| Place | shells/bullets | shells' worth | | Company, in the walk's order | monsters | health | shells' worth | its dead leave |
+|---|---|---|---|---|---|---|---|---|
+| the dock (night), shotgun and chaingun | 48/120 | 65 | | the market | 10 | 2,560 | 37 | 0/0 |
+| the roofs, by the lantern (night) | 20/0 | 20 | | the Palace's audience | 11 | 720 | 10 | 24/0 |
+| X2 | 40/50 | 47 | | the turn's company | 19 | 2,380 | 34 | 12/30 |
+| the bank's hall (and 5 rockets) | 40/50 | 47 | | VIOLET's, the lobby and the well | 14 | 2,350 | 34 | 0/0 |
+| the bank's lobby | 20/50 | 27 | | VIOLET's, the hall | 21 | 3,770 | 54 | 16/40 |
+| the bank's vault | 44/50 | 51 | | the street before the gate | 10 | 1,790 | 26 | 0/0 |
+| the street at X2's way out | 40/50 | 47 | | the square's guard | 3 | 1,400 | 20 | 0/0 |
+| **on the way** | **252/370** | **305** | | **on the way** | **88** | **14,970** | **214** | **52/70** |
+
+With the dead's and the pistol's 50 that is x1.75 of what the way asks (`budget.py`, the whole level: x1.74).
+- *A choice* (none met by the walk): the lane's four, the viaduct's two cacodemons, the roofs' two and the yard's three: 11 monsters, 2,380.
+- *Off the way* no ammunition lies in a side room, so "looks into the rooms" changes nothing here, unlike MAP30. Only two of the
+  secrets hold any: the light well 40 shells, the call office the rocket launcher and 10 rockets. The 5 rockets in the bank's hall are
+  of no use without it.
+
+### The way reckoned
+
+Short by, in shells, by where the turn's company meets him:
+
+| | the bank | the market | the street home | MAP30, for comparison |
+|---|---|---|---|---|
+| fair aim (1.25), the way only | **0** (ends 0/53) | **0** (13/118) | **0** (7/58) | 74 |
+| the rule's aim (1.6), the way only | 65: the bank's hall 12, the street 21, the square 32 | 41: the market 18, the square 23 | 57: the street 25, the square 32 | 162 |
+| 1.6, with the two secrets | 19 | 3 | 22 | (its secrets hold none) |
+| never short up to an aim of | 1.33 | 1.35 | 1.33 | |
+
+"Just visiting" and "Short stay" are short nowhere, also at 1.6; "Night shift" has "Resident"'s monsters and numbers. What he brings from
+MAP28 hardly matters at a fair aim: the dock fills him up at night.
+
+**Where the fought runs lost.** Fair: a player at 1.25, the turn's company met in the bank; "needs" is the company's health at that aim. Hand:
+runs 1, 2, 3.
+
+| | fair: comes in with | needs | goes on with | hand: comes in with | spent | deaths | health taken out unfought |
+|---|---|---|---|---|---|---|---|
+| the market | 50/200 | 46 | 4/200 | 50/200 each time | 3/2, 8/38, 4/0 | 2 2 2 | 2,440, 1,700, 2,320 |
+| the bank with VIOLET (the hand's: lobby, well, vault) | 50/200 | 109 | 16/168 | 50/200, 50/182, 50/172 | 33/172, 88/182, 39/172 | 3 5 3 | 3,200, 1,900, 2,120 |
+| the street before the gate | 16/200 and a box of 20 | 32 | 4/200 | 50/17, 50/45, 50/70 | 3/17, 5/40, 5/8 | 2 2 2 | 1,460, 1,400, 1,610 |
+| the square | 4/200 | 25 | 0/53 | 47/0, 45/5, 45/62 | 18/0, 18/5, 10/62 | 2 1 0 | none |
+
+- *The market by day* is not an ammunition matter: he dies twice with 44 to 49 shells and 162 to 200 bullets in hand, two mancubuses
+  and two hell knights on him at once.
+- *The street before the gate*: neither: 45 to 48 shells at each death.
+- *The square* is where a poorer shot runs out first. The supplies laid for the walk home (X2's, and the same again by its way
+  out) are mostly gone by then: he passes them at night and again on the day's way in, nearly full. In all three runs one of the street's
+  two boxes of shells and its bullets were taken at night, a box of X2's shells by day with room
+  for 3 to 8.
+
+### The dry chaingun: the hand
+
+- The hand fires bullets first at whatever has 300 of health or more, at any distance (`foughtwalk.zs`, `Choose`). On the way that is
+  10,400 of the 14,970, worth 1,040 bullets; the way holds 490, the start's and the dead's in it. So it must run dry, whatever lies there.
+- It then has shells: 27 to 50 at every place but one. It ended with 29, 27 and 35 shells and no bullet.
+- It loses bullets to the limit of 200: boxes taken with room for 2, 30 or 38.
+- Its aim: 1.28, 1.26 and 1.15 of damage for a point of health, about a fair player's (MAP30's fights were read at 1.4 to 1.7).
+
+**But the runs do not prove the level's ammunition**: 7,100, 5,000 and 6,050 of health were taken out after second deaths, a third to
+nearly half of the way's, and never paid for. That it suffices rests on the reckoning.
+
+### The one place where it did run out: the arch-vile
+
+In run 2 he had nothing left in the bank: 0/0, 3 of that run's 10 deaths there with the fist. The arch-vile raised the dead while the hand
+stayed in the vault and shot what came: 106 killed and 13 taken out, where the way has 88 and he left nobody alive. By kind some 30 were raised, 16 sergeants, 8 zombies, 4
+imps and the mancubus twice, 2,080 of health (30 shells' worth). He had nothing left in none of the other two, nor in the three tabled runs of
+"The fought walk: MAP21's and MAP29's walks". Reckoned with those raised, a fair aim is short by 0, 2 or 14 (the bank, the market, the
+street home) if he fetches what they drop, by 28, 9 or 21 if he does not. A player who goes for the arch-vile first does not
+meet this; whether players do, the count cannot say.
+
+### What follows
+
+Nothing owed is added. If his play ever finds the walk home dry, the cheapest mend is two boxes of shells more on the street by X2's
+way out: at the aim of 1.6 short by 25, 18 and 35 instead of 65, 41 and 57. Not proposed.
+
+**What the count cannot tell**: as MAP30's; and here: whether he uses his shells on the big ones (the reckoning does, the hand does not);
+whether he fights the market at all or runs through it to PINK; and it reckons in the order of the walk, one company after the other.
