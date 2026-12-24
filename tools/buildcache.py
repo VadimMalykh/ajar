@@ -10,6 +10,13 @@ build takes the kept result when every one of them is still the same, the image 
 the AJAR_* settings too; else it runs the part again and keeps that in the slot least recently used (SLOTS of them,
 so that going back to an earlier state finds it again).
 
+The key is taken before the part reads, and again when it is made (2026-12-24). Which files a part reads is known
+only as it reads them, so each of the things above is written down as it was just before the part first read it
+(Trace.note), and all are looked at again after make(). The part is kept only when the two are the same; else a line
+on stderr says "sources changed during the build, not cached". Until then they were looked at after make() alone: a
+`git merge` under a running build left the old generators' maps kept under the new generators' key
+(tools/test_buildcache.py makes that happen).
+
 What makes it right is that a part reads nothing but what is written down, and is made the same each time from it
 (the same bytes: tools/pkgdiff.py, a build with the cache against one without). So a part is not kept when:
   - it starts another process (subprocess, os.system, exec, spawn): what that reads is not seen here;
@@ -46,6 +53,7 @@ _SYSTEM = tuple(sorted({p.rstrip("/") + "/" for p in (sys.prefix, sys.base_prefi
                                                          "/usr/local/lib/", "/lib/", "/tmp/", "/proc/", "/dev/",
                                                          "/sys/", "/etc/")}))
 _active = []                                    # the traces now recording
+_noting = []                                    # what Trace.note is looking at just now
 
 
 def off():
@@ -75,6 +83,36 @@ class Trace:
         self.read, self.listed, self.stat, self.env = set(), set(), set(), set()
         self.imported, self.zipped, self.ziplists, self.there, self.not_kept = set(), set(), set(), set(), []
         self.outputs = {_path(p) for p in outputs}
+        self.before, self.seconds = {}, 0.0     # {(kind, what): how it was just before it was first read}
+
+    def note(self, kind, what, how):
+        """Called before the part gets at `what`: how() is what it is now, asked the first time only."""
+        if (kind, what) in self.before:
+            return
+        t = time.time()
+        _noting.append(what)                    # how() opens files itself: not the part's reads
+        try:
+            self.before[kind, what] = how()
+        finally:
+            _noting.pop()
+        self.seconds += time.time() - t
+
+    def changed(self):
+        """What is no longer as it was before the part read it. The part's own outputs are its own to change."""
+        out = []
+        for (kind, what), was in self.before.items():
+            if kind == "module":                # looked for on sys.path as it was at the import
+                name, path = what
+                now = _found(name, list(path))
+            elif kind == "zip":
+                now = _zipentry(*what)
+            else:
+                now = {"file": _file, "list": _listing, "stat": _statof, "there": _there,
+                       "ziplist": _ziplist}[kind](what)
+            if now != was and what not in self.outputs:
+                what = what[0] if kind == "module" else " ".join(what) if kind == "zip" else what
+                out.append(os.path.relpath(what, ROOT) if what.startswith(ROOT) else what)
+        return sorted(set(out))
 
     def why_not(self, why):
         if why not in self.not_kept:
@@ -82,7 +120,7 @@ class Trace:
 
 
 def _audit(event, args):
-    if not _active:
+    if not _active or _noting:
         return
     t = _active[-1]
     if event == "open":
@@ -97,6 +135,7 @@ def _audit(event, args):
         elif writes:
             t.why_not(f"it writes {os.path.relpath(p, ROOT) if p.startswith(ROOT) else p}")
         else:
+            t.note("file", p, lambda: _sha1(p))
             t.read.add(p)
     elif event in ("subprocess.Popen", "os.system", "os.exec", "os.posix_spawn", "os.spawn", "os.fork",
                    "os.forkpty", "pty.spawn"):
@@ -112,19 +151,22 @@ _listdir, _scandir, _stat, _import, _import_module = os.listdir, os.scandir, os.
 
 
 def _listdir_t(path="."):
-    if _active and _path(path):
+    if _active and not _noting and _path(path):
+        _active[-1].note("list", _path(path), lambda: _listing(_path(path)))
         _active[-1].listed.add(_path(path))
     return _listdir(path)
 
 
 def _scandir_t(path="."):
-    if _active and _path(path):
+    if _active and not _noting and _path(path):
+        _active[-1].note("list", _path(path), lambda: _listing(_path(path)))
         _active[-1].listed.add(_path(path))
     return _scandir(path)
 
 
 def _stat_t(path, *a, **k):
-    if _active and not _asking[0] and not a and not k and _path(path):
+    if _active and not _noting and not _asking[0] and not a and not k and _path(path):
+        _active[-1].note("stat", _path(path), lambda: _statof(_path(path)))
         _active[-1].stat.add(_path(path))
     return _stat(path, *a, **k)
 
@@ -135,7 +177,8 @@ _asking = [0]
 
 def _asks(f):
     def asks(path):
-        if _active and _path(path):
+        if _active and not _noting and _path(path):
+            _active[-1].note("there", _path(path), lambda: _there(_path(path)))
             _active[-1].there.add(_path(path))
         _asking[0] += 1
         try:
@@ -148,15 +191,22 @@ def _asks(f):
 os.path.exists, os.path.isfile, os.path.isdir = (_asks(f) for f in (os.path.exists, os.path.isfile, os.path.isdir))
 
 
+def _note_import(name):
+    if name not in _active[-1].imported and name not in sys.builtin_module_names:
+        path = tuple(sys.path)
+        _active[-1].note("module", (name, path), lambda: _found(name, list(path)))
+    _active[-1].imported.add(name)
+
+
 def _import_t(name, globals=None, locals=None, fromlist=(), level=0):
-    if _active and level == 0:
-        _active[-1].imported.add(name.split(".")[0])
+    if _active and not _noting and level == 0:
+        _note_import(name.split(".")[0])
     return _import(name, globals, locals, fromlist, level)
 
 
 def _import_module_t(name, package=None):
-    if _active and not name.startswith("."):
-        _active[-1].imported.add(name.split(".")[0])
+    if _active and not _noting and not name.startswith("."):
+        _note_import(name.split(".")[0])
     return _import_module(name, package)
 
 
@@ -166,7 +216,7 @@ builtins.__import__, importlib.import_module = _import_t, _import_module_t
 
 class _Environ(type(os.environ)):
     def __getitem__(self, key):
-        if _active and key not in NOT_READ:
+        if _active and not _noting and key not in NOT_READ:
             _active[-1].env.add(key)
         return super().__getitem__(key)
 
@@ -197,30 +247,43 @@ def _zip_init_t(self, file, mode="r", *a, **k):
     self._traced_path = p
 
 
+def _entry(z, name):                             # as the part's own open zip has it, not as the file is by now
+    try:
+        i = _zip_getinfo(z, name)
+    except KeyError:
+        return None
+    return [i.CRC, i.file_size]
+
+
 def _zip_open_t(self, name, mode="r", *a, **k):
     p = getattr(self, "_traced_path", None)
-    if _active and p and mode == "r":
-        _active[-1].zipped.add((p, name.filename if isinstance(name, zipfile.ZipInfo) else name))
+    if _active and not _noting and p and mode == "r":
+        name_ = name.filename if isinstance(name, zipfile.ZipInfo) else name
+        _active[-1].note("zip", (p, name_), lambda: _entry(self, name_))
+        _active[-1].zipped.add((p, name_))
     return _zip_open(self, name, mode, *a, **k)
 
 
 def _zip_getinfo_t(self, name):
     p = getattr(self, "_traced_path", None)
-    if _active and p:
+    if _active and not _noting and p:
+        _active[-1].note("zip", (p, name), lambda: _entry(self, name))
         _active[-1].zipped.add((p, name))
     return _zip_getinfo(self, name)
 
 
 def _zip_namelist_t(self):
     p = getattr(self, "_traced_path", None)
-    if _active and p:
+    if _active and not _noting and p:
+        _active[-1].note("ziplist", p, lambda: sorted(_zip_namelist(self)))
         _active[-1].ziplists.add(p)
     return _zip_namelist(self)
 
 
 def _zip_infolist_t(self):
     p = getattr(self, "_traced_path", None)
-    if _active and p:
+    if _active and not _noting and p:
+        _active[-1].note("ziplist", p, lambda: sorted(_zip_namelist(self)))
         _active[-1].ziplists.add(p)
     return _zip_infolist(self)
 
@@ -230,16 +293,20 @@ zipfile.ZipFile.namelist, zipfile.ZipFile.infolist = _zip_namelist_t, _zip_infol
 
 
 # --- what a trace wrote down, as it is now -----------------------------------------------------------------------
-_sha = {}
+_sha = {}                                       # each file hashed once for the two slots' lookup, and once after make()
+
+
+def _sha1(p):
+    try:
+        with open(p, "rb") as f:
+            return hashlib.sha1(f.read()).hexdigest()
+    except OSError:
+        return None
 
 
 def _file(p):
     if p not in _sha:
-        try:
-            with open(p, "rb") as f:
-                _sha[p] = hashlib.sha1(f.read()).hexdigest()
-        except OSError:
-            _sha[p] = None
+        _sha[p] = _sha1(p)
     return _sha[p]
 
 
@@ -267,9 +334,8 @@ def _there(p):
 def _zipentry(p, name):
     try:
         with zipfile.ZipFile(p) as z:
-            i = _zip_getinfo(z, name)
-            return [i.CRC, i.file_size]
-    except (OSError, KeyError, zipfile.BadZipFile):
+            return _entry(z, name)
+    except (OSError, zipfile.BadZipFile):
         return None
 
 
@@ -425,7 +491,14 @@ def run(unit, make, what, outputs=()):
                 with open(p, "rb") as f:
                     kept["_outputs"][str(i)] = f.read()
     t = time.time()
+    _sha.clear()                                # what the lookup hashed before make() is not how the files are now
     state = _state(trace)
+    changed = trace.changed()
+    if changed:
+        print(f"{what}: sources changed during the build, not cached ({', '.join(changed[:5])}"
+              f"{f' and {len(changed) - 5} more' if len(changed) > 5 else ''})", file=sys.stderr, flush=True)
+        return out
+    t_keys = time.time() - t
     slots = _slots(unit)
     at = min(slots, key=lambda p: os.path.getmtime(p) if os.path.exists(p) else 0)
     tmp = at + ".new"
@@ -450,7 +523,7 @@ def run(unit, make, what, outputs=()):
             pass
         return out
     print(f"kept for the next build: {what}, in {os.path.relpath(at, ROOT)} ({len(state)} things read; "
-          f"{time.time() - t:.0f} s)", flush=True)
+          f"{time.time() - t:.0f} s; the key before {trace.seconds:.1f} s, after {t_keys:.1f} s)", flush=True)
     return out
 
 

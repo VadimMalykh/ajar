@@ -73805,15 +73805,24 @@ no map and no script of the game is changed.
 
 **Vadim, 2026-12-24: "map27 - as they are".** MAP27's eight doorways are not mended and nothing is owed for them.
 
-**A pack thrown away leaves a bad build cache (2026-12-24, found in this task's last round; not mended).** `wt.sh pack`
+**A pack thrown away leaves a bad build cache (2026-12-24, found in this task's last round; mended
+2026-12-25, task `buildcache-key-before`).** `wt.sh pack`
 was started while the turn waited; the turn then merged main's new code (MAP22's hotel) into the worktree mid-build. Pack
 said "code changed ... pack again", rightly, but the second pack took MAP22.wad from the worktree's `build/cache-gen-*.zip`
 as the first had stored it: built from the old generator, keyed as the new (3620078 bytes against main's 3729674, the
 hotel's 158 sectors missing), with exit 0. Seen only by `tools/pkgdiff.py` against main's package: MAP22 differed where
 only MAP20 should. Mended by hand: the worktree's `build/cache-*` replaced by main's, then pack again (only MAP20
-differs). To mend in the flow or in `tools/buildcache.py`: a build thrown away for changed code must not keep what it
-cached, or the key is taken before the part reads. Until then: after "code changed ... pack again", delete the
-worktree's `build/cache-*` (or copy main's) first, and always pkgdiff the pack against main's package.
+differs).
+*Cause*: `tools/buildcache.py`, `run()`, called `_state(trace)`, which hashes what the part read, only after `make()`;
+the maps' modules had been imported long before, so the merge's new `map_dayreturn.py` was hashed for the old map.
+*The rule now*: each thing a part reads (file, folder's list, path asked after, zip entry, module looked up) is looked
+at just before its first read (`Trace.note`; what a part reads is known only as it reads) and again after `make()`;
+the part is kept only when nothing differs, else stderr says "sources changed during the build, not cached (...)".
+`build/cache-checks.json` the same (`tools/build.py`, `_checks_key()` before and after the checks). Keys and format
+are as they were: kept results stay valid; the second look costs under 1.5 s of a build. Test: `tools/test_buildcache.py` (its head says how to run it). So a
+thrown-away pack's `build/cache-*` need no longer be deleted. Still: always pkgdiff the pack against main's package.
+Not mended, the same gap in a narrower place: `build/proofs.json` and `build/puzzle26.json`, `puzzle27.json` take
+their key before, but do not look again after (a solver changed between the key and its run is kept as the old one's).
 
 **MAP20's stubs (2026-12-24)**, on main 6ec7bacd. Not only 151: every wet frame of MAP20 showed the band (with its water
 30 over the sill, from GREEN's far side, at all nine stands or nearly), since each stub had its basin's tag.

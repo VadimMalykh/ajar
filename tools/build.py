@@ -252,18 +252,25 @@ def sprite_clashes(path):
 # The checks of the package (sprite_clashes, tools/squarecheck.py, tools/doorfacecheck.py) read the package and the
 # tools' code alone: a package whose entries (name, CRC, size) are all those of one they passed on, with tools/ and the
 # image as they were then, passes again, and their lines are printed as they were (build/cache-checks.json; not with
-# AJAR_NOCACHE).
+# AJAR_NOCACHE). The key is taken before the checks run and again after them: they are kept only when it is the same
+# (as tools/buildcache.py's parts).
 import subprocess                                       # noqa: E402
 _checks_at = os.path.join(root, "build", "cache-checks.json")
 _t = time.time()
-with zipfile.ZipFile(out) as z:
-    _key = hashlib.sha1(repr(sorted((i.filename, i.CRC, i.file_size) for i in z.infolist())).encode())
-for _f in sorted(os.listdir(os.path.join(root, "tools"))):
-    if _f.endswith(".py"):
-        with open(os.path.join(root, "tools", _f), "rb") as f:
-            _key.update(_f.encode() + b"\0" + hashlib.sha1(f.read()).digest())
-_key.update(os.environ.get("BUILD_IMAGE", "").encode())
-_key = _key.hexdigest()
+
+
+def _checks_key():
+    with zipfile.ZipFile(out) as z:
+        key = hashlib.sha1(repr(sorted((i.filename, i.CRC, i.file_size) for i in z.infolist())).encode())
+    for name in sorted(os.listdir(os.path.join(root, "tools"))):
+        if name.endswith(".py"):
+            with open(os.path.join(root, "tools", name), "rb") as f:
+                key.update(name.encode() + b"\0" + hashlib.sha1(f.read()).digest())
+    key.update(os.environ.get("BUILD_IMAGE", "").encode())
+    return key.hexdigest()
+
+
+_key = _checks_key()
 try:
     with open(_checks_at) as f:
         _passed = json.load(f)
@@ -314,7 +321,9 @@ else:
         sys.exit(f"doorfacecheck: door faces whose picture is not as wide as the leaf (above; exit {_code}): "
                  "the package is written, the build fails")
     timed("doorfacecheck", _t)
-    if not buildcache.off():
+    if not buildcache.off() and _checks_key() != _key:
+        print("the checks of the package: sources changed during the build, not cached", file=sys.stderr, flush=True)
+    elif not buildcache.off():
         _passed = [dict(key=_key, when=time.strftime("%Y-%m-%d %H:%M"), lines=_lines)] + \
             [e for e in _passed if e["key"] != _key][:7]
         with open(_checks_at + ".new", "w") as f:
