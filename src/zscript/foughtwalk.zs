@@ -573,7 +573,7 @@ class AjarFoughtWalk : EventHandler
 	Array<double> roundX, roundY;   // the points of the way round, the next one last
 	Vector2 roundTo, stuckAt;
 	int stuckFor, roundTries, rounds;
-	bool onRound;
+	bool onRound;                   // no way round looked for now: he is on one
 	bool Round(PlayerPawn mo, Vector2 p)
 	{
 		if (onRound) return false;
@@ -780,7 +780,9 @@ class AjarFoughtWalk : EventHandler
 		if (goal && (goal.Owner || !goal.bSpecial || goal.bDestroyed)) goal = null;
 		if (goal)
 		{
+			onRound = true;         // (not round for supplies: what is not had on the straight way is left, as before)
 			if (tic - goalAt > 200 || Step(mo, goal.pos.xy, 2)) { Try(goal); goal = null; }
+			onRound = false;
 			homeAt = tic;
 			return true;
 		}
