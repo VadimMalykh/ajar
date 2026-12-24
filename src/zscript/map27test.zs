@@ -538,7 +538,8 @@ class Map27Test : HingeTest
 			else if (d.args[1] == AjarDoor.TENYEAR && !d.IsShadow()) ten = d;
 			else if (AjarHinge.IsFound(d)) found = d;
 		}
-		if (!fought) mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+		if (fought) LegBegins("start");
+		else mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
 		// id's monsters: counted by class AFTER (and any on the eve: in its house, in its Chasm), then held still; in
 		// MODE 11 and 12 (The Chasm at war) The Chasm's tenants are not held: map27.zs keeps its two copies (holdAll off)
 		bool war = mode == 11 || mode == 12;
@@ -806,7 +807,7 @@ class Map27Test : HingeTest
 		}
 		let ti = ThinkerIterator.Create("TeleportFog");
 		Actor f;
-		// (MODE 56: only those by the leaf: AFTER id's monsters are awake now, and use id's teleporters)
+		// (MODE 56: only those by the leaf: The Chasm's tenants, awake, fly over the pits' pads, and AFTER id's use id's teleporters)
 		while (f = Actor(ti.Next()))
 		{
 			if (fogs.Find(f) < fogs.Size() || fogsFar.Find(f) < fogsFar.Size()) continue;
