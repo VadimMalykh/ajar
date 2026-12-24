@@ -73444,3 +73444,109 @@ at its back, as in MAP02. They carry no special and no middle texture, so nothin
 - *Room for it*: at both times the hole with its rim and the folded leaf lie wholly in the hall's own floor (sector 0
   of id's), no thing on them but a stimpack at (96, 1056), where the leaf folds; the niche's place behind the east
   wall is empty. So either answer can be built.
+
+## The fought walk by script: the tool, and MAP30's and MAP17's walks (2026-12-24, task fought-walk; a worker on Opus for Claude on Fable)
+
+Owed in "All maps from 17 on" (a scripted walk with the monsters in, on skill 3) and in MAP30's list. This is the tool and
+a pilot on two maps; nothing of any map changed, nothing found was mended. The other maps from 17 on are still to walk.
+
+**How to run it.** `tools/fought.sh MAP30 47 <out>`, `tools/fought.sh MAP17 20 <out>`: three runs on skill 3 (`RUNS=`, `SKILL=`,
+`TIMEOUT=` seconds a run, 2400), 8 to 15 minutes a run on a busy machine. `<out>/runN/fights.txt` is a run's table and its notes,
+each note of a death or of health under 25 with its picture's name; `<out>/fights.txt` all of them and, last, the runs
+place by place (`tools/foughttable.py`). The log's lines start with FOUGHT.
+
+**How the hand fights** (`src/zscript/foughtwalk.zs`, the head of the file says it in full). The map's own walk (MAP30's MODE 2,
+MAP17's MODE 1) asks `AjarFoughtWalk.Holds()` at the head of each tic and waits, its clock with it, while that is true. A live
+monster in sight (a shot from where he stands would reach it, also through an open door) within 1024, or within 2400 if it
+hurt him in the last two seconds: he turns to the nearest, 20 degrees a tic at most, and fires the best weapon he has
+ammunition for at that distance, by the engine's own weapons. No dodging, no retreat, no cover: he stands. Between fights he steps aside
+for supplies he has a use for, in sight, within 512, on a straight free way, and goes back to where he left the walk.
+He starts as the level does from nothing: pistol, 50 bullets. No god mode; the engine's buddha cheat catches the
+blow that kills, it is written as DIED, health 100 is given back, no armour, the ammunition as it was. At a second death at
+the same step of the walk the monsters of that fight and those in sight are taken out (OUT), so that a run shows the rest.
+Autoaim is off in the runs: with it on, a shot through a door whose two sides stand at different heights (BLUE from the square NOW
+onto X1, 48 higher) went over the imps there for ten seconds and more (the engine's own aim pointed 3 degrees up where level was
+right); aimed by hand it hits.
+
+**To put another map on it**: the map's test lets the walk's mode run under a new mode number (`AjarFoughtWalk.On()` names
+map and mode), leaves out its god mode, "no target" and its taking out of monsters when `On()`, and calls `Holds()` with the
+name of the place before its walk's tic, holding its clock while true; a cfg as `smoke_MAP30_47.cfg`. A place meant to be run
+through calls `Pass()` instead (MAP30's flood, which never ends).
+
+**MAP30, three runs, from the stop to THE END** (each reached it). f fights, d deaths, least health, sh/bu shells and bullets spent:
+
+| Place | run 1 | run 2 | run 3 | killed by |
+|---|---|---|---|---|
+| AFTER, the stop | 2f, 100, 3/0 | 1f, 100, 1/0 | 2f, 100, 3/0 | |
+| NOW, the square and its gateway | 17f d3, 61/0 | 15f d2, 59/28 | 13f d2, 65/21 | hell knights 3, cacodemons 3, revenant 1 |
+| NOW, the High Street north of y -2000 | 7f d1, 11/12 | 8f, least 8, 32/4 | 10f d1, 16/44 | spectre, cacodemon |
+| NOW, the street before the picture house | 13f d3, 22/158 | 15f d2, 17/148 | 13f d2, 30/105 | hell knights 5, the baron 2 |
+| NOW, its front and foyer | 4f, 75, 16/0 | 5f d1, 12/0 | 5f, 30, 18/0 | spectre |
+| NOW, the auditorium | 5f d1, 19/20 | 1f d1, 4/10 | 6f d2, 8/29 | hell knights 2, revenant, imp; no ammunition left |
+| NOW, X2 | 1f, 100 | 1f d1 | 1f d1 | demon, imp; with the fist |
+| NOW, X1 | 1f, 100 | 1f, 65, 2/0 | 1f, 100 | |
+| THEN, the street | 4f, 61, 8/0 | 4f, 44, 10/0 | 5f, 100, 8/0 | |
+| THEN, the picture house | 8f d1, 24/0 | 6f d1, 19/0 | 3f, 56, 18/0 | chaingunner, imp |
+| THEN, the market and X3 | 2f d1, 4/10 | 3f, 31, 7/0 | 4f d1, 10/10 | revenant, imp; ammunition out |
+| BEFORE | none | none | none | (nobody is there) |
+| AFTER, the theatre's corridor and wings | 5f d4, 20/5 | 9f d5, 22/15 | 6f d3, 20/5 | revenants 5, cacodemons 5, imp, mancubus; ammunition out |
+| AFTER, its stage and stalls | 9f d4, 20/0 | 4f d3, 16/0 | 6f d2, 20/0 | revenants 4, hell knights 3, imp, mancubus |
+| AFTER, tunnel 2 and the lobby | 4f, 70, 11/0 | 4f, 100, 10/0 | 4f, 100, 10/0 | |
+| AFTER, the hotel's hall | 9f d2, 40/0 | 6f d2, 22/0 | 11f d3, 38/0 | mancubus 5, revenant, hell knight |
+| AFTER, the kitchen | none | 1f, 40, 0/6 | none | |
+| AFTER, the flood, run through | 97 | 90 | 100 | |
+| In all | 92 fights, 20 deaths, 114 killed, 33 taken out | 85, 18, 104, 38 | 91, 17, 121, 25 | |
+
+Shells spent 259, 233, 264 of 284, 257, 308 got; bullets 205, 211, 215; no rocket fired (15 to 17 picked up, no launcher: it lies
+in the market NOW, which this walk does not enter, as it does not the lane).
+
+*Flagged, in all three runs:* (1) the gateway NOW once BLUE is taken: he stands in the square's middle and what comes out of the
+street comes at him; (2) the street before the picture house NOW, hell knights and the baron on the open carriageway, 105 to 158 bullets gone
+there; (3) **ammunition**: by the auditorium and X2 NOW he had nothing left to fire in every run, on what lies in sight of the necessary way;
+again in the market THEN in two of three; (4) the theatre's corridor and wings AFTER, the worst of the map: revenants, cacodemons and
+a mancubus at one time over the wings, 3 to 5 deaths a run, ammunition out; (5) its stage and stalls; (6) the hotel's hall, the
+mancubus at the hall's east end. Won in every run without a death: the stop, X1, the street THEN, tunnel 2 and the lobby,
+the flood (run through, never under 90 health).
+
+**MAP17, three runs, from the hall to the way out** (each left for MAP18):
+
+| Place | run 1 | run 2 | run 3 | killed by |
+|---|---|---|---|---|
+| the hall, at the start with the pistol | 1f, 25, 0/21 | 4f d1, 10/26 | 3f d1, 1/28 | zombie, sergeant |
+| steel door A | 5f d1, 10/20 | 1f, 70, 2/0 | 3f, 76, 13/10 | imp |
+| the press hall | 17f d1, 48/50 | 15f d4, 44/146 | 14f, least 14, 54/94 | cacodemons 2, hell knights 2, revenant |
+| steel door B | 6f d3, 19/14 | 6f d1, 12/0 | 3f d1, 6/26 | hell knights 3, cacodemon, his own rocket |
+| the dispatch wing | 5f, 30, 9/42 | 8f d3, 13/8 | 8f d4, 6/10 | hell knights 3, spectres 2, imps 2; the fist only |
+| the returns room | 2f d1, 8/0 | 1f, 88, 6/0 | 1f, 42, 6/0 | imp |
+| the canteen and gallery (classic package) | 7f d2, 23/0 | 3f d3, 17/20 | 5f d2, 25/20 | hell knights 4, spectre, cacodemon, sergeant |
+| the kiln | 1f, 79, 4/2 | 6f, 65, 6/10 | 1f, 100, 4/12 | |
+| the corridor and the night room | 4f, 76, 11/0 | 6f d1, 20/0 | 5f, 76, 18/0 | revenant |
+| In all | 48 fights, 8 deaths, 95 killed, 5 taken out | 50, 13, 89, 10 | 43, 8, 93, 6 | |
+
+*Flagged:* (1) in all three, the canteen where BLUE leans: hell knights at him as he comes for it, 2 or 3 deaths a run; (2) in all three,
+steel door B on the way back and forth; (3) in two of three, the dispatch wing with GREEN while the third order fills: no
+ammunition at all left, he stands there with the fist; (4) the first hall, a fight from the first tic with the pistol: once won
+with 25 health, twice lost; (5) the press hall: four deaths in one run, one in another, none in the third (least 14).
+
+**How much the runs differ.** Most places that are lost are the same: MAP30's list above is every run's but where it says
+two of three; in MAP17 the canteen and steel door B are, the rest come and go. The numbers are not the same: deaths 17 to 20 (MAP30), 8 to 13 (MAP17), one place's deaths by one or two, its least health by anything. One
+run finds the hard places; whether a middling one (the hall, the press hall, steel door A) is won takes the three.
+
+**What it cannot tell.** That a fight is lost to a player: this hand stands still before a revenant or a knight and takes every
+missile (in 22 of MAP30's 55 deaths there was one monster in sight). It says where to look first. A won fight is
+won by worse than any player. A death gives 100 health back, so what follows it is met fresher than it would be, and
+what is taken out at a second death was never fought to the end. He gets only what lies in sight of the walk: no secret, no
+side room; that he runs dry says the necessary way alone does not carry a hand that wastes shots at 1000 units, not that the
+level does not. The walks stand him (by `Pose`) before some frames, in MAP17 up to a room's length at a time, so what a player would meet between is met from there. MAP30's row names
+come from the walk's steps, and step 2 is the whole street NOW; the tables above are parted by where he stood.
+Not tried: skills 1, 2 and 4, a start with what the map before leaves him, dodging.
+
+**In the runs, not of the fights.** MAP30's `downTheHeapIntoTheStalls` failed in all three: at the foot of the heap, moved
+off his line by the knights' fight, he stands against something for the step's 900 tics; the next step takes him on. In one early
+run MAP17's `throughGreenToTheKiln` failed. Every other check of the two walks passed with the monsters in.
+
+**Checks.** A full `./build.sh`, clean. `tools/pkgdiff.py` against main's package: of 8,451 entries only `mapinfo.txt`, `zscript.zs`,
+`zscript/ajar.zs` (one condition: the tests' taking out of monsters at the load is skipped in a fought mode), `looptest.zs`,
+`map17.zs`, `map30test.zs` differ, `foughtwalk.zs` is new, and `map12.zs`, which main had moved meanwhile; every map and the classic package
+identical. The modes with checks on that package, 0 failed each: MAP30 1, 2, 3, 5, 10, 12 to 17, 19, 21, 23, 26, 27, 28, 30, 31, 32, 34, 36,
+37, 39, 44, 45, 46; MAP17 1 to 4, 7 to 10, 12 to 18; LOOP 1 and 2. Not run: the modes that only take pictures.
