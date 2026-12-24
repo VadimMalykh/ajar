@@ -1635,7 +1635,9 @@ def excerpt(m, src, at, dx, dy, *, things=True, small=100000, without=(), nailed
     scenery -= part
     keep |= scenery
 
+    index = {}                                     # a sector of `src` that came along -> the same in m
     for i in sorted(keep):
+        index[i] = len(m.sectors)
         m.polys.append([move(v) for v in polys[i]])
         m.sectors.append(dict(S[i], id=0, special=0))
     for j in sorted(part):
@@ -1660,6 +1662,13 @@ def excerpt(m, src, at, dx, dy, *, things=True, small=100000, without=(), nailed
             p = {k: p[k] for k in ("blocking", "mid", "midboth") if p.get("blocking") and k in p}
         if "fit" in p:
             p["fit"] = (move(p["fit"][0]), p["fit"][1])
+        # back=, the sector at a door line's back, is a number of `src`'s: the same sector's number in m. None when that
+        # sector stays behind, or when the number is not the line's (a `src` made of some of a level's sectors, its lines
+        # copied with the level's numbers: MAP25's and MAP28's theatre). Until 2026-12-24 src's number was left standing,
+        # some other sector of m's
+        back = p.pop("back", None)
+        if back in index and any(_on(key, a, b) for a, b in zip(polys[back], polys[back][1:] + polys[back][:1])):
+            p["back"] = index[back]
         if p:
             m.lineprops[frozenset(move(v) for v in key)] = p
     m.cuts |= {move(v) for v in src.cuts}
