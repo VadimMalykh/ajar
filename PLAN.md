@@ -36,16 +36,23 @@ design in this file against its generator, scripts and tests: about 1245 things 
 outline check", and in "The order", 8; what it dropped, and why, is in "The outline check (2026-12-04)", at the
 end, with how the check was made and what it cannot see.
 
-***Owed: the doors through which Vadim's renderer draws a foreign room*** (2026-12-16; viewed 2026-12-24, nothing mended
-yet). His GLES renderer does not clip what lies behind an open door's far side. Every door `tools/portalcheck.py` names
-(130 places) was looked through under it: "The GLES doors viewed (2026-12-24)", at the end of this file, with the mends
+***Owed: the doors through which Vadim's renderer draws a foreign room*** (2026-12-16; viewed 2026-12-24, mend A
+made in MAP17, MAP08 106 and MAP20). His GLES renderer does not clip what lies behind an open door's far side. Every door
+`tools/portalcheck.py` names (130 places) was looked through under it: "The GLES doors viewed (2026-12-24)", at the end of this file, with the mends
 proposed, none of which moves a door or touches a puzzle. Seen, and left to mend: MAP27 321, 322, 323 and on the eve 341,
-342, 343, 151, 153 (the door's own recess; its mend is tried and does) | MAP17 101, 103, 104, 201 | MAP20 151 | MAP08 106,
-204 | MAP34 201 | MAP07 101 (a window or a yard beside the door; the mend is not tried). In the others nothing shows.
+342, 343, 151, 153 (the door's own recess; **the raise, mend B, was tried and is not made**: a plain doorway, YELLOW in
+its own 153, gets a hollow over the head, the mouth and the leaf grow with the ceiling, and AFTER two recesses are live
+doors only `hinge.zs` can raise; what GLES shows is a ceiling with a lamp over the lintel, the right picture a beam
+floating under the room's ceiling, no better. Claude's advice: leave them; a mend would be `hinge.zs` raising a recess only
+while its line leads elsewhere. **Vadim, 2026-12-24: "map27 - as they are": not mended, nothing owed.** "Mend B tried", at the end) | MAP08 204 | MAP34 201 | MAP07 101 (the window
+beside the door, small; `ajarmap.cut_behind` does it, as in the mended ones; they wait for Vadim's word). Mended
+2026-12-24: MAP17 101, 103, 104, 201 | MAP20 151 | MAP08 106 ("Mend A made"). MAP20 151 still shows a dark band
+of water from BLUE's far side: its own stub's, not the yard's. `recess()` gives the stub (behind the portal line) the
+recess's water tag and nothing needs it wet (a reader, 2026-12-24); the mend, task gles-map20-stub-water: a stub with no
+water tag in MAP20's frames, 151 first, viewed from the frame's own side too (the water may show an edge on the empty
+frame's picture). In the others nothing shows.
 **To build (Claude on Fable, 2026-12-24, after the sheets): all 17, the small ones too**, since they are two mends: A (the
-window's or yard's sector cut along the door's line) tried first on one window, MAP17's 104, viewed again with
-`tools/glesview.sh`, then the other eight; B (the recess's ceiling raised) in MAP27 once the recess is looked at with no
-door hung. The lab PASS is not mended. Not viewed and still open: MAP26 105, 106 and 253, END 102 and 201, the labs EIGHT,
+window's or yard's sector cut along the door's line), which does; B (the recess's ceiling raised) in MAP27 does not (above). The lab PASS is not mended. Not viewed and still open: MAP26 105, 106 and 253, END 102 and 201, the labs EIGHT,
 LEFT and most of HINGE, the names `portalcheck.py --tall` adds in MAP20, 26, 29, 30, and floors that move later in play.
 
 MAP01 to MAP16: nothing owed but what "New doors in maps 8 to 13", below, holds (the new doors, and the blank
@@ -459,6 +466,12 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 - **C: the lift car sent up then as a bridge now; bones as a rule of play; Ajar's own company in two times.**
   The bones went to MAP23 (kennel lab, left off there too). Was proposed to drop: kept (see "Decided").
+  **Designed 2026-12-24 and started on Vadim's "Start the plan"** (task `map21-goods-lift`): the goods lift as a
+  fourth long cause in a room of its own beside the chain, the bones' sill in its office, lodgers NOW in 105 and 108
+  with the old door's law. The lift room and the sill are built rough in the task's worktree (commit a0dacc2e, not
+  merged) and **wait for his play**; the lodgers, the room in MAP25 and MAP28, the side model and the merge follow it.
+  "MAP21's three: the design, and the goods lift's rough version (2026-12-24)", at the end. (The line above is
+  wrong about MAP23: MAP23 is built on the bones; what MAP23 leaves out is the lift car and the company.)
 - ~~**C: the lobby and the gallery THEN as designed**~~ (the outline check): RED's cage on the gallery (RED leans on a
   plain floor); key 1 on the porter's key board (it lies behind the desk, and the lobby has no key board); the
   street doors THEN with evening light in their glass; the board of honour with every photograph up (THEN the
@@ -73688,6 +73701,37 @@ MAP23 103, 123, 202, 222 | MAP24 143, 243 | MAP25 202, 262 | MAP26 104, 107, 109
 switch moves later was not viewed at its other height. The monsters a map starts
 with are gone; those that come later walk through some views.
 
+**Mend A made (2026-12-24)**, on main 2daed213, on MAP17's 104 first and then the others. `ajarmap.cut_behind(m, sector,
+a point of the door's mouth, its way out)` cuts a sector in two 1 behind the door's portal line: the halves are the same
+in everything, a wall laid from its own start goes on over the cut, the line between them has no textures and stops
+nothing. Cut with it:
+- MAP17 (tools/map_dispatch.py `window(..., by=)`, both packages): the windows beside 104 and 103; the one between the
+  hall and the press hall by both its doors' lines, 101's and RED's far side's (201), so in three.
+- MAP08 (tools/map_hinges8.py `bars(..., by=)`): the showroom's window beside 106.
+- MAP20 (tools/map_highwater.py, both packages): the quay's south half and its piece by the gateway, beside 151.
+
+Viewed again as the table has it, the real door hung, before and after: every slab is gone. MAP08 106: no block differs
+between the backends (2 to 4 before). MAP20 151 from GREEN: none but at one stand, the water's (many before). MAP17:
+what still differs is belts, crates and a steel door that opens, each looked at. Every portal the list named in the
+three maps was viewed too: no new fault; MAP08 204 shows its sill as before. portalcheck.py --shown names 101, 103, 104, 201,
+203 and MAP20's 151 no longer, nor 417 behind MAP08's 106 and 107. From the rooms the windows and the quay are the same:
+no pixel differs by more than 8 of 255 but on belts and a torch (25 views under GLES in the level's own light).
+
+*MAP20's water.* No basin's water is in the yard: the cut sectors have no tag. The dark band seen through 151 from BLUE is
+the water in 151's own stub, the sector behind its portal line, which has the basin's tag and touches the line, so GLES
+keeps it (as MAP27's recesses). In a scratch copy with the stub's tag taken off, not a block differed at any stand. Seen
+from BLUE's far side at every stand; from GREEN's (dry) at one, gone with the water as the cut drained. Not mended: whether
+anything needs the water in a stub (a swimmer's box reaches into it) was not looked at, nor whether other frames and far
+sides of MAP20's basins show the same.
+
+Checks: of both packages only these maps' wads differ from main's, by the cuts alone; mapcheck.py names nothing new.
+Smoke: MAP08 1 to 4, MAP17 1 to 4 and 12, MAP20 1, 5, 6, 9, 10, 13: 0 failed. MAP17's fought walk (20) twice, each to the
+way out with one door check failed by the fight (`throughVioletToTheKiln`, then `throughBlueToLabelling`: he had just died
+there), as `throughGreenToTheKiln` once on main. Not run: MAP17 5 to 11, 13 to 19, MAP20's other modes.
+
+Left, one call each: MAP08 204 (`by=[((224, 1440), (0, 1))]` on the office's `bars`), MAP07 101 (the same `by=` for
+map_hinges7's `bars`, frame 101's mouth), MAP34 201 (the pane's sector number to `cut_behind`).
+
 **Mend B tried, not made (2026-12-24).** Tried on main's package with the recesses' ceilings moved by a test script;
 no map and no script of the game is changed.
 - With no door hung the recess is never seen or entered: its mouth is a closed face (the empty frame's, the door shut,
@@ -73704,3 +73748,68 @@ no map and no script of the game is changed.
   131's door, Slave, and the raise tried did not hold).
 - Where the strip is gone, GLES draws what OpenGL does: over 343's lintel the lintel as a beam with the room's own ceiling
   above it.
+
+**Vadim, 2026-12-24: "map27 - as they are".** MAP27's eight doorways are not mended and nothing is owed for them.
+
+## MAP21's three: the design, and the goods lift's rough version (2026-12-24)
+
+Owed's C items of MAP21 (the lift car as a bridge, bones as a rule of play, Ajar's own company in two times). Claude
+on Fable, three readers and a worker on Opus. The design was put to Vadim as a plan; his word: "Start the plan", with
+no answer to its three questions, so Claude's picks stand until he says otherwise (the lift beside the chain, the
+sill built, the lodgers' frames Claude's).
+
+**What decided the shape.**
+- MAP21's proof is at its limit (16 door actions, 4,299,141 states, 2,766 MB of the 3 GB cap): no fourth cause and
+  no new frame in the main chain. All three stand beside it; `tools/puzzle21.py` is unchanged.
+- The bones are a law in MAP21 since 2026-11-28 (`AjarKennel`), used by nothing there. MAP24's hoist is the lift car
+  as a bridge already, but pulled BEFORE where its result is not seen, and never ridden: MAP21, played first, is its
+  simple first meeting. The solver refuses a thief with the clocked door: the company is the lodger, as MAP20's.
+
+**1. The goods lift** (built rough: task `map21-goods-lift`, commit a0dacc2e, `tools/map_longrun.py`,
+`src/zscript/map21.zs`, `tools/gfx_then.py`; NOW coordinates, THEN is y + 8192). A room with no frame, so no door is
+ever left there. Doorway GOODS LIFT (1504..1520, 544..624) in the pocket's east wall THEN, the corridor's NOW; landing
+(1520..1776, 528..720) at -40; the shaft and its car (1776..2032), one tagged sector at both times, floor -200
+(found) or -40 (up), 64 tics; the dispatch office (2032..2352) at -40; the stores (1808..2192, 736..864) at -200
+beside the shaft's foot. A cause "lift", down/up, found down. THEN it works and is ridden: levers on the landing, on
+the office side, in the stores and on a post on the car, and a target on the landing's north wall that is hit from
+NOW through 104. NOW it stands where it was left: up, a bridge to the office (a counted secret: a berserk pack, two
+boxes of rockets); down, an open shaft 256 across, a drop onto the car, the stores NOW (shells, bullets, a medikit,
+cells) and out by their back door, which opens only from inside, up a stair to the corridor at (1504, 752..816),
+flush from the corridor. THEN that door says "Locked for the night." The lines: "The goods lift has stood at the
+landing for forty years." / "The goods lift was never called up." Six monsters NOW (127 on skill 3), none THEN.
+
+**3. The bones' sill** (built with it). In the office's east wall a strongroom recess (2352..2432, 560..688) at +8,
+48 over the floor. THEN a porter's box 24 high stands under it and the recess is empty, its hatch SAFE shut; NOW the
+box is gone and the recess is a second counted secret (an invulnerability sphere: MAP31 and MAP32 give a BFG
+already). The way up NOW is the bones of a big one led THEN across the car and killed under the sill.
+
+**Checked in the worktree**: the build, the proof's line as before, mapcheck (the four old SLOT lines), MODE 46 (new:
+the lift's walk, bones to the sill, the shot through 104, a run at the shaft, a door in hand up the stair: 31 checks,
+0 failed), MODE 1, 2, 9 and 44 as before, portalcheck names nothing new. **Not checked**: the new fights (MODE 46
+removes the monsters), "nothing is lost" in the new room by a model (reasoned in the commit message only),
+`tools/stepscan.py` with the new rises.
+
+**Waits for Vadim's play** (`cd /data/src/doom/doomer/.wt/ajar/map21-goods-lift && MAP=MAP21 ./run.sh`; through the
+clocked door, take it from 122, the pocket: the doorway is north of 123). No `wt.sh pack` in that worktree while he
+is told to play from it.
+
+**2. The lodgers** (not built; after his play). NOW one in 105 (the cellar's landing) and one in 108 (the goods
+bay), one frame each (`args` (radius, frame)); none THEN. 108 and not 106, a reader's finding: the level's own walk
+leaves RED THEN in 128, so old RED hangs in 108 and the lodger is seen gone on the way; in 106 nobody would meet
+the rule. A one-frame lodger already never appears while an old door hangs in its frame (`then.zs` OldHang makes it
+the frame's door). Missing: a lodger that is out when the old door arrives, and one that blunders THEN. Both are
+MAP24's own code (`map24.zs` LodgerHome and TendLodger, 476..508): to move into `AjarLodger.Tick`, guarded by
+`AjarThen.Find()` and `OldDoors()`, then MAP24's copy goes; MAP24's MODE 6 is the regression test, MAP28's lodger
+gets the never-THEN half. MAP21's test modes destroy every monster on tic 1: the lodgers need a mode of their own.
+The lodger is in no model and needs none (it moves no door and fills no frame, as MAP20's).
+
+**Also before the merge.**
+- The same place in MAP25 and MAP28: MAP25 repeats the pocket THEN (`post21.stretch`) and MAP28 has its own
+  corridor. The doorway must stand there too (at least shut, with its sign).
+- A small model of the lift room alone (regions, the cause, a door in hand): no stuck place at either setting.
+- stepscan again; the new fights played or fought by script; the threshold of the doorway NOW (a pale tile shows at
+  the picture's edge: the ruin's flat there?); the worker's change that made every LOCKED door THEN in MAP21 say
+  "Locked for the night." (read the diff, keep if it is only the words).
+- Owed's MAP21 line struck, and this section brought up to what was built.
+
+**His to say**: the lift as it plays; the sill's reward (the sphere, or a BFG); the lodgers' frames (105 and 108).
