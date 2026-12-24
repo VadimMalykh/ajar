@@ -89,8 +89,9 @@ timed("MAP26's and MAP27's models", _t)
 # of its own, at 3,046 MB (2026-12-11); under CPython it took 1.5 GB and 25 minutes, on a machine busy with other
 # builds (with the brass frame open, 3,230,497 states: 2.2 GB and 21 minutes). MAP15's, 1,295,518 states, took 1.8 GB
 # under PyPy; with its brass frame open, 1,869,976 states, 2,682 MB: it passed, with a tenth of the 3 GB to spare, so
-# it is proved under CPython as well (2026-12-12).
-CPYTHON_PROOFS = {"MAP15", "MAP21"}
+# it is proved under CPython as well (2026-12-12). MAP22's, 1,454,656 states, took 2,029 MB under PyPy; with PINK's room
+# and the fire stair as a cause, 3,081,648 states: under CPython 2,189 MB and 19 minutes on a busy machine (2026-12-25).
+CPYTHON_PROOFS = {"MAP15", "MAP21", "MAP22"}
 import proofkeys                                # noqa: E402 (the key and build/proofs.json)
 todo_at = os.path.join(root, "build", "proofs-todo.pickle")
 

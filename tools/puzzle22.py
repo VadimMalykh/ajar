@@ -126,6 +126,13 @@ left out. bayN and bayT are lost with the bay door: `optional`.
 
 The hotel now (2026-12-24; PLAN.md, "MAP22: the hotel NOW behind door 1"):
 hotelN, joined to sqN both ways.
+
+PINK's room over the depot (2026-12-25; PLAN.md, "MAP22: PINK's room over the
+depot, finished"): pinkT, the crew's room then, joined to depotT both ways at
+any time (the doorway in the garage's face and the stair inside; out by the hole
+too); pinkN, the same room now, the level's fifth secret, reached from depotN
+only while the fire stair is down (a long cause, "stair", up at the start, its
+catch in pinkT) and left at any time (a drop from the landing). No frame, no key.
 """
 import copy
 import sys
@@ -182,8 +189,11 @@ PUZZLE22 = dict(
         ("museumT", "museumK", "t"), ("museumK", "museumT", "t"),   # ... and to the museum key 4
         ("sqT", "depotT", "", "", {"gate": "up"}),              # the depot's bus gate, up: the lane and the depot
         ("sqN", "depotN", "", "", {"gate": "up"}),              # joined on foot, then and now (now as left then)
+        ("depotT", "pinkT"), ("pinkT", "depotT"),               # PINK's room over the garage then: its own doorway
+        ("depotN", "pinkN", "", "", {"stair": "down"}), ("pinkN", "depotN"),    # ... now: by the fire stair; out, a drop
     ],
-    causes=dict(gate=dict(states=("down", "up"), start="down", at=["depotT"])),
+    causes=dict(gate=dict(states=("down", "up"), start="down", at=["depotT"]),
+                stair=dict(states=("up", "down"), start="up", at=["pinkT"])),
     keys={"1": "side106T", "2": "theatreK", "3": "domeN", "4": "museumK", "t": "sqN", "g": "lineE"},
     auto="tg",
     doors={
