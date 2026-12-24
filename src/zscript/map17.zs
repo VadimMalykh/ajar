@@ -720,7 +720,8 @@ extend class AjarHandler
 	string mtoS;
 	bool mtoFlag, mtoFlag2;
 
-	void MtoNext(int t) { mtoStep++; mtoAt = t; }
+	int mtoAgain, mtoNotHome;      // (MODE=20) a step walked once more
+	void MtoNext(int t) { mtoStep++; mtoAt = t; mtoAgain = 0; }
 	int MtoIn(int t) { return t - mtoAt; }
 	// a step that waits for `ok`, at most `limit` tics: true when it goes on
 	bool MtoWait(int t, string what, bool ok, int limit)
@@ -754,8 +755,23 @@ extend class AjarHandler
 	bool MtoWalk(Actor mo, int t, double x, double y, double ang, int tics)
 	{
 		int k = MtoIn(t);
-		if (k == 1) Pose(mo, x, y, 0, ang);
+		if (k == 1) { Pose(mo, x, y, 0, ang); mtoNotHome = AjarFoughtWalk.On() ? AjarFoughtWalk.Get().notHome : 0; }
 		if (k > 1 && k <= tics + 1) mo.vel.xy = (cos(mo.angle), sin(mo.angle)) * 8;
+		// (MODE=20: the crates come as the fights let them, and one may lie in the doorway or come through it at him: not half
+		// the way gone, or not back on his line after a step aside: once more, as a player would)
+		if (k == tics + 5 && AjarFoughtWalk.On() && mtoAgain < 6 && ((mo.pos.xy - (x, y)).Length() < tics * 4 || AjarFoughtWalk.Get().notHome != mtoNotHome))
+		{
+			mtoAgain++;
+			string near = "";
+			let bi = BlockThingsIterator.Create(mo, 96);
+			while (bi.Next()) if (bi.thing != mo && bi.thing.bSolid && mo.Distance2D(bi.thing) < 96) near.AppendFormat(" %s (%.0f,%.0f)", bi.thing.GetClassName(), bi.thing.pos.x, bi.thing.pos.y);
+			Console.Printf("AJARTEST info step %d: stopped at (%.0f,%.0f) after %.0f of %d by %s; near:%s: again", mtoStep, mo.pos.x, mo.pos.y, (mo.pos.xy - (x, y)).Length(), tics * 8,
+				mo.BlockingMobj ? String.Format("%s", mo.BlockingMobj.GetClassName()) : "nobody", near);
+			// (off the belt for two seconds, where the walk stands before the frames, so that a crate goes by)
+			if (abs(y) == 256 || y == 768) Pose(mo, x, y == 256 ? 180 : y + 76, 0, ang);
+			mtoAt = t + 70;
+			return false;
+		}
 		return k == tics + 5;
 	}
 
@@ -784,7 +800,8 @@ extend class AjarHandler
 		if (fought)
 		{
 			mode = 1;
-			if (AjarFoughtWalk.Get().Holds(PlayerPawn(mo), MtoPlace(mo))) { mtoAt++; return; }
+			AjarFoughtWalk.Get().area = MtoArea(mo);
+			if (AjarFoughtWalk.Get().Holds(PlayerPawn(mo), MtoPlace(mo))) { mtoAt++; MtoWatchBay(t); return; }
 		}
 		if (t == 1 && !fought)
 		{
@@ -811,6 +828,32 @@ extend class AjarHandler
 		return String.Format("step %d, %s", mtoStep, r);
 	}
 
+	// (MODE=20) the part of the level he is in, for the table's comparison of the runs
+	string MtoArea(Actor mo)
+	{
+		double x = mo.pos.x, y = mo.pos.y;
+		return InHall(mo) ? "the hall" : InPressHall(mo) || InCell(mo) ? "the press hall" : InKiln(mo) ? "the kiln" : InLabel(mo) ? "labelling" : InReturns(mo) ? "the returns room" : InStore(mo) ? "the store"
+			: y >= 960 && x < 2176 ? "the canteen and gallery" : InWing(mo) ? "the dispatch wing" : x >= 2176 ? "the corridor and the night room"
+			: InBox(mo, 640, 352, 768, 512) ? "steel door A" : InBox(mo, 1600, 352, 1728, 512) ? "steel door B" : "between rooms";
+	}
+
+	// watch for a crate in the bay that came by the Pair, with its stamps (MODE=20: also while he fights; the belts run on)
+	void MtoWatchBay(int t)
+	{
+		AjarHopper h = Hopper(), rh = ReturnsHopper();
+		for (int i = 0; i < 2; i++)
+		{
+			AjarHopper hp = i ? rh : h;
+			if (hp && hp.crate && InBay(hp.crate) && !mtoFlag && hp.crate.stamps.Size() == 3)
+			{
+				mtoFlag = true;
+				mtoFlag2 = hp.crate.returned;
+				Console.Printf("AJARTEST info a crate in the bay at t=%d, (%.1f,%.1f), stamps %s, %s", t, hp.crate.pos.x, hp.crate.pos.y,
+					hp.crate.StampList(), hp.crate.returned ? "returned" : "the hall's");
+			}
+		}
+	}
+
 	// MODE=1: the level by the solver's solution (tools/build.py prints it),
 	// with real crates: each order is filled by a crate a hopper issued. Since
 	// the returns room (PLAN.md, "MAP17: the returns room, as built"): RED in
@@ -828,18 +871,7 @@ extend class AjarHandler
 		AjarChecker press = Checker(1), kiln = Checker(2), bay = Checker(3);
 		AjarHopper h = Hopper(), rh = ReturnsHopper();
 		AjarDoor red = DoorOf(1), green = DoorOf(3), blue = DoorOf(2), la = Leaf(0), lb = Leaf(1), bl = BlankDoor();
-		// watch for a crate in the bay that came by the Pair, with its stamps
-		for (int i = 0; i < 2; i++)
-		{
-			AjarHopper hp = i ? rh : h;
-			if (hp && hp.crate && InBay(hp.crate) && !mtoFlag && hp.crate.stamps.Size() == 3)
-			{
-				mtoFlag = true;
-				mtoFlag2 = hp.crate.returned;
-				Console.Printf("AJARTEST info a crate in the bay at t=%d, (%.1f,%.1f), stamps %s, %s", t, hp.crate.pos.x, hp.crate.pos.y,
-					hp.crate.StampList(), hp.crate.returned ? "returned" : "the hall's");
-			}
-		}
+		MtoWatchBay(t);
 		switch (mtoStep)
 		{
 		case 0:     // pick up RED, hang RED in 101

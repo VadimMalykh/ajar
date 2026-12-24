@@ -9,8 +9,15 @@
 //  - a live monster in sight (Sees: a shot from where he stands would reach it, also through an open door), within
 //    REACH, or farther if it has hurt him in the last HURT_TICS: he turns to the nearest (TURN degrees a tic at most)
 //    and fires the best weapon he holds that has ammunition and suits the distance (Choose), by the engine's own
-//    weapons: PendingWeapon to change, FireWeapon when the weapon is ready or at its A_ReFire (as fightdemo.zs). No
-//    dodging, no retreat, no cover; moved by a belt or a blow he steps back to where he stood. So it is a floor: a fight it wins can be won; one it loses is to be looked at.
+//    weapons: PendingWeapon to change, FireWeapon when the weapon is ready or at its A_ReFire (as fightdemo.zs).
+//  - meanwhile he moves as a plain player does (Move; task fought-walk-sidestep, 2026-12-24), by the player's own controls
+//    at his running speed, facing what he shoots at: away from the line of a missile that comes at him, else across it if there is time (Coming); else back
+//    from what fights hand to hand (HandToHand: what only bites and a lost soul within SHY, a knight's or an imp's claw within
+//    ARM); else to the side and back again, the side changed every SIDE_TICS and at once when the way is shut. Always
+//    within LEASH of where the fight found him, with a straight free way back to there, never over a drop of more than a
+//    step, onto a hurting floor, through a door or over a line that does something (Way). With the fist in hand he does
+//    not back off. The fight over, he goes back to where it found him, then to where he left the walk. No cover sought, no
+//    leaving the room, nothing done against bullets but the sidestep. So it is a floor still: a fight it wins can be won; one it loses is to be looked at.
 //  - none in sight for QUIET tics: the fight is over, its row written.
 //  - between fights he takes what a player would step aside for: supplies he has a use for (Wants), in sight, within
 //    PICK of him, on a straight free way without a drop or a step over 24 (WayTo); then back to where he left the walk.
@@ -23,8 +30,10 @@
 // Pass(): a place that is meant to be run through (MAP30's flood, which never ends): no shot, no hold, only its row.
 //
 // A row, a line of the log: FOUGHT|n|place|where|at tic|tics|health before>after(least)|armour|shells|bullets|rockets|
-// cells|killed|left alive|hurt by|flags. Flags: DIED (what killed him), LOW (under 25 after it), DRY (a weapon in use
-// ran dry), OUT (what was taken out). "left alive" is what he fought and what lived as the row closed: often met again a
+// cells|killed|left alive|hurt by|flags|area|still. Flags: DIED (what killed him; in sight: how many and which), LOW (under
+// 25 after it), DRY (which weapons in use ran dry in it), NOTHING (nothing left to fire at what he saw), OUT (what was
+// taken out). area: the caller's name for the part of the map (`area`, set before Holds), coarser or finer than the place.
+// still: shells/bullets/rockets/cells as the row closed, and the weapons that could fire then. "left alive" is what he fought and what lived as the row closed: often met again a
 // row later; what he truly left behind him is in the end's lines, with the place where he met it.
 
 class AjarFoughtWalk : EventHandler
@@ -51,12 +60,14 @@ class AjarFoughtWalk : EventHandler
 	bool begun, over;
 	int tic;                        // the hand's own clock: every tic asked
 	string place;
+	string area;                    // the part of the map, the caller's (else: the place)
 
 	// --- the monsters ------------------------------------------------------------------------------------------------
 	Array<Actor> mon;
 	Array<int> hurtHimAt;           // the tic it last hurt him
 	Array<int> leaveUntil;          // left alone until then
 	Array<string> metAt;            // the place where he first fought it ("": never)
+	Array<int> noHarm, healthWas;   // the tics he has aimed at it with its health the same
 	int listAt;
 	void List()
 	{
@@ -70,7 +81,7 @@ class AjarFoughtWalk : EventHandler
 	{
 		int i = mon.Find(a);
 		if (i < mon.Size()) return i;
-		mon.Push(a); hurtHimAt.Push(-9999); leaveUntil.Push(0); metAt.Push("");
+		mon.Push(a); hurtHimAt.Push(-9999); leaveUntil.Push(0); metAt.Push(""); noHarm.Push(0); healthWas.Push(a.health);
 		return mon.Size() - 1;
 	}
 	static bool Fightable(Actor a)
@@ -137,11 +148,14 @@ class AjarFoughtWalk : EventHandler
 	Actor aim;
 	double aimAng, aimPitch, aimDist;
 	int inSight, sightHealth;       // how many he sees within REACH, and their health in all
+	Array<Actor> seen;              // ... they, and where each is from him
+	Array<double> seenAng, seenDist;
 	void Look(PlayerPawn mo)
 	{
 		Actor was = aim;
 		aim = null;
 		inSight = sightHealth = 0;
+		seen.Clear(); seenAng.Clear(); seenDist.Clear();
 		double best = 1e9;
 		for (int i = 0; i < mon.Size(); i++)
 		{
@@ -152,10 +166,10 @@ class AjarFoughtWalk : EventHandler
 			if (!Sees(mo, a, far, g, p, d)) continue;
 			inSight++;
 			sightHealth += a.health;
+			seen.Push(a); seenAng.Push(g); seenDist.Push(d);
 			double score = a == was ? d * 0.75 : d;       // (he keeps on the one he has, unless another is much nearer)
 			if (score < best) { best = score; aim = a; aimAng = g; aimPitch = p; aimDist = d; }
 		}
-		if (aim != was) { firedAt = tic; aimHealth = aim ? aim.health : 0; }
 	}
 
 	// --- the hands: which weapon, the trigger (fightdemo.zs's) ---------------------------------------------------------
@@ -209,7 +223,7 @@ class AjarFoughtWalk : EventHandler
 		}
 		return null;
 	}
-	int chosenAt, firedAt, aimHealth, shots;
+	int chosenAt, shots;
 	void Fight(PlayerPawn mo, Weapon want)
 	{
 		let p = mo.player;
@@ -242,6 +256,210 @@ class AjarFoughtWalk : EventHandler
 		p.attackdown = true;
 		mo.FireWeapon(null);
 		shots++;
+	}
+
+	// --- the feet ---------------------------------------------------------------------------------------------------------
+	const LEASH = 192;
+	const SIDE_TICS = 35;
+	const SIDE_FAR = 128;           // (the sidestep alone: so that there is room left to run from a missile)
+	const SHY = 320;
+	const ARM = 112;
+	const RUN_FWD = 0x3200;
+	const RUN_SIDE = 0x2800;
+	bool hasStand;                  // `stand` is where the fight that is on found him
+	bool offStand;                  // away from where the fight found him, by his own steps or a blow
+	int side, sideAt, backAt;
+	double farthest, dropped;       // for the end's lines: how far from there he was at most, and the greatest drop in a tic
+	double floorWas;
+	int ranTics, boxed, blowAt;     // tics run; tics with a missile coming and no way to run
+	int byThrown, byHand, byShots;  // what hurt him, in health
+	bool farNoted;
+	// the lines he never goes over in a fight: a door's (any portal), and what does something when crossed
+	Array<Line> crossLines, bars;
+	int barsAt;
+	void FindBars()
+	{
+		if (barsAt && tic < barsAt + 35) return;
+		if (!barsAt) for (int i = 0; i < level.Lines.Size(); i++)
+		{
+			Line l = level.Lines[i];
+			if (l.special && (l.activation & (SPAC_Cross | SPAC_AnyCross))) crossLines.Push(l);
+		}
+		barsAt = tic;
+		bars.Copy(crossLines);
+		for (int i = 0; i < level.LinePortals.Size(); i++) if (level.LinePortals[i].mOrigin) bars.Push(level.LinePortals[i].mOrigin);
+		if (Breach()) bars.Push(Breach());
+	}
+	// MAP30's breach: past it the end begins (loop.zs, Seize), and only the walk goes there; not a door, no special
+	Line Breach() { let lp = AjarLoop.Get(); return lp && !lp.seized ? lp.bLine : null; }
+	// how far along from a to b (0 to 1) l is met; 1e6: not met
+	static double Meets(Line l, Vector2 a, Vector2 b)
+	{
+		Vector2 d = b - a, q = l.v1.p - a;
+		double len = max(d.Length(), 1), den = Wedge(d, l.delta);
+		if (abs(den) < 0.001) return 1e6;
+		double s = Wedge(q, l.delta) / den, u = Wedge(q, d) / den;
+		return s > -0.01 && s <= 1 + 8 / len && u >= -0.05 && u <= 1.05 ? s : 1e6;
+	}
+	static double Wedge(Vector2 a, Vector2 b) { return a.x * b.y - a.y * b.x; }
+	// the straight way from a to b on the floor: 0 free; 1 shut (a wall, a step up, a thing in it: he only stops there);
+	// 2 not to be gone (a drop, a hurting floor, one of the bars)
+	int Way(PlayerPawn mo, Vector2 a, Vector2 b, bool things)
+	{
+		Vector2 d = b - a;
+		double len = d.Length();
+		if (len < 1) return 0;
+		double bar = 1e6;           // how far along the first bar is
+		for (int i = 0; i < bars.Size(); i++) bar = min(bar, Meets(bars[i], a, b));
+		bool pick = mo.bPickup, thru = mo.bThruActors;
+		mo.bPickup = false;
+		mo.bThruActors = !things;
+		FCheckPosition tm;
+		mo.CheckPosition(a, false, tm);
+		double z = tm.floorz;
+		int res = 0;
+		for (double s = min(12, len); !res; s = min(s + 12, len))
+		{
+			Vector2 p = a + d * (s / len);
+			if (s >= bar * len - 8) { res = 2; break; }
+			FCheckPosition tn;
+			bool ok = mo.CheckPosition(p, false, tn);
+			if (!ok || tn.floorz - z > 24 || tn.ceilingz - tn.floorz < mo.height) res = 1;
+			else if (z - tn.floorz > 24 || level.PointInSector(p).damageamount > 0) res = 2;
+			z = tn.floorz;
+			if (s >= len) break;
+		}
+		mo.bPickup = pick;
+		mo.bThruActors = thru;
+		return res;
+	}
+	// a tic of running that way by his own controls, whichever way he faces
+	void Run(PlayerPawn mo, Vector2 dir)
+	{
+		double g = Actor.DeltaAngle(mo.angle, VectorAngle(dir.x, dir.y));
+		mo.player.cmd.forwardmove = int(RUN_FWD * cos(g));
+		mo.player.cmd.sidemove = int(-RUN_SIDE * sin(g));
+		mo.player.cmd.buttons = 0;
+		mo.HandleMovement();
+		mo.player.cmd.forwardmove = 0;
+		mo.player.cmd.sidemove = 0;
+		ranTics++;
+	}
+	bool TryRun(PlayerPawn mo, Vector2 dir, double limit = LEASH)
+	{
+		Vector2 at = mo.pos.xy, p = at + mo.vel.xy * 3 + dir * 40;
+		double off = (p - stand).Length();
+		if (off > limit && off > (at - stand).Length()) return false;
+		if (Way(mo, at, p, true) || Way(mo, stand, p, false)) return false;
+		Run(mo, dir);
+		offStand = true;
+		return true;
+	}
+	double comesIn;                 // the tics until the missile is there
+	Vector2 runTo;                   // what Coming and HandToHand found: the way to run
+	Array<Actor> shotsAt;           // the missiles in the air, not his own
+	// the first missile that would hit him within a second or so: the way across its line, away from it
+	bool Coming(PlayerPawn mo)
+	{
+		double best = 45;
+		lines.Clear();
+		for (int i = shotsAt.Size() - 1; i >= 0; i--)
+		{
+			Actor m = shotsAt[i];
+			if (!m || !m.bMissile) { shotsAt.Delete(i); continue; }
+			if (m.target == mo) continue;
+			Vector2 rel = mo.pos.xy - m.pos.xy, v = m.vel.xy;
+			double sp = v.Length();
+			if (sp < 1 || rel.Length() > 1024) continue;
+			v /= sp;
+			double when = (rel dot v) / sp, off = Wedge(v, rel);
+			double clear = m.radius + mo.radius + 12;
+			if (when < 0 || when >= 45 || abs(off) > clear + 80) continue;
+			if (abs(m.pos.z + m.vel.z * when - mo.pos.z - 28) > 28 + m.height + 24 || !mo.CheckSight(m, SF_IGNOREVISIBILITY)) continue;
+			Vector2 n = (-v.y, v.x);        // (to the left of its flight, where off is over 0)
+			if (abs(off) < 4) off = mo.vel.xy dot n;
+			if (off < 0) n = -n;
+			lines.Push(n.x); lines.Push(n.y);
+			if (when >= best || abs(off) > clear) continue;
+			best = comesIn = when;
+			runTo = n;
+		}
+		return best < 45;
+	}
+	// would running that way take him into the line of a missile that is going past him?
+	Array<double> lines;            // Coming's: the way out of each such line
+	bool IntoOne(Vector2 dir)
+	{
+		for (int i = 0; i < lines.Size(); i += 2) if (dir.x * lines[i] + dir.y * lines[i + 1] < -0.3) return true;
+		return false;
+	}
+	// what is too near him of those that fight hand to hand: the way from it
+	bool HandToHand(PlayerPawn mo)
+	{
+		double best = 1e9;
+		for (int i = 0; i < seen.Size(); i++)
+		{
+			Actor a = seen[i];
+			if (!a) continue;
+			double d = seenDist[i] - a.radius;
+			bool soul = a is "LostSoul" || a.bSkullFly;
+			if (!soul && !a.MeleeState) continue;
+			if (d > (soul || !a.MissileState ? SHY : ARM) || d >= best) continue;
+			best = d;
+			runTo = (-cos(seenAng[i]), -sin(seenAng[i]));
+		}
+		return best < 1e9;
+	}
+	static Vector2 Turned(Vector2 d, double by) { return (d.x * cos(by) - d.y * sin(by), d.x * sin(by) + d.y * cos(by)); }
+	void Move(PlayerPawn mo, bool fighting)
+	{
+		if (mo.pos.z > mo.floorz + 1 && !mo.bOnMobj) return;
+		FindBars();
+		if (!side) { side = 1; sideAt = tic; }
+		Vector2 at = mo.pos.xy;
+		Vector2 dir;
+		double off = (at - stand).Length();
+		if (off > 24) offStand = true;
+		farthest = max(farthest, off);
+		if (off > LEASH + 48 && !farNoted) { farNoted = true; Note(String.Format("%.0f from where the fight found him (%.0f,%.0f), at (%.0f,%.0f,%.0f), speed (%.1f,%.1f), last hurt by %s %d tics ago", off, stand.x, stand.y, at.x, at.y, mo.pos.z, mo.vel.x, mo.vel.y, lastBlow, tic - blowAt)); }
+		// his own way on would take him off the leash, over an edge or through a door: he checks himself
+		double on = (at + mo.vel.xy * 4 - stand).Length();
+		if (mo.vel.xy.Length() > 0.25 && ((on > LEASH && on > off) || Way(mo, at, at + mo.vel.xy * 5, false) == 2)) { offStand = true; Run(mo, -mo.vel.xy.Unit()); return; }
+		// moved out of his ground by a belt or a blow: back
+		if (off > LEASH + 32 || (off > 24 && Way(mo, stand, at, false))) { Run(mo, (stand - at).Unit()); return; }
+		if (Coming(mo))
+		{
+			if (!TryRun(mo, runTo) && !TryRun(mo, Turned(runTo, 45)) && !TryRun(mo, Turned(runTo, -45)) && (comesIn < 12 || !TryRun(mo, -runTo))) boxed++;
+			return;
+		}
+		if (!fighting) return;
+		bool fist = mo.player.ReadyWeapon is "Fist" || mo.player.ReadyWeapon is "Chainsaw";
+		if (!fist && HandToHand(mo))
+		{
+			dir = runTo;
+			static const int BY[] = { 0, 45, -45, 90, -90 };
+			for (int k = 0; k < 5; k++) if (TryRun(mo, Turned(dir, BY[k] * side))) return;
+			return;
+		}
+		bool can = false;           // something in sight that shoots, throws or flies at him
+		for (int i = 0; i < seen.Size() && !can; i++) can = seen[i] && seen[i].MissileState;
+		if (!can || fist) return;
+		if (tic - sideAt >= SIDE_TICS) { side = -side; sideAt = tic; }
+		dir = (-sin(aimAng), cos(aimAng));
+		if (!IntoOne(dir * side) && TryRun(mo, dir * side, SIDE_FAR)) return;
+		if (!IntoOne(dir * -side) && TryRun(mo, dir * -side, SIDE_FAR)) { side = -side; sideAt = tic; }
+	}
+	// the fight over, or nobody in sight for the moment: back to where it found him; true there (or given up)
+	bool ToStand(PlayerPawn mo)
+	{
+		if (!offStand) return true;
+		if (!backAt) backAt = tic;
+		if (Coming(mo)) { Move(mo, false); return false; }
+		if (tic - backAt > 200) Note(String.Format("not back at where the fight found him (%.0f,%.0f), at (%.0f,%.0f,%.0f)", stand.x, stand.y, mo.pos.x, mo.pos.y, mo.pos.z));
+		else if (!Step(mo, stand, 8)) return false;
+		offStand = false;
+		backAt = 0;
+		return true;
 	}
 
 	// --- what lies about ------------------------------------------------------------------------------------------------
@@ -283,6 +501,7 @@ class AjarFoughtWalk : EventHandler
 		Vector2 from = mo.pos.xy, d = to - from;
 		double len = d.Length();
 		if (len < 1) return true;
+		if (Breach() && Meets(Breach(), from, to) < 1e6) return false;
 		FLineTraceData t;
 		mo.LineTrace(VectorAngle(d.x, d.y), len, 0, TRF_THRUACTORS | TRF_BLOCKSELF, 28, data: t);
 		if (t.NumPortals || (t.HitType == TRACE_HitWall && t.Distance < len - 4)) return false;
@@ -389,23 +608,30 @@ class AjarFoughtWalk : EventHandler
 		{
 			// through a door while the walk waits: carried on by his own pace, that is where the walk goes on; thrown
 			// through it by a blow later, he is set back before it
-			if (tic - heldAt < 35) { held = false; Hold(mo); }
+			if (tic - heldAt < 35) { held = offStand = hasStand = false; Hold(mo); }
 			else
 			{
 				Note(String.Format("thrown or carried through a door to (%.0f,%.0f): set back to (%.0f,%.0f)", mo.pos.x, mo.pos.y, stand.x, stand.y));
 				mo.SetOrigin((stand, level.PointInSector(stand).floorplane.ZatPoint(stand)), false);
 				mo.vel = (0, 0, 0);
+				offStand = false;
 			}
 		}
+		if (hasStand && row && (mo.pos.xy - lastAt).Length() < 64)
+		{
+			if (floorWas - mo.floorz > 24) Note(String.Format("off an edge in a fight: the floor %.0f, was %.0f, at (%.0f,%.0f,%.0f), speed (%.1f,%.1f), stand (%.0f,%.0f), last hurt by %s %d tics ago", mo.floorz, floorWas, mo.pos.x, mo.pos.y, mo.pos.z, mo.vel.x, mo.vel.y, stand.x, stand.y, lastBlow, tic - blowAt));
+			dropped = max(dropped, floorWas - mo.floorz);
+		}
+		floorWas = mo.floorz;
 		lastAt = mo.pos.xy;
-		if (held && !goingBack) Trail(mo);
+		if (held && !goingBack && !offStand && !row) Trail(mo);
 		List();
 		if (tic % 4 == 1) FindDoors(mo);
 		Look(mo);
 		Weapon w = aim ? Choose(mo) : null;
 		if (aim)
 		{
-			if (!row) { Open(mo); stand = mo.pos.xy; }
+			if (!row) Open(mo);
 			int k = Know(aim);
 			if (metAt[k] == "") metAt[k] = place;
 			if (engaged.Find(aim) >= engaged.Size()) engaged.Push(aim);
@@ -413,19 +639,17 @@ class AjarFoughtWalk : EventHandler
 			{
 				Hold(mo);
 				goal = null;
-				// he stands his ground: a belt under him or a blow moves him, he steps back to where the fight found him
-				if (quietFor) { stand = mo.pos.xy; quietFor = 0; }
-				if ((mo.pos.xy - stand).Length() > 24)
-				{
-					double g = mo.angle;
-					Step(mo, stand, 8);
-					mo.angle = g;
-				}
+				// (his ground: where the fight found him, not where a lull in it did)
+				if (!hasStand) { hasStand = true; offStand = false; stand = mo.pos.xy; }
+				quietFor = 0;
+				backAt = 0;
 				Fight(mo, w);
-				if (aim.health != aimHealth) { aimHealth = aim.health; firedAt = tic; }
-				else if (tic - firedAt > GIVE_UP)
+				Move(mo, true);
+				if (aim.health != healthWas[k]) { healthWas[k] = aim.health; noHarm[k] = 0; }
+				else if (++noHarm[k] > GIVE_UP)
 				{
-					leaveUntil[Know(aim)] = tic + LEAVE;
+					noHarm[k] = 0;
+					leaveUntil[k] = tic + LEAVE;
 					FLineTraceData t;
 					mo.LineTrace(mo.angle, aimDist + 64, mo.pitch, 0, mo.height * 0.5 + EYEZ, data: t);
 					Note(String.Format("cannot hit a %s at (%.0f,%.0f,%.0f) from (%.0f,%.0f,%.0f), %.0f off: left alone (the line meets kind %d, %s, line %d, doors passed %d, at %.0f)", aim.GetClassName(),
@@ -434,15 +658,18 @@ class AjarFoughtWalk : EventHandler
 				return true;
 			}
 			quietFor = 0;
-			if (!w && !dryNow) { dryNow = true; Note("nothing left to fire: the walk goes on"); flagDry = true; }
+			if (!w) flagNothing = true;
+			if (!w && !dryNow) { dryNow = true; Note("nothing left to fire: the walk goes on"); }
 		}
 		else if (row)
 		{
 			mo.player.attackdown = false;
 			if (++quietFor >= QUIET) Close(mo);
-			else if (held) return true;
+			else if (held) { ToStand(mo); return true; }
 		}
 		if (w) dryNow = false;
+		if (held && offStand && !ToStand(mo)) { homeAt = tic; return true; }
+		offStand = hasStand = false;            // (from here he goes elsewhere: the next fight finds him anew)
 		// supplies, then back
 		if (goal && (goal.Owner || !goal.bSpecial || goal.bDestroyed)) goal = null;
 		if (goal)
@@ -478,10 +705,11 @@ class AjarFoughtWalk : EventHandler
 
 	// --- the account --------------------------------------------------------------------------------------------------------
 	static const string AMMO[] = { "Shell", "Clip", "RocketAmmo", "Cell" };
-	bool row, dryNow, flagDry, shotLow;
+	bool row, dryNow, flagNothing, shotLow;
+	string dryOf;                      // the weapons that ran dry in the row
 	int rowNo, quietFor, hp0, ar0, hpMin, rowAt, deaths, outs;
 	int spent[4], had[4], got[4], total[4], gotHp, gotAr, hadHp, hadAr;
-	string rowPlace, rowWhere, diedOf, rowOut;
+	string rowPlace, rowArea, rowWhere, diedOf, diedSight, rowOut;
 	Array<Actor> engaged;
 	Array<string> killedKind, hurtKind;
 	Array<int> killedN, hurtN;
@@ -531,7 +759,8 @@ class AjarFoughtWalk : EventHandler
 				total[i] += had[i] - n;
 				if (row) spent[i] += had[i] - n;
 				let w = mo.player.ReadyWeapon;
-				if (row && w && w.AmmoType1 && w.AmmoType1.GetClassName() == AMMO[i] && n < max(1, w.AmmoUse1)) { flagDry = true; }
+				if (row && w && w.AmmoType1 && w.AmmoType1.GetClassName() == AMMO[i] && n < max(1, w.AmmoUse1) && dryOf.IndexOf(w.GetClassName()) < 0)
+					dryOf = dryOf .. (dryOf != "" ? ", " : "") .. w.GetClassName();
 			}
 			else if (n > had[i]) got[i] += n - had[i];
 			had[i] = n;
@@ -544,14 +773,34 @@ class AjarFoughtWalk : EventHandler
 		hadHp = mo.health; hadAr = ArmorOf(mo);
 	}
 
+	// what of it he saw a tic ago, by kind
+	string Sight()
+	{
+		Array<string> k;
+		Array<int> n;
+		for (int i = 0; i < seen.Size(); i++) if (seen[i]) Bump(k, n, seen[i].GetClassName(), 1);
+		return String.Format("in sight %d%s", seen.Size(), k.Size() ? ": " .. Sum(k, n) : "");
+	}
+	string Still(PlayerPawn mo)
+	{
+		string s = "";
+		for (Inventory v = mo.Inv; v; v = v.Inv)
+		{
+			let w = Weapon(v);
+			if (w && w.AmmoType1 && w.CheckAmmo(Weapon.PrimaryFire, false)) s = s .. " " .. w.GetClassName();
+		}
+		return String.Format("%d/%d/%d/%d%s", mo.CountInv(AMMO[0]), mo.CountInv(AMMO[1]), mo.CountInv(AMMO[2]), mo.CountInv(AMMO[3]), s != "" ? s : " nothing");
+	}
+
 	void Died(PlayerPawn mo)
 	{
 		if (!row) Open(mo);
 		deaths++;
 		hpMin = 0;
 		diedOf = lastBlow != "" ? lastBlow : "nobody";
+		diedSight = Sight();
 		level.MakeScreenShot();
-		Note(String.Format("DIED of %s at (%.0f,%.0f,%.0f); in sight %d with %d health; weapon %s; left sh %d bu %d ro %d ce %d", diedOf, mo.pos.x, mo.pos.y, mo.pos.z, inSight, sightHealth,
+		Note(String.Format("DIED of %s at (%.0f,%.0f,%.0f); %s with %d health; weapon %s; left sh %d bu %d ro %d ce %d", diedOf, mo.pos.x, mo.pos.y, mo.pos.z, diedSight, sightHealth,
 			mo.player.ReadyWeapon ? mo.player.ReadyWeapon.GetClassName() : 'none', had[0], had[1], had[2], had[3]));
 		bool second = placesDied.Find(rowPlace) < placesDied.Size();
 		placesDied.Push(rowPlace);
@@ -587,12 +836,14 @@ class AjarFoughtWalk : EventHandler
 		rowNo++;
 		rowAt = tic; quietFor = 0;
 		rowPlace = place;
+		rowArea = area != "" ? area : place;
 		rowWhere = String.Format("(%.0f,%.0f,%.0f)", mo.pos.x, mo.pos.y, mo.pos.z);
 		hp0 = hpMin = hadHp; ar0 = hadAr;
 		for (int i = 0; i < 4; i++) spent[i] = 0;
 		engaged.Clear(); killedKind.Clear(); killedN.Clear(); hurtKind.Clear(); hurtN.Clear();
 		killedHis = killedOther = 0;
-		flagDry = false; shotLow = false; diedOf = ""; rowOut = "";
+		farNoted = false;
+		flagNothing = false; dryOf = ""; shotLow = false; diedOf = ""; rowOut = "";
 	}
 	void Close(PlayerPawn mo)
 	{
@@ -603,13 +854,15 @@ class AjarFoughtWalk : EventHandler
 		for (int i = 0; i < engaged.Size(); i++) if (engaged[i] && engaged[i].health > 0) { Bump(lk, ln, engaged[i].GetClassName(), 1); }
 		string f = "";
 		int hp1 = diedOf != "" ? 0 : mo.health;
-		if (diedOf != "") f = f .. " DIED(" .. diedOf .. ")";
+		if (diedOf != "") f = f .. " DIED(" .. diedOf .. "; " .. diedSight .. ")";
 		else if (hp1 < 25) { f = f .. " LOW"; lows++; }
-		if (flagDry) { f = f .. " DRY"; drys++; }
+		if (dryOf != "") f = f .. " DRY(" .. dryOf .. ")";
+		if (flagNothing) f = f .. " NOTHING";
+		if (dryOf != "" || flagNothing) drys++;
 		if (rowOut != "") f = f .. " OUT(" .. rowOut .. ")";
-		Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "FOUGHT|%d|%s|%s|%d|%d|%d>%d(%d)|%d>%d|%d|%d|%d|%d|%s%s|%s|%s|%s", rowNo, rowPlace, rowWhere, rowAt, tic - rowAt - (diedOf == "" ? quietFor : 0),
+		Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "FOUGHT|%d|%s|%s|%d|%d|%d>%d(%d)|%d>%d|%d|%d|%d|%d|%s%s|%s|%s|%s|%s|%s", rowNo, rowPlace, rowWhere, rowAt, tic - rowAt - (diedOf == "" ? quietFor : 0),
 			hp0, hp1, hpMin, ar0, ArmorOf(mo), spent[0], spent[1], spent[2], spent[3], Sum(killedKind, killedN),
-			killedOther ? String.Format(" (%d by others)", killedOther) : "", Sum(lk, ln), Sum(hurtKind, hurtN), f != "" ? f.Mid(1) : "-");
+			killedOther ? String.Format(" (%d by others)", killedOther) : "", Sum(lk, ln), Sum(hurtKind, hurtN), f != "" ? f.Mid(1) : "-", rowArea, Still(mo));
 	}
 
 	void Finish(PlayerPawn mo, string why)
@@ -631,14 +884,18 @@ class AjarFoughtWalk : EventHandler
 		for (Inventory v = mo ? mo.Inv : null; v; v = v.Inv) if (v is "Weapon") arms = arms .. " " .. v.GetClassName();
 		Console.Printf("FOUGHTEND %s: %s after %d tics; %d fights, died %d times, low %d, dry %d, taken out %d", level.mapname, why, tic, rowNo, deaths, lows, drys, outs);
 		Console.Printf("FOUGHTEND killed %d (%d by him, %d by others); alive and never met %d; met and left alive %d:%s", allHis + allOther, allHis, allOther, never, left, s != "" ? s : " none");
-		Console.Printf("FOUGHTEND spent shells %d, bullets %d, rockets %d, cells %d; got shells %d, bullets %d, rockets %d, cells %d, health %d, armour %d, by %d steps aside; not back %d times",
-			total[0], total[1], total[2], total[3], got[0], got[1], got[2], got[3], gotHp, gotAr, detours, notHome);
+		Console.Printf("FOUGHTEND spent shells %d, bullets %d, rockets %d, cells %d; got shells %d, bullets %d, rockets %d, cells %d, health %d, armour %d, by %d steps aside; not back %d times; in the fights %d tics run, %.0f at most from where one found him, no floor under him fell by more than %.0f; hurt %d by what was thrown, %d at arm's length, %d by shots and the rest; %d tics with a missile coming and no way aside",
+			total[0], total[1], total[2], total[3], got[0], got[1], got[2], got[3], gotHp, gotAr, detours, notHome, ranTics, farthest, dropped, byThrown, byHand, byShots, boxed);
 		if (mo) Console.Printf("FOUGHTEND in hand: health %d, armour %d, shells %d, bullets %d, rockets %d, cells %d;%s", mo.health, ArmorOf(mo), mo.CountInv("Shell"), mo.CountInv("Clip"),
 			mo.CountInv("RocketAmmo"), mo.CountInv("Cell"), arms);
 		CVar.FindCVar("ajar_done").SetInt(1);
 	}
 
 	// --- the engine's events -----------------------------------------------------------------------------------------------
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		if (begun && !over && e.Thing && e.Thing.bMissile) shotsAt.Push(e.Thing);
+	}
 	override void WorldThingDamaged(WorldEvent e)
 	{
 		if (!begun || over || !e.Thing) return;
@@ -646,8 +903,12 @@ class AjarFoughtWalk : EventHandler
 		if (e.Thing != mo) return;
 		Actor s = e.DamageSource;
 		lastBlow = s == mo ? "his own shot" : s ? String.Format("%s", s.GetClassName()) : e.Inflictor ? String.Format("%s", e.Inflictor.GetClassName()) : String.Format("%s", e.DamageType);
+		blowAt = tic;
+		if (e.Inflictor && e.Inflictor.bMissile) byThrown += e.Damage;
+		else if (s && s != mo && mo.Distance3D(s) < s.radius + 96) byHand += e.Damage;
+		else byShots += e.Damage;
 		if (row) Bump(hurtKind, hurtN, lastBlow, e.Damage);
-		if (s && s != mo && s.bIsMonster) hurtHimAt[Know(s)] = tic;
+		if (s && s != mo && s.bIsMonster) { int k = Know(s); hurtHimAt[k] = tic; }      // (Know may lengthen the array: the index first, or the VM stops the level)
 	}
 	override void WorldThingDied(WorldEvent e)
 	{
