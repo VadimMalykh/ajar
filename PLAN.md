@@ -74744,3 +74744,7 @@ the mend is made when the level starts.
 **Checks**, on a package built whole from d9511174: the build; the proof as before (10 door actions, 1,387,744 states, 0
 stuck). Smoke, 0 failed in each: the new **MODE=27** (`tools/smoke_MAP22_27.cfg`: pushed at door 3 for five seconds THEN,
 then NOW, he stands before it in his own time) 3 checks, MODE=1 124, MODE=2 14, MODE=24 27. Not played by hand.
+
+**The last round** (2026-12-25, main's hotel, lodgers, MAP20 stubs and fought walk in it; the package against main's by
+`tools/pkgdiff.py`: `zscript/map22.zs` alone differs): MAP22 MODE=27 3 checks, 1 124, 25 24, 0 failed in each; before
+main's last two merges also 2 (14) and 24 (27).
