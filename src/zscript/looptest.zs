@@ -337,6 +337,16 @@ class LoopTest : EventHandler
 		if (!Testing()) return;
 		let mo = PlayerPawn(players[consoleplayer].mo);
 		if (!mo || mo.FindInventory("LoopTestDone")) return;
+		// MAP30's fought walk (mode 47; foughtwalk.zs): up to the breach the hand as before; the flood is run through, not
+		// fought (it never ends); from the capsule on nothing can hurt him
+		bool fought = onMap30 && AjarFoughtWalk.On();
+		if (fought && L)
+		{
+			let fw = AjarFoughtWalk.Get();
+			if (L.phase != AjarLoop.BEFORE) fw.PassOver(mo);
+			else if (L.seized) fw.Pass(mo, "31 the flood, run through");
+			else if (fw.Holds(mo, "31 the gallery's passage")) return;
+		}
 		int t = tic++;
 		stT++;
 		if (t == 0)
@@ -873,7 +883,8 @@ class LoopTest : EventHandler
 	void TheWalk(PlayerPawn mo)
 	{
 		if (st >= 100) { FromCapsule(mo); return; }
-		if (L.phase == AjarLoop.BEFORE) mo.player.cheats |= CF_GODMODE;
+		bool fought = AjarFoughtWalk.On();
+		if (L.phase == AjarLoop.BEFORE && !fought) mo.player.cheats |= CF_GODMODE;
 		else mo.player.cheats &= ~CF_GODMODE;
 		BreachChecks(mo);
 		if (fl.on && !fl.held && level.maptime - lastFloodLog >= 35) { lastFloodLog = level.maptime; Info("flood " .. FloodS() .. "; he " .. Where(mo)); }
@@ -919,7 +930,7 @@ class LoopTest : EventHandler
 				Check("redLeftHisHands", !h.carried && Leans(red, L.W(AjarLoop.RED_X, AjarLoop.RED_Y)), DoorS(red));
 				Check("redGivenItsOtherFarSide", red.args[0] == AjarLoop.RED_FAR, DoorS(red));
 				Check("timeDoorShutBehindHim", Walled(AjarLoop.OLD_FRAME, "AJFRAME") && !(Ln(AjarLoop.OLD_FRAME).flags & Line.ML_BLOCKMONSTERS) && !L.timeDoor, LineS(AjarLoop.OLD_FRAME));
-				Check("notRescued", !L.rescued && mo.health == 100, String.Format("health %d", mo.health));
+				Check("notRescued", !L.rescued && (mo.health == 100 || fought), String.Format("health %d", mo.health));
 				Check("breachChecked", breachChecked, "");
 				Jump(100);
 			}

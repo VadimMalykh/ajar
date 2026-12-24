@@ -1,7 +1,7 @@
 """MAP29's fourth version (task map29-v4, stage 0): the door puzzle in tools/solve.py's terms, before any map is built,
 proved, and checked against the throwaway model tools/m29v4/m29v4.py variant by variant. The design is PLAN.md's "MAP29:
-the fourth version: the reading, the model, and the design as put to Vadim", with "His answers (2026-12-13)": P (RED
-goes home in his hands), no bench, the morning comes by itself (solve.py's `daybreak`), the ways by the hour (a walk
+the fourth version: the reading, the model, and the design as put to Vadim", with "His answers (2026-12-13)": P (no
+stand, no home rule; RED was to go home in his hands, and since 2026-12-23 stays hung), no bench, the morning comes by itself (solve.py's `daybreak`), the ways by the hour (a walk
 link's "hour").
 
     python3 tools/puzzle29v4.py            the proof as the build prints it, the kinds of end, then the table of
@@ -12,20 +12,19 @@ The town: the street, the fitting shop (two blanks lean there), the yard and roo
 vault (VIOLET leans there), the market, the three back rooms X3, X2, X1, the Palace (frame b, the night room's brass
 frame). PINK hangs in frame c (the market's east wall) from the start, ten years rusted (`stays`), onto X3. RED is a
 blank cut at pattern 201 in the hall, YELLOW one cut at pattern 204 in X2. The night begins; the moment he stands in
-the street with RED in the brass frame and YELLOW in b, it is day. The level is won by VIOLET hung in the brass frame
-(he leaves with whatever he carries: RED).
-
-Since 2026-12-23 (task map29-end-now, the ROUGH version of the end NOW; Vadim: "Yes go with 1 for map29 end") the PUZZLE
-ends NOW: the night room over the shelter, reached on foot from NOW's square (its brass door stands open), VIOLET's far
-side in it, and frame 128, where VIOLET is hung from inside; 190 takes RED alone. The table of variants and the model m29v4.py still know the
-old end (VIOLET in 190): they disagree with this until the finished version.
+the street with RED in the brass frame and YELLOW in b, it is day. The level is won NOW: VIOLET is carried by RED,
+YELLOW, the street and door 4 (open from the turn on) to NOW's square, on foot into the night room over the shelter (its
+brass door stands open; VIOLET's far side is in it) and hung there from inside in frame 128. RED and YELLOW stay hung THEN;
+he leaves with empty hands. The Palace's brass frame, 190, takes RED alone.
+(Until 2026-12-23 the end was in the Palace: VIOLET swapped into 190 for RED, he left with RED in his hands. Vadim: "Yes go
+with 1 for map29 end". The table of variants and m29v4.py followed on 2026-12-24.)
 
 Frame ids: b 106, c 107, X2's 109, the brass frame ajarmap.HOME (190); the patterns' ids are RED's and YELLOW's far
 sides, ajarmap.far_id: 201, 204 (ajarmap.pattern takes any line id; a blank cut there takes the pattern's id as its
 far side, blank.zs B4, and its colour, so it IS the RED or YELLOW door with the usual far side).
 
-As of stage 0 (2026-12-13): 8 door actions, 449 states, 0 stuck, nothing lost, one end; the model stopped at the hang
-agrees in every variant. (With both lines hung the drop from X2 into X1 leads only out into the street, where the
+As of stage 0 (2026-12-13, the old end): 8 door actions, 449 states, 0 stuck, nothing lost, one end; the model stopped at the hang
+agreed in every variant. The end NOW (2026-12-24): 8 door actions, 503 states, 0 stuck, nothing lost. (With both lines hung the drop from X2 into X1 leads only out into the street, where the
 morning comes: the night's places are gone then, as by any other way out; lost() counts such a state as the morning
 already. That the rule still catches a real loss: tools/daybreak_solve_check.py.) PLAN.md, "Stage 0 as built".
 """
@@ -150,34 +149,35 @@ def run(p):
 sys.path.insert(0, os.path.join(here, "m29v4"))
 import m29v4                                     # noqa: E402
 
-MODEL = dict(rest=False, win="any", dawn=("street",), service=False)    # P, the morning by itself, no service stair
+MODEL = dict(end="now", rest=False, win="any", dawn=("street",), service=False)    # P, the morning by itself, no service stair
 
 
-def model(at_hang=False, **kw):
-    """(actions or None, states, stuck, kinds of end, by colour) of the throwaway model. With `at_hang` its search
-    stops where solve.py's does, at the moment VIOLET hangs in the brass frame (solve.py's home_frame: the level is
-    won then; the model goes on and wins only when he walks through VIOLET, so it has more states, and more ends
-    where he can still change things after hanging VIOLET)."""
+def model(as_solver=False, **kw):
+    """(actions or None, states, stuck, kinds of end, by colour) of the throwaway model. With `as_solver` its states are
+    counted as solve.py counts them: the level is won the moment VIOLET hangs in the way out's frame, and he may go on
+    from there (solve.py's home_frame with a home_door: he can still take a line down THEN, so there are more kinds of
+    end); the model as it is wins, and stops, only when he walks through VIOLET."""
     from collections import deque
     g = m29v4.build(**{**MODEL, **kw})
-    if at_hang:
+    HOME = ("frame", g["home"])
+    if as_solver:
         s0 = m29v4.start(g)
         dist, succ, todo = {s0: 0}, {}, deque([s0])
-        while todo:                                  # 0-1 BFS as m29v4.explore, a hung VIOLET the end
+        while todo:                                  # 0-1 BFS as m29v4.explore, the way out not walked through
             s = todo.popleft()
-            if s[5] == ("frame", "cell"):
-                continue
             succ[s] = []
             for c, _, t in m29v4.moves(g, s):
+                if t[6]:
+                    continue
                 succ[s].append(t)
                 if t not in dist or dist[s] + c < dist[t]:
                     dist[t] = dist[s] + c
                     (todo.appendleft if c == 0 else todo.append)(t)
-        dist = {(s[:6] + (True,) if s[5] == ("frame", "cell") else s): d for s, d in dist.items()}
-        succ = {s: [(t[:6] + (True,) if t[5] == ("frame", "cell") else t) for t in ts] for s, ts in succ.items()}
+        won = lambda s: s[5] == HOME
     else:
         dist, prev, succ = m29v4.explore(g)
-    wins = [s for s in dist if s[6]]
+        won = lambda s: s[6]
+    wins = [s for s in dist if won(s)]
     rev = {}
     for s, ts in succ.items():
         for t in ts:
@@ -193,7 +193,7 @@ def model(at_hang=False, **kw):
         return None, len(dist), None, set()
     def place(loc):
         if loc[0] == "frame":
-            return {"cell": "brass"}.get(loc[1], loc[1])
+            return {"cell": "brass", "wayout": "night room"}.get(loc[1], loc[1])
         return "hands" if loc[0] == "hand" else loc
 
     kinds = set()
@@ -211,6 +211,9 @@ VARIANTS = [
      dict(dawn=("street", "roofs", "market"))),
     ("the morning when only YELLOW hangs in b", dict(dawn_hung={B: YELLOW}), dict(gate_what="yellow")),
     ("the brass frame takes VIOLET only", dict(brass_only=(VIOLET,)), dict(brass_any=False)),
+    ("the brass frame takes RED and VIOLET", dict(brass_only=(RED, VIOLET)), dict(cell_only=(m29v4.RED, m29v4.VIOLET))),
+    ("the brass frame takes any door", dict(brass_only=(RED, YELLOW, VIOLET)), dict(cell_only=m29v4.ANY)),
+    ("door 4 at night too", dict(always=("door 4",)), dict(always=("door 4",))),
     ("b takes any door", dict(b_takes=(RED, YELLOW, VIOLET)), dict(b_only=m29v4.ANY)),
     ("b a bay: YELLOW and the way-out door VIOLET", dict(b_takes=(YELLOW, VIOLET)), dict(b_only=(m29v4.YELLOW, m29v4.VIOLET))),
     ("the night door by day too", dict(always=("night door",)), dict(night_door_day=True)),
@@ -220,7 +223,7 @@ VARIANTS = [
     ("the wicket by day too", dict(always=("wicket",)), dict(wicket_day=True)),
 ] + [(f"without {d}", dict(drop=(d,)), dict(drop=(d,))) for d in (
     "PINK", "201", "204", "archway", "dock", "lantern", "gallery gap", "hall gap", "night door", "gangway",
-    "strongroom", "gateways", "x3x2", "palace front", "wicket", "lantern stair", "roof stair", "x1out", "x2out", "x3out")]
+    "strongroom", "gateways", "x3x2", "palace front", "wicket", "lantern stair", "roof stair", "x1out", "x2out", "x3out", "door 4", "shelter")]
 
 
 def say(r):
@@ -231,14 +234,14 @@ def say(r):
 
 
 def table():
-    """Each variant: the model as it is, the model stopped at the hang, the solver; True if every solver's result is
-    the same as the model's at the hang in everything (door actions or no solution, states, stuck, the kinds of end
+    """Each variant: the model as it is, the model counted as the solver counts, the solver; True if every solver's
+    result is the same as the model's so counted in everything (door actions or no solution, states, stuck, the kinds of end
     by colour), and agrees with the model as it is on solution or not, door actions and stuck or not."""
-    print(f"{'variant':<48} | {'model (m29v4.py as it is)':<54} | {'model, stopped at the hang':<54} | solver")
+    print(f"{'variant':<48} | {'model (m29v4.py as it is)':<54} | {'model, counted as the solver':<54} | solver")
     agree = True
     for title, mine, theirs in VARIANTS:
         with contextlib.redirect_stdout(io.StringIO()):
-            m, h = model(**theirs), model(at_hang=True, **theirs)
+            m, h = model(**theirs), model(as_solver=True, **theirs)
         s = run(puzzle(**mine))
         same = s == h and m[0] == s[0] and bool(m[2]) == bool(s[2])     # (stuck None: no solution)
         agree &= same

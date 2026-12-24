@@ -758,8 +758,10 @@ class AjarHandler : EventHandler
 				if (a.args[3] && (a.Distance2D(mo) > a.args[3] || !a.CheckSight(mo))) continue;
 				a.armed = true;
 				a.wait = 20 + 5 * random(0, 5) + 35 * a.args[2];    // args[2]: seconds a later wave holds back
+				if (g == 69 && Map29Town.WalkHome(a)) a.wait -= 20;  // (MAP29's walk home: he runs at them)
 			}
 			if (a.wait > 0) { a.wait -= 5; continue; }
+			if (g == 69 && Map29Town.TooNear(a, mo)) continue;     // MAP29's walk home: not in his face
 			class<Actor> cls = AmbushClass(a.args[1]);
 			if (!cls) { a.Destroy(); continue; }
 			a.SetZ(a.floorz);                                   // one in a lift car comes where the car is now
@@ -1588,7 +1590,7 @@ class AjarHandler : EventHandler
 		// (MAP33's tests play its fights in every mode: map33.zs; the kennel lab's, MAP23's, the Doom piece lab's, the eight doors lab's and MAP26's tests clear what they do not use;
 		// MAP27's tests hold id's monsters still, map27test.zs;
 		// the leak lab's and MAP25's monsters are their tenants, kept still by their tests where they are in the way: leaktest.zs, map25.zs; MAP34's are its rooms': the specimen, the end's Cyberdemon and Revenant)
-		if (autotest && !(!(level.mapname ~== "TEST") && autotest >= 2) && !(level.mapname ~== "MAP33") && !(level.mapname ~== "KENNEL") && !(level.mapname ~== "MAP23")
+		if (autotest && !AjarFoughtWalk.On() && !(!(level.mapname ~== "TEST") && autotest >= 2) && !(level.mapname ~== "MAP33") && !(level.mapname ~== "KENNEL") && !(level.mapname ~== "MAP23")
 			&& !(level.mapname ~== "PIECE") && !(level.mapname ~== "LEAK") && !(level.mapname ~== "MAP25") && !(level.mapname ~== "EIGHT")
 			&& !(level.mapname ~== "MAP26") && !(level.mapname ~== "MAP34") && !(level.mapname ~== "AFTER") && !(level.mapname ~== "MAP27") && !(level.mapname ~== "QUARTER")
 			&& !(level.mapname ~== "HATCH")      // (the hatch door lab's cell: its tests keep or clear them, hatchtest.zs)

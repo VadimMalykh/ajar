@@ -369,8 +369,8 @@ def station_lamps(m, th, first, end):
     # Which of a two-sided line's sectors it faces is the one declared first (unless back= says): a line on the
     # outline of a sector cut above, whose front was that sector, now faces its other one where a new cell (declared
     # last) meets it: frame 131's mouth (special 130) and the waiting room's door (12) did so. Each such line is given
-    # back= its other sector, so that it faces the station's floor as before. (The excerpt's lines may carry a back=
-    # that is MAP05's number of the door, not this map's: the waiting room's door, back=99; it is put right too.)
+    # back= its other sector, so that it faces the station's floor as before. (The waiting room's door has its back=
+    # from excerpt since 2026-12-24, in this map's numbers; until then it was MAP05's, 99, and put right here.)
     cells = {j for i, (_, c0) in split.items() for j in range(c0, len(m.sectors))} | set(split)
     for key, val in m.lineprops.items():
         if len(key) != 2:
