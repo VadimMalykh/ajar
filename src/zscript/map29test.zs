@@ -112,8 +112,8 @@
 //      AJARTEST map29Pictures30=1, map29Pictures31=1.
 // Stage 3 (2026-12-16: the turn seen, map29.zs BeginScene, SceneTick, Turn):
 //    9 the scene, four parts on MAP29 anew (tools/smoke_MAP29_9.cfg sets the user cvar m29part): 1 the wait begun by
-//      script where he stands at the Palace (2224, -3000), no god: at its end the scene, its camera in the square east
-//      of door 4 (CAM_*, its view; once the doorway is open the shelter's lit doorway NOW is in it), he held and guarded, the day already, no leaf, the doorway shut, no words; the marine from out
+//      script where he stands at the Palace (2224, -3000), no god: at its end the scene, its camera on the forecourt
+//      (CAM_*, its view), he held and guarded, the day already, no leaf, the doorway shut, no words; the marine from out
 //      of the camera's view; every tic of it the camera his, he unmoved by a key held, harm tried and none taken, the
 //      marine's steps (never refused, never longer than a walk's, never on a solid thing, on the ground); the door set at
 //      door 4 facing it, the leaf then, the doorway still shut; the marine gone only out of view, then the doorway open,
@@ -1636,7 +1636,7 @@ class Map29Test : EventHandler
 	Vector3 held9;
 	Vector2 figWas9;
 	int health9, harm9, camLost9, moved9, near9, jumps9, unfrozen9, unguarded9, seenAt9;
-	bool invul9, sawLoad9, setSeen9, goneSeen9, openSeen9, harmTried9, shelterSeen9;
+	bool invul9, sawLoad9, setSeen9, goneSeen9, openSeen9, harmTried9;
 	double maxStep9;
 	string nearWhat9;
 	int CountOf(class<Actor> cls) { int n = 0; let it = ThinkerIterator.Create(cls); while (it.Next()) n++; return n; }
@@ -1663,7 +1663,7 @@ class Map29Test : EventHandler
 		{
 			let c = m.cam;
 			Check("theSceneAtTheWaitsEnd", m.InScene() && m.sceneFrom == level.maptime && m.sceneFrom - m.waitFrom == Map29.WAIT, String.Format("from %d, the wait from %d", m.sceneFrom, m.waitFrom));
-			Check("theCameraEastOfDoor4", c && mo.player.camera == c && c.CameraFOV == Map29.CAM_FOV && c.pos.y > FENCE_Y && c.pos.y < Map29.ROUTE_Y - 64 && c.pos.x > 2272
+			Check("theCameraOnTheForecourt", c && mo.player.camera == c && c.CameraFOV == Map29.CAM_FOV && c.pos.y < FENCE_Y - 16 && c.pos.x > 2224 && c.pos.x < 2352
 				&& abs(c.pos.z - FloorAt(c.pos.xy) - Map29.CAM_Z) < 0.5,
 				c ? String.Format("at (%.0f, %.0f, %.0f) facing %.1f, pitch %.1f, fov %.0f", c.pos.x, c.pos.y, c.pos.z, c.angle, c.pitch, c.CameraFOV) : "none");
 			Check("heldAndGuarded", (mo.player.cheats & CF_TOTALLYFROZEN) && mo.bInvulnerable && m.turnAt < 0, Where(mo));
@@ -1783,23 +1783,6 @@ class Map29Test : EventHandler
 		{
 			openSeen9 = true;
 			Check("theDoorwayOpensInTheScene", m.DoorwayOpen() && m.InScene() && m.doorwayAt - m.figGoneAt >= Map29.OPEN_AFTER, String.Format("at %d", m.doorwayAt - m.sceneFrom));
-		}
-		if (openSeen9 && !shelterSeen9 && level.maptime >= m.doorwayAt + 5)
-		{
-			shelterSeen9 = true;
-			int rays = 0, all = 0;
-			double first = 0, last = 0;
-			for (double k = -Map29.CAM_FOV / 2; k <= Map29.CAM_FOV / 2; k += 0.25)     // (rays over the 4:3 view at the eye's height)
-			{
-				FLineTraceData t;
-				m.cam.LineTrace(m.cam.angle + k, 2048, 0, TRF_THRUACTORS, 0, data: t);
-				all++;
-				Vector3 at = t.HitLocation;
-				if (at.x < 2464 || at.x > 2624 || at.y > 8681 || at.y < 8300) continue;       // the shelter's doorway NOW and in behind it
-				if (!rays) first = k;
-				rays++; last = k;
-			}
-			Check("theShelterDoorwayInTheTurnsView", rays >= 8, String.Format("%d of %d rays, %.2f to %.2f of the view's middle", rays, all, first, last));
 		}
 	}
 	// 2: his death in the scene (an engine's kill: telefrag damage passes the guard) ends it at once

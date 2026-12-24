@@ -72694,6 +72694,7 @@ the turn's camera (2276, -2) he does not: the shelter stands 256 to the side and
 32 deep. No lamp mends that: from the gateway the view through the door ends well short of the shelter. Stepping out NOW
 he looks south and has the doorway about 50 degrees to his left, just outside a 90 degree view.
 What would bring it into the turn (not done, a choice for the finished version): the turn's camera put east of door 4.
+(Tried and taken back 2026-12-24: "MAP29: the end NOW, finished", below.)
 
 **Rough, owed to the finished version:** the fights on the new walk; fixtures for the lights; the variants and `m29v4.py`; the tests below.
 
@@ -73256,12 +73257,11 @@ fights are not balanced by play" (the turn's three waves, VIOLET's company) and 
 balanced by play" (the day's companies and their supplies).
 
 **Built.**
-- *The turn's camera* (`map29.zs` CAM_*, AIM_*) stands in the square east of door 4, at (2396, 562), 64 up, 36 degrees, and
-  looks north-west at the marine's way: the leaf whole at the left, door 4's opening right of it, and once the doorway is
-  open the shelter's lit brass doorway NOW with the foot of its stair in it. Until now it stood on the forecourt and looked
-  through the gate's bars straight at door 4: the shelter was out of its view. The place is narrow: the doorway turns by 180
-  degrees, so the shelter's door lies in line with door 4 only from the south-east; from further off the square's lamp at
-  (2368, 624) comes before door 4, from nearer the leaf is cut. The walk, the words and the order of the scene are as they were.
+- *The turn's camera* stays on the forecourt, at (2276, -2), looking through the gate's bars at door 4. It was tried in the
+  square east of door 4, at (2396, 562), so that the shelter's lit doorway NOW came into the turn's view, and taken back at the
+  session's last look on 2026-12-24: from there the leaf fills over a third of the picture, with a dark pier beside it, and the
+  doorway is a strip some 45 wide of 819; from the forecourt one sees the bus whole and door 4 open in it, and Vadim found the
+  walk home in play without the camera's help ("Map29 - played", no note). The tried camera is in commit 1f37fb2b.
 - *The lamps* at the way up: over the shelter's doorway, on its lintel, the caged bulkhead of the cold store and the light
   well (`Map29CageLamp`, a body: front, top, ends); on the stair the same fitting of brass (args[0] 1), one on the west wall
   over the second step, one on the east wall at the landing. The two lights of the stair stand at their lamps now, a few units
@@ -73287,11 +73287,8 @@ VIOLET is what MAP30 has; before 2026-12-23, when b took VIOLET too, the two dif
 **Tests that follow the moved end**, on the task's package: MODE 6, the whole level played, 83 checks, and its part with the
 day's companies 86 (VIOLET carried home and hung in 128 NOW, `eightDoorActions`, `wentHomeNowThroughViolet`; RED still in 190
 and YELLOW in b at the end); 19: 56 (`noFrameNowButTheDoorway`: NOW two frames, the fixed doorway's and 128, which stands
-empty in the night room, none on the square); 9: 29, 4 and 3 (`theCameraEastOfDoor4`, `theShelterDoorwayInTheTurnsView`: at
-least eight rays, a quarter of a degree apart, go from the camera through door 4 and in at the shelter's doorway; nine do: a
-strip of the doorway some 45 wide of the picture's 819, its stair and lamp in it. A camera nearer the leaf saw 16, with the
-leaf cut and a bollard before the stair: tried, not taken); 47: 7 (`noFigureStandsThen`); 38:
-27. All 0 failed. The scene is 268 tics (175 to 280 allowed).
+empty in the night room, none on the square); 47: 7 (`noFigureStandsThen`); 38: 27. All 0 failed. Mode 9 checks the turn's camera as before the task
+(`theCameraOnTheForecourt`): 28, 4 and 3.
 
 ### MAP29: the walk home's fights (2026-12-24)
 
@@ -73324,7 +73321,7 @@ each: without VIOLET nobody of the three companies in the street or on the squar
 company with its count, kinds and distance, the ones behind about three seconds after the ones ahead; the turn's company out of
 NOW (2,400 tics after the turn, waited for in the vault: in play the way there takes longer); then nobody alive NOW as he
 steps out, ten seconds later at the shelter's doorway, and in the night room, with some sixty alive THEN who see him. Every
-other checking mode of MAP29 as before: 1 49, 2 24, 3 23, 5 1, 6 83 and 86, 7 68, 8 7, 9 29, 4 and 3, 11 27, 13 54, 14 20, 19 56, 23 24, 24
+other checking mode of MAP29 as before: 1 49, 2 24, 3 23, 5 1, 6 83 and 86, 7 68, 8 7, 9 28, 4 and 3, 11 27, 13 54, 14 20, 19 56, 23 24, 24
 12, 25 10, 28 13, 33 22 and 2, 35 17, 37 11, 38 27, 40 33, 41 11, 44 15, 45 8, 46 6, 47 7, 48 15, 50 32; 0 failed. mapcheck and
 portalcheck say of the map what they said of main's; squarecheck's owed entry "MAP29 NOW dressing" holds two things now, the
 light and its lamp. A straggler of the turn's company still NOW when he comes home would leave door 4 unbarred; none was in

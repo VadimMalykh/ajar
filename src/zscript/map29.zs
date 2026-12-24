@@ -20,7 +20,7 @@
 // blinds up, door by door (their upper AJNSHT made AJ29BO, door 4 left); the night's music stopped. At its end, in one
 // tic (EndWait): the clocks at 11.45, the day's music THEN (MAP22's PEACE), the time lock opens (Door_Open on
 // VAULT_DOOR_TAG, a heavy sound at the door), and the turn is shown (stage 3, 2026-12-16: BeginScene, SceneTick; he
-// still frozen, and not to be hurt): from a camera in the square east of door 4, the marine carries the
+// still frozen, and not to be hurt): from a camera on the forecourt through the gate's bars, the marine carries the
 // clocked door along bus 10 to door 4 and sets it (the leaf shows, the sound of a door set), walks on out of the
 // view and is gone; then the fixed doorway behind the leaf opens onto NOW's square at night (its shutter, tag
 // DOOR4_SHUT_TAG, raised: tools/map_secondfix.py, the turn's doorway), and a second on the view goes back to him
@@ -299,7 +299,7 @@ class Map29Leaf : Actor
 	States { Spawn: AJDT A -1; Stop; }
 }
 
-// The turn seen (stage 3): the camera in the square, east of door 4 and looking at it (Map29.BeginScene)
+// The turn seen (stage 3): the camera on the forecourt, looking through the gate's bars at door 4 (Map29.BeginScene)
 class Map29Camera : Actor
 {
 	Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY +INVISIBLE +DONTSPLASH; CameraHeight 0; Radius 1; Height 1; }
@@ -377,23 +377,18 @@ class Map29 : EventHandler
 
 	// --- The turn seen (stage 3, 2026-12-16) ---------------------------------------------------------------------------
 	// At the end of the wait he is most often 3,400 south of the gate, so the turn is shown to him (BeginScene,
-	// SceneTick): from a camera in the square, east of door 4 and before the bus (CAM_*), looking north-west at door 4,
-	// the marine (Map29Marine) comes along bus 10's south face from the west (from FromX(),
+	// SceneTick): from a camera on the forecourt by the gate (CAM_*), looking north through the gate's bars at door 4
+	// with a narrow view (CAM_FOV), the marine (Map29Marine) comes along bus 10's south face from the west (from FromX(),
 	// out of the camera's view) with the clocked door under his arm (Map29Pack), stops at door 4 (DOOR4_X, ROUTE_Y),
 	// turns to it and sets the door (the pack gone, the leaf shown, the sound of a door set), pauses, turns east and
 	// walks on until the camera cannot see him (CamSees), and is gone. Then door 4's doorway opens and is held a second,
 	// and the view goes back to him (Turn). He is frozen from the wait on and cannot be hurt through the scene (his
 	// bInvulnerable as it was before, after it).
-	// (Since 2026-12-24 from here: through door 4, once it is open, the camera sees the shelter NOW, its brass door open
-	// and lit, the way up to the night room where the level ends: by the doorway's turn the shelter's door lies in line
-	// with door 4's opening from the south-east alone. Until then the camera stood on the forecourt, (2276, -2, 100), and
-	// looked through the gate's bars, straight at door 4: the shelter was out of its view.)
-	const CAM_X = 2396;                    // past the square's lamp at (2368, 624), which stands to its right just out of its
-	const CAM_Y = 562;                     // view (from further off the lamp comes before door 4; from nearer the leaf is cut)
-	const CAM_Z = 64;
-	const CAM_FOV = 36;
-	const AIM_X = 2244;                    // it looks at this point of his way: the leaf left of the view's middle, the doorway
-	const AIM_Z = 50;                      // right of it
+	const CAM_X = 2276;                    // 50 south of the gate's bars (x 2224..2352 at y 48; 2 wide every 8, 6 between),
+	const CAM_Y = -2;                      // in line with door 4 through a space between two of them; so high that the
+	const CAM_Z = 100;                     // bench and the tub in the square are under its view of him, and of the gate
+	const CAM_FOV = 28;                    // only the bars show (its rails and lock box under or over the view): he is more
+	const AIM_Z = 50;                      // than a fifth of the picture's height at door 4, about 690 off
 	const ROUTE_Y = 684;                   // his way along bus 10's south face (its pavement, y 656..704, floor 0)
 	const DOOR4_X = 2240;                  // door 4's middle (x 2208..2272)
 	const WALK_SPEED = 4.0;                // a tic (loop.zs's figure's)
@@ -1050,7 +1045,7 @@ class Map29 : EventHandler
 		if (cam)
 		{
 			cam.CameraFOV = camFov;
-			Vector3 d = (AIM_X, ROUTE_Y, FloorAt((AIM_X, ROUTE_Y)) + AIM_Z) - cam.pos;
+			Vector3 d = (DOOR4_X, ROUTE_Y, FloorAt((DOOR4_X, ROUTE_Y)) + AIM_Z) - cam.pos;
 			cam.angle = VectorAngle(d.x, d.y);
 			cam.pitch = -atan2(d.z, d.xy.Length());           // (down is positive)
 			Look();
