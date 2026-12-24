@@ -73974,8 +73974,14 @@ first, and his word; the ready items that no other session held were built by wo
 hall was NOT built, below); the tests made steady and MAP27 on Night shift (`tests-steady-map27-skills`); the fought
 walk, its pilot (`fought-walk`) and the hand that sidesteps (`fought-walk-sidestep`): the sections above.
 
+**The last round of `fought-walk-sidestep`** (on its packed package, main's maps of the day in it: the GLES mends of
+MAP17, 20, 08 and 27): MAP17's modes 1 and 2 and MAP30's mode 2 with no failed check; one fought run each, both to
+the level's end (MAP17: 32 fights, died 10 times; MAP30: 94 fights, died 13 times). **Not mended for sure: MAP30's
+step `downTheHeapIntoTheStalls` failed again in that one fought run** (he stood 900 tics at (1079,384,-48), then the
+walk went on), though the worker's mend had passed 3 of 3: the first thing for the next task on the tool.
+
 **The next step, the fought walk** (Owed, "All maps from 17 on", and MAP30's "A fought walk by script": both still
-owed). Claude's order, not Vadim's word: first MAP30's ammunition on the necessary way (in every run of both hands he
+owed). Claude's order, not Vadim's word: first the stalls step (above), then MAP30's ammunition on the necessary way (in every run of both hands he
 had nothing left to fire at the stage and stalls AFTER, the hotel's hall, the auditorium NOW and the theatre's corridor
 and wings; X2 NOW, the THEN street, the picture house front and the market ran dry each run too): `budget.py`'s count
 set against the table place by place, and a proposal to him before any map changes. Then MAP21 and MAP29 wired (a
