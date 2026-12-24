@@ -464,7 +464,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 - ~~**A way out that does not start the machine**~~ (Vadim, 2026-12-20: "In map21 to open exit door we actually launch
   machine, which looks exactly like actual experiment next day (map25). I think we need to come out with different
   exit idea for this level"). **Built 2026-12-23** (task `map21-test-frame`), **the rough version played by him the same
-  day ("looks good")**: Claude's A. The keys lock up and start nothing: a two-lock key box beside the brass shutter (DUTY
+  day ("looks good")**, and as merged, with the same stand in MAP25's and MAP28's hall, on 2026-12-24 ("map21 - played",
+  no note): Claude's A. The keys lock up and start nothing: a two-lock key box beside the brass shutter (DUTY
   ROOM / NIGHT KEYS 1 AND 2) raises it for good, the desk THEN is locked off for the night, the machine is dark and shut
   all level, and the door hangs in the clock department's test frame beside it. "MAP21: the forty-year door in a test
   frame, a rough version" and "The test frame in MAP25 and MAP28 (the second stage)", at the end. Not taken: B (the way
@@ -512,15 +513,17 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
   1. ~~**The 14th: from the bus to the machine.**~~ **Closed 2026-12-23** (task `map21-test-frame`): the field trials' crew
      takes it off the bus ("not ours"), the clock department hangs it in a test frame in the machine hall (MAP21), and
      nobody puts it in the machine before he does, on the 15th (MAP25).
-  2. **From the test frame on the 14th's evening to leaning NOW in MAP25's start hall** (until 2026-12-23: "out of the
-     machine again"). MAP25 starts with it leaning NOW in the start hall (`tools/map_opendoor.py`, in no frame).
-     Nothing says who took it down or where it was. Claude's note: it turns up on NOW's side, where there is
-     nobody but him, which leans to his own hand; not decided.
+  2. ~~**From the test frame on the 14th's evening to leaning NOW in MAP25's start hall**~~ **Left to the book,
+     2026-12-24: not to be built.** Vadim, asked which level should tell it and whether the novella's night of the 14th
+     is to be brought into line with the game: "I think we can left this in game as it is.
+     All that needed for the book, because a lot of things should be explain there."
+     The game stays as built: no level tells who took the door down or where it was, and MAP25 starts with it leaning
+     NOW in the start hall (`tools/map_opendoor.py`, in no frame). The novella (`/home/vadim/ajar-novella/`) tells it
+     in its own way, and the game is not changed to follow it (`STORY.md`, "Open, or unsaid on purpose").
 
-  Which level tells the second is open: MAP21 (where it hangs on the 14th's evening) or MAP25. The two questions of the
-  same day that go with it (who of THEN could have used the door; NOW day for day with THEN) are in `STORY.md`,
-  "Open, or unsaid on purpose", "To be settled". The session that takes it up settles the story with Vadim first and
-  writes it into `STORY.md`. **B**.
+  Nothing of the two gaps is left to build. The two questions of the same day (who of THEN could have used the door;
+  NOW day for day with THEN) stay where they are, in `STORY.md`, "Open, or unsaid on purpose", "To be settled": to
+  discuss, nothing to build until he says so.
 - ~~**The square NOW as the reference's place forty years on**~~ **Built 2026-12-13** (task `square-now`; PLAN.md,
   "The square with the bus is one place: the reference"): NOW the houses round the square over the open ground
   under the night sky at 512 (the museum's storeys dead and boarded), the depot's range NOW, the old bus a block,
@@ -2359,6 +2362,16 @@ One item at a time, each a task of its own, struck above when it is merged.
    all looks good"), and the side frames' play items of MAP22 and MAP26 ("map22 and 26 were also played, all good
    (for side frames)"; task `side-frames-played`). Not read again for this: the other maps' lists. Next, his to say: MAP29's way home, MAP30's
    bus frames, the staff pictures, the GLES doors.
+17. **Read again 2026-12-24** (a reader for Claude on Fable; not Vadim's word, but for his two "played"). Out of date
+   in 16's last line: MAP29's way home (the end NOW, a rough version), MAP30's bus frames and the staff pictures were
+   all built and merged 2026-12-23; the GLES doors are a task in flight (`gles-doors-view`). Vadim, 2026-12-24, to the
+   list of what waited for his play: "Map29 - played", "map21 - played", no note to either: MAP21's test frame and
+   MAP29's end NOW are played (MAP29's lines: struck by `map29-end-finished`). In flight the same day: MAP29's
+   finished end, the parts that needed no play (`map29-end-finished`), with the fights on the walk home to follow his
+   play; MAP25's MODE 17 (`map25-mode17-steady`). Next by 15's list: MAP21's three (no design), MAP22's three (the
+   findings put to him 2026-12-23, not answered), MAP33's Pair (no design); and startable without his word: the
+   fought walk by script (17 on, and MAP30's), MAP24's MODE 12, MAP25's pocket before the machine's leaf. Not seen by
+   him yet: MAP30's bus with its eight places, the staff pictures (MAP11, MAP21, MAP24, MAP25).
 
 ## Pitch
 
@@ -73253,6 +73266,11 @@ scripts, nothing else.
   Vadim's to say: keep the novella's telling or bring it into line. Nothing there is touched;
   `/home/vadim/ajar-novella/game/places.md` follows the game after the merge.
 - How the door comes from the test frame on the 14th's evening to leaning NOW in MAP25's start hall ("Owed", MAP22).
+
+  **Both settled by Vadim, 2026-12-24:** "I think we can left this in game as it is.
+  All that needed for the book, because a lot of things should be explain there."
+  The game stays as built and tells neither; the book tells them, in its own way, and its `canon.md` is its own
+  sessions' to keep (nothing there was touched from here). Struck in "Owed", MAP22.
 - MAP21's proof took 2,766 MB of the build's 3 GB: a further door action in it may not fit.
 
 ## MAP12's hole walk and the words after the swap (2026-12-24)
