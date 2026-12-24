@@ -74721,6 +74721,16 @@ take"; MAP22 was changed on 2026-12-24 by other sessions: the hotel NOW, lodgers
 specimens; 20, 19, 24, 25 need their legs walked first. A map's drive must call `Round(mo, goal)` each tic for its
 own legs, as MAP30's `Drive` and MAP21's and MAP29's do. `Round` takes no drop over 24 and opens no door.
 
+**The last round of `fought-map21-map29`** (merged 2026-12-25 as 97deb9f2; two packs, since its turn brought the GLES
+mend of MAP20 from main). On the first package: MAP21 MODE 1 (107 checks), MAP29 MODE 6 (86), MAP30 MODE 2 (39) and
+MODE 48 (4), MAP17 MODE 1, 0 failed each; one fought run of MAP17 to MAP18 (41 fights, died 5 times), 0 walk checks
+failed. On the second, the one merged: one fought run of MAP30 MODE 48 (the theatre walked, 14 fights, died 4 times,
+0 walk checks failed) and MAP17 MODE 1 to its exit. `pkgdiff.py` of each package against main's: `foughtwalk.zs`,
+`map21.zs`, `map29test.zs` and `map30test.zs` differ, the other 8,476 entries and the classic package identical. The
+fought modes 50 and 52 were not run again on the merged package: three runs each before the join and one each on the
+joined code, in the workers' sections. (MAP17 MODE 1 prints three checks of MAP18 after its exit in some runs and not
+in others, by when the engine is stopped: `theShutterIsThere`, `theShutterIsDown`, `tealInTheLongLane` are not MAP17's.)
+
 ## MAP22: the bus's door 3 let him through to the other time (mended 2026-12-24)
 
 Door 3 of the old bus NOW and of the new one THEN is GREEN's far side, and there is no GREEN in MAP22: a shut door for
