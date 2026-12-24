@@ -16,6 +16,9 @@ only as it reads them, so each of the things above is written down as it was jus
 on stderr says "sources changed during the build, not cached". Until then they were looked at after make() alone: a
 `git merge` under a running build left the old generators' maps kept under the new generators' key
 (tools/test_buildcache.py makes that happen).
+A module the process had loaded before the part imports it (tools/build.py's own imports: buildtime.py) is not read
+again: its code is the file's as it was then. So each module's source is hashed as it is loaded (_loaded), and that
+is the "before" of a part that imports it, and of the modules it imports itself in turn (Trace.uses).
 
 What makes it right is that a part reads nothing but what is written down, and is made the same each time from it
 (the same bytes: tools/pkgdiff.py, a build with the cache against one without). So a part is not kept when:
@@ -31,9 +34,11 @@ Files of the interpreter (the image) and /tmp, /proc, /dev are not written down:
 
 AJAR_NOCACHE=1 ./build.sh: nothing taken from the cache, and nothing kept.
 """
+import ast
 import builtins
 import hashlib
 import importlib
+import importlib.machinery
 import io
 import json
 import os
@@ -84,6 +89,7 @@ class Trace:
         self.imported, self.zipped, self.ziplists, self.there, self.not_kept = set(), set(), set(), set(), []
         self.outputs = {_path(p) for p in outputs}
         self.before, self.seconds = {}, 0.0     # {(kind, what): how it was just before it was first read}
+        self.used = set()                       # the files of modules loaded before the part imported them
 
     def note(self, kind, what, how):
         """Called before the part gets at `what`: how() is what it is now, asked the first time only."""
@@ -97,6 +103,29 @@ class Trace:
             _noting.pop()
         self.seconds += time.time() - t
 
+    def uses(self, name):
+        """The part imports `name`. Where the process has it loaded already, nothing is read: its file goes into the
+        key all the same, and its "before" is the source the loaded code was made from."""
+        for m, module in list(sys.modules.items()):
+            p = _path(getattr(module, "__file__", None)) if (m + ".").startswith(name + ".") else None
+            if p is None or p in self.used or not p.endswith(".py"):
+                continue
+            self.used.add(p)
+            self.note("loaded", p, lambda: _loaded.get(p) or _sha1(p))
+            self.read.add(p)
+            _noting.append(p)
+            try:
+                with open(p, "rb") as f:
+                    nodes = list(ast.walk(ast.parse(f.read())))
+            except (OSError, SyntaxError, ValueError):
+                nodes = []                      # no longer as it was loaded: seen by changed()
+            finally:
+                _noting.pop()
+            for n in nodes:
+                for name_ in ([a.name for a in n.names] if isinstance(n, ast.Import) else
+                              [n.module] if isinstance(n, ast.ImportFrom) and n.module and not n.level else []):
+                    self.uses(name_.split(".")[0])
+
     def changed(self):
         """What is no longer as it was before the part read it. The part's own outputs are its own to change."""
         out = []
@@ -107,7 +136,7 @@ class Trace:
             elif kind == "zip":
                 now = _zipentry(*what)
             else:
-                now = {"file": _file, "list": _listing, "stat": _statof, "there": _there,
+                now = {"file": _file, "loaded": _file, "list": _listing, "stat": _statof, "there": _there,
                        "ziplist": _ziplist}[kind](what)
             if now != was and what not in self.outputs:
                 what = what[0] if kind == "module" else " ".join(what) if kind == "zip" else what
@@ -195,6 +224,8 @@ def _note_import(name):
     if name not in _active[-1].imported and name not in sys.builtin_module_names:
         path = tuple(sys.path)
         _active[-1].note("module", (name, path), lambda: _found(name, list(path)))
+    if name not in _active[-1].imported:
+        _active[-1].uses(name)
     _active[-1].imported.add(name)
 
 
@@ -302,6 +333,25 @@ def _sha1(p):
             return hashlib.sha1(f.read()).hexdigest()
     except OSError:
         return None
+
+
+# {a module's file: the SHA-1 of the source its code in this process was made from}: written down as each is loaded;
+# for those loaded before this module, as their files are now (so tools/build.py imports this one first)
+_loaded = {}
+_source_to_code = importlib.machinery.SourceFileLoader.source_to_code
+
+
+def _source_to_code_t(self, data, path, *a, **k):
+    if _path(path) and isinstance(data, bytes):
+        _loaded[_path(path)] = hashlib.sha1(data).hexdigest()
+    return _source_to_code(self, data, path, *a, **k)
+
+
+importlib.machinery.SourceFileLoader.source_to_code = _source_to_code_t
+for _m in list(sys.modules.values()):
+    _p = _path(getattr(_m, "__file__", None))
+    if _p and _p.endswith(".py"):
+        _loaded[_p] = _sha1(_p)
 
 
 def _file(p):

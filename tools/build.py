@@ -6,6 +6,7 @@ import sys
 import zipfile
 
 sys.path.insert(0, os.path.dirname(__file__))
+import buildcache                               # noqa: E402 (first of ours: it hashes what is loaded)
 from buildtime import TIMES, timed, table as time_table   # noqa: E402 (each step's seconds in the log)
 import time                                     # noqa: E402
 
@@ -136,7 +137,6 @@ if os.path.exists(todo_at):                     # left by a build stopped before
     os.remove(todo_at)
 # The maps, the pictures, the title, the sounds and the music (tools/build_gen.py): made, or kept from an earlier build
 # when nothing they read has changed since (tools/buildcache.py; AJAR_NOCACHE=1: made)
-import buildcache                               # noqa: E402
 _t = time.time()
 made = buildcache.run("gen", lambda: __import__("build_gen").RESULT, "the maps, pictures, title, sounds and music")
 timed("maps, pictures, title, sounds and music" + ("" if "build_gen" in sys.modules else " (kept)"), _t)

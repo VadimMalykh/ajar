@@ -62,6 +62,31 @@ with open(root + "/build/out.txt") as f:
 print("RESULT " + made["files"]["wads"]["A"])
 '''
 
+# a module the process has loaded before the part imports it: by the caller (as tools/build.py loads buildtime), by
+# the caller through another module, or by an earlier part of the same process
+LOADED = BUILD[:BUILD.index("made = ")] + '''
+how, change = sys.argv[3:5]
+def part():
+    import shared, mid
+    return dict(files={"wads": {"A": repr((shared.X, mid.Y))}}, data=None)
+def through():
+    import mid
+    return dict(files={"wads": {"A": repr(mid.Y)}}, data=None)
+if how == "caller":
+    import shared
+elif how == "through":
+    import mid
+    part = through
+else:
+    bc.run("one", part, "part one")
+if change:
+    with open(root + "/tools/shared.py", "w") as f:
+        f.write("X = 'new'\\n")
+print("PART TWO")
+made = bc.run("two", part, "part two")
+print("RESULT " + made["files"]["wads"]["A"])
+'''
+
 
 def write(root, name, text):
     with open(os.path.join(root, name), "w") as f:
@@ -113,18 +138,20 @@ def now():
 '''
 
 
-def build(at, root, change="", **env):
+def build(at, root, change="", loaded="", **env):
     """`change`: when the source changes ("early", "late", never). On the command line, which is not in the key: the
-    build after it must be able to take what this one keeps."""
+    build after it must be able to take what this one keeps. `loaded`: LOADED's way instead of the small game's."""
     env = {k: v for k, v in {**os.environ, "BUILD_IMAGE": "test", "PYTHONDONTWRITEBYTECODE": "1", **env}.items()
            if v is not None and (not k.startswith("AJAR_") or k in env)}
-    run = subprocess.run([sys.executable, "-c", BUILD, at, root, change], env=env, stdout=subprocess.PIPE,
+    run = subprocess.run([sys.executable, "-c"] + ([LOADED, at, root, loaded, change] if loaded else
+                                                   [BUILD, at, root, change]), env=env, stdout=subprocess.PIPE,
                          stderr=subprocess.PIPE, text=True)
     if run.returncode:
         sys.exit(f"the small build failed:\n{run.stdout}{run.stderr}")
     result = [line[7:] for line in run.stdout.splitlines() if line.startswith("RESULT ")][0]
-    took = "taken" if run.stdout.startswith("kept: ") else "made"
-    kept = "kept for the next build: " in run.stdout
+    printed = run.stdout.split("PART TWO\n")[-1]
+    took = "taken" if printed.startswith("kept: ") else "made"
+    kept = "kept for the next build: " in printed
     return result, took, kept, run.stderr
 
 
@@ -169,6 +196,30 @@ def main(at):
                           f"{', an older result kept' if primed else ''}", ok,
                           f"the next build {after[1]} {after[0]}, without a cache {true[0]}; the build it changed "
                           f"under: {'kept' if ran[2] else 'not kept'}, {'said so' if said else 'said nothing'}")
+        for how, what in (("caller", "loaded by the caller before the part"),
+                          ("through", "loaded by the caller inside another module's import"),
+                          ("part", "loaded by an earlier part of the process")):
+            for primed in (False, True):
+                root = os.path.join(top, how + str(primed))
+                for d in ("tools", "build"):
+                    os.makedirs(os.path.join(root, d))
+                write(root, "tools/shared.py", "X = 'old'\n")
+                write(root, "tools/mid.py", "from shared import X\nY = 'mid ' + X\n")
+                if primed:                      # changed between two builds: the kept result is not taken
+                    build(at, root, loaded=how)
+                    again = build(at, root, loaded=how)
+                    write(root, "tools/shared.py", "X = 'new'\n")
+                    after = build(at, root, loaded=how)
+                    check(f"a module {what}: taken when unchanged, made again when changed between two builds",
+                          again[1] == "taken" and after[1] == "made" and "new" in after[0], f"{again} {after}")
+                    continue
+                ran = build(at, root, "yes", how)
+                after, true = build(at, root, loaded=how), build(at, root, loaded=how, AJAR_NOCACHE="1")
+                said = "part two: sources changed during the build, not cached" in ran[3]
+                check(f"a module {what}, changed, then used by the part",
+                      not ran[2] and said and ran[0] != true[0] and after[0] == true[0],
+                      f"the next build {after[1]} {after[0]}, without a cache {true[0]}; the build it changed under: "
+                      f"{'kept' if ran[2] else 'not kept'}, {'said so' if said else 'said nothing'}")
     finally:
         shutil.rmtree(top)
     print(f"{failed} failed" if failed else "all passed")

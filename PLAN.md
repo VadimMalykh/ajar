@@ -73825,11 +73825,14 @@ differs).
 *Cause*: `tools/buildcache.py`, `run()`, called `_state(trace)`, which hashes what the part read, only after `make()`;
 the maps' modules had been imported long before, so the merge's new `map_dayreturn.py` was hashed for the old map.
 *The rule now*: each thing a part reads (file, folder's list, path asked after, zip entry, module looked up) is looked
-at just before its first read (`Trace.note`; what a part reads is known only as it reads) and again after `make()`;
-the part is kept only when nothing differs, else stderr says "sources changed during the build, not cached (...)".
-`build/cache-checks.json` the same (`tools/build.py`, `_checks_key()` before and after the checks). Keys and format
-are as they were: kept results stay valid; the second look costs under 1.5 s of a build. Test: `tools/test_buildcache.py` (its head says how to run it). So a
-thrown-away pack's `build/cache-*` need no longer be deleted. Still: always pkgdiff the pack against main's package.
+at just before its first read (`Trace.note`; what a part reads is known only as it reads) and again after `make()`; the
+part is kept only when nothing differs, else stderr says "sources changed during the build, not cached (...)".
+`build/cache-checks.json` the same (`tools/build.py`, `_checks_key()` before and after the checks). Keys and format are
+as they were: kept results stay valid; the second look costs under 1.5 s of a build. Test: `tools/test_buildcache.py`
+(its head says how to run it). A module the process had loaded before the part imports it (of the real parts only gen's
+`buildtime`, from `tools/build.py`) counts as it was when loaded, and is in the key now (until then it was not at all:
+`Trace.uses`, `_loaded`). So a thrown-away pack's `build/cache-*` need no longer be deleted. Still: always pkgdiff the
+pack against main's package.
 Not mended, the same gap in a narrower place: `build/proofs.json` and `build/puzzle26.json`, `puzzle27.json` take
 their key before, but do not look again after (a solver changed between the key and its run is kept as the old one's).
 
