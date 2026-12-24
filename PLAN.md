@@ -457,16 +457,24 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP21 "In the Long Run"
 
-- **C: the lift car sent up then as a bridge now; bones as a rule of play; Ajar's own company in two times.**
+- ~~**C: the lift car sent up then as a bridge now; bones as a rule of play; Ajar's own company in two times.**~~
   **The bones are closed (2026-12-24)**: MAP23 is built on them; MAP21's own use, a sill in the goods lift's office, was
   built rough and removed on Vadim's word after his play ("we have this already in map23 and it's done there much
   better"). Was proposed to drop: kept (see "Decided").
   **Designed 2026-12-24 and started on Vadim's "Start the plan"** (task `map21-goods-lift`): the goods lift as a
   fourth long cause in a room of its own beside the chain, ~~the bones' sill in its office~~, lodgers NOW in 105 and 108
-  with the old door's law. The lift room and the sill (gone since) are built rough in the task's worktree (commit a0dacc2e,
-  not merged) and **wait for his play**; the doorway in MAP25 and MAP28 and the side model are done there too; the lodgers and the merge
-  follow it.
-  "MAP21's three: the design, and the goods lift's rough version (2026-12-24)", at the end.
+  with the old door's law. **Built 2026-12-24** (tasks `map21-goods-lift` and `map21-lodgers`, joined): the lift room,
+  played by Vadim in its rough version ("it's kind of working"; the sill went on his word); its doorway with the same
+  two steel leaves in MAP21, MAP25 and MAP28; the room's model (`tools/puzzle21_lift.py`); the lodgers NOW in 105 and
+  108, their law in `AjarLodger.TimesLaw` (MAP24's copy gone).
+  "MAP21's three: the design, and the goods lift's rough version (2026-12-24)" and "MAP21's lodgers (built
+  2026-12-24)", at the end.
+  **Not played by Vadim yet**: the room without the sill and with the leaves, the lodgers (their frames 105 and 108
+  are Claude's pick), the six monsters' fights NOW with the lift's (no script fought them). The shot from NOW through
+  104 at the lift's target has a narrow place to stand (x 1374..1401 at y 200, the door's middle 1376).
+  **Seen beside it, older, not mended**: on the 15th the way from the post to the corridor is open in MAP25 and sealed
+  in MAP28; at frame 103 south of the lift MAP21 THEN (the 14th) shows a dark empty frame, MAP25 (the 15th) a white
+  shut door, MAP28 plain wall.
 - ~~**C: the lobby and the gallery THEN as designed**~~ (the outline check): RED's cage on the gallery (RED leans on a
   plain floor); key 1 on the porter's key board (it lies behind the desk, and the lobby has no key board); the
   street doors THEN with evening light in their glass; the board of honour with every photograph up (THEN the
