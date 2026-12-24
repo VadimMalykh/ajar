@@ -74272,8 +74272,8 @@ lobby 2, its vault 1, the street before the gate 2, the square 1), dry in the va
 in all seven runs; optics was won this once.
 What it did: in MAP29 it was never needed; in MAP21 once, on the way back to where a fight in the pocket had found him (3 points round a
 corner). No mend above does the same thing twice, all are kept: `DoorAgain` is for a shut door, which `Round` cannot open (it notes "no way round found": 16 times in that
-run, on the way back to a hold behind a steel door of the cellar's landing that had shut; after 250 tics the hold is given up and the
-walk's own leg goes on from there and passes); the slide through a door is a
+run, on the way back to where a fight had found him, behind a steel door that had shut, twice at the cellar's landing and once at optics; each time the
+way back is given up after 200 to 250 tics, "not back", and the walk's own leg goes on from there and passes); the slide through a door is a
 matter of `Through`, which does not ask `Round`; the hatch's x 1896 stays because it is proved, though `Round` might now find the way past the crate
 (not tried).
 
