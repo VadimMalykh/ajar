@@ -44,7 +44,7 @@ proposed, none of which moves a door or touches a puzzle. Seen, and left to mend
 its own 153, gets a hollow over the head, the mouth and the leaf grow with the ceiling, and AFTER two recesses are live
 doors only `hinge.zs` can raise; what GLES shows is a ceiling with a lamp over the lintel, the right picture a beam
 floating under the room's ceiling, no better. Claude's advice: leave them; a mend would be `hinge.zs` raising a recess only
-while its line leads elsewhere. **Waits for Vadim's word.** "Mend B tried", at the end) | MAP08 204 | MAP34 201 | MAP07 101 (the window
+while its line leads elsewhere. **Vadim, 2026-12-24: "map27 - as they are": not mended, nothing owed.** "Mend B tried", at the end) | MAP08 204 | MAP34 201 | MAP07 101 (the window
 beside the door, small; `ajarmap.cut_behind` does it, as in the mended ones; they wait for Vadim's word). Mended
 2026-12-24: MAP17 101, 103, 104, 201 | MAP20 151 | MAP08 106 ("Mend A made"). MAP20 151 still shows a dark band
 of water from BLUE's far side: its own stub's, not the yard's. `recess()` gives the stub (behind the portal line) the
@@ -73731,6 +73731,25 @@ there), as `throughGreenToTheKiln` once on main. Not run: MAP17 5 to 11, 13 to 1
 
 Left, one call each: MAP08 204 (`by=[((224, 1440), (0, 1))]` on the office's `bars`), MAP07 101 (the same `by=` for
 map_hinges7's `bars`, frame 101's mouth), MAP34 201 (the pane's sector number to `cut_behind`).
+
+**Mend B tried, not made (2026-12-24).** Tried on main's package with the recesses' ceilings moved by a test script;
+no map and no script of the game is changed.
+- With no door hung the recess is never seen or entered: its mouth is a closed face (the empty frame's, the door shut,
+  AFTER the boards). The lamp is painted on the ceiling's flat. It is plainly seen in one case, a door hung in its own
+  doorway, which is then a plain doorway one walks through: YELLOW in 153 on the eve (AFTER in 133 it is id's door).
+- The least height is the frame's, 128 over the sill: the recess lies between the eye and the line, so a ceiling at 128
+  or over is outside a frame 128 high from every stand. Viewed at full light through the frame S (146, 126) onto 343, 341,
+  342 and 323, 321, 322, through 151 onto 343, and back from 344: at 129 and at 136 not a block differs, at 124 some do.
+- Why it is not made: raised for good, YELLOW's own doorway on the eve shows a hollow 40 deep over the head and the band
+  over the door is gone. The recess's ceiling is also the mouth's height: every mouth gets 4 higher (108 to 112, 92 to 96)
+  and a leaf in 151 with it; a cyberdemon is 110 high (not tried). And AFTER sectors 44 and 152 are live Doom doors, shut
+  in the map: only hinge.zs (AfterSector, Slave) can raise them.
+- The strip shows through a hinge doorway 108 high too: YELLOW in 151 onto 343, and AFTER 131 onto 323 (there 152 follows
+  131's door, Slave, and the raise tried did not hold).
+- Where the strip is gone, GLES draws what OpenGL does: over 343's lintel the lintel as a beam with the room's own ceiling
+  above it.
+
+**Vadim, 2026-12-24: "map27 - as they are".** MAP27's eight doorways are not mended and nothing is owed for them.
 
 ## MAP21's three: the design, and the goods lift's rough version (2026-12-24)
 
