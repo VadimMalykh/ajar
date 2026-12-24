@@ -586,14 +586,20 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
     long cause): a rough version for his play first (task `map22-pink-room`, worktree `.wt/ajar/map22-pink-room`, `MAP=MAP22
     ./run.sh` there), not to be merged before he played. **Built rough 2026-12-24** (commit b24cda3a there, `tools/pinkroom22.py`,
     MODE=26; its notes are that branch's last PLAN.md section): the stair is three thin iron treads and a landing as moving
-    3D floors. Sent back the same evening before his play, in flight when this was written: the stair held up read as loose
-    planks and the parked bus hid it (rails, a counterweight, seen from the yard's two entries), THEN's room plain, the catch
-    a thing of the depot. **Waits for his play**, then: the model's region, the stair's trace in MAP10's and MAP28's yards,
+    3D floors. Sent back the same evening before his play and mended (commit a3e52086 there, the package in its `build/`):
+    the stair is dark iron with side strings, a handrail and a counterweight on cables from a girder, and swings like a
+    drawbridge on a landing that stays; THEN's room the depot's brick and planks; the catch the bus gate's lever under a
+    plate STAIR; a body in its way holds the stair (`held`, then.zs). MODE=26 83 checks, 0 failed. Seen as a stair from
+    YELLOW's side of the yard at both times; **from the bus gate the east parked bus hides all but its outer end, girder
+    and counterweight**: the worker's geometry (not tried) says the bus 24 east shows two treads, 56 the whole flight, and
+    MAP10's and MAP28's yards would need the same move: his to say after his play, or left. Still rough: the raised stair
+    covers the FIRST AID plate (the handle shows); the landing is a balcony NOW that MAP10 lacks; walking monsters under
+    the stair not tried. How to get there: that branch's PLAN.md section. **Waits for his play**, then: the model's region, the stair's trace in MAP10's and MAP28's yards,
     the filled doorway's trace in MAP10's room, the looks.
   - **Found by that worker, in main too by its word (not run on main's package): pushing about 3 seconds into the bus's
     door 3 (GREEN's shut far side; the level has no GREEN, so its portal is never emptied) takes him to the other time, both
     ways, from the level's start.** The mend is task `map22-door3-shut` (the GREEN half of `AjarDayReturn.ShutFar`, a check
-    in MODE=27), in flight when this was written; to be merged by itself, no word of his needed.
+    in MODE=27): **mended 2026-12-24** ("MAP22: the bus's door 3 let him through to the other time", at the end; `ShutFars` shuts at the level's start every far side whose colour has no door in the level; only GREEN's two lines had the fault).
   - **The station NOW behind door 5**: owed, door 5 stays stone until its design is put to him, after the hotel is played.
     Not settled: MAP10 fights 52 monsters there, too many for MAP22; YELLOW leans there NOW in MAP10 and THEN in MAP22,
     so what stands on the platform NOW before he takes it THEN needs a rule the game does not have.
@@ -74724,3 +74730,31 @@ failed. On the second, the one merged: one fought run of MAP30 MODE 48 (the thea
 fought modes 50 and 52 were not run again on the merged package: three runs each before the join and one each on the
 joined code, in the workers' sections. (MAP17 MODE 1 prints three checks of MAP18 after its exit in some runs and not
 in others, by when the engine is stopped: `theShutterIsThere`, `theShutterIsDown`, `tealInTheLongLane` are not MAP17's.)
+
+## MAP22: the bus's door 3 let him through to the other time (mended 2026-12-24)
+
+Door 3 of the old bus NOW and of the new one THEN is GREEN's far side, and there is no GREEN in MAP22: a shut door for
+good. It was not shut. Pushed at for some two seconds it let the player through to the other time, both ways, from the
+first tic of the level, with no door hung and no turn.
+
+**Why.** Every portal line is built with a dummy target so that the engine makes it, a far side's its copy at the other
+time (`tools/ajarthen.py`, `Times.far`); `AjarHandler.WorldLoaded` empties the lines of the frames and of the doors it
+finds. A colour with no door in the level is never come to, so its two far sides stayed joined, drawn as a shut door.
+
+**How it was seen.** In a run, not in the code: the rough room over the depot (branch `map22-pink-room`) has PINK's far
+side and no PINK, and its walking test came out at the other time; the same push at door 3, on that branch's package,
+whose code for door 3 was main's, did the same both ways (120 tics). Not run on main's own package. It is as old as
+the map's first playable version (8f027d79, 2026-11-27), the far sides at two times being of dff366f2 the day before.
+
+**The mend.** `AjarDayReturn.ShutFars` (`src/zscript/map22.zs`), at the level's start: every far side whose colour has no
+door in the level is emptied at both times, and is a wall. Every portal line of MAP22 was listed: 203 and 223, GREEN's,
+were the only ones that nothing emptied (the 20's doors are frames and fixed doorways). A saved game keeps its open door:
+the mend is made when the level starts.
+
+**Checks**, on a package built whole from d9511174: the build; the proof as before (10 door actions, 1,387,744 states, 0
+stuck). Smoke, 0 failed in each: the new **MODE=27** (`tools/smoke_MAP22_27.cfg`: pushed at door 3 for five seconds THEN,
+then NOW, he stands before it in his own time) 3 checks, MODE=1 124, MODE=2 14, MODE=24 27. Not played by hand.
+
+**The last round** (2026-12-25, main's hotel, lodgers, MAP20 stubs and fought walk in it; the package against main's by
+`tools/pkgdiff.py`: `zscript/map22.zs` alone differs): MAP22 MODE=27 3 checks, 1 124, 25 24, 0 failed in each; before
+main's last two merges also 2 (14) and 24 (27).
