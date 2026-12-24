@@ -74114,3 +74114,55 @@ fought walk in it): the proof as before (16 door actions, 4,299,141 states, 0 st
 1 (107), 2 (17), 9 (49), 44 (10); MAP24 MODE 6 (96); MAP25 MODE 23 (11); MAP28 MODE 5 (16) and 9 (66); MAP20 MODE 10
 (33): 0 failed in each. Not fought by script and not played by Vadim: the six monsters NOW of the lift's room, the two
 lodgers among the other monsters.
+
+## MAP22: PINK's room over the depot, a rough version (2026-12-24, not merged)
+
+Task `map22-pink-room`, a worker on Opus; the design was given (Claude on Fable). To be played by Vadim from the
+worktree before any polish: `cd /data/src/doom/doomer/.wt/ajar/map22-pink-room && MAP=MAP22 ./run.sh`.
+
+**What is built** (`tools/pinkroom22.py`, called from `tools/map_dayreturn.py`; NOW's coordinates, THEN + 12288 in y):
+- *The room* at both times, MAP10's box: x 96..416, y 1072..1328, floor 144, ceiling 304. PINK's far side shut in the
+  west wall (y 1168..1232). The east wall's brass frame: stone in it NOW; THEN a roll shutter down in it (AJ22FS, the
+  first-aid posts' and the kiosk's). The hole x 224..288, y 992..1072, z 144..240; under it in the yard MAP10's porch,
+  a roof at 208..240 over x 176..336, y 928..992, the yard's ground (48) under it. The door rest, the bench, the niche
+  and the trial bay stay where they were.
+- *THEN* the crew's issue room: in by a doorway in the garage's face (x -112..-64, y 992, its shutter up), a stairwell
+  x -112..80, y 1008..1152 with four steps of 24, a doorway in the room's west wall (y 1088..1152). Two crates; a box
+  of rockets, shells twice, a box of shells, a green armour. No monster.
+- *NOW* a counted secret (five in the level): MAP10's megasphere, soulsphere, two cell packs, two candelabra. The
+  doorway in the face is shut (the gate's rusted leaf, AJ22GSN), the one in the room filled with stone.
+- *The fire stair*, the sixth long cause (2215; 0 up, the start; 1 down; control sectors' tag 2208, 3D floors' tags
+  2270..2279). Its catch in the hole's west side: live THEN, dead NOW. Down: treads at 72, 96, 120 (x 80..176) and a
+  landing at 144 before the hole. Up: the treads 112 higher, the landing folded under the porch's roof.
+
+**How the stair is made.** Thin iron: 3D floors, 8 thick (the landing 4), whose control sectors the cause moves, floor
+and ceiling together (`ajarthen.heights`). It worked at the first try, nothing else was built. The control sectors lie
+off the map, so then.zs's rule would sound them there: the cause is `ownSound` and `AjarDayReturn.StairSound` plays a
+lift's start, run and stop from the stair, at each time.
+
+**Found on the way: a colour's far side with no door of that colour in the level is not shut.** Its portal line is made
+with a dummy target, its copy at the other time, and `AjarHandler` empties only the lines of the frames and of the doors
+it finds. PINK's led on foot from NOW to THEN. So did GREEN's, door 3 of the bus, in the code as it is on main: pushed
+at for 120 tics, the player came out at the other time, both ways. `AjarDayReturn.ShutFar` empties both now, and MODE 26
+checks both. Main has GREEN's until this is merged or the mend is taken over by itself.
+
+**The way there in play, from the start** (THEN):
+1. Door 5 of the bus to the station; YELLOW from its far platform; back by the same doorway.
+2. Round the bus, door 8 to the other stop; YELLOW into the 20's door 3; through it to the depot's yard THEN.
+3. In by the doorway right of the open trial bay, up the stair, to the hole: USE the lever. The stair comes down.
+4. For NOW: the bus gate's lever in the yard's south wall (up); the clocked door out of the trial frame, out by the gate
+   and round to door 4 of the bus; hang it, go through (the turn: the fights begin); round the bus to the lane, in by
+   the gate left up, up the stair behind the parked bus.
+
+**Rough:** plain textures (the lever is the lab's, on its white panel; the crew's room has NOW's starred paper; brick in
+the stairwell). Up, the stair is three loose treads with nothing holding them: no stringers, no counterweight. From
+most of the yard the parked bus hides it. Down, it stands before the first-aid niche. A player who throws the catch from
+the landing should be able to step on to a rising tread and so reach the porch's and the bus's roof THEN (not tried).
+
+**Not checked:** the model (the room holds no frame; `puzzle22.py` is untouched); the other modes of MAP22; MAP10 and
+MAP28; the hardware renderer's look beyond the smoke test's; a monster on or under the stair; bones as steps (kennel.zs)
+under the hole; played by hand: nothing.
+
+**The finished version still needs:** the room's region in the model; the stair's trace, held up, in MAP10's and
+MAP28's yards; the filled doorway's trace in MAP10's room; the looks (the stair as one body with its counterweight, the
+catch, the crew's room, the doorway's shutter); the first aid reached with the stair down, tried on foot.

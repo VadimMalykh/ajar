@@ -40,6 +40,19 @@ class AjarDayReturn : EventHandler
 		if (!Here() || e.IsSaveGame) return;
 		let th = AjarThenHandler.Get();
 		if (th) { th.thenPiece = PEACE; th.nowPiece = NOW_PIECE; }
+		ShutFar(3);                           // GREEN's, door 3 of the bus
+		ShutFar(6);                           // PINK's, in its room over the depot (tools/pinkroom22.py)
+	}
+
+	// The far side of a colour whose door is not in the level: every portal line is built with a dummy target, here its
+	// copy at the other time, and AjarHandler empties only those of the frames and of the doors it finds. Left as built it
+	// is a way on foot from one time to the other.
+	static void ShutFar(int colour)
+	{
+		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (!h) return;
+		h.Link(200 + colour, 0, String.Format("AJDR%d", colour));
+		h.Link(200 + colour + AjarThen.THEN_ID, 0, String.Format("AJDR%d", colour));
 	}
 
 	// The peace's long causes (PLAN.md, "MAP22: the second version of the peace: the depot's gate and the first-aid
@@ -80,7 +93,7 @@ class AjarDayReturn : EventHandler
 
 	// The fire stair heard: its control sectors lie off the map, so then.zs's rule (which sounds a cause from its
 	// sectors) is kept silent (ownSound) and it sounds from the stair, at each time: a floor's start, its run, its stop
-	Actor stairSound[2];       // NOW, THEN
+	Actor stairEmit[2];       // NOW, THEN
 	int stairSeen;
 	bool stairRuns;
 	void StairSound()
@@ -96,17 +109,17 @@ class AjarDayReturn : EventHandler
 		stairRuns = starts;
 		for (int k = 0; k < 2; k++)
 		{
-			if (!stairSound[k]) stairSound[k] = Actor.Spawn("AjarThenSound", (128, 960 + k * 12288, 144));
-			if (!stairSound[k]) continue;
+			if (!stairEmit[k]) stairEmit[k] = Actor.Spawn("AjarThenSound", (128, 960 + k * 12288, 144));
+			if (!stairEmit[k]) continue;
 			if (starts)
 			{
-				stairSound[k].A_StartSound("plats/pt1_strt", CHAN_BODY);
-				stairSound[k].A_StartSound("plats/pt1_mid", CHAN_5, CHANF_LOOPING);
+				stairEmit[k].A_StartSound("plats/pt1_strt", CHAN_BODY);
+				stairEmit[k].A_StartSound("plats/pt1_mid", CHAN_5, CHANF_LOOPING);
 			}
 			else
 			{
-				stairSound[k].A_StopSound(CHAN_5);
-				stairSound[k].A_StartSound("plats/pt1_stop", CHAN_AUTO);
+				stairEmit[k].A_StopSound(CHAN_5);
+				stairEmit[k].A_StartSound("plats/pt1_stop", CHAN_AUTO);
 			}
 			th.Count(c, starts ? AjarThenHandler.CS_START : AjarThenHandler.CS_STOP, k ? AjarThen.T_THEN : AjarThen.T_NOW);
 		}
@@ -2072,8 +2085,8 @@ class DayReturnTest : EventHandler
 	bool InHole26(Actor mo, int t) { double y = mo.pos.y - t * OFF; return mo.pos.x > 224 && mo.pos.x < 288 && y > 992 && y < 1072 && abs(mo.pos.z - 144) < 1; }
 	double TreadTop(double x, int t) { double z; Sector sec; F3DFloor ff; [z, sec, ff] = SectorAt(x, 960 + t * OFF).NextLowestFloorAt(x, 960 + t * OFF, 400); return z; }
 	bool StairAt(int t, int up) { return abs(TreadTop(96, t) - 72 - up) < 0.1 && abs(TreadTop(128, t) - 96 - up) < 0.1 && abs(TreadTop(160, t) - 120 - up) < 0.1; }
-	string Stair() { return String.Format("treads THEN %.1f %.1f %.1f, NOW %.1f %.1f %.1f; cause %d", TreadTop(96, 1), TreadTop(128, 1), TreadTop(160, 1), TreadTop(96, 0), TreadTop(128, 0), TreadTop(160, 0), Cause(STAIR) ? Cause(STAIR).setting : -1); }
-	void AtZ(Actor mo, string what, double z) { if (S()) { Check(what, abs(mo.pos.z - z) < 1, Where(mo) .. "; " .. Stair()); Next(); } }
+	string StairInfo() { return String.Format("treads THEN %.1f %.1f %.1f, NOW %.1f %.1f %.1f; cause %d", TreadTop(96, 1), TreadTop(128, 1), TreadTop(160, 1), TreadTop(96, 0), TreadTop(128, 0), TreadTop(160, 0), Cause(STAIR) ? Cause(STAIR).setting : -1); }
+	void AtZ(Actor mo, string what, double z) { if (S()) { Check(what, abs(mo.pos.z - z) < 1, Where(mo) .. "; " .. StairInfo()); Next(); } }
 	void Set26(int n) { if (S()) { h.said = ""; SetNow(STAIR, n); Next(); } }
 	void RunAt(Actor mo, string what, double x, double y, double ang)      // NOW, 80 tics of running: he stays on the ground
 	{
@@ -2084,30 +2097,37 @@ class DayReturnTest : EventHandler
 	void Stair26(Actor mo)
 	{
 		if (S()) { NoAmbush(); mo.bInvisible = true; Wait(15); }
-		V14(mo, true, "the yard, the stair up", -40, 720, 58, -8);
-		V14(mo, false, "the yard, the stair up", -40, 720, 58, -8);
+		V14(mo, true, "the yard, the stair up", 40, 740, 62, 2);
+		V14(mo, false, "the yard, the stair up", 40, 740, 62, 2);
 		V14(mo, true, "the garage's doorway", -88, 830, 90, -4);
 		V14(mo, false, "the garage's doorway, shut", -88, 830, 90, -4);
 		V14(mo, true, "inside the garage's doorway, the stair", -84, 1050, 50, -4);
-		V14(mo, true, "the room from its doorway", 112, 1120, 25, 4);
+		V14(mo, true, "the room from its doorway", 112, 1130, 12, 4);
 		V14(mo, true, "the room to the south-west", 390, 1270, 215, 4);
 		V14(mo, true, "the hole and its catch", 270, 1100, 250, 2);
-		V14(mo, false, "the room to the east, the brass frame", 112, 1100, 25, 4);
+		V14(mo, false, "the room to the east, the brass frame", 112, 1150, 8, 4);
 		V14(mo, false, "the room to the west, PINK's far side", 400, 1240, 205, 4);
 		Set26(1);
-		V14(mo, true, "the yard, the stair down", -40, 720, 58, -8);
-		V14(mo, false, "the yard, the stair down", -40, 720, 58, -8);
+		V14(mo, true, "the yard, the stair down", 40, 740, 62, 2);
+		V14(mo, false, "the yard, the stair down", 40, 740, 62, 2);
 		V14(mo, false, "the stair down, close", 80, 880, 45, -2);
 		V14(mo, false, "down the hole from the room", 256, 1050, 262, 15);
 		Set26(0);
 		V14(mo, false, "the stair up, from its foot", 90, 860, 50, -30);
 		if (S()) { mo.bInvisible = false; Info("views done"); Next(); }
 
+		// GREEN's far side, door 3 of the bus, at both times: a wall
+		for (int t = 1; t >= 0; t--)
+		{
+			if (S()) Put(mo, -64, t * OFF - 60, 90);
+			if (S()) Push(mo, 90, 120);
+			if (S()) { Check(t ? "greensFarSideShutThen" : "greensFarSideShutNow", InThen(mo) == (t == 1) && mo.pos.y - t * OFF < 24, Where(mo)); Next(); }
+		}
 		// THEN, up inside the garage
 		if (S())
 		{
 			Check("fiveSecrets", level.total_secrets == 5, String.Format("%d", level.total_secrets));
-			Check("stairFoundUp", StairAt(1, 112) && StairAt(0, 112), Stair());
+			Check("stairFoundUp", StairAt(1, 112) && StairAt(0, 112), StairInfo());
 			secrets26 = level.found_secrets;
 			Next();
 		}
@@ -2127,7 +2147,7 @@ class DayReturnTest : EventHandler
 		if (S()) Wait(100);
 		if (S())
 		{
-			Check("catchLetsItDown", StairAt(1, 0) && StairAt(0, 0), Stair());
+			Check("catchLetsItDown", StairAt(1, 0) && StairAt(0, 0), StairInfo());
 			Check("saidStairDown", Said("The fire stair was left down.\nForty years on, it is still down."), h.said);
 			Check("stairHeard", Heard(STAIR, 3, 1) == 1 && Heard(STAIR, 4, 1) == 1 && Heard(STAIR, 3, 0) == 1 && Heard(STAIR, 4, 0) == 1, HeardSince());
 			Next();
@@ -2135,12 +2155,7 @@ class DayReturnTest : EventHandler
 		// THEN down the stair, up it again
 		if (S()) Go(mo, 256, OFF + 960);
 		AtZ(mo, "thenOnTheLanding", 144);
-		if (S()) Go(mo, 160, OFF + 960);
-		AtZ(mo, "thenOnTread3", 120);
-		if (S()) Go(mo, 128, OFF + 960);
-		AtZ(mo, "thenOnTread2", 96);
-		if (S()) Go(mo, 96, OFF + 960);
-		AtZ(mo, "thenOnTread1", 72);
+		if (S()) Go(mo, 96, OFF + 960);             // (over the treads one by one: a body stands on the highest under it)
 		if (S()) Go(mo, 96, OFF + 860);
 		AtZ(mo, "thenInTheYard", 48);
 		if (S()) Go(mo, 96, OFF + 960);
@@ -2157,26 +2172,26 @@ class DayReturnTest : EventHandler
 		if (S()) { Check("nowUpTheStair", InHole26(mo, 0) && level.found_secrets == secrets26, Where(mo)); Next(); }
 		if (S()) Use(mo, 180);
 		if (S()) Wait(20);
-		if (S()) { Check("catchDeadNow", Cause(STAIR).setting == 1 && StairAt(0, 0), Stair()); Next(); }
+		if (S()) { Check("catchDeadNow", Cause(STAIR).setting == 1 && StairAt(0, 0), StairInfo()); Next(); }
 		if (S()) Go(mo, 256, 1110);
 		if (S()) Go(mo, 256, 1200);
 		if (S()) { Check("nowTheSecret", InRoom26(mo, 0) && level.found_secrets == secrets26 + 1, String.Format("%d of %d; ", level.found_secrets, level.total_secrets) .. Where(mo)); Next(); }
 		if (S()) Go(mo, 130, 1200);
 		if (S()) Use(mo, 180);
 		if (S()) Push(mo, 180, 40);
-		if (S()) { Check("pinksFarSideShut", InRoom26(mo, 0) && !h.carried, Where(mo)); Next(); }
-		if (S()) Go(mo, 130, 1120);
+		if (S()) { Check("pinksFarSideShut", !InThen(mo) && mo.pos.x > 80 && abs(mo.pos.z - 144) < 1 && !h.carried, Where(mo)); Next(); }
+		if (S()) Go(mo, 130, 1138);                      // (clear of the candelabra)
 		if (S()) Push(mo, 180, 40);
-		if (S()) { Check("filledDoorwayShut", InRoom26(mo, 0), Where(mo)); Next(); }
+		if (S()) { Check("filledDoorwayShut", !InThen(mo) && mo.pos.x > 80 && abs(mo.pos.z - 144) < 1, Where(mo)); Next(); }
 		if (S()) Go(mo, 256, 1200);
 		if (S()) Go(mo, 385, 1200);
 		if (S()) Use(mo, 0);
 		if (S()) Push(mo, 0, 40);
-		if (S()) { Check("brassFrameShut", InRoom26(mo, 0) && !h.carried, Where(mo)); Next(); }
+		if (S()) { Check("brassFrameShut", !InThen(mo) && mo.pos.x < 432 && !h.carried, Where(mo)); Next(); }
 		// the stair drawn up while he is in the room: out by the hole, down into the yard
 		if (S()) { SetNow(STAIR, 0, false); Next(); }
 		if (S()) Wait(100);
-		if (S()) { Check("stairUpAgain", StairAt(0, 112) && StairAt(1, 112), Stair()); Next(); }
+		if (S()) { Check("stairUpAgain", StairAt(0, 112) && StairAt(1, 112), StairInfo()); Next(); }
 		if (S()) Go(mo, 256, 1200);
 		if (S()) Go(mo, 256, 1032);
 		if (S()) Go(mo, 256, 950);
@@ -2194,6 +2209,18 @@ class DayReturnTest : EventHandler
 		if (S()) Put(mo, 96, OFF + 700, 90);
 		if (S()) Push(mo, 90, 80);
 		AtZ(mo, "thenStairUpKeepsHimDown", 48);
+		// ... and PINK's far side THEN; the shutter in the brass frame
+		if (S()) Go(mo, -88, OFF + 860);
+		if (S()) Go(mo, -88, OFF + 1050);
+		if (S()) Go(mo, -80, OFF + 1120);
+		if (S()) Go(mo, 160, OFF + 1120);
+		if (S()) Go(mo, 160, OFF + 1200);
+		if (S()) Use(mo, 180);
+		if (S()) Push(mo, 180, 60);
+		if (S()) { Check("pinksFarSideShutThen", InThen(mo) && mo.pos.x > 80 && abs(mo.pos.z - 144) < 1 && !h.carried, Where(mo)); Next(); }
+		if (S()) Go(mo, 200, OFF + 1200);
+		if (S()) Push(mo, 0, 60);
+		if (S()) { Check("brassFrameShutThen", InThen(mo) && mo.pos.x < 432 && !h.carried, Where(mo)); Next(); }
 		if (S()) Done();
 	}
 
