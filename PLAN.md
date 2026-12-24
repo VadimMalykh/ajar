@@ -511,15 +511,17 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
   1. ~~**The 14th: from the bus to the machine.**~~ **Closed 2026-12-23** (task `map21-test-frame`): the field trials' crew
      takes it off the bus ("not ours"), the clock department hangs it in a test frame in the machine hall (MAP21), and
      nobody puts it in the machine before he does, on the 15th (MAP25).
-  2. **From the test frame on the 14th's evening to leaning NOW in MAP25's start hall** (until 2026-12-23: "out of the
-     machine again"). MAP25 starts with it leaning NOW in the start hall (`tools/map_opendoor.py`, in no frame).
-     Nothing says who took it down or where it was. Claude's note: it turns up on NOW's side, where there is
-     nobody but him, which leans to his own hand; not decided.
+  2. ~~**From the test frame on the 14th's evening to leaning NOW in MAP25's start hall**~~ **Left to the book,
+     2026-12-24: not to be built.** Vadim, asked which level should tell it and whether the novella's night of the 14th
+     is to be brought into line with the game: "I think we can left this in game as it is.
+     All that needed for the book, because a lot of things should be explain there."
+     The game stays as built: no level tells who took the door down or where it was, and MAP25 starts with it leaning
+     NOW in the start hall (`tools/map_opendoor.py`, in no frame). The novella (`/home/vadim/ajar-novella/`) tells it
+     in its own way, and the game is not changed to follow it (`STORY.md`, "Open, or unsaid on purpose").
 
-  Which level tells the second is open: MAP21 (where it hangs on the 14th's evening) or MAP25. The two questions of the
-  same day that go with it (who of THEN could have used the door; NOW day for day with THEN) are in `STORY.md`,
-  "Open, or unsaid on purpose", "To be settled". The session that takes it up settles the story with Vadim first and
-  writes it into `STORY.md`. **B**.
+  Nothing of the two gaps is left to build. The two questions of the same day (who of THEN could have used the door;
+  NOW day for day with THEN) stay where they are, in `STORY.md`, "Open, or unsaid on purpose", "To be settled": to
+  discuss, nothing to build until he says so.
 - ~~**The square NOW as the reference's place forty years on**~~ **Built 2026-12-13** (task `square-now`; PLAN.md,
   "The square with the bus is one place: the reference"): NOW the houses round the square over the open ground
   under the night sky at 512 (the museum's storeys dead and boarded), the depot's range NOW, the old bus a block,
@@ -73250,4 +73252,9 @@ scripts, nothing else.
   Vadim's to say: keep the novella's telling or bring it into line. Nothing there is touched;
   `/home/vadim/ajar-novella/game/places.md` follows the game after the merge.
 - How the door comes from the test frame on the 14th's evening to leaning NOW in MAP25's start hall ("Owed", MAP22).
+
+  **Both settled by Vadim, 2026-12-24:** "I think we can left this in game as it is.
+  All that needed for the book, because a lot of things should be explain there."
+  The game stays as built and tells neither; the book tells them, in its own way, and its `canon.md` is its own
+  sessions' to keep (nothing there was touched from here). Struck in "Owed", MAP22.
 - MAP21's proof took 2,766 MB of the build's 3 GB: a further door action in it may not fit.
