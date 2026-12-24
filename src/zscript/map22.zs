@@ -327,6 +327,8 @@ class AjarBayPart : Actor
 //      what the clocked door in 122 does to it; both shot: the level's total unchanged, two kills more
 //   25 the hotel NOW behind door 1 (Hotel25, below; TIMEOUT=600): its company, no door, key or frame; through the doorway
 //      both ways; its rooms open and nailed; the side frames' traces; the gallery's bones by the law; views at the end
+//   58 the fought walk (foughtwalk.zs): the walk of mode 1 on foot with the monsters in and no god mode, the hand fighting
+//      what it sees; the walk's own checks run with it, but for the posed ones (tools/fought.sh MAP22 58)
 class DayReturnTest : EventHandler
 {
 	const OFF = 12288;
@@ -474,6 +476,7 @@ class DayReturnTest : EventHandler
 			Vector2 d = walkGoal - mo.pos.xy;
 			double l = d.Length(), v = mo.vel.xy.Length();
 			if (l < 8 && v < 1.5) { walking = false; Keys(); }
+			else if (LedRound(pp)) return;
 			else
 			{
 				if (l > 2) mo.angle = VectorAngle(d.x, d.y);
@@ -510,11 +513,12 @@ class DayReturnTest : EventHandler
 		if (First())
 		{
 			walkGoal = (x, y); walking = true; pushing = false;
-			best = 1e9; bestAt = tic;
+			best = 1e9; bestAt = tic; again = ledFor = 0;
 		}
 		double d = (walkGoal - mo.pos.xy).Length();
 		if (d < best - 4) { best = d; bestAt = tic; }
 		if (!walking) { Next(); return; }
+		if (fought && again < 8 && tic - bestAt > 20 && DoorAgain(mo)) { again++; bestAt = pressedAt = tic; }
 		if (tic - bestAt > 105)
 		{
 			Check(String.Format("walkTo_%d_%d", x, y), false, Where(mo));
@@ -529,16 +533,20 @@ class DayReturnTest : EventHandler
 	void Through(Actor mo, double ang)
 	{
 		if (First()) { pushAngle = ang; pushing = true; walking = false; last = mo.pos.xy; jumped = false; afterJump = 0; }
-		if (!jumped && (mo.pos.xy - last).Length() > 100) { jumped = true; pushAngle = mo.angle; }
+		if (!jumped && fought) { if (BackInLine(mo, ang)) return; pushing = true; }
+		// (MODE=58: back from a fight to the door's very mouth he may slide through it again: then once more)
+		if (fought && jumped && (mo.pos.xy - last).Length() > 100) { jumped = false; afterJump = 0; pushAngle = ang; Info("slid back through the door: again, " .. Where(mo)); }
+		else if (!jumped && (mo.pos.xy - last).Length() > 100) { jumped = true; pushAngle = mo.angle; }
 		last = mo.pos.xy;
 		if (jumped && ++afterJump >= 14) { pushing = false; Keys(); Next(); return; }
 		if (Age() > 140) { Check("walkThrough", false, Where(mo)); pushing = false; Keys(); Next(); }
 	}
-	void Use(Actor mo, double ang) { mo.angle = ang; mo.pitch = 0; PressUse(mo); Next(); }
+	void Use(Actor mo, double ang) { if (BackInLine(mo, ang)) return; mo.angle = ang; mo.pitch = 0; PressUse(mo); Next(); }
 	void Wait(int n) { First(); if (Age() >= n) Next(); }
 	// Wait until key's bearer has come (at most n tics), then kill it, as the player would
 	void KillBearer(Actor mo, int key, int n)
 	{
+		if (fought) { BearerFought(mo, key); return; }
 		First();
 		let b = Bearer(key);
 		if (b && b.bearer)
@@ -549,6 +557,98 @@ class DayReturnTest : EventHandler
 			return;
 		}
 		if (Age() > n) { Check(String.Format("bearerOfKey%dCame", key), false, Where(mo)); Next(); }
+	}
+	// --- MODE=58, the fought walk (foughtwalk.zs): the walk of mode 1 with the monsters in and no god mode; while the hand
+	// holds the walk its clock (tic) stands. As in map21.zs
+	bool fought;
+	int again, ledFor, pressedAt;      // a leg's tries more at a door, its tics led round, when he pressed
+	bool FoughtHolds(PlayerPawn mo)
+	{
+		let fw = AjarFoughtWalk.Get();
+		fw.area = FoughtArea(mo);
+		return tic && fw.Holds(mo, String.Format("step %d, %s", step, fw.area));
+	}
+	// the part of the level he is in, by time, for the table's comparison of the runs
+	string FoughtArea(Actor mo)
+	{
+		double x = mo.pos.x, y = mo.pos.y;
+		string w = InThen(mo) ? "THEN, " : "NOW, ";
+		if (InThen(mo)) y -= OFF;
+		if (InT106(mo.pos)) return w .. "room 106 on its side";
+		if (x < HX + 2400) return w .. (x > HX - 48 ? "the hotel's lobby" : y > 160 ? "the hotel's halls" : "the hotel's room 106");
+		if (x > SX - 224) return w .. "the station";
+		if (y < -2400) return w .. (x < 640 && y > TY + 840 ? "the theatre's foyer and the rooms behind" : x < 1060 ? "the theatre's house and pit" : "the theatre's stage");
+		if (y > BY - 320) return w .. "the other stop";
+		if (x > 1300) return w .. (y > 1392 || mo.pos.z < -40 ? "the dome" : "the library");
+		if (x < -512) return mo.pos.z < -60 ? w .. "the museum's cellar" : y < -112 && x > -1200 ? w .. "the museum's hall" : x < -700 ? w .. "the museum's gallery" : w .. "the square";
+		if (x > 256 && y < -216) return w .. "the night room and its stair";
+		return w .. (y > 544 ? "the depot" : "the square");
+	}
+	// a door that shut again while he fought before it or in it: USE at it, as a player would; true: pressed
+	bool DoorAgain(Actor mo)
+	{
+		FLineTraceData t;
+		mo.LineTrace(mo.angle, 64, 0, TRF_THRUACTORS, 28, data: t);
+		if (t.HitType != TRACE_HitWall || !t.HitLine || (t.HitLine.special != 12 && t.HitLine.special != 13)) return false;
+		PressUse(mo);
+		Info(String.Format("step %d: the door ahead is shut: USE, %s", step, Where(mo)));
+		return true;
+	}
+	// a door's check after a fight before it (x, y its middle): shut again meanwhile, he goes back to where he pressed (the
+	// last leg's end), presses again and waits; true: the check may be made
+	int opens;
+	bool Opened(Actor mo, double x, double y)
+	{
+		if (!fought || DoorOpen(x, y) || opens >= 8 * 40) { opens = 0; return true; }
+		if (opens % 40 == 0 && (mo.pos.xy - walkGoal).Length() > 12 && Age() < 700) { AjarFoughtWalk.Get().Step(PlayerPawn(mo), walkGoal, 10); return false; }
+		mo.angle = VectorAngle(x - mo.pos.x, y - mo.pos.y);
+		if (opens++ % 40 == 0) { PressUse(mo); Info(String.Format("step %d: the door is shut again: USE, %s", step, Where(mo))); }
+		return false;
+	}
+	// a leg that gets nowhere is walked round on foot (foughtwalk.zs, Round); not while a door he pressed goes up; and
+	// the leg's own patience (Go) stands meanwhile, for so long at most
+	bool LedRound(PlayerPawn mo)
+	{
+		if (!fought || ledFor > 700 || (again && tic - pressedAt < 70) || !AjarFoughtWalk.Get().Round(mo, walkGoal)) return false;
+		ledFor++;
+		bestAt = tic;
+		return true;
+	}
+	// before a door that he goes through or uses: a fight has left him beside its line (the last leg's end, facing `ang`):
+	// back onto it first, by the hand's own step, or he pushes at the wall beside it; true: on the way
+	int lineTics;
+	bool BackInLine(Actor mo, double ang)
+	{
+		if (!fought) return false;
+		Vector2 d = mo.pos.xy - walkGoal;
+		double off = abs(d.x * sin(ang) - d.y * cos(ang));
+		if (off <= 8 || d.Length() > 256 || lineTics > 350) { lineTics = 0; return false; }
+		if (!lineTics++) Info(String.Format("step %d: %.0f beside the door's line: back, %s", step, off, Where(mo)));
+		pushing = walking = false;
+		Keys();
+		if (AjarFoughtWalk.Get().Step(PlayerPawn(mo), walkGoal, 5)) mo.vel = (0, 0, mo.vel.z);
+		stepTic = tic;
+		return true;
+	}
+	// n steps of mode 1 that only a pose can make: left out here, and said; true: they are
+	bool LeftOut(int n, string what)
+	{
+		if (!fought || cur != step) return false;
+		step += n;
+		entered = false;
+		Info(String.Format("left out, %d steps: %s", n, what));
+		return true;
+	}
+	// posed in mode 1, walked here
+	void Leg(Actor mo, double x, double y, double ang) { if (fought) Go(mo, x, y); else Put(mo, x, y, ang); }
+	// a key's bearer is the hand's: the walk waits here, a minute at most, until he is dead (his key is the player's then)
+	void BearerFought(Actor mo, int key)
+	{
+		First();
+		if (h.Has(mo, key)) { Info(String.Format("key %d's bearer dead, %d tics of the walk here", key, Age())); Next(); return; }
+		let b = Bearer(key);
+		if (Age() % 175 == 0) Info(String.Format("key %d's bearer %s; %s", key, b && b.bearer ? String.Format("a %s at (%.0f,%.0f,%.0f), health %d", b.bearer.GetClassName(), b.bearer.pos.x, b.bearer.pos.y, b.bearer.pos.z, b.bearer.health) : "has not come", Where(mo)));
+		if (Age() > 35 * 60) { Check(String.Format("bearerOfKey%dFought", key), false, Where(mo)); Next(); }
 	}
 	// --- room 106 on its side (tools/side22.py: MAP02's room moved by (HX, OFF); T106: U's floor its wall at y T106Y, he comes
 	// out of it southward)
@@ -586,8 +686,13 @@ class DayReturnTest : EventHandler
 		if (!mo) return;
 		th = AjarThenHandler.Get();
 		if (!th || !th.ready) return;
+		if (AjarFoughtWalk.On())
+		{
+			fought = true;
+			if (FoughtHolds(PlayerPawn(mo))) return;     // (the walk waits)
+		}
 		tic++;
-		int mode = CVar.GetCVar("ajar_autotest").GetInt();
+		int mode = fought ? 1 : CVar.GetCVar("ajar_autotest").GetInt();
 		if (tic == 1)
 		{
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
@@ -601,12 +706,12 @@ class DayReturnTest : EventHandler
 				else if (d.args[1] == 2) blue = d;
 				else if (d.args[1] == 4) yellow = d;
 			}
-			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+			if (!fought) mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
 			oldAtFirstTic = OldDoors();
 			Check("nobodyThenInPeace", MonstersThen() == 0, String.Format("%d alive then", MonstersThen()));
 			Info(String.Format("pick-ups lying then at the start: %d", ItemsThen()));
 			if (mode == 25) Hotel25Start();                   // (its company counted before it is removed)
-			if (mode != 2 && mode != 14)                      // (14: the turn's companies come to the gate)
+			if (mode != 2 && mode != 14 && !fought)           // (14: the turn's companies come to the gate)
 			{
 				let mi = ThinkerIterator.Create("Actor");
 				Actor a;
@@ -701,6 +806,7 @@ class DayReturnTest : EventHandler
 		}
 		// bones as steps: a HellKnight killed THEN in the lane before the depot's gate; NOW its bones are a step there,
 		// and the gate's sill NOW (56 over the lane since the two laws, tools/stepscan.py) is out of reach from it
+		if (LeftOut(8, "the bones as a step at the depot's gate NOW")) return;
 		if (S()) { KillThen(464, 400); Next(); }
 		if (S()) Wait(10);
 		if (S()) { let s = StepAt((464, 400)); Check("bonesOfAKnightKilledThenAStepNow", IsKnightsStep(s), StepInfo(s)); Next(); }
@@ -711,11 +817,12 @@ class DayReturnTest : EventHandler
 		if (S()) { Check("noWayIntoTheDepotNowFromTheBones", !InThen(mo) && mo.pos.y < 448 && mo.pos.z < 25, Where(mo)); ClearBones(); Next(); }
 		// the gate THEN, from its west side (posed: the way there needs keys 3 and 4): bolted, USE does nothing
 		if (S()) { Check("gateShutAtStart", GateShut(), String.Format("ceiling %.0f", CZ(GATE_X, OFF - 432))); Next(); }
+		if (LeftOut(4, "the night room's gate THEN, bolted from the west")) return;
 		if (S()) Put(mo, 470, OFF - 432, 0);
 		if (S()) Use(mo, 0);
 		if (S()) Wait(40);
 		if (S()) { Check("gateBoltedFromTheWest", GateShut(), String.Format("ceiling %.0f", CZ(GATE_X, OFF - 432))); Next(); }
-		if (S()) Put(mo, -64, OFF - 592, 90);
+		if (S()) Leg(mo, -64, OFF - 592, 90);
 		// the museum THEN: locked, no key 1
 		if (S()) Go(mo, -400, OFF - 368);
 		if (S()) Go(mo, -470, OFF - 368);
@@ -755,10 +862,24 @@ class DayReturnTest : EventHandler
 		if (S()) Go(mo, 192, OFF - 30);
 		if (S()) Through(mo, 90);
 		if (S()) { Check("line5ToStation", InThen(mo) && mo.pos.x > SX && mo.pos.x < SX + 2100, Where(mo)); Next(); }
-		if (S()) Put(mo, SX + 1640, OFF + 1250, 0);
+		if (fought)
+		{
+			if (S()) Go(mo, SX + 392, OFF + 466);
+			if (S()) Go(mo, SX + 392, OFF + 1106);
+			if (S()) Go(mo, SX + 520, OFF + 1154);
+			if (S()) Go(mo, SX + 1000, OFF + 1250);
+		}
+		if (S()) Leg(mo, SX + 1640, OFF + 1250, 0);
 		if (S()) Use(mo, 0);
 		if (S()) { Check("tookYellow", h.carried == yellow, h.said); Next(); }
-		if (S()) Put(mo, SX + 384, OFF + 70, 270);
+		if (fought)
+		{
+			if (S()) Go(mo, SX + 1000, OFF + 1250);
+			if (S()) Go(mo, SX + 520, OFF + 1154);
+			if (S()) Go(mo, SX + 392, OFF + 1106);
+			if (S()) Go(mo, SX + 392, OFF + 466);
+		}
+		if (S()) Leg(mo, SX + 384, OFF + 70, 270);
 		if (S()) Through(mo, 270);
 		if (S()) { Check("backFromStation", InThen(mo) && abs(mo.pos.x - 192) < 40 && mo.pos.y < OFF && mo.pos.y > OFF - 64, Where(mo)); Next(); }
 		// YELLOW in the 20's door 3 THEN (126): the depot THEN, the clocked door
@@ -838,6 +959,7 @@ class DayReturnTest : EventHandler
 		// no way in and nothing to hang it in; back in 124: no second turn
 		if (S()) Wait(70);
 		if (S()) { Check("bayDoorDownAfterTheTurn", BayShut() && DR().bayState == 2 && DR().bayHeld == 0, BayInfo()); Next(); }
+		if (LeftOut(11, "the clocked door before the fitters' shut bay in the yard THEN, and back in 124")) return;
 		if (S()) Use(mo, 90);
 		if (S()) Put(mo, -192, OFF + 960, 90);
 		if (S()) Push(mo, 90, 40);
@@ -855,7 +977,7 @@ class DayReturnTest : EventHandler
 		if (S()) { Check("nowMusicNow", th.musicThen == 0 && th.nowMusic == "AJM_ENF2" && (musplaying.name == "" || musplaying.name ~== "AJM_ENF2"), String.Format("now %s, playing %s", th.nowMusic, musplaying.name)); Next(); }
 		// the old door rule: old RED in 101 is rusted to its frame, and leads to the theatre NOW (the short cut the
 		// law gives: RED need not be carried across; PLAN.md, "The two laws in MAP21, MAP22 and MAP24")
-		if (S()) Put(mo, -192, -60, 90);
+		if (S()) Leg(mo, -192, -60, 90);
 		if (S()) Go(mo, -192, -24);
 		if (S()) { h.said = ""; Next(); }
 		if (S()) Use(mo, 90);
@@ -863,6 +985,13 @@ class DayReturnTest : EventHandler
 		if (S()) Through(mo, 90);
 		if (S()) { Check("oldRedNowLeadsToTheatreNow", !InThen(mo) && mo.pos.y > TY + 1000 && mo.pos.y < TY + 1700, Where(mo)); Next(); }
 		// now, without keys (posed: the walks are later): the museum and the dome locked
+		if (fought)
+		{
+			if (S()) Go(mo, -224, TY + 1024 + 48);        // (back by old RED, as he came)
+			if (S()) Through(mo, 270);
+			if (S()) { Check("backByOldRedNow", !InThen(mo) && abs(mo.pos.x + 192) < 40 && mo.pos.y < 0 && mo.pos.y > -300, Where(mo)); Next(); }
+		}
+		if (LeftOut(8, "the museum and the dome locked NOW without their keys")) return;
 		if (S()) Put(mo, -470, -368, 180);
 		if (S()) Use(mo, 180);
 		if (S()) Wait(30);
@@ -871,7 +1000,7 @@ class DayReturnTest : EventHandler
 		if (S()) Use(mo, 90);
 		if (S()) Wait(30);
 		if (S()) { Check("domeLockedNowWithoutKey2", DoorShut(1856, DOME_Y), Shut(1856, DOME_Y)); Next(); }
-		if (S()) Put(mo, 64, -60, 90);
+		if (S()) Leg(mo, 64, -60, 90);
 		if (S()) Go(mo, 64, -24);
 		if (S()) Through(mo, 90);
 		if (S()) { Check("backThen", InThen(mo) && mo.pos.y < OFF && abs(mo.pos.x - 64) < 40, Where(mo)); Next(); }
@@ -879,11 +1008,23 @@ class DayReturnTest : EventHandler
 		if (S()) Go(mo, -192, OFF - 24);
 		if (S()) Through(mo, 90);
 		if (S()) { Check("redToTheatreThen", InThen(mo) && mo.pos.y > OFF + TY + 1000 && mo.pos.y < OFF + TY + 1700, Where(mo)); Next(); }
-		if (S()) Put(mo, 950, OFF + TY + 680, 330);
+		if (fought)
+		{
+			if (S()) Go(mo, 176, OFF + TY + 1088);
+			if (S()) Go(mo, 176, OFF + TY + 880);
+			if (S()) Go(mo, 816, OFF + TY + 880);
+		}
+		if (S()) Leg(mo, 950, OFF + TY + 680, 330);
 		if (S()) KillBearer(mo, 2, 350);
 		if (S()) Wait(5);
-		if (S()) { Check("key2FromItsBearer", h.Has(mo, 2) && Said("It carried key 2."), h.said); Next(); }
-		if (S()) Put(mo, -224, OFF + TY + 1024 + 48, 270);
+		if (S()) { Check("key2FromItsBearer", h.Has(mo, 2) && (Said("It carried key 2.") || fought), h.said); Next(); }
+		if (fought)
+		{
+			if (S()) Go(mo, 816, OFF + TY + 880);
+			if (S()) Go(mo, 176, OFF + TY + 880);
+			if (S()) Go(mo, 176, OFF + TY + 1088);
+		}
+		if (S()) Leg(mo, -224, OFF + TY + 1024 + 48, 270);
 		if (S()) Through(mo, 270);
 		if (S()) { Check("backFromTheatreThen", InThen(mo) && abs(mo.pos.x + 192) < 40 && mo.pos.y < OFF, Where(mo)); Next(); }
 		// the dome THEN with key 2, carrying nothing: door 8, the 20's door 4, the library, the dome; out by its stair
@@ -898,7 +1039,7 @@ class DayReturnTest : EventHandler
 		if (S()) Go(mo, 1856, OFF + 1360);
 		if (S()) Use(mo, 90);
 		if (S()) Wait(30);
-		if (S()) { Check("domeOpensThenWithKey2", DoorOpen(1856, OFF + DOME_Y), Shut(1856, OFF + DOME_Y)); Next(); }
+		if (S() && Opened(mo, 1856, OFF + DOME_Y)) { Check("domeOpensThenWithKey2", DoorOpen(1856, OFF + DOME_Y), Shut(1856, OFF + DOME_Y)); Next(); }
 		if (S()) Go(mo, 1856, OFF + 1440);
 		if (S()) Go(mo, 1856, OFF + 1500);
 		if (S()) Wait(10);
@@ -931,11 +1072,24 @@ class DayReturnTest : EventHandler
 		if (S()) { Check("redIn101", F(101).door == red && red.args[0] == 201 && !F(121).door, String.Format("RED leads to %d; ", red.args[0]) .. h.said); Next(); }
 		if (S()) Through(mo, 90);
 		if (S()) { Check("redToTheatreNow", !InThen(mo) && mo.pos.y > TY + 1000 && mo.pos.y < TY + 1700, Where(mo)); Next(); }
-		if (S()) Put(mo, 540, TY + 1450, 0);
+		if (fought)
+		{
+			if (S()) Go(mo, 176, TY + 1312);
+			if (S()) Go(mo, 176, TY + 1472);
+			if (S()) Go(mo, 224, TY + 1504);
+			if (S()) Go(mo, 512, TY + 1504);
+		}
+		if (S()) Leg(mo, 540, TY + 1450, 0);
 		if (S()) Use(mo, 0);
 		if (S()) { Check("tookBlue", h.carried == blue, h.said); Next(); }
 		// out by the stage door's ledge (posed on it) and the pit: the other stop NOW; back by the 20's door 1
-		if (S()) Put(mo, 256, TY + 960, 0);
+		if (fought)
+		{
+			if (S()) Go(mo, 220, TY + 1514);
+			if (S()) Go(mo, 172, TY + 1450);
+			if (S()) Go(mo, 172, TY + 874);
+		}
+		if (S()) Leg(mo, 256, TY + 960, 0);
 		if (S()) Go(mo, 420, TY + 960);
 		if (S()) { Check("downIntoThePitNow", !InThen(mo) && abs(mo.pos.z + 48) < 1 && h.carried == blue, Where(mo)); Next(); }
 		if (S()) Go(mo, 570, TY + 960);
@@ -1010,11 +1164,11 @@ class DayReturnTest : EventHandler
 		if (S()) Go(mo, HX - 1120, OFF + 190);
 		if (S()) Use(mo, 270);
 		if (S()) Wait(40);
-		if (S()) { Check("room106Opens", DoorOpen(HX - 1120, OFF + 152), Shut(HX - 1120, OFF + 152)); Next(); }
+		if (S() && Opened(mo, HX - 1120, OFF + 152)) { Check("room106Opens", DoorOpen(HX - 1120, OFF + 152), Shut(HX - 1120, OFF + 152)); Next(); }
 		if (S()) Go(mo, HX - 1120, OFF + 108);
 		if (S()) { let sd = AjarSide.Get(); Check("key1InTheNicheOf106", sd.shelfU && sd.shelfT && sd.shelfU is "AjarKey1" && !h.Has(mo, 1), Where(mo)); Next(); }
 		if (S()) IntoFrame(mo, 270, true);
-		if (S()) { Check("key1RunIn106OnItsSide", InT106(mo.pos) && h.carried == blue && mo.health == 100, Where(mo)); Next(); }
+		if (S()) { Check("key1RunIn106OnItsSide", InT106(mo.pos) && h.carried == blue && (mo.health == 100 || fought), Where(mo)); Next(); }
 		if (S()) { let sd = AjarSide.Get(); if (sd.shelfT) shelfAt = sd.shelfT.pos.xy; Go(mo, shelfAt.x - 70, shelfAt.y); }      // (clear of the lamp out of the wall)
 		if (S()) Go(mo, shelfAt.x, shelfAt.y);
 		if (S()) { let sd = AjarSide.Get(); Check("key1TakenIn106OnItsSide", h.Has(mo, 1) && !sd.shelfU && !sd.shelfT && h.carried == blue, Where(mo)); Next(); }
@@ -1026,7 +1180,7 @@ class DayReturnTest : EventHandler
 		if (S()) { Check("key1RunOutOf106", h.Has(mo, 1) && h.carried == blue && mo.pos.y > OFF + 160, Where(mo)); Next(); }
 		if (S()) Go(mo, HX + 100, OFF + 224);
 		if (S()) Go(mo, HX + 256, OFF + 200);
-		if (S()) Put(mo, HX + 256, OFF + 60, 270);
+		if (S()) Leg(mo, HX + 256, OFF + 60, 270);
 		if (S()) Through(mo, 270);
 		if (S()) { Check("backFromHotel", InThen(mo) && abs(mo.pos.x + 320) < 40 && mo.pos.y < OFF, Where(mo)); Next(); }
 		// the brass door with keys 1 and 2 only: shut; the last fight waits for keys 3 and 4
@@ -1050,7 +1204,7 @@ class DayReturnTest : EventHandler
 		if (S()) Go(mo, -470, -368);
 		if (S()) Use(mo, 180);
 		if (S()) Wait(30);
-		if (S()) { Check("museumOpensNowWithKey1", DoorOpen(MUSEUM_X, -368), Shut(MUSEUM_X, -368)); Next(); }
+		if (S() && Opened(mo, MUSEUM_X, -368)) { Check("museumOpensNowWithKey1", DoorOpen(MUSEUM_X, -368), Shut(MUSEUM_X, -368)); Next(); }
 		if (S()) Go(mo, -580, -368);
 		if (S()) { Check("intoTheMuseumNow", InHall(mo, false), Where(mo)); Next(); }
 		if (S()) Go(mo, -470, -368);
@@ -1069,7 +1223,7 @@ class DayReturnTest : EventHandler
 		if (S()) Go(mo, 1856, 1360);
 		if (S()) Use(mo, 90);
 		if (S()) Wait(30);
-		if (S()) { Check("domeOpensNowWithKey2", DoorOpen(1856, DOME_Y), Shut(1856, DOME_Y)); Next(); }
+		if (S() && Opened(mo, 1856, DOME_Y)) { Check("domeOpensNowWithKey2", DoorOpen(1856, DOME_Y), Shut(1856, DOME_Y)); Next(); }
 		if (S()) Go(mo, 1856, 1440);
 		if (S()) Go(mo, 1856, 1500);
 		if (S()) Wait(10);
@@ -1102,11 +1256,11 @@ class DayReturnTest : EventHandler
 		if (S()) Go(mo, -470, OFF - 368);
 		if (S()) Use(mo, 180);
 		if (S()) Wait(30);
-		if (S()) { Check("museumOpensThenWithKey1", DoorOpen(MUSEUM_X, OFF - 368), Shut(MUSEUM_X, OFF - 368)); Next(); }
+		if (S() && Opened(mo, MUSEUM_X, OFF - 368)) { Check("museumOpensThenWithKey1", DoorOpen(MUSEUM_X, OFF - 368), Shut(MUSEUM_X, OFF - 368)); Next(); }
 		if (S()) Go(mo, -570, OFF - 368);
 		if (S()) KillBearer(mo, 4, 350);
 		if (S()) Wait(5);
-		if (S()) { Check("key4FromTheMancubus", h.Has(mo, 4) && Said("It carried key 4."), h.said); Next(); }
+		if (S()) { Check("key4FromTheMancubus", h.Has(mo, 4) && (Said("It carried key 4.") || fought), h.said); Next(); }
 		if (S()) Go(mo, -700, OFF - 300);
 		if (S()) Go(mo, -1120, OFF - 300);
 		if (S()) Go(mo, -1120, OFF - 400);
@@ -1125,7 +1279,7 @@ class DayReturnTest : EventHandler
 		if (S()) Go(mo, -570, OFF - 368);
 		if (S()) Use(mo, 0);
 		if (S()) Wait(30);
-		if (S()) { Check("museumOpensFromInsideWithKey1", DoorOpen(MUSEUM_X, OFF - 368), Shut(MUSEUM_X, OFF - 368)); Next(); }
+		if (S() && Opened(mo, MUSEUM_X, OFF - 368)) { Check("museumOpensFromInsideWithKey1", DoorOpen(MUSEUM_X, OFF - 368), Shut(MUSEUM_X, OFF - 368)); Next(); }
 		if (S()) Go(mo, -470, OFF - 368);
 		if (S()) { Check("outOfTheMuseumThen", InThen(mo) && mo.pos.x > -512 && h.carried == blue, Where(mo)); Next(); }
 		// the brass door: keys 3 and 4; the last fight; the stair; the gate; BLUE in HOME
@@ -1134,7 +1288,7 @@ class DayReturnTest : EventHandler
 		if (S()) Go(mo, 320, OFF - 180);
 		if (S()) Use(mo, 270);
 		if (S()) Wait(40);
-		if (S())
+		if (S() && Opened(mo, 320, OFF - 216))
 		{
 			Check("brassDoorOpensWithKeys3And4", DoorOpen(320, OFF - 216), Shut(320, OFF - 216));
 			Check("lastFightCameWithKeys3And4", Left(65) == 0, String.Format("%d still to come", Left(65)));
@@ -1172,7 +1326,7 @@ class DayReturnTest : EventHandler
 
 	override void WorldUnloaded(WorldEvent e)
 	{
-		if (!Testing() || CVar.GetCVar("ajar_autotest").GetInt() != 1) return;
+		if (!Testing() || (CVar.GetCVar("ajar_autotest").GetInt() != 1 && !fought)) return;
 		Console.Printf("AJARTEST outByTheWayOut=%d  (step %d, %s)", h && h.wayOutBuilt, step, e.NextMap);
 	}
 
