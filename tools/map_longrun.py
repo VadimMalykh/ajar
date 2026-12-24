@@ -858,6 +858,12 @@ SHAFT_WALL = PU
 FOOTPRINT = dict(ftex="AJIFR2")
 CRATE = dict(side="AJDSTOR", ftex="AJDSTOF")
 LANDING_CRATE = (1568, 672, 1632, 720)
+# The doorway's two leaves, 36 wide, 4 thick, 108 high, hung on the landing's side and standing open at both times (bodies;
+# NOW rusted, as they were left): the north one back flat against the landing's west wall, the south one, for which that
+# wall is too short, square to it. The corridor's faces of both are the ones seen. The way between them is 80, as it was.
+# MAP25 and MAP28 show the same leaves shut (post21.lift_shut).
+LEAF_N, LEAF_S = (1520, 624, 1524, 660), (1520, 540, 1556, 544)
+LEAF_H = post21.LIFT_HEAD - 4
 OFFICE_DESKS = [(2144, 528, 2240, 576), (2112, 680, 2208, 720)]
 DOCKETS = (2224, 688, 2288, 720)
 STORE_RACKS = [(1872, 832, 2128, 864)]
@@ -914,7 +920,16 @@ for c in t.copies:
     sign(c, (x1, y1), (x1, y2), (1, 0), CO, post21.LIFT_WORDS, post21.LIFT_HEAD)
     c.line((x2, y1), (x2, y2), upper=AR, **OVER)
     # the landing (its east edge shows the shaft's wall under it)
-    fit(c, LANDING, [(LANDING_CRATE, dict(CRATE, floor=LOW + 48) if c.then else FOOTPRINT)], **here)
+    # (in three strips, so that each leaf's face is one piece of line)
+    old = "" if c.then else "3"
+    leaf = dict(floor=LOW + LEAF_H, side="AJ21GE" + old, ftex="AJTRIMF")
+    x1, y1, x2, y2 = LANDING
+    fit(c, (x1, y1, x2, LEAF_S[3]), [(LEAF_S, leaf)], **here)
+    fit(c, (x1, LEAF_S[3], x2, LEAF_N[1]), [], **here)
+    fit(c, (x1, LEAF_N[1], x2, y2), [(LEAF_N, leaf), (LANDING_CRATE, dict(CRATE, floor=LOW + 48) if c.then else FOOTPRINT)],
+        **here)
+    c.line((LEAF_S[0], LEAF_S[3]), (LEAF_S[2], LEAF_S[3]), lower="AJ21GL" + old, exact="lower")
+    c.line((LEAF_N[2], LEAF_N[1]), (LEAF_N[2], LEAF_N[3]), lower="AJ21GR" + old, exact="lower")
     car(c, here)
     for x in (LANDING[2], OFFICE[0]):
         c.line((x, 528), (x, 536), lower=SHAFT_WALL)
@@ -947,7 +962,7 @@ lift_lever((1712, 528), (1776, 528), (0, -1))                                   
 lift_lever((2032, 528), (2096, 528), (0, -1))                                   # the office's
 lift_lever((1968, 736), (2032, 736), (0, -1))                                   # the stores', beside the way in
 t.cause(1700, 624, CAR_CAUSE, 2, tag=CAR)                                       # 0 down (found), 1 up
-t.target(1546, 708, CAR_CAUSE, z=44)                                            # seen from 104 NOW, through the doorway
+t.target(1556, 708, CAR_CAUSE, z=44)       # seen from 104 NOW, through the doorway, clear of the north leaf (1546 before it)
 t.locked(1540, 640, LOCKED)     # who says "Locked for the night." for every line with LOCKED: until 2026-12-24 the map had no
                                 # such thing, and the room doors THEN were silent too
 # the stores' back door and, NOW, its stair up to the corridor: both its doors open from inside alone (USE lines on

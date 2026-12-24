@@ -88,59 +88,58 @@ def shutter():
     return im
 
 
-def lift_door(shift, h=256, sealed=True):
-    """80 by `h`: the goods lift's doorway of MAP21 (tools/post21.py LIFT_WAY) shut, as MAP25 and MAP28 show it: the
-    corridor's wall (CO, look 2, hung from its ceiling, `h` over the floor) with MAP21's sign over the way, the way's
-    trim, and in it the lift's two steel leaves, 112 high, in the manner of MAP28's goods door (gfx_return.goods): ribs
-    with their rivets, a slit of wired glass each, a pull each at the seam. `sealed` (the 15th, in both maps): that
-    door's paper strip across the seam with its stamp, and its notice SEALED / EXPERIMENT 1."""
-    from gfx_quarter import narrow, narrow_width
-    import post21
-    head = post21.LIFT_HEAD
-    base = GI.on_wall(2, post21.LIFT_WAY_PART, 80, shift)
-    im = Img(80, h)
-    for y in range(h):
-        for x in range(80):
-            im.px[y * 80 + x] = list(base.px[y * 80 + x])
-    GI.plate(im, post21.LIFT_WORDS, 40, h - head - 15, 2)
-    top = h - head
+def lift_leaf(pull):
+    """36 by 108: one of the goods lift's two leaves (its doorway: tools/post21.py LIFT_WAY), the corridor's face of it,
+    in the manner of MAP28's goods door (gfx_return.goods): steel, three ribs with their rivets, a slit of wired glass,
+    the pull at the edge where the leaves meet (`pull`: "L" or "R", that edge in the picture). MAP25 and MAP28 show the
+    two shut (lift_shut()); in MAP21 they stand open on the landing (gfx_then.lift_leaves)."""
+    im = Img(36, 108, (70, 74, 80))
     steel, edge = (132, 140, 150), (70, 74, 80)
-    im.rect(0, top, 80, h, ALU)                                    # the trim, and its shadow on the leaves
-    im.rect(3, top + 3, 77, h, edge)
-    for x0 in (5, 41):
-        im.rect(x0, top + 5, x0 + 34, h - 3, steel)
-        im.rect(x0, top + 5, x0 + 34, top + 6, shade(steel, 1.2))
-        im.rect(x0, top + 5, x0 + 1, h - 3, shade(steel, 1.12))
-        im.rect(x0 + 33, top + 5, x0 + 34, h - 3, shade(steel, 0.8))
-        for y in (top + 14, top + 58, h - 14):                     # the ribs, riveted
-            im.rect(x0 + 1, y, x0 + 33, y + 3, shade(steel, 0.78))
-            im.rect(x0 + 1, y, x0 + 33, y + 1, shade(steel, 1.1))
-            for x in (x0 + 5, x0 + 17, x0 + 29):
-                im.disc(x, y + 1, 1.2, (206, 212, 220))
-        gx = x0 + 13                                               # the glass, its wires
-        im.rect(gx - 1, top + 25, gx + 9, top + 51, edge)
-        im.rect(gx, top + 26, gx + 8, top + 50, (40, 52, 62))
-        for y in range(top + 30, top + 50, 5):
-            im.rect(gx, y, gx + 8, y + 1, (72, 86, 96))
-        im.rect(gx + 3, top + 26, gx + 4, top + 50, (72, 86, 96))
-        px = x0 + 22 if x0 == 5 else x0 + 9                        # the pulls, either side of the seam
-        im.rect(px, top + 68, px + 3, top + 86, ALU)
-        im.rect(px + 3, top + 69, px + 4, top + 87, shade(steel, 0.6))
-    im.rect(39, top + 5, 41, h, (40, 44, 50))                      # the seam
-    im.rect(3, h - 3, 77, h, (54, 57, 62))                         # the sill
+    im.rect(1, 1, 35, 107, steel)
+    im.rect(1, 1, 35, 2, shade(steel, 1.2))
+    im.rect(1, 1, 2, 107, shade(steel, 1.12))
+    im.rect(34, 1, 35, 107, shade(steel, 0.8))
+    for y in (10, 54, 94):                                         # the ribs, riveted
+        im.rect(2, y, 34, y + 3, shade(steel, 0.78))
+        im.rect(2, y, 34, y + 1, shade(steel, 1.1))
+        for x in (6, 18, 30):
+            im.disc(x, y + 1, 1.2, (206, 212, 220))
+    im.rect(13, 21, 23, 47, edge)                                  # the glass, its wires
+    im.rect(14, 22, 22, 46, (40, 52, 62))
+    for y in range(26, 46, 5):
+        im.rect(14, y, 22, y + 1, (72, 86, 96))
+    im.rect(17, 22, 18, 46, (72, 86, 96))
+    px = 24 if pull == "R" else 9                                  # the pull (clear of the seal's strip when shut)
+    im.rect(px, 64, px + 3, 82, ALU)
+    im.rect(px + 3, 65, px + 4, 83, shade(steel, 0.6))
+    im.noise(1, 2621)
+    return im
+
+
+def lift_shut(sealed):
+    """80 by 112: the goods lift's doorway filled, its two leaves shut between their stops, as MAP25 and MAP28 show it at
+    the back of its reveal (post21.lift_shut). `sealed` (the 15th, in both maps): MAP28's goods door's paper strip across
+    the seam with its stamp, and its notice SEALED / EXPERIMENT 1. The 14th's evening it was still in use (MAP21)."""
+    from gfx_quarter import narrow, narrow_width
+    im = Img(80, 112, (54, 57, 62))
+    for x0, pull in ((4, "R"), (40, "L")):
+        leaf = lift_leaf(pull)
+        for y in range(108):
+            for x in range(36):
+                im.px[(y + 4) * 80 + x0 + x] = list(leaf.px[y * 36 + x])
+    im.rect(39, 4, 41, 112, (40, 44, 50))                          # the seam
     if sealed:
         paper, enamel, blue = (226, 220, 196), (244, 244, 238), (36, 64, 140)
-        im.rect(33, top + 10, 47, h - 8, paper)
-        im.frame(33, top + 10, 47, h - 8, (190, 182, 160), 1)
-        im.disc(40, h - 26, 5, (150, 40, 34))                      # the stamp, sealing wax red
-        im.disc(40, h - 26, 2.5, (186, 70, 58))
-        ny = h - 76                                                # the notice: z 76..58, eye height (as MAP28's)
-        im.rect(14, ny + 1, 67, ny + 19, (60, 60, 64))
-        im.rect(13, ny, 66, ny + 18, enamel)
-        im.frame(13, ny, 66, ny + 18, blue, 1)
-        words(im, "SEALED", 40 - 17, ny + 3, (150, 40, 34))
-        narrow(im, "EXPERIMENT 1", 40 - narrow_width("EXPERIMENT 1") // 2, ny + 11, blue)
-    im.noise(1, 2621)
+        im.rect(33, 10, 47, 104, paper)
+        im.frame(33, 10, 47, 104, (190, 182, 160), 1)
+        im.disc(40, 86, 5, (150, 40, 34))                          # the stamp, sealing wax red
+        im.disc(40, 86, 2.5, (186, 70, 58))
+        im.rect(14, 37, 67, 55, (60, 60, 64))                      # the notice: z 76..58, eye height (as MAP28's)
+        im.rect(13, 36, 66, 54, enamel)
+        im.frame(13, 36, 66, 54, blue, 1)
+        words(im, "SEALED", 40 - 17, 39, (150, 40, 34))
+        narrow(im, "EXPERIMENT 1", 40 - narrow_width("EXPERIMENT 1") // 2, 47, blue)
+        im.noise(1, 2622)
     return im
 
 
@@ -158,6 +157,6 @@ def make(out):
     for nm, (n, part, words, sh, w, head) in MM.SIGNS.items():
         out[f"textures/{nm}.png"] = GI.sign(n, part, words, sh, w, head).png()
     out[f"textures/{MM.POST_NOTICE}.png"] = LR.notice("AR", 2, 8, words=LR.TODAY).png()     # (the day: as the hall's)
-    out[f"textures/{MM.LIFT_FACE}.png"] = lift_door(MM.LIFT_SHIFT).png()                    # the goods lift's, sealed
+    out[f"textures/{MM.LIFT_FACE}.png"] = lift_shut(True).png()                    # the goods lift's leaves, sealed
     for sh, nm in MM.FACES.items():
         out[f"textures/{nm}.png"] = GI.face(2, "CO", sh, "").png()

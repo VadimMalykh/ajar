@@ -2057,7 +2057,7 @@ class LongRunTest : EventHandler
 		// --- the car sent down from NOW: a shot through the clocked door in 104 at the landing's target
 		if (S()) { HangIn(clocked, F(104)); Pose(mo, 1376, 200, 270); Next(); }
 		if (S()) Wait(20);
-		if (S()) { ShootAt(mo, 104, 124, (1546, OFF + 708, 14)); Next(); }
+		if (S()) { ShootAt(mo, 104, 124, (1556, OFF + 708, 14)); Next(); }
 		if (S()) Wait(80);
 		if (S()) { Check("shotDownThrough104", Cause(CARLIFT).setting == 0 && CarAt(-200), CarInfo()); Next(); }
 		if (S()) { Pose(mo, 1376, 200, 270); PressUse(mo); Next(); }
@@ -2110,7 +2110,11 @@ class LongRunTest : EventHandler
 		2010, 640, 1,      1900, 720, -120,   0,   // 14 NOW down the shaft to the stores' way in
 		2300, 8800, 1,     2060, 8860, 0,     1,   // 15 THEN the office, looking back at the clock and the shaft
 		1380, 500, 1,      1520, 590, -30,    0,   // 16 NOW the doorway from the corridor: its threshold
-		2100, 640, 1,      2352, 624, 0,      1    // 17 NOW the office's east wall, plain
+		2100, 640, 1,      2352, 624, 0,      1,   // 17 NOW the office's east wall, plain
+		1345, 8672, 1,     1510, 8780, 5,     1,   // 18 THEN the doorway from the pocket: MAP25 MODE 23's view of it
+		1345, 480, 1,      1510, 588, 5,      1,   // 19 NOW the same
+		1640, 8800, 1,     1520, 8786, -5,    1,   // 20 THEN the doorway from the landing: its two leaves open
+		1640, 608, 1,      1520, 594, -5,     1    // 21 NOW the same
 	};
 	void LiftViews(Actor mo)
 	{

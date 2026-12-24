@@ -73749,12 +73749,28 @@ hand. `all` adds the variants: he would be shut in without the lever on the car'
 stores' back door or the stair's top opening from inside; the other three levers and the target are not needed for that.
 `map` holds it to MAP21 as built (no frame, stand or door in the room, the levers, the doors' sides, the widths).
 
-**The doorway in MAP25 and MAP28** (`post21.LIFT_WAY`, the picture `gfx_opendoor_machine.lift_door`): the same place in
-the corridor's east wall, two steel leaves shut under GOODS LIFT, a face with nothing behind it. On the 15th (MAP25
-THEN and MAP28's 15th, one look) sealed with paper as MAP28's goods door is; on MAP28's 13th plain. USE says what each
-map says already: MAP25 "Locked." (the theatre's booth's), MAP28 "Sealed for the experiment. It stays shut today." on
-the 15th and "Locked for the night." on the 13th. The stores' back door's place (y 752..816) is beyond MAP25's grille,
-plain wall there; MAP28's copy ends before it.
+**The doorway is one place in MAP21, MAP25 and MAP28** (`post21.LIFT_WAY`; the second round of 2026-12-24). The same
+reveal, 16 deep, under the same sign, and the same two steel leaves (`gfx_opendoor_machine.lift_leaf`), by the day:
+
+| time | map | the leaves |
+|---|---|---|
+| the 13th, 23:45 | MAP28 THEN | shut: "Locked for the night." |
+| the 14th, evening | MAP21 THEN | open on the landing, the lift in use |
+| the 15th, 11:40 to 11:45 | MAP25 THEN, MAP28 SIDE (held) | shut and sealed with paper, SEALED / EXPERIMENT 1, one picture; USE: "Locked." in MAP25, "Sealed for the experiment. It stays shut today." in MAP28 |
+| forty years on | MAP21 NOW | open as they were left, rusted |
+
+- *The days* (nothing on screen names MAP21's: `timelabel.zs` leaves it out on purpose). MAP21's THEN is the 14th in
+  the evening: the calendar at the 14th, "EXPERIMENT 1 TOMORROW", "Locked for the night.". MAP25's is the 15th, 11:40 to
+  11:45 (the calendar, "EXPERIMENT 1 TODAY"); MAP28's are the 13th at 23:45 and the 15th held at 11:45, by its labels.
+  So the paper is put on after MAP21's evening, and the lift ridden there and the seal do not contradict.
+- *MAP28's sealed goods door* is not MAP21's door GOODS (the bay's, by frame 108: the Institute's white leaf with its
+  round window, shut THEN, "Locked for the night."), which is north of what MAP28's copy has. It stands where MAP21 has
+  the goods edge, the open way from the post to the corridor. That way is open in MAP21 THEN and also in MAP25 THEN, on
+  the same 15th on which MAP28 has it sealed: an older difference between MAP25 and MAP28, not touched here.
+- *In MAP21* the leaves are bodies, 36 wide, 4 thick, 108 high: the north one flat against the landing's west wall, the
+  south one square to it (that wall is too short there). The way is 80 wide as before. The target on the landing's north
+  wall moved 10 east (x 1556), clear of the north leaf for a shot from NOW through 104.
+- The stores' back door's place (y 752..816) is beyond MAP25's grille, plain wall there; MAP28's copy ends before it.
 
 **Small**: the doorway's threshold NOW had THEN's trim flat at THEN's light (170 beside 136): it is the corridor's
 floor and light now. The pale tile seen just through the doorway is another thing, and right: the clean floor where the

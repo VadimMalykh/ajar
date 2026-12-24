@@ -496,8 +496,28 @@ def _car_post(live, on):
     return im
 
 
+def lift_leaves(out):
+    """The goods lift's two leaves (gfx_opendoor_machine.lift_leaf: the ones MAP25 and MAP28 show shut) as they stand open
+    on MAP21's landing: AJ21GL and AJ21GR, the pull at the picture's left or right, AJ21GE their edges and backs; with
+    a 3 the same NOW, forty years on: dust, rust from the ribs and rivets, the glass blind."""
+    from gfx_longrun import ruin
+    from gfx_opendoor_machine import lift_leaf
+    edge = Img(64, 108, (108, 115, 124))
+    edge.noise(3, 2623)
+    for nm, im in (("AJ21GL", lift_leaf("L")), ("AJ21GR", lift_leaf("R")), ("AJ21GE", edge)):
+        out[f"textures/{nm}.png"] = im.png()
+        rnd = random.Random(nm)
+        ruin(im, len(nm) + ord(nm[-1]))
+        for _ in range(im.w * 2):                                 # rust: blooms along the ribs and up from the foot
+            x = rnd.randrange(im.w)
+            y = min(107, max(0, int(rnd.choice((12, 56, 96, 104)) + rnd.gauss(2, 5))))
+            im.disc(x, y, rnd.uniform(0.6, 2.4), shade(RUST if rnd.random() < 0.6 else RUST_D, rnd.uniform(0.6, 1.1)))
+        out[f"textures/{nm}3.png"] = im.png()
+
+
 def causes(out):
     import gfx
+    lift_leaves(out)
     import map_longrun
     from gfx import levers
     from gfx_institute import on_wall

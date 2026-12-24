@@ -14,8 +14,9 @@ manner (MAP11's walls of look 2, gfx_institute.on_wall; the plate's white enamel
   AJ28RSO  64 wide   (2026-12-20) AJ28RSG forty years on: MAP21's hall NOW over the same doorway, shut
   AJ28RCD  64 by 96  (2026-12-20) the same doorway shut, as MAP21 (the 14th) and MAP25 (the 15th) show it: the Institute's
                      double doors, no word; AJ28RCO the same forty years on (MAP21 NOW)
-  AJ28RGN  80 by 160 (2026-12-24) the goods lift's doorway of MAP21 shut, on the 13th, in the corridor's east wall (CO,
-                     shift 48); AJ28RGS the same on the 15th, sealed (gfx_opendoor_machine.lift_door: MAP25's AJMHGL)
+  AJ28RGN  80 by 112 (2026-12-24) the goods lift's doorway of MAP21 shut, on the 13th: its two leaves (on the 15th MAP25's
+                     AJMHGL, sealed: both gfx_opendoor_machine.lift_shut)
+  AJ28RGL  80 by 160 the wall over it, hung from the corridor's ceiling (CO, shift 48): GOODS LIFT, as MAP21's sign is
   AJ28RNP  128 wide  NO DOORS / PAST THIS POINT, the plate on the corridor's west wall by the turnstile, on the wing's
                      side (CO, the corridor 160 high, hung from its ceiling; shift 32)
 """
@@ -108,6 +109,17 @@ def no_doors():
     return im
 
 
+def lift_sign():
+    """80 by 160: the corridor's wall (CO, look 2, from its ceiling at 160) over the goods lift's doorway, MAP21's sign."""
+    import post21
+    base = GI.on_wall(2, post21.LIFT_WAY_PART, 80, 48)
+    im = Img(80, 160)
+    for i in range(80 * 160):
+        im.px[i] = list(base.px[i])
+    GI.plate(im, post21.LIFT_WORDS, 40, 160 - post21.LIFT_HEAD - 15, 2)
+    return im
+
+
 def goods(out):
     """The goods door, 96 wide, as AJBOLT is high (its steel the lowest 96, laid from the door sector's ceiling, the
     floor when shut): AJBOLT's steel as two leaves, their seam in the middle. AJ28RGD (the 13th) as it is."""
@@ -175,9 +187,9 @@ def make(out):
     out["textures/AJ28RCD.png"] = shut_calibration().png()
     out["textures/AJ28RCO.png"] = shut_calibration(True).png()
     out["textures/AJ28RNP.png"] = no_doors().png()
-    from gfx_opendoor_machine import lift_door                             # MAP21's goods lift's doorway, shut
-    for nm, seal in (("AJ28RGN", False), ("AJ28RGS", True)):
-        out[f"textures/{nm}.png"] = lift_door(48, 160, seal).png()
+    from gfx_opendoor_machine import lift_shut                             # MAP21's goods lift's doorway, shut
+    out["textures/AJ28RGN.png"] = lift_shut(False).png()
+    out["textures/AJ28RGL.png"] = lift_sign().png()
     # --- stage 2, the hill (tools/gfx_return_hill.py) ---
     import gfx_return_hill
     gfx_return_hill.make(out)
