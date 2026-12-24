@@ -74096,3 +74096,9 @@ passed, the sixth, "freedFrameLetsItOut", was not reached before the cfg's end (
 
 **Not checked**: nothing played by hand, nor the two in a real fight among the rooms' other monsters; a lodger that walks
 THEN by itself through a hung clocked door (only one put there by script); the lodgers together with the goods lift's room.
+
+**Joined with the goods lift and checked together** (the last round, 2026-12-24, on the package of 24359241, main's
+fought walk in it): the proof as before (16 door actions, 4,299,141 states, 0 stuck); MAP21 MODE 46 (26), 48 (26),
+1 (107), 2 (17), 9 (49), 44 (10); MAP24 MODE 6 (96); MAP25 MODE 23 (11); MAP28 MODE 5 (16) and 9 (66); MAP20 MODE 10
+(33): 0 failed in each. Not fought by script and not played by Vadim: the six monsters NOW of the lift's room, the two
+lodgers among the other monsters.
