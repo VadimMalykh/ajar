@@ -11,8 +11,10 @@ All of MAP10's town twice (tools/ajarthen.py, src/zscript/then.zs):
         over the shelter, whole (frame 105; its hole down into the shelter
         shut by Doom's stone); the other stop with the old 20; the
         observatory (library and dome: key 3 lies on the dome's floor); the
-        museum (great hall, gallery, cellar; PINK's store a secret). No hotel,
-        no station: doors 1 and 5 of the old bus are Doom's stone.
+        museum (great hall, gallery, cellar; PINK's store a secret); the hotel
+        (line 1, MAP02's excerpt as MAP10 has it, with MAP10's company and
+        pick-ups; optional, nothing the way out needs is in it). No station:
+        door 5 of the old bus is Doom's stone.
   THEN  forty years earlier, by day, NOW + OFF (12288 north): the new bus, the
         kiosk shut (its door a plain wall; behind its barred window the same
         room as NOW's, bare), the shelter, the depot (off its yard the
@@ -28,7 +30,7 @@ All of MAP10's town twice (tools/ajarthen.py, src/zscript/then.zs):
         side), the brass frame HOME and frame 125 east of it.
 
 The 10's doors (south face 1..6, back 7 and 8), THEN / NOW:
-  1  the hotel (doorway 1)                 / Doom's stone
+  1  the hotel (doorway 1)                 / the hotel (doorway 10)
   2  frame 121, RED hangs in it             / frame 101
   3  GREEN's far side, shut (no GREEN)      / the same
   4  frame 124, any door                    / frame 104, any door
@@ -47,9 +49,10 @@ sides): the museum's (key 1), the dome's (key 2), the shelter's brass door
 
 The turn (map22.zs): the first time the clocked door hangs in a twinned
 frame. Ambush cause 64 (the turn) brings every THEN place its company, each
-when the player is next there (near=); three of them carry keys (args[4]): key
-1 the hotel lobby's baron, key 2 the theatre's baron in the orchestra pit, key
-4 the museum's mancubus in the great hall. Key 3 taken (cause 3): the dome's
+when the player is next there (near=); two of them carry keys (args[4]): key 2
+the theatre's baron in the orchestra pit, key 4 the museum's mancubus in the
+great hall. (Key 1 lies in the hotel's room 106 THEN, on its side: side22.py;
+the baron on the hotel's gallery carries nothing.) Key 3 taken (cause 3): the dome's
 ambush now. Cause 65 with args[4] 34: keys 3 and 4 both in hand, the last
 fight at the stop then. BLUE taken (cause 10 + BLUE): the theatre now's
 ambush, an arch-vile with it. The gate's bolt drawn (AMBUSH_BOLTS): a small
@@ -264,12 +267,11 @@ for c in t.copies:
         MOUTHS[c.when, n + 1] = mouth
     if c.now:
         S.line(*south[3], upper="AJBN0")                                         # 4: the plate lost
-        stone(S, *south[0], (0, 1))                                              # 1 and 5: Doom's stone NOW
-        stone(S, *south[4], (0, 1))
+        stone(S, *south[4], (0, 1))                                              # 5: Doom's stone NOW (1: the hotel NOW)
         stone(S, *south[5], (0, 1), trim=BRASS)                                  # 6: MAP10's brass frame, stone in it
         stone(S, (288, -208), (352, -208), (0, -1), trim=BRASS)                  # ... and the shelter's, facing it
-        # (a lamp for GREEN, which is not in the level, is never lit: doors 1, 3, 5 and 6 run nowhere NOW)
-        ajarmap.route_board(S, (512, -56), [(1, GREEN), (2, 101), (3, GREEN), (4, 104), (5, GREEN), (6, GREEN),
+        # (a lamp for GREEN, which is not in the level, is never lit: doors 3, 5 and 6 run nowhere NOW; 1 always runs)
+        ajarmap.route_board(S, (512, -56), [(1, None), (2, 101), (3, GREEN), (4, 104), (5, GREEN), (6, GREEN),
                                             (7, 102), (8, None)], step=(0, -16))
     else:
         ajarmap.route_board(S, (512, -56), [(1, None), (2, 121), (3, GREEN), (4, 124), (5, None), (6, 123),
@@ -886,6 +888,30 @@ for a, b, tex in (((HX + 224, 0), (HX + 288, 0), ten.HOTEL["wall"]),
                   ((SX + 1088, 1280), (SX + 1152, 1280), "AJ5A1")):
     over(St, a, b, tex)
 
+# =================================================================================================================
+# THE HOTEL NOW (line 1 of the old bus; PLAN.md, "MAP22: the hotel NOW behind door 1"): MAP10's hotel, by the same calls
+# as there and at the same place, which is THEN's less OFF (map_hinges10.py, "the places the lines go"): rooms 101 to 104
+# open, 105 and 106 nailed up, the side frames' traces (tools/sidetrace.py: frame A poured full in the lobby's floor,
+# frame B bricked over the gallery's doorway, the doorway to the garden a blind recess). An optional place: no door, no
+# key, no frame, no Stray door's place. MAP22's own against MAP10's: no RED leaning here, and no fixed old bones on the
+# gallery (bones off): here they come by the law (then.zs, kennel.zs), where the baron was killed THEN.
+# Its things (MAP10's company and pick-ups) are laid at the very end of the fights, below, so that no other thing's
+# place in the order moves (Map._skills). After THEN's: what is done above to the pictures of THEN is done to THEN alone.
+# =================================================================================================================
+import sidetrace                                                        # noqa: E402
+assert t.then.dx == 0 and t.then.dy == OFF[1]
+_ft = len(m.things)
+hotel_now = ajarmap.excerpt(m, map_hinges2.m, (256, 96), HX, 0)
+sidetrace.blind(m, HX, 0, 160, 144)
+HOTEL_NOW = [th for th in m.things[_ft:] if (th["x"], th["y"]) != (HX - 16, 272)]     # (the candle whose niche stayed behind)
+del m.things[_ft:]
+assert hotel_now[0] == hotel[0], ("the hotel's two times do not pair", hotel_now[0], hotel[0])
+ajarmap.doorway(Sn, 10, *MOUTHS[NOW, 1], (0, 1), 0, *hotel_now[0])
+for a, b, tex in (((HX + 224, 0), (HX + 288, 0), ten.HOTEL["wall"]),
+                  ((HX - 352, -64), (HX - 352, 0), ten.HROOM["wall"]), ((HX - 368, -64), (HX - 368, 0), "AJ2T1"),
+                  ((HX - 1696, 848), (HX - 1632, 848), "AJ2KW")):
+    over(Sn, a, b, tex)
+
 
 # --- walls that carry on (MAP10's rules 2 and 3, map_hinges10.py) ----------------------------------------------
 def carried(ld, sides, a, b, si, other, given):
@@ -952,7 +978,8 @@ for key, p in list(m.lineprops.items()):            # the hotel's windows' revea
         if sill and room and sill["ftex"] == "AJTRIMF" and sill["ceil"] - sill["floor"] == 56:
             laid_from(sill, room)
             laid_from(sector_at(mx + s * ux * 10, my + s * uy * 10), room)
-laid_from(sector_at(HX + 1800 + t.then.dx, 224 + t.then.dy), sector_at(HX + 1700 + t.then.dx, 224 + t.then.dy))
+for c in t.copies:                                  # (the attic, from its shaft)
+    laid_from(sector_at(HX + 1800 + c.dx, 224 + c.dy), sector_at(HX + 1700 + c.dx, 224 + c.dy))
 
 # =================================================================================================================
 # DOORS
@@ -1404,6 +1431,12 @@ _first = len(m.things)
 for x, y, what, tid in KEPT:
     St.thing(x, y, KEPT_T, args=(tid, what))
 mark("posts", _first)
+# the hotel now (above): MAP10's company, standing as there (not the square's: the turn does not wake it), and its
+# pick-ups. Last of the fights' things
+_first = len(m.things)
+m.things += HOTEL_NOW
+mark("hotel now", _first)
+assert not [th for th in HOTEL_NOW if th.get("id") or th["type"] == ajarmap.BONES_T], "the hotel now: a tid, or fixed bones"
 
 # --- the budget, part by part: each part now pays for itself (ammunition at least 1.6 times its monsters' health
 # on "Resident"); the fights then (the square's waves, the districts', the last one) are paid for by the square
@@ -1420,7 +1453,7 @@ for level in (3, 1):
     idx = [i for i, p in PART_OF if p in PAY_THEN]
     BUDGET[("square, museum, observatory now and then", level)] = budget.reckon(
         [m.things[i] for i in idx], [SKILLS[i] for i in idx], level)
-for part in ("theatre now", "depot now", "stop2 now", "museum now", "observatory now",
+for part in ("theatre now", "hotel now", "depot now", "stop2 now", "museum now", "observatory now",
              "square, museum, observatory now and then"):
     r = BUDGET[(part, 3)]
     assert r["dmg"] >= 1.6 * r["hp"], budget.line(part, r, 3)
