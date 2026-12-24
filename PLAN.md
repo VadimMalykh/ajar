@@ -1034,6 +1034,10 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   the left leaf hung in S at the start and the row's refusal of door 3, and Doom's company stands in the walks' way.
   To do: each of the ten read (the test's age, or a fault of the game: then stop and say so), the mode mended, four
   runs in a row with none failed. **C**.
+- **MODE 25 fails 6 of its 36 checks** (found 2026-12-24 by task `tests-steady-map27-skills`, seen on 2026-12-23
+  already; not looked into, so whether the test or the game is at fault is not known): `nightRise8SlaveDoor`, `nightRise24SlaveDoor`,
+  `nightRise40SlaveDoor`, `nightFall40SlaveDoor`, `nightFall24SlaveDoor`, `nightFall8SlaveDoor`, at skill 3 and on Night
+  shift alike, on main's package. To do: find which of the two is wrong, then mend it. **C**.
 - **Open of MAP27 on 2026-12-23, in one place** (Claude on Fable; brought up to date the same evening, after the
   tasks `map27-row-leaf` and `map27-mode11-steady`): MODE 18, the item above; the gate's leaves as bodies (under
   "Doom's own doors", below: only if the flat leaf bothers Vadim in play); the music's stand-ins (his to choose);
@@ -1140,7 +1144,7 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   **Still owed of it, for play to settle**: the secret way crosses the hall twice with the tenant alive in it and
   nothing has measured how hard that is (the hall has no cover; killing it shuts the wall AFTER); the mastermind
   comes at every skill (what stands in for it at skills 1 and 2 is not decided) (decided 2026-12-23, Vadim: "No, keep
-  mastermind"); skills 4 and 5 not run; the
+  mastermind"); the
   hole's soffit shows grey at a close slant; from far the gatehouse's floor is a sliver through the opening; the
   log page's "Door 5." names a door the level no longer has (asked of Vadim 2026-12-07); **the secret way had no clue
   and was not counted** (Vadim, 2026-12-08, from play: all 17 secrets found, no secret exit; he killed the
@@ -1869,7 +1873,6 @@ figure goes, the capsule door's look, RED leaving his hands, sound through the m
   stalls, several tics run at once and the press is lost. Old cfg, plain: 4 of 4 runs passed (load 6 to 24, wound at
   t 1701 to 1703); its container paused by turns round t 1700: failed 2 of 2, as on 12-10 (0, by the script at 1771).
   `tools/smoke_MAP33_6.cfg` now holds USE 40 tics (the script's fallback is at 70): 2 of 2 passed with the same pauses.
-  Likely open to the same: the cfgs that hold USE 3 to 12 tics (TEST_2, LAST_2, THIRD_4, 9, WATER_4, MAP33_2, 4).
 - ~~**An idea, to design (Vadim, 2026-12-18): the goes help each other.** "Level idea was that several temporal
   copies are going through the map together. But in practice they only place where they're really together is the
   last room. Maybe we can at least add something like, in my earlier go I see something that would help me later."
@@ -1880,10 +1883,6 @@ figure goes, the capsule door's look, RED leaving his hands, sound through the m
   (the design and the first checks: "...: the rough version", before it). Nothing of it is owed. Not yet seen by
   him: the two bays the chaingunners left (R's south wall and east wall), shut with the stores' shutter picture
   after his play.
-- **A test to mend: the lab THIRD's mode 8, `longRWon`, fails 1 of 17**, on main's package too (found 2026-12-23 in
-  this task's checks of the other maps; not this task's). It asks at tic 40 whether R is won, 38 tics after its
-  script kills the posts; since 2026-11-24 a dying pain elemental still counts, and one of R's posts is one. The
-  mend: ask later (`src/zscript/thirdtest.zs`, the cfg of THIRD's mode 8). No change of play.
 
 ### MAP34 "Borrowed Time"
 
@@ -73550,3 +73549,42 @@ run MAP17's `throughGreenToTheKiln` failed. Every other check of the two walks p
 `map17.zs`, `map30test.zs` differ, `foughtwalk.zs` is new, and `map12.zs`, which main had moved meanwhile; every map and the classic package
 identical. The modes with checks on that package, 0 failed each: MAP30 1, 2, 3, 5, 10, 12 to 17, 19, 21, 23, 26, 27, 28, 30, 31, 32, 34, 36,
 37, 39, 44, 45, 46; MAP17 1 to 4, 7 to 10, 12 to 18; LOOP 1 and 2. Not run: the modes that only take pictures.
+
+## Tests made steady, and MAP27 at skills 4 and 5 (2026-12-24, task tests-steady-map27-skills; a worker on Opus for Claude on Fable)
+
+Tests only: against main's package (94726294, the task's start) `zscript/thirdtest.zs` and `zscript/map27test.zs` alone
+differ, no map; the classic package is the same. Struck in "Owed": MAP33's two, MAP27's "skills 4 and 5 not run".
+
+**1. The lab THIRD's mode 8, `longRWon`.** It asked at tic 40 of go 2, while R's pain elemental was still dying, and a
+dying one holds its hall (the rule since 2026-11-24 stays). Now the script kills what lives of R, the lost souls that flew
+out of it too, until R is won, and asks then; not won by tic 700 it fails. The clock is wound on only after it. Ten runs in
+a row and one on the last build: 17 checks each, none failed; R won at tic 46 to 49. The lab's other modes: 3 53, 4 37, 5 25,
+6 52, 7 58, 9 20, none failed.
+
+**2. USE held 40 tics** in six cfgs: TEST_2 (three presses), LAST_2, THIRD_4, THIRD_9, WATER_4, MAP33_2 (3 to 12 before);
+MAP33_4's held 40 already. A hold is one press: it loads the save of a dead player, or takes a door once. In TEST_2 the
+third press comes 37 tics later, so that the second is let go 40 tics before it.
+Each twice plain and once with its container paused by turns (0.5 s of every 0.62 s, from 2.5 s before the press to 4 s
+after; TEST_2 all the run through), none failed: THIRD_4 37, THIRD_9 20, LAST_2 49, WATER_4 18, MAP33_2 60, MAP33_4 189;
+TEST_2 has no checks, its log shows BLUE taken, hung and taken. The old cfgs, once each with the same pauses: the press lost
+in THIRD_4, THIRD_9, WATER_4 and TEST_2, not in LAST_2 and MAP33_2.
+`smoke_PRESS_5.cfg` (3 tics) holds 40 too, the same day: its one press begins the level again after the paradox, and its
+shots are taken before it. On main's package twice plain and once paused by turns round the press: 7 checks each, none
+failed. The old cfg, once with the same pauses, passed too.
+
+**3. MAP27 at skills 4 and 5.** The game has four difficulties (`src/mapinfo.txt` clears Doom's five), the fourth "Night
+shift" with Doom's hard monsters: `+skill 4` is taken as it (MODE 5 tried: "skill 3", 289 monsters, 15 checks). So there is
+no skill 5 to run, and all below is `EXTRA="+skill 3"`. Until now only MODE 11 had been run there.
+Every counting mode but 18, checks passed: 1 70 (ends in MAP26), 2 75, 3 55, 4 68, 5 15, 7 95 (ends in MAP34), 8 11, 10 18,
+11 50, 14 19, 15 3, 19 18, 20 12, 21 26, 22 5, 27 3, 29 3, 30 9, 31 2, 35 23, 38 11, 39 17, 41 19: none failed. The tenant's
+times are skill 3's (MODE 19: its first shot 238 tics after the gate is whole, he is out by the PINK side at 125).
+- **MODE 6 failed 7 of 72: the test's fault, mended.** The test holds id's monsters still, and on Night shift one more
+  cacodemon of id's stands in pit 25, on the walk from the fall to the pad: round it he was 192 tics on the way, not 111, and
+  died of the lava, and six checks after it failed because he was dead. In `PitFall` what the test holds still is not solid now.
+  Three runs on Night shift and one on skill 3: 72 each, none failed.
+- **For play**: "Night shift" makes the lava's hurt half as much again. A fall into pit 63 from the farthest corner, walked
+  straight to the pad, left 10 to 40 of 100; the longer way round the cacodemon in pit 25 killed.
+- MODE 25 fails the same 6 of 36 as at skill 3 (`night...SlaveDoor`, known since 2026-12-23, on main too). Not mended.
+- MODE 18 not run and not counted: its known failures wait for Vadim's word ("Owed", MAP27).
+- The views (9, 12, 13, 16, 17, 23, 24, 26, 28, 32 to 34, 36, 37, 40, 42) count nothing and were not run. No test fights: how
+  hard the fights are on Night shift is still for play to say.

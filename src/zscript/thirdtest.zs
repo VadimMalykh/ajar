@@ -689,6 +689,8 @@ extend class AjarTimeHandler
 	// a long go: go 1 of 21000 tics; from go 2 it is sampled to its end by winding the clock on
 	static const int SAMPLES[] = { 3000, 6000, 9000, 12000, 15000, 18000, 20000, 20500 };
 	int ttSample;
+	bool ttLongWon;                          // R was asked for
+	const LONG_WON_BY = 700;                 // not won by then: it fails (the first self comes far later)
 	void Third8(PlayerPawn mo, int t)
 	{
 		NewGo3();
@@ -721,14 +723,23 @@ extend class AjarTimeHandler
 			// R is won at once, so that the first self may cross the gantry
 			for (int i = 0; i < postIs.Size(); i++) if (postIs[i] && postIs[i].health > 0) postIs[i].DamageMobj(mo, mo, 10000, 'None');
 		}
-		if (o > 1 && o < 40 && o % 5 == 0)
+		// asked when the deaths are over, not at a tic set beforehand: one of R's posts is a pain elemental, which holds the
+		// hall while it dies and leaves lost souls, and one of those may fly out of R and holds it still (HallLives)
+		if (o > 1 && !ttLongWon)
 		{
-			let it = ThinkerIterator.Create("Actor");
-			Actor m;
-			while (m = Actor(it.Next())) if (m.bIsMonster && m.health > 0 && HallAt(m.pos.xy) == r) m.DamageMobj(mo, mo, 10000, 'None');
+			if (o % 5 == 0)
+			{
+				let it = ThinkerIterator.Create("Actor");
+				Actor m;
+				while (m = Actor(it.Next())) if (m.bIsMonster && m.health > 0 && HallAt(m.pos.xy) == r) m.DamageMobj(mo, mo, 10000, 'None');
+				for (int i = 0; i < hallOwn.Size(); i++) if (hallOwn[i] && hallOwnOf[i] == r && hallOwn[i].health > 0) hallOwn[i].DamageMobj(mo, mo, 10000, 'None');
+			}
+			if (wonTic[r] < 0 && o < LONG_WON_BY) return;
+			ttLongWon = true;
+			Console.Printf("AJARTEST info long: R won at %d", wonTic[r]);
+			Check("longRWon", wonTic[r] >= 0 && !HallLives(r));
 		}
-		if (o == 40) Check("longRWon", wonTic[r] >= 0);
-		if (o >= 40 && ttSample < SAMPLES.Size() && (t3Step == 0 || o == t3Mark + 10))
+		if (o >= 40 && ttLongWon && ttSample < SAMPLES.Size() && (t3Step == 0 || o == t3Mark + 10))
 		{
 			if (t3Step == 1 || t3Step == 0)
 			{
