@@ -1664,10 +1664,12 @@ version, not the map. Owed**, each struck by the task that builds it:
 - ~~**The bus keeps its frames**~~ (Vadim, 2026-12-20: "Maybe at least number of frames we could keep, but make some
   of them functional or not based on timeline?") **Built 2026-12-23** (task `map30-bus-places`; "MAP30: the bus keeps
   its eight door places", at the end): the bus has its eight door places at each of the four times; the round's three
-  doorways stay as they were, every other place is shut. **Not seen by him.**
+  doorways stay as they were, every other place is shut. **Seen by him 2026-12-24: "map30 bus - ok".**
 - **The bus's place 3** is MAP30's doorway between NOW and AFTER, where MAP10, MAP22 and MAP29 show GREEN's shut far
   side at the same place. Put to him 2026-12-23 with the bus's eight places, not answered: leave it, or move the
-  doorway to place 6 (the brass one, LINE 6, the one line the story lets lead forward).
+  doorway to place 6 (the brass one, LINE 6, the one line the story lets lead forward). 2026-12-24, with the table
+  of the eight places and this question before him: "map30 bus - ok". Claude's reading, told to him the same day:
+  the doorway stays at place 3; his to say otherwise.
 - **The flood's balance, by his play.** Measured in the lab (few runs): the gallery can be held for a minute or more
   while the ammunition lasts (he dies there after 52 to 164 s), and dropping at once and running to RED costs nothing
   (2.3 s, no damage). If the gallery must not be held: less ammunition, fliers earlier in the mix, or a way up for
@@ -2369,7 +2371,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    play; MAP25's MODE 17 (`map25-mode17-steady`). Next by 15's list: MAP21's three (no design), MAP22's three (the
    findings put to him 2026-12-23, not answered), MAP33's Pair (no design); and startable without his word: the
    fought walk by script (17 on, and MAP30's), MAP24's MODE 12, MAP25's pocket before the machine's leaf. Not seen by
-   him yet: MAP30's bus with its eight places, the staff pictures (MAP11, MAP21, MAP24, MAP25).
+   him yet: ~~MAP30's bus with its eight places~~ ("map30 bus - ok", 2026-12-24), the staff pictures (MAP11, MAP21,
+   MAP24, MAP25).
 
 ## Pitch
 
