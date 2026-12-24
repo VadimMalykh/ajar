@@ -844,12 +844,18 @@ FACES = {"N": ((-512, 992), (512, 992)), "W": ((-512, 544), (-512, 992)), "E": (
 # what is drawn on the yard's walls (MAP22, MAP28; the plain names a map writes, THEN before MAP22's look and as MAP28
 # writes them): face, from, to (along the face from its left, as FACES), the names THEN and NOW it wears on the
 # garage's ground storey (gfx_depot.garage_dressing draws them)
-DRESSED = {"AJ22HD": ("N", 576, 640, "AJBHHD0"), "AJJ1HD0": ("N", 576, 640, "AJBHHD0"),
-           "AJ22HDN": ("N", 576, 640, "AJBHHDN"),
-           "AJ22FD": ("N", 640, 704, "AJBHFD0"), "AJJ1FD0": ("N", 640, 704, "AJBHFD0"),
-           "AJ22FDN": ("N", 640, 704, "AJBHFDN"),
+DRESSED = {"AJ22HD": ("E", 192, 256, "AJBHHD0"), "AJJ1HD0": ("E", 192, 256, "AJBHHD0"),
+           "AJ22HDN": ("E", 192, 256, "AJBHHDN"),
+           "AJ22FD": ("E", 256, 320, "AJBHFD0"), "AJJ1FD0": ("E", 256, 320, "AJBHFD0"),
+           "AJ22FDN": ("E", 256, 320, "AJBHFDN"),
            "AJ22P4": ("N", 704, 832, "AJBHDP0"),
+           "AJ22CS": ("N", 400, 448, "AJBHCS0"), "AJ22CSN": ("N", 400, 448, "AJBHCSN"),      # the crew's doorway
            "bays": ("W", 64, 192, "AJBHBY0"), "nosmoke": ("E", 320, 384, "AJBHNS0")}
+# the depot's first-aid post (MAP22 at both times, MAP28's night of the 13th): its niche's mouth and its handle on the
+# yard's east wall, between the wing's door (y 804..844) and NO SMOKING (y 608..672). Until 2026-12-25 it was on the
+# north wall, handle x 64..128, niche 128..192: PINK's room's fire stair hangs there (tools/pinkstair22.py)
+DEPOT_POST = ((512, 736), (512, 672))
+DEPOT_POST_HANDLE = ((512, 800), (512, 736))
 BRICK_LOOK, BRICK_LOOK_Y = "AJJ1DB0", 16   # MAP22's look's brick of the yard (F 48; drawn for 48..144, 96 high) as
                                             # MAP28, MAP29 and MAP30 lay it by day: from the sky's 512 down 16, as the
                                             # look's hook lays it in MAP22 (its top row at the fence's 144)

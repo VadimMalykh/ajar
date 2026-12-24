@@ -11,6 +11,7 @@ Coordinates: x and y the yard's (NOW's), moved to the actor's foot at the end; z
 """
 import random
 
+import gfx_crew22
 import gfx_dayreturn as DR
 import pinkstair22 as P
 from gfx import Img, shade, unpng
@@ -102,10 +103,12 @@ def make(out):
     for now, n in ((False, ""), (True, "N")):
         out[f"textures/AJ22TS{n}.png"] = plate(now, True).png()
         out[f"flats/AJ22TP{n}.png"] = plate(now, False).png()
-    brick = unpng(out["textures/AJBRICK.png"])
-    wall = lambda: DR.tiled(brick, 64, 96)
+    # (THEN on the hole's side in the depot's painted brick, the crew's room's: gfx_crew22; NOW on MAP10's)
+    now_wall = DR.tiled(unpng(out["textures/AJBRICK.png"]), 64, 96)
+    hole = gfx_crew22.make(out)
+    wall = lambda: DR.tiled(hole, 64, 96)
     lever = dict(gate=True, seed=2296, word="STAIR", hand=44)
     out["textures/AJ22SL.png"] = DR.handle_on(wall(), 96, 0, **lever).png()
     out["textures/AJ22SLU.png"] = DR.handle_on(wall(), 96, 0, up=True, **lever).png()
-    out["textures/AJ22SLN.png"] = DR.handle_on(wall(), 96, 0, now=True, **lever).png()
+    out["textures/AJ22SLN.png"] = DR.handle_on(now_wall, 96, 0, now=True, **lever).png()
     DR.thrown("AJ22SL")

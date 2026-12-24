@@ -20,7 +20,7 @@ from gfx_power import h32, mix
 SKIN = 512
 SHADES, CELL_W, CELL_H = 16, 32, 12
 IRON = {"steel": (132, 138, 142), "dark": (70, 76, 82), "paint": (74, 100, 122), "red": (168, 46, 36),
-        "brass": (196, 156, 78), "oil": (58, 84, 62), "black": (40, 40, 44)}
+        "brass": (196, 156, 78), "oil": (58, 84, 62), "black": (40, 40, 44), "enamel": (236, 232, 214)}
 ROWS = list(IRON)
 WOODS = {"beech": (164, 130, 90), "deal": (190, 162, 116)}      # the bench's; the trestle's and the boxes'
 TONES = 8                                                       # a wood's shades, each a plank's picture ...
@@ -58,13 +58,14 @@ class Bay(Kit):
         return max(0.0, 0.5 + 0.5 * sum(p * q for p, q in zip(a, b)))
 
     def tone(self, mat, n, bright=False):
-        return min(SHADES - 1, int(self.lit(n) * SHADES)) * CELL_W, ROWS.index(mat) * CELL_H
+        k = 1.0 if bright else self.lit(n)                      # (bright: a lamp's own light)
+        return min(SHADES - 1, int(k * SHADES)) * CELL_W, ROWS.index(mat) * CELL_H
 
     def face(self, pts, mat, n=None, bright=False):
         n = n or cross(sub(pts[1], pts[0]), sub(pts[2], pts[0]))
         pts = list(pts) + [pts[-1]] * (4 - len(pts))
         if mat not in WOODS:
-            x, y = self.tone(mat, n)
+            x, y = self.tone(mat, n, bright)
             uv = ((x + 3, y + 3), (x + CELL_W - 3, y + 3), (x + CELL_W - 3, y + CELL_H - 3), (x + 3, y + CELL_H - 3))
         else:
             k = min(TONES - 1, int(self.lit(n) * TONES))

@@ -550,6 +550,7 @@ for c in t.copies:
                  ctex="AJTRIMF", special=1024)
     trial_bay(S, c.now)
     pinkroom22.rooms(S, t, c.now, NIGHT if c.now else DAY - 40)     # PINK's room over the garage, its hole, THEN its stair
+m.align |= pinkroom22.ALIGNED
 pinkroom22.fixtures(t)                                              # ... its far side, the fire stair's cause and catch
 t.clock_frame(*TRIAL, (0, 1), 107, floor=D, when=(NOW, THEN))
 t.far((-32, 192 + DY), (32, 192 + DY), (0, -1), YELLOW, floor=D, stub=square22.YELLOW_STUB)   # (its stub 72 since
@@ -666,7 +667,8 @@ t.cause(192, 600, DGATE_CAUSE, 2, tag=DGATE_TAG, start=0)
 t.lever(*DGATE_LEVER, DGATE_CAUSE, foot=False, tex={NOW: "AJ22GLN", THEN: "AJ22GL"})
 
 # --- the first-aid posts: at the stop (on the square's wall by the shelter, facing the bus), in the depot (its
-# north wall by the fitters' corner), at the other stop (its south fence, facing the 20's door 3; there is no
+# east wall south of the parked bus's end; on the north wall till 2026-12-25, where the fire stair hangs now), at the
+# other stop (its south fence, facing the 20's door 3; there is no
 # shelter there). Each a niche in a wall, 64 wide and 32 deep, its sill 40 over the ground, the plate FIRST AID over
 # it on the roll shutter's box, the shutter in the niche's mouth (4 in), and its handle on the 64 of wall beside it.
 # A long cause of two settings: 0 left out (the start: the shutter up THEN), 1 put away (down THEN). NOW the niche is
@@ -678,7 +680,7 @@ POST_SILL, POST_TOP = 40, 120           # over the ground
 POSTS = [   # name, the niche's mouth a-b (a at the handle's side), into the wall, the ground, its handle, the wall's
             # kind (Q the fence, D the depot's brick), cause tid, sector tag
     ("stop", (224, -320), (224, -256), (1, 0), 0, ((224, -384), (224, -320)), "Q", 2211, 2204),
-    ("depot", (128, 992), (192, 992), (0, 1), D, ((64, 992), (128, 992)), "D", 2212, 2205),
+    ("depot", *square22.DEPOT_POST, (1, 0), D, square22.DEPOT_POST_HANDLE, "D", 2212, 2205),
     ("stop2", (256, BY - 288), (192, BY - 288), (0, -1), 0, ((256, BY - 288), (320, BY - 288)), "Q", 2213, 2206),
 ]
 POST_TEX = {   # the wall's kind: the plate on the shutter's box THEN / NOW, the handle THEN / NOW, the wall

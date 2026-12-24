@@ -187,6 +187,40 @@ Model AjarBayPart
 	Scale 1.0 1.0 1.2
 	FrameIndex AJ8B D 0 0
 }
+// ... and what stands in PINK's room over the depot THEN: the stair's handrail and lamp, a lamp, the rack, the lockers
+// (tools/gfx_crew22.py)
+Model AjarBayPart
+{
+	Path "models"
+	Model 0 "ajcrew22a.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8B E 0 0
+}
+Model AjarBayPart
+{
+	Path "models"
+	Model 0 "ajcrew22b.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8B F 0 0
+}
+Model AjarBayPart
+{
+	Path "models"
+	Model 0 "ajcrew22c.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8B G 0 0
+}
+Model AjarBayPart
+{
+	Path "models"
+	Model 0 "ajcrew22d.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8B H 0 0
+}
 // MAP22's fire stair, its strings, handrail and counterweight, from down (A) to up (Q) (tools/gfx_firestair22.py; map22.zs)
 Model AjarFireStair
 {
@@ -468,4 +502,21 @@ Model AjarSiteBoard
 	Skin 0 "ajsite.png"
 	Scale 1.0 1.0 1.2
 	FrameIndex AJ4S A 0 0
+}
+// ... held up for good (MAP28)
+Model AjarFireStairHeld
+{
+	Path "models"
+	Model 0 "ajfs22q.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F Q 0 0
+}
+Model AjarFireStairHeldNow
+{
+	Path "models"
+	Model 0 "ajfs22q.obj"
+	Skin 0 "ajbay22n.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8F Q 0 0
 }
