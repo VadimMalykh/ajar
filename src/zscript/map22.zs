@@ -50,12 +50,14 @@ class AjarDayReturn : EventHandler
 	const GATE = 2210;
 	const POST = 2211;
 	const KIOSK = 2214;
-	int seen[5];               // each cause's changes when it was last said (AjarThenCause.timesSet)
+	const STAIR = 2215;        // the depot's fire stair up to PINK's room (tools/pinkroom22.py): 0 up, 1 down
+	const CAUSES = 6;
+	int seen[CAUSES];               // each cause's changes when it was last said (AjarThenCause.timesSet)
 	void SayCauses()
 	{
 		let th = AjarThenHandler.Get();
 		if (!th || !th.ready) return;
-		for (int i = 0; i < 5; i++)
+		for (int i = 0; i < CAUSES; i++)
 		{
 			let c = th.FindCause(GATE + i);
 			if (!c || c.timesSet == seen[i]) continue;
@@ -70,8 +72,44 @@ class AjarDayReturn : EventHandler
 			return s == 1 ? "The gate was left up.\nForty years on, it still stands open." : "The gate was let down.\nForty years on, it is still shut.";
 		if (tid == KIOSK)
 			return s == 1 ? "The kiosk's shutter was left up.\nForty years on, it is still up." : "The kiosk was shut up.\nForty years on, it is still shut.";
+		if (tid == STAIR)
+			return s == 1 ? "The fire stair was left down.\nForty years on, it is still down." : "The fire stair was drawn up.\nForty years on, it still hangs there.";
 		if (!AjarKept.LeftIn(tid)) return "The post is empty.";
 		return s == 1 ? "The first aid was put away.\nForty years on, it is still there." : "The first aid was left out.\nForty years on, nothing is left of it.";
+	}
+
+	// The fire stair heard: its control sectors lie off the map, so then.zs's rule (which sounds a cause from its
+	// sectors) is kept silent (ownSound) and it sounds from the stair, at each time: a floor's start, its run, its stop
+	Actor stairSound[2];       // NOW, THEN
+	int stairSeen;
+	bool stairRuns;
+	void StairSound()
+	{
+		let th = AjarThenHandler.Get();
+		if (!th || !th.ready) return;
+		let c = th.FindCause(STAIR);
+		if (!c) return;
+		c.ownSound = true;
+		bool starts = c.timesSet != stairSeen, stops = !starts && stairRuns && c.arrived;
+		if (!starts && !stops) return;
+		stairSeen = c.timesSet;
+		stairRuns = starts;
+		for (int k = 0; k < 2; k++)
+		{
+			if (!stairSound[k]) stairSound[k] = Actor.Spawn("AjarThenSound", (128, 960 + k * 12288, 144));
+			if (!stairSound[k]) continue;
+			if (starts)
+			{
+				stairSound[k].A_StartSound("plats/pt1_strt", CHAN_BODY);
+				stairSound[k].A_StartSound("plats/pt1_mid", CHAN_5, CHANF_LOOPING);
+			}
+			else
+			{
+				stairSound[k].A_StopSound(CHAN_5);
+				stairSound[k].A_StartSound("plats/pt1_stop", CHAN_AUTO);
+			}
+			th.Count(c, starts ? AjarThenHandler.CS_START : AjarThenHandler.CS_STOP, k ? AjarThen.T_THEN : AjarThen.T_NOW);
+		}
 	}
 
 	// The clocked door hangs in the trial frame: the times are joined, but in a shut-in bay NOW where nothing is
@@ -134,6 +172,7 @@ class AjarDayReturn : EventHandler
 	{
 		if (!Here()) return;
 		SayCauses();
+		StairSound();
 		FoundLine();
 		if (turned) { BayDoor(); return; }
 		let th = AjarThenHandler.Get();
@@ -600,9 +639,10 @@ class DayReturnTest : EventHandler
 		else if (mode == 15) Houses15(mo);
 		else if (mode == 16) Now16(mo);
 		else if (mode == 23) Bay23(mo);
+		else if (mode == 26) Stair26(mo);
 		if (mode == 14 && watching) GateWatch();
 		Drive(mo);
-		if (tic % 70 == 0 && mode != 3 && mode != 12 && mode != 14 && mode != 15 && mode != 16 && mode != 23) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
+		if (tic % 70 == 0 && mode != 3 && mode != 12 && mode != 14 && mode != 15 && mode != 16 && mode != 23 && mode != 26) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
 
 	void Done() { Console.Printf("AJARTEST dayReturnDone=1 checks=%d failed=%d", checks, fails); Next(); }
@@ -2018,6 +2058,142 @@ class DayReturnTest : EventHandler
 		V14(mo, true, "after the turn: the bay door down, its two neighbours", -192, 884, 90, -5);
 		V14(mo, true, "after the turn: the yard's north side from YELLOW's canopy", 0, 640, 110, -5);
 		if (S()) { mo.bInvisible = false; Info("views done"); Next(); }
+		if (S()) Done();
+	}
+
+	// === MODE=26: PINK's room over the depot and the fire stair (tools/pinkroom22.py; PLAN.md, "MAP22: PINK's room over
+	// the depot, a rough version") ======================================================================================
+	// The views first (V14: a view every 210 tics; tools/smoke_MAP22_26.cfg), the stair set and snapped for them; then
+	// THEN on foot in by the garage's doorway and up inside, the catch, down the stair and up it; NOW up the stair to the
+	// room, its secret, its dead ends, out by the hole; NOW with the stair up, runs at it that must not get him up
+	const STAIR = 2215;
+	int secrets26;
+	bool InRoom26(Actor mo, int t) { double y = mo.pos.y - t * OFF; return mo.pos.x > 96 && mo.pos.x < 416 && y > 1072 && y < 1328 && mo.pos.z > 143; }
+	bool InHole26(Actor mo, int t) { double y = mo.pos.y - t * OFF; return mo.pos.x > 224 && mo.pos.x < 288 && y > 992 && y < 1072 && abs(mo.pos.z - 144) < 1; }
+	double TreadTop(double x, int t) { double z; Sector sec; F3DFloor ff; [z, sec, ff] = SectorAt(x, 960 + t * OFF).NextLowestFloorAt(x, 960 + t * OFF, 400); return z; }
+	bool StairAt(int t, int up) { return abs(TreadTop(96, t) - 72 - up) < 0.1 && abs(TreadTop(128, t) - 96 - up) < 0.1 && abs(TreadTop(160, t) - 120 - up) < 0.1; }
+	string Stair() { return String.Format("treads THEN %.1f %.1f %.1f, NOW %.1f %.1f %.1f; cause %d", TreadTop(96, 1), TreadTop(128, 1), TreadTop(160, 1), TreadTop(96, 0), TreadTop(128, 0), TreadTop(160, 0), Cause(STAIR) ? Cause(STAIR).setting : -1); }
+	void AtZ(Actor mo, string what, double z) { if (S()) { Check(what, abs(mo.pos.z - z) < 1, Where(mo) .. "; " .. Stair()); Next(); } }
+	void Set26(int n) { if (S()) { h.said = ""; SetNow(STAIR, n); Next(); } }
+	void RunAt(Actor mo, string what, double x, double y, double ang)      // NOW, 80 tics of running: he stays on the ground
+	{
+		if (S()) Put(mo, x, y, ang);
+		if (S()) Push(mo, ang, 80);
+		if (S()) { Check("stairUp_" .. what, mo.pos.z < 49 && !InRoom26(mo, 0) && !InHole26(mo, 0), Where(mo)); Next(); }
+	}
+	void Stair26(Actor mo)
+	{
+		if (S()) { NoAmbush(); mo.bInvisible = true; Wait(15); }
+		V14(mo, true, "the yard, the stair up", -40, 720, 58, -8);
+		V14(mo, false, "the yard, the stair up", -40, 720, 58, -8);
+		V14(mo, true, "the garage's doorway", -88, 830, 90, -4);
+		V14(mo, false, "the garage's doorway, shut", -88, 830, 90, -4);
+		V14(mo, true, "inside the garage's doorway, the stair", -84, 1050, 50, -4);
+		V14(mo, true, "the room from its doorway", 112, 1120, 25, 4);
+		V14(mo, true, "the room to the south-west", 390, 1270, 215, 4);
+		V14(mo, true, "the hole and its catch", 270, 1100, 250, 2);
+		V14(mo, false, "the room to the east, the brass frame", 112, 1100, 25, 4);
+		V14(mo, false, "the room to the west, PINK's far side", 400, 1240, 205, 4);
+		Set26(1);
+		V14(mo, true, "the yard, the stair down", -40, 720, 58, -8);
+		V14(mo, false, "the yard, the stair down", -40, 720, 58, -8);
+		V14(mo, false, "the stair down, close", 80, 880, 45, -2);
+		V14(mo, false, "down the hole from the room", 256, 1050, 262, 15);
+		Set26(0);
+		V14(mo, false, "the stair up, from its foot", 90, 860, 50, -30);
+		if (S()) { mo.bInvisible = false; Info("views done"); Next(); }
+
+		// THEN, up inside the garage
+		if (S())
+		{
+			Check("fiveSecrets", level.total_secrets == 5, String.Format("%d", level.total_secrets));
+			Check("stairFoundUp", StairAt(1, 112) && StairAt(0, 112), Stair());
+			secrets26 = level.found_secrets;
+			Next();
+		}
+		if (S()) Put(mo, -88, OFF + 860, 90);
+		if (S()) Go(mo, -88, OFF + 1050);
+		AtZ(mo, "thenInByTheDoorway", 48);
+		if (S()) Go(mo, -80, OFF + 1120);
+		if (S()) Go(mo, 64, OFF + 1120);
+		AtZ(mo, "thenUpTheInsideStair", 144);
+		if (S()) Go(mo, 140, OFF + 1140);
+		if (S()) { Check("thenInTheRoom", InRoom26(mo, 1) && level.found_secrets == secrets26, Where(mo)); Next(); }
+		// the catch
+		if (S()) Go(mo, 256, OFF + 1100);
+		if (S()) Go(mo, 256, OFF + 1032);
+		if (S()) { h.said = ""; Mark(); Next(); }
+		if (S()) Use(mo, 180);
+		if (S()) Wait(100);
+		if (S())
+		{
+			Check("catchLetsItDown", StairAt(1, 0) && StairAt(0, 0), Stair());
+			Check("saidStairDown", Said("The fire stair was left down.\nForty years on, it is still down."), h.said);
+			Check("stairHeard", Heard(STAIR, 3, 1) == 1 && Heard(STAIR, 4, 1) == 1 && Heard(STAIR, 3, 0) == 1 && Heard(STAIR, 4, 0) == 1, HeardSince());
+			Next();
+		}
+		// THEN down the stair, up it again
+		if (S()) Go(mo, 256, OFF + 960);
+		AtZ(mo, "thenOnTheLanding", 144);
+		if (S()) Go(mo, 160, OFF + 960);
+		AtZ(mo, "thenOnTread3", 120);
+		if (S()) Go(mo, 128, OFF + 960);
+		AtZ(mo, "thenOnTread2", 96);
+		if (S()) Go(mo, 96, OFF + 960);
+		AtZ(mo, "thenOnTread1", 72);
+		if (S()) Go(mo, 96, OFF + 860);
+		AtZ(mo, "thenInTheYard", 48);
+		if (S()) Go(mo, 96, OFF + 960);
+		if (S()) Go(mo, 256, OFF + 960);
+		if (S()) Go(mo, 256, OFF + 1032);
+		if (S()) { Check("thenUpTheStair", InHole26(mo, 1), Where(mo)); Next(); }
+
+		// NOW, the stair as he left it
+		if (S()) Put(mo, 96, 760, 90);
+		if (S()) Go(mo, 96, 860);
+		if (S()) Go(mo, 96, 960);
+		if (S()) Go(mo, 256, 960);
+		if (S()) Go(mo, 256, 1032);
+		if (S()) { Check("nowUpTheStair", InHole26(mo, 0) && level.found_secrets == secrets26, Where(mo)); Next(); }
+		if (S()) Use(mo, 180);
+		if (S()) Wait(20);
+		if (S()) { Check("catchDeadNow", Cause(STAIR).setting == 1 && StairAt(0, 0), Stair()); Next(); }
+		if (S()) Go(mo, 256, 1110);
+		if (S()) Go(mo, 256, 1200);
+		if (S()) { Check("nowTheSecret", InRoom26(mo, 0) && level.found_secrets == secrets26 + 1, String.Format("%d of %d; ", level.found_secrets, level.total_secrets) .. Where(mo)); Next(); }
+		if (S()) Go(mo, 130, 1200);
+		if (S()) Use(mo, 180);
+		if (S()) Push(mo, 180, 40);
+		if (S()) { Check("pinksFarSideShut", InRoom26(mo, 0) && !h.carried, Where(mo)); Next(); }
+		if (S()) Go(mo, 130, 1120);
+		if (S()) Push(mo, 180, 40);
+		if (S()) { Check("filledDoorwayShut", InRoom26(mo, 0), Where(mo)); Next(); }
+		if (S()) Go(mo, 256, 1200);
+		if (S()) Go(mo, 385, 1200);
+		if (S()) Use(mo, 0);
+		if (S()) Push(mo, 0, 40);
+		if (S()) { Check("brassFrameShut", InRoom26(mo, 0) && !h.carried, Where(mo)); Next(); }
+		// the stair drawn up while he is in the room: out by the hole, down into the yard
+		if (S()) { SetNow(STAIR, 0, false); Next(); }
+		if (S()) Wait(100);
+		if (S()) { Check("stairUpAgain", StairAt(0, 112) && StairAt(1, 112), Stair()); Next(); }
+		if (S()) Go(mo, 256, 1200);
+		if (S()) Go(mo, 256, 1032);
+		if (S()) Go(mo, 256, 950);
+		AtZ(mo, "nowOutByTheHole", 48);
+		if (S()) Go(mo, 400, 960);
+		if (S()) Go(mo, 480, 960);
+		if (S()) Go(mo, 480, 700);
+		AtZ(mo, "nowOutInTheYard", 48);
+		RunAt(mo, "fromTheYard", 96, 640, 90);
+		RunAt(mo, "fromTheYardSlanting", -20, 860, 40);
+		RunAt(mo, "fromTheBenchsPlace", 470, 960, 180);
+		RunAt(mo, "underThePorchNorth", 256, 950, 90);
+		RunAt(mo, "fromThePorchsWestSide", 90, 960, 0);
+		// THEN the same, and the inside stair the way back up
+		if (S()) Put(mo, 96, OFF + 700, 90);
+		if (S()) Push(mo, 90, 80);
+		AtZ(mo, "thenStairUpKeepsHimDown", 48);
 		if (S()) Done();
 	}
 
