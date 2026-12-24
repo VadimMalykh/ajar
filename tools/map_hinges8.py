@@ -535,7 +535,8 @@ for a, b in (((-320, 1776), (-192, 1776)), ((-192, 1776), (-192, 1840)), ((-320,
 squeeze((-440, 1440), (-392, 1440), (0, 1), 0, "SH", BACK, thick=80)         # the hatch, from the showroom
 bars((32, 1440), (96, 1440), (0, 1), 0, "SH", BACK, thick=80,
      by=[((0, 1440), (0, 1))])                                               # the showroom's window on the dock (frame 106 beside it)
-bars((304, 1440), (368, 1440), (0, 1), UP, "SH", BACK, thick=80)             # and the office's
+bars((304, 1440), (368, 1440), (0, 1), UP, "SH", BACK, thick=80,
+     by=[((224, 1440), (0, 1))])                                             # and the office's (YELLOW's far side beside it)
 ajarmap.way_home(m, NX, NY, BLUE, only=True)
 m.sector(rect(-288, 1856, -224, 1936), ceil=96, light=160, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
 ajarmap.shutter(m, (-288, 1840), (-224, 1840), (0, 1), 0, line_id=310)

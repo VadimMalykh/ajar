@@ -299,13 +299,17 @@ def squeeze(a, b, out, floor, near, far):
     over((a[0] + out[0] * 16, a[1] + out[1] * 16), (b[0] + out[0] * 16, b[1] + out[1] * 16), _wall(far))
 
 
-def bars(a, b, out, floor, near=None, far=None, thick=16):
+def bars(a, b, out, floor, near=None, far=None, thick=16, by=()):
     """A barred opening in a wall: to look and shoot through. In a look, `near`
-    and `far` are the walls it is cut through on either side."""
+    and `far` are the walls it is cut through on either side. `by`: the doors
+    beside it in the same wall, each (a point of its mouth, out): the sector is
+    cut behind each one's portal line (ajarmap.cut_behind)."""
     c = (a[0] + out[0] * thick, a[1] + out[1] * thick)
     d = (b[0] + out[0] * thick, b[1] + out[1] * thick)
-    m.sector([a, b, d, c], floor=floor + 32, ceil=floor + 96, light=170, wall=HOLE,
-             ftex="AJTRIMF", ctex="AJTRIMF")
+    i = m.sector([a, b, d, c], floor=floor + 32, ceil=floor + 96, light=170, wall=HOLE,
+                 ftex="AJTRIMF", ctex="AJTRIMF")
+    for mouth, way in by:
+        i = ajarmap.cut_behind(m, i, mouth, way)
     m.line(a, b, mid="AJWIN", midboth=True, blocking=True)
     if LOOK:
         m.line(a, b, upper=_wall(near), lower=_wall(near), dontpegtop=True, dontpegbottom=True)
@@ -348,7 +352,8 @@ fit((-448, 0, 448, 512), [
 windows(512, (-384, -256, 192, 320))                                         # the building's front
 front(((-448, 512), (-96, 512)), ((96, 512), (448, 512)))
 bolted((-32, -320), (32, -320), (0, 1), 0, GATE, "A", "A", thick=64, line_id=311)
-bars((64, -320), (128, -320), (0, 1), 0, T("G"), T("G"), thick=64)
+bars((64, -320), (128, -320), (0, 1), 0, T("G"), T("G"), thick=64,
+     by=[((160, -320), (0, 1))])                                             # (frame 101 beside it)
 
 # the hall: GREEN, a frame, and three doors
 fit((-256, 528, 256, 912), [
