@@ -230,10 +230,29 @@ class Map30Test : EventHandler
 			else { mo.angle = VectorAngle(d.x, d.y); fwd = WALKKEY; }
 			if (fought) { Rest(mo); if (walking && AjarFoughtWalk.Get().Round(pp, walkGoal)) return; }
 		}
+		else if (fought && BackAt(pp)) return;
 		if (!(fwd || btn)) return;
 		pp.player.cmd.forwardmove = fwd;
 		pp.player.cmd.buttons = btn;
 		pp.HandleMovement();
+	}
+	// the fought walk: at rest off a step's last point, and the step not over: he came there at full pace and slid on, or a
+	// blow took him off it (the heap: in the air off its last tread as he passed x 904, then on by his pace onto the seats,
+	// 16 high, where the step asks for the floor): back to it, slowly, so that he stops there. True: he is on his way
+	int offTics;
+	bool backOn;
+	bool BackAt(PlayerPawn mo)
+	{
+		if (fwd || btn || !wx.Size() || wi < wx.Size()) { offTics = 0; backOn = false; return false; }
+		if (!backOn)
+		{
+			if (mo.vel.Length() > 0.1 || (walkGoal - mo.pos.xy).Length() < 12) { offTics = 0; return false; }
+			if (++offTics < 20) return false;
+			Info(String.Format("step %d: at rest at %s, off the step's last point by %.0f: back to it", step, WhereP(mo), (walkGoal - mo.pos.xy).Length()));
+			backOn = true;
+		}
+		if (AjarFoughtWalk.Get().Step(mo, walkGoal, 6)) { backOn = false; offTics = 0; return false; }
+		return true;
 	}
 	// the fought walk: where a leg of it gets nowhere, and against what, every 20 tics
 	Vector2 restAt;
