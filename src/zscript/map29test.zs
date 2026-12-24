@@ -159,6 +159,8 @@
 //      the shelter's doorway (with ten seconds for whoever follows), on the stair, in the night room. Run it on skills 1, 2
 //      and 3 (EXTRA="+skill 0", "+skill 1", none). AJARTEST map29WalkHome=1.
 //   39 pictures of it (tools/smoke_MAP29_39.cfg: one every 40 tics; the list at Pictures39).
+//   52 the fought walk (2026-12-24, foughtwalk.zs): the walk of mode 6 with the companies left in, no god mode, the hand
+//      fighting what it sees; the walk's own checks run with it (tools/fought.sh MAP29 52).
 // The safe deposit's points are MAP01's coordinates + SD (2496, -2880), as map_secondfix.SD.
 
 class Map29Test : EventHandler
@@ -181,7 +183,7 @@ class Map29Test : EventHandler
 	AjarHandler h;
 	AjarDoor door;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (k == 50 || k == 51 || (k >= 10 && k <= 39 && k != 15 && k != 17 && k != 18 && k != 22) || (k >= 1 && k <= 9)) && level.mapname ~== "MAP29"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (k == 50 || k == 51 || k == 52 || (k >= 10 && k <= 39 && k != 15 && k != 17 && k != 18 && k != 22) || (k >= 1 && k <= 9)) && level.mapname ~== "MAP29"; }
 	bool Check(string what, bool ok, string info = "")
 	{
 		checks++;
@@ -378,14 +380,20 @@ class Map29Test : EventHandler
 		if (!Testing()) return;
 		let mo = players[consoleplayer].mo;
 		if (!mo) return;
-		tic++;
 		int mode = CVar.GetCVar("ajar_autotest").GetInt();
+		if (AjarFoughtWalk.On())
+		{
+			mode = 6;
+			if (tic && !finished && FoughtHolds(PlayerPawn(mo))) return;     // (the walk waits)
+		}
+		tic++;
 		if (tic > 1 && !here) SaveLoaded();
 		here = true;
 		if (tic == 1)
 		{
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
-			mo.player.cheats |= CF_GODMODE;
+			fought = AjarFoughtWalk.On();
+			if (!fought) mo.player.cheats |= CF_GODMODE;
 			if (mode == 10) Views(); else if (mode == 12) Close(); else if (mode == 11) Walks(); else if (mode == 2) Ways2();
 		}
 		if (mode == 10 || mode == 12)
@@ -430,6 +438,39 @@ class Map29Test : EventHandler
 		else if (mode == 38 || mode == 50 || mode == 51) Home38(mo);
 		else if (mode == 39) Pictures39(mo);
 	}
+	// MODE=52, the fought walk (foughtwalk.zs): the walk of mode 6 with the companies in and no god mode; while the hand
+	// holds the walk its clock stands. The morning (the wait and the scene) runs on its own time with him frozen: the
+	// hand is not asked then.
+	bool fought;
+	int gateTic;               // level.maptime as the gate was first seen down (the hand may hold the walk then)
+	bool FoughtHolds(PlayerPawn mo)
+	{
+		let m = M();
+		let fw = AjarFoughtWalk.Get();
+		if (m && m.gateDown && !gateTic) gateTic = level.maptime;
+		if ((m && (m.Waiting() || m.InScene())) || (mo.player.cheats & CF_TOTALLYFROZEN)) return false;
+		fw.area = FoughtArea(mo);
+		return fw.Holds(mo, String.Format("step %d, %s", st, fw.area));
+	}
+	// the part of the map he is in, by its hour, for the table's comparison of the runs
+	string FoughtArea(Actor mo)
+	{
+		string r = Region(mo);
+		double y = mo.pos.y;
+		if (r == "now") return "NOW, the square";
+		if (r == "night room NOW") return "NOW, the night room over the shelter";
+		string w = !(M() && M().morning) ? "night, " : "day, ";
+		if (r == "street") return w .. (y > -640 ? "the street before the gate" : y > -2000 ? "the High Street's middle" : "the High Street's south");
+		if (r == "elsewhere" && mo.pos.x > 2048 && mo.pos.x < 2416 && y <= -2944) return w .. "the High Street's south";
+		if (r == "elsewhere" && mo.pos.x > 1800 && mo.pos.x <= 2048 && y < -3000) return w .. "the Palace";
+		if (r == "nightroom") return w .. "the Palace's back room";
+		if (r == "palace") return w .. "the Palace";
+		if (r == "body") return w .. "the back rooms' ways";
+		if (r == "lobby" && mo.pos.z < -20) return w .. "the bank's well and service stair";
+		if (r == "lobby" || r == "hall" || r == "vault" || r == "gallery") return w .. "the bank's " .. r;
+		if (r == "X1" || r == "X2" || r == "X3") return w .. r;
+		return w .. (r == "elsewhere" ? "between places" : "the " .. r);
+	}
 	// a save loaded (modes 17, 18: the cfg saves and loads): what stood at the load. (A transient field is not in the
 	// save: after a load it is false again. WorldLoaded is not seen with the save's handler.)
 	int loaded;
@@ -467,11 +508,22 @@ class Map29Test : EventHandler
 	string Where(Actor mo) { return String.Format("at (%.0f, %.0f, %.0f) angle %.0f", mo.pos.x, mo.pos.y, mo.pos.z, mo.angle); }
 	Vector2 SP(double x, double y) { return (x + SDX, y + SDY); }
 	void PoseS(Actor mo, double x, double y, double ang, double pitch = 0) { Pose(mo, x + SDX, y + SDY, ang, pitch); }
+	// MODE=52: a leg that gets nowhere is walked round on foot (foughtwalk.zs, Round), as in MAP30; the step's own limit
+	// stands meanwhile, for so long at most
+	int led;
+	bool LedRound(Actor mo, Vector2 p)
+	{
+		if (!fought || led > 700 || !AjarFoughtWalk.Get().Round(PlayerPawn(mo), p)) return false;
+		led++;
+		since++;
+		return true;
+	}
 	// real movement towards p: true once there (within 10), or after `limit` tics in the step
 	bool Go(Actor mo, Vector2 p, int limit = 400)
 	{
 		Vector2 d = p - mo.pos.xy;
-		if (d.Length() < 10 || Age() > limit) { mo.vel.xy = (0, 0); return true; }
+		if (d.Length() < 10 || Age() > limit) { mo.vel.xy = (0, 0); led = 0; return true; }
+		if (LedRound(mo, p)) return false;
 		mo.angle = VectorAngle(d.x, d.y);
 		let pp = PlayerPawn(mo);
 		pp.player.cmd.forwardmove = d.Length() < 48 ? RUNKEY / 4 : RUNKEY;
@@ -2307,7 +2359,8 @@ class Map29Test : EventHandler
 	bool GoSeen(Actor mo, Vector2 p, int limit = 400)
 	{
 		Vector2 d = p - SeenAt(mo.pos.xy);
-		if (d.Length() < 10 || Age() > limit) { mo.vel.xy = (0, 0); return true; }
+		if (d.Length() < 10 || Age() > limit) { mo.vel.xy = (0, 0); led = 0; return true; }
+		if (LedRound(mo, mo.pos.xy + d)) return false;
 		mo.angle = VectorAngle(d.x, d.y);
 		let pp = PlayerPawn(mo);
 		pp.player.cmd.forwardmove = d.Length() < 48 ? RUNKEY / 4 : RUNKEY;
@@ -2413,8 +2466,7 @@ class Map29Test : EventHandler
 	{
 		if (S())
 		{
-			mo.bDontThrust = true;
-			mo.player.cheats |= CF_NOTARGET;
+			if (!fought) { mo.bDontThrust = true; mo.player.cheats |= CF_NOTARGET; }
 			FindDoors();
 			FindPink();
 			Check("startStandingOnTheForecourt", (mo.pos.xy - (2288, -120)).Length() < 1 && abs(Actor.DeltaAngle(mo.angle, 90)) < 1 && !h.carried
@@ -2555,7 +2607,7 @@ class Map29Test : EventHandler
 				&& m.turnAt - m.sceneFrom >= 175 && m.turnAt - m.sceneFrom <= 280, String.Format("the scene %d tics; %s", m.turnAt - m.sceneFrom, SaidNow()));
 			Next();
 		}
-		if (S() && M().gateDown) { Check("gateDownAfterTheTurn", level.maptime - M().turnAt == Map29.GATE_FALLS, String.Format("%d tics after the turn", level.maptime - M().turnAt)); Next(); }
+		if (S() && M().gateDown) { Check("gateDownAfterTheTurn", (fought ? gateTic : level.maptime) - M().turnAt == Map29.GATE_FALLS, String.Format("%d tics after the turn", (fought ? gateTic : level.maptime) - M().turnAt)); Next(); }
 		// the market's west gateway (open since 8.00), PINK into X3, the chain down to X2
 		WM(mo, 2300, -3296); WM(mo, 2500, -3296);
 		IsIn(mo, "dayInTheMarketByItsGateway", "market", 8);
@@ -2581,7 +2633,7 @@ class Map29Test : EventHandler
 		// street, the fallen gate, door 4, NOW's square, the shelter's stair; 8. VIOLET hung in the night room; out through it
 		HomeFromTheBackRoom(mo);
 	}
-	bool Mode6() { return CVar.GetCVar("ajar_autotest").GetInt() == 6; }
+	bool Mode6() { return fought || CVar.GetCVar("ajar_autotest").GetInt() == 6; }
 	string DoneHome() { return Mode6() ? Done6() : Done38(); }
 	override void WorldUnloaded(WorldEvent e)
 	{
