@@ -1014,11 +1014,37 @@ class Map28DepotTest : EventHandler
 		if (St() && W(mo, Thr(-224, 1350))) Next();
 		if (St() && W(mo, Thr(-224, 1100), 6)) Next();
 	}
+	// (MODE 54) those whose time has come and in whose place a living monster stands: they stay and try again (ajar.zs,
+	// AmbushTick). In every other mode each is gone as it comes and no place is taken; here the company lives, and the
+	// theatre's walks about in the foyer while he waits in the shut store
+	int KeptOut(int g)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("AjarAmbush");
+		AjarAmbush a;
+		while (a = AjarAmbush(it.Next()))
+		{
+			if (a.args[0] != g || (g == 63 && a.args[4] != FIGHT3_ARG) || !a.armed || a.wait > 0) continue;
+			double r = GetDefaultByType(h.AmbushClass(a.args[1])).radius;
+			let mi = ThinkerIterator.Create("Actor");
+			Actor m;
+			while (m = Actor(mi.Next()))
+			{
+				if (!m.bIsMonster || m.health <= 0 || !m.bSolid) continue;
+				if (max(abs(m.pos.x - a.pos.x), abs(m.pos.y - a.pos.y)) >= m.radius + r) continue;
+				n++;
+				break;
+			}
+		}
+		return n;
+	}
 	bool Fight(int g, int n, string name)
 	{
 		int came = g == 63 ? Came3() : Came(g);
 		if (came < n && !Waited(420)) return false;
-		Check(name, came == n && n > 0 && Waiting(g) == 0 && (g != 63 || md.fightThreeSet), VState());
+		int kept = Ft() ? KeptOut(g) : 0;
+		if (kept) Info(String.Format("%s: %d of %d still wait, their places taken by their own company", name, kept, n));
+		Check(name, came + kept == n && n > 0 && Waiting(g) == kept && (g != 63 || md.fightThreeSet), VState());
 		return true;
 	}
 
@@ -1173,7 +1199,8 @@ class Map28DepotTest : EventHandler
 			Next();
 		}
 		// 11. GREEN taken down from frame 132: the theatre's fight
-		if (St() && W(mo, Thr(128, 2020), 6)) { UseAt(mo, 90); Next(); }
+		// (MODE 54: 6 nearer. Back from a supply he comes to it from the south, and at 2014 the frame is out of USE's reach)
+		if (St() && W(mo, Thr(128, Ft() ? 2026 : 2020), 6)) { UseAt(mo, 90); Next(); }
 		if (St() && Waited(10))
 		{
 			Check("greenTakenDownInTheStore", h.carried == green && !green.frame, VState());
