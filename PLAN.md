@@ -36,16 +36,23 @@ design in this file against its generator, scripts and tests: about 1245 things 
 outline check", and in "The order", 8; what it dropped, and why, is in "The outline check (2026-12-04)", at the
 end, with how the check was made and what it cannot see.
 
-***Owed: the doors through which Vadim's renderer draws a foreign room*** (2026-12-16; viewed 2026-12-24, nothing mended
-yet). His GLES renderer does not clip what lies behind an open door's far side. Every door `tools/portalcheck.py` names
-(130 places) was looked through under it: "The GLES doors viewed (2026-12-24)", at the end of this file, with the mends
+***Owed: the doors through which Vadim's renderer draws a foreign room*** (2026-12-16; viewed 2026-12-24, mend A
+made in MAP17, MAP08 106 and MAP20). His GLES renderer does not clip what lies behind an open door's far side. Every door
+`tools/portalcheck.py` names (130 places) was looked through under it: "The GLES doors viewed (2026-12-24)", at the end of this file, with the mends
 proposed, none of which moves a door or touches a puzzle. Seen, and left to mend: MAP27 321, 322, 323 and on the eve 341,
-342, 343, 151, 153 (the door's own recess; its mend is tried and does) | MAP17 101, 103, 104, 201 | MAP20 151 | MAP08 106,
-204 | MAP34 201 | MAP07 101 (a window or a yard beside the door; the mend is not tried). In the others nothing shows.
+342, 343, 151, 153 (the door's own recess; **the raise, mend B, was tried and is not made**: a plain doorway, YELLOW in
+its own 153, gets a hollow over the head, the mouth and the leaf grow with the ceiling, and AFTER two recesses are live
+doors only `hinge.zs` can raise; what GLES shows is a ceiling with a lamp over the lintel, the right picture a beam
+floating under the room's ceiling, no better. Claude's advice: leave them; a mend would be `hinge.zs` raising a recess only
+while its line leads elsewhere. **Waits for Vadim's word.** "Mend B tried", at the end) | MAP08 204 | MAP34 201 | MAP07 101 (the window
+beside the door, small; `ajarmap.cut_behind` does it, as in the mended ones; they wait for Vadim's word). Mended
+2026-12-24: MAP17 101, 103, 104, 201 | MAP20 151 | MAP08 106 ("Mend A made"). MAP20 151 still shows a dark band
+of water from BLUE's far side: its own stub's, not the yard's. `recess()` gives the stub (behind the portal line) the
+recess's water tag and nothing needs it wet (a reader, 2026-12-24); the mend, task gles-map20-stub-water: a stub with no
+water tag in MAP20's frames, 151 first, viewed from the frame's own side too (the water may show an edge on the empty
+frame's picture). In the others nothing shows.
 **To build (Claude on Fable, 2026-12-24, after the sheets): all 17, the small ones too**, since they are two mends: A (the
-window's or yard's sector cut along the door's line) tried first on one window, MAP17's 104, viewed again with
-`tools/glesview.sh`, then the other eight; B (the recess's ceiling raised) in MAP27 once the recess is looked at with no
-door hung. The lab PASS is not mended. Not viewed and still open: MAP26 105, 106 and 253, END 102 and 201, the labs EIGHT,
+window's or yard's sector cut along the door's line), which does; B (the recess's ceiling raised) in MAP27 does not (above). The lab PASS is not mended. Not viewed and still open: MAP26 105, 106 and 253, END 102 and 201, the labs EIGHT,
 LEFT and most of HINGE, the names `portalcheck.py --tall` adds in MAP20, 26, 29, 30, and floors that move later in play.
 
 MAP01 to MAP16: nothing owed but what "New doors in maps 8 to 13", below, holds (the new doors, and the blank
@@ -73693,6 +73700,37 @@ MAP23 103, 123, 202, 222 | MAP24 143, 243 | MAP25 202, 262 | MAP26 104, 107, 109
 **What the viewing does not hold.** The maps as they stand at their start: a floor or ceiling that a lift, a flood or a
 switch moves later was not viewed at its other height. The monsters a map starts
 with are gone; those that come later walk through some views.
+
+**Mend A made (2026-12-24)**, on main 2daed213, on MAP17's 104 first and then the others. `ajarmap.cut_behind(m, sector,
+a point of the door's mouth, its way out)` cuts a sector in two 1 behind the door's portal line: the halves are the same
+in everything, a wall laid from its own start goes on over the cut, the line between them has no textures and stops
+nothing. Cut with it:
+- MAP17 (tools/map_dispatch.py `window(..., by=)`, both packages): the windows beside 104 and 103; the one between the
+  hall and the press hall by both its doors' lines, 101's and RED's far side's (201), so in three.
+- MAP08 (tools/map_hinges8.py `bars(..., by=)`): the showroom's window beside 106.
+- MAP20 (tools/map_highwater.py, both packages): the quay's south half and its piece by the gateway, beside 151.
+
+Viewed again as the table has it, the real door hung, before and after: every slab is gone. MAP08 106: no block differs
+between the backends (2 to 4 before). MAP20 151 from GREEN: none but at one stand, the water's (many before). MAP17:
+what still differs is belts, crates and a steel door that opens, each looked at. Every portal the list named in the
+three maps was viewed too: no new fault; MAP08 204 shows its sill as before. portalcheck.py --shown names 101, 103, 104, 201,
+203 and MAP20's 151 no longer, nor 417 behind MAP08's 106 and 107. From the rooms the windows and the quay are the same:
+no pixel differs by more than 8 of 255 but on belts and a torch (25 views under GLES in the level's own light).
+
+*MAP20's water.* No basin's water is in the yard: the cut sectors have no tag. The dark band seen through 151 from BLUE is
+the water in 151's own stub, the sector behind its portal line, which has the basin's tag and touches the line, so GLES
+keeps it (as MAP27's recesses). In a scratch copy with the stub's tag taken off, not a block differed at any stand. Seen
+from BLUE's far side at every stand; from GREEN's (dry) at one, gone with the water as the cut drained. Not mended: whether
+anything needs the water in a stub (a swimmer's box reaches into it) was not looked at, nor whether other frames and far
+sides of MAP20's basins show the same.
+
+Checks: of both packages only these maps' wads differ from main's, by the cuts alone; mapcheck.py names nothing new.
+Smoke: MAP08 1 to 4, MAP17 1 to 4 and 12, MAP20 1, 5, 6, 9, 10, 13: 0 failed. MAP17's fought walk (20) twice, each to the
+way out with one door check failed by the fight (`throughVioletToTheKiln`, then `throughBlueToLabelling`: he had just died
+there), as `throughGreenToTheKiln` once on main. Not run: MAP17 5 to 11, 13 to 19, MAP20's other modes.
+
+Left, one call each: MAP08 204 (`by=[((224, 1440), (0, 1))]` on the office's `bars`), MAP07 101 (the same `by=` for
+map_hinges7's `bars`, frame 101's mouth), MAP34 201 (the pane's sector number to `cut_behind`).
 
 ## MAP21's three: the design, and the goods lift's rough version (2026-12-24)
 

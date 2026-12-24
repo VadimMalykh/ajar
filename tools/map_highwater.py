@@ -900,9 +900,11 @@ ALCOVE_Z, ALCOVE_DEEP, ALCOVE_MOUTH = 36, 128, 96
 ALCOVE = (LIGHTER_LO - ALCOVE_MOUTH // 2, CUT[3], LIGHTER_LO + ALCOVE_MOUTH // 2, CUT[3] + ALCOVE_DEEP)   # over the float at rest
 ALCOVE_CEIL = ALCOVE_Z + 104
 basin(TQ, Q_BRIM, at=(2992, 1600))
-S((QUAY[0], QUAY[1], DOCK_GATE[0], NOTCH_W[1]), 0, DOCK)                       # the quay: its south half, whole ...
+_q = S((QUAY[0], QUAY[1], DOCK_GATE[0], NOTCH_W[1]), 0, DOCK)                  # the quay: its south half, whole ...
 S((NOTCH_W[2], NOTCH_W[1], NOTCH_E[0], QUAY[3]), 0, DOCK)                      # ... its north half between the notches
-S((NOTCH_E[2], NOTCH_E[1], DOCK_GATE[0], QUAY[3]), 0, DOCK)                    # ... and east of them, to the gateway
+_r = S((NOTCH_E[2], NOTCH_E[1], DOCK_GATE[0], QUAY[3]), 0, DOCK)               # ... and east of them, to the gateway
+for _i in (_q, _r):                                                            # both cut behind frame 151's portal line
+    ajarmap.cut_behind(m, _i, (CUT[2], 1552), (1, 0))
 for _n in (NOTCH_W, NOTCH_E):                                                  # the stair notches, Q's water in them
     stairs((_n[0], _n[1]), (_n[2], _n[1]), (0, 1), 0, Q_FLOOR, 2, NOTCH_DEPTH, DOCK, tag=TQ)
 # The fender posts (PLAN.md, "Four small owed items", 2026-12-09; the second version's "two iron fender posts or a
