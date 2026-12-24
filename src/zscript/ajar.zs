@@ -758,8 +758,10 @@ class AjarHandler : EventHandler
 				if (a.args[3] && (a.Distance2D(mo) > a.args[3] || !a.CheckSight(mo))) continue;
 				a.armed = true;
 				a.wait = 20 + 5 * random(0, 5) + 35 * a.args[2];    // args[2]: seconds a later wave holds back
+				if (g == 69 && Map29Town.WalkHome(a)) a.wait -= 20;  // (MAP29's walk home: he runs at them)
 			}
 			if (a.wait > 0) { a.wait -= 5; continue; }
+			if (g == 69 && Map29Town.TooNear(a, mo)) continue;     // MAP29's walk home: not in his face
 			class<Actor> cls = AmbushClass(a.args[1]);
 			if (!cls) { a.Destroy(); continue; }
 			a.SetZ(a.floorz);                                   // one in a lift car comes where the car is now

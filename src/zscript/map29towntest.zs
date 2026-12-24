@@ -488,6 +488,9 @@ class Map29TownTest : EventHandler
 		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0) n++;
 		return n;
 	}
+	// door 4's first wave: the turn's, at once, of no place of its own, standing NOW (the roofs' and the yard's five, on
+	// the same cause since stage 3, stand THEN and wait for him to come near)
+	bool FirstWave47(AjarAmbush a) { return a.args[0] == 69 && a.args[2] == 0 && a.args[4] == 0 && a.pos.y > Map29.NOW_Y; }
 	void Screen47(Actor mo)
 	{
 		let t = Map29Town.Get();
@@ -507,17 +510,19 @@ class Map29TownTest : EventHandler
 			int n = 0;
 			let it = ThinkerIterator.Create("AjarAmbush");
 			AjarAmbush a;
-			while (a = AjarAmbush(it.Next())) if (a.args[0] == 69 && a.args[2] == 0 && a.args[4] == 0) n++;
+			while (a = AjarAmbush(it.Next())) if (FirstWave47(a)) n++;
 			waveN = n;
-			int seen = 0;
+			int seen = 0, then = 0;
 			for (int i = 0; i < t.figures.Size(); i++)
 			{
 				let f = t.figures[i];
 				if (!f) continue;
+				if (f.pos.y < Map29.NOW_Y) then++;
 				Vector2 d = f.pos.xy - t.cam.pos.xy;
 				if (abs(Actor.DeltaAngle(VectorAngle(d.x, d.y), 90)) < 22 && d.Length() < 640 && t.cam.CheckSight(f, SF_IGNOREVISIBILITY)) seen++;
 			}
 			Check("firstWaveStandsInView", n > 0 && t.figures.Size() == n && seen == n && m.turnAt < 0, String.Format("%d ambushers of the first wave, %d figures, %d in the camera's view", n, t.figures.Size(), seen));
+			Check("noFigureStandsThen", then == 0, String.Format("%d figures THEN", then));
 			monstersBefore = level.total_monsters;
 			bool inert = t.figures.Size() > 0;
 			for (int i = 0; i < t.figures.Size(); i++)
@@ -536,7 +541,7 @@ class Map29TownTest : EventHandler
 			int waiting = 0;
 			let it = ThinkerIterator.Create("AjarAmbush");
 			AjarAmbush a;
-			while (a = AjarAmbush(it.Next())) if (a.args[0] == 69 && a.args[2] == 0 && a.args[4] == 0) waiting++;
+			while (a = AjarAmbush(it.Next())) if (FirstWave47(a)) waiting++;
 			// (under the tests each monster an ambusher makes is logged and taken away: ajar.zs AmbushTick)
 			Check("figuresGoneAtTheTurn", left == 0 && waiting == 0 && level.total_monsters == monstersBefore, String.Format("%d figures left, %d of the first wave's ambushers waiting; monsters counted %d, were %d", left, waiting, level.total_monsters, monstersBefore));
 			Next();
