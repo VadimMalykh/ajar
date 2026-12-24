@@ -560,9 +560,23 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
   same place forty years on", at the end. Not played by him. **Weak, his to judge**: the lamps' pools are faint on
   the asphalt; NOW's lane has two lamps more than MAP10 had.
 
-- **C: lodgers in the new bus after the turn; the hotel and the station NOW (doors 1 and 5 stay stone); PINK's
+- **C: ~~lodgers in the new bus after the turn~~; the hotel and the station NOW (doors 1 and 5 stay stone); PINK's
   room.** Was proposed to drop: kept, see "Decided" (the lodger's rule for forty years is written in "Seen early, explained later" and
   wants its own level).
+  **Planned 2026-12-24 and started on Vadim's "Start the plan"** (no answer to its two questions: Claude's picks stand).
+  What three readers found: MAP22's NOW is MAP10's night, and the two maps differed there in just these three things, so
+  the three are one job, MAP22's NOW brought to MAP10's plus what his day THEN changes in it; the proof takes no new frame
+  or door (one frame is about 3.3 times the states).
+  - ~~**The lodgers**~~ **built 2026-12-24** (task `map22-lodgers`; "MAP22's lodgers (built 2026-12-24)", at the end): not
+    "in the new bus" (THEN no lodger, ever, by the rule) but two NOW at the old bus, MAP10's two: door 2 (frame 101, every
+    skill) and door 7 (frame 102, skill 2 up), with the old door's law. Door 2 NOW holds old RED from the start, so its
+    lodger is there only once RED is taken down THEN. Not played by Vadim.
+  - **The hotel NOW behind door 1**, as MAP10's, the baron's bones by the level's law: in flight (task `map22-hotel-now`).
+  - **PINK's room over the depot**, MAP10's room at both times, entered NOW by an iron fire stair let down THEN (a sixth
+    long cause): a rough version for his play first, in flight (task `map22-pink-room`), not to be merged before he played.
+  - **The station NOW behind door 5**: owed, door 5 stays stone until its design is put to him, after the hotel is played.
+    Not settled: MAP10 fights 52 monsters there, too many for MAP22; YELLOW leans there NOW in MAP10 and THEN in MAP22,
+    so what stands on the platform NOW before he takes it THEN needs a rule the game does not have.
 - ~~**The town THEN round MAP22's square (Vadim, 2026-12-11, his fourth play's document): "Also as we have city
   THEN, logical to have it in map22, right? Just gate can be closed, so we won't make map22 essentially bigger."**~~
   **Built 2026-12-11/12** (task `map22-gate`), the way he chose of three ("For map22 - 1 is ok"): a shut iron gate
@@ -74313,3 +74327,46 @@ stage and stalls.
   floor, is for the task that builds one.
 
 The counting scripts were kept out of the repository (the task's scratch folder); the fought runs were not changed.
+
+## MAP22's lodgers (built 2026-12-24)
+
+Built by a worker on Opus in task `map22-lodgers`, on the model of "MAP21's lodgers" above.
+
+**In the level** (`tools/map_dayreturn.py`, THE LODGERS NOW, after everything else, room 106 and the lobby on its side
+too, so that nothing placed before moves or changes its number). Two lodgers (`AjarLodger`, thing 20005) at the old bus
+NOW, where MAP10 has its two; none THEN; each in one frame, asleep until the player is within 320:
+- door 2's, frame 101, at (-192, -24): every skill, since it is the one that shows the rule. RED hangs THEN in 121 at
+  the start, so old RED is in 101 NOW and this lodger is gone from the level's first tic; it is there once RED is taken
+  down THEN;
+- door 7's, frame 102, at (192, 168): "Short stay" and up.
+They have no tid: not of the square's company (2201), the turn does not wake them. No new ZScript for the law:
+`AjarLodger.TimesLaw` works in MAP22 as it stands. The model (`tools/puzzle22.py`) is not changed.
+MAP22 has 229 monsters at skill 3 with them (227 before; 117 at skill 1, 177 at skill 2; the bound is 200 to 250).
+Ammunition over the monsters' health at skill 3: the square 7.19; the square, the museum and the observatory now with
+all of THEN 1.69 (1.6 is the least allowed: whatever adds monsters THEN without supplies comes near it). No ammunition
+was added. The generator counts the budget's two lines with the square in them and the monsters again after the two.
+
+**MODE=24** (`tools/smoke_MAP22_24.cfg`, it quits on `ajar_done`; TIMEOUT=900). The player is posed, the doors are hung
+and taken down by USE THEN, every other monster and every ambush is removed. Two NOW and none THEN; door 2's gone at its
+first tic under old RED and not seen for 500 tics with the player before door 2; RED taken from 121: back asleep, out
+when he is near; RED hung again while it is out: gone at once and for 500 tics; door 7's asleep through all that, then
+out of its own frame; put THEN by script: home at once; both shot: the level's total unchanged, 2 kills more; dead under
+old RED it stays dead.
+- The clocked door hung in 122: its other self stands in 102 NOW, which is no old door, so the law does not hold and the
+  lodger is not "gone". The frame is shut to it as any with a door in it: at home it wakes when he is near and does not
+  come out (400 tics); out already, it is shut out: hurt, it finds no frame to go back into and hunts on (500 tics). It
+  comes out again once the door is taken down. In 500 tics it did not walk THEN through the hung door.
+
+**Checks**, on a package whose scripts are, byte for byte, those of commit 541a3449 and whose map is made by its
+generator: the build; the proof as before (10 door actions, 1,387,744 states, 0 stuck); squarecheck --strict passed. By
+hand (the build does not run them): mapcheck, thingcheck and itemcheck on map_dayreturn give the same lists as without the two
+(30 lines, 0, and the lobby gallery's soulsphere OUT OF REACH, which is reached through the frames). Smoke, 0 failed in each: MAP22
+MODE 24 27 checks, 1 124, 2 14, 14 19 (2 and 14 are the modes that keep the level's monsters). MAP10 MODE 1 to its end
+(it counts no checks): its 12 ambushers, no script error. MAP22's other modes were not run: they remove every monster,
+the two with them, in their first tic.
+
+**Not checked**: nothing played by hand; the two in a real fight with the square's company; a lodger that walks THEN by
+itself through the hung clocked door (only one put there by script).
+
+**The last round** (2026-12-24, the package of 55a94913, main in it; main had brought notes only): MAP22 MODE=24 27
+checks, MODE=1 124, MODE=2 14, MODE=14 19, 0 failed in each.

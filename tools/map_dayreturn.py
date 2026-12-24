@@ -68,6 +68,13 @@ left out, NOW while put away, gone at both once taken at either. And (PLAN.md,
 roll shutter behind its bars (cause 2214, its sectors tag 2207; its handle
 THEN on the fence beside the canopy, x -256..-192), down at the start: NOW the
 bell behind it can be seen and shot only while it was left up THEN.
+
+Two lodgers NOW, none THEN (PLAN.md, "MAP22's lodgers"; THE LODGERS below, the
+last things placed), in the old bus's empty frames: 101's (door 2) on every
+skill, 102's (door 7) on "Short stay" and up. Each keeps to its one frame and
+is gone while an old door hangs there: 101's from the first tic, under old RED,
+till RED is taken down THEN from 121. Not of the square's company: the turn
+does not wake them.
 """
 import re
 import math
@@ -1456,6 +1463,26 @@ SIDE106 = side22.build(m, HX + t.then.dx, t.then.dy)
 import onside_lobby                                                     # noqa: E402
 assert KEEP_OUT["lobby"] == [(HX + onside_lobby.A[0], onside_lobby.A[1], HX + onside_lobby.A[2], onside_lobby.A[3], side22.A_MARGIN)]
 SIDE_LOBBY = side22.lobby(m, HX + t.then.dx, t.then.dy)
+
+# THE LODGERS NOW (Ajar's own company; enemies.zs; PLAN.md, "MAP22's lodgers"), as MAP21's two and at MAP10's bus: one in
+# door 2's frame 101, one in door 7's 102 on "Short stay" and up, each in its one frame (args: it sleeps till the player
+# is that near; the frame) and gone while an old door hangs in it (AjarLodger.TimesLaw): at the start old RED does, in
+# 101. None THEN, and no tid: the turn (SQUARE_TID) does not wake them. After everything else, so that nothing placed
+# before moves or changes its number; so the budget above has not seen them: its two lines with the square in them and
+# the count of monsters are made again here
+_first = len(m.things)
+for (x, y), angle, fr, skill in (((-192, -24), 270, 101, 1), ((192, 168), 90, 102, 2)):
+    t.now.thing(x, y, 20005, angle=angle, args=(320, fr), skill=skill)
+mark("square", _first)
+SKILLS = m._skills()
+for part, parts in (("square", ("square",)), ("square, museum, observatory now and then", PAY_THEN)):
+    for level in (3, 1):
+        idx = [i for i, p in PART_OF if p in parts]
+        BUDGET[(part, level)] = budget.reckon([m.things[i] for i in idx], [SKILLS[i] for i in idx], level)
+    r = BUDGET[(part, 3)]
+    assert r["dmg"] >= 1.6 * r["hp"], budget.line(part, r, 3)
+MONSTERS = {lv: sum(budget.reckon(m.things, SKILLS, lv)["monsters"].values()) for lv in (1, 2, 3, 4)}
+assert 200 <= MONSTERS[3] <= 250, MONSTERS
 
 if __name__ == "__main__":
     import sys
