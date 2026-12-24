@@ -458,13 +458,14 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 ### MAP21 "In the Long Run"
 
 - **C: the lift car sent up then as a bridge now; bones as a rule of play; Ajar's own company in two times.**
-  The bones went to MAP23 (kennel lab, left off there too). Was proposed to drop: kept (see "Decided").
+  **The bones are closed (2026-12-24)**: MAP23 is built on them; MAP21's own use, a sill in the goods lift's office, was
+  built rough and removed on Vadim's word after his play ("we have this already in map23 and it's done there much
+  better"). Was proposed to drop: kept (see "Decided").
   **Designed 2026-12-24 and started on Vadim's "Start the plan"** (task `map21-goods-lift`): the goods lift as a
-  fourth long cause in a room of its own beside the chain, the bones' sill in its office, lodgers NOW in 105 and 108
-  with the old door's law. The lift room and the sill are built rough in the task's worktree (commit a0dacc2e, not
-  merged) and **wait for his play**; the lodgers, the room in MAP25 and MAP28, the side model and the merge follow it.
-  "MAP21's three: the design, and the goods lift's rough version (2026-12-24)", at the end. (The line above is
-  wrong about MAP23: MAP23 is built on the bones; what MAP23 leaves out is the lift car and the company.)
+  fourth long cause in a room of its own beside the chain, ~~the bones' sill in its office~~, lodgers NOW in 105 and 108
+  with the old door's law. The lift room and the sill (gone since) are built rough in the task's worktree (commit a0dacc2e,
+  not merged) and **wait for his play**; the lodgers, the room in MAP25 and MAP28, the side model and the merge follow it.
+  "MAP21's three: the design, and the goods lift's rough version (2026-12-24)", at the end.
 - ~~**C: the lobby and the gallery THEN as designed**~~ (the outline check): RED's cage on the gallery (RED leans on a
   plain floor); key 1 on the porter's key board (it lies behind the desk, and the lobby has no key board); the
   street doors THEN with evening light in their glass; the board of honour with every photograph up (THEN the
@@ -73721,20 +73722,45 @@ cells) and out by their back door, which opens only from inside, up a stair to t
 flush from the corridor. THEN that door says "Locked for the night." The lines: "The goods lift has stood at the
 landing for forty years." / "The goods lift was never called up." Six monsters NOW (127 on skill 3), none THEN.
 
-**3. The bones' sill** (built with it). In the office's east wall a strongroom recess (2352..2432, 560..688) at +8,
-48 over the floor. THEN a porter's box 24 high stands under it and the recess is empty, its hatch SAFE shut; NOW the
-box is gone and the recess is a second counted secret (an invulnerability sphere: MAP31 and MAP32 give a BFG
-already). The way up NOW is the bones of a big one led THEN across the car and killed under the sill.
+**3. The bones' sill: built rough and removed on Vadim's word (2026-12-24), after his play.** It was a strongroom
+recess in the office's east wall (NOW x 2352..2432, y 560..688, 48 over the floor, an invulnerability sphere, a second
+counted secret), reached by the bones of a big one led THEN across the car and killed under it. He stood in the office
+NOW, saw the sphere and had no way to find how to reach it: "Ok, I think we don't need it, we have this already in map23
+and it's done there much better. Here I think we can remove all that section". Why it failed here: it was the first
+meeting with the rule that bones are steps, and nothing taught it; no monster is in the room THEN, so the body had to be
+brought from elsewhere; and the big one had to die at a wall it walks away from (it comes at the player, and he stands
+where it should not go). MAP23 is the bones' map. Gone with it: the recess at both times, the sphere, the porter's box
+THEN, the hatch SAFE, the secret, the part of MODE 46. The office's east wall is plain at both times. The law
+(`AjarKennel` in MAP21) is older and stays.
 
-**Checked in the worktree**: the build, the proof's line as before, mapcheck (the four old SLOT lines), MODE 46 (new:
-the lift's walk, bones to the sill, the shot through 104, a run at the shaft, a door in hand up the stair: 31 checks,
-0 failed), MODE 1, 2, 9 and 44 as before, portalcheck names nothing new. **Not checked**: the new fights (MODE 46
-removes the monsters), "nothing is lost" in the new room by a model (reasoned in the commit message only),
-`tools/stepscan.py` with the new rises.
+**Vadim played it on 2026-12-24: the goods lift stays**, the bones' sill goes (part 3).
 
-**Waits for Vadim's play** (`cd /data/src/doom/doomer/.wt/ajar/map21-goods-lift && MAP=MAP21 ./run.sh`; through the
-clocked door, take it from 122, the pocket: the doorway is north of 123). No `wt.sh pack` in that worktree while he
-is told to play from it.
+**Checked in the worktree** (after the sill's removal, the build of 14:07): the proof's line as before (16 door
+actions, 4,299,141 states); mapcheck MAP21 (the four old SLOT lines, nothing new; 4 secret sectors), MAP25 and MAP28 as
+before; MODE 46 (the lift's walk, the shot through 104, a run at the shaft, a door in hand up the stair: 24 checks, 0
+failed), MODE 1, 2, 9 and 44 (107, 17, 49 and 10 checks, 0 failed); MAP25 MODE 23 and MAP28 MODE 5 with the doorway's checks; `portalcheck.py` names nothing new in
+the three maps; `stepscan.py` names no rise in the room (5 before, all the sill's); the room's own model (below).
+**Not checked**: the new fights (MODE 46 removes the monsters).
+
+**The room's model** (`tools/puzzle21_lift.py`; under a second; the build does not run it, as it runs none of the side
+models): `python3 tools/puzzle21_lift.py` (in the container), 101 states, 81 in the room, 48 of them with a door in
+hand: 0 stuck, 0 lost. From every state he comes back to the corridor at both times, and what he carries stays in his
+hand. `all` adds the variants: he would be shut in without the lever on the car's own post THEN, and NOW without the
+stores' back door or the stair's top opening from inside; the other three levers and the target are not needed for that.
+`map` holds it to MAP21 as built (no frame, stand or door in the room, the levers, the doors' sides, the widths).
+
+**The doorway in MAP25 and MAP28** (`post21.LIFT_WAY`, the picture `gfx_opendoor_machine.lift_door`): the same place in
+the corridor's east wall, two steel leaves shut under GOODS LIFT, a face with nothing behind it. On the 15th (MAP25
+THEN and MAP28's 15th, one look) sealed with paper as MAP28's goods door is; on MAP28's 13th plain. USE says what each
+map says already: MAP25 "Locked." (the theatre's booth's), MAP28 "Sealed for the experiment. It stays shut today." on
+the 15th and "Locked for the night." on the 13th. The stores' back door's place (y 752..816) is beyond MAP25's grille,
+plain wall there; MAP28's copy ends before it.
+
+**Small**: the doorway's threshold NOW had THEN's trim flat at THEN's light (170 beside 136): it is the corridor's
+floor and light now. The pale tile seen just through the doorway is another thing, and right: the clean floor where the
+landing's crate stood THEN (`FOOTPRINT`, as under the porter's desk and the bay's racks). "Locked for the night." THEN
+is only words and the USE sound: the three rooms' doors (CELLAR, GOODS, OPTICS, both faces) had the line's special and
+no thing to say it; the thing is there now, and the stores' back door uses it.
 
 **2. The lodgers** (not built; after his play). NOW one in 105 (the cellar's landing) and one in 108 (the goods
 bay), one frame each (`args` (radius, frame)); none THEN. 108 and not 106, a reader's finding: the level's own walk
@@ -73746,13 +73772,6 @@ MAP24's own code (`map24.zs` LodgerHome and TendLodger, 476..508): to move into 
 gets the never-THEN half. MAP21's test modes destroy every monster on tic 1: the lodgers need a mode of their own.
 The lodger is in no model and needs none (it moves no door and fills no frame, as MAP20's).
 
-**Also before the merge.**
-- The same place in MAP25 and MAP28: MAP25 repeats the pocket THEN (`post21.stretch`) and MAP28 has its own
-  corridor. The doorway must stand there too (at least shut, with its sign).
-- A small model of the lift room alone (regions, the cause, a door in hand): no stuck place at either setting.
-- stepscan again; the new fights played or fought by script; the threshold of the doorway NOW (a pale tile shows at
-  the picture's edge: the ruin's flat there?); the worker's change that made every LOCKED door THEN in MAP21 say
-  "Locked for the night." (read the diff, keep if it is only the words).
-- Owed's MAP21 line struck, and this section brought up to what was built.
+**Also before the merge.** The new fights played or fought by script.
 
-**His to say**: the lift as it plays; the sill's reward (the sphere, or a BFG); the lodgers' frames (105 and 108).
+**His to say**: the lodgers' frames (105 and 108). (The lift is played; the sill's reward is no question any more.)
