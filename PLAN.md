@@ -73702,8 +73702,8 @@ Viewed again as the table has it, the real door hung, before and after: every sl
 between the backends (2 to 4 before). MAP20 151 from GREEN: none but at one stand, the water's (many before). MAP17:
 what still differs is belts, crates and a steel door that opens, each looked at. Every portal the list named in the
 three maps was viewed too: no new fault; MAP08 204 shows its sill as before. portalcheck.py --shown names 101, 103, 104, 201,
-203 and MAP20's 151 no longer, nor 417 behind MAP08's 106 and 107. From the rooms the windows and the quay are the same to
-the pixel but for belts and a torch (25 views under GLES in the level's own light).
+203 and MAP20's 151 no longer, nor 417 behind MAP08's 106 and 107. From the rooms the windows and the quay are the same:
+no pixel differs by more than 8 of 255 but on belts and a torch (25 views under GLES in the level's own light).
 
 *MAP20's water.* No basin's water is in the yard: the cut sectors have no tag. The dark band seen through 151 from BLUE is
 the water in 151's own stub, the sector behind its portal line, which has the basin's tag and touches the line, so GLES
