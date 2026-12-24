@@ -1,11 +1,11 @@
 """MAP22's fire stair to PINK's room (tools/pinkroom22.py): its iron, models and pictures (class AjarFireStair,
 src/zscript/map22.zs; src/modeldef.txt). The treads and the landing are 3D floors, seen with the plate drawn here; the
 model is what makes a stair of them: a string along each side of the flight, the wall's and the yard's, a handrail on
-posts along the yard's, and the counterweight that balances it: a bracket on the garage's face over the stair's foot, a
+posts along the yard's, and the counterweight that balances it: an arm out from a girder on the garage's face over the stair's foot, a
 cable from it to each string's outer end, and the weight on the wall, high while the stair is down and low while it is up.
 POSES poses between the two (A down ... Q up), so that it goes with the treads. The skins are the trial bay's
 (gfx_bay22.py), NOW rusted.
-Coordinates: x and y the yard's from (0, OFF_Y), z from its ground.
+Coordinates: x and y the yard's (NOW's), moved to the actor's foot at the end; z from the ground.
   textures/AJ22TS, AJ22TSN, flats/AJ22TP, AJ22TPN   the treads' edge and the chequer plate they are trodden on, THEN, NOW
   textures/AJ22SL, AJ22SLU, AJ22SLN                 the catch in the hole's side: the bus gate's lever, its plate STAIR
 """
@@ -45,10 +45,14 @@ def flight(p):
     # the counterweight: the bracket's arm out from the wall, a brace under it, a sheave at each string, one at the wall
     X, Z, wall = x1 + 2, P.SHEAVE - g, P.WALL
     m.box(X - 2, ys - 4, Z, X + 2, wall, Z + 5, "dark")
-    m.box(X - 5, wall - 1.5, Z - 34, X + 5, wall, Z + 12, "dark")
-    m.beam((X - 1.5, wall - 2, Z - 32), (0, -30, 32), (3, 0, 0), (0, 0, 4), "dark")
+    g1, g2 = P.GIRDER                                                   # (over the window, on the piers beside it)
+    m.box(g1, wall - 5, Z - 3, g2, wall, Z + 6, "dark")
+    m.box(g1, wall - 6, Z + 6, g2, wall, Z + 7.5, "steel")
+    for x in (g1, g2 - 8):
+        m.box(x, wall - 6.5, Z - 10, x + 8, wall, Z + 12, "dark")
+    m.beam((X - 1.5, wall - 5, Z + 5), (0, -26, 0), (3, 0, 0), (0, 0, 3), "steel")
     for y in P.STRINGS:
-        m.rod((X - 1.4 + 1.4, y - 1.4, Z - 4), (X, y + 1.4, Z - 4), 5.5, "steel", 12)
+        m.rod((X, y - 1.4, Z - 4), (X, y + 1.4, Z - 4), 5.5, "steel", 12)
         m.rod((X + 5, y, Z - 4), (X + 5, y, at(X + 5) + 9), 0.7, "black", 5)
         m.box(X + 2, y - 2, at(X + 5) + 6, X + 8, y + 2, at(X + 5) + 13, "steel")
     travel = P.TREADS[0][3] - P.TREADS[0][2]
@@ -59,6 +63,7 @@ def flight(p):
     m.rod((wx, yn, top + 4), (wx, yn, top), 2.2, "steel", 8)
     for k in range(5):                                                  # five cast slabs on a rod
         m.box(wx - 7, wall - 9, top - 8 * (k + 1) + 0.8, wx + 7, wall - 0.6, top - 8 * k, "paint")
+    m.v = [(x - P.FOOT[0], y - P.FOOT[1], z) for x, y, z in m.v]
     return m
 
 
@@ -69,9 +74,9 @@ def plate(now, edge):
         for x in range(64):
             k = 0.92 + 0.16 * vn(x, y, 2291, 9)
             if edge:
-                k *= (1.45, 1.2, 0.9, 0.62)[y % 4]
-                if x % 32 in (2, 3) and y % 4 == 1:
-                    k *= 1.4
+                k *= (1.5, 1.2, 0.95, 0.95, 0.95, 0.95, 0.8, 0.55)[y % 8]       # (as high as a tread is thick)
+                if x % 32 in (2, 3) and y % 8 in (3, 4):
+                    k *= 1.45 if y % 8 == 3 else 0.7
             else:
                 u, v = x % 8, y % 8
                 a = (x // 8 + y // 8) % 2

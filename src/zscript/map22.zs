@@ -40,6 +40,7 @@ class AjarDayReturn : EventHandler
 		if (!Here() || e.IsSaveGame) return;
 		let th = AjarThenHandler.Get();
 		if (th) { th.thenPiece = PEACE; th.nowPiece = NOW_PIECE; }
+		for (int k = 0; k < 2; k++) Actor.Spawn(k ? "AjarFireStair" : "AjarFireStairNow", (128, 960 + k * 12288, 48));
 		ShutFar(3);                           // GREEN's, door 3 of the bus
 		ShutFar(6);                           // PINK's, in its room over the depot (tools/pinkroom22.py)
 	}
@@ -89,6 +90,36 @@ class AjarDayReturn : EventHandler
 			return s == 1 ? "The fire stair was left down.\nForty years on, it is still down." : "The fire stair was drawn up.\nForty years on, it still hangs there.";
 		if (!AjarKept.LeftIn(tid)) return "The post is empty.";
 		return s == 1 ? "The first aid was put away.\nForty years on, it is still there." : "The first aid was left out.\nForty years on, nothing is left of it.";
+	}
+
+	// The fire stair waits, at both times, while a body is in its way at either: under a tread that comes down on it, or
+	// on one that would lift it against the canopy (tools/pinkstair22.py: the treads' places; 208 the canopy's underside)
+	void HoldStair()
+	{
+		let th = AjarThenHandler.Get();
+		let c = th ? th.FindCause(STAIR) : null;
+		if (!c) return;
+		c.held = false;
+		if (c.arrived) return;
+		static const int DOWN[] = { 72, 96, 120 };
+		static const int UP[] = { 160, 154, 148 };
+		for (int t = 0; t < 2; t++)
+		{
+			let it = BlockThingsIterator.CreateFromPos(128, 960 + t * 12288, 0, 400, 80, false);
+			while (it.Next())
+			{
+				Actor a = it.thing;
+				if (!(a.player || a.bSolid) || a.bNoClip || a.health <= 0) continue;
+				if (abs(a.pos.y - 960 - t * 12288) >= 28 + a.radius) continue;
+				for (int i = 0; i < 3; i++)
+				{
+					if (abs(a.pos.x - 96 - 32 * i) >= 16 + a.radius) continue;
+					double top = AjarFireStair.TreadTop(i, t);
+					if (c.setting == 1 ? a.pos.z < top - 8 && a.pos.z + a.height > max(DOWN[i], top - 4) - 8
+						: a.pos.z > top - 2 && a.pos.x + a.radius > 176 && a.pos.z + a.height + 2 > 208 && top < UP[i]) c.held = true;
+				}
+			}
+		}
 	}
 
 	// The fire stair heard: its control sectors lie off the map, so then.zs's rule (which sounds a cause from its
@@ -185,6 +216,7 @@ class AjarDayReturn : EventHandler
 	{
 		if (!Here()) return;
 		SayCauses();
+		HoldStair();
 		StairSound();
 		FoundLine();
 		if (turned) { BayDoor(); return; }
@@ -321,6 +353,44 @@ class AjarBayPart : Actor
 		frame = clamp(args[0], 0, 3);
 	}
 }
+
+// The fire stair's strings, handrail and counterweight (tools/gfx_firestair22.py, src/modeldef.txt), a pose for every
+// place of its treads (3D floors, tools/pinkroom22.py): A down ... Q up. Nothing to touch.
+class AjarFireStair : Actor
+{
+	Default
+	{
+		Radius 8;
+		Height 8;
+		RenderRadius 200;
+		+NOINTERACTION +NOBLOCKMAP +NOGRAVITY +DONTSPLASH +NOTELEPORT
+	}
+	States
+	{
+	Spawn:
+		AJ8F ABCDEFGHIJKLMNOPQ 0;
+	Stand:
+		AJ8F # -1;
+		Stop;
+	}
+	// The top of tread i (0..2, from the outer end) at time t (0 NOW, 1 THEN)
+	static double TreadTop(int i, int t)
+	{
+		Vector2 at = (96 + 32 * i, 960 + t * 12288);
+		double z; Sector sec; F3DFloor ff;
+		[z, sec, ff] = level.PointInSector(at).NextLowestFloorAt(at.x, at.y, 204);
+		return z;
+	}
+	void Follow() { frame = clamp(int((TreadTop(0, pos.y > 6000) - 72) / 88 * 16 + 0.5), 0, 16); }
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		SetStateLabel("Stand");
+		Follow();
+	}
+	override void Tick() { Super.Tick(); Follow(); }
+}
+class AjarFireStairNow : AjarFireStair {}
 
 // The checks: MAP=MAP22 MODE=n tools/smoke.sh.
 //   1 the solver's way through (tools/puzzle22.py), to the way out (in the fitters' trial bay a look through the hung
@@ -2083,9 +2153,13 @@ class DayReturnTest : EventHandler
 	int secrets26;
 	bool InRoom26(Actor mo, int t) { double y = mo.pos.y - t * OFF; return mo.pos.x > 96 && mo.pos.x < 416 && y > 1072 && y < 1328 && mo.pos.z > 143; }
 	bool InHole26(Actor mo, int t) { double y = mo.pos.y - t * OFF; return mo.pos.x > 224 && mo.pos.x < 288 && y > 992 && y < 1072 && abs(mo.pos.z - 144) < 1; }
-	double TreadTop(double x, int t) { double z; Sector sec; F3DFloor ff; [z, sec, ff] = SectorAt(x, 960 + t * OFF).NextLowestFloorAt(x, 960 + t * OFF, 400); return z; }
-	bool StairAt(int t, int up) { return abs(TreadTop(96, t) - 72 - up) < 0.1 && abs(TreadTop(128, t) - 96 - up) < 0.1 && abs(TreadTop(160, t) - 120 - up) < 0.1; }
-	string StairInfo() { return String.Format("treads THEN %.1f %.1f %.1f, NOW %.1f %.1f %.1f; cause %d", TreadTop(96, 1), TreadTop(128, 1), TreadTop(160, 1), TreadTop(96, 0), TreadTop(128, 0), TreadTop(160, 0), Cause(STAIR) ? Cause(STAIR).setting : -1); }
+	bool StairAt(int t, int up) { for (int i = 0; i < 3; i++) if (abs(AjarFireStair.TreadTop(i, t) - (up ? 160 - 6 * i : 72 + 24 * i)) > 0.1) return false; return true; }
+	string StairInfo()
+	{
+		string a = "treads THEN, NOW:";
+		for (int t = 1; t >= 0; t--) for (int i = 0; i < 3; i++) a = a .. String.Format(" %.1f", AjarFireStair.TreadTop(i, t));
+		return a .. String.Format("; cause %d, arrived %d, held %d", Cause(STAIR).setting, Cause(STAIR).arrived, Cause(STAIR).held);
+	}
 	void AtZ(Actor mo, string what, double z) { if (S()) { Check(what, abs(mo.pos.z - z) < 1, Where(mo) .. "; " .. StairInfo()); Next(); } }
 	void Set26(int n) { if (S()) { h.said = ""; SetNow(STAIR, n); Next(); } }
 	void RunAt(Actor mo, string what, double x, double y, double ang)      // NOW, 80 tics of running: he stays on the ground
@@ -2097,23 +2171,26 @@ class DayReturnTest : EventHandler
 	void Stair26(Actor mo)
 	{
 		if (S()) { NoAmbush(); mo.bInvisible = true; Wait(15); }
-		V14(mo, true, "the yard, the stair up", 40, 740, 62, 2);
-		V14(mo, false, "the yard, the stair up", 40, 740, 62, 2);
+		V14(mo, true, "the yard from YELLOW's far side, the stair up", 0, 560, 75, -4);
+		V14(mo, false, "the yard from YELLOW's far side, the stair up", 0, 560, 75, -4);
+		V14(mo, true, "the yard from the bus gate, the stair up", 192, 560, 102, -4);
+		V14(mo, false, "the yard from the bus gate, the stair up", 192, 560, 102, -4);
+		V14(mo, true, "the stair from near, the stair up", 30, 850, 42, -6);
+		V14(mo, false, "the stair from near, the stair up", 30, 850, 42, -6);
 		V14(mo, true, "the garage's doorway", -88, 830, 90, -4);
-		V14(mo, false, "the garage's doorway, shut", -88, 830, 90, -4);
-		V14(mo, true, "inside the garage's doorway, the stair", -84, 1050, 50, -4);
 		V14(mo, true, "the room from its doorway", 112, 1130, 12, 4);
 		V14(mo, true, "the room to the south-west", 390, 1270, 215, 4);
 		V14(mo, true, "the hole and its catch", 270, 1100, 250, 2);
-		V14(mo, false, "the room to the east, the brass frame", 112, 1150, 8, 4);
-		V14(mo, false, "the room to the west, PINK's far side", 400, 1240, 205, 4);
+		V14(mo, false, "the hole and its catch", 270, 1100, 250, 2);
 		Set26(1);
-		V14(mo, true, "the yard, the stair down", 40, 740, 62, 2);
-		V14(mo, false, "the yard, the stair down", 40, 740, 62, 2);
-		V14(mo, false, "the stair down, close", 80, 880, 45, -2);
-		V14(mo, false, "down the hole from the room", 256, 1050, 262, 15);
+		V14(mo, true, "the yard from YELLOW's far side, the stair down", 0, 560, 75, -4);
+		V14(mo, false, "the yard from YELLOW's far side, the stair down", 0, 560, 75, -4);
+		V14(mo, true, "the yard from the bus gate, the stair down", 192, 560, 102, -4);
+		V14(mo, false, "the yard from the bus gate, the stair down", 192, 560, 102, -4);
+		V14(mo, true, "the stair from near, the stair down", 30, 850, 42, -6);
+		V14(mo, false, "the stair from near, the stair down", 30, 850, 42, -6);
+		V14(mo, false, "the stair down, from between the buses", 40, 740, 66, 2);
 		Set26(0);
-		V14(mo, false, "the stair up, from its foot", 90, 860, 50, -30);
 		if (S()) { mo.bInvisible = false; Info("views done"); Next(); }
 
 		// GREEN's far side, door 3 of the bus, at both times: a wall
@@ -2127,7 +2204,7 @@ class DayReturnTest : EventHandler
 		if (S())
 		{
 			Check("fiveSecrets", level.total_secrets == 5, String.Format("%d", level.total_secrets));
-			Check("stairFoundUp", StairAt(1, 112) && StairAt(0, 112), StairInfo());
+			Check("stairFoundUp", StairAt(1, 1) && StairAt(0, 1), StairInfo());
 			secrets26 = level.found_secrets;
 			Next();
 		}
@@ -2191,11 +2268,11 @@ class DayReturnTest : EventHandler
 		// the stair drawn up while he is in the room: out by the hole, down into the yard
 		if (S()) { SetNow(STAIR, 0, false); Next(); }
 		if (S()) Wait(100);
-		if (S()) { Check("stairUpAgain", StairAt(0, 112) && StairAt(1, 112), StairInfo()); Next(); }
+		if (S()) { Check("stairUpAgain", StairAt(0, 1) && StairAt(1, 1), StairInfo()); Next(); }
 		if (S()) Go(mo, 256, 1200);
 		if (S()) Go(mo, 256, 1032);
 		if (S()) Go(mo, 256, 950);
-		AtZ(mo, "nowOutByTheHole", 48);
+		AtZ(mo, "nowOutByTheHole", 144);
 		if (S()) Go(mo, 400, 960);
 		if (S()) Go(mo, 480, 960);
 		if (S()) Go(mo, 480, 700);
@@ -2221,7 +2298,88 @@ class DayReturnTest : EventHandler
 		if (S()) Go(mo, 200, OFF + 1200);
 		if (S()) Push(mo, 0, 60);
 		if (S()) { Check("brassFrameShutThen", InThen(mo) && mo.pos.x < 432 && !h.carried, Where(mo)); Next(); }
+		Untried26(mo);
 		if (S()) Done();
+	}
+
+	// Riding the stair, the first-aid post with it down, bodies in its way
+	Actor imp26;
+	double high26;
+	int post26;
+	int PostSetting() { return Cause(2212).setting; }
+	int niche26;
+	int NicheThings()
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("AjarKept");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.pos.y > OFF + 980 && a.pos.y < OFF + 1040 && a.pos.x > 120 && a.pos.x < 200) n++;
+		return n;
+	}
+	void SpawnImp26(double x, int t, double z) { imp26 = Actor.Spawn("DoomImp", (x, 960 + t * OFF, z)); imp26.tics = -1; }
+	void Untried26(Actor mo)
+	{
+		// the catch used from the landing, THEN: he is not lifted; the stair goes up beside him
+		if (S()) { SetNow(STAIR, 1); Next(); }
+		if (S()) Put(mo, 262, OFF + 978, 90);
+		if (S()) { mo.SetOrigin((262, OFF + 978, 144), false); Next(); }
+		if (S()) Wait(10);
+		if (S()) Use(mo, 140);
+		if (S()) Wait(100);
+		if (S()) { Check("catchFromTheLanding", StairAt(1, Cause(STAIR).setting == 0 ? 1 : 0) && abs(mo.pos.z - 144) < 1, Where(mo) .. "; " .. StairInfo()); Next(); }
+		// riding each tread up THEN, then a run off it each way: never over the treads' own height, never in the room
+		for (int i = 0; i < 3; i++) for (int k = 0; k < 4; k++)
+		{
+			if (S()) { SetNow(STAIR, 1); Next(); }
+			if (S()) { mo.SetOrigin((96 + 32 * i, OFF + 960, 74 + 24 * i), false); mo.vel = (0, 0, 0); Next(); }
+			if (S()) Wait(8);
+			if (S()) { SetNow(STAIR, 0, false); high26 = 0; Next(); }
+			if (S()) Wait(90);
+			if (S()) { Check(String.Format("rodeTread%d_%d", i, k), StairAt(1, 1) && mo.pos.z < 161 && mo.pos.z > 147, Where(mo) .. "; " .. StairInfo()); Next(); }
+			if (S()) { high26 = max(high26, mo.pos.z); Push(mo, 90 * k, 60); }
+			if (S()) { Check(String.Format("offTread%d_%d", i, k), high26 < 161 && mo.pos.z < 161, Where(mo) .. String.Format("; highest %.0f", high26)); Next(); }
+		}
+		// THEN the first-aid post, the stair down: its handle and its niche, on foot
+		if (S()) { SetNow(STAIR, 1); Next(); }
+		if (S()) Put(mo, 96, OFF + 860, 90);
+		if (S()) Go(mo, 96, OFF + 965);
+		if (S()) { post26 = PostSetting(); Use(mo, 90); }
+		if (S()) Wait(60);
+		if (S()) { Check("postsHandleOverTheStair", PostSetting() != post26, Where(mo) .. String.Format("; %d, was %d", PostSetting(), post26)); Next(); }
+		// (put back as left out: its things from the second tread and from under the landing)
+		if (S()) { SetNow(2212, 0); niche26 = NicheThings(); Next(); }
+		if (S()) Go(mo, 124, OFF + 960);
+		if (S()) Push(mo, 90, 30);
+		if (S()) { Info("the niche from the stair: " .. Where(mo) .. String.Format("; things left out %d, was %d", NicheThings(), niche26)); niche26 = NicheThings(); Next(); }
+		if (S()) Put(mo, 480, OFF + 700, 90);
+		if (S()) Go(mo, 480, OFF + 900);
+		if (S()) Go(mo, 400, OFF + 955);
+		if (S()) Go(mo, 180, OFF + 955);
+		if (S()) Go(mo, 162, OFF + 970);
+		if (S()) Push(mo, 90, 30);
+		if (S()) { Info("the niche from under the landing: " .. Where(mo) .. String.Format("; things left out %d, was %d", NicheThings(), niche26)); Next(); }
+		if (S()) Put(mo, 480, OFF + 900, 0);
+		// a body under each tread as the stair comes down, then as it goes up; a body on one as it goes up
+		for (int t = 1; t >= 0; t--) for (int i = 0; i < 3; i++)
+		{
+			if (S()) { SetNow(STAIR, 0); Next(); }
+			if (S()) { SpawnImp26(96 + 32 * i, t, 48); Next(); }
+			if (S()) { SetNow(STAIR, 1, false); Next(); }
+			if (S()) Wait(110);
+			if (S()) { Check(String.Format("impUnderTread%d_%s", i, t ? "Then" : "Now"), imp26.health == 60 && abs(imp26.pos.z - 48) < 1, StairInfo()); Next(); }
+			if (S()) { imp26.SetOrigin((-300, 640 + t * OFF, 48), false); Next(); }
+			if (S()) Wait(80);
+			if (S()) { Check(String.Format("thenDown%d_%s", i, t ? "Then" : "Now"), StairAt(1, 0) && StairAt(0, 0), StairInfo()); Next(); }
+			if (S()) { imp26.SetOrigin((96 + 32 * i, 960 + t * OFF, 72 + 24 * i), false); Next(); }
+			if (S()) { SetNow(STAIR, 0, false); Next(); }
+			if (S()) Wait(90);
+			// (on the third its head would meet the canopy: the stair waits for it)
+			if (S()) { Check(String.Format("impOnTread%d_%s", i, t ? "Then" : "Now"), imp26.health == 60 && (i == 2 ? Cause(STAIR).held : StairAt(1, 1) && StairAt(0, 1) && abs(imp26.pos.z - 160) < 1), String.Format("imp z %.1f; ", imp26.pos.z) .. StairInfo()); Next(); }
+			if (S()) { imp26.SetOrigin((-300, 640 + t * OFF, 48), false); Next(); }
+			if (S()) Wait(50);
+			if (S()) { Check(String.Format("thenUp%d_%s", i, t ? "Then" : "Now"), StairAt(1, 1) && StairAt(0, 1), StairInfo()); Next(); }
+			if (S()) { imp26.Destroy(); Next(); }
+		}
 	}
 
 	// === MODE=10: views of the gate and the posts (tools/smoke_MAP22_10.cfg: a screenshot every 70 tics from tic 300,
