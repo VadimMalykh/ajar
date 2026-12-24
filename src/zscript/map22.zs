@@ -40,6 +40,27 @@ class AjarDayReturn : EventHandler
 		if (!Here() || e.IsSaveGame) return;
 		let th = AjarThenHandler.Get();
 		if (th) { th.thenPiece = PEACE; th.nowPiece = NOW_PIECE; }
+		ShutFars();
+	}
+
+	// The far sides of the colours whose door is not in the level (GREEN's, door 3 of the bus). Every portal line is built
+	// with a dummy target, a far side's its copy at the other time, and AjarHandler empties those of the frames and of the
+	// doors it finds: left as built, such a far side shows a shut door and lets whoever pushes at it through to the other
+	// time (PLAN.md, "MAP22: the bus's door 3 let him through to the other time"). Emptied here, at both times: a wall.
+	static void ShutFars()
+	{
+		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (!h) return;
+		for (int colour = 1; colour <= 6; colour++)
+		{
+			bool here = false;
+			let di = ThinkerIterator.Create("AjarDoor");
+			AjarDoor d;
+			while (d = AjarDoor(di.Next())) if (d.args[1] == colour || d.oldColour == colour) here = true;
+			if (here) continue;
+			for (int id = 200 + colour; id <= 200 + colour + AjarThen.THEN_ID; id += AjarThen.THEN_ID)
+				if (h.FindLine(id)) h.Link(id, 0, String.Format("AJDR%d", colour));
+		}
 	}
 
 	// The peace's long causes (PLAN.md, "MAP22: the second version of the peace: the depot's gate and the first-aid
@@ -609,6 +630,7 @@ class DayReturnTest : EventHandler
 		else if (mode == 23) Bay23(mo);
 		else if (mode == 24) Lodgers24(mo);
 		else if (mode == 25) Hotel25(mo);
+		else if (mode == 27) Door3(mo);
 		if (mode == 14 && watching) GateWatch();
 		Drive(mo);
 		if (tic % 70 == 0 && mode != 3 && mode != 12 && mode != 14 && mode != 15 && mode != 16 && mode != 23) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
@@ -2027,6 +2049,20 @@ class DayReturnTest : EventHandler
 		V14(mo, true, "after the turn: the bay door down, its two neighbours", -192, 884, 90, -5);
 		V14(mo, true, "after the turn: the yard's north side from YELLOW's canopy", 0, 640, 110, -5);
 		if (S()) { mo.bInvisible = false; Info("views done"); Next(); }
+		if (S()) Done();
+	}
+
+	// === MODE=27: door 3 of the bus, GREEN's far side (there is no GREEN): pushed at for five seconds THEN, then NOW, it is
+	// a wall: he stands before it, in his own time (PLAN.md, "MAP22: the bus's door 3 let him through to the other time")
+	void Door3(Actor mo)
+	{
+		if (S()) { NoAmbush(); Wait(5); }
+		for (int t = 1; t >= 0; t--)
+		{
+			if (S()) Put(mo, -64, t * OFF - 60, 90);
+			if (S()) Push(mo, 90, 175);
+			if (S()) { Check(t ? "door3ShutThen" : "door3ShutNow", InThen(mo) == (t == 1) && abs(mo.pos.x + 64) < 1 && abs(mo.pos.y - t * OFF) < 1, Where(mo)); Next(); }
+		}
 		if (S()) Done();
 	}
 
