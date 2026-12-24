@@ -1528,7 +1528,8 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   for his play notes: "No, just merge". The second form **played 2026-12-24** ("Map29 - played", no note). **The
   finished version built 2026-12-24** (task `map29-end-finished`; "MAP29: the end NOW, finished (2026-12-24)", at the
   end). **Owed still:**
-  - the fights on the walk home (by day through the Palace, X2 and the street; NOW's square), none placed for it;
+  - ~~the fights on the walk home~~ built 2026-12-24 ("MAP29: the walk home's fights", at the end);
+  - the walk home's fights (the street's company, the guard at the gate): numbers Claude's, not played by him;
   - `squarecheck.py`'s OWED entry "MAP29 NOW dressing" (the light at the doorway) taken out again once the
     shelter's door NOW is one thing in MAP10 (a working brass frame), MAP22 (stone in brass trim) and MAP29 (an
     open doorway to the night room): to settle, with MAP30's shut LINE 6 face AFTER;
@@ -73291,3 +73292,40 @@ least eight rays, a quarter of a degree apart, go from the camera through door 4
 strip of the doorway some 45 wide of the picture's 819, its stair and lamp in it. A camera nearer the leaf saw 16, with the
 leaf cut and a bollard before the stair: tried, not taken); 47: 7 (`noFigureStandsThen`); 38:
 27. All 0 failed. The scene is 268 tics (175 to 280 allowed).
+
+### MAP29: the walk home's fights (2026-12-24)
+
+Same task, its second part, on the coordinator session's design. All of it is in play only with VIOLET in his hands: by day no
+frame but the night room's NOW takes it, so that is "VIOLET taken" (`Map29Town.VioletInHand`).
+
+- **X2 is the stop**: no monster; a box of shells, one more, a box of bullets and a medikit, on his way from YELLOW's far
+  side to the room's way out (`map_secondfix_v4.X2_SUPPLIES`); the same again on the pavement by that way out, at the
+  street's south end (`map_secondfix_town.WALK_SUPPLIES`): the budget asked for both.
+- **The street's company** (`WALK_HOME`, cause 69 like the day's others, args[4] 6 and 7, `CompanyHere`): he in the street
+  north of y -640, a third of the way from X2's way out to the gate. Ahead, before the gate, two revenants and four imps;
+  three seconds later behind him, by X2's way out, three demons and a hell knight.
+- **The guard** (args[4] 8): he through the fallen gate: two cacodemons over the square and a mancubus beside the way to door
+  4, 225 from its threshold.
+- None of them stands up nearer than 192 to him (`TooNear`: it waits).
+- By skill (the thinning rule of `ajarmap.ambush`, the list laid last and padded to a multiple of four): skill 3 six, four and
+  three; skill 2 five, three and two (a revenant, a demon and a cacodemon fewer); skill 1 four, one and one (the imps, one
+  demon, one cacodemon: the design said two demons, the rule keeps every second one, five of ten).
+- **NOW nobody.** Nothing kept a chaser THEN in general: MAP28's walk back has no such rule, and `AjarSense.Follow` leads
+  whoever sees him through any door he takes. MAP30 has one: the capsule's time door bars monsters (`loop.zs`, ML_BLOCKMONSTERS
+  on both portal lines while it stands open). Door 4 has the same now (`Map29.BarDoor4`): on both its lines, once VIOLET is in
+  his hand and the turn's company is all out of NOW. Nothing is seen of it; shots and sight pass.
+- **BACK's two on the roofs** were laid as 3006, the lost soul, and the notes called them cacodemons since the first version:
+  3005 now, in the same places.
+- **Budget** (`tools/budget.py`), skill 3: 17,350 of health against ammunition worth 30,180, x1.74 (before: 13,560 and 23,580,
+  x1.74); skill 2: 13,380 and 29,140, x2.18 (before x2.16); skill 1: x3.57. Health 605 (555), armour 300.
+
+**Checked** on the task's full build: MODE 51, new, on skills 1, 2 and 3 (`EXTRA="+skill 0"`, `"+skill 1"`, none), 39 checks
+each: without VIOLET nobody of the three companies in the street or on the square; with it nobody before the street; each
+company with its count, kinds and distance, the ones behind about three seconds after the ones ahead; the turn's company out of
+NOW (2,400 tics after the turn, waited for in the vault: in play the way there takes longer); then nobody alive NOW as he
+steps out, ten seconds later at the shelter's doorway, and in the night room, with some sixty alive THEN who see him. Every
+other checking mode of MAP29 as before: 1 49, 2 24, 3 23, 5 1, 6 83 and 86, 7 68, 8 7, 9 29, 4 and 3, 11 27, 13 54, 14 20, 19 56, 23 24, 24
+12, 25 10, 28 13, 33 22 and 2, 35 17, 37 11, 38 27, 40 33, 41 11, 44 15, 45 8, 46 6, 47 7, 48 15, 50 32; 0 failed. mapcheck and
+portalcheck say of the map what they said of main's; squarecheck's owed entry "MAP29 NOW dressing" holds two things now, the
+light and its lamp. A straggler of the turn's company still NOW when he comes home would leave door 4 unbarred; none was in
+any run.

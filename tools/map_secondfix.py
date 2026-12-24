@@ -1683,14 +1683,14 @@ def out_near(p):
 
 
 # BACK: the third version's way back to the bench (on VIOLET's cause, near). Stage 3 (2026-12-16): the roofs' two
-# cacodemons and the yard's three imps stand on ground he can reach by day (the roof stair), so they stay, on the turn's
+# cacodemons (laid as 3006, lost souls, until 2026-12-24) and the yard's three imps stand on ground he can reach by day (the roof stair), so they stay, on the turn's
 # cause (there by day whether he has VIOLET or not), near as before; the other eight (the fitting shop's three, the
 # dock's two, the street's three) went (False). A gone one keeps its turn in the ambushers' count (ajarmap.ambush), so
 # that every ambusher after it is thinned on the easier skills as before.
 BACK = [(9, (1008, -1000), 90, 512, False), (9, (1008, -460), 270, 512, False), (3001, (1008, -820), 90, 512, False),
         # the fitting shop: its east aisle by the rack, seen from the dock's doorway
         (65, (1500, -640), 0, 640, False), (3001, (1300, -720), 0, 640, False),               # the dock
-        (3006, (2900, -1560), 270, 640, True), (3006, (3200, -1660), 270, 640, True),         # the roofs
+        (3005, (2900, -1560), 270, 640, True), (3005, (3200, -1660), 270, 640, True),         # the roofs
         (3001, (3100, -700), 180, 640, True), (3001, (3500, -1000), 180, 640, True), (3001, (3900, -600), 180, 640, True),
         # the yard
         (66, (2224, -480), 270, 640, False), (3002, (2160, -560), 270, 640, False), (3002, (2288, -560), 270, 640, False)]

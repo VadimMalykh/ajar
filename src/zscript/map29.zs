@@ -818,6 +818,25 @@ class Map29 : EventHandler
 		if (!gateDown && t >= GATE_FALLS) GateFalls();
 		if (t >= COMPANY && t % 35 == 0) LeadOut(mo);
 		if (t >= COMPANY && t % 5 == 0) Patrol(mo);
+		if (!doorBarred && t % 5 == 0 && Map29Town.VioletInHand()) BarDoor4();
+	}
+
+	// The walk home (2026-12-24): once he has VIOLET and the turn's company is all out of NOW, no monster passes door 4
+	// either way (blockmonsters on both its lines, as loop.zs bars MAP30's capsule): who chases him from the street stays
+	// THEN, and he steps out onto a quiet square. Shots and sight pass as before.
+	bool doorBarred;
+	void BarDoor4()
+	{
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && a.pos.y > NOW_Y) return;
+		let h = H();
+		if (!h) return;
+		Line n = h.FindLine(NOW_DOOR), t = h.FindLine(THEN_DOOR);
+		if (!n || !t) return;
+		n.flags |= Line.ML_BLOCKMONSTERS;
+		t.flags |= Line.ML_BLOCKMONSTERS;
+		doorBarred = true;
 	}
 
 	override void WorldThingSpawned(WorldEvent e)
