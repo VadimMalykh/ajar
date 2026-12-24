@@ -787,7 +787,7 @@ class Map27Test : HingeTest
 	bool breakBad;
 	Array<int> compIn, compOut;         // the leaf's company: seen in the gatehouse; the tic it was first out of it, before the frame
 	Array<double> compOff;              // ... and how far off the frame's middle, along it, it came out
-	Array<Actor> fogs;
+	Array<Actor> fogs, fogsFar;
 	void WatchBreak(Actor mo)
 	{
 		if (!lv.burstAt && lv.companyFreed) breakBad = true;
@@ -807,7 +807,13 @@ class Map27Test : HingeTest
 		let ti = ThinkerIterator.Create("TeleportFog");
 		Actor f;
 		// (MODE 56: only those by the leaf: AFTER id's monsters are awake now, and use id's teleporters)
-		while (f = Actor(ti.Next())) if (fogs.Find(f) == fogs.Size() && (!fought || !fr || (f.pos.xy - (fr.v1.p + fr.v2.p) / 2).Length() < 512)) fogs.Push(f);
+		while (f = Actor(ti.Next()))
+		{
+			if (fogs.Find(f) < fogs.Size() || fogsFar.Find(f) < fogsFar.Size()) continue;
+			if (!fought || !fr || (f.pos.xy - (fr.v1.p + fr.v2.p) / 2).Length() < 512) { fogs.Push(f); continue; }
+			fogsFar.Push(f);
+			Info("a teleporter's fog away from the leaf: " .. Where(f));
+		}
 	}
 	bool CompanyWalked()
 	{
