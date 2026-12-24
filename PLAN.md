@@ -1384,9 +1384,6 @@ builds it:
     (`AJ28BTP`), the shelter's sheet MAP28's (`AJ28DT2`).
   - **The whole**: no look board was made for MAP28 ("every place is a neighbour's"), so the dressing is the
     builders' one proposal; his to say whether any place wants another. Nobody has walked the map for bare places.
-  - **Found on the way, not mended**: `ajarmap.excerpt` leaves MAP05's sector numbers in the `back=` of the
-    excerpt's door lines (the waiting room's door: back=99, another sector in MAP28; it worked by the order of the
-    sectors). MAP28 now puts its own right; MAP22 uses the same excerpt and was not looked at.
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - **Why there are monsters on the night of the 13th, and the end that reads as "solved"** (decided with Vadim
   2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end). Vadim: "in
@@ -73269,3 +73266,62 @@ scripts, nothing else.
   The game stays as built and tells neither; the book tells them, in its own way, and its `canon.md` is its own
   sessions' to keep (nothing there was touched from here). Struck in "Owed", MAP22.
 - MAP21's proof took 2,766 MB of the build's 3 GB: a further door action in it may not fit.
+
+## MAP25's Entryway hall and the excerpt's back=, as built (2026-12-24, task entryway-hall-excerpt-back; a worker on Opus for Claude on Fable)
+
+Two owed lines, one task. The excerpt's `back=` is mended. **MAP25's hall is not built**: these notes do not settle
+what it shows, and the brief says to stop there; the question and the facts are below, the owed line stays.
+
+**The excerpt's `back=`** (`tools/ajarmap.py`, `excerpt`). A door line's `back=` names the sector at its back by its
+number; the excerpt left the source level's number standing. Now it is the same sector's number in the new map, and it
+is left out when that sector stays behind or was never the line's (`source()` of MAP25's and MAP28's theatre copies
+lines with MAP03's numbers). `udmf.Map.parts` stops the build when a two-sided line's `back=` is neither of its two
+sectors: with the old excerpt it stops at MAP10. Nothing had been seen in play: a wrong number was passed over, and
+the rooms, declared before the doors, were the lines' fronts anyway.
+
+| map | the excerpts | door lines with another sector's number until now |
+|---|---|---|
+| MAP10 (`map_hinges10`) | MAP02, MAP05, MAP03 | 16, 2, 2 |
+| MAP22 (`map_dayreturn`) | MAP03 THEN and NOW, MAP02, MAP05 | 2 and 2, 16, 2 (the waiting room's: 99, the door is 1652) |
+| MAP28 (`map_return_square`, `map_return_theatre`) | MAP05; MAP03 | 2 (99, the door is 5956; put right afterwards by `station_lamps`); none |
+| MAP30 (`places30`) | MAP03, MAP02 | 2, and 30 of leaves torn off (no special) |
+| MAP25 (`map_opendoor_theatre`), MAP29 (`map_secondfix`) | MAP03; cut copies | none: they give their doors' lines themselves, or carry no `back=` |
+
+MAP28's `station_lamps` keeps its rule, for a line on a sector it cuts (frame 131's mouth); the waiting room's door no
+longer needs it. `pkgdiff.py` against main's package: MAP22, MAP28, MAP10, MAP25 and every other map byte for byte the
+same, the classic package 491 of 491; **MAP30.wad differs in four linedefs**, one side of each of four doorways of the
+hotel AFTER whose leaves are torn off: each is turned round (its ends and its sides exchanged) and nothing else. With
+a wrong number the line faced whichever of its sectors was declared first, there the doorway; now it has the doorway
+at its back, as in MAP02. They carry no special and no middle texture, so nothing looks or works differently.
+(`zscript/map12.zs` differs too: main's own merge of the same day.)
+
+**Checks**, on the full build of the committed code (65546076; every check of the build passed), smoke with
+`+vid_preferbackend 2`, no failed check and no script error in any log:
+- MAP22, all 24 modes (its bytes are main's): 1 out by the exit, 18 351 checks, 20 607, 8 and 9 34, 11 24, 14 19, 2 14,
+  40 10; the others views or a few checks, to their end.
+- MAP30, all 44 modes: 2 and 19 out by the exit, 5 64 checks, 10 49, 1 34, 23 and 31 33, 21 25, 3 24, 13 21, 34 19, 32 16,
+  39 14, 37 12, 12 and 45 10; the others views or a few checks, to their end.
+- MAP22's waiting room door, by a small add-on in the scratch (not kept): USE from the south and from the north both
+  taken by the door's lines (special 12, the back sector 1652), and of all the level's sectors 1652 alone moved, its
+  ceiling 0 to 124; the same on main's package.
+- MAP25's modes were not run: its bytes are main's. Not played by Vadim; there is nothing new to see.
+
+**MAP25's hall: what is settled and what is not.** (Places in Entryway's coordinates.)
+- *Settled, AFTER*: MAP26 is AFTER (`STORY.md`, the levels' lines; "The gate", 8: the Doom's Earth he walked in MAP25
+  and walks again in MAP26), so its hall at MAP26's start and MAP25's AFTER are one time, MAP25 played first: the
+  hatch shut in its steel rim beside the east pillar, the niche in the east wall with the megasphere, both there.
+- *Not settled, AFTER*: does the hatch open in MAP25 too (the turned hall, its pit and 44 control sectors a second
+  time, a fifth secret, a megasphere for MAP25's fights; and whoever took it finds it again in MAP26), or is it only
+  seen there, shut? And id's things: MAP25 has a clip, an armour bonus and a stimpack in the hall (the BFG, the
+  chaingun and the rocket launcher are for several players), MAP26 has none. The zombies agree.
+- *Not settled, NOW*, forty years earlier: nothing says who laid the frame or when. The traces of side frames built so
+  far run forward only (MAP22's THEN, poured full in MAP02, MAP10, MAP30); here the working one would be the later
+  one. Shut hatch and full niche already NOW, a bare floor and wall, or something begun: no line decides it.
+- *Whether it is the same hall at all*: north of the green corridor (line 302) MAP25 AFTER has the Institute's
+  passage, MAP26 a stair down into Underhalls; MAP26 has walls where MAP25 has the window's passage (9), the corridor
+  to the rock hall (1) and the way in behind the start.
+- The last word on it in these notes is "Open, his word" (end of "MAP26: the start in Entryway's hall, the lying
+  frame"); the list of 2026-12-23 that calls it "ready, no word needed" names no source for that.
+- *Room for it*: at both times the hole with its rim and the folded leaf lie wholly in the hall's own floor (sector 0
+  of id's), no thing on them but a stimpack at (96, 1056), where the leaf folds; the niche's place behind the east
+  wall is empty. So either answer can be built.
