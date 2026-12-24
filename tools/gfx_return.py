@@ -14,6 +14,8 @@ manner (MAP11's walls of look 2, gfx_institute.on_wall; the plate's white enamel
   AJ28RSO  64 wide   (2026-12-20) AJ28RSG forty years on: MAP21's hall NOW over the same doorway, shut
   AJ28RCD  64 by 96  (2026-12-20) the same doorway shut, as MAP21 (the 14th) and MAP25 (the 15th) show it: the Institute's
                      double doors, no word; AJ28RCO the same forty years on (MAP21 NOW)
+  AJ28RGN  80 by 160 (2026-12-24) the goods lift's doorway of MAP21 shut, on the 13th, in the corridor's east wall (CO,
+                     shift 48); AJ28RGS the same on the 15th, sealed (gfx_opendoor_machine.lift_door: MAP25's AJMHGL)
   AJ28RNP  128 wide  NO DOORS / PAST THIS POINT, the plate on the corridor's west wall by the turnstile, on the wing's
                      side (CO, the corridor 160 high, hung from its ceiling; shift 32)
 """
@@ -173,6 +175,9 @@ def make(out):
     out["textures/AJ28RCD.png"] = shut_calibration().png()
     out["textures/AJ28RCO.png"] = shut_calibration(True).png()
     out["textures/AJ28RNP.png"] = no_doors().png()
+    from gfx_opendoor_machine import lift_door                             # MAP21's goods lift's doorway, shut
+    for nm, seal in (("AJ28RGN", False), ("AJ28RGS", True)):
+        out[f"textures/{nm}.png"] = lift_door(48, 160, seal).png()
     # --- stage 2, the hill (tools/gfx_return_hill.py) ---
     import gfx_return_hill
     gfx_return_hill.make(out)

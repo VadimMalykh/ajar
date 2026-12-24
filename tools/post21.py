@@ -36,6 +36,8 @@ KEY_BOX = (408, 756, 472, 768)          # MAP21 (2026-12-23): the night keys' bo
 KEY_BOX_H = 64
 FRAME103 = ((1504, 448), (1504, 512), (1, 0))     # MAP21's frames in the stretch: in its east wall,
 FRAME104 = ((1344, 160), (1408, 160), (0, -1))    # ... in its south wall
+LIFT_WAY = ((1504, 544), (1504, 624), (1, 0))     # the goods lift's doorway in its east wall, north of 103: in MAP21 a
+LIFT_HEAD, LIFT_WORDS, LIFT_WAY_PART = 112, "GOODS LIFT", "CO"      # way 112 high under its sign; MAP25 and MAP28 show it shut (a face)
 # pictures THEN: (a, b, looking at it, gfx_longrun's kind, the wall's part)
 POST_PICTURES = [((1088, 544), (1216, 544), (0, 1), "PB", "AR"),       # the pass and key board behind the desk
                  ((1296, 376), (1296, 440), (1, 0), "NT", "AR")]       # the notice by the turnstile

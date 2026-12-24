@@ -843,7 +843,7 @@ for x, y, k in ((LX + 300, 300, 18), (LX + 700, 120, 19), (LX + 820, 520, 20), (
 # the way is level; down, the shaft's floor is open to the stores, whose back door opens from inside onto the stair to
 # the corridor. Every way is 64 wide or more, for a door in hand too, and nothing here takes a door.
 CAR_DOWN, CAR_UP = -200, LOW
-LIFT_WAY = (1504, 544, 1520, 624)                       # the doorway, 80 wide, 112 high
+LIFT_WAY = post21.LIFT_WAY[0] + (1520, post21.LIFT_WAY[1][1])      # the doorway, 80 wide (MAP25 and MAP28 show it shut)
 LANDING = (1520, 528, 1776, 720)
 OFFICE = (2032, 528, 2352, 720)
 STORES = (1808, 736, 2192, 864)
@@ -906,9 +906,9 @@ def lift_lever(a, b, out):
 
 for c in t.copies:
     here = dict(LIFT_ROOM, **(LIFT_NOW if c.now else {}))
-    c.room(LIFT_WAY, floor=LOW, ceil=LOW + 112, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", light=170)
+    c.room(LIFT_WAY, floor=LOW, ceil=LOW + post21.LIFT_HEAD, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", light=170)
     x1, y1, x2, y2 = LIFT_WAY
-    sign(c, (x1, y1), (x1, y2), (1, 0), CO, "GOODS LIFT", 112)
+    sign(c, (x1, y1), (x1, y2), (1, 0), CO, post21.LIFT_WORDS, post21.LIFT_HEAD)
     c.line((x2, y1), (x2, y2), upper=AR, **OVER)
     # the landing (its east edge shows the shaft's wall under it)
     fit(c, LANDING, [(LANDING_CRATE, dict(CRATE, floor=LOW + 48) if c.then else FOOTPRINT)], **here)

@@ -55,7 +55,8 @@
 //  22 its views (smoke_MAP25_22.cfg shoots every 70 tics)
 //  23 the machine hall's test frame (tools/stand21.py; StandTest, ledger25.zs): THEN empty: what it says to empty hands,
 //     to RED and to the clocked door, none of them hung; none NOW; the night keys' box under its lid, silent; the
-//     clocked door's leaf in the machine clear of its wings (leaf.zs); its views, and its wreck's AFTER, walked over
+//     goods lift's doorway in the corridor's stretch, shut ("Locked."); the clocked door's leaf in the machine clear
+//     of its wings (leaf.zs); its views, and its wreck's AFTER, walked over
 //     (smoke_MAP25_23.cfg shoots every 35 tics)
 // The machine hall (ledger25.zs, tools/map_opendoor_machine.py): its frame 170 THEN, its other leaf AFTER in 210; MODE=1
 // makes the trip (5b, after step 5: AjarTheatreTrip.Trip), fetches the machine's first key from the stores' closet NOW

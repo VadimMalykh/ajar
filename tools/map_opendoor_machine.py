@@ -91,6 +91,7 @@ PANEL_NONE, PANEL_SECOND = "AJMHKP2", "AJMHKP3"         # (2026-12-02: the desk 
 SIGNS = {"AJMHS0": (2, "AR", "PASSES", 48, 128, 112), "AJMHS1": (2, "CO", "NO DOORS BEYOND THIS POINT", 16, 96, 168)}
 POST_NOTICE = "AJMHNA2"
 FACES = {0: "AJMHF0", 32: "AJMHF1"}         # shift -> name
+LIFT_FACE, LIFT_SHIFT = "AJMHGL", 16      # the goods lift's doorway, shut and sealed (gfx_opendoor_machine.lift_door; MAP28 the same)
 WRECK = dict(desk=("BROWN1", "FLOOR5_1"), counter=("SUPPORT3", "FLAT20"))     # NOW: what is left (the IWAD's)
 STONE = "TANROCK2"              # NOW: Doom's stone where the institute had a way (MAP21's)
 
@@ -298,10 +299,10 @@ def surroundings(lv):
     """The hall's surroundings as MAP21's (PLAN.md, "MAP25: the machine hall's surroundings as MAP21's (2026-12-01)";
     tools/post21.py, MAP21's own pieces). THEN: the east doorway open into the security post (the porter's desk, the
     glazed pass office, the key board, the notice, the turnstile, the goods edge), the corridor's first stretch beyond
-    it (the clock, the wall newspaper, NO DOORS BEYOND THIS POINT; frames 103 and 104 shut doors here, faces only),
+    it (the clock, the wall newspaper, NO DOORS BEYOND THIS POINT; frames 103 and 104 and the goods lift's doorway shut doors here, faces only),
     the night grille shut across it and the corridor beyond seen to STUB_END (scenery: the grille stops everything),
     the brass shutter in the hall's north wall (a face: MAP25's night room is elsewhere). Nothing to pick up, no
-    monster, no frame; USE at the faces does nothing and says nothing. The goods edge is a step of 20 and 20 (in MAP21
+    monster, no frame; USE at the faces does nothing and says nothing (but the goods lift's: "Locked."). The goods edge is a step of 20 and 20 (in MAP21
     a drop of 40, one way): with no frame in the stretch a door carried down could not be carried out, so it is a way
     both ways here. NOW: behind the red skull's door the same post, ruined, in the source's Doom look (BLUE leans in
     it); east of it stone: the stretch does not exist NOW."""
@@ -345,6 +346,13 @@ def surroundings(lv):
         sh = shift(then.P(a), then.P(b), out)
         then.cut(a, b)
         then.line(a, b, mid=FACES[sh], exact=True)
+    # ... and where MAP21 has the goods lift's doorway: its two steel leaves shut under its sign, sealed for the day. USE
+    # says "Locked.", as the theatre's booth does (the same thing says it: map_opendoor_theatre.LOCK_TID)
+    from map_opendoor_theatre import LOCK_TID
+    a, b, out = (AT.p(post21.LIFT_WAY[0]), AT.p(post21.LIFT_WAY[1]), post21.LIFT_WAY[2])
+    assert shift(then.P(a), then.P(b), out) == LIFT_SHIFT, shift(then.P(a), then.P(b), out)
+    then.cut(a, b)
+    then.line(a, b, mid=LIFT_FACE, exact=True, special=130, args=(LOCK_TID,), playeruse=True, repeatspecial=True)
     post21.north_shutter(then, AT)
     post21.key_box(then, at=AT, lid=True)                              # the night keys' box, its lid shut: a face too
     # NOW: the ruined post (MAP21's plan in Doom's look): the desk's wreck, stubs of the pass office's counter, no glass;
