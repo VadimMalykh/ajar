@@ -73964,3 +73964,38 @@ above, which cannot have changed them (it stops the level when it comes).
 package identical. The modes with checks on that package, 0 failed each: MAP30 1, 2, 3, 5, 10, 12 to 17, 19, 21, 23, 26, 27, 28, 30, 31, 32, 34,
 36, 37, 39, 44, 45, 46; MAP17 1 to 4, 7 to 10, 12 to 18; LOOP 1 and 2; MAP21 1. The fought modes three times each to their tables:
 MAP30's walk checks 0 failed in each; MAP17's 0, 0 and 1 (above), and 0 in the run of the package as committed.
+
+## Where the session of 2026-12-24 left off ("Next steps from project plans"; Claude on Fable)
+
+Vadim, 2026-12-24: "Let's go by our plans (in parallel). What's next?" A reader sorted all of Owed into ready, a design
+first, and his word; the ready items that no other session held were built by workers on Opus.
+
+**Merged this day by this session:** the excerpt's `back=` with its build check (`entryway-hall-excerpt-back`; MAP25's
+hall was NOT built, below); the tests made steady and MAP27 on Night shift (`tests-steady-map27-skills`); the fought
+walk, its pilot (`fought-walk`) and the hand that sidesteps (`fought-walk-sidestep`): the sections above.
+
+**The next step, the fought walk** (Owed, "All maps from 17 on", and MAP30's "A fought walk by script": both still
+owed). Claude's order, not Vadim's word: first MAP30's ammunition on the necessary way (in every run of both hands he
+had nothing left to fire at the stage and stalls AFTER, the hotel's hall, the auditorium NOW and the theatre's corridor
+and wings; X2 NOW, the THEN street, the picture house front and the market ran dry each run too): `budget.py`'s count
+set against the table place by place, and a proposal to him before any map changes. Then MAP21 and MAP29 wired (a
+small change each), then 28, 22, 27; 23 if the hand spares the specimens; 20, 19, 24, 25 need their legs walked first;
+18, 26, 31 to 34 have no walk to carry the hand. MAP17: the canteen at BLUE is lost in every run; steel door B in 7
+of 12 and the dispatch wing in 5 of 12. A run takes about 15 minutes (MAP30) or 8 (MAP17).
+
+**Waits for Vadim's word** (put to him on 2026-12-24, not answered when this was written):
+- MAP25's Entryway hall (Owed, "Surprises": the hall NOW and AFTER without MAP26's hole and niche). AFTER is MAP26's
+  time, so the shut hatch and the niche with the megasphere belong there. His to say: NOW, forty years earlier, bare
+  (Claude's pick) or the hatch and niche there already; AFTER, the hatch only seen shut (Claude's pick) or opened in
+  MAP25 too; AFTER, id's clip, armour bonus and stimpack kept (Claude's pick) or gone as in MAP26's hall.
+- MAP27's MODE 18 brought up to date (10 of 60 checks fail on main; a test's mend that the notes hold for his word).
+- MAP25's pocket before the machine (monsters follow him THEN): on 2026-12-22 "just add to plan, no builds here".
+- Which design comes first of those that need one (MAP21's three, MAP22's three, MAP28's "why monsters on the 13th",
+  MAP33's Pair, MAP34's look and secrets, PINK's store, the four carried over): Claude's pick is MAP28's.
+- Does he play with autoaim on? With it on, the pilot's shots through BLUE from the square up into X1 (48 higher)
+  missed for ten seconds; the fought runs have it off.
+- MAP30's arcade gate and THE ARCADE overlap by 48 (Owed, MAP30): not started; the notes disagree on whether the
+  proposal of "Vadim's notes of 2026-12-22" may be built without his word.
+
+**Found and written into Owed, not mended:** MAP27's MODE 25 (six `night...SlaveDoor` checks; the test expects the top
+texture `AJHB5`, the level has `AJHIB5`: the test is likely out of date).
