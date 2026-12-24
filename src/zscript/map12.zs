@@ -82,9 +82,17 @@ extend class AjarHandler
 	// MODE 2: the store's hole and steps, on foot with empty hands: out of the
 	// store and up, and from the top down and in (2026-11-23: mapcheck's LINTEL
 	// said the hole's ceiling shut both; the walkthrough never walked them).
+	// The monsters are taken out first (a mode from 2 on keeps them): they came
+	// at him and stood in the walk's way, or he landed on one's head.
 	void StoreHoleScript(Actor mo, int t)
 	{
 		mo.player.cheats |= CF_GODMODE;
+		if (t == 5)
+		{
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			while (a = Actor(it.Next())) if (a.bIsMonster) a.Destroy();
+		}
 		if (t == 10) Pose(mo, 584, -400, -64, 90);
 		Forward(mo, t, 10, 40);
 		if (t == 60) { Console.Printf("AJARTEST info out: player (%.1f, %.1f, %.1f)", mo.pos.x, mo.pos.y, mo.pos.z); Check("outOfTheStoreByTheHole", mo.pos.z == 0 && mo.pos.y > -208); }
