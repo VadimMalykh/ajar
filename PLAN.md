@@ -37,16 +37,15 @@ outline check", and in "The order", 8; what it dropped, and why, is in "The outl
 end, with how the check was made and what it cannot see.
 
 ***Owed: the doors through which Vadim's renderer draws a foreign room*** (2026-12-16; viewed 2026-12-24, mend A
-made in MAP17, MAP08 106 and MAP20). His GLES renderer does not clip what lies behind an open door's far side. Every door
+made in MAP17, MAP08, MAP20, MAP34 and MAP07). His GLES renderer does not clip what lies behind an open door's far side. Every door
 `tools/portalcheck.py` names (130 places) was looked through under it: "The GLES doors viewed (2026-12-24)", at the end of this file, with the mends
 proposed, none of which moves a door or touches a puzzle. Seen, and left to mend: MAP27 321, 322, 323 and on the eve 341,
 342, 343, 151, 153 (the door's own recess; **the raise, mend B, was tried and is not made**: a plain doorway, YELLOW in
 its own 153, gets a hollow over the head, the mouth and the leaf grow with the ceiling, and AFTER two recesses are live
 doors only `hinge.zs` can raise; what GLES shows is a ceiling with a lamp over the lintel, the right picture a beam
 floating under the room's ceiling, no better. Claude's advice: leave them; a mend would be `hinge.zs` raising a recess only
-while its line leads elsewhere. **Vadim, 2026-12-24: "map27 - as they are": not mended, nothing owed.** "Mend B tried", at the end) | MAP08 204 | MAP34 201 | MAP07 101 (the window
-beside the door, small; `ajarmap.cut_behind` does it, as in the mended ones; they wait for Vadim's word). Mended
-2026-12-24: MAP17 101, 103, 104, 201 | MAP20 151 | MAP08 106 ("Mend A made"). MAP20 151 still shows a dark band
+while its line leads elsewhere. **Vadim, 2026-12-24: "map27 - as they are": not mended, nothing owed.** "Mend B tried", at the end). Mended
+2026-12-24: MAP17 101, 103, 104, 201 | MAP20 151 | MAP08 106, 204 | MAP34 201 | MAP07 101 ("Mend A made"). MAP20 151 still shows a dark band
 of water from BLUE's far side: its own stub's, not the yard's. `recess()` gives the stub (behind the portal line) the
 recess's water tag and nothing needs it wet (a reader, 2026-12-24); the mend, task gles-map20-stub-water: a stub with no
 water tag in MAP20's frames, 151 first, viewed from the frame's own side too (the water may show an edge on the empty
@@ -73730,7 +73729,20 @@ way out with one door check failed by the fight (`throughVioletToTheKiln`, then 
 there), as `throughGreenToTheKiln` once on main. Not run: MAP17 5 to 11, 13 to 19, MAP20's other modes.
 
 Left, one call each: MAP08 204 (`by=[((224, 1440), (0, 1))]` on the office's `bars`), MAP07 101 (the same `by=` for
-map_hinges7's `bars`, frame 101's mouth), MAP34 201 (the pane's sector number to `cut_behind`).
+map_hinges7's `bars`, frame 101's mouth), MAP34 201 (the pane's sector number to `cut_behind`). Made since:
+
+**The three small ones (2026-12-24, Vadim: "Yes go")**, on main b4e4b729, with `ajarmap.cut_behind` as it was. MAP08: the
+office's window behind 204's line (y 1457). MAP07: the window by the gate behind frame 101's (y -303). MAP34: the glass's
+tunnel in the end room behind both its doors' lines, 106's and RED's far side's (x 5521 and 5583), so in three; cut in
+MAP34's generator (map_borrowed.py), so the lab END, the same room, is not cut and keeps the fault. Viewed with the real
+door hung, before and after: 204 through 101 and 102, 101 through RED and VIOLET, 201 through 106: the sill showed in each
+before and in none after. Every portal the list named in the three maps, nine stands each: no block differs but on a lamp
+and a torch (before: these three, no other). portalcheck.py --shown names 204, MAP07's 101 and MAP34's 106 and 201 no
+longer. From the windows' own rooms, 25 views under GLES in the level's own light: the same but for lamps, potions and the
+megasphere, which move by themselves, and one pixel at the cut's corner in MAP34 (19 of 255). Checks: only these three
+maps' wads differ, in ajar.pk3; mapcheck.py's problems as main's (7, 5, 0), no SLOT note. Smoke, every mode on both
+packages, each check the same, 0 failed: MAP07 1 (no count, `levelExited=1`), 3 (6); MAP08 1 (53), 3 (35), 4 (12); MAP34 3 (156),
+4 (7), 5 (3), 6 (3), 7 (4), 8 (4), 9 (9), 10 (164), 11 (115); MAP07 2, MAP08 2 and MAP34 1 are views without checks.
 
 **Mend B tried, not made (2026-12-24).** Tried on main's package with the recesses' ceilings moved by a test script;
 no map and no script of the game is changed.
