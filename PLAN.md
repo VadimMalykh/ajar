@@ -74129,6 +74129,205 @@ fought walk in it): the proof as before (16 door actions, 4,299,141 states, 0 st
 (33): 0 failed in each. Not fought by script and not played by Vadim: the six monsters NOW of the lift's room, the two
 lodgers among the other monsters.
 
+## MAP30's ammunition counted against its monsters (2026-12-24, task map30-ammo-count; a worker on Opus for Claude on Fable)
+
+What the proposal to Vadim is decided from: a count, three new fought runs, four options. Nothing in the game, the generator
+or the tools changed, nothing is chosen. All of it is "Resident", the skill the fought run plays (skill 3 of 4), on main's
+package of 3d3b54c4.
+
+**In short: both, and by place.** NOW, from the street before the picture house to X2, it is the *map*: the market's sixteen
+monsters come out into the street at whoever stands before the picture house, and the way's ammunition was reckoned without
+them. AFTER, in the theatre and the hotel, it is mostly the *hand*: a rocket launcher, bullets and shells stand in the rooms
+beside his way, behind doors torn open, and the hand walks past them. A player who looks into no room is as short there as
+the hand.
+
+**How it is counted.** Every monster and pick-up out of the built map (MAP30.wad), put to the area it stands in; the walk's
+own points (`map30test.zs`, `Walk`) are "the necessary way". A pick-up is *on the way* when a man walking it sees it before
+him within 1024, or passes within 200 of it; *aside* when he sees it only by turning his head (through a doorway he passes);
+else *hidden*. One number for all: **a shell is 70 of health** (all its pellets hit), a bullet 10, a rocket 100, as in
+`budget.py`. "Shells' worth" below is health or damage divided by 70. A dead sergeant leaves 4 shells, a chaingunner 10
+bullets, a zombie 5.
+
+### The table
+
+Gives: shells/bullets lying on the way; "dead" what its monsters leave; "worth" the two together in shells' worth. Asks: its
+monsters, and their health in shells' worth. In, spent: shells/bullets the hand had at the area's first fight and spent
+there, runs 1, 2, 3. Deaths: runs 1, 2, 3.
+
+| Area, in the walk's order | gives | dead | worth | seen only aside | asks | in | spent | deaths |
+|---|---|---|---|---|---|---|---|---|
+| AFTER, the square (the stop) | 48/0, the shotgun | 0/5 | 49 | | 3: 2 | 48/50, 48/50, 48/50 | 4/0, 1/0, 1/0 | 0 0 0 |
+| NOW, the square and its gateway | 20/70, the chaingun | 8/10 | 39 | | 5: 5 | 44/50, 47/50, 47/50 | 58/6, 77/70, 56/32 | 0 2 0 |
+| NOW, the High Street north of y -2000 | 16/10, the super shotgun | 8/30 | 30 | 4 shells in the arcade | 12: 12 | 24/124, 6/80, 18/108 | 13/30, 17/6, 20/54 | 0 0 0 |
+| **NOW, the street before the picture house** | 8/10 | 0/0, the market's 12/20 | **9**, with the market's dead 24 | the market | 8: 30, **with the market's 16: 73** | 23/134, 13/84, 26/84 | 31/144, 25/88, 30/94 | 2 1 2 |
+| NOW, its front and foyer | 4/0 | 8/0 | 12 | | 4: 3 | 4/10, 8/26, 16/10 | 12/20, 12/22, 16/0 | 0 0 0 |
+| **NOW, the auditorium** | 4/10 | 0/0 | **5** | | 7: 12 | 4/0, 0/14, 4/10 | 4/0, 4/14, 5/20 | 1 2 1 |
+| **NOW, X2 and X1** | nothing | 8/0 | **8** | | 15: **33** | 0/0, 4/0, 3/0 | 0/0, 2/0, 3/0 | 1 0 0 |
+| THEN, the street | nothing | 0/0 | 0 | | 2: 2 | 8/0, 6/0, 8/0 | 8/0, 6/0, 8/0 | 0 0 0 |
+| THEN, the picture house | 20/0, the berserk | 0/0 | 20 | | nobody | 20/0, 20/0, 20/0 | 20/0, 24/0, 17/0 | 0 1 0 |
+| THEN, the market and X3 | 0/80 on a stall | 8/10 | 21 | | 16: 25 | 8/10, 4/10, 9/10 | 8/2, 4/34, 9/0 | 0 1 0 |
+| AFTER, the theatre's corridor and wings | 20/0, 1 rocket | 0/0 | 20 | **the launcher (2 rockets in it)**, 6 rockets, 50 bullets | nobody | 20/18, 20/61, 20/10 | 24/18, 20/61, 20/10 | 1 1 1 |
+| **AFTER, its stage and stalls** | 20/0, 5 rockets | 16/20 | **39** | 20 shells, 5 rockets (the pit) | 35: **78** | 16/0, 20/0, 20/0 | 37/0, 33/0, 43/0 | 3 0 5 |
+| AFTER, the foyer, tunnel 2 and the lobby | 0/10 | 4/20 | 8 | 4 shells | 9: 8 | 15/0, 23/0, 9/0 | 8/0, 26/0, 13/0 | 0 1 2 |
+| **AFTER, the hotel's hall** | 4/10 | 8/20 | **16** | 20 shells, 7 rockets | 10: **20** | 11/0, 12/0, 0/0 | 23/0, 1/0, 8/10 | 1 0 0 |
+| AFTER, the dining room and the kitchen | 20/50 | 0/0 | 27 | | 3: 10 | 0/50, 0/0, none | 5/20, 10/2, none | 0 0 0 |
+
+The areas are the fought table's (`FoughtArea`), which puts the hotel's room 102 (3 imps, 4 shells, a clip) with the lobby. A
+monster is counted where it stands, not where it comes to: the six at the exchange, the cacodemons and part of the archway's
+come north to him in the square, X2's seven come through frame b into the auditorium, the house's cacodemons and demons into
+the wings. That is why the hand spends in the wings, where "nobody" stands. (X2 and X1's 33 are X2's 25 and X1's 7, each
+rounded.) BEFORE nobody, no ammunition. The AFTER street before the breach gives 4 shells and 20 bullets more once he comes
+out by tunnel 3.
+
+### 1. What the map gives
+
+*Weapons*, where each is first got: the shotgun at the start; the chaingun in the forecourt NOW; the super shotgun at the
+exchange's porch NOW; the berserk in the foyer THEN. **The rocket launcher nowhere on the way**: one under the market's clock
+NOW, one in the star's dressing room AFTER. On the way lie 6 rockets AFTER, useless without it (the hand ended each run with
+10). No plasma. Without a backpack he holds 50 shells and 200 bullets, and the first areas give more than that: about 29
+shells' worth of what lies between the stop and the canopy cannot be picked up by one who fights thriftily.
+
+*Off the way:*
+- **The market NOW** (the launcher with 2 rockets, 10 rockets more, 40 shells, 50 bullets, a backpack, blue armour, three
+  medikits; about 64 shells' worth, the backpack's few not counted). 970 from the street to the clock, as much back. From the
+  street he can see two shell boxes, the bullet box and one of the rocket boxes through the north gateway, 930 to 975 away
+  and at right angles to his walk; the launcher not. What points him there: the town plan and the route board's third line,
+  THE MARKET, both at the stop. Nothing says there is a weapon in it. Going in brings X3's four (10 shells' worth) out by
+  frame c.
+- **The lane**: 50 bullets and two stimpacks behind the auditorium's back exit, some 140 from where he stands before frame b,
+  by USE on the doors; a sergeant and two zombies stand there with their backs to him. Not seen from the way, nothing points
+  there. 4 shells in the arcade, seen from the street at 434 with two spectres before them.
+- **The theatre's three dressing rooms AFTER**, on his right in the corridor, some 300 in, doors gone. The star's: launcher,
+  7 rockets, a medikit; the second: 50 bullets; the first: 8 shells and a medikit, not seen from the way. He walks past each
+  doorway at right angles.
+- **The hotel's six rooms**, 200 to 280 off the hall, doors gone, a nest in each: 28 shells, 7 rockets, two clips (4 of the
+  shells and the clips he sees before him, the rest only aside).
+- **The cloakroom AFTER**: a backpack, some 1000 from where he crosses the foyer, not seen.
+- The four secrets hold no ammunition (two soulspheres, blue armour, a megasphere).
+
+*Other skills*: the same pick-ups at every skill, but the game gives half as much again for each at "Just visiting", a
+quarter more at "Short stay". On the way with the market's come out: 145 monsters on "Resident" and as many on "Night shift"
+(they hurt half as much again), 112 on "Short stay", 76 on "Just visiting". Reckoned as in 5, at a fair aim, on the way
+alone, "Just visiting" is never short, "Short stay" by 16 shells (all round X2 NOW), "Night shift" as "Resident".
+
+### 2. What the map asks
+
+On the way 129 monsters, 16,800 of health, 240 shells' worth; with the market's sixteen 145 monsters, 19,780, 283 shells'
+worth. By kind the dear ones are few: NOW 3 cacodemons, 1 + 2 hell knights, 1 + 2 revenants (the second numbers X2's); THEN a
+hell knight and a revenant; AFTER in the house 2 knights, 2 revenants, a mancubus and 3 cacodemons, in the hotel a knight, a
+revenant and a mancubus.
+
+**The market's sixteen** (5 imps, 3 sergeants, 2 chaingunners, 3 demons, 2 hell knights, the baron; 2,980 of health, 43
+shells' worth) were designed as a choice ("the market is a choice"). They are not: eleven of them have a straight line of
+sight to the street before the picture house, they face it, and in all three runs the kinds killed or taken out NOW add up to
+all sixteen of them (in run 1 to all but one chaingunner), the baron and both knights each time; X3's two revenants never
+came. They ask more than the street's own eight.
+
+*Need not be killed*: the two spectres in the arcade and the lane's five; in the house the two revenants and the mancubus in
+the gods and the two knights in the pit, who never leave their places (PLAN.md, "Stage 3 as built"), 2,200 of health in all,
+31 shells' worth, but they shoot at him as he crosses; the hotel's nests, asleep until he passes their doorways, who then
+come into the hall.
+
+### 3. What `budget.py` says
+
+`budget.py map_asyouwere`: skill 3, 172 monsters, health 21,820, ammunition worth 40,530, **x1.86**; skill 1 96 monsters,
+x3.02. It knows only the whole map, not a place, not an order; `reckon()` can take a part. By times (this count, his start in
+it): the way NOW x1.65 at X1 (the note of 2026-12-13 had x1.60), the way to the end of THEN x1.62, to the end of the hotel
+x1.30. The house's rule is 1.6.
+
+Why it says plenty where the hand is dry:
+- **It takes the market's company and its prize together, or leaves out both.** In play the company comes and the prize
+  stays: NOW's way is then not x1.65 but **x1.25**, and the way to the hotel's end x1.15.
+- It counts every room, both launchers and both backpacks' rounds, and rockets for one who has no launcher. The ammunition
+  seen only aside, AFTER, is worth 80 shells; the way alone gives AFTER x0.95 of what it asks.
+- It knows no order and no limit of 50 shells: the plenty is in the first three areas, the need from the fourth on.
+- It counts MAP01's five and the old hall's supplies, past the breach, and the freed street's tenants.
+
+### 4. What the hand had and spent
+
+Three runs, each to THE END: 9, 9 and 11 deaths (81, 89, 98 fights). **22 of the 29 deaths with nothing left to fire** but
+rockets without a launcher. Shells spent 255, 262, 249 of 274, 276, 273 got; bullets 240, 297, 220 of 240, 295, 220 got and
+the pistol's 50; 10 rockets each run, none fired. Lost in every run: the street before the picture house, the auditorium, the
+theatre's corridor and wings. Dry in every run: the street and the auditorium NOW, X2 NOW, the street and the market THEN,
+and AFTER the wings, the stage and stalls and the hotel's hall. So the places are those of the runs before; the stage and
+stalls were won once in three, the hotel's hall twice. (`downTheHeapIntoTheStalls` failed in run 1, not in 2 and 3; the task
+`fought-stalls-step`'s.)
+
+*What `fights.txt` does not hold*: the ammunition as he came in. It has what he held as each fight closed and what he spent
+in it. "In" above is the first fight's two added up, so it has in it what he picked up on the way to that fight; what he
+picked up is in the log ("Picked up a clip."), not in the table.
+
+### 5. Map or hand
+
+**The hand's part.**
+- *His aim*: in the fights where nobody else killed anything he paid 1.4, 1.7 and 1.7 of damage for a point of health. All
+  pellets hitting is 1; a fair aim, taken here, 1.25 (four in five hit); the house's rule allows 1.6. So he shoots about as
+  badly as the rule expects, a third worse than a fair player.
+- *What he walks past*: AFTER the launcher and 7 rockets, the 50 bullets, most of the hotel's rooms (he took 4, 0 and 8
+  shells there of 28). Not that he cannot get there: he looks about him every 8 tics, some 40 units of walking, and a doorway
+  lines up for him over 16 to 36 units, so he mostly misses it. (Worked out from the map and his code, not watched.) THEN the
+  bullets on the stall: all 80 in one run, 10 in another, none in the third. In the shells he misses little: he got 273 to
+  276 of some 285 (184 lying on the way, 80 the dead's with the market's, the pit's 20).
+- *Shots at what he need not kill*: he shoots all he sees within 1024. Not measured (the log does not say at whom each shot
+  went).
+- *A death* costs him no ammunition and gives none: health 100, armour gone, ammunition as it was. At a second death in the
+  same step what he sees is taken out, 3,260, 3,350 and 5,250 of health a run, which *helps* him: without it he would have
+  been dry sooner. A player's death loads a save and gives the fight's ammunition back.
+
+**The map's part**: the same walk reckoned for a player of a given aim, who takes all that lies on the way, never holds more
+than 50 shells and 200 bullets, kills everybody on it, the market's come out. Short by, in shells, and where:
+
+| | takes only what is on the way | looks into the rooms AFTER as well |
+|---|---|---|
+| fair aim (1.25) | **74**: X2 NOW 30, X1 1, the THEN street 2, the stage and stalls 30, the lobby 1, the hotel's hall 9 | **33**, all NOW: X2 30, X1 1, the THEN street 2 |
+| the hand's aim (1.6) | 162: the street NOW 21, the auditorium 7, X2 41, X1 4, the THEN street 3, the house 66, the lobby 4, the hall 16 | 87: the same up to THEN, the house 12 |
+
+So with the best will he comes to X2's two knights and two revenants with next to nothing. If the market's company stayed in,
+the 33 would be 0. And one who goes *into* the market after the street's fight and takes the prize is short by 10 in all at a
+fair aim (0 if he looks into the rooms AFTER): the map does hold the answer, 970 off the way, and does not say so.
+
+### The options
+
+"Short" is as in the table above, for a fair aim: on the way alone / with the rooms looked into. Now: 74 / 33. They can be
+joined.
+
+1. **More on the way, where it runs out.** NOW: the 4 shells under the canopy (2100, -3240) and the 4 on the auditorium's top
+   tier (1610, -3340) become boxes of 20, and a third box stands by frame b beside the clip and the medikit (1260, -3530): 52
+   shells more. AFTER: a box of 50 bullets in the green room, by the shells there, and a second box of shells at the stage's
+   back. Short **4 / 0** (at the hand's aim 91 / 32). *He sees* boxes where a handful of shells lay; no fight changes. The
+   baron and his company still come out at him.
+2. **The market's company stays in the market** until he steps in (turned from the street, or moved out of its line; which of
+   the two holds is to be tried). Short **38 / 0**: NOW is mended by it alone, AFTER is left to the rooms. *He sees* the
+   street before the picture house with its own eight only, and the hall dark across it; the market is the choice the design
+   meant, launcher for a big fight. It takes the walk's biggest fight from the player who does not go in.
+3. **The launcher where he sees it.** (a) AFTER: the star's launcher and its rockets into the green room, where he comes out
+   of tunnel 1: the house's 6 to 11 rockets are then of use. Short **54 / 33**. (b) NOW: the market's launcher and its two
+   boxes just inside the north gateway, in sight of the street, in place of under the clock. Short 49 / 17; (a) and (b) 38 /
+   17. *He sees* a rocket launcher before the big house, and across the street a prize worth crossing for. NOW stays short at
+   X2. With 2, (a) is short 18 / 0.
+4. **Fewer in the two dearest places.** X2 NOW one hell knight and one revenant instead of two of each (800 less); in the
+   gods AFTER one revenant, no mancubus (900 less). Short **44 / 19**. *He sees* a smaller rush out of frame b while he
+   stands in the aisle, and one sniper in the house's back instead of three.
+
+*The map left as it is* would be right only if a player is meant to find the market's prize NOW and look into the dressing
+rooms AFTER; the count does not say that he does. Joined: 1 and 2, 0 / 0 (at the hand's aim 38 / 0); 1 and 3a, 0 / 0 (71 /
+32); 2 and 3a with the one box by frame b, 0 / 0 (69 / 3). The rule of 1.6 on the way alone is met by none of them at the
+stage and stalls.
+
+### What the count cannot tell
+
+- How a player aims, whether he looks into rooms, and what he brings: the walk starts with a pistol; one who comes from the
+  maps before has their weapons and rounds, and MAP30 takes nothing from him.
+- Monsters killing each other: 28 of 134, 20 of 129 and 18 of 109 dead were killed by others. The reckoning has none of it,
+  so it is on the hard side by a sixth to a fifth of the kills, less in health.
+- The fist, the berserk and running past: none counted. Nor health: it is ammunition only.
+- Sight is worked out from walls, floors and ceilings, not through hung doors, not past bodies or fences, at full light. The
+  market's boxes seen at 950 by night may not read at all.
+- The options are reckoned, not built or walked: whether a turned company stays asleep, and whether the new spots are free
+  floor, is for the task that builds one.
+
+The counting scripts were kept out of the repository (the task's scratch folder); the fought runs were not changed.
+
 ## MAP22's lodgers (built 2026-12-24)
 
 Built by a worker on Opus in task `map22-lodgers`, on the model of "MAP21's lodgers" above.
