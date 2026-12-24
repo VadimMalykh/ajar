@@ -385,8 +385,8 @@ RAIL_ALPHA = 255            # the rail's 3D floor: 255 drawn as its picture says
 
 def clip(m, lb, extra=()):
     """The copies' source: what of m lies in SOURCE (moved) and the boxes `extra` (the map's own: a lab's corridor):
-    side22._clip, without the line properties' `back` (which way a door's line faces: an excerpt's name MAP02's
-    sectors by MAP02's numbers, and the copies are baked from either side alike)."""
+    side22._clip, without the line properties' `back` (which way a door's line faces: the door's sector need not lie in
+    these boxes, and the copies are baked from either side alike)."""
     keep = {key: val for key, val in m.lineprops.items() if "back" in val}
     for key, val in keep.items():
         m.lineprops[key] = {k: v for k, v in val.items() if k != "back"}
