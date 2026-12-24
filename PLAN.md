@@ -74390,3 +74390,7 @@ the map's first playable version (8f027d79, 2026-11-27), the far sides at two ti
 door in the level is emptied at both times, and is a wall. Every portal line of MAP22 was listed: 203 and 223, GREEN's,
 were the only ones that nothing emptied (the 20's doors are frames and fixed doorways). A saved game keeps its open door:
 the mend is made when the level starts.
+
+**Checks**, on a package built whole from d9511174: the build; the proof as before (10 door actions, 1,387,744 states, 0
+stuck). Smoke, 0 failed in each: the new **MODE=27** (`tools/smoke_MAP22_27.cfg`: pushed at door 3 for five seconds THEN,
+then NOW, he stands before it in his own time) 3 checks, MODE=1 124, MODE=2 14, MODE=24 27. Not played by hand.
