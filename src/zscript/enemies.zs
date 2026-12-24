@@ -707,6 +707,45 @@ class AjarLodger : AjarWorker
 		let wh = AjarWaterHandler.Get();
 		return wh && wh.Standing(f);
 	}
+	// The law of a level with two times or more (then.zs, AjarThen; until 2026-12-24 MAP24's own, map24.zs). It lives
+	// NOW: found out at any other time (it followed the player through a hung door) it is home at once. And where a
+	// door left hanging leaves an old door (AjarThen.OldDoors: MAP21, MAP24), the first frame it names, args[1], is
+	// its home: while an old door hangs there it is gone at once, wherever it was, and stays gone; when that door goes
+	// it is back at home, asleep. Gone is kept inside, not removed: it is counted as ever and can be met again. A dead
+	// one stays dead. Without an AjarThen, never.
+	const GONE_TICS = 35 * 60;
+	bool timesLooked;
+	AjarThen times;
+	AjarFrame homeFrame;       // (only where old doors are)
+	bool lawGone;              // an old door hangs in its home
+	void GoHome(int tics)
+	{
+		GoInside(tics);
+		awake = false;
+		vel = (0, 0, 0);
+		SetOrigin(SpawnPoint, false);
+		ClearInterpolation();
+		SetStateLabel("Spawn");
+	}
+	void TimesLaw()
+	{
+		if (!timesLooked)
+		{
+			timesLooked = true;
+			times = AjarThen.Find();
+			if (times && times.OldDoors() && args[1] > 0 && Handler()) homeFrame = Handler().FindFrame(args[1]);
+		}
+		if (!times || health <= 0) return;
+		if (homeFrame && homeFrame.door && homeFrame.door.IsOld())
+		{
+			if (!lawGone || !inside || hole) GoHome(GONE_TICS);
+			wait = GONE_TICS;
+			lawGone = true;
+			return;
+		}
+		if (lawGone) { lawGone = false; GoHome(70); return; }
+		if (!inside && times.TimeOf(pos.xy) != AjarThen.T_NOW) GoHome(70);
+	}
 	int waterSkips;            // (the tests) frames it would have chosen to knock at but for the water
 	int waterShuts;            // (the tests) times water shut it out of a frame it would otherwise have used
 	void ShutByWater()
@@ -768,6 +807,7 @@ class AjarLodger : AjarWorker
 
 	override void Tick()
 	{
+		TimesLaw();
 		Super.Tick();
 		if (!inside && !sinking && health > 0 && alpha < SHADE) alpha = min(SHADE, alpha + 0.05);
 		if (!eyes) eyes = Spawn("AjarLodgerEyes", pos);
