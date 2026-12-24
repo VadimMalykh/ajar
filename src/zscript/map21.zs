@@ -2108,7 +2108,9 @@ class LongRunTest : EventHandler
 		1700, 8850, 1,     1750, 8720, 0,     1,   // 12 THEN the landing's lever
 		1380, 660, 1,      1512, 784, -5,     0,   // 13 NOW the stair's top shut, flush
 		2010, 640, 1,      1900, 720, -120,   0,   // 14 NOW down the shaft to the stores' way in
-		2300, 8800, 1,     2060, 8860, 0,     1    // 15 THEN the office, looking back at the clock and the shaft
+		2300, 8800, 1,     2060, 8860, 0,     1,   // 15 THEN the office, looking back at the clock and the shaft
+		1380, 500, 1,      1520, 590, -30,    0,   // 16 NOW the doorway from the corridor: its threshold
+		2100, 640, 1,      2352, 624, 0,      1    // 17 NOW the office's east wall, plain
 	};
 	void LiftViews(Actor mo)
 	{

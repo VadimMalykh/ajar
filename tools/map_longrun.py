@@ -906,7 +906,10 @@ def lift_lever(a, b, out):
 
 for c in t.copies:
     here = dict(LIFT_ROOM, **(LIFT_NOW if c.now else {}))
-    c.room(LIFT_WAY, floor=LOW, ceil=LOW + post21.LIFT_HEAD, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", light=170)
+    # (NOW its threshold is the corridor's floor going on, in the corridor's light: until 2026-12-24 THEN's trim flat, at
+    # THEN's light of 170, a lighter tile in the dark corridor)
+    c.room(LIFT_WAY, floor=LOW, ceil=LOW + post21.LIFT_HEAD, wall="AJTRIM", ftex="AJTRIMF" if c.then else FC,
+           ctex="AJTRIMF", light=170 if c.then else POCKET_NOW)
     x1, y1, x2, y2 = LIFT_WAY
     sign(c, (x1, y1), (x1, y2), (1, 0), CO, post21.LIFT_WORDS, post21.LIFT_HEAD)
     c.line((x2, y1), (x2, y2), upper=AR, **OVER)
