@@ -87,8 +87,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   (trio.zs, T5). Headless only (MODE 3: 63 checks; MODE 1's walk with the bay: 48). **Played by him 2026-12-18** (Vadim: "Map 12, 14, 17 played", no note with it: taken as all right until he says, Claude's reading). **MAP12 owed, of the bay, before that:**
   his play (whether the two mounted leaves and the plates teach "a leaf opens onto the next that hangs" without
   more words; the ambush on key 3: three imps, a Hell knight 3 s later); MAP13's plate and chart, which may now
-  say less (not changed). **To check later:** MAP12's MODE 2 (the store's hole on foot) fails on main's package
-  too, a walk that stops short of its check's line: a test's fault, the hole is walked in play.
+  say less (not changed). ~~**To check later:** MAP12's MODE 2 (the store's hole on foot) fails on main's package
+  too, a walk that stops short of its check's line: a test's fault, the hole is walked in play.~~ **Mended 2026-12-24**
+  (the test alone; "MAP12's hole walk and the words after the swap", at the end).
 - *The return wall (MAP11)*: the booth's trial (lab map BOOTH) was played by him (Vadim, 2026-12-10: "yes,
   checked and it's wokring"), and **MAP11's new version is built** ("MAP11: the control booth", at the end;
   headless only): the trial's hall in the experiment hall, the night room behind a gate that opens when the
@@ -463,7 +464,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 - ~~**A way out that does not start the machine**~~ (Vadim, 2026-12-20: "In map21 to open exit door we actually launch
   machine, which looks exactly like actual experiment next day (map25). I think we need to come out with different
   exit idea for this level"). **Built 2026-12-23** (task `map21-test-frame`), **the rough version played by him the same
-  day ("looks good")**: Claude's A. The keys lock up and start nothing: a two-lock key box beside the brass shutter (DUTY
+  day ("looks good")**, and as merged, with the same stand in MAP25's and MAP28's hall, on 2026-12-24 ("map21 - played",
+  no note): Claude's A. The keys lock up and start nothing: a two-lock key box beside the brass shutter (DUTY
   ROOM / NIGHT KEYS 1 AND 2) raises it for good, the desk THEN is locked off for the night, the machine is dark and shut
   all level, and the door hangs in the clock department's test frame beside it. "MAP21: the forty-year door in a test
   frame, a rough version" and "The test frame in MAP25 and MAP28 (the second stage)", at the end. Not taken: B (the way
@@ -511,15 +513,17 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
   1. ~~**The 14th: from the bus to the machine.**~~ **Closed 2026-12-23** (task `map21-test-frame`): the field trials' crew
      takes it off the bus ("not ours"), the clock department hangs it in a test frame in the machine hall (MAP21), and
      nobody puts it in the machine before he does, on the 15th (MAP25).
-  2. **From the test frame on the 14th's evening to leaning NOW in MAP25's start hall** (until 2026-12-23: "out of the
-     machine again"). MAP25 starts with it leaning NOW in the start hall (`tools/map_opendoor.py`, in no frame).
-     Nothing says who took it down or where it was. Claude's note: it turns up on NOW's side, where there is
-     nobody but him, which leans to his own hand; not decided.
+  2. ~~**From the test frame on the 14th's evening to leaning NOW in MAP25's start hall**~~ **Left to the book,
+     2026-12-24: not to be built.** Vadim, asked which level should tell it and whether the novella's night of the 14th
+     is to be brought into line with the game: "I think we can left this in game as it is.
+     All that needed for the book, because a lot of things should be explain there."
+     The game stays as built: no level tells who took the door down or where it was, and MAP25 starts with it leaning
+     NOW in the start hall (`tools/map_opendoor.py`, in no frame). The novella (`/home/vadim/ajar-novella/`) tells it
+     in its own way, and the game is not changed to follow it (`STORY.md`, "Open, or unsaid on purpose").
 
-  Which level tells the second is open: MAP21 (where it hangs on the 14th's evening) or MAP25. The two questions of the
-  same day that go with it (who of THEN could have used the door; NOW day for day with THEN) are in `STORY.md`,
-  "Open, or unsaid on purpose", "To be settled". The session that takes it up settles the story with Vadim first and
-  writes it into `STORY.md`. **B**.
+  Nothing of the two gaps is left to build. The two questions of the same day (who of THEN could have used the door;
+  NOW day for day with THEN) stay where they are, in `STORY.md`, "Open, or unsaid on purpose", "To be settled": to
+  discuss, nothing to build until he says so.
 - ~~**The square NOW as the reference's place forty years on**~~ **Built 2026-12-13** (task `square-now`; PLAN.md,
   "The square with the bus is one place: the reference"): NOW the houses round the square over the open ground
   under the night sky at 512 (the museum's storeys dead and boarded), the depot's range NOW, the old bus a block,
@@ -757,15 +761,6 @@ of its own**; the one thing open that is named here is MAP27's (the keepers' thi
     show that parts in some earlier maps too"): hangs on the item above; nothing to show while no part of Entryway is
     a room of the Institute. Listed also under "Across the maps: seen early, explained later".
 
-- **MODE 17 to be made steady** (found 2026-12-23 in the last round of `map21-test-frame`; small, a test's mend, no change
-  of play; not started): `hoAsleepAgain` fails now and then ("1 awake"), on main's code too. The mode puts the spine's
-  138 monsters AFTER back to sleep and 150 tics later wants none awake; but the shot before it has also woken some 40
-  of the wings' monsters, which the mode does not hold in its list and leaves awake, and lost souls born after the list was made
-  (a pain elemental's, by the look of it). They walk on into H after the player and hit a sleeper on the way (seen: a cacodemon's ball, a lost soul's charge), which
-  wakes with that attacker for its target. To do: `SpineAsleep` (`src/zscript/half25.zs`) stills every monster AFTER, not
-  the spine's alone, and takes the late lost souls and the shots in the air away; then the mode ten times with none failed. Tried in a scratch
-  package of main's code with the sleep and the check repeated in one run: none failed in 35, where 6 in 26 had. **C**.
-
 ### MAP26 "Any Door Will Do"
 
 The fifth version (built 2026-12-22: "MAP26 "Any Door Will Do": the fifth version (built 2026-12-22)", at the end:
@@ -902,8 +897,9 @@ a door reaches them (built 2026-12-10)", at the end).
   - The fifth version is not played by him: the Pair's way and GREEN's, monsters that follow through BLUE into the
     night room, whether the frames in the middle have work.
 - **Since the swap it follows MAP27** (2026-12-22, "The play order: MAP25, MAP27, MAP26, MAP28", at the end):
-  `PLAN.md`'s "No wide door before MAP27" and any start words that assume MAP25 just behind him are to be looked at;
-  MAP34 returns here.
+  MAP34 returns here. **Looked at 2026-12-24**: no word the player reads in MAP25 to MAP28 takes the old order, so
+  none was changed; "No wide door before MAP27" holds in the new order ("MAP12's hole walk and the words after the
+  swap", at the end). Nothing left of this item.
 
 ### MAP27 "Vacant Possession"
 
@@ -1651,10 +1647,12 @@ version, not the map. Owed**, each struck by the task that builds it:
 - ~~**The bus keeps its frames**~~ (Vadim, 2026-12-20: "Maybe at least number of frames we could keep, but make some
   of them functional or not based on timeline?") **Built 2026-12-23** (task `map30-bus-places`; "MAP30: the bus keeps
   its eight door places", at the end): the bus has its eight door places at each of the four times; the round's three
-  doorways stay as they were, every other place is shut. **Not seen by him.**
+  doorways stay as they were, every other place is shut. **Seen by him 2026-12-24: "map30 bus - ok".**
 - **The bus's place 3** is MAP30's doorway between NOW and AFTER, where MAP10, MAP22 and MAP29 show GREEN's shut far
   side at the same place. Put to him 2026-12-23 with the bus's eight places, not answered: leave it, or move the
-  doorway to place 6 (the brass one, LINE 6, the one line the story lets lead forward).
+  doorway to place 6 (the brass one, LINE 6, the one line the story lets lead forward). 2026-12-24, with the table
+  of the eight places and this question before him: "map30 bus - ok". Claude's reading, told to him the same day:
+  the doorway stays at place 3; his to say otherwise.
 - **The flood's balance, by his play.** Measured in the lab (few runs): the gallery can be held for a minute or more
   while the ammunition lasts (he dies there after 52 to 164 s), and dropping at once and running to RED costs nothing
   (2.3 s, no damage). If the gallery must not be held: less ammunition, fliers earlier in the mix, or a way up for
@@ -2347,6 +2345,17 @@ One item at a time, each a task of its own, struck above when it is merged.
    all looks good"), and the side frames' play items of MAP22 and MAP26 ("map22 and 26 were also played, all good
    (for side frames)"; task `side-frames-played`). Not read again for this: the other maps' lists. Next, his to say: MAP29's way home, MAP30's
    bus frames, the staff pictures, the GLES doors.
+17. **Read again 2026-12-24** (a reader for Claude on Fable; not Vadim's word, but for his two "played"). Out of date
+   in 16's last line: MAP29's way home (the end NOW, a rough version), MAP30's bus frames and the staff pictures were
+   all built and merged 2026-12-23; the GLES doors are a task in flight (`gles-doors-view`). Vadim, 2026-12-24, to the
+   list of what waited for his play: "Map29 - played", "map21 - played", no note to either: MAP21's test frame and
+   MAP29's end NOW are played (MAP29's lines: struck by `map29-end-finished`). In flight the same day: MAP29's
+   finished end, the parts that needed no play (`map29-end-finished`), with the fights on the walk home to follow his
+   play; MAP25's MODE 17 (`map25-mode17-steady`). Next by 15's list: MAP21's three (no design), MAP22's three (the
+   findings put to him 2026-12-23, not answered), MAP33's Pair (no design); and startable without his word: the
+   fought walk by script (17 on, and MAP30's), MAP24's MODE 12, MAP25's pocket before the machine's leaf. Not seen by
+   him yet: ~~MAP30's bus with its eight places~~ ("map30 bus - ok", 2026-12-24), the staff pictures (MAP11, MAP21,
+   MAP24, MAP25).
 
 ## Pitch
 
@@ -55424,7 +55433,8 @@ An ordinary door, 64 wide, with the flip lab's rule and look: two far sides, eac
 taking it down changes nothing; the leaf halved in its two colours with a brass pointer on the half that comes
 next; hung, it is the colour of the side it opens onto. Its sides in MAP14 are **YELLOW and PINK** (the level's own
 doors are RED, GREEN, BLUE and VIOLET; MAP27's Flip is GREEN and PINK, the lab's ORANGE and TEAL, which are the
-Pairs' colours). No wide door before MAP27: the 128 Flip stays MAP27's.
+Pairs' colours). No wide door before MAP27: the 128 Flip stays MAP27's. (Read 2026-12-24: true in play since the swap
+of 2026-12-22; when this was written MAP26, whose doors are 128 wide since its first version, was played before MAP27.)
 
 ### The room: id's store whole, as the eve has it
 
@@ -73219,7 +73229,7 @@ frame; the first shows the stand beside the machine, the fourth has the open lea
   monster of the spine awake after the test had put it to sleep); main's package 4/0 in 21 runs. The test's
   own, not the stand's or the wreck's: with the sleep and the check repeated in one run it failed 6 times in 26 on
   main's package of 12-23, which has neither (this task's package: 1 in 60, the same
-  sleeper hit by the same cacodemon). What wakes them, and the mend: "Owed", MAP25.
+  sleeper hit by the same cacodemon). What wakes them, and the mend: "MAP25: MODE 17 made steady", below.
 - MAP28: MODE 3 140/0 (and 140/0 before), 4 24/0 and 5 14/0 (twice each), 7 100/0, 9 66/0, 10 127/0, 13 30/0, 14 16/0, 16 38/0,
   30 8/0; the views 6, 8, 11, 12, 17, 28, 29 ran through.
 - `portalcheck.py`: 172 clean in both maps; no portal shows more than on main. `mapcheck.py`: two new SLOTs in each of MAP25
@@ -73246,7 +73256,58 @@ scripts, nothing else.
   Vadim's to say: keep the novella's telling or bring it into line. Nothing there is touched;
   `/home/vadim/ajar-novella/game/places.md` follows the game after the merge.
 - How the door comes from the test frame on the 14th's evening to leaning NOW in MAP25's start hall ("Owed", MAP22).
+
+  **Both settled by Vadim, 2026-12-24:** "I think we can left this in game as it is.
+  All that needed for the book, because a lot of things should be explain there."
+  The game stays as built and tells neither; the book tells them, in its own way, and its `canon.md` is its own
+  sessions' to keep (nothing there was touched from here). Struck in "Owed", MAP22.
 - MAP21's proof took 2,766 MB of the build's 3 GB: a further door action in it may not fit.
+
+## MAP12's hole walk and the words after the swap (2026-12-24)
+
+Task `map12-walk-map26-words`; a worker on Opus for Claude on Fable. Two owed items; no map, picture or word changed.
+
+**MAP12's MODE 2** (`StoreHoleScript`, `map12.zs`), the store's hole on foot: the test was at fault, the map is not.
+- The cause: the smoke tests take the monsters out in MODE 1 only (`ajar.zs`, "Monsters would walk into the scripted
+  smoke tests": from MODE 2 on a real level keeps them). The store's lost soul stands at (600, -340), on the walk's line
+  (x 584), and the others come at him. Traced tic by tic on main's package: going out he stood still at y -384 for 34
+  tics and in another run at -376 for 7, no line in his way, then went on; coming in he slid along at z -8, 56 over the
+  floor, on a monster's head. So one check or both failed, by the run.
+- The way itself, from the same trace: the three steps (y -320, -304, -288, up 21, 21, 22), the hole (y -272 to -256, 48
+  wide, 64 high) and the floor beyond are walked at 8 a tic without a stop, both ways.
+- The mend: MODE 2 takes the monsters out at tic 5, as other tests do. The walk's aims, times and checks are as they were.
+- Checks (main's package of 02f42d2d with this `map12.zs` in it; software GL): MODE 2 before, 3 runs, all failed (1, 2
+  and 2 checks of 2); after, 5 runs of 5 with both checks passed, the same places each time (out to y -160, in to y -541).
+  MODE 1 and MODE 3: MODE 1 48 of 48 (`levelExited` with them), MODE 3 63 of 63; no script error.
+
+**The words after the swap** (MAP25, MAP27, MAP26, MAP28). Read: the messages in `src/zscript/` of these maps and of the
+doors they use, `language.txt`, the painted words in `tools/gfx_*.py` and the four maps' generators, and the names of the
+pictures in MAP26's wad.
+- **None names or points at a neighbour in the order, so nothing is changed.** The start words are the
+  same in every level ("USE a door to take it with you. ...", `ajar.zs` SayFirstHint) and none of the four has its own. MAP26 has one line of its own ("The bars are rusted shut.") and no picture with a word on it but id's. Its time
+  label, "40 YEARS ON", is right after MAP27's AFTER as after MAP25's. MAP27's photographs "THE SITE" show MAP25's
+  Entryway, and its plate "FOUND ON THE SITE.": with MAP25 just behind him they are nearer than before. MAP28's words
+  ("Sealed for the experiment.", "EXPERIMENT 1", "The door is held while the frame is live.") are of its own machine hall.
+- There is no spoken word in the game's sounds of these maps.
+- **Left to choose: nothing.** What the swap makes odd without a word (the lump's number on the automap and in the save
+  menu; MAP26 no longer right after Entryway's exit) stands in "The play order", above.
+
+**"No wide door before MAP27"** (in "The Flip in MAP14", 2026-12-11) was written for MAP14's Flip: it is 64 wide there, and
+the 128 one is MAP27's. It never kept MAP26 from anything: MAP26's doors have been 128 wide since its first version.
+Measured on main's packages by the portal lines (special 156): every level up to MAP25 has 64 only; MAP27 30 of 128 and 8
+of 64; MAP26 27 of 128, 4 of 124 (the hub's four slanting doors) and 2 of 64 (the third doorway). So while MAP26 came before
+MAP27 the sentence was not true in play, and since the swap it is: the player meets the wide door first in MAP27, and MAP26
+uses what he knows. No map needs a change for it.
+
+## MAP25: MODE 17 made steady (2026-12-24)
+
+A test's mend, no change of play (`src/zscript/half25.zs`; `SpineAsleep` is called by MODE 17 alone). `hoAsleepAgain` failed now and
+then: the shot also wakes some 40 of the wings' monsters, which the mode left awake; they walked into H and hit a sleeper.
+`SpineAsleep` now puts every monster AFTER back on its spot asleep (about 183, the spine's 138 among them; a dormant one is left
+alone) and takes away the shots in the air and any lost soul born after the start (none was seen in these runs).
+Runs, on a quick build: **MODE 17 ten times 4/0**. By count, 150 tics after the sleep, 20 times in one run of a scratch package: before
+the mend 42 others awake each time, after it none and no shot in the air. The old code did not fail in this task's own 44 repeats, so
+the count is the proof, not the passes. MODES 1 to 4, 6 to 10, 13 to 16, 18 to 21, 23, 40 once each: none failed.
 
 ## MAP29: the end NOW, finished (2026-12-24)
 
@@ -73326,3 +73387,4 @@ other checking mode of MAP29 as before: 1 49, 2 24, 3 23, 5 1, 6 83 and 86, 7 68
 portalcheck say of the map what they said of main's; squarecheck's owed entry "MAP29 NOW dressing" holds two things now, the
 light and its lamp. A straggler of the turn's company still NOW when he comes home would leave door 4 unbarred; none was in
 any run.
+
