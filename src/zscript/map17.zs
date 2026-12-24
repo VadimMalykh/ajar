@@ -778,7 +778,15 @@ extend class AjarHandler
 
 	void MadeToOrderScript(Actor mo, int t, int mode)
 	{
-		if (t == 1)
+		// MODE=20: the walk of mode 1 fought (foughtwalk.zs): the monsters in, no god mode; while the hand holds the
+		// walk its clock stands
+		bool fought = AjarFoughtWalk.On();
+		if (fought)
+		{
+			mode = 1;
+			if (AjarFoughtWalk.Get().Holds(PlayerPawn(mo), MtoPlace(mo))) { mtoAt++; return; }
+		}
+		if (t == 1 && !fought)
 		{
 			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
 			if (mode != 1) MtoClearOut();
@@ -793,6 +801,14 @@ extend class AjarHandler
 		else if (mode >= 7 && mode <= 10) MtoDelivers(mo, t, mode);     // the line delivers (below)
 		else if (mode == 11) MtoSeen(mo, t);                            // each sealed frame seen before it is reached
 		else if (mode >= 13 && mode <= 19) MtoReturns(mo, t, mode);     // the returns room (map17returns.zs)
+	}
+
+	// (MODE=20) where he is, for the fought walk's table: the walk's step and the room
+	string MtoPlace(Actor mo)
+	{
+		string r = InHall(mo) ? "the hall" : InPressHall(mo) ? "the press hall" : InCell(mo) ? "the press's cell" : InKiln(mo) ? "the kiln" : InLabel(mo) ? "labelling" : InWing(mo) ? "the dispatch wing"
+			: InNight(mo) ? "the night room" : InReturns(mo) ? "the returns room" : InStore(mo) ? "the store" : "between rooms";
+		return String.Format("step %d, %s", mtoStep, r);
 	}
 
 	// MODE=1: the level by the solver's solution (tools/build.py prints it),

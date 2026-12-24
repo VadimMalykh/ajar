@@ -80,6 +80,8 @@
 // 46 BEFORE's frames are builders' doorways (task story-frames, 2026-12-20; PLAN.md, the section of that name): the
 //    empty faces BEFORE AJRAWFR (a 145, b 146), THEN AJFRAME (a 125), and views of a, b, c (PINK in it) and the
 //    cell's frame on the building site (smoke_MAP30_46.cfg; for GLES: EXTRA="+vid_preferbackend 2").
+// 47 the fought walk (task fought-walk, 2026-12-24; foughtwalk.zs): the walk of mode 2 with every monster left in, no god
+//    mode, the hand fighting what it sees; the walk's own checks run with it (tools/fought.sh MAP30 47).
 
 class Map30Test : EventHandler
 {
@@ -249,11 +251,13 @@ class Map30Test : EventHandler
 		th = AjarThenHandler.Get();
 		lk = AjarLeakHandler.Get();
 		if (!th || !th.ready || !lk || !lk.ready) return;
+		if (fought && step < WALK_END && AjarFoughtWalk.Get().Holds(PlayerPawn(mo), FoughtPlace(mo))) return;     // (the walk waits)
 		tic++;
 		if (tic == 1)
 		{
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
 			mode = CVar.GetCVar("ajar_autotest").GetInt();
+			if (AjarFoughtWalk.On()) { fought = true; mode = 2; }
 			// the town's three doors by the frames they hang in; MAP01's two by their colours, leaning
 			blue = F(105) ? F(105).door : null;
 			yellow = F(126) ? F(126).door : null;
@@ -269,13 +273,13 @@ class Map30Test : EventHandler
 			if (map01Blue) map01BlueAt = map01Blue.pos;
 			if (map01Green) map01GreenAt = map01Green.pos;
 			lt = LoopTest(EventHandler.Find("LoopTest"));
-			mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+			if (!fought) mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
 			stepTic = 1;
 			// the companies (task map30-company) out at once, but in modes 1 and 12..18, theirs
 			mc = Map30Company.Get();
-			if (mc && mode != 1 && mode != 45 && (mode < 12 || mode > 18)) mc.TakeOut();     // (45: the archway's, otherone.zs)
+			if (mc && !fought && mode != 1 && mode != 45 && (mode < 12 || mode > 18)) mc.TakeOut();     // (45: the archway's, otherone.zs)
 			// the places' company (task map30-places, stage 3) with them, but in modes 1, 12..18 and its own, 26..29
-			if (mode != 1 && (mode < 12 || mode > 18) && (mode < 26 || mode > 30)) PlacesOut();
+			if (!fought && mode != 1 && (mode < 12 || mode > 18) && (mode < 26 || mode > 30)) PlacesOut();
 		}
 		WatchMap01Doors();
 		if (mode == 1) Start(mo);
@@ -706,6 +710,15 @@ class Map30Test : EventHandler
 		}
 	}
 	const WALK_END = 31;
+	bool fought;                    // mode 47: the walk fought
+	string FoughtPlace(Actor mo)
+	{
+		static const string leg[] = { "the stop AFTER, to the bus", "the square NOW, to frame a", "the street NOW and the picture house, to b", "X2 NOW", "X1 NOW", "X1 NOW and the street back", "the square NOW, the bus",
+			"the street THEN and the picture house, to b", "the street THEN and the market, to c", "X3 and X2 THEN", "X2 THEN", "X2 THEN and the street back", "the square THEN, the bus", "the street BEFORE and the market, to c",
+			"the market BEFORE and the open ground", "X3 BEFORE", "the street BEFORE, back", "the bus BEFORE", "the bus THEN", "the bus NOW", "the street AFTER, to the steps", "the breach's passage", "tunnel 1", "the theatre's corridor", "the stage and the stalls",
+			"the stalls and the foyer", "tunnel 2", "the hotel's hall", "the dining room and the kitchen", "tunnel 3", "the gallery's passage" };
+		return String.Format("%d %s [%s]", step, step < 31 ? leg[step] : "the end", TN(TimeOf(mo)));
+	}
 	bool LoopSeized() { let lp = AjarLoop.Get(); return lp && lp.seized; }
 
 	// --- the places AFTER (task map30-places; tools/places30.py): MAP03's coordinates (the theatre) and MAP02's (the

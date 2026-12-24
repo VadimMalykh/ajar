@@ -1,7 +1,7 @@
 gameinfo
 {
 	StatusBarClass = "AjarStatusBar"
-	AddEventHandlers = "AjarHandler", "AjarTimeHandler", "AjarWorks", "AjarOddFaces", "AjarDoomLab", "AjarDoorProbe", "AjarThenMapCheck", "AjarEndShot", "AjarTimeLabelTest", "AjarGlesView"      // (AjarGlesView: glesview.zs, nothing unless ajar_glesview is set; AjarEndShot: finale.zs, the closing pictures' camera; does nothing unless ajar_endshot is set; AjarTimeLabelTest: timelabeltest.zs, nothing unless ajar_timelabeltest)
+	AddEventHandlers = "AjarHandler", "AjarTimeHandler", "AjarWorks", "AjarOddFaces", "AjarDoomLab", "AjarDoorProbe", "AjarThenMapCheck", "AjarEndShot", "AjarTimeLabelTest", "AjarFoughtWalk", "AjarGlesView"      // (AjarGlesView: glesview.zs, nothing unless ajar_glesview is set; AjarFoughtWalk: foughtwalk.zs, nothing unless ajar_autotest is a fought mode; AjarEndShot: finale.zs, the closing pictures' camera; does nothing unless ajar_endshot is set; AjarTimeLabelTest: timelabeltest.zs, nothing unless ajar_timelabeltest)
 }
 
 DoomEdNums

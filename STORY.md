@@ -229,9 +229,9 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
    - the 15th, 11:45: Experiment 1 runs on it;
    - it is taken out and carried 36 hours back by the check frame (MAP28; point 6), to the depot.
    - Told: "In the morning a door is found here. / You left it." (MAP28, decided 2026-12-20) and the depot's
-     tag; the test frame's plate, "TEST FRAME", and its tag, "FOUND HUNG / ON A TOWN BUS. / NOT OURS." Unsaid, one
-     gap: how it comes from the test frame on the 14th's evening to leaning NOW in MAP25's start hall ("To be
-     settled", below).
+     tag; the test frame's plate, "TEST FRAME", and its tag, "FOUND HUNG / ON A TOWN BUS. / NOT OURS." Unsaid on
+     purpose (Vadim, 2026-12-24): how it comes from the test frame on the 14th's evening to leaning NOW in
+     MAP25's start hall. The game does not tell it; the book does ("Open, or unsaid on purpose", below).
 9. **Experiment 1 as it happened.** The player hangs the forty-year door in the machine. It reaches eighty
    years from THEN: AFTER. What lived there came back through it; how it came to live there is "The gate",
    below. (Told: "EXPERIMENT 1. In the machine the
@@ -284,10 +284,10 @@ He asked, playing MAP22 with the time label on: "how did I get to 40 years back?
    square's gate, watches a marine carry the door along the bus and set it in door 4: himself. (Built: MAP29's
    turn. Shown; nothing says in words who the marine is.)
 5. **The later self goes home through door 4**: through the door his earlier self has just hung, without
-   knowing what he did. The earlier self's mistake is the later self's way home. (Built: in MAP29 door 4
-   opens onto NOW's square after the turn and he can walk through. **To build**: that it is told or shown as
-   his way home; the level ends in the Palace's night room THEN, and MAP30 starts AFTER "by LINE 6". `PLAN.md`,
-   "Owed", MAP29.)
+   knowing what he did. The earlier self's mistake is the later self's way home. (Built, 2026-12-24: in MAP29
+   door 4 opens onto NOW's square after the turn, and through it, as the marine hangs the door, the shelter's lit
+   doorway is seen; he carries VIOLET through it and hangs it in the night room over the shelter, and there the
+   level ends, NOW. RED and YELLOW stay hung THEN, in the Palace. MAP30 starts AFTER "by LINE 6".)
 6. **The man's round has no first time either**, as the door's has none (point 8 of the story): the earlier
    self finds the door because the later self left it, and goes on to become the later self. Unsaid; it is
    the shape MAP30's end closes.
@@ -510,11 +510,11 @@ anywhere is the time's (decided by Vadim's note of 2026-12-20, built in MAP30 on
     something the levels show.
   - (How the forty-year door comes from the bus to the machine: decided 2026-12-23, point 8. The field trials'
     crew takes it off the bus, the clock department hangs it in the test frame, he puts it in the machine.)
-  - **How the forty-year door comes from the test frame on the 14th's evening to leaning NOW in MAP25's start
-    hall** (Vadim, 2026-12-20, of the same gap when the door still hung in the machine: "14-15th from machine to
-    other frame in institute so then I put it to machine again 15th"). MAP21 can end with it left in another frame of
-    the level; MAP25 starts with it leaning NOW in the start hall. Nothing chosen. It turns up on NOW's
-    side, where there is nobody but him.
+  - (How the forty-year door comes from the test frame on the 14th's evening to leaning NOW in MAP25's start
+    hall: decided 2026-12-24, unsaid in the game on purpose. Vadim: "I think we can left this in game as it is.
+    All that needed for the book, because a lot of things should be explain there." No level tells it and none
+    is changed for it. The novella tells it, and the night of the 14th with it, in its own way: where its
+    `canon.md` says more than the levels, or says it otherwise, the levels are not brought into line.)
     The levels start with the door in four different places (hung in the test frame in MAP21, hung in the
     fitters' trial frame in MAP22's depot, leaning NOW in MAP23, MAP24 and MAP25), since
     levels carry no state: whatever is told has to live with that.

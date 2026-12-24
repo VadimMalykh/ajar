@@ -237,6 +237,24 @@ LANE_PINCH = [(58, (1496, -1400), 270), (58, (1496, -1320), 270), (3002, (1496, 
 # the viaduct: two cacodemons over the parapet from the line, he in the street south of the canopy (VIADUCT_REACH)
 VIADUCT_REACH = (2048, -3840, 2400, -3472)
 CACOS = [(3005, (2176, -3968), 90), (3005, (2272, -3968), 90)]
+# THE WALK HOME with VIOLET (2026-12-24, on the coordinator's design; PLAN.md, "MAP29: the walk home's fights"): two
+# companies of the turn's cause too, whose places ask for VIOLET in his hands (map29town.zs CompanyHere), so that neither
+# comes at night or on the day's way in. The street's (he north of STREET_COMES_Y): ahead, in the forecourt, two revenants
+# and four imps, and three seconds later behind him, by X2's way out, three demons and a hell knight. The guard (he through
+# the fallen gate): two cacodemons and a mancubus on the square before door 4 (the mancubus 225 from its middle, beside the
+# way to it). Laid after every other ambusher and padded to a multiple of four, in the order in which ajarmap.ambush's
+# thinning leaves on skill 3 all ten and three, on 2 eight (a revenant and a demon fewer) and two (the mancubus, one
+# cacodemon), on 1 five (the imps, a demon) and one (a cacodemon).
+AHEAD, BEHIND, GUARD = 6, 7, 8          # (Map29Town's)
+BEHIND_AFTER = 3
+WALK_HOME = [(3001, (2140, -230), 270, AHEAD), (66, (2150, -90), 270, AHEAD),
+             (3001, (2200, -230), 270, AHEAD), (66, (2280, -90), 270, AHEAD),
+             (3001, (2270, -230), 270, AHEAD), (3002, (2160, -1010), 90, BEHIND),
+             (3001, (2330, -230), 270, AHEAD), (3002, (2240, -1010), 90, BEHIND),
+             (3002, (2160, -1090), 90, BEHIND), (69, (2250, -1100), 90, BEHIND),
+             (3005, (1990, 440), 315, GUARD), (3005, (2330, 420), 225, GUARD), None, (67, (2110, 520), 300, GUARD)]
+# ... and what they cost, on his way: by X2's way out on the street (X2's own: map_secondfix_v4.X2_SUPPLIES)
+WALK_SUPPLIES = [(2049, (2360, -930)), (2049, (2360, -900)), (2048, (2336, -915)), (2012, (2360, -1040))]
 # THE DAY's supplies, only where a town has them: the market's first-aid post (medikits behind its shutter, which goes
 # up by day: AID_TAG) and the picture house's fire point in the foyer (FIRE: a red cabinet, a bucket and an axe behind
 # its glass, a berserk pack in it; the glass, line FIRE_GLASS, broken by day). Nothing lies loose by night.
@@ -693,6 +711,16 @@ def build(M):
         ajarmap.ambush(m, turn, kind, p, angle=a, arg=LANE)
     for kind, p, a in CACOS:
         ajarmap.ambush(m, turn, kind, p, angle=a, arg=VIADUCT_COMES)
+    while (m.ambushers + 1) % 4:
+        m.ambushers += 1
+    for w in WALK_HOME:
+        if w is None:                           # (a turn in the count: the mancubus is there on skill 2)
+            m.ambushers += 1
+            continue
+        kind, p, a, place = w
+        ajarmap.ambush(m, turn, kind, p, angle=a, after=BEHIND_AFTER if place == BEHIND else 0, arg=place)
+    for kind, p in WALK_SUPPLIES:
+        m.thing(*p, kind)
 
     return [f"MAP29 the third version, stage 1 (the ground): {len(m.sectors) - first} sectors more (the street's south "
             f"half to the viaduct, the picture house, the market, the arcade, the back lane), "

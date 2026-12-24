@@ -479,10 +479,10 @@ def _leaf(m, first, door):
 
 
 def _cut_rooms(m, first):
-    """The rooms MAP25's theatre THEN first left out (2026-12-02): its two ordinary doors given their own lines (the
-    copy's back= named MAP03's sector numbers), as ajarmap.roomdoor lays them: USE from both sides, shut by
-    themselves; and what must hold of them: GREEN's far side and the nook geometry only, nothing of MAP03's that is
-    not scenery."""
+    """The rooms MAP25's theatre THEN first left out (2026-12-02): its two ordinary doors given their own lines
+    (source() copies the lines with MAP03's sector numbers in back=, and excerpt drops one that is not the line's),
+    as ajarmap.roomdoor lays them: USE from both sides, shut by themselves; and what must hold of them: GREEN's far
+    side and the nook geometry only, nothing of MAP03's that is not scenery."""
     for door in DOORS:
         leaf = _leaf(m, first, door)
         a, c, d, b = (T(p) for p in door)

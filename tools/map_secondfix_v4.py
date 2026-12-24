@@ -78,6 +78,10 @@ STAFF_SIGN = "AJ29NM"                           # STAFF / TO THE MARKET (gfx_sec
 STAFF_SIGN_AT = ((3600, -3232), (3696, -3232))  # the passage's south wall at its turn, facing whoever comes from the lobby
 
 
+# X2's supplies (2026-12-24): the walk home's stop between VIOLET's company and the street's (MAP30's coordinates, as X2)
+X2_SUPPLIES = [(2049, 2600, -912), (2049, 2632, -912), (2048, 2600, -944), (2012, 2632, -944)]
+
+
 def mark_body(m, since):
     for i in range(since, len(m.sectors)):
         m.sectors[i]["d_body"] = 1
@@ -173,6 +177,8 @@ def body(M):
     XR.way(B, XR.CHAIN[X3], X3, light=WAY_LIGHT)
     c = XR.CHAIN[X2]
     XR.way(B, (c[0], c[1], c[2], CHAIN_JOINT_Y), X2, light=WAY_LIGHT)
+    for kind, x, y in X2_SUPPLIES:
+        B.thing(x, y, kind)
     mark_body(m, since)
     return B
 
