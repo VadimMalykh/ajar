@@ -74102,3 +74102,68 @@ fought walk in it): the proof as before (16 door actions, 4,299,141 states, 0 st
 1 (107), 2 (17), 9 (49), 44 (10); MAP24 MODE 6 (96); MAP25 MODE 23 (11); MAP28 MODE 5 (16) and 9 (66); MAP20 MODE 10
 (33): 0 failed in each. Not fought by script and not played by Vadim: the six monsters NOW of the lift's room, the two
 lodgers among the other monsters.
+
+## The fought walk: the step into the stalls (2026-12-24, task fought-stalls-step; a worker on Opus for Claude on Fable)
+
+MAP30's `downTheHeapIntoTheStalls` failed again after the point at x 904 (above). Test code only: no map and nothing a player
+meets changed.
+
+**The cause: he is in the pit, and the walk goes straight on.** (1079,384,-48) are the theatre's numbers, another place than
+(941,187): the pit before the stage, at the foot of the heap's spill. In the fight on the heap or the stage's edge a blow, or
+his own pace off a tread, takes him down there (floor -48; the spill's foot is 32 over it, and where he gets onto the spill beside it, it ends against a block of the fallen wall). The
+fight over, the walk went on with its next point on the heap, (1080,208), straight against the spill for the step's 900 tics.
+The ammunition task's failed run of the same day, at (1032,352,4), is the same leg: out of the pit, toward (1032,208),
+against the spill one piece further up. *Not the map's fault*: out of the pit there is the way a player takes, its step on the west
+side, the stalls, and the heap by its lane.
+
+**A second cause, found on the way.** Off the heap's last tread he can still be in the air as he passes x 904; that is no
+arrival for the step (it asks for the floor), and his pace carries him on against the seats, 16 high, where he stood at (822,203,16). Seen
+in one short run of the first version.
+
+**The mend.**
+- *In the tool* (`foughtwalk.zs`, `Round`, `FindRound`, `Search`): a leg on which he does not get 8 units on in 35 tics,
+  with no straight free way to its end, is walked round on foot: a search on a grid of 16, 1024 each way, no step or drop over 24, no door, no
+  hurting floor, none of the lines he keeps off in a fight; first round the things that stand there, then past them. Six times at most for one goal.
+  For the walk's legs (a map's test asks `Round` where it drives him: MAP30's `Drive`) and for his own way back to where he left the walk (`Step`, so MAP17
+  and whatever map comes next has that without a change). Not for supplies: what is not had on the straight way is left as before, so
+  that the tables can be set beside the old ones. The log: `FOUGHTNOTE ... got nowhere at ... round it on foot`. General, since any map with a pit
+  or a ledge has it; one more point would not have helped, he can fall from any part of the heap.
+- *In MAP30's test* (`BackAt`): at rest more than 12 off a step's last point with the step not over, he goes back to it, slowly, so that he
+  stops there. `Rest` logs every 20 tics what he stands against. The point at x 904 stays.
+
+**The short way**: `tools/fought.sh MAP30 48 <out>`, steps 22 to 25 alone, from tunnel 1 to the foyer, 3 to 5 minutes. He starts
+with what a full run had there (`TheatreArms`: three guns, no shells, 20 bullets, health 43, no armour). True to the full run
+in the theatre's monsters, the walk and the hand; not in the exact health and ammunition, which differ from run to run, and the street's monsters are all still
+alive (out of sight and hearing). It fails less often by itself than hoped: the pit's fault did not come in 3 short runs without
+the mend. So it was forced as well, in a trial package not kept in the code (`shove.py`, `slide.py` in the scratch folder): he is put into the pit on the way to (1080,208).
+
+| Runs | the step |
+|---|---|
+| full, the code before | 3 of 3 passed (and 2 of 3 in the ammunition task's, 1 failed at (1032,352,4)) |
+| forced into the pit, without the mend | failed, at rest at (1080,352,20) for 900 tics |
+| forced into the pit, with it | 3 of 3 passed: each at rest at the same spot for 35 tics, then round on foot |
+| forced onto the seats, with it | passed, back to the point |
+| short, with it | 10 of 10, no walk check failed |
+| **full, with it** | **5 of 5 passed** |
+
+The five full runs, each to THE END, no walk check failed:
+- run 1: 90 fights, died 14 times, low 7, dry 26, taken out 26, 30648 tics
+- run 2: 76 fights, died 10 times, low 9, dry 25, taken out 10, 27765 tics
+- run 3: 95 fights, died 13 times, low 18, dry 27, taken out 15, 29893 tics
+- run 4: 79 fights, died 9 times, low 3, dry 23, taken out 23, 29597 tics
+- run 5: 75 fights, died 12 times, low 5, dry 22, taken out 30, 29502 tics
+Lost in all five: the stage and stalls AFTER (3, 2, 5, 3, 5 deaths), the corridor and wings AFTER (2, 2, 1, 2, 3), the auditorium NOW (1 each). The hotel's
+hall, lost in all three runs of the section above, is lost here in three of five (2, 0, 2, 0, 1).
+In run 2 the fault came by itself: down in the pit at (1136,400,-48), his way back to the stage shut, round on foot in 6 points, and the step passed.
+
+**MAP17's fought run**: to MAP18 after 14,685 tics: 35 fights, died 3 times (steel door A once, the canteen and gallery twice), taken
+out 3; no walk check failed. No way round was needed in it.
+
+**Checks.** A full build of the worktree, clean. `tools/pkgdiff.py` against main's package: of 8,480 entries only `foughtwalk.zs` and
+`map30test.zs` differ, and MAP07, MAP08 and MAP34, which main had moved meanwhile; the classic package identical. 0 failed each: MAP30 1 (34 checks)
+and 2 (39), MAP17 1 and 2. The runs were made on main's package with these two files put in: `pkgdiff.py` finds it
+the same as the built one but for those three maps.
+
+**Not sure.** How often he falls into the pit (one of the five full runs, by the note above). A way round is not looked for over a drop of more than 24, nor through a door:
+a fall into a place with no other way out still ends in the step's time-out, with the note "no way round found". MAP17's
+walk is posed before its frames and asks `Round` only through `Step`.
