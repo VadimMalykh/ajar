@@ -74370,3 +74370,23 @@ itself through the hung clocked door (only one put there by script).
 
 **The last round** (2026-12-24, the package of 55a94913, main in it; main had brought notes only): MAP22 MODE=24 27
 checks, MODE=1 124, MODE=2 14, MODE=14 19, 0 failed in each.
+
+## MAP22: the bus's door 3 let him through to the other time (mended 2026-12-24)
+
+Door 3 of the old bus NOW and of the new one THEN is GREEN's far side, and there is no GREEN in MAP22: a shut door for
+good. It was not shut. Pushed at for some two seconds it let the player through to the other time, both ways, from the
+first tic of the level, with no door hung and no turn.
+
+**Why.** Every portal line is built with a dummy target so that the engine makes it, a far side's its copy at the other
+time (`tools/ajarthen.py`, `Times.far`); `AjarHandler.WorldLoaded` empties the lines of the frames and of the doors it
+finds. A colour with no door in the level is never come to, so its two far sides stayed joined, drawn as a shut door.
+
+**How it was seen.** In a run, not in the code: the rough room over the depot (branch `map22-pink-room`) has PINK's far
+side and no PINK, and its walking test came out at the other time; the same push at door 3, on that branch's package,
+whose code for door 3 was main's, did the same both ways (120 tics). Not run on main's own package. It is as old as
+the map's first playable version (8f027d79, 2026-11-27), the far sides at two times being of dff366f2 the day before.
+
+**The mend.** `AjarDayReturn.ShutFars` (`src/zscript/map22.zs`), at the level's start: every far side whose colour has no
+door in the level is emptied at both times, and is a wall. Every portal line of MAP22 was listed: 203 and 223, GREEN's,
+were the only ones that nothing emptied (the 20's doors are frames and fixed doorways). A saved game keeps its open door:
+the mend is made when the level starts.
