@@ -464,7 +464,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   **Designed 2026-12-24 and started on Vadim's "Start the plan"** (task `map21-goods-lift`): the goods lift as a
   fourth long cause in a room of its own beside the chain, ~~the bones' sill in its office~~, lodgers NOW in 105 and 108
   with the old door's law. The lift room and the sill (gone since) are built rough in the task's worktree (commit a0dacc2e,
-  not merged) and **wait for his play**; the lodgers, the room in MAP25 and MAP28, the side model and the merge follow it.
+  not merged) and **wait for his play**; the doorway in MAP25 and MAP28 and the side model are done there too; the lodgers and the merge
+  follow it.
   "MAP21's three: the design, and the goods lift's rough version (2026-12-24)", at the end.
 - ~~**C: the lobby and the gallery THEN as designed**~~ (the outline check): RED's cage on the gallery (RED leans on a
   plain floor); key 1 on the porter's key board (it lies behind the desk, and the lobby has no key board); the
@@ -73740,6 +73741,9 @@ actions, 4,299,141 states); mapcheck MAP21 (the four old SLOT lines, nothing new
 before; MODE 46 (the lift's walk, the shot through 104, a run at the shaft, a door in hand up the stair: 24 checks, 0
 failed), MODE 1, 2, 9 and 44 (107, 17, 49 and 10 checks, 0 failed); MAP25 MODE 23 and MAP28 MODE 5 with the doorway's checks; `portalcheck.py` names nothing new in
 the three maps; `stepscan.py` names no rise in the room (5 before, all the sill's); the room's own model (below).
+The second round (the doorway's leaves): the proof's line and mapcheck's problems the same; MODE 46 26 checks and MODE 1
+107, 0 failed; MAP25 MODE 23 (11) and MAP28 MODE 5 (16), 0 failed; `portalcheck.py` nothing new in the three maps; the
+room's model the same. MODE 47's views 18 to 21 are the doorway at both times, from the corridor and from the landing.
 **Not checked**: the new fights (MODE 46 removes the monsters).
 
 **The room's model** (`tools/puzzle21_lift.py`; under a second; the build does not run it, as it runs none of the side
@@ -73770,7 +73774,8 @@ reveal, 16 deep, under the same sign, and the same two steel leaves (`gfx_opendo
 - *In MAP21* the leaves are bodies, 36 wide, 2 thick, 108 high: the north one flat against the landing's west wall, the
   south one square to it (that wall is too short there). The way is 80 wide as before. The target on the landing's north
   wall moved 3 east (x 1549), between the south jamb and the north leaf for a shot from NOW through 104: from 40 before
-  the door over the middle 27 of its width (31 before the leaves; MODE 46 shoots from three places).
+  the door (its width x 1344 to 1408) the shots from x 1374 to 1401 hit and those from 1371 and less miss (measured in
+  steps of 3 to 1401; computed 1373 to 1402, and 1365 to 1398 without the leaves). MODE 46 shoots from 1380, 1396, 1376.
 - The stores' back door's place (y 752..816) is beyond MAP25's grille, plain wall there; MAP28's copy ends before it.
 
 **Small**: the doorway's threshold NOW had THEN's trim flat at THEN's light (170 beside 136): it is the corridor's

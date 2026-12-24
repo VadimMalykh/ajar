@@ -2058,11 +2058,12 @@ class LongRunTest : EventHandler
 		if (S()) { HangIn(clocked, F(104)); Pose(mo, 1376, 200, 270); Next(); }
 		if (S()) Wait(20);
 		// from three places before the door, the car down, up, down: the leaves on the landing are clear of the shot
-		if (S()) { Pose(mo, 1366, 200, 270); ShootAt(mo, 104, 124, (1549, OFF + 708, 14)); Next(); }
+		// (measured from y 200: x 1374 to 1401 hit, 1371 and less miss, the doorway's south jamb in the way)
+		if (S()) { Pose(mo, 1380, 200, 270); ShootAt(mo, 104, 124, (1549, OFF + 708, 14)); Next(); }
 		if (S()) Wait(80);
-		if (S()) { Check("shotFrom1366", Cause(CARLIFT).setting == 0 && CarAt(-200), CarInfo()); Pose(mo, 1388, 200, 270); ShootAt(mo, 104, 124, (1549, OFF + 708, 14)); Next(); }
+		if (S()) { Check("shotFrom1380", Cause(CARLIFT).setting == 0 && CarAt(-200), CarInfo()); Pose(mo, 1396, 200, 270); ShootAt(mo, 104, 124, (1549, OFF + 708, 14)); Next(); }
 		if (S()) Wait(80);
-		if (S()) { Check("shotFrom1388", Cause(CARLIFT).setting == 1 && CarAt(-40), CarInfo()); Pose(mo, 1376, 200, 270); ShootAt(mo, 104, 124, (1549, OFF + 708, 14)); Next(); }
+		if (S()) { Check("shotFrom1396", Cause(CARLIFT).setting == 1 && CarAt(-40), CarInfo()); Pose(mo, 1376, 200, 270); ShootAt(mo, 104, 124, (1549, OFF + 708, 14)); Next(); }
 		if (S()) Wait(80);
 		if (S()) { Check("shotDownThrough104", Cause(CARLIFT).setting == 0 && CarAt(-200), CarInfo()); Next(); }
 		if (S()) { Pose(mo, 1376, 200, 270); PressUse(mo); Next(); }

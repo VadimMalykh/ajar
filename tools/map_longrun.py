@@ -963,7 +963,7 @@ lift_lever((2032, 528), (2096, 528), (0, -1))                                   
 lift_lever((1968, 736), (2032, 736), (0, -1))                                   # the stores', beside the way in
 t.cause(1700, 624, CAR_CAUSE, 2, tag=CAR)                                       # 0 down (found), 1 up
 t.target(1549, 708, CAR_CAUSE, z=44)       # seen from 104 NOW through the doorway, between its south jamb and the north
-                                           # leaf: from 40 before the door over the middle 27 of its width
+                                           # leaf: from 40 before the door, x 1374 to 1401 hit (measured)
 t.locked(1540, 640, LOCKED)     # who says "Locked for the night." for every line with LOCKED: until 2026-12-24 the map had no
                                 # such thing, and the room doors THEN were silent too
 # the stores' back door and, NOW, its stair up to the corridor: both its doors open from inside alone (USE lines on
