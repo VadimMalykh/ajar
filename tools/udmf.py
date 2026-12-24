@@ -235,6 +235,9 @@ class Map:
             # was declared first. A line portal acts for its front side only
             # (ajarmap.oneside).
             want = p.pop("back", None)
+            if want is not None and edges.get((b, a)) is not None and want not in (si, edges[(b, a)]):
+                raise ValueError(f"line {a}-{b}: back={want} is neither of its sectors, {si} and {edges[(b, a)]} "
+                                 "(a number of another map's?)")
             if want is not None and si == want and edges.get((b, a)) is not None:
                 a, b, si = b, a, edges[(b, a)]
                 done.add((a, b))

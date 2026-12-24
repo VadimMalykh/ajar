@@ -647,6 +647,9 @@ NOW_FRAME = 128                         # the way out's brass frame in the night
 NOW_SHELTER_DOOR = (288, -216, 352, -208)       # the shelter's brass door, open: its trim, no door, no frame
 NOW_LINE = 64                           # the night room's floor over the shelter (MAP10's, MAP22's, MAP28's LINE)
 NOW_NIGHT_ROOM = (304, -560)            # ... its south-west corner (theirs)
+CAGE_LAMP_T = 20582                     # map29town.zs Map29CageLamp (args[0] 1: of brass): the lamps of the way up
+STAIR_TREADS = ("AJ29ZF", "AJ29ZG")     # the stair's steps: the runner's, the dark stone's (gfx_secondfix.night_stair)
+STAIR_RISERS = ("AJ29ZR", "AJ29ZM")
 NOW_CTL_Y = NDY                         # their control sectors west of everything, at NOW's y
 
 
@@ -731,8 +734,9 @@ def now_square():
     # (since 2026-12-23 no stone: the door stands open, an empty doorway in its brass trim, and behind it the stair up
     # to the level's way out, now_night_room() below)
     S.sector(rect(*NOW_SHELTER_DOOR), floor=0, ceil=96, light=170, wall=BRASS[0], ftex=BRASS[1], ctex=BRASS[1])
-    S.thing(320, -180, 9800, height=84, args=(255, 196, 112, 120))      # lit: a warm light at it, under the canopy (a
-    #                                                                     fixture for it is the finished version's)
+    S.thing(320, -180, 9800, height=84, args=(255, 196, 112, 120))      # lit: a warm light at it, under the canopy
+    S.thing(320, -202, CAGE_LAMP_T, angle=90, height=105)               # ... from the caged lamp over it, on the lintel
+    #                                       (a body: map29town.zs Map29CageLamp, 20 by 14, 6 deep; 105..119 of 96..128)
     for i in range(8):
         p, q = (512, -56 - 16 * i), (512, -72 - 16 * i)
         piece(p, q, f"AJR{i + 1}{7 if i + 1 == 4 else 0}", exact=True)
@@ -799,17 +803,27 @@ def now_night_room(S):
     x, y = NOW_NIGHT_ROOM
     ajarmap.way_home(S, x, y, VIOLET, floor=NOW_LINE, frame=NOW_FRAME)
     passage = dict(light=170, wall="AJXW2", ftex="AJXG2", ctex="AJXC2")
-    # (the runner comes down the stair to the doorway, and two warm lights: from the square it is to read as a lit way in)
+    # (the runner comes down the stair to the doorway, and two warm lights, each from a brass lamp on the passage's wall
+    # beside it: from the square it is to read as a lit way in. Since 2026-12-24 the steps are built: a riser and a tread
+    # of their own to each, gfx_secondfix.night_stair; until then the runner's one flat picture on all of it)
     up = dict(steps=4, depth=16, ceil=NOW_LINE + 96)
     # (a foot of 16 before the first step: with the steps at the doorway, 96 high, a body 48 wide met its lintel)
     for x1, x2, look in ((288, 352, dict(passage, ftex="AJXR2", light=200)), (352, 448, dict(passage, light=200))):
         S.sector(rect(x1, -232, x2, -216), floor=0, ceil=NOW_LINE + 96, **look)
         ajarmap.stairs(S, (x1, -232), (x2, -232), (0, -1), 0, NOW_LINE, **up, **look)
-    for i in range(4):                                   # (over the risers too)
-        S.line((288, -232 - 16 * i), (352, -232 - 16 * i), lower="AJXR2")
+    treads = {288: STAIR_TREADS[0], 352: STAIR_TREADS[1]}
+    for j in range(len(m.sectors) - 2 * 5, len(m.sectors)):          # (the two feet and their four steps each)
+        x0 = min(p[0] for p in m.polys[j]) - NDX
+        if m.sectors[j]["floor"] > 0:
+            m.sectors[j]["ftex"] = treads[x0]
+    for i in range(4):
+        for x1, x2, tex in ((288, 352, STAIR_RISERS[0]), (352, 448, STAIR_RISERS[1])):
+            S.line((x1, -232 - 16 * i), (x2, -232 - 16 * i), lower=tex, exact=True)
     S.line((288, -216), (352, -216), upper="AJXW2", dontpegtop=True)        # over the doorway, from the stair
-    S.thing(320, -250, 9800, height=56, args=(255, 196, 112, 112))
-    S.thing(400, -312, 9800, height=72, args=(255, 196, 112, 144))
+    S.thing(306, -256, 9800, height=68, args=(255, 196, 112, 112))
+    S.thing(294, -256, CAGE_LAMP_T, angle=0, height=68, args=(1,))           # the west wall, over the second step
+    S.thing(430, -300, 9800, height=68, args=(255, 196, 112, 144))
+    S.thing(442, -300, CAGE_LAMP_T, angle=180, height=68, args=(1,))         # the east wall, at the landing
     S.sector(rect(288, y + 256, 448, -296), floor=NOW_LINE, ceil=NOW_LINE + 96, **passage)
     S.line((x, y + 256), (448, y + 256), upper="AJXW2", dontpegtop=True)
     for xx in (x, x + 320):                              # over the far side and the frame, the room's wall
@@ -1669,14 +1683,14 @@ def out_near(p):
 
 
 # BACK: the third version's way back to the bench (on VIOLET's cause, near). Stage 3 (2026-12-16): the roofs' two
-# cacodemons and the yard's three imps stand on ground he can reach by day (the roof stair), so they stay, on the turn's
+# cacodemons (laid as 3006, lost souls, until 2026-12-24) and the yard's three imps stand on ground he can reach by day (the roof stair), so they stay, on the turn's
 # cause (there by day whether he has VIOLET or not), near as before; the other eight (the fitting shop's three, the
 # dock's two, the street's three) went (False). A gone one keeps its turn in the ambushers' count (ajarmap.ambush), so
 # that every ambusher after it is thinned on the easier skills as before.
 BACK = [(9, (1008, -1000), 90, 512, False), (9, (1008, -460), 270, 512, False), (3001, (1008, -820), 90, 512, False),
         # the fitting shop: its east aisle by the rack, seen from the dock's doorway
         (65, (1500, -640), 0, 640, False), (3001, (1300, -720), 0, 640, False),               # the dock
-        (3006, (2900, -1560), 270, 640, True), (3006, (3200, -1660), 270, 640, True),         # the roofs
+        (3005, (2900, -1560), 270, 640, True), (3005, (3200, -1660), 270, 640, True),         # the roofs
         (3001, (3100, -700), 180, 640, True), (3001, (3500, -1000), 180, 640, True), (3001, (3900, -600), 180, 640, True),
         # the yard
         (66, (2224, -480), 270, 640, False), (3002, (2160, -560), 270, 640, False), (3002, (2288, -560), 270, 640, False)]
