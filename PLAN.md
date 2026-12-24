@@ -74367,3 +74367,6 @@ the two with them, in their first tic.
 
 **Not checked**: nothing played by hand; the two in a real fight with the square's company; a lodger that walks THEN by
 itself through the hung clocked door (only one put there by script).
+
+**The last round** (2026-12-24, the package of 55a94913, main in it; main had brought notes only): MAP22 MODE=24 27
+checks, MODE=1 124, MODE=2 14, MODE=14 19, 0 failed in each.
