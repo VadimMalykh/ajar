@@ -4,6 +4,7 @@
 #   tools/fought.sh MAP30 47 <out>     (MAP17 20 <out>, MAP21 50 <out>, MAP29 52 <out>; RUNS=1, TIMEOUT=2400 seconds a run, SKILL=3, PK3 and EXTRA as smoke.sh's)
 # <out>/run1 .. runN: each run's log.txt, its pictures (one at each death and when health first falls under 25 in a fight;
 # the log's FOUGHTNOTE says where) and its table, fights.txt; <out>/fights.txt: all runs, and place by place how they differ.
+# (MAP28 54 <out>: the whole level, from AFTER to the brass frame)
 set -e
 cd "$(dirname "$0")/.."
 MAP="$1"; MODE="$2"; OUT="$3"
