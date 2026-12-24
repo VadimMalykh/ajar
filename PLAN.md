@@ -1041,6 +1041,10 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   the left leaf hung in S at the start and the row's refusal of door 3, and Doom's company stands in the walks' way.
   To do: each of the ten read (the test's age, or a fault of the game: then stop and say so), the mode mended, four
   runs in a row with none failed. **C**.
+- **MODE 25 fails 6 of its 36 checks** (found 2026-12-24 by task `tests-steady-map27-skills`, seen on 2026-12-23
+  already; not looked into, so whether the test or the game is at fault is not known): `nightRise8SlaveDoor`, `nightRise24SlaveDoor`,
+  `nightRise40SlaveDoor`, `nightFall40SlaveDoor`, `nightFall24SlaveDoor`, `nightFall8SlaveDoor`, at skill 3 and on Night
+  shift alike, on main's package. To do: find which of the two is wrong, then mend it. **C**.
 - **Open of MAP27 on 2026-12-23, in one place** (Claude on Fable; brought up to date the same evening, after the
   tasks `map27-row-leaf` and `map27-mode11-steady`): MODE 18, the item above; the gate's leaves as bodies (under
   "Doom's own doors", below: only if the flat leaf bothers Vadim in play); the music's stand-ins (his to choose);
@@ -73282,8 +73286,10 @@ third press comes 37 tics later, so that the second is let go 40 tics before it.
 Each twice plain and once with its container paused by turns (0.5 s of every 0.62 s, from 2.5 s before the press to 4 s
 after; TEST_2 all the run through), none failed: THIRD_4 37, THIRD_9 20, LAST_2 49, WATER_4 18, MAP33_2 60, MAP33_4 189;
 TEST_2 has no checks, its log shows BLUE taken, hung and taken. The old cfgs, once each with the same pauses: the press lost
-in THIRD_4, THIRD_9, WATER_4 and TEST_2, not in LAST_2 and MAP33_2. `smoke_PRESS_5.cfg` holds
-USE 3 tics too: left, it is not of the list, and its shots are taken before the press.
+in THIRD_4, THIRD_9, WATER_4 and TEST_2, not in LAST_2 and MAP33_2.
+`smoke_PRESS_5.cfg` (3 tics) holds 40 too, the same day: its one press begins the level again after the paradox, and its
+shots are taken before it. On main's package twice plain and once paused by turns round the press: 7 checks each, none
+failed. The old cfg, once with the same pauses, passed too.
 
 **3. MAP27 at skills 4 and 5.** The game has four difficulties (`src/mapinfo.txt` clears Doom's five), the fourth "Night
 shift" with Doom's hard monsters: `+skill 4` is taken as it (MODE 5 tried: "skill 3", 289 monsters, 15 checks). So there is
