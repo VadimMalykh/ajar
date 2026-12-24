@@ -1,5 +1,9 @@
 """Throwaway model of MAP29's fourth version (task map29-v4). Not the level's proof: tools/solve.py is.
 Moves are the game's: a door leaves the hands only into a frame that takes it, by a swap, or onto a stand.
+Since 2026-12-24 its end is the built one (`end="now"`): the night room NOW over the shelter, reached by door 4 and NOW's
+square by day, VIOLET's far side in it and the frame "wayout", where VIOLET is hung from inside; the Palace's brass frame
+("cell") takes RED alone. `end="palace"`: the end as it was designed until 2026-12-23 (VIOLET into the Palace's brass
+frame for RED, any door hangs there); suite() is of that design's choosing and keeps it.
 
 usage: python3 m29v4.py [variant options as key=value]
 """
@@ -10,7 +14,7 @@ RED, YELLOW, VIOLET = "RED", "YELLOW", "VIOLET"
 ANY = (RED, YELLOW, VIOLET)
 
 
-def build(gate=True, toggle=False, drop=(), no_pink=False, exit_empty=True, b_only=(YELLOW,), cell_only=(RED, VIOLET),
+def build(gate=True, toggle=False, drop=(), no_pink=False, exit_empty=True, b_only=(YELLOW,), cell_only=(RED,), end="now",
           f109=True, wicket_day=False, p_twoway_day=False, service=True, back_exit_day=False, extra_stand=None,
           palace_day=False, night_door_day=False, brass_any=True, rest=True, win="hands", gate_what="both",
           b1="shop", lantern_doors=True, always=(), dawn=()):
@@ -33,6 +37,9 @@ def build(gate=True, toggle=False, drop=(), no_pink=False, exit_empty=True, b_on
         ("palace front", "street", "palace", A if palace_day else N, False),
         ("palace front", "palace", "street", A if palace_day else N, False),
     ]
+    if end == "now":                            # the fallen gate and door 4; the shelter's open doorway and its stair
+        ways += [("door 4", "street", "now", D, False), ("door 4", "now", "street", D, False),
+                 ("shelter", "now", "nightroom", A, False), ("shelter", "nightroom", "now", A, False)]
     if service:
         ways.append(("service stair", "lobby", "hall", A, True))
     if p_twoway_day:
@@ -41,7 +48,10 @@ def build(gate=True, toggle=False, drop=(), no_pink=False, exit_empty=True, b_on
         ways.append(("back exit", "palace", "street", A, True))
     ways = [w for w in ways if w[0] not in drop]
     fixed = [] if no_pink or "PINK" in drop else [("market", "X3"), ("X3", "market")]       # PINK's old self in c
-    frames = {"b": ("palace", b_only), "cell": ("palace", ANY if brass_any else (VIOLET,))}   # "cell" = the brass frame
+    # "cell" = the brass frame in the Palace's back room
+    frames = {"b": ("palace", b_only), "cell": ("palace", (VIOLET,) if not brass_any else ANY if end == "palace" else cell_only)}
+    if end == "now":
+        frames["wayout"] = ("nightroom", ANY)   # (a plain brass frame, any door hangs there: VIOLET makes the way out)
     if f109:
         frames["109"] = ("X2", (YELLOW,))
     patterns = {"201": ("hall", RED), "204": ("X2", YELLOW)}
@@ -50,11 +60,13 @@ def build(gate=True, toggle=False, drop=(), no_pink=False, exit_empty=True, b_on
     if extra_stand:
         stands["rest2"] = extra_stand
     far = {RED: "hall", YELLOW: "X2"}
+    if end == "now":
+        far[VIOLET] = "nightroom"               # (hung anywhere else it is a door as the others)
     ways = [(n, a, b, "A" if n in always else w, sq) for (n, a, b, w, sq) in ways]
     if not lantern_doors:
         ways = [(n, a, b, w, True if n == "lantern" else sq) for (n, a, b, w, sq) in ways]
     return dict(ways=ways, fixed=fixed, frames=frames, patterns=patterns, stands=stands, far=far, gate=gate,
-                toggle=toggle, exit_empty=exit_empty, win=win, gate_what=gate_what, b1=b1, dawn=dawn)
+                toggle=toggle, exit_empty=exit_empty, home="wayout" if end == "now" else "cell", win=win, gate_what=gate_what, b1=b1, dawn=dawn)
 
 
 # state: (pos, time, hand, d1, d2, v, won)   d = (colour or None, where)   where: ("lean", region) ("hand",)
@@ -105,7 +117,7 @@ def moves(g, s):
             yield 0, f"PINK to {b}", (b, time, hand, d1, d2, v, False)
     for f, k in hung.items():
         c = colour(k)
-        if c == VIOLET:
+        if c not in g["far"]:
             continue
         freg = g["frames"][f][0]
         home = g["far"][c]
@@ -170,8 +182,8 @@ def moves(g, s):
             else:
                 dd[there] = (dd[there][0], ("hand",))
             yield 1, f"swap onto {sid}", (p2, t2, there, dd["B1"], dd["B2"], v2, False)
-    # the way home: VIOLET in the cell's frame, he in the cell
-    if hung.get("cell") == "V" and pos == g["frames"]["cell"][0]:
+    # the way home: VIOLET in the way out's frame, he in its room
+    if hung.get(g["home"]) == "V" and pos == g["frames"][g["home"]][0]:
         if g["win"] == "hang" or g["win"] == "any" or hand is None:
             yield 0, "through VIOLET: the end", (pos, time, hand, d1, d2, v, True)
 
@@ -254,12 +266,12 @@ def suite():
                       ("Q, the cell's frame b takes any door", dict(b_only=ANY)),
                       ("Q, no frame 109", dict(f109=False)),
                       ]:
-        report(build(**kw), title, show=title.startswith("Q: "))
+        report(build(end="palace", **kw), title, show=title.startswith("Q: "))
         print()
     for d in ["PINK", "201", "204", "archway", "dock", "lantern", "gallery gap", "hall gap", "night door", "gangway",
               "strongroom", "gateways", "x3x2", "palace front", "wicket", "service stair", "x1out", "x2out", "x3out",
               "lantern stair", "roof stair"]:
-        report(build(drop=(d,)), "Q without " + d)
+        report(build(end="palace", drop=(d,)), "Q without " + d)
 
 
 if __name__ == "__main__":

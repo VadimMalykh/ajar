@@ -153,6 +153,11 @@
 //      in the level and the companies let stay (the other modes take both away): nobody alive, due or come shortly
 //      after the start, with VIOLET taken, through door 4, in the night room and at the end. AJARTEST map29HomeAllDead=1.
 //      Its counter-test, which must fail: EXTRA="+set ajar_m29start 1".
+//   51 the walk home's fights (2026-12-24): the walk of 38 with the ambushers kept and he a target (god, and nobody's
+//      body in his way): first, without VIOLET, the street and the square stood in: none comes; with it nobody before the
+//      street; the street's company there, ahead and then behind; the guard on the square; NOW nobody, on the square, in
+//      the shelter's doorway (with ten seconds for whoever follows), on the stair, in the night room. Run it on skills 1, 2
+//      and 3 (EXTRA="+skill 0", "+skill 1", none). AJARTEST map29WalkHome=1.
 //   39 pictures of it (tools/smoke_MAP29_39.cfg: one every 40 tics; the list at Pictures39).
 // The safe deposit's points are MAP01's coordinates + SD (2496, -2880), as map_secondfix.SD.
 
@@ -176,7 +181,7 @@ class Map29Test : EventHandler
 	AjarHandler h;
 	AjarDoor door;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (k == 50 || (k >= 10 && k <= 39 && k != 15 && k != 17 && k != 18 && k != 22) || (k >= 1 && k <= 9)) && level.mapname ~== "MAP29"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (k == 50 || k == 51 || (k >= 10 && k <= 39 && k != 15 && k != 17 && k != 18 && k != 22) || (k >= 1 && k <= 9)) && level.mapname ~== "MAP29"; }
 	bool Check(string what, bool ok, string info = "")
 	{
 		checks++;
@@ -422,7 +427,7 @@ class Map29Test : EventHandler
 		else if (mode == 35) Walk35(mo);
 		else if (mode == 36) Pictures36(mo);
 		else if (mode == 37) Secrets37(mo);
-		else if (mode == 38 || mode == 50) Home38(mo);
+		else if (mode == 38 || mode == 50 || mode == 51) Home38(mo);
 		else if (mode == 39) Pictures39(mo);
 	}
 	// a save loaded (modes 17, 18: the cfg saves and loads): what stood at the load. (A transient field is not in the
@@ -1143,15 +1148,18 @@ class Map29Test : EventHandler
 		Edge(mo, "the lane, at the stone under the porch north", 2656, 9300, 90, 60);
 		if (S())
 		{
-			int pick = 0, frames = 0, fixed = 0;
+			int pick = 0, frames = 0, fixed = 0, square = 0;
 			let it = ThinkerIterator.Create("Inventory");
 			Inventory i;
 			while (i = Inventory(it.Next())) if (!i.owner && i.pos.y > Map29.NOW_Y && !InKiosk(i.pos.xy)) pick++;     // (the kiosk's megasphere: mode 25)
 			let fi = ThinkerIterator.Create("AjarFrame");
 			AjarFrame f;
-			while (f = AjarFrame(fi.Next())) if (f.pos.y > Map29.NOW_Y) { frames++; if (f.door && f.door.args[3] == 1) fixed++; }
+			while (f = AjarFrame(fi.Next())) if (f.pos.y > Map29.NOW_Y) { frames++; if (f.door && f.door.args[3] == 1) fixed++; else if (f != F(HOME_NOW)) square++; }
 			Check("noPickUpNow", pick == 0, String.Format("%d", pick));
-			Check("noFrameNowButTheDoorway", frames == 1 && fixed == 1, String.Format("%d frames, %d fixed", frames, fixed));
+			// (on the square none but the doorway's; in the night room over the shelter the way out's, 128, empty)
+			AjarFrame w = F(HOME_NOW);
+			Check("noFrameNowButTheDoorway", frames == 2 && fixed == 1 && square == 0 && w && !w.door && (w.pos.xy - (2800, 8464)).Length() < 32,
+				String.Format("%d frames, %d fixed, %d more on the square; 128 at (%.0f, %.0f)", frames, fixed, square, w ? w.pos.x : 0, w ? w.pos.y : 0));
 			Done("map29Doorway");
 		}
 	}
@@ -2569,37 +2577,22 @@ class Map29Test : EventHandler
 		WS(mo, 1200, 320);
 		LobbyUpTheStair(mo, "violet");
 		Through(mo, "violetThroughRedIntoTheNightRoom", PAT_RED, "nightroom");
-		// 8. VIOLET swapped into the brass frame for RED: the way home
-		UseAt(mo, BRASS);
-		if (S())
-		{
-			let f = F(BRASS);
-			if (Check("violetSwappedIntoTheBrassFrame", f && f.door == violet && h.carried == b1 && b1.Label() == "RED" && h.wayOutBuilt,
-				SaidNow() .. "; " .. DoorS(violet) .. "; hand " .. Hand())) actions++;
-			Check("eightDoorActions", actions == 8, String.Format("%d", actions));
-			home6 = true;
-			Info(String.Format("home through VIOLET at t=%d, RED in hand", level.maptime));
-			Next();
-		}
-		W(mo, Off(BRASS, 40), 500);
-		if (S() && Ahead(mo, InAngle(BRASS) + 180, 40)) Next();
-		if (S() && Waited(70)) { Check("wentHome", false, "still in the level: " .. RW(mo)); CompaniesOnTheDaysWay(); Done(Done6()); }
+		// the walk home (since 2026-12-23 the level ends NOW): RED's frame and b refuse VIOLET, through YELLOW into X2, the
+		// street, the fallen gate, door 4, NOW's square, the shelter's stair; 8. VIOLET hung in the night room; out through it
+		HomeFromTheBackRoom(mo);
 	}
+	bool Mode6() { return CVar.GetCVar("ajar_autotest").GetInt() == 6; }
+	string DoneHome() { return Mode6() ? Done6() : Done38(); }
 	override void WorldUnloaded(WorldEvent e)
 	{
 		if (AllDead50()) CVar.FindCVar("ajar_m29start").SetInt(0);
-		if (Testing() && !finished && (AllDead50() || CVar.GetCVar("ajar_autotest").GetInt() == 38))
-		{
-			Nobody50("AtTheEnd");
-			Check("wentHomeNowThroughViolet", home6 && h && !h.carried && violet && violet.frame == F(HOME_NOW) && h.wayOutBuilt && lastIn == "night room NOW", "last in " .. lastIn .. ", hand " .. (h ? Hand() : "?"));
-			Done(Done38());
-			CVar.FindCVar("ajar_autotest").SetInt(0);
-			return;
-		}
-		if (!Testing() || finished || CVar.GetCVar("ajar_autotest").GetInt() != 6) return;
-		CompaniesOnTheDaysWay();
-		Check("wentHomeThroughVioletWithRed", home6 && h && h.carried == b1 && b1.Label() == "RED", "hand " .. (h ? Hand() : "?"));
-		Done(Done6());
+		if (!Testing() || finished || !(AllDead50() || Mode6() || Mode51() || CVar.GetCVar("ajar_autotest").GetInt() == 38)) return;
+		Nobody50("AtTheEnd");
+		if (Mode6()) CompaniesOnTheDaysWay();
+		// RED and YELLOW stay hung THEN: he goes home with empty hands, through VIOLET
+		Check("wentHomeNowThroughViolet", home6 && h && !h.carried && violet && violet.frame == F(HOME_NOW) && h.wayOutBuilt && lastIn == "night room NOW"
+			&& b1 && b1.frame == F(BRASS) && b2 && b2.frame == F(FRAME_B), "last in " .. lastIn .. ", hand " .. (h ? Hand() : "?") .. "; " .. DoorS(b1) .. "; " .. DoorS(b2));
+		Done(DoneHome());
 		CVar.FindCVar("ajar_autotest").SetInt(0);       // (the next map's tests stay out)
 	}
 
@@ -2627,10 +2620,12 @@ class Map29Test : EventHandler
 	{
 		int a, b;
 		string s;
+		if (Mode51()) Watch51(mo);
 		if (S())
 		{
 			mo.bDontThrust = true;
 			mo.player.cheats |= CF_NOTARGET;
+			if (Mode51()) { h.keepAmbushers = true; mo.player.cheats |= CF_GODMODE; mo.bThruActors = true; }
 			FindDoors();
 			M().StartInTheVault(PlayerPawn(mo));
 			Next();
@@ -2646,11 +2641,19 @@ class Map29Test : EventHandler
 			Check("labelThen", AjarTimeLabel.Text(mo) == "40 YEARS BACK", AjarTimeLabel.Text(mo));
 			Next();
 		}
+		if (Mode51()) WithoutViolet51(mo);
 		TakeAt(mo, "tookViolet", violet, 1618 + SDX, 320 + SDY, 0);
 		if (S() && (!AllDead50() || Waited(70))) { Nobody50("WithVioletTaken"); Next(); }      // (her company would have come by now)
 		WS(mo, 1200, 320);
 		LobbyUpTheStair(mo, "violet");
 		Through(mo, "violetThroughRedIntoTheBackRoom", PAT_RED, "nightroom");
+		HomeFromTheBackRoom(mo);
+	}
+	// the way home from the back room with VIOLET in hand, to the level's end (modes 6, 38 and 50)
+	void HomeFromTheBackRoom(Actor mo)
+	{
+		int a, b;
+		string s;
 		// 190 is RED's alone
 		UseAt(mo, BRASS);
 		if (S()) { Check("redsFrameRefusesViolet", h.carried == violet && b1.frame == F(BRASS) && !h.wayOutBuilt, SaidNow()); Next(); }
@@ -2663,16 +2666,20 @@ class Map29Test : EventHandler
 		Through(mo, "violetThroughYellowIntoX2", FRAME_B, "X2");
 		X2OutToStreet(mo, "violet");
 		if (S()) { Check("violetStillInHand", h.carried == violet, RW(mo)); Next(); }
-		WM(mo, 2224, -850); WM(mo, 2224, -300); WM(mo, 2288, -60);
+		WM(mo, 2224, -850);
+		if (Mode51()) Street51(mo);
+		WM(mo, 2224, -300); WM(mo, 2288, -60);
 		if (S() && (M().gateDown || Waited(200))) { Check("theGateIsDown", M().gateDown, ""); Next(); }
 		WM(mo, 2288, 110);
 		IsIn(mo, "violetThroughTheGate", "square", 0);
+		if (Mode51()) Guard51(mo);
 		WM(mo, 2218, 200); WM(mo, 2218, 480); WM(mo, 2240, 600);
 		if (S() && Ahead(mo, 90, 70))
 		{
 			Check("violetThroughDoor4", Region(mo) == "now" && h.carried == violet, RW(mo));
 			Check("labelNow", AjarTimeLabel.Text(mo) == "YOUR OWN TIME", AjarTimeLabel.Text(mo));
 			Nobody50("ThroughDoor4");
+			Nobody51("OnTheSquareNow");
 			Next();
 		}
 		// in at the shelter's open doorway: no frame there, a USE with VIOLET in hand does nothing
@@ -2688,6 +2695,7 @@ class Map29Test : EventHandler
 			Check("theShelterDoorwayTakesNoDoor", !near && h.carried == violet && !violet.frame && !h.wayOutBuilt && h.said == "", String.Format("%d frames near; ", near) .. SaidNow());
 			Next();
 		}
+		if (Mode51() && S() && Waited(350)) { Nobody51("AtTheSheltersDoorwayTenSecondsOn"); Next(); }
 		WM(mo, 2496, 8650); WM(mo, 2550, 8560);
 		IsIn(mo, "upTheStairIntoTheNightRoom", "night room NOW", 64);
 		if (S()) { Check("violetCarriedIn", h.carried == violet, RW(mo)); Next(); }
@@ -2701,19 +2709,142 @@ class Map29Test : EventHandler
 				SaidNow() .. "; " .. DoorS(violet))) actions++;
 			Check("theWayOutSaid", h.said.IndexOf("That is the way out.") >= 0, SaidNow());
 			Check("theExitsNowOnly", a == 0 && b > 0, s);
-			Check("twoDoorActionsByDay", actions == 2, String.Format("%d", actions));
+			if (Mode6()) Check("eightDoorActions", actions == 8, String.Format("%d", actions));
+			else Check("twoDoorActionsByDay", actions == 2, String.Format("%d", actions));
 			Nobody50("InTheNightRoom");
+			Nobody51("InTheNightRoom");
 			home6 = true;
 			Next();
 		}
 		W(mo, Off(HOME_NOW, 40), 500);
 		if (S()) { lastIn = Region(mo); if (Ahead(mo, InAngle(HOME_NOW) + 180, 40)) Next(); }
-		if (S() && Waited(70)) { Check("wentHomeNow", false, "still in the level: " .. RW(mo)); Done(Done38()); }
+		if (S() && Waited(70)) { Check("wentHomeNow", false, "still in the level: " .. RW(mo)); if (Mode6()) CompaniesOnTheDaysWay(); Done(DoneHome()); }
 	}
 	// 50: the start with everybody dead. The cvar is set before the level's first tic, so that the level's own start
 	// runs (one given on the command line is left: the counter-test).
 	bool AllDead50() { return Testing() && CVar.GetCVar("ajar_autotest").GetInt() == 50; }
-	string Done38() { return AllDead50() ? "map29HomeAllDead" : "map29HomeNow"; }
+	string Done38() { return Mode51() ? "map29WalkHome" : AllDead50() ? "map29HomeAllDead" : "map29HomeNow"; }
+	// 51: the walk home's companies, each ambusher of theirs (map29town.zs AHEAD, BEHIND, GUARD) followed: when it went
+	// off, where he stood then, and the monster that stood up there
+	bool Mode51() { return CVar.GetCVar("ajar_autotest").GetInt() == 51; }
+	Array<AjarAmbush> w51;
+	Array<int> w51place, w51tic, w51kind;
+	Array<double> w51x, w51y, w51hx, w51hy;
+	Array<Actor> w51mo;
+	void Watch51(Actor mo)
+	{
+		if (tic == 1 || !w51.Size())
+		{
+			let it = ThinkerIterator.Create("AjarAmbush");
+			AjarAmbush a;
+			while (a = AjarAmbush(it.Next()))
+				if (a.args[0] == 69 && Map29Town.WalkHome(a))
+				{
+					w51.Push(a); w51place.Push(a.args[4]); w51tic.Push(-1); w51kind.Push(a.args[1]); w51mo.Push(null);
+					w51x.Push(a.pos.x); w51y.Push(a.pos.y); w51hx.Push(0); w51hy.Push(0);
+				}
+			return;
+		}
+		for (int i = 0; i < w51.Size(); i++)
+		{
+			if (w51tic[i] >= 0 || w51[i]) continue;
+			w51tic[i] = tic; w51hx[i] = mo.pos.x; w51hy[i] = mo.pos.y;
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			class<Actor> c = AjarHandler.AmbushClass(w51kind[i]);
+			while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && a.GetClass() == c && (a.pos.xy - (w51x[i], w51y[i])).Length() < 48) w51mo[i] = a;
+		}
+	}
+	int Placed51(int place) { int n = 0; for (int i = 0; i < w51.Size(); i++) if (w51place[i] == place) n++; return n; }
+	int Came51(int place) { int n = 0; for (int i = 0; i < w51.Size(); i++) if (w51place[i] == place && w51tic[i] >= 0) n++; return n; }
+	int Seen51(int place) { int n = 0; for (int i = 0; i < w51.Size(); i++) if (w51place[i] == place && w51tic[i] >= 0 && w51mo[i]) n++; return n; }
+	int First51(int place) { int t = 0x7fffffff; for (int i = 0; i < w51.Size(); i++) if (w51place[i] == place && w51tic[i] >= 0) t = min(t, w51tic[i]); return t; }
+	double Nearest51(int place)
+	{
+		double d = 99999;
+		for (int i = 0; i < w51.Size(); i++) if (w51place[i] == place && w51tic[i] >= 0) d = min(d, ((w51x[i], w51y[i]) - (w51hx[i], w51hy[i])).Length());
+		return d;
+	}
+	string Kinds51(int place)
+	{
+		string s;
+		for (int i = 0; i < w51.Size(); i++) if (w51place[i] == place && w51tic[i] >= 0) s = s .. (w51mo[i] ? " " .. w51mo[i].GetClassName() : " (none)");
+		return s;
+	}
+	int Should51(int place)
+	{
+		static const int N[] = { 4, 1, 1, 5, 3, 2, 6, 4, 3 };   // skills 1, 2, 3 and up: ahead, behind, the guard
+		return N[clamp(G_SkillPropertyInt(SKILLP_ACSReturn), 0, 2) * 3 + place - Map29Town.AHEAD];
+	}
+	bool NoneYet51() { return !Came51(Map29Town.AHEAD) && !Came51(Map29Town.BEHIND) && !Came51(Map29Town.GUARD); }
+	string All51() { return String.Format("came: ahead %d, behind %d, the guard %d", Came51(Map29Town.AHEAD), Came51(Map29Town.BEHIND), Came51(Map29Town.GUARD)); }
+	void WithoutViolet51(Actor mo)
+	{
+		if (S())
+		{
+			int a = Placed51(Map29Town.AHEAD), b = Placed51(Map29Town.BEHIND), g = Placed51(Map29Town.GUARD);
+			Check("theWalkHomesCompaniesWait", a == Should51(Map29Town.AHEAD) && b == Should51(Map29Town.BEHIND) && g == Should51(Map29Town.GUARD) && NoneYet51(),
+				String.Format("skill %d: ahead %d, behind %d, the guard %d", G_SkillPropertyInt(SKILLP_ACSReturn) + 1, a, b, g));
+			Pose(mo, 2224, -400, 90);
+			Next();
+		}
+		if (S() && Waited(175)) { Check("noneInTheStreetWithoutViolet", NoneYet51() && Map29.OnTheStreet(mo.pos.xy), All51() .. "; " .. RW(mo)); Pose(mo, 2200, 300, 90); Next(); }
+		if (S() && Waited(105)) { Check("noneOnTheSquareWithoutViolet", NoneYet51() && Region(mo) == "square", All51() .. "; " .. RW(mo)); PoseS(mo, 1480, 320, 0); Next(); }
+		if (S() && Waited(10)) Next();
+		// (in play the day's way to the vault takes minutes: the turn's three waves are out of NOW long before VIOLET)
+		if (S() && ((!Waiting(TURN, 0) && !Waiting(TURN, 18) && !Waiting(TURN, 43) && !AliveNow51()) || Waited(35 * 150)))
+		{
+			Check("theTurnsCompanyOutOfNow", !AliveNow51(), String.Format("%d alive NOW, %d tics after the turn", AliveNow51(), level.maptime - M().turnAt));
+			Next();
+		}
+	}
+	int AliveNow51()
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && a.pos.y > Map29.NOW_Y) n++;
+		return n;
+	}
+	void Street51(Actor mo)
+	{
+		if (S()) { Check("noneBeforeTheStreet", NoneYet51(), All51() .. "; " .. RW(mo)); mo.player.cheats &= ~CF_NOTARGET; Next(); }
+		WM(mo, 2224, -600);
+		if (S() && (Came51(Map29Town.BEHIND) == Should51(Map29Town.BEHIND) || Waited(35 * 12)))
+		{
+			int a = Map29Town.AHEAD, b = Map29Town.BEHIND;
+			Check("theStreetsCompanyAhead", Seen51(a) == Should51(a) && Nearest51(a) >= Map29Town.NOT_NEARER, String.Format("%d of %d:%s; the nearest %.0f from him", Seen51(a), Should51(a), Kinds51(a), Nearest51(a)));
+			Check("thenBehindHim", Seen51(b) == Should51(b) && Nearest51(b) >= Map29Town.NOT_NEARER && First51(b) - First51(a) >= 70, String.Format("%d of %d:%s; the nearest %.0f from him; %d tics after", Seen51(b), Should51(b), Kinds51(b), Nearest51(b), First51(b) - First51(a)));
+			Check("theGuardNotYet", !Came51(Map29Town.GUARD), All51());
+			Next();
+		}
+	}
+	void Guard51(Actor mo)
+	{
+		int g = Map29Town.GUARD;
+		if (S() && (Came51(g) == Should51(g) || Waited(35 * 10)))
+		{
+			double d = 99999;
+			for (int i = 0; i < w51.Size(); i++) if (w51place[i] == g) d = min(d, ((w51x[i], w51y[i]) - (2240, 704)).Length());
+			Check("theGuardAtTheGate", Seen51(g) == Should51(g) && Nearest51(g) >= Map29Town.NOT_NEARER && d >= 160, String.Format("%d of %d:%s; the nearest %.0f from him, %.0f from door 4", Seen51(g), Should51(g), Kinds51(g), Nearest51(g), d));
+			Next();
+		}
+	}
+	void Nobody51(string when)
+	{
+		if (!Mode51()) return;
+		int n = 0, then = 0;
+		string who;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (!a.bIsMonster || a.health <= 0) continue;
+			if (a.pos.y <= Map29.NOW_Y) { then++; continue; }
+			if (n++ < 4) who = who .. String.Format("; %s at (%.0f, %.0f)", a.GetClassName(), a.pos.x, a.pos.y);
+		}
+		Check("nobody" .. when, !n && then > 0 && M().doorBarred, String.Format("%d alive NOW, %d THEN, door 4 barred %d%s", n, then, M().doorBarred, who));
+	}
 	int came50;                    // monsters that came after the level's start
 	override void WorldLoaded(WorldEvent e)
 	{
