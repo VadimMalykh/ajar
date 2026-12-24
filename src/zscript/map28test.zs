@@ -14,7 +14,7 @@
 //   4 arranged, ten runs each: BLUE in f1 across the mancubus's row, BLUE in f2 across the rocket; the baron turns
 //   5 the edges: the rest on the 15th, the checkpoint and the monsters, the room shut behind him (one from the room
 //     follows through the rig, killed on the 13th; none from the corridor), BLUE at the held room door, the machine
-//     holds again, AFTER's monster through the leaf
+//     holds again, AFTER's monster through the leaf; MAP21's goods lift's doorway shut on both days, its words
 //   6 views (tools/smoke_MAP28_6.cfg shoots at 70 n)
 //   30 the empty test frame of the 15th (tools/stand21.py): what it says to empty hands, to BLUE and to the clocked
 //     door, none of them hung; none on the 13th; its views on the 15th and of its wreck AFTER
@@ -867,9 +867,14 @@ class Map28Test : EventHandler
 			Check("afterMonsterHeldAsItComes", demon && TimeOf(demon) == AjarThen.T_SIDE && still.IsHeld(demon) && !demon.bSolid && !demon.bShootable, Where(demon) .. String.Format(" after %d tics; ", tic - stepAt) .. StillSaid());
 			// (the porters' store THEN, MAP07's cave; the night shelter THEN. The megasphere AFTER is no secret since 2026-12-08)
 			Check("twoSecrets", level.total_secrets == 2, String.Format("%d secrets (the porters' store, the night shelter)", level.total_secrets));
-			Done();
+			// MAP21's goods lift's doorway in the corridor's east wall (post21.LIFT_WAY), shut on both days: its words
+			mo.player.cheats |= CF_NOTARGET;
+			Pose(mo, 1340, 4520 + SY, 0);
+			UseAt(mo, 0);
 			Next();
 		}
+		if (St() && Waited(3)) { Check("goodsLiftSealedOnTheFifteenth", h.said == Map28Voice.SEALED, "said: " .. h.said .. " " .. Where(mo)); Pose(mo, 1340, 4520 + OFF, 0); UseAt(mo, 0); Next(); }
+		if (St() && Waited(3)) { Check("goodsLiftLockedOnTheThirteenth", h.said == "Locked for the night.", "said: " .. h.said .. " " .. Where(mo)); Done(); Next(); }
 	}
 
 	// === MODE=29: the check frame's room on the 15th and the 13th (tools/smoke_MAP28_29.cfg shoots at 70 n) =============
@@ -1054,6 +1059,10 @@ class Map28Test : EventHandler
 		if (At()) View(mo, "the covered way, south to the transit house's north door", (-256, 3600 + OFF), 270, 0);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the 15th's west doorway, shut", HL(180, 384, SY), 180, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the corridor on the 15th: MAP21's goods lift's doorway, sealed", (1230, 4450 + SY), 25, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the corridor on the 13th: the goods lift's doorway, shut for the night", (1230, 4450 + OFF), 25, 0);
 		if (Seg(69)) {}
 		if (At()) Done();
 	}

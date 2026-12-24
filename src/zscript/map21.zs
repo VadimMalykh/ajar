@@ -11,7 +11,8 @@
 // hung leads to its far side at the frame's time: RED the lobby (both times),
 // BLUE the vestibule NOW / the pass office THEN, GREEN the night room. Causes (then.zs): 11 the valve (0 shut,
 // 1 open; found open), 12 the belt (0 standing, found; 1 running), 13 the beam
-// (0 off, 1 A, 2 B, 3 C; found at C).
+// (0 off, 1 A, 2 B, 3 C; found at C), 14 the goods lift (0 down, found; 1 up: the generator's section 7b), beside
+// the main chain.
 
 // The machine's desk (thing 20187, one, NOW; its panel's line does
 // Thing_Activate on it at both times). NOW it is smashed. THEN it is locked off
@@ -96,13 +97,15 @@ class AjarNightKeys : Actor
 // The first time each long cause is changed, one line says it the long way.
 class AjarLongRun : EventHandler
 {
-	const VALVE = 11; const BELT = 12; const BEAM = 13;
+	const VALVE = 11; const BELT = 12; const BEAM = 13; const CARLIFT = 14;
 	bool told[3];
+	bool liftTold[2];          // the goods lift: each of its two lines once (down again is news too: what NOW has lost)
 
 	static string LineFor(int tid, int s)
 	{
 		if (tid == VALVE) return s == 0 ? "The valve was never opened." : "The valve has stood open for forty years.";
 		if (tid == BELT) return s == 1 ? "The belt has run for forty years." : "The belt has never run.";
+		if (tid == CARLIFT) return s ? "The goods lift has stood at the landing for forty years." : "The goods lift was never called up.";
 		if (s == 0) return "The beam was never switched on.";
 		return String.Format("The beam has been on wall %s for forty years.", s == 1 ? "A" : s == 2 ? "B" : "C");
 	}
@@ -120,6 +123,12 @@ class AjarLongRun : EventHandler
 			if (!c || !c.timesSet) continue;
 			told[i] = true;
 			if (h) h.Say(LineFor(c.tid, c.setting));
+		}
+		let g = th.FindCause(CARLIFT);
+		if (g && g.timesSet && !liftTold[g.setting ? 1 : 0])
+		{
+			liftTold[g.setting ? 1 : 0] = true;
+			if (h) h.Say(LineFor(CARLIFT, g.setting));
 		}
 	}
 }
@@ -382,12 +391,18 @@ class AjarEmitterWreck : Actor
 //     the same levers are dead (said what a press does);
 //     the desk's panel at both times with the clocked door in the test frame (posed; tools/smoke_MAP21_9.cfg)
 //  45 the test frame, the machine shut and the night keys' box: views (tools/smoke_MAP21_45.cfg shoots every 70 tics)
+//  46 the goods lift, walked: THEN called, ridden, the stores and the office; NOW the bridge (a secret), the
+//     car sent down by a shot through 104, the shaft not run across, the door in
+//     hand through the stores and up the stair (TIMEOUT=1200)
+//  47 the goods lift: views (tools/smoke_MAP21_47.cfg shoots every 35 tics, two a view)
+//  48 the lodgers of 105 and 108 NOW (every other monster removed; the player posed, the doors hung by USE): each comes
+//     out of its frame, is gone while an old door hangs there, back when it goes, never THEN; the kill count (TIMEOUT=600)
 class LongRunTest : EventHandler
 {
 	const OFF = 8192;
 	const LX = 2560;
 	const WALKKEY = 0x1900;
-	const VALVE = 11; const BELT = 12; const BEAM = 13;
+	const VALVE = 11; const BELT = 12; const BEAM = 13; const CARLIFT = 14;
 	const BASIN = 2110;
 	const PIT = -200;
 	int tic, checks, fails;
@@ -567,6 +582,8 @@ class LongRunTest : EventHandler
 	bool walking;
 	double pushAngle;
 	bool pushing;
+	bool running;              // a push at a run (MODE=46)
+	const RUNKEY = 0x3200;
 	double best;
 	int bestAt;
 	Vector2 last;
@@ -592,7 +609,7 @@ class LongRunTest : EventHandler
 				fwd = l < along * 10 + 4 ? (along > 0.5 ? -WALKKEY : 0) : WALKKEY;
 			}
 		}
-		else if (pushing) { mo.angle = pushAngle; fwd = WALKKEY; }
+		else if (pushing) { mo.angle = pushAngle; fwd = running ? RUNKEY : WALKKEY; }
 		if (!fwd && !walking) return;
 		pp.player.cmd.forwardmove = fwd;
 		pp.player.cmd.buttons = 0;
@@ -678,7 +695,7 @@ class LongRunTest : EventHandler
 			oldAtFirstTic = OldDoors();
 			let mi = ThinkerIterator.Create("Actor");          // (mode 1's are gone already: ajar.zs)
 			Actor a;
-			while (a = Actor(mi.Next())) if (a.bIsMonster) a.Destroy();
+			while (a = Actor(mi.Next())) if (a.bIsMonster && !(mode == 48 && a is "AjarLodger")) a.Destroy();
 			Info(String.Format("causes %d, cause sectors %d, emitters %d, belts %d, targets %d; clocked %d shadow %d red %d blue %d keys' box %d",
 				th.causes.Size(), th.secIdx.Size(), th.emitters.Size(), th.belts.Size(), th.targets.Size(),
 				clocked != null, shadow != null, red != null, blue != null, keyBox != null));
@@ -696,6 +713,9 @@ class LongRunTest : EventHandler
 		else if (mode == 43) NoteViews(mo);
 		else if (mode == 44) HeapWalks(mo);
 		else if (mode == 45) TestFrameViews(mo);
+		else if (mode == 46) LiftWalk(mo);
+		else if (mode == 47) LiftViews(mo);
+		else if (mode == 48) Lodgers(mo);
 		Drive(mo);
 		if (tic % 70 == 0 && mode != 3) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
@@ -1951,6 +1971,341 @@ class LongRunTest : EventHandler
 		}
 		if (S()) Done();
 	}
+
+	// === MODE=46: the goods lift, walked (tools/map_longrun.py, section 7b) ==================================
+	// the car at both times: down -200, up -40
+	bool CarAt(double z) { return abs(FZ(1900, 620) - z) < 0.01 && abs(FZ(1900, OFF + 620) - z) < 0.01; }
+	string CarInfo() { return String.Format("setting %d, the car NOW %.1f THEN %.1f", Cause(CARLIFT).setting, FZ(1900, 620), FZ(1900, OFF + 620)); }
+	int secretsWas;
+	void LiftWalk(Actor mo)
+	{
+		if (S()) Wait(2);
+		if (S())
+		{
+			Check("carFoundDownAtBothTimes", Cause(CARLIFT).setting == 0 && CarAt(-200), CarInfo());
+			HangIn(clocked, F(103));
+			Pose(mo, 1408, 480, 0);
+			Next();
+		}
+		if (S()) Through(mo, 0);
+		if (S()) { Check("inThePocketThen", InThen(mo) && mo.pos.x < 1504, Where(mo)); Next(); }
+		// --- THEN: through the doorway, the car called from the landing
+		if (S()) Go(mo, 1440, OFF + 584);
+		if (S()) Go(mo, 1560, OFF + 584);
+		if (S()) Go(mo, 1744, OFF + 568);
+		if (S()) Use(mo, 270);
+		if (S()) Wait(3);
+		if (S()) { Check("lineUp", h.said == "The goods lift has stood at the landing for forty years.", h.said); Next(); }
+		if (S()) Wait(75);
+		if (S()) { Check("carUpAtBothTimes", Cause(CARLIFT).setting == 1 && CarAt(-40), CarInfo()); Next(); }
+		// ridden down by the post's lever; the stores, their lever calls it away and back
+		if (S()) Go(mo, 1744, OFF + 624);
+		if (S()) Go(mo, 1904, OFF + 624);
+		if (S()) Go(mo, 1904, OFF + 576);
+		if (S()) Use(mo, 270);
+		if (S()) Wait(3);
+		if (S()) { Check("lineDown", h.said == "The goods lift was never called up.", h.said); Next(); }
+		if (S()) Wait(75);
+		if (S()) { Check("rodeDown", CarAt(-200) && abs(mo.pos.z + 200) < 0.01, CarInfo() .. " " .. Where(mo)); Next(); }
+		if (S()) Go(mo, 1904, OFF + 640);
+		if (S()) Go(mo, 1904, OFF + 784);
+		if (S()) Go(mo, 1846, OFF + 784);
+		if (S()) Use(mo, 180);
+		if (S()) Wait(3);
+		if (S()) { Check("backDoorLockedThen", h.said == "Locked for the night.", h.said); Next(); }
+		if (S()) Go(mo, 2000, OFF + 784);
+		if (S()) Use(mo, 270);
+		if (S()) Wait(80);
+		if (S()) { Check("sentUpFromTheStores", CarAt(-40) && abs(mo.pos.z + 200) < 0.01 && mo.pos.y > OFF + 736, CarInfo() .. " " .. Where(mo)); Next(); }
+		if (S()) Use(mo, 270);
+		if (S()) Wait(80);
+		if (S()) { Check("calledBackToTheStores", CarAt(-200), CarInfo()); Next(); }
+		if (S()) Go(mo, 1904, OFF + 784);
+		if (S()) Go(mo, 1904, OFF + 640);
+		if (S()) Go(mo, 1904, OFF + 576);
+		if (S()) Use(mo, 270);
+		if (S()) Wait(80);
+		if (S()) { Check("rodeUp", CarAt(-40) && abs(mo.pos.z + 40) < 0.01, CarInfo() .. " " .. Where(mo)); Next(); }
+		// the office THEN: its lever (away and back)
+		if (S()) Go(mo, 1904, OFF + 624);
+		if (S()) Go(mo, 2064, OFF + 576);
+		if (S()) { Check("inTheOfficeThen", InThen(mo) && abs(mo.pos.z + 40) < 0.01 && mo.pos.x > 2032, Where(mo)); Next(); }
+		if (S()) Use(mo, 270);
+		if (S()) Wait(80);
+		if (S()) { Check("sentDownFromTheOffice", CarAt(-200), CarInfo()); Next(); }
+		if (S()) Use(mo, 270);
+		if (S()) Wait(80);
+		if (S()) { Check("calledBackToTheOffice", CarAt(-40), CarInfo()); Next(); }
+		// back over the car and out to 123, NOW
+		if (S()) Go(mo, 2100, OFF + 624);
+		if (S()) Go(mo, 1744, OFF + 624);
+		if (S()) Go(mo, 1560, OFF + 584);
+		if (S()) Go(mo, 1440, OFF + 584);
+		if (S()) Go(mo, 1420, OFF + 480);
+		if (S()) Through(mo, 0);
+		if (S()) { Check("outOf103Now", !InThen(mo) && mo.pos.x < 1504, Where(mo)); Next(); }
+		// --- NOW, the car left up: the dead lever, the bridge, the office's secret
+		if (S()) Go(mo, 1440, 584);
+		if (S()) Go(mo, 1560, 584);
+		if (S()) Go(mo, 1744, 568);
+		if (S()) Use(mo, 270);
+		if (S()) Wait(80);
+		if (S()) { Check("leverDeadNow", Cause(CARLIFT).setting == 1 && CarAt(-40), CarInfo()); secretsWas = level.found_secrets; Next(); }
+		if (S()) Go(mo, 1744, 624);
+		if (S()) Go(mo, 2150, 624);
+		if (S()) { Check("overTheBridgeNow", !InThen(mo) && abs(mo.pos.z + 40) < 0.01 && mo.pos.x > 2100, Where(mo)); Check("officeSecretCounted", level.found_secrets == secretsWas + 1, String.Format("%d then %d", secretsWas, level.found_secrets)); Next(); }
+		if (S()) Go(mo, 2100, 624);
+		if (S()) Go(mo, 1744, 624);
+		if (S()) { Check("backOverTheBridge", abs(mo.pos.z + 40) < 0.01, Where(mo)); Next(); }
+		// --- the car sent down from NOW: a shot through the clocked door in 104 at the landing's target
+		if (S()) { HangIn(clocked, F(104)); Pose(mo, 1376, 200, 270); Next(); }
+		if (S()) Wait(20);
+		// from three places before the door, the car down, up, down: the leaves on the landing are clear of the shot
+		// (measured from y 200: x 1374 to 1401 hit, 1371 and less miss, the doorway's south jamb in the way)
+		if (S()) { Pose(mo, 1380, 200, 270); ShootAt(mo, 104, 124, (1549, OFF + 708, 14)); Next(); }
+		if (S()) Wait(80);
+		if (S()) { Check("shotFrom1380", Cause(CARLIFT).setting == 0 && CarAt(-200), CarInfo()); Pose(mo, 1396, 200, 270); ShootAt(mo, 104, 124, (1549, OFF + 708, 14)); Next(); }
+		if (S()) Wait(80);
+		if (S()) { Check("shotFrom1396", Cause(CARLIFT).setting == 1 && CarAt(-40), CarInfo()); Pose(mo, 1376, 200, 270); ShootAt(mo, 104, 124, (1549, OFF + 708, 14)); Next(); }
+		if (S()) Wait(80);
+		if (S()) { Check("shotDownThrough104", Cause(CARLIFT).setting == 0 && CarAt(-200), CarInfo()); Next(); }
+		if (S()) { Pose(mo, 1376, 200, 270); PressUse(mo); Next(); }
+		if (S()) Wait(20);
+		if (S()) { Check("doorInHand", h.carried == clocked, h.said); Next(); }
+		// --- NOW, the car left down, the door in hand: a run at the shaft does not cross it
+		if (S()) Go(mo, 1440, 584);
+		if (S()) Go(mo, 1560, 624);
+		if (S()) { running = true; Next(); }
+		if (S()) Push(mo, 0, 60);
+		if (S()) { running = false; Check("shaftNotRunAcross", abs(mo.pos.z + 200) < 0.01 && mo.pos.x < 2032, Where(mo)); Next(); }
+		// the stores, the back door from inside, the stair, the corridor
+		if (S()) Go(mo, 1904, 640);
+		if (S()) Go(mo, 1904, 784);
+		if (S()) Go(mo, 1846, 784);
+		if (S()) Use(mo, 180);
+		if (S()) Wait(40);
+		if (S()) Go(mo, 1752, 784);
+		if (S()) Go(mo, 1546, 784);
+		if (S()) { Check("upTheBackStair", abs(mo.pos.z + 40) < 0.01, Where(mo)); Next(); }
+		if (S()) Use(mo, 180);
+		if (S()) Wait(40);
+		if (S()) Go(mo, 1440, 784);
+		if (S()) { Check("outInTheCorridorDoorInHand", mo.pos.x < 1504 && abs(mo.pos.z + 40) < 0.01 && !InThen(mo) && h.carried == clocked, Where(mo)); Next(); }
+		if (S()) Wait(250);
+		if (S()) Go(mo, 1470, 784);
+		if (S()) Use(mo, 0);
+		if (S()) Wait(40);
+		if (S()) { Check("stairShutFromTheCorridor", !Open(1512, 784) && !Open(1784, 784), String.Format("top %.0f, foot %.0f", CZ(1512, 784), CZ(1784, 784))); Next(); }
+		if (S()) Done();
+	}
+
+	// === MODE=47: the goods lift, views: eye x, y, z, looking at x, y, z (y + 8192: THEN), the car's setting, 2: the
+	// stair's top door opened ============================================================================
+	static const double GV[] = {
+		1350, 8680, 1,     1512, 8790, 5,     0,   //  0 THEN the doorway from the pocket
+		1550, 8792, 1,     1900, 8826, -60,   0,   //  1 THEN the landing, the car down
+		1550, 8792, 1,     1900, 8826, -60,   1,   //  2 THEN the car up
+		2060, 8880, 1,     2352, 8800, -20,   1,   //  3 THEN the office
+		1550, 600, 1,      1900, 634, -60,    1,   //  4 NOW the car up
+		1550, 600, 1,      1900, 634, -60,    0,   //  5 NOW the car down
+		1826, 770, -159,   2150, 800, -185,   0,   //  6 NOW the stores
+		1380, 660, 1,      1512, 784, -5,     2,   //  7 NOW the stair's top in the corridor, its door open
+		1826, 8962, -159,  2150, 8992, -185,  0,   //  8 THEN the stores
+		1960, 8890, -159,  1880, 8736, -170,  0,   //  9 THEN on the car, down: its post
+		2060, 688, 1,      2352, 608, -20,    1,   // 10 NOW the office
+		1740, 784, -159,   1540, 784, -60,    0,   // 11 NOW the stair from its foot
+		1700, 8850, 1,     1750, 8720, 0,     1,   // 12 THEN the landing's lever
+		1380, 660, 1,      1512, 784, -5,     0,   // 13 NOW the stair's top shut, flush
+		2010, 640, 1,      1900, 720, -120,   0,   // 14 NOW down the shaft to the stores' way in
+		2300, 8800, 1,     2060, 8860, 0,     1,   // 15 THEN the office, looking back at the clock and the shaft
+		1380, 500, 1,      1520, 590, -30,    0,   // 16 NOW the doorway from the corridor: its threshold
+		2100, 640, 1,      2352, 624, 0,      1,   // 17 NOW the office's east wall, plain
+		1345, 8672, 1,     1510, 8780, 5,     1,   // 18 THEN the doorway from the pocket: MAP25 MODE 23's view of it
+		1345, 480, 1,      1510, 588, 5,      1,   // 19 NOW the same
+		1640, 8800, 1,     1520, 8786, -5,    1,   // 20 THEN the doorway from the landing: its two leaves open
+		1640, 608, 1,      1520, 594, -5,     1    // 21 NOW the same
+	};
+	void LiftViews(Actor mo)
+	{
+		if (S()) { mo.bInvisible = true; Wait(49); }
+		for (int v = 0; v * 7 < GV.Size(); v++)
+		{
+			if (S())
+			{
+				int act = int(GV[v * 7 + 6]);
+				SetNow(CARLIFT, act == 1 ? 1 : 0);
+				Line top = LineBetween((1520, 752), (1520, 816));
+				if (act == 2 && top) top.Activate(mo, 0, SPAC_Use);
+				Vector3 eye = (GV[v * 7], GV[v * 7 + 1], GV[v * 7 + 2]);
+				Vector3 at = (GV[v * 7 + 3], GV[v * 7 + 4], GV[v * 7 + 5]);
+				if (!cam) cam = AjarTourCam21(Actor.Spawn("AjarTourCam21", eye));
+				cam.SetOrigin(eye, false);
+				Vector3 d = at - eye;
+				cam.angle = VectorAngle(d.x, d.y);
+				cam.pitch = -atan2(d.z, d.xy.Length());
+				cam.ClearInterpolation();
+				mo.player.camera = cam;
+				h.said = "";
+				Info(String.Format("lift view %d: eye (%.0f,%.0f,%.0f) angle %.1f pitch %.1f; %s", v, eye.x, eye.y, eye.z, cam.angle, cam.pitch, CarInfo()));
+				Next();
+			}
+			if (S()) Wait(69);
+		}
+		if (S()) Done();
+	}
+	// === MODE=48: the lodgers (enemies.zs, AjarLodger.TimesLaw; PLAN.md, "MAP21's lodgers") ================
+	AjarLodger lodgerIn[2];    // 0: 108's, 1: 105's
+	int lodgersSeen, lodgersThen, lodgerBad, lodgerStirs, monsTotal, monsKilled;
+	string LodgerIs(AjarLodger l)
+	{
+		return l ? String.Format("%d's lodger: inside %d, awake %d, gone %d, hole %d, wait %d, health %d, at %s", l.args[1], l.inside, l.awake,
+			l.lawGone, l.hole ? l.hole.args[0] : 0, l.wait, l.health, Where(l)) : "no lodger";
+	}
+	bool LodgerHome(AjarLodger l)
+	{
+		return l && l.health > 0 && l.inside && !l.awake && !l.hole && l.bInvisible && !l.bSolid && !l.bShootable && (l.pos.xy - l.SpawnPoint.xy).Length() < 1;
+	}
+	bool LodgerKnocks(AjarLodger l) { return l.inside && l.hole && l.InStateSequence(l.CurState, l.FindState("Knock")); }
+	// until it is out of its own frame NOW
+	void LodgerOut(AjarLodger l, string what)
+	{
+		First();
+		bool isOut = l.health > 0 && !l.inside;
+		if (!isOut && Age() < 700) return;
+		Check(what, isOut && l.hole == F(l.args[1]) && !InThen(l), String.Format("after %d tics; %s", Age(), LodgerIs(l)));
+		Next();
+	}
+	// the player in front of a frame, a door in his hands or none: USE
+	void UseAt(Actor mo, int f, AjarDoor d = null)
+	{
+		if (d) { if (d.frame) h.Unhang(d.frame); h.carried = d; d.carried = true; d.Hide(); }
+		Aim(mo, FrontOf(F(f)), MouthMid(F(f)));
+		PressUse(mo);
+	}
+	// n tics under an old door: it is not out and does not knock
+	void LodgerStaysGone(AjarLodger l, string what, int n)
+	{
+		if (First()) lodgerStirs = 0;
+		if (!LodgerHome(l)) lodgerStirs++;
+		if (Age() < n) return;
+		Check(what, lodgerStirs == 0 && F(l.args[1]).door && F(l.args[1]).door.IsOld(), String.Format("%d tics of %d not at home; %s; %s", lodgerStirs, n, OldDoors(), LodgerIs(l)));
+		Next();
+	}
+	void LodgerShot(Actor mo, AjarLodger l) { l.DamageMobj(mo, mo, l.health, 'Hitscan', DMG_FORCED); }
+
+	void Lodgers(Actor mo)
+	{
+		if (S())
+		{
+			let it = ThinkerIterator.Create("AjarLodger");
+			AjarLodger l;
+			while (l = AjarLodger(it.Next()))
+			{
+				lodgersSeen++;
+				if (InThen(l)) lodgersThen++;
+				if (l.args[1] == 108) lodgerIn[0] = l;
+				if (l.args[1] == 105) lodgerIn[1] = l;
+			}
+			monsTotal = level.total_monsters;
+			monsKilled = level.killed_monsters;
+			Check("twoLodgersNowNoneThen", lodgersSeen == 2 && !lodgersThen && lodgerIn[0] && lodgerIn[1],
+				String.Format("%d, %d THEN; %s; %s", lodgersSeen, lodgersThen, LodgerIs(lodgerIn[0]), LodgerIs(lodgerIn[1])));
+			Next();
+		}
+		let bay = lodgerIn[0], cellar = lodgerIn[1];
+		if (!bay || !cellar) { if (S()) Done(); return; }
+		// all the way: out NOW only, and only its own frame
+		for (int i = 0; i < 2; i++)
+		{
+			let l = lodgerIn[i];
+			if ((l.hole && l.hole != F(l.args[1])) || (l.health > 0 && !l.inside && InThen(l) && !blunder)) lodgerBad++;
+		}
+		if (S())
+		{
+			Check("oneFrameEachCounted", bay.args[2] == 0 && cellar.args[2] == 0 && bay.bCountKill && cellar.bCountKill, String.Format("monsters in the level %d", monsTotal));
+			Pose(mo, 512, 64, 90);
+			Next();
+		}
+		if (S()) Wait(140);
+		if (S()) { Check("asleepWhileThePlayerIsAway", LodgerHome(bay) && LodgerHome(cellar), LodgerIs(bay) .. "; " .. LodgerIs(cellar)); Next(); }
+
+		// --- 108: it comes out; RED left THEN in 128 while it is out: gone at once, and stays gone
+		if (S()) { Pose(mo, 1700, 1440, 0); Next(); }
+		if (S()) LodgerOut(bay, "comesOutOf108");
+		if (S()) Wait(35);
+		if (S())
+		{
+			Check("stillOutBeforeTheOldDoor", !bay.inside, LodgerIs(bay));
+			UseAt(mo, 128, red);
+			Next();
+		}
+		if (S()) Wait(1);
+		if (S()) { Check("outAndGoneAsOldRedHangsIn108", OldSelf(108, red, 40, 201) && LodgerHome(bay) && bay.lawGone, h.said .. "; " .. OldDoors() .. "; " .. LodgerIs(bay)); Pose(mo, 1700, 1440, 0); Next(); }
+		if (S()) LodgerStaysGone(bay, "staysGoneFrom108", 700);
+
+		// --- 105: untouched by 108's old door; it comes out, and the same with BLUE in 125
+		if (S()) { Check("theOtherSleptOn", LodgerHome(cellar) && !cellar.lawGone, LodgerIs(cellar)); Pose(mo, 1100, 1440, 300); Next(); }
+		if (S()) LodgerOut(cellar, "comesOutOf105");
+		if (S()) Wait(35);
+		if (S()) { Check("stillOutBeforeTheOldDoorIn105", !cellar.inside, LodgerIs(cellar)); UseAt(mo, 125, blue); Next(); }
+		if (S()) Wait(1);
+		if (S()) { Check("outAndGoneAsOldBlueHangsIn105", OldSelf(105, blue, 40, 202) && LodgerHome(cellar) && cellar.lawGone, h.said .. "; " .. OldDoors() .. "; " .. LodgerIs(cellar)); Pose(mo, 1100, 1440, 300); Next(); }
+		if (S()) LodgerStaysGone(cellar, "staysGoneFrom105", 700);
+		if (S()) { Check("bothGoneStillCounted", level.total_monsters == monsTotal && level.killed_monsters == monsKilled && bay.health > 0 && cellar.health > 0, Kills()); Next(); }
+
+		// --- BLUE taken down again THEN: back at home, asleep; it knocks; BLUE hung while it knocks: gone
+		if (S()) { UseAt(mo, 125); Next(); }
+		if (S()) Wait(1);
+		if (S()) { Check("backAsleepAsOldBlueGoes", h.carried == blue && !F(105).door && LodgerHome(cellar) && !cellar.lawGone, OldDoors() .. "; " .. LodgerIs(cellar)); Pose(mo, 1100, 1440, 300); Next(); }
+		if (S())
+		{
+			First();
+			if (LodgerKnocks(cellar) || Age() > 700)
+			{
+				Check("knocksAt105Again", LodgerKnocks(cellar), String.Format("after %d tics; ", Age()) .. LodgerIs(cellar));
+				UseAt(mo, 125, blue);
+				Next();
+			}
+		}
+		if (S()) Wait(1);
+		if (S()) { Check("knockingAndGone", OldSelf(105, blue, 40, 202) && LodgerHome(cellar), LodgerIs(cellar)); Pose(mo, 1100, 1440, 300); Next(); }
+		if (S()) LodgerStaysGone(cellar, "staysGoneAfterKnocking", 200);
+		if (S()) { UseAt(mo, 125); HangIn(blue, F(126)); Pose(mo, 1100, 1440, 300); Next(); }
+
+		// --- out again; put THEN by script: home at once
+		if (S()) LodgerOut(cellar, "outOf105Again");
+		if (S()) { blunder = true; cellar.SetOrigin((1150, OFF + 1200, cellar.pos.z), false); Next(); }
+		if (S()) Wait(1);
+		if (S()) { blunder = false; Check("sentHomeFromThen", LodgerHome(cellar) && !InThen(cellar), LodgerIs(cellar)); Next(); }
+
+		// --- every kill can be had: both met again and shot; dead they stay, whatever hangs in the frame
+		if (S()) LodgerOut(cellar, "outOf105ToBeShot");
+		if (S()) { LodgerShot(mo, cellar); UseAt(mo, 128); Next(); }
+		if (S()) Wait(1);
+		if (S()) { Check("backAsleepAsOldRedGoes", h.carried == red && !F(108).door && LodgerHome(bay) && !bay.lawGone, OldDoors() .. "; " .. LodgerIs(bay)); Pose(mo, 1700, 1440, 0); Next(); }
+		if (S()) LodgerOut(bay, "outOf108ToBeShot");
+		if (S()) { LodgerShot(mo, bay); Next(); }
+		if (S()) Wait(35);
+		if (S()) { Check("bothKillsCounted", level.total_monsters == monsTotal && level.killed_monsters == monsKilled + 2, Kills()); deadAt = bay.pos; UseAt(mo, 128, red); Next(); }
+		if (S()) Wait(70);
+		if (S())
+		{
+			Check("deadStaysDeadUnderAnOldDoor", OldSelf(108, red, 40, 201) && bay.health <= 0 && !bay.inside && !bay.bInvisible && (bay.pos - deadAt).Length() < 1, LodgerIs(bay));
+			UseAt(mo, 128);
+			Next();
+		}
+		if (S()) Wait(140);
+		if (S())
+		{
+			Check("andWhenItGoes", !F(108).door && bay.health <= 0 && !bay.inside && (bay.pos - deadAt).Length() < 1 && level.killed_monsters == monsKilled + 2, LodgerIs(bay) .. "; " .. Kills());
+			Check("ownFrameAndNowAllAlong", lodgerBad == 0, String.Format("%d tics at another frame or time", lodgerBad));
+			Next();
+		}
+		if (S()) Done();
+	}
+	bool blunder;
+	Vector3 deadAt;
+	string Kills() { return String.Format("monsters %d (were %d), killed %d (were %d)", level.total_monsters, monsTotal, level.killed_monsters, monsKilled); }
 
 	// === MODE=9: doors beside walls and levers =========================================================
 	// The three causes' levers THEN (NOW the same pictures are dead: no special), each beside its frame: the
