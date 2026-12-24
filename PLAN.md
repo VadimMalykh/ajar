@@ -74114,3 +74114,43 @@ fought walk in it): the proof as before (16 door actions, 4,299,141 states, 0 st
 1 (107), 2 (17), 9 (49), 44 (10); MAP24 MODE 6 (96); MAP25 MODE 23 (11); MAP28 MODE 5 (16) and 9 (66); MAP20 MODE 10
 (33): 0 failed in each. Not fought by script and not played by Vadim: the six monsters NOW of the lift's room, the two
 lodgers among the other monsters.
+
+## MAP22's lodgers (built 2026-12-24)
+
+Built by a worker on Opus in task `map22-lodgers`, on the model of "MAP21's lodgers" above.
+
+**In the level** (`tools/map_dayreturn.py`, THE LODGERS NOW, after everything else, room 106 and the lobby on its side
+too, so that nothing placed before moves or changes its number). Two lodgers (`AjarLodger`, thing 20005) at the old bus
+NOW, where MAP10 has its two; none THEN; each in one frame, asleep until the player is within 320:
+- door 2's, frame 101, at (-192, -24): every skill, since it is the one that shows the rule. RED hangs THEN in 121 at
+  the start, so old RED is in 101 NOW and this lodger is gone from the level's first tic; it is there once RED is taken
+  down THEN;
+- door 7's, frame 102, at (192, 168): "Short stay" and up.
+They have no tid: not of the square's company (2201), the turn does not wake them. No new ZScript for the law:
+`AjarLodger.TimesLaw` works in MAP22 as it stands. The model (`tools/puzzle22.py`) is not changed.
+MAP22 has 229 monsters at skill 3 with them (227 before; 117 at skill 1, 177 at skill 2; the bound is 200 to 250).
+Ammunition over the monsters' health at skill 3: the square 7.19; the square, the museum and the observatory now with
+all of THEN 1.69 (1.6 is the least allowed: whatever adds monsters THEN without supplies comes near it). No ammunition
+was added. The generator counts the budget's two lines with the square in them and the monsters again after the two.
+
+**MODE=24** (`tools/smoke_MAP22_24.cfg`, it quits on `ajar_done`; TIMEOUT=900). The player is posed, the doors are hung
+and taken down by USE THEN, every other monster and every ambush is removed. Two NOW and none THEN; door 2's gone at its
+first tic under old RED and not seen for 500 tics with the player before door 2; RED taken from 121: back asleep, out
+when he is near; RED hung again while it is out: gone at once and for 500 tics; door 7's asleep through all that, then
+out of its own frame; put THEN by script: home at once; both shot: the level's total unchanged, 2 kills more; dead under
+old RED it stays dead.
+- The clocked door hung in 122: its other self stands in 102 NOW, which is no old door, so the law does not hold and the
+  lodger is not "gone". The frame is shut to it as any with a door in it: at home it wakes when he is near and does not
+  come out (400 tics); out already, it is shut out: hurt, it finds no frame to go back into and hunts on (500 tics). It
+  comes out again once the door is taken down. In 500 tics it did not walk THEN through the hung door.
+
+**Checks**, on a package whose scripts are, byte for byte, those of commit 541a3449 and whose map is made by its
+generator: the build; the proof as before (10 door actions, 1,387,744 states, 0 stuck); squarecheck --strict passed. By
+hand (the build does not run them): mapcheck, thingcheck and itemcheck on map_dayreturn give the same lists as without the two
+(30 lines, 0, and the lobby gallery's soulsphere OUT OF REACH, which is reached through the frames). Smoke, 0 failed in each: MAP22
+MODE 24 27 checks, 1 124, 2 14, 14 19 (2 and 14 are the modes that keep the level's monsters). MAP10 MODE 1 to its end
+(it counts no checks): its 12 ambushers, no script error. MAP22's other modes were not run: they remove every monster,
+the two with them, in their first tic.
+
+**Not checked**: nothing played by hand; the two in a real fight with the square's company; a lodger that walks THEN by
+itself through the hung clocked door (only one put there by script).
