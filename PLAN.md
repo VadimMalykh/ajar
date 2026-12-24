@@ -351,6 +351,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
   fights that cannot be won on the supplies given (`budget.py` counts, nobody has fought).
+  *Wired so far: MAP17, MAP30, and since 2026-12-24 MAP21 and MAP29* (`tools/fought.sh`; "The fought walk: MAP21's and
+  MAP29's walks", at the end); the other maps not yet.
 - Vadim, 2026-12-11, of the versions that wait for his play in MAP24, MAP25 and MAP32 (the roof beams): "will play
   eventually, if any issues will report separately". Nothing to do for them until he does.
 - **The square with the bus the same in every map at each time** (Vadim, 2026-12-13: "All should be identical (for
@@ -74102,3 +74104,105 @@ fought walk in it): the proof as before (16 door actions, 4,299,141 states, 0 st
 1 (107), 2 (17), 9 (49), 44 (10); MAP24 MODE 6 (96); MAP25 MODE 23 (11); MAP28 MODE 5 (16) and 9 (66); MAP20 MODE 10
 (33): 0 failed in each. Not fought by script and not played by Vadim: the six monsters NOW of the lift's room, the two
 lodgers among the other monsters.
+
+## The fought walk: MAP21's and MAP29's walks (2026-12-24, task fought-map21-map29; a worker on Opus for Claude on Fable)
+
+The next two maps on the tool of "The fought walk by script" and "The fought walk: the hand sidesteps" (above). Test code only:
+no map, nothing a player meets. `tools/fought.sh MAP21 50 <out>`, `tools/fought.sh MAP29 52 <out>`; MAP21's run is 29,000 to 30,000
+tics, 15 to 25 minutes on a busy machine, MAP29's 15,700 to 17,000, 6 to 12 minutes.
+
+**How they are wired.** `AjarFoughtWalk.On()` names both, so `ajar.zs` leaves their monsters in; the hand's own code is untouched.
+- *MAP21, MODE 50*: the walk of mode 1 (`map21.zs`, `LongRunTest`). `Holds` before its clock, no god mode, no "no target",
+  nobody taken out, the ambushers stay. `FoughtArea`: the hall, the vestibule, the pocket with the corridor's south end, the
+  corridor's middle and north end, the cellar's landing, its pit and store, the goods bay, its gallery, the bay cellar, optics, the lobby, the
+  night room, the goods lift, each THEN or NOW.
+- *MAP29, MODE 52*: the walk of mode 6 (`map29test.zs`), the night, the morning, the day and home NOW. The same, and the hand is not
+  asked while the wait or the scene runs or he is frozen. `FoughtArea`: `Region`'s places, "night", "day" or "NOW".
+
+**What the walks needed to go on after their fights.** MAP29: nothing on the way; one check, `gateDownAfterTheTurn`, takes the tic at which
+the gate was first seen down, for the hand may hold the walk just then. MAP21:
+- *Steel doors* shut again while he fights before or in them: no nearer for 20 tics with a door's line ahead, he presses USE again
+  (`DoorAgain`, up to eight times a leg).
+- *The hatch's stair*: the belt THEN is stopped at another tic than in mode 1, and a crate that stood at its end then stands
+  there NOW, in dust, over the first step's west part. Mode 1's line (x 1872) met it in one early run (`walkTo_1872_1150` failed). Here he goes by x 1896,
+  which no crate reaches. (By where the crate can stand and where he stopped, to the unit; the crate itself was not logged.) A player
+  walks round it.
+- *A door's mouth*: back from a fight to where it found him, a few units before the door he had just come through, he can slide
+  through it again; the walk then went off on the wrong side and every later check failed (one early run, at 103). It now sees that and walks
+  through once more. **This mend has not been seen at work**: the slide did not come again in the runs since.
+- *Key 1's cyberdemon* is timed by a count that runs on in a hold; the walk's own clock stands.
+- *Left out*: the two bodies of the bones' checks (`bonesOfAKnight...`, `bonesOfACyberdemon...`), a knight and a cyberdemon set and killed
+  by script in the lobby, no part of the walk: 105 checks instead of mode 1's 107.
+
+**MAP21, three runs, from the hall to the way out** (each left for MAP22, 0 of the walk's 105 checks failed). f fights, d deaths, least
+health, shells/bullets/rockets/cells spent; the areas in the order of the walk:
+
+| Area | run 1 | run 2 | run 3 | killed by |
+|---|---|---|---|---|
+| THEN, the pocket, before 123 | 3f, 100, 3/0/0/0 | 2f, 92, 7/0/0/0 | 1f, 100, 1/0/0/0 | |
+| NOW, the pocket, the corridor's south end | 8f d2, 27/179/0/0 | 3f, 52, 24/175/0/0 | 3f, 7, 29/170/0/0 | demon, revenant |
+| NOW, the corridor's middle | 4f, 96, 7/6/0/0 | 3f, 100, 8/0/0/0 | 2f, 17, 5/30/0/0 | |
+| NOW, the corridor's north end | 3f, 75, 9/0/0/0 | 1f, 87, 3/0/0/0 | 2f, 42, 4/24/0/0 | |
+| NOW, the cellar's landing | 9f, 100, 37/54/0/0 | 12f, 87, 35/56/0/0 | 15f, 42, 38/50/0/0 | |
+| NOW, the cellar's pit and store | none | 1f, 100, 2/0/0/0 | 1f, 67, 1/0/0/0 | |
+| NOW, the goods bay | 1f, 100, 1/0/0/0 | 2f, 100, 2/0/0/0 | 2f, 92, 2/0/0/0 | |
+| NOW, the goods bay's gallery | 1f, 5, 5/90/0/0 | 3f, 14, 6/72/0/0 | 14f, 82, 6/118/0/0 | |
+| THEN, the lobby | 2f d2, 4/0/0/37 | 2f d2, 4/0/0/195 | 2f d2, 8/92/0/0 | the cyberdemon 5, hell knight |
+| NOW, optics | 2f d2, 1/0/0/23 | 3f d1, 4/0/4/36 | 3f d2, 5/70/0/0 | lost souls 2, revenant 2, cacodemon |
+| NOW, the vestibule (the hall wakes) | 5f, 100, 2/0/17/114 | 7f, 59, 2/0/16/141 | 5f, 21, 20/6/26/0 | |
+| NOW, the hall | 1f, 100, 0/0/0/52 | none | 1f, 21, 0/0/7/0 | |
+| NOW, the bay cellar (GREEN) | 3f d2, 6/0/16/0 | 3f, 200, 8/0/0/27 | 5f, 115, 9/0/4/0 | his own rockets 2 |
+| In all: deaths | **8** | **3** | **4** | |
+
+Killed 95, 118, 111 (19, 35, 32 of them by each other), taken out 24, 1, 8; three never met in each run.
+*Lost in all three*: **the lobby THEN**, key 1's ambush: the cyberdemon, by itself in sight at 5 of the 6 deaths and twice in every run, so
+it was taken out each time and never beaten (the lobby took 4 shells and 37 cells, 4 and 195, 8 shells and 92 bullets); **optics NOW**, BLUE's ambush, 5 to 8 in
+sight at once: cacodemons, lost souls, demons, the revenant.
+*A weapon ran dry in every run*: the chaingun in **the pocket and the corridor's south end**, the first fight of the level: he comes out of 103 and the
+corridor's company comes to him there. He never had nothing to fire (the shotgun had 19 to 47 shells then), and from the corridor on he had
+enough: shells 102 to 128 of 176 to 199 got, bullets 303 to 560 of 520, rockets 20 to 37 of 42 or 43, cells 0 to 399 of 300 to 560.
+*Lost in one run only*: the pocket (2 deaths) and the bay cellar (his own rockets in the small room, a thing of this hand). Three runs of the same hand before
+the last mends: 4, 5 and 8 deaths; the lobby and optics lost in all three, the vestibule (the hall's company) in two of them, which the three
+runs above won. So the vestibule is not cleared by the table.
+
+**The two lodgers** (105 and 108, NOW): shot in every run, one or two shells each, as they came out at him, before the walk hung a door
+in their frames. The hand shoots what it sees and does not know that they are led away by an old door; nothing in the level's
+rules spares them (a lodger attacks). So these runs say nothing of the lodgers' rule, and a player who fires at once does not meet it.
+**The goods lift is not on this walk**: its room is not entered. Its fights are not
+fought by script yet. Three monsters are alive and never met at the end of every run; the log does not name them, and that they are the lift's is a guess.
+
+**MAP29, three runs, from the forecourt to the way out NOW** (each left for MAP30, 0 of the walk's 83 checks failed). The night
+has nobody, NOW nobody: every fight is by day.
+
+| Area | run 1 | run 2 | run 3 | killed by |
+|---|---|---|---|---|
+| the market | 4f d2, 4/6 | 3f d2, 2/8 | 3f d2, 2/4 | mancubus 4, imp 2 |
+| the Palace (and its back room) | 1f, 88, 7/38 | 2f, 23, 9/32 | 1f, 100, 3/56 | |
+| the bank's hall | 14f, 80, 32/130 | 8f, 17, 28/120 | 13f, 100, 30/128 | |
+| the bank's lobby | 12f d3, 37/165 | 8f, 100, 33/0 | 8f d3, 20/166 | hell knights 3, imp, arch-vile, revenant |
+| the bank's vault | 4f d1, 8/17 | 5f d3, 35/198 | 2f, 100, 3/0 | arch-vile 2, imp, hell knight |
+| the well and the service stair, the staff passage | 1f, 100, 6/0 | 2f, 100, 3/0 | 3f, 68, 3/0 | |
+| the street before the gate (the walk home) | 2f d2, 18/5 | 2f d2, 5/10 | 2f d2, 17/15 | revenants 3, hell knights 3 |
+| the square (the guard) | 1f, 44, 15/0 | 2f d2, 10/0 | 1f, 92, 16/0 | mancubus 2 |
+| In all: deaths | **8** | **9** | **7** | |
+
+(Shells/bullets; no rocket fired: 5 found, no launcher. Run 2 had three fights more between two places, 1 shell.) Killed 66, 65, 61, taken out 27, 30, 29: so two deaths at one place, and the fight's rest taken out,
+in the market and in the street in every run.
+*Lost in all three*: **the market** by day, the turn's company, 8 or 9 in sight as he comes in by the gateway (two mancubuses, two hell knights, four or five imps): 100 health
+and the armour gone in two to three seconds with hardly a shell fired, and dead again soon after he is stood up; **the street before the gate** with VIOLET, two revenants before him, the hell knight and
+the demons behind. **VIOLET's company** in the bank is a third: 3, 3 and 4 deaths a run, in the lobby or in the vault as the
+fight finds him, so no one area of it is lost in all three.
+*A weapon ran dry in every run*: the chaingun in the street before the gate. VIOLET's company takes the bullets (154 to 192 in hand before it, 0 to 8 after);
+what lies in X2 and on the pavement, the walk home's supplies, is fired off in that street, and at the end he has the shotgun, 16
+to 35 shells and no bullet. He never had nothing to fire. In all shells 95 to 127 of 111 to 161 got, bullets 361 to 369 of 311 to 319 and the start's 50: all of them.
+The hand finds shotgun, chaingun and pistol only on this walk, and one armour (100), gone in the market.
+Three runs more of the same hand before the area names were last touched: 7, 8, 8 deaths; the market, the bank's lobby, the street and the square lost in all three of those. *So the square is not cleared
+by the table* (lost in 4 of the 6), and the market and the street are lost in all six.
+
+**What they cannot tell**: what the two sections before say; and here: the market's company need not be met by walking into its gateway (a player can fight it
+from the street or from the gateway's edge, this hand walks in); VIOLET's company has a stair and a well to run to.
+Of MAP21's four secrets the walk counts two (the megasphere's is one), so what the others hold is not in these numbers.
+
+**A run's package must not be replaced while the engine runs on it.** One MAP29 run came to its end (0 of 83 failed, 10 deaths, seen on its
+screen) and then stood in the console with "Corrupt zlib stream" at the change to MAP30, its log's last lines unwritten: I had put another package under
+the same name meanwhile. It is not in the table; another run took its place.
