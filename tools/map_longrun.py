@@ -858,11 +858,11 @@ SHAFT_WALL = PU
 FOOTPRINT = dict(ftex="AJIFR2")
 CRATE = dict(side="AJDSTOR", ftex="AJDSTOF")
 LANDING_CRATE = (1568, 672, 1632, 720)
-# The doorway's two leaves, 36 wide, 4 thick, 108 high, hung on the landing's side and standing open at both times (bodies;
+# The doorway's two leaves, 36 wide, 2 thick, 108 high, hung on the landing's side and standing open at both times (bodies;
 # NOW rusted, as they were left): the north one back flat against the landing's west wall, the south one, for which that
 # wall is too short, square to it. The corridor's faces of both are the ones seen. The way between them is 80, as it was.
 # MAP25 and MAP28 show the same leaves shut (post21.lift_shut).
-LEAF_N, LEAF_S = (1520, 624, 1524, 660), (1520, 540, 1556, 544)
+LEAF_N, LEAF_S = (1520, 624, 1522, 660), (1520, 542, 1556, 544)
 LEAF_H = post21.LIFT_HEAD - 4
 OFFICE_DESKS = [(2144, 528, 2240, 576), (2112, 680, 2208, 720)]
 DOCKETS = (2224, 688, 2288, 720)
@@ -962,7 +962,8 @@ lift_lever((1712, 528), (1776, 528), (0, -1))                                   
 lift_lever((2032, 528), (2096, 528), (0, -1))                                   # the office's
 lift_lever((1968, 736), (2032, 736), (0, -1))                                   # the stores', beside the way in
 t.cause(1700, 624, CAR_CAUSE, 2, tag=CAR)                                       # 0 down (found), 1 up
-t.target(1556, 708, CAR_CAUSE, z=44)       # seen from 104 NOW, through the doorway, clear of the north leaf (1546 before it)
+t.target(1549, 708, CAR_CAUSE, z=44)       # seen from 104 NOW through the doorway, between its south jamb and the north
+                                           # leaf: from 40 before the door over the middle 27 of its width
 t.locked(1540, 640, LOCKED)     # who says "Locked for the night." for every line with LOCKED: until 2026-12-24 the map had no
                                 # such thing, and the room doors THEN were silent too
 # the stores' back door and, NOW, its stair up to the corridor: both its doors open from inside alone (USE lines on

@@ -73767,9 +73767,10 @@ reveal, 16 deep, under the same sign, and the same two steel leaves (`gfx_opendo
   round window, shut THEN, "Locked for the night."), which is north of what MAP28's copy has. It stands where MAP21 has
   the goods edge, the open way from the post to the corridor. That way is open in MAP21 THEN and also in MAP25 THEN, on
   the same 15th on which MAP28 has it sealed: an older difference between MAP25 and MAP28, not touched here.
-- *In MAP21* the leaves are bodies, 36 wide, 4 thick, 108 high: the north one flat against the landing's west wall, the
+- *In MAP21* the leaves are bodies, 36 wide, 2 thick, 108 high: the north one flat against the landing's west wall, the
   south one square to it (that wall is too short there). The way is 80 wide as before. The target on the landing's north
-  wall moved 10 east (x 1556), clear of the north leaf for a shot from NOW through 104.
+  wall moved 3 east (x 1549), between the south jamb and the north leaf for a shot from NOW through 104: from 40 before
+  the door over the middle 27 of its width (31 before the leaves; MODE 46 shoots from three places).
 - The stores' back door's place (y 752..816) is beyond MAP25's grille, plain wall there; MAP28's copy ends before it.
 
 **Small**: the doorway's threshold NOW had THEN's trim flat at THEN's light (170 beside 136): it is the corridor's

@@ -2057,7 +2057,12 @@ class LongRunTest : EventHandler
 		// --- the car sent down from NOW: a shot through the clocked door in 104 at the landing's target
 		if (S()) { HangIn(clocked, F(104)); Pose(mo, 1376, 200, 270); Next(); }
 		if (S()) Wait(20);
-		if (S()) { ShootAt(mo, 104, 124, (1556, OFF + 708, 14)); Next(); }
+		// from three places before the door, the car down, up, down: the leaves on the landing are clear of the shot
+		if (S()) { Pose(mo, 1366, 200, 270); ShootAt(mo, 104, 124, (1549, OFF + 708, 14)); Next(); }
+		if (S()) Wait(80);
+		if (S()) { Check("shotFrom1366", Cause(CARLIFT).setting == 0 && CarAt(-200), CarInfo()); Pose(mo, 1388, 200, 270); ShootAt(mo, 104, 124, (1549, OFF + 708, 14)); Next(); }
+		if (S()) Wait(80);
+		if (S()) { Check("shotFrom1388", Cause(CARLIFT).setting == 1 && CarAt(-40), CarInfo()); Pose(mo, 1376, 200, 270); ShootAt(mo, 104, 124, (1549, OFF + 708, 14)); Next(); }
 		if (S()) Wait(80);
 		if (S()) { Check("shotDownThrough104", Cause(CARLIFT).setting == 0 && CarAt(-200), CarInfo()); Next(); }
 		if (S()) { Pose(mo, 1376, 200, 270); PressUse(mo); Next(); }
