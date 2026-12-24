@@ -74166,3 +74166,12 @@ under the hole; played by hand: nothing.
 **The finished version still needs:** the room's region in the model; the stair's trace, held up, in MAP10's and
 MAP28's yards; the filled doorway's trace in MAP10's room; the looks (the stair as one body with its counterweight, the
 catch, the crew's room, the doorway's shutter); the first aid reached with the stair down, tried on foot.
+
+**Checks** (b24cda3a, the package in the worktree's build/): `./build.sh` rc 0, MAP22's proof 10 door actions, 1,387,744
+states, 0 stuck, squarecheck passed. MODE 26 (new: 15 views, then on foot) `checks=31 failed=0`; MODE 1 `checks=124
+failed=0`; MODE 2 `checks=14 failed=0`; MODE 8 (the bus gate, the yard) `checks=34 failed=0`; MODE 23 (the yard and the
+bay) `checks=4 failed=0`; MODE 20's count of secrets, now 5, right (the rest of that mode is not claimed here).
+
+**A trap in the build's cache.** A file edited while a build runs is hashed as it is at the end: the old map was kept
+under the new file's key, and the next build took it (the shells in the crew's room 2 off, seen in the package). Nothing
+of a worktree is edited while its build runs; if it was, `build/cache-gen-*.zip` of that build goes.
