@@ -580,9 +580,15 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
     long cause): a rough version for his play first (task `map22-pink-room`, worktree `.wt/ajar/map22-pink-room`, `MAP=MAP22
     ./run.sh` there), not to be merged before he played. **Built rough 2026-12-24** (commit b24cda3a there, `tools/pinkroom22.py`,
     MODE=26; its notes are that branch's last PLAN.md section): the stair is three thin iron treads and a landing as moving
-    3D floors. Sent back the same evening before his play, in flight when this was written: the stair held up read as loose
-    planks and the parked bus hid it (rails, a counterweight, seen from the yard's two entries), THEN's room plain, the catch
-    a thing of the depot. **Waits for his play**, then: the model's region, the stair's trace in MAP10's and MAP28's yards,
+    3D floors. Sent back the same evening before his play and mended (commit a3e52086 there, the package in its `build/`):
+    the stair is dark iron with side strings, a handrail and a counterweight on cables from a girder, and swings like a
+    drawbridge on a landing that stays; THEN's room the depot's brick and planks; the catch the bus gate's lever under a
+    plate STAIR; a body in its way holds the stair (`held`, then.zs). MODE=26 83 checks, 0 failed. Seen as a stair from
+    YELLOW's side of the yard at both times; **from the bus gate the east parked bus hides all but its outer end, girder
+    and counterweight**: the worker's geometry (not tried) says the bus 24 east shows two treads, 56 the whole flight, and
+    MAP10's and MAP28's yards would need the same move: his to say after his play, or left. Still rough: the raised stair
+    covers the FIRST AID plate (the handle shows); the landing is a balcony NOW that MAP10 lacks; walking monsters under
+    the stair not tried. How to get there: that branch's PLAN.md section. **Waits for his play**, then: the model's region, the stair's trace in MAP10's and MAP28's yards,
     the filled doorway's trace in MAP10's room, the looks.
   - **Found by that worker, in main too by its word (not run on main's package): pushing about 3 seconds into the bus's
     door 3 (GREEN's shut far side; the level has no GREEN, so its portal is never emptied) takes him to the other time, both
