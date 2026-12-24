@@ -48,7 +48,10 @@ while its line leads elsewhere. **Vadim, 2026-12-24: "map27 - as they are": not 
 2026-12-24: MAP17 101, 103, 104, 201 | MAP20 151 | MAP08 106, 204 | MAP34 201 | MAP07 101 ("Mend A made"). MAP20's wet
 frames (151 the one first seen) showed a dark band, the water of their own stubs: mended ("MAP20's stubs", at the end).
 **Left: MAP20 131** from GREEN's far side (76 out, 120 aside) shows a small patch of K's water under GLES: the wet strip
-beside the door (3840..3888, 2080..2156) touches 131's line; `ajarmap.cut_behind` on it, task gles-map20-131-strip. The
+beside the door (3840..3888, 2080..2156) touches 131's line. **Next step (not started; the session "GLES door mends" of 2026-12-24 ended at its size mark):**
+`ajarmap.cut_behind` on that strip in a task of its own, 131 viewed again through GREEN and from its own side, the smoke
+modes that pass K, and MAP20's mode 20 run twice on main and on the task (its save and load line differed by 3 tics
+after the stubs' mend and was not rerun; the modes whose timings differ where monsters walk vary on main too). The
 lab END keeps MAP34 201's fault (the end room there is `map_end.py`'s own; only the three maps were cut). In the others
 nothing shows.
 **To build (Claude on Fable, 2026-12-24, after the sheets): all 17, the small ones too**, since they are two mends: A (the
@@ -73801,6 +73804,16 @@ no map and no script of the game is changed.
   above it.
 
 **Vadim, 2026-12-24: "map27 - as they are".** MAP27's eight doorways are not mended and nothing is owed for them.
+
+**A pack thrown away leaves a bad build cache (2026-12-24, found in this task's last round; not mended).** `wt.sh pack`
+was started while the turn waited; the turn then merged main's new code (MAP22's hotel) into the worktree mid-build. Pack
+said "code changed ... pack again", rightly, but the second pack took MAP22.wad from the worktree's `build/cache-gen-*.zip`
+as the first had stored it: built from the old generator, keyed as the new (3620078 bytes against main's 3729674, the
+hotel's 158 sectors missing), with exit 0. Seen only by `tools/pkgdiff.py` against main's package: MAP22 differed where
+only MAP20 should. Mended by hand: the worktree's `build/cache-*` replaced by main's, then pack again (only MAP20
+differs). To mend in the flow or in `tools/buildcache.py`: a build thrown away for changed code must not keep what it
+cached, or the key is taken before the part reads. Until then: after "code changed ... pack again", delete the
+worktree's `build/cache-*` (or copy main's) first, and always pkgdiff the pack against main's package.
 
 **MAP20's stubs (2026-12-24)**, on main 6ec7bacd. Not only 151: every wet frame of MAP20 showed the band (with its water
 30 over the sill, from GREEN's far side, at all nine stands or nearly), since each stub had its basin's tag.
