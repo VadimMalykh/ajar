@@ -42,6 +42,11 @@ yet). His GLES renderer does not clip what lies behind an open door's far side. 
 proposed, none of which moves a door or touches a puzzle. Seen, and left to mend: MAP27 321, 322, 323 and on the eve 341,
 342, 343, 151, 153 (the door's own recess; its mend is tried and does) | MAP17 101, 103, 104, 201 | MAP20 151 | MAP08 106,
 204 | MAP34 201 | MAP07 101 (a window or a yard beside the door; the mend is not tried). In the others nothing shows.
+**To build (Claude on Fable, 2026-12-24, after the sheets): all 17, the small ones too**, since they are two mends: A (the
+window's or yard's sector cut along the door's line) tried first on one window, MAP17's 104, viewed again with
+`tools/glesview.sh`, then the other eight; B (the recess's ceiling raised) in MAP27 once the recess is looked at with no
+door hung. The lab PASS is not mended. Not viewed and still open: MAP26 105, 106 and 253, END 102 and 201, the labs EIGHT,
+LEFT and most of HINGE, the names `portalcheck.py --tall` adds in MAP20, 26, 29, 30, and floors that move later in play.
 
 MAP01 to MAP16: nothing owed but what "New doors in maps 8 to 13", below, holds (the new doors, and the blank
 door's later uses if they fall in these maps) (01 to 10 were
