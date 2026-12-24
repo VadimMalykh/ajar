@@ -74196,6 +74196,10 @@ states, 0 stuck, squarecheck passed. MODE 26 (new: 15 views, then on foot) `chec
 failed=0`; MODE 2 `checks=14 failed=0`; MODE 8 (the bus gate, the yard) `checks=34 failed=0`; MODE 23 (the yard and the
 bay) `checks=4 failed=0`; MODE 20's count of secrets, now 5, right (the rest of that mode is not claimed here).
 
+**Checks of the second round** (a3e52086, the package in the worktree's build/): `./build.sh` rc 0, MAP22's proof as before,
+squarecheck run. Smoke, 0 failed in each: MODE 26 (18 views, then on foot, the three trials) 83 checks, MODE 1 124, MODE 2
+14, MODE 8 34, MODE 23 4.
+
 **A trap in the build's cache.** A file edited while a build runs is hashed as it is at the end: the old map was kept
 under the new file's key, and the next build took it (the shells in the crew's room 2 off, seen in the package). Nothing
 of a worktree is edited while its build runs; if it was, `build/cache-gen-*.zip` of that build goes.
