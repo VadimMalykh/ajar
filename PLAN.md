@@ -87,8 +87,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   (trio.zs, T5). Headless only (MODE 3: 63 checks; MODE 1's walk with the bay: 48). **Played by him 2026-12-18** (Vadim: "Map 12, 14, 17 played", no note with it: taken as all right until he says, Claude's reading). **MAP12 owed, of the bay, before that:**
   his play (whether the two mounted leaves and the plates teach "a leaf opens onto the next that hangs" without
   more words; the ambush on key 3: three imps, a Hell knight 3 s later); MAP13's plate and chart, which may now
-  say less (not changed). **To check later:** MAP12's MODE 2 (the store's hole on foot) fails on main's package
-  too, a walk that stops short of its check's line: a test's fault, the hole is walked in play.
+  say less (not changed). ~~**To check later:** MAP12's MODE 2 (the store's hole on foot) fails on main's package
+  too, a walk that stops short of its check's line: a test's fault, the hole is walked in play.~~ **Mended 2026-12-24**
+  (the test alone; "MAP12's hole walk and the words after the swap", at the end).
 - *The return wall (MAP11)*: the booth's trial (lab map BOOTH) was played by him (Vadim, 2026-12-10: "yes,
   checked and it's wokring"), and **MAP11's new version is built** ("MAP11: the control booth", at the end;
   headless only): the trial's hall in the experiment hall, the night room behind a gate that opens when the
@@ -905,8 +906,9 @@ a door reaches them (built 2026-12-10)", at the end).
   - The fifth version is not played by him: the Pair's way and GREEN's, monsters that follow through BLUE into the
     night room, whether the frames in the middle have work.
 - **Since the swap it follows MAP27** (2026-12-22, "The play order: MAP25, MAP27, MAP26, MAP28", at the end):
-  `PLAN.md`'s "No wide door before MAP27" and any start words that assume MAP25 just behind him are to be looked at;
-  MAP34 returns here.
+  MAP34 returns here. **Looked at 2026-12-24**: no word the player reads in MAP25 to MAP28 takes the old order, so
+  none was changed; "No wide door before MAP27" holds in the new order ("MAP12's hole walk and the words after the
+  swap", at the end). Nothing left of this item.
 
 ### MAP27 "Vacant Possession"
 
@@ -55450,7 +55452,8 @@ An ordinary door, 64 wide, with the flip lab's rule and look: two far sides, eac
 taking it down changes nothing; the leaf halved in its two colours with a brass pointer on the half that comes
 next; hung, it is the colour of the side it opens onto. Its sides in MAP14 are **YELLOW and PINK** (the level's own
 doors are RED, GREEN, BLUE and VIOLET; MAP27's Flip is GREEN and PINK, the lab's ORANGE and TEAL, which are the
-Pairs' colours). No wide door before MAP27: the 128 Flip stays MAP27's.
+Pairs' colours). No wide door before MAP27: the 128 Flip stays MAP27's. (Read 2026-12-24: true in play since the swap
+of 2026-12-22; when this was written MAP26, whose doors are 128 wide since its first version, was played before MAP27.)
 
 ### The room: id's store whole, as the eve has it
 
@@ -73272,3 +73275,39 @@ scripts, nothing else.
   The game stays as built and tells neither; the book tells them, in its own way, and its `canon.md` is its own
   sessions' to keep (nothing there was touched from here). Struck in "Owed", MAP22.
 - MAP21's proof took 2,766 MB of the build's 3 GB: a further door action in it may not fit.
+
+## MAP12's hole walk and the words after the swap (2026-12-24)
+
+Task `map12-walk-map26-words`; a worker on Opus for Claude on Fable. Two owed items; no map, picture or word changed.
+
+**MAP12's MODE 2** (`StoreHoleScript`, `map12.zs`), the store's hole on foot: the test was at fault, the map is not.
+- The cause: the smoke tests take the monsters out in MODE 1 only (`ajar.zs`, "Monsters would walk into the scripted
+  smoke tests": from MODE 2 on a real level keeps them). The store's lost soul stands at (600, -340), on the walk's line
+  (x 584), and the others come at him. Traced tic by tic on main's package: going out he stood still at y -384 for 34
+  tics and in another run at -376 for 7, no line in his way, then went on; coming in he slid along at z -8, 56 over the
+  floor, on a monster's head. So one check or both failed, by the run.
+- The way itself, from the same trace: the three steps (y -320, -304, -288, up 21, 21, 22), the hole (y -272 to -256, 48
+  wide, 64 high) and the floor beyond are walked at 8 a tic without a stop, both ways.
+- The mend: MODE 2 takes the monsters out at tic 5, as other tests do. The walk's aims, times and checks are as they were.
+- Checks (main's package of 02f42d2d with this `map12.zs` in it; software GL): MODE 2 before, 3 runs, all failed (1, 2
+  and 2 checks of 2); after, 5 runs of 5 with both checks passed, the same places each time (out to y -160, in to y -541).
+  MODE 1 and MODE 3: MODE 1 48 of 48 (`levelExited` with them), MODE 3 63 of 63; no script error.
+
+**The words after the swap** (MAP25, MAP27, MAP26, MAP28). Read: the messages in `src/zscript/` of these maps and of the
+doors they use, `language.txt`, the painted words in `tools/gfx_*.py` and the four maps' generators, and the names of the
+pictures in MAP26's wad.
+- **None names or points at a neighbour in the order, so nothing is changed.** The start words are the
+  same in every level ("USE a door to take it with you. ...", `ajar.zs` SayFirstHint) and none of the four has its own. MAP26 has one line of its own ("The bars are rusted shut.") and no picture with a word on it but id's. Its time
+  label, "40 YEARS ON", is right after MAP27's AFTER as after MAP25's. MAP27's photographs "THE SITE" show MAP25's
+  Entryway, and its plate "FOUND ON THE SITE.": with MAP25 just behind him they are nearer than before. MAP28's words
+  ("Sealed for the experiment.", "EXPERIMENT 1", "The door is held while the frame is live.") are of its own machine hall.
+- There is no spoken word in the game's sounds of these maps.
+- **Left to choose: nothing.** What the swap makes odd without a word (the lump's number on the automap and in the save
+  menu; MAP26 no longer right after Entryway's exit) stands in "The play order", above.
+
+**"No wide door before MAP27"** (in "The Flip in MAP14", 2026-12-11) was written for MAP14's Flip: it is 64 wide there, and
+the 128 one is MAP27's. It never kept MAP26 from anything: MAP26's doors have been 128 wide since its first version.
+Measured on main's packages by the portal lines (special 156): every level up to MAP25 has 64 only; MAP27 30 of 128 and 8
+of 64; MAP26 27 of 128, 4 of 124 (the hub's four slanting doors) and 2 of 64 (the third doorway). So while MAP26 came before
+MAP27 the sentence was not true in play, and since the swap it is: the player meets the wide door first in MAP27, and MAP26
+uses what he knows. No map needs a change for it.
