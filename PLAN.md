@@ -73712,5 +73712,10 @@ from BLUE's far side at every stand; from GREEN's (dry) at one, gone with the wa
 anything needs the water in a stub (a swimmer's box reaches into it) was not looked at, nor whether other frames and far
 sides of MAP20's basins show the same.
 
+Checks: of both packages only these maps' wads differ from main's, by the cuts alone; mapcheck.py names nothing new.
+Smoke: MAP08 1 to 4, MAP17 1 to 4 and 12, MAP20 1, 5, 6, 9, 10, 13: 0 failed. MAP17's fought walk (20) twice, each to the
+way out with one door check failed by the fight (`throughVioletToTheKiln`, then `throughBlueToLabelling`: he had just died
+there), as `throughGreenToTheKiln` once on main. Not run: MAP17 5 to 11, 13 to 19, MAP20's other modes.
+
 Left, one call each: MAP08 204 (`by=[((224, 1440), (0, 1))]` on the office's `bars`), MAP07 101 (the same `by=` for
 map_hinges7's `bars`, frame 101's mouth), MAP34 201 (the pane's sector number to `cut_behind`).
