@@ -757,15 +757,6 @@ of its own**; the one thing open that is named here is MAP27's (the keepers' thi
     show that parts in some earlier maps too"): hangs on the item above; nothing to show while no part of Entryway is
     a room of the Institute. Listed also under "Across the maps: seen early, explained later".
 
-- **MODE 17 to be made steady** (found 2026-12-23 in the last round of `map21-test-frame`; small, a test's mend, no change
-  of play; not started): `hoAsleepAgain` fails now and then ("1 awake"), on main's code too. The mode puts the spine's
-  138 monsters AFTER back to sleep and 150 tics later wants none awake; but the shot before it has also woken some 40
-  of the wings' monsters, which the mode does not hold in its list and leaves awake, and lost souls born after the list was made
-  (a pain elemental's, by the look of it). They walk on into H after the player and hit a sleeper on the way (seen: a cacodemon's ball, a lost soul's charge), which
-  wakes with that attacker for its target. To do: `SpineAsleep` (`src/zscript/half25.zs`) stills every monster AFTER, not
-  the spine's alone, and takes the late lost souls and the shots in the air away; then the mode ten times with none failed. Tried in a scratch
-  package of main's code with the sleep and the check repeated in one run: none failed in 35, where 6 in 26 had. **C**.
-
 ### MAP26 "Any Door Will Do"
 
 The fifth version (built 2026-12-22: "MAP26 "Any Door Will Do": the fifth version (built 2026-12-22)", at the end:
@@ -73223,7 +73214,7 @@ frame; the first shows the stand beside the machine, the fourth has the open lea
   monster of the spine awake after the test had put it to sleep); main's package 4/0 in 21 runs. The test's
   own, not the stand's or the wreck's: with the sleep and the check repeated in one run it failed 6 times in 26 on
   main's package of 12-23, which has neither (this task's package: 1 in 60, the same
-  sleeper hit by the same cacodemon). What wakes them, and the mend: "Owed", MAP25.
+  sleeper hit by the same cacodemon). What wakes them, and the mend: "MAP25: MODE 17 made steady", below.
 - MAP28: MODE 3 140/0 (and 140/0 before), 4 24/0 and 5 14/0 (twice each), 7 100/0, 9 66/0, 10 127/0, 13 30/0, 14 16/0, 16 38/0,
   30 8/0; the views 6, 8, 11, 12, 17, 28, 29 ran through.
 - `portalcheck.py`: 172 clean in both maps; no portal shows more than on main. `mapcheck.py`: two new SLOTs in each of MAP25
@@ -73251,3 +73242,13 @@ scripts, nothing else.
   `/home/vadim/ajar-novella/game/places.md` follows the game after the merge.
 - How the door comes from the test frame on the 14th's evening to leaning NOW in MAP25's start hall ("Owed", MAP22).
 - MAP21's proof took 2,766 MB of the build's 3 GB: a further door action in it may not fit.
+
+## MAP25: MODE 17 made steady (2026-12-24)
+
+A test's mend, no change of play (`src/zscript/half25.zs`; `SpineAsleep` is called by MODE 17 alone). `hoAsleepAgain` failed now and
+then: the shot also wakes some 40 of the wings' monsters, which the mode left awake; they walked into H and hit a sleeper.
+`SpineAsleep` now puts every monster AFTER back on its spot asleep (about 183, the spine's 138 among them; a dormant one is left
+alone) and takes away the shots in the air and any lost soul born after the start (none was seen in these runs).
+Runs, on a quick build: **MODE 17 ten times 4/0**. By count, 150 tics after the sleep, 20 times in one run of a scratch package: before
+the mend 42 others awake each time, after it none and no shot in the air. The old code did not fail in this task's own 44 repeats, so
+the count is the proof, not the passes. MODES 1 to 4, 6 to 10, 13 to 16, 18 to 21, 23, 40 once each: none failed.
