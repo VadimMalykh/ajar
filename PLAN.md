@@ -74114,3 +74114,66 @@ fought walk in it): the proof as before (16 door actions, 4,299,141 states, 0 st
 1 (107), 2 (17), 9 (49), 44 (10); MAP24 MODE 6 (96); MAP25 MODE 23 (11); MAP28 MODE 5 (16) and 9 (66); MAP20 MODE 10
 (33): 0 failed in each. Not fought by script and not played by Vadim: the six monsters NOW of the lift's room, the two
 lodgers among the other monsters.
+
+## MAP22: the hotel NOW behind door 1 (built 2026-12-24)
+
+Task `map22-hotel-now`, built by a worker on Opus from the session's settled design. Door 1 of MAP22's old bus was Doom's
+stone; MAP10, the same square on the same night, has the hotel behind it. Now MAP22 has it too.
+
+**In the level** (`tools/map_dayreturn.py`, "THE HOTEL NOW"). Door 1 NOW is a fixed doorway (number 10: line ids 160 and
+260), both ways, onto the hotel NOW: MAP02's ground floor lifted by the calls MAP10 uses (`ajarmap.excerpt` of
+`map_hinges2.m`, `sidetrace.blind`), at MAP10's place, which is THEN's hotel less (0, 12288) exactly (asserted). Compared
+sector by sector and line by line with MAP10's: the same 153 sectors, no line different but the doorway's numbers.
+Nothing collided: the level's control sectors lie west of everything, the hotel among it.
+- Rooms 101 to 104 open, 105 and 106 nailed up; frame A's rectangle poured full in the lobby's floor, frame B's outline
+  bricked over the gallery's doorway, the doorway itself a blind recess.
+- MAP10's company (5 zombies, 5 imps, 2 sergeants) and pick-ups (shotgun, shells, clips, stimpacks, the lobby's armour),
+  standing. Not tid 2201: the turn does not wake them. The part "hotel now" of the budget: 12 monsters, 460 health,
+  ammunition 5.24 times that at skill 3, with nothing added. They are the last of the fights' things, so that no
+  other monster's place in the thinning by skill moved.
+- An optional place: no door, no key, no frame, no stand.
+- The route board NOW: lamp 1 is lit for good, as MAP10's; 3, 5 and 6 as they were. Door 5 is still stone.
+
+**MAP22's own against MAP10's**: no RED leaning there; no Stray door's place in the kitchen (plain wall); no fixed old
+bones on the gallery. The bones come by the law (`then.zs`, `kennel.zs`): the baron the turn brings onto the gallery
+THEN, killed there, lies NOW at the twin of the spot he fell on, a step 24 high. Mind the law's other half, as
+everywhere in MAP22: while the clocked door hangs nowhere, a baron still alive THEN shows NOW as his bones as well.
+The bones open no way: the highest floor to stand on in the lobby is 40 (the desk, the sofa's back), bones on it and a step
+up from them reach 88, the gallery is at 112; the nailed doors and the recess's back are one-sided walls.
+
+**The automap** needed nothing: it goes by the time's half of the map.
+
+**Numbers**: 239 monsters at skill 3 (227 before; 123, 184, 239, 239 by skill); the bound of 250 is untouched. With the
+two lodgers of task `map22-lodgers` 241.
+
+**The model** (`tools/puzzle22.py`): a region hotelN and the walk sqN to hotelN and back. 10 door actions, 1,454,656
+states (1,387,744 before), 0 stuck, lost for good only bayN and bayT. In the build 2029 MB at its peak (the cap is 3 GB)
+and 360 s, on a machine under a load of 45 to 60; about 170 s of processor time by itself.
+
+**MODE=25** (`tools/smoke_MAP22_25.cfg`, TIMEOUT=600; `Hotel25` in `map22.zs`), 24 checks: the company counted, none of it
+the square's; no door, key, frame or fixed bones, one portal line in the place; in by door 1 and out by real movement; 101
+to 104 open to USE, 105 and 106 not; frame A's floor whole and walked over; frame B's doorway blind; no bones NOW before the
+turn, none while the baron THEN lives with the times joined; killed THEN by the script, his bones NOW at the twin of
+where he fell; from a hell knight's bones under the gap in the gallery's rail no way up. Then 13 views (and one before the
+kill), a picture each.
+
+**Checks**, on the package of commit b3bf322d (against main's it differs in `MAP22.wad` and `map22.zs` alone):
+- The build: MAP22 NOW's square against MAP10's 0 differences (`squarecheck --strict`; a bus's door places are set aside
+  there, so door 1's stone was in no table), doorfacecheck 0.
+- `mapcheck` new against main: two WALL lines (the torches of the upstairs hall, scenery out of reach, as in THEN's copy
+  and in MAP10) and the two SLOT lines at the kitchen's counter that THEN's kitchen has; `thingcheck` 0; `itemcheck` the
+  one OUT OF REACH of before (the prize on the gallery THEN).
+- MAP22's modes, 0 failed in each: 1 (124 checks), 2 (14), 8 (34), 9 (34), 11 (24), 12 (1), 14 (19), 15 (6), 16 (7), 18
+  (351), 19 (3), 20 (607), 21 (2), 22 (3), 23 (4), 25 (24), 40 (10); 3, 4, 5, 6, 7, 10, 13 and 17 are pictures without
+  checks: run to their end. MAP10 MODE=1 (it has
+  no checks of its own): its 12 ambushers come, as ever.
+- `portalcheck`: for door 1 NOW (portal 160) the same one sector with `--shown` as for MAP10's door 1 (151) and for THEN's:
+  the square's west strip; the hotel's side (260) clean. So nothing viewed with `glesview`.
+- **What it costs** (`stat vm`, the square NOW from the start's place, the company asleep to begin with, main's package and
+  this one side by side, three runs of ten readings each): scripts 397 ms a ten tics before, 493 after (209..555 and
+  139..798), calls 369,000 and 466,000. About a quarter more, on a machine under a load of 57, where the runs of one
+  package differ by as much. With every monster killed both are the same (39..100 ms, 70,000 to 92,000 calls): what is added
+  is the twelve monsters, and one more open door for every monster to look through (`AjarSense`).
+
+**Not checked**: nothing played by hand; the fight in the hotel NOW (no monster was fought there); the frame rate on Vadim's
+machine; a monster of the square led in through door 1 or one of the hotel's led out (the doorway is built as the others).
