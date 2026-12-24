@@ -577,7 +577,17 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
     its shotgun; the baron's bones on the gallery NOW by the level's law, where he fell THEN; the model's region hotelN
     (1,454,656 states). Optional: nothing the way out needs is there. Not played by Vadim, and no fight fought there.
   - **PINK's room over the depot**, MAP10's room at both times, entered NOW by an iron fire stair let down THEN (a sixth
-    long cause): a rough version for his play first, in flight (task `map22-pink-room`), not to be merged before he played.
+    long cause): a rough version for his play first (task `map22-pink-room`, worktree `.wt/ajar/map22-pink-room`, `MAP=MAP22
+    ./run.sh` there), not to be merged before he played. **Built rough 2026-12-24** (commit b24cda3a there, `tools/pinkroom22.py`,
+    MODE=26; its notes are that branch's last PLAN.md section): the stair is three thin iron treads and a landing as moving
+    3D floors. Sent back the same evening before his play, in flight when this was written: the stair held up read as loose
+    planks and the parked bus hid it (rails, a counterweight, seen from the yard's two entries), THEN's room plain, the catch
+    a thing of the depot. **Waits for his play**, then: the model's region, the stair's trace in MAP10's and MAP28's yards,
+    the filled doorway's trace in MAP10's room, the looks.
+  - **Found by that worker, in main too by its word (not run on main's package): pushing about 3 seconds into the bus's
+    door 3 (GREEN's shut far side; the level has no GREEN, so its portal is never emptied) takes him to the other time, both
+    ways, from the level's start.** The mend is task `map22-door3-shut` (the GREEN half of `AjarDayReturn.ShutFar`, a check
+    in MODE=27), in flight when this was written; to be merged by itself, no word of his needed.
   - **The station NOW behind door 5**: owed, door 5 stays stone until its design is put to him, after the hotel is played.
     Not settled: MAP10 fights 52 monsters there, too many for MAP22; YELLOW leans there NOW in MAP10 and THEN in MAP22,
     so what stands on the platform NOW before he takes it THEN needs a rule the game does not have.
@@ -74437,3 +74447,7 @@ kill), a picture each.
 
 **Not checked**: nothing played by hand; the fight in the hotel NOW (no monster was fought there); the frame rate on Vadim's
 machine; a monster of the square led in through door 1 or one of the hotel's led out (the doorway is built as the others).
+
+**Joined with the lodgers and checked together** (the last round, 2026-12-24, the package of d54d142d, main's lodgers in
+it): the proof 10 door actions, 1,454,656 states, 0 stuck; MAP22 MODE=25 24 checks, 24 27, 1 124, 2 14, 14 19, 18 351,
+20 607, 0 failed in each. 241 monsters at skill 3 with the two lodgers.
