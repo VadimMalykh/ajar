@@ -193,9 +193,12 @@ def far(a, b, out, colour, color=None):
     ajarmap.recess(m, a, b, out, 0, far_id(colour), HALL_F, far_colour=colour, tag=LINE, color=color)
 
 
-def window(box, ends, sill=40, top=160):
-    """A window through a wall: the sector `box`, glass on the two lines `ends`."""
-    m.sector(rect(*box), floor=sill, ceil=top, light=200, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+def window(box, ends, sill=40, top=160, by=()):
+    """A window through a wall: the sector `box`, glass on the two lines `ends`. `by`: the doors beside it in the same
+    wall, each (a point of its mouth, out): the sector is cut behind each one's portal line (ajarmap.cut_behind)."""
+    i = m.sector(rect(*box), floor=sill, ceil=top, light=200, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+    for mouth, out in by:
+        i = ajarmap.cut_behind(m, i, mouth, out)
     for p, q in ends:
         m.line(p, q, **GLASS)
 
@@ -312,7 +315,8 @@ m.line((-8, 320), (-8, 384), special=130, args=(HOPPER_N,), playeruse=True,     
        mid=I1.T("CL") if LOOK else "AJLEVR", exact=True, id=LEVER_ID)
 sign(*LEVER, (-1, 0), "EX", "STORES", oh=128)
 # the window onto the press hall: the press's checker is seen from here
-window((640, 48, 768, 144), [((640, 48), (640, 144)), ((768, 48), (768, 144))])
+window((640, 48, 768, 144), [((640, 48), (640, 144)), ((768, 48), (768, 144))],
+       by=[((640, HY), (1, 0)), ((768, HY), (-1, 0))])                       # (frame 101, RED's far side)
 sign((640, 48), (640, 144), (1, 0), "EX", "PRESS", oh=160)
 sign((768, 144), (768, 48), (-1, 0), "LA", oh=160)
 # steel door A, and the passage beyond it into the press hall
@@ -620,10 +624,12 @@ m.sector(rect(2192, -192, 2320, 0), floor=0, ceil=128, light=120, color=tint(DIM
 m.sector(rect(2192, 128, 2288, 320), floor=0, ceil=128, light=120, color=tint(DIM), special=1024,
          **dress(wall="CK", ftex="FC", ctex="KC"))
 # the windows into the kiln and labelling
-window((1600, -416, 1728, -320), [((1600, -416), (1600, -320)), ((1728, -416), (1728, -320))])
+window((1600, -416, 1728, -320), [((1600, -416), (1600, -320)), ((1728, -416), (1728, -320))],
+       by=[((1600, KY), (1, 0))])                                           # (frame 103)
 sign((1728, -320), (1728, -416), (-1, 0), "CO", "KILN", oh=160)
 sign((1600, -416), (1600, -320), (1, 0), "PU", oh=160)
-window((1600, 848, 1728, 944), [((1600, 848), (1600, 944)), ((1728, 848), (1728, 944))])
+window((1600, 848, 1728, 944), [((1600, 848), (1600, 944)), ((1728, 848), (1728, 944))],
+       by=[((1600, LY), (1, 0))])                                           # (frame 104)
 sign((1728, 944), (1728, 848), (-1, 0), "CO", "LABELS", oh=160)
 sign((1600, 848), (1600, 944), (1, 0), "AR", oh=160)
 route_board(2176, 896, (0, -64), WING)

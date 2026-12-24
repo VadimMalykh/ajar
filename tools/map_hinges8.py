@@ -352,14 +352,18 @@ def squeeze(a, b, out, floor, near, far, thick=16, plates=((), ())):
             over(p, q, _wall(tag))
 
 
-def bars(a, b, out, floor, near=None, far=None, thick=16, sill=32):
+def bars(a, b, out, floor, near=None, far=None, thick=16, sill=32, by=()):
     """A barred opening in a wall: to look and shoot through. In a look, `near`
     and `far` are the walls it is cut through on either side. `sill`: how high
-    over the floor it starts."""
+    over the floor it starts. `by`: the doors beside it in the same wall, each
+    (a point of its mouth, out): the sector is cut behind each one's portal
+    line (ajarmap.cut_behind)."""
     c = (a[0] + out[0] * thick, a[1] + out[1] * thick)
     d = (b[0] + out[0] * thick, b[1] + out[1] * thick)
-    m.sector([a, b, d, c], floor=floor + sill, ceil=floor + 96, light=170, wall=HOLE,
-             ftex="AJTRIMF", ctex="AJTRIMF")
+    i = m.sector([a, b, d, c], floor=floor + sill, ceil=floor + 96, light=170, wall=HOLE,
+                 ftex="AJTRIMF", ctex="AJTRIMF")
+    for mouth, way in by:
+        i = ajarmap.cut_behind(m, i, mouth, way)
     m.line(a, b, mid="AJWIN", midboth=True, blocking=True)
     over(a, b, _wall(near))
     over(c, d, _wall(far))
@@ -529,7 +533,8 @@ recess((-288, 1520), (-224, 1520), (0, -1), 0, far_id(VIOLET), 101, far_colour=V
 for a, b in (((-320, 1776), (-192, 1776)), ((-192, 1776), (-192, 1840)), ((-320, 1776), (-320, 1840))):    # nothing but you stands under the shutter
     m.line(a, b, blockmonsters=True)
 squeeze((-440, 1440), (-392, 1440), (0, 1), 0, "SH", BACK, thick=80)         # the hatch, from the showroom
-bars((32, 1440), (96, 1440), (0, 1), 0, "SH", BACK, thick=80)                # the showroom's window on the dock
+bars((32, 1440), (96, 1440), (0, 1), 0, "SH", BACK, thick=80,
+     by=[((0, 1440), (0, 1))])                                               # the showroom's window on the dock (frame 106 beside it)
 bars((304, 1440), (368, 1440), (0, 1), UP, "SH", BACK, thick=80)             # and the office's
 ajarmap.way_home(m, NX, NY, BLUE, only=True)
 m.sector(rect(-288, 1856, -224, 1936), ceil=96, light=160, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
