@@ -73687,3 +73687,20 @@ MAP23 103, 123, 202, 222 | MAP24 143, 243 | MAP25 202, 262 | MAP26 104, 107, 109
 **What the viewing does not hold.** The maps as they stand at their start: a floor or ceiling that a lift, a flood or a
 switch moves later was not viewed at its other height. The monsters a map starts
 with are gone; those that come later walk through some views.
+
+**Mend B tried, not made (2026-12-24).** Tried on main's package with the recesses' ceilings moved by a test script;
+no map and no script of the game is changed.
+- With no door hung the recess is never seen or entered: its mouth is a closed face (the empty frame's, the door shut,
+  AFTER the boards). The lamp is painted on the ceiling's flat. It is plainly seen in one case, a door hung in its own
+  doorway, which is then a plain doorway one walks through: YELLOW in 153 on the eve (AFTER in 133 it is id's door).
+- The least height is the frame's, 128 over the sill: the recess lies between the eye and the line, so a ceiling at 128
+  or over is outside a frame 128 high from every stand. Viewed at full light through the frame S (146, 126) onto 343, 341,
+  342 and 323, 321, 322, through 151 onto 343, and back from 344: at 129 and at 136 not a block differs, at 124 some do.
+- Why it is not made: raised for good, YELLOW's own doorway on the eve shows a hollow 40 deep over the head and the band
+  over the door is gone. The recess's ceiling is also the mouth's height: every mouth gets 4 higher (108 to 112, 92 to 96)
+  and a leaf in 151 with it; a cyberdemon is 110 high (not tried). And AFTER sectors 44 and 152 are live Doom doors, shut
+  in the map: only hinge.zs (AfterSector, Slave) can raise them.
+- The strip shows through a hinge doorway 108 high too: YELLOW in 151 onto 343, and AFTER 131 onto 323 (there 152 follows
+  131's door, Slave, and the raise tried did not hold).
+- Where the strip is gone, GLES draws what OpenGL does: over 343's lintel the lintel as a beam with the room's own ceiling
+  above it.
