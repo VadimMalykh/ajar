@@ -1171,6 +1171,38 @@ def window(m, a, b, out, floor, *, sill=40, top=96, wall="AJWALL", color=None):
     m.line(a, b, mid="AJWIN", midboth=True, blocking=True)
 
 
+def cut_behind(m, i, mouth, out):
+    """Sector `i` (a window, a yard) cut in two 1 behind the portal line of the door beside it: `mouth` a point of the
+    mouth of that door's recess() and `out` its way, axis-parallel. Both halves are the same in everything; the line
+    between them shows nothing and stops nothing. Call it right after the sector is made. Returns the number of the
+    half behind (the half before the line keeps `i`).
+
+    Why: the GLES renderer (Vadim's) has no clip plane at a door's far side, it only leaves out what has no corner on
+    the seen side of the portal line. A window in the door's own wall, one sector from before that line to behind it,
+    was so drawn whole, its sill a slab across the room seen through the door (PLAN.md, "The GLES doors viewed")."""
+    from udmf import _clockwise
+    at = mouth[0] * out[0] + mouth[1] * out[1] + DEPTH + 1
+    a = (at * out[0], at * out[1])
+    b = (a[0] - out[1], a[1] + out[0])
+    poly, s = m.polys[i], m.sectors[i]
+    halves = [[tuple(int(c) if c == int(c) else float(c) for c in p) for p in h] for h in _halves(poly, a, b)]
+    assert len(halves) == 2, f"sector {i} does not cross the line {at} {out}"
+    behind, before = sorted(halves, key=lambda h: -max(p[0] * out[0] + p[1] * out[1] for p in h))
+    new = [p for p in behind if p in before]
+    assert len(new) == 2, new
+    if s["wall"] not in m.align:             # a wall laid from its own start: its second piece goes on where the first ends
+        for p, q in zip(poly, poly[1:] + poly[:1]):
+            if any(v not in (p, q) and _on((p, q), v, v) for v in new):
+                assert frozenset((p, q)) not in m.lineprops, (p, q)
+                m.line(p, q, exact=True)
+    m.polys[i] = _clockwise(before)
+    notes = {k: v for k, v in s.items() if k.startswith("d_")}
+    j = m.sector(behind, **{k: s[k] for k in ("floor", "ceil", "light", "wall", "ftex", "ctex", "color", "side", "id",
+                                              "special", "lift")}, raw=dict(s["raw"]), **notes)
+    m.line(*new, upper="-", lower="-")
+    return j
+
+
 def opening(m, a, b, out, floor, *, thick=16, color=None):
     """A plain open way through a wall `thick` deep, a-b its 64-wide mouth."""
     c = (a[0] + out[0] * thick, a[1] + out[1] * thick)
