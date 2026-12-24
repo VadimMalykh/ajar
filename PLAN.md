@@ -40,13 +40,19 @@ end, with how the check was made and what it cannot see.
 made in MAP17, MAP08 106 and MAP20). His GLES renderer does not clip what lies behind an open door's far side. Every door
 `tools/portalcheck.py` names (130 places) was looked through under it: "The GLES doors viewed (2026-12-24)", at the end of this file, with the mends
 proposed, none of which moves a door or touches a puzzle. Seen, and left to mend: MAP27 321, 322, 323 and on the eve 341,
-342, 343, 151, 153 (the door's own recess; its mend is tried and does) | MAP08 204 | MAP34 201 | MAP07 101 (the window
+342, 343, 151, 153 (the door's own recess; **the raise, mend B, was tried and is not made**: a plain doorway, YELLOW in
+its own 153, gets a hollow over the head, the mouth and the leaf grow with the ceiling, and AFTER two recesses are live
+doors only `hinge.zs` can raise; what GLES shows is a ceiling with a lamp over the lintel, the right picture a beam
+floating under the room's ceiling, no better. Claude's advice: leave them; a mend would be `hinge.zs` raising a recess only
+while its line leads elsewhere. **Waits for Vadim's word.** "Mend B tried", at the end) | MAP08 204 | MAP34 201 | MAP07 101 (the window
 beside the door, small; `ajarmap.cut_behind` does it, as in the mended ones; they wait for Vadim's word). Mended
 2026-12-24: MAP17 101, 103, 104, 201 | MAP20 151 | MAP08 106 ("Mend A made"). MAP20 151 still shows a dark band
-of water from BLUE's far side: its own stub's, not the yard's; not mended. In the others nothing shows.
+of water from BLUE's far side: its own stub's, not the yard's. `recess()` gives the stub (behind the portal line) the
+recess's water tag and nothing needs it wet (a reader, 2026-12-24); the mend, task gles-map20-stub-water: a stub with no
+water tag in MAP20's frames, 151 first, viewed from the frame's own side too (the water may show an edge on the empty
+frame's picture). In the others nothing shows.
 **To build (Claude on Fable, 2026-12-24, after the sheets): all 17, the small ones too**, since they are two mends: A (the
-window's or yard's sector cut along the door's line), which does; B (the recess's ceiling raised) in MAP27
-once the recess is looked at with no door hung. The lab PASS is not mended. Not viewed and still open: MAP26 105, 106 and 253, END 102 and 201, the labs EIGHT,
+window's or yard's sector cut along the door's line), which does; B (the recess's ceiling raised) in MAP27 does not (above). The lab PASS is not mended. Not viewed and still open: MAP26 105, 106 and 253, END 102 and 201, the labs EIGHT,
 LEFT and most of HINGE, the names `portalcheck.py --tall` adds in MAP20, 26, 29, 30, and floors that move later in play.
 
 MAP01 to MAP16: nothing owed but what "New doors in maps 8 to 13", below, holds (the new doors, and the blank
