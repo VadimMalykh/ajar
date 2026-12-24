@@ -391,8 +391,8 @@ class AjarEmitterWreck : Actor
 //     the same levers are dead (said what a press does);
 //     the desk's panel at both times with the clocked door in the test frame (posed; tools/smoke_MAP21_9.cfg)
 //  45 the test frame, the machine shut and the night keys' box: views (tools/smoke_MAP21_45.cfg shoots every 70 tics)
-//  46 the goods lift, walked: THEN called, ridden, the stores, the office and the sill; NOW the bridge (a secret), the
-//     sill by a hell knight's bones, the car sent down by a shot through 104, the shaft not run across, the door in
+//  46 the goods lift, walked: THEN called, ridden, the stores and the office; NOW the bridge (a secret), the
+//     car sent down by a shot through 104, the shaft not run across, the door in
 //     hand through the stores and up the stair (TIMEOUT=1200)
 //  47 the goods lift: views (tools/smoke_MAP21_47.cfg shoots every 35 tics, two a view)
 class LongRunTest : EventHandler
@@ -2023,7 +2023,7 @@ class LongRunTest : EventHandler
 		if (S()) Use(mo, 270);
 		if (S()) Wait(80);
 		if (S()) { Check("rodeUp", CarAt(-40) && abs(mo.pos.z + 40) < 0.01, CarInfo() .. " " .. Where(mo)); Next(); }
-		// the office THEN: its lever (away and back), the porter's box, the strongroom empty and its hatch shut
+		// the office THEN: its lever (away and back)
 		if (S()) Go(mo, 1904, OFF + 624);
 		if (S()) Go(mo, 2064, OFF + 576);
 		if (S()) { Check("inTheOfficeThen", InThen(mo) && abs(mo.pos.z + 40) < 0.01 && mo.pos.x > 2032, Where(mo)); Next(); }
@@ -2033,13 +2033,6 @@ class LongRunTest : EventHandler
 		if (S()) Use(mo, 270);
 		if (S()) Wait(80);
 		if (S()) { Check("calledBackToTheOffice", CarAt(-40), CarInfo()); Next(); }
-		if (S()) Go(mo, 2100, OFF + 624);
-		if (S()) Go(mo, 2270, OFF + 624);
-		if (S()) Go(mo, 2392, OFF + 624);
-		if (S()) { Check("onTheSillByThePortersBox", abs(mo.pos.z - 8) < 0.01, Where(mo)); Next(); }
-		if (S()) Use(mo, 0);
-		if (S()) Wait(3);
-		if (S()) { Check("hatchLockedThen", h.said == "Locked for the night.", h.said); Next(); }
 		// back over the car and out to 123, NOW
 		if (S()) Go(mo, 2100, OFF + 624);
 		if (S()) Go(mo, 1744, OFF + 624);
@@ -2058,19 +2051,6 @@ class LongRunTest : EventHandler
 		if (S()) Go(mo, 1744, 624);
 		if (S()) Go(mo, 2150, 624);
 		if (S()) { Check("overTheBridgeNow", !InThen(mo) && abs(mo.pos.z + 40) < 0.01 && mo.pos.x > 2100, Where(mo)); Check("officeSecretCounted", level.found_secrets == secretsWas + 1, String.Format("%d then %d", secretsWas, level.found_secrets)); Next(); }
-		// the sill: not without bones; by a hell knight's, killed THEN on the porter's box
-		if (S()) Go(mo, 2280, 624);
-		if (S()) { running = true; Next(); }
-		if (S()) Push(mo, 0, 40);
-		if (S()) { running = false; Check("noWayUpTheSillWithoutBones", mo.pos.x < 2340 && abs(mo.pos.z + 40) < 0.01, Where(mo)); Next(); }
-		if (S()) Go(mo, 2200, 624);
-		if (S()) { KillThen(2320, 624); Next(); }
-		if (S()) Wait(10);
-		if (S()) { let st = StepAt((2320, 624)); Check("bonesUnderTheSill", IsKnightsStep(st), StepInfo(st)); Next(); }
-		if (S()) Push(mo, 0, 60);
-		if (S()) { Check("onTheSillByTheBones", abs(mo.pos.z - 8) < 0.01 && mo.pos.x > 2352, Where(mo)); Check("sillSecretCounted", level.found_secrets == secretsWas + 2, String.Format("%d then %d", secretsWas, level.found_secrets)); ClearBones(); Next(); }
-		if (S()) Go(mo, 2392, 624);
-		if (S()) { Check("sphereTaken", mo.FindInventory("PowerInvulnerable", true) != null, Where(mo)); Next(); }
 		if (S()) Go(mo, 2100, 624);
 		if (S()) Go(mo, 1744, 624);
 		if (S()) { Check("backOverTheBridge", abs(mo.pos.z + 40) < 0.01, Where(mo)); Next(); }
@@ -2116,14 +2096,14 @@ class LongRunTest : EventHandler
 		1350, 8680, 1,     1512, 8790, 5,     0,   //  0 THEN the doorway from the pocket
 		1550, 8792, 1,     1900, 8826, -60,   0,   //  1 THEN the landing, the car down
 		1550, 8792, 1,     1900, 8826, -60,   1,   //  2 THEN the car up
-		2060, 8880, 1,     2352, 8800, -20,   1,   //  3 THEN the office, the box and the sill
+		2060, 8880, 1,     2352, 8800, -20,   1,   //  3 THEN the office
 		1550, 600, 1,      1900, 634, -60,    1,   //  4 NOW the car up
 		1550, 600, 1,      1900, 634, -60,    0,   //  5 NOW the car down
 		1826, 770, -159,   2150, 800, -185,   0,   //  6 NOW the stores
 		1380, 660, 1,      1512, 784, -5,     2,   //  7 NOW the stair's top in the corridor, its door open
 		1826, 8962, -159,  2150, 8992, -185,  0,   //  8 THEN the stores
 		1960, 8890, -159,  1880, 8736, -170,  0,   //  9 THEN on the car, down: its post
-		2060, 688, 1,      2352, 608, -20,    1,   // 10 NOW the office and the sill
+		2060, 688, 1,      2352, 608, -20,    1,   // 10 NOW the office
 		1740, 784, -159,   1540, 784, -60,    0,   // 11 NOW the stair from its foot
 		1700, 8850, 1,     1750, 8720, 0,     1,   // 12 THEN the landing's lever
 		1380, 660, 1,      1512, 784, -5,     0,   // 13 NOW the stair's top shut, flush

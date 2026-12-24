@@ -58,13 +58,13 @@ Places (NOW's coordinates; x east, y north):
             their glass (and on the floor before them), and the board of honour
             hangs whole on the south wall east of them; NOW where the boards
             hung.
-  goods lift  east of the corridor (1520..2432, 528..720, -40), its doorway in
+  goods lift  east of the corridor (1520..2352, 528..720, -40), its doorway in
             the pocket's stretch: a landing, the shaft (256 across, the car
-            its whole floor), the dispatch office, the strongroom's sill in its
-            east wall; north of the shaft's foot the stores (-200). THEN the
-            car is ridden; NOW it stands where it was left, a bridge or an
-            open shaft, and the stores' back stair climbs to the corridor
-            (section 7b; a fourth cause, 14, beside the main chain: no frame).
+            its whole floor), the dispatch office; north of the shaft's foot
+            the stores (-200). THEN the car is ridden; NOW it stands where it
+            was left, a bridge or an open shaft, and the stores' back stair
+            climbs to the corridor (section 7b; a fourth cause, 14, beside the
+            main chain: no frame).
 Room doors NOW are Doom's (BIGDOOR2, USE); THEN the same doorways are the
 institute's doors, locked for the night. The checks: src/zscript/map21.zs.
 """
@@ -833,20 +833,19 @@ for x, y, k in ((LX + 300, 300, 18), (LX + 700, 120, 19), (LX + 820, 520, 20), (
 # =================================================================================================
 # 7b. THE GOODS LIFT (a fourth long cause, beside the main chain: no frame, no stand, nothing the chain needs)
 # =================================================================================================
-# A first, rough version (2026-12-24). West to east: the doorway in the corridor's east wall, in the pocket's stretch;
+# A first version (2026-12-24). West to east: the doorway in the corridor's east wall, in the pocket's stretch;
 # the landing; the shaft, the room's whole depth and 256 across, so that no run crosses it (tools' note "gaps are run
-# across"); the dispatch office; the sill of the strongroom in the office's east wall, 48 over its floor. North of the
-# shaft's foot the stores. The car is the shaft's floor, at both times one cause's (CAR_CAUSE: 0 down, found; 1 up), as
-# MAP24's hoist. THEN the levers call and send it (landing, office, stores, a post on the car itself), and a target on
-# the landing's north wall is seen from frame 104 NOW through the clocked door. NOW it stands where it was left.
-# Nothing is lost. THEN each place has a lever of its own, so the car always comes. NOW: up, the way is level; down, the
-# shaft's floor is open to the stores, whose back door opens from inside onto the stair to the corridor. Every way is
-# 64 wide or more, for a door in hand too, and nothing here takes a door.
+# across"); the dispatch office. North of the shaft's foot the stores. The car is the shaft's floor, at both times one
+# cause's (CAR_CAUSE: 0 down, found; 1 up), as MAP24's hoist. THEN the levers call and send it (landing, office, stores,
+# a post on the car itself), and a target on the landing's north wall is seen from frame 104 NOW through the clocked
+# door. NOW it stands where it was left.
+# Nothing is lost (tools/puzzle21_lift.py). THEN each place has a lever of its own, so the car always comes. NOW: up,
+# the way is level; down, the shaft's floor is open to the stores, whose back door opens from inside onto the stair to
+# the corridor. Every way is 64 wide or more, for a door in hand too, and nothing here takes a door.
 CAR_DOWN, CAR_UP = -200, LOW
 LIFT_WAY = (1504, 544, 1520, 624)                       # the doorway, 80 wide, 112 high
 LANDING = (1520, 528, 1776, 720)
 OFFICE = (2032, 528, 2352, 720)
-SILL, SILL_Z = (2352, 560, 2432, 688), LOW + 48         # the strongroom's recess
 STORES = (1808, 736, 2192, 864)
 STORES_WAY = (1840, 720, 1968, 736)                     # from the car's north side, at the shaft's foot
 CAR_BOX = (1776, 536, 2032, 712)                        # the car between its rails; 8 beyond them to the walls
@@ -859,7 +858,6 @@ SHAFT_WALL = PU
 FOOTPRINT = dict(ftex="AJIFR2")
 CRATE = dict(side="AJDSTOR", ftex="AJDSTOF")
 LANDING_CRATE = (1568, 672, 1632, 720)
-PORTER_BOX = (2304, 592, 2352, 656)                     # THEN: 24 high under the sill (NOW gone)
 OFFICE_DESKS = [(2144, 528, 2240, 576), (2112, 680, 2208, 720)]
 DOCKETS = (2224, 688, 2288, 720)
 STORE_RACKS = [(1872, 832, 2128, 864)]
@@ -924,16 +922,11 @@ for c in t.copies:
     c.room(first, **here, **(dict(special=1024) if c.now else {}))
     if c.then:
         feats = [(r, box(40, "DT", "DS", LOW)) for r in OFFICE_DESKS]
-        feats += [(DOCKETS, dict(floor=LOW + 96, ftex=ap("RT", "racks"), side=ap("RS", "racks"))),
-                  (PORTER_BOX, dict(CRATE, floor=LOW + 24))]
+        feats += [(DOCKETS, dict(floor=LOW + 96, ftex=ap("RT", "racks"), side=ap("RS", "racks")))]
     else:
-        feats = [(r, FOOTPRINT) for r in OFFICE_DESKS + [DOCKETS, PORTER_BOX]]
+        feats = [(r, FOOTPRINT) for r in OFFICE_DESKS + [DOCKETS]]
     fit(c, (first[2], OFFICE[1], OFFICE[2], OFFICE[3]), feats, **here)
     hang(c, (2080, 720), (2208, 720), "NB")                                     # the clock
-    # the strongroom's sill
-    c.room(SILL, floor=SILL_Z, ceil=SILL_Z + 128, wall=AR, ftex=FR, ctex="AJTRIMF", side="AJTRIM",
-           **(dict(special=1024, light=136) if c.now else {}))
-    c.line((SILL[0], SILL[1]), (SILL[0], SILL[3]), upper=AR, **OVER)
     # the stores
     if c.then:
         feats = [(r, dict(floor=CAR_DOWN + 96, ftex=ap("RT", "racks"), side=ap("RS", "racks"))) for r in STORE_RACKS]
@@ -954,18 +947,10 @@ t.cause(1700, 624, CAR_CAUSE, 2, tag=CAR)                                       
 t.target(1546, 708, CAR_CAUSE, z=44)                                            # seen from 104 NOW, through the doorway
 t.locked(1540, 640, LOCKED)     # who says "Locked for the night." for every line with LOCKED: until 2026-12-24 the map had no
                                 # such thing, and the room doors THEN were silent too
-# the strongroom THEN: its inner hatch shut, in the recess's back wall; NOW Doom's stone where it was
-HATCH_IN = ((SILL[2], 592), (SILL[2], 656))
-th = t.then
-key = (th.look, AR, I1._shift(th.P(HATCH_IN[0]), th.P(HATCH_IN[1]), (1, 0)), "", "SAFE")
-th.cut(*HATCH_IN)
-th.line(*HATCH_IN, mid=I1.FACES.setdefault(key, f"AJID{th.look}{len(I1.FACES):02d}"), special=130, args=(LOCKED,),
-        playeruse=True, repeatspecial=True, exact=True, dontpegbottom=True)
-stone(t.now, *HATCH_IN)
 # the stores' back door and, NOW, its stair up to the corridor: both its doors open from inside alone (USE lines on
 # one side), the upper one flush with the corridor's wall. THEN the same door, locked for the night, and no more
 (bx, by1), (_, by2) = BACK_DOOR
-n = t.now
+n, th = t.now, t.then
 top, foot = (1504, by1, 1520, by2), (1776, by1, 1792, by2)
 n.room((1792, by1, bx, by2), floor=CAR_DOWN, ceil=CAR_DOWN + 96, wall=TRACK, ftex="FLAT20", ctex="FLAT20", light=120)
 d = n.room(foot, floor=CAR_DOWN, ceil=CAR_DOWN, wall=DOOM_DOOR, ftex="FLAT20", ctex="FLAT20", light=120)
@@ -1157,8 +1142,7 @@ ambush("lobby", "lobbyE", 1, CACO, 2, angle=180, after=3)
 first = len(m.things)
 ajarmap.ambush(m, 1, CYBER, t.then.P(CYBER_AT), angle=90, after=6, skill=3)
 mark("lobby", first)
-# --- the goods lift NOW (a first guess): a small company, the stores' plain reward, the office's behind its secret, and
-# on the strongroom's sill, 48 up, what only a big monster's bones lead to
+# --- the goods lift NOW (a first guess): a small company, the stores' plain reward, the office's behind its secret
 for x, y in ((1744, 700), (2080, 552), (1832, 840)):
     t.now.thing(x, y, 2028)                                                     # Doom's floor lamps, as the hall's
 items("lift", (1872, 776, 2049), (2160, 840, 2049), (1840, 792, 2048), (1872, 840, 2012), (2000, 840, 17),
@@ -1167,7 +1151,6 @@ put("lift", "stores", IMP, 2, 180)
 put("lift", "stores", DEMON, 1, 180)
 put("lift", "office", KNIGHT, 1, 180)
 put("lift", "office", SERGEANT, 2, 180)
-items("secrets", (2408, 624, 2022))
 items("night", (416, 912, 2015), (480, 912, 2015), (544, 912, 2015), (608, 912, 2015))   # the dead night room NOW
 items("secrets", (LX + 960, 320, 2019), (2176, 944, 2023), (2200, 920, 2018), (2160, 980, 2046))
 
