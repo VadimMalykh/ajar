@@ -81,13 +81,12 @@ class AjarLeftHanging : EventHandler
 	}
 	const TEST_X1 = 128; const TEST_X2 = 512; const TEST_Y1 = 528; const TEST_Y2 = 912;     // room A (NOW)
 	// the second version: the string line BEFORE (cause 17: 0 at A, 1 at B), its strings on yard A's ground (the
-	// strung one shows the string's flat, the other the ground's); the lodger NOW (bay C's 102 its home)
+	// strung one shows the string's flat, the other the ground's). The lodger NOW, bay C's 102 its home, keeps its own
+	// law (enemies.zs, AjarLodger.TimesLaw)
 	const LINE_CAUSE = 17;
 	const STRING_A = 2405; const STRING_B = 2406;
 	TextureID ground, cord;
 	int strung;
-	AjarLodger lodger;
-	bool lodgerLooked, lodgerGone;
 	// the belt THEN (cause 15; its sectors tagged 924: the belt, the grate before 123 and 123's recess), 2026-12-01:
 	// no crate ever stays in the way. One that has gone through a door hung in 123 is taken away once it is past the
 	// far portal (out of the pump bay THEN: MAP17's hopper's way); with 123 empty one that reaches the belt's end
@@ -143,7 +142,6 @@ class AjarLeftHanging : EventHandler
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
 		TendBelt(th, h, p);
 		ShowStrings(th);
-		TendLodger(th, h);
 		if (h && h.wayOutBuilt != built)
 		{
 			built = h.wayOutBuilt;
@@ -471,40 +469,6 @@ class AjarLeftHanging : EventHandler
 			int i;
 			while ((i = it.Next()) >= 0) level.sectors[i].SetTexture(Sector.floor, k == strung ? cord : ground);
 		}
-	}
-
-	// The lodger NOW (PLAN.md, "MAP24 "Left Hanging": the second version"): frames 102 and 105 only (its args,
-	// enemies.zs); gone at once while an old door hangs NOW in 102 (GREEN left in 122 or 142), and back in 102,
-	// asleep, when that door goes; never at another time (were it ever to follow the player through a hung door)
-	void LodgerHome(int tics)
-	{
-		lodger.GoInside(tics);
-		lodger.awake = false;
-		lodger.vel = (0, 0, 0);
-		lodger.SetOrigin(lodger.SpawnPoint, false);
-		lodger.ClearInterpolation();
-		lodger.SetStateLabel("Spawn");
-	}
-	void TendLodger(AjarThenHandler th, AjarHandler h)
-	{
-		if (!lodgerLooked)
-		{
-			lodgerLooked = true;
-			let it = ThinkerIterator.Create("AjarLodger");
-			lodger = AjarLodger(it.Next());
-		}
-		if (!lodger || lodger.health <= 0 || !h) return;
-		let f = h.FindFrame(102);
-		bool old = f && f.door && f.door.IsOld();
-		if (old)
-		{
-			if (!lodgerGone || !lodger.inside || lodger.hole) LodgerHome(35 * 60);
-			lodger.wait = 35 * 60;
-			lodgerGone = true;
-			return;
-		}
-		if (lodgerGone) { lodgerGone = false; LodgerHome(70); return; }
-		if (!lodger.inside && th.when.TimeOf(lodger.pos.xy) != AjarThen.T_NOW) LodgerHome(70);
 	}
 }
 
@@ -2172,7 +2136,7 @@ class LeftHangingTest : EventHandler
 		if (At() && !LDead()) { if (lodger.inside) { lodger.inside = false; lodger.bInvisible = false; lodger.SetStateLabel("Prowl"); } lodger.SetOrigin((832, OFF + 300, 0), false); }
 		if (At()) LCheck("sentHomeFromAnotherTime", lodger.inside && Home(), Lodged());
 		// killed is killed: shot dead out in bay C it stays dead where it fell, when an old door is hung in 102 and
-		// when it goes again (TendLodger leaves a dead lodger be: it never comes back)
+		// when it goes again (AjarLodger.TimesLaw leaves a dead lodger be: it never comes back)
 		if (At() && !LDead())
 		{
 			Pose(mo, 832, 300, 90);

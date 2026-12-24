@@ -251,6 +251,7 @@ class Map30Test : EventHandler
 		th = AjarThenHandler.Get();
 		lk = AjarLeakHandler.Get();
 		if (!th || !th.ready || !lk || !lk.ready) return;
+		if (fought) AjarFoughtWalk.Get().area = FoughtArea(mo);
 		if (fought && step < WALK_END && AjarFoughtWalk.Get().Holds(PlayerPawn(mo), FoughtPlace(mo))) return;     // (the walk waits)
 		tic++;
 		if (tic == 1)
@@ -661,7 +662,8 @@ class Map30Test : EventHandler
 			else Upto(Arrived() && InT(mo, 1424, 640, 1792, 896) && abs(mo.pos.z - 64) < 1, 900, "ontoTheStage", WhereP(mo));
 			break;
 		case 24:    // across the stage, down the heap into the stalls
-			if (T() == 0) { GoT(1632, 500); GoT(1250, 208); GoT(1128, 208); GoT(1080, 208); GoT(1032, 208); GoT(984, 208); GoT(940, 208); }     // (short of the seats at x 832..880: he slides on)
+			if (T() == 0) { GoT(1632, 500); GoT(1250, 208); GoT(1128, 208); GoT(1080, 208); GoT(1032, 208); GoT(984, 208); GoT(940, 208); if (fought) GoT(904, 208); }     // (short of the seats at x 832..880: he slides on; stopped on the heap by a fight he
+				// comes slowly and does not: at x 940 he stood with his edge on its last tread, 16 high, so on until he is off it)
 			else Upto(Arrived() && InT(mo, 0, 0, 960, 896) && abs(mo.pos.z) < 1, 900, "downTheHeapIntoTheStalls", WhereP(mo));
 			break;
 		case 25:    // along the cross aisle and the side aisle, the stalls' way into the foyer
@@ -718,6 +720,25 @@ class Map30Test : EventHandler
 			"the market BEFORE and the open ground", "X3 BEFORE", "the street BEFORE, back", "the bus BEFORE", "the bus THEN", "the bus NOW", "the street AFTER, to the steps", "the breach's passage", "tunnel 1", "the theatre's corridor", "the stage and the stalls",
 			"the stalls and the foyer", "tunnel 2", "the hotel's hall", "the dining room and the kitchen", "tunnel 3", "the gallery's passage" };
 		return String.Format("%d %s [%s]", step, step < 31 ? leg[step] : "the end", TN(TimeOf(mo)));
+	}
+	// the part of the map he is in, for the table's comparison of the runs
+	string FoughtArea(Actor mo)
+	{
+		int t = TimeOf(mo);
+		double x = mo.pos.x, y = mo.pos.y - Y(t);
+		string w = TN(t) .. ", ";
+		if (InT(mo, 1424, 640, 3000, 1600)) return w .. "the theatre's corridor and wings";
+		if (InT(mo, 0, -300, 1792, 960)) return w .. "the theatre's stage and stalls";
+		if (InT(mo, -1000, 960, 1424, 1900) || InH(mo, 0, -200, 2300, 1400)) return w .. "the foyer, tunnel 2 and the lobby";
+		if (InH(mo, -1408, -200, 0, 1400)) return w .. "the hotel's hall";
+		if (InH(mo, -2100, -200, -1408, 1400)) return w .. "the hotel's dining room and kitchen";
+		for (int p = 4; p < 7; p++) if (InPlace(mo, p, t)) return w .. String.Format("X%d", p - 3);
+		if (t == AjarThen.T_AFTER && x > 2496 && y < -230) return w .. "the breach's and the gallery's passage";
+		if (y > -230) return w .. "the square and its gateway";
+		if (x > 2380 && y < -3000) return w .. "the market";
+		if (x < 1660 && y < -3000) return w .. "the picture house's auditorium";
+		if (x < 2060 && y < -3000) return w .. "the picture house's front and foyer";
+		return w .. (y > -2000 ? "the High Street north of y -2000" : "the street before the picture house");
 	}
 	bool LoopSeized() { let lp = AjarLoop.Get(); return lp && lp.seized; }
 
