@@ -363,9 +363,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   by that task), **MAP17** 0 in all 120 orders (nothing built for it; up to 14 in some orders for one who leaves what lies far off his way),
   **MAP23** 0 in all 20 orders, the whole house coming at his first shot, also if he is drawn to the big run's gateway at the start (with its
   plasma rifle and cell pack in the hall, built 2026-12-25; was 4, 0 to 28, and 22, 0 to 46), **MAP24** 0 in all nine orders (nothing built
-  for it; not yet held against fought runs), **MAP20** **8** in the walk's order, 8 to 73 over 1,024 orders, all of the 8 as the cooling hall's cells
-  open (counted 2026-12-25; **not mended yet, to build**: Claude's pick is the count's mend 1, a plasma rifle and a box of shells on the walkway's
-  west end, in "Where the fourth session of 2026-12-25 left off", at the end; its fought walk, MODE 64, ran dry too). The others are not counted:
+  for it; not yet held against fought runs), **MAP20** 0 in all 1,024 orders (with its plasma rifle and box of shells on the cooling hall's
+  walkway, built 2026-12-26; was 8, 8 to 73). The others are not counted:
   18, 19, 25, 26 and 31 to 34 have no fought walk either; 1 to 16 were never counted. **C**.
 - **MAP23's fought walk (MODE 60): the hall's step failed in 1 run of 6** (2026-12-25, the last round of `fought-map23`): `walkTo_128_1320`
   in the hall NOW, run 3 of the round. A Baron of Hell and an arch-vile that the hand spares (the level's specimens, by tid) stood in the hall and
