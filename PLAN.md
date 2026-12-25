@@ -1373,8 +1373,9 @@ builds it:
   "MAP28: Vadim's play notes of 2026-12-09, the hill", at the end. **His to judge in play**: the building behind the
   knoll is now one long front across the hill's whole north edge at both times (it came with the sky rule: every
   open-air sector of the hill at 512; before, a narrow tower stood there; told to him 2026-12-09, he may want the
-  tower back); the cave's roof, porch and door are 3D floors now; whether the court's steps should be climbable to a
-  gate at the top (asked 2026-12-09, not answered: built with the gate at their foot). The bridge's notice now stands
+  tower back); the cave's roof, porch and door are 3D floors now. ~~Whether the court's steps should be climbable to a
+  gate at the top~~: built 2026-12-25, climbed at both times, the gate at their head, MAP07's roof seen through it
+  ("MAP28: the court's steps climbable, the dressing's leftovers (2026-12-25)", at the end). The bridge's notice now stands
   at the deck's south end at both times: THEN the barrier, NOW its board fallen there, gone once the bridge is blown;
   no board at the knoll end at either time (task `map28-sign`, "MAP28: the bridge's notice at one end", at the end).
 - ~~**The last part: the square at night, the bus, the night room** (owed; outline in "MAP28: Vadim's answers of
@@ -1422,14 +1423,16 @@ builds it:
   - ~~**The hall (part 1)**: the hall on the 13th (light 96) and the covered way (80) are dark; the end switch is hard
     to see down the covered way.~~ The hall at 120 under six ceiling fittings with their pools (the same fittings
     unlit on the 15th), the way out lit by fittings, a lamp over the end door (the first version's end switch went
-    with stage 2: the covered way ends at the transit house's north door). **Left**: the wing corridor on the 13th is as dark as before (96); the pools show
-    as squares on the hall's floor.
+    with stage 2: the covered way ends at the transit house's north door). ~~**Left**: the wing corridor on the 13th is as dark as before (96); the pools show
+    as squares on the hall's floor.~~ **Built 2026-12-25**: the corridor at 120 under three fittings, every lamp's pool on
+    this side eight-sided rings in small steps ("MAP28: the court's steps climbable, the dressing's leftovers (2026-12-25)", at the end). The square's pools are as they were (four maps share them).
   - ~~**The hill**: the ravine's far wall THEN near black away from the lamps; the wreck THEN is the plain deck lying
     down, not a wreck; the east steps NOW are stacked rock blocks, not natural rock.~~ The banks lit in strips so the
     far wall reads; the wreck three broken lengths with snapped joists, posts and rails beside it, at the same
     place at both times (scorched THEN, mossed NOW); the east steps treads of earth path with risers of worn rock
-    and boulders beside them. **Left**: the steps are still treads, not a slope; the wreck's lengths differ little
-    in height, the breaks read by the gaps and splinters.
+    and boulders beside them. ~~**Left**: the steps are still treads, not a slope; the wreck's lengths differ little
+    in height, the breaks read by the gaps and splinters.~~ **Built 2026-12-25**, in MAP07 too: sixteen rises of 8, each its own
+    ragged line; the wreck's south length tilted onto the bank's foot, the north one 8 over the middle.
   - ~~**The depot**: the back lane THEN dark between its lamps' pools, with stepped bands of light on the walls;
     MAP22's stand and MAP28's own door rest are flat cards with thin legs that he walks through (to be bodies).~~
     The lane at 132 with a fifth lamp and pools in gentle steps; the door rests bodies (a rail on two trestles, 3D
@@ -1446,8 +1449,10 @@ builds it:
     close view; the shelter's timetable against MAP22's (the last item below).~~ The office furnished as bodies
     (desk with a lamp and a ledger, chair, cabinet, radiator, key board, coat, two papers); the station lit by its
     lamps where fight 3 is; LINE 2's mouth a mahogany doorway with an enamel 2; every bus door's plate at eye height
-    on the panel beside it; the timetable as MAP22's sheet. **Left**: the coat is a box with a coat painted on it;
-    the papers' words are too small to read; through LINE 2's doorway the bus side's white recess shows; ~~**the same
+    on the panel beside it; the timetable as MAP22's sheet. ~~**Left**: the coat is a box with a coat painted on it;
+    the papers' words are too small to read;~~ (both built 2026-12-25: the coat and a cap on pegs, bodies of slabs; the
+    papers' words at twice the size). **Left**: through LINE 2's doorway the bus side's white recess shows; that recess is the bus's
+    plain stone in MAP22, MAP28 and MAP30 alike, so it is a task of its own for all of them; ~~**the same
     bus in MAP22 still has its plates over the doors**~~ (built 2026-12-12, task `map22-gate`: the plates beside
     doors 1, 2, 3, 5, 6, 7, 8 THEN, door 4's blank left over its door, the sheet `AJ28DT2`). ~~MAP29's square: the plates over the doors, the old sheet (`AJ28DT4`, N4 in row 4)~~ **Built
     2026-12-11** (task `map29-play4`): each door's plate beside it at the eye (`AJ28BP1..8`), the heads plain
@@ -77240,3 +77245,45 @@ foughtwalk.zs) is main's own newer code, not in this branch yet. `portalcheck MA
 15 (14), 19 (29); the label's test, mode 1 (91 in twelve levels; its mode 2 is pictures). MAP30's (but 12, and 52 again) and the end's ran on the first build with this branch's scripts put in, MAP21's, MAP29's and the label's on
 the second; between the second and the last only pictures changed (the flank's foot, the vestibule's top rise). Not run: the modes that only take pictures, MAP21's fought walk (50; no floor or wall moved there), and MAP30's others
 (the companies, the bus, the square), which none of this touches.
+
+## MAP28: the court's steps climbable, the dressing's leftovers (2026-12-25) (task map28-steps-dress; a worker on Opus for Claude on Fable)
+
+Nothing of the puzzle changed (the steps are a dead end; `puzzle28.py` as it was).
+
+**1. The court's steps** (`map_return_hill.court`, `roof`, `garden`, `country_by_day`).
+- The gate (`STEPS_GATE`) stands across the steps' head, y 1728, on the landing's 160, at both times; the eight treads are climbed from the court. Its pictures
+  (AJ28HSG THEN, AJ28HSR NOW) have the lock box at the closing post now: in the middle it hung before his eyes. The words are the same, said from the top step.
+  The gatepost ends 8 short of the gate (y 1720), so that the gate is seen whole.
+- Behind it is **MAP07's whole roof**, built by MAP07's own helpers (`roof()`): x -992..-208, y 928..1696, with both skylights, the porch and the door to the dome's gallery, the
+  dome's cornice and slanting walls, the walls west and south of it at full height. The ground was free at both times. THEN the skylights are lit (255) and the door is shut;
+  NOW the skylights are dark, dirty, two panes gone (AJ28HSK) and the door is boarded. Nobody gets there: the gate blocks, and so do the rail's gap and the landing's open side (`ROOF_SHUT`).
+- `transplant()` moves a line's `fit` point now (the dome's slanting walls need it).
+- **The west by day** (`country_by_day`, NOW only). From the steps he looks over the wood's tops; the country beyond was MAP07's night picture, 32 high, and the day sky's lower edge showed over it
+  as a dark slanted band. Its strip is a rise of land now: AJ28HCY up to `COUNTRY` (136), the hills' skyline AJ28HCZ (see-through, 64) over it. THEN, and in MAP07 (always night), the sky is one blue to its foot and
+  no edge shows; MAP07 is unchanged there.
+- The garden wall's treetops stand on the wall's top (`dontpegbottom`, `midraise`) in place of hanging from a low sky, since its sky is at 512 now: the building's north face is seen over it.
+- Left as it is: the slots of firs in the building behind the knoll have a night-blue top by day (AJ7XN; that building is not this task's).
+
+**2. The hall's light on the 13th** (`map_return`, `dress28`, `check_frame`).
+- `dress28.glow(eight=True)`: rings of regular octagons on whole units, clipped to a box. `dress28.fall(size, light, base)`: the rings' sizes and lights, 4 a step. `ajarmap.shaped(settle=)`: where pools cross, each cell
+  goes through `settle` (`dress28.brightest`: the brightest wins) and alike neighbours are joined. All are options, the old behaviour the default.
+- Used for the hall's six fittings and standing lamp, the way out's fittings, the check frame's room and the corridor. The square's pools are not touched.
+- The wing corridor on the 13th: 120 with three fittings on its middle line (`STRETCH_FITTINGS`), unlit on the 15th. Its two end walls are lit on their own (`END_WALLS` 160): they were black from the far end.
+- `fitting_rim()`: a fitting's rim is trim. It was the hall wall's foot, hazard stripes.
+
+**3. The line office** (`map_return_square.pegs`, `gfx_return_dressb`).
+- The coat and a cap hang on a peg board on the west wall, north of the keys (`PEGS`). Each part is a 3D slab: `COAT_SLABS`, `COAT_SLEEVES`, `CAP_SLABS` in gfx_return_dressb give half width, depth, foot and top.
+  Tags 28606..28618, control sectors at SLAB_AT 5..17. One picture runs over the coat's slabs: a front line's `headcol` is its distance from the coat's middle.
+- The route diagram (AJ28BNR) and the roster (AJ28BND): words 5 high, titles on two lines, four shifts in place of six. Both are laid with WorldPanning now: the desk's grid cuts the roster's wall, and at twice the size each piece began in the wrong place.
+
+**4. The east steps and the wreck**, MAP07 and MAP28 by the same code.
+- `EAST_STEPS`: sixteen treads of 16 with rises of 8. Each riser has a lean, a bow and jags of its own (`_LEAN`, `_BOW`, `_JAG`), never nearer than 4 to the next.
+- `WRECK_LENGTHS`: the south length in three strips (-98, -104, -110), the middle -120 as before, the north -112.
+- The deck's trestle while it stands is one picture along the deck (`exact="lower"`): every piece had begun it anew, which bunched the posts.
+
+**Not changed, looked at**: through LINE 2's doorway the bus's recess is pale stone (`ajarmap.doorway` without `trim`). Line 5's in MAP28's station, doors 1 and 5 in MAP22 and the doorways in MAP30 are the same; MAP29's turn doorway is behind its blind.
+
+**Tests.** MODE 7: `stepsGateHoldsThen/Now` (up from the court at a run, held on the top step), `stepsGateLockedThen/RustedNow` (the words from there), `offTheStepsThen/Now` (40 runs each: every step, five headings; all end on the court's ground, or
+on the first step behind its rail). Its cfg waits 13500. MODE 8 has ten views more at its end, from the top step.
+
+**Checks.** @@CHECKS@@

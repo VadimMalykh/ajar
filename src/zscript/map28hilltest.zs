@@ -268,7 +268,9 @@ class Map28HillTest : EventHandler
 				{
 					Keys();
 					offRuns++;
-					// the ground he could reach before: the court and the hillside north of it, at 0 (their box's walls)
+					// the ground he could reach before: the court and the hillside north of it, at 0 (their box's walls); or
+					// still on the steps at a step's own height (the first one's rail holds him)
+					if (InBox(mo, -464, 1728 + o, -400, 1984 + o) && Near(mo.pos.z, FloorAt(mo.pos.xy))) continue;
 					if (InThen(mo) == (k == 0) && InBox(mo, -992 + 15, 1696 + o + 15, -400, 2400 + o) && Near(mo.pos.z, 0) && !InBox(mo, -480, 1696 + o, -400, 1984 + o)) continue;
 					offFails++;
 					offWhere = offWhere .. String.Format(" step %d at %d: %s;", i + 1, 140 + 20 * a, Where(mo));
@@ -517,7 +519,7 @@ class Map28HillTest : EventHandler
 			{
 				let a = them[i];
 				w = w .. " " .. Where(a);
-				if (!a || a.pos.z > -100 || !a.TestMobjLocation() || !InBox(a, 96 - 32, 2400 - 32, 224 + 32, 2592 + 32)) ok = false;
+				if (!a || a.pos.z > -96 || !a.TestMobjLocation() || !InBox(a, 96 - 32, 2400 - 32, 224 + 32, 2592 + 32)) ok = false;
 			}
 			Check("deckCompanyInTheRavine", ok, w);
 			Check("cacoFliesOn", caco && caco.health > 0 && caco.pos.z > cacoZ - 24, Where(caco));
