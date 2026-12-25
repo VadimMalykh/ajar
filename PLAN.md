@@ -352,12 +352,16 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
   fights that cannot be won on the supplies given (`budget.py` counts, nobody has fought).
-  *Wired so far: MAP17, MAP30, and since 2026-12-24 MAP21 and MAP29* (`tools/fought.sh`; "The fought walk: MAP21's and
-  MAP29's walks", at the end); the other maps not yet.
+  *Wired so far: MAP17, MAP30, since 2026-12-24 MAP21 and MAP29, and since 2026-12-25 MAP22, MAP27 and MAP28*
+  (`tools/fought.sh`; "The fought walk: MAP21's and MAP29's walks" and the three walks' own sections, at the end); the
+  other maps not yet (MAP23 if the hand spares the specimens; 19, 20, 24, 25 need their legs walked first).
 - **A pistol start counted, map by map** (the rule in "Combat", Vadim 2026-12-25). Counted so far, each from the pistol and 50 bullets,
   short by at 1.25 on skill 3, the way only: **MAP27** 0 (with its three boxes of shells), **MAP29** 0, **MAP30** 0 (as built, the market passed by),
-  **MAP22** 0 if he goes NOW first at the turn, 36 if he stands THEN and fights the two waves first (its station NOW is not in the count).
-  The others are not counted. **C**.
+  **MAP22** 0 if he goes NOW first at the turn, 36 if he stands THEN and fights the two waves first (its station NOW is not in the count),
+  **MAP21** 0 in all 180 orders (with its plasma rifle and box of shells, built 2026-12-25; was 113), **MAP28** 0 in its three orders (with
+  its plasma rifle, three cell packs and box of shells, built 2026-12-25; was 134; to be counted again with the four of `map28-night-company`,
+  by that task). The others are not counted: MAP17 is the one map with a fought walk and no count; 18 to 20, 23 to 26 and 31 to 34 have
+  neither; 1 to 16 were never counted. **C**.
 - Vadim, 2026-12-11, of the versions that wait for his play in MAP24, MAP25 and MAP32 (the roof beams): "will play
   eventually, if any issues will report separately". Nothing to do for them until he does.
 - **The square with the bus the same in every map at each time** (Vadim, 2026-12-13: "All should be identical (for
@@ -2451,6 +2455,11 @@ One item at a time, each a task of its own, struck above when it is merged.
    fought walk by script (17 on, and MAP30's), MAP24's MODE 12, MAP25's pocket before the machine's leaf. Not seen by
    him yet: ~~MAP30's bus with its eight places~~ ("map30 bus - ok", 2026-12-24), the staff pictures (MAP11, MAP21,
    MAP24, MAP25).
+18. **2026-12-25, a pistol start** (Vadim's rule of that day: every map must work from a pistol start; a count that
+   is short is mended, not asked). Counted and mended the same day: MAP30, MAP27, MAP21, MAP28; counted and not short:
+   MAP29, MAP22 (NOW first). 17's "next" is out of date: MAP21's three and MAP22's three are built (the station NOW
+   too), MAP30's fought walk is done; of it stay MAP33's Pair (no design), MAP24's MODE 12, MAP25's pocket, the walks
+   not yet wired. Next of the counts: MAP17, then each map as its walk is wired ("All maps from 17 on", above).
 
 ## Pitch
 
@@ -76328,3 +76337,44 @@ walk: MAP28's walk" and the count's own. f fights, d deaths; what he held at a p
 - mapcheck: the same 12 lines as main's (429 things, were 424). thingcheck 0. itemcheck: the same 2 as main's (20920, the check frame's decor).
 - Smoke: MODE 3 140 checks, 9 66, 10 127, 13 30, 14 16, 5 16: 0 failed in each.
 - Two pictures looked at, natural light: past the rockets the rifle, the cells and the shells on open floor; the two packs before the door in the lamp's light.
+
+## Where the third session of 2026-12-25 left off ("continue by our plan, what's next?"; Claude on Fable)
+
+Started by Vadim's "Let's continue by out plan, what's next?"; a reader and four workers on Opus.
+
+**Done, merged as one task** (`map21-pistol-start`, with `map21-ammo-count`, `map28-ammo-count` and `map28-pistol-start`
+joined into it; the four sections above): MAP21's and MAP28's ammunition counted from a pistol start, both short (113
+and 134 shells' worth at a fair aim), and both mended the same day by his rule of 2026-12-25 (short is mended, not
+asked): MAP21, a plasma rifle NOW before 103 beside the corridor's chaingun and a box of shells NOW in the vestibule;
+MAP28, a plasma rifle, a cell pack and a box of shells AFTER between the guns and the machine's mouth, two cell packs
+THEN at the covered way's south end. Both counts now read 0 at 1.25 in every order they know.
+
+**Decided by Claude, not his word:** which mend. MAP28: the count's mend 2 (the rifle; fewer things than a backpack and
+six boxes of shells, and the 200 cells the level already had become usable; he carries a plasma rifle on into MAP29).
+MAP21: option 1 with the rifle added, the cellar ledge's and the cloakroom's rifles and closet C's launcher left where
+they are.
+
+**Agreed with the session "Remaining plan items"** (`map28-night-company`, in flight, a rough version that waits for
+his play): it adds four monsters on MAP28's necessary way (3 imps and a demon by ambush in CALIBRATION on the 13th,
+before the covered way's cell packs) and no pick-up. In its last round it merges main, runs `tools/ammocount/map28.py`
+on the merged generator and adds supply itself if the count reads short.
+
+**What the counts and the fought runs leave** (in the workers' sections): at the rule's aim of 1.6 MAP28 is still 87
+short and MAP21 25; MAP28's rifle is hidden from the start spot AFTER by the launcher and its rockets and shows once he
+is past them; the hand still dies at MAP28's start AFTER with the pistol and twice in VIOLET's square, and in MAP21's
+lobby THEN to the cyberdemon. `map21.py` was changed with the mend: the vestibule's things count only for the hall's
+leg and the way home (bolted till BLUE lets him in).
+
+**Next by the plan, startable without his word:** MAP17's count (the one map with a fought walk and no count); MAP23's
+fought walk, then 19, 20, 24, 25 once their legs are walked, each with its count; MAP24's MODE 12; MAP27's MODE 25.
+**Waits for his word:** the hotel THEN's empty hall in MAP22 (Owed, MAP22); the questions of "Where the session of
+2026-12-24 left off" that no later task took up (MAP25's Entryway hall, MAP27's MODE 18, autoaim, MAP30's arcade gate;
+"which design first" is partly overtaken: MAP28's 13th is `map28-night-company`'s).
+
+**The last round of `map21-pistol-start`** (joined; the first pack, of MAP21 alone at e9c774f, 47 minutes, was
+overtaken by main's merge of `map27-pistol-start`; the one merged is of 2a0bad86, 25 minutes, in the task's turn). On
+that package, 0 failed each: MAP28 MODE 3 (140 checks) and MODE 10 (127), MAP21 MODE 1 (107; and 107 on the first
+package). `tools/pkgdiff.py` against main's package (e50c59d3): `maps/MAP21.wad` two things more (2004, 2049),
+`maps/MAP28.wad` five things more (2004, 2049, 17 three times), the other 8,537 entries and the classic package (491)
+identical. The fought modes 50 and 54 were not run again on the merged package: two runs each by the workers on their
+own builds of the same generators.
