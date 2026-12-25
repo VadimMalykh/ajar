@@ -11,7 +11,8 @@ geometry map29.py's, both imported; here are only MAP23's way, its places and it
   ways       the choices the level leaves him: the demons shot or left to the mancubus, the big run's fight fled, the guards fought, ...
   places     what he holds coming into the greater fights
   skills     the same shorts on the other skills
-  mend       PLAN.md's options reckoned
+  mend       PLAN.md's options reckoned, on the map without the two things of 2026-12-25 (BUILT)
+  built      the map as it is, and without the cell pack, and without both: over every order, by first part, drawn to the gateway, by sight, by skill
   needs      each order of the parts asked of the door model (tools/puzzle23.py, tools/ mounted at /tools): is there a way out in it?
 WHO=come (the default), as the level gives it and as the first test run of the fought walk met them, all 93: his first shot in the hall is heard in all the house NOW and all of it
 comes to him, the kennels', the gallery's and the stalls' into the hall, the north rooms' once he is in the first part (WAVES; LATE=0: into the hall as well). FLYERS=1: he
@@ -29,6 +30,9 @@ w.HP[16] = 4000; w.NM[16] = 'cyberdemon'; w.AM[2006] = ('ce', 40); w.IT.update({
 HP, NM, AM, IT, DR, KINDS, worth = w.HP, w.NM, w.AM, w.IT, w.DR, w.KINDS, w.worth
 SPECIMENS = {2311: "the kennels' three", 2312: "the stalls' two", 2313: 'the big one', 2314: 'the guards', 2315: "pen 2's tenant", 2316: "pen 3's tenant"}
 BONE_REVS = 2319
+
+# the mend, built (task map23-pistol-start, tools/map_sleepingdogs.py): both in the hall NOW, inside the front door
+BUILT = {'the rifle': (2004, 320, 656), 'the cell pack': (17, 272, 656)}
 
 def extract(pk3, out):
     d = zipfile.ZipFile(pk3).read('maps/MAP23.wad'); n, o = struct.unpack('<ii', d[4:12])
@@ -254,6 +258,7 @@ if __name__ == '__main__':
             if os.environ.get('STEPS'): print('\n'.join('    ' + z for z in steps))
         sys.exit()
     g.load(os.environ.get('TM', 'textmap')); route(); w.ITEMS = ITEMS = things()
+    without = lambda *names: [t for t in ITEMS if t[:3] not in [BUILT[k] for k in names]]
     SK = int(os.environ.get('SKILL', 3)); AIM = float(os.environ.get('AIM', 1.25)); MORE = int(os.environ.get('MORE', 0))
     ST = tuple(map(int, os.environ.get('START', '0,50').split(','))); FIRST = os.environ.get('FIRST', 'full'); MS = monsters(SK)
     def lie(p):
@@ -336,7 +341,21 @@ if __name__ == '__main__':
     if what == 'skills':
         for sk in (1, 2, 3, 4):
             for WHO in ('come', 'seen'): print('skill', sk, WHO, {a: (round(sim(WALK, 0, a, sk=sk)[0]), round(max(sim(o, 0, a, sk=sk)[0] for o in ORDERS))) for a in (1.25, 1.6)}, '(the walk, the worst order)')
+    if what == 'built':
+        assert all(any(t[:3] == b for t in ITEMS) for b in BUILT.values()), 'the two things are not in this TEXTMAP'
+        FULL = ITEMS
+        for n, gone in (('as built', ()), ('without the cell pack', ('the cell pack',)), ('without both, as first counted', tuple(BUILT))):
+            w.ITEMS = ITEMS = without(*gone) if gone else FULL; print('==', n); row('the house comes')
+            FLYERS = True; row("drawn to the big run's gateway at the start"); FLYERS = False
+            LATE = False; row('the north rooms come into the hall as well'); LATE = True
+            WHO = 'seen'; row('only those he sees'); WHO = 'come'
+            for part, o in (('the stalls first', ('stalls',)), ('the kennels first', ('kennels',)), ('the guards first', ('guards',)), ('RED straight after the guards', ('guards', 'RED'))):
+                q = [v for v in ORDERS if v[:len(o)] == o and (o != ('guards',) or v[1] != 'RED')]
+                print(f"   {part:32} {len(q)} orders", {a: sorted({round(sim(v, 0, a)[0]) for v in q}) for a in (1.25, 1.6)})
+            print('   by skill (the walk, the worst order)', {sk: {a: (round(sim(WALK, 0, a, sk=sk)[0]), round(max(sim(v, 0, a, sk=sk)[0] for v in ORDERS))) for a in (1.25, 1.6)} for sk in (1, 2, 3, 4)}, flush=True)
+            ITEMS = FULL
     if what == 'mend':
+        w.ITEMS = ITEMS = without(*BUILT)                       # (the map as it was counted first)
         AT = {'yard': next(t for t in ITEMS if t[0] == 2001 and t[3] == 'the yard'), 'hall': next(t for t in ITEMS if t[0] == 2002 and t[3] == 'the hall'),
               'antechamber': next(t for t in ITEMS if t[0] == 2049 and t[3] == "the guards' wing")}      # beside the shotgun; the chaingun, inside the front door; the box there
         north = lambda m: m.p in WAVES[list(WAVES)[2]]

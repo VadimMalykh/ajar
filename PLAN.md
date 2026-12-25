@@ -360,8 +360,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   **MAP22** 0 if he goes NOW first at the turn, 36 if he stands THEN and fights the two waves first (its station NOW is not in the count),
   **MAP21** 0 in all 180 orders (with its plasma rifle and box of shells, built 2026-12-25; was 113), **MAP28** 0 in its three orders (with
   its plasma rifle, three cell packs and box of shells, built 2026-12-25; was 134; to be counted again with the four of `map28-night-company`,
-  by that task), **MAP23** 4 in the walk's order, 0 to 28 over its 20 orders (all the house comes at his first shot; 0 if only those he sees did; 22, 0 to 46, if he is drawn to the big run's gateway at the start): short at the
-  beginning only, three mends proposed, none built ("MAP23's ammunition counted against its monsters", at the end). The others are not counted: MAP17 is the one map with a fought walk and no count; 18 to 20, 24 to 26 and 31 to 34 have
+  by that task), **MAP23** 0 in all 20 orders, the
+  whole house coming at his first shot, also if he is drawn to the big run's gateway at the start (with its plasma rifle and cell pack in the hall, built 2026-12-25; was 4, 0 to 28, and 22, 0 to 46). The others are not counted: MAP17 is the one map with a fought walk and no count; 18 to 20, 24 to 26 and 31 to 34 have
   neither; 1 to 16 were never counted. **C**.
 - Vadim, 2026-12-11, of the versions that wait for his play in MAP24, MAP25 and MAP32 (the roof beams): "will play
   eventually, if any issues will report separately". Nothing to do for them until he does.
@@ -661,8 +661,9 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
 **Played by Vadim, 2026-12-23: "map23 played, all looks good."** That closes what waited for his play below: the
 stock rigs in the whole map, the keepers' specimen room, the bone room's revenants as mounted. **MAP23 owes nothing
 of its own**; the one thing open that is named here is MAP27's (the keepers' things on the eve: "Owed", MAP27).
-**Since 2026-12-25 it owes a mend for a pistol start**: short by 4 shells at a fair aim, up to 28 in the worst order, before the launcher and the plasma
-rifle are his ("MAP23's ammunition counted against its monsters", at the end: three options, none chosen).
+~~Short from a pistol start by 4 shells at a fair aim, up to 28 in the worst order, before the launcher and the plasma rifle are his ("MAP23's ammunition
+counted against its monsters", at the end).~~ **Built 2026-12-25** (task `map23-pistol-start`): a plasma rifle and a cell pack in the hall, inside the front door; 0 in
+every order ("MAP23: the plasma rifle in the hall, as built", at the end).
 
 - ~~**The stones go; the stock rigs bring the animals** (Vadim, 2026-12-20: "maybe we could figure out the way to
   get rid of that stones, and use something built after that rig2, that can get more anymals from the future?").~~
@@ -76496,3 +76497,32 @@ Short at a fair aim, the walk's order (over all orders); in brackets behind it a
 As the others'; and here: how fast the house comes, for two test runs are all there is: the hall's boxes are counted as his while he fights there, but if he is held at the front door, as the run was, he cannot reach them; how many kill each other in the doorway; whether he retreats and
 waits; whether a guard gets loose. His health is not counted.
 **Checked.** The TEXTMAP is main's package's, and `map23.zs`, `then.zs`, `kennel.zs` and `ajar.zs` in it are this worktree's to the byte; the classic package's MAP23 gives the same result. The scripts ran in the `ajar-tools` image. No build and no run of the game: nothing in the package changed.
+
+## MAP23: the plasma rifle in the hall, as built (2026-12-25, task map23-pistol-start; a worker on Opus for Claude on Fable)
+
+"MAP23's ammunition counted against its monsters" (above) found the map short from a pistol start at the beginning only: his first shot in the hall wakes the whole house, and until the stalls' launcher he has the shotgun and the chaingun for it. Decided by Claude on Fable under Vadim's
+rule of 2026-12-25 (a count short from a pistol start is short: mended, not asked): that section's mend 1 with the cell pack, 1b. Mends 2 and 3 are not built. Two things, NOW, on every skill (`tools/map_sleepingdogs.py`, "for a pistol start"); no fight, door, line, secret or other
+pick-up touched.
+
+| Thing | At | Why there |
+|---|---|---|
+| a plasma rifle (2004) | (320, 656), the hall's floor | straight before the front door, 64 inside its mouth; 66 from the chaingun (384, 640), 80 from the visitors' desk |
+| a cell pack (17) | (272, 656) | beside it, 48 to the west |
+
+No monster of the hall stands south of y 760. They are placed after every other company and pick-up and before the light and the furniture of the specimen room, which must stay the map's last things (`tools/map_parts.py` level23 takes the furniture off by its place in the list for the classic package).
+**Where he first sees them.** Not from the start spot (320, 32): the house's front door is shut, a Doom door he opens by USE. Once it is up, both are in sight through it from the yard, at (320, 480) where he opens it, before he is in the hall and before his first shot there.
+
+**The count after** (`tools/ammocount/map23.py built`; the walk's order, in brackets the least and the most over the 20 orders), short by, in shells:
+
+| | the house comes, 1.25 | 1.6 | drawn to the big run's gateway, 1.25 | 1.6 |
+|---|---|---|---|---|
+| **as built** | **0 (0 to 0)** | 0 (0 to 0) | **0 (0 to 0)** | 0 (0 to 20) |
+| without the cell pack | 0 (0 to 0) | 0 (0 to 23) | 0 (0 to 3) | 16 (11 to 46) |
+| without both (as first counted) | 4 (0 to 28) | 36 (1 to 66) | 22 (0 to 46) | 59 (24 to 90) |
+
+By first part as built: the stalls, the kennels, the guards, the guards and then RED at once: 0 each, at 1.25 and at 1.6 (were 0, 0, 4, 28 and 1, 16, 36, 66). On every skill 0, the walk's order and the worst. If the north rooms' company comes into the hall as well: 0 at 1.25, 11 at 1.6 (were 24 and 56).
+The figures differ by a few shells from the options' table above, which had the rifle at the chaingun's own place.
+
+**Checks.** `./build.sh` plain, into the task's scratch folder: exit 0, MAP23 "solvable in 11 door actions, 212506 states, 0 stuck", the generator's asserts passed. `tools/pkgdiff.py` against main's package (main at cd13abb2, this task's base one merge before it): `maps/MAP23.wad` two things more and nothing else, in `ajar.pk3` and in
+`ajar-classic.pk3` (which has MAP23 too); `zscript/map27test.zs` differs because that merge, `map27-mode25`, is not in this worktree yet. The TEXTMAP counted is the package's. mapcheck 0 problems, as main; thingcheck and itemcheck the same lines as main's. MAP23 MODE 1 (without the classic package): 63 checks, 0 failed.
+Not played by hand or by the fought walk.
