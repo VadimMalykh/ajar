@@ -75820,3 +75820,67 @@ without the optional places 808,753 states, 10 door actions. The generator's `bu
 that goes into the package changed.
 
 **The last round of the two counts** (joined as `map27-ammo-count`, 2026-12-25; the package of 0edea3f, a build of 20 s from the cache): `tools/pkgdiff.py` against main's package (1dd714fe): 8,539 of 8,539 entries identical, the classic package's 491 of 491. No smoke mode run: nothing in the package changed. Put to Vadim, not answered: whether MAP27 has to work from a pistol start (then the three boxes of shells); whether the five go back to the hotel THEN's hall; the two walks run again, MAP22's in the count's order and MAP27's begun with 50 shells and 200 bullets.
+
+## MAP27: shells for a pistol start, as built (2026-12-25, task map27-pistol-start; a worker on Opus for Claude on Fable)
+
+Option 1b of "MAP27's ammunition counted against its monsters" (above), on Vadim's word of 2026-12-25: "Every map should work from pistol
+start" (the rule: "Combat"). Three boxes of shells, on every skill. No monster, door, frame, key, secret or sector changed.
+
+**What lies where** (`tools/map_vacant.py`: `SHELLS_START`, `SHELLS_GATE`; MAP10's numbers, + 5120 AFTER, + 10240 on the eve):
+1. *By the shotgun*, AFTER, in Doom's part: (416, -1168), 96 straight before him as he begins, 48 north of the shotgun (416, -1216).
+2. *Two in the gatehouse*: (1176, 4200) and (1176, 4248), side by side before the mouth of the passage to the ledges. Seen from the left leaf
+   (some 170 off) and from the right one (some 430). All his ways from the leaves to the ledges and back go over them. They are 84 clear of the
+   left leaf's doorway, the nearest.
+
+**The times' law.** The gatehouse is The Chasm's, and The Chasm is one place at both hours: each of its things lies at both, a pair, and
+what is taken on the eve is gone AFTER; what is taken AFTER still lies on the eve, as with all the others (`map27.zs`, `Twins`, `Forward`: `itemA`, `itemE`). So the map
+holds five things more, not three: the start's, the two on the eve and their two twins AFTER. The Chasm's items are 28 at each hour (26
+before). The start's box needs no twin: Doom's part of the house has its things AFTER alone, as the shotgun.
+
+**The count again** (`tools/ammocount/map27.py` on the built map), short by, in shells, from the pistol and 50 bullets, the way only:
+
+| skill | at 1.25, before | **at 1.25, as built** | at 1.6, as built | where, at 1.25 |
+|---|---|---|---|---|
+| 1 "Just visiting" | 28 | **0** | 0 | |
+| 2 "Short stay" | 35 | **0** | 0 | |
+| 3 "Resident" | 57 | **0** | 34 (92 before) | |
+| 4 "Night shift" | 188 | **129** | 215 | the start 1, the six 16, to the round hall AFTER 29, the octagon 33, the gatehouse 9, the south-east hall 36, to doorway 1 5 |
+
+On skill 3 with all the rooms: 0, and 1 at 1.6. The way gives x1.40 of what it asks (x0.92 before; the house's rule 1.6). *Thin*: he comes to the
+gatehouse on the eve with nothing, out of the octagon AFTER with 8 bullets, and ends with 11 shells and 30 bullets. The cyberdemon is passed, as before: to kill it he is short by 56.
+
+*Night shift, proposed only* (not asked of Vadim, not built): boxes of shells on skill 4 alone. Seven (one with the six, two on the way to
+the round hall AFTER, two in the octagon, two in the south-east hall) bring 129 to 1; an eighth by the shotgun to 0 (57 at 1.6). With every
+room looked into it is short by 30 now. The other way is fewer of id's 289 monsters there.
+
+**The fought walk** (`tools/fought.sh MAP27 56`, skill 3; each run to MAP26). "Dry": fights with nothing left to fire.
+
+| | fights | deaths | of them with nothing to fire | dry | where he died | walk checks failed |
+|---|---|---|---|---|---|---|
+| before, three runs | 34, 33, 40 | 15, 15, 11 | - | 27, 24, 28 | the table of "The fought walk: MAP27's walk" | 0, 0, 0 |
+| before, the count's run | 34 | 9 | 9 | 30 | | 0 |
+| as built, run 1 | 22 | 4 | 2 | 2 | the south-east hall AFTER 2, XB 2 | 0 |
+| as built, run 2 | 26 | 6 | 1 | 1 | the ledges 1, the south-east hall AFTER 2, XB 3 | 0 |
+| as built, run 3 | 33 | 7 | 0 | 2 | the octagon AFTER 1, the south-east hall AFTER 2, XA 1, XB 3 | 0 |
+| *the round before, run 1* | 26 | 4 | 4 | 8 | the octagon AFTER 1, the gatehouse AFTER 2, XB 1 | 0 |
+| *the round before, run 2* | 19 | 6 | 6 | 9 | the start 2, the south-east hall AFTER 2, XB 1, the passage 1 | 0 |
+| *the round before, run 3* | 23 | 7 | 1 | 2 | the start 2, the south-east hall AFTER 2, doorway 1 AFTER 1, XB 2 | **1** |
+
+- *The one check that failed*, `afterCompanyLetLooseAtTheLeaf`, was the test's: it wanted at least one of The Chasm's four let loose AFTER, and
+  this hand, with shells at last, had killed all four on the eve. In the fought mode it now asks for as many as live, none included. The test alone was
+  changed, the package built again, and the three runs above made on it; the round before was on the same map.
+- The six behind the fire door on the eve and the leaf's four killed him in no run of the six (3 deaths each in the first three).
+  *Still lost in every run*: XB, to the cyberdemon, which is to be passed and which the hand fights; the south-east hall AFTER in five of the six (two
+  arachnotrons, two revenants; he comes there with few or no shells).
+- The hand took the start's box and the shotgun in every run: in the last three within the first fight, which it won each time; in the round before after its first or second.
+
+**Checks.** `./build.sh`, exit 0. `tools/pkgdiff.py` against main's package (93e31ae2): `ajar.pk3` 8,538 of 8,539 entries identical, the other
+`map27test.zs`; the classic package 490 of 491, the other MAP27.wad: five things more, nothing gone; every vertex, line, side and sector identical. MAP27's model: not run
+again by the build ("kept lines, tools/puzzle27.py and tools/puzzle27v2.py unchanged"). Smoke, 0 failed each: MODE 1 (72 checks: the 70 and two new ones,
+`pistolStartShellBoxes`, all there, and `gatehouseShellsTakenOnTheWay`, the walk goes over the two), 2 (75), 5 (15; also on skills 1 and 4), 6 (72), 11 (50); of these MODE 1 again on the last
+package, the others on the one before it. The start's box is not
+taken in MODE 1: the walk leaves that hall the other way. The items' numbers in MODE 5, 6 and 11 were put up by the boxes. `mapcheck` (281 problems), `thingcheck` (86) and `itemcheck` on MAP27:
+the same lists as main's. MODE 43 is new: five views of the boxes. MAP27's other modes were not run.
+
+**Not sure.** Whether he sees that the box and the shotgun are for him before the arachnotron does: at the start the pistol hides part of the box. Whether the south-east hall AFTER
+is hard or the hand is simple. Not played by hand.
