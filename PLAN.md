@@ -77554,3 +77554,130 @@ arguments changed; MODE 29 and the fought walk ran with that `map22.zs` put into
 - MAP10: MODE 4 31 checks, 0 failed; MODES 1 and 2 have no `checks=` line and print the same as on main's package; MODE 3 is views.
 - `tools/portalcheck.py --shown`, MAP22 and MAP10: as main's. `tools/ammocount/` has no route by the passage inwards: untouched.
 
+## MAP19's ammunition counted against its monsters (2026-12-26, task map19-ammo-count; a worker on Opus for Claude on Fable)
+
+The count of "MAP20's ammunition counted against its monsters" (above) for MAP19, by the same reckoning (its very code), on main's package (built 2026-12-26 00:27, b2ea068c's code). "Resident" (skill 3) unless
+said. Nothing in the game changed; the mends are proposed only. Script: `tools/ammocount/map19.py`. **No fought runs beside it yet.**
+
+**In short: short from a pistol start, in the garden.** At a fair aim (1.25) he is short by **58 shells** in the walk's order (0 to 81 over 126; short in 86 of them): 50 in the garden, 8 in the tower yard right after it. The garden has 38 monsters,
+140 shells' worth at that aim, and he comes to it from the pond court's big fight with 54 he can fire (he finds 35 there); his 50 rockets he cannot. The second place is the east yard, for one who fetches VIOLET before BLUE: 146 asked, the cells in his hands without a rifle. Who never enters the garden and fetches BLUE first is not short.
+The way as a whole gives 994 shells' worth and asks 620, but he can carry little of it: 174 shells and 168 cells are over his limit when he finds them. **The level's one backpack lies in the first office, which no puzzle sends him into: laid in the gallery outside its door
+it makes the count 0 in every order.** I would lay it there, and a plasma rifle in the east yard beside the cells.
+
+**How it is counted.** As MAP20's: a shell 70 of health, a bullet 10, a rocket 100, a cell 22; at most 50 shells, 200 bullets, 50 rockets, 300 cells, twice that with a backpack; the pistol's 50 bullets at the start; a box is taken when he passes it with room for some,
+what is over his limit is lost; each kind wants its gun; he fires what he has most of for its limit. What is MAP19's own:
+- *The package.* The plain one: the classic one has no MAP19.
+- *The way* is MODE 1's (`map19.zs`, `Whole`), its answers in its order. The script hands him most doors; here he **fetches each from where it stands or hangs**: RED out of 101 and up to 103, BLUE out of the long cellar, GREEN out of 102 and over the balcony, the TEAL leaves one by one from
+  the drawing office to the link hall, ORANGE's two through YELLOW, PINK and VIOLET to the brass frames. By the shortest way on foot through the map as built, 150,000 in all. **Every join can be walked**; the covered way goes north by its stretch and south plain, as it is.
+- *Two things set by me*: he goes into the duty room (register 1 opens it beside 101; the chaingun), which changes nothing in the count; PINK is carried out as soon as its door opens, where MODE 1 hands him VIOLET first.
+- *Who comes when*, from the ambushes' causes: a door first taken (11 to 19), a register signed (51 to 57); those that hold back till he is near, where he comes back there. Room 13's six never: it is off the way. All others stand, and are met where first in sight within 1024;
+  the forecourt, the east yard, the pond court, the tower yard and the garden are one open court each, met whole as he first stands in it. The cyberdemon and the three arch-viles are killed.
+- *Not on the way*, and what lies there not counted: the kitchen, the offices on both floors, the upper store (a launcher), the stores, the boilers, the hall with no size, the big store, the three secrets. Those of their people whom he sees through the open doorways are fought.
+- *The orders.* The steel doors make the one chain RED > BLUE > GREEN > YELLOW > PINK (`map_paper.py`, `BEFORE`: registers 3, 4, 7, 6). Free beside it, once the upper floor is open: TEAL (register 5) and, after it, VIOLET: 21. Twice that for how he first gets to GREEN: by its far side in the reading
+  corridor, or by the lane's squeeze. Three times that for **the garden**: at the end only (MODE 1's: out of the tower yard by the turnstile to desk 4, back by the squeeze, PINK out the same way); as soon as BLUE opens it; or **never**, since 2026-12-05 the tower yard has a desk of its own and PINK can
+  go out by YELLOW and the pond court. That makes **126 orders, all counted**. MAP19 has no door model (too many states), so they are read from the generator's gates, not proved.
+
+### What the map gives and asks
+
+| Place | shells/bullets/rockets/cells lying | its dead leave | shells' worth | health | monsters | their health | shells' worth |
+|---|---|---|---|---|---|---|---|
+| the pass hall: the shotgun | 16/0/0/0 | 8/15 | 26 | 20 | 5 | 120 | 2 |
+| the forecourt; the duty room: the chaingun | 12/90/0/0 | 16/30 | 45 | | 17 | 750 | 11 |
+| the lobby, the gallery | 28/70/0/0 | 16/70 | 64 | 25 | 27 | 1,390 | 20 |
+| the archive | nothing | 0/5 | 1 | | 7 | 470 | 7 |
+| the canteen: the super shotgun | 48/0/0/0 | 8/20 | 59 | 25 | 13 | 1,010 | 14 |
+| the link hall, its vestibule; the lane | 40/50/0/0 | 8/40 | 61 | 50 | 24, eight VIOLET's | 2,250 | 32 |
+| **the east yard**; its strongroom: the launcher | 60/50/17/200 | 8/0 | 162 | 150 | **21**, thirteen VIOLET's | **8,730** | **125** |
+| the stair hall, the upper corridor, the drawing office | 60/0/10/0 | 20/10 | 96 | 50 | 23 | 1,660 | 24 |
+| the basement's stair, the long cellar: the plasma rifle | 20/0/5/380 | 0/45 | 153 | 75 | 18 | 2,000 | 29 |
+| **the pond court**, the kiosk | 80/50/25/300 | 32/20 | 252 | 300 | **49**, twenty-five YELLOW's | **10,730** | **153** |
+| the tower yard, its strongroom | 0/0/10/20 | 8/0 | 29 | 150 | 13 | 2,020 | 29 |
+| **the garden** | 0/50/5/0 | 16/40 | 36 | 125 | **39** | **8,420** | **120** |
+| the side rooms, seen through their doorways | not counted | 8/20 | 11 | | 22 | 3,820 | 55 |
+| **on the way** | **364/360/72/900** | **148/315** | **994** | **970** | **278** | **43,370** | **620** |
+
+With the pistol's 50 that is **x1.62** (the house's rule 1.6); shells and bullets alone x0.99; without the rockets x1.45. The garden holds 40 shells, 50 bullets, 10 rockets and 200 cells more, but behind its hedges, not before him on the way.
+
+### The way reckoned, leg by leg
+
+The walk's order, an aim of 1.25 (shells/bullets/rockets/cells); the legs that ask nothing left out:
+
+| Leg | comes in with | takes there | asks, at 1.25 | goes on with | short |
+|---|---|---|---|---|---|
+| the pass hall, the forecourt, RED into 101 | 0/50/0/0 | 40/65/0/0 | 15 | 26/101/0/0 | 0 |
+| the duty room, the lobby, the gallery | 26/101/0/0 | 34/183/0/0 | 33 | 42/172/0/0 | 0 |
+| the reading corridor, the east yard, GREEN; the lane | 42/172/0/0 | 47/85/5/100 | 46 | 50/180/5/100 | 0 |
+| GREEN into 102, the stair hall | 50/180/5/100 | 10/0/0/0 | 14 | 47/173/5/100 | 0 |
+| the upper corridor, the drawing office | 47/173/5/100 | 16/20/10/0 | 33 | 36/144/15/100 | 0 |
+| RED into 103 and back; the basement, BLUE | 36/144/15/100 | 15/60/5/200 | **60** | 12/43/20/300 | 0 |
+| BLUE carried up (the plasma rifle) and into 104 | 12/43/20/300 | 0/0/0/78 | 23 | 12/43/20/300 | 0 |
+| TEAL, five laps | 12/43/20/300 | 12/0/0/0 | 18 | 24/43/20/234 | 0 |
+| GREEN over the balcony, the pond court | 24/43/20/234 | 12/0/15/100 | **61** | 27/43/35/166 | 0 |
+| the kiosk; **YELLOW carried round the pond** | 27/43/35/166 | 40/70/5/134 | **123** | 15/57/40/93 | 0 |
+| ORANGE; the tower yard | 15/57/40/93 | 28/0/10/0 | 25 | 17/57/50/93 | 0 |
+| **the garden: the turnstile, desk 4, the squeeze** | 17/57/50/93 | 16/90/0/20 | **140** | **0/0**/50/**0** | **50** |
+| three laps; the tower's strongroom, PINK | **0/0**/50/**0** | nothing | 8 | **0/0**/50/**0** | **8** |
+| PINK out by the garden and the canteen | **0/0**/50/**0** | 48/0/0/0 | 22 | 25/0/50/0 | 0 |
+| the lane, the east strongroom (the launcher) | 25/0/50/0 | 20/50/7/100 | 9 | 44/50/50/100 | 0 |
+| **VIOLET in hand: the east yard** | 44/50/50/100 | 0/20/0/0 | **146** | 2/7/2/10 | 0 |
+
+*The orders.* The garden at the end only (42 orders) 13 to 81; gone into as BLUE opens it (42) 0 to 72; never (42) 0, but for the six of them with VIOLET before BLUE, 65 to 72. The other thing that counts is VIOLET: before BLUE (18) 65 to 81, whatever he does about the garden: 47 in the east yard, with 200 cells and no rifle, and 25 in the basement after it.
+*The skills*: "Just visiting" 0 at 1.25 and 1.6 in every order; "Short stay" 0 at 1.25 in the walk's order (at most 14), at 1.6 46 (at most 67); "Night shift" as "Resident".
+
+### How sure it is
+
+Short by, in shells: the walk's order (in brackets the least and the most over the 126). The last column is the aim up to which the walk's order is not short.
+
+| | 1.25 | 1.6 | never short to |
+|---|---|---|---|
+| **the way, as the maps before were counted** | **58 (0 to 81)** | **194 (55 to 234)** | 1.01 |
+| the garden's company met one by one, as he sees them, not all at once | 30 (0 to 72) | 154 (55 to 196) | 1.12 |
+| at his first shot in each part of the building all who stand there come | 62 (0 to 89) | 203 (49 to 238) | 1.00 |
+| the cyberdemon left alive in its yard | 58 (0 to 67) | 158 (1 to 161) | 1.01 |
+| each arch-vile raises a hell knight and three imps | 84 (0 to 119) | 239 (101 to 280) | 0.95 |
+| the duty room not gone into | 58 (0 to 81) | 194 (55 to 234) | 1.01 |
+| the strongroom's launcher not taken | 127 (4 to 181) | 276 (147 to 336) | 0.91 |
+| what lies over 320 off his way left lying (16 things, the plasma rifle among them) | 253 (169 to 272) | 427 (306 to 442) | 0.57 |
+| the plasma rifle in the cellar not taken | 246 (157 to 266) | 420 (291 to 434) | 0.57 |
+| over 320 left, all come, the arch-viles raise, together | 293 (199 to 315) | 479 (346 to 498) | 0.56 |
+| what he saw and left, being full, he fetches as he passes again | 58 (0 to 81) | 194 (55 to 234) | 1.01 |
+| shells fired first | 59 (0 to 68) | 181 (29 to 204) | 1.11 |
+| **he looks into the first office as well (the backpack, a box of shells)** | **0 (0 to 0)** | 41 (0 to 71) | 1.51 |
+| he looks into the upper store as well (the launcher, 15 rockets) | 26 (0 to 71) | 180 (45 to 224) | 1.19 |
+| he looks into every side room and secret | 0 (0 to 0) | 0 (0 to 52) | 1.70 |
+
+- *It hangs on the backpack.* It stands at (1408, 3600) in the first office, 208 from the gallery, in sight through the open doorway. On his way he passes that doorway along the gallery, looking down the gallery, not in. Whoever looks in is not short in any order.
+- *It hangs on the cellar's plasma rifle too*: (1408, 5248), 485 from his way, at the other end of the long cellar from BLUE. He looks straight at it as he turns round with BLUE, so it is counted as taken; one who leaves it is lost.
+
+### The verdict
+
+**Short, by the rule that every map must work from a pistol start**: 58 shells at a fair aim in the walk's order, in 86 of 126 orders. By the rule it is to be mended.
+
+### The mends proposed
+
+| Short by, the walk's order (all orders) | 1.25 | 1.6 | never short to: the walk (the worst of the orders tried) | 1.25, the strict case |
+|---|---|---|---|---|
+| as it is | 58 (0 to 81) | 194 (55 to 234) | 1.01 (0.85) | 293 (199 to 315) |
+| **1. the backpack moved into the gallery, and a plasma rifle in the east yard** | **0 (0 to 0)** | 34 (0 to 57) | 1.52 (1.47) | **0 (0 to 0)** |
+| 1a. the backpack moved, nothing else | 0 (0 to 0) | 42 (0 to 71) | 1.51 (1.26) | 199 (127 to 225) |
+| **2. the rifle in the east yard; two boxes of shells and a cell pack by the garden's desk** | 0 (0 to 0) | 99 (5 to 132) | 1.32 (1.26) | 13 (0 to 35) |
+| 2a. the rifle; one box of shells and two cell packs there | 0 (0 to 0) | 88 (5 to 114) | 1.36 (1.28) | |
+| 3. the backpack moved, a launcher in the drawing office | 0 (0 to 0) | 43 (0 to 69) | 1.51 (1.28) | |
+| the rifle in the east yard, nothing else | 46 (0 to 64) | 171 (5 to 193) | 1.04 (1.03) | |
+| the rifle, a launcher and three boxes of shells by the garden's desk | 0 (0 to 19) | 107 (5 to 140) | 1.33 | |
+
+The strict case: what lies over 320 off his way left lying (the cellar's rifle with it), everyone in each part of the building come at his first shot, the arch-viles' raised.
+
+- **The backpack's place**: the gallery in front of the first office's doorway, about (1440, 3296) (a zombie stands at (1384, 3288), an imp at (1520, 3280)). Every order passes it before GREEN. Why there: from the east yard on the level gives more than he can hold; with it most of what he
+  loses over his limit is his. It is the level's own, moved about 300; the office keeps its box of shells.
+- **The rifle's place**: the east yard beside its cell pack, about (7552, 3168) (the cell pack lies 48 from it, an ambusher's place 82). Every order comes there for GREEN before anything upstairs. Why there: the first 100 cells lie there, and from there on he carries cells he cannot fire until the cellar; it is the
+  place VIOLET's ambush comes to, so who fetches VIOLET first has the gun for it.
+- **The garden's things (2)** by desk 4, (3648, 2112), on both ways through it. They can be the garden's own, which lie behind its hedges (two boxes of shells, two cell packs).
+
+**I would take 1.** It alone holds in the strict case, it is one new thing and one moved, and the rifle with cells is what MAP21, MAP23, MAP28 and MAP20 were mended with. Its price is as there: the rifle comes before the super shotgun and the launcher, and the cellar's is then a second one, 40 cells. If the order of
+the weapons matters more, 1a alone meets the rule, but it leans on the cellar's rifle being found. The rifle alone does not mend it: the garden wants ammunition, not a gun.
+
+**What the count cannot tell.** As the others'; and here: whether the garden's 38 come at once over 4,000 of lawn or a few at a time (30 short, not 58, if he meets them one by one); how much the double, the level's decoy, draws off; how many of YELLOW's twenty-five kill each other; his health there; whether he goes
+through the garden at all; the super shotgun, which costs two shells and is counted as the shotgun. *The fought runs are to come*: the garden first.
+**Checked.** `map19.zs`, `pass.zs`, `enemies.zs` and `ajar.zs` in the package are this worktree's to the byte. `map24.py` still prints its section's figures (no shared file touched). The scripts ran in the `ajar-build:2` image under `pypy3`. No build: nothing in the package changed. The mends' places were looked at for what stands
+near, not checked for room: the builder's `mapcheck` and `thingcheck` do that.
