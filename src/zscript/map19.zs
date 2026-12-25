@@ -1694,7 +1694,10 @@ class PaperTest : EventHandler
 		{
 			// (back out through it: the hand going back to where it left him in the doorway, or a blow. In again)
 			if (SameT()) { Info("back out through the door, " .. PStr(mo.pos) .. ": in again"); crossAt = -2; crossed0 = dbl.crossings; legTo.Clear(); return ++turnedBack > 8 ? -1 : 0; }
-			if (++crossAt > 5) return 1;
+			// (out of the doorway beyond: a fight may have set him back into it)
+			let l = dbl.lastSrc;
+			Line o = l ? l.getPortalDestination() : null;
+			if (++crossAt > 5 && (crossAt > 40 || !o || (o.v1.p + o.delta / 2 - mo.pos.xy).Length() > 36)) return 1;
 			Steer(mo, mo.angle, WALKKEY);
 			return 0;
 		}
