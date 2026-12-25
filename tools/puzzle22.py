@@ -5,7 +5,7 @@ arch-vile; the way out is gated"), checked before the map is built.
     python3 tools/puzzle22.py              PUZZLE22: solution, states, stuck, lost
     python3 tools/puzzle22.py all          that, and every variant
     python3 tools/puzzle22.py keys         that, and it without each room key
-    python3 tools/puzzle22.py bolt         the bolt on the way round the dome's door as state, without the level's
+    python3 tools/puzzle22.py bolt [all 1 2 3 4 open]   (a process each stays under 3 GB)  the bolt on the way round the dome's door as state, without the level's
                                            optional places; without each room key; and the map as it stood without it
 
 MAP10's square forty years earlier, by day, the bus new; and the same square
@@ -281,14 +281,19 @@ def without_bolt(p=PUZZLE22):
     return q
 
 
-def bolt():
+def bolt(cases=()):
+    """All of it, or the cases named: "all", a key's number, "open" (one process for all of them passes 3 GB)."""
+    cases = cases or ("all", "1", "2", "3", "4", "open")
     p = with_bolt(smaller())
-    report(p, "with the bolt, without the optional places", quiet=True)
-    drawn = [s for s in solve.solve.dist if {"r", "q"} & set(s[3])]
-    print(f"    the bolt drawn in {len(drawn)} states, without key 2 in {sum('2' not in s[3] for s in drawn)}", flush=True)
+    if "all" in cases:
+        report(p, "with the bolt, without the optional places", quiet=True)
+        drawn = [s for s in solve.solve.dist if {"r", "q"} & set(s[3])]
+        print(f"    the bolt drawn in {len(drawn)} states, without key 2 in {sum('2' not in s[3] for s in drawn)}", flush=True)
     for k in "1234":
-        report(without_key(k, p), f"with the bolt, without key {k}", quiet=True)
-    report(without_key("2", without_bolt(smaller())), "the way round open, as built until 2026-12-25, without key 2", quiet=True)
+        if k in cases:
+            report(without_key(k, p), f"with the bolt, without key {k}", quiet=True)
+    if "open" in cases:
+        report(without_key("2", without_bolt(smaller())), "the way round open, as built until 2026-12-25, without key 2", quiet=True)
 
 
 def describe(p, s):
@@ -317,8 +322,8 @@ def report(p, title, quiet=False):
 
 
 def main(args):
-    if args == ["bolt"]:
-        return bolt()
+    if args[:1] == ["bolt"]:
+        return bolt(args[1:])
     report(PUZZLE22, "PUZZLE22 (MAP22 as designed)")
     if "all" in args:
         report(no_pit(), "the theatre with no way out but RED", quiet=True)

@@ -541,7 +541,7 @@ class AjarFireStairHeldNow : AjarFireStairHeld {}
 //      on foot, in by door 5 and out; the ambush THEN come and killed: its bones NOW where each fell; views on the way
 //   29 the way round the dome's door (Round29, below; TIMEOUT=600): without key 2 the walk from the library to key 3 ends
 //      at the bolted door, NOW and THEN, and USE there says so; with key 2 by the dome's door, the bolt drawn from the
-//      passage NOW, out to the library and in again; THEN's still shut; then the same THEN
+//      passage NOW, out to the library and in again; THEN's still shut; then the same THEN, RED carried all the way
 //   30 the same door, THEN first: drawn THEN it is open NOW; views of it, shut and open, from the library and from the
 //      passage, at both times (a picture each)
 //   58 the fought walk (foughtwalk.zs): the walk of mode 1 on foot with the monsters in and no god mode, the hand fighting
@@ -3126,7 +3126,13 @@ class DayReturnTest : EventHandler
 		WithoutKey2(mo, 1);
 		WithKey2(mo, 0);
 		if (S()) { Check("drawnNowChangesNothingThen", RoundShut(1) && RoundFace(1) ~== "AJ22VTS" && RB().setting == 0, RoundInfo(1)); Next(); }
+		// THEN with RED in hand all the way, from door 2 of the bus: the bolt is drawn whatever he carries
+		if (S()) Put(mo, -192, OFF - 24, 90);
+		if (S()) Use(mo, 90);
+		if (S()) Wait(5);
+		if (S()) { Check("redInHand", h.carried == red, h.said); Next(); }
 		WithKey2(mo, 1);
+		if (S()) { Check("redStillInHand", h.carried == red, Where(mo)); Next(); }
 		if (S()) { Check("bothOpenAtTheEnd", RoundUp(0) && RoundUp(1) && RB().setting == 1, RoundInfo(0)); Next(); }
 		if (S()) { CVar.FindCVar("ajar_done").SetInt(1); Done(); }
 	}

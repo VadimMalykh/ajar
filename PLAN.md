@@ -76710,3 +76710,43 @@ The figures differ by a few shells from the options' table above, which had the 
 **Checks.** `./build.sh` plain, into the task's scratch folder: exit 0, MAP23 "solvable in 11 door actions, 212506 states, 0 stuck", the generator's asserts passed. `tools/pkgdiff.py` against main's package (main at cd13abb2, this task's base one merge before it): `maps/MAP23.wad` two things more and nothing else, in `ajar.pk3` and in
 `ajar-classic.pk3` (which has MAP23 too); `zscript/map27test.zs` differs because that merge, `map27-mode25`, is not in this worktree yet. The TEXTMAP counted is the package's. mapcheck 0 problems, as main; thingcheck and itemcheck the same lines as main's. MAP23 MODE 1 (without the classic package): 63 checks, 0 failed.
 Not played by hand or by the fought walk.
+
+## MAP22: key 2 is needed: the way round the dome's door is bolted on the dome's side (built 2026-12-25, task map22-key2-needed; a worker on Opus for Claude on Fable)
+
+Vadim: "in map22 - it looks like key 2 is not actually needed". So it was, a bug and not intended: the passage from the library to the top of the dome's stair, meant as the way *out*
+of the dome, was an open mouth in the library's west wall, at both times. The model (`tools/puzzle22.py`) had it one way, the map both ways, so the proof never saw it.
+**The walk that shows it** (main's package, MODE 29's walk): no key 2; NOW from the library (1640, 1352) by the passage and the stair to (1988, 1736, -96) under the dome, key 3 in hand; the same THEN.
+
+**Built.** A door in the passage's mouth, NOW and THEN, bolted on the passage's side.
+- `tools/domeway.py` `leaf()` (the leaf in its frame, its faces, line id 2216), `bolt()` (the thing, 20673); called by `tools/map_dayreturn.py`. The open way is 64 wide and 96 high, as the mouth was.
+- `tools/gfx_domeway.py`: the painted steel leaf, `AJ22V{T,N}{L,S,D}`: the library's side (no lock plate, no handle), the passage's with the bolt shot and drawn; NOW rusted.
+- `src/zscript/map22.zs` `AjarRoundBolt` (an `AjarThenCause`, so THEN goes over to NOW). From the library USE says "Bolted on the other side." From the passage it draws the bolt, and the leaf
+  goes up and stays up for good. Drawn THEN, NOW's leaf is up too, and `LineFor` says so ("Forty years on, it is still drawn."); drawn NOW it changes nothing THEN. A door in hand passes.
+- The bolt moves both leaves itself: a long cause's own tagged sectors are put back at the setting's heights every tic (`then.zs` MoveCause), and NOW's leaf, drawn by hand, sank again behind him in the first build.
+- MODE 1's walk draws the bolt at both of its ways out of the dome (`DrawBolt`).
+
+**The model.** `python3 tools/puzzle22.py bolt [all 1 2 3 4 open]`: the bolt as state (drawn THEN, drawn NOW, with that law), without the optional places. Solvable in 10 door actions,
+3,052,544 states, 0 stuck; the bolt is drawn in 2,208,720 of them, never without key 2; without key 1, 2, 3 or 4, each by itself: no solution. With the way round open, as it was, and no key 2:
+solvable in 10 door actions, which is the bug. Lost for good only bayN and bayT, as before. All cases in one process pass 3 GB (killed at key 4), so name them one or two at a time. PUZZLE22, the build's proof, is unchanged.
+
+**The built map against the model, the other keys' doors**: `python3 tools/keyways22.py <ajar.pk3>` floods the built TEXTMAP back from behind each keyed door. Key 1 (NOW, THEN), key 2 (NOW, THEN), keys 3 and 4 (the
+shelter's brass door, THEN): no way round on foot; what else leads in there is portal frames, and the gate's line, that the model has. Main's package before this: 2 ways round, both key 2's.
+
+**MAP10.** The same door stands in the same mouth, open, its bolt drawn: looks only, the way as wide and high as it was. Its PUZZLE has the empty-handed way *in* now, which it lacked
+(`("main", "dome", "", "squeeze")`, `tools/map_hinges10.py`): solvable in 9 door actions, 1,063,149 states, 0 stuck, nothing lost for good.
+**Key 2 can be done without in MAP10**: without it the exit is reached in 10 door actions (in by the passage empty-handed for BLUE), 495,869 states, 0 stuck, and the secret way out is
+reached too, in 1,088 of the states. Without the way in, as the model had it until now, key 2 was needed. Nothing was changed for it: Vadim's to decide.
+
+**Checks.** `./build.sh` plain, into the task's scratch folder: exit 0; MAP22 3,215,472 states, 0 stuck (the build's own count), MAP10 proved anew. After it only test code of `map22.zs` (RED in MODE 29) and `puzzle22.py bolt`'s
+arguments changed; MODE 29 and the fought walk ran with that `map22.zs` put into the package.
+- `tools/pkgdiff.py` against main's packages (main at e6e2ae7f): this task's are MAP22 (2 sectors), MAP10 (8 sidedefs, no sector), `map22.zs`, `mapinfo.txt`, six new `AJ22V*` pictures. The rest that differs
+  is main's own since this branch began, not merged in here yet: MAP25 in both packages, `foughtwalk.zs`, `half25.zs`, `map23.zs`, `map24.zs`.
+- MODE 29 (new: without key 2 the walk ends at the shut door with the line, NOW and THEN; with it, out by the bolt and in again, NOW, then THEN with RED in hand; drawn NOW, THEN's is still shut) 23 checks, 0 failed.
+  MODE 30 (new: the sixteen views, shut and open) 8, 0 failed.
+- MAP22, 0 failed: MODE 1 128 (out to MAP23), 2 14, 8 34, 9 34, 11 24, 12 1, 14 19, 15 6, 16 7, 18 351, 19 3, 20 607, 21 2, 22 3, 23 4, 24 27, 25 24, 26 86, 27 3, 40 10. MODES 3, 4, 5, 6, 7, 10, 13, 17 print no `checks=` line
+  (views and short runs), so they prove nothing here.
+- **MODE 28: 1 of 30 failed, twice** (`bonesNowWhereEachFell`, a ShotgunGuy's bones 7.5 and 4.4 off). It fails on main's package too (two of them, 42.9 and 28.0 off), so it is not this task's; not mended.
+- The fought walk, `RUNS=1 tools/fought.sh MAP22 58`: out to MAP23 after 43,078 tics, 121 checks, 0 failed, died 13 times; both ways out of the dome by the bolt.
+- MAP10: MODE 4 31 checks, 0 failed; MODES 1 and 2 have no `checks=` line and print the same as on main's package; MODE 3 is views.
+- `tools/portalcheck.py --shown`, MAP22 and MAP10: as main's. `tools/ammocount/` has no route by the passage inwards: untouched.
+
