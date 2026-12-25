@@ -17,7 +17,7 @@
 //   * Map30PorchClock (20710), Map30Board (20711): the safe deposit's porch NOW and THEN, MAP29's (task map30-street).
 //   * Map30Voice (20712): the archway's gate THEN, used, says MAP29's words for it at that hour (task map30-street).
 //   * Map30Film: THEN's screen shows NOW's square, live, through a camera (task map30-street; below).
-//   Map30Clock args[0] 2 (task map30-street): the market hall's clock NOW, stopped at 11.45 (MAP29's face AJ2D W).
+//   Map30Clock args[0] 2 (task map30-street): the market hall's clock NOW, stopped at 11.45 (MAP29's face AJ3Y W).
 
 class Map30SignalOut : Map29Signal
 {
@@ -42,12 +42,12 @@ class Map30Clock : Actor
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
-		double sc = args[1] > 0 ? args[1] / 100.0 : 1.0;
+		double sc = (args[1] > 0 ? args[1] / 100.0 : 1.0) / Map29TownClock.PX;
 		scale = (sc, sc);
 		if (args[0] == 1) frame = 1;
 		else if (args[0] == 2)             // NOW (task map30-street): stopped at 11.45, MAP29's own face for it (Map29TownClock's
-		{                                  // step AT_NOON: AJ2D W), as every stopped clock of NOW; until then MAP29's 23.50
-			sprite = GetSpriteIndex('AJ2D');
+		{                                  // step AT_NOON: AJ3Y W), as every stopped clock of NOW; until then MAP29's 23.50
+			sprite = GetSpriteIndex('AJ3Y');
 			frame = 22;
 		}
 	}

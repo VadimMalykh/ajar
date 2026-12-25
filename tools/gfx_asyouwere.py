@@ -26,7 +26,7 @@ THEN as MAP29 leaves it (task map30-then29, 2026-12-16; tools/map_asyouwere.py):
                      AFTER's wall (AJ30AYG, gfx_after30), made by plate_after() from gfx_after30.make.
   AJ30DRN            the exchange's door NOW (MAP09's shut door AJHDOR, which MAP29's call office has) forty years on.
   sprite AJJSL0      the stop's post THEN (look 1's, gfx_look22_1.s_stand) at THEN_HOUR, half past three.
-  sprite AJ3ZA0      the market hall's clock THEN (MAP29's face, gfx_secondfix.indoor_face) at half past three; AJ3ZB0 BEFORE's, 11.40.
+  sprite AJ3ZA0      the market hall's clock THEN (MAP29's face, gfx_secondfix.market_face) at half past three; AJ3ZB0 BEFORE's, 11.40.
 The secrets (task map30-secrets, 2026-12-19; tools/map_asyouwere.py, the cold store):
   sprite AJ3VA0      the cold store's plate over its door on the market hall's side, COLD STORE / KEEP THIS DOOR SHUT,
                      drawn as the market's hours boards (gfx_secondfix.market_board: its stone, its moulded edge, its
@@ -451,8 +451,9 @@ def clocks_then(out):
     import gfx_secondfix
     im, grab = gfx_look22_1.s_stand(hm=(THEN_HOUR[0] % 12, THEN_HOUR[1]))
     out["sprites/AJJSL0.png"] = im.png(grab=grab)
-    out["sprites/AJ3ZA0.png"] = gfx_secondfix.indoor_face(THEN_HOUR[0] * 60 + THEN_HOUR[1]).png(grab=(20, 40))
-    out["sprites/AJ3ZB0.png"] = gfx_secondfix.indoor_face(11 * 60 + 40).png(grab=(20, 40))     # BEFORE's, as the posts
+    grab = (20 * gfx_secondfix.MARKET_PX, 40 * gfx_secondfix.MARKET_PX)
+    out["sprites/AJ3ZA0.png"] = gfx_secondfix.market_face(THEN_HOUR[0] * 60 + THEN_HOUR[1]).png(grab=grab)
+    out["sprites/AJ3ZB0.png"] = gfx_secondfix.market_face(11 * 60 + 40).png(grab=grab)     # BEFORE's, as the posts
 
 
 def porch_then_now(out):

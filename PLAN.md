@@ -77206,3 +77206,37 @@ MODE 31 was run on an earlier package of the task: two come on "Just visiting", 
 
 **With the lamp**: MODE 31 with `ajar_flipphase 5`, all four in the room each time and 0 failed, several runs on a package with the map swapped in; pictures looked at from the frame's mouth before the four, with them and after. The full
 checks are made on the last round's package.
+
+## Vadim's notes of 2026-12-25: MAP21's stair, MAP30's clock, lamp and label (task notes-1225; a worker on Opus for Claude on Fable)
+
+**1. MAP21, "stairs side is badly drawn".** The stair down into the cellar's pit (map_longrun.py section 4, `STEPS`), at both times. Every step's side was the
+lab bench's cupboards (`B4`, 48 high), hung from that step's own top and repeated downward, so its white top and dark foot broke at another height on each of the
+six steps; the treads had the pit's floor (the grating THEN). Now one built thing: every front, the landing's too, is MAP11's step front `SR` (an aluminium nosing THEN, a khaki one
+NOW, plain paint under it) and every tread its floor `GT`, the pair MAP19 already uses; the north side, seen from the pit, has a picture for each step's own height
+(`gfx_longrun.stair_flank`, AJUS + look + height): the same nosing and paint, and the joints of its facing slabs measured from the pit's floor, so they run
+on from step to step. The two steps down NOW in the vestibule, at its bolted door to the corridor, had cupboards and wall panels on their fronts: `SR`. Left: the daises 8 high (MAP21, MAP25, MAP28)
+and the turnstile's step (`post21.STEP`, MAP21 and MAP25 THEN), where only the bench's white edge shows and no cupboard.
+
+**2. MAP30, "problem with the clock".** The market hall's clock (`map_secondfix_town.CLOCK_AT`) hung from 176 up and was 120 across: its top stood 24 over the
+wall's (264), so the glass roof cut it off flat, across the wall plate and a roof bracket; and it was the lobby's 40-pixel face blown up three times. Now whole on
+the brick over frame c's doorway: 80 across, 131 to 211, 13 clear of the green band under it and of the bracket over it; its faces drawn anew at four times the size
+(`gfx_secondfix.market_face`: a round brass rim lit from above, a bezel, minute ticks, tapered hands, its shadow on the wall). The same place and the same pictures in MAP30 THEN (3.30), BEFORE (11.40), NOW (11.45) and in MAP29
+(AJ3N, AJ3Y: 49 faces, 23.50 to 11.45); the hours as they were. No other map has the hall (MAP22, MAP28 and MAP10 do not). The lobby's clock in MAP29 keeps its own faces.
+
+**3. MAP30, "no need this lamp here".** The candelabrum on the cloakroom's counter AFTER is gone (`ruin30.T_THINGS`), and with it its light, the lit corner and the ring
+round it (`places30.cloak_light`, 10 sectors): the room is at its own 104 again, the bag where it was. It was no rule but one lamp put there on 2026-12-19 for the bag alone.
+The bag is dark there again, as before that day.
+
+**4. MAP30, the label from the time capsule on.** His picture's place is the end's night room, the thirteenth of its nineteen rooms, about 2,450 before its mouth: AFTER the
+capsule on the only way. Nothing had been built about the label at the end before: `timelabel.zs` named the time by the place alone, so it read 40 YEARS ON in the capsule and the night
+room and YOUR OWN TIME in the true MAP01. Now `AjarLoop.noTime` (loop.zs) is set at his first step over the capsule's line (WorldTick; or by the rescue, Arrive), some tics before
+he has arrived, and `AjarTimeLabel.Text` says nothing from then on, wherever he is, also back in the old cell if he turns round, and after a save and load. Before it the label is as it was.
+Tests: MAP30 MODE=52 (looptest.zs mode 23, with two saves and loads), and two checks more in the whole walk (MAP30 MODE=2, `labelUntilTheCapsule`, `labelEmptyFromTheCapsuleOn`).
+
+**Checks.** Three plain builds; the last is of the code as committed. `pkgdiff` of it against main's package: MAP21 (faces and treads of the steps), MAP29 (the clock's thing), MAP30 (the clock, the lamp,
+its light's 10 sectors), 12 flank pictures and 49 clock faces new, AJ3ZA0 and AJ3ZB0, and loop, looptest, map29town, map30, map30test and timelabel.zs; the rest that differs (MAP25, half25, map23, map24,
+foughtwalk.zs) is main's own newer code, not in this branch yet. `portalcheck MAP30 --shown`: the same list as main's package. Smoke, all with 0 failed (checks): MAP21 1 (107), 2 (17), 4 (23), 9 (49), 44 (10), 46 (26),
+48 (26); MAP29 40 (33), 41 (11), 42 (6), 43 (6); MAP30 1 (34), 2 (69 + 39), 12 (10), 19 (29), 21 (25), 23 (33), 26 (4), 31 (33), 32 (16), 34 (19), 39 (14), 49 (10), 51 (4), 52 (9); the end's own map, modes 1 (68), 2 (51),
+15 (14), 19 (29); the label's test, mode 1 (91 in twelve levels; its mode 2 is pictures). MAP30's (but 12, and 52 again) and the end's ran on the first build with this branch's scripts put in, MAP21's, MAP29's and the label's on
+the second; between the second and the last only pictures changed (the flank's foot, the vestibule's top rise). Not run: the modes that only take pictures, MAP21's fought walk (50; no floor or wall moved there), and MAP30's others
+(the companies, the bus, the square), which none of this touches.

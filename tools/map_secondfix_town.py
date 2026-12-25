@@ -169,7 +169,10 @@ RAIL_TAG = 2966
 CAGE_LAMP_T = 20582                    # map29town.zs Map29CageLamp: the cold store's caged lamp
 CAGE_LAMP = dict(x=3088, y=-3722, angle=90, height=100)
 AID_NICHE = (2528, 2592)                # its mouth on the hall's north wall (x), sill 48, top 128
-CLOCK_AT = dict(x=3215, y=-3424, angle=180, height=168, size=300)
+# over frame c's doorway, whole on the brick: 80 across, 131 to 211, 13 clear of the green band under it (118) and of the
+# roof's brackets over it (224; the wall plate from 252). Until 2026-12-25 120 across and from 176 up, its top 24 over
+# the wall's (264) and cut off by the glass roof (Vadim, MAP30: "problem with the clock")
+CLOCK_AT = dict(x=3215, y=-3424, angle=180, height=119, size=220)
 
 # (y -1600..-1472 until 2026-12-25, task arcade-one-wall: the store's arcade behind the gate north of it, OTHER_GATE, is
 # 64 wider than its gate on either side, so its south wall is seen at y -1520, 48 inside the passage as it was. Now a
