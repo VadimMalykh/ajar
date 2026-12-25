@@ -381,6 +381,19 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   **MAP30 NOW and THEN brought to MAP22's 2026-12-13** (task `square-30`; "MAP30: the square's dressing at four times,
   NOW's sky", at the end); BEFORE and AFTER carry the same things by the level's rules.
 
+### MAP10 "All Change"
+
+- **Key 2 can be done without** (found 2026-12-25, task `map22-key2-needed`, after Vadim's "in map22 it looks like key 2
+  is not actually needed (and maybe same in map10, not sure)"). MAP10's model with the empty-handed way in by the
+  library's side passage added reaches the exit without key 2 in 10 door actions, 0 stuck, the secret way out too: in
+  by the passage with empty hands, for BLUE ("MAP22: key 2 is needed", at the end, its MAP10 paragraph). The design
+  meant the key ("BLUE is under the observatory's dome, behind the depot's key", `tools/map_hinges10.py:54-55`), so it
+  is a bug, not a choice. Not mended; MAP10's play is unchanged, its passage mouth only got MAP22's steel door,
+  standing open with its bolt drawn (looks). Claude's plan: the same door shut and bolted on the passage's side, as
+  MAP22's NOW has it (the same place, the same hour), proved in MAP10's model first: solvable, no stuck state with
+  the stair top's squeeze and a door in hand, no solution without key 2; then MAP10's smoke modes and its fought
+  walk if it has one.
+
 ### MAP17 "Made to Order"
 
 - The returns room was built 2026-12-17 ("New doors in maps 8 to 13", the blank door used; "MAP17: the returns room, as
@@ -520,6 +533,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   and the vestibule's shells, as built", at the end.
 
 ### MAP22 "Day Return"
+
+- **MODE 28 fails one check, on main's package too** (seen 2026-12-25, task `map22-key2-needed`):
+  `bonesNowWhereEachFell`, one body 7.5 and 4.4 off in two runs of the task's build, two bodies up to 42.9 off on
+  main's package of that day. Not from the bolted door; cause not looked for. To do: find whether the bodies NOW
+  really lie off where each fell THEN (a defect he would see) or the check's measure is too tight, and mend that.
 
 **Played by Vadim, 2026-12-23: "map22 and 26 were also played, all good (for side frames)."** That closes his play
 of the lobby on its side, of room 106 after its three mends and of the lobby's frame as a secret under its hatch
