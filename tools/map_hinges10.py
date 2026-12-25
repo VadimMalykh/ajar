@@ -182,6 +182,7 @@ T6, T7 = (six.T if six.LOOK else (lambda *a: None)), (seven.T if seven.LOOK else
 # closed by a fence panel and the forecourt and the High Street seen over it; the houses round the square over the open
 # ground under the night sky at 512, the depot's range over the lane, the lamps' pools, the benches bodies (finish(),
 # below, once every room of the bus is made)
+import pinkyard22                                                            # noqa: E402
 import square22                                                              # noqa: E402
 HERE = square22.Here(m)
 _mouths = square22.ground(m, HERE, now=True, light=NIGHT, livery="B")
@@ -686,7 +687,17 @@ square22.band(m, HERE, fence=FENCE, brick=BRICK, top="AJQOC" if LOOK else "AJSTE
               low=((-32, 192 + DY - ajarmap.DEPTH - square22.YELLOW_STUB, 32, 192 + DY),),
               leaf=((square22.DGATE[0], 448, square22.DGATE[1], 464),), porch=(416, 512), porch_brick=BRICK,
               entered=True, tags=(DEPOT_TAG + 3, DEPOT_TAG + 5), control=(_dctl[0], 288))
+# what MAP22 leaves of the depot's crew's room over the garage (task map22-pink-room, 2026-12-25; pinkyard22): its doorway
+# in the garage's face, rusted shut; the doorway from its stair into PINK's room, filled; the dead catch in the hole's side
+pinkyard22.crew_door(HERE, NIGHT, pinkyard22.NOW)
+pinkyard22.filled_way(HERE)
+m.cut(*pinkyard22.CATCH)
+m.line(*pinkyard22.CATCH, mid=pinkyard22.LEVER[pinkyard22.NOW], exact=True)
 square22.garage(m, HERE, t="")
+# ... and its fire stair, held up for good: the landing before the hole, the flight, the girder (his way out of PINK's room
+# leads over the landing now, down into the yard as before: map10test.zs, MODE=4)
+_iron = pinkyard22.iron(m, HERE, pinkyard22.NOW, NIGHT, (_dctl[0] - 256, 0), held=True, roof=False)
+assert not _used & set(_iron) and _iron.stop <= SQUARE_TAG, ("MAP10: the fire stair's tags are taken", _used & set(_iron))
 assert not _used & set(range(DEPOT_TAG, DEPOT_TAG + 5)), ("MAP10: the depot's roofs' tags are taken",
                                                          _used & set(range(DEPOT_TAG, DEPOT_TAG + 5)))
 SQUARE_COUNT, _end = square22.finish(m, HERE, now=True, livery="B", tag=SQUARE_TAG, light=NIGHT,

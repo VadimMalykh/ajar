@@ -653,7 +653,7 @@ class OnSideLobbyTest : EventHandler
 			secretsWas = level.found_secrets;
 			insWas = s.frameIns;
 			Sector lf = level.PointInSector(U2(440, 340));
-			Check("theHatchIsShut", !hatch.open && level.total_secrets == 4 && lf.floorplane.ZatPoint(lf.centerspot) == 0, String.Format("secrets in the level %d", level.total_secrets));
+			Check("theHatchIsShut", !hatch.open && level.total_secrets == 5 && lf.floorplane.ZatPoint(lf.centerspot) == 0, String.Format("secrets in the level %d", level.total_secrets));
 			Put(mo, U3(384, 340, 30), 90);
 		}
 		if (Seg(35) && tt == 34) Check("theShutHatchHoldsHim", abs(mo.pos.z) < 0.01 && s.frameIns == insWas && InU(mo.pos), Where(mo));

@@ -238,6 +238,7 @@ class AjarThenCause : Actor
 	bool arrived;              // its sectors and basin stand where the setting puts them
 	int timesSet;              // changes made to it (MAP21: its first change is said on the screen)
 	int reached;               // the settings a change has set it to, a bit each (AjarAmbush cause 63)
+	bool held;                 // its own script keeps its sectors where they are this tic (map22.zs: the fire stair over a body)
 	int user_snapnow;          // 1: NOW's sectors are at once in a new setting, with a shimmer (the header)
 	bool ownSound;             // heard by its own script: the general rule keeps silent (set by the script that owns it:
 	                           // night.zs's lines, map21.zs's AjarRumble, Map28Bolt, the leak's regions, a beam's emitter)
@@ -990,6 +991,7 @@ class AjarThenHandler : EventHandler
 
 	void MoveCause(AjarThenCause c)
 	{
+		if (c.held) { c.arrived = false; return; }
 		if (Burnt(c))              // a beam's holes: what waited for somebody shuts the tic he is out (Burnt)
 		{
 			bool waits = false;

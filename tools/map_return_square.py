@@ -92,6 +92,7 @@ import budget
 import map_hinges5
 import map_return_houses as HO
 import map_return_theatre as THEATRE
+import pinkyard22
 import square22
 from ajarmap import GREEN, VIOLET
 from ajarthen import THEN, heights
@@ -945,7 +946,12 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
                                     leaf=((square22.DGATE[0], 448, square22.DGATE[1], 464),), porch=(416, 512),
                                     porch_brick=LANE_BRICK, entered=True, tags=(depot_tag + 2, depot_tag + 4),
                                     control=(dctl[0], dctl[1] + 192))
+    pinkyard22.crew_door(sqp, lt, THEN)     # the crew's room over the garage as MAP22's THEN: its doorway shut for the night
     dressed = square22.garage(m, sqp, t="0")
+    # ... its fire stair held up, the landing before its shut hole (map_return_depot: over the stand), the porch over it
+    h1, _, h2, _ = pinkyard22.HOLE
+    depot_end = pinkyard22.iron(m, sqp, THEN, lt, (dctl[0] - 256, dctl[1]), first=depot_end, held=True,
+                                sill=(h1, 992, h2, 994)).stop
     assert not used & set(range(depot_tag, depot_end)), ("MAP28: the depot's roofs' tags are taken",
                                                          used & set(range(depot_tag, depot_end)))
     raised = HO.raise_square_sky(sqp)

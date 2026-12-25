@@ -29,6 +29,7 @@ import ajarmap
 import dress28
 import map_return_houses
 import map_return_square
+import pinkyard22
 import square22
 from ajarmap import PINK, YELLOW
 from ajarthen import CLOCK_ONLY, CLOCK_TRIM, NOW, THEN, heights
@@ -160,9 +161,9 @@ GATE = (Y((128, 448))[0], Y((256, 448))[0])     # the bus gate's x (its leaf at 
 GATE_LEVER = (Y((256, 544)), Y((320, 544)))
 WICKET = (Y((432, 544))[0], Y((496, 544))[0])   # the wicket's passage x (y 1152..1248)
 GUARD_Y = 1216                          # the guard across the wicket's passage, past its squeeze (y 1232..1248)
-POST = (Y((128, 992)), Y((192, 992)))   # the first-aid post's niche (shut) in the north wall
-POST_HANDLE = (Y((64, 992)), Y((128, 992)))
-STAND = (2376, 2488, 1696)              # the stand's rail: x from, x to (8 in from the post and the fitters' bench), y
+POST = tuple(map(Y, square22.DEPOT_POST))   # the first-aid post's niche (shut) in the east wall
+POST_HANDLE = tuple(map(Y, square22.DEPOT_POST_HANDLE))
+STAND = (2376, 2488, 1696)              # the stand's rail: x from, x to (8 in from the fitters' bench), y
 REST_TAGS = (2897, 2898)                 # the rest's 3D floors (dress28.rest): the rail's, the stretchers'
 REST_CONTROLS = (7808, 512)             # ... their control sectors, in the map's own coordinates, east of everything
 STAND_AT = (2432, 1690)                 # where a door on it leans, facing south: MAP22's (256, 966) on the rail
@@ -647,11 +648,12 @@ def _build(m, t):
                   (FITTERS_BENCH, dict(ftex="AJJ1BW", side="AJJ1BW0", floor=D + 40))]
     # the joining's two lamps (their pools drawn so that no edge cuts YELLOW's far side, the gate, its lever, the
     # wicket or the stand's rail: the grid of fitted() runs across the whole yard): by the north wall west of the
-    # depot's bench, between bus A and the pocket; by the south wall between the gate's lever and the wicket
-    LAMP_N, LAMP_S = (2080, 1664), (2552, 1280)
+    # depot's bench, between the garage's middle door and the crew's doorway (32 further west since 2026-12-25, when
+    # that doorway came: it stood before it), between bus A and the pocket; by the south wall between the gate's lever and the wicket
+    LAMP_N, LAMP_S = (2048, 1664), (2552, 1280)
     lamp_pools = [((2048, 1568, 2304, 1696), dict(light=lt + 24)), ((2240, 1600, 2304, 1696), dict(light=lt + 48)),
-                  ((1984, 1552, 2144, 1696), dict(light=lt + 25)), ((2016, 1600, 2144, 1696), dict(light=lt + 50)),
-                  ((2048, 1632, 2112, 1696), dict(light=lt + 80)),
+                  ((1952, 1552, 2112, 1696), dict(light=lt + 25)), ((1984, 1600, 2112, 1696), dict(light=lt + 50)),
+                  ((2016, 1632, 2080, 1696), dict(light=lt + 80)),
                   ((2496, 1248, 2608, 1408), dict(light=lt + 25)), ((2496, 1248, 2608, 1344), dict(light=lt + 50)),
                   ((2512, 1248, 2592, 1312), dict(light=lt + 80)),
                   ((2304, 1632, 2624, 1696), dict(light=lt + 56))]      # the pocket behind bus B, under the stand's lamp
@@ -665,10 +667,17 @@ def _build(m, t):
     nw.line(FAR[0], FAR[1], upper=BRICK, dontpegtop=True)
     # the stand (night.zs NightStand) in a notch of the north wall, so that the pocket stays 64 deep
     x1, x2, sy = STAND
+    h1, h2 = Y((pinkyard22.HOLE[0], 0))[0], Y((pinkyard22.HOLE[2], 0))[0]
     # (the dressing, 2026-12-11: the rest a body, two trestles and a rail, dress28.rest, as the wing's; the USE line
     # where it was, its card gone)
     dress28.rest(th, (x1, sy), (x2, sy), NOTCH, D, REST_TAGS, ceil=D + 96, wall=YARD_BRICK, ftex=YARD_FLOOR,
-                 ctex="AJLITE", light=lt + 80)   # lit from above
+                 ctex="AJLITE", light=lt + 80,   # lit from above
+                 more=[((h1, sy, h2, sy + 2), dict(ceil=pinkyard22.HOLE_TOP, ctex="AJTRIMF", light=lt - 16))])
+    # over the stand the loading hole of the crew's room (MAP22's, z 144..240), its shutter down for the night: the strip
+    # before the rail is open up to the hole's head, the landing's iron its sill (map_return_square: pinkyard22.iron)
+    th.line((h1, sy + 2), (h2, sy + 2), upper="AJ22GS", exact=True)
+    for x in (h1, h2):
+        th.line((x, sy), (x, sy + 2), upper="AJTRIM")
     dress28.rest_controls(m, REST_CONTROLS, REST_TAGS, lt + 80, D)
     th.line((x1, sy), (x2, sy), blocking=True, special=130, args=(STAND_TID,), playeruse=True, repeatspecial=True)
     th.thing(*STAND_AT, STAND_T, id=STAND_TID, angle=270)
@@ -676,13 +685,10 @@ def _build(m, t):
     a, b = POST
     sill, top = D + 40, D + square22.DEPOT_POST_TOP          # (its top 24 lower since task depot-fence: MAP22's)
     nook = dict(floor=sill, light=lt - 16, ftex="AJTRIMF", ctex="AJTRIMF")
-    th.sector([a, b, (b[0], b[1] + 4), (a[0], a[1] + 4)], ceil=top, wall="AJTRIM", **nook)
-    th.sector([(a[0], a[1] + 4), (b[0], b[1] + 4), (b[0], b[1] + 12), (a[0], a[1] + 12)], ceil=sill, wall="AJ22FS",
-              **nook)
-    th.sector([(a[0], a[1] + 12), (b[0], b[1] + 12), (b[0], b[1] + 32), (a[0], a[1] + 32)], ceil=top, wall="AJTRIM",
-              **nook)
+    for d1, d2, c, wall in ((0, 4, top, "AJTRIM"), (4, 12, sill, "AJ22FS"), (12, 32, top, "AJTRIM")):
+        th.sector([(a[0] + d1, a[1]), (b[0] + d1, b[1]), (b[0] + d2, b[1]), (a[0] + d2, a[1])], ceil=c, wall=wall, **nook)
     for p in (a, b):
-        th.line((p[0], p[1] + 4), (p[0], p[1] + 12), mid="AJTRIM")
+        th.line((p[0] + 4, p[1]), (p[0] + 12, p[1]), mid="AJTRIM")
     th.line(a, b, upper="AJJ1FD0", lower=YARD_BRICK, dontpegtop=True, dontpegbottom=True)
     th.cut(*POST_HANDLE)
     th.line(*POST_HANDLE, mid="AJJ1HD0", exact=True, special=130, args=(LOCKED_TID,), playeruse=True,

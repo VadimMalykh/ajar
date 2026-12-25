@@ -70,7 +70,9 @@ left out, NOW while put away, gone at both once taken at either. And (PLAN.md,
 "MAP22: the kiosk's shutter, a long cause that opens a secret") the kiosk's
 roll shutter behind its bars (cause 2214, its sectors tag 2207; its handle
 THEN on the fence beside the canopy, x -256..-192), down at the start: NOW the
-bell behind it can be seen and shot only while it was left up THEN.
+bell behind it can be seen and shot only while it was left up THEN. And
+(tools/pinkroom22.py) the fire stair in the depot's yard (cause 2215), up to
+PINK's room over the garage: MAP10's room, a secret NOW.
 
 Two lodgers NOW, none THEN (PLAN.md, "MAP22's lodgers"; THE LODGERS below, the
 last things placed), in the old bus's empty frames: 101's (door 2) on every
@@ -91,6 +93,7 @@ import map_hinges10 as ten
 import map_hinges2
 import map_hinges3
 import map_hinges5
+import pinkroom22
 import puzzle22
 import square22
 from ajarmap import RED, BLUE, GREEN, YELLOW, far_id, HOME
@@ -546,6 +549,9 @@ for c in t.copies:
         S.sector(rect(*CACHE), floor=D, ceil=D + 112, light=120, wall=BRICK, ftex="AJQOC" if ten.LOOK else "AJSTEEL",
                  ctex="AJTRIMF", special=1024)
     trial_bay(S, c.now)
+    pinkroom22.rooms(S, t, c.now, NIGHT if c.now else DAY - 40)     # PINK's room over the garage, its hole, THEN its stair
+m.align |= pinkroom22.ALIGNED
+pinkroom22.fixtures(t)                                              # ... its far side, the fire stair's cause and catch
 t.clock_frame(*TRIAL, (0, 1), 107, floor=D, when=(NOW, THEN))
 t.far((-32, 192 + DY), (32, 192 + DY), (0, -1), YELLOW, floor=D, stub=square22.YELLOW_STUB)   # (its stub 72 since
 # task depot-fence: square22.YELLOW_STUB)
@@ -661,7 +667,8 @@ t.cause(192, 600, DGATE_CAUSE, 2, tag=DGATE_TAG, start=0)
 t.lever(*DGATE_LEVER, DGATE_CAUSE, foot=False, tex={NOW: "AJ22GLN", THEN: "AJ22GL"})
 
 # --- the first-aid posts: at the stop (on the square's wall by the shelter, facing the bus), in the depot (its
-# north wall by the fitters' corner), at the other stop (its south fence, facing the 20's door 3; there is no
+# east wall south of the parked bus's end; on the north wall till 2026-12-25, where the fire stair hangs now), at the
+# other stop (its south fence, facing the 20's door 3; there is no
 # shelter there). Each a niche in a wall, 64 wide and 32 deep, its sill 40 over the ground, the plate FIRST AID over
 # it on the roll shutter's box, the shutter in the niche's mouth (4 in), and its handle on the 64 of wall beside it.
 # A long cause of two settings: 0 left out (the start: the shutter up THEN), 1 put away (down THEN). NOW the niche is
@@ -673,7 +680,7 @@ POST_SILL, POST_TOP = 40, 120           # over the ground
 POSTS = [   # name, the niche's mouth a-b (a at the handle's side), into the wall, the ground, its handle, the wall's
             # kind (Q the fence, D the depot's brick), cause tid, sector tag
     ("stop", (224, -320), (224, -256), (1, 0), 0, ((224, -384), (224, -320)), "Q", 2211, 2204),
-    ("depot", (128, 992), (192, 992), (0, 1), D, ((64, 992), (128, 992)), "D", 2212, 2205),
+    ("depot", *square22.DEPOT_POST, (1, 0), D, square22.DEPOT_POST_HANDLE, "D", 2212, 2205),
     ("stop2", (256, BY - 288), (192, BY - 288), (0, -1), 0, ((256, BY - 288), (320, BY - 288)), "Q", 2213, 2206),
 ]
 POST_TEX = {   # the wall's kind: the plate on the shutter's box THEN / NOW, the handle THEN / NOW, the wall
@@ -1067,6 +1074,9 @@ for c in t.copies:
                   leaf=((DGATE[0], 448, DGATE[1], 464),), porch=(416, 512), porch_brick=BRICK, entered=True,
                   tags=(DEPOT_TAG + k + 2, DEPOT_TAG + k + 4), control=(ctl[0], ctl[1] + 192))
     square22.garage(m, S, t="0" if c.then else "")
+    # the porch under PINK's room's hole, and the fire stair (3D floors)
+    FIRE_TAGS = set(pinkroom22.iron(m, S, c.when, L, (ctl[0] - 256, ctl[1])))
+    assert not _used & FIRE_TAGS, ("MAP22: the fire stair's tags are taken", _used & FIRE_TAGS)
 assert not _used & set(range(DEPOT_TAG, DEPOT_TAG + 8)), ("MAP22: the depot's roofs' tags are taken",
                                                          _used & set(range(DEPOT_TAG, DEPOT_TAG + 8)))
 HOUSE_COUNT, _next = square22.finish(m, St, now=False, livery=LIVERY[THEN], tag=BUS_HEAD_TAG, control=_ctl, light=DAY)
@@ -1149,6 +1159,7 @@ AVOID += [(p[0] - o[0] * 24, p[1] - o[1] * 24) for _, a, b, o, _, (h1, h2), *_ i
 # what no one of an area's company comes out in or over: (x1, y1, x2, y2, margin), NOW's coordinates. The lobby: frame A
 # lying in its floor (tools/side22.py, the lobby on its side; MAP02's x 352..416, y 266.4..420)
 KEEP_OUT = {"lobby": [(HX + 352, 266.4, HX + 416, 420, 32)]}
+AVOID += [(-88, 966), (208, 960)]                                           # the garage's doorway THEN, under the hole
 PRIZE = (256, 480)                      # the gallery's soulsphere (MAP02's measure)
 TAKEN = []
 R = {CACO: 31, MANCUBUS: 48, ARACH: 64, BARON: 24, KNIGHT: 24, DEMON: 30, SPECTRE: 30, REVENANT: 20}
@@ -1339,6 +1350,9 @@ put("depot now", "depotN", DEMON, 2, 270)
 put("depot now", "depotN", CHAINGUNNER, 2, 270)
 items("depot now", (-480, 580, 2049), (480, 580, 2048), (-480, 900, 2046), (480, 900, 2012), (0, 940, 2049),
       (-200, 580, 2008), (200, 580, 2007))
+items("secrets", *pinkroom22.NOW_THINGS)                       # PINK's room over the garage: MAP10's
+items("then", *((x, y, kind, THEN) for x, y, kind in pinkroom22.THEN_THINGS))      # ... THEN the field-trial crew's stock
+things(Sn, CANDELABRA, (128, 1104), (384, 1296))
 items("secrets", (-448, 1024, 2019), (-352, -784, 2013))       # the depot's cache; the kiosk: inside it, where MAP10 has its plasma rifle
 
 

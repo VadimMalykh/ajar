@@ -189,6 +189,7 @@ import ajarmap
 import backrooms as XR
 import ajarthen
 import map_secondfix_town as TOWN
+import pinkyard22
 import square22
 from ajarmap import BLUE, YELLOW, PINK
 from ajarthen import Times, NOW, THEN, BEFORE, AFTER, heights, leak, DOOMS, THEN_ID
@@ -2170,6 +2171,8 @@ def depot_side(cp, tag, control):
     day = cp.when in (THEN, BEFORE)
     P = depot_place(cp)
     square22.standin_yard(m, P, t=L["depot"], light=L["light"], floor_flat="AJJ1OC" if day else "AJQOC")
+    if cp.when != BEFORE:                                   # (MAP22's THEN and NOW; it hangs there AFTER as well; BEFORE the
+        pinkyard22.seen_over_the_fence(m, P, THEN if cp.when == THEN else NOW)       # field trials' crew is not there yet)
     square22.depot_fascia(P, L["lane_fascia"])
     square22.porch_posts(m, P, L["depot"])                 # (task notes-porch-30: its posts under its outer corners)
     square22.roof_over(m, P, square22.DEPOT_PORCH, SHELTER_TOP, square22.FENCE_TOP, tag=tag, control=control,

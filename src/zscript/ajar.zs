@@ -1937,6 +1937,7 @@ class AjarHandler : EventHandler
 		if (level.mapname ~== "MAP08" && mode == 3) return;     // and MAP08's fitting shop (map08test.zs)
 		if (level.mapname ~== "MAP08" && mode == 4) return;     // and the marine at the arcade's gate (otherone.zs, OtherOne08Test)
 		if (level.mapname ~== "MAP09" && mode == 4) return;     // and MAP09's fuse store (map09test.zs)
+		if (level.mapname ~== "MAP10" && mode == 4) return;     // and MAP10's fire stair, held up (map10test.zs)
 		if (level.mapname ~== "NIGHT") return;     // and the night lab (nighttest.zs)
 		if (level.mapname ~== "QUARTER") return;   // and the quarter lab (quartertest.zs)
 		if (level.mapname ~== "SLOW") return;      // and the slow hall lab (slowtest.zs)
