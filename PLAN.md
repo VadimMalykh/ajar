@@ -639,7 +639,8 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
   by him.** ~~Left of it, in every map: the nook 32 wide between the east bench's end and the first-aid post's wall
   (mapcheck's SLOT; it leads nowhere).~~ Mended 2026-12-23: the bench stands against the wall, the bin at its other end
   ("MAP22: small mends", at the end).
-- **The ammunition, counted 2026-12-25** ("MAP22's ammunition counted against its monsters", at the end): not short at a fair aim if he goes NOW first at the turn, short by 36 shells if he stands THEN with the pistol; nothing to build, waits for his play of the turn.
+- **The ammunition, counted 2026-12-25** ("MAP22's ammunition counted against its monsters", at the end): not short at a fair aim if he goes NOW first at the turn, short by 36 shells if he stands THEN with the pistol; nothing to build, waits for his play of the turn. The station NOW (task `map22-station-now`, built after the count) is not in it; by its own rule it carries itself.
+- **The hotel THEN's long hall is empty after the turn** (found by the count, 2026-12-25; its section, "Found on the way"): its five (3 zombies, 2 spectres) come in the museum's hall NOW instead, because `map_dayreturn.py`'s area "hall" is written over by the museum's. Not mended: waits for his word (it moves five monsters from NOW to THEN, and `map22-station-now` has that file open).
 
 ### MAP23 "Sleeping Dogs"
 
