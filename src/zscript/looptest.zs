@@ -79,6 +79,13 @@
 //  21  the end's views (tools/smoke_LOOP_21.cfg): the breach shut from the gallery and closer, the capsule's door from
 //      inside, the figure turning in MAP01's hall and gone (held), the capsule's door from the night room's west end.
 //      MAP30's join: map30test.zs mode 41.
+//  23  the time label from the capsule on (Vadim, 2026-12-25: "From the moment I've got to time capsule this should be
+//      hidden (not known time from that)"; loop.zs noTime, timelabel.zs Text): MAP30 alone (map30test.zs mode 52;
+//      LOOP has no label). In the old cell with RED taken down 40 YEARS ON; one slow step over the capsule's line, not
+//      arrived yet: empty; back in the old cell: empty, and so after a save and a load there (tools/smoke_MAP30_52.cfg);
+//      arrived, in the capsule; in the night room where his picture was taken, before and after a second save and load
+//      (two pictures); in the true cell and in MAP01's hall: empty at every tic. The walk (modes 1, 2 on MAP30)
+//      checks the same as he goes (LabelWatch).
 // In every mode the closing sequence runs a tenth as long (AjarLoop.finaleShort) but in 17 and 18; modes 1 and 2
 // check theme 45 at THE END, MAP01's piece from the capsule and the level left after the sequence.
 // Ids: AjarLoop's constants (loop.zs).
@@ -332,6 +339,92 @@ class LoopTest : EventHandler
 	}
 
 	// --- the tic --------------------------------------------------------------------------------------------------
+	// --- the time label on MAP30: as before up to the capsule, empty from his first step into it on -------------------
+	string labelBefore, labelLeak, labelPlaces;
+	int labelLeaks, loads;
+	void LabelWatch(Actor mo)
+	{
+		string s = AjarTimeLabel.Text(mo);
+		if (!L.noTime) { if (!L.InCapsule(mo.pos.xy)) labelBefore = s; return; }
+		string r = Region(mo) .. " ";
+		if (labelPlaces.IndexOf(r) < 0) labelPlaces = labelPlaces .. r;
+		if (s != "") { labelLeaks++; labelLeak = String.Format("\"%s\" at %s", s, Where(mo)); }
+	}
+	void LabelChecks()
+	{
+		Check("labelUntilTheCapsule", labelBefore == "40 YEARS ON", String.Format("\"%s\"", labelBefore));
+		Check("labelEmptyFromTheCapsuleOn", L.noTime && labelLeaks == 0 && labelPlaces.IndexOf("capsule") >= 0 && labelPlaces.IndexOf("night") >= 0
+			&& labelPlaces.IndexOf("truecell") >= 0 && labelPlaces.IndexOf("hallF") >= 0, String.Format("%d tics with a label %s; seen empty in: %s", labelLeaks, labelLeak, labelPlaces));
+	}
+	override void WorldLoaded(WorldEvent e) { if (e.IsSaveGame) loads++; }
+	// a picture's place in the night room: the third room's west archway, on the runner, looking east (his of 2026-12-25)
+	const LABEL_ROOM = 2 * 352 - 8;
+	void LabelWalk(PlayerPawn mo)
+	{
+		string s = AjarTimeLabel.Text(mo);
+		switch (st)
+		{
+		case 0:     // the old cell, RED taken down: the time door open in its frame
+			if (stT == 1) { mo.player.cheats |= CF_GODMODE | CF_NOTARGET; PoseAt(mo, AjarLoop.OLD_FRAME, 40); PressUse(mo); }
+			if (stT == 5)
+			{
+				Check("labelInTheOldCell", s == "40 YEARS ON" && L.timeDoor && h.carried == red && !L.noTime, String.Format("\"%s\"; %s", s, Where(mo)));
+				Go();
+			}
+			break;
+		case 1:     // a slow step over the capsule's line
+			if (L.noTime) { mo.vel = (0, 0, 0); Go(); }
+			else if (stT > 200) { Check("labelAtTheFirstStep", false, Where(mo)); Done("label"); Jump(99); }
+			else mo.vel.xy = Actor.AngleToVector(mo.angle, 2);
+			break;
+		case 2:
+			Check("labelAtTheFirstStep", s == "" && L.phase == AjarLoop.BEFORE && Region(mo) == "capsule", String.Format("\"%s\"; phase %d, %s", s, L.phase, Where(mo)));
+			Go();
+			break;
+		case 3:     // and back into the old cell
+			if (stT < 30) mo.vel.xy = Actor.AngleToVector(mo.angle, -2);
+			else
+			{
+				mo.vel = (0, 0, 0);
+				Check("labelBackInTheOldCell", s == "" && L.phase == AjarLoop.BEFORE && Region(mo) == "oldcell", String.Format("\"%s\"; phase %d, %s", s, L.phase, Where(mo)));
+				Info("save 1");
+				Go();
+			}
+			break;
+		case 4:     // (saved and loaded here by the cfg)
+			if (loads >= 1 && stT > 5 || stT > 400)
+			{
+				Check("labelAfterALoadInTheOldCell", loads == 1 && s == "" && L.noTime && Region(mo) == "oldcell", String.Format("\"%s\"; loads %d, %s", s, loads, Where(mo)));
+				PoseAt(mo, AjarLoop.OLD_FRAME, 40);
+				Keys(WALKKEY);
+				Go();
+			}
+			break;
+		case 5:     // through the time door for good, the scene, the capsule's door
+			if (L.phase == AjarLoop.CAPSULE) Keys();
+			if (L.capsuleOpen) { Check("labelInTheCapsule", s == "" && Region(mo) == "capsule", String.Format("\"%s\"; %s", s, Where(mo))); Pose(mo, L.cx, L.gi - 200, 270); Keys(WALKKEY); Go(); }
+			else if (stT > 900) { Check("labelInTheCapsule", false, String.Format("the capsule not open; phase %d, %s", L.phase, Where(mo))); Done("label"); Jump(99); }
+			break;
+		case 6:     // the night room, the picture's place
+			if (L.phase == AjarLoop.NIGHT) { Pose(mo, L.nx + LABEL_ROOM, L.ny + 128, 0); Info("save 2"); Go(); }
+			else if (stT > 150) { Check("labelInTheNightRoom", false, Where(mo)); Done("label"); Jump(99); }
+			break;
+		case 7:
+			if (stT == 3) Check("labelInTheNightRoom", s == "" && Region(mo) == "night", String.Format("\"%s\"; %s", s, Where(mo)));
+			if (loads >= 2 && stT > 60 || stT > 500)
+			{
+				Check("labelAfterALoadInTheNightRoom", loads == 2 && s == "" && L.noTime && Region(mo) == "night", String.Format("\"%s\"; loads %d, %s", s, loads, Where(mo)));
+				PoseV(mo, L.T(128, -1420), 90);
+				Go();
+			}
+			break;
+		case 8:     // the true cell and MAP01's hall (posed: the walk there is modes 1 and 2)
+			if (stT == 3) PoseV(mo, L.hallFO + (300, 320), 0);
+			if (stT == 6) { LabelChecks(); Done("label"); Go(); }
+			break;
+		}
+	}
+
 	override void WorldTick()
 	{
 		if (!Testing()) return;
@@ -367,6 +460,7 @@ class LoopTest : EventHandler
 				L.bLine != null, L.breachSec != null, L.galleryZ, L.slams.Size()));
 		}
 		Watch();
+		if (onMap30) LabelWatch(mo);
 		CountFlood();
 		if (mode == 1 || mode == 2) WeaponWatch(mo);
 		if (mode == 1) TheWalk(mo);
@@ -385,6 +479,7 @@ class LoopTest : EventHandler
 		else if (mode == 20) EndStep(mo);
 		else if (mode == 21) EndViews(mo, t);
 		else if (mode == 22) MouthViews(mo, t);
+		else if (mode == 23) LabelWalk(mo);
 		if (mode == 13) TrackFlood();
 		Drive(mo);
 	}
@@ -400,6 +495,7 @@ class LoopTest : EventHandler
 			Check("levelLeft", L.phase == AjarLoop.ENDED && NextOk(e.NextMap) && tic - endTic >= len - 2 && tic - endTic <= len + 3,
 				String.Format("%d tics after THE END (the sequence %d), next %s", tic - endTic, len, e.NextMap));
 			Check("noOldSelfOfRed", oldRedSeen == 0, String.Format("tics with an old RED: %d", oldRedSeen));
+			if (onMap30) LabelChecks();
 			Check("nothingRefused", refusals == 0, String.Format("%d refusals in %d said: %s", refusals, saidCount, saidLog));
 			Done(mode == 1 ? "walk" : "killedInCell");
 		}

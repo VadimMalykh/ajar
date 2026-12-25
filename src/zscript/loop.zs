@@ -180,6 +180,8 @@ class AjarLoop : EventHandler
 	Vector3 fellAt;
 	Actor snatch;
 	int stand;
+	bool noTime;                    // he has set foot in the capsule: from here on nobody says which time it is (WorldTick)
+	int noTimeAt;
 	int arrivedAt;
 	// the scene: tics since he came into the capsule, the figure's step and the scene's tic each step began
 	int scene, step, stepT;
@@ -304,6 +306,10 @@ class AjarLoop : EventHandler
 		let mo = PlayerPawn(players[consoleplayer].mo);
 		if (!mo || !h || !red || !Places()) return;
 		if (stand && --stand == 0) mo.player.cheats &= ~CF_FROZEN;
+		// the time label (timelabel.zs) is empty from his first step into the capsule on, wherever he is, to the end of
+		// the level (Vadim, 2026-12-25: "From the moment I've got to time capsule this should be hidden (not known time
+		// from that)"); a handler's field, so a saved game keeps it. (Arrive comes some tics later, or never if he turns back.)
+		if (!noTime && InCapsule(mo.pos.xy)) { noTime = true; noTimeAt = level.maptime; }
 		// 1: onto the gallery, and what follows
 		if (!seized && mo.health > 0 && PastBreach(mo) > 0 && InOldHall(mo.pos.xy) && (PastBreach(mo) >= STEP_IN || mo.pos.z < galleryZ - 24)) Seize(mo);
 		if (seized) SeizeTick(mo);
@@ -558,6 +564,7 @@ class AjarLoop : EventHandler
 	{
 		phase = CAPSULE;
 		arrivedAt = level.maptime;
+		if (!noTime) { noTime = true; noTimeAt = level.maptime; }      // (rescued into it: this tic, not the next)
 		if (fl) fl.held = true;         // he has left the old hall for good: no more of the flood
 		// MAP01's own piece from here on, through the night room and the true cell (the level's own until now)
 		if (music != CAPSULE_MUSIC) { music = CAPSULE_MUSIC; musicAt = level.maptime; S_ChangeMusic(music); }

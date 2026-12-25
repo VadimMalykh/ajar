@@ -381,8 +381,8 @@ ajarmap.bolted(m, (1024, 352), (1024, 416), (1, 0), 0, BOLTS)
 # =================================================================================================
 VEST = post21.vest()
 BOOTH = post21.BOOTH                        # the pass office THEN, against the south wall; NOW its footprint
-fit(t.now, (1040, 224, 1296, 544), [((1232, 272, 1264, 336), dict(floor=-20, side=Part("B4"))),
-                                    ((1264, 272, 1296, 336), dict(floor=-40, side=Part("B4"))),
+fit(t.now, (1040, 224, 1296, 544), [((1232, 272, 1264, 336), dict(floor=-20, side=Part("SR"))),
+                                    ((1264, 272, 1296, 336), dict(floor=-40, side=Part("SR"))),
                                     ((1104, 432, 1200, 496), dict(ftex="AJIFR2")),    # the porter's desk's footprint
                                     (BOOTH, dict(ftex="AJIFR2"))], **VEST)
 post21.post(t.then)                         # the porter's desk, the turnstile's step; the booth's footprint left out
@@ -472,6 +472,9 @@ def lever_plate(a, b, out, cause, words, part):
 
 PIT, WATER, LEDGE = -200, -72, -56
 STEPS = [(1056 - 32 * (i + 1), LOW + (PIT - LOW) * (i + 1) // 7) for i in range(7)]       # x of each step's west edge, its floor
+# (the stair is one built thing: its fronts, the landing's too, MAP11's step front SR and its treads GT; its north side,
+# seen from the pit, a picture for each step's own height with the slabs' joints measured from the pit's floor,
+# gfx_longrun.stair_flank. Vadim, 2026-12-25: "stairs side is badly drawn"; until then the lab bench's cupboards)
 CELLAR = look(LA, FA, KA, LOW)
 TANKS = [(672, 1104, 736, 1168), (864, 1520, 928, 1584), (736, 1520, 800, 1584)]     # 64 square, 256 high (TK)
 PUMP = (576, 1104, 672, 1168)                       # the valve's pump, under its pipe run, west of its tank
@@ -525,7 +528,8 @@ for c in t.copies:
     tag = dict(id=BASIN) if c.now else {}
     feats = [((576, 1088, 1056, 1600), dict(floor=PIT, ftex=Part("FP"), **tag)),
              ((576, 1280, 704, 1472), dict(floor=LEDGE, side="AJULF3" if c.now else "AJULF2", ftex=Part("FA"), **tag))]
-    feats += [((x, 1088, x + 32, 1184), dict(floor=f, side=Part("B4"), **tag)) for x, f in STEPS]
+    feats += [((x, 1088, x + 32, 1184), dict(floor=f, side=Part("SR"), ftex=Part("GT" if f > PIT else "FP"), **tag))
+              for x, f in STEPS]
     if c.then:                                                                      # THEN: tanks in the dry pit
         feats += [(r, dict(floor=PIT + 256, ftex=ap("TT", "tanks"), side=ap("TK", "tanks"))) for r in TANKS]
         feats += [(PUMP, dict(floor=PIT + 48, ftex=ap("PT", "pumps"), side=ap("PM", "pumps"))),
@@ -535,6 +539,11 @@ for c in t.copies:
         feats += [(CELLAR_CONSOLE, dict(ftex="AJIFA2"))]
     fit(c, (576, 1088, 1232, 1600), feats + [(PIPE_CELL, None)], **CELLAR)
     pipe_cell(c, dict(CELLAR, **feats[0][1]))                   # the cell is plain pit (what fit gave it)
+    for x, f in STEPS:
+        if f > PIT:
+            m.align.add(GL.flank_name(c.look, f - PIT))
+            c.line((x, 1184), (x + 32, 1184), lower=GL.flank_name(c.look, f - PIT))
+    c.line((1056, 1088), (1056, 1184), lower=Part("SR"))        # the last rise, up to the landing
 room_door((1312, 1440), (1312, 1504), (-1, 0), LOW, CO, LA, "CELLAR", thick=80)
 frame((1232, 1248), (1232, 1312), (1, 0), 105, LA, LOW)
 # the store (NOW): behind a pressure door in the pit's north wall; it cannot see 105

@@ -1,6 +1,6 @@
 // MAP29 "Second Fix", the third version, stage 1: the four new places' night and day (tools/map_secondfix_town.py).
-//   * Map29TownClock (20580): the market's clock on its east wall, a wall sprite, the lobby's faces (AJ2C, AJ2D:
-//     gfx_secondfix.indoor_face) drawn larger (args[1]: per cent). It is no Map29Clock (Map29 counts those: three),
+//   * Map29TownClock (20580): the market's clock on its east wall, a wall sprite, faces of its own (AJ3N, AJ3Y:
+//     gfx_secondfix.market_face; args[1]: per cent of the lobby's). It is no Map29Clock (Map29 counts those: three),
 //     so Map29Town keeps it at the street clocks' minute.
 //   * Map29Signal (20581): the signal lamp on the viaduct's deck, lit red by night (AJ2QA0), out by day (AJ2QB0).
 //   * Map29CageLamp (20582, stage 2): the cold store's caged lamp, lit by night and by day.
@@ -19,25 +19,29 @@
 
 class Map29TownClock : Actor
 {
+	const PX = 4;           // its picture is drawn this many times as fine as the lobby's (gfx_secondfix.MARKET_PX)
 	int step;
 	Default { Radius 4; Height 8; +NOGRAVITY +NOBLOCKMAP +WALLSPRITE +NOTELEPORT +DONTTHRUST +NOINTERACTION }
 	States
 	{
 	Spawn:
-		AJ2C A -1;
+		AJ3N A -1;
+		Stop;
+	Second:                 // (its faces from the 27th on: named here, so that the engine loads them)
+		AJ3Y A 0;
 		Stop;
 	}
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
-		double sc = args[1] > 0 ? args[1] / 100.0 : 1.0;
+		double sc = (args[1] > 0 ? args[1] / 100.0 : 1.0) / PX;
 		scale = (sc, sc);
 		Show(0);
 	}
 	void Show(int k)
 	{
 		step = clamp(k, 0, Map29.STEPS - 1);
-		sprite = GetSpriteIndex(step < 26 ? 'AJ2C' : 'AJ2D');
+		sprite = GetSpriteIndex(step < 26 ? 'AJ3N' : 'AJ3Y');
 		frame = step % 26;
 	}
 }

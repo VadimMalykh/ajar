@@ -14,6 +14,9 @@
 // one entry, slot NONE. MAP29 has none either, but two times all the same: THEN, and NOW's square through door 4 (and
 // the night room behind its shelter), north of Map29.NOW_Y (2026-12-23; until then one entry, "40 YEARS BACK").
 //
+// MAP30's end has places at several of the table's times (the capsule and the night room AFTER, the true MAP01 NOW), so
+// until 2026-12-25 the label went on there; from his first step into the capsule on it shows nothing (Text).
+//
 // The same table names the pair of times in the clocked doors' take-down line (ajar.zs UseFrame: "Now and then, the
 // frame is empty." and the ten-year door's "Then and before, ..."): in a level the table covers, the two times the
 // door's leaves hung at, in words, the one nearer the player's own time first ("Thirty years on and forty years on" in
@@ -101,6 +104,9 @@ class AjarTimeLabel
 	static clearscope string Text(Actor mo)
 	{
 		if (!mo) return "";
+		// MAP30: from the time capsule on the time is not known, so nothing is said, wherever he goes (loop.zs noTime)
+		let end = AjarLoop(EventHandler.Find("AjarLoop"));
+		if (end && end.noTime) return "";
 		return Label(level.mapname, SlotAt(mo.pos.xy));
 	}
 
