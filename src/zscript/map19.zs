@@ -1963,8 +1963,8 @@ class PaperTest : EventHandler
 		if (Op())
 		{
 			if (opT == 0) Summary();
-			Steer(mo, Spot(FRONT + 190).angle, WALKKEY);
-			if (opT > 240) { Info("not out by the night room, " .. PStr(mo.pos)); Next(); }
+			Steer(mo, opT == 0 ? Spot(FRONT + 190).angle : mo.angle, WALKKEY);         // (in at 190, on as the door turns him)
+			if (opT > 600) { Check("outByTheNightRoom", false, PStr(mo.pos)); Next(); }
 		}
 	}
 }
