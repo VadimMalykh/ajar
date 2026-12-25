@@ -14,9 +14,10 @@ NOW's coordinates (THEN y + 4096):
                 along y 2000: x -400..800 its front with windows (lit THEN, dark by day NOW) and a door under a porch
                 at x 352..416 (THEN "Locked for the night.", NOW nailed up).
   the court     x -992..-400, y 1696..2000 (MAP07's, court()): open to the hillside, the observatory's west wall along
-                x -400, the eight steps up to the roof along it (x -464..-400, y 1728..1984), climbed to a gate at their head (until 2026-12-25 at their foot)
-                (THEN locked for the night, NOW rusted shut: Map28Voice 2918), the roof's edge along y 1696 (a strip
-                at UP, x -992..-208, y 928..1696 since 2026-12-25: MAP07's, seen through the gate only, roof()), the garden wall along x -992 (152 high, treetops over it) with the
+                x -400, the eight steps up to the roof along it (x -464..-400, y 1728..1984), climbed to a gate at
+                their head (THEN locked for the night, NOW rusted shut: Map28Voice 2918; until 2026-12-25 at their
+                foot); the roof's edge along y 1696, behind it MAP07's roof (x -992..-208, y 928..1696, at UP: roof()),
+                seen through the gate only; the garden wall along x -992 (152 high, treetops over it) with the
                 stile's door in a recess (y 1792..1856; THEN locked, NOW nailed up: Map28Voice 2916) (garden()).
   the ravine    x -992..800, y 2400..2592, floor -128: the west steps (x -992..-736, y 2400..2464, eight of 16 up to the
                 hillside), the cave's porch and door (x -816..-752, y 2592; its leaf a 3D floor of both times whose
@@ -252,7 +253,7 @@ LINTEL = "AJ28HPL"                      # ... and over it (tools/gfx_return_hill
 WEST_STEPS = [((-768 - 32 * i, 2400, -736 - 32 * i, 2464), PIT + 16 * (i + 1)) for i in range(8)]
 EAST_STEPS = [((544 + 16 * i, 2400, 560 + 16 * i, y2), PIT + 8 * (i + 1))           # NOW only: rock, uneven; sixteen
               for i, y2 in enumerate((2464, 2464, 2472, 2472, 2472, 2480, 2480, 2488,   # rises of 8 since 2026-12-25 (eight
-                                      2488, 2496, 2496, 2504, 2504, 2504, 2504, 2504))]     # of 16 read as a stair)
+                                      2488, 2496, 2496, 2504, 2504, 2512, 2512, 2512))]     # of 16 read as a stair)
 RAILS_THEN = [((-736, 2400), (-96, 2400)), ((32, 2400), (96, 2400)), ((224, 2400), (800, 2400)),
               ((-480, 2592), (104, 2592)), ((216, 2592), (416, 2592))]       # (the parapets' ends too)
 
@@ -615,7 +616,7 @@ def east_steps_now(tmp, rav):
     for k, (r, f) in enumerate(EAST_STEPS):
         y2 = r[3]
         jw = STEP_YS.index(y2)                                   # its north edge: from y2 on B(k)
-        je = jw + (k % 3 == 0)                                   # ... to y2 or the next point on B(k + 1)
+        je = jw + (k % 3 == 0 and y2 < 2512)                     # ... to y2 or the next point on B(k + 1) (the wall: 2512)
         (xa, ya), (xb, yb) = B[k][jw], B[k + 1][je]
         mid = [((xa + xb) // 2, max(y2, (ya + yb) // 2 + (3 if k % 2 else 0)))] if xb - xa > 8 else []
         north = [B[k][jw]] + mid + [B[k + 1][je]]
