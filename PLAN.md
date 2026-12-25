@@ -639,6 +639,8 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
   by him.** ~~Left of it, in every map: the nook 32 wide between the east bench's end and the first-aid post's wall
   (mapcheck's SLOT; it leads nowhere).~~ Mended 2026-12-23: the bench stands against the wall, the bin at its other end
   ("MAP22: small mends", at the end).
+- **The ammunition, counted 2026-12-25** ("MAP22's ammunition counted against its monsters", at the end): not short at a fair aim if he goes NOW first at the turn, short by 36 shells if he stands THEN with the pistol; nothing to build, waits for his play of the turn. The station NOW (task `map22-station-now`, built after the count) is not in it; by its own rule it carries itself.
+- **The hotel THEN's long hall is empty after the turn** (found by the count, 2026-12-25; its section, "Found on the way"): its five (3 zombies, 2 spectres) come in the museum's hall NOW instead, because `map_dayreturn.py`'s area "hall" is written over by the museum's. Not mended: waits for his word (it moves five monsters from NOW to THEN, and `map22-station-now` has that file open).
 
 ### MAP23 "Sleeping Dogs"
 
@@ -1104,6 +1106,10 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   his play of the keepers' things, the big run and the leaves now drawn in the row on the eve (for his eye there:
   a leaf open at a seam stands before the south part of the next opening, and USE from further out than 48 at that
   spot takes that leaf, not the opening's own).
+- **The ammunition, counted 2026-12-25** ("MAP27's ammunition counted against its monsters", at the end): begun with a pistol the necessary
+  way is short by 57 shells at a fair aim, 45 of them on the eve, where nothing lies; with every room looked into by 10, with the
+  secrets by 0; from MAP25 with 36 shells and 200 bullets by 0. The cyberdemon is passed, not killed. **Waits for his word:** whether a pistol start of MAP27 has to work; if so,
+  option 1b (a box of shells by the shotgun, two in the gatehouse on the eve: short by 0). Nothing built. **C**.
 - ~~**Doom's own doors look medieval, not Doom's** (Vadim, 2026-12-20, same message: "that doors itself, looks
   more like something mideval, rather then doom's, right? Maybe we could rethink that later."). A new look for
   them, as a look board for his choice; with the item above, since what the door is decides how it looks.
@@ -75474,3 +75480,331 @@ high by kennel.zs). Claude's advice: the plain place first, played together with
 **Waits for his word:** A or B; plain or with the secret. Also still his: his play of the hotel NOW (the rough worktree he
 played on 2026-12-25 was cut before the hotel was merged, so that play did not cover it) and of PINK's room as finished;
 whether the east parked bus moves (not moved); MAP21's lift room, the shot through 104, the lodgers in 105 and 108.
+
+## MAP27's ammunition counted against its monsters (2026-12-25, task map27-ammo-count; a worker on Opus for Claude on Fable)
+
+The count of "MAP30's ammunition counted against its monsters" (above), done for MAP27 by the same method, with one new fought run on
+main's package (built 07:42 that day). "Resident" (skill 3) unless said. Nothing in the game changed; the options are proposed only.
+Scripts: `tools/ammocount/map27.py`, `map27runs.py`.
+
+**In short: short for one who begins here with a pistol, and by place it is the eve.** On what lies on his way a fair aim (1.25) is short
+by 57 shells, 45 of them on the eve, where 15 monsters (2,500 of health) come at him and not a shell or a bullet lies. (MAP30's was
+74, MAP29's 0.) **For one who comes from MAP25 with 36 shells and 200 bullets or more it is not short**: 0 at a fair aim. The way does
+hold an answer: a plasma rifle and a backpack on The Chasm's side ledges, in sight of the ledges he walks. The fought walk runs
+dry because it starts with the pistol, not because of its jumps.
+
+**How it is counted.** As MAP30's and MAP29's: a shell 70 of health, a bullet 10, a rocket 100, a cell 22; "on the way" is seen before
+him within 1024 or passed within 200, here at most 420 off his line; at most 50 shells and 200 bullets, twice that with a backpack; the pistol's 50 bullets at the
+start; no health, no fist, no monsters killing each other. His way is MODE 1's (`map27test.zs`, `TheWay`; the plain way of
+`design/map27-spread/plainway_OUTANY.txt`). What differs:
+- *The ways between, where the script puts him down*, are walked: the shortest way on foot, found on the map (a grid of 32, his width, steps of 24).
+- *The house AFTER is empty until Doom is out* (`Still`, `PutAway`), so only Doom's part counts at the start.
+- *A monster is met where it is first in sight within 1024.* Doom's part is met whole at the start: the fought run killed exactly
+  those ten there. The octagon's nine AFTER are also the run's, to the monster (540 killed and 360 taken out of 900). Counting also those who only hear him
+  adds 13 poor ones and changes the result by 3.
+- *The Chasm is one place*: what is taken or killed there on the eve is gone AFTER. He is taken to kill its four on the eve.
+- *The cyberdemon is not in the sums* (below).
+
+### What the map gives and asks
+
+| Place, in the walk's order | shells/bullets lying | its dead leave | shells' worth | health lying | monsters | their health | shells' worth |
+|---|---|---|---|---|---|---|---|
+| AFTER, Doom's part, the start: the shotgun | 8/0 | 0/0 | 8 | 0 | 10: 9 imps, an arachnotron | 1,040 | 15 |
+| **the eve, Doom's part: the six behind the fire door** | nothing | 0/0 | **0** | 0 | 6 | 880 | **13** |
+| **the eve, the gatehouse and the ledges** (a rocket) | nothing | 0/0 | **0** | 10 | 4: 3 lost souls, a cacodemon | 700 | **10** |
+| **the eve, the south-east hall: the leaf's four** | nothing | 0/0 | **0** | 0 | 4 | 420 | **6** |
+| **the eve, out by the burst door: the knight** | nothing | 0/0 | **0** | 0 | 1 | 500 | **7** |
+| AFTER, from the ten-year door to the round hall (20 cells) | 12/0 | 20/90 | 45 | 60 | 35, 18 of them zombies | 2,180 | 31 |
+| AFTER, the octagon | 0/10 | 0/0 | 1 | 25 | 9: 5 imps, 4 demons | 900 | 13 |
+| AFTER, Doom's part, to S (2 rockets) | 0/50 | 0/0 | 7 | 0 | none left | 0 | 0 |
+| AFTER, the south-east hall | 20/50 | 0/0 | 27 | 10 | 4: 2 arachnotrons, 2 revenants | 1,600 | 23 |
+| AFTER, out by Doom's part and north to doorway 1 | 4/0 | 12/30 | 20 | 20 | 10 | 610 | 9 |
+| AFTER, XA, XB, the night room | nothing | 0/0 | 0 | 0 | the cyberdemon, not counted | | |
+| **on the way** | **44/110** | **32/120** | **109** | **125** | **83** | **8,830** | **126** |
+
+With the pistol's 50 that is **x0.92** of what the way asks (MAP29's x1.75; the house's rule 1.6). The rest of the eve and the still house have nobody
+and nothing. 160 monsters AFTER on this skill; 87 and the cyberdemon are never in his sight on this way (the store's 43 behind the Flip
+among them).
+
+**Weapons, where he first has each on the way**: the shotgun at the start, 96 before him. No other: launcher, plasma rifle, chaingun
+and BFG all lie off it. (The super shotgun, the four backpacks and the BFG that the map's list also shows are id's for several players and are not
+there in play.)
+
+**Off the way** (health's worth of ammunition / what stands there, in shells):
+- *Rooms he can look into.* The hall he starts in, gone round before he leaves it: 50 bullets, 2 rockets (7 / 0; he passes them on the way
+  AFTER as well). The console room behind the plain door 68: **the rocket launcher** (4 imps). The room of four columns: 2 clips (2 imps). **The Chasm's side
+  ledges on the eve: a plasma rifle, a backpack, 5 rockets, 2 medikits, and 20 cells at the north end of corridor 50** (26 / 0): the
+  rifle is seen before him from the ledges at 732, some 1,300 from corridor 50 along the beams; the cells are 880 along the corridor. The round hall's four pods: 200 bullets, 16 shells
+  (44 / 1; two pain elementals, counted on the way). The north pod: 24 shells with the side room's (24 / 1). The canteen: the chaingun on the block
+  he lowers by USE, 16 shells (19 / 6).
+- *Secrets and tricks.* A plasma rifle and a soulsphere in the lift's pit off the start's hall (13 / 0; the lift goes by a line walked
+  over). The secret behind the columns: 20 cells, 5 rockets, the berserk. The console room's two: 10 rockets, armour (7 imps). **The
+  BFG in the south-east hall**, with 5 rockets, 50 bullets, a medikit: two closets that open once he walks over the lit square, 32 wide, near the hall's middle, (1680, -144), some 250 off his line, four demons
+  in them (27 / 9). The cave behind the blue door: 160 cells, 50 bullets, two invulnerabilities, and the cyberdemon.
+
+### The way reckoned
+
+Short by, in shells:
+
+| | fair aim (1.25) | the rule's aim (1.6) | where, at 1.25 |
+|---|---|---|---|
+| the way only | **57** | **92** | the start 3, the six 16, the ledges 12, the leaf's four 8, the knight 9, the octagon AFTER 9 |
+| and the first hall gone round at once | 51 | 92 | the six 12, the ledges 12, the four 8, the knight 9, the octagon 9, the south-east hall 1 |
+| and The Chasm's side ledges as well | 15 | 56 | the six 12, the octagon 2, the south-east hall 1 |
+| all the rooms he can look into | **10** | **21** | the six |
+| and the secrets | **0** | 8 | |
+| *MAP30, for comparison: the way, with the rooms* | 74, 33 | 162, 87 | |
+| from MAP25 with 50 shells and 200 bullets, the way only | **0** (ends 22/30) | 22 | |
+| the same and a launcher with 20 rockets, a plasma rifle with 100 cells | 0 | 0 | |
+
+- *What he must bring* for never being short at a fair aim, on the way only: 36 shells and 200 bullets. With 100 bullets even 50 shells
+  leave him short by 2. What players do bring is not known; MAP25's own ammunition is x2.01 of what its monsters ask (its budget).
+- *If he runs past* the six: 41; past the ledges' four: 44; past everybody on the eve: 12.
+- *The other skills*, the way only / all the rooms, at 1.25: "Just visiting" 28 / 0, "Short stay" 35 / 0, **"Night shift" 188 / 88**. Unlike MAP29 and MAP30, "Night shift" has other
+  monsters here than "Resident": id's own, 289 in the house and The Chasm AFTER against 160, twice the health.
+
+### The four places the walk loses
+
+Shells/bullets/rockets/cells as he comes in, and what the place needs at a fair aim. Hand: the new run.
+
+| | needs | the way only | the rooms | from MAP25 with 50/200 | the hand | the hand's deaths, the three runs |
+|---|---|---|---|---|---|---|
+| the octagon on the eve (the six, as he opens the fire door) | 16 | 0/0 (0/26 with the hall gone round) | 0/20/2/0 | 39/200 | 0/8 | 1 1 1 |
+| The Chasm's ledges | 12 | 0/0 | 0/0; the plasma rifle lies there | 23/200 | 0/0 | 1 3 3 |
+| the octagon AFTER | 16 | 0/41 | 45/215 | 14/90 | 0/10 | 3 3 3 |
+| XB, the cyberdemon | none, or 71 to kill it | 10/30 | 45/400 | 22/30 | 0/0 | 2 2 2 |
+
+**The cyberdemon is to be passed, by the map; no note of ours says it in words.** Nothing on the way out waits for its death. It stands
+in the cave south of the octagon, which the way does not enter, and comes to him by id's monster teleporters (the cave to XA, XA to XB, XB to the cave): it goes round
+these rooms. From door 148 to door 152 it is 960, some two seconds at a run and the time door 152 takes to open. To kill it takes 57 shells, 71 at a fair aim; he
+comes in with 10/30. What the level gives for it: the BFG and its 40 cells in the south-east hall, the plasma rifles, and 160 cells in its own cave. "No fight tuned (the
+cyberdemon stands between the ledge and the found door)" is all the notes say of it ("stage 2 as built"). At skills 1 and 2 it is a baron.
+
+### The walk beside it
+
+The three runs' table is in "The fought walk: MAP27's walk" (above) and was not made again; it does not give what he held as he came in, so one more run
+was made: 34 fights, 9 deaths, to MAP26, no walk check failed. Got 16 shells and 70 bullets, spent 16 and 120, nothing left in 30 of the 34
+fights; every one of the 9 deaths with 0 shells and 0 bullets. It killed 3,020 of health for 2,320 of damage paid: the rest is their own shots at each other and his fist.
+
+**What makes it run dry.**
+- *Its start*, first of all: the pistol. The first ten take all he has; it goes on with 0/8.
+- *Its short way out of the first hall*: the box of 50 bullets there is not fetched until AFTER. Worth 6 of the 57.
+- *Its order* is the level's: from the fire door to the ten-year door there is nothing to pick up, whoever walks it.
+- *Its jumps* cost little. The one that matters is AFTER, from the ten-year door to the octagon: 45 shells' worth lies and falls there, and 35 monsters ask 39 for it. He would come to the octagon with some 40
+  bullets instead of 10. The jumps on the eve skip nothing.
+- *The hand* never leaves the ledges for the plasma rifle: it steps aside 512 at most, on a straight way.
+
+**Worth wiring?** The ways between: not for the ammunition. The one from the ten-year door to the octagon would show 35 monsters no run has fought, and that is its only
+gain. More is learnt for less from the same walk begun with what a player brings (50 shells, 200 bullets): a line or two in the test. It would say
+whether the four places are lost with something to fire. Not done.
+
+### The verdict
+
+MAP27 is short on its necessary way for a player who begins it with a pistol: by 57 shells at a fair aim, 45 of them on the eve, which gives nothing, and 9 in the octagon AFTER.
+It is short by 10 for one who looks into every room, by 0 with the secrets, and by 0 for one who arrives from MAP25 with 36 shells and 200 bullets. So
+in the order of play it holds at a fair aim, with little to spare (22 shells and 30 bullets at the end from a full load), and it is short by 22 at the rule's aim. Whether it needs a mend depends on whether a start at
+MAP27 with the pistol has to work.
+
+### The options
+
+Short at a fair aim, in brackets at 1.6: the way only / all the rooms. Now 57 (92) / 10 (21).
+
+1. **Doom's supplies where Doom is.** (a) A box of shells by the shotgun in the hall he starts in: 37 (72) / 0 (1). (b) And two boxes of shells in the
+   gatehouse on the eve, which is Doom's at both hours and which he crosses four times: **0 (33) / 0 (1)**. (c) And one by the ten-year door AFTER: 0 (13) / 0 (1).
+   *He sees* boxes in Doom's rooms; the Institute's house on the eve stays bare. The gatehouse is of The Chasm, so what he takes there on the eve must be gone AFTER (`itemA`, `itemE`).
+2. **The plasma rifle where he passes it**: from its side ledge to the passage between the gatehouse and corridor 50, at both hours. 38 (73) / 10 (21); with a box of shells by the shotgun 19 (53) / 0 (1); with corridor 50's cells beside
+   it as well 12 (47) / 0 (1). *He sees* a new weapon just before the ledges' lost souls. The side ledges lose their prize, and id's level is changed.
+3. **The six without their cacodemon**: 50 (83) / 6 (12); with 1a 31 (63) / 0 (0). *He sees* an easier fire door. It mends too little by itself.
+
+*Left as it is* is right if MAP27 is only ever reached from MAP25. If one is built: 1b, three boxes, no fight changed.
+
+**What the count cannot tell.** As MAP30's; and here: what he really brings from MAP25; whether he sees and dares the side ledges; health, which is
+scarcer than ammunition before the ten-year door (one stimpack on the way until AFTER); whether he fights or runs on the eve; whether the
+cyberdemon is in XB when he comes. The 420 off his line is the count's own measure (MAP29's was 320).
+**Checked.** The TEXTMAP is main's package's; the scripts were run in the `ajar-tools` image. No build, no other mode run: nothing in the package changed.
+
+## MAP22's ammunition counted against its monsters (2026-12-25, task map22-ammo-count; a worker on Opus for Claude on Fable)
+
+The count of "MAP29's ammunition counted against its monsters" (above) for MAP22, by the same method, on the map as in main at
+1dd714fe (PINK's room in it), with one new fought run on main's package. "Resident" (skill 3) unless said. Nothing in the game
+changed. **The station NOW (task `map22-station-now`) is not in this count: it was not on main when the count was made; by its own
+rule (1.6) it should carry itself.** Scripts: `tools/ammocount/map22.py`, `map22runs.py`.
+
+**In short: MAP22 is not short, but for one place and one choice: whoever stands THEN and fights the turn's two waves with what
+the way has given him.** He holds 50 bullets there, 7 shells' worth; the waves cost 59 at a fair aim (1.25): short by 36, their
+dead's guns counted. Who goes through door 4 first finds more in the square NOW than both squares ask, and is short by 0 to the
+end, up to an aim of 1.58. The fought walk runs dry by its order, and because the hand walks past the launcher and the plasma
+rifle.
+
+**How it is counted.** As MAP29's: a shell 70 of health, a bullet 10, a rocket 100, a cell 22; at most 50 shells, 200 bullets, 50
+rockets, 300 cells; the pistol's 50 bullets at the start; box by box, taken when he passes within 320 of it with room for some.
+What differs here:
+- *Weapons count.* Shells want a shotgun (his first is a dead sergeant's or the square NOW's), rockets the launcher (used on what
+  has 300 of health or more), cells the plasma rifle. He fires what he has most of for its limit; "shells first" gives the same at
+  1.25.
+- *The order is the model's.* `puzzle22.py` with the hotel, the museum and the depot NOW, both secrets, the crew's room, and the
+  other stop, the library and the dome THEN all taken out still has a way out, in the same 10 door actions: those are the optional
+  places. Key 1 is had before the turn in it.
+- *NOW's standing companies come out at him.* The runs show it: 14 zombies killed or taken out in the square NOW, where none
+  stands (they are the hotel's, the depot's and the theatre's), demons and a spectre too. So the hotel's, the depot's and the
+  theatre's are paid for in the square NOW whether he goes in or not; the museum's only once its door is opened. So reckoned the
+  walk meets 206 monsters; the four fought runs had 205, 205, 208 and 207 killed or taken out.
+
+### 1. At the turn
+
+Nobody is to be fought before it, so all of this is free. No weapon lies THEN at all.
+
+| | shells/bullets/rockets | what he can fire at once | health and armour |
+|---|---|---|---|
+| on the necessary way | 0/50/0, the pistol | 7 shells' worth | the station's megasphere (150 off his line) |
+| with the rest: the museum's cellar (20 shells, 50 bullets; key 1 first), the crew's room (28 shells, 5 rockets) | 48/100/5 | 14; with the first dead sergeant's shotgun 62 | a medikit, a green armour, three first-aid posts (70 each), the lobby's soulsphere (a secret) |
+
+| The square THEN | monsters | health | at 1.25 | at 1.6 | its dead leave |
+|---|---|---|---|---|---|
+| first wave, 3 s after | 5 imps, 3 sergeants, 2 demons | 690 | 12 | 16 | 12 shells |
+| second wave, 30 s after | 2 hell knights, 2 revenants, 2 cacodemons, 3 chaingunners | 2,610 | 47 | 60 | 30 bullets |
+| both | 19 | 3,300 | **59** | **75** | 16 shells' worth |
+
+Short by **36** (at 1.6: 52) with the way's; by **0** (7) with the cellar's and the crew's.
+
+### 2. The way after the turn
+
+Shells' worth. "Asks" is health, without an aim. THEN the only ammunition is that of section 1.
+
+| Place NOW | lies | asks | | Place THEN | asks |
+|---|---|---|---|---|---|
+| the square (all five weapons) | 321 | 48 | | the two waves | 47 |
+| the theatre, with BLUE's ambush (backpack, berserk) | 166 | 56 | | the theatre (key 2) | 33 |
+| the other stop | 36 | 23 | | the museum's hall (key 4) | 25 |
+| the library and the dome (key 3), its ambush | 130 | 63 | | the gate's company | 6 |
+| *optional:* the museum (launcher) | 100 | 28, and 5 of the hotel THEN's | | the last fight | 37 |
+| *optional:* the depot; PINK's room (secret) | 60; 63 | 12; 0 | | *optional:* other stop 19, library and dome 23, hotel 28, station 21, depot 16, the rest of the museum 13 | |
+| *optional:* the hotel (shotgun) | 23 | 7 | | | |
+
+Three orders:
+- **best**: key 1 before the turn; after it NOW first, for the arms; the waves; the theatre THEN, the theatre NOW, the dome, the
+  gate, the museum THEN, the last fight. 155 monsters, 24,340.
+- **the walk's** (MODE 58): the waves first, then NOW; the theatre THEN, the other stop, library and dome THEN, the theatre NOW,
+  the gate, the hotel THEN, the museum's door NOW, the dome, all of the museum THEN, the last fight. 206 monsters, 30,730.
+- **worst**: all that can be done THEN (the waves, keys 2 and 4) before he ever goes NOW.
+
+Short by, in shells:
+
+| | on the way, 1.25 | on the way, 1.6 | with the optional parts, 1.25 | 1.6 | never short up to an aim of (way / optional) |
+|---|---|---|---|---|---|
+| best | **0** (ends 21/81/21/126) | 4, the last fight | **0** | 0 | 1.58 / 1.80 |
+| the walk's | **36**, all at the turn | 94: the turn 52, the last fight 42 | **0** | 7, the turn | never / 1.46 |
+| worst | **86**: the turn 36, the theatre THEN 29, the museum THEN 21 | 119 | 41 | 74 | never / never |
+| MAP30 before its mend; MAP29 | 74; 0 | 162; 41 to 65 | 33; 0 | | |
+
+The best order's balance at 1.25 (shells/bullets/rockets/cells):
+
+| Place | comes in with | takes | asks, at 1.25 | goes on with |
+|---|---|---|---|---|
+| the square NOW, and what comes to it | 0/50/0/0 | 102/255/32/240 | 94 | 50/123/31/189 |
+| the square THEN, the waves | 50/123/31/189 | 12/30/0/0 | 59 | 26/104/26/159 |
+| the theatre THEN | 26/104/26/159 | 8/20/0/0 | 40 | 20/75/20/123 |
+| the theatre NOW, BLUE | 50/75/20/123 | 37/90/10/177 | 59 | 50/158/28/240 |
+| the other stop, the library, the dome NOW | 50/158/28/240 | 44/136/5/0 | 108 | 30/119/30/183 |
+| the gate | 50/200/30/183 | nothing | 8 | 45/179/30/183 |
+| the museum THEN (key 4) | 45/179/30/183 | nothing | 21 | 31/123/30/183 |
+| the last fight | 31/123/30/183 | nothing | 46 | 21/81/21/126 |
+
+(Between two lines he fills up in the square NOW, which is empty in the end; 127 shells and 63 bullets of what he took were over his
+limit and lost. 164 shells, 140 bullets, 27 rockets and 500 cells are left lying, in the optional parts and off his line.)
+Other skills: "Night shift" as "Resident". "Short stay" and "Just visiting": the best order short by 0, also at 1.6; the walk's by
+21 and 13 at the turn (1.6: 33 and 21).
+
+### 3. The three places the walk loses
+
+What he holds coming in, at 1.25, on the way only. The hand: the new run, its first fight there.
+
+| | best order | the walk's order | asks | the hand |
+|---|---|---|---|---|
+| the square THEN at the turn | 50/123/31/189, all weapons: 171 | 0/50/0/0, the pistol: 7 | 59 | 0/50/0/0 |
+| the square NOW | 0/50/0/0, the pistol: 7; **the arms lie there** | 0/0/0/0 | 94, its own company 60 | 12/0/5/0, a shotgun |
+| BLUE's ambush, with the theatre's pit | 50/75/20/123: 128 | 50/79/20/126: 129 | 59 | 48/4/25/300, **no launcher, no plasma rifle** |
+
+- *The square NOW* is a matter of reaching the arms, not of how many there are. From door 4 the nearest guns are 519 (launcher),
+  597 (plasma rifle), 640 and more (shotgun, super shotgun, chaingun, in the west with the two hell knights). Only the shotgun is
+  seen from the door; the others stand behind the bus's ends. The east, with the launcher and the plasma rifle, has two
+  chaingunners and two imps.
+- *BLUE's ambush* is not an ammunition matter in any order.
+
+### 4. The NOW parts against their rule
+
+Own ammunition, the dead's in it, over own monsters' health; the generator's `budget` says the same. The last column: for one who
+has neither launcher nor plasma rifle.
+
+| Part | monsters, health | shells/bullets/rockets/cells | x (the rule: 1.6) | shells and bullets alone |
+|---|---|---|---|---|
+| the square | 24, 3,350 | 196/190/32/240 | 7.19 | 4.66 |
+| the theatre, with BLUE's ambush | 30, 3,950 | 84/135/11/220 | 3.33 | 1.83 |
+| the other stop | 10, 1,630 | 12/250/0/0 | 2.05 | 2.05 |
+| the library and the dome | 17, 4,410 | 60/10/5/200 | 2.09 | **0.98** |
+| the museum | 14, 1,950 | 56/10/17/100 | 4.06 | 2.06 |
+| ... with the hotel THEN's five (below) | 19, 2,310 | 56/25/17/100 | 3.49 | 1.81 |
+| the depot | 14, 830 | 56/95/5/0 | 6.47 | 5.87 |
+| the hotel | 12, 460 | 28/45/0/0 | 5.24 | 5.24 |
+| the station | not in this count: not on main when it was made; by its own rule it should carry itself | | | |
+
+All hold. THEN's parts have x0 to x0.95 by design ("the supplies are not then"): the square, the museum and the observatory NOW pay for
+it, x1.77 together.
+
+### 5. Beside it, the fought walk
+
+The three runs' table is in "The fought walk: MAP22's walk". Got there: 240, 219, 302 shells, 467 to 565 bullets, 42 to 44
+rockets, 442 to 445 cells; the count's walk gets 294/653/47/414. **The new run**: 39,113 tics, 83 fights, 16 deaths, 0 of the
+walk's checks failed; got 267/482/42/416; where nobody else killed he paid 1.28 of damage for a point of health, a fair aim. Lost
+at the same three places (3, 4, 3 deaths). It shows two things the tables did not:
+- *THEN at the turn* he fires his 50 bullets and 8 shells and has nothing, as the count says.
+- *In the square NOW* he takes its shells, bullets, rockets and cells, but **not the launcher nor the plasma rifle at its east end
+  until about tic 22,500**, after the theatre NOW. Till then he carries up to 25 rockets and 300 cells, 130 shells' worth, and
+  nothing that fires them: so the dome THEN with fists, so BLUE's ambush with the shotguns, down to 0/0/25/300. The hand takes
+  what it sees from its line; his line there turns west to old RED. (In the three runs before, "rockets in hand and no launcher"
+  stands for runs 1 and 3; run 2 fired rockets early.)
+
+### Verdict
+
+**Not short at a fair aim, in the order the level is built for** (nothing THEN, everything NOW): 0 on the way alone, up to an aim
+of 1.58, the optional parts' stock untouched. **Short in one place**, the square THEN at the turn, by 36, for whoever stays and
+has not looked round in the peace; by 0 if he has been in the museum's cellar and the crew's room. What makes the walk run dry is
+the walk's: it meets the waves with the pistol, and it leaves the two big weapons lying. **The change of the walk that would show
+it** (test code, no map; not made): (a) the hotel's leg with key 1, and the cellar's stock, before the turn; (b) the clocked door
+hung, through door 4 at once, without the two seconds' wait and before the first wave; (c) there first a round of the square by
+its east end, launcher and plasma rifle, before old RED. With (b) and (c) alone the walk's order is reckoned short by 0 at 1.25
+(never short up to 1.40).
+
+**If his play finds the turn unfair** (nothing proposed now; reckoned for the walk's order, on the way, at 1.25; the best order
+stays 0). None touches the square with the bus:
+1. *A gun by YELLOW*: on the station's far platform THEN, which he must visit before the turn, a shotgun and a box of shells (the
+   field-trial crew's, say): short 8; with a second box 0. MAP10 has the station NOW only. It breaks "nothing THEN".
+2. *A smaller second wave*: without its two cacodemons short 21, without the two hell knights as well 3. The turn loses its weight
+   for who comes armed.
+3. *The turn's words* say where the arms are. Now: "The line runs to the same stop, forty years on. Something is coming the other
+   way." Costs nothing, helps only who reads it.
+
+### Found on the way
+
+**The hotel THEN's long hall stays empty after the turn, and its five (3 zombies, 2 spectres) come in the museum's hall NOW.** In
+`map_dayreturn.py` the area `"hall"` is the hotel's, and "MAP22 bigger" writes over it with the museum's NOW (`"hall" + _s`, `_s`
+empty), so `ambush("then", "hall", ...)` lays them there. In the built map: things at (-1096..-776, -584..-216). No harm to the
+budget (above). Not mended: his or the session's word.
+
+### What the count cannot tell
+
+As MAP30's and MAP29's; and here:
+- whether he reaches the arms NOW: 24 are awake round him and he has the pistol; the count says what lies there, not how much
+  health the way to it costs;
+- whether the waves follow him through door 4 NOW, or NOW's company comes THEN (in the new run some did: more sergeants fell THEN
+  than the waves hold); the square's stock pays for both together;
+- that NOW's companies come out to the last man is taken from the runs' totals; left where they stand, the best order is never
+  short up to 1.72;
+- the arch-vile's raised are not in it; nor what he brings from MAP21: with its weapons the turn is another fight.
+
+**Checks.** `puzzle22.py`: 3,081,648 states, 10 door actions, 0 stuck, as before (stopped before its list of what can be lost);
+without the optional places 808,753 states, 10 door actions. The generator's `budget` gives the table of 4 to the digit. The run:
+`RUNS=1 tools/fought.sh MAP22 58` on a copy of main's package, whose `map22.zs` is this worktree's to the byte. No build: nothing
+that goes into the package changed.
+
+**The last round of the two counts** (joined as `map27-ammo-count`, 2026-12-25; the package of 0edea3f, a build of 20 s from the cache): `tools/pkgdiff.py` against main's package (1dd714fe): 8,539 of 8,539 entries identical, the classic package's 491 of 491. No smoke mode run: nothing in the package changed. Put to Vadim, not answered: whether MAP27 has to work from a pistol start (then the three boxes of shells); whether the five go back to the hotel THEN's hall; the two walks run again, MAP22's in the count's order and MAP27's begun with 50 shells and 200 bullets.
