@@ -385,6 +385,7 @@ fit(t.now, (1040, 224, 1296, 544), [((1232, 272, 1264, 336), dict(floor=-20, sid
                                     ((1264, 272, 1296, 336), dict(floor=-40, side=Part("SR"))),
                                     ((1104, 432, 1200, 496), dict(ftex="AJIFR2")),    # the porter's desk's footprint
                                     (BOOTH, dict(ftex="AJIFR2"))], **VEST)
+t.now.line((1232, 272), (1232, 336), lower=Part("SR"))                          # the top rise, as the lower one
 post21.post(t.then)                         # the porter's desk, the turnstile's step; the booth's footprint left out
 # (the turnstile's step: down 16 before the squeeze, whose ceiling (-20 + 64) leaves 60 over it; 56 over the
 # vestibule's floor would not let the player in)

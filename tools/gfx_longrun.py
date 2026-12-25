@@ -1692,7 +1692,6 @@ def make_photo(out):
 
 STAIR_FLANKS = {}   # name: (look, height), asked for by the map (flank_name)
 STAIR_COURSE = 46   # a slab of a flank: two of the cellar stair's rises high, one tile (64) wide
-STAIR_FOOT = 5      # the dark strip along its foot
 
 
 def flank_name(look, h):
@@ -1719,9 +1718,7 @@ def stair_flank(n, h):
         im.rect(0, y + 1, 64, y + 2, light)
     im.rect(0, top, 1, h, dark)
     im.rect(1, top, 2, h, light)
-    im.rect(0, h - STAIR_FOOT, 64, h, shade(c, 0.55))
-    im.rect(0, h - STAIR_FOOT, 64, h - STAIR_FOOT + 1, shade(c, 0.42))
-    return im
+    return im                                                   # (no dark foot: the lowest step's front has none)
 
 
 # where each picture covers its wall (x1, y1, x2, y2, y from the top): the size of its ghost now
