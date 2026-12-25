@@ -4,6 +4,7 @@
 //   MAP30 MODE 47: its walk of mode 2, from the stop to THE END (map30test.zs, then looptest.zs)
 //   MAP30 MODE 48: a part of it, the theatre AFTER alone, from tunnel 1 to the foyer (task fought-stalls-step)
 //   MAP17 MODE 20: its walk of mode 1, from the hall to the way out (map17.zs)
+//   MAP20 MODE 64: the way of its mode 1, from the changing room to the way out, on foot and swimming (map20.zs)
 //   MAP21 MODE 50: its walk of mode 1, from the hall to the way out (map21.zs)
 //   MAP24 MODE 62: its walk of mode 1, from the lobby to the way out (map24.zs)
 //   MAP28 MODE 54: its walk of mode 3, the whole level, from AFTER to the brass frame (map28test.zs, then map28depottest.zs)
@@ -63,6 +64,7 @@ class AjarFoughtWalk : EventHandler
 		int m = CVar.GetCVar("ajar_autotest").GetInt();
 		if (m == 54 && level.mapname ~== "MAP28") return true;
 		if (m == 62 && level.mapname ~== "MAP24") return true;
+		if (m == 64 && level.mapname ~== "MAP20") return true;
 		return ((m == 47 || m == 48) && level.mapname ~== "MAP30") || (m == 20 && level.mapname ~== "MAP17") || (m == 50 && level.mapname ~== "MAP21")
 			|| (m == 52 && level.mapname ~== "MAP29")
 			|| (m == 56 && level.mapname ~== "MAP27")
@@ -107,6 +109,10 @@ class AjarFoughtWalk : EventHandler
 	// aimed at, never fired at through, not taken out; what they do to him counts as anything's
 	Array<int> spare;
 	bool Spared(Actor a) { return a && a.tid && spare.Find(a.tid) < spare.Size(); }
+
+	// the walk swims (MAP20's): he begins a fight afloat too, and sidesteps there, not only with a floor under him. Off, as in
+	// MAP24's one swim: he swims on
+	bool swims;
 
 	// --- the eyes ----------------------------------------------------------------------------------------------------
 	// would a shot from where he stands at p (where the monster is, or seems to be through a door) hit a?
@@ -432,7 +438,7 @@ class AjarFoughtWalk : EventHandler
 	static Vector2 Turned(Vector2 d, double by) { return (d.x * cos(by) - d.y * sin(by), d.x * sin(by) + d.y * cos(by)); }
 	void Move(PlayerPawn mo, bool fighting)
 	{
-		if (mo.pos.z > mo.floorz + 1 && !mo.bOnMobj) return;
+		if (mo.pos.z > mo.floorz + 1 && !mo.bOnMobj && !(swims && mo.waterlevel >= 2)) return;
 		FindBars();
 		if (!side) { side = 1; sideAt = tic; }
 		Vector2 at = mo.pos.xy;
@@ -759,7 +765,7 @@ class AjarFoughtWalk : EventHandler
 			int k = Know(aim);
 			if (metAt[k] == "") metAt[k] = place;
 			if (engaged.Find(aim) >= engaged.Size()) engaged.Push(aim);
-			if (w && (held || mo.pos.z <= mo.floorz + 1 || mo.bOnMobj))
+			if (w && (held || mo.pos.z <= mo.floorz + 1 || mo.bOnMobj || (swims && mo.waterlevel >= 2)))
 			{
 				Hold(mo);
 				goal = null;

@@ -93,6 +93,8 @@
 //          163, the levels at rest read against the measure (MapSpots 3170, 3171), the squeeze refusing GREEN, the
 //          exit door refusing without key 3 and opening with it (HouseKey; the comment over House)
 //   MODE=26 (+vid_preferbackend 2, his GLES) the filter house's views (tools/smoke_MAP20_26.cfg); through its frames
+//   MODE=64 (with monsters; tools/fought.sh MAP20 64 <out>) the fought walk (foughtwalk.zs; PLAN.md, "The fought walk:
+//          MAP20's walk", 2026-12-25): the way of mode 1 on foot and swimming, no god mode, the doors carried in his hands
 // MODE=1 also walks the filter house for key 3 before the exit door (5b; 2026-12-19); it checks the buoys (one in each of P, C, T, K, L, U, at the surface or on the floor, none in the
 // swimming bath or its copy) and the fountain (dry before the wheel turns, playing while it turns)
 class HighWaterTest : EventHandler
@@ -403,16 +405,19 @@ class HighWaterTest : EventHandler
 		if (!mo) return;
 		if (!wh) wh = AjarWaterHandler.Get();
 		if (!wh || !wh.ready) return;
+		fought = AjarFoughtWalk.On();
+		if (fought && tic >= 3 && FoughtWaits(PlayerPawn(mo))) { lastPos = mo.pos; return; }       // (the ops' clock waits)
 		tic++;
 		int mode = CVar.GetCVar("ajar_autotest").GetInt();
 		if (tic == 1)
 		{
-			mo.player.cheats |= CF_GODMODE | (mode == 11 ? 0 : CF_NOTARGET);     // (MODE=11: the tenants see him)
+			if (!fought) mo.player.cheats |= CF_GODMODE | (mode == 11 ? 0 : CF_NOTARGET);     // (MODE=11: the tenants see him)
 			lastPc = -1;
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
+			if (fought) h.keepAmbushers = true;
 			if (mode == 13) CisternAtLoad();                                       // (before the monsters go)
 			if (mode == 13) CiClearOutside();                                      // (the wing's residents stay)
-			else if (mode != 5) ClearOut(mode == 10, mode == 11 || mode == 4);
+			else if (mode != 5 && !fought) ClearOut(mode == 10, mode == 11 || mode == 4);
 			if (mode == 10) FindLodgers();
 			if (mode == 11) FindTenants();
 			companyAtStart = CompanyLeft();
@@ -455,6 +460,7 @@ class HighWaterTest : EventHandler
 		else if (mode == 17) RunOut(mo, 102);
 		else if (mode >= 23 && mode <= 25) House(mo, mode == 23 ? 162 : mode == 24 ? 163 : 164);
 		else if (mode == 26) HouseViews(mo);
+		else if (fought) FoughtWay(PlayerPawn(mo));
 		Drive(mo);
 		if (mode != 4 && mode != 7 && mode != 15 && mode != 26 && pc >= k) Summary();
 	}
@@ -1053,6 +1059,571 @@ class HighWaterTest : EventHandler
 				return ln.Activate(mo, 0, SPAC_Use);
 		}
 		return false;
+	}
+
+	// --- MODE=64, the fought walk (foughtwalk.zs; PLAN.md, "The fought walk: MAP20's walk") --------------------------------
+	// Mode 1's way with the monsters in and no god mode, on foot. A door goes from frame to frame in his hands only (mode 1
+	// sends what it takes down back to where it leant), so the ops are written anew (FoughtWay, below) in mode 1's order,
+	// with its checks by their names. An op writes down errands; Feet does them one after the other, and until they are
+	// done, and while the hand holds the walk, the ops' clock (tic, opT) stands: a leg ends when he is there.
+	bool fought;
+
+	// The ways of the level: points on foot, and what joins them. "a b" both ways; "a b v" from a to b only, a drop; "a b ^n"
+	// from a to b only, up out of basin n while its water stands within a step of b; "a b on" while the sector of tag n
+	// stands open; "a b e" with empty hands only ("en": and while basin n is dry); "a b x" by the exit door (USE at it while it is shut)
+	static const string POINTS[] = {
+		// the baths
+		"cr 224 100", "crp 420 64", "pin 508 64", "f101 768 40", "pfl 512 108", "blue 672 112", "pst 512 416", "gal 800 416", "gal2 992 416", "f102 992 472",
+		"gst0 540 480", "gst1 832 480", "cr1 832 650", "pl 990 224", "ledge 1092 224", "pc0 1168 224", "pcn 1184 330", "pcn2 1184 640", "cr1e 1088 640",
+		// the pump house, the cooling hall, the passage
+		"pce 1440 224", "ph0 1790 224", "green 2160 384", "phe 2240 704", "cnw 2336 704", "f111 2976 728", "cne 3296 704", "ce 3296 416", "cw 2336 440", "cst 2336 272",
+		"cla 2336 48", "f112 2400 40", "cfl 2720 48", "f113 2784 40", "e2 2976 40", "leafA 2624 304", "leafB 2944 240", "cfw 2420 440", "cfe 3200 416",
+		"ps0 2976 -64", "ps1 2976 -448", "ps2 3680 -448",
+		// the cistern north of the pump house, where GREEN leans in the classic package (in the plain one it leans at "green", and none of these is come to)
+		"cs0 1856 700", "cs1 1856 928", "cs2 1664 928", "cs3 1664 1016", "cs4 1652 1098", "cs5 1736 1420", "greenc 1800 1552",
+		// the boiler house, the tank
+		"gwt 3376 416", "gwb 3620 416", "bhs 3680 40", "bhc 3900 250", "bhm 4000 448", "man 4024 560", "tin 4140 560", "f121 4192 728", "tst 4320 584", "trim 4320 494",
+		"catw 4200 448", "dst0 3690 736", "dst1 4080 736", "bhn 3648 730", "bhw 3648 600",
+		// the lower yard, the lock, the upper yard, the wheel house
+		"lys 3648 910", "lya 3900 1040", "lyb 4250 1080", "lyw 4200 1400", "lyn 4250 1700", "lyse 4990 1060", "lye 5100 1312", "lyne 5000 1700", "kd 4000 1820", "lst 4544 1830",
+		"sq0 3672 1820", "sq1 3672 1912", "uysq 3672 2345", "tdrop 3776 1810", "ter 3776 1880", "uyt 3776 2345", "uyks 3864 2345", "uyk 4032 2350", "ust 4544 2345", "ub 4544 2200", "f108 4456 2192",
+		"kin 4000 1960", "f131 3944 2016", "f135 4184 2016", "f133 4184 2176", "kin2 4032 2196", "sill 4032 2272", "ks0 3930 2120", "ks1 3864 2120", "ks2 3864 2280",
+		"lb 4544 1960", "f109 4456 1984", "f107 5080 2016",
+		// the filter house
+		"lch 4814 890", "chs 4814 832", "f161 4736 840", "lsq 4904 900", "hin 4904 740", "hh 4830 696", "blank 4816 200", "ws 4800 696", "wf 4660 700", "f162 4472 720",
+		"fst 4740 -96", "ffl 4636 -96", "f163 4560 -88", "pdf 4528 380", "cell 4528 470", "key 4528 608", "cdoor 4568 592", "cout 4680 592",
+		// beyond the sluice
+		"sl 5150 1312", "tn0 5264 1312", "bolt 5264 1332", "tn1 5536 1312", "mh0 5640 1312", "ex 6020 1312", "night 6208 1312", "f194 6208 1192", "f195 6208 1432" };
+	static const string WAYS[] = {
+		"cr crp", "crp pin o41", "pin f101", "pin pfl", "pin blue", "f101 blue", "pfl pst", "pst gal", "gal gal2", "gal2 f102", "pst gst0", "gst0 gst1", "gst1 f102 v", "f102 gst1 ^21",
+		"gst1 cr1 o61", "gal2 pl v", "f101 pl", "blue pl", "pl ledge ^21", "ledge pl v", "ledge pc0 o63", "pc0 pcn", "pcn pcn2", "pcn2 cr1e", "cr1e cr1", "pc0 pce", "pce ph0",
+		"ph0 cs0", "phe cs0", "green cs0", "cs0 cs1", "cs1 cs2", "cs2 cs3", "cs3 cs4", "cs4 cs5", "cs5 greenc",
+		"ph0 green", "green phe", "ph0 phe", "phe cnw", "cnw f111", "f111 cne", "cne ce", "cnw cw", "cw cst", "cst cla", "cla f112", "f112 cfl", "cfl f113", "f113 e2", "cfl leafA", "f113 leafA",
+		"f113 leafB", "leafA leafB", "e2 leafB", "leafA cfw", "cfw cw ^22", "cw cfw v", "leafB cfe", "e2 cfe", "f113 cfe", "cfe ce ^22", "ce cfe v", "ce gwt o62", "gwt gwb",
+		"e2 ps0 o42", "ps0 ps1", "ps1 ps2", "ps2 bhs", "bhs gwb", "bhs bhc", "gwb bhc", "bhc bhm", "bhm man", "gwb bhm", "man tin o45", "tin f121", "f121 tst ^23", "tst f121 v", "tst trim", "trim catw", "catw bhm v",
+		"bhw gwb", "bhw man", "bhw bhn", "bhn dst0", "dst0 dst1", "dst1 f121 v", "bhn lys o64",
+		"lys lya", "lys lyw", "lya lyb", "lya lyw", "lyb lyw", "lyw lyn", "lyb lyse", "lyse lye", "lye lyne", "lyne lyn", "lyn kd", "lyw kd", "lyn lst", "lyne lst", "kd sq0", "kd tdrop", "sq0 tdrop", "lyw sq0", "tdrop lyn",
+		"sq0 sq1 e", "sq1 uysq", "ter tdrop v", "uyt ter", "uysq uyt", "uyt uyks", "uyks uyk", "uyk ust", "ust ub", "ub f108",
+		"kd kin o46", "kin f131", "kin f135", "f131 f135", "f135 f133 ^24", "f131 f133 ^24", "f133 f135 v", "f133 kin2 v", "f131 kin2", "f135 kin2", "kin kin2", "kin2 sill ^24", "sill kin2 v", "sill uyk",
+		"f131 ks0", "kin2 ks0", "ks0 ks1 e24", "ks1 ks2", "ks2 uyks", "lst lb", "lb f109", "lb f107", "f109 f107",
+		"lyb lch", "lyse lch", "lch chs", "chs f161", "lch lsq", "lyse lsq", "lsq hin e", "hin hh", "hh ws", "hh blank", "ws wf", "wf f162", "blank fst", "fst ffl", "ffl f163", "ffl pdf", "f163 pdf", "pdf cell o48",
+		"cell key", "key cdoor", "cdoor cout o70", "cout hh", "cout blank",
+		"lye sl", "sl tn0 o65", "tn0 bolt", "tn0 tn1", "bolt tn1", "tn1 mh0 o68", "mh0 ex", "ex night x", "night f194", "night f195" };
+	Array<string> pName;
+	Array<double> pX, pY;
+	Array<int> wayA, wayB, wayTag;
+	Array<string> wayKind;
+	int Point(string n)
+	{
+		int i = pName.Find(n);
+		if (i == pName.Size()) { Info("no point " .. n); return 0; }
+		return i;
+	}
+	void ReadWays()
+	{
+		for (int i = 0; i < POINTS.Size(); i++)
+		{
+			Array<string> w;
+			POINTS[i].Split(w, " ");
+			pName.Push(w[0]); pX.Push(w[1].ToDouble()); pY.Push(w[2].ToDouble());
+		}
+		for (int i = 0; i < WAYS.Size(); i++)
+		{
+			Array<string> w;
+			WAYS[i].Split(w, " ");
+			wayA.Push(Point(w[0])); wayB.Push(Point(w[1]));
+			wayKind.Push(w.Size() > 2 ? w[2].Left(1) : "");
+			wayTag.Push(w.Size() > 2 ? w[2].Mid(1).ToInt() : 0);
+		}
+	}
+	bool CanGo(int w, bool back)
+	{
+		string t = wayKind[w];
+		if (t == "v") return !back;
+		if (t == "^") return !back && W(wayTag[w]) >= FloorAt((pX[wayB[w]], pY[wayB[w]])) - 24;
+		if (t == "o") return Opening(wayTag[w]) >= 56;
+		if (t == "e") return !h.carried && !(wayTag[w] && B(wayTag[w]).Wet());
+		return true;
+	}
+	// is the straight way from him to p free? `drops`: also over an edge
+	bool ClearWay(PlayerPawn mo, Vector2 p, bool drops)
+	{
+		Vector2 a = mo.pos.xy, d = p - a;
+		double len = d.Length(), z = mo.floorz;
+		bool pick = mo.bPickup, thru = mo.bThruActors, ok = true, wet = mo.waterlevel >= 2;
+		mo.bPickup = false;
+		mo.bThruActors = true;
+		for (double s = 12; ok; s += 12)
+		{
+			FCheckPosition tm;
+			ok = mo.CheckPosition(a + d * (min(s, len) / max(len, 1)), false, tm) && tm.floorz - (wet ? max(z, mo.pos.z) : z) <= 24 && (drops || wet || z - tm.floorz <= 24) && tm.ceilingz - tm.floorz >= mo.height;
+			z = tm.floorz;
+			if (s >= len) break;
+		}
+		mo.bPickup = pick;
+		mo.bThruActors = thru;
+		return ok;
+	}
+	Array<int> legTo;                  // the points still to come, the next one last
+	bool FindLeg(PlayerPawn mo, int goal)
+	{
+		legTo.Clear();
+		int n = pName.Size();
+		Array<double> far;
+		Array<int> on;
+		Array<int> seen;
+		for (int i = 0; i < n; i++) { far.Push(1e9); on.Push(-1); seen.Push(0); }
+		far[goal] = 0;
+		for (;;)
+		{
+			int u = -1;
+			for (int i = 0; i < n; i++) if (!seen[i] && far[i] < 1e9 && (u < 0 || far[i] < far[u])) u = i;
+			if (u < 0) break;
+			seen[u] = 1;
+			for (int w = 0; w < wayA.Size(); w++)
+			{
+				int o = wayB[w] == u && CanGo(w, false) ? wayA[w] : wayA[w] == u && CanGo(w, true) ? wayB[w] : -1;
+				if (o < 0) continue;
+				double l = far[u] + ((pX[o], pY[o]) - (pX[u], pY[u])).Length();
+				if (l < far[o]) { far[o] = l; on[o] = u; }
+			}
+		}
+		// from where he is to the point that makes the shortest way, of those he can walk straight to
+		for (int pass = 0; pass < 2; pass++)
+		{
+			Array<int> no;
+			for (int k = 0; k < 40; k++)
+			{
+				int b = -1;
+				double bl = 1e9;
+				for (int i = 0; i < n; i++)
+				{
+					if (far[i] >= 1e9 || no.Find(i) < no.Size()) continue;
+					double q = ((pX[i], pY[i]) - mo.pos.xy).Length();
+					if (q <= 1000 && far[i] + q < bl) { bl = far[i] + q; b = i; }
+				}
+				if (b < 0) break;
+				no.Push(b);
+				if (!ClearWay(mo, (pX[b], pY[b]), pass == 1)) continue;
+				Array<int> way;
+				for (int i = b; i >= 0; i = on[i]) way.Push(i);
+				for (int i = way.Size() - 1; i >= 0; i--) legTo.Push(way[i]);
+				legFrom = -1;
+				return true;
+			}
+		}
+		return false;
+	}
+	int legFrom;                       // the point last passed
+
+	enum EErrand { E_GO, E_TAKE, E_HANG, E_CUT, E_OPEN, E_PRESS }
+	Array<int> errand, errArg;
+	Array<string> errAt;
+	Array<double> errAng;
+	Array<AjarDoor> errDoor;
+	bool AddErrand(int kind, string at, double ang = 0, int arg = 0, AjarDoor d = null) { errand.Push(kind); errAt.Push(at); errAng.Push(ang); errArg.Push(arg); errDoor.Push(d); return true; }
+	bool Walk(string at) { return AddErrand(E_GO, at); }
+	bool Fetch(AjarDoor d) { return AddErrand(E_TAKE, "", 0, 0, d); }                 // from its frame or from where it leans; a door in the hand is hung there for it
+	bool Bring(int frame) { return AddErrand(E_HANG, "f" .. frame, 0, frame); }        // what he carries, into the frame; what hung there is in the hand then
+	bool OpenIt(string at, double ang, int tag) { return AddErrand(E_OPEN, at, ang, tag); }   // USE from there until the sector of that tag moves
+	bool Press(string at, double ang) { return AddErrand(E_PRESS, at, ang); }          // USE once
+
+	int errTic, tries, refound, pressedAt, bestAt, noLeg;
+	double best;
+	AjarDoor inHand;
+	void NextErrand()
+	{
+		errand.Delete(0); errAt.Delete(0); errAng.Delete(0); errArg.Delete(0); errDoor.Delete(0);
+		legTo.Clear();
+		errTic = 0;
+	}
+	string DoorsAt(AjarDoor d)         // the point a door is taken at
+	{
+		if (d.frame) return "f" .. d.frame.args[0];
+		return d == Blue() ? "blue" : d == Green() ? (d.pos.y > 1000 ? "greenc" : "green") : d == Leaf(0) ? (d.pos.x < 2800 ? "leafA" : "leafB") : d == Leaf(1) ? (d.pos.x < 2800 ? "leafA" : "leafB") : "blank";
+	}
+	void Steer(PlayerPawn mo, double ang, int f)
+	{
+		mo.angle = ang;
+		mo.pitch = 0;
+		mo.player.cmd.forwardmove = f;
+		mo.player.cmd.sidemove = 0;
+		mo.player.cmd.buttons = 0;
+		mo.HandleMovement();
+		mo.player.cmd.forwardmove = 0;
+	}
+	// keys held in the water, as MODE=2 holds them (Drive): left set for the engine's own move of the tic too, which lets
+	// him sink while it sees no key held (with the keys taken back he does not get out over an edge). The walk key twice
+	// a tic is the running speed
+	void Swim(PlayerPawn mo, int f, int b)
+	{
+		mo.player.cmd.forwardmove = f;
+		mo.player.cmd.sidemove = 0;
+		mo.player.cmd.upmove = 0;
+		mo.player.cmd.buttons = b;
+		mo.HandleMovement();
+		wh.keysUntil = level.maptime + 1;
+	}
+	// a tic toward the next point of the leg; true: there (the last one: at rest, and down at its floor)
+	bool Onward(PlayerPawn mo, int p, bool last)
+	{
+		Vector2 d = (pX[p], pY[p]) - mo.pos.xy;
+		double l = d.Length(), z = FloorAt((pX[p], pY[p])), up = z - mo.pos.z;
+		bool wet = mo.waterlevel >= 2;
+		double off = l + (wet ? abs(up) : 0);
+		if (off < best - 4) { best = off; bestAt = 0; }
+		else bestAt++;
+		if (wet || (mo.waterlevel && up > 8))
+		{
+			// swimming: ahead by the walk key, up by the jump key while the point lies higher, down at the end by looking down
+			if (l < (last ? 12 : 20) && (!last || abs(up) < 32)) { if (last) mo.vel.xy = mo.vel.xy * 0.5; mo.pitch = 0; return true; }
+			bool dive = last && l < 40 && up < -24;
+			mo.angle = l > 2 ? VectorAngle(d.x, d.y) : mo.angle;
+			mo.pitch = dive ? 80 : 0;
+			Swim(mo, WALKKEY, up > 2 ? BT_JUMP : 0);
+			return false;
+		}
+		if (l < 8 && (!last || mo.vel.xy.Length() < 1.5) || !last && l < 14) return true;
+		// the exit door on the way: USE while it is not open
+		if (legFrom >= 0 && ExitWay(legFrom, p) && ExitDoorOpening() < 56 && abs(mo.pos.x - 6064) < 60)
+		{
+			if (level.maptime - pressedAt > 40) { mo.angle = VectorAngle(d.x, d.y); mo.pitch = 0; RealUse(mo); pressedAt = level.maptime; }
+			bestAt = 0;
+			if (abs(mo.pos.x - 6064) < 30) return false;
+		}
+		if (AjarFoughtWalk.Get().Round(mo, (pX[p], pY[p]))) return false;
+		double along = l > 0.01 ? (mo.vel.xy dot d) / l : 0;
+		Steer(mo, l > 2 ? VectorAngle(d.x, d.y) : mo.angle, last && l < along * 10 + 4 ? (along > 0.5 ? -WALKKEY : 0) : WALKKEY);
+		return false;
+	}
+	bool ExitWay(int a, int b)
+	{
+		for (int w = 0; w < wayA.Size(); w++) if (wayKind[w] == "x" && ((wayA[w] == a && wayB[w] == b) || (wayA[w] == b && wayB[w] == a))) return true;
+		return false;
+	}
+	// a tic of the way to a point by name; 1 there, -1 given up
+	int GoTic(PlayerPawn mo, string at)
+	{
+		int goal = Point(at);
+		if (!legTo.Size())
+		{
+			if (((pX[goal], pY[goal]) - mo.pos.xy).Length() < 12 && abs(FloorAt((pX[goal], pY[goal])) - mo.pos.z) < 32) return 1;
+			best = 1e9; bestAt = 0;
+			if (!FindLeg(mo, goal))
+			{
+				if (noLeg++ % 350 == 0) Info(String.Format("no way to %s from %s, carrying %s; %s", at, PStr(mo.pos), Carrying(), Levels()));
+				return noLeg > 350 ? -1 : 0;      // (what shut it may open: a door, the water)
+			}
+			noLeg = 0;
+		}
+		int n = legTo.Size() - 1;
+		if (Onward(mo, legTo[n], n == 0)) { legFrom = legTo[n]; legTo.Pop(); best = 1e9; bestAt = 0; return n == 0 ? 1 : 0; }
+		if (bestAt <= 140) return 0;
+		if (refound++ < 6) { Info(String.Format("no nearer to %s on the way to %s, %s: anew", pName[legTo[n]], at, PStr(mo.pos))); legTo.Clear(); return 0; }
+		Info(String.Format("given up toward %s on the way to %s, %s, carrying %s; %s", pName[legTo[n]], at, PStr(mo.pos), Carrying(), Levels()));
+		return -1;
+	}
+	bool Did(int kind, int arg, AjarDoor d)
+	{
+		switch (kind)
+		{
+		case E_TAKE: return h.carried == d;
+		case E_HANG: return F(arg) && F(arg).door == inHand;
+		case E_CUT: return !F(arg);
+		case E_OPEN: let pd = PD(arg); return pd ? pd.open : Opening(arg) > 0.5;
+		}
+		return false;
+	}
+	// a tic of the errands; false: none left, the ops' clock goes on
+	bool Feet(PlayerPawn mo)
+	{
+		if (!errand.Size()) return false;
+		int kind = errand[0], arg = errArg[0];
+		AjarDoor d = errDoor[0];
+		if (!errTic++) { tries = refound = noLeg = 0; pressedAt = -999; inHand = h.carried; }
+		if (kind != E_GO && kind != E_PRESS && Did(kind, arg, d)) { NextErrand(); return true; }
+		if (kind != E_GO && level.maptime - pressedAt < 12) return true;
+		if (kind == E_PRESS && tries) { NextErrand(); return true; }
+		string at = kind == E_TAKE ? DoorsAt(d) : errAt[0];
+		int there = GoTic(mo, at);
+		if (!there) return true;
+		if (there < 0 || kind == E_GO) { NextErrand(); return true; }
+		if (++tries > 8) { Info(String.Format("USE did nothing at %s, %s facing %.0f, carrying %s; said \"%s\"%s", at, PStr(mo.pos), mo.angle, Carrying(), h.said, d ? String.Format("; the %s door at %s", d.Label(), PStr(d.pos)) : "")); NextErrand(); return true; }
+		// USE, facing it
+		int fr = kind == E_TAKE ? (d.frame ? d.frame.args[0] : 0) : kind == E_HANG || kind == E_CUT ? arg : 0;
+		Actor s = fr ? Spot(FRONT + fr) : null;
+		mo.angle = s ? s.angle : kind == E_TAKE ? VectorAngle(d.pos.x - mo.pos.x, d.pos.y - mo.pos.y) : errAng[0];
+		mo.pitch = 0;
+		h.said = "";
+		RealUse(mo);
+		pressedAt = level.maptime;
+		return true;
+	}
+	bool FoughtWaits(PlayerPawn mo)
+	{
+		let fw = AjarFoughtWalk.Get();
+		if (!pName.Size()) ReadWays();
+		fw.swims = true;
+		fw.area = FoughtArea(mo.pos.xy);
+		return fw.Holds(mo, String.Format("step %d, %s", pc, fw.area)) || Feet(mo);
+	}
+	string FoughtArea(Vector2 p)
+	{
+		if (p.x < 1152) return p.y > 600 ? "the baths, upstairs" : p.x < 464 ? "the changing room" : "the plunge hall";
+		if (p.x < 2340 && p.y >= 768) return "the cistern";
+		if (p.x < 1740) return "the pump corridor";
+		if (p.x < 2290) return "the pump house";
+		if (p.y < -16 && p.x < 3800) return "the passage";
+		if (p.x < 3472 && p.y < 800) return "the cooling hall";
+		if (p.x < 4400 && p.y < 816) return "the boiler house";
+		if (p.y < 816 && p.x < 5200) return "the filter house";
+		if (p.x > 6064) return "the night room";
+		if (p.x > 5200 && p.y < 1600) return p.x < 5600 ? "the tunnel" : "the machine hall";
+		if (p.y > 2240) return "the upper yard";
+		if (p.y < 1856) return "the lower yard";
+		if (p.x < 3820) return "the squeeze stair and the terrace";
+		return p.x < 4300 ? "the lock" : p.y < 2112 ? "the wheel house, below" : "the wheel house, above";
+	}
+
+	// the ops: mode 1's stages and checks. The doors' round differs where mode 1 sends one back to where it leant, since a
+	// door is put down only into a frame:
+	//  - GREEN out of 113 goes to 102, where BLUE is fetched for 111; from there it is fetched for the filter house;
+	//  - the pipe done, the leaf from 113 goes into 111, over the water, for BLUE (the tank runs out through it);
+	//  - the lock: mode 1 hangs a leaf alone in 135, its twin nowhere. With the twin in a frame 135 is a pipe out of the lock
+	//    (or into it). So here the leaf waits in 131 with the lock dry, BLUE is swapped in for it there, the leaf put in 133
+	//    while BLUE is fetched from 131, and swapped out of 133 for BLUE: K at 96, then 184, as in mode 1, the leaf in the hand
+	void FoughtWay(PlayerPawn mo)
+	{
+		AjarDoor blue = Blue(), green = Green(), tealA = Leaf(0), tealB = Leaf(1), blank = HouseBlank();
+		lastPos = mo.pos;
+		if (Op())
+		{
+			Check("asFound", W(TP) == 0 && W(TC) == 96 && W(TT) == 0 && W(TK) == 0 && W(TL) == -96 && W(TU) == 128 && W(TSB) == -160, Levels());
+			BuoysAtLoad();
+			FountainCheck("fountainDryAtRest", false);
+			OpenIt("crp", 0, PD_P);
+			Next();
+		}
+		// 1. the baths
+		if (Op() && DoorState("plungeDoorOpen", PD_P, true)) { Fetch(blue); Bring(101); Next(); }
+		if (Op()) { Check("blueIn101", blue.frame == F(101), Carrying()); Next(); }
+		if (Op() && Rest("P_blue101", TP, Measured(E_P101))) Next();
+		if (Op())
+		{
+			BuoyRides("buoy_P96", TP);
+			Check("ledgeNotReachedAt96", W(TP) < 232 - 24, Levels());
+			Next();
+		}
+		if (Op() && DoorState("plungeDoorShutItself", PD_P, false)) { Fetch(blue); Bring(102); Next(); }
+		if (Op()) { Check("blueIn102", blue.frame == F(102), Carrying()); Next(); }
+		if (Op() && Rest("P_blue102", TP, Measured(E_P102))) Next();
+		if (Op())
+		{
+			BuoyRides("buoy_P224", TP);
+			Check("ledgeReached", W(TP) >= 232 - 24, Levels());
+			Walk("ledge");
+			Next();
+		}
+		if (Op()) { Check("outOnTheLedge", mo.pos.x > 1056 && abs(mo.pos.z - 216) < 1, PStr(mo.pos)); OpenIt("ledge", 0, LEDGE_TAG); Next(); }
+		if (Op() && DoorState("ledgeDoorOpens", LEDGE_TAG, true)) { Walk("pc0"); Walk("pce"); Next(); }
+		if (Op() && DoorState("galleryBoltDrawn", GD_TAG, true)) { Fetch(green); Bring(111); Next(); }
+		// 2. the pump house and the cooling hall: GREEN in 111, 112, 113
+		if (Op()) { Check("greenIn111", green.frame == F(111), Carrying()); Next(); }
+		if (Op() && HWait(140))
+		{
+			Check("C_green111_nothing", abs(W(TC) - 96) < 0.01, Levels());
+			Fetch(green); Bring(112);
+			Next();
+		}
+		if (Op()) { Check("greenIn112", green.frame == F(112), Carrying()); Next(); }
+		if (Op() && Rest("C_green112", TC, Measured(E_C112))) Next();
+		if (Op())
+		{
+			BuoyRides("buoy_C0", TC);
+			Check("E2heldAt0", PD(PD_E2).held && PD(PD_CA).held, String.Format("water at E2's sill %.1f", PD(PD_E2).WaterAt(0)));
+			Fetch(green); Bring(113);
+			Next();
+		}
+		if (Op()) { Check("greenIn113", green.frame == F(113), Carrying()); Next(); }
+		if (Op() && Rest("C_green113", TC, Measured(E_C113))) Next();
+		if (Op() && BuoyRides("buoy_C_dry", TC)) Next();
+		if (Op() && DoorState("cellAOpensItself", PD_CA, true)) Next();
+		if (Op() && DoorState("cellBOpensItself", PD_CB, true)) { OpenIt("e2", 270, PD_E2); Next(); }
+		if (Op() && DoorState("E2open", PD_E2, true)) { OpenIt("gwt", 90, GW_TAG); Next(); }       // by the passage and the boiler house; the switch beside the door
+		if (Op() && DoorState("gangwayBoltDrawn", GW_TAG, true)) { Fetch(tealB); OpenIt("man", 0, PD_T); Bring(121); Next(); }
+		// 3. the pipe: a leaf in 121, its twin in 113 for GREEN, GREEN in 102 for BLUE, BLUE in 111
+		if (Op()) { Check("tealIn121", tealB.frame == F(121), Carrying()); Fetch(tealA); Bring(113); Next(); }
+		if (Op()) { Check("tealIn113_greenOut", tealA.frame == F(113) && h.carried == green, Carrying()); Bring(102); Next(); }
+		if (Op()) { Check("greenIn102_blueOut", green.frame == F(102) && h.carried == blue, Carrying()); Bring(111); Next(); }
+		if (Op()) { Check("blueIn111", blue.frame == F(111), Carrying()); Next(); }
+		if (Op() && Rest("T_pipe", TT, Measured(E_PIPE))) Next();
+		if (Op())
+		{
+			Check("C_atItsBrim", abs(W(TC) - 100) < 0.5, Levels());
+			BuoyRides("buoy_C100", TC);
+			BuoyRides("buoy_T228", TT);
+			Check("E2shutItself", PD(PD_E2).held && Opening(PD_E2) <= 0.01, String.Format("opening %.1f", Opening(PD_E2)));
+			Check("manholeShutItself", Opening(PD_T) <= 0.01, String.Format("opening %.1f", Opening(PD_T)));
+			Next();
+		}
+		if (Op() && DoorState("yardGateRaised", YARD_TAG, true, 140)) { Fetch(tealA); Bring(111); Next(); }
+		if (Op()) { Check("leafIn111_blueOut", tealA.frame == F(111) && h.carried == blue, Carrying()); Bring(109); Next(); }
+		// 4. the yards: BLUE in 109 fills L; the leaf from 121 into the dry lock; BLUE to 131, then 133
+		if (Op()) { Check("blueIn109", blue.frame == F(109), Carrying()); Next(); }
+		if (Op() && Rest("L_blue109", TL, Measured(E_L109))) Next();
+		if (Op() && BuoyRides("buoy_L_full", TL)) { OpenIt("man", 0, PD_T); Fetch(tealB); OpenIt("kd", 90, PD_K); Next(); }
+		if (Op() && DoorState("lockDoorOpen", PD_K, true)) { Bring(131); Next(); }
+		if (Op()) { Check("leafIn131_lockDry", tealB.frame == F(131) && !B(TK).Wet(), Carrying() .. "; " .. Levels()); Fetch(blue); Next(); }
+		if (Op() && HWait(70))
+		{
+			Check("L_staysFull", h.carried == blue && abs(W(TL) - Measured(E_L109)) < 0.5, Levels());
+			Bring(131);
+			Next();
+		}
+		if (Op()) { Check("blueIn131_leafOut", blue.frame == F(131) && h.carried == tealB, Carrying()); Next(); }
+		if (Op() && Rest("K_blue131", TK, Measured(E_K131))) Next();
+		if (Op())
+		{
+			Check("lockDoorShutItself", Opening(PD_K) <= 0.01, String.Format("opening %.1f", Opening(PD_K)));
+			BuoyRides("buoy_K96", TK);
+			Check("shelfInReach", W(TK) >= 88 - 24, Levels());
+			Check("sillNotInReach", W(TK) < 192 - 24, Levels());
+			Bring(133); Fetch(blue); Bring(133);
+			Next();
+		}
+		if (Op()) { Check("blueIn133_leafOut", blue.frame == F(133) && h.carried == tealB, Carrying()); Next(); }
+		if (Op() && Rest("K_blue133", TK, Measured(E_K133))) Next();
+		if (Op())
+		{
+			Check("sillInReach", W(TK) >= 192 - 24, Levels());
+			BuoyRides("buoy_K184", TK);
+			BuoyRides("buoy_U_dry", TU);
+			FountainCheck("fountainDryBeforeTheWheel", false);
+			Check("ambushAtTheSillDue", AjarWaterHandler.WaterDue(60, Key(TK, 150)), Levels());
+			Bring(108);
+			Next();
+		}
+		// 5. the circle: the leaf over the sill into 108; its twin out of 111 into 107
+		if (Op()) { Check("leafIn108_alone", tealB.frame == F(108), Carrying()); Fetch(tealA); Bring(107); Next(); }
+		if (Op()) { Check("leafIn107_circle", tealA.frame == F(107), Carrying()); Next(); }
+		if (Op())
+		{
+			let wr = wh.weirs[0];
+			if (!wr.turning && opT < 700) return;
+			Check("wheelTurns", wr.turning, String.Format("after %.1f s; spill %.0f a tic; %s", opT / 35., wr.flow, Levels()));
+			FountainCheck("fountainPlaysOnceTheWheelTurns", true);
+			Next();
+		}
+		if (Op() && Rest("U_circle", TU, Measured(E_CIRCLE), 700)) Next();
+		if (Op())
+		{
+			BuoyRides("buoy_U_circle", TU);
+			BuoyRides("buoy_L_circle", TL);
+			Next();
+		}
+		if (Op() && DoorState("sluiceOpen", SLUICE, true, 140)) { Fetch(green); Bring(161); Next(); }
+		// 5b. the filter house: GREEN from 102 into 161, in by the squeeze, the blank cut at 162 and hung in 163, key 3
+		if (Op())
+		{
+			Check("houseGreenIn161", green.frame == F(161), Carrying());
+			let wr = wh.weirs[0];
+			Check("wheelStillTurning", wr.turning, String.Format("spill %.0f a tic", wr.flow));
+			FountainCheck("fountainStillPlaying", true);
+			Walk("hin");
+			Next();
+		}
+		if (Op())
+		{
+			Check("houseInByTheSqueeze", mo.pos.y < 768 && !h.carried, PStr(mo.pos));
+			Fetch(blank); AddErrand(E_CUT, "f162", 0, 162);
+			Next();
+		}
+		if (Op()) { Check("houseBlankCutAt162", blank.args[0] == 162 && h.carried == blank && !F(162), Carrying()); Bring(163); Next(); }
+		if (Op()) { Check("houseBlankIn163", blank.frame == F(163), Carrying()); Next(); }
+		if (Op() && Rest("houseKeyRun_F", TF, HN(1), 2100, 1)) { OpenIt("pdf", 90, PD_F); Next(); }
+		if (Op() && DoorState("houseCellsPressureDoorOpens", PD_F, true)) { Walk("key"); Next(); }
+		if (Op()) { Check("houseKey3Taken", HasKey3(mo), PStr(mo.pos)); OpenIt("cdoor", 0, CELL_BOLT); Next(); }
+		if (Op() && DoorState("houseCellsSteelDoorOpensFromTheCell", CELL_BOLT, true, 140)) { Walk("lsq"); Next(); }
+		if (Op()) { Check("houseOutByTheSqueeze", mo.pos.y > 864, PStr(mo.pos)); Walk("tn0"); Next(); }
+		// 6. through the sluice, the inner gate, the bolt, the machine hall, the exit door
+		if (Op())
+		{
+			Check("throughTheSluice", mo.pos.x > 5216, PStr(mo.pos));
+			let bt = Bolt();
+			Check("boltOnTheTunnelsSideOnly", bt && !bt.drawn && BoltInside(), bt ? String.Format("drawn %d", bt.drawn) : "no bolt");
+			Check("noCompanyYet", companyAtStart > 0 && CompanyLeft() == companyAtStart, String.Format("%d of %d", CompanyLeft(), companyAtStart));
+			Press("tn1", 0);
+			Next();
+		}
+		if (Op())
+		{
+			Check("innerGateShut", Opening(GATE_TAG) <= 0.01 && GateFaceToTheTunnel() && mo.pos.x < GATE_X, String.Format("opening %.1f, %s", Opening(GATE_TAG), PStr(mo.pos)));
+			Check("innerGateHasNoHandle", h.said == "A sluice gate. It has no handle on it.", String.Format("said \"%s\"", h.said));
+			OpenIt("bolt", 90, GATE_TAG);
+			Next();
+		}
+		if (Op()) { let bt = Bolt(); Check("boltDrawn", bt && bt.drawn, bt ? "" : "no bolt"); Next(); }
+		if (Op() && DoorState("innerGateUp", GATE_TAG, true, 140)) { Walk("night"); Next(); }
+		if (Op())
+		{
+			Check("inTheNightRoom", InNightRoom(mo), PStr(mo.pos));
+			AjarFrame s = F(BRASS_S), n = F(BRASS_N);
+			Check("twoEmptyPlainBrassFrames", s && n && !s.door && !n.door && !h.wayOutBuilt && MouthsExit() == 0, Brass());
+			Fetch(tealA);
+			Next();
+		}
+		// the first leaf: out of 107 (a dive in L); the wheel stops, the sluice stays open (the bolt)
+		if (Op())
+		{
+			let wr = wh.weirs[0];
+			if (opT == 0) Check("leafOutOf107", h.carried == tealA, Carrying());
+			if (wr.turning && opT < 350) return;
+			Check("wheelStopsWithTheLeafTaken", !wr.turning, String.Format("after %.1f s; %s", opT / 35., Levels()));
+			Next();
+		}
+		if (Op() && HWait(175))
+		{
+			Check("sluiceHeldOpenByTheBolt", Opening(SLUICE) >= 56 && Opening(GATE_TAG) >= 56 && !wh.weirs[0].turning,
+				String.Format("opening %.1f, the inner gate's %.1f, 5 s after the wheel stopped", Opening(SLUICE), Opening(GATE_TAG)));
+			FountainCheck("fountainStopsWithTheWheel", false);
+			Bring(BRASS_S);
+			Next();
+		}
+		if (Op())
+		{
+			Check("firstLeafInTheSouthFrame", F(BRASS_S).door == tealA && !h.carried && !h.wayOutBuilt && MouthsExit() == 0 && tealA.args[0] == 108,
+				String.Format("%s; said \"%s\"", Brass(), h.said));
+			Walk("sl");           // back for the second: the company
+			Next();
+		}
+		if (Op())
+		{
+			Check("companyForTheWalkBack", companyAtStart > 0 && CompanyLeft() == 0, String.Format("%d of %d came", companyAtStart - CompanyLeft(), companyAtStart));
+			Check("oneArchvileCameWithTheCompany", vilesAtStart == 1 && CompanyLeft(64) == 0, String.Format("%d of %d came", vilesAtStart - CompanyLeft(64), vilesAtStart));
+			Fetch(tealB);
+			Next();
+		}
+		// the second leaf: out of 108, down by the terrace, in by the sluice
+		if (Op())
+		{
+			Check("leafOutOf108", h.carried == tealB, Carrying());
+			Check("firstLeafShutNow", tealA.Shut() && F(BRASS_S).door == tealA, Brass());
+			Bring(BRASS_N);
+			Next();
+		}
+		if (Op())
+		{
+			Check("wayOutBuiltWithThePair", h.wayOutBuilt && F(BRASS_N).door == tealB && F(BRASS_S).door == tealA && tealA.nailer == tealA
+				&& tealB.nailer == tealB && tealA.args[0] == BRASS_N && tealB.args[0] == BRASS_S && MouthsExit() == 2,
+				String.Format("%s; said \"%s\"", Brass(), h.said));
+			Next();
+		}
+		if (Op())     // on into the north frame's mouth: the level ends
+		{
+			testing1 = true;
+			Toward(mo, (NIGHT_RUNNER, 1700));
+			if (opT >= 200) { testing1 = false; Check("levelExitedInTime", false, PStr(mo.pos)); Next(); }
+		}
 	}
 
 	// --- MODE=2: the player in the water ----------------------------------------------------------
