@@ -14,6 +14,7 @@ white route plates of the old ones, new.
   AJ?US, AJ?US1..4   64x144   the body between two doors (the depot's buses too)
   AJ?USZ, AJ?USY     48x144   its two ends
   AJ?USF, AJ?USR    144x144   its front and its back
+  AJ?USP, AJ?USQ    128x144   the same of a parked bus (the depot's: gfx_bus.narrowed)
   AJ?Nn              64x48    over door n
 
 Others:
@@ -34,7 +35,7 @@ import random
 
 import gfx
 from gfx import Img, shade, digit, text, unpng
-from gfx_bus import (cyr, mix, window, plate, H, RED, CREAM, INK, PLATE, RUBBER, GLASS)
+from gfx_bus import (cyr, mix, narrowed, window, plate, H, RED, CREAM, INK, PLATE, RUBBER, GLASS)
 
 gfx.DIGITS.setdefault("W", ("10001", "10001", "10101", "11011", "10001"))
 gfx.DIGITS.setdefault(".", ("00000", "00000", "00000", "00000", "00100"))     # (the fitters' tag)
@@ -125,6 +126,7 @@ def bus(out, letter, colour, number, goes, blank, hook=None, prefix="AJ"):
         front.rect(x, 0, x + 4, H - 14, STRIPE)
     done(front, letter, "front", seed + 20)
     out[f"textures/{prefix}{letter}USF.png"] = front.png()
+    out[f"textures/{prefix}{letter}USP.png"] = narrowed(front).png()
     back = paint(144, seed + 30, colour)
     clean_window(back, 30, 44, 114, 84, seed + 31)
     back.rect(40, 108, 104, 130, shade(colour, 0.85))
@@ -143,6 +145,7 @@ def bus(out, letter, colour, number, goes, blank, hook=None, prefix="AJ"):
         back.rect(x, 0, x + 4, H - 14, STRIPE)
     done(back, letter, "back", seed + 30)
     out[f"textures/{prefix}{letter}USR.png"] = back.png()
+    out[f"textures/{prefix}{letter}USQ.png"] = narrowed(back).png()
     for n in range(10):                                                      # over each door
         top = Img(64, 48, colour)
         top.rect(0, 0, 64, 9, STRIPE)

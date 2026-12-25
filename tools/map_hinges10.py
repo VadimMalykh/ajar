@@ -697,6 +697,8 @@ square22.garage(m, HERE, t="")
 # ... and its fire stair, held up for good: the landing before the hole, the flight, the girder (his way out of PINK's room
 # leads over the landing now, down into the yard as before: map10test.zs, MODE=4)
 _iron = pinkyard22.iron(m, HERE, pinkyard22.NOW, NIGHT, (_dctl[0] - 256, 0), held=True, roof=False)
+ajarmap.parked_bus(m, (-448, 384 + DY, -128, 512 + DY), "B", front="east")   # each with its nose to the gate, between
+ajarmap.parked_bus(m, (128, 448 + DY, 448, 576 + DY), "B", front="west")     # them (MAP22's and MAP28's the same)
 assert not _used & set(_iron) and _iron.stop <= SQUARE_TAG, ("MAP10: the fire stair's tags are taken", _used & set(_iron))
 assert not _used & set(range(DEPOT_TAG, DEPOT_TAG + 5)), ("MAP10: the depot's roofs' tags are taken",
                                                          _used & set(range(DEPOT_TAG, DEPOT_TAG + 5)))

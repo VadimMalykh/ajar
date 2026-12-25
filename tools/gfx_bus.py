@@ -18,6 +18,9 @@ AJ?US1..4        the same, weathered otherwise (ajarmap.bus lays them by turns)
 AJ?USZ   48x144  an end of the body, the bus's corner on the left; AJ?USY on the right
 AJ?USF  144x144  its front: the windscreen, the lamps, the number
 AJ?USR  144x144  its back
+AJ?USP  128x144  the front of a parked bus (the depot's, 128 wide: ajarmap.parked_bus): the same drawing without the
+                 corners' trims (narrowed(), below)
+AJ?USQ  128x144  a parked bus's back
 AJ?Nn    64x48   what is over door n (1..9): the route plate (0: a door with
                  no number: the plate is gone, its shape left in the paint)
 AJRnc    16x128  the route board's lamp for door n (0..9; 0 is the shelter):
@@ -227,6 +230,17 @@ def lamp_bright():
     return im
 
 
+def narrowed(im, w=128):
+    """The middle `w` columns of an end's picture (144 wide), for a parked bus's end: the corner's trims go (4 at each
+    side) and the paint beside them; the panes (from 12 to 132), the plate, the lamps and the grille stay whole."""
+    x0 = (im.w - w) // 2
+    out = Img(w, im.h)
+    for y in range(im.h):
+        for x in range(w):
+            out.set(x, y, im.px[y * im.w + x0 + x])
+    return out
+
+
 def make(out):
     for L, paint, num, goes in LIVERIES:
         seed = 100 + ord(L) * 10
@@ -284,6 +298,7 @@ def make(out):
             front.rect(x, 0, x + 4, H - 14, faded(CREAM))
         weather(front, seed + 55, old, chips=7, streaks=9, glass=panes + [(14, 12, 132, 35), (0, H - 14, 144, H), (12, 104, 132, 128)])
         out[f"textures/AJ{L}USF.png"] = front.png()
+        out[f"textures/AJ{L}USP.png"] = narrowed(front).png()
 
         back = paintwork(144, paint, seed)
         pane = (30, 44, 114, 84)
@@ -304,6 +319,7 @@ def make(out):
             back.rect(x, 0, x + 4, H - 14, faded(CREAM))
         weather(back, seed + 65, old, chips=8, streaks=8, glass=[pane, (0, H - 14, 144, H), (8, 106, 136, 131), (54, 16, 96, 40)])
         out[f"textures/AJ{L}USR.png"] = back.png()
+        out[f"textures/AJ{L}USQ.png"] = narrowed(back).png()
 
         for n in range(10):                                                  # 0: a door with no number
             top = Img(64, 48, old)
