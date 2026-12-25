@@ -989,6 +989,11 @@ put("gallery", (-904, 1240, -152, 1352), ZOMBIE, 1, 270)
 put("gallery", (-904, 1240, -152, 1352), IMP, 6, 270)
 put("gallery", (-904, 1240, -152, 1352), SERGEANT, 2, 270)
 items("gallery", (-168, 1336, 2007), (-888, 1336, 2011))
+# --- for a pistol start (PLAN.md, "MAP23: the plasma rifle in the hall, as built"): his first shot in the hall wakes all
+# the house NOW, and until the stalls' launcher he had two guns for it. NOW, on every skill, a plasma rifle and a cell
+# pack inside the front door, straight before who opens it: seen from the yard through the open door, reached before the
+# hall's first fight, 64 clear of the door's mouth. After every other company and pick-up, so that nothing placed before moves
+items("hall", (320, 656, 2004), (272, 656, 17))
 NEW_PARTS = ("hall east", "north passage", "lecture room", "surgery", "bone room", "gallery")
 
 SKILLS = m._skills()
