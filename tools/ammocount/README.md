@@ -24,3 +24,8 @@ is in the classic package. In the same image: `python3 /a/map27.py extract <ajar
 Run as MAP29's: `python3 /a/map22.py extract <ajar.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map22.py turn | parts | items | monsters | walk |
 sim | places | skills | mend` (`ORDER=best|walk|worst`, `MORE=1` with the optional parts, `COME=0` with NOW's standing companies left where they stand);
 `needs` asks the door model and wants `tools/` mounted at /tools. `python3 /a/map22runs.py <out of tools/fought.sh MAP22 58> [areas]`.
+
+**MAP21's** (task `map21-ammo-count`, 2026-12-25): `map21.py` (the reckoning is `map22.py`'s `sim()`, the geometry `map29.py`'s, both imported) and `map21runs.py` for its fought runs.
+Run as MAP22's: `python3 /a/map21.py extract <ajar.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map21.py table | items | monsters | walk | sim | stops |
+orders | mend | places | skills` (`ORDER=walk|model|best|worst`, `CYBER=0` with the cyberdemon left alive, `MORE=1` with the open side rooms, `COME=1` with the bay's and optics'
+companies come out to the corridor); `python3 /a/map21runs.py <out of tools/fought.sh MAP21 50> [fights]`.

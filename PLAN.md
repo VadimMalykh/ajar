@@ -502,6 +502,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   all level, and the door hangs in the clock department's test frame beside it. "MAP21: the forty-year door in a test
   frame, a rough version" and "The test frame in MAP25 and MAP28 (the second stage)", at the end. Not taken: B (the way
   out as a fourth long cause, NOW), and that he must leave with the clocked door in hand.
+- **The ammunition, counted 2026-12-25** ("MAP21's ammunition counted against its monsters", at the end): **short from a pistol start**, by 113 shells at a fair
+  aim on the necessary way (42 with the cyberdemon left alive), since no plasma rifle and no launcher stands on it for the 540 cells and 30 rockets that do; first in the lobby THEN, most as the hall
+  wakes. Proposed, not built: a plasma rifle NOW beside the corridor's chaingun and a box of shells in the vestibule NOW (0 in every order).
 
 ### MAP22 "Day Return"
 
@@ -75808,3 +75811,117 @@ without the optional places 808,753 states, 10 door actions. The generator's `bu
 that goes into the package changed.
 
 **The last round of the two counts** (joined as `map27-ammo-count`, 2026-12-25; the package of 0edea3f, a build of 20 s from the cache): `tools/pkgdiff.py` against main's package (1dd714fe): 8,539 of 8,539 entries identical, the classic package's 491 of 491. No smoke mode run: nothing in the package changed. Put to Vadim, not answered: whether MAP27 has to work from a pistol start (then the three boxes of shells); whether the five go back to the hotel THEN's hall; the two walks run again, MAP22's in the count's order and MAP27's begun with 50 shells and 200 bullets.
+
+## MAP21's ammunition counted against its monsters (2026-12-25, task map21-ammo-count; a worker on Opus for Claude on Fable)
+
+The count of "MAP22's ammunition counted against its monsters" (above) for MAP21, by the same reckoning (its very code), on the map as in main at
+93e31ae2, with one new fought run on main's package. "Resident" (skill 3) unless said. Nothing in the game changed; the options are proposed only.
+Scripts: `tools/ammocount/map21.py`, `map21runs.py`.
+
+**In short: short from a pistol start, for want of a gun, not of ammunition.** The necessary way gives 710 shells' worth and asks 319, but 213 of the
+710 are cells and rockets, and no plasma rifle and no launcher stands on it: he ends the level with 300 cells and 25 rockets he never could fire. With shotgun and chaingun a fair aim (1.25)
+is short by **113 shells** (65 to 134 by the order he goes), or by **42** (35 to 73) if he leaves the lobby without killing the cyberdemon. It bites first in the lobby THEN (the
+cyberdemon) and most when the hall wakes. Three open side places each have the missing gun; with the three it is short by 0, up to an aim of 1.82. **The least mend: a plasma
+rifle where he first steps out into the corridor NOW, and one box of shells in the vestibule: 0 in every order.**
+
+**How it is counted.** As MAP22's: a shell 70 of health, a bullet 10, a rocket 100, a cell 22; at most 50 shells, 200 bullets, 50 rockets, 300 cells, twice that with
+a backpack; the pistol's 50 bullets at the start; a box is taken when he passes it with room for some, and what is over his limit is lost; shells want a shotgun, rockets the
+launcher (at what has 300 of health or more), cells the plasma rifle; he fires what he has most of for its limit ("shells first": 89 instead of 113). What is MAP21's own:
+- *The way* is MODE 1's and 50's (`map21.zs`, `Walk`), its own points, in 19 legs. A monster is met where it is first in sight within 1024; an ambush where its cause is.
+- *The orders.* After the first corridor the parts are free but for two rules: RED before the lobby (key 1), BLUE before the hall. That makes 180 orders of cellar, bay, lobby, optics, hall,
+  GREEN; all were reckoned. The model's shortest way out is one of them, the walk's another; the other 178 were not each proved possible with the doors. All six parts are needed (the proof).
+- *The seven of "the water back up"* (3 cacodemons, 4 lost souls) come only if he opens the valve a second time; nothing on the way asks for it: not counted.
+- *The side places are not supply*, though the ledge's rifle is seen from the landing (547 off, over the water) and closet C's launcher after a step of 64 aside.
+
+### What the map gives and asks
+
+| Place (NOW unless said) | shells/bullets/rockets/cells lying | its dead leave | shells' worth | of it shells and bullets | health | monsters | their health | shells' worth |
+|---|---|---|---|---|---|---|---|---|
+| the hall: the shotgun; nobody until the bolts are drawn | 88/50/10/200 | 0/0 | 172 | 95 | 50 | 15, when it wakes | 5,740 | 82 |
+| the corridor: the chaingun | 80/220/0/0 | 24/70 | 145 | 145 | 35 | 31 | 1,840 | 26 |
+| the cellar's landing | 20/50/0/0 | 12/0 | 39 | 39 | 25 | 7, a lodger with them | 330 | 5 |
+| the cellar's pit (key 2) | 0/0/5/100 | 0/0 | 39 | **0** | 0 | 7, when it is drained | 1,400 | 20 |
+| the goods bay (RED's and GREEN's ambushes with it) | 28/50/0/0 | 16/30 | 55 | 55 | 25 | 22 | 3,030 | 43 |
+| its gallery (RED) | 0/0/5/0 | 8/0 | 15 | 8 | 0 | 4 | 180 | 3 |
+| **the lobby THEN** (key 1) | 40/50/5/100 | 12/0 | 98 | 59 | 50 | 11, the cyberdemon with them | **5,630** | **80** |
+| optics (BLUE's ambush with it) | 40/50/5/140 | 0/0 | 98 | 47 | 10 | 17 | 4,090 | 58 |
+| the bay cellar (GREEN): the super shotgun | 48/0/0/0 | 0/0 | 48 | 48 | 0 | 2 | 120 | 2 |
+| **on the way** | **344/470/30/540** | **72/100** | **710** | **497** | **195** | **116** | **22,360** | **319** |
+
+With the pistol's 50 that is x2.25 (the house's rule 1.6); **shells and bullets alone x1.58**, and of these he loses some 144 shells and 92 bullets over his limit: he passes most boxes full.
+The rule is kept part by part in the generator (`budget`), which counts cells and rockets as fired: there it does not see this.
+Three more of the goods lift's office are in sight from the corridor (560 of health) and are in the reckoning below (so 119 are met; the new run killed or took out 119).
+
+**Off the way:**
+- *Open rooms he can look into.* The ledge over the cellar's water, while the valve is as found: **a plasma rifle**, 20 cells, the blue armour. Closet C in optics, its hole open as found, until the beam is
+  turned: **the launcher**, 5 rockets. The lobby's cloakroom THEN, a doorway in the wall RED opens in: **a plasma rifle**, 100 cells, the backpack, a medikit.
+- *Tricks and secrets.* The goods lift's stores: 40 shells, 50 bullets, 100 cells (2 imps, a demon); its office: 10 rockets, the berserk. Closet B: a soulsphere, 5 rockets. The bay cellar's
+  secret: 5 rockets, a berserk, an armour. The booth's megasphere.
+
+### The way reckoned
+
+Short by, in shells: the walk's order (in brackets the least and the most over the 180 orders).
+
+| | cyberdemon killed, 1.25 | 1.6 | cyberdemon left, 1.25 | 1.6 |
+|---|---|---|---|---|
+| **the way only** | **113** (65 to 134) | 204 (153 to 228) | **42** (35 to 73) | 112 (76 to 138) |
+| the model's order (optics, GREEN, cellar, hall, bay, lobby) | 120 | 197 | 59 | 107 |
+| and the ledge | 0 (0 to 106) | 45 (20 to 203) | 0 (0 to 45) | 0 (0 to 113) |
+| and closet C | 69 (20 to 91) | 158 (108 to 183) | 0 (0 to 29) | 67 (44 to 93) |
+| and the cloakroom | 0 (0 to 73) | 0 (0 to 138) | 0 (0 to 73) | 0 (0 to 138) |
+| **and all three** | **0** (0 to 10) | 0 (0 to 74) | **0** (0 to 10) | 0 (0 to 74) |
+| any one of the tricks and secrets | 113 | 204 | 42 | 112 |
+| *for comparison, the way only: MAP30 before its mend, MAP27, MAP22* | 74, 57, 0 | 162, 92, 4 | | |
+
+- *Where*, in the walk's order at 1.25: the lobby THEN 22, BLUE's ambush 9, the hall as it wakes 82; without the cyberdemon the hall alone, 42. In the other orders too nearly all of it lies in these two, and at RED's ambush when the hall came before it.
+- *Even a perfect aim* (1.0) is short: 56, or 14 without the cyberdemon.
+- *From MAP20 with 50 shells and 200 bullets* it is short all the same: 46. So this is not a matter of the pistol start alone; he must bring a big gun, or find one.
+- *If the bay's and optics' companies come out to the corridor* at his first shots, as the runs show (the hand killed 5,370 of health there), he fires while the corridor's boxes lie round him and loses less: 67 (32 to 120), without the cyberdemon 11 (11 to 59).
+- *The other skills*: "Night shift" as "Resident". "Short stay" and "Just visiting" (no cyberdemon, fewer monsters): 0; at 1.6 23 and 0.
+
+The walk's order at 1.25, the way only (shells/bullets/rockets/cells):
+
+| Place | comes in with | can fire | takes | asks, at 1.25 | goes on with |
+|---|---|---|---|---|---|
+| the pocket and the corridor, to the cellar | 50/100/10/200 | 64 | 22/163/0/0 | 43 | 42/165/10/200 |
+| the cellar | 42/165/10/200 | 66 | 11/35/5/100 | 31 | 32/123/15/300 |
+| the bay, RED | 32/123/15/300 | 50 | 27/70/5/0 | 45 | 26/102/20/300 |
+| **the lobby THEN** | 26/102/20/300 | **41** | 32/50/0/0 | **101** | **0/0**/20/300 |
+| optics, BLUE | 20/50/20/300 | 27 | 30/50/5/0 | 73 | **0/0**/25/300 |
+| **the vestibule, the hall** | 0/0/25/300 | **0** | 20/0/0/0 | **102** | **0/0**/25/300 |
+| the bay again, GREEN | 0/0/25/300 | 0 | 48/10/0/0 | 14 | 30/10/25/300 |
+
+**The cyberdemon is meant to be fought, and may be left.** Vadim's word made it ("ambush could be bigger, maybe cyberdemon", 2026-12-02), and two cell packs, two medikits and the cloakroom's plasma rifle were laid
+for it: so it is counted, unlike MAP27's. But nothing waits for its death: it comes 6 s after key 1 at the street doors, some 530 from where he takes the key, and RED's door is some 450 from there; the hand has never beaten it. So both figures.
+
+### The walk beside it
+
+The three runs' table is in "The fought walk: MAP21's and MAP29's walks" (above). **The new run**: 31,205 tics, 57 fights, 4 deaths (the pocket, the corridor's middle, the lobby THEN twice), to MAP22, 0 of the walk's checks failed.
+Got 213 shells, 520 bullets, 43 rockets, 560 cells; where nobody else killed he paid 1.05 of damage for a point of health. Beside the count:
+- *It found the guns* (the three runs before fired rockets too, and two of them cells): the plasma rifle and the backpack in the cloakroom while it fought in the lobby, the launcher in closet C. It came to the hall with 100/236/38/435, and paid 18 rockets and 138
+  cells there for 5 shells. That is why it was never without something to fire, and it is the count's "with the open rooms".
+- *Its dry chaingun* in the pocket and the corridor is no shortage: 170 bullets fired in three fights, and 41 to 49 shells in hand.
+- *The lobby THEN is lost with 70 shells, 96 bullets and 380 cells in hand*: a fight the hand does not know how to fight, not a matter of ammunition once the cloakroom was seen. Optics was won this time.
+
+### The verdict
+
+**Short, by the rule that every map must work from a pistol start**: 113 shells at a fair aim on the necessary way, 42 with the cyberdemon left alive, in every order of the parts. The shortage bites first in the lobby THEN,
+and in the hall as it wakes for whoever leaves the cyberdemon. The ammunition lies there in plenty; the guns for nearly a third of it do not.
+
+### The options
+
+Short at a fair aim, the walk's order (over all orders), the cyberdemon killed; in brackets behind it at 1.6. Now 113 (65 to 134) [204].
+
+1. **The gun where the cells are carried past.** (a) A plasma rifle NOW in the corridor's south end, beside the chaingun, where he steps out of 103 for the first time: **0 (0 to 15)** [45]; the cyberdemon left: 0 in every order. (b) And one box of shells in the vestibule NOW,
+   where BLUE lets him out before the hall wakes: **0 (0 to 0)** [25]. *Why there*: every order passes both, the rifle before the first fight; he has carried 200 cells since the first room. In the pit or in the lobby it helps only who goes there early (up to 86 and 53 short in other orders).
+   In the hall he starts in it counts the same. *He sees* the big gun early, so the first corridor is easier. It can be the ledge's, moved: the count is the same, and the ledge keeps its cells and the blue armour.
+2. **No new gun, boxes only**: eight, three of shells in the vestibule, two of shells and one of bullets in optics, one of shells at 108 in the bay, one of shells in the lobby THEN: 0 (0 to 51) [95]. *He sees* boxes; the fights stay shotgun fights. It is the
+   fewest found (one by one, for the walk's order), and other orders stay short.
+
+(The launcher in the rifle's place, with 1b's box: 58. Too few rockets lie on the way.) **Claude's pick: 1b**, two things, no fight changed.
+
+### What the count cannot tell
+
+As the others'; and here: whether he sees and swims to the ledge, looks into closet C before he turns the beam, or into the cloakroom before key 1; his health in the lobby and in the hall; whether a player fetches
+a box later instead of taking it full (on paper the 144 shells and 92 bullets lost over his limit are more than the 113); the super shotgun, which costs two shells and is counted as the shotgun.
+**Checked.** The TEXTMAP is main's package's; `map21.zs`, `foughtwalk.zs` and `ajar.zs` in it are this worktree's to the byte. The scripts ran in the `ajar-tools` image. The run: `RUNS=1 tools/fought.sh MAP21 50`. No build: nothing in the package changed.
