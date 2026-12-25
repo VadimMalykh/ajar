@@ -352,9 +352,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
   fights that cannot be won on the supplies given (`budget.py` counts, nobody has fought).
-  *Wired so far: MAP17, MAP30, since 2026-12-24 MAP21 and MAP29, and since 2026-12-25 MAP22, MAP27 and MAP28*
-  (`tools/fought.sh`; "The fought walk: MAP21's and MAP29's walks" and the three walks' own sections, at the end); the
-  other maps not yet (MAP23 if the hand spares the specimens; 19, 20, 24, 25 need their legs walked first).
+  *Wired so far: MAP17, MAP30, since 2026-12-24 MAP21 and MAP29, and since 2026-12-25 MAP22, MAP23, MAP27 and MAP28*
+  (`tools/fought.sh`; "The fought walk: MAP21's and MAP29's walks" and the four walks' own sections, at the end); the
+  other maps not yet (19, 20, 24, 25 need their legs walked first).
 - **A pistol start counted, map by map** (the rule in "Combat", Vadim 2026-12-25). Counted so far, each from the pistol and 50 bullets,
   short by at 1.25 on skill 3, the way only: **MAP27** 0 (with its three boxes of shells), **MAP29** 0, **MAP30** 0 (as built, the market passed by),
   **MAP22** 0 if he goes NOW first at the turn, 36 if he stands THEN and fights the two waves first (its station NOW is not in the count),
@@ -76378,3 +76378,84 @@ package). `tools/pkgdiff.py` against main's package (e50c59d3): `maps/MAP21.wad`
 `maps/MAP28.wad` five things more (2004, 2049, 17 three times), the other 8,537 entries and the classic package (491)
 identical. The fought modes 50 and 54 were not run again on the merged package: two runs each by the workers on their
 own builds of the same generators.
+
+## The fought walk: MAP23's walk (2026-12-25, task fought-map23; a worker on Opus for Claude on Fable)
+
+The next map on the tool of "The fought walk by script" (above), done as MAP22's. Test code only: no map, nothing a player
+meets. `tools/fought.sh MAP23 60 <out>`; a run is 26,000 to 30,000 tics, 13 to 15 minutes on a busy machine.
+
+**What the hand spares** (the open question of Owed): *the level's specimens, all of them, by their tids*, those
+`AjarSleepingDogs.Specimen` names: the three demons of the kennels (2311), the two knights of the stalls (2312), the big one
+(2313), the guards NOW, two barons and an arch-vile (2314), and the tenants of pens 2 and 3 (2315, 2316). A stock rig gives what it
+brings the same tid, so that is spared too. Everything else NOW is ordinary company and is fought, the ambushes with it.
+- *How the hand tells them.* The tool's own means do not: a specimen is alive, awake and shootable, unlike MAP28's stilled cast. So
+  `foughtwalk.zs` has a list of tids, `spare`, which the walk fills (`Spares`, map23.zs; empty in every other map, where nothing
+  is changed by it). What is on it is never aimed at, a shot that would meet it first is not fired, and it is not taken out after a
+  second death. A pellet or a rocket's blast can still hit one.
+- *What a specimen does to him counts*, but he does not shoot back: the level gives him the guards to lead away (they are more than its ammunition
+  pays for), the knights and the big one to bait. A death by one says "in sight 0" in the table, since only what he fights is counted there; the
+  note beside it names the spared he saw.
+- *Released once*: at the step where the walk shoots the three penned demons through the hatch, they come off the list and are the
+  hand's, with its own weapons. Done in all three runs, 8 to 12 shells, none left to the script.
+- *The bone room's four revenants* need nothing: dormant, which the hand passes by already, and their prize is not on the walk.
+- *The mancubus and the knight of pens 2 and 3* were let be; no demon was dead before the scales had weighed all three alive.
+
+**How it is wired.** `AjarFoughtWalk.On()` names MAP23 with MODE 60: the walk of mode 1 (`map23.zs`, `SleepingDogsTest.Walk`), `Holds` before its clock, no
+god mode, the ordinary company not cleared. From MAP22's: `LedRound`, `DoorAgain`, `BackInLine` (before a USE he goes back to the whole of
+the place, not only onto the door's line). From MAP28's: the hand is not asked for 6 tics after a USE, and through a door out
+of turn he is set back. New here:
+- *Up the bones* (`FellDown`): thrown down off the bones or a ledge at 48, he goes back to the bones and up again, so that a blow does not end the walk. Not needed in the three runs.
+- *The guards' lead as a player does it.* Mode 1 stands among them, THEN, until all three have come. The first trial run did so and
+  died 16 times there. Here he leaves NOW as soon as they are awake, goes sideways through the turnstile at once, waits in the passage out of its line, and at the pen
+  stands by the lever, beside the hatch. The same for the knight: he waits by the stall's lever, not before the hatch (two deaths there in the trial run).
+  The level's own geometry gives both places; nothing is put there for the test.
+
+**Three runs**, from the yard to the way out (each left for MAP24, **0 of the walk's 63 checks failed** in each). f fights, d deaths, else the least health;
+shells/bullets/rockets/cells spent (run 1's two fights at the hall's east end, which its log calls the north rooms, are in the hall here; the name is mended since):
+
+| Area | run 1 | run 2 | run 3 | killed by |
+|---|---|---|---|---|
+| NOW, the yard | 13f d7, 60/90/0/0 | 18f d7, 66/103/4/0 | 17f d4, 66/100/4/0 | revenant 6, hell knight 4, imp 3, cacodemon 2, chaingunner 2, mancubus |
+| NOW, the hall | 17f d2, 50/117/0/42 | 9f, 39, 10/106/2/15 | 15f d2, 26/74/0/44 | revenant 3, imp |
+| THEN, the isolation run's passage (the guards) | none | none | 1f d1, 0/0/0/0 | arch-vile, spared |
+| NOW, the guards' antechamber | 2f d1, 7/62/0/0 | 4f, 14, 8/6/0/0 | 5f, 12, 23/4/0/0 | hell knight |
+| NOW, the stalls' run | none | 2f, 100, 11/0/0/0 | 3f, 26, 7/50/0/0 | |
+| NOW, the stall (key 2's ambush) | 4f d2, 2/12/16/0 | 2f, 176, 4/40/12/0 | 1f d1, 2/54/10/0 | his own rocket 2, hell knight |
+| NOW, the kennels' closets (key 1's ambush) | 4f, 100, 8/0/0/33 | 9f, 171, 8/0/0/39 | 2f, 100, 7/0/0/0 | |
+| NOW, the kennels' passage | 5f, 97, 3/14/0/0 | 7f, 90, 9/42/0/0 | 17f, 54, 8/18/0/46 | |
+| THEN, the kennels' passage (the penned demons) | 1f, 100, 10/0/0/0 | 2f, 171, 12/0/0/0 | 1f, 54, 8/0/0/0 | |
+| NOW, the guard room (RED's ambush) | 1f, 97, 6/0/0/0 | 1f, 171, 6/0/0/0 | 2f, 54, 6/0/0/0 | |
+| NOW, the big run | none | 1f, 57, 2/0/0/0 | none | |
+| NOW, the north passage | none | 1f, 100, 2/2/0/0 | none | |
+| In all: fights, deaths | 47, **12** | 56, **7** | 64, **8** | |
+
+Killed 125, 132, 137 (20, 25, 22 of them by each other), taken out 20, 13, 8. In all shells 146, 138, 153 of 184, 186, 196 got; bullets 295,
+299, 300 of 335, 380, 405 got and the start's 50; rockets 16, 18, 14 of 59; cells 75, 54, 90 of 354 to 390.
+
+**What they say.**
+- *Lost in every run: the yard*, at the house's front door (steps 5 to 8). He opens it, and most of the level comes to it: 82, 92 and 91 monsters were killed or
+  taken out by the time he left the front of the hall for the guards (the level has 115 at its start), the revenants and hell knights of the rooms
+  farther in among them. He has the pistol, the shotgun and what lies in the yard; the chaingun lies in the hall behind them. **He had nothing left to fire** there in every
+  run, three or four times, and dies of what stands before him then. Before the door the big run's cacodemons and lost souls come out at him by the
+  gateway: two deaths in run 1, one in run 2, health 15 in run 3.
+- *After the hall it is another level*: 3, 0 and 2 deaths, two of them his own rockets on the stall's ledge (this hand's fault), one the arch-vile's. From key 1's closet on (the
+  plasma rifle, the armour) nobody died, and he ends with 38 to 48 shells, 300 cells, 41 to 45 rockets.
+- *The puzzle holds with the company in*: in every run a knight, the big one and all three demons came into their pens by themselves; of the guards 3, 3
+  and 2 followed through the door and 3, 2 and 2 went into the pen by themselves, the rest put there by the script as in mode 1. No ordinary monster's body weighed on the scales.
+- *The last ambush was not met*: what comes when the brass door opens arrives behind him in the big run, and the walk goes straight on to the way out.
+  Eight of the 20 or 21 counted "alive and never met" are these by the count; the log does not name them. The others are the specimens and the bone room's four.
+
+**What they cannot tell**, beside what the sections before say. The front door is the walk's way of taking that fight: he stands before it and lets them come. A player may back off along the yard, let
+them fight each other (they did, a sixth of the dead), or run in for the chaingun. Whether the yard and the hall are short from a
+pistol start is the count's to say (`tools/ammocount/map23.py`, a task of its own). The house's north rooms, whose supplies he passes by, and the secrets are not on the walk.
+
+**Looser in the fought mode only** (nothing left out; mode 1 keeps the strict ones):
+- `playerNotHurtByThePress`: his health is not asked, it may be under 100 from a fight before.
+- `guardsAreBonesNow`: three bones as before, but a guard killed THEN by the others would do. Not used: all three lived in each run.
+- `notDeadYet`, `lainForty`: the line counts as said also when another has been said since.
+- `brassDoorOpens`: pressed again if the door has shut while he fought. Not used.
+
+**Checks.** ZScript and a cfg only, so no build: main's package of 31dadac9 with `map23.zs` and `foughtwalk.zs` swapped in; no other file of it differs.
+0 failed in each: MAP23 MODE 1 (63 checks, out by the way out), MODE 2 (57), MODE 6 (27), MODE 10 (26), and the three runs of MODE 60 (63 each). MAP17's fought
+walk once, since `foughtwalk.zs` changed (MODE 20): out to MAP18, no walk check failed; 35 fights, died 7 times (its walk prints
+no line with a count). After the three runs one name of an area was mended in `map23.zs`, nothing else; MODE 60 was not run again for it.

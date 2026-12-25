@@ -773,7 +773,7 @@ class SleepingDogsTest : EventHandler
 		if (x < -16 && y < 1232) return w .. (y < 540 ? "the kennels' closets" : y < 680 || x < -912 ? "the kennels' passage" : y < 952 ? "the pens" : "the kennels' run");
 		if (x < 640 && y < 592) return w .. "the yard";
 		if (x > 1136 && y < 1930) return w .. (x > 1416 || y < 296 && (then || mo.pos.z < 20) ? "the stalls' passage" : y < 500 ? "the stall" : "the stalls' run");
-		if (y < 1276 && x < 1040) return w .. "the hall";
+		if (y < (x < 1040 ? 1276 : 1216)) return w .. "the hall";
 		if (y > 1276 && y < 1620 && x < 1040) return w .. (then ? (y > 1480 ? "the isolation run's passage" : "the isolation run") : x < 264 ? "the guards' antechamber" : "the guard room");
 		return w .. "the north rooms";
 	}
