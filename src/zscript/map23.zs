@@ -743,10 +743,56 @@ class SleepingDogsTest : EventHandler
 		fw.spare.Clear();
 		for (int i = 0; i < 6; i++) if (TIDS[i] != but) fw.spare.Push(TIDS[i]);
 	}
+	// the fought walk's switch for its own tests, off (0) else, added up: 1 he comes to the front of the guards' passage with
+	// room for shells, and one hell knight more comes at him over the hall as soon as a guard wakes, or else as he is about
+	// to go in; 2 his errands are let into the guards' rooms, as before 2026-12-25; 4 cut short once he has led the guards
+	// THEN; 8 his errands kept out one step longer, until he stands in the antechamber
+	int FoughtCase() { let c = CVar.FindCVar("ajar_m23fought"); return fought && c ? c.GetInt() : 0; }
+	bool forcedFight, guardsSaid;
+	void ForceCase(Actor mo)
+	{
+		if (!(FoughtCase() & 1)) return;
+		int n = mo.CountInv("Shell") - 20;
+		if (step == HALLSTEP && n > 0 && (mo.pos.xy - (128, 1150)).Length() < 200) { mo.TakeInventory("Shell", n); Info(String.Format("forced: %d shells taken from him, %s", n, Where(mo))); }
+		if (forcedFight || (step != HALLSTEP && step != HALLSTEP + 1)) return;
+		Array<Actor> l;
+		Of(GUARDS, l);
+		bool woke = step > HALLSTEP;
+		for (int i = 0; i < l.Size(); i++) if (AjarFoughtWalk.Awake(l[i])) woke = true;
+		if (!woke) return;
+		forcedFight = true;
+		let a = Actor.Spawn("HellKnight", (480, 960, FZ(480, 960)));
+		Wake(a, mo);
+		AjarFoughtWalk.Get().Know(a);      // (at once: the hand looks for new ones only every 35 tics)
+		Info(String.Format("forced: a hell knight more in the hall, %s, room for it %d; he %s; %s", Where(a), a.TestMobjLocation(), Where(mo), GuardsNow()));
+	}
+	// a guard that wakes before he goes in to them walks out and stands in his way: said here, not as a leg that failed
+	void GuardsAsleep()
+	{
+		Array<Actor> l;
+		Of(GUARDS, l);
+		int awake = 0;
+		for (int i = 0; i < l.Size(); i++) if (AjarFoughtWalk.Awake(l[i])) awake++;
+		Check("guardsAsleepUntilHeGoesIn", l.Size() == 3 && !awake, String.Format("%d awake: %s", awake, GuardsNow()));
+	}
+	string GuardsNow()
+	{
+		Array<Actor> l;
+		Of(GUARDS, l);
+		string s = "";
+		for (int i = 0; i < l.Size(); i++) s.AppendFormat("%s%s %s %s", i ? "; " : "", l[i].GetClassName(), AjarFoughtWalk.Awake(l[i]) ? "awake" : "asleep", Where(l[i]));
+		return s;
+	}
+	const HALLSTEP = 10;               // the walk's step to the front of the guards' passage
 	bool FoughtHolds(PlayerPawn mo)
 	{
 		let fw = AjarFoughtWalk.Get();
-		if (!fw.spare.Size()) Spares(fw);
+		if (!fw.spare.Size())
+		{
+			Spares(fw);
+			if (!(FoughtCase() & 2)) fw.KeepOut(0, 1216, 1024, 1472);
+		}
+		ForceCase(mo);
 		if (hasWas && crossStep != step && (mo.pos.xy - was).Length() > JUMP)
 		{
 			fw.Note(String.Format("through a door out of turn, to (%.0f,%.0f): set back to (%.0f,%.0f)", mo.pos.x, mo.pos.y, was.x, was.y));
@@ -1075,8 +1121,12 @@ class SleepingDogsTest : EventHandler
 		if (S()) { Check("intoTheHall", mo.pos.y > 592 && !InThen(mo), Where(mo)); Next(); }
 		// --- the guards: the clocked door in 104; they are led THEN and penned; the door down
 		if (S()) Go(mo, 128, 1150);
+		// (MODE=60: from here on his errands may take him into the guards' rooms: he goes in himself)
+		if (fought && step == HALLSTEP + 1 && !entered) GuardsAsleep();
+		if (fought && step == HALLSTEP + ((FoughtCase() & 8) ? 2 : 1)) AjarFoughtWalk.Get().KeepOutOver();
 		if (S()) Go(mo, 128, 1320);
 		if (S()) Go(mo, 40, 1376);
+		if (fought && step == HALLSTEP + 3 && !guardsSaid) { guardsSaid = true; Info("before the clocked door hangs: " .. GuardsNow()); }
 		if (S()) Use(mo, 180);
 		if (S()) { Check("clockedIn104", F(104).door == clocked && F(124).door == shadow, h.said); Next(); }
 		if (S()) Wait(2);
@@ -1084,7 +1134,12 @@ class SleepingDogsTest : EventHandler
 		if (S()) { mo.angle = 0; Woken(mo, GUARDS, 140); }
 		if (S()) Wait(fought ? 2 : 50);
 		if (S()) Through(mo, 180);
-		if (S()) { Check("guardsWingThen", InThen(mo) && mo.pos.x < 400 && NowY(mo) > 1280 && NowY(mo) < 1472, Where(mo)); Next(); }
+		if (S())
+		{
+			Check("guardsWingThen", InThen(mo) && mo.pos.x < 400 && NowY(mo) > 1280 && NowY(mo) < 1472, Where(mo));
+			Next();
+			if (FoughtCase() & 4) { Console.Printf("AJARTEST cut short: checks=%d fails=%d", checks, fails); AjarFoughtWalk.Get().Finish(PlayerPawn(mo), "cut short"); }
+		}
 		if (S()) GoT(mo, 208, 1440);
 		// (MODE=60: he can be hurt, so he does not wait among them: sideways through the turnstile at once, and waits in the
 		// passage, out of its line; and at the pen's lever, beside the hatch, not before it)

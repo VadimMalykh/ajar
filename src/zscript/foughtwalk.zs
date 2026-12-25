@@ -37,6 +37,9 @@
 // at the same place, the monsters he sees or fights there are taken out (OUT), so that the run comes to the rest.
 // Pass(): a place that is meant to be run through (MAP30's flood, which never ends): no shot, no hold, only its row.
 //
+// A walk may name monsters he leaves alone (`spare`, by tid; a line WOKE in the log when one of them wakes) and a part of
+// the map his errands keep out of until it goes there itself (KeepOut).
+//
 // A row, a line of the log: FOUGHT|n|place|where|at tic|tics|health before>after(least)|armour|shells|bullets|rockets|
 // cells|killed|left alive|hurt by|flags|area|still. Flags: DIED (what killed him; in sight: how many and which), LOW (under
 // 25 after it), DRY (which weapons in use ran dry in it), NOTHING (nothing left to fire at what he saw), OUT (what was
@@ -82,6 +85,7 @@ class AjarFoughtWalk : EventHandler
 	Array<int> leaveUntil;          // left alone until then
 	Array<string> metAt;            // the place where he first fought it ("": never)
 	Array<int> noHarm, healthWas;   // the tics he has aimed at it with its health the same
+	Array<int> awakeWas;            // a spared one: awake a tic ago
 	int listAt;
 	void List()
 	{
@@ -95,7 +99,7 @@ class AjarFoughtWalk : EventHandler
 	{
 		int i = mon.Find(a);
 		if (i < mon.Size()) return i;
-		mon.Push(a); hurtHimAt.Push(-9999); leaveUntil.Push(0); metAt.Push(""); noHarm.Push(0); healthWas.Push(a.health);
+		mon.Push(a); hurtHimAt.Push(-9999); leaveUntil.Push(0); metAt.Push(""); noHarm.Push(0); healthWas.Push(a.health); awakeWas.Push(0);
 		return mon.Size() - 1;
 	}
 	static bool Fightable(Actor a)
@@ -107,6 +111,58 @@ class AjarFoughtWalk : EventHandler
 	// aimed at, never fired at through, not taken out; what they do to him counts as anything's
 	Array<int> spare;
 	bool Spared(Actor a) { return a && a.tid && spare.Find(a.tid) < spare.Size(); }
+	// awake: out of its sleeping states. Not by its target: one flagged ambush that has heard a shot has him for a target
+	// and sleeps on until it sees him
+	static bool Awake(Actor a) { return a && a.health > 0 && !a.bDormant && !a.InStateSequence(a.CurState, a.SpawnState); }
+	// a line of the log each time a spared one wakes: which, where, whom it is after, and where he was and what he was at
+	void Wakings(PlayerPawn mo)
+	{
+		for (int i = 0; i < mon.Size(); i++)
+		{
+			Actor a = mon[i];
+			if (!Spared(a)) continue;
+			int now = Awake(a);
+			if (now && !awakeWas[i]) Note(String.Format("WOKE: spared %s (tid %d) at (%.0f,%.0f), after %s, health %d of %d, %s; he at (%.0f,%.0f,%.0f), %s", a.GetClassName(), a.tid, a.pos.x, a.pos.y,
+				a.target == mo ? "him" : a.target ? String.Format("a %s", a.target.GetClassName()) : "nobody", a.health, a.SpawnHealth(), mo.CheckSight(a, SF_IGNOREVISIBILITY) ? "in his sight" : "not in his sight",
+				mo.pos.x, mo.pos.y, mo.pos.z, Doing(mo)));
+			awakeWas[i] = now;
+		}
+	}
+	// what he was at in the tic before, in words
+	string Doing(PlayerPawn mo)
+	{
+		if (goal) return String.Format("fetching %s at (%.0f,%.0f)", goal.GetClassName(), goal.pos.x, goal.pos.y);
+		if (held && aim) return String.Format("fighting %s at (%.0f,%.0f), %.0f from where the fight found him", aim.GetClassName(), aim.pos.x, aim.pos.y, (mo.pos.xy - stand).Length());
+		if (held && offStand) return String.Format("going back to where the fight found him (%.0f,%.0f)", stand.x, stand.y);
+		if (held && row) return "in a lull of a fight";
+		if (held) return String.Format("going back to where he left the walk (%.0f,%.0f)%s", home.x, home.y, fetched != "" ? ", from fetching " .. fetched : "");
+		return "walking the step";
+	}
+
+	// a part of the map his own errands keep out of (KeepOut, from the walk; until KeepOutOver): nothing in it is fetched, no
+	// step aside or back in a fight, and no way round, goes into it. The walk's own legs are not asked; set for nothing, nothing
+	// is changed. (MAP23: the guards' rooms, until the walk itself goes in)
+	bool keptOut;
+	Vector2 keepMin, keepMax;
+	void KeepOut(double x1, double y1, double x2, double y2) { keptOut = true; keepMin = (x1, y1); keepMax = (x2, y2); }
+	void KeepOutOver() { keptOut = false; }
+	bool InKept(Vector2 p) { return keptOut && p.x > keepMin.x && p.x < keepMax.x && p.y > keepMin.y && p.y < keepMax.y; }
+	// does the straight way from a to b go into it? (from inside it: only if it ends there too)
+	bool IntoKept(Vector2 a, Vector2 b)
+	{
+		if (!keptOut) return false;
+		if (InKept(b)) return true;
+		if (InKept(a)) return false;
+		double lo = 0, hi = 1;
+		for (int k = 0; k < 2; k++)
+		{
+			double p = k ? a.y : a.x, d = (k ? b.y : b.x) - p, mn = k ? keepMin.y : keepMin.x, mx = k ? keepMax.y : keepMax.x;
+			if (abs(d) < 0.001) { if (p <= mn || p >= mx) return false; continue; }
+			double t1 = (mn - p) / d, t2 = (mx - p) / d;
+			lo = max(lo, min(t1, t2)); hi = min(hi, max(t1, t2));
+		}
+		return lo < hi;
+	}
 
 	// --- the eyes ----------------------------------------------------------------------------------------------------
 	// would a shot from where he stands at p (where the monster is, or seems to be through a door) hit a?
@@ -328,6 +384,7 @@ class AjarFoughtWalk : EventHandler
 		Vector2 d = b - a;
 		double len = d.Length();
 		if (len < 1) return 0;
+		if (IntoKept(a, b)) return 2;
 		double bar = 1e6;           // how far along the first bar is
 		for (int i = 0; i < bars.Size(); i++) bar = min(bar, Meets(bars[i], a, b));
 		bool pick = mo.bPickup, thru = mo.bThruActors;
@@ -521,6 +578,7 @@ class AjarFoughtWalk : EventHandler
 		double len = d.Length();
 		if (len < 1) return true;
 		if (Breach() && Meets(Breach(), from, to) < 1e6) return false;
+		if (IntoKept(from, to)) return false;
 		FLineTraceData t;
 		mo.LineTrace(VectorAngle(d.x, d.y), len, 0, TRF_THRUACTORS | TRF_BLOCKSELF, 28, data: t);
 		if (t.NumPortals || (t.HitType == TRACE_HitWall && t.Distance < len - 4)) return false;
@@ -540,6 +598,7 @@ class AjarFoughtWalk : EventHandler
 	}
 	Inventory goal;
 	int goalAt, looked, detours;
+	string fetched;                 // the last thing he went for since he left the walk
 	void LookAbout(PlayerPawn mo)
 	{
 		if (tic < looked + 8) return;
@@ -560,6 +619,7 @@ class AjarFoughtWalk : EventHandler
 			goal = v;
 			goalAt = tic;
 		}
+		if (goal) fetched = String.Format("%s at (%.0f,%.0f)", goal.GetClassName(), goal.pos.x, goal.pos.y);
 	}
 	// a step toward p by the player's own controls; true there
 	int slow;
@@ -653,7 +713,7 @@ class AjarFoughtWalk : EventHandler
 				Vector2 b = o + (nx, ny) * GRID;
 				bool shut = false;
 				for (int i = 0; i < near.Size() && !shut; i++) shut = Meets(near[i], a, b) < 1e6;
-				if (shut) continue;
+				if (shut || InKept(b)) continue;
 				FCheckPosition tm;
 				if (!mo.CheckPosition(b, false, tm) || abs(tm.floorz - z[c]) > 24 || tm.ceilingz - tm.floorz < mo.height || level.PointInSector(b).damageamount > 0) continue;
 				from[n] = c + 1; z[n] = tm.floorz;
@@ -750,6 +810,7 @@ class AjarFoughtWalk : EventHandler
 		lastAt = mo.pos.xy;
 		if (held && !goingBack && !offStand && !row) Trail(mo);
 		List();
+		if (spare.Size()) Wakings(mo);
 		if (tic % 4 == 1) FindDoors(mo);
 		Look(mo);
 		Weapon w = aim ? Choose(mo) : null;
@@ -811,6 +872,7 @@ class AjarFoughtWalk : EventHandler
 			if (tic - homeAt > 250 && !roundX.Size()) { notHome++; Note(String.Format("not back at (%.0f,%.0f), at (%.0f,%.0f,%.0f)", home.x, home.y, mo.pos.x, mo.pos.y, mo.pos.z)); }
 			else if (!Back(mo)) return true;
 			held = false;
+			fetched = "";
 			mo.angle = homeAng; mo.pitch = homePitch;
 		}
 		return false;
