@@ -1120,6 +1120,9 @@ def site():
             m.line((x, a), (x, b), mid=SITE_STONE, dontpegbottom=True)
     for y in (p1, p2):
         m.line((SITE_BACK, y), (SITE_FRONT, y), mid=SITE_STONE, dontpegbottom=True)    # its ends, over the courses
+    # its north wall: the flank of the house beside it, bare brick (the houses' backs' picture), THE ARCADE 16 behind it
+    # (task arcade-one-wall, 2026-12-25: until then the street's front, shut shops looking onto the site)
+    cut_line((x1, y2), (x2, y2), mid="AJ29LC")
     m.thing(*SITE_LAMP, LAMP, id=LAMP_TID)
     m.thing(BLANK4_AT["x"], BLANK4_AT["y"], ajarmap.DOOR_T, angle=BLANK4_AT["angle"], args=(0, ajarmap.BLANK4, 0, 0))
     m.thing(BLANK5_AT["x"], BLANK5_AT["y"], ajarmap.DOOR_T, angle=BLANK5_AT["angle"], args=(0, ajarmap.BLANK5, 0, 0))

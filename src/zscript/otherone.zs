@@ -239,7 +239,7 @@ class OtherOne30 : OtherOneScene
 }
 
 // MAP08 at its start (tools/map_hinges8.py: the arcade x -704..704, y -704..-448, its gate's bars at x 704, y -640..-512,
-// the High Street beyond, never reached; its lane on the west side at y -848..-720). About a second after the start,
+// the High Street beyond, never reached; its lane on the west side at y -960..-832). About a second after the start,
 // while he is still in the arcade: shots in the street, heard only (no monster hears them); then a marine walks down the
 // west pavement into the gate's opening, stops before the bars and looks in. He stays while he is not looked at; once
 // he has been seen (in view, in sight) LOOK_TICS, or once the player is within NEAR of the gate, he turns, walks on
@@ -257,7 +257,7 @@ class OtherOne08 : OtherOneScene
 	const FROM_X = 768;
 	const FROM_Y = -288;
 	const STAND_Y = -576;
-	const LANE_Y = -784;
+	const LANE_Y = -896;
 	const LANE_END_X = 624;
 	const SOUND_X = 960;                   // where the shots are heard: the street, to his right as he starts
 	const SOUND_Y = -760;
@@ -401,7 +401,7 @@ class OtherOne08Test : EventHandler
 			if (t == 280) Check("other08StandsB", o.step == 4);
 			if (t == 281) Pose(mo, 440, -600, 270);                          // within 300 of the gate, looking away
 			if (t == 300) Check("other08GoesWhenNear", o.cameNear && !o.wasSeen && o.step >= 5, String.Format("step %d", o.step));
-			if (t == 420) { Check("other08GoneB", o.step == 8 && !o.fig); NextPart(o); }
+			if (t == 450) { Check("other08GoneB", o.step == 8 && !o.fig); NextPart(o); }
 		}
 		else if (part == 2)
 		{

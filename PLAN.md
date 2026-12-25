@@ -1707,7 +1707,9 @@ orange drum on wheels; AFTER's heaps are boxes, the auditorium's seats the town'
 **It is a
 version, not the map. Owed**, each struck by the task that builds it:
 
-- **The store's arcade's gate and THE ARCADE: two faces of one wall that are not one wall** (2026-12-22, Vadim, NOW,
+- ~~**The store's arcade's gate and THE ARCADE: two faces of one wall that are not one wall**~~ (built 2026-12-25, task
+  `arcade-one-wall`: the passage 176 further south, a block 128 deep between; "MAP29, MAP30, MAP08: the passage and the
+  gate, one wall", at the end) (2026-12-22, Vadim, NOW,
   at the pier between them: "this wall, and the same wall from the other side are visible not the same wall"). The
   gate's view is a portal onto the copy of MAP08's arcade, 256 wide and 1408 long, and it is shown 48 units INSIDE
   the passage beside it (16 of pier between the two mouths); length, height and pictures disagree as well. A design
@@ -70596,8 +70598,9 @@ Vadim: "Please go with fixed from the file ... For bigger tasks (or then needs d
 The sorting is Claude's (Fable). Each note was first read against the code by a reader; nothing here was built.
 
 1. **MAP30: "this wall, and the same wall from the other side are visible not the same wall"** (two pictures, NOW,
-   at the corner pier of the High Street's west front: left the covered passage, right the barred gate). **Owed, a
-   design question** (MAP30's list, above).
+   at the corner pier of the High Street's west front: left the covered passage, right the barred gate). **Built
+   2026-12-25, task `arcade-one-wall`** (its section at the end: the proposal below, the first move; the coordinates
+   below are the old ones).
    - What it is. The passage is THE ARCADE (`tools/map_secondfix_town.py:174`, `:588-609`): x 1560..2048,
      y -1600..-1472, 488 long, 128 wide, glass roof at 200, shop pictures AJ29R1..R3 on both walls, its west end an
      open arch onto back lane L1 (the brick wall he sees is the lane's far wall). The gate is "the store's arcade's
@@ -74215,8 +74218,7 @@ of 12 and the dispatch wing in 5 of 12. A run takes about 15 minutes (MAP30) or 
   MAP33's Pair, MAP34's look and secrets, PINK's store, the four carried over): Claude's pick is MAP28's.
 - Does he play with autoaim on? With it on, the pilot's shots through BLUE from the square up into X1 (48 higher)
   missed for ten seconds; the fought runs have it off.
-- MAP30's arcade gate and THE ARCADE overlap by 48 (Owed, MAP30): not started; the notes disagree on whether the
-  proposal of "Vadim's notes of 2026-12-22" may be built without his word.
+- ~~MAP30's arcade gate and THE ARCADE overlap by 48~~ (built 2026-12-25, task `arcade-one-wall`).
 
 **Found and written into Owed, not mended:** MAP27's MODE 25 (six `night...SlaveDoor` checks; the test expects the top
 texture `AJHB5`, the level has `AJHIB5`: the test is likely out of date). *Mended 2026-12-25, the test: see
@@ -76710,3 +76712,47 @@ The figures differ by a few shells from the options' table above, which had the 
 **Checks.** `./build.sh` plain, into the task's scratch folder: exit 0, MAP23 "solvable in 11 door actions, 212506 states, 0 stuck", the generator's asserts passed. `tools/pkgdiff.py` against main's package (main at cd13abb2, this task's base one merge before it): `maps/MAP23.wad` two things more and nothing else, in `ajar.pk3` and in
 `ajar-classic.pk3` (which has MAP23 too); `zscript/map27test.zs` differs because that merge, `map27-mode25`, is not in this worktree yet. The TEXTMAP counted is the package's. mapcheck 0 problems, as main; thingcheck and itemcheck the same lines as main's. MAP23 MODE 1 (without the classic package): 63 checks, 0 failed.
 Not played by hand or by the fought walk.
+
+## MAP29, MAP30, MAP08: the passage and the gate, one wall (built 2026-12-25, task arcade-one-wall; a worker on Opus for Claude on Fable)
+
+Item 1 of "Vadim's notes of 2026-12-22", seen by him again on 2026-12-25 ("this wall is still wrong ... Same wall from
+another side - shifted"). Built as proposed there, the first move: MAP08's arcade and its gate stay, the town gives way.
+
+**The measures.** THE ARCADE x 1560..2048, y **-1776..-1648** (was -1600..-1472: 176 south), as long, wide and high as it was.
+The gate stays at y -1456..-1328, the store's arcade behind its bars is seen from y -1520: so a block 128 deep stands
+between that wall and the passage's north wall. Its street end is 192 of front, three shut shops as those beside them.
+The front's pictures from the passage's corner to the store are laid from that corner (`SHOPS_FIT`), so every bay is whole
+and the gate stands under the middle of two. South of the passage 16 are left to the hoarding (y -1792): AFTER, Doom's wall
+across the street and across L1 (y -1792..-1776) begins just there, so the passage could go no further.
+
+**What moved with it** (all by 176 south unless said).
+- `tools/map_secondfix_town.py`: `ARCADE` (its two arches, L1's wall whole where the old one was), `HANDCART` (by 144),
+  the day's pinch in L1 (`LANE_MIDDLE`, `LANE_PINCH`; `map29town.zs` `LANE_Y1/2`).
+- `tools/map_asyouwere.py`: the arcade's two spectres, the lane's two imps, the shells; `TownMap.line` moves a `fit` too.
+  Not moved: the archway's chaingunner on the pavement (2090, -1520), before the new shops now.
+- `tools/after30.py` `DEAD`: the two hanging. `tools/gfx_asyouwere.py`: the passage on the TOWN PLAN and its name.
+- `tools/map_hinges8.py` `LANE8` (MAP08's dark lane, y -960..-832 there) and its lit window; `otherone.zs` `LANE_Y`: the marine
+  walks 112 further to it.
+- Tests: `map29towntest.zs` (40, 41, 42/43, 48), `map30test.zs` (10, 11, 20), `otherone.zs` (MAP08's 4: part B 30 tics longer).
+  MAP30's mode 44 has five views more, Vadim's two spots among them.
+
+**The passage's other side, not in the proposal.** MAP29's building site is now 16 behind the passage's south wall, which would
+have been the same fault again: shop doors on one face, a street front of shut shops on the other. So the one door of the
+south row that backed on the site is a show window (x 1856), and the site's north wall is bare brick, a house's flank
+(`map_secondfix.site`), in place of the front.
+
+**Which maps show this stretch:** MAP29 (night, day), MAP30 (four times), MAP08's view out. MAP10, MAP22 and MAP28 show the
+street's first 896 only (to MAP29's y -1152). The models do not know the passage; the fought walks and the counts have no leg
+through it.
+
+**Checks** (a plain `./build.sh` into the scratch folder, main at 047c376d). `pkgdiff.py` against main's package: MAP08, MAP29,
+MAP30, the town plan's two pictures (AJ30MDH, AJ30MNH), `map29town.zs`, `map29towntest.zs`, `map30test.zs`, `otherone.zs`; the
+other 8530 entries identical. `portalcheck.py`: MAP08 as main; in MAP29 (160, the site's frame) and MAP30 (3460, the gate's
+line) the one entry each that is the passage names its new place, nothing new; `glesview.sh` on both, nine stands each:
+nothing differs between the two backends. mapcheck, itemcheck, thingcheck: the same lines as main's in all three maps.
+Smoke modes, all 0 failed, no script error (checks): MAP30 1 (34), 2 (39, to THE END), 3 (24), 10 (49: the passage walked
+at the four times), 12 (10), 21 (25), 34 (19), 37 (12), 44 (views), 45 (10); MAP29 6 (83 and 86), 23 (24), 40 (33: the
+passage walked), 41 (11: with a door carried), 42 and 43 (6 each), 48 (15: the lane's pinch); MAP08 1 (53), 2 (views), 4 (12).
+MAP30 11 and 20 are views (no checks), run without a script error. The fought walks, one run each: MAP29 (52) to MAP30 and MAP30
+(47) to THE END, the walk's checks failed 0 in both. Left out: the modes of the end, the square, the places and the secrets,
+which do not come by here.

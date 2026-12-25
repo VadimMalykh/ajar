@@ -71,7 +71,7 @@ The ground, in NOW's coordinates:
                   and its wall strip y -1136..-1120; R3 y -2944..-1792 and its strip y -1792..-1776 (each strip across
                   the whole street, three pieces), and all of MAP29's ground south of it.
   west front x 2048: the forecourt's houses (MAP08's AJ8XS) to y -256; the department store's front (AJ8Y3, its
-                  blinds down) y -1264..-256; houses y -1792..-1264 with the arcade's mouth (y -1600..-1472, cut by
+                  blinds down) y -1264..-256; houses y -1792..-1264 with the arcade's mouth (y -1776..-1648, cut by
                   map_secondfix_town); the building site's hoarding y -2304..-1792 (a body 16 deep, 144 high; the
                   houses behind it over it); houses to y -2944. (The first version's frames b and c in this front
                   are gone.)
@@ -91,7 +91,7 @@ The ground, in NOW's coordinates:
                   1104..2048, y -3584..-3104 (its front open, the foyer, the two passages, the box, the auditorium in
                   tiers, the back exit opening by USE onto L3; the film a blank lit screen, the cinema look 1's R0); the
                   market x 2400..3232, y -3760..-3088 (two gateways from the street, the stalls, the columns, the clock;
-                  the cold store a shut room); the arcade x 1560..2048, y -1600..-1472; the back lanes L1 x 1432..1560,
+                  the cold store a shut room); the arcade x 1560..2048, y -1776..-1648; the back lanes L1 x 1432..1560,
                   y -2976..-800, L2 x 976..1560, y -3104..-2976, L3 x 976..1104, y -3600..-3104; the dock's gate at y
                   -800 shut at every time (GATE_SHUT; the leaves' bodies are the lane's ground). Their looks by time
                   (town_tex, town_light): THEN MAP29 by day (the street at LOOKS' light, the market +88, the arcade
@@ -1412,6 +1412,8 @@ class TownMap:
             k["args"] = (self.rid(k["args"][0]),) + tuple(k["args"][1:])
         if k.get("whole"):
             k["whole"] = tuple(self.cp.P(p) for p in k["whole"])
+        if k.get("fit"):
+            k["fit"] = (self.cp.P(k["fit"][0]), k["fit"][1])
         m.line(self.cp.P(a), self.cp.P(b), **k)
 
     def cut(self, *pts):
@@ -1824,9 +1826,9 @@ COMPANY_NOW = [
      [(66, 2360, -1620, 90, DEAF), (3001, 2300, -1660, 90, DEAF), (3001, 2370, -1540, 90, DEAF), (3001, 2160, -1300, 90, DEAF),
       (65, 2370, -1240, 90, DEAF), (65, 2090, -1520, 90, DEAF)]),
     ("arcade", "PINK NOW", False,                # the second way: two spectres in the arcade
-     [(58, 1720, -1536, 0, DEAF), (58, 1900, -1536, 0, DEAF)]),
+     [(58, 1720, -1712, 0, DEAF), (58, 1900, -1712, 0, DEAF)]),
     ("lane", "YELLOW NOW", False,                # L1, and the back exit in L3: their backs to L3's approach
-     [(3001, 1496, -2250, 90, DEAF), (3001, 1496, -1950, 90, DEAF),
+     [(3001, 1496, -2426, 90, DEAF), (3001, 1496, -2126, 90, DEAF),
       (3004, 1010, -3560, 270, DEAF), (3004, 1066, -3560, 270, DEAF), (9, 1040, -3500, 270, DEAF)]),
     ("site", "PINK NOW", True,                   # R3's north part, by the hoarding and the safe deposit's front
      [(69, 2224, -2150, 90, DEAF), (3002, 2160, -2000, 90, DEAF), (3002, 2290, -2050, 90, DEAF),
@@ -1892,7 +1894,7 @@ SUPPLIES_NOW = [
     (SHELLS, 1610, -3340, "auditorium", True), (MEDIKIT, 1180, -3530, "auditorium", True), (CLIP, 1260, -3530, "auditorium", True),
     (SHELL_BOX, 1250, -3498, "auditorium", True),        # by the clip before frame b, clear of its open leaf (task map30-ammo-way)
     (AMMO_BOX, 1080, -3520, "lane", False), (STIM, 1000, -3500, "lane", False), (STIM, 1000, -3530, "lane", False),
-    (SHELLS, 1800, -1500, "lane", False),
+    (SHELLS, 1800, -1676, "lane", False),
     (2003, 3190, -3470, "market", False), (2046, 3190, -3380, "market", False), (2046, 3190, -3350, "market", False),
     (BLUE_ARMOUR, 2938, -3424, "market", False), (BACKPACK, 3180, -3560, "market", False),
     (SHELL_BOX, 3180, -3300, "market", False), (SHELL_BOX, 3150, -3300, "market", False), (AMMO_BOX, 3180, -3270, "market", False),
