@@ -19,6 +19,9 @@
 //   30 the empty test frame of the 15th (tools/stand21.py): what it says to empty hands, to BLUE and to the clocked
 //     door, none of them hung; none on the 13th; its views on the 15th and of its wreck AFTER
 //   29 views of the check frame's room, both days: the check frame, rig 2 (task map28-check-frame)
+//   54 the fought walk (2026-12-25, foughtwalk.zs): the walk of mode 3 with every company left in, no god mode and no
+//     1000 health, nobody killed by script, the hand fighting what it sees; the walk's own checks run with it
+//     (tools/fought.sh MAP28 54). What it needs beside: Map28Fought, below
 // NOW's coordinates; the 13th (THEN) y + 4096, the 15th (SIDE) y + 8192, AFTER y - 4096. The hall x -128..896, y
 // 3584..4352 (its local frame: HL(x, y)); the post x 912..1168, y 4160..4480, its turnstile (a squeeze) x 1168..1184,
 // y 4384..4432, the goods door beside it x 1168..1184, y 4224..4320; the corridor x 1184..1376, y 4096..4576 (the rest's
@@ -26,8 +29,105 @@
 // out (the 13th): x -384..-144 by y 3904..4032, south to the covered way x -320..-192, y 3296..3616, the transit house's
 // north door at y 3280 (part 2, the hill: tools/map_return_hill.py; its modes 7 and 8 are map28hilltest.zs's).
 
+// MODE=54, the fought walk (foughtwalk.zs): what the walk of mode 3 needs with the monsters in, for both its handlers
+// (Map28Test to the low road, Map28DepotTest from there). null in every other mode.
+class Map28Fought play
+{
+	const JUMP = 100;               // farther than this in a tic: through a door (the nearest far side is 200 off)
+	Vector2 was;                    // where he was a tic ago
+	bool hasWas;
+	int hops;                       // the doors gone through since the leg through one began (X)
+	int quick;                      // tics after a USE in which the hand is not asked: the walk looks at what the USE did
+	int led;                        // the tics of the step in which he was led round (foughtwalk.zs, Round)
+	int late;                       // the steps that ran out of time
+	Vector2 xFrom, xLast;           // the leg through a door: where it began, where he last got on
+	int xStuck;
+	bool xBack;
+
+	// the head of each of the walk's tics: true, the walk waits. `crossing`: the step is a leg through a door
+	bool Waits(PlayerPawn mo, int step, string area, bool crossing)
+	{
+		let fw = AjarFoughtWalk.Get();
+		if (hasWas && (mo.pos.xy - was).Length() > JUMP)
+		{
+			if (crossing) hops++;
+			else
+			{
+				// thrown, or slid by his own pace, through a door the walk is not going through now: back before it
+				fw.Note(String.Format("through a door out of turn, to (%.0f,%.0f): set back to (%.0f,%.0f)", mo.pos.x, mo.pos.y, was.x, was.y));
+				mo.SetOrigin((was, level.PointInSector(was).floorplane.ZatPoint(was)), false);
+				mo.vel = (0, 0, 0);
+			}
+		}
+		was = mo.pos.xy;
+		hasWas = true;
+		if (quick > 0) { quick--; return false; }
+		fw.area = area;
+		bool waits = fw.Holds(mo, String.Format("step %d, %s", step, area));
+		if ((mo.pos.xy - was).Length() > JUMP) hops++;      // (Holds set him back before the door)
+		was = mo.pos.xy;
+		return waits;
+	}
+	void Posed(Actor mo) { was = mo.pos.xy; }
+	void Begins() { led = xStuck = 0; xBack = false; }
+	// a leg that gets nowhere is walked round on foot, as in MAP30: true, he is led and the leg waits
+	bool LedRound(Actor mo, Vector2 p)
+	{
+		if (led > 700 || !AjarFoughtWalk.Get().Round(PlayerPawn(mo), p)) return false;
+		led++;
+		return true;
+	}
+	void CrossBegins(Actor mo) { hops = 0; xFrom = xLast = mo.pos.xy; xStuck = 0; xBack = false; }
+	// a leg through a door that gets nowhere (moved off the door's middle by a fight): true, back to where it began first
+	bool CrossStuck(Actor mo)
+	{
+		if ((mo.pos.xy - xLast).Length() > 8) { xLast = mo.pos.xy; xStuck = 0; }
+		else if (++xStuck >= 50) { xStuck = 0; xBack = true; }
+		return xBack;
+	}
+	// a step out of time: the walk goes on with the next one, the third time it is given up; true: given up
+	bool TooLate(PlayerPawn mo)
+	{
+		if (++late < 3) return false;
+		AjarFoughtWalk.Get().Finish(mo, "the walk given up, its third step out of time");
+		return true;
+	}
+	// the part of the map he is in, by its day, for the table's comparison of the runs
+	static string Area(Actor mo, AjarThen when)
+	{
+		int t = when.TimeOf(mo.pos.xy);
+		double x = mo.pos.x, y = mo.pos.y - (t == AjarThen.T_THEN ? 4096 : t == AjarThen.T_SIDE ? 8192 : t == AjarThen.T_AFTER ? -4096 : 0);
+		string w = t == AjarThen.T_THEN ? "THEN, " : t == AjarThen.T_SIDE ? "the 15th, " : t == AjarThen.T_AFTER ? "AFTER, " : "NOW, ";
+		if (x > 5100) return w .. "the station";
+		if (x > 3280) return w .. "the theatre";
+		if (y > 3624 && x > -400)
+		{
+			if (x < -128) return w .. "the hall's west end";
+			if (x < 912) return w .. "the machine hall";
+			return w .. (x < 1184 ? "the post" : x < 1392 ? "the wing's corridor" : "the check frame's room");
+		}
+		if (x < 860)
+		{
+			if (y > 3284) return w .. "the covered way";
+			if (y > 2952) return w .. "the transit house";
+			if (mo.pos.z < -60) return w .. "the ravine";
+			return w .. (y > 2592 ? "the knoll" : y > 2400 ? "the footbridge" : "the hillside south");
+		}
+		if (x < 1056 && y > 3000) return w .. "the goods cellar";
+		if (x < 1440 && y > 2400) return w .. "the low road";
+		if (y > 3224) return w .. (x < 2256 ? "the back lane" : "the halt");
+		if (y > 2800) return w .. (x < 2200 ? (t == AjarThen.T_NOW ? "the ruin" : "the shop") : "the shelter of the halt");
+		if (y > 2180) return w .. "the yard";
+		if (y > 1874) return w .. "the lane";
+		if (x > 2440 && y < 1512) return w .. (x > 2704 && y > 1430 ? "the line office" : "the night room and its stair");
+		if (x > 2704) return w .. (y > 1640 ? "the square" : "the line office");
+		return w .. "the square";
+	}
+}
+
 class Map28Test : EventHandler
 {
+	Map28Fought ft;                 // MODE=54
 	const OFF = 4096;
 	const SY = 8192;
 	const AY = -4096;
@@ -46,7 +146,7 @@ class Map28Test : EventHandler
 	Actor fatso, rev, baron, knight;
 	int viewN;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (k >= 3 && k <= 6 || k == 29 || k == 30) && level.mapname ~== "MAP28"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (k >= 3 && k <= 6 || k == 29 || k == 30 || k == 54) && level.mapname ~== "MAP28"; }
 	bool Seg(int n)
 	{
 		bool now = tic >= cur && tic < cur + n;
@@ -114,6 +214,7 @@ class Map28Test : EventHandler
 		mo.pitch = pitch;
 		mo.vel = (0, 0, 0);
 		mo.ClearInterpolation();
+		if (ft) ft.Posed(mo);
 		Keys();
 	}
 	int fwd;
@@ -190,7 +291,7 @@ class Map28Test : EventHandler
 	Vector2 lastP;
 	int crossStep;                  // the step the last X() call was for, + 1
 	bool St() { return sn++ == step; }
-	void Next() { step++; stepAt = tic; Keys(); }
+	void Next() { step++; stepAt = tic; Keys(); if (ft) ft.Begins(); }
 	bool Waited(int n) { return tic - stepAt >= n; }
 	void Aim(Actor mo, Vector2 p) { mo.angle = VectorAngle(p.x - mo.pos.x, p.y - mo.pos.y); mo.pitch = 0; }
 	// walk to p; done within r of it
@@ -198,6 +299,7 @@ class Map28Test : EventHandler
 	{
 		Vector2 d = p - mo.pos.xy;
 		if (d.Length() < r) { Keys(); return true; }
+		if (ft && ft.LedRound(mo, p)) { stepAt++; Keys(); return false; }
 		Aim(mo, p);
 		Keys(d.Length() < 40 ? 0x0a00 : WALKKEY);
 		return false;
@@ -205,10 +307,12 @@ class Map28Test : EventHandler
 	// walk toward p, beyond a frame: done the tic the walk jumps (he has come out of the frame's other side)
 	bool X(Actor mo, Vector2 p)
 	{
-		bool jumped = crossStep == step + 1 && (mo.pos.xy - lastP).Length() > 40;
+		if (ft && crossStep != step + 1) ft.CrossBegins(mo);
+		bool jumped = crossStep == step + 1 && (ft ? ft.hops % 2 == 1 : (mo.pos.xy - lastP).Length() > 40);
 		crossStep = step + 1;
 		lastP = mo.pos.xy;
 		if (jumped) { Keys(); return true; }
+		if (ft && ft.CrossStuck(mo)) { if (W(mo, ft.xFrom)) ft.xBack = false; return false; }
 		Aim(mo, p);
 		Keys(WALKKEY);
 		return false;
@@ -222,6 +326,7 @@ class Map28Test : EventHandler
 		Keys();
 		h.said = "";
 		PressUse(mo);
+		if (ft) ft.quick = 6;
 	}
 
 	override void WorldUnloaded(WorldEvent e)
@@ -255,8 +360,15 @@ class Map28Test : EventHandler
 		scene = Map28Scene.Get();
 		nh = AjarNight.Get();
 		if (!th || !th.ready || !still || !still.ready || !scene || !nh || !nh.ready) return;
-		tic++;
 		int mode = CVar.GetCVar("ajar_autotest").GetInt();
+		if (AjarFoughtWalk.On())
+		{
+			mode = 3;
+			if (!ft) ft = new("Map28Fought");
+			// (from tic 3 on: the start's checks first; the depot's handler asks once the walk is handed on)
+			if (tic >= 3 && !handed && !finished && ft.Waits(PlayerPawn(mo), step, Map28Fought.Area(mo, th.when), crossStep == step + 1)) return;
+		}
+		tic++;
 		if (tic == 1)
 		{
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
@@ -275,8 +387,11 @@ class Map28Test : EventHandler
 				if (nh.stands[i].tid == 2891) stand13 = nh.stands[i];
 			}
 			FindCast();
-			mo.player.cheats |= CF_GODMODE;
-			mo.player.health = mo.health = 1000;
+			if (!ft)
+			{
+				mo.player.cheats |= CF_GODMODE;
+				mo.player.health = mo.health = 1000;
+			}
 			stepAt = 1;
 		}
 		cur = 2;
@@ -285,7 +400,7 @@ class Map28Test : EventHandler
 		if (!finished && mode != 6 && mode != 29 && mode != 30 && mode != 4 && tic - stepAt > STEP_LIMIT)
 		{
 			Check(String.Format("step%dInTime", step), false, "timed out: " .. Where(mo) .. "; " .. Doors());
-			Done();
+			if (!ft || ft.TooLate(PlayerPawn(mo))) Done(); else Next();
 		}
 		if (finished) { Keys(); return; }
 		if (mode == 3) Whole(mo);
@@ -327,7 +442,7 @@ class Map28Test : EventHandler
 			heldAtStart = still.heldNow;
 			Check("castHeldFromTheStart", CastHeld() == CastThere() && CastThere() >= 12 && ShotsHeld() == ShotsThere() && ShotsThere() == 7 && still.heldNow == CastThere() + ShotsThere(),
 				String.Format("cast %d of %d held, shots %d of %d; ", CastHeld(), CastThere(), ShotsHeld(), ShotsThere()) .. StillSaid());
-			Info(String.Format("script kill: AFTER's company of %d killed at the start (the walk is the test, not the fight)", Kill(AjarThen.T_AFTER)));
+			if (!ft) Info(String.Format("script kill: AFTER's company of %d killed at the start (the walk is the test, not the fight)", Kill(AjarThen.T_AFTER)));
 			Next();
 		}
 		if (St() && W(mo, HL(30, 304, AY))) Next();
@@ -351,7 +466,7 @@ class Map28Test : EventHandler
 		// --- the 15th, held: the cast counted; BLUE to the checkpoint (refused)
 		if (St() && Waited(3))
 		{
-			Check("theCastHeldAsHeComes", still.heldNow == heldAtStart && CastHeld() == CastThere() && ShotsHeld() == ShotsThere() && still.lets == 0,
+			Check("theCastHeldAsHeComes", (ft ? still.heldNow >= heldAtStart : still.heldNow == heldAtStart) && CastHeld() == CastThere() && ShotsHeld() == ShotsThere() && still.lets == 0,
 				String.Format("cast %d of %d, shots %d of %d; ", CastHeld(), CastThere(), ShotsHeld(), ShotsThere()) .. StillSaid());
 			Next();
 		}
@@ -426,8 +541,8 @@ class Map28Test : EventHandler
 		{
 			Check("clockedDownTheFifteenthRunsOn", h.carried == clocked && !clocked.frame && !shadow.frame && !Dest(141) && !Dest(161) && still.heldNow == 0 && still.lets == 1
 				&& h.said == AjarStillness.MACHINE_DOWN, Doors() .. "; " .. StillSaid());
-			sideKilled = Kill(AjarThen.T_SIDE);
-			Info(String.Format("script kill: the 15th's %d, the moment they were let go (the walk is the test, not the fight)", sideKilled));
+			if (!ft) sideKilled = Kill(AjarThen.T_SIDE);
+			if (!ft) Info(String.Format("script kill: the 15th's %d, the moment they were let go (the walk is the test, not the fight)", sideKilled));
 			Next();
 		}
 		// the hall's frames refuse the clocked door on the 15th; through RED with it
@@ -558,7 +673,7 @@ class Map28Test : EventHandler
 		// (as the night lab's THE DOOR: "the player stays NOW"): he stays THEN
 		if (St())
 		{
-			if (!Waited(1)) Kill(AjarThen.T_NOW, 1056);     // (NOW's company on the hill: the walk is not a fight; the depot's is MODE 9's walk's)
+			if (!Waited(1) && !ft) Kill(AjarThen.T_NOW, 1056);     // (NOW's company on the hill: the walk is not a fight; the depot's is MODE 9's walk's)
 			mo.angle = 0;
 			Keys(WALKKEY);
 			if (Waited(40)) { Keys(); Check("shutterNowStopsHimAtTheLeaf", TimeOf(mo) == AjarThen.T_THEN && mo.pos.x > -48 && mo.pos.x < -16
