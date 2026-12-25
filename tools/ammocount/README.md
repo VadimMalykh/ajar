@@ -27,5 +27,6 @@ sim | places | skills | mend` (`ORDER=best|walk|worst`, `MORE=1` with the option
 
 **MAP21's** (task `map21-ammo-count`, 2026-12-25): `map21.py` (the reckoning is `map22.py`'s `sim()`, the geometry `map29.py`'s, both imported) and `map21runs.py` for its fought runs.
 Run as MAP22's: `python3 /a/map21.py extract <ajar.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map21.py table | items | monsters | walk | sim | stops |
-orders | mend | places | skills` (`ORDER=walk|model|best|worst`, `CYBER=0` with the cyberdemon left alive, `MORE=1` with the open side rooms, `COME=1` with the bay's and optics'
-companies come out to the corridor); `python3 /a/map21runs.py <out of tools/fought.sh MAP21 50> [fights]`.
+orders | built | places | skills` (`ORDER=walk|model|best|worst`, `CYBER=0` with the cyberdemon left alive, `MORE=1` with the open side rooms, `COME=1` with the bay's and optics'
+companies come out to the corridor); `python3 /a/map21runs.py <out of tools/fought.sh MAP21 50> [fights]`. The map as counted there was short; since the task `map21-pistol-start` (the same day) its two
+things lie in the level (`BUILT`), and `built` reckons it as it is and without them.

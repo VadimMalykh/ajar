@@ -8,7 +8,7 @@ geometry map29.py's, both imported; here are only MAP21's way, its places and it
   sim        short by, at 1, 1.25, 1.6, 2, with the cyberdemon fought and passed, on the way and with the places off it; the worst aim never short
   stops      each place off the way by itself: what it gives, and the shorts with it
   orders     every order of the parts (RED before the lobby, BLUE before the hall): the least and the most he is short by, and the door model's own order
-  mend       the options of PLAN.md reckoned, for the walk's order and over every order
+  built      the map as it is, and without the two things of 2026-12-25 (BUILT: PLAN.md's option 1, built), for the walk's order and over every order
   places     what he holds coming into the places the fought walk loses or runs dry in
   skills     the same shorts on the other skills
              (COME=1: the bay's and optics' standing companies come out to the corridor as he first walks it)
@@ -23,6 +23,9 @@ OFF, LX = 8192, 2560
 w.HP[16] = 4000; w.NM[16] = 'cyberdemon'; w.IT[2047] = 'cells 20'
 HP, NM, AM, IT, DR, KINDS, worth = w.HP, w.NM, w.AM, w.IT, w.DR, w.KINDS, w.worth
 ASIDE_FOR = 320
+
+# the mend, built (task map21-pistol-start, tools/map_longrun.py): the plasma rifle before 103, the box of shells in the vestibule, both NOW
+BUILT = {'the rifle': (2004, 1400, 464), 'the box': (2049, 1136, 352)}
 
 def extract(pk3, out):
     d = zipfile.ZipFile(pk3).read('maps/MAP21.wad'); n, o = struct.unpack('<ii', d[4:12])
@@ -40,6 +43,7 @@ def area(x, y):
     if y > 2832 and 1344 <= x <= 1472: return 'optics, closet B (secret)'
     if y > 2240: return 'optics, closet C' if x > 1680 else 'optics'
     if x < 720 and 1100 < y < 1600: return "the cellar's ledge"
+    if x < 1312 and y < 600: return 'the vestibule'
     if x < 1312: return "the cellar's landing" if x > 1056 else "the cellar's pit"
     if x < 1512: return 'the corridor'
     if y > 1088: return "the goods bay's gallery" if x > 2032 else 'the goods bay'
@@ -160,6 +164,8 @@ def things():
         for n in LEGS:
             e = look(n, x, y, g.F[g.sect((x, y))] + 8)
             if e: v[n] = ('way' if (e[0] or e[1] <= 200) else 'aside', e[2], e[1])
+        if at == 'the vestibule':                              # (bolted till BLUE lets him in there; GREEN's first leg starts in it, also in the orders where GREEN comes before the hall)
+            v = {n: q for n, q in v.items() if n in PARTS['hall'] + ['the way home']}
         for n, (p, *_) in OFFWAY.items():
             if at == p: v = {n: ('way', 0, 0)}                 # (off the way, whatever is seen of it: the ledge is over the water, the closet behind its hole)
         out.append((ty, x, y, at, v))
@@ -199,7 +205,7 @@ if __name__ == '__main__':
         return c
     met = {id(m) for m in MS if any(meets(n, m) for n in LEGS)}
     if what == 'table':
-        T = Counter(); order_ = ['the hall', 'the corridor', "the cellar's landing", "the cellar's pit", 'the goods bay', "the goods bay's gallery", 'the lobby THEN', 'optics', 'the bay cellar']
+        T = Counter(); order_ = ['the hall', 'the vestibule', 'the corridor', "the cellar's landing", "the cellar's pit", 'the goods bay', "the goods bay's gallery", 'the lobby THEN', 'optics', 'the bay cellar']
         rest = sorted({a for *_, a, v in ITEMS} | {m.p for m in MS}); GUNS = (2001, 82, 2002, 2003, 2004, 8)
         for p in order_ + [r for r in rest if r not in order_]:
             c = lie(p); ms = [m for m in MS if m.p == p and (id(m) in met or p not in order_)]; hp = sum(HP[m.k] for m in ms); d = dead(ms); heal = sum({2011: 10, 2012: 25}.get(t[0], 0) for t in ITEMS if t[3] == p)
@@ -240,16 +246,12 @@ if __name__ == '__main__':
         row('the way')
         for n, (p, after, c) in OFFWAY.items(): print(s4(lie(p)), f"= {worth(lie(p)):.0f} sh"); row(n, (n,))
         row('the three open rooms', tuple(n for n, z in OFFWAY.items() if z[2] == 1))
-    if what == 'mend':
-        POC, HALL, OPT, LOB, RED_ = TRUNK[1], PARTS['hall'][0], 'optics', 'the lobby THEN, key 1', 'the goods bay, RED taken'; PL, RL, SH, BU = 2004, 2003, 2049, 2048
-        row('as it is')
-        row('1a a plasma rifle where he steps out of 103', extra=((POC, PL),))
-        row('1b that, and a box of shells in the vestibule NOW', extra=((POC, PL), (HALL, SH)))
-        row('   the rifle in the hall he starts in instead, and the box', extra=((START, PL), (HALL, SH)))
-        row('   the rifle in the cellar\'s pit instead, and the box', extra=((PARTS['cellar'][2], PL), (HALL, SH)))
-        row('   the rifle in the lobby THEN instead, and the box', extra=((LOB, PL), (HALL, SH)))
-        row('   the launcher where he steps out of 103 instead, and the box', extra=((POC, RL), (HALL, SH)))
-        row('2  no gun: 7 boxes of shells, 1 of bullets', extra=((HALL, SH),) * 3 + ((OPT, SH),) * 2 + ((OPT, BU), (RED_, SH), (LOB, SH)))
+    if what == 'built':
+        row('as built')
+        assert all(any(t[:3] == b for t in ITEMS) for b in BUILT.values()), 'the two things are not in this TEXTMAP'
+        for n, gone in (('without the box', ('the box',)), ('without the rifle', ('the rifle',)), ('without both, as first counted', tuple(BUILT))):
+            w.ITEMS = [t for t in ITEMS if t[:3] not in [BUILT[k] for k in gone]]; row(n)
+        w.ITEMS = ITEMS
     if what == 'places':
         for more in (0, 1):
             for a in (1.25, 1.6):
