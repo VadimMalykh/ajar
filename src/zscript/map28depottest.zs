@@ -81,6 +81,7 @@ class Map28DepotTest : EventHandler
 	int tic, cur, tt;
 	int checks, fails;
 	bool finished, exiting;
+	int heldAtTheEnd;                  // (MODE 54) tics at the brass frame's mouth with the way out still held
 	AjarHandler h;
 	AjarThenHandler th;
 	AjarStillness still;
@@ -325,6 +326,7 @@ class Map28DepotTest : EventHandler
 			Check(String.Format("step%dInTime", step), false, "timed out: " .. Where(mo) .. "; " .. Doors());
 			if (!Ft() || Ft().TooLate(PlayerPawn(mo))) Done(); else Next();
 		}
+		if (exiting && Ft() && md.mouthsHeld && ++heldAtTheEnd == 700) AjarFoughtWalk.Get().Finish(PlayerPawn(mo), "the way out held");
 		if (exiting) { Aim(mo, exitTo); Keys(WALKKEY); Drive(mo); return; }  // (into the brass frame with VIOLET in it: the end)
 		if (finished) { Keys(); return; }
 		if (mode == 9) Walk(mo);
@@ -1259,10 +1261,49 @@ class Map28DepotTest : EventHandler
 		{
 			Check("violetHungInTheBrassFrame", violet.frame && violet.frame.args[0] == HOME && !h.carried
 				&& Said("The VIOLET door opens onto the room it hangs in.") && Said("That is the way out."), VState());
+			Next();
+		}
+		HeldRound(mo);
+		if (St())
+		{
+			if (Ft() && md.mouthsHeld) Survivors("the way out still held");
 			Done();
 			exitTo = (2900, 1296 + T);
 			exiting = true;                       // into the frame's mouth (ajar.zs ComeHome: levelExited)
+			Next();
 		}
+	}
+	// (MODE 54, the company left in) the way out held for what still lives THEN (map28depot.zs NightTick): he waits in the
+	// night room for what is brought to the stair and the hall and fights it; what does not come to him (an arachnotron in
+	// the office) he looks for as far as the office's end of the hall. In every other mode, and with nobody left alive, every
+	// step of it passes in the same tic.
+	bool roundOn;
+	void Survivors(string what)
+	{
+		string s = "";
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (Map28Depot.LivesThen(a, th.when)) s = s .. Where(a) .. "; ";
+		Info(String.Format("%s: alive THEN %d, to come %d, brought %d: %s", what, md.nightAlive, md.nightToCome, md.brought, s));
+	}
+	void HeldRound(Actor mo)
+	{
+		if (St()) { roundOn = Ft() && md.mouthsHeld; if (roundOn) Survivors("the way out held"); Next(); }
+		if (St() && (!roundOn || W(mo, (2700, 1296 + T)))) Next();
+		if (St() && (!roundOn || !md.mouthsHeld || Waited(400)))
+		{
+			roundOn = roundOn && md.mouthsHeld;
+			if (roundOn) Survivors("waited in the night room, now to the hall");
+			Next();
+		}
+		if (St() && (!roundOn || W(mo, (2560, 1380 + T)))) Next();
+		if (St() && (!roundOn || W(mo, (2560, 1456 + T)))) Next();
+		if (St() && (!roundOn || W(mo, (2660, 1472 + T)))) Next();
+		if (St() && (!roundOn || W(mo, (2690, 1472 + T)))) Next();
+		if (St() && (!roundOn || !md.mouthsHeld || Waited(300))) Next();
+		if (St() && (!roundOn || W(mo, (2560, 1456 + T)))) Next();
+		if (St() && (!roundOn || W(mo, (2560, 1380 + T)))) Next();
+		if (St() && (!roundOn || W(mo, (2700, 1296 + T)))) Next();
 	}
 
 	// MODE 10: the last part's edges, from the lane
@@ -1472,7 +1513,7 @@ class Map28DepotTest : EventHandler
 	}
 
 	// === MODE=14: the door left for the morning (2026-12-20; map28depot.zs LeftForMorning) ============================
-	// The line "In the morning a door is found here.\nYou left it." comes once, the first time he stands in the lane with
+	// The line "In the morning a door is found here.\nYou left it. It all begins with that." comes once, the first time he stands in the lane with
 	// the clocked door on the yard's stand, and never else: not when he leans it there, nor when he takes it back, nor
 	// in the lane with the door elsewhere. First the lane with the clocked door hung in 125 (by script) and the stand
 	// empty: nothing said; then (posed back in the yard, as the wicket is one way) the door taken out of 125, leaned on
@@ -2088,7 +2129,7 @@ class Map28DepotTest : EventHandler
 		Array<AjarAmbush> them;
 		let it = ThinkerIterator.Create("AjarAmbush");
 		AjarAmbush a;
-		while (a = AjarAmbush(it.Next())) if (a.args[0] == g) them.Push(a);
+		while (a = AjarAmbush(it.Next())) if (a.args[0] == g && (g != 63 || a.args[4] == FIGHT3_ARG)) them.Push(a);
 		for (int i = 0; i < them.Size(); i++)
 		{
 			class<Actor> cls = AjarHandler.AmbushClass(them[i].args[1]);
