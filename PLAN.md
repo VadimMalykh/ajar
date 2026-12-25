@@ -1458,8 +1458,8 @@ builds it:
 - ~~Its ammunition is short from a pistol start~~ (counted 2026-12-25: by 134 shells' worth at a fair aim). **Built 2026-12-25** (task `map28-pistol-start`; "MAP28: the
   plasma rifle and its cells, as built", at the end): a plasma rifle, a cell pack and a box of shells AFTER, two cell packs in the covered way THEN. The count now: short 0 at a fair
   aim (1.25) on every skill and in all three orders; at the rule's aim (1.6) still short by 87 (was 245).
-- **Why there are monsters on the night of the 13th, and the end that reads as "solved"** (decided with Vadim
-  2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end). Vadim: "in
+- ~~**Why there are monsters on the night of the 13th, and the end that reads as "solved"**~~ (decided with Vadim
+  2026-12-21; "The forty-year door's day: two of him on the 14th", at the end). Vadim: "in
   map28 end somehow monsters still there THEN, even though I think I solved issue with experiment by hiding the
   door, right?". Decided: they followed him through rig 2 (since 2026-12-22 named the check frame, the item above) from the 15th (`STORY.md`, "Monsters THEN, the
   rule"); and hiding the door solves nothing, it is the cause. Owed: (1) whether and how the level shows that
@@ -1467,12 +1467,11 @@ builds it:
   night's company is dead before the level can end, or a reason why the 14th is quiet all the same; (3) his
   reading of the end as "solved" says that "In the morning a door is found here. / You left it." is too quiet:
   where "you caused it" lands, here or in MAP29's turn, is to settle with him. **B**.
-  **Built as a rough version 2026-12-25** (task `map28-night-company`, not merged: it waits for Vadim's play; "MAP28: the night's company, rough version", at the end):
+  **Built 2026-12-25** (task `map28-night-company`; "MAP28: the night's company, as built", at the end):
   - (1) as he steps out of the check frame on the 13th three imps and a demon come in the same room, and the level says "Something came through after you.";
   - (2) with the way out built, the night room's mouths hold him with the wicket's words while anything lives THEN; what is left comes to him, to the landing, the hall and the line office outside the night room;
-  - (3) the lane's words are "In the morning a door is found here. / You left it. It all begins with that."
-  Where "you caused it" lands, in these new words of the lane or in MAP29's turn, **waits for his answer**. The four left a pistol start short by 4 shells'
-  worth at the check frame; a box of 20 shells lies in that room on the 13th for them, and the count is 0 short again at a fair aim, on every skill and in all three orders.
+  - (3) "you caused it" is said in the lane: "In the morning a door is found here. / You left it. It all begins with that." MAP29's turn is unchanged. Vadim had it merged without choosing between the two; he replays
+    everything and will say then if it should move.
 - **Answered 2026-12-08**: 36 hours stands ("yes 36, I simplified"); MAP27's night room need not meet MAP28's
   start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
   in that reality, right?"): MAP28 stays wordless about the errand; MAP07 gets no pass of pictures after MAP28
@@ -77081,10 +77080,10 @@ every door, not tried at this one); `tools/ammocount/` for MAP25.
 `MACHINE` from here). `src/zscript/map28test.zs` notes a demon stopped there on 2026-12-07 and lays it to the recess
 being 64 wide; it is the body's hidden face. AFTER has no monster of its own in MAP28, so nothing shows it in play.
 
-## MAP28: the night's company, rough version (2026-12-25)
+## MAP28: the night's company, as built (2026-12-25)
 
-Task `map28-night-company`, a worker on Opus for Claude on Fable; **not merged, it waits for Vadim's play**. The item is "Why there are monsters on the night of the 13th" in MAP28's part of "Owed". A rough version to be
-played before anything is polished. No door, frame, key or puzzle changed, nor the three fights' monsters; one pick-up added, the box of shells below.
+Task `map28-night-company`, a worker on Opus for Claude on Fable. The item is "Why there are monsters on the night of the 13th" in MAP28's part of "Owed". Merged on Vadim's word before he had played it ("Just merge, I will replay
+everything"). No door, frame, key or puzzle changed, nor the three fights' monsters; one pick-up and one lamp added, both below.
 
 ### The design
 
@@ -77094,6 +77093,18 @@ played before anything is polished. No door, frame, key or puzzle changed, nor t
   ("Something of another time is still alive here. / The night cannot be left like that."). A fight he never sprung is not counted. It is set again every tic from what is so then, so a door taken down and hung again, a save and a load
   change nothing. What still lives comes to him (below). `map28depot.zs`, `NightTick`.
 - **C. The lane's words**, when the clocked door is left on the yard's stand. Old: "In the morning a door is found here. / You left it." New: "In the morning a door is found here. / You left it. It all begins with that."
+
+### The lamp and the box in the check frame's room
+
+The room is dark on the 13th (96), and the box of shells laid there for the four was a dark lump, partly behind the demon. Now, on the 13th alone:
+
+- **The lamp**: Doom's tech lamp (86), the standing lamp the hall has by its west doorway on the same night, in the corner north of the room's door (`ROOM_LAMP`, (22, 232) from the room's south-west corner). Its pool lies on the floor in
+  eleven steps of 12, 96 to 228 (`room_glows()`, `dress28.glow`; `check_frame.dress` takes it as `glows`, and the lab QUARTER gives none). The rings end 8 off the west wall, since the door and the calendar there are one line each; the strip
+  at the wall is lit in three pieces between those. The 15th's room is as it was, as the hall's lamp is the 13th's alone too.
+- **The box** stands before it, (80, 190), 18 degrees off his line as he steps out of frame 122, clear of his way to the door.
+- **The four's places**: the demon south of the frame's mouth (200, 60), the imps at (134, 80), (170, 216) and (234, 222): none on the line from the mouth to the box as they come. He has about a second with the box in sight before
+  they come. After that, measured on a player who stands still in the mouth: clear for 10, 15 and 24 tics more, then hidden now and then (18, 52 and 35 of the first 62 tics). With the demon north, as first built, it was hidden after 6 tics and
+  stayed so: the open leaf drives whatever starts north of it across that line.
 
 ### What a later hand needs
 
@@ -77117,7 +77128,7 @@ played before anything is polished. No door, frame, key or puzzle changed, nor t
 - **MODE 31** checks all this: the arrival and its words; held for one far off, both mouths refusing; it comes and walks to him; dead, the mouths let go; five at once from the theatre, the station, the check frame's room and the lane,
   each brought once; VIOLET taken down and hung again; held for a fight sprung and still to come; saved and loaded while held (`tools/smoke_MAP28_31.cfg`); out by the mouth. `EXTRA="+set ajar_flipphase 5"`: the arrival with the door
   taken down at once, alone.
-- **MODE 54** waits in the night room for what is brought. On the last package, two runs, both out by the mouth without leaving the night room, and no death there: when he hung VIOLET 3 were alive THEN in each (a mancubus, a demon and a
+- **MODE 54** waits in the night room for what is brought. On the package before the lamp, two runs, both out by the mouth without leaving the night room, and no death there: when he hung VIOLET 3 were alive THEN in each (a mancubus, a demon and a
   revenant; a mancubus, a sergeant and a revenant). **9 deaths in each run**, one of them in each in the check frame's room (the first came there with 4 of health, the second was the demon's); 36 and 32 rockets, 409 and 438 cells spent.
   Before main's plasma rifle and cells and before the box it was 16 and 18, and one of those in the night room, of the mancubus. Main's own two runs with the rifle, without the four, had 7 and 13 ("MAP28: the plasma rifle and its cells, as
   built"): what the four cost does not show in two runs of this hand.
@@ -77127,8 +77138,8 @@ played before anything is polished. No door, frame, key or puzzle changed, nor t
 `tools/ammocount/map28.py` read them as part of the station's fight (cause 63). They are a company of their own now, paid for at a stop of its own, the check frame's room: 330 of health on "Resident", 5 shells' worth, 6 at a fair aim. He
 comes there from the 15th's cast with 15 bullets, and the next thing on his way is the two cell packs in the covered way.
 
-**Laid for them**: a box of shells (20) in the check frame's room, on the 13th alone, NOW's (1500, 4412), the map's (1500, 8508): on the floor to the right of his way, 22 degrees off his line as he steps out of frame 122, 8 clear of his way to
-the door and 2 of the demon where it comes (`ARRIVAL_SHELLS`, `tools/map_return.py`). First laid by the west wall, 52 farther: the room is dark on the 13th and the box was a black lump there; here its word can be read (pictures looked at). Not AFTER, where the 15th's cast could take it from him before he needs it; not on the 15th, which has nothing of Doom's but the cast.
+**Laid for them**: a box of shells (20) in the check frame's room, on the 13th alone, NOW's (1472, 4414), the map's (1472, 8510) (`ARRIVAL_SHELLS`, `tools/map_return.py`; above). Not AFTER, where the 15th's cast could take it from him
+before he needs it; not on the 15th, which has nothing of Doom's but the cast.
 
 Short by from a pistol start, in shells, the walk's order / GREEN first / GREEN left (`map28.py mend`; the TEXTMAP written by the generator from this worktree, main's five things in it):
 
@@ -77143,7 +77154,9 @@ Short by from a pistol start, in shells, the walk's order / GREEN first / GREEN 
 
 ### The checks
 
-A plain full build of the committed code (5a88120d, main's 047c376d in it), 0 failed in each: MODE 31 27 checks, with `ajar_flipphase 5` 8; MODE 54 140, twice; 3 140; 5 16; 9 66; 10 127; 14 16. `mapcheck.py` the same 12 lines as before the box
+**Before the lamp** (the box at its second place, the demon north): a plain full build of the committed code (5a88120d, main's 047c376d in it), 0 failed in each: MODE 31 27 checks, with `ajar_flipphase 5` 8; MODE 54 140, twice; 3 140; 5 16; 9 66; 10 127; 14 16. `mapcheck.py` the same 12 lines as before the box
 and the four, `thingcheck.py` 0, `itemcheck.py` the same 2 (20920, the check frame's decor). Against main's package MAP28 differs by the arrival's five things and the box alone, and by its own scripts. By difficulty
-MODE 31 was run on an earlier package of the task: two come on "Just visiting", three on "Short stay". Earlier packages too: 4 24, 7 100, 13 30, 16 38. Not run: the view modes 6, 8, 11, 12, 17, 28, 29, 30. The last round (`wt.sh pack` and its
-checks) is still to come.
+MODE 31 was run on an earlier package of the task: two come on "Just visiting", three on "Short stay". Earlier packages too: 4 24, 7 100, 13 30, 16 38. Not run: the view modes 6, 8, 11, 12, 17, 28, 29, 30.
+
+**With the lamp**: MODE 31 with `ajar_flipphase 5`, all four in the room each time and 0 failed, several runs on a package with the map swapped in; pictures looked at from the frame's mouth before the four, with them and after. The full
+checks are made on the last round's package.
