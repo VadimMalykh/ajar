@@ -1231,7 +1231,7 @@ class Map27Test : HingeTest
 		Go("afterByTheBurstDoor166", "-180,-1120;-40,-1120;200,-1120", 1, 140, 200, -1120);
 		// before S's old leaf: the gate's company comes out at him, once
 		if (At()) { Check("afterCompanyHeldAwayFromTheLeaf", !hg.afterCompanyLoose, ""); gateTwins = LivingTwins(); PoseAt(mo, Map27.S_A, 300); LegBegins("afterBeforeS"); }
-		if (Seg(10) && tt == 9) { Check("afterCompanyLetLooseAtTheLeaf", hg.afterCompanyLoose && hg.afterCompanyLet > 0 && hg.afterCompanyLet == (fought ? gateTwins : hg.afterCompanyMade), String.Format("let loose %d of %d", hg.afterCompanyLet, hg.afterCompanyMade)); if (!fought) KillAfterCompany(); }
+		if (Seg(10) && tt == 9) { Check("afterCompanyLetLooseAtTheLeaf", hg.afterCompanyLoose && (fought || hg.afterCompanyLet > 0) && hg.afterCompanyLet == (fought ? gateTwins : hg.afterCompanyMade), String.Format("let loose %d of %d, %d of them living", hg.afterCompanyLet, hg.afterCompanyMade, gateTwins)); if (!fought) KillAfterCompany(); }      // (MODE 56: none, if he has killed them all on the eve)
 		Thru(mo, "afterSIntoTheGatehouse", Map27.S_A, AX + 8, 30);
 		Thru(mo, "afterGatehouseIntoTheHall", AX + 10, ROW_A + 2, 30);
 		// the hall: line 465 walked over opens id's closet 94: the blue card
