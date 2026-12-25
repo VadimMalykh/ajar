@@ -85,8 +85,12 @@ def rooms(S, t, now, light):
     S.sector(rect(d1, 1004, d2, 1008), ceil=D + 96, wall="AJTRIM", **reveal)
     S.line((d1, 992), (d2, 992), upper=SIGN[THEN], dontpegtop=True)
     well = dict(ceil=PF + 112, wall="AJ22PS0", side="AJTRIM", ftex="AJSTEEL", ctex="AJBOARD")
-    S.sector(rect(-112, 1008, -48, b[1]), floor=D, light=176, **well)
-    ajarmap.stairs(S, (-48, a[1]), (-48, b[1]), (1, 0), D, PF - D, steps=4, depth=32, light=208, **well)   # (under its lamp)
+    # (each in two at BAY_FRAME, the line of the fitters' trial frame beside it, its far end when a door hangs there: his
+    # renderer clips nothing behind a portal, and a sector across that line would be drawn in the doorway: portalcheck.py)
+    for y1, y2 in ((1008, BAY_FRAME), (BAY_FRAME, b[1])):
+        S.sector(rect(-112, y1, -48, y2), floor=D, light=176, **well)
+    for y1, y2 in ((a[1], BAY_FRAME), (BAY_FRAME, b[1])):                       # (under its lamp)
+        ajarmap.stairs(S, (-48, y1), (-48, y2), (1, 0), D, PF - D, steps=4, depth=32, light=208, **well)
     S.line((d1, 1008), (d2, 1008), upper="AJ22PS0", dontpegtop=True)
     S.line((-112, b[1]), (80, b[1]), mid="AJ22PN0", exact=True)
     S.line((-48, a[1]), (80, a[1]), mid="AJ22PU0", exact=True)
@@ -108,9 +112,10 @@ THEN_THINGS = [(376, 1304, 2046), (320, 1310, 2008), (392, 1112, 2018), (376, 11
 # THEN's furniture, models of the trial bay's kit (gfx_crew22; AjarBayPart, solid by AjarEve27Solid's unseen): x, y, part,
 # angle, its solids, their radius and height
 PART_T, SOLID_T = 20670, 20302
+BAY_FRAME = 1104                        # y of the trial bay's frame (x -224..-160; id 127 THEN)
 FURNITURE = [
     (-80, 1120, 4, 0, (), 0, 0),                                                # the stairwell's handrail and lamp
     (168, 1252, 5, 0, (), 0, 0),                                                # the lamp over the counter
-    (176, 1328, 6, 270, [(120 + 16 * k, 1320) for k in range(8)], 8, 88),       # the rack behind the counter
+    (176, 1327, 6, 270, [(120 + 16 * k, 1320) for k in range(8)], 8, 88),       # the rack behind the counter
     (336, 1072, 7, 90, [(314 + 22 * k, 1082) for k in range(3)], 10, 74),       # the lockers
 ]
