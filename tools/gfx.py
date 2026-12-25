@@ -1594,6 +1594,8 @@ def make_all():
     gfx_power.make(out, map_station)
     import gfx_dayreturn                                         # MAP22's new bus, day sky and plates
     gfx_dayreturn.make(out)
+    import gfx_domeway                                           # the steel door on the way round the dome's (MAP10, MAP22)
+    gfx_domeway.make(out)
     import gfx_squarefix                                         # the square's depot wall: YELLOW's pier, the gate NOW
     gfx_squarefix.make(out)
     import map_dayreturn                                         # MAP22's look (AJAR_TOWN; 0, the plain level: nothing, and
