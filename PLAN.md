@@ -364,6 +364,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   **MAP23** 0 in all 20 orders, the whole house coming at his first shot, also if he is drawn to the big run's gateway at the start (with its
   plasma rifle and cell pack in the hall, built 2026-12-25; was 4, 0 to 28, and 22, 0 to 46). The others are not counted: 18 to 20, 24 to 26
   and 31 to 34 have no fought walk either; 1 to 16 were never counted. **C**.
+- **MAP23's fought walk (MODE 60): the hall's step failed in 1 run of 6** (2026-12-25, the last round of `fought-map23`): `walkTo_128_1320`
+  in the hall NOW, run 3 of the round. A Baron of Hell and an arch-vile that the hand spares (the level's specimens, by tid) stood in the hall and
+  killed him 9 times at steps 11 and 12 until the step's time ran out; the walk went on and left the level. Not looked into: whether the walk's
+  path there is at fault or the two are meant to be met so. The first thing for the next task on the tool. **C**.
 - Vadim, 2026-12-11, of the versions that wait for his play in MAP24, MAP25 and MAP32 (the roof beams): "will play
   eventually, if any issues will report separately". Nothing to do for them until he does.
 - **The square with the bus the same in every map at each time** (Vadim, 2026-12-13: "All should be identical (for
@@ -76791,3 +76795,43 @@ pistol start is the count's to say (`tools/ammocount/map23.py`, a task of its ow
 0 failed in each: MAP23 MODE 1 (63 checks, out by the way out), MODE 2 (57), MODE 6 (27), MODE 10 (26), and the three runs of MODE 60 (63 each). MAP17's fought
 walk once, since `foughtwalk.zs` changed (MODE 20): out to MAP18, no walk check failed; 35 fights, died 7 times (its walk prints
 no line with a count). After the three runs one name of an area was mended in `map23.zs`, nothing else; MODE 60 was not run again for it.
+
+## Where the session "Let's continue by plan" of 2026-12-25 left off (Claude on Fable)
+
+Started by Vadim's "Let's continue by plan. What's next?" with "Next by the plan, startable without his word" of the
+section "Where the third session of 2026-12-25 left off ("continue by our plan, what's next?")"; five workers on Opus.
+
+**Done and merged, four rounds** (each worker's section is above):
+- `map27-mode25` with `map17-ammo-count` joined: MAP27's MODE 25, the test out of date since 00629607 (the six checks ask for
+  `AJHIB5` now; the game unchanged); MAP17 counted from a pistol start: **not short**, 0 at 1.25 in all 120 orders, nothing built.
+- `map24-mode12`: the test at fault (the level's monsters stood where it sets him down); they are cleared once the company
+  has come; 12 of 12.
+- `map23-pistol-start` with `map23-ammo-count` joined: MAP23 was short at the beginning (4, 0 to 28; drawn to the gateway 22,
+  0 to 46); mended the same day by his rule: a plasma rifle and a cell pack NOW inside the front door. 0 in every order.
+- `fought-map23`: MAP23's fought walk, MODE 60; the hand spares the level's specimens (`spare` in `foughtwalk.zs`).
+
+**Decided by Claude, not his word:** MAP17 left as it is (the worker offered one box of shells by steel door B for margin);
+MAP23's mend 1 with the cell pack, not two boxes of shells in the guards' antechamber (short in some orders still) and not
+the 24 left asleep (a fight he called good).
+
+**The last rounds** (each on its `wt.sh pack` package; `pkgdiff.py` against main's before it):
+- `map27-mode25` (0bef3b3): only `zscript/map27test.zs` differs; MAP27 MODE 25 36 checks, MODE 1 72, 0 failed.
+- `map24-mode12` (dedd79c): only `zscript/map24.zs`; MAP24 MODE 12 twice 17, MODE 1 77, 0 failed.
+- `map23-pistol-start` (285e685): only `maps/MAP23.wad`, two things more (2004, 17), in both packages; MAP23 MODE 1 63,
+  MODE 10 26, 0 failed.
+- `fought-map23` (f6c9cb6): only `zscript/foughtwalk.zs` and `zscript/map23.zs`; MAP23 MODE 1 63, 0 failed; MAP17's fought
+  walk once (MODE 20): to MAP18, 220 checks passed, none failed, 3 deaths; MAP23's fought walk three times, on the map WITH
+  the plasma rifle: runs 1 and 2 63 checks, 0 failed; **run 3 64 checks, 1 failed** (`walkTo_128_1320`: Owed, "All maps from
+  17 on"). Merged with that failure known: it is the fought mode's own step, the cleared walk passes.
+
+**MAP23's fought walk before and after the rifle** (three runs each; before: the worker's, in its section):
+- deaths: 12, 7, 8 before; 5, 7, 15 after (run 3's 15: 10 in the hall, 9 of them to the spared Baron and arch-vile).
+- in the yard at the front door: 7, 7, 4 before; 3, 4, 2 after. He still dies there with the pistol or the shotgun in hand:
+  the hand fights the house from the yard and the rifle lies 64 inside the door. Nothing left to fire: 2, 5 and 4 times a run.
+- at the end in hand, each run: 300 cells, about 190 bullets, 40 rockets, 43 to 50 shells.
+
+**Next by the plan, startable without his word:** the fought tool's hall step in MAP23 (above); the fought walks of MAP19,
+20, 24, 25 once their legs are walked, each with its count; the counts of the maps that have no walk (18, 26, 31 to 34).
+**Waits for his word:** as in the section named at the top (MAP22's hotel THEN's empty hall; MAP25's Entryway hall and its
+pocket; MAP27's MODE 18; autoaim; MAP30's arcade gate).
+**In flight, another session's:** `map28-night-company` (a rough version that waits for his play).
