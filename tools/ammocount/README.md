@@ -15,3 +15,7 @@ launcher picked up in the green room.
 `map29runs.py` for its fought runs. They touch none of the files above. In the `ajar-tools` image, `tools/ammocount` mounted at /a:
 `python3 /a/map29.py extract <ajar.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map29.py table | items | monsters | walk | sim | edge | mend`
 (what each prints is at its top); `python3 /a/map29runs.py <out of tools/fought.sh MAP29 52>`.
+
+**MAP27's** (task `map27-ammo-count`, 2026-12-25): `map27.py` (it takes the geometry from `map29.py`) and `map27runs.py` for its fought runs. MAP27
+is in the classic package. In the same image: `python3 /a/map27.py extract <ajar-classic.pk3> <textmap>` once, then with `TM=<textmap>`
+`python3 /a/map27.py table | items | monsters | stops | walk | sim | start | mend | route`; `python3 /a/map27runs.py <out of tools/fought.sh MAP27 56>`.

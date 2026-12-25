@@ -1104,6 +1104,10 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   his play of the keepers' things, the big run and the leaves now drawn in the row on the eve (for his eye there:
   a leaf open at a seam stands before the south part of the next opening, and USE from further out than 48 at that
   spot takes that leaf, not the opening's own).
+- **The ammunition, counted 2026-12-25** ("MAP27's ammunition counted against its monsters", at the end): begun with a pistol the necessary
+  way is short by 57 shells at a fair aim, 45 of them on the eve, where nothing lies; with every room looked into by 10, with the
+  secrets by 0; from MAP25 with 36 shells and 200 bullets by 0. The cyberdemon is passed, not killed. **Waits for his word:** whether a pistol start of MAP27 has to work; if so,
+  option 1b (a box of shells by the shotgun, two in the gatehouse on the eve: short by 0). Nothing built. **C**.
 - ~~**Doom's own doors look medieval, not Doom's** (Vadim, 2026-12-20, same message: "that doors itself, looks
   more like something mideval, rather then doom's, right? Maybe we could rethink that later."). A new look for
   them, as a look board for his choice; with the item above, since what the door is decides how it looks.
@@ -75474,3 +75478,145 @@ high by kennel.zs). Claude's advice: the plain place first, played together with
 **Waits for his word:** A or B; plain or with the secret. Also still his: his play of the hotel NOW (the rough worktree he
 played on 2026-12-25 was cut before the hotel was merged, so that play did not cover it) and of PINK's room as finished;
 whether the east parked bus moves (not moved); MAP21's lift room, the shot through 104, the lodgers in 105 and 108.
+
+## MAP27's ammunition counted against its monsters (2026-12-25, task map27-ammo-count; a worker on Opus for Claude on Fable)
+
+The count of "MAP30's ammunition counted against its monsters" (above), done for MAP27 by the same method, with one new fought run on
+main's package (built 07:42 that day). "Resident" (skill 3) unless said. Nothing in the game changed; the options are proposed only.
+Scripts: `tools/ammocount/map27.py`, `map27runs.py`.
+
+**In short: short for one who begins here with a pistol, and by place it is the eve.** On what lies on his way a fair aim (1.25) is short
+by 57 shells, 45 of them on the eve, where 15 monsters (2,500 of health) come at him and not a shell or a bullet lies. (MAP30's was
+74, MAP29's 0.) **For one who comes from MAP25 with 36 shells and 200 bullets or more it is not short**: 0 at a fair aim. The way does
+hold an answer: a plasma rifle and a backpack on The Chasm's side ledges, in sight of the ledges he walks. The fought walk runs
+dry because it starts with the pistol, not because of its jumps.
+
+**How it is counted.** As MAP30's and MAP29's: a shell 70 of health, a bullet 10, a rocket 100, a cell 22; "on the way" is seen before
+him within 1024 or passed within 200, here at most 420 off his line; at most 50 shells and 200 bullets, twice that with a backpack; the pistol's 50 bullets at the
+start; no health, no fist, no monsters killing each other. His way is MODE 1's (`map27test.zs`, `TheWay`; the plain way of
+`design/map27-spread/plainway_OUTANY.txt`). What differs:
+- *The ways between, where the script puts him down*, are walked: the shortest way on foot, found on the map (a grid of 32, his width, steps of 24).
+- *The house AFTER is empty until Doom is out* (`Still`, `PutAway`), so only Doom's part counts at the start.
+- *A monster is met where it is first in sight within 1024.* Doom's part is met whole at the start: the fought run killed exactly
+  those ten there. The octagon's nine AFTER are also the run's, to the monster (540 killed and 360 taken out of 900). Counting also those who only hear him
+  adds 13 poor ones and changes the result by 3.
+- *The Chasm is one place*: what is taken or killed there on the eve is gone AFTER. He is taken to kill its four on the eve.
+- *The cyberdemon is not in the sums* (below).
+
+### What the map gives and asks
+
+| Place, in the walk's order | shells/bullets lying | its dead leave | shells' worth | health lying | monsters | their health | shells' worth |
+|---|---|---|---|---|---|---|---|
+| AFTER, Doom's part, the start: the shotgun | 8/0 | 0/0 | 8 | 0 | 10: 9 imps, an arachnotron | 1,040 | 15 |
+| **the eve, Doom's part: the six behind the fire door** | nothing | 0/0 | **0** | 0 | 6 | 880 | **13** |
+| **the eve, the gatehouse and the ledges** (a rocket) | nothing | 0/0 | **0** | 10 | 4: 3 lost souls, a cacodemon | 700 | **10** |
+| **the eve, the south-east hall: the leaf's four** | nothing | 0/0 | **0** | 0 | 4 | 420 | **6** |
+| **the eve, out by the burst door: the knight** | nothing | 0/0 | **0** | 0 | 1 | 500 | **7** |
+| AFTER, from the ten-year door to the round hall (20 cells) | 12/0 | 20/90 | 45 | 60 | 35, 18 of them zombies | 2,180 | 31 |
+| AFTER, the octagon | 0/10 | 0/0 | 1 | 25 | 9: 5 imps, 4 demons | 900 | 13 |
+| AFTER, Doom's part, to S (2 rockets) | 0/50 | 0/0 | 7 | 0 | none left | 0 | 0 |
+| AFTER, the south-east hall | 20/50 | 0/0 | 27 | 10 | 4: 2 arachnotrons, 2 revenants | 1,600 | 23 |
+| AFTER, out by Doom's part and north to doorway 1 | 4/0 | 12/30 | 20 | 20 | 10 | 610 | 9 |
+| AFTER, XA, XB, the night room | nothing | 0/0 | 0 | 0 | the cyberdemon, not counted | | |
+| **on the way** | **44/110** | **32/120** | **109** | **125** | **83** | **8,830** | **126** |
+
+With the pistol's 50 that is **x0.92** of what the way asks (MAP29's x1.75; the house's rule 1.6). The rest of the eve and the still house have nobody
+and nothing. 160 monsters AFTER on this skill; 87 and the cyberdemon are never in his sight on this way (the store's 43 behind the Flip
+among them).
+
+**Weapons, where he first has each on the way**: the shotgun at the start, 96 before him. No other: launcher, plasma rifle, chaingun
+and BFG all lie off it. (The super shotgun, the four backpacks and the BFG that the map's list also shows are id's for several players and are not
+there in play.)
+
+**Off the way** (health's worth of ammunition / what stands there, in shells):
+- *Rooms he can look into.* The hall he starts in, gone round before he leaves it: 50 bullets, 2 rockets (7 / 0; he passes them on the way
+  AFTER as well). The console room behind the plain door 68: **the rocket launcher** (4 imps). The room of four columns: 2 clips (2 imps). **The Chasm's side
+  ledges on the eve: a plasma rifle, a backpack, 5 rockets, 2 medikits, and 20 cells at the north end of corridor 50** (26 / 0): the
+  rifle is seen before him from the ledges at 732, some 1,300 from corridor 50 along the beams; the cells are 880 along the corridor. The round hall's four pods: 200 bullets, 16 shells
+  (44 / 1; two pain elementals, counted on the way). The north pod: 24 shells with the side room's (24 / 1). The canteen: the chaingun on the block
+  he lowers by USE, 16 shells (19 / 6).
+- *Secrets and tricks.* A plasma rifle and a soulsphere in the lift's pit off the start's hall (13 / 0; the lift goes by a line walked
+  over). The secret behind the columns: 20 cells, 5 rockets, the berserk. The console room's two: 10 rockets, armour (7 imps). **The
+  BFG in the south-east hall**, with 5 rockets, 50 bullets, a medikit: two closets that open once he walks over the lit square, 32 wide, near the hall's middle, (1680, -144), some 250 off his line, four demons
+  in them (27 / 9). The cave behind the blue door: 160 cells, 50 bullets, two invulnerabilities, and the cyberdemon.
+
+### The way reckoned
+
+Short by, in shells:
+
+| | fair aim (1.25) | the rule's aim (1.6) | where, at 1.25 |
+|---|---|---|---|
+| the way only | **57** | **92** | the start 3, the six 16, the ledges 12, the leaf's four 8, the knight 9, the octagon AFTER 9 |
+| and the first hall gone round at once | 51 | 92 | the six 12, the ledges 12, the four 8, the knight 9, the octagon 9, the south-east hall 1 |
+| and The Chasm's side ledges as well | 15 | 56 | the six 12, the octagon 2, the south-east hall 1 |
+| all the rooms he can look into | **10** | **21** | the six |
+| and the secrets | **0** | 8 | |
+| *MAP30, for comparison: the way, with the rooms* | 74, 33 | 162, 87 | |
+| from MAP25 with 50 shells and 200 bullets, the way only | **0** (ends 22/30) | 22 | |
+| the same and a launcher with 20 rockets, a plasma rifle with 100 cells | 0 | 0 | |
+
+- *What he must bring* for never being short at a fair aim, on the way only: 36 shells and 200 bullets. With 100 bullets even 50 shells
+  leave him short by 2. What players do bring is not known; MAP25's own ammunition is x2.01 of what its monsters ask (its budget).
+- *If he runs past* the six: 41; past the ledges' four: 44; past everybody on the eve: 12.
+- *The other skills*, the way only / all the rooms, at 1.25: "Just visiting" 28 / 0, "Short stay" 35 / 0, **"Night shift" 188 / 88**. Unlike MAP29 and MAP30, "Night shift" has other
+  monsters here than "Resident": id's own, 289 in the house and The Chasm AFTER against 160, twice the health.
+
+### The four places the walk loses
+
+Shells/bullets/rockets/cells as he comes in, and what the place needs at a fair aim. Hand: the new run.
+
+| | needs | the way only | the rooms | from MAP25 with 50/200 | the hand | the hand's deaths, the three runs |
+|---|---|---|---|---|---|---|
+| the octagon on the eve (the six, as he opens the fire door) | 16 | 0/0 (0/26 with the hall gone round) | 0/20/2/0 | 39/200 | 0/8 | 1 1 1 |
+| The Chasm's ledges | 12 | 0/0 | 0/0; the plasma rifle lies there | 23/200 | 0/0 | 1 3 3 |
+| the octagon AFTER | 16 | 0/41 | 45/215 | 14/90 | 0/10 | 3 3 3 |
+| XB, the cyberdemon | none, or 71 to kill it | 10/30 | 45/400 | 22/30 | 0/0 | 2 2 2 |
+
+**The cyberdemon is to be passed, by the map; no note of ours says it in words.** Nothing on the way out waits for its death. It stands
+in the cave south of the octagon, which the way does not enter, and comes to him by id's monster teleporters (the cave to XA, XA to XB, XB to the cave): it goes round
+these rooms. From door 148 to door 152 it is 960, some two seconds at a run and the time door 152 takes to open. To kill it takes 57 shells, 71 at a fair aim; he
+comes in with 10/30. What the level gives for it: the BFG and its 40 cells in the south-east hall, the plasma rifles, and 160 cells in its own cave. "No fight tuned (the
+cyberdemon stands between the ledge and the found door)" is all the notes say of it ("stage 2 as built"). At skills 1 and 2 it is a baron.
+
+### The walk beside it
+
+The three runs' table is in "The fought walk: MAP27's walk" (above) and was not made again; it does not give what he held as he came in, so one more run
+was made: 34 fights, 9 deaths, to MAP26, no walk check failed. Got 16 shells and 70 bullets, spent 16 and 120, nothing left in 30 of the 34
+fights; every one of the 9 deaths with 0 shells and 0 bullets. It killed 3,020 of health for 2,320 of damage paid: the rest is their own shots at each other and his fist.
+
+**What makes it run dry.**
+- *Its start*, first of all: the pistol. The first ten take all he has; it goes on with 0/8.
+- *Its short way out of the first hall*: the box of 50 bullets there is not fetched until AFTER. Worth 6 of the 57.
+- *Its order* is the level's: from the fire door to the ten-year door there is nothing to pick up, whoever walks it.
+- *Its jumps* cost little. The one that matters is AFTER, from the ten-year door to the octagon: 45 shells' worth lies and falls there, and 35 monsters ask 39 for it. He would come to the octagon with some 40
+  bullets instead of 10. The jumps on the eve skip nothing.
+- *The hand* never leaves the ledges for the plasma rifle: it steps aside 512 at most, on a straight way.
+
+**Worth wiring?** The ways between: not for the ammunition. The one from the ten-year door to the octagon would show 35 monsters no run has fought, and that is its only
+gain. More is learnt for less from the same walk begun with what a player brings (50 shells, 200 bullets): a line or two in the test. It would say
+whether the four places are lost with something to fire. Not done.
+
+### The verdict
+
+MAP27 is short on its necessary way for a player who begins it with a pistol: by 57 shells at a fair aim, 45 of them on the eve, which gives nothing, and 9 in the octagon AFTER.
+It is short by 10 for one who looks into every room, by 0 with the secrets, and by 0 for one who arrives from MAP25 with 36 shells and 200 bullets. So
+in the order of play it holds at a fair aim, with little to spare (22 shells and 30 bullets at the end from a full load), and it is short by 22 at the rule's aim. Whether it needs a mend depends on whether a start at
+MAP27 with the pistol has to work.
+
+### The options
+
+Short at a fair aim, in brackets at 1.6: the way only / all the rooms. Now 57 (92) / 10 (21).
+
+1. **Doom's supplies where Doom is.** (a) A box of shells by the shotgun in the hall he starts in: 37 (72) / 0 (1). (b) And two boxes of shells in the
+   gatehouse on the eve, which is Doom's at both hours and which he crosses four times: **0 (33) / 0 (1)**. (c) And one by the ten-year door AFTER: 0 (13) / 0 (1).
+   *He sees* boxes in Doom's rooms; the Institute's house on the eve stays bare. The gatehouse is of The Chasm, so what he takes there on the eve must be gone AFTER (`itemA`, `itemE`).
+2. **The plasma rifle where he passes it**: from its side ledge to the passage between the gatehouse and corridor 50, at both hours. 38 (73) / 10 (21); with a box of shells by the shotgun 19 (53) / 0 (1); with corridor 50's cells beside
+   it as well 12 (47) / 0 (1). *He sees* a new weapon just before the ledges' lost souls. The side ledges lose their prize, and id's level is changed.
+3. **The six without their cacodemon**: 50 (83) / 6 (12); with 1a 31 (63) / 0 (0). *He sees* an easier fire door. It mends too little by itself.
+
+*Left as it is* is right if MAP27 is only ever reached from MAP25. If one is built: 1b, three boxes, no fight changed.
+
+**What the count cannot tell.** As MAP30's; and here: what he really brings from MAP25; whether he sees and dares the side ledges; health, which is
+scarcer than ammunition before the ten-year door (one stimpack on the way until AFTER); whether he fights or runs on the eve; whether the
+cyberdemon is in XB when he comes. The 420 off his line is the count's own measure (MAP29's was 320).
+**Checked.** The TEXTMAP is main's package's; the scripts were run in the `ajar-tools` image. No build, no other mode run: nothing in the package changed.
