@@ -19,6 +19,12 @@
 //   30 the empty test frame of the 15th (tools/stand21.py): what it says to empty hands, to BLUE and to the clocked
 //     door, none of them hung; none on the 13th; its views on the 15th and of its wreck AFTER
 //   29 views of the check frame's room, both days: the check frame, rig 2 (task map28-check-frame)
+//   31 the night's company (task map28-night-company, 2026-12-25; map28.zs ArrivalTick, map28depot.zs NightTick): through the
+//     check frame, the company that came after him and its words (EXTRA="+set ajar_flipphase 5": the door taken down at
+//     once, that alone); the way out built: held for one far off, both mouths refuse, it is brought to the stair or the
+//     hall and walks to him, dead they let go; five large and small brought once each; VIOLET down again, the mouths as before; held for a
+//     fight sprung and still to come until the last has come and died; saved and loaded while held (tools/smoke_MAP28_31.cfg,
+//     as smoke_FLIP_3.cfg), then out by the mouth
 //   54 the fought walk (2026-12-25, foughtwalk.zs): the walk of mode 3 with every company left in, no god mode and no
 //     1000 health, nobody killed by script, the hand fighting what it sees; the walk's own checks run with it
 //     (tools/fought.sh MAP28 54). What it needs beside: Map28Fought, below
@@ -146,7 +152,7 @@ class Map28Test : EventHandler
 	Actor fatso, rev, baron, knight;
 	int viewN;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (k >= 3 && k <= 6 || k == 29 || k == 30 || k == 54) && level.mapname ~== "MAP28"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (k >= 3 && k <= 6 || k == 29 || k == 30 || k == 31 || k == 54) && level.mapname ~== "MAP28"; }
 	bool Seg(int n)
 	{
 		bool now = tic >= cur && tic < cur + n;
@@ -331,6 +337,13 @@ class Map28Test : EventHandler
 
 	override void WorldUnloaded(WorldEvent e)
 	{
+		if (e.IsSaveGame) return;       // (MODE 31's load: the test goes on in the level loaded)
+		if (Testing() && out31)
+		{
+			Check("theMouthLetsHimOut", !Map28Depot.Get().mouthsHeld, "the level ends");
+			Done();
+			CVar.FindCVar("ajar_done").SetInt(1);
+		}
 		// MAP28's next is MAP28 again: no test runs there twice
 		if (Testing()) { Info("the level ends"); CVar.FindCVar("ajar_autotest").SetInt(0); }
 	}
@@ -409,6 +422,7 @@ class Map28Test : EventHandler
 		else if (mode == 6) Views(mo);
 		else if (mode == 29) RoomViews(mo);
 		else if (mode == 30) TestFrame(mo);
+		else if (mode == 31) Night31(mo);
 		Drive(mo);
 	}
 	void FindCast()
@@ -929,7 +943,7 @@ class Map28Test : EventHandler
 		}
 		if (St() && Waited(40)) { Check("roomShutBehindHim", Map28Rig.Shut(SY) && InBox(imp, 1184, 4096 + SY, 1376, 4576 + SY), Where(imp) .. String.Format("; head %.1f", Map28Rig.HeadAt(SY))); Next(); }
 		if (St() && X(mo, (1760, 4352 + SY))) Next();
-		if (St() && W(mo, (1420, 4460 + OFF))) Next();
+		if (St() && W(mo, (1460, 4460 + OFF))) Next();
 		if (St()) { if (inside && TimeOf(inside) == AjarThen.T_THEN || Waited(350)) { Check("oneFromTheRoomFollowsThroughTheRig", inside && TimeOf(inside) == AjarThen.T_THEN, Where(inside) .. String.Format(" after %d tics", tic - stepAt)); Next(); } }
 		if (St() && Waited(150)) { Check("noneFromTheCorridorFollows", imp && imp.health > 0 && TimeOf(imp) == AjarThen.T_SIDE && !InBox(imp, 1392, 4224 + SY, 1648, 4480 + SY), Where(imp)); imp.Destroy(); imp = inside; Next(); }
 		if (St())
@@ -1093,6 +1107,288 @@ class Map28Test : EventHandler
 	{
 		Vector2 p = a.pos.xy - HL(256, 380, SY);
 		return max(abs(p.x) - 48, abs(p.y) - 52) - a.radius;
+	}
+
+	// === MODE=31: the night's company (map28.zs ArrivalTick, map28depot.zs NightTick) =======================================
+	AjarDoor violet31;
+	Array<Actor> far31;
+	string mouths31;                // the mouths as at the start
+	int came31, says31, brought31, held31, seenHeld31, last31;
+	bool once31, out31, killed31;
+	Vector2 Station31(double x, double y) { return (5376 + x, 1728 + y + OFF); }
+	Vector2 Foyer31(double x, double y) { return (4224 + x, 832 + y + OFF); }
+	Actor PutAt31(class<Actor> kind, Vector2 p) { return Put(kind, p.x, p.y, 90); }
+	Map28Depot Dep() { return Map28Depot.Get(); }
+	// the mouths' specials and whether they stop him, one after another
+	string Mouths()
+	{
+		string res = "";
+		let it = level.CreateLineIdIterator(590);
+		int i;
+		while ((i = it.Next()) >= 0) res = res .. String.Format("%d%s ", level.lines[i].special, level.lines[i].flags & Line.ML_BLOCK_PLAYERS ? " shut" : "");
+		return res;
+	}
+	bool MouthsAll(int special, bool shut)
+	{
+		int n = 0;
+		let it = level.CreateLineIdIterator(590);
+		int i;
+		while ((i = it.Next()) >= 0)
+		{
+			n++;
+			if (level.lines[i].special != special || ((level.lines[i].flags & Line.ML_BLOCK_PLAYERS) != 0) != shut) return false;
+		}
+		return n >= 2;
+	}
+	string Night31State(Actor mo)
+	{
+		let d = Dep();
+		return String.Format("built %d, held %d, alive %d, to come %d, brought %d, refusals %d, mouths %s; he %s; said: %s", h.wayOutBuilt, d.mouthsHeld,
+			d.nightAlive, d.nightToCome, d.brought, d.mouthSays, Mouths(), Where(mo), h.said);
+	}
+	// what was put far off (far31) and where each came: looked at every tic
+	Array<int> came31at;            // 1 once it stood on the night room's ground
+	Array<double> came31x, came31y;
+	Array<int> sees31;              // 1 once it stood in the night room itself, or had him in sight from the landing
+	bool pin31;
+	Array<double> speed31;
+	bool InRoom31(Actor a) { return InBox(a, 2480, 1168 + OFF, 2800, 1424 + OFF); }
+	void Arrivals31(bool pin)
+	{
+		came31at.Clear(); came31x.Clear(); came31y.Clear(); sees31.Clear(); speed31.Clear();
+		pin31 = pin;
+		for (int i = 0; i < far31.Size(); i++) { came31at.Push(0); came31x.Push(0); came31y.Push(0); sees31.Push(0); speed31.Push(far31[i] ? far31[i].speed : 0); }
+	}
+	void Watch31(Actor mo)
+	{
+		for (int i = 0; i < came31at.Size() && i < far31.Size(); i++)
+		{
+			Actor a = far31[i];
+			if (!a || a.health <= 0) continue;
+			if (!came31at[i] && Dep().InNightArea(a.pos.xy)) { came31at[i] = 1; came31x[i] = a.pos.x; came31y[i] = a.pos.y - OFF; if (pin31) a.speed = 0; }
+			if (came31at[i] && !sees31[i] && (InRoom31(a) || a.CheckSight(mo))) sees31[i] = 1;
+		}
+	}
+	void LetGo31() { pin31 = false; for (int i = 0; i < far31.Size(); i++) if (far31[i]) far31[i].speed = speed31[i]; }
+	int Arrived31() { int n = 0; for (int i = 0; i < came31at.Size(); i++) n += came31at[i]; return n; }
+	int Seen31(Actor mo) { int n = 0; for (int i = 0; i < sees31.Size(); i++) n += sees31[i]; return n; }
+	int OutsideTheRoom31() { int n = 0; for (int i = 0; i < came31at.Size(); i++) if (came31at[i] && came31y[i] > 1424) n++; return n; }
+	string Came31s()
+	{
+		string s = "";
+		for (int i = 0; i < came31at.Size(); i++) s = s .. String.Format("%s came %d at (%.0f,%.0f), to him %d, now %s; ", far31[i] ? far31[i].GetClassName() : 'none', came31at[i], came31x[i], came31y[i], sees31[i], Where(far31[i]));
+		return s;
+	}
+	void VioletHome(Actor mo) { TakeDown(mo, 127); HangIn(mo, violet31, 128); h.carried = null; }     // (in one tic: fight 2 not sprung)
+	void Night31(Actor mo)
+	{
+		let rig = Map28Rig.Get();
+		Watch31(mo);
+		if (St() && Waited(2))
+		{
+			h.keepAmbushers = true;
+			let di = ThinkerIterator.Create("AjarDoor");
+			AjarDoor d;
+			while (d = AjarDoor(di.Next())) if (d.args[1] == 5 && TimeOf(d) == AjarThen.T_THEN) violet31 = d;
+			once31 = CVar.FindCVar("ajar_flipphase").GetInt() == 5;
+			mouths31 = Mouths();
+			came31 = Map28Rig.ArrivalWaiting();
+			int sk = G_SkillPropertyInt(SKILLP_ACSReturn);
+			Check("theArrivalPlaced", came31 == (sk <= 0 ? 2 : sk == 1 ? 3 : 4), String.Format("%d at skill %d", came31, sk));
+			Check("mouthsAtTheStartEndNothing", mouths31.IndexOf("243") < 0 && mouths31.IndexOf("shut") < 0 && Dep().mouths.Size() >= 2, String.Format("%s; %d lines", mouths31, Dep().mouths.Size()));
+			MachineOut(mo);
+			Clear(AjarThen.T_SIDE);
+			h.carried = null;
+			Pose(mo, 1600, 4352 + SY, 0);
+			HangIn(mo, clocked, 142);
+			h.carried = null;
+			Check("nothingSprungOnTheFifteenth", !rig.arrivalSet && Alive(AjarThen.T_THEN) == 0, String.Format("alive THEN %d", Alive(AjarThen.T_THEN)));
+			Next();
+		}
+		// (Waited(40): the words of the hanging long said)
+		if (St() && Waited(40)) Next();
+		if (St() && X(mo, (1760, 4352 + SY)))
+		{
+			Check("onTheThirteenth", TimeOf(mo) == AjarThen.T_THEN, Where(mo));
+			if (once31) { TakeDown(mo, 122); Check("theDoorDownAtOnce", h.carried == clocked && !clocked.frame && !shadow.frame, Doors()); }
+			Next();
+		}
+		// (he walks on from the frame's mouth, as he would)
+		if (St()) { if (W(mo, (1520, 4352 + OFF)) || Waited(12)) Next(); }
+		if (St())
+		{
+			if (tic - stepAt == 30) mo.angle = 0;        // (a look back at the frame, for the picture)
+			if (tic - stepAt == 40) level.MakeScreenShot();
+			if (Waited(48))
+			{
+				int n = 0;
+				string where_ = "";
+				let it = ThinkerIterator.Create("Actor");
+				Actor a;
+				// (while the leaf hangs one of them may walk back through it: the room on the 15th counts too)
+				while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && TimeOf(a) != AjarThen.T_NOW && TimeOf(a) != AjarThen.T_AFTER)
+				{
+					if (InBox(a, 1392, 4224 + OFF, 1660, 4480 + OFF) || InBox(a, 1392, 4224 + SY, 1660, 4480 + SY)) n++;
+					where_ = where_ .. Where(a) .. "; ";
+				}
+				int took = level.maptime - rig.arrivalSetAt;
+				Check("theCompanyCameAfterHim", n == came31 && took <= 65 && Map28Rig.ArrivalWaiting() == 0,
+					String.Format("%d of %d in the room, %d still to come, %d tics after the cause; %s", n, came31, Map28Rig.ArrivalWaiting(), took, where_));
+				Check("theWordsOnce", rig.arrivalSays == 1 && Said(Map28Rig.CAME_THROUGH), String.Format("%d times, first %d tics after the cause; said: %s", rig.arrivalSays, rig.arrivalSaidAt - rig.arrivalSetAt, h.said));
+				Check("theRoomAsTheFrameHasIt", once31 ? !Map28Rig.Shut(OFF) : Map28Rig.Shut(OFF), String.Format("the door's head %.0f", Map28Rig.HeadAt(OFF)));
+				Kill(AjarThen.T_THEN);
+				Clear(AjarThen.T_SIDE);
+				if (once31) { Done(); CVar.FindCVar("ajar_done").SetInt(1); }
+				Next();
+			}
+		}
+		// the way out built, one alive far off (the theatre's foyer), nobody else
+		if (St() && Waited(10))
+		{
+			Clear(AjarThen.T_THEN);
+			Clear(AjarThen.T_SIDE);
+			Pose(mo, 2700, 1296 + OFF, 0);
+			VioletHome(mo);
+			Check("theWayOutIsBuilt", h.wayOutBuilt && violet31.frame == F(128), Mouths());
+			Next();
+		}
+		if (St() && Waited(10))
+		{
+			Check("nobodyAliveNothingHeld", !Dep().mouthsHeld && MouthsAll(243, false), Night31State(mo));
+			far31.Clear();
+			far31.Push(PutAt31("DoomImp", Foyer31(128, 1500)));
+			Arrivals31(true);                     // (kept where it comes, out of his way, while he tries both mouths)
+			says31 = Dep().mouthSays;
+			brought31 = Dep().brought;
+			h.said = "";
+			Next();
+		}
+		if (St() && Waited(8)) Next();            // (counted every seventh tic)
+		if (St()) { mo.angle = 0; Keys(WALKKEY); if (Waited(50)) { Keys(); Check("theBrassMouthRefuses", mo.pos.x < 2800 - 15 && Dep().mouthsHeld && MouthsAll(0, true) && Dep().mouthSays == says31 + 1 && Said(Map28Depot.REFUSAL), Night31State(mo)); Next(); } }
+		if (St()) { Check("itIsBroughtToTheStairOrTheHall", Arrived31() == 1 && OutsideTheRoom31() == 1 && Dep().brought == brought31 + 1 && far31[0].target == mo, Came31s()); Next(); }
+		if (St() && Waited(60)) { h.said = ""; says31 = Dep().mouthSays; Next(); }
+		if (St() && W(mo, (2520, 1296 + OFF))) Next();
+		if (St()) { mo.angle = 180; Keys(WALKKEY); if (Waited(50)) { Keys(); Check("theFarSidesMouthRefuses", mo.pos.x > 2480 + 15 && Dep().mouthsHeld && Dep().mouthSays == says31 + 1 && Said(Map28Depot.REFUSAL), Night31State(mo)); Next(); } }
+		// let go: it walks to him, who stands in the night room
+		if (St()) { Pose(mo, 2700, 1296 + OFF, 135); LetGo31(); Next(); }
+		if (St() && (InRoom31(far31[0]) || Waited(400)))
+		{
+			Check("itWalksToHim", InRoom31(far31[0]) && far31[0].CheckSight(mo) && Dep().brought == brought31 + 1, Where(far31[0]) .. String.Format(" after %d tics", tic - stepAt));
+			Kill(AjarThen.T_THEN);
+			Next();
+		}
+		if (St() && Waited(10)) { Check("deadTheMouthsLetGo", !Dep().mouthsHeld && MouthsAll(243, false), Night31State(mo)); Next(); }
+		// five at once, small and large, from the theatre, the station, the check frame's room and the lane: each brought once,
+		// while he stands in the night room; all but the arachnotron walk to him
+		if (St())
+		{
+			brought31 = Dep().brought;
+			far31.Clear();
+			far31.Push(PutAt31("Arachnotron", Foyer31(128, 1450)));
+			far31.Push(PutAt31("Fatso", Station31(1200, 400)));
+			far31.Push(Put("Demon", 1500, 4352 + OFF, 0));
+			far31.Push(PutAt31("Cacodemon", Station31(900, 400)));
+			far31.Push(Put("DoomImp", 1700, 2050 + OFF, 0));
+			Arrivals31(false);
+			for (int i = 0; i < far31.Size(); i++) if (far31[i]) far31[i].bNoInfighting = true;
+			Next();
+		}
+		if (St() && ((Arrived31() == 5 && Seen31(mo) >= 4) || Waited(480)))
+		{
+			Check("fiveBroughtOnceEach", Arrived31() == 5 && OutsideTheRoom31() == 5 && Dep().brought == brought31 + 5, String.Format("%d brought in %d tics; ", Dep().brought - brought31, tic - stepAt) .. Came31s());
+			Check("allButTheArachnotronComeToHim", Seen31(mo) == 4 && !sees31[0], Came31s());
+			for (int i = 1; i < far31.Size(); i++) if (far31[i]) far31[i].DamageMobj(null, null, 100000, 'None', DMG_FORCED);
+			Next();
+		}
+		if (St() && Waited(100))
+		{
+			Check("theArachnotronIsLeftWhereItFits", far31[0] && Dep().InNightArea(far31[0].pos.xy) && Dep().brought == brought31 + 5 && Dep().mouthsHeld, Where(far31[0]) .. "; " .. Night31State(mo));
+			Pose(mo, 2690, 1472 + OFF, 0);
+			Next();
+		}
+		if (St() && Waited(2)) { Check("heSeesItFromTheHall", far31[0] && far31[0].CheckSight(mo), Where(far31[0])); Kill(AjarThen.T_THEN); Next(); }
+		if (St() && Waited(10)) { Check("allDeadTheMouthsLetGo", !Dep().mouthsHeld && MouthsAll(243, false), Night31State(mo)); Next(); }
+		// VIOLET down again: the mouths as they were; hung again: held again
+		if (St())
+		{
+			Pose(mo, 2700, 1296 + OFF, 0);
+			TakeDown(mo, 128);
+			Next();
+		}
+		if (St() && Waited(1))
+		{
+			Check("takenDownTheMouthsAreAsBefore", h.carried == violet31 && !h.wayOutBuilt && !Dep().mouthsHeld && Mouths() == mouths31, Night31State(mo) .. " (at the start " .. mouths31 .. ")");
+			Next();
+		}
+		// (VIOLET in his hands: the square's fight is sprung) hung again, then what comes dies
+		if (St() && Waited(6))
+		{
+			HangIn(mo, violet31, 128);
+			h.carried = null;
+			Next();
+		}
+		if (St() && Waited(1))
+		{
+			Check("hungAgainHeldAgain", h.wayOutBuilt && Dep().mouthsHeld && MouthsAll(0, true) && Dep().nightToCome > 0, Night31State(mo));
+			seenHeld31 = last31 = 0;
+			Next();
+		}
+		// everything that lives dies as it comes: held all the same until the last of the fight has come and died
+		if (St())
+		{
+			Kill(AjarThen.T_THEN);
+			if (Dep().nightToCome > 0)
+			{
+				last31 = tic;
+				if (Dep().mouthsHeld && MouthsAll(0, true)) seenHeld31++; else held31++;      // (held31: tics not held with one to come)
+			}
+			if ((!Dep().mouthsHeld && !Dep().nightToCome) || Waited(490))
+			{
+				int left = 0;
+				let it = ThinkerIterator.Create("AjarAmbush");
+				AjarAmbush a;
+				while (a = AjarAmbush(it.Next())) if (a.args[0] == 15) left++;
+				Check("heldUntilTheLastHasComeAndDied", left == 0 && held31 == 0 && seenHeld31 > 100 && !Dep().mouthsHeld && MouthsAll(243, false) && tic - last31 <= 15,
+					String.Format("held %d tics with some still to come, not held %d, let go %d tics after the last came; left %d; ", seenHeld31, held31, tic - last31, left) .. Night31State(mo));
+				Next();
+			}
+		}
+		// saved and loaded while held
+		if (St())
+		{
+			Clear(AjarThen.T_THEN);
+			Pose(mo, 2700, 1296 + OFF, 0);
+			far31.Clear();
+			far31.Push(Put("Demon", 1500, 4352 + OFF, 0));
+			Arrivals31(true);
+			Next();
+		}
+		if (St() && Waited(60))
+		{
+			Check("heldBeforeTheSave", Dep().mouthsHeld && MouthsAll(0, true) && Arrived31() == 1, Night31State(mo) .. "; " .. Where(far31[0]));
+			CVar.FindCVar("ajar_flipsave").SetInt(1);
+			Next();
+		}
+		if (St())
+		{
+			int ph = CVar.FindCVar("ajar_flipphase").GetInt();
+			if (ph == 1 && !killed31)       // (saved: this one dies, and the load brings it back)
+			{
+				killed31 = true;
+				Kill(AjarThen.T_THEN);
+				CVar.FindCVar("ajar_flipload").SetInt(1);
+			}
+			if (ph == 2)
+			{
+				Check("heldAfterTheLoad", !killed31 && Dep().mouthsHeld && MouthsAll(0, true) && far31[0] && far31[0].health > 0, Night31State(mo));
+				says31 = Dep().mouthSays;
+				h.said = "";
+				Next();
+			}
+		}
+		if (St()) { mo.angle = 0; Keys(WALKKEY); if (Waited(60)) { Keys(); Check("theMouthRefusesAfterTheLoad", mo.pos.x < 2800 - 15 && Dep().mouthSays == says31 + 1 && Said(Map28Depot.REFUSAL), Night31State(mo)); Kill(AjarThen.T_THEN); Next(); } }
+		if (St() && Waited(10)) { Check("deadAfterTheLoadTheMouthsLetGo", !Dep().mouthsHeld && MouthsAll(243, false), Night31State(mo)); out31 = true; Next(); }
+		if (St()) { mo.angle = 0; Keys(WALKKEY); }        // (WorldUnloaded: theMouthLetsHimOut)
 	}
 
 	// === MODE=6: views (tools/smoke_MAP28_6.cfg shoots at 70 n) ======================================================

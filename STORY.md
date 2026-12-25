@@ -228,7 +228,8 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
      before, and it never ran before. The test frame stands empty beside it, and AFTER its wreck;
    - the 15th, 11:45: Experiment 1 runs on it;
    - it is taken out and carried 36 hours back by the check frame (MAP28; point 6), to the depot.
-   - Told: "In the morning a door is found here. / You left it." (MAP28, decided 2026-12-20) and the depot's
+   - Told: "In the morning a door is found here. / You left it. It all begins with that." (MAP28, decided 2026-12-20,
+     its last words 2026-12-25) and the depot's
      tag; the test frame's plate, "TEST FRAME", and its tag, "FOUND HUNG / ON A TOWN BUS. / NOT OURS." Unsaid on
      purpose (Vadim, 2026-12-24): how it comes from the test frame on the 14th's evening to leaning NOW in
      MAP25's start hall. The game does not tell it; the book does ("Open, or unsaid on purpose", below).
@@ -441,9 +442,11 @@ anywhere is the time's (decided by Vadim's note of 2026-12-20, built in MAP30 on
   **The night of the 13th** (MAP28's depot and its last part; decided 2026-12-21): no door joins the times
   that night, and what fights him there followed him through the check frame from the 15th, as the first animals once
   came through rig 2 in the same room (point 6). So his errand brings the leak a day and a half early: one more mend that is a
-  cause. Decided only: the level gives no reason (the wicket's "Something of another time is still alive
-  here." is the nearest). Whether and how it is shown, and whether all of that night's company is dead
-  before the 14th, which THEN's peace in MAP22, MAP24 and MAP29 needs: `PLAN.md`, "Owed", MAP28.
+  cause. The level shows it (built 2026-12-25): as he steps out of the check frame on the 13th, three
+  imps and a demon come in the same room, "Something came through after you." And THEN's peace on the 14th, which
+  MAP22, MAP24 and MAP29 need, is kept: the night room lets him out only when all that came that night is dead
+  ("Something of another time is still alive here. / The night cannot be left like that."). `PLAN.md`,
+  "MAP28: the night's company, as built".
 - Why the 15th stands still while the forty-year door hangs in the big machine (MAP28): unsaid on purpose;
   it is a rule of the puzzle and the level teaches it by play.
 - **Which time am I in:** decided 2026-12-20 (Vadim played the trial: "they look good"). In MAP22 to MAP30 (not
