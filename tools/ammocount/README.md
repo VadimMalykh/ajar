@@ -15,3 +15,8 @@ launcher picked up in the green room.
 `map29runs.py` for its fought runs. They touch none of the files above. In the `ajar-tools` image, `tools/ammocount` mounted at /a:
 `python3 /a/map29.py extract <ajar.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map29.py table | items | monsters | walk | sim | edge | mend`
 (what each prints is at its top); `python3 /a/map29runs.py <out of tools/fought.sh MAP29 52>`.
+
+**MAP22's** (task `map22-ammo-count`, 2026-12-25): `map22.py` (its geometry is `map29.py`'s, imported) and `map22runs.py` (with `map29runs.py`'s parse).
+Run as MAP29's: `python3 /a/map22.py extract <ajar.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map22.py turn | parts | items | monsters | walk |
+sim | places | skills | mend` (`ORDER=best|walk|worst`, `MORE=1` with the optional parts, `COME=0` with NOW's standing companies left where they stand);
+`needs` asks the door model and wants `tools/` mounted at /tools. `python3 /a/map22runs.py <out of tools/fought.sh MAP22 58> [areas]`.
