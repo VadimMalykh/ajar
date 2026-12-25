@@ -6,7 +6,7 @@
 // of the gate THEN). The gate THEN: a bolted door (sector tag 2202, its bolt side line 311) across the night room,
 // opened by crossing the line north of frame 125. Far sides NOW / THEN: RED 201/221 the theatre's foyer, BLUE
 // 202/222 the night room, GREEN 203/223 door 3 (there is no GREEN), YELLOW 204/224 the depot. Fixed doorways:
-// 1 the hotel and 2 the station (THEN), 10 the hotel NOW (door 1 of the old bus); door 8 of the 10 to door 1 of the 20, 3 NOW and 4 THEN; the pit under the
+// 1 the hotel and 2 the station (THEN), 10 the hotel and 11 the station NOW (doors 1 and 5 of the old bus); door 8 of the 10 to door 1 of the 20, 3 NOW and 4 THEN; the pit under the
 // stage door to door 2 of the 20, 5 and 6; door 4 of the 20 to the observatory's library, 7 and 8. Locked doors:
 // the museum's on the square (key 1; mouth line 301 NOW, 321 THEN), the dome's (key 2; 302, 322), the shelter's
 // brass door THEN (keys 3 and 4; 310). Key 3 lies on the dome's floor NOW.
@@ -449,6 +449,9 @@ class AjarFireStairHeldNow : AjarFireStairHeld {}
 //      what the clocked door in 122 does to it; both shot: the level's total unchanged, two kills more
 //   25 the hotel NOW behind door 1 (Hotel25, below; TIMEOUT=600): its company, no door, key or frame; through the doorway
 //      both ways; its rooms open and nailed; the side frames' traces; the gallery's bones by the law; views at the end
+//   28 the station NOW behind door 5 (Station28, below; TIMEOUT=1200): lamp 5 lit; its company of nine where MAP10 has
+//      them, not woken by the turn, each group met and shot; no door, key or frame, no YELLOW, no Stray door's place; walked
+//      on foot, in by door 5 and out; the ambush THEN come and killed: its bones NOW where each fell; views on the way
 //   58 the fought walk (foughtwalk.zs): the walk of mode 1 on foot with the monsters in and no god mode, the hand fighting
 //      what it sees; the walk's own checks run with it, but for the posed ones (tools/fought.sh MAP22 58)
 class DayReturnTest : EventHandler
@@ -833,11 +836,12 @@ class DayReturnTest : EventHandler
 			Check("nobodyThenInPeace", MonstersThen() == 0, String.Format("%d alive then", MonstersThen()));
 			Info(String.Format("pick-ups lying then at the start: %d", ItemsThen()));
 			if (mode == 25) Hotel25Start();                   // (its company counted before it is removed)
+			if (mode == 28) Station28Start();                 // (its company stays)
 			if (mode != 2 && mode != 14 && !fought)           // (14: the turn's companies come to the gate)
 			{
 				let mi = ThinkerIterator.Create("Actor");
 				Actor a;
-				while (a = Actor(mi.Next())) if ((a.bIsMonster && !(mode == 24 && a is "AjarLodger")) || (mode == 24 && a is "AjarAmbush")) a.Destroy();
+				while (a = Actor(mi.Next())) if ((a.bIsMonster && !(mode == 24 && a is "AjarLodger") && !(mode == 28 && nine28.Find(a) < nine28.Size())) || (mode == 24 && a is "AjarAmbush")) a.Destroy();
 			}
 		}
 		cur = 0;
@@ -859,6 +863,7 @@ class DayReturnTest : EventHandler
 		else if (mode == 24) Lodgers24(mo);
 		else if (mode == 25) Hotel25(mo);
 		else if (mode == 27) Door3(mo);
+		else if (mode == 28) Station28(mo);
 		if (mode == 14 && watching) GateWatch();
 		Drive(mo);
 		if (tic % 70 == 0 && mode != 3 && mode != 12 && mode != 14 && mode != 15 && mode != 16 && mode != 23 && mode != 26) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
@@ -1561,7 +1566,7 @@ class DayReturnTest : EventHandler
 		V(mo, "THEN from the start: the square by day, the new bus, the day sky", -64, OFF - 592, 90, -6);
 		V(mo, "NOW from the start: MAP10's square at night, the old bus", -64, -592, 90, -6);
 		V(mo, "THEN the bus nearer: plates 1 to 6, RED in door 2", -64, OFF - 300, 90);
-		V(mo, "NOW the bus nearer: stone in 5, frame 101, the plate of 4 lost", -64, -300, 90);
+		V(mo, "NOW the bus nearer: the station in 5, frame 101, the plate of 4 lost", -64, -300, 90);
 		V(mo, "THEN along the bus from its west end", -360, OFF - 160, 20);
 		V(mo, "THEN door 6 (frame 123, brass) from the shelter", 320, OFF - 180, 90);
 		V(mo, "NOW door 6: brass, stone in it", 320, -180, 90);
@@ -2918,8 +2923,8 @@ class DayReturnTest : EventHandler
 		}
 		if (S()) { mo.bInvisible = true; Next(); }
 		V25(mo, "NOW door 1 from the square", -320, -150, 90);
-		V25(mo, "NOW the old bus from the square: door 1 open, 5 stone", -120, -300, 100);
-		V25(mo, "NOW the route board: 1 lit", 440, -130, 0);
+		V25(mo, "NOW the old bus from the square: doors 1 and 5 open", -120, -300, 100);
+		V25(mo, "NOW the route board: 1 and 5 lit", 440, -130, 0);
 		V25(mo, "NOW the lobby from its doorway: frame A's rectangle poured full", HX + 256, 60, 66, 10);
 		V25(mo, "NOW frame A's rectangle close", HX + 384, 210, 90, 30);
 		V25(mo, "NOW the gallery from the lobby: the baron's bones", HX + 256, 180, 76, -14);
@@ -2931,6 +2936,262 @@ class DayReturnTest : EventHandler
 		V25(mo, "NOW 106's door nailed up", HX - 1120, 262, 270);
 		V25(mo, "NOW from the lobby back through the doorway: the square", HX + 256, 130, 270);
 		if (S()) { mo.bInvisible = false; Info("views done"); Next(); }
+		if (S()) Done();
+	}
+
+	// === MODE=28: the station NOW behind door 5 of the old bus (PLAN.md, "MAP22: the station NOW behind door 5") =======
+	Array<Actor> nine28, came28;
+	Array<double> diedX28, diedY28;
+	bool InStationNow(Vector2 p) { return p.x > SX - 300 && p.x < SX + 2700 && p.y > -120 && p.y < 2700; }
+	bool InStationThen(Vector2 p) { return InStationNow(p - (0, OFF)); }
+	// one of the nine: the class at its place in MAP05's coordinates, asleep
+	int NineAt(string cls, double x, double y)
+	{
+		int n = 0;
+		for (int i = 0; i < nine28.Size(); i++)
+			if (nine28[i] && nine28[i].GetClassName() == cls && (nine28[i].pos.xy - (SX + x, y)).Length() < 1) n++;
+		return n;
+	}
+	int NineAtTheirPlaces()
+	{
+		return NineAt("ZombieMan", 256, 460) + NineAt("ZombieMan", 120, 1100) + NineAt("ZombieMan", 400, 1100)
+			+ NineAt("DoomImp", 460, 320) + NineAt("DoomImp", 128, 768) + NineAt("Spectre", 900, 640) + NineAt("Spectre", 1300, 700)
+			+ NineAt("HellKnight", 1440, 1150) + NineAt("Cacodemon", 1000, 1160);
+	}
+	int NineAsleep()
+	{
+		int n = 0;
+		for (int i = 0; i < nine28.Size(); i++) n += nine28[i] && nine28[i].health > 0 && !nine28[i].target;
+		return n;
+	}
+	// the group a place of the station belongs to: 0 the concourse, 1 the tracks, 2 the far platform (the nine's places)
+	int Group28(Actor a) { return a.SpawnPoint.x < SX + 512 ? 0 : a.SpawnPoint.y < 1024 ? 1 : 2; }
+	void Station28Start()
+	{
+		int doors, keys, frames, props, squares, berserks, packs;
+		string what = "";
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (!InStationNow(a.pos.xy)) continue;
+			if (a is "AjarFrame") { frames += a.args[0] != 261; what = what .. String.Format(" frame %d", a.args[0]); }
+			if (a is "AjarDoor") { doors += !(a.args[3] == 1); what = what .. String.Format(" door (%d, %d, %d, %d)", a.args[0], a.args[1], a.args[2], a.args[3]); }
+			keys += a is "Key";
+			props += a is "AjarOldBones";
+			berserks += a is "Berserk";
+			packs += a is "Backpack";
+			if (!a.bIsMonster) continue;
+			nine28.Push(a);
+			squares += a.tid == AjarDayReturn.SQUARE_TID;
+		}
+		Check("nineWhereMap10HasThem", nine28.Size() == 9 && NineAtTheirPlaces() == 9, String.Format("%d monsters, %d at their places", nine28.Size(), NineAtTheirPlaces()));
+		Check("notTheSquaresCompany", squares == 0);
+		Check("noDoorNoKeyNoFrame", doors == 0 && keys == 0 && frames == 0, String.Format("%d doors, %d keys, %d frames but the doorway's;", doors, keys, frames) .. what);
+		Check("noFixedBones", props == 0, String.Format("%d", props));
+		Check("berserkAndBackpack", berserks == 1 && packs == 1, String.Format("%d and %d", berserks, packs));
+		Check("yellowLeansThenOnly", yellow && InStationThen(yellow.pos.xy) && !yellow.frame, yellow ? Where(yellow) : "no YELLOW");
+		int portals = 0;
+		for (int i = 0; i < level.lines.Size(); i++)
+			if (level.lines[i].special == 156 && InStationNow(level.lines[i].v1.p)) portals++;
+		Check("noStrayPlaceOneWayIn", portals == 1, String.Format("%d portal lines in the station NOW", portals));
+	}
+	// the route board NOW: lamp n's picture (16 of the wall each, from (512, -56) southwards)
+	string Lamp(int n)
+	{
+		double y = -56 - 16 * (n - 1) - 8;
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			let l = level.lines[i];
+			if (l.v1.p.x != 512 || l.v2.p.x != 512 || min(l.v1.p.y, l.v2.p.y) > y || max(l.v1.p.y, l.v2.p.y) < y) continue;
+			for (int k = 0; k < 2; k++)
+			{
+				if (!l.sidedef[k]) continue;
+				string t = TexMan.GetName(l.sidedef[k].GetTexture(Side.mid));
+				if (t.Left(3) == "AJR") return t;
+			}
+		}
+		return "none";
+	}
+	int StationBones(class<Actor> cls)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create(cls);
+		Actor a;
+		while (a = Actor(it.Next())) n += InStationNow(a.pos.xy);
+		return n;
+	}
+	// seen by group g with no cheat on him: every one of it wakes; then what is left of it is shot (they hit one another)
+	void Meet28(Actor mo, int g, int n, string what)
+	{
+		if (S())
+		{
+			if (First()) mo.player.cheats &= ~CF_NOTARGET;
+			int up = 0, dead = 0;
+			for (int i = 0; i < nine28.Size(); i++)
+			{
+				let a = nine28[i];
+				if (a && Group28(a) == g) up += a.target || a.health <= 0;
+			}
+			if (up < n && Age() < 700) return;
+			for (int i = 0; i < nine28.Size(); i++)
+			{
+				let a = nine28[i];
+				if (!a || Group28(a) != g) continue;
+				if (a.health > 0) a.DamageMobj(mo, mo, a.health + 1000, 'None');
+				dead += a.health <= 0;
+			}
+			Check(what .. "MetAndShot", up == n && dead == n, String.Format("%d of %d awake in %d tics, %d dead", up, n, Age(), dead));
+			mo.player.cheats |= CF_NOTARGET;
+			Next();
+		}
+	}
+	// the ambushers still to come whose place is in the box (MAP05's coordinates), THEN
+	int ToCome28(double x1, double y1, double x2, double y2)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("AjarAmbush");
+		Actor a;
+		while (a = Actor(it.Next()))
+			n += a.pos.x >= SX + x1 && a.pos.x <= SX + x2 && a.pos.y >= OFF + y1 && a.pos.y <= OFF + y2;
+		return n;
+	}
+	void Come28(Actor mo, double x1, double y1, double x2, double y2, double x, double y, double ang)
+	{
+		if (S()) Put(mo, SX + x, OFF + y, ang);
+		if (S())
+		{
+			First();
+			if (ToCome28(x1, y1, x2, y2) && Age() < 700) return;
+			Check(String.Format("allComeAt_%d_%d", x1, y1), !ToCome28(x1, y1, x2, y2), String.Format("%d still to come after %d tics", ToCome28(x1, y1, x2, y2), Age()));
+			Next();
+		}
+	}
+	void Station28(Actor mo)
+	{
+		if (S())                                               // of what the turn brings only the station's company is to come
+		{
+			Array<Actor> all;
+			let it = ThinkerIterator.Create("AjarAmbush");
+			Actor a;
+			int kept = 0;
+			while (a = Actor(it.Next())) { if (InStationThen(a.pos.xy)) kept++; else all.Push(a); }
+			for (int i = 0; i < all.Size(); i++) all[i].Destroy();
+			h.keepAmbushers = true;
+			Check("sixteenToComeThen", kept == 16, String.Format("%d", kept));
+			Next();
+		}
+		if (S())
+		{
+			Check("lamp5Lit", Lamp(5) == "AJR57" && Lamp(1) == "AJR17" && Lamp(3) == "AJR30" && Lamp(6) == "AJR60", String.Format("1 %s, 3 %s, 5 %s, 6 %s", Lamp(1), Lamp(3), Lamp(5), Lamp(6)));
+			mo.bInvisible = true;
+			Next();
+		}
+		V25(mo, "NOW door 5 open and the route board from the square", 60, -200, 33);
+		V25(mo, "NOW the concourse, its company", SX + 256, 60, 90);
+		V25(mo, "NOW the tracks from platform 1, two spectres", SX + 560, 460, 20, 4);
+		V25(mo, "NOW the far platform, its company, plain wall behind it", SX + 640, 1110, 10);
+		V25(mo, "NOW the far platform: the wall where MAP10 has a Stray door's place, and where YELLOW leaned THEN", SX + 1080, 1060, 38);
+		V25(mo, "NOW the vestibule's doorway: the square", SX + 384, 100, 270);
+		// the turn does not wake them (nobody has been at door 5 yet: they see through it as through any open door)
+		if (S()) { mo.bInvisible = false; Put(mo, -192, OFF + 1064, 90); }       // (from the fitters' trial frame)
+		if (S()) Use(mo, 90);
+		if (S()) Put(mo, 64, OFF - 120, 90);
+		if (S()) Go(mo, 64, OFF - 28);
+		if (S()) Use(mo, 90);
+		if (S()) Wait(70);
+		if (S())
+		{
+			Check("theTurn", DR().turned && F(124).door == clocked, h.said);
+			Check("theTurnDoesNotWakeThem", NineAsleep() == 9 && NineAtTheirPlaces() == 9, String.Format("%d asleep, %d at their places", NineAsleep(), NineAtTheirPlaces()));
+			Check("noBonesBeforeAnyoneFell", StationBones("AjarThenCorpse") == 0, String.Format("%d", StationBones("AjarThenCorpse")));
+			Next();
+		}
+		// in by door 5 of the old bus; each group met and shot
+		if (S()) Put(mo, 192, -64, 90);
+		if (S()) Through(mo, 90);
+		if (S()) { Check("inByDoor5", InStationNow(mo.pos.xy) && !InThen(mo) && abs(mo.pos.x - (SX + 384)) < 32 && mo.pos.y > 0 && mo.pos.z == 0, Where(mo)); Next(); }
+		if (S()) Go(mo, SX + 384, 180);
+		Meet28(mo, 0, 5, "concourse");
+		if (S()) Put(mo, SX + 600, 660, 0);
+		Meet28(mo, 1, 2, "tracks");
+		if (S()) Put(mo, SX + 720, 1130, 0);
+		Meet28(mo, 2, 2, "farPlatform");
+		// the whole of it on foot: the concourse, the far platform, down on to the tracks, up the steps, out by door 5
+		if (S()) Put(mo, SX + 384, 90, 90);
+		if (S()) Go(mo, SX + 392, 466);
+		if (S()) Go(mo, SX + 392, 1106);
+		if (S()) Go(mo, SX + 520, 1154);
+		if (S()) Go(mo, SX + 1120, 1200);
+		if (S()) Push(mo, 90, 40);
+		if (S()) { Check("noStrayPlaceButWall", mo.pos.y <= 1264.1 && mo.pos.y > 1250 && !InThen(mo) && InStationNow(mo.pos.xy), Where(mo)); Next(); }
+		if (S()) Go(mo, SX + 1640, 1250);
+		if (S()) Use(mo, 0);
+		if (S()) { Check("noYellowOnTheFarPlatform", !h.carried && abs(mo.pos.x - (SX + 1640)) < 24 && abs(mo.pos.y - 1250) < 24, Where(mo)); Next(); }
+		if (S()) Go(mo, SX + 740, 1100);
+		if (S()) Go(mo, SX + 740, 700);
+		if (S()) { Check("downOnTheTracks", mo.pos.z == -64 && InStationNow(mo.pos.xy), Where(mo)); Next(); }
+		if (S()) Go(mo, SX + 1952, 580);
+		if (S()) Go(mo, SX + 1952, 400);
+		if (S()) { Check("upTheStepsToPlatform1", mo.pos.z == 0 && InStationNow(mo.pos.xy), Where(mo)); Next(); }
+		if (S()) Go(mo, SX + 560, 400);
+		if (S()) Go(mo, SX + 392, 400);
+		if (S()) Go(mo, SX + 384, 90);
+		if (S()) Through(mo, 270);
+		if (S()) { Check("outByDoor5", abs(mo.pos.x - 192) < 32 && mo.pos.y < 0 && mo.pos.y > -200 && !InThen(mo), Where(mo)); Next(); }
+		// the ambush THEN: all sixteen come, live a while, are killed; NOW the bones of each where it fell
+		Come28(mo, 520, 10, 820, 200, 690, 205, 270);
+		Come28(mo, 520, 512, 2040, 815, 1280, 660, 180);
+		Come28(mo, 520, 1025, 1600, 1200, 1060, 1100, 180);
+		if (S()) Wait(70);
+		if (S())
+		{
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			int dead = 0;
+			while (a = Actor(it.Next())) if (a.bIsMonster && InStationThen(a.pos.xy)) { came28.Push(a); dead += a.health <= 0; }
+			Check("sixteenCameThen", came28.Size() == 16, String.Format("%d", came28.Size()));
+			Check("theLivingLeaveNoBonesNow", StationBones("AjarThenCorpse") == dead, String.Format("%d bones, %d dead already", StationBones("AjarThenCorpse"), dead));
+			for (int i = 0; i < came28.Size(); i++)
+			{
+				a = came28[i];
+				diedX28.Push(a.pos.x);
+				diedY28.Push(a.pos.y);
+				if (a.health > 0) a.DamageMobj(null, null, a.health + 1000, 'None');
+			}
+			Next();
+		}
+		if (S()) Wait(105);
+		if (S())
+		{
+			int right = 0, arach = 0;
+			double far = 0;
+			string bad = "";
+			let it = ThinkerIterator.Create("AjarThenCorpse");
+			AjarThenCorpse c;
+			while (c = AjarThenCorpse(it.Next()))
+			{
+				if (!InStationNow(c.pos.xy)) continue;
+				int i = came28.Find(c.who);
+				if (i >= came28.Size()) continue;
+				double d = (c.pos.xy + (0, OFF) - (diedX28[i], diedY28[i])).Length();
+				far = max(far, d);
+				if (d < 2 && c.pos.z == FZ(c.pos.x, c.pos.y)) right++;
+				else bad = bad .. String.Format(" %s off by %.1f", c.who.GetClassName(), d);
+				if (c.who.GetClassName() == "Arachnotron") { arach++; Info(String.Format("the arachnotron's bones at (%.0f,%.0f,%.0f)", c.pos.x, c.pos.y, c.pos.z)); }
+			}
+			Check("bonesNowWhereEachFell", right == 16 && StationBones("AjarThenCorpse") == 16, String.Format("%d of 16 at their twins, the furthest %.1f off;", right, far) .. bad);
+			Check("theArachnotronsAmongThem", arach == 1);
+			Check("noneOfThemAStep", StationBones("AjarKennelStep") == 0, String.Format("%d steps", StationBones("AjarKennelStep")));
+			mo.bInvisible = true;
+			Next();
+		}
+		V25(mo, "NOW the bones on the tracks, from platform 1", SX + 1000, 440, 45, 12);
+		V25(mo, "NOW the bones on the far platform", SX + 560, 1110, 5, 6);
+		V25(mo, "NOW the bones in the waiting room", SX + 760, 40, 125, 20);
+		V25(mo, "THEN the concourse, from the same spot", SX + 256, OFF + 60, 90);
+		V25(mo, "THEN the far platform, from the same spot: YELLOW", SX + 1080, OFF + 1060, 38);
+		if (S()) { mo.bInvisible = false; CVar.FindCVar("ajar_done").SetInt(1); Info("views done"); Next(); }
 		if (S()) Done();
 	}
 
