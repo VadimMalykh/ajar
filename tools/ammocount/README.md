@@ -55,3 +55,8 @@ lie in the hall (`BUILT`), `built` reckons it as it is and without them, and `me
 **MAP24's** (task `map24-ammo-count`, 2026-12-25): `map24.py` (the reckoning is `map22.py`'s `sim()`, the geometry `map29.py`'s, the shortest way on foot `map27.py`'s, all imported); no runs file yet.
 Run as MAP17's, on the plain package (the classic one has no MAP24): `python3 /a/map24.py extract <ajar.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map24.py route | table | items | monsters | walk | sim |
 orders | strict | off | places | skills` (`ORDER=walk|best|worst`, `HALL=way|first|come` for where the hall NOW is met, `FAR=320`, `KNOWN=1`, `SOULS=1`, `BARS=0`); `needs` asks the door model which orders are open and wants `tools/` mounted at /tools.
+
+**MAP20's** (task `map20-ammo-count`, 2026-12-25): `map20.py` (the reckoning is `map22.py`'s `sim()`, the geometry `map29.py`'s, the shortest way `map27.py`'s on a grid of 16, all imported; its own: the water, each piece of the way at its basins' levels); no runs file yet.
+Run as MAP24's, on either package (the classic one has the cistern's wing): `python3 /a/map20.py extract <ajar.pk3 or ajar-classic.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map20.py route | table | items | monsters | walk | sim |
+orders | strict | mend | off | places | skills` (`ORDER=walk|best|worst`, `FAR=320`, `KNOWN=1`, `SOULS=1`, `DOCK=1` with the quay's few come out into the yard, `HEAR=1` with the upper floor's come into the corridor, `DROWN=1` with the cells' company drowned, `MORE=1` with what lies off the way).
+1,024 orders: `strict` and `mend` take 5 to 10 minutes each.
