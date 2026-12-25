@@ -352,9 +352,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
   fights that cannot be won on the supplies given (`budget.py` counts, nobody has fought).
-  *Wired so far: MAP17, MAP30, since 2026-12-24 MAP21 and MAP29, and since 2026-12-25 MAP22, MAP23, MAP24, MAP27 and MAP28*
-  (`tools/fought.sh`; "The fought walk: MAP21's and MAP29's walks" and the five walks' own sections, at the end); the
-  other maps not yet (19, 20, 25 need their legs walked first).
+  *Wired so far: MAP17, MAP30, since 2026-12-24 MAP21 and MAP29, and since 2026-12-25 MAP20, MAP22, MAP23, MAP24, MAP27 and MAP28*
+  (`tools/fought.sh`; "The fought walk: MAP21's and MAP29's walks" and the six walks' own sections, at the end); the
+  other maps not yet (19, 25 need their legs walked first).
 - **A pistol start counted, map by map** (the rule in "Combat", Vadim 2026-12-25). Counted so far, each from the pistol and 50 bullets,
   short by at 1.25 on skill 3, the way only: **MAP27** 0 (with its three boxes of shells), **MAP29** 0, **MAP30** 0 (as built, the market passed by),
   **MAP22** 0 if he goes NOW first at the turn, 36 if he stands THEN and fights the two waves first (its station NOW is not in the count),
@@ -363,8 +363,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   by that task), **MAP17** 0 in all 120 orders (nothing built for it; up to 14 in some orders for one who leaves what lies far off his way),
   **MAP23** 0 in all 20 orders, the whole house coming at his first shot, also if he is drawn to the big run's gateway at the start (with its
   plasma rifle and cell pack in the hall, built 2026-12-25; was 4, 0 to 28, and 22, 0 to 46), **MAP24** 0 in all nine orders (nothing built
-  for it; not yet held against fought runs). The others are not counted: 18 to 20, 25, 26 and 31 to 34 have no fought walk either; 1 to 16
-  were never counted. **C**.
+  for it; not yet held against fought runs), **MAP20** **8** in the walk's order, 8 to 73 over 1,024 orders, all of the 8 as the cooling hall's cells
+  open (counted 2026-12-25; **not mended yet, to build**: Claude's pick is the count's mend 1, a plasma rifle and a box of shells on the walkway's
+  west end, in "Where the fourth session of 2026-12-25 left off", at the end; its fought walk, MODE 64, ran dry too). The others are not counted:
+  18, 19, 25, 26 and 31 to 34 have no fought walk either; 1 to 16 were never counted. **C**.
 - **MAP23's fought walk (MODE 60): the hall's step failed in 1 run of 6** (2026-12-25, the last round of `fought-map23`): `walkTo_128_1320`
   in the hall NOW, run 3 of the round. A Baron of Hell and an arch-vile that the hand spares (the level's specimens, by tid) stood in the hall and
   killed him 9 times at steps 11 and 12 until the step's time ran out; the walk went on and left the level. Not looked into: whether the walk's
@@ -385,6 +387,19 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   MAP22's THEN", at the end): against MAP22 THEN only the level's own and the reference's mends are left.
   **MAP30 NOW and THEN brought to MAP22's 2026-12-13** (task `square-30`; "MAP30: the square's dressing at four times,
   NOW's sky", at the end); BEFORE and AFTER carry the same things by the level's rules.
+
+### MAP10 "All Change"
+
+- **Key 2 can be done without** (found 2026-12-25, task `map22-key2-needed`, after Vadim's "in map22 it looks like key 2
+  is not actually needed (and maybe same in map10, not sure)"). MAP10's model with the empty-handed way in by the
+  library's side passage added reaches the exit without key 2 in 10 door actions, 0 stuck, the secret way out too: in
+  by the passage with empty hands, for BLUE ("MAP22: key 2 is needed", at the end, its MAP10 paragraph). The design
+  meant the key ("BLUE is under the observatory's dome, behind the depot's key", `tools/map_hinges10.py:54-55`), so it
+  is a bug, not a choice. Not mended; MAP10's play is unchanged, its passage mouth only got MAP22's steel door,
+  standing open with its bolt drawn (looks). Claude's plan: the same door shut and bolted on the passage's side, as
+  MAP22's NOW has it (the same place, the same hour), proved in MAP10's model first: solvable, no stuck state with
+  the stair top's squeeze and a door in hand, no solution without key 2; then MAP10's smoke modes and its fought
+  walk if it has one.
 
 ### MAP17 "Made to Order"
 
@@ -464,6 +479,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP20 "High Water"
 
+- **The ammunition, counted 2026-12-25: short from a pistol start**, by 8 shells at a fair aim in the walk's order (8 to 73 over the orders), as the cooling
+  hall runs dry and its cells open ("MAP20's ammunition counted against its monsters", at the end). **Owed: the mend.** Proposed: a plasma rifle and a box
+  of shells on the walkway, where he comes into the cooling hall: 0 in every order. The cross-check against fought runs is to come (the walk is being
+  wired in the task `fought-map20`). **C**.
 - The cell under the deep end was built 2026-12-02 ("MAP20: the cell under the deep end (built
   2026-12-02)"), with a second answer to it accepted ("The race", there).
 - The more active music for the second half (Vadim, 2026-12-02, owed for a few hours: "let's do music too, not
@@ -525,6 +544,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   and the vestibule's shells, as built", at the end.
 
 ### MAP22 "Day Return"
+
+- **MODE 28 fails one check, on main's package too** (seen 2026-12-25, task `map22-key2-needed`):
+  `bonesNowWhereEachFell`, one body 7.5 and 4.4 off in two runs of the task's build, two bodies up to 42.9 off on
+  main's package of that day. Not from the bolted door; cause not looked for. To do: find whether the bodies NOW
+  really lie off where each fell THEN (a defect he would see) or the check's measure is too tight, and mend that.
 
 **Played by Vadim, 2026-12-23: "map22 and 26 were also played, all good (for side frames)."** That closes his play
 of the lobby on its side, of room 106 after its three mends and of the lobby's frame as a secret under its hatch
@@ -1378,6 +1402,11 @@ builds it:
   ("MAP28: the court's steps climbable, the dressing's leftovers (2026-12-25)", at the end). The bridge's notice now stands
   at the deck's south end at both times: THEN the barrier, NOW its board fallen there, gone once the bridge is blown;
   no board at the knoll end at either time (task `map28-sign`, "MAP28: the bridge's notice at one end", at the end).
+- **The court's west wall is not MAP07's** (seen 2026-12-26, with the steps made climbable; so since 2026-12-09): in MAP07 the court's west side is
+  the building's front, 512 high, with a narrow gap to the lane; MAP28 has the garden wall there, 152 high, with treetops over it and the stile's
+  door shut in it, at both times. On the 13th at night both maps show the place at the same time, so by "the same place is
+  identical" one of them is wrong. Not changed: MAP07's high wall here would hide part of the wood, and by day the hills, from the
+  top step. His to say which map is right; then a task of its own. **C**.
 - ~~**The last part: the square at night, the bus, the night room** (owed; outline in "MAP28: Vadim's answers of
   2026-12-08; the last part", at the end). The level as built ends at a line across the lane: he read it as not
   finished ("At least there should be the bus, right. Or it's some alternative past? Also if it's exit already -
@@ -77246,6 +77275,296 @@ foughtwalk.zs) is main's own newer code, not in this branch yet. `portalcheck MA
 15 (14), 19 (29); the label's test, mode 1 (91 in twelve levels; its mode 2 is pictures). MAP30's (but 12, and 52 again) and the end's ran on the first build with this branch's scripts put in, MAP21's, MAP29's and the label's on
 the second; between the second and the last only pictures changed (the flank's foot, the vestibule's top rise). Not run: the modes that only take pictures, MAP21's fought walk (50; no floor or wall moved there), and MAP30's others
 (the companies, the bus, the square), which none of this touches.
+
+## The fought walk: MAP20's walk (2026-12-25, task fought-map20; a worker on Opus for Claude on Fable)
+
+The next map on the tool, after "The fought walk: MAP24's walk" (above). Test code only: no map, nothing a player meets.
+`tools/fought.sh MAP20 64 <out>`; a run is 56,000 to 66,000 tics, 30 to 40 minutes with other work on the machine (`TIMEOUT=3600` or more).
+
+**How it is wired.** `AjarFoughtWalk.On()` names it, so `ajar.zs` leaves the monsters in; the ambushers stay too (`keepAmbushers`). Mode 1's `Whole` could not be
+used as it stands, as MAP24's `Way` was: it sends every door it takes down back to where it leant, and a player can put a door down only into a frame. So MODE 64 has ops of its own
+(`FoughtWay`, `map20.zs`), in mode 1's order and with its checks by their names; an op writes down errands (`Walk`, `Fetch`, `Bring`, `OpenIt`), `Feet` does them one after the other,
+and until they are done, and while the hand holds the walk, the ops' clock stands. Mode 1 is untouched. No god mode, no "no target", nobody taken out by the test.
+- *The legs*: the level as 123 points and 174 ways between them (`POINTS`, `WAYS`), some one-way (a drop), some only while a gate stands open, with empty hands, or up out of a basin while its water stands
+  high enough. The shortest is looked for from where he is (`FindLeg`), so a fight that took him elsewhere costs nothing. No nearer for four seconds: looked for anew; then given up, and the next check says so.
+- *Every door is carried from frame to frame in his hands.* The order that needs no door put down: BLUE 101, 102; GREEN 111, 112, 113; one leaf of the Pair to 121, the other into 113 for
+  GREEN, GREEN into 102 for BLUE, BLUE to 111 (the pipe); the leaf from 113 into 111 for BLUE, BLUE to 109. At the lock the leaf from 121 waits in 131 while the lock is dry; BLUE goes into 131 for it, the leaf into 133 while BLUE
+  is fetched, and out of 133 for BLUE; that leaf to 108, its twin out of 111 to 107; GREEN out of 102 to 161 and on through the filter house. (Mode 1 hangs a leaf alone in 135 with its twin nowhere; with both leaves hung, 135 is a pipe.)
+- *The exit door* falls shut behind him during a fight: USE again on the way, from the side he stands on.
+- *Left out*: mode 1's checks of the script itself (how a door is held, the rate, a door taken down and hung again at the way out, the doors opened dry), and those of doors sent back to where they leant. So 107 checks, not 124.
+- *No set-down is left.* GREEN is fetched where the wings put it, deep in the cistern (the classic package's, the one that is played).
+
+**The water.** He swims by the engine's plain movement: the walk key ahead, the jump key while the point lies higher, looking down to dive (`Swim`, as MODE 2's swimmer). There is no
+swimming system. Two things had to be known. The engine pulls a swimmer down in every tic it sees no key held, so the keys stay set after the move; else he bobs a step under the ledge for ever.
+And the hand began no fight without a floor under him, so the cacodemons over the plunge bath killed him without a shot. It has a switch now, `swims` (`foughtwalk.zs`), which only this walk sets: afloat he
+aims, shoots and sidesteps as on foot. The other maps' walks run as before. He never drowned: standing still for a fight with his head under, he comes up by the game's own rule.
+Waits for a level to rise or fall stay waits, as long as the water takes.
+
+**On the level's ways**: every leg of mode 1 can be walked or swum as it is built, and every door carried. Coming up out of the plunge bath onto the ledge he needed a second try once in each run, no more.
+
+**Three runs, from the changing room to the way out** (each left for MAP21, 0 of the walk's 107 checks failed). f fights, d deaths, else the least
+health; shells/bullets spent (no rocket and no cell was ever fired); an area is where the fight began:
+
+| Area | run 1 | run 2 | run 3 | killed by |
+|---|---|---|---|---|
+| the changing room | 2f, 67, 9/7 | 2f, 19, 5/13 | 3f, 31, 10/6 | |
+| the plunge hall | 5f d2, 25/0 | 4f d2, 30/0 | 7f d2, 24/20 | cacodemon 6 |
+| the pump corridor | 9f d1, 18/90 | 9f d1, 20/112 | 8f d1, 20/79 | revenant 3 |
+| the pump house | none | 3f, 85, 3/2 | 3f, 100, 8/0 | |
+| the cistern (GREEN) | 4f, 27, 47/2 | 5f, 46, 47/2 | 5f, 100, 48/18 | |
+| the cooling hall | 21f d2, 139/170 | 13f d1, 91/0 | 35f d2, 145/144 | baron 3, hell knight 2 |
+| the passage | 21f d2, 46/8 | 21f d1, 36/64 | 20f d2, 41/16 | revenant 3, hell knight 2 |
+| the boiler house | 16f d1, 30/112 | 7f, 49, 36/110 | 6f, 96, 25/92 | mancubus |
+| the lower yard | 16f d2, 45/22 | 23f d2, 78/119 | 21f d3, 73/64 | arachnotron 3, archvile 2, mancubus, hell knight |
+| the lock | 5f, 5, 18/70 | 6f, 96, 24/0 | 6f d2, 7/38 | cacodemon 2 |
+| the upper yard | 2f, 5, 4/0 | 5f, 96, 18/2 | 2f, 24, 3/0 | |
+| the filter house | 1f, 100, 4/0 | 1f, 86, 4/0 | 1f, 100, 4/0 | |
+| the tunnel | 4f d2, 31/2 | 2f d1, 20/29 | 2f d1, 18/2 | hell knight 2, revenant, spectre |
+| the night room | 5f d1, 0/142 | 6f d3, 10/162 | 7f d2, 2/136 | hell knight 4, archvile, revenant |
+| the machine hall | 3f d2, 0/0 | 1f, 43, 0/40 | 2f d2, 0/10 | chaingunner 3, cacodemon |
+| In all: fights, deaths | 114, **15** | 108, **11** | 128, **17** | |
+
+Killed 187, 193, 204 (42, 36, 57 of them by each other), taken out 16, 12, 17. Shells: 418, 422, 428 got and every one spent; bullets 575, 605, 575 got and the start's 50, every one spent.
+At the end of every run he holds 0 shells, 0 bullets, 70 rockets and 600 cells.
+
+**Nothing to fire.** 11, 2 and 16 fights end with nothing he can fire in hand, and 7, 1 and 8 of the deaths are such (16 of 43). It happens in two places: from the boiler house and the lower yard to the lock (runs 1 and 3),
+and in the last fight, the night room and the machine hall (all three).
+- **As much the walk's doing as the level's.** Mode 1's way passes by both weapons that would fire what he carries: the rocket launcher on the boiler house's catwalk (4160,448) and the plasma rifle in the upper yard by the reservoir's
+  glass (4960,3008). He walks under the one and through the yard of the other and does not go to them. So these runs do not say that the level is short; they say that who misses both is.
+- **The siege at the gangway.** When the pipe has raised the yard gate he stands on the gangway's landing in the cooling hall (3250,415), and what the yard holds comes to the boiler house before him. The hand stands and shoots at whatever it sees: 100, 24 and 96
+  shells, 164, 0 and 138 bullets, up to 12,500 tics, and he is not hurt once. Run 2, where that was short, is the run with two dry fights and not 11 or 16. A player would go nearer, or on.
+
+*Lost in all three*:
+- **The plunge bath at 224** (2, 2, 2 deaths): three cacodemons over the water while he swims to the ledge, against the single shotgun with 19 to 24 shells left. He has shells; he lacks a better weapon and a floor. The second death takes them out (the tool's rule), so the walk never beats them.
+- **The pump corridor** beyond the ledge (1, 1, 1): revenants and chaingunners, still with the shotgun and the chaingun; in run 3 with 3 shells and no bullet left.
+- **The cooling hall's floor, dry** (2, 1, 2): the baron, hell knights and demons after GREEN is in 113, with 44 to 73 shells and the super shotgun: not a shortage.
+- **The passage to the boiler house** (2, 1, 2): one revenant or hell knight at a time, on what health the fight before left him; 15 to 53 shells.
+- **Behind the yard gate** (3, 2, 2, the boiler house's end with it): a mancubus, an arachnotron, an archvile; with nothing to fire in runs 1 and 3, with 32 and 34 shells in run 2.
+- **The sluice and its tunnel** (1, 1, 2): the company met as he comes in, up to nine in sight, hell knights and a revenant; 6 to 27 shells and 112 to 187 bullets.
+- **The last fight**, from the first leaf hung in the night room on (4, 3, 4, in the night room, the machine hall and the tunnel): hell knights, an archvile, revenants; on bullets alone, then on nothing.
+
+*Lost in one*: the lock's sill in run 3 (2): two cacodemons, with nothing to fire.
+
+**What they cannot tell**, beside what the sections before say. The order is mode 1's. The hand takes no cover and does not go nearer. The number of deaths (11 to 17) is high also because the hand has no better
+weapon than the super shotgun to the end; the places are what the runs name. Not run: the same walk with the launcher and the plasma rifle fetched, which would tell whether the level's ammunition is enough. The secrets are not on the walk. Two lodgers met were shot at, as on MAP21 and MAP24 (one alive at the end of run 3), so nothing is said of their rule.
+
+**Checks.** Test code only, so no build: main's package of 2026-12-25 with this worktree's `map20.zs` and `foughtwalk.zs` put in. MODE 64 three times, above, on the committed code. MAP20 MODE 1:
+124 checks, 0 failed, out by the way out; MODE 2 (the swimmer): 40 checks, 0 failed; the same counts, and in MODE 1 the same checks by name, as on main's code. MAP20's other modes and the other maps' fought walks were not
+run (what they share: a line in `On()`, and two conditions that ask `swims`, which is off for them).
+
+## MAP20's ammunition counted against its monsters (2026-12-25, task map20-ammo-count; a worker on Opus for Claude on Fable)
+
+The count of "MAP24's ammunition counted against its monsters" (above) for MAP20, by the same reckoning (its very code), on main's packages (built 19:27). "Resident" (skill 3) unless
+said. Nothing in the game changed; the mends are proposed only. Script: `tools/ammocount/map20.py`. **No fought runs beside it yet**: the walk is being wired in the task `fought-map20`; the cross-check is to come.
+
+**In short: short from a pistol start, by little and early.** At a fair aim (1.25) he is short by **8 shells** in the walk's order, all of it in one fight: the cooling hall runs dry, its two cells open and the walkway's
+second lot comes, 74 shells' worth against the 66 he holds. No order is free of it (8 to 73 over 1,024). Where it is more than 15 he has gone into the lower yard or up the lock without the launcher, which lies out of sight on the boiler house's catwalk.
+The way as a whole gives 856 shells' worth and asks 467, but 239 of that is cells, for a rifle he first comes by in the upper yard. **The mend I would take: a plasma rifle and a box of shells on the walkway, where he comes into the cooling hall: 0 in every order.**
+
+**How it is counted.** As MAP24's: a shell 70 of health, a bullet 10, a rocket 100, a cell 22; at most 50 shells, 200 bullets, 50 rockets, 300 cells, twice that with the pump house's backpack; the pistol's 50 bullets at the start; a box is
+taken when he passes it with room for some, what is over his limit is lost; each kind wants its gun; he fires what he has most of for its limit. What is MAP20's own:
+- *The way* is MODE 1's (`map20.zs`, `Whole`), its points in its order. Where the script sets him down he goes by the shortest way through the map as built, 60,600 in all. **Every join can be gone**; only the filter house's
+  squeeze is drawn straight, as the script walks it.
+- *What the script leaves out is put in.* It takes a door from wherever it hangs. He must fetch it: BLUE out of 102 by the corridor and the changing room's upper floor, each leaf and GREEN over the gangway, the leaf in the full tank by the
+  catwalk and its rim, the leaf in the lock by a dive. So he passes the pump house, the boiler house and the yards several times.
+- *The water.* Each piece of the way has its levels, the measure's: P 0, 96, 224; C 96, 0, -128, then 100; T 0, 228; K 0, 96, 184; L -96, -4; U 128, 180; the filter tank 0, -64. He swims at the surface, dives where he likes, climbs out at 24 over it; a
+  pressure door is shut while water holds it. No box of ammunition lies under water when he first comes to it: L's shells lie on its dry floor before BLUE hangs in 109.
+- *Who comes when*, from the ambushes' causes: three cacodemons as P stands at 200; six as he takes GREEN; four imps as C falls to -120, with the cells' eleven, whose doors open by themselves then; seven in the boiler house as T stands
+  at 216; eight in the upper yard as K stands at 150; two imps as the filter tank falls to -48; seventeen in the machine hall and the tunnel as the first leaf hangs in the night room. All others stand, and are met where first in sight within
+  1024; the two yards, the filter house, the tunnel and the machine hall are one open room each, met whole as he first stands in it.
+- *Not on the way*: the coal dock (six, and five more only if its cut is flooded), its alcove, the cell under the deep end, two imps that come only with BLUE in 161; in the classic package the cistern's wing.
+- *The orders.* MAP20 has no door model (its levels are numbers; the generator's measure proves each hanging, not the order), so the orders are read from the design's gates. Up to the yard gate the level is one line, but for BLUE: fetched out of 102
+  when he needs it (MODE 1's order) or at once from the corridor. Behind the gate these are free: the leaf from the tank, the leaf from 113, the wheel house's pool, the lock, key 3, a look at the upper yard by the squeeze stair before the lock. But a leaf before the
+  lock; both leaves, the pool and the lock before the circle; the circle before the sluice; key 3 before the night room. That makes **1,024 orders, all counted**. Not in them: the tank filled from 101 instead of 113.
+- *The packages.* MAP20 is in both, and differs only by the wing: on the way the two counts are the same.
+
+### What the map gives and asks
+
+| Place | shells/bullets/rockets/cells lying | its dead leave | shells' worth | health | monsters | their health | shells' worth |
+|---|---|---|---|---|---|---|---|
+| the changing room: the shotgun | 28/0/0/0 | 4/25 | 36 | 45 | 6 | 130 | 2 |
+| the plunge hall: the chaingun | 0/20/0/0 | 8/0 | 11 | 25 | 8, three of them at 200 | 1,440 | 21 |
+| the pump corridor | 0/10/0/0 | 12/0 | 13 | 35 | 5 | 210 | 3 |
+| the changing room's upper floor | 40/0/0/0 | 8/20 | 51 | 35 | 8 | 440 | 6 |
+| the pump house: the super shotgun, the backpack | 72/60/1/20 | 0/20 | 91 | 70 | 20, six GREEN's | 2,790 | 40 |
+| **the cooling hall and its cells** | 40/50/0/0 | | **47** | 10 | **26**, eleven in the cells | **5,520** | **79** |
+| the passage from E2 | nothing | 0/20 | 3 | 25 | 6 | 380 | 5 |
+| the boiler house: the launcher | 80/50/26/0 | 0/40 | 130 | 105 | 19, seven the float's | 3,560 | 51 |
+| **the lower yard** | 40/150/20/260 | 16/20 | 191 | 100 | **22** | **5,020** | **72** |
+| the wheel house | 20/0/0/0 | 8/0 | 28 | 25 | 5 | 240 | 3 |
+| **the upper yard: the plasma rifle** | 40/50/10/280 | 0/20 | 152 | 100 | **22**, eight the lock's | **5,240** | **75** |
+| the filter house | 20/0/0/0 | | 20 | 225 | 4 | 240 | 3 |
+| the tunnel, the machine hall | 0/0/10/200 | 0/40 | 83 | 100 | 30, seventeen the walk back's | 7,450 | 106 |
+| **on the way** | **380/390/67/760** | **56/205** | **856** | **900** | **181** | **32,660** | **467** |
+
+With the pistol's 50 that is **x1.85** (the house's rule 1.6); shells and bullets alone x1.13; without the rockets x1.64. Of the health 200 is the cabinet's megasphere, which the key's own way does not open.
+**Off the way**, not counted: the dock (40 shells, 50 bullets, 10 rockets, 100 cells), its alcove (5 rockets, a second backpack), the cell under the deep end (200 cells, behind both leaves), the cistern's wing (40 shells, 5 rockets).
+
+### The way reckoned, leg by leg
+
+The walk's order, an aim of 1.25 (shells/bullets/rockets/cells):
+
+| Leg | comes in with | can fire | takes there | asks, at 1.25 | goes on with | short |
+|---|---|---|---|---|---|---|
+| the changing room; the plunge hall, BLUE into 101 | 0/50/0/0 | 7 | 40/25/0/0 | 7 | 32/61/0/0 | 0 |
+| BLUE into 102, up to the ledge | 32/61/0/0 | 41 | 0/20/0/0 | 21 | 14/53/0/0 | 0 |
+| the pump corridor, the pump house | 14/53/0/0 | 22 | 64/90/1/20 | 31 | 46/143/1/20 | 0 |
+| GREEN taken, on to the cooling hall | 46/143/1/20 | 66 | 20/0/0/0 | 46 | 26/101/1/20 | 0 |
+| the cooling hall full: GREEN in 111, 112 | 26/101/1/20 | 40 | 20/50/0/0 | 1 | 44/151/1/20 | 0 |
+| **it runs dry: GREEN in 113, the cells** | 44/151/1/20 | **66** | nothing | **74** | **0/0**/1/20 | **8** |
+| by E2 to the boiler house, the gangway's bolt | **0/0**/1/20 | 0 | 80/110/24/0 | 45 | 34/110/25/20 | 0 |
+| a leaf into 121; BLUE fetched, the upper floor | 34/110/25/20 | 50 | 68/20/0/0 | 8 | 94/130/25/20 | 0 |
+| BLUE in 111, the tank full: the boiler house again | 94/130/25/20 | 113 | nothing | 26 | 68/130/25/20 | 0 |
+| the leaves out of 121 (the launcher) and 113 | 68/130/25/20 | 87 | 0/0/2/0 | 0 | 68/130/27/20 | 0 |
+| **the lower yard** | 68/130/27/20 | 125 | 16/70/10/120 | **90** | 25/102/25/140 | 0 |
+| the wheel house, BLUE in 109 | 25/102/25/140 | 75 | 20/0/0/20 | 3 | 42/95/25/160 | 0 |
+| **the lock, the upper yard** | 42/95/25/160 | 91 | 40/70/5/120 | **94** | 18/67/18/280 | 0 |
+| the leaf up into 108 (the plasma rifle); 107, the wheel turns | 18/67/18/280 | 53 | 28/0/5/160 | 1 | 46/67/23/434 | 0 |
+| GREEN into 161, the filter house, key 3 | 46/67/23/434 | 225 | 40/50/10/120 | 4 | 86/117/33/536 | 0 |
+| the sluice, the tunnel, the machine hall | 86/117/33/536 | 318 | 0/70/10/154 | 60 | 84/187/43/504 | 0 |
+| the leaf into the night room, the walk back, out | 84/187/43/504 | 331 | 0/20/0/0 | 73 | 58/207/43/354 | 0 |
+
+*The orders.* With the launcher fetched before he goes into the yard (296 orders) 8 to 15; after the yard but before the lock (512) 8 to 30; after the lock (216) 8 to 73: there he stands in the yard and at the lock's sill with rockets and cells and can fire
+neither. BLUE fetched at once does not help (10 at the least): he has no backpack yet, so part of the shells he finds is over his limit and lost.
+*The skills*: "Just visiting" 0 at 1.25 and 1.6 in every order; "Short stay" 0 at 1.25 in every order, at 1.6 0 (0 to 41); "Night shift" as "Resident".
+
+### How sure it is
+
+Short by, in shells: the walk's order (in brackets the least and the most over the 1,024). The last column is the aim up to which the walk's order is not short.
+
+| | 1.25 | 1.6 | never short to |
+|---|---|---|---|
+| **the way, as the maps before were counted** | **8 (8 to 73)** | **83 (59 to 184)** | 1.18 |
+| the pump house's third box of shells taken in its fight | 4 (0 to 73) | 90 (47 to 185) | 1.20 |
+| what lies over 320 off his way left lying (14 things) | 28 (26 to 100) | 190 (189 to 211) | 1.18 |
+| the launcher and the plasma rifle not taken | 68 (67 to 114) | 231 (231 to 261) | 1.06 |
+| the plasma rifle not taken | 8 (8 to 74) | 138 (136 to 184) | 1.18 |
+| the chaingun left on the ledge | 11 (10 to 74) | 85 (62 to 185) | 1.16 |
+| the upper floor's two boxes left | 8 (8 to 77) | 121 (71 to 195) | 1.18 |
+| the upper floor's company comes into the corridor at his first shot | 6 (6 to 73) | 81 (58 to 184) | 1.20 |
+| the quay's few come out at him in the yard | 8 (8 to 71) | 81 (59 to 183) | 1.18 |
+| the pain elemental spits three lost souls | 8 (8 to 79) | 89 (59 to 191) | 1.18 |
+| over 320 left, no backpack, the three who come, together | 89 (74 to 126) | 229 (215 to 257) | 0.98 |
+| what he saw and left, being full, he fetches as he passes again | 8 (8 to 73) | 83 (59 to 184) | 1.18 |
+| shells fired first | 8 (6 to 69) | 82 (57 to 179) | 1.18 |
+| the cells' company drowned with BLUE in 111, not shot | 0 (0 to 22) | 0 (0 to 101) | 1.61 |
+| he goes into the cistern's wing as well (the classic package) | 0 (0 to 62) | 72 (52 to 181) | 1.26 |
+| he goes to the coal dock as well | 8 (8 to 73) | 59 (59 to 184) | 1.18 |
+
+- *The 8 hang on little.* In the pump house a box of shells (1904, 504) lies beside the way in, off his screen on MODE 1's line (65 degrees aside, then 273 off); a revenant stands 63 from it, so in play he likely sees it. Taken there it leaves him 4 short, not 0: part of it is over his limit before the backpack.
+- *The one free way out is the level's own weapon*: BLUE in 111 drowns what walks on the hall's floor. It is found, not told, and BLUE hangs two rooms back in 102. So it is no answer for the count.
+- *Thin besides*: the lock. He comes to the sill with 91 shells' worth for a fight of 94 and lives of what lies in the upper yard; at 1.6 he is short there by 23.
+
+### The verdict
+
+**Short, by the rule that every map must work from a pistol start**: 8 shells at a fair aim as the cooling hall runs dry, in every order, and more for one who goes on without the launcher. By the rule it is to be mended.
+
+### The mends proposed
+
+The place is the same for all: **the walkway's west end (floor 104), just inside the way in from the pump house**, about (2336, 672). Every order passes it before GREEN can hang in 113; it is dry at every level of C, since the brim is 100; he sees it through the opening
+under the plate COOLING HALL as he leaves the pump house. There he holds the shotguns, the chaingun and the backpack, one rocket and 20 cells, and neither the launcher nor the rifle: rockets or cells laid there alone would be worth nothing.
+
+| Short by, the walk's order (all orders) | 1.25 | 1.6 | never short to: the walk (the worst of the orders tried) | 1.25, the strict case |
+|---|---|---|---|---|
+| as it is | 8 (8 to 73) | 83 (59 to 184) | 1.18 (1.00) | 32 (30 to 103) |
+| **1. a plasma rifle and a box of shells there** | **0 (0 to 0)** | 21 (11 to 70) | 1.45 (1.37) | 0 (0 to 28) |
+| 1a. the rifle alone | 0 (0 to 0) | 41 (30 to 90) | 1.31 (1.31) | 0 (0 to 47) |
+| 1b. as 1, the rifle moved from the upper yard, not a new one | 0 (0 to 0) | 21 (11 to 70) | 1.45 (1.37) | |
+| 1c. a plasma rifle and a cell pack there | 0 (0 to 0) | 10 (0 to 59) | 1.53 (1.41) | |
+| **2. the launcher moved there from the catwalk, and a box of shells** | 0 (0 to 0) | 62 (35 to 105) | 1.35 (1.26) | 12 (10 to 37) |
+| **3. a box of shells there, the launcher moved to the boiler house's floor** | 0 (0 to 0) | 63 (40 to 105) | 1.32 (1.26) | 12 (10 to 37) |
+| a box of shells there, nothing else | 0 (0 to 53) | 63 (40 to 165) | 1.32 (1.07) | |
+| two boxes of shells there | 0 (0 to 33) | 43 (20 to 145) | 1.47 (1.11) | |
+| the pump house's third box moved onto his line | 4 (0 to 73) | 90 (47 to 185) | 1.20 (1.00) | |
+
+The strict case: what lies over 320 off his way left lying, the upper floor's company and the quay's few come to him, the pain elemental's three souls.
+
+**I would take 1.** Of the three it alone holds in the strict case, in the walk's order, and it makes the lower yard's 260 cells (82 shells' worth) and the upper yard's 280 worth something in the fights they lie in; that is what MAP21, MAP23 and
+MAP28 were mended with. Its price: the rifle comes before the launcher, against the order the level was given (shotgun, chaingun, super shotgun, launcher, plasma rifle), and the upper yard's rifle is then a second one, 40 cells. If that order matters more, 2 keeps
+it and lays only one new thing, but it is thin. A box of shells alone mends the walk's order and not the others.
+
+**What the count cannot tell.** As the others'; and here: whether he lives through the cells' eleven on the hall's floor (four hell knights, a baron, six demons), or runs up to the walkway and shoots down; how many of them kill each other; how much he shoots at what is
+under water or swims past; whether those in the plunge hall drown as it fills (counted as shot); the lodgers, which go back into their frames when hurt; the super shotgun, which costs two shells and is counted as the shotgun. *The fought runs are to come*: the cells first.
+**Checked.** `map20.zs`, `water.zs`, `enemies.zs` and `ajar.zs` in the package are this worktree's to the byte. The scripts ran in the `ajar-tools` image. No build: nothing in the package changed. The mends' places were not checked for room (imps stand at (2336, 568) and (2400, 728)): the builder's `mapcheck` and `thingcheck` do that.
+
+## Where the fourth session of 2026-12-25 left off ("Let's continue by plan"; Claude on Fable)
+
+Started by Vadim's "Let's continue by plan"; a reader and five workers on Opus. Its sections are the five above: MAP24's
+walk and count, MAP25's pocket, MAP20's walk and count.
+
+**Done, merged:** MAP24's fought walk (MODE 62) with its count (`fought-map24`, `map24-ammo-count` joined): not short from
+a pistol start, nothing built. MAP25's pocket before the machine's leaf taken out (`map25-pocket-out`): what chases him
+to the machine AFTER comes through after him THEN; the machine's solid body begins 32 further back in MAP25, or it held
+the wider monsters; looked through under GLES, old beside new: the same. MAP20's fought walk (MODE 64, on foot and
+swimming, the doors carried) with its count (`fought-map20`, `map20-ammo-count` joined).
+
+**Next, startable without his word, in this order:**
+1. **MAP20's mend for a pistol start** (his rule: short is mended, not asked). The count reads 8 short at 1.25 in every
+   order, as the cooling hall's cells open. **Claude's pick, not his word: the count's mend 1**, a plasma rifle and a box
+   of shells on the walkway's west end, about (2336, 672), just inside the way in from the pump house (always dry, passed
+   in every order; he holds the shotguns and the chaingun there). The rifle comes before the launcher in this level, as
+   the mends of MAP21, MAP23 and MAP28 gave it; the upper yard's rifle stays. To check when building: room and sight at
+   the spot (imps stand at (2336, 568) and (2400, 728)), `tools/ammocount/map20.py` read again on the built map, MODE 1,
+   2 and 64. Not started here: the session had passed its size mark.
+2. **MAP20's fought walk again after the mend**, and the worker's question answered so: no second variant first. Mode 64
+   passes by the launcher (4160, 448) and the upper yard's rifle (4960, 3008), and every run ended with 0 shells, 0
+   bullets, 600 cells and 70 rockets. With the mend's rifle on its way the cells become his; run it three times, and
+   only if he is still dry behind the yard gate, at the lock or in the last fight add the launcher's fetch.
+3. **MAP19's fought walk and count, then MAP25's** (MAP25 after its pocket: something may now follow him THEN). The
+   pattern is MAP24's and MAP20's: mode 1's way on foot, every set-down a leg that ends on arrival; where mode 1 sends
+   doors back by script (MAP20), ops of the fought mode's own that carry them.
+
+**Seen, not put to him** (he found the questions too many; in the sections): the hand loses MAP24's lobby at the start
+in every run (8 to 15 monsters in sight, the pistol or the first shotgun) and the foot of the hoist's stair after the
+valve; MAP20's plunge bath (three cacodemons, the single shotgun), the cooling hall's dry floor, the passage and the
+sluice, none of these for want of ammunition. MAP28's machine has the same hidden face 48 behind its leaf as MAP25's had;
+its AFTER has no monsters, so nothing shows in play.
+
+**Waits for his word:** whether MAP25 also shows them come through the machine by itself (Owed, MAP25); the questions of
+"Where the session of 2026-12-24 left off"; what his play of MAP30 finds.
+
+**For the flow:** a pack took 34 minutes with the machine at load 30 to 40 (three sessions building), 19 seconds when
+its cache held; a pack begun before the turn is thrown away when the turn brings code, and must be let run to its end.
+
+## MAP22: key 2 is needed: the way round the dome's door is bolted on the dome's side (built 2026-12-25, task map22-key2-needed; a worker on Opus for Claude on Fable)
+
+Vadim: "in map22 - it looks like key 2 is not actually needed". So it was, a bug and not intended: the passage from the library to the top of the dome's stair, meant as the way *out*
+of the dome, was an open mouth in the library's west wall, at both times. The model (`tools/puzzle22.py`) had it one way, the map both ways, so the proof never saw it.
+**The walk that shows it** (main's package, MODE 29's walk): no key 2; NOW from the library (1640, 1352) by the passage and the stair to (1988, 1736, -96) under the dome, key 3 in hand; the same THEN.
+
+**Built.** A door in the passage's mouth, NOW and THEN, bolted on the passage's side.
+- `tools/domeway.py` `leaf()` (the leaf in its frame, its faces, line id 2216), `bolt()` (the thing, 20673); called by `tools/map_dayreturn.py`. The open way is 64 wide and 96 high, as the mouth was.
+- `tools/gfx_domeway.py`: the painted steel leaf, `AJ22V{T,N}{L,S,D}`: the library's side (no lock plate, no handle), the passage's with the bolt shot and drawn; NOW rusted.
+- `src/zscript/map22.zs` `AjarRoundBolt` (an `AjarThenCause`, so THEN goes over to NOW). From the library USE says "Bolted on the other side." From the passage it draws the bolt, and the leaf
+  goes up and stays up for good. Drawn THEN, NOW's leaf is up too, and `LineFor` says so ("Forty years on, it is still drawn."); drawn NOW it changes nothing THEN. A door in hand passes.
+- The bolt moves both leaves itself: a long cause's own tagged sectors are put back at the setting's heights every tic (`then.zs` MoveCause), and NOW's leaf, drawn by hand, sank again behind him in the first build.
+- MODE 1's walk draws the bolt at both of its ways out of the dome (`DrawBolt`).
+
+**The model.** `python3 tools/puzzle22.py bolt [all 1 2 3 4 open]`: the bolt as state (drawn THEN, drawn NOW, with that law), without the optional places. Solvable in 10 door actions,
+3,052,544 states, 0 stuck; the bolt is drawn in 2,208,720 of them, never without key 2; without key 1, 2, 3 or 4, each by itself: no solution. With the way round open, as it was, and no key 2:
+solvable in 10 door actions, which is the bug. Lost for good only bayN and bayT, as before. All cases in one process pass 3 GB (killed at key 4), so name them one or two at a time. PUZZLE22, the build's proof, is unchanged.
+
+**The built map against the model, the other keys' doors**: `python3 tools/keyways22.py <ajar.pk3>` floods the built TEXTMAP back from behind each keyed door. Key 1 (NOW, THEN), key 2 (NOW, THEN), keys 3 and 4 (the
+shelter's brass door, THEN): no way round on foot; what else leads in there is portal frames, and the gate's line, that the model has. Main's package before this: 2 ways round, both key 2's.
+
+**MAP10.** The same door stands in the same mouth, open, its bolt drawn: looks only, the way as wide and high as it was. Its PUZZLE has the empty-handed way *in* now, which it lacked
+(`("main", "dome", "", "squeeze")`, `tools/map_hinges10.py`): solvable in 9 door actions, 1,063,149 states, 0 stuck, nothing lost for good.
+**Key 2 can be done without in MAP10**: without it the exit is reached in 10 door actions (in by the passage empty-handed for BLUE), 495,869 states, 0 stuck, and the secret way out is
+reached too, in 1,088 of the states. Without the way in, as the model had it until now, key 2 was needed. Nothing was changed for it: Vadim's to decide.
+
+**Checks.** `./build.sh` plain, into the task's scratch folder: exit 0; MAP22 3,215,472 states, 0 stuck (the build's own count), MAP10 proved anew. After it only test code of `map22.zs` (RED in MODE 29) and `puzzle22.py bolt`'s
+arguments changed; MODE 29 and the fought walk ran with that `map22.zs` put into the package.
+- `tools/pkgdiff.py` against main's packages (main at e6e2ae7f): this task's are MAP22 (2 sectors), MAP10 (8 sidedefs, no sector), `map22.zs`, `mapinfo.txt`, six new `AJ22V*` pictures. The rest that differs
+  is main's own since this branch began, not merged in here yet: MAP25 in both packages, `foughtwalk.zs`, `half25.zs`, `map23.zs`, `map24.zs`.
+- MODE 29 (new: without key 2 the walk ends at the shut door with the line, NOW and THEN; with it, out by the bolt and in again, NOW, then THEN with RED in hand; drawn NOW, THEN's is still shut) 23 checks, 0 failed.
+  MODE 30 (new: the sixteen views, shut and open) 8, 0 failed.
+- MAP22, 0 failed: MODE 1 128 (out to MAP23), 2 14, 8 34, 9 34, 11 24, 12 1, 14 19, 15 6, 16 7, 18 351, 19 3, 20 607, 21 2, 22 3, 23 4, 24 27, 25 24, 26 86, 27 3, 40 10. MODES 3, 4, 5, 6, 7, 10, 13, 17 print no `checks=` line
+  (views and short runs), so they prove nothing here.
+- **MODE 28: 1 of 30 failed, twice** (`bonesNowWhereEachFell`, a ShotgunGuy's bones 7.5 and 4.4 off). It fails on main's package too (two of them, 42.9 and 28.0 off), so it is not this task's; not mended.
+- The fought walk, `RUNS=1 tools/fought.sh MAP22 58`: out to MAP23 after 43,078 tics, 121 checks, 0 failed, died 13 times; both ways out of the dome by the bolt.
+- MAP10: MODE 4 31 checks, 0 failed; MODES 1 and 2 have no `checks=` line and print the same as on main's package; MODE 3 is views.
+- `tools/portalcheck.py --shown`, MAP22 and MAP10: as main's. `tools/ammocount/` has no route by the passage inwards: untouched.
+
 
 ## MAP28: the court's steps climbable, the dressing's leftovers (2026-12-25) (task map28-steps-dress; a worker on Opus for Claude on Fable)
 
