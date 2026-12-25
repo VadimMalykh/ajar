@@ -77265,7 +77265,7 @@ Nothing of the puzzle changed (the steps are a dead end; `puzzle28.py` as it was
 - Left as it is: the slots of firs in the building behind the knoll have a night-blue top by day (AJ7XN; that building is not this task's).
 
 **2. The hall's light on the 13th** (`map_return`, `dress28`, `check_frame`).
-- `dress28.glow(eight=True)`: rings of regular octagons on whole units, clipped to a box. `dress28.fall(size, light, base)`: the rings' sizes and lights, 4 a step. `ajarmap.shaped(settle=)`: where pools cross, each cell
+- `dress28.glow(eight=True)`: rings of regular octagons on whole units, clipped to a box. `dress28.fall(size, light, base)`: the rings' sizes and lights, 4 a step (the check frame's room: a core of 48 and 6 a step, else it was darker than before). `ajarmap.shaped(settle=)`: where pools cross, each cell
   goes through `settle` (`dress28.brightest`: the brightest wins) and alike neighbours are joined. All are options, the old behaviour the default.
 - Used for the hall's six fittings and standing lamp, the way out's fittings, the check frame's room and the corridor. The square's pools are not touched.
 - The wing corridor on the 13th: 120 with three fittings on its middle line (`STRETCH_FITTINGS`), unlit on the 15th. Its two end walls are lit on their own (`END_WALLS` 160): they were black from the far end.
@@ -77286,4 +77286,7 @@ Nothing of the puzzle changed (the steps are a dead end; `puzzle28.py` as it was
 **Tests.** MODE 7: `stepsGateHoldsThen/Now` (up from the court at a run, held on the top step), `stepsGateLockedThen/RustedNow` (the words from there), `offTheStepsThen/Now` (40 runs each: every step, five headings; all end on the court's ground, or
 on the first step behind its rail). Its cfg waits 13500. MODE 8 has ten views more at its end, from the top step.
 
-**Checks.** @@CHECKS@@
+**Checks.** A full build of the last code; against main's package only MAP07, MAP28, their two scripts, `textures.txt` and AJ28 pictures differ. The modes ran on a quick package of the same code: every map, script and picture in it
+is the full build's, byte for byte (it only keeps the old coat's picture and its line in `textures.txt`). MAP28, all with 0 failed (checks): MODE 3 (140), 5 (16), 7 (102), 9 (66), 10 (127), 14 (16), 31 (27); the views 6 (27), 8 (130), 12 (65),
+17 (54), 28 (60). MAP07: MODE 1 walks to the exit, 2 (79 views), 3 (6 checks, 0 failed). mapcheck MAP28: 16, the 12 as before and four SLOTs on the roof's two corners beside the dome, at both times, which are
+MAP07's own two and which nobody reaches; MAP07: 7, all SLOT. thingcheck 0 for both; itemcheck 2 for MAP28 (20920, as before), 0 for MAP07.
