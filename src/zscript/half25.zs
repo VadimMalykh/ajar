@@ -310,23 +310,22 @@ extend class OpenDoorTest
 		if (End(70)) { Keys(); Check("caE3HeapNotClimbed", mo.pos.x < 2080 + AX && mo.pos.z < 8, WhereA(mo)); Pose(mo, 1700 + AX, -1944, 0); Keys(RUNKEY); }
 		if (End(70)) { Keys(); Check("caE4HeapNotClimbed", mo.pos.x < 2080 + AX && mo.pos.z < 8, WhereA(mo)); }
 		// what chases him AFTER follows him THEN (STORY.md, point 9; until 2026-12-25 three lines before 210 kept it out,
-		// caNothingThenAfterTheChase): the machine runs, a demon AFTER comes at the player from the hall's west while he
-		// stands before the leaf AFTER, in the niche between the machine's wings; 30 tics on he goes THEN and walks on into the
-		// hall; within 350 tics it stands in the hall THEN, the only monster there. (As at any hung door it must see the leaf
-		// as he goes, or him through it after: AjarSense. A demon still out behind the wing as he goes may do neither.)
+		// caNothingThenAfterTheChase): the machine runs, a demon AFTER is on his heels before the leaf AFTER (in
+		// front of the niche between the machine's wings, the desk behind it); he goes THEN and walks on into the hall; within
+		// 350 tics it stands in the hall THEN, the only monster there. (As at any hung door it must see the leaf as he goes,
+		// or him through it after: AjarSense. One out behind a wing or the desk may do neither, and has lost him.)
 		if (At())
 		{
 			RunMachine(mo);
 			if (h.carried) { h.DropDoor(h.carried, mo); h.carried = null; }
 			chaseNear = 1e9;
 			chaseCame = -1;
-			spy = Actor.Spawn("Demon", (MX - 220 + AX, MY - 40, MH_FLOOR));
+			spy = Actor.Spawn("Demon", (MX + AX, MY - 64, MH_FLOOR));
 			spy.angle = 90;
 			Pose(mo, MX + AX, MY, 90);
 			mo.player.cheats &= ~CF_NOTARGET;
 		}
-		if (End(5)) { spy.Activate(null); spy.bSolid = true; spy.target = mo; spy.SetState(spy.SeeState); mo.player.cheats |= CF_GODMODE; }
-		if (End(30)) MachineThen(mo);
+		if (End(5)) { spy.Activate(null); spy.bSolid = true; spy.target = mo; spy.SetState(spy.SeeState); mo.player.cheats |= CF_GODMODE; MachineThen(mo); }
 		if (Seg(350))
 		{
 			if (spy && InThen(spy)) { if (!chaseThen) chaseCame = tt; chaseThen++; }
