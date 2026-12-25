@@ -44,7 +44,7 @@
 //   14 the door left for the morning (2026-12-20, map28depot.zs LeftForMorning): the line once, the first time he is in
 //      the lane with the clocked door on the yard's stand; not with the stand empty, nor when leaned or taken back
 // MAP28 MODE 3 (map28test.zs, the whole level) hands its walk on to MODE 9's at the low road's lower stretch: `whole`
-// is then set, the door is the one he carried down the low road (nothing is given by script), the checks are counted in
+// (or MODE 54, the fought walk: whole.ft, map28test.zs Map28Fought) is then set, the door is the one he carried down the low road (nothing is given by script), the checks are counted in
 // Map28Test, and at the lane three more: the clocked door on the stand, his hands empty, the bridge down at both times.
 // NOW's coordinates; THEN y + 4096 (part 3 as moved 1024 north on 2026-12-09: tools/map_return_depot.py DY). The low
 // road's upper stretch x 1152..1440, y 3472..3568 (floor -128; its north leg x 1056..1152 from y 2448); the back lane x
@@ -162,6 +162,7 @@ class Map28DepotTest : EventHandler
 		mo.pitch = pitch;
 		mo.vel = (0, 0, 0);
 		mo.ClearInterpolation();
+		if (whole && whole.ft) whole.ft.Posed(mo);
 		Keys();
 	}
 	int fwd;
@@ -227,23 +228,27 @@ class Map28DepotTest : EventHandler
 	Vector2 lastP;
 	int crossStep;
 	bool St() { return sn++ == step; }
-	void Next() { step++; stepAt = tic; Keys(); }
+	void Next() { step++; stepAt = tic; Keys(); if (whole && whole.ft) whole.ft.Begins(); }
+	Map28Fought Ft() { return whole ? whole.ft : null; }
 	bool Waited(int n) { return tic - stepAt >= n; }
 	void Aim(Actor mo, Vector2 p) { mo.angle = VectorAngle(p.x - mo.pos.x, p.y - mo.pos.y); mo.pitch = 0; }
 	bool W(Actor mo, Vector2 p, double r = 12)
 	{
 		Vector2 d = p - mo.pos.xy;
 		if (d.Length() < r) { Keys(); return true; }
+		if (Ft() && Ft().LedRound(mo, p)) { stepAt++; Keys(); return false; }
 		Aim(mo, p);
 		Keys(d.Length() < 40 ? 0x0a00 : WALKKEY);
 		return false;
 	}
 	bool X(Actor mo, Vector2 p)
 	{
-		bool jumped = crossStep == step + 1 && (mo.pos.xy - lastP).Length() > 40;
+		if (Ft() && crossStep != step + 1) Ft().CrossBegins(mo);
+		bool jumped = crossStep == step + 1 && (Ft() ? Ft().hops % 2 == 1 : (mo.pos.xy - lastP).Length() > 40);
 		crossStep = step + 1;
 		lastP = mo.pos.xy;
 		if (jumped) { Keys(); return true; }
+		if (Ft() && Ft().CrossStuck(mo)) { if (W(mo, Ft().xFrom)) Ft().xBack = false; return false; }
 		Aim(mo, p);
 		Keys(WALKKEY);
 		return false;
@@ -256,6 +261,7 @@ class Map28DepotTest : EventHandler
 		Keys();
 		h.said = "";
 		PressUse(mo);
+		if (Ft()) Ft().quick = 6;
 	}
 	// keep going `ang` for n tics, from wherever he is; done after n
 	bool Run(Actor mo, double ang, int n, int key = RUNKEY)
@@ -283,6 +289,7 @@ class Map28DepotTest : EventHandler
 		nh = AjarNight.Get();
 		md = Map28Depot.Get();
 		if (!th || !th.ready || !still || !still.ready || !nh || !nh.ready || !md || !md.ready) return;
+		if (Ft() && tic && (!finished || exiting) && Ft().Waits(PlayerPawn(mo), step, Map28Fought.Area(mo, th.when), exiting || crossStep == step + 1)) return;
 		tic++;
 		int mode = whole != null ? 9 : CVar.GetCVar("ajar_autotest").GetInt();
 		if (tic == 1)
@@ -302,8 +309,11 @@ class Map28DepotTest : EventHandler
 			for (int i = 0; i < nh.clocks.Size(); i++) if (nh.clocks[i].tid == 2950) clock = nh.clocks[i];
 			let li = ThinkerIterator.Create("AjarLodger");
 			lodger = Actor(li.Next());
-			mo.player.cheats |= CF_GODMODE;
-			mo.player.health = mo.health = 1000;
+			if (!Ft())
+			{
+				mo.player.cheats |= CF_GODMODE;
+				mo.player.health = mo.health = 1000;
+			}
 			secrets0 = level.found_secrets;
 			StoreFind();
 			stepAt = 1;
@@ -313,7 +323,7 @@ class Map28DepotTest : EventHandler
 		if (!finished && (mode < 11 || mode == 14) && tic - stepAt > STEP_LIMIT)
 		{
 			Check(String.Format("step%dInTime", step), false, "timed out: " .. Where(mo) .. "; " .. Doors());
-			Done();
+			if (!Ft() || Ft().TooLate(PlayerPawn(mo))) Done(); else Next();
 		}
 		if (exiting) { Aim(mo, exitTo); Keys(WALKKEY); Drive(mo); return; }  // (into the brass frame with VIOLET in it: the end)
 		if (finished) { Keys(); return; }
@@ -389,7 +399,7 @@ class Map28DepotTest : EventHandler
 		if (St() && X(mo, (2400, 3376 + T)))
 		{
 			Check("throughToNow", TimeOf(mo) == AjarThen.T_NOW && InBox(mo, 2160, 3324, 2330, 3424), Where(mo));
-			Info(String.Format("script kill: the den's company and the ruin's, %d (the walk is the test, not the fight; the lodger is left)", Kill(AjarThen.T_NOW, false)));
+			if (!Ft()) Info(String.Format("script kill: the den's company and the ruin's, %d (the walk is the test, not the fight; the lodger is left)", Kill(AjarThen.T_NOW, false)));
 			Next();
 		}
 		if (St() && W(mo, (2216, 3376), 6)) Next();
@@ -409,11 +419,12 @@ class Map28DepotTest : EventHandler
 		}
 		if (St() && W(mo, (2000, 3124))) Next();
 		if (St() && W(mo, (1990, 2984))) Next();
-		if (St() && (Waited(420) || (lodger && lodger.health > 0 && !AjarLodger(lodger).inside && lodger.Distance2D(mo) < 400)))
+		// (MODE 54: until the hand has shot it, or it has not come out)
+		if (St() && (Waited(420) || (Ft() ? !lodger || lodger.health <= 0 : lodger && lodger.health > 0 && !AjarLodger(lodger).inside && lodger.Distance2D(mo) < 400)))
 		{
 			bool isOut = lodger && lodger.health > 0 && !AjarLodger(lodger).inside;
 			Info(String.Format("the lodger after %d tics: %s, %s", tic - stepAt, Where(lodger), isOut ? "out of F" : "not out"));
-			if (isOut) { lodger.DamageMobj(null, null, 100000, 'None', DMG_FORCED); Info("script kill: the lodger, out of F"); }
+			if (isOut && !Ft()) { lodger.DamageMobj(null, null, 100000, 'None', DMG_FORCED); Info("script kill: the lodger, out of F"); }
 			Next();
 		}
 		if (St() && W(mo, (1888, 2936), 4)) { UseAt(mo, 270); Next(); }
@@ -1003,11 +1014,37 @@ class Map28DepotTest : EventHandler
 		if (St() && W(mo, Thr(-224, 1350))) Next();
 		if (St() && W(mo, Thr(-224, 1100), 6)) Next();
 	}
+	// (MODE 54) those whose time has come and in whose place a living monster stands: they stay and try again (ajar.zs,
+	// AmbushTick). In every other mode each is gone as it comes and no place is taken; here the company lives, and the
+	// theatre's walks about in the foyer while he waits in the shut store
+	int KeptOut(int g)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("AjarAmbush");
+		AjarAmbush a;
+		while (a = AjarAmbush(it.Next()))
+		{
+			if (a.args[0] != g || (g == 63 && a.args[4] != FIGHT3_ARG) || !a.armed || a.wait > 0) continue;
+			double r = GetDefaultByType(h.AmbushClass(a.args[1])).radius;
+			let mi = ThinkerIterator.Create("Actor");
+			Actor m;
+			while (m = Actor(mi.Next()))
+			{
+				if (!m.bIsMonster || m.health <= 0 || !m.bSolid) continue;
+				if (max(abs(m.pos.x - a.pos.x), abs(m.pos.y - a.pos.y)) >= m.radius + r) continue;
+				n++;
+				break;
+			}
+		}
+		return n;
+	}
 	bool Fight(int g, int n, string name)
 	{
 		int came = g == 63 ? Came3() : Came(g);
 		if (came < n && !Waited(420)) return false;
-		Check(name, came == n && n > 0 && Waiting(g) == 0 && (g != 63 || md.fightThreeSet), VState());
+		int kept = Ft() ? KeptOut(g) : 0;
+		if (kept) Info(String.Format("%s: %d of %d still wait, their places taken by their own company", name, kept, n));
+		Check(name, came + kept == n && n > 0 && Waiting(g) == kept && (g != 63 || md.fightThreeSet), VState());
 		return true;
 	}
 
@@ -1162,7 +1199,8 @@ class Map28DepotTest : EventHandler
 			Next();
 		}
 		// 11. GREEN taken down from frame 132: the theatre's fight
-		if (St() && W(mo, Thr(128, 2020), 6)) { UseAt(mo, 90); Next(); }
+		// (MODE 54: 6 nearer. Back from a supply he comes to it from the south, and at 2014 the frame is out of USE's reach)
+		if (St() && W(mo, Thr(128, Ft() ? 2026 : 2020), 6)) { UseAt(mo, 90); Next(); }
 		if (St() && Waited(10))
 		{
 			Check("greenTakenDownInTheStore", h.carried == green && !green.frame, VState());
