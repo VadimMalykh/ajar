@@ -1478,8 +1478,8 @@ builds it:
   - (1) as he steps out of the check frame on the 13th three imps and a demon come in the same room, and the level says "Something came through after you.";
   - (2) with the way out built, the night room's mouths hold him with the wicket's words while anything lives THEN; what is left comes to him, to the landing, the hall and the line office outside the night room;
   - (3) the lane's words are "In the morning a door is found here. / You left it. It all begins with that."
-  Where "you caused it" lands, in these new words of the lane or in MAP29's turn, **waits for his answer**. Owed before the merge: the four leave a pistol start short by
-  4 shells' worth at the check frame (counted, nothing laid down yet).
+  Where "you caused it" lands, in these new words of the lane or in MAP29's turn, **waits for his answer**. The four left a pistol start short by 4 shells'
+  worth at the check frame; a box of 20 shells lies in that room on the 13th for them, and the count is 0 short again at a fair aim, on every skill and in all three orders.
 - **Answered 2026-12-08**: 36 hours stands ("yes 36, I simplified"); MAP27's night room need not meet MAP28's
   start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
   in that reality, right?"): MAP28 stays wordless about the errand; MAP07 gets no pass of pictures after MAP28
@@ -76720,7 +76720,7 @@ Not played by hand or by the fought walk.
 ## MAP28: the night's company, rough version (2026-12-25)
 
 Task `map28-night-company`, a worker on Opus for Claude on Fable; **not merged, it waits for Vadim's play**. The item is "Why there are monsters on the night of the 13th" in MAP28's part of "Owed". A rough version to be
-played before anything is polished. No door, frame, key or puzzle changed, nor the three fights' monsters; no pick-up added.
+played before anything is polished. No door, frame, key or puzzle changed, nor the three fights' monsters; one pick-up added, the box of shells below.
 
 ### The design
 
@@ -76753,27 +76753,33 @@ played before anything is polished. No door, frame, key or puzzle changed, nor t
 - **MODE 31** checks all this: the arrival and its words; held for one far off, both mouths refusing; it comes and walks to him; dead, the mouths let go; five at once from the theatre, the station, the check frame's room and the lane,
   each brought once; VIOLET taken down and hung again; held for a fight sprung and still to come; saved and loaded while held (`tools/smoke_MAP28_31.cfg`); out by the mouth. `EXTRA="+set ajar_flipphase 5"`: the arrival with the door
   taken down at once, alone.
-- **MODE 54** waits in the night room for what is brought. When he hung VIOLET 4 were alive THEN in one run (two imps, a mancubus, a demon) and 2 in the other (a sergeant, a demon); he left by the mouth both times without
-  leaving the night room, and died there once, of the mancubus, having come with 40 of health. Deaths in all 16 and 18: **no run of main was made beside them**, and they were made before main's plasma rifle and cells were
-  merged in, so they say nothing of what the four cost. The runs of "MAP28: the plasma rifle and its cells, as built" had 7 and 13.
+- **MODE 54** waits in the night room for what is brought. On the last package, two runs, both out by the mouth without leaving the night room, and no death there: when he hung VIOLET 3 were alive THEN in each (a mancubus, a demon and a
+  revenant; a mancubus, a sergeant and a revenant). **9 deaths in each run**, one of them in each in the check frame's room (the first came there with 4 of health, the second was the demon's); 36 and 32 rockets, 409 and 438 cells spent.
+  Before main's plasma rifle and cells and before the box it was 16 and 18, and one of those in the night room, of the mancubus. Main's own two runs with the rifle, without the four, had 7 and 13 ("MAP28: the plasma rifle and its cells, as
+  built"): what the four cost does not show in two runs of this hand.
 
 ### The ammunition, with the four
 
-`tools/ammocount/map28.py` read them as part of the station's fight (cause 63). They are a company of their own now, paid for at a stop of its own, the check frame's room: 330 of health on "Resident", 5 shells' worth, 6 at a fair aim. The map
-counted is this worktree's with main merged in, its TEXTMAP written by the generator without a build. Short by from a pistol start, in shells, the walk's order / GREEN first / GREEN left:
+`tools/ammocount/map28.py` read them as part of the station's fight (cause 63). They are a company of their own now, paid for at a stop of its own, the check frame's room: 330 of health on "Resident", 5 shells' worth, 6 at a fair aim. He
+comes there from the 15th's cast with 15 bullets, and the next thing on his way is the two cell packs in the covered way.
+
+**Laid for them**: a box of shells (20) in the check frame's room, on the 13th alone, NOW's (1500, 4412), the map's (1500, 8508): on the floor to the right of his way, 22 degrees off his line as he steps out of frame 122, 8 clear of his way to
+the door and 2 of the demon where it comes (`ARRIVAL_SHELLS`, `tools/map_return.py`). First laid by the west wall, 52 farther: the room is dark on the 13th and the box was a black lump there; here its word can be read (pictures looked at). Not AFTER, where the 15th's cast could take it from him before he needs it; not on the 15th, which has nothing of Doom's but the cast.
+
+Short by from a pistol start, in shells, the walk's order / GREEN first / GREEN left (`map28.py mend`; the TEXTMAP written by the generator from this worktree, main's five things in it):
 
 | | at 1.25 | at 1.6 | never short up to an aim of |
 |---|---|---|---|
-| without the four (main) | 0 / 0 / 0 | 87 / 79 / 52 | 1.27 |
-| **with them** | **4 / 4 / 4** (3.8) | 94 / 87 / 60 | 1.21 |
+| without the four and the box (main) | 0 / 0 / 0 | 87 / 79 / 52 | 1.27 |
+| the four without the box | 4 / 4 / 4 (3.8) | 94 / 87 / 60 | 1.21 |
+| **as built** | **0 / 0 / 0** | 75 / 67 / 40 | 1.27 |
 
-- **All of it is at the check frame**: the 15th's cast leaves him 15 bullets, and the next thing he passes is the two cell packs in the covered way, past the hall. He can run there with the four behind him; the count does not reckon that.
-- "Night shift" the same 4; "Short stay" and "Just visiting" 0. Also 0 with the 20 shells in the start's hall's east half, and for one who comes from MAP27 with 50 shells and 200 bullets.
-- **Nothing is laid down yet.** What would do, reckoned: a box of 20 shells AFTER, on his line between the guns and the machine's mouth beside the box that lies there (about NOW's (280, 3816), the map's (280, -280); not tried in the map): short 0
-  at 1.25, 75 / 67 / 40 at 1.6, never short up to 1.36. Four shells there are just enough (1.25). A box of bullets there is not (2.4 short: he is at his limit of 200 as he leaves). Not on the 15th, which is held and has nothing of
-  Doom's but the cast.
+- *The skills*, as built: "Night shift" as "Resident", "Short stay" and "Just visiting" 0 at both aims.
+- He spends 6 of the 20 shells there and has 14 left for the transit house. At 1.6 the 75 are the cast 38, the transit house 2, the square 4, the station 31.
 
 ### The checks
 
-On the task's own code before main was merged in (commit 8269601f; its package is the full build of 1201e75e with the three changed scripts put in), 0 failed in each: MODE 31 27 checks, with `ajar_flipphase 5` 8; MODE 54 140, twice; 3 140; 5 16; 9 66; 10 127;
-14 16. On an earlier package of the task, before the arrival's places were settled: 4 24, 7 100, 13 30, 16 38. Not run: the view modes 6, 8, 11, 12, 17, 28, 29, 30. **Nothing was built or run after the merge of main**: the last round is still to come.
+A plain full build of the committed code (5a88120d, main's 047c376d in it), 0 failed in each: MODE 31 27 checks, with `ajar_flipphase 5` 8; MODE 54 140, twice; 3 140; 5 16; 9 66; 10 127; 14 16. `mapcheck.py` the same 12 lines as before the box
+and the four, `thingcheck.py` 0, `itemcheck.py` the same 2 (20920, the check frame's decor). Against main's package MAP28 differs by the arrival's five things and the box alone, and by its own scripts. By difficulty
+MODE 31 was run on an earlier package of the task: two come on "Just visiting", three on "Short stay". Earlier packages too: 4 24, 7 100, 13 30, 16 38. Not run: the view modes 6, 8, 11, 12, 17, 28, 29, 30. The last round (`wt.sh pack` and its
+checks) is still to come.
