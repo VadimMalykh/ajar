@@ -77674,6 +77674,8 @@ The strict case: what lies over 320 off his way left lying (the cellar's rifle w
   place VIOLET's ambush comes to, so who fetches VIOLET first has the gun for it.
 - **The garden's things (2)** by desk 4, (3648, 2112), on both ways through it. They can be the garden's own, which lie behind its hedges (two boxes of shells, two cell packs).
 
+**Mend 1 is built since, the same day** (task `map19-pistol-mend`; "MAP19: the backpack in the gallery and the plasma rifle in the east yard, as built", at the end).
+
 **I would take 1.** It alone holds in the strict case, it is one new thing and one moved, and the rifle with cells is what MAP21, MAP23, MAP28 and MAP20 were mended with. Its price is as there: the rifle comes before the super shotgun and the launcher, and the cellar's is then a second one, 40 cells. If the order of
 the weapons matters more, 1a alone meets the rule, but it leans on the cellar's rifle being found. The rifle alone does not mend it: the garden wants ammunition, not a gun.
 
@@ -77681,3 +77683,32 @@ the weapons matters more, 1a alone meets the rule, but it leans on the cellar's 
 through the garden at all; the super shotgun, which costs two shells and is counted as the shotgun. *The fought runs are to come*: the garden first.
 **Checked.** `map19.zs`, `pass.zs`, `enemies.zs` and `ajar.zs` in the package are this worktree's to the byte. `map24.py` still prints its section's figures (no shared file touched). The scripts ran in the `ajar-build:2` image under `pypy3`. No build: nothing in the package changed. The mends' places were looked at for what stands
 near, not checked for room: the builder's `mapcheck` and `thingcheck` do that.
+
+## MAP19: the backpack in the gallery and the plasma rifle in the east yard, as built (2026-12-26, task map19-pistol-mend; a worker on Opus for Claude on Fable)
+
+"MAP19's ammunition counted against its monsters" (above) found the map short in the garden from a pistol start. Decided by Claude on Fable under Vadim's rule of 2026-12-25 (a count short from a pistol start is mended, not asked): that section's mend 1. Mends 2 and 3 are not built.
+On every skill (`tools/map_paper.py`); no fight, door, line, secret or other pick-up touched, and the cellar's plasma rifle stays.
+
+| Thing | At | Why there |
+|---|---|---|
+| the level's one backpack (8), moved | (1440, 3296), the gallery's middle; it was at (1408, 3600) in the first office | straight before that office's doorway, on the line he walks along the gallery; 96 from each wall, nearest thing a zombie at 57 |
+| a plasma rifle (2004), new | (7552, 3168), the east yard | 48 from the cell pack (7552, 3216), the level's first cells; 64 from his way, nothing else within 80, no wall or block within 170 |
+
+Neither spot had to be moved. **In sight:** the backpack from the lobby's end of the gallery on; the rifle as he comes into the yard, from the corner by the squeeze (744 away) or as he turns from GREEN taken down (295). No text, script, check, secret or smoke mode of the level names the backpack or the first office's floor; that office keeps its box of shells.
+**How nothing else moved.** The placer (`spot`, `TAKEN`) still keeps off the backpack's old spot and is not told of the new one; the rifle is put after everything it scatters.
+
+**The count after** (`tools/ammocount/map19.py built`, on the built package; the walk's order, in brackets the least and the most over the 126 orders), short by, in shells:
+
+| | the way, 1.25 | 1.6 | strict, 1.25 | 1.6 |
+|---|---|---|---|---|
+| **as built** | **0 (0 to 0)** | 34 (0 to 57) | **0 (0 to 0)** | 151 (29 to 172) |
+| without the rifle | 0 (0 to 0) | 42 (0 to 71) | 199 (127 to 225) | 395 (280 to 416) |
+| the backpack still in the office | 46 (0 to 64) | 171 (5 to 193) | 84 (0 to 106) | 254 (116 to 270) |
+| without both (as first counted) | 58 (0 to 81) | 194 (55 to 234) | 293 (199 to 315) | 479 (346 to 498) |
+
+Strict: what lies over 320 off his way is left, all come at his first shot, the arch-viles raise. On the way never short to 1.52 (1.47 in the worst order), strict to 1.33 (1.27). These are mend 1's figures as proposed.
+`strict`'s other rows at 1.25 are 0 in every order, the cellar's rifle not taken among them, but for three: shells fired first 0 (0 to 2); neither the cellar's rifle nor the strongroom's launcher taken 0 (0 to 8); no cells found but the strongroom's and the kiosk's packs 79 (0 to 79).
+
+**Checks.** `./build.sh` plain, into the task's scratch folder: exit 0 in 49 minutes with two other builds beside it; MAP19 987 sectors, 70 walk areas, 426 nodes, 20 frames, 633 crossings measured, the five stages' areas each one piece on foot. `tools/pkgdiff.py` against main's package (main at b4bc5f0a): `maps/MAP19.wad` the backpack's place
+and one thing more, nothing else; `cvarinfo.txt`, `zscript/foughtwalk.zs` and `zscript/map23.zs` differ because main's merge fought-map23-hall is not in this worktree yet; `ajar-classic.pk3` identical. mapcheck, thingcheck and itemcheck on `map_paper`: 0 problems each, as main (555 things, main 554; 207 monsters, 3 secret sectors).
+MAP19 MODE 1, 2, 3, 5, 6 (`TIMEOUT=1200`): 90, 60, 55, 39, 17 checks, 0 failed, the same numbers on main's package. MODE 4 and 7 only take pictures and print no `checks=` line: both ran to `viewsDone=1` on both packages. Not played by hand or by the fought walk.

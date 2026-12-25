@@ -26,6 +26,7 @@ import map27 as r7
 
 # the mend, built (task map19-pistol-mend, tools/map_paper.py): the backpack in the gallery (it lay in the first office), a plasma rifle in the east yard
 BUILT = {'the backpack': (8, 1440, 3296), 'the rifle': (2004, 7552, 3168)}
+OLD_RIFLE = (2004, 1408, 5248)   # the cellar's own plasma rifle, which stays
 w.HP[16] = 4000; w.NM[16] = 'cyberdemon'; w.IT[2047] = 'cells 20'
 from map22 import HP, NM, AM, IT, DR, KINDS, worth
 r7.GR = 16                                          # map27.py's search on a grid of 16, he 32 wide as he is: the squeezes here are 48
@@ -376,9 +377,9 @@ if __name__ == '__main__':
         COME = True; again('at his first shot in each part of the building all who stand there come'); COME = False
         NEARBY = True; again('the garden\'s company met one by one, as he sees them within 1024'); NEARBY = False
         without('the duty room not gone into (the chaingun, a box of bullets)', lambda t: t[3] == 'the duty room')
-        without('the plasma rifle in the cellar not taken', lambda t: t[0] == 2004)
+        without('the plasma rifle in the cellar not taken', lambda t: t[:3] == OLD_RIFLE)
         without("the strongroom's launcher not taken", lambda t: t[0] == 2003)
-        without('neither of the two', lambda t: t[0] in (2003, 2004))
+        without('neither of the two', lambda t: t[0] == 2003 or t[:3] == OLD_RIFLE)
         without('no cells found but the rifle and the strongroom\'s and the kiosk\'s packs', lambda t: t[0] in (17, 2047) and t[3] not in ('the east strongroom', 'the kiosk'))
         CYBER = False; again('the cyberdemon left alive'); CYBER = True
         RAISE = True; again('each arch-vile raises a hell knight and three imps'); RAISE = False
