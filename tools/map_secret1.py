@@ -65,6 +65,7 @@ def over(a, b, part, **k):
 if LOOK:
     import gfx_cinema
     m.align |= gfx_cinema.ALIGNED
+    m.own_sides |= {tx("BS", k) for k in (1, 2, 3)}      # a stepped block's sides are seats' backs, whole on every tier
 BOXF = 64                   # a box's floor above its hall's
 UP = 32                     # the way into a hall, above its floor
 SEAT, BACK = 12, 24         # a row of seats: its seats and their backs. Nothing is more than a step (24)
