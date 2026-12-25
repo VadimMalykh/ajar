@@ -15,18 +15,27 @@ rail's face, AJ28ARF its top and the legs' ends). It stands behind the rail's li
 unchanged), in the `depth` behind it; the strip of 2 next to the line is open, so that nothing of it is in that line's
 two sectors. A door leans against the rail where it leaned against the card, its place and facing unchanged.
 """
+import ajarmap
 
 # --- light in steps ---------------------------------------------------------------------------------------------------
 _glows = [0]
 
 
-def glow(spot, rings, box=None):
+def glow(spot, rings, box=None, eight=False):
     """Features: the rings of one lamp at `spot`, each (half-size, light), the light absolute; clipped to `box`. A
-    ring is a square (half-size an int) or a rectangle given as (x1, y1, x2, y2) about nothing (absolute)."""
+    ring is a square (half-size an int) or a rectangle given as (x1, y1, x2, y2) about nothing (absolute).
+    `eight`: the squares are regular octagons (their corners cut by an even number, so that with a lamp on even
+    coordinates every point of every ring, and where two lamps' rings cross, is on whole units), clipped to `box`.
+    Lay them with ajarmap.shaped(..., settle=dress28.brightest)."""
     _glows[0] += 1
     key = f"d_g{_glows[0]}"
     out = []
     for r, light in rings:
+        if eight and not isinstance(r, tuple):
+            shape = _clip(ajarmap.octagon(spot[0] - r, spot[1] - r, spot[0] + r, spot[1] + r, 2 * round(r * 0.2929)), box)
+            if shape:
+                out.append((shape, {key: light}))
+            continue
         if isinstance(r, tuple):
             x1, y1, x2, y2 = r
         else:
@@ -35,6 +44,45 @@ def glow(spot, rings, box=None):
             x1, y1, x2, y2 = max(x1, box[0]), max(y1, box[1]), min(x2, box[2]), min(y2, box[3])
         if x1 < x2 and y1 < y2:
             out.append(((x1, y1, x2, y2), {key: light}))
+    return out
+
+
+def _clip(poly, box):
+    """The convex polygon `poly` inside `box` (None: all of it), or None. (Its slants run at 45 degrees: a cut along x
+    or y at a whole unit meets them at whole units.)"""
+    if not box:
+        return poly
+    for axis, edge, sign in ((0, box[0], 1), (1, box[1], 1), (0, box[2], -1), (1, box[3], -1)):
+        out = []
+        for p, q in zip(poly, poly[1:] + poly[:1]):
+            dp, dq = (p[axis] - edge) * sign, (q[axis] - edge) * sign
+            if dp >= 0:
+                out.append(p)
+            if dp * dq < 0:
+                num, den = dp * (q[1 - axis] - p[1 - axis]), dp - dq
+                assert num % den == 0, (p, q, edge)
+                v = p[1 - axis] + num // den
+                out.append((edge, v) if axis == 0 else (v, edge))
+        poly = [p for i, p in enumerate(out) if p != out[i - 1]]
+        if len(poly) < 3:
+            return None
+    return poly
+
+
+def fall(size, light, base, core=16, step=4):
+    """The rings of an even fall of light: from `size` (half-wide, the first ring `step` over `base`) in to `core` (at
+    `light`), the light `step` a ring: [(half-size, light)] for glow(). At 4 a ring no step reads from standing height
+    (a pool in steps of 12 showed as its squares: "MAP28: the dressing of parts 1 to 3", left)."""
+    n = max(2, round((light - base) / step))
+    return [(round(size - (size - core) * k / (n - 1)), round(base + (light - base) * (k + 1) / n)) for k in range(n)]
+
+
+def brightest(props):
+    """A piece's properties with the notes d_g<n> settled (lit(), for one piece): ajarmap.shaped's `settle`."""
+    vals = [v for k, v in props.items() if k.startswith("d_g") and isinstance(v, int)]
+    out = {k: v for k, v in props.items() if not (k.startswith("d_g") and isinstance(v, int))}
+    if vals:
+        out["light"] = max([out["light"]] + vals)
     return out
 
 
@@ -85,7 +133,6 @@ def rest(c, a, b, depth, floor, tags, back=0, front=2, more=(), **room):
     """The rest laid in its notch (x a..b, y from the rail line `depth` deep, and `back` more behind the back legs: a
     strip of floor that keeps the wall behind in one piece, a picture on it whole) of copy c: the notch's room `room`
     (ajarmap.shaped, the notch its box) with the body's features (`more`: further ones, laid over them)."""
-    import ajarmap
     box = (a[0], a[1], b[0], a[1] + depth + back)
     ajarmap.shaped(c, box, rest_features(a, b, depth, floor, tags, front) + list(more), floor=floor, **room)
 

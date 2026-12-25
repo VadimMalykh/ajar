@@ -52,7 +52,7 @@ def dress(c, R, room, floor, light, glows=()):
     trays = frame.box(frame.wide, 0, frame.wide + 48, 24)
     feats += [(cage, dict(floor=floor + 24, ftex="AJTRIMF")), (trays, dict(floor=floor + CABINET, ftex="AJTRIMF"))]
     n = len(m.sectors)
-    ajarmap.shaped(c, R, list(glows) + feats, floor=floor, ceil=floor + 160, light=light, **room)
+    ajarmap.shaped(c, R, list(glows) + feats, floor=floor, ceil=floor + 160, light=light, settle=dress28.brightest if glows else None, **room)
     for i in range(len(m.sectors) - 1, n - 1, -1):          # the mouths' places: rig_body's own sectors
         if m.sectors[i].get("d_hole"):
             del m.sectors[i], m.polys[i]
