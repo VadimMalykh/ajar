@@ -53,10 +53,11 @@ def seen_over_the_fence(m, S, when):
     m.thing(*S.P(stair.FOOT), HELD_T[when], angle=0)
 
 
-def iron(m, S, when, light, control, first=None, held=False, sill=None):
+def iron(m, S, when, light, control, first=None, held=False, sill=None, roof=True):
     """The porch's roof and the stair, 3D floors in the yard at one time, once the garage's face is drawn. Returns the
-    tags used (five from `first`). `held` (MAP28, where nobody lets it down): the flight up, nothing that moves, and its
-    model a thing of the map. `sill`: a box in the wall that the landing's iron goes on into (MAP28's shut hole)."""
+    tags used (five from `first`). `held` (MAP28 and MAP10, where nobody lets it down): the flight up, nothing that moves, and its
+    model a thing of the map. `sill`: a box in the wall that the landing's iron goes on into (MAP28's shut hole). `roof`
+    False: the porch's roof is there already (MAP10's own)."""
     k0 = first or FIRST_TAG + (0 if when == THEN else 5)
     y1, y2 = STAIR_Y
     slabs = [(a, b, *stair.TREAD_Y, down, up, THICK) for a, b, down, up in stair.TREADS]
@@ -86,8 +87,9 @@ def iron(m, S, when, light, control, first=None, held=False, sill=None):
         m.sector(rect(cx, y, cx + 64, y + 64), floor=up - thick, ceil=up, light=light, wall=side, ftex=flat, ctex=flat,
                  **moves)
         m.line((cx, y), (cx, y + 64), special=160, args=(k0 + k, 1, 1, 255))
-    square22.roof3d(m, list(square22.sectors_in(m, PORCH, S)), *ROOF, tag=k0 + 4, control=(cx, cy + 96 * 4), light=light,
-                    sides="AJTRIM")
+    if roof:
+        square22.roof3d(m, list(square22.sectors_in(m, PORCH, S)), *ROOF, tag=k0 + 4, control=(cx, cy + 96 * 4), light=light,
+                        sides="AJTRIM")
     # a USE line in the garage's face before a piece of the yard cut here (MAP28's stand): the piece is a new sector, made
     # after the one behind the line, and udmf.py would face the line that way: its front stays the yard's
     fy = y2 + S.dy

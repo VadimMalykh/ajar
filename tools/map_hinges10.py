@@ -694,6 +694,10 @@ pinkyard22.filled_way(HERE)
 m.cut(*pinkyard22.CATCH)
 m.line(*pinkyard22.CATCH, mid=pinkyard22.LEVER[pinkyard22.NOW], exact=True)
 square22.garage(m, HERE, t="")
+# ... and its fire stair, held up for good: the landing before the hole, the flight, the girder (his way out of PINK's room
+# leads over the landing now, down into the yard as before: map10test.zs, MODE=4)
+_iron = pinkyard22.iron(m, HERE, pinkyard22.NOW, NIGHT, (_dctl[0] - 256, 0), held=True, roof=False)
+assert not _used & set(_iron) and _iron.stop <= SQUARE_TAG, ("MAP10: the fire stair's tags are taken", _used & set(_iron))
 assert not _used & set(range(DEPOT_TAG, DEPOT_TAG + 5)), ("MAP10: the depot's roofs' tags are taken",
                                                          _used & set(range(DEPOT_TAG, DEPOT_TAG + 5)))
 SQUARE_COUNT, _end = square22.finish(m, HERE, now=True, livery="B", tag=SQUARE_TAG, light=NIGHT,
