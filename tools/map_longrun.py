@@ -1179,6 +1179,12 @@ for part, (x, y), angle, fr, skill in (("bay", (1936, 1488), 270, 108, 1), ("cel
     first = len(m.things)
     t.now.thing(x, y, 20005, angle=angle, args=(320, fr), skill=skill)
     mark(part, first)
+# --- for a pistol start (PLAN.md, "MAP21: the plasma rifle in the corridor and the vestibule's shells, as built"): the
+# way carries 540 cells and had no gun for them. NOW, on every skill, a plasma rifle before 103, where he first steps out
+# into the corridor, 85 from the chaingun; and a box of shells before BLUE's far side in the vestibule, on his way to the
+# bolts that wake the hall. After the lodgers, so that nothing placed before moves
+items("corridor", (1400, 464, 2004))
+items("hall", (1136, 352, 2049))
 
 # --- the budget, part by part: each part's ammunition does at least 1.6 times its monsters' health (Resident)
 SKILLS = m._skills()
