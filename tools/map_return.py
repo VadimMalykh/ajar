@@ -651,6 +651,11 @@ t.cause(R[0] + 128, R[1] + 128, ARRIVAL, 2)
 ajarmap.ambush(m, ajarthen.AMBUSH_CAUSE, 3001, *map(_arr, ARRIVAL_IMPS[:2]), angle=180, arg=ARRIVAL * 16 + 1)
 ajarmap.ambush(m, ajarthen.AMBUSH_CAUSE, 3002, _arr(ARRIVAL_DEMON), angle=180, arg=ARRIVAL * 16 + 1)
 ajarmap.ambush(m, ajarthen.AMBUSH_CAUSE, 3001, _arr(ARRIVAL_IMPS[2]), angle=180, arg=ARRIVAL * 16 + 1)
+# what they cost a pistol start, which comes here with 15 bullets (tools/ammocount/map28.py): a box of shells on the 13th's floor
+# by the west wall, in sight as he steps out of the frame, 8 clear of his way to the door (local y 96..160) and 104 from the
+# demon's place. Not AFTER, where the 15th's cast could take it from him; the 15th's room has none
+ARRIVAL_SHELLS = (56, 188)
+t.then.thing(R[0] + ARRIVAL_SHELLS[0], R[1] + ARRIVAL_SHELLS[1], 2049)
 
 problems = ajarthen.check_ids(m)
 assert not problems, problems
