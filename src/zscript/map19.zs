@@ -1581,7 +1581,7 @@ class PaperTest : EventHandler
 	bool EnterFar(string at, int colour) { return AddErrand(E_CROSS, at, FARS + colour); }  // ... in by its far side
 	bool Lap(string to, int laps) { return AddErrand(E_LAPS, to, laps); }             // round and round until the pass has him `laps` laps on, then to that point
 
-	int errTic, tries, refound, pressedAt, bestAt, noLeg, turnedBack;
+	int errTic, tries, refound, pressedAt, bestAt, noLeg, turnedBack, crossed0;
 	double best;
 	AjarDoor inHand;
 	void NextErrand()
@@ -1677,6 +1677,15 @@ class PaperTest : EventHandler
 	{
 		if (crossAt == -2)          // on his way to the point before it
 		{
+			// a fight or a blow has taken him through it already: that is the crossing
+			let l = dbl.lastSrc;
+			if (dbl.crossings > crossed0 && l && (l.v1.p + l.delta / 2 - s.pos.xy).Length() < 80)
+			{
+				Info("through the door before his time, " .. PStr(mo.pos));
+				crossAt = 0; c0 = dbl.crossings - 1; unexp0 = dbl.unexplained;
+				kA = keptA; kOff = keptOff; kDz = keptDz;
+				return 0;
+			}
 			int there = GoTic(mo, at);
 			if (there) { crossAt = -1; tries = 0; mo.angle = s.angle; c0 = dbl.crossings; unexp0 = dbl.unexplained; Keep(); }
 			return there < 0 ? -1 : 0;
@@ -1684,7 +1693,7 @@ class PaperTest : EventHandler
 		if (dbl.crossings != c0)
 		{
 			// (back out through it: the hand going back to where it left him in the doorway, or a blow. In again)
-			if (SameT()) { Info("back out through the door, " .. PStr(mo.pos) .. ": in again"); crossAt = -2; legTo.Clear(); return ++turnedBack > 8 ? -1 : 0; }
+			if (SameT()) { Info("back out through the door, " .. PStr(mo.pos) .. ": in again"); crossAt = -2; crossed0 = dbl.crossings; legTo.Clear(); return ++turnedBack > 8 ? -1 : 0; }
 			if (++crossAt > 5) return 1;
 			Steer(mo, mo.angle, WALKKEY);
 			return 0;
@@ -1729,7 +1738,7 @@ class PaperTest : EventHandler
 		if (!errand.Size()) return false;
 		int kind = errand[0], arg = errArg[0];
 		AjarDoor d = errDoor[0];
-		if (!errTic++) { tries = refound = noLeg = turnedBack = 0; pressedAt = -999; inHand = h.carried; crossAt = -2; c0 = dbl.crossings; unexp0 = dbl.unexplained; }
+		if (!errTic++) { tries = refound = noLeg = turnedBack = 0; pressedAt = -999; inHand = h.carried; crossAt = -2; crossed0 = dbl.crossings; }
 		if (kind == E_LAPS || kind == E_CROSS)
 		{
 			Actor s = kind == E_CROSS ? Spot(arg) : null;
