@@ -353,7 +353,7 @@ RED_TORCH, BLUE_TORCH, SHORT_RED = 46, 44, 57
 SQUARE_TORCHES = ((2368, 96), (2368, 624), (2656, 624))     # the square's three more lamps (task square-30:
                                                             # map_asyouwere.SQUARE_LAMPS)
 DEAD = (                                        # (x, y, editor number): where a wall, a roof or a post holds them
-    (1792, -1536, 59), (1680, -1504, 62),       # the arcade (roof 200): two hanging, arms out and one-legged
+    (1792, -1712, 59), (1680, -1680, 62),       # the arcade (roof 200): two hanging, arms out and one-legged
     (2424, -1232, 63),                          # the archway (160), before its gate
     (1940, -3250, 61), (2820, -3420, 60),       # the foyer (208), the market hall (264): hanging
     (2072, -300, 25),                           # the west pavement south of the forecourt: impaled

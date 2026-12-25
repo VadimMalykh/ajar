@@ -17,9 +17,11 @@ Places, from the room's south-west corner (its door in the west wall at y 96..16
                     beside its cage is 48 wide and not 32): wings 56 deep and 128 high, the hatch 64 by 56 over a plinth 24 high; the cage before it to y 80. There it stands beside the
                     line from the door to the trays, and south of the line through the leaf to the west calendar; the
                     way from the door to the frame (y 112..144) keeps 32 from it
+  glows             (MAP28, the 13th) a lamp's pool on the room's floor: dress28.glow's features
   the catch pole    on the south wall between rig 2 and the trays, 62 over the floor
 """
 import ajarmap
+import dress28
 import gfx_quarter as GQ
 import rig_body
 
@@ -35,7 +37,7 @@ def part(c, p, facing, k, z=0):
     c.thing(*p, PART_T, angle=facing, args=(k,) if k else (), **({"height": z} if z else {}))
 
 
-def dress(c, R, room, floor, light):
+def dress(c, R, room, floor, light, glows=()):
     m, first = c.m, len(c.m.sectors)
     x1, y1, x2, y2 = R
     px, py = c.P((x2, y1 + 128))
@@ -50,11 +52,12 @@ def dress(c, R, room, floor, light):
     trays = frame.box(frame.wide, 0, frame.wide + 48, 24)
     feats += [(cage, dict(floor=floor + 24, ftex="AJTRIMF")), (trays, dict(floor=floor + CABINET, ftex="AJTRIMF"))]
     n = len(m.sectors)
-    ajarmap.shaped(c, R, feats, floor=floor, ceil=floor + 160, light=light, **room)
+    ajarmap.shaped(c, R, list(glows) + feats, floor=floor, ceil=floor + 160, light=light, **room)
     for i in range(len(m.sectors) - 1, n - 1, -1):          # the mouths' places: rig_body's own sectors
         if m.sectors[i].get("d_hole"):
             del m.sectors[i], m.polys[i]
     assert len(m.sectors) > first
+    dress28.lit(m, n)
     # the cage: its plinth's faces; nothing walks in (its bars are the model's)
     P = rig.P
     c.line(P(-32, CAGE_FRONT), P(32, CAGE_FRONT), lower="AJRGF2O", exact="lower", blocking=True)

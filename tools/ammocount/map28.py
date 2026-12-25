@@ -10,7 +10,7 @@
   start      short by, for one who brings 50 shells, 200 bullets and 0, 20 or 50 rockets
   edge       the worst aim with which he is never short
   mend       the level as it is (since 2026-12-25 with the second of PLAN.md's two options built: the plasma rifle and its cells) against the level without those
-             five things, as it was counted first
+             five things, as it was counted first; without the box of shells laid for the arrival (task map28-night-company, 2026-12-25); and without that and the four
   needs      the last part's model (tools/puzzle28.py, tools/ mounted at /tools): which of its three fights a way out must meet
 NOW's coordinates throughout: AFTER is 4096 south, THEN (the 13th) 4096 north, the 15th 8192 north (map_return.py).
 A shell is 70 of health, a bullet 10, a rocket 100, a cell 22 (budget.py)."""
@@ -53,7 +53,9 @@ VISITS = {
     'AFTER, the machine hall: the start': [(A, [(-160, 3968)] + HL((30, 304), (210, 304), (300, 230), (512, 230), (512, 300)))],
     'the 15th, the hall: the cast let go': [(S, HL((512, 290), (590, 186), (800, 300), (900, 736)) + [(1040, 4300), (1240, 4408), (1040, 4300)] + HL((900, 736), (700, 560), (700, 200), (440, 200),
         (150, 300), (150, 480), (256, 700), (256, 560), (150, 300), (512, 290), (984, 192), (800, 450), (400, 560), (256, 720))), (S, [(1280, 4130), (1280, 4250), (1330, 4352), (1600, 4352)])],
-    'THEN, the post, the hall, the way out': [(T, [(1600, 4352), (1420, 4352), (1220, 4408), (1280, 4530), (1140, 4408), (1140, 4272), (1280, 4530), (1100, 4272)] + HL((900, 736), (600, 620), (256, 600),
+    # (its own stop: the four of the arrival come here about a second after him, before anything that lies further on)
+    "THEN, the check frame's room: the arrival": [(T, [(1600, 4352), (1420, 4352)])],
+    'THEN, the post, the hall, the way out': [(T, [(1420, 4352), (1220, 4408), (1280, 4530), (1140, 4408), (1140, 4272), (1280, 4530), (1100, 4272)] + HL((900, 736), (600, 620), (256, 600),
         (40, 192), (512, 236), (200, 384)) + [(-170, 3968), (-300, 3968), (-300, 3720), (-256, 3330)])],
     "the transit house, PORTERS' bay": [(T, [(-256, 3312), (-256, 3240), (-96, 3152), (-96, 3072), (-96, 3152)]), (N, [(-80, 3152), (-120, 3152), (-256, 2990)])],
     'NOW, the knoll and the footbridge': [(N, [(-256, 2990), (-256, 2880), (160, 2680), (160, 2376), (64, 2336)])],
@@ -73,8 +75,8 @@ VISITS = {
     'THEN, the property store and the theatre: GREEN taken': [(T, FOYER)],
     'THEN, the station: the swap': [(T, STATION)],
 }
-AFT, CAST, HOUSE, KNOLL, CELL, LANE, RUIN, SHOP, YARD, OFF, SQ, ST1, STORE, TH, ST2 = (next(v for v in VISITS if v.startswith(p)) for p in (
-    'AFTER', 'the 15th', 'the transit', 'NOW, the knoll', 'NOW, the goods', 'THEN, the back', 'NOW, the back', 'THEN, the shop', 'THEN, the yard', 'THEN, the night', 'THEN, the square', 'THEN, the station, V',
+AFT, CAST, COME, HOUSE, KNOLL, CELL, LANE, RUIN, SHOP, YARD, OFF, SQ, ST1, STORE, TH, ST2 = (next(v for v in VISITS if v.startswith(p)) for p in (
+    'AFTER', 'the 15th', 'THEN, the check', 'the transit', 'NOW, the knoll', 'NOW, the goods', 'THEN, the back', 'NOW, the back', 'THEN, the shop', 'THEN, the yard', 'THEN, the night', 'THEN, the square', 'THEN, the station, V',
     'THEN, the property store, ', 'THEN, the property store and', 'THEN, the station: '))
 HEAD = list(VISITS)[:list(VISITS).index(OFF)]
 # the last part's three fights, by the order he goes it in (`needs`: every one of these is a way out). walk: MODE 3's, all three. green: GREEN first, by LINE 2 to the
@@ -105,8 +107,10 @@ def look(n, x, y, zq, reach=1024):
 
 # --- the monsters -----------------------------------------------------------------------------------------------------------
 CO = ("AFTER's twenty", "the 15th's cast", 'the transit house', 'the knoll and the bridge', 'the goods cellar', "the den's, the back lane", "the den's, the halt", 'the ruin', 'the lodger',
-      "the second company, about F", "VIOLET's fight", "GREEN's fight", "the swap's fight")
+      "the second company, about F", "VIOLET's fight", "GREEN's fight", "the swap's fight", "the arrival on the 13th")
+ARRIVAL = 2996 * 16 + 1                           # map_return.py: the four that come after him through the check frame (cause 63 too, on their own long cause)
 def company(th):
+    if th['type'] == 20030 and th['arg0'] == 63 and th.get('arg4') == ARRIVAL: return CO[13]
     if th['type'] == 20030: return CO[{14: 9, 15: 10, 13: 11, 63: 12}[th['arg0']]]
     x, y = th['x'], th['y']; t = when(y)
     if t == A: return CO[0]
@@ -118,7 +122,7 @@ def company(th):
     return CO[7] if y < 3220 else CO[5] if x < 2300 else CO[6]
 # where each is paid for. The three that come through an open leaf at him THEN, as the fought runs show (PORTERS' bay as soon as the clock is stopped, FITTERS, F while the
 # clocked door hangs in it); STAND: each where it stands, NOW
-MEET = dict(zip(CO, (AFT, CAST, HOUSE, HOUSE, CELL, LANE, LANE, LANE, RUIN, SHOP, SQ, TH, ST2)))
+MEET = dict(zip(CO, (AFT, CAST, HOUSE, HOUSE, CELL, LANE, LANE, LANE, RUIN, SHOP, SQ, TH, ST2, COME)))
 NOTFOUGHT = {'walk': (), 'green': (CO[12],), 'violet': (CO[11],)}
 STAND = dict(MEET, **{CO[3]: KNOLL, CO[5]: RUIN, CO[6]: RUIN, CO[7]: RUIN})
 def monsters(sk):
@@ -137,6 +141,7 @@ def dead(ms):
 # --- the pick-ups -----------------------------------------------------------------------------------------------------------
 # the five things laid for a pistol start (map_return.py; PLAN.md, "MAP28: the plasma rifle and its cells, as built"): kind, NOW's x and y, time
 BUILT = {(2004, 168, 3864, A), (17, 224, 3784, A), (2049, 312, 3816, A), (17, -280, 3360, T), (17, -232, 3360, T)}
+BOX = (2049, 1472, 4414, T)                       # the box of shells for the arrival, in the check frame's room (map_return.py, ARRIVAL_SHELLS)
 ASIDE_FOR = 320                                   # MAP29's and MAP22's
 SECRET = {"the porters' store in the cave": (T, -896, 2608, -672, 2800), 'the night shelter': (T, 2560, 2912, 2816, 3136)}
 def things():
@@ -164,15 +169,15 @@ def off_at(ty, x, y, t, v):
     return TH if x > 3280 and x < 5000 else ST1 if x > 5000 else RUIN if t == N else LANE
 
 # --- the way reckoned --------------------------------------------------------------------------------------------------------
-def sim(aim=1.25, sk=3, name='walk', start=(0, 50, 0, 0), hall=False, aside=False, secrets=False, stand=False, first='ro', extra=(), less=(), skip=(), drops=True, chat=False, own=None, built=True):
+def sim(aim=1.25, sk=3, name='walk', start=(0, 50, 0, 0), hall=False, aside=False, secrets=False, stand=False, first='ro', extra=(), less=(), skip=(), drops=True, chat=False, own=None, built=True, box=True):
     """map27.py's: he goes the visits in order; in each he takes half of what he passes before the fight, the rest and what the dead leave after half of it; he pays `aim` of
     damage for a point of health: rockets (with the launcher) at what has 300 of health or more, then shells, then bullets (first='full': what he has most of for its limit).
-    50/200/50/300, twice with a backpack; cells only with a plasma rifle, as rockets, and what is left of them last. `hall`: the start's hall gone round. `extra`: (visit or visits, kind) laid at its far end. `less`: (company, kind) left out. `skip`: companies he runs past. `built`: False, without BUILT. Short: the health left unpaid, in shells."""
+    50/200/50/300, twice with a backpack; cells only with a plasma rifle, as rockets, and what is left of them last. `hall`: the start's hall gone round. `extra`: (visit or visits, kind) laid at its far end. `less`: (company, kind) left out. `skip`: companies he runs past. `built`: False, without BUILT; `box`: False, without BOX. Short: the health left unpaid, in shells."""
     fac = {1: 1.5, 2: 1.25}.get(sk, 1); comp = {k: list(v) for k, v in monsters(sk).items()}
     for c, k in less: comp[c].remove(k)
     items = []
     for ty, x, y, t, cl, near, v in ITEMS:
-        if ty not in AM and ty != 8 or not built and (ty, x, y, t) in BUILT: continue
+        if ty not in AM and ty != 8 or not built and (ty, x, y, t) in BUILT or not box and (ty, x, y, t) == BOX: continue
         if cl == 'way': items.append((ty, near))
         elif cl == 'secret' and secrets or cl in ('aside', 'ravine') and aside or cl == 'aside' and hall and t == A: items.append((ty, {off_at(ty, x, y, t, v): 0}))
     items += [(ty, {n: 1e9 for n in ([ns] if isinstance(ns, str) else ns)}) for ns, ty in extra]
@@ -304,10 +309,10 @@ if __name__ == '__main__':
     if what == 'edge':
         for o in ORDERS: print(o, f"never short up to {edge(name=o):.2f}; with what lies aside {edge(name=o, aside=True):.2f}; with the secrets {edge(name=o, aside=True, secrets=True):.2f}")
     if what == 'mend':
-        assert BUILT <= {(ty, x, y, t) for ty, x, y, t, *_ in ITEMS}, 'the five things are not where BUILT says'
-        for n, b in (('as it is, the five things built', True), ('without them, as first counted', False)):
-            f = lambda aim=1.25, sk=SK, o='walk', **k: sim(aim, sk, o, ST, built=b, **k)
-            print(f"{n:34}", ' | '.join(f"{o} {' '.join('%3.0f' % f(a, o=o)[0] for a in (1.25, 1.6))} never to {edge(name=o, built=b):.2f}" for o in ORDERS))
+        assert BUILT | {BOX} <= {(ty, x, y, t) for ty, x, y, t, *_ in ITEMS}, 'the five things or the box are not where BUILT and BOX say'
+        for n, b, bx, no in (('as it is', True, True, ()), ("without the arrival's box", True, False, ()), ('without the five things and the box', False, False, ()), ('without the arrival and its box', True, False, (CO[13],))):
+            f = lambda aim=1.25, sk=SK, o='walk', **k: sim(aim, sk, o, ST, built=b, box=bx, skip=no, **k)
+            print(f"{n:34}", ' | '.join(f"{o} {' '.join('%3.0f' % f(a, o=o)[0] for a in (1.25, 1.6))} never to {edge(name=o, built=b, box=bx, skip=no):.2f}" for o in ORDERS))
             for a in (1.25, 1.6): print(f'      {a} walk:', [(q.split(': ')[0], c) for q, c in f(a)[1]], 'ends', s4(f(a)[2]))
             print('      each met where it stands', round(f(stand=True)[0]), '; what he has most of first', round(f(first='full')[0]), "; the start's hall gone round, 1.6", round(f(1.6, hall=True)[0]))
             for sk in (1, 2, 4): print(f'      skill {sk}:', ' | '.join(f"{o} {' '.join('%3.0f' % f(a, sk, o)[0] for a in (1.25, 1.6))}" for o in ORDERS))

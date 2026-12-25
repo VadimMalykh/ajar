@@ -1690,6 +1690,37 @@ def make_photo(out):
                                      "(tools/gfx_longrun.make_photo), twice the size\n" + "".join(entries)).encode()
 
 
+STAIR_FLANKS = {}   # name: (look, height), asked for by the map (flank_name)
+STAIR_COURSE = 46   # a slab of a flank: two of the cellar stair's rises high, one tile (64) wide
+
+
+def flank_name(look, h):
+    return STAIR_FLANKS.setdefault((look, h), f"AJUS{look}{h:03d}")
+
+
+def stair_flank(n, h):
+    """The side of one step of a stair, `h` high (its own height, so it is cut nowhere): MAP11's step front
+    (gfx_institute.riser: the nosing along the top, under it the plain paint), and on the paint the joints of the slabs
+    the stair is faced with, measured from the floor, so that from step to step they run on as one wall (the joint at
+    the picture's edge falls on the world's 64s: the map puts the names into m.align). Until 2026-12-25 the lab
+    bench's cupboards (B4) stood here, hung from each step's top."""
+    face = GI.riser(n)
+    c = tuple(face.px[40 * 64 + 20][:3])
+    top = 4
+    im = Img(64, h, c)
+    im.noise(3, 2512 + 10 * n + h)
+    for y in range(top):
+        for x in range(64):
+            im.px[y * 64 + x] = list(face.px[y * 64 + x])
+    dark, light = shade(c, 0.78), shade(c, 1.12)
+    for y in range(h - STAIR_COURSE, top + 2, -STAIR_COURSE):
+        im.rect(0, y, 64, y + 1, dark)
+        im.rect(0, y + 1, 64, y + 2, light)
+    im.rect(0, top, 1, h, dark)
+    im.rect(1, top, 2, h, light)
+    return im                                                   # (no dark foot: the lowest step's front has none)
+
+
 # where each picture covers its wall (x1, y1, x2, y2, y from the top): the size of its ghost now
 RECT = {"SC": (6, 66, 122, 200), "PB": (8, 78, 120, 178), "WN": (4, 68, 124, 202), "PP": (16, 0, 48, 222),
         "NT": (1, 116, 64, 229), "GB": (8, 74, 120, 192)}
@@ -2990,6 +3021,8 @@ def make(out):
         assert key not in out, key
         out[key] = im.png(grab) if grab else im.png()
 
+    for (n, h), nm in STAIR_FLANKS.items():
+        put("textures", nm, stair_flank(n, h))
     for n in LOOKS:
         for k in "ABCD":
             put("textures", f"AJUCB{n}{k}", CABS[n](k, 4000 + n * 10 + ord(k)))
