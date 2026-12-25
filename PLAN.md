@@ -75052,3 +75052,82 @@ THEN; a player may take the fight from another place, or arrange the 15th's shot
 `map28depottest.zs` differ, and `map22.zs`, which main had moved meanwhile; every map and the classic package identical. On that package, 0 failed each:
 MAP28 MODE 3 (140 checks), 4 (24), 5 (16), 9 (66), 10 (127), 13 (30), 14 (16), 30 (8); MAP30 MODE 48 (the
 theatre fought once: 15 fights, died 7 times, 0 walk checks failed); MAP21 MODE 1 (107 checks, out to MAP22). The views (6, 11, 12, 29) count nothing and were not run.
+
+## The fought walk: MAP22's walk (2026-12-25, task fought-map22; a worker on Opus for Claude on Fable)
+
+The next map on the tool of "The fought walk by script" and "The fought walk: MAP21's and MAP29's walks" (above). Test code only: no
+map, nothing a player meets. `tools/fought.sh MAP22 58 <out>`; a run is 40,000 to 42,000 tics, about 20 minutes.
+
+**How it is wired.** `AjarFoughtWalk.On()` names it, so `ajar.zs` leaves the monsters in; the hand's own code is untouched. MODE 58 is the
+walk of mode 1 (`map22.zs`, `DayReturnTest.Walk`): `Holds` before its clock, `Round` from its own `Drive` each tic of a leg (`LedRound`), no
+god mode, no "no target", nobody taken out by the test. Every change asks `fought`, so mode 1 is as it was. `FoughtArea` names the places, each THEN or NOW.
+- *Left out* (31 steps, 8 checks; the log says "left out"), each only made by a pose: the knight's bones at the depot's gate NOW, the night room's
+  gate THEN from the west, the clocked door before the fitters' shut bay after the turn, the museum and the dome locked NOW without their keys.
+- *Posed in mode 1, on foot here*: the station to YELLOW and back, the theatre THEN to the pit and back, the theatre NOW to BLUE and to
+  the stage door's ledge, the hotel's lobby to its doorway, the square NOW to old RED. The ways were found in the engine by the hand's own search.
+  Mode 1 poses him away after old RED's check; here he goes back through it to the square, one check more (`backByOldRedNow`). So 117 checks, not 124.
+- *The two key bearers* are the hand's: the walk waits until the bearer is dead, a minute at most. Both came and were fought in every run: the walk
+  waited 0 to 15 tics for key 2's baron before the pit, none for key 4's mancubus, whom he kills from the museum's door.
+
+**What the walk needed to go on after its fights.**
+- *Beside a door's line* (`BackInLine`): a fight between USE at a frame and the step through it left him some 35 aside, and he pushed at the bus's
+  side for good (the first trial run, at 101 with RED just hung; the checks after it failed). Before a door he goes through or uses he now goes back to
+  the last leg's end first. At work several times in the runs since, from up to 65 aside.
+- *Doors shut again while he fought* (they stand open 150 tics): USE again on a leg (`DoorAgain`, as MAP21's, the locked doors with it) and before a
+  door's own check (`Opened`: back to where he pressed, USE, wait).
+- *Slid back through a door* after a fight in its mouth: MAP21's mend, not seen at work there. Here it came once in each of the three runs
+  (the pit's doorway, 101, 124); he went through once more and the walk passed.
+
+**Three runs, from the square THEN to the way out** (each left for MAP23, 0 of the walk's 117 checks failed). f fights, d deaths, else the least
+health; shells/bullets/rockets/cells spent; the areas in the order he first fights there:
+
+| Area | run 1 | run 2 | run 3 | killed by |
+|---|---|---|---|---|
+| THEN, the square and its lane | 10f d7, 21/66/2/166 | 3f d2, 5/50/0/0 | 4f d2, 20/60/0/16 | imp 3, cacodemon 3, revenant 2, hell knight 2, chaingunner |
+| NOW, the square and its lane | 15f d2, 40/105/5/23 | 33f d5, 77/135/0/46 | 27f d2, 113/92/1/29 | hell knight 3, revenant 2, chaingunner, sergeant, imp, zombieman |
+| THEN, the theatre's foyer and the rooms behind | 6f, 34, 18/0/0/0 | 6f d3, 13/0/0/0 | 5f d1, 22/42/0/0 | chaingunner 3, revenant |
+| THEN, the theatre's house and pit (key 2) | 3f d1, 17/46/0/0 | 2f, 91, 12/2/9/0 | 2f, 25, 18/14/0/0 | revenant |
+| THEN, the other stop | 4f, 97, 13/10/0/0 | 5f d1, 18/0/3/0 | 5f d2, 12/34/0/0 | chaingunner 3 |
+| THEN, the library | 1f, 9, 0/80/0/0 | 2f d2, 8/0/0/0 | 1f, 73, 0/78/0/0 | hell knight, imp |
+| THEN, the dome | 3f d2, 0/38/0/0 | 2f, 76, 6/24/4/0 | 3f, 38, 0/30/0/0 | cacodemon 2 |
+| NOW, the theatre's foyer and the rooms behind (BLUE) | 22f d4, 63/70/0/0 | 9f d4, 16/84/8/0 | 6f d1, 52/60/1/0 | arch-vile 5, chaingunner 2, his own rockets 2 |
+| NOW, the other stop | 4f, 67, 9/0/11/0 | 5f, 100, 0/22/10/39 | 3f, 64, 1/2/10/0 | |
+| THEN, the night room | 1f, 100, 4/0/0/13 | 1f, 100, 0/0/0/23 | 2f, 34, 6/0/0/16 | |
+| THEN, the hotel's lobby | 1f, 35, 8/0/8/7 | 1f, 49, 7/0/5/36 | 2f d1, 6/0/7/0 | sergeant |
+| NOW, the museum's hall (its door only) | 1f, 20, 0/0/0/1 | none | 12f d1, 4/0/2/0 | his own shot |
+| NOW, the library | 6f, 6, 0/0/2/90 | 3f, 76, 7/0/0/22 | 5f, 99, 0/0/1/117 | |
+| NOW, the dome (key 3) | 4f d1, 0/0/14/8 | 2f, 76, 0/0/5/44 | 2f, 44, 0/0/2/65 | his own shot |
+| THEN, the museum's hall (key 4) | 3f d1, 2/0/0/76 | 7f, 100, 8/12/0/234 | 6f d1, 6/0/0/202 | cacodemon 2 |
+| THEN, the museum's gallery | 3f, 70, 18/0/0/0 | 2f, 100, 10/0/0/0 | 2f, 45, 10/0/0/0 | |
+| THEN, the museum's cellar | none | 1f, 100, 8/0/0/0 | 2f, 45, 8/0/0/0 | |
+| In all: fights, deaths | 87, **18** | 84, **17** | 89, **11** | |
+
+Killed 177, 169, 194 (30, 26, 19 of them by each other), taken out 28, 36, 14; five alive and never met in each run (not named by the log). In all shells 213, 195,
+278 of 240, 219, 302 got; bullets 415, 329, 412 of 467 to 565 and the start's 50; rockets 42, 44, 24 of 42 to 44; cells 384, 444, 445 of 442 to 445.
+
+*Lost in all three*:
+- **The square THEN at the turn** (step 120, the clocked door just hung in 124): 4, 2, 2 deaths. The turn's two waves (19 monsters in the generator) come
+  to a man with the pistol and its 50 bullets: there is no weapon and no ammunition on the walk before it, but the station's megasphere,
+  which he takes (200 health and 200 armour, gone in 700 to 1,300 tics). He has nothing left to fire there in every run.
+- **The square NOW** (steps 135 to 139), its company woken by the same turn, 2, 5, 2 deaths. He comes with what the dead THEN left him,
+  and again has nothing left to fire once or more in every run, until he has the square's arms.
+- **BLUE's ambush in the theatre NOW** (steps 231 to 235), 4, 4, 1 deaths there, the arch-vile twice, twice and once. Not for want of ammunition: 34 to 46 shells
+  in hand at the arch-vile's kills. (Run 2's other two are his own rockets at a cacodemon.)
+
+*Nothing left to fire* later: the dome THEN in runs 1 and 3 (fists against two cacodemons; rockets in hand and no launcher), the theatre NOW in run 1. After the
+dome NOW no weapon is short but by its own kind; at the end 24 to 27 shells, 188 to 200 bullets.
+*In some runs only*: the theatre's foyer THEN 0, 3, 1, the other stop THEN 0, 1, 2, the library THEN 0, 2, 0, the dome THEN 2, 0, 0, the hotel's lobby 0, 0, 1. The last fight
+(keys 3 and 4 both in hand, step 377 on) is met in the museum's door, since he kills the mancubus from there: 3 deaths in run 1, none in 2, 1 in 3.
+
+**The two lodgers NOW**: shot like the others when they came out at him (both in run 1, one in run 2, two in run 3), as decided for MAP21's; so these runs say nothing of their rule.
+
+**What they cannot tell**, beside what the sections before say. The order is the walk's: a player may go through the clocked door at once and arm himself NOW, or
+take the first waves with the bus between; and he may go into the museum, the depot and the hotel NOW, whose arms and supplies (the museum's
+launcher, rockets, shells, armour) this walk passes by. So the first two losses are the walk's as much as the level's; that THEN has nothing
+to arm him before the turn is the level's. The station's and the depot's companies THEN are not on this walk after the turn: not fought. Four of the 46 deaths are his own rockets,
+this hand's fault. Whether MAP22 is short as MAP30 is, a count as MAP30's would tell; not done.
+
+**Checks.** A full build of the worktree, clean, whose files are byte for byte those of the package the three runs were made on.
+`tools/pkgdiff.py` against main's package (of 34dd4f02): of 8,480 entries only `foughtwalk.zs` and `map22.zs` differ, the classic package identical (491
+entries). Smoke, 0 failed in each: MAP22 1 (124 checks, out by the way out), 27 (3), 24 the lodgers (27), 25 the hotel NOW (24); MAP21 1 (107, out by the
+way out); MAP30 48, the theatre alone (4 checks; 12 fights, died 5 times). MAP22's other modes were not run.

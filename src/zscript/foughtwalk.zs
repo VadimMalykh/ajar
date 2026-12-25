@@ -8,6 +8,7 @@
 //   MAP28 MODE 54: its walk of mode 3, the whole level, from AFTER to the brass frame (map28test.zs, then map28depottest.zs)
 //   MAP29 MODE 52: its walk of mode 6, the night, the day and home NOW (map29test.zs)
 //   MAP27 MODE 56: its walk of mode 1, from the museum's way to the brass frame's mouth (map27test.zs)
+//   MAP22 MODE 58: its walk of mode 1, from the square THEN to the way out (map22.zs)
 //   tools/fought.sh MAP30 47 <out> runs one three times and writes the tables.
 //
 // The hand is simple on purpose. Each tic the walk asks Holds(); while it answers true the walk waits (its clock too):
@@ -61,7 +62,8 @@ class AjarFoughtWalk : EventHandler
 		if (m == 54 && level.mapname ~== "MAP28") return true;
 		return ((m == 47 || m == 48) && level.mapname ~== "MAP30") || (m == 20 && level.mapname ~== "MAP17") || (m == 50 && level.mapname ~== "MAP21")
 			|| (m == 52 && level.mapname ~== "MAP29")
-			|| (m == 56 && level.mapname ~== "MAP27");
+			|| (m == 56 && level.mapname ~== "MAP27")
+			|| (m == 58 && level.mapname ~== "MAP22");
 	}
 	static AjarFoughtWalk Get() { return AjarFoughtWalk(EventHandler.Find("AjarFoughtWalk")); }
 
