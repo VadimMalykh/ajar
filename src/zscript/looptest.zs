@@ -341,7 +341,7 @@ class LoopTest : EventHandler
 	// --- the tic --------------------------------------------------------------------------------------------------
 	// --- the time label on MAP30: as before up to the capsule, empty from his first step into it on -------------------
 	string labelBefore, labelLeak, labelPlaces;
-	int labelLeaks, loads;
+	int labelLeaks;
 	void LabelWatch(Actor mo)
 	{
 		string s = AjarTimeLabel.Text(mo);
@@ -356,12 +356,12 @@ class LoopTest : EventHandler
 		Check("labelEmptyFromTheCapsuleOn", L.noTime && labelLeaks == 0 && labelPlaces.IndexOf("capsule") >= 0 && labelPlaces.IndexOf("night") >= 0
 			&& labelPlaces.IndexOf("truecell") >= 0 && labelPlaces.IndexOf("hallF") >= 0, String.Format("%d tics with a label %s; seen empty in: %s", labelLeaks, labelLeak, labelPlaces));
 	}
-	override void WorldLoaded(WorldEvent e) { if (e.IsSaveGame) loads++; }
-	// a picture's place in the night room: the third room's west archway, on the runner, looking east (his of 2026-12-25)
-	const LABEL_ROOM = 2 * 352 - 8;
+	// his picture's place in the night room (2026-12-25): the thirteenth room's west archway, 2,450 before the mouth, looking east
+	const LABEL_ROOM = 12 * 352 - 20;
 	void LabelWalk(PlayerPawn mo)
 	{
 		string s = AjarTimeLabel.Text(mo);
+		int loads = CVar.GetCVar("ajar_done").GetInt();     // (how many games the cfg has loaded: it says so after each)
 		switch (st)
 		{
 		case 0:     // the old cell, RED taken down: the time door open in its frame
