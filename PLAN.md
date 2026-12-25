@@ -502,9 +502,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   all level, and the door hangs in the clock department's test frame beside it. "MAP21: the forty-year door in a test
   frame, a rough version" and "The test frame in MAP25 and MAP28 (the second stage)", at the end. Not taken: B (the way
   out as a fourth long cause, NOW), and that he must leave with the clocked door in hand.
-- **The ammunition, counted 2026-12-25** ("MAP21's ammunition counted against its monsters", at the end): **short from a pistol start**, by 113 shells at a fair
-  aim on the necessary way (42 with the cyberdemon left alive), since no plasma rifle and no launcher stands on it for the 540 cells and 30 rockets that do; first in the lobby THEN, most as the hall
-  wakes. Proposed, not built: a plasma rifle NOW beside the corridor's chaingun and a box of shells in the vestibule NOW (0 in every order).
+- ~~**The ammunition, counted 2026-12-25: short from a pistol start**, by 113 shells at a fair aim~~ ("MAP21's ammunition counted against its monsters", at
+  the end). **Built the same day** (task `map21-pistol-start`): a plasma rifle NOW before 103, beside the corridor's chaingun, and a box of shells NOW in the
+  vestibule. The count now reads **0 in all 180 orders** at a fair aim, the cyberdemon killed; at 1.6 25 (0 to 68). "MAP21: the plasma rifle in the corridor
+  and the vestibule's shells, as built", at the end.
 
 ### MAP22 "Day Return"
 
@@ -75925,3 +75926,51 @@ Short at a fair aim, the walk's order (over all orders), the cyberdemon killed; 
 As the others'; and here: whether he sees and swims to the ledge, looks into closet C before he turns the beam, or into the cloakroom before key 1; his health in the lobby and in the hall; whether a player fetches
 a box later instead of taking it full (on paper the 144 shells and 92 bullets lost over his limit are more than the 113); the super shotgun, which costs two shells and is counted as the shotgun.
 **Checked.** The TEXTMAP is main's package's; `map21.zs`, `foughtwalk.zs` and `ajar.zs` in it are this worktree's to the byte. The scripts ran in the `ajar-tools` image. The run: `RUNS=1 tools/fought.sh MAP21 50`. No build: nothing in the package changed.
+
+## MAP21: the plasma rifle in the corridor and the vestibule's shells, as built (2026-12-25, task map21-pistol-start; a worker on Opus for Claude on Fable)
+
+The mend 1b of "MAP21's ammunition counted against its monsters" (above): the rifle added, not moved. Two things, NOW only, on every skill; no monster, puzzle, door,
+secret or other pick-up touched (the wad has main's vertices, lines, sides and sectors, and two things more, placed after the lodgers so that none before moves).
+
+| Thing | At | Why there |
+|---|---|---|
+| a plasma rifle (2004) | (1400, 464), the corridor's floor, light 136 | straight before 103's mouth, 104 west of it and past a leaf's swing (64), where he first steps out; 85 from the chaingun (1456, 400) |
+| a box of shells (2049) | (1136, 352), the vestibule | before BLUE's far side, 112 north of it, on his way to the hall's door (96 from it); clear of both bolted doors, the steps and the desk's and the booth's footprints |
+
+The plasma rifles of the ledge and the cloakroom and closet C's launcher stay.
+
+**The count after** (`tools/ammocount/map21.py built`; the walk's order, in brackets the least and the most over the 180 orders), short by, in shells:
+
+| | cyberdemon killed, 1.25 | 1.6 | cyberdemon left, 1.25 | 1.6 |
+|---|---|---|---|---|
+| **as built** | **0 (0 to 0)** | 25 (0 to 68) | **0 (0 to 0)** | 0 (0 to 10) |
+| without the box | 0 (0 to 15) | 45 (3 to 87) | 0 (0 to 0) | 0 (0 to 29) |
+| without both, as counted before | 113 (65 to 134) | 204 (153 to 228) | 42 (35 to 73) | 112 (76 to 138) |
+| as built, the bay's and optics' companies come out to the corridor | 0 (0 to 0) | 0 (0 to 54) | 0 (0 to 0) | 0 (0 to 0) |
+
+- *The other skills*, the walk's order: 0 at 1.25 on all four; at 1.6 "Night shift" 25 as "Resident", "Short stay" and "Just visiting" 0.
+- *What the way carries*: 743 shells' worth against 319, x2.35 with the pistol's; shells and bullets alone x1.64.
+- *One mend of the script, for the box's real place*: GREEN's first leg begins in the vestibule (he comes from the hall there), also in the orders where GREEN comes before the hall and the
+  vestibule is still bolted. The box was then taken before he could be there, and 14 orders read short by up to 7. Now the vestibule's things belong to the hall's leg and the way home only.
+
+**The fought walk** (MODE 50, two runs, 0 of the walk's 105 checks failed in both; both left for MAP22), beside the three of 2026-12-24 and the count's one:
+
+| | 2026-12-24, three runs | the count's run | run 1 | run 2 |
+|---|---|---|---|---|
+| deaths | 8, 3, 4 | 4 | **7** | **4** |
+| where | the pocket 2, the lobby THEN 6, optics 5, the bay cellar 2 | the pocket, the corridor's middle, the lobby THEN 2 | the lobby THEN 2, optics, the vestibule 3, the pocket | the lobby THEN 2, optics, the vestibule |
+| fights with nothing left to fire | 0 | 0 | 0 | 0 |
+| rows a weapon ran dry in | in every run, the chaingun | the chaingun | 2, the plasma rifle | 2, the plasma rifle |
+| cells got, spent | 300 to 560, 0 to 399 | 560, not given above | 480, 392 | 480, 480 |
+| in hand at the end, shells/bullets/rockets/cells | not given | not given | 50/200/22/88 | 50/200/8/0 |
+
+- *The hand picks the rifle up* as it steps out of 103, before the first fight there, in both runs, and *fires it at once*: 136 and 140 cells in the pocket and the
+  corridor's south end (4,540 and 4,950 of health killed there, most of it by each other), 16 and 82 bullets where the runs before fired 170 to 179.
+- *The deaths are not for want of ammunition*: the lobby THEN is lost to the cyberdemon as in every run (45 shells, 190 to 200 bullets, 74 to 84 cells in hand). Four of run 1's and one of run
+  2's are the hand's own rockets, with closet C's launcher, in the vestibule and once in the pocket. Run 2 won the hall's company with 29 rockets and 141 cells.
+- *The box* is mostly passed full by this hand (8 shells taken in the vestibule); it is for who comes there short.
+
+**Checks.** `./build.sh` plain: exit 0, MAP21 "solvable in 16 door actions, 4299141 states, 0 stuck", the generator's asserts passed. `tools/pkgdiff.py` against main's package: MAP21 two things more and
+nothing else (MAP22 and `map22.zs` differ because main took the station NOW meanwhile). `mapcheck`, `itemcheck`: as main's to the line (4 and 2 known notes) but for the number of things; `thingcheck`: 0.
+MODE 1: 107, 0 failed. MODE 48 (the lodgers): 26, 0 failed. MODE 46 (the goods lift): 26, 0 failed. Looked at (scratch views by MODE 43's camera): the rifle from 103's mouth and with the chaingun beside
+it, two guns apart; the box from BLUE's mouth, before the hall's door; the rifle's spot THEN: nothing.
