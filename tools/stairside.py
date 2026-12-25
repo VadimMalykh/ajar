@@ -95,8 +95,10 @@ def _flights(run):
         d = steps[i + 1][0]["top"] - steps[i][0]["top"]
         if not RISE[0] <= abs(d) <= RISE[1]:
             return None
-        if wall and steps[i + 1][0]["ref"] - steps[i][0]["ref"] != d:
-            return None                         # (the ceiling it hangs from does not go with the floor)
+        if wall:                                # the ceiling it hangs from goes the same way, if not by as much
+            up = steps[i + 1][0]["ref"] - steps[i][0]["ref"]
+            if not RISE[0] <= abs(up) <= RISE[1] or (up > 0) != (d > 0):
+                return None
         return d
 
     i = 0
