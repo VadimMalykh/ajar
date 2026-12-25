@@ -74969,3 +74969,86 @@ way out: at the aim of 1.6 short by 25, 18 and 35 instead of 65, 41 and 57. Not 
 
 **What the count cannot tell**: as MAP30's; and here: whether he uses his shells on the big ones (the reckoning does, the hand does not);
 whether he fights the market at all or runs through it to PINK; and it reckons in the order of the walk, one company after the other.
+
+## The fought walk: MAP28's walk (2026-12-25, task fought-map28; a worker on Opus for Claude on Fable)
+
+The next map on the tool of "The fought walk by script" (above), done as MAP21's and MAP29's. Test code only: no map, nothing
+a player meets. `tools/fought.sh MAP28 54 <out>`; a run is 22,000 to 24,000 tics, 10 to 13 minutes on a busy machine.
+
+**How it is wired.** `AjarFoughtWalk.On()` names MAP28 with MODE 54: the walk of mode 3, the whole level, from AFTER to the brass
+frame (`map28test.zs`, `Whole` and `Hill`; from the low road on `map28depottest.zs`, `Walk`). `Holds` stands before the clock of
+whichever handler has the walk, from its tic 3 on (the start's checks come first). In this mode no god mode, no 1000 health, and
+none of the script's kills: AFTER's company at the start, the 15th's cast as it is let go, NOW's on the hill, the den's and the
+ruin's, the lodger out of F. The ambushers stay and fight. `Map28Fought` (in `map28test.zs`; null in every other mode) holds what
+both handlers need:
+- *A leg* asks `Round` each tic (`W`), the step's own limit stands while he is led, 700 tics at most.
+- *A leg through a door* (`X`) asks no `Round`, which never goes through a door. No nearer for 50 tics, he goes back to where the leg began and
+  tries again. That he is through is told by a jump of over 100 in a tic, counted also while the hand holds the walk.
+- *Through a door out of turn* (thrown or slid through one the step does not go through): set back before it, with a note in the log.
+  Seen 0 to 2 times a run, at PORTERS' bay and at FITTERS.
+- *After a USE* the hand is not asked for 6 tics, so that the walk's check sees what the USE did.
+- *A step out of time* counts as failed and the walk goes on with the next one; at the third the run ends. It came in one early run only (below).
+- `Area`: the part of the map, by its day, for the table.
+
+**What the walk needed after its fights**, both in the fought mode alone, both from early runs:
+- *GREEN in the property store*: he comes to frame 132 from the south, back from a supply, and stopped 65 off it, a unit out of USE's
+  reach; GREEN was not taken and six checks and more after it failed. Now he goes 6 nearer.
+- *The theatre's company*: 18 of its 19 had come after the 420 tics the walk gives them (`fightOneCameInTheTheatre`), the
+  nineteenth a little later, once the store's door was open. An ambusher whose place is taken stays and tries again; in mode 3 each is
+  taken out as it comes, here they live, and walk about in the foyer while he waits in the shut store. That a monster stood in that place is
+  by the code, it was not logged. The check now counts one that is due and has a living monster in its place as come
+  (`KeptOut`), and says so in the log. **It has not been seen at work**: in the three runs since, all 19 came.
+Beside them, `theCastHeldAsHeComes` allows more held things than at the start: up to three of AFTER's company or their shots had come through the leaf before
+him and are held with the cast.
+
+**The 15th's stilled cast** (the open question of "What the other maps would take"): *the hand leaves it alone*. The level's stillness makes what
+it holds not shootable (`quarter.zs`), and the hand looks only at what can be shot. Not one shot was fired on the 15th in any of the eight runs
+before the clocked door was taken down, through BLUE, the checkpoint and RED, and all 14 and their 7 shots were still held as he came. The moment he takes the door
+down they are let go all at once round him, and he fights them there. Won without a death in five of the eight runs (least health 26 to 97, 30 to 34 shells: the baron, the mancubus, the
+hell knight, a revenant and ten more; 2 to 6 of them killed by each other), lost in three. So the level's own stillness stays as it is, and nothing was changed for it.
+
+**Three runs, on the package as committed**, from AFTER to the way out (each left for MAP29, **0 of the walk's 140 checks failed** in each). f
+fights, d deaths, least health, shells/bullets/rockets spent (no cell: 100 found, nothing that fires them):
+
+| Area | run 1 | run 2 | run 3 | killed by |
+|---|---|---|---|---|
+| AFTER, the hall's west end (the start, the pistol) | 3f d2, 0/50/0 | 4f d3, 0/50/0 | 7f d2, 1/60/0 | revenants 3, cacodemon, chaingunner, mancubus, arachnotron |
+| AFTER, the machine hall | 3f d1, 0/0/8 | 2f, 100, 6/0/6 | 1f, 68, 0/0/13 | his own rocket |
+| the 15th, the machine hall (the cast let go) | 3f, 90, 34/0/0 | 3f d2, 16/0/0 | 1f, 46, 30/0/1 | cacodemon, hell knight |
+| THEN, the transit house (NOW's company through PORTERS' bay) | 1f d1, 2/140/0 | 2f d1, 13/78/0 | 3f d1, 4/116/0 | hell knights 2, revenant |
+| NOW, the transit house | 6f d2, 2/0/7 | 4f d1, 8/62/11 | 6f d3, 1/14/3 | revenants 3, hell knights 2, his own rocket |
+| NOW, the knoll | 1f, 5, 4/0/0 | 1f, 40, 0/4/0 | 1f d1, 0/0/0 | revenant |
+| THEN, the goods cellar | 1f, 55, 2/0/0 | 2f, 90, 2/0/0 | 1f, 100, 4/0/0 | |
+| NOW, the goods cellar and its landing | 3f d1, 22/0/0 | 9f, 90, 26/0/0 | 4f, 100, 34/0/0 | hell knight |
+| THEN, the back lane (the den's company through FITTERS) | 3f d2, 22/6/0 | 3f d2, 19/0/0 | 2f d1, 28/0/0 | hell knights 3, imp, revenant |
+| THEN, the halt | none | none | 2f, 100, 2/16/0 | |
+| NOW, the back lane | 2f, 100, 8/0/0 | 1f, 100, 6/0/0 | 2f, 100, 2/0/0 | |
+| NOW, the ruin (the lodger) | 1f, 100, 2/0/0 | 1f, 100, 2/0/0 | 1f, 100, 1/0/0 | |
+| THEN, the shop and the leaf store | 5f d1, 10/0/1 | 15f d2, 17/10/7 | 4f d2, 13/6/2 | his own rockets 5 |
+| THEN, the square (VIOLET's fight) | 2f d2, 29/0/0 | 2f d2, 32/0/0 | 2f d2, 22/0/0 | arch-vile 4, mancubus, hell knight |
+| THEN, the theatre (GREEN's fight) | 5f d2, 35/0/0 | 6f d2, 32/0/0 | 6f d1, 39/0/1 | revenants 3, hell knight, chaingunner |
+| THEN, the station (the swap's fight) | 3f, 7, 6/14/12 | 2f, 59, 4/6/10 | 3f d1, 6/14/11 | chaingunner |
+| In all | 42f, **14 deaths** | 57f, **15** | 46f, **14** | |
+
+Killed 105, 97, 103 (18, 17, 17 of them not by him), taken out 18, 29, 21; two to four never met. Deaths with one monster in sight: 2, 2, 3.
+*Lost in all three*: **the start AFTER** with the pistol, 7 to 10 of AFTER's twenty in sight at once; **the transit house**, THEN and NOW, NOW's company of the
+hill, which comes through PORTERS' bay as soon as the clock is stopped; **the back lane THEN**, the den's company, the same way through FITTERS; **the shop**, only by his own
+rockets (a thing of this hand); **the square** with VIOLET, dead twice in every run, the arch-vile the killer; **the theatre** with GREEN.
+*A weapon ran dry in every run*: at the start (the pistol's 50 bullets; the chaingun in one run), and at **the transit house**: the shells go on the 15th's cast, he comes to the stop with
+2 to 13 of them, the bullets go there (78 to 140), and NOW he has little but rockets, which he does not fire nearer than 256, or nothing. On the knoll and
+from the goods cellar on he had enough again. In all shells 180 to 187 of 207 to 218 got, bullets 210 to 226 of 270 to 290 got and the start's 50, rockets 28 to 34 of 42.
+
+**Five runs before the last mends**, the same hand: four to the end, 13, 16, 13 and 17 deaths, 0, 0, 0 and 1 walk checks failed (the theatre's, above); one
+stopped by hand after GREEN's fault. In the four: the start, the transit house on both sides and the square lost in every one; the theatre in two, the back lane in one, the shop in two, the knoll in
+three. So of the list above the start, the transit house and the square are lost in all seven full runs; the back lane, the shop and the theatre are not cleared, but less sure.
+
+**The lodger** in the ruin: shot in every run as it came out of F, one or two shells, as MAP21's two; so nothing is said here of its old-door rule.
+**The wicket** never refused him: what of NOW's company followed him into the shop was dead or gone back through the leaf by then.
+
+**What they cannot tell**: what the sections before say; and here: the walk leaves the leaf in 123 and 125 open as it goes through, so both companies come to him
+THEN; a player may take the fight from another place, or arrange the 15th's shots better than BLUE in f1. Secrets are not on the walk.
+
+**Checks.** A full build of the worktree, clean. `tools/pkgdiff.py` against main's package: of 8,480 entries only `foughtwalk.zs`, `map28test.zs` and
+`map28depottest.zs` differ, and `map22.zs`, which main had moved meanwhile; every map and the classic package identical. On that package, 0 failed each:
+MAP28 MODE 3 (140 checks), 4 (24), 5 (16), 9 (66), 10 (127), 13 (30), 14 (16), 30 (8); MAP30 MODE 48 (the
+theatre fought once: 15 fights, died 7 times, 0 walk checks failed); MAP21 MODE 1 (107 checks, out to MAP22). The views (6, 11, 12, 29) count nothing and were not run.
