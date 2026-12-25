@@ -89,6 +89,7 @@
 //    3, 5 and 10 s); the box of shells by frame b NOW, the rocket launcher in the theatre's green room AFTER, each there and taken.
 //    51 the same company with not a shot fired: he steps in by the south gateway, and they wake by sight alone.
 // 50 its views (smoke_MAP30_50.cfg): the market's doorways from the street, the company asleep; the box; the green room.
+// 52 the time label from the time capsule on: looptest.zs mode 23, handed over at once (task notes-1225).
 
 class Map30Test : EventHandler
 {
@@ -369,6 +370,7 @@ class Map30Test : EventHandler
 		else if (mode == 46) RawFrameViews(mo);   // BEFORE's frames builders' doorways (task story-frames)
 		else if (mode == 49 || mode == 51) AmmoWay(mo);         // the market's company kept in, the box, the launcher (task map30-ammo-way)
 		else if (mode == 50) AmmoViews(mo);       // ... their views
+		else if (mode == 52 && tic == 2 && lt) lt.TakeOver(23);     // the time label from the capsule on (looptest.zs mode 23)
 		Drive(mo);
 	}
 
@@ -3962,9 +3964,9 @@ class Map30Test : EventHandler
 				String.Format("%d; THEN %s, NOW %s", CountOf("Map30PorchClock"), SprOf(OneOf("Map30PorchClock", T_T)), SprOf(OneOf("Map30PorchClock", T_N))));
 			Check("porchLamp", LampAt(2376, -2462, T_N) == 1 && LampAt(2376, -2462, T_T) == 2,
 				String.Format("NOW %d, THEN %d (1 lit, 2 grey)", LampAt(2376, -2462, T_N), LampAt(2376, -2462, T_T)));
-			Check("marketClockNow", CountOf("Map29TownClock") == 0 && CountOf("Map30Clock", T_N) == 1 && SprIs(OneOf("Map30Clock", T_N), 'AJ2D', 22)
+			Check("marketClockNow", CountOf("Map29TownClock") == 0 && CountOf("Map30Clock", T_N) == 1 && SprIs(OneOf("Map30Clock", T_N), 'AJ3Y', 22)
 				&& SprIs(OneOf("Map30Clock", T_T), 'AJ3Z', 0) && SprIs(OneOf("Map30Clock", T_B), 'AJ3Z', 1),
-				String.Format("NOW %s (MAP29's 11.45: AJ2D W), THEN %s, BEFORE %s; MAP29's %d", SprOf(OneOf("Map30Clock", T_N)),
+				String.Format("NOW %s (MAP29's 11.45: AJ3Y W), THEN %s, BEFORE %s; MAP29's %d", SprOf(OneOf("Map30Clock", T_N)),
 				SprOf(OneOf("Map30Clock", T_T)), SprOf(OneOf("Map30Clock", T_B)), CountOf("Map29TownClock")));
 			let fm = Map30Film.Get();
 			Check("filmCamera", fm && fm.cam && TimeOf(fm.cam) == T_N && (fm.cam.pos.xy - (2240, 104)).Length() < 0.5 && abs(fm.cam.pos.z - FloorAt((2240, 104)) - 64) < 0.5
