@@ -75969,3 +75969,5 @@ the same lists as main's. MODE 43 is new: five views of the boxes. MAP27's other
 
 **Not sure.** Whether he sees that the box and the shotgun are for him before the arachnotron does: at the start the pistol hides part of the box. Whether the south-east hall AFTER
 is hard or the hand is simple. Not played by hand.
+
+**The last round** (2026-12-25; main of aef5bb67, MAP22's station NOW, merged in; the package of 3a5485b, a full build of 3,024 s). `tools/pkgdiff.py` against main's package: of 8,539 entries `map27test.zs` alone differs; of the classic package's 491 MAP27's map alone, 1,879 things against 1,874, the five boxes, nothing gone. On that package: MAP27 MODE 1, 72 checks, 0 failed; one fought run of MODE 56, to its end, no walk check failed, 3 deaths (the octagon AFTER 1, the south-east hall AFTER 2). Seen by Claude in MODE 43's pictures: the box by the shotgun at his feet at the start, the two before the passage in the gatehouse, all in plain sight. Put to Vadim, not answered: whether the rule holds for Night shift too (129 short there; eight boxes on that skill alone would close it).
