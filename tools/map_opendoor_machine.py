@@ -2,7 +2,7 @@
 at the brass frame (2026-11-30)" and "MAP25: BLUE and the way out behind the machine (2026-11-30)"): built into
 tools/map_opendoor.py's Level by two calls, build(lv) where the passage north of Entryway is laid and fight(lv) after
 the tenants; the desk's keys, the shutter and the machine's run are src/zscript/ledger25.zs, the model's block
-tools/puzzle25.py (MACHINE, the experiment's step, the pocket).
+tools/puzzle25.py (MACHINE, the experiment's step, its POCKET: the hall NOW, sealed).
 
 MAP21's machine hall (tools/map_longrun.py, section 1: the same numbers, here as a local frame of 1024 by 768 whose
 south-west corner is at O NOW), at both times, east of the passage: its doorway in its west wall (MAP21's to the
@@ -31,9 +31,9 @@ map_opendoor alone).
         Entryway's, the hall is not). Its rooms are kept for AFTER's dressing
         (map_opendoor_after.dress takes AFTER's look from the NOW twin) and for MAP21's pieces (tools/post21.py).
   AFTER the same hall forty years on: frame 170's far end in the machine's south face (FRAME + 3 x THEN_ID, the
-        clocked door's other leaf while it hangs THEN in 170: then.zs MachineFrame), a pocket of three lines in front
-        of it (nothing of Doom's goes THEN through it), the megasphere on the dais; the post's supplies in the ruined
-        post (map_opendoor_after.things).
+        clocked door's other leaf while it hangs THEN in 170: then.zs MachineFrame), open to whatever is after the
+        player (monsters follow him THEN through it as through any hung door, enemies.zs AjarSense; STORY.md, point 9),
+        the megasphere on the dais; the post's supplies in the ruined post (map_opendoor_after.things).
 """
 import math
 
@@ -60,12 +60,8 @@ SHUTTER = (480, 312, 544, 320)  # THEN: the shutter over frame 170's mouth (loca
 EAST_DOOR = (352, 416)          # NOW and AFTER: an open doorway 48 deep in the hall's east wall (local y; until 2026-12-03
                                 # the red skull's Doom door), into the ruined post; THEN the doorway into MAP21's
                                 # security post (tools/post21.py)
-# AFTER a pocket in front of frame 170's far end (as MAP34's clocked doorway's and the after lab's MODE=12): its three
-# lines block monsters, hitscan, projectiles and sight, so that nothing of Doom's AFTER goes THEN through the clocked door
-# hung in the machine. NOW the same box is a sector of the hall alone (AFTER's twin there: map_opendoor_after.dress).
-# (Until 2026-12-03 the pocket was NOW's, before frame 150, and the machine had a second mouth to AFTER, HOUSING, with
-# the red skull's Doom door and the standing doorway 153/253: both gone, the red skull's door is at the neck AFTER.)
-POCKET = (480, 272, 544, 320)
+# (Until 2026-12-25 three lines AFTER before frame 170's far end kept Doom's monsters, their shots and their sight from
+# going THEN after the player: PLAN.md, "MAP25: the pocket before the machine's leaf taken out".)
 AFTER_LIGHT = 112               # AFTER: the hall's light (lower than NOW's 160)
 AT = post21.Spot(O, FLOOR)      # where MAP21's plan is laid: the post, the corridor's first stretch, the north shutter
 # NOW the security post, ruined, behind the red skull's door (level coordinates): MAP21's post (post21.VEST_BOX) but
@@ -124,6 +120,11 @@ def pillar(side):
 MACHINE = [((384, 320, 480, 448), pillar("MC")), ((544, 320, 640, 448), pillar("MC")),
            ((480, 384, 544, 448), pillar("MC")), ((480, 320, 544, 384), None),      # the frame's recess in its south face
            ((384, 256, 464, 320), pillar("MC")), ((560, 256, 640, 320), pillar("MC"))]   # its wings
+# At the times the frame is there (THEN, AFTER) the machine's solid body behind the recess begins 32 further north than
+# MAP21's: for a monster in the mouth the engine asks what its whole box, up to twice its radius beyond the leaf, would
+# touch at the other time, and with MAP21's 48 the body's hidden face held back a demon (radius 30) and a cacodemon (31)
+# for good. Nothing of it is seen: the body is as high as the hall. (2026-12-25)
+BEHIND = (480, 384, 544, 416)
 DAIS = ((416, 112, 608, 208), dict(floor=FLOOR + 8, side=Part("B4"), ftex=Part("FA")))
 DESK_BOX = ((464, 144, 560, 176), dict(floor=FLOOR + 48, ftex=Part("DT"), side=Part("DS")))
 BANKS = [(0, 448, 64, 704), (960, 448, 1024, 704)]                              # 128 high (THEN)
@@ -170,7 +171,7 @@ def build(lv):
     m.align |= GL.ALIGNED
     # NOW: Doom's (the source's region, its textures by name), the machine dead, its desk and dais; THEN MAP21's
     for c in t.copies:
-        machine = MACHINE
+        machine = MACHINE + [(BEHIND, None)]
         if c.then:
             furn = [(r, dict(floor=FLOOR + 128, ftex=GL.name("CT", 1), side=GL.name("CS", 1))) for r in BANKS]
             furn += [(r, dict(floor=FLOOR + 48, ftex=GL.name("CK", 1), side=GL.name("CN", 1))) for r in CONSOLES]
@@ -178,11 +179,11 @@ def build(lv):
             furn.append((SHUTTER, dict(ceil=FLOOR, wall=SHUTTER_TEX, ctex="AJTRIMF", id=SHUTTER_TAG)))
             over = stand21.stand(z=FLOOR) + [post21.key_box_feature(AT)]      # MAP21's test frame, the night keys' box
         elif c.now:                             # NOW: the machine whole, no frame (its recess the machine's body)
-            furn, over = [(POCKET, {})], [(stand21.FOOT, {})]                 # (AFTER's wreck of the test frame: its grid)
+            furn, over = [], [(stand21.FOOT, {})]                             # (AFTER's wreck of the test frame: its grid)
             base = dict(DOOM_HALL, light=NOW_LIGHT, raw=leak(P.SRC))
-            machine = [(r, ch if ch is not None else pillar("MC")) for r, ch in MACHINE]
+            machine = [(r, ch if ch is not None else pillar("MC")) for r, ch in machine]
         else:                                   # AFTER: NOW's dead hall, frame 170's far end in the machine's face
-            furn, over = [(POCKET, {})], [stand21.hole()]                     # (its wreck: laid below)
+            furn, over = [], [stand21.hole()]                                 # (its wreck: laid below)
             base = dict(DOOM_HALL, light=AFTER_LIGHT)
         furn += [(r, dict(ftex="AJUDU2" if c.then else "AJUDU3")) for r in DUCTS] + over
         fit(c, (0, 0) + SIZE, machine + [DAIS, DESK_BOX] + furn, floor=FLOOR, ceil=FLOOR + H, **base)
@@ -279,13 +280,9 @@ def build(lv):
         c.line((ex + 48, ey0), (ex + 48, ey1), upper=DOOM_HALL["wall"], dontpegtop=True)
     assert CLOSET[0] == ex + 48 and CLOSET[1] < ey0 and ey1 < CLOSET[3]
     surroundings(lv)
-    # AFTER the pocket's three lines in front of frame 170's far end
-    px0, py0, px1, py1 = t.after.P(L(POCKET[:2])) + t.after.P(L(POCKET[2:]))
-    for a, b in (((px0, py1), (px0, py0)), ((px0, py0), (px1, py0)), ((px1, py0), (px1, py1))):
-        lv.m.line(a, b, blockmonsters=True, blockhitscan=True, blockprojectiles=True, blocksight=True)
     # the ledger: one thing NOW (it watches the machine and the desk's keys; the hall NOW is never stood in)
     t.now.thing(*L((512, 700)), LEDGER_T)
-    lv.machine = dict(hall=LB((0, 0) + SIZE), corridor=(PASSAGE_X, y0, O[0], y1), closet=CLOSET, pocket=LB(POCKET))
+    lv.machine = dict(hall=LB((0, 0) + SIZE), corridor=(PASSAGE_X, y0, O[0], y1), closet=CLOSET)
 
 
 def sign(c, a, b, out, part, words, head):
