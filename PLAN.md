@@ -74794,7 +74794,8 @@ deaths, one check failed in two of them (the fogs, above), the octagon and the h
 **Checks.** A full build of the worktree, clean. `tools/pkgdiff.py` against main's package: of 8,480 entries `foughtwalk.zs` and `map27test.zs`
 differ, and `map22.zs`, which main had moved meanwhile; all 491 of the classic package identical. On that package, 0 failed each: MAP27 MODE 1 (70 checks), 2 (75),
 3 (55), 5 (15), 6 (72), 7 (95), 8 (11), 30 (9), 38 (11); MAP21 MODE 1 (107); MAP30 MODE 48, one fought run (the theatre walked, 11 fights, died
-6 times, 0 walk checks failed); MAP27 MODE 56 once more, to MAP26 (48 fights, died 13 times, 0 of 70 failed). The three runs of the table were
+6 times, 0 walk checks failed); MAP27 MODE 56 once more, to MAP26 (48 fights, died 13 times, 0 of 70 failed;
+the south-east hall AFTER not lost this once, the ledges, both octagons and XB lost again). The three runs of the table were
 made on the build before it, which differs in a comment and in the name of the start's place in the log. MAP27's other modes were not run.
-**Not sure**: `LedRound` found no way round when it was asked (8 notes in the three runs, all at the fire door on the eve, a shut door it cannot open), so
+**Not sure**: `LedRound` found no way round when it was asked (7 notes in the three runs, all at the fire door on the eve, a shut door it cannot open), so
 it has not been of use here yet; and the ammunition goes to what the hand sees first, not to what a player would spare it for.
