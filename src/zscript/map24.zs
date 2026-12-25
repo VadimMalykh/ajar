@@ -1051,8 +1051,8 @@ class LeftHangingTest : EventHandler
 		}
 		return false;
 	}
-	// BLUE from the column before the brass door: with its leaf shut again behind him the column is 32 deep, and on foot
-	// he comes no farther along it than x 472 (the hatch's jamb), out of BLUE's reach; so he opens the door from inside first
+	// BLUE from the column before the brass door: due east along y 960 he stops at x 472 against the hatch's jamb, out of
+	// BLUE's reach; so a step south of that, over the open leaf's sill (the door opened from inside first if it has shut)
 	void ToBlue()
 	{
 		Brass(464, 960, 270);
@@ -1373,7 +1373,7 @@ class LeftHangingTest : EventHandler
 		// seconds), and opened from inside by USE with BLUE in hand (2026-11-28: Vadim was locked in here), room A, the
 		// lobby
 		// (MODE=62: left out, the door shutting behind him: on foot he stands a hair south of 960, in the leaf's way, and holds it open)
-		if (At()) { Pose(mo, 464, 960, 270); if (fought) { tic += 700; Info("left out: the brass door shut behind him"); } }     // (put, not walked: a walk's glide carried him out through the door)
+		if (At()) { Pose(mo, 464, 960, 270); if (fought) { tic += 701; Info("left out: the brass door shut behind him"); } }     // (put, not walked: a walk's glide carried him out through the door)
 		if (Seg(700) && tt == 699) Check("brassDoorShutBehind", CZ(464, 936) == 0 && InVest(mo), String.Format("ceiling %.0f; %s", CZ(464, 936), Where(mo)));
 		if (At()) { if (fought) Brass(464, 960, 270); else Use(mo, 464, 960, 270); }
 		if (Seg(40) && tt == 39) Check("brassDoorOpensFromInside", CZ(464, 936) > 64 && h.carried == blue, String.Format("ceiling %.0f", CZ(464, 936)));
