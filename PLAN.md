@@ -75150,8 +75150,12 @@ at a fair aim**, nothing proposed, a line in Owed, MAP29, of what to watch in hi
 
 **Vadim's word, 2026-12-25: "merge map30, if something wrong fixes will be in a new session".** Read by Claude as his
 yes to MAP30's ammunition (the pick in Owed, MAP30), merged without his play first. Task `map30-ammo-way`, a worker on
-Opus: its own section says what was built; if this section is the newest and that one is missing, the task was still
-out when this was written (`wt.sh status ajar`).
+Opus: **built and merged 2026-12-25** ("MAP30: the ammunition on the way, as built", below, with its last round):
+the market's sixteen sleep behind a sight line in each gateway until his first step in (11 of them moved inside the
+hall, more than the pick said), the launcher AFTER in the green room with the star's room's rockets, a box of shells
+by frame b. Fair aim: 0 short on the way and with the rooms AFTER (was 74 / 33). Not played by him; what waits for
+his play is in Owed, MAP30 (the green room is dark: the launcher may be missed at a glance; the market's fight
+inside was never fought by the script). Wrong things found in his play: a new session, his word.
 
 **Still waiting for his word:** the six questions of "Where the session of 2026-12-24 left off", none answered.
 
