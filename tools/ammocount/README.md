@@ -39,6 +39,12 @@ NOW's companies met where they stand); `needs` asks the last part's model and wa
 Its mend 2 (a plasma rifle, three cell packs, a box of shells) is built since (task `map28-pistol-start`, the same day): the count reads it from the level,
 cells count, and `mend` prints the level as it is beside the level without the five (`BUILT`).
 
+**MAP17's** (task `map17-ammo-count`, 2026-12-25): `map17.py` (the reckoning is `map22.py`'s `sim()`, the geometry `map29.py`'s, both imported) and `map17runs.py` for its fought runs.
+Run as MAP21's, on either package: `python3 /a/map17.py extract <ajar-classic.pk3 or ajar.pk3> <textmap>` once (the classic one has the gallery and the canteen, as he plays it), then with
+`TM=<textmap>` `python3 /a/map17.py table | items | monsters | walk | sim | orders | lever | without | places | skills` (`ORDER=walk|best|worst`, `RING=kiln|labelling|both`, `LEVER=red|none|late` with
+the STORES lever pulled, `COME=1` with the wing's company come out at steel door B, `FAR=345` with what lies far off his way left lying, `BESIDE=0` with the launcher overlooked);
+`python3 /a/map17runs.py <out of tools/fought.sh MAP17 20> [fights]`.
+
 **MAP23's** (task `map23-ammo-count`, 2026-12-25): `map23.py` (the reckoning is `map22.py`'s `sim()`, the geometry `map29.py`'s, both imported) and `map23runs.py` for its fought runs (with `map29runs.py`'s parse).
 Run as MAP21's: `python3 /a/map23.py extract <ajar.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map23.py table | items | monsters | walk | sim | orders | stops | ways | places | skills |
 built | mend` (`WHO=come|seen|forced`: the whole house woken by his first shot, as it is; only those he sees; only the ambushes and the places he walks through; `ORDER=walk|best|worst`, `FLYERS=1` with the big run's flyers
