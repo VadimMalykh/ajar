@@ -75265,3 +75265,8 @@ meanwhile; `map30.zs` is unchanged. The classic package, 491 entries: MAP20's ma
 
 **Not sure.** Whether he finds the launcher in the green room's dark at a glance; whether the hall's fight, with eleven standing deeper in it, is
 harder or easier than it was: the fought walk does not go in, only the checks do, with him unhurt.
+
+**The last round** (package of 5f37bbc, 2026-12-25). 0 failed each: MAP30 MODE 1 (34 checks), 2 (39 and the walk's 67), 49 (10), 51 (4). The fought walk with
+main's new `foughtwalk.zs`, one run each, no walk check failed: MODE 48, the theatre alone, 12 fights, 1 death (the stage and stalls); MODE 47 to
+THE END, 98 fights, 3 deaths (the theatre's corridor and wings, the stage and stalls, the hotel's hall, one each), dry 11, 19 rockets fired.
+`tools/pkgdiff.py` against main's package: of 8,480 entries only `MAP30.wad` and `map30test.zs` differ; the classic package's 491 are identical.
