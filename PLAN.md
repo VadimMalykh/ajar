@@ -1451,8 +1451,9 @@ builds it:
     lamps where fight 3 is; LINE 2's mouth a mahogany doorway with an enamel 2; every bus door's plate at eye height
     on the panel beside it; the timetable as MAP22's sheet. ~~**Left**: the coat is a box with a coat painted on it;
     the papers' words are too small to read;~~ (both built 2026-12-25: the coat and a cap on pegs, bodies of slabs; the
-    papers' words at twice the size). **Left**: through LINE 2's doorway the bus side's white recess shows; that recess is the bus's
-    plain stone in MAP22, MAP28 and MAP30 alike, so it is a task of its own for all of them; ~~**the same
+    papers' words at twice the size). **Left**: the bus's pale doorway recesses (MAP28 lines 2 and 5, MAP22 doors 1 and 5, MAP30's
+    doorways) are one thing in every map with the bus: a task of its own, to be agreed with the session that holds task
+    `bus-ends`; the theatre's foyer is very dark (seen 2026-12-25, not touched); ~~**the same
     bus in MAP22 still has its plates over the doors**~~ (built 2026-12-12, task `map22-gate`: the plates beside
     doors 1, 2, 3, 5, 6, 7, 8 THEN, door 4's blank left over its door, the sheet `AJ28DT2`). ~~MAP29's square: the plates over the doors, the old sheet (`AJ28DT4`, N4 in row 4)~~ **Built
     2026-12-11** (task `map29-play4`): each door's plate beside it at the eye (`AJ28BP1..8`), the heads plain
@@ -77262,7 +77263,11 @@ Nothing of the puzzle changed (the steps are a dead end; `puzzle28.py` as it was
   as a dark slanted band. Its strip is a rise of land now: AJ28HCY up to `COUNTRY` (136), the hills' skyline AJ28HCZ (see-through, 64) over it. THEN, and in MAP07 (always night), the sky is one blue to its foot and
   no edge shows; MAP07 is unchanged there.
 - The garden wall's treetops stand on the wall's top (`dontpegbottom`, `midraise`) in place of hanging from a low sky, since its sky is at 512 now: the building's north face is seen over it.
-- Left as it is: the slots of firs in the building behind the knoll have a night-blue top by day (AJ7XN; that building is not this task's).
+- **The wood between the building's wings by day** (`WOOD_DAY`, AJ28HWD, `gfx_return_hill.wood_by_day`): AJ7XN has a night sky painted over its tips, which stood as blue slots in the building behind
+  the knoll, seen from the top step too. NOW the knoll's north wall takes the same firs under a painted day sky; THEN keeps AJ7XN. MAP07 is always at night (its sky AJ7SKY) and is unchanged by this.
+- The court against MAP07's from the same spots on the ground (2026-12-26): the roof's walls, the dome's brick, the steps and the rail are the same. **One thing differs, since 2026-12-09**: MAP07's west wall of the
+  court is the building's front, 512 high, with a squeeze in it to the lane; MAP28's is a garden wall of 152 with the wood's tops over it and the stile's door. Not changed here.
+- A thin brown piece in the air in some pictures of the bridge just down (MODE 8's 25th view) is one of the blast's thrown splinters (night.zs `NightDebris`): they fall, lie within a second and are gone after seven.
 
 **2. The hall's light on the 13th** (`map_return`, `dress28`, `check_frame`).
 - `dress28.glow(eight=True)`: rings of regular octagons on whole units, clipped to a box. `dress28.fall(size, light, base)`: the rings' sizes and lights, 4 a step (the check frame's room: a core of 48 and 6 a step, else it was darker than before). `ajarmap.shaped(settle=)`: where pools cross, each cell

@@ -758,6 +758,8 @@ def piece(when):
         slabs(tmp, when, L)                                            # (its walls: far_bank(), with the trees on them)
         # the knoll
         kn = dict(floor=0, light=L["knoll"], ftex="AJGRASS", **H7.WILD)
+        if not then and H7.LOOK:                                       # the wood between the building's wings: MAP07's
+            kn["wall"] = WOOD_DAY                                      # picture has the night sky over its tips
         H7.fit(KNOLL, [((128, 2880, 256, 2944), H7.low()), ((-320, 2880, -192, 2944), H7.low()),
                        ((-416, 2720, -352, 2784), dict(floor=48, side=H7.STONE))], above=H7.FRONT, **kn)
         for s in (0, 320):                                             # the house's painted windows east of it
@@ -897,6 +899,7 @@ def country_by_day(tmp, first):
     raise AssertionError("the west horizon's far strip")
 
 
+WOOD_DAY = "AJ28HWD"  # NOW: AJ7XN with the day's sky painted over its tips (gfx_return_hill.wood_by_day)
 COUNTRY = 136          # its hills' height; their skyline up to 64 over it
 
 
@@ -1344,6 +1347,7 @@ def bay(c):
 
 def build(m, t):
     m.align |= H7.m.align                                              # MAP07's walls are laid by where they are
+    m.align |= {WOOD_DAY}                                              # ... and so is its wood by day
     for c in (t.now, t.then):
         transplant(piece(c.when), m, c.dy)
         bay(c)

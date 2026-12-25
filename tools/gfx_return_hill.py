@@ -14,6 +14,7 @@
                              and its back (the post at the right, seen from the deck); no board at the knoll end
   (the bridge's lever AJ28HLV of the first version is gone: Vadim, 2026-12-08)
   AJ28HGA                    the bridge's gate THEN, 112 by 96, a mid texture: steel bars, a cross rail, the lock box
+  AJ28HWD                    NOW: the wood between the building's wings behind the knoll, AJ7XN under a day sky (wood_by_day)
   AJ28HWK                    (flat) the deck's wreck NOW, forty years in the ravine: rotten grey planks, gaps, moss
                              (the deck's sectors' user_wreck: night.zs NightDeck lays it when NOW's deck lands)
   AJ28HTR, AJ28HTN           the deck's sides while it stands (its parapets' `side`), THEN new timber, NOW grey: 64 by
@@ -673,6 +674,32 @@ def country_by_day():
     return low, top
 
 
+def wood_by_day(out):
+    """AJ28HWD: the wood between the building's wings behind the knoll NOW (map_return_hill.piece): AJ7XN, whose tips stand
+    against a painted night sky, with that sky painted as the day's (SKY1's browns, a lighter haze down behind the
+    tips; its clouds drawn here). The firs, the trunks and the rock are AJ7XN's own, so it is the same wood at both times."""
+    im = unpng(out["textures/AJ7XN.png"])
+    r = random.Random(2863)
+    nets = [(cx, cy, [[r.random() for _ in range(64 // cx)] for _ in range(512 // cy + 2)], a)
+            for cx, cy, a in ((64, 26, 0.4), (32, 12, 0.35), (16, 5, 0.25))]
+
+    def cloud(x, y):                                                   # it meets itself at 64
+        v = 0
+        for cx, cy, net, a in nets:
+            i, j, f, g = x // cx, y // cy, x % cx / cx, y % cy / cy
+            f, g, n = f * f * (3 - 2 * f), g * g * (3 - 2 * g), 64 // cx
+            v += a * ((net[j][i] * (1 - f) + net[j][(i + 1) % n] * f) * (1 - g)
+                      + (net[j + 1][i] * (1 - f) + net[j + 1][(i + 1) % n] * f) * g)
+        return v
+    for y in range(512):
+        for x in range(im.w):
+            c = im.px[y * im.w + x][:3]
+            if c[2] > c[1]:                                            # the night sky (the wood is green all over)
+                haze = min(1, y / 110)
+                im.set(x, y, mix(mix((92, 68, 44), (174, 136, 100), cloud(x, y)), (168, 134, 102), 0.8 * haze))
+    return im
+
+
 def portal(out):
     """The low road's portal (see the docstring): 192 by 640, column m at y 2592 - m (the ravine's side of x 800 is laid
     from north to south), row r at z 512 - r. Returns the three pieces: P2 (m 0..48), PL (48..144), P1 (144..192)."""
@@ -1180,6 +1207,7 @@ def make(out):
     out["textures/AJ28HSB.png"] = stile_door(out, True).png()
     out["textures/AJ28HTW.png"] = wood_end_west(out).png()
     out["flats/AJ28HSK.png"] = out["textures/AJ28HSK.png"] = skylight_now(out).png()      # the roof NOW, the country by day
+    out["textures/AJ28HWD.png"] = wood_by_day(out).png()               # the wood between the building's wings NOW
     out["textures/AJ28HCY.png"], out["textures/AJ28HCZ.png"] = (im.png() for im in country_by_day())
     out["flats/AJ28HWR.png"] = wire_flat().png()
     out["sprites/AJBPA0.png"] = plunger(False).png(grab=(20, 40))     # map28hill.zs Map28Plunger (scale 0.5)
