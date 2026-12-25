@@ -77240,3 +77240,30 @@ foughtwalk.zs) is main's own newer code, not in this branch yet. `portalcheck MA
 15 (14), 19 (29); the label's test, mode 1 (91 in twelve levels; its mode 2 is pictures). MAP30's (but 12, and 52 again) and the end's ran on the first build with this branch's scripts put in, MAP21's, MAP29's and the label's on
 the second; between the second and the last only pictures changed (the flank's foot, the vestibule's top rise). Not run: the modes that only take pictures, MAP21's fought walk (50; no floor or wall moved there), and MAP30's others
 (the companies, the bus, the square), which none of this touches.
+
+## The parked buses' ends (task bus-ends, 2026-12-25; a worker on Opus for Claude on Fable)
+
+**His words** (MAP28, 40 years back on the 13th, the depot's yard, with a picture of the parked bus's end): "Face is not correct (and the same is in final clip after map30)."
+
+**Cause.** The two buses that stand in the depot's yard (MAP10, MAP22 at both times, MAP28 THEN; blocks 320 by 128) had no front and no back: they were rectangles of the yard's
+`ajarmap.fitted()` with the side's panel (AJ?US, 64 wide) as the block's `side=`, on all four faces. `fitted()` cuts a face at every edge of a lamp's pool or of furniture, and each piece began the
+panel again: slits and halves of windows, on the ends and on the long sides (MAP28: up to 10 pieces a face). The step of shade in the middle of the end was the pools' light. The same mechanism as the
+square's bus had in MAP30 ("the block bus's ends", 2026-12-13).
+
+**Built.**
+- *The pictures:* AJ?USP (front) and AJ?USQ (back), 128 wide, for the four liveries (B, C, E, F; C and F are not used yet): the middle 128 columns of AJ?USF and AJ?USR (`gfx_bus.narrowed`). Only the corners'
+  cream trims and the paint beside them go; the route plate, the panes, the lamps and the grille are whole.
+- *The helper:* `ajarmap.parked_bus(m, box, livery, front, lit)`: front and back on the ends, the panel along the long sides (five whole windows), each face one picture laid over all its pieces
+  (`exact="lower"`, `whole`). It is called when the yard is done, after the porch's roof and the fire stair, and works piece by piece, keeping what a piece has already: called before them, the roof's
+  edge (`square22.roof3d`'s `sides`) took the picture's place from the middle of bus B's north side (MAP22, MAP28), or the picture took the roof edge's trim (MAP10).
+- *Which way they face:* each with its nose to the gate, which lies between them in the south wall: the west bus (A) faces east, the east bus (B) faces west. The same in all three maps, at every time.
+- *The light:* in MAP28 the faces that a lamp's pool crosses have one light each (`map_return_depot.BUS_LIT`: A west 146, east 147, north 158; B west 162, east 168), the mean of what the pools gave. A's north
+  side is a long one: there the pools' steps cut through two windows and the dark stretch between them read as a corner. The others, and MAP10 and MAP22, have one light over each face as it is.
+- *The closing sequence:* AJEND17 (MAP28's yard) taken again, now with both fronts, and with the garage's fire stair, which came after the old picture. Of the other 19 none shows a parked bus (AJEND14, MAP22's square, was
+  taken before and after and compared).
+
+**Checks.** A plain build of the code as committed. `pkgdiff` against main's package (b7a11177): the sidedefs of MAP10 (32), MAP22 (62) and MAP28 (117), the eight new pictures and AJEND17; every other map and
+file the same. Those three maps' vertices, linedefs, sectors and things are the same one by one, every changed side lies on a parked bus, and every visible piece's offset is its place on its face (by a script on the
+TEXTMAPs, not kept). `mapcheck` of the three generators: the same lines as main's. `squarecheck` in the build: the bus's ends found in all ten squares. Smoke, 0 failed in each, the counts noted for these modes before: MAP10 MODE 4 (31 checks), MAP22 MODE 1 (124),
+MAP28 MODE 10 (127); main's own package was not run again beside them. Pictures before and after from the same places, all looked
+at: each end and each long side of both buses in MAP28, MAP10, and MAP22 at both times (MAP10's and MAP22's from the build before the last, whose two maps are the same).
