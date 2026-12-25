@@ -469,14 +469,11 @@ anywhere is the time's (decided by Vadim's note of 2026-12-20, built in MAP30 on
   nowhere.
 - **MAP25 does not show the leak as it happens**, only its result. In the story what lives AFTER comes back
   through the machine's door on the 15th (point 9). In the level THEN has no monster at all, before or after
-  he hangs the door: the leak is the building NOW, Doom's from the first tic. And a guard for play keeps it
-  so: monsters in Ajar follow the player through a hung door, so three lines AFTER, before the machine's
-  leaf, stop them (their shots and their sight too; not him) from following him THEN while he plays
-  (`tools/map_opendoor_machine.py`, `POCKET`). The pocket is no thing of the world, and the level gives no
-  reason for it. The reading that fits both (Claude's, 2026-12-22): they come through once he has left the
-  hall. The pocket's rule, "Nothing of Doom's goes THEN: THEN stays at peace" (2026-12-02), was Claude's
-  particular, not Vadim's word. Vadim, 2026-12-22: "Why on actual experiment they cannot do that?" So the pocket
-  is to go, and what chases him AFTER is to follow him THEN: **to build**, `PLAN.md`, "Owed", MAP25.
+  he hangs the door: the leak is the building NOW, Doom's from the first tic. What the player meets AFTER and
+  does not kill does follow him THEN through the machine's door, as monsters in Ajar follow him through any hung
+  door (built 2026-12-25; until then three lines AFTER, before the machine's leaf, kept them out: Claude's
+  particular of 2026-12-02, not Vadim's word. Vadim, 2026-12-22: "Why on actual experiment they cannot do
+  that?"). Whether the level also shows them come through by itself is open: `PLAN.md`, "Owed", MAP25.
 - **The photograph in MAP24's lobby** comes only after the camera BEFORE has fired (MAP11 and MAP21 have it
   NOW without condition). With one history it could hang from the first tic, the flash then explaining a
   picture he has already seen. Asked of Vadim on 2026-12-23, not chosen: `PLAN.md`, "Owed", MAP24.
