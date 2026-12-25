@@ -77553,3 +77553,31 @@ arguments changed; MODE 29 and the fought walk ran with that `map22.zs` put into
 - MAP10: MODE 4 31 checks, 0 failed; MODES 1 and 2 have no `checks=` line and print the same as on main's package; MODE 3 is views.
 - `tools/portalcheck.py --shown`, MAP22 and MAP10: as main's. `tools/ammocount/` has no route by the passage inwards: untouched.
 
+
+## MAP20: the plasma rifle and box of shells on the walkway, as built (2026-12-26, task map20-pistol-mend; a worker on Opus for Claude on Fable)
+
+The mend 1 of "MAP20's ammunition counted against its monsters" (above). Two things on every skill (`tools/map_highwater.py`, "for a pistol start"), placed after every other thing, so that none before moves;
+the upper yard's rifle stays, and no monster, water, door, secret or other pick-up is touched.
+
+| Thing | At | Why there |
+|---|---|---|
+| a plasma rifle (2004) | (2336, 680), the walkway's west end, floor 104 | 32 inside the way in from the pump house (its mouth y 672 to 736), 24 south of his line |
+| a box of shells (2049) | (2336, 728) | beside it, 48 to the north, 24 off his line: who walks in between them has both |
+
+C's brim is 100: dry at every level. The nearest imps stand 75 (2400, 728) and 112 (2336, 568) off. Looked at from the pump house at (2140, 704) and (2256, 704): both whole in the opening, side by side.
+
+**The count after** (`tools/ammocount/map20.py built`, on the built package's TEXTMAP; the walk's order, in brackets the least and the most over the 1,024), short by, in shells:
+
+| | 1.25 | 1.6 | never short to: the walk (the worst of the orders tried) |
+|---|---|---|---|
+| **as built** | **0 (0 to 0)** | 21 (11 to 70) | 1.45 (1.37) |
+| without the box | 0 (0 to 0) | 41 (30 to 90) | 1.31 (1.31) |
+| without both (as first counted) | 8 (8 to 73) | 83 (59 to 184) | 1.18 (1.00) |
+| the strict case, as built | 0 (0 to 28) | 58 (11 to 141) | 1.45 (1.16) |
+| the strict case, without both | 32 (30 to 103) | 194 (193 to 217) | 1.17 (0.92) |
+
+He comes out of the cells' fight with 8 shells, 32 bullets and 54 cells, where he had nothing he could fire.
+
+**Checks so far.** `tools/build.py`: exit 0. `tools/pkgdiff.py`, `ajar.pk3` against main's (b2ea068c): `maps/MAP20.wad` two things more, 8,605 other entries identical. mapcheck 0 problems, thingcheck the same 3 lines, itemcheck 0, as main's.
+**The classic package does not build yet**: `tools/map_parts.py` level20 asserts that the level with the cistern's wing is not poorer than the plain level, and the plain level is richer now: ammunition 75,050 against 35,660 of health, x2.1046; with the wing
+78,450 against 37,310, x2.1027. It lacks 73 of damage, one clip. So MODES 1, 2 and 64 have not been run.
