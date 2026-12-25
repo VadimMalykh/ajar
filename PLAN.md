@@ -1123,7 +1123,7 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   option 1b (a box of shells by the shotgun, two in the gatehouse on the eve: short by 0). Nothing built. **C**.~~ **Answered 2026-12-25** ("Every map should work from pistol start") **and built** the same day, option 1b, three boxes of shells (task
   `map27-pistol-start`; "MAP27: shells for a pistol start, as built", at the end): short by 0 on skills 1 to 3, a pistol start on the way only. **Left:** "Night
   shift" (skill 4) is still short by 129 (188 before), its 289 monsters; seven boxes more on that skill alone would bring it to 1, eight to 0:
-  proposed there, not asked of him. **C**.
+  proposed there. Asked of him 2026-12-25: "Left it as it is, I'll try and say later": **not built, waits for his word after his play on Night shift.** **C**.
 - ~~**Doom's own doors look medieval, not Doom's** (Vadim, 2026-12-20, same message: "that doors itself, looks
   more like something mideval, rather then doom's, right? Maybe we could rethink that later."). A new look for
   them, as a look board for his choice; with the item above, since what the door is decides how it looks.
@@ -76541,6 +76541,31 @@ clearing ("nothing more", the save, the load) counts only what comes new and the
 is not changed, so no other mode and no other map was run.
 
 A mode that walks him by `SetOrigin` and keys must clear the monsters first, or it measures where they stand.
+
+## Where the third session of 2026-12-25 left off ("Continue the fought walk", the counts; Claude on Fable)
+
+Started by Vadim's "Continue the fought walk from session ..." with "Where the session of 2026-12-25 left off" above; three
+workers on Opus.
+
+**Done, merged:** the ammunition counted for MAP27 and MAP22 (`map27-ammo-count`, with `map22-ammo-count` joined; their
+two sections above). On Vadim's "Every map should work from pistol start" (the rule, in "Combat"): MAP27's three boxes of
+shells (`map27-pistol-start`; "MAP27: shells for a pistol start, as built").
+
+**His words, 2026-12-25.** MAP22: "looks good to me, why do you want to move monsters?": the hotel THEN's hall stays
+empty, its five stay in the museum's hall NOW, no mend. MAP27 on Night shift (129 short from a pistol start): "Left it as
+it is, I'll try and say later": nothing built, his word after his play.
+
+**Not started, proposed to him twice, not answered** (he found the questions too many; do not ask again unasked): the
+fought walk's own start mended and run again, test code only: MAP22's MODE 58 in the count's order (key 1 and the cellar
+before the turn, through door 4 at once, round the square NOW for the launcher and the plasma rifle before the waves),
+MAP27's MODE 56 as it is now that the shells lie there. This is the next step of the fought walk when he asks for it.
+
+**Still waiting for his word:** the six questions of "Where the session of 2026-12-24 left off"; what his play of MAP30
+finds.
+
+**How he wants to be told** (his words of this session, also in the memory): a session that asks whether to mend a
+fault it found is not done, and says "Not done yet: waiting for your answer on ..."; a result is told as what happens
+to him in play, the count's words ("short by", "fair aim", "the walk's order", a skill's menu name) explained once.
 
 ## MAP23's ammunition counted against its monsters (2026-12-25, task map23-ammo-count; a worker on Opus for Claude on Fable)
 
