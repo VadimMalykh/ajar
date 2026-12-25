@@ -352,9 +352,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
   fights that cannot be won on the supplies given (`budget.py` counts, nobody has fought).
-  *Wired so far: MAP17, MAP30, since 2026-12-24 MAP21 and MAP29, and since 2026-12-25 MAP22, MAP23, MAP24, MAP27 and MAP28*
-  (`tools/fought.sh`; "The fought walk: MAP21's and MAP29's walks" and the five walks' own sections, at the end); the
-  other maps not yet (19, 20, 25 need their legs walked first).
+  *Wired so far: MAP17, MAP30, since 2026-12-24 MAP21 and MAP29, and since 2026-12-25 MAP20, MAP22, MAP23, MAP24, MAP27 and MAP28*
+  (`tools/fought.sh`; "The fought walk: MAP21's and MAP29's walks" and the six walks' own sections, at the end); the
+  other maps not yet (19, 25 need their legs walked first).
 - **A pistol start counted, map by map** (the rule in "Combat", Vadim 2026-12-25). Counted so far, each from the pistol and 50 bullets,
   short by at 1.25 on skill 3, the way only: **MAP27** 0 (with its three boxes of shells), **MAP29** 0, **MAP30** 0 (as built, the market passed by),
   **MAP22** 0 if he goes NOW first at the turn, 36 if he stands THEN and fights the two waves first (its station NOW is not in the count),
@@ -363,7 +363,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   by that task), **MAP17** 0 in all 120 orders (nothing built for it; up to 14 in some orders for one who leaves what lies far off his way),
   **MAP23** 0 in all 20 orders, the whole house coming at his first shot, also if he is drawn to the big run's gateway at the start (with its
   plasma rifle and cell pack in the hall, built 2026-12-25; was 4, 0 to 28, and 22, 0 to 46), **MAP24** 0 in all nine orders (nothing built
-  for it; not yet held against fought runs). The others are not counted: 18 to 20, 25, 26 and 31 to 34 have no fought walk either; 1 to 16
+  for it; not yet held against fought runs). The others are not counted: 18, 19, 25, 26 and 31 to 34 have no fought walk either (MAP20 has one, since 2026-12-25); 1 to 16
   were never counted. **C**.
 - **MAP23's fought walk (MODE 60): the hall's step failed in 1 run of 6** (2026-12-25, the last round of `fought-map23`): `walkTo_128_1320`
   in the hall NOW, run 3 of the round. A Baron of Hell and an arch-vile that the hand spares (the level's specimens, by tid) stood in the hall and
@@ -76998,3 +76998,79 @@ Short by, in shells: the walk's order (in brackets the least and the most over t
 whether he fights key 2's cacodemons at all or swims off; whether those in the sump drown as it fills in the orders with key 2 first (they are counted as shot); the lodger, which goes back into its frame when hurt; the super shotgun, which costs two shells and is
 counted as the shotgun. *The fought runs are to come* and may show a place the reckoning has too easy: at the last fight first.
 **Checked.** `map24.zs`, `enemies.zs`, `then.zs` and `ajar.zs` in the package are this worktree's to the byte. The scripts ran in the `ajar-tools` image. No build: nothing in the package changed.
+
+## The fought walk: MAP20's walk (2026-12-25, task fought-map20; a worker on Opus for Claude on Fable)
+
+The next map on the tool, after "The fought walk: MAP24's walk" (above). Test code only: no map, nothing a player meets.
+`tools/fought.sh MAP20 64 <out>`; a run is 56,000 to 66,000 tics, 30 to 40 minutes with other work on the machine (`TIMEOUT=3600` or more).
+
+**How it is wired.** `AjarFoughtWalk.On()` names it, so `ajar.zs` leaves the monsters in; the ambushers stay too (`keepAmbushers`). Mode 1's `Whole` could not be
+used as it stands, as MAP24's `Way` was: it sends every door it takes down back to where it leant, and a player can put a door down only into a frame. So MODE 64 has ops of its own
+(`FoughtWay`, `map20.zs`), in mode 1's order and with its checks by their names; an op writes down errands (`Walk`, `Fetch`, `Bring`, `OpenIt`), `Feet` does them one after the other,
+and until they are done, and while the hand holds the walk, the ops' clock stands. Mode 1 is untouched. No god mode, no "no target", nobody taken out by the test.
+- *The legs*: the level as 123 points and 174 ways between them (`POINTS`, `WAYS`), some one-way (a drop), some only while a gate stands open, with empty hands, or up out of a basin while its water stands
+  high enough. The shortest is looked for from where he is (`FindLeg`), so a fight that took him elsewhere costs nothing. No nearer for four seconds: looked for anew; then given up, and the next check says so.
+- *Every door is carried from frame to frame in his hands.* The order that needs no door put down: BLUE 101, 102; GREEN 111, 112, 113; one leaf of the Pair to 121, the other into 113 for
+  GREEN, GREEN into 102 for BLUE, BLUE to 111 (the pipe); the leaf from 113 into 111 for BLUE, BLUE to 109. At the lock the leaf from 121 waits in 131 while the lock is dry; BLUE goes into 131 for it, the leaf into 133 while BLUE
+  is fetched, and out of 133 for BLUE; that leaf to 108, its twin out of 111 to 107; GREEN out of 102 to 161 and on through the filter house. (Mode 1 hangs a leaf alone in 135 with its twin nowhere; with both leaves hung, 135 is a pipe.)
+- *The exit door* falls shut behind him during a fight: USE again on the way, from the side he stands on.
+- *Left out*: mode 1's checks of the script itself (how a door is held, the rate, a door taken down and hung again at the way out, the doors opened dry), and those of doors sent back to where they leant. So 107 checks, not 124.
+- *No set-down is left.* GREEN is fetched where the wings put it, deep in the cistern (the classic package's, the one that is played).
+
+**The water.** He swims by the engine's plain movement: the walk key ahead, the jump key while the point lies higher, looking down to dive (`Swim`, as MODE 2's swimmer). There is no
+swimming system. Two things had to be known. The engine pulls a swimmer down in every tic it sees no key held, so the keys stay set after the move; else he bobs a step under the ledge for ever.
+And the hand began no fight without a floor under him, so the cacodemons over the plunge bath killed him without a shot. It has a switch now, `swims` (`foughtwalk.zs`), which only this walk sets: afloat he
+aims, shoots and sidesteps as on foot. The other maps' walks run as before. He never drowned: standing still for a fight with his head under, he comes up by the game's own rule.
+Waits for a level to rise or fall stay waits, as long as the water takes.
+
+**On the level's ways**: every leg of mode 1 can be walked or swum as it is built, and every door carried. Coming up out of the plunge bath onto the ledge he needed a second try once in each run, no more.
+
+**Three runs, from the changing room to the way out** (each left for MAP21, 0 of the walk's 107 checks failed). f fights, d deaths, else the least
+health; shells/bullets spent (no rocket and no cell was ever fired); an area is where the fight began:
+
+| Area | run 1 | run 2 | run 3 | killed by |
+|---|---|---|---|---|
+| the changing room | 2f, 67, 9/7 | 2f, 19, 5/13 | 3f, 31, 10/6 | |
+| the plunge hall | 5f d2, 25/0 | 4f d2, 30/0 | 7f d2, 24/20 | cacodemon 6 |
+| the pump corridor | 9f d1, 18/90 | 9f d1, 20/112 | 8f d1, 20/79 | revenant 3 |
+| the pump house | none | 3f, 85, 3/2 | 3f, 100, 8/0 | |
+| the cistern (GREEN) | 4f, 27, 47/2 | 5f, 46, 47/2 | 5f, 100, 48/18 | |
+| the cooling hall | 21f d2, 139/170 | 13f d1, 91/0 | 35f d2, 145/144 | baron 3, hell knight 2 |
+| the passage | 21f d2, 46/8 | 21f d1, 36/64 | 20f d2, 41/16 | revenant 3, hell knight 2 |
+| the boiler house | 16f d1, 30/112 | 7f, 49, 36/110 | 6f, 96, 25/92 | mancubus |
+| the lower yard | 16f d2, 45/22 | 23f d2, 78/119 | 21f d3, 73/64 | arachnotron 3, archvile 2, mancubus, hell knight |
+| the lock | 5f, 5, 18/70 | 6f, 96, 24/0 | 6f d2, 7/38 | cacodemon 2 |
+| the upper yard | 2f, 5, 4/0 | 5f, 96, 18/2 | 2f, 24, 3/0 | |
+| the filter house | 1f, 100, 4/0 | 1f, 86, 4/0 | 1f, 100, 4/0 | |
+| the tunnel | 4f d2, 31/2 | 2f d1, 20/29 | 2f d1, 18/2 | hell knight 2, revenant, spectre |
+| the night room | 5f d1, 0/142 | 6f d3, 10/162 | 7f d2, 2/136 | hell knight 4, archvile, revenant |
+| the machine hall | 3f d2, 0/0 | 1f, 43, 0/40 | 2f d2, 0/10 | chaingunner 3, cacodemon |
+| In all: fights, deaths | 114, **15** | 108, **11** | 128, **17** | |
+
+Killed 187, 193, 204 (42, 36, 57 of them by each other), taken out 16, 12, 17. Shells: 418, 422, 428 got and every one spent; bullets 575, 605, 575 got and the start's 50, every one spent.
+At the end of every run he holds 0 shells, 0 bullets, 70 rockets and 600 cells.
+
+**Nothing to fire.** 11, 2 and 16 fights end with nothing he can fire in hand, and 7, 1 and 8 of the deaths are such (16 of 43). It happens in two places: from the boiler house and the lower yard to the lock (runs 1 and 3),
+and in the last fight, the night room and the machine hall (all three).
+- **As much the walk's doing as the level's.** Mode 1's way passes by both weapons that would fire what he carries: the rocket launcher on the boiler house's catwalk (4160,448) and the plasma rifle in the upper yard by the reservoir's
+  glass (4960,3008). He walks under the one and through the yard of the other and does not go to them. So these runs do not say that the level is short; they say that who misses both is.
+- **The siege at the gangway.** When the pipe has raised the yard gate he stands on the gangway's landing in the cooling hall (3250,415), and what the yard holds comes to the boiler house before him. The hand stands and shoots at whatever it sees: 100, 24 and 96
+  shells, 164, 0 and 138 bullets, up to 12,500 tics, and he is not hurt once. Run 2, where that was short, is the run with two dry fights and not 11 or 16. A player would go nearer, or on.
+
+*Lost in all three*:
+- **The plunge bath at 224** (2, 2, 2 deaths): three cacodemons over the water while he swims to the ledge, against the single shotgun with 19 to 24 shells left. He has shells; he lacks a better weapon and a floor. The second death takes them out (the tool's rule), so the walk never beats them.
+- **The pump corridor** beyond the ledge (1, 1, 1): revenants and chaingunners, still with the shotgun and the chaingun; in run 3 with 3 shells and no bullet left.
+- **The cooling hall's floor, dry** (2, 1, 2): the baron, hell knights and demons after GREEN is in 113, with 44 to 73 shells and the super shotgun: not a shortage.
+- **The passage to the boiler house** (2, 1, 2): one revenant or hell knight at a time, on what health the fight before left him; 15 to 53 shells.
+- **Behind the yard gate** (3, 2, 2, the boiler house's end with it): a mancubus, an arachnotron, an archvile; with nothing to fire in runs 1 and 3, with 32 and 34 shells in run 2.
+- **The sluice and its tunnel** (1, 1, 2): the company met as he comes in, up to nine in sight, hell knights and a revenant; 6 to 27 shells and 112 to 187 bullets.
+- **The last fight**, from the first leaf hung in the night room on (4, 3, 4, in the night room, the machine hall and the tunnel): hell knights, an archvile, revenants; on bullets alone, then on nothing.
+
+*Lost in one*: the lock's sill in run 3 (2): two cacodemons, with nothing to fire.
+
+**What they cannot tell**, beside what the sections before say. The order is mode 1's. The hand takes no cover and does not go nearer. The number of deaths (11 to 17) is high also because the hand has no better
+weapon than the super shotgun to the end; the places are what the runs name. Not run: the same walk with the launcher and the plasma rifle fetched, which would tell whether the level's ammunition is enough. The secrets are not on the walk. Two lodgers met were shot at, as on MAP21 and MAP24 (one alive at the end of run 3), so nothing is said of their rule.
+
+**Checks.** Test code only, so no build: main's package of 2026-12-25 with this worktree's `map20.zs` and `foughtwalk.zs` put in. MODE 64 three times, above, on the committed code. MAP20 MODE 1:
+124 checks, 0 failed, out by the way out; MODE 2 (the swimmer): 40 checks, 0 failed; the same counts, and in MODE 1 the same checks by name, as on main's code. MAP20's other modes and the other maps' fought walks were not
+run (what they share: a line in `On()`, and two conditions that ask `swims`, which is off for them).
