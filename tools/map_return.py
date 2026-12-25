@@ -629,6 +629,21 @@ MEASURE = map_return_depot.build(m, t)
 map_return_depot.sky(m, _stage3, AT[1] + 2048)                # THEN's sky over the depot: MAP07's night
 m.align |= {"AJ22FD"}
 
+# === the arrival (task map28-night-company, 2026-12-25) ==============================================================
+# What followed him through the check frame from the 15th (STORY.md, "Monsters THEN, the rule"): on the long cause ARRIVAL,
+# which map28.zs (Map28Rig.ArrivalTick) sets the first tic he stands THEN, three imps and a demon come about a second later in the
+# check frame's room, 93 to 120 from the middle of frame 122's mouth on both sides of his way out of it (y 8432..8464
+# kept clear), facing into the room. After every other ambusher, so that the three fights and NOW's keep their thinning;
+# the four are two imps on the easiest difficulty, three on the next, and the demon too from the designed one on.
+ARRIVAL = 2996
+ARRIVAL_IMPS, ARRIVAL_DEMON = ((208, 48), (212, 212), (152, 80)), (160, 200)       # from the room's south-west corner
+_arr = lambda p: t.then.P((R[0] + p[0], R[1] + p[1]))                               # noqa: E731
+assert (m.ambushers + 1) % 4 == 1, m.ambushers
+t.cause(R[0] + 128, R[1] + 128, ARRIVAL, 2)
+ajarmap.ambush(m, ajarthen.AMBUSH_CAUSE, 3001, *map(_arr, ARRIVAL_IMPS[:2]), angle=180, arg=ARRIVAL * 16 + 1)
+ajarmap.ambush(m, ajarthen.AMBUSH_CAUSE, 3002, _arr(ARRIVAL_DEMON), angle=180, arg=ARRIVAL * 16 + 1)
+ajarmap.ambush(m, ajarthen.AMBUSH_CAUSE, 3001, _arr(ARRIVAL_IMPS[2]), angle=180, arg=ARRIVAL * 16 + 1)
+
 problems = ajarthen.check_ids(m)
 assert not problems, problems
 

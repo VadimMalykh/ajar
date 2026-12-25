@@ -17,6 +17,10 @@
 // store's door from the foyer (7), and the station's fight: the long cause 2995 set the first time VIOLET is taken out of
 // the station's frame (131), on which that fight comes (ajarmap.ambush cause 63).
 
+// The night left with nobody alive (task map28-night-company, 2026-12-25; the end of this file): once the way out is
+// built (VIOLET in the brass frame 128) the night room's mouths hold him, with the wicket's words, while anything of the
+// night lives THEN or is still to come; what is far from him and out of his sight is brought to the square meanwhile.
+
 // The wicket's words (USE at the line across its passage, Thing_Activate 2961): refused while it is held.
 class Map28DepotVoice : Actor
 {
@@ -117,7 +121,7 @@ class Map28Depot : EventHandler
 	// once: it is found there on the 14th. By that evening it hangs in the clock department's test frame in the machine
 	// hall (MAP21), and he hangs it in the machine himself, on the 15th (MAP25). The pair of MAP24's
 	// "A door was found here.\nYou left it hanging." (map24.zs).
-	const LEFT_FOR_MORNING = "In the morning a door is found here.\nYou left it.";
+	const LEFT_FOR_MORNING = "In the morning a door is found here.\nYou left it. It all begins with that.";
 	const YARD_STAND = 2959;                 // the yard's stand (NightStand's tid; tools/map_return_depot.py STAND_TID)
 	static const double LANE[] = { 1536, 1920, 2816, 2176 };
 	bool leftSaid;
@@ -166,6 +170,21 @@ class Map28Depot : EventHandler
 	int alive;                            // (the tests) what lives in the shop and the yard THEN, as last counted
 	int refusals, holds, releases;        // (the tests)
 	int saidAt, squeezeSaidAt, squeezeSays;
+
+	// the night left with nobody alive (NightTick, below)
+	const HOME_MOUTH = 590;                  // both mouths of the night room (AjarHandler.HOME_MOUTH; THEN alone here)
+	const EXIT_NORMAL = 243;
+	const FIGHT2 = 10 + VIOLET;              // the square's fight's cause (ajarmap.ambush): its spots take what is brought
+	const BRING_FAR = 1024;                  // farther than this from him, and out of his sight: brought
+	const BRING_CLEAR = 128;                 // ... to a spot no nearer to him than this
+	// NOW's coordinates: the square and the lane, where what was brought is left to walk; the night room, its stair and hall
+	static const double SQUARE[] = { 1536, 1080, 2816, 2176 };
+	static const double NIGHT_ROOM[] = { 2440, 1080, 2816, 1512 };
+	Array<int> mouths;                       // the mouths' lines (indices into level.lines)
+	Array<double> spotX, spotY, spotZ;       // fight 2's spots, as the map has them on this difficulty
+	bool wasBuilt, mouthsHeld;
+	int nightAlive, nightToCome;             // what lives THEN, and what is sprung and still to come, as last counted
+	int brought, mouthHolds, mouthReleases, mouthSays;    // (the tests)
 	Array<int> guard;             // the guard's lines (indices into level.lines)
 
 	static Map28Depot Get() { return Map28Depot(EventHandler.Find("Map28Depot")); }
@@ -366,7 +385,160 @@ class Map28Depot : EventHandler
 		Words();
 		LeftForMorning();
 		LastTick();
+		NightTick();
 	}
+
+	// --- the night left with nobody alive (task map28-night-company, 2026-12-25) ---------------------------------------
+	// THEN's peace on the 14th (MAP22, MAP24, MAP29) needs all of this night's company dead (STORY.md, "Monsters THEN, the
+	// rule"). While the way out is built and something of the night lives THEN, or is sprung and still to come (a fight
+	// never sprung is not counted), the mouths end nothing (their special 0) and stop him, as the wicket's line does. Set
+	// every tic from what is so then: a door taken down and hung again (ComeHome, LeaveHome) and a load change nothing.
+	override void WorldLoaded(WorldEvent e)
+	{
+		if (e.IsSaveGame) return;
+		let it = ThinkerIterator.Create("AjarAmbush");
+		AjarAmbush a;
+		while (a = AjarAmbush(it.Next()))
+		{
+			if (a.args[0] != FIGHT2) continue;
+			spotX.Push(a.pos.x); spotY.Push(a.pos.y); spotZ.Push(a.floorz);
+		}
+		let li = level.CreateLineIdIterator(HOME_MOUTH);
+		int n;
+		while ((n = li.Next()) >= 0) mouths.Push(n);
+	}
+
+	static bool LivesThen(Actor a, AjarThen when)
+	{
+		return a.bIsMonster && a.health > 0 && !a.bFriendly && !a.player && when.TimeOf(a.pos.xy) == AjarThen.T_THEN;
+	}
+
+	void CountNight(AjarThen when)
+	{
+		nightAlive = nightToCome = 0;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (LivesThen(a, when)) nightAlive++;
+		let ai = ThinkerIterator.Create("AjarAmbush");
+		AjarAmbush b;
+		while (b = AjarAmbush(ai.Next()))
+		{
+			if (when.TimeOf(b.pos.xy) != AjarThen.T_THEN) continue;
+			int g = b.args[0];
+			// (AmbushTick arms them every fifth tic: due and not yet armed is sprung too)
+			if (b.armed || (g == 63 && AjarThenHandler.CauseDue(b.args[4]))
+				|| (g > 10 && g < 20 && h.carried && h.carried.Colour() == g - 10)) nightToCome++;
+		}
+	}
+
+	void HoldMouths(bool on, Actor mo)
+	{
+		if (!on && !mouthsHeld) return;
+		for (int i = 0; i < mouths.Size(); i++)
+		{
+			Line l = level.lines[mouths[i]];
+			if (on)
+			{
+				l.special = 0;
+				// (not shut on him while he stands across it: he could not move)
+				if (mo && AcrossMouth(l, mo.pos.xy, mo.radius)) l.flags &= ~Line.ML_BLOCK_PLAYERS;
+				else l.flags |= Line.ML_BLOCK_PLAYERS;
+			}
+			else
+			{
+				l.flags &= ~Line.ML_BLOCK_PLAYERS;
+				if (h.wayOutBuilt) l.special = EXIT_NORMAL;      // (else LeaveHome has put it back)
+			}
+		}
+		if (on != mouthsHeld) { if (on) mouthHolds++; else mouthReleases++; }
+		mouthsHeld = on;
+	}
+
+	// p nearer than r to the mouth's line, between its ends
+	static bool AcrossMouth(Line l, Vector2 p, double r)
+	{
+		Vector2 w = p - l.v1.p;
+		double len = l.delta.Length();
+		double u = (w dot l.delta) / len;
+		if (u < -r || u > len + r) return false;
+		return abs(w.x * l.delta.y - w.y * l.delta.x) / len < r;
+	}
+
+	void NightTick()
+	{
+		if (!h) return;
+		bool built = h.wayOutBuilt;
+		let th = AjarThenHandler.Get();
+		let mo = players[consoleplayer].mo;
+		if (built && th && th.when && (!wasBuilt || level.maptime % 7 == 0)) CountNight(th.when);
+		wasBuilt = built;
+		HoldMouths(built && nightAlive + nightToCome > 0, mo);
+		if (!mouthsHeld || !mo || mo.health <= 0) return;
+		if (!saidAt || level.maptime - saidAt >= 105)
+		{
+			for (int i = 0; i < mouths.Size(); i++)
+			{
+				if (!AcrossMouth(level.lines[mouths[i]], mo.pos.xy, mo.radius + 4)) continue;
+				mouthSays++;
+				Refuse(null);
+				break;
+			}
+		}
+		if (level.maptime % 7 == 3 && th && th.when && th.when.TimeOf(mo.pos.xy) == AjarThen.T_THEN) BringOne(mo, th.when);
+	}
+
+	// One of those far from him and out of his sight, in a flash, to the nearest of fight 2's spots where it fits and
+	// nothing stands. Not one that is in the square or the lane already: his way there from the night room is by the
+	// station, more than BRING_FAR off, and it would be brought again and again as he walks it.
+	void BringOne(Actor mo, AjarThen when)
+	{
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next()))
+		{
+			if (!LivesThen(a, when) || a.Distance2D(mo) <= BRING_FAR || a.CheckSight(mo)) continue;
+			Vector2 p = a.pos.xy;
+			if (InBox(p, SQUARE[0], SQUARE[1], SQUARE[2], SQUARE[3]) && !InBox(p, NIGHT_ROOM[0], NIGHT_ROOM[1], NIGHT_ROOM[2], NIGHT_ROOM[3])) continue;
+			if (Bring(a, mo)) return;
+		}
+	}
+
+	bool Bring(Actor a, Actor mo)
+	{
+		Array<int> tried;
+		Vector3 was = a.pos;
+		for (int n = 0; n < spotX.Size(); n++)
+		{
+			int best = -1;
+			double bestD = 0;
+			for (int i = 0; i < spotX.Size(); i++)
+			{
+				if (tried.Find(i) != tried.Size()) continue;
+				double d = ((spotX[i], spotY[i]) - mo.pos.xy).Length();
+				if (best < 0 || d < bestD) { best = i; bestD = d; }
+			}
+			tried.Push(best);
+			if (bestD < BRING_CLEAR) continue;
+			a.SetOrigin((spotX[best], spotY[best], spotZ[best]), false);
+			if (!a.TestMobjLocation()) continue;
+			a.vel = (0, 0, 0);
+			a.bSkullFly = false;
+			a.ClearInterpolation();
+			a.angle = a.AngleTo(mo);
+			let s = AjarSense(a.FindInventory("AjarSense"));
+			if (s) { s.via = null; s.outOf = null; s.Unmute(); }      // (whatever door it was making for)
+			Actor.Spawn("TeleportFog", was, ALLOW_REPLACE);
+			Actor.Spawn("TeleportFog", a.pos, ALLOW_REPLACE);
+			a.target = mo;
+			if (a.SeeState) a.SetState(a.SeeState);
+			brought++;
+			return true;
+		}
+		a.SetOrigin(was, false);
+		a.ClearInterpolation();
+		return false;
+	}
+	// --- (the night's end) ---
 
 	void LeftForMorning()
 	{

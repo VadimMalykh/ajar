@@ -241,6 +241,45 @@ class Map28Rig : EventHandler
 	const DAY_MUSIC = "AJM_ENF4";
 	bool musicSet;
 
+	// The arrival (task map28-night-company, 2026-12-25; map_return.py ARRIVAL): the first tic he stands THEN the long cause
+	// is set, on which the company that came through the check frame after him comes in its room (ajarmap.ambush cause 63,
+	// as MAP24's: map24.zs COMPANY), 20 to 45 tics later; when the first of it is there the level says so, once.
+	const ARRIVAL = 2996;
+	const CAME_THROUGH = "Something came through after you.";
+	bool arrivalSet, arrivalSaid;
+	int arrivalN;               // its ambushers when the cause was set
+	int arrivalSays, arrivalSetAt, arrivalSaidAt;     // (the tests)
+	static int ArrivalWaiting()
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("AjarAmbush");
+		AjarAmbush a;
+		while (a = AjarAmbush(it.Next())) if (a.args[0] == 63 && a.args[4] == ARRIVAL * 16 + 1) n++;
+		return n;
+	}
+	void ArrivalTick()
+	{
+		if (arrivalSaid) return;
+		if (arrivalSet)
+		{
+			if (ArrivalWaiting() >= arrivalN) return;
+			arrivalSaid = true;
+			arrivalSays++;
+			arrivalSaidAt = level.maptime;
+			h.Say(CAME_THROUGH);
+			return;
+		}
+		let th = AjarThenHandler.Get();
+		let mo = players[consoleplayer].mo;
+		if (!th || !th.ready || !mo || mo.health <= 0 || th.when.TimeOf(mo.pos.xy) != AjarThen.T_THEN) return;
+		let c = th.FindCause(ARRIVAL);
+		if (!c) return;
+		arrivalN = ArrivalWaiting();
+		arrivalSetAt = level.maptime;
+		th.SetCause(c, 1, null);
+		arrivalSet = true;
+	}
+
 	override void WorldTick()
 	{
 		if (!musicSet)
@@ -250,6 +289,7 @@ class Map28Rig : EventHandler
 		}
 		if (!h) h = AjarHandler(EventHandler.Find("AjarHandler"));
 		if (!h) return;
+		ArrivalTick();
 		Checkpoint();
 		int want = Live() ? -1 : 1;
 		let it = level.CreateSectorTagIterator(TAG);

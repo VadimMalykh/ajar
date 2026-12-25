@@ -1472,7 +1472,7 @@ class Map28DepotTest : EventHandler
 	}
 
 	// === MODE=14: the door left for the morning (2026-12-20; map28depot.zs LeftForMorning) ============================
-	// The line "In the morning a door is found here.\nYou left it." comes once, the first time he stands in the lane with
+	// The line "In the morning a door is found here.\nYou left it. It all begins with that." comes once, the first time he stands in the lane with
 	// the clocked door on the yard's stand, and never else: not when he leans it there, nor when he takes it back, nor
 	// in the lane with the door elsewhere. First the lane with the clocked door hung in 125 (by script) and the stand
 	// empty: nothing said; then (posed back in the yard, as the wicket is one way) the door taken out of 125, leaned on
@@ -2088,7 +2088,7 @@ class Map28DepotTest : EventHandler
 		Array<AjarAmbush> them;
 		let it = ThinkerIterator.Create("AjarAmbush");
 		AjarAmbush a;
-		while (a = AjarAmbush(it.Next())) if (a.args[0] == g) them.Push(a);
+		while (a = AjarAmbush(it.Next())) if (a.args[0] == g && (g != 63 || a.args[4] == FIGHT3_ARG)) them.Push(a);
 		for (int i = 0; i < them.Size(); i++)
 		{
 			class<Actor> cls = AjarHandler.AmbushClass(them[i].args[1]);
