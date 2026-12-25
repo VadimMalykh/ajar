@@ -388,6 +388,19 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   **MAP30 NOW and THEN brought to MAP22's 2026-12-13** (task `square-30`; "MAP30: the square's dressing at four times,
   NOW's sky", at the end); BEFORE and AFTER carry the same things by the level's rules.
 
+### MAP10 "All Change"
+
+- **Key 2 can be done without** (found 2026-12-25, task `map22-key2-needed`, after Vadim's "in map22 it looks like key 2
+  is not actually needed (and maybe same in map10, not sure)"). MAP10's model with the empty-handed way in by the
+  library's side passage added reaches the exit without key 2 in 10 door actions, 0 stuck, the secret way out too: in
+  by the passage with empty hands, for BLUE ("MAP22: key 2 is needed", at the end, its MAP10 paragraph). The design
+  meant the key ("BLUE is under the observatory's dome, behind the depot's key", `tools/map_hinges10.py:54-55`), so it
+  is a bug, not a choice. Not mended; MAP10's play is unchanged, its passage mouth only got MAP22's steel door,
+  standing open with its bolt drawn (looks). Claude's plan: the same door shut and bolted on the passage's side, as
+  MAP22's NOW has it (the same place, the same hour), proved in MAP10's model first: solvable, no stuck state with
+  the stair top's squeeze and a door in hand, no solution without key 2; then MAP10's smoke modes and its fought
+  walk if it has one.
+
 ### MAP17 "Made to Order"
 
 - The returns room was built 2026-12-17 ("New doors in maps 8 to 13", the blank door used; "MAP17: the returns room, as
@@ -531,6 +544,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   and the vestibule's shells, as built", at the end.
 
 ### MAP22 "Day Return"
+
+- **MODE 28 fails one check, on main's package too** (seen 2026-12-25, task `map22-key2-needed`):
+  `bonesNowWhereEachFell`, one body 7.5 and 4.4 off in two runs of the task's build, two bodies up to 42.9 off on
+  main's package of that day. Not from the bolted door; cause not looked for. To do: find whether the bodies NOW
+  really lie off where each fell THEN (a defect he would see) or the check's measure is too tight, and mend that.
 
 **Played by Vadim, 2026-12-23: "map22 and 26 were also played, all good (for side frames)."** That closes his play
 of the lobby on its side, of room 106 after its three mends and of the lobby's frame as a secret under its hatch
@@ -77496,3 +77514,43 @@ its AFTER has no monsters, so nothing shows in play.
 
 **For the flow:** a pack took 34 minutes with the machine at load 30 to 40 (three sessions building), 19 seconds when
 its cache held; a pack begun before the turn is thrown away when the turn brings code, and must be let run to its end.
+
+## MAP22: key 2 is needed: the way round the dome's door is bolted on the dome's side (built 2026-12-25, task map22-key2-needed; a worker on Opus for Claude on Fable)
+
+Vadim: "in map22 - it looks like key 2 is not actually needed". So it was, a bug and not intended: the passage from the library to the top of the dome's stair, meant as the way *out*
+of the dome, was an open mouth in the library's west wall, at both times. The model (`tools/puzzle22.py`) had it one way, the map both ways, so the proof never saw it.
+**The walk that shows it** (main's package, MODE 29's walk): no key 2; NOW from the library (1640, 1352) by the passage and the stair to (1988, 1736, -96) under the dome, key 3 in hand; the same THEN.
+
+**Built.** A door in the passage's mouth, NOW and THEN, bolted on the passage's side.
+- `tools/domeway.py` `leaf()` (the leaf in its frame, its faces, line id 2216), `bolt()` (the thing, 20673); called by `tools/map_dayreturn.py`. The open way is 64 wide and 96 high, as the mouth was.
+- `tools/gfx_domeway.py`: the painted steel leaf, `AJ22V{T,N}{L,S,D}`: the library's side (no lock plate, no handle), the passage's with the bolt shot and drawn; NOW rusted.
+- `src/zscript/map22.zs` `AjarRoundBolt` (an `AjarThenCause`, so THEN goes over to NOW). From the library USE says "Bolted on the other side." From the passage it draws the bolt, and the leaf
+  goes up and stays up for good. Drawn THEN, NOW's leaf is up too, and `LineFor` says so ("Forty years on, it is still drawn."); drawn NOW it changes nothing THEN. A door in hand passes.
+- The bolt moves both leaves itself: a long cause's own tagged sectors are put back at the setting's heights every tic (`then.zs` MoveCause), and NOW's leaf, drawn by hand, sank again behind him in the first build.
+- MODE 1's walk draws the bolt at both of its ways out of the dome (`DrawBolt`).
+
+**The model.** `python3 tools/puzzle22.py bolt [all 1 2 3 4 open]`: the bolt as state (drawn THEN, drawn NOW, with that law), without the optional places. Solvable in 10 door actions,
+3,052,544 states, 0 stuck; the bolt is drawn in 2,208,720 of them, never without key 2; without key 1, 2, 3 or 4, each by itself: no solution. With the way round open, as it was, and no key 2:
+solvable in 10 door actions, which is the bug. Lost for good only bayN and bayT, as before. All cases in one process pass 3 GB (killed at key 4), so name them one or two at a time. PUZZLE22, the build's proof, is unchanged.
+
+**The built map against the model, the other keys' doors**: `python3 tools/keyways22.py <ajar.pk3>` floods the built TEXTMAP back from behind each keyed door. Key 1 (NOW, THEN), key 2 (NOW, THEN), keys 3 and 4 (the
+shelter's brass door, THEN): no way round on foot; what else leads in there is portal frames, and the gate's line, that the model has. Main's package before this: 2 ways round, both key 2's.
+
+**MAP10.** The same door stands in the same mouth, open, its bolt drawn: looks only, the way as wide and high as it was. Its PUZZLE has the empty-handed way *in* now, which it lacked
+(`("main", "dome", "", "squeeze")`, `tools/map_hinges10.py`): solvable in 9 door actions, 1,063,149 states, 0 stuck, nothing lost for good.
+**Key 2 can be done without in MAP10**: without it the exit is reached in 10 door actions (in by the passage empty-handed for BLUE), 495,869 states, 0 stuck, and the secret way out is
+reached too, in 1,088 of the states. Without the way in, as the model had it until now, key 2 was needed. Nothing was changed for it: Vadim's to decide.
+
+**Checks.** `./build.sh` plain, into the task's scratch folder: exit 0; MAP22 3,215,472 states, 0 stuck (the build's own count), MAP10 proved anew. After it only test code of `map22.zs` (RED in MODE 29) and `puzzle22.py bolt`'s
+arguments changed; MODE 29 and the fought walk ran with that `map22.zs` put into the package.
+- `tools/pkgdiff.py` against main's packages (main at e6e2ae7f): this task's are MAP22 (2 sectors), MAP10 (8 sidedefs, no sector), `map22.zs`, `mapinfo.txt`, six new `AJ22V*` pictures. The rest that differs
+  is main's own since this branch began, not merged in here yet: MAP25 in both packages, `foughtwalk.zs`, `half25.zs`, `map23.zs`, `map24.zs`.
+- MODE 29 (new: without key 2 the walk ends at the shut door with the line, NOW and THEN; with it, out by the bolt and in again, NOW, then THEN with RED in hand; drawn NOW, THEN's is still shut) 23 checks, 0 failed.
+  MODE 30 (new: the sixteen views, shut and open) 8, 0 failed.
+- MAP22, 0 failed: MODE 1 128 (out to MAP23), 2 14, 8 34, 9 34, 11 24, 12 1, 14 19, 15 6, 16 7, 18 351, 19 3, 20 607, 21 2, 22 3, 23 4, 24 27, 25 24, 26 86, 27 3, 40 10. MODES 3, 4, 5, 6, 7, 10, 13, 17 print no `checks=` line
+  (views and short runs), so they prove nothing here.
+- **MODE 28: 1 of 30 failed, twice** (`bonesNowWhereEachFell`, a ShotgunGuy's bones 7.5 and 4.4 off). It fails on main's package too (two of them, 42.9 and 28.0 off), so it is not this task's; not mended.
+- The fought walk, `RUNS=1 tools/fought.sh MAP22 58`: out to MAP23 after 43,078 tics, 121 checks, 0 failed, died 13 times; both ways out of the dome by the bolt.
+- MAP10: MODE 4 31 checks, 0 failed; MODES 1 and 2 have no `checks=` line and print the same as on main's package; MODE 3 is views.
+- `tools/portalcheck.py --shown`, MAP22 and MAP10: as main's. `tools/ammocount/` has no route by the passage inwards: untouched.
+

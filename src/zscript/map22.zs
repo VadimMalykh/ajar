@@ -73,7 +73,8 @@ class AjarDayReturn : EventHandler
 	const POST = 2211;
 	const KIOSK = 2214;
 	const STAIR = 2215;        // the depot's fire stair up to PINK's room (tools/pinkroom22.py): 0 up, 1 down
-	const CAUSES = 6;
+	const ROUND = 2216;        // the bolt of the way round the dome's door (AjarRoundBolt, below): 0 shot, 1 drawn THEN
+	const CAUSES = 7;
 	int seen[CAUSES];               // each cause's changes when it was last said (AjarThenCause.timesSet)
 	void SayCauses()
 	{
@@ -96,6 +97,7 @@ class AjarDayReturn : EventHandler
 			return s == 1 ? "The kiosk's shutter was left up.\nForty years on, it is still up." : "The kiosk was shut up.\nForty years on, it is still shut.";
 		if (tid == STAIR)
 			return s == 1 ? "The fire stair was left down.\nForty years on, it is still down." : "The fire stair was drawn up.\nForty years on, it still hangs there.";
+		if (tid == ROUND) return "The bolt is drawn.\nForty years on, it is still drawn.";
 		if (!AjarKept.LeftIn(tid)) return "The post is empty.";
 		return s == 1 ? "The first aid was put away.\nForty years on, it is still there." : "The first aid was left out.\nForty years on, nothing is left of it.";
 	}
@@ -251,6 +253,91 @@ class AjarDayReturn : EventHandler
 		}
 		if (CVar.GetCVar("ajar_autotest").GetInt())
 			Console.Printf("AJARTEST info the turn at t=%d: %d of the square's company woken", level.maptime, woken);
+	}
+}
+
+// The bolt on the way round the dome's door (tools/domeway.py; PLAN.md, "MAP22: key 2 is needed: the way round the
+// dome's door is bolted on the dome's side"): the steel door in the library's west wall, at both times, opened from the
+// passage behind it alone, so that the dome is come into by its own door, with key 2, and left by its stair. One thing
+// for both leaves, THEN, a long cause (tid 2216) that is drawn and never shot again, as Map28Bolt: every USE at either
+// face of either leaf comes here (Thing_Activate). From the library a shut door says that it is bolted; from the passage
+// the bolt is drawn (its picture changes, a click) and DRAW tics on the leaf goes up for good, to hang at the opening's
+// head with its foot in sight. Drawn THEN (the cause's setting 1) it is drawn NOW, and that leaf goes up too; drawn NOW
+// it changes nothing THEN. Both leaves are moved here and are no sectors of the cause (no args[1]): then.zs puts a
+// cause's sectors where its setting wants them every tic, and would let the leaf drawn NOW alone down again.
+class AjarRoundBolt : AjarThenCause
+{
+	const BOLTED = "Bolted on the other side.";
+	const DRAWN = "The bolt is drawn.";
+	const DRAW = 12;           // tics from the bolt to the leaf
+	const SPEED = 2;
+	const THEN_DY = 12288;
+	const TOP = 96;            // the leaf's foot once it is up (tools/domeway.py, TOP)
+	int wait[2];               // NOW, THEN: its bolt just drawn by hand, the tics left until the leaf goes
+	bool goesUp[2];
+	int byHand[2], refused;    // (the tests)
+
+	override int Settings() { return 2; }
+	Sector Leaf(int t) { return level.PointInSector((pos.x, pos.y - (t ? 0 : THEN_DY))); }
+	bool Shut(int t) { Sector s = Leaf(t); return s.CenterCeiling() < s.CenterFloor() + 1; }
+	// the leaf's face towards the passage shows its bolt drawn (the line's user_drawn)
+	void Show(int t)
+	{
+		Sector s = Leaf(t);
+		for (int i = 0; i < s.lines.Size(); i++)
+		{
+			string tex = s.lines[i].GetUDMFString('user_drawn');
+			if (tex == "") continue;
+			for (int k = 0; k < 2; k++)
+				if (s.lines[i].sidedef[k] && s.lines[i].sidedef[k].sector != s)
+					s.lines[i].sidedef[k].SetTexture(Side.top, TexMan.CheckForTexture(tex, TexMan.Type_Any));
+		}
+	}
+	void GoUp(int t)
+	{
+		if (goesUp[t] || !Shut(t)) return;
+		goesUp[t] = true;
+		Show(t);
+		Leaf(t).StartSoundSequence(2 /* the ceiling's channel */, 'DoorOpenNormal', 0);
+	}
+	override void Activate(Actor activator)
+	{
+		let th = AjarThenHandler.Get();
+		if (!th || !th.when || !activator || !activator.player) return;
+		int t = th.when.InThen(activator.pos.xy) ? 1 : 0;
+		if (wait[t] || goesUp[t] || !Shut(t)) return;
+		if (activator.pos.x > pos.x)
+		{
+			refused++;
+			let h = AjarHandler(EventHandler.Find("AjarHandler"));
+			if (h) h.Say(BOLTED);
+			activator.A_StartSound("*usefail", CHAN_AUTO);
+			return;
+		}
+		byHand[t]++;
+		wait[t] = DRAW;
+		Show(t);
+		activator.A_StartSound("switches/normbutn", CHAN_AUTO);
+	}
+	override void Tick()
+	{
+		Super.Tick();
+		for (int t = 0; t < 2; t++)
+		{
+			if (wait[t] && --wait[t] == 0)
+			{
+				let th = AjarThenHandler.Get();
+				let h = AjarHandler(EventHandler.Find("AjarHandler"));
+				GoUp(t);
+				if (t && th) { th.SetCause(self, 1, players[consoleplayer].mo); GoUp(0); }     // (said by AjarDayReturn.SayCauses)
+				else if (h) h.Say(DRAWN);
+			}
+			if (!goesUp[t]) continue;
+			Sector s = Leaf(t);
+			double now = s.CenterCeiling(), to = s.CenterFloor() + TOP;
+			if (now < to) s.MoveCeiling(min(SPEED, to - now), s.ceilingplane.PointToDist(s.centerspot, to), -1, 1, false);
+			if (s.CenterCeiling() >= to - 0.01) goesUp[t] = false;
+		}
 	}
 }
 
@@ -452,6 +539,11 @@ class AjarFireStairHeldNow : AjarFireStairHeld {}
 //   28 the station NOW behind door 5 (Station28, below; TIMEOUT=1200): lamp 5 lit; its company of nine where MAP10 has
 //      them, not woken by the turn, each group met and shot; no door, key or frame, no YELLOW, no Stray door's place; walked
 //      on foot, in by door 5 and out; the ambush THEN come and killed: its bones NOW where each fell; views on the way
+//   29 the way round the dome's door (Round29, below; TIMEOUT=600): without key 2 the walk from the library to key 3 ends
+//      at the bolted door, NOW and THEN, and USE there says so; with key 2 by the dome's door, the bolt drawn from the
+//      passage NOW, out to the library and in again; THEN's still shut; then the same THEN, RED carried all the way
+//   30 the same door, THEN first: drawn THEN it is open NOW; views of it, shut and open, from the library and from the
+//      passage, at both times (a picture each)
 //   58 the fought walk (foughtwalk.zs): the walk of mode 1 on foot with the monsters in and no god mode, the hand fighting
 //      what it sees; the walk's own checks run with it, but for the posed ones (tools/fought.sh MAP22 58)
 class DayReturnTest : EventHandler
@@ -864,9 +956,11 @@ class DayReturnTest : EventHandler
 		else if (mode == 25) Hotel25(mo);
 		else if (mode == 27) Door3(mo);
 		else if (mode == 28) Station28(mo);
+		else if (mode == 29) Round29(mo);
+		else if (mode == 30) Round30(mo);
 		if (mode == 14 && watching) GateWatch();
 		Drive(mo);
-		if (tic % 70 == 0 && mode != 3 && mode != 12 && mode != 14 && mode != 15 && mode != 16 && mode != 23 && mode != 26) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
+		if (tic % 70 == 0 && mode != 3 && mode != 12 && mode != 14 && mode != 15 && mode != 16 && mode != 23 && mode != 26 && mode != 30) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
 	}
 
 	void Done() { Console.Printf("AJARTEST dayReturnDone=1 checks=%d failed=%d", checks, fails); Next(); }
@@ -1178,6 +1272,7 @@ class DayReturnTest : EventHandler
 		if (S()) { Check("theDomeThensCompanyCame", ObsThenLeft() == 0, String.Format("%d still to come", ObsThenLeft())); Next(); }
 		if (S()) Go(mo, 1440, OFF + 1732);
 		if (S()) Go(mo, 1440, OFF + 1352);
+		DrawBolt(mo, 1);
 		if (S()) Go(mo, 1640, OFF + 1352);
 		if (S()) { Check("outOfTheDomeThenByTheStairCarryingNothing", InLibrary(mo, true) && !h.carried, Where(mo)); Next(); }
 		if (S()) Go(mo, 1856, OFF + 1100);
@@ -1365,6 +1460,7 @@ class DayReturnTest : EventHandler
 		if (S()) Go(mo, 1700, 1736);
 		if (S()) Go(mo, 1440, 1732);
 		if (S()) Go(mo, 1440, 1352);
+		DrawBolt(mo, 0);
 		if (S()) Go(mo, 1640, 1352);
 		if (S()) { Check("outOfTheDomeNowByTheStairCarryingBlue", InLibrary(mo, false) && h.carried == blue, Where(mo)); Next(); }
 		if (S()) Go(mo, 1856, 1100);
@@ -2937,6 +3033,133 @@ class DayReturnTest : EventHandler
 		V25(mo, "NOW from the lobby back through the doorway: the square", HX + 256, 130, 270);
 		if (S()) { mo.bInvisible = false; Info("views done"); Next(); }
 		if (S()) Done();
+	}
+
+	// === MODE=29 and 30: the way round the dome's door (AjarRoundBolt; tools/domeway.py; PLAN.md, "MAP22: key 2 is needed:
+	// the way round the dome's door is bolted on the dome's side") ======================================================
+	const ROUND_X = 1592;      // the middle of its leaf, y 1320..1384
+	const ROUND_Y = 1352;
+	AjarRoundBolt RB()
+	{
+		let it = ThinkerIterator.Create("AjarRoundBolt");
+		return AjarRoundBolt(it.Next());
+	}
+	bool RoundShut(int t) { return DoorShut(ROUND_X, t * OFF + ROUND_Y); }
+	bool RoundUp(int t) { return abs(CZ(ROUND_X, t * OFF + ROUND_Y) - FZ(ROUND_X, t * OFF + ROUND_Y) - 96) < 0.01; }
+	string RoundInfo(int t) { return Shut(ROUND_X, t * OFF + ROUND_Y) .. "; face " .. RoundFace(t); }
+	// the picture of the leaf's face towards the passage
+	string RoundFace(int t)
+	{
+		Sector s = SectorAt(ROUND_X, t * OFF + ROUND_Y);
+		for (int i = 0; i < s.lines.Size(); i++)
+		{
+			let l = s.lines[i];
+			if (l.v1.p.x != 1584 || l.v2.p.x != 1584) continue;
+			for (int k = 0; k < 2; k++) if (l.sidedef[k] && l.sidedef[k].sector != s) return TexMan.GetName(l.sidedef[k].GetTexture(Side.top));
+		}
+		return "none";
+	}
+	// at the passage's end, time t: the bolt drawn by USE; as it stands when it was drawn THEN before (mode 1, NOW)
+	int refusedWas;
+	void DrawBolt(Actor mo, int t)
+	{
+		if (S()) Go(mo, 1556, t * OFF + ROUND_Y);
+		if (S()) { Check(t ? "roundDoorBoltedThen" : "roundDoorDrawnThenIsOpenNow", t ? RoundShut(1) : RoundUp(0), RoundInfo(t)); Next(); }
+		if (S()) Use(mo, 0);
+		if (S()) Wait(90);
+		if (S()) { Check(t ? "theBoltDrawnThen" : "roundDoorStaysOpenNow", RoundUp(t), RoundInfo(t)); Next(); }
+	}
+	// the walk that showed the bug (Vadim, 2026-12-25: "it looks like key 2 is not actually needed"), as far as it goes
+	void WithoutKey2(Actor mo, int t)
+	{
+		string w = t ? "Then" : "Now";
+		if (S()) Put(mo, 1856, t * OFF + 1100, 90);
+		if (S()) { Check("noKey2" .. w, !h.Has(mo, 2) && InLibrary(mo, t == 1) && RoundShut(t), RoundInfo(t)); Next(); }
+		if (S()) Go(mo, 1640, t * OFF + ROUND_Y);
+		if (S()) Push(mo, 180, 70);
+		if (S()) { Check("theWayRoundEndsAtTheShutDoor" .. w, InLibrary(mo, t == 1), Where(mo)); Next(); }
+		bool past = mo.pos.x < 1584 || mo.pos.z < -8;                    // (never, since the door)
+		if (S()) { if (past) Go(mo, 1440, t * OFF + ROUND_Y); else Next(); }
+		if (S()) { if (past) Go(mo, 1440, t * OFF + 1732); else Next(); }
+		if (S()) { if (past) Go(mo, 1700, t * OFF + 1736); else Next(); }
+		if (S()) { if (past) Go(mo, 1990, t * OFF + 1736); else Next(); }
+		if (S()) Wait(5);
+		if (S()) { Check("theDomeNotReachedWithoutKey2" .. w, InLibrary(mo, t == 1) && !h.Has(mo, 3), Where(mo) .. (h.Has(mo, 3) ? ", key 3 in hand" : ", no key 3")); Next(); }
+		if (S()) Put(mo, 1632, t * OFF + ROUND_Y, 180);
+		if (S()) { h.said = ""; let b = RB(); refusedWas = b ? b.refused : 0; Next(); }
+		if (S()) Use(mo, 180);
+		if (S()) Wait(60);
+		if (S()) { let b = RB(); Check("boltedFromTheLibrary" .. w, RoundShut(t) && b && b.refused == refusedWas + 1 && Said("Bolted on the other side."), h.said .. "; " .. RoundInfo(t)); Next(); }
+	}
+	// in by the dome's door with key 2, out by the stair, the passage and the bolt, in again and out
+	void WithKey2(Actor mo, int t)
+	{
+		string w = t ? "Then" : "Now";
+		if (S()) { mo.GiveInventory("AjarKey2", 1); Next(); }
+		if (S()) Put(mo, 1856, t * OFF + 1340, 90);
+		if (S()) Go(mo, 1856, t * OFF + 1360);
+		if (S()) Use(mo, 90);
+		if (S()) Wait(30);
+		if (S()) { Check("domeOpensWithKey2" .. w, DoorOpen(1856, t * OFF + DOME_Y), Shut(1856, t * OFF + DOME_Y)); Next(); }
+		if (S()) Go(mo, 1856, t * OFF + 1440);
+		if (S()) Go(mo, 1720, t * OFF + 1500);
+		if (S()) Go(mo, 1700, t * OFF + 1736);
+		if (S()) Go(mo, 1440, t * OFF + 1732);
+		if (S()) Go(mo, 1440, t * OFF + ROUND_Y);
+		if (S()) Go(mo, 1556, t * OFF + ROUND_Y);
+		if (S()) { Check("theBoltShot" .. w, RoundShut(t) && RoundFace(t) ~== (t ? "AJ22VTS" : "AJ22VNS"), RoundInfo(t)); h.said = ""; Next(); }
+		if (S()) Use(mo, 0);
+		if (S()) Wait(90);
+		if (S()) { Check("theBoltDrawnFromThePassage" .. w, RoundUp(t) && RoundFace(t) ~== (t ? "AJ22VTD" : "AJ22VND") && Said("The bolt is drawn."), h.said .. "; " .. RoundInfo(t)); Next(); }
+		if (S()) Go(mo, 1640, t * OFF + ROUND_Y);
+		if (S()) { Check("outToTheLibrary" .. w, InLibrary(mo, t == 1), Where(mo)); Next(); }
+		if (S()) { h.said = ""; Use(mo, 180); }
+		if (S()) Go(mo, 1440, t * OFF + ROUND_Y);
+		if (S()) Go(mo, 1440, t * OFF + 1732);
+		if (S()) Go(mo, 1700, t * OFF + 1736);
+		if (S()) { Check("andInAgainFromTheLibrary" .. w, abs(mo.pos.z + 96) < 1 && RoundUp(t) && h.said == "", Where(mo) .. "; " .. RoundInfo(t)); Next(); }
+	}
+	void Round29(Actor mo)
+	{
+		if (S()) { NoAmbush(); Wait(5); }
+		WithoutKey2(mo, 0);
+		WithoutKey2(mo, 1);
+		WithKey2(mo, 0);
+		if (S()) { Check("drawnNowChangesNothingThen", RoundShut(1) && RoundFace(1) ~== "AJ22VTS" && RB().setting == 0, RoundInfo(1)); Next(); }
+		// THEN with RED in hand all the way, from door 2 of the bus: the bolt is drawn whatever he carries
+		if (S()) Put(mo, -192, OFF - 24, 90);
+		if (S()) Use(mo, 90);
+		if (S()) Wait(5);
+		if (S()) { Check("redInHand", h.carried == red, h.said); Next(); }
+		WithKey2(mo, 1);
+		if (S()) { Check("redStillInHand", h.carried == red, Where(mo)); Next(); }
+		if (S()) { Check("bothOpenAtTheEnd", RoundUp(0) && RoundUp(1) && RB().setting == 1, RoundInfo(0)); Next(); }
+		if (S()) { CVar.FindCVar("ajar_done").SetInt(1); Done(); }
+	}
+	void Views30(Actor mo, string how)
+	{
+		for (int t = 1; t >= 0; t--)
+		{
+			string w = t ? "THEN " : "NOW ";
+			V25(mo, w .. "the library's west wall, the way round's door " .. how, 1780, t * OFF + 1290, 160);
+			V25(mo, w .. "the same door from near " .. how, 1690, t * OFF + 1340, 175);
+			V25(mo, w .. "the door from the passage " .. how, 1470, t * OFF + ROUND_Y, 0);
+			V25(mo, w .. "the door from the passage, near, " .. how, 1530, t * OFF + 1346, 5, 8);
+		}
+	}
+	void Round30(Actor mo)
+	{
+		if (S()) { NoAmbush(); Wait(5); }
+		if (S()) Wait(100);
+		Views30(mo, "shut");
+		WithKey2(mo, 1);
+		if (S()) { Check("drawnThenIsOpenNow", RoundUp(0) && RoundUp(1) && RoundFace(0) ~== "AJ22VND" && RB().byHand[0] == 0, RoundInfo(0)); Next(); }
+		if (S()) Put(mo, 1640, ROUND_Y, 180);
+		if (S()) Go(mo, 1440, ROUND_Y);
+		if (S()) Go(mo, 1640, ROUND_Y);
+		if (S()) { Check("walkedInAndOutNow", InLibrary(mo, false), Where(mo)); Next(); }
+		Views30(mo, "open");
+		if (S()) { CVar.FindCVar("ajar_done").SetInt(1); Done(); }
 	}
 
 	// === MODE=28: the station NOW behind door 5 of the old bus (PLAN.md, "MAP22: the station NOW behind door 5") =======
