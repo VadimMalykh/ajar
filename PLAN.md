@@ -75806,3 +75806,5 @@ As MAP30's and MAP29's; and here:
 without the optional places 808,753 states, 10 door actions. The generator's `budget` gives the table of 4 to the digit. The run:
 `RUNS=1 tools/fought.sh MAP22 58` on a copy of main's package, whose `map22.zs` is this worktree's to the byte. No build: nothing
 that goes into the package changed.
+
+**The last round of the two counts** (joined as `map27-ammo-count`, 2026-12-25; the package of 0edea3f, a build of 20 s from the cache): `tools/pkgdiff.py` against main's package (1dd714fe): 8,539 of 8,539 entries identical, the classic package's 491 of 491. No smoke mode run: nothing in the package changed. Put to Vadim, not answered: whether MAP27 has to work from a pistol start (then the three boxes of shells); whether the five go back to the hotel THEN's hall; the two walks run again, MAP22's in the count's order and MAP27's begun with 50 shells and 200 bullets.
