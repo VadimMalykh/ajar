@@ -228,7 +228,8 @@ years back", "your own time") and days ("the 13th", "the 15th"). No calendar yea
      before, and it never ran before. The test frame stands empty beside it, and AFTER its wreck;
    - the 15th, 11:45: Experiment 1 runs on it;
    - it is taken out and carried 36 hours back by the check frame (MAP28; point 6), to the depot.
-   - Told: "In the morning a door is found here. / You left it." (MAP28, decided 2026-12-20) and the depot's
+   - Told: "In the morning a door is found here. / You left it. It all begins with that." (MAP28, decided 2026-12-20,
+     its last words 2026-12-25) and the depot's
      tag; the test frame's plate, "TEST FRAME", and its tag, "FOUND HUNG / ON A TOWN BUS. / NOT OURS." Unsaid on
      purpose (Vadim, 2026-12-24): how it comes from the test frame on the 14th's evening to leaning NOW in
      MAP25's start hall. The game does not tell it; the book does ("Open, or unsaid on purpose", below).
@@ -441,9 +442,11 @@ anywhere is the time's (decided by Vadim's note of 2026-12-20, built in MAP30 on
   **The night of the 13th** (MAP28's depot and its last part; decided 2026-12-21): no door joins the times
   that night, and what fights him there followed him through the check frame from the 15th, as the first animals once
   came through rig 2 in the same room (point 6). So his errand brings the leak a day and a half early: one more mend that is a
-  cause. Decided only: the level gives no reason (the wicket's "Something of another time is still alive
-  here." is the nearest). Whether and how it is shown, and whether all of that night's company is dead
-  before the 14th, which THEN's peace in MAP22, MAP24 and MAP29 needs: `PLAN.md`, "Owed", MAP28.
+  cause. The level shows it (built 2026-12-25): as he steps out of the check frame on the 13th, three
+  imps and a demon come in the same room, "Something came through after you." And THEN's peace on the 14th, which
+  MAP22, MAP24 and MAP29 need, is kept: the night room lets him out only when all that came that night is dead
+  ("Something of another time is still alive here. / The night cannot be left like that."). `PLAN.md`,
+  "MAP28: the night's company, as built".
 - Why the 15th stands still while the forty-year door hangs in the big machine (MAP28): unsaid on purpose;
   it is a rule of the puzzle and the level teaches it by play.
 - **Which time am I in:** decided 2026-12-20 (Vadim played the trial: "they look good"). In MAP22 to MAP30 (not
@@ -469,14 +472,11 @@ anywhere is the time's (decided by Vadim's note of 2026-12-20, built in MAP30 on
   nowhere.
 - **MAP25 does not show the leak as it happens**, only its result. In the story what lives AFTER comes back
   through the machine's door on the 15th (point 9). In the level THEN has no monster at all, before or after
-  he hangs the door: the leak is the building NOW, Doom's from the first tic. And a guard for play keeps it
-  so: monsters in Ajar follow the player through a hung door, so three lines AFTER, before the machine's
-  leaf, stop them (their shots and their sight too; not him) from following him THEN while he plays
-  (`tools/map_opendoor_machine.py`, `POCKET`). The pocket is no thing of the world, and the level gives no
-  reason for it. The reading that fits both (Claude's, 2026-12-22): they come through once he has left the
-  hall. The pocket's rule, "Nothing of Doom's goes THEN: THEN stays at peace" (2026-12-02), was Claude's
-  particular, not Vadim's word. Vadim, 2026-12-22: "Why on actual experiment they cannot do that?" So the pocket
-  is to go, and what chases him AFTER is to follow him THEN: **to build**, `PLAN.md`, "Owed", MAP25.
+  he hangs the door: the leak is the building NOW, Doom's from the first tic. What the player meets AFTER and
+  does not kill does follow him THEN through the machine's door, as monsters in Ajar follow him through any hung
+  door (built 2026-12-25; until then three lines AFTER, before the machine's leaf, kept them out: Claude's
+  particular of 2026-12-02, not Vadim's word. Vadim, 2026-12-22: "Why on actual experiment they cannot do
+  that?"). Whether the level also shows them come through by itself is open: `PLAN.md`, "Owed", MAP25.
 - **The photograph in MAP24's lobby** comes only after the camera BEFORE has fired (MAP11 and MAP21 have it
   NOW without condition). With one history it could hang from the first tic, the flash then explaining a
   picture he has already seen. Asked of Vadim on 2026-12-23, not chosen: `PLAN.md`, "Owed", MAP24.

@@ -748,26 +748,12 @@ every order ("MAP23: the plasma rifle in the hall, as built", at the end).
 
 ### MAP25 "Open Door Policy"
 
-- **The pocket before the machine's leaf goes: the leak seen in play. To build, nothing built.** Vadim, 2026-12-22,
-  re-reading the story: "so why we need this? We know that leak happened that way (mosters followed thourh that door
-  im machine) Why on actual experiment they cannot do that?" And when the session started the task: "No, just add to
-  plan, no builds here" (the task `map25-pocket-out` was dropped the same hour, nothing built).
-  As built: three lines AFTER before frame 210, the far end of the machine's frame (`tools/map_opendoor_machine.py`,
-  `POCKET`: blockmonsters, blockhitscan, blockprojectiles, blocksight; the player walks through), so that nothing
-  of AFTER follows him THEN. The reason was Claude's particular of 2026-12-02 ("Nothing of Doom's goes THEN: THEN
-  stays at peace"), never his word; no play problem is on record; and it is against the story, where what lives
-  AFTER comes back through that very door on the 15th (`STORY.md`, point 9).
-  Plan: the lines out, so that the game's own rule (monsters are led through a hung door after the player,
-  `src/zscript/enemies.zs`) works at the machine's leaf; the test `caNothingThenAfterTheChase`
-  (`src/zscript/half25.zs`) turned round (the demon that chased him AFTER stands in the hall THEN); a look at what
-  else relied on THEN's peace (`tools/puzzle25.py`, MAP25's tests and smoke cfgs, a fire door the puzzle needs shut
-  with a monster in its way, a monster THEN that he cannot kill with what he has there): if the puzzle can be
-  broken by it, that comes back to him before anything is built. Not looked at yet: whether MAP21's or MAP28's
-  hall shares these lines (MAP34 has a pocket of its own, from which this one was copied).
-  Open with it, his to say: THEN has no monster placed and the arrival AFTER is quiet (no monster in the machine
-  hall, the post, the corridor, the passage, the night room), so with the pocket gone the leak is seen only by a
-  player who retreats THEN with something after him. Whether the level also shows them come through by itself (a
-  scene when he first comes back THEN, or at its end) is not decided.
+- The pocket before the machine's leaf is out: what chases him AFTER follows him THEN. Built 2026-12-25 ("MAP25: the
+  pocket before the machine's leaf taken out").
+- **Open, his to say: whether the level also shows them come through by itself** (a scene, when he first comes back THEN
+  or at the level's end). THEN has no monster placed and the arrival AFTER is quiet (none in the machine hall, the post,
+  the corridor, the passage, the night room), so the leak is seen only by a player who goes back THEN with something
+  after him.
 - **Played by him 2026-12-18** (Vadim: "24, 25, 32 - played", to the list of the versions that waited for his play; no
   note with it: taken as all right until he says, Claude's reading). The "not played" and "not seen" lines below
   are from before that.
@@ -1478,8 +1464,8 @@ builds it:
 - ~~Its ammunition is short from a pistol start~~ (counted 2026-12-25: by 134 shells' worth at a fair aim). **Built 2026-12-25** (task `map28-pistol-start`; "MAP28: the
   plasma rifle and its cells, as built", at the end): a plasma rifle, a cell pack and a box of shells AFTER, two cell packs in the covered way THEN. The count now: short 0 at a fair
   aim (1.25) on every skill and in all three orders; at the rule's aim (1.6) still short by 87 (was 245).
-- **Why there are monsters on the night of the 13th, and the end that reads as "solved"** (decided with Vadim
-  2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end). Vadim: "in
+- ~~**Why there are monsters on the night of the 13th, and the end that reads as "solved"**~~ (decided with Vadim
+  2026-12-21; "The forty-year door's day: two of him on the 14th", at the end). Vadim: "in
   map28 end somehow monsters still there THEN, even though I think I solved issue with experiment by hiding the
   door, right?". Decided: they followed him through rig 2 (since 2026-12-22 named the check frame, the item above) from the 15th (`STORY.md`, "Monsters THEN, the
   rule"); and hiding the door solves nothing, it is the cause. Owed: (1) whether and how the level shows that
@@ -1487,6 +1473,11 @@ builds it:
   night's company is dead before the level can end, or a reason why the 14th is quiet all the same; (3) his
   reading of the end as "solved" says that "In the morning a door is found here. / You left it." is too quiet:
   where "you caused it" lands, here or in MAP29's turn, is to settle with him. **B**.
+  **Built 2026-12-25** (task `map28-night-company`; "MAP28: the night's company, as built", at the end):
+  - (1) as he steps out of the check frame on the 13th three imps and a demon come in the same room, and the level says "Something came through after you.";
+  - (2) with the way out built, the night room's mouths hold him with the wicket's words while anything lives THEN; what is left comes to him, to the landing, the hall and the line office outside the night room;
+  - (3) "you caused it" is said in the lane: "In the morning a door is found here. / You left it. It all begins with that." MAP29's turn is unchanged. Vadim had it merged without choosing between the two; he replays
+    everything and will say then if it should move.
 - **Answered 2026-12-08**: 36 hours stands ("yes 36, I simplified"); MAP27's night room need not meet MAP28's
   start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
   in that reality, right?"): MAP28 stays wordless about the errand; MAP07 gets no pass of pictures after MAP28
@@ -1720,7 +1711,9 @@ orange drum on wheels; AFTER's heaps are boxes, the auditorium's seats the town'
 **It is a
 version, not the map. Owed**, each struck by the task that builds it:
 
-- **The store's arcade's gate and THE ARCADE: two faces of one wall that are not one wall** (2026-12-22, Vadim, NOW,
+- ~~**The store's arcade's gate and THE ARCADE: two faces of one wall that are not one wall**~~ (built 2026-12-25, task
+  `arcade-one-wall`: the passage 176 further south, a block 128 deep between; "MAP29, MAP30, MAP08: the passage and the
+  gate, one wall", at the end) (2026-12-22, Vadim, NOW,
   at the pier between them: "this wall, and the same wall from the other side are visible not the same wall"). The
   gate's view is a portal onto the copy of MAP08's arcade, 256 wide and 1408 long, and it is shown 48 units INSIDE
   the passage beside it (16 of pier between the two mouths); length, height and pictures disagree as well. A design
@@ -70609,8 +70602,9 @@ Vadim: "Please go with fixed from the file ... For bigger tasks (or then needs d
 The sorting is Claude's (Fable). Each note was first read against the code by a reader; nothing here was built.
 
 1. **MAP30: "this wall, and the same wall from the other side are visible not the same wall"** (two pictures, NOW,
-   at the corner pier of the High Street's west front: left the covered passage, right the barred gate). **Owed, a
-   design question** (MAP30's list, above).
+   at the corner pier of the High Street's west front: left the covered passage, right the barred gate). **Built
+   2026-12-25, task `arcade-one-wall`** (its section at the end: the proposal below, the first move; the coordinates
+   below are the old ones).
    - What it is. The passage is THE ARCADE (`tools/map_secondfix_town.py:174`, `:588-609`): x 1560..2048,
      y -1600..-1472, 488 long, 128 wide, glass roof at 200, shop pictures AJ29R1..R3 on both walls, its west end an
      open arch onto back lane L1 (the brick wall he sees is the lane's far wall). The gate is "the store's arcade's
@@ -74228,8 +74222,7 @@ of 12 and the dispatch wing in 5 of 12. A run takes about 15 minutes (MAP30) or 
   MAP33's Pair, MAP34's look and secrets, PINK's store, the four carried over): Claude's pick is MAP28's.
 - Does he play with autoaim on? With it on, the pilot's shots through BLUE from the square up into X1 (48 higher)
   missed for ten seconds; the fought runs have it off.
-- MAP30's arcade gate and THE ARCADE overlap by 48 (Owed, MAP30): not started; the notes disagree on whether the
-  proposal of "Vadim's notes of 2026-12-22" may be built without his word.
+- ~~MAP30's arcade gate and THE ARCADE overlap by 48~~ (built 2026-12-25, task `arcade-one-wall`).
 
 **Found and written into Owed, not mended:** MAP27's MODE 25 (six `night...SlaveDoor` checks; the test expects the top
 texture `AJHB5`, the level has `AJHIB5`: the test is likely out of date). *Mended 2026-12-25, the test: see
@@ -77005,6 +76998,221 @@ whether he fights key 2's cacodemons at all or swims off; whether those in the s
 counted as the shotgun. *The fought runs are to come* and may show a place the reckoning has too easy: at the last fight first.
 **Checked.** `map24.zs`, `enemies.zs`, `then.zs` and `ajar.zs` in the package are this worktree's to the byte. The scripts ran in the `ajar-tools` image. No build: nothing in the package changed.
 
+## MAP25: the pocket before the machine's leaf taken out (2026-12-25, task map25-pocket-out; a worker on Opus for Claude on Fable)
+
+What now happens in play: he hangs the clocked door in the machine, goes AFTER, meets something and steps back THEN;
+if it saw the leaf as he went, or sees him through it, it walks through the machine after him and stands in the quiet
+hall. It can be shot through the leaf from either side, and shoots through it. Everything AFTER that fits a door
+comes: imps, sergeants, chaingunners, demons, revenants, hell knights, barons, cacodemons, pain elementals, lost souls,
+the arch-vile. The mancubuses and arachnotrons do not (too wide for any door of Ajar's).
+
+**What was there.** Three lines AFTER round the box 64 by 48 before frame 210, the machine's far end
+(`tools/map_opendoor_machine.py`, `POCKET`), that stopped monsters, bullets, missiles and monsters' sight, not the
+player; the same box cut into the hall's floor NOW as AFTER's twin.
+
+**What went.** The lines, the box at both times and its name in `lv.machine`. (`POCKET` in `tools/puzzle25.py` is
+another thing, the machine hall NOW, sealed: it stays, and the model is not touched.)
+
+**What else stood in the way: the machine's own body** (found by the turned-round test: the demon came to the leaf,
+stepped in until its front touched it, and back, for 350 tics; the same without the lines as with them). For a monster in the
+mouth GZDoom asks what its whole box, up to twice its radius past the leaf, would touch at the other time. The solid
+body of the machine begins 48 behind the leaf, so its hidden face held everything of a radius over 24: demons (30),
+cacodemons and pain elementals (31). In MAP25 it now begins 80 behind, THEN and AFTER (`BEHIND`). Nothing of it is seen:
+the body is as high as the hall, its outer faces are where they were. So the old test had proved less than it said:
+that demon could not have come through with the pocket gone either.
+
+**What was looked at first (no break found):**
+
+- *Who has these lines.* MAP25 alone. MAP21 lays the hall from its own numbers and has no way AFTER in it; MAP28 takes
+  the machine's numbers from this file but not the lines, and has none of its own. In the built packages the only other
+  lines of this kind (monsters, bullets and sight stopped at once) are the after lab's and FOUND's. MAP34 has none today:
+  the "pocket of its own" of the notes of 2026-12-02 is no longer in its map.
+- *Does the rule know this leaf.* Yes: 170 and 210 are frames with a hung door like any other (`AjarHandler.Followers`,
+  `AjarSense.Follow` and `Look`); nothing in `half25.zs`, `ledger25.zs` or the machine's part of `then.zs` holds
+  monsters back.
+- *THEN was never closed to monsters elsewhere in the level.* The clocked door in any other frame joins NOW and THEN with
+  no line before it, so what is NOW could always follow him THEN by the same rule.
+- *The model* (`tools/puzzle25.py`) says nothing of monsters: its "THEN is at peace" is that the hall's doors stand open.
+- *A fire door THEN with a monster in it.* Its setting changes at once, and the leak, the leaf AFTER and the cover over
+  the brass frame go by the setting; only the leaf THEN waits, until the monster walks on or is killed. A body does not
+  hold it. DN, the one the end needs shut, is so too.
+- *The frames.* Nothing refuses to be hung or taken down for a monster near it. The clocked door taken down THEN with
+  a monster in the leaf: what stands across its line AFTER is set clear (`MachineClear`), as before.
+- *Can he kill it.* He must have crossed NOW to run the machine at all (the chaingun, the super shotgun, the rocket
+  launcher and the plasma rifle lie there, ammunition twice its monsters' hit points); AFTER each part holds at least
+  1.6 times its own. What follows him is one of those already counted, met in another place. Not counted from a pistol
+  start by `tools/ammocount/` (no MAP25 there yet).
+- *What a monster THEN could spoil.* The keys are turned and the shutter is up for good before anything can come; the
+  trip to the theatre is behind him, and its turnstile lets no monster by; no script of play counts monsters THEN, no
+  secret lies on it, and the level ends AFTER. One killed THEN leaves its old bones NOW, as everywhere.
+- *A monster from AFTER that he leads on NOW* has no home for the leak to send it to: a leaf coming down on it waits
+  till it moves or is killed (the rule for all that "come later").
+
+**The test turned round** (MODE=16, `caTheDemonFollowsHimThen`, was `caNothingThenAfterTheChase`): the machine runs, a
+demon AFTER is on his heels before the leaf; he steps THEN and walks on to the desk; within 350 tics it must stand alive
+in the hall THEN, the only monster there. The old test set its demon off to the west behind the machine's wing: as he
+went it saw neither the leaf nor him through it, and ran on along the hall (3 runs of 3; set off 30 tics before he
+goes it found him through the leaf in 3 runs of 4, and in the fourth passed behind the desk, which hides him). A
+monster that has lost him so is not led, here as at any door.
+
+**Checks**, on the full build of the generator as committed (`./build.sh`, every model and map check of it passed; MAP25's
+proof unchanged) with the last text of `half25.zs` put into it (test code only):
+
+| what | result |
+|---|---|
+| MODE=16, three times | 12 checks, 0 failed, each time; the demon THEN 32 tics after him |
+| MODE=16 with a cacodemon, with a baron in the demon's place (not kept in the code) | 12 checks, 0 failed, each; both THEN 41 tics after him |
+| MODE=1 (the way through to the level's end) | 131, 0 failed |
+| MODE=2, 3, 4 | 23, 23, 17, 0 failed |
+| MODE=6, 7, 8, 9 | 22, 5, 28, 91, 0 failed |
+| MODE=10, 13, 15 | 91, 13, 45, 0 failed |
+| MODE=17, 18, 20, 21 | 4, 19, 41, 51, 0 failed |
+| MODE=14, 19, 23 (views with checks, `-nomonsters`) | 9, 13, 11, 0 failed |
+| MODE=40 (one time on the automap) | 16, 0 failed |
+| MODE=0, 5, 11, 12, 22, 30 (views alone, `-nomonsters`) | run to their ends (the tour: 277 views); no check in them, so no pass or fail; the machine THEN, its leaf AFTER and its back AFTER looked at, whole |
+| `tools/pkgdiff.py` against main's package | `maps/MAP25.wad` (both packages: the hall's floor less cut, the three lines gone, the body's inner face moved; the things the same) and `zscript/half25.zs`; and `maps/MAP23.wad`, which is not this task's: main took a plasma rifle and a cell pack in there after this branch began |
+
+**Checked under GLES** (Vadim's renderer; main's package beside this one): nothing of the machine's body shows in the leaf,
+and `BEHIND` (y 1792 to 1824, behind the frame's own box) is no sector but a hole in the map: nothing there to draw.
+`tools/portalcheck.py` names the same doors in both, `--shown` and `--shown --tall`: 202 and 262, neither of them the
+machine's. The clocked door hung in 170, its leaf looked through from THEN and from AFTER at nine stands each (a scratch
+copy of `glesview.zs` with stands in the niche between the wings and the shutter up, since the tool's own do not fit
+there): old and new the same but for the megasphere, which moves by itself. The machine from the hall, eight stands at each time:
+unchanged. Only a strip of the hall's outer wall AFTER, at each side, shows another part of its
+planks: the old box had cut that wall at y 1680, now it is one line; no seam is seen.
+
+**Not checked:** by hand; a crowd coming through at once; a monster shot THEN from AFTER and the other way (the rule for
+every door, not tried at this one); `tools/ammocount/` for MAP25.
+
+**Seen by the way, not touched: MAP28's machine has the same body 48 behind its leaf** (`tools/map_return.py` takes
+`MACHINE` from here). `src/zscript/map28test.zs` notes a demon stopped there on 2026-12-07 and lays it to the recess
+being 64 wide; it is the body's hidden face. AFTER has no monster of its own in MAP28, so nothing shows it in play.
+
+## MAP29, MAP30, MAP08: the passage and the gate, one wall (built 2026-12-25, task arcade-one-wall; a worker on Opus for Claude on Fable)
+
+Item 1 of "Vadim's notes of 2026-12-22", seen by him again on 2026-12-25 ("this wall is still wrong ... Same wall from
+another side - shifted"). Built as proposed there, the first move: MAP08's arcade and its gate stay, the town gives way.
+
+**The measures.** THE ARCADE x 1560..2048, y **-1776..-1648** (was -1600..-1472: 176 south), as long, wide and high as it was.
+The gate stays at y -1456..-1328, the store's arcade behind its bars is seen from y -1520: so a block 128 deep stands
+between that wall and the passage's north wall. Its street end is 192 of front, three shut shops as those beside them.
+The front's pictures from the passage's corner to the store are laid from that corner (`SHOPS_FIT`), so every bay is whole
+and the gate stands under the middle of two. South of the passage 16 are left to the hoarding (y -1792): AFTER, Doom's wall
+across the street and across L1 (y -1792..-1776) begins just there, so the passage could go no further.
+
+**What moved with it** (all by 176 south unless said).
+- `tools/map_secondfix_town.py`: `ARCADE` (its two arches, L1's wall whole where the old one was), `HANDCART` (by 144),
+  the day's pinch in L1 (`LANE_MIDDLE`, `LANE_PINCH`; `map29town.zs` `LANE_Y1/2`).
+- `tools/map_asyouwere.py`: the arcade's two spectres, the lane's two imps, the shells; `TownMap.line` moves a `fit` too.
+  Not moved: the archway's chaingunner on the pavement (2090, -1520), before the new shops now.
+- `tools/after30.py` `DEAD`: the two hanging. `tools/gfx_asyouwere.py`: the passage on the TOWN PLAN and its name.
+- `tools/map_hinges8.py` `LANE8` (MAP08's dark lane, y -960..-832 there) and its lit window; `otherone.zs` `LANE_Y`: the marine
+  walks 112 further to it.
+- Tests: `map29towntest.zs` (40, 41, 42/43, 48), `map30test.zs` (10, 11, 20), `otherone.zs` (MAP08's 4: part B 30 tics longer).
+  MAP30's mode 44 has five views more, Vadim's two spots among them.
+
+**The passage's other side, not in the proposal.** MAP29's building site is now 16 behind the passage's south wall, which would
+have been the same fault again: shop doors on one face, a street front of shut shops on the other. So the one door of the
+south row that backed on the site is a show window (x 1856), and the site's north wall is bare brick, a house's flank
+(`map_secondfix.site`), in place of the front.
+
+**Which maps show this stretch:** MAP29 (night, day), MAP30 (four times), MAP08's view out. MAP10, MAP22 and MAP28 show the
+street's first 896 only (to MAP29's y -1152). The models do not know the passage; the fought walks and the counts have no leg
+through it.
+
+**Checks** (a plain `./build.sh` into the scratch folder, main at 047c376d). `pkgdiff.py` against main's package: MAP08, MAP29,
+MAP30, the town plan's two pictures (AJ30MDH, AJ30MNH), `map29town.zs`, `map29towntest.zs`, `map30test.zs`, `otherone.zs`; the
+other 8530 entries identical. `portalcheck.py`: MAP08 as main; in MAP29 (160, the site's frame) and MAP30 (3460, the gate's
+line) the one entry each that is the passage names its new place, nothing new; `glesview.sh` on both, nine stands each:
+nothing differs between the two backends. mapcheck, itemcheck, thingcheck: the same lines as main's in all three maps.
+Smoke modes, all 0 failed, no script error (checks): MAP30 1 (34), 2 (39, to THE END), 3 (24), 10 (49: the passage walked
+at the four times), 12 (10), 21 (25), 34 (19), 37 (12), 44 (views), 45 (10); MAP29 6 (83 and 86), 23 (24), 40 (33: the
+passage walked), 41 (11: with a door carried), 42 and 43 (6 each), 48 (15: the lane's pinch); MAP08 1 (53), 2 (views), 4 (12).
+MAP30 11 and 20 are views (no checks), run without a script error. The fought walks, one run each: MAP29 (52) to MAP30 and MAP30
+(47) to THE END, the walk's checks failed 0 in both. Left out: the modes of the end, the square, the places and the secrets,
+which do not come by here.
+
+## MAP28: the night's company, as built (2026-12-25)
+
+Task `map28-night-company`, a worker on Opus for Claude on Fable. The item is "Why there are monsters on the night of the 13th" in MAP28's part of "Owed". Merged on Vadim's word before he had played it ("Just merge, I will replay
+everything"). No door, frame, key or puzzle changed, nor the three fights' monsters; one pick-up and one lamp added, both below.
+
+### The design
+
+- **A. They come as he arrives.** On his first tic THEN the long cause `ARRIVAL` (2996) is set, and about a second later three imps and a demon come in the check frame's room on both sides of his way out of it; then "Something
+  came through after you." Two imps on "Just visiting", three on "Short stay", all four from "Resident" on. `tools/map_return.py`, "the arrival"; `map28.zs`, Map28Rig `ArrivalTick`.
+- **B. The night cannot be left with them alive.** While VIOLET hangs in the brass frame 128 and anything lives THEN, or is sprung and still to come, the night room's two mouths end nothing and stop him, with the wicket's words
+  ("Something of another time is still alive here. / The night cannot be left like that."). A fight he never sprung is not counted. It is set again every tic from what is so then, so a door taken down and hung again, a save and a load
+  change nothing. What still lives comes to him (below). `map28depot.zs`, `NightTick`.
+- **C. The lane's words**, when the clocked door is left on the yard's stand. Old: "In the morning a door is found here. / You left it." New: "In the morning a door is found here. / You left it. It all begins with that."
+
+### The lamp and the box in the check frame's room
+
+The room is dark on the 13th (96), and the box of shells laid there for the four was a dark lump, partly behind the demon. Now, on the 13th alone:
+
+- **The lamp**: Doom's tech lamp (86), the standing lamp the hall has by its west doorway on the same night, in the corner north of the room's door (`ROOM_LAMP`, (22, 232) from the room's south-west corner). Its pool lies on the floor in
+  eleven steps of 12, 96 to 228 (`room_glows()`, `dress28.glow`; `check_frame.dress` takes it as `glows`, and the lab QUARTER gives none). The rings end 8 off the west wall, since the door and the calendar there are one line each; the strip
+  at the wall is lit in three pieces between those. The 15th's room is as it was, as the hall's lamp is the 13th's alone too.
+- **The box** stands before it, (80, 190), 18 degrees off his line as he steps out of frame 122, clear of his way to the door.
+- **The four's places**: the demon south of the frame's mouth (200, 60), the imps at (134, 80), (170, 216) and (234, 222): none on the line from the mouth to the box as they come. He has about a second with the box in sight before
+  they come. After that, measured on a player who stands still in the mouth: clear for 10, 15 and 24 tics more, then hidden now and then (18, 52 and 35 of the first 62 tics). With the demon north, as first built, it was hidden after 6 tics and
+  stayed so: the open leaf drives whatever starts north of it across that line.
+
+### What a later hand needs
+
+- **The four come in one tic** (`SameTic`). Each ambusher has its own 20 to 45 tics; in this small room one that was there already stood on another's place, and that one came only when it was free (3 of 10 runs had one missing). They take
+  their first step in the tic they come, so their places are 16 and more apart after it.
+- **They stand after every other ambusher in the generator**, so that the thinning by difficulty of NOW's and of the three fights stays as it was (the assert on `m.ambushers`).
+- **Cause 63 is two things here now**: the station's fight (2995) and the arrival (2996). Whoever filters ambushers by cause must look at `args[4]` too (MODE 12's `StandUp` and `tools/ammocount/map28.py` do).
+- **The places what is left is brought to** (`BRING_SPOTS`, a table in the script, nothing in the map; NOW's coordinates), tried in this order, one monster every 7 tics, never nearer than 128 to him:
+
+  | | place | the largest radius |
+  |---|---|---|
+  | 1 | the landing under the night room's opening (2576, 1456) | 48, a mancubus |
+  | 2 | the landing's end over the stair (2496, 1456) | 31 |
+  | 3 | the hall (2664, 1472) | 31 |
+  | 4 | the line office before the desk (2816, 1504) | 64, an arachnotron |
+
+  The landing first because it sees into the room: from the hall an imp took 303 tics to find him and a cacodemon had not in 480, from the landing an imp 14 to 28. If the landing is taken it waits; 3 and 4 are only for when he stands too
+  near the landing, or for what does not fit there. Brought is whatever lives THEN off the night room's ground (room, landing, hall, office) and has no line of sight to him, and only while he is on that ground himself.
+- **First they were brought to the square**, to fight 2's places; the fought walk then stood at a held mouth with nobody in sight. Hence the change.
+- **The arachnotron stays in the office**: 128 wide, it cannot pass the 64 wide hall. He sees it from the hall. Accepted by the session (Claude on Fable), not yet seen by Vadim.
+- **MODE 31** checks all this: the arrival and its words; held for one far off, both mouths refusing; it comes and walks to him; dead, the mouths let go; five at once from the theatre, the station, the check frame's room and the lane,
+  each brought once; VIOLET taken down and hung again; held for a fight sprung and still to come; saved and loaded while held (`tools/smoke_MAP28_31.cfg`); out by the mouth. `EXTRA="+set ajar_flipphase 5"`: the arrival with the door
+  taken down at once, alone.
+- **MODE 54** waits in the night room for what is brought. On the package before the lamp, two runs, both out by the mouth without leaving the night room, and no death there: when he hung VIOLET 3 were alive THEN in each (a mancubus, a demon and a
+  revenant; a mancubus, a sergeant and a revenant). **9 deaths in each run**, one of them in each in the check frame's room (the first came there with 4 of health, the second was the demon's); 36 and 32 rockets, 409 and 438 cells spent.
+  Before main's plasma rifle and cells and before the box it was 16 and 18, and one of those in the night room, of the mancubus. Main's own two runs with the rifle, without the four, had 7 and 13 ("MAP28: the plasma rifle and its cells, as
+  built"): what the four cost does not show in two runs of this hand.
+
+### The ammunition, with the four
+
+`tools/ammocount/map28.py` read them as part of the station's fight (cause 63). They are a company of their own now, paid for at a stop of its own, the check frame's room: 330 of health on "Resident", 5 shells' worth, 6 at a fair aim. He
+comes there from the 15th's cast with 15 bullets, and the next thing on his way is the two cell packs in the covered way.
+
+**Laid for them**: a box of shells (20) in the check frame's room, on the 13th alone, NOW's (1472, 4414), the map's (1472, 8510) (`ARRIVAL_SHELLS`, `tools/map_return.py`; above). Not AFTER, where the 15th's cast could take it from him
+before he needs it; not on the 15th, which has nothing of Doom's but the cast.
+
+Short by from a pistol start, in shells, the walk's order / GREEN first / GREEN left (`map28.py mend`; the TEXTMAP written by the generator from this worktree, main's five things in it):
+
+| | at 1.25 | at 1.6 | never short up to an aim of |
+|---|---|---|---|
+| without the four and the box (main) | 0 / 0 / 0 | 87 / 79 / 52 | 1.27 |
+| the four without the box | 4 / 4 / 4 (3.8) | 94 / 87 / 60 | 1.21 |
+| **as built** | **0 / 0 / 0** | 75 / 67 / 40 | 1.27 |
+
+- *The skills*, as built: "Night shift" as "Resident", "Short stay" and "Just visiting" 0 at both aims.
+- He spends 6 of the 20 shells there and has 14 left for the transit house. At 1.6 the 75 are the cast 38, the transit house 2, the square 4, the station 31.
+
+### The checks
+
+**Before the lamp** (the box at its second place, the demon north): a plain full build of the committed code (5a88120d, main's 047c376d in it), 0 failed in each: MODE 31 27 checks, with `ajar_flipphase 5` 8; MODE 54 140, twice; 3 140; 5 16; 9 66; 10 127; 14 16. `mapcheck.py` the same 12 lines as before the box
+and the four, `thingcheck.py` 0, `itemcheck.py` the same 2 (20920, the check frame's decor). Against main's package MAP28 differs by the arrival's five things and the box alone, and by its own scripts. By difficulty
+MODE 31 was run on an earlier package of the task: two come on "Just visiting", three on "Short stay". Earlier packages too: 4 24, 7 100, 13 30, 16 38. Not run: the view modes 6, 8, 11, 12, 17, 28, 29, 30.
+
+**With the lamp**: MODE 31 with `ajar_flipphase 5`, all four in the room each time and 0 failed, several runs on a package with the map swapped in; pictures looked at from the frame's mouth before the four, with them and after. The full
+checks are made on the last round's package.
+
 ## The fought walk: MAP20's walk (2026-12-25, task fought-map20; a worker on Opus for Claude on Fable)
 
 The next map on the tool, after "The fought walk: MAP24's walk" (above). Test code only: no map, nothing a player meets.
@@ -77215,3 +77423,42 @@ it and lays only one new thing, but it is thin. A box of shells alone mends the 
 **What the count cannot tell.** As the others'; and here: whether he lives through the cells' eleven on the hall's floor (four hell knights, a baron, six demons), or runs up to the walkway and shoots down; how many of them kill each other; how much he shoots at what is
 under water or swims past; whether those in the plunge hall drown as it fills (counted as shot); the lodgers, which go back into their frames when hurt; the super shotgun, which costs two shells and is counted as the shotgun. *The fought runs are to come*: the cells first.
 **Checked.** `map20.zs`, `water.zs`, `enemies.zs` and `ajar.zs` in the package are this worktree's to the byte. The scripts ran in the `ajar-tools` image. No build: nothing in the package changed. The mends' places were not checked for room (imps stand at (2336, 568) and (2400, 728)): the builder's `mapcheck` and `thingcheck` do that.
+
+## Where the fourth session of 2026-12-25 left off ("Let's continue by plan"; Claude on Fable)
+
+Started by Vadim's "Let's continue by plan"; a reader and five workers on Opus. Its sections are the five above: MAP24's
+walk and count, MAP25's pocket, MAP20's walk and count.
+
+**Done, merged:** MAP24's fought walk (MODE 62) with its count (`fought-map24`, `map24-ammo-count` joined): not short from
+a pistol start, nothing built. MAP25's pocket before the machine's leaf taken out (`map25-pocket-out`): what chases him
+to the machine AFTER comes through after him THEN; the machine's solid body begins 32 further back in MAP25, or it held
+the wider monsters; looked through under GLES, old beside new: the same. MAP20's fought walk (MODE 64, on foot and
+swimming, the doors carried) with its count (`fought-map20`, `map20-ammo-count` joined).
+
+**Next, startable without his word, in this order:**
+1. **MAP20's mend for a pistol start** (his rule: short is mended, not asked). The count reads 8 short at 1.25 in every
+   order, as the cooling hall's cells open. **Claude's pick, not his word: the count's mend 1**, a plasma rifle and a box
+   of shells on the walkway's west end, about (2336, 672), just inside the way in from the pump house (always dry, passed
+   in every order; he holds the shotguns and the chaingun there). The rifle comes before the launcher in this level, as
+   the mends of MAP21, MAP23 and MAP28 gave it; the upper yard's rifle stays. To check when building: room and sight at
+   the spot (imps stand at (2336, 568) and (2400, 728)), `tools/ammocount/map20.py` read again on the built map, MODE 1,
+   2 and 64. Not started here: the session had passed its size mark.
+2. **MAP20's fought walk again after the mend**, and the worker's question answered so: no second variant first. Mode 64
+   passes by the launcher (4160, 448) and the upper yard's rifle (4960, 3008), and every run ended with 0 shells, 0
+   bullets, 600 cells and 70 rockets. With the mend's rifle on its way the cells become his; run it three times, and
+   only if he is still dry behind the yard gate, at the lock or in the last fight add the launcher's fetch.
+3. **MAP19's fought walk and count, then MAP25's** (MAP25 after its pocket: something may now follow him THEN). The
+   pattern is MAP24's and MAP20's: mode 1's way on foot, every set-down a leg that ends on arrival; where mode 1 sends
+   doors back by script (MAP20), ops of the fought mode's own that carry them.
+
+**Seen, not put to him** (he found the questions too many; in the sections): the hand loses MAP24's lobby at the start
+in every run (8 to 15 monsters in sight, the pistol or the first shotgun) and the foot of the hoist's stair after the
+valve; MAP20's plunge bath (three cacodemons, the single shotgun), the cooling hall's dry floor, the passage and the
+sluice, none of these for want of ammunition. MAP28's machine has the same hidden face 48 behind its leaf as MAP25's had;
+its AFTER has no monsters, so nothing shows in play.
+
+**Waits for his word:** whether MAP25 also shows them come through the machine by itself (Owed, MAP25); the questions of
+"Where the session of 2026-12-24 left off"; what his play of MAP30 finds.
+
+**For the flow:** a pack took 34 minutes with the machine at load 30 to 40 (three sessions building), 19 seconds when
+its cache held; a pack begun before the turn is thrown away when the turn brings code, and must be let run to its end.
