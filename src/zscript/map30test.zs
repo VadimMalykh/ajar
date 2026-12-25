@@ -84,6 +84,11 @@
 //    mode, the hand fighting what it sees; the walk's own checks run with it (tools/fought.sh MAP30 47).
 // 48 the theatre's part of it alone (task fought-stalls-step, 2026-12-24): steps 22 to 25, from tunnel 1 to the
 //    foyer, with what the whole walk brings there (TheatreArms); two to three minutes (tools/fought.sh MAP30 48).
+// 49 the ammunition on the way (task map30-ammo-way, 2026-12-25): the market's company NOW asleep on its spots through
+//    the street's fight and his shots along its front and at its doorsteps, awake once he steps in (how many after 1, 2,
+//    3, 5 and 10 s); the box of shells by frame b NOW, the rocket launcher in the theatre's green room AFTER, each there and taken.
+//    51 the same company with not a shot fired: he steps in by the south gateway, and they wake by sight alone.
+// 50 its views (smoke_MAP30_50.cfg): the market's doorways from the street, the company asleep; the box; the green room.
 
 class Map30Test : EventHandler
 {
@@ -314,7 +319,7 @@ class Map30Test : EventHandler
 			if (theatreOnly) { step = 22; PoseT(mo, 2200, 1472, 0); TheatreArms(PlayerPawn(mo)); }     // (not from the street's side: its monsters are all in still)
 			// the companies (task map30-company) out at once, but in modes 1 and 12..18, theirs
 			mc = Map30Company.Get();
-			if (mc && !fought && mode != 1 && mode != 45 && (mode < 12 || mode > 18)) mc.TakeOut();     // (45: the archway's, otherone.zs)
+			if (mc && !fought && mode != 1 && mode != 45 && mode != 49 && mode != 50 && mode != 51 && (mode < 12 || mode > 18)) mc.TakeOut();     // (45: the archway's, otherone.zs; 49..51: the market's)
 			// the places' company (task map30-places, stage 3) with them, but in modes 1, 12..18 and its own, 26..29
 			if (!fought && mode != 1 && (mode < 12 || mode > 18) && (mode < 26 || mode > 30)) PlacesOut();
 		}
@@ -362,6 +367,8 @@ class Map30Test : EventHandler
 		else if (mode == 44) OtherViews(mo);      // the store's arcade's gate (task other-one; otherone.zs)
 		else if (mode == 45) OtherScene(mo);      // ... the marine behind it and the archway's company
 		else if (mode == 46) RawFrameViews(mo);   // BEFORE's frames builders' doorways (task story-frames)
+		else if (mode == 49 || mode == 51) AmmoWay(mo);         // the market's company kept in, the box, the launcher (task map30-ammo-way)
+		else if (mode == 50) AmmoViews(mo);       // ... their views
 		Drive(mo);
 	}
 
@@ -2313,6 +2320,200 @@ class Map30Test : EventHandler
 		}
 		else if (T() >= 279) Next();
 	}
+
+	// --- 49: the ammunition on the way (task map30-ammo-way): the market's company NOW, the box by b, the launcher AFTER ---
+	// The street's company fights him (god mode) while he stands along the street and shoots, then he walks past the
+	// market's front, shooting, and stands on both doorsteps; then he steps in by the north gateway, not shooting.
+	const HALL_X = 2416;                       // the market hall's west wall, the gateways' inner edge
+	Array<double> watchX, watchY;
+	Array<int> wokeAt;
+	int inAt, awake3s;
+	static const double STAND49[] = { 2240, -2300, 2240, -2700, 2240, -3050, 2224, -3296, 2224, -3424, 2224, -3552, 2224, -3720, 2100, -3344 };
+	// (asleep: in its spawn state on its spot; a deaf one that has heard him has him for its target and sleeps on: Doom's A_Look)
+	bool Sleeps(int i) { Actor a = watch[i]; return a && a.health > 0 && a.InStateSequence(a.CurState, a.SpawnState) && (a.pos.xy - (watchX[i], watchY[i])).Length() < 1; }
+	int MarketAwake() { int n = 0; for (int i = 0; i < watch.Size(); i++) if (!Sleeps(i)) n++; return n; }
+	string MarketS()
+	{
+		string s = "";
+		for (int i = 0; i < watch.Size(); i++) if (!Sleeps(i))
+			s = s .. String.Format(" %s of (%.0f,%.0f) at (%.0f,%.0f) from tic %d;", watch[i] ? String.Format("%s", watch[i].GetClassName()) : "gone", watchX[i], watchY[i],
+				watch[i] ? watch[i].pos.x : 0, watch[i] ? watch[i].pos.y : 0, wokeAt[i]);
+		return String.Format("%d of %d asleep on their spots;%s", watch.Size() - MarketAwake(), watch.Size(), s);
+	}
+	// a shot of his: its noise (P_NoiseAlert) and its bullet, at the nearest that hunts him in the street, else along ang
+	void Shot49(Actor mo, double ang)
+	{
+		Actor best = null;
+		for (int i = 0; i < mc.mon.Size(); i++)
+		{
+			Actor a = mc.mon[i];
+			if (!a || a.health <= 0 || a.pos.x > 2400 || !a.CheckSight(mo)) continue;
+			if (!best || a.Distance2D(mo) < best.Distance2D(mo)) best = a;
+		}
+		if (best) ang = mo.AngleTo(best);
+		mo.SoundAlert(mo);
+		mo.LineAttack(ang, 2048, best ? mo.AimLineAttack(ang, 2048) : 0, 10, 'Hitscan', "BulletPuff");
+	}
+	// how many of the market's two gateways NOW stop sight at the hall's edge (line id 3445, map_asyouwere.MARKET_SIGHT)
+	int SightShut()
+	{
+		bool shut[2];
+		shut[0] = shut[1] = false;
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.GetID(0) == 3445 && (l.flags & Line.ML_BLOCKSIGHT)) shut[l.v1.p.y < -3424 ? 0 : 1] = true;
+		}
+		return shut[0] + shut[1];
+	}
+	void HallAlone()                           // the hall's company alone from here
+	{
+		for (int i = mc.mon.Size() - 1; i >= 0; i--)
+			if (mc.mon[i] && watch.Find(mc.mon[i]) == watch.Size()) { mc.mon[i].ClearCounters(); mc.mon[i].Destroy(); }
+	}
+	void AmmoWay(Actor mo)
+	{
+		for (int i = 0; i < watch.Size(); i++) if (!wokeAt[i] && !Sleeps(i)) wokeAt[i] = max(1, T());
+		if (step && T() < 1) return;
+		switch (step)
+		{
+		case 0:
+			if (T() != 1) break;
+			for (int i = 0; i < mc.mon.Size(); i++)
+				if (mc.monCo[i] == 1 && InBox(mc.mon[i], AjarThen.T_NOW, HALL_X, -3744, 3216, -3104)) { watch.Push(mc.mon[i]); watchX.Push(mc.mon[i].pos.x); watchY.Push(mc.mon[i].pos.y); wokeAt.Push(0); }
+			Check("marketDoorwaysShutToSight", SightShut() == 2, String.Format("%d of the two gateways", SightShut()));
+			Check("marketsCompany", watch.Size() == 16 || CVar.GetCVar("skill").GetInt() < 2, String.Format("%d in the hall NOW", watch.Size()));
+			Hunting(mo, true);
+			Next();
+			if (mode == 51) { step = 3; HallAlone(); }
+			break;
+		case 1:                                 // the street's fight, 4 s at each spot
+		{
+			int k = (T() - 1) / 140, n = STAND49.Size() / 2;
+			if (k >= n)
+			{
+				int hunt = 0, dead = 0;
+				for (int i = 0; i < mc.mon.Size(); i++) if (watch.Find(mc.mon[i]) == watch.Size()) { if (!mc.mon[i] || mc.mon[i].health <= 0) dead++; else if (!mc.mon[i].InStateSequence(mc.mon[i].CurState, mc.mon[i].SpawnState)) hunt++; }
+				Info(String.Format("the street's fight: %d of the others dead, %d awake", dead, hunt));
+				Check("marketSleepsThroughTheStreetsFight", MarketAwake() == 0 && dead + hunt > 5, MarketS());
+				Next();
+				break;
+			}
+			if ((T() - 1) % 140 == 0) Pose(mo, STAND49[2 * k], STAND49[2 * k + 1], 270);
+			if ((T() - 1) % 140 == 52) Info(String.Format("at (%.0f,%.0f), not a shot there yet: %d of %d awake%s", mo.pos.x, mo.pos.y, MarketAwake(), watch.Size(), Deaf49()));
+			if ((T() - 1) % 140 > 52 && T() % 18 == 9) Shot49(mo, 270);
+			break;
+		}
+		case 2:                                 // past the market's front, both ways, shooting, the second time close by its wall; its doorsteps
+			if (T() == 1)
+			{
+				HallAlone();
+				Pose(mo, 2340, -2950, 270);
+				Go(2340, -3780); Go(2340, -3200); Go(2384, -3200); Go(2384, -3380); Go(2380, -3296);
+			}
+			if (T() % 10 == 5) Shot49(mo, mo.angle);
+			if (Arrived() && T() > 60)
+			{
+				if (!ph49) { ph49 = T(); mo.angle = 0; }
+				if (T() == ph49 + 105) Pose(mo, 2380, -3552, 0);
+				if (T() == ph49 + 210)
+				{
+					Check("marketSleepsAsHePassesAndShootsAtItsDoors", MarketAwake() == 0, MarketS());
+					Next();
+				}
+			}
+			else if (T() > 1500) { Check("pastTheMarket", false, Where(mo)); Next(); }
+			break;
+		case 3:                                 // he steps in by the north gateway (mode 51: the south one)
+			if (T() == 1 && mode == 51) { Pose(mo, 2240, -3552, 0); Go(2380, -3552); Go(2600, -3536); }
+			else if (T() == 1) { Pose(mo, 2240, -3296, 0); Go(2380, -3296); Go(2600, -3312); }
+			if (T() == 1) { inAt = 0; for (int i = 0; i < wokeAt.Size(); i++) wokeAt[i] = 0; Info("before he steps in: " .. MarketS()); }
+			if (!inAt && mo.pos.x > HALL_X) { inAt = T(); Info(String.Format("over the threshold at %s: %d awake", Where(mo), MarketAwake())); }
+			if (inAt)
+			{
+				int s = T() - inAt;
+				if (s == 35 || s == 70 || s == 105 || s == 175 || s == 350) Info(String.Format("%d s in: %d of %d awake", s / 35, MarketAwake(), watch.Size()));
+				if (s == 105) awake3s = MarketAwake();
+				if (s == 350)
+				{
+					Check("marketWakesAsHeStepsIn", awake3s * 4 >= watch.Size() * 3, String.Format("%d of %d awake 3 s after, %d after 10 s", awake3s, watch.Size(), MarketAwake()));
+					Check("marketDoorwaysOpenForGood", SightShut() == 0, String.Format("%d of the two gateways still stop sight", SightShut()));
+					Info(MarketS());
+					Next();
+					if (mode == 51) { Done(); step = 9; }
+				}
+			}
+			else if (T() > 600) { Check("steppedIn", false, Where(mo)); Next(); }
+			break;
+		case 4:                                 // the box of shells by frame b NOW, on the walk's own way to it
+			if (T() == 1)
+			{
+				mc.TakeOut();
+				watch.Clear(); watchX.Clear(); watchY.Clear(); wokeAt.Clear();
+				Hunting(mo, false);
+				shells0 = mo.CountInv("Shell");
+				Check("shellBoxByB", Pickups("ShellBox", 1250, -3498, AjarThen.T_NOW, 8) == 1, String.Format("%d there", Pickups("ShellBox", 1250, -3498, AjarThen.T_NOW, 8)));
+				Pose(mo, 1600, -3536, 180);
+				Go(1216, -3528);
+			}
+			else if (Arrived() || T() > 300)
+			{
+				Check("shellBoxTakenOnTheWay", mo.CountInv("Shell") > shells0 && Pickups("ShellBox", 1250, -3498, AjarThen.T_NOW, 8) == 0, String.Format("shells %d, then %d; %s", shells0, mo.CountInv("Shell"), Where(mo)));
+				Next();
+			}
+			break;
+		case 5:                                 // the launcher in the green room AFTER, seen from where he comes in, and taken
+			if (T() == 1)
+			{
+				PoseT(mo, 2352, 1100, 225);
+				Actor rl = null;
+				int stars = 0;
+				let it = ThinkerIterator.Create("RocketLauncher");
+				Actor a;
+				while (a = Actor(it.Next()))
+				{
+					if (Inventory(a).owner || TimeOf(a) != AjarThen.T_AFTER) continue;
+					Vector2 q = a.pos.xy - TPl(0, 0);
+					if (q.x > 2112 && q.x < 2384 && q.y > 896 && q.y < 1152) rl = a;
+					else if (q.x > 1700 && q.x < 2100) stars++;
+				}
+				Check("launcherInTheGreenRoom", rl && stars == 0 && mo.CheckSight(rl, SF_IGNOREVISIBILITY) && !mo.CountInv("RocketLauncher"), rl ? String.Format("%s, he %s sees it; the star's room has %d", WhereP(rl), WhereP(mo), stars) : "none");
+				if (rl) { Vector2 q = rl.pos.xy; Go(q.x, q.y); }
+			}
+			else if (Arrived() || T() > 300)
+			{
+				Check("launcherTaken", mo.CountInv("RocketLauncher") == 1 && mo.CountInv("RocketAmmo") >= 2, String.Format("launcher %d, rockets %d; %s", mo.CountInv("RocketLauncher"), mo.CountInv("RocketAmmo"), WhereP(mo)));
+				Done();
+				Next();
+			}
+			break;
+		}
+	}
+	// x, y, facing, pitch, time (4: the theatre's own coordinates, AFTER): what he sees on his way
+	static const double AMMO_VIEWS[] = {
+		2240, -2900, 300, 0, 0,     //  0 down the street before the picture house
+		2240, -3120, 315, 0, 0,     //  1 on, the north gateway aslant
+		2240, -3296, 0, 0, 0,       //  2 before the north gateway
+		2240, -3424, 0, 0, 0,       //  3 between the two
+		2240, -3552, 0, 0, 0,       //  4 before the south gateway
+		2090, -3344, 0, 0, 0,       //  5 out of the picture house
+		2384, -3296, 0, 0, 0,       //  6 on the north gateway's doorstep
+		2450, -3296, 0, 0, 0,       //  7 inside
+		2352, 1290, 270, 0, 4,      //  8 out of tunnel 1, down its steps
+		2352, 1150, 240, 0, 4,      //  9 into the green room
+		1600, -3536, 180, 4, 0,     // 10 the side aisle to frame b
+		1380, -3536, 180, 8, 0 };   // 11 nearer
+	void AmmoViews(Actor mo)
+	{
+		if (T() % 70 != 35) return;
+		int v = T() / 70, i = 5 * v;
+		if (i >= AMMO_VIEWS.Size()) { Done(); return; }
+		int when = AMMO_VIEWS[i + 4];
+		if (when == 4) { PoseT(mo, AMMO_VIEWS[i], AMMO_VIEWS[i + 1], AMMO_VIEWS[i + 2], AMMO_VIEWS[i + 3]); Info(String.Format("ammoview %d (shot %d): %s", v, v + 1, WhereP(mo))); }
+		else LeftView(mo, v, AMMO_VIEWS[i], AMMO_VIEWS[i + 1], AMMO_VIEWS[i + 2], AMMO_VIEWS[i + 3], when, "ammoview");
+	}
+	int ph49, shells0;
+	string Deaf49() { int n = 0, t = 0, h = 0; for (int i = 0; i < watch.Size(); i++) if (watch[i]) { n += watch[i].bAmbush; if (watch[i].CurSector.SoundTarget) t++; if (watch[i].CheckSight(players[consoleplayer].mo)) h++; } return String.Format("; deaf %d, noise in the sector of %d, sight of him %d", n, t, h); }
 
 	// --- 23: the places' ways (task map30-places; tools/places30.py) ---------------------------------------------------
 	// Empty hands from tunnel 1's squeeze on (BLUE carried: through joint 1, no further); a demon and an imp led through

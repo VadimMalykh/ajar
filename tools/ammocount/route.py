@@ -1,4 +1,4 @@
-exec(open("/tmp/doomer-scratch/ajar/map30-ammo-count/count.py").read())
+exec(open(__import__('sys').path[0]+"/count.py").read())
 TP=lambda x,y:(x-2560,y-11008); HP_=lambda x,y:(x-3136,y-9280)
 def street(w): y=Y(w); return [(2176,420+y),(2176,200+y),(2288,20+y),(2150,-60+y),(2150,-230+y),(2240,-230+y)]
 def square(w): y=Y(w); return [(2150,-230+y),(2150,-60+y),(2288,20+y),(2176,280+y)]

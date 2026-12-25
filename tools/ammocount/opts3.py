@@ -1,4 +1,4 @@
-exec(open("/tmp/doomer-scratch/ajar/map30-ammo-count/opts.py").read().split("show('as is')")[0])
+exec(open(__import__('sys').path[0]+"/opts.py").read().split("show('as is')")[0])
 A={P:dict(sh=16),U:dict(sh=36),C:dict(bu=50),SS:dict(sh=20)}
 B3={C:dict(ro=8,rl=1)}
 GW={P:dict(ro=12,rl=1)}

@@ -1742,12 +1742,18 @@ version, not the map. Owed**, each struck by the task that builds it:
   - ~~**A fought walk by script**: the scripted walks (modes 1, 2, 3, 10) take the companies out first; the fights are
     tested piece by piece (modes 12..18), not walked from the stop to THE END.~~ Walked and fought from the stop to THE
     END since 2026-12-24 (`tools/fought.sh MAP30 47 <out>`; MODE 48 the theatre only), its step into the stalls mended.
-  - **The ammunition on the necessary way** (what the fought walk found; "MAP30's ammunition counted against its
+  - ~~**The ammunition on the necessary way** (what the fought walk found; "MAP30's ammunition counted against its
     monsters", at the end): a player of fair aim who takes all on the way is 74 shells short, 33 if he looks into the
     rooms AFTER; the market's sixteen come out into the street though "the market is a choice"; no launcher on the
     way. Claude's pick, put to Vadim on 2026-12-24 and **waiting for his word**: the market's company stays in until
     he steps in, the launcher AFTER into the green room, one box of shells by frame b; as a version for him to play
-    before any merge. Nothing built.
+    before any merge. Nothing built.~~ Built, task `map30-ammo-way`, 2026-12-25, merged on Vadim's word
+    without his play ("MAP30: the ammunition on the way, as built", at the end). What now waits for his play:
+    - **The market passed by**: nothing comes out of it as he goes down the street; the fight as he steps in, with
+      eleven of the sixteen standing elsewhere in the hall than before.
+    - **The launcher's place** in the green room AFTER, with its rockets: found in that dark room, and the star's
+      room without them.
+    - **The box of shells' place** by frame b NOW, beside the open leaf of the old YELLOW.
 - ~~**Secrets**, one a time at least~~ (the second version's stage 2 named them; left out of `map30-company`):
   designed 2026-12-19, four, one a time ("MAP30: the secrets, as designed", at the end); **built**, task
   `map30-secrets`, 2026-12-19 ("The secrets as built", after it): the kiosk NOW, the cold store THEN, the yard behind
@@ -75144,8 +75150,12 @@ at a fair aim**, nothing proposed, a line in Owed, MAP29, of what to watch in hi
 
 **Vadim's word, 2026-12-25: "merge map30, if something wrong fixes will be in a new session".** Read by Claude as his
 yes to MAP30's ammunition (the pick in Owed, MAP30), merged without his play first. Task `map30-ammo-way`, a worker on
-Opus: its own section says what was built; if this section is the newest and that one is missing, the task was still
-out when this was written (`wt.sh status ajar`).
+Opus: **built and merged 2026-12-25** ("MAP30: the ammunition on the way, as built", below, with its last round):
+the market's sixteen sleep behind a sight line in each gateway until his first step in (11 of them moved inside the
+hall, more than the pick said), the launcher AFTER in the green room with the star's room's rockets, a box of shells
+by frame b. Fair aim: 0 short on the way and with the rooms AFTER (was 74 / 33). Not played by him; what waits for
+his play is in Owed, MAP30 (the green room is dark: the launcher may be missed at a glance; the market's fight
+inside was never fought by the script). Wrong things found in his play: a new session, his word.
 
 **Still waiting for his word:** the six questions of "Where the session of 2026-12-24 left off", none answered.
 
@@ -75177,3 +75187,90 @@ of MODE 56 (70; 59 fights, died 9 times); MAP28 MODE 3 (140) and MODE 54 (140; 4
 (124), MODE 27 (3) and MODE 58 (117; 98 fights, died 18 times); MAP21 MODE 1 (107); MAP30 MODE 48 (4; 12 fights, died
 5 times). `pkgdiff.py` against main's package (57134d76): `foughtwalk.zs`, `map22.zs`, `map27test.zs`,
 `map28test.zs`, `map28depottest.zs` differ, the other 8,475 entries and the classic package (491) identical.
+
+## MAP30: the ammunition on the way, as built (2026-12-25, task map30-ammo-way; a worker on Opus for Claude on Fable)
+
+The pick of "MAP30's ammunition counted against its monsters", options 2 and 3a with one box of shells by frame b, on Vadim's yes.
+Merged on his word without his play ("merge map30, if something wrong fixes will be in a new session"). No door, key,
+frame, secret or sector changed; the model is as it was (6 door actions, 813 states, 0 stuck).
+
+**What was built.**
+1. *The market's company NOW stays in the hall until he steps in* (`tools/map_asyouwere.py`: `MARKET_SIGHT`, `COMPANY_NOW`
+   "market"). The two gateways' inner edges (x 2416, y -3616..-3488 and -3360..-3232) stop sight, line id 3445. The
+   sixteen are deaf as before (Doom's ambush: a noise alone does not wake them, it takes sight of him), so nothing in the street wakes them.
+   The first step over either edge clears both for good (Line_SetBlocking on the line itself, no script), the hall sees him,
+   and from then on it is Doom's fight, in the hall and out into the street if he backs out.
+   Nine of the sixteen stand elsewhere, two more places were tried and changed for a bullet down the south aisle: out of sight
+   from the street, and off the two aisles that a shot from the street goes down. All in NOW's coordinates:
+   imps (2448, -3136), (2496, -3130) in the corner north of the north gateway, facing it (270), (2856, -3376), (2904, -3376) behind the
+   middle stalls, (3160, -3470) by the clock; sergeants (2904, -3464), (2856, -3464), (2790, -3690); demons (2890, -3616), (2900, -3152);
+   knight (3160, -3230). As they were: the two chaingunners, the demon (2900, -3700), the knight (3000, -3152), the baron under the clock.
+   Kinds, count and the thinning on the easier skills the same.
+2. *The rocket launcher AFTER* (`tools/places30.py`, MAP03's numbers): (2215, 1030) in the green room, on his way from tunnel 1
+   to the corridor; with it the star's rockets, as the count had it: a box (2330, 944), two single (2236, 944), (2254, 944). The star's room
+   keeps its medikit. The green room is there once, AFTER only (no turned copy, no other time), beside the shells, the medikit and
+   the armour of `map30-places`: no twin needed. Counted with the launcher alone moved, the way was still 8 shells short.
+3. *A box of shells by frame b NOW*: (1250, -3498), by the clip, clear of the open leaf of the old YELLOW, which hid it at (1220, -3530). The auditorium
+   is not of the square; the square's check of the build: MAP30's four times against MAP22's, 0 differences, as before.
+
+**The engine trial** (before the rest was built; main's map with the change patched in, he shoots his way down the street and stands before the
+market; awake of the sixteen, when he stood at y -3050, -3296 and -3424, and at the end):
+
+| | -3050 | -3296 | -3424 | end |
+|---|---|---|---|---|
+| as it was | 3 | 13 | 15 | 16, out in the street |
+| turned from the street | 2 | 13 | 15 | 16 |
+| turned, and two lines that stop sound in each gateway | 2 | 13 | 15 | 16 |
+| a line that stops sight in each gateway, not turned | 0 | 0 | 0 | **0**; all 16 awake within 1 s of his step in |
+
+Turning does not hold: a deaf monster that has heard him wakes at the sight of him behind its back too. Nor does stopping the sound at the gateways: with both
+blocked it was still heard in every sector of the hall. Claude's reading, not tried by itself: through X3, whose way out is
+open on the street and whose old PINK hangs in frame c. That does no harm now, since noise alone wakes none of them.
+
+*What still wakes one:* a bullet that hits it, that one alone (Doom's rule). He can shoot a sleeper from the doorstep if he sees it.
+In the hall's dark, from the street, no more than heads over the stalls show; no spot of the hall is hidden from all of the street by
+its walls (worked out on a grid of 16).
+
+**The count again** (`tools/ammocount/`, its paths put right; `asbuilt.py`), short by, in shells, a player who passes the market by:
+
+| | takes only what is on the way | looks into the rooms AFTER as well |
+|---|---|---|
+| fair aim (1.25), before | 74 | 33 |
+| **fair aim, as built** | **0** | **0** |
+| the hand's aim (1.6), before | 162 | 87 |
+| the hand's aim, as built | 69: X1 1, the THEN street 3, the stage and stalls 46, the lobby 4, the hall 16 | 15: the same up to THEN, the stalls 12 |
+
+(The pick's count gave 3 for the last of these: it had the star's rockets twice, moved and still in the star's room.
+Counted once on the old map they give 15 too.) Thin still: he leaves X2 with no shells and 195 bullets, the hotel's hall with 14 bullets.
+
+**The fought walk** (`tools/fought.sh MAP30 47`, skill 3, three runs, each to THE END, no walk check failed), beside the earlier ones
+of 2026-12-24:
+
+| | deaths | of them with nothing left to fire | rockets fired | fights | dry |
+|---|---|---|---|---|---|
+| sidestep's three | 10, 12, 10 | - | - | - | - |
+| the count's three | 9, 9, 11 | 22 of 29 | 0, 0, 0 (no launcher) | 81, 89, 98 | - |
+| the stalls' step's five | 14, 10, 13, 9, 12 | - | - | 90, 76, 95, 79, 75 | 26, 25, 27, 23, 22 |
+| **as built, three** | **7, 7, 4** | **7 of 18** | 19, 19, 19 | 94, 94, 83 | 13, 16, 10 |
+
+(-: not in the notes of that task.) Where he died, by run: the street and picture house NOW 0, 2, 0; the same THEN 0, 1, 0; the theatre's
+corridor and wings AFTER 4, 1, 2; the stage and stalls 2, 2, 2; the hotel's hall 1, 1, 0. No fight with the market's company NOW in any run: he
+passes it by. He took the launcher in each. The corridor and wings and the stage and stalls are still lost in
+every run, by this simple hand. Shells spent 273, 278, 264 of 303, 320, 307 got; bullets 205, 195, 215 of 235 got each time.
+
+**Checks.** A full clean build of the commit, exit 0; the model 6 door actions, 813 states, 0 stuck. MAP30's modes, 0 failed each:
+1 (34 checks), 2 (39 and the walk's 67), 3 (24), 5 (64), 10 (49), 12 (10), 13 (21), 14, 15 (9), 16, 17, 19 (the traps' 29), 21 (25), 23 (33), 26, 27, 28, 30, 31 (33), 32 (16),
+34 (19), 37 (12), 39 (14), 45 (10), 46, 48 (fought, skill 3: 4), and the new ones: **49** (10: he shoots his way down the street, passes the market shooting at
+both doorsteps, 16 of 16 asleep; steps in, 16 of 16 awake 1 s later; the box and the launcher there and taken) and **51** (4: he steps in
+by the south gateway without a shot fired, 16 of 16 awake 1 s later); **50** is twelve views, no checks; 36 and 44 have no checks either, they ran to their end. 39 is `looptest.zs`'s and closes with its own
+line, `endStepDone=1`, not `map30Done`. The modes ran on a package patched together before the build; the built one is the same in every entry.
+`tools/pkgdiff.py` against main's package, 8,480 entries: `MAP30.wad` and `map30test.zs` differ, and `MAP20.wad` and `map22.zs`, which main had moved
+meanwhile; `map30.zs` is unchanged. The classic package, 491 entries: MAP20's map alone, main's.
+
+**Not sure.** Whether he finds the launcher in the green room's dark at a glance; whether the hall's fight, with eleven standing deeper in it, is
+harder or easier than it was: the fought walk does not go in, only the checks do, with him unhurt.
+
+**The last round** (package of 5f37bbc, 2026-12-25). 0 failed each: MAP30 MODE 1 (34 checks), 2 (39 and the walk's 67), 49 (10), 51 (4). The fought walk with
+main's new `foughtwalk.zs`, one run each, no walk check failed: MODE 48, the theatre alone, 12 fights, 1 death (the stage and stalls); MODE 47 to
+THE END, 98 fights, 3 deaths (the theatre's corridor and wings, the stage and stalls, the hotel's hall, one each), dry 11, 19 rockets fired.
+`tools/pkgdiff.py` against main's package: of 8,480 entries only `MAP30.wad` and `map30test.zs` differ; the classic package's 491 are identical.

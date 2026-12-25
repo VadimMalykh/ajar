@@ -1,4 +1,4 @@
-exec(open("/tmp/doomer-scratch/ajar/map30-ammo-count/route.py").read())
+exec(open(__import__('sys').path[0]+"/route.py").read())
 NM={3004:'zombie',9:'sergeant',3001:'imp',3002:'demon',58:'spectre',65:'chaingunner',69:'hell knight',3003:'baron',66:'revenant',3005:'cacodemon',67:'mancubus'}
 for th in TH:
     ty=th['type']; am=''

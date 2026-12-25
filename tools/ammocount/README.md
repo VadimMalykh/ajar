@@ -6,6 +6,11 @@ the task's scratch folder, which is gone. `count.py` (things and monsters by are
 or hidden), `sim.py` (the walk reckoned for a player of a given aim), `opts*.py` (the options). Whoever builds one of the
 options, or counts another map, starts from these and puts the paths right.
 
+Since 2026-12-25 (task `map30-ammo-way`) they find each other in their own folder and read the map from `$AMMO_S/w/textmap` (the
+TEXTMAP lump of maps/MAP30.wad in the package), `runs.py` and `tab.py` the fought runs from `$AMMO_RUNS/run*/log.txt`; run in the
+image as `AMMO_S=... pypy3 tools/ammocount/opts3.py x`. `asbuilt.py` counts the map as that task built it: the market passed by, the
+launcher picked up in the green room.
+
 **MAP29's** (task `map29-ammo-count`, 2026-12-25): `map29.py` alone, by the same method (its geometry is `count.py`'s, copied), and
 `map29runs.py` for its fought runs. They touch none of the files above. In the `ajar-tools` image, `tools/ammocount` mounted at /a:
 `python3 /a/map29.py extract <ajar.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map29.py table | items | monsters | walk | sim | edge | mend`

@@ -1,4 +1,4 @@
-exec(open("/tmp/doomer-scratch/ajar/map30-ammo-count/opts.py").read().split("show('as is')")[0])
+exec(open(__import__('sys').path[0]+"/opts.py").read().split("show('as is')")[0])
 # the market entered after the street's fight: its supplies and backpack taken in the foyer's row (before its fight), X3's four fought there
 ORIG=table
 def table(sk):

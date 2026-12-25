@@ -1,4 +1,4 @@
-exec(open("/tmp/doomer-scratch/ajar/map30-ammo-count/opts.py").read().split("def show")[0])
+exec(open(__import__('sys').path[0]+"/opts.py").read().split("def show")[0])
 ORIG=table
 for sk,fac in ((1,1.5),(2,1.25),(3,1),(4,1)):
     def table(s):
