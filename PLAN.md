@@ -367,10 +367,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   open (counted 2026-12-25; **not mended yet, to build**: Claude's pick is the count's mend 1, a plasma rifle and a box of shells on the walkway's
   west end, in "Where the fourth session of 2026-12-25 left off", at the end; its fought walk, MODE 64, ran dry too). The others are not counted:
   18, 19, 25, 26 and 31 to 34 have no fought walk either; 1 to 16 were never counted. **C**.
-- **MAP23's fought walk (MODE 60): the hall's step failed in 1 run of 6** (2026-12-25, the last round of `fought-map23`): `walkTo_128_1320`
-  in the hall NOW, run 3 of the round. A Baron of Hell and an arch-vile that the hand spares (the level's specimens, by tid) stood in the hall and
-  killed him 9 times at steps 11 and 12 until the step's time ran out; the walk went on and left the level. Not looked into: whether the walk's
-  path there is at fault or the two are meant to be met so. The first thing for the next task on the tool. **C**.
+- ~~**MAP23's fought walk (MODE 60): the hall's step failed in 1 run of 6** (2026-12-25)~~ **Done the same day** (task `fought-map23-hall`, "The
+  fought walk: MAP23's hall step", at the end): the hand fetched the shells in the guards' antechamber from the hall, woke the guards and met them
+  in the passage. Its errands keep out of there now until he stands inside.
 - Vadim, 2026-12-11, of the versions that wait for his play in MAP24, MAP25 and MAP32 (the roof beams): "will play
   eventually, if any issues will report separately". Nothing to do for them until he does.
 - **The square with the bus the same in every map at each time** (Vadim, 2026-12-13: "All should be identical (for
@@ -77557,6 +77556,57 @@ arguments changed; MODE 29 and the fought walk ran with that `map22.zs` put into
 - MAP10: MODE 4 31 checks, 0 failed; MODES 1 and 2 have no `checks=` line and print the same as on main's package; MODE 3 is views.
 - `tools/portalcheck.py --shown`, MAP22 and MAP10: as main's. `tools/ammocount/` has no route by the passage inwards: untouched.
 
+## The fought walk: MAP23's hall step (2026-12-25, task fought-map23-hall; a worker on Opus for Claude on Fable)
+
+Why `walkTo_128_1320` failed in 1 run of 6 of MODE 60 ("The fought walk: MAP23's walk", above), and its mend. Test code only: no map, nothing a player meets.
+
+**The cause: the hand's own fetching.** From the front of the guards' passage (step 10, (128,1150)) the box of shells in their antechamber, (128,1440), lies
+290 straight ahead, inside the 512 within which the hand fetches what it has room for. It goes in, the guards see it from about y 1314 on (what the doorway lets
+them see) and wake, and it walks back out to the hall, where it left the walk. If a fight holds it there, the guards have the time to come (some 190 tics), and a Baron stands in the passage, 64 wide, at step 11.
+- *By chance* (the errands as they were, nothing forced), 2 runs: in the second all three guards woke at tic 7384 of step 10, "he at (127,1395), fetching ShellBox at (128,1440)". No fight
+  held him in the hall that time, so step 11 passed. In the first they woke at steps 11 and 12, he being inside.
+- *Forced* (room for shells at step 10, a hell knight more in the hall once a guard is awake): woken by the same fetch; a Baron at (131,1290) as step 11
+  begins; two deaths at (127,1215) and (131,1215), then `walkTo_128_1320=0`, the failure of the round, and six checks more after it. With two hell knights (once) ten deaths at step 10 and one at step 11, that step passed.
+- The log of the run that failed first is gone. That it was this is inferred from the two above, not read there.
+- Not the level by itself: in no run did a guard wake while he was in the hall. They are flagged ambush and wake by sight, not by a shot heard.
+
+**The mend: until step 12, when he stands at (128,1320), his errands keep out of the guards' rooms.** Decided so because at step 12 he is in the guards' sight anyway: to fetch the shells there and go on to the frame is a player's order
+(seen as he goes in, hangs the door, leads them). What failed was only his walking back out into the hall after he had woken them.
+- *First tried: until step 11*, when he sets out to go in. Not enough: at step 11 he still stands in the hall or at the passage's mouth, goes for the same shells from there and walks back out. Forced, 2 runs: the guards slept until
+  step 11, then 16 and 13 deaths at that step. No check failed, but nothing assured that. (In the first of them the hell knight was not seen at once, a fault of the forcing, since mended.)
+
+**The tool's new means** (`foughtwalk.zs`): `KeepOut(x1, y1, x2, y2)` sets a box, `KeepOutOver()` ends it. While it is set nothing in it is fetched, and no step aside, step back or way
+round goes into it; the walk's own legs are not asked. One box at a time; a map that sets none has the hand as it was. How a map sets it: MAP23 calls `KeepOut(0, 1216, 1024, 1472)`, the passage, the antechamber and the
+guard room, in `FoughtHolds` with the first tic, and `KeepOutOver()` in `Walk` as step 12 begins.
+
+**A new line in the log**, in every map's walk that has a `spare` list: `FOUGHTNOTE [tic] step, area: WOKE: spared BaronOfHell (tid 2314) at (x,y), after him, health .., in his sight; he at (x,y,z), fetching ShellBox at (x,y)`:
+the monster, whom it is after, where he was and what he was at in the tic before (walking the step, fighting whom, fetching what, going back). One line a waking. Awake is told by its states, not by its target:
+one flagged ambush that has heard a shot has him for a target and sleeps on.
+
+**A new check**, in MODE 60 only: `guardsAsleepUntilHeGoesIn`, made as step 11 begins; so 64 checks, not 63. Not "until the door hangs": he walks in before them, so they wake at step 12 in every good run.
+
+**The switch for the test**: `ajar_m23fought` (cvarinfo.txt; 0, off): 1 forces the case (room for shells, the hell knight) and ends the run once the guards are led THEN.
+`EXTRA="+set ajar_m23fought 1" RUNS=1 tools/fought.sh MAP23 60 <out>`; some 5 minutes. The errands as they were are no longer to be had by it.
+
+**Checks**, on the code as committed (4633f1bd). No build: main's package of 77ae3ac3 with `map23.zs`, `foughtwalk.zs` and `cvarinfo.txt` swapped in.
+- *Forced, 2 runs*: 12 checks each to where they end, 0 failed; the guards asleep until step 12, no death at steps 10 to 13.
+- *MAP23 MODE 60 in full, 3 runs*: 64 checks each, 0 failed, each out to MAP24. All three guards woke at step 12 in each (tics 8249 to 8266, 9493 to 9515, 8612 to 8656), no death at steps 10 to 13. In the whole run 63, 56 and 50 fights,
+  5, 2 and 8 deaths (after the rifle, before the mend: 5, 7, 15).
+- *MAP23 MODE 1*: 63, 0 failed. *MODE 10*: 26, 0 failed.
+- *MAP24's fought walk* (MODE 62), since `foughtwalk.zs` changed: 76, 0 failed, out to MAP25, 8 deaths (5 in a run with the same `foughtwalk.zs` earlier).
+
+**What it cannot tell.** How often the fetch came before the mend: two chance runs are too few. What the hand should do with guards awake in its way, if something else wakes them, is not answered; the check says it then by name.
+
+**The last round and the merge** (Claude on Fable, 2026-12-26, 00:27 to 02:12; main ea4e36af). Main had moved twice under the task, so it was packed
+twice (`wt.sh pack`: 37 and 65 minutes); each package against main's by `pkgdiff.py`: only `cvarinfo.txt`, `zscript/foughtwalk.zs` and
+`zscript/map23.zs` differ, the classic package not at all.
+- On the first package (main b7a11177): MAP23 MODE 1 63 checks, 0 failed; MODE 60 once, 64 checks, 0 failed, 5 deaths, the guards woken at step 12.
+- On the second (main b2ea068c, with `fought-map20`'s swim in `foughtwalk.zs`, merged by git with no conflict, and `map22-key2-needed`): MAP23
+  MODE 60 once, 64 checks, 0 failed, 7 deaths, `guardsAsleepUntilHeGoesIn` passed, the guards woken at step 12 as he fetched the antechamber's
+  cell pack and shells. MAP20's fought walk (MODE 64) on it: **stopped by Claude at its step 41** (the lock, tic 41,811, he with nothing left to
+  fire at a hell knight: MAP20's known shortage) so that the merge fell inside the turn; 380 checks passed until then, none failed. Not run to its end.
+- So MODE 60 passed in 5 full runs of 5 with the mend, 3 of the worker's and these 2; no death at steps 10 to 13 in the worker's three (not looked
+  at in these two).
 
 ## MAP10: key 2 is needed: the same door shut and bolted in the way round the dome's (built 2026-12-26, task map10-key2-needed; a worker on Opus for Claude on Fable)
 
