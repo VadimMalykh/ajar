@@ -352,9 +352,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
   fights that cannot be won on the supplies given (`budget.py` counts, nobody has fought).
-  *Wired so far: MAP17, MAP30, since 2026-12-24 MAP21 and MAP29, and since 2026-12-25 MAP22, MAP23, MAP27 and MAP28*
-  (`tools/fought.sh`; "The fought walk: MAP21's and MAP29's walks" and the four walks' own sections, at the end); the
-  other maps not yet (19, 20, 24, 25 need their legs walked first).
+  *Wired so far: MAP17, MAP30, since 2026-12-24 MAP21 and MAP29, and since 2026-12-25 MAP22, MAP23, MAP24, MAP27 and MAP28*
+  (`tools/fought.sh`; "The fought walk: MAP21's and MAP29's walks" and the five walks' own sections, at the end); the
+  other maps not yet (19, 20, 25 need their legs walked first).
 - **A pistol start counted, map by map** (the rule in "Combat", Vadim 2026-12-25). Counted so far, each from the pistol and 50 bullets,
   short by at 1.25 on skill 3, the way only: **MAP27** 0 (with its three boxes of shells), **MAP29** 0, **MAP30** 0 (as built, the market passed by),
   **MAP22** 0 if he goes NOW first at the turn, 36 if he stands THEN and fights the two waves first (its station NOW is not in the count),
@@ -362,8 +362,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   its plasma rifle, three cell packs and box of shells, built 2026-12-25; was 134; to be counted again with the four of `map28-night-company`,
   by that task), **MAP17** 0 in all 120 orders (nothing built for it; up to 14 in some orders for one who leaves what lies far off his way),
   **MAP23** 0 in all 20 orders, the whole house coming at his first shot, also if he is drawn to the big run's gateway at the start (with its
-  plasma rifle and cell pack in the hall, built 2026-12-25; was 4, 0 to 28, and 22, 0 to 46). The others are not counted: 18 to 20, 24 to 26
-  and 31 to 34 have no fought walk either; 1 to 16 were never counted. **C**.
+  plasma rifle and cell pack in the hall, built 2026-12-25; was 4, 0 to 28, and 22, 0 to 46), **MAP24** 0 in all nine orders (nothing built
+  for it; not yet held against fought runs). The others are not counted: 18 to 20, 25, 26 and 31 to 34 have no fought walk either; 1 to 16
+  were never counted. **C**.
 - **MAP23's fought walk (MODE 60): the hall's step failed in 1 run of 6** (2026-12-25, the last round of `fought-map23`): `walkTo_128_1320`
   in the hall NOW, run 3 of the round. A Baron of Hell and an arch-vile that the hand spares (the level's specimens, by tid) stood in the hall and
   killed him 9 times at steps 11 and 12 until the step's time ran out; the walk went on and left the level. Not looked into: whether the walk's
@@ -710,6 +711,8 @@ every order ("MAP23: the plasma rifle in the hall, as built", at the end).
 
 ### MAP24 "Left Hanging"
 
+- **The ammunition, counted 2026-12-25** ("MAP24's ammunition counted against its monsters", at the end): not short from a pistol start at a fair aim,
+  in any order; nothing to build. The cross-check against fought runs is to come (the walk is being wired in the task `fought-map24`).
 - **Played by him 2026-12-18** (Vadim: "24, 25, 32 - played", to the list of the versions that waited for his play; no
   note with it: taken as all right until he says, Claude's reading). The "not played" and "not seen" lines below
   are from before that.
@@ -76835,3 +76838,163 @@ the 24 left asleep (a fight he called good).
 **Waits for his word:** as in the section named at the top (MAP22's hotel THEN's empty hall; MAP25's Entryway hall and its
 pocket; MAP27's MODE 18; autoaim; MAP30's arcade gate).
 **In flight, another session's:** `map28-night-company` (a rough version that waits for his play).
+
+## The fought walk: MAP24's walk (2026-12-25, task fought-map24; a worker on Opus for Claude on Fable)
+
+The next map on the tool, after "The fought walk: MAP22's walk" (above). Test code only: no map, nothing a player meets.
+`tools/fought.sh MAP24 62 <out>`; a run is 24,000 to 25,000 tics, 12 to 15 minutes with other work on the machine.
+
+**How it is wired.** `AjarFoughtWalk.On()` names it, so `ajar.zs` leaves the monsters in; the ambushers stay too (`keepAmbushers`). The hand's own code is
+untouched. MODE 62 runs mode 1's `Way` (`map24.zs`) as it stands, but what sets him down there (`Pose`, `Use`, `Through`) and `WalkTo` only write
+down errands (`Foot`, `Press`, `Push`), and `Feet` does them on foot, one after the other. Until they are done, and while the hand holds the walk, `Way`'s clock stands.
+So none of the 50 set-downs had to be written twice, and mode 1's checks are made at mode 1's places. No god mode, no "no target", nobody taken out by the test.
+- *The legs*: the level as a tree of rooms, each with its way out point by point (`RoomAt`, `RoomOut`), so a leg from any room to any other goes by the hall as a
+  player would. A leg ends when he is there, not after a count of tics; no nearer for three seconds, it is looked for anew twice, then given up, and the next check says so.
+- *The doors*: a crossing ends when he is across. Beside the door's line after a fight: back onto it first (twice in the three runs, 12 aside). Not through in 70 tics (something in the
+  mouth): back and again, up to eight times (not needed in the runs). `Facing` is asked of how the door turned him out, not of where the hand turned him since.
+- *The clocked door* is taken by USE, not by script. The brass door is pressed only while it is not open. `DoorAgain` (USE at a door shut during a fight) is there as in MAP22; not needed in the three runs.
+- *Left out*: one check of the 77, `brassDoorShutBehind`: he would stand 700 tics in the vestibule, and on foot he stands a hair south of y 960, in the leaf's way, and holds the door open. So 76 checks.
+- *No set-down is left.* **The swim is swum**: down the sump's stair into the water, along the bottom to 1400,944, then mode 1's own walk and jump keys up onto the ledge. The engine's
+  plain movement does it; there is no water code in `foughtwalk.zs`. The hand does not begin a fight while he swims. Thrown off the ledge into the water in a
+  fight, he cannot walk back up to where it found him: he gives that up after 250 tics and the walk swims again (once, in run 3).
+
+**On the level's ways**: every leg of mode 1 can be walked as it is built. Two things a set-down had hidden, neither in a player's way for long:
+the three crates on the standing belt THEN fill the middle of the pump bay, so the way to frame 123 is beside the belt; and in the vestibule, going due
+east along y 960 from the hatch, he stops at x 472 against the hatch's jamb, just out of reach of BLUE, and needs a step south over the brass door's sill
+(open; with it shut he must open it from inside first: the item in Owed, MAP24, "The vestibule behind the brass door").
+
+**Three runs, from the lobby NOW to the way out** (each left for MAP25, 0 of the walk's 76 checks failed). f fights, d deaths, else the least
+health; shells/bullets/rockets/cells spent; an area is where the fight began:
+
+| Area | run 1 | run 2 | run 3 | killed by |
+|---|---|---|---|---|
+| NOW, the lobby (the start; the last fight) | 11f d1, 51/70/0/0 | 8f d2, 27/47/0/0 | 8f d2, 51/54/0/0 | sergeant 2, chaingunner 2, cacodemon |
+| THEN, the lobby | 6f d1, 22/70/0/75 | 9f, 74, 39/255/0/12 | 5f, 11, 39/86/0/7 | sergeant |
+| NOW, the hall | 3f d1, 0/24/0/0 | 1f, 100, 0/32/0/0 | 1f d1, 0/68/0/0 | revenant 2 |
+| NOW, the sump and its landing | 4f d2, 1/26/0/96 | 1f, 46, 1/4/0/169 | 3f d1, 10/10/0/192 | revenant 2, lost soul |
+| NOW, the strongroom (key 1) | 1f, 100, 0/0/0/5 | 2f, 100, 0/0/0/12 | 1f, 100, 0/0/0/9 | |
+| THEN, the hall | 2f d1, 12/4/0/0 | none | 1f, 100, 1/0/0/0 | chaingunner |
+| THEN, the hoist bay | 2f d1, 6/6/0/14 | 2f d1, 12/8/0/10 | 2f d1, 8/8/0/25 | chaingunner 2, hell knight |
+| NOW, the ledge (key 2) | 1f, 178, 0/0/0/110 | 1f, 105, 23/4/0/97 | 1f d1, 4/0/0/67 | lost soul |
+| In all: fights, deaths | 30, **7** | 24, **3** | 22, **6** | |
+
+Killed 101, 108, 120 (33, 30, 42 of them by each other), taken out 6, 14, 0; nobody left alive. Spent: shells 92, 102, 113 of 141, 145, 148 got; bullets 200, 350, 226 of 278, 300, 294 and
+the start's 50; cells 300 of 300 each run; no rocket fired (15 got, no launcher on this way).
+
+*Lost in all three*:
+- **The lobby NOW at the start** (1, 2, 1 deaths). The fight finds him on the start's own spot, at the first tic: 8 to 15 monsters in sight, lobby and hall together, against the pistol.
+  He dies with 32 to 36 bullets left, or with the first shotgun in hand and 8 to 12 shells: for want of time and cover, not of ammunition.
+- **The foot of the hoist's stair THEN, back from the valve** (2, 1, 1 deaths, one of them just before it in the hall): the valve's ambush, 5 to 8 in sight (imps, demons, a hell knight, two
+  chaingunners) in the open hall while he comes down the stair. A chaingunner killed him three times, the hell knight once. In hand 40 to 49 shells, 158 to 200 bullets, 84 to 199 cells: not a shortage.
+
+*Lost in some*: the pit of the sump as he comes out of the strongroom with key 1 (2, 0, 0: up to 11 in sight round him), the hall NOW on the way to the sump's stair (1, 0, 1, each time a
+revenant's missile with nobody in sight any more), the ledge at key 2 (0, 0, 2: the pain elemental's lost souls), the last fight in the lobby NOW (0, 0, 1), the lobby THEN with BLUE in hand (1, 0, 0). To these last two he came with 11 and 12 health.
+
+*The last fight* (GREEN hung in 141) is met from the lobby THEN: he sees its company NOW through the open clocked door and they him, and he kills most of the hell knights and revenants from there, in a
+fight of about 1,000 tics each run (two in run 2), at a cost of 0 to 166 health. That is why it is lost once only.
+
+*Ammunition*: he had something to fire in every fight. The plasma rifle's cells run out in every run in that last fight, the chaingun's bullets with them in run 2; the
+shells carry the rest: 35 to 49 at the end, with 0 to 128 bullets. *Health* is the thinner supply: after key 2's supercharge he finds hardly any, and in runs 1 and 3 he
+walks for some 4,000 tics on 11 and 12 health until he dies of it (a death gives him 100 back, so what follows is flattered).
+
+**What they cannot tell**, beside what the sections before say. The order is mode 1's: by it he passes by the fitters' room (the armour, the berserk, the backpack), the
+gallery NOW (the launcher, armour), the megasphere THEN and the alcove; armour was 0 in every run. No cover is sought: at the start a player can go
+round a corner or let them kill each other. The hand fights at the spot where they find him. Three runs name the places, not the number (3 to 7 deaths here; two trial
+runs while it was wired had 8 and 7). The lodger was shot dead in each run, early, as decided for MAP21's; so these runs say nothing of his rule.
+
+**Checks.** Test code only, so no build: main's package (built 2026-12-25, 16:13) with this worktree's `map24.zs` and `foughtwalk.zs` put in. MODE 62 three times, above. MAP24 MODE 1: 77 checks, 0 failed, out by the way out; MODE 12: 17 checks, 0 failed; the same
+counts on main's code, both run beside it. After the three runs one comment of `map24.zs` was reworded; modes 1 and 12 were run on the final file. MAP24's other modes and the other maps' fought
+walks were not run (what they share, `On()`, has one line more).
+
+## MAP24's ammunition counted against its monsters (2026-12-25, task map24-ammo-count; a worker on Opus for Claude on Fable)
+
+The count of "MAP17's ammunition counted against its monsters" (above) for MAP24, by the same reckoning (its very code), on main's package (built 16:13, be3d3265's code). "Resident" (skill 3)
+unless said. Nothing in the game changed. Script: `tools/ammocount/map24.py`. **No fought runs beside it yet**: the walk is being wired in the task `fought-map24`; the cross-check is to come.
+
+**In short: not short from a pistol start.** At a fair aim (1.25) he is short by **0 in all nine orders** the level allows, up to an aim of 1.46. At 1.6 he is short by 20 in the walk's order (11 to 20 over all), all of it
+in the last fight and the one after it. The way gives 542 shells' worth and asks 204; without the rockets, which he cannot fire, 513. It all hangs on the plasma rifle beside key 1: without it he would be short by 50.
+
+**How it is counted.** As MAP17's: a shell 70 of health, a bullet 10, a rocket 100, a cell 22; at most 50 shells, 200 bullets, 50 rockets, 300 cells; the pistol's 50 bullets at the start; a box is taken when he
+passes it with room for some, what is over his limit is lost; each kind wants its gun; he fires what he has most of for its limit. What is MAP24's own:
+- *The package.* The plain one, `ajar.pk3`: the classic one has no MAP24, so there is only one count.
+- *The way* is MODE 1's (`map24.zs`, `Way`), its points in its order. Where the script sets him down he is walked, by the shortest way on foot through the map as built. **Every join can be walked**; two pieces are
+  drawn straight, not searched: the swim to key 2's ledge (from the stair's foot, at the full sump's surface) and the hatch into the night room. In all 46,000 of way, 13,000 of it the two walks to yard B with GREEN.
+- *The hoist's landing* stands up for the whole way (he needs it only after the hoist), and no heap lies in the sump: the belt is not run on the way.
+- *Who comes when*, from the scripts: the nine THEN as he first stands THEN; ten more THEN as he opens the valve; twelve in the hall NOW as he takes key 1; five over the sump as he takes key 2; thirteen in the lobby and the hall NOW as
+  GREEN hangs in 141 (he meets them as he comes back NOW); six THEN as he first brings BLUE there. All others stand, and are met where first in sight within 1024; the lodger where he comes within 320.
+- *The launcher is not on the way*: it lies in the gallery NOW, a secret. So the way's four boxes of rockets are worth nothing to him.
+- *The orders.* Five parts are free but for this: the hoist before the valve, the valve before key 2, GREEN before either key. That makes nine orders. **Asked of the door model** (`tools/puzzle24.py`, by `map24.py needs`):
+  exactly these nine are open in it. What follows key 2 and key 1 (the plot, the last fight, BLUE, the way out) has one order.
+- *The hall NOW.* No line of MAP24 stops sound, so his first shot in the lobby wakes the whole hall. Three readings: met as the way goes there (the walk's), gone round before he ever goes THEN, or all who can walk to him come
+  to the lobby at once, where he has only what lies there. The third is the likeliest in play.
+
+### What the map gives and asks
+
+| Place | shells/bullets/rockets/cells lying | its dead leave | shells' worth | health | monsters | their health | shells' worth |
+|---|---|---|---|---|---|---|---|
+| the lobby NOW: the shotgun | 56/0/10/100 | 12/20 | 116 | 60 | 16, nine of them the last fight's | 2,710 | 39 |
+| the test room NOW | 20/50/0/0 | | 27 | | 3 | 180 | 3 |
+| **the hall NOW**: the super shotgun | 88/150/5/100 | 20/50 | 175 | 50 | **37**, twelve key 1's, four the last fight's | **6,270** | **90** |
+| the fitters' room NOW | | 0/10 | 1 | | 3 | 190 | 3 |
+| the sump NOW | 20/0/5/120 | | 65 | 125 | 11, five of them key 2's | 2,540 | 36 |
+| the strongroom NOW: the plasma rifle | 0/0/0/140 | | 44 | 25 | none | | |
+| the lobby, the hall and the gallery THEN | 80/50/0/0 | 20/40 | 113 | 50 | 25: nine, the valve's ten, BLUE's six | 2,360 | 34 |
+| **on the way** | **264/250/20/460** | **52/120** | **542** | **310** | **95** | **14,250** | **204** |
+
+With the pistol's 50 that is **x2.70** (the house's rule 1.6); without the rockets x2.56; shells and bullets alone x1.85. BEFORE there is nobody and, on the way, nothing. Not met on the walk: three imps in the hoist's bay NOW and two
+behind the cistern's bars.
+**Off the way**, not counted: the gallery NOW (the launcher, 10 rockets, two revenants), the store THEN (a chaingun, 100 bullets, 20 shells), the strongroom THEN (20 shells, the megasphere), the fitters' strips (50 bullets, 4 shells, a backpack),
+the alcove (5 rockets, a cacodemon), the old building's cellar (no ammunition).
+
+### The way reckoned, leg by leg
+
+The walk's order, an aim of 1.25 (shells/bullets/rockets/cells):
+
+| Leg | comes in with | can fire | takes there | asks, at 1.25 | goes on with | short |
+|---|---|---|---|---|---|---|
+| the lobby NOW, the clocked door | 0/50/0/0 | 7 | 32/30/5/100 | 17 | 18/52/5/100 | 0 |
+| the hall THEN, the ten-year door into 123 | 18/52/5/100 | 25 | 35/70/0/0 | 5 | 47/122/5/100 | 0 |
+| yard B, the hoist; the test room NOW, GREEN | 47/122/5/100 | 64 | 3/50/5/0 | 0 | 50/172/10/100 | 0 |
+| yard B, GREEN into 144; the hall NOW, down the sump | 50/172/10/100 | 75 | 20/112/10/200 | 31 | 50/200/20/300 | 0 |
+| the strongroom: key 1, the plasma rifle | 50/200/20/300 | 79 | the rifle | 0 | 50/200/20/300 | 0 |
+| **up the sump, the hall NOW, key 1's company** | 50/200/20/300 | 173 | 18/20/0/20 | **50** | 50/157/20/245 | 0 |
+| yard B, GREEN back; the gallery THEN, the valve; its company | 50/157/20/245 | 149 | 20/20/0/0 | 24 | 50/163/20/239 | 0 |
+| the swim, key 2, its company | 50/163/20/239 | 148 | nothing | 36 | 32/128/20/194 | 0 |
+| **GREEN into 141; the lobby NOW, the last fight** | 32/128/20/194 | 111 | nothing | **79** | 9/37/20/56 | 0 |
+| the test room, BLUE; the hall THEN, BLUE's company | 9/37/20/56 | 32 | 8/0/0/0 | 13 | 8/30/20/44 | 0 |
+| BLUE into 146, the night room, out | 8/30/20/44 | 26 | nothing | 0 | 8/30/20/44 | 0 |
+
+*The skills*: "Just visiting" and "Short stay" 0 at 1.25 and 1.6 in every order, "Night shift" as "Resident".
+
+### How sure it is
+
+Short by, in shells: the walk's order (in brackets the least and the most over the nine).
+
+| | 1.25 | 1.6 | the walk's order never short to |
+|---|---|---|---|
+| **the way, as the maps before were counted** | **0 (0 to 0)** | **20 (11 to 20)** | 1.46 |
+| the hall NOW gone round before he goes THEN | 0 (0 to 0) | 24 (24 to 40) | 1.43 |
+| the hall NOW comes to him in the lobby at his first shot (42 monsters there, 2,790 of health) | 0 (0 to 0) | 4 (4 to 4) | 1.51 |
+| what lies over 320 off his way left lying (ten things) | 0 (0 to 0) | 24 (12 to 25) | 1.40 |
+| the pain elemental spits three lost souls before it dies | 0 (0 to 0) | 27 (14 to 27) | 1.40 |
+| these two, and the lobby's cell pack left as well | 0 (0 to 0) | 37 (31 to 39) | 1.33 |
+| no cells found but the rifle's and the strongroom's pack | **6 (6 to 19)** | 47 (47 to 60) | 1.19 |
+| the plasma rifle not taken | **50 (50 to 62)** | 90 (90 to 104) | 0.78 |
+| what he saw and left, being full, he fetches as he passes again | 0 (0 to 0) | 0 (0 to 0) | 1.75 |
+| shells fired first, the cells kept for later | 0 (0 to 0) | 0 (0 to 0) | 1.75 |
+| the launcher found in the gallery NOW | 0 (0 to 0) | 0 (0 to 0) | 1.79 |
+| *a cell pack more in the lobby NOW, for the last fight* | 0 (0 to 0) | 0 (0 to 0) | 1.68 |
+
+- *Where it is thin*: **the last fight** (4,440 of health: three hell knights, three revenants, a baron, two cacodemons, four imps) and BLUE's company right after it. At a fair aim he comes out of both with 8 shells, 30 bullets and 44 cells. The count is hard on
+  him there: he goes in with three boxes of shells still lying in the hall NOW, that he left when he was full and the reckoning lets him fetch only when they are before him again (the strongroom's cell pack stays there too: he is full of cells when he stands by it).
+- *The start is thin only if the whole hall comes at once*: he then ends the lobby with 6 shells and 25 bullets, not short to an aim of 1.51; the 20 shells in the lobby THEN are the next thing he passes.
+- *The plasma rifle* lies 136 from his way in the room of key 1, a closed room with nobody in it, before him as he goes for the key: it cannot well be overlooked. Three more cell packs lie in the lobby, the hall and on the sump's landing, so the row "no cells found" is a case nobody plays.
+
+### The verdict
+
+**Not short from a pistol start at a fair aim, in any order.** By the rule nothing is to be built. If more room is ever wanted at the last fight, one cell pack in the lobby NOW does it (the table's last row).
+
+**What the count cannot tell.** As the others'; and here: whether he lives through the last fight, which stands in the lobby he comes out into, with 310 of health on the whole way, 100 of it the soulsphere on key 2's ledge; how many of them kill each other;
+whether he fights key 2's cacodemons at all or swims off; whether those in the sump drown as it fills in the orders with key 2 first (they are counted as shot); the lodger, which goes back into its frame when hurt; the super shotgun, which costs two shells and is
+counted as the shotgun. *The fought runs are to come* and may show a place the reckoning has too easy: at the last fight first.
+**Checked.** `map24.zs`, `enemies.zs`, `then.zs` and `ajar.zs` in the package are this worktree's to the byte. The scripts ran in the `ajar-tools` image. No build: nothing in the package changed.

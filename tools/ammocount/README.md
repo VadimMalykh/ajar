@@ -51,3 +51,7 @@ built | mend` (`WHO=come|seen|forced`: the whole house woken by his first shot, 
 drawn into the yard, `LATE=0` with the north rooms' company in the hall as well, `MORE=1` with the open rooms, `EDGE=1` for the worst aim never short in any order, slow); `needs` asks the door model for each of the 20 orders and wants `tools/` mounted at /tools (4 minutes).
 `python3 /a/map23runs.py <out of tools/fought.sh for MAP23> [fights]`. The map as counted first was short; since the task `map23-pistol-start` (the same day) its plasma rifle and cell pack
 lie in the hall (`BUILT`), `built` reckons it as it is and without them, and `mend` reckons on the map without them.
+
+**MAP24's** (task `map24-ammo-count`, 2026-12-25): `map24.py` (the reckoning is `map22.py`'s `sim()`, the geometry `map29.py`'s, the shortest way on foot `map27.py`'s, all imported); no runs file yet.
+Run as MAP17's, on the plain package (the classic one has no MAP24): `python3 /a/map24.py extract <ajar.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map24.py route | table | items | monsters | walk | sim |
+orders | strict | off | places | skills` (`ORDER=walk|best|worst`, `HALL=way|first|come` for where the hall NOW is met, `FAR=320`, `KNOWN=1`, `SOULS=1`, `BARS=0`); `needs` asks the door model which orders are open and wants `tools/` mounted at /tools.
