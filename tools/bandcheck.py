@@ -144,8 +144,8 @@ def stairs(steps):
         if p["part"] != q["part"] or p["part"] == "top" or way(p) != way(q) or \
                 min(math.dist(p["a"], p["b"]), math.dist(q["a"], q["b"])) < 16:
             continue
-        rise = q["hi"] - p["hi"]                # (the top of the step, or the ceiling the wall hangs from)
-        if not 4 <= abs(rise) <= 24 or p["part"] == "mid" and (q["lo"] - p["lo"]) * rise <= 0:
+        rise, up = q["hi"] - p["hi"], q["lo"] - p["lo"]      # (of a wall: its ceiling's step and its floor's)
+        if not 4 <= abs(rise) <= 24 or p["part"] == "mid" and (up * rise <= 0 or not 4 <= abs(up) <= 24):
             continue
         out[at, tex, p["part"]] = (p, q)
     return out
