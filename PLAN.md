@@ -76622,6 +76622,15 @@ proof unchanged) with the last text of `half25.zs` put into it (test code only):
 | MODE=0, 5, 11, 12, 22, 30 (views alone, `-nomonsters`) | run to their ends (the tour: 277 views); no check in them, so no pass or fail; the machine THEN, its leaf AFTER and its back AFTER looked at, whole |
 | `tools/pkgdiff.py` against main's package | `maps/MAP25.wad` (both packages: the hall's floor less cut, the three lines gone, the body's inner face moved; the things the same) and `zscript/half25.zs`; and `maps/MAP23.wad`, which is not this task's: main took a plasma rifle and a cell pack in there after this branch began |
 
+**Checked under GLES** (Vadim's renderer; main's package beside this one): nothing of the machine's body shows in the leaf,
+and the space behind the recess (`BEHIND`) is no sector but a hole in the map, so there is nothing there to draw.
+`tools/portalcheck.py` names the same doors in both, `--shown` and `--shown --tall`: 202 and 262, neither of them the
+machine's. The clocked door hung in 170, its leaf looked through from THEN and from AFTER at nine stands each (a scratch
+copy of `glesview.zs` with stands in the niche between the wings and the shutter up, since the tool's own do not fit
+there): old and new the same but for a spot in three pictures where the megasphere stands or by the door's clock. The machine from the hall,
+eight sides at each time: unchanged. Only a strip of the hall's outer wall AFTER, at each side, shows another part of its
+planks, where the old box had cut the wall; no seam is seen.
+
 **Not checked:** by hand; a crowd coming through at once; a monster shot THEN from AFTER and the other way (the rule for
 every door, not tried at this one); `tools/ammocount/` for MAP25.
 
