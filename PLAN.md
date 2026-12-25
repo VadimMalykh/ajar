@@ -75131,3 +75131,49 @@ this hand's fault. Whether MAP22 is short as MAP30 is, a count as MAP30's would 
 `tools/pkgdiff.py` against main's package (of 34dd4f02): of 8,480 entries only `foughtwalk.zs` and `map22.zs` differ, the classic package identical (491
 entries). Smoke, 0 failed in each: MAP22 1 (124 checks, out by the way out), 27 (3), 24 the lodgers (27), 25 the hotel NOW (24); MAP21 1 (107, out by the
 way out); MAP30 48, the theatre alone (4 checks; 12 fights, died 5 times). MAP22's other modes were not run.
+
+## Where the session of 2026-12-25 left off ("Continue the fought walk"; Claude on Fable)
+
+Started by Vadim's "Continue the fought walk from session ..." with the section "Where the second session of 2026-12-24
+left off" above; five workers on Opus.
+
+**Done, merged as one task** (`fought-map27`, with `fought-map28`, `fought-map22` and `map29-ammo-count` joined into
+it; the four sections above): the fought walk wired for MAP27 (MODE 56), MAP28 (MODE 54) and MAP22 (MODE 58), three
+runs each to a table; MAP29's ammunition counted as MAP30's (`tools/ammocount/map29.py`, `map29runs.py`): **not short
+at a fair aim**, nothing proposed, a line in Owed, MAP29, of what to watch in his play (the bank's arch-vile).
+
+**Vadim's word, 2026-12-25: "merge map30, if something wrong fixes will be in a new session".** Read by Claude as his
+yes to MAP30's ammunition (the pick in Owed, MAP30), merged without his play first. Task `map30-ammo-way`, a worker on
+Opus: its own section says what was built; if this section is the newest and that one is missing, the task was still
+out when this was written (`wt.sh status ajar`).
+
+**Still waiting for his word:** the six questions of "Where the session of 2026-12-24 left off", none answered.
+
+**What the three new walks say, not yet looked at** (the tables are in their sections):
+- MAP27: 0 of 70 walk checks failed in each run; 11 to 15 deaths; lost every time in the octagon on the eve and AFTER,
+  on The Chasm's ledges, at XB (the cyberdemon); nothing to fire in 24 to 28 of 33 to 40 fights. But the walk starts
+  with a pistol and 50 bullets, the eve's house has no weapon, ammunition or health, and he is put down between some
+  places, so the supplies of those ways are not in it. The worker's question: walk the ways between, or count MAP27's
+  ammunition as MAP30's. Claude would count first.
+- MAP28: 0 of 140; 14 to 17 deaths; lost in all seven full runs at the start AFTER (pistol, 7 to 10 in sight), in the
+  transit house (NOW's company through PORTERS) and in the square with VIOLET (arch-vile); dry at the start and in the
+  transit house. The 15th's stilled cast is left alone by the hand (the level makes held things unshootable); let go
+  round him when the clocked door comes down, it killed him in 3 of 8 runs. Two checks are looser in the fought mode
+  only (`fightOneCameInTheTheatre`, `theCastHeldAsHeComes`): accepted by Claude for the test, the cleared walk keeps
+  the strict ones.
+- MAP22: 0 of 117 (8 checks that only a pose can make are left out of the fought mode); 11 to 18 deaths; lost every
+  time in the square THEN at the turn (pistol and 50 bullets against the two waves), the square NOW and BLUE's ambush
+  in the theatre NOW; nothing to fire in both squares. Partly the walk's: it goes THEN first after the turn and passes
+  by the supplies of the museum, the depot and the hotel NOW. The worker's question: a count of MAP22's ammunition.
+
+**The next step of the fought walk:** a count as MAP30's for MAP27 and for MAP22 (and MAP28's start AFTER and transit
+house looked at), since all three walks run dry and the walk alone cannot say whether the level or its own order is at
+fault; MAP23 if the hand spares the specimens; 20, 19, 24, 25 need their legs walked first. None started, none
+proposed to Vadim yet beyond the last message of this session.
+
+**The last round of `fought-map27`** (joined; two packs thrown away by the turn's merge of main, MAP20's strip, and by
+the joins; the one merged is of e09dcc88). On that package, 0 failed each: MAP27 MODE 1 (70 checks) and one fought run
+of MODE 56 (70; 59 fights, died 9 times); MAP28 MODE 3 (140) and MODE 54 (140; 45 fights, died 17 times); MAP22 MODE 1
+(124), MODE 27 (3) and MODE 58 (117; 98 fights, died 18 times); MAP21 MODE 1 (107); MAP30 MODE 48 (4; 12 fights, died
+5 times). `pkgdiff.py` against main's package (57134d76): `foughtwalk.zs`, `map22.zs`, `map27test.zs`,
+`map28test.zs`, `map28depottest.zs` differ, the other 8,475 entries and the classic package (491) identical.
