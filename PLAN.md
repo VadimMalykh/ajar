@@ -1109,10 +1109,6 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   the left leaf hung in S at the start and the row's refusal of door 3, and Doom's company stands in the walks' way.
   To do: each of the ten read (the test's age, or a fault of the game: then stop and say so), the mode mended, four
   runs in a row with none failed. **C**.
-- **MODE 25 fails 6 of its 36 checks** (found 2026-12-24 by task `tests-steady-map27-skills`, seen on 2026-12-23
-  already; not looked into, so whether the test or the game is at fault is not known): `nightRise8SlaveDoor`, `nightRise24SlaveDoor`,
-  `nightRise40SlaveDoor`, `nightFall40SlaveDoor`, `nightFall24SlaveDoor`, `nightFall8SlaveDoor`, at skill 3 and on Night
-  shift alike, on main's package. To do: find which of the two is wrong, then mend it. **C**.
 - **Open of MAP27 on 2026-12-23, in one place** (Claude on Fable; brought up to date the same evening, after the
   tasks `map27-row-leaf` and `map27-mode11-steady`): MODE 18, the item above; the gate's leaves as bodies (under
   "Doom's own doors", below: only if the flat leaf bothers Vadim in play); the music's stand-ins (his to choose);
@@ -74221,7 +74217,8 @@ of 12 and the dispatch wing in 5 of 12. A run takes about 15 minutes (MAP30) or 
   proposal of "Vadim's notes of 2026-12-22" may be built without his word.
 
 **Found and written into Owed, not mended:** MAP27's MODE 25 (six `night...SlaveDoor` checks; the test expects the top
-texture `AJHB5`, the level has `AJHIB5`: the test is likely out of date).
+texture `AJHB5`, the level has `AJHIB5`: the test is likely out of date). *Mended 2026-12-25, the test: see
+"MAP27: MODE 25's six checks", near the end.*
 
 ## MAP21's lodgers (built 2026-12-24)
 
@@ -76366,7 +76363,7 @@ lobby THEN to the cyberdemon. `map21.py` was changed with the mend: the vestibul
 leg and the way home (bolted till BLUE lets him in).
 
 **Next by the plan, startable without his word:** MAP17's count (the one map with a fought walk and no count); MAP23's
-fought walk, then 19, 20, 24, 25 once their legs are walked, each with its count; MAP24's MODE 12; MAP27's MODE 25.
+fought walk, then 19, 20, 24, 25 once their legs are walked, each with its count; MAP24's MODE 12; ~~MAP27's MODE 25~~ (done, below).
 **Waits for his word:** the hotel THEN's empty hall in MAP22 (Owed, MAP22); the questions of "Where the session of
 2026-12-24 left off" that no later task took up (MAP25's Entryway hall, MAP27's MODE 18, autoaim, MAP30's arcade gate;
 "which design first" is partly overtaken: MAP28's 13th is `map28-night-company`'s).
@@ -76378,3 +76375,25 @@ package). `tools/pkgdiff.py` against main's package (e50c59d3): `maps/MAP21.wad`
 `maps/MAP28.wad` five things more (2004, 2049, 17 three times), the other 8,537 entries and the classic package (491)
 identical. The fought modes 50 and 54 were not run again on the merged package: two runs each by the workers on their
 own builds of the same generators.
+
+## MAP27: MODE 25's six checks, the cause and the mend (2026-12-25, task map27-mode25; a worker on Opus for Claude on Fable)
+
+**The test was out of date; the game is right.** Nothing of the game changed (`src/zscript/map27test.zs`, one name).
+
+- *The six* (`nightRise8/24/40SlaveDoor`, `nightFall40/24/8SlaveDoor`) stand in the night room and look at the far face
+  of its own door, which hangs AFTER in doorway 1. Each asks five things: nothing across the face, the slave as open as
+  its master, the door's face on the upper, the portal on, not solid. On main four of the five held each time; only the
+  face's name did not: `AJHB5` (id's BIGDOOR6) asked, `AJHIB5` (VIOLET's leaf scaled to the face) there.
+- *Since when*: commit 00629607 (2026-12-21, "Doom's part follows its door", step 2). While AFTER is still, before Doom
+  is out, the house keeps the eve's look, its colour doors too (`AjarHinge.FaceAfter`, `Map27.StillHouse`). That commit
+  took MODE 2's check of the same face, line 324 at the start, from `AJHB5` to `AJHIB5`; MODE 25's six were missed.
+  MODE 25 never lets Doom out, so all of it is in the still house.
+- *The shots* (main's package): the VIOLET door rises and falls whole from both sides, the yard seen under it.
+- *The mend*: the six ask for `AJHIB5`, the other four conditions as they were.
+- *Not checked by any mode*: that the face is `AJHB5` again once Doom is out. Read in the code only: `Sync` sets every
+  face anew each tic by `FaceAfter`.
+- *`tools/frames25.py` deleted every shot*: the console's lines on the screen covered the tic drawn into the frame. With
+  `EXTRA="+set con_notifylines 0"` it reads them (21 named shots of A and B); its head says so now.
+
+**Checked** on main's package of 2026-12-25 with this `map27test.zs` swapped in, no build: MODE 25 36 checks, 0 failed,
+three runs at the default skill, and one on Night shift (`EXTRA="+skill 3"`); MODE 1 72 checks, 0 failed.
