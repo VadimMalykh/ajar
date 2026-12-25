@@ -5,6 +5,8 @@ arch-vile; the way out is gated"), checked before the map is built.
     python3 tools/puzzle22.py              PUZZLE22: solution, states, stuck, lost
     python3 tools/puzzle22.py all          that, and every variant
     python3 tools/puzzle22.py keys         that, and it without each room key
+    python3 tools/puzzle22.py bolt         the bolt on the way round the dome's door as state, without the level's
+                                           optional places; without each room key; and the map as it stood without it
 
 MAP10's square forty years earlier, by day, the bus new; and the same square
 now, at night, the old bus. Regions THEN end in T, NOW in N. The goal is
@@ -140,6 +142,16 @@ The station now (2026-12-25; PLAN.md, "MAP22: the station NOW behind door 5"):
 stationN, joined to sqN both ways. No state has the player NOW while YELLOW
 still leans in stationT, so what would stand on its far platform NOW before
 YELLOW is taken THEN is never seen.
+
+The way round the dome's door (2026-12-25; PLAN.md, "MAP22: key 2 is needed: the way round the dome's door is bolted
+on the dome's side"): the passage from the top of the dome's stair to the library was open both ways in the map from
+the first, and here one way, so that the map let him into the dome without key 2 and this model did not. In the map a
+door bolted on the passage's side stands in it now. The bolt as state is with_bolt(): drawn on coming into the dome (it
+is within reach there whatever he carries, and every way out goes by it), as the gate's "g"; "r" drawn THEN, "q" drawn
+NOW; the way in from the library then while "r", now while "r" or "q" (what is done THEN stays done; drawn NOW it
+changes nothing THEN). A bolt is drawn only by who has been in the dome, so has key 2 (bolt() checks it in every
+state), and with key 2 the dome's own door is open to him: the bolt gives no way that is not there without it, so
+PUZZLE22, the build's proof, has the links alone and is as it was (with the bolt it would be too large for the build).
 """
 import copy
 import sys
@@ -237,6 +249,48 @@ def without_key(k, p=PUZZLE22):
     return q
 
 
+def smaller(p=PUZZLE22):
+    """p without its optional places (PINK's room and the fire stair, the lobby on its side, the hotel and the station
+    now): no frame, key or door is in them."""
+    q = copy.deepcopy(p)
+    gone = {"pinkT", "pinkN", "lobbyT", "galleryT", "hotelN", "stationN"}
+    q["walk"] = [w for w in q["walk"] if not gone & set(w[:2])]
+    del q["causes"]["stair"]
+    return q
+
+
+ROUND = (("obsT", "domeT"), ("domeT", "obsT"), ("obsN", "domeN"), ("domeN", "obsN"))
+
+
+def with_bolt(p=PUZZLE22):
+    """p with the bolt on the way round the dome's door: "r" drawn THEN, "q" drawn NOW (above)."""
+    q = copy.deepcopy(p)
+    q["walk"] = [w for w in q["walk"] if tuple(w[:2]) not in ROUND] + [
+        ("obsT", "domeT", "2"), ("obsN", "domeN", "2"),         # the dome's own door
+        ("domeT", "obsT", "r"), ("obsT", "domeT", "r"),         # the way round, its bolt drawn
+        ("domeN", "obsN", "q"), ("obsN", "domeN", "q"), ("domeN", "obsN", "r"), ("obsN", "domeN", "r")]
+    q["keys"].update(r="domeT", q="domeN")
+    q["auto"] += "rq"
+    return q
+
+
+def without_bolt(p=PUZZLE22):
+    """p with the way round open both ways, as the map was built until 2026-12-25."""
+    q = copy.deepcopy(p)
+    q["walk"] += [("obsT", "domeT"), ("obsN", "domeN")]
+    return q
+
+
+def bolt():
+    p = with_bolt(smaller())
+    report(p, "with the bolt, without the optional places", quiet=True)
+    drawn = [s for s in solve.solve.dist if {"r", "q"} & set(s[3])]
+    print(f"    the bolt drawn in {len(drawn)} states, without key 2 in {sum('2' not in s[3] for s in drawn)}", flush=True)
+    for k in "1234":
+        report(without_key(k, p), f"with the bolt, without key {k}", quiet=True)
+    report(without_key("2", without_bolt(smaller())), "the way round open, as built until 2026-12-25, without key 2", quiet=True)
+
+
 def describe(p, s):
     here, carried, locs, keys, _, _, _, _, cs = s[:9]
     parts = [f"in {here}", f"holding {p['names'].get(carried, carried)}" if carried is not None else "empty hands"]
@@ -263,6 +317,8 @@ def report(p, title, quiet=False):
 
 
 def main(args):
+    if args == ["bolt"]:
+        return bolt()
     report(PUZZLE22, "PUZZLE22 (MAP22 as designed)")
     if "all" in args:
         report(no_pit(), "the theatre with no way out but RED", quiet=True)
