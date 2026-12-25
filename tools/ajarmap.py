@@ -860,7 +860,7 @@ def bus_ends(m, x, y, livery="B", block=False):
         m.line((xx, y), (xx, y + 144), **({"lower": tex, "exact": "lower"} if block else {"mid": tex}))
 
 
-def parked_bus(m, box, livery="B", front="west", lit=(None, None)):
+def parked_bus(m, box, livery="B", front="west", lit=None):
     """The four faces of a bus that is only a bus (the depot's: MAP10, MAP22, MAP28). `box` (x1, y1, x2, y2; the map's
     own coordinates), 128 wide from south to north and a number of 64s long, is already a rectangle of the yard's
     fitted() with its floor BUS_H over the yard's. Its front (AJ?USP) stands on the `front` end ("west" or "east"), its
@@ -870,14 +870,14 @@ def parked_bus(m, box, livery="B", front="west", lit=(None, None)):
     Call it when the yard is done (its porch's roof, the fire stair: pinkyard22.iron): every piece of a face is given its
     own properties, what it has already (the roof's edge over the bus, square22.roof3d's `sides`) and its part of the
     face's picture.
-    `lit`: the light of the west and of the east end, where the pools' steps would cross it: a change of shade in the
-    middle of a face reads as a corner. None: the yard's, as the long sides have it."""
+    `lit`: {"west", "east", "south", "north": light}, one light all over a face that the pools' steps would cross: a
+    change of shade in the middle of a face reads as a corner. A face not in it has the yard's."""
     x1, y1, x2, y2 = box
     assert y2 - y1 == 128 and (x2 - x1) % 64 == 0 and front in ("west", "east"), (box, front)
     corners = {v for p in m.polys for v in p} | m.cuts
-    for p, q, tex, light in (((x1, y1), (x1, y2), "P" if front == "west" else "Q", lit[0]),
-                             ((x2, y1), (x2, y2), "P" if front == "east" else "Q", lit[1]),
-                             ((x1, y1), (x2, y1), "", None), ((x1, y2), (x2, y2), "", None)):
+    for p, q, tex, face in (((x1, y1), (x1, y2), "P" if front == "west" else "Q", "west"),
+                             ((x2, y1), (x2, y2), "P" if front == "east" else "Q", "east"),
+                             ((x1, y1), (x2, y1), "", "south"), ((x1, y2), (x2, y2), "", "north")):
         assert p in corners and q in corners, f"no block for a parked bus at {box}"
         on = sorted(v for v in corners if _on((p, q), v, v))
         for a, b in zip(on, on[1:]):
@@ -885,7 +885,7 @@ def parked_bus(m, box, livery="B", front="west", lit=(None, None)):
             has = m.lineprops.get(key) or next((v for k, v in m.lineprops.items() if len(k) == 2 and _on(k, a, b)), {})
             assert not {"lower", "exact", "special"} & set(has), (box, a, b, has)
             m.lineprops[key] = dict(has, lower=f"AJ{livery}US{tex}", exact="lower", whole=(p, q),
-                                    **({} if light is None else {"lit": light}))
+                                    **({"lit": lit[face]} if face in (lit or {}) else {}))
 
 
 BUS_ROOF = "AJTRIMF"                    # a block bus's roof (never seen from the ground)

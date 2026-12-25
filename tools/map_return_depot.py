@@ -153,7 +153,8 @@ def YB(b):
 
 YARD = YB((-512, 544, 512, 992))        # (1664, 1248)..(2688, 1696)
 BUS_A, BUS_B = YB((-448, 736, -128, 864)), YB((128, 800, 448, 928))
-BUS_LIT = dict(A=(146, 147), B=(162, 168))      # the light of their west and east ends (ajarmap.parked_bus)
+# the light of their faces that a lamp's pool crosses (ajarmap.parked_bus): the mean of what the pools gave them
+BUS_LIT = dict(A=dict(west=146, east=147, north=158), B=dict(west=162, east=168))
 BENCH = YB((-64, 928, 64, 992))         # the depot's other bench
 PORCH = YB((-64, 544, 64, 608))         # over YELLOW's far side
 FITTERS_BENCH = YB((320, 944, 512, 992))
@@ -729,8 +730,7 @@ def _build(m, t):
     # =========================================================================================================
     MEASURE += map_return_square.build(m, t, LANE_LIGHT=LIGHT["lane"], LOCKED_TID=LOCKED_TID, VOICE_T=VOICE_T)
     # the yard's buses, now that its porch and fire stair are made: each with its nose to the gate, between them (MAP10's
-    # and MAP22's the same); an end that a lamp's pool crosses has one light all over (BUS_LIT), the mean of what the
-    # pools gave it
+    # and MAP22's the same); a face that a lamp's pool crosses has one light all over (BUS_LIT)
     ajarmap.parked_bus(m, square22.at(BUS_A, th), "E", front="east", lit=BUS_LIT["A"])
     ajarmap.parked_bus(m, square22.at(BUS_B, th), "E", front="west", lit=BUS_LIT["B"])
 
