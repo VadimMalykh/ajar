@@ -19,7 +19,7 @@
 
 // The night left with nobody alive (task map28-night-company, 2026-12-25; the end of this file): once the way out is
 // built (VIOLET in the brass frame 128) the night room's mouths hold him, with the wicket's words, while anything of the
-// night lives THEN or is still to come; what is far from him and out of his sight is brought to the square meanwhile.
+// night lives THEN or is still to come; what is out of his sight elsewhere is brought to the stair and the hall outside the night room, from where it walks to him.
 
 // The wicket's words (USE at the line across its passage, Thing_Activate 2961): refused while it is held.
 class Map28DepotVoice : Actor
@@ -174,14 +174,17 @@ class Map28Depot : EventHandler
 	// the night left with nobody alive (NightTick, below)
 	const HOME_MOUTH = 590;                  // both mouths of the night room (AjarHandler.HOME_MOUTH; THEN alone here)
 	const EXIT_NORMAL = 243;
-	const FIGHT2 = 10 + VIOLET;              // the square's fight's cause (ajarmap.ambush): its spots take what is brought
-	const BRING_FAR = 1024;                  // farther than this from him, and out of his sight: brought
-	const BRING_CLEAR = 128;                 // ... to a spot no nearer to him than this
-	// NOW's coordinates: the square and the lane, where what was brought is left to walk; the night room, its stair and hall
-	static const double SQUARE[] = { 1536, 1080, 2816, 2176 };
-	static const double NIGHT_ROOM[] = { 2440, 1080, 2816, 1512 };
+	const BRING_CLEAR = 128;                 // brought to a spot no nearer to him than this
+	// The night room's own ground (NOW's coordinates, x1, y1, x2, y2, with the recesses of its doors): the room, the stair
+	// with its landing and the hall, the line office. No door stands between them.
+	static const double NIGHT_AREA[] = { 2440, 1168, 2840, 1424,   2464, 1424, 2704, 1512,   2704, 1440, 3036, 1600 };
+	// Where what is brought comes (x, y, the largest radius that fits; floor LINE, 64), none in the night room: the landing
+	// under its opening and the landing's end over the stair, which see into the room; and only when he stands too near those,
+	// or it is too large for them, the hall and the line office before the desk (an arachnotron's one place: no hall 64 wide
+	// lets it through, it stays there, and he sees it from the hall).
+	static const double BRING_SPOTS[] = { 2576, 1456, 48,   2496, 1456, 31,   2664, 1472, 31,   2816, 1504, 64 };
+	const BRING_LANDING = 2;                 // the first so many are the landing's
 	Array<int> mouths;                       // the mouths' lines (indices into level.lines)
-	Array<double> spotX, spotY, spotZ;       // fight 2's spots, as the map has them on this difficulty
 	bool wasBuilt, mouthsHeld;
 	int nightAlive, nightToCome;             // what lives THEN, and what is sprung and still to come, as last counted
 	int brought, mouthHolds, mouthReleases, mouthSays;    // (the tests)
@@ -396,13 +399,6 @@ class Map28Depot : EventHandler
 	override void WorldLoaded(WorldEvent e)
 	{
 		if (e.IsSaveGame) return;
-		let it = ThinkerIterator.Create("AjarAmbush");
-		AjarAmbush a;
-		while (a = AjarAmbush(it.Next()))
-		{
-			if (a.args[0] != FIGHT2) continue;
-			spotX.Push(a.pos.x); spotY.Push(a.pos.y); spotZ.Push(a.floorz);
-		}
 		let li = level.CreateLineIdIterator(HOME_MOUTH);
 		int n;
 		while ((n = li.Next()) >= 0) mouths.Push(n);
@@ -487,41 +483,39 @@ class Map28Depot : EventHandler
 		if (level.maptime % 7 == 3 && th && th.when && th.when.TimeOf(mo.pos.xy) == AjarThen.T_THEN) BringOne(mo, th.when);
 	}
 
-	// One of those far from him and out of his sight (nor making for a door it sees him through: AjarSense), in a flash, to the nearest of fight 2's spots where it fits and
-	// nothing stands. Not one that is in the square or the lane already: his way there from the night room is by the
-	// station, more than BRING_FAR off, and it would be brought again and again as he walks it.
+	bool InNightArea(Vector2 p)
+	{
+		for (int k = 0; k < NIGHT_AREA.Size(); k += 4)
+			if (InBox(p, NIGHT_AREA[k], NIGHT_AREA[k + 1], NIGHT_AREA[k + 2], NIGHT_AREA[k + 3])) return true;
+		return false;
+	}
+
+	// While he is on the night room's ground: one of those that are not, and have no line of sight to him, in a flash to a
+	// free one of BRING_SPOTS. (Gone out through GREEN after them, he meets them where they are: what he left behind here and
+	// what follows him out would only be thrown back.)
 	void BringOne(Actor mo, AjarThen when)
 	{
+		if (!InNightArea(mo.pos.xy)) return;
 		let it = ThinkerIterator.Create("Actor");
 		Actor a;
 		while (a = Actor(it.Next()))
 		{
-			if (!LivesThen(a, when) || a.Distance2D(mo) <= BRING_FAR || a.CheckSight(mo)) continue;
-			let s = AjarSense(a.FindInventory("AjarSense"));
-			if (s && (s.via || s.outOf)) continue;
-			Vector2 p = a.pos.xy;
-			if (InBox(p, SQUARE[0], SQUARE[1], SQUARE[2], SQUARE[3]) && !InBox(p, NIGHT_ROOM[0], NIGHT_ROOM[1], NIGHT_ROOM[2], NIGHT_ROOM[3])) continue;
+			if (!LivesThen(a, when) || InNightArea(a.pos.xy) || a.CheckSight(mo)) continue;
 			if (Bring(a, mo)) return;
 		}
 	}
 
 	bool Bring(Actor a, Actor mo)
 	{
-		Array<int> tried;
 		Vector3 was = a.pos;
-		for (int n = 0; n < spotX.Size(); n++)
+		bool waits = false;                  // a place on the landing is right for it, and taken: it comes when that is free
+		for (int i = 0; i < BRING_SPOTS.Size(); i += 3)
 		{
-			int best = -1;
-			double bestD = 0;
-			for (int i = 0; i < spotX.Size(); i++)
-			{
-				if (tried.Find(i) != tried.Size()) continue;
-				double d = ((spotX[i], spotY[i]) - mo.pos.xy).Length();
-				if (best < 0 || d < bestD) { best = i; bestD = d; }
-			}
-			tried.Push(best);
-			if (bestD < BRING_CLEAR) continue;
-			a.SetOrigin((spotX[best], spotY[best], spotZ[best]), false);
+			if (i >= BRING_LANDING * 3 && waits) break;
+			Vector2 p = (BRING_SPOTS[i], BRING_SPOTS[i + 1] + THEN_DY);
+			if (a.radius > BRING_SPOTS[i + 2] || (p - mo.pos.xy).Length() < BRING_CLEAR) continue;
+			waits = true;
+			a.SetOrigin((p, level.PointInSector(p).floorplane.ZAtPoint(p)), false);
 			if (!a.TestMobjLocation()) continue;
 			a.vel = (0, 0, 0);
 			a.bSkullFly = false;

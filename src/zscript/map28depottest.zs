@@ -1263,7 +1263,7 @@ class Map28DepotTest : EventHandler
 				&& Said("The VIOLET door opens onto the room it hangs in.") && Said("That is the way out."), VState());
 			Next();
 		}
-		Sweep(mo);
+		HeldRound(mo);
 		if (St())
 		{
 			if (Ft() && md.mouthsHeld) Survivors("the way out still held");
@@ -1273,10 +1273,11 @@ class Map28DepotTest : EventHandler
 			Next();
 		}
 	}
-	// (MODE 54, the company left in) the way out held for what still lives THEN (map28depot.zs NightTick): once round to the
-	// square, where what was far off is brought, by the office, GREEN in frame 131 and line 5, and back. In every other
-	// mode, and with nobody left alive, every step of it passes in the same tic.
-	bool sweepOn;
+	// (MODE 54, the company left in) the way out held for what still lives THEN (map28depot.zs NightTick): he waits in the
+	// night room for what is brought to the stair and the hall and fights it; what does not come to him (an arachnotron in
+	// the office) he looks for as far as the office's end of the hall. In every other mode, and with nobody left alive, every
+	// step of it passes in the same tic.
+	bool roundOn;
 	void Survivors(string what)
 	{
 		string s = "";
@@ -1285,33 +1286,24 @@ class Map28DepotTest : EventHandler
 		while (a = Actor(it.Next())) if (Map28Depot.LivesThen(a, th.when)) s = s .. Where(a) .. "; ";
 		Info(String.Format("%s: alive THEN %d, to come %d, brought %d: %s", what, md.nightAlive, md.nightToCome, md.brought, s));
 	}
-	void Sweep(Actor mo)
+	void HeldRound(Actor mo)
 	{
-		if (St()) { sweepOn = Ft() && md.mouthsHeld; if (sweepOn) Survivors("the way out held"); Next(); }
-		if (St() && (!sweepOn || W(mo, (2560, 1380 + T)))) Next();
-		if (St() && (!sweepOn || W(mo, (2560, 1456 + T)))) Next();
-		if (St() && (!sweepOn || W(mo, (2660, 1472 + T)))) Next();
-		if (St() && (!sweepOn || W(mo, (2760, 1500 + T)))) Next();
-		if (St() && (!sweepOn || W(mo, (2900, 1520 + T)))) Next();
-		if (St() && (!sweepOn || X(mo, (3100, 1520 + T)))) Next();
-		if (St() && (!sweepOn || W(mo, S(256, 90)))) Next();
-		if (St() && (!sweepOn || W(mo, S(384, 90), 6))) Next();
-		if (St() && (!sweepOn || X(mo, S(384, -60)))) { if (sweepOn) Survivors("in the square"); Next(); }
-		if (St() && (!sweepOn || W(mo, (2300, 1560 + T)))) Next();
-		if (St() && (!sweepOn || W(mo, (2100, 1420 + T)))) Next();
-		if (St() && (!sweepOn || !md.mouthsHeld || Waited(400))) { if (sweepOn) Survivors("the square swept"); Next(); }
-		if (St() && (!sweepOn || W(mo, (2300, 1560 + T)))) Next();
-		if (St() && (!sweepOn || W(mo, (D5X, 1700 + T), 6))) Next();
-		if (St() && (!sweepOn || X(mo, (D5X, 1800 + T)))) Next();
-		if (St() && (!sweepOn || W(mo, S(384, 90)))) Next();
-		if (St() && (!sweepOn || W(mo, S(256, 90)))) Next();
-		if (St() && (!sweepOn || W(mo, S(256, 40), 6))) Next();
-		if (St() && (!sweepOn || X(mo, S(256, -60)))) Next();
-		if (St() && (!sweepOn || W(mo, (2760, 1500 + T)))) Next();
-		if (St() && (!sweepOn || W(mo, (2660, 1472 + T)))) Next();
-		if (St() && (!sweepOn || W(mo, (2560, 1456 + T)))) Next();
-		if (St() && (!sweepOn || W(mo, (2560, 1380 + T)))) Next();
-		if (St() && (!sweepOn || W(mo, (2700, 1296 + T)))) Next();
+		if (St()) { roundOn = Ft() && md.mouthsHeld; if (roundOn) Survivors("the way out held"); Next(); }
+		if (St() && (!roundOn || W(mo, (2700, 1296 + T)))) Next();
+		if (St() && (!roundOn || !md.mouthsHeld || Waited(400)))
+		{
+			roundOn = roundOn && md.mouthsHeld;
+			if (roundOn) Survivors("waited in the night room, now to the hall");
+			Next();
+		}
+		if (St() && (!roundOn || W(mo, (2560, 1380 + T)))) Next();
+		if (St() && (!roundOn || W(mo, (2560, 1456 + T)))) Next();
+		if (St() && (!roundOn || W(mo, (2660, 1472 + T)))) Next();
+		if (St() && (!roundOn || W(mo, (2690, 1472 + T)))) Next();
+		if (St() && (!roundOn || !md.mouthsHeld || Waited(300))) Next();
+		if (St() && (!roundOn || W(mo, (2560, 1456 + T)))) Next();
+		if (St() && (!roundOn || W(mo, (2560, 1380 + T)))) Next();
+		if (St() && (!roundOn || W(mo, (2700, 1296 + T)))) Next();
 	}
 
 	// MODE 10: the last part's edges, from the lane
