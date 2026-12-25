@@ -44,3 +44,7 @@ Run as MAP21's, on either package: `python3 /a/map17.py extract <ajar-classic.pk
 `TM=<textmap>` `python3 /a/map17.py table | items | monsters | walk | sim | orders | lever | without | places | skills` (`ORDER=walk|best|worst`, `RING=kiln|labelling|both`, `LEVER=red|none|late` with
 the STORES lever pulled, `COME=1` with the wing's company come out at steel door B, `FAR=345` with what lies far off his way left lying, `BESIDE=0` with the launcher overlooked);
 `python3 /a/map17runs.py <out of tools/fought.sh MAP17 20> [fights]`.
+
+**MAP24's** (task `map24-ammo-count`, 2026-12-25): `map24.py` (the reckoning is `map22.py`'s `sim()`, the geometry `map29.py`'s, the shortest way on foot `map27.py`'s, all imported); no runs file yet.
+Run as MAP17's, on the plain package (the classic one has no MAP24): `python3 /a/map24.py extract <ajar.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map24.py route | table | items | monsters | walk | sim |
+orders | strict | off | places | skills` (`ORDER=walk|best|worst`, `HALL=way|first|come` for where the hall NOW is met, `FAR=320`, `KNOWN=1`, `SOULS=1`, `BARS=0`); `needs` asks the door model which orders are open and wants `tools/` mounted at /tools.
