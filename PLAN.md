@@ -75885,3 +75885,11 @@ hotel's measure was about a quarter more script time for twelve monsters and an 
 **His to judge when he plays:** whether nine are enough for so big a place, or it feels empty beside MAP10's 52; the supplies
 there; whether the bones on the tracks and the far platform are read as the ones he shot THEN; and the plain far platform:
 whether he wants something at its end (the sixth secret, with bones that are a step).
+
+**The last round** (2026-12-25, Claude on Fable). Main (93e31ae2: the two ammunition counts, notes and `tools/ammocount/`
+only) merged in, PLAN.md both sides kept; the turn said main brought no code. `wt.sh pack` at 2a6aadd: `pkgdiff.py` finds
+its package entry for entry the worker's (`a4.pk3`, 8539 of 8539; the classic 491 of 491, and main's classic too), so the
+worker's checks above stand; against main's package 2 entries differ, `MAP22.wad` and `zscript/map22.zs`. The session's
+look at the eight pictures: door 5 open under its plate with lamp 5 lit, the concourse and its five, the bones on the
+tracks. `portalcheck`'s line 161 (door 5 NOW names the square's east strip) is taken as the hotel's 160 and MAP10's 152
+were: not viewed with glesview. MAP22's ammunition count (the section before this one) does not hold the station.
