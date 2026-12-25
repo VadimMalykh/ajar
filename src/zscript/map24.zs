@@ -508,6 +508,9 @@ class AjarLeftHanging : EventHandler
 //     in 105), the nine at their spots about a second later, the level's monster total as before; NOW and THEN again,
 //     GREEN in 141, a save and a load, NOW and THEN again: nothing more comes (tools/smoke_MAP24_12.cfg: two
 //     shots of the hall THEN from the lobby, before they come and after, a save and a load)
+//   62 the fought walk (foughtwalk.zs; PLAN.md, "The fought walk: MAP24's walk", 2026-12-25): the way of mode 1 with the
+//     monsters in and no god mode, every set-down of it a leg on foot; mode 1's checks run with it
+//     (tools/fought.sh MAP24 62 <out>)
 class LeftHangingTest : EventHandler
 {
 	const OFF = 8192;
@@ -584,6 +587,7 @@ class LeftHangingTest : EventHandler
 	double FloorAt(Vector2 p) { return level.PointInSector(p).floorplane.ZatPoint(p); }
 	void Pose(Actor mo, double x, double y, double ang, double pitch = 0, double z = -1e9)
 	{
+		if (fought) { Foot(x, y); TurnTo(ang); return; }
 		mo.SetOrigin((x, y, z > -1e8 ? z : FloorAt((x, y))), false);
 		mo.angle = ang;
 		mo.pitch = pitch;
@@ -595,7 +599,7 @@ class LeftHangingTest : EventHandler
 	int TimeOf(Actor a) { return th.when.TimeOf(a.pos.xy); }
 	static const string timeNames[] = { "NOW", "THEN", "BEFORE" };
 	string Where(Actor mo) { return String.Format("(%.1f,%.1f,%.1f) angle %.1f %s", mo.pos.x, mo.pos.y - TimeOf(mo) * OFF, mo.pos.z, mo.angle, timeNames[TimeOf(mo)]); }
-	bool Facing(Actor mo, double ang) { return abs(Actor.DeltaAngle(mo.angle, ang)) < 1; }
+	bool Facing(Actor mo, double ang) { return abs(Actor.DeltaAngle(fought ? cameFacing : mo.angle, ang)) < 1; }
 	AjarFrame F(int id) { return h.FindFrame(id); }
 	double FZ(double x, double y) { Sector s = level.PointInSector((x, y)); return s.floorplane.ZatPoint(s.centerspot); }
 	double CZ(double x, double y) { Sector s = level.PointInSector((x, y)); return s.ceilingplane.ZatPoint(s.centerspot); }
@@ -828,7 +832,7 @@ class LeftHangingTest : EventHandler
 	Vector2 walkGoal;
 	bool walking;
 	void Keys(int f = 0, uint b = 0, int s = 0) { fwd = f; btn = b; strafe = s; }
-	void WalkTo(double x, double y) { walkGoal = (x, y); walking = true; }
+	void WalkTo(double x, double y) { if (fought) { Foot(x, y); return; } walkGoal = (x, y); walking = true; }
 	void Drive(Actor mo)
 	{
 		let pp = PlayerPawn(mo);
@@ -853,8 +857,220 @@ class LeftHangingTest : EventHandler
 		pp.player.cmd.buttons = 0;
 	}
 	// 60 in front of a frame's mouth, facing it: walk 24 tics through it
-	void Through(Actor mo, double x, double y, double ang) { Pose(mo, x, y, ang); Keys(WALKKEY); }
-	void Use(Actor mo, double x, double y, double ang) { h.said = ""; Pose(mo, x, y, ang); PressUse(mo); }
+	void Through(Actor mo, double x, double y, double ang) { if (fought) { Push(x, y, ang); return; } Pose(mo, x, y, ang); Keys(WALKKEY); }
+	void Use(Actor mo, double x, double y, double ang) { if (fought) { Press(x, y, ang); return; } h.said = ""; Pose(mo, x, y, ang); PressUse(mo); }
+
+	// --- MODE=62, the fought walk (foughtwalk.zs): the way of mode 1 with the monsters in and no god mode. Mode 1's Way runs
+	// as it is, but what sets him down there (Pose, Use, Through) and WalkTo are here errands on foot (Foot, TurnTo, Press,
+	// Push), done one after the other; until they are done, and while the hand holds the walk, Way's clock (tic) stands.
+	// So a crossing ends when he is across, not after 24 tics, and mode 1's checks are made as in mode 1.
+	bool fought;
+	enum EErrand { E_FOOT, E_FACE, E_PRESS, E_PUSH, E_BRASS }
+	Array<int> errand;
+	Array<double> errX, errY, errAng;
+	void AddErrand(int kind, double x, double y, double ang) { errand.Push(kind); errX.Push(x); errY.Push(y); errAng.Push(ang); }
+	void Foot(double x, double y) { AddErrand(E_FOOT, x, y, 0); }
+	void TurnTo(double ang) { AddErrand(E_FACE, 0, 0, ang); }
+	void Press(double x, double y, double ang) { Foot(x, y); AddErrand(E_PRESS, x, y, ang); }
+	void Push(double x, double y, double ang) { Foot(x, y); AddErrand(E_PUSH, x, y, ang); }
+	Vector2 wasAt;
+	double wasAng, cameFacing;         // which way the last door he went through turned him out (the hand may turn him at once)
+	bool FoughtHolds(PlayerPawn mo)
+	{
+		let fw = AjarFoughtWalk.Get();
+		// (a door turns him by the angle between its sides: what he faced as he went in, and that turn)
+		if (tic && (mo.pos.xy - wasAt).Length() > 120) cameFacing = (errand.Size() && errand[0] == E_PUSH ? errAng[0] : wasAng) + Actor.DeltaAngle(wasAng, mo.angle);
+		fw.area = FoughtArea(mo);
+		return tic && fw.Holds(mo, String.Format("tic %d, %s", tic, fw.area));
+	}
+
+	// the rooms by time, a tree whose root is the hall with the lobby (THEN and NOW) or the yard (BEFORE): each room's way out,
+	// point by point, into the next one towards the root. A leg to another room goes by them
+	enum ERoom { R_HALL, R_ROOM_A, R_BAY_C, R_BAY_E, R_LANDING, R_PIT, R_LEDGE, R_HOIST_TOP, R_GALLERY, R_VEST, R_NIGHT, R_STRONG, R_SOUTH, R_YARD, R_PLOT, R_BEHIND_142 }
+	int RoomAt(double x, double y)
+	{
+		int t = int(floor((y + 1024) / OFF));
+		y -= t * OFF;
+		if (t == 2) return x > 1024 ? R_YARD : x > 128 && x < 512 && y > 528 && y < 912 ? R_PLOT : y > 600 ? R_BEHIND_142 : R_YARD;
+		if (x > 1536 && y < -8) return R_STRONG;
+		if (y < -8) return R_SOUTH;
+		if (x > 2048) return x > 2304 && y > 384 ? R_GALLERY : y > 384 || (x > 2080 && x < 2176 && y > 224) ? R_HOIST_TOP : R_HALL;
+		if (x < 700 || x < 800 && y > 912) return t == 0 && y > 912 && x > 360 ? (y > 984 ? R_NIGHT : R_VEST) : y > 512 ? R_ROOM_A : R_HALL;
+		if (y <= 384) return R_HALL;
+		if (x < 970 && y < 700) return R_BAY_C;
+		if (x > 1620) return R_BAY_E;
+		return y < 448 || (x < 1088 && y < 690) ? R_LANDING : x > 1440 && y > 864 ? R_LEDGE : R_PIT;
+	}
+	static int RoomOut(int room, Array<double> px, Array<double> py)
+	{
+		static const int WAYS[] = {     // room, the next one, its points (0, 0: none); bay E's: beside the belt, whose crates stand in the middle
+			R_ROOM_A, R_HALL, 320, 560, 320, 300, 0, 0,          R_BAY_C, R_HALL, 832, 440, 832, 300, 0, 0,
+			R_BAY_E, R_HALL, 1712, 700, 1712, 430, 1712, 300,         R_LANDING, R_HALL, 1056, 420, 1056, 330, 0, 0,
+			R_PIT, R_LANDING, 1056, 760, 1056, 420, 0, 0,        R_LEDGE, R_PIT, 1400, 944, 0, 0, 0, 0,
+			R_HOIST_TOP, R_HALL, 2112, 440, 2112, 180, 1980, 180, R_GALLERY, R_HOIST_TOP, 2400, 448, 2112, 448, 0, 0,
+			R_VEST, R_ROOM_A, 464, 960, 464, 870, 0, 0,          R_NIGHT, R_VEST, 464, 1040, 464, 960, 0, 0,
+			R_SOUTH, R_HALL, 768, -60, 768, 60, 0, 0,            R_PLOT, R_YARD, 320, 560, 320, 470, 0, 0,
+			R_BEHIND_142, R_YARD, 640, 700, 700, 500, 0, 0 };
+		for (int k = 0; k < WAYS.Size(); k += 8) if (WAYS[k] == room)
+		{
+			for (int i = k + 2; i < k + 8; i += 2) if (WAYS[i] || WAYS[i + 1]) { px.Push(WAYS[i]); py.Push(WAYS[i + 1]); }
+			return WAYS[k + 1];
+		}
+		return -1;
+	}
+	Array<double> legX, legY;          // the leg's points still to come, the next one last
+	void FindLeg(Actor mo, double x, double y)
+	{
+		legX.Clear(); legY.Clear();
+		double dy = TimeOf(mo) * OFF;
+		Array<int> up, down;
+		for (int r = RoomAt(mo.pos.x, mo.pos.y); r >= 0; ) { up.Push(r); Array<double> a, b; r = RoomOut(r, a, b); }
+		for (int r = RoomAt(x, y); r >= 0; ) { down.Push(r); Array<double> a, b; r = RoomOut(r, a, b); }
+		// (the last thing to do first: the goal; the ways into its rooms; the ways out of his, the last one first)
+		legX.Push(x); legY.Push(y);
+		for (int i = 0; i < down.Size() && up.Find(down[i]) == up.Size(); i++)
+		{
+			Array<double> px, py;
+			RoomOut(down[i], px, py);
+			for (int k = 0; k < px.Size(); k++) { legX.Push(px[k]); legY.Push(py[k] + dy); }
+		}
+		int n = 0;
+		while (n < up.Size() && down.Find(up[n]) == down.Size()) n++;
+		for (int i = n - 1; i >= 0; i--)
+		{
+			Array<double> px, py;
+			RoomOut(up[i], px, py);
+			for (int k = px.Size() - 1; k >= 0; k--) { legX.Push(px[k]); legY.Push(py[k] + dy); }
+		}
+	}
+
+	int errAt, bestAt, again, refound, across, turns, ledFor, pressedAt, footTic;
+	double best;
+	Vector2 bestTo;
+	void NextErrand()
+	{
+		errand.Delete(0); errX.Delete(0); errY.Delete(0); errAng.Delete(0);
+		legX.Clear(); legY.Clear();
+		errAt = 0;
+	}
+	void Steer(PlayerPawn mo, double ang, int f)
+	{
+		mo.angle = ang;
+		mo.player.cmd.forwardmove = f;
+		mo.player.cmd.sidemove = 0;
+		mo.player.cmd.buttons = 0;
+		mo.HandleMovement();
+		mo.player.cmd.forwardmove = 0;
+	}
+	// a tic on foot toward (x, y); true: there, and at rest if it is where he stops. As map22.zs's Drive and Go
+	bool Toward(PlayerPawn mo, double x, double y, bool rest)
+	{
+		Vector2 d = (x, y) - mo.pos.xy;
+		double l = d.Length();
+		if ((bestTo - (x, y)).Length() > 1 || footTic != level.maptime - 1 && l > best + 32) { bestTo = (x, y); best = 1e9; bestAt = 0; ledFor = 0; }
+		footTic = level.maptime;
+		if (l < best - 4) { best = l; bestAt = 0; }
+		else bestAt++;
+		if (l < 8 && (!rest || mo.vel.xy.Length() < 1.5) || !rest && l < 24) return true;
+		// a door that shut again while he fought: USE at it, as a player would
+		if (bestAt > 20 && again < 8 && DoorAgain(mo)) { again++; bestAt = 0; pressedAt = level.maptime; }
+		if (ledFor < 700 && (!again || level.maptime - pressedAt > 70) && AjarFoughtWalk.Get().Round(mo, (x, y))) { ledFor++; bestAt = 0; return false; }
+		double along = l > 0.01 ? (mo.vel.xy dot d) / l : 0;
+		Steer(mo, l > 2 ? VectorAngle(d.x, d.y) : mo.angle, rest && l < along * 10 + 4 ? (along > 0.5 ? -WALKKEY : 0) : WALKKEY);
+		return false;
+	}
+	bool DoorAgain(Actor mo)
+	{
+		FLineTraceData t;
+		mo.LineTrace(mo.angle, 64, 0, TRF_THRUACTORS, 28, data: t);
+		if (t.HitType != TRACE_HitWall || !t.HitLine || (t.HitLine.special != 12 && t.HitLine.special != 13)) return false;
+		PressUse(mo);
+		Info(String.Format("tic %d: the door ahead is shut: USE, %s", tic, Where(mo)));
+		return true;
+	}
+	// a tic of the errands; false: none left, Way's clock goes on
+	bool Feet(PlayerPawn mo)
+	{
+		if (!errand.Size()) return false;
+		double x = errX[0], y = errY[0], ang = errAng[0];
+		bool first = !errAt++;
+		if (first) { again = refound = across = turns = pushFor = 0; pushing = false; bestTo = (1e6, 1e6); }
+		switch (errand[0])
+		{
+		case E_FOOT:
+			if (first) FindLeg(mo, x, y);
+			int n = legX.Size() - 1;
+			if (Toward(mo, legX[n], legY[n], n == 0)) { legX.Pop(); legY.Pop(); if (n == 0) NextErrand(); return true; }
+			if (bestAt <= 105) return true;
+			// no nearer for three seconds: the way looked for anew from where he is, twice; then given up (Way's own checks say
+			// what that comes to: mode 1 too walks him at the hatch that stops BLUE)
+			if (refound++ < 2) { FindLeg(mo, x, y); bestTo = (1e6, 1e6); return true; }
+			Info(String.Format("tic %d: the leg to (%.0f,%.0f) given up toward (%.0f,%.0f), %s", tic, x, y - TimeOf(mo) * OFF, legX[n], legY[n] - TimeOf(mo) * OFF, Where(mo)));
+			NextErrand();
+			return true;
+		case E_FACE:
+			mo.angle = ang; mo.pitch = 0;
+			NextErrand();
+			return false;
+		case E_BRASS:
+			if (CZ(464, 936) >= 100) { NextErrand(); return true; }        // (else as E_PRESS)
+		case E_PRESS:
+			// (a fight between the leg and the press may have left him a little aside)
+			if ((mo.pos.xy - (x, y)).Length() > 12 && errAt < 350) { Toward(mo, x, y, true); return true; }
+			h.said = "";
+			mo.angle = ang; mo.pitch = 0;
+			PressUse(mo);
+			NextErrand();
+			return true;           // (Way looks at it a tic later, as in mode 1)
+		case E_PUSH:
+			Vector2 d = mo.pos.xy - (x, y);
+			if (d.Length() > 300)          // through: on for a few tics, clear of the door
+			{
+				if (!across++) crossAng = cameFacing;
+				Steer(mo, crossAng, across < 10 ? WALKKEY : 0);
+				if (across >= 16) { mo.angle = crossAng; NextErrand(); }
+				return true;
+			}
+			if (across) { Info(String.Format("tic %d: slid back through the door: again, %s", tic, Where(mo))); across = 0; pushing = false; }
+			// before the door's line first (a fight, or what stood in the doorway), then through
+			double off = abs(d.x * sin(ang) - d.y * cos(ang));
+			if (!pushing || off > 12)
+			{
+				if (pushing) Info(String.Format("tic %d: %.0f beside the door's line: back, %s", tic, off, Where(mo)));
+				pushing = false;
+				if (!Toward(mo, x, y, true) && bestAt < 105) return true;
+				pushing = true; pushFor = 0;
+			}
+			Steer(mo, ang, WALKKEY);
+			if (++pushFor < 70) return true;
+			pushing = false;
+			bestTo = (1e6, 1e6);
+			Info(String.Format("tic %d: not through the door in 70 tics, against %s: back and again, %s", tic, mo.BlockingMobj ? "" .. mo.BlockingMobj.GetClassName() : mo.BlockingLine ? "a wall" : "nothing", Where(mo)));
+			if (++turns >= 8) NextErrand();
+			return true;
+		}
+		return false;
+	}
+	// BLUE from the column before the brass door: with its leaf shut again behind him the column is 32 deep, and on foot
+	// he comes no farther along it than x 472 (the hatch's jamb), out of BLUE's reach; so he opens the door from inside first
+	void ToBlue()
+	{
+		Brass(464, 960, 270);
+		Press(482, 950, 0);
+	}
+	// the brass door, USE from (x, y) only while it is not open (USE would shut it)
+	void Brass(double x, double y, double ang) { Foot(x, y); AddErrand(E_BRASS, x, y, ang); }
+	bool pushing;
+	int pushFor;
+	double crossAng;
+	// the part of the level he is in, by time, for the table's comparison of the runs
+	string FoughtArea(Actor mo)
+	{
+		static const string NAMES[] = { "the hall", "room A", "bay C", "bay E, the pumps", "the sump and its landing", "the sump and its landing", "the ledge (key 2)", "the hoist's stair and gallery",
+			"the hoist's stair and gallery", "the vestibule and the night room", "the vestibule and the night room", "the strongroom (key 1)", "the south room", "the site", "the site", "the site" };
+		int r = RoomAt(mo.pos.x, mo.pos.y);
+		return timeNames[TimeOf(mo)] .. ", " .. (r == R_HALL && mo.pos.x < 640 ? "the lobby" : r == R_HALL && mo.pos.x > 2048 ? "the hoist bay" : NAMES[r]);
+	}
 	// by script: a door out of its frame into the hands, or into a frame (its other leaf with it)
 	void ScriptUnhang(AjarDoor d) { if (d.frame) h.carried = h.Unhang(d.frame); }
 	void ScriptHang(AjarDoor d, int id)
@@ -899,9 +1115,14 @@ class LeftHangingTest : EventHandler
 		if (!mo) return;
 		th = AjarThenHandler.Get();
 		if (!th || !th.ready) return;
+		if (AjarFoughtWalk.On())
+		{
+			fought = true;
+			if (FoughtHolds(PlayerPawn(mo)) || Feet(PlayerPawn(mo))) { wasAt = mo.pos.xy; wasAng = mo.angle; return; }     // (the walk's clock waits)
+		}
 		tic++;
 		FixLook();
-		int mode = CVar.GetCVar("ajar_autotest").GetInt();
+		int mode = fought ? 1 : CVar.GetCVar("ajar_autotest").GetInt();
 		if (tic == 1)
 		{
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
@@ -914,10 +1135,10 @@ class LeftHangingTest : EventHandler
 				else if (d.args[1] == 3) green = d;
 				else if (d.args[1] == 2) blue = d;
 			}
-			mo.player.cheats |= CF_GODMODE;
-			if (mode != 3) mo.player.cheats |= CF_NOTARGET;
+			if (!fought) mo.player.cheats |= CF_GODMODE;
+			if (mode != 3 && !fought) mo.player.cheats |= CF_NOTARGET;
 			total0 = level.total_monsters;          // (MODE=12: before any clearing)
-			if (mode == 12) h.keepAmbushers = true;
+			if (mode == 12 || fought) h.keepAmbushers = true;
 			Info(String.Format("times %d, old doors %d; causes %d, cause sectors %d; clocked %d shadow %d ten-year %d shadow %d green %d; basins %d %d",
 				th.when.Times(), th.when.OldDoors(), th.causes.Size(), th.secIdx.Size(),
 				clocked != null, shadow != null, ten != null, tenShadow != null, green != null, Basin(CISTERN) != null, Basin(SUMP) != null));
@@ -925,7 +1146,7 @@ class LeftHangingTest : EventHandler
 		}
 		// (the views: the places, not their company; MODE=6: none of Doom's monsters at any tic, its checks are of the
 		// level's rules, not of a fight: the lodger is its own, held at home until its checks)
-		if (mode != 12 && (mode == 5 || mode == 6 || (mode != 3 && mode != 7 ? tic % 35 == 1 : tic == 1))) ClearOrdinary();
+		if (mode != 12 && !fought && (mode == 5 || mode == 6 || (mode != 3 && mode != 7 ? tic % 35 == 1 : tic == 1))) ClearOrdinary();
 		cur = 2;
 		if (mode == 1) Way(mo);
 		else if (mode == 2) Rules(mo);
@@ -939,6 +1160,7 @@ class LeftHangingTest : EventHandler
 		else if (mode == 11) RawViews(mo);
 		else if (mode == 12) CompanyThen(mo);
 		Drive(mo);
+		if (fought) { wasAt = mo.pos.xy; wasAng = mo.angle; }
 	}
 	void Done() { Console.Printf("AJARTEST leftHangingDone=1 checks=%d failed=%d", checks, fails); }
 	// the lodger hurt or killed, by what (every mode: a lodger dead in a run says how)
@@ -982,7 +1204,7 @@ class LeftHangingTest : EventHandler
 			Check("dryAtTheStart", sump && cistern && !sump.Wet() && !cistern.Wet(), Water());
 		}
 		// 1, 2: the clocked door taken in the lobby and hung in 105; through into THEN
-		if (At()) { Pose(mo, 100, 170, 270); clocked.Used(mo); }
+		if (At()) { if (fought) Use(mo, 100, 170, 270); else { Pose(mo, 100, 170, 270); clocked.Used(mo); } }
 		if (At()) Check("tookTheClockedDoor", h.carried == clocked, DoorsSaid());
 		if (At()) Use(mo, 42, 256, 180);
 		if (At()) Check("clockedIn105", clocked.frame == F(105) && shadow.frame == F(125), DoorsSaid());
@@ -1132,7 +1354,7 @@ class LeftHangingTest : EventHandler
 		// vestibule with BLUE leaning, the night room through the hatch: not yet opened onto itself
 		if (At()) WalkTo(320, 800);
 		if (Seg(90) && tt == 89) Check("intoTheTestRoomFiftyYearsOn", InBox(mo, 0, 128, 528, 512, 912) && LH().saidHangs && Said("Fifty years on it hangs"), Where(mo) .. "; said: " .. h.said);
-		if (At()) Use(mo, 464, 880, 90);
+		if (At()) { if (fought) Brass(464, 880, 90); else Use(mo, 464, 880, 90); }
 		if (Seg(40) && tt == 39) Check("brassDoorOpens", CZ(464, 936) > 64, String.Format("ceiling %.0f", CZ(464, 936)));
 		if (At()) WalkTo(464, 1120);
 		if (Seg(90) && tt == 89)
@@ -1143,16 +1365,17 @@ class LeftHangingTest : EventHandler
 		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("backThroughTheHatchEmptyHanded", !InNight(mo) && mo.pos.y > 860 && !h.carried, Where(mo)); }
 		// 12: BLUE picked up in the vestibule, by USE from the column before the door, turned east (where a player
 		// stands coming in); the hatch does not let it through
-		if (At()) Use(mo, 480, 960, 0);
+		if (At()) { if (fought) ToBlue(); else Use(mo, 480, 960, 0); }
 		if (At()) Check("tookBlue", h.carried == blue, DoorsSaid());
 		if (At()) { Pose(mo, 464, 956, 90); WalkTo(464, 1120); }
 		if (Seg(60) && tt == 59) { walking = false; Keys(); Check("theHatchStopsBlue", InVest(mo) && h.carried == blue, Where(mo)); }
 		// back out through the brass door: into the vestibule, where the door shuts behind (150 octics, about 19
 		// seconds), and opened from inside by USE with BLUE in hand (2026-11-28: Vadim was locked in here), room A, the
 		// lobby
-		if (At()) Pose(mo, 464, 960, 270);                  // (put, not walked: a walk's glide carried him out through the door)
+		// (MODE=62: left out, the door shutting behind him: on foot he stands a hair south of 960, in the leaf's way, and holds it open)
+		if (At()) { Pose(mo, 464, 960, 270); if (fought) { tic += 700; Info("left out: the brass door shut behind him"); } }     // (put, not walked: a walk's glide carried him out through the door)
 		if (Seg(700) && tt == 699) Check("brassDoorShutBehind", CZ(464, 936) == 0 && InVest(mo), String.Format("ceiling %.0f; %s", CZ(464, 936), Where(mo)));
-		if (At()) Use(mo, 464, 960, 270);
+		if (At()) { if (fought) Brass(464, 960, 270); else Use(mo, 464, 960, 270); }
 		if (Seg(40) && tt == 39) Check("brassDoorOpensFromInside", CZ(464, 936) > 64 && h.carried == blue, String.Format("ceiling %.0f", CZ(464, 936)));
 		if (At()) WalkTo(464, 860);
 		if (Seg(70) && tt == 69) { Check("backInTheTestRoomWithBlue", InBox(mo, 0, 128, 528, 512, 912) && h.carried == blue, Where(mo)); WalkTo(320, 860); }
@@ -1176,7 +1399,7 @@ class LeftHangingTest : EventHandler
 		if (Seg(24) && tt == 23) { Keys(); Pose(mo, 320, 300, 90); WalkTo(320, 800); }
 		// room A, the brass door, the vestibule, the night room through the hatch with empty hands, out by old BLUE
 		if (Seg(90) && tt == 89) Check("intoTheTestRoomAgain", InBox(mo, 0, 128, 528, 512, 912) && Shows(1), Where(mo) .. "; " .. MarksSaid());
-		if (At()) Use(mo, 464, 880, 90);
+		if (At()) { if (fought) Brass(464, 880, 90); else Use(mo, 464, 880, 90); }
 		if (Seg(40) && tt == 39) WalkTo(464, 1040);
 		if (Seg(70) && tt == 69) { Check("inTheNightRoomBuiltThroughTheVestibuleAndTheHatch", InNight(mo) && !h.carried && h.wayOutBuilt, Where(mo)); WalkTo(580, 1060); }
 		if (Seg(50) && tt == 49)

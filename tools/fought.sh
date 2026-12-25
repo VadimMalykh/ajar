@@ -5,6 +5,7 @@
 #   and MAP22 58 <out>
 # <out>/run1 .. runN: each run's log.txt, its pictures (one at each death and when health first falls under 25 in a fight;
 # the log's FOUGHTNOTE says where) and its table, fights.txt; <out>/fights.txt: all runs, and place by place how they differ.
+# (MAP24 62 <out>: from the lobby to the way out)
 # (MAP28 54 <out>: the whole level, from AFTER to the brass frame)
 set -e
 cd "$(dirname "$0")/.."
