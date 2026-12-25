@@ -727,11 +727,6 @@ of its own**; the one thing open that is named here is MAP27's (the keepers' thi
   cannot walk to the hatch until he opens the door from inside (within reach; MODE=2 checks it). Straight through,
   or BLUE taken from in front of the door, never meets it. The mend offered: a brass door that stays open once
   opened. Not built.
-- **MODE 12 fails now and then, on main too** (found 2026-12-22 by task `map24-pit-far-side`): after the load,
-  `loadedBackNow` or `loadedThenAgain` (the walk through the clocked door) failed in 8 of 11 runs on the task's
-  packages (the last round's two among them: he had not moved from x 60 when it was checked) and in 3 of 6 on
-  main's: too few to tell the rates apart; its other checks pass every time. Cause not found. Plan: a reader, then a
-  worker: is it the test's walk or the door after a load. "MAP24: Vadim's note of 2026-12-22", at the end.
 
 ### MAP25 "Open Door Policy"
 
@@ -2450,14 +2445,14 @@ One item at a time, each a task of its own, struck above when it is merged.
    finished end, the parts that needed no play (`map29-end-finished`), with the fights on the walk home to follow his
    play; MAP25's MODE 17 (`map25-mode17-steady`). Next by 15's list: MAP21's three (no design), MAP22's three (the
    findings put to him 2026-12-23, not answered), MAP33's Pair (no design); and startable without his word: the
-   fought walk by script (17 on, and MAP30's), MAP24's MODE 12, MAP25's pocket before the machine's leaf. Not seen by
-   him yet: ~~MAP30's bus with its eight places~~ ("map30 bus - ok", 2026-12-24), the staff pictures (MAP11, MAP21,
-   MAP24, MAP25).
+   fought walk by script (17 on, and MAP30's), MAP25's pocket before the machine's leaf. Not seen by him yet:
+   ~~MAP30's bus with its eight places~~ ("map30 bus - ok", 2026-12-24), the staff pictures (MAP11, MAP21, MAP24,
+   MAP25).
 18. **2026-12-25, a pistol start** (Vadim's rule of that day: every map must work from a pistol start; a count that
    is short is mended, not asked). Counted and mended the same day: MAP30, MAP27, MAP21, MAP28; counted and not short:
    MAP29, MAP22 (NOW first). 17's "next" is out of date: MAP21's three and MAP22's three are built (the station NOW
-   too), MAP30's fought walk is done; of it stay MAP33's Pair (no design), MAP24's MODE 12, MAP25's pocket, the walks
-   not yet wired. Next of the counts: MAP17, then each map as its walk is wired ("All maps from 17 on", above).
+   too), MAP30's fought walk is done; of it stay MAP33's Pair (no design), MAP25's pocket, the walks not yet wired.
+   Next of the counts: MAP17, then each map as its walk is wired ("All maps from 17 on", above).
 
 ## Pitch
 
@@ -76365,7 +76360,7 @@ lobby THEN to the cyberdemon. `map21.py` was changed with the mend: the vestibul
 leg and the way home (bolted till BLUE lets him in).
 
 **Next by the plan, startable without his word:** MAP17's count (the one map with a fought walk and no count); MAP23's
-fought walk, then 19, 20, 24, 25 once their legs are walked, each with its count; MAP24's MODE 12; ~~MAP27's MODE 25~~ (done, below).
+fought walk, then 19, 20, 24, 25 once their legs are walked, each with its count; ~~MAP24's MODE 12~~ and ~~MAP27's MODE 25~~ (both done, below).
 **Waits for his word:** the hotel THEN's empty hall in MAP22 (Owed, MAP22); the questions of "Where the session of
 2026-12-24 left off" that no later task took up (MAP25's Entryway hall, MAP27's MODE 18, autoaim, MAP30's arcade gate;
 "which design first" is partly overtaken: MAP28's 13th is `map28-night-company`'s).
@@ -76505,3 +76500,39 @@ two strict cases together read 0 (0 to 0) at 1.25.
 **What the count cannot tell.** As the others'; and here: whether he goes for a box he sees across a room; his health in the wing and the canteen; how many of them kill each other (13 to 22 of the dead in a run);
 whether the ring's company is fought at all (going round ends the level: he may run); the super shotgun, which costs two shells and is counted as the shotgun.
 **Checked.** `map17.zs`, `map17wing.zs`, `map17returns.zs`, `foughtwalk.zs` and `ajar.zs` in the package are this worktree's to the byte. The scripts ran in the `ajar-tools` image. No build: nothing in the package changed.
+
+## MAP24: MODE 12 after the load, the cause and the mend (2026-12-25, task map24-mode12; a worker on Opus for Claude on Fable)
+
+**The question** (from "MAP24: Vadim's note of 2026-12-22 ...", its last checks): after MODE 12's save and load the
+walk through the clocked door (`loadedBackNow`, `loadedThenAgain`) failed now and then. The test's walk, or the door?
+
+**It is the test. The door, the save and the load are sound.** The level's own monsters stood in his way. MODE 12 was
+the one mode that cleared none of them (its first part counts who comes). By the walks after the load they have been
+awake for hundreds of tics and gather where he is, on both sides of the door. `Through` sets him down 60 before the door
+by `SetOrigin`, at times on the very spot of one of them: overlapping it, he cannot move towards it, and is still at
+x 60 when it is checked. Or one stands in the doorway, and the 24 tics run out before he is across. A player who loads
+a save is set into nobody; a monster in a doorway is in his way there as in any doorway.
+
+**Measured** (packages: main's of 31dadac9, only `zscript/map24.zs` changed; logs were in the task's scratch):
+
+| what ran | runs | clean | the four walks |
+|---|---|---|---|
+| main's package | 10 | 5 | before the save all pass; `loadedBackNow` failed 2, `loadedThenAgain` 3 |
+| the same with each tic of the walks and the solid things near him logged | 8 | 4 | `loadedBackNow` failed 4, `loadedThenAgain` 2 |
+| the same, **no save and no load**, the walks begun at the same tic (562) | 8 | 4 | `loadedBackNow` failed 3, `loadedThenAgain` 4: as often without a load |
+| the mended test, a Zombieman put 12 before him at each of the four walks | 4 | 0 | 16 of 16 failed, all at x 60.0, the two before the save too |
+| **the mended test** | 12 | 12 | all 48 passed, each at x 35.0 exactly |
+
+- In the 8 logged runs all 6 failed walks began with a monster overlapping him, on the door's side of him (Zombieman,
+  ShotgunGuy, Demon, DoomImp); of the 10 good ones four had one beside or behind him, which does not hold him, and six
+  none. None was of the company: that holds still in the hall.
+- The free walk is the same tic for tic: across on its 17th tic, at x 35.0 on the far side at the 24th. The good walks
+  of the logged runs that ended short of 35.0 had a monster before them on the far side.
+
+**The mend** (`src/zscript/map24.zs`, `CompanyThen`): once the nine have come and been counted, and are made to hold
+still, the level's other monsters are taken away (`ClearOrdinary`, as the other modes do from the start; the nine are
+in `kept`). The checks are as they were, all 17: he walks, and must be across after 24 tics. What comes after the
+clearing ("nothing more", the save, the load) counts only what comes new and the nine themselves. The game's own code
+is not changed, so no other mode and no other map was run.
+
+A mode that walks him by `SetOrigin` and keys must clear the monsters first, or it measures where they stand.
