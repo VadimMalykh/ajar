@@ -198,7 +198,7 @@ class Map29Town : EventHandler
 	const GUARD = 8;
 	const STREET_COMES = -640;
 	const NOT_NEARER = 192;                // none of them comes nearer to him than this: it waits
-	const LANE_X1 = 1432; const LANE_Y1 = -2100; const LANE_X2 = 1560; const LANE_Y2 = -1700;  // (LANE_MIDDLE)
+	const LANE_X1 = 1432; const LANE_Y1 = -2276; const LANE_X2 = 1560; const LANE_Y2 = -1876;  // (LANE_MIDDLE)
 	const STREET_X1 = 2048; const STREET_Y1 = -3840; const STREET_X2 = 2400; const STREET_Y2 = -3472;  // (VIADUCT_REACH)
 	// the supplies by day: the market's first-aid post's shutter goes up (tag AID_TAG), the fire point's glass in the foyer
 	// is broken (line FIRE_GLASS: no longer blocking, its picture the broken pane)

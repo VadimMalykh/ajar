@@ -32,7 +32,7 @@ pick-up. Coordinates are the level's own (x east, y north).
                (Map29TownClock, 20580); the first-aid post's niche on the north wall, its shutter down (AID_NICHE); the
                cold store in the south-east corner (COLD: inside x 3040..3200, y -3728..-3600), its door on the hall
                a shut steel face (COLD_DOOR, tag COLD_DOOR_TAG: a door sector closed on its floor).
-  the arcade   x 1560..2048, y -1600..-1472 (ARCADE: floor 8, the glass at 200, its light by day ARCADE_TAG): shop
+  the arcade   x 1560..2048, y -1776..-1648 (ARCADE: floor 8, the glass at 200, its light by day ARCADE_TAG): shop
                fronts either side (AJ29R1 a window with its blind down, AJ29R2 a door shut, AJ29R3 a pier), its mouth in
                the street's west front an arch (AJ29RA, a masked middle texture) under its name (AJ29RN); the same arch
                at its west end onto the back lane. (No fitters' board at its mouth: stage 2, the trail is the works
@@ -174,7 +174,10 @@ AID_NICHE = (2528, 2592)                # its mouth on the hall's north wall (x)
 # the wall's (264) and cut off by the glass roof (Vadim, MAP30: "problem with the clock")
 CLOCK_AT = dict(x=3215, y=-3424, angle=180, height=119, size=220)
 
-ARCADE = (1560, -1600, 2048, -1472)
+# (y -1600..-1472 until 2026-12-25, task arcade-one-wall: the store's arcade behind the gate north of it, OTHER_GATE, is
+# 64 wider than its gate on either side, so its south wall is seen at y -1520, 48 inside the passage as it was. Now a
+# block 128 deep stands between that wall and the passage's north wall, a shop each way: SHOPS)
+ARCADE = (1560, -1776, 2048, -1648)
 ARCADE_CEIL = 200
 L1 = (1432, -2976, 1560, -800)
 L2 = (976, -3104, 1560, -2976)
@@ -194,7 +197,7 @@ LANE_BAYS = {"L1W": {-2752: "AJ29LD", -2432: "AJ29LY", -1984: "AJ29LD", -1408: "
              "L2W": {-3264: "AJ29LD"}}
 BINS = [(1436, -2680, 1460, -2656), (1436, -2652, 1460, -2628), (1436, -1080, 1460, -1056), (1160, -3004, 1184, -2980)]
 LANE_CRATES = [((1532, -2700, 1556, -2652), 32), ((980, -3200, 1012, -3168), 64), ((980, -3168, 1004, -3144), 32)]
-HANDCART = (1436, -1760, 1464, -1696)
+HANDCART = (1436, -1904, 1464, -1840)           # south of the arcade's west end
 
 # textures (tools/gfx_secondfix_town.py; the picture house in MAP31's look 1, gfx_cinema)
 BACKS, BACKS_PLAIN = "AJ29LB", "AJ29LC"
@@ -234,8 +237,8 @@ MARKET_IMPS = [(3001, (2680, -3536), 0), (3001, (2880, -3536), 0), (3001, (2680,
 GATE_KNIGHTS = [(69, (2464, -3552), 0), (69, (2464, -3296), 0)]
 # the back lane's pinch: he in the middle of its long stretch (LANE_MIDDLE); two spectres from the north, two demons
 # from the south, about 500 off each way
-LANE_MIDDLE = (1432, -2100, 1560, -1700)
-LANE_PINCH = [(58, (1496, -1400), 270), (58, (1496, -1320), 270), (3002, (1496, -2400), 90), (3002, (1496, -2480), 90)]   # (one
+LANE_MIDDLE = (1432, -2276, 1560, -1876)
+LANE_PINCH = [(58, (1496, -1576), 270), (58, (1496, -1496), 270), (3002, (1496, -2576), 90), (3002, (1496, -2656), 90)]   # (one
 # behind the other: side by side in 128 one of them found no room)
 # the viaduct: two cacodemons over the parapet from the line, he in the street south of the canopy (VIADUCT_REACH)
 VIADUCT_REACH = (2048, -3840, 2400, -3472)
@@ -271,7 +274,7 @@ FIRE_KIT = 2023
 ALIGNED = {BACKS, BACKS_PLAIN, ARC_WIN, ARC_DOOR, ARC_PIER, PH_FRONT, MKT_WALL, COLD_OUT, VIA_FACE, VIA_VAULT}
 
 # The store's arcade's gate (task other-one, 2026-12-20; PLAN.md, "The other one in the town"): MAP08's iron gate at
-# its arcade's east end stands in the street's west front between the store's corner and the arcade's mouth, as MAP08
+# its arcade's east end stands in the street's west front between the store's corner and THE ARCADE's mouth, as MAP08
 # has it (tools/map_hinges8.py: the bars at its x 704, the gate's sector 32 deep to the street at 736; MAP08's (x, y) is
 # the town's (x + 1312, y - 816)): 128 wide, a reveal OTHER_REVEAL deep in trim, 160 high over the pavement, the front
 # carrying on over it. MAP30 NOW (the night of MAP08) has MAP08's bars at the reveal's back and MAP08's arcade behind
@@ -282,6 +285,10 @@ OTHER_GATE = (-1456, -1328)
 OTHER_TOP = 160
 OTHER_REVEAL, OTHER_LEAF = 32, 8
 OTHER_BOARDS = "AJ30GB"
+# The front between THE ARCADE's mouth and the store: three shut shops (the block's street end, y ARCADE[3]..OTHER_GATE[0],
+# 192), the gate under two bays, a shop. Its pictures (64 a bay) are laid from the mouth's corner, not by the world (16
+# off it), so that every bay is whole and the gate stands under the middle of its two.
+SHOPS_FIT = ((2048, ARCADE[3]), 1.0)
 
 
 def other_gate(M, m, pave):
@@ -294,7 +301,7 @@ def other_gate(M, m, pave):
     m.cut((wf, g1), (wf, g2))
     m.sector(rect(x1, g1, wf, g2), floor=pave, ceil=pave + OTHER_TOP, light=light, wall="AJTRIM", ftex=M.SLABS,
              ctex="AJTRIMF", **(dict(id=tag) if tag else {}))
-    m.line((wf, g1), (wf, g2), upper=M.HOUSES_W, dontpegtop=True)
+    m.line((wf, g1), (wf, g2), upper=M.HOUSES_W, dontpegtop=True, fit=SHOPS_FIT)
     if not getattr(M, "OTHER_ARCADE", False):
         m.sector(rect(x2, g1, x1, g2), floor=pave, ceil=pave, light=light, wall=OTHER_BOARDS, ftex="AJTRIMF",
                  ctex="AJTRIMF")
@@ -613,7 +620,8 @@ def build(M):
     m.sector(rect(*ARCADE), floor=PAVE, ceil=PAVE + ARCADE_CEIL - 8, light=LIGHT["arcade"], wall=ARC_PIER, ftex=ARC_FLOOR,
              ctex=GLASS_ROOF, id=ARCADE_TAG)
     north = [(1600, ARC_WIN), (1664, ARC_DOOR), (1728, ARC_WIN), (1856, ARC_WIN), (1920, ARC_DOOR), (1984, ARC_WIN)]
-    south = [(1600, ARC_WIN), (1664, ARC_WIN), (1728, ARC_DOOR), (1856, ARC_DOOR), (1920, ARC_WIN), (1984, ARC_WIN)]
+    # (from x 1792 on MAP29's building site is 16 behind the south wall: show windows let into it there, no shop's door)
+    south = [(1600, ARC_WIN), (1664, ARC_WIN), (1728, ARC_DOOR), (1856, ARC_WIN), (1920, ARC_WIN), (1984, ARC_WIN)]
     run((ax1, ay2), (ax2, ay2), ARC_PIER, bays=north)
     run((ax1, ay1), (ax2, ay1), ARC_PIER, bays=south)
     # its mouth in the street's west front: the front (MAP08's houses) carries on round it, its name over the arch
@@ -621,9 +629,9 @@ def build(M):
     assert key in m.lineprops, "the west front's run past the building site (front(WF, -1792, -1264))"
     del m.lineprops[key]
     M.front(M.WF, -1792, ay1, M.HOUSES_W)
-    M.front(M.WF, ay2, OTHER_GATE[0], M.HOUSES_W)            # (the store's arcade's gate between: other_gate())
+    wall((M.WF, ay2), (M.WF, OTHER_GATE[0]), M.HOUSES_W, fit=SHOPS_FIT)     # (the store's arcade's gate between: other_gate())
     other_gate(M, m, PAVE)
-    M.front(M.WF, OTHER_GATE[1], -1264, M.HOUSES_W)
+    wall((M.WF, OTHER_GATE[1]), (M.WF, -1264), M.HOUSES_W, fit=SHOPS_FIT)
     m.line((M.WF, ay1), (M.WF, ay2), upper=ARC_NAME, dontpegtop=True, mid=ARC_ARCH, midboth=True,
            whole=((M.WF, ay1), (M.WF, ay2)))
     m.line((ax1, ay1), (ax1, ay2), upper=BACKS_PLAIN, lower="AJTRIM", dontpegtop=True, mid=ARC_ARCH, midboth=True,
