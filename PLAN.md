@@ -1474,6 +1474,12 @@ builds it:
   night's company is dead before the level can end, or a reason why the 14th is quiet all the same; (3) his
   reading of the end as "solved" says that "In the morning a door is found here. / You left it." is too quiet:
   where "you caused it" lands, here or in MAP29's turn, is to settle with him. **B**.
+  **Built as a rough version 2026-12-25** (task `map28-night-company`, not merged: it waits for Vadim's play; "MAP28: the night's company, rough version", at the end):
+  - (1) as he steps out of the check frame on the 13th three imps and a demon come in the same room, and the level says "Something came through after you.";
+  - (2) with the way out built, the night room's mouths hold him with the wicket's words while anything lives THEN; what is left comes to him, to the landing, the hall and the line office outside the night room;
+  - (3) the lane's words are "In the morning a door is found here. / You left it. It all begins with that."
+  Where "you caused it" lands, in these new words of the lane or in MAP29's turn, **waits for his answer**. Owed before the merge: the four leave a pistol start short by
+  4 shells' worth at the check frame (counted, nothing laid down yet).
 - **Answered 2026-12-08**: 36 hours stands ("yes 36, I simplified"); MAP27's night room need not meet MAP28's
   start ("it's ok"); the eve's words "NO DOOR, NO EXPERIMENT." are dropped ("how that could be there? It was a door
   in that reality, right?"): MAP28 stays wordless about the errand; MAP07 gets no pass of pictures after MAP28
@@ -76710,3 +76716,64 @@ The figures differ by a few shells from the options' table above, which had the 
 **Checks.** `./build.sh` plain, into the task's scratch folder: exit 0, MAP23 "solvable in 11 door actions, 212506 states, 0 stuck", the generator's asserts passed. `tools/pkgdiff.py` against main's package (main at cd13abb2, this task's base one merge before it): `maps/MAP23.wad` two things more and nothing else, in `ajar.pk3` and in
 `ajar-classic.pk3` (which has MAP23 too); `zscript/map27test.zs` differs because that merge, `map27-mode25`, is not in this worktree yet. The TEXTMAP counted is the package's. mapcheck 0 problems, as main; thingcheck and itemcheck the same lines as main's. MAP23 MODE 1 (without the classic package): 63 checks, 0 failed.
 Not played by hand or by the fought walk.
+
+## MAP28: the night's company, rough version (2026-12-25)
+
+Task `map28-night-company`, a worker on Opus for Claude on Fable; **not merged, it waits for Vadim's play**. The item is "Why there are monsters on the night of the 13th" in MAP28's part of "Owed". A rough version to be
+played before anything is polished. No door, frame, key or puzzle changed, nor the three fights' monsters; no pick-up added.
+
+### The design
+
+- **A. They come as he arrives.** On his first tic THEN the long cause `ARRIVAL` (2996) is set, and about a second later three imps and a demon come in the check frame's room on both sides of his way out of it; then "Something
+  came through after you." Two imps on "Just visiting", three on "Short stay", all four from "Resident" on. `tools/map_return.py`, "the arrival"; `map28.zs`, Map28Rig `ArrivalTick`.
+- **B. The night cannot be left with them alive.** While VIOLET hangs in the brass frame 128 and anything lives THEN, or is sprung and still to come, the night room's two mouths end nothing and stop him, with the wicket's words
+  ("Something of another time is still alive here. / The night cannot be left like that."). A fight he never sprung is not counted. It is set again every tic from what is so then, so a door taken down and hung again, a save and a load
+  change nothing. What still lives comes to him (below). `map28depot.zs`, `NightTick`.
+- **C. The lane's words**, when the clocked door is left on the yard's stand. Old: "In the morning a door is found here. / You left it." New: "In the morning a door is found here. / You left it. It all begins with that."
+
+### What a later hand needs
+
+- **The four come in one tic** (`SameTic`). Each ambusher has its own 20 to 45 tics; in this small room one that was there already stood on another's place, and that one came only when it was free (3 of 10 runs had one missing). They take
+  their first step in the tic they come, so their places are 16 and more apart after it.
+- **They stand after every other ambusher in the generator**, so that the thinning by difficulty of NOW's and of the three fights stays as it was (the assert on `m.ambushers`).
+- **Cause 63 is two things here now**: the station's fight (2995) and the arrival (2996). Whoever filters ambushers by cause must look at `args[4]` too (MODE 12's `StandUp` and `tools/ammocount/map28.py` do).
+- **The places what is left is brought to** (`BRING_SPOTS`, a table in the script, nothing in the map; NOW's coordinates), tried in this order, one monster every 7 tics, never nearer than 128 to him:
+
+  | | place | the largest radius |
+  |---|---|---|
+  | 1 | the landing under the night room's opening (2576, 1456) | 48, a mancubus |
+  | 2 | the landing's end over the stair (2496, 1456) | 31 |
+  | 3 | the hall (2664, 1472) | 31 |
+  | 4 | the line office before the desk (2816, 1504) | 64, an arachnotron |
+
+  The landing first because it sees into the room: from the hall an imp took 303 tics to find him and a cacodemon had not in 480, from the landing an imp 14 to 28. If the landing is taken it waits; 3 and 4 are only for when he stands too
+  near the landing, or for what does not fit there. Brought is whatever lives THEN off the night room's ground (room, landing, hall, office) and has no line of sight to him, and only while he is on that ground himself.
+- **First they were brought to the square**, to fight 2's places; the fought walk then stood at a held mouth with nobody in sight. Hence the change.
+- **The arachnotron stays in the office**: 128 wide, it cannot pass the 64 wide hall. He sees it from the hall. Accepted by the session (Claude on Fable), not yet seen by Vadim.
+- **MODE 31** checks all this: the arrival and its words; held for one far off, both mouths refusing; it comes and walks to him; dead, the mouths let go; five at once from the theatre, the station, the check frame's room and the lane,
+  each brought once; VIOLET taken down and hung again; held for a fight sprung and still to come; saved and loaded while held (`tools/smoke_MAP28_31.cfg`); out by the mouth. `EXTRA="+set ajar_flipphase 5"`: the arrival with the door
+  taken down at once, alone.
+- **MODE 54** waits in the night room for what is brought. When he hung VIOLET 4 were alive THEN in one run (two imps, a mancubus, a demon) and 2 in the other (a sergeant, a demon); he left by the mouth both times without
+  leaving the night room, and died there once, of the mancubus, having come with 40 of health. Deaths in all 16 and 18: **no run of main was made beside them**, and they were made before main's plasma rifle and cells were
+  merged in, so they say nothing of what the four cost. The runs of "MAP28: the plasma rifle and its cells, as built" had 7 and 13.
+
+### The ammunition, with the four
+
+`tools/ammocount/map28.py` read them as part of the station's fight (cause 63). They are a company of their own now, paid for at a stop of its own, the check frame's room: 330 of health on "Resident", 5 shells' worth, 6 at a fair aim. The map
+counted is this worktree's with main merged in, its TEXTMAP written by the generator without a build. Short by from a pistol start, in shells, the walk's order / GREEN first / GREEN left:
+
+| | at 1.25 | at 1.6 | never short up to an aim of |
+|---|---|---|---|
+| without the four (main) | 0 / 0 / 0 | 87 / 79 / 52 | 1.27 |
+| **with them** | **4 / 4 / 4** (3.8) | 94 / 87 / 60 | 1.21 |
+
+- **All of it is at the check frame**: the 15th's cast leaves him 15 bullets, and the next thing he passes is the two cell packs in the covered way, past the hall. He can run there with the four behind him; the count does not reckon that.
+- "Night shift" the same 4; "Short stay" and "Just visiting" 0. Also 0 with the 20 shells in the start's hall's east half, and for one who comes from MAP27 with 50 shells and 200 bullets.
+- **Nothing is laid down yet.** What would do, reckoned: a box of 20 shells AFTER, on his line between the guns and the machine's mouth beside the box that lies there (about NOW's (280, 3816), the map's (280, -280); not tried in the map): short 0
+  at 1.25, 75 / 67 / 40 at 1.6, never short up to 1.36. Four shells there are just enough (1.25). A box of bullets there is not (2.4 short: he is at his limit of 200 as he leaves). Not on the 15th, which is held and has nothing of
+  Doom's but the cast.
+
+### The checks
+
+On the task's own code before main was merged in (commit 8269601f; its package is the full build of 1201e75e with the three changed scripts put in), 0 failed in each: MODE 31 27 checks, with `ajar_flipphase 5` 8; MODE 54 140, twice; 3 140; 5 16; 9 66; 10 127;
+14 16. On an earlier package of the task, before the arrival's places were settled: 4 24, 7 100, 13 30, 16 38. Not run: the view modes 6, 8, 11, 12, 17, 28, 29, 30. **Nothing was built or run after the merge of main**: the last round is still to come.
