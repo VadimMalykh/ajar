@@ -77206,3 +77206,60 @@ MODE 31 was run on an earlier package of the task: two come on "Just visiting", 
 
 **With the lamp**: MODE 31 with `ajar_flipphase 5`, all four in the room each time and 0 failed, several runs on a package with the map swapped in; pictures looked at from the frame's mouth before the four, with them and after. The full
 checks are made on the last round's package.
+
+## Stairs' sides (task stair-sides, 2026-12-25)
+
+Vadim, with a picture of MAP28's court steps from their side ("40 years back, the 13th"): "There're a lot of stairs across all maps like this ... Could you fix all?", "I mean decoration of it's side".
+
+**The cause.** The wall under a step is a line's lower texture, and that hangs from the step's own top. Along the open side of a flight every step therefore began the picture again: `AJ6XP`'s light band and dark line stood at another
+height on each, little staggered ledges, and the side read as stacked blocks. `udmf.py` laid x by the place in the world (`m.align`); nothing laid y.
+
+**The rule now.** The open side of a flight is one wall: its picture is laid by height along the whole flight, anchored at the top step or landing (that piece shows what it showed), and the steps only cut it. A new stair needs nothing:
+`tools/stairside.py` finds the flights as a map is written (`udmf.Map.textmap()`; `classic.py` `records()` for Ajar's own part of the joined maps, id's pieces left). The fronts of the steps are not touched: the band at each step's top is right
+there. So at a step's outer corner the front's band does not go on round onto the side.
+
+- *A flight*: lines end to end on one straight line, the same way round, the same picture, whose tops go up by one even rise of 4 to 24 (one more or less), each step 16 deep or more; three heights, the lowest no more than four rises over the
+  floor beside; or two heights, the lowest one rise over it. Benches, beds, seats and rubble are not that.
+- *The walls beside a flight shut in between them*: the same, where the ceiling they hang from goes up with the floor (4 to 24 a step, not always by as much).
+- *A generator opts out* with `m.own_sides`: a picture's name, or a stretch of wall `((x, y), (x, y))`.
+- *A flight somebody has laid already* is left: any piece with a y offset that takes it from its own top, a y scale, or lower-unpegged. A rail's `floorpeg` offset (the lowest of the court's steps) is not that: it hangs the wall from
+  its own top, and is laid with the rest.
+- `python3 tools/stairside.py <pk3> [MAP]` lists the flights of a package and how each is laid; `tools/bandcheck.py <pk3> --stairs` what still steps.
+
+**What changed**, y offsets alone:
+
+| map | flights |
+|---|---|
+| MAP06 | the steps at (640, 1776..1968) |
+| MAP07, MAP28 at both times | the court's steps and the ravine's west steps, the same in all three |
+| MAP28 besides | the cellar ramp's side THEN (944, 7280..7440) and the wall across from it (1040, 7248..7440); the two walls of the one step at (944 and 1040, 3368) |
+| MAP08 | (-160..96, 1120) |
+| MAP12 | the two sides at (560 and 608, -320..-272) |
+| MAP18 | the two steps at (640, 2496..2560) |
+| MAP19 | the glazed stair (1984, 3968..4576): its painted dado is one level line now |
+| MAP21 | the lab stair's side NOW and THEN (y 1184, 9376), until the task notes-1225 gives it pictures of its own; the walls of the shaft stair (y 752, 816) |
+| MAP24 | the sump's steps; the hoist's stair, both sides, NOW and THEN |
+| MAP25 | the stage's steps, both sides (the classic package's MAP25 too) |
+| MAP29 | the roof stair's walls (they stepped by 16, and `AJTRIM` repeats every 16: nothing to be seen, before or after) |
+| MAP30 | the old steps at (2400, -10624..-10304); the walls of two shut stairs AFTER, (-176 and -240, -9840..-9504) and (-4832 and -4768, -8416..-8000) |
+| labs | BEFORE, CREW, FITTER, LAST, LOOP, PASS, PIECE, TEST, WATER |
+
+**Left alone, and why**
+
+- *Named in `own_sides`*: MAP29's well stair, `AJ29WJ` (as high as a step: level already). MAP24's crates before the hatch, `AJDSTOR` (each step a crate, whole from its lid). MAP31's stepped blocks, `AJYBS3`, `B`, `R` (seats' backs: laid level,
+  the lower tiers showed seats cut in half). MAP19's dais, `AJISR3` (a step's face, a nosing at the top and plain below: no ledge inside the side to mend, and laid level the two lower steps lost their nosing).
+- *Laid before*: MAP20's, MAP23's and MAP33's flights, MAP25's W3 stair, the Palace foyer's stair of MAP29 and MAP30.
+- *The picture house's hall* (MAP29, MAP30: the walls along its rake): their picture stands on the floor, its foot is to show on every step.
+- *No flights*: beds and sofas (`AJ2S1`, `AJ3S1`), desks (`AJWOOD` 20 beside 24), benches, wrecks and rubble. MAP26 is id's own.
+
+**The checks**, on a full build of the task's code (main's 7db3816a in it; after it only `bandcheck.py --stairs` was narrowed, which the build does not use):
+
+- Against main's package: the maps above and nothing else, and in them y offsets alone, on the very sides the pass reports (302 sidedefs in ajar.pk3's 20 maps, 14 in the classic package's MAP25 and PIECE); no geometry, no thing, every other
+  entry identical.
+- `bandcheck.py --stairs`: 289 places before (labs counted), 94 after: the beds, sofas, desks, seats, crates and rubble named above, MAP21's switched-on bench (`AJUBS1`) and MAP19's dais. bandcheck's own count of STEPs hardly falls (a step's outer corner, where the
+  front keeps its band and the side does not, counts there now in place of the ledge).
+- Pictures before and after of every flight of the twelve maps, from the side, looked at.
+- The closing sequence's pictures (`tools/end_shots.sh`): the six maps of its list that changed, taken from both packages at its own cameras: no flank in sight in any (four the same to the pixel, in MAP08's and MAP30's a flame alone).
+  AJEND17, MAP28's yard, is the task bus-ends' and was not taken.
+- `mapcheck`: MAP28 the same 12, MAP07 the same 7 (it reads no offsets).
+- Smoke, 0 failed: MAP07 MODE 1 (38 passed, levelExited), 2 (views), 3 6; MAP28 MODE 3 140, 4 24, 5 16, 7 100, 9 66, 10 127, 13 30, 14 16, 16 38, 31 27, the counts it had before. Not run: MAP28's view modes and 54 (the fought walk).
