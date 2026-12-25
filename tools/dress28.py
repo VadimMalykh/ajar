@@ -81,13 +81,13 @@ def rest_features(a, b, depth, floor, tags, front=2):
     return feats
 
 
-def rest(c, a, b, depth, floor, tags, back=0, front=2, **room):
+def rest(c, a, b, depth, floor, tags, back=0, front=2, more=(), **room):
     """The rest laid in its notch (x a..b, y from the rail line `depth` deep, and `back` more behind the back legs: a
     strip of floor that keeps the wall behind in one piece, a picture on it whole) of copy c: the notch's room `room`
-    (ajarmap.shaped, the notch its box) with the body's features."""
+    (ajarmap.shaped, the notch its box) with the body's features (`more`: further ones, laid over them)."""
     import ajarmap
     box = (a[0], a[1], b[0], a[1] + depth + back)
-    ajarmap.shaped(c, box, rest_features(a, b, depth, floor, tags, front), floor=floor, **room)
+    ajarmap.shaped(c, box, rest_features(a, b, depth, floor, tags, front) + list(more), floor=floor, **room)
 
 
 def rest_controls(m, at, tags, light, floor):

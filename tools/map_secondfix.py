@@ -169,6 +169,7 @@ import map_hinges8 as H8
 import gfx_store
 import gfx_exchange
 import gfx_square
+import pinkyard22
 import square22
 import backrooms as XR
 import map_secondfix_v4 as V4
@@ -665,6 +666,7 @@ def depot_side(cp, *, t, light, fence, brick, flat, porch_edge, porch_brick, tag
     used = {s["id"] for s in m.sectors} | {int(v) for s in m.sectors for v in str(s["raw"].get("moreids", "")).split()}
     square22.standin_yard(m, cp, t=t, light=light, floor_flat=flat)
     assert LANE_PORCH == square22.DEPOT_PORCH
+    pinkyard22.seen_over_the_fence(m, cp, pinkyard22.THEN if t else pinkyard22.NOW)
     square22.depot_fascia(cp, porch_edge)
     square22.porch_posts(m, cp, t)                         # (task notes-porch-30: its posts under its outer corners)
     square22.roof_over(m, cp, LANE_PORCH, 128, square22.FENCE_TOP, tag=tag, control=control, light=light,

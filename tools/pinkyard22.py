@@ -88,6 +88,21 @@ def iron(m, S, when, light, control, first=None, held=False, sill=None):
         m.line((cx, y), (cx, y + 64), special=160, args=(k0 + k, 1, 1, 255))
     square22.roof3d(m, list(square22.sectors_in(m, PORCH, S)), *ROOF, tag=k0 + 4, control=(cx, cy + 96 * 4), light=light,
                     sides="AJTRIM")
+    # a USE line in the garage's face before a piece of the yard cut here (MAP28's stand): the piece is a new sector, made
+    # after the one behind the line, and udmf.py would face the line that way: its front stays the yard's
+    fy = y2 + S.dy
+    for key, v in list(m.lineprops.items()):
+        if not v.get("special") or len(key) != 2 or {q[1] for q in key} != {fy}:
+            continue
+        lo, hi = sorted(q[0] for q in key)
+        if hi <= edges[0] + S.dx or lo >= edges[-1] + S.dx:
+            continue
+        xs = sorted({q[0] for poly in m.polys for q in poly if q[1] == fy and lo <= q[0] <= hi} | {lo, hi})
+        behind = [(a, b, square22.sector_at(m, ((a + b) / 2, fy + 1))) for a, b in zip(xs, xs[1:])]
+        if all(i is not None for _, _, i in behind):
+            del m.lineprops[key]
+            for a, b, i in behind:
+                m.lineprops[frozenset(((a, fy), (b, fy)))] = dict(v, back=i)
     if held:
         S.thing(*stair.FOOT, HELD_T[when], angle=0)
     return range(k0, k0 + 5)

@@ -605,7 +605,7 @@ def garage(out, then_look=1):
         p = gfx_look22.double(w)
         lk.PICTURES[kind](p, dict(w=x2 - x1, words=gfx_look22.WORDS[kind]))
         out[f"patches/{name}H.png"] = p.im.png()
-        defs.append(f'WallTexture "{name}", {p.w}, {p.H}\n{{\n\tXScale 2.0\n\tYScale 2.0\n\tPatch "{name}H", 0, 0\n}}\n')
+        defs.append(f'WallTexture "{name}", {p.w}, {p.H}\n{{\n\tXScale 2.0\n\tYScale 2.0\n\tWorldPanning\n\tPatch "{name}H", 0, 0\n}}\n')
     import gfx_crew22                                       # the plate over the crew's doorway (square22.DRESSED)
     for name, face, now in (("AJBHCS0", N0, False), ("AJBHCSN", NN, True)):
         w = Wall(48, 512, 512, 0, 64)
@@ -613,7 +613,7 @@ def garage(out, then_look=1):
         p = gfx_look22.double(w)
         gfx_crew22.sign_on(p, now)
         out[f"patches/{name}H.png"] = p.im.png()
-        defs.append(f'WallTexture "{name}", {p.w}, {p.H}\n{{\n\tXScale 2.0\n\tYScale 2.0\n\tPatch "{name}H", 0, 0\n}}\n')
+        defs.append(f'WallTexture "{name}", {p.w}, {p.H}\n{{\n\tXScale 2.0\n\tYScale 2.0\n\tWorldPanning\n\tPatch "{name}H", 0, 0\n}}\n')
     old = out.get("textures.txt", b"")
     old = old if isinstance(old, bytes) else old.encode()
     out["textures.txt"] = old + ("\n// the depot's garage (tools/gfx_depot.py): MAP22's look's pictures on its wings\n"
