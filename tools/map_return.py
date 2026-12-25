@@ -469,10 +469,12 @@ def room_glows():
     (dress28.glow). Its rings end 8 off the west wall, whose calendar and door are each one line: the strip there in
     pieces between those, each at its middle's light."""
     base, (x, y) = LIGHT["room"][THEN], R[:2]
-    feats = dress28.glow((x + ROOM_LAMP[0], y + ROOM_LAMP[1]), dress28.fall(160, base + 132, base, step=6),
-                         (x + 8, y, x + 256, y + 256), eight=True)
-    for y1, y2, up in ((72, 96, 12), (96, 160, 51), (160, 192, 95), (192, 256, 126)):
-        feats += dress28.glow((x, y), [((x, y + y1, x + 8, y + y2), base + up)])
+    lx, ly = x + ROOM_LAMP[0], y + ROOM_LAMP[1]
+    rings = dress28.fall(208, base + 132, base, core=48, step=6)           # (as far, and as bright by the lamp, as before)
+    feats = dress28.glow((lx, ly), rings, (x + 8, y, x + 256, y + 256), eight=True)
+    for y1, y2 in ((32, 64), (64, 96), (96, 160), (160, 192), (192, 256)):
+        far = max(abs(x + 4 - lx), abs(y + (y1 + y2) / 2 - ly))
+        feats += dress28.glow((x, y), [((x, y + y1, x + 8, y + y2), max([v for half, v in rings if half >= far] + [base]))])
     return feats
 
 
