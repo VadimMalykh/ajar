@@ -360,8 +360,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   **MAP22** 0 if he goes NOW first at the turn, 36 if he stands THEN and fights the two waves first (its station NOW is not in the count),
   **MAP21** 0 in all 180 orders (with its plasma rifle and box of shells, built 2026-12-25; was 113), **MAP28** 0 in its three orders (with
   its plasma rifle, three cell packs and box of shells, built 2026-12-25; was 134; to be counted again with the four of `map28-night-company`,
-  by that task). The others are not counted: MAP17 is the one map with a fought walk and no count; 18 to 20, 23 to 26 and 31 to 34 have
-  neither; 1 to 16 were never counted. **C**.
+  by that task), **MAP17** 0 in all 120 orders (nothing built for it; up to 14 in some orders for one who leaves what lies far off his way). The others
+  are not counted: 18 to 20, 23 to 26 and 31 to 34 have no fought walk either; 1 to 16 were never counted. **C**.
 - Vadim, 2026-12-11, of the versions that wait for his play in MAP24, MAP25 and MAP32 (the roof beams): "will play
   eventually, if any issues will report separately". Nothing to do for them until he does.
 - **The square with the bus the same in every map at each time** (Vadim, 2026-12-13: "All should be identical (for
@@ -387,6 +387,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   Was his to judge: whether he sees by the two lamps that
   the shutter wants the bay's order and a returned one; whether the notes in the returns room say enough of what each
   chute is for; the four imps there; the megasphere for both returned orders.
+- **The ammunition, counted 2026-12-25** ("MAP17's ammunition counted against its monsters", at the end): not short from a pistol start at a fair aim,
+  in any order; nothing to build.
 - "The line delivers" was built 2026-12-04 ("MAP17: the line delivers, as built (2026-12-04)", at the end): the
   press in the cell runs from the start over the last 64 of the belt before the hatch; the STORES lever in a niche
   of the hall's west wall north of the chute sends ten things down the line once (five supplies, two imps, a
@@ -1104,10 +1106,6 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   the left leaf hung in S at the start and the row's refusal of door 3, and Doom's company stands in the walks' way.
   To do: each of the ten read (the test's age, or a fault of the game: then stop and say so), the mode mended, four
   runs in a row with none failed. **C**.
-- **MODE 25 fails 6 of its 36 checks** (found 2026-12-24 by task `tests-steady-map27-skills`, seen on 2026-12-23
-  already; not looked into, so whether the test or the game is at fault is not known): `nightRise8SlaveDoor`, `nightRise24SlaveDoor`,
-  `nightRise40SlaveDoor`, `nightFall40SlaveDoor`, `nightFall24SlaveDoor`, `nightFall8SlaveDoor`, at skill 3 and on Night
-  shift alike, on main's package. To do: find which of the two is wrong, then mend it. **C**.
 - **Open of MAP27 on 2026-12-23, in one place** (Claude on Fable; brought up to date the same evening, after the
   tasks `map27-row-leaf` and `map27-mode11-steady`): MODE 18, the item above; the gate's leaves as bodies (under
   "Doom's own doors", below: only if the flat leaf bothers Vadim in play); the music's stand-ins (his to choose);
@@ -74216,7 +74214,8 @@ of 12 and the dispatch wing in 5 of 12. A run takes about 15 minutes (MAP30) or 
   proposal of "Vadim's notes of 2026-12-22" may be built without his word.
 
 **Found and written into Owed, not mended:** MAP27's MODE 25 (six `night...SlaveDoor` checks; the test expects the top
-texture `AJHB5`, the level has `AJHIB5`: the test is likely out of date).
+texture `AJHB5`, the level has `AJHIB5`: the test is likely out of date). *Mended 2026-12-25, the test: see
+"MAP27: MODE 25's six checks", near the end.*
 
 ## MAP21's lodgers (built 2026-12-24)
 
@@ -76361,7 +76360,7 @@ lobby THEN to the cyberdemon. `map21.py` was changed with the mend: the vestibul
 leg and the way home (bolted till BLUE lets him in).
 
 **Next by the plan, startable without his word:** MAP17's count (the one map with a fought walk and no count); MAP23's
-fought walk, then 19, 20, 24, 25 once their legs are walked, each with its count; MAP27's MODE 25.
+fought walk, then 19, 20, 24, 25 once their legs are walked, each with its count; ~~MAP24's MODE 12~~ and ~~MAP27's MODE 25~~ (both done, below).
 **Waits for his word:** the hotel THEN's empty hall in MAP22 (Owed, MAP22); the questions of "Where the session of
 2026-12-24 left off" that no later task took up (MAP25's Entryway hall, MAP27's MODE 18, autoaim, MAP30's arcade gate;
 "which design first" is partly overtaken: MAP28's 13th is `map28-night-company`'s).
@@ -76373,6 +76372,134 @@ package). `tools/pkgdiff.py` against main's package (e50c59d3): `maps/MAP21.wad`
 `maps/MAP28.wad` five things more (2004, 2049, 17 three times), the other 8,537 entries and the classic package (491)
 identical. The fought modes 50 and 54 were not run again on the merged package: two runs each by the workers on their
 own builds of the same generators.
+
+## MAP27: MODE 25's six checks, the cause and the mend (2026-12-25, task map27-mode25; a worker on Opus for Claude on Fable)
+
+**The test was out of date; the game is right.** Nothing of the game changed (`src/zscript/map27test.zs`, one name).
+
+- *The six* (`nightRise8/24/40SlaveDoor`, `nightFall40/24/8SlaveDoor`) stand in the night room and look at the far face
+  of its own door, which hangs AFTER in doorway 1. Each asks five things: nothing across the face, the slave as open as
+  its master, the door's face on the upper, the portal on, not solid. On main four of the five held each time; only the
+  face's name did not: `AJHB5` (id's BIGDOOR6) asked, `AJHIB5` (VIOLET's leaf scaled to the face) there.
+- *Since when*: commit 00629607 (2026-12-21, "Doom's part follows its door", step 2). While AFTER is still, before Doom
+  is out, the house keeps the eve's look, its colour doors too (`AjarHinge.FaceAfter`, `Map27.StillHouse`). That commit
+  took MODE 2's check of the same face, line 324 at the start, from `AJHB5` to `AJHIB5`; MODE 25's six were missed.
+  MODE 25 never lets Doom out, so all of it is in the still house.
+- *The shots* (main's package): the VIOLET door rises and falls whole from both sides, the yard seen under it.
+- *The mend*: the six ask for `AJHIB5`, the other four conditions as they were.
+- *Not checked by any mode*: that the face is `AJHB5` again once Doom is out. Read in the code only: `Sync` sets every
+  face anew each tic by `FaceAfter`.
+- *`tools/frames25.py` deleted every shot*: the console's lines on the screen covered the tic drawn into the frame. With
+  `EXTRA="+set con_notifylines 0"` it reads them (21 named shots of A and B); its head says so now.
+
+**Checked** on main's package of 2026-12-25 with this `map27test.zs` swapped in, no build: MODE 25 36 checks, 0 failed,
+three runs at the default skill, and one on Night shift (`EXTRA="+skill 3"`); MODE 1 72 checks, 0 failed.
+
+## MAP17's ammunition counted against its monsters (2026-12-25, task map17-ammo-count; a worker on Opus for Claude on Fable)
+
+The count of "MAP21's ammunition counted against its monsters" (above) for MAP17, by the same reckoning (its very code), on main's packages (31dadac9), with three new fought runs on
+them. "Resident" (skill 3) unless said. Nothing in the game changed. Scripts: `tools/ammocount/map17.py`, `map17runs.py`.
+
+**In short: not short from a pistol start.** At a fair aim (1.25) he is short by **0 in all 120 orders** the level allows, and in the walk's order up to an aim of 1.68 (in the worst order 1.30). At 1.6: 0 in
+the walk's order, 0 to 29 over all. The way gives 349 shells' worth and asks 175; all five guns stand on it. It is not wide, though: up to 14 short, in some orders, for one who leaves what lies far off
+his way (the last table). The fought walk's dry places are not dry by the count: the hand leaves half of the shells lying.
+
+**How it is counted.** As MAP21's: a shell 70 of health, a bullet 10, a rocket 100, a cell 22; at most 50 shells, 200 bullets, 50 rockets, 300 cells; the pistol's 50 bullets at the start; a box is taken when he
+passes it with room for some, what is over his limit is lost; each kind wants its gun; he fires what he has most of for its limit (shells first: the same shorts at 1.25 and 1.6). What is MAP17's own:
+- *The package.* The classic one, as `./run.sh` plays it: BLUE leans in the canteen, behind the gallery. The plain one, with BLUE in the dispatch wing, is counted beside it.
+- *The way* is MODE 1's and 20's (`map17.zs`), its points, joined on foot where the script puts him down: RED into 101, GREEN into 102, RED fetched, the kiln (103), the returns room, the wing, the gallery, the canteen,
+  back with BLUE, the kiln and labelling (104), the TEAL leaves, the bay, the night room, back by the wing with VIOLET, round the ring. A monster is met where it is first in sight within 1024,
+  an ambush where its cause is. Through glass he sees but does not shoot or take.
+- *The orders.* After steel door B five parts are free but for this: the kiln and BLUE before labelling. That makes 40 orders, times three ways round the ring (the kiln, labelling, both). They were not each
+  proved with the doors; the model's shortest way out is the walk's order.
+- *The STORES lever is not pulled*: nothing on the way asks for it. Pulled, it only helps (below).
+- *The launcher in the kiln* is seen only by turning his head, but lies 50 from a rocket he goes for: counted as found. The count without it is below.
+
+### What the map gives and asks
+
+| Place | shells/bullets/rockets/cells lying | its dead leave | shells' worth | health | monsters | their health | shells' worth |
+|---|---|---|---|---|---|---|---|
+| the hall: the shotgun, the chaingun | 16/70/0/0 | 16/20 | 45 | 20 | 12 | 440 | 6 |
+| the press hall: the super shotgun | 48/0/0/0 | 12/10 | 61 | 20 | 21 | 2,210 | 32 |
+| the kiln: the launcher | 0/0/4/0 | 0/10 | 7 | 25 | 9, three of them the ring's | 1,120 | 16 |
+| the returns room | 8/0/0/0 | 0/0 | 8 | 25 | 4 | 240 | 3 |
+| **the dispatch wing** | 20/0/10/100 | 12/40 | 83 | 50 | **28** | **4,870** | **70** |
+| the gallery | 20/0/0/0 | 0/10 | 21 | 20 | 7 | 1,210 | 17 |
+| the canteen | 40/0/10/0 | 8/0 | 62 | 60 | 9 | 1,280 | 18 |
+| labelling: the plasma rifle | 0/0/0/80 | 8/0 | 33 | 25 | 7 | 890 | 13 |
+| the night room | 20/0/5/0 | | 27 | 50 | none | | |
+| **on the way** | **172/70/29/180** | **56/90** | **349** | **295** | **97** | **12,260** | **175** |
+
+With the pistol's 50 that is **x2.03** (the house's rule 1.6); shells and bullets alone x1.47. Not met on the walk: labelling's two of the TEAL ambush and three of the ring's, and one imp behind the canteen's block.
+**Off the way**, not counted: the store behind the hopper (a backpack, a box of shells), the closets by the shutter (5 rockets and a megasphere; 5 rockets, 100 cells and a soulsphere), the returns room's cabinet (a megasphere).
+
+### The way reckoned, leg by leg
+
+The walk's order, an aim of 1.25 (shells/bullets/rockets/cells):
+
+| Leg | comes in with | can fire | takes there | asks, at 1.25 | goes on with | short |
+|---|---|---|---|---|---|---|
+| the hall, RED into 101 | 0/50/0/0 | 7 | 32/40/0/0 | 8 | 28/62/0/0 | 0 |
+| the press hall, GREEN into 102 | 28/62/0/0 | 37 | 40/10/0/0 | 39 | 28/72/0/0 | 0 |
+| RED fetched; the kiln, RED into 103 | 28/72/0/0 | 38 | 20/10/4/0 | 12 | 34/82/4/0 | 0 |
+| the returns room, BLANK | 34/82/4/0 | 51 | 8/50/0/0 | 4 | 36/132/4/0 | 0 |
+| **the dispatch wing** | 36/132/4/0 | 61 | 26/50/0/0 | **58** | **19/77/4/0** | 0 |
+| the gallery | 19/77/4/0 | 36 | 24/0/5/0 | 11 | 31/77/9/0 | 0 |
+| the canteen, BLUE | 31/77/9/0 | 55 | 26/0/5/0 | 13 | 43/77/14/0 | 0 |
+| BLUE taken: out by the gallery | 43/77/14/0 | 74 | nothing | 16 | 25/77/14/0 | 0 |
+| the wing with BLUE | 25/77/14/0 | 56 | 0/0/5/0 | 12 | 16/63/17/0 | 0 |
+| labelling, RED into 104 | 16/63/17/0 | 49 | 8/0/0/80 | 16 | 13/56/14/80 | 0 |
+| the wing, the TEAL leaves | 13/56/14/80 | 66 | 0/0/0/100 | 9 | 13/56/14/150 | 0 |
+| the bay, the night room, the wing with VIOLET | 13/56/14/150 | 88 | 20/0/10/0 | 11 | 23/56/24/144 | 0 |
+| round the ring: the kiln | 23/56/24/144 | 111 | nothing | 8 | 21/56/22/132 | 0 |
+
+(The hall's box of bullets is taken only as he passes for the returns room: at the start the reckoning has it left for later. It changes no result.)
+At 1.6 the walk's order is short by 0 too and ends with 13/7/14/84; at 2.0 by 32, 31 of it in the wing as he first comes in. *The skills*: "Just visiting" and "Short stay" 0 at 1.25 and 1.6 in every order, "Night shift" as "Resident".
+
+### How sure it is
+
+Short by, in shells: the walk's order (in brackets the least and the most over the 120).
+
+| | 1.25 | 1.6 | the walk's order never short to |
+|---|---|---|---|
+| **the way, as MAP21's and MAP22's were counted** | **0 (0 to 0)** | **0 (0 to 29)** | 1.68 |
+| the wing's company comes out at him as steel door B opens, as the runs show | 0 (0 to 0) | 19 (10 to 29) | 1.39 |
+| what lies over 345 off his way left lying: the box of shells in the press hall's south-west corner, the cell pack and a box of rockets at the wing's south end | 0 (0 to 14) | 13 (13 to 50) | 1.46 |
+| both of these | **5** (0 to 14) | 39 (30 to 50) | 1.19 |
+| the launcher not found in the kiln | 0 (0 to 3) | 4 (4 to 36) | 1.59 |
+| the canteen's two boxes by block 25 not fetched | 0 (0 to 21) | 16 (16 to 61) | 1.46 |
+| the plain package | 0 (0 to 5) | 3 (3 to 32) | 1.59 |
+| the STORES lever pulled with RED in 101 and nothing in 102 yet: the press kills the four asleep, the goods stop in the press hall | 0 (0 to 0) | 0 (0 to 16) | 1.96 |
+| the lever pulled before RED hangs: he fights the four in the hall | 0 (0 to 0) | 0 (0 to 17) | 1.90 |
+| the store behind the hopper found | 0 (0 to 0) | 0 (0 to 4) | 1.94 |
+| *a box of shells more in the press hall by steel door B* | 0 (0 to 0) | 0 (0 to 15) | 1.90 |
+
+- *Where it is thin*: at steel door B, before the wing has given him anything. If the wing's company comes out there he goes into the returns room with 5 shells, 17 bullets and 4 rockets, and has paid for everything.
+- *The orders most short* are those that take the TEAL leaves early (the wing's company and its hell knight in one go) and leave the canteen's shells for later.
+
+### The fought walk beside it
+
+Three new runs (`tools/fought.sh MAP17 20`), each to MAP18, 0 of the walk's checks failed: 7, 6 and 3 deaths; 39, 51 and 32 fights. The twelve earlier runs' losses are in "The fought walk: the hand sidesteps". What he held as he came in, shells/bullets/rockets:
+
+| The losing places | asks, at 1.25 | by the count | the hand, three runs | its deaths, new runs | earlier |
+|---|---|---|---|---|---|
+| steel door B | 54, if the wing comes out | 28/72/0 | 10/20/0, 15/40/0, 21/10/0 | 1 0 0 | 7 of 12 runs |
+| the dispatch wing | 58, if it stands | 36/132/4 | 0/0/5, 12/30/0, 27/30/0 | 5 2 0 | 5 of 12, dry in 8 |
+| the gallery and the canteen, BLUE | 41 | 19/77/4 | no fight, 14/14/5, 23/0/5 | 0 2 2 | 11 of 12 |
+
+- **He is not dry in any of the three by the count.** *The hand is*: a weapon ran dry in 16, 10 and 5 rows.
+- *Why the hand is*: it got 108, 131 and 156 shells where the count gets 204. It took 2, 3 and 4 of the way's seven boxes of shells, never the plasma rifle, and the launcher only late: run 1 carried 5 rockets through four deaths
+  in the wing without it. The script sets it down by the frames, so it does not walk the rooms where the boxes lie. Its aim is not the reason: where nobody else killed it paid 1.04, 1.32 and 1.32 of damage for a point of health.
+- *The canteen is a hard fight, not a dry one*: it died there with 11 shells and 5 rockets in hand (run 3), with 2 shells, 14 bullets and 5 rockets, and once with nothing it could fire (run 2), one or two hell knights in sight.
+
+### The verdict
+
+**Not short from a pistol start at a fair aim, in any order.** By the rule nothing is to be built. If more room is wanted at the one thin place, one box of shells in the press hall by steel door B does it (the table's last row): with it the
+two strict cases together read 0 (0 to 0) at 1.25.
+
+**What the count cannot tell.** As the others'; and here: whether he goes for a box he sees across a room; his health in the wing and the canteen; how many of them kill each other (13 to 22 of the dead in a run);
+whether the ring's company is fought at all (going round ends the level: he may run); the super shotgun, which costs two shells and is counted as the shotgun.
+**Checked.** `map17.zs`, `map17wing.zs`, `map17returns.zs`, `foughtwalk.zs` and `ajar.zs` in the package are this worktree's to the byte. The scripts ran in the `ajar-tools` image. No build: nothing in the package changed.
 
 ## MAP24: MODE 12 after the load, the cause and the mend (2026-12-25, task map24-mode12; a worker on Opus for Claude on Fable)
 

@@ -2,6 +2,9 @@
 
     python3 tools/frames25.py <the run's folder>
 
+Run the mode with EXTRA="+set con_notifylines 0": the console's lines on the screen cover the tic drawn into the frame
+otherwise, no shot can be read, and this deletes them all.
+
 The renderer of the smoke tests falls behind the game now and then (a shot may show a frame some tics old), so each
 frame carries its tic at its top left (Map27Test.RenderOverlay: a white square, then 12 squares, white for a 1, the
 lowest bit first). Each shot is read, renamed MODE25_<part>_t<tic>.png by the log's "frame" line of that tic (part A,
