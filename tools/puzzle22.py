@@ -40,6 +40,8 @@ home_door: the gate parts the frame from BLUE's far side).
   depotN    YELLOW's far side now (as in MAP10); its wicket as then
   hotelN    line 1 now (a fixed doorway, door 1 of the old bus): MAP10's hotel,
             no frame, no key, no stand in it, nothing the way out needs
+  stationN  line 5 now (a fixed doorway, door 5 of the old bus): MAP10's
+            station, as hotelN; YELLOW is never seen there (below)
   lineN     the night room now, whole (the gate's wall is down): BLUE's far
             side and frame 105. MAP10's hole down into the shelter is shut by
             Doom's stone: with it open (lineN to sqN) the level can be lost,
@@ -133,6 +135,11 @@ any time (the doorway in the garage's face and the stair inside; out by the hole
 too); pinkN, the same room now, the level's fifth secret, reached from depotN
 only while the fire stair is down (a long cause, "stair", up at the start, its
 catch in pinkT) and left at any time (a drop from the landing). No frame, no key.
+
+The station now (2026-12-25; PLAN.md, "MAP22: the station NOW behind door 5"):
+stationN, joined to sqN both ways. No state has the player NOW while YELLOW
+still leans in stationT, so what would stand on its far platform NOW before
+YELLOW is taken THEN is never seen.
 """
 import copy
 import sys
@@ -169,6 +176,7 @@ PUZZLE22 = dict(
         ("room106T", "side106T"), ("side106T", "room106T"),     # ... and the room on its side, by the lying frame both ways:
                                                                 # key 1 lies there (upright it is out of reach)
         ("sqT", "stationT"), ("stationT", "sqT"),               # line 5
+        ("sqN", "stationN"), ("stationN", "sqN"),               # ... and now: optional as the hotel now
         ("theatreT", "pitT"), ("pitT", "stop2T"), ("stop2T", "pitT"),   # the stage door: a drop; door 2 of the 20
         ("theatreN", "pitN"), ("pitN", "stop2N"), ("stop2N", "pitN"),
         ("sqT", "stop2T"), ("stop2T", "sqT"), ("sqN", "stop2N"), ("stop2N", "sqN"),     # door 8 of the 10: door 1 of the 20

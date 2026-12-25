@@ -13,8 +13,10 @@ All of MAP10's town twice (tools/ajarthen.py, src/zscript/then.zs):
         observatory (library and dome: key 3 lies on the dome's floor); the
         museum (great hall, gallery, cellar; PINK's store a secret); the hotel
         (line 1, MAP02's excerpt as MAP10 has it, with MAP10's company and
-        pick-ups; optional, nothing the way out needs is in it). No station:
-        door 5 of the old bus is Doom's stone.
+        pick-ups; optional, nothing the way out needs is in it); the station
+        (line 5, MAP05's excerpt as MAP10 has it, with nine of MAP10's company
+        and its pick-ups cut to match; optional too, no YELLOW on its far
+        platform).
   THEN  forty years earlier, by day, NOW + OFF (12288 north): the new bus, the
         kiosk shut (its door a plain wall; behind its barred window the same
         room as NOW's, bare), the shelter, the depot (off its yard the
@@ -34,7 +36,7 @@ The 10's doors (south face 1..6, back 7 and 8), THEN / NOW:
   2  frame 121, RED hangs in it             / frame 101
   3  GREEN's far side, shut (no GREEN)      / the same
   4  frame 124, any door                    / frame 104, any door
-  5  the station (doorway 2)                / Doom's stone
+  5  the station (doorway 2)                / the station (doorway 11)
   6  frame 123, brass, any door, no twin    / MAP10's brass frame, stone in it
   7  frame 122                              / frame 102
   8  the 20's door 1 (doorway 4)            / the same (doorway 3)
@@ -270,11 +272,10 @@ for c in t.copies:
         MOUTHS[c.when, n + 1] = mouth
     if c.now:
         S.line(*south[3], upper="AJBN0")                                         # 4: the plate lost
-        stone(S, *south[4], (0, 1))                                              # 5: Doom's stone NOW (1: the hotel NOW)
         stone(S, *south[5], (0, 1), trim=BRASS)                                  # 6: MAP10's brass frame, stone in it
         stone(S, (288, -208), (352, -208), (0, -1), trim=BRASS)                  # ... and the shelter's, facing it
-        # (a lamp for GREEN, which is not in the level, is never lit: doors 3, 5 and 6 run nowhere NOW; 1 always runs)
-        ajarmap.route_board(S, (512, -56), [(1, None), (2, 101), (3, GREEN), (4, 104), (5, GREEN), (6, GREEN),
+        # (a lamp for GREEN, which is not in the level, is never lit: doors 3 and 6 run nowhere NOW; 1 and 5 always run)
+        ajarmap.route_board(S, (512, -56), [(1, None), (2, 101), (3, GREEN), (4, 104), (5, None), (6, GREEN),
                                             (7, 102), (8, None)], step=(0, -16))
     else:
         ajarmap.route_board(S, (512, -56), [(1, None), (2, 121), (3, GREEN), (4, 124), (5, None), (6, 123),
@@ -854,7 +855,7 @@ for c in t.copies:
         daylight(fs)
 
 # =================================================================================================================
-# THE HOTEL (line 1) AND THE STATION (line 5): THEN only, as MAP10 lifts them out, at peace
+# THE HOTEL (line 1) AND THE STATION (line 5) THEN, as MAP10 lifts them out, at peace (NOW's: below)
 # =================================================================================================================
 ft, fs = len(m.things), len(m.sectors)
 # (nothing is nailed up THEN: a door that an excerpt leaves behind is its own face, shut; the hotel's front doors
@@ -918,6 +919,35 @@ for a, b, tex in (((HX + 224, 0), (HX + 288, 0), ten.HOTEL["wall"]),
                   ((HX - 352, -64), (HX - 352, 0), ten.HROOM["wall"]), ((HX - 368, -64), (HX - 368, 0), "AJ2T1"),
                   ((HX - 1696, 848), (HX - 1632, 848), "AJ2KW")):
     over(Sn, a, b, tex)
+
+# =================================================================================================================
+# THE STATION NOW (line 5 of the old bus; PLAN.md, "MAP22: the station NOW behind door 5"): MAP10's station by the same
+# call as there and at the same place, which is THEN's less OFF, nailed up as there. An optional place, as the hotel:
+# no door, no key, no frame. MAP22's own against MAP10's: no YELLOW leaning on the far platform (he is never NOW before he
+# has taken it THEN: puzzle22) and no Stray door's place there (plain wall). The old bones of the company the turn brings
+# THEN come by the law (then.zs), each where it fell. Its things are laid after the hotel's, at the end of the fights.
+# =================================================================================================================
+_ft = len(m.things)
+station_now = ajarmap.excerpt(m, map_hinges5.m, (256, 64), SX, 0)
+STATION_ALL = m.things[_ft:]
+del m.things[_ft:]
+assert station_now[0] == station[0], ("the station's two times do not pair", station_now[0], station[0])
+ajarmap.doorway(Sn, 11, *MOUTHS[NOW, 5], (0, 1), 0, *station_now[0])
+over(Sn, (SX + 352, 0), (SX + 416, 0), "AJ5A1")
+# Nine of MAP10's 52 (the level's bound of 250 on "Resident"), each where MAP10 has it and there on the difficulties on which
+# MAP10 has it: its lowest one is given (skill=), so that none of them has a place in this level's thinning. MAP05's
+# coordinates. And of MAP10's pick-ups what pays for nine (budget, below); all else (lamps, barrels) comes as it stands
+STATION_COMPANY = [(3004, 256, 460), (3004, 120, 1100), (3004, 400, 1100), (3001, 460, 320), (3001, 128, 768),     # the concourse
+                   (58, 900, 640), (58, 1300, 700),                                                        # the tracks
+                   (69, 1440, 1150), (3005, 1000, 1160)]                                                   # the far platform
+STATION_PICKUPS = [(2001, 420, 100), (2008, 460, 100), (2011, 60, 110),                                    # the vestibule
+                   (2007, 256, 300), (2008, 384, 620),                                                     # the concourse
+                   (2023, 600, 440), (2008, 1264, 420), (8, 770, 60),        # platform 1: the berserk; the waiting room: the backpack
+                   (2012, 560, 990), (2008, 1664, 1240), (2012, 1250, 1250)]                               # the tracks, the far platform
+_ten = {(th["type"], th["x"] - SX, th["y"]): sk for th, sk in zip(ten.m.things, ten.m._skills())}
+_kept = {(th["type"], th["x"] - SX, th["y"]): th for th in STATION_ALL}
+STATION_NOW = [th for th in STATION_ALL if th["type"] not in MONSTERS | PICKUPS]
+STATION_NOW += [dict(_kept[k], skill=_ten[k]) for k in STATION_COMPANY] + [_kept[k] for k in STATION_PICKUPS]
 
 
 # --- walls that carry on (MAP10's rules 2 and 3, map_hinges10.py) ----------------------------------------------
@@ -1451,6 +1481,11 @@ _first = len(m.things)
 m.things += HOTEL_NOW
 mark("hotel now", _first)
 assert not [th for th in HOTEL_NOW if th.get("id") or th["type"] == ajarmap.BONES_T], "the hotel now: a tid, or fixed bones"
+# the station now (above), in the same way, after the hotel's
+_first = len(m.things)
+m.things += STATION_NOW
+mark("station now", _first)
+assert not [th for th in STATION_NOW if th.get("id") or th["type"] == ajarmap.BONES_T], "the station now: a tid, or fixed bones"
 
 # --- the budget, part by part: each part now pays for itself (ammunition at least 1.6 times its monsters' health
 # on "Resident"); the fights then (the square's waves, the districts', the last one) are paid for by the square
@@ -1467,7 +1502,7 @@ for level in (3, 1):
     idx = [i for i, p in PART_OF if p in PAY_THEN]
     BUDGET[("square, museum, observatory now and then", level)] = budget.reckon(
         [m.things[i] for i in idx], [SKILLS[i] for i in idx], level)
-for part in ("theatre now", "hotel now", "depot now", "stop2 now", "museum now", "observatory now",
+for part in ("theatre now", "hotel now", "station now", "depot now", "stop2 now", "museum now", "observatory now",
              "square, museum, observatory now and then"):
     r = BUDGET[(part, 3)]
     assert r["dmg"] >= 1.6 * r["hp"], budget.line(part, r, 3)
