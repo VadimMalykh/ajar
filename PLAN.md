@@ -564,8 +564,8 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
   same place forty years on", at the end. Not played by him. **Weak, his to judge**: the lamps' pools are faint on
   the asphalt; NOW's lane has two lamps more than MAP10 had.
 
-- **C: ~~lodgers in the new bus after the turn~~; ~~the hotel~~ and the station NOW (door 5 stays stone); PINK's
-  room.** Was proposed to drop: kept, see "Decided" (the lodger's rule for forty years is written in "Seen early, explained later" and
+- **C: ~~lodgers in the new bus after the turn~~; ~~the hotel~~ and ~~the station NOW~~ (built; doors 1 and 5 of the old bus
+  are open); PINK's room.** Was proposed to drop: kept, see "Decided" (the lodger's rule for forty years is written in "Seen early, explained later" and
   wants its own level).
   **Planned 2026-12-24 and started on Vadim's "Start the plan"** (no answer to its two questions: Claude's picks stand).
   What three readers found: MAP22's NOW is MAP10's night, and the two maps differed there in just these three things, so
@@ -591,10 +591,11 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
     door 3 (GREEN's shut far side; the level has no GREEN, so its portal is never emptied) takes him to the other time, both
     ways, from the level's start.** The mend is task `map22-door3-shut` (the GREEN half of `AjarDayReturn.ShutFar`, a check
     in MODE=27): **mended 2026-12-24** ("MAP22: the bus's door 3 let him through to the other time", at the end; `ShutFars` shuts at the level's start every far side whose colour has no door in the level; only GREEN's two lines had the fault).
-  - **The station NOW behind door 5**: owed, door 5 stays stone. **The design was put to him 2026-12-25** ("MAP22: the
-    station NOW behind door 5, the design", at the end); nothing is built until he answers its two questions: the company
-    (nine of MAP10's 52, or all 52 with the limit raised), and whether it has a secret on the arachnotron's bones.
-    Settled by the model: no rule for a leaning door is needed, he is never NOW before YELLOW is taken THEN.
+  - ~~**The station NOW behind door 5**~~ **built 2026-12-25** (task `map22-station-now`; "MAP22: the station NOW behind door
+    5, as built (2026-12-25)", at the end) on his "Ok go with station NOW", with Claude's picks on the two questions he did not
+    speak to: nine of MAP10's company, and plain (no sixth secret). MAP10's station stands behind the old bus's door 5, lamp 5
+    is lit, the company of the turn THEN lies there NOW as old bones where each fell. Optional: nothing the way out needs is
+    there. Not played by Vadim, and no fight fought there by hand.
 - ~~**The town THEN round MAP22's square (Vadim, 2026-12-11, his fourth play's document): "Also as we have city
   THEN, logical to have it in map22, right? Just gate can be closed, so we won't make map22 essentially bigger."**~~
   **Built 2026-12-11/12** (task `map22-gate`), the way he chose of three ("For map22 - 1 is ok"): a shut iron gate
@@ -75439,7 +75440,7 @@ the hole; played by hand: nothing of the finished version.
 street; MAP10's yard with the landing and the stair; and still whether the east parked bus moves (24 to the east
 shows two treads from the bus gate, 56 the whole flight; the same bus stands in MAP10 and MAP28).
 
-## MAP22: the station NOW behind door 5, the design (2026-12-25, Claude on Fable; put to Vadim, not answered, not built)
+## MAP22: the station NOW behind door 5, the design (2026-12-25, Claude on Fable; built the same day on Vadim's "Ok go with station NOW", with the picks A and plain: the next section)
 
 Facts by a reader on Opus (main at 34dd4f02; "computed" there means the generators imported in memory).
 
@@ -75471,6 +75472,82 @@ spectres, 2 lost souls, 2 cacodemons, a hell knight). MAP22 has 241 of at most 2
 **Offered, not in it unless he says so:** a sixth secret reached by the arachnotron's bones on the tracks (a step 24
 high by kennel.zs). Claude's advice: the plain place first, played together with the hotel NOW.
 
-**Waits for his word:** A or B; plain or with the secret. Also still his: his play of the hotel NOW (the rough worktree he
+**~~Waits for his word:~~** A or B; plain or with the secret: his word named neither, so Claude's picks, A and plain, were
+built. Still his: his play of the hotel NOW (the rough worktree he
 played on 2026-12-25 was cut before the hotel was merged, so that play did not cover it) and of PINK's room as finished;
 whether the east parked bus moves (not moved); MAP21's lift room, the shot through 104, the lodgers in 105 and 108.
+
+## MAP22: the station NOW behind door 5, as built (2026-12-25)
+
+Task `map22-station-now`, a worker on Opus; the design is the section above (Claude on Fable). Built on Vadim's "Ok go with
+station NOW" with Claude's picks for the two questions his word did not name: company A (nine), and plain (no sixth secret).
+Coordinates are NOW's; the station's own are MAP05's, + (3200, 0) here. THEN + 12288 in y.
+
+**In the level** (`tools/map_dayreturn.py`, "THE STATION NOW"). Door 5 NOW, at (192, 0), is a fixed doorway (number 11:
+line ids 161 and 261), both ways, onto MAP10's station: `ajarmap.excerpt` of `map_hinges5.m` by MAP10's call at MAP10's
+place, which is THEN's station less (0, 12288) exactly (asserted), nailed up as there. Compared with MAP10's sector by
+sector and line by line: the same 119 sectors, none different. MAP10 has two more, the recess and stub of its Stray door's
+place at (4288..4352, 1280), plain wall here. No line different but those of that place and the doorway's numbers. Nothing
+collided (0 overlaps).
+- *The company*, nine of MAP10's 52, each at MAP10's spot and there on the difficulties on which MAP10 has it (its lowest
+  one is given to the thing, so that none has a place in this level's thinning). In MAP05's coordinates, the lowest
+  difficulty in brackets: the concourse three zombies (256, 460) [2], (120, 1100) [1], (400, 1100) [3] and two imps
+  (460, 320) [1], (128, 768) [2]; the tracks two spectres (900, 640) [1], (1300, 700) [2]; the far platform a hell knight
+  (1440, 1150) [1] and a cacodemon (1000, 1160) [2]. No tid: the turn does not wake them. Four of them at skill 1, eight at
+  2, nine at 3.
+- *The pick-ups*, eleven of MAP10's where MAP10 has them: the shotgun, shells and a stimpack in the vestibule;
+  shells and a clip in the concourse; the berserk and shells on platform 1; the backpack in the waiting room; a medikit on the
+  tracks; shells and a medikit on the far platform. Left out: the box of shells on the tracks, three shells, a clip, two
+  medikits, six stimpacks. Lamps, barrels and pools of blood as MAP10's.
+- *Budget*, the part "station now": 9 monsters, 1380 health, ammunition 2.07 times that at skill 3 (3.77 at skill 1). At
+  1.6 or more, as every NOW part; the assert holds it.
+- *Monsters in the level* 128, 194, 250, 250 by skill (241 at 3 before): **the bound of 250 is now reached: nothing can be
+  added to MAP22 without taking something away or raising it.**
+- The things lie after the hotel's, the last of the fights: no thing of before differs in the package (`pkgdiff`: of things 0
+  only in main's).
+- *The route board NOW*: lamps 1 and 5 lit for good, 3 and 6 dark, 2, 4 and 7 by their frames, 8 as before.
+- *No YELLOW, no mark of it* where it leans THEN (4900, 1250), as designed.
+
+**The bones** are then.zs's law as it stands, no new code: each of the sixteen of the ambush THEN lies NOW at the twin of the
+spot it died on. As everywhere in MAP22, one still alive THEN shows as its bones too while the clocked door hangs nowhere.
+
+**The model** (`tools/puzzle22.py`): stationN and the walk sqN to stationN and back. 10 door actions, 3,215,472 states
+(3,081,648 before), 0 stuck; what can be lost for good is bayN and bayT, as before, so the NOW secret can be reached from every
+state. Under CPython in the build: 2,250 MB at its peak (the cap is 3 GB), 1,270 s on a machine under a load of 20 to 35.
+
+**Found on the way.**
+- *The arachnotron's bones are no step.* The design's offered secret (not built) stood on "the arachnotron's bones, a step 24
+  high". kennel.zs makes a step of bones of Mass 1000 or more, and an arachnotron's is 600: MODE 28 finds its bones and no
+  step in the station. A secret of that kind would need a baron, a hell knight or a mancubus on the tracks THEN.
+- *The concourse's five wake once he stands at door 5*, before he is through it: monsters see through an open door
+  (`AjarSense`), and an open doorway is one. MAP10's do the same.
+- They then hit one another in the doorway's line: in the first run of the test three of the five were dead before he had
+  shot. The fight there may be shorter than nine monsters sound.
+- *Bones and THEN's megasphere* do not meet: the megasphere is a pick-up THEN only; nothing of it is NOW.
+
+**MODE=28** (`tools/smoke_MAP22_28.cfg`, it quits on `ajar_done`; TIMEOUT=1200; `Station28` in `map22.zs`), 30 checks: the
+nine at MAP10's spots, none the square's; no door, key, frame or fixed bones, the berserk and the backpack, YELLOW leaning
+THEN alone, one portal line in the place; lamp 5 lit (and 1, not 3 and 6); the turn wakes none of the nine; in by door 5 by
+real movement; each group sees him, wakes and is shot; on foot the concourse, the far platform (at the Stray door's place he
+meets a wall, at YELLOW's USE finds nothing), down on to the tracks, up the steps, out by door 5; THEN all sixteen come, none has
+bones NOW while it lives and the times are joined, all killed: 16 of 16 at their twins, 0.0 off. Eleven views on the way.
+
+**Checks** (the package of the committed code, against main's of 1dd714fe):
+- `./build.sh` rc 0: the proof above; squarecheck's summary the same as main's (MAP29 NOW against MAP22 NOW 2, main's own, else
+  0); doorfacecheck 0. `pkgdiff`: of 8539 entries `MAP22.wad` and `map22.zs` alone differ; the classic package is main's to
+  the byte.
+- Smoke, 0 failed in each: MAP22 MODE 28 30 checks, 1 124, 2 14, 8 34, 9 34, 20 607 (five secrets), 23 4, 24 27, 25 24, 26 86,
+  27 3; MAP10 MODE 3 its sixteen, out by the secret exit (the control).
+- `portalcheck.py --shown`: eleven portals named, as on main. Main's 202 (BLUE's far side NOW, which saw the closed head over
+  door 5's stone) is gone; the new 161 is door 5 NOW: the square's east strip at (632, 168), the same one sector for the same
+  reason as MAP10's door 5 (152) and THEN's (152) have, and as the hotel's 160 was taken. The station's side (261) is clean.
+- `mapcheck.py`: 34 problems, line for line main's (run on both); no new SLOT. `thingcheck` 0; `itemcheck` the one OUT OF REACH of
+  before (the soulsphere on the lobby's gallery THEN).
+
+**Not checked:** nothing played by hand; no fight fought in the station by hand or by the fought walk; the frame rate (the
+hotel's measure was about a quarter more script time for twelve monsters and an open door); a monster led in or out through door
+5; save and load. The ammunition count (`tools/ammocount/map22.py`, made beside this task) does not know this part.
+
+**His to judge when he plays:** whether nine are enough for so big a place, or it feels empty beside MAP10's 52; the supplies
+there; whether the bones on the tracks and the far platform are read as the ones he shot THEN; and the plain far platform:
+whether he wants something at its end (the sixth secret, with bones that are a step).
