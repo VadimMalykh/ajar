@@ -743,15 +743,14 @@ class SleepingDogsTest : EventHandler
 		fw.spare.Clear();
 		for (int i = 0; i < 6; i++) if (TIDS[i] != but) fw.spare.Push(TIDS[i]);
 	}
-	// the fought walk's switch for its own tests, off (0) else, added up: 1 he comes to the front of the guards' passage with
-	// room for shells, and one hell knight more comes at him over the hall as soon as a guard wakes, or else as he is about
-	// to go in; 2 his errands are let into the guards' rooms, as before 2026-12-25; 4 cut short once he has led the guards
-	// THEN; 8 his errands kept out one step longer, until he stands in the antechamber
-	int FoughtCase() { let c = CVar.FindCVar("ajar_m23fought"); return fought && c ? c.GetInt() : 0; }
+	// the fought walk's switch for its own test, off (0) else: 1 the case that woke the guards too early is forced: he comes to
+	// the front of their passage with room for shells, and one hell knight more comes at him over the hall as soon as a
+	// guard wakes, or else as he is about to go in; the run ends once he has led the guards THEN
+	bool Forced() { let c = CVar.FindCVar("ajar_m23fought"); return fought && c && c.GetInt(); }
 	bool forcedFight, guardsSaid;
 	void ForceCase(Actor mo)
 	{
-		if (!(FoughtCase() & 1)) return;
+		if (!Forced()) return;
 		int n = mo.CountInv("Shell") - 20;
 		if (step == HALLSTEP && n > 0 && (mo.pos.xy - (128, 1150)).Length() < 200) { mo.TakeInventory("Shell", n); Info(String.Format("forced: %d shells taken from him, %s", n, Where(mo))); }
 		if (forcedFight || (step != HALLSTEP && step != HALLSTEP + 1)) return;
@@ -790,7 +789,7 @@ class SleepingDogsTest : EventHandler
 		if (!fw.spare.Size())
 		{
 			Spares(fw);
-			if (!(FoughtCase() & 2)) fw.KeepOut(0, 1216, 1024, 1472);
+			fw.KeepOut(0, 1216, 1024, 1472);      // the guards' passage and rooms, until he stands in them (Walk)
 		}
 		ForceCase(mo);
 		if (hasWas && crossStep != step && (mo.pos.xy - was).Length() > JUMP)
@@ -1121,9 +1120,10 @@ class SleepingDogsTest : EventHandler
 		if (S()) { Check("intoTheHall", mo.pos.y > 592 && !InThen(mo), Where(mo)); Next(); }
 		// --- the guards: the clocked door in 104; they are led THEN and penned; the door down
 		if (S()) Go(mo, 128, 1150);
-		// (MODE=60: from here on his errands may take him into the guards' rooms: he goes in himself)
+		// (MODE=60: his errands may take him about the guards' rooms once he stands in them, not before: from the hall he would
+		// wake the guards, walk back out and meet them in the passage)
 		if (fought && step == HALLSTEP + 1 && !entered) GuardsAsleep();
-		if (fought && step == HALLSTEP + ((FoughtCase() & 8) ? 2 : 1)) AjarFoughtWalk.Get().KeepOutOver();
+		if (fought && step == HALLSTEP + 2) AjarFoughtWalk.Get().KeepOutOver();
 		if (S()) Go(mo, 128, 1320);
 		if (S()) Go(mo, 40, 1376);
 		if (fought && step == HALLSTEP + 3 && !guardsSaid) { guardsSaid = true; Info("before the clocked door hangs: " .. GuardsNow()); }
@@ -1138,7 +1138,7 @@ class SleepingDogsTest : EventHandler
 		{
 			Check("guardsWingThen", InThen(mo) && mo.pos.x < 400 && NowY(mo) > 1280 && NowY(mo) < 1472, Where(mo));
 			Next();
-			if (FoughtCase() & 4) { Console.Printf("AJARTEST cut short: checks=%d fails=%d", checks, fails); AjarFoughtWalk.Get().Finish(PlayerPawn(mo), "cut short"); }
+			if (Forced()) { Console.Printf("AJARTEST cut short: checks=%d fails=%d", checks, fails); AjarFoughtWalk.Get().Finish(PlayerPawn(mo), "cut short"); }
 		}
 		if (S()) GoT(mo, 208, 1440);
 		// (MODE=60: he can be hurt, so he does not wait among them: sideways through the turnstile at once, and waits in the
