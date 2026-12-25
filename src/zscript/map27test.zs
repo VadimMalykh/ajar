@@ -5736,8 +5736,10 @@ class Map27Test : HingeTest
 			checked25[k] = true;
 			string nm = String.Format("%s%s%d", who, lastMD25 > 0 ? "Rise" : "Fall", at[i]);
 			Line x = L(AX + 4);
+			// (the face: the mode is all in the still house, before Doom is out, where the night room's door AFTER has VIOLET's
+			// face, AJHIB5, as on the eve: hinge.zs FaceAfter; id's BIGDOOR6, AJHB5, only after the break. Until 2026-12-21 AJHB5)
 			if (yard) Check(nm .. "PortalOn", LinkedTo(AF + 1, AX + 4), String.Format("open %.1f; ", o) .. Line_(AF + 1));
-			else Check(nm .. "SlaveDoor", x.sidedef[0].GetTexture(Side.mid).IsNull() && abs(Opening(sb25) - o) <= 2 && Tex(x, Side.top) ~== "AJHB5" && LinkedTo(AX + 4, AF + 1) && !(x.flags & Line.ML_BLOCKING),
+			else Check(nm .. "SlaveDoor", x.sidedef[0].GetTexture(Side.mid).IsNull() && abs(Opening(sb25) - o) <= 2 && Tex(x, Side.top) ~== "AJHIB5" && LinkedTo(AX + 4, AF + 1) && !(x.flags & Line.ML_BLOCKING),
 				String.Format("open %.1f, slave %.1f; ", o, Opening(sb25)) .. Line_(AX + 4));
 		}
 	}
