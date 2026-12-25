@@ -30,3 +30,10 @@ Run as MAP22's: `python3 /a/map21.py extract <ajar.pk3> <textmap>` once, then wi
 orders | built | places | skills` (`ORDER=walk|model|best|worst`, `CYBER=0` with the cyberdemon left alive, `MORE=1` with the open side rooms, `COME=1` with the bay's and optics'
 companies come out to the corridor); `python3 /a/map21runs.py <out of tools/fought.sh MAP21 50> [fights]`. The map as counted there was short; since the task `map21-pistol-start` (the same day) its two
 things lie in the level (`BUILT`), and `built` reckons it as it is and without them.
+
+**MAP28's** (task `map28-ammo-count`, 2026-12-25): `map28.py` (its geometry is `map29.py`'s, imported) and `map28runs.py` (with `map29runs.py`'s parse).
+Run as MAP29's: `python3 /a/map28.py extract <ajar.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map28.py table | items | monsters | walk | sim |
+places | start | edge | mend` (`ORDER=walk|green|violet`, the last part's three orders; `HALL=1`, `ASIDE=1`, `SECRETS=1` with what lies off the way, `STAND=1` with
+NOW's companies met where they stand); `needs` asks the last part's model and wants `tools/` mounted at /tools. `python3 /a/map28runs.py <out of tools/fought.sh MAP28 54>`.
+Its mend 2 (a plasma rifle, three cell packs, a box of shells) is built since (task `map28-pistol-start`, the same day): the count reads it from the level,
+cells count, and `mend` prints the level as it is beside the level without the five (`BUILT`).
