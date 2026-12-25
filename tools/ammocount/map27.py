@@ -9,7 +9,9 @@ numbers are map29.py's, imported. MAP27 is in the classic package only.
   walk       the way reckoned part by part (AIM=1.25, SKILL=3, START=sh,bu,ro,ce, ROOMS=0|1|2, HEAR=0|1, TOUR=0|1: the first hall gone round)
   sim        short by, at the aims 1, 1.25, 1.6, 2, on the ways of going it; who hears him; the skills
   start      what he must bring for never being short, on the way alone
-  mend       the optionsA shell is 70 of health, a bullet 10, a rocket 100, a cell 22 (budget.py)."""
+  mend       the options on top of the map as built (1b is in it since 2026-12-25: the TEXTMAP must be a package's from then on); at SKILL=4
+             (Night shift) what its own boxes would do
+A shell is 70 of health, a bullet 10, a rocket 100, a cell 22 (budget.py)."""
 import sys, os, math, heapq, zipfile, struct
 from collections import Counter, defaultdict
 import map29 as g
@@ -373,15 +375,16 @@ if __name__ == '__main__':
     if what == 'mend':
         SH, BU, PL = 2049, 2048, 2004
         def opt(n, ex, less=()): print(f"{n:86}", ' | '.join(f"{w} {sim(1.25, f, ST, extra=ex, less=less)[0]:3.0f} ({sim(1.6, f, ST, extra=ex, less=less)[0]:3.0f})" for w, f in (('the way', ()), ('the first hall round', HALL), ('the rooms', ROOMS1))))
-        opt('as it is', ())
-        opt('1a a box of shells by the shotgun, in the hall he starts in', ((0, SH),))
-        opt('1b that, and two boxes of shells in the gatehouse on the eve', ((0, SH), (4, SH), (4, SH)))
-        opt('1c that, and a third by the ten-year door AFTER', ((0, SH), (4, SH), (4, SH), (12, SH)))
+        opt('as built (1b: a box of shells by the shotgun, two in the gatehouse on the eve)', ())
+        opt('1c and one more by the ten-year door AFTER', ((12, SH),))
         opt('2a the plasma rifle in the gatehouse passage on the eve, off its side ledge', ((4, PL),))
-        opt('2b that, and a box of shells by the shotgun', ((0, SH), (4, PL)))
-        opt('2c that, and the cells of corridor 50\'s north end beside it', ((0, SH), (4, PL), (4, 2047)))
-        opt('2d that, and a box of shells by the ten-year door AFTER', ((0, SH), (4, PL), (4, 2047), (12, SH)))
+        opt('2c that, and the cells of corridor 50\'s north end beside it', ((4, PL), (4, 2047)))
+        opt('2d that, and a box of shells by the ten-year door AFTER', ((4, PL), (4, 2047), (12, SH)))
         opt('3a the six behind the fire door without their cacodemon', (), ((3, 3005),))
-        opt('3b that, and 1a', ((0, SH),), ((3, 3005),))
+        if SK == 4:
+            box = lambda *ks: tuple((k, SH) for k in ks)          # (parts of WAY: 0 the start, 3 the six, 12 to the round hall, 13 the octagon, 15 the gatehouse, 16 the hall)
+            opt('Night shift: 7 boxes more: the six 1, to the round hall 2, the octagon 2, the south-east hall 2', box(3, 12, 12, 13, 13, 16, 16))
+            opt('and 1 more by the shotgun', box(0, 3, 12, 12, 13, 13, 16, 16))
+            opt('and 1 in the gatehouse AFTER', box(0, 3, 12, 12, 13, 13, 15, 16, 16))
         for n, sk in (('the six behind the fire door let be (he runs past them)', (3,)), ('the ledges\' lost souls and cacodemon let be', (4,)), ('both', (3, 4)), ('the whole eve let be', (3, 4, 7, 9))):
             print(f"{n:86}", ' '.join(f"{a}: {sim(a, (), ST, skip=sk)[0]:.0f}" for a in (1.25, 1.6)))
