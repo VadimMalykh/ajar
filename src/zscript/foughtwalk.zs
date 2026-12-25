@@ -65,6 +65,7 @@ class AjarFoughtWalk : EventHandler
 		if (m == 54 && level.mapname ~== "MAP28") return true;
 		if (m == 62 && level.mapname ~== "MAP24") return true;
 		if (m == 64 && level.mapname ~== "MAP20") return true;
+		if (m == 66 && level.mapname ~== "MAP19") return true;
 		return ((m == 47 || m == 48) && level.mapname ~== "MAP30") || (m == 20 && level.mapname ~== "MAP17") || (m == 50 && level.mapname ~== "MAP21")
 			|| (m == 52 && level.mapname ~== "MAP29")
 			|| (m == 56 && level.mapname ~== "MAP27")
