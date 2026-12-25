@@ -24,6 +24,7 @@ The morning (stage 1: src/zscript/map29.zs):
                     glow on the wall), one frame for each minute of STEPS: AJ2A A..Z the first 26, AJ2B A.. the rest
   sprites AJ2C, AJ2D  the same faces without the glow, a brass rim: the lobby's clock, laid over the painted dial of AJ29CK
   sprites AJ2EA0    a bar of the gate, fallen (a flat sprite on the ground)
+  sprites AJ3N, AJ3Y  the market hall's clock (MAP29, MAP30 NOW), the same hours, four times as fine (market_face)
   textures/AJ29TL   the plates beside the strongroom door, 128 by 336 (MAP01's hall wall, as AJ29CK): two brass plates,
                     TIME LOCK / OPENS 11.45 A.M. (the morning's time: the clocks stand at 23.50, ten to midnight) at 104..76
                     over the floor (the plate under it, from 2026-12-10, went with the benches' waits)
@@ -222,6 +223,93 @@ def indoor_face(v):
     im = Img(40, 40, (0, 0, 0, 0))
     gfx_clock.face(im, 19.5, 19.5, 16, (150, 118, 50), (240, 236, 222), (30, 28, 26), hm=(v // 60, v % 60), rim_w=2,
                    marks="bars", boss=(200, 40, 30))
+    return im
+
+
+MARKET_PX = 4           # the market hall's clock: its picture this many times the lobby's face (40), its actor's scale so less
+
+
+def _market_dial(cache=[]):
+    """The market clock without its hands, 160 by 160: 3 by 3 samples a point (so that the rim is round and smooth at
+    the size it hangs), as lists [r, g, b, a]. From outside in: its shadow on the wall below it, the brass rim (round
+    in section, lit from above), a dark bezel, the dial with the rim's shade along its top, the minutes' ticks, the
+    hours' bars, the quarters' longer and wider."""
+    import math
+    if cache:
+        return cache[0]
+    N = 40 * MARKET_PX
+    c0 = N / 2 - 0.5
+    brass, ink = (168, 130, 54), (30, 28, 26)
+
+    def at(x, y):
+        dx, dy = x - c0, y - c0
+        d = math.hypot(dx, dy)
+        if d > 72:
+            s = math.hypot(dx - 2, dy - 5)
+            return (18, 14, 12, 0.5 * min(1.0, (75 - s) / 4)) if s < 75 else (18, 14, 12, 0.0)
+        a = math.atan2(dx, -dy)
+        if d > 63:                                                  # the rim
+            n = (d - 67.5) / 4.5                                    # -1 its inner edge, 1 its outer
+            lit = 0.95 + 0.5 * n * math.cos(a + 0.5) + 0.22 * (1 - n * n)
+            return shade(brass, max(0.45, min(1.5, lit))) + (1.0,)
+        if d > 61:
+            return (46, 36, 22, 1.0)
+        k = round(a / (math.pi / 30)) % 60                          # the marks, by the nearest minute
+        b = k * math.pi / 30
+        along, across = dx * math.sin(b) - dy * math.cos(b), abs(dx * math.cos(b) + dy * math.sin(b))
+        long, half = (40, 2.8) if k % 15 == 0 else (46, 1.8) if k % 5 == 0 else (54, 0.6)
+        if long <= along <= 58 and across <= half:
+            return ink + (1.0,)
+        return shade((240, 236, 222), 1.0 - 0.22 * max(0.0, (math.hypot(dx - 1, dy - 5) - 55) / 11)) + (1.0,)
+
+    px = [_mean([at(x + (i - 1) / 3, y + (j - 1) / 3) for i in range(3) for j in range(3)]) for y in range(N) for x in range(N)]
+    cache.append(px)
+    return px
+
+
+def _mean(s):
+    """The samples' colour, weighed by how solid each is, and their mean alpha."""
+    a = sum(v[3] for v in s)
+    if a <= 0:
+        return [18, 14, 12, 0]
+    return [int(sum(v[i] * v[3] for v in s) / a) for i in range(3)] + [int(round(255 * a / len(s)))]
+
+
+def market_face(v):
+    """The market hall's clock at minute v (Vadim, 2026-12-25, MAP30: "problem with the clock"; until then indoor_face,
+    40 pixels blown up three times): the lobby clock's face drawn at MARKET_PX times its size."""
+    import math
+    import gfx_clock
+    N = 40 * MARKET_PX
+    c0 = N / 2 - 0.5
+    im = Img(N, N, (0, 0, 0, 0))
+    im.px = [list(p) for p in _market_dial()]
+    ah, am = gfx_clock.angles((v // 60, v % 60))
+    hands = ((ah, 35, 3.4, 2.6), (am, 53, 2.4, 1.5))                # angle, length, half its width at the boss, at the tip
+
+    near = [(math.sin(a), math.cos(a), n) for a, n, _, _ in hands]
+
+    def on(x, y):
+        for a, n, w0, w1 in hands:
+            along, across = x * math.sin(a) - y * math.cos(a), abs(x * math.cos(a) + y * math.sin(a))
+            if -9 <= along <= n and across <= w0 + (w1 - w0) * max(0.0, along) / n:
+                return True
+        return False
+
+    for y in range(N):
+        for x in range(N):
+            dx, dy = x - c0, y - c0
+            if not any(-13 <= dx * sa - dy * ca <= n + 4 and abs(dx * ca + dy * sa) <= 8 for sa, ca, n in near):
+                continue                                            # (clear of both hands, their shadows and the boss)
+            p = im.px[y * N + x]
+            S = [((i - 1) / 3, (j - 1) / 3) for i in range(3) for j in range(3)]
+            dark = sum(on(dx + i - 1.5, dy + j - 2.5) for i, j in S) / 9            # the hands' shadow on the dial
+            hand = sum(on(dx + i, dy + j) for i, j in S) / 9
+            red = sum(math.hypot(dx + i, dy + j) <= 4.5 for i, j in S) / 9
+            for i in range(3):
+                q = p[i] * (1 - 0.22 * dark)
+                q += ((30, 28, 26)[i] - q) * hand
+                p[i] = int(q + ((190, 44, 34)[i] - q) * red)
     return im
 
 
@@ -656,6 +744,7 @@ def make(out):
         L = chr(65 + k % 26)
         out[f"sprites/{a}{L}0.png"] = GN.clock(v, "going").png(grab=(20, 40))
         out[f"sprites/{b}{L}0.png"] = indoor_face(v).png(grab=(20, 40))
+        out[f"sprites/{'AJ3N' if k < 26 else 'AJ3Y'}{L}0.png"] = market_face(v).png(grab=(20 * MARKET_PX, 40 * MARKET_PX))
 
     im = hall(336)                                                     # a brass plate: TIME LOCK / OPENS 11.45 A.M. at 104..76
     plate = (182, 150, 78)                                             # over the floor (over the rail; 108 wide, as when a second

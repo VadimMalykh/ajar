@@ -8,7 +8,7 @@
 // MAP29's town (tools/map_secondfix_town.py): the street to the viaduct (y -3840), the picture house x 1104..2048, y
 // -3584..-3104 (its front open at x 2048, y -3408..-3280, the foyer at 48, the auditorium x 1136..1648 in tiers, its back
 // exit x 1104..1136, y -3552..-3488), the market x 2400..3232, y -3760..-3088 (gateways y -3616..-3488, -3360..-3232),
-// the arcade x 1560..2048, y -1600..-1472, the back lane L1 x 1432..1560, y -2976..-800 (the dock's gate at y -800,
+// the arcade x 1560..2048, y -1776..-1648, the back lane L1 x 1432..1560, y -2976..-800 (the dock's gate at y -800,
 // shut), L2 and L3 to the back exit. AFTER: R2 also the arcade and L1 north of y -1776 (Doom's wall across L1 a strip y
 // -1792..-1776 as the street's), R3 all south of it. Frames: a 105 in the square's south side (x 1920..1984, y 80), b
 // 106 in the auditorium's south wall (x 1184..1248, y -3572, facing north), c 107 in the market hall's east wall under
@@ -89,6 +89,7 @@
 //    3, 5 and 10 s); the box of shells by frame b NOW, the rocket launcher in the theatre's green room AFTER, each there and taken.
 //    51 the same company with not a shot fired: he steps in by the south gateway, and they wake by sight alone.
 // 50 its views (smoke_MAP30_50.cfg): the market's doorways from the street, the company asleep; the box; the green room.
+// 52 the time label from the time capsule on: looptest.zs mode 23, handed over at once (task notes-1225).
 
 class Map30Test : EventHandler
 {
@@ -369,6 +370,7 @@ class Map30Test : EventHandler
 		else if (mode == 46) RawFrameViews(mo);   // BEFORE's frames builders' doorways (task story-frames)
 		else if (mode == 49 || mode == 51) AmmoWay(mo);         // the market's company kept in, the box, the launcher (task map30-ammo-way)
 		else if (mode == 50) AmmoViews(mo);       // ... their views
+		else if (mode == 52 && tic == 2 && lt) lt.TakeOver(23);     // the time label from the capsule on (looptest.zs mode 23)
 		Drive(mo);
 	}
 
@@ -1033,12 +1035,12 @@ class Map30Test : EventHandler
 			else if (T() == 50) { Keys(); Check("groundDockGateShut" .. tn, mo.pos.y - yt < -800 - 15, Where(mo)); gLeg++; Next(); }
 			break;
 		case 8:     // back down the lane, through the arcade to the street
-			if (T() == 0) { G(1496, -1536); G(1600, -1536); G(1800, -1536); }
-			else if (T() > 0 && Arrived() && Near(mo, 1800, -1536, t) && wx.Size() == 3) { Check("groundInTheArcade" .. tn, SectorAt(1800, -1536 + yt).CenterCeiling() <= 200 + 8, Where(mo)); G(2100, -1536); }
-			else if (Upto(Arrived() && Near(mo, 2100, -1536, t), 1000, "groundArcade" .. tn, Where(mo))) gLeg++;
+			if (T() == 0) { G(1496, -1712); G(1600, -1712); G(1800, -1712); }
+			else if (T() > 0 && Arrived() && Near(mo, 1800, -1712, t) && wx.Size() == 3) { Check("groundInTheArcade" .. tn, SectorAt(1800, -1712 + yt).CenterCeiling() <= 200 + 8, Where(mo)); G(2100, -1712); }
+			else if (Upto(Arrived() && Near(mo, 2100, -1712, t), 1000, "groundArcade" .. tn, Where(mo))) gLeg++;
 			break;
 		case 9:     // across into the market by its north gateway
-			if (T() == 0) { G(2240, -1536); G(2240, -3296); G(2380, -3296); G(2600, -3312); }
+			if (T() == 0) { G(2240, -1712); G(2240, -3296); G(2380, -3296); G(2600, -3312); }
 			else if (Upto(Arrived() && Near(mo, 2600, -3312, t) && mo.pos.z == 8, 1500, "groundMarket" .. tn, Where(mo))) gLeg++;
 			break;
 		case 10:    // and back to the square
@@ -1119,7 +1121,7 @@ class Map30Test : EventHandler
 	//  62 NOW: the route board and its names
 	//  63 THEN: the route board and its names
 	static const double VX[] = { 2224, 2224, 2370, 2016, 1620, 1216, 2160, 2600, 3130, 2110, 1496, 1496, 1496, 2224, 2224, 2370, 2016, 1620, 1216, 2160, 2600, 3130, 2110, 1496, 1496, 1496, 2224, 2224, 2370, 2016, 1620, 1216, 2160, 2600, 3130, 2110, 1496, 1496, 1496, 2224, 2224, 2370, 2016, 1620, 1216, 2160, 2600, 3130, 1496, 1496, 2110, 2224, 2370, 1620, 1216, 2600, 3130, 1496, 2496, 2608, 2608, 2608, 2600, 2600 };
-	static const double VY[] = { -2980, -3780, -3344, -3344, -3280, -3470, -3424, -3312, -3424, -1536, -1536, -1536, -1000, -2980, -3780, -3344, -3344, -3280, -3470, -3424, -3312, -3424, -1536, -1536, -1536, -1000, -2980, -3780, -3344, -3344, -3280, -3470, -3424, -3312, -3424, -1536, -1536, -1536, -1000, -2980, -3780, -3344, -3344, -3280, -3470, -3424, -3312, -3424, -1640, -1960, -1536, -2980, -3344, -3280, -3470, -3312, -3424, -1640, 536, 590, 590, 590, 600, 600 };
+	static const double VY[] = { -2980, -3780, -3344, -3344, -3280, -3470, -3424, -3312, -3424, -1712, -1712, -1712, -1000, -2980, -3780, -3344, -3344, -3280, -3470, -3424, -3312, -3424, -1712, -1712, -1712, -1000, -2980, -3780, -3344, -3344, -3280, -3470, -3424, -3312, -3424, -1712, -1712, -1712, -1000, -2980, -3780, -3344, -3344, -3280, -3470, -3424, -3312, -3424, -1640, -1960, -1712, -2980, -3344, -3280, -3470, -3312, -3424, -1640, 536, 590, 590, 590, 600, 600 };
 	static const double VA[] = { 270, 90, 180, 180, 205, 270, 0, 350, 0, 180, 90, 270, 90, 270, 90, 180, 180, 205, 270, 0, 350, 0, 180, 90, 270, 90, 270, 90, 180, 180, 205, 270, 0, 350, 0, 180, 90, 270, 90, 270, 90, 180, 180, 205, 270, 0, 350, 0, 270, 90, 180, 270, 180, 205, 270, 350, 0, 270, 330, 270, 270, 270, 0, 0 };
 	static const double VP[] = { 0, 0, -4, 0, 4, 0, -4, -6, 0, 0, 0, 0, 0, 0, 0, -4, 0, 4, 0, -4, -6, 0, 0, 0, 0, 0, 0, 0, -4, 0, 4, 0, -4, -6, 0, 0, 0, 0, 0, 0, 0, -4, 0, 4, 0, -4, -6, 0, 0, 0, 0, 0, -4, 4, 0, -6, 0, 0, 0, 0, 0, 0, -14, -14 };
 	static const int VT[] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 1, 0, 1 };
@@ -1660,7 +1662,7 @@ class Map30Test : EventHandler
 	//   16..19 each broken roofline up close, looking up at it across the street: the store's (west), the east houses',
 	//   the safe deposit's (east), the west houses' (R1, R2, R3, R3). After the free shots cameras 4, 14..19 NOW, then THEN.
 	static const double TX[] = { 2496, 2300, 2330, 2224, 2224, 2300, 2180, 2370, 2016, 1620, 2600, 2110, 1496, 2224, 2224, 2330, 2150, 2200, 2300 };
-	static const double TY[] = { 536, 450, 240, -700, -700, -1536, -2560, -3344, -3344, -3280, -3312, -1536, -1300, 32, -3460, -1650, -2450, -3350, -3200 };
+	static const double TY[] = { 536, 450, 240, -700, -700, -1712, -2560, -3344, -3344, -3280, -3312, -1712, -1300, 32, -3460, -1650, -2450, -3350, -3200 };
 	static const double TA[] = { 180, 270, 145, 270, 90, 180, 45, 180, 180, 205, 350, 180, 270, 270, 90, 116, 65, 64, 244 };
 	static const double TP[] = { 0, 0, 0, 0, 0, 0, -4, -4, 0, 4, -6, 0, 0, 0, 0, -14, -12, -12, -12 };
 	static const int TAKEN_CAMS[] = { 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 };      // (indices: cameras 2, 4..19)
@@ -3962,9 +3964,9 @@ class Map30Test : EventHandler
 				String.Format("%d; THEN %s, NOW %s", CountOf("Map30PorchClock"), SprOf(OneOf("Map30PorchClock", T_T)), SprOf(OneOf("Map30PorchClock", T_N))));
 			Check("porchLamp", LampAt(2376, -2462, T_N) == 1 && LampAt(2376, -2462, T_T) == 2,
 				String.Format("NOW %d, THEN %d (1 lit, 2 grey)", LampAt(2376, -2462, T_N), LampAt(2376, -2462, T_T)));
-			Check("marketClockNow", CountOf("Map29TownClock") == 0 && CountOf("Map30Clock", T_N) == 1 && SprIs(OneOf("Map30Clock", T_N), 'AJ2D', 22)
+			Check("marketClockNow", CountOf("Map29TownClock") == 0 && CountOf("Map30Clock", T_N) == 1 && SprIs(OneOf("Map30Clock", T_N), 'AJ3Y', 22)
 				&& SprIs(OneOf("Map30Clock", T_T), 'AJ3Z', 0) && SprIs(OneOf("Map30Clock", T_B), 'AJ3Z', 1),
-				String.Format("NOW %s (MAP29's 11.45: AJ2D W), THEN %s, BEFORE %s; MAP29's %d", SprOf(OneOf("Map30Clock", T_N)),
+				String.Format("NOW %s (MAP29's 11.45: AJ3Y W), THEN %s, BEFORE %s; MAP29's %d", SprOf(OneOf("Map30Clock", T_N)),
 				SprOf(OneOf("Map30Clock", T_T)), SprOf(OneOf("Map30Clock", T_B)), CountOf("Map29TownClock")));
 			let fm = Map30Film.Get();
 			Check("filmCamera", fm && fm.cam && TimeOf(fm.cam) == T_N && (fm.cam.pos.xy - (2240, 104)).Length() < 0.5 && abs(fm.cam.pos.z - FloorAt((2240, 104)) - 64) < 0.5
@@ -4358,7 +4360,13 @@ class Map30Test : EventHandler
 		2230, -1400, 182, 0, 1,     //  8 THEN straight on: the board doors
 		2230, -1400, 182, 0, 2,     //  9 BEFORE
 		2230, -1400, 182, 0, 3,     // 10 AFTER
-		2120, -1250, 240, 0, 1      // 11 THEN close, at a slant
+		2120, -1250, 240, 0, 1,     // 11 THEN close, at a slant
+		// one wall (task arcade-one-wall, 2026-12-25; Vadim's two spots): the block between THE ARCADE and the gate
+		2100, -1724, 159, 0, 0,     // 12 NOW THE ARCADE's mouth from the pavement, the block's street end at the right
+		2140, -1365, 212, -4, 0,    // 13 NOW from the lamp before the gate: the mouth, the three shops, the bars
+		2090, -1345, 228, 0, 0,     // 14 NOW close: the arcade's south wall behind the bars, the shops beside them
+		2330, -1530, 180, -8, 0,    // 15 NOW the front from across the street
+		2140, -1365, 212, -4, 1     // 16 THEN as 13
 	};
 	void OtherViews(Actor mo)
 	{

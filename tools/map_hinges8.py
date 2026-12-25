@@ -408,7 +408,7 @@ over((736, -640), (736, -512), STREET)
 STREET8 = (736, -1600, 1088, -288)
 STREET8_N = (736, -288, 928, -48)
 STREET8_LAMPS = ((760, -64), (760, -544), (760, -1024), (760, -1504), (1064, -304), (1064, -944), (1064, -1264))
-LANE8 = (560, -848, 736, -720)
+LANE8 = (560, -960, 736, -832)          # (y -848..-720 until task arcade-one-wall: the passage moved)
 KERB8, SLABS8, ROAD8 = ("AJ28DKB", "AJJ1PV", "AJJ1AS") if LOOK else ("AJTRIM", ARCF, "AJ8XR")
 EAST8 = dict(wall="AJ9XS") if LOOK else {}               # the east side's houses (map_secondfix.HOUSES_E)
 
@@ -434,7 +434,7 @@ m.sector(rect(LANE8[0] + 64, LANE8[1], LANE8[2], LANE8[3]), floor=8, ceil=512, l
          ftex=SLABS8, ctex="F_SKY1")
 pieces(("AJ9XSA" if LOOK else "AJ8XSA",), 1088, (-1216, -960, -704, -448), "y")      # the east side's lit windows
 pieces(("AJ8XSA",), 928, (-192,), "y")
-pieces(("AJ8XSA",), 736, (-960, -320), "y")
+pieces(("AJ8XSA",), 736, (-1088, -320), "y")
 # the kiosk (secret), seen through bars: shoot its bell
 m.sector(rect(-976, -688, -720, -496), ceil=112, light=170, color=ROSE, wall=KIOSKW, special=1024)
 bolted((-704, -672), (-704, -608), (-1, 0), 0, KIOSK, "XT", "XN")
