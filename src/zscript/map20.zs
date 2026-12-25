@@ -1284,8 +1284,8 @@ class HighWaterTest : EventHandler
 			return false;
 		}
 		if (l < 8 && (!last || mo.vel.xy.Length() < 1.5) || !last && l < 14) return true;
-		// the exit door on the way: USE while it is not open
-		if (legFrom >= 0 && ExitWay(legFrom, p) && ExitDoorOpening() < 56 && abs(mo.pos.x - 6064) < 60)
+		// the exit door on the way: USE while it is not open (not when a fight has taken him past it already)
+		if (legFrom >= 0 && ExitWay(legFrom, p) && ExitDoorOpening() < 56 && abs(mo.pos.x - 6064) < 60 && (mo.pos.x < 6064) != (pX[p] < 6064))
 		{
 			if (level.maptime - pressedAt > 40) { mo.angle = VectorAngle(d.x, d.y); mo.pitch = 0; RealUse(mo); pressedAt = level.maptime; }
 			bestAt = 0;
