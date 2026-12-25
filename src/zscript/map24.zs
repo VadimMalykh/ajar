@@ -880,7 +880,7 @@ class LeftHangingTest : EventHandler
 		h.carried = d;
 	}
 	void Set(int tid, int s) { let c = Cause(tid); th.SetCause(c, s, null); th.Snap(c); }
-	Array<Actor> kept;          // MODE=6: a monster a check puts in on purpose (a stand-in under the player)
+	Array<Actor> kept;          // MODE=6: a monster a check puts in on purpose (a stand-in under the player); MODE=12: the company
 	void ClearOrdinary()
 	{
 		Array<Actor> l;
@@ -2871,8 +2871,9 @@ class LeftHangingTest : EventHandler
 
 	// === MODE=12: the hall's first company THEN comes once he stands THEN (task map24-company, 2026-12-20) =========
 	// STORY.md, "Monsters THEN, the rule": the nine of map_lefthanging's "hall then" are ambushers (cause 63) on the
-	// cause 18, which AjarLeftHanging sets the first tic he stands THEN. Nothing is cleared in this mode and the
-	// ambushers stay as in play (keepAmbushers); the player is not a target and cannot be hurt
+	// cause 18, which AjarLeftHanging sets the first tic he stands THEN. Nothing is cleared in this mode until the
+	// company has come and been counted, and the ambushers stay as in play until then (keepAmbushers); the player is
+	// not a target and cannot be hurt
 	const COMPANY = 18;
 	int total0, company0, firstThen, firstThenTime, loaded12;
 	transient bool alive12;                // (not saved: false again after a load)
@@ -2983,6 +2984,11 @@ class LeftHangingTest : EventHandler
 			// other ambush that comes is taken away as in the other modes (the last fight NOW)
 			for (int j = 0; j < came.Size(); j++) if (came[j] && came[j].health > 0) came[j].Deactivate(null);
 			h.keepAmbushers = false;
+			// ... and the level's own monsters go, as in the other modes: awake by now, they gather where he is, and stood
+			// in his way at the door in half the runs of the walks after the load (in the doorway, or on the very spot
+			// where Through sets him down: he could not move; PLAN.md, "MAP24: MODE 12 after the load")
+			for (int j = 0; j < came.Size(); j++) if (came[j]) kept.Push(came[j]);
+			ClearOrdinary();
 		}
 		// NOW and THEN again: nothing more
 		if (At()) Through(mo, 60, OFF + 256, 180);
