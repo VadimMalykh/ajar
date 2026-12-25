@@ -1448,6 +1448,9 @@ builds it:
   - **The whole**: no look board was made for MAP28 ("every place is a neighbour's"), so the dressing is the
     builders' one proposal; his to say whether any place wants another. Nobody has walked the map for bare places.
 - **The fights** after the first are untuned; he played them all and named none but the start.
+- **Its ammunition is short from a pistol start** (counted 2026-12-25, nothing built; "MAP28's ammunition counted against its monsters", at the end): by
+  134 shells' worth at a fair aim, 61 of it when the 15th's cast is let go and 60 at the transit house; from the start to there nothing lies. Proposed: a
+  plasma rifle, 100 cells and a box of shells AFTER, and two packs of 100 cells in the covered way THEN (short 0); or a backpack and six boxes of shells in the same two places (short 0).
 - **Why there are monsters on the night of the 13th, and the end that reads as "solved"** (decided with Vadim
   2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end). Vadim: "in
   map28 end somehow monsters still there THEN, even though I think I solved issue with experiment by hiding the
@@ -75808,3 +75811,134 @@ without the optional places 808,753 states, 10 door actions. The generator's `bu
 that goes into the package changed.
 
 **The last round of the two counts** (joined as `map27-ammo-count`, 2026-12-25; the package of 0edea3f, a build of 20 s from the cache): `tools/pkgdiff.py` against main's package (1dd714fe): 8,539 of 8,539 entries identical, the classic package's 491 of 491. No smoke mode run: nothing in the package changed. Put to Vadim, not answered: whether MAP27 has to work from a pistol start (then the three boxes of shells); whether the five go back to the hotel THEN's hall; the two walks run again, MAP22's in the count's order and MAP27's begun with 50 shells and 200 bullets.
+
+## MAP28's ammunition counted against its monsters (2026-12-25, task map28-ammo-count; a worker on Opus for Claude on Fable)
+
+The count of "MAP27's ammunition counted against its monsters" (above), done for MAP28 by the same method, on main's package (built 10:58
+that day) with one new fought run. "Resident" (skill 3) unless said. Nothing in the game changed; the options are proposed only.
+Scripts: `tools/ammocount/map28.py`, `map28runs.py`.
+
+**In short: short from a pistol start, by 134 shells' worth at a fair aim (1.25), and 121 of them in two fights near the beginning.** The start
+AFTER pays for itself and leaves him 36 bullets. Then come the 15th's cast (short 61) and NOW's company at the transit house (short 60), and
+between the start and the second of them not a shell, bullet or rocket lies. From the start to there the ammunition is worth 6,220 of health and the
+monsters have 11,710: he is short even if every shot hits (by 79 at an aim of 1). After the transit house the level nearly carries itself: short 8 in the
+square, 6 at the station. (At 1.25 MAP30 was short by 74, MAP27 by 57, MAP29 by 0.)
+
+**How it is counted.** As MAP27's: a shell 70 of health, a bullet 10, a rocket 100; "on the way" is seen before him within 1024 or passed
+within 200, taken at most 320 off his line (MAP29's and MAP22's figure); at most 50 shells, 200 bullets, 50 rockets, twice that with a backpack; the pistol's 50 bullets at the start;
+no health, no fist, no monsters killing each other. His way is MODE 3's (and the fought MODE 54's), door by door. What differs:
+- *Who comes through an open leaf at him is paid for where he stands THEN*, as the fought runs show: NOW's company of the hill at PORTERS' bay, the den's and
+  the ruin's at FITTERS, the second company at F. Met where they stand instead: 114, not 134.
+- *Cells count for nothing.* 100 lie in the line office on his way and 100 in the porters' store, and the level has no plasma rifle and no BFG.
+- *The order* is one line to the lane. Only the last part can be gone in another order (below).
+
+The count's walk meets 128 monsters and gets 218 shells, 315 bullets, 42 rockets, 100 cells; the new run met 127 and got 225, 295, 42, 100.
+
+### What the map gives and asks
+
+| Place, in the walk's order | shells/bullets/rockets lying | its dead leave | shells' worth | health lying | monsters | their health | shells' worth |
+|---|---|---|---|---|---|---|---|
+| AFTER, the machine hall: the start (all four guns) | 36/120/17 | 0/20 | 80 | 25, a megasphere | 20 | 4,600 | 66 |
+| **the 15th, the hall: the cast let go** | nothing | 0/0 | **0** | 0 | 14 | 3,690 | **53** |
+| THEN, the post, the hall, the way out | nothing | | 0 | 0 | none | | |
+| **the transit house, PORTERS' bay** | nothing | 0/10 | **1** | 25 | 13: a baron, a hell knight, 2 revenants, 2 cacodemons, 7 more | 3,420 | **49** |
+| NOW, the knoll and the footbridge | 20/0/5 | | 27 | 35 | none left | | |
+| THEN, the hillside, the ravine, the low road | 20/0/0 | | 20 | 50 | none | | |
+| NOW, the goods cellar | 4/0/0 | 0/0 | 4 | 10 | 9 | 1,340 | 19 |
+| THEN, the back lane (the den's and the ruin's) | 20/50/5 | 8/25 | 46 | 25 | 18 | 2,040 | 29 |
+| NOW, the back lane and the ruin | 24/0/5 | 0/0 | 31 | 35 | the lodger | 60 | 1 |
+| THEN, the shop and the leaf store | nothing | 0/0 | 0 | 0 | 8 | 1,340 | 19 |
+| THEN, the line office (100 cells) | 40/0/5 | | 47 | 50 | none | | |
+| THEN, the square: VIOLET taken | nothing | 0/0 | 0 | 0 | 14 | 4,240 | 61 |
+| THEN, the station, before its fight | 20/50/0 | | 27 | 35 | none | | |
+| THEN, the property store and the theatre: GREEN taken | 20/0/5 | 16/20 | 46 | 45 | 19 | 3,020 | 43 |
+| THEN, the station: the swap | nothing | 8/20 | 11 | 0 | 12 | 1,980 | 28 |
+| **on the way** | **204/220/42** | **32/95** | **341** | **335** | **128** | **25,730** | **368** |
+
+With the pistol's 50 that is **x0.95** of what the way asks (MAP27's x0.92, MAP29's x1.75; the house's rule 1.6): x0.53 up to the transit house, x1.29 after it.
+
+**Weapons**: shotgun, super shotgun, chaingun and launcher all lie within 200 of where he starts. No other comes later.
+
+**Off the way**, not counted:
+- *The start's hall gone round*: 20 shells and a medikit in its east half, behind the machine from his line. Short 121 with them.
+- *Aside*: 20 shells and a medikit at the ravine's foot NOW (a drop off the knoll, and up again by the west steps); a backpack in the theatre's cloakroom; the
+  station's megasphere on its platform. All of it with the hall: short 115.
+- *The two secrets*: the porters' store in the cave THEN (20 shells, 5 rockets, 100 cells, a medikit) and the night shelter (a backpack, 20 shells, a medikit). With them too: 107.
+Nothing of all this lies between the start's hall and the transit house: those two fights stay short by 48 and 60 for whoever finds everything.
+
+### The way reckoned
+
+Short by, in shells:
+
+| | every shot hits (1) | fair aim (1.25) | the rule's aim (1.6) | where, at 1.25 |
+|---|---|---|---|---|
+| the way only | 79 | **134** | 245 | the cast 61, the transit house 60, the square 8, the station 6 |
+| and the start's hall gone round | 65 | 121 | 231 | 48, 60, 8, 6 |
+| and all that lies aside | 65 | 115 | 219 | 48, 60, 8 |
+| and the two secrets | 65 | **107** | 182 | 48, 60 |
+| he runs from the cast | 26 | 68 | 161 | the transit house 54, 8, 6 |
+| from MAP27 with 50 shells and 200 bullets | | 100 | 200 | the cast 26, 60, 8, 6 |
+| the same and 50 rockets | | 39 | 147 | the transit house 25, 8, 6 |
+| *MAP30; MAP27; MAP29, the way only* | | 74; 57; 0 | 162; 92; 41 to 65 | |
+
+So it is short too for one who comes with full hands.
+- *By kind*, the 134 are 134 shells, or 938 bullets, or 94 rockets. No kind is short by itself: at both places he has nothing of any.
+- *The other skills*, the way only at 1.25: "Night shift" 134 (the same monsters), "Short stay" 90, "Just visiting" 26 (0 with the start's hall gone round).
+
+**The last part in another order.** By the model (`map28.py needs`, over `puzzle28.py`'s LastPart) VIOLET's fight cannot be missed, but either of the other two can:
+- *GREEN first*, by LINE 2 to the station, then round the clock for VIOLET: no third fight. Short 126 in all, 5 of it in the square (he has had the station's supplies).
+- *GREEN left hanging for good*, VIOLET carried through the theatre: no second fight. Short 122, 1 of it in the square, if he looks into the property store first.
+
+No order changes anything before the square.
+
+### The places the walk loses
+
+Shells/bullets/rockets as he comes in, and what the place asks at a fair aim. The hand: the new run; the deaths: the three runs of "The fought walk: MAP28's walk", and the new one.
+
+| | asks | the way only | the hand | the hand's deaths |
+|---|---|---|---|---|
+| the start AFTER | 82 | 0/50/0; **36/140/17 come to him there** | 0/50/0 | 3 3 2, 2 |
+| the 15th's cast | 66 | 0/36/0 | 36/140/9 | 0 2 0, 2 |
+| the transit house, THEN and NOW | 61 | 0/0/0 | 12/140/9 | 3 2 4, 2 |
+| the square with VIOLET | 76 | 50/75/5 | 49/125/16 | 2 2 2, 3 |
+
+- *The start is not short*: the guns lie 110 to 200 from him, and the hand dies before it has them. A matter of the fight, not of the count; at the rule's aim it is short by 18.
+- *The transit house is*, and the runs' "dry" there is the count's. The hand comes with more than the count gives him only because it had not paid for the start: 1,320 of AFTER's
+  health and 2,500 of the cast's were taken out by its second deaths, and 8 of AFTER's twenty were killed by each other.
+- *The square* is short by little; its deaths are the arch-vile's and the hand's.
+
+**The new run**: 22,244 tics, 41 fights, 12 deaths, 0 of the walk's checks failed. Got 225/295/42, spent 188/150/41. Killed 112 (19 by each other), taken out 15 (5,880 of health). Where nobody else killed
+he paid 1.14 of damage for a point of health.
+
+### The verdict
+
+**MAP28 is short from a pistol start, and by more than MAP27 was**: 134 shells' worth at a fair aim, on the way short on every skill and in every order, and for one who comes from MAP27 with full hands. It first
+bites on the 15th, the moment he takes the clocked door down.
+
+### The options
+
+Two, both only things laid down, no fight changed. They lie in the same two places:
+- *AFTER, in the machine hall between the row of guns and the machine's mouth*: it is Doom's hall, its supplies are there already, and it is the last place before the cast. Not in the
+  row itself: he would take them at the start, all at once, and lose what is over his limit.
+- *THEN, at the covered way's south end, by the transit house's north door*: he passes it with nobody about, just before he stops the clock. The covered way is built THEN alone, so nothing there has to be explained NOW.
+Not on the 15th: it is held, and has nothing of Doom's but the cast.
+
+Short at 1.25 (in brackets at 1.6), in the three orders of the last part (the walk's / GREEN first / GREEN left):
+
+| | the walk's | GREEN first | GREEN left | never short up to an aim of |
+|---|---|---|---|---|
+| as it is | 134 (245) | 126 (225) | 122 (209) | 0.52 |
+| **1. Doom's boxes**: a backpack and three boxes of shells AFTER, three boxes of shells in the covered way (7 things) | **0** (120) | **0** (85) | **0** (69) | 1.26 |
+| **2. A plasma rifle**: the rifle, a cell pack (100) and a box of shells AFTER, two cell packs in the covered way (5 things) | **0** (87) | **0** (79) | **0** (52) | 1.27 |
+
+1. *He sees* more of what is there. The backpack is what makes six boxes do: 50 shells are not enough for either fight, and without it nine boxes are needed (four, four, and bullets in the office). The two
+   backpacks further on are then worth little.
+2. *He sees* a new gun once the first fight is under way, and the 100 cells in the line office and in the porters' store are of use at last. It is the least that does it: without its box of shells short 17, with one cell
+   pack fewer in the covered way 26. He goes on to MAP29 with the rifle.
+
+Both hold on every skill, and also if the companies are met where they stand. **Recommended: 2**, for the fewest things and for the cells that nobody can fire now. Neither reaches the rule's aim; what is left then is the
+cast (35 or 38), the transit house (18 or 14), the square (36 or 4) and the station (31).
+
+**What the count cannot tell.** As MAP27's; and here: how many of the cast kill each other when they are let go in one hall with their shots in the air (2 to 6 of 14 in the runs), which makes it easier than counted;
+whether a rocket can be fired in the transit house (the hand's own killed it there); whether he shuts the leaf on a company by taking the clocked door down, and so splits it; whether 14 round him leave him the time to fire at all.
+**Checked.** The TEXTMAP is main's package's; the scripts were run in the `ajar-tools` image. No build, no other mode run: nothing in the package changed.
