@@ -264,6 +264,18 @@ class Map27Test : HingeTest
 	// the gatehouse (MAP24's numbers: x -904..-392, y -1344..-640) to corridor 50 by its passage (y -832..-704), from
 	// before leaf n's far side (its front 48 out: y -960 L, -1088 M, -1216 R), and back
 	string GateToCorridor(int n) { return String.Format("-860,%d;-860,-768;-1000,-768;-1110,-772", -960 - 128 * (n - 8)); }
+	const CHASM_ITEMS = 28;      // (The Chasm's items at each hour, at every skill: id's 28 but the island's two, and the gatehouse's two boxes of shells)
+	// the three boxes of shells for a pistol start (tools/map_vacant.py SHELLS_START, SHELLS_GATE): the start's, the gatehouse's at time t
+	int ShellBoxes(Vector2 p, double r)
+	{
+		int n = 0;
+		let ti = ThinkerIterator.Create("ShellBox");
+		Actor a;
+		while (a = Actor(ti.Next())) if (!Inventory(a).owner && a.bSpecial && !a.bInvisible && (a.pos.xy - p).Length() < r) n++;
+		return n;
+	}
+	int GateShells(int t) { return ShellBoxes((1176 + t * SHIFT, 4224), 32); }
+	int shellsWere;
 	string CorridorToGate(int n) { return String.Format("-1000,-768;-860,-768;-860,%d", -960 - 128 * (n - 8)); }
 	double GateFrontY(int n) { return -960 - 128 * (n - 8); }      // (where CorridorToGate(n) ends)
 	// the south-east hall (MAP10's numbers: x 831..1984, y -860..733; the closets' block x 1090..1730, y 270..520), the
@@ -490,6 +502,7 @@ class Map27Test : HingeTest
 		else if (mode == 39) RunFront27(mo);
 		else if (mode == 40) RunViews27(mo);
 		else if (mode == 42) RowViews27(mo);
+		else if (mode == 43) ShellViews27(mo);
 		PathTick();
 		Drive27(mo);
 		if (mode < 18 && tic == cur + 2) Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails);     // (MODE 1: only if the level has not ended)
@@ -1112,6 +1125,8 @@ class Map27Test : HingeTest
 			AjarDoor o = F(Map27.S_A).door;
 			Check("startLeafsOldSelfInS", o && o.IsOld() && o.oldOf == door[8] && LinkedTo(Map27.S_A, AX + 8) && !F(ROW_A).door && !F(ROW_A + 1).door && !F(ROW_A + 2).door, DoorS(o));
 			StillChecks("startHouseStill", true);
+			Check("pistolStartShellBoxes", ShellBoxes(A(416, -1168), 8) == 1 && GateShells(1) == 2 && GateShells(2) == 2,
+				String.Format("by the shotgun %d, in the gatehouse AFTER %d, on the eve %d", ShellBoxes(A(416, -1168), 8), GateShells(1), GateShells(2)));
 		}
 		// AFTER on foot out of Doom's part by door 166 (real USE) into the still house
 		Go("afterHallToDoor166", "200,-1120;-40,-1120", 1, 140, -40, -1120);
@@ -1133,7 +1148,11 @@ class Map27Test : HingeTest
 		if (Seg(150) && tt == 149) Check("eveFireDoorShutsItself", FireShut(2), Door166());
 		// the eve: by the left leaf in S into the gatehouse, the ledges to platform 31: 3, the right leaf
 		Thru(mo, "eveSIntoTheGatehouse", Map27.S_E, EX + 8, 30);
+		if (At()) shellsWere = mo.CountInv("Shell");
 		GoK("eveLedgesOut1", GateToCorridor(8) .. ";" .. Ledge(), 2, 1100, -2944, 448);
+		// (the walk goes over the gatehouse's two; a fought one may be full after the first; the start's is behind him, he leaves the hall the other way)
+		if (At()) Check("gatehouseShellsTakenOnTheWay", GateShells(1) == GateShells(2) && (fought ? GateShells(2) == 0 || shellsWere + 20 >= 50 : GateShells(2) == 0 && mo.CountInv("Shell") >= min(shellsWere + 40, 50)),
+			String.Format("left on the eve %d, AFTER %d; shells %d, then %d", GateShells(2), GateShells(1), shellsWere, mo.CountInv("Shell")));
 		if (At()) TakeOnPlatform(mo, door[10]);
 		if (At()) Check("m3TakeTheRightLeaf", h.carried == door[10] && !lv.doomOut, SaidNow());
 		GoK("eveLedgesBack1", LedgeBack() .. ";" .. CorridorToGate(8), 2, 1100, -860, GateFrontY(8));
@@ -1946,8 +1965,8 @@ class Map27Test : HingeTest
 				if (!known) { ok = false; s = s .. "other " .. monClass[i] .. String.Format(" %d ", monCount[i]); }
 			}
 			Check("monstersAsIdsForTheSkill", ok, String.Format("skill %d, %d monsters AFTER: ", sk, total) .. s);
-			int wantItems = (sk <= 1 ? 165 : 171) + 26;      // (The Chasm's 26 at every skill: id's 28 but the island's two)
-			Check("itemsAsIds", itemsAfter == wantItems && itemsEve == 0 && itemChasm[1] == 26, String.Format("AFTER %d (id's %d, The Chasm's 26 with them), the eve's house %d, its Chasm %d", itemsAfter, wantItems, itemsEve, itemChasm[1]));
+			int wantItems = (sk <= 1 ? 165 : 171) + CHASM_ITEMS + 1;      // (The Chasm's at every skill; and the box of shells by the start's shotgun)
+			Check("itemsAsIds", itemsAfter == wantItems && itemsEve == 0 && itemChasm[1] == CHASM_ITEMS, String.Format("AFTER %d (wanted %d, The Chasm's with them), the eve's house %d, its Chasm %d", itemsAfter, wantItems, itemsEve, itemChasm[1]));
 			Check("onlyTheCompanyOnTheEve", monstersEve == 6, String.Format("in the eve's house %d", monstersEve));
 			Check("chasmTenantsTheSameOnTheEve", monChasm[1] == monChasm[0] && lsChasm[1] == lsChasm[0] && cacoChasm[1] == cacoChasm[0] && lv.monA.Size() == monChasm[0],
 				String.Format("The Chasm AFTER %d, on the eve %d, paired %d", monChasm[0], monChasm[1], lv.monA.Size()));
@@ -2134,13 +2153,13 @@ class Map27Test : HingeTest
 			Check("chasmOpenByTheLeafInSOnly", LinkedTo(EX + CH, Map27.S_E) && LinkedTo(AX + CH, Map27.S_A) && Walled(DK_E) && Walled(DK_A, "AJHSEAL") && !F(DK_E).door,
 				Line_(EX + CH) .. "; " .. Line_(AX + CH) .. "; " .. Line_(DK_E) .. "; " .. Line_(DK_A));
 			Info(String.Format("The Chasm's far side %.0f wide, %.0f deep; the far doorway %.0f wide, %.0f deep, open %.0f", L(EX + CH).delta.Length(), Depth(EX + CH), L(DK_E).delta.Length(), Depth(DK_E), Opening(DoorSec(DK_E))));
-			Check("chasmEveAsAfter", monChasm[1] == monChasm[0] && itemChasm[1] == itemChasm[0] && itemChasm[0] == 26 && lv.monA.Size() == monChasm[0] && lv.itemA.Size() == 26 && hurtsEveChasm > 0,
+			Check("chasmEveAsAfter", monChasm[1] == monChasm[0] && itemChasm[1] == itemChasm[0] && itemChasm[0] == CHASM_ITEMS && lv.monA.Size() == monChasm[0] && lv.itemA.Size() == CHASM_ITEMS && hurtsEveChasm > 0,
 				String.Format("The Chasm on the eve: tenants %d, items %d, hurting sectors %d; AFTER %d, %d; paired %d, %d", monChasm[1], itemChasm[1], hurtsEveChasm, monChasm[0], itemChasm[0], lv.monA.Size(), lv.itemA.Size()));
 			int ma = 0, ia = 0;
 			let ti = ThinkerIterator.Create("Actor");
 			Actor b;
 			while (b = Actor(ti.Next())) if (InChasm(b, 1)) { if (b.bIsMonster) ma++; else if (b is "Inventory" && !Inventory(b).owner) ia++; }
-			Check("chasmAfterIds", ia == 26, String.Format("AFTER in The Chasm: %d monsters, %d items (id's 28 but the island's two)", ma, ia));
+			Check("chasmAfterIds", ia == CHASM_ITEMS, String.Format("AFTER in The Chasm: %d monsters, %d items (id's 28 but the island's two, and the gatehouse's two boxes of shells)", ma, ia));
 			int isl = 0;
 			ti = ThinkerIterator.Create("Inventory");
 			while (b = Actor(ti.Next())) { Vector2 p = b.pos.xy - K(0, 0, 1); if (InChasm(b, 1) && p.x > -3264 && p.x < -3008 && p.y > -448 && p.y < -256) isl++; }
@@ -3962,7 +3981,7 @@ class Map27Test : HingeTest
 			Info(String.Format("skill %d (Doom's %d)", sk, sk + 1));
 			Check("warTenantsForTheSkill", lsChasm[0] == wantLS && cacoChasm[0] == wantCaco && otherChasm[0] == 0 && lsChasm[1] == wantLS && cacoChasm[1] == wantCaco && otherChasm[1] == 0,
 				String.Format("lost souls %d / %d, cacodemons %d / %d, others %d / %d (AFTER / the eve); wanted %d lost souls, %d cacodemons", lsChasm[0], lsChasm[1], cacoChasm[0], cacoChasm[1], otherChasm[0], otherChasm[1], wantLS, wantCaco));
-			Check("warEveCopyPaired", lv.monA.Size() == monChasm[0] && lv.monE.Size() == monChasm[1] && lv.itemA.Size() == 26 && itemChasm[1] == 26,
+			Check("warEveCopyPaired", lv.monA.Size() == monChasm[0] && lv.monE.Size() == monChasm[1] && lv.itemA.Size() == CHASM_ITEMS && itemChasm[1] == CHASM_ITEMS,
 				String.Format("paired: %d tenants, %d items", lv.monA.Size(), lv.itemA.Size()));
 			int after = 0;
 			for (int i = 0; i < monCount.Size(); i++) after += monCount[i];
@@ -4661,6 +4680,17 @@ class Map27Test : HingeTest
 		if (Before(7)) Arrange(1, 2, 3, true);
 		V(mo, 7, A(1500, 128), 0, "AFTER: the gate's old leaves, square on");
 		if (tic == 20 + 70 * 7 + 60) { Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails); CVar.FindCVar("ajar_done").SetInt(1); }
+	}
+
+	// === MODE=43: the three boxes of shells for a pistol start, views ================================================
+	void ShellViews27(Actor mo)
+	{
+		V(mo, 0, A(320, -1168), 0, "AFTER: as he begins: the shotgun and the box of shells by it", 5);
+		V(mo, 1, K(-860, -960, 2), 100, "the eve: in the gatehouse from the left leaf: the two boxes before the passage's mouth", 5);
+		V(mo, 2, K(-860, -1216, 2), 93, "the eve: the same from the right leaf", 5);
+		V(mo, 3, K(-1000, -768, 2), 0, "the eve: from the passage, coming back from the ledges", 5);
+		V(mo, 4, K(-860, -960, 1), 100, "AFTER, not taken on the eve: the same two", 5);
+		if (tic == 20 + 70 * 4 + 60) { Console.Printf("AJARTEST map27Done=1 checks=%d failed=%d", checks, fails); CVar.FindCVar("ajar_done").SetInt(1); }
 	}
 
 	// === MODE=18: the gate (G1, G2, G7 in MAP27) =====================================================================

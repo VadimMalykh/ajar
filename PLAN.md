@@ -354,6 +354,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   fights that cannot be won on the supplies given (`budget.py` counts, nobody has fought).
   *Wired so far: MAP17, MAP30, and since 2026-12-24 MAP21 and MAP29* (`tools/fought.sh`; "The fought walk: MAP21's and
   MAP29's walks", at the end); the other maps not yet.
+- **A pistol start counted, map by map** (the rule in "Combat", Vadim 2026-12-25). Counted so far, each from the pistol and 50 bullets,
+  short by at 1.25 on skill 3, the way only: **MAP27** 0 (with its three boxes of shells), **MAP29** 0, **MAP30** 0 (as built, the market passed by),
+  **MAP22** 0 if he goes NOW first at the turn, 36 if he stands THEN and fights the two waves first (its station NOW is not in the count).
+  The others are not counted. **C**.
 - Vadim, 2026-12-11, of the versions that wait for his play in MAP24, MAP25 and MAP32 (the roof beams): "will play
   eventually, if any issues will report separately". Nothing to do for them until he does.
 - **The square with the bus the same in every map at each time** (Vadim, 2026-12-13: "All should be identical (for
@@ -640,7 +644,7 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
   (mapcheck's SLOT; it leads nowhere).~~ Mended 2026-12-23: the bench stands against the wall, the bin at its other end
   ("MAP22: small mends", at the end).
 - **The ammunition, counted 2026-12-25** ("MAP22's ammunition counted against its monsters", at the end): not short at a fair aim if he goes NOW first at the turn, short by 36 shells if he stands THEN with the pistol; nothing to build, waits for his play of the turn. The station NOW (task `map22-station-now`, built after the count) is not in it; by its own rule it carries itself.
-- **The hotel THEN's long hall is empty after the turn** (found by the count, 2026-12-25; its section, "Found on the way"): its five (3 zombies, 2 spectres) come in the museum's hall NOW instead, because `map_dayreturn.py`'s area "hall" is written over by the museum's. Not mended: waits for his word (it moves five monsters from NOW to THEN, and `map22-station-now` has that file open).
+- ~~**The hotel THEN's long hall is empty after the turn** (found by the count, 2026-12-25; its section, "Found on the way"): its five (3 zombies, 2 spectres) come in the museum's hall NOW instead, because `map_dayreturn.py`'s area "hall" is written over by the museum's. Not mended: waits for his word (it moves five monsters from NOW to THEN, and `map22-station-now` has that file open).~~ Left as it is on Vadim's word, 2026-12-25 ("map22 - looks good to me, why do you want to move monsters?"): the five stay in the museum's hall NOW; no mend.
 
 ### MAP23 "Sleeping Dogs"
 
@@ -1106,10 +1110,13 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   his play of the keepers' things, the big run and the leaves now drawn in the row on the eve (for his eye there:
   a leaf open at a seam stands before the south part of the next opening, and USE from further out than 48 at that
   spot takes that leaf, not the opening's own).
-- **The ammunition, counted 2026-12-25** ("MAP27's ammunition counted against its monsters", at the end): begun with a pistol the necessary
+- ~~**The ammunition, counted 2026-12-25** ("MAP27's ammunition counted against its monsters", at the end): begun with a pistol the necessary
   way is short by 57 shells at a fair aim, 45 of them on the eve, where nothing lies; with every room looked into by 10, with the
   secrets by 0; from MAP25 with 36 shells and 200 bullets by 0. The cyberdemon is passed, not killed. **Waits for his word:** whether a pistol start of MAP27 has to work; if so,
-  option 1b (a box of shells by the shotgun, two in the gatehouse on the eve: short by 0). Nothing built. **C**.
+  option 1b (a box of shells by the shotgun, two in the gatehouse on the eve: short by 0). Nothing built. **C**.~~ **Answered 2026-12-25** ("Every map should work from pistol start") **and built** the same day, option 1b, three boxes of shells (task
+  `map27-pistol-start`; "MAP27: shells for a pistol start, as built", at the end): short by 0 on skills 1 to 3, a pistol start on the way only. **Left:** "Night
+  shift" (skill 4) is still short by 129 (188 before), its 289 monsters; seven boxes more on that skill alone would bring it to 1, eight to 0:
+  proposed there, not asked of him. **C**.
 - ~~**Doom's own doors look medieval, not Doom's** (Vadim, 2026-12-20, same message: "that doors itself, looks
   more like something mideval, rather then doom's, right? Maybe we could rethink that later."). A new look for
   them, as a look board for his choice; with the item above, since what the door is decides how it looks.
@@ -2501,6 +2508,11 @@ Enemy roster is designed around the door, not around damage numbers:
 - **Followers** — come through after you, so escape needs a second step.
 - **Wardens** — cannot pass through doors at all; block frames with their bodies.
 - **Squatters** — live on a door's far side and come out when it is hung.
+
+**Every map works from a pistol start** (Vadim, 2026-12-25: "Every map should work from pistol start"). From the pistol and 50 bullets,
+the necessary way with only what lies on it is not short of ammunition at a fair aim (1.25) on skill 3 ("Resident"), counted as in
+`tools/ammocount/`. A count that passes only with what he brings from the map before does not pass. Which maps are counted: "Owed",
+"All maps from 17 on".
 
 ## Engine feasibility
 
