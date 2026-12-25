@@ -582,20 +582,14 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
     leaning and no Stray place: plain wall), rooms 105 and 106 nailed up, the side frames' traces, MAP10's company of 12 and
     its shotgun; the baron's bones on the gallery NOW by the level's law, where he fell THEN; the model's region hotelN
     (1,454,656 states). Optional: nothing the way out needs is there. Not played by Vadim, and no fight fought there.
-  - **PINK's room over the depot**, MAP10's room at both times, entered NOW by an iron fire stair let down THEN (a sixth
-    long cause): a rough version for his play first (task `map22-pink-room`, worktree `.wt/ajar/map22-pink-room`, `MAP=MAP22
-    ./run.sh` there), not to be merged before he played. **Built rough 2026-12-24** (commit b24cda3a there, `tools/pinkroom22.py`,
-    MODE=26; its notes are that branch's last PLAN.md section): the stair is three thin iron treads and a landing as moving
-    3D floors. Sent back the same evening before his play and mended (commit a3e52086 there, the package in its `build/`):
-    the stair is dark iron with side strings, a handrail and a counterweight on cables from a girder, and swings like a
-    drawbridge on a landing that stays; THEN's room the depot's brick and planks; the catch the bus gate's lever under a
-    plate STAIR; a body in its way holds the stair (`held`, then.zs). MODE=26 83 checks, 0 failed. Seen as a stair from
-    YELLOW's side of the yard at both times; **from the bus gate the east parked bus hides all but its outer end, girder
-    and counterweight**: the worker's geometry (not tried) says the bus 24 east shows two treads, 56 the whole flight, and
-    MAP10's and MAP28's yards would need the same move: his to say after his play, or left. Still rough: the raised stair
-    covers the FIRST AID plate (the handle shows); the landing is a balcony NOW that MAP10 lacks; walking monsters under
-    the stair not tried. How to get there: that branch's PLAN.md section. **Waits for his play**, then: the model's region, the stair's trace in MAP10's and MAP28's yards,
-    the filled doorway's trace in MAP10's room, the looks.
+  - ~~**PINK's room over the depot**~~, MAP10's room at both times, entered NOW by an iron fire stair let down THEN (a sixth
+    long cause): **built rough 2026-12-24, played by Vadim 2026-12-25 ("Rough map22 played - all good"), finished 2026-12-25**
+    (task `map22-pink-room`; "MAP22: PINK's room over the depot, finished (2026-12-25)", at the end): the room and the stair in
+    the model (0 stuck, the secret never lost), the first-aid post on the yard's east wall, the crew's room dressed, the held-up
+    stair in MAP28's yard, the filled doorway in MAP10's room, the girder over the bus in MAP29 and MAP30. **His to judge**: the
+    dressed room and the post's new place when he plays; **does MAP10's yard get the landing and the held-up stair** (not
+    built: PINK's room's hole is a drop into that yard, and the landing would make it a step on to iron first); does the east
+    parked bus move (24 east shows two treads from the bus gate, 56 the whole flight; the same bus in MAP10 and MAP28).
   - **Found by that worker, in main too by its word (not run on main's package): pushing about 3 seconds into the bus's
     door 3 (GREEN's shut far side; the level has no GREEN, so its portal is never emptied) takes him to the other time, both
     ways, from the level's start.** The mend is task `map22-door3-shut` (the GREEN half of `AjarDayReturn.ShutFar`, a check
@@ -74771,7 +74765,7 @@ then NOW, he stands before it in his own time) 3 checks, MODE=1 124, MODE=2 14, 
 `tools/pkgdiff.py`: `zscript/map22.zs` alone differs): MAP22 MODE=27 3 checks, 1 124, 25 24, 0 failed in each; before
 main's last two merges also 2 (14) and 24 (27).
 
-## MAP22: PINK's room over the depot, a rough version (2026-12-24, not merged)
+## MAP22: PINK's room over the depot, a rough version (2026-12-24; ~~not merged~~ finished 2026-12-25: the next section)
 
 Task `map22-pink-room`, a worker on Opus; the design was given (Claude on Fable). To be played by Vadim from the
 worktree before any polish: `cd /data/src/doom/doomer/.wt/ajar/map22-pink-room && MAP=MAP22 ./run.sh`.
@@ -74859,3 +74853,78 @@ squarecheck run. Smoke, 0 failed in each: MODE 26 (18 views, then on foot, the t
 **A trap in the build's cache.** A file edited while a build runs is hashed as it is at the end: the old map was kept
 under the new file's key, and the next build took it (the shells in the crew's room 2 off, seen in the package). Nothing
 of a worktree is edited while its build runs; if it was, `build/cache-gen-*.zip` of that build goes.
+
+## MAP22: PINK's room over the depot, finished (2026-12-25)
+
+Task `map22-pink-room`, a worker on Opus; the design as decided before (Claude on Fable). Vadim played the rough version
+on 2026-12-25: "Rough map22 played - all good". The room, the stair, its treads and its law are the rough version's (the
+section "MAP22: PINK's room over the depot, a rough version"); what follows is what was finished round them. In MAP22's
+NOW coordinates; THEN + 12288 in y.
+
+**The model** (`tools/puzzle22.py`). Two regions more, `pinkT` (from `depotT` both ways at any time) and `pinkN` (from
+`depotN` only while the stair is down; out by a drop at any time), and the stair as a cause, up at the start, its catch in
+`pinkT`. 3,081,648 states (1,454,656 before), 10 door actions, 0 stuck; what can be lost for good is `bayN` and `bayT`, as
+before: **the NOW secret can be reached from every state the player can reach.** Proved under CPython (2,189 MB; under
+PyPy it would pass the build's 3 GB): MAP22 is in `CPYTHON_PROOFS` (tools/build.py).
+
+**The first-aid post is on the yard's east wall** (x 512): the handle y 736..800, the plate and the niche y 672..736,
+between the wing's door (y 804..844) and NO SMOKING (y 608..672); its four things at y 682, 696, 710, 724. The north wall
+has no free place: x -64..64 is behind the wood bench and the counterweight, x 336..512 the fitters' bench, x -384..-256 a
+painted bay door. MAP28's yard takes the same place (`square22.DEPOT_POST`, `DEPOT_POST_HANDLE`); MAP10's yard has never
+shown the depot's post, and does not now.
+
+**The crew's room THEN** (`tools/pinkroom22.py`, `tools/gfx_crew22.py`): the depot's painted brick with its green dado, up
+the stairwell too, a handrail there and a lamp over it; in the room an issue counter (x 96..240, y 1240..1264, 40 high), a
+rack behind it, three lockers, all bodies and solid; the plate STORES over the doorway in the garage's face, sized to it.
+The doorway's shutter is rolled up THEN, its rusted leaf NOW (`AJ22GSN`), the plate faded. Behind the counter the way is
+48 wide, past its end 64 and more. NOW the room is MAP10's, plus the filled doorway in its west wall and the dead catch.
+
+**The same place in the other maps.** What the yard shows of all this is one file, `tools/pinkyard22.py`.
+- *MAP28* (the night of the 13th): the landing before the hole, the flight held up, strings, rail, girder, counterweight
+  (`AjarFireStairHeld`, 20671; `...Now`, 20672), MAP10's porch over it; the hole's loading shutter down for the night over the
+  stand; the crew's doorway shut under STORES. Nothing moves, no cause, no catch. The yard's north lamp stood before that
+  doorway: 32 further west with its three pools (x 2048).
+- *MAP10*: the doorway in the garage's face, rusted shut under its plate; the filled doorway in PINK's room; the dead
+  catch in the hole's side. **Not built: the landing, the flight, the girder.** MAP10's hole is a way today (its model:
+  `("pink", "depot")`, "the hole over the depot"): he drops from the room's floor, 144, on to the porch's ground, 80 there
+  (48 in MAP22), one way, 64 up. A landing at 144 would make a step on to iron of that drop, with a rail beside it. By the
+  measures nothing new could be reached from it (the flight's treads at 148..160, a parked bus's roof 192, the canopy
+  208..240, the bench 96; from 80 the landing is 64 up, a step of bones 40), but it changes a way: **Vadim's to say.** Until
+  then the yard NOW in MAP22 has a balcony and a girder that MAP10's lacks.
+- *MAP29 and MAP30*: their yard is scenery behind the fence (`square22.standin_yard`). From the lane and the square the
+  bus and the fence hide all of this; from the gateway the girder's top shows over the bus, from the High Street the whole
+  girder and its sheaves. So the stair's model stands there, held up, THEN and NOW (MAP30 AFTER too; BEFORE not: ten years
+  earlier there are no field trials). A picture only: nothing solid.
+
+**Found on the way.**
+- *A USE line turned round.* `udmf.py` faces a line toward the sector declared first. The yard's floor cut into pieces for
+  the stair made the piece before MAP28's stand a late sector, so the stand's line faced its notch and was dead to USE:
+  the clocked door could not be put down there (MODE 9, 10 and 14 failed on it).
+  `iron()` now keeps the front of such a line to the yard (`back=`). Whoever cuts a yard's floor with `square22.split_rect`
+  looks at the USE lines on its edge.
+- *A picture at twice the size starts again where the wall is cut* (a lamp's pool, a step), unless its textures.txt entry
+  has `WorldPanning`: the offset counts half. STORES did it in MAP28, and NO SMOKING had done it there before this task.
+  Both, and the bay board, have it now.
+- *A conflict marker* that the merge of main had left in `map22.zs`, with a closing brace gone. A merge is searched for
+  `=======` too, not only for the arrows.
+- *The crew's stairwell in the trial frame's doorway* (`portalcheck.py`; not seen in play): THEN, through a door hung in the
+  fitters' trial frame (127, y 1104), the stairwell's sectors reached past the frame's line, and his renderer clips nothing
+  there. They are cut at that line. (`--shown` leaves walls out of account: the stairwell's foot, floor at the sill, has walls
+  in the opening's height, and is cut too.)
+
+**Checks** (the package of 86b5d256; the maps but MAP22 were tried on c4607917's, and are the same bytes in it):
+- `./build.sh` rc 0: MAP22's proof above; squarecheck's summary the same as main's (0, and MAP29 NOW against MAP22 NOW 2,
+  main's own); doorfacecheck 0. Of the maps only MAP10, 22, 28, 29 and 30 differ from main's package.
+- Smoke, 0 failed in each: MAP22 MODE 26 86 checks (26 views, then on foot; new: the post's handle and its four things with
+  the stair up and down, the counter and the lockers solid), 1 124, 2 14, 8 34, 9 34, 20 607 (five secrets), 23 4, 24 27, 25
+  24, 27 3; MAP28 MODE 3 140, 9 66, 10 127, 13 30, 14 16; MAP10 MODE 3 its 16, out by the exit, 1 and 2 to their end; MAP29
+  MODE 1 49; MAP30 MODE 1 34.
+- `portalcheck.py --shown` names in the five maps what it names on main, nothing new. `mapcheck.py`: MAP10 15 problems, MAP28
+  12, MAP29 2, MAP30 8, the same as main's; MAP22 34, as many as main's.
+
+**Not checked:** a walking monster on the stair or under it (the imps of MODE 26 stand); bones as steps (kennel.zs) under
+the hole; played by hand: nothing of the finished version.
+
+**His to judge when he plays:** the crew's room and its way up; the post on the east wall; the girder seen from MAP30's
+street; MAP10's yard with or without the landing and the stair; and still whether the east parked bus moves (24 to the east
+shows two treads from the bus gate, 56 the whole flight; the same bus stands in MAP10 and MAP28).
