@@ -943,7 +943,7 @@ class Map28Test : EventHandler
 		}
 		if (St() && Waited(40)) { Check("roomShutBehindHim", Map28Rig.Shut(SY) && InBox(imp, 1184, 4096 + SY, 1376, 4576 + SY), Where(imp) .. String.Format("; head %.1f", Map28Rig.HeadAt(SY))); Next(); }
 		if (St() && X(mo, (1760, 4352 + SY))) Next();
-		if (St() && W(mo, (1420, 4460 + OFF))) Next();
+		if (St() && W(mo, (1460, 4460 + OFF))) Next();
 		if (St()) { if (inside && TimeOf(inside) == AjarThen.T_THEN || Waited(350)) { Check("oneFromTheRoomFollowsThroughTheRig", inside && TimeOf(inside) == AjarThen.T_THEN, Where(inside) .. String.Format(" after %d tics", tic - stepAt)); Next(); } }
 		if (St() && Waited(150)) { Check("noneFromTheCorridorFollows", imp && imp.health > 0 && TimeOf(imp) == AjarThen.T_SIDE && !InBox(imp, 1392, 4224 + SY, 1648, 4480 + SY), Where(imp)); imp.Destroy(); imp = inside; Next(); }
 		if (St())
