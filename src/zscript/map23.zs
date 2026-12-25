@@ -575,6 +575,9 @@ class AjarSleepingDogs : EventHandler
 //     joined, as when the player came THEN by it and left it hanging; 0: left where it is, the times apart, as MODE 6), ajar_m8own (1:
 //     the map's own tenants and kennel demons, put back each fight; 0: new ones spawned). Logged, nothing checked:
 //     a line m8fight and m8shots a fight, m8 samples every 35 tics (ajar_m8trace 1).
+//  60 the fought walk (foughtwalk.zs): the walk of mode 1 with the ordinary company in and no god mode, the hand fighting
+//     what it sees but the specimens and the guards, which the walk needs (Spares, below); the walk's own checks run with it
+//     (tools/fought.sh MAP23 60)
 class SleepingDogsTest : EventHandler
 {
 	const OFF = -8192;
@@ -652,6 +655,7 @@ class SleepingDogsTest : EventHandler
 			Vector2 d = walkGoal - mo.pos.xy;
 			double l = d.Length(), v = mo.vel.xy.Length();
 			if (l < 8 && v < 1.5) { walking = false; Keys(); }
+			else if (LedRound(pp)) return;
 			else
 			{
 				if (l > 2) mo.angle = VectorAngle(d.x, d.y);
@@ -690,11 +694,12 @@ class SleepingDogsTest : EventHandler
 		if (First())
 		{
 			walkGoal = (x, y); walking = true; pushing = false;
-			best = 1e9; bestAt = tic;
+			best = 1e9; bestAt = tic; again = ledFor = 0;
 		}
 		double d = (walkGoal - mo.pos.xy).Length();
 		if (d < best - 4) { best = d; bestAt = tic; }
 		if (!walking) { Next(); return; }
+		if (fought && again < 8 && tic - bestAt > 20 && DoorAgain(mo)) { again++; bestAt = pressedAt = tic; }
 		if (tic - bestAt > 105)
 		{
 			Check(String.Format("walkTo_%d_%d", x, then ? y - OFF : y), false, Where(mo));
@@ -710,13 +715,142 @@ class SleepingDogsTest : EventHandler
 	void Through(Actor mo, double ang)
 	{
 		if (First()) { pushAngle = ang; pushing = true; walking = false; last = mo.pos.xy; jumped = false; afterJump = 0; }
-		if (!jumped && (mo.pos.xy - last).Length() > 100) { jumped = true; pushAngle = mo.angle; }
+		crossStep = step;
+		if (!jumped && fought) { if (BackInLine(mo, ang)) return; pushing = true; }
+		// (MODE=60: back from a fight to the door's very mouth he may slide through it again: then once more)
+		if (fought && jumped && (mo.pos.xy - last).Length() > 100) { jumped = false; afterJump = 0; pushAngle = ang; Info("slid back through the door: again, " .. Where(mo)); }
+		else if (!jumped && (mo.pos.xy - last).Length() > 100) { jumped = true; pushAngle = mo.angle; }
 		last = mo.pos.xy;
 		if (jumped && ++afterJump >= 14) { pushing = false; Keys(); Next(); return; }
 		if (Age() > 140) { Check("walkThrough", false, Where(mo)); pushing = false; Keys(); Next(); }
 	}
-	void Use(Actor mo, double ang) { mo.angle = ang; mo.pitch = 0; PressUse(mo); Next(); }
+	void Use(Actor mo, double ang) { if (BackInLine(mo, ang, true)) return; mo.angle = ang; mo.pitch = 0; PressUse(mo); quick = 6; Next(); }
 	void Wait(int n) { First(); if (Age() >= n) Next(); }
+
+	// --- MODE=60, the fought walk (foughtwalk.zs): the walk of mode 1 with the ordinary company in and no god mode; while the
+	// hand holds the walk its clock (tic) stands. As in map22.zs
+	bool fought;
+	int again, ledFor, pressedAt;      // a leg's tries more at a door, its tics led round, when he pressed
+	int quick;                         // the tics after a USE in which the hand is not asked: the walk looks at what the USE did
+	int crossStep;                     // the last leg through a door
+	Vector2 was;
+	bool hasWas;
+	const JUMP = 400;                  // farther in a tic: through a door (no two sides of one lie nearer)
+	// what the hand leaves alone: the level's specimens and the guards, by their tids (a stock rig gives its animals the same)
+	void Spares(AjarFoughtWalk fw, int but = 0)
+	{
+		static const int TIDS[] = { 2311, 2312, 2313, 2314, 2315, 2316 };
+		fw.spare.Clear();
+		for (int i = 0; i < 6; i++) if (TIDS[i] != but) fw.spare.Push(TIDS[i]);
+	}
+	bool FoughtHolds(PlayerPawn mo)
+	{
+		let fw = AjarFoughtWalk.Get();
+		if (!fw.spare.Size()) Spares(fw);
+		if (hasWas && crossStep != step && (mo.pos.xy - was).Length() > JUMP)
+		{
+			fw.Note(String.Format("through a door out of turn, to (%.0f,%.0f): set back to (%.0f,%.0f)", mo.pos.x, mo.pos.y, was.x, was.y));
+			mo.SetOrigin((was, level.PointInSector(was).floorplane.ZatPoint(was)), false);
+			mo.vel = (0, 0, 0);
+		}
+		was = mo.pos.xy;
+		hasWas = true;
+		if (quick > 0) { quick--; return false; }
+		fw.area = FoughtArea(mo);
+		bool waits = tic > 3 && fw.Holds(mo, String.Format("step %d, %s", step, fw.area));
+		was = mo.pos.xy;
+		return waits;
+	}
+	// the part of the level he is in, by time, for the table's comparison of the runs
+	string FoughtArea(Actor mo)
+	{
+		double x = mo.pos.x, y = NowY(mo);
+		bool then = InThen(mo);
+		string w = then ? "THEN, " : "NOW, ";
+		if (y < -1308) return w .. "the big run's passage";
+		if (x > 912 && x < 1400 && y < -760) return w .. "the night room";
+		if (x > 648 && y < 576 && x < 1000) return w .. (y < -1032 ? "the crush" : "the big run");
+		if (x < -16 && y < 1232) return w .. (y < 540 ? "the kennels' closets" : y < 680 || x < -912 ? "the kennels' passage" : y < 952 ? "the pens" : "the kennels' run");
+		if (x < 640 && y < 592) return w .. "the yard";
+		if (x > 1136 && y < 1930) return w .. (x > 1416 || y < 296 && (then || mo.pos.z < 20) ? "the stalls' passage" : y < 500 ? "the stall" : "the stalls' run");
+		if (y < 1276 && x < 1040) return w .. "the hall";
+		if (y > 1276 && y < 1620 && x < 1040) return w .. (then ? (y > 1480 ? "the isolation run's passage" : "the isolation run") : x < 264 ? "the guards' antechamber" : "the guard room");
+		return w .. "the north rooms";
+	}
+	// a door that shut again while he fought before it or in it: USE at it, as a player would; true: pressed
+	bool DoorAgain(Actor mo)
+	{
+		FLineTraceData t;
+		mo.LineTrace(mo.angle, 64, 0, TRF_THRUACTORS, 28, data: t);
+		if (t.HitType != TRACE_HitWall || !t.HitLine || (t.HitLine.special != 12 && t.HitLine.special != 13)) return false;
+		PressUse(mo);
+		Info(String.Format("step %d: the door ahead is shut: USE, %s", step, Where(mo)));
+		return true;
+	}
+	// a leg that gets nowhere is walked round on foot (foughtwalk.zs, Round); not while a door he pressed goes up; and
+	// the leg's own patience (Go) stands meanwhile, for so long at most
+	bool LedRound(PlayerPawn mo)
+	{
+		if (!fought || ledFor > 700 || (again && tic - pressedAt < 70) || !AjarFoughtWalk.Get().Round(mo, walkGoal)) return false;
+		ledFor++;
+		bestAt = tic;
+		return true;
+	}
+	// before a door or a lever: a fight has left him beside its line (the last leg's end, facing `ang`; `whole`: or short of
+	// that end): back onto it first, by the hand's own step; true: on the way
+	int lineTics;
+	bool BackInLine(Actor mo, double ang, bool whole = false)
+	{
+		if (!fought) return false;
+		Vector2 d = mo.pos.xy - walkGoal;
+		double off = whole ? d.Length() : abs(d.x * sin(ang) - d.y * cos(ang));
+		if (off <= (whole ? 10 : 8) || d.Length() > 256 || lineTics > 350) { lineTics = 0; return false; }
+		if (!lineTics++) Info(String.Format("step %d: %.0f off the place before the door: back, %s", step, off, Where(mo)));
+		pushing = walking = false;
+		Keys();
+		if (AjarFoughtWalk.Get().Step(PlayerPawn(mo), walkGoal, 5)) mo.vel = (0, 0, mo.vel.z);
+		stepTic = tic;
+		return true;
+	}
+	// up the bones to a ledge at 48: a blow that throws him down on the way sends him back to the bones (the step after
+	// `climb`), so often at most; the key had, he needs the ledge no more
+	int climb, climbKey, falls;
+	void Climbs(int key) { climb = step; climbKey = key; falls = 0; }
+	void FellDown(Actor mo)
+	{
+		if (!fought || !climb || step < climb + 2 || mo.pos.z > 20 || mo.pos.z > mo.floorz + 1) return;
+		if (climbKey && h.Has(mo, climbKey)) { if (step < climb + 7) { step = climb + 7; entered = walking = false; Keys(); } climb = 0; return; }
+		if (++falls > 8) return;
+		Info(String.Format("step %d: thrown down off the bones or the ledge: up them again, %s", step, Where(mo)));
+		step = climb + 1;
+		entered = walking = pushing = false;
+		Keys();
+	}
+	// the brass door shut again while he fought before it: USE again; true: its check may be made
+	int opens;
+	bool BrassOpened(Actor mo)
+	{
+		if (!fought || CZ(920, -1104) > 48 + 64 || opens >= 8 * 40) { opens = 0; return true; }
+		if (opens % 40 == 0 && (mo.pos.xy - walkGoal).Length() > 10 && Age() < 700) { AjarFoughtWalk.Get().Step(PlayerPawn(mo), walkGoal, 8); return false; }
+		mo.angle = 0;
+		if (opens++ % 40 == 0) { PressUse(mo); Info(String.Format("step %d: the brass door is shut again: USE, %s", step, Where(mo))); }
+		return false;
+	}
+	// the three penned demons are the hand's from here on, through the hatch (nothing before it was: the scales weighed them alive);
+	// what it has not killed in 1050 tics of the walk's own the script kills, as in mode 1
+	void PenFought(Actor mo)
+	{
+		let fw = AjarFoughtWalk.Get();
+		if (First()) Spares(fw, KEN_DOGS);
+		mo.angle = 90;
+		int n = 0;
+		for (int i = 0; i < pen3.Size(); i++) if (pen3[i] && pen3[i].health > 0) n++;
+		if (n && Age() < 1050) return;
+		for (int i = 0; i < pen3.Size(); i++) Kill(pen3[i], mo);
+		Info(String.Format("the three fought through the hatch: %d killed by the script, %d tics of the walk here", n, Age()));
+		Spares(fw);
+		Next();
+	}
 
 	// --- monsters ---------------------------------------------------------------------------------
 	// set on the player with no stale direction: DI_NODIR (8) makes its next A_Chase pick one toward him (a woken
@@ -811,8 +945,13 @@ class SleepingDogsTest : EventHandler
 		if (!mo) return;
 		th = AjarThenHandler.Get();
 		if (!th || !th.ready) return;
+		if (AjarFoughtWalk.On())
+		{
+			fought = true;
+			if (FoughtHolds(PlayerPawn(mo))) return;     // (the walk waits)
+		}
 		tic++;
-		int mode = CVar.GetCVar("ajar_autotest").GetInt();
+		int mode = fought ? 1 : CVar.GetCVar("ajar_autotest").GetInt();
 		if (tic == 1)
 		{
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
@@ -831,11 +970,11 @@ class SleepingDogsTest : EventHandler
 			let si = ThinkerIterator.Create("AjarKennelScales");
 			AjarKennelScales s;
 			while (s = AjarKennelScales(si.Next())) if (s.args[1] == 1000) sc2 = s;
-			if (mode != 3) mo.player.cheats |= CF_GODMODE;
+			if (mode != 3 && !fought) mo.player.cheats |= CF_GODMODE;
 			if (mode == 4 || mode == 5 || mode == 7 || mode == 9 || mode == 11 || mode == 12 || mode == 13) mo.player.cheats |= CF_NOTARGET;
 			Info(String.Format("clocked %d shadow %d red %d blue %d; scales %d %d; monsters to kill %d", clocked != null, shadow != null, red != null, blue != null, sc1 != null, sc2 != null, level.total_monsters));
 		}
-		if (mode == 1 || mode == 4 || mode == 5 || mode == 6 || mode == 7 || (mode == 8 && tic == 1)) ClearOrdinary();
+		if ((mode == 1 && !fought) || mode == 4 || mode == 5 || mode == 6 || mode == 7 || (mode == 8 && tic == 1)) ClearOrdinary();
 		if (mode == 9 || mode == 10 || mode == 11 || mode == 12 || mode == 13) ClearOrdinary(true);       // (the bone room's exhibits kept: they are part of it)
 		cur = 0;
 		if (mode == 1) Walk(mo);
@@ -909,6 +1048,7 @@ class SleepingDogsTest : EventHandler
 
 	void Walk(Actor mo)
 	{
+		FellDown(mo);
 		if (S()) Wait(2);
 		if (S())
 		{
@@ -940,12 +1080,19 @@ class SleepingDogsTest : EventHandler
 		if (S()) Use(mo, 180);
 		if (S()) { Check("clockedIn104", F(104).door == clocked && F(124).door == shadow, h.said); Next(); }
 		if (S()) Wait(2);
-		if (S()) { Check("notDeadYet", Said("Not dead yet."), h.said); Next(); }
+		if (S()) { Check("notDeadYet", Said("Not dead yet.") || (fought && sd.saidNotDead), h.said); Next(); }
 		if (S()) { mo.angle = 0; Woken(mo, GUARDS, 140); }
-		if (S()) Wait(50);
+		if (S()) Wait(fought ? 2 : 50);
 		if (S()) Through(mo, 180);
 		if (S()) { Check("guardsWingThen", InThen(mo) && mo.pos.x < 400 && NowY(mo) > 1280 && NowY(mo) < 1472, Where(mo)); Next(); }
 		if (S()) GoT(mo, 208, 1440);
+		// (MODE=60: he can be hurt, so he does not wait among them: sideways through the turnstile at once, and waits in the
+		// passage, out of its line; and at the pen's lever, beside the hatch, not before it)
+		if (fought)
+		{
+			if (S()) GoT(mo, 208, 1540);
+			if (S()) GoT(mo, 420, 1560);
+		}
 		if (S())
 		{
 			First();
@@ -962,9 +1109,9 @@ class SleepingDogsTest : EventHandler
 				Next();
 			}
 		}
-		if (S()) GoT(mo, 208, 1540);
-		if (S()) GoT(mo, 904, 1540);
-		if (S()) GoT(mo, 904, 1515);
+		if (!fought && S()) GoT(mo, 208, 1540);
+		if (S()) GoT(mo, fought ? 984 : 904, 1540);
+		if (S()) GoT(mo, fought ? 984 : 904, fought ? 1530 : 1515);
 		if (S())
 		{
 			First();
@@ -1002,7 +1149,7 @@ class SleepingDogsTest : EventHandler
 			int bones = 0;
 			for (int i = 0; i < th.corpses.Size(); i++) if (th.corpses[i] && th.corpses[i].who && th.corpses[i].who.tid == GUARDS) bones++;
 			Check("clockedDownFrom104", h.carried == clocked && !F(104).door, h.said);
-			Check("guardsAreBonesNow", bones == 3 && CountAlive(GUARDS) == 3, String.Format("%d bones", bones));
+			Check("guardsAreBonesNow", bones == 3 && (fought || CountAlive(GUARDS) == 3), String.Format("%d bones, %d of them alive THEN", bones, CountAlive(GUARDS)));
 			Next();
 		}
 		// --- the stalls: the clocked door in 103; a knight into the stall; the door down; up its bones: key 2
@@ -1024,7 +1171,7 @@ class SleepingDogsTest : EventHandler
 		if (S()) { mo.angle = 180; Woken(mo, STALL_DOGS, 105); }
 		if (S()) GoT(mo, 1480, 1376);
 		if (S()) GoT(mo, 1480, 240);
-		if (S()) GoT(mo, 1280, 250);
+		if (S()) GoT(mo, fought ? 1344 : 1280, fought ? 240 : 250);      // (MODE=60: by the lever, beside the hatch, out of the line of what they throw)
 		if (S()) { mo.angle = 90; if (LureInto(mo, STALL_DOGS, 2, 1050, 1280, 420)) { came1 += lured; Next(); } }
 		if (S()) Wait(35);
 		if (S()) GoT(mo, 1360, 250);
@@ -1053,14 +1200,14 @@ class SleepingDogsTest : EventHandler
 		if (S()) Go(mo, 1300, 1376);
 		if (S()) Go(mo, 1280, 700);
 		if (S()) Go(mo, 1280, 560);
-		if (S()) { knight = StallBones(); Check("knightsBonesInTheStall", knight != null, knight ? String.Format("(%.0f,%.0f)", knight.pos.x, knight.pos.y) : "none"); Next(); }
+		if (S()) { Climbs(2); knight = StallBones(); Check("knightsBonesInTheStall", knight != null, knight ? String.Format("(%.0f,%.0f)", knight.pos.x, knight.pos.y) : "none"); Next(); }
 		if (S()) { if (knight) Go(mo, knight.pos.x, knight.pos.y); else Next(); }
 		if (S()) { Check("onTheKnightsBones", abs(mo.pos.z - 24) < 1, Where(mo)); Next(); }
 		if (S()) { if (knight) Go(mo, knight.pos.x < 1280 ? 1216 : 1344, knight.pos.y); else Next(); }
 		if (S()) { Check("upOnTheLedge", abs(mo.pos.z - 48) < 1, Where(mo)); Next(); }
 		if (S()) { if (knight) Go(mo, knight.pos.x < 1280 ? 1208 : 1352, 272); else Next(); }
 		if (S()) Go(mo, 1280, 272);
-		if (S()) { Check("key2FromTheLedge", h.Has(mo, 2), Where(mo)); Next(); }
+		if (S()) { Check("key2FromTheLedge", h.Has(mo, 2), Where(mo)); climb = 0; Next(); }
 		if (S()) Go(mo, 1280, 420);
 		if (S()) Go(mo, 1280, 600);
 		// --- the kennels: the clocked door in 102, left hung; all three demons into pen 1
@@ -1136,7 +1283,7 @@ class SleepingDogsTest : EventHandler
 			Check("threePennedWeigh1200", Reads(sc1, 1200), ScaleInfo(sc1));
 			Check("s1Open", sc1.IsOpen(), ScaleInfo(sc1));
 			Check("secondShutterOpenWithFullHands", sc2.IsOpen() && h.carried == clocked, ScaleInfo(sc2));
-			Check("lainForty", Said("forty years"), h.said);
+			Check("lainForty", Said("forty years") || (fought && sd.saidLain), h.said);
 			Next();
 		}
 		if (S()) Go(mo, -760, 600);
@@ -1159,7 +1306,8 @@ class SleepingDogsTest : EventHandler
 		if (S()) Through(mo, 270);
 		if (S()) GoT(mo, -368, 610);
 		if (S()) GoT(mo, -760, 640);
-		if (S())
+		if (fought) { if (S()) PenFought(mo); }
+		else if (S())
 		{
 			int shots = 0, scripted = 0;
 			for (int i = 0; i < pen3.Size(); i++)
@@ -1251,7 +1399,7 @@ class SleepingDogsTest : EventHandler
 			let b = CrushBones();
 			Check("pressedCorpseWhole", bigOne && !bigOne.bDestroyed && bigOne.health <= 0 && InCrush(bigOne) && bigOne.bDontGib, Where(bigOne));
 			Check("pressedBonesForGood", b && !b.of && StepOf(b) && b.weight == 1000, b ? String.Format("(%.0f,%.0f) weight %d step %d", b.pos.x, b.pos.y, b.weight, StepOf(b) != null) : "none");
-			Check("playerNotHurtByThePress", mo.health >= 100, String.Format("health %d", mo.health));
+			Check("playerNotHurtByThePress", mo.health >= 100 || fought, String.Format("health %d", mo.health));
 			Next();
 		}
 		// back NOW, the clocked door left hung in 105 (the times joined): the pressed one's bones stay
@@ -1290,7 +1438,7 @@ class SleepingDogsTest : EventHandler
 		if (S()) Go(mo, 720, 440);
 		if (S()) Go(mo, 784, -800);
 		if (S()) Go(mo, 784, -1000);
-		if (S()) { big = CrushBones(); Check("bigOnesBonesInTheCrush", big != null && !big.of, big ? String.Format("(%.0f,%.0f), step %d", big.pos.x, big.pos.y, StepOf(big) != null) : "none"); Next(); }
+		if (S()) { Climbs(0); big = CrushBones(); Check("bigOnesBonesInTheCrush", big != null && !big.of, big ? String.Format("(%.0f,%.0f), step %d", big.pos.x, big.pos.y, StepOf(big) != null) : "none"); Next(); }
 		if (S()) { if (big) Go(mo, big.pos.x, big.pos.y); else Next(); }
 		if (S()) { Check("onTheBigOnesBonesWithBlue", abs(mo.pos.z - 24) < 1 && h.carried == blue, Where(mo)); Next(); }
 		// to the nearer side (the arithmetic: one side is always in reach), round the end to the east ledge
@@ -1301,12 +1449,12 @@ class SleepingDogsTest : EventHandler
 		if (S()) Go(mo, 880, -1104);
 		if (S()) Use(mo, 0);
 		if (S()) Wait(40);
-		if (S()) { Check("brassDoorOpens", CZ(920, -1104) > 48 + 64, String.Format("ceiling %.0f", CZ(920, -1104))); Next(); }
+		if (S() && BrassOpened(mo)) { Check("brassDoorOpens", CZ(920, -1104) > 48 + 64, String.Format("ceiling %.0f", CZ(920, -1104))); Next(); }
 		if (S()) Go(mo, 1000, -1104);
 		if (S()) Go(mo, 1168, -1104);
 		if (S()) Go(mo, 1168, -1000);
 		if (S()) Go(mo, 1296, -928);
-		if (S()) { Check("inTheNightRoomWithBlue", InNightRoom(mo) && h.carried == blue && !h.wayOutBuilt, Where(mo)); Next(); }
+		if (S()) { climb = 0; Check("inTheNightRoomWithBlue", InNightRoom(mo) && h.carried == blue && !h.wayOutBuilt, Where(mo)); Next(); }
 		if (S()) Use(mo, 0);
 		if (S()) { Check("blueInTheBrassFrame", F(109).door == blue && !h.carried && h.wayOutBuilt, h.said); Next(); }
 		if (S())
