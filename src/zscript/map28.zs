@@ -246,9 +246,28 @@ class Map28Rig : EventHandler
 	// as MAP24's: map24.zs COMPANY), 20 to 45 tics later; when the first of it is there the level says so, once.
 	const ARRIVAL = 2996;
 	const CAME_THROUGH = "Something came through after you.";
-	bool arrivalSet, arrivalSaid;
+	bool arrivalSet, arrivalSaid, arrivalTogether;
 	int arrivalN;               // its ambushers when the cause was set
 	int arrivalSays, arrivalSetAt, arrivalSaidAt;     // (the tests)
+	// They come in one tic, the first one's: each had its own 20 to 45, and in this small room one that was there already
+	// stood on another's place, which then came only when that was free (measured 2026-12-25)
+	bool SameTic()
+	{
+		int least = -1;
+		for (int pass = 0; pass < 2; pass++)
+		{
+			let it = ThinkerIterator.Create("AjarAmbush");
+			AjarAmbush a;
+			while (a = AjarAmbush(it.Next()))
+			{
+				if (a.args[0] != 63 || a.args[4] != ARRIVAL * 16 + 1) continue;
+				if (!a.armed) return false;
+				if (pass) a.wait = least;
+				else if (least < 0 || a.wait < least) least = a.wait;
+			}
+		}
+		return true;
+	}
 	static int ArrivalWaiting()
 	{
 		int n = 0;
@@ -262,6 +281,7 @@ class Map28Rig : EventHandler
 		if (arrivalSaid) return;
 		if (arrivalSet)
 		{
+			if (!arrivalTogether) arrivalTogether = SameTic();
 			if (ArrivalWaiting() >= arrivalN) return;
 			arrivalSaid = true;
 			arrivalSays++;

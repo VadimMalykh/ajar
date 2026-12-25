@@ -633,10 +633,10 @@ m.align |= {"AJ22FD"}
 # What followed him through the check frame from the 15th (STORY.md, "Monsters THEN, the rule"): on the long cause ARRIVAL,
 # which map28.zs (Map28Rig.ArrivalTick) sets the first tic he stands THEN, three imps and a demon come about a second later in the
 # check frame's room, 93 to 120 from the middle of frame 122's mouth on both sides of his way out of it (y 8432..8464
-# kept clear), facing into the room. After every other ambusher, so that the three fights and NOW's keep their thinning;
+# kept clear), facing into the room; all in one tic, and each takes its first step as it comes: 16 between them and more. After every other ambusher, so that the three fights and NOW's keep their thinning;
 # the four are two imps on the easiest difficulty, three on the next, and the demon too from the designed one on.
 ARRIVAL = 2996
-ARRIVAL_IMPS, ARRIVAL_DEMON = ((208, 48), (212, 212), (152, 80)), (160, 200)       # from the room's south-west corner
+ARRIVAL_IMPS, ARRIVAL_DEMON = ((208, 48), (234, 222), (152, 80)), (160, 200)       # from the room's south-west corner
 _arr = lambda p: t.then.P((R[0] + p[0], R[1] + p[1]))                               # noqa: E731
 assert (m.ambushers + 1) % 4 == 1, m.ambushers
 t.cause(R[0] + 128, R[1] + 128, ARRIVAL, 2)

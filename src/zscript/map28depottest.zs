@@ -81,6 +81,7 @@ class Map28DepotTest : EventHandler
 	int tic, cur, tt;
 	int checks, fails;
 	bool finished, exiting;
+	int heldAtTheEnd;                  // (MODE 54) tics at the brass frame's mouth with the way out still held
 	AjarHandler h;
 	AjarThenHandler th;
 	AjarStillness still;
@@ -325,6 +326,7 @@ class Map28DepotTest : EventHandler
 			Check(String.Format("step%dInTime", step), false, "timed out: " .. Where(mo) .. "; " .. Doors());
 			if (!Ft() || Ft().TooLate(PlayerPawn(mo))) Done(); else Next();
 		}
+		if (exiting && Ft() && md.mouthsHeld && ++heldAtTheEnd == 700) AjarFoughtWalk.Get().Finish(PlayerPawn(mo), "the way out held");
 		if (exiting) { Aim(mo, exitTo); Keys(WALKKEY); Drive(mo); return; }  // (into the brass frame with VIOLET in it: the end)
 		if (finished) { Keys(); return; }
 		if (mode == 9) Walk(mo);
@@ -1259,10 +1261,57 @@ class Map28DepotTest : EventHandler
 		{
 			Check("violetHungInTheBrassFrame", violet.frame && violet.frame.args[0] == HOME && !h.carried
 				&& Said("The VIOLET door opens onto the room it hangs in.") && Said("That is the way out."), VState());
+			Next();
+		}
+		Sweep(mo);
+		if (St())
+		{
+			if (Ft() && md.mouthsHeld) Survivors("the way out still held");
 			Done();
 			exitTo = (2900, 1296 + T);
 			exiting = true;                       // into the frame's mouth (ajar.zs ComeHome: levelExited)
+			Next();
 		}
+	}
+	// (MODE 54, the company left in) the way out held for what still lives THEN (map28depot.zs NightTick): once round to the
+	// square, where what was far off is brought, by the office, GREEN in frame 131 and line 5, and back. In every other
+	// mode, and with nobody left alive, every step of it passes in the same tic.
+	bool sweepOn;
+	void Survivors(string what)
+	{
+		string s = "";
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (Map28Depot.LivesThen(a, th.when)) s = s .. Where(a) .. "; ";
+		Info(String.Format("%s: alive THEN %d, to come %d, brought %d: %s", what, md.nightAlive, md.nightToCome, md.brought, s));
+	}
+	void Sweep(Actor mo)
+	{
+		if (St()) { sweepOn = Ft() && md.mouthsHeld; if (sweepOn) Survivors("the way out held"); Next(); }
+		if (St() && (!sweepOn || W(mo, (2560, 1380 + T)))) Next();
+		if (St() && (!sweepOn || W(mo, (2560, 1456 + T)))) Next();
+		if (St() && (!sweepOn || W(mo, (2660, 1472 + T)))) Next();
+		if (St() && (!sweepOn || W(mo, (2760, 1500 + T)))) Next();
+		if (St() && (!sweepOn || W(mo, (2900, 1520 + T)))) Next();
+		if (St() && (!sweepOn || X(mo, (3100, 1520 + T)))) Next();
+		if (St() && (!sweepOn || W(mo, S(256, 90)))) Next();
+		if (St() && (!sweepOn || W(mo, S(384, 90), 6))) Next();
+		if (St() && (!sweepOn || X(mo, S(384, -60)))) { if (sweepOn) Survivors("in the square"); Next(); }
+		if (St() && (!sweepOn || W(mo, (2300, 1560 + T)))) Next();
+		if (St() && (!sweepOn || W(mo, (2100, 1420 + T)))) Next();
+		if (St() && (!sweepOn || !md.mouthsHeld || Waited(400))) { if (sweepOn) Survivors("the square swept"); Next(); }
+		if (St() && (!sweepOn || W(mo, (2300, 1560 + T)))) Next();
+		if (St() && (!sweepOn || W(mo, (D5X, 1700 + T), 6))) Next();
+		if (St() && (!sweepOn || X(mo, (D5X, 1800 + T)))) Next();
+		if (St() && (!sweepOn || W(mo, S(384, 90)))) Next();
+		if (St() && (!sweepOn || W(mo, S(256, 90)))) Next();
+		if (St() && (!sweepOn || W(mo, S(256, 40), 6))) Next();
+		if (St() && (!sweepOn || X(mo, S(256, -60)))) Next();
+		if (St() && (!sweepOn || W(mo, (2760, 1500 + T)))) Next();
+		if (St() && (!sweepOn || W(mo, (2660, 1472 + T)))) Next();
+		if (St() && (!sweepOn || W(mo, (2560, 1456 + T)))) Next();
+		if (St() && (!sweepOn || W(mo, (2560, 1380 + T)))) Next();
+		if (St() && (!sweepOn || W(mo, (2700, 1296 + T)))) Next();
 	}
 
 	// MODE 10: the last part's edges, from the lane

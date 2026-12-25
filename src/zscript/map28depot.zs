@@ -487,7 +487,7 @@ class Map28Depot : EventHandler
 		if (level.maptime % 7 == 3 && th && th.when && th.when.TimeOf(mo.pos.xy) == AjarThen.T_THEN) BringOne(mo, th.when);
 	}
 
-	// One of those far from him and out of his sight, in a flash, to the nearest of fight 2's spots where it fits and
+	// One of those far from him and out of his sight (nor making for a door it sees him through: AjarSense), in a flash, to the nearest of fight 2's spots where it fits and
 	// nothing stands. Not one that is in the square or the lane already: his way there from the night room is by the
 	// station, more than BRING_FAR off, and it would be brought again and again as he walks it.
 	void BringOne(Actor mo, AjarThen when)
@@ -497,6 +497,8 @@ class Map28Depot : EventHandler
 		while (a = Actor(it.Next()))
 		{
 			if (!LivesThen(a, when) || a.Distance2D(mo) <= BRING_FAR || a.CheckSight(mo)) continue;
+			let s = AjarSense(a.FindInventory("AjarSense"));
+			if (s && (s.via || s.outOf)) continue;
 			Vector2 p = a.pos.xy;
 			if (InBox(p, SQUARE[0], SQUARE[1], SQUARE[2], SQUARE[3]) && !InBox(p, NIGHT_ROOM[0], NIGHT_ROOM[1], NIGHT_ROOM[2], NIGHT_ROOM[3])) continue;
 			if (Bring(a, mo)) return;
