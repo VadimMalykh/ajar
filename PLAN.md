@@ -360,7 +360,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   **MAP22** 0 if he goes NOW first at the turn, 36 if he stands THEN and fights the two waves first (its station NOW is not in the count),
   **MAP21** 0 in all 180 orders (with its plasma rifle and box of shells, built 2026-12-25; was 113), **MAP28** 0 in its three orders (with
   its plasma rifle, three cell packs and box of shells, built 2026-12-25; was 134; to be counted again with the four of `map28-night-company`,
-  by that task). The others are not counted: MAP17 is the one map with a fought walk and no count; 18 to 20, 23 to 26 and 31 to 34 have
+  by that task), **MAP23** 4 in the walk's order, 0 to 28 over its 20 orders (all the house comes at his first shot; 0 if only those he sees did; 22, 0 to 46, if he is drawn to the big run's gateway at the start): short at the
+  beginning only, three mends proposed, none built ("MAP23's ammunition counted against its monsters", at the end). The others are not counted: MAP17 is the one map with a fought walk and no count; 18 to 20, 24 to 26 and 31 to 34 have
   neither; 1 to 16 were never counted. **C**.
 - Vadim, 2026-12-11, of the versions that wait for his play in MAP24, MAP25 and MAP32 (the roof beams): "will play
   eventually, if any issues will report separately". Nothing to do for them until he does.
@@ -660,6 +661,8 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
 **Played by Vadim, 2026-12-23: "map23 played, all looks good."** That closes what waited for his play below: the
 stock rigs in the whole map, the keepers' specimen room, the bone room's revenants as mounted. **MAP23 owes nothing
 of its own**; the one thing open that is named here is MAP27's (the keepers' things on the eve: "Owed", MAP27).
+**Since 2026-12-25 it owes a mend for a pistol start**: short by 4 shells at a fair aim, up to 28 in the worst order, before the launcher and the plasma
+rifle are his ("MAP23's ammunition counted against its monsters", at the end: three options, none chosen).
 
 - ~~**The stones go; the stock rigs bring the animals** (Vadim, 2026-12-20: "maybe we could figure out the way to
   get rid of that stones, and use something built after that rig2, that can get more anymals from the future?").~~
@@ -76378,3 +76381,118 @@ package). `tools/pkgdiff.py` against main's package (e50c59d3): `maps/MAP21.wad`
 `maps/MAP28.wad` five things more (2004, 2049, 17 three times), the other 8,537 entries and the classic package (491)
 identical. The fought modes 50 and 54 were not run again on the merged package: two runs each by the workers on their
 own builds of the same generators.
+
+## MAP23's ammunition counted against its monsters (2026-12-25, task map23-ammo-count; a worker on Opus for Claude on Fable)
+
+The count of "MAP21's ammunition counted against its monsters" (above) for MAP23, by the same reckoning (its very code), on the map as in main at 31dadac9. "Resident" (skill 3)
+unless said. Nothing in the game changed; the options are proposed only. Scripts: `tools/ammocount/map23.py`, `map23runs.py`.
+
+**In short: a little short from a pistol start, at the beginning only, because the house does not sleep.** The necessary way gives 682 shells' worth and has the gun for all of it, and asks 286. But his first
+shot in the hall is heard in every room of the house NOW, and all 93 of it come to him before he has the launcher or the plasma rifle. So a fair aim (1.25) is short by **4 shells** in the walk's order, **0 to 28** over the
+20 orders, and at 1.6 by **36** (1 to 66): 0 at 1.25 if he goes to the stalls or the kennels first, 4 if to the guards, 28 if he takes RED straight after them. If only those he sees on his way came, as the other maps were counted, it would be 0 in every order up to an aim of 2.17.
+If he is drawn to the shells in the big run's gateway at the start, as both test runs of the fought walk were, it is 22 (0 to 46).
+**The least mend: a plasma rifle inside the house's front door: 0 in every order; with a cell pack beside it, 0 also for who is drawn to the gateway.**
+
+**How it is counted.** As MAP21's: a shell 70 of health, a bullet 10, a rocket 100, a cell 22; at most 50 shells, 200 bullets, 50 rockets, 300 cells; the pistol's 50 bullets at the start; what is over his limit
+is lost; every weapon wants its gun. What is MAP23's own:
+- *The way* is MODE 1's (`map23.zs`, `Walk`), its own points: the yard, the hall, the guards led and penned, a knight penned and key 2, three demons penned, key 1, the three shot, RED, the big one pressed, BLUE, the big run, the brass door.
+- *The orders.* The guards before RED, RED before the press, the stalls and the kennels anywhere, BLUE and the big run last: 20. Each was asked of the door model (`needs`): all 20 have a way out, in 11 or 13 door actions.
+- *Who lies in it*: next heading.
+
+### Which monsters he must fight
+
+| | monsters | health | in the result line |
+|---|---|---|---|
+| The house NOW, whom his shots wake | 98: the yard 5, the hall 20 and its east half 8, the kennels and their passage 14, the gallery 10, the north passage 4, the stalls 13, the north rooms 24 | 8,910 | yes |
+| The ambushes: key 1, key 2, RED, the brass door | 38 | 7,380 | yes |
+| The big run (deaf: asleep until they see him) | 13 | 3,300 | yes, where he walks it |
+| The three demons of pen 1 THEN | 3 | 450 | yes: BLUE wants them dead |
+| **All he fights** | **152** | **20,040** | |
+| The guards, the stalls' two knights, the big one: led, penned, pressed | 6 | 7,700 | no: the level's own answer costs no shot |
+| Pens 2 and 3's tenants THEN | 2 | 1,100 | no: he may leave them asleep |
+| The bone room's four revenants | 4 | 1,200 | no: they wake only when the backpack is taken |
+
+- *Those the level lets lie are the ones it shows him THEN* and the bone room's. NOW it lets nobody lie but the big run's thirteen: none of the 98 is deaf, no line between the rooms stops sound, and the front door stands open once he has used it.
+- **The result line uses "the house comes"**, because it is what happens. In the first test run of the fought walk (task `fought-map23`, still at work; its log was only read) all 93 outside the yard were killed or taken out by the time he came to the stalls: 75 (6,160 of health) at the front
+  door and in the hall, 18 (2,650) round the antechamber and on the way to the stalls. So the count lets the kennels', the gallery's and the stalls' come into the hall, where its boxes lie round him, and the north rooms' once he is in his first part.
+- *The three demons* may be left to pen 2's mancubus (20 of 30 died so in the map): 8 shells less, and the result is the same, for they come late.
+
+### What the map gives and asks
+
+| Place (NOW unless said) | shells/bullets/rockets/cells on the way | its dead leave | shells' worth | health | monsters | their health | shells' worth |
+|---|---|---|---|---|---|---|---|
+| the yard: the shotgun | 36/0/0/0 | 0/25 | 40 | 10 | 5 | 100 | 1 |
+| the hall: the chaingun | 60/170/10/0 | 20/50 | 126 | 50 | 20 | 920 | 13 |
+| its east half, the north passage | 4/20/0/0 | 4/25 | 14 | 10 | 12 | 580 | 8 |
+| the guards' wing (RED's ambush) | 20/0/0/100 | 0/0 | 51 | 25 | 8 | 1,340 | 19 |
+| **the stalls (key 2's ambush): the launcher** | 100/50/34/0 | 0/30 | 160 | 150 | 28 | 5,150 | 74 |
+| the kennels: the passage, the run, the gallery (key 1's ambush) | 40/0/0/0 | 16/10 | 57 | 0 | 31 | 2,910 | 42 |
+| **S1's closet, BLUE's room: the plasma rifle**, the super shotgun | 28/0/0/140 | | 72 | 0 | | | |
+| the north rooms (the lecture room, the surgery, the bone room's corridor) | nothing | 0/0 | 0 | 0 | 24 | 3,010 | 43 |
+| the three demons THEN | nothing | 0/0 | 0 | 0 | 3 | 450 | 6 |
+| the big run, the last fight | 40/0/10/340 | 0/0 | 161 | 50 | 21 | 5,580 | 80 |
+| **on the way** | **328/240/54/580** | **40/140** | **682** | **295** | **152** | **20,040** | **286** |
+
+With the pistol's 50 that is x2.41 (the house's rule 1.6); shells and bullets alone x1.50. So the level as a whole pays; the beginning does not. The 98 of the house ask 159 shells' worth at a fair aim; the yard, the hall, the antechamber, their dead and his 50 bullets hold some 203, and of these he loses some 40 over his limit.
+
+**Off the way** (shells' worth lying there): the lecture room 37, the surgery 31, the bone room 32 with the backpack (and the four revenants), the kennels' run 18, the gallery 1. Their people have come out by
+then, so they are empty rooms. Secrets and prizes: the shelter THEN 20 shells and the megasphere, the bone room's secret 20 shells, the drug cupboard the berserk, pen 2 THEN 200 cells, pen 3 THEN the BFG and 140 cells.
+
+### The way reckoned
+
+Short by, in shells: the walk's order (in brackets the least and the most over the 20).
+
+| | fair aim (1.25) | the rule's aim (1.6) |
+|---|---|---|
+| **the way only, the house comes** | **4** (0 to 28) | **36** (1 to 66) |
+| the stalls first (4 orders) / the kennels first (4) | 0 / 0 | 1 / 16 |
+| the guards first (6) / and RED straight after them (6) | 4 / 28 | 36 / 66 |
+| and he looks into the emptied lecture room | 0 (0 to 0) | 1 (0 to 32) |
+| and into the emptied surgery instead | 0 (0 to 0) | 5 (0 to 36) |
+| the north rooms' 24 come into the hall with the rest | 24 (24 to 28) | 56 (56 to 67) |
+| **he steps into the big run's gateway at the start** (below) | 22 (0 to 46) | 59 (24 to 90) |
+| the guards fought where they stand, not led | 54 (0 to 78) | 97 (1 to 128) |
+| the last fight fled into the night room | 4 (0 to 28) | 36 (1 to 66) |
+| *only those he sees on his way (131, 17,210), as MAP21 was counted* | 0 (0 to 0) | 0 (0 to 0) |
+| *only the ambushes and the places he walks through (105, 15,020)* | 0 (0 to 0) | 0 (0 to 0) |
+
+- *Where*: all of it is the north rooms' company, met with 39 shells and 78 bullets against the 54 shells it asks; and RED's ambush, 24, for who takes RED straight after the guards. From the stalls on he is never short: he ends with 32/90/32/192.
+- *Cells and rockets are fired here*: without them the way would be short by 48. MAP21's fault, ammunition without its gun, is not in this map; it is only that 100 cells lie in the antechamber before the rifle.
+- *The big run's gateway.* A box of shells lies 60 beyond it, in plain sight from the yard. Both test runs went for it, and the twelve lost souls and cacodemons (2,700) came at him in the yard. It costs more than the box gives.
+- *The other skills*: "Night shift" as "Resident"; "Short stay" 0 (0 to 5), at 1.6 7 (0 to 32); "Just visiting" 0.
+
+The beginning at 1.25, the walk's order (shells/bullets/rockets/cells):
+
+| Who comes | comes in with | can fire | takes | asks, at 1.25 | goes on with |
+|---|---|---|---|---|---|
+| the hall's 28 | 32/75/0/0 | 43 | 24/167/0/0 | 23 | 42/172/0/0 |
+| the kennels', the gallery's, the north passage's 28 | 42/172/0/0 | 67 | 38/43/10/0 | 41 | 50/131/10/0 |
+| the stalls' 13 | 50/131/10/0 | 69 | 0/10/0/0 | 39 | 19/78/10/0 |
+| **the north rooms' 24** (the antechamber's box taken) | 39/78/10/100 | **50** | nothing | **54** | **0/0**/10/100 |
+
+### The walk beside it
+
+Two test runs, read while the walk is still being wired (the second not finished then), so only their beginnings are used here. The first met the flyers first (2,700 for 41 shells), opened the front door with 14 shells and 65 bullets and fought the house from the yard. It was dry there four times and died three times, with 0/11, 0/1 and 0/0 in hand: for want of
+ammunition, as none of MAP21's deaths were. Of the first 48 it killed there, 10 were killed by each other, which the count does not reckon.
+The second went the same way: drawn to the gateway (the mancubus came too), then the house at the front door, seven deaths in the yard, three times dry there. Both hands were drawn, so the row "he steps into the big run's gateway", 22 (0 to 46), is no rare case. When the walk is merged, `map23runs.py` reads its three runs.
+
+### The verdict
+
+**Short, by the rule that every map must work from a pistol start**, but by little: 4 shells at a fair aim in the walk's order, 28 in the worst one. It is short only if he goes to the guards first and looks into neither the lecture room nor the surgery.
+
+### The options
+
+Short at a fair aim, the walk's order (over all orders); in brackets behind it at 1.6. Now 4 (0 to 28) [36]. After the stroke: the same with the flyers drawn into the yard, now 22 (0 to 46) [59].
+
+1. **A plasma rifle in the hall, inside the front door, beside the chaingun.** (a) Alone: **0 (0 to 0)** [0] / 0 (0 to 4) [25]. (b) And a cell pack beside it: **0 (0 to 0)** [0] / **0 (0 to 0)** [0]. *Why there*: every order passes it before the house comes, and the antechamber's 100 cells can then be fired. *He sees* the big gun early, and BLUE's room's is no longer the first. That one
+   can be moved instead of a new one laid: the count is the same as (a).
+2. **Two boxes of shells in the guards' antechamber**, by the box that lies there: **0 (0 to 0)** [14] / 0 (0 to 23) [30]. One box: 0 (0 to 17) [16] / 2 (0 to 26) [40]. *He sees* boxes, no new gun. More boxes in the yard or the hall do nearly nothing, for he passes them full: one or two there, still 4 (0 to 28); three in the hall, 0 (0 to 10).
+3. **The north rooms' 24 left asleep** (deaf, as the big run's are; the level's own name): **0 (0 to 0)** [0] / 0 (0 to 0) [10]. *He sees* a quieter beginning, and three rooms full of sleepers that he may leave alone. No thing is laid, but a fight he has played and called good is changed.
+
+**Claude's pick: 1b**: like 3 it holds in every order, also for who is drawn to the gateway, and it changes no fight.
+
+### What the count cannot tell
+
+As the others'; and here: how fast the house comes, for two test runs are all there is: the hall's boxes are counted as his while he fights there, but if he is held at the front door, as the run was, he cannot reach them; how many kill each other in the doorway; whether he retreats and
+waits; whether a guard gets loose. His health is not counted.
+**Checked.** The TEXTMAP is main's package's, and `map23.zs`, `then.zs`, `kennel.zs` and `ajar.zs` in it are this worktree's to the byte; the classic package's MAP23 gives the same result. The scripts ran in the `ajar-tools` image. No build and no run of the game: nothing in the package changed.
