@@ -545,10 +545,12 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP22 "Day Return"
 
-- **MODE 28 fails one check, on main's package too** (seen 2026-12-25, task `map22-key2-needed`):
+- ~~**MODE 28 fails one check, on main's package too** (seen 2026-12-25, task `map22-key2-needed`):
   `bonesNowWhereEachFell`, one body 7.5 and 4.4 off in two runs of the task's build, two bodies up to 42.9 off on
   main's package of that day. Not from the bolted door; cause not looked for. To do: find whether the bodies NOW
-  really lie off where each fell THEN (a defect he would see) or the check's measure is too tight, and mend that.
+  really lie off where each fell THEN (a defect he would see) or the check's measure is too tight, and mend that.~~
+  **Mended 2026-12-26 (task `map22-bones-check`)**: the game was off, in every map with then.zs's bones. "MAP22: the
+  bones NOW where each fell", at the end.
 
 **Played by Vadim, 2026-12-23: "map22 and 26 were also played, all good (for side frames)."** That closes his play
 of the lobby on its side, of room 106 after its three mends and of the lobby's frame as a secret under its hatch
@@ -77554,3 +77556,40 @@ arguments changed; MODE 29 and the fought walk ran with that `map22.zs` put into
 - MAP10: MODE 4 31 checks, 0 failed; MODES 1 and 2 have no `checks=` line and print the same as on main's package; MODE 3 is views.
 - `tools/portalcheck.py --shown`, MAP22 and MAP10: as main's. `tools/ammocount/` has no route by the passage inwards: untouched.
 
+
+## MAP22: the bones NOW where each fell: they keep to the body (mended 2026-12-26, task map22-bones-check; a worker on Opus for Claude on Fable)
+
+**The fault.** MODE 28's `bonesNowWhereEachFell` failed in most runs of main's package (11 of 13 measured; "1 of 30" in the notes above was one check of the
+run's 30, not one run). **The game was off, not only the check**: `AjarThenHandler.WorldThingDied` (then.zs) lays the bones NOW where the monster stands at
+the moment it dies, and its body then slides on, thrown by the shot that killed it. Nothing ever moved the bones after it.
+
+**Measured** (12 runs of main's package with a log line for each body: its death, its rest THEN, its bones): of 192 bodies 28 rested more than 4 units from
+their bones, the furthest 46.8; all of them ShotgunGuys and ChaingunGuys of the far platform, who shoot each other. The failing ones were those shot dead by
+another before the test kills the rest: still sliding, or already slid, when it noted their places. Nothing else moved them (no lift, blast or crusher), and all lay still
+at the end. The check was blind to 12 more, killed by the test itself while a hit still pushed them: it measured from the place of death, as the bones did.
+**In ordinary play it was the rule, not the exception**: on the fought walk (MODE 58) 73 of 85 bodies came to rest more than 4 units from where they died,
+half of them more than 30, one in ten more than 85; one imp's body slid through a hanging door into another place.
+
+**The mend** (then.zs, `KeepByBodies`, 15 lines, each tic): when the body of one dead THEN has moved, its bones are laid by it again, on the floor of
+their own time as before. So they follow it as it slides, falls off a ledge or rides a belt, as MAP27's old corpses AFTER always did (`Map27.Forward`).
+They stay where they are when the body is gone or hidden, or has slid through a door to the bones' own time. Not touched: the stand-ins of the living, and
+what else THEN's causes do. A big one's bones carry their step along (kennel.zs did that already).
+
+**The checks that asked for the place of death** now ask for the body: MODE 28's (tolerance 2 as it was; its body must lie still; and the four ShotgunGuys are
+thrown by the test, so that a slide is in every run), MAP22 MODE 25 `killedThenBonesNow`, MAP23 MODE 2 `bigOnesBonesForGood` (that blow throws a cyberdemon 87 units).
+
+**Who uses these bones**: MAP21, 22, 23, 24, 25, 27, 28 and 34, and the labs; MAP30's monsters leave none.
+**What he sees**: bones lie by the body; with both times in sight they slide with it for the second or so it slides. Nothing else.
+**Left as it was**: the height. A body half over a bench's edge THEN lies on the bench, its bones NOW on the floor beside it (3 of the 192, 16 lower).
+**Not proved**: that no big one's bones (a step of 24) can now be thrown to a spot where they open a way, for every map; before, they lay only where the monster could walk.
+
+**Checks** (main's package with the worktree's `then.zs`, `map22.zs`, `map23.zs` put in; no build made):
+- MAP22 MODE 28: 40 runs, 30 checks each, 0 failed; the furthest bones from their body 0.0.
+- MAP22, 0 failed: MODE 1 128, 2 14, 8 34, 9 34, 11 24, 14 19, 18 351, 20 607, 24 27, 25 24 (after its check was mended), 26 86, 27 3, 29 23; the counts of the section before this.
+- The fought walks with the log lines: MAP22 58 121 checks, MAP23 60 63, 0 failed; every body's bones 0.00 from it.
+- The other maps, the same number of checks as on main's package, 0 failed: MAP21 MODE 1 107; MAP23 1 63, 2 57, 6 27, 10 26; MAP24 1 77, 2 153; MAP25 1 131; MAP27 1 72, 5 15, 19 18; MAP28 7 100; MAP30 1 34.
+  Main's own MAP23 MODE 1 failed one in its run (`guardsShutIn`), not seen with the mend.
+- MAP27 MODE 11, 50 checks: one of five runs failed `warEveChasmDoorShotsCross` (a shot through a door in the war), four failed none; main's one run failed none. Bones stop no
+  shot (NOINTERACTION), and its AFTER twin was unsteady before; taken as chance, not proved.
+- The labs, as on main's package, 0 failed: BEFORE 3 15, 5 32; HINGE 5 5; KENNEL 1 30, 2 44, 3 16; THEN 3 17; PIECE 3 11.
+- MAP34 MODE 1 has no `checks=` line and leaves no bones: it proves nothing here.
