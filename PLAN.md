@@ -591,9 +591,10 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
     door 3 (GREEN's shut far side; the level has no GREEN, so its portal is never emptied) takes him to the other time, both
     ways, from the level's start.** The mend is task `map22-door3-shut` (the GREEN half of `AjarDayReturn.ShutFar`, a check
     in MODE=27): **mended 2026-12-24** ("MAP22: the bus's door 3 let him through to the other time", at the end; `ShutFars` shuts at the level's start every far side whose colour has no door in the level; only GREEN's two lines had the fault).
-  - **The station NOW behind door 5**: owed, door 5 stays stone until its design is put to him, after the hotel is played.
-    Not settled: MAP10 fights 52 monsters there, too many for MAP22; YELLOW leans there NOW in MAP10 and THEN in MAP22,
-    so what stands on the platform NOW before he takes it THEN needs a rule the game does not have.
+  - **The station NOW behind door 5**: owed, door 5 stays stone. **The design was put to him 2026-12-25** ("MAP22: the
+    station NOW behind door 5, the design", at the end); nothing is built until he answers its two questions: the company
+    (nine of MAP10's 52, or all 52 with the limit raised), and whether it has a secret on the arachnotron's bones.
+    Settled by the model: no rule for a leaning door is needed, he is never NOW before YELLOW is taken THEN.
 - ~~**The town THEN round MAP22's square (Vadim, 2026-12-11, his fourth play's document): "Also as we have city
   THEN, logical to have it in map22, right? Just gate can be closed, so we won't make map22 essentially bigger."**~~
   **Built 2026-12-11/12** (task `map22-gate`), the way he chose of three ("For map22 - 1 is ok"): a shut iron gate
@@ -75437,3 +75438,39 @@ the hole; played by hand: nothing of the finished version.
 **His to judge when he plays:** the crew's room and its way up; the post on the east wall; the girder seen from MAP30's
 street; MAP10's yard with the landing and the stair; and still whether the east parked bus moves (24 to the east
 shows two treads from the bus gate, 56 the whole flight; the same bus stands in MAP10 and MAP28).
+
+## MAP22: the station NOW behind door 5, the design (2026-12-25, Claude on Fable; put to Vadim, not answered, not built)
+
+Facts by a reader on Opus (main at 34dd4f02; "computed" there means the generators imported in memory).
+
+**What he sees.** NOW the old bus's door 5 is no longer stone (`tools/map_dayreturn.py`, the stone at its line 270), lamp 5
+of the route board is lit (it is wired to GREEN today and never lights). Behind it MAP10's station as on MAP10's night,
+made as the hotel NOW was: `ajarmap.excerpt` of `map_hinges5.m` at the place MAP10 has it (`tools/map_hinges10.py`, about
+lines 220..233), nailed as there, its things cut out and appended last so that the other things' thinning by skill does
+not move. Optional, as the hotel: nothing the way out needs is there. The model: `("sqN","stationN")` both ways beside
+hotelN's pair in `tools/puzzle22.py`. A new smoke mode as the hotel's MODE 25.
+
+**The far platform has no YELLOW, and no new rule.** The reader searched the model: of the 136 states in which YELLOW
+still leans in stationT none is NOW (the clocked door hangs in the trial bay, reached only through YELLOW's far side),
+and a door once taken cannot stand on the platform again (the lean place is no stand; MAP22 has no stand and no thief).
+So "what stands there NOW before he takes it THEN" cannot come up in play. The spot is bare, no mark after forty years;
+MAP10's Stray place there is plain wall, as in the hotel.
+
+**What his day leaves.** By the level's law (then.zs, about lines 108..109) the 16 of the ambush THEN after the turn lie
+NOW as old bones where each fell, as the baron in the hotel. The megasphere stays THEN's.
+
+**The company NOW: his to choose.** MAP10 fights 52 there at skill 3 (13 zombies, 15 imps, 7 sergeants, 7 demons, 5
+spectres, 2 lost souls, 2 cacodemons, a hell knight). MAP22 has 241 of at most 250 at skill 3 (the assert in
+`map_dayreturn.py`): nine places.
+- A, Claude's pick: nine of MAP10's, where MAP10's stand: concourse three zombies and two imps, tracks two spectres, far
+  platform a hell knight and a cacodemon; the turn does not wake them (no tid 2201, as the hotel's). MAP10's pick-ups cut
+  to match, the part's own ammunition at 1.6 times the health or more (the rule for each NOW part); the berserk and the
+  backpack stay.
+- B: all 52, the limit raised to about 295, MAP10's ammunition (1.64).
+
+**Offered, not in it unless he says so:** a sixth secret reached by the arachnotron's bones on the tracks (a step 24
+high by kennel.zs). Claude's advice: the plain place first, played together with the hotel NOW.
+
+**Waits for his word:** A or B; plain or with the secret. Also still his: his play of the hotel NOW (the rough worktree he
+played on 2026-12-25 was cut before the hotel was merged, so that play did not cover it) and of PINK's room as finished;
+whether the east parked bus moves (not moved); MAP21's lift room, the shot through 104, the lodgers in 105 and 108.
