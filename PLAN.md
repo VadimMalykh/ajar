@@ -742,26 +742,12 @@ every order ("MAP23: the plasma rifle in the hall, as built", at the end).
 
 ### MAP25 "Open Door Policy"
 
-- **The pocket before the machine's leaf goes: the leak seen in play. To build, nothing built.** Vadim, 2026-12-22,
-  re-reading the story: "so why we need this? We know that leak happened that way (mosters followed thourh that door
-  im machine) Why on actual experiment they cannot do that?" And when the session started the task: "No, just add to
-  plan, no builds here" (the task `map25-pocket-out` was dropped the same hour, nothing built).
-  As built: three lines AFTER before frame 210, the far end of the machine's frame (`tools/map_opendoor_machine.py`,
-  `POCKET`: blockmonsters, blockhitscan, blockprojectiles, blocksight; the player walks through), so that nothing
-  of AFTER follows him THEN. The reason was Claude's particular of 2026-12-02 ("Nothing of Doom's goes THEN: THEN
-  stays at peace"), never his word; no play problem is on record; and it is against the story, where what lives
-  AFTER comes back through that very door on the 15th (`STORY.md`, point 9).
-  Plan: the lines out, so that the game's own rule (monsters are led through a hung door after the player,
-  `src/zscript/enemies.zs`) works at the machine's leaf; the test `caNothingThenAfterTheChase`
-  (`src/zscript/half25.zs`) turned round (the demon that chased him AFTER stands in the hall THEN); a look at what
-  else relied on THEN's peace (`tools/puzzle25.py`, MAP25's tests and smoke cfgs, a fire door the puzzle needs shut
-  with a monster in its way, a monster THEN that he cannot kill with what he has there): if the puzzle can be
-  broken by it, that comes back to him before anything is built. Not looked at yet: whether MAP21's or MAP28's
-  hall shares these lines (MAP34 has a pocket of its own, from which this one was copied).
-  Open with it, his to say: THEN has no monster placed and the arrival AFTER is quiet (no monster in the machine
-  hall, the post, the corridor, the passage, the night room), so with the pocket gone the leak is seen only by a
-  player who retreats THEN with something after him. Whether the level also shows them come through by itself (a
-  scene when he first comes back THEN, or at its end) is not decided.
+- The pocket before the machine's leaf is out: what chases him AFTER follows him THEN. Built 2026-12-25 ("MAP25: the
+  pocket before the machine's leaf taken out").
+- **Open, his to say: whether the level also shows them come through by itself** (a scene, when he first comes back THEN
+  or at the level's end). THEN has no monster placed and the arrival AFTER is quiet (none in the machine hall, the post,
+  the corridor, the passage, the night room), so the leak is seen only by a player who goes back THEN with something
+  after him.
 - **Played by him 2026-12-18** (Vadim: "24, 25, 32 - played", to the list of the versions that waited for his play; no
   note with it: taken as all right until he says, Claude's reading). The "not played" and "not seen" lines below
   are from before that.
@@ -76998,3 +76984,93 @@ Short by, in shells: the walk's order (in brackets the least and the most over t
 whether he fights key 2's cacodemons at all or swims off; whether those in the sump drown as it fills in the orders with key 2 first (they are counted as shot); the lodger, which goes back into its frame when hurt; the super shotgun, which costs two shells and is
 counted as the shotgun. *The fought runs are to come* and may show a place the reckoning has too easy: at the last fight first.
 **Checked.** `map24.zs`, `enemies.zs`, `then.zs` and `ajar.zs` in the package are this worktree's to the byte. The scripts ran in the `ajar-tools` image. No build: nothing in the package changed.
+
+## MAP25: the pocket before the machine's leaf taken out (2026-12-25, task map25-pocket-out; a worker on Opus for Claude on Fable)
+
+What now happens in play: he hangs the clocked door in the machine, goes AFTER, meets something and steps back THEN;
+if it saw the leaf as he went, or sees him through it, it walks through the machine after him and stands in the quiet
+hall. It can be shot through the leaf from either side, and shoots through it. Everything AFTER that fits a door
+comes: imps, sergeants, chaingunners, demons, revenants, hell knights, barons, cacodemons, pain elementals, lost souls,
+the arch-vile. The mancubuses and arachnotrons do not (too wide for any door of Ajar's).
+
+**What was there.** Three lines AFTER round the box 64 by 48 before frame 210, the machine's far end
+(`tools/map_opendoor_machine.py`, `POCKET`), that stopped monsters, bullets, missiles and monsters' sight, not the
+player; the same box cut into the hall's floor NOW as AFTER's twin.
+
+**What went.** The lines, the box at both times and its name in `lv.machine`. (`POCKET` in `tools/puzzle25.py` is
+another thing, the machine hall NOW, sealed: it stays, and the model is not touched.)
+
+**What else stood in the way: the machine's own body** (found by the turned-round test: the demon came to the leaf,
+stepped in until its front touched it, and back, for 350 tics; the same without the lines as with them). For a monster in the
+mouth GZDoom asks what its whole box, up to twice its radius past the leaf, would touch at the other time. The solid
+body of the machine begins 48 behind the leaf, so its hidden face held everything of a radius over 24: demons (30),
+cacodemons and pain elementals (31). In MAP25 it now begins 80 behind, THEN and AFTER (`BEHIND`). Nothing of it is seen:
+the body is as high as the hall, its outer faces are where they were. So the old test had proved less than it said:
+that demon could not have come through with the pocket gone either.
+
+**What was looked at first (no break found):**
+
+- *Who has these lines.* MAP25 alone. MAP21 lays the hall from its own numbers and has no way AFTER in it; MAP28 takes
+  the machine's numbers from this file but not the lines, and has none of its own. In the built packages the only other
+  lines of this kind (monsters, bullets and sight stopped at once) are the after lab's and FOUND's. MAP34 has none today:
+  the "pocket of its own" of the notes of 2026-12-02 is no longer in its map.
+- *Does the rule know this leaf.* Yes: 170 and 210 are frames with a hung door like any other (`AjarHandler.Followers`,
+  `AjarSense.Follow` and `Look`); nothing in `half25.zs`, `ledger25.zs` or the machine's part of `then.zs` holds
+  monsters back.
+- *THEN was never closed to monsters elsewhere in the level.* The clocked door in any other frame joins NOW and THEN with
+  no line before it, so what is NOW could always follow him THEN by the same rule.
+- *The model* (`tools/puzzle25.py`) says nothing of monsters: its "THEN is at peace" is that the hall's doors stand open.
+- *A fire door THEN with a monster in it.* Its setting changes at once, and the leak, the leaf AFTER and the cover over
+  the brass frame go by the setting; only the leaf THEN waits, until the monster walks on or is killed. A body does not
+  hold it. DN, the one the end needs shut, is so too.
+- *The frames.* Nothing refuses to be hung or taken down for a monster near it. The clocked door taken down THEN with
+  a monster in the leaf: what stands across its line AFTER is set clear (`MachineClear`), as before.
+- *Can he kill it.* He must have crossed NOW to run the machine at all (the chaingun, the super shotgun, the rocket
+  launcher and the plasma rifle lie there, ammunition twice its monsters' hit points); AFTER each part holds at least
+  1.6 times its own. What follows him is one of those already counted, met in another place. Not counted from a pistol
+  start by `tools/ammocount/` (no MAP25 there yet).
+- *What a monster THEN could spoil.* The keys are turned and the shutter is up for good before anything can come; the
+  trip to the theatre is behind him, and its turnstile lets no monster by; no script of play counts monsters THEN, no
+  secret lies on it, and the level ends AFTER. One killed THEN leaves its old bones NOW, as everywhere.
+- *A monster from AFTER that he leads on NOW* has no home for the leak to send it to: a leaf coming down on it waits
+  till it moves or is killed (the rule for all that "come later").
+
+**The test turned round** (MODE=16, `caTheDemonFollowsHimThen`, was `caNothingThenAfterTheChase`): the machine runs, a
+demon AFTER is on his heels before the leaf; he steps THEN and walks on to the desk; within 350 tics it must stand alive
+in the hall THEN, the only monster there. The old test set its demon off to the west behind the machine's wing: as he
+went it saw neither the leaf nor him through it, and ran on along the hall (3 runs of 3; set off 30 tics before he
+goes it found him through the leaf in 3 runs of 4, and in the fourth passed behind the desk, which hides him). A
+monster that has lost him so is not led, here as at any door.
+
+**Checks**, on the full build of the generator as committed (`./build.sh`, every model and map check of it passed; MAP25's
+proof unchanged) with the last text of `half25.zs` put into it (test code only):
+
+| what | result |
+|---|---|
+| MODE=16, three times | 12 checks, 0 failed, each time; the demon THEN 32 tics after him |
+| MODE=16 with a cacodemon, with a baron in the demon's place (not kept in the code) | 12 checks, 0 failed, each; both THEN 41 tics after him |
+| MODE=1 (the way through to the level's end) | 131, 0 failed |
+| MODE=2, 3, 4 | 23, 23, 17, 0 failed |
+| MODE=6, 7, 8, 9 | 22, 5, 28, 91, 0 failed |
+| MODE=10, 13, 15 | 91, 13, 45, 0 failed |
+| MODE=17, 18, 20, 21 | 4, 19, 41, 51, 0 failed |
+| MODE=14, 19, 23 (views with checks, `-nomonsters`) | 9, 13, 11, 0 failed |
+| MODE=40 (one time on the automap) | 16, 0 failed |
+| MODE=0, 5, 11, 12, 22, 30 (views alone, `-nomonsters`) | run to their ends (the tour: 277 views); no check in them, so no pass or fail; the machine THEN, its leaf AFTER and its back AFTER looked at, whole |
+| `tools/pkgdiff.py` against main's package | `maps/MAP25.wad` (both packages: the hall's floor less cut, the three lines gone, the body's inner face moved; the things the same) and `zscript/half25.zs`; and `maps/MAP23.wad`, which is not this task's: main took a plasma rifle and a cell pack in there after this branch began |
+
+**Checked under GLES** (Vadim's renderer; main's package beside this one): nothing of the machine's body shows in the leaf,
+and `BEHIND` (y 1792 to 1824, behind the frame's own box) is no sector but a hole in the map: nothing there to draw.
+`tools/portalcheck.py` names the same doors in both, `--shown` and `--shown --tall`: 202 and 262, neither of them the
+machine's. The clocked door hung in 170, its leaf looked through from THEN and from AFTER at nine stands each (a scratch
+copy of `glesview.zs` with stands in the niche between the wings and the shutter up, since the tool's own do not fit
+there): old and new the same but for the megasphere, which moves by itself. The machine from the hall, eight stands at each time:
+unchanged. Only a strip of the hall's outer wall AFTER, at each side, shows another part of its
+planks: the old box had cut that wall at y 1680, now it is one line; no seam is seen.
+
+**Not checked:** by hand; a crowd coming through at once; a monster shot THEN from AFTER and the other way (the rule for
+every door, not tried at this one); `tools/ammocount/` for MAP25.
+
+**Seen by the way, not touched: MAP28's machine has the same body 48 behind its leaf** (`tools/map_return.py` takes
+`MACHINE` from here). `src/zscript/map28test.zs` notes a demon stopped there on 2026-12-07 and lays it to the recess
+being 64 wide; it is the body's hidden face. AFTER has no monster of its own in MAP28, so nothing shows it in play.

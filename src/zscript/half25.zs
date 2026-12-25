@@ -10,8 +10,8 @@
 //     door hangs in 170 THEN, gone when it comes down, there again when it is hung again; the neck's Doom door from
 //     Entryway's side opens without the key and stays open
 //  16 what cannot be done AFTER: the clocked door refused at 161, BLUE refused at the covered brass frame AFTER and at
-//     the machine's frame AFTER, no frame in H AFTER; runs at the breach's rubble and at each heap; nothing of Doom's THEN after a chase to the machine AFTER (the pocket in
-//     front of 210)
+//     the machine's frame AFTER, no frame in H AFTER; runs at the breach's rubble and at each heap; what
+//     chases him to the machine AFTER comes THEN after him
 //  17 the horde (no stilling): D2..D8 shut THEN, a shot at the vestibule's steps AFTER: only H's and the source's wake;
 //     the doors as the first half leaves them, a shot: how many of the spine's are awake within 10 s (at least 100)
 //  18 the return: RED hung AFTER in 161 to H AFTER, GREEN hung AFTER in 164 to the hall AFTER; then a door left
@@ -309,22 +309,26 @@ extend class OpenDoorTest
 		if (End(70)) { Keys(); Check("caNSHeapNotClimbed", mo.pos.x > 224 + AX && mo.pos.z < 8, WhereA(mo)); Pose(mo, 1700 + AX, -4120, 0); Keys(RUNKEY); }
 		if (End(70)) { Keys(); Check("caE3HeapNotClimbed", mo.pos.x < 2080 + AX && mo.pos.z < 8, WhereA(mo)); Pose(mo, 1700 + AX, -1944, 0); Keys(RUNKEY); }
 		if (End(70)) { Keys(); Check("caE4HeapNotClimbed", mo.pos.x < 2080 + AX && mo.pos.z < 8, WhereA(mo)); }
-		// nothing of Doom's THEN after a chase to the machine AFTER: the machine runs, a demon AFTER chases the player
-		// from the machine hall AFTER to the leaf AFTER; he goes THEN (until 2026-12-03 the chase to its NOW end, 150)
+		// what chases him AFTER follows him THEN (STORY.md, point 9; until 2026-12-25 three lines before 210 kept it out,
+		// caNothingThenAfterTheChase): the machine runs, a demon AFTER is on his heels before the leaf AFTER (in
+		// front of the niche between the machine's wings, the desk behind it); he goes THEN and walks on into the hall; within
+		// 350 tics it stands in the hall THEN, the only monster there. (As at any hung door it must see the leaf as he goes,
+		// or him through it after: AjarSense. One out behind a wing or the desk may do neither, and has lost him.)
 		if (At())
 		{
 			RunMachine(mo);
 			if (h.carried) { h.DropDoor(h.carried, mo); h.carried = null; }
 			chaseNear = 1e9;
-			spy = Actor.Spawn("Demon", (MX - 220 + AX, MY - 40, MH_FLOOR));
+			chaseCame = -1;
+			spy = Actor.Spawn("Demon", (MX + AX, MY - 64, MH_FLOOR));
 			spy.angle = 90;
 			Pose(mo, MX + AX, MY, 90);
 			mo.player.cheats &= ~CF_NOTARGET;
 		}
-		if (End(5)) { spy.Activate(null); spy.bSolid = true; spy.target = mo; spy.SetState(spy.SeeState); MachineThen(mo); }
+		if (End(5)) { spy.Activate(null); spy.bSolid = true; spy.target = mo; spy.SetState(spy.SeeState); mo.player.cheats |= CF_GODMODE; MachineThen(mo); }
 		if (Seg(350))
 		{
-			if (spy && InThen(spy)) chaseThen++;
+			if (spy && InThen(spy)) { if (!chaseThen) chaseCame = tt; chaseThen++; }
 			if (spy) chaseNear = min(chaseNear, (spy.pos.xy - (MX + AX, 1728)).Length());
 			if (tt == 349)
 			{
@@ -332,15 +336,16 @@ extend class OpenDoorTest
 				let it = ThinkerIterator.Create("Actor");
 				Actor a;
 				while (a = Actor(it.Next())) if (a.bIsMonster && a.health > 0 && InThen(a) && AjarLedger.InHall(a.pos.xy - (OFF, 0))) then++;
-				Check("caNothingThenAfterTheChase", InThen(mo) && !chaseThen && !then && spy && !InThen(spy),
-					String.Format("the demon THEN %d tics, monsters in the hall THEN %d; the demon at (%.0f,%.0f), its nearest to the mouth %.0f", chaseThen, then, spy ? spy.pos.x : 0, spy ? spy.pos.y : 0, chaseNear));
+				Check("caTheDemonFollowsHimThen", InThen(mo) && spy && spy.health > 0 && InThen(spy) && AjarLedger.InHall(spy.pos.xy - (OFF, 0)) && then == 1,
+					String.Format("it came THEN %d tics after him and was there %d, monsters in the hall THEN %d; the demon at (%.0f,%.0f), its nearest to the mouth AFTER %.0f", chaseCame, chaseThen, then, spy ? spy.pos.x : 0, spy ? spy.pos.y : 0, chaseNear));
 				mo.player.cheats |= CF_NOTARGET;
+				mo.player.cheats &= ~CF_GODMODE;
 				if (spy) spy.Destroy();
 				Done();
 			}
 		}
 	}
-	int chaseThen;
+	int chaseThen, chaseCame;      // tics the demon was THEN; the tic of the chase it came (-1: never)
 	double chaseNear;
 
 	// === MODE=17: the horde ("As found"), no stilling ===================================================================
