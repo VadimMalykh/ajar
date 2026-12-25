@@ -74724,3 +74724,77 @@ failed. On the second, the one merged: one fought run of MAP30 MODE 48 (the thea
 fought modes 50 and 52 were not run again on the merged package: three runs each before the join and one each on the
 joined code, in the workers' sections. (MAP17 MODE 1 prints three checks of MAP18 after its exit in some runs and not
 in others, by when the engine is stopped: `theShutterIsThere`, `theShutterIsDown`, `tealInTheLongLane` are not MAP17's.)
+
+## The fought walk: MAP27's walk (2026-12-25, task fought-map27; a worker on Opus for Claude on Fable)
+
+The next map on the tool of "The fought walk by script" (above; MAP21 and MAP29 the section before the last). Test code only: no
+map, nothing a player meets. `tools/fought.sh MAP27 56 <out>`; a run is 11,000 to 13,000 tics, 6 to 9 minutes on a busy machine.
+
+**How it is wired.** `AjarFoughtWalk.On()` names mode 56. The walk is mode 1's (`map27test.zs`, `TheWay`), and mode 1 is as it was.
+In the fought mode only:
+- *Nobody is held still* (`Setup`: no Deactivate, `holdAll` off, no god mode, no "no target"), and nothing is killed by script: the
+  leaf's company on the eve and the gate's company AFTER are left to the hand.
+- *`Holds`* comes before the walk's clock (`FoughtHolds`), from the second tic, so that the check of the start stands. Each leg asks `Round` each
+  tic (`Drive27`, `LedRound`).
+- *A leg ends when he is there* (`LegOver`), not when its time is up; given up after 350 tics no nearer. Walks through a hinged door (`Thru`) are
+  tried again from before it if a fight has left him on the wrong side; one of Doom's doors that shut meanwhile is pressed again
+  (`Opens`, `DoorAgain`; never while it goes up, a second USE sends it down).
+- *The break is watched on the level's time* (`FoughtHolds`, `BreakOver`): seen each tic, also while the hand holds the walk; he goes on
+  once the fire door is burst, the knight let go and the leaf's four out or dead, 340 tics after the leaf hung at the least (mode 1's length).
+- *Off The Chasm's ledges* (`OutOfThePit`): the floor under them hurts and has no way up but the pads, and `Round` goes over neither. Thrown
+  off, he runs to the nearest pad on foot (a search on a grid of 32), shoots nothing meanwhile, has a row of his own for it ("in the pit"), and walks the
+  leg on from corridor 50. `Elsewhere()` in `foughtwalk.zs` is for this: no way back to where the fight found him.
+- *Checks that count what mode 1 leaves alive* ask for what lives instead: how many of the six the burst frees, how many stand behind the
+  leaves AFTER (at least 4, or all that live), how many are let loose; the leaf's four are out *or dead*; fogs count only by the leaf (The Chasm's
+  tenants, awake, fly over the pits' pads into corridor 50, and AFTER id's monsters use id's teleporters). 70 checks, as mode 1.
+
+**Three runs, from the museum's way to the brass frame's mouth** (each left for MAP26, 0 of the walk's 70 checks failed). f fights,
+d deaths, else the least health; shells/bullets spent (no rocket or cell was fired); n: fights with nothing left to fire. In the order of the walk:
+
+| Area | run 1 | run 2 | run 3 | killed by |
+|---|---|---|---|---|
+| AFTER at the start, the museum's way | 2f d2, 8/7 | 2f d2, 0/33 | 1f, 95, 8/32 | Arachnotron 3, imp |
+| the eve, the octagon (the fire door) | 3f d1, 0/43, n1 | 5f d1, 8/17, n3 | 4f d1, 0/18, n3 | cacodemon 3 |
+| the eve, the museum's way | 3f d1, n3 | 1f, 40, n1 | 4f d1, n4 | cacodemon 2 |
+| the eve, the gatehouse | 2f, 45, n2 | 2f, 40, n2 | 2f d1, n1 | demon |
+| the eve, The Chasm's ledges | 3f d1, n3 | 3f d3, n3 | 5f d1, n5 | lost souls 3, cacodemon 2 |
+| the eve, platform 31, corridor 50, the pits | none | 2f d1, n2 | 4f, 35, n2 | cacodemon |
+| the eve, the south-east hall (the leaf's four) | 2f d2, n2 | 3f d1, n3 | 2f, 20, n2 | demon 2, imp |
+| AFTER, the octagon | 5f d3, 0/10, n4 | 3f d3, 0/10, n2 | 4f d3, 0/10, n4 | demons 5, imps 4 |
+| AFTER, the museum's way (before S) | 3f, 100, 0/7, n2 | 2f, 100, 0/7, n1 | 8f, 100, 0/28, n1 | |
+| AFTER, the gatehouse | 2f, 46, 0/43, n2 | 1f, 88, 0/43, n1 | none | |
+| AFTER, the south-east hall | 5f d3, n4 | 2f d2, n1 | 2f d2, 0/22, n2 | Arachnotrons 4, revenants 2, cacodemon |
+| AFTER, the north of the house (doorway 1) | 1f, 100, n1 | 4f, 61, 12/39, n2 | 1f, 100, n1 | |
+| AFTER, XB | 3f d2, n3 | 3f d2, 0/11, n3 | 3f d2, 0/5, n3 | the cyberdemon 6 |
+| In all: fights, deaths | 34f, **15** | 33f, **15** | 40f, **11** | |
+
+Killed 19, 43, 28 (5, 12, 9 of them by each other), taken out 17, 18, 11. Three runs of the same hand before the last touches to the checks: 12, 11, 12
+deaths, one check failed in two of them (the fogs, above), the octagon and the hall AFTER lost in all three as well.
+
+**What the runs say.**
+- *He has nothing to fire for most of the level.* In 27, 24 and 28 of the 34, 33 and 40 fights he had nothing left; he spent 8 to 20 shells
+  and 110 to 160 bullets in the whole level, all he had and found (50 bullets at the start; 8 to 20 shells and 60 to 110 bullets got). The start's
+  company and the six behind the fire door take it; from there to the way back AFTER he has neither shell nor bullet, but for ten.
+  By the map's things on this skill the eve's house has no weapon, no ammunition and no health at all; The Chasm's lie off the ledges or are
+  not on the straight way. So the deaths from the octagon on the eve onward are those of a man with his fists down, not of fights tried and lost.
+- *Lost in all three*: the octagon on the eve, the ledges, the octagon AFTER (four or five imps and four demons as he comes from the ten-year door), the
+  south-east hall AFTER, XB (id's cyberdemon, twice in each run, then taken out).
+- *At the start*, with the pistol: an Arachnotron and up to six imps in sight in the first seconds; lost twice in two runs, won in the third.
+- *Two falls off platform 31 into the pit* in run 3 (a lost soul's blow), one in each of two earlier runs: 80 to 117 tics to the pad, 15 to 20 health.
+
+**What they cannot tell.** What the sections before say; and here most of all:
+- *The level is begun as by a new game* (pistol, 50 bullets). A player who comes from MAP25 brings his arms. So "nothing to fire" is the pistol start's.
+- *Mode 1 puts him down where the next step begins*, and so does this: on the eve from S to doorway 1, and out of S's leaf to the wing's west; AFTER from the
+  ten-year door to the octagon, from there to before S, from the row to id's closet, from S to doorway 1. The fights and the supplies on those ways are
+  not in the table. He leaves the first part by the short way: a box of bullets and two clips, a box of rockets and the berserk in the
+  museum's way and the study lie there unfetched (he had the box AFTER, before S); AFTER, the house's chaingun, launcher, shells and boxes the same.
+  A count as MAP30's (`tools/ammocount/`) would say what a player who looks about has; the walked ways between would have to be written first for a fought run that does.
+- 110 to 129 monsters are alive and never met at the end: AFTER's house, off this way.
+
+**Checks.** A full build of the worktree, clean. `tools/pkgdiff.py` against main's package: of 8,480 entries `foughtwalk.zs` and `map27test.zs`
+differ, and `map22.zs`, which main had moved meanwhile; all 491 of the classic package identical. On that package, 0 failed each: MAP27 MODE 1 (70 checks), 2 (75),
+3 (55), 5 (15), 6 (72), 7 (95), 8 (11), 30 (9), 38 (11); MAP21 MODE 1 (107); MAP30 MODE 48, one fought run (the theatre walked, 11 fights, died
+6 times, 0 walk checks failed); MAP27 MODE 56 once more, to MAP26 (48 fights, died 13 times, 0 of 70 failed). The three runs of the table were
+made on the build before it, which differs in a comment and in the name of the start's place in the log. MAP27's other modes were not run.
+**Not sure**: `LedRound` found no way round when it was asked (8 notes in the three runs, all at the fire door on the eve, a shut door it cannot open), so
+it has not been of use here yet; and the ammunition goes to what the hand sees first, not to what a player would spare it for.
