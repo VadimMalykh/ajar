@@ -29,3 +29,5 @@ sim | places | skills | mend` (`ORDER=best|walk|worst`, `MORE=1` with the option
 Run as MAP29's: `python3 /a/map28.py extract <ajar.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map28.py table | items | monsters | walk | sim |
 places | start | edge | mend` (`ORDER=walk|green|violet`, the last part's three orders; `HALL=1`, `ASIDE=1`, `SECRETS=1` with what lies off the way, `STAND=1` with
 NOW's companies met where they stand); `needs` asks the last part's model and wants `tools/` mounted at /tools. `python3 /a/map28runs.py <out of tools/fought.sh MAP28 54>`.
+Its mend 2 (a plasma rifle, three cell packs, a box of shells) is built since (task `map28-pistol-start`, the same day): the count reads it from the level,
+cells count, and `mend` prints the level as it is beside the level without the five (`BUILT`).
