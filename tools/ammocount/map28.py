@@ -141,7 +141,7 @@ def dead(ms):
 # --- the pick-ups -----------------------------------------------------------------------------------------------------------
 # the five things laid for a pistol start (map_return.py; PLAN.md, "MAP28: the plasma rifle and its cells, as built"): kind, NOW's x and y, time
 BUILT = {(2004, 168, 3864, A), (17, 224, 3784, A), (2049, 312, 3816, A), (17, -280, 3360, T), (17, -232, 3360, T)}
-BOX = (2049, 1500, 4412, T)                       # the box of shells for the arrival, in the check frame's room (map_return.py, ARRIVAL_SHELLS)
+BOX = (2049, 1472, 4414, T)                       # the box of shells for the arrival, in the check frame's room (map_return.py, ARRIVAL_SHELLS)
 ASIDE_FOR = 320                                   # MAP29's and MAP22's
 SECRET = {"the porters' store in the cave": (T, -896, 2608, -672, 2800), 'the night shelter': (T, 2560, 2912, 2816, 3136)}
 def things():

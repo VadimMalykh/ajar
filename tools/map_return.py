@@ -429,6 +429,21 @@ QL = (1056, 3072)
 R_DOOR = (1376, 4320, 1392, 4384)
 CORRIDOR = dict(wall=CO, ftex=FC, ctex=KC, ceil=160)
 ROOM = dict(wall=LA, ftex=FA, ctex=KA, ceil=160)
+# the 13th's standing lamp in the rig's room (task map28-night-company, 2026-12-25), as the hall's by the west doorway: in
+# the corner north of the room's door, behind the arrival's box of shells (ARRIVAL_SHELLS), its pool on the floor round
+# both. From the room's south-west corner. None on the 15th, as the hall's
+ROOM_LAMP = (22, 232)
+
+
+def room_glows():
+    """The rig's room on the 13th: its standing lamp's pool, eleven steps of 12 over the room's 96 (dress28.glow). Its rings
+    end 8 off the west wall, whose calendar and door are each one line: the strip there in pieces between those."""
+    base, (x, y) = LIGHT["room"][THEN], R[:2]
+    rings = [((x + 8, y + 172 - 8 * k, x + 104 + 8 * k, y + 256), base + 132 - 12 * k) for k in range(10, -1, -1)]
+    feats = dress28.glow((x, y), rings)
+    for y1, y2, up in ((96, 160, 72), (160, 192, 108), (192, 256, 120)):
+        feats += dress28.glow((x, y), [((x, y + y1, x + 8, y + y2), base + up)])
+    return feats
 
 
 def q(p):
@@ -511,7 +526,8 @@ for c in (t.side, t.then):
                playeruseback=True, repeatspecial=True)
     c.thing(1360, 4300, VOICE_T, id=ROOM_VOICE_TID[c.when], args=(3, ROOM_DOOR_TAG))
     # the room itself: the check frame's body, its trays and calendars, rig 2 with its cage (tools/check_frame.py)
-    check_frame.dress(c, R, {k: v for k, v in ROOM.items() if k != "ceil"}, WING_FLOOR, LIGHT["room"][c.when])
+    check_frame.dress(c, R, {k: v for k, v in ROOM.items() if k != "ceil"}, WING_FLOOR, LIGHT["room"][c.when],
+                      glows=room_glows() if c.then else ())
 t.rig_frame(q((592, 1312)), q((592, 1248)), (1, 0), RIG, WING_FLOOR, bare_trim=("AJTRIM", "AJTRIMF"))     # 142 the 15th, 122 the 13th
 # RED's far side: the corridor's south wall, on the 15th only
 t.far((1248, 4096), (1312, 4096), (0, -1), RED, WING_FLOOR, now=False, then=False, after=False, target=t.side.fid(MACH))     # 241
@@ -640,22 +656,25 @@ m.align |= {"AJ22FD"}
 # === the arrival (task map28-night-company, 2026-12-25) ==============================================================
 # What followed him through the check frame from the 15th (STORY.md, "Monsters THEN, the rule"): on the long cause ARRIVAL,
 # which map28.zs (Map28Rig.ArrivalTick) sets the first tic he stands THEN, three imps and a demon come about a second later in the
-# check frame's room, 93 to 120 from the middle of frame 122's mouth on both sides of his way out of it (y 8432..8464
+# check frame's room, 88 to 131 from the middle of frame 122's mouth on both sides of his way out of it (y 8432..8464
 # kept clear), facing into the room; all in one tic, and each takes its first step as it comes: 16 between them and more. After every other ambusher, so that the three fights and NOW's keep their thinning;
 # the four are two imps on the easiest difficulty, three on the next, and the demon too from the designed one on.
 ARRIVAL = 2996
-ARRIVAL_IMPS, ARRIVAL_DEMON = ((208, 48), (234, 222), (152, 80)), (160, 200)       # from the room's south-west corner
+ARRIVAL_IMPS, ARRIVAL_DEMON = ((134, 80), (234, 222), (170, 216)), (200, 60)       # from the room's south-west corner
 _arr = lambda p: t.then.P((R[0] + p[0], R[1] + p[1]))                               # noqa: E731
 assert (m.ambushers + 1) % 4 == 1, m.ambushers
 t.cause(R[0] + 128, R[1] + 128, ARRIVAL, 2)
 ajarmap.ambush(m, ajarthen.AMBUSH_CAUSE, 3001, *map(_arr, ARRIVAL_IMPS[:2]), angle=180, arg=ARRIVAL * 16 + 1)
 ajarmap.ambush(m, ajarthen.AMBUSH_CAUSE, 3002, _arr(ARRIVAL_DEMON), angle=180, arg=ARRIVAL * 16 + 1)
 ajarmap.ambush(m, ajarthen.AMBUSH_CAUSE, 3001, _arr(ARRIVAL_IMPS[2]), angle=180, arg=ARRIVAL * 16 + 1)
-# what they cost a pistol start, which comes here with 15 bullets (tools/ammocount/map28.py): a box of shells on the 13th's floor,
-# in sight as he steps out of the frame, 8 clear of his way to the door (local y 96..160) and 2 of the demon where it comes (by
-# the west wall, 52 farther off, the dark room had it as a black lump: looked at 2026-12-25). Not AFTER, where the 15th's cast could take it from him; the 15th's room has none
-ARRIVAL_SHELLS = (108, 188)
+# what they cost a pistol start, which comes here with 15 bullets (tools/ammocount/map28.py): a box of shells on the 13th's
+# floor, lit by the room's standing lamp behind it (ROOM_LAMP; the room is dark, and without the lamp it was a black lump),
+# in plain sight as he steps out of the frame and clear of his way to the door (local y 96..160). The demon comes south of
+# the mouth and the imps' two northern places are east of the line from the mouth to the box. Not AFTER, where the 15th's
+# cast could take it from him; the 15th's room has neither
+ARRIVAL_SHELLS = (80, 190)
 t.then.thing(R[0] + ARRIVAL_SHELLS[0], R[1] + ARRIVAL_SHELLS[1], 2049)
+t.then.thing(R[0] + ROOM_LAMP[0], R[1] + ROOM_LAMP[1], HILL.TECHLAMP)
 
 problems = ajarthen.check_ids(m)
 assert not problems, problems
