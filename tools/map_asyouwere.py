@@ -1833,13 +1833,17 @@ COMPANY_NOW = [
       (3001, 2090, -2200, 90, DEAF), (3001, 2440, -2250, 90, DEAF)]),     # (at -2150 until task map30-street: in the porch's second pier)
     ("cacodemons", "PINK NOW", True,             # high over the street's south end, from the viaduct's end
      [(3005, 2176, -3760, 90, DEAF), (3005, 2272, -3760, 90, DEAF), (3005, 2224, -3680, 90, DEAF)]),
-    ("market", "PINK NOW", False,                # the hall: those by the gateways see him at the Palace's front
-     [(3001, 2460, -3550, 180, DEAF), (3001, 2460, -3296, 180, DEAF), (3001, 2780, -3312, 180, DEAF),
-      (3001, 2980, -3312, 180, DEAF), (3001, 3160, -3540, 180, DEAF),
-      (9, 2560, -3440, 180, DEAF), (9, 2980, -3536, 180, DEAF), (9, 2480, -3424, 180, DEAF),
+    # the hall (task map30-ammo-way, 2026-12-25): asleep until he steps in (MARKET_SIGHT below), and out of his sight from
+    # the street and of its bullets down the two aisles: behind the stalls, by the clock, in the corner north of the north
+    # gateway. Until then those by the gateways saw him at the Palace's front and all sixteen came out into the street.
+    # (The order is the thinning's by kind, udmf._skills: kept.)
+    ("market", "PINK NOW", False,
+     [(3001, 2448, -3136, 270, DEAF), (3001, 2496, -3130, 270, DEAF), (3001, 2856, -3376, 180, DEAF),
+      (3001, 2904, -3376, 180, DEAF), (3001, 3160, -3470, 180, DEAF),
+      (9, 2904, -3464, 180, DEAF), (9, 2790, -3690, 180, DEAF), (9, 2856, -3464, 180, DEAF),
       (65, 2880, -3420, 180, DEAF), (65, 2880, -3230, 180, DEAF),
-      (3002, 2700, -3536, 180, DEAF), (3002, 2900, -3700, 180, DEAF), (3002, 2700, -3152, 180, DEAF),
-      (69, 2560, -3700, 180, DEAF), (69, 3000, -3152, 180, DEAF),
+      (3002, 2890, -3616, 180, DEAF), (3002, 2900, -3700, 180, DEAF), (3002, 2900, -3152, 180, DEAF),
+      (69, 3160, -3230, 180, DEAF), (69, 3000, -3152, 180, DEAF),
       (3003, 3140, -3424, 180, DEAF)]),          # the baron under the clock, before frame c
     ("X3", "PINK NOW", False,                    # out by c when he is in the market
      [(66, 2650, -1520, 270, DEAF), (66, 2780, -1530, 270, DEAF), (3001, 2640, -1600, 270, DEAF),
@@ -1886,6 +1890,7 @@ SUPPLIES_NOW = [
     (CLIP, 2100, -3440, "canopy", True),
     (SHELLS, 1840, -3540, "foyer", True), (MEDIKIT, 1840, -3150, "foyer", True),
     (SHELLS, 1610, -3340, "auditorium", True), (MEDIKIT, 1180, -3530, "auditorium", True), (CLIP, 1260, -3530, "auditorium", True),
+    (SHELL_BOX, 1250, -3498, "auditorium", True),        # by the clip before frame b, clear of its open leaf (task map30-ammo-way)
     (AMMO_BOX, 1080, -3520, "lane", False), (STIM, 1000, -3500, "lane", False), (STIM, 1000, -3530, "lane", False),
     (SHELLS, 1800, -1500, "lane", False),
     (2003, 3190, -3470, "market", False), (2046, 3190, -3380, "market", False), (2046, 3190, -3350, "market", False),
@@ -1896,6 +1901,11 @@ SUPPLIES_NOW = [
 SUPPLIES_THEN = [(SHELL_BOX, 1840, -3540, "foyer", True), (AMMO_BOX, 3094, -3424, "scales", True), (CLIP, 3094, -3448, "scales", True),
                  (CLIP, 3094, -3400, "scales", True), (CLIP, 3094, -3376, "scales", True)]   # (the scales' stall: 10 in from
 # its east edge, reached from the clock's aisle)
+# NOW the market's two gateways stop sight at the hall's edge until he steps in (task map30-ammo-way): the hall's sixteen
+# are deaf (a shot in the street reaches them, also round by X3's way out and frame c, but wakes none without sight of
+# him), so they sleep through the street's fight. The first step over either edge clears both for good
+# (Line_SetBlocking, 256 sight): the hall sees him, and from then on they fight him in it and out of it as Doom's do.
+MARKET_SIGHT = 3445                     # the two edges' line id
 COMPANY_THINGS = []                     # (index in m.things, time, line or None, place, necessary way): for the tests' notes
 SUPPLY_THINGS = []                      # ... and the reckoning ($S's script: budget.reckon by time)
 
@@ -1923,10 +1933,14 @@ def company():
         for kind, x, y, place, need in table:
             SUPPLY_THINGS.append((len(m.things), when, place, need))
             t.by[when].thing(x, y, kind)
+    for y1, y2 in TOWN.GATEWAYS:
+        m.line(t.now.P((TOWN.HALL[0], y1)), t.now.P((TOWN.HALL[0], y2)), id=MARKET_SIGHT, blocksight=True, special=55,
+               args=(MARKET_SIGHT, 0, 256), playercross=True)
     # the ids are MAP30's alone: no other thing, line or sector has them
-    tids = set(COMPANY_TIDS.values())
+    tids = set(COMPANY_TIDS.values()) | {MARKET_SIGHT}
     other = [th for th in m.things if th.get("id") in tids and th not in [m.things[i] for i, *_ in COMPANY_THINGS]]
-    lids = {p.get("id") for p in m.lineprops.values()} | {s["id"] for s in m.sectors}
+    lids = {p.get("id") for p in m.lineprops.values() if p.get("id") != MARKET_SIGHT} | {s["id"] for s in m.sectors}
+    assert sum(p.get("id") == MARKET_SIGHT for p in m.lineprops.values()) == len(TOWN.GATEWAYS)
     assert not other and not tids & lids, ("MAP30's company ids are taken", other, tids & lids)
     kinds = {th["type"] if th["type"] != ajarmap.AMBUSH_T else th["args"][1] for th in (m.things[i] for i, *_ in COMPANY_THINGS)}
     assert kinds <= {3004, 9, 65, 3001, 3002, 58, 3006, 3005, 69, 3003, 66}, kinds   # what fits a door (the flood's kinds)

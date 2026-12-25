@@ -1,4 +1,4 @@
-src=open("/tmp/doomer-scratch/ajar/map30-ammo-count/sim.py").read().split("if __name__")[0]
+src=open(__import__('sys').path[0]+"/sim.py").read().split("if __name__")[0]
 exec(src)
 P=('NOW','street before p.h.');U=('NOW','auditorium');X=('NOW','X2');FY=('NOW','front and foyer');C=('AFTER','corridor and wings');SS=('AFTER','stage and stalls');HH=('AFTER','hotel hall')
 def show(n,**k):

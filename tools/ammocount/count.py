@@ -1,6 +1,6 @@
 import re,sys,math,json
 from collections import Counter,OrderedDict,defaultdict
-S='/tmp/doomer-scratch/ajar/map30-ammo-count' if len(sys.argv)<2 else sys.argv[1]
+S=__import__('os').environ.get('AMMO_S') or ('/tmp/doomer-scratch/ajar/map30-ammo-count' if len(sys.argv)<2 else sys.argv[1])      # S/w/textmap: the map's TEXTMAP lump
 t=open(S+'/w/textmap').read()
 V=[];L=[];SD=[];SE=[];TH=[]
 def props(b):

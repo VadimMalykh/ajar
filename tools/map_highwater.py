@@ -829,8 +829,10 @@ frame((4224, 2144), (4224, 2208), (1, 0), 133, K_SHELF, TK, "shelf")
 gauge((3904, 2176), (3904, 2240))
 # the lock's own way out at any level, empty handed: through a squeeze at its floor and up a stair behind
 # its west wall to the upper yard (a door cannot go through the squeeze, so it is not a way up for one)
-S((3840, 2080, 3888, 2144), 0, KL, tag=TK)
+_k = S((3840, 2080, 3888, 2144), 0, KL, tag=TK)
 stairs((3840, 2144), (3888, 2144), (0, 1), 0, K_SILL, 8, 12, KL, tag=TK)
+for _i in (_k, _k + 1):                                                        # it and the lowest step, cut behind frame 131's
+    ajarmap.cut_behind(m, _i, (3904, 2016), (-1, 0))                           # portal line, which they touch
 S((3840, 2240, 3888, 2304), K_SILL, KL, tag=TK)
 squeeze((3904, 2096), (3904, 2144), (-1, 0), 0, thick=16)
 area("k", (3904, 1920, 4160, 2240), 0)

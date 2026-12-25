@@ -1,4 +1,4 @@
-exec(open("/tmp/doomer-scratch/ajar/map30-ammo-count/bal.py").read().replace("__name__=='__main__'","False"))
+exec(open(__import__('sys').path[0]+"/bal.py").read().replace("__name__=='__main__'","False"))
 ROWS=[('AFTER, the square (the stop)',[('AFTER','square')]),('NOW, the square and its gateway',[('NOW','square')]),('NOW, the High Street north',[('NOW','High Street N')]),('NOW, the street before the picture house',[('NOW','street before p.h.')]),('NOW, its front and foyer',[('NOW','front and foyer')]),('NOW, the auditorium',[('NOW','auditorium')]),('NOW, X2 and X1',[('NOW','X2'),('NOW','X1')]),('THEN, the street',[('THEN','High Street N')]),('THEN, the picture house',[('THEN','front and foyer')]),('THEN, the market and X3',[('THEN','market'),('THEN','X3')]),('AFTER, the theatre\'s corridor and wings',[('AFTER','corridor and wings')]),('AFTER, its stage and stalls',[('AFTER','stage and stalls')]),('AFTER, the foyer, tunnel 2, the lobby',[('AFTER','foyer, tunnel 2, lobby')]),('AFTER, the hotel\'s hall',[('AFTER','hotel hall')]),('AFTER, the dining room and the kitchen',[('AFTER','dining, kitchen')])]
 for sk in (3,2,1):
     mon,sup=table(sk)

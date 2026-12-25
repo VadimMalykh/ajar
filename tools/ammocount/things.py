@@ -1,4 +1,4 @@
-exec(open("/tmp/doomer-scratch/ajar/map30-ammo-count/count.py").read())
+exec(open(__import__('sys').path[0]+"/count.py").read())
 HP={3004:20,9:30,3001:60,3002:150,58:150,65:70,69:500,3003:1000,66:300,3006:100,3005:400,67:600}
 NM={3004:'zombie',9:'sergeant',3001:'imp',3002:'demon',58:'spectre',65:'chaingunner',69:'hell knight',3003:'baron',66:'revenant',3005:'cacodemon',67:'mancubus'}
 IT={2001:'SHOTGUN',82:'SSG',2002:'CHAINGUN',2003:'LAUNCHER',2008:'shells4',2049:'shells20',2007:'clip10',2048:'bullets50',2010:'rocket1',2046:'rockets5',8:'BACKPACK',2023:'BERSERK',2004:'PLASMA',17:'cells100',2047:'cells20',2006:'BFG',2005:'CHAINSAW'}
