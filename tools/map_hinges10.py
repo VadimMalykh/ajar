@@ -53,8 +53,8 @@ you carry and leave by a hole no door fits through, so VIOLET comes out
 through another door, hung in the cellar's frame (GREEN takes you straight
 to the stop). BLUE is under the observatory's dome, behind the depot's
 key, and the dome is such a place too: a ledge, a drop, stairs up to a
-hole. Two doors have to be spared for the two of them while a third keeps a
-line running.
+hole, and behind it a door bolted on that side (domeway.py). Two doors have
+to be spared for the two of them while a third keeps a line running.
 
 Places. "main" is the two stops, the hotel, the station and the
 observatory's library (the lines that always run). The theatre (RED's far
@@ -390,7 +390,10 @@ m.sector(rect(1408, 1700, 1472, 1764), floor=0, ceil=128, light=150, **PASSAGE)
 ajarmap.squeeze(m, (1416, 1700), (1464, 1700), (0, -1), 0)
 m.sector(rect(1408, 1320, 1472, 1684), floor=0, ceil=128, light=150, **PASSAGE)
 m.sector(rect(1472, 1320, 1584, 1384), floor=0, ceil=128, light=150, **PASSAGE)
-domeway.leaf(m, then=False, look=bool(seven.LOOK), open=True)      # the way round: MAP22's door, as it leaves it, open
+# the way round: MAP22's door as its NOW has it, shut, its bolt shot on the passage's side: out of the dome, never in, so that
+# key 2 is needed (PLAN.md, "MAP10: key 2 is needed"; it stood open here until 2026-12-26). The bolt: map22.zs, AjarRoundBolt
+domeway.leaf(m, then=False, look=bool(seven.LOOK))
+domeway.bolt(m)
 
 # --- walls that carry on ------------------------------------------------------
 # (Vadim, 2026-11-26, in the pit under the stage door: "decor issue". Its band
@@ -712,19 +715,23 @@ if LOOK:
 # The same level as a graph, for tools/solve.py. Keep in step with the above.
 # "main" is the two stops, the hotel, the station, the observatory's
 # library, the pit under the stage door (the lines that always run) and the kiosk; "museum"
-# its hall, gallery and PINK's store; "night" is the line, "pink" PINK's room.
+# its hall, gallery and PINK's store; "night" is the line, "pink" PINK's room; "passage" the way round the
+# dome's door, from the squeeze at the stair's top (the stair itself is "dome") to the steel door in the library.
 PUZZLE = dict(
     start="main", goal="exit", names=ajarmap.NAMES, complete=True,
     home_chain=dict(frames=[HOME, HOME2], doors=[BLUE, VIOLET], secret=dict(frame=HOME3, door=PINK)),
     walk=[("main", "museum", "1"), ("museum", "main", "1"),
           ("museum", "cellar"), ("cellar", "museum", "", "squeeze"),      # down the hole; up the stairs and out
           ("depot", "main"),                                              # the gate, a step down
-          ("main", "dome", "2"), ("dome", "main", "", "squeeze"),         # down off the ledge; up the stairs and out
-          ("main", "dome", "", "squeeze"),                                # ... and in by the same way, empty-handed
+          ("main", "dome", "2"),                                          # down off the ledge
+          ("dome", "passage", "", "squeeze"), ("passage", "dome", "", "squeeze"),     # the stair's top, empty-handed
+          ("passage", "main", "b"), ("main", "passage", "b"),             # the steel door, once its bolt is drawn
           ("theatre", "main"),                                            # the stage door: a drop
           ("night", "main"),                                              # the hole over the shelter
           ("pink", "depot")],                                             # the hole over the depot
     keys={"1": "theatre", "2": "depot"},
+    sights={"b": dict(at="passage", lines=[{}], say="draw the bolt")},     # from the passage alone, whatever hangs
+                                                                           # where; never shot again
     frames={101: "main", 102: "main", HOME: "main", HOME2: "main", 114: "cellar", 116: "dome",
             HOME3: "pink"},
     doors={

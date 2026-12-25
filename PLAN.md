@@ -390,7 +390,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP10 "All Change"
 
-- **Key 2 can be done without** (found 2026-12-25, task `map22-key2-needed`, after Vadim's "in map22 it looks like key 2
+- ~~**Key 2 can be done without** (found 2026-12-25, task `map22-key2-needed`, after Vadim's "in map22 it looks like key 2
   is not actually needed (and maybe same in map10, not sure)"). MAP10's model with the empty-handed way in by the
   library's side passage added reaches the exit without key 2 in 10 door actions, 0 stuck, the secret way out too: in
   by the passage with empty hands, for BLUE ("MAP22: key 2 is needed", at the end, its MAP10 paragraph). The design
@@ -399,7 +399,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   standing open with its bolt drawn (looks). Claude's plan: the same door shut and bolted on the passage's side, as
   MAP22's NOW has it (the same place, the same hour), proved in MAP10's model first: solvable, no stuck state with
   the stair top's squeeze and a door in hand, no solution without key 2; then MAP10's smoke modes and its fought
-  walk if it has one.
+  walk if it has one.~~
+  **Built 2026-12-26** (task `map10-key2-needed`; "MAP10: key 2 is needed: the same door shut and bolted in the way round the
+  dome's", at the end).
 
 ### MAP17 "Made to Order"
 
@@ -77540,6 +77542,7 @@ shelter's brass door, THEN): no way round on foot; what else leads in there is p
 (`("main", "dome", "", "squeeze")`, `tools/map_hinges10.py`): solvable in 9 door actions, 1,063,149 states, 0 stuck, nothing lost for good.
 **Key 2 can be done without in MAP10**: without it the exit is reached in 10 door actions (in by the passage empty-handed for BLUE), 495,869 states, 0 stuck, and the secret way out is
 reached too, in 1,088 of the states. Without the way in, as the model had it until now, key 2 was needed. Nothing was changed for it: Vadim's to decide.
+(Mended 2026-12-26: the next section.)
 
 **Checks.** `./build.sh` plain, into the task's scratch folder: exit 0; MAP22 3,215,472 states, 0 stuck (the build's own count), MAP10 proved anew. After it only test code of `map22.zs` (RED in MODE 29) and `puzzle22.py bolt`'s
 arguments changed; MODE 29 and the fought walk ran with that `map22.zs` put into the package.
@@ -77554,3 +77557,37 @@ arguments changed; MODE 29 and the fought walk ran with that `map22.zs` put into
 - MAP10: MODE 4 31 checks, 0 failed; MODES 1 and 2 have no `checks=` line and print the same as on main's package; MODE 3 is views.
 - `tools/portalcheck.py --shown`, MAP22 and MAP10: as main's. `tools/ammocount/` has no route by the passage inwards: untouched.
 
+
+## MAP10: key 2 is needed: the same door shut and bolted in the way round the dome's (built 2026-12-26, task map10-key2-needed; a worker on Opus for Claude on Fable)
+
+The fault MAP22 had ("MAP22: key 2 is needed", above): from the observatory's library the side passage, the squeeze at the stair's top and the stair let him into the dome with empty hands,
+for BLUE, without the depot's key. MAP22's steel door stood in the passage's mouth here, but open, a look only.
+
+**Built.** The same door, shut, as MAP22's NOW has it at its start: the same leaf, pictures and bolt, shot on the passage's side.
+- `tools/map_hinges10.py`: `domeway.leaf()` and `domeway.bolt()` (line and thing id 2216, thing 20673: neither was in MAP10). `leaf()` has no `open=True` any more: nobody else used it.
+- `src/zscript/map22.zs`, `AjarRoundBolt`: works in a level with one time too (`TwoTimes()`: MAP10 has no AjarThenHandler; the thing then stands in the leaf itself, time 0). In MAP22 it does what it did.
+- From the library USE says "Bolted on the other side." and nothing moves. From the passage USE draws the bolt, and the leaf goes up and stays up: 64 wide, 96 high, and a door in hand passes.
+  The squeeze at the stair's top is as it was, for empty hands. MAP10's other bolted doors (`ajarmap.bolted`: the kiosk, the store) are untouched.
+
+**The model** (`PUZZLE` in `tools/map_hinges10.py`, the build's proof). A place of its own, "passage", from the squeeze to the door: dome and passage joined by the squeeze both ways, passage and
+library both ways once the bolt is drawn ("b"), and "b" set off by him alone who stands in the passage (a `sights` entry with nothing to line up), a move of its own, not got by arriving: from the
+dome he can leave by frame 116 and never see it.
+- As built: solvable in 9 door actions (main's 9), 1,285,132 states, 0 stuck; the secret way out in 11, as before; lost for good: nothing. He is in the passage in 100,913 of the states, in 45,241 with
+  a door in hand; the bolt is never drawn without key 2.
+- Without key 2: no solution (26,722 states). Without key 1: no solution (5,180), as with the door open (3,555).
+- With the door open, as it stood: 9 door actions with both keys (1,200,837 states, 0 stuck), and **without key 2 solvable in 10** (560,480 states): the bug, seen by the model.
+
+**The built map against the model**: `python3 tools/keyways22.py <ajar.pk3> MAP10` (the tool takes the map's name now). Keys 1 and 2: 0 ways round on foot; into the dome otherwise only frame 116, which
+the model has. On main's package before this: 1 way round, key 2's.
+
+**Checks.** `./build.sh` plain, into the task's scratch folder: exit 0, MAP10 proved anew (368 s, 2,243 MB at most). After it only comments of `map_hinges10.py` changed.
+- `tools/pkgdiff.py` against main's packages (main at b2ea068c): `maps/MAP10.wad` (the leaf's sector, its lines, one thing), `ajar.zs`, `map10test.zs`, `map22.zs`, `mapinfo.txt` (the test's handler, a
+  comment); the other 8,601 entries identical, MAP22's map among them; the classic package's 491 all identical.
+- MODE 5 (new, `AjarRound10Test`: without key 2 the walk ends at the shut door, with the line, and at the dome's own; with it, by the ledge with RED in hand up to the squeeze and no further; empty-handed
+  the bolt, out, in again to the dome's floor, out; with RED in hand the mouth lets through, the squeeze not) 16 checks, 0 failed. MODE 6 (new: eight views, shut and open) 3, 0 failed.
+- MODE 3 the same lines as on main's package, 16 checks right; MODE 4 31, 0 failed. MODE 1 the same lines in another order. MODE 2 (the tour) the same but for the count of living monsters, which
+  is 136 to 139 at the end from run to run on main's package too (they fight each other), 137 and 138 here. No walk of MODES 1 to 4 left the dome by the passage, so none had to draw the bolt.
+- MAP22's MODE 29 with the changed class: 23 checks, 0 failed.
+- `tools/portalcheck.py --shown` MAP10: as main's, byte for byte.
+- `tools/fought.sh` has no walk for MAP10, `tools/ammocount/` no count: no route to change.
+- The pictures: MAP10's leaf from the library and from the passage beside MAP22's NOW at its start, the same but for what lies on the floor.

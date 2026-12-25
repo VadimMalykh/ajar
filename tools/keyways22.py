@@ -1,7 +1,7 @@
-"""MAP22's locked doors as built against the model (tools/puzzle22.py): what of the built map can get in behind each
-door that wants a key, without going through that door.
+"""MAP22's locked doors as built against the model (tools/puzzle22.py), or MAP10's (PUZZLE in tools/map_hinges10.py): what
+of the built map can get in behind each door that wants a key, without going through that door.
 
-    python3 tools/keyways22.py build/ajar.pk3       (in the ajar-tools image, from the project root)
+    python3 tools/keyways22.py build/ajar.pk3 [MAP10]       (in the ajar-tools image, from the project root)
 
 Reads the package's own TEXTMAP. For the doors of keys 1, 2, and 3 and 4, at each time they stand at, it goes backwards
 from a place inside over every two-sided line that a player could cross towards it: a step up of 24 at most, any drop,
@@ -16,18 +16,24 @@ import sys
 import zipfile
 import io
 
-OFF = 12288
+MAP = sys.argv[2] if len(sys.argv) > 2 else "MAP22"
+OFF = 12288 if MAP == "MAP22" else 0    # (MAP10: one time only)
 BOLTED = (1592, 1352)                   # the leaf bolted on its west side, NOW (THEN + OFF)
 # name, the locked leaf's middle, a place inside, the time's shift
-DOORS = [(f"key {k}, {what} {w}", (x, y + d), (ix, iy + d)) for k, what, x, y, ix, iy, whens in (
+KEYED = (
     ("1", "the museum's door on the square", -520, -368, -700, -300, (0, OFF)),
     ("2", "the dome's door", 1856, 1392, 1990, 1700, (0, OFF)),
-    ("3 and 4", "the shelter's brass door", 320, -216, 400, -290, (OFF,))) for d in whens for w in (("THEN" if d else "NOW"),)]
-DOORS.append(("no key, the night room NOW (Doom's stone where MAP10 has its hole down)", None, (416, -432)))
+    ("3 and 4", "the shelter's brass door", 320, -216, 400, -290, (OFF,)))
+if MAP == "MAP10":                      # the same places, no THEN, no brass door
+    KEYED = tuple(k[:6] + ((0,),) for k in KEYED[:2])
+DOORS = [(f"key {k}, {what} {w}", (x, y + d), (ix, iy + d)) for k, what, x, y, ix, iy, whens in KEYED
+         for d in whens for w in (("THEN" if d else "NOW"),)]
+if MAP == "MAP22":
+    DOORS.append(("no key, the night room NOW (Doom's stone where MAP10 has its hole down)", None, (416, -432)))
 
 
 def textmap(pk3):
-    wad = zipfile.ZipFile(pk3).read("maps/MAP22.wad")
+    wad = zipfile.ZipFile(pk3).read(f"maps/{MAP}.wad")
     n, at = struct.unpack("<ii", wad[4:12])
     for i in range(n):
         pos, size, name = struct.unpack("<ii8s", wad[at + 16 * i:at + 16 * i + 16])

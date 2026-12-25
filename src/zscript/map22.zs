@@ -265,6 +265,8 @@ class AjarDayReturn : EventHandler
 // head with its foot in sight. Drawn THEN (the cause's setting 1) it is drawn NOW, and that leaf goes up too; drawn NOW
 // it changes nothing THEN. Both leaves are moved here and are no sectors of the cause (no args[1]): then.zs puts a
 // cause's sectors where its setting wants them every tic, and would let the leaf drawn NOW alone down again.
+// MAP10 has the same door in the same place and one time only (no AjarThenHandler): the thing stands in that leaf, time 0,
+// and there is no other.
 class AjarRoundBolt : AjarThenCause
 {
 	const BOLTED = "Bolted on the other side.";
@@ -278,7 +280,9 @@ class AjarRoundBolt : AjarThenCause
 	int byHand[2], refused;    // (the tests)
 
 	override int Settings() { return 2; }
-	Sector Leaf(int t) { return level.PointInSector((pos.x, pos.y - (t ? 0 : THEN_DY))); }
+	// the level's times, null in a level that has one only
+	static AjarThen TwoTimes() { let th = AjarThenHandler.Get(); return th ? th.when : null; }
+	Sector Leaf(int t) { return level.PointInSector((pos.x, pos.y - (t || !TwoTimes() ? 0 : THEN_DY))); }
 	bool Shut(int t) { Sector s = Leaf(t); return s.CenterCeiling() < s.CenterFloor() + 1; }
 	// the leaf's face towards the passage shows its bolt drawn (the line's user_drawn)
 	void Show(int t)
@@ -302,9 +306,9 @@ class AjarRoundBolt : AjarThenCause
 	}
 	override void Activate(Actor activator)
 	{
-		let th = AjarThenHandler.Get();
-		if (!th || !th.when || !activator || !activator.player) return;
-		int t = th.when.InThen(activator.pos.xy) ? 1 : 0;
+		if (!activator || !activator.player) return;
+		let when = TwoTimes();
+		int t = when && when.InThen(activator.pos.xy) ? 1 : 0;
 		if (wait[t] || goesUp[t] || !Shut(t)) return;
 		if (activator.pos.x > pos.x)
 		{
