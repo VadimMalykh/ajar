@@ -47,11 +47,9 @@ floating under the room's ceiling, no better. Claude's advice: leave them; a men
 while its line leads elsewhere. **Vadim, 2026-12-24: "map27 - as they are": not mended, nothing owed.** "Mend B tried", at the end). Mended
 2026-12-24: MAP17 101, 103, 104, 201 | MAP20 151 | MAP08 106, 204 | MAP34 201 | MAP07 101 ("Mend A made"). MAP20's wet
 frames (151 the one first seen) showed a dark band, the water of their own stubs: mended ("MAP20's stubs", at the end).
-**Left: MAP20 131** from GREEN's far side (76 out, 120 aside) shows a small patch of K's water under GLES: the wet strip
-beside the door (3840..3888, 2080..2156) touches 131's line. **Next step (not started; the session "GLES door mends" of 2026-12-24 ended at its size mark):**
-`ajarmap.cut_behind` on that strip in a task of its own, 131 viewed again through GREEN and from its own side, the smoke
-modes that pass K, and MAP20's mode 20 run twice on main and on the task (its save and load line differed by 3 tics
-after the stubs' mend and was not rerun; the modes whose timings differ where monsters walk vary on main too). The
+**MAP20 131** from GREEN's far side (76 out, 120 aside) showed a small patch of K's water: the wet strip beside the door cut
+behind 131's line, the patch gone ("MAP20 131's strip", at the end). `portalcheck.py` does not name a sector that only
+touches a portal line, as that strip did. The
 lab END keeps MAP34 201's fault (the end room there is `map_end.py`'s own; only the three maps were cut). In the others
 nothing shows.
 **To build (Claude on Fable, 2026-12-24, after the sheets): all 17, the small ones too**, since they are two mends: A (the
@@ -73872,6 +73870,29 @@ their key before, but do not look again after (a solver changed between the key 
   without monsters every level, flow and tic is the same; where monsters are, their random waits differ, as main's do from one run
   to the next (the Pair's company quiet at t=11549 and 11544 in two runs of main, 11539 here). MODE=6 counts the copy's and the
   secret night room's map lines: 6 more each.
+
+**MAP20 131's strip (2026-12-25)**, on main eb5584fe. The strip behind K's west wall (the squeeze's inner side, 3840..3888,
+2080..2144) and the lowest step of its stair (to 2156), both in K's water, touched 131's portal line (x 3888); GLES keeps
+a sector with a corner on the line. Both cut with `ajarmap.cut_behind` 1 behind the line (tools/map_highwater.py only); no
+wall, floor, level or tag changed. The seven steps above touch the line too and are not cut: nothing of them showed.
+- *Through GREEN's far side*, GREEN hung in 131, OpenGL against GLES, 25 stands (the nine, eight each to the left and right),
+  the water held at 30 over the sill: the patch showed at 76 out and 120 aside (5 blocks) and at 56 out and 90 aside (3);
+  now none at either. At 60 the patch hung over the frame's head at 76 / 120 (7 blocks): gone. At 88 and at the brim main
+  showed none (these three levels without the stands to the right). What differs still, the same before and after, is the
+  water's edge at the stub 1 deep, a thin line close by.
+- *The own side*, main against new, both backends, 77 pictures each (131 empty, BLUE, GREEN, a TEAL leaf; water 30 and 96
+  over the sill, dry; and seven poses in the strip, at the squeeze and on its stair): the same but for single pixels.
+- `portalcheck.py` names the same for MAP20 as on main, before and after: it asks for a corner *before* the line (over
+  0.01), so a sector that only touches it, as this strip did, is never named. Not changed.
+- *Checks*: only MAP20's wads differ from main's in both packages, by 2 sectors more; mapcheck 0 problems as main's.
+  Smoke, the modes that work or show K, on both packages, the same counts, 0 failed: MODE=1 (124), 2 (40), 3 (31), 5 (36),
+  10 (33), 4 (the tour: its two checks); 2, 3 and 4 say the same line for line, 1 to its exit but
+  for the Pair's company quiet at t=11544 on main, 11539 here; 5 and 10 differ where monsters walk.
+  Not run: the other modes.
+- *MODE=20*, its save and load run twice on each: the load came at the test's tic 9703 and 9705 on main, 9704 and 9703 here
+  (81 checks, 0 failed, every other line of the four logs the same). So main differs from itself (the
+  cfg's `wait 9700` does not end on the same tic each run). The stubs' 3 tics were 9702 on main and 9705 on the task: the
+  same spread, noise; nothing owed.
 
 ## MAP21's three: the design, and the goods lift's rough version (2026-12-24)
 
