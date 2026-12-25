@@ -160,7 +160,7 @@ class Map29TownTest : EventHandler
 		{
 			Check("townAtNight", M() && !M().morning && M().waitFrom < 0, "");
 			int n = Monsters(2048, -4096, 2400, -2944) + Monsters(1104, -3584, 2048, -3104) + Monsters(2400, -3760, 3232, -3088)
-				+ Monsters(1560, -1600, 2048, -1472) + Monsters(1432, -2976, 1560, -800) + Monsters(976, -3104, 1560, -2976)
+				+ Monsters(1560, -1776, 2048, -1648) + Monsters(1432, -2976, 1560, -800) + Monsters(976, -3104, 1560, -2976)
 				+ Monsters(976, -3600, 1104, -3104);
 			Check("townAtPeace", n == 0, String.Format("%d monsters (or ambushers but the turn's) in the new places", n));     // (the day's companies wait there since stage 2: mode 48)
 			Next();
@@ -231,17 +231,17 @@ class Map29TownTest : EventHandler
 		At(mo, "backLaneBehindTheSite", 1432, -2304, 1560, -1792, 0);
 		WM(mo, 1496, -1000); WM(mo, 1496, -830); WM(mo, 1496, -700);
 		At(mo, "dockByTheGate", 1088, -784, 1984, -464, 0);
-		WM(mo, 1496, -830); WM(mo, 1496, -1536);
-		At(mo, "laneAtTheArcade", 1432, -1600, 1560, -1472, 0);
+		WM(mo, 1496, -830); WM(mo, 1496, -1712);
+		At(mo, "laneAtTheArcade", 1432, -1776, 1560, -1648, 0);
 		// through the arcade to the street
-		WM(mo, 1600, -1536);
-		At(mo, "arcadeWestEnd", 1560, -1600, 1700, -1472, 8);
-		WM(mo, 2000, -1536); WM(mo, 2100, -1536);
-		At(mo, "arcadeToTheStreet", 2048, -1600, 2128, -1472, 8);
+		WM(mo, 1600, -1712);
+		At(mo, "arcadeWestEnd", 1560, -1776, 1700, -1648, 8);
+		WM(mo, 2000, -1712); WM(mo, 2100, -1712);
+		At(mo, "arcadeToTheStreet", 2048, -1776, 2128, -1648, 8);
 		// the market: in by the north gateway, round both aisles, to the cold store's door, out by the south gateway
 		// (the fourth version, stage 2: its gates shut at night; opened here by the hours to 8.00, Map29.Hours)
 		if (S()) { Map29.Get().Hours(Map29.AT_EIGHT); Next(); }
-		WM(mo, 2224, -1536); WM(mo, 2224, -3296, 700); WM(mo, 2380, -3296); WM(mo, 2450, -3296);
+		WM(mo, 2224, -1712); WM(mo, 2224, -3296, 700); WM(mo, 2380, -3296); WM(mo, 2450, -3296);
 		At(mo, "marketByTheNorthGateway", 2416, -3360, 2520, -3232, 8);
 		WM(mo, 2560, -3312); WM(mo, 3168, -3312);
 		At(mo, "marketNorthAisle", 3120, -3360, 3216, -3264, 8);
@@ -304,8 +304,8 @@ class Map29TownTest : EventHandler
 		WM(mo, 2560, -3536); WM(mo, 2450, -3552); WM(mo, 2224, -3552);
 		At(mo, "carriedOutOfTheMarket", 2128, -3616, 2400, -3488, 0, true);
 		// through the arcade to the lane, the dock, the shop
-		WM(mo, 2224, -1536, 700); WM(mo, 2100, -1536); WM(mo, 1600, -1536); WM(mo, 1496, -1536);
-		At(mo, "carriedThroughTheArcade", 1432, -1600, 1560, -1472, 0, true);
+		WM(mo, 2224, -1712, 700); WM(mo, 2100, -1712); WM(mo, 1600, -1712); WM(mo, 1496, -1712);
+		At(mo, "carriedThroughTheArcade", 1432, -1776, 1560, -1648, 0, true);
 		WM(mo, 1496, -830); WM(mo, 1496, -600); WM(mo, 1150, -576); WM(mo, 1000, -576);
 		At(mo, "carriedBackToTheShop", 560, -1168, 1072, -400, 0, true);
 		if (S())
@@ -595,7 +595,7 @@ class Map29TownTest : EventHandler
 			Pose(mo, 2900, -3400, 0);
 			Next();
 		}
-		if (S() && Age() >= 35) { Pose(mo, 1496, -1900, 90); Next(); }
+		if (S() && Age() >= 35) { Pose(mo, 1496, -2076, 90); Next(); }
 		if (S() && Age() >= 35) { Pose(mo, 2224, -3600, 270); Next(); }
 		if (S() && Age() >= 35)
 		{
@@ -634,7 +634,7 @@ class Map29TownTest : EventHandler
 		{
 			CountHeld();
 			Check("knightsBehindHim300In", held[2] == 0 && Count("HellKnight", 2416, -3744, 2800, -3104) >= 1, WaitingS());
-			Pose(mo, 1496, -1900, 90);
+			Pose(mo, 1496, -2076, 90);
 			Next();
 		}
 		if (S() && Age() >= 120)      // (the second of a pair waits while the first walks out of its place)
@@ -695,11 +695,11 @@ class Map29TownTest : EventHandler
 		V(3000, -3560, 135);           // 14 ... from the cold store's corner
 		V(3176, -3470, 262, 4);        // 15 the cold store's door
 		V(2880, -3424, 0, -10);         // 16 the clock on the east wall
-		V(2100, -1536, 180);           // 17 the arcade from its mouth
-		V(2250, -1536, 180, -12);       // 18 its mouth from the street
-		V(1580, -1536, 0);             // 19 the arcade from its west end
-		V(1496, -1520, 90);            // 20 the lane north from the arcade's end
-		V(1496, -1552, 270);           // 21 ... south
+		V(2100, -1712, 180);           // 17 the arcade from its mouth
+		V(2250, -1712, 180, -12);       // 18 its mouth from the street
+		V(1580, -1712, 0);             // 19 the arcade from its west end
+		V(1496, -1696, 90);            // 20 the lane north from the arcade's end
+		V(1496, -1728, 270);           // 21 ... south
 		V(1496, -640, 270);            // 22 the dock's gate from the dock
 		V(1496, -1000, 90);            // 23 ... from the lane
 		V(1000, -3380, 330);           // 24 the back exit from the lane
@@ -722,7 +722,7 @@ class Map29TownTest : EventHandler
 		V(2224, -3640, 270, -22);      // 40 the viaduct's face: the piers, the plate over the arch
 		V(1496, -2620, 270);           // 41 the lane: bins by a back door, crates, a yard gate
 		V(1496, -2050, 270);           // 42 ... the whitewashed yard walls
-		V(1496, -1620, 270);           // 43 ... the handcart, the bracket lamp far off
+		V(1496, -1796, 270);           // 43 ... the handcart, the bracket lamp far off
 		V(3072, -3296, 270, 12);       // 44 the market: the scales stall, a bare stall
 		V(2780, -3290, 270, 16);       // 45 ... bare stalls, the empty crates under them
 		V(2000, -3420, 270, 2);        // 46 the fire point in the foyer (by day its glass broken)
@@ -756,7 +756,7 @@ class Map29TownTest : EventHandler
 		let t = Map29Town.Get();
 		let m = M();
 		Check(day ? "marketLitByDay" : "marketDarkAtNight", LightAt((2560, -3312)) == (day ? Map29Town.MARKET_DAY : 120), String.Format("light %d", LightAt((2560, -3312))));
-		Check(day ? "arcadeLitByDay" : "arcadeDarkAtNight", LightAt((1800, -1536)) == (day ? Map29Town.ARCADE_DAY : 120), String.Format("light %d", LightAt((1800, -1536))));
+		Check(day ? "arcadeLitByDay" : "arcadeDarkAtNight", LightAt((1800, -1712)) == (day ? Map29Town.ARCADE_DAY : 120), String.Format("light %d", LightAt((1800, -1712))));
 		Check(day ? "laneLitByDay" : "laneAtNight", day ? LightAt((1496, -2000)) == Map29.DAY : LightAt((1496, -2000)) < Map29.DAY, String.Format("light %d", LightAt((1496, -2000))));
 		Check(day ? "signalOutByDay" : "signalLitAtNight", t && t.signal && t.signal.unlit == day, t && t.signal ? String.Format("unlit %d", t.signal.unlit) : "no signal");
 		int step = t && t.clocks.Size() && t.clocks[0] ? t.clocks[0].step : -1;
