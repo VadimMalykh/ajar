@@ -1448,9 +1448,9 @@ builds it:
   - **The whole**: no look board was made for MAP28 ("every place is a neighbour's"), so the dressing is the
     builders' one proposal; his to say whether any place wants another. Nobody has walked the map for bare places.
 - **The fights** after the first are untuned; he played them all and named none but the start.
-- **Its ammunition is short from a pistol start** (counted 2026-12-25, nothing built; "MAP28's ammunition counted against its monsters", at the end): by
-  134 shells' worth at a fair aim, 61 of it when the 15th's cast is let go and 60 at the transit house; from the start to there nothing lies. Proposed: a
-  plasma rifle, 100 cells and a box of shells AFTER, and two packs of 100 cells in the covered way THEN (short 0); or a backpack and six boxes of shells in the same two places (short 0).
+- ~~Its ammunition is short from a pistol start~~ (counted 2026-12-25: by 134 shells' worth at a fair aim). **Built 2026-12-25** (task `map28-pistol-start`; "MAP28: the
+  plasma rifle and its cells, as built", at the end): a plasma rifle, a cell pack and a box of shells AFTER, two cell packs in the covered way THEN. The count now: short 0 at a fair
+  aim (1.25) on every skill and in all three orders; at the rule's aim (1.6) still short by 87 (was 245).
 - **Why there are monsters on the night of the 13th, and the end that reads as "solved"** (decided with Vadim
   2026-12-21, **nothing built**; "The forty-year door's day: two of him on the 14th", at the end). Vadim: "in
   map28 end somehow monsters still there THEN, even though I think I solved issue with experiment by hiding the
@@ -75942,3 +75942,60 @@ cast (35 or 38), the transit house (18 or 14), the square (36 or 4) and the stat
 **What the count cannot tell.** As MAP27's; and here: how many of the cast kill each other when they are let go in one hall with their shots in the air (2 to 6 of 14 in the runs), which makes it easier than counted;
 whether a rocket can be fired in the transit house (the hand's own killed it there); whether he shuts the leaf on a company by taking the clocked door down, and so splits it; whether 14 round him leave him the time to fire at all.
 **Checked.** The TEXTMAP is main's package's; the scripts were run in the `ajar-tools` image. No build, no other mode run: nothing in the package changed.
+
+## MAP28: the plasma rifle and its cells, as built (2026-12-25, task map28-pistol-start; a worker on Opus for Claude on Fable)
+
+Option 2 of the count above. Five things laid down in `tools/map_return.py` ("the things"), Doom's own kinds, on every skill; no monster, puzzle, door, secret or script changed.
+
+| | NOW's coordinates | in the map | where |
+|---|---|---|---|
+| AFTER, a plasma rifle (2004) | (168, 3864) | (168, -232) | the hall's own (296, 280): open floor past the row of guns, the first he comes to |
+| AFTER, a cell pack (17) | (224, 3784) | (224, -312) | (352, 200), between the machine's west wing and the south wall |
+| AFTER, a box of shells (2049) | (312, 3816) | (312, -280) | (440, 232), between the machine's wing and the desk's dais, 24 short of the mouth's bay |
+| THEN, two cell packs (17) | (-280, 3360), (-232, 3360) | (.., 7456) | the covered way's south end, side by side under the end lamp's light, 64 before the transit house's door |
+
+- *At one time each*: AFTER's by `t.after.thing`, THEN's by `th.thing`, as the pick-ups beside them. The covered way is built THEN alone; the hall on the 15th and the 13th has none of them.
+- *Moved once.* First laid at (304, 248), (360, 228) and (440, 232), one behind the other: from the guns the rifle hid the cells. Now the three stand apart as he comes past the rockets.
+- From his start itself the rifle is behind the launcher and the rockets; it shows as soon as he has the guns.
+
+### The count after
+
+`map28.py mend`, short by in shells, at 1.25 (1.6), the walk's order / GREEN first / GREEN left:
+
+| | the walk's | GREEN first | GREEN left | never short up to an aim of |
+|---|---|---|---|---|
+| without the five | 134 (245) | 126 (225) | 122 (209) | 0.52 |
+| **as it is** | **0** (87) | **0** (79) | **0** (52) | 1.27 |
+
+- *The skills*: "Just visiting" and "Short stay" 0 (0) in every order, "Night shift" as "Resident". 0 too if the companies are met where they stand, and if he fires what he has most of first.
+- *At 1.6* the 87 are the cast 38, the transit house 14, the square 4, the station 31.
+- On the way it gives **x1.38** of what the way asks (was x0.95), the cells counted; `budget.py`, with what lies off the way, x1.75 on skill 3 (was x1.41).
+- `map28.py` reads the five from the level (`BUILT` names them, `mend` leaves them out for the comparison) and counts cells now.
+
+### The fought walk, two runs
+
+MODE 54 on this package: both to the end, **0 of the walk's checks failed**. **The hand picks the rifle up and fires it**: from the cast on, all 440 cells spent in both runs. Beside the three runs of "The fought
+walk: MAP28's walk" and the count's own. f fights, d deaths; what he held at a place's first fight is shells/bullets/rockets/cells:
+
+| | the four runs before | run 1 | run 2 |
+|---|---|---|---|
+| in all | 14, 15, 14, 12 deaths | 41f, **7** | 39f, **13** |
+| fights with nothing left to fire | at the start and the transit house | none | 2, both at the start with the pistol |
+| the start AFTER: held; deaths | 0/50/0; 3 3 2 2 | 0/50/0/0; 2 | 0/50/0/0; 3 (one his own rocket) |
+| the 15th's cast: held; deaths | 36/140/9 (the count's run); 0 2 0 2 | 50/138/8/140; **0** | 50/140/9/121; 2 (one his own rocket) |
+| the transit house, both sides: held; deaths | 12/140/9; 3 2 4 2 | 35/136/8/227; **0** | 37/140/5/221; 1 (his own rocket) |
+| the square with VIOLET: held; deaths | 49/125/16; 2 2 2 3 | 50/200/21/105; 2 | 50/200/19/100; 2 |
+| spent in all | | 119/60/42/440 | 121/74/29/440 |
+
+- *The transit house is no longer dry*: he came to it with 34 or more shells and over 220 cells, and left it with 28 shells and 104 and 89 cells.
+- *What still kills*: the start, before he has a gun (not a matter of the count); the square, by the arch-vile and the hell knight, with 40 shells and 200 bullets in hand; the theatre, with 29 or more shells;
+  his own rockets, a thing of this hand. In none of them did he lack ammunition, but for the pistol at the start.
+- Two runs of one hand differ by six deaths: the numbers say that the dry places are gone, not how hard the map is.
+
+### The checks
+
+- A full build of the worktree, clean. `pkgdiff.py` against main's package (which has MAP22's station NOW since, this branch has not): MAP28 differs by these five things and nothing else; the other two
+  entries are MAP22's.
+- mapcheck: the same 12 lines as main's (429 things, were 424). thingcheck 0. itemcheck: the same 2 as main's (20920, the check frame's decor).
+- Smoke: MODE 3 140 checks, 9 66, 10 127, 13 30, 14 16, 5 16: 0 failed in each.
+- Two pictures looked at, natural light: past the rockets the rifle, the cells and the shells on open floor; the two packs before the door in the lamp's light.
