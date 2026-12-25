@@ -10,6 +10,7 @@
 //   MAP29 MODE 52: its walk of mode 6, the night, the day and home NOW (map29test.zs)
 //   MAP27 MODE 56: its walk of mode 1, from the museum's way to the brass frame's mouth (map27test.zs)
 //   MAP22 MODE 58: its walk of mode 1, from the square THEN to the way out (map22.zs)
+//   MAP23 MODE 60: its walk of mode 1, from the yard to the way out (map23.zs); the hand spares the level's specimens (`spare`)
 //   tools/fought.sh MAP30 47 <out> runs one three times and writes the tables.
 //
 // The hand is simple on purpose. Each tic the walk asks Holds(); while it answers true the walk waits (its clock too):
@@ -65,7 +66,8 @@ class AjarFoughtWalk : EventHandler
 		return ((m == 47 || m == 48) && level.mapname ~== "MAP30") || (m == 20 && level.mapname ~== "MAP17") || (m == 50 && level.mapname ~== "MAP21")
 			|| (m == 52 && level.mapname ~== "MAP29")
 			|| (m == 56 && level.mapname ~== "MAP27")
-			|| (m == 58 && level.mapname ~== "MAP22");
+			|| (m == 58 && level.mapname ~== "MAP22")
+			|| (m == 60 && level.mapname ~== "MAP23");
 	}
 	static AjarFoughtWalk Get() { return AjarFoughtWalk(EventHandler.Find("AjarFoughtWalk")); }
 
@@ -101,6 +103,11 @@ class AjarFoughtWalk : EventHandler
 		return a && a.health > 0 && a.bShootable && !a.bDormant && !a.bInvulnerable && !a.bFriendly && !a.bNoBlockmap && !a.bInvisible;
 	}
 
+	// what the level means him to leave alone, by tid; the walk says which, and when no longer (MAP23's specimens): never
+	// aimed at, never fired at through, not taken out; what they do to him counts as anything's
+	Array<int> spare;
+	bool Spared(Actor a) { return a && a.tid && spare.Find(a.tid) < spare.Size(); }
+
 	// --- the eyes ----------------------------------------------------------------------------------------------------
 	// would a shot from where he stands at p (where the monster is, or seems to be through a door) hit a?
 	bool Hits(PlayerPawn mo, Actor a, Vector3 p, int portals, out double ang, out double pitch, out double dist)
@@ -122,7 +129,7 @@ class AjarFoughtWalk : EventHandler
 			dist = len;
 			FLineTraceData t;
 			mo.LineTrace(ang, len + a.radius + 48, pitch, 0, ez, data: t);
-			if (t.HitType == TRACE_HitActor && t.HitActor && t.NumPortals == portals && (t.HitActor == a || (t.HitActor != mo && mon.Find(t.HitActor) < mon.Size()))) return true;
+			if (t.HitType == TRACE_HitActor && t.HitActor && t.NumPortals == portals && (t.HitActor == a || (t.HitActor != mo && mon.Find(t.HitActor) < mon.Size() && !Spared(t.HitActor)))) return true;
 		}
 		return false;
 	}
@@ -172,7 +179,7 @@ class AjarFoughtWalk : EventHandler
 		for (int i = 0; i < mon.Size(); i++)
 		{
 			Actor a = mon[i];
-			if (!Fightable(a) || tic < leaveUntil[i]) continue;
+			if (!Fightable(a) || Spared(a) || tic < leaveUntil[i]) continue;
 			double far = tic - hurtHimAt[i] < HURT_TICS ? FAR : REACH;
 			double g, p, d;
 			if (!Sees(mo, a, far, g, p, d)) continue;
@@ -902,6 +909,14 @@ class AjarFoughtWalk : EventHandler
 		for (int i = 0; i < seen.Size(); i++) if (seen[i]) Bump(k, n, seen[i].GetClassName(), 1);
 		return String.Format("in sight %d%s", seen.Size(), k.Size() ? ": " .. Sum(k, n) : "");
 	}
+	// what he sees of it that he spares (`spare`), by kind
+	string LetBe(PlayerPawn mo)
+	{
+		Array<string> k;
+		Array<int> n;
+		for (int i = 0; i < mon.Size(); i++) if (Spared(mon[i]) && mon[i].health > 0 && mo.CheckSight(mon[i], SF_IGNOREVISIBILITY)) Bump(k, n, mon[i].GetClassName(), 1);
+		return k.Size() ? "; in sight and spared: " .. Sum(k, n) : "";
+	}
 	string Still(PlayerPawn mo)
 	{
 		string s = "";
@@ -921,8 +936,8 @@ class AjarFoughtWalk : EventHandler
 		diedOf = lastBlow != "" ? lastBlow : "nobody";
 		diedSight = Sight();
 		level.MakeScreenShot();
-		Note(String.Format("DIED of %s at (%.0f,%.0f,%.0f); %s with %d health; weapon %s; left sh %d bu %d ro %d ce %d", diedOf, mo.pos.x, mo.pos.y, mo.pos.z, diedSight, sightHealth,
-			mo.player.ReadyWeapon ? mo.player.ReadyWeapon.GetClassName() : 'none', had[0], had[1], had[2], had[3]));
+		Note(String.Format("DIED of %s at (%.0f,%.0f,%.0f); %s with %d health; weapon %s; left sh %d bu %d ro %d ce %d%s", diedOf, mo.pos.x, mo.pos.y, mo.pos.z, diedSight, sightHealth,
+			mo.player.ReadyWeapon ? mo.player.ReadyWeapon.GetClassName() : 'none', had[0], had[1], had[2], had[3], LetBe(mo)));
 		bool second = placesDied.Find(rowPlace) < placesDied.Size();
 		placesDied.Push(rowPlace);
 		if (second)
@@ -933,7 +948,7 @@ class AjarFoughtWalk : EventHandler
 			{
 				Actor a = mon[i];
 				double g, p, d;
-				if (!Fightable(a) || !(engaged.Find(a) < engaged.Size() || Sees(mo, a, REACH, g, p, d))) continue;
+				if (!Fightable(a) || Spared(a) || !(engaged.Find(a) < engaged.Size() || Sees(mo, a, REACH, g, p, d))) continue;
 				Bump(outKind, outN, a.GetClassName(), 1);
 				a.ClearCounters();
 				a.Destroy();
