@@ -71,6 +71,7 @@ import re
 import os
 
 import ajarmap
+import domeway
 import gfx_museum
 import map_hinges6 as six                             # the museum, as MAP06 dresses it
 import map_hinges7 as seven                           # the observatory, as MAP07 does
@@ -389,7 +390,7 @@ m.sector(rect(1408, 1700, 1472, 1764), floor=0, ceil=128, light=150, **PASSAGE)
 ajarmap.squeeze(m, (1416, 1700), (1464, 1700), (0, -1), 0)
 m.sector(rect(1408, 1320, 1472, 1684), floor=0, ceil=128, light=150, **PASSAGE)
 m.sector(rect(1472, 1320, 1584, 1384), floor=0, ceil=128, light=150, **PASSAGE)
-ajarmap.opening(m, (1600, 1320), (1600, 1384), (-1, 0), 0)
+domeway.leaf(m, then=False, look=bool(seven.LOOK), open=True)      # the way round: MAP22's door, as it leaves it, open
 
 # --- walls that carry on ------------------------------------------------------
 # (Vadim, 2026-11-26, in the pit under the stage door: "decor issue". Its band
@@ -423,9 +424,6 @@ for a, b, tex in (
         ((-32, 192 + DY), (32, 192 + DY), BRICK),                           # YELLOW's far side in the depot
         ((432, 192 + DY), (448, 192 + DY), BRICK), ((448, 192 + DY), (496, 192 + DY), BRICK),   # the depot's gate
         ((1824, 1000), (1888, 1000), seven.LOWW),                           # line 4, in the observatory's library
-        ((1600, 1320), (1600, 1338), seven.LOWW), ((1600, 1338), (1600, 1370), seven.LOWW),
-        ((1600, 1370), (1600, 1384), seven.LOWW),                           # ... the way round, from the library
-        ((1584, 1320), (1584, 1384), PASSAGE["wall"]),                      # ... and from the passage
         ((1416, 1684), (1464, 1684), PASSAGE["wall"]), ((1416, 1700), (1464, 1700), PASSAGE["wall"]),   # its squeeze
         ((2048, 1560), (2048, 1624), DOME["wall"] if seven.LOOK else None),  # the dome's frame
         ((1472, 1700), (1472, 1764), DOME["wall"] if seven.LOOK else None),  # the top of the dome's stairs
@@ -724,6 +722,7 @@ PUZZLE = dict(
           ("museum", "cellar"), ("cellar", "museum", "", "squeeze"),      # down the hole; up the stairs and out
           ("depot", "main"),                                              # the gate, a step down
           ("main", "dome", "2"), ("dome", "main", "", "squeeze"),         # down off the ledge; up the stairs and out
+          ("main", "dome", "", "squeeze"),                                # ... and in by the same way, empty-handed
           ("theatre", "main"),                                            # the stage door: a drop
           ("night", "main"),                                              # the hole over the shelter
           ("pink", "depot")],                                             # the hole over the depot

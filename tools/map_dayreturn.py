@@ -92,6 +92,7 @@ import ajarthen
 import budget
 import dress28
 import map_hinges10 as ten
+import domeway
 import map_hinges2
 import map_hinges3
 import map_hinges5
@@ -719,7 +720,9 @@ for name, a, b, out, g, handle, kind, tid, tag in POSTS:
 # THE OBSERVATORY (door 4 of the 20), at both times: MAP10's library and dome, dressed and lit as MAP07's. Not
 # MAP10's: no frame in the dome (MAP10's 116 is plain wall), and the top of the stair out is a plain opening 64
 # wide, not a squeeze, so that a door carried in can be carried out (puzzle22.py: with MAP10's drop, squeeze and a
-# frame RED can be shut in for good). The dome's door opens with key 2 at both times. THEN lit by day
+# frame RED can be shut in for good). The dome's door opens with key 2 at both times, and the way round it, from the
+# library to the stair's top, is a door bolted on the passage's side (domeway.py): out of the dome, never in (without it
+# key 2 was not needed: 2026-12-25). THEN lit by day
 # =================================================================================================================
 seven = ten.seven
 m.align |= seven.m.align | ten.six.m.align
@@ -764,11 +767,8 @@ for c in t.copies:
     ajarmap.opening(S, *STAIR_TOP, (0, -1), 0)                                   # (MAP10: a squeeze)
     S.sector(rect(1408, 1320, 1472, 1684), floor=0, ceil=128, light=150, **PASSAGE7)
     S.sector(rect(1472, 1320, 1584, 1384), floor=0, ceil=128, light=150, **PASSAGE7)
-    ajarmap.opening(S, (1600, 1320), (1600, 1384), (-1, 0), 0)
+    domeway.leaf(S, then=c.then, look=bool(seven.LOOK))      # the way round: a steel door bolted on the passage's side
     for a, b, tex in (((1824, 1000), (1888, 1000), seven.LOWW),                  # door 4 of the 20, in the library
-                      ((1600, 1320), (1600, 1338), seven.LOWW), ((1600, 1338), (1600, 1370), seven.LOWW),
-                      ((1600, 1370), (1600, 1384), seven.LOWW),                  # the way round, from the library
-                      ((1584, 1320), (1584, 1384), PASSAGE7["wall"]),            # ... and from the passage
                       ((1408, 1684), (1472, 1684), PASSAGE7["wall"]),            # the opening at the stair's top
                       ((1408, 1700), (1472, 1700), PASSAGE7["wall"]),
                       ((1472, 1700), (1472, 1764), DOME["wall"] if seven.LOOK else None)):   # the stair's top
@@ -778,6 +778,7 @@ for c in t.copies:
     things(S, TECHLAMP, (1688, 1424), (2024, 1424))
     if c.then:
         daylight(fs)
+domeway.bolt(St)                                    # ... the bolt, one for both times (map22.zs, AjarRoundBolt)
 
 # =================================================================================================================
 # THE MUSEUM, on the square, at both times: MAP10's great hall, gallery and cellar, dressed as MAP06's. Its door
