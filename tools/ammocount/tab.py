@@ -1,5 +1,5 @@
 import sys; sys.argv=['x']
-exec(open("/tmp/doomer-scratch/ajar/map30-ammo-count/runs.py").read().split("if __name__")[0])
+exec(open(__import__('sys').path[0]+"/runs.py").read().split("if __name__")[0])
 G=[('AFTER sq',['AFTER, the square']),('NOW sq',['NOW, the square']),('NOW HSN',['NOW, the High Street']),('NOW street+market',['NOW, the street before','NOW, the market']),('NOW front',["NOW, the picture house's front"]),('NOW aud',["NOW, the picture house's aud"]),('NOW X',['NOW, X']),('THEN st',['THEN, the street','THEN, the square','THEN, the High']),('THEN ph',['THEN, the picture']),('THEN mkt',['THEN, the market','THEN, X']),('A corr',["AFTER, the theatre's corridor"]),('A stage',["AFTER, the theatre's stage"]),('A foyer',['AFTER, the foyer']),('A hall',["AFTER, the hotel's hall"]),('A kit',["AFTER, the hotel's din"]),('A rest',['AFTER, the breach','AFTER, the High','AFTER, the street'])]
 def g(a):
     for n,ps in G:

@@ -1,7 +1,7 @@
 """per run and area: ammunition as he came in, got, spent, as he left; deaths; what he killed against what he spent"""
 import re,sys,glob
 from collections import Counter,OrderedDict
-S="/tmp/doomer-scratch/ajar/map30-ammo-count/f"
+S=__import__('os').environ.get('AMMO_RUNS') or "/tmp/doomer-scratch/ajar/map30-ammo-count/f"      # the fought runs' folder (run1.. in it)
 HP={'Zombieman':20,'ShotgunGuy':30,'DoomImp':60,'Demon':150,'Spectre':150,'ChaingunGuy':70,'HellKnight':500,'BaronOfHell':1000,'Revenant':300,'LostSoul':100,'Cacodemon':400,'Fatso':600}
 PK=[(r'4 shotgun shells',(4,0,0)),(r'box of shotgun shells',(20,0,0)),(r'super shotgun',(8,0,0)),(r'the shotgun',(8,0,0)),(r'chaingun',(0,20,0)),(r'box of bullets',(0,50,0)),(r'a clip',(0,10,0)),(r'box of rockets',(0,0,5)),(r'a rocket\b',(0,0,1)),(r'rocket launcher',(0,0,2)),(r'backpack',(4,10,1))]
 def kinds(s): return Counter({k:int(n) for n,k in re.findall(r'(\d+) ([A-Z]\w+)',s)})

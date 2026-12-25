@@ -1,4 +1,4 @@
-exec(open("/tmp/doomer-scratch/ajar/map30-ammo-count/route.py").read())
+exec(open(__import__('sys').path[0]+"/route.py").read())
 def body(p,q):
     d=math.dist(p,q); n=((q[1]-p[1])/d*17,-(q[0]-p[0])/d*17)
     return all(walkable((p[0]+k*n[0],p[1]+k*n[1]),(q[0]+k*n[0],q[1]+k*n[1])) for k in (-1,0,1))

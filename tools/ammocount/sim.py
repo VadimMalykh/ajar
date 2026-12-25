@@ -1,4 +1,4 @@
-exec(open("/tmp/doomer-scratch/ajar/map30-ammo-count/bal.py").read().replace("__name__=='__main__'","False"))
+exec(open(__import__('sys').path[0]+"/bal.py").read().replace("__name__=='__main__'","False"))
 # he goes the way in order; each area: takes what lies there and what its dead drop (never over 50 shells, 200 bullets), then pays f damage for a point of health.
 # half of an area's own supplies are taken before its fight, half after (so that the cap bites as in play)
 import itertools

@@ -5,3 +5,8 @@ monsters". Kept as written for that one count: not tidied, not run by any build 
 the task's scratch folder, which is gone. `count.py` (things and monsters by area), `route.py` (what is on the way, aside
 or hidden), `sim.py` (the walk reckoned for a player of a given aim), `opts*.py` (the options). Whoever builds one of the
 options, or counts another map, starts from these and puts the paths right.
+
+Since 2026-12-25 (task `map30-ammo-way`) they find each other in their own folder and read the map from `$AMMO_S/w/textmap` (the
+TEXTMAP lump of maps/MAP30.wad in the package), `runs.py` and `tab.py` the fought runs from `$AMMO_RUNS/run*/log.txt`; run in the
+image as `AMMO_S=... pypy3 tools/ammocount/opts3.py x`. `asbuilt.py` counts the map as that task built it: the market passed by, the
+launcher picked up in the green room.
