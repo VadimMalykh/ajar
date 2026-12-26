@@ -181,6 +181,8 @@ class Map28HillTest : EventHandler
 	static const int SOUTH_X[] = { -700, -400, -150, 76, 300, 560, 760 };     // the south bank (the hillside), y 2400
 	// (76 on the porch beside frame 124: the porch plain since 2026-12-09, the box on the hillside x 88..112, y 2132..2156)
 	static const int NORTH_X[] = { -440, -200, 40, 260, 380 };                 // the north bank (the knoll), y 2592
+	int offRuns, offFails;           // Court(): the runs off the court's steps
+	string offWhere;
 	int bankFails;
 	string bankWhere;
 	// the banks THEN, run at from both sides of the ravine at every point: (pass) runs before or after the fall
@@ -222,8 +224,10 @@ class Map28HillTest : EventHandler
 	}
 
 	// Vadim's notes of 2026-12-09 (tools/map_return_hill.py court(), garden(), BOX, BOARD_AT): MAP07's court in place of
-	// the garden wall, walked into from the hillside; the steps' gate holds and says its words (THEN locked for the night,
-	// NOW rusted shut), the rail beside the first step holds; the stile's door says its words (THEN locked, NOW nailed
+	// the garden wall, walked into from the hillside; the steps climbed at both times (2026-12-25) up to the gate at their
+	// head (y 1728, on the landing's 160), which holds and says its words from the top step (THEN locked for the night, NOW
+	// rusted shut); a run off the steps' open side from every step, five headings, at both times, ends on the court's or
+	// the hillside's ground; the rail beside the first step holds; the stile's door says its words (THEN locked, NOW nailed
 	// shut) and holds; the blasting box at its new place (THEN live, its cable to the deck; NOW rusted, its words; the
 	// porch plain); NOW the barrier's notice fallen at the deck's south end, where the barrier stands THEN (two wall
 	// sprites back to back, its face to the hillside), nothing at the knoll end at either time, and nothing THEN
@@ -246,14 +250,34 @@ class Map28HillTest : EventHandler
 		if (At()) Pose(mo, -700, 2120, 270);
 		if (At()) Keys(WALKKEY);
 		if (Seg(40) && tt == 39) { Keys(); Check("intoTheCourtNow", !InThen(mo) && InBox(mo, -992, 1696, -400, 2000) && Near(mo.pos.z, 0), Where(mo)); }
-		// the steps' gate: its words, and it holds (a run at it from the court); the steps rise behind it
-		if (At()) UseAt(mo, -432, 2030 + OFF, 270);
-		if (At()) { Check("stepsGateLockedThen", h.said == "Locked for the night.", h.said); Run(mo, -432, 2060 + OFF, 270); }
-		if (Seg(30) && tt == 29) { Keys(); Check("stepsGateHoldsThen", InThen(mo) && mo.pos.y > 1984 + OFF + 15 && Near(mo.pos.z, 0)
-			&& Near(FloorAt((-432, 1968 + OFF)), 20) && Near(FloorAt((-432, 1744 + OFF)), 160), Where(mo)); }
-		if (At()) UseAt(mo, -432, 2030, 270);
-		if (At()) { Check("stepsGateRustedNow", h.said == "The gate is rusted shut.", h.said); Run(mo, -432, 2060, 270); }
-		if (Seg(30) && tt == 29) { Keys(); Check("stepsGateHoldsNow", !InThen(mo) && mo.pos.y > 1984 + 15 && Near(mo.pos.z, 0), Where(mo)); }
+		// up the steps at a run from the court, held by the gate at their head on the top step; its words from there
+		if (At()) Run(mo, -432, 2030 + OFF, 270);
+		if (Seg(60) && tt == 59) { Keys(); Check("stepsGateHoldsThen", InThen(mo) && InBox(mo, -448, 1728 + OFF + 15, -416, 1760 + OFF) && Near(mo.pos.z, 160), Where(mo)); h.said = ""; PressUse(mo); }
+		if (At()) Check("stepsGateLockedThen", h.said == "Locked for the night.", h.said);
+		if (At()) Run(mo, -432, 2030, 270);
+		if (Seg(60) && tt == 59) { Keys(); Check("stepsGateHoldsNow", !InThen(mo) && InBox(mo, -448, 1728 + 15, -416, 1760) && Near(mo.pos.z, 160), Where(mo)); h.said = ""; PressUse(mo); }
+		if (At()) Check("stepsGateRustedNow", h.said == "The gate is rusted shut.", h.said);
+		for (int k = 0; k < 2; k++)
+		{
+			double o = k ? 0 : OFF;
+			if (At()) { offRuns = 0; offFails = 0; offWhere = ""; }
+			for (int i = 0; i < 8; i++) for (int a = 0; a < 5; a++)
+			{
+				if (At()) Run(mo, -432, 1968 - 32 * i + o, 140 + 20 * a);
+				if (Seg(RUN_TICS) && tt == RUN_TICS - 1)
+				{
+					Keys();
+					offRuns++;
+					// the ground he could reach before: the court and the hillside north of it, at 0 (their box's walls); or
+					// still on the steps at a step's own height (the first one's rail holds him)
+					if (InBox(mo, -464, 1728 + o, -400, 1984 + o) && Near(mo.pos.z, FloorAt(mo.pos.xy))) continue;
+					if (InThen(mo) == (k == 0) && InBox(mo, -992 + 15, 1696 + o + 15, -400, 2400 + o) && Near(mo.pos.z, 0) && !InBox(mo, -480, 1696 + o, -400, 1984 + o)) continue;
+					offFails++;
+					offWhere = offWhere .. String.Format(" step %d at %d: %s;", i + 1, 140 + 20 * a, Where(mo));
+				}
+			}
+			if (At()) Check(k ? "offTheStepsNow" : "offTheStepsThen", offRuns == 40 && offFails == 0, String.Format("%d runs%s", offRuns, offWhere));
+		}
 		// beside the first step (20 up, the only one stepped onto from the court): MAP07's rail
 		if (At()) Run(mo, -540, 1968, 0);
 		if (Seg(30) && tt == 29) { Keys(); Check("stepsSideHolds", mo.pos.x < -464 - 15 && Near(mo.pos.z, 0), Where(mo)); }
@@ -495,7 +519,7 @@ class Map28HillTest : EventHandler
 			{
 				let a = them[i];
 				w = w .. " " .. Where(a);
-				if (!a || a.pos.z > -100 || !a.TestMobjLocation() || !InBox(a, 96 - 32, 2400 - 32, 224 + 32, 2592 + 32)) ok = false;
+				if (!a || a.pos.z > -96 || !a.TestMobjLocation() || !InBox(a, 96 - 32, 2400 - 32, 224 + 32, 2592 + 32)) ok = false;
 			}
 			Check("deckCompanyInTheRavine", ok, w);
 			Check("cacoFliesOn", caco && caco.health > 0 && caco.pos.z > cacoZ - 24, Where(caco));
@@ -914,9 +938,9 @@ class Map28HillTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "notes 12-09 court THEN inside, to the steps and the gate", (-640, 2080 + OFF), 330, -4);
 		if (Seg(69)) {}
-		if (At()) View(mo, "notes 12-09 the steps' gate close NOW (rusted)", (-432, 2070), 270, -6);
+		if (At()) View(mo, "the court's steps from their foot NOW, the gate at their head (rusted)", (-432, 2070), 270, -6);
 		if (Seg(69)) {}
-		if (At()) View(mo, "notes 12-09 the steps' gate close THEN", (-432, 2070 + OFF), 270, -6);
+		if (At()) View(mo, "the court's steps from their foot THEN, the gate at their head", (-432, 2070 + OFF), 270, -6);
 		if (Seg(69)) {}
 		if (At()) View(mo, "notes 12-09 the stile's door NOW (nailed up)", (-840, 1824), 180, 0);
 		if (Seg(69)) {}
@@ -1024,6 +1048,12 @@ class Map28HillTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "cellar THEN (the car up): through the leaf in 129 from the landing, NOW's fall and the cellar below", (950, 3072 + OFF), 180, 8);
 		if (Seg(69)) {}
+		// from the top of the court's steps (2026-12-25), the leaf out of the way: through the gate to the roof, round to the north
+		for (int k = 0; k < 2; k++) for (int n = 0; n < 5; n++)
+		{
+			if (At()) { if (k + n == 0) { Unhang(); h.carried = null; } View(mo, String.Format("the court's steps, from the top step %s, at %d", k ? "THEN" : "NOW", 270 - 45 * n), (-432, 1744 + (k ? OFF : 0)), 270 - 45 * n, 0); }
+			if (Seg(69)) {}
+		}
 		if (At()) Done();
 	}
 }

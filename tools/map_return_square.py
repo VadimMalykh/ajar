@@ -72,7 +72,7 @@ in tools/gfx_return_dressb.py): each line's plate on the bus's jamb beside its d
 own head plain (AJ28BP1..8, DOOR_TOP); the shelter's timetable MAP22's sheet by night (AJ28DT2: the same eight rows,
 N4 a row of its own under them); the line office furnished as the night clerk's (office_furniture: desk, ledger, desk
 lamp 20660 with its pool, chair, filing cabinet, radiator, key board, coat; the town's lines and the night's duty
-roster on the walls; 3D slabs tagged 28601..28606, their control sectors at SLAB_AT off the map); the station lit where
+roster on the walls; 3D slabs tagged 28601..28618, their control sectors at SLAB_AT off the map); the station lit where
 fight 3 is (station_lamps: four more standing lamps, pools round them); LINE 2's mouth in the foyer dressed as one of
 its doorways (map_return_theatre.py JAMBS, dress_mouth2).
 
@@ -253,7 +253,8 @@ def porch(th, box, tex, sides):
 # (Map28DeskLamp, DoomEdNum 20660) and its pool of light (DESK_POOL); the chair at the knee hole (CHAIR: four legs, the
 # seat a slab 16..19, the back's posts 40 high and its slab 28..40; tags SEAT_TAG, BACK_TAG); the filing cabinet beside
 # the desk (CABINET, 52 high); on the west wall the radiator (RADIATOR, 36 high), the key board over it (KEYS: a slab
-# 4 deep 56..92) and a coat on its hook north of them (COAT: a slab 8 by 16, 28..64); papers on the walls: the town's
+# 4 deep 56..92); north of them
+# the pegs (PEGS, pegs(): the greatcoat and the cap, bodies of slabs); papers on the walls: the town's
 # lines (ROUTES, south wall) and the night's duty roster (ROSTER, over the desk). The office is laid in three strips
 # (OFFICE_STRIPS) so that no cut of the furniture's grid runs into GREEN's far side (the east wall, y -240..-176) or the
 # winder (the north wall, x 624..656); the clock, the winder, GREEN's far side, the way in and every supply keep their
@@ -269,10 +270,11 @@ CHAIR = (718, -184, 742, -158)          # its back to the south (the clerk faces
 CABINET = (658, -150, 680, -128)
 RADIATOR = (528, -212, 540, -180)
 KEYS = (528, -212, 532, -180)
-COAT = (528, -174, 536, -158)
+PEGS = (528, -178, 536, -134)           # the pegs' corner of the west wall, laid as a grid of its own (pegs()): the board
+PEG_AT, PEG_CAP_AT = -164, -145         # (65..71 over the floor, 2 deep), the coat's peg and the cap's
 ROUTES = ((608, -288), (544, -288))     # the south wall's piece (from east to west, as it is seen)
 ROSTER = ((696, -128), (760, -128))
-DESK_TAG, LEDGER_TAG, SEAT_TAG, BACK_TAG, KEYS_TAG, COAT_TAG = 28601, 28602, 28603, 28604, 28605, 28606
+DESK_TAG, LEDGER_TAG, SEAT_TAG, BACK_TAG, KEYS_TAG, PEGS_TAG = 28601, 28602, 28603, 28604, 28605, 28606   # (.. 28618)
 SLAB_AT = (-1664, 1600)                 # the slabs' control sectors (64 square, 96 apart northward), off the map's west
 DESK_LAMP_T = 20660
 
@@ -419,6 +421,41 @@ def slab3d(m, k, tag, bottom, top, side, top_flat, under_flat, light):
         m.line(p, q, dontdraw=True)
 
 
+def pegs(m, AB, ids, room):
+    """The pegs' corner (PEGS, 2026-12-25): a board with two brass pegs, the clerk's greatcoat hanging from one, the cap
+    from the other: bodies, each part a 3D slab with its own picture (gfx_return_dressb: COAT_SLABS, COAT_SLEEVES,
+    CAP_SLABS; heights over the floor), laid in the wall's corner cut along every part's edges. A slab's side is drawn on
+    the line round it, by the line's own offset: the front's (along y) from the coat's middle, the ends' (along x) from
+    the picture's END_U."""
+    import gfx_return_dressb as GB
+    x0, y0, x1, y1 = PEGS
+    parts = [((x0, y0, x0 + 2, y1), 65, 71, "AJ28BPB", "AJ28BCW")]                       # the board
+    parts += [((x0 + 2, y, x0 + 5, y + 2), 65, 67, "AJ28BPG", "AJ28BPG") for y in (PEG_AT - 1,)]
+    for name, half, deep, z1, z2 in GB.COAT_SLABS:
+        parts.append(((x0, PEG_AT - half, x0 + deep, PEG_AT + half), z1, z2, "AJ28B" + name, "AJ28BWF"))
+    name, near, far, deep, z1, z2 = GB.COAT_SLEEVES
+    sleeves = [(x0, PEG_AT - far, x0 + deep, PEG_AT - near), (x0, PEG_AT + near, x0 + deep, PEG_AT + far)]
+    parts.append((sleeves, z1, z2, "AJ28B" + name, "AJ28BWF"))
+    for name, half, deep, z1, z2 in GB.CAP_SLABS:
+        parts.append(((x0 + 2, PEG_CAP_AT - half, x0 + deep, PEG_CAP_AT + half), z1, z2, "AJ28B" + name,
+                      "AJ28BPK" if name == "H0" else "AJ28BWF"))
+    boxes = [(b if isinstance(b, list) else [b]) for b, *_ in parts]
+    xs = sorted({x0, x1} | {v for bs in boxes for b in bs for v in (b[0], b[2])})
+    ys = sorted({y0, y1} | {v for bs in boxes for b in bs for v in (b[1], b[3])})
+    for xa, xb in zip(xs, xs[1:]):
+        for ya, yb in zip(ys, ys[1:]):
+            tags = [PEGS_TAG + k for k, bs in enumerate(boxes)
+                    if any(b[0] <= xa and xb <= b[2] and b[1] <= ya and yb <= b[3] for b in bs)]
+            (a, b, c, d) = AB((xa, ya, xb, yb))
+            m.sector([(a, b), (a, d), (c, d), (c, b)], **dict(room, **(ids(*tags) if tags else {})))
+            middle = PEG_AT if ya < PEG_CAP_AT - 6 else PEG_CAP_AT
+            m.line((c, b), (c, d), headcol=float((ya - middle + 32) % 64))                # its front, as the room sees it
+            for y in (b, d):
+                m.line((a, y), (c, y), headcol=float(GB.END_U + xa - x0))
+    for k, (_, z1, z2, side, flat) in enumerate(parts):
+        slab3d(m, 5 + k, PEGS_TAG + k, LINE + z1, LINE + z2, side, flat, flat, 160)
+
+
 def office_furniture(m, th, office):
     import gfx_return_dressb as GB
     L = LINE
@@ -437,7 +474,7 @@ def office_furniture(m, th, office):
     cx1, cy1, cx2, cy2 = CHAIR
     legs = [((cx1, cy1, cx1 + 3, cy1 + 3), 40), ((cx2 - 3, cy1, cx2, cy1 + 3), 40),       # the back's posts
             ((cx1, cy2 - 3, cx1 + 3, cy2), 16), ((cx2 - 3, cy2 - 3, cx2, cy2), 16)]       # the front legs
-    feats = {0: [], 1: [], 2: []}
+    feats = {0: [], 1: [], 2: [], 3: [], 4: []}
     feats[1] += [(AB(b), dict(light=li)) for b, li in DESK_POOL]
     feats[1] += [(AB(CABINET), dict(floor=L + 52, side="AJ28BFS", ftex="AJ28BFT"))]
     feats[1] += [(AB(DESK_PEDESTAL), dict(floor=L + DESK_TOP, **wood)), (AB(DESK_END), dict(floor=L + DESK_TOP, **wood))]
@@ -450,14 +487,17 @@ def office_furniture(m, th, office):
                               **((ids(DESK_TAG, SEAT_TAG) if b[3] > DESK_KNEE[1] else ids(SEAT_TAG)) if h == 16
                                  else {}))) for b, h in legs]
     feats[0] += [(AB(RADIATOR), dict(floor=L + 36, side="AJ28BRA", ftex="AJ28BRB")),
-                 (AB(KEYS), dict(floor=L + 36, side="AJ28BRA", ftex="AJ28BRB", **ids(KEYS_TAG))),
-                 (AB(COAT), ids(COAT_TAG))]
-    for k, box in enumerate(OFFICE_STRIPS):
+                 (AB(KEYS), dict(floor=L + 36, side="AJ28BRA", ftex="AJ28BRB", **ids(KEYS_TAG)))]
+    # (the west strip in four, round the pegs' corner)
+    (x1, y1, x2, y2), (px1, py1, px2, py2) = OFFICE_STRIPS[0], PEGS
+    boxes = [(x1, y1, x2, py1), *OFFICE_STRIPS[1:], (px2, py1, x2, py2), (x1, py2, x2, y2)]
+    pegs(m, AB, ids, dict(floor=L, ceil=OFFICE_CEIL, **office))
+    for k, box in enumerate(boxes):
         ajarmap.fitted(m, AB(box), feats[k], floor=L, ceil=OFFICE_CEIL, **office)
     for k, (tag, bottom, top, side, top_flat, under) in enumerate((
             (DESK_TAG, 27, DESK_TOP, "AJ28BDS", "AJ28BDT", "AJ28BCW"), (LEDGER_TAG, 27, DESK_TOP + 1, "AJ28BLE", "AJ28BLG", "AJ28BCW"),
             (SEAT_TAG, 16, 19, "AJ28BCW", "AJ28BST", "AJ28BCW"), (BACK_TAG, 28, 40, "AJ28BCK", "AJ28BCW", "AJ28BCW"),
-            (KEYS_TAG, 56, 92, "AJ28BKY", "AJ28BCW", "AJ28BCW"), (COAT_TAG, 28, 64, "AJ28BCT", "AJ28BCT", "AJ28BCT"))):
+            (KEYS_TAG, 56, 92, "AJ28BKY", "AJ28BCW", "AJ28BCW"))):
         slab3d(m, k, tag, L + bottom, L + top, side, top_flat, under, 160)
     # the bodies' faces: the desk's drawers to the room, the cabinet's drawers, the radiator's front
     for (a, b), tex in ((((680, -156), (706, -156)), "AJ28BDF"), (((658, -150), (680, -150)), "AJ28BFC")):

@@ -14,6 +14,7 @@
                              and its back (the post at the right, seen from the deck); no board at the knoll end
   (the bridge's lever AJ28HLV of the first version is gone: Vadim, 2026-12-08)
   AJ28HGA                    the bridge's gate THEN, 112 by 96, a mid texture: steel bars, a cross rail, the lock box
+  AJ28HWD                    NOW: the wood between the building's wings behind the knoll, AJ7XN under a day sky (wood_by_day)
   AJ28HWK                    (flat) the deck's wreck NOW, forty years in the ravine: rotten grey planks, gaps, moss
                              (the deck's sectors' user_wreck: night.zs NightDeck lays it when NOW's deck lands)
   AJ28HTR, AJ28HTN           the deck's sides while it stands (its parapets' `side`), THEN new timber, NOW grey: 64 by
@@ -56,6 +57,10 @@ import gfx
 import gfx_night as GN
 import map_night
 from gfx import Img, unpng, shade, text
+
+
+def mix(a, b, t):
+    return tuple(int(p + (q - p) * t) for p, q in zip(a, b))
 
 FACES_MORE = [23 * 60 + 45, 22 * 60]            # 23.45 (every clock THEN starts there), 22.00 (PORTERS' first)
 PORTERS = ("PORTERS", "22.00", "5.00")           # night.zs PLATES[6]
@@ -192,8 +197,8 @@ def board(back=False):
 
 
 def steps_gate(rusted=False):
-    """The iron gate across the court's steps (map_return_hill.court, a middle texture 64 by 96 standing on the first
-    step): a post at each end, bars with spear heads, two rails, a lock box with its chain. THEN black paint; NOW (rusted
+    """The iron gate across the head of the court's steps (map_return_hill.court, a middle texture 64 by 96 standing on the
+    landing): a post at each end, bars with spear heads, two rails, a lock box with its chain. THEN black paint; NOW (rusted
     shut) red-brown rust, flaking, the chain seized, a bar bent."""
     r = random.Random(2856 + rusted)
     w, h = 64, 96
@@ -223,12 +228,15 @@ def steps_gate(rusted=False):
             for x in range(x0, x0 + 6):
                 im.set(x, y, col(dark if x in (x0, x0 + 5) else iron))
         im.rect(x0 - 1 if x0 else 0, 0, x0 + 7 if x0 + 7 <= w else w, 3, col(hi))
-    im.rect(w // 2 - 6, 36, w // 2 + 6, 54, col(dark))               # the lock box, its keyhole
-    im.frame(w // 2 - 6, 36, w // 2 + 6, 54, col(hi), 1)
-    im.rect(w // 2 - 1, 42, w // 2 + 1, 48, (10, 10, 12))
+    # the lock box on the closing side, by the post (in the middle until 2026-12-25: from the top step it hung before his
+    # eyes and hid the roof behind), its keyhole, the chain round the closing post
+    lx = w - 20
+    im.rect(lx, 38, lx + 12, 56, col(dark))
+    im.frame(lx, 38, lx + 12, 56, col(hi), 1)
+    im.rect(lx + 5, 44, lx + 7, 50, (10, 10, 12))
     chain = (120, 74, 46) if rusted else (90, 92, 98)
-    for k in range(6):                                               # the chain round the closing post
-        im.rect(w // 2 + 6 + k * 3, 46 + (k % 2), w // 2 + 8 + k * 3, 48 + (k % 2), col(chain))
+    for k in range(5):
+        im.rect(lx - 2 + k * 4, 58 + (k % 2), lx + k * 4, 61 + (k % 2), col(chain))
     if rusted:
         for _ in range(120):                                         # rust flaking, runs down the bars
             x, y = r.randrange(w), r.randrange(h)
@@ -576,6 +584,119 @@ def wood_end_west(out):
     e = wood_end(out)
     im = Img(32, 128, (0, 0, 0, 0))
     im.px = [list(e.px[y * 32 + (31 - x)]) for y in range(128) for x in range(32)]
+    return im
+
+
+def skylight_now(out):
+    """AJ28HSK (flat, and the skylight's low sides): the observatory roof's skylights NOW (map_return_hill.roof), forty years
+    after anybody cleaned them and with no light under them: AJ7FS's four by four panes in their frame, the glass
+    grey-green under dirt washed down into each pane's corners, two panes gone (the dark under them, a shard left in the
+    putty), one cracked, moss along the bars."""
+    g = unpng(out["textures/AJ7FS3.png"])
+    r = random.Random(2861)
+    im = Img(64, 64)
+    glass = [[sum(g.px[y * 64 + x][:3]) > 520 for x in range(64)] for y in range(64)]
+    gone = {(1, 1): (0, 1), (2, 3): (1, 0)}                            # (pane: the corner its shard is left in)
+    for y in range(64):
+        for x in range(64):
+            pane, u, v = (x // 16, y // 16), x % 16, y % 16
+            if not glass[y][x]:
+                c = shade(g.px[y * 64 + x][:3], r.uniform(0.42, 0.6))  # the frame, its paint gone grey
+                if r.random() < 0.18:
+                    c = (52, 66, 34)                                   # moss on it
+            elif pane in gone:
+                sx, sy = gone[pane]
+                du, dv = (15 - u if sx else u), (15 - v if sy else v)
+                c = (66, 74, 72) if du + dv < 9 and du * 2 + dv < 14 else shade((14, 15, 16), r.uniform(0.7, 1.2))
+            else:
+                edge = min(u - 1, v - 1, 15 - u, 15 - v)
+                dirt = 1 - 0.09 * max(0, 4 - edge) - 0.05 * (v / 15)   # washed into the edges, more at the foot
+                c = shade((78, 86, 82), dirt * r.uniform(0.93, 1.06))
+                if edge < 1 and r.random() < 0.4:
+                    c = (50, 62, 36)
+            im.set(x, y, c)
+    for k in range(13):                                                # the cracked pane
+        im.set(33 + k, 3 + k * 2 // 3 + (k % 3 == 0), (128, 136, 134))
+        if k > 5:
+            im.set(39 + (k - 5) // 2, 8 - (k - 5) // 2 + 1, (118, 126, 124))
+    return im
+
+
+COUNTRY_W, COUNTRY_H = 512, 136 + 96                                   # (map_return_hill.COUNTRY over the wood's -96)
+
+
+def country_by_day():
+    """AJ28HCY and AJ28HCZ: the country west of the hill by day, forty years on (map_return_hill.country_by_day): AJ7XH's
+    land seen from higher up: a far range in haze, fields and hedges on a nearer slope, a wooded rise in front of it, its
+    firs' tips against the fields. 512 wide (it begins again every 512), in two pictures: the lower laid down from the
+    hills' foot line, the 64 over it the far range's skyline, see-through above it."""
+    w, h = COUNTRY_W, COUNTRY_H + 64
+    r = random.Random(2862)
+    im = Img(w, h, (0, 0, 0, 0))
+
+    def line(base, waves):                                             # a skyline that meets itself at 512
+        return [base + sum(a * math.sin(2 * math.pi * (n * x / w + f)) for a, n, f in waves) for x in range(w)]
+    far = line(34, ((11, 1, 0.1), (6, 3, 0.4), (3, 5, 0.75), (1.2, 11, 0.2)))
+    mid = line(74, ((8, 2, 0.6), (5, 3, 0.05), (1.5, 9, 0.5)))
+    near = line(116, ((9, 1, 0.45), (6, 4, 0.3), (2, 7, 0.9)))
+    tips = [0] * w                                                     # the near rise's firs
+    x = 0
+    while x < w:
+        top, half = r.randrange(5, 15), r.randrange(3, 6)
+        for d in range(-half, half + 1):
+            tips[(x + d) % w] = max(tips[(x + d) % w], top - abs(d) * top // (half + 1))
+        x += r.randrange(3, 8)
+    fields = [(r.randrange(w), r.randrange(4, 40), r.randrange(26, 70), r.randrange(4, 9), r.uniform(0.86, 1.16))
+              for _ in range(34)]
+    for x in range(w):
+        for y in range(h):
+            if y >= near[x] - tips[x]:
+                d = y - near[x]
+                c = mix((58, 60, 48), (26, 32, 27), max(0, min(1, d / 70)))
+                c = shade(c, r.uniform(0.86, 1.1) * (0.92 if (x * 5 + y * 3) % 11 < 4 else 1))
+            elif y >= mid[x]:
+                d = y - mid[x]
+                c = mix((104, 90, 68), (88, 80, 58), min(1, d / 44))
+                for fx, fy, fw, fh, k in fields:
+                    u, v = (x - fx) % w, d - fy - ((x - fx) % w) * 0.06
+                    if u < fw and 0 <= v < fh:
+                        c = shade((92, 84, 58) if v >= 1 else (62, 60, 44), k if v >= 1 else 1)   # its hedge along the top
+                c = shade(c, r.uniform(0.97, 1.03))
+            elif y >= far[x]:
+                c = mix((112, 90, 72), (124, 102, 80), min(1, (y - far[x]) / 40))
+                c = shade(c, r.uniform(0.985, 1.015))
+            else:
+                continue
+            im.set(x, y, c)
+    top, low = Img(w, 64, (0, 0, 0, 0)), Img(w, COUNTRY_H)
+    top.px = [list(p) for p in im.px[:w * 64]]
+    low.px = [list(p) for p in im.px[w * 64:]]
+    return low, top
+
+
+def wood_by_day(out):
+    """AJ28HWD: the wood between the building's wings behind the knoll NOW (map_return_hill.piece): AJ7XN, whose tips stand
+    against a painted night sky, with that sky painted as the day's (SKY1's browns, a lighter haze down behind the
+    tips; its clouds drawn here). The firs, the trunks and the rock are AJ7XN's own, so it is the same wood at both times."""
+    im = unpng(out["textures/AJ7XN.png"])
+    r = random.Random(2863)
+    nets = [(cx, cy, [[r.random() for _ in range(64 // cx)] for _ in range(512 // cy + 2)], a)
+            for cx, cy, a in ((64, 26, 0.4), (32, 12, 0.35), (16, 5, 0.25))]
+
+    def cloud(x, y):                                                   # it meets itself at 64
+        v = 0
+        for cx, cy, net, a in nets:
+            i, j, f, g = x // cx, y // cy, x % cx / cx, y % cy / cy
+            f, g, n = f * f * (3 - 2 * f), g * g * (3 - 2 * g), 64 // cx
+            v += a * ((net[j][i] * (1 - f) + net[j][(i + 1) % n] * f) * (1 - g)
+                      + (net[j + 1][i] * (1 - f) + net[j + 1][(i + 1) % n] * f) * g)
+        return v
+    for y in range(512):
+        for x in range(im.w):
+            c = im.px[y * im.w + x][:3]
+            if c[2] > c[1]:                                            # the night sky (the wood is green all over)
+                haze = min(1, y / 110)
+                im.set(x, y, mix(mix((92, 68, 44), (174, 136, 100), cloud(x, y)), (168, 134, 102), 0.8 * haze))
     return im
 
 
@@ -1085,6 +1206,9 @@ def make(out):
     out["textures/AJ28HSD.png"] = stile_door(out).png()
     out["textures/AJ28HSB.png"] = stile_door(out, True).png()
     out["textures/AJ28HTW.png"] = wood_end_west(out).png()
+    out["flats/AJ28HSK.png"] = out["textures/AJ28HSK.png"] = skylight_now(out).png()      # the roof NOW, the country by day
+    out["textures/AJ28HWD.png"] = wood_by_day(out).png()               # the wood between the building's wings NOW
+    out["textures/AJ28HCY.png"], out["textures/AJ28HCZ.png"] = (im.png() for im in country_by_day())
     out["flats/AJ28HWR.png"] = wire_flat().png()
     out["sprites/AJBPA0.png"] = plunger(False).png(grab=(20, 40))     # map28hill.zs Map28Plunger (scale 0.5)
     out["sprites/AJBPB0.png"] = plunger(True).png(grab=(20, 40))

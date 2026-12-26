@@ -875,34 +875,151 @@ def keyboard_face():
     return im
 
 
-def coat_face():
-    """AJ28BCT: a coat on its hook (64 by 36, a 3D slab's sides, 16 by 8 on the wall): the clerk's navy wool greatcoat
-    hanging from its collar: the collar and lapels in a lighter cloth, two rows of brass buttons, the belt with its
-    buckle, a pocket flap each side, the hem; each 16 the coat's front (the slab's face), its sides the same cloth."""
+# --- the pegs and the coat (2026-12-25; until then one slab with a coat painted on it) ---------------------------------
+# Bodies, 3D slabs on the office's west wall (map_return_square.pegs()): (name, half its width about its middle, its depth
+# from the wall, its foot and top over the floor). The coat hangs from a peg by its collar: sloping shoulders, the chest
+# deeper than the sleeves at its sides, the waist drawn in by the belt, the skirt and the wider hem; on the other peg the
+# clerk's cap. Each slab shows its own rows of one picture (coat_front()), 64 wide about the coat's middle, at twice the
+# size; the slabs' ends (faces along the wall's normal) show it from END_U on: plain cloth, darker to the wall.
+COAT_SLABS = (("C0", 3, 4, 60, 64), ("C1", 6, 6, 57, 60), ("C2", 8, 6, 54, 57), ("C3", 6, 8, 40, 54), ("C4", 6, 6, 37, 40),
+              ("C5", 6, 8, 26, 37), ("C6", 8, 8, 16, 26))
+COAT_SLEEVES = ("C7", 6, 10, 6, 26, 54)                       # (its two, from 6 to 10 beside the middle)
+CAP_SLABS = (("H0", 4, 8, 61, 62), ("H1", 4, 6, 62, 65), ("H2", 5, 8, 65, 69))      # peak, band, crown
+END_U = 48
+WOOL, WOOL_L = (52, 61, 92), (74, 85, 118)
+
+
+def coat_front():
+    """The coat whole, 64 by 48 at twice the size (128 by 96: the middle at 64, its top at z 64): the clerk's navy
+    greatcoat, double-breasted, brass buttons, a leather belt; its sleeves apart (coat_sleeve)."""
     r = random.Random(2900)
-    wool = (44, 52, 78)
-    im = Img(64, 36, wool)
-    for y in range(36):
-        for x in range(64):
-            fold = 0.92 + 0.14 * ((x % 16) in (1, 2, 13, 14)) - 0.1 * ((x % 16) in (0, 15))
-            im.px[y * 64 + x][:3] = shade(wool, fold * r.uniform(0.94, 1.05))
-    collar, brass = (70, 80, 110), (196, 164, 70)
-    for x0 in (0, 16, 32, 48):
-        im.rect(x0 + 3, 0, x0 + 13, 3, collar)                  # the collar turned over
-        im.rect(x0 + 3, 3, x0 + 13, 4, shade(collar, 0.6))
-        for k in range(5):                                       # the lapels, narrowing to the waist
-            im.rect(x0 + 4 + k // 2, 4 + k * 2, x0 + 6 + k // 2, 6 + k * 2, collar)
-            im.rect(x0 + 10 - k // 2, 4 + k * 2, x0 + 12 - k // 2, 6 + k * 2, collar)
-        im.rect(x0 + 7, 4, x0 + 9, 34, shade(wool, 0.7))         # the front's edge
-        for y in (14, 20, 27):                                   # the buttons, two rows
-            im.set(x0 + 5, y, brass)
-            im.set(x0 + 11, y, brass)
-        im.rect(x0 + 1, 17, x0 + 15, 19, shade(wool, 0.75))      # the belt, its buckle
-        im.rect(x0 + 7, 17, x0 + 9, 19, brass)
-        im.rect(x0 + 2, 23, x0 + 6, 24, shade(wool, 0.6))        # the pockets' flaps
-        im.rect(x0 + 10, 23, x0 + 14, 24, shade(wool, 0.6))
-        im.rect(x0, 34, x0 + 16, 36, shade(wool, 0.65))          # the hem
+    im = Img(128, 96, WOOL)
+    brass, seam = (206, 172, 76), shade(WOOL, 0.55)
+    for y in range(96):
+        for x in range(128):
+            if x >= 2 * END_U:                                   # the ends: from the wall (either way) lighter outward
+                k = 0.74 + 0.2 * min(x - 96, 16) / 16
+            else:
+                d = abs(x - 63.5)
+                k = 1.06 - 0.016 * d                             # rounded to its sides
+                if y >= 54:                                      # the skirt's pleats, deeper to the hem
+                    k += (0.05 + 0.10 * (y - 54) / 42) * (1 if int(d * 0.9 + 0.5) % 6 in (0, 1, 2) else -1)
+                if 8 <= y < 20:
+                    k += 0.10 - 0.012 * (y - 8)                  # the light on the shoulders
+            im.px[y * 128 + x][:3] = shade(WOOL, k * r.uniform(0.95, 1.05))
+    im.rect(56, 0, 72, 8, WOOL_L)                                # the collar turned up, the lining dark in it, its loop
+    im.rect(60, 0, 68, 5, (24, 26, 34))
+    im.rect(56, 7, 72, 8, seam)
+    im.rect(62, 0, 66, 2, (150, 130, 84))
+    for k in range(14):                                          # the lapels, folded back to the first buttons
+        w = 9 - k * 9 // 14
+        for x0, x1, edge in ((62 - w, 62, 62 - w - 1), (66, 66 + w, 66 + w)):
+            im.rect(x0, 8 + k * 2, x1, 10 + k * 2, shade(WOOL_L, 1.0 - 0.015 * k))
+            im.rect(edge, 8 + k * 2, edge + 1, 10 + k * 2, seam)
+        im.rect(62, 8 + k * 2, 66, 10 + k * 2, (206, 200, 184) if k < 7 else shade(WOOL, 0.8))   # a scarf at the neck
+    im.rect(67, 36, 68, 94, seam)                                # the front's edge, buttoned over
+    for y in (30, 39, 62, 71):                                   # the buttons, two rows
+        for x in (56, 71):
+            im.rect(x, y, x + 2, y + 2, brass)
+            im.set(x, y, (246, 224, 140))
+            im.set(x + 1, y + 2, seam)
+    for y, c in ((48, 1.25), (49, 1.0), (50, 0.95), (51, 1.0), (52, 0.9), (53, 0.6)):    # the belt and its buckle
+        im.rect(0, y, 128, y + 1, shade((86, 56, 36), c))
+    im.frame(60, 48, 69, 54, brass, 1)
+    im.rect(64, 49, 65, 53, (246, 224, 140))
+    for x0 in (52, 69):                                          # the pockets' flaps
+        im.rect(x0, 58, x0 + 7, 61, shade(WOOL, 1.16))
+        im.rect(x0, 61, x0 + 7, 62, seam)
+    im.rect(0, 92, 128, 93, seam)                                # the hem, stitched
+    im.rect(0, 95, 128, 96, shade(WOOL, 0.45))
     return im
+
+
+def coat_sleeve():
+    """The sleeves (COAT_SLEEVES), 64 by 28 at twice the size: hanging empty, creased at the elbow, the cuff turned up
+    with its three buttons, the dark of its mouth under it."""
+    r = random.Random(2911)
+    im = Img(128, 56, WOOL)
+    for y in range(56):
+        for x in range(128):
+            d = (abs(x - 63.5) - 12) / 8                          # 0 at the body, 1 at its outside
+            k = 0.8 + 0.34 * (1 - abs(2 * d - 0.9)) if 0 <= d <= 1 else 0.86
+            if (y + int(4 * d)) % 23 in (9, 10) and 14 < y < 40:
+                k -= 0.16                                        # creases
+            im.px[y * 128 + x][:3] = shade(WOOL, max(0.5, k) * r.uniform(0.95, 1.05))
+    im.rect(0, 0, 128, 1, shade(WOOL, 0.6))                      # the sleeve's seam at the shoulder
+    im.rect(0, 43, 128, 44, shade(WOOL, 0.55))
+    im.rect(0, 44, 128, 53, shade(WOOL_L, 0.92))
+    im.rect(0, 53, 128, 56, (22, 24, 32))
+    for x in (47, 79):
+        for y in (45, 48, 51):
+            im.set(x, y, (206, 172, 76))
+    return im
+
+
+def cap_side(part):
+    """The cap's three slabs at twice the size (64 wide about its middle): 0 the peak, black and shiny; 1 the band, red
+    cloth with the bus line's badge; 2 the crown, navy, piped."""
+    h = {0: 2, 1: 6, 2: 8}[part]
+    im = Img(128, h, {0: (26, 26, 30), 1: (134, 34, 32), 2: WOOL}[part])
+    im.noise(3, 2912 + part)
+    if part == 0:
+        im.rect(0, 0, 128, 1, (120, 124, 136))
+    elif part == 1:
+        im.rect(0, 0, 128, 1, (92, 22, 22))
+        im.rect(0, 5, 128, 6, (30, 24, 20))                      # the strap over the peak
+        im.rect(61, 1, 67, 5, (206, 172, 76))
+        im.rect(63, 2, 65, 4, (246, 230, 160))
+    else:
+        for y in range(h):
+            for x in range(128):
+                im.px[y * 128 + x][:3] = shade(WOOL, 1.16 - 0.06 * y - 0.02 * max(0, abs(x - 63.5) - 4))
+        im.rect(0, 7, 128, 8, (150, 42, 38))
+    return im
+
+
+def peg_board():
+    """AJ28BPB: the board the pegs stand in (64 by 6): varnished, bevelled, a screw between each two pegs."""
+    im = Img(64, 6, WOOD)
+    woodgrain(im, 0, 0, 64, 6, WOOD, 2915)
+    im.rect(0, 0, 64, 1, shade(WOOD, 1.35))
+    im.rect(0, 5, 64, 6, WOOD_D)
+    for x in (4, 24, 36):
+        im.set(x, 3, BRASSC)
+    return im
+
+
+def wool_flat():
+    """AJ28BWF (flat): the coat's cloth where it lies nearly level (shoulders, hem's top)."""
+    r = random.Random(2916)
+    im = Img(64, 64, WOOL)
+    for y in range(64):
+        for x in range(64):
+            im.px[y * 64 + x][:3] = shade(WOOL, (1.12 if (x + y) % 3 else 1.0) * r.uniform(0.95, 1.05))
+    return im
+
+
+def make_pegs(out, entries):
+    """The slabs' pictures: AJ28BC0..C7 the coat's (their rows of the whole), AJ28BH0..H2 the cap's, the
+    board, the pegs, the peak's flat."""
+    whole = coat_front()
+    top = COAT_SLABS[0][4]
+    for name, _, _, z1, z2 in COAT_SLABS:
+        im = Img(128, 2 * (z2 - z1))
+        im.px = [list(q) for q in whole.px[128 * 2 * (top - z2):128 * 2 * (top - z1)]]
+        scaled(out, "AJ28B" + name, im, entries, 64, z2 - z1, world=True)
+    name, _, _, _, z1, z2 = COAT_SLEEVES
+    scaled(out, "AJ28B" + name, coat_sleeve(), entries, 64, z2 - z1, world=True)
+    for k, (name, _, _, z1, z2) in enumerate(CAP_SLABS):
+        scaled(out, "AJ28B" + name, cap_side(k), entries, 64, z2 - z1, world=True)
+    out["textures/AJ28BPB.png"] = peg_board().png()
+    out["flats/AJ28BWF.png"] = wool_flat().png()
+    peg = Img(64, 64, BRASSC)
+    peg.noise(4, 2917)
+    out["textures/AJ28BPG.png"] = out["flats/AJ28BPG.png"] = peg.png()
+    peak = Img(64, 64, (30, 30, 35))
+    peak.noise(3, 2918)
+    out["flats/AJ28BPK.png"] = peak.png()
 
 
 def desk_lamp():
@@ -937,6 +1054,35 @@ def cyr(im, s, x, y, c, scale=1):
                     im.rect(x + (n * 6 + i) * scale, y + j * scale, x + (n * 6 + i + 1) * scale, y + (j + 1) * scale, c)
 
 
+def hand(im, r, x, y, words, c):
+    """`words` words in a quick joined hand from x on, y its line: one stroke up and down, a capital at each word's
+    start, a tall letter or a tail here and there."""
+    for word in range(words):
+        pts = [(x, y - 1), (x + 3, y - 8), (x + 5, y - 7), (x + 3, y), (x + 6, y - 1)]      # the capital
+        for _ in range(r.randrange(5, 8)):
+            px, _y = pts[-1]
+            kind = r.random()
+            if kind < 0.18:
+                pts += [(px + 3, y - 7), (px + 2, y), (px + 5, y - 1)]
+            elif kind < 0.3:
+                pts += [(px + 2, y - 4), (px + 3, y), (px + 1, y + 3), (px + 5, y - 1)]
+            else:
+                pts += [(px + 2, y - 4), (px + 3, y), (px + 5, y - 1)]
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            n = max(abs(bx - ax), abs(by - ay), 1)
+            for i in range(n + 1):
+                im.set(round(ax + (bx - ax) * i / n), round(ay + (by - ay) * i / n), c)
+        x = pts[-1][0] + 7
+
+
+def spot(im, cx, cy, r, c):
+    """A round spot (Img.disc's has a pixel standing out on each side)."""
+    for y in range(-r, r + 1):
+        for x in range(-r, r + 1):
+            if x * x + y * y <= r * r - r * 0.4 + 0.2:
+                im.set(cx + x, cy + y, c)
+
+
 def notice_on(base, kind, x0, ink=(40, 40, 60)):
     """A wall piece (64 by 128, the office's steel) at twice the size with a paper pinned on it: kind "routes" the
     town's lines as a diagram (the eight lines and N4, coloured, the stops on them, the depot), "roster" the night's
@@ -945,59 +1091,60 @@ def notice_on(base, kind, x0, ink=(40, 40, 60)):
     for y in range(256):
         for x in range(128):
             im.px[y * 128 + x] = list(base.px[(y // 2) * 64 + (x // 2 + x0) % 64])
-    if kind == "routes":                                         # 58..122 over the floor: rows 12..140
-        x1, y1, x2, y2 = 10, 14, 118, 140
-    else:                                                        # over the desk: 68..118
-        x1, y1, x2, y2 = 12, 20, 116, 120
+    # (2026-12-25: larger, their words at scale 2, 5 of the world high, in two lines; fewer rows)
+    x1, y1, x2, y2 = (5, 12, 123, 176) if kind == "routes" else (6, 12, 122, 164)     # 40..122, 46..122 over the floor
     im.rect(x1 + 2, y1 + 2, x2 + 2, y2 + 2, shade(base.px[0][:3], 0.5))
     im.rect(x1, y1, x2, y2, PAPER)
+    im.noise(2, 2903)
     im.frame(x1, y1, x2, y2, (180, 172, 150), 1)
-    for px, py in ((x1 + 3, y1 + 3), (x2 - 4, y1 + 3)):
+    for px, py in ((x1 + 2, y1 + 2), (x2 - 4, y1 + 2), (x1 + 2, y2 - 4), (x2 - 4, y2 - 4)):
         im.rect(px, py, px + 2, py + 2, (170, 40, 40))
-    import gfx_dayreturn as GD
     if kind == "routes":
-        cyr(im, "СХЕМА", x1 + 6, y1 + 6, ink, 1)
-        cyr(im, "МАРШРУТОВ", x1 + 42, y1 + 6, ink, 1)
+        cyr(im, "СХЕМА", 35, 18, ink, 2)
+        cyr(im, "МАРШРУТОВ", 11, 32, ink, 2)
         cols = {"1": (40, 90, 170), "2": (190, 40, 40), "3": (60, 140, 70), "5": (200, 120, 30), "6": (120, 60, 140),
-                "7": (60, 60, 60), "8": (30, 140, 150), "N4": (20, 20, 40)}
-        hub = (64, 78)                                           # the square (the stop A) in the middle
-        ends = {"1": (22, 40), "2": (106, 40), "3": (110, 68), "5": (108, 110), "6": (20, 110), "7": (66, 116),
-                "8": (18, 72), "N4": (92, 116)}
-        for n, (ex, ey) in ends.items():
-            c = cols[n]
-            x, y = hub
-            while (x, y) != (ex, ey):                            # each line: across, then up or down to its end
-                x += (ex > x) - (ex < x) if abs(ex - x) >= abs(ey - y) else 0
-                y += (ey > y) - (ey < y) if abs(ey - y) > abs(ex - x) else 0
-                im.rect(x, y, x + 2, y + 2, c)
-            im.disc(ex + 1, ey + 1, 3, c)
-            im.disc(ex + 1, ey + 1, 1, PAPER)
+                "7": (60, 60, 60), "8": (30, 130, 140), "N4": (20, 20, 40)}
+        # each line from the square's stop (A, the middle) to its end: points joined straight, across or at 45 degrees
+        ways = {"1": ((61, 97), (33, 69), (18, 69)), "2": ((67, 97), (95, 69), (110, 69)), "3": ((64, 100), (110, 100)),
+                "5": ((67, 103), (95, 131), (110, 131)), "6": ((61, 103), (33, 131), (18, 131)), "8": ((64, 100), (18, 100)),
+                "7": ((61, 100), (61, 128), (40, 149), (40, 151)), "N4": ((67, 100), (67, 128), (88, 149), (88, 151))}
+        for n, way in ways.items():
+            for k, ((ax, ay), (bx, by)) in enumerate(zip(way, way[1:])):
+                steps = max(abs(bx - ax), abs(by - ay))
+                for i in range(steps + 1):
+                    x, y = ax + (bx - ax) * i // steps, ay + (by - ay) * i // steps
+                    im.rect(x - 1, y - 1, x + 2, y + 2, cols[n])
+                if k == 0:                                       # a stop on its way
+                    x, y = (ax + 2 * bx) // 3, (ay + 2 * by) // 3
+                    spot(im, x, y, 3, cols[n])
+                    spot(im, x, y, 1, PAPER)
+        for n, way in ways.items():                              # its number at its end
+            x, y = way[-1]
             if n == "N4":
-                number(im, "N4", ex - 8, ey - 9, c, 1)
+                im.rect(x - 13, y - 8, x + 14, y + 9, cols[n])
+                number(im, "N4", x - 9, y - 5, PAPER, 2)
             else:
-                big(im, n, ex - 1, ey - 9 if ey < 100 else ey + 5, c, 1)
-        im.disc(hub[0] + 1, hub[1] + 1, 6, (40, 60, 100))
-        im.disc(hub[0] + 1, hub[1] + 1, 4, PAPER)
-        gfx.text(im, "A", hub[0] - 1, hub[1] - 1, (40, 60, 100), 1)
+                spot(im, x, y, 9, cols[n])
+                big(im, n, x - 3, y - 5, PAPER, 2)
+        spot(im, 64, 100, 10, (40, 60, 100))
+        spot(im, 64, 100, 8, PAPER)
+        gfx.text(im, "A", 60, 95, (40, 60, 100), 2)
+        cyr(im, "ДЕПО", 18, 162, cols["7"], 2)                   # line 7's end
     else:
-        cyr(im, "ГРАФИК", x1 + 6, y1 + 6, ink, 1)
-        cyr(im, "ДЕЖУРСТВ", x1 + 46, y1 + 6, ink, 1)
-        big(im, "13", x1 + 40, y1 + 16, (170, 30, 26), 2)
-        im.rect(x1 + 4, y1 + 30, x2 - 4, y1 + 31, ink)
+        cyr(im, "ГРАФИК", 13, 18, ink, 2)
+        cyr(im, "ДЕЖУРСТВ", 13, 32, ink, 2)
+        big(im, "13", 98, 17, (170, 30, 26), 2)
+        im.frame(94, 14, 116, 30, (170, 30, 26), 1)
+        im.rect(x1 + 5, 48, x2 - 5, 50, ink)
         r = random.Random(2901)
-        for k, (t1, t2) in enumerate((("22.00", "2.00"), ("2.00", "6.00"), ("6.00", "10.00"), ("10.00", "14.00"),
-                                      ("14.00", "18.00"), ("18.00", "22.00"))):
-            y = y1 + 36 + k * 10
-            span(im, t1, t2, x1 + 4, y, ink, 1)
-            for x in range(x1 + 48, x1 + 48 + r.randrange(16, 34)):  # the clerk's name, in hand
-                if r.random() < 0.8:
-                    im.set(x, y + 2 + r.choice((0, 1)), (40, 50, 110))
-            im.rect(x1 + 4, y + 8, x2 - 4, y + 9, (200, 196, 180))
-        im.rect(x1 + 46, y1 + 36, x2 - 6, y1 + 44, (250, 230, 120))      # tonight's shift marked
-        r2 = random.Random(2902)
-        for x in range(x1 + 48, x1 + 76):
-            if r2.random() < 0.8:
-                im.set(x, y1 + 38 + r2.choice((0, 1)), (40, 50, 110))
+        rows = (("22.00", "2.00"), ("2.00", "6.00"), ("6.00", "14.00"), ("14.00", "22.00"))
+        for k, (t1, t2) in enumerate(rows):
+            y = 54 + k * 27
+            if k == 0:                                           # tonight's shift marked
+                im.rect(x1 + 5, y - 2, x2 - 5, y + 23, (250, 230, 120))
+            span(im, t1, t2, 14, y, ink, 2)
+            hand(im, r, 20, y + 20, 2, (40, 50, 120))            # who has it, in hand
+            im.rect(x1 + 5, y + 23, x2 - 5, y + 24, (190, 186, 170))
     return im
 
 
@@ -1113,11 +1260,14 @@ def soffit():
     return im
 
 
-def scaled(out, name, im, entries, w, h):
-    """`im` drawn at twice the size of the world's w by h: TEXTURES gives its own size, scaled by 2."""
+def scaled(out, name, im, entries, w, h, world=False):
+    """`im` drawn at twice the size of the world's w by h: TEXTURES gives its own size, scaled by 2; `world`: a line's
+    offsets along it are in the world's units."""
     assert (im.w, im.h) == (2 * w, 2 * h), (name, im.w, im.h, w, h)
     out[f"patches/{name}H.png"] = im.png()
-    entries.append(f'WallTexture "{name}", {im.w}, {im.h}\n{{\n\tXScale 2.0\n\tYScale 2.0\n\tPatch "{name}H", 0, 0\n}}\n')
+    pan = "\tWorldPanning\n" if world else ""
+    entries.append(f'WallTexture "{name}", {im.w}, {im.h}\n{{\n\tXScale 2.0\n\tYScale 2.0\n{pan}'
+                   f'\tPatch "{name}H", 0, 0\n}}\n')
 
 
 # where the pictures fall in the world (the map's code asserts them: map_return_square.office_furniture,
@@ -1144,11 +1294,11 @@ def make_office_and_foyer(out, ledger_at=LEDGER_UV):
     out["textures/AJ28BRA.png"] = radiator_front().png()
     out["flats/AJ28BRB.png"] = radiator_top().png()
     out["textures/AJ28BKY.png"] = keyboard_face().png()
-    out["textures/AJ28BCT.png"] = coat_face().png()
+    make_pegs(out, entries)
     out["sprites/AJ8LA0.png"] = desk_lamp().png(grab=(16, 33))
     steel = unpng(out["textures/AJJ1SS0.png"])
     for name, kind, x0 in (("AJ28BNR", "routes", ROUTES_X0), ("AJ28BND", "roster", ROSTER_X0)):
-        scaled(out, name, notice_on(steel, kind, x0), entries, 64, 128)
+        scaled(out, name, notice_on(steel, kind, x0), entries, 64, 128, world=True)   # (cut by the desk's grid)
     scaled(out, "AJ28BAH", foyer_head(out), entries, 64, 80)
     scaled(out, "AJ28BAW", foyer_jamb(out, JAMB_X0[0], "right"), entries, 64, 176)
     scaled(out, "AJ28BAE", foyer_jamb(out, JAMB_X0[1], "left"), entries, 64, 176)

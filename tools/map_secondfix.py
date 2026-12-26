@@ -1430,6 +1430,7 @@ WELL_STAIR = dict(x=(960, 1024), y=(160, 416), landing=(416, 512))     # MAP01's
 # AJSTEEL's joints every 32, hung from each step's top, stood at another height on every step); laid by place
 WELL_STAIR_SIDE = "AJ29WJ"
 m.align |= {WELL_STAIR_SIDE}
+m.own_sides.add(WELL_STAIR_SIDE)       # as high as a step: level already
 VAULT_DOOR = (sdp(1296, 256), sdp(1296, 384))
 VAULT = (1312, 160, 1632, 480)
 VIOLET_LEANS = dict(x=sdp(1618, 0)[0], y=sdp(0, 320)[1], angle=180)

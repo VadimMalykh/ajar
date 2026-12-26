@@ -180,3 +180,230 @@ class AjarStair10Test : EventHandler
 		tic++;
 	}
 }
+
+// The way round the dome's door (tools/domeway.py; map22.zs, AjarRoundBolt; PLAN.md, "MAP10: key 2 is needed: the same door
+// shut and bolted in the way round the dome's"), by the player's own movement and USE key, as MAP22's MODES 29 and 30.
+// MAP=MAP10 MODE=5 TIMEOUT=1200: without key 2 the walk to the dome ends at the shut door; with it, down off the ledge, up
+//   the stair, through the squeeze, the bolt, out; in again empty-handed to the dome's floor; with a door in hand the mouth
+//   lets through and the squeeze does not, from either side.
+// MAP=MAP10 MODE=6: the door in eight views, shut and open (the poses of MAP22's MODE 30, NOW).
+class AjarRound10Test : EventHandler
+{
+	const WALKKEY = 0x1900;
+	const X = 1592;            // the middle of the leaf, x 1584..1600, y 1320..1384
+	const Y = 1352;
+	const DOME_X = 1856;       // ... and of the dome's own door
+	const DOME_Y = 1392;
+	AjarHandler h;
+	int tic, step, cur, stepTic, checks, fails, bestAt;
+	bool entered, walking, pushing;
+	Vector2 goal;
+	double best, pushAngle;
+
+	int Mode() { return level.mapname ~== "MAP10" ? CVar.GetCVar("ajar_autotest").GetInt() : 0; }
+	void Check(string what, bool ok, string info)
+	{
+		checks++;
+		if (!ok) fails++;
+		Console.Printf("AJARTEST %s=%d  %s", what, ok, info);
+	}
+	bool S() { return cur++ == step; }
+	void Next() { step++; entered = false; }
+	bool First() { if (entered) return false; entered = true; stepTic = tic; return true; }
+	void Wait(int n) { First(); if (tic - stepTic >= n) Next(); }
+	string Where(Actor mo) { return String.Format("(%.1f,%.1f,%.1f)", mo.pos.x, mo.pos.y, mo.pos.z); }
+	double High(double x, double y) { Sector s = level.PointInSector((x, y)); return s.CenterCeiling() - s.CenterFloor(); }
+	bool Shut() { return High(X, Y) < 1; }
+	bool Up() { return abs(High(X, Y) - 96) < 0.01; }
+	// the picture of the leaf's face towards the passage
+	string Face()
+	{
+		Sector s = level.PointInSector((X, Y));
+		for (int i = 0; i < s.lines.Size(); i++)
+		{
+			let l = s.lines[i];
+			if (l.v1.p.x != 1584 || l.v2.p.x != 1584) continue;
+			for (int k = 0; k < 2; k++) if (l.sidedef[k] && l.sidedef[k].sector != s) return TexMan.GetName(l.sidedef[k].GetTexture(Side.top));
+		}
+		return "none";
+	}
+	string Door() { return String.Format("the way %.0f high, its face %s; said: %s", High(X, Y), Face(), h.said); }
+	AjarRoundBolt Bolt() { let it = ThinkerIterator.Create("AjarRoundBolt"); return AjarRoundBolt(it.Next()); }
+	bool InLibrary(Actor mo) { return mo.pos.x > 1600 && mo.pos.x < 2112 && mo.pos.y > 1000 && mo.pos.y < 1384 && abs(mo.pos.z) < 1; }
+	bool InPassage(Actor mo) { return mo.pos.x > 1408 && mo.pos.x < 1584 && mo.pos.y > 1320 && mo.pos.y < 1690 && abs(mo.pos.z) < 1; }
+	bool InDome(Actor mo) { return mo.pos.x > 1664 && mo.pos.x < 2048 && mo.pos.y > 1400 && mo.pos.y < 1784 && mo.pos.z < -90; }
+
+	void Drive(Actor mo)
+	{
+		let pp = PlayerPawn(mo);
+		int fwd = 0;
+		if (walking)
+		{
+			Vector2 d = goal - mo.pos.xy;
+			double l = d.Length();
+			if (l < 8 && mo.vel.xy.Length() < 1.5) walking = false;
+			else
+			{
+				if (l > 2) mo.angle = VectorAngle(d.x, d.y);
+				double along = l > 0.01 ? (mo.vel.xy dot d) / l : 0;
+				fwd = l < along * 10 + 4 ? (along > 0.5 ? -WALKKEY : 0) : WALKKEY;
+			}
+		}
+		else if (pushing) { mo.angle = pushAngle; fwd = WALKKEY; }
+		if (!fwd && !walking) return;
+		pp.player.cmd.forwardmove = fwd;
+		pp.player.cmd.sidemove = 0;
+		pp.player.cmd.buttons = 0;
+		pp.HandleMovement();
+	}
+	void Pose(Actor mo, double x, double y, double ang, double pitch = 0)
+	{
+		mo.SetOrigin((x, y, level.PointInSector((x, y)).floorplane.ZatPoint((x, y))), false);
+		mo.angle = ang;
+		mo.pitch = pitch;
+		mo.vel = (0, 0, 0);
+		mo.ClearInterpolation();
+		walking = pushing = false;
+	}
+	void Put(Actor mo, double x, double y, double ang) { Pose(mo, x, y, ang); Next(); }
+	void Go(Actor mo, double x, double y)
+	{
+		if (First()) { goal = (x, y); walking = true; pushing = false; best = 1e9; bestAt = tic; }
+		double d = (goal - mo.pos.xy).Length();
+		if (d < best - 4) { best = d; bestAt = tic; }
+		if (!walking) { Next(); return; }
+		if (tic - bestAt > 105) { Check(String.Format("walkTo_%d_%d", x, y), false, Where(mo)); walking = false; Next(); }
+	}
+	void Push(Actor mo, double ang, int n)
+	{
+		if (First()) { pushAngle = ang; pushing = true; walking = false; }
+		if (tic - stepTic >= n) { pushing = false; Next(); }
+	}
+	void Use(Actor mo, double ang)
+	{
+		let pp = PlayerPawn(mo);
+		mo.angle = ang;
+		mo.pitch = 0;
+		pp.player.cmd.buttons = BT_USE;
+		pp.CheckUse();
+		pp.player.cmd.buttons = 0;
+		Next();
+	}
+	void Clear()               // nobody in the way, nothing to come
+	{
+		Array<Actor> gone;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		while (a = Actor(it.Next())) if (a.bIsMonster || a is "AjarAmbush") gone.Push(a);
+		for (int i = 0; i < gone.Size(); i++) { gone[i].ClearCounters(); gone[i].Destroy(); }
+	}
+	// from the dome's floor up the stair and through the squeeze to the leaf, the bolt drawn, out
+	void OutByTheBolt(Actor mo)
+	{
+		if (S()) Go(mo, 1700, 1736);
+		if (S()) Go(mo, 1440, 1732);
+		if (S()) Go(mo, 1440, Y);
+		if (S()) Go(mo, 1556, Y);
+		if (S()) { Check("theBoltShot", InPassage(mo) && Shut() && Face() ~== "AJ22VNS", Door()); h.said = ""; Next(); }
+		if (S()) Use(mo, 0);
+		if (S()) { Check("theBoltDrawnFirst", Face() ~== "AJ22VND" && Shut(), Door()); Next(); }
+		if (S()) Wait(90);
+		if (S()) { Check("theLeafUp", Up() && Face() ~== "AJ22VND" && h.said == "The bolt is drawn.", Door()); Next(); }
+	}
+	void Walk(Actor mo)
+	{
+		// without key 2, from the library: the walk that showed the bug, as far as it goes
+		if (S()) Put(mo, 1856, 1100, 90);
+		if (S()) { Check("noKey2", !h.Has(mo, 2) && InLibrary(mo) && Shut() && Bolt() && !h.carried, Door()); Next(); }
+		if (S()) Go(mo, 1640, Y);
+		if (S()) { h.said = ""; Next(); }
+		if (S()) Use(mo, 180);
+		if (S()) Wait(60);
+		if (S()) { Check("boltedFromTheLibrary", Shut() && Bolt().refused == 1 && Face() ~== "AJ22VNS" && h.said == "Bolted on the other side.", Door()); Next(); }
+		if (S()) Push(mo, 180, 70);
+		if (S()) { Check("theWayRoundEndsAtTheShutDoor", InLibrary(mo), Where(mo)); Next(); }
+		if (S()) Go(mo, DOME_X, 1300);
+		if (S()) Go(mo, DOME_X, 1360);
+		if (S()) Use(mo, 90);
+		if (S()) Wait(60);
+		if (S()) Push(mo, 90, 70);
+		if (S()) { Check("theDomesDoorShutWithoutKey2", InLibrary(mo) && High(DOME_X, DOME_Y) < 1, Where(mo) .. "; said: " .. h.said); Next(); }
+		// with it: in by the dome's own door, down off the ledge. First a door in hand: it goes up the stair and no further
+		if (S()) { mo.GiveInventory("AjarKey2", 1); Next(); }
+		if (S()) Go(mo, DOME_X, 1360);
+		if (S()) Use(mo, 90);
+		if (S()) Wait(30);
+		if (S()) { h.Take(mo, 1); Next(); }
+		if (S()) Go(mo, DOME_X, 1440);
+		if (S()) Go(mo, 1720, 1500);
+		if (S()) { Check("inTheDomeWithADoorInHand", InDome(mo) && h.carried, Where(mo)); h.said = ""; Next(); }
+		if (S()) Go(mo, 1700, 1736);
+		if (S()) Go(mo, 1440, 1732);
+		if (S()) Push(mo, 270, 70);
+		if (S()) { Check("noDoorToTheBolt", mo.pos.y > 1700 && Shut() && h.carried, Where(mo) .. "; said: " .. h.said); Next(); }
+		if (S()) { h.DropDoor(h.carried, mo); h.carried = null; Next(); }
+		if (S()) Go(mo, 1700, 1736);
+		OutByTheBolt(mo);
+		if (S()) Go(mo, 1640, Y);
+		if (S()) { Check("outToTheLibrary", InLibrary(mo), Where(mo)); h.said = ""; Next(); }
+		// up for good: nothing more is said or moved, and in again, empty-handed
+		if (S()) Use(mo, 180);
+		if (S()) Wait(60);
+		if (S()) { Check("staysUp", Up() && h.said == "" && Bolt().refused == 1 && Bolt().byHand[0] == 1, Door()); Next(); }
+		if (S()) Go(mo, 1440, Y);
+		if (S()) Go(mo, 1440, 1732);
+		if (S()) Go(mo, 1700, 1736);
+		if (S()) { Check("inAgainToTheDomesFloor", InDome(mo) && !h.carried, Where(mo)); Next(); }
+		if (S()) Go(mo, 1440, 1732);
+		if (S()) Go(mo, 1440, Y);
+		if (S()) Go(mo, 1640, Y);
+		if (S()) { Check("andOutAgain", InLibrary(mo), Where(mo)); Next(); }
+		// with a door in hand: the mouth lets him through, the squeeze does not
+		if (S()) { h.Take(mo, 1); Next(); }
+		if (S()) Go(mo, 1440, Y);
+		if (S()) { Check("theMouthWithADoorInHand", InPassage(mo) && h.carried, Where(mo)); h.said = ""; Next(); }
+		if (S()) Go(mo, 1440, 1600);
+		if (S()) Push(mo, 90, 70);
+		if (S()) { Check("theSqueezeNotWithADoorInHand", InPassage(mo) && h.carried, Where(mo) .. "; said: " .. h.said); Next(); }
+		if (S()) Go(mo, 1440, Y);
+		if (S()) Go(mo, 1640, Y);
+		if (S()) { Check("outWithADoorInHand", InLibrary(mo) && h.carried && Up(), Where(mo)); Next(); }
+	}
+	void View(Actor mo, string what, double x, double y, double ang, double pitch = 0)
+	{
+		if (S()) { mo.bInvisible = true; Pose(mo, x, y, ang, pitch); Console.MidPrint(smallfont, ""); Console.Printf("AJARTEST info view: %s", what); Next(); }
+		if (S()) Wait(50);
+		if (S()) { level.MakeScreenShot(); Next(); }
+		if (S()) Wait(20);
+	}
+	void Views(Actor mo, string how)
+	{
+		View(mo, "the library's west wall, the way round's door " .. how, 1780, 1290, 160);
+		View(mo, "the same door from near " .. how, 1690, 1340, 175);
+		View(mo, "the door from the passage " .. how, 1470, Y, 0);
+		View(mo, "the door from the passage, near, " .. how, 1530, 1346, 5, 8);
+	}
+	override void WorldTick()
+	{
+		int m = Mode();
+		if (m != 5 && m != 6) return;
+		let mo = players[consoleplayer].mo;
+		if (!mo) return;
+		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+		if (!h) h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (tic % 7 == 0) Clear();
+		cur = 0;
+		if (S()) Wait(100);
+		if (m == 5) Walk(mo);
+		else
+		{
+			Views(mo, "shut");
+			if (S()) Put(mo, 1720, 1500, 180);
+			OutByTheBolt(mo);
+			Views(mo, "open");
+		}
+		if (S()) { Console.Printf("AJARTEST round10Done=1 checks=%d failed=%d", checks, fails); CVar.FindCVar("ajar_done").SetInt(1); Next(); }
+		Drive(mo);
+		tic++;
+	}
+}

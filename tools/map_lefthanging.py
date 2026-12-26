@@ -411,6 +411,7 @@ CRATES = (584, 624, 664)                    # THEN: the crates on the belt at x 
 BELT_LEVER = ((1664, 608), (1664, 672))     # THEN on the pump bay's west wall (dead NOW, in the cistern)
 HEAP_E = [((1760, 672, 1824, 720), 12), ((1760, 720, 1824, 768), 24)]     # NOW in the cistern before 103
 HEAP_SIDE, HEAP_LID = "AJDSTOR", "AJDSTOF"  # the heap's look: crates, their lids (the old door lab's)
+m.own_sides.add(HEAP_SIDE)                  # each step is a crate of its own, whole from its lid (tools/stairside.py)
 
 
 def hall(c):
