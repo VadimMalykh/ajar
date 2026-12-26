@@ -6,6 +6,8 @@ another sector's vertex lies on them, so rooms only need to touch.
 """
 import struct
 
+import stairside
+
 # Doom's monsters by editor number: zombie, sergeant, imp, demon, spectre,
 # chaingunner, knight, baron, revenant, lost soul, cacodemon, mancubus,
 # arachnotron, pain elemental, arch-vile, cyberdemon, spider mastermind
@@ -33,6 +35,10 @@ class Map:
         # line, the sides, the edge a-b of the front sector si, the back sector (or
         # None) and the textures the line was given; it may change the line and its sides
         self.line_hook = None
+        # the open side of a flight of steps is laid as one wall when the map is written
+        # (tools/stairside.py); what is named here is left as it is: a picture's name
+        # (one made to fit its step, crates, seats) or a stretch of wall ((x, y), (x, y))
+        self.own_sides = set()
         self.chunks = []       # UDMF records put in whole: see textmap()
         self.joins = []        # edges where a chunk meets this map's own sectors: see join()
 
@@ -414,6 +420,7 @@ class Map:
                     raise SystemExit(f"{name}: the USE door line {verts[ld['v1']]}-{verts[ld['v2']]} (special "
                                      f"{ld['special']}, no tag) has no shut sector at its back, so it does not "
                                      "open from its front: give its m.line() back=<the door's sector>")
+        self.stairs_laid = stairside.level(verts, lines, sides, sectors, self.own_sides)
         out = ['namespace="zdoom";\n']
         for x, y in verts:
             out.append(block("vertex", dict(x=float(x), y=float(y))))
@@ -429,6 +436,8 @@ class Map:
 
     def wad(self, name="MAP01"):
         lumps = [(name, b""), ("TEXTMAP", self.textmap(name).encode()), ("ENDMAP", b"")]
+        if self.stairs_laid:
+            print(f"{name}: {len(self.stairs_laid)} sides of stairs laid by height (tools/stairside.py)")
         data, direc, pos = b"", b"", 12
         for n, d in lumps:
             direc += struct.pack("<ii8s", pos, len(d), n.encode())

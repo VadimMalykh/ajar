@@ -265,6 +265,8 @@ class AjarDayReturn : EventHandler
 // head with its foot in sight. Drawn THEN (the cause's setting 1) it is drawn NOW, and that leaf goes up too; drawn NOW
 // it changes nothing THEN. Both leaves are moved here and are no sectors of the cause (no args[1]): then.zs puts a
 // cause's sectors where its setting wants them every tic, and would let the leaf drawn NOW alone down again.
+// MAP10 has the same door in the same place and one time only (no AjarThenHandler): the thing stands in that leaf, time 0,
+// and there is no other.
 class AjarRoundBolt : AjarThenCause
 {
 	const BOLTED = "Bolted on the other side.";
@@ -278,7 +280,9 @@ class AjarRoundBolt : AjarThenCause
 	int byHand[2], refused;    // (the tests)
 
 	override int Settings() { return 2; }
-	Sector Leaf(int t) { return level.PointInSector((pos.x, pos.y - (t ? 0 : THEN_DY))); }
+	// the level's times, null in a level that has one only
+	static AjarThen TwoTimes() { let th = AjarThenHandler.Get(); return th ? th.when : null; }
+	Sector Leaf(int t) { return level.PointInSector((pos.x, pos.y - (t || !TwoTimes() ? 0 : THEN_DY))); }
 	bool Shut(int t) { Sector s = Leaf(t); return s.CenterCeiling() < s.CenterFloor() + 1; }
 	// the leaf's face towards the passage shows its bolt drawn (the line's user_drawn)
 	void Show(int t)
@@ -302,9 +306,9 @@ class AjarRoundBolt : AjarThenCause
 	}
 	override void Activate(Actor activator)
 	{
-		let th = AjarThenHandler.Get();
-		if (!th || !th.when || !activator || !activator.player) return;
-		int t = th.when.InThen(activator.pos.xy) ? 1 : 0;
+		if (!activator || !activator.player) return;
+		let when = TwoTimes();
+		int t = when && when.InThen(activator.pos.xy) ? 1 : 0;
 		if (wait[t] || goesUp[t] || !Shut(t)) return;
 		if (activator.pos.x > pos.x)
 		{
@@ -3000,8 +3004,8 @@ class DayReturnTest : EventHandler
 		if (S()) Wait(35);
 		if (S())
 		{
-			let st = StepAt(baronAt - (0, OFF));
-			Check("killedThenBonesNow", st && st.bones && st.bones.who == baron25 && st.pos.z == GALLERY_Z && HotelBones() == 2, StepInfo(st) .. String.Format("; he died at (%.0f,%.0f)", baronAt.x, baronAt.y));
+			let st = StepAt(baron25.pos.xy - (0, OFF));      // (by its body, which the blow throws)
+			Check("killedThenBonesNow", st && st.bones && st.bones.who == baron25 && st.pos.z == GALLERY_Z && HotelBones() == 2, StepInfo(st) .. String.Format("; he died at (%.0f,%.0f), lies at (%.0f,%.0f)", baronAt.x, baronAt.y, baron25.pos.x, baron25.pos.y));
 			Next();
 		}
 		if (S()) Wait(35);
@@ -3164,7 +3168,6 @@ class DayReturnTest : EventHandler
 
 	// === MODE=28: the station NOW behind door 5 of the old bus (PLAN.md, "MAP22: the station NOW behind door 5") =======
 	Array<Actor> nine28, came28;
-	Array<double> diedX28, diedY28;
 	bool InStationNow(Vector2 p) { return p.x > SX - 300 && p.x < SX + 2700 && p.y > -120 && p.y < 2700; }
 	bool InStationThen(Vector2 p) { return InStationNow(p - (0, OFF)); }
 	// one of the nine: the class at its place in MAP05's coordinates, asleep
@@ -3362,7 +3365,7 @@ class DayReturnTest : EventHandler
 		if (S()) Go(mo, SX + 384, 90);
 		if (S()) Through(mo, 270);
 		if (S()) { Check("outByDoor5", abs(mo.pos.x - 192) < 32 && mo.pos.y < 0 && mo.pos.y > -200 && !InThen(mo), Where(mo)); Next(); }
-		// the ambush THEN: all sixteen come, live a while, are killed; NOW the bones of each where it fell
+		// the ambush THEN: all sixteen come, live a while, are killed; NOW the bones of each where its body lies
 		Come28(mo, 520, 10, 820, 200, 690, 205, 270);
 		Come28(mo, 520, 512, 2040, 815, 1280, 660, 180);
 		Come28(mo, 520, 1025, 1600, 1200, 1060, 1100, 180);
@@ -3378,8 +3381,7 @@ class DayReturnTest : EventHandler
 			for (int i = 0; i < came28.Size(); i++)
 			{
 				a = came28[i];
-				diedX28.Push(a.pos.x);
-				diedY28.Push(a.pos.y);
+				if (a is "ShotgunGuy") a.vel.x += 8;           // (thrown as by a blow, dead or alive: its body slides on, its bones with it)
 				if (a.health > 0) a.DamageMobj(null, null, a.health + 1000, 'None');
 			}
 			Next();
@@ -3397,9 +3399,9 @@ class DayReturnTest : EventHandler
 				if (!InStationNow(c.pos.xy)) continue;
 				int i = came28.Find(c.who);
 				if (i >= came28.Size()) continue;
-				double d = (c.pos.xy + (0, OFF) - (diedX28[i], diedY28[i])).Length();
+				double d = (c.pos.xy + (0, OFF) - c.who.pos.xy).Length();       // (from its body at rest THEN, not from where it was killed)
 				far = max(far, d);
-				if (d < 2 && c.pos.z == FZ(c.pos.x, c.pos.y)) right++;
+				if (d < 2 && c.who.vel.Length() == 0 && c.pos.z == FZ(c.pos.x, c.pos.y)) right++;
 				else bad = bad .. String.Format(" %s off by %.1f", c.who.GetClassName(), d);
 				if (c.who.GetClassName() == "Arachnotron") { arach++; Info(String.Format("the arachnotron's bones at (%.0f,%.0f,%.0f)", c.pos.x, c.pos.y, c.pos.z)); }
 			}

@@ -508,7 +508,8 @@ SHELF = dict(ceil=48, wall="AJ7XR")
 def bridge_wreck():
     """What is left of the footbridge that MAP28 blows up (Vadim, 2026-12-16: "should we add here leftovers of the
     bridge, that we demolish later?"): MAP28 NOW's wreck as it lies after the blast, at the same coordinates and in
-    the same pictures (map_return_hill.wreck_landed: three lengths of the deck at -110, -120 and -125, the gaps between
+    the same pictures (map_return_hill.wreck_landed: three lengths of the deck, the south one
+    tilted from -98 to -110, the others at -120 and -112, the gaps between
     them to the rock, snapped joists, two parapets lying beside it, three trestle posts snapped and standing, one
     lying aslant). Nothing of it is a way: its highest walked piece is 110 under either bank, its posts (8 by 8, 44 to
     56 high) are climbed by nobody. Unlit, unsaid. (Imported here, not at the top: map_return_hill imports this
@@ -519,7 +520,7 @@ def bridge_wreck():
 
 # The way up out of the east half (Vadim's note of 2026-12-18, at the east end: "this far side is looking solid as in
 # map28 there was some way-out there"): MAP28 NOW's worn path as it is there, at the same coordinates and in the same
-# pictures (map_return_hill.east_path(): eight ragged rises of 16 eastward up to the hillside, x 544..800, from the
+# pictures (map_return_hill.east_path(): sixteen ragged rises of 8 eastward up to the hillside, x 544..800, from the
 # bank's wall at y 2400 to 2464..2520, earth treads and worn rock; four boulders against the far bank, x 520..800,
 # with weeds round their feet; the steps laid by hand in STEPS_BOX, east_path_laid()), under the ravine's night
 # light. A second way between the ravine and the hillside, which PUZZLE counts as one place. With it (his second word,
