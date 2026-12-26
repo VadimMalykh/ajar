@@ -6,9 +6,13 @@ are data (tools/board28_rows.json); a new row, option or view is added there and
 
 rows.json: {"heading", "intro", "rows": [row, ...]}
     row     {"id", "title", "text", "options": [option, ...], "views": [view, ...]}
-    option  {"id", "label", "note", "recommended": true, "as_is": true}          (the last three may be left out)
+    option  {"id", "label", "note", "shows", "recommended": true, "as_is": true}      (all but id and label may be left
+            out; "shows": what the column's pictures are, said in its head and under each picture without a label)
     view    {"caption", "pics": {option id: picture}}                            (an option may be missing)
-    picture "path.jpg", or {"src": "path.jpg", "label": "what it shows"}, or a list of them (one under the other)
+    picture "path.jpg", or {"src": "path.jpg", "label": "what it shows"}, or {"note": "why there is none"}, or a list
+            of them (one under the other)
+An option with a picture in the row is a column; its head stays at the top of the window while the row is on screen.
+One with none is a pick on a line of its own above the columns.
 Ids are the words of the line he copies ("MAP28 board: court=map07 ..."): a-z, 0-9, _ and -. An id that changes loses
 the pick made under it. Nothing is preset: a row without a pick is not in the line and is named under it.
 The page is published as an artifact: one file with its own style and script, pictures by relative path, JPEG only.
@@ -61,17 +65,26 @@ def pictures(view, option):
     return [{"src": q} if isinstance(q, str) else q for q in (p if isinstance(p, list) else [p])]
 
 
-def head(row, o):
+def is_column(row, option):
+    return any("src" in p for v in row["views"] for p in pictures(v, option["id"]))
+
+
+def head(row, o, kind=""):
     marks = ('<span class="mark rec">recommended</span>' if o.get("recommended") else "") + \
             ('<span class="mark">as it is</span>' if o.get("as_is") else "")
     note = f'<span class="note">{esc(o["note"])}</span>' if o.get("note") else ""
-    return (f'<label class="opt"><input type="radio" name="{row["id"]}" value="{o["id"]}">'
+    if o.get("shows"):
+        note += f'<span class="note">{esc(o["shows"])}</span>'
+    return (f'<label class="opt{kind}"><input type="radio" name="{row["id"]}" value="{o["id"]}">'
             f'<span class="name">{esc(o["label"])}</span>{marks}{note}</label>')
 
 
 def cell(root, used, row, view, o):
     figs = []
     for p in pictures(view, o["id"]):
+        if "src" not in p:
+            figs.append(f'<p class="none">{esc(p["note"])}</p>')
+            continue
         src = p["src"]
         if os.path.isabs(src) or ".." in src.split("/") or not re.match(r"[\w./-]+\.jpe?g\Z", src):
             sys.exit(f"{row['id']}: {src!r} must be a .jpg path below the picture root")
@@ -79,7 +92,7 @@ def cell(root, used, row, view, o):
             sys.exit(f"{row['id']}: no picture {os.path.join(root, src)}")
         w, h = jpeg_size(os.path.join(root, src))
         used.add(src)
-        label = p.get("label", o["label"])
+        label = p.get("label") or o.get("shows") or o["label"]
         figs.append(f'<figure><button type="button" class="pic" data-row="{row["id"]}" data-opt="{o["id"]}" '
                     f'data-cap="{esc(view["caption"])}: {esc(label)}"><img src="{src}" width="{w}" height="{h}" '
                     f'loading="lazy" alt="{esc(view["caption"])}: {esc(label)}"></button>'
@@ -94,13 +107,14 @@ def section(root, used, n, row):
         for k in v["pics"]:
             if k not in ids:
                 sys.exit(f"row {row['id']}, {v['caption']!r}: no option {k!r}")
-    # an option with no picture anywhere in the row gets a narrow column: its label and its button
-    cols = " ".join("var(--wide)" if any(pictures(v, o["id"]) for v in views) else "var(--slim)" for o in opts)
+    cols = [o for o in opts if is_column(row, o)]
+    grid = f'<div class="grid" style="--n: {len(cols)}">'
     out = [f'<section id="row-{row["id"]}"><h2><span>{n}</span>{esc(row["title"])}</h2><p>{esc(row["text"])}</p>',
-           f'<div class="scroll"><div class="grid" role="radiogroup" aria-label="{esc(row["title"])}" '
-           f'style="grid-template-columns: {cols}">', "".join(head(row, o) for o in opts)]
+           "".join(head(row, o, " alone") for o in opts if o not in cols),
+           f'<div class="heads">{grid}{"".join(head(row, o) for o in cols)}</div></div>',
+           f'<div class="scroll">{grid}']
     for v in views:
-        out.append(f'<h3><span>{esc(v["caption"])}</span></h3>' + "".join(cell(root, used, row, v, o) for o in opts))
+        out.append(f'<h3><span>{esc(v["caption"])}</span></h3>' + "".join(cell(root, used, row, v, o) for o in cols))
     out.append("</div></div></section>")
     return "\n".join(out)
 
@@ -140,7 +154,7 @@ PAGE = """<!DOCTYPE html>
 <style>
 :root { --bg: #eceef1; --panel: #f8f9fb; --fg: #1a1f27; --muted: #5b6573; --line: #cfd4dc; --accent: #b3402e;
   --chip: #dfe3e9; --pick: #1f6f5c; --body: system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: ui-monospace, Menlo, Consolas, monospace; --wide: minmax(min(300px, 78vw), 1fr); --slim: 190px;
+  --mono: ui-monospace, Menlo, Consolas, monospace;
   color-scheme: light; }
 /* the system's setting, or the viewer's own (data-theme on the root) */
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --bg: #14171c; --panel: #1c2027; --fg: #e6e9ee; --muted: #98a2b0;
@@ -155,25 +169,33 @@ h1, h2, h3 { font-weight: 600; text-wrap: balance; }
 h1 { font-size: 28px; } h2 { font-size: 20px; } h3 { font-size: 14px; }
 h2 span { color: var(--accent); margin-right: 8px; font-variant-numeric: tabular-nums; }
 p { max-width: 80ch; }
-header, section, .foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+/* a flex column, not a grid: a sticky child of a grid stays in its own cell and would not stick */
+header, section, .foot { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 section, .foot { border-top: 1px solid var(--line); padding-top: 20px; }
+/* the heads are a scroller of their own beside the pictures' (the script keeps the two together): inside the pictures'
+   scroller they could not stick to the window */
+.heads { position: sticky; top: 0; z-index: 2; background: var(--bg); overflow-x: auto; scrollbar-width: none; }
+.heads::-webkit-scrollbar { display: none; }
 .scroll { overflow-x: auto; min-width: 0; padding-bottom: 6px; }
-.grid { display: grid; gap: 8px 10px; align-items: start; }
+.grid { display: grid; grid-template-columns: repeat(var(--n), minmax(min(300px, 78vw), 1fr)); gap: 8px 10px;
+  align-items: start; }
 .grid > * { min-width: 0; }
 .opt { align-self: stretch; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 8px;
   align-content: start; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line);
   border-top: 3px solid var(--line); cursor: pointer; }
+.opt.alone { align-self: flex-start; border-top-width: 1px; }
 .opt > * { grid-column: 2; justify-self: start; }
 .opt input { grid-column: 1; grid-row: 1; margin: 4px 0 0; accent-color: var(--pick); }
 .opt:has(input:checked) { border-color: var(--pick); }
-.opt:has(input:focus-visible), button:focus-visible, textarea:focus-visible { outline: 2px solid var(--pick);
-  outline-offset: 2px; }
+button:focus-visible, textarea:focus-visible { outline: 2px solid var(--pick); outline-offset: 2px; }
+.opt:has(input:focus-visible) { outline: 2px solid var(--pick); outline-offset: -2px; }
 .name { font-weight: 600; }
 .mark { font-size: 12px; color: var(--muted); }
 .mark.rec { color: var(--pick); font-weight: 600; }
 .note { font-size: 13.5px; color: var(--muted); }
 h3 { grid-column: 1 / -1; margin-top: 12px; }
 h3 span { position: sticky; left: 0; display: inline-block; max-width: calc(100vw - 32px); }
+.none { font-size: 12.5px; color: var(--muted); }
 .cell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 figure { margin: 0; min-width: 0; }
 .pic { display: block; width: 100%; padding: 0; border: 1px solid var(--line); background: var(--chip);
@@ -188,6 +210,7 @@ figcaption { font-size: 12.5px; color: var(--muted); padding-top: 2px; }
 .act { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 .act button { font: inherit; padding: 6px 18px; border: 1px solid var(--pick); background: var(--pick);
   color: var(--bg); cursor: pointer; }
+.act #clear { font-size: 13px; padding: 4px 12px; border-color: var(--line); background: var(--chip); color: var(--fg); }
 .muted { color: var(--muted); }
 #zoom { position: fixed; inset: 0; z-index: 5; background: rgba(0, 0, 0, .92); color: #e6e9ee; display: grid;
   grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 8px; padding: 12px; cursor: zoom-out; }
@@ -204,7 +227,7 @@ figcaption { font-size: 12.5px; color: var(--muted); padding-top: 2px; }
 <h1>%HEADING%</h1>
 <p>%INTRO%</p>
 <p class="muted">A click on a picture shows it large; the left and right arrows then go through that option's pictures
-in the row, Escape or a click closes it.</p>
+in the row, Escape or a click closes it. A click on the option you picked clears that pick.</p>
 </header>
 %BODY%
 <div class="foot">
@@ -212,7 +235,8 @@ in the row, Escape or a click closes it.</p>
 <label for="notes">Notes</label>
 <textarea id="notes" rows="3" placeholder="Anything to add; it goes at the end of the line"></textarea>
 <p id="line"></p>
-<div class="act"><button type="button" id="copy">Copy</button><span id="said" role="status"></span></div>
+<div class="act"><button type="button" id="copy">Copy</button><button type="button" id="clear">Clear
+all picks</button><span id="said" role="status"></span></div>
 <p id="owed" class="muted"></p>
 </div>
 </div>
@@ -222,16 +246,16 @@ in the row, Escape or a click closes it.</p>
 type="button" id="next" aria-label="Next picture">&rarr;</button></div>
 </div>
 <script>
-const KEY = "board28";
+const KEY = "board28b";                     // the store's key and the state's own mark: a state without it is not read
 const $ = id => document.getElementById(id);
 const radios = [...document.querySelectorAll(".opt input")];
 const rows = [...new Set(radios.map(r => r.name))];
-let state = { picks: {}, notes: "" };
+let state = { v: KEY, picks: {}, notes: "" };
 
-// a kept state of any age: only what has the right shape is taken
+// a kept state: only one of this KEY, and of it only what has the right shape
 function clean(s) {
-  const out = { picks: {}, notes: "" };
-  if (s && typeof s === "object") {
+  const out = { v: KEY, picks: {}, notes: "" };
+  if (s && s.v === KEY) {
     if (typeof s.notes === "string") out.notes = s.notes;
     for (const [k, v] of Object.entries(s.picks || {})) if (typeof v === "string") out.picks[k] = v;
   }
@@ -268,7 +292,18 @@ function start(data) {
   window.claude?.hot?.snapshot(() => state);
 }
 
-for (const r of radios) r.addEventListener("change", () => { state.picks[r.name] = r.value; changed(); });
+for (const r of radios) {
+  // the click comes before the change: what is picked already at the click is being clicked again. Clearing it can bring
+  // a change event too, with the button off by then
+  r.addEventListener("click", () => { if (picked(r.name) === r.value) { delete state.picks[r.name]; changed(); } });
+  r.addEventListener("change", () => { if (r.checked) { state.picks[r.name] = r.value; changed(); } });
+}
+$("clear").addEventListener("click", () => { state.picks = {}; changed(); });
+for (const h of document.querySelectorAll(".heads")) {
+  const s = h.nextElementSibling;
+  h.addEventListener("scroll", () => { s.scrollLeft = h.scrollLeft; });
+  s.addEventListener("scroll", () => { h.scrollLeft = s.scrollLeft; });
+}
 $("notes").addEventListener("input", () => { state.notes = $("notes").value; changed(); });
 $("copy").addEventListener("click", async () => {
   try {
