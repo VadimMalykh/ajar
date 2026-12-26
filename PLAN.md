@@ -78652,5 +78652,6 @@ The hill's north edge in MAP07 is MAP28 THEN's now, at the same coordinates and 
 
 Checks: the full build: MAP07 12 door actions, 0 stuck (PUZZLE untouched); `pkgdiff.py`: MAP07, the test scripts, `ajar.zs` and the blind's
 pictures alone, every other map and the classic package the same bytes; mapcheck 7 notes (main's number), item, thing and doorface 0; `portalcheck.py
---shown` names the Stray place (271) as before (main 3 sectors, now 5 of the bank): `glesview.sh` over 271 and 205, 18 stands, 0 differ. MODE 1 all
+--shown` names the Stray place (271) with 5 sectors of the bank, where main had none: it counts the opening up to the stub's 48 and does not
+know the 3D roof at -32. `glesview.sh` over 271 and 205 (the quick package, same map code), 18 stands, 0 differ. MODE 1 all
 36 lines to the exit; MODE 3 (now with the cave's walks) 16 checks, 0 failed; MODE 2 79 views and MODE 90 looked through.
