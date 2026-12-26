@@ -1,6 +1,6 @@
 // MAP07's ravine, its east end (tools/map_hinges7.py: the way up out of the east half, MAP28 NOW's worn path, and what
 // is left of the low road's mouth beside it, map_return_hill.east_path(); Vadim's notes of 2026-12-18): MODE 3.  MAP=MAP07 MODE=3 tools/smoke.sh <dir>
-// (tools/smoke_MAP07_3.cfg shoots at 70 n). First the views (the same spots before and after: each view's line says
+// (tools/smoke_MAP07_3.cfg shoots at 70 n; MODE 90: the hill's pictures paired with MAP28's, at the end). First the views (the same spots before and after: each view's line says
 // what it shows), then by real walks: the player from the ravine's floor up the path onto the hillside and down it
 // again, and a body as wide as the ravine's demons and spectres (radius 30) moved up it a step of 8 at a time
 // (TryMove: the steps it can climb, the bodies it cannot pass) and down again.
@@ -15,6 +15,7 @@ class SmallHoursPathTest : EventHandler
 	bool finished;
 	Actor body;
 
+	bool pairing;                      // MODE 90, the paired pictures (Pairs07); then ajar_autotest is 3 (below)
 	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() == 3 && level.mapname ~== "MAP07"; }
 	bool Seg(int n)
 	{
@@ -98,6 +99,8 @@ class SmallHoursPathTest : EventHandler
 
 	override void WorldTick()
 	{
+		// MODE 90: ajar.zs runs the level's walk at a mode it does not know, and nothing at 3
+		if (level.mapname ~== "MAP07" && CVar.GetCVar("ajar_autotest").GetInt() == 90) { pairing = true; CVar.FindCVar("ajar_autotest").SetInt(3); }
 		if (!Testing()) return;
 		let mo = players[consoleplayer].mo;
 		if (!mo) return;
@@ -113,7 +116,7 @@ class SmallHoursPathTest : EventHandler
 			Info(String.Format("path: %d monsters taken away", gone.Size()));
 		}
 		cur = 2;
-		if (!finished) Script(mo);
+		if (!finished) { if (pairing) Pairs07(mo); else Script(mo); }
 		Drive(mo);
 	}
 
@@ -184,5 +187,28 @@ class SmallHoursPathTest : EventHandler
 			Console.Printf("AJARTEST smallHoursPathDone=1 views=%d checks=%d failed=%d", viewN, checks, fails);
 			finished = true;
 		}
+	}
+
+	// The hill's paired pictures (tools/board28_pairs.sh; MODE 90 here and on MAP28, map28hilltest.zs): the same ten spots, NOW's coordinates, in both maps: 0 to 4
+	// the court's west wall, 5 to 9 the building behind the knoll. x, y, angle, pitch; keep it the same as map28hilltest.zs's
+	static const double PAIRS[] = { -600, 2330, 231, 0,   -620, 1850, 180, 0,   -432, 2030, 205, 0,   -432, 1744, 180, 0,   -432, 1744, 225, 0,
+	                                250, 2640, 150, 0,   -850, 2380, 62, 0,   -300, 2370, 90, 0,   160, 2330, 90, 0,   -800, 1900, 62, 0 };
+	void Pair(Actor mo, int i, double dy, string what)
+	{
+		Vector2 p = (PAIRS[i * 4], PAIRS[i * 4 + 1] + dy);
+		View(mo, String.Format("pair %s_%d %s", i < 5 ? "court" : "knoll", i % 5 + 1, what), p, PAIRS[i * 4 + 2], PAIRS[i * 4 + 3]);
+		Info(String.Format("spot (%d,%d) floor %d light %d", p.x, p.y, FloorAt(p), level.PointInSector(p).lightlevel));
+	}
+	void Pairs07(Actor mo)
+	{
+		if (Seg(15)) {}
+		if (At()) mo.bInvisible = true;
+		if (Seg(209)) {}
+		for (int i = 0; i < 10; i++)
+		{
+			if (At()) Pair(mo, i, 0, "map07");
+			if (Seg(69)) {}
+		}
+		if (At()) { Console.Printf("AJARTEST pairsDone=1 views=%d", viewN); finished = true; }
 	}
 }
