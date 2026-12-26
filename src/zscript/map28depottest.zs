@@ -2067,7 +2067,7 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "NOW, the ruin from F's spot: the benches broken, the stove under a beam", (1888, 2904), 80);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN, the calendar by the shop's door: the 13th", (2080, 3064 + T), 90);
+		if (At()) View(mo, "THEN, the calendar by the shop's door: the 13th", (1984, 3108 + T), 90, -18);
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the shop's west wall: the tool board over the bench, the tyres", (1752, 3024 + T), 193);
 		if (Seg(69)) {}
@@ -2175,7 +2175,7 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the stop's post and its clock at 23.45", (2300, 1580 + T), 315, -6);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN 23.45, the shelter's route board", (2630, 1590 + T), 0);
+		if (At()) View(mo, "THEN 23.45, the shelter's route board", (2600, 1590 + T), 0, -12);
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN, the stair from its landing down to the brass door's back", (2496, 1440 + T), 90, 30);
 		if (Seg(69)) {}
@@ -2201,7 +2201,7 @@ class Map28DepotTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN 4.00, the office's route board", (2864, 1540 + T), 270);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN 4.00, the shelter's route board", (2630, 1590 + T), 0);
+		if (At()) View(mo, "THEN 4.00, the shelter's route board", (2600, 1590 + T), 0, -12);
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN 4.00, the stop's clock and the post", (2500, 1640 + T), 300, -4);
 		if (Seg(69)) {}

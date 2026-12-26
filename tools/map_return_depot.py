@@ -257,6 +257,205 @@ GRATE = {"THEN": "AJ28DGR", "NOW": "AJ28DGS"}
 WEEDS, WEEDS_THICK = "AJ28DWE", "AJ28DWF"
 
 
+# --- the back lane's bodies, each face one whole picture (2026-12-26, "MAP28: the walk's mends": the pictures of 64 were
+# cut by faces of 48, 80 and 32 and began anew at the lane's middle line and at the pools' edges): the pictures are
+# tools/gfx_return_mends.py's, each drawn to its face; back_faces() lays each on its body's edge from the edge's own end
+# over every cut (udmf's exact="lower"). (a body's box, its long faces' picture, its ends')
+STACK, SMALL = (1576, 2544, 1656, 2592), (1656, 2560, 1688, 2592)       # the porters' stack; the low crate beside it
+PARCELS, HEAP_NOW = (1584, 2552, 1632, 2592), (1656, 2552, 1712, 2592)  # THEN on the stack; NOW fallen beside it
+BARROW, ON_BARROW = (1816, 2376, 1880, 2424), (1824, 2384, 1872, 2416)  # the barrow, the crate on it
+HANDLES = ((1880, 2376, 1912, 2384), (1880, 2416, 1912, 2424), (1904, 2384, 1912, 2416))     # THEN its two shafts, the bar
+FALLEN = (1880, 2376, 1912, 2424)                                       # NOW the crate fallen where the handles were
+PALLET = (2100, 2208, 2172, 2256)       # (4 wider at each end than the drums on it, 2026-12-26: a drum's face was in
+                                        # line with the pallet's end and ran down it to the ground)
+DRUMS = (ajarmap.octagon(2104, 2216, 2136, 2248, 8), ajarmap.octagon(2136, 2216, 2168, 2248, 8))
+BIN = ajarmap.octagon(2120, 2256, 2152, 2288, 8)
+WAIT_BENCH = (1760, 2560, 1888, 2592)
+FACES = {
+    THEN: [(STACK, "AJ28M1T", "AJ28M2T"), (SMALL, "AJ28M3T", "AJ28M3T"), (PARCELS, "AJ28M6T", "AJ28M7T"),
+           (BARROW, "AJ28M8T", "AJ28M9T"), (ON_BARROW, "AJ28M4T", "AJ28M5T"), (PALLET, "AJ28MPT", "AJ28MQT"),
+           (WAIT_BENCH, "AJQBE", "AJQBE")],
+    NOW: [(STACK, "AJ28M1N", "AJ28M2N"), (HEAP_NOW, "AJ28M6N", "AJ28M7N"), (BARROW, "AJ28M8N", "AJ28M9N"),
+          (ON_BARROW, "AJ28M4N", "AJ28M5N"), (FALLEN, "AJ28MAN", "AJ28MBN"), (PALLET, "AJ28MPN", "AJ28MQN"),
+          ((1760, 2560, 1824, 2592), "AJQBE", "AJQBE"), ((1824, 2560, 1888, 2592), "AJQBE", "AJQBE")]}
+ROUND = {THEN: [(DRUMS[0], "AJ28MDT"), (DRUMS[1], "AJ28MDT"), (BIN, "AJ28MCT")],
+         NOW: [(DRUMS[0], "AJ28MDN"), (DRUMS[1], "AJ28MDN"), (BIN, "AJ28MCN")]}
+HANDLE_TAG = 2983                       # THEN the barrow's handles: a 3D floor HANDLE_Z over the lane (as the door rest's
+HANDLE_Z = (22, 28)                     # rail: solid, nobody passes under or over), its control sector after the rest's
+
+
+def back_faces(c):
+    """The pictures of the back lane's bodies, each face's whole (see FACES); a round body's runs on round it, from the
+    west end of its south face: the label faces north, into the lane."""
+    laid = {}
+    for (x1, y1, x2, y2), face, end in FACES[c.when]:
+        for a, b, tex in (((x1, y1), (x2, y1), face), ((x1, y2), (x2, y2), face),
+                          ((x1, y1), (x1, y2), end), ((x2, y1), (x2, y2), end)):
+            if a[1] == b[1] and a[1] in (BACK[1], BACK[3]):
+                continue                                                        # (against the lane's wall)
+            if (a, b) == ((SMALL[0], SMALL[1]), (SMALL[0], SMALL[3])) and c.then:
+                continue                                                        # (part of the stack's end)
+            if now_shared(c, a, b, end):
+                continue
+            laid[a, b] = tex
+    for (a, b), tex in laid.items():
+        c.line(a, b, lower=tex, exact="lower")
+    for poly, tex in ROUND[c.when]:
+        i = min(range(8), key=lambda k: (poly[k][1], poly[k][0]))               # the south face's west end
+        ring = poly[i:] + poly[:i]
+        if ring[1][1] != ring[0][1]:
+            ring = [ring[0]] + ring[:0:-1]
+        u = 0.0
+        for a, b in zip(ring, ring[1:] + ring[:1]):
+            c.line(a, b, lower=tex, exact="lower", lowerx=round(u, 3))
+            u += ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
+
+
+def now_shared(c, a, b, tex):
+    """NOW two edges that two bodies share: the picture is the higher one's (the stack's over the parcels' heap, the
+    fallen crate's over the sunk barrow)."""
+    return c.now and (tex == "AJ28M7N" and a[0] == HEAP_NOW[0] or tex == "AJ28M9N" and a[0] == b[0] == BARROW[2])
+
+
+def handles_control(m, at):
+    """The barrow's handles' 3D floor (HANDLE_TAG), its control sector at `at` (the map's own coordinates), as
+    dress28.rest_controls."""
+    x, y = at
+    m.sector([(x, y), (x + 64, y), (x + 64, y + 64), (x, y + 64)], floor=BL + HANDLE_Z[0], ceil=BL + HANDLE_Z[1],
+             light=LIGHT["back"][THEN], wall="AJ28MHT", ftex="AJWOOD", ctex="AJWOOD")
+    m.line((x, y), (x, y + 64), special=160, args=(HANDLE_TAG, 1, 1, 255), dontdraw=True)
+    for p, q in (((x, y + 64), (x + 64, y + 64)), ((x + 64, y + 64), (x + 64, y)), ((x + 64, y), (x, y))):
+        m.line(p, q, dontdraw=True)
+
+
+# --- the ruin's rubble (2026-12-26, "MAP28: the walk's mends"): the fallen walls and roof as heaps, made as the goods
+# cellar's (map_return_hill.heap_pieces: ragged convex pieces laid over one another), not as boxes of one picture. In the
+# order they are laid: (what, height over the ground, outline). What: B / C broken masonry in lumps, D mortar dust and
+# splinters (their faces AJ28MRB, AJ28MRC, AJ28MRD; tops AJ28MRT, W with weeds AJ28MRW), each only where it is higher than
+# what is there; "roof" the ceiling hangs down to that height (its edge the rafters', AJ28MBM); "beam" a roof
+# timber lying on whatever is under it, that much higher; "shut" the core, closed from the
+# floor to the rafters. The rule of the heights: what shut a way shuts it still (a rise over 24 at every heap that was no
+# way up before: 12 to 38, 54 to 84 to 108 at the corner), the partition's line is stepped over as before (8, 16, 22),
+# the roof slabs' heaps too, and the ground under every monster and pick-up of the ruin is level as it was.
+RUIN = [
+    # the partition's line, x 2032..2040, from the corner to the breach
+    ("D", 8, [(2021, 1932), (2030, 1926), (2049, 1930), (2052, 1990), (2046, 2046), (2026, 2050), (2018, 1996)]),
+    ("D", 8, [(2024, 2044), (2048, 2040), (2053, 2092), (2049, 2150), (2028, 2152), (2019, 2100)]),
+    ("D", 8, [(2026, 2146), (2050, 2142), (2051, 2192), (2025, 2192), (2024, 2170)]),
+    ("B", 16, [(2027, 1934), (2042, 1930), (2046, 1972), (2038, 2002), (2028, 1990)]),
+    ("C", 16, [(2030, 2012), (2043, 2006), (2046, 2040), (2036, 2062), (2027, 2048)]),
+    ("B", 16, [(2028, 2074), (2041, 2070), (2045, 2110), (2036, 2130), (2027, 2112)]),
+    ("C", 16, [(2030, 2142), (2044, 2136), (2046, 2172), (2034, 2187), (2027, 2170)]),
+    ("C", 22, [(2030, 1944), (2039, 1940), (2042, 1958), (2034, 1966)]),
+    ("B", 22, [(2032, 2084), (2040, 2080), (2041, 2098), (2034, 2102)]),
+    ("beam", 5, [(2022, 2126), (2028, 2120), (2052, 2144), (2046, 2150)]),
+    # the north-west corner: a length of the roof and the wall's head, come down
+    ("D", 8, [(1600, 2120), (1650, 2118), (1700, 2134), (1722, 2160), (1718, 2192), (1600, 2192)]),
+    ("B", 16, [(1600, 2130), (1640, 2128), (1682, 2144), (1700, 2170), (1696, 2192), (1600, 2192)]),
+    ("C", 23, [(1600, 2146), (1630, 2142), (1664, 2160), (1672, 2192), (1600, 2192)]),
+    ("W", 30, [(1600, 2166), (1624, 2164), (1640, 2192), (1600, 2192)]),
+    ("beam", 6, [(1642, 2128), (1650, 2120), (1690, 2160), (1682, 2168)]),
+    # the north-east corner: the same over the racks (level at 24 under the ambusher of (2096, 2140))
+    ("D", 12, [(2051, 2126), (2078, 2106), (2130, 2101), (2176, 2104), (2176, 2192), (2052, 2192)]),
+    ("B", 24, [(2072, 2116), (2128, 2114), (2176, 2118), (2176, 2192), (2066, 2192), (2066, 2130)]),
+    ("C", 34, [(2128, 2126), (2150, 2120), (2176, 2130), (2176, 2160), (2140, 2156)]),
+    ("W", 44, [(2146, 2130), (2176, 2136), (2176, 2156), (2154, 2152)]),
+    # on the middle bench's east end, and spilt over its end; its front stands clear
+    ("D", 10, [(1892, 1978), (1930, 1974), (1960, 1982), (1972, 2010), (1966, 2044), (1940, 2057), (1904, 2054)]),
+    ("C", 36, [(1944, 1986), (1959, 1991), (1964, 2014), (1958, 2039), (1944, 2046)]),
+    ("B", 46, [(1890, 1986), (1938, 1984), (1954, 1997), (1955, 2030), (1938, 2048), (1896, 2047), (1878, 2020)]),
+    ("C", 56, [(1902, 1994), (1932, 1991), (1945, 2008), (1940, 2036), (1910, 2040), (1892, 2018)]),
+    ("W", 64, [(1908, 2003), (1928, 2000), (1934, 2022), (1916, 2032)]),
+    ("beam", 5, [(1868, 1996), (1874, 1990), (1922, 2038), (1916, 2044)]),
+    # the choked corner about PINK's far side: the roof hanging to it, its tiers falling north and west from the core
+    # (level at 12 under the chaingunner of (2072, 1952), x 2052..2092, y 1932..1972)
+    ("roof", 144, [(2008, 1856), (2176, 1856), (2176, 1990), (2130, 1984), (2050, 1956), (2014, 1922)]),
+    ("roof", 128, [(2026, 1856), (2176, 1856), (2176, 1958), (2140, 1952), (2060, 1935), (2030, 1915)]),
+    ("D", 6, [(2000, 1904), (2040, 1900), (2040, 1936), (2020, 1938), (2004, 1926)]),
+    ("D", 12, [(2046, 1904), (2176, 1904), (2176, 1972), (2140, 1979), (2100, 1982), (2058, 1979), (2040, 1967), (2038, 1930)]),
+    ("B", 38, [(2096, 1930), (2124, 1928), (2132, 1956), (2117, 1968), (2099, 1959)]),
+    ("C", 42, [(2136, 1930), (2176, 1928), (2176, 1961), (2154, 1965), (2140, 1954)]),
+    ("B", 48, [(2010, 1856), (2042, 1856), (2042, 1922), (2028, 1924), (2015, 1898)]),
+    ("C", 48, [(2038, 1904), (2074, 1904), (2076, 1924), (2060, 1929), (2042, 1923)]),
+    ("D", 58, [(2070, 1904), (2094, 1904), (2093, 1922), (2082, 1927), (2071, 1920)]),
+    ("D", 54, [(2088, 1904), (2176, 1904), (2176, 1951), (2156, 1955), (2122, 1949), (2098, 1932)]),
+    ("D", 82, [(2019, 1856), (2042, 1856), (2042, 1917), (2031, 1914), (2023, 1890)]),
+    ("B", 76, [(2037, 1906), (2066, 1906), (2063, 1919), (2052, 1923), (2040, 1916)]),
+    ("C", 90, [(2062, 1906), (2090, 1906), (2084, 1917), (2070, 1920)]),
+    ("B", 72, [(2084, 1910), (2110, 1910), (2114, 1931), (2096, 1927)]),
+    ("C", 84, [(2106, 1904), (2176, 1904), (2176, 1940), (2152, 1944), (2120, 1935)]),
+    ("beam", 6, [(2096, 1922), (2103, 1915), (2160, 1972), (2153, 1979)]),
+    ("beam", 6, [(1996, 1872), (2002, 1866), (2034, 1898), (2028, 1904)]),
+    ("C", 108, [(2027, 1856), (2042, 1856), (2042, 1912), (2033, 1905)]),
+    ("D", 104, [(2044, 1906), (2060, 1906), (2056, 1916), (2047, 1918)]),
+    ("B", 114, [(2064, 1906), (2084, 1906), (2078, 1914), (2068, 1916)]),
+    ("B", 108, [(2118, 1904), (2176, 1904), (2176, 1929), (2154, 1932), (2130, 1925)]),
+    ("beam", 5, [(2126, 1940), (2146, 1920), (2151, 1925), (2131, 1945)]),
+    ("C", 120, [(2134, 1904), (2176, 1904), (2176, 1921), (2150, 1924)]),
+    ("shut", 0, [(2034, 1856), (2043, 1856), (2045, 1905), (2045, 1911), (2037, 1908)]),
+    ("shut", 0, [(2040, 1906), (2092, 1906), (2092, 1911), (2064, 1914), (2041, 1912)]),
+    ("shut", 0, [(2090, 1906), (2176, 1906), (2176, 1916), (2150, 1917), (2092, 1911)]),
+    ("shut", 0, [(2136, 1856), (2176, 1856), (2176, 1908), (2136, 1908)]),
+    # ... and the core's faces on the pocket, stepped back a little from the floor a man stands on
+    ("D", 84, [(2042, 1856), (2048, 1856), (2048, 1904), (2044, 1904)]),
+    ("B", 70, [(2044, 1904), (2128, 1904), (2128, 1906), (2088, 1908), (2046, 1908)]),
+    ("C", 68, [(2128, 1856), (2136, 1856), (2138, 1880), (2137, 1906), (2128, 1907)]),
+]
+RUIN_FACE = dict(B=("AJ28MRB", "AJ28MRT"), C=("AJ28MRC", "AJ28MRT"), D=("AJ28MRD", "AJ28MRT"), W=("AJ28MRC", "AJ28MRW"),
+                 beam=("AJ28MBM", "AJ28MBF"))
+
+
+SOUTH_WALL_X = 2000                     # the ruin's south wall east of the job board, to PINK's far side: brick
+
+
+class RuinCells:
+    """Stands in for the copy in ajarmap.shaped(): the ruin's cells kept, to be cut into the rubble's pieces."""
+    def __init__(self):
+        self.cells = []
+
+    def sector(self, poly, **props):
+        self.cells.append((list(poly), props))
+
+
+TIER_LIGHT = ((8, 0), (24, -14), (69, 14), (88, -10), (999, 18))     # (up to this height, so much lighter): a face takes
+#                         the light of the tier before it, so that the tiers of one heap read apart
+
+
+def ruin_laid(c, cells):
+    """The ruin's cells cut along RUIN and laid (map_return_hill.heap_pieces), the hanging roof's edges in timber."""
+    import map_return_hill
+
+    def lay(what, h):
+        side, top = RUIN_FACE.get(what, (None, None))
+
+        def change(p):
+            if what == "roof":
+                return dict(ceil=BL + h, wall="AJ28MBM") if p["ctex"] != "F_SKY1" and p["ceil"] > BL + h else None
+            if what == "shut":
+                return dict(floor=SHOP_C, ceil=SHOP_C, ftex="AJ28MRT", ctex="AJ28MRT", side="AJ28MRB")
+            if what == "beam":
+                return dict(floor=p["floor"] + h, side=side, ftex=top) if p["floor"] < p["ceil"] else None
+            return dict(floor=BL + h, side=side, ftex=top) if p["floor"] < BL + h else None
+        return change
+
+    def pocket(what, h):                                   # (the pocket's faces lie in the core: open again to the roof)
+        side, top = RUIN_FACE[what]
+        return dict(floor=BL + h, ceil=BL + 128, ctex="AJBOARD", side=side, ftex=top)
+    n = len(RUIN) - 3
+    layers = [(o, lay(w, h)) for w, h, o in RUIN[:n]] + [(o, pocket(w, h)) for w, h, o in RUIN[n:]]
+    ours = {"AJ28MRT", "AJ28MRW", "AJ28MBF"}
+    for poly, props in map_return_hill.heap_pieces(cells, layers):
+        if props.get("ftex") in ours and props["ceil"] > props["floor"]:       # every tier's face against the next's
+            li = next(li for h, li in TIER_LIGHT if props["floor"] - BL <= h)
+            props = dict(props, light=props["light"] + li, raw=dict(props.get("raw") or {}, lightceiling=-li))  # (the roof's own)
+        c.sector(poly, **props)
+    # (the hanging roof's edges show its own `wall`, the rafters'; the ruin's brick walls beside it are said by name)
+    x1, y1, x2, y2 = SHOP
+    for a, b in (((SOUTH_WALL_X, y1), (PINK_FAR[0][0], y1)), ((PINK_FAR[1][0], y1), (x2, y1)), ((x2, y1), (x2, y2))):
+        c.cut(a, b)
+        c.line(a, b, mid=BRICK)
+
+
 def body(shape, h, side, top, **k):
     return (shape, dict(floor=BL + h, side=side, ftex=top, **k))
 
@@ -288,28 +487,26 @@ def back_lane(c, lt):
     if now:
         F += [body((1760, 2560, 1824, 2592), 16, "AJQBE", "AJQBE"), body((1824, 2560, 1888, 2592), 6, "AJQBE", "AJQBE")]
     else:
-        F.append(body((1760, 2560, 1888, 2592), 16, "AJQBE", "AJQBE"))
+        F.append(body(WAIT_BENCH, 16, "AJQBE", "AJQBE"))
     # the porters' goods by the drop's foot (the landing and the stair's foot clear): crates, parcels on them, a low
     # one; NOW the crates rotted lower, the parcels a heap beside them
     if now:
-        F += [body((1576, 2544, 1656, 2592), 56, "AJ28DCN", "AJ28DCU"), body((1656, 2552, 1712, 2592), 16, "AJ28DPN", "AJ28DHP")]
+        F += [body(STACK, 56, "AJ28DCN", "AJ28DCU"), body(HEAP_NOW, 16, "AJ28DPN", "AJ28DHP")]
     else:
-        F += [body((1576, 2544, 1656, 2592), 64, "AJ28DCR", "AJ28DCT"), body((1584, 2552, 1632, 2592), 88, "AJ28DPK", "AJ28DCT"),
-              body((1656, 2560, 1688, 2592), 32, "AJ28DCR", "AJ28DCT")]
+        F += [body(STACK, 64, "AJ28DCR", "AJ28DCT"), body(PARCELS, 88, "AJ28DPK", "AJ28DCT"),
+              body(SMALL, 32, "AJ28DCR", "AJ28DCT")]
     # the porters' barrow mid-lane with a crate on it, its handles east; NOW sunk, the crate split, one more fallen
     if now:
-        F += [body((1816, 2376, 1880, 2424), 20, "AJ28DBY", "AJ28DHG"), body((1824, 2384, 1872, 2416), 60, "AJ28DCN", "AJ28DCU"),
-              body((1880, 2376, 1912, 2424), 28, "AJ28DCN", "AJ28DCU")]
-    else:
-        F += [body((1816, 2376, 1880, 2424), 32, "AJ28DBX", "AJ28DCT"), body((1824, 2384, 1872, 2416), 72, "AJ28DCR", "AJ28DCT"),
-              body((1880, 2376, 1912, 2384), 30, "AJ28DBX", "AJTRIMF"), body((1880, 2416, 1912, 2424), 30, "AJ28DBX", "AJTRIMF"),
-              body((1904, 2384, 1912, 2416), 30, "AJ28DBX", "AJTRIMF")]
+        F += [body(BARROW, 20, "AJ28DBY", "AJ28DHG"), body(ON_BARROW, 60, "AJ28DCN", "AJ28DCU"),
+              body(FALLEN, 28, "AJ28DCN", "AJ28DCU")]
+    else:                                   # (its handles a 3D floor since 2026-12-26: they were solid blocks to the
+        F += [body(BARROW, 32, "AJ28DBX", "AJ28DCT"), body(ON_BARROW, 72, "AJ28DCR", "AJ28DCT")]     # ground, the
+        F += [(box, dict(id=HANDLE_TAG)) for box in HANDLES]                                         # wheels on them)
     # by LINE 4: two oil drums on a pallet and a dustbin (cover within 128 of the bay's mouth NOW)
-    F.append(body((2104, 2208, 2168, 2256), 8, "AJ28DCN" if now else "AJ28DCR", "AJ28DCU" if now else "AJ28DCT"))
-    F.append(body(ajarmap.octagon(2104, 2216, 2136, 2248, 8), 60, "AJ28DDN" if now else "AJ28DDR", "AJ28DDU" if now else "AJ28DDT"))
-    F.append(body(ajarmap.octagon(2136, 2216, 2168, 2248, 8), 50 if now else 60, "AJ28DDN" if now else "AJ28DDR",
-                  "AJ28DDU" if now else "AJ28DDT"))
-    F.append(body(ajarmap.octagon(2120, 2256, 2152, 2288, 8), 58, "AJ28DBO" if now else "AJ28DBN", "AJ28DBK" if now else "AJ28DBL"))
+    F.append(body(PALLET, 8, "AJ28DCN" if now else "AJ28DCR", "AJ28DCU" if now else "AJ28DCT"))
+    F.append(body(DRUMS[0], 60, "AJ28DDN" if now else "AJ28DDR", "AJ28DDU" if now else "AJ28DDT"))
+    F.append(body(DRUMS[1], 50 if now else 60, "AJ28DDN" if now else "AJ28DDR", "AJ28DDU" if now else "AJ28DDT"))
+    F.append(body(BIN, 58, "AJ28DBO" if now else "AJ28DBN", "AJ28DBK" if now else "AJ28DBL"))
     if now:                                                                     # THEN's lamp by the shop's door, fallen
         F.append(body((1696, 2232, 1784, 2240), 8, "AJ28DLP", "AJTRIMF"))
     return F
@@ -341,13 +538,15 @@ def stops_and_shelter(th, nw):
             c.line(a, b, upper="AJQS")
         tt = ((2688, 2240), (2752, 2240))            # the stop's sign and timetable on its south wall
         c.cut(*tt)
-        c.line(*tt, mid=TIMETABLE[c.when])
+        c.line(*tt, mid=TIMETABLE[c.when], exact=True)      # (one picture: the ceiling light's pool cuts the wall there)
     for c in (th, nw):
         lt = LIGHT["shelter"][c.when]
         hx1, hy1, hx2, hy2 = SHELTER
         feats = [((2624, hy2 - 32, hx2, hy2), dict(floor=BL + 96, ftex="AJWOOD", side=SHELVES[c.when])),   # shelves
                  ((hx2 - 32, hy1, hx2, hy2 - 32), dict(floor=BL + 96, ftex="AJWOOD", side=SHELVES[c.when])),
                  ((2624, hy1, 2720, hy1 + 40), dict(WOOD, floor=BL + 40))]                            # the bench
+        for a, b in (((2624, hy2 - 32), (hx2 - 32, hy2 - 32)), ((hx2 - 32, hy1), (hx2 - 32, hy2 - 32))):
+            c.line(a, b, exact="lower")                      # (the shelves' faces whole over the light's cuts)
         if c.then:      # the secret: one sector at the doorway's end, counted as he steps out of it (THEN only)
             feats.append(((hx1, SHELTER_MOUTH[0][1] - 16, hx1 + 48, SHELTER_MOUTH[1][1] + 16),
                           dict(special=1024, light=lt + 16)))
@@ -379,6 +578,8 @@ def build(m, t):
 def _build(m, t):
     th, nw = t.then, t.now
     MEASURE = []
+    m.align |= {"AJQB", "AJQS"}         # the brick and the shelter's steel laid by the world, as gfx_square means them: the
+    #                                     walls' courses began anew at every pool's edge (2026-12-26)
 
     # =========================================================================================================
     # THE BACK LANE, the works halt (both times), and THEN the low road's lower end into it
@@ -393,9 +594,11 @@ def _build(m, t):
             ajarmap.shaped(c, box, within(feats, box), **base)
         dress28.lit(m, first)
         k = "THEN" if c.then else "NOW"
-        c.line((1480, 2512), (1480, 2552), lower=GRATE[k])                       # the trough's grate, its east side
+        c.line((1480, 2512), (1480, 2552), lower=GRATE[k], exact="lower")        # the trough's grate, its east side
+        back_faces(c)
         c.cut(LANTERN[0], LANTERN[1])
-        c.line(*LANTERN, mid=LANTERN_TEX[k])                                    # the halt's lantern over the clock
+        c.line(*LANTERN, mid=LANTERN_TEX[k], exact=True)                                    # the halt's lantern over the clock
+    handles_control(m, (REST_CONTROLS[0], REST_CONTROLS[1] + 192))
     for p in LAMPS_BACK:
         th.thing(*p, LAMP)                                                       # THEN its lamps lit
     # the sky transfer THEN (its upper is never drawn: the two halves stand the same)
@@ -512,6 +715,8 @@ def _build(m, t):
     FITTINGS = [(1888, 1904), (1760, 2136), (1984, 2112)]                 # the shop's ceiling lights THEN
     FITTINGS_STORE = [(2112, 2112), (2096, 1920)]                         # the store's
     RACK_E, RACK_N = (2136, 1968, 2176, 2072), (2088, 2160, 2176, 2192)    # the leaf racks: the east wall, the north
+    ON_BENCHES = {(1640, 1952, 1656, 1968): (14, "AJ28DVC", "AJTRIMF"), (1616, 2032, 1648, 2048): (12, "AJ28DTX", "AJ28DTF"),
+                  (1768, 2024, 1784, 2040): (14, "AJ28DVC", "AJTRIMF"), (1800, 1992, 1840, 2008): (6, "AJ28DPT", "AJ28DHF")}
     # THEN
     lt = LIGHT["shop"][THEN]
     bench = dict(ftex="AJWOOD", side="AJ28DWB", floor=BL + 40)
@@ -521,9 +726,7 @@ def _build(m, t):
         (WEST_BENCH, bench), (MID_BENCH, bench), (SOUTH_BENCH, bench),
         (GEARBOX, dict(floor=BL + 64, side="AJ28DGB", ftex="AJTRIMF")),
         # on the benches, as small bodies: vices at their front edges, toolboxes, a tray of parts
-    ] + [(r, dict(floor=BL + 40 + h, side=sd, ftex=tp)) for r, h, sd, tp in (
-        ((1640, 1952, 1656, 1968), 14, "AJ28DVC", "AJTRIMF"), ((1616, 2032, 1648, 2048), 12, "AJ28DTX", "AJ28DTF"),
-        ((1768, 2024, 1784, 2040), 14, "AJ28DVC", "AJTRIMF"), ((1800, 1992, 1840, 2008), 6, "AJ28DPT", "AJ28DHF"))] + [
+    ] + [(r, dict(floor=BL + 40 + h, side=sd, ftex=tp)) for r, (h, sd, tp) in ON_BENCHES.items()] + [
         (STOVE, dict(floor=BL + 48, side="AJ28DST", ftex="AJ28DSF")),
         (FLUE, dict(floor=SHOP_C, side="AJ28DFP", ftex="AJ28DSF")),
         (TYRES, dict(floor=BL + 32, side="AJ28DTY", ftex="AJ28DTT")),
@@ -535,6 +738,15 @@ def _build(m, t):
         ((x - 8, y - 8, x + 8, y + 8), dict(ctex="AJLITE")) for x, y in FITTINGS_STORE] + [
         (RACK_E, leaves), (RACK_N, leaves),
     ], floor=BL, ceil=SHOP_C, wall=BRICK, ftex=FLOOR, ctex="AJBOARD", light=lt)
+    # every side of every one of them one picture over the pools' cuts (2026-12-26: the bench's drawers began anew at each):
+    # what stands on a bench first, as a cut piece takes the first line found that holds it
+    walls = [(p, q) for x1, y1, x2, y2 in (SHOP_W, STORE) for p, q in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)),
+                                                                       ((x1, y2), (x2, y2)), ((x1, y1), (x1, y2)))]
+    for box in (GEARBOX, *ON_BENCHES, STOVE, WEST_BENCH, MID_BENCH, SOUTH_BENCH, RACK_E, RACK_N, TYRES):
+        shape = box if len(box) > 4 else [(box[0], box[1]), (box[2], box[1]), (box[2], box[3]), (box[0], box[3])]
+        for p, q in zip(shape, shape[1:] + shape[:1]):
+            if not any(ajarmap._on(frozenset(w), p, q) for w in walls):
+                th.line(p, q, exact="lower")
     # the partition (x 2032..2040, solid but for these): the barred window, a sill of 40 and a head of 120; the roller
     # shutter, down, its slats in the shop's face under the store's plate (AJ28DSH: the plate stays when the shutter
     # rolls up, map28depot.zs) and in the store's (AJ28DSI); the shutter's line from the shop says where its chain is
@@ -559,30 +771,29 @@ def _build(m, t):
     # fallen roof to the rafters round a pocket: PINK's far side NOW (206) opens into it and nowhere else
     lt = LIGHT["shop"][NOW]
     wreck = dict(ftex="AJWOOD", side="AJ28DWR")
-    choked = dict(floor=SHOP_C, ceil=SHOP_C, ftex=RUBBLE, ctex=RUBBLE, side=RUBBLE)
     kx1_, ky1_, kx2_, ky2_ = POCKET
-    ajarmap.shaped(nw, SHOP, [
+    ruin = RuinCells()
+    ajarmap.shaped(ruin, SHOP, [
         ((sx1, 2032, sx2, sy2_), dict(ceil=BL + SKY_H, ctex="F_SKY1", light=lt + 24)),
         ((1664, 2064, 1760, 2192), dict(ftex=WEEDS)), ((1952, 2080, 2064, 2192), dict(ftex=WEEDS)),
         ((1760, 2160, 1952, 2192), dict(ftex=WEEDS_THICK)),
         (WEST_BENCH, dict(wreck, floor=BL + 24)), (MID_BENCH, dict(wreck, floor=BL + 40)),
         (SOUTH_BENCH, dict(wreck, floor=BL + 32)),
-        ((1880, 1984, 1952, 2048), dict(floor=BL + 44, ftex=RUBBLE, side=RUBBLE)),               # roof fallen on it
-        ((1896, 1992, 1944, 2040), dict(floor=BL + 64, ftex=RUBBLE, side=RUBBLE)),
-        ((sx1, 2128, sx1 + 112, sy2_), dict(floor=BL + 16, ftex=ROCK_FLAT, side=BRICK)),          # the fallen roof
-        ((sx2 - 112, 2112, sx2, sy2_), dict(floor=BL + 24, ftex=ROCK_FLAT, side=BRICK)),
-        (RACK_E, dict(ftex=RUBBLE, side="AJ28DLU", floor=BL + 32)),                              # the racks down
-        (RACK_N, dict(ftex=RUBBLE, side="AJ28DLU", floor=BL + 32)),
-        ((PARTITION[0] - 8, 1920, PARTITION[1] + 8, sy2_), dict(floor=BL + 16, ftex=RUBBLE, side=RUBBLE)),
-        ((PARTITION[0], sy1_, kx1_, 1920), choked), ((kx1_, ky2_, sx2, 1920), choked),            # round the pocket
-        ((kx2_, sy1_, sx2, ky2_), choked),
-        (POCKET, dict(floor=BL + 8, ftex=RUBBLE, side=RUBBLE, light=lt - 16)),
+        (RACK_E, dict(ftex="AJ28MRT", side="AJ28DLU", floor=BL + 32)),                          # the racks down
+        (RACK_N, dict(ftex="AJ28MRT", side="AJ28DLU", floor=BL + 32)),
+        (POCKET, dict(floor=BL + 8, ceil=BL + 128, ftex="AJ28MRT", side="AJ28MRD", light=lt - 16)),
         (STOVE, dict(floor=BL + 48, side="AJ28DSR", ftex="AJ28DSG")),
-        (slab((1776, 2104), (1848, 2176), 16), dict(floor=BL + 60, side="AJ28DBM", ftex="AJWOOD")),   # a beam on it
-        (slab((1688, 2048), (1744, 2104), 16), dict(floor=BL + 12, side="AJ28DBM", ftex="AJWOOD")),   # beams down
-        (slab((2080, 2048), (2144, 2112), 16), dict(floor=BL + 12, side="AJ28DBM", ftex="AJWOOD")),
+        (slab((1776, 2104), (1848, 2176), 16), dict(floor=BL + 60, side="AJ28MBM", ftex="AJ28MBF")),   # a beam on it
+        (slab((1688, 2048), (1744, 2104), 16), dict(floor=BL + 12, side="AJ28MBM", ftex="AJ28MBF")),   # beams down
+        (slab((2080, 2048), (2144, 2112), 16), dict(floor=BL + 12, side="AJ28MBM", ftex="AJ28MBF")),
         (TYRES, dict(floor=BL + 16, side="AJ28DTZ", ftex="AJ28DTU")),
     ], floor=BL, ceil=SHOP_C, wall=BRICK, ftex=FLOOR, ctex="AJBOARD", light=lt)
+    for x1, y1, x2, y2 in (WEST_BENCH, MID_BENCH, SOUTH_BENCH, RACK_E, RACK_N):      # their fronts run on over the cuts
+        for p, q in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x1, y2), (x2, y2)), ((x1, y1), (x1, y2))):
+            if not (p[0] == q[0] and p[0] in (sx1, sx2) or p[1] == q[1] and p[1] in (sy1_, sy2_)):
+                nw.line(p, q, exact="lower")
+    ruin_laid(nw, ruin.cells)       # the roof and the walls fallen in: heaps (RUIN), the partition's line among them, and
+    #                                 the corner round PINK's far side NOW (206) choked to the rafters
     # the pictures, sized to their walls, at the same spots at both times (256 high, laid from the floor: the shop is
     # 160 high THEN, NOW 256 where its roof is gone)
     for a, b, then_tex, now_tex in (((sx1, 2112), (sx1, 1984), "AJ28DTB", "AJ28DTO"),       # the tool board, west
@@ -596,7 +807,7 @@ def _build(m, t):
             if tx is None:
                 continue
             c.cut(a, b)
-            c.line(a, b, mid=tx, dontpegbottom=True)
+            c.line(a, b, mid=tx, dontpegbottom=True, exact=True)
     # THEN the door from the back lane, locked for the night (AjarThenLocked); NOW the breach
     dx1, dx2 = SHOP_DOOR
     th.room((dx1, sy2_, dx2, by1), floor=BL, ceil=BL, wall=ajarmap.bolt_face(dx2 - dx1), ftex="AJTRIMF", ctex="AJTRIMF",
@@ -674,10 +885,13 @@ def _build(m, t):
     # where it was, its card gone)
     dress28.rest(th, (x1, sy), (x2, sy), NOTCH, D, REST_TAGS, ceil=D + 96, wall=YARD_BRICK, ftex=YARD_FLOOR,
                  ctex="AJLITE", light=lt + 80,   # lit from above
-                 more=[((h1, sy, h2, sy + 2), dict(ceil=pinkyard22.HOLE_TOP, ctex="AJTRIMF", light=lt - 16))])
+                 more=[((h1, sy, h2, sy + 2), dict(ceil=pinkyard22.HOLE_TOP, ctex="AJTRIMF", light=lt + 80))])
     # over the stand the loading hole of the crew's room (MAP22's, z 144..240), its shutter down for the night: the strip
     # before the rail is open up to the hole's head, the landing's iron its sill (map_return_square: pinkyard22.iron)
-    th.line((h1, sy + 2), (h2, sy + 2), upper="AJ22GS", exact=True)
+    # (the strip has the notch's light since 2026-12-26: at the hole's dark, lt - 16, its floor was a black line before the
+    # rest and the rail's face over it half black. The hole's dark is in its picture now, AJ28MGS, MAP22's shutter in
+    # shadow; not in the line's light_top, which the engine carries over to the rail's face on the same line)
+    th.line((h1, sy + 2), (h2, sy + 2), upper="AJ28MGS", exact=True)
     for x in (h1, h2):
         th.line((x, sy), (x, sy + 2), upper="AJTRIM")
     dress28.rest_controls(m, REST_CONTROLS, REST_TAGS, lt + 80, D)

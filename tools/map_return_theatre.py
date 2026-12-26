@@ -99,6 +99,45 @@ AVOID = [(-224, 1040), (128, 1672), (-648, 1228), (-256, 1664), (128, 1040)]   #
                                                                                # the office's, the auditorium's
 
 
+# --- the foyer's light by night (2026-12-26, "MAP28: the walk's mends": its walls were black and fight 1 is fought here):
+# its own lamps lit, their pools falling evenly over floor, ceiling and walls (dress28.relight): MAP03's candelabra where
+# they stand, MAP03's three floor lamps and the one by the store's door as standard lamps (they were bollards, a street's;
+# map28dress.zs Map28FoyerLamp, as wide and as high to a body), and gilt brackets on the walls (Map28WallLamp: nothing
+# to bump into). The cloakroom the same: three brackets. The walls, the floor and the furniture are MAP03's
+FOYER_BOX, CLOAK_BOX = (-640, 1024, 240, 1680), (-912, 1100, -656, 1356)
+NIGHT_BASE = {FOYER_BOX: 148, CLOAK_BOX: 132}
+FOYER_LAMP_T, WALL_LAMP_T, CANDELABRA_T = 20661, 20662, 35
+BRACKET_Z = 84                          # their plates' middle over the floor
+BRACKETS = [(-520, 1028), (-336, 1028), (-112, 1028),              # the south wall, two of them beside LINE 2's doorway
+            (-416, 1676), (-160, 1676),                            # the north: over the sofa, by the office's door
+            (-636, 1130), (-636, 1290), (-636, 1528),              # the west: the cloakroom's door between two, the box office
+            (236, 1200),                                           # the east
+            (-784, 1104), (-784, 1352), (-908, 1228)]              # the cloakroom: its side walls, over its counter
+LAMP_FALL = {FOYER_LAMP_T: (208, 208), CANDELABRA_T: (136, 180), WALL_LAMP_T: (176, 196)}      # (reach, light at the lamp)
+
+
+def night_light(m, P, first, end):
+    """The foyer's and the cloakroom's lamps and their light; `first`..`end` the excerpt's sectors, P: MAP03's point ->
+    absolute THEN. Called once the fights are placed (the lamps' places are the same to them)."""
+    import dress28
+
+    def at(b):
+        return (*P(b[:2]), *P(b[2:]))
+    boxes = [at(b) for b in NIGHT_BASE]
+    lamps = [((x, y), WALL_LAMP_T) for x, y in map(P, BRACKETS)]
+    for x in m.things:
+        if x["type"] in (STANDING_LAMP, CANDELABRA_T) and any(b[0] <= x["x"] <= b[2] and b[1] <= x["y"] <= b[3] for b in boxes):
+            if x["type"] == STANDING_LAMP:
+                x["type"] = FOYER_LAMP_T
+            lamps.append(((x["x"], x["y"]), x["type"]))
+    assert len(lamps) == len(BRACKETS) + 8, lamps
+    base = min(NIGHT_BASE.values())
+    dress28.relight(m, range(first, end), list(zip(boxes, NIGHT_BASE.values())),
+                    [(p, dress28.fall(*LAMP_FALL[kind], base, step=6)) for p, kind in lamps])
+    for x, y in map(P, BRACKETS):
+        m.thing(x, y, WALL_LAMP_T, height=BRACKET_Z)
+
+
 def replaced():
     """MAP03's foyer cells that hold a playbill stand, cut round it: {sector number: [(polygon, sector), ...]}."""
     src = map_hinges3.m

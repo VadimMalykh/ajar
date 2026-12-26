@@ -1299,7 +1299,7 @@ def make_office_and_foyer(out, ledger_at=LEDGER_UV):
     steel = unpng(out["textures/AJJ1SS0.png"])
     for name, kind, x0 in (("AJ28BNR", "routes", ROUTES_X0), ("AJ28BND", "roster", ROSTER_X0)):
         scaled(out, name, notice_on(steel, kind, x0), entries, 64, 128, world=True)   # (cut by the desk's grid)
-    scaled(out, "AJ28BAH", foyer_head(out), entries, 64, 80)
+    scaled(out, "AJ28BAH", foyer_head(out), entries, 64, 80, world=True)     # (cut by the foyer's pools)
     scaled(out, "AJ28BAW", foyer_jamb(out, JAMB_X0[0], "right"), entries, 64, 176)
     scaled(out, "AJ28BAE", foyer_jamb(out, JAMB_X0[1], "left"), entries, 64, 176)
     out["textures/AJ28BRV.png"] = reveal().png()
