@@ -7,6 +7,7 @@
 //   MAP20 MODE 64: the way of its mode 1, from the changing room to the way out, on foot and swimming (map20.zs)
 //   MAP21 MODE 50: its walk of mode 1, from the hall to the way out (map21.zs)
 //   MAP24 MODE 62: its walk of mode 1, from the lobby to the way out (map24.zs)
+//   MAP25 MODE 68: the way of its mode 1, from the hall to the way out, every leg on foot (fought25.zs)
 //   MAP28 MODE 54: its walk of mode 3, the whole level, from AFTER to the brass frame (map28test.zs, then map28depottest.zs)
 //   MAP29 MODE 52: its walk of mode 6, the night, the day and home NOW (map29test.zs)
 //   MAP27 MODE 56: its walk of mode 1, from the museum's way to the brass frame's mouth (map27test.zs)
@@ -69,6 +70,7 @@ class AjarFoughtWalk : EventHandler
 		if (m == 62 && level.mapname ~== "MAP24") return true;
 		if (m == 64 && level.mapname ~== "MAP20") return true;
 		if (m == 66 && level.mapname ~== "MAP19") return true;
+		if (m == 68 && level.mapname ~== "MAP25") return true;
 		return ((m == 47 || m == 48) && level.mapname ~== "MAP30") || (m == 20 && level.mapname ~== "MAP17") || (m == 50 && level.mapname ~== "MAP21")
 			|| (m == 52 && level.mapname ~== "MAP29")
 			|| (m == 56 && level.mapname ~== "MAP27")

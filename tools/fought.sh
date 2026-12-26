@@ -8,6 +8,7 @@
 # (MAP19 66 <out>: the whole level, from the pass hall to the way out; TIMEOUT=7200 on a busy machine)
 # (MAP20 64 <out>: the whole level, from the changing room to the way out; TIMEOUT=3600 on a busy machine)
 # (MAP24 62 <out>: from the lobby to the way out)
+# (MAP25 68 <out>: the whole level, from the hall to the way out, NOW, THEN and AFTER; TIMEOUT=7200 on a busy machine)
 # (MAP28 54 <out>: the whole level, from AFTER to the brass frame)
 set -e
 cd "$(dirname "$0")/.."
