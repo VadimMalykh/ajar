@@ -72,7 +72,7 @@
     {
       "id": "lane",
       "title": "The back lane's walls",
-      "text": "The lane behind the depot. As it is, two high walls of pale brick, clean also forty years on. The cut labels on its crates and the barrow's wheels are being mended apart from this.",
+      "text": "The lane behind the depot. As it is, two high walls of pale brick, clean also forty years on.",
       "options": [
         {"id": "0", "label": "As it is"},
         {"id": "1", "label": "The backs of the works", "note": "Red brick with barred arched windows, some lit on the 13th, downpipes, a loading door under a hoist beam, enamel plates; forty years on broken panes, rust and ivy."}
