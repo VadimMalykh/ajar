@@ -275,6 +275,37 @@ def window(im, n, top, bottom, lit):
     return im
 
 
+def blind():
+    """AJ7BL<n>, 64 by 64: a holland blind drawn behind a barred window (AJWIN) with a lamp in the room behind it (MAP07's
+    transit house, the two windows onto the knoll): the roller under the head, the linen lit through, brightest where the
+    lamp stands behind it, two soft folds, its turned edges, the hem lath with a ring on its cord, and the dark of the
+    sill under it. The line lights it (map_hinges7.BLIND_LIT)."""
+    linen, lath = (236, 200, 132), (112, 78, 46)
+    im = Img(64, 64, (34, 28, 24))
+    r = random.Random(1207)
+    for y in range(5, 54):
+        for x in range(3, 61):
+            d = math.hypot((x - 40) / 34, (y - 34) / 40)              # the lamp, a little to one side
+            f = 1.06 - 0.34 * min(1.3, d) - (0.03 if y % 2 else 0)
+            im.set(x, y, shade(linen, f * r.uniform(0.985, 1.015)))
+    for y in (22, 39):                                                # two soft folds
+        im.rect(3, y, 61, y + 1, shade(linen, 0.72))
+        im.rect(3, y + 1, 61, y + 2, shade(linen, 0.95))
+    for x in (3, 60):                                                 # its edges, turned
+        im.rect(x, 5, x + 1, 54, shade(linen, 0.56))
+    im.rect(2, 1, 62, 5, shade(linen, 0.5))                           # the roller
+    im.rect(2, 2, 62, 3, shade(linen, 0.68))
+    im.rect(2, 54, 62, 58, lath)                                      # the hem lath
+    im.rect(2, 54, 62, 55, shade(lath, 1.4))
+    im.rect(2, 57, 62, 58, shade(lath, 0.55))
+    im.rect(31, 58, 32, 60, (150, 124, 70))                           # a cord and its ring
+    im.rect(30, 60, 33, 61, (176, 146, 80))
+    im.rect(30, 62, 33, 63, (176, 146, 80))
+    im.rect(30, 60, 31, 63, (176, 146, 80))
+    im.rect(32, 60, 33, 63, (176, 146, 80))
+    return im
+
+
 def front(n, win=0):
     im = copy(_base(n))
     if win:
@@ -1011,6 +1042,7 @@ def make(out, rd, faces={}):
         # outdoors
         for tag, win in (("", 0), ("A", 1), ("B", 2)):
             tex(name("Y" + tag), front(n, win))
+        tex(name("BL"), blind())
         base = _base(n)
         yu = gy.crop(base, 0, 352)
         tone = yu.px[200 * 64 + 20][:3]

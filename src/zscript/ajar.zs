@@ -616,7 +616,11 @@ class AjarHandler : EventHandler
 	override void WorldLinePreActivated(WorldEvent e)
 	{
 		Line l = e.ActivatedLine;
-		if (!l || l.special != 11 || l.backsector) return;
+		// MAP07's cave (map_hinges7.cave()): its leaf is a 3D floor, drawn by Floor_MoveToValue on its control sector, not
+		// by Door_Open. Its lever is one of these all the same; crossing the cave once it is drawn moves nothing, and is not heard
+		bool leaf = l && l.special == 37 && level.mapname ~== "MAP07";
+		if (leaf && l.backsector && LeafGap((-784, 2600)) > 90) { e.ShouldActivate = false; return; }
+		if (!l || (l.special != 11 && !leaf) || l.backsector) return;
 		// MAP14's fitters' store (map_parts.level14): what this one opens is in sight, through both panes
 		if (level.mapname ~== "MAP14" && l.GetID(0) == 1401) { Say("You pull the lever.\nAcross the aisle the cage opens."); return; }
 		if (e.ActivationType == SPAC_Impact) Say("The bell rings.\nSomewhere close a bolt is drawn.");
@@ -1996,6 +2000,20 @@ class AjarHandler : EventHandler
 	// MAP02: the shortest solution as printed by tools/build.py. Keys are
 	// picked up by walking over them and locked doors are tried with USE.
 	bool Has(Actor mo, int key) { return mo.FindInventory(String.Format("AjarKey%d", key)) != null; }
+	// A door whose leaf is a solid 3D floor (MAP07's cave): from the floor at `p` to the lowest one over it.
+	double LeafGap(Vector2 p)
+	{
+		Sector s = level.PointInSector(p);
+		double f = s.floorplane.ZAtPoint(p), c = s.ceilingplane.ZAtPoint(p);
+		for (int i = 0; i < s.Get3DFloorCount(); i++)
+		{
+			let ff = s.Get3DFloor(i);
+			if (!(ff.flags & F3DFloor.FF_SOLID)) continue;
+			double b = ff.bottom.ZAtPoint(p);
+			if (b > f - 0.5) c = min(c, b);
+		}
+		return c - f;
+	}
 	bool RoomOpen(int lineId) { Line l = FindLine(lineId); return l && l.backsector.CenterCeiling() > l.backsector.CenterFloor() + 40; }
 
 	// MODE=3 on MAP02: the lodger posed in the kitchen for the look board
@@ -2530,7 +2548,7 @@ class AjarHandler : EventHandler
 	{
 		string have = carried ? carried.Label() : "-";
 		if (t == 20) { FindLine(301).Activate(mo, 0, SPAC_Use); FindLine(302).Activate(mo, 0, SPAC_Use); FindLine(303).Activate(mo, 0, SPAC_Use); }
-		if (t == 34) Check("lockedAndBolted", !RoomOpen(301) && !RoomOpen(302) && !RoomOpen(303) && !RoomOpen(304) && !RoomOpen(305) && !RoomOpen(307) && !RoomOpen(311));
+		if (t == 34) Check("lockedAndBolted", !RoomOpen(301) && !RoomOpen(302) && !RoomOpen(303) && !RoomOpen(304) && !RoomOpen(305) && LeafGap((-784, 2600)) < 1 && !RoomOpen(311));
 		// RED into the frame by the gate: three steps on, inside it, and the gate's bolt is drawn
 		if (t == 35) { Take(mo, 1); FindFrame(101).Activate(mo); Pose(mo, 192, -400, 0, 90); }
 		Forward(mo, t, 40, 25);
@@ -2581,7 +2599,7 @@ class AjarHandler : EventHandler
 		if (t == 700) { Pose(mo, -256, 2900, 0, 90); FindLine(303).Activate(mo, 0, SPAC_Use); }
 		if (t == 740) Check("transitHouseOpens", RoomOpen(303));
 		if (t == 745) { Pose(mo, -400, 3120, 0, 180); FindLine(308).Activate(mo, 0, SPAC_Use); }
-		if (t == 785) Check("leverOpensCave", RoomOpen(307));
+		if (t == 785) Check("leverOpensCave", LeafGap((-784, 2600)) > 90);
 		// BLUE down off the knoll, up the ravine's steps, and no further: the stile refuses it
 		if (t == 790) { Take(mo, 2); Pose(mo, 0, 2640, 0, 270); }
 		Forward(mo, t, 795, 20);
