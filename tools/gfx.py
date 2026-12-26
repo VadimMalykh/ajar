@@ -1716,5 +1716,7 @@ def make_all():
     gfx_rig_body.make(out)
     import gfx_photo                                             # ... MAP24's: the same print in the lobby, the camera BEFORE
     gfx_photo.make(out)
+    import gfx_early                                             # the Institute's plate on the early maps' frames, the sites' emblems
+    gfx_early.make(out)
     out.check()                                                  # no picture changed by a second writer
     return out
