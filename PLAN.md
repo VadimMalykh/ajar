@@ -356,7 +356,21 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   and since 2026-12-26 MAP19 (MODE 66)*
   (`tools/fought.sh`; "The fought walk: MAP21's and MAP29's walks" and the seven walks' own sections, at the end); the
   other maps not yet (25 needs its legs walked first).
-- **A pistol start counted, map by map** (the rule in "Combat", Vadim 2026-12-25). Counted so far, each from the pistol and 50 bullets,
+- **A pistol start counted, map by map** (the rule in "Combat", Vadim 2026-12-25).
+  **STOPPED, Vadim, 2026-12-26: no map is changed for a pistol start any more until he says so.** His words: "I'm not sure
+  about pistol start. All that maps so far I always played from pistol start and all worked. Now you start changing and
+  I'm not sure, I don't want to oversimplify it also. [...] For now stop modify more maps for pistol start." He plays the
+  seven changed maps again to judge them: **MAP30** (the market's company stays in until he steps in, the launcher AFTER
+  moved into the green room, a box of shells by frame b), **MAP27** (three boxes of shells: one by the shotgun at the
+  start, two in the gatehouse on the eve), **MAP21** (a plasma rifle NOW beside the corridor's chaingun, a box of shells in
+  the vestibule NOW), **MAP28** (a plasma rifle, a cell pack and a box of shells at the start AFTER, two cell packs in the
+  covered way THEN), **MAP23** (a plasma rifle and a cell pack in the hall inside the front door), **MAP19** (the backpack
+  moved from the first office into the gallery, a plasma rifle in the east yard), **MAP20** (a plasma rifle and a box of
+  shells on the cooling hall's walkway). Counted and not changed: MAP17, MAP22, MAP24, MAP29. Until his word: a count may
+  still be made and a fought walk wired (test code), but a count that comes out short is written down and told to him,
+  not mended; and what he says of the seven may take some of these supplies out again (Claude's reading, not his words:
+  the count's measure, 1.25 at a fair aim on the way only, may be too soft a test against how he plays).
+  Counted so far, each from the pistol and 50 bullets,
   short by at 1.25 on skill 3, the way only: **MAP27** 0 (with its three boxes of shells), **MAP29** 0, **MAP30** 0 (as built, the market passed by),
   **MAP22** 0 if he goes NOW first at the turn, 36 if he stands THEN and fights the two waves first (its station NOW is not in the count),
   **MAP21** 0 in all 180 orders (with its plasma rifle and box of shells, built 2026-12-25; was 113), **MAP28** 0 in its three orders (with
@@ -2511,6 +2525,11 @@ One item at a time, each a task of its own, struck above when it is merged.
    MAP29, MAP22 (NOW first). 17's "next" is out of date: MAP21's three and MAP22's three are built (the station NOW
    too), MAP30's fought walk is done; of it stay MAP33's Pair (no design), MAP25's pocket, the walks not yet wired.
    Next of the counts: MAP17, then each map as its walk is wired ("All maps from 17 on", above).
+19. **2026-12-26, the pistol-start mends stopped** (Vadim: "For now stop modify more maps for pistol start"; he has always
+   played the maps from a pistol start "and all worked", and does not want them made too easy). 18's "a count that is
+   short is mended, not asked" does not hold until he says so: no map is changed for it. He plays the seven changed maps
+   again (MAP19, 20, 21, 23, 27, 28, 30: what each got is in "All maps from 17 on", above, "A pistol start counted").
+   The fought walks (test code) and the other items go on.
 
 ## Pitch
 
@@ -2577,7 +2596,9 @@ Enemy roster is designed around the door, not around damage numbers:
 - **Wardens** — cannot pass through doors at all; block frames with their bodies.
 - **Squatters** — live on a door's far side and come out when it is hung.
 
-**Every map works from a pistol start** (Vadim, 2026-12-25: "Every map should work from pistol start"). From the pistol and 50 bullets,
+**Every map works from a pistol start** (Vadim, 2026-12-25: "Every map should work from pistol start"). **Since 2026-12-26
+no map is changed for it until he says so** (Vadim: "For now stop modify more maps for pistol start"; "Owed", "All maps from
+17 on", "A pistol start counted"). From the pistol and 50 bullets,
 the necessary way with only what lies on it is not short of ammunition at a fair aim (1.25) on skill 3 ("Resident"), counted as in
 `tools/ammocount/`. A count that passes only with what he brings from the map before does not pass. Which maps are counted: "Owed",
 "All maps from 17 on".
