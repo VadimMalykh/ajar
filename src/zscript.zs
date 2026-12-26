@@ -118,6 +118,7 @@ version "4.10"
 #include "zscript/site.zs"
 #include "zscript/rawframe.zs"
 #include "zscript/fittertest.zs"
+#include "zscript/map07.zs"               // MAP07: the glow of the Stray door in the lane stops at the garden wall
 #include "zscript/map07test.zs"           // MAP07's east path out of the ravine (MODE 3)
 #include "zscript/map08.zs"
 #include "zscript/map08test.zs"

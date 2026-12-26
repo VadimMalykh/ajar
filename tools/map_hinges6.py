@@ -234,7 +234,10 @@ ajarmap.fitted(m, (0, 0, 640, 384), [
 pictures("L", 0, (64,), "y", "1")                                            # the plan of the museum
 pictures("L", 640, (256,), "y", "1")
 pictures("L", 0, (128,), "x", "1")
-recess((416, 0), (480, 0), (0, -1), 0, 101, 201)                             # frame in the lobby
+recess((416, 0), (480, 0), (0, -1), 0, 101, 201, plate=True)                 # frame in the lobby
+
+if LOOK:                                                                     # right of it the trials room's plate of the museum
+    ajarmap.site_plate(m, (416, 0), (256, 0), 6)
 
 # the great hall
 ajarmap.fitted(m, (-256, 384, 896, 1152), [
@@ -252,7 +255,7 @@ over((0, 384), (640, 384), T("HL"))                                          # t
 pictures("H", 384, (-192, 768), "x", "12")
 pictures("H", 1152, (0, 768), "x", "21")
 pictures("H", 896, (448, 896, 1024), "y", "12")
-recess((544, 1152), (608, 1152), (0, 1), 0, 102, 201)                        # frame in the great hall
+recess((544, 1152), (608, 1152), (0, 1), 0, 102, 201, plate=True)            # frame in the great hall
 
 # the cloakroom: RED
 ajarmap.fitted(m, (-288, 64, -16, 320), [((-288, 64, -256, 256), dict(WOOD, floor=48)),
@@ -265,7 +268,7 @@ ajarmap.fitted(m, (656, 64, 944, 320), [((736, 128, 864, 192), CASE), ((672, 288
 door((640, 160), (640, 224), (1, 0), 0, "AC")
 m.sector(rect(960, 64, 1136, 320), ceil=112, light=140, color=ROSE, **STOCK)
 squeeze((944, 232), (944, 280), (1, 0), 0, T("M"), "AJ6XK")
-recess((1016, 320), (1080, 320), (0, 1), 0, 107, 201, color=ROSE)
+recess((1016, 320), (1080, 320), (0, 1), 0, 107, 201, color=ROSE, plate=True)
 
 # the cafe: GREEN, the east wing's door (one lock), and steps down to the cellar
 ajarmap.fitted(m, (912, 480, 1360, 960), [
@@ -366,7 +369,7 @@ ajarmap.fitted(m, (1216, -448, 1856, -64), [((1344, -320, 1408, -192), dict(CRAT
                                             ((1664, -256, 1792, -192), dict(CRATE, floor=CELLAR + 48))], **CELL)
 bolted((1232, 160), (1296, 160), (0, -1), CELLAR, CELLAR_BOLT, "CD", line_id=305)
 ajarmap.unbolt(m, (1216, -64), (1856, -64), CELLAR_BOLT)
-recess((1216, -168), (1216, -104), (-1, 0), CELLAR, 104, 201)                # the cellar's frame
+recess((1216, -168), (1216, -104), (-1, 0), CELLAR, 104, 201, plate=True)    # the cellar's frame
 recess((1504, -448), (1568, -448), (0, -1), CELLAR, far_id(GREEN), 101, far_colour=GREEN, color=LEAF)
 # the boiler room: behind an ordinary door, and one of the places a Stray door opens onto
 m.sector(rect(1872, -384, 2192, -128), **dict(CELL, wall=BOILER, light=120))
@@ -397,7 +400,7 @@ pictures("WA", 1152, (-960, -832), names="21")
 pictures("WB", 848, (-1024, -960), names="12")                               # the fourth
 pictures("WB", 1136, (-960, -832), names="31")
 pictures("WB", -736, (896,), "y", "2")
-recess((-1200, 1216), (-1200, 1280), (-1, 0), 0, 103, 201)                   # the west wing's frame
+recess((-1200, 1216), (-1200, 1280), (-1, 0), 0, 103, 201, plate=True)       # the west wing's frame
 # the office: two locks. A desk, a lever, and a hole in the wall behind the desk
 ajarmap.fitted(m, (-720, 1616, -352, 1904), [((-656, 1728, -464, 1792), dict(WOOD, floor=40)),
                                              ((-400, 1616, -352, 1728), SEAT)],
@@ -408,7 +411,7 @@ m.line((-720, 1728), (-720, 1792), special=11, args=(GROTTO, 32), playeruse=True
 # the strongroom: BLUE, and a frame. No door comes in or out by the hole
 m.sector(rect(-720, 1920, -352, 2176), ceil=128, light=150, color=SKY, wall="AJSAFE")
 squeeze((-560, 1904), (-512, 1904), (0, 1), 0, T("O"), "AJSAFE")
-recess((-568, 2176), (-504, 2176), (0, 1), 0, 105, 201, color=SKY)           # the strongroom's frame
+recess((-568, 2176), (-504, 2176), (0, 1), 0, 105, 201, color=SKY, plate=True)  # the strongroom's frame
 
 # === the east wing: one lock ======================================================
 gallery((976, 976, 1424, 1392), [((1168, 1152, 1232, 1216))], color=LEAF, **EA)

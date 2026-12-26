@@ -246,12 +246,14 @@ def steps_gate(rusted=False):
     return im
 
 
-def stile_door(out, nailed=False):
+def stile_door(out, nailed=False, open_=False):
     """The stile's door in the court's west wall (map_return_hill.garden, STILE): the lower of the recess's back, 64 by
     152 laid from the wall's top: the garden wall's coping and a course of it over the doorway (AJ28HGW's rows 0..24),
     a stone lintel, under it a plain door of vertical oak boards, two ledges and a brace, black strap hinges, a ring
     handle, 128 high. NOW forty years on, nailed up (as gfx.boarded nails an old door): the boards grey, three planks
-    nailed across."""
+    nailed across. `open_`: MAP07's (map_hinges7.garden_wall, AJ28HSO), the same doorway as he goes through it: a door in
+    two leaves, the upper (64 high) shut in the frame, the lower standing open; the picture's lower middle, 48 by 64, is
+    the hole and is never drawn, beside it the doorposts."""
     g = garden_wall(out)
     im = Img(64, 152)
     for y in range(152):
@@ -266,6 +268,8 @@ def stile_door(out, nailed=False):
             for x in range(k * 8, k * 8 + 8):
                 im.set(x, y, shade(b, r.uniform(0.93, 1.05)))
         im.rect(k * 8, 24, k * 8 + 1, 152, shade(oak, 0.45))
+    if open_:
+        return stile_open(im, oak)
     for y in (44, 128):                                              # the ledges
         im.rect(2, y, 62, y + 8, shade(oak, 1.08))
         im.rect(2, y + 7, 62, y + 8, shade(oak, 0.5))
@@ -540,6 +544,34 @@ def trestle(now):
     return im
 
 
+def stile_open(im, oak):
+    """stile_door's boards made a door in two leaves with the lower one open: the upper leaf's ledges, brace, hinges and
+    ring in rows 24..88, its foot rail, the doorposts either side of the hole under it."""
+    for y in (34, 74):
+        im.rect(8, y, 56, y + 7, shade(oak, 1.08))
+        im.rect(8, y + 6, 56, y + 7, shade(oak, 0.5))
+    for t in range(-2, 3):
+        for y in range(41, 74):
+            im.set(int(12 + 38 * (74 - y) / 33) + t, y, shade(oak, 0.95 if t < 2 else 0.55))
+    iron = (40, 38, 36)
+    for y in (35, 75):
+        im.rect(8, y + 1, 32, y + 5, iron)
+        im.disc(32, y + 3, 2.2, iron)
+    im.disc(50, 60, 3.5, iron)
+    im.disc(50, 60, 2, shade(oak, 0.9))
+    im.rect(49, 54, 52, 57, iron)
+    im.rect(8, 84, 56, 88, shade(oak, 0.72))                         # the leaf's foot, and the dark under it
+    im.rect(8, 87, 56, 88, shade(oak, 0.35))
+    im.rect(8, 88, 56, 152, (14, 13, 12))                            # (the hole)
+    for x in (0, 56):                                                # the doorposts, from the lintel to the ground
+        for y in range(24, 152):
+            for u in range(8):
+                k = 0.45 if u in (0, 7) else 1.12 if u == 1 else 0.92 + 0.05 * ((y * 5 + u * 3) % 7 == 0)
+                im.set(x + u, y, shade(oak, k))
+        im.rect(x, 146, x + 8, 152, (120, 112, 98))                  # their stone feet
+    return im
+
+
 GILT, MIDN, STONE = (204, 168, 84), (28, 36, 76), (206, 190, 160)      # MAP07's (gfx_observatory: GILT, MIDN, TRAV)
 
 
@@ -584,6 +616,20 @@ def wood_end_west(out):
     e = wood_end(out)
     im = Img(32, 128, (0, 0, 0, 0))
     im.px = [list(e.px[y * 32 + (31 - x)]) for y in range(128) for x in range(32)]
+    return im
+
+
+def wood_corner(out):
+    """AJ28HTB: a dark bush on the garden wall by the building's corner (map_hinges7.garden_wall), 64 by 32, AJ7XT's own
+    greens, its crest as AJ7XT's hedge and falling away to the right (north): nothing is seen through it."""
+    t = unpng(out["textures/AJ7XT.png"])
+    im = Img(64, 32, (0, 0, 0, 0))
+    r = random.Random(2871)
+    for x in range(64):
+        top = int((0 if x < 28 else (x - 28) * 0.62) + (0, 2, 1, 3, 0, 2, 4, 1)[x % 8] * 0.8)
+        for y in range(top, 32):
+            c = t.px[(127 - r.randrange(9)) * 256 + (x * 5 + y * 3) % 256][:3]
+            im.set(x, y, shade(c, 1.15 if y < top + 2 else r.uniform(0.85, 1.05)))
     return im
 
 
@@ -1205,6 +1251,8 @@ def make(out):
     out["textures/AJ28HSR.png"] = steps_gate(True).png()
     out["textures/AJ28HSD.png"] = stile_door(out).png()
     out["textures/AJ28HSB.png"] = stile_door(out, True).png()
+    out["textures/AJ28HSO.png"] = stile_door(out, open_=True).png()   # MAP07's (map_hinges7.garden_wall)
+    out["textures/AJ28HTB.png"] = wood_corner(out).png()
     out["textures/AJ28HTW.png"] = wood_end_west(out).png()
     out["flats/AJ28HSK.png"] = out["textures/AJ28HSK.png"] = skylight_now(out).png()      # the roof NOW, the country by day
     out["textures/AJ28HWD.png"] = wood_by_day(out).png()               # the wood between the building's wings NOW
