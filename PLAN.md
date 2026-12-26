@@ -78150,7 +78150,7 @@ the mechanism does for a look:
 - *Pictures by place.* `Place.wall(p, q, picture)`: a stretch of wall wears a picture from one end to the other whatever
   bodies, light or openings cut it (udmf's `line_hook`), its rows counted from the room's ceiling also over and under an
   opening. A `tile` is laid by its place in the world.
-- *Bodies.* Solid ones are raised floors; what hangs in the air (cable, lamps, pipes, a beam) is a 3D floor that is not solid
+- *Bodies.* Solid ones are raised floors, level or sloped (`dict(z=, rise=)`, rising to the north); what hangs in the air (cable, lamps, pipes, a beam) is a 3D floor that is not solid
   (one control sector for all that are alike, from x 7936, tags 7800 on); lattices, wheels, a pulley are masked planes.
 - *The low road* is laid as one grid whose alike cells are joined, so bands and kerb turn the corners; its light is as it was.
 - *The store's secret* stays one sector THEN (an assert): what stands in that part of the room must reach a wall.
@@ -78177,8 +78177,13 @@ tools/board28_shots.sh <look> <outdir>` runs it on a built package and writes `v
 - *way*: three steel windows a side, sill 40, head 112, the night over the firs 16 behind them; three cast radiators, 120 clear
   beside each. Not done: the frames' shadows on the floor (the lamps' pools are light by sector, a shadow would be steps).
 - *store*: a rack of forty pigeonholes in a niche behind the counter, the parcels 8 behind its front; a platform scale, a sack
-  truck, parcels, a tariff, a clock at a quarter to twelve. NOW the rack on its face where the counter stood, the counter's
-  two stumps, rotted parcels, the scale rusted, the board flaked, the clock's pale round; light 148 for 120.
+  truck, parcels, a tariff, a clock at a quarter to twelve. NOW the rack fallen on its face over the
+  counter: its back's boards up, some gone and the holes under them seen, broken in two along it and each half across, four
+  sloped pieces from 43 at the wall down to 13 and 11 at its front edge (y 2756, as wide a way before it as there was),
+  what was in it spilled there, rotted, no higher than 8; the counter's two ends beside it; on the wall its paler outline
+  and the two iron fixings torn out. (Made anew the same day: at first the rack lay flat and the boards it had stood
+  against read as a curtain; level steps read as a flight of stairs.) The scale rusted, the board flaked, the clock's pale
+  round; light 148 for 120.
 
 - The board's page: https://claude.ai/artifact/2rCXTJjKUJgBfZhuztr77Q (slug 0ef7af9b-285d-4a0f-9d3f-06d28fd631c3), first version
   2026-12-26 with three rows (court, knoll, night), nothing picked yet. Made by `tools/board28_page.py
@@ -78212,6 +78217,8 @@ tools/board28_shots.sh <look> <outdir>` runs it on a built package and writes `v
 - `AJAR_LOOK28=1`, a quick build: `pkgdiff`: besides those only `maps/MAP28.wad`, `textures.txt` and 101 new pictures.
 - On it MAP28 MODE 3: 140 checks, 5: 16, 7: 102, 9: 66, 10: 127, 14: 16, 31: 27, each 0 failed. mapcheck 16, thingcheck 0, itemcheck
   2, as main. (By hand the three need `import map_hinges7` before `map_return`: the two import each other.)
+- After the store's rack was made anew (MAP28 alone, look 1, put into main's package): MODE 3: 140, MODE 7: 102, 0 failed;
+  mapcheck 16, thingcheck 0, itemcheck 2. The other modes and a build of the whole game not run again.
 - Task `map28-mends`, not merged yet, changes the same files: git merges `map_return_depot.py` by itself, `map_return_hill.py`
   conflicts in `heap_pieces` (its `layers`, a list of any heap's pieces, and here `heap`, the pictures a look gives; keep both:
   the default list of `layers` takes its side and flats from `heap`). The looks' lane then wants new shots.

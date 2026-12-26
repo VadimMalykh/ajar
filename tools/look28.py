@@ -40,10 +40,13 @@ The slots (the functions below that read them say more):
           name)] (112 high; wall "n", "s", "w", "e"), counter (side, flat) or None (as it is), light (120
           NOW, 144 THEN as it is), bodies, planes
 bodies   [(box, height, side, flat)]: solid, from the floor; [(box, (z1, z2), side, flat)]: hung in the air, not solid
+         [(box, dict(z=, rise=), side, flat)]: solid, its top sloped, z high at the box's south edge, rising to the north
+         (0.42: by 0.42 a unit; the player walks up to 1); the store's niche takes a rise too
 planes   [(box, "n" / "s" / "e" / "w", name, z)]: a masked picture standing on that edge of the box, its foot z over the floor
 Every box and place is in NOW's numbers of the generator that lays the group, at both times.
 """
 import importlib
+import math
 import os
 
 import ajarmap
@@ -119,12 +122,15 @@ class Look:
         self.notes += 1
         return {f"d_lk{self.notes}": 1}
 
-    def bodies(self, items, floor, light):
-        """Features for ajarmap.fitted / shaped: the look's bodies in a room of this floor (the docstring's form)."""
+    def bodies(self, items, floor, light, dy=0):
+        """Features for ajarmap.fitted / shaped: the look's bodies in a room of this floor (the docstring's form); dy: how
+        far the piece is moved when it is laid (a slope is written in the level's own y)."""
         out = []
         for box, z, side, flat in items:
             if isinstance(z, tuple):
                 out.append((box, {f"d_t{self.slab(floor + z[0], floor + z[1], side, flat, light)}": 1}))
+            elif isinstance(z, dict):
+                out.append((box, dict(floor=floor + z["z"], side=side, ftex=flat, raw=slope(floor + z["z"], z["rise"], box[1] + dy))))
             else:
                 out.append((box, dict(floor=floor + z, side=side, ftex=flat)))
         return out
@@ -449,7 +455,7 @@ def store(look, tmp, H, when, cave, counter, dy):
     light = S.get("light", H.LIGHT[when]["cave"])
     x1, y1, x2, y2 = H.CAVE_BOX
     split, shelf = H.CAVE1[3], H.SHELF_BOX[1]
-    feats = look.bodies(S.get("bodies", ()), f, light) + look.planes(S.get("planes", ()), tmp)
+    feats = look.bodies(S.get("bodies", ()), f, light, dy) + look.planes(S.get("planes", ()), tmp)
     _joined(tmp, (x1, y1, x2, split), feats, cave)
     if when == THEN:
         first = len(tmp.sectors)
@@ -472,8 +478,9 @@ def store(look, tmp, H, when, cave, counter, dy):
     nx1, ny1, nx2, ny2 = N["box"]
     assert ny1 == y2 and x1 <= nx1 and nx2 <= x2, N
     ys = [ny1] + [y for y, _ in N["layers"] if y > ny1] + [ny2]
+    lie = dict(raw=slope(f + N["floor"], N["rise"], ny1 + dy)) if N.get("rise") else {}
     for k, (a, b) in enumerate(zip(ys, ys[1:])):
-        tmp.sector(rect(nx1, a, nx2, b), **dict(cave, floor=f + N["floor"], ftex=N["flat"], side=N["side"], **{f"d_nl{k}": 1}))
+        tmp.sector(rect(nx1, a, nx2, b), **lie, **dict(cave, floor=f + N["floor"], ftex=N["flat"], side=N["side"], **{f"d_nl{k}": 1}))
     for y, name in N["layers"]:
         tmp.cut((nx1, y), (nx2, y))
         tmp.line((nx1, y), (nx2, y), mid=name, midboth=True, dontpegbottom=True, exact=True)
@@ -481,6 +488,12 @@ def store(look, tmp, H, when, cave, counter, dy):
     for x, (a, b) in ((nx1, (ny1, ny2)), (nx2, (ny2, ny1))):
         P.wall((x, a), (x, b), N["cheek"], "bottom", top=f + 112)
     return N["box"]
+
+
+def slope(z, rise, y):
+    """A sector's raw properties for a floor that is z high at y and rises to the north."""
+    u = math.hypot(1, rise)
+    return dict(floorplane_a=0.0, floorplane_b=-rise / u, floorplane_c=1 / u, floorplane_d=(rise * y - z) / u)
 
 
 def _joined(tmp, box, feats, base, plain=()):

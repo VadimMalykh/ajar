@@ -1080,18 +1080,8 @@ def parcels(out):
     return p
 
 
-def rack_back(now):
-    def make(out):
-        def f(x, y, o):
-            if not now:
-                return mul(boards(x, y, (92, 70, 46), 8, 321), 0.75)
-            c = mul(boards(x, y, (124, 112, 92), 8, 321), 1.0)                   # the boards the rack stood against:
-            if y < 81.5 and (x % 16 < 1.5 or y % 16 < 1.5):                       # paler where its shelves and uprights were
-                c = mix(c, (176, 156, 120), 0.65)
-            c = mix(c, (62, 72, 48), 0.6 * soft((cloud(x, y, 20, 389) - 0.45) * 4))
-            return mix(c, (40, 38, 34), 0.7 * soft((vn(x, y, 7, 26, 391) - 0.74) * 8))
-        return Pic(64, 112).paint(f)
-    return make
+def rack_back(out):
+    return Pic(64, 112).paint(lambda x, y, o: mul(boards(x, y, (92, 70, 46), 8, 321), 0.75))
 
 
 def wood_side(now, h):
@@ -1107,15 +1097,15 @@ def wood_side(now, h):
     return make
 
 
-def cave_picture(w, draw):
-    """A piece of the cave's own wall (112 high) with something hung on it."""
+def cave_picture(w, draw, phase=0):
+    """A piece of the cave's own wall (112 high) with something hung on it; phase: the wall's column at its left end."""
     def make(out):
         import map_hinges7 as H7
         base = from_png(out[f"textures/{H7.CAVEW}.png"])
         p = Pic(w, 112)
         for j in range(p.h):
             for i in range(p.w):
-                p.px[j * p.w + i] = base.px[(j % base.h) * base.w + i % base.w]
+                p.px[j * p.w + i] = base.px[(j % base.h) * base.w + (i + 2 * phase) % base.w]
         draw(p)
         return p
     return make
@@ -1247,32 +1237,179 @@ def box_top(out):
     return Pic(64, 64).paint(f)
 
 
-def fallen_top(out):
-    """The rack lying on its back: its holes seen from over it, rot in them (by the world: 16 to a hole)."""
-    wood = (104, 92, 74)
+OLD = (150, 122, 86)                 # the fallen rack's wood
 
+
+def pale_place(p):
+    """Where the rack stood for forty years, 128 by 112: the wall clean and pale in its outline, the dust's dark edge round
+    it, its two iron fixings torn half out of their holes, rust under them, a splinter of the rack on one."""
     def f(x, y, o):
-        u, v = x % 16, y % 16
-        if u < 2 or v < 2:
-            return mul(boards(x, y, wood, 16, 371), 1.2 if u < 0.5 or v < 0.5 else 0.6 if 1.5 < u < 2 or 1.5 < v < 2 else 0.95)
-        c = mul((58, 48, 36), 0.55 + 0.7 * vn2(x, y, 5, 373))
-        if u < 4 or v < 4:
-            c = mul(c, 0.55)
-        n = rnd(math.floor(x / 16), math.floor(y / 16), 375)
-        if n > 0.45 and cloud2(x, y, 7, 377) > 0.46:                               # what is left of a parcel
-            c = mul(mix((150, 122, 86), (70, 78, 52), vn2(x, y, 4, 379)), 0.6 + 0.5 * vn2(x, y, 2, 381))
+        if max(o) > 118 or o[0] > o[1] + 8:                                       # the cave's crystals did not grow behind it
+            o = mul((70, 84, 78), 0.92 + 0.16 * rnd(int(x * 2), int(y * 2), 399))
+        d = min(x, 128 - x, y) + 1.6 * (vn(x, y, 5, 5, 401, 128) - 0.5)
+        c = mix(mul(o, 1.6), (176, 180, 164), 0.42)
+        if d < 2.6:
+            return mul(o, 0.42 + 0.1 * d)
+        c = mul(c, 1 - 0.30 * soft((8 - d) / 6))
+        return mix(c, (70, 84, 60), 0.45 * soft((vn(x, y, 11, 30, 403, 128) - 0.62) * 5) * soft((y - 30) / 50))
+    p.paint(f)
+    for cx, cy, k in ((23, 30, 1), (103, 33, 2)):
+        def hole(x, y, o, d, k=k):                                                # the plaster burst round it, down to the brick
+            r = d + 0.42 * (vn(x, y, 2.5, 2.5, 405 + k, 128) - 0.5)
+            return None if r > 0.86 else mul(o, 1.28) if r > 0.68 else mul((96, 66, 50), 0.55 + 0.6 * vn(x, y, 2, 2, 407, 128))
+        p.disc(cx, cy, 8.5, hole)
+        p.paint(lambda x, y, o, cx=cx, cy=cy: mix(o, (108, 58, 34), 0.75 * soft(1 - abs(x - cx - 0.8 * math.sin(y / 5)) / (2.6 - (y - cy) / 28))
+                                                  * soft((60 - (y - cy)) / 40)), (cx - 4, cy + 5, cx + 4, 98))
+        p.shadow(cx - 4, cy + 1, cx + 9, cy + 9, 0.6)
+        p.bevel(cx - 5, cy - 1.5, cx + 6, cy + 1.5, (124, 76, 48), 1.5, 0.45, 0.2)       # the iron, one end pulled out and hanging
+        p.line(cx + 5, cy, cx + 8, cy + 7, (136, 84, 52), 2.4)
+        p.line(cx + 4.4, cy + 0.4, cx + 7.2, cy + 7, (182, 122, 80), 0.6)
+        p.disc(cx - 2.5, cy, 1, (44, 32, 28))
+        if k == 1:
+            p.shadow(cx + 4, cy + 6, cx + 14, cy + 19, 0.6)
+            p.paint(lambda x, y, o: mul(boards(x, y, OLD, 8, 409), 1.15) if y < 46 + 5 * vn(x, y, 1, 50, 411, 128) and y > 34 + 3 * vn(x, y, 1, 50, 413, 128) else None,
+                    (cx + 4, cy + 3, cx + 11, cy + 22))
+
+
+def dirty_cheek(p):
+    p.paint(lambda x, y, o: mul(o, 0.72 + 0.2 * vn(x, y, 6, 20, 415)))
+
+
+_BACK = {"L": ((28,), 42, 60), "R": ((8, 52), 34, 56, 16)}      # a half's lost boards; the rows (by the world) where it broke
+
+
+def rack_lying(half):
+    """The rack on its face: its back's boards up, 8 wide, nailed at each shelf; where one is gone the pigeonholes under
+    it; the broken ends pale, what is under a higher piece in its shadow. By the world: 16 a hole, both ways."""
+    lost, *rows = _BACK[half]
+    seed = 421 if half == "L" else 431
+
+    def make(out):
+        def f(x, y, o):
+            i = int(x // 8)
+            if any(i == int(g // 8) for g in lost):
+                u, v = x % 8, y % 16
+                if v < 1.5:
+                    c = mul(OLD, 0.95 if v < 0.5 else 0.62)                       # a shelf's edge
+                else:
+                    c = mul((46, 36, 26), 0.5 + 0.7 * vn2(x, y, 5, seed))
+                    if rnd(i, y // 16, seed + 1) > 0.35 and v > 6 + 2 * vn2(x, y, 3, seed + 2) and 1 < u < 7:
+                        c = mul((150, 124, 86), 0.55 + 0.5 * vn2(x, y, 2, seed + 3))    # a parcel's rest in it
+                if u < 1.2:
+                    c = mul(c, 0.45)
+                return c
+            c = mul(boards(x, y, OLD, 8, seed), 1.12)
+            u = x % 8
+            if (abs(u - 2) < 0.5 or abs(u - 6) < 0.5) and abs(y % 16 - 0.75) < 0.5:
+                return (58, 34, 24)                                               # nails, and rust down from them
+            if abs(u - (2 if u < 4 else 6)) < 0.6 and 1 < y % 16 < 1 + 6 * rnd(int(x // 4), y // 16, seed + 8) - 1.5:
+                c = mix(c, (92, 54, 34), 0.45)
+            c = mix(c, (74, 86, 54), 0.75 * soft((cloud2(x, y, 14, seed + 4) - 0.52) * 6))
+            c = mul(c, 0.82 + 0.3 * vn2(x, y, 9, seed + 5))
+            for r in rows:
+                e = r - y                                                         # toward the wall: the broken end of this piece
+                if 0 <= e < 0.8 + 2.4 * rnd(int(x * 2), r, seed + 6):
+                    c = mul((196, 168, 122), 0.95 + 0.2 * rnd(int(x * 2), 1, seed + 7))
+                elif -5 < e < 0:
+                    c = mul(c, 0.38 + 0.12 * -e)
+            return c
+        return Pic(64, 64).paint(f)
+    return make
+
+
+def rack_step(seed):
+    """The edge of a broken piece, 64 by 16: the boards' splintered ends, the dark under them, a shelf's edge in it."""
+    def make(out):
+        def f(x, y, o):
+            i = int(x // 8)
+            end = 2.2 + 1.4 * rnd(i, 1, seed) + 2.6 * max(0, rnd(int(x), 2, seed) - 0.55)
+            if y < end and x % 8 > 0.5:
+                return mul((190, 160, 116), (1.15 if y < 0.6 else 0.62 if y > end - 0.6 else 0.9) * (0.8 + 0.35 * rnd(int(x * 2), int(y), seed + 1)))
+            c = mul((44, 34, 26), 0.45 + 0.5 * vn(x, y, 6, 3, seed + 2))
+            if x % 16 < 1.5:
+                return mul(OLD, (0.7 if x % 16 < 0.5 else 0.42) * soft((17 - y) / 9))
+            return mul(OLD, 0.5) if 8.5 < y < 10 and rnd(i, 3, seed) > 0.4 else c
+        return Pic(64, 16).paint(f)
+    return make
+
+
+def rack_burst(seed, foot):
+    """The front edge, the rack's old top, 64 by 16: its board torn off, the pigeonholes open, what was in them squeezed out
+    on the floor (foot: how high it stands)."""
+    def make(out):
+        p = Pic(64, 16).paint(lambda x, y, o: mul((52, 40, 28), 0.35 + 0.4 * soft((x % 16) / 14)))
+        for i in range(4):
+            x, r = 16 * i, rnd(i, 1, seed)
+            if r > 0.25:                                                          # a parcel pressed flat, or a wad of letters
+                h = 4 + 3.5 * rnd(i, 2, seed)
+                if r > 0.7:                                                       # (letters slid flat over one another)
+                    p.paint(lambda u, v, o: mul((190, 174, 138), (0.5 if v % 1 < 0.5 else 0.9) * (0.7 + 0.35 * rnd(int(v), i, seed + 1)))
+                            if x + 2.5 + 3 * rnd(int(v), i, seed + 5) < u < x + 14.5 - 4 * rnd(int(v), i, seed + 6) else None, (x + 2, foot - h, x + 15, 16))
+                else:
+                    _parcel(p, x + 2.5, foot - h, x + 14.5, 16, i + seed)
+                    p.paint(lambda u, v, o: mix(o, (66, 74, 48), 0.5 * vn(u, v, 4, 3, seed + 2)), (x + 2, foot - h, x + 15, 16))
+            lean = 1.5 * (rnd(i, 3, seed) - 0.5)
+            top = 0 if rnd(i, 4, seed) > 0.3 else 5
+            p.paint(lambda u, v, o: mul(OLD, (1.25 if u - x - lean * v / 16 < 0.7 else 0.7) * (0.8 + 0.3 * vn(u, v, 1, 6, seed + 3)))
+                    if 0 <= u - x - lean * v / 16 < 2 and v > top + 1.5 * rnd(int(u * 2), 5, seed) else None, (x - 1, 0, x + 4, 16))
+        p.paint(lambda x, y, o: mul((190, 160, 116), (1.2 if y < 0.6 else 0.8) * (0.8 + 0.3 * rnd(int(x), 1, seed + 4)))
+                if y < 1.6 + 1.6 * max(0, rnd(int(x), 2, seed + 4) - 0.5) else mul(o, 0.6) if y < 4 else None, (0, 0, 64, 4))
+        return p
+    return make
+
+
+def crushed_side(out):
+    """A rotted parcel's side, 64 by 12: brown paper sunk in folds, string still round it, black at its foot."""
+    def f(x, y, o):
+        sag = y + 1.6 * math.sin(x * math.pi / 8 + 2 * vn(x, 0, 8, 1, 441))
+        c = mul((164, 128, 84), (1.3 if y < 0.6 else 1) * (0.62 + 0.5 * vn(x, sag * 2, 16, 3, 443)))
+        c = mix(c, (74, 82, 52), 0.6 * soft((vn(x, y, 7, 5, 445) - 0.5) * 4))
+        c = mul(c, 1 - 0.45 * soft((y - 3) / 6))
+        return (74, 58, 40) if x % 12 < 0.6 else c
+    return Pic(64, 12).paint(f)
+
+
+def crushed_top(out):
+    """Its top, by the world: paper fallen in on what was inside, creased, the string, a label's pale rest."""
+    def f(x, y, o):
+        a, b = cloud2(x, y, 7, 447), cloud2(x + 0.7, y + 0.7, 7, 447)
+        c = mul((172, 136, 92), 0.92 + 5.5 * (b - a) + 0.25 * (a - 0.5))
+        c = mix(c, (76, 84, 54), 0.7 * soft((cloud2(x, y, 11, 449) - 0.53) * 6))
+        if x % 12 < 0.6 or (y + 1) % 11 < 0.6:
+            return (80, 62, 42)
+        if 4 < x % 12 < 9 and 4 < (y + 1) % 11 < 7.5 and rnd(x // 12, (y + 1) // 11, 451) > 0.5:
+            return mul((216, 206, 176), 0.8 + 0.2 * vn2(x, y, 2, 453))
         return c
     return Pic(64, 64).paint(f)
 
 
-def rot(side):
-    """A parcel gone to a heap: wet paper in layers."""
+def spilled(half):
+    """The cave's floor before the rack (rows 60..64 and 0..32 by the world), letters and torn paper lying on it."""
     def make(out):
-        def f(x, y, o):
-            n = cloud2(x, y, 9, 383) if not side else vn(x, y * 1.0, 8, 1.2, 385)
-            c = mul(mix((138, 112, 80), (72, 78, 52), cloud2(x, y, 14, 387)), 0.5 + 0.75 * n)
-            return mul(c, 1.25) if side and y < 0.6 else c
-        return Pic(64, 16 if side else 64).paint(f)
+        import map_hinges7 as H7
+        base = from_png(out[f"textures/{H7.ROCKF}.png"])
+        p = Pic(64, 64)
+        for j in range(p.h):
+            for i in range(p.w):
+                p.px[j * p.w + i] = base.px[((j + 128 if j < 64 else j) % base.h) * base.w + i % base.w]    # (its rows go round at 128)
+        for k in range(11):
+            cx, cy, a = 5 + 54 * rnd(k, 1, 461 + half), 1 + 22 * rnd(k, 2, 461 + half) ** 1.4, 3.1 * rnd(k, 3, 461 + half)
+            w, h = (4.5, 3) if k % 3 else (3.2, 4.4)
+            tone = mul([(206, 194, 160), (184, 166, 124), (162, 132, 90)][k % 3], 0.75 + 0.25 * rnd(k, 4, 461 + half))
+            ca, sa = math.cos(a), math.sin(a)
+            for dark in (True, False):
+                def f(x, y, o):
+                    x, y = x - cx - 0.5 * dark, y - cy - 0.5 * dark
+                    u, v = x * ca + y * sa, y * ca - x * sa
+                    if abs(u) > w or abs(v) > h or (u > w - 2.2 and v > h - 2.2 * rnd(k, 5, 461)):
+                        return None
+                    if dark:
+                        return mul(o, 0.5)
+                    if k % 3 and -w + 1 < u < w - 3 and v % 1.5 < 0.5 and abs(v) < h - 1:
+                        return mul(tone, 0.62)
+                    return mix(mul(tone, 1.1 if v < -h + 0.5 else 1), (84, 88, 58), 0.45 * vn2(x + 20, y + 20, 4, 463))
+                p.paint(f, (max(0, cx - 7), max(0, cy - 7), min(64, cx + 7), min(64, cy + 7)))
+        return p
     return make
 
 
@@ -1282,6 +1419,27 @@ def _scale(now):
             ((-896, 2698, -888, 2714), (44, 60), "AJ281SD" + s, "AJ281IRN" if not now else "AJ281LIN")]
 
 
+RISE = 0.42
+
+
+def _fallen():
+    """The rack NOW: off the wall and over the counter, its back up, broken in two along it and each half across: sloped
+    pieces from the wall (43 there, the niche's floor) down to its front edge (13 and 11), the upper ones over the lower
+    ones' broken ends; the counter's two ends under its sides; before it what was in it. The way before it is as it was:
+    y 2756, what is lower than 9 apart."""
+    old, wood = ("AJ281SWN", "AJ281SWG"), []
+    for (x1, x2), half in (((-848, -784), "L"), ((-784, -720), "R")):
+        for k, (y1, y2, z) in enumerate([(2756, 2774, 13), (2774, 2800, 25)] if half == "L" else [(2760, 2782, 11), (2782, 2800, 23.5)]):
+            wood.append(((x1, y1, x2, y2), dict(z=z, rise=RISE), f"AJ281SF{'S' if k else 'B' if half == 'L' else 'D'}", f"AJ281SF{half}"))
+            wood.append(((x1 - 4, y1, x1, y2) if half == "L" else (x2, y1, x2 + 4, y2), dict(z=z + 2, rise=RISE), *old))     # the frame's side
+    soft_ = ("AJ281SRS", "AJ281SRH")
+    return [((-848, 2724, -784, 2756), 0, "AJ281SRS", "AJ281SPL"), ((-784, 2724, -720, 2760), 0, "AJ281SRS", "AJ281SPR"),
+            ((-896, 2768, -852, 2800), 22, *old), ((-716, 2768, -672, 2800), 15, *old)] + wood + [
+        ((-845, 2742, -821, 2756), 5, *soft_), ((-841, 2747, -827, 2756), 8, *soft_), ((-816, 2744, -804, 2753), 3, *soft_),
+        ((-752, 2744, -726, 2760), 4, *soft_), ((-745, 2749, -731, 2760), 8, *soft_), ((-722, 2738, -708, 2749), 3, *soft_),
+        ((-692, 2652, -676, 2676), 6, *soft_)]
+
+
 STORE = {
     THEN: dict(niche=dict(box=(-848, 2800, -720, 2816), floor=32, flat="AJ281SWF", side="AJ281SWS", back="AJ281SRB", cheek="AJ281SRB",
                           layers=[(2800, "AJ281SRK"), (2808, "AJ281SPA")]),
@@ -1289,13 +1447,9 @@ STORE = {
                bodies=_scale(False) + [((-692, 2624, -674, 2644), 2, "AJ281SIR", "AJ281IRN"), ((-692, 2652, -676, 2676), 16, "AJ281SX1", "AJ281SXT"),
                                        ((-690, 2656, -678, 2672), 26, "AJ281SX2", "AJ281SXT")],
                planes=[((-678, 2624, -677, 2644), "w", "AJ281STR", 2), ((-688, 2624, -676, 2625), "s", "AJ281SWH", 2), ((-688, 2643, -676, 2644), "n", "AJ281SWH", 2)]),
-    NOW: dict(niche=dict(box=(-848, 2800, -720, 2816), floor=0, flat="AJ281SRH", side="AJ281SRN", back="AJ281SRN", cheek="AJ281SRN", layers=[]), light=148,
+    NOW: dict(niche=dict(box=(-848, 2800, -720, 2816), floor=36, rise=RISE, flat="AJ281SFL", side="AJ281SFS", back="AJ281SRN", cheek="AJ281SCH", layers=[]), light=148,
               pictures=[("e", 2688, 2752, "AJ281STN"), ("w", 2728, 2760, "AJ281SCN")], counter=None,
-              bodies=_scale(True) + [((-896, 2768, -860, 2800), 22, "AJ281SWN", "AJ281SWG"), ((-700, 2768, -672, 2800), 14, "AJ281SWN", "AJ281SWG"),
-                                     ((-848, 2756, -720, 2788), 8, "AJ281SWN", "AJ281SRF"), ((-832, 2788, -736, 2804), 16, "AJ281SWN", "AJ281SRF"),
-                                     ((-716, 2744, -700, 2764), 5, "AJ281SRS", "AJ281SRH"), ((-692, 2652, -676, 2676), 6, "AJ281SRS", "AJ281SRH"),
-                                     ((-864, 2744, -850, 2758), 4, "AJ281SRS", "AJ281SRH")],
-              planes=[]),
+              bodies=_scale(True) + _fallen()),
 }
 
 
@@ -1340,12 +1494,14 @@ PICS = {
     "AJ281WNI": ("wall", 64, 72, night), "AJ281WFR": ("wall", 64, 72, steel_window), "AJ281WRV": ("wall", 16, 72, reveal),
     "AJ281WSL": ("flat", 64, 64, sill_flat), "AJ281WRD": ("wall", 48, 28, radiator), "AJ281WRT": ("flat", 64, 64, radiator_top),
     # the store
-    "AJ281SRK": ("wall", 128, 80, lattice(False)), "AJ281SPA": ("wall", 128, 80, parcels), "AJ281SRB": ("wall", 64, 112, rack_back(False)),
-    "AJ281SRN": ("wall", 64, 112, rack_back(True)), "AJ281SWS": ("wall", 64, 32, wood_side(False, 32)), "AJ281SWC": ("tile", 64, 32, wood_side(False, 32)),
+    "AJ281SRK": ("wall", 128, 80, lattice(False)), "AJ281SPA": ("wall", 128, 80, parcels), "AJ281SRB": ("wall", 64, 112, rack_back),
+    "AJ281SRN": ("wall", 128, 112, cave_picture(128, pale_place, _n(-848))), "AJ281SCH": ("wall", 16, 112, cave_picture(16, dirty_cheek, 48)), "AJ281SWS": ("wall", 64, 32, wood_side(False, 32)), "AJ281SWC": ("tile", 64, 32, wood_side(False, 32)),
     "AJ281SWF": ("flat", 64, 64, lambda out: Pic(64, 64).paint(lambda x, y, o: boards(x, y, (146, 108, 66), 8, 327, "x"))),
     "AJ281SWG": ("flat", 64, 64, lambda out: Pic(64, 64).paint(lambda x, y, o: mix(boards(x, y, (96, 86, 70), 8, 327, "x"), (66, 74, 48), 0.5 * vn2(x, y, 9, 329)))),
-    "AJ281SWN": ("wall", 64, 24, wood_side(True, 24)), "AJ281SRF": ("flat", 64, 64, fallen_top), "AJ281SRS": ("wall", 64, 16, rot(True)),
-    "AJ281SRH": ("flat", 64, 64, rot(False)), "AJ281STA": ("wall", 64, 112, cave_picture(64, tariff)), "AJ281STN": ("wall", 64, 112, cave_picture(64, tariff_now)),
+    "AJ281SWN": ("wall", 64, 24, wood_side(True, 24)), "AJ281SFL": ("flat", 64, 64, rack_lying("L")), "AJ281SFR": ("flat", 64, 64, rack_lying("R")),
+    "AJ281SFS": ("tile", 64, 16, rack_step(433)), "AJ281SFB": ("tile", 64, 16, rack_burst(435, 13)), "AJ281SFD": ("tile", 64, 16, rack_burst(438, 11)),
+    "AJ281SPL": ("flat", 64, 64, spilled(0)), "AJ281SPR": ("flat", 64, 64, spilled(1)), "AJ281SRS": ("tile", 64, 12, crushed_side),
+    "AJ281SRH": ("flat", 64, 64, crushed_top), "AJ281STA": ("wall", 64, 112, cave_picture(64, tariff)), "AJ281STN": ("wall", 64, 112, cave_picture(64, tariff_now)),
     "AJ281SCK": ("wall", 32, 112, cave_picture(32, clock_on)), "AJ281SCN": ("wall", 32, 112, cave_picture(32, clock_now)),
     "AJ281SBT": ("wall", 32, 6, scale_base(False)), "AJ281SBN": ("wall", 32, 6, scale_base(True)), "AJ281SPT": ("flat", 64, 64, scale_top(False)),
     "AJ281SPN": ("flat", 64, 64, scale_top(True)), "AJ281SOT": ("wall", 8, 48, scale_post(False)), "AJ281SON": ("wall", 8, 48, scale_post(True)),
