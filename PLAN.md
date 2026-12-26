@@ -2295,10 +2295,19 @@ frame, door, key or monster moves, and the proofs stay as they are.
   (MAP08's unpainted doors) is the other candidate for that place, kept and not owed: one of the two, not both.
 - **B: MAP07's bridge.** With the depot's level (28 or 29, "The time door in the depot"): THEN the bridge over the
   ravine stands, and the player brings it down behind him. MAP07 does not change, or gets the wreck in the ravine.
-- **C: carried over from the first list** (2026-11-28, its numbers): the institute's mark on every frame from MAP01
+- ~~**C: carried over from the first list** (2026-11-28, its numbers): the institute's mark on every frame from MAP01
   on (5); the trials room's emblems on the first doors of maps 1 to 10 and the fitters' rusted toolbox in MAP03's
-  booth (10); the lost property shelf with tags in the fitters' hand (3); the cinema's seventh poster (8). The rest
+  booth (10); the lost property shelf with tags in the fitters' hand (3); the cinema's seventh poster (8).~~ The rest
   of that list is answered, replaced or held: see "The second list".
+  **All four built 2026-12-26** (task `early-plates`, with `early-props` joined; Vadim: "let's do this"; the two
+  sections at the end, "The Institute's plate on the frames and the sites' emblems" and "The seen-early props").
+  As built, where it differs from the list: the plate's mark is the door ajar in a ring of MAP29's works order, not
+  the lobby mosaic's atom and door (the mosaic shows in one lobby only; Claude on Fable's choice, told to Vadim);
+  the plate is on the steel frames of maps 1 to 10 and on those frames where a later map shows the same place, not
+  on the Institute's own frames of 11 on; the emblems are the trials room's six (MAP01, 02, 03, 05, 06, 07), MAP04,
+  08, 09 and 10 have none; the shelf has no slate door leaf, for good (its card is the green door's); the rusted box
+  stands in MAP10's and MAP22's booth NOW too, and MAP22 THEN has none (the worker's reading of the 14th).
+  Not built with it: the title map was not shot with its plate and card (it has no test mode).
 - **B: the blank door is answered in MAP29** (agreed 2026-12-06 with "New doors in maps 8 to 13", above): met in
   MAP08, explained in the town THEN, where the player cuts part 1's doors himself. With MAP29's design, after the
   blank door's lab; the Stray door's rule (above) may come out of the same lab.
@@ -2455,7 +2464,7 @@ One item at a time, each a task of its own, struck above when it is merged.
 7. Added 2026-12-04, "Across the maps: seen early, explained later" (Claude's order; Vadim: "as proposed"): the
    clocks (built 2026-12-04) and the key-keepers' bones (built 2026-12-04) first (pictures and props; their answers are built); PINK's store with
    MAP25's next version; the Stray door's rule with the town THEN (29; moved from "MAP27 or MAP28" on 2026-12-05); the bridge with the depot's level;
-   the night room with MAP30; the four carried over when a session has a map of 1 to 10 open anyway.
+   the night room with MAP30; the four carried over when a session has a map of 1 to 10 open anyway (built 2026-12-26).
    Added 2026-12-06 (Vadim; no place in the order yet): MAP27's seven parts in the maps 11 to 20, each with its
    design first. Taken up 2026-12-11 (Vadim: "Let's go with" it): the placement is proposed and agreed the same day ("MAP27's
    parts in the maps 11 to 20: the placement", at the end); a lab of the parts first (built 2026-12-11: "The
@@ -78759,3 +78768,23 @@ screenshots counted up).
   check 1 (main's own run missed `aLastKillForEveryHall`), MODE 6 the same lines as main's; MAP25 MODE 9 91 checks,
   MODE 1 131 checks, 0 failed.
 - Looked at: every new picture at 4x, and each thing in the game from where it is first seen and close.
+
+## Where the session "The four seen-early props" of 2026-12-26 left off (Claude on Fable)
+
+Started by "Continue from session "MAP25's fought walk and count""; Vadim set the counts aside ("Let's left that
+counting stuff for now") and chose the four carried-over props of maps 1 to 10 from the list of what is owed. Two
+workers on Opus; the two sections above are theirs.
+
+**Done** (`early-plates`, with `early-props` joined into it): the Institute's brass plate on the steel frames of
+MAP01 to MAP10, the trials room's emblems by the first frame of six of them, the cinema's seventh poster (MAP31),
+the lost property shelves (MAP05), the fitters' rusted toolbox (MAP03, MAP10, MAP22 NOW). No puzzle changed.
+
+**Set aside by Vadim, not refused:** more fought walks and counts (18, 26, 31 to 34; 1 to 16 never counted).
+
+**Still his to say** (from the session before, unanswered): whether MAP25 shows them come through the machine by
+itself; whether MAP28's box of shells on the 13th goes too.
+
+**Next, startable without his word:** MAP34's look board for its three new rooms; a new design for MAP33's Pair
+behind bars (a rough version to play first); the look through the doors not yet viewed on his renderer (Owed, near
+the top); PINK's store walked into THEN (no design). MAP07's two changes after MAP28 are another session's tasks
+(`map07-court-wall`, `map07-knoll-front`).
