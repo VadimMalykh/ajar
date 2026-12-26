@@ -95,6 +95,26 @@ def far(m, m1, m2, into, livery):
     m.late.append(lambda m: late(m, p1, p2, into, livery, 16))
 
 
+def arch(livery, x, y, light):
+    """MAP22's hotel on its side (side22.outside_src): the bus's way in beyond the lobby's doorway as the turned copies show
+    it, its mouth's left corner at (x, y), a south face. None: the pale arch as before; else what its sector and its two
+    reveals show (the bodies are not turned: from the lobby only the step's back is seen of them)."""
+    if not N:
+        return None
+    return dict(ftex=tex("F", livery, 16, "S"), left=tex("R", livery, 16, "L"),
+                right=tex("R", livery, 16, "R"), light=light if LIGHT[N] is None else min(light, LIGHT[N]),
+                raw=dict(xpanningfloor=float(-x % 64), ypanningfloor=float(y % 128)))
+
+
+def upright(name):
+    """A look's picture at one pixel a unit, for tools/onside.py, which bakes the turned copies' faces from the upright
+    pictures; None for any other name."""
+    if name not in USED:
+        return None
+    import gfx_busdoor
+    return gfx_busdoor.halved(gfx_busdoor.picture(N, *USED[name])[0]).png()
+
+
 def end(m, m1, m2, into, livery, *, behind=0, head="plate", line=0):
     """Dress the doorway's end whose recess has its mouth at m1-m2 (as given to ajarmap.recess), `behind` the bus's face.
     `head`: "plate" where the piece of the bus over the door carries a route plate, "plain" where it carries none (then

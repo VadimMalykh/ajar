@@ -46,6 +46,7 @@ under his step of 24, so the tray is no trap), drawn on the tray's floor under w
 import copy
 
 import ajarmap
+import look_busdoor
 import map_hinges2 as mh2
 import onside
 import sidetrace
@@ -529,8 +530,9 @@ def outside_src(lb):
         return src.sector(rect(*lb.box(b)), floor=floor, ceil=OUT_TOP, light=light, wall=SKY_MARK, ftex=ftex,
                           ctex=SKY_MARK, side=side, raw=raw)
     pan = dict(ypanningfloor=32.0)          # (the square's flats are laid from its own origin: y 32 off the lobby's)
-    sec(SQUARE_ARCH, 0, "AJARCHF", 176, raw=pan)
     ax1, ay1, ax2, ay2 = SQUARE_ARCH
+    look = look_busdoor.arch("E", ax1 + lb.dx, ay1 + lb.dy, 176)            # (AJAR_BUSDOOR; unset: the pale arch)
+    sec(SQUARE_ARCH, 0, look["ftex"] if look else "AJARCHF", look["light"] if look else 176, raw=look["raw"] if look else pan)
     sec((x1, ay1, ax1, ay2), 144, "AJTRIMF", 170, side="AJARCH")         # the facade 144 high, the arch's jambs
     sec((ax2, ay1, x2, ay2), 144, "AJTRIMF", 170, side="AJARCH")
     sec((176, -80, x2, ay1), 0, "AJJ1PV", 244, raw=pan)                     # the paving before the hotel (the square's 162)
@@ -538,7 +540,10 @@ def outside_src(lb):
     sec((x1, OUT_Y, x2, -80), 0, "AJJ1AS", 224, raw=pan)
     for x in (ax1, ax2):                    # the jambs: laid from the arch's sky (512) down, as the square's 5186, 5187
         a, b = (x + lb.dx, ay1 + lb.dy), (x + lb.dx, ay2 + lb.dy)
-        src.line(a, b, lower="AJARCH", dontpegbottom=True)
+        if look:                            # (its picture is 96 high, the bus's lintel: from there down, and again above it)
+            src.line(a, b, lower=look["left"] if x == ax1 else look["right"], lowery=144 - 96)
+        else:
+            src.line(a, b, lower="AJARCH", dontpegbottom=True)
     assert ol.FACE_Y > 0 and SQUARE_ARCH[3] == LOBBY_DOORWAY[1]
     return src
 

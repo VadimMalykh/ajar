@@ -624,6 +624,16 @@ def body3(age, w, head, line):
 
 
 # =====================================================================================================================
+def halved(im):
+    """The picture at one pixel a unit: each the mean of the K by K it stands for."""
+    out = Img(im.w // K, im.h // K)
+    for j in range(out.h):
+        for i in range(out.w):
+            four = [im.px[(j * K + b) * im.w + i * K + a] for a in range(K) for b in range(K)]
+            out.px[j * out.w + i] = [sum(p[c] for p in four) // len(four) for c in range(4)]
+    return out
+
+
 def picture(look, part, livery, w, side):
     """(the picture, its width and height in units, a flat)."""
     old = livery in "BC" or livery == "O"
