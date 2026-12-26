@@ -13,6 +13,9 @@ The back lane's goods, each picture as wide and high as the face it stands on (m
   AJ28MD 110 by 52       an oil drum all round: its label at the middle of the north face (LABEL_U)
   AJ28MC 110 by 58       the dustbin all round, its number there
   AJ28MHT 64 by 8        the barrow's handles, ash
+The goods cellar's crates (map_return_hill.CRATE_FACES), each side as wide as the crate: THEN 48 high, PORTERS whole on the
+sides that hold it, a brace and nothing printed on those of 32; NOW sunk to a heap, nothing left to read:
+  AJ28ME 48 wide   AJ28MF 32   AJ28MJ 40, AJ28MK 32 (its ends)   AJ28ML 40
 The ruin's rubble (map_return_depot.RUIN; a lower, laid from its top):
   AJ28MRB, AJ28MRC 64 by 64   the depot's sand-lime brick in lumps, a few courses still together, tilted, dust between
   AJ28MRD 64 by 64            mortar dust, chips, laths and splinters of the roof
@@ -116,10 +119,10 @@ def arrow(im, cx, y, c):
     im.rect(cx - 6, y + 16, cx + 7, y + 18, c)
 
 
-def crate_tier(im, r, y1, y2, now, label, big):
+def crate_tier(im, r, y1, y2, now, label, big, wood=PINE):
     """One crate's face over the picture's width, y1..y2: boards across, a frame of battens nailed on; the stencil whole,
     in the middle."""
-    w, c, bat = im.w, PINE, shade(PINE, 0.86)
+    w, c, bat = im.w, wood, shade(wood, 0.86)
     n = max(3, round((y2 - y1) / 14))
     for k in range(n):
         board(im, r, 0, y1 + (y2 - y1) * k // n, w, y1 + (y2 - y1) * (k + 1) // n, c)
@@ -181,6 +184,92 @@ def crate(w, h, now, tiers, seed):
     im.noise(3, seed)
     if now:
         aged(im, seed + 1, 1 + n)
+    return im
+
+
+PORTERS_WOOD = (150, 112, 70)                                    # the cellar's crates (gfx_return_hill.crate_side's)
+TALL = {"P": ("1110", "1001", "1001", "1110", "1000", "1000", "1000"), "O": ("0110", "1001", "1001", "1001", "1001", "1001", "0110"),
+        "R": ("1110", "1001", "1001", "1110", "1010", "1001", "1001"), "T": ("111", "010", "010", "010", "010", "010", "010"),
+        "E": ("1111", "1000", "1000", "1110", "1000", "1000", "1111"), "S": ("0111", "1000", "1000", "0110", "0001", "0001", "1110")}
+NARROW = {"P": ("110", "101", "101", "110", "100", "100", "100"), "O": ("111", "101", "101", "101", "101", "101", "111"),
+          "R": ("110", "101", "101", "110", "101", "101", "101"), "T": ("111", "010", "010", "010", "010", "010", "010"),
+          "E": ("111", "100", "100", "110", "100", "100", "111"), "S": ("111", "100", "100", "111", "001", "001", "111")}
+
+
+def porters_crate(w, seed):
+    """THEN a side of one of the cellar's crates, w by 48: PORTERS whole between its corner posts and its arrows under it; a
+    side too narrow for the word has a brace and no print."""
+    im = Img(2 * w, 96, PORTERS_WOOD)
+    r = random.Random(seed)
+    crate_tier(im, r, 0, 96, False, "", True, PORTERS_WOOD)
+    if w < 40:
+        bat = shade(PORTERS_WOOD, 0.86)
+        for x in range(9, im.w - 9):                             # the brace, from post to post
+            y = 9 + (x - 9) * 66 // (im.w - 18)
+            for k in range(13):
+                im.set(x, y + k, shade(bat, 1.2 if k == 0 else 0.55 if k == 12 else 0.97 + 0.05 * math.sin(k * 2.1 + x / 9)))
+        for x in (12, im.w - 15):
+            nail(im, x, 14 + (x - 9) * 66 // (im.w - 18), False)
+    else:
+        face = TALL if w >= 48 else NARROW
+        x = (im.w - sum(2 * len(face[ch][0]) + 2 for ch in "PORTERS") + 2) // 2
+        for ch in "PORTERS":
+            for j, row in enumerate(face[ch]):
+                for i, on in enumerate(row):
+                    if on == "1":
+                        im.rect(x + 2 * i, 30 + 2 * j, x + 2 * i + 2, 32 + 2 * j, STENCIL)
+            x += 2 * len(face[ch][0]) + 2
+        for x in (im.w // 2 - 14, im.w // 2 + 14):
+            arrow(im, x, 56, STENCIL)
+    im.noise(3, seed)
+    return im
+
+
+def sunk_crate(w, h, seed):
+    """NOW the same side sunk to a heap, w by h: its boards sprung from the posts, sagged and broken through, the dark behind
+    them, a rail hanging, grey and green with rot."""
+    im = Img(2 * w, 2 * h, (26, 22, 18))
+    r = random.Random(seed)
+    wood = (100, 87, 67)
+
+    def plank(x1, x2, y1, y2, t, c):
+        """A board from (x1, y1) to (x2, y2), t thick, its ends splintered."""
+        for i in range(t):
+            a, b = x1 - r.randrange(0, 5), x2 + r.randrange(0, 5)
+            for x in range(a, b):
+                y = y1 + (y2 - y1) * (x - x1) / max(1, x2 - x1) + i
+                k = 1.24 if i == 0 else 0.5 if i == t - 1 else 0.9 + 0.12 * math.sin(x / 11 + i * 1.7) + r.uniform(-0.05, 0.05)
+                im.set(x, int(y), shade(c, k))
+    n = max(3, round(2 * h / 13))
+    for k in range(n):
+        y = 2 * h * k // n + r.randrange(1, 4)
+        c = shade(wood, r.uniform(0.72, 1.05))
+        t = 2 * h // n - r.randrange(1, 4)
+        tilt = r.randrange(-5, 6)
+        if r.random() < 0.55:                                    # broken through, its two halves hanging to the break
+            x = r.randrange(im.w // 4, 3 * im.w // 4)
+            g = r.randrange(5, 12)
+            plank(0, x - g, y, y + abs(tilt), t, c)
+            plank(x + g, im.w, y + abs(tilt), y, t, shade(c, 0.93))
+        else:
+            plank(0, im.w, y, y + tilt, t, c)
+    plank(0, im.w * 5 // 8, 3, 11, 8, shade(wood, 0.84))         # the top rail, off at one end
+    for x, lean in ((2, 4), (im.w - 11, -5)):                    # the posts, leaning in
+        for y in range(2 * h):
+            xx = x + int(lean * (1 - y / (2 * h)))
+            for i in range(9):
+                im.set(xx + i, y, shade(wood, (1.12 if i == 0 else 0.5 if i == 8 else 0.86) * r.uniform(0.95, 1.05)))
+        for y in (8, 2 * h - 10):
+            nail(im, x + 3, y, True)
+            blend(im, x + 4, y + 2, (92, 54, 34), 0.6)
+            blend(im, x + 4, y + 3, (92, 54, 34), 0.4)
+    for _ in range(im.w * h // 14):                              # mould, thicker to the foot
+        x, y = r.randrange(im.w), int(2 * h * r.random() ** 0.6)
+        blend(im, x, min(y, 2 * h - 1), (62, 80, 48), r.uniform(0.3, 0.75))
+    for x in range(im.w):
+        for k in range(r.randrange(3, 11)):
+            blend(im, x, im.h - 1 - k, (50, 62, 38), 0.55 * (1 - k / 11))
+    im.noise(3, seed)
     return im
 
 
@@ -703,6 +792,9 @@ def make(out):
     two("AJ28MCT", bin_side(T))
     two("AJ28MCN", bin_side(N))
     two("AJ28MHT", handle())
+    for k, w, h, seed in (("E", 48, 36, 2985), ("F", 32, 32, 2987), ("J", 40, 24, 2989), ("K", 32, 24, 2991), ("L", 40, 36, 2993)):
+        two(f"AJ28M{k}T", porters_crate(w, seed))
+        two(f"AJ28M{k}N", sunk_crate(w, h, seed))
     two("AJ28MRB", rubble_side(2973))
     two("AJ28MRC", rubble_side(2975))
     two("AJ28MRD", rubble_dust())
