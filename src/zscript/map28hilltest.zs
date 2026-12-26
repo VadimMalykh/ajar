@@ -11,6 +11,7 @@
 //     door (shut without the lever, open at both times with it; its words THEN and NOW), the store's secret, a monster
 //     killed THEN on the hillside (its old corpse NOW on the ground)
 //   8 views (tools/smoke_MAP28_8.cfg shoots at 70 n where a view is named)
+//   90 the hill's pictures paired with MAP07's (tools/board28_pairs.sh)
 // NOW's coordinates; THEN y + 4096. Stage 3's modes are 9, 10 and 11 (map28depottest.zs).
 
 class Map28HillTest : EventHandler
@@ -34,7 +35,7 @@ class Map28HillTest : EventHandler
 	int viewN;
 	Map28Hoist hoist;
 
-	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (k == 7 || k == 8 || k == 16) && level.mapname ~== "MAP28"; }
+	bool Testing() { int k = CVar.GetCVar("ajar_autotest").GetInt(); return (k == 7 || k == 8 || k == 16 || k == 90) && level.mapname ~== "MAP28"; }
 	bool Seg(int n)
 	{
 		bool now = tic >= cur && tic < cur + n;
@@ -171,6 +172,7 @@ class Map28HillTest : EventHandler
 		if (mode == 7) Edges(mo);
 		else if (mode == 8) Views(mo);
 		else if (mode == 16) { GoodsCellar(mo); if (At()) Done(); }
+		else if (mode == 90) Pairs28(mo);
 		Drive(mo);
 	}
 
@@ -1052,6 +1054,41 @@ class Map28HillTest : EventHandler
 		for (int k = 0; k < 2; k++) for (int n = 0; n < 5; n++)
 		{
 			if (At()) { if (k + n == 0) { Unhang(); h.carried = null; } View(mo, String.Format("the court's steps, from the top step %s, at %d", k ? "THEN" : "NOW", 270 - 45 * n), (-432, 1744 + (k ? OFF : 0)), 270 - 45 * n, 0); }
+			if (Seg(69)) {}
+		}
+		if (At()) Done();
+	}
+
+	// === MODE=90 ====================================================================================================
+	// The hill's paired pictures (tools/board28_pairs.sh; MODE 90 here and on MAP07, map07test.zs): the same ten spots, NOW's coordinates, in both maps: 0 to 4
+	// the court's west wall, 5 to 9 the building behind the knoll. x, y, angle, pitch; keep it the same as map07test.zs's
+	static const double PAIRS[] = { -600, 2330, 231, 0,   -620, 1850, 180, 0,   -432, 2030, 205, 0,   -432, 1744, 180, 0,   -432, 1744, 225, 0,
+	                                250, 2640, 150, 0,   -850, 2380, 62, 0,   -300, 2370, 90, 0,   160, 2330, 90, 0,   -800, 1900, 62, 0 };
+	void Pair(Actor mo, int i, double dy, string what)
+	{
+		Vector2 p = (PAIRS[i * 4], PAIRS[i * 4 + 1] + dy);
+		View(mo, String.Format("pair %s_%d %s", i < 5 ? "court" : "knoll", i % 5 + 1, what), p, PAIRS[i * 4 + 2], PAIRS[i * 4 + 3]);
+		Info(String.Format("spot (%d,%d) floor %d light %d", p.x, p.y, FloorAt(p), level.PointInSector(p).lightlevel));
+	}
+	// The bridge blown first: in MAP07 it lies in the ravine. The 13th from all ten spots, then the knoll's five by day
+	void Pairs28(Actor mo)
+	{
+		if (Seg(15)) {}
+		// (he stands on the 13th at once: the company that comes after him, -nomonsters or not, and its words are gone by the first view)
+		if (At()) { mo.bInvisible = true; felled.Activate(mo); Pose(mo, PAIRS[0], PAIRS[1] + OFF, PAIRS[2]); }
+		if (Seg(208)) {}
+		if (At())
+		{
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			Array<Actor> gone;
+			while (a = Actor(it.Next())) if (!a.player && (a.bIsMonster || a.bMissile)) gone.Push(a);
+			for (int i = 0; i < gone.Size(); i++) { gone[i].ClearCounters(); gone[i].Destroy(); }
+			Info(String.Format("pairs: %d monsters taken away", gone.Size()));
+		}
+		for (int i = 0; i < 15; i++)
+		{
+			if (At()) Pair(mo, i < 10 ? i : i - 5, i < 10 ? OFF : 0, i < 10 ? "map28" : "map28day");
 			if (Seg(69)) {}
 		}
 		if (At()) Done();
