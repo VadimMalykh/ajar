@@ -8,3 +8,19 @@ class Map28DeskLamp : Actor
 	Default { Radius 6; Height 16; Scale 0.5; +NOBLOCKMAP +NOINTERACTION +DONTSPLASH }
 	States { Spawn: AJ8L A -1 Bright; Stop; }
 }
+
+// THEN, the theatre's foyer by night (task map28-mends, 2026-12-26; PLAN.md, "MAP28: the walk's mends";
+// tools/map_return_theatre.py night_light): the standard lamp, a silk shade on a gilt column, to a body what the floor lamp
+// it stands for was (Doom's 2028: 16 wide, 48 high, solid)
+class Map28FoyerLamp : Actor
+{
+	Default { Radius 16; Height 48; ProjectilePassHeight -16; Scale 0.5; +SOLID }
+	States { Spawn: AJ8M A -1 Bright; Stop; }
+}
+
+// ... and the gilt bracket on the walls, two shaded candle lamps (its height the map's)
+class Map28WallLamp : Actor
+{
+	Default { Radius 2; Height 8; Scale 0.5; +NOGRAVITY +NOBLOCKMAP +NOINTERACTION +DONTSPLASH }
+	States { Spawn: AJ8M B -1 Bright; Stop; }
+}
