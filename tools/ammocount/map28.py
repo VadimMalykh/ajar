@@ -9,8 +9,8 @@
   places     what he holds coming into the places the fought walk loses
   start      short by, for one who brings 50 shells, 200 bullets and 0, 20 or 50 rockets
   edge       the worst aim with which he is never short
-  mend       the level as it is (since 2026-12-25 with the second of PLAN.md's two options built: the plasma rifle and its cells) against the level without those
-             five things, as it was counted first; without the box of shells laid for the arrival (task map28-night-company, 2026-12-25); and without that and the four
+  mend       the level as it is; with the five things of the second of PLAN.md's two options (the plasma rifle and its cells), which lay in it from 2026-12-25 to
+             12-26; without the box of shells laid for the arrival (task map28-night-company, 2026-12-25); and without that and the four, as it was counted first
   needs      the last part's model (tools/puzzle28.py, tools/ mounted at /tools): which of its three fights a way out must meet
 NOW's coordinates throughout: AFTER is 4096 south, THEN (the 13th) 4096 north, the 15th 8192 north (map_return.py).
 A shell is 70 of health, a bullet 10, a rocket 100, a cell 22 (budget.py)."""
@@ -139,7 +139,7 @@ def dead(ms):
     return c
 
 # --- the pick-ups -----------------------------------------------------------------------------------------------------------
-# the five things laid for a pistol start (map_return.py; PLAN.md, "MAP28: the plasma rifle and its cells, as built"): kind, NOW's x and y, time
+# the five things laid for a pistol start on 2026-12-25 and out of the map again on 12-26 (PLAN.md, "MAP28: the plasma rifle and its cells, as built"): kind, NOW's x and y, time
 BUILT = {(2004, 168, 3864, A), (17, 224, 3784, A), (2049, 312, 3816, A), (17, -280, 3360, T), (17, -232, 3360, T)}
 BOX = (2049, 1472, 4414, T)                       # the box of shells for the arrival, in the check frame's room (map_return.py, ARRIVAL_SHELLS)
 ASIDE_FOR = 320                                   # MAP29's and MAP22's
@@ -169,10 +169,10 @@ def off_at(ty, x, y, t, v):
     return TH if x > 3280 and x < 5000 else ST1 if x > 5000 else RUIN if t == N else LANE
 
 # --- the way reckoned --------------------------------------------------------------------------------------------------------
-def sim(aim=1.25, sk=3, name='walk', start=(0, 50, 0, 0), hall=False, aside=False, secrets=False, stand=False, first='ro', extra=(), less=(), skip=(), drops=True, chat=False, own=None, built=True, box=True):
+def sim(aim=1.25, sk=3, name='walk', start=(0, 50, 0, 0), hall=False, aside=False, secrets=False, stand=False, first='ro', extra=(), less=(), skip=(), drops=True, chat=False, own=None, built=False, box=True):
     """map27.py's: he goes the visits in order; in each he takes half of what he passes before the fight, the rest and what the dead leave after half of it; he pays `aim` of
     damage for a point of health: rockets (with the launcher) at what has 300 of health or more, then shells, then bullets (first='full': what he has most of for its limit).
-    50/200/50/300, twice with a backpack; cells only with a plasma rifle, as rockets, and what is left of them last. `hall`: the start's hall gone round. `extra`: (visit or visits, kind) laid at its far end. `less`: (company, kind) left out. `skip`: companies he runs past. `built`: False, without BUILT; `box`: False, without BOX. Short: the health left unpaid, in shells."""
+    50/200/50/300, twice with a backpack; cells only with a plasma rifle, as rockets, and what is left of them last. `hall`: the start's hall gone round. `extra`: (visit or visits, kind) laid at its far end. `less`: (company, kind) left out. `skip`: companies he runs past. `built`: with BUILT (`mend` lays them); `box`: False, without BOX. Short: the health left unpaid, in shells."""
     fac = {1: 1.5, 2: 1.25}.get(sk, 1); comp = {k: list(v) for k, v in monsters(sk).items()}
     for c, k in less: comp[c].remove(k)
     items = []
@@ -309,8 +309,9 @@ if __name__ == '__main__':
     if what == 'edge':
         for o in ORDERS: print(o, f"never short up to {edge(name=o):.2f}; with what lies aside {edge(name=o, aside=True):.2f}; with the secrets {edge(name=o, aside=True, secrets=True):.2f}")
     if what == 'mend':
-        assert BUILT | {BOX} <= {(ty, x, y, t) for ty, x, y, t, *_ in ITEMS}, 'the five things or the box are not where BUILT and BOX say'
-        for n, b, bx, no in (('as it is', True, True, ()), ("without the arrival's box", True, False, ()), ('without the five things and the box', False, False, ()), ('without the arrival and its box', True, False, (CO[13],))):
+        AT = {(ty, x, y, t) for ty, x, y, t, *_ in ITEMS}; assert BOX in AT and not BUILT & AT, 'the box is not where BOX says, or the five things lie in this TEXTMAP'
+        g.TH += [{'type': ty, 'x': x, 'y': y + t, f'skill{SK}': True} for ty, x, y, t in BUILT]; ITEMS = things()
+        for n, b, bx, no in (('as it is', False, True, ()), ('with the five things', True, True, ()), ("without the arrival's box", False, False, ()), ('without the arrival and its box', False, False, (CO[13],))):
             f = lambda aim=1.25, sk=SK, o='walk', **k: sim(aim, sk, o, ST, built=b, box=bx, skip=no, **k)
             print(f"{n:34}", ' | '.join(f"{o} {' '.join('%3.0f' % f(a, o=o)[0] for a in (1.25, 1.6))} never to {edge(name=o, built=b, box=bx, skip=no):.2f}" for o in ORDERS))
             for a in (1.25, 1.6): print(f'      {a} walk:', [(q.split(': ')[0], c) for q, c in f(a)[1]], 'ends', s4(f(a)[2]))

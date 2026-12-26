@@ -337,13 +337,10 @@ BACKPACK = 8
 SUPPLIES_T = [
     # backstage, before the house: what the house needs (revenants, knights, a mancubus, cacodemons at range)
     (SHELL_BOX, 2200, 944, "green room"), (MEDIKIT, 2290, 944, "green room"), (GREEN, 2250, 1100, "green room"),
-    # the rocket launcher on his way to the corridor, its rockets by the shells, before him as he comes out of tunnel 1
-    # (task map30-ammo-way, 2026-12-25: until then in the star's room, which he passes at right angles)
-    (LAUNCHER, 2215, 1030, "green room"), (ROCKET_BOX, 2330, 944, "green room"), (ROCKET, 2236, 944, "green room"),
-    (ROCKET, 2254, 944, "green room"),
     (SHELLS, 1250, 1320, "dressing room 1"), (SHELLS, 1310, 1320, "dressing room 1"), (MEDIKIT, 1200, 1150, "dressing room 1"),
     (AMMO_BOX, 1600, 1320, "dressing room 2"), (STIM, 1660, 1320, "dressing room 2"),
-    (MEDIKIT, 1880, 1300, "the star's"),
+    (LAUNCHER, 1920, 1320, "the star's"), (ROCKET_BOX, 1990, 1320, "the star's"), (ROCKET, 1816, 1180, "the star's"),
+    (ROCKET, 1816, 1220, "the star's"), (MEDIKIT, 1880, 1300, "the star's"),
     # the house: on the stage's back and in the pit, so that he must move to resupply
     (ROCKET_BOX, 1760, 320, "the stage's back"), (SHELL_BOX, 1760, 200, "the stage's back"),
     (STIM, 1760, 440, "the stage's back"), (STIM, 1760, 490, "the stage's back"),

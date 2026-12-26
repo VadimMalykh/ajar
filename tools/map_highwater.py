@@ -3482,15 +3482,6 @@ m.thing(64, 288, MAPSPOT, id=3171, args=(round(_hr["the key: GREEN in 161, BLANK
                                          round(_hr["cut at 164, the buckets: BLANK 164-163"][0][1] * 100),
                                          round(_hr["cut at 164, the buckets: BLANK 164-163"][0][2] * 100)))
 
-# --- for a pistol start (PLAN.md, "MAP20: the plasma rifle and box of shells on the walkway, as built"): the cooling
-# hall runs dry, its cells open, and he was 8 shells short there in every order, with cells in hand and no gun for them.
-# On every skill a plasma rifle and a box of shells on the walkway's west end (floor 104, C's brim 100: dry at every
-# level), side by side across the way in from the pump house and seen through it: who walks in between them has both.
-# The upper yard's rifle stays. After every other thing, so that nothing placed before moves
-for _kind, _x, _y in ((2004, 2336, 680), (2049, 2336, 728)):
-    assert all(math.dist((_x, _y), (_t["x"], _t["y"])) >= 48 for _t in m.things if _t["type"] != MAPSPOT), (_kind, _x, _y)
-    m.thing(_x, _y, _kind)
-
 if __name__ == "__main__":
     import sys
     if "-m" in sys.argv:

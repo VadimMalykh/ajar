@@ -8,7 +8,7 @@ geometry map29.py's, both imported; here are only MAP21's way, its places and it
   sim        short by, at 1, 1.25, 1.6, 2, with the cyberdemon fought and passed, on the way and with the places off it; the worst aim never short
   stops      each place off the way by itself: what it gives, and the shorts with it
   orders     every order of the parts (RED before the lobby, BLUE before the hall): the least and the most he is short by, and the door model's own order
-  built      the map as it is, and without the two things of 2026-12-25 (BUILT: PLAN.md's option 1, built), for the walk's order and over every order
+  mend       the map as it is, and with the two things that lay in it from 2026-12-25 to 12-26 (BUILT: PLAN.md's option 1), for the walk's order and over every order
   places     what he holds coming into the places the fought walk loses or runs dry in
   skills     the same shorts on the other skills
              (COME=1: the bay's and optics' standing companies come out to the corridor as he first walks it)
@@ -24,7 +24,7 @@ w.HP[16] = 4000; w.NM[16] = 'cyberdemon'; w.IT[2047] = 'cells 20'
 HP, NM, AM, IT, DR, KINDS, worth = w.HP, w.NM, w.AM, w.IT, w.DR, w.KINDS, w.worth
 ASIDE_FOR = 320
 
-# the mend, built (task map21-pistol-start, tools/map_longrun.py): the plasma rifle before 103, the box of shells in the vestibule, both NOW
+# the mend, as task map21-pistol-start laid it (out of the map again 2026-12-26 on Vadim's word): the plasma rifle before 103, the box of shells in the vestibule, both NOW
 BUILT = {'the rifle': (2004, 1400, 464), 'the box': (2049, 1136, 352)}
 
 def extract(pk3, out):
@@ -246,11 +246,12 @@ if __name__ == '__main__':
         row('the way')
         for n, (p, after, c) in OFFWAY.items(): print(s4(lie(p)), f"= {worth(lie(p)):.0f} sh"); row(n, (n,))
         row('the three open rooms', tuple(n for n, z in OFFWAY.items() if z[2] == 1))
-    if what == 'built':
-        row('as built')
-        assert all(any(t[:3] == b for t in ITEMS) for b in BUILT.values()), 'the two things are not in this TEXTMAP'
-        for n, gone in (('without the box', ('the box',)), ('without the rifle', ('the rifle',)), ('without both, as first counted', tuple(BUILT))):
-            w.ITEMS = [t for t in ITEMS if t[:3] not in [BUILT[k] for k in gone]]; row(n)
+    if what == 'mend':
+        assert not any(t[:3] == b for t in ITEMS for b in BUILT.values()), 'the mend lies in this TEXTMAP'
+        row('as it is')
+        g.TH += [dict(type=ty, x=x, y=y) for ty, x, y in BUILT.values()]; ALL = things()
+        for n, laid in (('with the rifle', ('the rifle',)), ('with the box', ('the box',)), ('with both, as built 2026-12-25', tuple(BUILT))):
+            w.ITEMS = [t for t in ALL if t[:3] not in [BUILT[k] for k in BUILT if k not in laid]]; row(n)
         w.ITEMS = ITEMS
     if what == 'places':
         for more in (0, 1):

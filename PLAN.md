@@ -352,23 +352,34 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
   fights that cannot be won on the supplies given (`budget.py` counts, nobody has fought).
-  *Wired so far: MAP17, MAP30, since 2026-12-24 MAP21 and MAP29, and since 2026-12-25 MAP20, MAP22, MAP23, MAP24, MAP27 and MAP28*
-  (`tools/fought.sh`; "The fought walk: MAP21's and MAP29's walks" and the six walks' own sections, at the end); the
-  other maps not yet (19, 25 need their legs walked first).
-- **A pistol start counted, map by map** (the rule in "Combat", Vadim 2026-12-25). Counted so far, each from the pistol and 50 bullets,
-  short by at 1.25 on skill 3, the way only: **MAP27** 0 (with its three boxes of shells), **MAP29** 0, **MAP30** 0 (as built, the market passed by),
+  *Wired so far: MAP17, MAP30, since 2026-12-24 MAP21 and MAP29, since 2026-12-25 MAP20, MAP22, MAP23, MAP24, MAP27 and MAP28,
+  and since 2026-12-26 MAP19 (MODE 66) and MAP25 (MODE 68)*
+  (`tools/fought.sh`; "The fought walk: MAP21's and MAP29's walks" and the walks' own sections, at the end); the
+  other maps not yet.
+- **A pistol start counted, map by map** (the rule in "Combat", Vadim 2026-12-25).
+  **STOPPED, Vadim, 2026-12-26: no map is changed for a pistol start any more until he says so.** His words: "I'm not sure
+  about pistol start. All that maps so far I always played from pistol start and all worked. Now you start changing and
+  I'm not sure, I don't want to oversimplify it also. [...] For now stop modify more maps for pistol start."
+  Seven maps had been changed by then (MAP19, 20, 21, 23, 27, 28, 30). **All seven were put back as they had been the same day, on his
+  word**: "Yes, take that changes out" (MAP19, MAP20; task `pistol-mends-out-19-20`) and "Yes, take the other five out as well" (MAP21,
+  MAP23, MAP27, MAP28, MAP30; task `pistol-mends-out-5`); the two sections "the pistol-start changes taken out again", at the end, say
+  what went out. MAP28 keeps the box of shells of `map28-night-company`: it came with that task's three imps and demon, not from a count.
+  Counted and not changed: MAP17, MAP22, MAP24, MAP29. Until his word: a count may still be made and a fought walk wired (test code),
+  but a count that comes out short is written down and told to him, not mended. Claude's reading, to which he answered "take that
+  changes out": the fought hand plays worse than he does (no cover, only what lies on its way) and the count is stricter than play
+  (every monster on the way killed, side rooms left out, 1.25), so the two find blockers and do not judge balance; his play does.
+  Counted so far, each from the pistol and 50 bullets,
+  short by at 1.25 on skill 3, the way only: **MAP27** 57 (not mended, on his word), **MAP29** 0, **MAP30** 74 (33 with the rooms AFTER looked into; not mended, on his word),
   **MAP22** 0 if he goes NOW first at the turn, 36 if he stands THEN and fights the two waves first (its station NOW is not in the count),
-  **MAP21** 0 in all 180 orders (with its plasma rifle and box of shells, built 2026-12-25; was 113), **MAP28** 0 in its three orders (with
-  its plasma rifle, three cell packs and box of shells, built 2026-12-25; was 134; to be counted again with the four of `map28-night-company`,
-  by that task), **MAP17** 0 in all 120 orders (nothing built for it; up to 14 in some orders for one who leaves what lies far off his way),
-  **MAP23** 0 in all 20 orders, the whole house coming at his first shot, also if he is drawn to the big run's gateway at the start (with its
-  plasma rifle and cell pack in the hall, built 2026-12-25; was 4, 0 to 28, and 22, 0 to 46), **MAP24** 0 in all nine orders (nothing built
-  for it; not yet held against fought runs), **MAP20** 0 in all 1,024 orders (with its plasma rifle and box of shells on the cooling hall's
-  walkway, built 2026-12-26; was 8, 8 to 73; held against its fought walk, MODE 64, six runs: with the launcher fetched too no death comes with
-  nothing left to fire),
-  **MAP19** 0 in all 126 orders, also for one who leaves the cellar's rifle and what lies far off his way (with its backpack moved from the first
-  office into the gallery and a plasma rifle in the east yard, built 2026-12-26; was 58, 0 to 81; not yet held against fought runs). The others
-  are not counted: 18, 25, 26 and 31 to 34 have no fought walk either; 1 to 16 were never counted. **C**.
+  **MAP21** 113 (65 to 134 over its 180 orders; not mended, on his word), **MAP28** 120, 112 and 108 in its three orders, with the four of
+  `map28-night-company` and the box of shells laid for them (134 before those; not mended, on his word), **MAP17** 0 in all 120 orders (nothing built for it; up to 14 in some orders for one who leaves what lies far off his way),
+  **MAP23** 4 (0 to 28 over its 20 orders), the whole house coming at his first shot, and 22 (0 to 46) if he is drawn to the big run's gateway at
+  the start (not mended, on his word), **MAP24** 0 in all nine orders (nothing built
+  for it; not yet held against fought runs), **MAP20** 8 in the walk's order, 8 to 73 over 1,024 (not mended, on his word; its fought walk: MODE 64),
+  **MAP19** 58 in the walk's order, 0 to 81 over 126 (not mended, on his word; its fought walk: MODE 66),
+  **MAP25** 589 in the walk's order, 589 to 616 over 20, with the rooms it does not go into left out (among them the launcher's and the plasma rifle's); 211 if he steps
+  into the offices beside the spine, 17 with every room gone into (told, not mended; its fought walk: MODE 68). The others
+  are not counted: 18, 26 and 31 to 34 have no fought walk either; 1 to 16 were never counted. **C**.
 - ~~**MAP23's fought walk (MODE 60): the hall's step failed in 1 run of 6** (2026-12-25)~~ **Done the same day** (task `fought-map23-hall`, "The
   fought walk: MAP23's hall step", at the end): the hand fetched the shells in the guards' antechamber from the hall, woke the guards and met them
   in the passage. Its errands keep out of there now until he stands inside.
@@ -489,9 +500,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 ### MAP20 "High Water"
 
 - **The ammunition, counted 2026-12-25: short from a pistol start**, by 8 shells at a fair aim in the walk's order (8 to 73 over the orders), as the cooling
-  hall runs dry and its cells open ("MAP20's ammunition counted against its monsters", at the end). **Owed: the mend.** Proposed: a plasma rifle and a box
-  of shells on the walkway, where he comes into the cooling hall: 0 in every order. The cross-check against fought runs is to come (the walk is being
-  wired in the task `fought-map20`). **C**.
+  hall runs dry and its cells open ("MAP20's ammunition counted against its monsters", at the end). **Not mended, on Vadim's word**
+  (2026-12-26: "Yes, take that changes out"): a plasma rifle and a box of shells on the walkway were built that day and taken out again ("MAP19 and MAP20:
+  the pistol-start changes taken out again", at the end). Its fought walk is MODE 64. **C**.
 - The cell under the deep end was built 2026-12-02 ("MAP20: the cell under the deep end (built
   2026-12-02)"), with a second answer to it accepted ("The race", there).
 - The more active music for the second half (Vadim, 2026-12-02, owed for a few hours: "let's do music too, not
@@ -548,9 +559,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   frame, a rough version" and "The test frame in MAP25 and MAP28 (the second stage)", at the end. Not taken: B (the way
   out as a fourth long cause, NOW), and that he must leave with the clocked door in hand.
 - ~~**The ammunition, counted 2026-12-25: short from a pistol start**, by 113 shells at a fair aim~~ ("MAP21's ammunition counted against its monsters", at
-  the end). **Built the same day** (task `map21-pistol-start`): a plasma rifle NOW before 103, beside the corridor's chaingun, and a box of shells NOW in the
-  vestibule. The count now reads **0 in all 180 orders** at a fair aim, the cyberdemon killed; at 1.6 25 (0 to 68). "MAP21: the plasma rifle in the corridor
-  and the vestibule's shells, as built", at the end.
+  the end). Mended the same day (task `map21-pistol-start`: a plasma rifle before 103, a box of shells in the vestibule) and **taken out again 2026-12-26 on
+  Vadim's word** ("the pistol-start changes taken out again", at the end): the count reads 113 (65 to 134) again. **Not mended, on his word; nothing owed.**
 
 ### MAP22 "Day Return"
 
@@ -705,8 +715,8 @@ of the lobby on its side, of room 106 after its three mends and of the lobby's f
 stock rigs in the whole map, the keepers' specimen room, the bone room's revenants as mounted. **MAP23 owes nothing
 of its own**; the one thing open that is named here is MAP27's (the keepers' things on the eve: "Owed", MAP27).
 ~~Short from a pistol start by 4 shells at a fair aim, up to 28 in the worst order, before the launcher and the plasma rifle are his ("MAP23's ammunition
-counted against its monsters", at the end).~~ **Built 2026-12-25** (task `map23-pistol-start`): a plasma rifle and a cell pack in the hall, inside the front door; 0 in
-every order ("MAP23: the plasma rifle in the hall, as built", at the end).
+counted against its monsters", at the end).~~ Mended 2026-12-25 (task `map23-pistol-start`: a plasma rifle and a cell pack in the hall) and
+**taken out again 2026-12-26 on Vadim's word** ("the pistol-start changes taken out again", at the end): 4 (0 to 28) again. **Not mended, on his word; nothing owed.**
 
 - ~~**The stones go; the stock rigs bring the animals** (Vadim, 2026-12-20: "maybe we could figure out the way to
   get rid of that stones, and use something built after that rig2, that can get more anymals from the future?").~~
@@ -1148,10 +1158,10 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - ~~**The ammunition, counted 2026-12-25** ("MAP27's ammunition counted against its monsters", at the end): begun with a pistol the necessary
   way is short by 57 shells at a fair aim, 45 of them on the eve, where nothing lies; with every room looked into by 10, with the
   secrets by 0; from MAP25 with 36 shells and 200 bullets by 0. The cyberdemon is passed, not killed. **Waits for his word:** whether a pistol start of MAP27 has to work; if so,
-  option 1b (a box of shells by the shotgun, two in the gatehouse on the eve: short by 0). Nothing built. **C**.~~ **Answered 2026-12-25** ("Every map should work from pistol start") **and built** the same day, option 1b, three boxes of shells (task
-  `map27-pistol-start`; "MAP27: shells for a pistol start, as built", at the end): short by 0 on skills 1 to 3, a pistol start on the way only. **Left:** "Night
-  shift" (skill 4) is still short by 129 (188 before), its 289 monsters; seven boxes more on that skill alone would bring it to 1, eight to 0:
-  proposed there. Asked of him 2026-12-25: "Left it as it is, I'll try and say later": **not built, waits for his word after his play on Night shift.** **C**.
+  option 1b (a box of shells by the shotgun, two in the gatehouse on the eve: short by 0). Nothing built. **C**.~~ Built 2026-12-25 (task
+  `map27-pistol-start`, three boxes of shells) and **taken out again 2026-12-26 on Vadim's word** ("the pistol-start changes taken out again", at the end): short
+  by 57 on skill 3 again, 188 on "Night shift" (skill 4). **Not mended, on his word.** Night shift's own boxes (seven to eight on that skill alone, on top of the
+  three) were asked of him 2026-12-25: "Left it as it is, I'll try and say later": not built, nothing owed before his word.
 - ~~**Doom's own doors look medieval, not Doom's** (Vadim, 2026-12-20, same message: "that doors itself, looks
   more like something mideval, rather then doom's, right? Maybe we could rethink that later."). A new look for
   them, as a look board for his choice; with the item above, since what the door is decides how it looks.
@@ -1418,6 +1428,18 @@ builds it:
   door shut in it, at both times. On the 13th at night both maps show the place at the same time, so by "the same place is
   identical" one of them is wrong. Not changed: MAP07's high wall here would hide part of the wood, and by day the hills, from the
   top step. His to say which map is right; then a task of its own. **C**.
+  **Vadim, 2026-12-26, on the board (`court=map28`): MAP28's garden wall is right, MAP07 changes.** MAP07's court gets the garden
+  wall on its west side (152 high, the wood's tops over it, the stile's door), and its narrow way to the lane goes with the tall front:
+  what MAP07's play does with that squeeze is to be read from its generator and model first, and the way kept by other means if a step
+  needs it. A task of its own on MAP07, **not begun**. The pairs to check it by: `tools/board28_pairs.sh` (branch `map28-board`, MODE 90 in both maps).
+- **The building behind the knoll: MAP28's long front is right, MAP07 changes** (Vadim, 2026-12-26, on the board: `knoll=map28`). MAP07
+  has the narrow front (the knoll's north wall alone, `tools/map_hinges7.py` 605-619); it gets the long front across the hill's whole
+  north edge (`far_bank`, `tools/map_return_hill.py`). The option's text told him that the faces differ too (MAP28: green strips between
+  pale piers, lit windows by the door; MAP07: flat with slit windows): Claude on Fable's reading is that MAP07's front becomes MAP28's
+  whole, but for what MAP07's play has in it (the violet door in its east bay). A task of its own on MAP07, with the court's wall or
+  beside it, **not begun**.
+- ~~**The hill's night is darker in MAP28 than in MAP07**~~ (seen 2026-12-26 in the pairs: 120 against 150 on the grass, MAP28's court
+  walls and roof much darker, pools at its lamps). **Vadim, 2026-12-26, on the board (`night=leave`): MAP28 stays darker.** Closed; not a fault to mend.
 - ~~**The last part: the square at night, the bus, the night room** (owed; outline in "MAP28: Vadim's answers of
   2026-12-08; the last part", at the end). The level as built ends at a line across the lane: he read it as not
   finished ("At least there should be the bus, right. Or it's some alternative past? Also if it's exit already -
@@ -1493,7 +1515,7 @@ builds it:
     the papers' words are too small to read;~~ (both built 2026-12-25: the coat and a cap on pegs, bodies of slabs; the
     papers' words at twice the size). **Left**: the bus's pale doorway recesses (MAP28 lines 2 and 5, MAP22 doors 1 and 5, MAP30's
     doorways) are one thing in every map with the bus: a task of its own, to be agreed with the session that holds task
-    `bus-ends`; the theatre's foyer is very dark (seen 2026-12-25, not touched); ~~**the same
+    `bus-ends`; ~~the theatre's foyer is very dark (seen 2026-12-25, not touched)~~ (lit 2026-12-26 by its own lamps, task `map28-mends`); ~~**the same
     bus in MAP22 still has its plates over the doors**~~ (built 2026-12-12, task `map22-gate`: the plates beside
     doors 1, 2, 3, 5, 6, 7, 8 THEN, door 4's blank left over its door, the sheet `AJ28DT2`). ~~MAP29's square: the plates over the doors, the old sheet (`AJ28DT4`, N4 in row 4)~~ **Built
     2026-12-11** (task `map29-play4`): each door's plate beside it at the eye (`AJ28BP1..8`), the heads plain
@@ -1504,11 +1526,34 @@ builds it:
     step: sheets of every view of MODE 6, 8, 12, 17 and 28 from main's package (a worker; the sheets of `map28-steps-dress` went with its
     scratch folder), the session walks the map by them for bare places and for places that want another look, then the board as the
     earlier maps' ("as it is" a pick in every row; the Institute's and the square's walls stay their neighbours'), with **the building
-    behind the knoll, the long front or the narrow tower**, as one of its rows. Seen on the way, 2026-12-26: the theatre's foyer is very dark.
+    behind the knoll, the long front or the narrow tower**, as one of its rows. ~~Seen on the way, 2026-12-26: the theatre's foyer is very dark.~~
+    (Lit 2026-12-26, with the walk's other mends: "MAP28: the walk's mends", at the end.)
+    **Begun 2026-12-26** (task `map28-board`, unmerged until he has picked the looks): the walk of all 417 views is made; the board's page is
+    https://claude.ai/artifact/2rCXTJjKUJgBfZhuztr77Q (`tools/board28_page.py`, `tools/board28_rows.json` on the branch), with three rows so far,
+    all three picked by him the same day: `court=map28 knoll=map28 night=leave` (the two entries above "The dressing", and the night's). **Still to
+    come on the board**: the rows of looks for the five places that are MAP28's own (the low road, the goods cellar with the hoist, the back
+    lane's walls, the covered way, the porters' store: "as it is" and three looks, 1 brick, 2 the depot's paint and tile, 3 rock and timber;
+    look 1 and the switch `AJAR_LOOK28` built, looks 2 and 3 not begun), and a row for the bus's pale doorway recesses. What the walk
+    found broken or too dark is mended in task `map28-mends`.
+    **State at the end of 2026-12-26** (session "MAP28 owed items", second part): `map28-mends` is merged (812013c7; "MAP28: the walk's mends
+    (2026-12-26)", at the end). On the branch `map28-board` (worktree `.wt/ajar/map28-board`, unmerged, nothing uncommitted): the switch
+    `tools/look28.py` with its five groups, look 1 "Brick" (`tools/gfx_look28.py`, `tools/gfx_look28_1.py`; with the switch unset the package is
+    main's, byte for byte, as of be0273be), the board's tour MODE 18 (45 views) and `tools/board28_shots.sh`, the pairs (`tools/board28_pairs.sh`,
+    MODE 90 in MAP07 and MAP28), the page's generator, and the section "## Look: MAP28 (started 2026-12-26)" at the end of that branch's PLAN.md,
+    which says how looks 2 and 3 are written (the slots are also in the task's scratch, `l1/SLOTS.md`). The page shows the five rows with "as it is"
+    and look 1, and the three picked rows; **he has not picked the five rows yet**: he was told that a row where "as it is" or look 1 suits him
+    needs no look 2 or 3. **Next, in this order**: (1) merge main into `map28-board` (a conflict in `heap_pieces` of `tools/map_return_hill.py`:
+    keep the mends' `layers` and the board's `heap`, as that branch's PLAN.md says), build look 0 and look 1 again and shoot the board's views
+    again (the mends changed the back lane and the cellar's heap code; MAP28's pistol-start supplies are out, so the covered way's two cell packs
+    are gone from its views), regenerate the page (`python3 tools/board28_page.py tools/board28_rows.json <scratch> <scratch>/page`) and update the
+    artifact (slug 0ef7af9b-285d-4a0f-9d3f-06d28fd631c3; publish from a copy in the session's scratchpad); (2) looks 2 and 3, one worker each,
+    for the rows he has left without a pick; (3) the row for the bus's pale doorway recesses (two or three quick builds of `ajarmap.doorway`'s
+    trim; the pick then holds for MAP22 and MAP30 too); (4) his picks built in as `MIX` in `tools/look28.py`, the full round, the merge. Nobody has
+    seen the page drawn since its first version (checked in Chrome then; by script since).
 - **The fights** after the first are untuned; he played them all and named none but the start.
-- ~~Its ammunition is short from a pistol start~~ (counted 2026-12-25: by 134 shells' worth at a fair aim). **Built 2026-12-25** (task `map28-pistol-start`; "MAP28: the
-  plasma rifle and its cells, as built", at the end): a plasma rifle, a cell pack and a box of shells AFTER, two cell packs in the covered way THEN. The count now: short 0 at a fair
-  aim (1.25) on every skill and in all three orders; at the rule's aim (1.6) still short by 87 (was 245).
+- ~~Its ammunition is short from a pistol start~~ (counted 2026-12-25: by 134 shells' worth at a fair aim). Mended 2026-12-25 (task `map28-pistol-start`: a
+  plasma rifle, a cell pack and a box of shells AFTER, two cell packs THEN) and **taken out again 2026-12-26 on Vadim's word** ("the pistol-start changes taken out again", at the
+  end). The count now, with the night's company and its own box of shells, which stay: 120 at a fair aim in the walk's order (112, 108 in the others). **Not mended, on his word; nothing owed.**
 - ~~**Why there are monsters on the night of the 13th, and the end that reads as "solved"**~~ (decided with Vadim
   2026-12-21; "The forty-year door's day: two of him on the 14th", at the end). Vadim: "in
   map28 end somehow monsters still there THEN, even though I think I solved issue with experiment by hiding the
@@ -1815,13 +1860,9 @@ version, not the map. Owed**, each struck by the task that builds it:
     rooms AFTER; the market's sixteen come out into the street though "the market is a choice"; no launcher on the
     way. Claude's pick, put to Vadim on 2026-12-24 and **waiting for his word**: the market's company stays in until
     he steps in, the launcher AFTER into the green room, one box of shells by frame b; as a version for him to play
-    before any merge. Nothing built.~~ Built, task `map30-ammo-way`, 2026-12-25, merged on Vadim's word
-    without his play ("MAP30: the ammunition on the way, as built", at the end). What now waits for his play:
-    - **The market passed by**: nothing comes out of it as he goes down the street; the fight as he steps in, with
-      eleven of the sixteen standing elsewhere in the hall than before.
-    - **The launcher's place** in the green room AFTER, with its rockets: found in that dark room, and the star's
-      room without them.
-    - **The box of shells' place** by frame b NOW, beside the open leaf of the old YELLOW.
+    before any merge. Nothing built.~~ Built 2026-12-25 (task `map30-ammo-way`) and **taken
+    out again 2026-12-26 on his word** ("the pistol-start changes taken out again", at the end): 74 short again, 33 with
+    the rooms looked into; the market's sixteen come out into the street again. **Not mended, on his word; nothing owed.**
 - ~~**Secrets**, one a time at least~~ (the second version's stage 2 named them; left out of `map30-company`):
   designed 2026-12-19, four, one a time ("MAP30: the secrets, as designed", at the end); **built**, task
   `map30-secrets`, 2026-12-19 ("The secrets as built", after it): the kiosk NOW, the cold store THEN, the yard behind
@@ -2509,6 +2550,12 @@ One item at a time, each a task of its own, struck above when it is merged.
    MAP29, MAP22 (NOW first). 17's "next" is out of date: MAP21's three and MAP22's three are built (the station NOW
    too), MAP30's fought walk is done; of it stay MAP33's Pair (no design), MAP25's pocket, the walks not yet wired.
    Next of the counts: MAP17, then each map as its walk is wired ("All maps from 17 on", above).
+19. **2026-12-26, the pistol-start mends stopped** (Vadim: "For now stop modify more maps for pistol start"; he has always
+   played the maps from a pistol start "and all worked", and does not want them made too easy). 18's "a count that is
+   short is mended, not asked" does not hold until he says so: no map is changed for it. Seven maps had been changed
+   (MAP19, 20, 21, 23, 27, 28, 30); all seven were put back as they had been the same day, on his word ("A pistol start
+   counted" in "All maps from 17 on", above, and the two sections "the pistol-start changes taken out again", at the end).
+   The fought walks (test code) and the other items go on.
 
 ## Pitch
 
@@ -2575,7 +2622,9 @@ Enemy roster is designed around the door, not around damage numbers:
 - **Wardens** — cannot pass through doors at all; block frames with their bodies.
 - **Squatters** — live on a door's far side and come out when it is hung.
 
-**Every map works from a pistol start** (Vadim, 2026-12-25: "Every map should work from pistol start"). From the pistol and 50 bullets,
+**Every map works from a pistol start** (Vadim, 2026-12-25: "Every map should work from pistol start"). **Since 2026-12-26
+no map is changed for it until he says so** (Vadim: "For now stop modify more maps for pistol start"; "Owed", "All maps from
+17 on", "A pistol start counted"). From the pistol and 50 bullets,
 the necessary way with only what lies on it is not short of ammunition at a fair aim (1.25) on skill 3 ("Resident"), counted as in
 `tools/ammocount/`. A count that passes only with what he brings from the map before does not pass. Which maps are counted: "Owed",
 "All maps from 17 on".
@@ -75269,6 +75318,8 @@ of MODE 56 (70; 59 fights, died 9 times); MAP28 MODE 3 (140) and MODE 54 (140; 4
 
 ## MAP30: the ammunition on the way, as built (2026-12-25, task map30-ammo-way; a worker on Opus for Claude on Fable)
 
+**Taken out again 2026-12-26 on Vadim's word** (the section at the end).
+
 The pick of "MAP30's ammunition counted against its monsters", options 2 and 3a with one box of shells by frame b, on Vadim's yes.
 Merged on his word without his play ("merge map30, if something wrong fixes will be in a new session"). No door, key,
 frame, secret or sector changed; the model is as it was (6 door actions, 813 states, 0 stuck).
@@ -75974,6 +76025,8 @@ were: not viewed with glesview. MAP22's ammunition count (the section before thi
 
 ## MAP27: shells for a pistol start, as built (2026-12-25, task map27-pistol-start; a worker on Opus for Claude on Fable)
 
+**Taken out again 2026-12-26 on Vadim's word** (the section at the end).
+
 Option 1b of "MAP27's ammunition counted against its monsters" (above), on Vadim's word of 2026-12-25: "Every map should work from pistol
 start" (the rule: "Combat"). Three boxes of shells, on every skill. No monster, door, frame, key, secret or sector changed.
 
@@ -76154,6 +76207,8 @@ a box later instead of taking it full (on paper the 144 shells and 92 bullets lo
 
 ## MAP21: the plasma rifle in the corridor and the vestibule's shells, as built (2026-12-25, task map21-pistol-start; a worker on Opus for Claude on Fable)
 
+**Taken out again 2026-12-26 on Vadim's word** (the section at the end).
+
 The mend 1b of "MAP21's ammunition counted against its monsters" (above): the rifle added, not moved. Two things, NOW only, on every skill; no monster, puzzle, door,
 secret or other pick-up touched (the wad has main's vertices, lines, sides and sectors, and two things more, placed after the lodgers so that none before moves).
 
@@ -76332,6 +76387,8 @@ whether a rocket can be fired in the transit house (the hand's own killed it the
 **Checked.** The TEXTMAP is main's package's; the scripts were run in the `ajar-tools` image. No build, no other mode run: nothing in the package changed.
 
 ## MAP28: the plasma rifle and its cells, as built (2026-12-25, task map28-pistol-start; a worker on Opus for Claude on Fable)
+
+**Taken out again 2026-12-26 on Vadim's word** (the section at the end).
 
 Option 2 of the count above. Five things laid down in `tools/map_return.py` ("the things"), Doom's own kinds, on every skill; no monster, puzzle, door, secret or script changed.
 
@@ -76734,6 +76791,8 @@ waits; whether a guard gets loose. His health is not counted.
 **Checked.** The TEXTMAP is main's package's, and `map23.zs`, `then.zs`, `kennel.zs` and `ajar.zs` in it are this worktree's to the byte; the classic package's MAP23 gives the same result. The scripts ran in the `ajar-tools` image. No build and no run of the game: nothing in the package changed.
 
 ## MAP23: the plasma rifle in the hall, as built (2026-12-25, task map23-pistol-start; a worker on Opus for Claude on Fable)
+
+**Taken out again 2026-12-26 on Vadim's word** (the section at the end).
 
 "MAP23's ammunition counted against its monsters" (above) found the map short from a pistol start at the beginning only: his first shot in the hall wakes the whole house, and until the stalls' launcher he has the shotgun and the chaingun for it. Decided by Claude on Fable under Vadim's
 rule of 2026-12-25 (a count short from a pistol start is short: mended, not asked): that section's mend 1 with the cell pack, 1b. Mends 2 and 3 are not built. Two things, NOW, on every skill (`tools/map_sleepingdogs.py`, "for a pistol start"); no fight, door, line, secret or other
@@ -77993,6 +78052,8 @@ near, not checked for room: the builder's `mapcheck` and `thingcheck` do that.
 
 ## MAP19: the backpack in the gallery and the plasma rifle in the east yard, as built (2026-12-26, task map19-pistol-mend; a worker on Opus for Claude on Fable)
 
+**Taken out again 2026-12-26 on Vadim's word** (the section at the end).
+
 "MAP19's ammunition counted against its monsters" (above) found the map short in the garden from a pistol start. Decided by Claude on Fable under Vadim's rule of 2026-12-25 (a count short from a pistol start is mended, not asked): that section's mend 1. Mends 2 and 3 are not built.
 On every skill (`tools/map_paper.py`); no fight, door, line, secret or other pick-up touched, and the cellar's plasma rifle stays.
 
@@ -78069,6 +78130,8 @@ step's front is a plain line again, hung from its own top as MAP07's, and shows 
   `bandcheck.py` MAP28: no `AJ6XP` STEP left (26 on main's). The lowest step's corner looked at from the front and aslant, at both times and in MAP07: the band goes round it. MAP28 MODE 10 127, 0 failed.
 ## MAP20: the plasma rifle and box of shells on the walkway, as built (2026-12-26, task map20-pistol-mend; a worker on Opus for Claude on Fable)
 
+**Taken out again 2026-12-26 on Vadim's word** (the section at the end).
+
 The mend 1 of "MAP20's ammunition counted against its monsters" (above). Two things on every skill (`tools/map_highwater.py`, "for a pistol start"), placed after every other thing, so that none before moves;
 the upper yard's rifle stays, and no monster, water, door, secret or other pick-up is touched.
 
@@ -78122,6 +78185,452 @@ came in, as decided before: once the yard gate is raised `FoughtWay` goes to it 
 - The count on both built TEXTMAPs, with the wing and without: the same figures, the table above.
 - mapcheck 0 problems, thingcheck the same 3 lines as main's, itemcheck 0.
 - MAP20 MODE 1: 124 checks, 0 failed; MODE 2: 40 checks, 0 failed; both on the built package and again with the changed `map20.zs`. MODE 64: above.
+## The fought walk: MAP19's walk (2026-12-26, task fought-map19; a worker on Opus for Claude on Fable)
+
+The next map on the tool, after "The fought walk: MAP20's walk" (above). Test code only: no map, nothing a player meets.
+`tools/fought.sh MAP19 66 <out>`; a run is 65,000 to 68,000 tics, 35 to 40 minutes with other work on the machine (`TIMEOUT=7200` is safe; the 2400 of the script is not).
+
+**How it is wired.** As MAP20's MODE 64. `AjarFoughtWalk.On()` names it, so `ajar.zs` leaves the monsters in; the ambushers stay too (`keepAmbushers`). Mode 1's `Whole` sets him down
+before each frame and sends what it swaps out back to where it leant, so MODE 66 has ops of its own (`FoughtWay`, `map19.zs`), in mode 1's order and with its checks by their names. An op writes down errands
+(`Foot`, `Fetch`, `Bring`, `Enter`, `EnterFar`, `Lap`), `Feet` does them one after the other, and until they are done, and while the hand holds the walk, the ops' clock stands. Mode 1 is untouched. No god mode, no "no target",
+nobody taken out by the test.
+- *The legs*: the level as 135 points and 162 ways between them (`POINTS`, `WAYS`); a way may be one-way (a drop), open only with register N's steel up (`oN`), only with empty hands (the two squeezes, `e`), or lead through one of the
+  building's one-sided doorways (`cA`). The shortest is looked for from where he is, so a fight that took him elsewhere costs nothing. No nearer for four seconds: looked for anew; then given up, and the next check says so.
+- *Every door is carried from frame to frame in his hands*, one at a time. RED 101, then 103; GREEN 112 (taken down by its far side), 102, 113, 111; BLUE 104; TEAL 105 and 106; YELLOW into 113 for GREEN; ORANGE 107 and 108; VIOLET 190, PINK 191.
+- *A crossing* (`CrossTic`): to the point before the frame, straight on, and out of the doorway beyond. Three things a fight does to it are met: he is taken through before his time (that is the crossing), out again by the way he came
+  (in again), or set back into the doorway (on out of it).
+  One a fight takes back is not counted, and after a fight he waits one tic, in which the double turns with him.
+- *The laps* (`LapsTic`): east in the link hall and down in the tower until the pass itself says five and three; one too many, by a fight, is walked back.
+- *The hand's set-back.* When a fight takes him through a door, the hand puts him back where it left the walk; that is no walking, and the double's place (T) would be spoiled by it. `FoughtWaits` puts T back with him. (Seen in the covered way.)
+- *The registers* need the double 35 tics on the plate; if a fight comes, he stands there again after it.
+- *No set-down is left.* The checks are mode 1's by name but for `linkHall_outAtAWalk` (here `linkHall_outAgain`), and five more: GREEN's way back to the pond court and into 111, back through YELLOW, and T after each of the two laps. So 95 checks, not 90.
+
+**On the level's ways**: every leg of mode 1 can be walked as it is built, and every door carried; tried first with the monsters out (all 95 checks held), then with them in.
+
+**Three runs, from the pass hall to the way out** (each left for MAP20 by the night room, 0 of the walk's 95 checks failed). f fights, d deaths, else the least
+health; shells/bullets/rockets spent (no cell was ever fired); an area is where the fight began:
+
+| Area | run 1 | run 2 | run 3 | killed by |
+|---|---|---|---|---|
+| the pass hall | 4f d1, 20/5/0 | 7f, 29, 10/48/0 | 3f, 82, 17/9/0 | shotgun guy |
+| the forecourt | 1f, 100, 2/0/0 | 1f, 34, 3/0/0 | 1f, 100, 2/0/0 | |
+| the covered way | 3f d1, 32/32/0 | 8f d1, 36/14/0 | 3f, 31, 37/26/0 | chaingunner 2 |
+| the lobby | 9f, 27, 12/12/5 | 7f, 27, 6/6/4 | 9f d1, 6/24/0 | spectre |
+| the gallery | 13f d3, 38/54/0 | 13f, 23, 17/48/0 | 14f d2, 43/48/0 | revenant 3, baron 2 |
+| the reading corridor | 31f, 52, 34/66/0 | 12f, 20, 14/126/0 | 16f d2, 20/124/0 | revenant 2 |
+| the lane | 6f, 84, 17/160/0 | 6f, 39, 10/17/10 | 8f, 85, 35/181/0 | |
+| the link vestibule | 7f, 82, 13/13/0 | 4f, 89, 3/36/0 | 12f d1, 13/14/0 | revenant |
+| the stair hall, the grand stair | 7f, 100, 4/96/0 | 9f, 89, 8/94/0 | 7f, 25, 15/1/0 | |
+| the upper corridor, the drawing office, the offices | 17f, 82, 59/0/0 | 16f, 2, 33/61/0 | 12f, 56, 42/16/0 | |
+| the basement's stair room | 10f, 100, 29/81/0 | 10f d1, 24/72/0 | 10f, 98, 43/19/0 | chaingunner |
+| the link hall | 1f, 82, 6/0/0 | 1f, 98, 2/5/0 | 2f, 80, 6/13/0 | |
+| the pond court, the kiosk | 18f d4, 49/74/0 | 15f d5, 68/60/0 | 19f d5, 49/66/0 | archvile 7, hell knight 3, revenant, imp, chaingunner, cacodemon |
+| the tower yard, the water tower | 18f d1, 51/6/6 | 18f d3, 62/6/9 | 14f d2, 33/14/17 | hell knight 2, mancubus, cacodemon, demon, his own shot |
+| the garden | 9f d5, 11/28/8 | 9f d3, 13/34/10 | 17f d1, 25/0/6 | hell knight 4, mancubus 3, demon, revenant |
+| the garden steps, the canteen | 2f, 82, 6/0/0 | 2f, 95, 17/0/0 | 2f d1, 28/0/0 | baron |
+| the east yard, its strongroom | 9f d2, 45/0/6 | 5f d3, 47/0/0 | 8f d4, 20/24/0 | cyberdemon 4, archvile 3, hell knight 2 |
+| In all: fights, deaths | 165, **17** | 143, **16** | 157, **19** | |
+
+Killed 278, 261, 264 (73, 66, 54 of them by each other), taken out 24, 38, 32; never met 3, 5, 4. Tics 68,173, 64,685, 66,378.
+Shells 446, 379, 447 got and 428, 373, 435 spent; bullets 583, 595, 539 got and the start's 50, 627, 627, 579 spent; rockets 56, 60, 57 got and 25, 33, 23 spent; cells 300 got, none spent.
+At the end he holds 18, 6, 12 shells, 6, 18, 10 bullets, 31, 27, 34 rockets and 300 cells.
+
+**He ran dry in every run**: 11, 11 and 16 fights end with nothing he can fire in hand, and 7, 4 and 8 of the deaths are such (19 of 52), with 20 to 50 rockets and 300 cells on him and no gun for them. In two places:
+- *The way back for GREEN and over the balcony* (after the five laps: the link vestibule, the lobby, the gallery, the pond court's near bank), runs 1 and 3. Run 2 came through it with 48 bullets and 48 shells.
+- *The tower yard, from the first ORANGE leaf on, and the garden* to which he goes out of it for desk 4, all three; in run 3 as far as the canteen and the east yard. **This is the place that "MAP19's ammunition counted against its monsters" (task map19-ammo-count) finds short:
+  58 shells, 50 of them in the garden and 8 in the tower yard.** The first place that count does not find short at a fair aim; the hand shoots at more, and from farther, than it reckons with (not measured).
+- What he passes by: the launcher in the upper store (4288,5376), the plasma rifle at the basement's east end (1408,5248), the backpack (1408,3600). Mode 1's way goes to none of them, nor does the walk. The canteen's super shotgun (3456,2624) and the
+  strongroom's launcher (6512,3264) come into his hands only at VIOLET, after both dry places. So these runs say what happens to one who misses them, on the map as it was before any mend for a pistol start.
+
+*Lost in all three*:
+- **The pond court after GREEN is swapped for YELLOW** (3, 5, 5 deaths): what the balcony's fight left, an archvile, hell knights and cacodemons over the water, with 31 to 48 shells and the single shotgun: he lacks a better gun, not shells. The second death takes them out (the tool's rule).
+- **The garden and the tower yard** (6, 6, 3): hell knights, mancubi, demons, 6 of the 15 with nothing to fire and 4 with 2 to 4 shells left; the last three on the way back with PINK, with the launcher.
+- **The east yard at VIOLET** (2, 3, 4): the cyberdemon and an archvile, with 18 to 40 shells, the super shotgun and the launcher just found; in run 3 twice a hell knight before that, on the way in, the first time with nothing to fire.
+
+*Lost in one or two*: the covered way (runs 1 and 2): two chaingunners at the end of a long straight, 14 and 19 shells left. The gallery (runs 1 and 3), dry. The reading corridor in run 3: a revenant. The pass hall in run 1: a shotgun guy, in the first fight. The basement's stair room in run 2.
+
+**What they cannot tell**, beside what the sections before say. The order is mode 1's (VIOLET before PINK, its desks). The hand takes no cover and does not go nearer, and shoots from where it stands: 2,219 tics in the reading corridor in run 1. The secrets are not on the walk.
+Not run: the walk with the guns above fetched. The three runs above are on the map before its mend; the runs on the mended map stand below.
+
+**Checks.** Test code only, no map. A full build of the committed code (33684b80); against main's package at the branch's start (2026-12-26, 00:27) only `map19.zs` and `foughtwalk.zs` (its one line in `On()`) differ, the classic package not at all.
+The three runs above were made on that main package with the two files put in, before the build was done; its 8,606 entries are the build's, byte for byte. On the built package: MAP19 MODE 1: 90 checks, 0 failed, out by the way out, as on main's; MAP24 MODE 62 once: out for MAP25, 76 checks, 0 failed (27 fights, 9 deaths; 3 to 7 in the three runs of its own section).
+Main had moved by then (the stairs' walls, in MAP19's wad too; the hand's spare and step code): the runs below are on that.
+Before the three runs, two went the whole way (13 and 18 deaths, 0 and 1 checks failed; both dry in the garden too) and two were stopped: they gave the crossing its four mends. The failed checks were the walk's own doing, none the level's.
+
+### After the mend for a pistol start (the same day)
+
+The same walk, not a line of it changed, on the map as "MAP19: the backpack in the gallery and the plasma rifle in the east yard, as built" (above) left it: a copy of main's package built from 6db6435d, with this branch's `map19.zs` and `foughtwalk.zs`,
+as merged with that main, put in. **He takes both by himself**, in all three runs: the backpack in the gallery on his way to GREEN's far side (about tic 6,500), the rifle in the east yard before he takes GREEN down (about tic 10,500). No fetch was added.
+The cellar's rifle and the upper store's launcher stay where they are, as before.
+
+**He is no longer dry anywhere.** All three left for MAP20, 0 of 95 checks failed. Fights / deaths / fights that end with nothing he can fire:
+
+| Steps | before: run 1, 2, 3 | after: run 1, 2, 3 |
+|---|---|---|
+| to the parting and the lobby | 11/2/0, 17/1/0, 11/0/0 | 10/0/1, 10/0/1, 8/0/0 |
+| GREEN by the reading corridor, the east yard, the lane | 35/0/0, 21/0/0, 19/2/0 | 23/0/0, 20/0/0, 23/0/0 |
+| the stair hall to the laps | 55/0/0, 52/1/0, 54/0/0 | 44/0/0, 44/0/0, 62/0/0 |
+| **the way back for GREEN, over the balcony** | 8/4/**5**, 2/0/0, 9/4/**8** | 13/0/0, 6/1/0, 3/1/0 |
+| the pond court, the kiosk | 15/3/0, 14/5/0, 14/5/0 | 11/4/0, 14/6/0, 20/3/0 |
+| **the tower yard, the garden** | 18/5/**4**, 16/4/**10**, 23/3/**3** | 20/0/0, 26/0/0, 28/0/0 |
+| **for VIOLET: the garden steps, the canteen, the east yard, the strongroom** | 14/2/**2**, 12/3/**1**, 17/5/**5** | 21/4/0, 23/5/0, 28/3/0 |
+| PINK, and out | 9/1/0, 9/2/0, 10/0/0 | 5/0/0, 4/0/0, 4/1/0 |
+| In all | 165/**17**/11, 143/**16**/11, 157/**19**/16 | 147/**8**/1, 147/**12**/1, 176/**8**/0 |
+
+- *The one dry row in runs 1 and 2* is the very first fight: the pistol's 50 bullets are shot before he picks the shotgun up. It costs no health, and no gun of the mend could be there.
+- *The least he has in hand in the places that were dry*: in the tower yard and the garden 94 shells, 51 bullets and 85 cells in run 1, 66 shells in run 2, 63 in run 3; for VIOLET 85, 55 and 64 shells.
+- Tics 69,557, 66,171, 70,666. Killed 289, 291, 307 (67, 75, 69 by each other), taken out 13, 22, 9 (before: 24, 38, 32).
+- Shells 375, 324, 364 got and 275, 262, 315 spent; bullets 625, 575, 580 got, 592, 605, 595 spent; rockets 73, 78, 78 got, 18, 32, 23 spent; **cells 960 got in each, 896, 960, 960 spent**.
+- At the end: 100, 62, 49 shells; 83, 20, 35 bullets; 55, 46, 55 rockets; 64, 0, 0 cells.
+
+*Where he still dies* (28 times), never for want of ammunition:
+- **The kiosk and the pond court at YELLOW** (4, 6, 3 deaths): the arch-vile, 11 of the 13; the hand takes no cover from it. He has 90 to 98 shells and 134 to 358 cells there.
+- **The east yard and its strongroom at VIOLET** (2, 4, 3): the cyberdemon 5, an arch-vile 2, a hell knight, an imp, with 80 to 96 shells and 66 to 78 rockets but 0 to 79 cells.
+- The garden steps and the canteen (2, 1, 0), the balcony's bank (0, 1, 1), the tower yard with PINK (0, 0, 1).
+
+MAP19 MODE 1 on the same package: 90 checks, 0 failed, out by the way out. MAP24 MODE 62 was not run again on it, and no full build was made of the merged branch.
+
+## Where the session "MAP20 mend and fought walks" of 2026-12-26 left off (Claude on Fable)
+
+Started by "Continue the plan's next steps from session 'Let's continue by plan'"; three workers on Opus. Its sections are the
+four above: MAP19's count, MAP19's mend, MAP20's mend, MAP19's walk.
+
+**Done, merged:**
+- **MAP20's mend** (`map20-pistol-mend`): a plasma rifle (2336, 680) and a box of shells (2336, 728) on the walkway's west end;
+  one clip in the cistern's wing (1640, 1200), classic package only, for `map_parts.py`'s check that the wing is not poorer than
+  the level without it. The count 0 in all 1,024 orders (was 8 to 73). MODE 64 fetches the launcher now: with the rifle and box
+  alone he was still dry behind the yard gate in all three runs; with the launcher no death comes with nothing left to fire.
+- **MAP19's count** (`map19-ammo-count`): 58 short in the walk's order, 0 to 81 over 126 orders. **MAP19's mend**
+  (`map19-pistol-mend`, Claude's pick, the count's mend 1): the backpack moved from the first office into the gallery
+  (1440, 3296), a plasma rifle in the east yard (7552, 3168). The count 0 in every order, also strict.
+- **MAP19's fought walk** (`fought-map19`, MODE 66): three runs before the mend and three after. The fights that ended with
+  nothing to fire went from 11, 11, 16 to 1, 1, 0 (the one left is the first, with the pistol); deaths from 17, 16, 19 to 8, 12, 8.
+  The hand takes the backpack and the yard's rifle by itself.
+
+**Vadim's stop, 2026-12-26** (in another session, in "Owed", "A pistol start counted"): no map is changed for a pistol start
+until he says so. Both mends above were in main before it came; they are among the seven he plays again.
+**Both mends were taken out again the same day on his word** (task `pistol-mends-out-19-20`, the section below): five are left to play again.
+
+**Next, startable without his word:** MAP25's fought walk and count (test code, no map changed). The pattern is MAP19's and
+MAP20's; the next free mode of the series is 68 (grep first). After its pocket something may follow him THEN. **A count that
+comes out short is written down and told to him, not mended.**
+
+**Seen, in the sections:** MAP19's hand still dies at the kiosk and pond court at YELLOW (the arch-vile; it takes no cover) and
+in the east yard and strongroom at VIOLET (the cyberdemon), not for want of ammunition. MAP20's four dry fights left are in the
+pump corridor, before either new thing, and in the boiler house before he has the launcher. MAP19's count is short again for one
+who finds no cells but the strongroom's and the kiosk's packs (79), and at 1.6 (34, 0 to 57).
+
+**Waits for his word:** whether MAP25 also shows them come through the machine by itself (Owed, MAP25); what he says of the
+seven maps changed for a pistol start.
+
+**For the flow:** both mends had the turn bring another task's code (the stairs' passes over all maps), so each was packed and
+checked twice; a pack takes 6 to 25 minutes now. A check chain stopped with TaskStop leaves its test container running: find it
+by its mounts (`docker inspect`) and stop it. Three fought runs side by side in their own containers went well at 25 GB free.
+
+## MAP19 and MAP20: the pistol-start changes taken out again (2026-12-26, task pistol-mends-out-19-20; a worker on Opus for Claude on Fable)
+
+Vadim, 2026-12-26: "Yes, take that changes out". He has always played these maps from a pistol start and does not want them made easier. The mends of "MAP19: the backpack in the gallery ..." and "MAP20: the plasma rifle and box of shells ..." (both above) are out; both maps are as at main's b2ea068c, as far as these two go.
+
+**Out.** MAP19 (`tools/map_paper.py`): the backpack lies in the first office again (1408, 3600), the east yard's plasma rifle (7552, 3168) is gone. MAP20 (`tools/map_highwater.py`): the walkway's plasma rifle (2336, 680) and box of shells (2336, 728); classic package (`tools/map_parts.py`, `SUPPLIES20`): the clip in the cistern's wing (1640, 1200), which was there only because the plain level had become richer.
+**Stays.** The test tools: both counts (`tools/ammocount/map19.py`, `map20.py`, again as before the mends: no command `built`, `mend` reckons on the map as it is) and both fought walks (MAP19 MODE 66, MAP20 MODE 64 with its launcher fetched). The other tasks' stairs, all in modules of their own.
+
+**Claude's reasons.**
+- The fought hand plays worse than he does: it takes no cover, and only what lies on its way.
+- The count kills every monster on the way, leaves the side rooms out and asks for 1.25 times the ammunition their health needs.
+- MAP19 was never short for one who takes the first office's backpack; MAP20 was short by 8 shells and got a plasma rifle.
+
+**Checks**, on main's code b92d6923 with the changes out:
+- `./build.sh` plain, into the task's scratch folder: exit 0, both packages, 39 minutes with other builds beside it; the classic package's wing check holds without the clip.
+- `git diff b2ea068c` of the three generators: empty (the stairs' tasks left no line in them).
+- `tools/pkgdiff.py` against main's packages: `ajar.pk3`: `maps/MAP19.wad` (the backpack's place, one thing fewer) and `maps/MAP20.wad` (two things fewer), nothing else; `ajar-classic.pk3`: `maps/MAP20.wad` alone, three things fewer.
+- The counts, short by at 1.25 in the walk's order (the least and the most over the orders): MAP19 58 (0 to 81 over 126), MAP20 8 (8 to 73 over 1,024), the same with the cistern's wing. `mend` (MAP19's with `SET=1`) gives the figures of the two counts' own sections, the mends that were built 0 (0 to 0) among them.
+- MAP19 MODE 1: 90 checks, 0 failed; MAP20 MODE 1: 124, 0 failed; MODE 2: 40, 0 failed.
+- The fought walks, one run each, both out of the level, no check failed:
+
+| | tics | fights | deaths | fights with nothing left to fire | before the mends |
+|---|---|---|---|---|---|
+| MAP19, MODE 66 | 66,462 | 167 | 20 | 20 | three runs: 11, 11, 16; deaths 17, 16, 19 |
+| MAP20, MODE 64, the launcher fetched | 55,585 | 111 | 13 | 0 | three runs, the launcher not fetched: 11, 2, 16; deaths 15, 11, 17 |
+
+MAP19's are in the garden (6), the pond court, the tower yard, the gallery, the canteen and on; the hand passes the first office's backpack by. MAP20's hand with the launcher is not once out of ammunition, also without the walkway's rifle (one run; three fights in which one weapon ran dry with another in hand).
+## MAP21, MAP23, MAP27, MAP28, MAP30: the pistol-start changes taken out again (2026-12-26, task pistol-mends-out-5; a worker on Opus for Claude on Fable)
+
+On 2026-12-25 these five got supplies because a count of ammunition against monsters read them short from a pistol start. Vadim, 2026-12-26: "I'm not sure about pistol
+start. All that maps so far I always played from pistol start and all worked. Now you start changing and I'm not sure, I don't want to oversimplify it also." Asked whether these
+five go out as MAP19's and MAP20's do (task `pistol-mends-out-19-20`): "Yes, take the other five out as well".
+
+**What went out**, and nothing else (each checked against the commit that had put it in):
+
+| Map | Out, on every skill | Put in by |
+|---|---|---|
+| MAP21 | NOW: the plasma rifle (1400, 464) before 103, the box of shells (1136, 352) in the vestibule | 31dadac9 |
+| MAP23 | NOW: the plasma rifle (320, 656) and the cell pack (272, 656) in the hall | 047c376d |
+| MAP27 | the box of shells by the shotgun (416, -1168); the two in the gatehouse (1176, 4200) and (1176, 4248), at both hours: five things | e50c59d3 |
+| MAP28 | AFTER: the plasma rifle, a cell pack, the box of shells between the guns and the machine; THEN: two cell packs in the covered way | 31dadac9 |
+| MAP30 | the box of shells by frame b NOW (1250, -3498). *Back as they were*: eleven of the market's sixteen at their old places and no line in its gateways that stops sight (id 3445), so they come out at him in the street again; the rocket launcher AFTER in the star's room, with its box of rockets and two single ones | 8f9129d6 |
+
+**What stays**: the counts (`tools/ammocount/`), the fought walks and every smoke mode; MAP28's box of shells in the check frame's room (`ARRIVAL_SHELLS`), which came with the four monsters
+of `map28-night-company`; what other tasks laid with their own rooms and companies (MAP21's goods lift, MAP28's moved medikit).
+
+**The counts on the maps as they are now** (short by, in shells, skill 3, from the pistol and 50 bullets, the way only, at 1.25; at 1.6 in brackets): each reads what it read before its mend.
+
+| | now | with the mend, reckoned |
+|---|---|---|
+| MAP21 (`map21.py mend`), the walk's order; over 180 | 113; 65 to 134 (204) | 0 (25) |
+| MAP23 (`map23.py built`), the walk's order; over 20 | 4; 0 to 28 (36). Drawn to the big run's gateway 22; 0 to 46 (59) | 0 (0); 0 (0) |
+| MAP27 (`map27.py mend`) | 57 (92); every room looked into 10 (21); "Night shift" 188 (274) | 0 (33); 0 (1); 129 (215) |
+| MAP28 (`map28.py mend`), the walk's / GREEN first / GREEN left | **120 / 112 / 108** (233 / 213 / 197) | 0 / 0 / 0 (75 / 67 / 40) |
+| MAP30 (`asbuilt.py`) | 74 (162); the rooms AFTER looked into 33 (87) | 0 (69); 0 (3) |
+
+*MAP28 read 134 before its mend and does not now*: the night's company and its box of shells came since. Without those two it reads 134 / 126 / 122 again; with the four and without their box 140 / 131 / 127.
+MAP27's 33 at 1.6 with the boxes as an option was 34 on the map that had them (the option lays them at the part's end, not at their own places).
+
+**Changed in the tools**: each count reads the map without its mend; the mend is an option now, laid by the script (`BUILT` in `map21.py`, `map23.py`, `map28.py`; the options of
+`map27.py mend` as they were first, Night shift's boxes on top of 1b; `asbuilt.py` for MAP30). `map21.py built` is called `mend`. `map23.py` runs in `ajar-tools` only (its Python is newer than the build image's).
+
+**Changed in the walks and checks**, the least that the maps' return needs:
+- *MAP27* (`map27test.zs`): MODE 1 without its two checks of the boxes (70, as before them); The Chasm's items 26 at each hour again in MODE 5, 6 and 11. MODE 43 shows the same five views,
+  without boxes. The mend of the fought walk's `afterCompanyLetLooseAtTheLeaf` stays.
+- *MAP30* (`map30test.zs`): MODE 49 asks for what is there now: nothing in the gateways stops sight, more than half of the market's sixteen awake after his fight down the street (16 of 16), no box by
+  frame b, the launcher in the star's room, seen through its doorway and taken, none in the green room. The walk past the market asleep is gone from it. MODE 51: he stands before the south gateway, not a shot fired, and those
+  who see him there come (7 of 16; the check asks for 4).
+- MAP21, MAP23 and MAP28: no walk or check named the things.
+
+**The fought walks**, one run each on skill 3, each out of its level with none of the walk's checks failed. "Dry": fights in which a weapon ran out, as each run's end line counts them; expected again, no fault.
+
+| | fights | deaths | dry | of them with nothing left to fire |
+|---|---|---|---|---|
+| MAP21, MODE 50 | 50 | 2 | 1 | 0 |
+| MAP23, MODE 60 | 60 | 10 | 3 | 2 |
+| MAP27, MODE 56 | 30 | 14 | 29 | 29 |
+| MAP28, MODE 54 | 41 | 11 | 4 | 2 |
+| MAP30, MODE 47 | 97 | 13 | 25 | 17 |
+
+**Checks.** `./build.sh` plain, exit 0, both packages; MAP21 16 door actions, 4,299,141 states, 0 stuck, MAP23 11 and 212,506, 0 stuck, MAP30 6 and 813, 0 stuck; MAP27's model kept (its files unchanged).
+`tools/pkgdiff.py` against main's packages (b92d6923's): of `ajar.pk3`'s 8,685 entries six differ, of the classic package's 495 two: MAP21 two things fewer, MAP23 two (in both packages), MAP27 five, MAP28 five, MAP30 sixteen
+things against fifteen and the gateways' six line pieces without their id and flag, and `map27test.zs` and `map30test.zs`. Every vertex, side and sector is main's. `thingcheck` on MAP21, 28 and 30: 0; on MAP23 15 (`SAME SPOT`, kinds 20302 and
+20333, none of what was touched); `itemcheck` 2, 3, 2, 2 (MAP21, 23, 28, 30), none of what was touched.
+Smoke, 0 failed unless said: MAP21 MODE 1 (107 checks), 46 (26), 48 (26). MAP23 1 (63). MAP27 1 (70), 2 (75), 5 (15; also on skills 1 and 4), 6 (72), 11 (50), 43 (views). MAP28 3 (140), 5 (16), 9 (66),
+10 (127), 13 (30), 14 (16), 31 (27); it has no MODE 1. MAP30 1 (34), 2 (39), 3 (24), 5 (64), 10 (49), 12 (10), 13 (21), 14 (1), 15 (9), 16 (2), 17 (2), 19 (the traps' 29), 21 (25), 23 (33), 26 (4), 27 (8), 28 (8), 30 (1), 31 (33), 32 (16), 34 (19), 37 (12), 39 (14), 45 (10), 46 (2),
+49 (6), 51 (3), 50 (views). *Two checks fail in some runs and hang on how monsters happen to go*: MAP23 MODE 1 `guardsShutIn` (1 run of 3; known, "run it again"), and MAP30 MODE 27 `godsMancubusHitsTheStage` (2 runs of 4; the gods' mancubus killed
+or hurt by others before it hits the stage), which failed in 1 run of 3 on main's own package too: not mended here. The last package differs from the one most modes ran on by MODE 51's check alone.
+
+## Where the session "MAP20 mend and fought walks" of 2026-12-26 left off, its end (Claude on Fable)
+
+Read this after the section of the same name above: what that one calls "done, merged" for MAP19's and MAP20's mends is undone.
+
+**Vadim asked** what the fought walk and the count are and how they came into the plan, then: "is this bot good enought? Are we
+sure that we don't oversimplify maps with this?" Claude's answer: no. The fought hand plays worse than he does (no cover, only
+what lies on its way, 8 to 19 deaths a run); the count kills every monster on the way, leaves side rooms and secrets out and
+asks 1.25, a session's measure and not his. MAP19 was never short for one who takes the first office's backpack; MAP20 was
+short by 8 shells and had got a plasma rifle. He: "Yes, take that changes out", and of the other five: "Yes, take the other
+five out as well".
+
+**Done, merged:** all seven maps are as they were before the pistol-start changes (`pistol-mends-out-19-20`,
+`pistol-mends-out-5`; the two sections above). MAP28 keeps `map28-night-company`'s box of shells with its three imps and demon:
+told to him, left in unless he says. The counts and the fought walks stay as test tools; MAP20's walk keeps its launcher fetch.
+
+**The rule from here** (in "Owed", "A pistol start counted", and "The order", 19): no supply is proposed because the hand ran
+dry or a count is short. The two tools find blockers (a step that cannot be walked, a place with nothing at all to fire); his
+play judges balance.
+
+**Next, startable without his word:** MAP25's fought walk and count, test code only, the figures told to him and nothing mended.
+Whether more walks and counts are worth making at all after this is his to say; it was not asked.
+
+**Seen, not mended:** MAP30 MODE 27 `godsMancubusHitsTheStage` fails in 2 runs of 4 (1 of 3 on main's package before);
+MAP23 MODE 1 `guardsShutIn` in 1 run of 3.
+
+**Waits for his word:** whether MAP25 also shows them come through the machine by itself (Owed, MAP25); whether MAP28's box of
+shells on the 13th goes too.
+
+## The fought walk and the count: MAP25 (2026-12-26, task fought-map25; a worker on Opus for Claude on Fable)
+
+The next map on both tools, after MAP19's and MAP20's. Test code only: no map, nothing a player meets, no supply added, moved or proposed (the rule of 2026-12-26).
+
+**No blocker in the walk**: every leg of MODE 1 can be walked as the level is built, the seventeen fire doors shut THEN one by one by their own USE, the whole way south from Entryway AFTER by the ledge's lift. **Where he had nothing at all to fire** in the runs:
+at D1 and just behind it (stretch A NOW), in B and C NOW, and once at the foot of the north stair NOW. AFTER never. The count is short by 589 shells at 1.25, the way only.
+
+### The fought walk: MODE 68
+
+`TIMEOUT=7200 tools/fought.sh MAP25 68 <out>`; a run is 70,000 to 72,000 tics, about 45 minutes with other work on the machine. It wants `build/ajar-classic.pk3` (Entryway), as Vadim plays.
+
+**How it is wired** (`src/zscript/fought25.zs`). `AjarFoughtWalk.On()` names it, and `OpenDoorTest.WorldTick` (`map25.zs`) leaves for `FoughtTick` before any of its own: no god mode, no "no target", nobody held still, the ambushers kept. MODE 1 sets him down
+before each door, so MODE 68 has ops of its own (`FoWay`) in MODE 1's order, with its checks by their names where he walks to the same place. An op writes down errands (`Foot`, `Fetch`, `Bring`, `ShutThen`), `FoFeet` does them, and until
+they are done, and while the hand holds the walk, the ops' clock stands (as MAP19's). `foughtwalk.zs` has the one line in `On()` and a comment more; what the other modes run is untouched, so none was run again.
+- *The legs*: points and the ways between them (`FO_POINTS`, `FO_WAYS`), written once in NOW's coordinates and laid at each time they are at. A way may be a door (USE where it is shut), a drop, the ledge's lift, W3's stair (only while it is whole),
+  the turnstile (empty hands), or lead through a frame or portal (only while what hangs there leads there). No nearer for four seconds: looked for anew; in the three runs nothing was given up.
+- *The end*: BLUE hung AFTER in the brass frame, the `checks=` line, then on foot into its mouth: the level left for MAP27.
+- First tried with the monsters out (`EXTRA=-nomonsters`): 91 checks, 0 failed, out by the way out.
+
+**Three runs on skill 3**, each out of the level by its way out, 91 checks, 0 failed. f fights, d deaths, else the least health; n: fights that ended with nothing left to fire at what he saw; shells/bullets spent (no rocket and no cell was fired). An area is where the fight began:
+
+| Area | run 1 | run 2 | run 3 | killed by |
+|---|---|---|---|---|
+| the hall NOW (D1's doorway) | 10f d1 n1, 32/50 | 9f, 96 n1, 30/50 | 2f, 100, 8/0 | cacodemon |
+| A NOW | 4f d1 n1, 13/0 | 4f, 96, 8/12 | 18f d3 n2, 44/125 | hell knight 2, revenant, mancubus |
+| the dispensary NOW | 1f, 64, 5/0 | 1f, 100, 7/0 | 1f, 88, 7/0 | |
+| B NOW | 3f d2, 30/120 | 11f d2 n2, 61/128 | 4f d3 n2, 44/50 | hell knight 3, revenant 2, imp, cacodemon |
+| C NOW | 5f, 64, 28/28 | 7f d2 n3, 20/8 | 8f d1, 34/20 | hell knight 3 |
+| the strongroom's wing NOW | 1f, 99, 2/0 | 1f, 97, 3/0 | 1f, 89, 2/0 | |
+| D NOW | 3f, 69, 0/56 | 1f, 97, 0/8 | 1f, 97, 0/8 | |
+| the stair wing NOW | 4f d1, 27/0 | 4f, 64, 21/32 | 3f d1, 21/0 | hell knight 2 |
+| the floor above NOW | 11f d3, 26/0 | 7f d3, 16/6 | 8f d2, 31/8 | hell knight 7, demon |
+| the north stair NOW | 6f d4 n2, 45/146 | 5f d4, 46/0 | 5f d3, 50/93 | baron 3, chaingunner 3, imp 2, revenant 2, hell knight |
+| G and H NOW | 7f, 84, 22/0 | 7f, 100, 22/0 | 6f, 97, 18/0 | |
+| the specimen room NOW | 3f d3, 8/0 | 3f d1, 34/0 | 3f d2, 22/0 | hell knight 3, chaingunner 2, revenant |
+| the passage, Entryway, the vestibule AFTER | 12f, 198, 11/250 | 13f, 180, 17/230 | 28f, 144, 26/283 | |
+| H and G AFTER | 7f, 198, 26/0 | 7f, 59, 33/46 | 8f d2, 41/0 | revenant, imp |
+| F AFTER | 8f d3, 56/14 | 4f, 19, 30/0 | 6f d2, 12/12 | revenant 4, hell knight |
+| E AFTER | 5f d3, 23/0 | 5f d1, 21/0 | 3f, 100, 11/0 | revenant 2, chaingunner, demon |
+| D AFTER | 7f, 76, 22/20 | 8f d2, 44/0 | 12f d1, 49/0 | cacodemon, hell knight, chaingunner |
+| C AFTER | 3f, 96, 18/0 | 2f, 44, 14/0 | 5f, 22, 29/0 | |
+| B AFTER | 12f d2, 47/0 | 5f d2, 23/0 | 11f d3, 57/16 | baron 4, revenant 2, demon |
+| A AFTER | 4f d1, 31/0 | 12f, 82, 60/0 | 4f d1, 20/0 | hell knight 2 |
+| the hall AFTER | 2f d2, 16/0 | 2f d1, 32/0 | 4f d1, 42/0 | imp, revenant, baron, hell knight |
+| In all: fights, deaths, nothing left | 118, **26**, 4 | 118, **18**, 6 | 141, **25**, 4 | |
+
+Killed 337, 347, 352 (101, 100, 103 of them by each other), taken out by the tool's rule 63, 38, 47; alive and never met 115, 118, 109. Tics 69,842, 70,668, 72,027.
+What the hand picked up: shells 538, 568, 618, bullets 700, 544, 630, rockets 50, 50, 50, cells 300, 300, 300, health 507, 612, 561, armour 305, 301, 400. Spent: shells 488, 542, 568, bullets 684, 520, 616, no rocket, no cell. At the end it holds the super shotgun, the chaingun,
+the shotgun and the pistol with 50, 26, 50 shells, 66, 74, 64 bullets, 50 rockets and 300 cells: the launcher (the reading rooms NOW) and the plasma rifle (the canteen NOW) lie in rooms the way does not go into, so it never had a gun for the last two.
+
+- **Nothing left to fire**: 14 fights in the three runs, 6 of the 69 deaths among them. Twelve lie at the start: the doors D2 to D8 stand open NOW, so the first shots at D1 bring the spine to him (killed there and in A to C: imps, chaingunners, demons, spectres, revenants, hell knights, a cacodemon,
+  a mancubus, about half of them by each other) while he has the pistol's 50, the hall's shotgun and its box, and what the dead drop. The other two are run 1's at the foot of the north stair.
+- **Lost in all three**: B NOW; the floor above, once the yellow card is taken (its company: hell knights, demons, spectres, a baron); the foot of the north stair; the specimen room, once the red skull is taken; B AFTER; the hall AFTER, once BLUE is taken. At B NOW and the stair's foot he was low or dry in some of them; in the other four places he died with 22 to 48 shells in hand.
+- **What came THEN after him: nobody**, in any run: no fight THEN, and the walk's own watch (`FoCameThen`, a line `came THEN` for each) wrote none. The hand kills what it sees AFTER before it walks on, so nothing awake was near when he went back through the machine. (That they can come is MODE 16's check, which passes.)
+- **BLUE's company**: all 40 spawned; the 16 in the hall fought him there; of the 24 in the three wings, whose fire doors AFTER are shut by then, he met none in runs 1 and 3 on the way home and one monster (a revenant in G; whose, not looked into) in run 2.
+
+**What they cannot tell**: as MAP19's (no cover, one order, no rooms off the way), and here more: he is lifted from 26, 18 and 25 deaths, and 148 monsters were taken out after a second death at one place.
+
+### The count: `tools/ammocount/map25.py`
+
+As MAP19's (`map22.py`'s reckoning, `map29.py`'s geometry); the legs are laid on the fought walk's own points, read out of `fought25.zs`. On the classic package's MAP25, things and monsters from the built map. How to run it: `tools/ammocount/README.md`. It has no `mend`.
+
+**How it takes the three times.** NOW a region's monsters and supplies are there only while the region is Doom's, so each leg has the doors THEN as his work has left them (`needs` holds this against the door model at every part). THEN has no monster and nothing to fire (the theatre's cloakroom, off the way,
+has a backpack). What is awake AFTER follows him THEN since the pocket was taken out: such a monster is counted once, where he first meets it AFTER, wherever it is then killed, and THEN adds neither a monster nor a shell. Two readings: *as seen* (each at the leg that first has it in sight within 1024) and,
+hardest, *all come* (the whole spine NOW at his first leg in it, the whole spine AFTER on him at the vestibule's steps, before he has anything of what lies in it: they may as well follow him THEN).
+
+**Orders**: 20 (RED before the red skull, the red skull before the stores' key; the yellow card and the theatre's key anywhere): exactly the ones the door model lets through of 120.
+
+**The way asks** 354 monsters, 55,420 of health = 792 shells, against 1,035 shells' worth lying and dropped on it, of which 35 rockets and 1,000 cells he has no gun for; with the rooms he passes and does not enter, whose monsters see him, 64,570 are asked.
+Skill 3, from the pistol and 50 bullets, short by, in shells: the walk's order (the least and the most over the 20):
+
+| | 1.25 | 1.6 | 2.0 |
+|---|---|---|---|
+| **the way only, as seen** | **589 (589 to 616)** | 903 (883 to 927) | 1243 (1216 to 1282) |
+| he steps into the offices beside the spine for what he sees in them | 211 (203 to 225) | 501 (478 to 529) | 840 (819 to 880) |
+| these, and every room off the way gone into (and its monsters) | 17 (10 to 18) | 79 (79 to 105) | 174 (174 to 191) |
+| the way only, BLUE's 24 in the wings never come | 507 (507 to 533) | 796 (776 to 820) | 1109 (1082 to 1148) |
+| the way only, all come | 656 (644 to 679) | 988 (968 to 999) | 1348 (1344 to 1369) |
+| all come, the offices | 469 (468 to 492) | 788 (767 to 788) | 1126 (1121 to 1146) |
+| all come, the offices and every room | 160 (148 to 179) | 396 (349 to 411) | 676 (607 to 697) |
+
+On skills 1, 2 and 4, the way only as seen at 1.25: 53, 317, 591.
+- *Where, in the walk's order at 1.25*: down the north stair 34, G and F NOW 77, E to A NOW 67, F to H NOW 12; AFTER H 10, G 18, F 51, E 49, D 26, C 60, B 18, A 36, and home with BLUE 131. All come: 110 in A NOW, 333 at the vestibule's steps AFTER.
+- *One room alone*: the canteen NOW (the plasma rifle) 244, the reading rooms NOW (the launcher) 526; each of the others 571 to 587.
+- *Against the runs*: the hand takes what lies within 512 of him, so it goes into the offices, and it never fired its last AFTER; it was dry in A to C NOW, which only the reading "all come" has. The count kills all it meets; in the runs a hundred were killed by each other and 38 to 63 were taken out by the tool.
+
+**Checks.** A full build of the committed code: exit 0. `tools/pkgdiff.py` against main's packages (fa32de9f): `ajar.pk3` 8,682 entries identical, `zscript.zs`, `foughtwalk.zs`, `map25.zs` differ, `fought25.zs` is new; `ajar-classic.pk3` identical, all 495. No map differs.
+MAP25's modes on that package, 0 failed: MODE 1 (131 checks), 2 (23), 3 (23), 4 (17), 6 (22), 7 (5), 8 (28), 9 (91), 10 (91), 13 (13), 14 (9), 15 (45), 16 (12), 17 (4), 18 (19), 19 (13), 20 (41), 21 (51), 23 (11), 40 (16): the numbers of before; the views 0, 5, 11, 12, 22, 30 ran to their end.
+
+## Where the session "MAP25's fought walk and count" of 2026-12-26 left off (Claude on Fable)
+
+Started by "Continue from session "MAP20 mend and fought walks""; one worker on Opus. Its section is the one above.
+
+**Done, merged** (`fought-map25`): MAP25's fought walk (MODE 68, `src/zscript/fought25.zs`) and its count
+(`tools/ammocount/map25.py`). Test code only: the package differs from the one before in zscript alone, no map changed.
+A run of MODE 68 takes about 45 minutes on a busy machine: `TIMEOUT=7200`.
+
+**Told to Vadim, nothing mended, nothing proposed:** the count is short by 589 on the way only (589 to 616 over its 20
+orders), 211 with the offices beside the spine, 17 with every room gone into; the way does not enter the rooms of the
+launcher and the plasma rifle. Three fought runs each reached the exit (18 to 26 deaths); 4, 6 and 4 fights ended with
+nothing to fire, all NOW (D1's doorway, the stretches A, B, C, the north stair's foot), none AFTER. No step of the walk
+is a blocker. In no run did anything come THEN after him (the hand kills what it sees before it goes back; MODE 16
+still proves they can).
+
+**Next, startable without his word:** nothing. Not counted and without a fought walk: 18, 26, 31 to 34; 1 to 16 never
+counted. Whether more walks and counts are made is his to say.
+
+**Waits for his word:** whether more walks and counts are worth making; whether MAP25 shows them come through the
+machine by itself (Owed, MAP25); whether MAP28's box of shells on the 13th goes too.
+
+**Seen, not mended** (from the session before, still so): MAP30 MODE 27 `godsMancubusHitsTheStage` fails in some runs;
+MAP23 MODE 1 `guardsShutIn` in 1 run of 3.
+## MAP28: the walk's mends (2026-12-26) (task map28-mends; a worker on Opus for Claude on Fable)
+
+What a walk through every view of MAP28 found broken or unreadable. Nothing of the puzzle changed: `tools/puzzle28.py` as it
+was, no door, frame, switch, monster or pick-up moved. New pictures: `tools/gfx_return_mends.py` (AJ28M*, sprites AJ8MA0, AJ8MB0).
+
+1. **LINE 4's stop on the 13th** (`map_return_depot.stops_and_shelter`, the line `tt`): the sheet began anew where a light pool cuts
+   the wall, a slice and then the whole. The line is `exact`: one sign, one timetable.
+2. **The back lane** (`back_lane`): the same fault on every body cut by a pool: "DEPO DEPO DE", "DE|DEPO", three wheels. Each side of
+   each crate, parcel, drum, bin and the barrow has a picture of its own as wide as the side (`back_faces`, the tables STACK, SMALL,
+   PARCELS, BARROW, ON_BARROW, DRUMS, BIN, HEAP_NOW, FALLEN), laid whole over the cuts. The drum stands on its pallet (PALLET is
+   wider: it stuck out over the edge, and that slice went to the ground); drums and bin run on round their eight sides (`lowerx`, new
+   in `udmf.py`). The barrow's handles THEN are a 3D floor (`handles_control`). NOW the same things rotted and rusted.
+   AJQB and AJQS (the depot's brick, the shelter's steel) are laid by the world in MAP28 too, so a pool's edge does not break a course.
+3. **The yard's stand** (`dress28.rest` in the yard): the strip of 2 before the rail, open up to the crew room's loading hole, had the
+   hole's dark, so its floor was a black line and the rail's face over it half black. It has the notch's light; the hole's dark is in
+   its picture (AJ28MGS). Not `light_top` on that line: the engine carries it over to the 3D floor's face on the same line.
+4. **The ruin NOW** (RUIN, `RuinCells`, `ruin_laid`; `map_return_hill.heap_pieces` takes other layers than the cellar's now): ragged
+   convex tiers of broken brick falling north and west from the choked corner, roof timbers and boards in them, the roof hanging to
+   the heap; a run of rubble where the partition stood (22 at most, walked over as before); the middle bench's end buried. A tier's
+   light differs from the next's (TIER_LIGHT), or the faces run together. The corner stays shut by a core of closed sectors ("shut").
+   Checked by a flood of a 32 wide, 56 high body over the written map, main against this: step 24 and jump, ruin and PINK's pocket
+   never meet, and nothing new is walked to. The same room on the 13th had the lane's fault, not on the walk's list: the
+   tool board hung in slices and the bench's drawers began anew at each pool. Every body and board in the shop and the leaf store, and
+   the shelter's shelves, are `exact` now.
+5. **The theatre's foyer on the 13th** (`map_return_theatre.night_light`): least light 148, pools to 208 round its lamps. MAP03's
+   candelabra where they stand; the four floor lamps, which were a street's bollards, are standard lamps (`Map28FoyerLamp`, 20661, the
+   same body: 16 wide, 48 high, at the same places); nine gilt brackets on the walls (`Map28WallLamp`, 20662, no body). Walls, floor and
+   furniture are MAP03's.
+6. **The cloakroom**: MAP03's and MAP25's hold a wooden counter and nothing else (no rail, hooks or coats), and MAP28 has that counter.
+   Lit only: three brackets, least light 132.
+7. **The station on the 13th** (`map_return_square.station_lamps`): lit from the concourse's south door to its north wall, the
+   platforms and the tracks (STATION_LIT 134 to 150, pools to 204), six more of its own lamps, four of them up the concourse's
+   west wall. The windows of its long fronts and the train's sides are whole again: the old squares had cut them.
+8. **Cameras**: MODE 8's two of the blasting box and the one of the leaf beside it, MODE 11's calendar, MODE 12's two of the route board.
+9. **The white blocks on the lawns** (reported, not changed): MAP07's stone planters, 64 square and 48 high, grass on top, at
+   (-672, 2128), (-352, 2256), (416, 2128) and (-416, 2720). MAP07 has the same four at the same places (`map_hinges7.py`, `HILL`, the knoll).
+
+`dress28.relight(m, sectors, zones, lamps)` lights sectors that are laid already, an excerpt's, after the fights are placed: it cuts them
+along the lamps' octagon rings and keeps every picture on the walls whole (`whole_pictures`). A cut piece of wall takes the first
+line found that holds it, so the shorter of two lines on one wall is put first: else the windows are lost to the long front.
+
+**One fault made and mended on the way**: a line that runs along more than one relit sector turned round, and the store's door did not
+say it is bolted from the foyer (MODE 10, 1 of 127). `relight` gives such a line its `back=` now; all 267 lines with a special or an
+id were then compared with main's by place, facing and action: none differs. Of the things only the four lamps' kind differs, and 18 are new:
+the twelve brackets and the station's six lamps.
+
+**The checks**, on a full build of the last code commit: MODE 3 140, 5 16, 7 102, 9 66, 10 127, 14 16, 31 27, 0 failed in each;
+MODE 54, the fought walk, once on the package before the shop's mend (which moved the pictures on 105 wall faces and nothing else):
+to the end, 0 of the walk's checks failed, 33 fights, died 11 times; the views of 6, 29, 8, 11, 12, 17 and 28 to their end. mapcheck
+16, thingcheck 0, itemcheck 2, as main.
+squarecheck: MAP28 THEN against MAP22 THEN 0. `pkgdiff.py` against main's package: MAP28, its scripts, `mapinfo.txt` (the two lamps'
+numbers), `textures.txt` and the new AJ28M and AJ8M pictures. What else differs (MAP19, 20, 21, 23, 30 and two test scripts) is what main took
+in after this branch began (`pistol-mends-out-19-20`, `pistol-mends-out-5`; the second takes supplies out of MAP28 too; main
+merged in after these checks). MAP03, 05, 22, 25 and 29 are the same bytes.
+
+**Left**: the choked corner is 70 deep at most, so its heap is steep.
+
+### The last round (2026-12-26)
+
+Two packs. The first is the merge with main 6669652d, on which the whole round was run. While it built, `fought-map25` (test code
+alone) went into main; the second is 3ef2c904, with that in it.
+
+The first pack:
+- MODE 3 140 checks, 5 16, 7 102, 9 66, 10 127, 14 16, 31 27: 0 failed in each.
+- The views to their end: MODE 6 27, 29 34, 8 130, 11 52, 12 64, 17 53, 28 57.
+- mapcheck 16 (the same problems as main's, line for line), thingcheck 0, itemcheck 2 (main's own is the same 2, also with the
+  pistol-start supplies out).
+- `pkgdiff.py` against main's package: MAP28, `map28depottest.zs`, `map28hilltest.zs`, `map28dress.zs`, `mapinfo.txt`, `textures.txt`, the 38
+  new pictures, and `fought-map25`'s files (`zscript.zs`, `fought25.zs`, `foughtwalk.zs`, `map25.zs`), nothing else.
+- All 267 lines with a special or an id as main's; of the things only the four lamps' kind, the twelve brackets and the six station lamps.
+
+The second pack:
+- `pkgdiff.py` against the first: `fought-map25`'s four scripts alone; MAP28's map and every picture the same bytes, the classic package too.
+- MODE 3: 140 checks, 0 failed.
+- MODE 54, the fought walk, once: to the end, 140 checks, 0 failed; 48 fights, died 14 times, 4 fights with nothing left to fire.
+
 
 ## Look: MAP28 (started 2026-12-26) (task map28-board)
 

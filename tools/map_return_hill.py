@@ -1297,21 +1297,30 @@ def _straight(poly):
     return out
 
 
-def heap_pieces(cells, heap=None):
+def heap_pieces(cells, heap=None, layers=None):
     """The cells of the heap's pad (rectangles with their props: the daylight's rings, the hole, the dead fittings)
     cut along HEAP's outlines, each piece laid over what is under it: [(outline, props)]. Exact (fractions), so that
     two pieces meet at the same points; every point where one piece's corner lies on another's edge is put into that
-    edge too, so that the builder (udmf) needs to find none on a slanting edge."""
+    edge too, so that the builder (udmf) needs to find none on a slanting edge. `heap`: the pictures of HEAP's sides
+    and tops, when a look gives its own (tools/look28.py). `layers`: another heap's pieces than HEAP's, [(outline,
+    what the piece changes: the properties, or a function of the properties under it that gives them, None where it
+    changes nothing)] (the depot's ruin: map_return_depot.ruin_heap)."""
     heap = heap or dict(HEAP_FACE, T="AJ28BHT", W="AJ28BHW")           # (or a look's: tools/look28.py)
     pieces = [([(Fraction(x), Fraction(y)) for x, y in poly], props) for poly, props in cells]
-    for name, floor, face, weeds, outline in HEAP:
+    if layers is None:
+        layers = [(outline, dict(floor=floor, side=heap[face], ftex=heap["W" if weeds else "T"]))
+                  for name, floor, face, weeds, outline in HEAP]
+    for outline, lay in layers:
         shape = [(Fraction(x), Fraction(y)) for x, y in outline]
         if _area2(shape) < 0:
             shape.reverse()                                             # counter-clockwise: inside left of each edge
         edges = list(zip(shape, shape[1:] + shape[:1]))
-        lay = dict(floor=floor, side=heap[face], ftex=heap["W" if weeds else "T"])
         out = []
         for poly, props in pieces:
+            change = lay(props) if callable(lay) else lay
+            if change is None:
+                out.append((poly, props))
+                continue
             inside, rest = poly, []
             for a, b in edges:
                 inside, outside = _halves(inside, a, b)
@@ -1322,7 +1331,7 @@ def heap_pieces(cells, heap=None):
             if _area2(inside) == 0:
                 out.append((poly, props))                               # not under this piece: as it was
             else:
-                out += [(r, props) for r in rest] + [(inside, dict(props, **lay))]
+                out += [(r, props) for r in rest] + [(inside, dict(props, **change))]
         pieces = out
     clean = []
     for poly, props in pieces:
