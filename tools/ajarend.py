@@ -633,7 +633,7 @@ def clear_of(m, poly):
 def old_cell(m, dx, dy):
     """MAP01's cell AFTER, (dx, dy) its MAP01 (0, 0): frame 111, RED hung in it from the start (its far side the one
     AFTER, 261, by the times' rule), the cell's two candles."""
-    H1.cell(m, dx, dy, frame=OLD_FRAME)
+    H1.cell(m, dx, dy, frame=OLD_FRAME, card=False)
     for x, y in H1.CANDLES:
         m.thing(x + dx, y + dy, 34)
     ajarmap.door(m, RED, 128 + dx, -1300 + dy, frame=OLD_FRAME)
@@ -646,7 +646,7 @@ def watched(m, dx, dy):
     into it, the glass is solid). The watched copy of the cell has no south wall: the dark room adjoins it there.
     Returns the capsule's box (x1, y1, x2, y2)."""
     m.align |= {"AJYB3"}        # the capsule's wall, laid by its place in the world (as MAP31's look has it)
-    H1.cell(m, dx, dy, frame=WATCH_FRAME)
+    H1.cell(m, dx, dy, frame=WATCH_FRAME, card=False)
     for x, y in H1.CANDLES:
         m.thing(x + dx, y + dy, 34)
     cx = dx + 128

@@ -40,6 +40,7 @@ into the pit, or into the room under the stage, which has a frame.
 import os
 
 import ajarmap
+import seenearly as early
 from ajarmap import RED, BLUE, GREEN, YELLOW, VIOLET, PINK, far_id
 from udmf import Map, rect
 
@@ -113,7 +114,9 @@ m.sector(rect(64, 896, 192, 1024), ceil=128, light=170, **SIDE)             # th
 if LOOK:                                  # the taller rooms' walls carry on over its two mouths
     m.line((64, 1024), (192, 1024), upper=FOYER["wall"], dontpegtop=True)
     m.line((64, 896), (192, 896), upper=STALLS["wall"], dontpegtop=True)
-recess((-256, 1024), (-192, 1024), (0, -1), 0, 101, 201)                    # foyer frame
+recess((-256, 1024), (-192, 1024), (0, -1), 0, 101, 201, plate=True)        # foyer frame
+if LOOK:                                  # right of it the trials room's plate of the theatre
+    ajarmap.site_plate(m, (-256, 1024), (-352, 1024), 3)
 ajarmap.picture(m, (-448, 1024), (-384, 1024), VIOLET, 176, tex=f"AJ3P{LOOK}{VIOLET}" if LOOK else None)
 ajarmap.picture(m, (-64, 1024), (0, 1024), BLUE, 176, tex=f"AJ3P{LOOK}{BLUE}" if LOOK else None)
 # the cloakroom (VIOLET leans here)
@@ -124,7 +127,7 @@ ajarmap.roomdoor(m, (-640, 1196), (-640, 1260), (-1, 0), 0, skin=FDOOR)
 ajarmap.fitted(m, (-384, 1696, -128, 1952), [((-384, 1760, -320, 1888), dict(WOOD, floor=32))],
                ceil=128, light=160, color=ROSE, **SIDE)
 ajarmap.roomdoor(m, (-288, 1680), (-224, 1680), (0, 1), 0, keys="1", line_id=301, skin=FDOOR)
-recess((-288, 1952), (-224, 1952), (0, 1), 0, 106, 201, color=ROSE)
+recess((-288, 1952), (-224, 1952), (0, 1), 0, 106, 201, color=ROSE, plate=True)
 # the bar (BLUE leans here); the circle's stairs come down into it
 ajarmap.fitted(m, (256, 1360, 1024, 1680), [
     ((480, 1616, 864, 1648), dict(WOOD, floor=40)),                          # the bar itself
@@ -139,7 +142,7 @@ ajarmap.fitted(m, (0, 0, 1024, 896),
                [((x, y, x + 48, y + 320), dict(SEAT, floor=16))
                 for x in range(320, 896, 128) for y in (64, 512)],
                ceil=HOUSE, light=170, **STALLS, **RUN)
-recess((224, 896), (288, 896), (0, 1), 0, 104, 201)                         # stalls frame
+recess((224, 896), (288, 896), (0, 1), 0, 104, 201, plate=True)             # stalls frame
 # the orchestra pit, a step down and another
 m.sector(rect(1024, 0, 1056, 896), floor=PIT // 2, ceil=HOUSE, light=160, **STALLS)
 m.sector(rect(1056, 0, 1152, 896), floor=PIT, ceil=HOUSE, light=150, **dict(STALLS, ftex="AJBOARD"))
@@ -152,7 +155,7 @@ for y1, y2 in ((640, 736), (800, 896)):                                     # th
     m.sector(rect(1152, y1, 1168, y2), **BOARDS)
 m.sector(rect(1168, 640, 1424, 896), floor=UNDER, ceil=HOUSE, light=140, wall=UNDERW,
          ftex="AJPIT", color=PLUM, ctex=DARKC)
-recess((1200, 896), (1264, 896), (0, 1), UNDER, 102, 201, color=PLUM)       # frame under the stage
+recess((1200, 896), (1264, 896), (0, 1), UNDER, 102, 201, color=PLUM, plate=True)  # frame under the stage
 recess((1328, 896), (1392, 896), (0, 1), UNDER, far_id(VIOLET), 101, far_colour=VIOLET, color=PLUM)
 # the grate between it and the pit: a block of the stage front that sinks
 # for good when anything comes down here
@@ -218,7 +221,7 @@ BOOTH = dict(floor=GODS, ceil=GODS + 112, light=152, wall=BOOTHW, color=GOLD, ct
 m.sector(rect(-720, 320, -672, 576), **BOOTH)
 m.sector(rect(-672, 320, -464, 576), **BOOTH)
 ajarmap.unbolt(m, (-672, 320), (-672, 576), GATE_BOOTH)
-recess((-720, 416), (-720, 480), (-1, 0), GODS, 105, 201, color=GOLD)        # booth frame
+recess((-720, 416), (-720, 480), (-1, 0), GODS, 105, 201, color=GOLD, plate=True)  # booth frame
 ajarmap.bolted(m, (-448, 416), (-448, 480), (-1, 0), GODS, GATE_BOOTH, line_id=305)
 m.sector(rect(-464, 496, -448, 560), floor=GODS + 40, ceil=GODS + 96, light=220, wall=BOOTHW,
          ftex="AJTRIMF", ctex="AJTRIMF")
@@ -253,6 +256,10 @@ ajarmap.door(m, VIOLET, -866, 1228, angle=0)                              # lean
 ajarmap.door(m, BLUE, 1010, 1520, angle=180)                              # leaning in the bar
 ajarmap.door(m, GREEN, 1296, 654, angle=90)                               # leaning under the stage
 ajarmap.door(m, YELLOW, -700, 448, frame=105, old=40)                     # hanging in the booth, rusted in
+# the fitters' toolbox, left where MAP25 shows it THEN (map_opendoor_theatre.CREW: the same spot), forty years rusted. Not
+# solid, as there. MAP10 and MAP22 NOW show the booth too and lay the box there themselves (excerpt brings of the booth's
+# things the lamps alone; so in MAP25, which has its own box, new) (PLAN.md, "The seen-early props")
+m.thing(*early.RUSTBOX_AT, early.PROP_T, args=(early.RUSTBOX,))
 ajarmap.door(m, PINK, -256, 1930, frame=106)                              # hanging in the office
 ajarmap.door(m, RED, 2034, 1232, angle=180)                               # leaning in the star's room
 ajarmap.key(m, 1, 1280, 1300)                                             # first dressing room

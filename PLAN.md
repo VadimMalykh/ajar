@@ -1552,6 +1552,25 @@ builds it:
     for the rows he has left without a pick; (3) the row for the bus's pale doorway recesses (two or three quick builds of `ajarmap.doorway`'s
     trim; the pick then holds for MAP22 and MAP30 too); (4) his picks built in as `MIX` in `tools/look28.py`, the full round, the merge. Nobody has
     seen the page drawn since its first version (checked in Chrome then; by script since).
+    **State on the evening of 2026-12-26** (session "MAP28 look board continuation"): main e58dc78f is merged into `map28-board` (38bfa9aa;
+    `heap_pieces(cells, heap=None, layers=None)`), looks 0 and 1 are shot again (look 0's package main's byte for byte but for the test scripts).
+    **Look 2, "The depot's paint and tile"** (`tools/gfx_look28_2.py`, 65520a08) and **look 3, "Rock and timber"** (`tools/gfx_look28_3.py`,
+    7db59d78) are built for all five groups: each MAP28 MODE 3: 140, MODE 7: 102, 0 failed, mapcheck 16, thingcheck 0, itemcheck 2, made as MAP28
+    alone in a copy of look 0's package, never in a full build. As built, with the hooks they added: that branch's PLAN.md, "## Look: MAP28". The
+    page (same link) shows the five rows with four options each and the three picked rows (215 pictures; `tools/board28_rows.json`, the new
+    pictures under `l2/` and `l3/`; published from the session's scratchpad copy, only new and changed files named). **He has picked none of the
+    five rows yet.** Asked of him with the picks: one language for the looks' signs (look 3's "STORE 2" is English, look 1's store board Russian).
+    **Next**: (1) his picks built in as `MIX` in `tools/look28.py`, the picked looks' weak points mended first (look 1: the cellar's fallen
+    landing has pale concrete sides beside the red brick, the lane's walls inside the breach stay pale; look 2: the way's close view of a window
+    shows mostly the bench, the cellar's fall NOW reads as steps, the store THEN is dark, the lane's plain wall NOW is a 64-wide tile whose
+    cracks repeat; look 3: barrels eight-sided, sacks stepped boxes, four road numbers up to 50 off look 1's places), then main merged in (task
+    `map07-knoll-front` also changes `far_bank` and `piece` in `tools/map_return_hill.py`: a small conflict), a full build, the full round, the
+    merge; (2) the row for the bus's pale doorway recesses, not begun.
+    **Faults of main seen in the new "as it is" shots (2026-12-26), not begun**: the goods cellar THEN: the crates' labels are cut off ("P",
+    "POR"; the board's views 7, 8, 9), as the lane's crates were before `map28-mends`; the back lane NOW: hard vertical light and dark stripes on
+    the pale walls inside the breach (views 27, 30), new since `map28-mends`; the covered way: a flat black area at its far end (views 33, 37).
+    **MAP07's two changes** (the two entries above "The dressing"): built in task `map07-knoll-front` with `map07-court-wall` joined into it, all
+    checks passed on the joined code; in its last round on the evening of 2026-12-26 (its own PLAN.md sections say what was built).
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - ~~Its ammunition is short from a pistol start~~ (counted 2026-12-25: by 134 shells' worth at a fair aim). Mended 2026-12-25 (task `map28-pistol-start`: a
   plasma rifle, a cell pack and a box of shells AFTER, two cell packs THEN) and **taken out again 2026-12-26 on Vadim's word** ("the pistol-start changes taken out again", at the
@@ -2297,10 +2316,22 @@ frame, door, key or monster moves, and the proofs stay as they are.
   (MAP08's unpainted doors) is the other candidate for that place, kept and not owed: one of the two, not both.
 - **B: MAP07's bridge.** With the depot's level (28 or 29, "The time door in the depot"): THEN the bridge over the
   ravine stands, and the player brings it down behind him. MAP07 does not change, or gets the wreck in the ravine.
-- **C: carried over from the first list** (2026-11-28, its numbers): the institute's mark on every frame from MAP01
+- ~~**C: carried over from the first list** (2026-11-28, its numbers): the institute's mark on every frame from MAP01
   on (5); the trials room's emblems on the first doors of maps 1 to 10 and the fitters' rusted toolbox in MAP03's
-  booth (10); the lost property shelf with tags in the fitters' hand (3); the cinema's seventh poster (8). The rest
+  booth (10); the lost property shelf with tags in the fitters' hand (3); the cinema's seventh poster (8).~~ The rest
   of that list is answered, replaced or held: see "The second list".
+  **All four built 2026-12-26** (task `early-plates`, with `early-props` joined; Vadim: "let's do this"; the two
+  sections at the end, "The Institute's plate on the frames and the sites' emblems" and "The seen-early props").
+  As built, where it differs from the list: the plate's mark is the door ajar in a ring of MAP29's works order, not
+  the lobby mosaic's atom and door (the mosaic shows in one lobby only; Claude on Fable's choice, told to Vadim);
+  the plate is on the steel frames of maps 1 to 10 and on those frames where a later map shows the same place, not
+  on the Institute's own frames of 11 on; the emblems are the trials room's six (MAP01, 02, 03, 05, 06, 07), MAP04,
+  08, 09 and 10 have none; the shelf has no slate door leaf, for good (its card is the green door's); the rusted box
+  stands in MAP10's and MAP22's booth NOW too, and MAP22 THEN has none (the worker's reading of the 14th).
+  The title map was shot in the last round (`tools/end_shots.sh`): the plate over the cell's frame, nothing broken.
+  **Owed from it:** MAP28's frame in the tower stump (104 NOW, 124 THEN; `tools/map_return_hill.py`, the `t.frame`
+  of `STUMP_FACE`) is MAP07's frame 104 and was left plain: the plate there, a task of one line straight after
+  this merge (found by the session of `map28-board`; a reader found no other such frame in MAP22, 25, 28, 29, 30).
 - **B: the blank door is answered in MAP29** (agreed 2026-12-06 with "New doors in maps 8 to 13", above): met in
   MAP08, explained in the town THEN, where the player cuts part 1's doors himself. With MAP29's design, after the
   blank door's lab; the Stray door's rule (above) may come out of the same lab.
@@ -2457,7 +2488,7 @@ One item at a time, each a task of its own, struck above when it is merged.
 7. Added 2026-12-04, "Across the maps: seen early, explained later" (Claude's order; Vadim: "as proposed"): the
    clocks (built 2026-12-04) and the key-keepers' bones (built 2026-12-04) first (pictures and props; their answers are built); PINK's store with
    MAP25's next version; the Stray door's rule with the town THEN (29; moved from "MAP27 or MAP28" on 2026-12-05); the bridge with the depot's level;
-   the night room with MAP30; the four carried over when a session has a map of 1 to 10 open anyway.
+   the night room with MAP30; the four carried over when a session has a map of 1 to 10 open anyway (built 2026-12-26).
    Added 2026-12-06 (Vadim; no place in the order yet): MAP27's seven parts in the maps 11 to 20, each with its
    design first. Taken up 2026-12-11 (Vadim: "Let's go with" it): the placement is proposed and agreed the same day ("MAP27's
    parts in the maps 11 to 20: the placement", at the end); a lab of the parts first (built 2026-12-11: "The
@@ -78632,6 +78663,163 @@ The second pack:
 - `pkgdiff.py` against the first: `fought-map25`'s four scripts alone; MAP28's map and every picture the same bytes, the classic package too.
 - MODE 3: 140 checks, 0 failed.
 - MODE 54, the fought walk, once: to the end, 140 checks, 0 failed; 48 fights, died 14 times, 4 fights with nothing left to fire.
+
+## The Institute's plate on the frames and the sites' emblems (2026-12-26, a worker on Opus for the session on Fable)
+
+Two things of the story seen in maps 1 to 10 long before they are explained (task `early-plates`). Nothing in them is used,
+no geometry moves (MAP07's wall right of the frame has one vertex more): pictures on walls that were there.
+
+**The property plate.** A small brass plate, 14 by 11, two screws, the mark "a door ajar in a ring" (the stamp of
+`gfx_secondfix.works_order`): the leaf aslant, raised and polished, with its knob; dark are the frame's outline and the
+opening alone. (A first drawing had the leaf dark: it read as a keyhole.) It is on every usual steel frame of maps 1 to
+10 (`AJTRIM`, `ajarmap.recess()`), the Institute's mark of ownership; the black, raw, arch and brass
+frames have none, nor has any frame that stands only in maps 11 on.
+- `recess(..., plate=True)`: on the steel over the mouth, its middle 8 over the opening (texture `AJTRPH`, the mouth line's
+  upper; it repeats nowhere up to 448).
+- `recess(..., plate="jamb")`: on the right jamb, its middle 48 over the floor (`AJTRPL`), where the wall over the mouth is
+  the room's own and not steel: MAP01 103; MAP04 102, 103, 104; MAP10 101, 102 (the bus), 114, 116. In the bus's body the
+  jamb is a lower texture under the roof at 144: `bus_body()` lays it from the lintel (`lowery`).
+- `recess()` refuses the plate on any other kind of frame.
+- MAP09's hatch door swaps the mouth's upper for the leaf over the hatch and the steel over that (`hatch.zs`, "AJHX" and the
+  trim's name past AJ): `AJHXTRPH` is that picture with the plate, so the plate stays put, hung or off.
+- `onside_slope.py` bakes plain `AJTRIM` for MAP26's lying frame: not one of these, no plate.
+
+**The sites' emblems.** What MAP25's field trials room has over each site's test doorway (`gfx_theatre25.plate`) hangs on
+the wall right of that site's first frame, 101, forty years older: the same picture, 40 by 38, without its lamp; the enamel
+dulled and chalky, a chip or two to the iron, one screw's rust run down. MAP01 the pencil card of the cell, pinned up
+(`AJSITE1`), MAP02 the bed, MAP03 the masks, MAP05 the locomotive, MAP06 the pediment and columns, MAP07 the dome.
+`ajarmap.site_plate(m, a, b, which)` puts the picture on the whole piece of wall; the picture is the map's own wall there
+with the plate on it (`gfx_early.SITES`), so no seam. Middle 48 over the floor; MAP02's 84, over the candelabrum that
+stands before that wall. MAP07's plate hangs over the edge of the porch: `AJSITE7A` and `7B`, two walls. MAP04, 08, 09 and
+10 have no site in the trials room and no emblem.
+
+**Painter:** `tools/gfx_early.py`, at four pixels a unit (patches `AJTRP4`, `AJTRPHH`, `AJTRPLH`, `AJSITE1H` to `6H`, `7P`,
+`7Q`, `AJHXTRPP`; `textures.txt` at a scale of 4 with WorldPanning, else a wall cut in two shows the picture twice).
+`gfx.py` has one call more, at the end of `make_all`.
+
+**Other maps that build the same places:**
+
+| map | the frames' plate | the emblem |
+|---|---|---|
+| MAP10 | its own four, on the jamb | hotel, theatre, station (NOW) |
+| MAP22 | the bus's two frames, MAP10's, NOW and THEN | hotel, station, theatre NOW; none THEN (`nailed=False`) |
+| MAP25 | the booth's frame (MAP03's 105), on the jamb: over it is the fresh plaster | none: THEN |
+| MAP28 | none: raw or its own frames | none: the 13th, before the fitting (no file of it touched) |
+| MAP29 | none: its own frames | none |
+| MAP30 | MAP01's four (cell, hall, gallery, pit) NOW; AFTER the two cells, the hall and the pit | the card in the cell NOW; AFTER none (`card=False`), the lifted places AFTER none (`emblems=False`: their walls have another look) |
+| LOOP | as MAP30 | as MAP30 |
+| title, FLOOD | MAP01's four | the cell's card |
+
+`ajarmap.excerpt(emblems=None)`: the emblem comes along with NOW's copies (as `nailed`), True or False says it outright.
+
+**Checks** (the code of 17ef19bf, a quick build into scratch).
+- The build: exit 0, its own checks green.
+- `tools/pkgdiff.py` against main's packages: of the maps MAP01 to MAP10, MAP22, MAP25, MAP30, TITLEMAP, LOOP and FLOOD
+  differ, in sidedefs alone; ten textures and their eleven patches are new; in the classic package MAP25 alone, one
+  sidedef. Everything else that differs is `map28-mends`, merged into main (812013c7) after this branch was cut: MAP28, its
+  pictures and scripts, `mapinfo.txt`. This branch's MAP28 is byte for byte what it was before.
+- Smoke, 0 failed in each: MAP01 to MAP09 MODE 1, check for check the lines of main's package (10, 23, 17, 23, 28, 39, 38,
+  57 and 43; only MAP08's prints a total, 53), so LOOP MODE 1 (68) and FLOOD MODE 1 (6); MAP10 MODE 3 (16, out by the
+  exit), 4 (31), 5 (16), 6 (3) (its MODE 1 has no checks); MAP22 MODE 1 (128) and 25 (24); MAP25 MODE 1 (131); MAP30 MODE 1
+  (34) and 2 (69).
+- Pictures looked at: every first frame, the jambs, the hatch hung and off, each map of the table that shows a plate but
+  the title and the labs (MAP01's cell by the same call).
+## The seen-early props: the seventh poster, the lost property shelf, the rusted toolbox (2026-12-26, a worker on Opus for the session on Fable)
+
+Task `early-props`. Three small things in early maps whose answer the player meets in MAP22 to MAP25 ("Seen early,
+explained later", the first list's 3, 8 and 10). Nothing of play moves: no sector, frame, door, key or monster changes.
+
+**1. MAP31, the cinema's seventh poster.** `AJYPG<look>`, in all three looks, on the foyer's west wall north of the box
+office, (64, -448)-(64, -384) (`tools/map_secret1.py`): the wall was free, and it is seen from the start as soon as he
+turns to his left. `gfx_cinema.poster(6)`, hung by `hung()` as the six: OPEN DOOR POLICY (MAP25's name), over it Machine 7
+from the south, where the clocked door is hung in it (`machine()`: the two wings with their lamps and keys, the black vent
+and the cream band, the alcove's lamp columns, the mouth with the door's outline in brass within itself), and pasted over
+its upper left corner a yellow strip, COMING SOON (`strip()`). The strip rises one to two and ends under the upper right
+corner, because in look 3, the game's, that corner is torn off every poster. MAP29's and MAP30's posters do not change.
+
+**2. MAP05, the lost property shelves.** The office's two plain blocks (`map_hinges5.SHELVES`: x 976..1072 and 1216..1312,
+y 16..48, 64 high; the geometry as it was) are open shelving now. `tools/gfx_seenearly.py` draws them by casting rays at a
+small model (boxes, tubes, eggs; one light, the bays darker as they go in), four dots to the unit: fronts `AJ5LPA` (west)
+and `AJ5LPB` (east), the ends `AJ5LPE`. West: a suitcase, a bowler, gloves, a wrapped jar; parcels, a travelling rug in
+its straps, boots, a satchel. East: two umbrellas and a walking stick on a rail over a pail; books in a strap, a hatbox, a
+flask; a trunk with a scarf over it. On the tops three round things as sprites (a hatbox with a bowler, a railway hand
+lamp, a kit bag): round, so that a card turning to the eye shows no side.
+- *The cards* are the fitters', the same manila, pencil and 5 by 5 letters as MAP22's and MAP24's. Two are read: FOUND IN
+  THE YARD. / NOT OURS. on the suitcase, FOUND / HANGING. / NOT OURS. on an umbrella. The other cards (seven) hang turned,
+  with pencil on them that is no word. No new wording.
+- *The door leaf is out for good* (the session, 2026-12-26; the old list's "a slate door leaf" is not to be built): the
+  card FOUND HANGING. NOT OURS. is MAP24's *green* door's, and that door hangs in MAP24's room A at MAP05's time, NOW; the
+  slate leaf is the ten-year door, the clock department's own make, on which NOT OURS would be false.
+
+**3. MAP03, the fitters' rusted toolbox.** At (-520, 400) in the booth, the spot of MAP25's (`map_opendoor_theatre.CREW`).
+`gfx_seenearly.rusted_toolbox()` takes `gfx_theatre25.s_toolbox()` dot for dot and ages it forty years (timelabel.zs: MAP25
+THEN is 40 YEARS BACK, MAP03 is NOW): rust from the edges, the foot and the seams, the green left in patches, handle and
+catches brown, dust on the lid. Not solid, as MAP25's, so the ways to frame 105 and to key 3 are as they were.
+
+**No new actor.** All four sprites are frames P to S of AJQT on MAP25's `AjarTrialsProp` (20238, scenery, not solid), the
+frame in args[0]: no new editor number, class or mapinfo line. The numbers are in `tools/seenearly.py`, apart from the
+painter, so that the map files do not import painters (their letters go into `gfx.DIGITS` in the order of loading). One
+line in `tools/gfx.py` calls the painter; `textures.txt` gets three entries.
+
+**The same rooms in other maps.** Neither thing comes along by itself.
+- *The booth*: MAP25 shows it THEN (the 15th) with its own new toolbox and takes of MAP03's things only lamps
+  (`SCENERY_T`), so there is one box in it. MAP10 (NOW) and MAP22 (both times) have the booth's part x -672..-464 as
+  scenery behind its window over the house. **NOW in both the rusted box stands there too**, the same frame at the same
+  spot (`seenearly.RUSTBOX_AT`; one `m.thing` each in `map_hinges10.py` and `map_dayreturn.py`, no sector; the session,
+  2026-12-26: the same place is the same in every map). **MAP22 THEN has none**: it is the 14th before noon, the day before
+  MAP25; the crew's job in the booth is seen half done only on the 15th, and on the 14th the fitters are at the depot with
+  the found door and then at the bus. (No line gives the day the job began: read from those facts.) Nobody sees the box in
+  MAP10 or MAP22 in play: the window's sill is at 264, the box's top at 248, and he never stands higher than the house
+  there. MAP28 and MAP30 have parts of the theatre without the booth.
+- *The office*: no other map shows it. MAP10, MAP22 (NOW and THEN) and MAP28 (THEN) lift the station, but the office is
+  behind a locked door and stays behind (its wall, AJ5O1, is in no other map).
+- `tools/pkgdiff.py` says the same: of all maps only MAP03, MAP05, MAP10, MAP22 and MAP31 differ.
+
+**Test cameras**: the tours (MODE=2) of MAP03, MAP05 and MAP31 have 2, 5 and 2 more views at their ends, MAP10's
+(MODE=2) and MAP22's (MODE=7) the booth's window from within and from the house (`ajar.zs`, `map22.zs`; the cfgs'
+screenshots counted up).
+
+**Checks** (quick builds into scratch; main's package beside them):
+- The build's own checks: green, both packages.
+- `pkgdiff.py` against main (with `map28-mends`, merged in): MAP03 (one thing more), MAP05 (the shelves' seven lines,
+  three things more), MAP10 and MAP22 (one thing more each), MAP31 (one line cut in two, one vertex more), `textures.txt`,
+  the tours in `ajar.zs` and `map22.zs`, and the ten new pictures; every other map, MAP28 with them, the same bytes. The
+  classic package: identical.
+- `mapcheck`, `thingcheck`, `itemcheck` of the five maps: the same lines as main's but the count of things.
+- On this build: MAP05 MODE 1 level left; MAP10 MODE 1 the same lines as main's, MODE 3 level left; MAP22 MODE 1 128 checks,
+  0 failed, level left. On the build before the merge and MAP10's and MAP22's boxes: MAP03 MODE 1 level left, MODE 3 12
+  checks, 0 failed; MAP05 MODE 3 the same lines as main's (no result line in this mode); MAP31 MODE 3 level left, every
+  check 1 (main's own run missed `aLastKillForEveryHall`), MODE 6 the same lines as main's; MAP25 MODE 9 91 checks,
+  MODE 1 131 checks, 0 failed.
+- Looked at: every new picture at 4x, and each thing in the game from where it is first seen and close.
+
+## Where the session "The four seen-early props" of 2026-12-26 left off (Claude on Fable)
+
+Started by "Continue from session "MAP25's fought walk and count""; Vadim set the counts aside ("Let's left that
+counting stuff for now") and chose the four carried-over props of maps 1 to 10 from the list of what is owed. Two
+workers on Opus; the two sections above are theirs.
+
+**Done** (`early-plates`, with `early-props` joined into it): the Institute's brass plate on the steel frames of
+MAP01 to MAP10, the trials room's emblems by the first frame of six of them, the cinema's seventh poster (MAP31),
+the lost property shelves (MAP05), the fitters' rusted toolbox (MAP03, MAP10, MAP22 NOW). No puzzle changed.
+
+**The last round** (package of c22b4bae): pkgdiff as expected (MAP01 to MAP10, MAP22, MAP25, MAP30, MAP31, LOOP,
+FLOOD, TITLEMAP; no sector differs; MAP28 and MAP29 identical; classic: MAP25, one side's picture); MAP01, 03, 05
+MODE 1, MAP03 MODE 3, MAP10 MODE 3 and 4, MAP22 MODE 1 (128), MAP25 MODE 1 (131): no failed check.
+**Seen, not mended:** MAP31 MODE 3 `won3` failed in 2 of 5 runs of this package and in 0 of 4 of main's; the win
+came at tic 2691 against 2661 or 2676 in the passing runs, the test kills hall 3's monsters at fixed tics and then
+asks for the open door; the same failure under load is recorded earlier in these notes ("won3"). The task changes
+a poster and tour cameras there. Five runs against four prove nothing either way.
+
+**Set aside by Vadim, not refused:** more fought walks and counts (18, 26, 31 to 34; 1 to 16 never counted).
+
+**Still his to say** (from the session before, unanswered): whether MAP25 shows them come through the machine by
+itself; whether MAP28's box of shells on the 13th goes too.
+
+**Next, startable without his word:** MAP34's look board for its three new rooms; a new design for MAP33's Pair
+behind bars (a rough version to play first); the look through the doors not yet viewed on his renderer (Owed, near
+the top); PINK's store walked into THEN (no design). MAP07's two changes after MAP28 are another session's tasks
+(`map07-court-wall`, `map07-knoll-front`).
 
 ### MAP07: the building behind the knoll as MAP28's (2026-12-26) (task `map07-knoll-front`)
 

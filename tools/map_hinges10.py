@@ -191,12 +191,12 @@ south, north = _mouths[:6], _mouths[6:]
 square22.gateway(m, HERE, now=True, light=NIGHT)
 square22.street(m, HERE, now=True, light=NIGHT)
 square22.fixtures_now(m, HERE, light=NIGHT)           # MAP22's handle, first-aid post and depot gate, as NOW finds them
-recess(*south[1], (0, 1), 0, 101, 201)                                       # 2: a frame
+recess(*south[1], (0, 1), 0, 101, 201, plate="jamb")                         # 2: a frame
 recess(*south[2], (0, 1), 0, far_id(GREEN), 101, far_colour=GREEN)           # 3: GREEN's far side
 ajarmap.stray_place(m, 0, *south[3], (0, 1), 0)                              # 4: no number
 m.line(*south[3], upper="AJBN0")
 ajarmap.brass_pair(m, *south[5], (288, -208), (352, -208), 0, BLUE, VIOLET, outs=((0, 1), (0, -1)))   # 6, and the shelter
-recess(*north[0], (0, -1), 0, 102, 201)                                      # 7: a second frame
+recess(*north[0], (0, -1), 0, 102, 201, plate="jamb")                        # 7: a second frame
 ajarmap.route_board(m, (512, -56), [(1, None), (2, 101), (3, GREEN), (5, None), (6, HOME), (0, HOME2),
                                     (7, 102), (8, None)], step=(0, -16))
 # the line: BLUE's far side at its west end, VIOLET's at its east end, and a
@@ -219,6 +219,7 @@ ajarmap.stray_place(m, 1, (-464, -816), (-464, -752), (-1, 0), 0, color=ROSE)
 # a level all that can be walked without a door that is carried; where that
 # level had a frame or a far side there is a place for one of this level's.)
 import map_hinges2, map_hinges3, map_hinges5, sidetrace
+import seenearly as early
 HX, SX, TY = -6400, 3200, -4480                       # where the hotel, the station and the theatre are put
 # The hotel and the theatre come with their old bones (bones=True): MAP22's key-keepers, a baron in the lobby and one in
 # the orchestra pit, killed there THEN (PLAN.md, "Seen early, explained later"; MAP02's and MAP03's generators lay them)
@@ -228,6 +229,9 @@ station = ajarmap.excerpt(m, map_hinges5.m, (256, 64), SX, 0)        # MAP05: co
 theatre = ajarmap.excerpt(m, map_hinges3.m, (-200, 1352), 0, TY,     # MAP03: foyer, house, the rooms behind
                           without=[(224, 912 + TY, 672, 1008 + TY), (224, 896 + TY, 288, 912 + TY)],   # (the stage door, its pit and the pit's line are this level's)
                           bones=True)
+# the fitters' rusted toolbox in the booth, as MAP03 has it: the booth is scenery here, and of its things excerpt brings
+# the lamps alone (PLAN.md, "The seen-early props")
+m.thing(early.RUSTBOX_AT[0], early.RUSTBOX_AT[1] + TY, early.PROP_T, args=(early.RUSTBOX,))
 m.things = [t for t in m.things if (t["x"], t["y"]) != (HX - 16, 272)]     # a candle whose niche stayed behind
 # line 1 comes in where MAP02 began, line 5 where MAP05 did
 ajarmap.doorway(m, 1, *south[0], (0, 1), 0, *hotel[0])
@@ -299,7 +303,7 @@ ajarmap.fitted(m, (-1600, -560, -1184, -112), [
 ], **CELL)
 ajarmap.opening(m, (-1168, -432), (-1168, -368), (-1, 0), 0)
 over((-1168, -432), (-1168, -368), six.LOWW)
-recess((-1600, -368), (-1600, -304), (-1, 0), -128, 114, 201)                # the cellar's frame
+recess((-1600, -368), (-1600, -304), (-1, 0), -128, 114, 201, plate="jamb")  # the cellar's frame
 ajarmap.stairs(m, (-1560, -112), (-1496, -112), (0, 1), -128, 128, ceil=128, light=140, **six.STAIR)
 m.sector(rect(-1560, 144, -1496, 208), floor=0, ceil=128, light=150, **six.LANDING)
 ajarmap.squeeze(m, (-1496, 152), (-1496, 200), (1, 0), 0)
@@ -382,7 +386,7 @@ ajarmap.roomdoor(m, (1824, 1384), (1888, 1384), (0, 1), 0, keys="2", line_id=302
 if seven.LOOK:                                                               # its two faces, each under a porch
     m.line((1824, 1384), (1888, 1384), upper=seven._face("D", "A", (1824, 1384), (0, 1), "2"))
     m.line((1824, 1400), (1888, 1400), upper=seven._face("D", "A", (1824, 1384), (0, -1), "2"))
-recess((2048, 1560), (2048, 1624), (1, 0), PIT, 116, 201)                    # the dome's frame
+recess((2048, 1560), (2048, 1624), (1, 0), PIT, 116, 201, plate="jamb")      # the dome's frame
 ajarmap.stairs(m, (1664, 1700), (1664, 1764), (-1, 0), PIT, 96, steps=6, ceil=160, light=150,
                lift=160 - 448, **DOME)                  # its walls laid as the dome's are, from the dome's ceiling
 over((1664, 1700), (1664, 1764), DOME["wall"] if seven.LOOK else None)

@@ -98,6 +98,7 @@ import map_hinges3
 import map_hinges5
 import pinkroom22
 import puzzle22
+import seenearly as early
 import square22
 from ajarmap import RED, BLUE, GREEN, YELLOW, far_id, HOME
 from ajarthen import Times, NOW, THEN, THEN_ID
@@ -295,8 +296,8 @@ square22.bench_bodies(m, AT_[NOW], now=True)        # NOW the same benches, fort
 t.then.frame(*MOUTHS[THEN, 6], (0, 1), 123, twin=False, trim=BRASS)
 # doors 2, 4 and 7: twins at both times, any door, in the bus's ordinary trim. No frame of a bus is the clocked
 # door's alone (PLAN.md, "MAP22 bigger"): that it hangs there is the accident
-t.frame(*MOUTHS[NOW, 2], (0, 1), 101)
-t.frame(*MOUTHS[NOW, 7], (0, -1), 102)
+t.frame(*MOUTHS[NOW, 2], (0, 1), 101, plate="jamb")     # (MAP10's two frames in the bus, the plate where it is there)
+t.frame(*MOUTHS[NOW, 7], (0, -1), 102, plate="jamb")
 t.frame(*MOUTHS[NOW, 4], (0, 1), 104)
 # door 3: GREEN's far side at both times, shut for good (there is no GREEN here)
 t.far(*MOUTHS[NOW, 3], (0, 1), GREEN)
@@ -573,6 +574,9 @@ for c in t.copies:
         peaceful(ft, fs)
     else:
         MAP03_NOW = (ft, len(m.things))             # MAP03's monsters and pick-ups, as MAP10 has them
+        # the fitters' rusted toolbox in the booth, as in MAP03 and MAP10. None THEN: it is the 14th before noon, and the
+        # crew's work in the booth is of the 15th (MAP25) (PLAN.md, "The seen-early props")
+        m.thing(early.RUSTBOX_AT[0] + c.dx, early.RUSTBOX_AT[1] + TY + c.dy, early.PROP_T, args=(early.RUSTBOX,))
     ajarmap.opening(S, (224, 896 + TY), (288, 896 + TY), (0, 1), 0)              # the stage door
     ajarmap.fitted(S, (224, 912 + TY, 608, 1008 + TY), [
         ((224, 912 + TY, 288, 1008 + TY), dict(floor=0, ftex="AJBOARD", side="AJWOOD")),     # the ledge
