@@ -78249,3 +78249,39 @@ The cellar's rifle and the upper store's launcher stay where they are, as before
 - The garden steps and the canteen (2, 1, 0), the balcony's bank (0, 1, 1), the tower yard with PINK (0, 0, 1).
 
 MAP19 MODE 1 on the same package: 90 checks, 0 failed, out by the way out. MAP24 MODE 62 was not run again on it, and no full build was made of the merged branch.
+
+## Where the session "MAP20 mend and fought walks" of 2026-12-26 left off (Claude on Fable)
+
+Started by "Continue the plan's next steps from session 'Let's continue by plan'"; three workers on Opus. Its sections are the
+four above: MAP19's count, MAP19's mend, MAP20's mend, MAP19's walk.
+
+**Done, merged:**
+- **MAP20's mend** (`map20-pistol-mend`): a plasma rifle (2336, 680) and a box of shells (2336, 728) on the walkway's west end;
+  one clip in the cistern's wing (1640, 1200), classic package only, for `map_parts.py`'s check that the wing is not poorer than
+  the level without it. The count 0 in all 1,024 orders (was 8 to 73). MODE 64 fetches the launcher now: with the rifle and box
+  alone he was still dry behind the yard gate in all three runs; with the launcher no death comes with nothing left to fire.
+- **MAP19's count** (`map19-ammo-count`): 58 short in the walk's order, 0 to 81 over 126 orders. **MAP19's mend**
+  (`map19-pistol-mend`, Claude's pick, the count's mend 1): the backpack moved from the first office into the gallery
+  (1440, 3296), a plasma rifle in the east yard (7552, 3168). The count 0 in every order, also strict.
+- **MAP19's fought walk** (`fought-map19`, MODE 66): three runs before the mend and three after. The fights that ended with
+  nothing to fire went from 11, 11, 16 to 1, 1, 0 (the one left is the first, with the pistol); deaths from 17, 16, 19 to 8, 12, 8.
+  The hand takes the backpack and the yard's rifle by itself.
+
+**Vadim's stop, 2026-12-26** (in another session, in "Owed", "A pistol start counted"): no map is changed for a pistol start
+until he says so. Both mends above were in main before it came; they are among the seven he plays again.
+
+**Next, startable without his word:** MAP25's fought walk and count (test code, no map changed). The pattern is MAP19's and
+MAP20's; the next free mode of the series is 68 (grep first). After its pocket something may follow him THEN. **A count that
+comes out short is written down and told to him, not mended.**
+
+**Seen, in the sections:** MAP19's hand still dies at the kiosk and pond court at YELLOW (the arch-vile; it takes no cover) and
+in the east yard and strongroom at VIOLET (the cyberdemon), not for want of ammunition. MAP20's four dry fights left are in the
+pump corridor, before either new thing, and in the boiler house before he has the launcher. MAP19's count is short again for one
+who finds no cells but the strongroom's and the kiosk's packs (79), and at 1.6 (34, 0 to 57).
+
+**Waits for his word:** whether MAP25 also shows them come through the machine by itself (Owed, MAP25); what he says of the
+seven maps changed for a pistol start.
+
+**For the flow:** both mends had the turn bring another task's code (the stairs' passes over all maps), so each was packed and
+checked twice; a pack takes 6 to 25 minutes now. A check chain stopped with TaskStop leaves its test container running: find it
+by its mounts (`docker inspect`) and stop it. Three fought runs side by side in their own containers went well at 25 GB free.
