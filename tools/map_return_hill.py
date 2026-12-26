@@ -1371,8 +1371,8 @@ def build(m, t):
         if other is None and a[1] == b[1] == north and m.sectors[si]["light"] < FRONT_NIGHT:
             sides[ld["sidefront"]].update(light=FRONT_NIGHT, lightabsolute=True)
     m.line_hook = front_at_night
-    # the frames: 103 / 123 (the bay's, built in bay()), 104 / 124 in the stump, plain
-    t.frame(*STUMP_FACE, (-1, 0), STUMP_FRAME, only=(NOW, THEN))
+    # the frames: 103 / 123 (the bay's, built in bay()), 104 / 124 in the stump, plain but for the Institute's plate (MAP07's 104)
+    t.frame(*STUMP_FACE, (-1, 0), STUMP_FRAME, only=(NOW, THEN), plate=True)
     # the goods hoist's frame: in its car THEN, in the car's wreck NOW (one tag: they rise and sink as one); the call
     # button's thing on the landing THEN (map28hill.zs Map28Hoist: up on a call, home by itself after DWELL)
     t.frame(*CAR_MOUTH, (-1, 0), CAR_FRAME, floor=CAR_HOME, only=(NOW, THEN), tag=CAR_TAG,
