@@ -1794,6 +1794,7 @@ class PaperTest : EventHandler
 		{
 			Info(String.Format("set back by the hand from %s: the pass too", PStr((was, mo.pos.z))));
 			dbl.tAng = nowA = keptA; dbl.tOff = nowOff = keptOff; dbl.tDz = nowDz = keptDz;
+			dbl.crossings = --keptN;                // (that crossing is taken back)
 			dbl.Posed(mo);
 		}
 		// (the tic the hand lets go it has turned him back to his way, and the double follows him in the next)
