@@ -79070,3 +79070,45 @@ so that a slope lies right at both times.
 - After the store's rack was made anew (MAP28 alone, look 1, put into main's package): MODE 3: 140, MODE 7: 102, 0 failed;
   mapcheck 16, thingcheck 0, itemcheck 2. The other modes and a build of the whole game not run again.
 - Task `map28-mends` is merged (812013c7) and in this branch: `heap_pieces(cells, heap=None, layers=None)` keeps its `layers` and the looks' `heap`.
+
+## MAP28: three faults of main in its views (2026-12-26) (task map28-faults; a worker on Opus for Claude on Fable)
+
+The three faults that "Look: MAP28" had left as main's. Nothing of the puzzle: no sector or thing changed, no line moved (ten vertices more on two walls); view
+numbers are the tour's (MODE 18).
+
+1. **The goods cellar's crates** (views 7 to 9 THEN, 15 to 17 NOW). *Cause:* the back lane's of `map28-mends`: one picture of 64 on
+   sides 32 to 48 wide, begun anew wherever a lamp's pool (THEN) or a ring of daylight (NOW) cuts the side: "P", "POR". *Mend:* each side
+   has a picture of its own width, laid whole over the cuts (`exact="lower"`; `map_return_hill.CRATE_FACES`, `cellar_faces`; pictures
+   `gfx_return_mends.porters_crate` and `sunk_crate`, AJ28ME, MF, MJ, MK, ML with T or N). THEN PORTERS whole with two arrows on
+   the sides of 40 and 48, a brace and no print on those of 32. NOW the same crates sunk to the same heights as before, their boards
+   sprung and broken, nothing on them to read. The racks had the same fault (their uprights stood in bundles NOW, view 16):
+   their own pictures, laid whole too.
+2. **The walls inside the lane's breach NOW** (27, 28, 30). *Cause:* `TIER_LIGHT` (`map_return_depot.ruin_laid`, new with
+   `map28-mends`) gives each tier of rubble a light of its own, 14 darker to 18 lighter, so that its faces read apart; a wall takes the
+   light of the sector before it, so it stood in stripes from the ground to the sky wherever another tier touched it. *Mend:*
+   `walls_even`: the ruin's brick walls, and the wall over the roof's edge, take the tier's part off again (the side's `light`,
+   `light_top`); on the two walls that run in under the roof the 24 between sky and roof falls off in steps of 4 over 60
+   (`ROOF_FALL`; ten vertices more on those walls). The tiers keep their light. *Aged:* the walls were the clean brick of the 13th beside a
+   lane forty years older: seven pictures as long as their walls (`gfx_look28_2.shop_wall`, `_SHOP`, `INNER`; the lane's new slot
+   `inner` in `tools/look28.py`): the same AJQB, brick for brick, weathered, run down from the open top, bricks fallen out, joints cracked, the
+   old roof's tar line, damp and salt at the foot; the tool board and the job board as they hung. With `AJAR_LOOK28=0` only the
+   light is mended. The shop THEN is untouched.
+3. **The covered way's end** (33, 37). *Cause:* nothing was missing: the wall beside the back door, and through it the far wall of the
+   corridor behind, run east-west, which the engine draws 16 darker, as it draws north-south ones 16 lighter. At the ways' 112 that is 96
+   against 128, and 96 is black from a few steps off. *Mend:* the walls across the three ways and the wall over the back door have
+   a light of their own, `WAY_ENDS` 144 in `map_return.py` (`lit=`, as `END_WALLS` in the wing's corridor since 2026-12-25): as light as the
+   long walls beside them.
+
+A patch's name of more than eight letters draws black in the engine and nothing in the build says so (`scaled()` adds an H: a
+picture's name has seven at most).
+
+**The checks** (code 43c586ef):
+- A quick build of the whole game (`AJAR_QUICK=1`; no solver) against main's package of ffe1596c, `pkgdiff.py`: MAP28's map, `textures.txt` and
+  17 new pictures, nothing else; in the map no sector and no thing, 1163 sides and the ten vertices. The classic package: identical.
+- Every mode on MAP28 made alone, put into that package: MODE 3: 140 checks, 5: 16, 7: 102, 9: 66, 10: 127, 14: 16, 31: 27, each 0 failed. MAP28 of
+  the whole build differs from it in six sides, the names of counted pictures (`AJNB..`, `AJ7D3..`); on that one MODE 3 again:
+  140 checks, 0 failed, and the tour's 45 views.
+- mapcheck 16, thingcheck 0, itemcheck 2, as main. `portalcheck.py` (plain, `--shown`, `--shown --tall`): line for line main's.
+
+**Left**: nothing of the three. Not touched: the halt's wall at the lane's east end keeps the same clean brick at both times, as
+the look board left it.
