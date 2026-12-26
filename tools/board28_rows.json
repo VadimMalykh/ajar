@@ -1,0 +1,76 @@
+{
+  "heading": "MAP28 look board",
+  "intro": "Pick one option in each row, then copy the line at the foot into the session. Rows for the low road, the goods cellar, the back lane, the covered way and the porters' store are being built and will appear here.",
+  "rows": [
+    {
+      "id": "court",
+      "title": "The Observatory's yard: its side wall",
+      "text": "The yard under the Observatory's roof on the night of the 13th, in the early map (MAP07) and in MAP28. In MAP07 the side of the yard is the building's tall front, with the narrow way out to the lane. In MAP28 it is a low garden wall with a shut timber door and treetops over it. It is the same yard on the same night, so both maps get the one you pick.",
+      "options": [
+        {"id": "map07", "label": "As MAP07: the tall front", "note": "MAP28 changes. From the top of the steps the wood behind it is hidden.", "recommended": true},
+        {"id": "map28", "label": "As MAP28: the garden wall", "note": "MAP07 changes, and its narrow way to the lane with it."},
+        {"id": "leave", "label": "Leave both as they are", "as_is": true}
+      ],
+      "views": [
+        {"caption": "From the hillside into the yard", "pics": {
+          "map07": {"src": "x/pairs/court_1_map07.jpg", "label": "MAP07"}, "map28": {"src": "x/pairs/court_1_map28.jpg", "label": "MAP28"}}},
+        {"caption": "Inside the yard, facing its side wall", "pics": {
+          "map07": {"src": "x/pairs/court_2_map07.jpg", "label": "MAP07"}, "map28": {"src": "x/pairs/court_2_map28.jpg", "label": "MAP28"}}},
+        {"caption": "From the foot of the steps", "pics": {
+          "map07": {"src": "x/pairs/court_3_map07.jpg", "label": "MAP07"}, "map28": {"src": "x/pairs/court_3_map28.jpg", "label": "MAP28"}}},
+        {"caption": "From the top step, facing the side wall", "pics": {
+          "map07": {"src": "x/pairs/court_4_map07.jpg", "label": "MAP07"}, "map28": {"src": "x/pairs/court_4_map28.jpg", "label": "MAP28"}}},
+        {"caption": "From the top step, turned a little to the left", "pics": {
+          "map07": {"src": "x/pairs/court_5_map07.jpg", "label": "MAP07"}, "map28": {"src": "x/pairs/court_5_map28.jpg", "label": "MAP28"}}}
+      ]
+    },
+    {
+      "id": "knoll",
+      "title": "The building behind the knoll",
+      "text": "In MAP07 the building behind the knoll is a narrow front with the sky and the wood beside it. In MAP28 one long front runs across the whole far side of the hill, at night and by day (it came on 2026-12-09 with the mend of the sky that cut the building off). The fronts differ in their faces too: MAP28's has green strips between pale piers and lit windows by the door, MAP07's is flat with slit windows.",
+      "options": [
+        {"id": "map07", "label": "As MAP07: the narrow front", "note": "MAP28 changes at both times; the sky's mend stays.", "recommended": true},
+        {"id": "map28", "label": "As MAP28: the long front", "note": "MAP07 changes."},
+        {"id": "leave", "label": "Leave both as they are", "as_is": true}
+      ],
+      "views": [
+        {"caption": "On the knoll, along the front", "pics": {
+          "map07": {"src": "x/pairs/knoll_1_map07.jpg", "label": "MAP07, the night of the 13th"},
+          "map28": [{"src": "x/pairs/knoll_1_map28.jpg", "label": "MAP28, the night of the 13th"}, {"src": "x/pairs/knoll_1_map28day.jpg", "label": "MAP28 by day"}]}},
+        {"caption": "From the far left of the hillside", "pics": {
+          "map07": {"src": "x/pairs/knoll_2_map07.jpg", "label": "MAP07, the night of the 13th"},
+          "map28": [{"src": "x/pairs/knoll_2_map28.jpg", "label": "MAP28, the night of the 13th"}, {"src": "x/pairs/knoll_2_map28day.jpg", "label": "MAP28 by day"}]}},
+        {"caption": "From the middle of the hillside", "pics": {
+          "map07": {"src": "x/pairs/knoll_3_map07.jpg", "label": "MAP07, the night of the 13th"},
+          "map28": [{"src": "x/pairs/knoll_3_map28.jpg", "label": "MAP28, the night of the 13th"}, {"src": "x/pairs/knoll_3_map28day.jpg", "label": "MAP28 by day"}]}},
+        {"caption": "From the bridge's near end, across the ravine", "pics": {
+          "map07": {"src": "x/pairs/knoll_4_map07.jpg", "label": "MAP07, the night of the 13th"},
+          "map28": [{"src": "x/pairs/knoll_4_map28.jpg", "label": "MAP28, the night of the 13th"}, {"src": "x/pairs/knoll_4_map28day.jpg", "label": "MAP28 by day"}]}},
+        {"caption": "From the yard", "pics": {
+          "map07": {"src": "x/pairs/knoll_5_map07.jpg", "label": "MAP07, the night of the 13th"},
+          "map28": [{"src": "x/pairs/knoll_5_map28.jpg", "label": "MAP28, the night of the 13th"}, {"src": "x/pairs/knoll_5_map28day.jpg", "label": "MAP28 by day"}]}}
+      ]
+    },
+    {
+      "id": "night",
+      "title": "The hill's light on the 13th",
+      "text": "The same pictures show it: MAP07's night is lighter (the grass, the yard's walls and the roof read), MAP28's is darker with pools of light at its lamps.",
+      "options": [
+        {"id": "map07", "label": "MAP28 as light as MAP07", "note": "MAP28's lamps keep their pools.", "recommended": true},
+        {"id": "leave", "label": "Leave MAP28 darker", "as_is": true}
+      ],
+      "views": [
+        {"caption": "From the hillside into the yard", "pics": {
+          "map07": {"src": "x/pairs/court_1_map07.jpg", "label": "MAP07's light"}, "leave": {"src": "x/pairs/court_1_map28.jpg", "label": "MAP28 as it is"}}},
+        {"caption": "Inside the yard, facing its side wall", "pics": {
+          "map07": {"src": "x/pairs/court_2_map07.jpg", "label": "MAP07's light"}, "leave": {"src": "x/pairs/court_2_map28.jpg", "label": "MAP28 as it is"}}},
+        {"caption": "From the foot of the steps", "pics": {
+          "map07": {"src": "x/pairs/court_3_map07.jpg", "label": "MAP07's light"}, "leave": {"src": "x/pairs/court_3_map28.jpg", "label": "MAP28 as it is"}}},
+        {"caption": "From the middle of the hillside", "pics": {
+          "map07": {"src": "x/pairs/knoll_3_map07.jpg", "label": "MAP07's light"}, "leave": {"src": "x/pairs/knoll_3_map28.jpg", "label": "MAP28 as it is"}}},
+        {"caption": "From the yard to the building behind the knoll", "pics": {
+          "map07": {"src": "x/pairs/knoll_5_map07.jpg", "label": "MAP07's light"}, "leave": {"src": "x/pairs/knoll_5_map28.jpg", "label": "MAP28 as it is"}}}
+      ]
+    }
+  ]
+}
