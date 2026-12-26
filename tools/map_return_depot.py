@@ -25,8 +25,11 @@ The dressing of 2026-12-11 (tools/dress28.py): the back lane THEN at 132 under f
 pools in steps of 10 (BACK_RINGS, LANTERN_RINGS); the yard's stand a body, two trestles and a rail in its notch
 (dress28.rest; its 3D floors tagged REST_TAGS 2897, 2898, their control sectors at REST_CONTROLS).
 """
+import sys
+
 import ajarmap
 import dress28
+import look28
 import map_return_houses
 import map_return_square
 import pinkyard22
@@ -444,7 +447,7 @@ def ruin_laid(c, cells):
     n = len(RUIN) - 3
     layers = [(o, lay(w, h)) for w, h, o in RUIN[:n]] + [(o, pocket(w, h)) for w, h, o in RUIN[n:]]
     ours = {"AJ28MRT", "AJ28MRW", "AJ28MBF"}
-    for poly, props in map_return_hill.heap_pieces(cells, layers):
+    for poly, props in map_return_hill.heap_pieces(cells, layers=layers):
         if props.get("ftex") in ours and props["ceil"] > props["floor"]:       # every tier's face against the next's
             li = next(li for h, li in TIER_LIGHT if props["floor"] - BL <= h)
             props = dict(props, light=props["light"] + li, raw=dict(props.get("raw") or {}, lightceiling=-li))  # (the roof's own)
@@ -564,18 +567,18 @@ def stops_and_shelter(th, nw):
 DY = 1024                               # part 3 in the map: this much north of the numbers here (see above)
 
 
-def build(m, t):
-    """Part 3, laid DY north of its numbers (every copy's P() moved while it is built)."""
+def build(m, t, look=None):
+    """Part 3, laid DY north of its numbers (every copy's P() moved while it is built). `look`: tools/look28.py's."""
     for c in t.copies:
         c.dy += DY
     try:
-        return _build(m, t)
+        return _build(m, t, look)
     finally:
         for c in t.copies:
             c.dy -= DY
 
 
-def _build(m, t):
+def _build(m, t, look=None):
     th, nw = t.then, t.now
     MEASURE = []
     m.align |= {"AJQB", "AJQS"}         # the brick and the shelter's steel laid by the world, as gfx_square means them: the
@@ -589,6 +592,10 @@ def _build(m, t):
         lt = LIGHT["back"][c.when]
         base = dict(floor=BL, ceil=BL + SKY_H, ctex="F_SKY1", wall=BRICK, ftex=PAVE, light=lt)
         feats = back_lane(c, lt)
+        lk = look.spec("lane", c.when) if look else None                          # (the lane in a look: its walls at the end)
+        if lk:
+            base.update(wall=lk["wall"], ftex=lk["ground"])
+            feats += look.bodies(lk.get("bodies", ()), BL, lt, c.dy) + look.planes(lk.get("planes", ()), c)
         first = len(m.sectors)
         for box in ((bx1, by1, BACK_SPLIT, by2), (BACK_SPLIT, by1, bx2, by2)):
             ajarmap.shaped(c, box, within(feats, box), **base)
@@ -614,6 +621,9 @@ def _build(m, t):
     # head still under it) a flat 48 behind the bottom squeeze, three steps of 24, the landing at the low road's floor
     import map_return_hill as HILL                                             # the low road's rock and light
     rock = dict(ceil=LOW_C, light=HILL.LOW_LIGHT["base"], **HILL.LOW_LOOK)
+    if look and look.spec("road"):
+        rock.update({k: look.spec("road")["stair"][v] for k, v in (("wall", "wall"), ("side", "side"), ("ftex", "floor"),
+                                                                    ("ctex", "ceil"))})
     x = bx1 - 16
     th.room((x - 48, sy1, x, sy2), floor=BL, **rock)
     x -= 48
@@ -681,6 +691,9 @@ def _build(m, t):
         t.cut(a, b, only=(NOW, THEN))
         th.line(a, b, special=130, args=(tid,), playeruse=True, repeatspecial=True)
         th.thing(HALT_X - 1, (ya + yb) / 2, ednum, id=tid, angle=180, height=40, args=(CLOCK_TID, kind))
+    for c in (th, nw):
+        if look and look.spec("lane", c.when):
+            look28.lane(look, c, sys.modules[__name__], c.when, BRICK)
     MEASURE.append("MAP28 stage 3: the halt's clock, one turn of the winder to the next (" +
                    ", ".join(f"{lab} {hm(f)}-{hm(l)}" for lab, f, l, _, _ in LINES) + "):")
     for v, state in row():
@@ -819,6 +832,10 @@ def _build(m, t):
     kx1, kx2 = BREACH
     nw.room((kx1, sy2_, kx2, by1), floor=BL + 8, ceil=BL + SKY_H, ctex="F_SKY1", wall=BRICK, ftex=ROCK_FLAT,
             light=LIGHT["back"][NOW])
+    if look and look.spec("lane", NOW):                              # (the breach's ends: the lane's wall broken through)
+        end = look.spec("lane", NOW).get("broken", look.spec("lane", NOW)["wall"])
+        look.place(nw.dy).wall((kx1, sy2_), (kx1, by1), end)
+        look.place(nw.dy).wall((kx2, by1), (kx2, sy2_), end)
     # frame F: 106 NOW (the lodger's), 126 THEN
     t.frame(F_MOUTH[0], F_MOUTH[1], (0, -1), F, floor=BL, only=(NOW, THEN))
     ajarmap.door(m, YELLOW, *th.P(YELLOW_AT), angle=180)
