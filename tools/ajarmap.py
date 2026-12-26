@@ -1434,13 +1434,96 @@ def _halves(poly, a, b):
     return [h for h in (left, right) if len(h) > 2 and any(s(p) != 0 for p in h)]
 
 
-def shaped(m, box, features, outline=None, **base):
+def _regions(cells):
+    """`cells` [(convex polygon, props)] of one grid (two that meet share whole edges): those that are alike and touch
+    joined, each piece one simple outline (corners only where it turns): [(outline, props)]. A piece that would run
+    round another is halved at a grid line through what it runs round."""
+    def clockwise(poly):
+        return poly if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1])) < 0 else poly[::-1]
+
+    cells = [(clockwise(poly), props) for poly, props in cells]
+    key = [repr(sorted(props.items(), key=repr)) for _, props in cells]
+    owner = {(a, b): i for i, (poly, _) in enumerate(cells) for a, b in zip(poly, poly[1:] + poly[:1])}
+    seen, todo, out = set(), [], []
+    for i in range(len(cells)):                                      # the pieces: cells alike, edge to edge
+        if i in seen:
+            continue
+        group, front = [], [i]
+        seen.add(i)
+        while front:
+            j = front.pop()
+            group.append(j)
+            poly = cells[j][0]
+            for a, b in zip(poly, poly[1:] + poly[:1]):
+                k = owner.get((b, a))
+                if k is not None and k not in seen and key[k] == key[i]:
+                    seen.add(k)
+                    front.append(k)
+        todo.append(group)
+    while todo:
+        group = todo.pop(0)
+        inside = set(group)
+        edges = {}
+        for j in group:
+            poly = cells[j][0]
+            for a, b in zip(poly, poly[1:] + poly[:1]):
+                if owner.get((b, a)) not in inside:
+                    edges.setdefault(a, []).append(b)
+        loops, pinched = [], any(len(v) > 1 for v in edges.values())
+        while edges and not pinched:
+            start = p = next(iter(edges))
+            loop = []
+            while True:
+                loop.append(p)
+                p = edges.pop(p)[0]
+                if p == start:
+                    break
+            loops.append(loop)
+        if pinched or len(loops) > 1:                                # halved, each half's cells joined again
+            mids = {j: sum(p[0] for p in cells[j][0]) / len(cells[j][0]) for j in group}
+            if pinched:
+                cut = next(a for a, v in edges.items() if len(v) > 1)[0]
+            else:                                                    # (a hole is the loop that is not the widest)
+                hole = sorted(loops, key=lambda q: max(p[0] for p in q) - min(p[0] for p in q))[0]
+                mid = (min(p[0] for p in hole) + max(p[0] for p in hole)) / 2
+                cut = min((p[0] for j in group for p in cells[j][0]), key=lambda x: abs(x - mid))
+            halves = [[j for j in group if mids[j] < cut], [j for j in group if mids[j] > cut]]
+            if not all(halves):                                      # (cannot be parted there: each cell by itself)
+                out += [(cells[j][0], cells[j][1]) for j in group]
+                continue
+            for half in halves:
+                left = set(half)
+                while left:
+                    front = [left.pop()]
+                    part = []
+                    while front:
+                        j = front.pop()
+                        part.append(j)
+                        poly = cells[j][0]
+                        for a, b in zip(poly, poly[1:] + poly[:1]):
+                            k = owner.get((b, a))
+                            if k in left:
+                                left.discard(k)
+                                front.append(k)
+                    todo.append(part)
+            continue
+        loop = loops[0]
+        loop = [q for p, q, r in zip(loop[-1:] + loop[:-1], loop, loop[1:] + loop[:1])
+                if (q[0] - p[0]) * (r[1] - q[1]) != (q[1] - p[1]) * (r[0] - q[0])]
+        out.append((loop, cells[group[0]][1]))
+    return out
+
+
+def shaped(m, box, features, outline=None, settle=None, **base):
     """fitted() for rooms with slanting walls and many small changes. `outline`
     is the room, a convex polygon inside `box` (default: the box). A feature's
     place is a rectangle (x1, y1, x2, y2) or a convex polygon; later ones win.
     Rectangles reaching past the box are cut off at it. No RUNNER. Pieces
     alike are joined, so that a room with a pool of light at every lamp does
-    not become a thousand sectors."""
+    not become a thousand sectors.
+    `settle` (a function of a piece's properties that returns them as they are to be, e.g. dress28.brightest): with it
+    all that is alike and touches is joined to one sector of any outline, the slanting pieces too (_regions), so that
+    pools of eight sides in many small steps cost two sectors a step."""
     def is_rect(s):
         return len(s) == 4 and not isinstance(s[0], (tuple, list))
 
@@ -1469,7 +1552,7 @@ def shaped(m, box, features, outline=None, **base):
     def num(v):
         return int(v) if v == int(v) else float(v)
 
-    whole = {}                                                       # (i, j) -> props of an uncut cell
+    whole, cut = {}, []                                              # (i, j) -> props of an uncut cell; the cut ones
     for i, (x1, x2) in enumerate(zip(xs, xs[1:])):
         for j, (y1, y2) in enumerate(zip(ys, ys[1:])):
             pieces = [[(x1, y1), (x1, y2), (x2, y2), (x2, y1)]]
@@ -1481,8 +1564,16 @@ def shaped(m, box, features, outline=None, **base):
                 continue
             for piece in pieces:
                 props = props_at(piece)
-                if props is not None:
+                if props is not None and settle:
+                    cut.append((piece, props))
+                elif props is not None:
                     m.sector([(num(x), num(y)) for x, y in piece], **props)
+    if settle:
+        cells = [([(xs[i], ys[j]), (xs[i], ys[j + 1]), (xs[i + 1], ys[j + 1]), (xs[i + 1], ys[j])], settle(p))
+                 for (i, j), p in whole.items() if p is not None] + [(piece, settle(p)) for piece, p in cut]
+        for poly, props in _regions(cells):
+            m.sector([(num(x), num(y)) for x, y in poly], **props)
+        return
     # join uncut cells that are alike: along x, then rows of the same run along y
     runs = {}                                                        # (i1, i2, key) -> [j1, j2, props]
     for j in range(len(ys) - 1):

@@ -14,9 +14,10 @@ NOW's coordinates (THEN y + 4096):
                 along y 2000: x -400..800 its front with windows (lit THEN, dark by day NOW) and a door under a porch
                 at x 352..416 (THEN "Locked for the night.", NOW nailed up).
   the court     x -992..-400, y 1696..2000 (MAP07's, court()): open to the hillside, the observatory's west wall along
-                x -400, the eight steps up to the roof along it (x -464..-400, y 1728..1984) behind a gate at their foot
-                (THEN locked for the night, NOW rusted shut: Map28Voice 2918), the roof's edge along y 1696 (a strip
-                at UP, y 1568..1696, MAP07's rail), the garden wall along x -992 (152 high, treetops over it) with the
+                x -400, the eight steps up to the roof along it (x -464..-400, y 1728..1984), climbed to a gate at
+                their head (THEN locked for the night, NOW rusted shut: Map28Voice 2918; until 2026-12-25 at their
+                foot); the roof's edge along y 1696, behind it MAP07's roof (x -992..-208, y 928..1696, at UP: roof()),
+                seen through the gate only; the garden wall along x -992 (152 high, treetops over it) with the
                 stile's door in a recess (y 1792..1856; THEN locked, NOW nailed up: Map28Voice 2916) (garden()).
   the ravine    x -992..800, y 2400..2592, floor -128: the west steps (x -992..-736, y 2400..2464, eight of 16 up to the
                 hillside), the cave's porch and door (x -816..-752, y 2592; its leaf a 3D floor of both times whose
@@ -36,7 +37,7 @@ NOW's coordinates (THEN y + 4096):
   the deck      x 96..224 (parapets 8 wide, 40 high), y 2400..2592, floor 0, at both times (NOW old planks, THEN new):
                 NightDeck, tags 2911 NOW / 2912 THEN, felled by NightFelled 2910 down to 8 over the ravine's floor
                 (NOW its wreck's flat AJ28HWK). Since 2026-12-11 it lands as a wreck (deck_pieces(), wreck_beside():
-                three lengths at -110, -120, -125, two gaps to the floor with snapped joists, splintered breaks; THEN
+                three lengths, the south one tilted -98..-110, -120, -112, two gaps to the floor with snapped joists, splintered breaks; THEN
                 scorched where charges sat, NOW two boards rotted through; parapets lying and posts snapped beside it,
                 risen from the floor as it lands: night.zs user_rest). While it stands its sides are a trestle (its parapets' side).
                 THEN a steel gate across its knoll end (y 2592, x 104..216, a blocking mid texture AJ28HGA, "Locked for
@@ -181,15 +182,25 @@ BOARD_AT = (260, 2396)                  # NOW: the barrier's notice forty years 
 # closed (door and stairs)?"), in place of the garden wall: map_hinges7's "the hillside, the ravine, the knoll"
 COURT = (-992, 1696, -400, 2000)
 COURT_STEPS = [((-464, 1952 - 32 * i, -400, 1984 - 32 * i), 20 * (i + 1)) for i in range(8)]   # up to the roof (UP)
-LANDING, GATEPOST = (-464, 1696, -400, 1728), (-416, 1696, -400, 1728)
-ROOF = (-992, 1568, -400, 1696)         # a strip of the roof at UP, MAP07's rail along its edge (y 1696)
+LANDING, GATEPOST = (-464, 1696, -400, 1728), (-416, 1696, -400, 1720)   # (MAP07's post, 8 short of the gate before it)
+# since 2026-12-25 the steps are climbed at both times and the gate stands at their top; what is seen through it is MAP07's
+# roof as deep as MAP07 has it (roof()), between its west wall, the wall along y 928 and the dome; nobody gets onto it
+ROOF = (-992, 928, -400, 1696)          # the roof at UP, MAP07's rail along its north edge (y 1696)
+ROOF_CORNERS = ([(-400, 1120), (-208, 928), (-400, 928)], [(-400, 1504), (-208, 1696), (-400, 1696)])   # where it runs in
+#                                         beside the dome (MAP07's), the dome's slanting walls their long sides
+ROOF_DOOR = ((-400, 1248), (-400, 1312))    # the door to the dome's gallery, under its porch: shut (NOW nailed up)
+ROOF_PORCH = (-464, 1216, -400, 1344)
+SKYLIGHTS = ((-832, 1088, -704, 1216), (-832, 1408, -704, 1536))    # lit from below THEN; NOW dark, panes gone (AJ28HSK)
 ROOF_RAILS = (((-992, 1696), (-704, 1696)), ((-640, 1696), (-464, 1696)))   # MAP07's (a gap to jump down by)
-STEPS_GATE = ((-464, 1984), (-400, 1984))   # across the steps' foot: THEN locked for the night, NOW rusted shut
+ROOF_SHUT = (((-704, 1696), (-640, 1696)), ((-464, 1696), (-464, 1728)))    # that gap, and the landing's open side behind
+#                                         the gate: blocking, nothing drawn (a run off the steps never gets so far)
+STEPS_GATE = ((-464, 1728), (-400, 1728))   # across the steps' head: THEN locked for the night, NOW rusted shut
 STEPS_SIDE = ((-464, 1952), (-464, 1984))   # MAP07's rail beside the first step (the only one stepped onto)
 GATE_NOW = 2918                         # NOW: the gate's words (Map28Voice 6)
 STILE = ((-992, 1792), (-992, 1856))    # the stile's place in the court's west wall: a door in a recess 16 deep
 STILE_NOW = 2916                        # NOW: nailed up (Map28Voice 8)
-GARDEN = (-1136, 1568, -992, 2000)      # behind the court's west wall and the roof's west end: the wall's top (152)
+GARDEN = (-1136, 1696, -992, 2000)      # behind the court's west wall: the wall's top (152); south of it the building
+#                                         (its north face y 1696, x -1136..-992, over the garden wall; the roof's west wall)
 RAVINE = (-992, 2400, 800, 2592)
 DECK_BOX = (96, 2400, 224, 2592)        # parapets x 96..104 and 216..224
 GATE = ((104, 2592), (216, 2592))       # THEN
@@ -240,8 +251,9 @@ LOW_LOOK = dict(wall="AJ7XR", ftex=H7.ROCKF, ctex="AJ7XR")      # MAP07's rock, 
 PORTAL = {(2400, 2448): "AJ28HP1", (2544, 2592): "AJ28HP2"}       # THEN: the end wall's pieces beside the mouth (x 800)
 LINTEL = "AJ28HPL"                      # ... and over it (tools/gfx_return_hill.py portal())
 WEST_STEPS = [((-768 - 32 * i, 2400, -736 - 32 * i, 2464), PIT + 16 * (i + 1)) for i in range(8)]
-EAST_STEPS = [((544 + 32 * i, 2400, 576 + 32 * i, y2), PIT + 16 * (i + 1))          # NOW only: rock, uneven
-              for i, y2 in enumerate((2464, 2472, 2472, 2480, 2488, 2496, 2504, 2504))]
+EAST_STEPS = [((544 + 16 * i, 2400, 560 + 16 * i, y2), PIT + 8 * (i + 1))           # NOW only: rock, uneven; sixteen
+              for i, y2 in enumerate((2464, 2464, 2472, 2472, 2472, 2480, 2480, 2488,   # rises of 8 since 2026-12-25 (eight
+                                      2488, 2496, 2496, 2504, 2504, 2512, 2512, 2512))]     # of 16 read as a stair)
 RAILS_THEN = [((-736, 2400), (-96, 2400)), ((32, 2400), (96, 2400)), ((224, 2400), (800, 2400)),
               ((-480, 2592), (104, 2592)), ((216, 2592), (416, 2592))]       # (the parapets' ends too)
 
@@ -416,7 +428,10 @@ def transplant(src, m, dy):
         v = dict(val)
         if "back" in v:
             v["back"] += base
-        assert "fit" not in v and "whole" not in v, v
+        if "fit" in v:                                                 # (H7.slant: a point of the wall, its stretch)
+            (x, y), scale = v["fit"]
+            v["fit"] = ((x, y + dy), scale)
+        assert "whole" not in v, v
         m.line(*[(x, y + dy) for x, y in key], **v)
     m.cut(*[(x, y + dy) for x, y in src.cuts])
     for th in src.things:
@@ -453,7 +468,11 @@ def T(tag, pic=""):
 # snapped and standing (AJ28APT THEN, AJ28APN NOW), one lying aslant. All clear of the tests' walks (map28hilltest.zs
 # MODE 7: the company's places, the banks' runs at x 76 and 300, the run across at y 2496; map28test.zs MODE 3's walk
 # along y 2490..2496); (160, 2496) and the parapets at y 2496 come to rest at -120 as before.
-WRECK_LENGTHS = [(2400, 2436, 10), (2456, 2536, 0), (2556, 2592, -5)]   # (y from, y to, user_rest): -110, -120, -125
+# Since 2026-12-25 the outer two lie clearly apart from the middle one (10 over it and 5 under it before, which did not
+# read): the south length tilted up onto the bank's foot in three strips of 12 (-98, -104, -110), the north one 8 over the
+# middle (-112). The middle one stays (the tests and the way along the ravine walk it), 24 at most between two
+WRECK_LENGTHS = [(2400, 2412, 22), (2412, 2424, 16), (2424, 2436, 10), (2456, 2536, 0), (2556, 2592, 8)]   # (y from, y
+#                                                                                                    to, user_rest)
 WRECK_GAPS = [(2436, 2456), (2536, 2556)]                               # down to the floor (-128)
 WRECK_JOISTS = [(124, 132), (188, 196)]                                 # snapped across each gap: -123
 WRECK_SCORCH = [(104, 2456, 140, 2480), (184, 2404, 216, 2424)]         # THEN where the charges at (100, 2464) and
@@ -494,9 +513,10 @@ def deck_pieces(when):
         for x1, x2 in WRECK_JOISTS:
             feats.append(((x1, y1, x2, y2), dict(raw=_rest(-3, down or DECK_FLAT[when]), side=SPLINTER[when])))
     for r in (WRECK_SCORCH if then else WRECK_ROTTED):
-        rest = [v for a, b, v in WRECK_LENGTHS if a <= r[1] and r[3] <= b][0]
-        feats.append((r, dict(raw=_rest(rest, "AJ28ASC") if then else _rest(WRECK_OFF, H7.ROCKF),
-                              side=SPLINTER[when])))
+        for y1, y2, rest in WRECK_LENGTHS:                             # (one that lies over two strips in two pieces)
+            if y1 < r[3] and r[1] < y2:
+                feats.append(((r[0], max(r[1], y1), r[2], min(r[3], y2)),
+                              dict(raw=_rest(rest, "AJ28ASC") if then else _rest(WRECK_OFF, H7.ROCKF), side=SPLINTER[when])))
     return feats
 
 
@@ -527,15 +547,17 @@ def wreck_landed(when=NOW, rest=-120):
     return out
 
 
-# NOW the east steps a worn path up the rock (the dressing, 2026-12-11; Vadim: "stacked blocks"): the same eight rises of
-# 16 eastward as EAST_STEPS, each step's edges ragged (points every 24 at most, x or y off by up to 6), the treads earth
-# worn into the grass (AJ28AEP), worn rock (AJ28ARK, no courses) on the risers; north of them the ravine's floor and
+# NOW the east steps a worn path up the rock (the dressing, 2026-12-11; Vadim: "stacked blocks"): sixteen
+# rises of 8 eastward (EAST_STEPS; eight of 16 until 2026-12-25), each step's
+# edges ragged, the treads earth worn into the grass (AJ28AEP), worn rock (AJ28ARK, no courses) on the risers; north of them the ravine's floor and
 # boulders lying at the path's side (bodies: BOULDERS, the same rock all over), weeds round their feet (AJ28AWR). Laid by hand in STEPS_BOX
 # (east_steps_now()): the ravine's floor there is a hole in its fit. The way up as wide as before or wider (64 at
 # least: each tread from the bank's wall at y 2400 to its north edge, never south of EAST_STEPS's)
 STEPS_BOX = (512, 2400, 800, 2520)
 STEP_YS = (2400, 2424, 2448, 2464, 2472, 2480, 2488, 2496, 2504, 2512, 2520)     # the risers' points (along y)
 _JAG = (0, 4, -3, 5, -5, 2, -2, 6, -4, 3, -6, 1)
+_LEAN = (4, -5, 6, 1, -6, 5, -3)             # each riser's own lean and bow (east_steps_now())
+_BOW = (3, 6, -4, 5, -1)
 STEP_PATH, STEP_WEEDS, BOULDER_TOP, STEP_ROCK = "AJ28AEP", "AJ28AWR", "AJ28ARK", "AJ28ARK"
 # the boulders against the far wall (y 2592), 48 clear of the steps' north edges (2512 at most) and of each other or
 # less than 32 apart, so that no pocket is left that a body 32 wide gets into and one 48 wide does not (mapcheck's SLOT); their
@@ -567,23 +589,36 @@ def weeds(poly):
 
 
 def east_steps_now(tmp, rav):
-    """NOW's east steps in STEPS_BOX: the risers B0..B8 (B8 the east wall, straight), each a ragged line north along
+    """NOW's east steps in STEPS_BOX: the risers B0..B16 (B16 the east wall, straight), each a ragged line north along
     STEP_YS; step k between B(k) and B(k+1), south of its ragged north edge, from its y2 (EAST_STEPS's) on B(k) to a
-    point on B(k+1) no further south, by two points between (nominally 12 and 22 into the column: B's points stray 6
-    at most); north of it the ravine's floor. West of B0 the floor to the box's edge."""
+    point on B(k+1) no further south, by a point between; north of it the ravine's floor. West of B0 the floor to the
+    box's edge. Each riser is a line of its own (a lean, a bow and the jags of _JAG, 11 at most from its nominal place and
+    never nearer than 4 to the next), so that no two run side by side as a stair's do."""
     x0, y0, x1, y1 = STEPS_BOX
-    jag = iter(_JAG * 20)
-    B = [[(544 + 32 * k + (0 if k == 8 else next(jag)), y) for y in STEP_YS] for k in range(9)]
+    n, step = len(EAST_STEPS), 16
+    jag = iter(_JAG * 40)
+    B = []
+    for k in range(n + 1):
+        lean, bow = _LEAN[k % len(_LEAN)], _BOW[k % len(_BOW)]
+        line = []
+        for y in STEP_YS:
+            t = min(1, (y - y0) / 96)                             # 0 at the bank's wall, 1 at the path's north edge
+            line.append(0 if k == n else round(lean * (2 * t - 1) + bow * (1 - (2 * t - 1) ** 2) + next(jag) * 0.7))
+        B.append(line)
+    for k in range(1, n + 1):                                         # never nearer than 4 to the one before it
+        B[k] = [max(d, p + 4 - step) for d, p in zip(B[k], B[k - 1])]
+    for k in range(n - 1, -1, -1):                                    # ... nor past the wall
+        B[k] = [min(d, q + step - 4) for d, q in zip(B[k], B[k + 1])]
+    B[n] = [0] * len(STEP_YS)
+    B = [[(544 + step * k + d, y) for d, y in zip(line, STEP_YS)] for k, line in enumerate(B)]
     floor = dict(rav)
     tmp.sector([(x0, y0)] + B[0] + [(x0, y1)], **floor)
     for k, (r, f) in enumerate(EAST_STEPS):
         y2 = r[3]
         jw = STEP_YS.index(y2)                                   # its north edge: from y2 on B(k)
-        je = jw + (k % 3 != 2)                                   # ... to y2 or the next point on B(k + 1)
-        ya, yb = B[k][jw][1], B[k + 1][je][1]
-        x = 544 + 32 * k
-        mid = [(x + 12, max(y2, round(ya + (yb - ya) * 0.4) + (5 if k % 2 else -3))),
-               (x + 22, max(y2, round(ya + (yb - ya) * 0.7) + (-4 if k % 2 else 6)))]
+        je = jw + (k % 3 == 0 and y2 < 2512)                     # ... to y2 or the next point on B(k + 1) (the wall: 2512)
+        (xa, ya), (xb, yb) = B[k][jw], B[k + 1][je]
+        mid = [((xa + xb) // 2, max(y2, (ya + yb) // 2 + (3 if k % 2 else 0)))] if xb - xa > 8 else []
         north = [B[k][jw]] + mid + [B[k + 1][je]]
         tmp.sector(B[k][:jw + 1] + mid + B[k + 1][je::-1], **dict(rav, floor=f, ftex=STEP_PATH, side=STEP_ROCK))
         tmp.sector(north + B[k + 1][je + 1:] + B[k][jw + 1:][::-1], **floor)
@@ -690,6 +725,8 @@ def piece(when):
         tag = DECK[when]
         d = dict(ctex="F_SKY1", ceil=512, id=tag, light=L["ravine"] + (32 if then else 16))
         ajarmap.shaped(tmp, DECK_BOX, deck_pieces(when), floor=0, ftex=DECK_FLAT[when], wall=RAIL_WALL[when], **d)
+        for x in (DECK_BOX[0], DECK_BOX[2]):                       # its trestle one picture along the deck, whatever pieces
+            tmp.line((x, DECK_BOX[1]), (x, DECK_BOX[3]), exact="lower")     # it lands in (each began the picture anew)
         # the cave: its door (a bolt of both times, Map28Bolt), the two rooms; THEN the porters' store. Over all of
         # them the bank's top is open ground under the sky (far_bank()): the door's sector and the cave's are open to
         # the sky at 512 and roofed by 3D floors (slabs()): the leaf (LEAF, its control sector moved by the bolt), the
@@ -721,6 +758,8 @@ def piece(when):
         slabs(tmp, when, L)                                            # (its walls: far_bank(), with the trees on them)
         # the knoll
         kn = dict(floor=0, light=L["knoll"], ftex="AJGRASS", **H7.WILD)
+        if not then and H7.LOOK:                                       # the wood between the building's wings: MAP07's
+            kn["wall"] = WOOD_DAY                                      # picture has the night sky over its tips
         H7.fit(KNOLL, [((128, 2880, 256, 2944), H7.low()), ((-320, 2880, -192, 2944), H7.low()),
                        ((-416, 2720, -352, 2784), dict(floor=48, side=H7.STONE))], above=H7.FRONT, **kn)
         for s in (0, 320):                                             # the house's painted windows east of it
@@ -756,7 +795,10 @@ def piece(when):
             H7.horizon([(800, 2592), (800, 2944)], "AJ7XR", back)
         else:
             H7.horizon([(800, 2000), (800, 2944)], back, back)
+        west = len(tmp.sectors)
         H7.horizon([(-992, 2944), (-992, 2000)], back, "")                # (its ends: the building, the court's wall)
+        if not then:
+            country_by_day(tmp, west)
         garden(tmp, when, L)
         far_bank(tmp, L, back, WOOD_XS, WOOD_YS, CAVE_DOOR)
         far_bank(tmp, L, back, WOOD_E_XS, WOOD_YS)
@@ -793,24 +835,72 @@ def court(tmp, when, L):
     hillside, the ravine, the knoll": ajarmap.fitted of (-992, 1696, -400, 2000), BUILT), at both times:
     - the court COURT, grass, under the sky, open to the hillside along y 2000; its east side the observatory's west
       wall (BUILT's FRONT, full height), turning the corner from the back's front at (-400, 2000);
-    - the eight steps up to the roof along that wall (PAVE, STONE, 20 each from y 1984 south to 1728), the landing at UP
-      with MAP07's gatepost; shut: an iron gate across their foot (THEN locked for the night, NOW rusted shut) and MAP07's
-      rail beside the first step (the only one a body steps onto from the court);
-    - its south side the roof's edge: a strip of the roof at UP (ROOFF, ROOFO: MAP07's roof floor, its face to the court),
-      MAP07's rail along y 1696 (its gap too), the observatory's wall beside it; behind it a strip closed under the sky
-      (garden()): from below nothing of the roof's top is seen, and nothing stands behind it;
+    - the eight steps up to the roof along that wall (PAVE, STONE, 20 each from y 1984 south to 1728), climbed at both times
+      (2026-12-25; until then the gate stood at their foot), the landing at UP with MAP07's gatepost behind an iron gate
+      across their head (THEN locked for the night, NOW rusted shut), and MAP07's rail beside the first step (the only one
+      a body steps onto from the court); the others' west sides open, a run off them lands on the court's grass;
+    - its south side the roof's edge with MAP07's rail along y 1696 (its gap too), behind it MAP07's roof, seen through the
+      gate's bars from the top step and never reached (roof(), ROOF_SHUT);
     - its west side the garden wall with the stile's door in a recess (garden(), STILE)."""
     then = when == THEN
     feats = [(r, dict(floor=f, ftex=H7.PAVE, side=H7.STONE)) for r, f in COURT_STEPS]
     feats += [(LANDING, dict(floor=H7.UP, ftex="AJTRIMF", side=H7.STONE)),
               (GATEPOST, dict(floor=H7.UP + 56, ftex="AJTRIMF", side=H7.STONE))]
     ajarmap.fitted(tmp, COURT, feats, floor=0, light=L["hill"], ftex="AJGRASS", **H7.BUILT)
-    ajarmap.fitted(tmp, ROOF, [], floor=H7.UP, light=L["hill"], ftex=H7.ROOFF, **H7.ROOFO)
+    roof(tmp, when, L)
     H7.rail(*ROOF_RAILS)
-    H7.front(((-400, ROOF[1]), (-400, ROOF[3])))                       # the observatory's west wall beside the roof
+    for a, b in ROOF_SHUT:
+        tmp.cut(a, b)
+        tmp.line(a, b, blocking=True)
     H7.rail(STEPS_SIDE)
     tmp.line(*STEPS_GATE, mid=GATE_TEX[when], midboth=True, blocking=True, dontpegbottom=True, exact=True, special=130,
              args=(LOCKED if then else GATE_NOW,), playeruse=True, playeruseback=True, repeatspecial=True)
+
+
+def roof(tmp, when, L):
+    """The observatory's roof over the court (2026-12-25), MAP07's own ("the roof, between the lane and the dome": the same
+    box, the same helpers): its two skylights, the porch and the door to the dome's gallery, the dome's cornice and drum
+    along x -400 with its two slanting walls, the full height of the building's walls west and south of it. THEN its
+    skylights are lit from below as the house's windows are, the door shut; NOW they are dark, dirty, panes gone
+    (AJ28HSK), the door nailed up as the back's (ajarmap.boarded). To be looked at only."""
+    then = when == THEN
+    sky = H7.SKYLIGHT if then else dict(H7.SKYLIGHT, light=L["hill"], ftex="AJ28HSK", side="AJ28HSK")
+    dome = H7.T("YD")
+    H7.fit(ROOF, [(ROOF_PORCH, H7.low(H7.UP))] + [(r, sky) for r in SKYLIGHTS], above=dome, floor=H7.UP, light=L["hill"],
+           ftex=H7.ROOFF, **H7.ROOFO)
+    for corner in ROOF_CORNERS:
+        tmp.sector(corner, floor=H7.UP, light=L["hill"], ftex=H7.ROOFF, **H7.ROOFO)
+        H7.slant(corner[0], corner[1], mid=dome)
+    x = ROOF[2]
+    H7.front(((x, 1120), (x, 1216)), ((x, 1344), (x, 1504)), tex=dome)
+    face = H7._face("D", "A", ROOF_DOOR[0], (1, 0))
+    tmp.cut(*ROOF_DOOR)
+    tmp.line(*ROOF_DOOR, mid=face if then else ajarmap.boarded(face), exact=True)
+
+
+def country_by_day(tmp, first):
+    """NOW the country west of the hill by day (2026-12-25; H7.horizon's strips since `first`): from the court's steps he
+    looks over the wood's tops, and MAP07's country beyond (AJ7XH: a night picture, 32 high) let the day sky's lower edge
+    show between them as a dark band. Its strip is a rise of land now: hills in haze up to COUNTRY (AJ28HCY, on the
+    line where the strip began), their skyline over it (AJ28HCZ, see-through, 64), the sky behind. THEN, and in MAP07,
+    the night sky is one blue to its foot and the country with its lights stays as it is."""
+    x1, x2 = HILL_BOX[0] - 144, HILL_BOX[0] - 112
+    for sec, poly in zip(tmp.sectors[first:], tmp.polys[first:]):
+        if sec["ceil"] == 32 and min(p[0] for p in poly) == x1:
+            sec.update(floor=COUNTRY, ceil=COUNTRY + 64, side="AJ28HCY", wall=H7.FRONT)
+            y1, y2 = min(p[1] for p in poly), max(p[1] for p in poly)
+            tmp.line((x2, y1), (x2, y2), mid="AJ28HCZ")           # (hung from its sky)
+            # what closes it, nothing drawn: behind it and past its north end (the building stands on the two strips
+            # before it only: a wall here would show its last 64 beside the building's corner)
+            for box in ((x1 - 16, y1, x1, y2), (x1, y2, x2, y2 + 16)):
+                tmp.sector(rect(*box), floor=COUNTRY, ceil=COUNTRY, ctex="F_SKY1", ftex="AJ7XK", light=sec["light"],
+                           wall="AJ7XR", side="AJ7XR")
+            return
+    raise AssertionError("the west horizon's far strip")
+
+
+WOOD_DAY = "AJ28HWD"  # NOW: AJ7XN with the day's sky painted over its tips (gfx_return_hill.wood_by_day)
+COUNTRY = 136          # its hills' height; their skyline up to 64 over it
 
 
 def garden(tmp, when, L):
@@ -825,29 +915,31 @@ def garden(tmp, when, L):
     the wall's top and the roof's strip lies under the sky, closed, where nothing is behind it."""
     h = GARDEN_WALL
     shut = dict(floor=h, ceil=h, ctex="F_SKY1", ftex="AJ7XK", light=L["hill"], wall="AJ7XR", side="AJ7XR")
-    top = dict(shut, ceil=h + 128, side="AJ28HGW")                     # the treetops' 128 is the opening over it
+    top = dict(shut, ceil=512, side="AJ28HGW", wall=H7.FRONT)
     x1, y1, x2, y2 = GARDEN
     (sx, s1), (_, s2) = STILE
+    # (2026-12-25: the sky over it at 512 as the hill's, so that the building's north face behind its south end, the roof's
+    # west wall turning the corner, is seen over it; the treetops stand on the wall's top)
     sx -= 16
     tmp.sector(rect(x1, y1, sx, y2), **top)
     tmp.sector(rect(sx, y1, x2, s1), **top)
     tmp.sector(rect(sx, s2, x2, y2), **top)
-    tmp.sector(rect(sx, s1, x2, s2), floor=0, ceil=h + 128, ctex="F_SKY1", ftex=H7.PAVE, light=L["hill"],
+    tmp.sector(rect(sx, s1, x2, s2), floor=0, ceil=512, ctex="F_SKY1", ftex=H7.PAVE, light=L["hill"],
                wall="AJ28HGW", side="AJ28HGW")                         # the stile's recess
-    for r in ((x1 - 16, y1 - 16, x1, y2), (x1, y1 - 16, x2, y1)):
-        tmp.sector(rect(*r), **shut)                                   # what closes them (nothing drawn)
-    tmp.sector(rect(x2, y1 - 16, ROOF[2], y1), **dict(shut, floor=H7.UP, ceil=H7.UP))
-    # the treetops: hung from the opening's top (h + 128) as Doom pegs a middle texture, the wall laid from its own top
-    tmp.line((x2, y1), (x2, y2), mid="AJ7XT", blocking=True)
+    tmp.sector(rect(x1 - 16, y1, x1, y2), **shut)                      # what closes them (nothing drawn)
+    # the treetops stand on the wall's top (h; over the recess, whose floor is the ground's, raised to it), the wall laid
+    # from its own top
+    trees = dict(mid="AJ7XT", blocking=True, dontpegbottom=True, sideuser={"offsety_bottom": float(h - 512)})
+    tmp.line((x2, y1), (x2, y2), **trees)
     mid = (sx + 16, (s1 + s2) // 2)                                    # (the court's own fit cuts the line there)
     tmp.cut(mid)
     for a, b in ((STILE[0], mid), (mid, STILE[1])):
-        tmp.line(a, b, mid="AJ7XT", blocking=True, special=130, args=(LOCKED if when == THEN else STILE_NOW,),
-                 playeruse=True, playeruseback=True, repeatspecial=True)
+        tmp.line(a, b, midraise=h, special=130, args=(LOCKED if when == THEN else STILE_NOW,), playeruse=True,
+                 playeruseback=True, repeatspecial=True, **trees)
     tmp.line((sx, s1), (sx, s2), lower=STILE_TEX[when])                # the door's face
     tmp.cut((-1072, y2))
-    tmp.line((-1072, y2), (x2, y2), mid="AJ7XT", blocking=True)        # over the horizon's end, turning the corner
-    tmp.line((-1104, y2), (-1072, y2), mid="AJ28HTW", blocking=True)   # ... and thinning out
+    tmp.line((-1072, y2), (x2, y2), **trees)                           # over the horizon's end, turning the corner
+    tmp.line((-1104, y2), (-1072, y2), **dict(trees, mid="AJ28HTW"))   # ... and thinning out
 
 
 def far_bank(tmp, L, back, xs, ys, door=None):
@@ -1255,6 +1347,7 @@ def bay(c):
 
 def build(m, t):
     m.align |= H7.m.align                                              # MAP07's walls are laid by where they are
+    m.align |= {WOOD_DAY}                                              # ... and so is its wood by day
     for c in (t.now, t.then):
         transplant(piece(c.when), m, c.dy)
         bay(c)
