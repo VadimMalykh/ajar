@@ -1727,7 +1727,7 @@ class SleepingDogsTest : EventHandler
 		{
 			cyberBones = BonesOf(cyber, true);
 			let st = StepOf(cyberBones);
-			Check("bigOnesBonesForGood", cyberBones && abs(cyberBones.pos.y - 96) < 2 && st != null, cyberBones ? String.Format("(%.0f,%.0f)", cyberBones.pos.x, cyberBones.pos.y) : "none");
+			Check("bigOnesBonesForGood", cyberBones && (cyberBones.pos.xy + (0, OFF) - cyber.pos.xy).Length() < 2 && st != null, cyberBones ? String.Format("(%.0f,%.0f), its body THEN at (%.0f,%.0f)", cyberBones.pos.x, cyberBones.pos.y, cyber.pos.x, cyber.pos.y - OFF) : "none");      // (by its body, which the blow throws: then.zs, KeepByBodies)
 			Next();
 		}
 		if (S())

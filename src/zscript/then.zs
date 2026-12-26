@@ -73,7 +73,9 @@
 // twin is a frame at its own time like any other.
 //
 // Company: a monster that dies THEN leaves its old corpse at the same spot NOW
-// (its last death frame, pale, not solid). A monster alive THEN while no door
+// (its last death frame, pale, not solid), and the bones keep to the body: thrown
+// by the blow that killed it, off a ledge, on a belt, they lie where it comes to
+// rest (KeepByBodies). A monster alive THEN while no door
 // joins the two times (the clocked door hung; a colour door never does) is
 // shown NOW as that corpse, where it stood when the last link came down; when
 // a link is made again the corpse goes. Such a stand-in fades in and out over
@@ -466,6 +468,7 @@ class AjarThenCorpse : Actor
 	int at;                    // the time it lies at (AjarThen.T_NOW; THEN for a monster BEFORE)
 	int weight;                // that monster's Mass
 	double bodyRadius;         // ... and radius
+	Vector2 bodyAt;            // where its dead body was when the bones were last laid by it (KeepByBodies)
 	int fading;                // 1 fading in, -1 fading out, 0 neither
 	Default { +NOBLOCKMAP +NOGRAVITY +NOINTERACTION +DONTSPLASH }
 	States
@@ -1451,6 +1454,24 @@ class AjarThenHandler : EventHandler
 				u ? " (THEN)" : "");
 	}
 
+	// The bones of one dead THEN lie where its body lies, and the body goes on after the death: a shot throws it 20 to
+	// 90 units, it slides off a ledge, a belt carries it. So each tic the body has moved, its bones are laid by it again
+	// (MAP27's old corpses AFTER always were: Map27.Forward). They stay where they are when the body is gone, is hidden
+	// (a leak's, a starved specimen's), or has slid through a door to the bones' own time.
+	void KeepByBodies()
+	{
+		for (int i = 0; i < corpses.Size(); i++)
+		{
+			let c = corpses[i];
+			if (!c || c.of || !c.who || c.who.health > 0 || c.who.bInvisible || c.who.pos.xy == c.bodyAt) continue;
+			c.bodyAt = c.who.pos.xy;
+			int t = when.TimeOf(c.bodyAt);
+			if (t <= c.at || t == AjarThen.T_AFTER || t == AjarThen.T_SIDE) continue;
+			Vector2 p = when.At(AjarStockGate.Stands(c.who), c.at);
+			if ((c.pos.xy - p).Length() > 0.01) c.SetOrigin((p, level.PointInSector(p).floorplane.ZAtPoint(p)), true);
+		}
+	}
+
 	// Raised THEN (an arch-vile; Thing_Raise): it is not dead after all, so its bones NOW are not for good.
 	// While the times are apart they stand in for it from where it lies (it gets up there); while joined
 	// they fade out. (Raised BEFORE: its bones THEN and NOW, each by whether its time and BEFORE are joined.)
@@ -1525,6 +1546,7 @@ class AjarThenHandler : EventHandler
 		Levers();
 		ShowHidden();
 		Company();
+		KeepByBodies();
 		atStart = false;
 		let mo = players[consoleplayer].mo;
 		if (mo) { Music(mo); FollowMap(mo); }

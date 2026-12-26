@@ -315,7 +315,7 @@ map MAP10 "All Change"
 	nojump
 	nocrouch
 	music = "AJM_ENA3"
-	EventHandlers = "AjarStair10Test"
+	EventHandlers = "AjarStair10Test", "AjarRound10Test"
 }
 
 // Act 2, level 1 (tools/map_institute1.py).
@@ -1341,7 +1341,7 @@ DoomEdNums
 	20670 = AjarBayPart               // MAP22: the fitters' trial bay's bench and trestle, args[0] which (tools/map_dayreturn.py; map22.zs)
 	20671 = AjarFireStairHeld         // MAP22's depot's fire stair held up, where nobody lets it down: MAP28, MAP29, MAP30 (map22.zs)
 	20672 = AjarFireStairHeldNow      // ... the same NOW, rusted: MAP10, MAP29, MAP30
-	20673 = AjarRoundBolt             // MAP22: the bolt of the way round the dome's door (tools/domeway.py; map22.zs)
+	20673 = AjarRoundBolt             // MAP22, MAP10: the bolt of the way round the dome's door (tools/domeway.py; map22.zs)
 }
 
 // The specimen lab (tools/map_spec.py, src/zscript/spec.zs; PLAN.md, "The specimen lab (map SPEC): what it has to show"
