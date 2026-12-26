@@ -77593,6 +77593,17 @@ one flagged ambush that has heard a shot has him for a target and sleeps on.
 - *MAP24's fought walk* (MODE 62), since `foughtwalk.zs` changed: 76, 0 failed, out to MAP25, 8 deaths (5 in a run with the same `foughtwalk.zs` earlier).
 
 **What it cannot tell.** How often the fetch came before the mend: two chance runs are too few. What the hand should do with guards awake in its way, if something else wakes them, is not answered; the check says it then by name.
+
+**The last round and the merge** (Claude on Fable, 2026-12-26, 00:27 to 02:12; main ea4e36af). Main had moved twice under the task, so it was packed
+twice (`wt.sh pack`: 37 and 65 minutes); each package against main's by `pkgdiff.py`: only `cvarinfo.txt`, `zscript/foughtwalk.zs` and
+`zscript/map23.zs` differ, the classic package not at all.
+- On the first package (main b7a11177): MAP23 MODE 1 63 checks, 0 failed; MODE 60 once, 64 checks, 0 failed, 5 deaths, the guards woken at step 12.
+- On the second (main b2ea068c, with `fought-map20`'s swim in `foughtwalk.zs`, merged by git with no conflict, and `map22-key2-needed`): MAP23
+  MODE 60 once, 64 checks, 0 failed, 7 deaths, `guardsAsleepUntilHeGoesIn` passed, the guards woken at step 12 as he fetched the antechamber's
+  cell pack and shells. MAP20's fought walk (MODE 64) on it: **stopped by Claude at its step 41** (the lock, tic 41,811, he with nothing left to
+  fire at a hell knight: MAP20's known shortage) so that the merge fell inside the turn; 380 checks passed until then, none failed. Not run to its end.
+- So MODE 60 passed in 5 full runs of 5 with the mend, 3 of the worker's and these 2; no death at steps 10 to 13 in the worker's three (not looked
+  at in these two).
 ## The parked buses' ends (task bus-ends, 2026-12-25; a worker on Opus for Claude on Fable)
 
 **His words** (MAP28, 40 years back on the 13th, the depot's yard, with a picture of the parked bus's end): "Face is not correct (and the same is in final clip after map30)."
