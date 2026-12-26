@@ -77891,15 +77891,19 @@ Pictures made: 51 in `ajar.pk3` (MAP06 5, MAP07 12, MAP08 7, MAP19 2, MAP24 4, M
 - MAP21's own flank pictures; the other `own_sides`; one-sided walls beside a shut-in flight.
 - *The run's own repeats of the cap stay* (every 64 under the flight's top in the 64-high pictures: a level band through the flight, there since stair-sides). Where a step's top lies just over one, the two bands are close together: MAP06's lowest
   step (4 between their tops), the court's steps at 100 (4) and 40 (8), MAP08's the same.
-- MAP28's lowest court step, at both times: its *front*, under the gate, has no band (MAP07's has), so the side's band ends at that corner. The gate's line (`tools/map_return_hill.py`, `STEPS_GATE`) is lower-unpegged for the gate's sake and
-  lacks `floorpeg=True`. It was so before; the fronts were not this task's.
+
+**MAP28's lowest court step** (at both times). In the first pictures its *front*, then under the iron gate, had no band (MAP07's has), and the side's band ended at that corner: the gate's line was lower-unpegged for the gate's sake, so the
+wall under it was laid from the court's sky (512) down and showed the stone's rows 44 to 63. `map28-steps-dress`, merged into main meanwhile, has moved the gate to the steps' head, where both floors are 160 and no wall is under it. The first
+step's front is a plain line again, hung from its own top as MAP07's, and shows the band: main's merge mends it, no code was changed for it. (A gate or rail set on a step's front again needs `floorpeg=True` beside `dontpegbottom`.)
 
 **The checks**, on a full build:
 
 - Against main's package (707dd951), every record compared: in ajar.pk3 eight maps differ, in 103 sidedefs, their `texturebottom` and `offsety_bottom` alone (MAP19's four the name alone), all on the flights above; 51 pictures new; every other entry
   identical. In the classic package MAP25 and PIECE, 31 sidedefs, and 4 pictures.
 - `bandcheck.py` (it counts a made picture as the one it is made from, and two walls whose caps meet at one height as going on), on both packages: the STEPs of the capped pictures in the eight maps 116 before, 24 after, all STEPs there 891 and 799,
-  none new. What is left of the 24 are piers, landings and walls beside, and MAP28's two fronts named above. `--stairs`: 94 before, 90 after (the dais's four gone).
+  none new. What is left of the 24 are piers, landings and walls beside, and MAP28's two fronts above (gone with main's merge). `--stairs`: 94 before, 90 after (the dais's four gone).
 - Pictures before and after of every flight in the table, from the side and from before its low end, looked at (`tools/end_shots.sh` with a `LIST` of places).
 - The same place the same: the court's steps and the ravine's west steps of MAP07 and of MAP28 at both times have the same picture at each height (MAP28's THEN has two of the ravine's lines cut in two, at the moonlight's edge).
 - Smoke, 0 failed: MAP28 MODE 10 127, MAP24 MODE 1 77, MAP19 MODE 1 90, MAP07 MODE 1 38 passed, levelExited; the counts they had.
+- After main's merge (09da77f1; main at c54ff366, `map28-steps-dress` and `map10-key2-needed` in it), a full build against main's package: the same 8 maps, 103 sidedefs and 51 pictures, nothing else (classic: MAP25, PIECE, 4 pictures).
+  `bandcheck.py` MAP28: no `AJ6XP` STEP left (26 on main's). The lowest step's corner looked at from the front and aslant, at both times and in MAP07: the band goes round it. MAP28 MODE 10 127, 0 failed.
