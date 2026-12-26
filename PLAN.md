@@ -389,7 +389,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP10 "All Change"
 
-- **Key 2 can be done without** (found 2026-12-25, task `map22-key2-needed`, after Vadim's "in map22 it looks like key 2
+- ~~**Key 2 can be done without** (found 2026-12-25, task `map22-key2-needed`, after Vadim's "in map22 it looks like key 2
   is not actually needed (and maybe same in map10, not sure)"). MAP10's model with the empty-handed way in by the
   library's side passage added reaches the exit without key 2 in 10 door actions, 0 stuck, the secret way out too: in
   by the passage with empty hands, for BLUE ("MAP22: key 2 is needed", at the end, its MAP10 paragraph). The design
@@ -398,7 +398,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   standing open with its bolt drawn (looks). Claude's plan: the same door shut and bolted on the passage's side, as
   MAP22's NOW has it (the same place, the same hour), proved in MAP10's model first: solvable, no stuck state with
   the stair top's squeeze and a door in hand, no solution without key 2; then MAP10's smoke modes and its fought
-  walk if it has one.
+  walk if it has one.~~
+  **Built 2026-12-26** (task `map10-key2-needed`; "MAP10: key 2 is needed: the same door shut and bolted in the way round the
+  dome's", at the end).
 
 ### MAP17 "Made to Order"
 
@@ -544,10 +546,12 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP22 "Day Return"
 
-- **MODE 28 fails one check, on main's package too** (seen 2026-12-25, task `map22-key2-needed`):
+- ~~**MODE 28 fails one check, on main's package too** (seen 2026-12-25, task `map22-key2-needed`):
   `bonesNowWhereEachFell`, one body 7.5 and 4.4 off in two runs of the task's build, two bodies up to 42.9 off on
   main's package of that day. Not from the bolted door; cause not looked for. To do: find whether the bodies NOW
-  really lie off where each fell THEN (a defect he would see) or the check's measure is too tight, and mend that.
+  really lie off where each fell THEN (a defect he would see) or the check's measure is too tight, and mend that.~~
+  **Mended 2026-12-26 (task `map22-bones-check`)**: the game was off, in every map with then.zs's bones. "MAP22: the
+  bones NOW where each fell", at the end.
 
 **Played by Vadim, 2026-12-23: "map22 and 26 were also played, all good (for side frames)."** That closes his play
 of the lobby on its side, of room 106 after its three mends and of the lobby's frame as a secret under its hatch
@@ -77539,6 +77543,7 @@ shelter's brass door, THEN): no way round on foot; what else leads in there is p
 (`("main", "dome", "", "squeeze")`, `tools/map_hinges10.py`): solvable in 9 door actions, 1,063,149 states, 0 stuck, nothing lost for good.
 **Key 2 can be done without in MAP10**: without it the exit is reached in 10 door actions (in by the passage empty-handed for BLUE), 495,869 states, 0 stuck, and the secret way out is
 reached too, in 1,088 of the states. Without the way in, as the model had it until now, key 2 was needed. Nothing was changed for it: Vadim's to decide.
+(Mended 2026-12-26: the next section.)
 
 **Checks.** `./build.sh` plain, into the task's scratch folder: exit 0; MAP22 3,215,472 states, 0 stuck (the build's own count), MAP10 proved anew. After it only test code of `map22.zs` (RED in MODE 29) and `puzzle22.py bolt`'s
 arguments changed; MODE 29 and the fought walk ran with that `map22.zs` put into the package.
@@ -77686,3 +77691,79 @@ there. So at a step's outer corner the front's band does not go on round onto th
   AJEND17, MAP28's yard, is the task bus-ends' and was not taken.
 - `mapcheck`: MAP28 the same 12, MAP07 the same 7 (it reads no offsets).
 - Smoke, 0 failed: MAP07 MODE 1 (38 passed, levelExited), 2 (views), 3 6; MAP28 MODE 3 140, 4 24, 5 16, 7 100, 9 66, 10 127, 13 30, 14 16, 16 38, 31 27, the counts it had before. Not run: MAP28's view modes and 54 (the fought walk).
+
+## MAP10: key 2 is needed: the same door shut and bolted in the way round the dome's (built 2026-12-26, task map10-key2-needed; a worker on Opus for Claude on Fable)
+
+The fault MAP22 had ("MAP22: key 2 is needed", above): from the observatory's library the side passage, the squeeze at the stair's top and the stair let him into the dome with empty hands,
+for BLUE, without the depot's key. MAP22's steel door stood in the passage's mouth here, but open, a look only.
+
+**Built.** The same door, shut, as MAP22's NOW has it at its start: the same leaf, pictures and bolt, shot on the passage's side.
+- `tools/map_hinges10.py`: `domeway.leaf()` and `domeway.bolt()` (line and thing id 2216, thing 20673: neither was in MAP10). `leaf()` has no `open=True` any more: nobody else used it.
+- `src/zscript/map22.zs`, `AjarRoundBolt`: works in a level with one time too (`TwoTimes()`: MAP10 has no AjarThenHandler; the thing then stands in the leaf itself, time 0). In MAP22 it does what it did.
+- From the library USE says "Bolted on the other side." and nothing moves. From the passage USE draws the bolt, and the leaf goes up and stays up: 64 wide, 96 high, and a door in hand passes.
+  The squeeze at the stair's top is as it was, for empty hands. MAP10's other bolted doors (`ajarmap.bolted`: the kiosk, the store) are untouched.
+
+**The model** (`PUZZLE` in `tools/map_hinges10.py`, the build's proof). A place of its own, "passage", from the squeeze to the door: dome and passage joined by the squeeze both ways, passage and
+library both ways once the bolt is drawn ("b"), and "b" set off by him alone who stands in the passage (a `sights` entry with nothing to line up), a move of its own, not got by arriving: from the
+dome he can leave by frame 116 and never see it.
+- As built: solvable in 9 door actions (main's 9), 1,285,132 states, 0 stuck; the secret way out in 11, as before; lost for good: nothing. He is in the passage in 100,913 of the states, in 45,241 with
+  a door in hand; the bolt is never drawn without key 2.
+- Without key 2: no solution (26,722 states). Without key 1: no solution (5,180), as with the door open (3,555).
+- With the door open, as it stood: 9 door actions with both keys (1,200,837 states, 0 stuck), and **without key 2 solvable in 10** (560,480 states): the bug, seen by the model.
+
+**The built map against the model**: `python3 tools/keyways22.py <ajar.pk3> MAP10` (the tool takes the map's name now). Keys 1 and 2: 0 ways round on foot; into the dome otherwise only frame 116, which
+the model has. On main's package before this: 1 way round, key 2's.
+
+**Checks.** `./build.sh` plain, into the task's scratch folder: exit 0, MAP10 proved anew (368 s, 2,243 MB at most). After it only comments of `map_hinges10.py` changed.
+- `tools/pkgdiff.py` against main's packages (main at b2ea068c): `maps/MAP10.wad` (the leaf's sector, its lines, one thing), `ajar.zs`, `map10test.zs`, `map22.zs`, `mapinfo.txt` (the test's handler, a
+  comment); the other 8,601 entries identical, MAP22's map among them; the classic package's 491 all identical.
+- MODE 5 (new, `AjarRound10Test`: without key 2 the walk ends at the shut door, with the line, and at the dome's own; with it, by the ledge with RED in hand up to the squeeze and no further; empty-handed
+  the bolt, out, in again to the dome's floor, out; with RED in hand the mouth lets through, the squeeze not) 16 checks, 0 failed. MODE 6 (new: eight views, shut and open) 3, 0 failed.
+- MODE 3 the same lines as on main's package, 16 checks right; MODE 4 31, 0 failed. MODE 1 the same lines in another order. MODE 2 (the tour) the same but for the count of living monsters, which
+  is 136 to 139 at the end from run to run on main's package too (they fight each other), 137 and 138 here. No walk of MODES 1 to 4 left the dome by the passage, so none had to draw the bolt.
+- MAP22's MODE 29 with the changed class: 23 checks, 0 failed.
+- `tools/portalcheck.py --shown` MAP10: as main's, byte for byte.
+- `tools/fought.sh` has no walk for MAP10, `tools/ammocount/` no count: no route to change.
+- The pictures: MAP10's leaf from the library and from the passage beside MAP22's NOW at its start, the same but for what lies on the floor.
+
+## MAP22: the bones NOW where each fell: they keep to the body (mended 2026-12-26, task map22-bones-check; a worker on Opus for Claude on Fable)
+
+**The fault.** MODE 28's `bonesNowWhereEachFell` failed in most runs of main's package (11 of 13 measured; "1 of 30" in the notes above was one check of the
+run's 30, not one run). **The game was off, not only the check**: `AjarThenHandler.WorldThingDied` (then.zs) lays the bones NOW where the monster stands at
+the moment it dies, and its body then slides on, thrown by the shot that killed it. Nothing ever moved the bones after it.
+
+**Measured** (12 runs of main's package with a log line for each body: its death, its rest THEN, its bones): of 192 bodies 28 rested more than 4 units from
+their bones, the furthest 46.8; all of them ShotgunGuys and ChaingunGuys of the far platform, who shoot each other. The failing ones were those shot dead by
+another before the test kills the rest: still sliding, or already slid, when it noted their places. Nothing else moved them (no lift, blast or crusher), and all lay still
+at the end. The check was blind to 12 more, killed by the test itself while a hit still pushed them: it measured from the place of death, as the bones did.
+**In ordinary play it was the rule, not the exception**: on the fought walk (MODE 58) 73 of 85 bodies came to rest more than 4 units from where they died,
+half of them more than 30, one in ten more than 85; one imp's body slid through a hanging door into another place.
+
+**The mend** (then.zs, `KeepByBodies`, 15 lines, each tic): when the body of one dead THEN has moved, its bones are laid by it again, on the floor of
+their own time as before. So they follow it as it slides, falls off a ledge or rides a belt, as MAP27's old corpses AFTER always did (`Map27.Forward`).
+They stay where they are when the body is gone or hidden, or has slid through a door to the bones' own time. Not touched: the stand-ins of the living, and
+what else THEN's causes do. A big one's bones carry their step along (kennel.zs did that already).
+
+**The checks that asked for the place of death** now ask for the body: MODE 28's (tolerance 2 as it was; its body must lie still; and the four ShotgunGuys are
+thrown by the test, so that a slide is in every run), MAP22 MODE 25 `killedThenBonesNow`, MAP23 MODE 2 `bigOnesBonesForGood` (that blow throws a cyberdemon 87 units).
+
+**Who uses these bones**: MAP21, 22, 23, 24, 25, 27, 28 and 34, and the labs; MAP30's monsters leave none.
+**What he sees**: bones lie by the body; with both times in sight they slide with it for the second or so it slides. Nothing else.
+**Left as it was**: the height. A body half over a bench's edge THEN lies on the bench, its bones NOW on the floor beside it (3 of the 192, 16 lower).
+**Not proved**: that no big one's bones (a step of 24) can now be thrown to a spot where they open a way, for every map; before, they lay only where the monster could walk.
+
+**Checks** (main's package with the worktree's `then.zs`, `map22.zs`, `map23.zs` put in; no build made):
+- MAP22 MODE 28: 40 runs, 30 checks each, 0 failed; the furthest bones from their body 0.0.
+- MAP22, 0 failed: MODE 1 128, 2 14, 8 34, 9 34, 11 24, 14 19, 18 351, 20 607, 24 27, 25 24 (after its check was mended), 26 86, 27 3, 29 23; the counts of the section before this.
+- The fought walks with the log lines: MAP22 58 121 checks, MAP23 60 63, 0 failed; every body's bones 0.00 from it.
+- The other maps, the same number of checks as on main's package, 0 failed: MAP21 MODE 1 107; MAP23 1 63, 2 57, 6 27, 10 26; MAP24 1 77, 2 153; MAP25 1 131; MAP27 1 72, 5 15, 19 18; MAP28 7 100; MAP30 1 34.
+  Main's own MAP23 MODE 1 failed one in its run (`guardsShutIn`), not seen with the mend.
+- MAP27 MODE 11, 50 checks: one of five runs failed `warEveChasmDoorShotsCross` (a shot through a door in the war), four failed none; main's one run failed none. Bones stop no
+  shot (NOINTERACTION), and its AFTER twin was unsteady before; taken as chance, not proved.
+- The labs, as on main's package, 0 failed: BEFORE 3 15, 5 32; HINGE 5 5; KENNEL 1 30, 2 44, 3 16; THEN 3 17; PIECE 3 11.
+- MAP34 MODE 1 has no `checks=` line and leaves no bones: it proves nothing here.
+
+**The last round of both, joined (2026-12-26, task `map10-key2-needed` with `map22-bones-check` in it; main at 707dd951, bus-ends and stair-sides in it).** `wt.sh pack` at 7d2d451d.
+`tools/pkgdiff.py` against main's package: 7 entries differ and no other, `mapinfo.txt`, `maps/MAP10.wad` (the leaf's sector), `zscript/ajar.zs`, `map10test.zs`, `map22.zs`, `map23.zs`, `then.zs`.
+`tools/keyways22.py`: MAP10 0 ways round (main's package before: 1, key 2's), MAP22 0. Smoke, 0 failed in each: MAP10 MODE 4 31 checks, 5 16, 6 3; MAP22 MODE 1 128, 25 24, 28 30, 29 23, 30 8.
+On the pack before main brought bus-ends (afa20ea1) also: MAP22 MODE 28 three times, MAP23 MODE 2 57, and MAP27 MODE 11 six times 50 checks, 0 failed (the worker's one `warEveChasmDoorShotsCross` in 5 did not come again).
