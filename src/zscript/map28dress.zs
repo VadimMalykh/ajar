@@ -24,3 +24,34 @@ class Map28WallLamp : Actor
 	Default { Radius 2; Height 8; Scale 0.5; +NOGRAVITY +NOBLOCKMAP +NOINTERACTION +DONTSPLASH }
 	States { Spawn: AJ8M B -1 Bright; Stop; }
 }
+
+// The porters' store in the cave (PLAN.md, "Look: MAP28"; tools/look28.py, tools/gfx_look28_goods.py): the barrels, the
+// sacks, the coil of rope THEN (A..D) and what is left of them NOW (E..I), Wavefront models (their MODELDEF is made with
+// them: modeldef.look28). args[0] which, args[1] the height of the store's floor, which the model is measured from: the
+// low bodies that stop the player stand inside them. Nothing to touch.
+class Map28Goods : Actor
+{
+	Default
+	{
+		Radius 8;
+		Height 8;
+		RenderRadius 64;
+		+NOINTERACTION +NOBLOCKMAP +NOGRAVITY +DONTSPLASH +NOTELEPORT
+	}
+	States
+	{
+	Spawn:
+		AJ8Q ABCDEFGHI 0;
+	Stand:
+		AJ8Q # -1;
+		Stop;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		SetStateLabel("Stand");
+		frame = clamp(args[0], 0, 8);
+		SetZ(args[1]);
+		ClearInterpolation();
+	}
+}

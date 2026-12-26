@@ -151,12 +151,15 @@ import check_frame
 import dress28
 import gfx_institute
 import gfx_longrun as GL
+import look28
 import map_opendoor_machine as MM
 import post21
 import stand21
 from ajarmap import RED, BLUE
 from ajarthen import Times, Part, NOW, THEN, AFTER, SIDE, CO, LA, AR, FC, FA, KC, KA, CLOCK_ONLY, CLOCK_TRIM
 from udmf import Map
+
+LOOK28 = look28.chosen()                # the level's look by AJAR_LOOK28 (tools/look28.py); None: as it is
 
 m = Map()
 m.align |= gfx_institute.ALIGNED        # MAP11's walls are laid by where they are
@@ -448,17 +451,19 @@ ROOM = dict(wall=LA, ftex=FA, ctex=KA, ceil=160)
 ROOM_LAMP = (22, 232)
 
 
-def lit_way(c, box, fittings, *, light, more=(), lamp=56, **base):
+def lit_way(c, box, fittings, *, light, more=(), lamp=56, bodies=(), **base):
     """The 13th's ways (the dressing, 2026-12-11; stage 2's HILL.lit_room before it): the room `box` with a ceiling
     fitting (32 by 32, AJLITE, 8 up) at each of `fittings`, each with its pool, `lamp` half-wide and 48 over the room
     under it, eight-sided in even steps of 6 (2026-12-25; three squares in steps of 12 before); `more`: further
-    features (the end lamp's). `lamp` 0: the fittings unlit, no pools (the 15th)."""
+    features (the end lamp's). `lamp` 0: the fittings unlit, no pools (the 15th). `bodies`: what stands on the floor
+    (a look's, tools/look28.py)."""
     feats = list(more)
     for x, y in fittings if lamp else ():
         feats += dress28.glow((x, y), dress28.fall(lamp, light + 48, light, step=6), box, eight=True)
     for x, y in fittings + ([END_LAMP] if more else []):
         feats.append(((x - 16, y - 16, x + 16, y + 16), dict(wall="AJTRIM", ctex="AJLITE" if lamp else FITTING_UNLIT,
                                                              ceil=base["ceil"] + 8)))
+    feats += bodies
     ajarmap.shaped(c, box, feats, light=light, settle=dress28.brightest, **base)
     for x, y in fittings + ([END_LAMP] if more else []):
         fitting_rim(c, x, y)
@@ -581,6 +586,10 @@ th = t.then
 # end, the way brightening toward it in steps of 6 across the whole width (no band on the walls), the door the
 # brightest thing seen from the covered way's far end
 END_LAMP = (-256, 3304)
+# The engine draws a wall that runs east-west 16 darker and one that runs north-south 16 lighter; at the ways' 112 the first
+# were black from a few steps off (the covered way's end, the corridor's behind it; 2026-12-26). These have 32 more: as
+# light as the long walls beside them. (The corridor by the rig's room has the same, END_WALLS.)
+WAY_ENDS = LIGHT["covered"][THEN] + 32
 END_RAMP = [((COVERED[0], COVERED[1], COVERED[2], COVERED[1] + 112 - 8 * k), 112 + 6 * (k + 1)) for k in range(14)]
 
 
@@ -588,14 +597,18 @@ END_RAMP = [((COVERED[0], COVERED[1], COVERED[2], COVERED[1] + 112 - 8 * k), 112
 lit_way(th, W_CORR, [(-208, 3968), (-320, 3968)], **CORRIDOR, light=LIGHT["way"][THEN])
 lit_way(th, S_LEG, [(-304, 3824), (-304, 3712)], **CORRIDOR, light=LIGHT["way"][THEN])
 th.room(BACK_DOOR, floor=0, ceil=128, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", light=LIGHT["way"][THEN])
-th.line((-320, 3632), (-224, 3632), upper=CO, dontpegtop=True)
+th.line((-320, 3632), (-224, 3632), upper=CO, dontpegtop=True, lit=WAY_ENDS)
 lit_way(th, COVERED, [(-256, 3560), (-256, 3448)], wall=CO, ftex=FC, ctex=KC, ceil=128, light=LIGHT["covered"][THEN],
-        more=dress28.glow(END_LAMP, END_RAMP))
-th.line((-320, 3616), (-224, 3616), upper=CO, dontpegtop=True)
+        more=dress28.glow(END_LAMP, END_RAMP),
+        bodies=look28.way(LOOK28, th, COVERED, CO, 256, LIGHT["covered"][THEN]) if LOOK28 and LOOK28.spec("way") else ())
+th.line((-320, 3616), (-224, 3616), upper=CO, dontpegtop=True, lit=WAY_ENDS)
+for a, b in (((-224, 3616), (-192, 3616)), ((-384, 3632), (-320, 3632)),          # the walls across the ways, beyond the pools:
+             ((-384, 4032), (-144, 4032)), ((-224, 3904), (-144, 3904))):        # black from the covered way's far end
+    th.line(a, b, lit=WAY_ENDS)
 th.thing(*L(LAMP13), HILL.TECHLAMP)                                         # STAGE 2: the lamp by the west doorway
 
 # === STAGE 2: the hill (tools/map_return_hill.py) ======================================================================
-HILL.build(m, t)
+HILL.build(m, t, LOOK28)
 
 # === the things ======================================================================================================
 # AFTER: the start, what he is given, the company, the megasphere
@@ -666,7 +679,7 @@ for s, poly in zip(m.sectors, m.polys):
 # === STAGE 3: the depot (tools/map_return_depot.py) =================================================================
 import map_return_depot                                       # noqa: E402
 _stage3 = len(m.sectors)
-MEASURE = map_return_depot.build(m, t)
+MEASURE = map_return_depot.build(m, t, LOOK28)
 map_return_depot.sky(m, _stage3, AT[1] + 2048)                # THEN's sky over the depot: MAP07's night
 m.align |= {"AJ22FD"}
 
@@ -693,6 +706,8 @@ ARRIVAL_SHELLS = (80, 190)
 t.then.thing(R[0] + ARRIVAL_SHELLS[0], R[1] + ARRIVAL_SHELLS[1], 2049)
 t.then.thing(R[0] + ROOM_LAMP[0], R[1] + ROOM_LAMP[1], HILL.TECHLAMP)
 
+if LOOK28:
+    LOOK28.finish(m)
 problems = ajarthen.check_ids(m)
 assert not problems, problems
 

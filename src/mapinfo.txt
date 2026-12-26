@@ -1289,6 +1289,7 @@ map MAP28 "Return to Depot"
 	EventHandlers = "Map28Depot", "Map28DepotTest"        // STAGE 3: the depot (map28depot.zs, map28depottest.zs)
 	EventHandlers = "Map28DressTest"         // the dressing of parts 1 to 3: its views, MODE 17 (map28dresstest.zs)
 	EventHandlers = "Map28DressBTest"        // the dressing of the cellar and the exit: its views, MODE 28 (map28dressbtest.zs)
+	EventHandlers = "Map28LookTest"          // the look board's views, MODE 18 (map28looktest.zs)
 }
 
 map MAP29 "Second Fix"
@@ -1337,6 +1338,7 @@ DoomEdNums
 	20391 = Map28Hoist                // ... the goods cellar: the hoist's call button THEN (an AjarLiftButton)
 	// STAGE 3: the depot (map28depot.zs)
 	20403 = Map28DepotVoice           // MAP28: the wicket's words while it is held
+	20404 = Map28Goods                // MAP28: the barrels, sacks and rope in the porters' store (map28dress.zs; tools/look28.py)
 	// the dressing (map28dress.zs)
 	20660 = Map28DeskLamp             // MAP28: the line office's desk lamp THEN (on the desk's pedestal)
 	20661 = Map28FoyerLamp            // MAP28: the theatre's foyer THEN by night: its standard lamps
