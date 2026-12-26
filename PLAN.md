@@ -78683,3 +78683,9 @@ Vadim, on MAP28's board: MAP28's garden wall is right, MAP07 changes. `tools/map
   MODE 3: 6, 0 failed; MODE 2: 79 views; MODE 90: 10 views. MODE 91 (new; the shed by shot and on foot, then pairs of lane spot and
   spot beyond the wall that see each other / hit: court floor 404/404, steps 46/44, roof's edge 106/41, hillside 217/178, in the air 340/213,
   each seen as main's): 12 checks, 0 failed.
+
+**The two joined** (2026-12-26, in `map07-knoll-front`). The hill's west horizon runs from the building's front (y 2944) to the garden wall's north
+end (y 2016), once. The shed's leaf and the cave's are both special 37 now: `WorldLinePreActivated` tells them by the tag (406, 404); the bell says
+"The bell rings" again (a sector stands behind its wall now, and the words were given to one-sided walls only). The trees over the stile's leaf stand 8
+behind the wall's: a piece on either side joins them (from the roof's edge the lane showed through the slit). MODE 91 has three views more, where the
+two meet, and a check of the bell's words: 34 views, 13 checks.
