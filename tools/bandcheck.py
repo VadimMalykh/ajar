@@ -24,6 +24,10 @@ of the picture hung from its own top), and the walls beside a flight that go so 
 lays a flight's side by height, so what is left here is what it does not take for a flight (beds, benches, seats, rubble) or
 what a generator keeps (Map.own_sides).
 
+A picture made for a step of a flight whose picture has a cap (tools/stairside.py, CAPS) counts as the picture it is made
+from, laid as deep as its name says. Where two walls of such a picture meet with their tops at one height and the cap
+along both (a step's front and its side), the band goes on round the corner: no STEP, though the rows under it differ.
+
 Coordinates are the vertex where the two pieces meet. Nothing is changed.
 """
 import collections
@@ -32,6 +36,8 @@ import re
 import struct
 import sys
 import zipfile
+
+import stairside
 
 
 def parse(text):
@@ -96,11 +102,16 @@ def pieces(t, H):
                 oy = sd.get("offsety_top", 0.0) + sd.get("offsety", 0.0)
                 out.append(dict(tex=tex, lo=max(oc, f), hi=c, phase=(ref + oy) % h, a=a, b=b, line=li, part="top"))
             tex = sd.get("texturebottom", "-")
+            made = stairside.cap_of(tex)
+            if made:
+                tex = made[0]
             h = H.get(tex)
             if h and of > f:
                 ref = c if ld.get("dontpegbottom") else of
                 oy = sd.get("offsety_bottom", 0.0) + sd.get("offsety", 0.0)
-                out.append(dict(tex=tex, lo=f, hi=min(of, c), phase=(ref + oy) % h, a=a, b=b, line=li, part="bottom"))
+                cap = tex in stairside.CAPS and (made or (ref + oy - of) % h == 0) and of <= c
+                out.append(dict(tex=tex, lo=f, hi=min(of, c), phase=(ref + oy + (made[1] if made else 0)) % h, a=a, b=b,
+                                line=li, part="bottom", cap=bool(cap)))
     return out
 
 
@@ -114,6 +125,8 @@ def check(t, H, verbose=False):
     for p in P:
         for q in starts[p["b"]]:
             if q is p or min(p["hi"], q["hi"]) <= max(p["lo"], q["lo"]):
+                continue
+            if p.get("cap") and q.get("cap") and p["hi"] == q["hi"]:      # the band goes on round the corner
                 continue
             if p["tex"] == q["tex"] and abs(p["phase"] - q["phase"]) > 0.01:
                 h = H[p["tex"]]
