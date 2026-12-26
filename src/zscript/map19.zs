@@ -1778,6 +1778,7 @@ class PaperTest : EventHandler
 	int keptN;
 	double nowA, nowDz;
 	Vector2 nowOff;
+	bool held;
 	bool FoughtWaits(PlayerPawn mo)
 	{
 		let fw = AjarFoughtWalk.Get();
@@ -1795,7 +1796,10 @@ class PaperTest : EventHandler
 			dbl.tAng = nowA = keptA; dbl.tOff = nowOff = keptOff; dbl.tDz = nowDz = keptDz;
 			dbl.Posed(mo);
 		}
-		return holds || Feet(mo);
+		// (the tic the hand lets go it has turned him back to his way, and the double follows him in the next)
+		bool letGo = held && !holds;
+		held = holds;
+		return holds || letGo || Feet(mo);
 	}
 	string FoughtArea(Vector3 p)
 	{
