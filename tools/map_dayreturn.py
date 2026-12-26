@@ -1107,6 +1107,9 @@ for c in t.copies:
     square22.garage(m, S, t="0" if c.then else "")
     # the porch under PINK's room's hole, and the fire stair (3D floors)
     FIRE_TAGS = set(pinkroom22.iron(m, S, c.when, L, (ctl[0] - 256, ctl[1])))
+    for box, front in (((-448, 384 + DY, -128, 512 + DY), "east"), ((128, 448 + DY, 448, 576 + DY), "west")):
+        ajarmap.parked_bus(m, square22.at(box, S), LIVERY[c.when], front=front)     # the depot's buses, each with its
+        # nose to the gate, between them (MAP10's and MAP28's the same)
     assert not _used & FIRE_TAGS, ("MAP22: the fire stair's tags are taken", _used & FIRE_TAGS)
 assert not _used & set(range(DEPOT_TAG, DEPOT_TAG + 8)), ("MAP22: the depot's roofs' tags are taken",
                                                          _used & set(range(DEPOT_TAG, DEPOT_TAG + 8)))

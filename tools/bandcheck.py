@@ -1,4 +1,5 @@
 """Where a wall's bands step: python3 tools/bandcheck.py build/ajar.pk3 MAP10 [-v]
+                           python3 tools/bandcheck.py build/ajar.pk3 --stairs [MAP10 ...]
 
 Reads the level from the package (maps/<MAP>.wad) and the height of each
 wall texture from its picture there. Every piece of wall that can be seen (a
@@ -17,9 +18,16 @@ ends (a corner, a jog, a doorway):
           such lintels on purpose; -v lists them all, otherwise only those
           whose texture is plain wall elsewhere in the level (not a face).
 
+--stairs (every map of the package when none is named): of the STEPs only those along the open side of what could be a
+flight of steps (two lower parts end to end on one straight line, 16 long and more, their tops 4..24 apart, each piece
+of the picture hung from its own top), and the walls beside a flight that go so with its ceiling. tools/stairside.py
+lays a flight's side by height, so what is left here is what it does not take for a flight (beds, benches, seats, rubble) or
+what a generator keeps (Map.own_sides).
+
 Coordinates are the vertex where the two pieces meet. Nothing is changed.
 """
 import collections
+import math
 import re
 import struct
 import sys
@@ -126,8 +134,41 @@ def check(t, H, verbose=False):
     return steps, lintels
 
 
+def stairs(steps):
+    """Of check()'s steps those along a flight's side: {(vertex, texture): (p, q)}."""
+    def way(p):
+        n = math.dist(p["a"], p["b"])
+        return round((p["b"][0] - p["a"][0]) / n, 4), round((p["b"][1] - p["a"][1]) / n, 4)
+    out = {}
+    for at, tex, d, p, q in steps:
+        if p["part"] != q["part"] or p["part"] == "top" or way(p) != way(q) or \
+                min(math.dist(p["a"], p["b"]), math.dist(q["a"], q["b"])) < 16:
+            continue
+        rise, up = q["hi"] - p["hi"], q["lo"] - p["lo"]      # (of a wall: its ceiling's step and its floor's)
+        if not 4 <= abs(rise) <= 24 or p["part"] == "mid" and (up * rise <= 0 or not 4 <= abs(up) <= 24):
+            continue
+        out[at, tex, p["part"]] = (p, q)
+    return out
+
+
+def stairs_main(pk3, names):
+    with zipfile.ZipFile(pk3) as z:
+        H = heights(z)
+        for n in z.namelist():
+            name = n[5:-4]
+            if not n.startswith("maps/") or names and name not in names:
+                continue
+            found = stairs(check(parse(textmap(z.read(n))), H)[0])
+            for (at, tex, part), (p, q) in sorted(found.items()):
+                print(f"STAIR  {name} {tex:8} at ({at[0]:g}, {at[1]:g}): {p['lo']:g}..{p['hi']:g} -> {q['lo']:g}..{q['hi']:g} "
+                      f"{'side' if part == 'bottom' else 'wall'} (lines {p['line']} {q['line']})")
+            print(f"{name}: {len(found)} steps along stairs' sides")
+
+
 def main():
-    args = [a for a in sys.argv[1:] if a != "-v"]
+    args = [a for a in sys.argv[1:] if a not in ("-v", "--stairs")]
+    if "--stairs" in sys.argv:
+        return stairs_main(args[0], args[1:])
     verbose = "-v" in sys.argv
     pk3, name = args[0], args[1]
     with zipfile.ZipFile(pk3) as z:
