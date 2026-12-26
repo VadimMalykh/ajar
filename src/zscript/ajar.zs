@@ -616,11 +616,13 @@ class AjarHandler : EventHandler
 	override void WorldLinePreActivated(WorldEvent e)
 	{
 		Line l = e.ActivatedLine;
-		// MAP07's cave (map_hinges7.cave()): its leaf is a 3D floor, drawn by Floor_MoveToValue on its control sector, not
-		// by Door_Open. Its lever is one of these all the same; crossing the cave once it is drawn moves nothing, and is not heard
+		// MAP07's cave and its shed (map_hinges7.cave(), garden_lane()): the leaf is a 3D floor, drawn by Floor_MoveToValue on
+		// its control sector (tag 404, 406), not by Door_Open. The cave's lever and the shed's bell are such lines all the same;
+		// the bolts' own, on this side of the door, move nothing once it is drawn, and are not heard
 		bool leaf = l && l.special == 37 && level.mapname ~== "MAP07";
-		if (leaf && l.backsector && LeafGap((-784, 2600)) > 90) { e.ShouldActivate = false; return; }
-		if (!l || (l.special != 11 && !leaf) || l.backsector) return;
+		bool bell = leaf && e.ActivationType == SPAC_Impact;                 // (a sector stands behind the bell's wall)
+		if (leaf && !bell && l.backsector && LeafGap(l.args[0] == 406 ? (-1172, 1792) : (-784, 2600)) > 90) { e.ShouldActivate = false; return; }
+		if (!l || (l.special != 11 && !leaf) || (l.backsector && !bell)) return;
 		// MAP14's fitters' store (map_parts.level14): what this one opens is in sight, through both panes
 		if (level.mapname ~== "MAP14" && l.GetID(0) == 1401) { Say("You pull the lever.\nAcross the aisle the cage opens."); return; }
 		if (e.ActivationType == SPAC_Impact) Say("The bell rings.\nSomewhere close a bolt is drawn.");
