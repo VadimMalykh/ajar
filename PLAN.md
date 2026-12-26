@@ -78396,3 +78396,31 @@ Smoke, 0 failed unless said: MAP21 MODE 1 (107 checks), 46 (26), 48 (26). MAP23 
 10 (127), 13 (30), 14 (16), 31 (27); it has no MODE 1. MAP30 1 (34), 2 (39), 3 (24), 5 (64), 10 (49), 12 (10), 13 (21), 14 (1), 15 (9), 16 (2), 17 (2), 19 (the traps' 29), 21 (25), 23 (33), 26 (4), 27 (8), 28 (8), 30 (1), 31 (33), 32 (16), 34 (19), 37 (12), 39 (14), 45 (10), 46 (2),
 49 (6), 51 (3), 50 (views). *Two checks fail in some runs and hang on how monsters happen to go*: MAP23 MODE 1 `guardsShutIn` (1 run of 3; known, "run it again"), and MAP30 MODE 27 `godsMancubusHitsTheStage` (2 runs of 4; the gods' mancubus killed
 or hurt by others before it hits the stage), which failed in 1 run of 3 on main's own package too: not mended here. The last package differs from the one most modes ran on by MODE 51's check alone.
+
+## Where the session "MAP20 mend and fought walks" of 2026-12-26 left off, its end (Claude on Fable)
+
+Read this after the section of the same name above: what that one calls "done, merged" for MAP19's and MAP20's mends is undone.
+
+**Vadim asked** what the fought walk and the count are and how they came into the plan, then: "is this bot good enought? Are we
+sure that we don't oversimplify maps with this?" Claude's answer: no. The fought hand plays worse than he does (no cover, only
+what lies on its way, 8 to 19 deaths a run); the count kills every monster on the way, leaves side rooms and secrets out and
+asks 1.25, a session's measure and not his. MAP19 was never short for one who takes the first office's backpack; MAP20 was
+short by 8 shells and had got a plasma rifle. He: "Yes, take that changes out", and of the other five: "Yes, take the other
+five out as well".
+
+**Done, merged:** all seven maps are as they were before the pistol-start changes (`pistol-mends-out-19-20`,
+`pistol-mends-out-5`; the two sections above). MAP28 keeps `map28-night-company`'s box of shells with its three imps and demon:
+told to him, left in unless he says. The counts and the fought walks stay as test tools; MAP20's walk keeps its launcher fetch.
+
+**The rule from here** (in "Owed", "A pistol start counted", and "The order", 19): no supply is proposed because the hand ran
+dry or a count is short. The two tools find blockers (a step that cannot be walked, a place with nothing at all to fire); his
+play judges balance.
+
+**Next, startable without his word:** MAP25's fought walk and count, test code only, the figures told to him and nothing mended.
+Whether more walks and counts are worth making at all after this is his to say; it was not asked.
+
+**Seen, not mended:** MAP30 MODE 27 `godsMancubusHitsTheStage` fails in 2 runs of 4 (1 of 3 on main's package before);
+MAP23 MODE 1 `guardsShutIn` in 1 run of 3.
+
+**Waits for his word:** whether MAP25 also shows them come through the machine by itself (Owed, MAP25); whether MAP28's box of
+shells on the 13th goes too.
