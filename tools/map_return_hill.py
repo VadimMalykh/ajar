@@ -122,10 +122,12 @@ hoist's car (both times), 2927 its call button (Map28Hoist), 2928 / 2929 the sil
 THEN's sky (Static_Init 190). Frames 103 / 123, 104 / 124 and 109 / 129 (the hoist's).
 Lamps (the 13th's, stage 1's places): lit_room() lays a room with ceiling fittings (AJLITE) and their pools of light.
 """
+import sys
 from fractions import Fraction
 
 import ajarmap
 import dress28
+import look28
 import map_hinges7 as H7
 from ajarthen import NOW, THEN, heights, CLOCK_ONLY, CLOCK_TRIM
 from udmf import Map, rect
@@ -665,10 +667,13 @@ def banks_glow(when):
     return feats
 
 
-def piece(when):
-    """The hill at one time, at NOW's coordinates, in a map of its own."""
+def piece(when, look=None, dy=0):
+    """The hill at one time, at NOW's coordinates, in a map of its own (`look`: MAP28's, tools/look28.py, laid `dy` north of
+    here; MAP07 asks for no look)."""
     then = when == THEN
     L = LIGHT[when]
+    if look and look.spec("store", when):
+        L = dict(L, cave=look.spec("store", when).get("light", L["cave"]))
     lamps = {LAMP: LAMPS_THEN, TECHLAMP: HOUSE_LAMPS} if then else {}
     with Scratch(lamps) as tmp:
         # the hillside
@@ -749,8 +754,16 @@ def piece(when):
                      sideuser={"offsetx_bottom": u, "offsety_bottom": -48.0})
         cave = dict(floor=PIT, ceil=512, ctex="F_SKY1", light=L["knoll"], wall=H7.CAVEW, ftex=H7.ROCKF,
                     id=CAVE_SLAB[when])
-        tmp.sector(rect(*CAVE1), **cave)
-        if then:
+        niche = None
+        dressed = bool(look and look.spec("store", when))
+        if dressed:                                                    # (tools/look28.py: MAP28's look alone)
+            niche = look28.store(look, tmp, sys.modules[__name__], when, cave,
+                                 dict(floor=PIT + 32, ftex=T("WD"), side=T("WD")), dy)
+        else:
+            tmp.sector(rect(*CAVE1), **cave)
+        if dressed:
+            pass
+        elif then:
             tmp.sector(rect(CAVE2[0], CAVE2[1], CAVE2[2], SHELF_BOX[1]), special=1024, **cave)    # the store: a secret
             tmp.sector(rect(*SHELF_BOX), **dict(cave, floor=PIT + 32, ftex=T("WD"), side=T("WD")))
         else:
@@ -800,9 +813,9 @@ def piece(when):
         if not then:
             country_by_day(tmp, west)
         garden(tmp, when, L)
-        far_bank(tmp, L, back, WOOD_XS, WOOD_YS, CAVE_DOOR)
+        far_bank(tmp, L, back, WOOD_XS, WOOD_YS, CAVE_DOOR, niche)
         far_bank(tmp, L, back, WOOD_E_XS, WOOD_YS)
-        cellar(tmp, when, L)                                           # the goods cellar on the low road
+        cellar(tmp, when, L, look, dy)                                           # the goods cellar on the low road
         if then:
             H7.rail(*RAILS_THEN)
             # the bridge's gate across the deck's knoll end
@@ -813,7 +826,7 @@ def piece(when):
             tmp.line(*BARRIER, mid="AJ28HBA", midboth=True, midscale=(2, 2), blocking=True, dontpegbottom=True,
                      exact=True, id=BARRIER_ID, special=130, args=(CONDEMNED,), playeruse=True, playeruseback=True,
                      repeatspecial=True)
-            low_road(tmp)
+            low_road(tmp, look, dy)
             # the sky transfer: MAP07's night (on a line between two of the hillside's sky sectors, never drawn)
             tmp.cut((32, 2000), (32, 2064))
             tmp.line((32, 2000), (32, 2064), special=190, args=(SKY_TAG, 255), upper=NIGHT_SKY)
@@ -942,7 +955,7 @@ def garden(tmp, when, L):
     tmp.line((-1104, y2), (-1072, y2), **dict(trees, mid="AJ28HTW"))   # ... and thinning out
 
 
-def far_bank(tmp, L, back, xs, ys, door=None):
+def far_bank(tmp, L, back, xs, ys, door=None, niche=None):
     """The far bank west and east of the knoll (Vadim, 2026-12-09, image6, THEN from the hillside's west part: "Also here -
     the sky overlaps the building"). In MAP07 nothing could lie on the bank's top over the cave, so the sky came down to
     48 along the bank's foot (SHELF), the knoll's horizons ran along x -480 and along y 2592 and x 416 (their country
@@ -960,6 +973,11 @@ def far_bank(tmp, L, back, xs, ys, door=None):
     if door:
         (dx1, dy1), (dx2, _) = door
         holes = [(CAVE_BOX, "cave"), ((dx1, dy1, dx2, dy1 + 16), "door")]
+    cut_x = set()
+    if niche:                                                          # a look's niche behind the store's counter (look28)
+        holes.append((niche, "cave"))
+        cut_x = {niche[0], niche[2]} - set(xs)
+        xs, ys = sorted({*xs, *cut_x}), sorted({*ys, niche[3]})
 
     def kind(x, y):                                                    # what the point (a cell's middle) is in
         for box, name in holes:
@@ -978,11 +996,17 @@ def far_bank(tmp, L, back, xs, ys, door=None):
         for y1, y2 in zip(ys, ys[1:]):                                 # door's, none inside the cave
             k = {kind(x - 8, (y1 + y2) / 2), kind(x + 8, (y1 + y2) / 2)}
             if "door" not in k and k != {"cave"}:
+                if x in cut_x:                                         # (the niche's own cuts carry no trees)
+                    if "cave" in k:
+                        tmp.line((x, y1), (x, y2), **{p: v for p, v in cavewall.items() if p != "mid"})
+                    continue
                 tmp.cut((x, y1), (x, y2))
                 tmp.line((x, y1), (x, y2), **cavewall if "cave" in k else tree)
     for y in ys[1:-1]:
         for x1, x2 in zip(xs, xs[1:]):
             k = {kind((x1 + x2) / 2, y - 8), kind((x1 + x2) / 2, y + 8)}
+            if niche and y == niche[3] and "cave" not in k:
+                continue
             if "door" not in k and k != {"cave"}:
                 tmp.cut((x1, y), (x2, y))
                 tmp.line((x1, y), (x2, y), **cavewall if "cave" in k else tree)
@@ -1040,7 +1064,7 @@ def stretch(tmp, axis, a1, a2, walk, chan, fittings, chan_span=None, tag=STREAM_
             tmp.sector(r(a, b, c1, c2), **dict(lit, floor=STREAM_F, ftex="AJWATER", id=tag))
 
 
-def low_road(tmp):
+def low_road(tmp, look=None, dy=0):
     """THEN: the low road, one tunnel from x 800 (TUNNEL's west end) to the drop into the back lane at x 1440 (stage 3
     builds its end in the back lane's west wall, the drop and the squeeze stair). Since 2026-12-09 with a bend (part 3
     lies 1024 further north than it was first built: PLAN.md, "MAP28: the last part, "The last bus", as built"): east to
@@ -1051,10 +1075,10 @@ def low_road(tmp):
     x1, y1, x2, y2 = TUNNEL
     nx1, nx2 = BEND_X
     ny1, ny2 = BEND_Y
-    stretch(tmp, 0, x1, nx1 + 32, WALKWAY, CHANNEL, LOW_FITTINGS[:2], chan_span=(x1, nx1))
-    stretch(tmp, 1, y1, ny1 + 64, (nx1 + 32, nx2), (nx1, nx1 + 32), BEND_FITTINGS, chan_span=(CHANNEL[0], ny2),
-            tag=BEND_TAG, splits=(GATE_Y,))
-    stretch(tmp, 0, nx2, x2, (ny1, ny1 + 64), (ny1 + 64, ny2), LOW_FITTINGS[3:], chan_span=(nx1 + 32, x2))
+    if look and look.spec("road"):                                     # (tools/look28.py: MAP28's look alone)
+        look28.road(look, tmp, sys.modules[__name__], dy)
+    else:
+        low_road_plain(tmp)
     tmp.line((x1, y1), (x1, y2), upper=LINTEL, dontpegtop=True, exact=True)     # laid from the ravine's sky (512)
     # the stream runs east: Scroll_Floor(tag, no control sector, the texture only, x, y), 128 + 32 a unit a tic; up the
     # north leg it runs north
@@ -1062,6 +1086,17 @@ def low_road(tmp):
                              (BEND_TAG, ((nx1, 2608), (nx1, 2600)), (128, 128 + 16))):
         tmp.cut(*flow)
         tmp.line(*flow, special=223, args=(tag, 0, 0) + speed, exact=True)
+
+
+def low_road_plain(tmp):
+    """Its three stretches as they are."""
+    x1, y1, x2, y2 = TUNNEL
+    nx1, nx2 = BEND_X
+    ny1, ny2 = BEND_Y
+    stretch(tmp, 0, x1, nx1 + 32, WALKWAY, CHANNEL, LOW_FITTINGS[:2], chan_span=(x1, nx1))
+    stretch(tmp, 1, y1, ny1 + 64, (nx1 + 32, nx2), (nx1, nx1 + 32), BEND_FITTINGS, chan_span=(CHANNEL[0], ny2),
+            tag=BEND_TAG, splits=(GATE_Y,))
+    stretch(tmp, 0, nx2, x2, (ny1, ny1 + 64), (ny1 + 64, ny2), LOW_FITTINGS[3:], chan_span=(nx1 + 32, x2))
 
 
 def lamp(box, at, light, size=32):
@@ -1073,7 +1108,7 @@ def lamp(box, at, light, size=32):
             ((x - h, y - h, x + h, y + h), dict(light=light["lamp"], ctex="AJLITE"))]
 
 
-def cellar(tmp, when, L):
+def cellar(tmp, when, L, look=None, dy=0):
     """The goods cellar on the low road (PLAN.md, "MAP28: the goods cellar, as built"), at one time, at NOW's coordinates.
     THEN: the hoist's landing west of the north leg (LANDING_BOX, at the road's height), its sill before the car's mouth
     (SILL: a 3D floor over the car's home bay, so that the mouth opens onto the landing when the car is up and onto the
@@ -1086,24 +1121,34 @@ def cellar(tmp, when, L):
     then = when == THEN
     li = CELLAR_LIGHT[when]
     rock = dict(LOW_LOOK)
+    landing = well = under = ramp = room = rock
+    lk = look.spec("cellar", when) if look else None                    # (tools/look28.py: MAP28's look alone)
+    if lk:
+        landing = dict(wall=lk["raw"], side=lk["plain"], ftex=lk["floor"], ctex=lk["ceil"])
+        well = dict(landing, wall=lk["shaft"], side=lk["shaft"])
+        under = dict(landing, wall=lk["plain"], ftex=lk["landfloor"])
+        ramp = dict(landing, side=lk["riser"], ctex=lk["rampceil"])
+        room = dict(landing, wall=lk["plain"])                          # (its bays: at the end)
+    gate = dict(exact=True) if look and look.spec("road") else {}       # (the look's road has more cuts across it)
     top = CAR_TOP + 96                                                  # the road's ceiling, -32
     if then:
         main = LANDING_BOX[0]
-        deck = dict(rock, ftex=LANDING_FLOOR[THEN])
+        deck = dict(landing, ftex=LANDING_FLOOR[THEN])
         ajarmap.fitted(tmp, main, lamp(main, (1000, 3048), li), floor=CAR_TOP, ceil=top, light=li["base"], **deck)
         for box in LANDING_BOX[1:]:
             tmp.sector(rect(*box), floor=CAR_TOP, ceil=top, light=li["base"], **deck)
         tmp.cut(*HOIST_BUTTON, *NOTICE)
-        tmp.line(*HOIST_BUTTON, special=130, args=(HOIST_TID,), playeruse=True, repeatspecial=True, mid="AJ28HCL",
+        tmp.line(*HOIST_BUTTON, special=130, args=(HOIST_TID,), playeruse=True, repeatspecial=True,
+                 mid=lk["button"] if lk else "AJ28HCL",
                  exact=True)
-        tmp.line(*NOTICE, mid="AJ28HNS", exact=True)
+        tmp.line(*NOTICE, mid=lk["notice"] if lk else "AJ28HNS", exact=True)
         tmp.line((792, 3016), (880, 3016), mid=GRILLE, midboth=True, blocking=True, dontpegbottom=True)  # the grille
         for x1, x2 in ((1056, 1088), (1088, 1152)):                     # the gate across the road, the channel too
             tmp.cut((x1, GATE_Y), (x2, GATE_Y))
             tmp.line((x1, GATE_Y), (x2, GATE_Y), mid="AJ28HGA", midboth=True, blocking=True, dontpegbottom=True,
-                     special=130, args=(LOCKED,), playeruse=True, playeruseback=True, repeatspecial=True)
+                     special=130, args=(LOCKED,), playeruse=True, playeruseback=True, repeatspecial=True, **gate)
     else:
-        slab = dict(rock, ftex=LANDING_FLOOR[NOW], side="AJ28HBE")
+        slab = dict(landing, ftex=LANDING_FLOOR[NOW], side="AJ28HBE")
         b, f = FALL_SOUTH
         tmp.sector(rect(*b), floor=f, ceil=top, light=FALL_LIGHT, **slab)
         for poly, f, light, sky in FALL:
@@ -1111,10 +1156,10 @@ def cellar(tmp, when, L):
                        **(dict(slab, ctex="F_SKY1") if sky else slab))
     tmp.line((880, 3016), (880, 3040), blocking=True)
     # the sill (NOW its stub): open from the cellar's floor to the road's ceiling, the 3D floor in it
-    tmp.sector(rect(*SILL), floor=CAR_HOME, ceil=top, light=li["base"] if then else FALL_LIGHT, id=SLAB[when], **rock)
+    tmp.sector(rect(*SILL), floor=CAR_HOME, ceil=top, light=li["base"] if then else FALL_LIGHT, id=SLAB[when], **under)
     x, y = CTRL_SILL
     tmp.sector(rect(x, y, x + 64, y + 64), floor=SILL_UNDER, ceil=CAR_TOP, light=li["base"], wall="AJ28HBE" if not then
-               else "AJ7XR", ftex="AJCEIL", ctex=LANDING_FLOOR[when])
+               else landing["wall"], ftex=lk["ceil"] if lk else "AJCEIL", ctex=LANDING_FLOOR[when])
     tmp.line((x, y), (x, y + 64), special=160, args=(SLAB[when], 1, 0, 255), dontdraw=True)
     for p, q in (((x, y + 64), (x + 64, y + 64)), ((x + 64, y + 64), (x + 64, y)), ((x + 64, y), (x, y))):
         tmp.line(p, q, dontdraw=True)
@@ -1124,12 +1169,12 @@ def cellar(tmp, when, L):
             bx1, by1, bx2, by2 = box
             lit = SHAFT_LAMP
             for b in ((bx1, by1, bx2, lit[1]), (bx1, lit[3], bx2, by2)):
-                tmp.sector(rect(*b), floor=WELL_F, ceil=top, light=WELL_LIGHT[when], **rock)
-            tmp.sector(rect(*lit), floor=WELL_F, ceil=top, light=SHAFT_LAMP_LIGHT, **dict(rock, ctex="AJLITE"))
+                tmp.sector(rect(*b), floor=WELL_F, ceil=top, light=WELL_LIGHT[when], **well)
+            tmp.sector(rect(*lit), floor=WELL_F, ceil=top, light=SHAFT_LAMP_LIGHT, **dict(well, ctex="AJLITE"))
             continue
-        tmp.sector(rect(*box), floor=WELL_F, ceil=top, light=WELL_LIGHT[when], **rock)
+        tmp.sector(rect(*box), floor=WELL_F, ceil=top, light=WELL_LIGHT[when], **well)
     # under the sill, the way into the cellar
-    tmp.sector(rect(*ACCESS), floor=CAR_HOME, ceil=SILL_UNDER, light=li["base"], **rock)
+    tmp.sector(rect(*ACCESS), floor=CAR_HOME, ceil=SILL_UNDER, light=li["base"], **under)
     tmp.line((880, 3104), (880, 3128), blocking=True)
     # the cellar, its racks and crates (bodies: their sides the lower textures, their tops flats)
     if then:
@@ -1138,24 +1183,35 @@ def cellar(tmp, when, L):
         for box, hgt in CRATES:
             furniture.append((box, dict(side="AJ28HKS", ftex="AJ28HKF", floor=CAR_HOME + hgt)))
         lamps = [f for at in CELLAR_LAMPS[when] for f in lamp(CELLAR, at, li)]
+        if lk:
+            furniture += look.bodies(lk.get("bodies", ()), CAR_HOME, li["base"])
         ajarmap.fitted(tmp, CELLAR, lamps + furniture, floor=CAR_HOME, ceil=CAR_HOME + 144,
-                       light=li["base"], **rock)
+                       light=li["base"], **room)
     else:
-        cellar_now(tmp, rock)
+        cellar_now(tmp, room, look, lk)
     if then:
-        tmp.sector(rect(*CELLAR_FOOT), floor=CAR_HOME, ceil=CAR_HOME + 144, light=li["base"], **rock)
+        tmp.sector(rect(*CELLAR_FOOT), floor=CAR_HOME, ceil=CAR_HOME + 144, light=li["base"], **ramp)
         for (box, f), c in zip(RAMP_STEPS, RAMP_CEILS):
-            tmp.sector(rect(*box), floor=f, ceil=c, light=li["base"], **rock)
-        tmp.sector(rect(*RAMP_HEAD), floor=CAR_TOP, ceil=top, light=li["base"], **rock)
-        tmp.sector(rect(*RAMP_MOUTH), floor=CAR_TOP, ceil=top, light=li["base"], **rock)
+            tmp.sector(rect(*box), floor=f, ceil=c, light=li["base"], **ramp)
+        tmp.sector(rect(*RAMP_HEAD), floor=CAR_TOP, ceil=top, light=li["base"], **ramp)
+        tmp.sector(rect(*RAMP_MOUTH), floor=CAR_TOP, ceil=top, light=li["base"], **ramp)
     else:
         x1, y1, x2, y2 = NOW_CELLAR_EAST
+        east = max(NOW_CELLAR_EAST_LIGHT, lk.get("light", 0) if lk else 0)
         tmp.sector([(x1, y1), (x2, y1), BEAM[1], BEAM[0], BEAM[3], BEAM[2], (x2, y2), (x1, y2)], floor=CAR_HOME,
-                   ceil=CAR_HOME + 144, light=NOW_CELLAR_EAST_LIGHT, **dict(rock, wall=DAMP))
-        tmp.sector(BEAM, floor=CAR_HOME + 24, ceil=CAR_HOME + 144, light=NOW_CELLAR_EAST_LIGHT,
-                   **dict(rock, ftex="AJTRIMF", side="AJ28HCQ"))
+                   ceil=CAR_HOME + 144, light=east, **dict(room, wall=lk["wall"] if lk else DAMP))
+        tmp.sector(BEAM, floor=CAR_HOME + 24, ceil=CAR_HOME + 144, light=east,
+                   **dict(room, ftex="AJTRIMF", side="AJ28HCQ"))
         for box, f in CHOKED:
-            tmp.sector(rect(*box), floor=f, ceil=f + 96, light=li["base"], **rock)
+            tmp.sector(rect(*box), floor=f, ceil=f + 96, light=li["base"], **ramp)
+    if lk:                                                              # the cellar's walls in whole bays, corner to corner
+        P = look.place(dy)
+        x1, y1, x2, y2 = CELLAR
+        P.bays((x1, y2), (x2, y2), lk["wall"])
+        P.bays((x1, y1), (x1, y2), lk["wall"])
+        P.bays((ACCESS[0], y1), (x1, y1), lk["wall"])
+        P.bays((x2, y2 if then else NOW_CELLAR_EAST[1]), (x2, CELLAR_FOOT[3] if then else y1), lk["wall"])
+        P.wall((x2, y1), (ACCESS[0], y1), lk["wall"], "top")            # over the way under the sill
 
 
 class PadCells:
@@ -1241,18 +1297,19 @@ def _straight(poly):
     return out
 
 
-def heap_pieces(cells):
+def heap_pieces(cells, heap=None):
     """The cells of the heap's pad (rectangles with their props: the daylight's rings, the hole, the dead fittings)
     cut along HEAP's outlines, each piece laid over what is under it: [(outline, props)]. Exact (fractions), so that
     two pieces meet at the same points; every point where one piece's corner lies on another's edge is put into that
     edge too, so that the builder (udmf) needs to find none on a slanting edge."""
+    heap = heap or dict(HEAP_FACE, T="AJ28BHT", W="AJ28BHW")           # (or a look's: tools/look28.py)
     pieces = [([(Fraction(x), Fraction(y)) for x, y in poly], props) for poly, props in cells]
     for name, floor, face, weeds, outline in HEAP:
         shape = [(Fraction(x), Fraction(y)) for x, y in outline]
         if _area2(shape) < 0:
             shape.reverse()                                             # counter-clockwise: inside left of each edge
         edges = list(zip(shape, shape[1:] + shape[:1]))
-        lay = dict(floor=floor, side=HEAP_FACE[face], ftex="AJ28BHW" if weeds else "AJ28BHT")
+        lay = dict(floor=floor, side=heap[face], ftex=heap["W" if weeds else "T"])
         out = []
         for poly, props in pieces:
             inside, rest = poly, []
@@ -1301,15 +1358,16 @@ def heap_pieces(cells):
     return done
 
 
-def cellar_now(tmp, rock):
+def cellar_now(tmp, rock, look=None, lk=None):
     """The goods cellar NOW (the dressing, 2026-12-11): see HOLE, HEAP, DAY_RINGS, WATER, TOPPLED, NOW_CRATES, DAMP.
     Every body where THEN's stands (the racks, the crates, the fittings); the heap and the toppled rack clear of the
     walks (the fall's foot x 912..1000, the access x 880..944) and of the company's places."""
     x1, y1, x2, y2 = CELLAR
     hx1, hy1, hx2, hy2 = HOLE
-    feats = [((max(x1, hx1 - d), max(y1, hy1 - d), min(x2, hx2 + d), min(y2, hy2 + d)), dict(light=li))
+    dim = lk.get("light", NOW_BASE) if lk else NOW_BASE
+    feats = [((max(x1, hx1 - d), max(y1, hy1 - d), min(x2, hx2 + d), min(y2, hy2 + d)), dict(light=max(li, dim)))
              for li, d in reversed(DAY_RINGS)]
-    feats.append(((880, y1, x2, y2), dict(light=NOW_EAST)))
+    feats.append(((880, y1, x2, y2), dict(light=max(NOW_EAST, dim))))
     feats += [(box, dict(ftex="AJ28BWA")) for box in WATER]
     for k, box in enumerate(RACKS):
         if k != TOPPLED[1]:
@@ -1317,16 +1375,19 @@ def cellar_now(tmp, rock):
     feats.append((TOPPLED[0], dict(side="AJ28BRL", ftex="AJ28BRT", floor=CAR_HOME + 16)))
     for (box, _), hgt in zip(CRATES, NOW_CRATES):
         feats.append((box, dict(side="AJ28BKH", ftex="AJ28BKT", floor=CAR_HOME + hgt)))
+    if lk:
+        feats += look.bodies(lk.get("bodies", ()), CAR_HOME, dim)
     feats.append((HEAP_PAD, {}))
     feats.append((HOLE, dict(ceil=FALL_SKY, ctex="F_SKY1", light=HOLE_LIGHT)))
     for x, y in CELLAR_LAMPS[THEN]:                                     # THEN's fittings, dead
         feats.append(((x - 16, y - 16, x + 16, y + 16), dict(ctex="AJ28BLD")))
     pad = PadCells(tmp, HEAP_PAD)
-    ajarmap.fitted(pad, CELLAR, feats, floor=CAR_HOME, ceil=CAR_HOME + 144, light=NOW_BASE, **dict(rock, wall=DAMP))
-    for poly, props in heap_pieces(pad.cells):
+    ajarmap.fitted(pad, CELLAR, feats, floor=CAR_HOME, ceil=CAR_HOME + 144, light=dim,
+                   **dict(rock, wall=lk["wall"] if lk else DAMP))
+    for poly, props in heap_pieces(pad.cells, lk and lk["heap"]):
         tmp.sector(poly, **props)
     for a, b in (((hx1, hy1), (hx2, hy1)), ((hx2, hy1), (hx2, hy2)), ((hx2, hy2), (hx1, hy2)), ((hx1, hy2), (hx1, hy1))):
-        tmp.line(a, b, upper="AJ28BEH")
+        tmp.line(a, b, upper=lk["hole"] if lk else "AJ28BEH")
     for a, b in (((hx1, hy1), (hx2, hy1)), ((hx2, hy2), (hx1, hy2))):     # the roots from the long edges
         tmp.line(a, b, mid="AJ28BRO", midboth=True)
 
@@ -1345,11 +1406,11 @@ def bay(c):
     c.frame((-48, y2), (-48, y1), (1, 0), BAY_FRAME, only=CLOCK_ONLY, trim=CLOCK_TRIM)
 
 
-def build(m, t):
+def build(m, t, look=None):
     m.align |= H7.m.align                                              # MAP07's walls are laid by where they are
     m.align |= {WOOD_DAY}                                              # ... and so is its wood by day
     for c in (t.now, t.then):
-        transplant(piece(c.when), m, c.dy)
+        transplant(piece(c.when, look, c.dy), m, c.dy)
         bay(c)
     # THEN at night the building's front along the hill's north edge (y 2944) is drawn dim, never darker than
     # FRONT_NIGHT: at the knoll's 120 its stretches beyond the lamps' pools, the far bank's and the horizons', were a

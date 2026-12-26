@@ -1288,6 +1288,7 @@ map MAP28 "Return to Depot"
 	EventHandlers = "Map28Depot", "Map28DepotTest"        // STAGE 3: the depot (map28depot.zs, map28depottest.zs)
 	EventHandlers = "Map28DressTest"         // the dressing of parts 1 to 3: its views, MODE 17 (map28dresstest.zs)
 	EventHandlers = "Map28DressBTest"        // the dressing of the cellar and the exit: its views, MODE 28 (map28dressbtest.zs)
+	EventHandlers = "Map28LookTest"          // the look board's views, MODE 18 (map28looktest.zs)
 }
 
 map MAP29 "Second Fix"
