@@ -1434,6 +1434,18 @@ builds it:
   door shut in it, at both times. On the 13th at night both maps show the place at the same time, so by "the same place is
   identical" one of them is wrong. Not changed: MAP07's high wall here would hide part of the wood, and by day the hills, from the
   top step. His to say which map is right; then a task of its own. **C**.
+  **Vadim, 2026-12-26, on the board (`court=map28`): MAP28's garden wall is right, MAP07 changes.** MAP07's court gets the garden
+  wall on its west side (152 high, the wood's tops over it, the stile's door), and its narrow way to the lane goes with the tall front:
+  what MAP07's play does with that squeeze is to be read from its generator and model first, and the way kept by other means if a step
+  needs it. A task of its own on MAP07, **not begun**. The pairs to check it by: `tools/board28_pairs.sh` (branch `map28-board`, MODE 90 in both maps).
+- **The building behind the knoll: MAP28's long front is right, MAP07 changes** (Vadim, 2026-12-26, on the board: `knoll=map28`). MAP07
+  has the narrow front (the knoll's north wall alone, `tools/map_hinges7.py` 605-619); it gets the long front across the hill's whole
+  north edge (`far_bank`, `tools/map_return_hill.py`). The option's text told him that the faces differ too (MAP28: green strips between
+  pale piers, lit windows by the door; MAP07: flat with slit windows): Claude on Fable's reading is that MAP07's front becomes MAP28's
+  whole, but for what MAP07's play has in it (the violet door in its east bay). A task of its own on MAP07, with the court's wall or
+  beside it, **not begun**.
+- ~~**The hill's night is darker in MAP28 than in MAP07**~~ (seen 2026-12-26 in the pairs: 120 against 150 on the grass, MAP28's court
+  walls and roof much darker, pools at its lamps). **Vadim, 2026-12-26, on the board (`night=leave`): MAP28 stays darker.** Closed; not a fault to mend.
 - ~~**The last part: the square at night, the bus, the night room** (owed; outline in "MAP28: Vadim's answers of
   2026-12-08; the last part", at the end). The level as built ends at a line across the lane: he read it as not
   finished ("At least there should be the bus, right. Or it's some alternative past? Also if it's exit already -
@@ -1521,6 +1533,13 @@ builds it:
     scratch folder), the session walks the map by them for bare places and for places that want another look, then the board as the
     earlier maps' ("as it is" a pick in every row; the Institute's and the square's walls stay their neighbours'), with **the building
     behind the knoll, the long front or the narrow tower**, as one of its rows. Seen on the way, 2026-12-26: the theatre's foyer is very dark.
+    **Begun 2026-12-26** (task `map28-board`, unmerged until he has picked the looks): the walk of all 417 views is made; the board's page is
+    https://claude.ai/artifact/2rCXTJjKUJgBfZhuztr77Q (`tools/board28_page.py`, `tools/board28_rows.json` on the branch), with three rows so far,
+    all three picked by him the same day: `court=map28 knoll=map28 night=leave` (the two entries above "The dressing", and the night's). **Still to
+    come on the board**: the rows of looks for the five places that are MAP28's own (the low road, the goods cellar with the hoist, the back
+    lane's walls, the covered way, the porters' store: "as it is" and three looks, 1 brick, 2 the depot's paint and tile, 3 rock and timber;
+    look 1 and the switch `AJAR_LOOK28` in the making, looks 2 and 3 not begun), and a row for the bus's pale doorway recesses. What the walk
+    found broken or too dark is mended in task `map28-mends`.
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - ~~Its ammunition is short from a pistol start~~ (counted 2026-12-25: by 134 shells' worth at a fair aim). **Built 2026-12-25** (task `map28-pistol-start`; "MAP28: the
   plasma rifle and its cells, as built", at the end): a plasma rifle, a cell pack and a box of shells AFTER, two cell packs in the covered way THEN. The count now: short 0 at a fair
