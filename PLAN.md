@@ -2307,7 +2307,10 @@ frame, door, key or monster moves, and the proofs stay as they are.
   on the Institute's own frames of 11 on; the emblems are the trials room's six (MAP01, 02, 03, 05, 06, 07), MAP04,
   08, 09 and 10 have none; the shelf has no slate door leaf, for good (its card is the green door's); the rusted box
   stands in MAP10's and MAP22's booth NOW too, and MAP22 THEN has none (the worker's reading of the 14th).
-  Not built with it: the title map was not shot with its plate and card (it has no test mode).
+  The title map was shot in the last round (`tools/end_shots.sh`): the plate over the cell's frame, nothing broken.
+  **Owed from it:** MAP28's frame in the tower stump (104 NOW, 124 THEN; `tools/map_return_hill.py`, the `t.frame`
+  of `STUMP_FACE`) is MAP07's frame 104 and was left plain: the plate there, a task of one line straight after
+  this merge (found by the session of `map28-board`; a reader found no other such frame in MAP22, 25, 28, 29, 30).
 - **B: the blank door is answered in MAP29** (agreed 2026-12-06 with "New doors in maps 8 to 13", above): met in
   MAP08, explained in the town THEN, where the player cuts part 1's doors himself. With MAP29's design, after the
   blank door's lab; the Stray door's rule (above) may come out of the same lab.
@@ -78778,6 +78781,14 @@ workers on Opus; the two sections above are theirs.
 **Done** (`early-plates`, with `early-props` joined into it): the Institute's brass plate on the steel frames of
 MAP01 to MAP10, the trials room's emblems by the first frame of six of them, the cinema's seventh poster (MAP31),
 the lost property shelves (MAP05), the fitters' rusted toolbox (MAP03, MAP10, MAP22 NOW). No puzzle changed.
+
+**The last round** (package of c22b4bae): pkgdiff as expected (MAP01 to MAP10, MAP22, MAP25, MAP30, MAP31, LOOP,
+FLOOD, TITLEMAP; no sector differs; MAP28 and MAP29 identical; classic: MAP25, one side's picture); MAP01, 03, 05
+MODE 1, MAP03 MODE 3, MAP10 MODE 3 and 4, MAP22 MODE 1 (128), MAP25 MODE 1 (131): no failed check.
+**Seen, not mended:** MAP31 MODE 3 `won3` failed in 2 of 5 runs of this package and in 0 of 4 of main's; the win
+came at tic 2691 against 2661 or 2676 in the passing runs, the test kills hall 3's monsters at fixed tics and then
+asks for the open door; the same failure under load is recorded earlier in these notes ("won3"). The task changes
+a poster and tour cameras there. Five runs against four prove nothing either way.
 
 **Set aside by Vadim, not refused:** more fought walks and counts (18, 26, 31 to 34; 1 to 16 never counted).
 
