@@ -8,8 +8,8 @@ options, or counts another map, starts from these and puts the paths right.
 
 Since 2026-12-25 (task `map30-ammo-way`) they find each other in their own folder and read the map from `$AMMO_S/w/textmap` (the
 TEXTMAP lump of maps/MAP30.wad in the package), `runs.py` and `tab.py` the fought runs from `$AMMO_RUNS/run*/log.txt`; run in the
-image as `AMMO_S=... pypy3 tools/ammocount/opts3.py x`. `asbuilt.py` counts the map as that task built it: the market passed by, the
-launcher picked up in the green room.
+image as `AMMO_S=... pypy3 tools/ammocount/opts3.py x`. `asbuilt.py` counts the map as it is (since
+2026-12-26 without that task's changes, on Vadim's word: PLAN.md, the section "the pistol-start changes taken out again"), and what its mend would give.
 
 **MAP29's** (task `map29-ammo-count`, 2026-12-25): `map29.py` alone, by the same method (its geometry is `count.py`'s, copied), and
 `map29runs.py` for its fought runs. They touch none of the files above. In the `ajar-tools` image, `tools/ammocount` mounted at /a:
@@ -18,8 +18,8 @@ launcher picked up in the green room.
 
 **MAP27's** (task `map27-ammo-count`, 2026-12-25): `map27.py` (it takes the geometry from `map29.py`) and `map27runs.py` for its fought runs. MAP27
 is in the classic package. In the same image: `python3 /a/map27.py extract <ajar-classic.pk3> <textmap>` once, then with `TM=<textmap>`
-`python3 /a/map27.py table | items | monsters | stops | walk | sim | start | mend | route`; since 2026-12-25 (task `map27-pistol-start`) its option
-1b is in the map, and `mend` reckons on top of it; `python3 /a/map27runs.py <out of tools/fought.sh MAP27 56>`.
+`python3 /a/map27.py table | items | monsters | stops | walk | sim | start | mend | route`; its option 1b
+lay in the map from 2026-12-25 to 12-26, and `mend` reckons it again as an option; `python3 /a/map27runs.py <out of tools/fought.sh MAP27 56>`.
 
 **MAP22's** (task `map22-ammo-count`, 2026-12-25): `map22.py` (its geometry is `map29.py`'s, imported) and `map22runs.py` (with `map29runs.py`'s parse).
 Run as MAP29's: `python3 /a/map22.py extract <ajar.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map22.py turn | parts | items | monsters | walk |
@@ -28,16 +28,16 @@ sim | places | skills | mend` (`ORDER=best|walk|worst`, `MORE=1` with the option
 
 **MAP21's** (task `map21-ammo-count`, 2026-12-25): `map21.py` (the reckoning is `map22.py`'s `sim()`, the geometry `map29.py`'s, both imported) and `map21runs.py` for its fought runs.
 Run as MAP22's: `python3 /a/map21.py extract <ajar.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map21.py table | items | monsters | walk | sim | stops |
-orders | built | places | skills` (`ORDER=walk|model|best|worst`, `CYBER=0` with the cyberdemon left alive, `MORE=1` with the open side rooms, `COME=1` with the bay's and optics'
-companies come out to the corridor); `python3 /a/map21runs.py <out of tools/fought.sh MAP21 50> [fights]`. The map as counted there was short; since the task `map21-pistol-start` (the same day) its two
-things lie in the level (`BUILT`), and `built` reckons it as it is and without them.
+orders | mend | places | skills` (`ORDER=walk|model|best|worst`, `CYBER=0` with the cyberdemon left alive, `MORE=1` with the open side rooms, `COME=1` with the bay's and optics'
+companies come out to the corridor); `python3 /a/map21runs.py <out of tools/fought.sh MAP21 50> [fights]`. The map is short; the two things of the task `map21-pistol-start`
+(`BUILT`) lay in the level from 2026-12-25 to 12-26, and `mend` reckons it as it is and with them.
 
 **MAP28's** (task `map28-ammo-count`, 2026-12-25): `map28.py` (its geometry is `map29.py`'s, imported) and `map28runs.py` (with `map29runs.py`'s parse).
 Run as MAP29's: `python3 /a/map28.py extract <ajar.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map28.py table | items | monsters | walk | sim |
 places | start | edge | mend` (`ORDER=walk|green|violet`, the last part's three orders; `HALL=1`, `ASIDE=1`, `SECRETS=1` with what lies off the way, `STAND=1` with
 NOW's companies met where they stand); `needs` asks the last part's model and wants `tools/` mounted at /tools. `python3 /a/map28runs.py <out of tools/fought.sh MAP28 54>`.
-Its mend 2 (a plasma rifle, three cell packs, a box of shells) is built since (task `map28-pistol-start`, the same day): the count reads it from the level,
-cells count, and `mend` prints the level as it is beside the level without the five (`BUILT`).
+Its mend 2 (a plasma rifle, three cell packs, a box of shells; `BUILT`) lay in the level from 2026-12-25 to 12-26 (task `map28-pistol-start`): `mend` prints the
+level as it is beside the level with the five; cells count when there is a gun for them.
 
 **MAP17's** (task `map17-ammo-count`, 2026-12-25): `map17.py` (the reckoning is `map22.py`'s `sim()`, the geometry `map29.py`'s, both imported) and `map17runs.py` for its fought runs.
 Run as MAP21's, on either package: `python3 /a/map17.py extract <ajar-classic.pk3 or ajar.pk3> <textmap>` once (the classic one has the gallery and the canteen, as he plays it), then with
@@ -49,8 +49,8 @@ the STORES lever pulled, `COME=1` with the wing's company come out at steel door
 Run as MAP21's: `python3 /a/map23.py extract <ajar.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map23.py table | items | monsters | walk | sim | orders | stops | ways | places | skills |
 built | mend` (`WHO=come|seen|forced`: the whole house woken by his first shot, as it is; only those he sees; only the ambushes and the places he walks through; `ORDER=walk|best|worst`, `FLYERS=1` with the big run's flyers
 drawn into the yard, `LATE=0` with the north rooms' company in the hall as well, `MORE=1` with the open rooms, `EDGE=1` for the worst aim never short in any order, slow); `needs` asks the door model for each of the 20 orders and wants `tools/` mounted at /tools (4 minutes).
-`python3 /a/map23runs.py <out of tools/fought.sh for MAP23> [fights]`. The map as counted first was short; since the task `map23-pistol-start` (the same day) its plasma rifle and cell pack
-lie in the hall (`BUILT`), `built` reckons it as it is and without them, and `mend` reckons on the map without them.
+`python3 /a/map23runs.py <out of tools/fought.sh for MAP23> [fights]`. The plasma rifle and cell pack of the task `map23-pistol-start` (`BUILT`)
+lay in the hall from 2026-12-25 to 12-26: `built` reckons the map as it is and with them, `mend` every option on the map as it is.
 
 **MAP24's** (task `map24-ammo-count`, 2026-12-25): `map24.py` (the reckoning is `map22.py`'s `sim()`, the geometry `map29.py`'s, the shortest way on foot `map27.py`'s, all imported); no runs file yet.
 Run as MAP17's, on the plain package (the classic one has no MAP24): `python3 /a/map24.py extract <ajar.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map24.py route | table | items | monsters | walk | sim |
@@ -63,6 +63,6 @@ orders | strict | mend | off | places | skills` (`ORDER=walk|best|worst`, `FAR=3
 
 **MAP19's** (task `map19-ammo-count`, 2026-12-26): `map19.py` (the reckoning is `map22.py`'s `sim()`, the geometry `map29.py`'s, the shortest way `map27.py`'s on a grid of 16, all imported); no runs file yet.
 Run as MAP24's, on the plain package (the classic one has no MAP19): `python3 /a/map19.py extract <ajar.pk3> <textmap>` once, then with `TM=<textmap>` `python3 /a/map19.py route | table | items | monsters | walk | sim |
-built | orders | strict | mend | off | places | skills` (`ORDER=walk|best|worst`, `SET=1,2,3,4` for `mend`, `FAR=320`, `KNOWN=1`, `SEEN=1`, `COME=1` with each part's company come at his first shot there, `NEARBY=1` with the garden's met one by one, `CYBER=0`,
+orders | strict | mend | off | places | skills` (`ORDER=walk|best|worst`, `SET=1,2,3,4` for `mend`, `FAR=320`, `KNOWN=1`, `SEEN=1`, `COME=1` with each part's company come at his first shot there, `NEARBY=1` with the garden's met one by one, `CYBER=0`,
 `RAISE=1` with the arch-viles' raised, `MORE=1` with the side rooms and secrets). 126 orders: under `pypy3` (the `ajar-build:2` image) `strict` takes 5 minutes, the others 1 to 3.
-The map as counted first was short; since the task `map19-pistol-mend` (the same day) its backpack lies in the gallery and a plasma rifle in the east yard (`BUILT`): `built` reckons it as it is and without them, `mend` on the map without them; every other command reads the map as it is.
+Its mend 1 (the backpack in the gallery, a plasma rifle in the east yard) and MAP20's (a plasma rifle and a box of shells on the walkway) stood in the maps for some hours on 2026-12-26 and were taken out again on Vadim's word (task `pistol-mends-out-19-20`): every command reads the map as it is, `mend` reckons what a mend would give.

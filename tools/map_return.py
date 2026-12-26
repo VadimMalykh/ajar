@@ -627,14 +627,6 @@ for beat, places in ((False, AFTER_MORE), (True, AFTER_HEAVY)):
 # a box of rockets and of bullets by the row, a box of shells and a medikit in the east half
 for (x, y), kind in (((48, 256), 82), ((240, 304), 2046), ((240, 464), 2048), ((900, 380), 2049), ((880, 520), 2012)):
     t.after.thing(*L((x, y)), kind)
-# ... and what carries a pistol start to the depot (PLAN.md, "MAP28: the plasma rifle and its cells, as built",
-# 2026-12-25; the count: tools/ammocount/map28.py): on the open floor of his way from the guns to the machine's mouth, one
-# after the other: a plasma rifle, a cell pack, a box of shells; two cell packs more THEN, side by side at the covered
-# way's south end in the end lamp's light, before the transit house. On every skill; clear of the mouth and of the door
-for (x, y), kind in (((296, 280), 2004), ((352, 200), 17), ((440, 232), 2049)):
-    t.after.thing(*L((x, y)), kind)
-for x in (-280, -232):
-    th.thing(x, 3360, 17)
 t.after.thing(*L(MEGA), 83)          # the megasphere on the dais, in plain sight (no secret since 2026-12-08)
 # the clocked door, hung in the machine on the 15th from the start (its leaf in 161 AFTER)
 t.clocked(*L((512, 300)), 90, frame=t.side.fid(MACH), when=SIDE)
