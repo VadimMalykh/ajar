@@ -665,9 +665,21 @@ def night_front():
     map_return_hill.night_front(m, 2944)
 
 
+KNOLL_LAMPS = [(-340, 2912), (-170, 2912), (110, 2912), (274, 2912)]
+
+
+def knoll_pools():
+    """The pools of light round the knoll's four lamps, on its grass and up the front, as light as MAP28 THEN's there (its
+    base 120 and fit()'s steps; the outermost, 145, is under this map's own 150)."""
+    import map_return_hill as hill
+    base = hill.LIGHT[hill.THEN]["knoll"]
+    return [((x - d, y - d, x + d, y + d), dict(light=base + up)) for d, up in ((80, 50), (48, 80))
+            for x, y in KNOLL_LAMPS] if DIM else []
+
+
 BLIND_LIT = 208                                                              # the two blinds, a lamp behind them
 # the knoll: VIOLET's far side looks back across the ravine at the frame
-fit((-480, 2592, 416, 2944), [
+fit((-480, 2592, 416, 2944), knoll_pools() + [
     ((128, 2880, 256, 2944), low()),
     ((-320, 2880, -192, 2944), low()),
     ((-416, 2720, -352, 2784), dict(floor=48, side=STONE)),
@@ -681,6 +693,10 @@ for s in (0, 320) if LOOK else ():
 for s in (-416, -160):
     bars((s, 2944), (s + 64, 2944), (0, 1), 0, FRONT, thick=8)
     m.line((s, 2952), (s + 64, 2952), mid=T("BL") if LOOK else "AJBOARD", lit=BLIND_LIT)
+    whole = m.lineprops[frozenset(((s, 2944), (s + 64, 2944)))]
+    xs = [s] + sorted({x + d for x, _ in KNOLL_LAMPS for d in (-80, -48, 48, 80) if s < x + d < s + 64}) + [s + 64]
+    for p, q in zip(xs, xs[1:]) if DIM and len(xs) > 2 else ():              # the bars one picture, where a pool ends in it
+        m.line((p, 2944), (q, 2944), **whole, sideuser={"offsetx_mid": float(p - s)})
 recess((160, 2944), (224, 2944), (0, 1), 0, far_id(VIOLET), 101, far_colour=VIOLET)
 night_front()
 # the transit house: two locks. BLUE, and the lever of the cave
@@ -908,7 +924,7 @@ things(REVENANT, (-100, 2700), (300, 2760), angle=270)
 things(IMP, (-300, 2660), (60, 2860), (360, 2640), angle=270)
 things(KNIGHT, (-150, 2840), angle=270)
 things(CHAINGUNNER, (380, 2800), angle=270)
-things(LAMP, (-340, 2912), (-170, 2912), (110, 2912), (274, 2912))
+things(LAMP, *KNOLL_LAMPS)
 things(MEDIKIT, (-440, 2900), (0, 2620))
 things(SHELLBOX, (-440, 2860))
 things(ROCKETBOX, (380, 2900))
