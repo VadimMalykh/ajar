@@ -1575,7 +1575,9 @@ builds it:
     "MAP07: the court's garden wall as MAP28's", at the end. The pairs (`tools/board28_pairs.sh`, MODE 90) are in main now.
     **State: the picks built in (2026-12-26).** On `map28-board`, `MIX` in `tools/look28.py`: road 1, cellar 1, lane 2, way 1, store 3, every sign in
     English; the picked looks' weak points are mended and MAP28's checks pass on MAP28 made alone (what and how: "## Look: MAP28", its top).
-    **Left**: main merged in once more, the full build and the last round, the merge. **Waiting for Vadim's word**: the row for the bus's pale
+    **Merged 2026-12-26** with main 4e717420 in (the last round on the packed package of e0459b6: against main's package only MAP28, its 136
+    pictures, the store's nine models and sprites, `textures.txt`, `mapinfo.txt` and the scripts differ, every other map and the classic package
+    identical; MAP28 MODE 3: 140, 5: 16, 7: 102, 9: 66, 10: 127, 14: 16, 31: 27, each 0 failed). **Waiting for Vadim's word**: the row for the bus's pale
     doorway recesses, and the three faults of main in MAP28's views named above.
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - ~~Its ammunition is short from a pistol start~~ (counted 2026-12-25: by 134 shells' worth at a fair aim). Mended 2026-12-25 (task `map28-pistol-start`: a
