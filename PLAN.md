@@ -1494,6 +1494,11 @@ builds it:
     (`AJ28BTP`), the shelter's sheet MAP28's (`AJ28DT2`).
   - **The whole**: no look board was made for MAP28 ("every place is a neighbour's"), so the dressing is the
     builders' one proposal; his to say whether any place wants another. Nobody has walked the map for bare places.
+    **Vadim, 2026-12-25: "Yes go with map28 owed items"**: the board is to be made (Claude on Fable's reading of his word). Not begun. The next
+    step: sheets of every view of MODE 6, 8, 12, 17 and 28 from main's package (a worker; the sheets of `map28-steps-dress` went with its
+    scratch folder), the session walks the map by them for bare places and for places that want another look, then the board as the
+    earlier maps' ("as it is" a pick in every row; the Institute's and the square's walls stay their neighbours'), with **the building
+    behind the knoll, the long front or the narrow tower**, as one of its rows. Seen on the way, 2026-12-26: the theatre's foyer is very dark.
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - ~~Its ammunition is short from a pistol start~~ (counted 2026-12-25: by 134 shells' worth at a fair aim). **Built 2026-12-25** (task `map28-pistol-start`; "MAP28: the
   plasma rifle and its cells, as built", at the end): a plasma rifle, a cell pack and a box of shells AFTER, two cell packs in the covered way THEN. The count now: short 0 at a fair
