@@ -545,6 +545,8 @@ def stops_and_shelter(th, nw):
         feats = [((2624, hy2 - 32, hx2, hy2), dict(floor=BL + 96, ftex="AJWOOD", side=SHELVES[c.when])),   # shelves
                  ((hx2 - 32, hy1, hx2, hy2 - 32), dict(floor=BL + 96, ftex="AJWOOD", side=SHELVES[c.when])),
                  ((2624, hy1, 2720, hy1 + 40), dict(WOOD, floor=BL + 40))]                            # the bench
+        for a, b in (((2624, hy2 - 32), (hx2 - 32, hy2 - 32)), ((hx2 - 32, hy1), (hx2 - 32, hy2 - 32))):
+            c.line(a, b, exact="lower")                      # (the shelves' faces whole over the light's cuts)
         if c.then:      # the secret: one sector at the doorway's end, counted as he steps out of it (THEN only)
             feats.append(((hx1, SHELTER_MOUTH[0][1] - 16, hx1 + 48, SHELTER_MOUTH[1][1] + 16),
                           dict(special=1024, light=lt + 16)))
@@ -713,6 +715,8 @@ def _build(m, t):
     FITTINGS = [(1888, 1904), (1760, 2136), (1984, 2112)]                 # the shop's ceiling lights THEN
     FITTINGS_STORE = [(2112, 2112), (2096, 1920)]                         # the store's
     RACK_E, RACK_N = (2136, 1968, 2176, 2072), (2088, 2160, 2176, 2192)    # the leaf racks: the east wall, the north
+    ON_BENCHES = {(1640, 1952, 1656, 1968): (14, "AJ28DVC", "AJTRIMF"), (1616, 2032, 1648, 2048): (12, "AJ28DTX", "AJ28DTF"),
+                  (1768, 2024, 1784, 2040): (14, "AJ28DVC", "AJTRIMF"), (1800, 1992, 1840, 2008): (6, "AJ28DPT", "AJ28DHF")}
     # THEN
     lt = LIGHT["shop"][THEN]
     bench = dict(ftex="AJWOOD", side="AJ28DWB", floor=BL + 40)
@@ -722,9 +726,7 @@ def _build(m, t):
         (WEST_BENCH, bench), (MID_BENCH, bench), (SOUTH_BENCH, bench),
         (GEARBOX, dict(floor=BL + 64, side="AJ28DGB", ftex="AJTRIMF")),
         # on the benches, as small bodies: vices at their front edges, toolboxes, a tray of parts
-    ] + [(r, dict(floor=BL + 40 + h, side=sd, ftex=tp)) for r, h, sd, tp in (
-        ((1640, 1952, 1656, 1968), 14, "AJ28DVC", "AJTRIMF"), ((1616, 2032, 1648, 2048), 12, "AJ28DTX", "AJ28DTF"),
-        ((1768, 2024, 1784, 2040), 14, "AJ28DVC", "AJTRIMF"), ((1800, 1992, 1840, 2008), 6, "AJ28DPT", "AJ28DHF"))] + [
+    ] + [(r, dict(floor=BL + 40 + h, side=sd, ftex=tp)) for r, (h, sd, tp) in ON_BENCHES.items()] + [
         (STOVE, dict(floor=BL + 48, side="AJ28DST", ftex="AJ28DSF")),
         (FLUE, dict(floor=SHOP_C, side="AJ28DFP", ftex="AJ28DSF")),
         (TYRES, dict(floor=BL + 32, side="AJ28DTY", ftex="AJ28DTT")),
@@ -736,6 +738,15 @@ def _build(m, t):
         ((x - 8, y - 8, x + 8, y + 8), dict(ctex="AJLITE")) for x, y in FITTINGS_STORE] + [
         (RACK_E, leaves), (RACK_N, leaves),
     ], floor=BL, ceil=SHOP_C, wall=BRICK, ftex=FLOOR, ctex="AJBOARD", light=lt)
+    # every side of every one of them one picture over the pools' cuts (2026-12-26: the bench's drawers began anew at each):
+    # what stands on a bench first, as a cut piece takes the first line found that holds it
+    walls = [(p, q) for x1, y1, x2, y2 in (SHOP_W, STORE) for p, q in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)),
+                                                                       ((x1, y2), (x2, y2)), ((x1, y1), (x1, y2)))]
+    for box in (GEARBOX, *ON_BENCHES, STOVE, WEST_BENCH, MID_BENCH, SOUTH_BENCH, RACK_E, RACK_N, TYRES):
+        shape = box if len(box) > 4 else [(box[0], box[1]), (box[2], box[1]), (box[2], box[3]), (box[0], box[3])]
+        for p, q in zip(shape, shape[1:] + shape[:1]):
+            if not any(ajarmap._on(frozenset(w), p, q) for w in walls):
+                th.line(p, q, exact="lower")
     # the partition (x 2032..2040, solid but for these): the barred window, a sill of 40 and a head of 120; the roller
     # shutter, down, its slats in the shop's face under the store's plate (AJ28DSH: the plate stays when the shutter
     # rolls up, map28depot.zs) and in the store's (AJ28DSI); the shutter's line from the shop says where its chain is
@@ -796,7 +807,7 @@ def _build(m, t):
             if tx is None:
                 continue
             c.cut(a, b)
-            c.line(a, b, mid=tx, dontpegbottom=True)
+            c.line(a, b, mid=tx, dontpegbottom=True, exact=True)
     # THEN the door from the back lane, locked for the night (AjarThenLocked); NOW the breach
     dx1, dx2 = SHOP_DOOR
     th.room((dx1, sy2_, dx2, by1), floor=BL, ceil=BL, wall=ajarmap.bolt_face(dx2 - dx1), ftex="AJTRIMF", ctex="AJTRIMF",
