@@ -1,6 +1,6 @@
 {
   "heading": "MAP28 look board",
-  "intro": "Pick one option in each row, then copy the line at the foot into the session. Two more looks are planned for these five rows: 2, the depot's paint and tile, and 3, rock and timber. They are not built yet. Where 'as it is' or look 1 already suits you, pick it and that row's other looks need not be made; where you want to see more first, leave the row without a pick.",
+  "intro": "Pick one option in each row, then copy the line at the foot into the session. The first five rows show each place as it is and in three looks; the three rows at the end are picked already.",
   "rows": [
     {
       "id": "road",
@@ -8,27 +8,41 @@
       "text": "The tunnel from the ravine to the depot, on the 13th. As it is, one grey stone covers its walls, floor and ceiling.",
       "options": [
         {"id": "0", "label": "As it is"},
-        {"id": "1", "label": "Brick culvert", "note": "Red brick with a blue-brick foot, a stepped arch overhead, flags underfoot, a cable on brackets, caged lamps, painted numbers 1 to 6."}
+        {"id": "1", "label": "Brick culvert", "note": "Red brick with a blue-brick foot, a stepped arch overhead, flags underfoot, a cable on brackets, caged lamps, painted numbers 1 to 6."},
+        {"id": "2", "label": "Look 2: the depot's paint and tile", "note": "Cream tiles over a green tiled dado with a thin red line, a painted ceiling with caged lamps, red floor tiles and a white kerb at the stream; blue enamel plates give the numbers 1 to 6 and the way to the hoist and the halt."},
+        {"id": "3", "label": "Look 3: rock and timber", "note": "Hewn rock with timber props and cap beams all along it, a plank walkway beside the stream, lanterns on iron hooks; the numbers 1 to 6 are plates on the posts."}
       ],
       "views": [
         {"caption": "From its mouth at the ravine", "pics": {
           "0": {"src": "l1/board/0/view_01.jpg", "label": "the 13th"},
-          "1": {"src": "l1/board/1/view_01.jpg", "label": "the 13th"}}},
+          "1": {"src": "l1/board/1/view_01.jpg", "label": "the 13th"},
+          "2": {"src": "l2/view_01.jpg", "label": "the 13th"},
+          "3": {"src": "l3/view_01.jpg", "label": "the 13th"}}},
         {"caption": "At the first bend, up the long stretch", "pics": {
           "0": {"src": "l1/board/0/view_02.jpg", "label": "the 13th"},
-          "1": {"src": "l1/board/1/view_02.jpg", "label": "the 13th"}}},
+          "1": {"src": "l1/board/1/view_02.jpg", "label": "the 13th"},
+          "2": {"src": "l2/view_02.jpg", "label": "the 13th"},
+          "3": {"src": "l3/view_02.jpg", "label": "the 13th"}}},
         {"caption": "Half-way up, the hoist's landing on the left and the gate ahead", "pics": {
           "0": {"src": "l1/board/0/view_03.jpg", "label": "the 13th"},
-          "1": {"src": "l1/board/1/view_03.jpg", "label": "the 13th"}}},
+          "1": {"src": "l1/board/1/view_03.jpg", "label": "the 13th"},
+          "2": {"src": "l2/view_03.jpg", "label": "the 13th"},
+          "3": {"src": "l3/view_03.jpg", "label": "the 13th"}}},
         {"caption": "The wall beside the walkway, close", "pics": {
           "0": {"src": "l1/board/0/view_04.jpg", "label": "the 13th"},
-          "1": {"src": "l1/board/1/view_04.jpg", "label": "the 13th"}}},
+          "1": {"src": "l1/board/1/view_04.jpg", "label": "the 13th"},
+          "2": {"src": "l2/view_04.jpg", "label": "the 13th"},
+          "3": {"src": "l3/view_04.jpg", "label": "the 13th"}}},
         {"caption": "At the second bend, back down the long stretch", "pics": {
           "0": {"src": "l1/board/0/view_05.jpg", "label": "the 13th"},
-          "1": {"src": "l1/board/1/view_05.jpg", "label": "the 13th"}}},
+          "1": {"src": "l1/board/1/view_05.jpg", "label": "the 13th"},
+          "2": {"src": "l2/view_05.jpg", "label": "the 13th"},
+          "3": {"src": "l3/view_05.jpg", "label": "the 13th"}}},
         {"caption": "The last stretch, toward the lane", "pics": {
           "0": {"src": "l1/board/0/view_06.jpg", "label": "the 13th"},
-          "1": {"src": "l1/board/1/view_06.jpg", "label": "the 13th"}}}
+          "1": {"src": "l1/board/1/view_06.jpg", "label": "the 13th"},
+          "2": {"src": "l2/view_06.jpg", "label": "the 13th"},
+          "3": {"src": "l3/view_06.jpg", "label": "the 13th"}}}
       ]
     },
     {
@@ -37,36 +51,56 @@
       "text": "The cellar under the depot, on the 13th and forty years on. As it is, the same grey stone.",
       "options": [
         {"id": "0", "label": "As it is"},
-        {"id": "1", "label": "Brick vaults", "note": "Whitewashed bays between brick piers under arches; forty years on the whitewash has flaked to the brick, with a tide line."}
+        {"id": "1", "label": "Brick vaults", "note": "Whitewashed bays between brick piers under arches; forty years on the whitewash has flaked to the brick, with a tide line."},
+        {"id": "2", "label": "Look 2: the depot's paint and tile", "note": "On the 13th walls painted cream over green with stencilled bay numbers, tiles and yellow and black stripes round the hoist, red floor tiles. Forty years on the paint hangs in flakes, tiles have fallen, rust has run down the walls and old water has left its line."},
+        {"id": "3", "label": "Look 3: rock and timber", "note": "On the 13th rock above and planks below, posts and beams over the room, lanterns, stone flags and a boarded hoist shaft. Forty years on the timber is grey and split, the first beam is broken, boards are gone and roots hang through the roof."}
       ],
       "views": [
         {"caption": "Coming in beside the hoist, over the racks", "pics": {
           "0": [{"src": "l1/board/0/view_07.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_15.jpg", "label": "forty years on"}],
-          "1": [{"src": "l1/board/1/view_07.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_15.jpg", "label": "forty years on"}]}},
+          "1": [{"src": "l1/board/1/view_07.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_15.jpg", "label": "forty years on"}],
+          "2": [{"src": "l2/view_07.jpg", "label": "the 13th"}, {"src": "l2/view_15.jpg", "label": "forty years on"}],
+          "3": [{"src": "l3/view_07.jpg", "label": "the 13th"}, {"src": "l3/view_15.jpg", "label": "forty years on"}]}},
         {"caption": "From the far end, back to the way out", "pics": {
           "0": [{"src": "l1/board/0/view_08.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_16.jpg", "label": "forty years on"}],
-          "1": [{"src": "l1/board/1/view_08.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_16.jpg", "label": "forty years on"}]}},
+          "1": [{"src": "l1/board/1/view_08.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_16.jpg", "label": "forty years on"}],
+          "2": [{"src": "l2/view_08.jpg", "label": "the 13th"}, {"src": "l2/view_16.jpg", "label": "forty years on"}],
+          "3": [{"src": "l3/view_08.jpg", "label": "the 13th"}, {"src": "l3/view_16.jpg", "label": "forty years on"}]}},
         {"caption": "From the way out, along the side wall", "pics": {
           "0": [{"src": "l1/board/0/view_09.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_17.jpg", "label": "forty years on"}],
-          "1": [{"src": "l1/board/1/view_09.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_17.jpg", "label": "forty years on"}]}},
+          "1": [{"src": "l1/board/1/view_09.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_17.jpg", "label": "forty years on"}],
+          "2": [{"src": "l2/view_09.jpg", "label": "the 13th"}, {"src": "l2/view_17.jpg", "label": "forty years on"}],
+          "3": [{"src": "l3/view_09.jpg", "label": "the 13th"}, {"src": "l3/view_17.jpg", "label": "forty years on"}]}},
         {"caption": "From the middle, looking up", "pics": {
           "0": [{"src": "l1/board/0/view_10.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_18.jpg", "label": "forty years on"}],
-          "1": [{"src": "l1/board/1/view_10.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_18.jpg", "label": "forty years on"}]}},
+          "1": [{"src": "l1/board/1/view_10.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_18.jpg", "label": "forty years on"}],
+          "2": [{"src": "l2/view_10.jpg", "label": "the 13th"}, {"src": "l2/view_18.jpg", "label": "forty years on"}],
+          "3": [{"src": "l3/view_10.jpg", "label": "the 13th"}, {"src": "l3/view_18.jpg", "label": "forty years on"}]}},
         {"caption": "The hoist's bay, seen from the cellar", "pics": {
           "0": [{"src": "l1/board/0/view_11.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_19.jpg", "label": "forty years on"}],
-          "1": [{"src": "l1/board/1/view_11.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_19.jpg", "label": "forty years on"}]}},
+          "1": [{"src": "l1/board/1/view_11.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_19.jpg", "label": "forty years on"}],
+          "2": [{"src": "l2/view_11.jpg", "label": "the 13th"}, {"src": "l2/view_19.jpg", "label": "forty years on"}],
+          "3": [{"src": "l3/view_11.jpg", "label": "the 13th"}, {"src": "l3/view_19.jpg", "label": "forty years on"}]}},
         {"caption": "The steps up, from their foot", "pics": {
           "0": {"src": "l1/board/0/view_12.jpg", "label": "the 13th"},
-          "1": {"src": "l1/board/1/view_12.jpg", "label": "the 13th"}}},
+          "1": {"src": "l1/board/1/view_12.jpg", "label": "the 13th"},
+          "2": {"src": "l2/view_12.jpg", "label": "the 13th"},
+          "3": {"src": "l3/view_12.jpg", "label": "the 13th"}}},
         {"caption": "The hoist's landing", "pics": {
           "0": {"src": "l1/board/0/view_13.jpg", "label": "the 13th"},
-          "1": {"src": "l1/board/1/view_13.jpg", "label": "the 13th"}}},
+          "1": {"src": "l1/board/1/view_13.jpg", "label": "the 13th"},
+          "2": {"src": "l2/view_13.jpg", "label": "the 13th"},
+          "3": {"src": "l3/view_13.jpg", "label": "the 13th"}}},
         {"caption": "Through the grille, down the hoist's shaft", "pics": {
           "0": {"src": "l1/board/0/view_14.jpg", "label": "the 13th"},
-          "1": {"src": "l1/board/1/view_14.jpg", "label": "the 13th"}}},
+          "1": {"src": "l1/board/1/view_14.jpg", "label": "the 13th"},
+          "2": {"src": "l2/view_14.jpg", "label": "the 13th"},
+          "3": {"src": "l3/view_14.jpg", "label": "the 13th"}}},
         {"caption": "From the foot of the fallen rubble", "pics": {
           "0": {"src": "l1/board/0/view_20.jpg", "label": "forty years on"},
-          "1": {"src": "l1/board/1/view_20.jpg", "label": "forty years on"}}}
+          "1": {"src": "l1/board/1/view_20.jpg", "label": "forty years on"},
+          "2": {"src": "l2/view_20.jpg", "label": "forty years on"},
+          "3": {"src": "l3/view_20.jpg", "label": "forty years on"}}}
       ]
     },
     {
@@ -75,27 +109,41 @@
       "text": "The lane behind the depot. As it is, two high walls of pale brick, clean also forty years on.",
       "options": [
         {"id": "0", "label": "As it is"},
-        {"id": "1", "label": "The backs of the works", "note": "Red brick with barred arched windows, some lit on the 13th, downpipes, a loading door under a hoist beam, enamel plates; forty years on broken panes, rust and ivy."}
+        {"id": "1", "label": "The backs of the works", "note": "Red brick with barred arched windows, some lit on the 13th, downpipes, a loading door under a hoist beam, enamel plates; forty years on broken panes, rust and ivy."},
+        {"id": "2", "label": "Look 2: the depot's paint and tile", "note": "On the 13th cream walls on a green foot, a band of green tiles with the name DEPOT WORKS, steel windows, some lit, a red loading door under a hoist beam. Forty years on the plaster is off down to the brick in places, panes are out, a downpipe has fallen and everything of iron has run with rust."},
+        {"id": "3", "label": "Look 3: rock and timber", "note": "On the 13th tarred boards on a rough stone foot, small windows with shutters, some lit, and a timber gallery with a loading door along one side. Forty years on the boards are grey and some lie on the ground, half the gallery has come down, and ivy grows."}
       ],
       "views": [
         {"caption": "From the hoist, along the lane", "pics": {
           "0": [{"src": "l1/board/0/view_21.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_27.jpg", "label": "forty years on"}],
-          "1": [{"src": "l1/board/1/view_21.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_27.jpg", "label": "forty years on"}]}},
+          "1": [{"src": "l1/board/1/view_21.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_27.jpg", "label": "forty years on"}],
+          "2": [{"src": "l2/view_21.jpg", "label": "the 13th"}, {"src": "l2/view_27.jpg", "label": "forty years on"}],
+          "3": [{"src": "l3/view_21.jpg", "label": "the 13th"}, {"src": "l3/view_27.jpg", "label": "forty years on"}]}},
         {"caption": "From the tram halt, back along the lane", "pics": {
           "0": [{"src": "l1/board/0/view_22.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_28.jpg", "label": "forty years on"}],
-          "1": [{"src": "l1/board/1/view_22.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_28.jpg", "label": "forty years on"}]}},
+          "1": [{"src": "l1/board/1/view_22.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_28.jpg", "label": "forty years on"}],
+          "2": [{"src": "l2/view_22.jpg", "label": "the 13th"}, {"src": "l2/view_28.jpg", "label": "forty years on"}],
+          "3": [{"src": "l3/view_22.jpg", "label": "the 13th"}, {"src": "l3/view_28.jpg", "label": "forty years on"}]}},
         {"caption": "The wall on the left, coming from the hoist", "pics": {
           "0": [{"src": "l1/board/0/view_23.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_29.jpg", "label": "forty years on"}],
-          "1": [{"src": "l1/board/1/view_23.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_29.jpg", "label": "forty years on"}]}},
+          "1": [{"src": "l1/board/1/view_23.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_29.jpg", "label": "forty years on"}],
+          "2": [{"src": "l2/view_23.jpg", "label": "the 13th"}, {"src": "l2/view_29.jpg", "label": "forty years on"}],
+          "3": [{"src": "l3/view_23.jpg", "label": "the 13th"}, {"src": "l3/view_29.jpg", "label": "forty years on"}]}},
         {"caption": "The wall on the right, coming from the hoist", "pics": {
           "0": [{"src": "l1/board/0/view_24.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_30.jpg", "label": "forty years on"}],
-          "1": [{"src": "l1/board/1/view_24.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_30.jpg", "label": "forty years on"}]}},
+          "1": [{"src": "l1/board/1/view_24.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_30.jpg", "label": "forty years on"}],
+          "2": [{"src": "l2/view_24.jpg", "label": "the 13th"}, {"src": "l2/view_30.jpg", "label": "forty years on"}],
+          "3": [{"src": "l3/view_24.jpg", "label": "the 13th"}, {"src": "l3/view_30.jpg", "label": "forty years on"}]}},
         {"caption": "The left wall's far end, looking up", "pics": {
           "0": [{"src": "l1/board/0/view_25.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_31.jpg", "label": "forty years on"}],
-          "1": [{"src": "l1/board/1/view_25.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_31.jpg", "label": "forty years on"}]}},
+          "1": [{"src": "l1/board/1/view_25.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_31.jpg", "label": "forty years on"}],
+          "2": [{"src": "l2/view_25.jpg", "label": "the 13th"}, {"src": "l2/view_31.jpg", "label": "forty years on"}],
+          "3": [{"src": "l3/view_25.jpg", "label": "the 13th"}, {"src": "l3/view_31.jpg", "label": "forty years on"}]}},
         {"caption": "The end wall with the hoist", "pics": {
           "0": [{"src": "l1/board/0/view_26.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_32.jpg", "label": "forty years on"}],
-          "1": [{"src": "l1/board/1/view_26.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_32.jpg", "label": "forty years on"}]}}
+          "1": [{"src": "l1/board/1/view_26.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_32.jpg", "label": "forty years on"}],
+          "2": [{"src": "l2/view_26.jpg", "label": "the 13th"}, {"src": "l2/view_32.jpg", "label": "forty years on"}],
+          "3": [{"src": "l3/view_26.jpg", "label": "the 13th"}, {"src": "l3/view_32.jpg", "label": "forty years on"}]}}
       ]
     },
     {
@@ -104,24 +152,36 @@
       "text": "The passage from the hall to the transit house, on the 13th. The Institute's walls stay as they are; as it is, they are bare.",
       "options": [
         {"id": "0", "label": "As it is"},
-        {"id": "1", "label": "Windows on the night", "note": "Steel-framed windows on both sides with the wood outside, a radiator under every second one."}
+        {"id": "1", "label": "Windows on the night", "note": "Steel-framed windows on both sides with the wood outside, a radiator under every second one."},
+        {"id": "2", "label": "Look 2: the depot's paint and tile", "note": "Green tiles at the foot of the white walls, high strips of glass blocks with a window onto the night, two benches with lockers under the seat, coats on hooks and a glazed case of staff notices."},
+        {"id": "3", "label": "Look 3: rock and timber", "note": "Boarding up to the window sills, timber frames across the passage, windows with green shutters onto the wood at night, two plank benches, pegs with lanterns and a coil of rope."}
       ],
       "views": [
         {"caption": "From the end with the wooden door", "pics": {
           "0": {"src": "l1/board/0/view_33.jpg", "label": "the 13th"},
-          "1": {"src": "l1/board/1/view_33.jpg", "label": "the 13th"}}},
+          "1": {"src": "l1/board/1/view_33.jpg", "label": "the 13th"},
+          "2": {"src": "l2/view_33.jpg", "label": "the 13th"},
+          "3": {"src": "l3/view_33.jpg", "label": "the 13th"}}},
         {"caption": "From the other end, back to the wooden door", "pics": {
           "0": {"src": "l1/board/0/view_34.jpg", "label": "the 13th"},
-          "1": {"src": "l1/board/1/view_34.jpg", "label": "the 13th"}}},
+          "1": {"src": "l1/board/1/view_34.jpg", "label": "the 13th"},
+          "2": {"src": "l2/view_34.jpg", "label": "the 13th"},
+          "3": {"src": "l3/view_34.jpg", "label": "the 13th"}}},
         {"caption": "The right-hand wall", "pics": {
           "0": {"src": "l1/board/0/view_35.jpg", "label": "the 13th"},
-          "1": {"src": "l1/board/1/view_35.jpg", "label": "the 13th"}}},
+          "1": {"src": "l1/board/1/view_35.jpg", "label": "the 13th"},
+          "2": {"src": "l2/view_35.jpg", "label": "the 13th"},
+          "3": {"src": "l3/view_35.jpg", "label": "the 13th"}}},
         {"caption": "The left-hand wall, close", "pics": {
           "0": {"src": "l1/board/0/view_36.jpg", "label": "the 13th"},
-          "1": {"src": "l1/board/1/view_36.jpg", "label": "the 13th"}}},
+          "1": {"src": "l1/board/1/view_36.jpg", "label": "the 13th"},
+          "2": {"src": "l2/view_36.jpg", "label": "the 13th"},
+          "3": {"src": "l3/view_36.jpg", "label": "the 13th"}}},
         {"caption": "Along the left-hand wall", "pics": {
           "0": {"src": "l1/board/0/view_37.jpg", "label": "the 13th"},
-          "1": {"src": "l1/board/1/view_37.jpg", "label": "the 13th"}}}
+          "1": {"src": "l1/board/1/view_37.jpg", "label": "the 13th"},
+          "2": {"src": "l2/view_37.jpg", "label": "the 13th"},
+          "3": {"src": "l3/view_37.jpg", "label": "the 13th"}}}
       ]
     },
     {
@@ -130,21 +190,31 @@
       "text": "The room behind the cave's door. As it is, a counter and nothing else on the 13th, an empty room forty years on.",
       "options": [
         {"id": "0", "label": "As it is"},
-        {"id": "1", "label": "Parcels office", "note": "Pigeonholes with parcels behind the counter, a scale, a sack truck, a clock and a tariff board; forty years on the rack fallen and the parcels rotted."}
+        {"id": "1", "label": "Parcels office", "note": "Pigeonholes with parcels behind the counter, a scale, a sack truck, a clock and a tariff board; forty years on the rack fallen and the parcels rotted."},
+        {"id": "2", "label": "Look 2: the depot's paint and tile", "note": "On the 13th a tiled counter, steel shelves with parcels and suitcases, five green staff lockers, a scale, a clock and enamel signs. Forty years on the shelves have rusted through and come down over the broken counter, two lockers hang open and the parcels have rotted."},
+        {"id": "3", "label": "Look 3: rock and timber", "note": "On the 13th a plank counter, shelves with kegs, sacks and crates, a hanging scale with two pans, barrels and a chalk tally board. Forty years on one end of the shelves is down in a heap on the counter, the scale's arm has dropped and a barrel has fallen to staves."}
       ],
       "views": [
         {"caption": "From the door", "pics": {
           "0": [{"src": "l1/board/0/view_38.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_42.jpg", "label": "forty years on"}],
-          "1": [{"src": "l1/board/1/view_38.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_42.jpg", "label": "forty years on"}]}},
+          "1": [{"src": "l1/board/1/view_38.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_42.jpg", "label": "forty years on"}],
+          "2": [{"src": "l2/view_38.jpg", "label": "the 13th"}, {"src": "l2/view_42.jpg", "label": "forty years on"}],
+          "3": [{"src": "l3/view_38.jpg", "label": "the 13th"}, {"src": "l3/view_42.jpg", "label": "forty years on"}]}},
         {"caption": "From the middle of the room", "pics": {
           "0": [{"src": "l1/board/0/view_39.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_43.jpg", "label": "forty years on"}],
-          "1": [{"src": "l1/board/1/view_39.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_43.jpg", "label": "forty years on"}]}},
+          "1": [{"src": "l1/board/1/view_39.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_43.jpg", "label": "forty years on"}],
+          "2": [{"src": "l2/view_39.jpg", "label": "the 13th"}, {"src": "l2/view_43.jpg", "label": "forty years on"}],
+          "3": [{"src": "l3/view_39.jpg", "label": "the 13th"}, {"src": "l3/view_43.jpg", "label": "forty years on"}]}},
         {"caption": "The left side", "pics": {
           "0": [{"src": "l1/board/0/view_40.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_44.jpg", "label": "forty years on"}],
-          "1": [{"src": "l1/board/1/view_40.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_44.jpg", "label": "forty years on"}]}},
+          "1": [{"src": "l1/board/1/view_40.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_44.jpg", "label": "forty years on"}],
+          "2": [{"src": "l2/view_40.jpg", "label": "the 13th"}, {"src": "l2/view_44.jpg", "label": "forty years on"}],
+          "3": [{"src": "l3/view_40.jpg", "label": "the 13th"}, {"src": "l3/view_44.jpg", "label": "forty years on"}]}},
         {"caption": "The right side", "pics": {
           "0": [{"src": "l1/board/0/view_41.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_45.jpg", "label": "forty years on"}],
-          "1": [{"src": "l1/board/1/view_41.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_45.jpg", "label": "forty years on"}]}}
+          "1": [{"src": "l1/board/1/view_41.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_45.jpg", "label": "forty years on"}],
+          "2": [{"src": "l2/view_41.jpg", "label": "the 13th"}, {"src": "l2/view_45.jpg", "label": "forty years on"}],
+          "3": [{"src": "l3/view_41.jpg", "label": "the 13th"}, {"src": "l3/view_45.jpg", "label": "forty years on"}]}}
       ]
     },
     {
