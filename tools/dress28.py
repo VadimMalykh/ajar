@@ -218,14 +218,17 @@ def relight(m, indices, zones, lamps):
         if len(key) != 2:
             continue
         p, q = tuple(key)
-        for i, (outline, _) in split.items():
-            if not (on_edge(outline, p) and on_edge(outline, q)):
-                continue
-            others = [j for j in range(len(m.sectors)) if j not in new and on_edge(m.polys[j], p) and on_edge(m.polys[j], q)]
-            assert len(others) <= 1, (key, others)
-            if others and others[0] > i and val.get("back") not in [others[0]]:
-                assert val.get("back") is None or val["back"] not in new, (key, val)
-                val["back"] = others[0]
+        for i, (outline, _) in split.items():              # (the line may run along more than the one sector's side)
+            for p1, q1 in ((p, q), (q, p)):
+                if not runs_back(outline, p1, q1):
+                    continue
+                others = [j for j in range(len(before)) if j not in new and runs_back(m.polys[j], q1, p1)]
+                if len(others) > 1 and not val.get("special"):
+                    continue                               # (a long front over several rooms: its two sides look the same)
+                assert len(others) <= 1, (key, others)
+                if others and others[0] > i and val.get("back") != others[0]:
+                    assert val.get("back") is None or val["back"] not in new, (key, val)
+                    val["back"] = others[0]
     whole_pictures(m, [outline for outline, _ in split.values()], before)
     return split
 
