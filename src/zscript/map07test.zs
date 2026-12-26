@@ -1,6 +1,8 @@
 // MAP07's ravine, its east end (tools/map_hinges7.py: the way up out of the east half, MAP28 NOW's worn path, and what
 // is left of the low road's mouth beside it, map_return_hill.east_path(); Vadim's notes of 2026-12-18): MODE 3.  MAP=MAP07 MODE=3 tools/smoke.sh <dir>
-// (tools/smoke_MAP07_3.cfg shoots at 70 n). First the views (the same spots before and after: each view's line says
+// Since 2026-12-26 also the cave under the far bank and the building's front over it (Cave()): the leaf shut, drawn by
+// crossing the cave from the Stray place and by the house's lever, walked through; the front, its blinds, the banks.
+// (tools/smoke_MAP07_3.cfg shoots at 70 n; MODE 90: the hill's pictures paired with MAP28's, MODE 91: the lane's garden wall, at the end). First the views (the same spots before and after: each view's line says
 // what it shows), then by real walks: the player from the ravine's floor up the path onto the hillside and down it
 // again, and a body as wide as the ravine's demons and spectres (radius 30) moved up it a step of 8 at a time
 // (TryMove: the steps it can climb, the bodies it cannot pass) and down again.
@@ -15,6 +17,8 @@ class SmallHoursPathTest : EventHandler
 	bool finished;
 	Actor body;
 
+	bool walling;                      // MODE 91, the garden wall between the lane and the court (Wall07); the same way
+	bool pairing;                      // MODE 90, the paired pictures (Pairs07); then ajar_autotest is 3 (below)
 	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() == 3 && level.mapname ~== "MAP07"; }
 	bool Seg(int n)
 	{
@@ -98,6 +102,9 @@ class SmallHoursPathTest : EventHandler
 
 	override void WorldTick()
 	{
+		// MODE 90: ajar.zs runs the level's walk at a mode it does not know, and nothing at 3
+		if (level.mapname ~== "MAP07" && CVar.GetCVar("ajar_autotest").GetInt() == 90) { pairing = true; CVar.FindCVar("ajar_autotest").SetInt(3); }
+		if (level.mapname ~== "MAP07" && CVar.GetCVar("ajar_autotest").GetInt() == 91) { walling = true; CVar.FindCVar("ajar_autotest").SetInt(3); }
 		if (!Testing()) return;
 		let mo = players[consoleplayer].mo;
 		if (!mo) return;
@@ -113,7 +120,7 @@ class SmallHoursPathTest : EventHandler
 			Info(String.Format("path: %d monsters taken away", gone.Size()));
 		}
 		cur = 2;
-		if (!finished) Script(mo);
+		if (!finished) { if (pairing) Pairs07(mo); else if (walling) Wall07(mo); else Script(mo); }
 		Drive(mo);
 	}
 
@@ -131,6 +138,9 @@ class SmallHoursPathTest : EventHandler
 		if (Slot()) View(mo, "the ravine's east end from the knoll's edge, across", (390, 2620), 330, 18);
 		if (Slot()) View(mo, "the low road's mouth close: what shows of the portal, packed with the fall, the heap", (650, 2540), 5, -8);
 		if (Slot()) { View(mo, "(the views done)", (470, 2540), 0, 0); mo.bInvisible = false; }
+		if (Seg(69)) {}
+		Cave(mo);
+		mo.bInvisible = false;
 		// --- the player up the path onto the hillside, and down it --------------------------------------------------
 		if (At())
 		{
@@ -184,5 +194,214 @@ class SmallHoursPathTest : EventHandler
 			Console.Printf("AJARTEST smallHoursPathDone=1 views=%d checks=%d failed=%d", viewN, checks, fails);
 			finished = true;
 		}
+	}
+
+	// --- the cave under the far bank, and the front over it (2026-12-26, map_hinges7.cave()) --------------------------------
+	// Slots of 70 tics, a picture each (the cfg shoots 54 tics into one). First by the Stray door, shut in: its place in the
+	// cave's west wall is what it opens onto and is walked out of, and crossing the cave draws the bolt; then, the leaf
+	// shut again by the test, from the house's lever.
+	AjarHandler h;
+	double Gap() { return h.LeafGap((-784, 2600)); }
+	int secretsAt;
+	void Cave(Actor mo)
+	{
+		if (!h) h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (At())
+		{
+			Check("caveShut", Gap() < 1, String.Format("open %.0f", Gap()));
+			secretsAt = level.found_secrets;
+			View(mo, "walking at the shut cave door", (-784, 2540), 90);
+			Keys(WALKKEY);
+		}
+		if (Seg(69) && tt == 60) { Check("shutLeafHolds", mo.pos.y < 2592 && mo.pos.y > 2560, Where(mo)); Keys(); }
+		if (At()) { mo.bInvisible = true; View(mo, "the cave's west wall, the Stray place shut", (-740, 2730), 180); mo.SetZ(PIT); }
+		if (Seg(69)) {}
+		if (At())
+		{
+			h.DrawStray();                                                   // (the boiler house's place: the pool goes in order)
+			h.Take(mo, 7);
+			let f = h.FindFrame(101);
+			f.Activate(mo);
+			if (f.door) f.door.strayTics = 600;
+			View(mo, "the Stray place open: the road through it", (-740, 2730), 180);
+			Check("strayOpensOnCave", h.FindLine(271).getPortalDestination() != null);
+		}
+		if (Seg(69)) {}
+		if (At()) View(mo, "the same from the knoll, west over the bank: nothing of it above the ground", (-440, 2736), 180, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the same from the roof's edge, down on the bank", (-740, 1670), 100, 6);
+		if (Seg(69)) {}
+		if (At()) { mo.bInvisible = false; View(mo, "through the Stray door into the cave", (192, -400), 90); Keys(WALKKEY); }
+		if (Seg(69))
+		{
+			if (tt == 24) Keys();
+			if (tt == 40) Check("throughStrayIntoCave", mo.pos.x > -912 && mo.pos.x < -672 && mo.pos.y > 2608 && mo.pos.y < 2800 && Near(mo.pos.z, PIT), Where(mo));
+			if (tt == 41) Check("caveIsASecret", level.found_secrets == secretsAt + 1 && level.total_secrets == 4, String.Format("%d of %d", level.found_secrets, level.total_secrets));
+			if (tt == 42) { Check("stillShut", Gap() < 1); Pose(mo, -784, 2720, 270); Keys(WALKKEY); }
+			if (tt == 62) Keys();
+		}
+		if (At()) View(mo, "out of the open door, from inside", (-784, 2760), 270);
+		if (Seg(69) && tt == 40) Check("crossingDrawsTheBolt", Gap() > 90, String.Format("open %.0f", Gap()));
+		if (At())
+		{
+			let it = level.CreateSectorTagIterator(404);                      // the leaf down again: the other way in, afresh
+			int i = it.Next();
+			if (i >= 0) level.CreateFloor(level.Sectors[i], Floor.floorMoveToValue, null, 64, -128);
+			View(mo, "the cave's roof and door from inside", (-700, 2780), 235, -14);
+		}
+		if (Seg(69)) {}
+		if (At()) { Check("shutAgain", Gap() < 1, String.Format("open %.0f", Gap())); View(mo, "the cave's lever, on the house's west wall", (-340, 3120), 180); h.FindLine(308).Activate(mo, 0, SPAC_Use); }
+		if (Seg(69) && tt == 40) Check("leverDrawsTheBolt", Gap() > 90 && h.said.IndexOf("a bolt is drawn") >= 0, String.Format("open %.0f; said: %s", Gap(), h.said));
+		if (At()) { View(mo, "through the open door from the ravine", (-784, 2520), 90); Keys(WALKKEY); }
+		if (Seg(69))
+		{
+			if (tt == 30) { Keys(); Check("walksIn", mo.pos.y > 2624 && Near(mo.pos.z, PIT), Where(mo)); View(mo, "the open door from the ravine", (-784, 2470), 90); }
+		}
+		if (At()) { mo.bInvisible = true; View(mo, "the house's windows, the blinds drawn", (-300, 2820), 122); }
+		if (Seg(69)) {}
+		if (At()) View(mo, "one of them close", (-384, 2890), 90);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the front east of the house's door", (0, 2640), 60, -10);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the far bank east of the knoll", (380, 2700), 20, -5);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the far bank west of the knoll", (-450, 2700), 160, -5);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the whole north edge from the roof's edge", (-640, 1680), 60, 0);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the bank's west end and the horizon from the hillside", (-900, 2360), 110, -8);
+		if (Seg(69)) {}
+		if (At()) View(mo, "the bank's east end and the horizon from the hillside", (640, 2200), 70, -8);
+		if (Seg(69)) {}
+	}
+
+	// The hill's paired pictures (tools/board28_pairs.sh; MODE 90 here and on MAP28, map28hilltest.zs): the same ten spots, NOW's coordinates, in both maps: 0 to 4
+	// the court's west wall, 5 to 9 the building behind the knoll. x, y, angle, pitch; keep it the same as map28hilltest.zs's
+	static const double PAIRS[] = { -600, 2330, 231, 0,   -620, 1850, 180, 0,   -432, 2030, 205, 0,   -432, 1744, 180, 0,   -432, 1744, 225, 0,
+	                                250, 2640, 150, 0,   -850, 2380, 62, 0,   -300, 2370, 90, 0,   160, 2330, 90, 0,   -800, 1900, 62, 0 };
+	void Pair(Actor mo, int i, double dy, string what)
+	{
+		Vector2 p = (PAIRS[i * 4], PAIRS[i * 4 + 1] + dy);
+		View(mo, String.Format("pair %s_%d %s", i < 5 ? "court" : "knoll", i % 5 + 1, what), p, PAIRS[i * 4 + 2], PAIRS[i * 4 + 3]);
+		Info(String.Format("spot (%d,%d) floor %d light %d", p.x, p.y, FloorAt(p), level.PointInSector(p).lightlevel));
+	}
+	void Pairs07(Actor mo)
+	{
+		if (Seg(15)) {}
+		if (At()) mo.bInvisible = true;
+		if (Seg(209)) {}
+		for (int i = 0; i < 10; i++)
+		{
+			if (At()) Pair(mo, i, 0, "map07");
+			if (Seg(69)) {}
+		}
+		if (At()) { Console.Printf("AJARTEST pairsDone=1 views=%d", viewN); finished = true; }
+	}
+
+	// The garden wall between the lane and the court, and the shed in the lane's (map_hinges7.garden_lane, garden_wall,
+	// garden_north; MODE 91, tools/smoke_MAP07_91.cfg): first the shed's door, bell and room by shots and walks, then who
+	// sees and hits whom over the wall, then the views (x, y, height over the floor, angle, pitch).
+	double LeafAt()                    // how high the shed's door is open: its leaf's foot (a 3D floor), or its ceiling
+	{
+		let s = level.PointInSector((-1172, 1792));
+		double z = s.ceilingplane.ZatPoint((-1172, 1792));
+		for (int i = 0; i < s.Get3DFloorCount(); i++) z = min(z, s.Get3DFloor(i).bottom.ZatPoint((-1172, 1792)));
+		return z;
+	}
+	int seen, hit, pairsTried;
+	// how many of the lane's spots (beside the court) see, and hit by a level shot at the body's middle, a body at p, and it them
+	void Across(Actor one, Actor two, Vector3 p)
+	{
+		two.SetOrigin(p, false);
+		if (!two.TestMobjLocation()) return;
+		for (int y = 1720; y <= 1980; y += 26) for (int x = -1146; x <= -1028; x += 59)
+		{
+			one.SetOrigin((x, y, 0), false);
+			pairsTried++;
+			if (one.CheckSight(two) || two.CheckSight(one)) seen++;
+			for (int k = 0; k < 2; k++)
+			{
+				Actor a = k ? two : one, b = k ? one : two;
+				FLineTraceData d;
+				Vector3 v = b.pos + (0, 0, b.height / 2) - a.pos - (0, 0, 36);
+				if (a.LineTrace(VectorAngle(v.x, v.y), 3000, -VectorAngle(v.xy.Length(), v.z), 0, 36, 0, 0, d) && d.HitActor == b) { hit++; break; }
+			}
+		}
+	}
+	// `most`: the pairs that see each other with the building's front in the wall's place (main, 2026-12-26), all through the hole
+	void Tell(string where, int most) { Check("seenNoMoreOverTheWall", seen <= most, String.Format("%s: %d of %d", where, seen, most)); Console.Printf("AJARTEST info over the wall, %s: %d pairs, %d see, %d hit", where, pairsTried, seen, hit); seen = hit = pairsTried = 0; }
+	static const double WALLVIEWS[] = {
+		-1088, 1500, 0, 90, 0,   -1050, 1740, 0, 160, 0,   -1030, 1970, 0, 235, 0,   -1140, 1705, 0, 50, 0,   -1088, 1800, 0, 90, 0,
+		-1088, 1985, 0, 270, 0,  -900, 1824, 0, 180, 0,    -1100, 1824, 0, 0, 0,     -1060, 1888, 0, 180, 0,  -1120, 1792, 0, 180, 0,
+		-1140, 1840, 0, 90, -50, -1400, 1800, 0, 0, 0,     -1220, 1850, 0, 180, 0,   -1300, 1840, 0, 90, -60, -970, 1676, 0, 125, 15,
+		-880, 1676, 0, 150, 10,  -1020, 1840, 330, 180, 50, -1300, 1740, 330, 45, 50, -700, 1850, 330, 180, 20, -900, 2150, 0, 235, 0,
+		-970, 2300, 0, 262, 0,   -700, 2380, 0, 235, 0,    -640, 1990, 0, 212, 0,    -1010, 2100, 260, 225, 25, -200, 2380, 0, 218, 0,   -432, 1744, 0, 180, 0,
+		-940, 1900, 0, 262, 20,  -1040, 1990, 0, 285, 0,   -1088, 1400, 0, 60, 0,    -1088, 1560, 0, 90, -30,  -860, 1790, 0, 215, 0,
+		// where the hill's west horizon meets the wall's north end and the far bank: from the knoll, the hillside, the roof's edge
+		-450, 2620, 0, 218, 0,   -480, 2030, 0, 135, 0,    -700, 1670, 0, 128, 0 };
+	void Wall07(Actor mo)
+	{
+		if (Seg(15)) {}
+		if (At())
+		{
+			Check("shedShut", Near(LeafAt(), 0), String.Format("%.1f", LeafAt()));
+			Pose(mo, -1110, 1792, 180);
+			Keys(WALKKEY);
+		}
+		if (Seg(40)) {}
+		if (At()) { Check("shutDoorStops", mo.pos.x > -1168 && Near(mo.pos.z, 0), Where(mo)); Pose(mo, -1080, 1888, 180); }
+		if (Seg(5)) {}
+		if (At()) mo.LineAttack(180, 2048, 0, 5, 'Hitscan', "BulletPuff");              // the bell, through the bars
+		if (Seg(50)) {}
+		if (At())
+		{
+			Check("bellOpensShed", Near(LeafAt(), 108), String.Format("%.1f", LeafAt()));
+			let words = AjarHandler(EventHandler.Find("AjarHandler"));
+			Check("bellSaysSo", words.said.IndexOf("The bell rings") >= 0, words.said);
+			Pose(mo, -1110, 1792, 180);
+			Keys(WALKKEY);
+		}
+		if (Seg(60)) {}
+		if (At())
+		{
+			Check("intoTheShed", mo.pos.x < -1200 && Near(mo.pos.z, 0), Where(mo));
+			Check("shedIsASecretFound", level.found_secrets == 1, String.Format("%d of %d", level.found_secrets, level.total_secrets));
+			mo.LineAttack(180, 2048, 0, 5, 'Hitscan', "BulletPuff");
+			Pose(mo, -1230, 1792, 0);
+			Keys(WALKKEY);
+		}
+		if (Seg(50)) {}
+		if (At()) { Check("outOfTheShed", mo.pos.x > -1160 && Near(mo.pos.z, 0), Where(mo)); Pose(mo, 700, 2300, 90); }
+		if (At())
+		{
+			Actor one = Actor.Spawn("DoomImp", (-1088, 1720, 0)), two = Actor.Spawn("DoomImp", (-700, 1850, 0));
+			one.tics = -1; two.tics = -1;
+			for (int x = -960; x <= -490; x += 47) for (int y = 1720; y <= 1980; y += 52) Across(one, two, (x, y, 0));
+			Tell("the court's floor", 404);
+			for (int y = 1712; y <= 1968; y += 32) Across(one, two, (-432, y, FloorAt((-432, y))));
+			Tell("the steps", 46);
+			for (int x = -968; x <= -420; x += 32) for (int y = 1576; y <= 1672; y += 32) Across(one, two, (x, y, 160));
+			Tell("the roof's north edge", 106);
+			for (int x = -960; x <= -300; x += 60) for (int y = 2030; y <= 2380; y += 58) Across(one, two, (x, y, 0));
+			Tell("the hillside", 217);
+			for (int x = -950; x <= -490; x += 92) for (int y = 1730; y <= 2300; y += 95) for (int z = 120; z <= 420; z += 100) Across(one, two, (x, y, z));
+			Tell("the air over the court and the hillside", 340);
+			Check("glowEndsAtTheWall", SmallHoursGlow.Share((-980, 1824, 0)) == 0 && SmallHoursGlow.Share((-432, 1744, 160)) == 0
+				&& SmallHoursGlow.Share((-1010, 1824, 0)) == 1 && SmallHoursGlow.Share((-600, 300, 0)) == 1);
+			one.ClearCounters(); two.ClearCounters();
+			one.Destroy(); two.Destroy();
+			mo.bInvisible = true;
+			mo.bNoGravity = true;
+		}
+		cur += (70 - cur % 70) % 70;
+		for (int i = 0; i < WALLVIEWS.Size() / 5; i++)
+		{
+			if (At())
+			{
+				View(mo, String.Format("wall %d", i), (WALLVIEWS[i * 5], WALLVIEWS[i * 5 + 1]), WALLVIEWS[i * 5 + 3], WALLVIEWS[i * 5 + 4]);
+			}
+			if (Seg(69) && WALLVIEWS[i * 5 + 2]) { mo.SetZ(FloorAt(mo.pos.xy) + WALLVIEWS[i * 5 + 2]); mo.vel = (0, 0, 0); }
+		}
+		if (At()) { Console.Printf("AJARTEST wallDone=1 views=%d checks=%d failed=%d", viewN, checks, fails); finished = true; }
 	}
 }

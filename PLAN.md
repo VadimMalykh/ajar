@@ -1423,7 +1423,8 @@ builds it:
   ("MAP28: the court's steps climbable, the dressing's leftovers (2026-12-25)", at the end). The bridge's notice now stands
   at the deck's south end at both times: THEN the barrier, NOW its board fallen there, gone once the bridge is blown;
   no board at the knoll end at either time (task `map28-sign`, "MAP28: the bridge's notice at one end", at the end).
-- **The court's west wall is not MAP07's** (seen 2026-12-26, with the steps made climbable; so since 2026-12-09): in MAP07 the court's west side is
+- ~~**The court's west wall is not MAP07's**~~ **Built 2026-12-26** (task `map07-court-wall`; "MAP07: the court's garden wall as MAP28's", at the
+  end; the squeeze to the lane stayed, as a doorway in that wall) (seen 2026-12-26, with the steps made climbable; so since 2026-12-09): in MAP07 the court's west side is
   the building's front, 512 high, with a narrow gap to the lane; MAP28 has the garden wall there, 152 high, with treetops over it and the stile's
   door shut in it, at both times. On the 13th at night both maps show the place at the same time, so by "the same place is
   identical" one of them is wrong. Not changed: MAP07's high wall here would hide part of the wood, and by day the hills, from the
@@ -1431,13 +1432,14 @@ builds it:
   **Vadim, 2026-12-26, on the board (`court=map28`): MAP28's garden wall is right, MAP07 changes.** MAP07's court gets the garden
   wall on its west side (152 high, the wood's tops over it, the stile's door), and its narrow way to the lane goes with the tall front:
   what MAP07's play does with that squeeze is to be read from its generator and model first, and the way kept by other means if a step
-  needs it. A task of its own on MAP07, **not begun**. The pairs to check it by: `tools/board28_pairs.sh` (branch `map28-board`, MODE 90 in both maps).
-- **The building behind the knoll: MAP28's long front is right, MAP07 changes** (Vadim, 2026-12-26, on the board: `knoll=map28`). MAP07
+  needs it. ~~A task of its own on MAP07, **not begun**.~~ The pairs to check it by: `tools/board28_pairs.sh` (branch `map28-board`, MODE 90 in both maps).
+- ~~**The building behind the knoll: MAP28's long front is right, MAP07 changes** (Vadim, 2026-12-26, on the board: `knoll=map28`). MAP07
   has the narrow front (the knoll's north wall alone, `tools/map_hinges7.py` 605-619); it gets the long front across the hill's whole
   north edge (`far_bank`, `tools/map_return_hill.py`). The option's text told him that the faces differ too (MAP28: green strips between
   pale piers, lit windows by the door; MAP07: flat with slit windows): Claude on Fable's reading is that MAP07's front becomes MAP28's
   whole, but for what MAP07's play has in it (the violet door in its east bay). A task of its own on MAP07, with the court's wall or
-  beside it, **not begun**.
+  beside it, **not begun**.~~ Built 2026-12-26 (task `map07-knoll-front`):
+  "MAP07: the building behind the knoll as MAP28's (2026-12-26)", at the end.
 - ~~**The hill's night is darker in MAP28 than in MAP07**~~ (seen 2026-12-26 in the pairs: 120 against 150 on the grass, MAP28's court
   walls and roof much darker, pools at its lamps). **Vadim, 2026-12-26, on the board (`night=leave`): MAP28 stays darker.** Closed; not a fault to mend.
 - ~~**The last part: the square at night, the bus, the night room** (owed; outline in "MAP28: Vadim's answers of
@@ -78818,3 +78820,63 @@ itself; whether MAP28's box of shells on the 13th goes too.
 behind bars (a rough version to play first); the look through the doors not yet viewed on his renderer (Owed, near
 the top); PINK's store walked into THEN (no design). MAP07's two changes after MAP28 are another session's tasks
 (`map07-court-wall`, `map07-knoll-front`).
+
+### MAP07: the building behind the knoll as MAP28's (2026-12-26) (task `map07-knoll-front`)
+
+The hill's north edge in MAP07 is MAP28 THEN's now, at the same coordinates and by the same code (`map_hinges7.cave()`, `night_front()`;
+`map_return_hill`'s `far_bank`, `cave_door`, `slabs`, `night_front`, the last three taken out of `piece()` and `build()` for it).
+- **The bank and the front.** Open ground at 48 under the sky with the wood's tops on it, west (x -992..-480) and east (x 416..800) of the
+  knoll, the building's front along y 2944 behind it; the horizons run along the hill's east and west edges only. SHELF is gone.
+- **The front on the knoll**: green strips between pale piers, lit windows painted at x 0 and 320, never darker than 160 and
+  bright in the pools of the knoll's four lamps, MAP28's (170, 200: `knoll_pools()`). The barred windows at
+  x -416 and -160 have a blind drawn 8 behind their bars (new picture AJ7BL3): the baron and the knight in the house are neither seen nor hit.
+- **The cave** is open to the sky by its sectors and roofed by 3D floors. The door's leaf is one too: its control sector (tag 404, behind the
+  front at x -816, y 3200) is raised from -128 to -32 by Floor_MoveToValue (37), from the same three lines as before: the lever, the line across
+  the cave, USE from inside. The words and the sound are the old ones (`WorldLinePreActivated`; `soundsequence`).
+- **The Stray place** keeps its place. Its recess is roofed as the cave is; the stub behind its portal line has its sky at the bank's top (48),
+  because an open portal line is drawn as high as the opening and would stand up out of the ground. `far_bank(hole=)` leaves it out of the grid.
+- The cave's spectre is `ambush` now: the cave is open to the ravine's sound by its sectors, and it would have been awake behind the shut door.
+- **What still differs from MAP28 THEN**: MAP07's night is lighter (Vadim: leave it), no lamps' pools on the hillside, no light along the ravine's
+  banks, no rails and no gate at the ravine; VIOLET's far side in the east porch; the blinds; the house's door with its two locks.
+
+Checks: the full build: MAP07 12 door actions, 0 stuck (PUZZLE untouched); `pkgdiff.py`: MAP07, the test scripts, `ajar.zs` and the blind's
+pictures alone, every other map and the classic package the same bytes; mapcheck 7 notes (main's number), item, thing and doorface 0; `portalcheck.py
+--shown` names the Stray place (271) with 5 sectors of the bank, where main had none: it counts the opening up to the stub's 48 and does not
+know the 3D roof at -32. `glesview.sh` over 271 and 205 (the quick package, same map code), 18 stands, 0 differ. MODE 1 all
+36 lines to the exit; MODE 3 (now with the cave's walks) 16 checks, 0 failed; MODE 2 79 views and MODE 90 looked through.
+
+### MAP07: the court's garden wall as MAP28's (2026-12-26) (task `map07-court-wall`)
+
+Vadim, on MAP28's board: MAP28's garden wall is right, MAP07 changes. `tools/map_hinges7.py`, `garden_lane()`, `garden_wall()`, `garden_north()`:
+
+- **The wall** (x -1008..-992, y 1696..2000): MAP28's picture (AJ28HGW), 152 high, both faces, the treetops along the court's side in MAP28's
+  pieces. The lane beside the court (y 1696..2000) is as low on its west side and north end, the wood's low edge over it (no tall firs: they
+  stood over the court's own treetops from the steps). South of y 1696 the lane keeps its tall fronts, and over its
+  last 64 (y 1632..1696) the building goes across it from 152 up: its north face joins the roof's wall to the west wing, as MAP28's building.
+- **The Stray door's glow** (a dynamic light, which passes two-sided lines) came through the low wall onto the court's grass. It is lit for
+  an eye in the lane and out for one past the wall (`map07.zs`); close by the hole, looking back, the lane is seen without it.
+- **The stile** is the squeeze it was (48 wide, 64 high, 16 deep, line id 500): MAP28's doorway, 64 wide, its door in two leaves, the
+  upper shut, the lower open (AJ28HSO). The upper leaf and the wall over it are a 3D floor, 64..152, under the open sky.
+- **The shed** is where it was. Its roof (112..152), its porch's (128..152), the bars' lintel and the door's leaf are 3D floors
+  (`roofed()`), as MAP28's cave: a lower ceiling would draw a wall up to the sky. The leaf's control sector has the tag 406 now, and
+  the bell and the bolt raise its floor to 108 (Floor_MoveToValue, the door's sound on the sector), where the door used to stop.
+- **Nobody sees or shoots over the wall from the ground, the steps or the roof** more than through the hole before: a line along the middle
+  of its top (blockeverything), and over the doorway an undrawn 3D floor to the sky, for the flyers (three lost souls, three cacodemons). The roof's corner by the medikit
+  (-960, 1660) looked down over the wall into the lane, whose company could not see him: a bush on the wall in that corner hides it (AJ28HTB).
+- **Still not MAP28's**: the lower leaf open, the door flush with the wall (MAP28's stands 16 back; a recess let more be seen through the hole);
+  the lane behind the wall, the wall 16 longer to
+  the north (its end is that thick), the bush; the light, MAP07's own.
+- **Checks** (full build): against main's package only MAP07, the two new pictures, `map07.zs` with its two lines (zscript.zs, mapinfo) and the two test
+  scripts differ, the classic package not at all. Solver 12 actions, 0 stuck; mapcheck's 7 lines, things, items and `portalcheck.py` as main's. MODE 1: 38 of 38, to the exit, as main;
+  MODE 3: 6, 0 failed; MODE 2: 79 views; MODE 90: 10 views. MODE 91 (new; the shed by shot and on foot, then pairs of lane spot and
+  spot beyond the wall that see each other / hit: court floor 404/404, steps 46/44, roof's edge 106/41, hillside 217/178, in the air 340/213,
+  each seen as main's): 12 checks, 0 failed.
+
+**The two joined** (2026-12-26, in `map07-knoll-front`). The hill's west horizon runs from the building's front (y 2944) to the garden wall's north
+end (y 2016), once. The shed's leaf and the cave's are both special 37 now: `WorldLinePreActivated` tells them by the tag (406, 404); the bell says
+"The bell rings" again (a sector stands behind its wall now, and the words were given to one-sided walls only). The trees over the stile's leaf stand 8
+behind the wall's: a piece on either side joins them (from the roof's edge the lane showed through the slit). MODE 91 has three views more, where the
+two meet, and a check of the bell's words: 34 views, 13 checks.
+Checks on the joined full build: solver 12 actions, 0 stuck; `pkgdiff.py`: MAP07, the two tasks' five pictures, `map07.zs` with its two lines, `ajar.zs`
+and the two test scripts, everything else and the classic package main's bytes; mapcheck 7, things 0, items 0, doorface 0; MODE 1 to the exit, MODE 3 16
+checks, MODE 91 13, 0 failed; MODE 2 79 views, MODE 90 10.
