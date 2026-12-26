@@ -400,6 +400,12 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   the stair top's squeeze and a door in hand, no solution without key 2; then MAP10's smoke modes and its fought
   walk if it has one.
 
+- **MAP28's fought walk (MODE 54) fails now and then at the transit house's door to the knoll, NOW** (seen 2026-12-26, the last round of
+  `map28-steps-dress`): 3 checks failed (`step149InTime`, `step150InTime`, `step151InTime`) in 1 run of 2 on the task's package and in 1 run
+  of 1 on main's package before it (b4bc5f0a), so it is main's own. He stood in the house at that door, could not get out, and the walk gave
+  up. The worker's guess, not proved: a cacodemon was fought in the house just before, the door stood open already, and the walk's one
+  press of Use shut it. Test code, no map at fault as far as is known. **C**.
+
 ### MAP17 "Made to Order"
 
 - The returns room was built 2026-12-17 ("New doors in maps 8 to 13", the blank door used; "MAP17: the returns room, as
@@ -77665,3 +77671,13 @@ on the first step behind its rail). Its cfg waits 13500. MODE 8 has ten views mo
 is the full build's, byte for byte (it only keeps the old coat's picture and its line in `textures.txt`). MAP28, all with 0 failed (checks): MODE 3 (140), 5 (16), 7 (102), 9 (66), 10 (127), 14 (16), 31 (27); the views 6 (27), 8 (130), 12 (65),
 17 (54), 28 (60). MAP07: MODE 1 walks to the exit, 2 (79 views), 3 (6 checks, 0 failed). mapcheck MAP28: 16, the 12 as before and four SLOTs on the roof's two corners beside the dome, at both times, which are
 MAP07's own two and which nobody reaches; MAP07: 7, all SLOT. thingcheck 0 for both; itemcheck 2 for MAP28 (20920, as before), 0 for MAP07. After the wood by day (2026-12-26; MAP28's walls and one picture, MAP07 the same bytes), on a quick package: MODE 7 (102, 0 failed), MODE 8 (130 views), the three checks as here.
+
+### The last round (2026-12-26)
+
+Main was merged twice (the second time for `fought-map23-hall`, merged while the first pack built: `cvarinfo.txt`, `foughtwalk.zs`,
+`map23.zs`). Pack 1 (cd6af41), all on the package: MAP28 MODE 3 140 checks, 5 16, 7 102, 9 66, 10 127, 14 16, 31 27, 0 failed in each; the
+views 6 (27), 8 (130), 12 (65), 17 (54), 28 (60) to their end; MAP07 MODE 1 to its end, 2 79 views, 3 6 checks, 0 failed. mapcheck 16 (MAP28)
+and 7 (MAP07), thingcheck 0 and 0, itemcheck 2 and 0. Against main's package only MAP07, MAP28, `map28.zs`, `map28hilltest.zs`,
+`textures.txt` and AJ28 pictures differ, with main's own three files. Pack 2 (4f8eeb07, the one merged) differs from pack 1 by those three
+files alone; on it MODE 7 102 checks, 0 failed, and MODE 54 once 54 checks with 3 failed and once 140 with 0 failed: main's package fails
+the same three at the same door ("Owed", "All maps from 17 on": MAP28's fought walk).
