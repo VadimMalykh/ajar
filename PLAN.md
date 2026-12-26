@@ -1569,8 +1569,10 @@ builds it:
     **Faults of main seen in the new "as it is" shots (2026-12-26), not begun**: the goods cellar THEN: the crates' labels are cut off ("P",
     "POR"; the board's views 7, 8, 9), as the lane's crates were before `map28-mends`; the back lane NOW: hard vertical light and dark stripes on
     the pale walls inside the breach (views 27, 30), new since `map28-mends`; the covered way: a flat black area at its far end (views 33, 37).
-    **MAP07's two changes** (the two entries above "The dressing"): built in task `map07-knoll-front` with `map07-court-wall` joined into it, all
-    checks passed on the joined code; in its last round on the evening of 2026-12-26 (its own PLAN.md sections say what was built).
+    **MAP07's two changes** (the two entries above "The dressing"): built in task `map07-knoll-front` with `map07-court-wall` joined into it, merged
+    2026-12-26 (96195ebb, with `early-plates`' brass plates in; the last round on the packed package: the solver 12 actions and 0 stuck, MODE 1,
+    3, 90, 91 with 0 failed, MAP28 and every other map byte for byte main's). As built: "MAP07: the building behind the knoll as MAP28's" and
+    "MAP07: the court's garden wall as MAP28's", at the end. The pairs (`tools/board28_pairs.sh`, MODE 90) are in main now.
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - ~~Its ammunition is short from a pistol start~~ (counted 2026-12-25: by 134 shells' worth at a fair aim). Mended 2026-12-25 (task `map28-pistol-start`: a
   plasma rifle, a cell pack and a box of shells AFTER, two cell packs THEN) and **taken out again 2026-12-26 on Vadim's word** ("the pistol-start changes taken out again", at the
