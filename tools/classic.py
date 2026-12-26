@@ -56,6 +56,7 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(__file__))
 import ajarmap
+import stairside
 from udmf import Map
 
 IWAD = os.environ.get("AJAR_IWAD", "/iwad/doom2.wad")
@@ -976,6 +977,7 @@ def records(pieces, own=None):
     parts = [(p.verts, p.lines, p.sides, p.sectors, p.things) for p in pieces]
     if own is not None:
         parts.append(own.parts())
+        stairside.level(*parts[-1][:4], getattr(own, "own_sides", ()))      # as udmf.Map.textmap() does
     def index(items, base):          # old index -> new, what is None (taken out by Piece.trim) left out
         out = {}
         for i, x in enumerate(items):

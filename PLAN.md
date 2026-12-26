@@ -77609,6 +77609,88 @@ twice (`wt.sh pack`: 37 and 65 minutes); each package against main's by `pkgdiff
   fire at a hell knight: MAP20's known shortage) so that the merge fell inside the turn; 380 checks passed until then, none failed. Not run to its end.
 - So MODE 60 passed in 5 full runs of 5 with the mend, 3 of the worker's and these 2; no death at steps 10 to 13 in the worker's three (not looked
   at in these two).
+## The parked buses' ends (task bus-ends, 2026-12-25; a worker on Opus for Claude on Fable)
+
+**His words** (MAP28, 40 years back on the 13th, the depot's yard, with a picture of the parked bus's end): "Face is not correct (and the same is in final clip after map30)."
+
+**Cause.** The two buses that stand in the depot's yard (MAP10, MAP22 at both times, MAP28 THEN; blocks 320 by 128) had no front and no back: they were rectangles of the yard's
+`ajarmap.fitted()` with the side's panel (AJ?US, 64 wide) as the block's `side=`, on all four faces. `fitted()` cuts a face at every edge of a lamp's pool or of furniture, and each piece began the
+panel again: slits and halves of windows, on the ends and on the long sides (MAP28: up to 10 pieces a face). The step of shade in the middle of the end was the pools' light. The same mechanism as the
+square's bus had in MAP30 ("the block bus's ends", 2026-12-13).
+
+**Built.**
+- *The pictures:* AJ?USP (front) and AJ?USQ (back), 128 wide, for the four liveries (B, C, E, F; C and F are not used yet): the middle 128 columns of AJ?USF and AJ?USR (`gfx_bus.narrowed`). Only the corners'
+  cream trims and the paint beside them go; the route plate, the panes, the lamps and the grille are whole.
+- *The helper:* `ajarmap.parked_bus(m, box, livery, front, lit)`: front and back on the ends, the panel along the long sides (five whole windows), each face one picture laid over all its pieces
+  (`exact="lower"`, `whole`). It is called when the yard is done, after the porch's roof and the fire stair, and works piece by piece, keeping what a piece has already: called before them, the roof's
+  edge (`square22.roof3d`'s `sides`) took the picture's place from the middle of bus B's north side (MAP22, MAP28), or the picture took the roof edge's trim (MAP10).
+- *Which way they face:* each with its nose to the gate, which lies between them in the south wall: the west bus (A) faces east, the east bus (B) faces west. The same in all three maps, at every time.
+- *The light:* in MAP28 the faces that a lamp's pool crosses have one light each (`map_return_depot.BUS_LIT`: A west 146, east 147, north 158; B west 162, east 168), the mean of what the pools gave. A's north
+  side is a long one: there the pools' steps cut through two windows and the dark stretch between them read as a corner. The others, and MAP10 and MAP22, have one light over each face as it is.
+- *The closing sequence:* AJEND17 (MAP28's yard) taken again, now with both fronts, and with the garage's fire stair, which came after the old picture. Of the other 19 none shows a parked bus (AJEND14, MAP22's square, was
+  taken before and after and compared).
+
+**Checks.** A plain build of the code as committed. `pkgdiff` against main's package (b7a11177): the sidedefs of MAP10 (32), MAP22 (62) and MAP28 (117), the eight new pictures and AJEND17; every other map and
+file the same. Those three maps' vertices, linedefs, sectors and things are the same one by one, every changed side lies on a parked bus, and every visible piece's offset is its place on its face (by a script on the
+TEXTMAPs, not kept). `mapcheck` of the three generators: the same lines as main's. `squarecheck` in the build: the bus's ends found in all ten squares. Smoke, 0 failed in each, the counts noted for these modes before: MAP10 MODE 4 (31 checks), MAP22 MODE 1 (124),
+MAP28 MODE 10 (127); main's own package was not run again beside them. Pictures before and after from the same places, all looked
+at: each end and each long side of both buses in MAP28, MAP10, and MAP22 at both times (MAP10's and MAP22's from the build before the last, whose two maps are the same).
+## Stairs' sides (task stair-sides, 2026-12-25)
+
+Vadim, with a picture of MAP28's court steps from their side ("40 years back, the 13th"): "There're a lot of stairs across all maps like this ... Could you fix all?", "I mean decoration of it's side".
+
+**The cause.** The wall under a step is a line's lower texture, and that hangs from the step's own top. Along the open side of a flight every step therefore began the picture again: `AJ6XP`'s light band and dark line stood at another
+height on each, little staggered ledges, and the side read as stacked blocks. `udmf.py` laid x by the place in the world (`m.align`); nothing laid y.
+
+**The rule now.** The open side of a flight is one wall: its picture is laid by height along the whole flight, anchored at the top step or landing (that piece shows what it showed), and the steps only cut it. A new stair needs nothing:
+`tools/stairside.py` finds the flights as a map is written (`udmf.Map.textmap()`; `classic.py` `records()` for Ajar's own part of the joined maps, id's pieces left). The fronts of the steps are not touched: the band at each step's top is right
+there. So at a step's outer corner the front's band does not go on round onto the side.
+
+- *A flight*: lines end to end on one straight line, the same way round, the same picture, whose tops go up by one even rise of 4 to 24 (one more or less), each step 16 deep or more; three heights, the lowest no more than four rises over the
+  floor beside; or two heights, the lowest one rise over it. Benches, beds, seats and rubble are not that.
+- *The walls beside a flight shut in between them*: the same, where the ceiling they hang from goes up with the floor (4 to 24 a step, not always by as much).
+- *A generator opts out* with `m.own_sides`: a picture's name, or a stretch of wall `((x, y), (x, y))`.
+- *A flight somebody has laid already* is left: any piece with a y offset that takes it from its own top, a y scale, or lower-unpegged. A rail's `floorpeg` offset (the lowest of the court's steps) is not that: it hangs the wall from
+  its own top, and is laid with the rest.
+- `python3 tools/stairside.py <pk3> [MAP]` lists the flights of a package and how each is laid; `tools/bandcheck.py <pk3> --stairs` what still steps.
+
+**What changed**, y offsets alone:
+
+| map | flights |
+|---|---|
+| MAP06 | the steps at (640, 1776..1968) |
+| MAP07, MAP28 at both times | the court's steps and the ravine's west steps, the same in all three |
+| MAP28 besides | the cellar ramp's side THEN (944, 7280..7440) and the wall across from it (1040, 7248..7440); the two walls of the one step at (944 and 1040, 3368) |
+| MAP08 | (-160..96, 1120) |
+| MAP12 | the two sides at (560 and 608, -320..-272) |
+| MAP18 | the two steps at (640, 2496..2560) |
+| MAP19 | the glazed stair (1984, 3968..4576): its painted dado is one level line now |
+| MAP21 | the lab stair's side NOW and THEN (y 1184, 9376), until the task notes-1225 gives it pictures of its own; the walls of the shaft stair (y 752, 816) |
+| MAP24 | the sump's steps; the hoist's stair, both sides, NOW and THEN |
+| MAP25 | the stage's steps, both sides (the classic package's MAP25 too) |
+| MAP29 | the roof stair's walls (they stepped by 16, and `AJTRIM` repeats every 16: nothing to be seen, before or after) |
+| MAP30 | the old steps at (2400, -10624..-10304); the walls of two shut stairs AFTER, (-176 and -240, -9840..-9504) and (-4832 and -4768, -8416..-8000) |
+| labs | BEFORE, CREW, FITTER, LAST, LOOP, PASS, PIECE, TEST, WATER |
+
+**Left alone, and why**
+
+- *Named in `own_sides`*: MAP29's well stair, `AJ29WJ` (as high as a step: level already). MAP24's crates before the hatch, `AJDSTOR` (each step a crate, whole from its lid). MAP31's stepped blocks, `AJYBS3`, `B`, `R` (seats' backs: laid level,
+  the lower tiers showed seats cut in half). MAP19's dais, `AJISR3` (a step's face, a nosing at the top and plain below: no ledge inside the side to mend, and laid level the two lower steps lost their nosing).
+- *Laid before*: MAP20's, MAP23's and MAP33's flights, MAP25's W3 stair, the Palace foyer's stair of MAP29 and MAP30.
+- *The picture house's hall* (MAP29, MAP30: the walls along its rake): their picture stands on the floor, its foot is to show on every step.
+- *No flights*: beds and sofas (`AJ2S1`, `AJ3S1`), desks (`AJWOOD` 20 beside 24), benches, wrecks and rubble. MAP26 is id's own.
+
+**The checks**, on a full build of the task's code (main's 7db3816a in it; after it only `bandcheck.py --stairs` was narrowed, which the build does not use):
+
+- Against main's package: the maps above and nothing else, and in them y offsets alone, on the very sides the pass reports (302 sidedefs in ajar.pk3's 20 maps, 14 in the classic package's MAP25 and PIECE); no geometry, no thing, every other
+  entry identical.
+- `bandcheck.py --stairs`: 289 places before (labs counted), 94 after: the beds, sofas, desks, seats, crates and rubble named above, MAP21's switched-on bench (`AJUBS1`) and MAP19's dais. bandcheck's own count of STEPs hardly falls (a step's outer corner, where the
+  front keeps its band and the side does not, counts there now in place of the ledge).
+- Pictures before and after of every flight of the twelve maps, from the side, looked at.
+- The closing sequence's pictures (`tools/end_shots.sh`): the six maps of its list that changed, taken from both packages at its own cameras: no flank in sight in any (four the same to the pixel, in MAP08's and MAP30's a flame alone).
+  AJEND17, MAP28's yard, is the task bus-ends' and was not taken.
+- `mapcheck`: MAP28 the same 12, MAP07 the same 7 (it reads no offsets).
+- Smoke, 0 failed: MAP07 MODE 1 (38 passed, levelExited), 2 (views), 3 6; MAP28 MODE 3 140, 4 24, 5 16, 7 100, 9 66, 10 127, 13 30, 14 16, 16 38, 31 27, the counts it had before. Not run: MAP28's view modes and 54 (the fought walk).
 
 ## MAP10: key 2 is needed: the same door shut and bolted in the way round the dome's (built 2026-12-26, task map10-key2-needed; a worker on Opus for Claude on Fable)
 
