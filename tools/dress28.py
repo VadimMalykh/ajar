@@ -15,6 +15,8 @@ rail's face, AJ28ARF its top and the legs' ends). It stands behind the rail's li
 unchanged), in the `depth` behind it; the strip of 2 next to the line is open, so that nothing of it is in that line's
 two sectors. A door leans against the rail where it leaned against the card, its place and facing unchanged.
 """
+import math
+
 import ajarmap
 
 # --- light in steps ---------------------------------------------------------------------------------------------------
@@ -100,6 +102,193 @@ def lit(m, first, floor_light=None):
 def rings(base, steps, size, step=12):
     """`steps` rings about a lamp, the outermost `size` half-wide, each 12 brighter and 16 narrower inward (as given)."""
     return [(size - 16 * k, base + step * (k + 1)) for k in range(steps)]
+
+
+# --- a room that is there already, lit again (2026-12-26, "MAP28: the walk's mends") --------------------------------------
+def on_edge(poly, p):
+    """Whether the point p lies on the outline of `poly`."""
+    return any(min(a[0], b[0]) <= p[0] <= max(a[0], b[0]) and min(a[1], b[1]) <= p[1] <= max(a[1], b[1])
+               and (b[0] - a[0]) * (p[1] - a[1]) == (b[1] - a[1]) * (p[0] - a[0])
+               for a, b in zip(poly, poly[1:] + poly[:1]))
+
+
+def _within(poly, x, y):
+    hit = False
+    for (x1, y1), (x2, y2) in zip(poly[-1:] + poly[:-1], poly):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            hit = not hit
+    return hit
+
+
+class _Pieces:
+    """Stands in for the map in ajarmap.shaped(): keeps the pieces."""
+    def __init__(self):
+        self.out = []
+
+    def sector(self, poly, **props):
+        self.out.append((poly, props["light"]))
+
+
+STRIP = 16                              # the floor before a line with a special keeps one light, this deep
+
+
+def relight(m, indices, zones, lamps):
+    """The sectors `indices` of the map, laid already (an excerpt's), lit again: `zones` [(rectangle, light)] the least
+    light in a rectangle, `lamps` [(spot, rings)] the lamps' pools (glow()'s octagons, the spots on even coordinates),
+    both absolute; a piece takes the brightest over it, never less than it had. A pool stays in the zones: it reaches no
+    room outside them. Each sector is cut along the rings into pieces of one light, its first piece keeping its number,
+    the rest added at the end: call it once the fights are placed. Left alone: a sector with a tag or a special, one a
+    line's back= names, one shut, one with slanting walls. A line with a special (a frame's mouth, a door) is not cut:
+    the STRIP before it keeps one light. The pictures on the walls run on over the cuts (whole_pictures()), and a line
+    faces the way it faced."""
+    backs = {v.get("back") for v in m.lineprops.values() if v.get("back") is not None}
+    specials = [tuple(k) for k, v in m.lineprops.items() if len(k) == 2 and v.get("special")]
+    before = [list(p) for p in m.polys]
+    split = {}                                             # {a sector cut: (its outline, where its new pieces begin)}
+    for i in indices:
+        poly, sec = m.polys[i], m.sectors[i]
+        if any(p[0] != q[0] and p[1] != q[1] for p, q in zip(poly, poly[1:] + poly[:1])):
+            continue
+        if sec["id"] or sec["special"] or i in backs or sec["ceil"] <= sec["floor"] or sec.get("lift"):
+            continue
+        x1, y1, x2, y2 = min(p[0] for p in poly), min(p[1] for p in poly), max(p[0] for p in poly), max(p[1] for p in poly)
+        near = [(z, li) for z, li in zones if z[0] < x2 and x1 < z[2] and z[1] < y2 and y1 < z[3]]
+        if not near:
+            continue
+        xs, ys = {p[0] for p in poly}, {p[1] for p in poly}
+        strips = []
+        for p, q in specials:
+            if on_edge(poly, p) and on_edge(poly, q):
+                a, b, c, d = min(p[0], q[0]), min(p[1], q[1]), max(p[0], q[0]), max(p[1], q[1])
+                box = (max(x1, a - STRIP * (a == c)), max(y1, b - STRIP * (b == d)), min(x2, c + STRIP * (a == c)),
+                       min(y2, d + STRIP * (b == d)))
+                strips.append(box)
+                xs |= {box[0], box[2]}
+                ys |= {box[1], box[3]}
+        for z, _ in near:                                  # (the zones' own edges: a pool ends there)
+            xs |= {v for v in (z[0], z[2]) if x1 < v < x2}
+            ys |= {v for v in (z[1], z[3]) if y1 < v < y2}
+        xs, ys = sorted(xs), sorted(ys)
+        cells = []
+        for a, c in zip(xs, xs[1:]):
+            for b, d in zip(ys, ys[1:]):
+                if not _within(poly, (a + c) / 2, (b + d) / 2):
+                    continue
+                over = [li for z, li in near if z[0] <= a and c <= z[2] and z[1] <= b and d <= z[3]]
+                if not over:
+                    cells.append(((a, b, c, d), sec["light"], False))
+                    continue
+                strip = any(s[0] <= a and c <= s[2] and s[1] <= b and d <= s[3] for s in strips)
+                cells.append(((a, b, c, d), max([sec["light"]] + over), not strip))
+        pieces = []
+        for (a, b, c, d), light, cut in cells:
+            pool = [(spot, rings) for spot, rings in lamps if light < max(v for _, v in rings)
+                    and any(spot[0] - r < c and a < spot[0] + r and spot[1] - r < d and b < spot[1] + r for r, _ in rings)]
+            if light == sec["light"] and not any(z[0] <= a and c <= z[2] and z[1] <= b and d <= z[3] for z, _ in near):
+                pool = []
+            if not pool or not cut:
+                for spot, rings in pool:                   # (one light: the brightest ring over its middle)
+                    away = max(abs(spot[0] - (a + c) / 2), abs(spot[1] - (b + d) / 2))
+                    light = max([light] + [v for r, v in rings if away <= r])
+                pieces.append(([(a, b), (a, d), (c, d), (c, b)], light))
+                continue
+            feats = [f for spot, rings in pool for f in glow(spot, rings, (a, b, c, d), eight=True)]
+            got = _Pieces()
+            ajarmap.shaped(got, (a, b, c, d), feats, settle=brightest, light=light)
+            pieces += got.out
+        lights = {li for _, li in pieces}
+        if len(lights) == 1:
+            sec["light"] = lights.pop()
+            continue
+        split[i] = (list(poly), len(m.sectors))
+        import udmf
+        for k, (piece, light) in enumerate(pieces):
+            piece = udmf._clockwise(list(piece))
+            if k == 0:
+                m.polys[i], sec["light"] = piece, light
+            else:
+                m.polys.append(piece)
+                m.sectors.append(dict(sec, light=light))
+    # Which of a two-sided line's sectors it faces is the one declared first (unless back= says): a line on the outline
+    # of a sector cut above, whose front was that sector, now faces its other one where a new piece (declared last)
+    # meets it: frame 131's mouth (special 130) and the waiting room's door (12) did so at the station. Each such line
+    # is given back= its other sector, so that it faces the room's floor as before.
+    new = {j for i, (_, c0) in split.items() for j in range(c0, len(m.sectors))} | set(split)
+    for key, val in m.lineprops.items():
+        if len(key) != 2:
+            continue
+        p, q = tuple(key)
+        for i, (outline, _) in split.items():              # (the line may run along more than the one sector's side)
+            for p1, q1 in ((p, q), (q, p)):
+                if not runs_back(outline, p1, q1):
+                    continue
+                others = [j for j in range(len(before)) if j not in new and runs_back(m.polys[j], q1, p1)]
+                if len(others) > 1 and not val.get("special"):
+                    continue                               # (a long front over several rooms: its two sides look the same)
+                assert len(others) <= 1, (key, others)
+                if others and others[0] > i and val.get("back") != others[0]:
+                    assert val.get("back") is None or val["back"] not in new, (key, val)
+                    val["back"] = others[0]
+    whole_pictures(m, [outline for outline, _ in split.values()], before)
+    return split
+
+
+def runs_back(poly, p, q):
+    """Whether an edge of `poly` runs along a part of p-q the other way (its sector is the other side of that wall)."""
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        if any(dx * (v[1] - p[1]) != dy * (v[0] - p[0]) for v in (a, b)):
+            continue
+        ta, tb = (((v[0] - p[0]) * dx + (v[1] - p[1]) * dy) / (dx * dx + dy * dy) for v in (a, b))
+        if tb < ta and ta > 0 and tb < 1:
+            return True
+    return False
+
+
+def whole_pictures(m, outlines, before):
+    """The walls round rooms that were cut (`outlines`: as they were before the cut; `before`: every sector's then): a
+    picture that is not laid by the world (udmf's align) would begin anew at every cut, so it is laid from its wall's
+    own end over all the pieces (exact)."""
+    boxes = [(min(p[0] for p in poly), min(p[1] for p in poly), max(p[0] for p in poly), max(p[1] for p in poly))
+             for poly in before]
+    lines = [k for k in m.lineprops if len(k) == 2]
+    # a piece of a wall takes the first line found that holds it (udmf's props_for): of two lines on one wall (a window in
+    # a long front) the shorter must be found first, now that the window's own line is cut as well
+    cut = sorted((k for k in lines if any(on_edge(o, p) and on_edge(o, q) for o in outlines for p, q in [tuple(k)])),
+                 key=lambda k: math.dist(*k))
+    props = {k: m.lineprops[k] for k in cut}
+    props.update(m.lineprops)
+    m.lineprops.clear()
+    m.lineprops.update(props)
+    for outline in outlines:
+        for a, b in zip(outline, outline[1:] + outline[:1]):
+            key = frozenset((a, b))
+            for k in lines:                                # what has a picture of its own there
+                if not (ajarmap._on(key, *k) or ajarmap._on(k, a, b)):
+                    continue
+                val = m.lineprops[k]
+                own = [val[t] for t in ("mid", "lower", "upper") if val.get(t)]
+                if "exact" not in val and "fit" not in val and own and not any(t in m.align for t in own):
+                    val["exact"] = "lower"
+            lo, hi = (min(a[0], b[0]), min(a[1], b[1])), (max(a[0], b[0]), max(a[1], b[1]))
+            for j, (x1, y1, x2, y2) in enumerate(boxes):   # a step or a body on either side: its own edge, whole
+                if x1 > hi[0] or x2 < lo[0] or y1 > hi[1] or y2 < lo[1] or m.sectors[j]["side"] in m.align:
+                    continue
+                poly = before[j]
+                for p, q in zip(poly, poly[1:] + poly[:1]):
+                    edge = frozenset((p, q))
+                    if edge in m.lineprops or not (ajarmap._on(key, p, q) or ajarmap._on(edge, a, b)):
+                        continue
+                    if not any(k != j and bx1 <= max(p[0], q[0]) and min(p[0], q[0]) <= bx2 and by1 <= max(p[1], q[1])
+                               and min(p[1], q[1]) <= by2 and runs_back(before[k], p, q)
+                               for k, (bx1, by1, bx2, by2) in enumerate(boxes)):
+                        continue                           # (the room's wall behind it: nothing on its other side)
+                    there = [k for k in lines if ajarmap._on(k, p, q) or ajarmap._on(edge, *k)]
+                    if not there:
+                        m.line(p, q, exact="lower")
+                    for k in there:                        # (a line there without a picture: the sector's own is seen)
+                        if not any(m.lineprops[k].get(t) for t in ("mid", "lower", "upper", "exact", "fit")):
+                            m.lineprops[k]["exact"] = "lower"
 
 
 # --- the door rest ----------------------------------------------------------------------------------------------------
