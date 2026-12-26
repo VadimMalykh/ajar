@@ -78596,3 +78596,22 @@ in after this branch began (`pistol-mends-out-19-20`, `pistol-mends-out-5`; the 
 merged in after these checks). MAP03, 05, 22, 25 and 29 are the same bytes.
 
 **Left**: the choked corner is 70 deep at most, so its heap is steep.
+
+### The last round (2026-12-26)
+
+Two packs. The first is the merge with main 6669652d, on which the whole round was run. While it built, `fought-map25` (test code
+alone) went into main; the second is 3ef2c904, with that in it.
+
+The first pack:
+- MODE 3 140 checks, 5 16, 7 102, 9 66, 10 127, 14 16, 31 27: 0 failed in each.
+- The views to their end: MODE 6 27, 29 34, 8 130, 11 52, 12 64, 17 53, 28 57.
+- mapcheck 16 (the same problems as main's, line for line), thingcheck 0, itemcheck 2 (main's own is the same 2, also with the
+  pistol-start supplies out).
+- `pkgdiff.py` against main's package: MAP28, `map28depottest.zs`, `map28hilltest.zs`, `map28dress.zs`, `mapinfo.txt`, `textures.txt`, the 38
+  new pictures, and `fought-map25`'s files (`zscript.zs`, `fought25.zs`, `foughtwalk.zs`, `map25.zs`), nothing else.
+- All 267 lines with a special or an id as main's; of the things only the four lamps' kind, the twelve brackets and the six station lamps.
+
+The second pack:
+- `pkgdiff.py` against the first: `fought-map25`'s four scripts alone; MAP28's map and every picture the same bytes, the classic package too.
+- MODE 3: 140 checks, 0 failed.
+- MODE 54, the fought walk, once: to the end, 140 checks, 0 failed; 48 fights, died 14 times, 4 fights with nothing left to fire.
