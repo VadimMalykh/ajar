@@ -77554,3 +77554,74 @@ arguments changed; MODE 29 and the fought walk ran with that `map22.zs` put into
 - MAP10: MODE 4 31 checks, 0 failed; MODES 1 and 2 have no `checks=` line and print the same as on main's package; MODE 3 is views.
 - `tools/portalcheck.py --shown`, MAP22 and MAP10: as main's. `tools/ammocount/` has no route by the passage inwards: untouched.
 
+## The fought walk: MAP19's walk (2026-12-26, task fought-map19; a worker on Opus for Claude on Fable)
+
+The next map on the tool, after "The fought walk: MAP20's walk" (above). Test code only: no map, nothing a player meets.
+`tools/fought.sh MAP19 66 <out>`; a run is 65,000 to 68,000 tics, 35 to 40 minutes with other work on the machine (`TIMEOUT=7200` is safe; the 2400 of the script is not).
+
+**How it is wired.** As MAP20's MODE 64. `AjarFoughtWalk.On()` names it, so `ajar.zs` leaves the monsters in; the ambushers stay too (`keepAmbushers`). Mode 1's `Whole` sets him down
+before each frame and sends what it swaps out back to where it leant, so MODE 66 has ops of its own (`FoughtWay`, `map19.zs`), in mode 1's order and with its checks by their names. An op writes down errands
+(`Foot`, `Fetch`, `Bring`, `Enter`, `EnterFar`, `Lap`), `Feet` does them one after the other, and until they are done, and while the hand holds the walk, the ops' clock stands. Mode 1 is untouched. No god mode, no "no target",
+nobody taken out by the test.
+- *The legs*: the level as 135 points and 162 ways between them (`POINTS`, `WAYS`); a way may be one-way (a drop), open only with register N's steel up (`oN`), only with empty hands (the two squeezes, `e`), or lead through one of the
+  building's one-sided doorways (`cA`). The shortest is looked for from where he is, so a fight that took him elsewhere costs nothing. No nearer for four seconds: looked for anew; then given up, and the next check says so.
+- *Every door is carried from frame to frame in his hands*, one at a time. RED 101, then 103; GREEN 112 (taken down by its far side), 102, 113, 111; BLUE 104; TEAL 105 and 106; YELLOW into 113 for GREEN; ORANGE 107 and 108; VIOLET 190, PINK 191.
+- *A crossing* (`CrossTic`): to the point before the frame, straight on, and out of the doorway beyond. Three things a fight does to it are met: he is taken through before his time (that is the crossing), out again by the way he came
+  (in again), or set back into the doorway (on out of it).
+  One a fight takes back is not counted, and after a fight he waits one tic, in which the double turns with him.
+- *The laps* (`LapsTic`): east in the link hall and down in the tower until the pass itself says five and three; one too many, by a fight, is walked back.
+- *The hand's set-back.* When a fight takes him through a door, the hand puts him back where it left the walk; that is no walking, and the double's place (T) would be spoiled by it. `FoughtWaits` puts T back with him. (Seen in the covered way.)
+- *The registers* need the double 35 tics on the plate; if a fight comes, he stands there again after it.
+- *No set-down is left.* The checks are mode 1's by name but for `linkHall_outAtAWalk` (here `linkHall_outAgain`), and five more: GREEN's way back to the pond court and into 111, back through YELLOW, and T after each of the two laps. So 95 checks, not 90.
+
+**On the level's ways**: every leg of mode 1 can be walked as it is built, and every door carried; tried first with the monsters out (all 95 checks held), then with them in.
+
+**Three runs, from the pass hall to the way out** (each left for MAP20 by the night room, 0 of the walk's 95 checks failed). f fights, d deaths, else the least
+health; shells/bullets/rockets spent (no cell was ever fired); an area is where the fight began:
+
+| Area | run 1 | run 2 | run 3 | killed by |
+|---|---|---|---|---|
+| the pass hall | 4f d1, 20/5/0 | 7f, 29, 10/48/0 | 3f, 82, 17/9/0 | shotgun guy |
+| the forecourt | 1f, 100, 2/0/0 | 1f, 34, 3/0/0 | 1f, 100, 2/0/0 | |
+| the covered way | 3f d1, 32/32/0 | 8f d1, 36/14/0 | 3f, 31, 37/26/0 | chaingunner 2 |
+| the lobby | 9f, 27, 12/12/5 | 7f, 27, 6/6/4 | 9f d1, 6/24/0 | spectre |
+| the gallery | 13f d3, 38/54/0 | 13f, 23, 17/48/0 | 14f d2, 43/48/0 | revenant 3, baron 2 |
+| the reading corridor | 31f, 52, 34/66/0 | 12f, 20, 14/126/0 | 16f d2, 20/124/0 | revenant 2 |
+| the lane | 6f, 84, 17/160/0 | 6f, 39, 10/17/10 | 8f, 85, 35/181/0 | |
+| the link vestibule | 7f, 82, 13/13/0 | 4f, 89, 3/36/0 | 12f d1, 13/14/0 | revenant |
+| the stair hall, the grand stair | 7f, 100, 4/96/0 | 9f, 89, 8/94/0 | 7f, 25, 15/1/0 | |
+| the upper corridor, the drawing office, the offices | 17f, 82, 59/0/0 | 16f, 2, 33/61/0 | 12f, 56, 42/16/0 | |
+| the basement's stair room | 10f, 100, 29/81/0 | 10f d1, 24/72/0 | 10f, 98, 43/19/0 | chaingunner |
+| the link hall | 1f, 82, 6/0/0 | 1f, 98, 2/5/0 | 2f, 80, 6/13/0 | |
+| the pond court, the kiosk | 18f d4, 49/74/0 | 15f d5, 68/60/0 | 19f d5, 49/66/0 | archvile 7, hell knight 3, revenant, imp, chaingunner, cacodemon |
+| the tower yard, the water tower | 18f d1, 51/6/6 | 18f d3, 62/6/9 | 14f d2, 33/14/17 | hell knight 2, mancubus, cacodemon, demon, his own shot |
+| the garden | 9f d5, 11/28/8 | 9f d3, 13/34/10 | 17f d1, 25/0/6 | hell knight 4, mancubus 3, demon, revenant |
+| the garden steps, the canteen | 2f, 82, 6/0/0 | 2f, 95, 17/0/0 | 2f d1, 28/0/0 | baron |
+| the east yard, its strongroom | 9f d2, 45/0/6 | 5f d3, 47/0/0 | 8f d4, 20/24/0 | cyberdemon 4, archvile 3, hell knight 2 |
+| In all: fights, deaths | 165, **17** | 143, **16** | 157, **19** | |
+
+Killed 278, 261, 264 (73, 66, 54 of them by each other), taken out 24, 38, 32; never met 3, 5, 4. Tics 68,173, 64,685, 66,378.
+Shells 446, 379, 447 got and 428, 373, 435 spent; bullets 583, 595, 539 got and the start's 50, 627, 627, 579 spent; rockets 56, 60, 57 got and 25, 33, 23 spent; cells 300 got, none spent.
+At the end he holds 18, 6, 12 shells, 6, 18, 10 bullets, 31, 27, 34 rockets and 300 cells.
+
+**He ran dry in every run**: 11, 11 and 16 fights end with nothing he can fire in hand, and 7, 4 and 8 of the deaths are such (19 of 52), with 20 to 50 rockets and 300 cells on him and no gun for them. In two places:
+- *The way back for GREEN and over the balcony* (after the five laps: the link vestibule, the lobby, the gallery, the pond court's near bank), runs 1 and 3. Run 2 came through it with 48 bullets and 48 shells.
+- *The tower yard, from the first ORANGE leaf on, and the garden* to which he goes out of it for desk 4, all three; in run 3 as far as the canteen and the east yard. **This is the place that "MAP19's ammunition counted against its monsters" (task map19-ammo-count) finds short:
+  58 shells, 50 of them in the garden and 8 in the tower yard.** The first place that count does not find short at a fair aim; the hand shoots at more, and from farther, than it reckons with (not measured).
+- What he passes by: the launcher in the upper store (4288,5376), the plasma rifle at the basement's east end (1408,5248), the backpack (1408,3600). Mode 1's way goes to none of them, nor does the walk. The canteen's super shotgun (3456,2624) and the
+  strongroom's launcher (6512,3264) come into his hands only at VIOLET, after both dry places. So these runs say what happens to one who misses them, on the map as it was before any mend for a pistol start.
+
+*Lost in all three*:
+- **The pond court after GREEN is swapped for YELLOW** (3, 5, 5 deaths): what the balcony's fight left, an archvile, hell knights and cacodemons over the water, with 31 to 48 shells and the single shotgun: he lacks a better gun, not shells. The second death takes them out (the tool's rule).
+- **The garden and the tower yard** (6, 6, 3): hell knights, mancubi, demons, 6 of the 15 with nothing to fire and 4 with 2 to 4 shells left; the last three on the way back with PINK, with the launcher.
+- **The east yard at VIOLET** (2, 3, 4): the cyberdemon and an archvile, with 18 to 40 shells, the super shotgun and the launcher just found; in run 3 twice a hell knight before that, on the way in, the first time with nothing to fire.
+
+*Lost in one or two*: the covered way (runs 1 and 2): two chaingunners at the end of a long straight, 14 and 19 shells left. The gallery (runs 1 and 3), dry. The reading corridor in run 3: a revenant. The pass hall in run 1: a shotgun guy, in the first fight. The basement's stair room in run 2.
+
+**What they cannot tell**, beside what the sections before say. The order is mode 1's (VIOLET before PINK, its desks). The hand takes no cover and does not go nearer, and shoots from where it stands: 2,219 tics in the reading corridor in run 1. The secrets are not on the walk.
+Not run: the walk with the guns above fetched, and the walk on the map with its mend (task map19-pistol-mend); after that is merged these numbers are old, the mode is not.
+
+**Checks.** Test code only, no map. A full build of the committed code (33684b80); against main's package at the branch's start (2026-12-26, 00:27) only `map19.zs` and `foughtwalk.zs` (its one line in `On()`) differ, the classic package not at all.
+The three runs above were made on that main package with the two files put in, before the build was done; its 8,606 entries are the build's, byte for byte. On the built package: MAP19 MODE 1: 90 checks, 0 failed, out by the way out, as on main's; MAP24 MODE 62 once: out for MAP25, 76 checks, 0 failed (27 fights, 9 deaths; 3 to 7 in the three runs of its own section).
+Main has moved since (the stairs' walls, in MAP19's wad too; the hand's spare and step code): none of this was run on that.
+Before the three runs, two went the whole way (13 and 18 deaths, 0 and 1 checks failed; both dry in the garden too) and two were stopped: they gave the crossing its four mends. The failed checks were the walk's own doing, none the level's.
