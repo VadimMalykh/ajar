@@ -77699,7 +77699,7 @@ there. So at a step's outer corner the front's band does not go on round onto th
 **Left alone, and why**
 
 - *Named in `own_sides`*: MAP29's well stair, `AJ29WJ` (as high as a step: level already). MAP24's crates before the hatch, `AJDSTOR` (each step a crate, whole from its lid). MAP31's stepped blocks, `AJYBS3`, `B`, `R` (seats' backs: laid level,
-  the lower tiers showed seats cut in half). MAP19's dais, `AJISR3` (a step's face, a nosing at the top and plain below: no ledge inside the side to mend, and laid level the two lower steps lost their nosing).
+  the lower tiers showed seats cut in half). MAP19's dais, `AJISR3` (a step's face, a nosing at the top and plain below: no ledge inside the side to mend, and laid level the two lower steps lost their nosing; no longer opted out since stair-caps, below).
 - *Laid before*: MAP20's, MAP23's and MAP33's flights, MAP25's W3 stair, the Palace foyer's stair of MAP29 and MAP30.
 - *The picture house's hall* (MAP29, MAP30: the walls along its rake): their picture stands on the floor, its foot is to show on every step.
 - *No flights*: beds and sofas (`AJ2S1`, `AJ3S1`), desks (`AJWOOD` 20 beside 24), benches, wrecks and rubble. MAP26 is id's own.
@@ -78020,6 +78020,53 @@ Strict: what lies over 320 off his way is left, all come at his first shot, the 
 and one thing more, nothing else; `cvarinfo.txt`, `zscript/foughtwalk.zs` and `zscript/map23.zs` differ because main's merge fought-map23-hall is not in this worktree yet; `ajar-classic.pk3` identical. mapcheck, thingcheck and itemcheck on `map_paper`: 0 problems each, as main (555 things, main 554; 207 monsters, 3 secret sectors).
 MAP19 MODE 1, 2, 3, 5, 6 (`TIMEOUT=1200`): 90, 60, 55, 39, 17 checks, 0 failed, the same numbers on main's package. MODE 4 and 7 only take pictures and print no `checks=` line: both ran to `viewsDone=1` on both packages. Not played by hand or by the fought walk.
 
+## The steps' top edge on the side (task stair-caps, 2026-12-26)
+
+**What was seen**, in the pictures after stair-sides: a picture whose top rows are a tread's edge (a light band and a dark line, a metal strip, a nosing) showed that edge on the flight's side at the top step only. Each step's front has it, so the
+band stopped at the step's outer corner and the side's top edge was bare (MAP24's tiled stair THEN, the court's stone steps of MAP07 and MAP28).
+
+**The rule now.** Along a flight's open side every step shows the picture's cap on its own top edge, and below it the courses run level through the flight as before. A picture with a band along its top that is a step's edge is named in `CAPS` in
+`tools/stairside.py` (its rows, the picture's height; new ones at the end); nothing else is needed. A joint in masonry, or a panel's edge where the wall only goes on, is no cap.
+
+How: a lower step's side gets a picture made from the wall's: its top rows on the step's edge, under them the row that the level run has there. The name says how it is made: `AJ_`, the picture's letter (its place in `CAPS`), three digits (how
+far the step lies under the height the run is laid from, within the picture's height), one digit (its height in 64s). The maps are written first; `tools/build_gen.py` then makes the pictures the maps name, `tools/classic.py` those that `ajar.pk3`
+does not have. The line keeps its x offset (the made picture is as wide), and its y offset hangs the picture from the step's own top. `stairside.py <pk3>` lists such a flight as "caps".
+
+| picture | cap | where |
+|---|---|---|
+| `AJ6XP`, the museum's stone | 4 | MAP06's steps at (640, 1776..1968); MAP07 and MAP28 at both times: the court's steps and the ravine's west steps |
+| `AJ8PL3`, the shopping centre's stone, night | 4 | MAP08 (-160..96, 1120) |
+| `AJISR3`, the Institute's riser, look 3 | 4 | MAP19's dais, both sides (no longer in `own_sides`: the nosing on all three steps, as it was, the rows under it plain) |
+| `AJILA2`, the apparatus rooms' tiles, look 2 | 4 | MAP24's hoist stair THEN, both sides; MAP25's long stair (6112, -4128..-3632), also in the classic package; the lab BEFORE |
+| `AJILB2`, the lobby's boards, look 2 | 6 | the lab PIECE (classic package) |
+| `AJWOOD`, boards | 2 | MAP25's stage steps, both sides, also in the classic package |
+
+Pictures made: 51 in `ajar.pk3` (MAP06 5, MAP07 12, MAP08 7, MAP19 2, MAP24 4, MAP25 18, MAP28 12, BEFORE 7; maps share them), 4 more in the classic package (PIECE).
+
+**Left as it is, and why**
+
+- `AJILA3` (MAP24's hoist stair NOW, MAP25): stained plaster, nothing along its top. The tiles with the strip are `AJILA2`, THEN. `AJIAR3`, `AJILB3`, `AJ7XR`, `AJBRICK`, `TANROCK2`, `AJYSD1` and `3`: plain, or masonry. `AJTRIM` repeats every 16.
+- `AJWALL` (the labs CREW and LAST): the joint between two wall panels, not an edge.
+- MAP20's `AJVSB`, `AJVPL`, `AJLH000`: riveted ironwork 16 high along the wall's top, as high as a whole step.
+- MAP21's own flank pictures; the other `own_sides`; one-sided walls beside a shut-in flight.
+- *The run's own repeats of the cap stay* (every 64 under the flight's top in the 64-high pictures: a level band through the flight, there since stair-sides). Where a step's top lies just over one, the two bands are close together: MAP06's lowest
+  step (4 between their tops), the court's steps at 100 (4) and 40 (8), MAP08's the same.
+
+**MAP28's lowest court step** (at both times). In the first pictures its *front*, then under the iron gate, had no band (MAP07's has), and the side's band ended at that corner: the gate's line was lower-unpegged for the gate's sake, so the
+wall under it was laid from the court's sky (512) down and showed the stone's rows 44 to 63. `map28-steps-dress`, merged into main meanwhile, has moved the gate to the steps' head, where both floors are 160 and no wall is under it. The first
+step's front is a plain line again, hung from its own top as MAP07's, and shows the band: main's merge mends it, no code was changed for it. (A gate or rail set on a step's front again needs `floorpeg=True` beside `dontpegbottom`.)
+
+**The checks**, on a full build:
+
+- Against main's package (707dd951), every record compared: in ajar.pk3 eight maps differ, in 103 sidedefs, their `texturebottom` and `offsety_bottom` alone (MAP19's four the name alone), all on the flights above; 51 pictures new; every other entry
+  identical. In the classic package MAP25 and PIECE, 31 sidedefs, and 4 pictures.
+- `bandcheck.py` (it counts a made picture as the one it is made from, and two walls whose caps meet at one height as going on), on both packages: the STEPs of the capped pictures in the eight maps 116 before, 24 after, all STEPs there 891 and 799,
+  none new. What is left of the 24 are piers, landings and walls beside, and MAP28's two fronts above (gone with main's merge). `--stairs`: 94 before, 90 after (the dais's four gone).
+- Pictures before and after of every flight in the table, from the side and from before its low end, looked at (`tools/end_shots.sh` with a `LIST` of places).
+- The same place the same: the court's steps and the ravine's west steps of MAP07 and of MAP28 at both times have the same picture at each height (MAP28's THEN has two of the ravine's lines cut in two, at the moonlight's edge).
+- Smoke, 0 failed: MAP28 MODE 10 127, MAP24 MODE 1 77, MAP19 MODE 1 90, MAP07 MODE 1 38 passed, levelExited; the counts they had.
+- After main's merge (09da77f1; main at c54ff366, `map28-steps-dress` and `map10-key2-needed` in it), a full build against main's package: the same 8 maps, 103 sidedefs and 51 pictures, nothing else (classic: MAP25, PIECE, 4 pictures).
+  `bandcheck.py` MAP28: no `AJ6XP` STEP left (26 on main's). The lowest step's corner looked at from the front and aslant, at both times and in MAP07: the band goes round it. MAP28 MODE 10 127, 0 failed.
 ## MAP20: the plasma rifle and box of shells on the walkway, as built (2026-12-26, task map20-pistol-mend; a worker on Opus for Claude on Fable)
 
 The mend 1 of "MAP20's ammunition counted against its monsters" (above). Two things on every skill (`tools/map_highwater.py`, "for a pistol start"), placed after every other thing, so that none before moves;

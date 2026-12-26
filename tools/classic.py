@@ -1499,9 +1499,11 @@ def build(out=os.environ.get("AJAR_CLASSIC_OUT") or "build/ajar-classic.pk3"):
         t = time.time()
         made = levels(wadf, xl, only)
         print(f"time: classic levels made: {time.time() - t:.1f} s", flush=True)
+        caps = set()
         for name, (pieces, own) in made.items():
             t = time.time()
             text = textmap(pieces, own)
+            caps |= stairside.cap_names(text.encode())
             z.writestr(f"maps/{name}.wad", wad(name, text))
             print(f"{name}: {len(text) // 1024} KB of TEXTMAP; " + "; ".join(
                 f"{p.name} at ({p.dx}, {p.dy}) spans {p.bounds()}, tags {p.number * TAG_BASE}+"
@@ -1531,6 +1533,21 @@ def build(out=os.environ.get("AJAR_CLASSIC_OUT") or "build/ajar-classic.pk3"):
             for name, data in sorted(onside_slope.bake(onside_slope.IwadPics(wadf.data)).items()):
                 z.writestr(name, data)
         print(f"time: classic onside bake: {time.time() - t:.1f} s", flush=True)
+        # the sides of stairs whose picture has a cap (tools/stairside.py): the pictures these maps name and ajar.pk3,
+        # loaded before this package, does not hold
+        import gfx
+        plain = os.environ.get("AJAR_OUT") or "build/ajar.pk3"
+        if caps:
+            with zipfile.ZipFile(plain) as a:
+                def there(name):
+                    try:
+                        return a.getinfo(f"textures/{name}.png")
+                    except KeyError:
+                        return None
+                caps = {n for n in caps if not there(n)}
+                for name, im in stairside.cap_pictures(caps, lambda tex: gfx.unpng(a.read(f"textures/{tex}.png"))).items():
+                    z.writestr(f"textures/{name}.png", im.png())
+            print(f"stairs' caps (tools/stairside.py): {len(caps)} pictures more than {plain} has", flush=True)
     print(f"built {out} from {IWAD} in {time.time() - t0:.1f} s")
 
 

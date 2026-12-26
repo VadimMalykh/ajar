@@ -7,6 +7,13 @@ the side read as stacked blocks. level() lays the picture by height along the wh
 landing down (that one keeps what it shows), so that the courses run level through it and the steps only cut the wall.
 The fronts of the steps are other lines and are not touched.
 
+A picture with a band along its top (a cap: the tread's edge, a nosing) is named in CAPS (task stair-caps, 2026-12-26):
+laid level alone it showed its band on the side at the top step only, while each step's front has it, so the band
+stopped at the step's outer corner. Along a flight's side every lower step gets a picture made from it: the cap on the
+step's own top edge, below it what the level run shows there. The picture's name says how it is made (cap_name), so the
+builds make the ones the written maps name (cap_pictures: tools/build_gen.py, tools/classic.py), and nothing is kept
+between the two. A flight its generator has laid level itself (MAP25's long stair, lower-unpegged) gets the caps too.
+
 udmf.Map.textmap() calls it on every map as it is written, tools/classic.py records() on Ajar's own part of the joined
 maps (id's pieces there are id's), so a new stair needs nothing. What is a flight: lines end to end on one straight line,
 the same way round, with the same picture, whose tops go up (or down) step by step by the same rise (RISE, one more or
@@ -23,9 +30,57 @@ Map.own_sides: a picture's name (one made to fit its step), or a stretch of wall
   python3 tools/stairside.py build/ajar.pk3 [MAP ...]     lists the flights and how each one's side is laid
 """
 import math
+import re
 
 RISE = (4, 24)          # a step's height
 TREAD = 16              # and its depth, at the least (rubble and broken walls go in smaller pieces)
+
+# The pictures with a band along their top that is a step's edge: name: (its rows, the picture's height). Not a course's
+# joint in masonry or boards' and panels' edges where the wall only goes on. New ones at the end: a picture's place here is
+# in the names of what is made from it.
+CAPS = {
+    "AJ6XP": (4, 64),       # the museum's stone (MAP06, MAP07, MAP28): a light edge, a dark line under it
+    "AJ8PL3": (4, 64),      # the shopping centre's stone, night (MAP08): the same
+    "AJISR3": (4, 64),      # the Institute's riser, look 3 (MAP19's dais): its nosing
+    "AJILA2": (4, 256),     # the apparatus rooms' tiles, look 2 (MAP24's THEN, MAP25's): the metal strip over them
+    "AJILB2": (6, 256),     # the lobby's boards, look 2 (the classic package's PIECE): the same
+    "AJWOOD": (2, 64),      # boards (MAP25's stage): their dark edge
+}
+CAP_ROWS = 64               # a made picture is a multiple of this high
+_CAP_NAME = re.compile(r"AJ_([A-Z])(\d{3})([1-9])")
+
+
+def cap_name(tex, d, h):
+    """The picture of a side `h` high whose top lies `d` under its flight's: `tex`'s cap, and under it `tex` from row d on."""
+    return f"AJ_{chr(65 + list(CAPS).index(tex))}{d % CAPS[tex][1]:03d}{max(1, math.ceil(h / CAP_ROWS))}"
+
+
+def cap_of(name):
+    """(the picture, d, rows) of a cap_name(), or None."""
+    k = _CAP_NAME.fullmatch(name)
+    return k and (list(CAPS)[ord(k[1]) - 65], int(k[2]), int(k[3]) * CAP_ROWS)
+
+
+def cap_names(text):
+    """The made pictures a map (its TEXTMAP or wad, bytes) names."""
+    return {k[1].decode() for k in re.finditer(b'"(' + _CAP_NAME.pattern.encode() + b')"', text)}
+
+
+def cap_pictures(names, picture):
+    """{name: Img}: the made pictures `names`. picture(tex) is the picture `tex`, an Img."""
+    import gfx
+    out = {}
+    for name in sorted(names):
+        tex, d, rows = cap_of(name)
+        src, (cap, high) = picture(tex), CAPS[tex]
+        if src.h != high:
+            raise SystemExit(f"tools/stairside.py CAPS: {tex} is {src.h} high, not {high}")
+        im = gfx.Img(src.w, rows)
+        for y in range(rows):
+            at = y if y < cap else (y + d) % high
+            im.px[y * src.w:(y + 1) * src.w] = [list(p) for p in src.px[at * src.w:(at + 1) * src.w]]
+        out[name] = im
+    return out
 
 
 def _pieces(verts, lines, sides, sectors):
@@ -58,10 +113,14 @@ def _pieces(verts, lines, sides, sectors):
                 own = ref = ceil
             if tex == "-":
                 continue
+            made = cap_of(tex)
+            if made:                            # it shows what its picture shows laid d higher
+                tex = made[0]
+                ref += made[1]
             ref += sd.get("offsety_" + part, 0) + sd.get("offsety", 0)
             n = math.dist(a, b)
             out.append(dict(a=a, b=b, dir=(round((b[0] - a[0]) / n, 4), round((b[1] - a[1]) / n, 4)), tex=tex, part=part,
-                            top=top, foot=foot, own=own, ref=ref, scaled="scaley_" + part in sd, side=sd, line=li))
+                            top=top, foot=foot, own=own, ref=ref, scaled="scaley_" + part in sd, made=bool(made), side=sd, line=li))
     return out
 
 
@@ -138,13 +197,15 @@ def _kept(p, own_sides):
 
 def flights(verts, lines, sides, sectors, own_sides=()):
     """[(how, steps)]: "hung" (each step's piece from its own top: what level() mends), "level" (nothing to do),
-    "laid" (somebody has laid it) or "own" (named in own_sides)."""
+    "caps" (level, with the picture's cap on every step), "laid" (somebody has laid it) or "own" (named in own_sides)."""
     out = []
     for run in _chains(_pieces(verts, lines, sides, sectors)):
         for steps in _flights(run):
             ps = [p for st in steps for p in st]
             if any(_kept(p, own_sides) for p in ps):
                 how = "own"
+            elif any(p["made"] for p in ps):
+                how = "caps" if len({p["ref"] % CAPS[p["tex"]][1] for p in ps}) == 1 else "laid"
             elif len({p["ref"] for p in ps}) == 1:
                 how = "level"
             elif any(p["scaled"] or abs(p["ref"] - p["own"]) > 0.01 for p in ps):
@@ -156,16 +217,23 @@ def flights(verts, lines, sides, sectors, own_sides=()):
 
 
 def level(verts, lines, sides, sectors, own_sides=()):
-    """Lays the pictures of the sides (dicts, changed in place) by height along each flight. Returns the flights laid."""
+    """Lays the pictures of the sides (dicts, changed in place) by height along each flight; a picture of CAPS keeps its
+    cap on every step (a made picture, hung from the step's top as the one it takes the place of). Returns the flights laid."""
     laid = []
     for how, steps in flights(verts, lines, sides, sectors, own_sides):
-        if how != "hung":
-            continue
+        ps = [p for st in steps for p in st]
         top = max(steps, key=lambda st: st[0]["top"])[0]["ref"]
-        for p in (p for st in steps for p in st):
-            if p["ref"] != top:
+        cap = ps[0]["tex"] in CAPS and ps[0]["part"] == "bottom" and not any(p["scaled"] for p in ps)
+        if how != "hung" and not (how == "level" and cap):      # (level already, by its generator: the caps alone)
+            continue
+        for p in ps:
+            to = top                            # the height its picture is to begin at
+            if cap and (top - p["own"]) % CAPS[p["tex"]][1]:
+                p["side"]["texturebottom"] = cap_name(p["tex"], int(top - p["own"]), p["top"] - p["foot"])
+                to = p["own"]
+            if p["ref"] != to:
                 key = "offsety_" + p["part"]
-                p["side"][key] = float(p["side"].get(key, 0.0) + top - p["ref"])
+                p["side"][key] = float(p["side"].get(key, 0.0) + to - p["ref"])
         laid.append(steps)
     return laid
 
