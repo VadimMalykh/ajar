@@ -217,7 +217,7 @@ for (_x1, _y1, _x2, _y2), _front in zip(SHELVES, ("AJ5LPA", "AJ5LPB")):         
     m.line((_x1, _y2), (_x2, _y2), lower=_front, exact="lower")                   # end cuts the east one's line)
     for _x in (_x1, _x2):
         m.line((_x, _y1), (_x, _y2), lower="AJ5LPE", exact="lower")
-for _x, _y, _what in ((1002, 31, early.HATBOX), (1050, 29, early.HANDLAMP), (1243, 31, early.KITBAG)):    # on their tops
+for _x, _y, _what in ((1002, 32, early.HATBOX), (1050, 32, early.HANDLAMP), (1243, 32, early.KITBAG)):    # on their tops
     m.thing(_x, _y, early.PROP_T, args=(_what,), scalex=early.TOP_SCALE, scaley=early.TOP_SCALE)
 ajarmap.roomdoor(m, (1056, 256), (1120, 256), (0, -1), 0, keys="12", line_id=301, skin=DOOR)
 # the lockers, through a hole behind the counter: PINK hangs here
