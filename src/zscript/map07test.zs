@@ -244,13 +244,15 @@ class SmallHoursPathTest : EventHandler
 			}
 		}
 	}
-	void Tell(string where) { Console.Printf("AJARTEST info over the wall, %s: %d pairs, %d see, %d hit", where, pairsTried, seen, hit); seen = hit = pairsTried = 0; }
+	// `most`: the pairs that see each other with the building's front in the wall's place (main, 2026-12-26), all through the hole
+	void Tell(string where, int most) { Check("seenNoMoreOverTheWall", seen <= most, String.Format("%s: %d of %d", where, seen, most)); Console.Printf("AJARTEST info over the wall, %s: %d pairs, %d see, %d hit", where, pairsTried, seen, hit); seen = hit = pairsTried = 0; }
 	static const double WALLVIEWS[] = {
 		-1088, 1500, 0, 90, 0,   -1050, 1740, 0, 160, 0,   -1030, 1970, 0, 235, 0,   -1140, 1705, 0, 50, 0,   -1088, 1800, 0, 90, 0,
 		-1088, 1985, 0, 270, 0,  -900, 1824, 0, 180, 0,    -1100, 1824, 0, 0, 0,     -1060, 1888, 0, 180, 0,  -1120, 1792, 0, 180, 0,
 		-1140, 1840, 0, 90, -50, -1400, 1800, 0, 0, 0,     -1220, 1850, 0, 180, 0,   -1300, 1840, 0, 90, -60, -970, 1676, 0, 125, 15,
 		-880, 1676, 0, 150, 10,  -1020, 1840, 330, 180, 50, -1300, 1740, 330, 45, 50, -700, 1850, 330, 180, 20, -900, 2150, 0, 235, 0,
-		-970, 2300, 0, 262, 0,   -700, 2380, 0, 235, 0,    -640, 1990, 0, 212, 0,    -1010, 2100, 260, 225, 25, -200, 2380, 0, 218, 0 };
+		-970, 2300, 0, 262, 0,   -700, 2380, 0, 235, 0,    -640, 1990, 0, 212, 0,    -1010, 2100, 260, 225, 25, -200, 2380, 0, 218, 0,   -432, 1744, 0, 180, 0,
+		-940, 1900, 0, 262, 20,  -1040, 1990, 0, 285, 0,   -1088, 1400, 0, 60, 0,    -1088, 1560, 0, 90, -30,  -860, 1790, 0, 215, 0 };
 	void Wall07(Actor mo)
 	{
 		if (Seg(15)) {}
@@ -287,15 +289,17 @@ class SmallHoursPathTest : EventHandler
 			Actor one = Actor.Spawn("DoomImp", (-1088, 1720, 0)), two = Actor.Spawn("DoomImp", (-700, 1850, 0));
 			one.tics = -1; two.tics = -1;
 			for (int x = -960; x <= -490; x += 47) for (int y = 1720; y <= 1980; y += 52) Across(one, two, (x, y, 0));
-			Tell("the court's floor");
+			Tell("the court's floor", 404);
 			for (int y = 1712; y <= 1968; y += 32) Across(one, two, (-432, y, FloorAt((-432, y))));
-			Tell("the steps");
+			Tell("the steps", 46);
 			for (int x = -968; x <= -420; x += 32) for (int y = 1576; y <= 1672; y += 32) Across(one, two, (x, y, 160));
-			Tell("the roof's north edge");
+			Tell("the roof's north edge", 106);
 			for (int x = -960; x <= -300; x += 60) for (int y = 2030; y <= 2380; y += 58) Across(one, two, (x, y, 0));
-			Tell("the hillside");
+			Tell("the hillside", 217);
 			for (int x = -950; x <= -490; x += 92) for (int y = 1730; y <= 2300; y += 95) for (int z = 120; z <= 420; z += 100) Across(one, two, (x, y, z));
-			Tell("the air over the court and the hillside");
+			Tell("the air over the court and the hillside", 340);
+			Check("glowEndsAtTheWall", SmallHoursGlow.Share((-980, 1824, 0)) == 0 && SmallHoursGlow.Share((-432, 1744, 160)) == 0
+				&& SmallHoursGlow.Share((-1010, 1824, 0)) == 1 && SmallHoursGlow.Share((-600, 300, 0)) == 1);
 			one.ClearCounters(); two.ClearCounters();
 			one.Destroy(); two.Destroy();
 			mo.bInvisible = true;

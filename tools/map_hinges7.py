@@ -342,11 +342,12 @@ UNSEEN = dict(blockeverything=True, sideuser={"nodecals": True})   # along the m
 #                                                    or flies over the wall (the stile's hole is as it was)
 
 
-def roofed(k, tag, lo, hi, light, side, bottom, top, flags=0, **own):
-    """A 3D floor `lo`..`hi` in the sectors tagged `tag`: its control sector, the `k`th in a row behind the shed."""
+def roofed(k, tag, lo, hi, light, side, bottom, top, flags=0, alpha=255, **own):
+    """A 3D floor `lo`..`hi` in the sectors tagged `tag`: its control sector, the `k`th in a row behind the shed.
+    `alpha` 0: solid, and not drawn."""
     x, y = -1248 - 64 * k, 1968
     m.sector(rect(x, y, x + 32, y + 24), floor=lo, ceil=hi, light=light, wall=side, ftex=bottom, ctex=top, **own)
-    m.line((x, y), (x, y + 24), special=160, args=(tag, 1, flags, 255), dontdraw=True)
+    m.line((x, y), (x, y + 24), special=160, args=(tag, 1, flags, alpha), dontdraw=True)
     for p, q in (((x, y + 24), (x + 32, y + 24)), ((x + 32, y + 24), (x + 32, y)), ((x + 32, y), (x, y))):
         m.line(p, q, dontdraw=True)
     return (x, y), (x, y + 24)
@@ -405,7 +406,7 @@ def garden_lane():
     for y in (1856, 1920):
         m.line((x2, y), (x, y), lower=HOLE, sideuser={"offsety_bottom": 96.0 - WALL_H})
     # the room's walls, its bell in the far one
-    for box in ((-1456, 1728, -1440, 1952), (-1440, 1728, -1256, 1744), (-1440, 1936, x2, 1952)):
+    for box in ((-1456, 1728, -1440, 1952), (-1440, 1728, x2, 1744), (-1440, 1936, x2, 1952)):
         m.sector(rect(*box), **BEHIND)
     down = {"offsety_bottom": 112.0 - WALL_H}
     m.cut((-1440, 1856), (-1440, 1920))
@@ -415,9 +416,7 @@ def garden_lane():
     m.line((-1440, 1856), (-1440, 1920), special=37, args=(SHED, 32, 108), impact=True, lower="AJTARG6" if LOOK else "AJTARG",
            exact="lower", sideuser=down, blocking=True)
     # what closes the wall's top north and south of the shed
-    # (south of it the west wing's end, its north face to x -1256 as MAP28's building has one there: open to it)
-    m.sector(rect(-1256, 1696, x2, 1744), **WALL_TOP)
-    m.sector(rect(-1262, 1696, -1256, 1728), **BEHIND)
+    m.sector(rect(-1200, 1696, x2, 1728), **BEHIND)
     m.sector(rect(-1200, 1952, x2, 2016), **BEHIND)
     # the roofs (the leaf's control sector the nearest: its sound comes from there)
     door = dict(id=SHED, raw=dict(soundsequence="DoorOpenNormal"))
@@ -461,12 +460,16 @@ def garden_wall():
         m.sector(rect(x1, 1800, x1 + 8, 1848), **hole)
         for y in (1800, 1848):
             m.line((x1, y), (x1 + 8, y), lower="AJTRIM")
-    m.line((x, 1800), (x, 1848), id=ajarmap.SQUEEZE, blockmonsters=True, headcol=8)
-    m.line((x2, 1800), (x2, 1848), headcol=8)
+    # (no decals on the leaf: they would be hung in the air over it too)
+    m.line((x, 1800), (x, 1848), id=ajarmap.SQUEEZE, blockmonsters=True, headcol=8, sideuser={"nodecals": True})
+    m.line((x2, 1800), (x2, 1848), headcol=8, sideuser={"nodecals": True})
     m.cut((mid, 1824))                                               # its treetops, over the leaf: its own faces' lines
     for y1, col in ((1800, 8), (1824, 0)):                           # have the leaf's picture to lay
         m.line((mid, y1), (mid, y1 + 24), midraise=WALL_H, headcol=col, **trees)
     roofed(5, STILE_SLAB, 64, WALL_H, 110, "AJ28HSO", "AJTRIMF", ROOFF)
+    # over the leaf the hole's sectors are open air: closed unseen to the sky (UNSEEN's line cannot run through the hole),
+    # for the hill's cacodemon and lost souls and the roof's two cacodemons, who fly
+    roofed(6, STILE_SLAB, WALL_H, 512, NIGHT, "-", "AJTRIMF", "AJTRIMF", 1, 0)
 
 
 def garden_north():
@@ -483,6 +486,7 @@ def garden_north():
     m.sector([(-1184, mid), (-1184, y2 - 1), (-1136, y2 - 1), (-1104, y2), (-1104, mid)], **BEHIND)
     crest((-1184, mid), (-1008, mid), **UNSEEN)
     m.line((-1008, y), (-1008, y2), **UNSEEN)
+    m.line((-1008, y), (-1000, y), **UNSEEN)                          # (joins it to garden_wall()'s)
     m.line((-992, y), (-992, y2), **trees)
     m.cut((-1072, y2))
     m.line((-1072, y2), (-992, y2), **trees)
@@ -548,6 +552,10 @@ fit((-1168, 448, -1008, 2000), [
     ((-1168, 1728, -1104, 1952), dict(id=PORCH_SLAB)),                       # before the shed: garden_lane()'s porch
     ((-1072, 1152, -1008, 1280), dict(CRATE, floor=48)),                     # crates
     ((-1168, 1408, -1104, 1472), dict(CRATE, floor=48)),
+    # where the low stretch begins the building goes over the lane, from the garden wall's height up: seen from the court
+    # its north face closes the lane's gap between the roof's wall and the west wing, as MAP28's building does there
+    # (lift: its walls laid from the sky, as the lane's)
+    ((-1168, 1632, -1008, 1696), dict(ceil=WALL_H, ctex=PORCH, lift=WALL_H - 512)),
 ], floor=0, light=NIGHT, ftex=PAVE, **BUILT)
 windows(-1168, (960, 1088, 1216, 1536), "y")                                 # the west wing
 # the boiler house: bolted inside, and one of the places a Stray door opens onto.
