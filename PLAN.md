@@ -77762,3 +77762,8 @@ thrown by the test, so that a slide is in every run), MAP22 MODE 25 `killedThenB
   shot (NOINTERACTION), and its AFTER twin was unsteady before; taken as chance, not proved.
 - The labs, as on main's package, 0 failed: BEFORE 3 15, 5 32; HINGE 5 5; KENNEL 1 30, 2 44, 3 16; THEN 3 17; PIECE 3 11.
 - MAP34 MODE 1 has no `checks=` line and leaves no bones: it proves nothing here.
+
+**The last round of both, joined (2026-12-26, task `map10-key2-needed` with `map22-bones-check` in it; main at 707dd951, bus-ends and stair-sides in it).** `wt.sh pack` at 7d2d451d.
+`tools/pkgdiff.py` against main's package: 7 entries differ and no other, `mapinfo.txt`, `maps/MAP10.wad` (the leaf's sector), `zscript/ajar.zs`, `map10test.zs`, `map22.zs`, `map23.zs`, `then.zs`.
+`tools/keyways22.py`: MAP10 0 ways round (main's package before: 1, key 2's), MAP22 0. Smoke, 0 failed in each: MAP10 MODE 4 31 checks, 5 16, 6 3; MAP22 MODE 1 128, 25 24, 28 30, 29 23, 30 8.
+On the pack before main brought bus-ends (afa20ea1) also: MAP22 MODE 28 three times, MAP23 MODE 2 57, and MAP27 MODE 11 six times 50 checks, 0 failed (the worker's one `warEveChasmDoorShotsCross` in 5 did not come again).
