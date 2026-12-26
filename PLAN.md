@@ -78539,3 +78539,64 @@ machine by itself (Owed, MAP25); whether MAP28's box of shells on the 13th goes 
 
 **Seen, not mended** (from the session before, still so): MAP30 MODE 27 `godsMancubusHitsTheStage` fails in some runs;
 MAP23 MODE 1 `guardsShutIn` in 1 run of 3.
+
+## The Institute's plate on the frames and the sites' emblems (2026-12-26, a worker on Opus for the session on Fable)
+
+Two things of the story seen in maps 1 to 10 long before they are explained (task `early-plates`). Nothing in them is used,
+no geometry moves (MAP07's wall right of the frame has one vertex more): pictures on walls that were there.
+
+**The property plate.** A small brass plate, 14 by 11, two screws, the mark "a door ajar in a ring" (the stamp of
+`gfx_secondfix.works_order`): the leaf aslant, raised and polished, with its knob; dark are the frame's outline and the
+opening alone. (A first drawing had the leaf dark: it read as a keyhole.) It is on every usual steel frame of maps 1 to
+10 (`AJTRIM`, `ajarmap.recess()`), the Institute's mark of ownership; the black, raw, arch and brass
+frames have none, nor has any frame that stands only in maps 11 on.
+- `recess(..., plate=True)`: on the steel over the mouth, its middle 8 over the opening (texture `AJTRPH`, the mouth line's
+  upper; it repeats nowhere up to 448).
+- `recess(..., plate="jamb")`: on the right jamb, its middle 48 over the floor (`AJTRPL`), where the wall over the mouth is
+  the room's own and not steel: MAP01 103; MAP04 102, 103, 104; MAP10 101, 102 (the bus), 114, 116. In the bus's body the
+  jamb is a lower texture under the roof at 144: `bus_body()` lays it from the lintel (`lowery`).
+- `recess()` refuses the plate on any other kind of frame.
+- MAP09's hatch door swaps the mouth's upper for the leaf over the hatch and the steel over that (`hatch.zs`, "AJHX" and the
+  trim's name past AJ): `AJHXTRPH` is that picture with the plate, so the plate stays put, hung or off.
+- `onside_slope.py` bakes plain `AJTRIM` for MAP26's lying frame: not one of these, no plate.
+
+**The sites' emblems.** What MAP25's field trials room has over each site's test doorway (`gfx_theatre25.plate`) hangs on
+the wall right of that site's first frame, 101, forty years older: the same picture, 40 by 38, without its lamp; the enamel
+dulled and chalky, a chip or two to the iron, one screw's rust run down. MAP01 the pencil card of the cell, pinned up
+(`AJSITE1`), MAP02 the bed, MAP03 the masks, MAP05 the locomotive, MAP06 the pediment and columns, MAP07 the dome.
+`ajarmap.site_plate(m, a, b, which)` puts the picture on the whole piece of wall; the picture is the map's own wall there
+with the plate on it (`gfx_early.SITES`), so no seam. Middle 48 over the floor; MAP02's 84, over the candelabrum that
+stands before that wall. MAP07's plate hangs over the edge of the porch: `AJSITE7A` and `7B`, two walls. MAP04, 08, 09 and
+10 have no site in the trials room and no emblem.
+
+**Painter:** `tools/gfx_early.py`, at four pixels a unit (patches `AJTRP4`, `AJTRPHH`, `AJTRPLH`, `AJSITE1H` to `6H`, `7P`,
+`7Q`, `AJHXTRPP`; `textures.txt` at a scale of 4 with WorldPanning, else a wall cut in two shows the picture twice).
+`gfx.py` has one call more, at the end of `make_all`.
+
+**Other maps that build the same places:**
+
+| map | the frames' plate | the emblem |
+|---|---|---|
+| MAP10 | its own four, on the jamb | hotel, theatre, station (NOW) |
+| MAP22 | the bus's two frames, MAP10's, NOW and THEN | hotel, station, theatre NOW; none THEN (`nailed=False`) |
+| MAP25 | the booth's frame (MAP03's 105), on the jamb: over it is the fresh plaster | none: THEN |
+| MAP28 | none: raw or its own frames | none: the 13th, before the fitting (no file of it touched) |
+| MAP29 | none: its own frames | none |
+| MAP30 | MAP01's four (cell, hall, gallery, pit) NOW; AFTER the two cells, the hall and the pit | the card in the cell NOW; AFTER none (`card=False`), the lifted places AFTER none (`emblems=False`: their walls have another look) |
+| LOOP | as MAP30 | as MAP30 |
+| title, FLOOD | MAP01's four | the cell's card |
+
+`ajarmap.excerpt(emblems=None)`: the emblem comes along with NOW's copies (as `nailed`), True or False says it outright.
+
+**Checks** (the code of 17ef19bf, a quick build into scratch).
+- The build: exit 0, its own checks green.
+- `tools/pkgdiff.py` against main's packages: of the maps MAP01 to MAP10, MAP22, MAP25, MAP30, TITLEMAP, LOOP and FLOOD
+  differ, in sidedefs alone; ten textures and their eleven patches are new; in the classic package MAP25 alone, one
+  sidedef. Everything else that differs is `map28-mends`, merged into main (812013c7) after this branch was cut: MAP28, its
+  pictures and scripts, `mapinfo.txt`. This branch's MAP28 is byte for byte what it was before.
+- Smoke, 0 failed in each: MAP01 to MAP09 MODE 1, check for check the lines of main's package (10, 23, 17, 23, 28, 39, 38,
+  57 and 43; only MAP08's prints a total, 53), so LOOP MODE 1 (68) and FLOOD MODE 1 (6); MAP10 MODE 3 (16, out by the
+  exit), 4 (31), 5 (16), 6 (3) (its MODE 1 has no checks); MAP22 MODE 1 (128) and 25 (24); MAP25 MODE 1 (131); MAP30 MODE 1
+  (34) and 2 (69).
+- Pictures looked at: every first frame, the jambs, the hatch hung and off, each map of the table that shows a plate but
+  the title and the labs (MAP01's cell by the same call).
