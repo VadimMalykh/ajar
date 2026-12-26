@@ -782,7 +782,8 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
             m.lineprops[key]["mid"] = clock + "N"
     mouth = station[0]
     assert {mouth[0], mouth[1]} == {th.P(S5((352, 0))), th.P(S5((416, 0)))}, station
-    ajarmap.doorway(m, DOORWAY5, th.P(a5), th.P(b5), (0, 1), 0, *mouth)
+    ajarmap.doorway(m, DOORWAY5, th.P(a5), th.P(b5), (0, 1), 0, *mouth,
+                    a_bus=dict(livery="E", behind=12, head="plain", line=5))
     m.things[-1]["y"] = th.P(Z((192, 24)))[1]       # its leafless door behind the blind (its box from the blind on), not before the mouth
     t.used(150 + DOORWAY5, f"LINE 5's doorway {DOORWAY5}")
     t.used(250 + DOORWAY5, f"LINE 5's doorway {DOORWAY5}, its far end")
@@ -802,7 +803,8 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
                                                       STORE_TAG=STORE_TAG, STORE_VOICE=STORE_VOICE,
                                                       LOCKED_TID=LOCKED_TID, VOICE_T=VOICE_T)
     d2_first = len(m.sectors)
-    ajarmap.doorway(m, DOORWAY2, th.P(a2), th.P(b2), (0, 1), 0, *mouth2)
+    ajarmap.doorway(m, DOORWAY2, th.P(a2), th.P(b2), (0, 1), 0, *mouth2,
+                    a_bus=dict(livery="E", behind=12, head="plain", line=2), own_far=True)
     dress_mouth2(m, T3, th_first, d2_first)
     m.things[-1]["y"] = th.P(Z((-192, 24)))[1]      # its leafless door behind the blind, as line 5's
     t.used(150 + DOORWAY2, f"LINE 2's doorway {DOORWAY2}")
