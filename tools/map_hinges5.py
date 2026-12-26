@@ -346,6 +346,8 @@ ajarmap.roomdoor(m, (416, 2192), (480, 2192), (0, 1), 0, keys="34", line_id=302,
 m.sector(rect(4000, 0, 4448, 384), ceil=160, light=150, color=ROSE, wall="AJSAFE", special=1024)
 recess((4000, 160), (4000, 224), (-1, 0), 0, far_id(PINK), 101, far_colour=PINK, color=ROSE)
 
+ajarmap.store_shutter(m, color=ROSE)                                      # the store's shutter, down
+
 # --- doors and keys ----------------------------------------------------------
 m.thing(256, 64, 1, angle=90)                                             # player start, in the vestibule
 ajarmap.stray(m, 20, 64, angle=0)                                         # a Stray door by the start

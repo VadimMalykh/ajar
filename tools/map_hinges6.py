@@ -450,6 +450,8 @@ door((1168, 1856), (1232, 1856), (0, 1), 0, "LM", keys="23", line_id=306)
 m.sector(rect(4000, 0, 4448, 384), ceil=160, light=150, color=ROSE, wall="AJSAFE", special=1024)
 recess((4000, 160), (4000, 224), (-1, 0), 0, far_id(PINK), 101, far_colour=PINK, color=ROSE)
 
+ajarmap.store_shutter(m, color=ROSE)                                      # the store's shutter, down
+
 # --- doors and keys ----------------------------------------------------------
 m.thing(320, 64, 1, angle=90)                                             # player start, in the lobby
 ajarmap.stray(m, 620, 360, angle=180)                                     # a Stray door in the lobby

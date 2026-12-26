@@ -179,6 +179,33 @@ class AjarTrialsLamp : AjarTrialsProp      // the model's lamp at the theatre: l
 	States { Spawn: AJQT I -1 Bright; Stop; }
 }
 
+// PINK's store THEN (map_opendoor_theatre.py issue_store; PLAN.md, "PINK's store THEN, a rough version to play"): its
+// shutter, a long cause (0 up, the start; 1 down) worked by the handle in the trials room alone. It says what was done,
+// as MAP22's kiosk's (map22.zs SayCauses). It never shuts the player in: pulled down and run under, it goes up again.
+// PINK is not in MAP25, so its far side here is emptied once, as MAP22's ShutFars: a wall with the shut door's face.
+class AjarStoreShutter : AjarThenCause
+{
+	const PINK_FAR = 226;                                          // far_id(PINK) + THEN_ID
+	// (THEN's coordinates) from the face of the shutter to the store's far wall
+	const X0 = 7024; const X1 = 7488; const Y0 = -7264; const Y1 = -6880;
+	bool farShut;
+	int saidOf;
+	static bool Inside(Actor mo) { return mo.pos.x > X0 - mo.radius && mo.pos.x < X1 && mo.pos.y > Y0 && mo.pos.y < Y1; }
+	override void Tick()
+	{
+		Super.Tick();
+		let th = AjarThenHandler.Get();
+		let h = AjarHandler(EventHandler.Find("AjarHandler"));
+		if (!th || !th.ready || !h) return;
+		if (!farShut) { farShut = true; h.Link(PINK_FAR, 0, "AJDR6"); }
+		let mo = players[consoleplayer].mo;
+		if (setting == 1 && mo && Inside(mo)) th.SetCause(self, 0, mo);
+		if (timesSet == saidOf) return;
+		saidOf = timesSet;
+		h.Say(setting == 1 ? "The store's shutter was pulled down.\nForty years on, it is still down." : "The store's shutter was left up.");
+	}
+}
+
 // MAP25 MODE=9: the trip. At the start nothing extra on the HUD, YELLOW leaning in the booth, one frame in the
 // theatre (the booth's), nothing nailed up, no picture of a door, no notice anywhere; the machine's second key on the
 // crew's toolbox in the booth, none on the stage; the trials room: its row of six test doorways, portal A lit, the
@@ -689,6 +716,67 @@ class AjarTheatreTrip play
 			t.Check("thHomeByThePortersDoor", t.InThen(mo) && mo.pos.x > OFF - 544 && mo.pos.x < OFF - 160 && mo.pos.y > -7248 && mo.pos.y < -6864
 				&& HasKey(mo) && AjarTheatre.YellowHung(), t.Where(mo));
 		}
+	}
+
+	// MAP25 MODE=41: PINK's store THEN, its views (a picture each: enablescriptscreenshot 1) and its few checks
+	const SHUT_X = OFF + 884; const WAY_Y = -7184; const STORE_CAUSE = 955;
+	static void Shot(OpenDoorTest t, Actor mo, string what, double x, double y, double ang, double pitch = 0)
+	{
+		if (t.At()) t.Pose(mo, OFF + x, y, ang, pitch);
+		if (t.End(12)) { t.Info("storeview " .. what); level.MakeScreenShot(); }
+		if (t.End(4)) {}
+	}
+	static bool InStore(OpenDoorTest t, Actor mo) { return mo.pos.x > OFF + 896 && mo.pos.x < OFF + 1344 && mo.pos.y > -7264 && mo.pos.y < -6880; }
+	static void Store(OpenDoorTest t, Actor mo)
+	{
+		if (t.End(105)) Console.MidPrint(smallfont, "");
+		if (t.At())
+		{
+			Line f = t.h.FindLine(AjarStoreShutter.PINK_FAR);
+			t.Check("stStart", t.Setting(STORE_CAUSE) == 0 && t.CZ(SHUT_X, WAY_Y) == 104 && t.Said().IndexOf("store") < 0, String.Format("setting %d shutter at %.0f said '%s'", t.Setting(STORE_CAUSE), t.CZ(SHUT_X, WAY_Y), t.Said()));
+			t.Check("stPinkFarShut", f && f.getPortalDestination() == null && (f.flags & Line.ML_BLOCKING) && TexMan.GetName(f.sidedef[0].GetTexture(Side.mid)) == "AJDR6",
+				f ? String.Format("portal to %d flags %x %s", f.getPortalDestination() ? f.getPortalDestination().Index() : -1, f.flags, TexMan.GetName(f.sidedef[0].GetTexture(Side.mid))) : "no line");
+		}
+		Shot(t, mo, "1 the trials room's east wall", 420, -7190, 0);
+		Shot(t, mo, "2 the gate, the opening, the handle", 700, -7215, 0);
+		Shot(t, mo, "3 the store from the opening", 868, -7184, 20);
+		Shot(t, mo, "4 from inside, looking back west", 1310, -7110, 182, -6);
+		Shot(t, mo, "5 the goods", 960, -7072, 0, 6);
+		Shot(t, mo, "6 PINK's frame, the opening, the number, nearer", 1120, -7130, 180, -8);
+		Shot(t, mo, "7 the ceiling's lamps", 940, -6920, 325, -18);
+		Shot(t, mo, "8 the handle, the shutter up", 790, -7096, 0);
+		// PINK's shut face walked at: it lets nobody through
+		if (t.At()) t.Into(mo, OFF + 940, -7072, 180);
+		if (t.End(40)) { t.Keys(); t.Check("stPinkLetsNobodyThrough", InStore(t, mo), t.Where(mo)); t.PressUse(mo); }
+		// on foot in through the opening, a launcher taken, and out again
+		if (t.At()) { t.Pose(mo, OFF + 760, WAY_Y, 0); t.WalkTo(OFF + 1000, WAY_Y); }
+		if (t.End(80)) { t.Check("stWalkedIn", InStore(t, mo), t.Where(mo)); t.WalkTo(OFF + 1276, -7072); }
+		if (t.End(90)) { t.Check("stLauncherTaken", mo.FindInventory("RocketLauncher") != null, t.Where(mo)); t.WalkTo(OFF + 1000, WAY_Y); }
+		if (t.End(90)) t.WalkTo(OFF + 790, WAY_Y);
+		if (t.End(80)) { t.Check("stWalkedOut", InTrials(t, mo), t.Where(mo)); t.Keys(); }
+		// USE at the handle: down
+		if (t.At()) { t.Pose(mo, OFF + 816, -7096, 0); t.PressUse(mo); }
+		if (t.End(3)) t.Check("stSaysDown", t.Setting(STORE_CAUSE) == 1 && t.Said() == "The store's shutter was pulled down.\nForty years on, it is still down.", t.Said());
+		if (t.End(100)) t.Check("stDown", t.CZ(SHUT_X, WAY_Y) == 0, String.Format("shutter at %.0f", t.CZ(SHUT_X, WAY_Y)));
+		if (t.At()) t.Into(mo, OFF + 780, WAY_Y, 0);
+		if (t.End(50)) { t.Keys(); t.Check("stShutterStops", !InStore(t, mo) && mo.pos.x < OFF + 880, t.Where(mo)); t.PressUse(mo); }
+		if (t.End(5)) t.Check("stShutterUseNothing", t.Setting(STORE_CAUSE) == 1, t.Said());
+		Shot(t, mo, "9 the shutter down from the trials room", 600, -7170, 0, -6);
+		Shot(t, mo, "10 the handle, the shutter down", 790, -7096, 0);
+		// up again
+		if (t.At()) { t.Pose(mo, OFF + 816, -7096, 0); t.PressUse(mo); }
+		if (t.End(3)) t.Check("stSaysUp", t.Setting(STORE_CAUSE) == 0 && t.Said() == "The store's shutter was left up.", t.Said());
+		if (t.End(100)) t.Check("stUp", t.CZ(SHUT_X, WAY_Y) == 104, String.Format("shutter at %.0f", t.CZ(SHUT_X, WAY_Y)));
+		// pulled down and run under: it goes up again, he is not shut in
+		if (t.At()) { t.Pose(mo, OFF + 824, -7132, 0); mo.angle = 40; t.PressUse(mo); }
+		if (t.At()) { t.Check("stPulledForTheRun", t.Setting(STORE_CAUSE) == 1, t.Where(mo)); t.Pose(mo, OFF + 824, -7160, 0); t.Keys(0x3200); }
+		if (t.End(30)) { t.Keys(); t.Check("stRunUnder", InStore(t, mo) && t.Setting(STORE_CAUSE) == 0, t.Where(mo) .. String.Format(" setting %d", t.Setting(STORE_CAUSE))); }
+		if (t.End(80)) { t.Check("stUpAgain", t.CZ(SHUT_X, WAY_Y) == 104 && t.Said() == "The store's shutter was left up.", t.Said()); t.Pose(mo, OFF + 960, WAY_Y, 180); t.WalkTo(OFF + 790, WAY_Y); }
+		if (t.End(60)) { t.Keys(); t.Check("stOutAgain", InTrials(t, mo), t.Where(mo)); }
+		// from inside the handle is out of reach: USE all round from the opening and from the store's side of it
+		for (int k = 0; k < 24; k++)
+			if (t.At()) { t.Pose(mo, OFF + (k < 12 ? 868 : 912), k % 12 < 6 ? -7154 : WAY_Y, k * 60); t.PressUse(mo); }
+		if (t.End(3)) { t.Check("stNotFromInside", t.Setting(STORE_CAUSE) == 0 && t.CZ(SHUT_X, WAY_Y) == 104, String.Format("setting %d", t.Setting(STORE_CAUSE))); t.Done(); }
 	}
 
 	// MAP25 MODE=12: the arrivals gate's look board (tools/smoke_MAP25_12.cfg: a shot every 35 tics, two a view, the

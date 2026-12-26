@@ -64,8 +64,9 @@ The trip is required: the machine hall's doors THEN take the key (ledger25.zs Aj
 needs the hall THEN.
 """
 import ajarmap
+import ajarthen
 import map_hinges3
-from ajarmap import YELLOW, far_id
+from ajarmap import PINK, YELLOW, far_id
 from udmf import Map, rect
 
 DX, DY = 10240, 0                   # the theatre THEN: MAP03 moved by this (a multiple of 64; THEN's Institute ends at x 8528)
@@ -211,6 +212,25 @@ GATE_TEX = dict(pane="AJ6QGP", over="AJ6QGO", left="AJ6QGL", right="AJ6QGR", sid
 PLATE_AT = ((TRIALS[2], -7280), (TRIALS[2], -7248))   # the plate's piece of wall beside the gate (north of it)
 LIT_A = 232                                      # portal A's recess (the others 176 as ajarmap's; the dark ones DARK_BAY)
 DARK_BAY = 112
+# PINK's store THEN (PLAN.md, "PINK's store THEN, a rough version to play"): the room PINK opens onto in MAP03 to MAP06,
+# the crew's issue store no. 6, east of the trials room behind the wall they share (48 thick); not turned, not mirrored.
+# Its opening's shutter (a long cause, 0 up at the start, 1 down; its thing AjarStoreShutter, theatre25.zs) is worked
+# by the handle on the trials room's side alone. PINK's far side is in the same wall: no PINK door is in MAP25, so it
+# shows its shut face for good. Its stub is STORE_STUB deep, not 48: nothing ever goes through, and 16 + 48 would come
+# out in the trials room.
+STORE_AT = (896, -7264)                          # its south-west corner (the early maps' (4000, 0))
+STORE_STUB = 8
+STORE_LIGHT = 200
+STORE_WAY = tuple(STORE_AT[1] + v for v in ajarmap.STORE_WAY)      # y -7232..-7136
+STORE_UP = ajarmap.STORE_WAY_H - 8               # the shutter up: its bottom rail in sight under the opening's head
+STORE_T, STORE_TID, STORE_TAG = 20921, 955, 956
+STORE_HANDLE = ((TRIALS[2], -7064), (TRIALS[2], -7128))   # on the trials room's east wall, 8 north of the opening
+STORE_LAMPS = [(128, 160, 192, 224), (256, 160, 320, 224)]           # in its ceiling (its own coordinates)
+STORE_TEX = dict(steel="AJ6QSF", six="AJ6QN6", handle="AJ6QSL")     # (the handle's twin AJ6QSLU: thrown, the shutter down)
+STORE_GOODS = [(2003, (380, 192)), (2003, (380, 216)),               # rocket launchers
+               (2046, (380, 140)), (2046, (412, 140)), (2046, (380, 244)), (2046, (412, 244)),     # boxes of rockets
+               (2019, (400, 340)), (2018, (360, 340)),               # megaarmor, green armour
+               (2048, (400, 40)), (2048, (368, 40)), (2049, (400, 72)), (2049, (368, 72))]         # bullets, shells
 # the rack of leaves waiting to go out, on a timber plinth behind a brass rail along the south wall: scenery (sprites)
 RACK = (176, -7648, 528, -7584)
 RACK_Z = 8
@@ -554,6 +574,7 @@ def trials_room(lv):
             then.cut(p, q)
             then.line(p, q, mid=tex)
     arrivals_gate(lv)
+    issue_store(lv)
     # the rack's leaves, the model's lamps and its bus, ordinary life
     for what, site, x, angle in LEAVES_ON_RACK:
         then.thing(x, -7624 + (6 if angle > 90 else 0), LEAF_T, angle=angle, args=(PROPS[what],))
@@ -593,6 +614,41 @@ def arrivals_gate(lv):
                       (PLATE_AT[0], PLATE_AT[1], g["plate"])):
         then.cut(p, q)
         then.line(p, q, mid=tex)
+
+
+def issue_store(lv):
+    """PINK's store THEN: the room, PINK's far side, the opening from the trials room with its shutter, its handle, its
+    number on both faces, the goods."""
+    m, t = lv.m, lv.t
+    then = t.then
+    (sx, sy), (w, d, h) = STORE_AT, ajarmap.STORE_SIZE
+    at = lambda x, y: then.P((sx + x, sy + y))
+    box = lambda r: at(r[0], r[1]) + at(r[2], r[3])
+    lamp = dict(ceil=h - 4, wall="AJTRIM", ctex="AJLITE", raw=dict(lightceiling=255, lightceilingabsolute=True))
+    ajarmap.shaped(m, box((0, 0, w, d)), [(box(r), lamp) for r in STORE_LAMPS], floor=0, ceil=h, light=STORE_LIGHT, wall="AJSAFE")
+    far = far_id(PINK) + ajarthen.THEN_ID
+    t.used(far, "PINK's far side (the store, THEN)")
+    ajarmap.recess(m, at(0, 160), at(0, 224), (-1, 0), 0, far, YELLOW_FAR, far_colour=PINK, stub=STORE_STUB)
+    # the opening: the trials room's side of it, the shutter STORE_BACK from the store's face, the store's side
+    x0, x1, (y1, y2), high = TRIALS[2], sx, STORE_WAY, ajarmap.STORE_WAY_H
+    s2 = x1 - ajarmap.STORE_BACK
+    s1 = s2 - 8
+    trim = dict(wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", light=STORE_LIGHT)
+    then.room((x0, y1, s1, y2), ceil=high, **trim)
+    then.room((s1, y1, s2, y2), ceil=STORE_UP, id=STORE_TAG, raw=ajarthen.heights(ceils=(STORE_UP, 0), hold=True),
+              **dict(trim, wall=STORE_TEX["steel"], side="AJTRIM"))
+    then.room((s2, y1, x1, y2), ceil=high, **trim)
+    for y in (y1, y2):                              # the shutter's channels
+        then.line((s1, y), (s2, y), mid="AJTRIM", dontpegbottom=True)
+    # (exact: the trials room's pieces cut its wall, the picture runs on over them)
+    then.line((x0, y1), (x0, y2), upper=STORE_TEX["six"], dontpegtop=True, exact=True)
+    then.line((x1, y1), (x1, y2), upper=ajarmap.STORE_SIX, dontpegtop=True, exact=True)
+    then.thing(sx + 224, sy + 192, STORE_T, id=STORE_TID, args=(2, STORE_TAG))
+    a, b = STORE_HANDLE
+    then.cut(a, b)
+    then.line(a, b, special=130, args=(STORE_TID,), playeruse=True, repeatspecial=True, mid=STORE_TEX["handle"], exact=True)
+    for what, (x, y) in STORE_GOODS:
+        then.thing(sx + x, sy + y, what, angle=180)
 
 
 def measure(lv):
