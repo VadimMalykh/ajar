@@ -3,7 +3,7 @@
 // and the desks are the pass lab's (pass.zs); the way out is MAP09's chain
 // (ajar.zs, ChainTick). Both handlers are named in MAP19's MAPINFO only.
 //
-// MAP=MAP19 MODE=1..7 tools/smoke.sh (PaperTest, below):
+// MAP=MAP19 MODE=1..7, 66 tools/smoke.sh (PaperTest, below):
 //   1  the whole level by the answers meant, in the order of the stages, and
 //      out by VIOLET and PINK in the brass frames
 //   2  what must not work: RED in 102, GREEN in 103, 4 and 6 laps for 5, 2
@@ -30,6 +30,7 @@
 //      the forecourt it does; the covered way, the lobby's residents; a desk
 //      hands them back; the pump, the lane's residents through its windows
 //   7  views of round the corner (tools/smoke_MAP19_7.cfg)
+//   66 the fought walk (foughtwalk.zs; tools/fought.sh MAP19 66 <out>): mode 1's way on foot, the monsters in, no god mode
 // In 1 to 5 and 7 the player is god-moded and unseen, and every placed
 // monster is gone; the ambushes stay, and each one that comes is counted and
 // taken away at once (the autotest's rule, ajar.zs).
@@ -376,16 +377,19 @@ class PaperTest : EventHandler
 		if (!Testing()) return;
 		let mo = players[consoleplayer].mo;
 		if (!mo) return;
+		fought = AjarFoughtWalk.On();
+		if (fought && tic >= 3 && dbl && FoughtWaits(PlayerPawn(mo))) return;       // (the ops' clock waits)
 		tic++;
 		if (tic == 1)
 		{
 			int mode0 = CVar.GetCVar("ajar_autotest").GetInt();
 			// (MODE=6, the decoy: seen, and the level's monsters left in)
-			mo.player.cheats |= mode0 == 6 ? CF_GODMODE : CF_GODMODE | CF_NOTARGET;
+			if (!fought) mo.player.cheats |= mode0 == 6 ? CF_GODMODE : CF_GODMODE | CF_NOTARGET;
 			lastPc = -1;                // so that the first op starts at its tic 0
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
 			paper = AjarPaper(EventHandler.Find("AjarPaper"));
-			if (mode0 != 6) ClearOut();
+			if (fought) h.keepAmbushers = true;
+			else if (mode0 != 6) ClearOut();
 			else DecoyStart();
 			for (int c = 0; c < 64; c++) ambushAt[c] = AmbushLeft(c);
 		}
@@ -409,6 +413,7 @@ class PaperTest : EventHandler
 		else if (mode == 5) Corner(mo);
 		else if (mode == 6) DecoyRun(mo);
 		else if (mode == 7) CornerViews(mo);
+		else if (fought) FoughtWay(PlayerPawn(mo));
 		if (mode == 5 || mode == 6) Watch(mo);
 		if (mode != 4 && mode != 7 && pc >= k) Summary();
 	}
@@ -1398,5 +1403,585 @@ class PaperTest : EventHandler
 			break;
 		}
 		if (tic == 3 + 80 * 10) { mo.player.camera = mo; Console.Printf("AJARTEST viewsDone=1"); }
+	}
+
+	// --- MODE=66, the fought walk (foughtwalk.zs; PLAN.md, "The fought walk: MAP19's walk") --------------------------------
+	// Mode 1's way with the monsters in and no god mode, on foot, as MAP20's MODE 64. A door goes from frame to frame in his
+	// hands only (mode 1 sends what it swaps out back to where it leant), so the ops are written anew (FoughtWay, below) in
+	// mode 1's order, with its checks by their names. An op writes down errands; Feet does them one after the other, and until
+	// they are done, and while the hand holds the walk, the ops' clock (tic, opT) stands: a leg ends when he is there.
+	bool fought;
+	const WALKKEY = 0x1900;
+
+	// The ways of the level: points on foot, and what joins them. "a b" both ways; "a b v" from a to b only, a drop; "a b oN"
+	// while the steel of register N stands open; "a b e" with empty hands only (a squeeze); "a b cA" from a to b only, through
+	// one of the building's own one-sided doorways, heading A
+	static const string POINTS[] = {
+		// the pass hall, the forecourt, the covered way and its stretch
+		"st 896 352", "red 1096 304", "red0 1000 300", "ph 896 560", "f190 544 512", "f191 1248 512", "phn 896 740", "fcs 896 880", "fcm 960 1408", "f101 736 1408", "reg1 1104 1408",
+		"farR 1248 1408", "reg3 1216 1968", "bar 992 2016", "cws 992 2150", "str0 1456 1290", "str1 1456 1900", "cwn 992 2300",
+		// the lobby, the vestibule, the gallery, the reading corridor
+		"lo0 992 2620", "desk2 1216 2624", "lo1 1150 2750", "loe 1344 2688", "lnw 800 3080", "lne 1160 3080", "ve 1540 2688", "f102 1696 2688",
+		"ga0 800 3296", "gab 896 3296", "ga1 1160 3296", "gas 2144 3296", "gar 2880 3296", "rp 2880 3096", "rce 2880 2912", "rcd2 2848 2856", "rcd1 2656 2856", "reg2 2592 2912", "farG 1792 2912",
+		// the canteen, the garden's steps
+		"ca0 3130 2912", "ca1 3130 2816", "ca2 3392 2816", "ca3 3392 2640", "cag 3456 2592", "gs0 3456 2470", "gs1 3456 2200",
+		// the link vestibule, the link hall, the lane, the east yard and its strongroom
+		"lv 2912 3500", "lvd 3328 3488", "desk3 3456 3536", "lve 3680 3552", "lh 3328 3296", "f105 3104 3296", "f106 3552 3296", "la0 3810 3552", "la1 6048 3552", "la2 6800 3496", "lat 6800 3600",
+		"eyi 6950 3496", "eyc 7040 3360", "f112 7840 3232", "eyo 6944 3600", "sd5 6960 3232", "sr5 6800 3232", "violet 6712 3240",
+		// the basement
+		"bs0 896 3500", "bs1 928 3810", "bs2 928 4400", "bp 928 4860", "lc0 928 5200", "lc1 500 5300", "lc2 300 5300", "blue 180 5256",
+		// the stair hall, the grand stair, the upper corridor, the drawing office
+		"sh 2144 3500", "f104 2144 3872", "sf0 1776 3820", "sf1 1776 3960", "tl 1856 4500", "reg4 1888 4512", "farB 1888 3968", "up0 1888 4736", "upd 3328 4736", "up3 4000 4736", "f103 4000 4800",
+		"upe 4800 4736", "dr0 3304 4424", "dr1 3172 4424", "dr2 3172 4192", "dr3 3296 4128", "tealW 3096 4408", "tealE 3560 4408",
+		// the pond court: the balcony, the bank round the pond, the kiosk
+		"bal 5000 4736", "pdr 5140 4736", "pws 5240 5040", "psw 5440 5060", "ki0 5248 5080", "yellow 5248 5230", "pwn 5240 4200", "orA 5184 3896", "pn0 5540 4160", "pn1 6460 4160", "pn2 5800 3780", "pto 6048 3740",
+		"pn3 6200 3800", "pe1 6736 4230", "f113 6816 4608", "pe2 6736 4700", "pe3 6736 5300", "orB 6600 5440", "ps1 6500 5320", "ps0 5440 5320",
+		// the garden
+		"gd0 3456 2130", "desk4 3648 2112", "g0 3960 2040", "g1 3960 1800", "g2 4560 1500", "g3 5530 1440", "g4 5530 640", "tsq 5672 1432", "tol 5664 672",
+		// the tower yard, the water tower and the strongroom
+		"tsi 5790 1432", "ty1 5960 1300", "ty2 5960 520", "tyo 5790 672", "td 6170 512", "th 6368 512", "tf 6368 896", "f108 6368 480", "f107 6368 928", "tyw 5960 260", "tys 6600 240", "farY 6816 96", "tye 6592 420", "tse 6592 1312",
+		"ts1 6710 1312", "pink 6800 1344", "tyq 7100 400", "f111 7120 1248" };
+	static const string WAYS[] = {
+		"st ph", "st red0", "red0 red", "red0 ph", "ph f190", "ph f191", "ph phn", "phn fcs", "fcs fcm", "fcm f101", "fcm reg1", "f101 reg1", "reg1 farR", "reg1 reg3", "reg3 bar", "fcm bar", "bar cws o1",
+		"cws str0 c90", "str0 str1", "str1 cwn c90", "str0 cws c270", "cwn cws v", "cwn lo0", "lo0 desk2", "lo0 lo1", "desk2 lo1", "lo1 loe", "desk2 loe", "lo1 lne", "lo0 lnw", "lne ga1", "lnw ga0", "loe ve", "ve f102",
+		"ga0 gab", "gab ga1", "ga1 gas", "gas gar", "gar rp", "rp rce", "rce rcd2", "rcd2 rcd1", "rcd1 reg2", "reg2 farG", "rce ca0", "ca0 ca1", "ca1 ca2", "ca2 ca3", "ca3 cag", "cag gs0 o4", "gs0 gs1", "gs1 gd0",
+		"gar lv", "lv lvd", "lv desk3", "lvd desk3", "lvd lve", "desk3 lve", "lvd lh", "lh f105", "lh f106", "lve la0", "la0 la1", "la1 la2", "la1 lat", "la2 lat", "la2 eyi e", "eyi eyc", "eyi eyo", "eyc eyo", "eyc f112", "eyc sd5",
+		"eyo lat v", "sd5 sr5 o5", "sr5 violet",
+		"gab bs0 o3", "bs0 bs1", "bs1 bs2", "bs2 bp", "bp lc0", "lc0 lc1", "lc1 lc2", "lc2 blue",
+		"gas sh o2", "sh f104", "sh sf0", "f104 sf0", "sf0 sf1", "sf1 tl", "farB sf1", "farB reg4", "tl reg4", "tl up0", "reg4 up0", "up0 upd", "upd up3", "up3 f103", "up3 upe", "upd dr0", "dr0 dr1", "dr1 dr2", "dr2 dr3", "dr1 tealW", "dr0 tealE",
+		"upe bal o4", "bal pdr v", "pdr pws", "pdr pwn", "pws ki0", "pws psw", "ki0 psw", "ki0 yellow o7", "pwn orA", "pwn pn0", "orA pn0", "orA pn2", "pn0 pn1", "pn0 pn2", "pn2 pto", "pto pn3", "pn3 pn1", "pn1 pe1", "pe1 f113", "f113 pe2", "pe1 pe2", "pe2 pe3",
+		"pe3 orB", "pe3 ps1", "ps1 orB", "ps1 ps0", "ps0 psw", "pto la1 v",
+		"gd0 desk4", "gd0 g0", "desk4 g0", "g0 g1", "g1 g2", "g2 g3", "g3 tsq", "g3 g4", "g4 tol", "tsq tsi e", "tyo tol v",
+		"tsi ty1", "ty1 ty2", "ty2 tyo", "ty2 td", "tyo td", "td th", "th tf", "th f108", "tf f107", "ty2 tyw", "tyw tys", "tys farY", "tys tye", "tye tse", "tse ts1 o6", "ts1 pink", "tys tyq", "farY tyq", "tyq f111" };
+	Array<string> pName;
+	Array<double> pX, pY;
+	Array<int> wayA, wayB, wayTag;
+	Array<string> wayKind;
+	int Point(string n)
+	{
+		int i = pName.Find(n);
+		if (i == pName.Size()) { Info("no point " .. n); return 0; }
+		return i;
+	}
+	Vector2 At(string n) { int i = Point(n); return (pX[i], pY[i]); }
+	void ReadWays()
+	{
+		for (int i = 0; i < POINTS.Size(); i++)
+		{
+			Array<string> w;
+			POINTS[i].Split(w, " ");
+			pName.Push(w[0]); pX.Push(w[1].ToDouble()); pY.Push(w[2].ToDouble());
+		}
+		for (int i = 0; i < WAYS.Size(); i++)
+		{
+			Array<string> w;
+			WAYS[i].Split(w, " ");
+			wayA.Push(Point(w[0])); wayB.Push(Point(w[1]));
+			wayKind.Push(w.Size() > 2 ? w[2].Left(1) : "");
+			wayTag.Push(w.Size() > 2 ? w[2].Mid(1).ToInt() : 0);
+		}
+	}
+	// the least opening of the sectors of register n's steel
+	double Opening(int n)
+	{
+		double o = 1e6;
+		let it = level.CreateSectorTagIterator(1900 + n);
+		int i;
+		while ((i = it.Next()) >= 0) { Sector s = level.sectors[i]; o = min(o, s.ceilingplane.ZatPoint(s.centerspot) - s.floorplane.ZatPoint(s.centerspot)); }
+		return o < 1e6 ? o : 0;
+	}
+	bool CanGo(int w, bool back)
+	{
+		string t = wayKind[w];
+		if (t == "v" || t == "c") return !back;
+		if (t == "o") return Opening(wayTag[w]) >= 56;
+		if (t == "e") return !h.carried;
+		return true;
+	}
+	// is the straight way from him to p free (no wall, no step, no door's line in it)? `drops`: also over an edge
+	bool ClearWay(PlayerPawn mo, Vector2 p, bool drops)
+	{
+		Vector2 a = mo.pos.xy, d = p - a;
+		for (int i = 0; i < level.LinePortals.Size(); i++) if (AjarPassDouble.Passable(i) && AjarPassDouble.Crosses(a, p, level.LinePortals[i].mOrigin)) return false;
+		double len = d.Length(), z = mo.floorz;
+		bool pick = mo.bPickup, thru = mo.bThruActors, ok = true;
+		mo.bPickup = false;
+		mo.bThruActors = true;
+		for (double s = 12; ok; s += 12)
+		{
+			FCheckPosition tm;
+			ok = mo.CheckPosition(a + d * (min(s, len) / max(len, 1)), false, tm) && tm.floorz - z <= 24 && (drops || z - tm.floorz <= 24) && tm.ceilingz - tm.floorz >= mo.height;
+			z = tm.floorz;
+			if (s >= len) break;
+		}
+		mo.bPickup = pick;
+		mo.bThruActors = thru;
+		return ok;
+	}
+	Array<int> legTo;                  // the points still to come, the next one last
+	int legFrom;                       // the point last passed (-1: none yet)
+	bool FindLeg(PlayerPawn mo, int goal)
+	{
+		legTo.Clear();
+		int n = pName.Size();
+		Array<double> far;
+		Array<int> on, seen;
+		for (int i = 0; i < n; i++) { far.Push(1e9); on.Push(-1); seen.Push(0); }
+		far[goal] = 0;
+		for (;;)
+		{
+			int u = -1;
+			for (int i = 0; i < n; i++) if (!seen[i] && far[i] < 1e9 && (u < 0 || far[i] < far[u])) u = i;
+			if (u < 0) break;
+			seen[u] = 1;
+			for (int w = 0; w < wayA.Size(); w++)
+			{
+				int o = wayB[w] == u && CanGo(w, false) ? wayA[w] : wayA[w] == u && CanGo(w, true) ? wayB[w] : -1;
+				if (o < 0) continue;
+				double l = far[u] + (wayKind[w] == "c" ? 100 : ((pX[o], pY[o]) - (pX[u], pY[u])).Length());
+				if (l < far[o]) { far[o] = l; on[o] = u; }
+			}
+		}
+		// from where he is to the point that makes the shortest way, of those he can walk straight to
+		for (int pass = 0; pass < 2; pass++)
+		{
+			Array<int> no;
+			for (int c = 0; c < 40; c++)
+			{
+				int b = -1;
+				double bl = 1e9;
+				for (int i = 0; i < n; i++)
+				{
+					if (far[i] >= 1e9 || no.Find(i) < no.Size()) continue;
+					double q = ((pX[i], pY[i]) - mo.pos.xy).Length();
+					if (q <= 1300 && far[i] + q < bl) { bl = far[i] + q; b = i; }
+				}
+				if (b < 0) break;
+				no.Push(b);
+				if (!ClearWay(mo, (pX[b], pY[b]), pass == 1)) continue;
+				Array<int> way;
+				for (int i = b; i >= 0; i = on[i]) way.Push(i);
+				for (int i = way.Size() - 1; i >= 0; i--) legTo.Push(way[i]);
+				legFrom = -1;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	enum EErrand { E_GO, E_TAKE, E_HANG, E_CROSS, E_LAPS }
+	Array<int> errand, errArg;
+	Array<string> errAt;
+	Array<AjarDoor> errDoor;
+	bool AddErrand(int kind, string at, int arg = 0, AjarDoor d = null) { errand.Push(kind); errAt.Push(at); errArg.Push(arg); errDoor.Push(d); return true; }
+	bool Foot(string at) { return AddErrand(E_GO, at); }
+	bool Fetch(AjarDoor d) { return AddErrand(E_TAKE, "", 0, d); }                    // from its frame or from where it leans; a door in the hand is hung there for it
+	bool Bring(int frame) { return AddErrand(E_HANG, "f" .. frame, frame); }          // what he carries, into the frame; what hung there is in the hand then
+	bool Enter(int frame) { return AddErrand(E_CROSS, "f" .. frame, FRONT + frame); } // through the door that hangs there
+	bool EnterFar(string at, int colour) { return AddErrand(E_CROSS, at, FARS + colour); }  // ... in by its far side
+	bool Lap(string to, int laps) { return AddErrand(E_LAPS, to, laps); }             // round and round until the pass has him `laps` laps on, then to that point
+
+	int errTic, tries, refound, pressedAt, bestAt, noLeg, turnedBack, crossed0;
+	double best;
+	AjarDoor inHand;
+	void NextErrand()
+	{
+		errand.Delete(0); errAt.Delete(0); errArg.Delete(0); errDoor.Delete(0);
+		legTo.Clear();
+		errTic = 0;
+	}
+	string DoorsAt(AjarDoor d)         // the point a door is taken at
+	{
+		if (d.frame) return "f" .. d.frame.args[0];
+		switch (d.args[1])
+		{
+		case 1: return "red";
+		case 2: return "blue";
+		case 4: return "yellow";
+		case 5: return "violet";
+		case 6: return "pink";
+		case 8: return d.pos.x < 3328 ? "tealW" : "tealE";
+		case 9: return d.pos.x < 6000 ? "orA" : "orB";
+		}
+		return "f112";
+	}
+	void Steer(PlayerPawn mo, double ang, int f)
+	{
+		mo.angle = ang;
+		mo.pitch = 0;
+		mo.player.cmd.forwardmove = f;
+		mo.player.cmd.sidemove = 0;
+		mo.player.cmd.buttons = 0;
+		mo.HandleMovement();
+		mo.player.cmd.forwardmove = 0;
+	}
+	bool SameT() { return dbl.tAng == kA && (dbl.tOff - kOff).Length() < 1 && abs(dbl.tDz - kDz) < 1; }      // (Keep(), mode 5's)
+	void PressUse(PlayerPawn mo)
+	{
+		mo.player.usedown = false;
+		mo.player.cmd.buttons = BT_USE;
+		mo.CheckUse();
+		mo.player.cmd.buttons = 0;
+	}
+	int WayOf(int a, int b)
+	{
+		for (int w = 0; w < wayA.Size(); w++) if (wayA[w] == a && wayB[w] == b) return w;
+		return -1;
+	}
+	// a tic toward the next point of the leg; true: there (the last one: at rest)
+	bool Onward(PlayerPawn mo, int p, bool last)
+	{
+		Vector2 d = (pX[p], pY[p]) - mo.pos.xy;
+		double l = d.Length();
+		int w = legFrom >= 0 ? WayOf(legFrom, p) : -1;
+		if (w >= 0 && wayKind[w] == "c" && l > 200) { bestAt++; Steer(mo, wayTag[w], WALKKEY); return false; }     // (through the one-sided doorway: straight on)
+		if (l < best - 4) { best = l; bestAt = 0; }
+		else bestAt++;
+		if (l < 8 && (!last || mo.vel.xy.Length() < 1.5) || !last && l < 14) return true;
+		if (AjarFoughtWalk.Get().Round(mo, (pX[p], pY[p]))) return false;
+		double along = l > 0.01 ? (mo.vel.xy dot d) / l : 0;
+		Steer(mo, l > 2 ? VectorAngle(d.x, d.y) : mo.angle, last && l < along * 10 + 4 ? (along > 0.5 ? -WALKKEY : 0) : WALKKEY);
+		return false;
+	}
+	string Carrying() { return h.carried ? h.carried.Label() .. "" : "nothing"; }
+	// a tic of the way to a point by name; 1 there, -1 given up
+	int GoTic(PlayerPawn mo, string at)
+	{
+		int goal = Point(at);
+		if (!legTo.Size())
+		{
+			if (((pX[goal], pY[goal]) - mo.pos.xy).Length() < 10 && abs(FloorAt((pX[goal], pY[goal])) - mo.pos.z) < 32) return 1;
+			best = 1e9; bestAt = 0;
+			if (!FindLeg(mo, goal))
+			{
+				if (noLeg++ % 350 == 0) Info(String.Format("no way to %s from %s, carrying %s", at, PStr(mo.pos), Carrying()));
+				return noLeg > 350 ? -1 : 0;      // (what shut it may open)
+			}
+			noLeg = 0;
+		}
+		int n = legTo.Size() - 1;
+		if (Onward(mo, legTo[n], n == 0)) { legFrom = legTo[n]; legTo.Pop(); best = 1e9; bestAt = 0; return n == 0 ? 1 : 0; }
+		if (bestAt <= 140) return 0;
+		if (refound++ < 6) { Info(String.Format("no nearer to %s on the way to %s, %s: anew", pName[legTo[n]], at, PStr(mo.pos))); legTo.Clear(); return 0; }
+		Info(String.Format("given up toward %s on the way to %s, %s, carrying %s", pName[legTo[n]], at, PStr(mo.pos), Carrying()));
+		return -1;
+	}
+	bool Did(int kind, int arg, AjarDoor d)
+	{
+		if (kind == E_TAKE) return h.carried == d;
+		if (kind == E_HANG) { let f = h.FindFrame(arg); return f && inHand && f.door == inHand; }
+		return false;
+	}
+	// a tic of a crossing: from the point before the frame straight on, until he is through and out of the recess beyond; 1 done
+	int CrossTic(PlayerPawn mo, string at, Actor s)
+	{
+		if (crossAt == -2)          // on his way to the point before it
+		{
+			// a fight or a blow has taken him through it already: that is the crossing
+			let l = dbl.lastSrc;
+			if (dbl.crossings > crossed0 && l && (l.v1.p + l.delta / 2 - s.pos.xy).Length() < 80)
+			{
+				Info("through the door before his time, " .. PStr(mo.pos));
+				crossAt = 0; c0 = dbl.crossings - 1; unexp0 = dbl.unexplained;
+				kA = keptA; kOff = keptOff; kDz = keptDz;
+				return 0;
+			}
+			int there = GoTic(mo, at);
+			if (there) { crossAt = -1; tries = 0; mo.angle = s.angle; c0 = dbl.crossings; unexp0 = dbl.unexplained; Keep(); }
+			return there < 0 ? -1 : 0;
+		}
+		if (dbl.crossings != c0)
+		{
+			// (back out through it: the hand going back to where it left him in the doorway, or a blow. In again)
+			if (SameT()) { Info("back out through the door, " .. PStr(mo.pos) .. ": in again"); crossAt = -2; crossed0 = dbl.crossings; legTo.Clear(); return ++turnedBack > 8 ? -1 : 0; }
+			// (out of the doorway beyond: a fight may have set him back into it)
+			let l = dbl.lastSrc;
+			Line o = l ? l.getPortalDestination() : null;
+			if (++crossAt > 5 && (crossAt > 40 || !o || (o.v1.p + o.delta / 2 - mo.pos.xy).Length() > 36)) return 1;
+			Steer(mo, mo.angle, WALKKEY);
+			return 0;
+		}
+		// (a fight has taken him aside of the frame's middle: back before it first)
+		Vector2 f = Actor.AngleToVector(s.angle), q = mo.pos.xy - s.pos.xy;
+		if (abs(q.x * f.y - q.y * f.x) > 12 || ++tries > 70)
+		{
+			if (++turnedBack > 8) return -1;
+			crossAt = -2;
+			legTo.Clear();
+			return 0;
+		}
+		Steer(mo, s.angle, WALKKEY);
+		return 0;
+	}
+	// a tic of the laps: the link hall's eastward (its Pair 544 apart), the tower's down its flight. As many as the pass
+	// says are still to go; one too many (a fight): back
+	int LapsTic(PlayerPawn mo, string at, int want)
+	{
+		bool tower = at == "tf";
+		int n = int(round((tower ? dbl.tOff.y : dbl.tOff.x) / 544));
+		if (n == want && !dbl.tAng)
+		{
+			if (!turnedBack) { turnedBack = 1; legTo.Clear(); refound = noLeg = 0; }
+			return GoTic(mo, at);
+		}
+		turnedBack = 0;
+		if (++tries > 4200) return -1;
+		bool on = n < want;
+		Vector2 to = tower ? (6368, on ? 976 : 432) : (on ? 3616 : 3040, 3296);
+		if (abs(tower ? mo.pos.x - 6368 : mo.pos.y - 3296) > 12 && (tower ? mo.pos.y > 464 && mo.pos.y < 944 : mo.pos.x > 3088 && mo.pos.x < 3568))
+			to = tower ? (6368, clamp(mo.pos.y + (on ? 24 : -24), 480, 928)) : (clamp(mo.pos.x + (on ? 24 : -24), 3104, 3552), 3296);
+		if (AjarFoughtWalk.Get().Round(mo, to)) return 0;
+		Vector2 d = to - mo.pos.xy;
+		Steer(mo, VectorAngle(d.x, d.y), WALKKEY);
+		return 0;
+	}
+	// a tic of the errands; false: none left, the ops' clock goes on
+	bool Feet(PlayerPawn mo)
+	{
+		if (!errand.Size()) return false;
+		int kind = errand[0], arg = errArg[0];
+		AjarDoor d = errDoor[0];
+		if (!errTic++) { tries = refound = noLeg = turnedBack = 0; pressedAt = -999; inHand = h.carried; crossAt = -2; crossed0 = dbl.crossings; }
+		if (kind == E_LAPS || kind == E_CROSS)
+		{
+			Actor s = kind == E_CROSS ? Spot(arg) : null;
+			int r = kind == E_LAPS ? LapsTic(mo, errAt[0], arg) : CrossTic(mo, errAt[0], s);
+			if (!r) return true;
+			if (r < 0) Info(String.Format("given up: %s at %s, %s", kind == E_LAPS ? "the laps" : "the crossing", errAt[0], PStr(mo.pos)));
+			NextErrand();
+			return true;
+		}
+		if (kind != E_GO && Did(kind, arg, d)) { NextErrand(); return true; }
+		if (kind != E_GO && level.maptime - pressedAt < 12) return true;
+		string at = kind == E_TAKE ? DoorsAt(d) : errAt[0];
+		int there = GoTic(mo, at);
+		if (!there) return true;
+		if (there < 0 || kind == E_GO) { NextErrand(); return true; }
+		if (++tries > 8) { Info(String.Format("USE did nothing at %s, %s facing %.0f, carrying %s; said \"%s\"", at, PStr(mo.pos), mo.angle, Carrying(), h.said)); NextErrand(); return true; }
+		// USE, facing it
+		int fr = kind == E_TAKE ? (d.frame ? d.frame.args[0] : 0) : arg;
+		Actor s = fr ? Spot(FRONT + fr) : null;
+		mo.angle = s ? s.angle : VectorAngle(d.pos.x - mo.pos.x, d.pos.y - mo.pos.y);
+		mo.pitch = 0;
+		h.said = "";
+		PressUse(mo);
+		pressedAt = level.maptime;
+		return true;
+	}
+	// what is asked later of a moment that may pass in a fight: the words as each register was signed, and at the parting
+	string signedSaid[11], partingSaid;
+	bool wasSigned[11], wasParted;
+	// T before the last crossing: the hand sets him back when a blow throws him through a door (foughtwalk.zs, Holds), and
+	// the pass, which counts only crossings, has to be set back with him
+	double keptA, keptDz;
+	Vector2 keptOff;
+	int keptN;
+	double nowA, nowDz;
+	Vector2 nowOff;
+	bool held;
+	bool FoughtWaits(PlayerPawn mo)
+	{
+		let fw = AjarFoughtWalk.Get();
+		if (!pName.Size()) ReadWays();
+		for (int n = 1; n <= 10; n++) if (!wasSigned[n] && Reg(n) && Reg(n).signed) { wasSigned[n] = true; signedSaid[n] = h.said; Info(String.Format("register %d signed, %s", n, PStr(mo.pos))); }
+		if (!wasParted && paper.partedAt) { wasParted = true; partingSaid = h.said; }
+		if (dbl.crossings != keptN) { keptN = dbl.crossings; keptA = nowA; keptOff = nowOff; keptDz = nowDz; }
+		nowA = dbl.tAng; nowOff = dbl.tOff; nowDz = dbl.tDz;
+		fw.area = FoughtArea(mo.pos);
+		Vector2 was = mo.pos.xy;
+		bool holds = fw.Holds(mo, String.Format("step %d, %s", pc, fw.area));
+		if ((mo.pos.xy - was).Length() > 64)
+		{
+			Info(String.Format("set back by the hand from %s: the pass too", PStr((was, mo.pos.z))));
+			dbl.tAng = nowA = keptA; dbl.tOff = nowOff = keptOff; dbl.tDz = nowDz = keptDz;
+			dbl.crossings = --keptN;                // (that crossing is taken back)
+			dbl.Posed(mo);
+		}
+		// (the tic the hand lets go it has turned him back to his way, and the double follows him in the next)
+		bool letGo = held && !holds;
+		held = holds;
+		return holds || letGo || Feet(mo);
+	}
+	string FoughtArea(Vector3 p)
+	{
+		double x = p.x, y = p.y;
+		if (x < 1536 && y > 3840) return "the basement";
+		if (x < 1300) return y < 800 ? (x < 512 ? "the night room" : "the pass hall") : y < 2080 ? (x < 700 ? "the duty room" : "the forecourt") : y < 2560 ? "the covered way" : y < 3200 ? "the lobby" : y < 3424 ? "the gallery" : "the basement's stair room";
+		if (x < 1536 && y < 2080) return "the covered way";
+		if (y < 2200) return x < 5760 ? "the garden" : x > 6208 && x < 6528 && y > 368 ? "the water tower" : x > 6656 && x < 7040 && y > 1152 && y < 1536 ? "the tower's strongroom" : "the tower yard";
+		if (x < 1440 && y < 3200) return "the lobby";
+		if (y < 3424 && x < 3040) return y > 3200 ? "the gallery" : x < 1740 ? "the archive's vestibule" : "the reading corridor";
+		if (y < 3168 && x < 4500) return y < 2560 ? "the garden steps" : x < 3872 ? "the canteen" : "the kitchen";
+		if (y < 3424 && x < 3680) return "the link hall";
+		if (x > 6880 && y < 3712) return "the east yard";
+		if (x > 6400 && y < 3424) return "the east strongroom";
+		if (y > 3424 && y < 3680 && x > 2848) return x < 3744 ? "the link vestibule" : "the lane";
+		if (x > 4896) return x > 5120 && x < 5376 && y > 5120 && y < 5376 ? "the kiosk" : "the pond court";
+		if (y < 3920) return "the stair hall";
+		if (y < 4640) return x < 2016 ? "the grand stair" : "the drawing office";
+		return y < 4832 ? "the upper corridor" : "the offices upstairs";
+	}
+
+	// --- the fought ops' checks: mode 1's, asked where he has walked to -----------------------------------------------------
+	void CheckAt(string name, Actor mo, string at, double tol = 10) { Vector2 p = pName.Size() ? At(at) : (0, 0); Check(name, (mo.pos.xy - p).Length() <= tol, "player " .. PStr(mo.pos)); }
+	void CheckHung(string name, AjarDoor d, int frame, AjarDoor hand = null)
+	{
+		Check(name, h.FindFrame(frame).door == d && h.carried == hand, String.Format("carrying %s; said \"%s\"", Carrying(), h.said));
+	}
+	void CheckCross(string name, Actor mo)       // (asked once the crossing's errand is over)
+	{
+		Check(name, dbl.crossings == c0 + 1 && dbl.unexplained == unexp0 && OnT(mo), String.Format("crossed %d; %s; player %s, double %s", dbl.crossings - c0, TStr(), PStr(mo.pos), PStr(dbl.pos)));
+	}
+	void CheckDesk(string name, Actor mo) { Check(name, dbl.IsIdentity() && dbl.pos == mo.pos, String.Format("%s; player %s", TStr(), PStr(mo.pos))); }
+	bool SignedOnFoot(string name, int n)
+	{
+		let r = Reg(n);
+		if (!wasSigned[n] && opT < 140) return false;
+		string want = String.Format("Signed in: %s.\n%s", AjarPaper.RegisterName(n), AjarPaper.Opened(n));
+		Check(name, r.signed && signedSaid[n] == want && r.frame == 2, String.Format("said \"%s\"; the double %s, the plate (%.0f,%.0f,%.0f); player %s", signedSaid[n], PStr(dbl.pos), r.pos.x, r.pos.y, r.plateZ, PStr(Players[consoleplayer].mo.pos)));
+		return true;
+	}
+
+	// the ops: mode 1's stages and checks. The doors' round differs where mode 1 sends one back to where it leant, since a door is
+	// put down only into a frame, and where it takes one from anywhere:
+	//  - RED is fetched out of 101 for 103, back through the covered way (its shift stamped off at desk 2);
+	//  - from the reading corridor (register 7) he goes back into the pond court by GREEN's far side, as he came;
+	//  - GREEN, swapped out of 113 for YELLOW, is carried through YELLOW and hung in the tower yard's spare frame 111, or he could not take the ORANGE leaves
+	void FoughtWay(PlayerPawn mo)
+	{
+		AjarDoor red = h.DoorOf(1), blue = h.DoorOf(2), green = h.DoorOf(3), yellow = h.DoorOf(4), violet = h.DoorOf(5), pink = h.DoorOf(6);
+		AjarDoor tealA = h.LabLeaf(8, 0), tealB = h.LabLeaf(8, 1), orangeA = h.LabLeaf(9, 0), orangeB = h.LabLeaf(9, 1);
+		if (Op())
+		{
+			Check("startsOnThePlayer", dbl.IsIdentity() && dbl.pos == mo.pos, PStr(mo.pos));
+			Check("wordsAtStart", h.said.IndexOf("USE a door") == 0 || h.said.IndexOf("Your pass is issued") == 0, h.said);
+			Fetch(red); Bring(101);
+			Next();
+		}
+		// 1. the gatehouse: RED in 101, the double into the duty room
+		if (Op()) { CheckHung("redHungIn101", red, 101); Enter(101); Next(); }
+		if (Op()) { CheckCross("red101_cross", mo); Check("wordsAtTheParting", wasParted && partingSaid.IndexOf("hole in the wall") > 0, partingSaid); Foot("reg1"); Next(); }
+		if (Op()) { CheckAt("reg1_walkToTheAnswer", mo, "reg1"); Next(); }
+		if (Op() && SignedOnFoot("reg1_signedByRED", 1)) Next();
+		if (Op() && DoorUp("reg1_barrierAndDutyRoomOpen", 1901, 2)) { Foot("desk2"); Next(); }
+		// 2. the block: GREEN taken down from 112 by its far side in the archive, out of the east yard, hung in 102
+		if (Op() && opT >= 2) { CheckDesk("desk2_resets", mo); EnterFar("farG", 3); Next(); }
+		if (Op())
+		{
+			CheckCross("greenFarSide_intoTheEastYard", mo);
+			Check("inTheEastYard", Inside(mo.pos, 6912, 2752, 7872, 3712) && mo.pos.z == 0, PStr(mo.pos));
+			Fetch(green);
+			Next();
+		}
+		if (Op()) { Check("greenTakenDownFrom112", h.carried == green && !h.FindFrame(112).door, h.said); Foot("lat"); Next(); }
+		if (Op()) { Check("outOfTheEastYardWithGreen", Inside(mo.pos, 3776, 3456, 6848, 3648) && mo.pos.z == 0 && h.carried == green, PStr(mo.pos)); Foot("desk3"); Next(); }
+		if (Op() && opT >= 2) { CheckDesk("desk3_resets", mo); Bring(102); Next(); }
+		if (Op()) { CheckHung("greenHungIn102", green, 102); Enter(102); Next(); }
+		if (Op()) { CheckCross("green102_cross", mo); Foot("reg2"); Next(); }
+		if (Op()) { CheckAt("reg2_walkToTheAnswer", mo, "reg2"); Next(); }
+		if (Op() && SignedOnFoot("reg2_signedByGREEN", 2)) Next();
+		// 3. the stair hall, up and down the grand stair, the drawing office looked into
+		if (Op() && DoorUp("reg2_stairHallOpen", 1902, 1)) { Foot("tl"); Next(); }
+		if (Op()) { CheckAt("stairHall_upTheGrandStairOnFoot", mo, "tl"); Check("stairHall_onTheTopLandingOnFoot", abs(mo.pos.z - 256) < 0.001, PStr(mo.pos)); Foot("sf0"); Next(); }
+		if (Op()) { CheckAt("stairHall_downTheGrandStairOnFoot", mo, "sf0"); Check("stairHall_backInTheHallOnFoot", abs(mo.pos.z) < 0.001, PStr(mo.pos)); Foot("dr0"); Next(); }
+		if (Op()) { CheckAt("drawing_inFromTheCorridorOnFoot", mo, "dr0"); Foot("dr1"); Next(); }
+		if (Op()) { CheckAt("drawing_alongTheCounterOnFoot", mo, "dr1"); Foot("dr2"); Next(); }
+		if (Op()) { CheckAt("drawing_betweenCounterAndBenchOnFoot", mo, "dr2"); Foot("dr3"); Next(); }
+		if (Op())
+		{
+			CheckAt("drawing_toTheFrontOf122OnFoot", mo, "dr3");
+			Check("drawing_inTheRoomBefore122", abs(mo.pos.z - 256) < 0.001 && Inside(mo.pos, 2944, 4096, 3712, 4512), PStr(mo.pos));
+			Fetch(red); Foot("desk2");
+			Next();
+		}
+		// the upper floor: RED out of 101 into 103, the double into the side room
+		if (Op() && opT >= 2) { CheckDesk("desk2_resetsAgain", mo); Bring(103); Next(); }
+		if (Op()) { CheckHung("redHungIn103", red, 103); Enter(103); Next(); }
+		if (Op()) { CheckCross("red103_cross", mo); Foot("reg3"); Next(); }
+		if (Op()) { CheckAt("reg3_walkToTheAnswer", mo, "reg3"); Next(); }
+		if (Op() && SignedOnFoot("reg3_signedByRED", 3)) Next();
+		if (Op() && DoorUp("reg3_basementOpen", 1903, 1)) { Fetch(blue); Foot("desk3"); Next(); }
+		// 4. the basement: BLUE in 104, and up the grand stair
+		if (Op() && opT >= 2) { CheckDesk("desk3_resetsAgain", mo); Bring(104); Next(); }
+		if (Op()) { CheckHung("blueHungIn104", blue, 104); Enter(104); Next(); }
+		if (Op()) { CheckCross("blue104_cross", mo); Foot("reg4"); Next(); }
+		if (Op())
+		{
+			CheckAt("reg4_upTheGrandStair", mo, "reg4");
+			Check("reg4_onTheTopLanding", abs(mo.pos.z - 256) < 0.001 && abs(dbl.pos.z - 256) < 0.001, String.Format("player %s, double %s", PStr(mo.pos), PStr(dbl.pos)));
+			Next();
+		}
+		if (Op() && SignedOnFoot("reg4_signedByBLUE", 4)) Next();
+		if (Op() && DoorUp("reg4_gardenNoSizeAndBalconyOpen", 1904, 3)) { Fetch(tealA); Bring(105); Next(); }
+		// 5. a TEAL leaf in 105 and 106, five laps east
+		if (Op()) { CheckHung("tealHungIn105", tealA, 105); Fetch(tealB); Bring(106); Next(); }
+		if (Op()) { CheckHung("tealHungIn106", tealB, 106); Foot("desk3"); Next(); }
+		if (Op() && opT >= 2) { CheckDesk("desk3_resetsBeforeTheLaps", mo); Foot("lh"); Lap("lh", 5); Next(); }
+		if (Op())
+		{
+			CheckAt("reg5_fiveLapsEast", mo, "lh");
+			Check("reg5_fiveLapsEast_T", TIs(0, 2720, 0, 0) && OnT(mo), String.Format("%s; player %s, double %s", TStr(), PStr(mo.pos), PStr(dbl.pos)));
+			Next();
+		}
+		if (Op() && SignedOnFoot("reg5_signedByFiveLaps", 5)) Next();
+		if (Op() && DoorUp("reg5_eastStrongroomOpen", 1905, 1)) { Foot("lvd"); Next(); }
+		if (Op()) { CheckAt("linkHall_outByTheSideDoor", mo, "lvd"); Check("linkHall_downInTheVestibule", mo.pos.z == 0, PStr(mo.pos)); Foot("lh"); Next(); }
+		if (Op()) { CheckAt("linkHall_backInByTheSideDoor", mo, "lh"); Check("linkHall_upInTheHall", mo.pos.z == 64, PStr(mo.pos)); Foot("lvd"); Next(); }
+		if (Op()) { CheckAt("linkHall_outAgain", mo, "lvd"); Check("linkHall_downAgain", mo.pos.z == 0, PStr(mo.pos)); Foot("desk3"); Next(); }
+		// 7. GREEN out of 102, over the balcony into the pond court, in 113
+		if (Op() && opT >= 2) { CheckDesk("desk3_resetsThirdTime", mo); Fetch(green); Foot("pdr"); Next(); }
+		if (Op()) { Check("throughTheBalconyDoorIntoThePondCourtWithGreen", Inside(mo.pos, 4928, 3712, 6848, 5568) && mo.pos.z == 0 && h.carried == green, PStr(mo.pos)); Bring(113); Next(); }
+		if (Op()) { CheckHung("greenHungIn113", green, 113); Enter(113); Next(); }
+		if (Op()) { CheckCross("green113_cross", mo); Foot("reg2"); Next(); }
+		if (Op()) { CheckAt("reg7_walkToTheAnswer", mo, "reg2"); Next(); }
+		if (Op() && SignedOnFoot("reg7_signedByGREEN", 7)) Next();
+		if (Op() && DoorUp("reg7_kioskOpen", 1907, 1)) { EnterFar("farG", 3); Next(); }
+		if (Op()) { CheckCross("backByGreensFarSideIntoThePondCourt", mo); Fetch(yellow); Bring(113); Next(); }
+		// 6. YELLOW from the kiosk into 113, GREEN out of the way in 111; both ORANGE leaves through YELLOW into the tower yard
+		if (Op()) { CheckHung("yellowHungIn113", yellow, 113, green); Enter(113); Bring(111); Next(); }
+		if (Op()) { CheckHung("greenHungIn111", green, 111); EnterFar("farY", 4); Next(); }
+		if (Op()) { CheckCross("backThroughYellow_greenLeft", mo); Fetch(orangeA); Enter(113); Next(); }
+		if (Op())
+		{
+			CheckCross("orange1_throughYellow", mo);
+			Check("inTheTowerYardWithOrange", Inside(mo.pos, 5760, 64, 7168, 1728) && h.carried == orangeA, PStr(mo.pos));
+			Bring(107);
+			Next();
+		}
+		if (Op()) { CheckHung("orangeHungIn107", orangeA, 107); EnterFar("farY", 4); Next(); }
+		if (Op()) { CheckCross("backThroughYellow", mo); Fetch(orangeB); Enter(113); Next(); }
+		if (Op()) { CheckCross("orange2_throughYellow", mo); Bring(108); Next(); }
+		if (Op()) { CheckHung("orangeHungIn108", orangeB, 108); Foot("tol"); Next(); }
+		// out of the tower yard by its turnstile, the pass stamped in the garden, in again by the squeeze; three laps down
+		if (Op()) { Check("outOfTheTowerYard", Inside(mo.pos, 1536, 64, 5696, 2176), PStr(mo.pos)); Foot("desk4"); Next(); }
+		if (Op() && opT >= 2) { CheckDesk("desk4_resets", mo); Foot("tsi"); Next(); }
+		if (Op()) { Check("inTheTowerYardBySqueeze", Inside(mo.pos, 5760, 64, 7168, 1728), PStr(mo.pos)); Foot("th"); Lap("tf", 3); Next(); }
+		if (Op())
+		{
+			CheckAt("reg6_threeLapsDown", mo, "tf");
+			Check("reg6_threeLapsDown_T", TIs(0, 0, 1632, -384) && OnT(mo), String.Format("%s; player %s, double %s", TStr(), PStr(mo.pos), PStr(dbl.pos)));
+			Next();
+		}
+		if (Op() && SignedOnFoot("reg6_signedByThreeLaps", 6)) Next();
+		if (Op() && DoorUp("reg6_towerStrongroomOpen", 1906, 1)) { Fetch(violet); Bring(190); Next(); }
+		// 8. the way out: VIOLET and PINK in the brass frames
+		if (Op()) { CheckHung("violetHungIn190", violet, 190); Fetch(pink); Bring(191); Next(); }
+		if (Op()) { CheckHung("pinkHungIn191", pink, 191); Next(); }
+		if (Op() && opT >= 70)
+		{
+			Company("11 12 13 14 15 16 18 19 51 55 56 57", "52 53 54");
+			int left15 = AmbushLeft(15), left14 = AmbushLeft(14);
+			Check("company15_all", ambushAt[15] > 0 && left15 == 0, String.Format("%d of %d came, %d left", ambushAt[15] - left15, ambushAt[15], left15));
+			Check("company14_all", ambushAt[14] > 0 && left14 == 0, String.Format("%d of %d came, %d left", ambushAt[14] - left14, ambushAt[14], left14));
+			Check("allSeven", Reg(1).signed && Reg(2).signed && Reg(3).signed && Reg(4).signed && Reg(5).signed && Reg(6).signed && Reg(7).signed);
+			Foot("f190");
+			Next();
+		}
+		if (Op())
+		{
+			if (opT == 0) Summary();
+			Steer(mo, opT == 0 ? Spot(FRONT + 190).angle : mo.angle, WALKKEY);         // (in at 190, on as the door turns him)
+			if (opT > 600) { Check("outByTheNightRoom", false, PStr(mo.pos)); Next(); }
+		}
 	}
 }
