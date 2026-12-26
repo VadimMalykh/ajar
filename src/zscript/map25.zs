@@ -175,6 +175,7 @@ class OpenDoorTest : EventHandler
 		th = AjarThenHandler.Get();
 		lk = AjarLeakHandler.Get();
 		if (!th || !th.ready || !lk || !lk.ready) return;
+		if (AjarFoughtWalk.On()) { FoughtTick(PlayerPawn(mo)); return; }       // MODE=68, the fought walk (fought25.zs): the monsters in, no god mode
 		tic++;
 		int mode = CVar.GetCVar("ajar_autotest").GetInt();
 		if (tic == 1)
