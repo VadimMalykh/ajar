@@ -9,7 +9,8 @@ geometry map29.py's, the walking on foot map27.py's, all imported; here are only
   sim        short by, at 1, 1.25, 1.6, 2: the walk's order and the least and most over all orders; the worst aim never short
   orders     the orders: how many are short, the least and the most, and what the most short have in common
   strict     the strict cases, a row each
-  mend       the mends proposed, a row each
+  built      the map as it is, and without the two things of 2026-12-26 (BUILT: PLAN.md's mend 1, built), over every order, and the strict case
+  mend       the mends proposed, a row each, on the map without the two (BUILT)
   off        what lies off the way, and the shorts with it
              (DOCK=1, HEAR=1, DROWN=1, FAR=320, KNOWN=1, SOULS=1 the same one by one for the other commands)
   places     what he holds coming into each place that asks something
@@ -238,6 +239,7 @@ def near(items, far):
     return [t for t in items if t[3] in OFF or min([q[2] for n, q in t[4].items() if n in legs()] or [1e9]) <= far]
 w.monsters, w.meets, w.SQN = monsters, meets, None
 OFFLEG = {DOCK: LL, ALCOVE: LL, CELL: E2_, WING: B2}
+BUILT = {'the rifle': (2004, 2336, 680), 'the box': (2049, 2336, 728)}         # on the walkway's west end (task map20-pistol-mend)
 PUMPBOX = (2049, 1904, 504)                        # in the pump house, by the way in from the corridor: off the screen on MODE 1's line (65 degrees aside, then 273 off)
 KNOWN = bool(int(os.environ.get('KNOWN', 0)))      # what he once saw before him and left, being full, he fetches when he passes again (0: only when it is before him again)
 def sim(o=WALK, aim=1.25, extra=(), more=(), less=None, own=None, **k):
@@ -350,7 +352,15 @@ if __name__ == '__main__':
         again('shells fired first', first='shells')
         HEAR = DOCKED = SOULS = True; w.ITEMS = [t for t in far[320] if not (t[0] == 8 and t[3] == 'the pump house')]
         again('together: over 320 left, no backpack, the three who come'); w.ITEMS = ITEMS; HEAR = DOCKED = SOULS = False
+    without_ = lambda *names: [t for t in ITEMS if t[:3] not in [BUILT[k] for k in names]]
+    if what == 'built':
+        assert all(any(t[:3] == b for t in ITEMS) for b in BUILT.values()), 'the two things are not in this TEXTMAP'
+        for n, gone in (('as built', ()), ('without the box', ('the box',)), ('without both, as first counted', tuple(BUILT))): w.ITEMS = without_(*gone); row(n)
+        HEAR = DOCKED = SOULS = True
+        for n, gone in (('as built', ()), ('without both', tuple(BUILT))): w.ITEMS = near(without_(*gone), 320); row('strict (over 320 left, the three who come): ' + n)
+        w.ITEMS = ITEMS; HEAR = DOCKED = SOULS = False
     if what == 'mend':
+        w.ITEMS = ITEMS = without_(*BUILT)                      # (the map as it was counted first)
         launcher = lambda t: t[0] == 2003
         for n, add, gone in (
                 ('as it is', (), None), ("the pump house's third box of shells moved onto his line", ((B1, 2049),), lambda t: t[:3] == PUMPBOX),

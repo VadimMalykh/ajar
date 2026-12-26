@@ -240,6 +240,17 @@ for name, mod in MAPS.items():
     wads[name] = mod.m.wad(name)
     timed(f"wad {name}", _t1)
 timed("wads", _t)
+# the sides of stairs whose picture has a cap: a picture for each step's depth, those the maps written above name
+_t = time.time()
+import stairside                                # noqa: E402
+caps = {n: stairside.cap_names(w) for n, w in wads.items()}
+made_caps = stairside.cap_pictures(set().union(*caps.values()), lambda tex: gfx.unpng(drawn[f"textures/{tex}.png"]))
+for name, im in made_caps.items():
+    assert f"textures/{name}.png" not in drawn, name
+    drawn[f"textures/{name}.png"] = im.png()
+print(f"stairs' caps (tools/stairside.py): {len(made_caps)} pictures made; by map: "
+      + ", ".join(f"{n} {len(c)}" for n, c in caps.items() if c))
+timed("stairs' caps", _t)
 _t = time.time()
 switch_walls(wads, drawn)
 timed("switch_walls", _t)

@@ -352,9 +352,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
   fights that cannot be won on the supplies given (`budget.py` counts, nobody has fought).
-  *Wired so far: MAP17, MAP30, since 2026-12-24 MAP21 and MAP29, and since 2026-12-25 MAP20, MAP22, MAP23, MAP24, MAP27 and MAP28*
-  (`tools/fought.sh`; "The fought walk: MAP21's and MAP29's walks" and the six walks' own sections, at the end); the
-  other maps not yet (19, 25 need their legs walked first).
+  *Wired so far: MAP17, MAP30, since 2026-12-24 MAP21 and MAP29, since 2026-12-25 MAP20, MAP22, MAP23, MAP24, MAP27 and MAP28,
+  and since 2026-12-26 MAP19 (MODE 66)*
+  (`tools/fought.sh`; "The fought walk: MAP21's and MAP29's walks" and the seven walks' own sections, at the end); the
+  other maps not yet (25 needs its legs walked first).
 - **A pistol start counted, map by map** (the rule in "Combat", Vadim 2026-12-25). Counted so far, each from the pistol and 50 bullets,
   short by at 1.25 on skill 3, the way only: **MAP27** 0 (with its three boxes of shells), **MAP29** 0, **MAP30** 0 (as built, the market passed by),
   **MAP22** 0 if he goes NOW first at the turn, 36 if he stands THEN and fights the two waves first (its station NOW is not in the count),
@@ -363,11 +364,12 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   by that task), **MAP17** 0 in all 120 orders (nothing built for it; up to 14 in some orders for one who leaves what lies far off his way),
   **MAP23** 0 in all 20 orders, the whole house coming at his first shot, also if he is drawn to the big run's gateway at the start (with its
   plasma rifle and cell pack in the hall, built 2026-12-25; was 4, 0 to 28, and 22, 0 to 46), **MAP24** 0 in all nine orders (nothing built
-  for it; not yet held against fought runs), **MAP20** **8** in the walk's order, 8 to 73 over 1,024 orders, all of the 8 as the cooling hall's cells
-  open (counted 2026-12-25; **not mended yet, to build**: Claude's pick is the count's mend 1, a plasma rifle and a box of shells on the walkway's
-  west end, in "Where the fourth session of 2026-12-25 left off", at the end; its fought walk, MODE 64, ran dry too),
+  for it; not yet held against fought runs), **MAP20** 0 in all 1,024 orders (with its plasma rifle and box of shells on the cooling hall's
+  walkway, built 2026-12-26; was 8, 8 to 73; held against its fought walk, MODE 64, six runs: with the launcher fetched too no death comes with
+  nothing left to fire),
   **MAP19** 0 in all 126 orders, also for one who leaves the cellar's rifle and what lies far off his way (with its backpack moved from the first
-  office into the gallery and a plasma rifle in the east yard, built 2026-12-26; was 58, 0 to 81; not yet held against fought runs). The others
+  office into the gallery and a plasma rifle in the east yard, built 2026-12-26; was 58, 0 to 81; held against its fought walk, MODE 66,
+  three runs before and three after: the 11 to 16 fights a run that ended with nothing to fire are 0 or 1, the first, with the pistol). The others
   are not counted: 18, 25, 26 and 31 to 34 have no fought walk either; 1 to 16 were never counted. **C**.
 - ~~**MAP23's fought walk (MODE 60): the hall's step failed in 1 run of 6** (2026-12-25)~~ **Done the same day** (task `fought-map23-hall`, "The
   fought walk: MAP23's hall step", at the end): the hand fetched the shells in the guards' antechamber from the hall, woke the guards and met them
@@ -77699,7 +77701,7 @@ there. So at a step's outer corner the front's band does not go on round onto th
 **Left alone, and why**
 
 - *Named in `own_sides`*: MAP29's well stair, `AJ29WJ` (as high as a step: level already). MAP24's crates before the hatch, `AJDSTOR` (each step a crate, whole from its lid). MAP31's stepped blocks, `AJYBS3`, `B`, `R` (seats' backs: laid level,
-  the lower tiers showed seats cut in half). MAP19's dais, `AJISR3` (a step's face, a nosing at the top and plain below: no ledge inside the side to mend, and laid level the two lower steps lost their nosing).
+  the lower tiers showed seats cut in half). MAP19's dais, `AJISR3` (a step's face, a nosing at the top and plain below: no ledge inside the side to mend, and laid level the two lower steps lost their nosing; no longer opted out since stair-caps, below).
 - *Laid before*: MAP20's, MAP23's and MAP33's flights, MAP25's W3 stair, the Palace foyer's stair of MAP29 and MAP30.
 - *The picture house's hall* (MAP29, MAP30: the walls along its rake): their picture stands on the floor, its foot is to show on every step.
 - *No flights*: beds and sofas (`AJ2S1`, `AJ3S1`), desks (`AJWOOD` 20 beside 24), benches, wrecks and rubble. MAP26 is id's own.
@@ -78020,6 +78022,108 @@ Strict: what lies over 320 off his way is left, all come at his first shot, the 
 and one thing more, nothing else; `cvarinfo.txt`, `zscript/foughtwalk.zs` and `zscript/map23.zs` differ because main's merge fought-map23-hall is not in this worktree yet; `ajar-classic.pk3` identical. mapcheck, thingcheck and itemcheck on `map_paper`: 0 problems each, as main (555 things, main 554; 207 monsters, 3 secret sectors).
 MAP19 MODE 1, 2, 3, 5, 6 (`TIMEOUT=1200`): 90, 60, 55, 39, 17 checks, 0 failed, the same numbers on main's package. MODE 4 and 7 only take pictures and print no `checks=` line: both ran to `viewsDone=1` on both packages. Not played by hand or by the fought walk.
 
+## The steps' top edge on the side (task stair-caps, 2026-12-26)
+
+**What was seen**, in the pictures after stair-sides: a picture whose top rows are a tread's edge (a light band and a dark line, a metal strip, a nosing) showed that edge on the flight's side at the top step only. Each step's front has it, so the
+band stopped at the step's outer corner and the side's top edge was bare (MAP24's tiled stair THEN, the court's stone steps of MAP07 and MAP28).
+
+**The rule now.** Along a flight's open side every step shows the picture's cap on its own top edge, and below it the courses run level through the flight as before. A picture with a band along its top that is a step's edge is named in `CAPS` in
+`tools/stairside.py` (its rows, the picture's height; new ones at the end); nothing else is needed. A joint in masonry, or a panel's edge where the wall only goes on, is no cap.
+
+How: a lower step's side gets a picture made from the wall's: its top rows on the step's edge, under them the row that the level run has there. The name says how it is made: `AJ_`, the picture's letter (its place in `CAPS`), three digits (how
+far the step lies under the height the run is laid from, within the picture's height), one digit (its height in 64s). The maps are written first; `tools/build_gen.py` then makes the pictures the maps name, `tools/classic.py` those that `ajar.pk3`
+does not have. The line keeps its x offset (the made picture is as wide), and its y offset hangs the picture from the step's own top. `stairside.py <pk3>` lists such a flight as "caps".
+
+| picture | cap | where |
+|---|---|---|
+| `AJ6XP`, the museum's stone | 4 | MAP06's steps at (640, 1776..1968); MAP07 and MAP28 at both times: the court's steps and the ravine's west steps |
+| `AJ8PL3`, the shopping centre's stone, night | 4 | MAP08 (-160..96, 1120) |
+| `AJISR3`, the Institute's riser, look 3 | 4 | MAP19's dais, both sides (no longer in `own_sides`: the nosing on all three steps, as it was, the rows under it plain) |
+| `AJILA2`, the apparatus rooms' tiles, look 2 | 4 | MAP24's hoist stair THEN, both sides; MAP25's long stair (6112, -4128..-3632), also in the classic package; the lab BEFORE |
+| `AJILB2`, the lobby's boards, look 2 | 6 | the lab PIECE (classic package) |
+| `AJWOOD`, boards | 2 | MAP25's stage steps, both sides, also in the classic package |
+
+Pictures made: 51 in `ajar.pk3` (MAP06 5, MAP07 12, MAP08 7, MAP19 2, MAP24 4, MAP25 18, MAP28 12, BEFORE 7; maps share them), 4 more in the classic package (PIECE).
+
+**Left as it is, and why**
+
+- `AJILA3` (MAP24's hoist stair NOW, MAP25): stained plaster, nothing along its top. The tiles with the strip are `AJILA2`, THEN. `AJIAR3`, `AJILB3`, `AJ7XR`, `AJBRICK`, `TANROCK2`, `AJYSD1` and `3`: plain, or masonry. `AJTRIM` repeats every 16.
+- `AJWALL` (the labs CREW and LAST): the joint between two wall panels, not an edge.
+- MAP20's `AJVSB`, `AJVPL`, `AJLH000`: riveted ironwork 16 high along the wall's top, as high as a whole step.
+- MAP21's own flank pictures; the other `own_sides`; one-sided walls beside a shut-in flight.
+- *The run's own repeats of the cap stay* (every 64 under the flight's top in the 64-high pictures: a level band through the flight, there since stair-sides). Where a step's top lies just over one, the two bands are close together: MAP06's lowest
+  step (4 between their tops), the court's steps at 100 (4) and 40 (8), MAP08's the same.
+
+**MAP28's lowest court step** (at both times). In the first pictures its *front*, then under the iron gate, had no band (MAP07's has), and the side's band ended at that corner: the gate's line was lower-unpegged for the gate's sake, so the
+wall under it was laid from the court's sky (512) down and showed the stone's rows 44 to 63. `map28-steps-dress`, merged into main meanwhile, has moved the gate to the steps' head, where both floors are 160 and no wall is under it. The first
+step's front is a plain line again, hung from its own top as MAP07's, and shows the band: main's merge mends it, no code was changed for it. (A gate or rail set on a step's front again needs `floorpeg=True` beside `dontpegbottom`.)
+
+**The checks**, on a full build:
+
+- Against main's package (707dd951), every record compared: in ajar.pk3 eight maps differ, in 103 sidedefs, their `texturebottom` and `offsety_bottom` alone (MAP19's four the name alone), all on the flights above; 51 pictures new; every other entry
+  identical. In the classic package MAP25 and PIECE, 31 sidedefs, and 4 pictures.
+- `bandcheck.py` (it counts a made picture as the one it is made from, and two walls whose caps meet at one height as going on), on both packages: the STEPs of the capped pictures in the eight maps 116 before, 24 after, all STEPs there 891 and 799,
+  none new. What is left of the 24 are piers, landings and walls beside, and MAP28's two fronts above (gone with main's merge). `--stairs`: 94 before, 90 after (the dais's four gone).
+- Pictures before and after of every flight in the table, from the side and from before its low end, looked at (`tools/end_shots.sh` with a `LIST` of places).
+- The same place the same: the court's steps and the ravine's west steps of MAP07 and of MAP28 at both times have the same picture at each height (MAP28's THEN has two of the ravine's lines cut in two, at the moonlight's edge).
+- Smoke, 0 failed: MAP28 MODE 10 127, MAP24 MODE 1 77, MAP19 MODE 1 90, MAP07 MODE 1 38 passed, levelExited; the counts they had.
+- After main's merge (09da77f1; main at c54ff366, `map28-steps-dress` and `map10-key2-needed` in it), a full build against main's package: the same 8 maps, 103 sidedefs and 51 pictures, nothing else (classic: MAP25, PIECE, 4 pictures).
+  `bandcheck.py` MAP28: no `AJ6XP` STEP left (26 on main's). The lowest step's corner looked at from the front and aslant, at both times and in MAP07: the band goes round it. MAP28 MODE 10 127, 0 failed.
+## MAP20: the plasma rifle and box of shells on the walkway, as built (2026-12-26, task map20-pistol-mend; a worker on Opus for Claude on Fable)
+
+The mend 1 of "MAP20's ammunition counted against its monsters" (above). Two things on every skill (`tools/map_highwater.py`, "for a pistol start"), placed after every other thing, so that none before moves;
+the upper yard's rifle stays, and no monster, water, door, secret or other pick-up is touched.
+
+| Thing | At | Why there |
+|---|---|---|
+| a plasma rifle (2004) | (2336, 680), the walkway's west end, floor 104 | 32 inside the way in from the pump house (its mouth y 672 to 736), 24 south of his line |
+| a box of shells (2049) | (2336, 728) | beside it, 48 to the north, 24 off his line: who walks in between them has both |
+
+C's brim is 100: dry at every level. The nearest imps stand 75 (2400, 728) and 112 (2336, 568) off. Looked at from the pump house at (2140, 704) and (2256, 704): both whole in the opening, side by side.
+
+**The count after** (`tools/ammocount/map20.py built`, on the built package's TEXTMAP; the walk's order, in brackets the least and the most over the 1,024), short by, in shells:
+
+| | 1.25 | 1.6 | never short to: the walk (the worst of the orders tried) |
+|---|---|---|---|
+| **as built** | **0 (0 to 0)** | 21 (11 to 70) | 1.45 (1.37) |
+| without the box | 0 (0 to 0) | 41 (30 to 90) | 1.31 (1.31) |
+| without both (as first counted) | 8 (8 to 73) | 83 (59 to 184) | 1.18 (1.00) |
+| the strict case, as built | 0 (0 to 28) | 58 (11 to 141) | 1.45 (1.16) |
+| the strict case, without both | 32 (30 to 103) | 194 (193 to 217) | 1.17 (0.92) |
+
+He comes out of the cells' fight with 8 shells, 32 bullets and 54 cells, where he had nothing he could fire.
+
+**The classic package: a clip more in the cistern's wing** (`tools/map_parts.py`, `SUPPLIES20`; decided by Claude on Fable). `level20` asserts that the level with the wing is not poorer than the level without it, in ammunition against health.
+The two things made the plain level richer (75,050 against 35,660, x2.1046) and the wing's stood at x2.1027. The clip (2007) lies at (1640, 1200), on the cistern's walk by the foot of the stair (floor 16, dry), in the row between a stimpack
+(1600, 1200) and the box of rockets (1680, 1200), 40 from each, 105 from the nearest wall: now 78,550 against 37,310, x2.1053. Off the counted way.
+
+**The fought walk again** (`RUNS=3 tools/fought.sh MAP20 64`, twice). Six runs, each out to MAP21, no check failed. First three with the walk as it was. In all three he was still dry behind the yard gate, so the launcher's fetch
+came in, as decided before: once the yard gate is raised `FoughtWay` goes to it (point `rl`, 4160, 448), over the rim down into the full tank and up onto the catwalk, before the leaf is fetched and the yard entered. One check more, `launcherFetched`: 108.
+
+| | before the mend (2026-12-25) | the rifle and the box, runs 1, 2, 3 | and the launcher fetched, runs 1, 2, 3 |
+|---|---|---|---|
+| tics | 56,000 to 66,000 | 59,766, 64,210, 60,474 | 62,369, 55,185, 59,913 |
+| fights | 114, 108, 128 | 105, 99, 138 | 136, 106, 118 |
+| deaths | 15, 11, 17 | 12, 13, 11 | 9, 11, 13 |
+| fights with nothing left to fire | 11, 2, 16 | 4, 10, 4 | **0, 2, 2** |
+| deaths in such | 7, 1, 8 | 0, 5, 0 | **0, 0, 0** |
+| spent, shells/bullets/rockets/cells | 418 to 428/625 to 655/0/0 | 391/385/0/543, 381/449/0/570, 404/427/0/530 | 391/431/39/315, 321/285/51/197, 366/447/48/429 |
+| in hand at the end | 0/0/70/600, all three | 16/298/70/97, 32/206/70/70, 12/248/70/110 | 29/334/33/325, 80/390/21/443, 49/298/24/211 |
+
+- *The cooling hall run dry*, where the count had its 8: he is not once out of ammunition there in the six. The rifle's 60 cells go in the hall's first fight in five of them, in one already in step 12, by the cistern.
+- *The last fight* (the night room, the machine hall), dry in all three before, is never dry now: 110 to 257 cells are fired there.
+- *Behind the yard gate*, the rifle alone: dry in all three (run 2 from the gangway on, and once more at the lock). It is still the siege at the gangway that empties him (the hand stands and shoots at all that comes from the yard: 49 to 112 shells, 16 to 214 bullets),
+  and the yard's cells lie beyond the fight. With the launcher: never dry in the yard or at the lock.
+- *What is left dry with the launcher fetched*: run 2, two fights in the pump corridor (steps 10 and 11), before the super shotgun and before either new thing; run 3, two in the boiler house at the end of that siege (126 shells and 268 bullets gone), before he
+  has the launcher. No death in any of the four.
+- *The deaths that stay*, with the launcher all of them with something to fire in hand: the plunge bath's cacodemons (2 in five of the six runs, 1 in the other), the passage, the archviles behind the gate and in the night room. Three are his own rockets (the lower yard in runs 1 and 3, the tunnel in run 2).
+- So the runs with both weapons bear the count out: he ends with ammunition of every kind in hand. Who walks past the launcher can still run dry behind the yard gate.
+
+**Checks.** The plain build, into the task's scratch folder: exit 0 (44 minutes at load 30 to 50); the generator's and the wing's asserts passed. After it only the launcher's fetch in `map20.zs` changed; the last three runs had it put into the package.
+- `tools/pkgdiff.py` against main's packages (built 02:10): `ajar.pk3`: `maps/MAP20.wad` two things more; `cvarinfo.txt`, `foughtwalk.zs`, `map23.zs` differ because main took `fought-map23-hall` meanwhile, not merged in here. `ajar-classic.pk3`: `maps/MAP20.wad` alone, three things more.
+- The count on both built TEXTMAPs, with the wing and without: the same figures, the table above.
+- mapcheck 0 problems, thingcheck the same 3 lines as main's, itemcheck 0.
+- MAP20 MODE 1: 124 checks, 0 failed; MODE 2: 40 checks, 0 failed; both on the built package and again with the changed `map20.zs`. MODE 64: above.
 ## The fought walk: MAP19's walk (2026-12-26, task fought-map19; a worker on Opus for Claude on Fable)
 
 The next map on the tool, after "The fought walk: MAP20's walk" (above). Test code only: no map, nothing a player meets.

@@ -1982,7 +1982,8 @@ AMBUSH20 = (
 LANDING20_UP = (1664, 1000)              # the last step, what the landing's demons face
 # supplies on the walk by the foot of the stair (the find moved there, FINDS20, and these), what budget_w asks for
 SUPPLIES20 = ((BOX_OF_SHELLS, 1720, 1150), (STIMPACK_W, 1600, 1200), (STIMPACK_W, 1760, 1150),
-              (ROCKETS_W, 1680, 1200))           # (the box of rockets: budget_w's, ammunition x1.999 the plain level's)
+              (ROCKETS_W, 1680, 1200),           # (the box of rockets: budget_w's, ammunition x1.999 the plain level's)
+              (2007, 1640, 1200))                # (a clip: the same, x2.105 since the walkway's rifle and shells, 2026-12-26)
 # the nook a counted secret: id's megasphere's place on 122 (MAP27's AFTER has id's megasphere there), the secret on 122
 MEGA20 = (MEGASPHERE_W, -1824, 1248)     # MAP10's
 SECRET20_SECTOR = 122
