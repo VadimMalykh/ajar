@@ -2331,9 +2331,9 @@ frame, door, key or monster moves, and the proofs stay as they are.
   08, 09 and 10 have none; the shelf has no slate door leaf, for good (its card is the green door's); the rusted box
   stands in MAP10's and MAP22's booth NOW too, and MAP22 THEN has none (the worker's reading of the 14th).
   The title map was shot in the last round (`tools/end_shots.sh`): the plate over the cell's frame, nothing broken.
-  **Owed from it:** MAP28's frame in the tower stump (104 NOW, 124 THEN; `tools/map_return_hill.py`, the `t.frame`
-  of `STUMP_FACE`) is MAP07's frame 104 and was left plain: the plate there, a task of one line straight after
-  this merge (found by the session of `map28-board`; a reader found no other such frame in MAP22, 25, 28, 29, 30).
+  ~~**Owed from it:** MAP28's frame in the tower stump (104 NOW, 124 THEN; `tools/map_return_hill.py`, the `t.frame`
+  of `STUMP_FACE`) is MAP07's frame 104 and was left plain~~: the plate is there since task `plates-stump28`, the
+  same day (found by the session of `map28-board`; a reader found no other such frame in MAP22, 25, 28, 29, 30).
 - **B: the blank door is answered in MAP29** (agreed 2026-12-06 with "New doors in maps 8 to 13", above): met in
   MAP08, explained in the town THEN, where the player cuts part 1's doors himself. With MAP29's design, after the
   blank door's lab; the Stray door's rule (above) may come out of the same lab.
@@ -78706,7 +78706,7 @@ stands before that wall. MAP07's plate hangs over the edge of the porch: `AJSITE
 | MAP10 | its own four, on the jamb | hotel, theatre, station (NOW) |
 | MAP22 | the bus's two frames, MAP10's, NOW and THEN | hotel, station, theatre NOW; none THEN (`nailed=False`) |
 | MAP25 | the booth's frame (MAP03's 105), on the jamb: over it is the fresh plaster | none: THEN |
-| MAP28 | none: raw or its own frames | none: the 13th, before the fitting (no file of it touched) |
+| MAP28 | the tower stump's frame, 104 NOW and 124 THEN (MAP07's 104; `map_return_hill.py`, the `t.frame` of `STUMP_FACE`, `plate=True`; task `plates-stump28`, the same day): the plain steel frame stands there on the 13th already, and the plate is part of the frame. Its other frames are raw or its own | none: the 13th, before the fitting |
 | MAP29 | none: its own frames | none |
 | MAP30 | MAP01's four (cell, hall, gallery, pit) NOW; AFTER the two cells, the hall and the pit | the card in the cell NOW; AFTER none (`card=False`), the lifted places AFTER none (`emblems=False`: their walls have another look) |
 | LOOP | as MAP30 | as MAP30 |

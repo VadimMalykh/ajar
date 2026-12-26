@@ -1394,8 +1394,8 @@ def build(m, t):
     # black slab against the stars from the hillside (the session, 2026-12-09); the pools over the knoll (170, 200) stay
     # the brightest part
     night_front(m, 2944 + t.then.dy)
-    # the frames: 103 / 123 (the bay's, built in bay()), 104 / 124 in the stump, plain
-    t.frame(*STUMP_FACE, (-1, 0), STUMP_FRAME, only=(NOW, THEN))
+    # the frames: 103 / 123 (the bay's, built in bay()), 104 / 124 in the stump, plain but for the Institute's plate (MAP07's 104)
+    t.frame(*STUMP_FACE, (-1, 0), STUMP_FRAME, only=(NOW, THEN), plate=True)
     # the goods hoist's frame: in its car THEN, in the car's wreck NOW (one tag: they rise and sink as one); the call
     # button's thing on the landing THEN (map28hill.zs Map28Hoist: up on a call, home by itself after DWELL)
     t.frame(*CAR_MOUTH, (-1, 0), CAR_FRAME, floor=CAR_HOME, only=(NOW, THEN), tag=CAR_TAG,
