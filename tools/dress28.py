@@ -280,8 +280,12 @@ def whole_pictures(m, outlines, before):
                                and min(p[1], q[1]) <= by2 and runs_back(before[k], p, q)
                                for k, (bx1, by1, bx2, by2) in enumerate(boxes)):
                         continue                           # (the room's wall behind it: nothing on its other side)
-                    if not any(ajarmap._on(k, p, q) or ajarmap._on(edge, *k) for k in lines):
+                    there = [k for k in lines if ajarmap._on(k, p, q) or ajarmap._on(edge, *k)]
+                    if not there:
                         m.line(p, q, exact="lower")
+                    for k in there:                        # (a line there without a picture: the sector's own is seen)
+                        if not any(m.lineprops[k].get(t) for t in ("mid", "lower", "upper", "exact", "fit")):
+                            m.lineprops[k]["exact"] = "lower"
 
 
 # --- the door rest ----------------------------------------------------------------------------------------------------

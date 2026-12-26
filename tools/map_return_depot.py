@@ -446,7 +446,8 @@ def ruin_laid(c, cells):
     ours = {"AJ28MRT", "AJ28MRW", "AJ28MBF"}
     for poly, props in map_return_hill.heap_pieces(cells, layers):
         if props.get("ftex") in ours and props["ceil"] > props["floor"]:       # every tier's face against the next's
-            props = dict(props, light=props["light"] + next(li for h, li in TIER_LIGHT if props["floor"] - BL <= h))
+            li = next(li for h, li in TIER_LIGHT if props["floor"] - BL <= h)
+            props = dict(props, light=props["light"] + li, raw=dict(props.get("raw") or {}, lightceiling=-li))  # (the roof's own)
         c.sector(poly, **props)
     # (the hanging roof's edges show its own `wall`, the rafters'; the ruin's brick walls beside it are said by name)
     x1, y1, x2, y2 = SHOP
