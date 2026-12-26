@@ -1616,6 +1616,8 @@ def make_all():
     gfx_opendoor.make(out)
     import gfx_theatre25                                         # MAP25's theatre THEN: its notices, the hall's door NOW
     gfx_theatre25.make(out)
+    import gfx_seenearly                                         # MAP05's lost property shelves, MAP03's rusted toolbox
+    gfx_seenearly.make(out)
     import gfx_opendoor_machine                                  # MAP25's machine hall: its notice, its doors, the desk, the shutter
     gfx_opendoor_machine.make(out)
     import map_lefthanging                                       # MAP24's look (AJAR_LOOK24; 0: nothing, and
@@ -1716,5 +1718,7 @@ def make_all():
     gfx_rig_body.make(out)
     import gfx_photo                                             # ... MAP24's: the same print in the lobby, the camera BEFORE
     gfx_photo.make(out)
+    import gfx_early                                             # the Institute's plate on the early maps' frames, the sites' emblems
+    gfx_early.make(out)
     out.check()                                                  # no picture changed by a second writer
     return out

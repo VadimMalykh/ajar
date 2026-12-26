@@ -344,7 +344,7 @@ if LOOK:
     for x in (128, 224, 320):
         m.line((x, -480), (x + 64, -480), lower=T("B"))                      # their doors
 door((-32, -576), (32, -576), (0, 1), 0, "YP", "L")
-recess((384, -464), (384, -400), (1, 0), 0, 101, 201)                        # the call office's frame
+recess((384, -464), (384, -400), (1, 0), 0, 101, 201, plate=True)            # the call office's frame
 # the office clock, on the wall behind the counter, over its middle: stopped at a quarter to twelve, as every clock
 # of the town (gfx_exchange.office_clock, AJ9OC<look>, painted for this piece's place along the wall; PLAN.md,
 # "Every stopped clock at 11:45")
@@ -383,7 +383,7 @@ fit((-768, -288, 768, 224), [
 ], floor=0, ceil=448, light=180, color=SKY, **SWITCH)
 recess((-448, 224), (-384, 224), (0, 1), UP, far_id(GREEN), 101, far_colour=GREEN, color=SKY)
 recess((-768, -192), (-768, -128), (-1, 0), UP, far_id(YELLOW), 101, far_colour=YELLOW, color=SKY)
-recess((448, -288), (512, -288), (0, -1), 0, 102, 201, color=SKY)            # the switchroom's frame
+recess((448, -288), (512, -288), (0, -1), 0, 102, 201, color=SKY, plate=True)  # the switchroom's frame
 rail(((-768, 96), (-256, 96)), ((-192, 96), (384, 96)), ((384, 96), (384, 224)))        # a gap over the switchroom
 rail(((-768, -32), (-512, -32)), ((-512, -32), (-512, -128)), ((-512, -192), (-512, -288)))   # and one in the balcony's
 
@@ -443,7 +443,7 @@ fit((864, 480, 1504, 928), [
     ((1184, 672, 1312, 864), CELL),
     ((1056, 512, 1248, 576), CELL),
 ], floor=PIT, ceil=128, light=140, **BATTERY)
-recess((1100, 928), (1164, 928), (0, 1), PIT, 105, 201)                      # the battery room's frame
+recess((1100, 928), (1164, 928), (0, 1), PIT, 105, 201, plate=True)          # the battery room's frame
 ajarmap.stairs(m, (1408, 224), (1472, 224), (0, 1), 0, -128, ceil=128, light=150, wall=BATTERY["wall"],
                ftex="AJBOARD")
 fit((784, 80, 1472, 224), [
@@ -491,7 +491,7 @@ hall((-1360, 112, -912, 288), [((-1040, 224, -912, 288), SEAT),
 door((-768, 0), (-768, 64), (-1, 0), 0, "HP", "CN", thick=80)
 door((-1360, -128), (-1360, -64), (-1, 0), 0, "CN", "CK", keys="1", line_id=301)
 door((-1168, 96), (-1104, 96), (0, 1), 0, "CN", "RR")
-recess((-1360, 168), (-1360, 232), (-1, 0), 0, 103, 201, color=PLUM)         # the rest room's frame
+recess((-1360, 168), (-1360, 232), (-1, 0), 0, 103, 201, color=PLUM, plate=True)  # the rest room's frame
 # the stationery store: a hole behind the coats that no door fits through,
 # PINK, and a frame. Beyond its bars the strongroom (secret): PINK's far side.
 # The strongroom's own door into the cloakroom is bolted inside
@@ -500,7 +500,7 @@ squeeze((-1680, -216), (-1680, -168), (-1, 0), 0, "CK", STOREW)
 m.sector(rect(-1760, -96, -1696, 32), ceil=112, light=150, color=ROSE, wall="AJSAFE")
 m.sector(rect(-1920, -96, -1760, 32), ceil=112, light=150, color=ROSE, wall="AJSAFE", special=1024)
 bars((-1856, -112), (-1792, -112), (0, 1), 0, STOREW, None)
-recess((-1832, -288), (-1768, -288), (0, -1), 0, 109, 201, color=ROSE)
+recess((-1832, -288), (-1768, -288), (0, -1), 0, 109, 201, color=ROSE, plate=True)
 recess((-1920, -64), (-1920, 0), (-1, 0), 0, far_id(PINK), 101, far_colour=PINK, color=ROSE)
 bolted((-1680, -64), (-1680, 0), (-1, 0), 0, STRONG, "CK", None)
 ajarmap.unbolt(m, (-1760, -96), (-1760, 32), STRONG)
@@ -522,14 +522,14 @@ fit((1200, -560, 1520, -304), [
     ((1440, -528, 1504, -400), CASE),                                        # the test desk
 ], floor=0, ceil=128, light=160, color=GOLD, **TEST)
 squeeze((1256, -288), (1304, -288), (0, -1), 0, "AP", "TS")
-recess((1328, -560), (1392, -560), (0, -1), 0, 104, 201, color=GOLD)         # the test room's frame
+recess((1328, -560), (1392, -560), (0, -1), 0, 104, 201, color=GOLD, plate=True)  # the test room's frame
 
 # === the stores counter (2026-12-09): off the switchroom's south wall by a hole no door fits through. The HATCH door
 # leans there beside frame 110, the storeman's: he issued spares through it without going down. No door leaves the
 # counter and none comes in; no Stray door opens onto it (AjarHandler.SealedPlace) ===
 fit((544, -528, 672, -304), [((632, -528, 672, -448), CASE)], floor=0, ceil=112, light=170, wall=STOREW)
 squeeze((584, -288), (632, -288), (0, -1), 0, "H", "XL")
-recess((544, -432), (544, -368), (-1, 0), 0, 110, 201)                       # the counter's frame
+recess((544, -432), (544, -368), (-1, 0), 0, 110, 201, plate=True)           # the counter's frame
 
 # --- doors and keys ----------------------------------------------------------
 THIEF = 20003

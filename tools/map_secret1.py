@@ -404,7 +404,8 @@ m.line_hook = unmapped
 if LOOK:
     # the foyer: a runner from the street doors to the way in, lamps, the box
     # office (shut) on the west wall, a bench on the east, posters of the
-    # town's other places
+    # town's other places; north of the box office one of a place not seen yet, COMING SOON (PG, 2026-12-26: MAP25's
+    # machine hall; PLAN.md, "The seen-early props")
     ajarmap.fitted(m, (64, -768, 704, -320),
                    [((352, -768, 416, -320), dress(ftex="RG"))] +
                    [((x, y, x + 64, y + 64), dress(ctex="FL")) for x in (192, 512) for y in (-640, -512)] +
@@ -414,7 +415,8 @@ if LOOK:
     for a, b, part in (((64, -656), (64, -528), "BO"), ((320, -768), (448, -768), "ST"),
                        ((96, -320), (160, -320), "PA"), ((160, -320), (224, -320), "PB"),
                        ((544, -320), (608, -320), "PC"), ((608, -320), (672, -320), "PD"),
-                       ((704, -496), (704, -432), "PE"), ((704, -432), (704, -368), "PF")):
+                       ((704, -496), (704, -432), "PE"), ((704, -432), (704, -368), "PF"),
+                       ((64, -448), (64, -384), "PG")):
         m.cut(a, b)
         m.line(a, b, mid=tx(part), exact=True)
     m.line((256, -320), (512, -320), upper=f"AJYN{LOOK}1", exact=True)

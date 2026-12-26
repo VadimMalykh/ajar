@@ -161,9 +161,9 @@ ajarmap.fitted(m, (0, 0, 1536, 1152), [
 ajarmap.fitted(m, (640, -320, 896, 0), [((736, -320, 800, 0), dict(ftex=PATH))],
                ceil=128, light=170, **PASSAGE)
 front((640, 0), (896, 0), "S")
-recess((640, -192), (640, -128), (-1, 0), 0, 101, 201)                      # frame in the passage
-recess((96, 1152), (160, 1152), (0, 1), 0, 102, 201)                        # frame in the north wall
-recess((1536, 448), (1536, 512), (1, 0), 0, 104, 201)                       # frame by the office
+recess((640, -192), (640, -128), (-1, 0), 0, 101, 201, plate=True)          # frame in the passage
+recess((96, 1152), (160, 1152), (0, 1), 0, 102, 201, plate="jamb")          # frame in the north wall
+recess((1536, 448), (1536, 512), (1, 0), 0, 104, 201, plate="jamb")         # frame by the office
 front((96, 1152), (160, 1152), "N")
 front((1536, 448), (1536, 512), "E")
 # windows in the fronts, clear of every opening
@@ -180,7 +180,7 @@ ajarmap.fitted(m, (-416, 0, -48, 224), [((-416, 160, -352, 224), dict(floor=32, 
 ajarmap.roomdoor(m, (-32, 80), (-32, 144), (-1, 0), 0, skin=WDOOR)
 m.sector(rect(-416, -288, -160, -16), ceil=112, light=140, color=ROSE, **PANTRY)                 # pantry
 ajarmap.squeeze(m, (-304, 0), (-256, 0), (0, -1), 0)
-recess((-416, -184), (-416, -120), (-1, 0), 0, 106, 201, color=ROSE)        # its frame: PINK hangs here
+recess((-416, -184), (-416, -120), (-1, 0), 0, 106, 201, color=ROSE, plate=True)  # its frame: PINK hangs here
 
 # --- the landlord's office, east: two locks. RED is in the strongroom ---------
 porch((1536, 192, 1568, 288), (1536, 192), (1536, 288), "E")
@@ -189,7 +189,7 @@ ajarmap.fitted(m, (1584, 64, 1968, 416), [((1840, 96, 1904, 192), dict(WOOD, flo
 ajarmap.roomdoor(m, (1568, 208), (1568, 272), (1, 0), 0, keys="34", line_id=301, skin=ODOOR)
 m.sector(rect(1984, 128, 2240, 352), ceil=112, light=190, color=WARM, **STRONG)
 ajarmap.squeeze(m, (1968, 216), (1968, 264), (1, 0), 0)
-recess((2240, 208), (2240, 272), (1, 0), 0, 105, 201, color=WARM)           # strongroom frame
+recess((2240, 208), (2240, 272), (1, 0), 0, 105, 201, color=WARM, plate=True)  # strongroom frame
 
 # --- secrets in the south wall: a target in a hole that only the roof looks
 # into, and the closet it opens --------------------------------------------------
@@ -230,7 +230,7 @@ if LOOK:
 # coal hole to the cellar ----------------------------------------------------------
 ajarmap.fitted(m, (640, 1344, 896, 1536), [((832, 1360, 880, 1456), dict(floor=CELLAR + 80, ftex="AJSTEEL", side="AJSTEEL"))],
                floor=CELLAR, light=150, **WELL)
-recess((656, 1536), (720, 1536), (0, 1), CELLAR, 103, 201)                  # the well's frame
+recess((656, 1536), (720, 1536), (0, 1), CELLAR, 103, 201, plate="jamb")    # the well's frame
 ajarmap.squeeze(m, (800, 1536), (848, 1536), (0, 1), CELLAR, thick=80, unbolt=GATE_CELLAR)
 if LOOK:
     for a, b in (((656, 1536), (720, 1536)), ((800, 1536), (848, 1536))):

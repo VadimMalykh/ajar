@@ -82,11 +82,15 @@ def moved(m, dx, dy):
     return Moved(m, dx, dy) if dx or dy else m
 
 
-def cell(m, dx=0, dy=0, frame=101):
-    """The cell, (dx, dy) off its place in MAP01, its frame's line id `frame` (the loop lab builds it three times)."""
+def cell(m, dx=0, dy=0, frame=101, card=True):
+    """The cell, (dx, dy) off its place in MAP01, its frame's line id `frame` (the loop lab builds it three times).
+    Right of the frame the card of MAP25's trials room is pinned up (AJSITE1, gfx_early.py: that whole piece of wall);
+    `card` False: not (MAP30's cells AFTER, forty years on again)."""
     m = moved(m, dx, dy)
     m.sector(CELL, ceil=128, light=170, wall="AJBRICK")
-    ajarmap.recess(m, (96, -1244), (160, -1244), (0, 1), 0, frame, 201)     # frame, empty
+    ajarmap.recess(m, (96, -1244), (160, -1244), (0, 1), 0, frame, 201, plate=True)     # frame, empty
+    if card:
+        ajarmap.site_plate(m, (160, -1244), (256, -1244), 1)
 
 
 cell(m)
@@ -155,8 +159,8 @@ def borrowed(m, dx=0, dy=0, whole=True, vault=None, company=True, doors=True, id
     ajarmap.room(m, [1024, 1280], [0, 288, 352, 640], lambda i, j: j == 1,
                  ceil=TALL - 16, light=200, **HALL_LOOK)
     recess((0, 288), (0, 352), (-1, 0), 0, I["red"], 101, far_colour=RED, color=WARM)
-    recess((352, 0), (416, 0), (0, -1), 0, I["hall"], 201)                    # hall frame, empty
-    recess((864, 640), (928, 640), (0, 1), -192, I["pit"], 201)              # pit frame, starts with YELLOW
+    recess((352, 0), (416, 0), (0, -1), 0, I["hall"], 201, plate=True)                    # hall frame, empty
+    recess((864, 640), (928, 640), (0, 1), -192, I["pit"], 201, plate="jamb")              # pit frame, starts with YELLOW
     if PIT:                                                                   # the end wall carries on above the frame
         m.line((864, 640), (928, 640), upper=f"AJPE{PIT}", dontpegtop=True)
     recess((1280, 288), (1280, 352), (1, 0), 0, I["yellow"], 101, far_colour=YELLOW, color=WARM)
@@ -167,7 +171,7 @@ def borrowed(m, dx=0, dy=0, whole=True, vault=None, company=True, doors=True, id
                  **dict(HALL_LOOK, wall=f"AJHS{HALL}", side=f"AJHF{HALL}"))
     recess((352, 832), (416, 832), (0, 1), 160, I["blue"], 101, far_colour=BLUE, color=WARM)
     if I["gallery"]:
-        recess((0, 704), (0, 768), (-1, 0), 160, I["gallery"], 201, color=WARM)    # gallery frame, empty
+        recess((0, 704), (0, 768), (-1, 0), 160, I["gallery"], 201, color=WARM, plate=True)    # gallery frame, empty
 
     if vault:
         # --- the vault (GREEN's far side): no frame, only the VIOLET door ------

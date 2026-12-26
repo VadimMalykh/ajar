@@ -198,11 +198,13 @@ m.sector(rect(4200, 0, 4520, 320), ceil=160, light=150, color=SKY, **CELLAR)
 ajarmap.way_out(m, 5000, 0, VIOLET)
 
 # --- frames: four in the whole hotel -----------------------------------------
-recess((224, 0), (288, 0), (0, -1), 0, 101, 201)                          # lobby
-recess((-1696, 848), (-1632, 848), (0, 1), 0, 105, 201)                   # kitchen
-recess((992, 160), (1056, 160), (0, -1), UP, 102, 201, color=WARM)        # upstairs hall
-recess((4520, 128), (4520, 192), (1, 0), 0, 104, 201, color=SKY)          # cellar
+recess((224, 0), (288, 0), (0, -1), 0, 101, 201, plate=True)              # lobby
+recess((-1696, 848), (-1632, 848), (0, 1), 0, 105, 201, plate=True)       # kitchen
+recess((992, 160), (1056, 160), (0, -1), UP, 102, 201, color=WARM, plate=True)  # upstairs hall
+recess((4520, 128), (4520, 192), (1, 0), 0, 104, 201, color=SKY, plate=True)  # cellar
 
+if LOOK:                                  # right of the lobby's frame, over the candelabrum: the trials room's plate of the hotel
+    ajarmap.site_plate(m, (224, 0), (160, 0), 2)
 # --- far sides ---------------------------------------------------------------
 recess((576, 288), (640, 288), (0, 1), UP, far_id(RED), 101, far_colour=RED, color=WARM)
 recess((2176, 192), (2176, 256), (1, 0), LOFT, far_id(YELLOW), 101, far_colour=YELLOW, color=GOLD)

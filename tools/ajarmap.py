@@ -68,6 +68,7 @@ def black_frame(m, m1, m2, out, floor, line_id, takes, *, color=None):
     recess(m, m1, m2, out, floor, line_id, far_id(RED), color=color, trim=BLACK_TRIM,
            home=sum(1 << i for i in set(takes)), only=BLACK_FRAME)
 DEPTH = 16          # recess depth
+PLATE_HEAD, PLATE_JAMB = "AJTRPH", "AJTRPL"      # a steel frame's head, its jamb, with the Institute's plate on it (recess(plate=))
 DOOR_H = 96
 # Space behind each portal line (engine requirement). A thing crosses when its
 # centre does, and its whole box must then still fit in front of the stub's
@@ -95,9 +96,22 @@ RAW_BOARDS = "AJRAWBD"
 RAW_FAR = dict(trim=RAW_TRIM, blank=RAW_BOARDS)
 
 
+SITE_PICTURES = {f"AJSITE{k}" for k in (1, 2, 3, 5, 6, "7A", "7B")}
+
+
+def site_plate(m, a, b, which, whole=None):
+    """The plate MAP25's field trials room has over a site's test doorway, on the wall a-b beside that site's first frame
+    (maps 1, 2, 3, 5, 6, 7; gfx_early.py: the whole piece of wall a-b, as wide and as high as it stands in the map, a the
+    end at the left of who looks at it or at the right; `whole`: the picture's own two ends, where a-b shows a part of
+    it). An excerpt() brings it to NOW's copies alone (`emblems`)."""
+    tex = f"AJSITE{which}"
+    assert tex in SITE_PICTURES
+    m.line(a, b, mid=tex, exact=True, **(dict(whole=whole) if whole else {}))
+
+
 def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=None, arch=None, trim=None,
            home=0, chain=None, only=False, tag=0, height=None, stub=None, fit=False, blank=None,
-           stub_dry=False):
+           stub_dry=False, plate=False):
     """A 64-wide door recess whose mouth is m1-m2 and which goes `out` of the room.
 
     Frames (far_colour None) get an AjarFrame thing and a usable mouth line.
@@ -132,6 +146,11 @@ def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=Non
     is in the sector behind its portal line (PLAN.md, "The GLES doors viewed"): the whole stub's water was a band.
     Not the whole stub without the tag: the water's side then stands on the portal line, over the empty frame.
     A stub in a lift car or on a belt keeps the tag whole: it moves with the recess.
+    `plate` (a frame of the plain steel, 96 high; maps 1 to 10, 2026-12-26): the Institute's property plate, screwed
+    to the frame's head over the middle of its mouth (PLATE_HEAD, gfx_early.py: the steel over the mouth, up to 448,
+    is that picture). plate="jamb": where the room's own wall stands over the mouth (the map gives the mouth's line an
+    `upper`), so that the frame has no face there: on its right jamb as one stands before it, the middle 48 over the
+    floor (PLATE_JAMB: the whole jamb).
     """
     h = height or DOOR_H
     b1 = (m1[0] + out[0] * DEPTH, m1[1] + out[1] * DEPTH)
@@ -161,6 +180,13 @@ def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=Non
     # Line_SetPortal: target id, this line, type 1 (teleporter), align to floor
     width = ((m2[0] - m1[0]) ** 2 + (m2[1] - m1[1]) ** 2) ** 0.5
     scale = {"midscale": (64 / width, DOOR_H / h)} if fit and (abs(width - 64) > 1e-6 or h != DOOR_H) else {}
+    if plate:
+        assert not (far_colour or arch or trim or only == 4) and h == DOOR_H, (line_id, "no plain steel frame: no plate")
+        if plate == "jamb":
+            on_right = (m2[0] - m1[0]) * out[1] - (m2[1] - m1[1]) * out[0] > 0   # m2 at the right of who looks `out`
+            m.line(*((m2, b2) if on_right else (m1, b1)), mid=PLATE_JAMB)
+        else:
+            m.line(m1, m2, upper=PLATE_HEAD, exact=True)
     if blank and not arch:
         mid = blank
         scale = dict(scale, sideuser={"user_shut" if far_colour else "user_blank": blank})
@@ -1015,6 +1041,9 @@ def bus_body(m, x, y, *, sky, tag, control, floor=0, livery="B", stub_sky=True):
                 continue
             m.cut(a, b)
             m.line(a, b, lower=m.sectors[i]["wall"], upper=m.sectors[i]["wall"])
+            own = m.lineprops[frozenset((a, b))]
+            if own.get("mid") == PLATE_JAMB:                    # a frame's jamb with the plate (recess(plate="jamb")):
+                own.update(lower=own.pop("mid"), lowery=BUS_H - DOOR_H)     # laid from the lintel, as in a wall
     for k, ((bottom, flat, light, wall), t) in enumerate(sorted(heads.items(), key=lambda kv: kv[1])):
         cx, cy = control[0], control[1] + 96 * k
         m.sector(rect4(cx, cy, cx + 64, cy + 64), floor=bottom, ceil=floor + BUS_H, light=light, wall=wall,
@@ -1656,7 +1685,7 @@ def boarded(face):
     return BOARDED.setdefault(face, "AJNB%02d" % len(BOARDED))
 
 
-def excerpt(m, src, at, dx, dy, *, things=True, small=100000, without=(), nailed=True, bones=False):
+def excerpt(m, src, at, dx, dy, *, things=True, small=100000, without=(), nailed=True, bones=False, emblems=None):
     """A piece of another level, as it stands there (Vadim, 2026-11-17: the
     places MAP10's bus goes to are the earlier levels, and should read so):
     everything of the Map `src` that can be walked to and back from the
@@ -1689,6 +1718,12 @@ def excerpt(m, src, at, dx, dy, *, things=True, small=100000, without=(), nailed
     nothing is nailed up yet). Either way a door that was locked is shown
     without its lock plates (PLAIN): it does not open here with any key,
     and the player may hold the key its plate names.
+
+    The site's plate by its first frame (site_plate()) comes along where
+    the copy is NOW's, which is where doors are nailed up; not THEN, before
+    the frames were fitted (`nailed` False): the wall's own there. `emblems`
+    True or False says it outright (False: MAP30's copies AFTER, whose walls
+    have another look).
 
     Returns the places where a recess was, [(m1, m2, out, floor), ...] in
     the new map, in the order `src` made them: the caller may make recesses
@@ -1819,6 +1854,8 @@ def excerpt(m, src, at, dx, dy, *, things=True, small=100000, without=(), nailed
     for key, val in src.lineprops.items():
         p = dict(val)
         p.pop("id", None)
+        if p.get("mid") in SITE_PICTURES and not (nailed if emblems is None else emblems):
+            continue
         if p.get("special") not in (None, 9, 12):
             p = {k: p[k] for k in ("blocking", "mid", "midboth") if p.get("blocking") and k in p}
         if "fit" in p:
