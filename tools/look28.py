@@ -28,7 +28,7 @@ The slots (the functions below that read them say more):
           96: landing, ramp), plain (tile, 96, repeats: under the landing, the way under the sill), shaft (tile, 96,
           repeats), riser (tile, the ramp's rises), floor, landfloor (flat, the hoist's bay), ceil, rampceil (flats);
           bodies; NOW also hole (tile, 176: the fallen bay's edge), heap dict(B, E: 64 square faces; T, W: flats), fallside (tile, 96: the
-          fallen landing's broken sides), light (how dark it gets away from the hole: 116 as it is); THEN also button (32 by 96), notice (48 by 96): the hoist's call button
+          fallen landing's broken sides and the sill's stub's), light (how dark it gets away from the hole: 116 as it is); THEN also button (32 by 96), notice (48 by 96): the hoist's call button
           and its notice on the landing's wall
           both, if wanted: pictures [(p, q, name, part, top)] pieces of any wall of the cellar, the landing or the ramp in
           map_return_hill's numbers, p on the left as one faces it (part "mid" if left out, or "top" / "bottom"; top the
@@ -37,12 +37,14 @@ The slots (the functions below that read them say more):
   LANE    wall (tile, 256: the whole height, the sky to the ground), ground (flat), rails (96 by 256: the hoist's rails on
           this wall; THEN the low road's mouth is open in it 64..160 down from the top), THEN shopdoor
           (96 by 256: the shop's locked door in this wall, the leaf its lowest 96), north, south, west [(from, to,
-          name)] pieces of those walls (x or y in map_return_depot's numbers), bodies, planes
+          name)] pieces of those walls (x or y in map_return_depot's numbers), bodies, planes; NOW broken (16 by 256), if
+          wanted: the wall's thickness at the two ends of the shop's breach
   WAY     windows dict(at [(side, y1, y2)], sill, head, deep, frame, night, side, flat), pictures [(side, y1, y2, name)],
           bodies, planes; side "w" or "e"; windows may name `under`, a picture for the wall under them (a dado that runs on)
   STORE   niche dict(box, floor, flat, side, layers [(y, name)], back, cheek) behind the counter, pictures [(wall, from, to,
           name)] (112 high; wall "n", "s", "w", "e"), counter (side, flat) or None (as it is), light (120
-          NOW, 144 THEN as it is), bodies, planes
+          NOW, 144 THEN as it is), bodies, planes, models [(x, y, frame)]: a Wavefront model of the look's GOODS module
+          (tools/gfx_look28_goods.py) drawn there, its numbers from the store's floor; it stops nobody: a low body inside it does
 bodies   [(box, height, side, flat)]: solid, from the floor; [(box, (z1, z2), side, flat)]: hung in the air, not solid
          [(box, dict(z=, rise=), side, flat)]: solid, its top sloped, z high at the box's south edge, rising to the north (and with `east=` to the east, z at its south-west corner)
          (0.42: by 0.42 a unit; the player walks up to 1); the store's niche takes a rise too
@@ -55,14 +57,16 @@ import os
 
 import ajarmap
 from ajarthen import NOW, THEN
+from gfx import Img
 from udmf import rect
 
 GROUPS = ("road", "cellar", "lane", "way", "store")
 LOOKS = (0, 1, 2, 3)
 # The choice, group by group (0: as it is). A change of mind is a change of this table.
-MIX = dict(road=0, cellar=0, lane=0, way=0, store=0)
+MIX = dict(road=1, cellar=1, lane=2, way=1, store=3)        # (Vadim, 2026-12-26: brick, brick, paint and tile, brick, timber)
 
 CONTROLS = (7936, 0)                    # the 3D floors' control sectors: from here north, 96 apart, east of everything
+GOODS_T = 20404                         # Map28Goods (map28dress.zs): args[0] the model, args[1] the floor it is measured from
 TAGS = (7800, 7999)                     # their tags (none of the level's own: finish() looks)
 
 
@@ -99,6 +103,7 @@ class Look:
                 assert name.startswith(f"AJ28{k}") and len(name) <= 8 and pic[0] in ("tile", "wall", "flat"), (k, name)
                 assert pic[0] != "tile" or pic[1] == 64, (name, "a tile is 64 wide")
                 self.pics[name] = pic
+        self.models = set()                                             # the frames of GOODS_T that stand in the level
         self.runs, self.slabs, self.swap, self.used = {}, {}, {}, set()
         self.notes = 0
 
@@ -240,6 +245,18 @@ class Look:
             out[f"patches/{patch}.png"] = im.png()
             entries.append(f'{"Flat" if kind == "flat" else "WallTexture"} "{name}", {im.w}, {im.h}\n{{\n\tXScale {k}.0\n'
                            f'\tYScale {k}.0\n\tWorldPanning\n\tPatch "{patch}", 0, 0\n}}\n')
+        if self.models:                                                   # (MODELDEF in a lump of its own: src/modeldef.txt)
+            goods = importlib.import_module("gfx_look28_goods")
+            defs = ["// the goods in MAP28's store (tools/look28.py, tools/gfx_look28_goods.py; map28dress.zs)\n"]
+            for frame in sorted(self.models):
+                name = f"ajgoods{frame.lower()}"
+                obj, skin = goods.make(frame)
+                out[f"models/{name}.obj"], out[f"models/{name}.png"] = obj, skin.png()
+                defs.append(f'Model Map28Goods\n{{\n\tPath "models"\n\tModel 0 "{name}.obj"\n\tSkin 0 "{name}.png"\n'
+                            f'\tScale 1.0 1.0 1.2\n\tFrameIndex AJ8Q {frame} 0 0\n}}\n')
+            out["modeldef.look28"] = "".join(defs).encode()
+            for frame in "ABCDEFGHI":                                       # (without a sprite the engine puts its "unknown" there: never seen)
+                out[f"sprites/AJ8Q{frame}0.png"] = Img(4, 4, (120, 90, 60)).png()
         old = out.get("textures.txt", b"")
         old = old if isinstance(old, bytes) else old.encode()
         out["textures.txt"] = old + ("\n// MAP28's look (tools/look28.py)\n" + "".join(entries)).encode()
@@ -446,6 +463,10 @@ def way(look, c, box, wall, wall_h, light):
         x = x1 if side == "w" else x2
         c.cut((x, a), (x, b))
         P.wall(*(((x, a), (x, b)) if side == "w" else ((x, b), (x, a))), name)
+    for (bx1, by1, bx2, by2), z, pic, _ in S.get("bodies", ()):           # a body's front is one picture, whatever pool of
+        if not isinstance(z, (tuple, dict)) and look.pics[pic][0] == "wall":        # light cuts it (a radiator's feet)
+            x = bx2 if bx1 == x1 else bx1
+            c.line((x, by1), (x, by2), exact="lower")
     return look.bodies(S.get("bodies", ()), 0, light) + look.planes(S.get("planes", ()), c)
 
 
@@ -471,6 +492,9 @@ def store(look, tmp, H, when, cave, counter, dy):
         _joined(tmp, H.SHELF_BOX, feats, {**cave, **counter, **own})
     else:
         _joined(tmp, (x1, split, x2, y2), feats, cave)
+    for x, y, frame in S.get("models", ()):
+        look.models.add(frame)
+        tmp.thing(x, y, GOODS_T, angle=0, args=("ABCDEFGHI".index(frame), H.PIT))
     P = look.place(dy)
     ends = {"n": lambda a, b: ((a, y2), (b, y2)), "s": lambda a, b: ((b, y1), (a, y1)),
             "w": lambda a, b: ((x1, a), (x1, b)), "e": lambda a, b: ((x2, b), (x2, a))}

@@ -1337,6 +1337,7 @@ DoomEdNums
 	20391 = Map28Hoist                // ... the goods cellar: the hoist's call button THEN (an AjarLiftButton)
 	// STAGE 3: the depot (map28depot.zs)
 	20403 = Map28DepotVoice           // MAP28: the wicket's words while it is held
+	20404 = Map28Goods                // MAP28: the barrels, sacks and rope in the porters' store (map28dress.zs; tools/look28.py)
 	// the dressing (map28dress.zs)
 	20660 = Map28DeskLamp             // MAP28: the line office's desk lamp THEN (on the desk's pedestal)
 	20661 = Map28FoyerLamp            // MAP28: the theatre's foyer THEN by night: its standard lamps

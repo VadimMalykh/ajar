@@ -1186,8 +1186,8 @@ def cellar(tmp, when, L, look=None, dy=0):
     else:
         tmp.sector(rect(*SILL), **sill)
     x, y = CTRL_SILL
-    tmp.sector(rect(x, y, x + 64, y + 64), floor=SILL_UNDER, ceil=CAR_TOP, light=li["base"], wall="AJ28HBE" if not then
-               else landing["wall"], ftex=lk["ceil"] if lk else "AJCEIL", ctex=LANDING_FLOOR[when])
+    tmp.sector(rect(x, y, x + 64, y + 64), floor=SILL_UNDER, ceil=CAR_TOP, light=li["base"], wall=(lk or {}).get("fallside", "AJ28HBE")
+               if not then else landing["wall"], ftex=lk["ceil"] if lk else "AJCEIL", ctex=LANDING_FLOOR[when])
     tmp.line((x, y), (x, y + 64), special=160, args=(SLAB[when], 1, 0, 255), dontdraw=True)
     for p, q in (((x, y + 64), (x + 64, y + 64)), ((x + 64, y + 64), (x + 64, y)), ((x + 64, y), (x, y))):
         tmp.line(p, q, dontdraw=True)

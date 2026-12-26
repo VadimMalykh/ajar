@@ -833,8 +833,9 @@ def _build(m, t, look=None):
     nw.room((kx1, sy2_, kx2, by1), floor=BL + 8, ceil=BL + SKY_H, ctex="F_SKY1", wall=BRICK, ftex=ROCK_FLAT,
             light=LIGHT["back"][NOW])
     if look and look.spec("lane", NOW):                              # (the breach's ends: the lane's wall broken through)
-        look.place(nw.dy).wall((kx1, sy2_), (kx1, by1), look.spec("lane", NOW)["wall"])
-        look.place(nw.dy).wall((kx2, by1), (kx2, sy2_), look.spec("lane", NOW)["wall"])
+        end = look.spec("lane", NOW).get("broken", look.spec("lane", NOW)["wall"])
+        look.place(nw.dy).wall((kx1, sy2_), (kx1, by1), end)
+        look.place(nw.dy).wall((kx2, by1), (kx2, sy2_), end)
     # frame F: 106 NOW (the lodger's), 126 THEN
     t.frame(F_MOUTH[0], F_MOUTH[1], (0, -1), F, floor=BL, only=(NOW, THEN))
     ajarmap.door(m, YELLOW, *th.P(YELLOW_AT), angle=180)

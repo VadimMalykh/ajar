@@ -1064,40 +1064,35 @@ def brick_under(X, y, seed, per=64):
     return mix(c, RENDER, 0.75 * soft((n - 0.60) * 6))
 
 
-def age_lane(p, phase, own=0, amount=0.32, level=None):
-    """A piece of the lane's wall forty years on: the render down to its brick in patches, the plinth's paint in flakes,
-    tiles off the band, everything under a ledge and under iron run black and brown. own: the piece's own patches (at its
-    ends they are the plain wall's, so that it joins); level: more of them, fn(x, y)."""
-    seed, per = 211, 64
-    wide_ = 64 * math.ceil(p.uw / 64)
+LONG = 1024                                        # the wear of a wall repeats after so much of it: no wall is as long
 
-    def one(X, y, q, n):
-        return 0.60 * vn(X, y, 21, 26, q, n) + 0.27 * vn(X, y, 8, 8, q + 1, n) + 0.13 * vn(X, y, 2.5, 2.5, q + 2, n)
+
+def age_lane(p, X0, seed=211, level=None, cracks=()):
+    """The lane's wall forty years on: the render down to its brick in patches, the plinth's paint in flakes, tiles off
+    the band, everything under a ledge run black. All of it lies where it is along the whole wall (X0: the place of the
+    picture's left edge on it, seed: the wall's own), here thick and there hardly any, so that nothing comes twice in a
+    view and the pieces of a wall join. level: more of the render off, fn(X, y); cracks: [((X, y), .. points)]."""
+    per = LONG
 
     def off(X, y):
-        x = X - phase
-        w = soft(min(x, p.uw - x) / 14) if own else 0
-        t = one(X, y, seed, per)
-        if w:
-            t += w * (one(X, y, own, wide_) - t)
-        return t - (0.74 + w * (0.26 - amount)) + (level(x, y) if level else 0)
+        t = 0.60 * vn(X, y, 21, 26, seed, per) + 0.27 * vn(X, y, 8, 8, seed + 1, per) + 0.13 * vn(X, y, 2.5, 2.5, seed + 2, per)
+        return t - 0.735 + 0.34 * (vn(X, y, 73, 85, seed + 25, per) - 0.54) + (level(X, y) if level else 0)
 
     def f(x, y, o):
-        X, z = x + phase, 256 - y
+        X, z = x + X0, 256 - y
         if o is None:
             return None
         if y < COPE:
-            c = mix(o, (70, 76, 56), 0.65 * soft((vn(X, y, 6, 4, seed + 3, per) - 0.3) * 2))
-            return c
+            return mix(o, (70, 76, 56), 0.65 * soft((vn(X, y, 6, 4, seed + 3, per) - 0.3) * 2))
         if BAND[0] + 2 <= y < BAND[0] + 16:
             v = y - BAND[0] - 2
-            i, j = math.floor(X / 8) % round(per / 8), int(v // 7)
+            i, j = math.floor(X / 8), int(v // 7)
             gone = 0.7 * vn(8 * i + 4, 30 * j, 24, 60, seed + 5, per) + 0.3 * rnd(i, j, seed + 6)
-            if gone > 0.60 and not _ink(o):
+            if gone > 0.66 and not _ink(o):
                 return mul(bed(X, y, seed + 7, per), 0.6 if X % 8 < 1 or v % 7 < 1 else 0.9)
-            c = mix(o, (104, 104, 86), 0.22)
+            c = mix(o, (104, 104, 86), 0.16 + 0.14 * vn(X, y, 32, 14, seed + 4, per))
             return mul(c, 0.7) if craze(X, y, seed + 8, per) and rnd(i, j, seed + 9) > 0.4 else c
-        if y < SKIRT + 2 or y >= BAND[0] and y < BAND[1]:
+        if y < SKIRT + 2:
             d = off(X, y)
             if d > 0:
                 c = brick_under(X, y, seed + 11, per)
@@ -1108,18 +1103,41 @@ def age_lane(p, phase, own=0, amount=0.32, level=None):
                 c = mix(o, (150, 140, 116), 0.30 + 0.30 * stain)
                 black = 0.0
                 for t, reach in ((COPE, 62), (BAND[1], 54)):
-                    if y >= t:
+                    if y >= t:                                                         # where a joint of the ledge lets water by
                         n = vn(X, t, 3, 1, seed + 14, per)
-                        black = max(black, soft((n - 0.30) * 2) * max(0, 1 - (y - t) / (reach * (0.3 + n))))
+                        wet = soft((vn(X, t, 39, 1, seed + 26, per) - 0.36) * 3)
+                        black = max(black, (0.10 + 0.90 * wet) * soft((n - 0.30) * 2) * max(0, 1 - (y - t) / (reach * (0.3 + n) * (0.45 + 0.75 * wet))))
                 c = mix(c, (74, 70, 60), 0.62 * black)
                 if off(X, y + 1.0) > 0 or off(X + 0.8, y) > 0:
                     c = mix(c, (206, 198, 176), 0.5)                                     # its broken edge
-                elif abs(vn(X, y, 15, 19, seed + 15, per) - 0.5) < 0.011 and vn(X, y, 24, 24, seed + 16, per) > 0.45:
-                    c = mul(c, 0.55)                                                    # a crack
             return mix(c, MOSS, 0.55 * soft((y - 182) / 34) * vn(X, y, 8, 8, seed + 17, per))
-        c = oldpaint(X, y, o, seed + 19, 0.36 + 0.12 * soft((22 - z) / 20), mul(under_paint(X, y, seed + 21, per), 0.95), per, (104, 116, 92), 0.30, own and own + 40, (phase, p.uw))
+        c = oldpaint(X, y, o, seed + 19, 0.31 + 0.12 * soft((22 - z) / 20) + 0.14 * (vn(X, 0, 68, 1, seed + 27, per) - 0.45), mul(under_paint(X, y, seed + 21, per), 0.95), per, (104, 116, 92), 0.30)
         return mix(c, (68, 82, 46), 0.75 * soft((16 - z) / 16) * vn(X, y, 5, 5, seed + 23, per))
-    return p.paint(f)
+    p.paint(f)
+    for pts in cracks:                                                                  # hair lines, one side of each lit
+        for n, ((x1, y1), (x2, y2)) in enumerate(zip(pts, pts[1:])):
+            t = 1.0 if n < 0.6 * len(pts) else 0.5
+            if x2 - X0 > -4 and x1 - X0 < p.uw + 4 or x1 - X0 > -4 and x2 - X0 < p.uw + 4:
+                p.line(x1 - X0 + 0.6, y1 + 0.5, x2 - X0 + 0.6, y2 + 0.5, (196, 188, 164), t * 0.6, 0.35)
+                p.line(x1 - X0, y1, x2 - X0, y2, (58, 52, 44), t, 0.72)
+    return p
+
+
+def crack(X, y, deg, long, seed):
+    """A crack of the render from (X, y) on toward deg (0 along the wall, 90 down): it keeps its way in short straight
+    steps of its own, and throws a branch or two. A list of lines."""
+    out, a, pts = [], math.radians(deg), [(X, y)]
+    n = max(3, round(long / 6))
+    for k in range(n):
+        b = a + 1.5 * (rnd(k, 1, seed) - 0.5)
+        d = 3.5 + 5 * rnd(k, 2, seed)
+        X, y = X + d * math.cos(b), y + d * math.sin(b)
+        if not COPE + 2 < y < SKIRT - 1 or BAND[0] - 1 < y < BAND[1] + 1:
+            break
+        pts.append((X, y))
+        if long > 30 and 1 < k < n - 1 and rnd(k, 3, seed) < 0.24:
+            out += crack(X, y, deg + (52 if rnd(k, 4, seed) < 0.5 else -52), long * 0.35, seed + 7 * k + 1)
+    return [pts] + out
 
 
 def _ink(c):
@@ -1129,7 +1147,7 @@ def _ink(c):
 def lane_wall(now):
     def make(out):
         p = Pic(64, 256).paint(lambda x, y, o: lane_rgb(x, y))
-        return age_lane(p, 0) if now else p
+        return age_lane(p, 0) if now else p                                    # (NOW only slivers wear it: the walls are `lane_now`'s)
     return make
 
 
@@ -1199,107 +1217,100 @@ def _windows(p, c, lit, now, seed):
     sash(p, c - 22, FIRST[0], c + 22, FIRST[1], 4, 3, lit[1], now, seed + 20, (1, 0, 3, 2))
 
 
-def lane_piece(phase, now, lit=(0, 0), seed=220, amount=0.30):
-    """64 of the wall: a tall steel window under a low one."""
+def lane_piece(phase, lit=(0, 0), seed=220):
+    """64 of the wall THEN: a tall steel window under a low one."""
     def make(out):
         p = Pic(64, 256).paint(lambda x, y, o: lane_rgb(x, y, phase))
-        if now:
-            age_lane(p, phase, seed + 700, amount)
-        _windows(p, 32, lit, now, seed)
+        _windows(p, 32, lit, False, seed)
         return p
     return make
 
 
-def lane_name(now):
-    """256 of the north wall: the works' four bays of windows with the depot's name in the tiles of the band over them."""
-    def make(out):
-        p = Pic(256, 256).paint(lambda x, y, o: lane_rgb(x, y))
-        s = "DEPOT WORKS"
-        letters(p, s, (256 - wide(s, 2)) / 2, BAND[0] + 2, lambda x, y, o: mul((238, 230, 204), 1.0 if y % 7 > 0.5 and x % 8 > 0.5 else 0.8), 2.0)
-        if now:
-            age_lane(p, 0, 261, 0.32)
-        for k, lit in enumerate(((1, 0), (1, 1), (0, 0), (1, 0))):
-            _windows(p, 32 + 64 * k, lit, now, 230 + 3 * k)
-        return p
-    return make
+NAME_LIT = ((1, 0), (1, 1), (0, 0), (1, 0))
 
 
-def loading_door(now):
+def _name(p, x):
+    s = "DEPOT WORKS"
+    letters(p, s, x + (256 - wide(s, 2)) / 2, BAND[0] + 2, lambda x, y, o: mul((238, 230, 204), 1.0 if y % 7 > 0.5 and x % 8 > 0.5 else 0.8), 2.0)
+
+
+def lane_name(out):
+    """256 of the north wall THEN: the works' four bays of windows with the depot's name in the tiles of the band over them."""
+    p = Pic(256, 256).paint(lambda x, y, o: lane_rgb(x, y))
+    _name(p, 0)
+    for k, lit in enumerate(NAME_LIT):
+        _windows(p, 32 + 64 * k, lit, False, 230 + 3 * k)
+    return p
+
+
+def loading_door(out):
+    return _loading(Pic(80, 256).paint(lambda x, y, o: lane_rgb(x, y, 0)), False)
+
+
+def _loading(p, now):
     """The loading door on the first floor, 80 by 256 (its foot 104 over the ground): two steel leaves painted bus red under
-    a concrete hood, a white L O A D line, its iron sill."""
-    def make(out):
-        p = Pic(80, 256).paint(lambda x, y, o: lane_rgb(x, y, 0))
-        x1, x2, top, foot = 13, 67, 66, 146
-        if now:
-            age_lane(p, 0, 271, 0.30)
-        p.shadow(x1 - 7, top - 5, x2 + 9, top + 3, 0.5)
-        p.bevel(x1 - 8, top - 11, x2 + 8, top - 5, mul(CONCRETE, 1.1 if not now else 0.85), 1.25, 0.5)
-        p.bevel(x1 - 3, top - 5, x2 + 3, foot, mul(GREEN, 0.9) if not now else mix(GREEN, RUST, 0.55), 1.5, 0.5)
+    a concrete hood, a white line across them, its iron sill."""
+    x1, x2, top, foot = 13, 67, 66, 146
+    p.shadow(x1 - 7, top - 5, x2 + 9, top + 3, 0.5)
+    p.bevel(x1 - 8, top - 11, x2 + 8, top - 5, mul(CONCRETE, 1.1 if not now else 0.85), 1.25, 0.5)
+    p.bevel(x1 - 3, top - 5, x2 + 3, foot, mul(GREEN, 0.9) if not now else mix(GREEN, RUST, 0.55), 1.5, 0.5)
 
-        def leaf(x, y, o):
-            u = (x - x1) % 27
-            v = y - top
-            if u < 0.6 and x > x1 + 1:
+    def leaf(x, y, o):
+        u = (x - x1) % 27
+        v = y - top
+        if u < 0.6 and x > x1 + 1:
+            return DARK
+        c = RED
+        if v < 0.6 or u < 1.2:
+            c = mul(c, 1.45)
+        elif u > 26.4 or v > foot - top - 0.6:
+            c = mul(c, 0.5)
+        panel = 4 < u < 23 and (4 < v < 36 or 41 < v < 74)
+        if panel:
+            e = min(u - 4, 23 - u, *( (v - 4, 36 - v) if v < 38 else (v - 41, 74 - v)))
+            lit = (v - 4 if v < 38 else v - 41) < 0.8 or u - 4 < 0.8
+            c = mul(c, (0.55 if lit else 1.3) if e < 0.8 else 0.90 + 0.08 * vn(x, y, 7, 20, 273))
+        if 44 < v < 48 and not now or 44 < v < 48 and vn(x, y, 3, 2, 274) < 0.5:
+            c = mix(c, WHITE, 0.8)
+        if now:
+            k = flake(x % 64, y, 275 + int(x > 40), 0.46)
+            if k >= 2:
+                return mul(mix(RUST, (84, 50, 34), vn(x, y, 3, 3, 277)), 0.5 if k == 2 else 0.8 + 0.4 * vn(x, y, 1.5, 1.5, 278))
+            c = mix(c, (150, 110, 92), 0.42 if k == 0 else 0.7)
+            if x < 40 and v > 74 - 9 * vn(x, 0, 6, 1, 279):                            # its foot rusted through
                 return DARK
-            c = RED
-            if v < 0.6 or u < 1.2:
-                c = mul(c, 1.45)
-            elif u > 26.4 or v > foot - top - 0.6:
-                c = mul(c, 0.5)
-            panel = 4 < u < 23 and (4 < v < 36 or 41 < v < 74)
-            if panel:
-                e = min(u - 4, 23 - u, *( (v - 4, 36 - v) if v < 38 else (v - 41, 74 - v)))
-                lit = (v - 4 if v < 38 else v - 41) < 0.8 or u - 4 < 0.8
-                c = mul(c, (0.55 if lit else 1.3) if e < 0.8 else 0.90 + 0.08 * vn(x, y, 7, 20, 273))
-            if 44 < v < 48 and not now or 44 < v < 48 and vn(x, y, 3, 2, 274) < 0.5:
-                c = mix(c, WHITE, 0.8)
-            if now:
-                k = flake(x % 64, y, 275 + int(x > 40), 0.46)
-                if k >= 2:
-                    return mul(mix(RUST, (84, 50, 34), vn(x, y, 3, 3, 277)), 0.5 if k == 2 else 0.8 + 0.4 * vn(x, y, 1.5, 1.5, 278))
-                c = mix(c, (150, 110, 92), 0.42 if k == 0 else 0.7)
-                if x < 40 and v > 74 - 9 * vn(x, 0, 6, 1, 279):                            # its foot rusted through
-                    return DARK
-            return c
-        p.paint(leaf, (x1, top, x2, foot))
-        iron = STEEL if not now else RUST
-        for v in (12, 62):
-            for a, b in ((x1, x1 + 9), (x2 - 9, x2)):
-                p.bevel(a, top + v, b, top + v + 3, iron, 1.5, 0.5)
-        p.bevel(36, top + 36, 44, top + 39, iron, 1.7, 0.5)
-        for a in (x1 + 20, x1 + 33):
-            p.bevel(a, top + 46, a + 1.5, top + 56, iron, 1.7, 0.6)
-        p.bevel(x1 - 6, foot, x2 + 6, foot + 5, iron, 1.5, 0.45)
-        p.paint(lambda x, y, o: hazard(x, y, now, 281, 4), (x1 - 6, foot + 1, x2 + 6, foot + 4))
-        p.shadow(x1 - 6, foot + 5, x2 + 8, foot + 10)
-        if now:
-            streak(p, x1 - 5, foot + 5, x2 + 5, 62, 283, 0.85)
-        return p
-    return make
+        return c
+    p.paint(leaf, (x1, top, x2, foot))
+    iron = STEEL if not now else RUST
+    for v in (12, 62):
+        for a, b in ((x1, x1 + 9), (x2 - 9, x2)):
+            p.bevel(a, top + v, b, top + v + 3, iron, 1.5, 0.5)
+    p.bevel(36, top + 36, 44, top + 39, iron, 1.7, 0.5)
+    for a in (x1 + 20, x1 + 33):
+        p.bevel(a, top + 46, a + 1.5, top + 56, iron, 1.7, 0.6)
+    p.bevel(x1 - 6, foot, x2 + 6, foot + 5, iron, 1.5, 0.45)
+    p.paint(lambda x, y, o: hazard(x, y, now, 281, 4), (x1 - 6, foot + 1, x2 + 6, foot + 4))
+    p.shadow(x1 - 6, foot + 5, x2 + 8, foot + 10)
+    if now:
+        streak(p, x1 - 5, foot + 5, x2 + 5, 62, 283, 0.85)
+    return p
 
 
-def plate_piece(phase, now, lines, ground=BLUE, ink=WHITE, y=146, dot=1.0, seed=221):
+def _plate(p, now, lines, ground=BLUE, ink=WHITE, y=146, dot=1.0, seed=221):
+    w = max(wide(s, dot) for s in lines) + 11
+    enamel(p, round(64 - w) / 2, y, lines, ground, ink, dot, w, now=now, seed=seed)
+
+
+def plate_piece(phase, *plate):
     def make(out):
         p = Pic(64, 256).paint(lambda x, yy, o: lane_rgb(x, yy, phase))
-        if now:
-            age_lane(p, phase, seed, 0.33)
-        w = max(wide(s, dot) for s in lines) + 11
-        enamel(p, round(64 - w) / 2, y, lines, ground, ink, dot, w, now=now, seed=seed)
+        _plate(p, False, *plate)
         return p
     return make
 
 
-def lane_bare(phase, w, seed, amount=0.34):
-    """A stretch of the wall NOW with nothing in it but its own patches."""
-    return lambda out: age_lane(Pic(w, 256).paint(lambda x, y, o: lane_rgb(x, y, phase)), phase, seed, amount)
-
-
-def bared(out):
-    """128 of the south wall NOW, its left end the breach's: what fell there shook the render off nearly to the parapet; the
-    window beyond it; a birch has seeded in the coping."""
-    p = Pic(128, 256).paint(lambda x, y, o: lane_rgb(x, y, 0))
-    age_lane(p, 0, 291, 0.36, lambda x, y: 0.40 * soft((78 - x) / 50) * soft((y - 12) / 50))
-    _windows(p, 96, (0, 0), True, 220)
+def _birch(p):
+    """A birch seeded in the coping 34 from the picture's left: a stem, twigs, leaves."""
     for k in range(7):                                                                  # the birch: a stem, twigs, leaves
         a = -1.57 + 0.34 * (k - 3) + 0.2 * rnd(k, 0, 293)
         x, y = 34.0, 9.0
@@ -1312,16 +1323,89 @@ def bared(out):
                            mul(mix((92, 116, 48), (170, 156, 66), rnd(k + q, n, 299)), 0.75 + 0.4 * rnd(q, n + k, 300)))
             x, y = nx, ny
             a += 0.5 * (rnd(k, n, 301) - 0.5)
-    return p
+
+
+# The lane's walls NOW, each one picture from end to end (the rails' 96 a picture of their own), so that no crack, run or
+# patch comes twice. X runs along a wall as one faces it: the north wall's x, the west wall's y, the south wall's SOUTH - x.
+SOUTH = 6144
+_WEAR = {"n": 1211, "s": 2311, "w": 3411}
+_BREACH = (SOUTH - 2048, SOUTH - 1728)                     # the south wall's gap
+
+
+def _shaken(X, y):
+    """What fell at the breach shook the render off beside it, on the west side nearly to the parapet."""
+    a, b = _BREACH[0] - X, X - _BREACH[1]
+    return 0.42 * soft((78 - b) / 50) * soft((y - 12) / 50) if b >= 0 else 0.30 * soft((44 - a) / 34) * soft((y - 40) / 60)
+
+
+# (from a window's corner, a door's, the breach's edge; X, y, which way, how long)
+CRACKS = {
+    "n": [(1526, 134, -62, 14), (1454, 60, 74, 70), (1610, 194, 128, 26), (1654, 80, 12, 50), (1660, 199, 40, 20), (1790, 192, 60, 24), (1962, 124, 82, 82), (1978, 30, 50, 34),
+          (2050, 152, 36, 60), (2134, 42, -40, 26), (2200, 194, 150, 30), (1546, 160, 24, 40)],
+    "s": [(_BREACH[1] + 60, 60, 20, 60), (_BREACH[1] + 74, 150, 34, 54), (4582, 40, 62, 60), (4530, 194, 60, 30), (4640, 194, 118, 28), (4680, 128, 96, 60),
+          (_BREACH[0] - 6, 60, 168, 60), (_BREACH[0] - 4, 170, 200, 44), (3990, 192, 60, 30), (3930, 30, 100, 40)],
+    "w": [(2216, 40, 60, 60), (2296, 132, -20, 50), (2318, 196, 140, 26), (2330, 24, 66, 72), (2436, 120, 100, 80), (2560, 30, 80, 60), (2580, 150, 110, 40)],
+}
+
+
+def _wall_now(p, wall, X0, level=None):
+    seed = _WEAR[wall]
+    level = _shaken if wall == "s" else level
+    return age_lane(p, X0, seed, level, [c for n, at in enumerate(CRACKS[wall]) for c in crack(*at, seed + 100 * n)])
+
+
+def _inset(p, x, w, draw):
+    """A piece of the wall drawn as a picture of its own width and laid back."""
+    q = Pic(w, 256)
+    for j in range(q.h):
+        q.px[j * q.w:(j + 1) * q.w] = p.px[j * p.w + x * K:j * p.w + (x + w) * K]
+    draw(q)
+    for j in range(q.h):
+        p.px[j * p.w + x * K:j * p.w + (x + w) * K] = q.px[j * q.w:(j + 1) * q.w]
+
+
+def lane_now(wall, X0, w, *things):
+    """A wall NOW from X0 on, w long. things: (X, width, what draws it there)."""
+    def make(out):
+        p = Pic(w, 256).paint(lambda x, y, o: lane_rgb(x, y, X0, LONG))
+        if wall == "n":
+            _name(p, 1664 - X0)
+        _wall_now(p, wall, X0)
+        for X, ww, draw in things:
+            _inset(p, X - X0, ww, draw)
+        return p
+    return make
+
+
+def _win(seed):
+    return lambda q: _windows(q, 32, (0, 0), True, seed)
+
+
+def broken_end(out):
+    """The wall's thickness at the breach, 16: its brick torn through, the render's edge at both faces, soot and moss."""
+    def f(x, y, o):
+        e = min(x, 16 - x)
+        c = brick_under(x + 3 * math.floor(y / 6), y, 341)
+        j, i = math.floor(y / 6), math.floor((x + 5.3 * (math.floor(y / 6) % 2)) / 10.67)
+        n = rnd(i, j, 343)
+        c = mul(c, 0.42 if n < 0.24 else 0.72 + 0.5 * n)                        # some torn out deeper, some stand out
+        if y % 6 > 5.4 and n > 0.6:
+            c = mul(c, 0.5)
+        if e < 1.2 + 0.8 * vn(0 if x < 8 else 9, y, 1, 3, 345):
+            c = mul((168, 158, 134), 0.65 + 0.3 * vn(x, y, 2, 3, 346)) if y < SKIRT else mul(GREEN, 0.7)
+        if y < COPE:
+            c = mul(CONCRETE, 0.6 + 0.3 * vn(x, y, 3, 3, 347))
+        return mix(c, MOSS, 0.6 * soft((y - 200) / 50) * vn(x, y, 4, 6, 348))
+    return Pic(16, 256).paint(f)
 
 
 def rails(now):
     """The hoist's guide rails up this wall, 96 wide (rails at x 0..8 and 56..64, the platform between them)."""
     def make(out):
-        p = Pic(96, 256).paint(lambda x, y, o: lane_rgb(x, y, 16))
+        p = Pic(96, 256).paint(lambda x, y, o: lane_rgb(x, y, 2448, LONG) if now else lane_rgb(x, y, 16))
         iron = RUST if now else mul(GREEN, 1.05)
         if now:
-            age_lane(p, 16, 951, 0.34)
+            _wall_now(p, "w", 2448, lambda X, y: -0.6 * soft((26 - abs(X - 2480)) / 9) * soft((19 - abs(y - 192)) / 8))   # (it held under the plate)
             streak(p, 0, 168, 72, 88, 303, 0.7)
         p.paint(lambda x, y, o: mul(hazard(x, y, now, 304), 1.2 if y < 162.6 else 0.65 if y > 168.4 else 1), (8, 162, 56, 169))
         if now:
@@ -1503,10 +1587,8 @@ LANE = {
                bodies=_pipe(1566, False, "n") + _pipe(1968, False, "n") + _pipe(1566, False, "s") + _pipe(2078, False, "s") + _beam(False),
                planes=[((2016, 2560, 2032, 2561), "s", "AJ282LPU", 134)]),
     NOW: dict(wall="AJ282LWN", ground="AJ282LGR", rails="AJ282LRN",
-              north=[(1472, 1536, "AJ282LWX"), (1600, 1664, "AJ282LWY"), (1664, 1920, "AJ282LNN"), (1984, 2064, "AJ282LDN"), (2064, 2128, "AJ282LPC"),
-                     (2144, 2208, "AJ282LWF")],
-              south=[(1472, 1536, "AJ282LWY"), (1600, 1728, "AJ282LBA"), (2112, 2176, "AJ282LWX")],
-              west=[(2240, 2304, "AJ282LWZ"), (2304, 2432, "AJ282LWP")],
+              north=[(1440, 2240, "AJ282LNN")], south=[(1440, 1728, "AJ282LSN"), (2048, 2240, "AJ282LSO")],
+              west=[(2208, 2448, "AJ282LVN"), (2544, 2592, "AJ282LVO")], broken="AJ282LBE",
               bodies=_pipe(1566, True, "n") + _pipe(1566, True, "s") + _beam(True)
                      + [((1965, 2584, 1975, 2592), (232, 246), "AJ282LHN", "AJ282RSF"), ((1968, 2588, 1972, 2592), (150, 240), "AJ282LPN", "AJ282RSF"),
                         ((1936, 2566, 1998, 2570), 4, "AJ282LPF", "AJ282RSF")]
@@ -2349,15 +2431,16 @@ def _rows():
         "AJ282CFE": ("wall", 240, 320, fall_wall(240, 0)), "AJ282CFS": ("wall", 176, 320, fall_wall(176, 240)), "AJ282CFT": ("wall", 112, 96, fall_top),
         # the lane
         "AJ282LWT": ("tile", 64, 256, lane_wall(False)), "AJ282LWN": ("tile", 64, 256, lane_wall(True)), "AJ282LGR": ("flat", 64, 64, weed_ground),
-        "AJ282LWP": ("wall", 128, 256, lane_bare(0, 128, 961)), "AJ282LRL": ("wall", 96, 256, rails(False)), "AJ282LRN": ("wall", 96, 256, rails(True)), "AJ282LSD": ("wall", 96, 256, shop_door),
-        "AJ282LWA": ("wall", 64, 256, lane_piece(0, False, (1, 0), 220)), "AJ282LWX": ("wall", 64, 256, lane_piece(0, True, seed=220)),
-        "AJ282LWB": ("wall", 64, 256, lane_piece(0, False, (0, 1), 223)), "AJ282LWY": ("wall", 64, 256, lane_piece(0, True, seed=223, amount=0.34)),
-        "AJ282LWC": ("wall", 64, 256, lane_piece(0, False, (0, 0), 226)), "AJ282LWZ": ("wall", 64, 256, lane_piece(0, True, seed=226)),
-        "AJ282LWE": ("wall", 64, 256, lane_piece(32, False, (1, 1), 229)), "AJ282LWF": ("wall", 64, 256, lane_piece(32, True, seed=229)),
-        "AJ282LNM": ("wall", 256, 256, lane_name(False)), "AJ282LNN": ("wall", 256, 256, lane_name(True)),
-        "AJ282LDO": ("wall", 80, 256, loading_door(False)), "AJ282LDN": ("wall", 80, 256, loading_door(True)),
-        "AJ282LPA": ("wall", 64, 256, plate_piece(16, False, ("STORES", "2"))), "AJ282LPC": ("wall", 64, 256, plate_piece(16, True, ("STORES", "2"))),
-        "AJ282LPD": ("wall", 64, 256, plate_piece(0, False, ("WASH", "HANDS"), WHITE, RED)), "AJ282LBA": ("wall", 128, 256, bared),
+        "AJ282LRL": ("wall", 96, 256, rails(False)), "AJ282LRN": ("wall", 96, 256, rails(True)), "AJ282LSD": ("wall", 96, 256, shop_door),
+        "AJ282LWA": ("wall", 64, 256, lane_piece(0, (1, 0), 220)), "AJ282LWB": ("wall", 64, 256, lane_piece(0, (0, 1), 223)),
+        "AJ282LWC": ("wall", 64, 256, lane_piece(0, (0, 0), 226)), "AJ282LWE": ("wall", 64, 256, lane_piece(32, (1, 1), 229)),
+        "AJ282LNM": ("wall", 256, 256, lane_name), "AJ282LDO": ("wall", 80, 256, loading_door),
+        "AJ282LPA": ("wall", 64, 256, plate_piece(16, ("STORES", "2"))), "AJ282LPD": ("wall", 64, 256, plate_piece(0, ("WASH", "HANDS"), WHITE, RED)),
+        "AJ282LNN": ("wall", 800, 256, lane_now("n", 1440, 800, (1472, 64, _win(220)), (1600, 64, _win(223)), *((1664 + 64 * k, 64, _win(230 + 3 * k)) for k in range(4)),
+                                                (1984, 80, lambda q: _loading(q, True)), (2064, 64, lambda q: _plate(q, True, ("STORES", "2"))), (2144, 64, _win(229)))),
+        "AJ282LSN": ("wall", 288, 256, lane_now("s", SOUTH - 1728, 288, (SOUTH - 1728, 64, _birch), (SOUTH - 1664, 64, _win(238)), (SOUTH - 1536, 64, _win(241)))),
+        "AJ282LSO": ("wall", 192, 256, lane_now("s", SOUTH - 2240, 192, (SOUTH - 2176, 64, _win(244)))),
+        "AJ282LVN": ("wall", 240, 256, lane_now("w", 2208, 240, (2240, 64, _win(226)))), "AJ282LVO": ("wall", 48, 256, lane_now("w", 2544, 48)), "AJ282LBE": ("wall", 16, 256, broken_end),
         "AJ282LPU": ("wall", 16, 72, pulley(False)), "AJ282LPV": ("wall", 16, 72, pulley(True)), "AJ282LPF": ("wall", 64, 4, fallen_pipe),
         "AJ282LCS": ("wall", 64, 8, crumb_side), "AJ282LCR": ("flat", 64, 64, crumbs(333)),
         # the way

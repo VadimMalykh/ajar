@@ -1506,42 +1506,18 @@ def counter_side(now):
     return make
 
 
-def staves(now, h=30):
-    """A barrel's side (it stands on a plan of steps of 4: every stave 4 wide), its hoops, bellied by its light alone."""
-    def make(out):
-        tone, old = (mul(GREY, 0.95), 1.0) if now else (OAK, 0.0)
-
-        def f(x, y, o):
-            i, u = math.floor(x / 4), x % 4
-            if now and y < 7 * rnd(i, 1, 541) ** 1.5 + 1.5 * rnd(int(x * 2), 2, 541):
-                return (26, 23, 21)
-            c = mul(grain(y, x, tone, 543 + i, old, False), (0.50 if u < 0.5 else 1.14 if u < 1 else 1.0) * (0.86 + 0.28 * rnd(i, 3, 545)) * (0.72 + 0.4 * math.sin(math.pi * (y + 5) / (h + 10))))
-            for a in ((1.5, 8, 19, h - 4) if not now else (h - 4,)):
-                if a <= y < a + 2.5:
-                    return mul(iron(x, y, 547, now), 1.6 if y < a + 0.5 else 0.55 if y > a + 2 else 1.1)
-            return c
-        return Pic(64, h).paint(f)
-    return make
+def staves(out):
+    """The low bodies in the barrels, never seen but between two of them: dark staves."""
+    return Pic(64, 32).paint(lambda x, y, o: mul(grain(y, x, OAK, 543 + math.floor(x / 4), 0.0, False), 0.2 if x % 4 < 0.5 else 0.55))
 
 
-def _round(x, y, z, side, flat, wall=False):
-    """A barrel 24 across standing at x, y (its corner, on the grid of 4), z high: a plan of steps of 4. wall: close against
-    the east wall, no gap behind it (the store's secret stays one sector)."""
-    return ([((x + 12, y, x + 24, y + 24), z, side, flat)] if wall else []) + [((x + 4, y, x + 20, y + 24), z, side, flat), ((x, y + 4, x + 24, y + 20), z, side, flat)]
+# What is round in the store is a mesh (tools/gfx_look28_goods.py): these are the low bodies inside each, which stop the
+# player. THEN each reaches the wall behind it (the store's secret stays one sector). Barrels' and sacks' places:
+BARRELS, SACKS_AT, COIL_AT, SLID_AT = ((-685, 2707), (-685, 2733)), (-686, 2667), (-884, 2660), (-828, 2752)
 
 
-def barrel_heads(out):
-    """The two barrels' heads by the world: boards in the chime's ring, one with its bung out and a tap's scoop on it."""
-    p = Pic(64, 64).paint(lambda x, y, o: mul(DARK, 0.7))
-    for n, cy in enumerate((44, 20)):
-        def head(x, y, o, d, cy=cy, n=n):
-            if d > 0.86:
-                return mul(OAK, (1.2 if x + y < 20 + cy else 0.8) * (0.5 if (math.atan2(y - cy, x - 20) * 5) % 1 < 0.12 else 1))
-            c = planks(x, y - cy + 16, 5.33, mul(OAK, 0.98), 551 + n, per=64, nails=0, butt=False)
-            return mul(c, 0.45 if d > 0.78 else 0.94)
-        p.disc(20, cy, 13.4, head)
-        p.disc(23, cy + 3, 1.5, lambda x, y, o, d: (28, 24, 22) if d < 0.7 else mul(OAK, 1.3))
-    return p
+def _cask(x, y, z, side, flat):
+    return [(b, z, side, flat) for b in ((x - 6, y - 4, x + 9, y + 4), (x - 4, y - 9, x + 4, y + 9), (x - 6, y - 7, x + 7, y + 7), (x, y - 2, -672, y + 2))]
 
 
 def sack_side(now):
@@ -1565,22 +1541,6 @@ def sack_top(now):
             return c
         return Pic(64, 64).paint(f)
     return make
-
-
-def coil_side(out):
-    """The coil on the floor, 64 by 8: turns of rope over each other."""
-    return Pic(64, 8).paint(lambda x, y, o: mul(ROPE, (0.64 + 0.42 * ((x * 0.5 + (y % 2) * 0.5) % 1 < 0.5)) * (0.55 if y % 2 < 0.5 else 1.15 if y % 2 < 1 else 0.95)))
-
-
-def coil_top(out):
-    """Its top: the turns round the hole (middle at x -884, y 2660: column 12, row 28 by the world)."""
-    def f(x, y, o):
-        d = math.hypot(x - 12, y - 28)
-        if d < 3.6:
-            return (26, 24, 24)
-        a = math.atan2(y - 28, x - 12)
-        return mul(ROPE, (0.62 + 0.45 * ((a * d * 0.45 + int(d / 1.9)) % 1 < 0.5)) * (0.5 if d % 1.9 < 0.45 else 1.1))
-    return Pic(64, 64).paint(f)
 
 
 def small_box(out):
@@ -1686,24 +1646,10 @@ def on_floor(x1, y2, draw):
     return make
 
 
-def sprung(p):
-    """A barrel fallen apart where it stood: its staves in a fan, two hoops rusted through, a stain where it leaked."""
-    p.paint(lambda x, y, o: mix(o, (44, 38, 30), 0.65 * soft((1.15 - math.hypot(x - 44, y - 40) / 24 - 0.5 * vn2(x, y, 8, 611)) * 3)))
-    for k in range(9):
-        a = -0.4 + 0.42 * k + 0.25 * (rnd(k, 1, 613) - 0.5)
-        r1, r2 = 5 + 4 * rnd(k, 2, 613), 21 + 5 * rnd(k, 3, 613)
-        ca, sa = math.cos(a + 1.6), math.sin(a + 1.6)
-        x1, y1, x2, y2 = 42 + r1 * ca, 36 + r1 * sa, 42 + r2 * ca, 36 + r2 * sa
-        if 2 < min(x1, x2) and max(x1, x2) < 62 and 2 < min(y1, y2) and max(y1, y2) < 62:
-            slant(p, x1, y1, x2, y2, 4, mul(GREY, 0.9 + 0.2 * rnd(k, 4, 613)), 615 + k, 1.0)
-    for cx, cy, r, gap in ((38, 34, 11, 0.7), (24, 22, 9.5, 2.6)):
-        def hoop(x, y, o, dark, cx=cx, cy=cy, r=r, gap=gap):
-            x, y = x - dark, y - dark
-            d, a = math.hypot(x - cx, (y - cy) * 1.15), math.atan2(y - cy, x - cx)
-            if abs(d - r) > 0.9 or abs(a - gap) < 0.35:
-                return None
-            return mul(o, 0.5) if dark else mul(RUST, 1.35 if d < r else 0.8)
-        p.paint(lambda x, y, o: hoop(x, y, o, 1)).paint(lambda x, y, o: hoop(x, y, o, 0))
+def leaked(p):
+    """What ran out of the two barrels, dried black on the floor where they stood."""
+    p.paint(lambda x, y, o: mix(o, (44, 38, 30), 0.70 * soft((1.12 - min(math.hypot(x - 46, y - 32) / 25, math.hypot(x - 52, y - 58) / 17) - 0.5 * vn2(x, y, 8, 611)) * 3)
+                                * soft(min(x, y, 64 - y) / 5)))
 
 
 def slid(out):
@@ -1754,29 +1700,29 @@ def _bench(now):
 
 _W = "AJ283IRB"
 _PANS = [p for y in (2696, 2744) for p in (((-878, y - 8, -877, y + 8), "w", "AJ283SPR", 22), ((-886, y, -870, y + 1), "s", "AJ283SPR", 22))]
-_SACKS = [s for x, y1, y2, z in ((-706, 2650, 2666, 0), (-706, 2668, 2684, 0), (-703, 2659, 2675, 10))
-          for s in (((x, y1, -672, y2), z + 7, "AJ283SSK", "AJ283SSF"), ((x + 2, y1 + 2, -672, y2 - 2), z + 10, "AJ283SSK", "AJ283SSF"))]
+_SACKS = [((-683, 2654, -672, 2662), 12, "AJ283SSK", "AJ283SSF"), ((-683, 2672, -672, 2679), 11, "AJ283SSK", "AJ283SSF"),
+          ((-698, 2657, -690, 2674), 5, "AJ283SSK", "AJ283SSF"), ((-690, 2657, -683, 2660), 5, "AJ283SSK", "AJ283SSF")]
 _LANTERN = ((-789, 2779, -779, 2789), (74, 90))
 
 STORE = {
     THEN: dict(niche=dict(box=(-880, 2800, -688, 2816), floor=32, flat="AJ283WFT", side="AJ283SWC", back="AJ283SBK", cheek="AJ283SBK",
                           layers=[(2800, "AJ283SFR"), (2808, "AJ283SLO")]),
                pictures=[("e", 2684, 2748, "AJ283STA")], counter=("AJ283SWC", "AJ283LQT"),
-               bodies=_bench(False) + _SACKS + _round(-696, 2696, 30, "AJ283SBT", "AJ283SBH", True) + _round(-696, 2720, 30, "AJ283SBT", "AJ283SBH", True)
-                      + _round(-896, 2648, 8, "AJ283SCO", "AJ283SCT") + [(*_LANTERN, "AJ283CLN", _IRN), ((-785, 2783, -783, 2785), (90, 112), _W, _IRN)],
-               planes=_PANS),
+               bodies=_bench(False) + _SACKS + [b for at in BARRELS for b in _cask(*at, 27, "AJ283SBT", "AJ283SDK")]
+                      + [((-891, 2653, -877, 2667), 2, "AJ283SBT", "AJ283SDK")] + [(*_LANTERN, "AJ283CLN", _IRN), ((-785, 2783, -783, 2785), (90, 112), _W, _IRN)],
+               planes=_PANS, models=[(*BARRELS[0], "A"), (*BARRELS[1], "B"), (*SACKS_AT, "C"), (*COIL_AT, "D")]),
     NOW: dict(niche=dict(box=(-880, 2800, -688, 2816), floor=32, flat="AJ283WFN", side="AJ283SWN", back="AJ283SBN", cheek="AJ283SBN",
                          layers=[(2800, "AJ283SFN"), (2808, "AJ283SLN")]), light=148,
               pictures=[("e", 2684, 2748, "AJ283STN")], counter=None,
               bodies=_bench(True) + [((-816, 2768, -672, 2800), 30, "AJ283SWN", "AJ283LQN"),
                                      # the counter's west end under what came down on it, the load slid off it over the floor
                                      ((-888, 2760, -852, 2800), dict(z=8, rise=0.55), "AJ283SLS", "AJ283SLF"), ((-852, 2764, -816, 2800), dict(z=5, rise=0.62), "AJ283SLS", "AJ283SLF"),
-                                     ((-842, 2744, -808, 2760), 5, "AJ283SSN", "AJ283SSG"), ((-836, 2748, -812, 2764), 9, "AJ283SSN", "AJ283SSG"), ((-858, 2736, -846, 2750), 4, "AJ283SSN", "AJ283SSG"),
-                                     ((-706, 2650, -672, 2683), 4, "AJ283SSN", "AJ283SSG"), ((-700, 2656, -674, 2674), 7, "AJ283SSN", "AJ283SSG"),
+                                     ((-836, 2749, -814, 2757), 4, "AJ283SSN", "AJ283SSG"),
+                                     ((-682, 2653, -672, 2663), 6, "AJ283SSN", "AJ283SSG"), ((-682, 2671, -672, 2680), 4, "AJ283SSN", "AJ283SSG"),
                                      ((-736, 2700, -672, 2764), 0, "AJ283SSN", "AJ283SFL")]
-                     + _round(-696, 2696, 13, "AJ283SBS", "AJ283SDK", True)
-                     + [((-724, 2738, -704, 2742), 2, "AJ283LKN", "AJ283WFN"), ((-692, 2726, -688, 2748), 3, "AJ283LKN", "AJ283WFN"),
-                        (*_LANTERN, "AJ283CLX", _IRR), ((-785, 2783, -783, 2785), (90, 112), _W, _IRR)]),
+                     + _cask(*BARRELS[0], 6, "AJ283SBT", "AJ283SDK")
+                     + [(*_LANTERN, "AJ283CLX", _IRR), ((-785, 2783, -783, 2785), (90, 112), _W, _IRR)],
+              models=[(*BARRELS[0], "E"), (*BARRELS[1], "F"), (*SACKS_AT, "G"), (*SLID_AT, "H"), (*COIL_AT, "I")]),
 }
 
 
@@ -1840,13 +1786,13 @@ PICS = {
     "AJ283SFR": ("wall", 192, 80, shelves_front(False)), "AJ283SFN": ("wall", 192, 80, shelves_front(True)), "AJ283SLO": ("wall", 192, 80, shelves_load(False)),
     "AJ283SLN": ("wall", 192, 80, shelves_load(True)), "AJ283SBK": ("wall", 64, 112, lambda out: Pic(64, 112).paint(lambda x, y, o: mul(planks(y, x, 10.67, DARK, 765, per=112, nails=0, butt=False), 0.7))),
     "AJ283SBN": ("wall", 64, 112, lambda out: Pic(64, 112).paint(lambda x, y, o: mul(planks(y, x, 10.67, GREY, 765, 1.0, per=112, nails=0, butt=False), 0.6))),
-    "AJ283SWC": ("tile", 64, 32, counter_side(False)), "AJ283SWN": ("tile", 64, 32, counter_side(True)), "AJ283SBT": ("tile", 64, 30, staves(False)), "AJ283SBS": ("tile", 64, 13, staves(True, 13)),
-    "AJ283SBH": ("flat", 64, 64, barrel_heads), "AJ283SDK": ("flat", 64, 64, flat_of(lambda x, y: mul((58, 50, 40), 0.5 + 0.5 * vn2(x, y, 4, 767)))),
+    "AJ283SWC": ("tile", 64, 32, counter_side(False)), "AJ283SWN": ("tile", 64, 32, counter_side(True)), "AJ283SBT": ("tile", 64, 32, staves),
+    "AJ283SDK": ("flat", 64, 64, flat_of(lambda x, y: mul((58, 50, 40), 0.5 + 0.5 * vn2(x, y, 4, 767)))),
     "AJ283SBE": ("wall", 72, 14, beam_side(14, mul(OAK, 0.92), 769, w=72)), "AJ283SBO": ("wall", 72, 14, beam_side(14, GREY, 769, 1.0, w=72, moss=0.5)),
     "AJ283SAR": ("wall", 64, 4, scale_iron(False)), "AJ283SAF": ("flat", 64, 64, flat_of(lambda x, y: mul((150, 124, 66), 0.86 + 0.24 * vn2(x, y, 5.33, 771)))),
     "AJ283SAO": ("wall", 64, 4, lambda out: Pic(64, 4).paint(lambda x, y, o: mul(mix((112, 84, 56), RUST, 0.5 * vn(x, y, 4, 2, 571)), 0.8 + 0.4 * vn(x, y, 4, 2, 573)))), "AJ283SAG": ("flat", 64, 64, flat_of(lambda x, y: mul(mix((112, 84, 56), RUST, 0.5 * vn2(x, y, 4, 773)), 0.8 + 0.4 * vn2(x, y, 5.33, 771)))),
     "AJ283SPR": ("wall", 16, 48, pan_ropes), "AJ283SX1": ("wall", 12, 10, small_box),
     "AJ283SSK": ("wall", 64, 10, sack_side(False)), "AJ283SSN": ("wall", 64, 10, sack_side(True)), "AJ283SSF": ("flat", 64, 64, sack_top(False)), "AJ283SSG": ("flat", 64, 64, sack_top(True)),
-    "AJ283SCO": ("tile", 64, 8, coil_side), "AJ283SCT": ("flat", 64, 64, coil_top), "AJ283STA": ("wall", 64, 112, cave_wall(64, tally(False), -2748 % 64)),
-    "AJ283STN": ("wall", 64, 112, cave_wall(64, tally(True), -2748 % 64)), "AJ283SLF": ("flat", 64, 64, slid), "AJ283SLS": ("wall", 64, 24, slid_side), "AJ283SFL": ("flat", 64, 64, on_floor(-736, 2764, sprung)),
+    "AJ283STA": ("wall", 64, 112, cave_wall(64, tally(False), -2748 % 64)),
+    "AJ283STN": ("wall", 64, 112, cave_wall(64, tally(True), -2748 % 64)), "AJ283SLF": ("flat", 64, 64, slid), "AJ283SLS": ("wall", 64, 24, slid_side), "AJ283SFL": ("flat", 64, 64, on_floor(-736, 2764, leaked)),
 }

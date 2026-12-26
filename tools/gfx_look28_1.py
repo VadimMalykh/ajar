@@ -414,6 +414,46 @@ def hole_edge(out):
     return p
 
 
+def fall_side(out):
+    """The fallen landing's broken sides, 96 from the top of each block down: the steel floor's torn edge, under it the
+    vault's brick as it broke: bricks gone from the face and dark behind, others snapped short, their ends out, black
+    where the damp stands in it."""
+    def cell(x, y):
+        """The bond's brick there: its number, its course, how far in it, its length."""
+        j = math.floor((y - 3) / 6)
+        L, off = (64 / 3, 0.0) if j % 2 == 0 else (32 / 3, 16 / 3)
+        i = math.floor((x - off) / L)
+        return i % round(64 / L), j, x - off - i * L, y - 3 - 6 * j, L
+
+    def gone(i, j, L):
+        return rnd(i + (9 if L < 12 else 0), j, 141) < (0.40 if j < 2 else 0.24)
+
+    def f(x, y, o):
+        lip = 2.2 + 1.6 * vn(x, 0, 5, 1, 143) ** 2 + (1.5 if vn(x, 0, 2.6, 1, 144) > 0.74 else 0)
+        if y < lip:                                                          # the plate: rust, its cut edge lit
+            return mul(mix(RUST, (72, 46, 36), vn(x, y, 3, 1.5, 145)), 1.5 if y < 0.5 else 0.6 if y > lip - 0.5 else 0.95)
+        i, j, u, v, L = cell(x, y)
+        c = bond(x, y, RED, 8, top=3.0, age=0.5)
+        if j < 0 or gone(i, j, L):                                             # a brick out: the next one in, in the dark
+            c = mul(bond(x + 9, y + 2, RED, 147, top=3.0, age=0.5), 0.42)
+            c = mul(c, 0.45 + 0.55 * soft(v / 2.5))
+        else:
+            cut = L * (0.45 + 0.4 * rnd(i, j, 149)) if rnd(i, j, 148) < 0.42 else L
+            edge = cut + 1.6 * (vn(x, y, 2, 1.6, 151) - 0.5) * 2
+            if cut < L and u > edge:                                          # snapped: the rough break, then the hollow
+                c = mul((150, 84, 62), 0.75 + 0.5 * rnd(x * 2, y * 2, 152)) if u < edge + 1.6 else mul(c, 0.40)
+        c = mul(c, 1 - 0.45 * soft((lip + 5 - y) / 5))                          # under the plate
+        c = mix(c, (46, 44, 36), 0.55 * soft((cloud(x, y, 21, 153) - 0.45) * 3))
+        return mix(c, MOSS, 0.45 * soft((cloud(x, y, 13, 155) - 0.58) * 7))
+    p = Pic(64, 96).paint(f)
+    for k in range(6):                                                       # loose ones, stood out of it aslant
+        w, cx, cy, a = 9.5 + 1.5 * rnd(k, 0, 157), 64 * (k + rnd(k, 1, 157)) / 6, 15 + 6 * math.floor(13 * rnd(k, 2, 157)), (rnd(k, 3, 157) - 0.5) * 0.36
+        tone = mul(RED, 0.78 + 0.25 * rnd(k, 4, 157))
+        for q in (-64, 0, 64):
+            _brickbat(p, cx + q, cy, w, 5, a, tone, k)
+    return p
+
+
 def on_brick(name, box, phase):
     """One of the landing's own plates (the call button, the notice) taken off the rock and put on this brick."""
     def make(out):
@@ -491,7 +531,7 @@ _CELLAR = dict(wall="AJ281CWL", raw="AJ281CRW", plain="AJ281BRK", shaft="AJ281CS
                landfloor="AJ281CLF", ceil="AJ281CCE", rampceil="AJ281CCE")
 CELLAR = {THEN: dict(_CELLAR, button="AJ281CBU", notice="AJ281CNT"),
           NOW: dict(_CELLAR, wall="AJ281CWN", raw="AJ281CRN", plain="AJ281CRN", shaft="AJ281CSN", riser="AJ281CRJ",
-                    floor="AJ281CFN", landfloor="AJ281CLN", ceil="AJ281CCN", rampceil="AJ281CCN", hole="AJ281CHO", light=142,
+                    floor="AJ281CFN", landfloor="AJ281CLN", ceil="AJ281CCN", rampceil="AJ281CCN", hole="AJ281CHO", fallside="AJ281CFB", light=142,
                     heap=dict(B="AJ281CHB", E="AJ281CHE", T="AJ281CHT", W="AJ281CHW"))}
 
 
@@ -1475,7 +1515,7 @@ PICS = {
     "AJ281CSN": ("tile", 64, 96, plain(96, BLUE, 10, age=0.2, damp=0.6)), "AJ281CRI": ("tile", 64, 32, riser(False)),
     "AJ281CRJ": ("tile", 64, 32, riser(True)), "AJ281CFL": ("flat", 64, 64, cellar_floor(False)), "AJ281CFN": ("flat", 64, 64, cellar_floor(True)),
     "AJ281CLF": ("flat", 64, 64, land_floor(False)), "AJ281CLN": ("flat", 64, 64, land_floor(True)), "AJ281CCE": ("flat", 64, 64, cellar_ceil(False)),
-    "AJ281CCN": ("flat", 64, 64, cellar_ceil(True)), "AJ281CHO": ("tile", 64, 176, hole_edge), "AJ281CHB": ("wall", 64, 64, heap_face(True)),
+    "AJ281CCN": ("flat", 64, 64, cellar_ceil(True)), "AJ281CHO": ("tile", 64, 176, hole_edge), "AJ281CFB": ("tile", 64, 96, fall_side), "AJ281CHB": ("wall", 64, 64, heap_face(True)),
     "AJ281CHE": ("wall", 64, 64, heap_face(False)), "AJ281CHT": ("flat", 64, 64, heap_top(False)), "AJ281CHW": ("flat", 64, 64, heap_top(True)),
     # the lane
     "AJ281LWT": ("tile", 64, 256, lane_wall(False)), "AJ281LWN": ("tile", 64, 256, lane_wall(True)), "AJ281LGR": ("flat", 64, 64, grass_ground),
