@@ -78122,3 +78122,96 @@ came in, as decided before: once the yard gate is raised `FoughtWay` goes to it 
 - The count on both built TEXTMAPs, with the wing and without: the same figures, the table above.
 - mapcheck 0 problems, thingcheck the same 3 lines as main's, itemcheck 0.
 - MAP20 MODE 1: 124 checks, 0 failed; MODE 2: 40 checks, 0 failed; both on the built package and again with the changed `map20.zs`. MODE 64: above.
+
+## Look: MAP28 (started 2026-12-26) (task map28-board)
+
+Vadim picks MAP28's looks place by place on a board: "as it is" and three looks built behind a switch. Nothing is picked
+yet; the level is as it was. Nothing of the puzzle is in it: no door, frame, switch, monster or pick-up moves, every
+way is as wide as before where he walks.
+
+**The switch.** `AJAR_LOOK28` (`tools/look28.py`): unset the table `MIX` (every group 0 today), a digit that look for every
+group, or `road=1,cellar=2`. With a group at 0 it is as it was, and with all at 0 no look's module is imported. Asked by
+MAP28's own generator alone (`map_return.py`, `LOOK28`) and handed down (`HILL.build(m, t, look)`, `piece(when, look)`,
+`map_return_depot.build(m, t, look)`): MAP07 and MAP29 import those files and never ask. A pick is a change of `MIX`.
+
+| group | what it is | times |
+|---|---|---|
+| road | the low road from the ravine to the back lane, the squeeze stair beside its end | THEN |
+| cellar | the goods cellar, the hoist's landing and shaft, the ramp | THEN, NOW |
+| lane | the back lane's long walls, its west wall, NOW its ground; not the halt's wall | THEN, NOW |
+| way | the covered way: windows, radiators; the Institute's walls, floor and ceiling stay | THEN |
+| store | the porters' store in the cave: what stands and hangs in it; its walls stay | THEN, NOW |
+
+**How a look is written.** One module, `tools/gfx_look28_<n>.py`: `NAME`, `PICS` (each picture's kind, size and painter),
+`ROAD`, `CELLAR`, `LANE`, `WAY`, `STORE` (what goes where). The slots by name are in the docstring of `tools/look28.py`; the
+brushes (brick in English bond, flags, boards, noise, bevels, twice the size of the game's pictures) in
+`tools/gfx_look28.py`. Pictures are named `AJ28<n>...`, their patches `AP28<n>...`; only what the map wears is drawn. What
+the mechanism does for a look:
+- *Pictures by place.* `Place.wall(p, q, picture)`: a stretch of wall wears a picture from one end to the other whatever
+  bodies, light or openings cut it (udmf's `line_hook`), its rows counted from the room's ceiling also over and under an
+  opening. A `tile` is laid by its place in the world.
+- *Bodies.* Solid ones are raised floors; what hangs in the air (cable, lamps, pipes, a beam) is a 3D floor that is not solid
+  (one control sector for all that are alike, from x 7936, tags 7800 on); lattices, wheels, a pulley are masked planes.
+- *The low road* is laid as one grid whose alike cells are joined, so bands and kerb turn the corners; its light is as it was.
+- *The store's secret* stays one sector THEN (an assert): what stands in that part of the room must reach a wall.
+
+**The tour.** MAP28 MODE 18 (`src/zscript/map28looktest.zs`, `tools/smoke_MAP28_18.cfg`): 45 views at eye height, THEN and NOW from
+the same spots (road 6, cellar 8 and 6, lane 6 and 6, way 5, store 4 and 4). `PK3=<package> [CLASSIC=<package>]
+tools/board28_shots.sh <look> <outdir>` runs it on a built package and writes `view_NN.jpg` (819 by 512), a sheet a group
+(1568 wide, THEN beside NOW) and `index.txt`. A change to the tour alone needs no build: put the file into a copy of the package.
+
+**Look 1, "Brick", as built** (`tools/gfx_look28_1.py`):
+- *road*: an engineer's culvert. Red brick in English bond, the foot of the wall blue brick; the ceiling steps down twice at each
+  side, faced with bricks on edge, so that it reads as a low arch; stone flags, a blue-brick kerb at the stream; a black
+  cable on iron brackets every 64 and caged lamps on the walkway's wall where the office fittings were (one 32 beside its
+  place, clear of the squeeze stair's mouth); white numbers 1 to 6 on black discs, every 256 from the ravine (the last 320 on,
+  past the squeeze).
+- *cellar*: whitewashed bays between red piers under brick arch heads, whole bays from corner to corner; flags, an iron-edged
+  channel before the hoist; landing and ramp in bare brick, the ramp's steps with stone nosings; the shaft blue brick; the call
+  button and the hoist's notice on the new wall. NOW the wash off in sheets, a tide line with salts over green, the fallen
+  bay's edge turf, earth and roots over broken brick, the heap of this brick; its darkness 142 for 116 (its sides were black).
+- *lane*: the backs of the works: red brick, blue plinth, stone coping; arched windows behind bars, some lit THEN; downpipes with
+  hopper heads and a hoist beam as bodies; a loading door on the first floor, two enamel plates; the shop's locked door and
+  the hoist's rails set in this wall. NOW rust under every iron thing, broken panes, ivy on the south wall by the breach, one
+  downpipe fallen to the ground, grass in the paving's joints.
+- *way*: three steel windows a side, sill 40, head 112, the night over the firs 16 behind them; three cast radiators, 120 clear
+  beside each. Not done: the frames' shadows on the floor (the lamps' pools are light by sector, a shadow would be steps).
+- *store*: a rack of forty pigeonholes in a niche behind the counter, the parcels 8 behind its front; a platform scale, a sack
+  truck, parcels, a tariff, a clock at a quarter to twelve. NOW the rack on its face where the counter stood, the counter's
+  two stumps, rotted parcels, the scale rusted, the board flaked, the clock's pale round; light 148 for 120.
+
+- The board's page: https://claude.ai/artifact/2rCXTJjKUJgBfZhuztr77Q (slug 0ef7af9b-285d-4a0f-9d3f-06d28fd631c3), first version
+  2026-12-26 with three rows (court, knoll, night), nothing picked yet. Made by `tools/board28_page.py
+  tools/board28_rows.json <picture root> <out dir>` (commit bd3999b4; rows are data in the json; published from the
+  session's scratchpad copy of the out dir). The rows of looks (road, cellar, lane, way, store: "as it is" and looks 1 to
+  3) and a row for the bus's pale doorway recesses are still to be added.
+- The pairs: `tools/board28_pairs.sh` and MODE 90 in MAP07 and MAP28 (commit 007d5003) shoot ten spots of the hill in both
+  maps on the 13th (court 1..5, knoll 1..5; coordinates in the script). What they show besides the court's west wall and
+  the building behind the knoll, MAP07 / MAP28 on the same night: light 150 / 120 on the grass, MAP28's court walls and
+  roof much darker; MAP07's hillside lamp by the building with no pool / MAP28's out on the grass with a hard-edged pool,
+  pools at the knoll's lamps, a lamp in the ravine; no rails along the ravine / ornate rails on both banks and an iron
+  gate at the bridge's knoll end; the court's steps open / a gate at their head and a rail by the first step; the knoll
+  front flat with slit windows / green strips between pale piers and lit ground-floor windows; a violet door in the
+  front's east bay / a blank stone bay; a tall grey stone block right of the tower stump seen from the court in MAP28 only
+  (not traced). MAP07 has the bridge lying in the ravine, so MAP28 was shot after its blast. None of this is changed; the
+  board's rows court, knoll and night ask Vadim which map is right.
+- The walk (2026-12-26, all 417 views of MODE 6, 29, 8, 11, 12, 17, 28 from main be0273be; PLAN.md's earlier list left out
+  11 and 29): well dressed and left alone: the hall, the check frame's room, the transit house, the fitters' shop, the
+  leaf store, the line office, the property store, the yard, the lane to the square, the square, the night room. Wanting
+  another look, MAP28's own: the low road (one grey stone on walls, floor and ceiling for two legs), the goods cellar with
+  the hoist (the same stone), the back lane's walls (clean after forty years NOW), the covered way (bare white walls), the
+  porters' store (a counter and nothing else; NOW empty). Broken or too dark, mended in task `map28-mends`: the back
+  lane's cut pictures, the ruin's rubble, the theatre's foyer and cloakroom, the station's far end, five stale cameras.
+  Seen and left: the wing corridor on the 13th bare (MAP21's and MAP25's place); blank white blocks on the lawns (asked of
+  the mends' worker what they are); the cellar NOW black along its side walls (goes with the cellar's look).
+
+**Checks** (2026-12-26, code ba824e85, against main's package of be0273be).
+- The switch unset, a full build: `pkgdiff`: MAP28, every other map and every picture identical; only the branch's test scripts
+  differ (`map28looktest.zs` new, `map07test.zs` and `map28hilltest.zs` of the pairs' cameras, `mapinfo.txt`, `zscript.zs`); the classic
+  package identical.
+- `AJAR_LOOK28=1`, a quick build: `pkgdiff`: besides those only `maps/MAP28.wad`, `textures.txt` and 101 new pictures.
+- On it MAP28 MODE 3: 140 checks, 5: 16, 7: 102, 9: 66, 10: 127, 14: 16, 31: 27, each 0 failed. mapcheck 16, thingcheck 0, itemcheck
+  2, as main. (By hand the three need `import map_hinges7` before `map_return`: the two import each other.)
+- Task `map28-mends`, not merged yet, changes the same files: git merges `map_return_depot.py` by itself, `map_return_hill.py`
+  conflicts in `heap_cells` (its `layers`, a list of any heap's pieces, and here `heap`, the pictures a look gives; keep both:
+  the default list of `layers` takes its side and flats from `heap`). The looks' lane then wants new shots.
