@@ -7,10 +7,9 @@ geometry map29.py's, the walking on foot map27.py's, all imported; here are only
   monsters   each company, whether the way meets it and where; the numbers by skill
   walk       the way reckoned leg by leg (ORDER=walk|best|worst, AIM=1.25, MORE=0|1, SKILL=3, START=sh,bu, FIRST=full|shells)
   sim        short by, at 1, 1.25, 1.6, 2: the walk's order and the least and most over all orders; the worst aim never short
-  built      the map as it is, and without the two things of 2026-12-26 (BUILT: PLAN.md's mend 1, built), each on the way and in the strict case
   orders     every order's kind: how many are short, the least and the most, and by the choices made
   strict     the strict cases, a row each
-  mend       the mends as proposed, reckoned on the map without the two, a row each: the walk's order (the least and the most), then the most by the way he goes (SET=1: the backpack and the guns; 2: boxes by the
+  mend       the mends proposed, a row each: the walk's order (the least and the most), then the most by the way he goes (SET=1: the backpack and the guns; 2: boxes by the
              garden's desk; 3: a launcher there; 4: the strict case; SET=1,2 both)
   off        what lies off the way, and the shorts with it
              (COME=1, NEARBY=1, CYBER=0, RAISE=1, FAR=320, KNOWN=1, SEEN=1: the same one by one for the other commands)
@@ -24,9 +23,6 @@ import map29 as g
 import map22 as w
 import map27 as r7
 
-# the mend, built (task map19-pistol-mend, tools/map_paper.py): the backpack in the gallery (it lay in the first office), a plasma rifle in the east yard
-BUILT = {'the backpack': (8, 1440, 3296), 'the rifle': (2004, 7552, 3168)}
-OLD_RIFLE = (2004, 1408, 5248)   # the cellar's own plasma rifle, which stays
 w.HP[16] = 4000; w.NM[16] = 'cyberdemon'; w.IT[2047] = 'cells 20'
 from map22 import HP, NM, AM, IT, DR, KINDS, worth
 r7.GR = 16                                          # map27.py's search on a grid of 16, he 32 wide as he is: the squeezes here are 48
@@ -377,9 +373,9 @@ if __name__ == '__main__':
         COME = True; again('at his first shot in each part of the building all who stand there come'); COME = False
         NEARBY = True; again('the garden\'s company met one by one, as he sees them within 1024'); NEARBY = False
         without('the duty room not gone into (the chaingun, a box of bullets)', lambda t: t[3] == 'the duty room')
-        without('the plasma rifle in the cellar not taken', lambda t: t[:3] == OLD_RIFLE)
+        without('the plasma rifle in the cellar not taken', lambda t: t[0] == 2004)
         without("the strongroom's launcher not taken", lambda t: t[0] == 2003)
-        without('neither of the two', lambda t: t[0] == 2003 or t[:3] == OLD_RIFLE)
+        without('neither of the two', lambda t: t[0] in (2003, 2004))
         without('no cells found but the rifle and the strongroom\'s and the kiosk\'s packs', lambda t: t[0] in (17, 2047) and t[3] not in ('the east strongroom', 'the kiosk'))
         CYBER = False; again('the cyberdemon left alive'); CYBER = True
         RAISE = True; again('each arch-vile raises a hell knight and three imps'); RAISE = False
@@ -388,19 +384,7 @@ if __name__ == '__main__':
         again('shells fired first', first='shells')
         COME = RAISE = True; w.ITEMS = far[320]; again('together: over 320 left, all come, the arch-viles raise')
         w.ITEMS = [t for t in far[320] if t[3] != 'the duty room']; again('these, and the duty room not gone into'); w.ITEMS = ITEMS; COME = RAISE = False
-    def before(items, names=tuple(BUILT)):
-        """the pick-ups as they lay before 2026-12-26: the rifle not there, the backpack in the first office, off the way"""
-        gone = [BUILT[n] for n in names]; out = [t for t in items if t[:3] not in gone]
-        if len(items) - len(out) != len(gone): raise SystemExit(f'{names}: not where BUILT has them')
-        return out + ([(8, 1408, 3600, 'the first office', {'off: the first office': ('way', 0, 0)})] if 'the backpack' in names else [])
-    if what == 'built':
-        for strict in (False, True):
-            COME = RAISE = strict; w.MET.clear(); print('strict: over 320 off his way left, all come, the arch-viles raise' if strict else 'the way')
-            for n, names in (('as built', ()), ('without the rifle', ('the rifle',)), ('the backpack still in the office', ('the backpack',)), ('without both, as first counted', tuple(BUILT))):
-                q = before(ITEMS, names); w.ITEMS = near(q, 320) if strict else q; row(n); w.ITEMS = ITEMS
-        COME = RAISE = False
     if what == 'mend':
-        w.ITEMS = ITEMS = before(ITEMS)
         def mend(n, *add, gone=None):
             """add: (leg or legs, kind) laid there; gone: true for what is taken away (or moved)"""
             w.ITEMS = [t for t in ITEMS if not (gone and gone(t))] + [(ty, 0, 0, '', {l: ('way', -1, 0) for l in (ls if isinstance(ls, tuple) else (ls,))}) for ls, ty in add]; o_ = []
