@@ -78694,11 +78694,67 @@ tools/board28_shots.sh <look> <outdir>` runs it on a built package and writes `v
   against read as a curtain; level steps read as a flight of stairs.) The scale rusted, the board flaked, the clock's pale
   round; light 148 for 120.
 
+**Look 2, "The depot's paint and tile", as built** (`tools/gfx_look28_2.py`): the company's colours in all five places: cream over
+bottle green (the depot yard's green), a thin bus-red line between, a black foot, blue enamel plates, yellow and black at the hoist.
+- *road*: a tiled subway: cream tiles 8 square over a green dado 37 high; a green steel trunking along both walls' tops, a painted
+  board ceiling with a conduit and bulkhead lamps where the fittings were; quarry tiles, a white kerb at the stream; numbers
+  1 to 6 on blue plates where look 1 has its discs, plates to the goods hoist and the works' halt.
+- *cellar*: gloss paint, bays 1 to 11 stencilled over the racks; green joists, a red fire main along the north wall; tile round
+  the hoist, on landing, ramp and shaft, hazard jambs and lintel; quarry tiles, a grated channel; the ramp's nosings yellow, its
+  dado raking with them. NOW paint and ceiling off in flakes, rust runs under the main, tiles off with the bed showing, two
+  tide lines, the numbers half gone; at the fall earth, roof slab and the landing's broken floor edge; its darkness 142.
+- *lane*: cream render on a green gloss plinth, a band of green tile between the storeys with DEPOT WORKS in it on the north wall;
+  steel windows on two floors, some lit THEN; a bus-red loading door with beam, block and hook; green downpipes (bodies);
+  plates STORES 2, FITTERS, WASH HANDS. NOW the render off to the brick, most by the breach, black runs under coping and band,
+  rust under sills and door, panes out, a downpipe fallen, low heaps of render at the walls' feet, the paving's cracks grown.
+- *way*: the Institute's wall over a tiled dado 45 high; two strips a side of glass blocks, sill 80, head 112, a clear steel light
+  in the middle of each on the night; two benches with lockers under the seat (8 deep, not opposite each other, 120 clear
+  beside each), a hook rail with two jackets, a glazed case STAFF NOTICES.
+- *store*: a parcels office: a tiled counter, steel shelving in the niche behind it, five lockers on the west wall, a tariff
+  PARCELS, a plate SHOW YOUR TICKET, a clock at a quarter to twelve, a scale, a trunk and a case. NOW the shelving's middle post
+  rusted through: the left bay sags, two shelves of the right bay lie sloped from the wall to the floor across the broken half of
+  the counter, what they held crushed under them; lockers 2 and 4 open; tiles off the counter; light 148 for 120.
+- Weak: the way's strips sit high (the close view of the west wall shows only their foot); the fall's blocks are the
+  mechanism's level ones in new pictures; the lane's plain wall NOW repeats its cracks every 64.
+
+**Look 3, "Rock and timber", as built** (`tools/gfx_look28_3.py`): the hill's own rock with a mine's carpentry in it.
+- *road*: hewn rock with the pick's strokes, a darker rock roof; timber sets all along, most 56 apart, two posts and a cap, a
+  lintel over the two openings; a plank walkway, a timber kerb with iron cleats at the stream; lanterns on iron hooks at the
+  sets; the numbers 1 to 6 on the posts (four stand up to 50 off look 1's: a number needs a post); timber risers in the
+  squeeze stair.
+- *cellar*: rock above, planks below, posts with beams and corbels, plank lagging as roof, flags with a drain; lanterns under
+  iron tins over the old fittings; the shaft planked, its mouth a headframe; timber treads. NOW the same frame grey and
+  split: the first beam broke in the middle and leans from its stump to the floor, boards gone with the rock behind, a tide
+  line, fungus, roots through the roof; the fallen bay rock, earth and splintered timber, the landing's fall loose rock.
+- *lane*: tarred weatherboards on a rubble plinth, plank doors on strap hinges, small-paned windows with shutters, some lit;
+  timber spouts as bodies; on the north side a gallery with the loading door on it, a hoist beam over it, the sign STORE 2.
+  NOW boards grey, some off and on the ground under their places, panes broken, a shutter off its hinge, ivy, a spout
+  broken short; the gallery's east half came down where its brace rotted and leans on the wall.
+- *way*: boarding to the sills with rail and skirting, four frames of posts and a tie beam, casements on the wood at night,
+  green shutters, two plank benches, pegs with lanterns and a coil of rope; all of it 2 to 12 deep and not solid.
+- *store*: three shelves behind the counter with kegs, sacks, crates and rope, a plank counter, a beam scale over the weigh
+  bench, two barrels, sacks, a tally board in chalk, a lantern. NOW the shelves' west end is down in a heap on the
+  counter's broken end, the scale's arm leans on the bench, one barrel is hoops and staves, the other a stump.
+- Weak: round things are built of boxes (barrels eight-sided, sacks stepped); shutters and posts start their grain again
+  where the light's edge cuts them; the crates, racks and landing plate are the map's own.
+
+**What looks 2 and 3 added to the mechanism** (looks 0 and 1 give none of it and build the same map): a way's windows take
+`under`, a picture for the wall under them; a sloped body takes `east=`, a rise to the east; the cellar takes `pictures`
+(single pieces of any wall of cellar, landing or ramp), `landing` (THEN: bodies in the hoist's landing and over its
+sill) and `fallside` (NOW: the landing's broken sides); `look.bodies` is given the piece's shift in the cellar and the lane,
+so that a slope lies right at both times.
+
+**Checks of looks 2 and 3** (2026-12-26, MAP28 alone put into look 0's package, no full build):
+- Each look: mapcheck 16, thingcheck 0, itemcheck 2, as look 1; MODE 3: 140, MODE 7: 102, 0 failed; the tour's 45 views.
+- One code, four looks: at 7db59d78 MAP28 made alone for looks 0 to 3 and compared with what was shot: 2 and 3 byte for byte, 0
+  and 1 (full builds) but for six sides whose door pictures are numbered in the order the whole game asks for them
+  (`AJNB..`, `AJ7D3..`), so that MAP28 alone counts otherwise; none is seen in the tour.
+
 - The board's page: https://claude.ai/artifact/2rCXTJjKUJgBfZhuztr77Q (slug 0ef7af9b-285d-4a0f-9d3f-06d28fd631c3), first version
   2026-12-26 with three rows (court, knoll, night), nothing picked yet. Made by `tools/board28_page.py
   tools/board28_rows.json <picture root> <out dir>` (commit bd3999b4; rows are data in the json; published from the
-  session's scratchpad copy of the out dir). The rows of looks (road, cellar, lane, way, store: "as it is" and looks 1 to
-  3) and a row for the bus's pale doorway recesses are still to be added.
+  session's scratchpad copy of the out dir). The rows of looks (road, cellar, lane, way, store) hold "as it is"
+  and looks 1 to 3 since 2026-12-26; a row for the bus's pale doorway recesses is still to be added.
 - The pairs: `tools/board28_pairs.sh` and MODE 90 in MAP07 and MAP28 (commit 007d5003) shoot ten spots of the hill in both
   maps on the 13th (court 1..5, knoll 1..5; coordinates in the script). What they show besides the court's west wall and
   the building behind the knoll, MAP07 / MAP28 on the same night: light 150 / 120 on the grass, MAP28's court walls and
