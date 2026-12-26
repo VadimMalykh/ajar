@@ -449,7 +449,7 @@ fit((-256, -432, 256, 0), [
     ((-224, -112, -96, -48), SEAT),
 ], floor=0, ceil=192, light=lux(185, 140), **LOBBY)
 door((-32, -448), (32, -448), (0, 1), 0, "YP", "L")
-recess((256, -128), (256, -64), (1, 0), 0, 101, 201)                         # the lobby's frame
+recess((256, -128), (256, -64), (1, 0), 0, 101, 201, plate=True)             # the lobby's frame
 m.sector(rect(-96, 0, 96, 16), ceil=160, light=lux(185, 140), wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
 over((-96, 0), (96, 0), _wall("L"))
 over((-96, 16), (96, 16), _wall("H"))
@@ -515,8 +515,8 @@ fit((-512, 1056, 384, 1440), [
     floor=0, ceil=320, light=lux(180, 120), color=WARM, **SHOW)
 m.line((128, 1056), (128, 1104), id=ajarmap.SQUEEZE, blockmonsters=True)
 rail(((128, 1120), (128, 1280)), ((128, 1344), (128, 1440)))                 # a gap to jump down by
-recess((-64, 1440), (0, 1440), (0, 1), 0, 106, 201, color=WARM)              # the showroom's two frames
-recess((-192, 1440), (-128, 1440), (0, 1), 0, 107, 201, color=WARM)
+recess((-64, 1440), (0, 1440), (0, 1), 0, 106, 201, color=WARM, plate=True)  # the showroom's two frames
+recess((-192, 1440), (-128, 1440), (0, 1), 0, 107, 201, color=WARM, plate=True)
 recess((224, 1440), (288, 1440), (0, 1), UP, far_id(YELLOW), 101, far_colour=YELLOW, color=WARM)
 ajarmap.lever(m, (384, 1248), (384, 1312), SECONDS, line_id=309, tex=T("LV") if LOOK else "AJLEVB")
 squeeze((-312, 1040), (-264, 1040), (0, 1), 0, "H", "SH")                    # the turnstile, from the atrium
@@ -562,8 +562,8 @@ fit(SHOP, [
 for a, b in (((-1040, 1824), (-1008, 1824)), ((-1008, 1824), (-1008, 1904))):    # nothing but you stands under the grille
     m.line(a, b, blockmonsters=True)
 squeeze((-512, 1296), (-512, 1344), (-1, 0), 0, "SH", "SH", plates=(("FITTING", "SHOP"), ()))
-recess((-616, 1904), (-552, 1904), (0, 1), 0, 111, 201, color=WARM)          # the shop's two frames
-recess((-1000, 1904), (-936, 1904), (0, 1), 0, 112, 201, color=WARM)
+recess((-616, 1904), (-552, 1904), (0, 1), 0, 111, 201, color=WARM, plate=True)  # the shop's two frames
+recess((-1000, 1904), (-936, 1904), (0, 1), 0, 112, 201, color=WARM, plate=True)
 ajarmap.lever(m, (-528, 1824), (-528, 1888), GRILLE_SECONDS, line_id=312, tex=T("LV") if LOOK else "AJLEVB",
               tag=ajarmap.GRILLE)
 m.sector(rect(-1152, 1760, -1056, 1904), ceil=112, light=lux(180, 140), color=WARM, **SHOW)    # the key cage
@@ -580,7 +580,7 @@ fit((400, 1520, 1184, 1968), [
     ((944, 1840, 1072, 1904), dict(CRATE, floor=PIT + 96)),
 ], floor=PIT, ceil=128, light=lux(140, 115), **STOCK)
 opening((384, 1744), (384, 1808), (1, 0), 0, BACK, STOCK["wall"])            # the chute
-recess((736, 1968), (800, 1968), (0, 1), PIT, 103, 201)                      # the stockroom's frame
+recess((736, 1968), (800, 1968), (0, 1), PIT, 103, 201, plate=True)          # the stockroom's frame
 ajarmap.stairs(m, (1056, 1520), (1120, 1520), (0, -1), PIT, 128, ceil=128, light=150, **PASSAGE)
 m.sector(rect(1056, 1120, 1120, 1264), ceil=128, light=150, **PASSAGE)
 m.sector(rect(1200, 1680, 1344, 1808), floor=PIT, ceil=PIT + 96, light=120, wall=ALCOVEW, ftex="AJPIT",
@@ -623,7 +623,7 @@ shelves("FU", -992, (-384, -128), "y")
 door((-512, 48), (-512, 112), (-1, 0), 0, "A", "TY", keys="1", line_id=301)
 door((-976, 144), (-976, 208), (-1, 0), 0, "TY", "HB", plates=(("HABER-", "DASHERY"), ("TOYS",)))
 door((-1248, 16), (-1184, 16), (0, -1), 0, "HB", "FU", plates=(("FURNITURE",), ("HABER-", "DASHERY")))
-recess((-1248, -432), (-1184, -432), (0, -1), 0, 102, 201, color=PLUM)       # the furniture department's frame
+recess((-1248, -432), (-1184, -432), (0, -1), 0, 102, 201, color=PLUM, plate=True)  # the furniture department's frame
 
 # === the roof: a hole lets down onto the gallery ==================================
 # It is walled by the store on the south and east and by the stair head on the
@@ -675,7 +675,7 @@ squeeze((1064, 16), (1112, 16), (0, -1), 0, "CP", LAMPW)
 m.sector(rect(1216, -64, 1440, 0), ceil=112, light=150, color=ROSE, wall="AJSAFE")
 m.sector(rect(1216, -208, 1440, -64), ceil=112, light=150, color=ROSE, wall="AJSAFE", special=1024)
 bars((1200, -152), (1200, -88), (1, 0), 0, LAMPW, "AJSAFE")
-recess((1064, -208), (1128, -208), (0, -1), 0, 109, 201, color=ROSE)
+recess((1064, -208), (1128, -208), (0, -1), 0, 109, 201, color=ROSE, plate=True)
 recess((1296, -208), (1360, -208), (0, -1), 0, far_id(PINK), 101, far_colour=PINK, color=ROSE)
 bolted((1296, 16), (1360, 16), (0, -1), 0, STRONG, "CP", None)
 ajarmap.unbolt(m, (1216, -64), (1440, -64), STRONG)

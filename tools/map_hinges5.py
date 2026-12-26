@@ -171,7 +171,9 @@ over((512, 256), (512, 320), HALLW)                                          # t
 if LOOK:                                                                     # the concourse's mouth onto the platforms
     for a, b in (((512, 320), (512, 896)), ((512, 896), (512, 1024))):       # (its last stretch is railed: the turnstile)
         m.line(a, b, upper=FRONT, dontpegtop=True, lower=f"AJ5E{LOOK}")
-recess((352, 0), (416, 0), (0, -1), 0, 101, 201)                             # frame in the vestibule
+recess((352, 0), (416, 0), (0, -1), 0, 101, 201, plate=True)                 # frame in the vestibule
+if LOOK:                                                                     # right of it the trials room's plate of the station
+    ajarmap.site_plate(m, (352, 0), (288, 0), 5)
 # the concourse's clock, on its far wall beside the yard gate, seen all the way up from the vestibule: stopped at a
 # quarter to twelve, as every clock of the town (gfx_station.station_clock, AJ5CK<look>, painted for this piece's
 # place along the wall; PLAN.md, "Every stopped clock at 11:45"). It comes along into MAP10's and MAP22's copies of
@@ -190,7 +192,7 @@ ajarmap.fitted(m, (512, 256, 2048, 512), [
 ], floor=0, light=200, **PLAT)
 over((512, 320), (2048, 320), f"AJ5K{LOOK}")
 windows("AJ5K", 320, range(576, 2048, 128), upper=True)
-recess((864, 256), (928, 256), (0, -1), 0, 102, 201)                         # frame on platform 1
+recess((864, 256), (928, 256), (0, -1), 0, 102, 201, plate=True)             # frame on platform 1
 
 # the tracks, and the train at platform 2: its roof is a way along
 ajarmap.fitted(m, (512, 512, 2048, 1024), [
@@ -214,7 +216,7 @@ ajarmap.roomdoor(m, (1056, 256), (1120, 256), (0, -1), 0, keys="12", line_id=301
 # the lockers, through a hole behind the counter: PINK hangs here
 m.sector(rect(1424, 16, 1600, 240), ceil=112, light=140, color=ROSE, wall="AJSAFE")
 ajarmap.squeeze(m, (1408, 56), (1408, 104), (1, 0), 0)
-recess((1600, 96), (1600, 160), (1, 0), 0, 106, 201, color=ROSE)
+recess((1600, 96), (1600, 160), (1, 0), 0, 106, 201, color=ROSE, plate=True)
 # the lamp room (secret): the signal box's lever opens it, or you come by Stray door
 m.sector(rect(1696, 128, 1920, 240), ceil=112, light=150, wall="AJSAFE", special=1024)
 m.sector(rect(1696, 16, 1920, 128), ceil=112, light=150, wall="AJSAFE")
@@ -264,7 +266,7 @@ rail(((512, 896), (512, 1024)), ((528, 1024), (656, 1024)))
 over((512, 1128), (512, 1176), HALLW)
 over((528, 1128), (528, 1176), FRONT)
 bars((512, 1048), (512, 1112), (1, 0), 0, HALLW, FRONT)
-recess((1088, 1280), (1152, 1280), (0, 1), 0, 104, 201)                      # frame on platform 2
+recess((1088, 1280), (1152, 1280), (0, 1), 0, 104, 201, plate=True)          # frame on platform 2
 
 # the parcels office (BLUE's far side): its door is bolted inside
 m.sector(rect(752, 1296, 1056, 1392), ceil=128, light=160, color=SKY, **OFFICE)
@@ -313,7 +315,7 @@ over((1728, 1680), (1728, 2192), GOODS)
 if LOOK:                                                                     # the engine's ends
     for a, b in (((1216, 1872), (1216, 2000)), ((1536, 1872), (1536, 2000)), ((1600, 1904), (1600, 1968))):
         m.line(a, b, lower="AJ5XF")
-recess((1344, 2192), (1408, 2192), (0, 1), 0, 105, 201)                      # the shed's frame
+recess((1344, 2192), (1408, 2192), (0, 1), 0, 105, 201, plate=True)          # the shed's frame
 ajarmap.stray_place(m, 4, (1120, 1680), (1184, 1680), (0, -1), 0)
 m.sector(rect(1728, 1680, 2048, 2192), floor=0, light=200, **YARD)
 

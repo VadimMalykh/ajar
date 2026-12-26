@@ -331,7 +331,12 @@ fit((-384, -832, 384, -320), [
     ((128, -384, 256, -320), low()),                                         # before the frame
     ((-320, -640, -256, -448), GSEAT),                                       # a bench for those who wait
 ], above=FRONT, floor=0, light=NIGHT, ftex="AJGRASS", **OPEN)
-recess((160, -320), (224, -320), (0, 1), 0, 101, 201)                        # the frame by the gate
+recess((160, -320), (224, -320), (0, 1), 0, 101, 201, plate=True)            # the frame by the gate
+if LOOK:
+    # right of it the trials room's plate of the observatory, over the edge of the porch: a piece of each of the two walls
+    m.cut((288, -320))
+    ajarmap.site_plate(m, (224, -320), (256, -320), "7A", ((224, -320), (288, -320)))
+    ajarmap.site_plate(m, (256, -320), (288, -320), "7B", ((224, -320), (288, -320)))
 # the gate passage: RED's far side, three steps from that frame
 fit((-128, -256, 128, 0), [
     ((-64, -256, 64, 0), PATH),
@@ -364,7 +369,7 @@ fit((-256, 528, 256, 912), [
 pictures("H", 528, (-192, 128))
 pictures("H", 912, (128, -192))
 door((-32, 512), (32, 512), (0, 1), 0, "A", "H")
-recess((256, 560), (256, 624), (1, 0), 0, 105, 201)                          # the hall's frame
+recess((256, 560), (256, 624), (1, 0), 0, 105, 201, plate=True)              # the hall's frame
 
 # the west yard, and the lane north out of it
 fit((-1168, 64, -464, 448), [
@@ -406,7 +411,7 @@ fit((-800, 528, -272, 912), [
     ((-432, 528, -368, 592), dict(BOOKS, floor=112)), ((-432, 848, -368, 912), dict(BOOKS, floor=112)),
 ], floor=0, ceil=320, light=lux(170, 120), color=WARM, **LIB)
 door((-256, 688), (-256, 752), (-1, 0), 0, "H", "A")
-recess((-752, 528), (-688, 528), (0, -1), 0, 102, 201, color=WARM)           # the frame under the stacks
+recess((-752, 528), (-688, 528), (0, -1), 0, 102, 201, color=WARM, plate=True)  # the frame under the stacks
 fit((-992, 528, -800, 912), [
     ((-992, 624, -960, 848), dict(BOOKS, floor=UP + 72)),                    # shelves
 ], floor=UP, ceil=320, light=lux(180, 120), color=WARM, **STACKS)
@@ -449,7 +454,7 @@ m.sector([(192, 1696), (352, 1696), (352, 1600), (288, 1600)], light=DARK, color
 slant((192, 1696), (288, 1600), NE, **(dict(upper=T("D"), dontpegtop=True) if LOOK else {}))
 slant((288, 1600), (384, 1504), NE)
 door((-32, 912), (32, 912), (0, 1), 0, "H", "A")
-recess((288, 928), (352, 928), (0, -1), 0, 103, 201, color=SKY)              # the frame under the gallery
+recess((288, 928), (352, 928), (0, -1), 0, 103, 201, color=SKY, plate=True)  # the frame under the gallery
 recess((256, 1696), (320, 1696), (0, 1), UP, far_id(YELLOW), 101, far_colour=YELLOW, color=SKY)
 rail(((-320, 1056), (-256, 1056)), ((256, 1056), (320, 1056)),
      ((-256, 1056), (-256, 1344)), ((-256, 1408), (-256, 1440)),             # a gap on the west side
@@ -497,7 +502,7 @@ over((32, 2400), (96, 2400), FRONT)                                          # t
 windows(2000, (-256, 128, 256, 576))                                         # the back of the building
 front(((-400, 2000), (-96, 2000)), ((-96, 2000), (32, 2000)), ((32, 2000), (800, 2000)))
 front(((-96, 2272), (-96, 2400)), ((-96, 2272), (32, 2272)), ((-96, 2400), (32, 2400)))   # the tower's stump
-recess((32, 2304), (32, 2368), (-1, 0), 0, 104, 201)                         # the hillside's frame
+recess((32, 2304), (32, 2368), (-1, 0), 0, 104, 201, plate=True)             # the hillside's frame
 # the ravine: steps out of it at the west end, a cave at the foot of the far bank
 # Its far bank west of the knoll has the cave in it, so nothing can lie on
 # top of it: the sky comes down to 48 along its foot instead (SHELF), and the
@@ -651,7 +656,7 @@ squeeze((-1560, 1424), (-1512, 1424), (0, 1), 0, "WI", LENSW)
 m.sector(rect(-1408, 1440, -1184, 1504), ceil=112, light=150, color=ROSE, wall=ARMW)
 m.sector(rect(-1408, 1504, -1184, 1648), ceil=112, light=150, color=ROSE, wall=ARMW, special=1024)
 bars((-1424, 1528), (-1424, 1592), (1, 0), 0, LENSW, ARMW)
-recess((-1560, 1648), (-1496, 1648), (0, 1), 0, 107, 201, color=ROSE)
+recess((-1560, 1648), (-1496, 1648), (0, 1), 0, 107, 201, color=ROSE, plate=True)
 recess((-1328, 1648), (-1264, 1648), (0, 1), 0, far_id(PINK), 101, far_colour=PINK, color=ROSE)
 bolted((-1320, 1424), (-1256, 1424), (0, 1), 0, ARMOURY, "WI", "XA")
 ajarmap.unbolt(m, (-1408, 1504), (-1184, 1504), ARMOURY)

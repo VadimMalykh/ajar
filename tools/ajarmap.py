@@ -96,6 +96,19 @@ RAW_BOARDS = "AJRAWBD"
 RAW_FAR = dict(trim=RAW_TRIM, blank=RAW_BOARDS)
 
 
+SITE_PICTURES = {f"AJSITE{k}" for k in (1, 2, 3, 5, 6, "7A", "7B")}
+
+
+def site_plate(m, a, b, which, whole=None):
+    """The plate MAP25's field trials room has over a site's test doorway, on the wall a-b beside that site's first frame
+    (maps 1, 2, 3, 5, 6, 7; gfx_early.py: the whole piece of wall a-b, as wide and as high as it stands in the map, a the
+    end at the left of who looks at it or at the right; `whole`: the picture's own two ends, where a-b shows a part of
+    it). An excerpt() brings it to NOW's copies alone (`emblems`)."""
+    tex = f"AJSITE{which}"
+    assert tex in SITE_PICTURES
+    m.line(a, b, mid=tex, exact=True, **(dict(whole=whole) if whole else {}))
+
+
 def recess(m, m1, m2, out, floor, line_id, target, *, far_colour=None, color=None, arch=None, trim=None,
            home=0, chain=None, only=False, tag=0, height=None, stub=None, fit=False, blank=None,
            stub_dry=False, plate=False):
@@ -1669,7 +1682,7 @@ def boarded(face):
     return BOARDED.setdefault(face, "AJNB%02d" % len(BOARDED))
 
 
-def excerpt(m, src, at, dx, dy, *, things=True, small=100000, without=(), nailed=True, bones=False):
+def excerpt(m, src, at, dx, dy, *, things=True, small=100000, without=(), nailed=True, bones=False, emblems=None):
     """A piece of another level, as it stands there (Vadim, 2026-11-17: the
     places MAP10's bus goes to are the earlier levels, and should read so):
     everything of the Map `src` that can be walked to and back from the
@@ -1702,6 +1715,12 @@ def excerpt(m, src, at, dx, dy, *, things=True, small=100000, without=(), nailed
     nothing is nailed up yet). Either way a door that was locked is shown
     without its lock plates (PLAIN): it does not open here with any key,
     and the player may hold the key its plate names.
+
+    The site's plate by its first frame (site_plate()) comes along where
+    the copy is NOW's, which is where doors are nailed up; not THEN, before
+    the frames were fitted (`nailed` False): the wall's own there. `emblems`
+    True or False says it outright (False: MAP30's copies AFTER, whose walls
+    have another look).
 
     Returns the places where a recess was, [(m1, m2, out, floor), ...] in
     the new map, in the order `src` made them: the caller may make recesses
@@ -1832,6 +1851,8 @@ def excerpt(m, src, at, dx, dy, *, things=True, small=100000, without=(), nailed
     for key, val in src.lineprops.items():
         p = dict(val)
         p.pop("id", None)
+        if p.get("mid") in SITE_PICTURES and not (nailed if emblems is None else emblems):
+            continue
         if p.get("special") not in (None, 9, 12):
             p = {k: p[k] for k in ("blocking", "mid", "midboth") if p.get("blocking") and k in p}
         if "fit" in p:

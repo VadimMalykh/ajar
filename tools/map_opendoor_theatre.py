@@ -443,7 +443,8 @@ def build(lv):
     m.thing(*T((-600, 400)), THEATRE_T, id=WATCH_TID, args=(0, FRAMES["booth"]))
     # the booth's frame, YELLOW's far side in the gods; YELLOW leaning beside its frame
     t.used(FRAMES["booth"], "the theatre's frame (the booth)")
-    ajarmap.recess(m, T((-720, 416)), T((-720, 480)), (-1, 0), GODS, FRAMES["booth"], YELLOW_FAR)
+    ajarmap.recess(m, T((-720, 416)), T((-720, 480)), (-1, 0), GODS, FRAMES["booth"], YELLOW_FAR,
+                   plate="jamb")                # (over its mouth the fresh plaster, not MAP03's steel)
     t.used(YELLOW_FAR, "YELLOW's far side (the theatre's gods, THEN)")
     ajarmap.recess(m, T((-256, 768)), T((-192, 768)), (0, 1), GODS, YELLOW_FAR, FRAMES["booth"], far_colour=YELLOW)
     ajarmap.door(m, YELLOW, *T(YELLOW_AT), angle=0)

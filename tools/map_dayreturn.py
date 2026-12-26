@@ -295,8 +295,8 @@ square22.bench_bodies(m, AT_[NOW], now=True)        # NOW the same benches, fort
 t.then.frame(*MOUTHS[THEN, 6], (0, 1), 123, twin=False, trim=BRASS)
 # doors 2, 4 and 7: twins at both times, any door, in the bus's ordinary trim. No frame of a bus is the clocked
 # door's alone (PLAN.md, "MAP22 bigger"): that it hangs there is the accident
-t.frame(*MOUTHS[NOW, 2], (0, 1), 101)
-t.frame(*MOUTHS[NOW, 7], (0, -1), 102)
+t.frame(*MOUTHS[NOW, 2], (0, 1), 101, plate="jamb")     # (MAP10's two frames in the bus, the plate where it is there)
+t.frame(*MOUTHS[NOW, 7], (0, -1), 102, plate="jamb")
 t.frame(*MOUTHS[NOW, 4], (0, 1), 104)
 # door 3: GREEN's far side at both times, shut for good (there is no GREEN here)
 t.far(*MOUTHS[NOW, 3], (0, 1), GREEN)

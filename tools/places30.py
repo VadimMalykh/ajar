@@ -153,7 +153,7 @@ def lift(m, src, at, dx, dy):
     """ajarmap.excerpt of src from `at`, moved by dx, dy: its things only those that stand (DECOR), its light AFTER's.
     Returns the new sectors' indices."""
     first, things, keys = len(m.sectors), len(m.things), set(m.lineprops)
-    ajarmap.excerpt(m, src, at, dx, dy, bones=True)
+    ajarmap.excerpt(m, src, at, dx, dy, bones=True, emblems=False)
     # excerpt brings every line's properties of src, also where nothing of it came (MAP10's pieces lie far apart):
     # here the two places are near each other, and one's stray lines would fall on the other's walls
     edges = [(p[k], p[(k + 1) % len(p)]) for p in m.polys[first:] for k in range(len(p))]

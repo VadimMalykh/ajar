@@ -82,13 +82,15 @@ def moved(m, dx, dy):
     return Moved(m, dx, dy) if dx or dy else m
 
 
-def cell(m, dx=0, dy=0, frame=101):
+def cell(m, dx=0, dy=0, frame=101, card=True):
     """The cell, (dx, dy) off its place in MAP01, its frame's line id `frame` (the loop lab builds it three times).
-    Right of the frame the card of MAP25's trials room is pinned up (AJ1CRD, gfx_early.py: that whole piece of wall)."""
+    Right of the frame the card of MAP25's trials room is pinned up (AJSITE1, gfx_early.py: that whole piece of wall);
+    `card` False: not (MAP30's cells AFTER, forty years on again)."""
     m = moved(m, dx, dy)
     m.sector(CELL, ceil=128, light=170, wall="AJBRICK")
     ajarmap.recess(m, (96, -1244), (160, -1244), (0, 1), 0, frame, 201, plate=True)     # frame, empty
-    m.line((160, -1244), (256, -1244), mid="AJ1CRD", exact=True)
+    if card:
+        ajarmap.site_plate(m, (160, -1244), (256, -1244), 1)
 
 
 cell(m)
