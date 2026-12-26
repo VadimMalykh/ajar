@@ -360,15 +360,15 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   **STOPPED, Vadim, 2026-12-26: no map is changed for a pistol start any more until he says so.** His words: "I'm not sure
   about pistol start. All that maps so far I always played from pistol start and all worked. Now you start changing and
   I'm not sure, I don't want to oversimplify it also. [...] For now stop modify more maps for pistol start." He plays the
-  seven changed maps again to judge them: **MAP30** (the market's company stays in until he steps in, the launcher AFTER
+  five changed maps again to judge them: **MAP30** (the market's company stays in until he steps in, the launcher AFTER
   moved into the green room, a box of shells by frame b), **MAP27** (three boxes of shells: one by the shotgun at the
   start, two in the gatehouse on the eve), **MAP21** (a plasma rifle NOW beside the corridor's chaingun, a box of shells in
   the vestibule NOW), **MAP28** (a plasma rifle, a cell pack and a box of shells at the start AFTER, two cell packs in the
-  covered way THEN), **MAP23** (a plasma rifle and a cell pack in the hall inside the front door), **MAP19** (the backpack
-  moved from the first office into the gallery, a plasma rifle in the east yard), **MAP20** (a plasma rifle and a box of
-  shells on the cooling hall's walkway). Counted and not changed: MAP17, MAP22, MAP24, MAP29. Until his word: a count may
+  covered way THEN), **MAP23** (a plasma rifle and a cell pack in the hall inside the front door). **MAP19's and MAP20's
+  changes were taken out again the same day on his word** ("Yes, take that changes out"; task `pistol-mends-out-19-20`, "MAP19 and
+  MAP20: the pistol-start changes taken out again", at the end). Counted and not changed: MAP17, MAP22, MAP24, MAP29. Until his word: a count may
   still be made and a fought walk wired (test code), but a count that comes out short is written down and told to him,
-  not mended; and what he says of the seven may take some of these supplies out again (Claude's reading, not his words:
+  not mended; and what he says of the five may take some of these supplies out again (Claude's reading, not his words:
   the count's measure, 1.25 at a fair aim on the way only, may be too soft a test against how he plays).
   Counted so far, each from the pistol and 50 bullets,
   short by at 1.25 on skill 3, the way only: **MAP27** 0 (with its three boxes of shells), **MAP29** 0, **MAP30** 0 (as built, the market passed by),
@@ -378,12 +378,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   by that task), **MAP17** 0 in all 120 orders (nothing built for it; up to 14 in some orders for one who leaves what lies far off his way),
   **MAP23** 0 in all 20 orders, the whole house coming at his first shot, also if he is drawn to the big run's gateway at the start (with its
   plasma rifle and cell pack in the hall, built 2026-12-25; was 4, 0 to 28, and 22, 0 to 46), **MAP24** 0 in all nine orders (nothing built
-  for it; not yet held against fought runs), **MAP20** 0 in all 1,024 orders (with its plasma rifle and box of shells on the cooling hall's
-  walkway, built 2026-12-26; was 8, 8 to 73; held against its fought walk, MODE 64, six runs: with the launcher fetched too no death comes with
-  nothing left to fire),
-  **MAP19** 0 in all 126 orders, also for one who leaves the cellar's rifle and what lies far off his way (with its backpack moved from the first
-  office into the gallery and a plasma rifle in the east yard, built 2026-12-26; was 58, 0 to 81; held against its fought walk, MODE 66,
-  three runs before and three after: the 11 to 16 fights a run that ended with nothing to fire are 0 or 1, the first, with the pistol). The others
+  for it; not yet held against fought runs), **MAP20** 8 in the walk's order, 8 to 73 over 1,024 (not mended, on his word; its fought walk: MODE 64),
+  **MAP19** 58 in the walk's order, 0 to 81 over 126 (not mended, on his word; its fought walk: MODE 66). The others
   are not counted: 18, 25, 26 and 31 to 34 have no fought walk either; 1 to 16 were never counted. **C**.
 - ~~**MAP23's fought walk (MODE 60): the hall's step failed in 1 run of 6** (2026-12-25)~~ **Done the same day** (task `fought-map23-hall`, "The
   fought walk: MAP23's hall step", at the end): the hand fetched the shells in the guards' antechamber from the hall, woke the guards and met them
@@ -505,9 +501,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 ### MAP20 "High Water"
 
 - **The ammunition, counted 2026-12-25: short from a pistol start**, by 8 shells at a fair aim in the walk's order (8 to 73 over the orders), as the cooling
-  hall runs dry and its cells open ("MAP20's ammunition counted against its monsters", at the end). **Owed: the mend.** Proposed: a plasma rifle and a box
-  of shells on the walkway, where he comes into the cooling hall: 0 in every order. The cross-check against fought runs is to come (the walk is being
-  wired in the task `fought-map20`). **C**.
+  hall runs dry and its cells open ("MAP20's ammunition counted against its monsters", at the end). **Not mended, on Vadim's word**
+  (2026-12-26: "Yes, take that changes out"): a plasma rifle and a box of shells on the walkway were built that day and taken out again ("MAP19 and MAP20:
+  the pistol-start changes taken out again", at the end). Its fought walk is MODE 64. **C**.
 - The cell under the deep end was built 2026-12-02 ("MAP20: the cell under the deep end (built
   2026-12-02)"), with a second answer to it accepted ("The race", there).
 - The more active music for the second half (Vadim, 2026-12-02, owed for a few hours: "let's do music too, not
@@ -2527,8 +2523,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    Next of the counts: MAP17, then each map as its walk is wired ("All maps from 17 on", above).
 19. **2026-12-26, the pistol-start mends stopped** (Vadim: "For now stop modify more maps for pistol start"; he has always
    played the maps from a pistol start "and all worked", and does not want them made too easy). 18's "a count that is
-   short is mended, not asked" does not hold until he says so: no map is changed for it. He plays the seven changed maps
-   again (MAP19, 20, 21, 23, 27, 28, 30: what each got is in "All maps from 17 on", above, "A pistol start counted").
+   short is mended, not asked" does not hold until he says so: no map is changed for it. He plays the five changed maps
+   again (MAP21, 23, 27, 28, 30; MAP19's and MAP20's were taken out the same day on his word: what each got is in "All maps from 17 on", above, "A pistol start counted").
    The fought walks (test code) and the other items go on.
 
 ## Pitch
@@ -78016,6 +78012,8 @@ near, not checked for room: the builder's `mapcheck` and `thingcheck` do that.
 
 ## MAP19: the backpack in the gallery and the plasma rifle in the east yard, as built (2026-12-26, task map19-pistol-mend; a worker on Opus for Claude on Fable)
 
+**Taken out again 2026-12-26 on Vadim's word** (the section at the end).
+
 "MAP19's ammunition counted against its monsters" (above) found the map short in the garden from a pistol start. Decided by Claude on Fable under Vadim's rule of 2026-12-25 (a count short from a pistol start is mended, not asked): that section's mend 1. Mends 2 and 3 are not built.
 On every skill (`tools/map_paper.py`); no fight, door, line, secret or other pick-up touched, and the cellar's plasma rifle stays.
 
@@ -78091,6 +78089,8 @@ step's front is a plain line again, hung from its own top as MAP07's, and shows 
 - After main's merge (09da77f1; main at c54ff366, `map28-steps-dress` and `map10-key2-needed` in it), a full build against main's package: the same 8 maps, 103 sidedefs and 51 pictures, nothing else (classic: MAP25, PIECE, 4 pictures).
   `bandcheck.py` MAP28: no `AJ6XP` STEP left (26 on main's). The lowest step's corner looked at from the front and aslant, at both times and in MAP07: the band goes round it. MAP28 MODE 10 127, 0 failed.
 ## MAP20: the plasma rifle and box of shells on the walkway, as built (2026-12-26, task map20-pistol-mend; a worker on Opus for Claude on Fable)
+
+**Taken out again 2026-12-26 on Vadim's word** (the section at the end).
 
 The mend 1 of "MAP20's ammunition counted against its monsters" (above). Two things on every skill (`tools/map_highwater.py`, "for a pistol start"), placed after every other thing, so that none before moves;
 the upper yard's rifle stays, and no monster, water, door, secret or other pick-up is touched.
@@ -78269,6 +78269,7 @@ four above: MAP19's count, MAP19's mend, MAP20's mend, MAP19's walk.
 
 **Vadim's stop, 2026-12-26** (in another session, in "Owed", "A pistol start counted"): no map is changed for a pistol start
 until he says so. Both mends above were in main before it came; they are among the seven he plays again.
+**Both mends were taken out again the same day on his word** (task `pistol-mends-out-19-20`, the section below): five are left to play again.
 
 **Next, startable without his word:** MAP25's fought walk and count (test code, no map changed). The pattern is MAP19's and
 MAP20's; the next free mode of the series is 68 (grep first). After its pocket something may follow him THEN. **A count that
