@@ -1550,6 +1550,25 @@ builds it:
     for the rows he has left without a pick; (3) the row for the bus's pale doorway recesses (two or three quick builds of `ajarmap.doorway`'s
     trim; the pick then holds for MAP22 and MAP30 too); (4) his picks built in as `MIX` in `tools/look28.py`, the full round, the merge. Nobody has
     seen the page drawn since its first version (checked in Chrome then; by script since).
+    **State on the evening of 2026-12-26** (session "MAP28 look board continuation"): main e58dc78f is merged into `map28-board` (38bfa9aa;
+    `heap_pieces(cells, heap=None, layers=None)`), looks 0 and 1 are shot again (look 0's package main's byte for byte but for the test scripts).
+    **Look 2, "The depot's paint and tile"** (`tools/gfx_look28_2.py`, 65520a08) and **look 3, "Rock and timber"** (`tools/gfx_look28_3.py`,
+    7db59d78) are built for all five groups: each MAP28 MODE 3: 140, MODE 7: 102, 0 failed, mapcheck 16, thingcheck 0, itemcheck 2, made as MAP28
+    alone in a copy of look 0's package, never in a full build. As built, with the hooks they added: that branch's PLAN.md, "## Look: MAP28". The
+    page (same link) shows the five rows with four options each and the three picked rows (215 pictures; `tools/board28_rows.json`, the new
+    pictures under `l2/` and `l3/`; published from the session's scratchpad copy, only new and changed files named). **He has picked none of the
+    five rows yet.** Asked of him with the picks: one language for the looks' signs (look 3's "STORE 2" is English, look 1's store board Russian).
+    **Next**: (1) his picks built in as `MIX` in `tools/look28.py`, the picked looks' weak points mended first (look 1: the cellar's fallen
+    landing has pale concrete sides beside the red brick, the lane's walls inside the breach stay pale; look 2: the way's close view of a window
+    shows mostly the bench, the cellar's fall NOW reads as steps, the store THEN is dark, the lane's plain wall NOW is a 64-wide tile whose
+    cracks repeat; look 3: barrels eight-sided, sacks stepped boxes, four road numbers up to 50 off look 1's places), then main merged in (task
+    `map07-knoll-front` also changes `far_bank` and `piece` in `tools/map_return_hill.py`: a small conflict), a full build, the full round, the
+    merge; (2) the row for the bus's pale doorway recesses, not begun.
+    **Faults of main seen in the new "as it is" shots (2026-12-26), not begun**: the goods cellar THEN: the crates' labels are cut off ("P",
+    "POR"; the board's views 7, 8, 9), as the lane's crates were before `map28-mends`; the back lane NOW: hard vertical light and dark stripes on
+    the pale walls inside the breach (views 27, 30), new since `map28-mends`; the covered way: a flat black area at its far end (views 33, 37).
+    **MAP07's two changes** (the two entries above "The dressing"): built in task `map07-knoll-front` with `map07-court-wall` joined into it, all
+    checks passed on the joined code; in its last round on the evening of 2026-12-26 (its own PLAN.md sections say what was built).
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - ~~Its ammunition is short from a pistol start~~ (counted 2026-12-25: by 134 shells' worth at a fair aim). Mended 2026-12-25 (task `map28-pistol-start`: a
   plasma rifle, a cell pack and a box of shells AFTER, two cell packs THEN) and **taken out again 2026-12-26 on Vadim's word** ("the pistol-start changes taken out again", at the
