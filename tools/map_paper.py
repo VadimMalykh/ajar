@@ -674,7 +674,6 @@ OPEN = sky("LB", "FL", 224, 320)
 # (it is at RED's far side's height there; at 64 it is not, by more than the register's 32)
 DUTY_Z = 64
 DAIS = (704, 1312, 784, 1664)
-m.own_sides.add(dress(side="SR")["side"])          # a step's face, its nosing at the top and plain below (tools/stairside.py)
 room(FC, G, OPEN, [((768, 896, 1216, 1984), dict(ftex=T("FC") if LOOK else "AJFLOOR")),
                    (DAIS, dict(floor=DUTY_Z, **dress(side="SR", ftex="GT"))),
                    ((784, 1312, 816, 1664), dict(floor=40, **dress(side="SR", ftex="GT"))),
