@@ -152,13 +152,6 @@ S_SEC = 58
 S_LEAF = 8
 START_THING, START_AT = 3, (320, -1168, 0)      # id's player 1 start (in room 134), and where it stands now
 GUN_THING, GUN_AT = 99, (416, -1216)            # id's shotgun, which lay by id's start (-864, 1952): by the new one
-# Three boxes of shells for one who begins here with the pistol (Vadim, 2026-12-25: "Every map should work from pistol start";
-# PLAN.md, "MAP27: shells for a pistol start, as built"), at every skill: one by the shotgun, straight before him as he begins; two in
-# the gatehouse before its passage's mouth, side by side (MAP10's frame), where every way from the leaves to the ledges goes. The
-# gatehouse is The Chasm's, so these two lie there at both hours, a pair each (map27.zs itemA, itemE): taken on the eve, gone AFTER.
-SHELLS_T = 2049
-SHELLS_START = (416, -1168)
-SHELLS_GATE = ((1176, 4200), (1176, 4248))
 # Doom's first part AFTER: what is reached from hall 58 without door 166 (id's sectors; doom_area() floods it and refuses
 # another set), marked user_doom27 1, the rest of the house AFTER 2 (map27.zs: still until Doom is out)
 DOOM_DOOR = 166
@@ -992,7 +985,7 @@ def gatehouse(m, t):
     place with it, map27.zs): the passage from 178 (the seam at line 146) east into the room; in the room's west wall the
     three leaves' far sides (blockmonsters: The Chasm's tenants do not leave by them; shots and sight cross), left to
     right from the north; on its floor the dais, its base the far wall over the gate's width, its apex toward the gate;
-    a tall red torch at each end of the dais; two boxes of shells before the passage's mouth (SHELLS_GATE); AFTER the blue lamp by the passage's mouth (MOUTH_LAMP_Z). Big enough for the tenant (256 wide) to stand and turn: 512 by 704."""
+    a tall red torch at each end of the dais; AFTER the blue lamp by the passage's mouth (MOUTH_LAMP_Z). Big enough for the tenant (256 wide) to stand and turn: 512 by 704."""
     x1, y1, x2, y2 = GATEHOUSE
     music = C.MUSIC.get(CHASM, "")
     base_n, base_s, apex = (x2, GATE_TOP), (x2, GATE_TOP - 384), (DAIS_APEX, GATE_TOP - 192)
@@ -1013,8 +1006,6 @@ def gatehouse(m, t):
             m.line(c.P((bx, top)), c.P((bx, top - 128)), blockmonsters=True)
         for y in (GATE_TOP - 384 + 24, GATE_TOP - 24):
             c.thing(x2 - 24, y, TORCH)
-        for x, y in SHELLS_GATE:
-            c.thing(x, y, SHELLS_T)
         if c.then:
             c.thing(x1 + 0.5, (GATE_PASSAGE[3] + y2) / 2, RACK_LAMP_T, angle=0, height=MOUTH_LAMP_Z, args=(1,))
 
@@ -1099,7 +1090,6 @@ def level(wadf, xl):
         pieces[3].things.append(dict(x=float(x + ox), y=float(y + oy), angle=angle, type=ajarmap.DOOR_T, arg0=FAR0 + n,
                                      arg1=HINGE, **every))
     rack(pieces[2])
-    pieces[0].add_thing(SHELLS_T, *SHELLS_START)
     eve_mouth(eve)
     keep_rooms(eve)
     # the gate's left leaf hung on the eve in the frame S from the first tic

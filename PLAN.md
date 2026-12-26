@@ -75292,6 +75292,8 @@ of MODE 56 (70; 59 fights, died 9 times); MAP28 MODE 3 (140) and MODE 54 (140; 4
 
 ## MAP30: the ammunition on the way, as built (2026-12-25, task map30-ammo-way; a worker on Opus for Claude on Fable)
 
+**Taken out again 2026-12-26 on Vadim's word** (the section at the end).
+
 The pick of "MAP30's ammunition counted against its monsters", options 2 and 3a with one box of shells by frame b, on Vadim's yes.
 Merged on his word without his play ("merge map30, if something wrong fixes will be in a new session"). No door, key,
 frame, secret or sector changed; the model is as it was (6 door actions, 813 states, 0 stuck).
@@ -75997,6 +75999,8 @@ were: not viewed with glesview. MAP22's ammunition count (the section before thi
 
 ## MAP27: shells for a pistol start, as built (2026-12-25, task map27-pistol-start; a worker on Opus for Claude on Fable)
 
+**Taken out again 2026-12-26 on Vadim's word** (the section at the end).
+
 Option 1b of "MAP27's ammunition counted against its monsters" (above), on Vadim's word of 2026-12-25: "Every map should work from pistol
 start" (the rule: "Combat"). Three boxes of shells, on every skill. No monster, door, frame, key, secret or sector changed.
 
@@ -76177,6 +76181,8 @@ a box later instead of taking it full (on paper the 144 shells and 92 bullets lo
 
 ## MAP21: the plasma rifle in the corridor and the vestibule's shells, as built (2026-12-25, task map21-pistol-start; a worker on Opus for Claude on Fable)
 
+**Taken out again 2026-12-26 on Vadim's word** (the section at the end).
+
 The mend 1b of "MAP21's ammunition counted against its monsters" (above): the rifle added, not moved. Two things, NOW only, on every skill; no monster, puzzle, door,
 secret or other pick-up touched (the wad has main's vertices, lines, sides and sectors, and two things more, placed after the lodgers so that none before moves).
 
@@ -76355,6 +76361,8 @@ whether a rocket can be fired in the transit house (the hand's own killed it the
 **Checked.** The TEXTMAP is main's package's; the scripts were run in the `ajar-tools` image. No build, no other mode run: nothing in the package changed.
 
 ## MAP28: the plasma rifle and its cells, as built (2026-12-25, task map28-pistol-start; a worker on Opus for Claude on Fable)
+
+**Taken out again 2026-12-26 on Vadim's word** (the section at the end).
 
 Option 2 of the count above. Five things laid down in `tools/map_return.py` ("the things"), Doom's own kinds, on every skill; no monster, puzzle, door, secret or script changed.
 
@@ -76757,6 +76765,8 @@ waits; whether a guard gets loose. His health is not counted.
 **Checked.** The TEXTMAP is main's package's, and `map23.zs`, `then.zs`, `kennel.zs` and `ajar.zs` in it are this worktree's to the byte; the classic package's MAP23 gives the same result. The scripts ran in the `ajar-tools` image. No build and no run of the game: nothing in the package changed.
 
 ## MAP23: the plasma rifle in the hall, as built (2026-12-25, task map23-pistol-start; a worker on Opus for Claude on Fable)
+
+**Taken out again 2026-12-26 on Vadim's word** (the section at the end).
 
 "MAP23's ammunition counted against its monsters" (above) found the map short from a pistol start at the beginning only: his first shot in the hall wakes the whole house, and until the stalls' launcher he has the shotgun and the chaingun for it. Decided by Claude on Fable under Vadim's
 rule of 2026-12-25 (a count short from a pistol start is short: mended, not asked): that section's mend 1 with the cell pack, 1b. Mends 2 and 3 are not built. Two things, NOW, on every skill (`tools/map_sleepingdogs.py`, "for a pistol start"); no fight, door, line, secret or other
