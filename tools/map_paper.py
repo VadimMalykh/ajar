@@ -1488,7 +1488,12 @@ item(2013, 960, 3040)                                                       # a 
 item(83, 6048, 4800)                                                        # a megasphere on the island (secret)
 item(2018, 7392, 3104)                                                      # green armour: the east yard
 item(2019, 4320, 1408)                                                      # blue armour: the garden, by the gazebo
-item(8, 1408, 3600)                                                         # a backpack: the first office
+# the level's one backpack: in the gallery before the first office's doorway (2026-12-26, for a pistol start: PLAN.md, "MAP19:
+# the backpack in the gallery and the plasma rifle in the east yard, as built"; until then in that office, at (1408, 3600),
+# which no puzzle sends him into). The placer below still keeps off the old spot and does not know the new one, so that
+# everything it scatters stands where it stood; the nearest is a zombie, 56 away
+m.thing(1440, 3296, 8)
+TAKEN.append((1408, 3600, 16))
 item(2013, 6848, 1440)                                                      # a soul sphere: the tower's strongroom (register 6)
 # the east strongroom, against VIOLET's ambush (2026-11-24): along its west wall a rocket launcher between two boxes
 # of rockets, along its north wall a cell pack, a box of shells and a soul sphere (VIOLET at 6656, 3264; the door
@@ -1671,6 +1676,10 @@ ambush(50 + 7, SERGEANT, "pond", 2, angle=180, after=2)
 G_NE = (4672, 1344, 5552, 2176)
 ambush(50 + 10, REVENANT, "garden", 2, within=G_NE, angle=225, near=1200)
 ambush(50 + 10, IMP, "garden", 4, within=G_NE, angle=225, after=2, near=1200)
+# --- for a pistol start (2026-12-26, with the backpack above): a plasma rifle in the east yard, 48 south of the cell pack
+# at (7552, 3216), the first cells of the level: every order comes here for GREEN, and VIOLET's ambush comes here. After
+# everything the placer scatters, so that nothing moves; the cellar's rifle stays
+m.thing(7552, 3168, 2004)
 
 
 
