@@ -1212,6 +1212,9 @@ def cellar(tmp, when, L, look=None, dy=0):
         P.bays((ACCESS[0], y1), (x1, y1), lk["wall"])
         P.bays((x2, y2 if then else NOW_CELLAR_EAST[1]), (x2, CELLAR_FOOT[3] if then else y1), lk["wall"])
         P.wall((x2, y1), (ACCESS[0], y1), lk["wall"], "top")            # over the way under the sill
+        for p, q, name, *more in lk.get("pictures", ()):                # pieces that wear a picture of their own
+            tmp.cut(p, q)
+            P.wall(p, q, name, *more)                                   # (more: part, top)
 
 
 class PadCells:

@@ -30,17 +30,20 @@ The slots (the functions below that read them say more):
           bodies; NOW also hole (tile, 176: the fallen bay's edge), heap dict(B, E: 64 square faces; T, W: flats), light (how dark
           it gets away from the hole: 116 as it is); THEN also button (32 by 96), notice (48 by 96): the hoist's call button
           and its notice on the landing's wall
+          both, if wanted: pictures [(p, q, name, part, top)] pieces of any wall of the cellar, the landing or the ramp in
+          map_return_hill's numbers, p on the left as one faces it (part "mid" if left out, or "top" / "bottom"; top the
+          height of the picture's first row, the room's ceiling if left out)
   LANE    wall (tile, 256: the whole height, the sky to the ground), ground (flat), rails (96 by 256: the hoist's rails on
           this wall; THEN the low road's mouth is open in it 64..160 down from the top), THEN shopdoor
           (96 by 256: the shop's locked door in this wall, the leaf its lowest 96), north, south, west [(from, to,
           name)] pieces of those walls (x or y in map_return_depot's numbers), bodies, planes
   WAY     windows dict(at [(side, y1, y2)], sill, head, deep, frame, night, side, flat), pictures [(side, y1, y2, name)],
-          bodies, planes; side "w" or "e"
+          bodies, planes; side "w" or "e"; windows may name `under`, a picture for the wall under them (a dado that runs on)
   STORE   niche dict(box, floor, flat, side, layers [(y, name)], back, cheek) behind the counter, pictures [(wall, from, to,
           name)] (112 high; wall "n", "s", "w", "e"), counter (side, flat) or None (as it is), light (120
           NOW, 144 THEN as it is), bodies, planes
 bodies   [(box, height, side, flat)]: solid, from the floor; [(box, (z1, z2), side, flat)]: hung in the air, not solid
-         [(box, dict(z=, rise=), side, flat)]: solid, its top sloped, z high at the box's south edge, rising to the north
+         [(box, dict(z=, rise=), side, flat)]: solid, its top sloped, z high at the box's south edge, rising to the north (and with `east=` to the east, z at its south-west corner)
          (0.42: by 0.42 a unit; the player walks up to 1); the store's niche takes a rise too
 planes   [(box, "n" / "s" / "e" / "w", name, z)]: a masked picture standing on that edge of the box, its foot z over the floor
 Every box and place is in NOW's numbers of the generator that lays the group, at both times.
@@ -130,7 +133,7 @@ class Look:
             if isinstance(z, tuple):
                 out.append((box, {f"d_t{self.slab(floor + z[0], floor + z[1], side, flat, light)}": 1}))
             elif isinstance(z, dict):
-                out.append((box, dict(floor=floor + z["z"], side=side, ftex=flat, raw=slope(floor + z["z"], z["rise"], box[1] + dy))))
+                out.append((box, dict(floor=floor + z["z"], side=side, ftex=flat, raw=slope(floor + z["z"], z["rise"], box[1] + dy, z.get("east", 0), box[0]))))
             else:
                 out.append((box, dict(floor=floor + z, side=side, ftex=flat)))
         return out
@@ -432,6 +435,8 @@ def way(look, c, box, wall, wall_h, light):
         p, q = ((x, a), (x, b)) if side == "w" else ((x, b), (x, a))
         for part in ("top", "bottom"):                                    # the wall over and under it, unbroken
             P.wall(p, q, c.tex(wall), part, w=64, h=wall_h)
+        if W.get("under"):                                                # (a dado that runs on under them)
+            P.wall(p, q, W["under"], "bottom")
         if W.get("side"):                                                 # the reveals
             u, v = min(x, x + d), max(x, x + d)
             P.wall((v, a), (u, a), W["side"])
@@ -490,10 +495,11 @@ def store(look, tmp, H, when, cave, counter, dy):
     return N["box"]
 
 
-def slope(z, rise, y):
-    """A sector's raw properties for a floor that is z high at y and rises to the north."""
-    u = math.hypot(1, rise)
-    return dict(floorplane_a=0.0, floorplane_b=-rise / u, floorplane_c=1 / u, floorplane_d=(rise * y - z) / u)
+def slope(z, rise, y, east=0, x=0):
+    """A sector's raw properties for a floor that is z high at y (and x) and rises to the north (and, with `east`, to the
+    east)."""
+    u = math.hypot(1, rise, east)
+    return dict(floorplane_a=-east / u if east else 0.0, floorplane_b=-rise / u, floorplane_c=1 / u, floorplane_d=(rise * y + east * x - z) / u)
 
 
 def _joined(tmp, box, feats, base, plain=()):
