@@ -78213,5 +78213,5 @@ tools/board28_shots.sh <look> <outdir>` runs it on a built package and writes `v
 - On it MAP28 MODE 3: 140 checks, 5: 16, 7: 102, 9: 66, 10: 127, 14: 16, 31: 27, each 0 failed. mapcheck 16, thingcheck 0, itemcheck
   2, as main. (By hand the three need `import map_hinges7` before `map_return`: the two import each other.)
 - Task `map28-mends`, not merged yet, changes the same files: git merges `map_return_depot.py` by itself, `map_return_hill.py`
-  conflicts in `heap_cells` (its `layers`, a list of any heap's pieces, and here `heap`, the pictures a look gives; keep both:
+  conflicts in `heap_pieces` (its `layers`, a list of any heap's pieces, and here `heap`, the pictures a look gives; keep both:
   the default list of `layers` takes its side and flats from `heap`). The looks' lane then wants new shots.
