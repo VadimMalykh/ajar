@@ -1083,7 +1083,7 @@ class HighWaterTest : EventHandler
 		"cs0 1856 700", "cs1 1856 928", "cs2 1664 928", "cs3 1664 1016", "cs4 1652 1098", "cs5 1736 1420", "greenc 1800 1552",
 		// the boiler house, the tank
 		"gwt 3376 416", "gwb 3620 416", "bhs 3680 40", "bhc 3900 250", "bhm 4000 448", "man 4024 560", "tin 4140 560", "f121 4192 728", "tst 4320 584", "trim 4320 494",
-		"catw 4200 448", "dst0 3690 736", "dst1 4080 736", "bhn 3648 730", "bhw 3648 600",
+		"catw 4200 448", "rl 4160 448", "dst0 3690 736", "dst1 4080 736", "bhn 3648 730", "bhw 3648 600",
 		// the lower yard, the lock, the upper yard, the wheel house
 		"lys 3648 910", "lya 3900 1040", "lyb 4250 1080", "lyw 4200 1400", "lyn 4250 1700", "lyse 4990 1060", "lye 5100 1312", "lyne 5000 1700", "kd 4000 1820", "lst 4544 1830",
 		"sq0 3672 1820", "sq1 3672 1912", "uysq 3672 2345", "tdrop 3776 1810", "ter 3776 1880", "uyt 3776 2345", "uyks 3864 2345", "uyk 4032 2350", "ust 4544 2345", "ub 4544 2200", "f108 4456 2192",
@@ -1100,7 +1100,7 @@ class HighWaterTest : EventHandler
 		"ph0 cs0", "phe cs0", "green cs0", "cs0 cs1", "cs1 cs2", "cs2 cs3", "cs3 cs4", "cs4 cs5", "cs5 greenc",
 		"ph0 green", "green phe", "ph0 phe", "phe cnw", "cnw f111", "f111 cne", "cne ce", "cnw cw", "cw cst", "cst cla", "cla f112", "f112 cfl", "cfl f113", "f113 e2", "cfl leafA", "f113 leafA",
 		"f113 leafB", "leafA leafB", "e2 leafB", "leafA cfw", "cfw cw ^22", "cw cfw v", "leafB cfe", "e2 cfe", "f113 cfe", "cfe ce ^22", "ce cfe v", "ce gwt o62", "gwt gwb",
-		"e2 ps0 o42", "ps0 ps1", "ps1 ps2", "ps2 bhs", "bhs gwb", "bhs bhc", "gwb bhc", "bhc bhm", "bhm man", "gwb bhm", "man tin o45", "tin f121", "f121 tst ^23", "tst f121 v", "tst trim", "trim catw", "catw bhm v",
+		"e2 ps0 o42", "ps0 ps1", "ps1 ps2", "ps2 bhs", "bhs gwb", "bhs bhc", "gwb bhc", "bhc bhm", "bhm man", "gwb bhm", "man tin o45", "tin f121", "f121 tst ^23", "tst f121 v", "tst trim", "trim catw", "catw bhm v", "catw rl", "rl bhm v",
 		"bhw gwb", "bhw man", "bhw bhn", "bhn dst0", "dst0 dst1", "dst1 f121 v", "bhn lys o64",
 		"lys lya", "lys lyw", "lya lyb", "lya lyw", "lyb lyw", "lyw lyn", "lyb lyse", "lyse lye", "lye lyne", "lyne lyn", "lyn kd", "lyw kd", "lyn lst", "lyne lst", "kd sq0", "kd tdrop", "sq0 tdrop", "lyw sq0", "tdrop lyn",
 		"sq0 sq1 e", "sq1 uysq", "ter tdrop v", "uyt ter", "uysq uyt", "uyt uyks", "uyks uyk", "uyk ust", "ust ub", "ub f108",
@@ -1466,7 +1466,10 @@ class HighWaterTest : EventHandler
 			Check("manholeShutItself", Opening(PD_T) <= 0.01, String.Format("opening %.1f", Opening(PD_T)));
 			Next();
 		}
-		if (Op() && DoorState("yardGateRaised", YARD_TAG, true, 140)) { Fetch(tealA); Bring(111); Next(); }
+		if (Op() && DoorState("yardGateRaised", YARD_TAG, true, 140)) { Walk("rl"); Next(); }
+		// the rocket launcher on the catwalk, up out of the full tank, before the yard: not on mode 1's way (2026-12-26; without
+		// it he fired his last cells, shells and bullets by the yard gate and stood there with nothing but rockets)
+		if (Op()) { Check("launcherFetched", !!mo.FindInventory("RocketLauncher"), PStr(mo.pos)); Fetch(tealA); Bring(111); Next(); }
 		if (Op()) { Check("leafIn111_blueOut", tealA.frame == F(111) && h.carried == blue, Carrying()); Bring(109); Next(); }
 		// 4. the yards: BLUE in 109 fills L; the leaf from 121 into the dry lock; BLUE to 131, then 133
 		if (Op()) { Check("blueIn109", blue.frame == F(109), Carrying()); Next(); }

@@ -363,9 +363,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   by that task), **MAP17** 0 in all 120 orders (nothing built for it; up to 14 in some orders for one who leaves what lies far off his way),
   **MAP23** 0 in all 20 orders, the whole house coming at his first shot, also if he is drawn to the big run's gateway at the start (with its
   plasma rifle and cell pack in the hall, built 2026-12-25; was 4, 0 to 28, and 22, 0 to 46), **MAP24** 0 in all nine orders (nothing built
-  for it; not yet held against fought runs), **MAP20** **8** in the walk's order, 8 to 73 over 1,024 orders, all of the 8 as the cooling hall's cells
-  open (counted 2026-12-25; **not mended yet, to build**: Claude's pick is the count's mend 1, a plasma rifle and a box of shells on the walkway's
-  west end, in "Where the fourth session of 2026-12-25 left off", at the end; its fought walk, MODE 64, ran dry too),
+  for it; not yet held against fought runs), **MAP20** 0 in all 1,024 orders (with its plasma rifle and box of shells on the cooling hall's
+  walkway, built 2026-12-26; was 8, 8 to 73; held against its fought walk, MODE 64, six runs: with the launcher fetched too no death comes with
+  nothing left to fire),
   **MAP19** 0 in all 126 orders, also for one who leaves the cellar's rifle and what lies far off his way (with its backpack moved from the first
   office into the gallery and a plasma rifle in the east yard, built 2026-12-26; was 58, 0 to 81; not yet held against fought runs). The others
   are not counted: 18, 25, 26 and 31 to 34 have no fought walk either; 1 to 16 were never counted. **C**.
@@ -78067,3 +78067,58 @@ step's front is a plain line again, hung from its own top as MAP07's, and shows 
 - Smoke, 0 failed: MAP28 MODE 10 127, MAP24 MODE 1 77, MAP19 MODE 1 90, MAP07 MODE 1 38 passed, levelExited; the counts they had.
 - After main's merge (09da77f1; main at c54ff366, `map28-steps-dress` and `map10-key2-needed` in it), a full build against main's package: the same 8 maps, 103 sidedefs and 51 pictures, nothing else (classic: MAP25, PIECE, 4 pictures).
   `bandcheck.py` MAP28: no `AJ6XP` STEP left (26 on main's). The lowest step's corner looked at from the front and aslant, at both times and in MAP07: the band goes round it. MAP28 MODE 10 127, 0 failed.
+## MAP20: the plasma rifle and box of shells on the walkway, as built (2026-12-26, task map20-pistol-mend; a worker on Opus for Claude on Fable)
+
+The mend 1 of "MAP20's ammunition counted against its monsters" (above). Two things on every skill (`tools/map_highwater.py`, "for a pistol start"), placed after every other thing, so that none before moves;
+the upper yard's rifle stays, and no monster, water, door, secret or other pick-up is touched.
+
+| Thing | At | Why there |
+|---|---|---|
+| a plasma rifle (2004) | (2336, 680), the walkway's west end, floor 104 | 32 inside the way in from the pump house (its mouth y 672 to 736), 24 south of his line |
+| a box of shells (2049) | (2336, 728) | beside it, 48 to the north, 24 off his line: who walks in between them has both |
+
+C's brim is 100: dry at every level. The nearest imps stand 75 (2400, 728) and 112 (2336, 568) off. Looked at from the pump house at (2140, 704) and (2256, 704): both whole in the opening, side by side.
+
+**The count after** (`tools/ammocount/map20.py built`, on the built package's TEXTMAP; the walk's order, in brackets the least and the most over the 1,024), short by, in shells:
+
+| | 1.25 | 1.6 | never short to: the walk (the worst of the orders tried) |
+|---|---|---|---|
+| **as built** | **0 (0 to 0)** | 21 (11 to 70) | 1.45 (1.37) |
+| without the box | 0 (0 to 0) | 41 (30 to 90) | 1.31 (1.31) |
+| without both (as first counted) | 8 (8 to 73) | 83 (59 to 184) | 1.18 (1.00) |
+| the strict case, as built | 0 (0 to 28) | 58 (11 to 141) | 1.45 (1.16) |
+| the strict case, without both | 32 (30 to 103) | 194 (193 to 217) | 1.17 (0.92) |
+
+He comes out of the cells' fight with 8 shells, 32 bullets and 54 cells, where he had nothing he could fire.
+
+**The classic package: a clip more in the cistern's wing** (`tools/map_parts.py`, `SUPPLIES20`; decided by Claude on Fable). `level20` asserts that the level with the wing is not poorer than the level without it, in ammunition against health.
+The two things made the plain level richer (75,050 against 35,660, x2.1046) and the wing's stood at x2.1027. The clip (2007) lies at (1640, 1200), on the cistern's walk by the foot of the stair (floor 16, dry), in the row between a stimpack
+(1600, 1200) and the box of rockets (1680, 1200), 40 from each, 105 from the nearest wall: now 78,550 against 37,310, x2.1053. Off the counted way.
+
+**The fought walk again** (`RUNS=3 tools/fought.sh MAP20 64`, twice). Six runs, each out to MAP21, no check failed. First three with the walk as it was. In all three he was still dry behind the yard gate, so the launcher's fetch
+came in, as decided before: once the yard gate is raised `FoughtWay` goes to it (point `rl`, 4160, 448), over the rim down into the full tank and up onto the catwalk, before the leaf is fetched and the yard entered. One check more, `launcherFetched`: 108.
+
+| | before the mend (2026-12-25) | the rifle and the box, runs 1, 2, 3 | and the launcher fetched, runs 1, 2, 3 |
+|---|---|---|---|
+| tics | 56,000 to 66,000 | 59,766, 64,210, 60,474 | 62,369, 55,185, 59,913 |
+| fights | 114, 108, 128 | 105, 99, 138 | 136, 106, 118 |
+| deaths | 15, 11, 17 | 12, 13, 11 | 9, 11, 13 |
+| fights with nothing left to fire | 11, 2, 16 | 4, 10, 4 | **0, 2, 2** |
+| deaths in such | 7, 1, 8 | 0, 5, 0 | **0, 0, 0** |
+| spent, shells/bullets/rockets/cells | 418 to 428/625 to 655/0/0 | 391/385/0/543, 381/449/0/570, 404/427/0/530 | 391/431/39/315, 321/285/51/197, 366/447/48/429 |
+| in hand at the end | 0/0/70/600, all three | 16/298/70/97, 32/206/70/70, 12/248/70/110 | 29/334/33/325, 80/390/21/443, 49/298/24/211 |
+
+- *The cooling hall run dry*, where the count had its 8: he is not once out of ammunition there in the six. The rifle's 60 cells go in the hall's first fight in five of them, in one already in step 12, by the cistern.
+- *The last fight* (the night room, the machine hall), dry in all three before, is never dry now: 110 to 257 cells are fired there.
+- *Behind the yard gate*, the rifle alone: dry in all three (run 2 from the gangway on, and once more at the lock). It is still the siege at the gangway that empties him (the hand stands and shoots at all that comes from the yard: 49 to 112 shells, 16 to 214 bullets),
+  and the yard's cells lie beyond the fight. With the launcher: never dry in the yard or at the lock.
+- *What is left dry with the launcher fetched*: run 2, two fights in the pump corridor (steps 10 and 11), before the super shotgun and before either new thing; run 3, two in the boiler house at the end of that siege (126 shells and 268 bullets gone), before he
+  has the launcher. No death in any of the four.
+- *The deaths that stay*, with the launcher all of them with something to fire in hand: the plunge bath's cacodemons (2 in five of the six runs, 1 in the other), the passage, the archviles behind the gate and in the night room. Three are his own rockets (the lower yard in runs 1 and 3, the tunnel in run 2).
+- So the runs with both weapons bear the count out: he ends with ammunition of every kind in hand. Who walks past the launcher can still run dry behind the yard gate.
+
+**Checks.** The plain build, into the task's scratch folder: exit 0 (44 minutes at load 30 to 50); the generator's and the wing's asserts passed. After it only the launcher's fetch in `map20.zs` changed; the last three runs had it put into the package.
+- `tools/pkgdiff.py` against main's packages (built 02:10): `ajar.pk3`: `maps/MAP20.wad` two things more; `cvarinfo.txt`, `foughtwalk.zs`, `map23.zs` differ because main took `fought-map23-hall` meanwhile, not merged in here. `ajar-classic.pk3`: `maps/MAP20.wad` alone, three things more.
+- The count on both built TEXTMAPs, with the wing and without: the same figures, the table above.
+- mapcheck 0 problems, thingcheck the same 3 lines as main's, itemcheck 0.
+- MAP20 MODE 1: 124 checks, 0 failed; MODE 2: 40 checks, 0 failed; both on the built package and again with the changed `map20.zs`. MODE 64: above.
