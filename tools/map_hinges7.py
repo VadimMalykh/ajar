@@ -322,6 +322,178 @@ def hall(box, cases, tag, plinths=(), **k):
         **dict(dict(ceil=160, light=lux(175, 125)), **dict(k, **wing(tag))))
 
 
+# === the garden wall between the lane and the court (2026-12-26) =====================
+# Vadim, 2026-12-26, on MAP28's look board: MAP28's garden wall is right, MAP07 changes (the hill is one place, shown by
+# both maps on the night of the 13th). The court's west side was the building's front, 512 high, and so was the lane
+# behind it; now the wall between them is MAP28's (map_return_hill.garden: AJ28HGW, WALL_H high, the wood's treetops
+# AJ7XT over it), and the lane's stretch beside the court, y 1696..2000, is as low on its other sides: garden_lane() its
+# west side with the shed, garden_wall() the wall itself with the stile, garden_north() its north end. All of it stands
+# under the hill's sky at 512, so what has a roof there has it as a 3D floor (roofed(): Sector_Set3dFloor, solid, as
+# map_return_hill.slabs()): a lower ceiling would draw a column of wall from it up to the sky.
+WALL_H = 152
+STILE_SLAB, PORCH_SLAB, SHED_SLAB, BARS_OUT, BARS_IN, SHED_LEAF = 411, 412, 413, 414, 415, 416   # sector tags
+GWALL, GTREES = "AJ28HGW", "AJ7XT"
+UNDER_SKY = dict(ceil=512, ctex="F_SKY1")
+WALL_TOP = dict(UNDER_SKY, floor=WALL_H, ftex="AJ7XK", light=NIGHT, side=GWALL, wall=FRONT or "AJBRICK")   # (its wall: the
+#                                                    building's end where the tall fronts stop, y 1696)
+BEHIND = dict(floor=WALL_H, ceil=WALL_H, ctex="F_SKY1", ftex="AJ7XK", light=NIGHT, wall="AJ7XR", side="AJ7XR")   # what
+#                                                    closes a wall's top: under the sky, shut, nothing drawn
+UNSEEN = dict(blockeverything=True, sideuser={"nodecals": True})   # along the middle of the wall's top: nobody sees, shoots
+#                                                    or flies over the wall (the stile's hole is as it was)
+
+
+def roofed(k, tag, lo, hi, light, side, bottom, top, flags=0, alpha=255, **own):
+    """A 3D floor `lo`..`hi` in the sectors tagged `tag`: its control sector, the `k`th in a row behind the shed.
+    `alpha` 0: solid, and not drawn."""
+    x, y = -1248 - 64 * k, 1968
+    m.sector(rect(x, y, x + 32, y + 24), floor=lo, ceil=hi, light=light, wall=side, ftex=bottom, ctex=top, **own)
+    m.line((x, y), (x, y + 24), special=160, args=(tag, 1, flags, alpha), dontdraw=True)
+    for p, q in (((x, y + 24), (x + 32, y + 24)), ((x + 32, y + 24), (x + 32, y)), ((x + 32, y), (x, y))):
+        m.line(p, q, dontdraw=True)
+    return (x, y), (x, y + 24)
+
+
+def crest(a, b, raised=0, **k):
+    """The treetops along the middle of the wall from a to b (axis-parallel), standing `raised` over the line's own floors:
+    in pieces of 32 as MAP28's are over the court's wall (its court's steps cut them), so the wood's low edge and no tall
+    firs: those stood over the court's own treetops, seen from its steps, where MAP28 has the sky."""
+    i = 0 if a[1] == b[1] else 1
+    at = lambda v: (v, a[1]) if i == 0 else (a[0], v)
+    v = a[i]
+    while v < b[i]:
+        w = min(b[i], v - v % 32 + 32)
+        m.cut(at(v), at(w))
+        m.line(at(v), at(w), mid=GTREES, dontpegbottom=True, midraise=raised, headcol=v % 32, **k)
+        v = w
+
+
+def garden_lane():
+    """The lane's west side beside the court: the garden wall, 16 thick (x -1184..-1168), treetops along the middle of it,
+    and in it the shed: its porch (the lane's sector, roofed 128..WALL_H), its door, its bars, its room behind (roofed
+    112..WALL_H), all where they were. The door is a leaf of its own (SHED_LEAF, 0..128, its faces those of the bolted
+    door that stood here: flag 16, the lines' upper textures); its control sector is tagged SHED, and the bell and the
+    bolt raise its floor to 108, where the door stopped."""
+    x, mid, x2 = -1168, -1176, -1184
+    # the shed's room (secret), first: a line is used from its front, and the bolt is on this side of the door
+    m.sector(rect(-1440, 1744, x2, 1936), **UNDER_SKY, light=170, color=ROSE, wall=SHEDW, special=1024, id=SHED_SLAB)
+
+    def lay(y1, y2, props, raised):
+        m.sector(rect(mid, y1, x, y2), **props[0])
+        m.sector(rect(x2, y1, mid, y2), **props[-1])
+        crest((mid, y1), (mid, y2), raised, upper="-", lower="-")
+
+    for y1, y2 in ((1696, 1728), (1728, 1744), (1744, 1760), (1824, 1856), (1920, 1936), (1936, 1952), (1952, 2000)):
+        lay(y1, y2, [WALL_TOP], 0)
+        if 1728 <= y1 < 1952:                                    # under the porch: its wall, laid from the porch's roof
+            m.line((x, y1), (x, y2), lower=LOWW, sideuser={"offsety_bottom": 128.0 - WALL_H})
+        if 1744 <= y1 < 1936:
+            m.line((x2, y1), (x2, y2), lower=SHEDW, sideuser={"offsety_bottom": 112.0 - WALL_H})
+    # the door
+    lay(1760, 1824, [dict(UNDER_SKY, floor=0, light=160, wall="AJTRIM", ftex="AJTRIMF", id=SHED_LEAF,
+                          raw=dict(moreids=str(PORCH_SLAB)))], WALL_H)
+    for a, b, k in (((x, 1760), (x, 1824), {}),
+                    ((x2, 1760), (x2, 1824), dict(special=37, args=(SHED, 32, 108), playeruse=True))):
+        m.line(a, b, exact=True, sideuser={"offsety_mid": 128.0}, **k)
+    for y in (1760, 1824):
+        m.line((x2, y), (x, y), lower="AJTRIM", sideuser={"offsety_bottom": -float(WALL_H % 64)})    # (laid from the floor)
+    _doors("Z", (x, 1760), (x, 1824), (-1, 0), "A", "XS", 16)
+    # the bars: two sectors, their lintels in the picture of the wall on either side
+    hole = dict(UNDER_SKY, floor=32, light=170, wall=HOLE, ftex="AJTRIMF")
+    lay(1856, 1920, [dict(hole, id=BARS_OUT), dict(hole, id=BARS_IN)], WALL_H - 32)
+    m.line((x, 1856), (x, 1920), mid="AJWIN", midboth=True, blocking=True, dontpegbottom=True, lower=LOWW,
+           sideuser={"offsety_bottom": 128.0 - 512})
+    m.line((x2, 1856), (x2, 1920), dontpegbottom=True, lower=SHEDW, sideuser={"offsety_bottom": 112.0 - 512})
+    for y in (1856, 1920):
+        m.line((x2, y), (x, y), lower=HOLE, sideuser={"offsety_bottom": 96.0 - WALL_H})
+    # the room's walls, its bell in the far one
+    for box in ((-1456, 1728, -1440, 1952), (-1440, 1728, x2, 1744), (-1440, 1936, x2, 1952)):
+        m.sector(rect(*box), **BEHIND)
+    down = {"offsety_bottom": 112.0 - WALL_H}
+    m.cut((-1440, 1856), (-1440, 1920))
+    for a, b in (((-1440, 1744), (-1440, 1856)), ((-1440, 1920), (-1440, 1936)), ((-1440, 1744), (x2, 1744)),
+                 ((-1440, 1936), (x2, 1936))):
+        m.line(a, b, lower=SHEDW, sideuser=down, blocking=True)
+    m.line((-1440, 1856), (-1440, 1920), special=37, args=(SHED, 32, 108), impact=True, lower="AJTARG6" if LOOK else "AJTARG",
+           exact="lower", sideuser=down, blocking=True)
+    # what closes the wall's top north and south of the shed
+    m.sector(rect(-1200, 1696, x2, 1728), **BEHIND)
+    m.sector(rect(-1200, 1952, x2, 2016), **BEHIND)
+    # the roofs (the leaf's control sector the nearest: its sound comes from there)
+    door = dict(id=SHED, raw=dict(soundsequence="DoorOpenNormal"))
+    roofed(0, SHED_LEAF, 0, 128, NIGHT, bolt_look(), "AJTRIMF", "AJTRIMF", 16, **door)
+    roofed(1, PORCH_SLAB, 128, WALL_H, NIGHT, GWALL, PORCH, ROOFF)
+    roofed(2, SHED_SLAB, 112, WALL_H, 170, SHEDW, "AJCEIL", ROOFF)
+    m.line(*roofed(3, BARS_OUT, 96, WALL_H, 170, LOWW or "AJBRICK", "AJTRIMF", ROOFF), sideuser={"offsety_mid": 128.0 - WALL_H,
+                                                                                                "offsetx_mid": 0.0})
+    m.line(*roofed(4, BARS_IN, 96, WALL_H, 170, SHEDW, "AJTRIMF", ROOFF), sideuser={"offsety_mid": 112.0 - WALL_H,
+                                                                                    "offsetx_mid": 0.0})
+
+
+def bolt_look():
+    return ajarmap.bolt_face(64)
+
+
+def garden_wall():
+    """The wall between the lane and the court (x -1008..-992, y 1696..2000), both its faces the garden wall's, the wood's
+    treetops along the court's side as MAP28 has them (in the same pieces). The stile in it is ajarmap.squeeze()'s hole
+    where it was (48 wide, 64 high, 16 deep, line id SQUEEZE on the lane's side), so that nobody sees more through it: the
+    doorway MAP28 has shut, 64 wide (y 1792..1856), its door in two leaves, the upper shut and the lower open (AJ28HSO,
+    tools/gfx_return_hill.py stile_door), flush with the wall (MAP28's stands in a recess): the upper leaf and the wall
+    over it are a 3D floor, 64..WALL_H. A bush in the corner by the building (AJ28HTB): over the wall there the roof's
+    corner, by its medikit, looked down on the lane, whose company could not see him (UNSEEN)."""
+    x, mid, x2 = -1008, -1000, -992
+    trees = dict(mid=GTREES, dontpegbottom=True)
+    laid = {"offsety_bottom": float(WALL_H - 512)}                   # (lower-unpegged: the wall from its own top, as MAP28's)
+    for y1, y2 in ((1696, 1792), (1792, 1800), (1848, 1856), (1856, 2000)):
+        m.sector(rect(mid, y1, x2, y2), **WALL_TOP)                  # (the court's half first: its side has the bush)
+        m.sector(rect(x, y1, mid, y2), **WALL_TOP)
+        m.line((mid, y1), (mid, y2), **UNSEEN)
+        post = dict(lower="AJ28HSO", lowerx=y1 - 1792, headcol=(y1 - 1792) % 32) if y2 - y1 == 8 else {}
+        m.line((x2, y1), (x2, y2), blocking=True, sideuser=laid, **trees, **post)
+        if post:                                                     # a doorpost, and from the lane
+            m.line((x, y1), (x, y2), lower="AJ28HSO", lowerx=1856 - y2)
+    m.cut((mid, 1760))
+    m.line((mid, 1696), (mid, 1760), mid="AJ28HTB", dontpegbottom=True, **UNSEEN)
+    m.line((mid, 1760), (mid, 1792), **UNSEEN)
+    hole = dict(UNDER_SKY, floor=0, light=NIGHT, wall="AJTRIM", ftex="AJTRIMF", id=STILE_SLAB)
+    for x1 in (mid, x):
+        m.sector(rect(x1, 1800, x1 + 8, 1848), **hole)
+        for y in (1800, 1848):                                       # (the trees over the leaf stand 8 behind the wall's: a
+            m.line((x1, y), (x1 + 8, y), lower="AJTRIM",             # piece joins them, or the roof looks in between)
+                   **(dict(trees, midboth=True, headcol=y % 32) if x1 == mid else {}))
+    # (no decals on the leaf: they would be hung in the air over it too)
+    m.line((x, 1800), (x, 1848), id=ajarmap.SQUEEZE, blockmonsters=True, headcol=8, sideuser={"nodecals": True})
+    m.line((x2, 1800), (x2, 1848), headcol=8, sideuser={"nodecals": True})
+    m.cut((mid, 1824))                                               # its treetops, over the leaf: its own faces' lines
+    for y1, col in ((1800, 8), (1824, 0)):                           # have the leaf's picture to lay
+        m.line((mid, y1), (mid, y1 + 24), midraise=WALL_H, headcol=col, **trees)
+    roofed(5, STILE_SLAB, 64, WALL_H, 110, "AJ28HSO", "AJTRIMF", ROOFF)
+    # over the leaf the hole's sectors are open air: closed unseen to the sky (UNSEEN's line cannot run through the hole),
+    # for the hill's cacodemon and lost souls and the roof's two cacodemons, who fly
+    roofed(6, STILE_SLAB, WALL_H, 512, NIGHT, "-", "AJTRIMF", "AJTRIMF", 1, 0)
+
+
+def garden_north():
+    """The lane's north end: the same wall, 16 thick (y 2000..2016), the hill's west horizon ending on it as MAP28's ends
+    on its garden wall. The treetops over it twice: along its middle, seen from the lane, and along its north face with
+    their thinning end, seen from the hillside (MAP28's lines). Called after the horizon, so that this side is the wood's.
+    West of x -1104 the horizon's far strip, whose sky is at 32, must not touch it: that sky is drawn over what is behind
+    it only where the strip ends on nothing (else the lane is seen from the hillside past the wall's end)."""
+    y, mid, y2 = 2000, 2008, 2016
+    trees = dict(mid=GTREES, dontpegbottom=True, blocking=True, sideuser={"offsety_bottom": float(WALL_H - 512)})
+    m.sector(rect(-1184, y, -1008, mid), **WALL_TOP)
+    m.sector(rect(-1008, y, -992, y2), **WALL_TOP)
+    m.sector(rect(-1104, mid, -1008, y2), **WALL_TOP)
+    m.sector([(-1184, mid), (-1184, y2 - 1), (-1136, y2 - 1), (-1104, y2), (-1104, mid)], **BEHIND)
+    crest((-1184, mid), (-1008, mid), **UNSEEN)
+    m.line((-1008, y), (-1008, y2), **UNSEEN)
+    m.line((-1008, y), (-1000, y), **UNSEEN)                          # (joins it to garden_wall()'s)
+    m.line((-992, y), (-992, y2), **trees)
+    m.cut((-1072, y2))
+    m.line((-1072, y2), (-992, y2), **trees)
+    m.line((-1104, y2), (-1072, y2), **dict(trees, mid="AJ28HTW"))
+
+
 # === the way in: nobody about ====================================================
 # the road: start here. The gate is bolted on the inside; beside it, bars to
 # look through and an empty frame
@@ -383,9 +555,13 @@ front(((-1008, 448), (-464, 448)))
 opening((-448, 224), (-448, 288), (-1, 0), 0, "A", "A")
 fit((-1168, 448, -1008, 2000), [
     ((-1168, 768, -1104, 896), low()),                                       # before the west wing's door
-    ((-1168, 1728, -1104, 1952), low()),                                     # before the shed
+    ((-1168, 1728, -1104, 1952), dict(id=PORCH_SLAB)),                       # before the shed: garden_lane()'s porch
     ((-1072, 1152, -1008, 1280), dict(CRATE, floor=48)),                     # crates
     ((-1168, 1408, -1104, 1472), dict(CRATE, floor=48)),
+    # where the low stretch begins the building goes over the lane, from the garden wall's height up: seen from the court
+    # its north face closes the lane's gap between the roof's wall and the west wing, as MAP28's building does there
+    # (lift: its walls laid from the sky, as the lane's)
+    ((-1168, 1632, -1008, 1696), dict(ceil=WALL_H, ctex=PORCH, lift=WALL_H - 512)),
 ], floor=0, light=NIGHT, ftex=PAVE, **BUILT)
 windows(-1168, (960, 1088, 1216, 1536), "y")                                 # the west wing
 # the boiler house: bolted inside, and one of the places a Stray door opens onto.
@@ -396,12 +572,8 @@ m.sector(rect(-1168, -208, -848, -16), ceil=128, light=120, wall=BOILERW, ftex="
 bolted((-1040, 64), (-976, 64), (0, -1), 0, BOILER, "A", "XB", line_id=305)
 ajarmap.unbolt(m, (-1168, -16), (-848, -16), BOILER)
 ajarmap.stray_place(m, 0, (-1040, -208), (-976, -208), (0, -1), 0)
-# the shed in the lane (secret), seen through bars: shoot its bell
-m.sector(rect(-1440, 1744, -1184, 1936), ceil=112, light=170, color=ROSE, wall=SHEDW, special=1024)
-bolted((-1168, 1760), (-1168, 1824), (-1, 0), 0, SHED, "A", "XS")
-bars((-1168, 1856), (-1168, 1920), (-1, 0), 0, LOWW, SHEDW)
-m.cut((-1440, 1856), (-1440, 1920))
-m.line((-1440, 1856), (-1440, 1920), special=11, args=(SHED, 32), impact=True, mid="AJTARG6" if LOOK else "AJTARG", exact=True)
+# the shed in the lane (secret), seen through bars: shoot its bell. It and the lane's side north of y 1696
+garden_lane()
 
 # === the library, under its stacks ===============================================
 fit((-800, 528, -272, 912), [
@@ -490,7 +662,7 @@ ajarmap.fitted(m, (-992, 1696, -400, 2000), [
 ], floor=0, light=NIGHT, ftex="AJGRASS", **BUILT)
 m.line((-464, 1696), (-416, 1696), id=ajarmap.SQUEEZE, blockmonsters=True)
 rail(((-992, 1696), (-704, 1696)), ((-640, 1696), (-464, 1696)))             # a gap to jump down by
-squeeze((-1008, 1800), (-1008, 1848), (1, 0), 0, FRONT, FRONT)               # the stile, from the lane
+garden_wall()                                                                # the stile in it, from the lane
 # the slope down to the ravine; the stump of the bridge tower has the frame
 HILL = dict(floor=0, light=NIGHT, ftex="AJGRASS", **WILD)
 ajarmap.fitted(m, (-992, 2000, -96, 2400), [((-672, 2128, -608, 2192), dict(floor=48, side=STONE)),
@@ -504,10 +676,9 @@ front(((-400, 2000), (-96, 2000)), ((-96, 2000), (32, 2000)), ((32, 2000), (800,
 front(((-96, 2272), (-96, 2400)), ((-96, 2272), (32, 2272)), ((-96, 2400), (32, 2400)))   # the tower's stump
 recess((32, 2304), (32, 2368), (-1, 0), 0, 104, 201, plate=True)             # the hillside's frame
 # the ravine: steps out of it at the west end, a cave at the foot of the far bank
-# Its far bank west of the knoll has the cave in it, so nothing can lie on
-# top of it: the sky comes down to 48 along its foot instead (SHELF), and the
-# bank ends there, with the wood's tops over it.
-SHELF = dict(ceil=48, wall="AJ7XR")
+# Its far bank, either side of the knoll, is MAP28's since 2026-12-26 (map_return_hill.far_bank): open ground at 48 under
+# the sky, the wood's tops on it, the building's front along its whole north edge. The cave is under its west part:
+# roofed by 3D floors, as MAP28's (cave()). (Before, the sky came down to 48 along the bank's foot and hid all that.)
 
 
 def bridge_wreck():
@@ -543,23 +714,74 @@ def east_path(first=None):
 RAVINE_FLOOR = dict(floor=PIT, light=NIGHT - 20, ftex=ROCKF, **WILD)
 RAVINE_FIRST = len(m.sectors)
 fit((-992, 2400, 800, 2592), [
-    ((-992, 2576, -480, 2592), SHELF), ((-864, 2512, -704, 2592), SHELF),
-] + [
     ((-768 - 32 * i, 2400, -736 - 32 * i, 2464), dict(floor=PIT + 16 * (i + 1), ftex=PAVE, side=STONE))
     for i in range(8)] + [
-    ((-848, 2528, -720, 2592), low(PIT)),
+    ((-848, 2528, -720, 2592), dict(id=2922)),                               # the cave's porch (map_return_hill.PORCH_SLAB)
     ((200, 2464, 328, 2528), dict(ftex="AJWATER")),
 ] + bridge_wreck() + east_path(), above=LOOK and "AJ7XR", **RAVINE_FLOOR)
 east_path(RAVINE_FIRST)
-for a, b in (((-992, 2576), (-864, 2576)), ((-864, 2576), (-864, 2512)), ((-864, 2512), (-704, 2512)),
-             ((-704, 2512), (-704, 2576)), ((-704, 2576), (-480, 2576))):
-    m.line(a, b, mid="AJ7XT", midboth=True, upper="-", midraise=128)
-m.sector(rect(-896, 2608, -672, 2672), floor=PIT, ceil=PIT + 112, light=140, wall=CAVEW, ftex=ROCKF)
-m.sector(rect(-896, 2672, -672, 2800), floor=PIT, ceil=PIT + 112, light=140, wall=CAVEW, ftex=ROCKF,
-         special=1024)
-bolted((-816, 2592), (-752, 2592), (0, 1), PIT, CAVE, "A", "XG", line_id=307)
-ajarmap.unbolt(m, (-896, 2672), (-672, 2672), CAVE)
-ajarmap.stray_place(m, 1, (-896, 2704), (-896, 2768), (-1, 0), PIT, color=ROSE)
+
+
+def cave():
+    """The cave under the far bank's west part (secret), and the bank on both sides of the knoll, as MAP28 THEN has them
+    (map_return_hill: far_bank(), cave_door(), slabs()). The bank's top is open ground, so the cave, its porch and its
+    door are open to the sky by their sectors and roofed by 3D floors; the door's leaf is one too, its control sector
+    tagged CAVE. A bolted door as ajarmap.bolted's: drawn for good by the lever in the transit house, by crossing the
+    cave (a Stray door's arrival) or by USE from inside, but what moves is the leaf's underside: DRAWN, the control
+    sector's floor from -128 up to -32, heard as a door. The Stray place in its west wall (MAP28 has none) is roofed the
+    same way; behind its portal line the sky is no higher than the bank, or the open door would stand up out of it."""
+    import map_return_hill as hill
+    light = dict(knoll=NIGHT, ravine=NIGHT - 20, cave=140)
+    then = hill.THEN
+    room = dict(floor=PIT, ceil=512, ctex="F_SKY1", light=NIGHT, wall=CAVEW, ftex=ROCKF, id=hill.CAVE_SLAB[then])
+    m.sector(rect(*hill.CAVE1), **room)
+    m.sector(rect(*hill.CAVE2), special=1024, **room)
+    hill.cave_door(m, light, hill.LEAF[then], hill.PORCH_SLAB[then])
+    m.line((-816, 2608), (-752, 2608), playeruse=True, id=307, **DRAWN)
+    m.line((-896, 2672), (-672, 2672), playercross=True, **DRAWN)
+    # the control sectors: behind the front, where nobody comes, nearer to the lever than the door is (the leaf is heard
+    # from its control sector)
+    cx, cy = -816, 3008
+    hill.slabs(m, then, light, at=(cx, cy), cause=CAVE, moved=dict(soundsequence="DoorOpenNormal"))
+    # the Stray place: a recess 16 deep and the stub behind its portal line
+    first = len(m.sectors)
+    x1, x2, y1, y2, top = -912, -896, 2704, 2768, hill.WOOD_F
+    ajarmap.stray_place(m, 1, (x2, y1), (x2, y2), (-1, 0), PIT, color=ROSE)
+    trim, flat = m.sectors[first]["wall"], m.sectors[first]["ftex"]
+    m.sectors[first].update(ceil=512, ctex="F_SKY1", light=NIGHT, id=STRAY_SLAB)
+    m.sectors[first + 1].update(ceil=top, ctex="F_SKY1", light=NIGHT, id=STRAY_SLAB)
+    m.line((x1, y1), (x1, y2), dontpegbottom=True, upper="-", lower="-")     # its face stands on the floor
+    # the bank's trees go on over it, on the lines they stand on in MAP28: along its mouth, raised from the cave's floor to
+    # the bank's top, and along its south side, in one picture (`whole`) from the grid's x -992. None stands on a line
+    # against the stub (no sky over it): a strip of the bank 1 wide lies between, the stub's corner cut for it
+    trees = dict(mid="AJ7XT", midboth=True, dontpegbottom=True)
+    m.line((x2, y1), (x2, y2), midraise=top - PIT, **trees)
+    x0 = x1 - ajarmap.STUB
+    m.polys[first + 1] = [(x0, y1 + 1), (x0, y2), (x1, y2), (x1, y1), (x1 - 1, y1 + 1)]
+    m.sector([(x0, y1), (x0, y1 + 1), (x1 - 1, y1 + 1), (x1, y1)], floor=top, ceil=512, ctex="F_SKY1", ftex="AJ7XK",
+             light=NIGHT, wall=BACK, side="AJ7XR")
+    row = dict(trees, whole=((-992, y1), (x2, y1)))
+    m.line((-992, y1), (x0, y1), **row)
+    m.line((x0, y1), (x1, y1), **row)
+    for y, more in ((y1, row), (y2, {})):                                    # its reveals, from its roof down
+        m.line((x1, y), (x2, y), lower=trim, sideuser={"offsety_bottom": float(PIT + 96 - top)}, **more)
+    cy += 3 * 96
+    m.sector(rect(cx, cy, cx + 64, cy + 64), floor=PIT + 96, ceil=top, light=176, wall=CAVEW, ftex=flat, ctex="AJ7XK")
+    m.line((cx, cy), (cx, cy + 64), special=160, args=(STRAY_SLAB, 1, 0, 255), dontdraw=True)
+    for p, q in (((cx, cy + 64), (cx + 64, cy + 64)), ((cx + 64, cy + 64), (cx + 64, cy)), ((cx + 64, cy), (cx, cy))):
+        m.line(p, q, dontdraw=True)
+    # the banks, west and east of the knoll
+    hill.far_bank(m, light, BACK, hill.WOOD_XS, hill.WOOD_YS, hill.CAVE_DOOR, hole=(x0, y1, x2, y2))
+    hill.far_bank(m, light, BACK, hill.WOOD_E_XS, hill.WOOD_YS)
+
+
+BACK = FRONT or "AJBRICK"
+STRAY_SLAB = 2930                                                            # the Stray place's roof (map_return_hill's tags
+#                                                                              beside it: 2920 the cave's, 2922, 2925 the leaf)
+DRAWN = dict(special=37, args=(CAVE, 32, 32, 1))                             # Floor_MoveToValue: the leaf up to -32
+cave()
+
+
 # Where the hill ends the wood is below it: a bank of rock to stop at, the
 # tops of the trees over it, and beyond them the country under the stars.
 def horizon(path, first, last, **ends):
@@ -568,7 +790,7 @@ def horizon(path, first, last, **ends):
     is open. A wall there would rise to the sky's 512 with nothing beside it (a
     slab of firs 608 high alone among the stars, seen from the hill: Vadim,
     2026-11-25). So over the last 32 of an open end the sky comes down as it
-    does along the wood's far side: to 48 over the bank (the ravine's SHELF), to
+    does along the wood's far side: to 48 over the bank, to
     32 over the wood, and what closes the end is 16 of rock and the country."""
     sky = dict(ceil=512, ctex="F_SKY1", light=NIGHT, wall="AJ7XN")
     steps = [
@@ -606,23 +828,53 @@ def horizon(path, first, last, **ends):
                 m.line(a, b, mid=tex)
 
 
-BACK = FRONT or "AJBRICK"
-horizon([(800, 2000), (800, 2592), (416, 2592), (416, 2944)], BACK, BACK)    # east of the hill and of the knoll
+horizon([(800, 2000), (800, 2944)], BACK, BACK)                              # east of the hill and of the far bank
 # West of the hill the strips stop 16 short of the building's line: the lane
-# is behind it there, and strips ending on the lane's own end left that end
-# open (a slit of sky by the shed, and a way through the wall into the wood).
-horizon([(-992, 2592), (-992, 2016)], None, BACK)                            # west of the hill
-m.line((-992, 2000), (-992, 2016), mid=BACK)
-horizon([(-480, 2944), (-480, 2592)], BACK, None, end=(-1, 0))               # west of the knoll
+# is behind it there, and the garden wall at its north end is those 16.
+horizon([(-992, 2944), (-992, 2016)], BACK, "")                              # west of the hill and of the far bank (it ends on
+garden_north()                                                               # the building's front and on that wall)
+
+
+def night_front():
+    """The front along the hill's north edge never darker than 160 (map_return_hill.FRONT_NIGHT), as MAP28 THEN's."""
+    import map_return_hill
+    map_return_hill.night_front(m, 2944)
+
+
+KNOLL_LAMPS = [(-340, 2912), (-170, 2912), (110, 2912), (274, 2912)]
+
+
+def knoll_pools():
+    """The pools of light round the knoll's four lamps, on its grass and up the front, as light as MAP28 THEN's there (its
+    base 120 and fit()'s steps; the outermost, 145, is under this map's own 150)."""
+    import map_return_hill as hill
+    base = hill.LIGHT[hill.THEN]["knoll"]
+    return [((x - d, y - d, x + d, y + d), dict(light=base + up)) for d, up in ((80, 50), (48, 80))
+            for x, y in KNOLL_LAMPS] if DIM else []
+
+
+BLIND_LIT = 208                                                              # the two blinds, a lamp behind them
 # the knoll: VIOLET's far side looks back across the ravine at the frame
-fit((-480, 2592, 416, 2944), [
+fit((-480, 2592, 416, 2944), knoll_pools() + [
     ((128, 2880, 256, 2944), low()),
     ((-320, 2880, -192, 2944), low()),
     ((-416, 2720, -352, 2784), dict(floor=48, side=STONE)),
 ], above=FRONT, floor=0, light=NIGHT, ftex="AJGRASS", **WILD)
-windows(2944, (-128, 0, 320))                                                # the transit house
-front(((-480, 2944), (-320, 2944)), ((-192, 2944), (128, 2944)), ((256, 2944), (416, 2944)))
+# the building's front on the knoll is MAP28 THEN's (2026-12-26): the wood's green between its pale piers, two lit windows
+# painted, two barred ones by the house's door; those are the house's own there, here a blind is drawn behind their bars:
+# the astronomer and his company wait inside and are not to be seen, or shot, from the garden
+for s in (0, 320) if LOOK else ():
+    m.cut((s, 2944), (s + 64, 2944))
+    m.line((s, 2944), (s + 64, 2944), mid=T("YA"))
+for s in (-416, -160):
+    bars((s, 2944), (s + 64, 2944), (0, 1), 0, FRONT, thick=8)
+    m.line((s, 2952), (s + 64, 2952), mid=T("BL") if LOOK else "AJBOARD", lit=BLIND_LIT)
+    whole = m.lineprops[frozenset(((s, 2944), (s + 64, 2944)))]
+    xs = [s] + sorted({x + d for x, _ in KNOLL_LAMPS for d in (-80, -48, 48, 80) if s < x + d < s + 64}) + [s + 64]
+    for p, q in zip(xs, xs[1:]) if DIM and len(xs) > 2 else ():              # the bars one picture, where a pool ends in it
+        m.line((p, 2944), (q, 2944), **whole, sideuser={"offsetx_mid": float(p - s)})
 recess((160, 2944), (224, 2944), (0, 1), 0, far_id(VIOLET), 101, far_colour=VIOLET)
+night_front()
 # the transit house: two locks. BLUE, and the lever of the cave
 fit((-448, 2960, -64, 3280), [
     ((-288, 3088, -224, 3152), CASE),                                        # the transit instrument
@@ -631,7 +883,7 @@ fit((-448, 2960, -64, 3280), [
 pictures("T", 3280, (-384, -256))
 door((-288, 2944), (-224, 2944), (0, 1), 0, "A", "T", keys="34", line_id=303)
 m.cut((-448, 3088), (-448, 3152))
-m.line((-448, 3088), (-448, 3152), special=11, args=(CAVE, 32), playeruse=True, mid=f"AJ7LV{LOOK}" if LOOK else "AJLEVR", exact=True,
+m.line((-448, 3088), (-448, 3152), playeruse=True, **DRAWN, mid=f"AJ7LV{LOOK}" if LOOK else "AJLEVR", exact=True,
        id=308)
 
 # === the west wing: one lock, off the lane =========================================
@@ -841,14 +1093,14 @@ things(MEDIKIT, (712, 2536))                                                # (a
 things(SHELLBOX, (-960, 2560))
 things(SPHERE, (-720, 2760))
 things(CELLS, (-700, 2640), (-740, 2640))
-things(SPECTRE, (-800, 2740), angle=270)
+things(SPECTRE, (-800, 2740), angle=270, ambush=True)                       # (hears nothing: the cave's sector is open to the sky now)
 things(CANDLE, (-872, 2632), (-696, 2632))
 # the knoll: the house's garden
 things(REVENANT, (-100, 2700), (300, 2760), angle=270)
 things(IMP, (-300, 2660), (60, 2860), (360, 2640), angle=270)
 things(KNIGHT, (-150, 2840), angle=270)
 things(CHAINGUNNER, (380, 2800), angle=270)
-things(LAMP, (-340, 2912), (-170, 2912), (110, 2912), (274, 2912))
+things(LAMP, *KNOLL_LAMPS)
 things(MEDIKIT, (-440, 2900), (0, 2620))
 things(SHELLBOX, (-440, 2860))
 things(ROCKETBOX, (380, 2900))
