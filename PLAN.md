@@ -78689,3 +78689,6 @@ end (y 2016), once. The shed's leaf and the cave's are both special 37 now: `Wor
 "The bell rings" again (a sector stands behind its wall now, and the words were given to one-sided walls only). The trees over the stile's leaf stand 8
 behind the wall's: a piece on either side joins them (from the roof's edge the lane showed through the slit). MODE 91 has three views more, where the
 two meet, and a check of the bell's words: 34 views, 13 checks.
+Checks on the joined full build: solver 12 actions, 0 stuck; `pkgdiff.py`: MAP07, the two tasks' five pictures, `map07.zs` with its two lines, `ajar.zs`
+and the two test scripts, everything else and the classic package main's bytes; mapcheck 7, things 0, items 0, doorface 0; MODE 1 to the exit, MODE 3 16
+checks, MODE 91 13, 0 failed; MODE 2 79 views, MODE 90 10.
