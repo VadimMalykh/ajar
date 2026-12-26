@@ -353,9 +353,9 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
   fights that cannot be won on the supplies given (`budget.py` counts, nobody has fought).
   *Wired so far: MAP17, MAP30, since 2026-12-24 MAP21 and MAP29, since 2026-12-25 MAP20, MAP22, MAP23, MAP24, MAP27 and MAP28,
-  and since 2026-12-26 MAP19 (MODE 66)*
-  (`tools/fought.sh`; "The fought walk: MAP21's and MAP29's walks" and the seven walks' own sections, at the end); the
-  other maps not yet (25 needs its legs walked first).
+  and since 2026-12-26 MAP19 (MODE 66) and MAP25 (MODE 68)*
+  (`tools/fought.sh`; "The fought walk: MAP21's and MAP29's walks" and the walks' own sections, at the end); the
+  other maps not yet.
 - **A pistol start counted, map by map** (the rule in "Combat", Vadim 2026-12-25).
   **STOPPED, Vadim, 2026-12-26: no map is changed for a pistol start any more until he says so.** His words: "I'm not sure
   about pistol start. All that maps so far I always played from pistol start and all worked. Now you start changing and
@@ -376,8 +376,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   **MAP23** 4 (0 to 28 over its 20 orders), the whole house coming at his first shot, and 22 (0 to 46) if he is drawn to the big run's gateway at
   the start (not mended, on his word), **MAP24** 0 in all nine orders (nothing built
   for it; not yet held against fought runs), **MAP20** 8 in the walk's order, 8 to 73 over 1,024 (not mended, on his word; its fought walk: MODE 64),
-  **MAP19** 58 in the walk's order, 0 to 81 over 126 (not mended, on his word; its fought walk: MODE 66). The others
-  are not counted: 18, 25, 26 and 31 to 34 have no fought walk either; 1 to 16 were never counted. **C**.
+  **MAP19** 58 in the walk's order, 0 to 81 over 126 (not mended, on his word; its fought walk: MODE 66),
+  **MAP25** 589 in the walk's order, 589 to 616 over 20, with the rooms it does not go into left out (among them the launcher's and the plasma rifle's); 211 if he steps
+  into the offices beside the spine, 17 with every room gone into (told, not mended; its fought walk: MODE 68). The others
+  are not counted: 18, 26 and 31 to 34 have no fought walk either; 1 to 16 were never counted. **C**.
 - ~~**MAP23's fought walk (MODE 60): the hall's step failed in 1 run of 6** (2026-12-25)~~ **Done the same day** (task `fought-map23-hall`, "The
   fought walk: MAP23's hall step", at the end): the hand fetched the shells in the guards' antechamber from the hall, woke the guards and met them
   in the passage. Its errands keep out of there now until he stands inside.
@@ -78424,3 +78426,116 @@ MAP23 MODE 1 `guardsShutIn` in 1 run of 3.
 
 **Waits for his word:** whether MAP25 also shows them come through the machine by itself (Owed, MAP25); whether MAP28's box of
 shells on the 13th goes too.
+
+## The fought walk and the count: MAP25 (2026-12-26, task fought-map25; a worker on Opus for Claude on Fable)
+
+The next map on both tools, after MAP19's and MAP20's. Test code only: no map, nothing a player meets, no supply added, moved or proposed (the rule of 2026-12-26).
+
+**No blocker in the walk**: every leg of MODE 1 can be walked as the level is built, the seventeen fire doors shut THEN one by one by their own USE, the whole way south from Entryway AFTER by the ledge's lift. **Where he had nothing at all to fire** in the runs:
+at D1 and just behind it (stretch A NOW), in B and C NOW, and once at the foot of the north stair NOW. AFTER never. The count is short by 589 shells at 1.25, the way only.
+
+### The fought walk: MODE 68
+
+`TIMEOUT=7200 tools/fought.sh MAP25 68 <out>`; a run is 70,000 to 72,000 tics, about 45 minutes with other work on the machine. It wants `build/ajar-classic.pk3` (Entryway), as Vadim plays.
+
+**How it is wired** (`src/zscript/fought25.zs`). `AjarFoughtWalk.On()` names it, and `OpenDoorTest.WorldTick` (`map25.zs`) leaves for `FoughtTick` before any of its own: no god mode, no "no target", nobody held still, the ambushers kept. MODE 1 sets him down
+before each door, so MODE 68 has ops of its own (`FoWay`) in MODE 1's order, with its checks by their names where he walks to the same place. An op writes down errands (`Foot`, `Fetch`, `Bring`, `ShutThen`), `FoFeet` does them, and until
+they are done, and while the hand holds the walk, the ops' clock stands (as MAP19's). `foughtwalk.zs` has the one line in `On()` and a comment more; what the other modes run is untouched, so none was run again.
+- *The legs*: points and the ways between them (`FO_POINTS`, `FO_WAYS`), written once in NOW's coordinates and laid at each time they are at. A way may be a door (USE where it is shut), a drop, the ledge's lift, W3's stair (only while it is whole),
+  the turnstile (empty hands), or lead through a frame or portal (only while what hangs there leads there). No nearer for four seconds: looked for anew; in the three runs nothing was given up.
+- *The end*: BLUE hung AFTER in the brass frame, the `checks=` line, then on foot into its mouth: the level left for MAP27.
+- First tried with the monsters out (`EXTRA=-nomonsters`): 91 checks, 0 failed, out by the way out.
+
+**Three runs on skill 3**, each out of the level by its way out, 91 checks, 0 failed. f fights, d deaths, else the least health; n: fights that ended with nothing left to fire at what he saw; shells/bullets spent (no rocket and no cell was fired). An area is where the fight began:
+
+| Area | run 1 | run 2 | run 3 | killed by |
+|---|---|---|---|---|
+| the hall NOW (D1's doorway) | 10f d1 n1, 32/50 | 9f, 96 n1, 30/50 | 2f, 100, 8/0 | cacodemon |
+| A NOW | 4f d1 n1, 13/0 | 4f, 96, 8/12 | 18f d3 n2, 44/125 | hell knight 2, revenant, mancubus |
+| the dispensary NOW | 1f, 64, 5/0 | 1f, 100, 7/0 | 1f, 88, 7/0 | |
+| B NOW | 3f d2, 30/120 | 11f d2 n2, 61/128 | 4f d3 n2, 44/50 | hell knight 3, revenant 2, imp, cacodemon |
+| C NOW | 5f, 64, 28/28 | 7f d2 n3, 20/8 | 8f d1, 34/20 | hell knight 3 |
+| the strongroom's wing NOW | 1f, 99, 2/0 | 1f, 97, 3/0 | 1f, 89, 2/0 | |
+| D NOW | 3f, 69, 0/56 | 1f, 97, 0/8 | 1f, 97, 0/8 | |
+| the stair wing NOW | 4f d1, 27/0 | 4f, 64, 21/32 | 3f d1, 21/0 | hell knight 2 |
+| the floor above NOW | 11f d3, 26/0 | 7f d3, 16/6 | 8f d2, 31/8 | hell knight 7, demon |
+| the north stair NOW | 6f d4 n2, 45/146 | 5f d4, 46/0 | 5f d3, 50/93 | baron 3, chaingunner 3, imp 2, revenant 2, hell knight |
+| G and H NOW | 7f, 84, 22/0 | 7f, 100, 22/0 | 6f, 97, 18/0 | |
+| the specimen room NOW | 3f d3, 8/0 | 3f d1, 34/0 | 3f d2, 22/0 | hell knight 3, chaingunner 2, revenant |
+| the passage, Entryway, the vestibule AFTER | 12f, 198, 11/250 | 13f, 180, 17/230 | 28f, 144, 26/283 | |
+| H and G AFTER | 7f, 198, 26/0 | 7f, 59, 33/46 | 8f d2, 41/0 | revenant, imp |
+| F AFTER | 8f d3, 56/14 | 4f, 19, 30/0 | 6f d2, 12/12 | revenant 4, hell knight |
+| E AFTER | 5f d3, 23/0 | 5f d1, 21/0 | 3f, 100, 11/0 | revenant 2, chaingunner, demon |
+| D AFTER | 7f, 76, 22/20 | 8f d2, 44/0 | 12f d1, 49/0 | cacodemon, hell knight, chaingunner |
+| C AFTER | 3f, 96, 18/0 | 2f, 44, 14/0 | 5f, 22, 29/0 | |
+| B AFTER | 12f d2, 47/0 | 5f d2, 23/0 | 11f d3, 57/16 | baron 4, revenant 2, demon |
+| A AFTER | 4f d1, 31/0 | 12f, 82, 60/0 | 4f d1, 20/0 | hell knight 2 |
+| the hall AFTER | 2f d2, 16/0 | 2f d1, 32/0 | 4f d1, 42/0 | imp, revenant, baron, hell knight |
+| In all: fights, deaths, nothing left | 118, **26**, 4 | 118, **18**, 6 | 141, **25**, 4 | |
+
+Killed 337, 347, 352 (101, 100, 103 of them by each other), taken out by the tool's rule 63, 38, 47; alive and never met 115, 118, 109. Tics 69,842, 70,668, 72,027.
+What the hand picked up: shells 538, 568, 618, bullets 700, 544, 630, rockets 50, 50, 50, cells 300, 300, 300, health 507, 612, 561, armour 305, 301, 400. Spent: shells 488, 542, 568, bullets 684, 520, 616, no rocket, no cell. At the end it holds the super shotgun, the chaingun,
+the shotgun and the pistol with 50, 26, 50 shells, 66, 74, 64 bullets, 50 rockets and 300 cells: the launcher (the reading rooms NOW) and the plasma rifle (the canteen NOW) lie in rooms the way does not go into, so it never had a gun for the last two.
+
+- **Nothing left to fire**: 14 fights in the three runs, 6 of the 69 deaths among them. Twelve lie at the start: the doors D2 to D8 stand open NOW, so the first shots at D1 bring the spine to him (killed there and in A to C: imps, chaingunners, demons, spectres, revenants, hell knights, a cacodemon,
+  a mancubus, about half of them by each other) while he has the pistol's 50, the hall's shotgun and its box, and what the dead drop. The other two are run 1's at the foot of the north stair.
+- **Lost in all three**: B NOW; the floor above, once the yellow card is taken (its company: hell knights, demons, spectres, a baron); the foot of the north stair; the specimen room, once the red skull is taken; B AFTER; the hall AFTER, once BLUE is taken. At B NOW and the stair's foot he was low or dry in some of them; in the other four places he died with 22 to 48 shells in hand.
+- **What came THEN after him: nobody**, in any run: no fight THEN, and the walk's own watch (`FoCameThen`, a line `came THEN` for each) wrote none. The hand kills what it sees AFTER before it walks on, so nothing awake was near when he went back through the machine. (That they can come is MODE 16's check, which passes.)
+- **BLUE's company**: all 40 spawned; the 16 in the hall fought him there; of the 24 in the three wings, whose fire doors AFTER are shut by then, he met none in runs 1 and 3 on the way home and one monster (a revenant in G; whose, not looked into) in run 2.
+
+**What they cannot tell**: as MAP19's (no cover, one order, no rooms off the way), and here more: he is lifted from 26, 18 and 25 deaths, and 148 monsters were taken out after a second death at one place.
+
+### The count: `tools/ammocount/map25.py`
+
+As MAP19's (`map22.py`'s reckoning, `map29.py`'s geometry); the legs are laid on the fought walk's own points, read out of `fought25.zs`. On the classic package's MAP25, things and monsters from the built map. How to run it: `tools/ammocount/README.md`. It has no `mend`.
+
+**How it takes the three times.** NOW a region's monsters and supplies are there only while the region is Doom's, so each leg has the doors THEN as his work has left them (`needs` holds this against the door model at every part). THEN has no monster and nothing to fire (the theatre's cloakroom, off the way,
+has a backpack). What is awake AFTER follows him THEN since the pocket was taken out: such a monster is counted once, where he first meets it AFTER, wherever it is then killed, and THEN adds neither a monster nor a shell. Two readings: *as seen* (each at the leg that first has it in sight within 1024) and,
+hardest, *all come* (the whole spine NOW at his first leg in it, the whole spine AFTER on him at the vestibule's steps, before he has anything of what lies in it: they may as well follow him THEN).
+
+**Orders**: 20 (RED before the red skull, the red skull before the stores' key; the yellow card and the theatre's key anywhere): exactly the ones the door model lets through of 120.
+
+**The way asks** 354 monsters, 55,420 of health = 792 shells, against 1,035 shells' worth lying and dropped on it, of which 35 rockets and 1,000 cells he has no gun for; with the rooms he passes and does not enter, whose monsters see him, 64,570 are asked.
+Skill 3, from the pistol and 50 bullets, short by, in shells: the walk's order (the least and the most over the 20):
+
+| | 1.25 | 1.6 | 2.0 |
+|---|---|---|---|
+| **the way only, as seen** | **589 (589 to 616)** | 903 (883 to 927) | 1243 (1216 to 1282) |
+| he steps into the offices beside the spine for what he sees in them | 211 (203 to 225) | 501 (478 to 529) | 840 (819 to 880) |
+| these, and every room off the way gone into (and its monsters) | 17 (10 to 18) | 79 (79 to 105) | 174 (174 to 191) |
+| the way only, BLUE's 24 in the wings never come | 507 (507 to 533) | 796 (776 to 820) | 1109 (1082 to 1148) |
+| the way only, all come | 656 (644 to 679) | 988 (968 to 999) | 1348 (1344 to 1369) |
+| all come, the offices | 469 (468 to 492) | 788 (767 to 788) | 1126 (1121 to 1146) |
+| all come, the offices and every room | 160 (148 to 179) | 396 (349 to 411) | 676 (607 to 697) |
+
+On skills 1, 2 and 4, the way only as seen at 1.25: 53, 317, 591.
+- *Where, in the walk's order at 1.25*: down the north stair 34, G and F NOW 77, E to A NOW 67, F to H NOW 12; AFTER H 10, G 18, F 51, E 49, D 26, C 60, B 18, A 36, and home with BLUE 131. All come: 110 in A NOW, 333 at the vestibule's steps AFTER.
+- *One room alone*: the canteen NOW (the plasma rifle) 244, the reading rooms NOW (the launcher) 526; each of the others 571 to 587.
+- *Against the runs*: the hand takes what lies within 512 of him, so it goes into the offices, and it never fired its last AFTER; it was dry in A to C NOW, which only the reading "all come" has. The count kills all it meets; in the runs a hundred were killed by each other and 38 to 63 were taken out by the tool.
+
+**Checks.** A full build of the committed code: exit 0. `tools/pkgdiff.py` against main's packages (fa32de9f): `ajar.pk3` 8,682 entries identical, `zscript.zs`, `foughtwalk.zs`, `map25.zs` differ, `fought25.zs` is new; `ajar-classic.pk3` identical, all 495. No map differs.
+MAP25's modes on that package, 0 failed: MODE 1 (131 checks), 2 (23), 3 (23), 4 (17), 6 (22), 7 (5), 8 (28), 9 (91), 10 (91), 13 (13), 14 (9), 15 (45), 16 (12), 17 (4), 18 (19), 19 (13), 20 (41), 21 (51), 23 (11), 40 (16): the numbers of before; the views 0, 5, 11, 12, 22, 30 ran to their end.
+
+## Where the session "MAP25's fought walk and count" of 2026-12-26 left off (Claude on Fable)
+
+Started by "Continue from session "MAP20 mend and fought walks""; one worker on Opus. Its section is the one above.
+
+**Done, merged** (`fought-map25`): MAP25's fought walk (MODE 68, `src/zscript/fought25.zs`) and its count
+(`tools/ammocount/map25.py`). Test code only: the package differs from the one before in zscript alone, no map changed.
+A run of MODE 68 takes about 45 minutes on a busy machine: `TIMEOUT=7200`.
+
+**Told to Vadim, nothing mended, nothing proposed:** the count is short by 589 on the way only (589 to 616 over its 20
+orders), 211 with the offices beside the spine, 17 with every room gone into; the way does not enter the rooms of the
+launcher and the plasma rifle. Three fought runs each reached the exit (18 to 26 deaths); 4, 6 and 4 fights ended with
+nothing to fire, all NOW (D1's doorway, the stretches A, B, C, the north stair's foot), none AFTER. No step of the walk
+is a blocker. In no run did anything come THEN after him (the hand kills what it sees before it goes back; MODE 16
+still proves they can).
+
+**Next, startable without his word:** nothing. Not counted and without a fought walk: 18, 26, 31 to 34; 1 to 16 never
+counted. Whether more walks and counts are made is his to say.
+
+**Waits for his word:** whether more walks and counts are worth making; whether MAP25 shows them come through the
+machine by itself (Owed, MAP25); whether MAP28's box of shells on the 13th goes too.
+
+**Seen, not mended** (from the session before, still so): MAP30 MODE 27 `godsMancubusHitsTheStage` fails in some runs;
+MAP23 MODE 1 `guardsShutIn` in 1 run of 3.
