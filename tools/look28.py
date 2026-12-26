@@ -38,7 +38,8 @@ The slots (the functions below that read them say more):
           this wall; THEN the low road's mouth is open in it 64..160 down from the top), THEN shopdoor
           (96 by 256: the shop's locked door in this wall, the leaf its lowest 96), north, south, west [(from, to,
           name)] pieces of those walls (x or y in map_return_depot's numbers), bodies, planes; NOW broken (16 by 256), if
-          wanted: the wall's thickness at the two ends of the shop's breach
+          wanted: the wall's thickness at the two ends of the shop's breach, and inner [(p, q, name, part, top)] the walls inside it,
+          the ruin's: p on the left as one faces it, part and top as Place.wall's (top the first row's height)
   WAY     windows dict(at [(side, y1, y2)], sill, head, deep, frame, night, side, flat), pictures [(side, y1, y2, name)],
           bodies, planes; side "w" or "e"; windows may name `under`, a picture for the wall under them (a dado that runs on)
   STORE   niche dict(box, floor, flat, side, layers [(y, name)], back, cheek) behind the counter, pictures [(wall, from, to,
@@ -426,6 +427,8 @@ def lane(look, c, D, when, picture="AJQB"):
     for a, b, name in S.get("west", ()):                                  # faced westward: left is south
         c.cut((x1, a), (x1, b))
         P.wall((x1, a), (x1, b), name)
+    for p, q, name, part, top in S.get("inner", ()):                      # the ruin's walls: their boards are in the pictures
+        P.wall(p, q, name, part, top, force=True)
     a, b = (x1, D.TUNNEL[1]), (x1, D.TUNNEL[3])
     for part in ("mid",) if when == NOW else ("top", "bottom"):             # the hoist's rails; THEN round the road's mouth
         P.wall(a, b, S["rails"], part, force=True)

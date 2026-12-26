@@ -586,6 +586,10 @@ th = t.then
 # end, the way brightening toward it in steps of 6 across the whole width (no band on the walls), the door the
 # brightest thing seen from the covered way's far end
 END_LAMP = (-256, 3304)
+# The engine draws a wall that runs east-west 16 darker and one that runs north-south 16 lighter; at the ways' 112 the first
+# were black from a few steps off (the covered way's end, the corridor's behind it; 2026-12-26). These have 32 more: as
+# light as the long walls beside them. (The corridor by the rig's room has the same, END_WALLS.)
+WAY_ENDS = LIGHT["covered"][THEN] + 32
 END_RAMP = [((COVERED[0], COVERED[1], COVERED[2], COVERED[1] + 112 - 8 * k), 112 + 6 * (k + 1)) for k in range(14)]
 
 
@@ -593,11 +597,14 @@ END_RAMP = [((COVERED[0], COVERED[1], COVERED[2], COVERED[1] + 112 - 8 * k), 112
 lit_way(th, W_CORR, [(-208, 3968), (-320, 3968)], **CORRIDOR, light=LIGHT["way"][THEN])
 lit_way(th, S_LEG, [(-304, 3824), (-304, 3712)], **CORRIDOR, light=LIGHT["way"][THEN])
 th.room(BACK_DOOR, floor=0, ceil=128, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", light=LIGHT["way"][THEN])
-th.line((-320, 3632), (-224, 3632), upper=CO, dontpegtop=True)
+th.line((-320, 3632), (-224, 3632), upper=CO, dontpegtop=True, lit=WAY_ENDS)
 lit_way(th, COVERED, [(-256, 3560), (-256, 3448)], wall=CO, ftex=FC, ctex=KC, ceil=128, light=LIGHT["covered"][THEN],
         more=dress28.glow(END_LAMP, END_RAMP),
         bodies=look28.way(LOOK28, th, COVERED, CO, 256, LIGHT["covered"][THEN]) if LOOK28 and LOOK28.spec("way") else ())
-th.line((-320, 3616), (-224, 3616), upper=CO, dontpegtop=True)
+th.line((-320, 3616), (-224, 3616), upper=CO, dontpegtop=True, lit=WAY_ENDS)
+for a, b in (((-224, 3616), (-192, 3616)), ((-384, 3632), (-320, 3632)),          # the walls across the ways, beyond the pools:
+             ((-384, 4032), (-144, 4032)), ((-224, 3904), (-144, 3904))):        # black from the covered way's far end
+    th.line(a, b, lit=WAY_ENDS)
 th.thing(*L(LAMP13), HILL.TECHLAMP)                                         # STAGE 2: the lamp by the west doorway
 
 # === STAGE 2: the hill (tools/map_return_hill.py) ======================================================================

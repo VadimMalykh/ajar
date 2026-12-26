@@ -394,6 +394,10 @@ HOLE_LIGHT = 212
 WATER = [(752, 3284, 880, 3328), (776, 3270, 864, 3292), (848, 3296, 904, 3344), (736, 3304, 784, 3328)]
 TOPPLED = ((784, 3256, 848, 3328), 2)    # the rack RACKS[2] (784..848 on the north wall), lying where it fell
 NOW_CRATES = (36, 32, 24, 36)           # the crates' heights NOW (THEN 48): sunk to heaps of board
+# Each side of a crate has a picture as wide as itself (tools/gfx_return_mends.py), laid whole over what cuts it (2026-12-26:
+# a picture of 64 on sides of 32 to 48 began anew at every pool's edge, and PORTERS read "P", "POR"); of CRATES in their
+# order: (its south and north sides, its west and east ones), T after it THEN, N NOW
+CRATE_FACES = (("AJ28ME", "AJ28ME"), ("AJ28MF", "AJ28MF"), ("AJ28MJ", "AJ28MK"), ("AJ28ML", "AJ28ML"))
 NOTICE = ((1008, 3136), (1056, 3136))      # THEN: the hoist's notice beside its button (gfx_return_hill.hoist_notice)
 CTRL_SILL = (CTRL_AT[0], CTRL_AT[1] + 96 * 3)          # the sill's control sector at each time (slabs()' row, the 4th)
 
@@ -1217,6 +1221,7 @@ def cellar(tmp, when, L, look=None, dy=0):
                        light=li["base"], **room)
     else:
         cellar_now(tmp, room, look, lk, dy)
+    cellar_faces(tmp, then)
     if then:
         tmp.sector(rect(*CELLAR_FOOT), floor=CAR_HOME, ceil=CAR_HOME + 144, light=li["base"], **ramp)
         for (box, f), c in zip(RAMP_STEPS, RAMP_CEILS):
@@ -1243,6 +1248,18 @@ def cellar(tmp, when, L, look=None, dy=0):
         for p, q, name, *more in lk.get("pictures", ()):                # pieces that wear a picture of their own
             tmp.cut(p, q)
             P.wall(p, q, name, *more)                                   # (more: part, top)
+
+
+def cellar_faces(tmp, then):
+    """The sides of the cellar's crates (CRATE_FACES) and racks, each one picture from its own end over every cut."""
+    racks = [box for k, box in enumerate(RACKS) if then or k != TOPPLED[1]] + ([] if then else [TOPPLED[0]])
+    faces = [(box, None, None) for box in racks]
+    faces += [(box, *(name + "NT"[then] for name in names)) for (box, _), names in zip(CRATES, CRATE_FACES)]
+    for (x1, y1, x2, y2), face, end in faces:
+        for a, b, tex in (((x1, y1), (x2, y1), face), ((x1, y2), (x2, y2), face), ((x1, y1), (x1, y2), end), ((x2, y1), (x2, y2), end)):
+            if a[1] == b[1] and a[1] in (CELLAR[1], CELLAR[3]) or a[0] == b[0] and a[0] in (CELLAR[0], CELLAR[2]):
+                continue                                                # (against the cellar's wall)
+            tmp.line(a, b, exact="lower", **(dict(lower=tex) if tex else {}))
 
 
 class PadCells:
