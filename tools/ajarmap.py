@@ -1041,6 +1041,9 @@ def bus_body(m, x, y, *, sky, tag, control, floor=0, livery="B", stub_sky=True):
                 continue
             m.cut(a, b)
             m.line(a, b, lower=m.sectors[i]["wall"], upper=m.sectors[i]["wall"])
+            own = m.lineprops[frozenset((a, b))]
+            if own.get("mid") == PLATE_JAMB:                    # a frame's jamb with the plate (recess(plate="jamb")):
+                own.update(lower=own.pop("mid"), lowery=BUS_H - DOOR_H)     # laid from the lintel, as in a wall
     for k, ((bottom, flat, light, wall), t) in enumerate(sorted(heads.items(), key=lambda kv: kv[1])):
         cx, cy = control[0], control[1] + 96 * k
         m.sector(rect4(cx, cy, cx + 64, cy + 64), floor=bottom, ceil=floor + BUS_H, light=light, wall=wall,
