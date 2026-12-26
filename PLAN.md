@@ -77578,6 +77578,34 @@ C's brim is 100: dry at every level. The nearest imps stand 75 (2400, 728) and 1
 
 He comes out of the cells' fight with 8 shells, 32 bullets and 54 cells, where he had nothing he could fire.
 
-**Checks so far.** `tools/build.py`: exit 0. `tools/pkgdiff.py`, `ajar.pk3` against main's (b2ea068c): `maps/MAP20.wad` two things more, 8,605 other entries identical. mapcheck 0 problems, thingcheck the same 3 lines, itemcheck 0, as main's.
-**The classic package does not build yet**: `tools/map_parts.py` level20 asserts that the level with the cistern's wing is not poorer than the plain level, and the plain level is richer now: ammunition 75,050 against 35,660 of health, x2.1046; with the wing
-78,450 against 37,310, x2.1027. It lacks 73 of damage, one clip. So MODES 1, 2 and 64 have not been run.
+**The classic package: a clip more in the cistern's wing** (`tools/map_parts.py`, `SUPPLIES20`; decided by Claude on Fable). `level20` asserts that the level with the wing is not poorer than the level without it, in ammunition against health.
+The two things made the plain level richer (75,050 against 35,660, x2.1046) and the wing's stood at x2.1027. The clip (2007) lies at (1640, 1200), on the cistern's walk by the foot of the stair (floor 16, dry), in the row between a stimpack
+(1600, 1200) and the box of rockets (1680, 1200), 40 from each, 105 from the nearest wall: now 78,550 against 37,310, x2.1053. Off the counted way.
+
+**The fought walk again** (`RUNS=3 tools/fought.sh MAP20 64`, twice). Six runs, each out to MAP21, no check failed. First three with the walk as it was. In all three he was still dry behind the yard gate, so the launcher's fetch
+came in, as decided before: once the yard gate is raised `FoughtWay` goes to it (point `rl`, 4160, 448), over the rim down into the full tank and up onto the catwalk, before the leaf is fetched and the yard entered. One check more, `launcherFetched`: 108.
+
+| | before the mend (2026-12-25) | the rifle and the box, runs 1, 2, 3 | and the launcher fetched, runs 1, 2, 3 |
+|---|---|---|---|
+| tics | 56,000 to 66,000 | 59,766, 64,210, 60,474 | 62,369, 55,185, 59,913 |
+| fights | 114, 108, 128 | 105, 99, 138 | 136, 106, 118 |
+| deaths | 15, 11, 17 | 12, 13, 11 | 9, 11, 13 |
+| fights with nothing left to fire | 11, 2, 16 | 4, 10, 4 | **0, 2, 2** |
+| deaths in such | 7, 1, 8 | 0, 5, 0 | **0, 0, 0** |
+| spent, shells/bullets/rockets/cells | 418 to 428/625 to 655/0/0 | 391/385/0/543, 381/449/0/570, 404/427/0/530 | 391/431/39/315, 321/285/51/197, 366/447/48/429 |
+| in hand at the end | 0/0/70/600, all three | 16/298/70/97, 32/206/70/70, 12/248/70/110 | 29/334/33/325, 80/390/21/443, 49/298/24/211 |
+
+- *The cooling hall run dry*, where the count had its 8: he is not once out of ammunition there in the six. The rifle's 60 cells go in the hall's first fight in five of them, in one already in step 12, by the cistern.
+- *The last fight* (the night room, the machine hall), dry in all three before, is never dry now: 110 to 257 cells are fired there.
+- *Behind the yard gate*, the rifle alone: dry in all three (run 2 from the gangway on, and once more at the lock). It is still the siege at the gangway that empties him (the hand stands and shoots at all that comes from the yard: 49 to 112 shells, 16 to 214 bullets),
+  and the yard's cells lie beyond the fight. With the launcher: never dry in the yard or at the lock.
+- *What is left dry with the launcher fetched*: run 2, two fights in the pump corridor (steps 10 and 11), before the super shotgun and before either new thing; run 3, two in the boiler house at the end of that siege (126 shells and 268 bullets gone), before he
+  has the launcher. No death in any of the four.
+- *The deaths that stay*, with the launcher all of them with something to fire in hand: the plunge bath's cacodemons (2 in five of the six runs, 1 in the other), the passage, the archviles behind the gate and in the night room. Three are his own rockets (the lower yard in runs 1 and 3, the tunnel in run 2).
+- So the runs with both weapons bear the count out: he ends with ammunition of every kind in hand. Who walks past the launcher can still run dry behind the yard gate.
+
+**Checks.** The plain build, into the task's scratch folder: exit 0 (44 minutes at load 30 to 50); the generator's and the wing's asserts passed. After it only the launcher's fetch in `map20.zs` changed; the last three runs had it put into the package.
+- `tools/pkgdiff.py` against main's packages (built 02:10): `ajar.pk3`: `maps/MAP20.wad` two things more; `cvarinfo.txt`, `foughtwalk.zs`, `map23.zs` differ because main took `fought-map23-hall` meanwhile, not merged in here. `ajar-classic.pk3`: `maps/MAP20.wad` alone, three things more.
+- The count on both built TEXTMAPs, with the wing and without: the same figures, the table above.
+- mapcheck 0 problems, thingcheck the same 3 lines as main's, itemcheck 0.
+- MAP20 MODE 1: 124 checks, 0 failed; MODE 2: 40 checks, 0 failed; both on the built package and again with the changed `map20.zs`. MODE 64: above.
