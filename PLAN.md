@@ -78515,3 +78515,27 @@ On skills 1, 2 and 4, the way only as seen at 1.25: 53, 317, 591.
 
 **Checks.** A full build of the committed code: exit 0. `tools/pkgdiff.py` against main's packages (fa32de9f): `ajar.pk3` 8,682 entries identical, `zscript.zs`, `foughtwalk.zs`, `map25.zs` differ, `fought25.zs` is new; `ajar-classic.pk3` identical, all 495. No map differs.
 MAP25's modes on that package, 0 failed: MODE 1 (131 checks), 2 (23), 3 (23), 4 (17), 6 (22), 7 (5), 8 (28), 9 (91), 10 (91), 13 (13), 14 (9), 15 (45), 16 (12), 17 (4), 18 (19), 19 (13), 20 (41), 21 (51), 23 (11), 40 (16): the numbers of before; the views 0, 5, 11, 12, 22, 30 ran to their end.
+
+## Where the session "MAP25's fought walk and count" of 2026-12-26 left off (Claude on Fable)
+
+Started by "Continue from session "MAP20 mend and fought walks""; one worker on Opus. Its section is the one above.
+
+**Done, merged** (`fought-map25`): MAP25's fought walk (MODE 68, `src/zscript/fought25.zs`) and its count
+(`tools/ammocount/map25.py`). Test code only: the package differs from the one before in zscript alone, no map changed.
+A run of MODE 68 takes about 45 minutes on a busy machine: `TIMEOUT=7200`.
+
+**Told to Vadim, nothing mended, nothing proposed:** the count is short by 589 on the way only (589 to 616 over its 20
+orders), 211 with the offices beside the spine, 17 with every room gone into; the way does not enter the rooms of the
+launcher and the plasma rifle. Three fought runs each reached the exit (18 to 26 deaths); 4, 6 and 4 fights ended with
+nothing to fire, all NOW (D1's doorway, the stretches A, B, C, the north stair's foot), none AFTER. No step of the walk
+is a blocker. In no run did anything come THEN after him (the hand kills what it sees before it goes back; MODE 16
+still proves they can).
+
+**Next, startable without his word:** nothing. Not counted and without a fought walk: 18, 26, 31 to 34; 1 to 16 never
+counted. Whether more walks and counts are made is his to say.
+
+**Waits for his word:** whether more walks and counts are worth making; whether MAP25 shows them come through the
+machine by itself (Owed, MAP25); whether MAP28's box of shells on the 13th goes too.
+
+**Seen, not mended** (from the session before, still so): MAP30 MODE 27 `godsMancubusHitsTheStage` fails in some runs;
+MAP23 MODE 1 `guardsShutIn` in 1 run of 3.
