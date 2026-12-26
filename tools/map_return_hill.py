@@ -1134,9 +1134,15 @@ def cellar(tmp, when, L, look=None, dy=0):
     if then:
         main = LANDING_BOX[0]
         deck = dict(landing, ftex=LANDING_FLOOR[THEN])
-        ajarmap.fitted(tmp, main, lamp(main, (1000, 3048), li), floor=CAR_TOP, ceil=top, light=li["base"], **deck)
+        extra = look.bodies(lk.get("landing", ()), CAR_TOP, li["base"]) if lk else []      # (a look's bodies there)
+        inside = lambda b: [((max(r[0], b[0]), max(r[1], b[1]), min(r[2], b[2]), min(r[3], b[3])), ch) for r, ch in extra    # noqa: E731
+                            if r[0] < b[2] and b[0] < r[2] and r[1] < b[3] and b[1] < r[3]]
+        ajarmap.fitted(tmp, main, lamp(main, (1000, 3048), li) + inside(main), floor=CAR_TOP, ceil=top, light=li["base"], **deck)
         for box in LANDING_BOX[1:]:
-            tmp.sector(rect(*box), floor=CAR_TOP, ceil=top, light=li["base"], **deck)
+            if inside(box):
+                ajarmap.fitted(tmp, box, inside(box), floor=CAR_TOP, ceil=top, light=li["base"], **deck)
+            else:
+                tmp.sector(rect(*box), floor=CAR_TOP, ceil=top, light=li["base"], **deck)
         tmp.cut(*HOIST_BUTTON, *NOTICE)
         tmp.line(*HOIST_BUTTON, special=130, args=(HOIST_TID,), playeruse=True, repeatspecial=True,
                  mid=lk["button"] if lk else "AJ28HCL",
@@ -1148,7 +1154,7 @@ def cellar(tmp, when, L, look=None, dy=0):
             tmp.line((x1, GATE_Y), (x2, GATE_Y), mid="AJ28HGA", midboth=True, blocking=True, dontpegbottom=True,
                      special=130, args=(LOCKED,), playeruse=True, playeruseback=True, repeatspecial=True, **gate)
     else:
-        slab = dict(landing, ftex=LANDING_FLOOR[NOW], side="AJ28HBE")
+        slab = dict(landing, ftex=LANDING_FLOOR[NOW], side=(lk or {}).get("fallside", "AJ28HBE"))
         b, f = FALL_SOUTH
         tmp.sector(rect(*b), floor=f, ceil=top, light=FALL_LIGHT, **slab)
         for poly, f, light, sky in FALL:
@@ -1156,7 +1162,11 @@ def cellar(tmp, when, L, look=None, dy=0):
                        **(dict(slab, ctex="F_SKY1") if sky else slab))
     tmp.line((880, 3016), (880, 3040), blocking=True)
     # the sill (NOW its stub): open from the cellar's floor to the road's ceiling, the 3D floor in it
-    tmp.sector(rect(*SILL), floor=CAR_HOME, ceil=top, light=li["base"] if then else FALL_LIGHT, id=SLAB[when], **under)
+    sill = dict(under, floor=CAR_HOME, ceil=top, light=li["base"] if then else FALL_LIGHT, id=SLAB[when])
+    if then and inside(SILL):
+        ajarmap.fitted(tmp, SILL, inside(SILL), **sill)
+    else:
+        tmp.sector(rect(*SILL), **sill)
     x, y = CTRL_SILL
     tmp.sector(rect(x, y, x + 64, y + 64), floor=SILL_UNDER, ceil=CAR_TOP, light=li["base"], wall="AJ28HBE" if not then
                else landing["wall"], ftex=lk["ceil"] if lk else "AJCEIL", ctex=LANDING_FLOOR[when])
@@ -1184,11 +1194,11 @@ def cellar(tmp, when, L, look=None, dy=0):
             furniture.append((box, dict(side="AJ28HKS", ftex="AJ28HKF", floor=CAR_HOME + hgt)))
         lamps = [f for at in CELLAR_LAMPS[when] for f in lamp(CELLAR, at, li)]
         if lk:
-            furniture += look.bodies(lk.get("bodies", ()), CAR_HOME, li["base"])
+            furniture += look.bodies(lk.get("bodies", ()), CAR_HOME, li["base"], dy)
         ajarmap.fitted(tmp, CELLAR, lamps + furniture, floor=CAR_HOME, ceil=CAR_HOME + 144,
                        light=li["base"], **room)
     else:
-        cellar_now(tmp, room, look, lk)
+        cellar_now(tmp, room, look, lk, dy)
     if then:
         tmp.sector(rect(*CELLAR_FOOT), floor=CAR_HOME, ceil=CAR_HOME + 144, light=li["base"], **ramp)
         for (box, f), c in zip(RAMP_STEPS, RAMP_CEILS):
@@ -1370,7 +1380,7 @@ def heap_pieces(cells, heap=None, layers=None):
     return done
 
 
-def cellar_now(tmp, rock, look=None, lk=None):
+def cellar_now(tmp, rock, look=None, lk=None, dy=0):
     """The goods cellar NOW (the dressing, 2026-12-11): see HOLE, HEAP, DAY_RINGS, WATER, TOPPLED, NOW_CRATES, DAMP.
     Every body where THEN's stands (the racks, the crates, the fittings); the heap and the toppled rack clear of the
     walks (the fall's foot x 912..1000, the access x 880..944) and of the company's places."""
@@ -1388,7 +1398,7 @@ def cellar_now(tmp, rock, look=None, lk=None):
     for (box, _), hgt in zip(CRATES, NOW_CRATES):
         feats.append((box, dict(side="AJ28BKH", ftex="AJ28BKT", floor=CAR_HOME + hgt)))
     if lk:
-        feats += look.bodies(lk.get("bodies", ()), CAR_HOME, dim)
+        feats += look.bodies(lk.get("bodies", ()), CAR_HOME, dim, dy)
     feats.append((HEAP_PAD, {}))
     feats.append((HOLE, dict(ceil=FALL_SKY, ctex="F_SKY1", light=HOLE_LIGHT)))
     for x, y in CELLAR_LAMPS[THEN]:                                     # THEN's fittings, dead

@@ -27,12 +27,13 @@ The slots (the functions below that read them say more):
   CELLAR  wall (64 by 144: the cellar's bay, laid from the corner's middle so that each wall has whole bays), raw (tile,
           96: landing, ramp), plain (tile, 96, repeats: under the landing, the way under the sill), shaft (tile, 96,
           repeats), riser (tile, the ramp's rises), floor, landfloor (flat, the hoist's bay), ceil, rampceil (flats);
-          bodies; NOW also hole (tile, 176: the fallen bay's edge), heap dict(B, E: 64 square faces; T, W: flats), light (how dark
-          it gets away from the hole: 116 as it is); THEN also button (32 by 96), notice (48 by 96): the hoist's call button
+          bodies; NOW also hole (tile, 176: the fallen bay's edge), heap dict(B, E: 64 square faces; T, W: flats), fallside (tile, 96: the
+          fallen landing's broken sides), light (how dark it gets away from the hole: 116 as it is); THEN also button (32 by 96), notice (48 by 96): the hoist's call button
           and its notice on the landing's wall
           both, if wanted: pictures [(p, q, name, part, top)] pieces of any wall of the cellar, the landing or the ramp in
           map_return_hill's numbers, p on the left as one faces it (part "mid" if left out, or "top" / "bottom"; top the
           height of the picture's first row, the room's ceiling if left out)
+          THEN also landing, bodies in the hoist's landing and over its sill, from the landing's floor (hung ones: nothing solid)
   LANE    wall (tile, 256: the whole height, the sky to the ground), ground (flat), rails (96 by 256: the hoist's rails on
           this wall; THEN the low road's mouth is open in it 64..160 down from the top), THEN shopdoor
           (96 by 256: the shop's locked door in this wall, the leaf its lowest 96), north, south, west [(from, to,

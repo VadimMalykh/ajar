@@ -595,7 +595,7 @@ def _build(m, t, look=None):
         lk = look.spec("lane", c.when) if look else None                          # (the lane in a look: its walls at the end)
         if lk:
             base.update(wall=lk["wall"], ftex=lk["ground"])
-            feats += look.bodies(lk.get("bodies", ()), BL, lt) + look.planes(lk.get("planes", ()), c)
+            feats += look.bodies(lk.get("bodies", ()), BL, lt, c.dy) + look.planes(lk.get("planes", ()), c)
         first = len(m.sectors)
         for box in ((bx1, by1, BACK_SPLIT, by2), (BACK_SPLIT, by1, bx2, by2)):
             ajarmap.shaped(c, box, within(feats, box), **base)
