@@ -77850,3 +77850,12 @@ and 7 (MAP07), thingcheck 0 and 0, itemcheck 2 and 0. Against main's package onl
 `textures.txt` and AJ28 pictures differ, with main's own three files. Pack 2 (4f8eeb07, the one merged) differs from pack 1 by those three
 files alone; on it MODE 7 102 checks, 0 failed, and MODE 54 once 54 checks with 3 failed and once 140 with 0 failed: main's package fails
 the same three at the same door ("Owed", "All maps from 17 on": MAP28's fought walk).
+
+**The turn's round (2026-12-26, pack 3, 5a50376, the one merged).** The turn brought `bus-ends`, `map10-key2-needed`, `map22-bones-check` and
+`stair-sides`. On the package: MAP28 MODE 3 140 checks, 5 16, 7 102, 9 66, 10 127, 14 16, 31 27, 0 failed in each; the views 6, 8, 12, 17, 28
+to their end; MAP07 MODE 1 to the exit, 2 79 views, 3 6 checks, 0 failed. mapcheck 16 / 7, thingcheck 0 / 0, itemcheck 2 / 0.
+`bandcheck.py --stairs`: MAP28 4, MAP07 0, as main's, none on the new steps: the pass takes the court's steps as a flight at both times and
+draws their side as one wall with level bands. **The worn path is not a flight to that pass** (its edges are ragged), so its side is as this
+task left it, upright slabs of rock each with its own marks; plain `bandcheck.py` counts MAP28 226 against main's 218 and MAP07 54 against
+42, nearly all the path's fifteen offsets of 8 where it had seven of 16, MAP07's other four at the wreck's new heights. Against main's package
+(8a868f1a) only MAP07, MAP28, `map28.zs`, `map28hilltest.zs`, `textures.txt` and AJ28 pictures differ.
