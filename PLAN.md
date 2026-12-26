@@ -78085,9 +78085,42 @@ At the end he holds 18, 6, 12 shells, 6, 18, 10 bullets, 31, 27, 34 rockets and 
 *Lost in one or two*: the covered way (runs 1 and 2): two chaingunners at the end of a long straight, 14 and 19 shells left. The gallery (runs 1 and 3), dry. The reading corridor in run 3: a revenant. The pass hall in run 1: a shotgun guy, in the first fight. The basement's stair room in run 2.
 
 **What they cannot tell**, beside what the sections before say. The order is mode 1's (VIOLET before PINK, its desks). The hand takes no cover and does not go nearer, and shoots from where it stands: 2,219 tics in the reading corridor in run 1. The secrets are not on the walk.
-Not run: the walk with the guns above fetched, and the walk on the map with its mend (task map19-pistol-mend); after that is merged these numbers are old, the mode is not.
+Not run: the walk with the guns above fetched. The three runs above are on the map before its mend; the runs on the mended map stand below.
 
 **Checks.** Test code only, no map. A full build of the committed code (33684b80); against main's package at the branch's start (2026-12-26, 00:27) only `map19.zs` and `foughtwalk.zs` (its one line in `On()`) differ, the classic package not at all.
 The three runs above were made on that main package with the two files put in, before the build was done; its 8,606 entries are the build's, byte for byte. On the built package: MAP19 MODE 1: 90 checks, 0 failed, out by the way out, as on main's; MAP24 MODE 62 once: out for MAP25, 76 checks, 0 failed (27 fights, 9 deaths; 3 to 7 in the three runs of its own section).
-Main has moved since (the stairs' walls, in MAP19's wad too; the hand's spare and step code): none of this was run on that.
+Main had moved by then (the stairs' walls, in MAP19's wad too; the hand's spare and step code): the runs below are on that.
 Before the three runs, two went the whole way (13 and 18 deaths, 0 and 1 checks failed; both dry in the garden too) and two were stopped: they gave the crossing its four mends. The failed checks were the walk's own doing, none the level's.
+
+### After the mend for a pistol start (the same day)
+
+The same walk, not a line of it changed, on the map as "MAP19: the backpack in the gallery and the plasma rifle in the east yard, as built" (above) left it: a copy of main's package built from 6db6435d, with this branch's `map19.zs` and `foughtwalk.zs`,
+as merged with that main, put in. **He takes both by himself**, in all three runs: the backpack in the gallery on his way to GREEN's far side (about tic 6,500), the rifle in the east yard before he takes GREEN down (about tic 10,500). No fetch was added.
+The cellar's rifle and the upper store's launcher stay where they are, as before.
+
+**He is no longer dry anywhere.** All three left for MAP20, 0 of 95 checks failed. Fights / deaths / fights that end with nothing he can fire:
+
+| Steps | before: run 1, 2, 3 | after: run 1, 2, 3 |
+|---|---|---|
+| to the parting and the lobby | 11/2/0, 17/1/0, 11/0/0 | 10/0/1, 10/0/1, 8/0/0 |
+| GREEN by the reading corridor, the east yard, the lane | 35/0/0, 21/0/0, 19/2/0 | 23/0/0, 20/0/0, 23/0/0 |
+| the stair hall to the laps | 55/0/0, 52/1/0, 54/0/0 | 44/0/0, 44/0/0, 62/0/0 |
+| **the way back for GREEN, over the balcony** | 8/4/**5**, 2/0/0, 9/4/**8** | 13/0/0, 6/1/0, 3/1/0 |
+| the pond court, the kiosk | 15/3/0, 14/5/0, 14/5/0 | 11/4/0, 14/6/0, 20/3/0 |
+| **the tower yard, the garden** | 18/5/**4**, 16/4/**10**, 23/3/**3** | 20/0/0, 26/0/0, 28/0/0 |
+| **for VIOLET: the garden steps, the canteen, the east yard, the strongroom** | 14/2/**2**, 12/3/**1**, 17/5/**5** | 21/4/0, 23/5/0, 28/3/0 |
+| PINK, and out | 9/1/0, 9/2/0, 10/0/0 | 5/0/0, 4/0/0, 4/1/0 |
+| In all | 165/**17**/11, 143/**16**/11, 157/**19**/16 | 147/**8**/1, 147/**12**/1, 176/**8**/0 |
+
+- *The one dry row in runs 1 and 2* is the very first fight: the pistol's 50 bullets are shot before he picks the shotgun up. It costs no health, and no gun of the mend could be there.
+- *The least he has in hand in the places that were dry*: in the tower yard and the garden 94 shells, 51 bullets and 85 cells in run 1, 66 shells in run 2, 63 in run 3; for VIOLET 85, 55 and 64 shells.
+- Tics 69,557, 66,171, 70,666. Killed 289, 291, 307 (67, 75, 69 by each other), taken out 13, 22, 9 (before: 24, 38, 32).
+- Shells 375, 324, 364 got and 275, 262, 315 spent; bullets 625, 575, 580 got, 592, 605, 595 spent; rockets 73, 78, 78 got, 18, 32, 23 spent; **cells 960 got in each, 896, 960, 960 spent**.
+- At the end: 100, 62, 49 shells; 83, 20, 35 bullets; 55, 46, 55 rockets; 64, 0, 0 cells.
+
+*Where he still dies* (28 times), never for want of ammunition:
+- **The kiosk and the pond court at YELLOW** (4, 6, 3 deaths): the arch-vile, 11 of the 13; the hand takes no cover from it. He has 90 to 98 shells and 134 to 358 cells there.
+- **The east yard and its strongroom at VIOLET** (2, 4, 3): the cyberdemon 5, an arch-vile 2, a hell knight, an imp, with 80 to 96 shells and 66 to 78 rockets but 0 to 79 cells.
+- The garden steps and the canteen (2, 1, 0), the balcony's bank (0, 1, 1), the tower yard with PINK (0, 0, 1).
+
+MAP19 MODE 1 on the same package: 90 checks, 0 failed, out by the way out. MAP24 MODE 62 was not run again on it, and no full build was made of the merged branch.
