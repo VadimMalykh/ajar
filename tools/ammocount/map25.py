@@ -364,6 +364,7 @@ if __name__ == '__main__':
             without('no rockets and no cells', lambda t: t[0] in (2003, 2010, 2046, 2004, 17, 2047))
             STEP = True; w.ITEMS = things(); again('what lies in the offices beside the spine he steps in for')
             again('these, and the post AFTER gone into', more=('the post AFTER',)); again('these, and every room off the way gone into', more=SECRETS); STEP = False; w.ITEMS = ITEMS
+            again("BLUE's twenty-four in the wings AFTER stay behind their shut doors", less=lambda m: m.cause == 12 and m.p != 'the hall AFTER')
             KNOWN = True; again('what he saw before him and left, being full, he fetches as he passes again'); KNOWN = False
             again('shells fired first', first='shells')
         COME = False
