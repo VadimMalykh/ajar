@@ -1524,6 +1524,7 @@ def make_theatre(out, big, hours, red):
     old = old if isinstance(old, bytes) else old.encode()
     out["textures.txt"] = old + ("// MAP28's theatre (tools/gfx_return_depot.py playbill): the playbill stand, twice the size\n"
                                  f'WallTexture "AJ28LPB", {im.w}, {im.h}\n{{\n\tXScale 2.0\n\tYScale 2.0\n'
+                                 '\tWorldPanning\n'             # (the foyer's pools cut the stands' long sides)
                                  '\tPatch "AJ28LPBH", 0, 0\n}\n').encode()
 
     # the prop shelves: three boards on uprights, what a theatre keeps on them

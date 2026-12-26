@@ -267,6 +267,8 @@ class Map:
             lower = p.pop("lower", None)           # texture of the step, both sides
             lowery = p.pop("lowery", 0)            # the lower texture's offset down, both sides (a door picture laid
                                                    # from its foot on a step's face: square22.north_side)
+            lowerx = p.pop("lowerx", 0)            # the lower texture laid from this far into it, both sides (a picture
+                                                   # that runs on round a body of eight sides: MAP28's drums)
             upper = p.pop("upper", None)           # texture above the opening, both sides
             # floorpeg: on a line that is lower-unpegged for the sake of what
             # stands on it (a railing), the wall below still starts at the
@@ -305,6 +307,9 @@ class Map:
                 if lowery:
                     for sd in (sides[ld["sidefront"]], sides[ld["sideback"]]):
                         sd["offsety_bottom"] = sd.get("offsety_bottom", 0.0) + lowery
+                if lowerx:
+                    for sd in (sides[ld["sidefront"]], sides[ld["sideback"]]):
+                        sd["offsetx_bottom"] = sd.get("offsetx_bottom", 0.0) + lowerx
                 ld["twosided"] = True
             if lit is not None:
                 for k in ("sidefront", "sideback"):

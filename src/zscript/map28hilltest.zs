@@ -808,9 +808,9 @@ class Map28HillTest : EventHandler
 			View(mo, "the stump and frame 104 NOW, from the deck's end", (180, 2330), 180, 0);
 		}
 		if (Seg(69)) {}
-		if (At()) { HangIn(clocked, 104); View(mo, "THEN: the leaf in 124, the blasting box beside it, its cable, the barrier with the notice", (236, 2286 + OFF), 148, 6); }
+		if (At()) { HangIn(clocked, 104); View(mo, "THEN: the leaf in 124, the blasting box on the hillside, its cable, the barrier with the notice", (260, 2060 + OFF), 128, 6); }
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN: the blasting box close, its plunger up, the cable off to the deck", (104, 2334 + OFF), 140, 22);
+		if (At()) View(mo, "THEN: the blasting box close, its plunger up, the cable off to the deck", (150, 2060 + OFF), 121, 14);
 		if (Seg(69)) {}
 		if (At()) View(mo, "THEN: the barrier across the deck's south end, the notice", (160, 2330 + OFF), 90, 4);
 		if (Seg(69)) {}
@@ -886,7 +886,7 @@ class Map28HillTest : EventHandler
 		if (Seg(69)) {}
 		if (At()) View(mo, "the hillside NOW: the observatory's back by day, its door nailed up", (650, 2330), 215, 0);
 		if (Seg(69)) {}
-		if (At()) View(mo, "THEN: the blasting box after the blast, its plunger down", (104, 2334 + OFF), 140, 22);
+		if (At()) View(mo, "THEN: the blasting box after the blast, its plunger down", (150, 2060 + OFF), 121, 14);
 		if (Seg(69)) {}
 		// the west end (Vadim's image1, 2026-12-08: the garden wall a flat sheet, the west horizon a floating block)
 		if (At()) View(mo, "west end 1 NOW: from the west steps, west-south-west", (-860, 2432), 190, 0);

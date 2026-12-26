@@ -1515,7 +1515,7 @@ builds it:
     the papers' words are too small to read;~~ (both built 2026-12-25: the coat and a cap on pegs, bodies of slabs; the
     papers' words at twice the size). **Left**: the bus's pale doorway recesses (MAP28 lines 2 and 5, MAP22 doors 1 and 5, MAP30's
     doorways) are one thing in every map with the bus: a task of its own, to be agreed with the session that holds task
-    `bus-ends`; the theatre's foyer is very dark (seen 2026-12-25, not touched); ~~**the same
+    `bus-ends`; ~~the theatre's foyer is very dark (seen 2026-12-25, not touched)~~ (lit 2026-12-26 by its own lamps, task `map28-mends`); ~~**the same
     bus in MAP22 still has its plates over the doors**~~ (built 2026-12-12, task `map22-gate`: the plates beside
     doors 1, 2, 3, 5, 6, 7, 8 THEN, door 4's blank left over its door, the sheet `AJ28DT2`). ~~MAP29's square: the plates over the doors, the old sheet (`AJ28DT4`, N4 in row 4)~~ **Built
     2026-12-11** (task `map29-play4`): each door's plate beside it at the eye (`AJ28BP1..8`), the heads plain
@@ -1526,7 +1526,8 @@ builds it:
     step: sheets of every view of MODE 6, 8, 12, 17 and 28 from main's package (a worker; the sheets of `map28-steps-dress` went with its
     scratch folder), the session walks the map by them for bare places and for places that want another look, then the board as the
     earlier maps' ("as it is" a pick in every row; the Institute's and the square's walls stay their neighbours'), with **the building
-    behind the knoll, the long front or the narrow tower**, as one of its rows. Seen on the way, 2026-12-26: the theatre's foyer is very dark.
+    behind the knoll, the long front or the narrow tower**, as one of its rows. ~~Seen on the way, 2026-12-26: the theatre's foyer is very dark.~~
+    (Lit 2026-12-26, with the walk's other mends: "MAP28: the walk's mends", at the end.)
     **Begun 2026-12-26** (task `map28-board`, unmerged until he has picked the looks): the walk of all 417 views is made; the board's page is
     https://claude.ai/artifact/2rCXTJjKUJgBfZhuztr77Q (`tools/board28_page.py`, `tools/board28_rows.json` on the branch), with three rows so far,
     all three picked by him the same day: `court=map28 knoll=map28 night=leave` (the two entries above "The dressing", and the night's). **Still to
@@ -78539,3 +78540,78 @@ machine by itself (Owed, MAP25); whether MAP28's box of shells on the 13th goes 
 
 **Seen, not mended** (from the session before, still so): MAP30 MODE 27 `godsMancubusHitsTheStage` fails in some runs;
 MAP23 MODE 1 `guardsShutIn` in 1 run of 3.
+## MAP28: the walk's mends (2026-12-26) (task map28-mends; a worker on Opus for Claude on Fable)
+
+What a walk through every view of MAP28 found broken or unreadable. Nothing of the puzzle changed: `tools/puzzle28.py` as it
+was, no door, frame, switch, monster or pick-up moved. New pictures: `tools/gfx_return_mends.py` (AJ28M*, sprites AJ8MA0, AJ8MB0).
+
+1. **LINE 4's stop on the 13th** (`map_return_depot.stops_and_shelter`, the line `tt`): the sheet began anew where a light pool cuts
+   the wall, a slice and then the whole. The line is `exact`: one sign, one timetable.
+2. **The back lane** (`back_lane`): the same fault on every body cut by a pool: "DEPO DEPO DE", "DE|DEPO", three wheels. Each side of
+   each crate, parcel, drum, bin and the barrow has a picture of its own as wide as the side (`back_faces`, the tables STACK, SMALL,
+   PARCELS, BARROW, ON_BARROW, DRUMS, BIN, HEAP_NOW, FALLEN), laid whole over the cuts. The drum stands on its pallet (PALLET is
+   wider: it stuck out over the edge, and that slice went to the ground); drums and bin run on round their eight sides (`lowerx`, new
+   in `udmf.py`). The barrow's handles THEN are a 3D floor (`handles_control`). NOW the same things rotted and rusted.
+   AJQB and AJQS (the depot's brick, the shelter's steel) are laid by the world in MAP28 too, so a pool's edge does not break a course.
+3. **The yard's stand** (`dress28.rest` in the yard): the strip of 2 before the rail, open up to the crew room's loading hole, had the
+   hole's dark, so its floor was a black line and the rail's face over it half black. It has the notch's light; the hole's dark is in
+   its picture (AJ28MGS). Not `light_top` on that line: the engine carries it over to the 3D floor's face on the same line.
+4. **The ruin NOW** (RUIN, `RuinCells`, `ruin_laid`; `map_return_hill.heap_pieces` takes other layers than the cellar's now): ragged
+   convex tiers of broken brick falling north and west from the choked corner, roof timbers and boards in them, the roof hanging to
+   the heap; a run of rubble where the partition stood (22 at most, walked over as before); the middle bench's end buried. A tier's
+   light differs from the next's (TIER_LIGHT), or the faces run together. The corner stays shut by a core of closed sectors ("shut").
+   Checked by a flood of a 32 wide, 56 high body over the written map, main against this: step 24 and jump, ruin and PINK's pocket
+   never meet, and nothing new is walked to. The same room on the 13th had the lane's fault, not on the walk's list: the
+   tool board hung in slices and the bench's drawers began anew at each pool. Every body and board in the shop and the leaf store, and
+   the shelter's shelves, are `exact` now.
+5. **The theatre's foyer on the 13th** (`map_return_theatre.night_light`): least light 148, pools to 208 round its lamps. MAP03's
+   candelabra where they stand; the four floor lamps, which were a street's bollards, are standard lamps (`Map28FoyerLamp`, 20661, the
+   same body: 16 wide, 48 high, at the same places); nine gilt brackets on the walls (`Map28WallLamp`, 20662, no body). Walls, floor and
+   furniture are MAP03's.
+6. **The cloakroom**: MAP03's and MAP25's hold a wooden counter and nothing else (no rail, hooks or coats), and MAP28 has that counter.
+   Lit only: three brackets, least light 132.
+7. **The station on the 13th** (`map_return_square.station_lamps`): lit from the concourse's south door to its north wall, the
+   platforms and the tracks (STATION_LIT 134 to 150, pools to 204), six more of its own lamps, four of them up the concourse's
+   west wall. The windows of its long fronts and the train's sides are whole again: the old squares had cut them.
+8. **Cameras**: MODE 8's two of the blasting box and the one of the leaf beside it, MODE 11's calendar, MODE 12's two of the route board.
+9. **The white blocks on the lawns** (reported, not changed): MAP07's stone planters, 64 square and 48 high, grass on top, at
+   (-672, 2128), (-352, 2256), (416, 2128) and (-416, 2720). MAP07 has the same four at the same places (`map_hinges7.py`, `HILL`, the knoll).
+
+`dress28.relight(m, sectors, zones, lamps)` lights sectors that are laid already, an excerpt's, after the fights are placed: it cuts them
+along the lamps' octagon rings and keeps every picture on the walls whole (`whole_pictures`). A cut piece of wall takes the first
+line found that holds it, so the shorter of two lines on one wall is put first: else the windows are lost to the long front.
+
+**One fault made and mended on the way**: a line that runs along more than one relit sector turned round, and the store's door did not
+say it is bolted from the foyer (MODE 10, 1 of 127). `relight` gives such a line its `back=` now; all 267 lines with a special or an
+id were then compared with main's by place, facing and action: none differs. Of the things only the four lamps' kind differs, and 18 are new:
+the twelve brackets and the station's six lamps.
+
+**The checks**, on a full build of the last code commit: MODE 3 140, 5 16, 7 102, 9 66, 10 127, 14 16, 31 27, 0 failed in each;
+MODE 54, the fought walk, once on the package before the shop's mend (which moved the pictures on 105 wall faces and nothing else):
+to the end, 0 of the walk's checks failed, 33 fights, died 11 times; the views of 6, 29, 8, 11, 12, 17 and 28 to their end. mapcheck
+16, thingcheck 0, itemcheck 2, as main.
+squarecheck: MAP28 THEN against MAP22 THEN 0. `pkgdiff.py` against main's package: MAP28, its scripts, `mapinfo.txt` (the two lamps'
+numbers), `textures.txt` and the new AJ28M and AJ8M pictures. What else differs (MAP19, 20, 21, 23, 30 and two test scripts) is what main took
+in after this branch began (`pistol-mends-out-19-20`, `pistol-mends-out-5`; the second takes supplies out of MAP28 too; main
+merged in after these checks). MAP03, 05, 22, 25 and 29 are the same bytes.
+
+**Left**: the choked corner is 70 deep at most, so its heap is steep.
+
+### The last round (2026-12-26)
+
+Two packs. The first is the merge with main 6669652d, on which the whole round was run. While it built, `fought-map25` (test code
+alone) went into main; the second is 3ef2c904, with that in it.
+
+The first pack:
+- MODE 3 140 checks, 5 16, 7 102, 9 66, 10 127, 14 16, 31 27: 0 failed in each.
+- The views to their end: MODE 6 27, 29 34, 8 130, 11 52, 12 64, 17 53, 28 57.
+- mapcheck 16 (the same problems as main's, line for line), thingcheck 0, itemcheck 2 (main's own is the same 2, also with the
+  pistol-start supplies out).
+- `pkgdiff.py` against main's package: MAP28, `map28depottest.zs`, `map28hilltest.zs`, `map28dress.zs`, `mapinfo.txt`, `textures.txt`, the 38
+  new pictures, and `fought-map25`'s files (`zscript.zs`, `fought25.zs`, `foughtwalk.zs`, `map25.zs`), nothing else.
+- All 267 lines with a special or an id as main's; of the things only the four lamps' kind, the twelve brackets and the six station lamps.
+
+The second pack:
+- `pkgdiff.py` against the first: `fought-map25`'s four scripts alone; MAP28's map and every picture the same bytes, the classic package too.
+- MODE 3: 140 checks, 0 failed.
+- MODE 54, the fought walk, once: to the end, 140 checks, 0 failed; 48 fights, died 14 times, 4 fights with nothing left to fire.
