@@ -458,8 +458,9 @@ def garden_wall():
     hole = dict(UNDER_SKY, floor=0, light=NIGHT, wall="AJTRIM", ftex="AJTRIMF", id=STILE_SLAB)
     for x1 in (mid, x):
         m.sector(rect(x1, 1800, x1 + 8, 1848), **hole)
-        for y in (1800, 1848):
-            m.line((x1, y), (x1 + 8, y), lower="AJTRIM")
+        for y in (1800, 1848):                                       # (the trees over the leaf stand 8 behind the wall's: a
+            m.line((x1, y), (x1 + 8, y), lower="AJTRIM",             # piece joins them, or the roof looks in between)
+                   **(dict(trees, midboth=True, headcol=y % 32) if x1 == mid else {}))
     # (no decals on the leaf: they would be hung in the air over it too)
     m.line((x, 1800), (x, 1848), id=ajarmap.SQUEEZE, blockmonsters=True, headcol=8, sideuser={"nodecals": True})
     m.line((x2, 1800), (x2, 1848), headcol=8, sideuser={"nodecals": True})
