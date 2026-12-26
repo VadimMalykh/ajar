@@ -219,6 +219,7 @@ ajarmap.stray_place(m, 1, (-464, -816), (-464, -752), (-1, 0), 0, color=ROSE)
 # a level all that can be walked without a door that is carried; where that
 # level had a frame or a far side there is a place for one of this level's.)
 import map_hinges2, map_hinges3, map_hinges5, sidetrace
+import seenearly as early
 HX, SX, TY = -6400, 3200, -4480                       # where the hotel, the station and the theatre are put
 # The hotel and the theatre come with their old bones (bones=True): MAP22's key-keepers, a baron in the lobby and one in
 # the orchestra pit, killed there THEN (PLAN.md, "Seen early, explained later"; MAP02's and MAP03's generators lay them)
@@ -228,6 +229,9 @@ station = ajarmap.excerpt(m, map_hinges5.m, (256, 64), SX, 0)        # MAP05: co
 theatre = ajarmap.excerpt(m, map_hinges3.m, (-200, 1352), 0, TY,     # MAP03: foyer, house, the rooms behind
                           without=[(224, 912 + TY, 672, 1008 + TY), (224, 896 + TY, 288, 912 + TY)],   # (the stage door, its pit and the pit's line are this level's)
                           bones=True)
+# the fitters' rusted toolbox in the booth, as MAP03 has it: the booth is scenery here, and of its things excerpt brings
+# the lamps alone (PLAN.md, "The seen-early props")
+m.thing(early.RUSTBOX_AT[0], early.RUSTBOX_AT[1] + TY, early.PROP_T, args=(early.RUSTBOX,))
 m.things = [t for t in m.things if (t["x"], t["y"]) != (HX - 16, 272)]     # a candle whose niche stayed behind
 # line 1 comes in where MAP02 began, line 5 where MAP05 did
 ajarmap.doorway(m, 1, *south[0], (0, 1), 0, *hotel[0])

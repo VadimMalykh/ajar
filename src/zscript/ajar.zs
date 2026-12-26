@@ -3116,7 +3116,9 @@ class AjarHandler : EventHandler
 			400, 1112, 144, 160, 0,        // PINK's room: PINK's far side
 			1856, 1020, 0, 90, 0,          // line 8: the observatory's library
 			1856, 1440, 0, 90, 20,         // the dome from its ledge: BLUE, the frame
-			1700, 1500, -96, 30, -10       // down in the dome
+			1700, 1500, -96, 30, -10,      // down in the dome
+			-456, -3952, 264, 243, 26,     // in the booth's window over the house: MAP03's rusted toolbox
+			700, -3952, 0, 180, -12        // the same window from the house, where he can stand
 		};
 		for (int k = 0; k < v.Size(); k++) tourViews.Push(v[k]);
 	}

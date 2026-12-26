@@ -3646,7 +3646,9 @@ class DayReturnTest : EventHandler
 		-400, 672, 180, -10, 1,    // bays (the depot's west wall)
 		0, -120, 270, 10, 1,       // a tub and the bins by a bench
 		120, -120, 315, 0, 1,      // the stand by the shelter
-		480, 760, 90, 10, 1        // a kit by the fitters' bench
+		480, 760, 90, 10, 1,       // a kit by the fitters' bench
+		-456, TY + 528, 243, 26, 0,    // in the booth's window over the house: MAP03's rusted toolbox NOW, none THEN
+		700, TY + 528, 180, -12, 0     // the same window from the house, where he can stand
 	};
 	AjarTourCam22 tourCam;
 
