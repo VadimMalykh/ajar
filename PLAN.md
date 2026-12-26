@@ -78691,3 +78691,71 @@ stands before that wall. MAP07's plate hangs over the edge of the porch: `AJSITE
   (34) and 2 (69).
 - Pictures looked at: every first frame, the jambs, the hatch hung and off, each map of the table that shows a plate but
   the title and the labs (MAP01's cell by the same call).
+## The seen-early props: the seventh poster, the lost property shelf, the rusted toolbox (2026-12-26, a worker on Opus for the session on Fable)
+
+Task `early-props`. Three small things in early maps whose answer the player meets in MAP22 to MAP25 ("Seen early,
+explained later", the first list's 3, 8 and 10). Nothing of play moves: no sector, frame, door, key or monster changes.
+
+**1. MAP31, the cinema's seventh poster.** `AJYPG<look>`, in all three looks, on the foyer's west wall north of the box
+office, (64, -448)-(64, -384) (`tools/map_secret1.py`): the wall was free, and it is seen from the start as soon as he
+turns to his left. `gfx_cinema.poster(6)`, hung by `hung()` as the six: OPEN DOOR POLICY (MAP25's name), over it Machine 7
+from the south, where the clocked door is hung in it (`machine()`: the two wings with their lamps and keys, the black vent
+and the cream band, the alcove's lamp columns, the mouth with the door's outline in brass within itself), and pasted over
+its upper left corner a yellow strip, COMING SOON (`strip()`). The strip rises one to two and ends under the upper right
+corner, because in look 3, the game's, that corner is torn off every poster. MAP29's and MAP30's posters do not change.
+
+**2. MAP05, the lost property shelves.** The office's two plain blocks (`map_hinges5.SHELVES`: x 976..1072 and 1216..1312,
+y 16..48, 64 high; the geometry as it was) are open shelving now. `tools/gfx_seenearly.py` draws them by casting rays at a
+small model (boxes, tubes, eggs; one light, the bays darker as they go in), four dots to the unit: fronts `AJ5LPA` (west)
+and `AJ5LPB` (east), the ends `AJ5LPE`. West: a suitcase, a bowler, gloves, a wrapped jar; parcels, a travelling rug in
+its straps, boots, a satchel. East: two umbrellas and a walking stick on a rail over a pail; books in a strap, a hatbox, a
+flask; a trunk with a scarf over it. On the tops three round things as sprites (a hatbox with a bowler, a railway hand
+lamp, a kit bag): round, so that a card turning to the eye shows no side.
+- *The cards* are the fitters', the same manila, pencil and 5 by 5 letters as MAP22's and MAP24's. Two are read: FOUND IN
+  THE YARD. / NOT OURS. on the suitcase, FOUND / HANGING. / NOT OURS. on an umbrella. The other cards (seven) hang turned,
+  with pencil on them that is no word. No new wording.
+- *The door leaf is out for good* (the session, 2026-12-26; the old list's "a slate door leaf" is not to be built): the
+  card FOUND HANGING. NOT OURS. is MAP24's *green* door's, and that door hangs in MAP24's room A at MAP05's time, NOW; the
+  slate leaf is the ten-year door, the clock department's own make, on which NOT OURS would be false.
+
+**3. MAP03, the fitters' rusted toolbox.** At (-520, 400) in the booth, the spot of MAP25's (`map_opendoor_theatre.CREW`).
+`gfx_seenearly.rusted_toolbox()` takes `gfx_theatre25.s_toolbox()` dot for dot and ages it forty years (timelabel.zs: MAP25
+THEN is 40 YEARS BACK, MAP03 is NOW): rust from the edges, the foot and the seams, the green left in patches, handle and
+catches brown, dust on the lid. Not solid, as MAP25's, so the ways to frame 105 and to key 3 are as they were.
+
+**No new actor.** All four sprites are frames P to S of AJQT on MAP25's `AjarTrialsProp` (20238, scenery, not solid), the
+frame in args[0]: no new editor number, class or mapinfo line. The numbers are in `tools/seenearly.py`, apart from the
+painter, so that the map files do not import painters (their letters go into `gfx.DIGITS` in the order of loading). One
+line in `tools/gfx.py` calls the painter; `textures.txt` gets three entries.
+
+**The same rooms in other maps.** Neither thing comes along by itself.
+- *The booth*: MAP25 shows it THEN (the 15th) with its own new toolbox and takes of MAP03's things only lamps
+  (`SCENERY_T`), so there is one box in it. MAP10 (NOW) and MAP22 (both times) have the booth's part x -672..-464 as
+  scenery behind its window over the house. **NOW in both the rusted box stands there too**, the same frame at the same
+  spot (`seenearly.RUSTBOX_AT`; one `m.thing` each in `map_hinges10.py` and `map_dayreturn.py`, no sector; the session,
+  2026-12-26: the same place is the same in every map). **MAP22 THEN has none**: it is the 14th before noon, the day before
+  MAP25; the crew's job in the booth is seen half done only on the 15th, and on the 14th the fitters are at the depot with
+  the found door and then at the bus. (No line gives the day the job began: read from those facts.) Nobody sees the box in
+  MAP10 or MAP22 in play: the window's sill is at 264, the box's top at 248, and he never stands higher than the house
+  there. MAP28 and MAP30 have parts of the theatre without the booth.
+- *The office*: no other map shows it. MAP10, MAP22 (NOW and THEN) and MAP28 (THEN) lift the station, but the office is
+  behind a locked door and stays behind (its wall, AJ5O1, is in no other map).
+- `tools/pkgdiff.py` says the same: of all maps only MAP03, MAP05, MAP10, MAP22 and MAP31 differ.
+
+**Test cameras**: the tours (MODE=2) of MAP03, MAP05 and MAP31 have 2, 5 and 2 more views at their ends, MAP10's
+(MODE=2) and MAP22's (MODE=7) the booth's window from within and from the house (`ajar.zs`, `map22.zs`; the cfgs'
+screenshots counted up).
+
+**Checks** (quick builds into scratch; main's package beside them):
+- The build's own checks: green, both packages.
+- `pkgdiff.py` against main (with `map28-mends`, merged in): MAP03 (one thing more), MAP05 (the shelves' seven lines,
+  three things more), MAP10 and MAP22 (one thing more each), MAP31 (one line cut in two, one vertex more), `textures.txt`,
+  the tours in `ajar.zs` and `map22.zs`, and the ten new pictures; every other map, MAP28 with them, the same bytes. The
+  classic package: identical.
+- `mapcheck`, `thingcheck`, `itemcheck` of the five maps: the same lines as main's but the count of things.
+- On this build: MAP05 MODE 1 level left; MAP10 MODE 1 the same lines as main's, MODE 3 level left; MAP22 MODE 1 128 checks,
+  0 failed, level left. On the build before the merge and MAP10's and MAP22's boxes: MAP03 MODE 1 level left, MODE 3 12
+  checks, 0 failed; MAP05 MODE 3 the same lines as main's (no result line in this mode); MAP31 MODE 3 level left, every
+  check 1 (main's own run missed `aLastKillForEveryHall`), MODE 6 the same lines as main's; MAP25 MODE 9 91 checks,
+  MODE 1 131 checks, 0 failed.
+- Looked at: every new picture at 4x, and each thing in the game from where it is first seen and close.

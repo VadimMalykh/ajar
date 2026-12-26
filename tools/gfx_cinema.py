@@ -29,7 +29,8 @@ Pictures (one to a wall piece, not aligned):
   DH, DG, DL    the steel door let into a hall's, the great hall's, a lobby's wall
   GL 160x112    the frame of a box's glass: clear but for the frame; GT (and
                 flat) its sill, head and sides
-  PA..PF 64x160 posters of the town's other places, on the foyer's wall
+  PA..PF 64x160 posters of the town's other places, on the foyer's wall; PG (2026-12-26) of one not seen yet, MAP25's
+                machine hall: COMING SOON
   BO 128x160    the box office's window     ST 128x160  the street doors
   N<look><hall> the sign of a hall: 256x32 for the first, 64x32 for the others
 Flats:
@@ -824,7 +825,7 @@ def glass(n, cracked=False):
 
 
 def poster(k):
-    """48 by 72: the town's other places, as films nobody has heard of."""
+    """48 by 72: the town's other places, as films nobody has heard of; 6 one the player has not seen yet."""
     rnd = random.Random(420 + k)
     ink, paper = (28, 26, 30), (240, 232, 208)
     if k == 0:                                                   # All Change: the bus
@@ -899,6 +900,12 @@ def poster(k):
         text(im, "PUTTING", 3, 46, paper, 1)
         text(im, "YOU", 15, 54, paper, 1)
         text(im, "THROUGH", 3, 62, paper, 1)
+    elif k == 6:                                                 # Open Door Policy: the machine, coming soon
+        im = Img(48, 72, (112, 26, 34))
+        machine(im)
+        for y, s in ((49, "OPEN"), (56, "DOOR"), (63, "POLICY")):
+            text(im, s, (49 - 6 * len(s)) // 2, y, paper, 1)
+        strip(im, "COMING SOON", (240, 206, 84), ink)
     else:                                                        # Party Wall: two doors in one wall
         im = Img(48, 72, (150, 70, 50))
         for row in range(13):
@@ -915,6 +922,75 @@ def poster(k):
         text(im, "WALL", 12, 64, paper, 1)
     im.noise(3, 421 + k)
     return im
+
+
+def machine(im):
+    """MAP25's machine from the south, where the player hangs the clocked door in it (gfx_longrun.MACH_FACES A, I, K, O, L,
+    J, B): the two wings with their lamps, the black vent and the cream band over all, the alcove's sides with a lamp
+    column each, and in the alcove the mouth, a door's outline in brass within itself, smaller and smaller."""
+    body, dark, cream, brass = (168, 188, 204), (34, 38, 46), (234, 226, 200), (222, 176, 72)
+    amber, red, green = (255, 186, 70), (236, 92, 40), (110, 226, 120)
+    im.rect(0, 43, 48, 47, (58, 18, 24))                         # the hall's floor
+    for x1, x2 in ((3, 17), (31, 45)):                           # the wings
+        im.rect(x1, 14, x2, 45, body)
+        im.rect(x1, 14, x2, 17, dark)
+        im.rect(x1, 15, x2, 16, (84, 92, 104))
+        im.rect(x1, 17, x2, 19, cream)
+        im.rect(x1, 43, x2, 45, (26, 26, 30))
+        im.rect(x1, 14, x1 + 1, 43, shade(body, 1.2))
+        im.rect(x2 - 1, 19, x2, 43, shade(body, 0.7))
+        im.rect(x1 + 2, 21, x2 - 2, 34, dark)
+        for j in range(6):                                       # the lamps, lit up a slope as on the real one
+            for i in range(5):
+                a = i if x1 < 20 else 4 - i
+                c = green if a == 5 - j else red if a == 4 else amber if a > 4 - j else (96, 66, 40)
+                im.set(x1 + 3 + i * 2, 22 + j * 2, c)
+        for i in range(5):                                       # the keys
+            im.rect(x1 + 2 + i * 2, 36, x1 + 3 + i * 2, 38, red if (i if x1 < 20 else 4 - i) == 4 else (246, 244, 236))
+        for y in (40, 42):
+            im.rect(x1 + 2, y, x2 - 2, y + 1, shade(body, 0.72))
+    im.rect(17, 17, 31, 43, shade(body, 0.8))                    # the alcove: its sides, going in
+    im.rect(17, 17, 31, 19, shade(cream, 0.8))
+    im.rect(17, 14, 31, 17, shade(dark, 0.8))
+    for x in (17, 30):
+        im.rect(x, 19, x + 1, 43, shade(body, 0.55))
+        for y in range(21, 41, 3):
+            im.set(x, y, (amber, green, amber, red)[(y // 3) % 4])
+    im.rect(19, 20, 29, 43, dark)                                # the mouth, and the outline within itself
+    im.frame(19, 20, 29, 44, brass, 1)
+    im.frame(21, 25, 27, 41, shade(brass, 0.86), 1)
+    im.frame(23, 30, 25, 38, shade(brass, 0.7), 1)
+    im.set(23, 36, (255, 240, 190))
+    im.set(24, 36, (255, 240, 190))
+    im.rect(17, 43, 31, 45, (26, 26, 30))
+
+
+SMALL = {"C": ("111", "100", "100", "100", "111"), "O": ("111", "101", "101", "101", "111"),
+         "M": ("101", "111", "111", "101", "101"), "I": ("111", "010", "010", "010", "111"),
+         "N": ("111", "101", "101", "101", "101"), "G": ("111", "100", "101", "101", "111"),
+         "S": ("111", "100", "111", "001", "111")}
+
+
+def strip(im, s, c, ink, x0=1, y0=27):
+    """A paper strip pasted over the upper left corner, rising one to two, `s` on it in 3 by 5 letters from (x0, y0), each a
+    step up from the last. (It ends under the upper right corner, which is torn off in look 3: hung().)"""
+    for y in range(im.h):
+        for x in range(im.w):
+            d = y - (y0 + 2 - (x - x0 - 1) / 2)
+            if -5 <= d < 5:
+                im.set(x, y, shade(c, 1.08 if d < -4 else 0.84 if d >= 4 else 1.0))
+            elif 5 <= d < 6.5:
+                blend(im, x, y, (20, 10, 14), 0.4)
+    x = 0
+    for ch in s:
+        if ch == " ":
+            x += 2
+            continue
+        for j, row in enumerate(SMALL[ch]):
+            for i, on in enumerate(row):
+                if on == "1":
+                    im.set(x0 + x + i, y0 - x // 2 + j, ink)
+        x += 4
 
 
 def hung(n, k):
@@ -1104,8 +1180,8 @@ def make(out, looks=LOOKS):
         gt = plain_flat({1: BRASS, 2: (224, 226, 220), 3: (92, 62, 44)}[n], 415 + n)
         put("textures", name("GT", n), gt)
         put("flats", name("GT", n), gt)
-        for k in range(6):
-            put("textures", name("P" + "ABCDEF"[k], n), hung(n, k))
+        for k in range(7):
+            put("textures", name("P" + "ABCDEFG"[k], n), hung(n, k))
         put("textures", name("BO", n), box_office(n))
         put("textures", name("ST", n), street_doors(n))
         put("textures", f"AJYN{n}1", sign(n, "HALL 1", 256))

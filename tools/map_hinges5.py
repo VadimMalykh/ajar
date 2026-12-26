@@ -40,6 +40,7 @@ lever in the signal box, or a Stray door); the kiosk in the concourse
 import os
 
 import ajarmap
+import seenearly as early
 from ajarmap import RED, BLUE, GREEN, YELLOW, VIOLET, PINK, far_id
 from udmf import Map, rect
 
@@ -207,11 +208,19 @@ ajarmap.fitted(m, (544, 16, 832, 240), [((544, 16, 576, 176), dict(SEAT, floor=1
                                         ((800, 16, 832, 176), dict(SEAT, floor=16))],
                ceil=128, light=170, color=WARM, **WAIT)
 ajarmap.roomdoor(m, (656, 256), (720, 256), (0, -1), 0, skin=DOOR)
-# the lost property office: two locks. A counter, and what nobody came back for
+# the lost property office: two locks. A counter, and what nobody came back for: the shelves (gfx_seenearly.py; PLAN.md,
+# "The seen-early props"), the things on them with the fitters' cards (MAP22's, MAP24's)
+SHELVES = ((976, 16, 1072, 48), (1216, 16, 1312, 48))
 ajarmap.fitted(m, (960, 16, 1408, 240), [((960, 128, 1280, 160), dict(WOOD, floor=40)),
-                                         ((1216, 16, 1312, 48), dict(WOOD, floor=64)),
-                                         ((976, 16, 1072, 48), dict(WOOD, floor=64))],
+                                         (SHELVES[1], dict(WOOD, floor=early.H)),
+                                         (SHELVES[0], dict(WOOD, floor=early.H))],
                ceil=128, light=170, color=GOLD, **OFFICE)
+for (_x1, _y1, _x2, _y2), _front in zip(SHELVES, ("AJ5LPA", "AJ5LPB")):          # (each front one picture: the counter's
+    m.line((_x1, _y2), (_x2, _y2), lower=_front, exact="lower")                   # end cuts the east one's line)
+    for _x in (_x1, _x2):
+        m.line((_x, _y1), (_x, _y2), lower="AJ5LPE", exact="lower")
+for _x, _y, _what in ((1002, 32, early.HATBOX), (1050, 32, early.HANDLAMP), (1243, 32, early.KITBAG)):    # on their tops
+    m.thing(_x, _y, early.PROP_T, args=(_what,), scalex=early.TOP_SCALE, scaley=early.TOP_SCALE)
 ajarmap.roomdoor(m, (1056, 256), (1120, 256), (0, -1), 0, keys="12", line_id=301, skin=DOOR)
 # the lockers, through a hole behind the counter: PINK hangs here
 m.sector(rect(1424, 16, 1600, 240), ceil=112, light=140, color=ROSE, wall="AJSAFE")

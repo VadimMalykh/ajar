@@ -98,6 +98,7 @@ import map_hinges3
 import map_hinges5
 import pinkroom22
 import puzzle22
+import seenearly as early
 import square22
 from ajarmap import RED, BLUE, GREEN, YELLOW, far_id, HOME
 from ajarthen import Times, NOW, THEN, THEN_ID
@@ -573,6 +574,9 @@ for c in t.copies:
         peaceful(ft, fs)
     else:
         MAP03_NOW = (ft, len(m.things))             # MAP03's monsters and pick-ups, as MAP10 has them
+        # the fitters' rusted toolbox in the booth, as in MAP03 and MAP10. None THEN: it is the 14th before noon, and the
+        # crew's work in the booth is of the 15th (MAP25) (PLAN.md, "The seen-early props")
+        m.thing(early.RUSTBOX_AT[0] + c.dx, early.RUSTBOX_AT[1] + TY + c.dy, early.PROP_T, args=(early.RUSTBOX,))
     ajarmap.opening(S, (224, 896 + TY), (288, 896 + TY), (0, 1), 0)              # the stage door
     ajarmap.fitted(S, (224, 912 + TY, 608, 1008 + TY), [
         ((224, 912 + TY, 288, 1008 + TY), dict(floor=0, ftex="AJBOARD", side="AJWOOD")),     # the ledge
