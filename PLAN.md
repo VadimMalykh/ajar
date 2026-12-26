@@ -78286,3 +78286,30 @@ seven maps changed for a pistol start.
 **For the flow:** both mends had the turn bring another task's code (the stairs' passes over all maps), so each was packed and
 checked twice; a pack takes 6 to 25 minutes now. A check chain stopped with TaskStop leaves its test container running: find it
 by its mounts (`docker inspect`) and stop it. Three fought runs side by side in their own containers went well at 25 GB free.
+
+## MAP19 and MAP20: the pistol-start changes taken out again (2026-12-26, task pistol-mends-out-19-20; a worker on Opus for Claude on Fable)
+
+Vadim, 2026-12-26: "Yes, take that changes out". He has always played these maps from a pistol start and does not want them made easier. The mends of "MAP19: the backpack in the gallery ..." and "MAP20: the plasma rifle and box of shells ..." (both above) are out; both maps are as at main's b2ea068c, as far as these two go.
+
+**Out.** MAP19 (`tools/map_paper.py`): the backpack lies in the first office again (1408, 3600), the east yard's plasma rifle (7552, 3168) is gone. MAP20 (`tools/map_highwater.py`): the walkway's plasma rifle (2336, 680) and box of shells (2336, 728); classic package (`tools/map_parts.py`, `SUPPLIES20`): the clip in the cistern's wing (1640, 1200), which was there only because the plain level had become richer.
+**Stays.** The test tools: both counts (`tools/ammocount/map19.py`, `map20.py`, again as before the mends: no command `built`, `mend` reckons on the map as it is) and both fought walks (MAP19 MODE 66, MAP20 MODE 64 with its launcher fetched). The other tasks' stairs, all in modules of their own.
+
+**Claude's reasons.**
+- The fought hand plays worse than he does: it takes no cover, and only what lies on its way.
+- The count kills every monster on the way, leaves the side rooms out and asks for 1.25 times the ammunition their health needs.
+- MAP19 was never short for one who takes the first office's backpack; MAP20 was short by 8 shells and got a plasma rifle.
+
+**Checks**, on main's code b92d6923 with the changes out:
+- `./build.sh` plain, into the task's scratch folder: exit 0, both packages, 39 minutes with other builds beside it; the classic package's wing check holds without the clip.
+- `git diff b2ea068c` of the three generators: empty (the stairs' tasks left no line in them).
+- `tools/pkgdiff.py` against main's packages: `ajar.pk3`: `maps/MAP19.wad` (the backpack's place, one thing fewer) and `maps/MAP20.wad` (two things fewer), nothing else; `ajar-classic.pk3`: `maps/MAP20.wad` alone, three things fewer.
+- The counts, short by at 1.25 in the walk's order (the least and the most over the orders): MAP19 58 (0 to 81 over 126), MAP20 8 (8 to 73 over 1,024), the same with the cistern's wing. `mend` (MAP19's with `SET=1`) gives the figures of the two counts' own sections, the mends that were built 0 (0 to 0) among them.
+- MAP19 MODE 1: 90 checks, 0 failed; MAP20 MODE 1: 124, 0 failed; MODE 2: 40, 0 failed.
+- The fought walks, one run each, both out of the level, no check failed:
+
+| | tics | fights | deaths | fights with nothing left to fire | before the mends |
+|---|---|---|---|---|---|
+| MAP19, MODE 66 | 66,462 | 167 | 20 | 20 | three runs: 11, 11, 16; deaths 17, 16, 19 |
+| MAP20, MODE 64, the launcher fetched | 55,585 | 111 | 13 | 0 | three runs, the launcher not fetched: 11, 2, 16; deaths 15, 11, 17 |
+
+MAP19's are in the garden (6), the pond court, the tower yard, the gallery, the canteen and on; the hand passes the first office's backpack by. MAP20's hand with the launcher is not once out of ammunition, also without the walkway's rifle (one run; three fights in which one weapon ran dry with another in hand).
