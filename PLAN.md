@@ -1533,8 +1533,23 @@ builds it:
     all three picked by him the same day: `court=map28 knoll=map28 night=leave` (the two entries above "The dressing", and the night's). **Still to
     come on the board**: the rows of looks for the five places that are MAP28's own (the low road, the goods cellar with the hoist, the back
     lane's walls, the covered way, the porters' store: "as it is" and three looks, 1 brick, 2 the depot's paint and tile, 3 rock and timber;
-    look 1 and the switch `AJAR_LOOK28` in the making, looks 2 and 3 not begun), and a row for the bus's pale doorway recesses. What the walk
+    look 1 and the switch `AJAR_LOOK28` built, looks 2 and 3 not begun), and a row for the bus's pale doorway recesses. What the walk
     found broken or too dark is mended in task `map28-mends`.
+    **State at the end of 2026-12-26** (session "MAP28 owed items", second part): `map28-mends` is merged (812013c7; "MAP28: the walk's mends
+    (2026-12-26)", at the end). On the branch `map28-board` (worktree `.wt/ajar/map28-board`, unmerged, nothing uncommitted): the switch
+    `tools/look28.py` with its five groups, look 1 "Brick" (`tools/gfx_look28.py`, `tools/gfx_look28_1.py`; with the switch unset the package is
+    main's, byte for byte, as of be0273be), the board's tour MODE 18 (45 views) and `tools/board28_shots.sh`, the pairs (`tools/board28_pairs.sh`,
+    MODE 90 in MAP07 and MAP28), the page's generator, and the section "## Look: MAP28 (started 2026-12-26)" at the end of that branch's PLAN.md,
+    which says how looks 2 and 3 are written (the slots are also in the task's scratch, `l1/SLOTS.md`). The page shows the five rows with "as it is"
+    and look 1, and the three picked rows; **he has not picked the five rows yet**: he was told that a row where "as it is" or look 1 suits him
+    needs no look 2 or 3. **Next, in this order**: (1) merge main into `map28-board` (a conflict in `heap_pieces` of `tools/map_return_hill.py`:
+    keep the mends' `layers` and the board's `heap`, as that branch's PLAN.md says), build look 0 and look 1 again and shoot the board's views
+    again (the mends changed the back lane and the cellar's heap code; MAP28's pistol-start supplies are out, so the covered way's two cell packs
+    are gone from its views), regenerate the page (`python3 tools/board28_page.py tools/board28_rows.json <scratch> <scratch>/page`) and update the
+    artifact (slug 0ef7af9b-285d-4a0f-9d3f-06d28fd631c3; publish from a copy in the session's scratchpad); (2) looks 2 and 3, one worker each,
+    for the rows he has left without a pick; (3) the row for the bus's pale doorway recesses (two or three quick builds of `ajarmap.doorway`'s
+    trim; the pick then holds for MAP22 and MAP30 too); (4) his picks built in as `MIX` in `tools/look28.py`, the full round, the merge. Nobody has
+    seen the page drawn since its first version (checked in Chrome then; by script since).
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - ~~Its ammunition is short from a pistol start~~ (counted 2026-12-25: by 134 shells' worth at a fair aim). Mended 2026-12-25 (task `map28-pistol-start`: a
   plasma rifle, a cell pack and a box of shells AFTER, two cell packs THEN) and **taken out again 2026-12-26 on Vadim's word** ("the pistol-start changes taken out again", at the
