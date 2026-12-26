@@ -78638,21 +78638,23 @@ Vadim, on MAP28's board: MAP28's garden wall is right, MAP07 changes. `tools/map
 
 - **The wall** (x -1008..-992, y 1696..2000): MAP28's picture (AJ28HGW), 152 high, both faces, the treetops along the court's side in MAP28's
   pieces. The lane beside the court (y 1696..2000) is as low on its west side and north end, the wood's low edge over it (no tall firs: they
-  stood over the court's own treetops from the steps). South of y 1696 the lane keeps its tall fronts; the west wing's front ends there on a
-  corner with a north face 88 wide, seen from the court and the hillside where MAP28 has the building's face.
+  stood over the court's own treetops from the steps). South of y 1696 the lane keeps its tall fronts, and over its
+  last 64 (y 1632..1696) the building goes across it from 152 up: its north face joins the roof's wall to the west wing, as MAP28's building.
+- **The Stray door's glow** (a dynamic light, which passes two-sided lines) came through the low wall onto the court's grass. It is lit for
+  an eye in the lane and out for one past the wall (`map07.zs`); close by the hole, looking back, the lane is seen without it.
 - **The stile** is the squeeze it was (48 wide, 64 high, 16 deep, line id 500): MAP28's doorway, 64 wide, its door in two leaves, the
   upper shut, the lower open (AJ28HSO). The upper leaf and the wall over it are a 3D floor, 64..152, under the open sky.
 - **The shed** is where it was. Its roof (112..152), its porch's (128..152), the bars' lintel and the door's leaf are 3D floors
   (`roofed()`), as MAP28's cave: a lower ceiling would draw a wall up to the sky. The leaf's control sector has the tag 406 now, and
   the bell and the bolt raise its floor to 108 (Floor_MoveToValue, the door's sound on the sector), where the door used to stop.
 - **Nobody sees or shoots over the wall from the ground, the steps or the roof** more than through the hole before: a line along the middle
-  of its top (blockeverything), all but over the doorway, where a flyer in the air can see across. The roof's corner by the medikit
+  of its top (blockeverything), and over the doorway an undrawn 3D floor to the sky, for the flyers (three lost souls, three cacodemons). The roof's corner by the medikit
   (-960, 1660) looked down over the wall into the lane, whose company could not see him: a bush on the wall in that corner hides it (AJ28HTB).
 - **Still not MAP28's**: the lower leaf open, the door flush with the wall (MAP28's stands 16 back; a recess let more be seen through the hole);
-  the lane behind the wall (from the hillside a slit of sky shows between the roof's wall and the west wing's end), the wall 16 longer to
+  the lane behind the wall, the wall 16 longer to
   the north (its end is that thick), the bush; the light, MAP07's own.
-- **Checks** (full build): against main's package only MAP07, the two new pictures and the two test scripts differ, the classic package not at
-  all. Solver 12 actions, 0 stuck; mapcheck's 7 lines, things, items and `portalcheck.py` as main's. MODE 1: 38 of 38, to the exit, as main;
+- **Checks** (full build): against main's package only MAP07, the two new pictures, `map07.zs` with its two lines (zscript.zs, mapinfo) and the two test
+  scripts differ, the classic package not at all. Solver 12 actions, 0 stuck; mapcheck's 7 lines, things, items and `portalcheck.py` as main's. MODE 1: 38 of 38, to the exit, as main;
   MODE 3: 6, 0 failed; MODE 2: 79 views; MODE 90: 10 views. MODE 91 (new; the shed by shot and on foot, then pairs of lane spot and
-  spot beyond the wall that see each other / hit: court floor 404/404, steps 46/44, roof's edge 106/41, hillside 217/178, each as main's;
-  in the air 539/334 against 340/213): 6 checks, 0 failed.
+  spot beyond the wall that see each other / hit: court floor 404/404, steps 46/44, roof's edge 106/41, hillside 217/178, in the air 340/213,
+  each seen as main's): 12 checks, 0 failed.
