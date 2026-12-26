@@ -40,6 +40,7 @@ into the pit, or into the room under the stage, which has a frame.
 import os
 
 import ajarmap
+import seenearly as early
 from ajarmap import RED, BLUE, GREEN, YELLOW, VIOLET, PINK, far_id
 from udmf import Map, rect
 
@@ -253,6 +254,10 @@ ajarmap.door(m, VIOLET, -866, 1228, angle=0)                              # lean
 ajarmap.door(m, BLUE, 1010, 1520, angle=180)                              # leaning in the bar
 ajarmap.door(m, GREEN, 1296, 654, angle=90)                               # leaning under the stage
 ajarmap.door(m, YELLOW, -700, 448, frame=105, old=40)                     # hanging in the booth, rusted in
+# the fitters' toolbox, left where MAP25 shows it THEN (map_opendoor_theatre.CREW: the same spot), forty years rusted. Not
+# solid, as there. It comes along into no other map: MAP10's and MAP22's copies have the booth as scenery, and of its things
+# the lamps alone, MAP25's too (PLAN.md, "The seen-early props")
+m.thing(-520, 400, early.PROP_T, args=(early.RUSTBOX,))
 ajarmap.door(m, PINK, -256, 1930, frame=106)                              # hanging in the office
 ajarmap.door(m, RED, 2034, 1232, angle=180)                               # leaning in the star's room
 ajarmap.key(m, 1, 1280, 1300)                                             # first dressing room

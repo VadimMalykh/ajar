@@ -80,6 +80,7 @@ LOCK_TID = 948
 HALL_KEY_T = 20237                  # AjarHallKey (theatre25.zs): the machine's second key
 PROP_T, LEAF_T, LAMP_T = 20238, 20239, 20240    # AjarTrialsProp, AjarTrialsLeaf (a wall sprite), AjarTrialsLamp (lit):
                                     # scenery only (theatre25.zs), args[0] the frame of sprite AJQT (PROPS)
+# (frames 15 to 18, P to S, are MAP03's rusted toolbox and MAP05's things: gfx_seenearly.py)
 PROPS = dict(toolbox=0, flask=1, tools=2, sheet=3, trolley=4, bench=5, bus=6, lamp=7, lamp_lit=8,
              leaf_green=9, leaf_violet=10, leaf_pink=11, leaf_blue=12)
 

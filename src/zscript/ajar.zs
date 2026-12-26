@@ -3057,7 +3057,9 @@ class AjarHandler : EventHandler
 			6132, -30, 0, 215, 0,          // the secret closet
 			7390, 1518, 0, 50, 0,          // the last lobby: the way out
 			2560, 608, 64, 0, 0,           // hall 2's west box: the plates that wind the fight, beside the glass
-			3520, 300, 0, 270, 0           // and in hall 2, either side of the way in
+			3520, 300, 0, 270, 0,          // and in hall 2, either side of the way in
+			384, -640, 32, 145, 0,         // 27 the foyer from the start, turned to its west wall: the seventh poster
+			190, -416, 32, 180, -19       // the seventh poster
 		};
 		for (int k = 0; k < v.Size(); k++) tourViews.Push(v[k]);
 	}
@@ -3558,7 +3560,12 @@ class AjarHandler : EventHandler
 			1960, 2320, 160, 180, 0,    // the loft: YELLOW's far side
 			448, 2060, 0, 90, 0,        // the station master's door: two locks
 			448, 2260, 0, 90, 0,        // the station master's office
-			592, 1340, 0, 90, 0
+			592, 1340, 0, 90, 0,
+			1088, 236, 0, 270, 0,       // 50 the lost property office from its door: the shelves over the counter
+			1352, 128, 0, 218, 0,       // round the counter's end: the east shelves' end and front, the west ones beyond
+			1264, 104, 0, 270, 4,       // the east shelves
+			1024, 104, 0, 270, 4,       // the west shelves
+			1130, 96, 0, 215, 0         // the west shelves aslant
 		};
 		for (int k = 0; k < v.Size(); k++) tourViews.Push(v[k]);
 	}
@@ -3704,7 +3711,9 @@ class AjarHandler : EventHandler
 				1920, 1130, 64, 90, 0,      // the star's room: RED
 				2140, 1024, 64, 0, 0,       // green room
 				4040, 192, 0, 0, 0,         // property store
-				5030, 128, 0, 0, 0          // the way out
+				5030, 128, 0, 0, 0,         // the way out
+				-690, 448, 224, 345, 5,     // 27 the booth as one comes out of YELLOW: the fitters' toolbox
+				-576, 412, 224, 348, 22     // the toolbox
 			};
 			if (level.mapname ~== "MAP04") PartyWallViews();
 			else if (level.mapname ~== "MAP05") { LostPropertyViews1(); LostPropertyViews2(); }
