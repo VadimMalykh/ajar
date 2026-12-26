@@ -1,9 +1,156 @@
 {
   "heading": "MAP28 look board",
-  "intro": "Pick one option in each row, then copy the line at the foot into the session. Rows for the low road, the goods cellar, the back lane, the covered way and the porters' store are being built and will appear here.",
+  "intro": "Pick one option in each row, then copy the line at the foot into the session. Two more looks are planned for these five rows: 2, the depot's paint and tile, and 3, rock and timber. They are not built yet. Where 'as it is' or look 1 already suits you, pick it and that row's other looks need not be made; where you want to see more first, leave the row without a pick.",
   "rows": [
     {
+      "id": "road",
+      "title": "The low road",
+      "text": "The tunnel from the ravine to the depot, on the 13th. As it is, one grey stone covers its walls, floor and ceiling.",
+      "options": [
+        {"id": "0", "label": "As it is"},
+        {"id": "1", "label": "Brick culvert", "note": "Red brick with a blue-brick foot, a stepped arch overhead, flags underfoot, a cable on brackets, caged lamps, painted numbers 1 to 6."}
+      ],
+      "views": [
+        {"caption": "From its mouth at the ravine", "pics": {
+          "0": {"src": "l1/board/0/view_01.jpg", "label": "the 13th"},
+          "1": {"src": "l1/board/1/view_01.jpg", "label": "the 13th"}}},
+        {"caption": "At the first bend, up the long stretch", "pics": {
+          "0": {"src": "l1/board/0/view_02.jpg", "label": "the 13th"},
+          "1": {"src": "l1/board/1/view_02.jpg", "label": "the 13th"}}},
+        {"caption": "Half-way up, the hoist's landing on the left and the gate ahead", "pics": {
+          "0": {"src": "l1/board/0/view_03.jpg", "label": "the 13th"},
+          "1": {"src": "l1/board/1/view_03.jpg", "label": "the 13th"}}},
+        {"caption": "The wall beside the walkway, close", "pics": {
+          "0": {"src": "l1/board/0/view_04.jpg", "label": "the 13th"},
+          "1": {"src": "l1/board/1/view_04.jpg", "label": "the 13th"}}},
+        {"caption": "At the second bend, back down the long stretch", "pics": {
+          "0": {"src": "l1/board/0/view_05.jpg", "label": "the 13th"},
+          "1": {"src": "l1/board/1/view_05.jpg", "label": "the 13th"}}},
+        {"caption": "The last stretch, toward the lane", "pics": {
+          "0": {"src": "l1/board/0/view_06.jpg", "label": "the 13th"},
+          "1": {"src": "l1/board/1/view_06.jpg", "label": "the 13th"}}}
+      ]
+    },
+    {
+      "id": "cellar",
+      "title": "The goods cellar and the hoist",
+      "text": "The cellar under the depot, on the 13th and forty years on. As it is, the same grey stone.",
+      "options": [
+        {"id": "0", "label": "As it is"},
+        {"id": "1", "label": "Brick vaults", "note": "Whitewashed bays between brick piers under arches; forty years on the whitewash has flaked to the brick, with a tide line."}
+      ],
+      "views": [
+        {"caption": "Coming in beside the hoist, over the racks", "pics": {
+          "0": [{"src": "l1/board/0/view_07.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_15.jpg", "label": "forty years on"}],
+          "1": [{"src": "l1/board/1/view_07.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_15.jpg", "label": "forty years on"}]}},
+        {"caption": "From the far end, back to the way out", "pics": {
+          "0": [{"src": "l1/board/0/view_08.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_16.jpg", "label": "forty years on"}],
+          "1": [{"src": "l1/board/1/view_08.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_16.jpg", "label": "forty years on"}]}},
+        {"caption": "From the way out, along the side wall", "pics": {
+          "0": [{"src": "l1/board/0/view_09.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_17.jpg", "label": "forty years on"}],
+          "1": [{"src": "l1/board/1/view_09.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_17.jpg", "label": "forty years on"}]}},
+        {"caption": "From the middle, looking up", "pics": {
+          "0": [{"src": "l1/board/0/view_10.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_18.jpg", "label": "forty years on"}],
+          "1": [{"src": "l1/board/1/view_10.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_18.jpg", "label": "forty years on"}]}},
+        {"caption": "The hoist's bay, seen from the cellar", "pics": {
+          "0": [{"src": "l1/board/0/view_11.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_19.jpg", "label": "forty years on"}],
+          "1": [{"src": "l1/board/1/view_11.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_19.jpg", "label": "forty years on"}]}},
+        {"caption": "The steps up, from their foot", "pics": {
+          "0": {"src": "l1/board/0/view_12.jpg", "label": "the 13th"},
+          "1": {"src": "l1/board/1/view_12.jpg", "label": "the 13th"}}},
+        {"caption": "The hoist's landing", "pics": {
+          "0": {"src": "l1/board/0/view_13.jpg", "label": "the 13th"},
+          "1": {"src": "l1/board/1/view_13.jpg", "label": "the 13th"}}},
+        {"caption": "Through the grille, down the hoist's shaft", "pics": {
+          "0": {"src": "l1/board/0/view_14.jpg", "label": "the 13th"},
+          "1": {"src": "l1/board/1/view_14.jpg", "label": "the 13th"}}},
+        {"caption": "From the foot of the fallen rubble", "pics": {
+          "0": {"src": "l1/board/0/view_20.jpg", "label": "forty years on"},
+          "1": {"src": "l1/board/1/view_20.jpg", "label": "forty years on"}}}
+      ]
+    },
+    {
+      "id": "lane",
+      "title": "The back lane's walls",
+      "text": "The lane behind the depot. As it is, two high walls of pale brick, clean also forty years on. The cut labels on its crates and the barrow's wheels are being mended apart from this.",
+      "options": [
+        {"id": "0", "label": "As it is"},
+        {"id": "1", "label": "The backs of the works", "note": "Red brick with barred arched windows, some lit on the 13th, downpipes, a loading door under a hoist beam, enamel plates; forty years on broken panes, rust and ivy."}
+      ],
+      "views": [
+        {"caption": "From the hoist, along the lane", "pics": {
+          "0": [{"src": "l1/board/0/view_21.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_27.jpg", "label": "forty years on"}],
+          "1": [{"src": "l1/board/1/view_21.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_27.jpg", "label": "forty years on"}]}},
+        {"caption": "From the tram halt, back along the lane", "pics": {
+          "0": [{"src": "l1/board/0/view_22.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_28.jpg", "label": "forty years on"}],
+          "1": [{"src": "l1/board/1/view_22.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_28.jpg", "label": "forty years on"}]}},
+        {"caption": "The wall on the left, coming from the hoist", "pics": {
+          "0": [{"src": "l1/board/0/view_23.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_29.jpg", "label": "forty years on"}],
+          "1": [{"src": "l1/board/1/view_23.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_29.jpg", "label": "forty years on"}]}},
+        {"caption": "The wall on the right, coming from the hoist", "pics": {
+          "0": [{"src": "l1/board/0/view_24.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_30.jpg", "label": "forty years on"}],
+          "1": [{"src": "l1/board/1/view_24.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_30.jpg", "label": "forty years on"}]}},
+        {"caption": "The left wall's far end, looking up", "pics": {
+          "0": [{"src": "l1/board/0/view_25.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_31.jpg", "label": "forty years on"}],
+          "1": [{"src": "l1/board/1/view_25.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_31.jpg", "label": "forty years on"}]}},
+        {"caption": "The end wall with the hoist", "pics": {
+          "0": [{"src": "l1/board/0/view_26.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_32.jpg", "label": "forty years on"}],
+          "1": [{"src": "l1/board/1/view_26.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_32.jpg", "label": "forty years on"}]}}
+      ]
+    },
+    {
+      "id": "way",
+      "title": "The covered way",
+      "text": "The passage from the hall to the transit house, on the 13th. The Institute's walls stay as they are; as it is, they are bare.",
+      "options": [
+        {"id": "0", "label": "As it is"},
+        {"id": "1", "label": "Windows on the night", "note": "Steel-framed windows on both sides with the wood outside, a radiator under every second one."}
+      ],
+      "views": [
+        {"caption": "From the end with the wooden door", "pics": {
+          "0": {"src": "l1/board/0/view_33.jpg", "label": "the 13th"},
+          "1": {"src": "l1/board/1/view_33.jpg", "label": "the 13th"}}},
+        {"caption": "From the other end, back to the wooden door", "pics": {
+          "0": {"src": "l1/board/0/view_34.jpg", "label": "the 13th"},
+          "1": {"src": "l1/board/1/view_34.jpg", "label": "the 13th"}}},
+        {"caption": "The right-hand wall", "pics": {
+          "0": {"src": "l1/board/0/view_35.jpg", "label": "the 13th"},
+          "1": {"src": "l1/board/1/view_35.jpg", "label": "the 13th"}}},
+        {"caption": "The left-hand wall, close", "pics": {
+          "0": {"src": "l1/board/0/view_36.jpg", "label": "the 13th"},
+          "1": {"src": "l1/board/1/view_36.jpg", "label": "the 13th"}}},
+        {"caption": "Along the left-hand wall", "pics": {
+          "0": {"src": "l1/board/0/view_37.jpg", "label": "the 13th"},
+          "1": {"src": "l1/board/1/view_37.jpg", "label": "the 13th"}}}
+      ]
+    },
+    {
+      "id": "store",
+      "title": "The porters' store",
+      "text": "The room behind the cave's door. As it is, a counter and nothing else on the 13th, an empty room forty years on.",
+      "options": [
+        {"id": "0", "label": "As it is"},
+        {"id": "1", "label": "Parcels office", "note": "Pigeonholes with parcels behind the counter, a scale, a sack truck, a clock and a tariff board; forty years on the rack fallen and the parcels rotted."}
+      ],
+      "views": [
+        {"caption": "From the door", "pics": {
+          "0": [{"src": "l1/board/0/view_38.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_42.jpg", "label": "forty years on"}],
+          "1": [{"src": "l1/board/1/view_38.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_42.jpg", "label": "forty years on"}]}},
+        {"caption": "From the middle of the room", "pics": {
+          "0": [{"src": "l1/board/0/view_39.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_43.jpg", "label": "forty years on"}],
+          "1": [{"src": "l1/board/1/view_39.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_43.jpg", "label": "forty years on"}]}},
+        {"caption": "The left side", "pics": {
+          "0": [{"src": "l1/board/0/view_40.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_44.jpg", "label": "forty years on"}],
+          "1": [{"src": "l1/board/1/view_40.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_44.jpg", "label": "forty years on"}]}},
+        {"caption": "The right side", "pics": {
+          "0": [{"src": "l1/board/0/view_41.jpg", "label": "the 13th"}, {"src": "l1/board/0/view_45.jpg", "label": "forty years on"}],
+          "1": [{"src": "l1/board/1/view_41.jpg", "label": "the 13th"}, {"src": "l1/board/1/view_45.jpg", "label": "forty years on"}]}}
+      ]
+    },
+    {
+      "part": "Picked on 2026-12-26",
       "id": "court",
+      "preset": "map28", "preset_mark": "picked on 2026-12-26",
       "title": "The Observatory's yard: its side wall",
       "text": "The yard under the Observatory's roof on the night of the 13th, in the early map (MAP07) and in MAP28. In MAP07 the side of the yard is the building's tall front, with the narrow way out to the lane. In MAP28 it is a low garden wall with a shut timber door and treetops over it. It is the same yard on the same night, so both maps get the one you pick.",
       "options": [
@@ -26,6 +173,7 @@
     },
     {
       "id": "knoll",
+      "preset": "map28", "preset_mark": "picked on 2026-12-26",
       "title": "The building behind the knoll",
       "text": "In MAP07 the building behind the knoll is a narrow front with the sky and the wood beside it. In MAP28 one long front runs across the whole far side of the hill, at night and by day (it came on 2026-12-09 with the mend of the sky that cut the building off). The fronts differ in their faces too: MAP28's has green strips between pale piers and lit windows by the door, MAP07's is flat with slit windows.",
       "options": [
@@ -53,6 +201,7 @@
     },
     {
       "id": "night",
+      "preset": "leave", "preset_mark": "picked on 2026-12-26",
       "title": "The hill's light on the 13th",
       "text": "The same pictures show it: MAP07's night is lighter (the grass, the yard's walls and the roof read), MAP28's is darker with pools of light at its lamps.",
       "options": [

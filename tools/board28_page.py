@@ -6,6 +6,9 @@ are data (tools/board28_rows.json); a new row, option or view is added there and
 
 rows.json: {"heading", "intro", "rows": [row, ...]}
     row     {"id", "title", "text", "options": [option, ...], "views": [view, ...]}
+            and, if wanted, "part": a heading above this row and those after it; "preset": an option id, the pick already
+            made: it stands in the line until the viewer picks another, and comes back when that pick is cleared
+            ("preset_mark" is said at it)
     option  {"id", "label", "note", "shows", "recommended": true, "as_is": true}      (all but id and label may be left
             out; "shows": what the column's pictures are, said in its head and under each picture without a label)
     view    {"caption", "pics": {option id: picture}}                            (an option may be missing)
@@ -14,7 +17,7 @@ rows.json: {"heading", "intro", "rows": [row, ...]}
 An option with a picture in the row is a column; its head stays at the top of the window while the row is on screen.
 One with none is a pick on a line of its own above the columns.
 Ids are the words of the line he copies ("MAP28 board: court=map07 ..."): a-z, 0-9, _ and -. An id that changes loses
-the pick made under it. Nothing is preset: a row without a pick is not in the line and is named under it.
+the pick made under it. A row with neither a pick nor a preset is not in the line and is named under it.
 The page is published as an artifact: one file with its own style and script, pictures by relative path, JPEG only.
 """
 import html
@@ -70,12 +73,15 @@ def is_column(row, option):
 
 
 def head(row, o, kind=""):
-    marks = ('<span class="mark rec">recommended</span>' if o.get("recommended") else "") + \
+    preset = row.get("preset")
+    marks = (f'<span class="mark rec">{esc(row.get("preset_mark", "picked"))}</span>' if o["id"] == preset else "") + \
+            ('<span class="mark rec">recommended</span>' if o.get("recommended") and not preset else "") + \
             ('<span class="mark">as it is</span>' if o.get("as_is") else "")
     note = f'<span class="note">{esc(o["note"])}</span>' if o.get("note") else ""
     if o.get("shows"):
         note += f'<span class="note">{esc(o["shows"])}</span>'
-    return (f'<label class="opt{kind}"><input type="radio" name="{row["id"]}" value="{o["id"]}">'
+    return (f'<label class="opt{kind}"><input type="radio" name="{row["id"]}" value="{o["id"]}"'
+            f'{" data-preset" if o["id"] == preset else ""}>'
             f'<span class="name">{esc(o["label"])}</span>{marks}{note}</label>')
 
 
@@ -103,13 +109,16 @@ def cell(root, used, row, view, o):
 def section(root, used, n, row):
     opts, views = row["options"], row["views"]
     ids = check_ids(f"row {row['id']}", opts)
+    if row.get("preset", ids[0]) not in ids:
+        sys.exit(f"row {row['id']}: no option {row['preset']!r} to preset")
     for v in views:
         for k in v["pics"]:
             if k not in ids:
                 sys.exit(f"row {row['id']}, {v['caption']!r}: no option {k!r}")
     cols = [o for o in opts if is_column(row, o)]
     grid = f'<div class="grid" style="--n: {len(cols)}">'
-    out = [f'<section id="row-{row["id"]}"><h2><span>{n}</span>{esc(row["title"])}</h2><p>{esc(row["text"])}</p>',
+    out = [f'<h2 class="part">{esc(row["part"])}</h2>' if row.get("part") else "",
+           f'<section id="row-{row["id"]}"><h2><span>{n}</span>{esc(row["title"])}</h2><p>{esc(row["text"])}</p>',
            "".join(head(row, o, " alone") for o in opts if o not in cols),
            f'<div class="heads">{grid}{"".join(head(row, o) for o in cols)}</div></div>',
            f'<div class="scroll">{grid}']
@@ -167,6 +176,7 @@ body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body); marg
 h1, h2, h3, p { margin: 0; }
 h1, h2, h3 { font-weight: 600; text-wrap: balance; }
 h1 { font-size: 28px; } h2 { font-size: 20px; } h3 { font-size: 14px; }
+h2.part { font-size: 24px; margin-top: 16px; }
 h2 span { color: var(--accent); margin-right: 8px; font-variant-numeric: tabular-nums; }
 p { max-width: 80ch; }
 /* a flex column, not a grid: a sticky child of a grid stays in its own cell and would not stick */
@@ -227,7 +237,8 @@ figcaption { font-size: 12.5px; color: var(--muted); padding-top: 2px; }
 <h1>%HEADING%</h1>
 <p>%INTRO%</p>
 <p class="muted">A click on a picture shows it large; the left and right arrows then go through that option's pictures
-in the row, Escape or a click closes it. A click on the option you picked clears that pick.</p>
+in the row, Escape or a click closes it. A click on the option you picked clears that pick; a row
+that was picked earlier goes back to its earlier pick.</p>
 </header>
 %BODY%
 <div class="foot">
@@ -262,8 +273,10 @@ function clean(s) {
   return out;
 }
 const empty = s => !s.notes && !Object.keys(s.picks).length;
-// a pick of a row or an option that the page no longer has is ignored
-const picked = row => radios.some(r => r.name === row && r.value === state.picks[row]) ? state.picks[row] : null;
+const presets = Object.fromEntries(radios.filter(r => "preset" in r.dataset).map(r => [r.name, r.value]));
+// a pick of a row or an option that the page no longer has is ignored; a preset stands where there is no pick
+const picked = row => radios.some(r => r.name === row && r.value === state.picks[row]) ? state.picks[row]
+  : presets[row] ?? null;
 
 function line() {
   const notes = state.notes.replace(/\\s+/g, " ").trim();
