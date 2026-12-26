@@ -78882,3 +78882,30 @@ two meet, and a check of the bell's words: 34 views, 13 checks.
 Checks on the joined full build: solver 12 actions, 0 stuck; `pkgdiff.py`: MAP07, the two tasks' five pictures, `map07.zs` with its two lines, `ajar.zs`
 and the two test scripts, everything else and the classic package main's bytes; mapcheck 7, things 0, items 0, doorface 0; MODE 1 to the exit, MODE 3 16
 checks, MODE 91 13, 0 failed; MODE 2 79 views, MODE 90 10.
+
+### PINK's store THEN, a rough version to play (2026-12-26, task pink-store; a worker on Opus for Claude on Fable; not merged)
+
+The idea: the secret room of guns that PINK opens onto in MAP03 to MAP06 was one room in the Institute, the field trial's issue store no. 6, next
+to the trials room. In MAP25 THEN the player walks into it on foot and knows it again.
+
+- **The room** (`tools/map_opendoor_theatre.py`, `issue_store()`; THEN only): 448 x 384, 160 high, NOW x 896..1344, y -7264..-6880 (THEN + 6144), its
+  south-west corner the early maps' (4000, 0), not turned. AJSAFE, their floor and ceiling, untinted (the four are untinted in their looks), light 200,
+  two ceiling lamps, nobody in it. The wall it shares with the trials room is 48 thick (x 848..896).
+- **PINK's far side** THEN (line 226) at local y 160..224. No PINK door is in MAP25: the door code leaves such a far side's portal open to its dummy
+  target (as MAP22's GREEN), so the shutter's thing empties it once: a wall with the shut door's face. Its stub is 8 deep, not 48: 16 + 48 would come out
+  in the trials room. To hang PINK in MAP25 one day, the stub and the wall have to be deeper.
+- **The opening** at local y 32..128 (y -7232..-7136), 112 high, 16 from the gate's plate. Its shutter hangs 8 back from the store's face, 8 thick; up, its
+  rail is seen at 104. A stencilled 6 over it on both faces (AJ6QN6 in the trials room, AJSTOR6 in the store).
+- **The shutter** is a long cause (tid 955, sector tag 956, `AjarStoreShutter`, editor number 20921, theatre25.zs): 0 up, the start; 1 down. Its handle
+  (plate STORE, as MAP22's kiosk's) is on the trials room's wall north of the opening, y -7128..-7064. It says both lines of words.
+- **Not in the design as given**: the handle is 8 from the opening, so the player could pull it and run in under the shutter as it comes down (it takes 64
+  tics), and be shut in for good. So it goes up again whenever he is under it or in the store.
+- **The goods**, local: launchers (380,192), (380,216); rockets (380,140), (412,140), (380,244), (412,244); megaarmor (400,340), green armour (360,340);
+  bullets (400,40), (368,40); shells (400,72), (368,72). No secret.
+- **MAP03 to MAP06 NOW** (`ajarmap.store_shutter`, called after the maps' other sectors): the same opening 8 deep, the steel down (AJSTORS), the same 6.
+  No special, no words.
+- **To get there**: `MAP=MAP25 ./run.sh` in the worktree, then in the console `warp 6700 -7190`: the trials room THEN; he faces the row of
+  doorways, the store's opening is a quarter turn to the right.
+- **Checks** (the quick package, `AJAR_QUICK=1`: no solver; `puzzle25.py` untouched): MAP25 MODE 41 (new, `AjarTheatreTrip.Store`: in and out on foot, the
+  handle, the words, the run under the shutter, the handle not reached from inside, ten views) 17 checks, MODE 1 131, MODE 9 91, 0 failed; MAP03 MODE 1 to
+  the exit; mapcheck of MAP25 and MAP03 to MAP06 has main's problems and no more. No full build, no solver, no pkgdiff, MAP04 to MAP06 not walked.
