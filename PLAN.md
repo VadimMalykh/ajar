@@ -1432,12 +1432,13 @@ builds it:
   wall on its west side (152 high, the wood's tops over it, the stile's door), and its narrow way to the lane goes with the tall front:
   what MAP07's play does with that squeeze is to be read from its generator and model first, and the way kept by other means if a step
   needs it. A task of its own on MAP07, **not begun**. The pairs to check it by: `tools/board28_pairs.sh` (branch `map28-board`, MODE 90 in both maps).
-- **The building behind the knoll: MAP28's long front is right, MAP07 changes** (Vadim, 2026-12-26, on the board: `knoll=map28`). MAP07
+- ~~**The building behind the knoll: MAP28's long front is right, MAP07 changes** (Vadim, 2026-12-26, on the board: `knoll=map28`). MAP07
   has the narrow front (the knoll's north wall alone, `tools/map_hinges7.py` 605-619); it gets the long front across the hill's whole
   north edge (`far_bank`, `tools/map_return_hill.py`). The option's text told him that the faces differ too (MAP28: green strips between
   pale piers, lit windows by the door; MAP07: flat with slit windows): Claude on Fable's reading is that MAP07's front becomes MAP28's
   whole, but for what MAP07's play has in it (the violet door in its east bay). A task of its own on MAP07, with the court's wall or
-  beside it, **not begun**.
+  beside it, **not begun**.~~ Built 2026-12-26 (task `map07-knoll-front`):
+  "MAP07: the building behind the knoll as MAP28's (2026-12-26)", at the end.
 - ~~**The hill's night is darker in MAP28 than in MAP07**~~ (seen 2026-12-26 in the pairs: 120 against 150 on the grass, MAP28's court
   walls and roof much darker, pools at its lamps). **Vadim, 2026-12-26, on the board (`night=leave`): MAP28 stays darker.** Closed; not a fault to mend.
 - ~~**The last part: the square at night, the bus, the night room** (owed; outline in "MAP28: Vadim's answers of
@@ -78630,3 +78631,26 @@ The second pack:
 - `pkgdiff.py` against the first: `fought-map25`'s four scripts alone; MAP28's map and every picture the same bytes, the classic package too.
 - MODE 3: 140 checks, 0 failed.
 - MODE 54, the fought walk, once: to the end, 140 checks, 0 failed; 48 fights, died 14 times, 4 fights with nothing left to fire.
+
+### MAP07: the building behind the knoll as MAP28's (2026-12-26) (task `map07-knoll-front`)
+
+The hill's north edge in MAP07 is MAP28 THEN's now, at the same coordinates and by the same code (`map_hinges7.cave()`, `night_front()`;
+`map_return_hill`'s `far_bank`, `cave_door`, `slabs`, `night_front`, the last three taken out of `piece()` and `build()` for it).
+- **The bank and the front.** Open ground at 48 under the sky with the wood's tops on it, west (x -992..-480) and east (x 416..800) of the
+  knoll, the building's front along y 2944 behind it; the horizons run along the hill's east and west edges only. SHELF is gone.
+- **The front on the knoll**: green strips between pale piers, lit windows painted at x 0 and 320, never darker than 160 and
+  bright in the pools of the knoll's four lamps, MAP28's (170, 200: `knoll_pools()`). The barred windows at
+  x -416 and -160 have a blind drawn 8 behind their bars (new picture AJ7BL3): the baron and the knight in the house are neither seen nor hit.
+- **The cave** is open to the sky by its sectors and roofed by 3D floors. The door's leaf is one too: its control sector (tag 404, behind the
+  front at x -816, y 3200) is raised from -128 to -32 by Floor_MoveToValue (37), from the same three lines as before: the lever, the line across
+  the cave, USE from inside. The words and the sound are the old ones (`WorldLinePreActivated`; `soundsequence`).
+- **The Stray place** keeps its place. Its recess is roofed as the cave is; the stub behind its portal line has its sky at the bank's top (48),
+  because an open portal line is drawn as high as the opening and would stand up out of the ground. `far_bank(hole=)` leaves it out of the grid.
+- The cave's spectre is `ambush` now: the cave is open to the ravine's sound by its sectors, and it would have been awake behind the shut door.
+- **What still differs from MAP28 THEN**: MAP07's night is lighter (Vadim: leave it), no lamps' pools on the hillside, no light along the ravine's
+  banks, no rails and no gate at the ravine; VIOLET's far side in the east porch; the blinds; the house's door with its two locks.
+
+Checks: the full build: MAP07 12 door actions, 0 stuck (PUZZLE untouched); `pkgdiff.py`: MAP07, the test scripts, `ajar.zs` and the blind's
+pictures alone, every other map and the classic package the same bytes; mapcheck 7 notes (main's number), item, thing and doorface 0; `portalcheck.py
+--shown` names the Stray place (271) as before (main 3 sectors, now 5 of the bank): `glesview.sh` over 271 and 205, 18 stands, 0 differ. MODE 1 all
+36 lines to the exit; MODE 3 (now with the cave's walks) 16 checks, 0 failed; MODE 2 79 views and MODE 90 looked through.
