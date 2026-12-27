@@ -1263,11 +1263,11 @@ m.sector(rect(896, 2496, 1024, 3504), ceil=128, light=170, color=G_WAY)
 opening((896, 3504), (1024, 3504), (0, 1), G, G_WAY)
 # The Pair behind bars, box 2's end: the barred frame in the west wall, across from the way out, its leaf hung there
 # from the start (nobody takes it down); the cage at the corridor's east end, straight before the frame, behind bars
-# (from where go 2 comes out it is hidden by the way out's south jamb); the locker in the south wall, beside the door
-# with the clock: what go 2 has first much later (a medikit in the gallery, an armour behind VIOLET)
+# (from where go 2 comes out it is hidden by the way out's south jamb); the locker in the east wall, beside the way out
+# (in the south wall the open leaf hid it from S): what go 2 has first much later (a medikit in the gallery, an armour behind VIOLET)
 B_MOUTH = ((448, 2400), (448, 2464))
 CAGE = (1024, 2368, 1168, 2496)
-LOCK_BOX = (624, 2224, 688, 2288)
+LOCK_BOX = (720, 2304, 784, 2352)
 ajarmap.recess(m, *B_MOUTH, (-1, 0), G, F_BOX2, F_GATE, color=G_WAY)
 m.line(*B_MOUTH, **FRAME_BARS)
 ajarmap.pair(m, ajarmap.TEAL, (*S_LEAF, 270), (464, 2432, 0, F_BOX2), rusted=1)
@@ -1275,10 +1275,10 @@ m.sector(rect(*CAGE), ceil=128, light=255, color=G_WAY)
 m.line((1024, 2368), (1024, 2496), **dict(BARS, exact="mid"))
 for kind, x, y in ((3001, 1064, 2432), (3004, 1064, 2390), (3004, 1064, 2474)):
     ajarthird.caged(m, x, y, kind, angle=round(math.degrees(math.atan2(2320 - y, 576 - x))) % 360)
-ajartime.shutter(m, (624, 2304), (688, 2304), (0, -1), G, LOCKER, nomonsters=True, color=G_WAY)
+ajartime.shutter(m, (704, 2352), (704, 2304), (1, 0), G, LOCKER, nomonsters=True, color=G_WAY)
 m.sector(rect(*LOCK_BOX), ceil=96, light=208, color=G_WAY)
-items(2018, (656, 2246))
-items(2012, (642, 2270), (670, 2270))
+items(2018, (764, 2328))
+items(2012, (738, 2321), (738, 2335))
 ajarthird.barred(m, 560, 2420, F_GATE, F_BOX2, LOCKER)
 mon2(3004, [(960, 2800), (960, 3200)], angle=270)
 mon2(3001, [(960, 3000), (960, 3400)], angle=270)

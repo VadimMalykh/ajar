@@ -3378,7 +3378,7 @@ extend class AjarTimeHandler
 			if (cgDone < 0) { if (o > 145) Aim10(mo, true); }
 			else
 			{
-				Vector3 v = PairSeen((650, 2310, 0));
+				Vector3 v = PairSeen((712, 2328, 0));
 				Vector2 d = v.xy - mo.pos.xy;
 				if (o == cgDone + 1) At8(mo, 650, 3172, 90);
 				mo.angle = VectorAngle(d.x, d.y);
@@ -3430,11 +3430,11 @@ extend class AjarTimeHandler
 		{
 			Check("lockerOpensForGoTwo", Open3(lock) && !pShut);
 			mo.player.camera = mo;
-			At8(mo, 656, 2350, 270, 10);
+			At8(mo, 660, 2328, 0, 10);
 			mo.player.health = mo.health = 50;
 			mo.TakeInventory("BasicArmor", 1000);
 		}
-		if (d > 60 && d < 110) { mo.angle = 270; mo.vel = (0, -6, 0); }
+		if (d > 60 && d < 110) { mo.angle = 0; mo.vel = (6, 0, 0); }
 		if (d == 110)
 		{
 			Console.Printf("AJARTEST info go 2: out of the locker: health %d of 50 before, armour %d; at (%d,%d)", mo.health, mo.CountInv("BasicArmor"), mo.pos.x, mo.pos.y);
@@ -3442,7 +3442,7 @@ extend class AjarTimeHandler
 			Check("noneLeftTheCage", !pOut);
 		}
 		// between the selves: the second stands where the first shoots, at the open locker, and shoots back once
-		if (d == 115) { At8(mo, 600, 2350, 135); mo.TakeInventory("BasicArmor", 1000); mo.player.health = mo.health = M33_GHP; }
+		if (d == 115) { At8(mo, 600, 2366, 160); mo.TakeInventory("BasicArmor", 1000); mo.player.health = mo.health = M33_GHP; }
 		if (d >= 115 && d < 215) mo.player.cheats &= ~CF_GODMODE;
 		if (d == 180)
 		{

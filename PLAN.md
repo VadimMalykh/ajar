@@ -79460,7 +79460,8 @@ is dead a locker opens for the second self. All of it is optional: nothing in pa
   (`ajarmap.pair(rusted=1)`: "Rusted to its frame.", nobody takes it down).
 - The cage: (1024, 2368, 1168, 2496) at the east end of box 2's corridor, behind bars, straight across from frame 106 (some 640 from the eye in S); an
   imp and two zombiemen in a row. From where go 2 comes out the way out's jamb hides it. No way in S, box 2 or the corridor is narrower than before.
-- The locker: the stores' shutter (tag 3387) in box 2's south wall, x 624..688, with green armour and two medikits.
+- The locker: the stores' shutter (tag 3387) in box 2's east wall, y 2304..2352, beside the way out, with green armour and two medikits. (First in the
+  south wall: there box 2's own leaf, open, hid it from S.)
 - `src/zscript/bars.zs` (its head has the rules): things 20178 (`AjarThirdPair`) and 20179 (`AjarThirdCaged`), `ajarthird.barred` and `caged`;
   `PairBegin`, `PairTick`, `PairShutter`, the zone for recorded shots (`PairWrites`, `PairThere`: 640 before S's frame, the Pair open) and the aim
   through the door (`PairSeen`, `PairAim`: within the yard's 15 degrees). Hooks in third, last and common.zs; `GantryClear`'s body is now `ClearGroup`.
