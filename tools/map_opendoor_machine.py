@@ -318,11 +318,6 @@ def surroundings(lv):
     then.line((a[0] + 16, a[1]), (b[0] + 16, b[1]), upper=AR, dontpegtop=True)
     post21.post(then, AT)
     post21.booth(then, sign, AT)
-    x1, y0, y1 = post21.GOODS_EDGE[2], post21.GOODS_EDGE[1], post21.GOODS_EDGE[3]
-    ga, gb = AT.p((x1, y1)), AT.p((x1, y0))
-    assert shift(then.P(gb), then.P(ga), (-1, 0)) == 16                 # (as GOODS_CORR's wall is drawn)
-    post21.goods_sealed(then, (ga, gb), z + post21.LOW, GOODS_VOICE_TID, corridor=GOODS_CORR, up=-post21.LOW - 20)
-    then.thing(ga[0] + 16, (ga[1] + gb[1]) // 2, GOODS_VOICE_T, id=GOODS_VOICE_TID, args=(2, 0))
     post21.turnstile(m, then, AT)
 
     def hang(a, b, out, tex, sh):
@@ -339,6 +334,12 @@ def surroundings(lv):
     post21.stretch(then, AT)
     post21.night(then, STUB_END, AT)
     post21.grille(then, AT)
+    # the goods door, laid after the post and the stretch: its lines face them, and USE works a line from its front
+    x1, y0, y1 = post21.GOODS_EDGE[2], post21.GOODS_EDGE[1], post21.GOODS_EDGE[3]
+    ga, gb = AT.p((x1, y1)), AT.p((x1, y0))
+    assert shift(then.P(gb), then.P(ga), (-1, 0)) == 16                 # (as GOODS_CORR's wall is drawn)
+    post21.goods_sealed(then, (ga, gb), z + post21.LOW, GOODS_VOICE_TID, corridor=GOODS_CORR, up=-post21.LOW - 20)
+    then.thing(ga[0] + 16, (ga[1] + gb[1]) // 2, GOODS_VOICE_T, id=GOODS_VOICE_TID, args=(2, 0))
     post21.turnstile_back(then, AT)
     then.cut(*(AT.p(q) for q in post21.CLOCK))
     then.line(*(AT.p(q) for q in post21.CLOCK), mid=Part("NB"), exact=True)

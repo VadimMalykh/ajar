@@ -145,7 +145,8 @@ def goods_sealed(c, mouth, floor, tid, *, corridor=None, up=0):
     face sets off the thing `tid` (map28.zs Map28Voice 2: "Sealed for the experiment. / It stays shut today.").
     `corridor`: another picture for the corridor's face (MAP25: the wall over it with its sign); `up`: the post's face
     laid this much higher, where the post stands more than MAP28's 20 over the corridor, so that the leaves and the
-    notice are as high over the post's floor as MAP28's."""
+    notice are as high over the post's floor as MAP28's. Lay the post and the corridor first: a line faces the sector laid
+    first, and USE works it from there."""
     ga, gb = mouth
     gc, gd = (ga[0] - 16, ga[1]), (gb[0] - 16, gb[1])
     c.sector([ga, gb, gd, gc], floor=floor, ceil=floor, light=160, wall=SEALED, ftex="AJTRIMF", ctex="AJTRIMF")
