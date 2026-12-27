@@ -171,6 +171,11 @@ class Map34Grain : Map34Drop           // look 2's (tools/gfx_look34_2.py draws 
 		J4GR BCD 2;
 		Stop;
 	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		bXFlip = random[Map34Grain](0, 1);       // (no two pinches alike down the string)
+	}
 }
 
 class Map34ArmsShow : Actor
