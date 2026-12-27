@@ -895,6 +895,7 @@ def spec(d):
     run(d, 767, 896, 767, 0, 180, TR)
     # ... the south wall: the camera on its tripod, square before the cell, its recorder and the reels' store beside it
     run(d, 768, 1, 368, 1, 90, TR)
+    d.put("jbox", 376, 1, TR, 90)
     d.put("jbox", 767, 10, TR, 180)
     d.put("tripod", 384, 38, 0, 90)
     solid(d, 384, 38, 14, 60)
