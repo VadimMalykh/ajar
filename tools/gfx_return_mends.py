@@ -22,8 +22,8 @@ The ruin's rubble (map_return_depot.RUIN; a lower, laid from its top):
   AJ28MBM 64 by 16, AJ28MBF (flat)   the roof's timbers: old sawn wood, grey, its checks and nail holes; its top
   AJ28MGS 64 by 256   the yard's loading hole over the stand: MAP22's shutter in shadow
   AJ28MRT, AJ28MRW (flats)    its top: dust, chips, half bricks; W with weeds
-The theatre's foyer by night (sprites, scale 0.5: map28dress.zs Map28FoyerLamp, Map28WallLamp):
-  AJ8MA0 the standard lamp, 74 high   AJ8MB0 the wall bracket, two arms, 26 wide
+The theatre's foyer by night (a sprite, scale 0.5: map28dress.zs Map28FoyerLamp):
+  AJ8MA0 the standard lamp, 74 high, not lit
 """
 import math
 import random
@@ -692,15 +692,14 @@ def turned(im, cx, y1, y2, half, c):
 
 
 def silk(im, cx, y1, y2, top, foot, bow=0.0):
-    """A lamp's silk shade, lit from inside: gathered folds, a gilt rim, a fringe."""
+    """A lamp's silk shade, not lit: gathered folds, light on its left as on the stem, a gilt rim, a fringe."""
     for y in range(y1, y2):
         t = (y - y1) / (y2 - 1 - y1)
         half = top + (foot - top) * t + bow * math.sin(math.pi * t)
         for x in range(int(-half), int(half) + 1):
             u = x / half
-            glow = 1.0 - 0.42 * abs(u) ** 2 - 0.22 * abs(t - 0.62)
-            fold = 0.05 * math.cos(math.asin(max(-1, min(1, u))) * 15)
-            im.set(cx + x, y, shade((255, 226, 164), min(1.0, max(0.45, glow + fold))))
+            fold = 0.09 * math.cos(math.asin(max(-1, min(1, u))) * 15)
+            im.set(cx + x, y, shade((206, 188, 152), 0.86 - 0.3 * u - 0.1 * t + fold))
     for y, h in ((y1, top), (y1 + 1, top), (y2 - 2, foot), (y2 - 1, foot)):
         for x in range(int(-h), int(h) + 1):
             im.set(cx + x, y, shade(GILT, 1.15 - 0.4 * abs(x) / max(1, h)))
@@ -710,7 +709,7 @@ def silk(im, cx, y1, y2, top, foot, bow=0.0):
 
 
 def standard_lamp():
-    """AJ8MA0: a standard lamp, 74 high (148 rows): a gilt fluted column on a round stepped foot, a pleated silk shade."""
+    """AJ8MA0: a standard lamp, 74 high (148 rows): a gilt fluted column on a round stepped foot, a pleated silk shade, not lit."""
     im = Img(68, 148, CLEAR)
     cx = 34
 
@@ -727,35 +726,6 @@ def standard_lamp():
     im.rect(cx - 1, 2, cx + 2, 8, GILT)                          # the finial
     im.rect(cx - 2, 3, cx + 3, 6, shade(GILT, 1.2))
     silk(im, cx, 8, 42, 14, 29, 2.0)
-    return im
-
-
-def wall_bracket():
-    """AJ8MB0: a gilt wall bracket, 26 wide, 30 high: a back plate with a shell at its head, two scrolled arms, a candle
-    lamp with a small silk shade on each."""
-    im = Img(56, 62, CLEAR)
-    cx = 28
-    for y in range(20, 60):                                      # the back plate: an oval drawn out to a drop
-        t = (y - 20) / 40
-        h = int(6 * math.sin(math.pi * min(1, t * 1.25)) + 1) if t < 0.8 else max(0, int(4 * (1 - t) * 5))
-        for x in range(-h, h + 1):
-            im.set(cx + x, y, shade(GILT, 1.2 - 0.6 * (x + h) / (2 * h + 1)))
-    for a in range(-75, 76, 25):                                 # the shell
-        for k in range(4, 12):
-            x, y = cx + k * math.sin(math.radians(a)), 24 - k * math.cos(math.radians(a))
-            im.set(int(round(x)), int(round(y)), shade(GILT, 1.3 - 0.03 * k))
-            im.set(int(round(x)) + 1, int(round(y)), shade(GILT, 0.75))
-    for s in (-1, 1):                                            # the arms: down, out and up
-        for k in range(60):
-            t = k / 59
-            x, y = cx + s * 17 * t, 42 + 9 * math.sin(math.pi * t) - 6 * t
-            for d in (0, 1, 2):
-                im.set(int(round(x)), int(round(y)) + d, shade(GILT, (1.3, 1.0, 0.6)[d]))
-        px = cx + s * 17
-        im.rect(px - 4, 34, px + 5, 37, GILT)                    # the drip pan
-        im.rect(px - 4, 34, px + 5, 35, shade(GILT, 1.35))
-        im.rect(px - 1, 24, px + 2, 34, (240, 232, 208))         # the candle
-        silk(im, px, 9, 24, 5, 10)
     return im
 
 
@@ -812,7 +782,6 @@ def make(out):
     out["flats/AJ28MRT.png"] = rubble_top(0).png()
     out["flats/AJ28MRW.png"] = rubble_top(1).png()
     out["sprites/AJ8MA0.png"] = standard_lamp().png(grab=(34, 147))
-    out["sprites/AJ8MB0.png"] = wall_bracket().png(grab=(28, 40))
     old = out.get("textures.txt", b"")
     old = old if isinstance(old, bytes) else old.encode()
     out["textures.txt"] = old + ("\n// MAP28, the walk's mends (tools/gfx_return_mends.py): the back lane's goods and the "

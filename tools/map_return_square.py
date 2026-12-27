@@ -280,30 +280,26 @@ SLAB_AT = (-1664, 1600)                 # the slabs' control sectors (64 square,
 DESK_LAMP_T = 20660
 
 
-# --- the station by night, lit by its lamps (the dressing, 2026-12-11; brighter and the whole of it since 2026-12-26,
-# "MAP28: the walk's mends": the concourse's far end, its benches and the way on, and platform 1's train and tracks were
-# black). MAP05's station dimmed by NIGHT_DIM (never under 96) is lit again: STATION_LIT the least light of each place,
-# and round every standing lamp (MAP05's, and those of STATION_NEW_LAMPS along the walls) a pool that falls evenly to
-# it (STATION_FALL: its reach, its light at the lamp; dress28.fall, its rings octagons). Cut after the fights are placed
-# (dress28.relight), on the sectors they saw
-STATION_LIT = [((0, 0, 512, 1600), 134), ((512, 256, 2048, 512), 140), ((512, 512, 2048, 1024), 150),
-               ((528, 1024, 2048, 1280), 140)]            # MAP05's box, its light: the concourse, platform 1, the tracks, 2
-STATION_FALL = (232, 204)
-STATION_NEW_LAMPS = [(1056, 290), (1400, 290), (1000, 1250), (1400, 1250),        # on the platforms' backs, by the walls
-                     (24, 480), (24, 768), (24, 1064), (24, 1320), (1656, 290), (1720, 1250)]    # (2026-12-26: up the
-#                                                         concourse's west wall by its benches, the platforms' east halves)
-STATION_POOL_LAMPS = [STATION_LAMP_AT, (24, 152), (488, 152), (24, 1576), (424, 1576), (600, 290), (1900, 290), (560, 1250),
-                      (2016, 1250)] + STATION_NEW_LAMPS
+# --- the station by night, lit where fight 3 is and dark beyond (the dressing, 2026-12-11; brighter and lit all through on
+# 2026-12-26, taken back 2026-12-27 on Vadim's word, "was more interesting when it was dark": PLAN.md, "MAP28: the foyer
+# and the station dark again"; not to be lit again). MAP05's station dimmed by NIGHT_DIM (never under 96) is lit where the
+# company comes and he fights (STATION_LIT: the concourse's south part, platform 1, the tracks, the far platform's west
+# part) a step up from the night's, and round the standing lamps there (MAP05's and STATION_NEW_LAMPS) in pools of
+# STATION_POOL; the far corners stay at the night's (the concourse's north end, the platforms' east ends, the vestibule's
+# corners). Cut after the fights are placed (dress28.relight: the walls' pictures stay whole), on the sectors they saw
+STATION_LIT = [((0, 0, 512, 1040), 122), ((512, 256, 1984, 512), 128), ((512, 512, 1984, 1024), 128),
+               ((528, 1024, 1728, 1280), 128)]          # (MAP05's box, its light: the concourse's 110 + 12, the rest's 120 + 8)
+STATION_POOL = [(160, 128), (120, 140), (80, 152), (40, 164)]           # (reach round the lamp, light)
+STATION_NEW_LAMPS = [(1056, 290), (1400, 290), (1000, 1250), (1400, 1250)]     # on the platforms' backs, by the walls
+STATION_POOL_LAMPS = [STATION_LAMP_AT, (24, 152), (488, 152), (600, 290), (1900, 290), (560, 1250)] + STATION_NEW_LAMPS
 
 
 def station_lamps(m, th, first, end):
     def A(b):
         (x1, y1), (x2, y2) = th.P(S5((b[0], b[1]))), th.P(S5((b[2], b[3])))
         return (x1, y1, x2, y2)
-    size, light = STATION_FALL
-    rings = dress28.fall(size, light, min(li for _, li in STATION_LIT), step=6)
     dress28.relight(m, range(first, end), [(A(b), li) for b, li in STATION_LIT],
-                    [(th.P(S5(p)), rings) for p in STATION_POOL_LAMPS])
+                    [(th.P(S5(p)), STATION_POOL) for p in STATION_POOL_LAMPS])
     for p in STATION_NEW_LAMPS:
         th.thing(*S5(p), LAMP)
 
@@ -868,7 +864,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
 
     th_end = len(m.sectors)                         # (the theatre's count below, before the station's cells come)
     station_lamps(m, th, fs, station_end)          # (the dressing: after the fights are placed, on the sectors they saw)
-    THEATRE.night_light(m, T3, th_first, store_first)       # (2026-12-26: the same for the theatre's foyer and cloakroom)
+    THEATRE.standard_lamps(m, T3)                  # (the theatre's foyer: its floor lamps, after the fights too)
 
     # --- the square as MAP22's THEN (task square-28; tools/map_return_houses.py): the bus a true block, its body and
     # the door rooms' heads (the heads' control sectors west of everything); the square's open ground to the sky at

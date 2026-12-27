@@ -120,27 +120,53 @@ def _within(poly, x, y):
     return hit
 
 
-class _Pieces:
-    """Stands in for the map in ajarmap.shaped(): keeps the pieces."""
-    def __init__(self):
-        self.out = []
+def _squares(poly, light, zones, lamps, specials):
+    """relight()'s pieces with square pools: [(rectangle, light)]. The sector's own grid with every zone's and every
+    ring's edges in it, each row's cells of one light joined. No cut comes to a line with a special anywhere in the
+    sector: an edge that would meet it is left out over the whole sector."""
+    boxes = [z for z, _ in zones] + [(x - r, y - r, x + r, y + r) for (x, y), rings in lamps for r, _ in rings]
+    levels = [li for _, li in zones] + [li for _, rings in lamps for _, li in rings]
+    own = [(p, q) for p, q in specials if on_edge(poly, p) and on_edge(poly, q)]
 
-    def sector(self, poly, **props):
-        self.out.append((poly, props["light"]))
+    def cuts(axis):
+        at = {p[axis] for p in poly}
+        bars = [sorted((p[axis], q[axis])) for p, q in own if p[1 - axis] == q[1 - axis]]
+        return sorted(at | {v for b in boxes for v in (b[axis], b[axis + 2]) if min(at) < v < max(at)
+                            and not any(lo < v < hi for lo, hi in bars)})
 
-
-STRIP = 16                              # the floor before a line with a special keeps one light, this deep
+    def light_of(a, b, c, d):                              # (a pool only where a zone is: not into the rooms)
+        def over(z):
+            return z[0] <= a and c <= z[2] and z[1] <= b and d <= z[3]
+        if not any(over(z) for z, _ in zones):
+            return light
+        return max([light] + [li for z, li in zip(boxes, levels) if over(z)])
+    xs, ys = cuts(0), cuts(1)
+    out = []
+    for b, d in zip(ys, ys[1:]):
+        run = None
+        for a, c in zip(xs, xs[1:]):
+            if not _within(poly, (a + c) / 2, (b + d) / 2):
+                run = None
+                continue
+            li = light_of(a, b, c, d)
+            if run and run[4] == li:
+                run[2] = c
+            else:
+                run = [a, b, c, d, li]
+                out.append(run)
+    return [([(a, b), (a, d), (c, d), (c, b)], li) for a, b, c, d, li in out]
 
 
 def relight(m, indices, zones, lamps):
     """The sectors `indices` of the map, laid already (an excerpt's), lit again: `zones` [(rectangle, light)] the least
-    light in a rectangle, `lamps` [(spot, rings)] the lamps' pools (glow()'s octagons, the spots on even coordinates),
-    both absolute; a piece takes the brightest over it, never less than it had. A pool stays in the zones: it reaches no
-    room outside them. Each sector is cut along the rings into pieces of one light, its first piece keeping its number,
-    the rest added at the end: call it once the fights are placed. Left alone: a sector with a tag or a special, one a
-    line's back= names, one shut, one with slanting walls. A line with a special (a frame's mouth, a door) is not cut:
-    the STRIP before it keeps one light. The pictures on the walls run on over the cuts (whole_pictures()), and a line
-    faces the way it faced."""
+    light in a rectangle, `lamps` [(spot, [(reach, light)])] the lamps' pools, squares, each ring's light flat to its
+    edge; both absolute. A piece takes the brightest over it, never less than it had. A pool stays in the zones: it
+    reaches no room outside them. Each sector is cut along the rings into pieces of one light (_squares()), its first
+    piece keeping its number, the rest added at the end: call it once the fights are placed. Left alone: a sector with a
+    tag or a special, one a line's back= names, one shut, one with slanting walls. A line with a special (a frame's
+    mouth, a door) is not cut. The pictures on the walls run on over the cuts (whole_pictures()), and a line faces the
+    way it faced. (Its octagon pools of 2026-12-26 went with the light they were made for: "MAP28: the foyer and the
+    station dark again".)"""
     backs = {v.get("back") for v in m.lineprops.values() if v.get("back") is not None}
     specials = [tuple(k) for k, v in m.lineprops.items() if len(k) == 2 and v.get("special")]
     before = [list(p) for p in m.polys]
@@ -152,50 +178,9 @@ def relight(m, indices, zones, lamps):
         if sec["id"] or sec["special"] or i in backs or sec["ceil"] <= sec["floor"] or sec.get("lift"):
             continue
         x1, y1, x2, y2 = min(p[0] for p in poly), min(p[1] for p in poly), max(p[0] for p in poly), max(p[1] for p in poly)
-        near = [(z, li) for z, li in zones if z[0] < x2 and x1 < z[2] and z[1] < y2 and y1 < z[3]]
-        if not near:
+        if not any(z[0] < x2 and x1 < z[2] and z[1] < y2 and y1 < z[3] for z, _ in zones):
             continue
-        xs, ys = {p[0] for p in poly}, {p[1] for p in poly}
-        strips = []
-        for p, q in specials:
-            if on_edge(poly, p) and on_edge(poly, q):
-                a, b, c, d = min(p[0], q[0]), min(p[1], q[1]), max(p[0], q[0]), max(p[1], q[1])
-                box = (max(x1, a - STRIP * (a == c)), max(y1, b - STRIP * (b == d)), min(x2, c + STRIP * (a == c)),
-                       min(y2, d + STRIP * (b == d)))
-                strips.append(box)
-                xs |= {box[0], box[2]}
-                ys |= {box[1], box[3]}
-        for z, _ in near:                                  # (the zones' own edges: a pool ends there)
-            xs |= {v for v in (z[0], z[2]) if x1 < v < x2}
-            ys |= {v for v in (z[1], z[3]) if y1 < v < y2}
-        xs, ys = sorted(xs), sorted(ys)
-        cells = []
-        for a, c in zip(xs, xs[1:]):
-            for b, d in zip(ys, ys[1:]):
-                if not _within(poly, (a + c) / 2, (b + d) / 2):
-                    continue
-                over = [li for z, li in near if z[0] <= a and c <= z[2] and z[1] <= b and d <= z[3]]
-                if not over:
-                    cells.append(((a, b, c, d), sec["light"], False))
-                    continue
-                strip = any(s[0] <= a and c <= s[2] and s[1] <= b and d <= s[3] for s in strips)
-                cells.append(((a, b, c, d), max([sec["light"]] + over), not strip))
-        pieces = []
-        for (a, b, c, d), light, cut in cells:
-            pool = [(spot, rings) for spot, rings in lamps if light < max(v for _, v in rings)
-                    and any(spot[0] - r < c and a < spot[0] + r and spot[1] - r < d and b < spot[1] + r for r, _ in rings)]
-            if light == sec["light"] and not any(z[0] <= a and c <= z[2] and z[1] <= b and d <= z[3] for z, _ in near):
-                pool = []
-            if not pool or not cut:
-                for spot, rings in pool:                   # (one light: the brightest ring over its middle)
-                    away = max(abs(spot[0] - (a + c) / 2), abs(spot[1] - (b + d) / 2))
-                    light = max([light] + [v for r, v in rings if away <= r])
-                pieces.append(([(a, b), (a, d), (c, d), (c, b)], light))
-                continue
-            feats = [f for spot, rings in pool for f in glow(spot, rings, (a, b, c, d), eight=True)]
-            got = _Pieces()
-            ajarmap.shaped(got, (a, b, c, d), feats, settle=brightest, light=light)
-            pieces += got.out
+        pieces = _squares(poly, sec["light"], zones, lamps, specials)
         lights = {li for _, li in pieces}
         if len(lights) == 1:
             sec["light"] = lights.pop()
@@ -222,8 +207,9 @@ def relight(m, indices, zones, lamps):
             for p1, q1 in ((p, q), (q, p)):
                 if not runs_back(outline, p1, q1):
                     continue
-                others = [j for j in range(len(before)) if j not in new and runs_back(m.polys[j], q1, p1)]
-                if len(others) > 1 and not val.get("special"):
+                beyond = [j for j in range(len(m.polys)) if runs_back(m.polys[j], q1, p1)]
+                others = [j for j in beyond if j not in new]
+                if len(beyond) > 1 and not val.get("special"):
                     continue                               # (a long front over several rooms: its two sides look the same)
                 assert len(others) <= 1, (key, others)
                 if others and others[0] > i and val.get("back") != others[0]:
@@ -268,8 +254,13 @@ def whole_pictures(m, outlines, before):
                     continue
                 val = m.lineprops[k]
                 own = [val[t] for t in ("mid", "lower", "upper") if val.get(t)]
-                if "exact" not in val and "fit" not in val and own and not any(t in m.align for t in own):
+                if val.get("exact") is True and val.get("lower"):      # (as the train's end: its picture is a lower)
                     val["exact"] = "lower"
+                if "exact" not in val and "fit" not in val and own:
+                    if not any(t in m.align for t in own):
+                        val["exact"] = "lower"
+                    elif val.get("mid") and val["mid"] not in m.align:       # (a window: its glass, not the wall round it)
+                        val["exact"] = "mid"
             lo, hi = (min(a[0], b[0]), min(a[1], b[1])), (max(a[0], b[0]), max(a[1], b[1]))
             for j, (x1, y1, x2, y2) in enumerate(boxes):   # a step or a body on either side: its own edge, whole
                 if x1 > hi[0] or x2 < lo[0] or y1 > hi[1] or y2 < lo[1] or m.sectors[j]["side"] in m.align:
