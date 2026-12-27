@@ -79287,6 +79287,12 @@ timelabel.zs, MAP25 -40).
   5, 6; MAP25 4) and no more. portalcheck of MAP25 and MAP03, plain, `--shown`, `--shown --tall`: as main's but for line numbers.
 - **Seen on the way, main's too, not mended:** without the classic package MAP25's MODE 1 goes on into MAP27 after its last check, and that map's own
   test aborts there (map27test.zs Setup, hingetest.zs TimeOf: address zero). A test's fault, not play's.
+- **The last round, 2026-12-27: `wt.sh pack` of 89f8694, main 7cc09a2b in it** (both tasks, store-fit's code with it), none failed. The solver's
+  proofs are main's, line for line. `tools/pkgdiff.py` against main's packages: the maps that differ are MAP03 to MAP06, MAP10, MAP22 and
+  MAP25 (in the classic package MAP25 alone). MAP25 MODE 1 131, MODE 9 91, MODE 41 33; MODE 68, one run of `tools/fought.sh`, to the exit, no
+  check of the walk failed (131 fights, 23 deaths; three runs before the change had 18 to 26). MODE 1 to the exit of MAP03 17, MAP04 23,
+  MAP05 28, MAP06 39; MODE 5 20, 18, 18, 18. mapcheck: MAP03 9, MAP04 4, MAP05 5, MAP06 6, MAP25 4 problems, main's. portalcheck of MAP03
+  and MAP25 (both packages), plain, `--shown`, `--shown --tall`: main's places.
 
 ## The room over the depot NOW: the crew room's furniture, aged (2026-12-27) (task depot-room; a worker on Opus for Claude on Fable)
 
@@ -79315,3 +79321,7 @@ stands there NOW too, the same pieces at the same places, forty years on, the sa
   MODE 31 12, MODE 26 86, MODE 1 128; MAP25 MODE 41 33. mapcheck: MAP10 15 and MAP22 34 problems, main's own. portalcheck of
   both, plain, `--shown`, `--shown --tall`: main's by place, only the sectors' numbers moved on by 9. MAP10's MODE 1 has no walk and no
   checks, in main too; the walk to its exit is MODE 3.
+- **The last round, 2026-12-27: `wt.sh pack` of 89f8694, main 7cc09a2b in it** (the whole of it in the section above), none failed: MAP10
+  MODE 3 to the exit 15, MODE 4 36, MODE 7 13; MAP22 MODE 1 128, MODE 26 86, MODE 31 12. mapcheck: MAP10 15 and MAP22 34 problems,
+  main's. portalcheck of both, plain, `--shown`, `--shown --tall`: main's places. MAP22 has no test that runs off the furniture at full
+  speed as MAP10's MODE 4 does; its MODE 26 goes at walking speed.
