@@ -112,7 +112,7 @@ if LOOK:
     m.align = gfx_observatory.aligned(LOOK)
     WARM = GOLD = SKY = LEAF = PLUM = ROSE = None
     FRONT, LOWW, PORCH, HOLE = T("Y"), T("A"), T("CP"), "AJTRIM"
-    OPEN = dict(ceil=512, ctex="F_SKY1", wall=T("G"))                     # the grounds: a wall, and trees over it
+    OPEN = dict(ceil=512, ctex="F_SKY1", wall=T("G"))                     # the grounds: a wall, and trees over it (seen over the gate's bars only: grounds())
     BUILT = dict(ceil=512, ctex="F_SKY1", wall=FRONT)                     # between the building's own walls
     WILD = dict(ceil=512, ctex="F_SKY1", wall="AJ7XN", side="AJ7XR")      # the hill
     ROOFO = dict(ceil=512, ctex="F_SKY1", wall=T("YU"), side=T("YS"))
@@ -494,6 +494,72 @@ def garden_north():
     m.line((-1104, y2), (-1072, y2), **dict(trees, mid="AJ28HTW"))
 
 
+# the garden walls round the grounds (2026-12-27; Vadim's picture from the forecourt: the painted firs over the wall, 360
+# high with a band of haze at their top, read as a flat green upper wall): the road's, the gate passage's, the forecourt's
+# and the west yard's are the court's, WALL_H high, the wood's low edge on them, the sky over it. Each stretch runs from
+# one porch or front of the building to the next, the outside on its right hand (ajarmap.beyond)
+GROUNDS = [
+    [(-64, -320), (-384, -320), (-384, -832), (384, -832), (384, -320), (256, -320)],        # the road, round to the gate
+    [(-128, -192), (-128, -256), (-64, -256)],                                               # the passage, by the gate
+    [(128, -256), (128, 0), (448, 0), (448, 512)],                                           # its east side, the forecourt's
+    [(-448, 192), (-448, 0), (-128, 0), (-128, -64)],                                        # the forecourt's west half
+    [(-448, 512), (-448, 320)],
+    [(-1168, 448), (-1168, 64), (-1072, 64)],                                                # the yard, to the boiler house
+    [(-944, 64), (-464, 64), (-464, 192)],
+    [(-464, 320), (-464, 448)],
+]
+G_CREST, G_TOP, G_SHUT = 3, 6, 7
+# On both sides of the passage the ground behind the wall is open, as high as the wall, and shut farther out: the gate's
+# porches (their fronts go up to the sky) are seen from the forecourt over the passage's corners, and a wall shut at its
+# back cut them off there in mid-air. (first point, second point) of the stretches that are open behind; the ground,
+# a rectangle each, and what shuts it. RED's recess and the porch before it are left out of it, 8 and 1 round them:
+# what the forecourt sees over its wall is the porch's back
+G_OPEN = {((-128, -192), (-128, -256)), ((128, -256), (128, 0)), ((128, 0), (448, 0)), ((-448, 0), (-128, 0)), ((-128, 0), (-128, -64))}
+G_GROUND = [(-455, -263, -200, -7), (-200, -88, -135, -7), (-135, -88, -129, -64), (-200, -263, -135, -168), (-135, -192, -129, -168),
+            (135, -254, 455, -7)]
+G_EDGE = [(-456, -264, -135, -263), (-456, -263, -455, -7), (135, -255, 456, -254), (455, -254, 456, -7)]
+
+
+def grounds():
+    """GROUNDS, called when everything they touch is laid. Behind each face a strip of the wall's top, G_TOP deep, the
+    treetops along the middle of it (crest()), and behind that one closed under the sky (BEHIND), 1 deep, its outer edge
+    a one-sided wall; the last 1 of either end is shut so too (left open, what ends it stood up as a post 6 wide, 512 high,
+    alone among the stars). So a yard sees its own wall, the trees and the sky, and nothing of what is behind: nobody sees,
+    shoots or flies over, and no lamp shines through. In all 7, not the court's 32: between the forecourt and the yard
+    there are 16, each has its own wall in them and 2 are left between; and nobody stands high enough here to look down on
+    the top. (The gate's bars keep the firs over them: a hole with the sky over it would show what stands beyond.)"""
+    for path in GROUNDS:
+        def inward(p, q):                                                # 1 from p towards q
+            return tuple(u + (v > u) - (v < u) for u, v in zip(p, q))
+
+        run = [inward(path[0], path[1])] + path[1:-1] + [inward(path[-1], path[-2])]
+        first = len(m.sectors)
+        caps, lines = ajarmap.beyond(m, run, [(G_CREST, WALL_TOP), (G_TOP, WALL_TOP), (G_SHUT, BEHIND)])
+        runs = list(zip(path, path[1:]))
+        for k, ab in enumerate(runs):
+            if ab in G_OPEN:
+                m.sectors[first + 2 * len(runs) + k].update(ceil=512, wall=WALL_TOP["wall"], side=GWALL)
+        for cap, p, q, ab in ((caps[0], path[0], run[0], runs[0]), (caps[1], path[-1], run[-1], runs[-1])):   # its two
+            (_, c), n = cap[-1], (p[0] - q[0], p[1] - q[1])              # ends, shut as its back is (or open to a porch)
+            m.sector([q, p, (c[0] + n[0], c[1] + n[1]), c], **WALL_TOP if ab in G_OPEN and p != (128, -256) else BEHIND)
+        for a, b in lines[0]:
+            crest(min(a, b), max(a, b), **UNSEEN)
+        for p, (a, _) in zip(run[1:-1], lines[0][1:]):                   # nor past the edge of a corner that stands out
+            m.line(p, a, **UNSEEN)
+        corners = {v for p in m.polys for v in p} | m.cuts
+        for a, b in runs:                                                # the faces, piece by piece as the furniture cuts
+            i = 0 if a[1] == b[1] else 1                                 # them, their picture laid by its place in the world
+            at = sorted(v for v in corners if v[1 - i] == a[1 - i] and min(a[i], b[i]) <= v[i] <= max(a[i], b[i]))
+            for p, q in zip(at, at[1:]):                                 # (from the yard it runs against the path)
+                u = (p[i] if b[i] < a[i] else -q[i]) % 64
+                plate = LOOK and p[1] == q[1] == -320 and 256 <= p[0] and q[0] <= 288   # the gate's plate: its half on this
+                m.line(p, q, blocking=True, lower="AJSITE7B" if plate else GWALL, lowerx=p[0] - 224 if plate else u)   # wall
+    for r in G_GROUND:
+        m.sector(rect(*r), **WALL_TOP)
+    for r in G_EDGE:
+        m.sector(rect(*r), **BEHIND)
+
+
 # === the way in: nobody about ====================================================
 # the road: start here. The gate is bolted on the inside; beside it, bars to
 # look through and an empty frame
@@ -508,7 +574,7 @@ if LOOK:
     # right of it the trials room's plate of the observatory, over the edge of the porch: a piece of each of the two walls
     m.cut((288, -320))
     ajarmap.site_plate(m, (224, -320), (256, -320), "7A", ((224, -320), (288, -320)))
-    ajarmap.site_plate(m, (256, -320), (288, -320), "7B", ((224, -320), (288, -320)))
+    # (7B, the garden wall's: grounds())
 # the gate passage: RED's far side, three steps from that frame
 fit((-128, -256, 128, 0), [
     ((-64, -256, 64, 0), PATH),
@@ -572,6 +638,7 @@ m.sector(rect(-1168, -208, -848, -16), ceil=128, light=120, wall=BOILERW, ftex="
 bolted((-1040, 64), (-976, 64), (0, -1), 0, BOILER, "A", "XB", line_id=305)
 ajarmap.unbolt(m, (-1168, -16), (-848, -16), BOILER)
 ajarmap.stray_place(m, 0, (-1040, -208), (-976, -208), (0, -1), 0)
+grounds()
 # the shed in the lane (secret), seen through bars: shoot its bell. It and the lane's side north of y 1696
 garden_lane()
 

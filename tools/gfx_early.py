@@ -258,7 +258,7 @@ SITES = {"2": ("hotel", "AJ2L1", 64, 336, -224, 32, 336 - 84),
          "5": ("station", "AJ5A1", 64, 128, -352, 32, 128 - 48),
          "6": ("museum", "AJ6L2", 160, 192, -416, 32, 192 - 48),
          "7A": ("observatory", "AJ7A3", 64, 128, 224, 32, 128 - 48),
-         "7B": ("observatory", "AJ7G3", 64, 512, 224, 32, 512 - 48)}
+         "7B": ("observatory", "AJ28HGW", 64, 152, 224, 32, 152 - 48)}
 # the forty years on each: chips (x, y in units from the plate's left top corner, radius), the screw that has bled
 # (0..3: left and right above, left and right below) and how far down the rust has run
 WEAR = {"hotel": ([(39.2, 30, 2.6), (13, 0.6, 1.5)], 0, 13),
