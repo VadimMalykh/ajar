@@ -79450,7 +79450,7 @@ identical); MAP28 MODE 3: 140, MODE 10: 127, each 0 failed.
 
 A look board for MAP34 "Borrowed Time", as MAP28's: the level built with a look by a build setting, the same still views of each
 look side by side. This task made the setting, what every look has ("the base": the Institute's walls and ten mends), look 1 and the tour of
-views. Looks 2 and 3 are not made. Without the setting the level is what it was, byte for byte; nothing of this is in the game until a look is chosen.
+views. Without the setting the level is what it was, byte for byte; nothing of this is in the game until a look is chosen.
 
 **The setting** (`tools/look34.py`): `AJAR_LOOK34` unset or 0: as it is; `1`, `2`, `3`: that look for every group; `spec=1,rig=2,end=3,joins=1`: by
 group, a group not named 0. The groups:
@@ -79491,6 +79491,18 @@ a pit is darker than the floor round it (144 against 176) with its own floor; th
 - rig: hazard stripes on the pit's edges, signal lamps on the galleries, a lever panel in the booth, DANGER DEEP PIT. No line on a floor leads from a post to another.
 - end: stripes before the cages and at the latches, CAGE 1 and 2 LIVE ROCKETS, LATCH A, B, C; the leaking pipe at (400,297) and its puddle.
 - joins: TEST RIG >, SLOW HALL >, < WAY OUT, COLLECT YOUR ARMS, ARMOURY; conduit and bulkhead lamps along the passages.
+
+**Look 3, "the recording room"** (`tools/gfx_look34_3.py`), as MAP21's Lamps and Reels: pale grey-blue enamel, aluminium, tape reels, small lamps without a letter, square meters (no
+clock's face), black legend plates; sheet-metal trunking from everything watched to what records it. NOW rusted, tape in loops on the floor.
+- spec: two reel cabinets, a dead lamp board and ON RECORD DAY AND NIGHT by the cell; trunking round H's north, east and south walls to a film camera on a tripod, square before the cell, its cabinet and the
+  reels' store, over it the lamp RECORDING, still lit (H's one lamp); in F a board, a camera on the cell, a cabinet in the far corner; in K at both times the recorder with its cable to the tank's cap (NOW torn), the gauge board, FEED KEEP OPEN.
+- rig: a ring of trunking under the hall's ceiling, a pick-up box down from it at each post (the booth's goes into its floor, SPAN's THEN up its pillar), a film camera on a bracket on each post, the recorder desk against the north gallery's
+  face at N at both times (new THEN, where nobody comes), two recorders and a lamp board in the booth. Nothing on a floor but the desk; the ring follows the walls, not the way from post to post.
+- end: the reels' store and three cabinets along the north wall (neither cage sees them), a lamp board, a camera at each cage. Its sign of slowness: a tube lamp's fitting hanging by one chain at (400,297), its sparks (`Map34Spark`,
+  let fall by `Map34Leak` args[0] 3: ordinary actors that `slow.zs` takes by its own rule), the scorched floor.
+- joins: trunking, junction boxes and small lamp boards (some lamps still lit) along the passages, TEST RIG > and SLOW HALL > (NO TALKING ON A TAKE), < WAY OUT; the hatch's LEAVE YOUR ARMS HERE, SHOTS SPOIL THE RECORDING with the
+  lamp RECORDING lit; the rack's COLLECT YOUR ARMS, THE RECORDING IS OVER, the same lamp out.
+- Solid (20302): the cabinets, the store, the tripod, K's recorder, N's desk: all against a wall. What hangs is not.
 
 **To build and shoot one look.** S is the task's scratch folder; `base.pk3` any whole package of this branch's code (`./build.sh`, or main's of the commit it left from).
 - Quick (a minute or two; MAP34 and its pictures put into that package): the `docker run` line at the head of `tools/board34_make.py`, with `-e AJAR_LOOK34=<look>`.
