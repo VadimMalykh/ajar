@@ -17,6 +17,11 @@ manner (MAP11's walls of look 2, gfx_institute.on_wall; the plate's white enamel
   AJ28RGN  80 by 112 (2026-12-24) the goods lift's doorway of MAP21 shut, on the 13th: its two leaves (on the 15th MAP25's
                      AJMHGL, sealed: both gfx_opendoor_machine.lift_shut)
   AJ28RGL  80 by 160 the wall over it, hung from the corridor's ceiling (CO, shift 48): GOODS LIFT, as MAP21's sign is
+  AJ28RSC  96 wide   (2026-12-28) AJ28RSE as MAP25's corridor (256 high) shows it: up to 160, MAP28's ceiling, the same; over
+                     it the corridor's wall with MAP21's sign NO DOORS BEYOND THIS POINT
+  AJ28RNB  96 wide   (2026-12-28) that wall and sign by themselves, over MAP21's open goods way THEN
+  AJ28RDS  64 by 256 (2026-12-28) AJ28RDR shut in MAP21's and MAP25's corridor: the leaf and CALIBRATION at the same heights
+  AJ28RWD  64 by 160 (2026-12-28) MAP25's white shut door (gfx_institute.face) in MAP28's corridor, where MAP21 has frame 103
   AJ28RNP  128 wide  NO DOORS / PAST THIS POINT, the plate on the corridor's west wall by the turnstile, on the wing's
                      side (CO, the corridor 160 high, hung from its ceiling; shift 32)
 """
@@ -153,6 +158,59 @@ def sealed(out):
     return im
 
 
+def under(low, im, z):
+    """`im` with its lowest `z` rows `low`'s lowest: two pictures of one width that both stand on the floor."""
+    for i in range(z * im.w):
+        im.px[(im.h - z) * im.w + i] = list(low.px[(low.h - z) * low.w + i])
+    return im
+
+
+def no_doors_beyond():
+    """96 by 256: the corridor's wall (CO, shift 16) over the goods way with MAP21's sign NO DOORS BEYOND THIS POINT, on two
+    lines: on one (gfx_institute.sign) it was 161 wide and the way's 96 cut it to "ORS BEYOND THIS" (seen 2026-12-28)."""
+    import post21
+    im = GI.on_wall(2, post21.NO_DOORS[3], 96, 16)
+    ground, ink = GI.PLATE[2]
+    y = im.h - post21.NO_DOORS[5] - 24                                # its foot where the one line's was
+    im.rect(1, y, 95, y + 20, ground)
+    im.frame(1, y, 95, y + 20, shade(ink, 0.8), 1)
+    for k, s in enumerate(("NO DOORS BEYOND", "THIS POINT")):
+        GI.text(im, s, 47 - (len(s) * 6 - 1) // 2, y + 3 + 9 * k, ink, 1)
+    return im
+
+
+def sealed_corridor(out):
+    """MAP25's corridor wall over the sealed goods door: the sign's wall (no_doors_beyond), and up to 160 AJ28RSE as MAP28's
+    corridor shows it under its ceiling."""
+    im = under(unpng(out["textures/AJ28RSE.png"]), no_doors_beyond(), 160)
+    im.rect(0, im.h - 160, 96, im.h - 158, (96, 92, 86))         # the panel's top edge, where MAP28's ceiling cuts it
+    return im
+
+
+def room_door_shut(out):
+    """The check frame's room's door shut in a corridor 256 high (MAP21 THEN, MAP25): AJ28RDR's sign and leaf, their wall
+    the corridor's of that height (CO turns blue at 120 there, at 24 in MAP28's)."""
+    rd = unpng(out["textures/AJ28RDR.png"])
+    im = under(rd, GI.on_wall(2, "CO", 64, 0), 112)
+    for y in range(33, 45):                                          # the plate CALIBRATION (gfx_quarter.sign's rows)
+        for x in range(64):
+            p = rd.px[y * 64 + x]
+            if PLATE_X[0] <= x < PLATE_X[1]:
+                im.px[(im.h - 160 + y) * 64 + x] = list(p)
+    return im
+
+
+PLATE_X = (32 - narrow_width("CALIBRATION") // 2 - 4, 32 - narrow_width("CALIBRATION") // 2 + narrow_width("CALIBRATION") + 4)
+
+
+def white_door():
+    """MAP25's white shut door (gfx_institute.face on CO, its leaf 96 and the lintel over it) in MAP28's corridor, 160 high."""
+    base = GI.on_wall(2, "CO", 64, 32)                                # (hung from the ceiling, as the wall beside it)
+    im = Img(64, 160)
+    im.px = [list(p) for p in base.px[:64 * 160]]
+    return under(GI.face(2, "CO", 32, ""), im, 100)
+
+
 def room_door(out):
     sg = unpng(out["textures/AJ28SGN.png"])
     im = Img(64, 160)
@@ -178,6 +236,10 @@ def room_door(out):
 def make(out):
     out["textures/AJ28RDR.png"] = room_door(out).png()
     out["textures/AJ28RSE.png"] = sealed(out).png()
+    out["textures/AJ28RNB.png"] = no_doors_beyond().png()
+    out["textures/AJ28RSC.png"] = sealed_corridor(out).png()
+    out["textures/AJ28RDS.png"] = room_door_shut(out).png()
+    out["textures/AJ28RWD.png"] = white_door().png()
     gd = goods(out)
     gd.noise(1, 2854)
     out["textures/AJ28RGD.png"] = gd.png()

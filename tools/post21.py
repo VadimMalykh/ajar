@@ -42,6 +42,9 @@ LIFT_HEAD, LIFT_WORDS, LIFT_WAY_PART = 112, "GOODS LIFT", "CO"      # way 112 hi
 POST_PICTURES = [((1088, 544), (1216, 544), (0, 1), "PB", "AR"),       # the pass and key board behind the desk
                  ((1296, 376), (1296, 440), (1, 0), "NT", "AR")]       # the notice by the turnstile
 NEWSPAPER = ((1504, 256), (1504, 384), (1, 0), "WN", "CO")            # the wall newspaper in the stretch
+CHECK_DOOR = ((1504, 384), (1504, 448), (1, 0))   # the check frame's room's door in it, south of 103 (MAP28's, where it is a
+CHECK_DOOR_FACE = "AJ28RDS"                       # door and works); MAP21 THEN and MAP25 show it shut (check_door_shut)
+SEALED = "AJ28RSE"                                # the goods door on the 15th: steel, sealed with paper (gfx_return.sealed)
 CLOCK = ((1312, 512), (1312, 640))                                     # MAP11's notices and clock (NB) in the stretch
 SMALL_AT = (1176, 476)                  # a small piece of apparatus on the desk
 TROLLEY_AT = (1468, 194)                # a trolley parked in the stretch's corner
@@ -133,6 +136,32 @@ def goods_edge(c, at=MAP21, floor=0):
     c.room(at.box(GOODS_EDGE), floor=at.z + floor, ceil=at.z + 128, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF",
            light=200)
     c.line(at.p((1296, 272)), at.p((1296, 368)), upper=AR, **OVER)
+
+
+def goods_sealed(c, mouth, floor, tid, *, corridor=None, up=0):
+    """The goods way as it is on the 15th, the experiment's day (MAP25, MAP28; PLAN.md, "The same places that differ
+    between maps", 3): the two steel leaves shut and sealed with paper from both sides (SEALED), never opened. `mouth`:
+    its ends on the corridor's side, north to south (the post is 16 west of it); `floor` the corridor's; USE at either
+    face sets off the thing `tid` (map28.zs Map28Voice 2: "Sealed for the experiment. / It stays shut today.").
+    `corridor`: another picture for the corridor's face (MAP25: the wall over it with its sign); `up`: the post's face
+    laid this much higher, where the post stands more than MAP28's 20 over the corridor, so that the leaves and the
+    notice are as high over the post's floor as MAP28's."""
+    ga, gb = mouth
+    gc, gd = (ga[0] - 16, ga[1]), (gb[0] - 16, gb[1])
+    c.sector([ga, gb, gd, gc], floor=floor, ceil=floor, light=160, wall=SEALED, ftex="AJTRIMF", ctex="AJTRIMF")
+    for p, q, more in ((ga, gb, dict(upper=corridor) if corridor else {}),
+                       (gd, gc, dict(sideuser=dict(offsety_top=float(up))) if up else {})):
+        c.line(p, q, special=130, args=(tid,), playeruse=True, repeatspecial=True, exact=True, **more)
+    for p, q in ((ga, gc), (gb, gd)):
+        c.line(p, q, mid="AJTRIM", dontpegbottom=True)
+
+
+def check_door_shut(c, at=MAP21):
+    """The check frame's room's door as the stretch shows it where the room is not built (MAP21 THEN, MAP25): MAP28's
+    leaf and its sign CALIBRATION (gfx_return.room_door_shut), a face on solid wall: no USE, nothing said."""
+    a, b = at.p(CHECK_DOOR[0]), at.p(CHECK_DOOR[1])
+    c.cut(a, b)
+    c.line(a, b, mid=CHECK_DOOR_FACE, exact=True)
 
 
 def turnstile(m, c, at=MAP21):

@@ -438,7 +438,7 @@ VOICE_T, VOICE_TID = 20386, {THEN: 2861, SIDE: 2862}     # map28.zs Map28Voice: 
 ROOM_DOOR_TAG = 2870                            # the rig's room's door, both days (map28.zs Map28Rig moves it)
 ROOM_DOOR_TEX = "AJ28RDR"                       # its face: CALIBRATION over it, the leaf with its plate (gfx_return.py)
 ROOM_VOICE_TID = {THEN: 2863, SIDE: 2864}       # USE at it held: Map28Voice 3
-SEALED = "AJ28RSE"                              # the goods door on the 15th: steel, sealed with paper (gfx_return.py)
+WHITE_DOOR = "AJ28RWD"                          # where MAP21 has frame 103: MAP25's white shut door, both days (a face)
 GOODS_FACE = "AJ28RGD"                          # ... on the 13th, bolted: the same two leaves, no paper
 R = (1392, 4224, 1648, 4480)                    # the rig's room (the quarter lab's R moved by QL)
 QL = (1056, 3072)
@@ -544,13 +544,7 @@ for c in (t.side, t.then):
         ajarmap.bolted(m, c.P(ga), c.P(gb), (-1, 0), WING_FLOOR, GOODS_TAG, face=GOODS_FACE)
         c.line(ga, gb, special=130, args=(VOICE_TID[THEN],), playeruse=True, repeatspecial=True)
     else:
-        gc, gd = (ga[0] - 16, ga[1]), (gb[0] - 16, gb[1])
-        c.sector([ga, gb, gd, gc], floor=WING_FLOOR, ceil=WING_FLOOR, light=160, wall=SEALED, ftex="AJTRIMF",
-                 ctex="AJTRIMF")
-        for p_, q_ in ((ga, gb), (gd, gc)):
-            c.line(p_, q_, special=130, args=(VOICE_TID[SIDE],), playeruse=True, repeatspecial=True, exact=True)
-        for p_, q_ in ((ga, gc), (gb, gd)):
-            c.line(p_, q_, mid="AJTRIM", dontpegbottom=True)
+        post21.goods_sealed(c, GOODS, WING_FLOOR, VOICE_TID[SIDE])
     c.thing(1200, 4272, VOICE_T, id=VOICE_TID[c.when], args=(1 if c.then else 2, GOODS_TAG if c.then else 0))
     # MAP21's goods lift's doorway, north of the rig's room's (post21.LIFT_WAY): its reveal and its sign, the leaves shut.
     # The 13th's say "Locked for the night." as every locked door then (part 2's thing says it); the 15th's are sealed
@@ -560,6 +554,12 @@ for c in (t.side, t.then):
     post21.lift_shut(c, LIFT_FACE[c.when], WING_FLOOR, lc, SPOT, special=130,
                      args=(HILL.LOCKED if c.then else VOICE_TID[SIDE],), playeruse=True, repeatspecial=True)
     c.line(la, lb, upper="AJ28RGL", exact=True, dontpegtop=True)
+    # where MAP21 has frame 103, between the lift and the rig's room's door: MAP25's white shut door, a face on solid wall
+    # (2026-12-28; PLAN.md, "The same places that differ between maps", 3): no USE, nothing said, no frame to offer a door to
+    fa, fb = SPOT.p(post21.FRAME103[0]), SPOT.p(post21.FRAME103[1])
+    assert fa[0] == sx1 and MM.shift(c.P(fa), c.P(fb), (1, 0)) == 32 and fa[1] == R_DOOR[3] and fb[1] < la[1]
+    c.cut(fa, fb)
+    c.line(fa, fb, mid=WHITE_DOOR, exact=True)
     # the rig's room, its doorway, the rig: the quarter lab's (tools/map_quarter.py, moved by QL)
     # the room's door (the interlock; map28.zs Map28Rig): a rising lab door in the doorway, open while the rig is empty,
     # held shut on both days while anything hangs in it; its face both sides, DOOR HELD WHILE FRAME IS LIVE, and USE at

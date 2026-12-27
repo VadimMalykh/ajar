@@ -668,23 +668,32 @@ extend class OpenDoorTest
 		if (At()) { Pose(mo, 380, DOOR_Y, 0); h.said = ""; PressUse(mo); }
 		if (End(30)) { Check("lgHallDoorShutNow", CZ(424, DOOR_Y) <= MH_FLOOR + 0.5 && Said() == "" && !h.carried, String.Format("the doorway NOW %.1f; %s", CZ(424, DOOR_Y), Said())); Pose(mo, 320, DOOR_Y, 0); Keys(RUNKEY); }
 		if (End(50)) { Keys(); Check("lgHallNotEnteredNow", mo.pos.x < 416 && mo.pos.x > 380 && !InThen(mo) && !InHallNow(mo), Where(mo)); }
-		// THEN east of the hall, MAP21's (tools/post21.py): the security post walked into from the hall; the goods edge
-		// down into the corridor's first stretch and back up; the night grille stops the walk north; the shut doors
-		// where MAP21 has frames 103 and 104: USE does nothing, says nothing
+		// THEN east of the hall, MAP21's (tools/post21.py): the security post walked into from the hall; the goods door into
+		// the corridor's first stretch sealed for the experiment (MAP28's words of that day; since 2026-12-28, an open way of
+		// two steps before): a run at it stops at it, USE says so, from both sides; the stretch reached by the turnstile with
+		// empty hands and left by it; the night grille stops the walk north; the shut doors where MAP21 has frames 103 and
+		// 104, and the check frame's room's door beside 103: USE does nothing, says nothing
 		if (At()) { Pose(mo, OFF + 1500, DOOR_Y, 0); WalkTo(OFF + 1800, DOOR_Y); }
-		if (End(90)) { Check("lgPostThenWalkedInto", InThen(mo) && mo.pos.x > OFF + POST_X0 + 40 && mo.pos.x < OFF + POST_X1, Where(mo)); Pose(mo, OFF + 1880, 1728, 0); WalkTo(OFF + 2048, 1728); }
-		if (End(90)) { Check("lgGoodsEdgeDown", InThen(mo) && mo.pos.x > OFF + POST_X1 + 24 && mo.pos.z < MH_FLOOR - 30, Where(mo)); WalkTo(OFF + 2048, 2300); }
+		if (End(90)) { Check("lgPostThenWalkedInto", InThen(mo) && mo.pos.x > OFF + POST_X0 + 40 && mo.pos.x < OFF + POST_X1, Where(mo)); Pose(mo, OFF + 1880, 1728, 0); h.said = ""; WalkTo(OFF + 2048, 1728); }
+		if (End(60)) { Check("lgGoodsDoorShutFromThePost", InThen(mo) && mo.pos.x < OFF + POST_X1 && mo.pos.x > OFF + POST_X1 - 40 && Said() == "", Where(mo)); walking = false; Keys(); PressUse(mo); }
+		if (End(10)) { Check("lgGoodsDoorSealedFromThePost", h.said == Map28Voice.SEALED && CZ(OFF + POST_X1 + 8, 1728) <= MH_FLOOR - 40, Said()); Pose(mo, OFF + 1880, 1880, 0); WalkTo(OFF + 2048, 1880); }
+		if (End(90)) { Check("lgCorridorByTheTurnstile", InThen(mo) && mo.pos.x > OFF + POST_X1 + 24 && mo.pos.z < MH_FLOOR - 30, Where(mo)); WalkTo(OFF + 2048, 2300); }
 		if (End(150)) { Check("lgGrilleStops", InThen(mo) && mo.pos.y < GRILLE_Y && mo.pos.y > GRILLE_Y - 100, Where(mo)); Pose(mo, OFF + 2110, 1888, 0); h.said = ""; PressUse(mo); }
-		if (End(10)) { Check("lgShutDoor103Nothing", Said() == "" && !h.carried, Said()); Pose(mo, OFF + 2016, 1600, 270); PressUse(mo); }
+		if (End(10)) { Check("lgShutDoor103Nothing", Said() == "" && !h.carried, Said()); Pose(mo, OFF + 2110, 1824, 0); PressUse(mo); }
+		if (End(10)) { Check("lgCheckRoomDoorNothing", Said() == "" && !h.carried && InThen(mo) && mo.pos.x < OFF + 2144, Said()); Pose(mo, OFF + 2016, 1600, 270); PressUse(mo); }
 		if (End(10)) { Check("lgShutDoor104Nothing", Said() == "" && !h.carried, Said()); Pose(mo, OFF + 2048, 1728, 180); WalkTo(OFF + 1850, 1728); }
-		if (End(90)) Check("lgGoodsEdgeBackUp", InThen(mo) && mo.pos.x < OFF + POST_X1 && mo.pos.z >= MH_FLOOR - 1, Where(mo));
+		if (End(60)) { Check("lgGoodsDoorShutFromTheCorridor", InThen(mo) && mo.pos.x > OFF + POST_X1 + 16 && mo.pos.x < OFF + POST_X1 + 56 && Said() == "", Where(mo)); walking = false; Keys(); PressUse(mo); }
+		if (End(10)) { Check("lgGoodsDoorSealedFromTheCorridor", h.said == Map28Voice.SEALED, Said()); h.said = ""; Pose(mo, OFF + 2048, 1880, 180); WalkTo(OFF + 1850, 1880); }
+		if (End(90)) Check("lgBackByTheTurnstile", InThen(mo) && mo.pos.x < OFF + POST_X1 && mo.pos.z >= MH_FLOOR - 17, Where(mo));
 		// the clocked door into 101, THEN, down again, carried THEN to the machine: the shutter stops it
 		if (At()) { clocked.Used(mo); Pose(mo, -1552, -7408, 270); PressUse(mo); }
 		if (At()) { Check("lgClockedIn101", clocked.frame == F(101), Said()); ToThen(mo); }
 		if (End(30)) { Keys(); Pose(mo, OFF - 1552, -7408, 270); PressUse(mo); }
 		if (End(5)) { Check("lgClockedCarriedThen", h.carried == clocked && InThen(mo), Said()); Pose(mo, OFF + 330, DOOR_Y, 0); WalkTo(OFF + 760, DOOR_Y); }
 		if (End(170)) { Check("lgThroughTheOpenDoorsThen", InThen(mo) && mo.pos.x > OFF + 700, Where(mo)); Pose(mo, OFF + MX, MY, 90); h.said = ""; PressUse(mo); }
-		if (End(10)) { Check("lgShutterStopsIt", h.carried == clocked && !F(170).door && ShutterDown() && Said() == "", MachineState()); Pose(mo, OFF + DESK_X, DESK_Y, 270); PressUse(mo); }
+		if (End(10)) { Check("lgShutterStopsIt", h.carried == clocked && !F(170).door && ShutterDown() && Said() == "", MachineState()); Pose(mo, OFF + 1880, 1880, 0); WalkTo(OFF + 2048, 1880); }
+		// ... and with it in hand the turnstile lets nobody into the corridor
+		if (End(90)) { Check("lgTurnstileRefusesTheDoor", h.carried == clocked && InThen(mo) && mo.pos.x < OFF + POST_X1, Where(mo) .. " " .. h.said); walking = false; Keys(); Pose(mo, OFF + DESK_X, DESK_Y, 270); h.said = ""; PressUse(mo); }
 		// the desk without a key: nothing, nothing said
 		if (End(10)) Check("lgDeskWithoutTheKey", !lg.keysTurned && !lg.firstIn && !lg.secondIn && AjarLedger.PanelShows() == AjarLedger.PANEL_NONE && ShutterDown() && Said() == "", MachineState());
 		// the machine's first key, NOW in the stores' closet (PLAN.md, "MAP25: the machine's first key behind the stores'
@@ -1134,7 +1143,7 @@ extend class OpenDoorTest
 		7644, 1792, 0, 0, 0,              // the security post THEN from the hall, through its east doorway
 		8054, 1928, 215, 6, 0,            // the post inside THEN: the porter's desk, the pass office, the turnstile
 		8192, 1640, 90, 0, 0,             // the corridor's first stretch THEN, north: the night grille, the stub beyond
-		8192, 1990, 270, 0, 0,            // ... south: the shut door where MAP21 has 104, the goods edge, NO DOORS
+		8192, 1990, 270, 0, 0,            // ... south: the shut door where MAP21 has 104, the sealed goods door, NO DOORS
 		1730, 1940, 315, 4, 1,            // the post NOW, ruined, sealed: nothing in it, the desk's wreck, stone in the east wall
 		7296, 1950, 90, -8, 0,            // the hall THEN, its north wall: the brass shutter, shut
 		7284, 1608, 30, -6, 0,            // the run card THEN on the east tower, from the dais (2026-12-20)
