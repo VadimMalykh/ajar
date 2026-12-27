@@ -79164,3 +79164,11 @@ to the trials room. In MAP25 THEN the player walks into it on foot and knows it 
 - **Checks** (the quick package, `AJAR_QUICK=1`: no solver; `puzzle25.py` untouched): MAP25 MODE 41 (new, `AjarTheatreTrip.Store`: in and out on foot, the
   handle, the words, the run under the shutter, the handle not reached from inside, ten views) 17 checks, MODE 1 131, MODE 9 91, 0 failed; MAP03 MODE 1 to
   the exit; mapcheck of MAP25 and MAP03 to MAP06 has main's problems and no more. No full build, no solver, no pkgdiff, MAP04 to MAP06 not walked.
+- **The last round, 2026-12-27** (`wt.sh pack` of 09951ae8, main c0977527 in it; all passed, no code changed). Solver: MAP03 8 door actions, MAP04 10,
+  MAP05 10, MAP06 13, 0 stuck, main's proofs; MAP25's model in the build log as before (24 states of the trip, none stuck, the shortest 9 moves).
+- pkgdiff against main: MAP03 to MAP06, MAP25, mapinfo, map25.zs and theatre25.zs differ, six pictures are new, 8905 entries identical; in the classic
+  package MAP25 alone. mapcheck: main's lines (9, 4, 5, 6 and 4 problems). `portalcheck.py` MAP25 (plain, `--shown`, `--shown --tall`): main's list and
+  226, clean; the store's sectors named nowhere, so `glesview.sh` was not run.
+- Smoke, 0 failed: MAP25 MODE 1 131 checks, MODE 9 91, MODE 41 17; MODE 1 of MAP03 to MAP06 to the exit (17, 23, 28, 38 checks). The store's west wall
+  in MAP04, MAP05 and MAP06 looked at: as MAP03's. Editor number 20921, tid 955, tag 956, line 226, MAP25's MODE 41: no clash with main or `bus-doorways`.
+- The code's comments name this section by its first title, "PINK's store THEN, a rough version to play".
