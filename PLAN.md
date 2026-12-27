@@ -1519,7 +1519,8 @@ builds it:
     the papers' words are too small to read;~~ (both built 2026-12-25: the coat and a cap on pegs, bodies of slabs; the
     papers' words at twice the size). **Left**: the bus's pale doorway recesses (MAP28 lines 2 and 5, MAP22 doors 1 and 5, MAP30's
     doorways) are one thing in every map with the bus: a task of its own, to be agreed with the session that holds task
-    `bus-ends`; ~~the theatre's foyer is very dark (seen 2026-12-25, not touched)~~ (lit 2026-12-26 by its own lamps, task `map28-mends`); ~~**the same
+    `bus-ends`; ~~the theatre's foyer is very dark (seen 2026-12-25, not touched)~~ (lit 2026-12-26 by its own lamps, task `map28-mends`;
+    **taken back 2026-12-27 on Vadim's word, "it was more interesting when it was dark here": the foyer stays dark, not to be lit again**); ~~**the same
     bus in MAP22 still has its plates over the doors**~~ (built 2026-12-12, task `map22-gate`: the plates beside
     doors 1, 2, 3, 5, 6, 7, 8 THEN, door 4's blank left over its door, the sheet `AJ28DT2`). ~~MAP29's square: the plates over the doors, the old sheet (`AJ28DT4`, N4 in row 4)~~ **Built
     2026-12-11** (task `map29-play4`): each door's plate beside it at the eye (`AJ28BP1..8`), the heads plain
@@ -1531,7 +1532,9 @@ builds it:
     scratch folder), the session walks the map by them for bare places and for places that want another look, then the board as the
     earlier maps' ("as it is" a pick in every row; the Institute's and the square's walls stay their neighbours'), with **the building
     behind the knoll, the long front or the narrow tower**, as one of its rows. ~~Seen on the way, 2026-12-26: the theatre's foyer is very dark.~~
-    (Lit 2026-12-26, with the walk's other mends: "MAP28: the walk's mends", at the end.)
+    (Lit 2026-12-26, with the walk's other mends: "MAP28: the walk's mends", at the end. **Taken back 2026-12-27**, the foyer's, the
+    cloakroom's and the station's, on Vadim's word: "it was more interesting when it was dark here". These places stay dark, the station lit only
+    where fight 3 is: not to be lit again. "MAP28: the foyer and the station dark again", at the end.)
     **Begun 2026-12-26** (task `map28-board`, unmerged until he has picked the looks): the walk of all 417 views is made; the board's page is
     https://claude.ai/artifact/2rCXTJjKUJgBfZhuztr77Q (`tools/board28_page.py`, `tools/board28_rows.json` on the branch), with three rows so far,
     all three picked by him the same day: `court=map28 knoll=map28 night=leave` (the two entries above "The dressing", and the night's). **Still to
@@ -78646,6 +78649,8 @@ was, no door, frame, switch, monster or pick-up moved. New pictures: `tools/gfx_
 7. **The station on the 13th** (`map_return_square.station_lamps`): lit from the concourse's south door to its north wall, the
    platforms and the tracks (STATION_LIT 134 to 150, pools to 204), six more of its own lamps, four of them up the concourse's
    west wall. The windows of its long fronts and the train's sides are whole again: the old squares had cut them.
+   **Items 5 to 7 taken back 2026-12-27** (the light, the brackets, the six lamps; the standard lamps stay, not lit, and the whole
+   pictures): "MAP28: the foyer and the station dark again (2026-12-27)", at the end.
 8. **Cameras**: MODE 8's two of the blasting box and the one of the leaf beside it, MODE 11's calendar, MODE 12's two of the route board.
 9. **The white blocks on the lawns** (reported, not changed): MAP07's stone planters, 64 square and 48 high, grass on top, at
    (-672, 2128), (-352, 2256), (416, 2128) and (-416, 2720). MAP07 has the same four at the same places (`map_hinges7.py`, `HILL`, the knoll).
@@ -79150,7 +79155,7 @@ so that a slope lies right at both times.
   another look, MAP28's own: the low road (one grey stone on walls, floor and ceiling for two legs), the goods cellar with
   the hoist (the same stone), the back lane's walls (clean after forty years NOW), the covered way (bare white walls), the
   porters' store (a counter and nothing else; NOW empty). Broken or too dark, mended in task `map28-mends`: the back
-  lane's cut pictures, the ruin's rubble, the theatre's foyer and cloakroom, the station's far end, five stale cameras (merged, 812013c7).
+  lane's cut pictures, the ruin's rubble, the theatre's foyer and cloakroom, the station's far end (these three dark again since 2026-12-27), five stale cameras (merged, 812013c7).
   Seen and left: the wing corridor on the 13th bare (MAP21's and MAP25's place); blank white blocks on the lawns (asked of
   the mends' worker what they are); the cellar NOW black along its side walls (goes with the cellar's look).
 
@@ -79379,3 +79384,64 @@ packages: classic, MAP25.wad alone (3 sectors and one thing 20907 more, one wall
 and 0. Smoke MAP25: MODE 4 17 checks, 14 9, 19 13, 21 59, none failed; 22 and 30 to their end (views); MODE 68 91 checks, none
 failed, out by the exit after 34.5 minutes. No script error in any log. The comparison shots' time label read YOUR OWN TIME
 in the hall AFTER: the shots' own warp, which does not set the time; in play it is 40 YEARS ON (`timelabel.zs`), as MAP26's.
+
+## MAP28: the foyer and the station dark again (2026-12-27) (task map28-dark; a worker on Opus for Claude on Fable)
+
+Vadim's play notes of 2026-12-27, two pictures of the 13th by night. The theatre's foyer: "it was more interesting when it was dark
+here". The station's concourse and platforms: "same here - was more interesting when it was dark". Both had been lit the day before
+(task `map28-mends`; "MAP28: the walk's mends", items 5 to 7). **They stay dark: not to be lit again**, also when a view
+of them looks too dark on a sheet.
+
+**What went back**, to the light of 812013c7^1 at every place:
+- The foyer: MAP03's light by night (110, 96 at its edges, the patch of 160 before the store's door), no pool at any lamp. The cloakroom: 96.
+- The station (`map_return_square.station_lamps`): the light of 2026-12-11, lit where fight 3 is (concourse's south part 122, platform 1,
+  the tracks and the far platform's west part 128, square pools of 128 to 164 round ten lamps); the concourse's north end, the platforms'
+  east ends and the rooms at the night's level.
+- Gone: the nine brackets in the foyer and the cloakroom's three (`Map28WallLamp`, editor number 20662, sprite AJ8MB0: nothing else used
+  them), the station's six lamps of 2026-12-26.
+
+**What stayed of the mend:**
+- The foyer's four floor lamps are standard lamps, not bollards, at the same places with the same body
+  (`map_return_theatre.standard_lamps`). The bollards had no pool of their own there (110 at each, as the room), so the lamps are **not lit**: no
+  Bright, and the shade drawn as plain silk (`gfx_return_mends.silk`), so that nothing glows in a dark room. MAP03's candelabra are as they were.
+- The station's pictures are whole over the pools' cuts: `dress28.relight` lays the old square pools now (`_squares`; its octagon pools had no user left
+  and went) and still runs `whole_pictures`. The cameras, `back=` for lines with a special, and items 1 to 4 and 8 as they were.
+
+**Three faults met on the way, mended:**
+- `relight` gave a long front with no special `back=` though a cut room lay on its other side too, and the map would not write. Such
+  a line is left alone now.
+- The train's end (`AJ5NE1`, a `lower` with `exact=True`) began anew at two pools' edges: `whole_pictures` makes it `exact="lower"`.
+- The barred windows between the concourse and platform 1 (`AJWIN`) began anew at each cut; they did in the lit version as well
+  (window bars at odd places in Vadim's second picture). `exact="mid"`, new in `udmf.py`: the line's middle is one picture, the wall over
+  and under it stays laid by the world. Only MAP28 uses it.
+
+**The checks** (MAP28 made alone and put into a copy of main's package of 7cc09a2b, the build's own numbering of six door pictures and two codes kept; no
+full build):
+- The light at every place against 812013c7^1's, MAP28 generated from both: every cell between two cuts of either map in the station,
+  the foyer and the cloakroom (3,224, 386 and 6), 0 differ in light, floor or ceiling.
+- MODE 3 140 checks, 5 16, 7 102, 9 66, 10 127, 14 16, 31 27: 0 failed in each. MODE 54, the fought walk, once: to the end, 140 checks, 0
+  failed, 43 fights, died 18 times (twice in the theatre in the dark, then through; fight 3 at the station at the first try).
+- mapcheck 16, thingcheck 0, itemcheck 2, main's lines word for word. squarecheck: MAP28 THEN against MAP22 THEN 0. doorfacecheck 0. portalcheck
+  (plain and `--shown`): main's list, only sector and line numbers moved.
+- `pkgdiff.py` against main's package: MAP28, `mapinfo.txt` (20662 gone), `map28dress.zs`, AJ8MA0 redrawn, AJ8MB0 gone; 8,998 entries identical. In
+  MAP28 18 things fewer (the lamps) and none new; all lines with a special or an id as main's by place, facing and every field. MAP03 and MAP05 made
+  after MAP28 are the package's, record for record.
+- The pictures on the station's walls against the same map with no cut at all: the windows, the fronts and the train's sides and end whole.
+
+**The last round** (packed at cd08e04e with main ab48fa3f in; every run on that package, both files loaded):
+- `pkgdiff.py` against main's packages: `ajar.pk3` MAP28, `mapinfo.txt`, `map28dress.zs` and AJ8MA0 differ, AJ8MB0 gone, the other 9,038 entries identical (every
+  other map byte for byte); `ajar-classic.pk3` identical, all 495.
+- MAP28 smoke, 0 failed in each: MODE 3 140 checks, 5 16, 7 102, 9 66, 10 127, 14 16, 31 27. MODE 54, the fought walk, once: to the end,
+  140 checks, 0 failed, 39 fights, died 16 times.
+- MAP25 MODE 1 131 checks, MAP22 MODE 1 128: 0 failed.
+- MAP28: mapcheck 16, thingcheck 0, itemcheck 2, main's lines word for word but for the count of sectors and things. squarecheck: MAP28 THEN against
+  MAP22 THEN 0. doorfacecheck 0 of 912 faces in 81 maps. portalcheck (plain and `--shown`): main's list, only sector and line numbers moved.
+- The other 80 generators with a level of their own (`m`): main's mapcheck, thingcheck and itemcheck and this task's on the same map, the same output in
+  each. No map holds a 20662, all that the tools' two versions differ in. Not run on the levels a function makes (`map_anydoor`, `map_vacant`,
+  `map_hinge`, `map_parts`): the three tools do not take them.
+
+**The round after it** (2026-12-27, by Claude on Fable): the first round ran past the turn, and `map25-hall-hatch` (3ca636f4: `classic.py`,
+`map25.zs`, `onside.zs`, `mapinfo.txt`, `mapcheck.py`'s 20907) was merged before this task. Main merged in again (f254aaee; `mapcheck.py`'s
+`ON_WALL` keeps main's 20922 and 20907, without 20662), packed again, and repeated what that code can touch: `pkgdiff.py` against main's package:
+the same five entries as above and no other (MAP28.wad the same size as in the first round, 9,038 identical; the classic package's 495 all
+identical); MAP28 MODE 3: 140, MODE 10: 127, each 0 failed.
