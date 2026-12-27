@@ -150,7 +150,8 @@ COAL = 0x58585C
 STEELC = 0x9CA4AC
 RAIL = dict(mid="AJRAIL", midboth=True, blocking=True, dontpegbottom=True)
 BARS = dict(mid="AJGRIL", midboth=True, blocking=True, dontpegbottom=True)
-FRAME_BARS = dict(BARS, wrapmidtex=True)    # ... to the top of a frame's mouth, 96 high (the picture is 64)
+FRAME_BARS = dict(BARS, wrapmidtex=True, exact="mid")    # ... to the top of a frame's mouth, 96 high (the picture is 64), in
+                                # one piece under S's ceiling beam (a gap between two bars in the middle)
 
 
 class _Holes:
@@ -1270,9 +1271,9 @@ LOCK_BOX = (624, 2224, 688, 2288)
 ajarmap.recess(m, *B_MOUTH, (-1, 0), G, F_BOX2, F_GATE, color=G_WAY)
 m.line(*B_MOUTH, **FRAME_BARS)
 ajarmap.pair(m, ajarmap.TEAL, (*S_LEAF, 270), (464, 2432, 0, F_BOX2), rusted=1)
-m.sector(rect(*CAGE), ceil=128, light=208, color=G_WAY)
-m.line((1024, 2368), (1024, 2496), **BARS)
-for kind, x, y in ((3001, 1064, 2432), (3004, 1108, 2396), (3004, 1108, 2468)):
+m.sector(rect(*CAGE), ceil=128, light=255, color=G_WAY)
+m.line((1024, 2368), (1024, 2496), **dict(BARS, exact="mid"))
+for kind, x, y in ((3001, 1064, 2432), (3004, 1064, 2388), (3004, 1064, 2476)):
     ajarthird.caged(m, x, y, kind, angle=round(math.degrees(math.atan2(2320 - y, 576 - x))) % 360)
 ajartime.shutter(m, (624, 2304), (688, 2304), (0, -1), G, LOCKER, nomonsters=True, color=G_WAY)
 m.sector(rect(*LOCK_BOX), ceil=96, light=208, color=G_WAY)

@@ -1695,12 +1695,16 @@ class AjarHandler : EventHandler
 			Line l = level.lines[i];
 			if (!carried) { l.flags &= ~Line.ML_BLOCK_PLAYERS; continue; }
 			l.flags |= Line.ML_BLOCK_PLAYERS;
-			if (mo.BlockingLine != l || level.time - squeezeSaid < 105) continue;
-			if ((mo.pos.xy - (l.v1.p + l.v2.p) / 2).Length() > 56) continue;
-			squeezeSaid = level.time;
-			// (a map may have words of its own: <MAPNAME>_SQUEEZE of LANGUAGE, %s the door's name; MAP33's gatehouse)
+			if (squeezeSaid && level.time - squeezeSaid < 105) continue;
+			// a map may have words of its own: <MAPNAME>_SQUEEZE of LANGUAGE, %s the door's name (MAP33's gatehouse). They
+			// are said by the place: a player walking straight at a line is not always left with it as his BlockingLine
 			string key = level.mapname.MakeUpper() .. "_SQUEEZE", own = StringTable.Localize("$" .. key);
-			if (own != key && own != "") { Say(String.Format(own, carried.Label())); continue; }
+			bool words = own != key && own != "";
+			Vector2 d = mo.pos.xy - (l.v1.p + l.v2.p) / 2, u = l.delta.Unit();
+			if (words ? abs(d dot (u.y, -u.x)) > mo.radius + 2 || abs(d dot u) > l.delta.Length() / 2
+				: mo.BlockingLine != l || d.Length() > 56) continue;
+			squeezeSaid = level.time;
+			if (words) { Say(String.Format(own, carried.Label())); continue; }
 			Say("The " .. carried.Label() .. " door will not go through here.\nYou would have to leave it behind.");
 		}
 	}

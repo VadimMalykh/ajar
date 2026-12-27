@@ -3270,7 +3270,7 @@ extend class AjarTimeHandler
 {
 	const P10_GO2 = 900;        // go 1 of mode 10 ends at this ot (of mode 11: P11_GO2)
 	const P11_GO2 = 40;
-	int pHung, pShots, pDied, pLeft, pHp, pTotal, pKills, pSeen, pFirst, pLost, pMeds;
+	int pHung, pFirstOpen, pShots, pDied, pLeft, pHp, pTotal, pKills, pSeen, pFirst, pLost, pMeds;
 	bool pOut, pShut;
 
 	int CageLiving() { int n = 0; for (int i = 0; i < cgMon.Size(); i++) if (cgMon[i] && cgMon[i].health > 0) n++; return n; }
@@ -3335,7 +3335,7 @@ extend class AjarTimeHandler
 		if (o == 66)
 		{
 			Console.Printf("AJARTEST info the leaf in hand, walked at the doorway north for 40 tics: at (%.1f,%.1f); said: %s", mo.pos.x, mo.pos.y, h.said);
-			Check("leafStaysInS", h.carried == a && mo.pos.y < 3216 && mo.pos.y > 3180);
+			Check("leafStaysInS", h.carried == a && h.said.IndexOf("stays in the gatehouse") >= 0 && mo.pos.y < 3216 && mo.pos.y > 3180);
 		}
 		if (o >= 70 && o < 80) At8(mo, 656, 3150, 90);
 		if (o == 75) { fa.Activate(mo); pHung = o; }
@@ -3364,8 +3364,9 @@ extend class AjarTimeHandler
 			if (cgDone < 0) { if (o > 145) Aim10(mo, true); }
 			else
 			{
-				Vector2 d = PairSeen((650, 2310, 0)).xy - mo.pos.xy;
-				if (o == cgDone + 1) At8(mo, 700, 3165, 90);
+				Vector3 v = PairSeen((650, 2310, 0));
+				Vector2 d = v.xy - mo.pos.xy;
+				if (o == cgDone + 1) At8(mo, 650, 3172, 90);
 				mo.angle = VectorAngle(d.x, d.y);
 			}
 		}
@@ -3378,9 +3379,9 @@ extend class AjarTimeHandler
 			Console.Printf("AJARTEST info go 1: first shot at %d, the cage dead at %d (%.1f s): %d shots written, %d cartridges left; said: %s", pFirst, cgDone, (cgDone - pFirst) / 35., pShots, mo.CountInv("Clip"), h.said);
 			Check("cageDeadInGoOneUnderTwentySeconds", pFirst > 0 && cgDone - pFirst < 700);
 			Check("lockerOpensInGoOne", Open3(pairMark.args[2]) && !pShut);
-			Check("killsCounted", level.killed_monsters == pKills + 3);
+			Check("killsCounted", level.killed_monsters >= pKills + 3);      // (S's own men may shoot one another)
 		}
-		if (o == P10_GO2 - 1) { Check("cageDeadBeforeGoTwo", pDied > 0); pShots = takes[0].evTic.Size(); }
+		if (o == P10_GO2 - 1) { Check("cageDeadBeforeGoTwo", pDied > 0); pKills = level.killed_monsters - 3; pFirstOpen = prOpened; pShots = takes[0].evTic.Size(); }
 		if (o == P10_GO2) At8(mo, 576, 2420, 90);
 	}
 
@@ -3391,7 +3392,7 @@ extend class AjarTimeHandler
 		AjarDoor a = Leaf10(false), b = Leaf10(true);
 		if (o == 1)
 		{
-			Console.Printf("AJARTEST info go 2 begins at t %d; the cage was dead at %d in go 1; monsters %d (%d at the start), killed %d (%d)", m3T, cgEnd, level.total_monsters, pTotal, level.killed_monsters, pKills);
+			Console.Printf("AJARTEST info go 2 begins at t %d; the cage was dead at %d in go 1; monsters %d (%d at the start), killed %d (%d without the cage)", m3T, cgEnd, level.total_monsters, pTotal, level.killed_monsters, pKills);
 			Check("cageAliveAgainInGoTwo", CageLiving() == 3 && !CageAwake() && cgEnd == pDied && Shut3(lock));
 			Check("leafLeansAgain", !a.frame && !a.carried && b.Shut() && !PairOpen());
 			Check("killsPutRight", level.killed_monsters == pKills);
@@ -3400,7 +3401,7 @@ extend class AjarTimeHandler
 		if (o >= 1 && cgDone < 0) At8(mo, 576, 2326, 83);
 		if (o == 100) Cam10(mo, 612, 2426, 180);
 		if (o == pHung - 1) Check("shutUntilItsTic", !PairOpen() && b.Shut());
-		if (o == pHung + 1) Check("hungAgainAtItsTic", PairOpen() && prOpened == pHung && b.args[0] == pairMark.args[0] && logs[0].broken.Size() == 0);
+		if (o == pFirstOpen + 1) Check("hungAgainAtItsTic", PairOpen() && prOpened == pFirstOpen && b.args[0] == pairMark.args[0] && logs[0].broken.Size() == 0);
 		if (o == pHung + 5) Check("selfCanBeShotAtTheBars", PairThere(0) && ghosts[0].bShootable);
 		if (o == pFirst - 1) Check("cageIdleUntilHisShots", CageLiving() == 3 && !CageAwake() && !prShots);
 		if (o == cgEnd - 1) pLeft = CageLiving();
@@ -3425,6 +3426,30 @@ extend class AjarTimeHandler
 			Console.Printf("AJARTEST info go 2: out of the locker: health %d of 50 before, armour %d; at (%d,%d)", mo.health, mo.CountInv("BasicArmor"), mo.pos.x, mo.pos.y);
 			Check("takenFromTheLocker", mo.health == 100 && mo.CountInv("BasicArmor") == 100);
 			Check("noneLeftTheCage", !pOut);
+		}
+		// between the selves: the second stands where the first shoots, at the open locker, and shoots back once
+		if (d == 115) { At8(mo, 600, 2350, 135); mo.TakeInventory("BasicArmor", 1000); mo.player.health = mo.health = M33_GHP; }
+		if (d >= 115 && d < 215) mo.player.cheats &= ~CF_GODMODE;
+		if (d == 180)
+		{
+			let g = AjarLastSelf(ghosts[0]);
+			int was = g ? g.hits : 0;
+			double a = 0;
+			bool found = false;
+			for (int k = 0; k < 720; k++)      // the angle in box 2 at which a line comes out at the first self
+			{
+				FLineTraceData t;
+				if (mo.LineTrace(k * 0.5, 4096, 0, 0, 40, 0, 0, t) && t.HitActor == ghosts[0]) { a = k * 0.5; found = true; break; }
+			}
+			if (found) mo.LineAttack(a, 4096, 0, 10, 'Hitscan', "BulletPuff");
+			Console.Printf("AJARTEST info the second self shoots the first through the bars: a line comes to him %d (at angle %.1f), %d hit more, his health %d", found, a, g ? g.hits - was : -1, ghosts[0].health);
+			Check("laterSelfsShotHitsTheFirstUnharmed", found && g && g.hits == was + 1 && g.health > 0);
+		}
+		if (d == 214)
+		{
+			Console.Printf("AJARTEST info the first self's shots at the second, in the line of fire for 99 tics: %d health lost", M33_GHP - mo.health);
+			Check("firstSelfsShotsHurtTheSecond", mo.health < M33_GHP);
+			mo.player.health = mo.health = 100;
 		}
 		if (o == P10_GO2 - 20) Check("everyShotFiredAgain", prShots == pShots);
 		if (o == P10_GO2 - 10) At8(mo, 192, 2424, 90);      // box 3: go 3
@@ -3456,17 +3481,17 @@ extend class AjarTimeHandler
 		if (o == 205) { At8(mo, 640, 2432, 0); Naked33(mo, true); }
 		if (o > 205 && cgDone < 0) { mo.player.cheats &= ~CF_GODMODE; mo.vel = (0, 0, 0); Aim10(mo, false); }
 		if (o == 215) pSeen = CageAwake();
-		if (o == 400)
+		if (o == 540)
 		{
 			pLost = M33_GHP - mo.health;
-			Console.Printf("AJARTEST info go 2: at the way out for 195 tics, not firing: %d of 3 awake after 10 tics, %d now; %d health lost", pSeen, CageAwake(), pLost);
+			Console.Printf("AJARTEST info go 2: at the way out for 335 tics, not firing: %d of 3 awake after 10 tics, %d now; %d health lost", pSeen, CageAwake(), pLost);
 			Check("cageSeesAndAttacks", CageAwake() == CageLiving() && pLost > 0);
 			pFirst = o;
 		}
 		if (cgDone >= 0 && o == cgDone + 30)
 		{
-			Naked33(mo, false);
 			Console.Printf("AJARTEST info go 2: the cage dead at %d, %.1f s after the first shot could go; %d health lost; said: %s", cgDone, (cgDone - pFirst) / 35., M33_GHP - mo.health, h.said);
+			Naked33(mo, false);
 			Check("lockerOpensOnHisKill", Open3(lock) && !pShut && !prShots && !PairOpen());
 			Check("noneLeftTheCage", !pOut);
 			Check("mode11Done", true);
