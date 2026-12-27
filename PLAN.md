@@ -79481,14 +79481,15 @@ is dead a locker opens for the second self. All of it is optional: nothing in pa
 **Shots between the selves** (as everywhere in this level, nothing built for it): a later self's shot through the bars hits the first and does not harm
 him; the first self's repeated shots do hurt a later self who stands in their line (60 health in 99 tics of pistol fire).
 
-**Checks** (a quick build, `AJAR_QUICK=1`: no solver proofs; the map's text and the scripts renewed in it after the later edits):
-- The generator's own checks in the build passed; `mapcheck.py map_station`: 0 problems (on the first version: the cage's row and light and the bars'
-  offsets changed after it).
-- MODE 10 (new: go 1 hangs and shoots with the player's own pistol, go 2 stands in box 2, go 3 looks on): 33 checks, 0 failed. Go 1's cage was dead 8.0 s
-  after the first shot (23 cartridges; 4.8 s and 15 in two earlier runs); go 2's by 17 repeated shots, 12 of them hits, none left for the rule.
-- MODE 11 (new: go 1 does nothing): 8 checks, 0 failed. The door stays shut, all three wake at the way out and shoot (33 health in 335 tics), and die by
-  the second self's pistol; the locker opens.
-@@REST@@
+**Checks**, on the package of the plain `./build.sh` in the worktree (its own checks passed; `mapcheck.py map_station`: 0 problems):
+- MODE 10 (new: go 1 hangs the leaf and shoots with the player's own pistol, go 2 stands in box 2, go 3 looks on): 32 checks, 0 failed. Go 1: the cage
+  dead 8.0 s after the first shot, 23 cartridges. Go 2: the leaf hung at its tic, the cage dead at tic 335 (go 1: 446) by 13 repeated shots, 11 of them
+  hits; the locker gives 50 health and the armour. In earlier runs go 1 took 4.8 to 9.2 s; some of the cage was then left to the rule in go 2.
+- MODE 11 (new: go 1 does nothing): 7 checks, 0 failed. The door stays shut, all three wake at the way out and shoot (15 health in 335 tics; one fell by
+  its fellows), the rest die by the second self's pistol; the locker opens.
+- MODE 8: 37, MODE 9: 35, MODE 6: 73: 0 failed.
+- MODE 12 is no test but a short way to see it by hand: `MAP=MAP33 ./run.sh +set ajar_autotest 12` plays go 1 as it is and puts the player into box 2 five
+  seconds after the cage is dead (at 0:40 when it is not); go 2 begins. (A plain `warp` there is a paradox: plate 1 was never held.)
 
 **Not done:** the model, the other modes (1 to 5 and 7), the renderers' and decor checks. The timetable on the HUD does not name the leaf's tic. Nothing
 is built for go 3, which sees the first self at the bars from afar through box 3's glass.
