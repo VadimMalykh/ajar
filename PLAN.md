@@ -79542,4 +79542,5 @@ each handed its part once the base is done; `gfx_look34_1.py`'s head says what e
   The three tools know the looks' types (20480-20486, 9800) as things without a body.
 - MAP34 with look 3 (`board34_make.py`'s package): MODE 3 156 checks, MODE 4 7: 0 failed in each; the mix `spec=3,rig=1,end=3,joins=1`: MODE 3 156, 0 failed. MODE 1 and MODE 2 are tours of views (18 and 48) that make no check of
   their own: both to their end, no script error. mapcheck 0 problems; itemcheck, `puzzle34.py` and portalcheck (both ways) word for word as without a look; thingcheck 5 against 6, as with look 1.
+  A real build with `=3` against main's package (b7779b4f): of the maps only MAP34 differs (SPEC, RIG and END byte for byte), no entry lost; it and the tested package are alike but for `mapinfo.txt` and `animdefs.txt`, as with look 1.
 - `rigtest.zs` compares the lever's picture with the one it had at the start (it was AJKV320 by name; a look draws its own).
