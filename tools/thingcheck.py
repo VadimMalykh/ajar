@@ -67,6 +67,7 @@ for name in sys.argv[1:]:
                 print(name, "IN A DOORWAY", b["type"], (b["x"], b["y"]), "door", (ax, ay), (bx, by)); bad += 1
     seen = {}
     for t in m.things:
+        if 20480 <= t["type"] <= 20486 or t["type"] == 9800: continue      # MAP34's looks (map34look.zs: no bodies, several on a spot), a light
         k = (t["x"], t["y"])
         # (a door, a porter, a figure in a glass case: a self stands on a plate figure; a MapSpot is only a mark;
         # MAP21's apparatus emitter (20198) stands on then.zs's emitter and shows it in the apparatus's look)

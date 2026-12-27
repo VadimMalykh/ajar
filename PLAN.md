@@ -79445,3 +79445,63 @@ full build):
 `ON_WALL` keeps main's 20922 and 20907, without 20662), packed again, and repeated what that code can touch: `pkgdiff.py` against main's package:
 the same five entries as above and no other (MAP28.wad the same size as in the first round, 9,038 identical; the classic package's 495 all
 identical); MAP28 MODE 3: 140, MODE 10: 127, each 0 failed.
+
+## Look: MAP34 (started 2026-12-27) (task map34-look)
+
+A look board for MAP34 "Borrowed Time", as MAP28's: the level built with a look by a build setting, the same still views of each
+look side by side. This task made the setting, what every look has ("the base": the Institute's walls and ten mends), look 1 and the tour of
+views. Looks 2 and 3 are not made. Without the setting the level is what it was, byte for byte; nothing of this is in the game until a look is chosen.
+
+**The setting** (`tools/look34.py`): `AJAR_LOOK34` unset or 0: as it is; `1`, `2`, `3`: that look for every group; `spec=1,rig=2,end=3,joins=1`: by
+group, a group not named 0. The groups:
+- `spec`: the specimen's rooms: the neck, H, the cell, F, K at both times.
+- `rig`: the test rig at both times, the booth, the galleries, its neck.
+- `end`: the end's hall, cages, passage and sealed room.
+- `joins`: the arms hatch and its store, the passages 4-5 and 5-end, the end's start room, the way out and its rack.
+
+`map_borrowed.py` hands each room its part (`look=` of `spec_room`, `rig_room`, `end_room`); the labs SPEC, RIG and END hand none and are unchanged.
+Sectors get their floor, ceiling and light at once (`restyle`); walls are named only when the map is written (`Look34.hook`, the map's
+`line_hook`: AJWALL, AJBOLT, AJSHUT and the lever pictures of a part's sectors, by the height of the room each is seen in). So `map_rig.py`'s asserts (its levers
+stand on AJWALL, each picture as high as its wall) stay and hold for the plain level, and the hook asserts the same of the new wall and the new picture.
+What stands and hangs is a model (`Map34Dress` and its kin, `map34look.zs`, types 20480-20486): no body, no line, no sector, nothing a script reads. The only
+solid thing is look 1's keeper's bench in H (three of 20302, against the south wall).
+
+**The base: the walls.** THEN the Institute's new walls, floors and ceilings of rooms 2 and 3, NOW the worn ones; the end's hall, the passages, the hatch and the way out are
+NOW's. Colours that tell something are kept: the end hall's blue (`ZONE_COLOR`, light 160) lies on the worn walls from the zone's edge, the start room and the sealed room are white as before;
+a pit is darker than the floor round it (144 against 176) with its own floor; the bridges and the lit plates keep their pictures; the post marks are untouched.
+
+**The base: the ten mends.**
+1. The tank THEN: a riveted base and cap, a steel frame, panes with glints, the feed pipe into its cap. (Its sector's ceiling is 160 over the floor, was lower, and the figure stands on the base, 13 up.) NOW the base with shards.
+2. The bones NOW: a low body: horned skull on its jaw, ribs, spine, pelvis, arm and leg of dry bone, the metal leg and the gun arm rusted, dust round it. Shown where and when `AjarSpecBones` is, whose own picture is hidden.
+3. The valve: a hand wheel on a pipe that runs from K's wall up, along the ceiling and down into the tank; it turns THEN with the lever's cause (41). The lever's line, rule and use are as they were.
+4. The bait's marks: a lit yellow and black patch on the floor and over it a hanging sign with four faces, STAND HERE and a man; both seen from H's way in.
+5. The slow hall: `slow.zs` slows a monster, a missile, and what does not block and goes away by itself. A falling drop is of the last kind, so look 1's leak is honest: the drops are ordinary actors that `slow.zs` takes
+   by its own rule, one tic in four; nothing in `map34look.zs` slows them. The same leak in a room outside the zone drips at full speed. What stands still and moves for ever (a fan, a lamp on a chain, a model turning)
+   is not taken by the rule: a look that wants one would have to fake it, so none does.
+6. The far board: 546 wide and 190 high (was 230 by 145), letters 21 high, all over the wall above the doors on the rig's east side (x 1407, middle y 1184, z 120). Larger does not fit: the hanging signs of BRIDGE 2 and BOOTH DOOR are at its ends and
+   the doors under it. Its rows and lamps are read by the same code (`AjarCrewBoard`'s sizes are now virtual getters, `Map34FarBoard` has others).
+7. A lamp in a hanging sign with the post's name over every post; THEN two dark ruled screens (490,700) and (490,900) behind P4, so that a figure on it is lit before a dark board in the view through each clocked doorway.
+8. Round each 32 mark a surround of 96 with the post's name, a picture on the floor and no post mark. `REACH` and the marks are untouched.
+9. The hatch: a counter window: steel frame, mesh above, a riveted counter below. (The dark blue band over it is room 2's wall and is left.)
+10. The weapons in the hatch and on the rack: full size, at the front edge, in steps so that none hides another, a tube lamp over them. `Map34ArmsShow` shows what `Map34Arms` says is there.
+
+**Look 1, "the proving ground"** (`tools/gfx_look34_1.py`), as MAP11's Post Box: machine green, cream, brass plates.
+- spec: a gauge board beside the feed pipe at both times (each gauge a fan with a short needle: no clock's face), the pipe in green and yellow bands, SPECIMEN KEEP BACK, FEED KEEP OPEN, BLAST SHUTTER 1 and 2, hazard jambs at the cell, the keeper's bench with its lamp, cans and board in H.
+- rig: hazard stripes on the pit's edges, signal lamps on the galleries, a lever panel in the booth, DANGER DEEP PIT. No line on a floor leads from a post to another.
+- end: stripes before the cages and at the latches, CAGE 1 and 2 LIVE ROCKETS, LATCH A, B, C; the leaking pipe at (400,297) and its puddle.
+- joins: TEST RIG >, SLOW HALL >, < WAY OUT, COLLECT YOUR ARMS, ARMOURY; conduit and bulkhead lamps along the passages.
+
+**To build and shoot one look.** S is the task's scratch folder; `base.pk3` any whole package of this branch's code (`./build.sh`, or main's of the commit it left from).
+- Quick (a minute or two; MAP34 and its pictures put into that package): the `docker run` line at the head of `tools/board34_make.py`, with `-e AJAR_LOOK34=<look>`.
+- Or a real build: `AJAR_LOOK34=<look> AJAR_QUICK=1 DOCKER_ARGS="-v $S/pk:/pk" AJAR_OUT=/pk/look<n>.pk3 AJAR_CLASSIC_OUT=/pk/look<n>-classic.pk3 ./build.sh`.
+- `PK3=$S/pk/look<n>.pk3 CLASSIC=<a classic package> tools/board34_shots.sh <n> $S/board/<n>`: MODE 2 (`map34looktest.zs`), 48 views as `view_NN.jpg`, `index.txt`, and the contact sheets beside the folder.
+- To play it: a real build with the setting into the worktree's `build/`, then `./run.sh` there.
+
+**What a worker adding look 2 (or 3) writes: one file, `tools/gfx_look34_2.py`**, and nothing in any other. It holds `NAME`, `MODELS`, `REPLACE`, may hold `LIPS` and `PICS`, and four functions `spec(d)`, `rig(d)`, `end(d)`, `joins(d)`,
+each handed its part once the base is done; `gfx_look34_1.py`'s head says what each is.
+- Bodies are drawn with `gfx_look34.Mesh` (box, tube, disc, path, ball, sheet, quad) and its materials (`metal`, `aged`, `riveted`, `stripes`, `wood`, `board`, `lens`); `d.put(name, x, y, z, angle, then=, reach=)` places one, `d.light(..)` lights, `d.leak(x, y, z)` drips.
+- `REPLACE` gives one of the base's bodies another picture in the same place (look 1: the feed pipe's bands).
+- Names of textures and sprites are given by `look34.py` and carry the look's number (sprites `J4<n>..`); at most 52 bodies a look at once.
+- Each look needs its own sign of slowness in `end`; `d.leak` is the only one there is.
+- A `d.light` colour over 160 whitens a wall that is 160 bright.
+- Something solid is a 20302 with its radius (as look 1's bench), only where nobody walks.

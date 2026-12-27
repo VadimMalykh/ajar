@@ -1719,6 +1719,9 @@ def make_all():
     import map_return                                            # MAP28's look (AJAR_LOOK28, tools/look28.py; every group
     if map_return.LOOK28:                                        # as it is: nothing, and no look's module imported)
         map_return.LOOK28.make(out)
+    import map_borrowed                                          # MAP34's look (AJAR_LOOK34, tools/look34.py; every group
+    if map_borrowed.LOOK34:                                      # as it is: nothing, and no look's module imported)
+        map_borrowed.LOOK34.make(out)
     import look_busdoor                                          # the bus's doorways (AJAR_BUSDOOR; 0: nothing)
     look_busdoor.make(out)
     import gfx_rig_body                                          # the bench machines' bodies (MAP23's stock rigs, 3 to 5; MAP28's rig 2 and check frame)

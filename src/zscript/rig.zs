@@ -39,21 +39,32 @@ class AjarCrewBoard : Actor
 	Default { Radius 8; Height 16; Scale 1.25; +NOGRAVITY +WALLSPRITE +NOBLOCKMAP +DONTTHRUST +NOTELEPORT +NOINTERACTION }
 	States { Spawn: AJKB A -1; Stop; }
 
+	// the board's layout, in its own units (Unit(): a unit's size in the map): this picture's; a larger board says its own
+	// (map34look.zs, Map34FarBoard)
+	virtual double, double BoardSize() { return W, H; }
+	virtual double, double RowsAt() { return ROW0, ROW_H; }
+	virtual double, double LampAt() { return LAMP_X, LAMP_D; }
+	virtual double RowMiddle() { return 5; }
+	virtual double Unit() { return scale.x; }
+
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
-		double sc = scale.x;
+		double sc = Unit(), w, h, lampX, lampD, row0, rowH;
+		[w, h] = BoardSize();
+		[row0, rowH] = RowsAt();
+		[lampX, lampD] = LampAt();
 		Vector2 right = (cos(angle + 90), sin(angle + 90));     // the board's right, as one facing it sees it
 		Vector2 fwd = (cos(angle), sin(angle));
 		for (int i = 0; i < ROWS; i++)
 		{
-			double ly = ROW0 + ROW_H * i + 5;                   // the lamp's middle, down from the top
-			Vector2 xy = pos.xy + right * (LAMP_X - W / 2) * sc + fwd * 0.75;
-			double z = pos.z + (H - ly - LAMP_D / 2) * sc;
+			double ly = row0 + rowH * i + RowMiddle();          // the lamp's middle, down from the top
+			Vector2 xy = pos.xy + right * (lampX - w / 2) * sc + fwd * 0.75;
+			double z = pos.z + (h - ly - lampD / 2) * sc;
 			let l = AjarCrewLamp(Spawn("AjarCrewLamp", (xy, z)));
 			if (!l) continue;
 			l.angle = angle;
-			l.scale = (sc, sc);
+			l.scale = (sc * lampD / LAMP_D, sc * lampD / LAMP_D);
 			lamps.Push(l);
 		}
 	}
