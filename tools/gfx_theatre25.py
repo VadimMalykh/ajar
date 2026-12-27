@@ -863,6 +863,58 @@ def trials(out):
         out[f"sprites/AJQT{chr(65 + fr)}0.png"] = im.png(grab=(im.w // 2, im.h))
 
 
+# --- PINK's store (map_opendoor_theatre.issue_store, ajarmap.store_shutter) ----------------------------------------
+STENCIL = (38, 36, 40)
+
+
+def stencil_six(im, cx, cy, h, seed):
+    """A big 6 stencilled on the wall, h high, its middle at cx, cy: square-shouldered, two bridges that hold the
+    counter, the paint a little thin here and there."""
+    w, s, mid, gap = 0.7 * h, 0.2 * h, 0.42 * h, max(1.5, 0.035 * h)
+    def rr(u, v, x1, y1, x2, y2, r):
+        dx, dy = max(x1 + r - u, 0, u - x2 + r), max(y1 + r - v, 0, v - y2 + r)
+        return x1 <= u <= x2 and y1 <= v <= y2 and dx * dx + dy * dy <= r * r
+    def ink(u, v):
+        if not rr(u, v, 0, 0, w, h, 0.26 * h) or rr(u, v, s, mid + s, w - s, h - s, 0.1 * h):
+            return False
+        if s < v < mid and u > s and not (u > w - s and v < 1.35 * s):
+            return False
+        if v >= mid and u > w / 2 and not rr(u, v, 0, mid, w, h, 0.26 * h):
+            return False
+        return not (abs(u - w / 2) < gap and v > mid)
+    rnd = random.Random(seed)
+    x0, y0 = cx - w / 2, cy - h / 2
+    for y in range(max(0, int(y0) - 1), min(im.h, int(y0 + h) + 2)):
+        for x in range(max(0, int(x0) - 1), min(im.w, int(x0 + w) + 2)):
+            n = sum(ink(x + (i + 0.5) / 4 - x0, y + (j + 0.5) / 4 - y0) for i in range(4) for j in range(4)) / 16
+            f = n * (0.72 if rnd.random() < 0.1 else 0.93)
+            if f:
+                im.set(x, y, mix(im.px[y * im.w + x][:3], STENCIL, f))
+
+
+def store(out):
+    import ajarmap
+    import gfx_dayreturn as DR
+    n = T.STORE_TEX
+    way = ajarmap.STORE_WAY[1] - ajarmap.STORE_WAY[0]
+    # the trials room's face over the opening (north end first), the store's (south end first; both times)
+    im = la(way, -T.STORE_WAY[1] % 64, T.TRIALS_CEIL - ajarmap.STORE_WAY_H)
+    stencil_six(im, way / 2, im.h - 46, 68, 2561)
+    out[f"textures/{n['six']}.png"] = im.png()
+    im = tiled(unpng(out["textures/AJSAFE.png"]), way, ajarmap.STORE_SIZE[2] - ajarmap.STORE_WAY_H, ajarmap.STORE_WAY[0] % 64)
+    stencil_six(im, way / 2, im.h / 2, 42, 2562)
+    out[f"textures/{ajarmap.STORE_SIX}.png"] = im.png()
+    # the shutter: new THEN, dull NOW
+    out[f"textures/{n['steel']}.png"] = DR.slats(way, 128, (178, 182, 184), seed=2563).png()
+    out[f"textures/{ajarmap.STORE_STEEL}.png"] = DR.slats(way, 128, (132, 138, 148), seed=2564).png()
+    # the handle: up in its slot while the shutter is up (the cause's setting 0), down in its twin (1)
+    (_, north), (_, south) = T.STORE_HANDLE
+    for name, up in ((n["handle"], True), (n["handle"] + "U", False)):
+        out[f"textures/{name}.png"] = DR.handle_on(la(north - south, -north % 64), T.TRIALS_CEIL, 0, gate=True, seed=2565,
+                                                   word="STORE", up=up).png()
+    DR.thrown(n["handle"])
+
+
 def make(out):
     out[f"textures/{T.NOW_DOOR}.png"] = boarded_door().png()
     out[f"textures/{T.TEX['rail']}.png"] = rail().png()
@@ -874,3 +926,4 @@ def make(out):
     out["sprites/AJKFA0.png"] = first.png(grab=(14, 20))
     out["graphics/AJKIF.png"] = first.png()
     trials(out)
+    store(out)

@@ -209,6 +209,7 @@ class OpenDoorTest : EventHandler
 		else if (mode == 8) FireDoorsShown(mo);
 		else if (mode == 9) AjarTheatreTrip.Run(self, mo);
 		else if (mode == 12) AjarTheatreTrip.GateViews(self, mo);      // the arrivals gate's look board (theatre25.zs)
+		else if (mode == 41) AjarTheatreTrip.Store(self, mo);          // PINK's store THEN (theatre25.zs)
 		else if (mode == 10) LedgerTest(mo);
 		else if (mode == 13) ShutDoorHolds(mo);                         // a door shut THEN keeps Doom out NOW (below)
 		else if (mode == 14) NeckViews(mo);                              // the neck's red skull's door NOW, the yellow door; AFTER (ledger25.zs)

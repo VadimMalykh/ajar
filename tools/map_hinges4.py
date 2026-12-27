@@ -279,6 +279,8 @@ recess((4000, 160), (4000, 224), (-1, 0), 0, far_id(PINK), 101, far_colour=PINK,
 # --- the way out (RED's far side): the same room in every level -------------
 ajarmap.way_out(m, 5000, 0, RED)
 
+ajarmap.store_shutter(m, color=ROSE)                                      # the store's shutter, down
+
 # --- doors and keys ----------------------------------------------------------
 THIEF = 20003
 m.thing(768, -200, 1, angle=90)                                           # player start, in the gate passage
