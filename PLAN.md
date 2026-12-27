@@ -2090,15 +2090,12 @@ figure goes, the capsule door's look, RED leaving his hands, sound through the m
 
 ### MAP33 "Third Person"
 
-- **C: the Pair behind bars between two parts.** Was proposed to drop: kept (see "Decided"). Designed 2026-12-23 with
-  "the goes help each other", below, as one thing, and put to Vadim: "MAP33: the Pair behind bars, "the door hung
-  for you": the design, as put to Vadim", at the end; a rough version played 2026-12-23: "No, I don't like it"
-  ("MAP33: the Pair behind bars: played and refused", at the end): taken out, the item stays owed with no design.
-  **A second design, at the start (the gatehouse S and box 2), played 2026-12-27 and refused too**: "I don't like
-  that idea, let's throw it. At least as it's implemented; maybe idea itself is not bad, but this way it's not
-  working" ("MAP33: the Pair behind bars at the start: played and refused", at the end): taken out. The item stays
-  owed with no design; whoever takes it up reads both refusals first: twice a later self had to wait at a door for
-  an earlier one, and nobody waits.
+MAP33: nothing owed.
+
+- ~~**C: the Pair behind bars between two parts.**~~ **Dropped for good (Vadim, 2026-12-28: "yes, throw it and strike
+  it from Owed").** Built and played twice as a rough version, at the turbine hall (2026-12-23) and at the start
+  (2026-12-27), refused both times and taken out: "MAP33: the Pair behind bars: dropped", at the end. Not to be
+  taken up again without his word.
 - ~~**C: wrecks and scorched walls on the turbine hall's floor as go 1 sees it** from the gantry (the outline check:
   the outline has "bodies, wrecks, scorched walls"; built: the bodies at the posts). To solve first: the look
   and the detail pass are the same in every go ("nothing moves"), and this is seen in one go only.~~ Built
@@ -2505,7 +2502,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    in two times); MAP22's three (lodgers in the new bus, the hotel and station NOW, PINK's room); MAP23's three
    (the one-way glass, the one-way circuit: built 2026-12-04, with its cells; the bus at the stop was built with them
    and taken out the same day, Vadim: no need for it, see "MAP23: the bus taken out"); MAP25's cut theatre rooms (built 2026-12-02); MAP32's roof beams (built 2026-12-09);
-   MAP33's Pair behind bars; the keys on the automap of 21 to 25 (built 2026-12-03: "Keys on the automap by time"). Where a map has a B
+   ~~MAP33's Pair behind bars~~ (dropped 2026-12-28); the keys on the automap of 21 to 25 (built 2026-12-03: "Keys on the automap by time"). Where a map has a B
    item still open, its C items are built with it, as one version.
 5. Played by hand and the fights tuned: Vadim's, as the maps are finished; a scripted fight check per map first
    if wanted.
@@ -2587,7 +2584,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    Out of date above: 9 and 11 (the Trio, the return wall and the blank door's uses were settled by 13); 10 (MAP34's
    own section says room 5 and the window are not owed); 7's Stray door's rule, bridge and night room look built
    with MAP29, MAP28 and MAP30 (the Stray rule after MAP29's fourth version: not checked). Still open of 4: MAP21's
-   three, MAP22's three, MAP33's Pair behind bars. Open and in no item: the GLES doors (top of Owed), the fought
+   three, MAP22's three (~~MAP33's Pair behind bars~~: dropped 2026-12-28). Open and in no item: the GLES doors (top of Owed), the fought
    walk by script (17 on, and MAP30's), ~~PINK's store~~ (built 2026-12-26, rough), the four carried over (7), ~~MAP27's BLUE on its rack (decided
    2026-12-18, "don't build now")~~ (built 2026-12-22: 16, below), and the small mends under MAP12, 25, 28, 33 and 34. After the photograph, by 14:
    the design of "the other one in the town", then the lab of the room on its side.
@@ -79548,3 +79545,21 @@ in its room by the doorway rule; the caged not seeing through the open door unti
 press of 3 tics at S's frame was sometimes lost (12 tics always worked).
 
 The item "the Pair behind bars between two parts" stays owed with no design (Owed, MAP33).
+
+## MAP33: the Pair behind bars: dropped (Vadim, 2026-12-28)
+
+After the second refusal Vadim put it as "either we try some other way or throw that idea completely". Claude (Fable)
+advised to throw it, and he said: **"yes, throw it and strike it from Owed"**. The item is gone from Owed and from
+"The order"; MAP33 owes nothing.
+
+Why (Claude's reasons, as put to him):
+- What the idea was for, the goes helping each other, is in the map by another way and taken by him in play on
+  2026-12-23: the gantry fight and part 3 seen ahead.
+- Both tries failed alike: a later self had to stand at a door and wait for an earlier one. The one way not tried, a
+  result the later go finds done whenever it comes, wants the two places reached in the other order than the
+  station's layout gives (by the notes of 2026-12-27; the layout was not checked again): rooms would move, a rework
+  of MAP33 for an extra.
+- It began as a C item, cut on purpose and proposed to drop before 2026-11-30.
+
+Nothing of it is in the game. What worked in the engine stays in the history for other uses: commits a6351c4d to
+e0f412b7 (the first try) and 73028ee5 to cd879dd3 (the second), listed in the two "played and refused" sections.
