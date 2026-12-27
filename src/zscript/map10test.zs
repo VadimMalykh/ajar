@@ -29,7 +29,8 @@ class AjarStair10Test : EventHandler
 		Console.Printf("AJARTEST %s=%d  %s", what, ok, info);
 	}
 	string At(Actor mo) { return String.Format("(%.0f,%.0f,%.0f)", mo.pos.x, mo.pos.y, mo.pos.z); }
-	bool InRoom(Vector3 p) { return p.y > 992 && p.y < 1328 && p.x > 96 && p.x < 416 && p.z >= LAND - 1 && p.z < LAND + 1; }
+	// (the room up to the top of what MAP22's crew left in it, tools/pinkyard22.py: the crates 24, the counter 40; its hole at its floor)
+	bool InRoom(Vector3 p) { return p.y > 992 && p.y < 1328 && p.x > 96 && p.x < 416 && p.z >= LAND - 1 && p.z < LAND + (p.y > 1072 ? 41 : 1); }
 	bool InYard(Vector3 p) { return p.x > -512 && p.x < 512 && p.y > 544 && p.y < 992; }
 	void Place(Actor mo, double x, double y, double z, double ang)
 	{
@@ -39,7 +40,7 @@ class AjarStair10Test : EventHandler
 		heading = mo.angle = ang;
 		mo.pitch = 0;
 		age = still = 0;
-		high = z;
+		high = InRoom((x, y, z)) ? 0 : z;      // (how high he gets outside the room)
 		strayed = false;
 		going = true;
 	}
@@ -48,7 +49,7 @@ class AjarStair10Test : EventHandler
 	{
 		let pp = PlayerPawn(mo);
 		age++;
-		high = max(high, mo.pos.z);
+		if (!InRoom(mo.pos)) high = max(high, mo.pos.z);
 		if (!InRoom(mo.pos) && !InYard(mo.pos)) strayed = true;
 		bool onFloor = mo.pos.z <= mo.floorz + 0.01;
 		still = onFloor && mo.vel.xy.Length() < 0.5 && age > 8 ? still + 1 : 0;
@@ -84,8 +85,13 @@ class AjarStair10Test : EventHandler
 	{
 		static const double v[] = {
 			256, 1300, LAND, 270,      // the room's length and out
-			256, 1300, LAND, 262,
-			256, 1300, LAND, 278,
+			268, 1230, LAND, 262,      // (from before the counter)
+			244, 1230, LAND, 278,
+			232, 1250, LAND + 40, 277, // off the counter and the crates, straight at the hole
+			170, 1252, LAND + 40, 293,
+			110, 1252, LAND + 40, 306,
+			376, 1300, LAND + 24, 245,
+			320, 1312, LAND + 24, 256,
 			256, 1040, LAND, 240,      // out of the hole aslant, both ways
 			256, 1040, LAND, 300,
 			300, 960, LAND, 180,       // the landing and the flight from end to end
@@ -181,11 +187,44 @@ class AjarStair10Test : EventHandler
 	}
 }
 
+// The room over the depot, one room in MAP22 THEN, MAP22 NOW and MAP10 (tools/pinkyard22.py, crew_left): the spots it is
+// looked at from in all three, and what lies in it. MAP10's visit: AjarRound10Test's MODE 7; MAP22's: map22.zs, MODE 31.
+class AjarCrewLeft play
+{
+	static int Views() { return 10; }
+	static string, double, double, double, double View(int k)      // what, x, y, angle, pitch
+	{
+		switch (k)
+		{
+		case 0: return "a from PINK", 120, 1200, 0, 2;
+		case 1: return "b from the doorway in the west wall", 112, 1130, 12, 4;
+		case 2: return "c the counter, the rack behind it", 260, 1160, 115, 2;
+		case 3: return "d the crates", 290, 1190, 42, 6;
+		case 4: return "e the lockers", 336, 1190, 270, 4;
+		case 5: return "f the west wall from the brass frame", 390, 1200, 180, 0;
+		case 6: return "g to the south-west", 340, 1250, 215, 4;
+		case 7: return "h behind the counter", 268, 1288, 180, 4;
+		case 8: return "i the lamp over the counter", 230, 1200, 140, -14;
+		}
+		return "j the counter's top", 200, 1210, 110, 24;
+	}
+	// the things to take up that lie in it, `dy` up the map
+	static int Goods(double dy = 0)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Inventory");
+		Inventory a;
+		while (a = Inventory(it.Next())) if (!a.Owner && a.bSpecial && a.pos.x > 96 && a.pos.x < 416 && a.pos.y > 1072 + dy && a.pos.y < 1328 + dy) n++;
+		return n;
+	}
+}
+
 // The way round the dome's door (tools/domeway.py; map22.zs, AjarRoundBolt; PLAN.md, "MAP10: key 2 is needed: the same door
 // shut and bolted in the way round the dome's"), by the player's own movement and USE key, as MAP22's MODES 29 and 30.
 // MAP=MAP10 MODE=5 TIMEOUT=1200: without key 2 the walk to the dome ends at the shut door; with it, down off the ledge, up
 //   the stair, through the squeeze, the bolt, out; in again empty-handed to the dome's floor; with a door in hand the mouth
 //   lets through and the squeeze does not, from either side.
+// MAP=MAP10 MODE=7 TIMEOUT=1200: PINK's room over the depot (AjarCrewLeft, above).
 // MAP=MAP10 MODE=6: the door in eight views, shut and open (the poses of MAP22's MODE 30, NOW).
 class AjarRound10Test : EventHandler
 {
@@ -383,10 +422,64 @@ class AjarRound10Test : EventHandler
 		View(mo, "the door from the passage " .. how, 1470, Y, 0);
 		View(mo, "the door from the passage, near, " .. how, 1530, 1346, 5, 8);
 	}
+	// MODE=7: PINK's room, in through PINK (hung in door 2 of the bus, as LongWayScript's), its views, every thing in it taken
+	// on foot, round what the crew of MAP22 left there, out by the hole
+	int secrets;
+	bool InCrew(Actor mo) { return mo.pos.x > 96 && mo.pos.x < 416 && mo.pos.y > 1072 && mo.pos.y < 1328 && mo.pos.z > 143; }
+	string Room(Actor mo) { return String.Format("%d lie; %d secrets; ", AjarCrewLeft.Goods(), level.found_secrets) .. Where(mo); }
+	void Crew(Actor mo)
+	{
+		if (S()) { h.Take(mo, 6); h.FindFrame(101).Activate(mo); secrets = level.found_secrets; Next(); }
+		if (S()) { Check("pinkHangsInDoorTwo", !h.carried && h.FindFrame(101).door, Where(mo)); Next(); }
+		if (S()) Put(mo, -192, -40, 90);
+		if (S()) Push(mo, 90, 20);
+		if (S()) { Check("inThroughPink", InCrew(mo) && level.found_secrets == secrets + 1, Room(mo)); Next(); }
+		if (S()) { Check("fourThingsLie", AjarCrewLeft.Goods() == 4, Room(mo)); Next(); }
+		for (int k = 0; k < AjarCrewLeft.Views(); k++)
+		{
+			string what; double x, y, ang, pitch;
+			[what, x, y, ang, pitch] = AjarCrewLeft.View(k);
+			View(mo, "same " .. what, x, y, ang, pitch);
+		}
+		if (S()) { Check("noneTakenYet", AjarCrewLeft.Goods() == 4, Room(mo)); Next(); }
+		if (S()) Put(mo, 130, 1200, 0);
+		if (S()) Go(mo, 272, 1200);
+		if (S()) Go(mo, 272, 1288);
+		if (S()) Go(mo, 120, 1288);
+		if (S()) { Check("theSphereBehindTheCounter", AjarCrewLeft.Goods() == 3 && abs(mo.pos.z - 144) < 1, Room(mo)); Next(); }
+		if (S()) Push(mo, 270, 30);
+		if (S()) { Check("counterSolid", mo.pos.y > 1279 && abs(mo.pos.z - 144) < 1, Where(mo)); Next(); }
+		if (S()) Push(mo, 90, 30);
+		if (S()) { Check("rackSolid", mo.pos.y < 1297, Where(mo)); Next(); }
+		if (S()) Go(mo, 272, 1288);
+		if (S()) Go(mo, 272, 1240);
+		if (S()) Go(mo, 340, 1236);
+		if (S()) Go(mo, 352, 1296);
+		if (S()) { Check("theCellsOnTheCrate", AjarCrewLeft.Goods() == 2 && abs(mo.pos.z - 168) < 1, Room(mo)); Next(); }
+		if (S()) Go(mo, 344, 1236);
+		if (S()) Go(mo, 385, 1200);
+		if (S()) Push(mo, 0, 30);
+		if (S()) { Check("toTheBrassFrame", mo.pos.x > 395 && abs(mo.pos.z - 144) < 1, Where(mo)); Next(); }
+		if (S()) Go(mo, 352, 1200);
+		if (S()) Go(mo, 340, 1130);
+		if (S()) Push(mo, 270, 30);
+		if (S()) { Check("lockersSolidTheCellsBeforeThem", AjarCrewLeft.Goods() == 1 && mo.pos.y > 1100, Room(mo)); Next(); }
+		if (S()) Go(mo, 340, 1180);
+		if (S()) Go(mo, 256, 1180);
+		if (S()) Go(mo, 256, 1112);
+		if (S()) { Check("allTaken", AjarCrewLeft.Goods() == 0, Room(mo)); Next(); }
+		if (S()) Go(mo, 256, 1032);
+		if (S()) { Check("theSecretOnce", level.found_secrets == secrets + 1, Room(mo)); Next(); }
+		if (S()) Go(mo, 256, 950);
+		if (S()) Go(mo, 400, 960);
+		if (S()) Go(mo, 480, 960);
+		if (S()) Go(mo, 480, 700);
+		if (S()) { Check("outByTheHoleIntoTheYard", abs(mo.pos.z - 48) < 1, Where(mo)); Next(); }
+	}
 	override void WorldTick()
 	{
 		int m = Mode();
-		if (m != 5 && m != 6) return;
+		if (m != 5 && m != 6 && m != 7) return;
 		let mo = players[consoleplayer].mo;
 		if (!mo) return;
 		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
@@ -395,6 +488,7 @@ class AjarRound10Test : EventHandler
 		cur = 0;
 		if (S()) Wait(100);
 		if (m == 5) Walk(mo);
+		else if (m == 7) Crew(mo);
 		else
 		{
 			Views(mo, "shut");

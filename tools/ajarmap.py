@@ -760,7 +760,7 @@ def way_through(m, x, y, a, b, *, floor=0, longer=None):
         m.thing(x + cx, y + cy, 35)                               # candelabra
 
 
-def way_longer(m, x, y, c, a, b, *, floor=0, **base):
+def way_longer(m, x, y, c, a, b, *, floor=0, north=None, **base):
     """The third room of a longer chain, and a secret way out (Vadim,
     2026-11-17; MAP10). A room 320 by 256 with its south-west corner at x, y:
     the far side of the door `c` in its west end, an empty brass frame (line
@@ -787,10 +787,16 @@ def way_longer(m, x, y, c, a, b, *, floor=0, **base):
 
     The room wants a way out on foot all the same, as in way_through(): the
     caller's job. In a PUZZLE graph: `c`'s home, frame HOME3, and
-    home_chain's `secret`."""
+    home_chain's `secret`.
+
+    `north`: a function that makes the floor north of the carpet instead, with
+    what stands on it (pinkyard22.crew_left); it is given the room's look."""
     look = dict(dict(ceil=floor + 160, light=160, wall="AJXW2", ftex="AJXG2", ctex="AJXC2", color=ROSE), **base)
     for y1, y2, strip in ((y, y + 96, {}), (y + 160, y + 256, {}),
                           (y + 96, y + 160, dict(ftex="AJXR2", special=1024))):   # one secret: the carpet you arrive on
+        if north and y1 == y + 160:
+            north(m, floor=floor, **look)
+            continue
         m.sector(rect4(x, y1, x + 320, y2), floor=floor, **dict(look, **strip))
     recess(m, (x, y + 96), (x, y + 160), (-1, 0), floor, far_id(c), HOME, far_colour=c, color=ROSE)
     recess(m, (x + 320, y + 96), (x + 320, y + 160), (1, 0), floor, HOME3, far_id(c), trim=("AJXA", "AJXAF"),

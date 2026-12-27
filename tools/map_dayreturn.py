@@ -1390,7 +1390,7 @@ items("depot now", (-480, 580, 2049), (480, 580, 2048), (-480, 900, 2046), (480,
       (-200, 580, 2008), (200, 580, 2007))
 items("secrets", *pinkroom22.NOW_THINGS)                       # PINK's room over the garage: MAP10's
 items("then", *((x, y, kind, THEN) for x, y, kind in pinkroom22.THEN_THINGS))      # ... THEN the field-trial crew's stock
-things(Sn, CANDELABRA, (128, 1104), (384, 1296))
+things(Sn, CANDELABRA, *pinkroom22.NOW_CANDELABRA)
 items("secrets", (-448, 1024, 2019), (-352, -784, 2013))       # the depot's cache; the kiosk: inside it, where MAP10 has its plasma rifle
 
 

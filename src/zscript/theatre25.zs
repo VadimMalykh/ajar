@@ -228,12 +228,12 @@ class AjarStorePart : Actor
 	States
 	{
 	Spawn:
-		AJSG ABCDEFGH 0;
+		AJSG ABCDEFGHI 0;
 	Stand:
 		AJSG # -1;
 		Stop;
 	}
-	void Show(int k) { frame = clamp(k, 0, 7); }
+	void Show(int k) { frame = clamp(k, 0, 8); }
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();

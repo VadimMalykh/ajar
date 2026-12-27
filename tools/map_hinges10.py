@@ -348,7 +348,7 @@ recess((-32, 192 + DY), (32, 192 + DY), (0, -1), D, far_id(YELLOW), 101, far_col
 # here had shut the depot for good (the solver)
 ajarmap.opening(m, (432, 192 + DY), (496, 192 + DY), (0, -1), D, thick=96)
 # PINK's room (secret), over the depot: the third frame of the long way out
-ajarmap.way_longer(m, 96, 720 + DY, PINK, BLUE, VIOLET, floor=PF)
+ajarmap.way_longer(m, 96, 720 + DY, PINK, BLUE, VIOLET, floor=PF, north=pinkyard22.crew_left)     # (with what MAP22's crew left)
 m.sector(rect(224, 640 + DY, 288, 720 + DY), floor=PF, ceil=PF + 96, light=150, wall="AJBRICK",
          ftex="AJTRIMF", ctex="AJTRIMF")
 
@@ -614,8 +614,8 @@ things(LAMP, (-488, 968), (-440, 568))
 # PINK's room: what the long way round is worth
 things(MEGA, (256, 1112))
 things(SPHERE, (160, 1292))
-things(CELLS, (352, 1292), (352, 1112))
-things(CANDELABRA, (128, 1104), (384, 1296))
+things(CELLS, pinkyard22.CREW_CELLS, (352, 1112))            # (the first on a crate)
+things(CANDELABRA, (128, 1104), pinkyard22.CREW_CANDLE)
 # the observatory: the library
 things(IMP, (1660, 1060), (2060, 1060), (1856, 1300), angle=270)
 things(REVENANT, (1700, 1320), angle=270)

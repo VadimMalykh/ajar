@@ -20,6 +20,7 @@ it, z from the floor (gfx_bay22.Bay):
   B  three lockers THEN (gfx_crew22.lockers: ajcrew22d); C the same, other things on them
   E, F  the two NOW; F's last door hangs open
   G, H  the shutter's handle, a switch box on its wall: its arm up (the shutter up), down
+  I  MAP22's lamp over the counter NOW (gfx_depotroom.lamp_old)
 Skins: A to C MAP22's ajbay22.png; D to F ajstoren.png (forty years: rust, dust, the lockers' doors as pictures); G and H
 ajstore.png (new, with the plate STORE)."""
 import math

@@ -962,6 +962,7 @@ class DayReturnTest : EventHandler
 		else if (mode == 28) Station28(mo);
 		else if (mode == 29) Round29(mo);
 		else if (mode == 30) Round30(mo);
+		else if (mode == 31) Crew31(mo);
 		if (mode == 14 && watching) GateWatch();
 		Drive(mo);
 		if (tic % 70 == 0 && mode != 3 && mode != 12 && mode != 14 && mode != 15 && mode != 16 && mode != 23 && mode != 26 && mode != 30) Info(String.Format("t=%d step %d %s carried %s", tic, step, Where(mo), h.carried ? h.carried.Label() : "-"));
@@ -2597,6 +2598,68 @@ class DayReturnTest : EventHandler
 		if (S()) { Check("brassFrameShutThen", InThen(mo) && mo.pos.x < 432 && !h.carried, Where(mo)); Next(); }
 		Untried26(mo);
 		if (S()) Done();
+	}
+
+	// === MODE=31: PINK's room, what the crew left there (tools/pinkyard22.py, crew_left; the spots: map10test.zs, AjarCrewLeft):
+	// each view THEN and NOW; then NOW up the stair and in by the hole, every thing in it taken on foot, out again
+	string Room31(Actor mo) { return String.Format("%d lie; %d secrets; ", AjarCrewLeft.Goods(), level.found_secrets) .. Where(mo); }
+	void Crew31(Actor mo)
+	{
+		if (S()) { NoAmbush(); mo.bInvisible = true; secrets26 = level.found_secrets; Next(); }
+		if (S()) Put(mo, 120, 1200, 0);                  // (the secret's message, and the start's, gone before the views)
+		if (S()) Wait(260);
+		for (int k = 0; k < AjarCrewLeft.Views(); k++) for (int t = 1; t >= 0; t--)
+		{
+			string what; double x, y, ang, pitch;
+			[what, x, y, ang, pitch] = AjarCrewLeft.View(k);
+			if (S()) { View(mo, (t ? "THEN " : "NOW ") .. what, x, y + t * OFF, ang, pitch); Next(); }
+			if (S()) Wait(50);
+			if (S()) { level.MakeScreenShot(); Next(); }
+			if (S()) Wait(20);
+		}
+		if (S()) { mo.bInvisible = false; Next(); }
+		Set26(1);
+		if (S()) Put(mo, 96, 760, 90);
+		if (S()) { Check("fourThingsLie", AjarCrewLeft.Goods() == 4, Room31(mo)); Next(); }
+		if (S()) Go(mo, 96, 960);
+		if (S()) Go(mo, 256, 960);
+		if (S()) Go(mo, 256, 1032);
+		if (S()) Go(mo, 200, 1140);                      // (past the megasphere, which lies before the hole: taken)
+		if (S()) Go(mo, 200, 1200);
+		if (S()) { Check("inByTheHoleTheSecret", InRoom26(mo, 0) && AjarCrewLeft.Goods() == 3 && level.found_secrets == secrets26 + 1, Room31(mo)); Next(); }
+		if (S()) Go(mo, 272, 1200);
+		if (S()) Go(mo, 272, 1288);
+		if (S()) Go(mo, 120, 1288);
+		if (S()) { Check("theSphereBehindTheCounter", AjarCrewLeft.Goods() == 2 && abs(mo.pos.z - 144) < 1, Room31(mo)); Next(); }
+		if (S()) Push(mo, 270, 30);
+		if (S()) { Check("counterSolid", mo.pos.y > 1279 && abs(mo.pos.z - 144) < 1, Where(mo)); Next(); }
+		if (S()) Push(mo, 90, 30);
+		if (S()) { Check("rackSolid", mo.pos.y < 1297, Where(mo)); Next(); }
+		if (S()) Go(mo, 272, 1288);
+		if (S()) Go(mo, 272, 1240);
+		if (S()) Go(mo, 340, 1236);
+		if (S()) Go(mo, 352, 1296);
+		if (S()) { Check("theCellsOnTheCrate", AjarCrewLeft.Goods() == 1 && abs(mo.pos.z - 168) < 1, Room31(mo)); Next(); }
+		if (S()) Go(mo, 344, 1236);
+		if (S()) Go(mo, 385, 1200);
+		if (S()) Push(mo, 0, 30);
+		if (S()) { Check("toTheBrassFrame", mo.pos.x > 395 && abs(mo.pos.z - 144) < 1, Where(mo)); Next(); }
+		if (S()) Go(mo, 352, 1200);
+		if (S()) Go(mo, 340, 1130);
+		if (S()) Push(mo, 270, 30);
+		if (S()) { Check("lockersSolidTheCellsBeforeThem", AjarCrewLeft.Goods() == 0 && mo.pos.y > 1100, Room31(mo)); Next(); }
+		if (S()) Go(mo, 340, 1180);
+		if (S()) Go(mo, 256, 1180);
+		if (S()) Go(mo, 256, 1112);
+		if (S()) { Check("allTaken", AjarCrewLeft.Goods() == 0, Room31(mo)); Next(); }
+		if (S()) Go(mo, 256, 1032);
+		if (S()) Go(mo, 256, 1032);
+		if (S()) { Check("theSecretOnce", level.found_secrets == secrets26 + 1, Room31(mo)); Next(); }
+		if (S()) Go(mo, 256, 950);
+		if (S()) Go(mo, 96, 960);
+		if (S()) Go(mo, 96, 860);
+		AtZ(mo, "outAndDownTheStair", 48);
+		if (S()) { Done(); CVar.FindCVar("ajar_done").SetInt(1); }
 	}
 
 	// Riding the stair, the first-aid post with it down, bodies in its way

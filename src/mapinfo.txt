@@ -596,7 +596,7 @@ DoomEdNums
 	20239 = AjarTrialsLeaf
 	20240 = AjarTrialsLamp
 	20921 = AjarStoreShutter          // PINK's store THEN: its shutter, a long cause that says what it did
-	20922 = AjarStorePart             // ... its racks and lockers THEN and NOW, its shutter's handle, models, args[0] which (tools/ajarmap.py store_fit; theatre25.zs)
+	20922 = AjarStorePart             // ... its racks and lockers THEN and NOW, its shutter's handle, models, args[0] which (tools/ajarmap.py store_fit; theatre25.zs); MAP22 and MAP10: what the crew left over the depot (tools/pinkyard22.py crew_left)
 }
 
 // The second secret level (tools/map_secret2.py), from MAP15's secret way

@@ -3,6 +3,7 @@ night of the 13th): the measures of the room's openings, the crew's doorway in t
 the room, the fire stair's iron (its measures: pinkstair22.py). In MAP22's NOW coordinates; no map module is imported
 here (tools/map_hinges10.py reads this file, and tools/pinkroom22.py, MAP22's room itself, reads MAP10).
 """
+import ajarmap
 import ajarthen
 import pinkstair22 as stair
 import square22
@@ -27,6 +28,48 @@ SIGN = {THEN: "AJ22CS", NOW: "AJ22CSN"}                 # the plate over the cre
 HELD_T = {THEN: 20671, NOW: 20672}                      # AjarFireStairHeld, AjarFireStairHeldNow (map22.zs)
 LEVER = {THEN: "AJ22SL", NOW: "AJ22SLN"}
 WALLS = {THEN: "AJ22PW0", NOW: "AJXW2"}                 # THEN the depot's own painted brick (gfx_crew22); NOW MAP10's paper
+
+# the crew's furniture in the room, THEN (pinkroom22.rooms) and, forty years on, NOW in MAP22 and in MAP10 (crew_left): one
+# list, so that it stands at one place in all three. The bodies; then the models (gfx_crew22): x, y, the part THEN
+# (AjarBayPart) and NOW (AjarStorePart, gfx_storefit), angle, its solids (AjarEve27Solid's unseen), their radius and height
+COUNTER, STEP = (X, 1240, X + 144, 1264), 40            # the issue counter: from the west wall, 48 of floor behind it, 64 past its end; its height
+CRATES, CRATE_H = [(352, 1280, 400, 1328), (304, 1296, 336, 1328)], 24          # a step
+PART_T, OLD_T, SOLID_T = 20670, 20922, 20302
+CREW_MODELS = [
+    (168, 1252, 5, 8, 0, (), 0, 0),                                             # the lamp over the counter
+    (176, 1327, 6, 3, 270, [(120 + 16 * k, 1320) for k in range(8)], 8, 88),    # the rack behind the counter
+    (336, 1073, 7, 4, 90, [(314 + 22 * k, 1082) for k in range(3)], 10, 74),    # the lockers (1 off the wall: on its line, 1072, MAP10 took them to be outside)
+]
+# NOW, both maps: what a crate stands in the way of, the cells on it, the candelabrum before it (384, 1296 without it)
+CREW_CELLS, CREW_CANDLE = (372, 1300), (384, 1264)
+
+
+def crew_models(S, now):
+    for x, y, then_part, now_part, angle, solids, radius, height in CREW_MODELS:
+        S.thing(x, y, OLD_T if now else PART_T, angle=angle, args=(now_part if now else then_part,))
+        for sx, sy in solids:
+            S.thing(sx, sy, SOLID_T, args=(-1, 0, radius, height))
+
+
+def crew_left(S, **look):
+    """NOW, the room's floor north of the carpet with the counter and the crates in it, and the crew's racks, lockers and
+    lamp: what forty years have left of them (pictures: gfx_depotroom). `look`: the room's own sector properties (MAP22's
+    NOW: pinkroom22.rooms; MAP10: ajarmap.way_longer, which calls this for its north strip)."""
+    x1, y1, x2, y2 = X, Y + 160, X + 320, Y + 256
+    feats = []
+    for (a, b, c, d), high, top in [(COUNTER, STEP, "AJDPCB")] + [(r, CRATE_H, t) for r, t in zip(CRATES, ("AJDPLA", "AJDPLB"))]:
+        feats.append(((a, b, c, d), dict(floor=PF + high, ftex=top, raw=dict(xpanningfloor=float(-a % (c - a)),
+                                                                              ypanningfloor=float(d % (d - b))))))
+    ajarmap.shaped(S, (x1, y1, x2, y2), feats, **look)
+    for a, b in (((x1, y1), (x1, y2)), ((x1, y2), (x2, y2)), ((x2, y1), (x2, y2))):      # (the paper runs on behind them)
+        S.line(a, b, mid=look["wall"], exact=True)
+    a, b, c, d = COUNTER
+    for p, q, tex in (((a, b), (c, b), "AJDPCT"), ((c, b), (c, d), "AJDPCE"), ((c, d), (a, d), "AJDPCT")):
+        S.line(p, q, lower=tex, exact="lower")
+    for (a, b, c, d), tex in zip(CRATES, ("AJDPKA", "AJDPKB")):
+        for p, q in (((a, d), (a, b)), ((a, b), (c, b)), ((c, b), (c, d))):
+            S.line(p, q, lower=tex, exact="lower")
+    crew_models(S, True)
 
 
 def filled_way(S):
