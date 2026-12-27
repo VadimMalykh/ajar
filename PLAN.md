@@ -79474,7 +79474,7 @@ a pit is darker than the floor round it (144 against 176) with its own floor; th
 **The base: the ten mends.**
 1. The tank THEN: a riveted base and cap, a steel frame, panes with glints, the feed pipe into its cap. (Its sector's ceiling is 160 over the floor, was lower, and the figure stands on the base, 13 up.) NOW the base with shards.
 2. The bones NOW: a low body: horned skull on its jaw, ribs, spine, pelvis, arm and leg of dry bone, the metal leg and the gun arm rusted, dust round it. Shown where and when `AjarSpecBones` is, whose own picture is hidden.
-3. The valve: a hand wheel on a pipe that runs from K's wall up, along the ceiling and down into the tank; it turns THEN with the lever's cause (41). The lever's line, rule and use are as they were.
+3. The valve: a hand wheel (black iron, a brass hub, rusted NOW; red until the base mends: RED is a door's colour) before the valve's body, on a pipe that runs from K's wall up, along the ceiling and down into the tank; it turns THEN with the lever's cause (41). The lever's line, rule and use are as they were.
 4. The bait's marks: a lit yellow and black patch on the floor and over it a hanging sign with four faces, STAND HERE and a man; both seen from H's way in.
 5. The slow hall: `slow.zs` slows a monster, a missile, and what does not block and goes away by itself. A falling drop is of the last kind, so look 1's leak is honest: the drops are ordinary actors that `slow.zs` takes
    by its own rule, one tic in four; nothing in `map34look.zs` slows them. The same leak in a room outside the zone drips at full speed. What stands still and moves for ever (a fan, a lamp on a chain, a model turning)
@@ -79483,7 +79483,7 @@ a pit is darker than the floor round it (144 against 176) with its own floor; th
    the doors under it. Its rows and lamps are read by the same code (`AjarCrewBoard`'s sizes are now virtual getters, `Map34FarBoard` has others).
 7. A lamp in a hanging sign with the post's name over every post; THEN two dark ruled screens (490,700) and (490,900) behind P4, so that a figure on it is lit before a dark board in the view through each clocked doorway.
 8. Round each 32 mark a surround of 96 with the post's name, a picture on the floor and no post mark. `REACH` and the marks are untouched.
-9. The hatch: a counter window: steel frame, mesh above, a riveted counter below. (The dark blue band over it is room 2's wall and is left.)
+9. The hatch: a counter window: steel frame, mesh above, a riveted counter below. Room 2's wall over and under the window wears room 2's own wall in place of the labs' blue trim (`Look34.hatch_wall`; with a `joins` look only).
 10. The weapons in the hatch and on the rack: full size, at the front edge, in steps so that none hides another, a tube lamp over them. `Map34ArmsShow` shows what `Map34Arms` says is there.
 
 **Look 1, "the proving ground"** (`tools/gfx_look34_1.py`), as MAP11's Post Box: machine green, cream, brass plates.
@@ -79491,6 +79491,16 @@ a pit is darker than the floor round it (144 against 176) with its own floor; th
 - rig: hazard stripes on the pit's edges, signal lamps on the galleries, a lever panel in the booth, DANGER DEEP PIT. No line on a floor leads from a post to another.
 - end: stripes before the cages and at the latches, CAGE 1 and 2 LIVE ROCKETS, LATCH A, B, C; the leaking pipe at (400,297) and its puddle.
 - joins: TEST RIG >, SLOW HALL >, < WAY OUT, COLLECT YOUR ARMS, ARMOURY; conduit and bulkhead lamps along the passages.
+
+**Look 2, "the animal house"** (`tools/gfx_look34_2.py`), as the keepers ran it: galvanised steel, black iron, brass, wood, sacking, cream enamel with brown letters; no door's colour on anything. NOW rusted, the cards yellow, dust.
+- spec: in H the feed trolley (trays, pails, a sack) against the south wall, over it the board of feeding cards (two fallen on the floor, the wood pale where they hung), a catch pole on its hooks; at the cell's mouths the
+  specimen's card, before it the drain channel (a picture on the floor), a hose reel; in K at both times the feed drum on the pipe over the wheel with a slot to see the meal by (full THEN, all but empty NOW), jars on a stand (the spirit dried away NOW), FEED KEEP OPEN; BLAST SHUTTER 1 and 2 as in look 1.
+- rig: clawed steel plates on the pit's sides, two troughs, two drains, a feed chute from outside the north gallery's railing down to a trough, old straw and an ox's bones, all in the pit; THE PEN DEEP PIT; at each post a stool by the wall and a rack of
+  cards (SPAN's new). STAIR's are in the neck, round the corner from its lever: N's west wall is full (lever, board, START).
+- end: a card and a feed tray at each cage, two catch poles, a hose reel. Its sign of slowness: a torn feed sack on a shelf 170 up the north wall at (388,485), its grain (`Map34Grain`, let fall by `Map34Leak` args[0] 1, a pinch every other tic: an
+  ordinary actor that `slow.zs` takes by its own rule) hanging in a string over a heap on the floor.
+- joins: LEAVE ARMS HERE on the hatch's counter, the boot rack beside it; ANIMAL HOUSE >, KEEPERS ONLY, LARGE CAGES >, < WAY OUT, COLLECT ARMS HERE; a trolley and a catch pole in passage 4-5, a hose reel behind the rig; enamelled lamps.
+- Solid (20302): the two trolleys, three blocks of 13 each, 27 out of their wall. Everything else that stands on a floor goes 15 out of its wall at most, where nobody's middle comes (16), or lies in the pit; the grain's heap (9 high) and the trays can be walked over.
 
 **Look 3, "the recording room"** (`tools/gfx_look34_3.py`), as MAP21's Lamps and Reels: pale grey-blue enamel, aluminium, tape reels, small lamps without a letter, square meters (no
 clock's face), black legend plates; sheet-metal trunking from everything watched to what records it. NOW rusted, tape in loops on the floor.
@@ -79515,13 +79525,12 @@ each handed its part once the base is done; `gfx_look34_1.py`'s head says what e
 - Bodies are drawn with `gfx_look34.Mesh` (box, tube, disc, path, ball, sheet, quad) and its materials (`metal`, `aged`, `riveted`, `stripes`, `wood`, `board`, `lens`); `d.put(name, x, y, z, angle, then=, reach=)` places one, `d.light(..)` lights, `d.leak(x, y, z)` drips.
 - `REPLACE` gives one of the base's bodies another picture in the same place (look 1: the feed pipe's bands).
 - Names of textures and sprites are given by `look34.py` and carry the look's number (sprites `J4<n>..`); at most 52 bodies a look at once.
-- Each look needs its own sign of slowness in `end`; `d.leak` is the only one there is.
+- Each look needs its own sign of slowness in `end`; `d.leak(x, y, z, what)` lets fall water (0), grain (1) or sparks (3).
 - A `d.light` colour over 160 whitens a wall that is 160 bright.
 - Something solid is a 20302 with its radius (as look 1's bench), only where nobody walks.
 
 **What does not work, or only partly.**
 - P4's figure through a clocked doorway is lit and before a dark board now, but it is still small there (some 16 pixels of it over the railing at 819x512): the distance is the level's.
-- The dark blue band over the hatch window is on room 2's side and is as it was.
 - The rig's pit stays dark (a pit's meaning); its bridges are readable from the edge, less so from across the hall.
 - The plates' rust touches a letter here and there; every text still reads in the views that stand before it.
 
