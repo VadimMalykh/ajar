@@ -410,7 +410,8 @@ class SmallHoursPathTest : EventHandler
 	// The garden walls round the grounds (map_hinges7.grounds; MODE 92, tools/smoke_MAP07_92.cfg): who sees and hits whom
 	// from place to place, on the ground and in the air (`most`: main's numbers of 2026-12-27, when the walls went up to the
 	// sky); how near a flyer comes to each wall; then the views (x, y, height over the floor, angle, pitch).
-	static const double PLACES[] = { -350, -800, 350, -350,   -96, -224, 96, -32,   -416, 32, 416, 416,   -1136, 96, -496, 416 };
+	static const double PLACES[] = { -350, -800, 350, -350,   -96, -224, 96, -32,   -416, 32, 416, 416,   -1136, 96, -496, 416,
+	                                 -56, -460, 248, -390,   -56, -180, 120, -60 };                              // before the gate, and behind it
 	void Between(string what, int i, int j, int most)
 	{
 		Actor one = Actor.Spawn("DoomImp", (0, -700, 0)), two = Actor.Spawn("DoomImp", (0, -600, 0));
@@ -437,7 +438,11 @@ class SmallHoursPathTest : EventHandler
 	// from here, that way (dx, dy), to the wall there (its x or y)
 	static const double FLIGHTS[] = { -200, -500, -1, 0, -384,   0, -700, 0, -1, -832,   200, -600, 1, 0, 384,   -200, -420, 0, 1, -320,   330, -440, 0, 1, -320,
 	                                  90, -120, 1, 0, 128,   40, -120, 0, 1, 448,   -300, 60, 0, -1, 0,   300, 60, 0, -1, 0,   300, 250, 1, 0, 448,
-	                                  -300, 150, -1, 0, -448,   -300, 420, -1, 0, -448,   -1000, 300, -1, 0, -1168,   -700, 200, 0, -1, 64,   -560, 150, 1, 0, -464,   -560, 400, 1, 0, -464 };
+	                                  -300, 150, -1, 0, -448,   -300, 420, -1, 0, -448,   -1000, 300, -1, 0, -1168,   -700, 200, 0, -1, 64,   -560, 150, 1, 0, -464,   -560, 400, 1, 0, -464,
+	                                  96, -600, 0, 1, -320,   96, -120, 0, -1, -256 };                          // (and the gate's lintel)
+	// over the piers' porches, whose air is open to 224 now: no farther than the wall they stand in
+	static const double PIERS[] = { 0, -600, 0, 1, -320,   192, -600, 0, 1, -320,   0, -100, 0, -1, -256,   20, -128, -1, 0, -128,
+	                                -200, 256, -1, 0, -448,   -700, 256, 1, 0, -464,   -1008, 300, 0, -1, 64 };
 	void Fly()
 	{
 		string far;
@@ -452,6 +457,19 @@ class SmallHoursPathTest : EventHandler
 			c.ClearCounters();
 			c.Destroy();
 		}
+		string past;
+		int over;
+		for (int i = 0; i < PIERS.Size() / 5; i++) for (int z = 130; z <= 450; z += 32)
+		{
+			Actor c = Actor.Spawn("LostSoul", (PIERS[i * 5], PIERS[i * 5 + 1], z));
+			c.tics = -1;
+			for (int k = 0; k < 900 && c.TryMove(c.pos.xy + (PIERS[i * 5 + 2], PIERS[i * 5 + 3]), true); k++) {}
+			double left = (PIERS[i * 5 + 4] - (PIERS[i * 5 + 2] ? c.pos.x : c.pos.y)) * (PIERS[i * 5 + 2] + PIERS[i * 5 + 3]);
+			if (left < c.radius - 0.01) { over++; past.AppendFormat(" %d at %d: %.0f", i, z, left); }
+			c.ClearCounters();
+			c.Destroy();
+		}
+		Check("flyersStopAtThePiers", over <= 0, String.Format("%d flights, past their pier:%s", PIERS.Size() / 5 * 11, past));
 		Check("flyersStopAtTheWalls", wrong <= 0, String.Format("%d flights, not at their wall:%s", FLIGHTS.Size() / 5 * 3, far));
 	}
 	static const double GROUNDVIEWS[] = {
@@ -462,7 +480,11 @@ class SmallHoursPathTest : EventHandler
 		0, -780, 0, 90, -10,     -340, -400, 0, 270, -5, 0, -500, 0, 225, -25,   -100, -500, 0, 40, -15,  340, -780, 0, 110, -12,   260, -400, 0, 80, -5,
 		-520, 160, 0, 160, -10,  -1130, 100, 0, 45, -5,  -800, 400, 0, 250, -25, -800, 200, 0, 0, -15,    -1100, 400, 0, 330, -10,  -700, 330, 0, 185, -20,
 		-1090, 700, 0, 270, -10, -520, 90, 0, 100, -20,  0, -100, 0, 0, -30,      -250, 300, 0, 295, -25,
-		250, 200, 0, 235, -25,   -60, -30, 0, 200, -30,  -230, 60, 0, 330, -30 };
+		250, 200, 0, 235, -25,   -60, -30, 0, 200, -30,  -230, 60, 0, 330, -30,
+		// the piers and the gate's lintel: from the road, from the forecourt; along them, the arch's, the boiler house's, RED's
+		60, -600, 0, 90, -18,    40, 20, 0, 268, -18,    -330, -520, 0, 28, -14,  60, -815, 0, 90, -12,    340, -480, 0, 150, -20,
+		-120, 250, 0, 180, -14,  -720, 256, 0, 0, -14,   -1008, 330, 0, 270, -14, 80, -128, 0, 180, -25,    -400, 440, 0, 300, -10,
+		-420, 40, 0, 325, -25,   400, 440, 0, 238, -10,  -200, -420, 0, 25, -25,  -980, 200, 0, 245, -30 };
 	void Grounds07(Actor mo)
 	{
 		if (Seg(15)) {}
@@ -477,6 +499,8 @@ class SmallHoursPathTest : EventHandler
 			Between("passage and forecourt", 1, 2, 1208);
 			Between("passage and yard", 1, 3, 24);
 			Between("forecourt and yard", 2, 3, 60);
+			Between("before the gate and behind it", 4, 5, 40);
+			Between("before the gate and the forecourt", 4, 2, 25);
 			Fly();
 		}
 		cur = 210;

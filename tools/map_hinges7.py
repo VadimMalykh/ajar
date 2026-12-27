@@ -112,7 +112,7 @@ if LOOK:
     m.align = gfx_observatory.aligned(LOOK)
     WARM = GOLD = SKY = LEAF = PLUM = ROSE = None
     FRONT, LOWW, PORCH, HOLE = T("Y"), T("A"), T("CP"), "AJTRIM"
-    OPEN = dict(ceil=512, ctex="F_SKY1", wall=T("G"))                     # the grounds: a wall, and trees over it (seen over the gate's bars only: grounds())
+    OPEN = dict(ceil=512, ctex="F_SKY1", wall=T("G"))                     # the grounds (their walls: grounds(), piers(); no line shows this one)
     BUILT = dict(ceil=512, ctex="F_SKY1", wall=FRONT)                     # between the building's own walls
     WILD = dict(ceil=512, ctex="F_SKY1", wall="AJ7XN", side="AJ7XR")      # the hill
     ROOFO = dict(ceil=512, ctex="F_SKY1", wall=T("YU"), side=T("YS"))
@@ -509,25 +509,70 @@ GROUNDS = [
     [(-464, 320), (-464, 448)],
 ]
 G_CREST, G_TOP, G_SHUT = 3, 6, 7
+# What stands in those walls with a door, a frame or an arch in it is a gate pier, PIER_H high (2026-12-27: a porch with a
+# lower ceiling drew the building's front from its roof up to the sky, a tower 512 high on a wall of 152): the wall over the
+# door, 1 before the garden wall's plane, ends in the front's own crown (AJ7Y3's top 42: parapet, chevrons), the sky over
+# it; the porch's roof is a slab 128..WALL_H hung on it, in the garden wall's coping. The gate's two, frame 101's and the
+# lintel over the bars between them make one gatehouse. From 224 on the building's front (512, at y 512) shows over it from
+# nowhere on the road. (the porch, which side of it is the wall: the way out through that wall)
+PIER_H, PIER_SLAB, LINTEL = 224, 417, 418
+PIERS = [((-64, -384, 64, -320), (0, 1)), ((128, -384, 256, -320), (0, 1)),                  # the road: the gate, frame 101
+         ((-64, -256, 64, -192), (0, -1)), ((-128, -192, -64, -64), (-1, 0)),                # the passage: the gate, RED's
+         ((-448, 192, -384, 320), (-1, 0)), ((-528, 192, -464, 320), (1, 0)),                # the arch, from both its sides
+         ((-1072, 64, -944, 128), (0, -1))]                                                  # the boiler house
+PIER_TOP = dict(BEHIND, floor=PIER_H, ceil=PIER_H, side=FRONT or "AJBRICK", wall=FRONT or "AJBRICK")   # a pier's body: shut
+
+
+def pier(box):
+    """The porch `box` of PIERS for fit(): its place under the open sky (whose ceiling is at PIER_H: nothing is drawn from
+    it up to the sky), and along the wall, 1 deep, the old porch under the wall over the door. 1 is left at either end of
+    that, or its ends would stand up to the sky: piers() backs it."""
+    x1, y1, x2, y2 = box
+    ox, oy = dict(PIERS)[box]
+    at = {(0, 1): (x1 + 1, y2 - 1, x2 - 1, y2), (0, -1): (x1 + 1, y1, x2 - 1, y1 + 1),
+          (1, 0): (x2 - 1, y1 + 1, x2, y2 - 1), (-1, 0): (x1, y1 + 1, x1 + 1, y2 - 1)}[ox, oy]
+    return [(box, dict(ceil=PIER_H, ctex="F_SKY1", wall=LOWW or "AJBRICK", id=PIER_SLAB)), (at, dict(low(), id=0))]
+
+
+def piers():
+    """What the porches of PIERS need besides: the wall at the two ends of each (1 wide, half a square behind it), the slabs, and over the bars
+    beside the gate the lintel, 96..PIER_H, in the front's picture."""
+    for (x1, y1, x2, y2), (ox, oy) in PIERS:
+        for v in ((x1, x2 - 1) if oy else (y1, y2 - 1)):
+            w = (y2 if oy > 0 else y1) if oy else (x2 if ox > 0 else x1)
+            a, b = ((v, w), (v + 1, w)) if oy else ((w, v), (w, v + 1))
+            end, near = (b, a) if v % 2 else (a, b)                       # (the porch's corner, a multiple of 16; the way in)
+            m.sector([end, near, (near[0] + ox, near[1] + oy)], floor=128, ceil=128, light=NIGHT, ftex="AJTRIMF", ctex="AJTRIMF", wall=LOWW or "AJBRICK")
+            plate = LOOK and a == (255, -320)                         # (the last of the plate beside frame 101)
+            step = tuple(p - q for p, q in zip(near, (ox, oy)))          # (the wall's side there, 1 deep: no lighter or darker)
+            m.line(near, step, sideuser={"nofakecontrast": True, "light": -8 if oy else 8})
+            m.line(a, b, upper=FRONT, dontpegtop=True, **dict(lower="AJSITE7A", lowerx=31) if plate else dict(lower=LOWW))
+    roofed(7, PIER_SLAB, 128, WALL_H, NIGHT, GWALL, PORCH, ROOFF)
+    # (the air between that roof and the pier's top, closed unseen as over the stile: nobody hovers there, or is seen there)
+    roofed(9, PIER_SLAB, WALL_H, PIER_H, NIGHT, "-", "AJTRIMF", "AJTRIMF", 1, 0)
+    roofed(8, LINTEL, 96, PIER_H, 170, FRONT or "AJBRICK", "AJTRIMF", ROOFF)
+
+
 # On both sides of the passage the ground behind the wall is open, as high as the wall, and shut farther out: the gate's
-# porches (their fronts go up to the sky) are seen from the forecourt over the passage's corners, and a wall shut at its
-# back cut them off there in mid-air. (first point, second point) of the stretches that are open behind; the ground,
-# a rectangle each, and what shuts it. RED's recess and the porch before it are left out of it, 8 and 1 round them:
-# what the forecourt sees over its wall is the porch's back
+# and RED's piers are seen from the forecourt over the passage's corners, and a wall shut at its back cut them off there in
+# mid-air. (first point, second point) of the stretches that are open behind; the ground, a rectangle each, and what shuts
+# it. RED's recess is left out of it, 8 round it, and the pier before it, 7 deep: G_PIER is their sides, PIER_H high, what
+# the forecourt sees over its wall
 G_OPEN = {((-128, -192), (-128, -256)), ((128, -256), (128, 0)), ((128, 0), (448, 0)), ((-448, 0), (-128, 0)), ((-128, 0), (-128, -64))}
-G_GROUND = [(-455, -263, -200, -7), (-200, -88, -135, -7), (-135, -88, -129, -64), (-200, -263, -135, -168), (-135, -192, -129, -168),
-            (135, -254, 455, -7)]
+G_GROUND = [(-455, -263, -200, -7), (-200, -88, -135, -7), (-200, -263, -135, -168), (135, -254, 455, -7)]
 G_EDGE = [(-456, -264, -135, -263), (-456, -263, -455, -7), (135, -255, 456, -254), (455, -254, 456, -7)]
+G_PIER = [(-135, -88, -134, -64), (-200, -89, -134, -88), (-200, -167, -199, -89), (-200, -168, -134, -167), (-135, -192, -134, -168)]
 
 
 def grounds():
     """GROUNDS, called when everything they touch is laid. Behind each face a strip of the wall's top, G_TOP deep, the
     treetops along the middle of it (crest()), and behind that one closed under the sky (BEHIND), 1 deep, its outer edge
     a one-sided wall; the last 1 of either end is shut so too (left open, what ends it stood up as a post 6 wide, 512 high,
-    alone among the stars). So a yard sees its own wall, the trees and the sky, and nothing of what is behind: nobody sees,
+    alone among the stars): against the building as high as the wall, against a pier as high as the pier, whose side it is. So a yard sees its own wall, the trees and the sky, and nothing of what is behind: nobody sees,
     shoots or flies over, and no lamp shines through. In all 7, not the court's 32: between the forecourt and the yard
     there are 16, each has its own wall in them and 2 are left between; and nobody stands high enough here to look down on
-    the top. (The gate's bars keep the firs over them: a hole with the sky over it would show what stands beyond.)"""
+    the top."""
+    posts = {p for (x1, y1, x2, y2), (ox, oy) in PIERS for p in ((x1, y1), (x1, y2), (x2, y1), (x2, y2))} | {(128, -256)}
     for path in GROUNDS:
         def inward(p, q):                                                # 1 from p towards q
             return tuple(u + (v > u) - (v < u) for u, v in zip(p, q))
@@ -540,8 +585,17 @@ def grounds():
             if ab in G_OPEN:
                 m.sectors[first + 2 * len(runs) + k].update(ceil=512, wall=WALL_TOP["wall"], side=GWALL)
         for cap, p, q, ab in ((caps[0], path[0], run[0], runs[0]), (caps[1], path[-1], run[-1], runs[-1])):   # its two
-            (_, c), n = cap[-1], (p[0] - q[0], p[1] - q[1])              # ends, shut as its back is (or open to a porch)
-            m.sector([q, p, (c[0] + n[0], c[1] + n[1]), c], **WALL_TOP if ab in G_OPEN and p != (128, -256) else BEHIND)
+            (_, c), n = cap[-1], (p[0] - q[0], p[1] - q[1])              # ends, shut as its back is (or a pier's side)
+            if p not in posts:
+                m.sector([q, p, (c[0] + n[0], c[1] + n[1]), c], **BEHIND)
+                continue
+            d = tuple((v > u) - (v < u) for u, v in zip(q, c))           # (the wall's own face runs on to the porch: the
+            q1, p1 = (q[0] + d[0], q[1] + d[1]), (p[0] + d[0], p[1] + d[1])   # pier's side stands 1 behind it, and closes
+            m.sector([q, p, p1, q1], **WALL_TOP)                         # that 1 by a corner cut off behind the porch)
+            m.sector([q1, p1, (c[0] + n[0], c[1] + n[1]), c], **PIER_TOP)
+            if p == (128, -256):                                         # (beside the lintel this is a step of 1 in its face)
+                m.line(q1, p1, sideuser={"nofakecontrast": True, "light": -8})
+            m.sector([p, (p1[0] + n[0], p1[1] + n[1]), p1], **PIER_TOP)
         for a, b in lines[0]:
             crest(min(a, b), max(a, b), **UNSEEN)
         for p, (a, _) in zip(run[1:-1], lines[0][1:]):                   # nor past the edge of a corner that stands out
@@ -558,6 +612,9 @@ def grounds():
         m.sector(rect(*r), **WALL_TOP)
     for r in G_EDGE:
         m.sector(rect(*r), **BEHIND)
+    for r in G_PIER:
+        m.sector(rect(*r), **PIER_TOP)
+    piers()
 
 
 # === the way in: nobody about ====================================================
@@ -565,8 +622,8 @@ def grounds():
 # look through and an empty frame
 fit((-384, -832, 384, -320), [
     ((-64, -832, 64, -320), PATH),
-    ((-64, -384, 64, -320), low()),                                          # before the gate
-    ((128, -384, 256, -320), low()),                                         # before the frame
+    *pier((-64, -384, 64, -320)),                                          # before the gate
+    *pier((128, -384, 256, -320)),                                         # before the frame
     ((-320, -640, -256, -448), GSEAT),                                       # a bench for those who wait
 ], above=FRONT, floor=0, light=NIGHT, ftex="AJGRASS", **OPEN)
 recess((160, -320), (224, -320), (0, 1), 0, 101, 201, plate=True)            # the frame by the gate
@@ -578,8 +635,8 @@ if LOOK:
 # the gate passage: RED's far side, three steps from that frame
 fit((-128, -256, 128, 0), [
     ((-64, -256, 64, 0), PATH),
-    ((-64, -256, 64, -192), low()),
-    ((-128, -192, -64, -64), low()),
+    *pier((-64, -256, 64, -192)),
+    *pier((-128, -192, -64, -64)),
 ], above=FRONT, floor=0, light=NIGHT, ftex="AJGRASS", **OPEN)
 recess((-128, -160), (-128, -96), (-1, 0), 0, far_id(RED), 101, far_colour=RED)
 m.line((-128, -160), (-128, -96), special=11, args=(GATE, 32), playercross=True)   # coming in draws the bolt
@@ -587,7 +644,7 @@ m.line((-128, -160), (-128, -96), special=11, args=(GATE, 32), playercross=True)
 fit((-448, 0, 448, 512), [
     ((-64, 0, 64, 512), PATH),
     ((-96, 448, 96, 512), low()),                                            # before the front door
-    ((-448, 192, -384, 320), low()),                                         # before the arch to the yard
+    *pier((-448, 192, -384, 320)),                                         # before the arch to the yard
     ((-32, 224, 32, 288), dict(floor=40, ftex="AJSTEEL", side=STONE)),       # the sundial
     ((-288, 96, -160, 128), GSEAT), ((160, 96, 288, 128), GSEAT),
     ((-288, 384, -160, 416), GSEAT), ((160, 384, 288, 416), GSEAT),
@@ -595,8 +652,10 @@ fit((-448, 0, 448, 512), [
 windows(512, (-384, -256, 192, 320))                                         # the building's front
 front(((-448, 512), (-96, 512)), ((96, 512), (448, 512)))
 bolted((-32, -320), (32, -320), (0, 1), 0, GATE, "A", "A", thick=64, line_id=311)
-bars((64, -320), (128, -320), (0, 1), 0, T("G"), T("G"), thick=64,
+bars((64, -320), (128, -320), (0, 1), 0, "Y", "Y", thick=64,
      by=[((160, -320), (0, 1))])                                             # (frame 101 beside it)
+for half in m.sectors[-2:]:                                                  # its lintel is a slab under the sky: piers()
+    half.update(ceil=PIER_H, ctex="F_SKY1", id=LINTEL)
 
 # the hall: GREEN, a frame, and three doors
 fit((-256, 528, 256, 912), [
@@ -611,8 +670,8 @@ recess((256, 560), (256, 624), (1, 0), 0, 105, 201, plate=True)              # t
 
 # the west yard, and the lane north out of it
 fit((-1168, 64, -464, 448), [
-    ((-528, 192, -464, 320), low()),
-    ((-1072, 64, -944, 128), low()),                                         # before the boiler house
+    *pier((-528, 192, -464, 320)),
+    *pier((-1072, 64, -944, 128)),                                         # before the boiler house
     ((-848, 224, -784, 288), dict(floor=32, ftex="AJWATER", side=STONE)),    # the well
     ((-656, 96, -592, 224), GSEAT),
 ], above=FRONT, floor=0, light=NIGHT, ftex="AJGRASS", **OPEN)
