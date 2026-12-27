@@ -79470,7 +79470,8 @@ upper wall ending hard against the stars. `tools/map_hinges7.py`, `grounds()`, c
   48 flights of a cacodemon at the walls, 29 views.
 - **Checks** (full build): against main's package only MAP07, the plate's patch (AJSITE7Q) with its line in textures.txt and `map07test.zs` differ, the classic
   package not at all; of MAP07's lines 40 go, each a one-sided wall of the grounds, and its things are the same. Solver 12 actions, 0 stuck;
-  mapcheck's 7 lines main's, things, items and doorface 0. `portalcheck.py --shown` as main's; the plain list and `--tall` name five more for RED's
-  far side (201), wall tops at 152 over its 96: `glesview.sh` through 101 and 201, 18 stands, 0 differ. MODE 1: 38 lines and the exit, as main; MODE 3: 16,
+  mapcheck's 7 lines main's, things, items and doorface 0. `portalcheck.py --shown` as main's; the plain list and `--shown --tall` name nine more
+  for RED's far side (201), all wall tops at 152: over its opening's 96, and every frame of the map is 96 high (`--tall` counts the cave's
+  Stray place, a far side itself, 176 high). `glesview.sh` through 101 and 201, 18 stands, 0 differ. MODE 1: 38 lines and the exit, as main; MODE 3: 16,
   MODE 91: 13, MODE 92: 7, 0 failed; MODE 2: 79 views, MODE 90: 10. MODE 92's pairs that see each other, each as main's: road and passage 41, road and
   forecourt 14, passage and forecourt 1208, passage and yard 24, forecourt and yard 60, road and yard 0; every flyer stops where it did.
