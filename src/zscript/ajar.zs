@@ -1899,8 +1899,8 @@ class AjarHandler : EventHandler
 		if (!mode || !mo) return;
 		int t = testTic++;
 		if (t == 1) HomeFramesSaid();
-		if (t % 35 == 0)       // (MAP32's played demonstration, mode 20, is watched: not on the screen)
-			Console.PrintfEx(mode == 20 ? PRINT_HIGH | PRINT_NONOTIFY : PRINT_HIGH, "AJARTEST t=%d pos=(%d,%d,%d) carried=%s", t, mo.pos.x, mo.pos.y, mo.pos.z, carried ? carried.Label() : "-");
+		if (t % 35 == 0)       // (MAP32's played demonstration, mode 20, is watched, MAP33's 12 played by hand: not on the screen)
+			Console.PrintfEx(mode == 20 || (mode == 12 && level.mapname ~== "MAP33") ? PRINT_HIGH | PRINT_NONOTIFY : PRINT_HIGH, "AJARTEST t=%d pos=(%d,%d,%d) carried=%s", t, mo.pos.x, mo.pos.y, mo.pos.z, carried ? carried.Label() : "-");
 		if (level.mapname ~== "ENG") return;       // the engine tests have their own handler (engtest.zs)
 		if (AjarDoomLab.Lab()) return;             // and the Doom door lab, in Doom II's own MAP22 (doomlab.zs)
 		if (level.mapname ~== "ONESIDE") return;   // so has the one-sided doorway lab (oneside.zs)

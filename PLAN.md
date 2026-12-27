@@ -79445,3 +79445,49 @@ full build):
 `ON_WALL` keeps main's 20922 and 20907, without 20662), packed again, and repeated what that code can touch: `pkgdiff.py` against main's package:
 the same five entries as above and no other (MAP28.wad the same size as in the first round, 9,038 identical; the classic package's 495 all
 identical); MAP28 MODE 3: 140, MODE 10: 127, each 0 failed.
+
+## MAP33: the Pair behind bars at the start: the rough version (built 2026-12-27, to be played) (task map33-pair-start; a worker on Opus for Claude on Fable)
+
+**The design.** In the first seconds of go 2 both selves are really there, so a Pair between go 1's start and go 2's start can be used by both at the
+same clock time. Go 1 hangs a TEAL leaf in the gatehouse S; through bars he sees box 2, where his second go will start, and a cage with three
+monsters. He may shoot them. In go 2 the leaf is hung again at its tic, he stands behind the bars and his shots are really fired again; when the cage
+is dead a locker opens for the second self. All of it is optional: nothing in part 1 depends on it, and without it go 2 fights the cage itself.
+
+**What was built.**
+- `tools/map_station.py`: frame 105 (`F_GATE`) in S's north wall, x 624..688, straight before box 2's glass; frame 106 (`F_BOX2`) in box 2's west wall,
+  y 2400..2464; both floors 0, both mouths with `FRAME_BARS` (AJGRIL to the top of the mouth, `exact="mid"`: S's ceiling beam cuts the mouth in three
+  and the bars must stay one picture). The free leaf leans at (728, 3180), beside S's frame; the other hangs in 106 from the start, rusted
+  (`ajarmap.pair(rusted=1)`: "Rusted to its frame.", nobody takes it down).
+- The cage: (1024, 2368, 1168, 2496) at the east end of box 2's corridor, behind bars, straight across from frame 106 (some 640 from the eye in S); an
+  imp and two zombiemen in a row. From where go 2 comes out the way out's jamb hides it. No way in S, box 2 or the corridor is narrower than before.
+- The locker: the stores' shutter (tag 3387) in box 2's south wall, x 624..688, with green armour and two medikits.
+- `src/zscript/bars.zs` (its head has the rules): things 20178 (`AjarThirdPair`) and 20179 (`AjarThirdCaged`), `ajarthird.barred` and `caged`;
+  `PairBegin`, `PairTick`, `PairShutter`, the zone for recorded shots (`PairWrites`, `PairThere`: 640 before S's frame, the Pair open) and the aim
+  through the door (`PairSeen`, `PairAim`: within the yard's 15 degrees). Hooks in third, last and common.zs; `GantryClear`'s body is now `ClearGroup`.
+- `detail33_p1.py`: S's time clock moved from the north wall (the frame is there) to the west wall, y 2640..2768.
+- `mapcheck.py` reads a caged thing's monster (20179) as it does 20176's.
+
+**Choices where the brief left one.**
+- What keeps the leaf in S: the game's squeeze (line id 500) across the doorway north: with a door in hand nobody passes. The doorway is wide, so it has
+  words of its own (`MAP33_SQUEEZE` in language.txt; `AjarHandler.Squeeze` takes `<MAPNAME>_SQUEEZE` for any map and says it by the place). In S the
+  leaf can be taken down again and hung again.
+- The locker's contents: weapons and ammunition go over from go 1, so a shotgun is worth nothing there; part 2 gives its first medikit far along the
+  gallery and its first armour behind VIOLET or in the yard's shed.
+- Monsters here do see through an open door (`AjarSense`), against what the brief says. The caged have that sense taken from them, so they stay idle
+  until they are shot at or see a self straight.
+- What still lives at the tic the go before had all of them dead dies then (the yard's rule).
+
+**Shots between the selves** (as everywhere in this level, nothing built for it): a later self's shot through the bars hits the first and does not harm
+him; the first self's repeated shots do hurt a later self who stands in their line (60 health in 99 tics of pistol fire).
+
+**Checks** (a quick build, `AJAR_QUICK=1`: no solver proofs; the map's text and the scripts renewed in it after the later edits):
+- The generator's own checks in the build passed; `mapcheck.py map_station`: 0 problems (on the first version: the cage's row and light and the bars'
+  offsets changed after it).
+- MODE 10 (new: go 1 hangs and shoots with the player's own pistol, go 2 stands in box 2, go 3 looks on): 33 checks, 0 failed. Go 1's cage was dead 8.0 s
+  after the first shot (23 cartridges; 4.8 s and 15 in two earlier runs); go 2's by 17 repeated shots, 12 of them hits, none left for the rule.
+- MODE 11 (new: go 1 does nothing): 8 checks, 0 failed. The door stays shut, all three wake at the way out and shoot (33 health in 335 tics), and die by
+  the second self's pistol; the locker opens.
+@@REST@@
+
+**Not done:** the model, the other modes (1 to 5 and 7), the renderers' and decor checks. The timetable on the HUD does not name the leaf's tic. Nothing
+is built for go 3, which sees the first self at the bars from afar through box 3's glass.

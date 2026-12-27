@@ -1273,7 +1273,7 @@ m.line(*B_MOUTH, **FRAME_BARS)
 ajarmap.pair(m, ajarmap.TEAL, (*S_LEAF, 270), (464, 2432, 0, F_BOX2), rusted=1)
 m.sector(rect(*CAGE), ceil=128, light=255, color=G_WAY)
 m.line((1024, 2368), (1024, 2496), **dict(BARS, exact="mid"))
-for kind, x, y in ((3001, 1064, 2432), (3004, 1064, 2388), (3004, 1064, 2476)):
+for kind, x, y in ((3001, 1064, 2432), (3004, 1064, 2390), (3004, 1064, 2474)):
     ajarthird.caged(m, x, y, kind, angle=round(math.degrees(math.atan2(2320 - y, 576 - x))) % 360)
 ajartime.shutter(m, (624, 2304), (688, 2304), (0, -1), G, LOCKER, nomonsters=True, color=G_WAY)
 m.sector(rect(*LOCK_BOX), ceil=96, light=208, color=G_WAY)

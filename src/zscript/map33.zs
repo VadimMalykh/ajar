@@ -80,6 +80,9 @@
 //     dead, the locker, what is in it; go 3 the same once more. smoke_MAP33_10.cfg shoots its views.
 // 11  as 10, but go 1 does nothing: go 2's frame stays shut, the cage lives, sees the second self at the way out and
 //     shoots; killed with the player's pistol it opens the locker.
+// 12  no test, to be played by hand: MAP=MAP33 ./run.sh +set ajar_autotest 12. Go 1 as it is; 5 seconds after the cage
+//     is dead, or at 0:40 when it is not, the player is put into box 2 and go 2 begins (the plate he never held in
+//     go 1 is not asked for). For the start of go 2 only: part 2's end needs a real go 1.
 // In every mode but 5 the marks of R's bursting posts are checked every tic against the bodies (MarkTick33).
 // Modes 1 to 5 and 7 give way 1 M33_TEST_GATE seconds by script at the start (the
 // map's 420 would hold go 1 seven minutes): go 1 waits for M33_GANTRY anyway.
@@ -1037,6 +1040,7 @@ extend class AjarTimeHandler
 			if (!m3Done) { m3Done = true; Check("levelEnded", true); Console.Printf("AJARTEST info the level began again (out by the exit)"); }
 			return;
 		}
+		if (mode == 12) { Look12(mo); return; }
 		int t = m3T++;
 		double now = MSTimeF();
 		double frame = m3Last > 0 ? now - m3Last : 0;
@@ -3312,6 +3316,16 @@ extend class AjarTimeHandler
 		else if (tgo == 1) Pair10One(mo);
 		else if (tgo == 2) Pair10Two(mo);
 		else Pair10Three(mo);
+	}
+
+	// Mode 12, for hands: the start of goes 1 and 2 without part 1 between them.
+	int l12Dead;
+	void Look12(PlayerPawn mo)
+	{
+		if (tgo > 1 && ot == 0) heldLast = 0x7FFFFFFF;
+		if (tgo != 1 || mo.health <= 0) return;
+		if (cgDone >= 0 && !l12Dead) l12Dead = ot;
+		if (ot == (l12Dead ? l12Dead + 175 : 1400)) At8(mo, 576, 2420, 90);
 	}
 
 	void Pair10One(PlayerPawn mo)
