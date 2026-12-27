@@ -79563,3 +79563,43 @@ Why (Claude's reasons, as put to him):
 
 Nothing of it is in the game. What worked in the engine stays in the history for other uses: commits a6351c4d to
 e0f412b7 (the first try) and 73028ee5 to cd879dd3 (the second), listed in the two "played and refused" sections.
+
+### MAP07: the grounds' garden walls as the court's (2026-12-27) (task `map07-garden-walls`)
+
+Vadim's picture from the forecourt at night: the painted firs over the wall (AJ7G3, 360 rows of them under a band of haze) read as a flat green
+upper wall ending hard against the stars. `tools/map_hinges7.py`, `grounds()`, called before `garden_lane()`:
+
+- **The walls** of the road, the gate passage, the forecourt and the west yard (`GROUNDS`, eight stretches, each from one porch or front to the
+  next) are the court's: AJ28HGW, 152 high, the wood's low edge along the top (`crest()`, the court's pieces), the open sky over it. The court's
+  own code is used as it is (`WALL_TOP`, `BEHIND`, `UNSEEN`, `crest`), and the court, the lane and the shed are main's.
+- **7 deep, not 32**: the top 6, the trees in its middle, 1 closed under the sky, a one-sided wall behind that. So the two yards' walls fit
+  back to back in the 16 between the forecourt and the west yard, each its own, and nothing is seen, shot or lit through. The last 1 of each end
+  is closed too: left open, the piece of front that ended it stood up as a post 6 wide among the stars.
+- **The ground beside the passage is open** (`G_OPEN`, `G_GROUND`, 152 high, shut at `G_EDGE`): the piers at the gate and before RED's far side
+  are seen over the forecourt's south wall, and with the wall shut at its back they were cut off in mid-air over the passage's corners.
+- **The observatory's plate by the gate**: its half on this wall (AJSITE7B) is cut from AJ28HGW, 152 high, on the wall's face.
+- **The porches are gate piers, 224 high** (`PIERS`, `pier()`, `piers()`; second round, after the first pictures: with the walls down, each
+  porch stood as a thin tower of the building's front, 512 high, on a wall of 152): the gate's and frame 101's on the road, the gate's and RED's
+  in the passage, the arch's from the forecourt and from the yard, the boiler house's. The wall over each door ends in the front's own crown
+  (AJ7Y3's top 42 rows: bronze, parapet, chevrons) with the sky over it; its sides stand 7 deep in the garden wall, RED's recess is closed in as
+  high (`G_PIER`); the porch's roof is a slab 128..152 in the garden wall's coping. The old porch is still there 1 deep along the wall, under
+  the wall over the door, so no door, frame or plate was touched. The front door's porch and the west wing's stand against the building and are
+  as they were.
+- **Over the gate's bars** a lintel, 96..224, in the same picture: the two porches and the bars are one gatehouse. From 224 on the building's
+  front (512, at y 512) shows over it from nowhere on the road, so its back is shut under the sky as the walls' is; at 192 a strip of it, as wide
+  as the lintel, would have stood in the sky.
+- AJ7G3 is on no wall any more; its generator stays, because MAP28's AJ28HGW is cut from it. No other map shows these places (MAP10 and MAP22
+  have the library and the dome, indoors).
+- **MODE 92** (new, `tools/smoke_MAP07_92.cfg`): pairs of spots from place to place on the ground and 200 and 400 up that see each other,
+  54 flights of a cacodemon at the walls and the lintel and 77 of a lost soul at the piers, 43 views.
+- **Checks** (full build): against main's package only MAP07, the plate's patch (AJSITE7Q) with its line in textures.txt and `map07test.zs`
+  differ, the classic package not at all; of MAP07's lines 85 go, all in the grounds, none in the court, and its things are the same; no drawn
+  wall shows AJ7G3. Solver 12 actions, 0 stuck; mapcheck's 7 lines main's, things, items and doorface 0. `portalcheck.py --shown` as main's;
+  `--shown --tall` names nine more for RED's far side (201), all from 152 up: over its opening's 96, and every frame of the map is 96 high
+  (`--tall` counts the cave's Stray place, a far side itself, 176 high). `glesview.sh` through 101, 201, 270 and 105, 36 stands, 0 differ.
+  MODE 1: as main, and the exit; MODE 3: 16, MODE 91: 13, MODE 92: 10, 0 failed. MODE 92's pairs that see each other, each as main's: road and
+  passage 41, road and forecourt 14, passage and forecourt 1208, passage and yard 24, forecourt and yard 60, road and yard 0, before the gate and
+  behind it 40, before the gate and the forecourt 25; every flyer stops where it did. MODE 2's 79 views and MODE 90's 10 against main's, pixel by
+  pixel, without monsters: MODE 2 differs in the grounds (views 0 to 5, 33 and 34), else only in the frames of lamps, armour and spheres
+  (main against itself does too) and in single pixels on edges; MODE 90's, the court and the hill, in one pixel on an edge in four
+  of them (main's repeat exactly: the nodes are cut anew).

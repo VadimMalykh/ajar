@@ -18,6 +18,7 @@ class SmallHoursPathTest : EventHandler
 	Actor body;
 
 	bool walling;                      // MODE 91, the garden wall between the lane and the court (Wall07); the same way
+	bool rounding;                     // MODE 92, the garden walls round the grounds (Grounds07); the same way
 	bool pairing;                      // MODE 90, the paired pictures (Pairs07); then ajar_autotest is 3 (below)
 	bool Testing() { return CVar.GetCVar("ajar_autotest").GetInt() == 3 && level.mapname ~== "MAP07"; }
 	bool Seg(int n)
@@ -105,6 +106,7 @@ class SmallHoursPathTest : EventHandler
 		// MODE 90: ajar.zs runs the level's walk at a mode it does not know, and nothing at 3
 		if (level.mapname ~== "MAP07" && CVar.GetCVar("ajar_autotest").GetInt() == 90) { pairing = true; CVar.FindCVar("ajar_autotest").SetInt(3); }
 		if (level.mapname ~== "MAP07" && CVar.GetCVar("ajar_autotest").GetInt() == 91) { walling = true; CVar.FindCVar("ajar_autotest").SetInt(3); }
+		if (level.mapname ~== "MAP07" && CVar.GetCVar("ajar_autotest").GetInt() == 92) { rounding = true; CVar.FindCVar("ajar_autotest").SetInt(3); }
 		if (!Testing()) return;
 		let mo = players[consoleplayer].mo;
 		if (!mo) return;
@@ -120,7 +122,7 @@ class SmallHoursPathTest : EventHandler
 			Info(String.Format("path: %d monsters taken away", gone.Size()));
 		}
 		cur = 2;
-		if (!finished) { if (pairing) Pairs07(mo); else if (walling) Wall07(mo); else Script(mo); }
+		if (!finished) { if (pairing) Pairs07(mo); else if (walling) Wall07(mo); else if (rounding) Grounds07(mo); else Script(mo); }
 		Drive(mo);
 	}
 
@@ -403,5 +405,110 @@ class SmallHoursPathTest : EventHandler
 			if (Seg(69) && WALLVIEWS[i * 5 + 2]) { mo.SetZ(FloorAt(mo.pos.xy) + WALLVIEWS[i * 5 + 2]); mo.vel = (0, 0, 0); }
 		}
 		if (At()) { Console.Printf("AJARTEST wallDone=1 views=%d checks=%d failed=%d", viewN, checks, fails); finished = true; }
+	}
+
+	// The garden walls round the grounds (map_hinges7.grounds; MODE 92, tools/smoke_MAP07_92.cfg): who sees and hits whom
+	// from place to place, on the ground and in the air (`most`: main's numbers of 2026-12-27, when the walls went up to the
+	// sky); how near a flyer comes to each wall; then the views (x, y, height over the floor, angle, pitch).
+	static const double PLACES[] = { -350, -800, 350, -350,   -96, -224, 96, -32,   -416, 32, 416, 416,   -1136, 96, -496, 416,
+	                                 -56, -460, 248, -390,   -56, -180, 120, -60 };                              // before the gate, and behind it
+	void Between(string what, int i, int j, int most)
+	{
+		Actor one = Actor.Spawn("DoomImp", (0, -700, 0)), two = Actor.Spawn("DoomImp", (0, -600, 0));
+		one.tics = -1; two.tics = -1;
+		static const double UP[] = { 0, 200, 400 };
+		int n, saw, hits;
+		for (int a = 0; a < 16; a++) for (int b = 0; b < 16; b++) for (int u = 0; u < 3; u++) for (int v = 0; v < 3; v++)
+		{
+			Vector3 p = (PLACES[i * 4] + (PLACES[i * 4 + 2] - PLACES[i * 4]) * (a % 4) / 3, PLACES[i * 4 + 1] + (PLACES[i * 4 + 3] - PLACES[i * 4 + 1]) * (a / 4) / 3, UP[u]);
+			Vector3 q = (PLACES[j * 4] + (PLACES[j * 4 + 2] - PLACES[j * 4]) * (b % 4) / 3, PLACES[j * 4 + 1] + (PLACES[j * 4 + 3] - PLACES[j * 4 + 1]) * (b / 4) / 3, UP[v]);
+			one.SetOrigin(p, false);
+			two.SetOrigin(q, false);
+			n++;
+			if (one.CheckSight(two) || two.CheckSight(one)) saw++;
+			FLineTraceData d;
+			Vector3 w = q - p;
+			if (one.LineTrace(VectorAngle(w.x, w.y), 4000, -VectorAngle(w.xy.Length(), w.z), 0, 28, 0, 0, d) && d.HitActor == two) hits++;
+		}
+		Check("seenNoMoreOverTheWalls", saw <= most, String.Format("%s: %d of %d", what, saw, most));
+		Info(String.Format("grounds, %s: %d pairs, %d see, %d hit", what, n, saw, hits));
+		one.ClearCounters(); two.ClearCounters();
+		one.Destroy(); two.Destroy();
+	}
+	// from here, that way (dx, dy), to the wall there (its x or y)
+	static const double FLIGHTS[] = { -200, -500, -1, 0, -384,   0, -700, 0, -1, -832,   200, -600, 1, 0, 384,   -200, -420, 0, 1, -320,   330, -440, 0, 1, -320,
+	                                  90, -120, 1, 0, 128,   40, -120, 0, 1, 448,   -300, 60, 0, -1, 0,   300, 60, 0, -1, 0,   300, 250, 1, 0, 448,
+	                                  -300, 150, -1, 0, -448,   -300, 420, -1, 0, -448,   -1000, 300, -1, 0, -1168,   -700, 200, 0, -1, 64,   -560, 150, 1, 0, -464,   -560, 400, 1, 0, -464,
+	                                  96, -600, 0, 1, -320,   96, -120, 0, -1, -256 };                          // (and the gate's lintel)
+	// over the piers' porches, whose air is open to 224 now: no farther than the wall they stand in
+	static const double PIERS[] = { 0, -600, 0, 1, -320,   192, -600, 0, 1, -320,   0, -100, 0, -1, -256,   20, -128, -1, 0, -128,
+	                                -200, 256, -1, 0, -448,   -700, 256, 1, 0, -464,   -1008, 300, 0, -1, 64 };
+	void Fly()
+	{
+		string far;
+		int wrong;
+		for (int i = 0; i < FLIGHTS.Size() / 5; i++) for (int z = 160; z <= 440; z += 140)
+		{
+			Actor c = Actor.Spawn("Cacodemon", (FLIGHTS[i * 5], FLIGHTS[i * 5 + 1], z));
+			c.tics = -1;
+			for (int k = 0; k < 900 && c.TryMove(c.pos.xy + (FLIGHTS[i * 5 + 2], FLIGHTS[i * 5 + 3]), true); k++) {}
+			double gap = abs((FLIGHTS[i * 5 + 2] ? c.pos.x : c.pos.y) - FLIGHTS[i * 5 + 4]);
+			if (abs(gap - c.radius) > 1.01) { wrong++; far.AppendFormat(" %d at %d: %.0f", i, z, gap); }
+			c.ClearCounters();
+			c.Destroy();
+		}
+		string past;
+		int over;
+		for (int i = 0; i < PIERS.Size() / 5; i++) for (int z = 130; z <= 450; z += 32)
+		{
+			Actor c = Actor.Spawn("LostSoul", (PIERS[i * 5], PIERS[i * 5 + 1], z));
+			c.tics = -1;
+			for (int k = 0; k < 900 && c.TryMove(c.pos.xy + (PIERS[i * 5 + 2], PIERS[i * 5 + 3]), true); k++) {}
+			double left = (PIERS[i * 5 + 4] - (PIERS[i * 5 + 2] ? c.pos.x : c.pos.y)) * (PIERS[i * 5 + 2] + PIERS[i * 5 + 3]);
+			if (left < c.radius - 0.01) { over++; past.AppendFormat(" %d at %d: %.0f", i, z, left); }
+			c.ClearCounters();
+			c.Destroy();
+		}
+		Check("flyersStopAtThePiers", over <= 0, String.Format("%d flights, past their pier:%s", PIERS.Size() / 5 * 11, past));
+		Check("flyersStopAtTheWalls", wrong <= 0, String.Format("%d flights, not at their wall:%s", FLIGHTS.Size() / 5 * 3, far));
+	}
+	static const double GROUNDVIEWS[] = {
+		// the forecourt: Vadim's stand, and level along its walls
+		-330, 180, 0, -8, -26,   -330, 180, 0, -8, 0,    400, 60, 0, 100, 0,     0, 420, 0, 270, -15,    -400, 60, 0, 60, -10,   300, 300, 0, 180, -20,
+		// the passage, the road, the yard
+		60, -40, 0, 250, -20,    100, -200, 0, 90, -5,   -60, -230, 0, 60, -30,  96, -150, 0, 225, -15,
+		0, -780, 0, 90, -10,     -340, -400, 0, 270, -5, 0, -500, 0, 225, -25,   -100, -500, 0, 40, -15,  340, -780, 0, 110, -12,   260, -400, 0, 80, -5,
+		-520, 160, 0, 160, -10,  -1130, 100, 0, 45, -5,  -800, 400, 0, 250, -25, -800, 200, 0, 0, -15,    -1100, 400, 0, 330, -10,  -700, 330, 0, 185, -20,
+		-1090, 700, 0, 270, -10, -520, 90, 0, 100, -20,  0, -100, 0, 0, -30,      -250, 300, 0, 295, -25,
+		250, 200, 0, 235, -25,   -60, -30, 0, 200, -30,  -230, 60, 0, 330, -30,
+		// the piers and the gate's lintel: from the road, from the forecourt; along them, the arch's, the boiler house's, RED's
+		60, -600, 0, 90, -18,    40, 20, 0, 268, -18,    -330, -520, 0, 28, -14,  60, -815, 0, 90, -12,    340, -480, 0, 150, -20,
+		-120, 250, 0, 180, -14,  -720, 256, 0, 0, -14,   -1008, 330, 0, 270, -14, 80, -128, 0, 180, -25,    -400, 440, 0, 300, -10,
+		-420, 40, 0, 325, -25,   400, 440, 0, 238, -10,  -200, -420, 0, 25, -25,  -980, 200, 0, 245, -30 };
+	void Grounds07(Actor mo)
+	{
+		if (Seg(15)) {}
+		if (At())
+		{
+			mo.bInvisible = true;
+			mo.bNoGravity = true;
+			mo.SetOrigin((700, 2300, 0), false);
+			Between("road and passage", 0, 1, 41);
+			Between("road and forecourt", 0, 2, 14);
+			Between("road and yard", 0, 3, 0);
+			Between("passage and forecourt", 1, 2, 1208);
+			Between("passage and yard", 1, 3, 24);
+			Between("forecourt and yard", 2, 3, 60);
+			Between("before the gate and behind it", 4, 5, 40);
+			Between("before the gate and the forecourt", 4, 2, 25);
+			Fly();
+		}
+		cur = 210;
+		for (int i = 0; i < GROUNDVIEWS.Size() / 5; i++)
+		{
+			if (At()) View(mo, String.Format("grounds %d", i), (GROUNDVIEWS[i * 5], GROUNDVIEWS[i * 5 + 1]), GROUNDVIEWS[i * 5 + 3], GROUNDVIEWS[i * 5 + 4]);
+			if (Seg(69) && GROUNDVIEWS[i * 5 + 2]) { mo.SetZ(FloorAt(mo.pos.xy) + GROUNDVIEWS[i * 5 + 2]); mo.vel = (0, 0, 0); }
+		}
+		if (At()) { Console.Printf("AJARTEST groundsDone=1 views=%d checks=%d failed=%d", viewN, checks, fails); finished = true; }
 	}
 }
