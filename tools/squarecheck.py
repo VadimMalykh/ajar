@@ -113,7 +113,7 @@ RULES = [
                      "picture."),
     ("door places", "The level's puzzle: the bus's door places (the openings in its faces, frames, panels and what "
                     "hangs there, the rooms inside the footprint), door things and stands (AjarFrame, AjarDoor and the "
-                    "like), and what lies wholly within 80 of one: such a difference is set aside (--all lists them)."),
+                    "like; a look's body round an open doorway, BusDoorBody), and what lies wholly within 80 of one: such a difference is set aside (--all lists them)."),
     ("plates", "What says where the level's lines go is the level's: the plates over or beside a door of the bus (its "
                "number AJ?N<n>, MAP28's route plates AJ28BP<n>, AJ28BTP, AJ28DN<n>, MAP30's plates AJ30P and the "
                "panels beside its doors with a plate's end on them AJ30K), MAP28's blinds of the lines that "
@@ -214,7 +214,7 @@ PICKUPS = {2001, 2002, 2003, 2004, 2005, 2006, 82, 8, 2007, 2008, 2010, 2046, 20
 # package's DoomEdNums): doors, frames, stands, the times, voices, causes, scripts' markers.
 PLAY_CLASS = re.compile(r"^Ajar(Frame|Door|Then|Stand\b|DoorStand|Voice|Cause|Lever|Target|Mark|Spot|Ambush|Comer|"
                         r"Fallen|Kept|Limbo|Tenant|Sound|Region|Leak|Blank|Key|Hold|Clocked|Note|Plate$|Lodger)|Voice|^Map29(Bench|Leaf)$|"
-                        r"^NightLine$|Test|"
+                        r"^NightLine$|Test|^BusDoorBody$|"              # (what stands round an open doorway of the bus)
                         r"Marker|Trigger|Spawner|Ambush|Limbo|Handler")
 DOOR_TYPES = {20001, 20002}                     # AjarFrame, AjarDoor: a wall within DOOR_NEAR of one is a door place
 DOOR_NEAR = 80

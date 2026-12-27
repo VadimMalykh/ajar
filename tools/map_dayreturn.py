@@ -152,7 +152,7 @@ class At:
     code can build either time unchanged."""
 
     def __init__(self, c):
-        self.__dict__.update(c=c, dx=c.dx, dy=c.dy)
+        self.__dict__.update(c=c, dx=c.dx, dy=c.dy, m=m)
 
     def P(self, p):
         return (p[0] + self.dx, p[1] + self.dy)
@@ -634,8 +634,10 @@ for c in t.copies:
         MOUTHS20[c.when, n + 1] = mouth
     # door 8 of the 10 is door 1 of the 20 (doorways 3 NOW, 4 THEN); door 2 of the 20 is the pit's doorway under the
     # theatre's stage door (5 NOW, 6 THEN): whoever drops off the ledge comes out here
-    ajarmap.doorway(S, 3 if c.now else 4, *MOUTHS[c.when, 8], (0, -1), 0, *south2[0], (0, 1), 0)
-    ajarmap.doorway(S, 5 if c.now else 6, *south2[1], (0, 1), 0, (608, 928 + TY), (608, 992 + TY), (1, 0), -48)
+    ajarmap.doorway(S, 3 if c.now else 4, *MOUTHS[c.when, 8], (0, -1), 0, *south2[0], (0, 1), 0,
+                    a_bus=dict(livery=LIVERY[c.when]), b_bus=dict(livery=LIVERY20[c.when]))
+    ajarmap.doorway(S, 5 if c.now else 6, *south2[1], (0, 1), 0, (608, 928 + TY), (608, 992 + TY), (1, 0), -48,
+                    a_bus=dict(livery=LIVERY20[c.when]))
     things(S, LAMP, (-616, BY - 264), (616, BY - 264), (-616, BY + 408), (616, BY + 408))
 t.frame(*MOUTHS20[NOW, 3], (0, 1), 106)                                         # 3: frames 106 / 126, any door
 
@@ -753,7 +755,8 @@ for c in t.copies:
     porch(S, (1792, 1320, 1920, 1384), LIB["wall"] if seven.LOOK else None, "SEW")
     porch(S, (1600, 1320, 1664, 1384), LIB["wall"] if seven.LOOK else None, "SE")
     # door 4 of the 20: doorways 7 NOW, 8 THEN
-    ajarmap.doorway(S, 7 if c.now else 8, *MOUTHS20[c.when, 4], (0, -1), 0, (1824, 1000), (1888, 1000), (0, -1), 0)
+    ajarmap.doorway(S, 7 if c.now else 8, *MOUTHS20[c.when, 4], (0, -1), 0, (1824, 1000), (1888, 1000), (0, -1), 0,
+                    a_bus=dict(livery=LIVERY20[c.when]))
     ajarmap.shaped(S, (1664, 1400, 2048, 1784), ten.pools([(1688, 1424), (2024, 1424)], seven.DARK) + [
         (LEDGE, dict(LOW7, floor=0, **seven.WOOD)),                                      # the ledge inside the door
         ((1808, 1544, 1904, 1640), dict(seven.PIER, floor=PIT7 + 64,
@@ -892,8 +895,8 @@ if map_hinges2.LOOK:
         assert _p.get("mid") == f"AJ2D{map_hinges2.LOOK}" or _p.get("special") == 12, (f"room 10{_k + 1}'s door", _p)
         _p["mid" if "mid" in _p else "upper"] = f"AJ2N{map_hinges2.LOOK}{_k + 1}"
 m.things = [th for th in m.things if (th["x"], th["y"]) != (HX - 16 + t.then.dx, 272 + t.then.dy)]   # (MAP10's candle)
-ajarmap.doorway(St, 1, *MOUTHS[THEN, 1], (0, 1), 0, *hotel[0])
-ajarmap.doorway(St, 2, *MOUTHS[THEN, 5], (0, 1), 0, *station[0])
+ajarmap.doorway(St, 1, *MOUTHS[THEN, 1], (0, 1), 0, *hotel[0], a_bus=dict(livery=LIVERY[THEN]))
+ajarmap.doorway(St, 2, *MOUTHS[THEN, 5], (0, 1), 0, *station[0], a_bus=dict(livery=LIVERY[THEN]))
 for a, b, tex in (((HX + 224, 0), (HX + 288, 0), ten.HOTEL["wall"]),
                   ((HX - 352, -64), (HX - 352, 0), ten.HROOM["wall"]), ((HX - 368, -64), (HX - 368, 0), "AJ2T1"),
                   ((HX - 1696, 848), (HX - 1632, 848), "AJ2KW"),
@@ -919,7 +922,7 @@ sidetrace.blind(m, HX, 0, 160, 144)
 HOTEL_NOW = [th for th in m.things[_ft:] if (th["x"], th["y"]) != (HX - 16, 272)]     # (the candle whose niche stayed behind)
 del m.things[_ft:]
 assert hotel_now[0] == hotel[0], ("the hotel's two times do not pair", hotel_now[0], hotel[0])
-ajarmap.doorway(Sn, 10, *MOUTHS[NOW, 1], (0, 1), 0, *hotel_now[0])
+ajarmap.doorway(Sn, 10, *MOUTHS[NOW, 1], (0, 1), 0, *hotel_now[0], a_bus=dict(livery=LIVERY[NOW]))
 for a, b, tex in (((HX + 224, 0), (HX + 288, 0), ten.HOTEL["wall"]),
                   ((HX - 352, -64), (HX - 352, 0), ten.HROOM["wall"]), ((HX - 368, -64), (HX - 368, 0), "AJ2T1"),
                   ((HX - 1696, 848), (HX - 1632, 848), "AJ2KW")):
@@ -937,7 +940,7 @@ station_now = ajarmap.excerpt(m, map_hinges5.m, (256, 64), SX, 0)
 STATION_ALL = m.things[_ft:]
 del m.things[_ft:]
 assert station_now[0] == station[0], ("the station's two times do not pair", station_now[0], station[0])
-ajarmap.doorway(Sn, 11, *MOUTHS[NOW, 5], (0, 1), 0, *station_now[0])
+ajarmap.doorway(Sn, 11, *MOUTHS[NOW, 5], (0, 1), 0, *station_now[0], a_bus=dict(livery=LIVERY[NOW]))
 over(Sn, (SX + 352, 0), (SX + 416, 0), "AJ5A1")
 # Nine of MAP10's 52 (the level's bound of 250 on "Resident"), each where MAP10 has it and there on the difficulties on which
 # MAP10 has it: its lowest one is given (skill=), so that none of them has a place in this level's thinning. MAP05's

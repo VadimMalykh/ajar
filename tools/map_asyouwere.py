@@ -886,7 +886,8 @@ def doorways():
         mouth = lambda c: (c.P((x0, BUS_Y + 56)), c.P((x0 + 64, BUS_Y + 56)))
         t.used(150 + n, f"the bus's doorway {n}")
         t.used(250 + n, f"the bus's doorway {n}, its far end")
-        ajarmap.doorway(m, n, *mouth(t.by[a]), (0, 1), 0, *mouth(t.by[b]), (0, 1), 0)
+        ajarmap.doorway(m, n, *mouth(t.by[a]), (0, 1), 0, *mouth(t.by[b]), (0, 1), 0,
+                        a_bus=dict(livery=LOOKS[a]["bus"], behind=56), b_bus=dict(livery=LOOKS[b]["bus"], behind=56))
 
 
 # =================================================================================================================

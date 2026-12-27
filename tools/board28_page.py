@@ -3,6 +3,9 @@ are data (tools/board28_rows.json); a new row, option or view is added there and
 
     python3 tools/board28_page.py <rows.json> <picture root> <out dir>
         <out>/index.html, and every picture the rows name copied from <picture root>/<path> to <out>/<path>
+A picture that is not below <picture root> is named and left out of <out>, its place on the page kept (SIZE, which every
+picture of the board has): the published page holds the earlier rows' pictures, and a republish sends only what is new or
+changed. So a new row is made with its own pictures alone on the disk.
 
 rows.json: {"heading", "intro", "rows": [row, ...]}
     row     {"id", "title", "text", "options": [option, ...], "views": [view, ...]}
@@ -28,6 +31,7 @@ import shutil
 import struct
 import sys
 
+SIZE = (819, 512)
 ID = re.compile(r"[a-z0-9_-]+\Z")
 esc = html.escape
 
@@ -94,9 +98,8 @@ def cell(root, used, row, view, o):
         src = p["src"]
         if os.path.isabs(src) or ".." in src.split("/") or not re.match(r"[\w./-]+\.jpe?g\Z", src):
             sys.exit(f"{row['id']}: {src!r} must be a .jpg path below the picture root")
-        if not os.path.isfile(os.path.join(root, src)):
-            sys.exit(f"{row['id']}: no picture {os.path.join(root, src)}")
-        w, h = jpeg_size(os.path.join(root, src))
+        there = os.path.isfile(os.path.join(root, src))
+        w, h = jpeg_size(os.path.join(root, src)) if there else SIZE
         used.add(src)
         label = p.get("label") or o.get("shows") or o["label"]
         figs.append(f'<figure><button type="button" class="pic" data-row="{row["id"]}" data-opt="{o["id"]}" '
@@ -140,7 +143,8 @@ def main(rows_json, root, out):
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
-    for src in sorted(used):
+    missing = sorted(src for src in used if not os.path.isfile(os.path.join(root, src)))
+    for src in sorted(used - set(missing)):
         a, b = os.path.join(root, src), os.path.join(out, src)
         os.makedirs(os.path.dirname(b), exist_ok=True)
         if os.path.realpath(a) != os.path.realpath(b):
@@ -149,7 +153,13 @@ def main(rows_json, root, out):
     print(f"{out}/index.html: {len(data['rows'])} rows, {len(used)} pictures")
     if there - used - {"index.html"}:
         print("not used by the page any more:", " ".join(sorted(there - used - {"index.html"})))
-    if len(used) >= 250:
+    if missing:
+        rows = {}
+        for src in missing:
+            rows[os.path.dirname(src)] = rows.get(os.path.dirname(src), 0) + 1
+        print(f"not on the disk, only the published page has them: {len(missing)} pictures (" +
+              ", ".join(f"{k}/ {n}" for k, n in sorted(rows.items())) + ")")
+    if len(used) - len(missing) >= 250:
         print("OVER 250 PICTURES: one publish takes 256 files")
 
 

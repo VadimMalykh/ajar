@@ -1,6 +1,6 @@
 {
   "heading": "MAP28 look board",
-  "intro": "Pick one option in each row, then copy the line at the foot into the session. The first five rows show each place as it is and in three looks; the three rows at the end are picked already.",
+  "intro": "The last row, The bus's doorways, is new and waits for a pick: choose one option there, then copy the line at the foot into the session. The eight rows before it are picked already.",
   "rows": [
     {
       "id": "road",
@@ -289,6 +289,39 @@
           "map07": "x/pairs/knoll_3_map07.jpg", "leave": "x/pairs/knoll_3_map28.jpg"}},
         {"caption": "From the yard to the building behind the knoll", "pics": {
           "map07": "x/pairs/knoll_5_map07.jpg", "leave": "x/pairs/knoll_5_map28.jpg"}}
+      ]
+    },
+    {
+      "id": "bus",
+      "title": "The bus's doorways",
+      "text": "The open doors of the bus. As it is, the sides of every way in are pale stone, on both buses and at every time. The pick holds for every map with the bus: MAP10, MAP22, MAP28, MAP29 and MAP30.",
+      "options": [
+        {"id": "0", "label": "As it is"},
+        {"id": "1", "label": "The bus's own door", "note": "Sides in the bus's own red (yellow on the other bus) with its cream stripe, black rubber along the edges, a grab rail on each side, a ribbed steel step with a yellow edge, and the line's number on a small plate over the door where no route board hangs."},
+        {"id": "2", "label": "Dark well", "note": "The way in is nearly black: riveted steel sides, a second dark frame inside, a treaded floor and a worn bright sill. The place beyond stands bright in a dark mouth."},
+        {"id": "3", "label": "The line's frame", "note": "A frame of mahogany and brass let into the bus's side, like LINE 2's mouth in the theatre's foyer: beaded posts, panelled sides, a wooden step with a brass edge, and the line's number in its head where no route board hangs."}
+      ],
+      "views": [
+        {"caption": "MAP28: LINE 2, to the theatre", "pics": {
+          "0": [{"src": "bus/l0/view_01.jpg", "label": "the 13th"}, {"src": "bus/l0/view_02.jpg", "label": "the 13th, close"}],
+          "1": [{"src": "bus/l1/view_01.jpg", "label": "the 13th"}, {"src": "bus/l1/view_02.jpg", "label": "the 13th, close"}],
+          "2": [{"src": "bus/l2/view_01.jpg", "label": "the 13th"}, {"src": "bus/l2/view_02.jpg", "label": "the 13th, close"}],
+          "3": [{"src": "bus/l3/view_01.jpg", "label": "the 13th"}, {"src": "bus/l3/view_02.jpg", "label": "the 13th, close"}]}},
+        {"caption": "MAP28: LINE 5, to the station", "pics": {
+          "0": [{"src": "bus/l0/view_03.jpg", "label": "the 13th"}, {"src": "bus/l0/view_04.jpg", "label": "the 13th, close"}],
+          "1": [{"src": "bus/l1/view_03.jpg", "label": "the 13th"}, {"src": "bus/l1/view_04.jpg", "label": "the 13th, close"}],
+          "2": [{"src": "bus/l2/view_03.jpg", "label": "the 13th"}, {"src": "bus/l2/view_04.jpg", "label": "the 13th, close"}],
+          "3": [{"src": "bus/l3/view_03.jpg", "label": "the 13th"}, {"src": "bus/l3/view_04.jpg", "label": "the 13th, close"}]}},
+        {"caption": "MAP22: door 1, to the hotel", "pics": {
+          "0": [{"src": "bus/l0/view_06.jpg", "label": "forty years back"}, {"src": "bus/l0/view_08.jpg", "label": "forty years on"}],
+          "1": [{"src": "bus/l1/view_06.jpg", "label": "forty years back"}, {"src": "bus/l1/view_08.jpg", "label": "forty years on"}],
+          "2": [{"src": "bus/l2/view_06.jpg", "label": "forty years back"}, {"src": "bus/l2/view_08.jpg", "label": "forty years on"}],
+          "3": [{"src": "bus/l3/view_06.jpg", "label": "forty years back"}, {"src": "bus/l3/view_08.jpg", "label": "forty years on"}]}},
+        {"caption": "MAP30: the doorway to the same stop, a deeper way in", "pics": {
+          "0": [{"src": "bus/l0/view_35.jpg", "label": "by day"}, {"src": "bus/l0/view_36.jpg", "label": "by day, close"}],
+          "1": [{"src": "bus/l1/view_35.jpg", "label": "by day"}, {"src": "bus/l1/view_36.jpg", "label": "by day, close"}],
+          "2": [{"src": "bus/l2/view_35.jpg", "label": "by day"}, {"src": "bus/l2/view_36.jpg", "label": "by day, close"}],
+          "3": [{"src": "bus/l3/view_35.jpg", "label": "by day"}, {"src": "bus/l3/view_36.jpg", "label": "by day, close"}]}}
       ]
     }
   ]

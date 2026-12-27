@@ -8,6 +8,8 @@ player builds (way_home), 590 both of its mouths; 193 and 591 the same for
 a secret way out the player builds (MAP15). 194 and 195 are the two plain
 brass frames of a way out built with a Pair (way_pair, MAP20).
 """
+import look_busdoor
+
 FRAME_T, DOOR_T = 20001, 20002
 KEY_T = {"1": 20011, "2": 20012, "3": 20013, "4": 20014}      # room keys, by number
 BONES_T = 20224     # AjarOldBones (town.zs): a monster dead forty years, a prop; args[0] whose (1 baron, 2 mancubus)
@@ -379,15 +381,27 @@ def flip(m, colour_a, colour_b, x, y, *, angle=0):
     m.thing(x, y, DOOR_T, angle=angle, args=(far_id(colour_a), FLIP, 0, far_id(colour_b), 0))
 
 
-def doorway(m, n, a1, a2, a_out, a_floor, b1, b2, b_out, b_floor, *, a_color=None, b_color=None, trim=None):
+def doorway(m, n, a1, a2, a_out, a_floor, b1, b2, b_out, b_floor, *, a_color=None, b_color=None, trim=None,
+            a_bus=None, b_bus=None, own_far=False):
     """Fixed doorway number n: a plain stone opening that joins two places for
     the whole level. Nobody can take it, and it has no colour: it is part of
     the building. In a PUZZLE graph it is two walk links, one each way.
 
     Underneath it is a door without a leaf, fixed in its frame (door thing
-    args[3]), so monsters, shots and lodgers treat it like any hung door."""
+    args[3]), so monsters, shots and lodgers treat it like any hung door.
+
+    `a_bus`, `b_bus`: that end is in a bus's side (bus()): dict(livery=, and behind=, head=, line=, front= as
+    look_busdoor.end has them), and wears the look of the bus's doorways (AJAR_BUSDOOR, tools/look_busdoor.py)
+    on every map with the bus alike; with AJAR_BUSDOOR=0 it is the plain opening as before. The other end's recess
+    wears it too, unless the map dresses that end itself (`own_far`: LINE 2's mouth in MAP28's foyer)."""
     recess(m, a1, a2, a_out, a_floor, 150 + n, 250 + n, color=a_color, arch="frame", trim=trim)
+    if a_bus:
+        look_busdoor.end(m, a1, a2, a_out, **a_bus)
     recess(m, b1, b2, b_out, b_floor, 250 + n, 150 + n, color=b_color, arch="far", trim=trim)
+    if b_bus:
+        look_busdoor.end(m, b1, b2, b_out, **b_bus)
+    elif a_bus and not own_far:
+        look_busdoor.far(m, b1, b2, b_out, a_bus["livery"])
     m.thing((a1[0] + a2[0]) / 2 - a_out[0] * 24, (a1[1] + a2[1]) / 2 - a_out[1] * 24, DOOR_T,
             args=(250 + n, 0, 150 + n, 1))
 
@@ -1014,7 +1028,7 @@ def bus_body(m, x, y, *, sky, tag, control, floor=0, livery="B", stub_sky=True):
                 s["ctex"] = "F_SKY1"
             s["d_bus_stub"] = 1
             continue
-        k = (s["ceil"], s["ctex"], s["light"], s["wall"])
+        k = (s["ceil"], s["ctex"], s["light"], s["wall"]) + ((i,) if s.get("d_ownhead") else ())   # (look_busdoor.dress)
         if k not in heads:
             heads[k] = tag + len(heads)
         ids = str(s["raw"].get("moreids", "")).split()
@@ -1050,7 +1064,7 @@ def bus_body(m, x, y, *, sky, tag, control, floor=0, livery="B", stub_sky=True):
             own = m.lineprops[frozenset((a, b))]
             if own.get("mid") == PLATE_JAMB:                    # a frame's jamb with the plate (recess(plate="jamb")):
                 own.update(lower=own.pop("mid"), lowery=BUS_H - DOOR_H)     # laid from the lintel, as in a wall
-    for k, ((bottom, flat, light, wall), t) in enumerate(sorted(heads.items(), key=lambda kv: kv[1])):
+    for k, ((bottom, flat, light, wall, *_), t) in enumerate(sorted(heads.items(), key=lambda kv: kv[1])):
         cx, cy = control[0], control[1] + 96 * k
         m.sector(rect4(cx, cy, cx + 64, cy + 64), floor=bottom, ceil=floor + BUS_H, light=light, wall=wall,
                  ftex=flat, ctex=BUS_ROOF)

@@ -141,6 +141,8 @@ version "4.10"
 #include "zscript/map28dress.zs"           // the dressing (the office's desk lamp)
 #include "zscript/map28dressbtest.zs"       // the dressing's views (MODE 28)
 #include "zscript/map28looktest.zs"         // the look board's views (MODE 18)
+#include "zscript/busdoor.zs"              // the bodies round the bus's doorways (AJAR_BUSDOOR)
+#include "zscript/busdoortest.zs"          // the bus's doorways on every map with the bus (MODE 61)
 #include "zscript/map29.zs"              // MAP29 stage 1: the morning
 #include "zscript/map29test.zs"
 #include "zscript/map29town.zs"         // MAP29, the third version, stage 1: the new places' night and day

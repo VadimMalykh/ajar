@@ -316,6 +316,7 @@ map MAP10 "All Change"
 	nocrouch
 	music = "AJM_ENA3"
 	EventHandlers = "AjarStair10Test", "AjarRound10Test"
+	EventHandlers = "BusDoorTest"            // the bus's doorways, MODE 61 (busdoortest.zs)
 }
 
 // Act 2, level 1 (tools/map_institute1.py).
@@ -480,6 +481,7 @@ map MAP22 "Day Return"
 	nocrouch
 	music = "AJM_EMY4"
 	EventHandlers = "AjarThenHandler", "AjarKennel", "AjarDayReturn", "DayReturnTest", "Map28DressTest", "AjarSide22Test", "OnSideLobbyTest", "AjarSide", "AjarSideLobbyHandler"
+	EventHandlers = "BusDoorTest"            // the bus's doorways, MODE 61 (busdoortest.zs)
 }
 
 // MAP22's decor THEN (tools/look22.py, src/zscript/town.zs): sprites only, args[0] the look; only in a look's build
@@ -1291,6 +1293,7 @@ map MAP28 "Return to Depot"
 	EventHandlers = "Map28DressTest"         // the dressing of parts 1 to 3: its views, MODE 17 (map28dresstest.zs)
 	EventHandlers = "Map28DressBTest"        // the dressing of the cellar and the exit: its views, MODE 28 (map28dressbtest.zs)
 	EventHandlers = "Map28LookTest"          // the look board's views, MODE 18 (map28looktest.zs)
+	EventHandlers = "BusDoorTest"            // the bus's doorways, MODE 61 (busdoortest.zs)
 }
 
 map MAP29 "Second Fix"
@@ -1303,6 +1306,7 @@ map MAP29 "Second Fix"
 	music = "AJM_ENS4"                 // the night of the 13th, as MAP28's (map28.zs NIGHT_MUSIC)
 	EventHandlers = "Map29", "Map29Test"      // the morning (map29.zs, stage 1); the tests (map29test.zs)
 	EventHandlers = "Map29Town", "Map29TownTest"      // the third version: the new places' night and day (map29town.zs); their tests
+	EventHandlers = "BusDoorTest"            // the bus's doorways, MODE 61 (busdoortest.zs)
 }
 
 // MAP29 "Second Fix", stage 1: the morning (map29.zs; tools/map_secondfix.py, THE MORNING). 20570..20589 are MAP29's.
@@ -1340,6 +1344,7 @@ DoomEdNums
 	// STAGE 3: the depot (map28depot.zs)
 	20403 = Map28DepotVoice           // MAP28: the wicket's words while it is held
 	20404 = Map28Goods                // MAP28: the barrels, sacks and rope in the porters' store (map28dress.zs; tools/look28.py)
+	20405 = BusDoorBody               // the bus's doorways, every map with the bus (busdoor.zs; tools/look_busdoor.py: AJAR_BUSDOOR)
 	// the dressing (map28dress.zs)
 	20660 = Map28DeskLamp             // MAP28: the line office's desk lamp THEN (on the desk's pedestal)
 	20661 = Map28FoyerLamp            // MAP28: the theatre's foyer THEN by night: its standard lamps
@@ -1601,6 +1606,7 @@ map MAP30 "As You Were"
 	EventHandlers = "Map30Film"                       // the film THEN: NOW's square on the Palace's screen (map30.zs)
 	EventHandlers = "OtherOne30"                      // the marine behind the store's arcade's gate NOW (otherone.zs; task other-one)
 	EventHandlers = "Map30Test", "LoopTest"           // the tests (map30test.zs; looptest.zs takes the walk over at the breach)
+	EventHandlers = "BusDoorTest"            // the bus's doorways, MODE 61 (busdoortest.zs)
 }
 
 // MAP30's own things (map30.zs; tools/map_asyouwere.py)

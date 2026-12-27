@@ -41,6 +41,7 @@ class Map:
         self.own_sides = set()
         self.chunks = []       # UDMF records put in whole: see textmap()
         self.joins = []        # edges where a chunk meets this map's own sectors: see join()
+        self.late = []         # what is done to the map when it is first written, everything else made (tools/look_busdoor.py)
 
     def sector(self, poly, floor=0, ceil=192, light=200, wall="AJWALL",
                ftex="AJFLOOR", ctex="AJCEIL", color=None, side=None, id=0, special=0, raw=None, lift=0, **notes):
@@ -140,6 +141,8 @@ class Map:
         """The map as UDMF records: (vertices [(x, y)], linedefs, sidedefs,
         sectors, things), each record a dict of its fields; indices are into
         these lists. textmap() writes them; tools/lefthand.py reflects them."""
+        while self.late:
+            self.late.pop(0)(self)
         polys = self._split()
         # line properties given for an unsplit edge apply to all its pieces
         def props_for(a, b):

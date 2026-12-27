@@ -159,6 +159,7 @@ mends: the lamps put out show no lit glass by day (map29.zs Map29LampOut), the h
 (SITE_PLANK), the light well lit (BULKHEAD, POOL_AT). Nothing of the model or the puzzle changed.
 """
 import ajarmap
+import look_busdoor
 from ajarmap import VIOLET, RED, BLUE, GREEN, PLAIN_DOOR
 from udmf import Map, rect, MONSTERS
 import budget
@@ -358,6 +359,8 @@ def then_doorway_end(a, b):
     m.line(at(a, 16), at(b, 16), id=250 + TURN_DOORWAY, special=156, args=(150 + TURN_DOORWAY, 0, 1, 1),
            mid="AJFRAME")
     assert y0 + 16 + DOOR4_STUB < y0 + 144, "the stub stays inside the bus"
+    look_busdoor.end(m, a, b, (0, 1), "E", head="plain", line=4, front=8)     # (the look of the bus's doorways,
+    # AJAR_BUSDOOR: there once the shutter is up, busdoor.zs; until then the door is as the others)
 
 
 # THE SQUARE AS THE REFERENCE (task square-29, 2026-12-13; PLAN.md, "The square with the bus is one place": Vadim, "All
@@ -769,6 +772,7 @@ def now_square():
     a, b = south[3]
     ajarmap.recess(S, a, b, (0, 1), 0, 150 + TURN_DOORWAY, 250 + TURN_DOORWAY, arch="frame", trim=DOOR4_TRIM,
                    stub=DOOR4_STUB)
+    look_busdoor.end(m, N(a), N(b), (0, 1), "B")
     S.thing((a[0] + b[0]) / 2, -24, ajarmap.DOOR_T, args=(250 + TURN_DOORWAY, 0, 150 + TURN_DOORWAY, 1))
     S.line(a, b, upper="AJBN0")                         # the plate lost (MAP22's NOW)
     # the lamps (square22.LAMPS: lit, no LAMP_TID, MAP22's nine), the stop's post with its clock stopped at a quarter
