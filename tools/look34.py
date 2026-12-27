@@ -63,6 +63,7 @@ class Look34:
         self.classes = {}           # ... -> the classes it is put as
         self.jobs = 1               # how many bodies are drawn at once (tools/board34_make.py: more)
         self.used = {}              # (look digit, body's name) -> its place in that digit's list
+        self.window = None          # the arms hatch's window: the wall over and under it is another room's (hook)
         assert m.line_hook is None
         m.line_hook = self.hook
 
@@ -91,9 +92,21 @@ class Look34:
 
     def hook(self, ld, sides, a, b, si, other, texs):
         for key, i, j, p, q in (("sidefront", si, other, a, b), ("sideback", other, si, b, a)):
+            if i is not None and j is not None and j == self.window and i not in self.mine:
+                self.hatch_wall(ld, sides[ld[key]], i, p, q)
+                continue
             if i is None or i not in self.mine or key not in ld:
                 continue
             self.side(ld, sides[ld[key]], i, j, p, q, texs)
+
+    def hatch_wall(self, ld, sd, i, p, q):
+        """The wall of sector i's room (room 2, no part of a look) over and under the hatch's window: the room's own, laid as
+        beside it, in place of the labs' blue trim."""
+        assert p[1] == q[1] and sd["texturetop"] == sd["texturebottom"] == "AJTRIM"
+        for where in ("top", "bottom"):
+            sd["texture" + where] = self.m.sectors[i]["wall"]
+            sd["offsetx_" + where] = float((p[0] if q[0] > p[0] else -p[0]) % 64)
+            ld["dontpeg" + where] = True
 
     def side(self, ld, sd, i, j, p, q, texs):
         s, t, part = self.m.sectors[i], self.age(i), self.mine[i]
@@ -418,6 +431,7 @@ class Part:
         import map_borrowed as B
         self.X, self.Y, self.z = 0, 0, 0
         m, x = self.m, at[0]
+        self.look.window = self.at(x, at[1] - 8)
         self.put("hatch", x, 1, 0, 90, reach=130)                        # 9: a counter window
         self.put("hatchmesh", x, 1, 0, 90, reach=130)
         self.put("stand", x, -32, 0, 90, reach=130)

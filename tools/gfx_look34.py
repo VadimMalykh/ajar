@@ -720,18 +720,21 @@ def shards():
 
 
 # --- the feed: the wheel on K's south wall (the thing on the wall at the lever's middle, facing north), its pipe --------
-def wheel(now, rimc=(150, 44, 34)):
-    """A hand wheel 26 across on its spindle; x out of the wall, its middle at the thing: it turns about x."""
+def wheel(now, rimc=(46, 48, 52)):
+    """A hand wheel 26 across on its spindle; x out of the wall, its middle at the thing: it turns about x. Black iron, its hub
+    brass (never red: RED is a door's colour); before the valve's body, whose front is 14 out."""
     m = Mesh(3, now, 0.0)
-    rim = metal(mix(rimc, RUST_D, 0.55) if now else rimc, now, 0.8)
+    rim = metal(mix(rimc, RUST, 0.6) if now else rimc, now, 1.0)
+    hub = metal(mix(BRASS, RUST_D, 0.4) if now else BRASS, now, 0.7)
     n = 20
-    P = lambda i, r=12.0, x=11.0: (x, r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n))    # noqa: E731
+    P = lambda i, r=12.0, x=15.5: (x, r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n))    # noqa: E731
     for i in range(n):
         m.tube(P(i), P(i + 1), 1.35, rim, n=7, caps=False)
     for i in range(4):
-        m.tube((10, 0, 0), P(i * 5), 1.0, rim, n=6, caps=False)
-    m.tube((4, 0, 0), (13.5, 0, 0), 2.2, metal(BRASS if not now else mix(BRASS, RUST_D, 0.5), now, 0.7), n=10)
-    m.ball((11, 11.8, 0), 2.4, rim)
+        m.tube((14.6, 0, 0), P(i * 5), 1.0, rim, n=6, caps=False)
+    m.tube((4, 0, 0), (17.0, 0, 0), 3.3, hub, n=12)
+    m.tube((17.0, 0, 0), (18.4, 0, 0), 1.7, hub, n=6)                # its nut
+    m.ball((15.5, 11.8, 0), 2.4, rim)
     return m
 
 
