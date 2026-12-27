@@ -298,9 +298,10 @@ class Part:
         """A lamp's light (no body), `radius` far. (The colour is what it adds at the lamp: over 160 a wall 160 bright goes white.)"""
         self.place(LIGHT_T, x, y, z, 0, then, args=tuple(round(c * 0.6) for c in colour) + (radius,))
 
-    def leak(self, x, y, z):
-        """What drips (map34look.zs, Map34Leak): from z over the floor, by the slow hall's own clock."""
-        self.place(LEAK_T, x, y, z)
+    def leak(self, x, y, z, what=0):
+        """What drips (map34look.zs, Map34Leak): from z over the floor, by the slow hall's own clock. what: 0 water, 1 grain,
+        3 sparks."""
+        self.place(LEAK_T, x, y, z, **({"args": (what,)} if what else {}))
 
     def sector(self, x, y, then=False):
         """The sector there, to be dressed (light, flats: nothing else of it)."""
