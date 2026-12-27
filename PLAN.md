@@ -79493,15 +79493,17 @@ mouths, and the cage behind a third set at the corridor's end, 640 away.
 - From where go 2 comes out the first self is seen at the edge of his frame, some of him behind its jamb (and straight ahead, through both panes, at S's); a few
   steps on he is seen whole.
 
-**Checks**, on the package of the plain `./build.sh` in the worktree (its own checks passed; `mapcheck.py map_station`: 0 problems):
-- MODE 10 (new: go 1 hangs the leaf and shoots with the player's own pistol, go 2 stands in box 2, go 3 looks on): 32 checks, 0 failed. Go 1: the cage
-  dead 8.0 s after the first shot, 23 cartridges. Go 2: the leaf hung at its tic, the cage dead at tic 335 (go 1: 446) by 13 repeated shots, 11 of them
-  hits; the locker gives 50 health and the armour. In earlier runs go 1 took 4.8 to 9.2 s; some of the cage was then left to the rule in go 2.
-- MODE 11 (new: go 1 does nothing): 7 checks, 0 failed. The door stays shut, all three wake at the way out and shoot (15 health in 335 tics; one fell by
-  its fellows), the rest die by the second self's pistol; the locker opens.
+**Checks of the second round**, on the package of the plain `./build.sh` in the worktree (its own checks passed; `mapcheck.py map_station`: 0 problems):
+- MODE 10 (go 1 hangs the leaf and shoots with the player's own pistol, go 2 stands where it comes out, then goes round, go 3 looks on): 36 checks, 0 failed. Go 1: the
+  cage dead 4.8 s after the first shot, 15 cartridges. Go 2: the leaf hung at its tic, the cage dead at tic 339 (go 1: 339), 12 of 13 repeated shots hits, one of
+  the three left to the rule; the locker gives 50 health and the armour. All 50 of his shots did the second self no harm, at the start spot, by the pane, in
+  the way out, before the gap and in the corridor; and of 338,310 lines tried from S, 76,842 came through the Pair and none left the lane (but for lines
+  through the very corner of the mouth, which end in the wall behind it).
+- MODE 11 (go 1 does nothing): 8 checks, 0 failed. No line in the timetable, the door stays shut, all three wake when he comes by the gap and shoot (30
+  health in 335 tics; one fell by its fellows), the rest die by his pistol; the locker opens.
 - MODE 8: 37, MODE 9: 35, MODE 6: 73: 0 failed.
 - MODE 12 is no test but a short way to see it by hand: `MAP=MAP33 ./run.sh +set ajar_autotest 12` plays go 1 as it is and puts the player into box 2 five
   seconds after the cage is dead (at 0:40 when it is not); go 2 begins. (A plain `warp` there is a paradox: plate 1 was never held.)
 
-**Not done:** the model, the other modes (1 to 5 and 7), the renderers' and decor checks. The timetable on the HUD does not name the leaf's tic. Nothing
+**Not done:** the model, the other modes (1 to 5 and 7), the renderers' and decor checks. Nothing
 is built for go 3, which sees the first self at the bars from afar through box 3's glass.
