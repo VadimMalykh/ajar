@@ -540,7 +540,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   104 at the lift's target has a narrow place to stand (x 1374..1401 at y 200, the door's middle 1376).
   **Seen beside it, older, not mended**: on the 15th the way from the post to the corridor is open in MAP25 and sealed
   in MAP28; at frame 103 south of the lift MAP21 THEN (the 14th) shows a dark empty frame, MAP25 (the 15th) a white
-  shut door, MAP28 plain wall.
+  shut door, MAP28 plain wall. Designed 2026-12-28 ("The same places that differ between maps", 3, at the end): MAP25's
+  goods way sealed as MAP28's, MAP28's 103 the white shut door; task `same-institute`.
 - ~~**C: the lobby and the gallery THEN as designed**~~ (the outline check): RED's cage on the gallery (RED leans on a
   plain floor); key 1 on the porter's key board (it lies behind the desk, and the lobby has no key board); the
   street doors THEN with evening light in their glass; the board of honour with every photograph up (THEN the
@@ -1744,7 +1745,9 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   - the walk home's fights (the street's company, the guard at the gate): numbers Claude's, not played by him;
   - `squarecheck.py`'s OWED entry "MAP29 NOW dressing" (the light at the doorway) taken out again once the
     shelter's door NOW is one thing in MAP10 (a working brass frame), MAP22 (stone in brass trim) and MAP29 (an
-    open doorway to the night room): to settle, with MAP30's shut LINE 6 face AFTER;
+    open doorway to the night room): to settle, with MAP30's shut LINE 6 face AFTER. Designed 2026-12-28 ("The same
+    places that differ between maps", 2, at the end): MAP30 NOW and AFTER take MAP22's recess, MAP29's doorway stays
+    and the entry becomes an OWN box; task `same-town`;
   - the start for playing the end alone stays: `ajar_m29start` 1 (with the companies) and 2 (nobody alive).
   - **the ammunition, counted 2026-12-25** ("MAP29's ammunition counted against its monsters", at the end): not
     short at a fair aim (0, against MAP30's 74), with little to spare (8 to 30 shells' worth at the end), short from
@@ -1753,8 +1756,9 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
     two more boxes of shells in the street by X2's way out, noted in that section, not proposed).
 - **The bus on the 14th by day is not the same** in MAP22 THEN (1, 5, 8 open lines, 2, 4, 7 frames, 6 a brass frame, 3
   GREEN's far side) and in MAP29 THEN by day (1, 2, 3, 5, 6 shut folding doors); and MAP30's route board has three lamps
-  for frames a, b, c where the other maps' has the eight lines. Found by a reader 2026-12-23, not looked into: his to
-  say.
+  for frames a, b, c where the other maps' has the eight lines. Found by a reader 2026-12-23. Looked into 2026-12-28
+  ("The same places that differ between maps", 1, at the end): which places work is the level's puzzle, by his rule;
+  the dead places' look by pictures in task `same-town`; MAP30's board put to him.
 - **His third play, 2026-12-11** (a Google Doc, four notes with four pictures; one is MAP11's board): he played past
   the turn into the square, through door 4 and into the call office. "MAP29: Vadim's third play", at the end.
   - ~~**A: shut in the call office**~~ **Built 2026-12-11** (task `map29-play3`): the front door's line was spent
@@ -79603,3 +79607,94 @@ upper wall ending hard against the stars. `tools/map_hinges7.py`, `grounds()`, c
   pixel, without monsters: MODE 2 differs in the grounds (views 0 to 5, 33 and 34), else only in the frames of lamps, armour and spheres
   (main against itself does too) and in single pixels on edges; MODE 90's, the court and the hill, in one pixel on an edge in four
   of them (main's repeat exactly: the nodes are cut anew).
+
+### The same places that differ between maps: the facts and the design (2026-12-28) (task `same-places`)
+
+Vadim, 2026-12-28, to the list of what the plan still owes: "Let's go with 4": the four lines of Owed that name one place built
+differently in two maps at one time (MAP21's "seen beside it", MAP29's shelter door and its bus, MAP30's street). His rule, 2026-12-13:
+"All should be identical (for it's corresponding time), because it's the same place", and "things like available/not available frames,
+etc, can differ if it's needed for the level puzzle. But area itself should be the same." Four readers (Opus) read the generators and
+the models, one per place; nothing was built or viewed, so each "as built" below is the code's, to be seen in pictures by the task
+that mends it. Design: Claude on Fable.
+
+**The hours** (`timelabel.zs` gives years only; the hours are the maps' clocks and scripts).
+- The night of the 13th: MAP28 THEN from 23.45, MAP29 THEN from 23.50.
+- The 14th: MAP22 THEN 11.40; MAP29 by day 11.45 (the turn it shows is MAP22's own: the earlier self hangs the clocked door in the
+  bus's door 4); MAP30 THEN 15.30; MAP21 THEN the evening.
+- The 15th: MAP25 THEN 11.40 to 11.45; MAP28's SIDE held at 11.45, the minute MAP25 ends on.
+- NOW, one night (the stop's clock stopped at 11.45): MAP10, MAP22, MAP29 after the turn, MAP30. In his play: 10, 22, 29, 30.
+
+**1. The bus.** As built, the 14th by day: MAP22 THEN 1, 5, 8 open (hotel, station, bus 20), 2, 4, 7 frames, 6 the brass frame, 3 GREEN's
+emptied far side: all but 3 in its model. MAP29 by day 1, 2, 3, 5, 6 shut folding doors, 7 and 8 blinds down, 4 shuttered and opened by
+the turn. MAP30 THEN 4 and 5 open (to NOW, to BEFORE), the rest shut folding doors. NOW: MAP10 all eight work; MAP22 1, 5, 8 open, 2, 4, 7
+frames, 3 GREEN's shut side, 6 stone in brass trim; MAP29 4 the turn's doorway, 3 GREEN's face, 6 stone in brass, the rest stone; MAP30 3
+and 4 open, 6 stone in brass, the rest stone. The 13th at night: MAP28 2, 4, 5 its lines (4's blind up, frame 127), the rest blinds down;
+MAP29 all down. `squarecheck.py` skips the door places and takes any lamp of the board for any other.
+- **Design: this is his own rule and nothing moves.** The eight places stand in every map; which of them work is the level's puzzle
+  (his words of 12-13; and of 12-20, "Maybe at least number of frames we could keep, but make some of them functional or not based on
+  timeline?", built 12-23, "map30 bus - ok" 12-24). What the rule does ask: **a place that does not work looks the same in every map
+  at that time** (THEN a shut folding door or a blind down, NOW Doom's stone, place 6 in brass trim at every time). By the code that
+  holds but for place 3 THEN (MAP22: GREEN's emptied far side; MAP29 and MAP30: a folding door) and place 6 THEN (MAP22 a brass frame;
+  MAP29 and MAP30: a folding door, brass trim or not: not read). To settle by pictures: one sheet, each place of each map-time from one
+  stand (`tools/busdoor_shots.sh`, MODE 61, is MAP22's), mended where a dead place differs.
+- **The route board.** Driven by `BoardTick` (ajar.zs), read by no play code. MAP10, 22, 28, 29: the eight lines, lit as that map's
+  lines work. MAP30, all four times: three lamps, THE STOP, THE PALACE, THE MARKET, for its frames a, b, c: another board at the same
+  spot. **Proposed: MAP30's shelter shows the eight lines as the others (lit: NOW 3 and 4, THEN 4 and 5, BEFORE 5, AFTER 3), and
+  the three lamps of a, b, c move onto MAP30's town plan beside it**, where the three places are drawn. His to say: he has played
+  MAP30 with this board many times, and wrote on 12-13 of MAP29's "maybe we don't need overcomplicate".
+
+**2. The shelter's door** (x 288..352, y -208 in MAP22's NOW). As built, THEN: MAP22 a real door (AJ22D, keys 3 and 4, steps to the night
+room); MAP28, MAP29 (night and day) and MAP30 the shut face AJ28DBD. NOW: MAP10 an empty working brass frame (HOME2, its way out); MAP22
+a recess in brass trim, Doom's stone at its back; MAP29 an open doorway in brass trim, four steps to the night room and frame 128, its
+only way on foot to the end (played by him 12-24); MAP30 the shut face AJ28DBD at all four times, used by nothing (he starts AFTER
+beside it).
+- **MAP30 is the one out of step**: NOW it shows the forty-year-old door that the three other maps show gone. **MAP30 NOW takes
+  MAP22's recess (brass trim, stone)**; AFTER the same, aged by `after30.py`; THEN and BEFORE keep the shut face.
+- **THEN: one face.** MAP22's AJ22D against the others' AJ28DBD: looked at side by side, and the later made from the earlier if they
+  differ (MAP22's is the door of play: its picture wins).
+- **MAP10's frame and MAP22's stone** are his rule as it stands (a frame that works here and not there, the trim the same).
+- **MAP29's open doorway stays**: the way out he played, a way that works in this level. `squarecheck.py`'s OWED entry, which
+  excuses all of MAP29 NOW's dressing, becomes an OWN box for the doorway's light and lamp alone, and nothing is "owed" there.
+
+**3. The Institute, the lift's corridor.** MAP28's piece is a partial copy laid out its own way (its post hangs off the CALIBRATION
+doorway, 352 north of MAP21's and MAP25's: decided, "as decided" in MAP28's notes), so only what the player can hold side by side is
+taken up.
+- **The goods way from the post to the corridor.** The 13th (MAP28): two steel leaves, opened from the post for good. The 14th
+  (MAP21 THEN): open, a drop of 40. The 15th: MAP25 open, two steps, both ways; MAP28 solid, sealed with paper, "Sealed for the
+  experiment. / It stays shut today." MAP28 needs it sealed (RED of the 15th carries the clocked door past the turnstile; with a way
+  beside it RED is needless). MAP25 needs neither: the post and the corridor are one place of its model with no frame, key or door,
+  and the turnstile beside the goods way lets empty hands through. **MAP25's 15th takes MAP28's sealed leaves, paper and words**: the
+  15th is the experiment's day in both. The corridor is then reached by the turnstile only; `puzzle25.py` and `ledger25.zs`'s walk of
+  the edge follow. To prove in the model first: nothing of MAP25's solution or its "never stuck" changes.
+- **Frame 103, south of the lift.** MAP21 (the 14th): a working frame of its puzzle, empty. MAP25 (the 15th): a white shut door on
+  solid wall, a prop. MAP28 (13th, 15th): plain wall, and beside it the door of the check frame's room, which MAP21 and MAP25 lack.
+  **MAP28 shows the white shut door there on both its days** (a frame taken up, which refuses nothing because nothing can be
+  offered). The 14th stays the empty frame MAP21 plays with: an empty frame in MAP28 or MAP25 would invite a door it cannot take.
+  **MAP21 THEN and MAP25 show the check room's door as a shut door** where MAP28 has it (if it fits their wall: to be measured).
+
+**4. The High Street, MAP29 by day (11.45) against MAP30 THEN (15.30).** The list of 2026-12-16 ("7.", above) is partly closed: the
+first-aid post and the safe deposit's pier are the same since `map30-street` (12-19), most of the archway since the secrets' task.
+- **The Palace's front**: shut in MAP29, open in MAP30: its board says DOORS OPEN 2 P.M. No breach.
+- **Frame b**: both maps now lay the same frame, plate and trim: to be seen in a picture, nothing expected.
+- **The dock's doorway** (y -688..-560): MAP29 open into the dock and the shop, the way to the blanks' rack; MAP30 a wall with a
+  show window. **MAP30 takes the doorway, shut by the dock's gate, and both maps hang its hours on it** (GOODS IN, to 1 P.M.: the
+  street's own device, as the Palace's, the market's and the yard's boards). Nothing is built behind it in MAP30; MAP29 plays as now.
+- **The site's hoarding**: MAP29 has a gap (y -2240..-2192, the squeeze into the site and its secrets) and a scaffold board leaning
+  beside it; MAP30 a whole hoarding. **In MAP30 the gap is there and the board is nailed across it**: the afternoon of the same day.
+- **The yard's archway**: both show the yard through a shut gate; MAP30's is shallower, its walls lower, its light other. MAP30's
+  takes MAP29's depths, heights and light as far as X2's room behind lets it.
+- **The market gateways' jambs**: one texture; MAP29's gateway sectors keep the night's light by day (120), MAP30's rise to 208.
+  MAP29's by day take the day's light.
+- **DOORS / BY THE ROOF**: MAP29's clues to its night ways. Not put into MAP30: there they would point to ways it does not have.
+  They stay MAP29's own (his rule: what the level's puzzle needs).
+- **The sky**: both name AJ22SKY with its sun; MAP30 lays it by a sky transfer, which mirrors it. To be seen in a picture; right is
+  a sun further west at 15.30, not none.
+- **Nothing compares the street.** `squarecheck.py` ends at the forecourt and holds each map against MAP22. Its area grows to the
+  street for MAP29 by day against MAP30 THEN, with the Palace's front, the dock's gate and MAP29's signs as its own boxes.
+
+**The tasks**, from main once this section is merged: `same-town` (1, 2 and 4: `map_asyouwere.py`, `map_secondfix*.py`,
+`map_dayreturn.py`, `after30.py`, `squarecheck.py`, their pictures) and `same-institute` (3: `map_opendoor_machine.py`,
+`map_return.py`, `map_longrun.py`, `post21.py`, `puzzle25.py`, `ledger25.zs`), a worker on Opus each. Each begins with the pictures
+of its places as they are, side by side.
+
+**Put to Vadim 2026-12-28**: the design in short, and one question, the route board of MAP30.
