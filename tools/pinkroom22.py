@@ -4,7 +4,7 @@ the hole through the garage's face, the porch in the yard under it) built in MAP
 
   THEN  the field-trial crew's issue room: in by a doorway in the garage's face (DOOR), up a stair inside the garage to
         a doorway in the room's west wall (WAY); at the hole, its loading door, the stair's catch.
-  NOW   MAP10's room, a counted secret: the doorway in the face shut (its shutter down, rusted), WAY filled with stone.
+  NOW   MAP10's room, the crew's furniture left in it (pinkyard22.crew_left), a counted secret: the doorway in the face shut (its shutter down, rusted), WAY filled with stone.
 
 The fire stair, the sixth of MAP22's long causes (CAUSE 2215; 0 up, the start; 1 down): three iron treads, 3D floors whose
 control sectors the cause moves (floor and ceiling together), in both copies, and a landing before the hole that stays.
@@ -19,14 +19,14 @@ import ajarmap
 import map_hinges10 as ten
 from ajarmap import PINK
 from ajarthen import NOW, THEN
-from pinkyard22 import CATCH, CAUSE, D, DOOR, HOLE, LEVER, PF, SIGN, TAG, WALLS, WAY, X, Y, crew_door, filled_way
+from pinkyard22 import CATCH, CAUSE, COUNTER, CRATE_H, CRATES, CREW_CANDLE, CREW_CELLS, D, DOOR, HOLE, LEVER, PF, SIGN, STEP
+from pinkyard22 import TAG, WALLS, WAY, X, Y, crew_door, crew_left, crew_models, filled_way
+from pinkyard22 import PART_T
 from pinkyard22 import iron                                             # noqa: F401 (map_dayreturn calls it from here)
 from udmf import rect
 
 assert (D, PF, X, Y) == (ten.D, ten.PF, 96, 720 + ten.DY)               # MAP10's room, in the one place with its yard
 CEIL = PF + 160
-COUNTER = (X, 1240, X + 144, 1264)      # THEN, the issue counter: from the west wall, 48 of floor behind it, 64 past its end
-STEP = 40                               # ... its height
 ALIGNED = {"AJ22PW0", "AJ22PH0", "AJ22PS0"}             # (laid by world position)
 ROOM = dict(floor=PF, ceil=CEIL, wall="AJXW2", ctex="AJXC2")
 
@@ -39,11 +39,12 @@ def rooms(S, t, now, light):
     look.update(wall=W, ctex="AJXC2" if now else "AJBOARD")
     if now:
         look["color"] = ten.ROSE
-        for a, b, more in ((y1, y1 + 96, {}), (y1 + 96, y1 + 160, dict(ftex="AJXR2", special=1024)), (y1 + 160, y2, {})):
+        for a, b, more in ((y1, y1 + 96, {}), (y1 + 96, y1 + 160, dict(ftex="AJXR2", special=1024))):
             S.sector(rect(x1, a, x2, b), **dict(look, **more))
+        crew_left(S, **look)                    # (the rest, with what the crew left)
         S.sector(rect(*HOLE), floor=PF, ceil=PF + 96, light=light, wall="AJBRICK", ftex="AJTRIMF", ctex="AJTRIMF")
     else:
-        ajarmap.fitted(S, (x1, y1, x2, y2), [(box, dict(floor=PF + 24, ftex="AJWOOD", side="AJWOOD")) for box in CRATES]
+        ajarmap.fitted(S, (x1, y1, x2, y2), [(box, dict(floor=PF + CRATE_H, ftex="AJWOOD", side="AJWOOD")) for box in CRATES]
                        + [(COUNTER, dict(floor=PF + STEP, ftex="AJJ1BW", side="AJ22CT0"))], **look)
         cx1, cy1, cx2, cy2 = COUNTER
         for a, b, tex in (((cx1, cy1), (cx2, cy1), "AJ22CT0"), ((cx2, cy1), (cx2, cy2), "AJ22CE0"),
@@ -55,10 +56,8 @@ def rooms(S, t, now, light):
         for x in (h1, h3):
             S.line((x, h2), (x, h2 + 8), mid="AJTRIM")
         S.sector(rect(h1, h2 + 8, h3, h4), floor=PF, ceil=PF + 96, light=light, wall="AJ22PH0", ftex="AJTRIMF", ctex="AJTRIMF")
-        for x, y, part, angle, solids, radius, height in FURNITURE:
-            S.thing(x, y, PART_T, angle=angle, args=(part,))
-            for sx, sy in solids:
-                S.thing(sx, sy, SOLID_T, args=(-1, 0, radius, height))
+        S.thing(-80, 1120, PART_T, args=(4,))                                    # the stairwell's handrail and lamp
+        crew_models(S, False)
     S.line((HOLE[0], Y), (HOLE[2], Y), upper=W, dontpegtop=True)
     # the east wall's brass frame, as MAP10's: stone in it NOW; THEN a roll shutter down in it (the first-aid posts')
     f1, f2 = (x2, y1 + 96), (x2, y1 + 160)
@@ -106,16 +105,7 @@ def fixtures(t):
 
 
 # what lies in the room: NOW MAP10's things; THEN the crew's stock (NOW's coordinates)
-NOW_THINGS = [(256, 1112, 83), (160, 1292, 2013), (352, 1292, 17), (352, 1112, 17)]
-CRATES = [(352, 1280, 400, 1328), (304, 1296, 336, 1328)]       # THEN, 24 high: a step
+NOW_THINGS = [(256, 1112, 83), (160, 1292, 2013), (*CREW_CELLS, 17), (352, 1112, 17)]
+NOW_CANDELABRA = [(128, 1104), CREW_CANDLE]
 THEN_THINGS = [(376, 1304, 2046), (320, 1310, 2008), (392, 1112, 2018), (376, 1144, 2049), (336, 1124, 2008)]
-# THEN's furniture, models of the trial bay's kit (gfx_crew22; AjarBayPart, solid by AjarEve27Solid's unseen): x, y, part,
-# angle, its solids, their radius and height
-PART_T, SOLID_T = 20670, 20302
 BAY_FRAME = 1104                        # y of the trial bay's frame (x -224..-160; id 127 THEN)
-FURNITURE = [
-    (-80, 1120, 4, 0, (), 0, 0),                                                # the stairwell's handrail and lamp
-    (168, 1252, 5, 0, (), 0, 0),                                                # the lamp over the counter
-    (176, 1327, 6, 270, [(120 + 16 * k, 1320) for k in range(8)], 8, 88),       # the rack behind the counter
-    (336, 1072, 7, 90, [(314 + 22 * k, 1082) for k in range(3)], 10, 74),       # the lockers
-]
