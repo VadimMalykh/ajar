@@ -15,6 +15,7 @@
 //    slows (no blockmap, not solid, not shot, tics running): in the slow hall they run one tic in four by the hall's own rule,
 //    and with the zone off (netevent slow_off) they run as drops do
 //    args[0] 1: grain out of a torn sack (Map34Grain, look 2), by the same rule
+//    args[0] 3: sparks (Map34Spark, look 3's broken lamp fitting), by the same rule
 //  * Map34ArmsShow (20485): args[0] the place on the hatch's shelf or the rack whose weapon it shows (Map34Arms.Shown), full size
 
 class Map34Dress : Actor
@@ -105,11 +106,15 @@ class Map34Leak : Actor
 	Grain:
 		TNT1 A 2 { Spawn("Map34Grain", pos); }
 		Loop;
+	Sparks:
+		TNT1 A 3 { Spawn("Map34Spark", pos); }
+		Loop;
 	}
 	override void PostBeginPlay()
 	{
 		Super.PostBeginPlay();
 		if (args[0] == 1) SetStateLabel("Grain");
+		if (args[0] == 3) SetStateLabel("Sparks");
 	}
 }
 
@@ -128,6 +133,29 @@ class Map34Drop : Actor
 	Splash:
 		J4DR BCD 2;
 		Stop;
+	}
+}
+
+class Map34Spark : Actor     // look 3's, from a broken lamp fitting: lighter than a drop, each a little off the last one's line
+{
+	Default
+	{
+		Radius 2; Height 4; Scale 0.5; Gravity 0.35;
+		+NOBLOCKMAP +DONTTHRUST +NOTELEPORT +DONTSPLASH +THRUACTORS +BRIGHT
+	}
+	States
+	{
+	Spawn:
+		J4SP A 1 { if (pos.z <= floorz) { bNoGravity = true; vel = (0, 0, 0); SetStateLabel("Splash"); } }
+		Loop;
+	Splash:
+		J4SP BC 3;
+		Stop;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		vel = (frandom[Map34Spark](-0.45, 0.45), frandom[Map34Spark](-0.45, 0.45), 0);
 	}
 }
 
