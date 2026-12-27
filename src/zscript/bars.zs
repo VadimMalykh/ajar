@@ -1,12 +1,13 @@
 // A PAIR BEHIND BARS between two parts of a map played in goes, used at the goes' start (PLAN.md, "MAP33: the Pair
 // behind bars at the start: the rough version"; third.zs has the goes). The start of part 1 (MAP33's gatehouse S) and
-// box 2, where go 2 begins, have a barred frame each: nobody goes through, USE, sight and shots do. One leaf of the
-// Pair hangs in box 2's from the start and is not to be taken (ajarmap.pair(rusted=)); the other leans by S's.
+// box 2, where go 2 begins, have a frame each, box 2's barred: nobody goes through, sight and shots do. One leaf of the
+// Pair hangs in box 2's from the start and is not to be taken (ajarmap.pair(rusted=)); the other leans by S's. What is
+// fired through from S goes down a lane that no later self can enter, and nowhere else (map_station.py, LANE).
 //
 //  * AjarThirdPair thing (20178, ajarthird.barred), one to a map: args[0] the line id of the near frame (part 1's),
 //    args[1] of the far one (box 2's), args[2] the tag of the AjarShutter of the LOCKER.
-//  * AjarThirdCaged things (20179, ajarthird.caged): a monster in the CAGE, a pen behind bars in part 2 that the far
-//    frame looks onto; args[0] its Doom editor number, facing the thing's angle.
+//  * AjarThirdCaged things (20179, ajarthird.caged): a monster in the CAGE, the end of that lane, behind a
+//    railing; args[0] its Doom editor number, facing the thing's angle.
 //
 //  1. At the start of every go the cage's monsters stand there again, alive, idle and in ambush: they wake when they
 //     see the player straight or are hurt. A door shows them nobody (AjarSense is taken from them: they could not
@@ -32,12 +33,14 @@ extend class AjarTimeHandler
 	int cgFell;                 // how many died at cgEnd in this go (the tests)
 	int prOpened;               // the first tic of this go the Pair was open (-1: not yet)
 	int prShots, prHits, prDealt;       // what the first self fired again in this go, what hit, the damage (the tests)
+	int prHurt;                 // ... and the damage it did to a later self (the tests: none)
+	int prFirst;                // the tic of go 1 the Pair was first open (-1: never): the timetable's
 
 	// ThirdLoaded, last.
 	void PairLoaded()
 	{
 		pairMark = AjarThirdPair(ThinkerIterator.Create("AjarThirdPair").Next());
-		cgDone = cgEnd = prOpened = -1;
+		cgDone = cgEnd = prOpened = prFirst = -1;
 		if (!pairMark) return;
 		let it = ThinkerIterator.Create("AjarThirdCaged");
 		AjarThirdCaged c;
@@ -51,8 +54,9 @@ extend class AjarTimeHandler
 		ClearGroup(cgMon, cgKill, mo);          // gantry.zs
 		cgMon.Clear(); cgKill.Clear();
 		cgEnd = cgDone;
+		if (tgo == 1) prFirst = -1;
 		cgDone = prOpened = -1;
-		cgFell = prShots = prHits = prDealt = 0;
+		cgFell = prShots = prHits = prDealt = prHurt = 0;
 		// what the dead dropped in the cage goes with them
 		Array<Actor> gone;
 		let it = ThinkerIterator.Create("Inventory");
@@ -99,10 +103,14 @@ extend class AjarTimeHandler
 	{
 		if (!pairMark) return;
 		for (int i = 0; i < cgMon.Size(); i++) if (cgMon[i]) cgMon[i].TakeInventory("AjarSense", 1);
+		// nobody walks through from the near side: the bars 16 behind the opening are too near to stop who comes through it
+		// (the engine looks at no lines on the far side of a portal; tried: the player stood in them)
+		Line near = Doors().FindLine(pairMark.args[0]);
+		if (near) near.flags |= Line.ML_BLOCKING;
 		if (prOpened < 0 && PairOpen())
 		{
 			prOpened = ot;
-			if (tgo == 1) FireFrom(mo);         // last.zs: what the player fires is followed from now
+			if (tgo == 1) { prFirst = ot; FireFrom(mo); }       // last.zs: what the player fires is followed from now
 		}
 		if (cgDone >= 0 || !cgMon.Size()) return;
 		if (cgEnd >= 0 && ot >= cgEnd)
@@ -194,9 +202,25 @@ extend class AjarTimeHandler
 		m.vel = (to - m.pos).Unit() * m.vel.Length();
 	}
 
+	// (ThirdSchedule) go 2's timetable: when the first self is at the bars, if he hung the leaf: from that tic to the last
+	// one at which he stands near them.
+	const PAIR_NEAR = 128;
+	void PairSchedule()
+	{
+		if (!pairMark || tgo != 2 || prFirst < 0 || !takes.Size()) return;
+		Line l = Doors().FindLine(pairMark.args[0]);
+		AjarTake t = takes[0];
+		int last = prFirst;
+		if (l) for (int j = prFirst; j < t.x.Size(); j++)
+			if (InPairZone((t.x[j], t.y[j])) && ((t.x[j], t.y[j]) - (l.v1.p + l.delta / 2)).Length() <= PAIR_NEAR) last = j;
+		tLine.Push(String.Format("1 is at the bars  %s to %s", ThirdClock(prFirst), ThirdClock(last)));
+		tColor.Push(Font.CR_YELLOW);
+	}
+
 	// (CommonDamaged) the measure
 	void PairDamaged(WorldEvent e)
 	{
+		if (pairMark && e.DamageSource is "AjarGhost" && e.Thing.player) prHurt += e.Damage;
 		if (pairMark && e.DamageSource is "AjarGhost" && cgMon.Find(e.Thing) < cgMon.Size()) prDealt += e.Damage;
 	}
 }

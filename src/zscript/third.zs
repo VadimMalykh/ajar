@@ -1399,6 +1399,7 @@ extend class AjarTimeHandler
 				else if (!all && start >= 0) { heldFrom.Push(start); heldTo.Push(j); start = -1; }
 			}
 		}
+		PairSchedule();             // bars.zs: first in time
 		// the watched places: when the watched self comes into one
 		for (int w = 0; w < watches.Size(); w++)
 		{

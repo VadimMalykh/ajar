@@ -79454,17 +79454,19 @@ monsters. He may shoot them. In go 2 the leaf is hung again at its tic, he stand
 is dead a locker opens for the second self. All of it is optional: nothing in part 1 depends on it, and without it go 2 fights the cage itself.
 
 **What was built.**
-- `tools/map_station.py`: frame 105 (`F_GATE`) in S's north wall, x 624..688, straight before box 2's glass; frame 106 (`F_BOX2`) in box 2's west wall,
-  y 2400..2464; both floors 0, both mouths with `FRAME_BARS` (AJGRIL to the top of the mouth, `exact="mid"`: S's ceiling beam cuts the mouth in three
-  and the bars must stay one picture). The free leaf leans at (728, 3180), beside S's frame; the other hangs in 106 from the start, rusted
-  (`ajarmap.pair(rusted=1)`: "Rusted to its frame.", nobody takes it down).
-- The cage: (1024, 2368, 1168, 2496) at the east end of box 2's corridor, behind bars, straight across from frame 106 (some 640 from the eye in S); an
-  imp and two zombiemen in a row. From where go 2 comes out the way out's jamb hides it. No way in S, box 2 or the corridor is narrower than before.
-- The locker: the stores' shutter (tag 3387) in box 2's east wall, y 2304..2352, beside the way out, with green armour and two medikits. (First in the
-  south wall: there box 2's own leaf, open, hid it from S.)
+(As it is after the second round, below.)
+- `tools/map_station.py`: frame 105 (`F_GATE`) in S's north wall, x 624..688, straight before box 2's glass; frame 106 (`F_BOX2`) at the west end of the
+  LANE, x 400, y 2456..2520; both floors 0. The bars are in 106's mouth only (`FRAME_BARS`: AJGRIL to the top). The free leaf leans at (728, 3180), beside
+  S's frame; the other hangs in 106 from the start, rusted (`ajarmap.pair(rusted=1)`: nobody takes it down; nobody comes to it either).
+- The lane, (400, 2448, 720, 2544), between S's glass and box 2, and at its end the cage, (720, 2448, 840, 2544), behind a railing 32 high: an imp and two
+  zombiemen, the front two 364 from S's frame. Between the lane and box 2 a pane (`ajartime.glass`): it stops shots and monsters' sight. Past box 2 the lane's
+  side is a wall 16 thick but for `CAGE_GAP`, x 760..824, with a railing: there the second self, in the corridor, and the group see and shoot each other.
+- Box 2 is (400, 2288, 704, 2432), its door with the clock at x 624..688, its way out, 128 wide as before, y 2304..2432; the corridor beyond is 64 lower
+  on the map than it was, as wide.
+- The locker: the stores' shutter (tag 3387) in box 2's south wall, x 544..608, beside the door with the clock, with green armour and two medikits.
 - `src/zscript/bars.zs` (its head has the rules): things 20178 (`AjarThirdPair`) and 20179 (`AjarThirdCaged`), `ajarthird.barred` and `caged`;
   `PairBegin`, `PairTick`, `PairShutter`, the zone for recorded shots (`PairWrites`, `PairThere`: 640 before S's frame, the Pair open) and the aim
-  through the door (`PairSeen`, `PairAim`: within the yard's 15 degrees). Hooks in third, last and common.zs; `GantryClear`'s body is now `ClearGroup`.
+  through the door (`PairSeen`, `PairAim`: within the yard's 15 degrees), the timetable's line (`PairSchedule`). Hooks in third, last and common.zs; `GantryClear`'s body is now `ClearGroup`.
 - `detail33_p1.py`: S's time clock moved from the north wall (the frame is there) to the west wall, y 2640..2768.
 - `mapcheck.py` reads a caged thing's monster (20179) as it does 20176's.
 
@@ -79478,8 +79480,18 @@ is dead a locker opens for the second self. All of it is optional: nothing in pa
   until they are shot at or see a self straight.
 - What still lives at the tic the go before had all of them dead dies then (the yard's rule).
 
-**Shots between the selves** (as everywhere in this level, nothing built for it): a later self's shot through the bars hits the first and does not harm
-him; the first self's repeated shots do hurt a later self who stands in their line (60 health in 99 tics of pistol fire).
+**The second round** (2026-12-27, after Claude on Fable's look at the first round's pictures). The first version had box 2's frame in its west wall, bars in both
+mouths, and the cage behind a third set at the corridor's end, 640 away.
+- The group was small and hidden: now 364 to 400 from S's frame, one set of bars before it, a railing at its feet. S's mouth has no bars; what stops the first
+  self is S's frame line, made to block (`PairTick`). The bars alone do not: they are 16 behind the opening, and the engine looks at no lines on the far side
+  when something crosses a portal; tried at full speed, the player stood in box 2's recess.
+- The first self's repeated shots crossed box 2's floor (75 health in 3 s): now they go down the lane. The gap by the cage is too steep for any line through the
+  frame's mouth (`map_station.py` asserts it), so no rule about harm is needed. Nor can the second self hit the first.
+- "Rusted to its frame." in go 1's picture was the test's: its script used the far frame. A player's USE at S meets S's own frame: it takes his leaf down and
+  hangs it again. MODE 10 now presses USE itself and checks that those words never come.
+- Go 2's timetable: "1 is at the bars  0:02 to 0:29", from the leaf's tic to the last at which he stands within 128 of the frame; nothing when he hung none.
+- From where go 2 comes out the first self is seen at the edge of his frame, some of him behind its jamb (and straight ahead, through both panes, at S's); a few
+  steps on he is seen whole.
 
 **Checks**, on the package of the plain `./build.sh` in the worktree (its own checks passed; `mapcheck.py map_station`: 0 problems):
 - MODE 10 (new: go 1 hangs the leaf and shoots with the player's own pistol, go 2 stands in box 2, go 3 looks on): 32 checks, 0 failed. Go 1: the cage
