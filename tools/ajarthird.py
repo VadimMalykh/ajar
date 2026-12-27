@@ -24,8 +24,6 @@ COMER_T = 20174     # AjarThirdComer: a monster of a part's group there, come wh
 WAY_T = 20175       # AjarThirdWay: a part's way on from its level, a shutter its group's death opens
 SECOND_T = 20176    # AjarThirdSecond: a monster of a window hall's second wave, come with the earlier self on the gantry
 EMPTIED_T = 20177   # AjarThirdEmptied: what lies in this thing's sector is not seen before a go
-PAIR_T = 20178      # AjarThirdPair: a Pair behind bars between part 1's start and box 2 (one to a map)
-CAGED_T = 20179     # AjarThirdCaged: a monster in the cage its far frame looks onto
 FIGHT = 9           # the fight number of the AjarZone over the whole map (the paradox's room)
 
 
@@ -130,19 +128,6 @@ def emptied(m, x, y, go):
     """What lies to be picked up in the sector at x, y is not seen before go
     `go` (gantry.zs): the later self will have taken it."""
     m.thing(x, y, EMPTIED_T, args=(go,))
-
-
-def barred(m, x, y, near, far, locker):
-    """THE PAIR BEHIND BARS at the goes' start (bars.zs): `near` the frame in part 1's start, `far` the one in box 2
-    (line ids; both with bars on their mouths, their floors at one height), `locker` the tag of the AjarShutter that
-    opens when all of the cage (caged()) is dead. Its far leaf hangs from the start, rusted (ajarmap.pair)."""
-    m.thing(x, y, PAIR_T, args=(near, far, locker))
-
-
-def caged(m, x, y, kind, angle=0):
-    """A monster of Doom editor number `kind` in that Pair's cage: alive again at every go's start, idle until it
-    sees the player straight or is hurt."""
-    m.thing(x, y, CAGED_T, angle=angle, args=(kind,))
 
 
 def lock(m, x, y, h, outer, inner, lobby):

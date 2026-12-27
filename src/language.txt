@@ -13,7 +13,4 @@ THIRD_SECOND1 = "The hall below is your second go's fight, and this is its secon
 THIRD_SECOND2 = "Your first self is on the gantry, and the hall's second wave comes.\nWhat was shot from up there is shot again. All of them dead opens\nthe stores beside the steel door.";
 THIRD_SECONDDEAD = "Nothing of the second wave lives: the stores beside the steel door are open.";
 THIRD_SECONDWAIT = "The hall is won: the steel door is open. More of them come with your\nfirst self on the gantry, at %s: all of them dead opens the stores beside\nthe door. The plate on the turbine winds the clock on to them.";
-THIRD_CAGED1 = "Nothing in the cage lives: the locker in there is open.\nThat room is where your second go starts.";
-THIRD_CAGED2 = "Nothing in the cage lives: the locker is open.";
-MAP33_SQUEEZE = "The %s leaf stays in the gatehouse:\nits frame is in this wall.";
 THIRD_WINDHINT = "Your earlier self is %s away.\nThe plate on the wall winds the clock on.";

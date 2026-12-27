@@ -139,8 +139,6 @@ WOUT, WIN_, WLOB = 3377, 3378, 3379                     # the workshop
 CATSHUT, ASHSHUT, PUMPSHUT = 3380, 3381, 3382           # the ways on its win opens: the boiler house's two, the workshop's
 H_YARD, H_WORK, H_R, H_BOIL, H_TOWER = 1, 2, 3, 4, 5    # the window halls' numbers
 F_BLUE, F_VIOLET, F_PINK, F_CACHE = 101, 102, 103, 104  # frames
-F_GATE, F_BOX2 = 105, 106       # the Pair behind bars (TEAL; bars.zs): in the gatehouse S (go 1), in box 2 (go 2)
-LOCKER = 3387                   # box 2's locker (its cage dead opens it)
 
 Y_ROOM, Y_WAY = 0xF2EAD0, 0xFFE070      # part 1: its rooms, and its corridors and doorways (yellow)
 G_ROOM, G_WAY = 0xDCECDA, 0x98EC8C      # part 2 (green)
@@ -150,7 +148,6 @@ COAL = 0x58585C
 STEELC = 0x9CA4AC
 RAIL = dict(mid="AJRAIL", midboth=True, blocking=True, dontpegbottom=True)
 BARS = dict(mid="AJGRIL", midboth=True, blocking=True, dontpegbottom=True)
-FRAME_BARS = dict(BARS, wrapmidtex=True, exact="mid")    # ... to the top of a frame's mouth, 96 high (the picture is 64)
 
 
 class _Holes:
@@ -810,15 +807,8 @@ m.thing(640, 3040, 2001, angle=180)                    # a shotgun
 items(2008, (680, 3100), (600, 3100))
 items(2011, (160, 2640))
 three((0, 2816), (0, 3008), (-1, 0), G, color=Y_ROOM)
-# THE PAIR BEHIND BARS (bars.zs; PLAN.md, "MAP33: the Pair behind bars at the start: the rough version"), S's end:
-# the frame in the north wall (the bars are in box 2's mouth, 32 behind it), straight before box 2's glass (go 2 sees there whether its first self hung the
-# leaf), the free leaf leaning at the wall beside it. The leaf does not leave S: the doorway north has a squeeze's line
-S_MOUTH = ((624, 3200), (688, 3200))
-S_LEAF = (728, 3180)
-ajarmap.recess(m, *S_MOUTH, (0, 1), G, F_GATE, F_BOX2, color=Y_WAY)
 # the doorway north, a corridor, the coal yard
 opening((448, 3200), (576, 3200), (0, 1), G, Y_WAY)
-m.line((448, 3216), (576, 3216), id=ajarmap.SQUEEZE)
 m.sector(rect(448, 3216, 576, 3552), ceil=128, light=170, color=Y_WAY)
 # the yard's lobby, the corridor's last 128 (third.zs, AjarThirdLock): the outer shutter across the corridor
 # (worked from the lobby's side), the inner one at the yard's mouth
@@ -1251,44 +1241,14 @@ def mon2(kind, pts, angle=0, skill=None):
         ajarthird.fallen(m, x, y, 2, kind, angle=angle, **({"skill": skill} if skill else {}))
 
 
-# Box 2 (the player comes out of the door in its south wall, at (656, 2305)) and, along its north side, THE LANE of the
-# Pair behind bars (bars.zs): the barred frame at the lane's west end, the caged group at its east end, some 370 from
-# S's frame. What the first self fires from S goes down the lane and nowhere else: a pane that stops shots stands
-# between it and box 2 (the second self sees the bars, the first self and S through it), and past the box the lane's
-# side is a wall but for CAGE_GAP, by which the second self, in the corridor, and the group see and shoot each other over
-# a railing. No line through the frame's mouth comes out by the gap: it is too steep for one (asserted below).
-BOX2_BOX = (400, 2288, 704, 2432)
-LANE = (400, 2448, 720, 2544)
-CAGE = (720, 2448, 840, 2544)
-CAGE_GAP = (760, 824)                               # x, in the wall y 2432..2448 between the corridor and the cage
-B_MOUTH = ((400, 2456), (400, 2520))
-LOCK_BOX = (544, 2208, 608, 2272)
+BOX2_BOX = (448, 2304, 704, 2544)
 BOX2 = ajarthird.box(m, 2, rect(*BOX2_BOX), ceil=160, light=210, color=G_ROOM)
-ajartime.glass(m, (480, 2560), (672, 2560), (0, -1), G)                     # S and the lane
-ajartime.glass(m, (408, 2448), (696, 2448), (0, -1), G)                     # the lane and box 2
-ajarthird.box_door_at(m, 2, (624, 2288), (688, 2288), (0, -1), G, color=G_WAY)
-opening((704, 2304), (704, 2432), (1, 0), G, G_WAY)
-m.sector(rect(720, 2304, 1024, 2432), ceil=128, light=170, color=G_WAY)
-m.sector(rect(896, 2432, 1024, 3504), ceil=128, light=170, color=G_WAY)
+ajartime.glass(m, (480, 2560), (672, 2560), (0, -1), G)
+ajarthird.box_door_at(m, 2, (544, 2304), (608, 2304), (0, -1), G, color=G_WAY)
+opening((704, 2368), (704, 2496), (1, 0), G, G_WAY)
+m.sector(rect(720, 2368, 1024, 2496), ceil=128, light=170, color=G_WAY)
+m.sector(rect(896, 2496, 1024, 3504), ceil=128, light=170, color=G_WAY)
 opening((896, 3504), (1024, 3504), (0, 1), G, G_WAY)
-m.sector(rect(*LANE), ceil=128, light=224, color=G_WAY)
-m.sector(rect(*CAGE), ceil=128, light=255, color=G_WAY)
-ajarmap.recess(m, *B_MOUTH, (-1, 0), G, F_BOX2, F_GATE, color=G_ROOM)      # (untinted: the bars are brass from both sides)
-m.line(*B_MOUTH, **FRAME_BARS)                      # (the only bars; S's mouth has none)
-ajarmap.pair(m, ajarmap.TEAL, (*S_LEAF, 270), (416, 2488, 0, F_BOX2), rusted=1)
-m.line((720, 2448), (720, 2544), **RAIL)            # the cage: a railing across the lane, one in the gap
-opening((CAGE_GAP[0], 2448), (CAGE_GAP[1], 2448), (0, -1), G, G_WAY)
-m.line((CAGE_GAP[0], 2448), (CAGE_GAP[1], 2448), **RAIL)
-assert (B_MOUTH[1][1] - 2448) * (CAGE_GAP[1] - CAGE_GAP[0]) < 16 * (CAGE_GAP[0] - 400), "a shot from S comes out by the gap"
-for kind, x, y in ((3001, 748, 2472), (3004, 748, 2518), (3004, 784, 2495)):
-    ajarthird.caged(m, x, y, kind, angle=round(math.degrees(math.atan2(2305 - y, 656 - x))) % 360)
-# the locker, in the south wall beside the door with the clock, seen from S past the pane: what go 2 has first much later (a medikit
-# in the gallery, an armour behind VIOLET)
-ajartime.shutter(m, (544, 2288), (608, 2288), (0, -1), G, LOCKER, nomonsters=True, color=G_WAY)
-m.sector(rect(*LOCK_BOX), ceil=96, light=208, color=G_WAY)
-items(2018, (576, 2230))
-items(2012, (562, 2254), (590, 2254))
-ajarthird.barred(m, 560, 2360, F_GATE, F_BOX2, LOCKER)
 mon2(3004, [(960, 2800), (960, 3200)], angle=270)
 mon2(3001, [(960, 3000), (960, 3400)], angle=270)
 items(2008, (940, 2560), (980, 2560))
@@ -2048,11 +2008,9 @@ def part_of(x, y):
     return None
 
 
-CAGE_SECS = {sec_at(780, 2500), sec_at(560, 2500)}         # (the cage and the lane before it: nobody comes in)
-assert all(m.sectors[i]["floor"] == m.sectors[S]["floor"] and not any(i in got for got in PARTS.values()) for i in CAGE_SECS)
 # each sector's part, for the tests (map33.zs reads it: user_part)
 for i, sec in enumerate(m.sectors):
-    p = next((q for q, got in PARTS.items() if i in got), 2 if sec["id"] == RT or i in CAGE_SECS else 0)
+    p = next((q for q, got in PARTS.items() if i in got), 2 if sec["id"] == RT else 0)
     if p:
         sec["raw"]["user_part"] = p
 
@@ -2409,7 +2367,7 @@ def walk_lengths(step=16):
         raise AssertionError(("no walk", a, b))
 
     legs = {1: [((384, 2640), (3330, 3880)), ((3330, 3880), (FRAME_B[0] + 32, 4200)), ((2272, 4960), (4880, 3300)), ((4880, 3300), PLATE1)],     # (over the yard's terrace)
-            2: [((656, 2320), PLATE2)],
+            2: [((576, 2400), PLATE2)],
             3: [((192, 2400), (1400, 1860)), ((1400, 1860), (2790, 1440)), ((2976, 1888), (4800, 1580)),
                 ((4800, 1580), (4700, 2176)), ((4700, 2176), (8384, 2300)), ((8384, 2300), CONSOLE_AT)]}
     # (part 3: onto the yard's corner piece and its ledge, back to the duct stairs; the last: through the gate, across L,

@@ -2094,6 +2094,11 @@ figure goes, the capsule door's look, RED leaving his hands, sound through the m
   "the goes help each other", below, as one thing, and put to Vadim: "MAP33: the Pair behind bars, "the door hung
   for you": the design, as put to Vadim", at the end; a rough version played 2026-12-23: "No, I don't like it"
   ("MAP33: the Pair behind bars: played and refused", at the end): taken out, the item stays owed with no design.
+  **A second design, at the start (the gatehouse S and box 2), played 2026-12-27 and refused too**: "I don't like
+  that idea, let's throw it. At least as it's implemented; maybe idea itself is not bad, but this way it's not
+  working" ("MAP33: the Pair behind bars at the start: played and refused", at the end): taken out. The item stays
+  owed with no design; whoever takes it up reads both refusals first: twice a later self had to wait at a door for
+  an earlier one, and nobody waits.
 - ~~**C: wrecks and scorched walls on the turbine hall's floor as go 1 sees it** from the gantry (the outline check:
   the outline has "bodies, wrecks, scorched walls"; built: the bodies at the posts). To solve first: the look
   and the detail pass are the same in every go ("nothing moves"), and this is seen in one go only.~~ Built
@@ -79507,3 +79512,39 @@ mouths, and the cage behind a third set at the corridor's end, 640 away.
 
 **Not done:** the model, the other modes (1 to 5 and 7), the renderers' and decor checks. Nothing
 is built for go 3, which sees the first self at the bars from afar through box 3's glass.
+
+## MAP33: the Pair behind bars at the start: played and refused (Vadim, 2026-12-27)
+
+Vadim played the second round's rough version from the worktree (the section before this one). In go 1 he hung the
+leaf, shot the caged three and saw the locker open: "So what the idea? I killed monsters and see that something
+opened, right?" Told what go 2 shows: "No, it's not working, because I see as go 1 killed them, but in go 2 they
+alive again. It doesn't make sense." Asked whether his first self had shot them in go 2: "No, I didn't my first shot
+them (or maybe I didn't wait long enough, it's difficult to say now)". His word on it: **"anyway, I don't like that
+idea, let's throw it. At least as it's implemented. Maybe idea itself is not bad, but this way it's not working."**
+
+**Why it failed** (Claude on Fable; his play showed it, the scripted runs could not). In go 2 the caged group lives
+until the tic at which self 1 shot it. The script's self 1 is at the bars at 0:02; a player looks round S first and
+is there after half a minute or more, and in go 2 he has no reason to stand in box 2 that long. He walks on, and
+what he has seen is monsters he killed alive again, with no payoff. The timetable's line ("1 is at the bars 0:02
+to 0:29") does not hold anyone there. Go 1 itself gives no hint that the box behind the bars is where he stands
+next.
+
+**The same fault as the first try's (2026-12-23), in another place: a later self must wait at a door for an
+earlier one.** Outside the gantry and the last hall, which have their shared fire already, the level has no moment
+at which two selves are bound to be side by side: by the clock the later self is ahead wherever two parts are near,
+and at the start, where the clocks agree, the earlier self's deed comes when the player gets to it, not at tic 0.
+A third design has to answer that first: a deed that is forced into the first seconds (the door open from tic 0
+and the caged firing on self 1 at once was thought of, not built: then no door is hung and it is a barred window),
+or a result that the later go finds done when it comes, whatever the clock says. A rough version is to be timed by
+a hand's pace, not by the script's.
+
+**Taken out in this task**: every file but PLAN.md is as main has it (frames 105 and 106, `src/zscript/bars.zs`,
+the lane, cage and locker in `tools/map_station.py`, modes 10 to 12, the timetable's line). The commits 73028ee5 to
+cd879dd3 stay in the history for the parts that worked in the engine: bars in one frame's mouth only, with the other
+frame's line blocking the walk; a railed firing lane behind a pane that stops shots, so that a self's replayed fire
+cannot reach the later self; a new zone for recorded shots at the start, re-aimed as the yard's; a group that comes
+alive again in the later go and dies by the replayed shots; a bay opened by the group's death in any go; a door kept
+in its room by the doorway rule; the caged not seeing through the open door until shot at. Not found: why a USE
+press of 3 tics at S's frame was sometimes lost (12 tics always worked).
+
+The item "the Pair behind bars between two parts" stays owed with no design (Owed, MAP33).

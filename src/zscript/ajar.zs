@@ -1695,16 +1695,9 @@ class AjarHandler : EventHandler
 			Line l = level.lines[i];
 			if (!carried) { l.flags &= ~Line.ML_BLOCK_PLAYERS; continue; }
 			l.flags |= Line.ML_BLOCK_PLAYERS;
-			if (squeezeSaid && level.time - squeezeSaid < 105) continue;
-			// a map may have words of its own: <MAPNAME>_SQUEEZE of LANGUAGE, %s the door's name (MAP33's gatehouse). They
-			// are said by the place: a player walking straight at a line is not always left with it as his BlockingLine
-			string key = level.mapname.MakeUpper() .. "_SQUEEZE", own = StringTable.Localize("$" .. key);
-			bool words = own != key && own != "";
-			Vector2 d = mo.pos.xy - (l.v1.p + l.v2.p) / 2, u = l.delta.Unit();
-			if (words ? abs(d dot (u.y, -u.x)) > mo.radius + 2 || abs(d dot u) > l.delta.Length() / 2
-				: mo.BlockingLine != l || d.Length() > 56) continue;
+			if (mo.BlockingLine != l || level.time - squeezeSaid < 105) continue;
+			if ((mo.pos.xy - (l.v1.p + l.v2.p) / 2).Length() > 56) continue;
 			squeezeSaid = level.time;
-			if (words) { Say(String.Format(own, carried.Label())); continue; }
 			Say("The " .. carried.Label() .. " door will not go through here.\nYou would have to leave it behind.");
 		}
 	}
@@ -1899,8 +1892,8 @@ class AjarHandler : EventHandler
 		if (!mode || !mo) return;
 		int t = testTic++;
 		if (t == 1) HomeFramesSaid();
-		if (t % 35 == 0)       // (MAP32's played demonstration, mode 20, is watched, MAP33's 12 played by hand: not on the screen)
-			Console.PrintfEx(mode == 20 || (mode == 12 && level.mapname ~== "MAP33") ? PRINT_HIGH | PRINT_NONOTIFY : PRINT_HIGH, "AJARTEST t=%d pos=(%d,%d,%d) carried=%s", t, mo.pos.x, mo.pos.y, mo.pos.z, carried ? carried.Label() : "-");
+		if (t % 35 == 0)       // (MAP32's played demonstration, mode 20, is watched: not on the screen)
+			Console.PrintfEx(mode == 20 ? PRINT_HIGH | PRINT_NONOTIFY : PRINT_HIGH, "AJARTEST t=%d pos=(%d,%d,%d) carried=%s", t, mo.pos.x, mo.pos.y, mo.pos.z, carried ? carried.Label() : "-");
 		if (level.mapname ~== "ENG") return;       // the engine tests have their own handler (engtest.zs)
 		if (AjarDoomLab.Lab()) return;             // and the Doom door lab, in Doom II's own MAP22 (doomlab.zs)
 		if (level.mapname ~== "ONESIDE") return;   // so has the one-sided doorway lab (oneside.zs)

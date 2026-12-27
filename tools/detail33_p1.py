@@ -48,12 +48,11 @@ def s_feats(S, feats):
 
 
 def s_after(S, X):
-    # the key cabinet behind the counter (west wall), the time clock and card racks (west wall; the north wall by the
-    # doorway, where they were, has the barred frame of the Pair: map_station.py, S_MOUTH),
+    # the key cabinet behind the counter (west wall), the time clock and card racks (north wall, by the doorway),
     # two radiators (east wall, clear of picture 2)
     assert X.recess((0, 3056), (0, 3184), (-1, 0), 24, 40, 168, room=(8, 3120), face=("PH", {}), wall=("NW", {}),
                     ctex="NB", ftex="NB") is not None, "the key cabinet"
-    assert X.recess((0, 2640), (0, 2768), (-1, 0), 16, 32, 160, room=(8, 2704), face=("TC", {}),
+    assert X.recess((608, 3200), (736, 3200), (0, 1), 16, 32, 160, room=(672, 3192), face=("TC", {}),
                     wall=("NW", {}), ctex="NB", ftex="NB") is not None, "the time clock"
     for ya, yb in ((2624, 2752), (3104, 3168)):
         assert X.recess((768, ya), (768, yb), (1, 0), 16, 32, 96, room=(760, (ya + yb) // 2), face=("RA", {}),
@@ -72,8 +71,8 @@ CORRIDORS = [
     ((7296, 3456, 8192, 3584), "n", True, True, True),
     # part 2: box 2's corridors, the gallery's way down, the workshop's corridor and lobby, to the yard, the
     # mezzanine's corridor, the passage to stand 2
-    ((720, 2304, 1024, 2432), "s", True, True, True),
-    ((896, 2432, 1024, 3504), "w", True, True, True),
+    ((720, 2368, 1024, 2496), "s", True, True, True),
+    ((896, 2496, 1024, 3504), "w", True, True, True),
     ((3712, 3216, 3840, 3504), "e", True, True, True),
     ((2960, 3104, 3840, 3216), "n", True, True, True),
     ((2752, 3104, 2944, 3216), None, False, True, True),        # the workshop's lobby (WLOB)
