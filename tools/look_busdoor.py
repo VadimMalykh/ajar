@@ -1,7 +1,8 @@
 """The bus's doorways (task bus-doorways, 2026-12-26; PLAN.md, "Look: MAP28", "The bus's doorways"): how the end of a fixed
 doorway in a bus's side looks (ajarmap.doorway(a_bus=, b_bus=); MAP29's turn, map_secondfix), on every map with the bus at
-once: MAP10, MAP22, MAP28, MAP29, MAP30. The switch AJAR_BUSDOOR:
-  unset, 0   as it was: the doorway's plain pale stone. Nothing here runs and no picture is drawn
+once: MAP10, MAP22, MAP28, MAP29, MAP30. Vadim's pick, 2026-12-27: look 1. The switch AJAR_BUSDOOR:
+  unset  look 1
+  0  as it was: the doorway's plain pale stone. Nothing here runs and no picture is drawn
   1  "The bus's own door"   the livery round the reveals, a rubber edge, a ribbed step with a yellow nosing, a grab rail
   2  "Dark well"            the unlit inside: near-black riveted steel, a ring of it before the portal, a worn step
   3  "The line's frame"     mahogany and gilt let into the side with a shadow gap, as LINE 2's mouth in MAP28's foyer
@@ -11,7 +12,12 @@ An end is dressed in two steps. end(), when the doorway is made: the rooms betwe
 the look's soffit, floor and light (a block bus's heads take a room's ceiling flat when bus_body makes them). late(), when
 the map is written (udmf.Map.late, after bus_body and every look): the pictures on the reveals, each one picture from the
 face to the portal line however many rooms the way in has, and the body (BusDoorBody, src/zscript/busdoor.zs): a model
-which nothing touches, so that no way is narrower. No door, frame, line id, tag or thing of the level is moved."""
+which nothing touches, so that no way is narrower. No door, frame, line id, tag or thing of the level is moved.
+
+A doorway behind a shutter that is down at the map's start (end(front=): MAP29's door 4 on the 13th, LINE 2 and LINE 5 in
+MAP28) is not told from the bus's other doors while it is down: what stands before the shutter is in the map as with 0,
+and the look's flats and pictures are written beside it (user_bd...), for the body to put there, and to show itself, while
+the shutter is up (busdoor.zs)."""
 import os
 
 T = 20405                               # BusDoorBody
@@ -22,7 +28,7 @@ BODIES = {}
 
 
 def setting():
-    v = (os.environ.get("AJAR_BUSDOOR") or "0").strip()
+    v = (os.environ.get("AJAR_BUSDOOR") or "1").strip()
     assert v in ("0", "1", "2", "3"), f"AJAR_BUSDOOR={v}: unset, 0, 1, 2 or 3"
     return int(v)
 
@@ -62,19 +68,26 @@ def rooms(m, p1, p2, into, deep):
     return sorted(out, key=lambda r: r[1])
 
 
-def dress(m, p1, p2, into, livery, w, floor):
+def dress(m, p1, p2, into, livery, w, floor, front=0):
     """The look's soffit, floor and light in the rooms of a way in w deep from its mouth p1-p2 (the map's coordinates), and
-    the names of what late() hangs in it: the pictures are drawn before the maps are written (build_gen.py)."""
+    the names of what late() hangs in it: the pictures are drawn before the maps are written (build_gen.py). The rooms
+    within `front` of the mouth stay as they are and only carry the look (busdoor.zs), under a head of their own."""
     way = rooms(m, p1, p2, into, w)
     assert way and way[0][1] == 0 and way[-1][2] == w, (p1, p2, way)
     face = {(0, 1): "S", (0, -1): "N", (1, 0): "W", (-1, 0): "E"}[tuple(into)]
-    for i, *_ in way:
+    assert not front or any(r[2] == front for r in way), (p1, p2, front, way)
+    for i, _, d2, *_ in way:
         s = m.sectors[i]
-        s.update(ctex=tex("S", livery, 16), ftex=tex(floor, livery, w, face))
-        if LIGHT[N] is not None:
-            s["light"] = min(s["light"], LIGHT[N])
+        ctex, ftex = tex("S", livery, 16), tex(floor, livery, w, face)
+        light = s["light"] if LIGHT[N] is None else min(s["light"], LIGHT[N])
         # the floor's picture begins at the mouth
         pan = (-min(p1[0], p2[0]) % 64, p1[1] % 128) if into[1] else (-p1[0] % 128, max(p1[1], p2[1]) % 64)
+        if d2 <= front:
+            s["raw"] = dict(s["raw"], user_bdceil=ctex, user_bdfloor=ftex, user_bdlight=light, user_bdx=float(pan[0]),
+                            user_bdy=float(pan[1]))
+            s["d_ownhead"] = 1
+            continue
+        s.update(ctex=ctex, ftex=ftex, light=light)
         s["raw"] = dict(s["raw"], xpanningfloor=float(pan[0]), ypanningfloor=float(pan[1]))
     for side in "LR":
         tex("R", livery, w, side)
@@ -115,10 +128,11 @@ def upright(name):
     return gfx_busdoor.halved(gfx_busdoor.picture(N, *USED[name])[0]).png()
 
 
-def end(m, m1, m2, into, livery, *, behind=0, head="plate", line=0):
+def end(m, m1, m2, into, livery, *, behind=0, head="plate", line=0, front=0):
     """Dress the doorway's end whose recess has its mouth at m1-m2 (as given to ajarmap.recess), `behind` the bus's face.
     `head`: "plate" where the piece of the bus over the door carries a route plate, "plain" where it carries none (then
-    looks 1 and 3 put `line`'s number there)."""
+    looks 1 and 3 put `line`'s number there). `front`: the doorway has a shutter or a blind that is down at the map's start,
+    its face this far behind the bus's: the look is only there while it is up (0: none)."""
     if not N:
         return
     P = getattr(m, "P", tuple)
@@ -127,18 +141,19 @@ def end(m, m1, m2, into, livery, *, behind=0, head="plate", line=0):
     p1, p2 = back(P(m1)), back(P(m2))
     w = behind + 16
     assert into[0] == 0, "a bus's face looks south or north"
-    dress(m, p1, p2, into, livery, w, "F")
+    dress(m, p1, p2, into, livery, w, "F", front)
     body(livery, w, head, line)
     mid = ((p1[0] + p2[0]) / 2 - into[0] * 2, (p1[1] + p2[1]) / 2 - into[1] * 2)
 
     def put(m):
-        late(m, p1, p2, into, livery, w)
-        m.thing(*mid, T, angle=270 if into[1] > 0 else 90, args=(body(livery, w, head, line),))
+        late(m, p1, p2, into, livery, w, front)
+        m.thing(*mid, T, angle=270 if into[1] > 0 else 90, args=(body(livery, w, head, line), front))
     m.late.append(put)
 
 
-def late(m, p1, p2, into, livery, w):
-    """The pictures on the reveals of a way in, and on the wall round a squeeze's hole."""
+def late(m, p1, p2, into, livery, w, front=0):
+    """The pictures on the reveals of a way in, and on the wall round a squeeze's hole. Within `front` the reveals keep
+    their own and carry the look's (user_bdtex, and how far along and down it is laid on the room's side)."""
     along = ((p2[0] - p1[0]) / 64, (p2[1] - p1[1]) / 64)
     at = lambda s, d: tuple(round(v) for v in (p1[0] + along[0] * s + into[0] * d, p1[1] + along[1] * s + into[1] * d))
     corners = {v for poly in m.polys for v in poly} | m.cuts
@@ -158,13 +173,32 @@ def late(m, p1, p2, into, livery, w):
         own.update(dict(lower=name, lowery=BUS_H - DOOR_H, upper=name, exact="lower") if block else dict(mid=name, exact=True))
         for u, v in zip(on, on[1:]):
             m.lineprops[frozenset((u, v))] = dict(own)
+
+    def carry(a, b, name, whole, i):
+        """As lay, for the lowers of the room i (a block bus's), but only written beside what is there."""
+        k = 0 if a[0] != b[0] else 1
+        lo, hi = sorted((a, b), key=lambda v: v[k])
+        on = sorted((v for v in corners if v[1 - k] == a[1 - k] and lo[k] <= v[k] <= hi[k]), key=lambda v: v[k])
+        poly = m.polys[i]
+        up = [q[k] > p[k] for p, q in zip(poly, poly[1:] + poly[:1]) if p[1 - k] == q[1 - k] == a[1 - k]]
+        assert len(up) == 1 and on[0] == lo and on[-1] == hi, (a, b, on, poly)
+        was = m.lineprops.get(frozenset((a, b)), {})
+        for u, v in zip(on, on[1:]):
+            x = u[k] - min(e[k] for e in whole) if up[0] else max(e[k] for e in whole) - v[k]
+            own = m.lineprops.get(frozenset((u, v)), was)
+            assert "sideuser" not in own and "special" not in own, (u, v, own)
+            m.lineprops[frozenset((u, v))] = dict(own, sideuser=dict(user_bdtex=name, user_bdx=float(x),
+                                                                     user_bdy=float(BUS_H - DOOR_H)))
     right = along[0] * into[1] - along[1] * into[0] > 0          # p2 at the right of who goes in
     for i, d1, d2, s1, s2 in way:
         block = m.sectors[i].get("d_bus") == "room"
+        assert d2 > front or block and (s1, s2) == (0, 64), (p1, p2, front, "a shutter in a bus that is no block")
         for s in (s1, s2):
             side = "R" if (s == s2) == right else "L"
             edge = 0 if s < 32 else 64
-            if (s1, s2) == (0, 64):
+            if d2 <= front:
+                carry(at(s, d1), at(s, d2), tex("R", livery, w, side), (at(edge, 0), at(edge, w)), i)
+            elif (s1, s2) == (0, 64):
                 lay(at(s, d1), at(s, d2), tex("R", livery, w, side), (at(edge, 0), at(edge, w)), block)
             else:                                                # a squeeze: its own sides
                 lay(at(s, d1), at(s, d2), tex("R", livery, w, side), (at(s, 0), at(s, w)), block)

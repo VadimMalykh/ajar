@@ -531,7 +531,7 @@ def outside_src(lb):
                           ctex=SKY_MARK, side=side, raw=raw)
     pan = dict(ypanningfloor=32.0)          # (the square's flats are laid from its own origin: y 32 off the lobby's)
     ax1, ay1, ax2, ay2 = SQUARE_ARCH
-    look = look_busdoor.arch("E", ax1 + lb.dx, ay1 + lb.dy, 176)            # (AJAR_BUSDOOR; unset: the pale arch)
+    look = look_busdoor.arch("E", ax1 + lb.dx, ay1 + lb.dy, 176)            # (AJAR_BUSDOOR; 0: the pale arch)
     sec(SQUARE_ARCH, 0, look["ftex"] if look else "AJARCHF", look["light"] if look else 176, raw=look["raw"] if look else pan)
     sec((x1, ay1, ax1, ay2), 144, "AJTRIMF", 170, side="AJARCH")         # the facade 144 high, the arch's jambs
     sec((ax2, ay1, x2, ay2), 144, "AJTRIMF", 170, side="AJARCH")

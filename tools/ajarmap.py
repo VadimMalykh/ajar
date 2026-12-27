@@ -390,9 +390,9 @@ def doorway(m, n, a1, a2, a_out, a_floor, b1, b2, b_out, b_floor, *, a_color=Non
     Underneath it is a door without a leaf, fixed in its frame (door thing
     args[3]), so monsters, shots and lodgers treat it like any hung door.
 
-    `a_bus`, `b_bus`: that end is in a bus's side (bus()): dict(livery=, and behind=, head=, line= as
+    `a_bus`, `b_bus`: that end is in a bus's side (bus()): dict(livery=, and behind=, head=, line=, front= as
     look_busdoor.end has them), and wears the look of the bus's doorways (AJAR_BUSDOOR, tools/look_busdoor.py)
-    on every map with the bus alike; with the switch unset it is the plain opening as before. The other end's recess
+    on every map with the bus alike; with AJAR_BUSDOOR=0 it is the plain opening as before. The other end's recess
     wears it too, unless the map dresses that end itself (`own_far`: LINE 2's mouth in MAP28's foyer)."""
     recess(m, a1, a2, a_out, a_floor, 150 + n, 250 + n, color=a_color, arch="frame", trim=trim)
     if a_bus:
@@ -1022,7 +1022,7 @@ def bus_body(m, x, y, *, sky, tag, control, floor=0, livery="B", stub_sky=True):
                 s["ctex"] = "F_SKY1"
             s["d_bus_stub"] = 1
             continue
-        k = (s["ceil"], s["ctex"], s["light"], s["wall"])
+        k = (s["ceil"], s["ctex"], s["light"], s["wall"]) + ((i,) if s.get("d_ownhead") else ())   # (look_busdoor.dress)
         if k not in heads:
             heads[k] = tag + len(heads)
         ids = str(s["raw"].get("moreids", "")).split()
@@ -1058,7 +1058,7 @@ def bus_body(m, x, y, *, sky, tag, control, floor=0, livery="B", stub_sky=True):
             own = m.lineprops[frozenset((a, b))]
             if own.get("mid") == PLATE_JAMB:                    # a frame's jamb with the plate (recess(plate="jamb")):
                 own.update(lower=own.pop("mid"), lowery=BUS_H - DOOR_H)     # laid from the lintel, as in a wall
-    for k, ((bottom, flat, light, wall), t) in enumerate(sorted(heads.items(), key=lambda kv: kv[1])):
+    for k, ((bottom, flat, light, wall, *_), t) in enumerate(sorted(heads.items(), key=lambda kv: kv[1])):
         cx, cy = control[0], control[1] + 96 * k
         m.sector(rect4(cx, cy, cx + 64, cy + 64), floor=bottom, ceil=floor + BUS_H, light=light, wall=wall,
                  ftex=flat, ctex=BUS_ROOF)

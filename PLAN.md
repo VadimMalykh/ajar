@@ -564,6 +564,7 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP22 "Day Return"
 
+- **A thin red upright line at door 2 of the bus on the 13th**, seen in main on 2026-12-27, not mended.
 - ~~**MODE 28 fails one check, on main's package too** (seen 2026-12-25, task `map22-key2-needed`):
   `bonesNowWhereEachFell`, one body 7.5 and 4.4 off in two runs of the task's build, two bodies up to 42.9 off on
   main's package of that day. Not from the bolted door; cause not looked for. To do: find whether the bodies NOW
@@ -1580,8 +1581,8 @@ builds it:
     identical; MAP28 MODE 3: 140, 5: 16, 7: 102, 9: 66, 10: 127, 14: 16, 31: 27, each 0 failed). ~~**Waiting for Vadim's word**: the row for the bus's pale
     doorway recesses, and the three faults of main in MAP28's views named above.~~ **Vadim, 2026-12-26: both.** The three faults are mended (task
     `map28-faults`: the cellar's crates wear whole labels, the shop's walls inside the breach are lit evenly and aged, the covered way's end is
-    lit; "MAP28: three faults of main in its views", at the end). The doorways' row: task `bus-doorways` (three looks behind `AJAR_BUSDOOR`, unmerged
-    until he has picked). Seen in the mend's pictures and left: the wall with the clock at the back lane's end (the halt's wall, no part of the
+    lit; "MAP28: three faults of main in its views", at the end). The doorways' row: task `bus-doorways` (three looks behind `AJAR_BUSDOOR`): **built with
+    look 1, "the bus's own door", his pick of 2026-12-27** ("Look: MAP28", "The bus's doorways"). Seen in the mend's pictures and left: the wall with the clock at the back lane's end (the halt's wall, no part of the
     lane's look) is clean brick forty years on, beside walls that are all aged now.
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - ~~Its ammunition is short from a pistol start~~ (counted 2026-12-25: by 134 shells' worth at a fair aim). Mended 2026-12-25 (task `map28-pistol-start`: a
@@ -78927,7 +78928,7 @@ Left as they are: the walls inside the lane's breach (views 27, 28, 30) are the 
 brick as in the shop THEN; no slot reaches them, and the stripes on them are main's fault. Main's three faults in these views (the
 crates' cut labels, 7 to 9; those stripes; the black area at the covered way's end, 33 and 37) are mended since (task `map28-faults`,
 "MAP28: three faults of main in its views", at the end: the shop's inner walls have a slot `inner` now); the row for the bus's pale
-doorway recesses is task `bus-doorways`.
+doorway recesses is task `bus-doorways` (look 1 picked 2026-12-27, built).
 
 **Checks of the picks** (2026-12-26, MAP28 and MAP07 made alone and put into main's package of 92513498; no full build yet).
 - `AJAR_LOOK28=0`: MAP28, MAP07 and MAP29 main's, byte for byte. The switch unset: MAP07 and MAP29 main's, byte for byte.
@@ -79056,8 +79057,8 @@ so that a slope lies right at both times.
   session's scratchpad copy of the out dir). The rows of looks (road, cellar, lane, way, store) hold "as it is"
   and looks 1 to 3 since 2026-12-26; a row for the bus's pale doorway recesses is not begun and waits for Vadim's word.
 - The bus's doorways (task bus-doorways, 2026-12-26): three looks for the pale recesses of the bus's fixed doorways, a row on
-  the board; Vadim's pick is waited for, nothing of it is merged before.
-  - The switch `AJAR_BUSDOOR`: unset or 0 every map as main; 1, 2, 3 a look, on every map with the bus at once: MAP10 (5
+  the board. **Vadim's pick, 2026-12-27: look 1, "the bus's own door"**: built in as the default; 2 and 3 stay behind the switch.
+  - The switch `AJAR_BUSDOOR`: unset look 1; 0 every map as it was before the looks; 1, 2, 3 a look, on every map with the bus at once: MAP10 (5
     doorways), MAP22 (6 at each time), MAP28 (LINE 2 and 5), MAP29 (door 4, the turn's, both times), MAP30 (3 at two times each).
     It acts in `tools/look_busdoor.py`: `end()` for a bus's end, `far()` for the recess at the doorway's other end (seen from
     the bus as the second half of the same way in), called by `ajarmap.doorway(a_bus=, b_bus=, own_far=)` and by MAP29's
@@ -79076,9 +79077,25 @@ so that a slope lies right at both times.
   - Weak points. All: the bus's other doors (shut blinds, frames) keep their pale steel or stone beside it. 1: the quietest, from the
     road it hardly shows but for the step and the plate. 2: MAP30's deep ways in go nearly black, NOW and AFTER most of all. 3: it is
     furniture on a bus, and it is the look whose posts stand widest, up to MAP28's route boards.
-    1, 2, 3 in MAP29 on the 13th: door 4 wears the look while its shutter is still down, and so is told from the plain ones before
-    the turn opens it (its shutter is darker than the others in main too).
-  - The views: `PK3=<package> tools/busdoor_shots.sh <out> [MAP28 MAP22 MAP30 MAP10 MAP29]` (BusDoorTest, MODE 61: each doorway
+    (MAP29's door 4 on the 13th wore the look while its shutter was still down: mended with the pick, next.)
+  - **A doorway behind a shutter keeps the look back while it is down** (2026-12-27, with the pick). MAP29's door 4 on the 13th must not be told
+    from the bus's other doors before the turn opens it. `look_busdoor.end(front=)`, how far the shutter's face stands behind the bus's:
+    what lies before it (the floor, the soffit, the two reveals) is in the map as with 0, under a head of its own (`ajarmap.bus_body`,
+    `d_ownhead`), and only carries the look's pictures beside it (`user_bd...` on the sector and the sides). `BusDoorBody` (args[1], the same
+    depth) measures the room under the shutter each tic: 90 or more, it shows itself, the plate with it, and puts those pictures on; less, it hides
+    and puts back what was there. In the turn that is the tic the doorway opens in, or the next.
+    Found with such a shutter besides, and treated the same: **LINE 2 and LINE 5 in MAP28** (`front=4`), whose blinds are down at the start,
+    go up while the line runs and come down again; the look comes when the blind is right up and goes when it starts down. None in
+    MAP10, MAP22, MAP30, nor at MAP29's NOW: their doorways stand open from the start.
+    How it was checked (a full quick build, unset, at the pick's code; its own checks passed: sprite names, squarecheck, doorfacecheck):
+    - the wads of MAP10, MAP22 and MAP30 are byte for byte those of look 1's build before; against main's package only the five bus maps,
+      `textures.txt`, `mapinfo.txt`, `zscript.zs` and MAP22's baked lobbies differ, none is gone.
+    - MODE 62 (`busdoortest.zs`, cfg `smoke_BUSDOOR.cfg`): four views of each such doorway (straight on, close from both sides, along the
+      road) shut, then open, in MAP28 shut again; the same with main's MAP28 and MAP29 wads (the bus as with 0) put into the same package. MAP29
+      shut: two views the same picture, the two close ones 2 pixels apart on an edge; MAP28 shut and shut again: at most 2 pixels.
+      Open: the look whole, N4, 2 and 5 on their plates.
+    - `AJAR_BUSDOOR=0`: the five maps made again, and the lobbies' pictures, are main's bytes.
+    - Walked, 0 failed: MAP29 MODE 6 (86 checks, its day 83), 19 (the doorway shut, then opened: 56), MAP28 MODE 3 (140), 7 (102).  - The views: `PK3=<package> tools/busdoor_shots.sh <out> [MAP28 MAP22 MAP30 MAP10 MAP29]` (BusDoorTest, MODE 61: each doorway
     straight on from 200, or 160 where bus 20's second door has less, and close from the side), 40 views in the first three maps; `tools/busdoor_shots.py sheets` lays the looks side by side.
   - The board's row "The bus's doorways" is the last of `tools/board28_rows.json` (pictures `bus/l<look>/view_NN.jpg`);
     `tools/board28_page.py` since takes a picture that is not on the disk as one the published page has, and names it.
@@ -79095,7 +79112,7 @@ so that a slope lies right at both times.
       69), 5 (64), 17 (2); MAP10 4 (31); MAP29 6 (86, its day 83). Each look also MAP28 MODE 3 (140) and 7 (102).
     - mapcheck, thingcheck, itemcheck, problems as main: MAP10 15, 1, 0; MAP22 34, 0, 1; MAP29 2, 1, 0; MAP30 8, 0, 2;
       MAP28 16, 0, 2 (its generator needs `map_hinges7` imported first).
-    - Unset (a full quick build at f78463e3, passed): of main's 8,896 entries 8,894 the same bytes, `mapinfo.txt` and `zscript.zs`
+    - Unset, which was then as 0 (a full quick build at f78463e3, passed): of main's 8,896 entries 8,894 the same bytes, `mapinfo.txt` and `zscript.zs`
       longer by the lines of the two new classes, whose files are the two new entries; the classic package the same.
     - After these builds only the plate over MAP29's door 4 was mended, "4" to "N4" as its board says: seen in the game with that
       one model put into look 3's package; no full build since.
