@@ -79372,3 +79372,10 @@ checkers' two lists below.
   checkers' lists of what is no pick-up and may touch a wall (`mapcheck.py` ON_WALL, `itemcheck.py` SKIP).
 - Four pairs of pictures from the same places in MAP25 AFTER and at MAP26's start (looked at): rim, leaf, ring pull, niche and megasphere on
   the same pixels, the colour of the air apart. From (128, 900) north the pillar hides most of the hatch in both maps; NOW is bare.
+
+**The last round (2026-12-27, on the package packed at 537fc2f2, main with depot-room in it).** `pkgdiff.py` against main's
+packages: classic, MAP25.wad alone (3 sectors and one thing 20907 more, one wall line split); plain, `mapinfo.txt`,
+`zscript/map25.zs`, `zscript/onside.zs`. mapcheck 15 against main's 14 (the niche's SLOT line), thingcheck 4 and 4, itemcheck 0
+and 0. Smoke MAP25: MODE 4 17 checks, 14 9, 19 13, 21 59, none failed; 22 and 30 to their end (views); MODE 68 91 checks, none
+failed, out by the exit after 34.5 minutes. No script error in any log. The comparison shots' time label read YOUR OWN TIME
+in the hall AFTER: the shots' own warp, which does not set the time; in play it is 40 YEARS ON (`timelabel.zs`), as MAP26's.
