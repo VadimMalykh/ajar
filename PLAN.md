@@ -79373,3 +79373,15 @@ full build):
   MAP28 18 things fewer (the lamps) and none new; all lines with a special or an id as main's by place, facing and every field. MAP03 and MAP05 made
   after MAP28 are the package's, record for record.
 - The pictures on the station's walls against the same map with no cut at all: the windows, the fronts and the train's sides and end whole.
+
+**The last round** (packed at cd08e04e with main ab48fa3f in; every run on that package, both files loaded):
+- `pkgdiff.py` against main's packages: `ajar.pk3` MAP28, `mapinfo.txt`, `map28dress.zs` and AJ8MA0 differ, AJ8MB0 gone, the other 9,038 entries identical (every
+  other map byte for byte); `ajar-classic.pk3` identical, all 495.
+- MAP28 smoke, 0 failed in each: MODE 3 140 checks, 5 16, 7 102, 9 66, 10 127, 14 16, 31 27. MODE 54, the fought walk, once: to the end,
+  140 checks, 0 failed, 39 fights, died 16 times.
+- MAP25 MODE 1 131 checks, MAP22 MODE 1 128: 0 failed.
+- MAP28: mapcheck 16, thingcheck 0, itemcheck 2, main's lines word for word but for the count of sectors and things. squarecheck: MAP28 THEN against
+  MAP22 THEN 0. doorfacecheck 0 of 912 faces in 81 maps. portalcheck (plain and `--shown`): main's list, only sector and line numbers moved.
+- The other 80 generators with a level of their own (`m`): main's mapcheck, thingcheck and itemcheck and this task's on the same map, the same output in
+  each. No map holds a 20662, all that the tools' two versions differ in. Not run on the levels a function makes (`map_anydoor`, `map_vacant`,
+  `map_hinge`, `map_parts`): the three tools do not take them.
