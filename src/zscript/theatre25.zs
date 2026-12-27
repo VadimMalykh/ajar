@@ -190,6 +190,7 @@ class AjarStoreShutter : AjarThenCause
 	const X0 = 7024; const X1 = 7488; const Y0 = -7264; const Y1 = -6880;
 	bool farShut;
 	int saidOf;
+	AjarStorePart box;                                             // the switch box on the trials room's wall
 	static bool Inside(Actor mo) { return mo.pos.x > X0 - mo.radius && mo.pos.x < X1 && mo.pos.y > Y0 && mo.pos.y < Y1; }
 	override void Tick()
 	{
@@ -200,9 +201,51 @@ class AjarStoreShutter : AjarThenCause
 		if (!farShut) { farShut = true; h.Link(PINK_FAR, 0, "AJDR6"); }
 		let mo = players[consoleplayer].mo;
 		if (setting == 1 && mo && Inside(mo)) th.SetCause(self, 0, mo);
+		if (!box) box = AjarStorePart.Handle();
+		if (box) box.Show(setting ? AjarStorePart.ARM_DOWN : AjarStorePart.ARM_UP);
 		if (timesSet == saidOf) return;
 		saidOf = timesSet;
 		h.Say(setting == 1 ? "The store's shutter was pulled down.\nForty years on, it is still down." : "The store's shutter was left up.");
+	}
+}
+
+// What stands in PINK's store, and its shutter's handle, models (tools/gfx_storefit.py, src/modeldef.txt; placed by
+// tools/ajarmap.py store_fit and map_opendoor_theatre.py issue_store): nothing to touch; solid by the unseen
+// AjarEve27Solid's under them (the handle not at all: the USE goes to the wall behind it).
+//   args[0]  THEN (MAP25): 0 the goods rack, 1, 2 three lockers; NOW (MAP03 to MAP06): 3, 4, 5 the same, forty years on;
+//            6 the switch box in the trials room, its arm up, 7 down (AjarStoreShutter shows which)
+class AjarStorePart : Actor
+{
+	const ARM_UP = 6;
+	const ARM_DOWN = 7;
+	Default
+	{
+		Radius 8;
+		Height 8;
+		RenderRadius 200;
+		+NOINTERACTION +NOBLOCKMAP +NOGRAVITY +DONTSPLASH +NOTELEPORT
+	}
+	States
+	{
+	Spawn:
+		AJSG ABCDEFGHI 0;
+	Stand:
+		AJSG # -1;
+		Stop;
+	}
+	void Show(int k) { frame = clamp(k, 0, 8); }
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		SetStateLabel("Stand");
+		Show(args[0]);
+	}
+	static AjarStorePart Handle()
+	{
+		let it = ThinkerIterator.Create("AjarStorePart");
+		AjarStorePart p;
+		while (p = AjarStorePart(it.Next())) if (p.args[0] == ARM_UP) return p;
+		return null;
 	}
 }
 
@@ -724,7 +767,23 @@ class AjarTheatreTrip play
 	{
 		if (t.At()) t.Pose(mo, OFF + x, y, ang, pitch);
 		if (t.End(12)) { t.Info("storeview " .. what); level.MakeScreenShot(); }
-		if (t.End(4)) {}
+		if (t.End(24)) {}                                   // (the picture is the next frame drawn, and the test draws slowly)
+	}
+	static int ArmShows() { let p = AjarStorePart.Handle(); return p ? p.frame : -1; }
+	// on foot to one of the store's goods, from where it can be reached; then it is gone from where it lay (some are
+	// picked up on the way to the one beside them)
+	static void Fetch(OpenDoorTest t, Actor mo, string what, double x, double y, double gx, double gy)
+	{
+		if (t.At()) t.WalkTo(OFF + 896 + x, -7264 + y);
+		if (t.End(75)) { t.Keys(); t.Check("stTook_" .. what, AjarStoreVisit.Lies(OFF + 896 + gx, -7264 + gy) == 0, t.Where(mo)); }
+	}
+	// how many of the store's goods lie where the map puts them (map_opendoor_theatre.py STORE_GOODS)
+	static int Laid()
+	{
+		static const int AT[] = { 409, 152, 409, 232, 416, 123, 416, 169, 416, 215, 416, 261, 424, 360, 376, 360, 412, 32, 430, 18, 364, 32, 384, 18 };
+		int n = 0;
+		for (int k = 0; k < 24; k += 2) n += AjarStoreVisit.Lies(OFF + 896 + AT[k], -7264 + AT[k + 1]) == 1;
+		return n;
 	}
 	static bool InStore(OpenDoorTest t, Actor mo) { return mo.pos.x > OFF + 896 && mo.pos.x < OFF + 1344 && mo.pos.y > -7264 && mo.pos.y < -6880; }
 	static void Store(OpenDoorTest t, Actor mo)
@@ -734,39 +793,75 @@ class AjarTheatreTrip play
 		{
 			Line f = t.h.FindLine(AjarStoreShutter.PINK_FAR);
 			t.Check("stStart", t.Setting(STORE_CAUSE) == 0 && t.CZ(SHUT_X, WAY_Y) == 104 && t.Said().IndexOf("store") < 0, String.Format("setting %d shutter at %.0f said '%s'", t.Setting(STORE_CAUSE), t.CZ(SHUT_X, WAY_Y), t.Said()));
+			t.Check("stArmUp", ArmShows() == AjarStorePart.ARM_UP, String.Format("frame %d", ArmShows()));
+			t.Check("stGoodsLaid", Laid() == 12, String.Format("%d of 12", Laid()));
 			t.Check("stPinkFarShut", f && f.getPortalDestination() == null && (f.flags & Line.ML_BLOCKING) && TexMan.GetName(f.sidedef[0].GetTexture(Side.mid)) == "AJDR6",
 				f ? String.Format("portal to %d flags %x %s", f.getPortalDestination() ? f.getPortalDestination().Index() : -1, f.flags, TexMan.GetName(f.sidedef[0].GetTexture(Side.mid))) : "no line");
 		}
+		if (t.At()) t.Pose(mo, OFF + 420, -7190, 0);
+		if (t.End(35)) {}
 		Shot(t, mo, "1 the trials room's east wall", 420, -7190, 0);
 		Shot(t, mo, "2 the gate, the opening, the handle", 700, -7215, 0);
 		Shot(t, mo, "3 the store from the opening", 868, -7184, 20);
 		Shot(t, mo, "4 from inside, looking back west", 1310, -7110, 182, -6);
 		Shot(t, mo, "5 the goods", 960, -7072, 0, 6);
 		Shot(t, mo, "6 PINK's frame, the opening, the number, nearer", 1120, -7130, 180, -8);
-		Shot(t, mo, "7 the ceiling's lamps", 940, -6920, 325, -18);
-		Shot(t, mo, "8 the handle, the shutter up", 790, -7096, 0);
+		Shot(t, mo, "7 the ceiling's lamps", 940, -7110, 20, -30);
+		Shot(t, mo, "8 the handle, the shutter up", 752, -7096, 0, -8);
+		// the room as MAP03's and MAP04's MODE=5 looks at it NOW, from the same spots (AjarStoreVisit.VIEWS)
+		for (int k = 0; k < AjarStoreVisit.Views(); k++)
+		{
+			string what; double x, y, ang, pitch;
+			[what, x, y, ang, pitch] = AjarStoreVisit.View(k);
+			Shot(t, mo, "same " .. what, 896 + x, -7264 + y, ang, pitch);
+		}
 		// PINK's shut face walked at: it lets nobody through
 		if (t.At()) t.Into(mo, OFF + 940, -7072, 180);
 		if (t.End(40)) { t.Keys(); t.Check("stPinkLetsNobodyThrough", InStore(t, mo), t.Where(mo)); t.PressUse(mo); }
-		// on foot in through the opening, a launcher taken, and out again
+		// on foot in through the opening, all its goods taken where they lie, and out again
 		if (t.At()) { t.Pose(mo, OFF + 760, WAY_Y, 0); t.WalkTo(OFF + 1000, WAY_Y); }
-		if (t.End(80)) { t.Check("stWalkedIn", InStore(t, mo), t.Where(mo)); t.WalkTo(OFF + 1276, -7072); }
-		if (t.End(90)) { t.Check("stLauncherTaken", mo.FindInventory("RocketLauncher") != null, t.Where(mo)); t.WalkTo(OFF + 1000, WAY_Y); }
-		if (t.End(90)) t.WalkTo(OFF + 790, WAY_Y);
+		if (t.End(80))
+		{
+			t.Check("stWalkedIn", InStore(t, mo), t.Where(mo));
+			mo.A_SetHealth(50);
+			for (let i = mo.Inv; i; i = i.Inv) if (i is "Ammo") i.Amount = 0;
+		}
+		Fetch(t, mo, "launcher1", 383, 152, 409, 152);
+		Fetch(t, mo, "launcher2", 383, 232, 409, 232);
+		Fetch(t, mo, "rockets1", 383, 123, 416, 123);
+		Fetch(t, mo, "rockets2", 383, 169, 416, 169);
+		Fetch(t, mo, "rockets3", 383, 215, 416, 215);
+		Fetch(t, mo, "rockets4", 383, 261, 416, 261);
+		Fetch(t, mo, "greenarmour", 376, 340, 376, 360);
+		Fetch(t, mo, "megaarmour", 410, 350, 424, 360);
+		if (t.At()) t.WalkTo(OFF + 896 + 370, -7264 + 192);
+		if (t.End(60)) {}
+		Fetch(t, mo, "shells1", 364, 40, 364, 32);
+		Fetch(t, mo, "shells2", 384, 30, 384, 18);
+		Fetch(t, mo, "bullets1", 408, 32, 412, 32);
+		Fetch(t, mo, "bullets2", 420, 26, 430, 18);
+		if (t.At()) { t.Check("stLauncherTaken", mo.FindInventory("RocketLauncher") != null, t.Where(mo)); t.WalkTo(OFF + 1000, WAY_Y); }
+		if (t.End(100)) t.WalkTo(OFF + 790, WAY_Y);
 		if (t.End(80)) { t.Check("stWalkedOut", InTrials(t, mo), t.Where(mo)); t.Keys(); }
 		// USE at the handle: down
 		if (t.At()) { t.Pose(mo, OFF + 816, -7096, 0); t.PressUse(mo); }
 		if (t.End(3)) t.Check("stSaysDown", t.Setting(STORE_CAUSE) == 1 && t.Said() == "The store's shutter was pulled down.\nForty years on, it is still down.", t.Said());
+		if (t.At()) t.Check("stArmDown", ArmShows() == AjarStorePart.ARM_DOWN, String.Format("frame %d", ArmShows()));
 		if (t.End(100)) t.Check("stDown", t.CZ(SHUT_X, WAY_Y) == 0, String.Format("shutter at %.0f", t.CZ(SHUT_X, WAY_Y)));
 		if (t.At()) t.Into(mo, OFF + 780, WAY_Y, 0);
 		if (t.End(50)) { t.Keys(); t.Check("stShutterStops", !InStore(t, mo) && mo.pos.x < OFF + 880, t.Where(mo)); t.PressUse(mo); }
 		if (t.End(5)) t.Check("stShutterUseNothing", t.Setting(STORE_CAUSE) == 1, t.Said());
 		Shot(t, mo, "9 the shutter down from the trials room", 600, -7170, 0, -6);
-		Shot(t, mo, "10 the handle, the shutter down", 790, -7096, 0);
+		Shot(t, mo, "10 the handle, the shutter down", 752, -7096, 0, -8);
+		Shot(t, mo, "11 the handle from the side, the shutter down", 800, -7064, 325, -6);
 		// up again
 		if (t.At()) { t.Pose(mo, OFF + 816, -7096, 0); t.PressUse(mo); }
 		if (t.End(3)) t.Check("stSaysUp", t.Setting(STORE_CAUSE) == 0 && t.Said() == "The store's shutter was left up.", t.Said());
+		if (t.At()) t.Check("stArmUpAgain", ArmShows() == AjarStorePart.ARM_UP, String.Format("frame %d", ArmShows()));
 		if (t.End(100)) t.Check("stUp", t.CZ(SHUT_X, WAY_Y) == 104, String.Format("shutter at %.0f", t.CZ(SHUT_X, WAY_Y)));
+		Shot(t, mo, "12 the handle from the side, the shutter up", 800, -7064, 325, -6);
+		Shot(t, mo, "13 the bottom bar under the opening's head", 812, WAY_Y, 0, -32);
+		Shot(t, mo, "14 the shutter up, from the trials room", 720, WAY_Y, 0, -12);
 		// pulled down and run under: it goes up again, he is not shut in
 		if (t.At()) { t.Pose(mo, OFF + 824, -7132, 0); mo.angle = 40; t.PressUse(mo); }
 		if (t.At()) { t.Check("stPulledForTheRun", t.Setting(STORE_CAUSE) == 1, t.Where(mo)); t.Pose(mo, OFF + 824, -7160, 0); t.Keys(0x3200); }
@@ -814,4 +909,140 @@ class AjarTheatreTrip play
 		mo.player.camera = cam;
 		Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST view=%d (%d,%d) %d", i + 1, int(vx), int(vy), int(cam.angle));
 	}
+}
+
+// PINK's store NOW: MAP=MAP03 (or MAP04, MAP05, MAP06) MODE=5 tools/smoke.sh (tools/smoke_MAP03_5.cfg, with
+// EXTRA="+set enablescriptscreenshot 1" for the pictures): in through PINK where it hangs, on foot; the views MAP25's
+// MODE=41 takes of the same room THEN, from the same spots; every one of its goods walked up to and taken; the secret
+// counted once; its shutter shut; and out through PINK again. Nobody in it (its monsters are the walk's, MODE=1).
+class AjarStoreVisit play
+{
+	const X0 = 4000;
+	// things to take up that lie within 4 of (x, y)
+	static int Lies(double x, double y)
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Inventory");
+		Inventory a;
+		while (a = Inventory(it.Next())) if (!a.Owner && a.bSpecial && abs(a.pos.x - x) < 4 && abs(a.pos.y - y) < 4) n++;
+		return n;
+	}
+	static int Views() { return 10; }
+	static string, double, double, double, double View(int k)       // what, x, y (the store's own), angle, pitch
+	{
+		switch (k)
+		{
+		case 0: return "a from the opening", 24, 80, 14, 0;
+		case 1: return "b from PINK", 24, 192, 0, 2;
+		case 2: return "c the middle, east", 224, 192, 0, 6;
+		case 3: return "d the middle, north", 224, 192, 90, 0;
+		case 4: return "e the middle, west", 300, 192, 180, 0;
+		case 5: return "f the middle, south", 224, 192, 270, 0;
+		case 6: return "g the bench from its north end", 330, 300, 312, 14;
+		case 7: return "h the north-east corner", 300, 290, 28, 10;
+		case 8: return "i the south-east corner", 300, 94, 332, 10;
+		}
+		return "j the lockers", 130, 250, 150, 2;
+	}
+	static void Run(AjarHandler h, Actor mo, int t)
+	{
+		AjarDoor pink;
+		let di = ThinkerIterator.Create("AjarDoor");
+		AjarDoor d;
+		while (d = AjarDoor(di.Next())) if (d.args[1] == 6 && d.frame) pink = d;
+		mo.player.cheats |= CF_GODMODE | CF_NOTARGET;
+		if (t == 5)
+		{
+			let it = ThinkerIterator.Create("Actor");
+			Actor a;
+			while (a = Actor(it.Next())) if (a.bIsMonster) a.Destroy();
+			h.goodsLeft.Clear();
+			h.visitSecrets = level.found_secrets;
+			let gi = ThinkerIterator.Create("Inventory");
+			Inventory g;
+			while (g = Inventory(gi.Next())) if (!g.Owner && g.bSpecial && InIt(g.pos.xy)) h.goodsLeft.Push(g);
+			h.Check("visitGoodsThere", h.goodsLeft.Size() >= 5);
+			h.Check("visitPinkHangs", pink != null);
+			Line s = h.FindLine(206);
+			h.Check("visitFarSide", s != null);
+		}
+		if (!pink) return;
+		// through PINK on foot: from the side of its frame a player comes from
+		Line l = h.FindLine(pink.frame.args[0]);
+		if (t == 40 && l)
+		{
+			Vector2 mid = (l.v1.p + l.v2.p) / 2, n = (l.delta.y, -l.delta.x).Unit();
+			Vector2 p = mid + n * 48;
+			h.Pose(mo, p.x, p.y, level.PointInSector(p).floorplane.ZAtPoint(p), VectorAngle(-n.x, -n.y));
+		}
+		h.Forward(mo, t, 41, 20);
+		if (t == 75)
+		{
+			h.Check("visitWalkedIn", InIt(mo.pos.xy));
+			h.Check("visitSecretOnce", level.found_secrets == h.visitSecrets + 1);
+		}
+		// the views
+		int k = (t - 90) / 40;
+		if (t >= 90 && k < Views())
+		{
+			string what; double x, y, ang, pitch;
+			[what, x, y, ang, pitch] = View(k);
+			if ((t - 90) % 40 == 0) { h.Pose(mo, X0 + x, y, 0, ang); mo.ClearInterpolation(); }
+			mo.pitch = pitch;
+			if ((t - 90) % 40 == 14) { Console.Printf("AJARTEST info storeview same %s", what); level.MakeScreenShot(); }
+			return;
+		}
+		// the goods, each walked up to from open floor: 60 tics each, from the store's middle
+		int from = 90 + 40 * Views();
+		k = (t - from) / 60;
+		int r = (t - from) % 60;
+		if (t < from) return;
+		mo.pitch = 0;
+		if (k < h.goodsLeft.Size())
+		{
+			Inventory g = h.goodsLeft[k];
+			if (r == 0)
+			{
+				h.visitWhat = g ? g.GetClassName() .. "" : "gone";
+				h.Pose(mo, X0 + 330, 192, 0, 0);
+				mo.A_SetHealth(50);
+				for (let i = mo.Inv; i; i = i.Inv) if (i is "Ammo") i.Amount = 0;
+				h.Check("visitLay_" .. h.visitWhat, g && !g.Owner);
+				if (g) h.visitTo = g.pos.xy;
+			}
+			// first level with it, then at it: a walk, stopped by what stands in the way
+			Vector2 goal = r < 25 ? (X0 + 330, h.visitTo.y) : h.visitTo;
+			Vector2 way = goal - mo.pos.xy;
+			if (r > 0 && r < 58) mo.vel.xy = way.Length() > 8 ? way.Unit() * 8 : way;
+			if (r == 58) h.Check("visitTook_" .. h.visitWhat, Lies(h.visitTo.x, h.visitTo.y) == 0);
+			return;
+		}
+		t -= from + 60 * h.goodsLeft.Size();
+		if (t == 0) { h.Check("visitAllTaken", LeftIn() == 0); h.Pose(mo, X0 + 60, 80, 0, 180); }
+		h.Forward(mo, t, 1, 20);
+		if (t == 30) { h.Check("visitShutterShut", InIt(mo.pos.xy)); h.Pose(mo, X0 + 60, 192, 0, 180); }
+		h.Forward(mo, t, 31, 20);
+		if (t == 60)
+		{
+			h.Check("visitWalkedOut", !InIt(mo.pos.xy));
+			Console.Printf("AJARTEST storeVisitDone=1 checks=%d failed=%d", h.checkCount, h.checkFails);
+		}
+	}
+	static bool InIt(Vector2 p) { return p.x > X0 && p.x < X0 + 448 && p.y > 0 && p.y < 384; }
+	static int LeftIn()
+	{
+		int n = 0;
+		let it = ThinkerIterator.Create("Inventory");
+		Inventory a;
+		while (a = Inventory(it.Next())) if (!a.Owner && a.bSpecial && InIt(a.pos.xy)) n++;
+		return n;
+	}
+}
+
+extend class AjarHandler
+{
+	Array<Inventory> goodsLeft;     // (the tests, AjarStoreVisit)
+	Vector2 visitTo;
+	string visitWhat;
+	int visitSecrets;
 }

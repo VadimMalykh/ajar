@@ -175,8 +175,8 @@ def rack():
     return m
 
 
-def lockers():
-    """Three steel lockers side by side on a plinth, a helmet and a box on them."""
+def lockers(top=True):
+    """Three steel lockers side by side on a plinth, a helmet and a box on them (`top` False: nothing, gfx_storefit)."""
     m = Bay()
     W, D, H = 32, 19, 72
     m.box(1, -W + 1, 0, D - 1, W - 1, 4, "dark")
@@ -195,6 +195,8 @@ def lockers():
         m.box(D + 1.6, y2 - 3.6, 37, D + 3, y2 - 2, 38.6, "steel")
         m.box(D + 0.2, y1 - 0.5, 14, D + 1.3, y1 + 0.6, 20, "steel")                              # hinges
         m.box(D + 0.2, y1 - 0.5, 54, D + 1.3, y1 + 0.6, 60, "steel")
+    if not top:
+        return m
     m.rod((9, -18, H + 1.4), (9, -18, H + 2.4), 5.6, "brass", 12)
     m.rod((9, -18, H + 2.4), (9, -18, H + 7), 4.8, "brass", 12, r2=2.4)
     crate(m, 3, 4, 15, 26, H + 1.4, 11)

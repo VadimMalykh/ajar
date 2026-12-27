@@ -244,7 +244,7 @@ m.sector(rect(512, -224, 640, -96), floor=FLIES, ceil=FLIES + 96, light=110, wal
 
 # === far sides that are places of their own ==================================
 # --- the property store (PINK's far side): no other way in (secret) ----------
-m.sector(rect(4000, 0, 4448, 384), ceil=160, light=150, color=ROSE, wall="AJSAFE", special=1024)
+ajarmap.store_fit(m, 4000, 0, True, light=150, color=ROSE)
 recess((4000, 160), (4000, 224), (-1, 0), 0, far_id(PINK), 101, far_colour=PINK, color=ROSE)
 
 # --- the way out (RED's far side): the same room in every level -------------
@@ -379,13 +379,13 @@ things(TORCH_G, (1408, -168), (1536, -168))
 things(BONUS, (1200, -160), (1760, -160))
 things(SPHERE, (576, -180))                                               # in the nook
 # the property store: a rocket launcher, armour, and the props that walk
-things(LAUNCHER, (4380, 192))
-things(ROCKETS, (4380, 140), (4380, 244), (4420, 192))
-things(MEGA, (4400, 340))
-things(SHELLBOX, (4400, 40))
+things(LAUNCHER, (4410, 174))                                              # on its bench, the rest on its crates
+things(ROCKETS, (4416, 124), (4416, 218), (4416, 261))
+things(MEGA, (4424, 360))
+things(SHELLBOX, (4424, 24))
 things(REVENANT, (4220, 100), (4220, 290), angle=180)
 things(IMP, (4330, 70), (4330, 320), angle=180)                             # behind them, and throwing
-things(CANDELABRA, (4424, 24), (4424, 360))
+things(CANDELABRA, (4424, 72), (4424, 312))                                # at the bench's two ends
 # the way out: the last things between you and it
 things(REVENANT, (5264, 128), angle=180)
 things(SERGEANT, (5230, 48), (5230, 208), angle=180)
