@@ -79461,7 +79461,8 @@ group, a group not named 0. The groups:
 
 `map_borrowed.py` hands each room its part (`look=` of `spec_room`, `rig_room`, `end_room`); the labs SPEC, RIG and END hand none and are unchanged.
 Sectors get their floor, ceiling and light at once (`restyle`); walls are named only when the map is written (`Look34.hook`, the map's
-`line_hook`: AJWALL, AJBOLT, AJSHUT and the lever pictures of a part's sectors, by the height of the room each is seen in). So `map_rig.py`'s asserts (its levers
+`line_hook`: AJWALL, AJBOLT, AJSHUT and the lever pictures of a part's sectors, by the height of the room each is seen in; also the labs' blue AJTRIM
+above and below a window or a niche, whose reveal keeps it). So `map_rig.py`'s asserts (its levers
 stand on AJWALL, each picture as high as its wall) stay and hold for the plain level, and the hook asserts the same of the new wall and the new picture.
 What stands and hangs is a model (`Map34Dress` and its kin, `map34look.zs`, types 20480-20486): no body, no line, no sector, nothing a script reads. The only
 solid thing is look 1's keeper's bench in H (three of 20302, against the south wall).
@@ -79505,3 +79506,17 @@ each handed its part once the base is done; `gfx_look34_1.py`'s head says what e
 - Each look needs its own sign of slowness in `end`; `d.leak` is the only one there is.
 - A `d.light` colour over 160 whitens a wall that is 160 bright.
 - Something solid is a 20302 with its radius (as look 1's bench), only where nobody walks.
+
+**What does not work, or only partly.**
+- P4's figure through a clocked doorway is lit and before a dark board now, but it is still small there (some 16 pixels of it over the railing at 819x512): the distance is the level's.
+- The dark blue band over the hatch window is on room 2's side and is as it was.
+- The rig's pit stays dark (a pit's meaning); its bridges are readable from the edge, less so from across the hall.
+- The plates' rust touches a letter here and there; every text still reads in the views that stand before it.
+
+**The checks** (2026-12-27; look 1 as a real build and as `board34_make.py`'s package, the two alike but for two lines of `mapinfo.txt` that tool doubles and the order in `animdefs.txt`):
+- `AJAR_LOOK34` unset: `pkgdiff.py` against main's package (b7779b4f): 9,038 entries identical, every map among them; the four that differ are `mapinfo.txt`, `zscript.zs`, `rig.zs` and `rigtest.zs`, and the two new
+  zscript files. `=0`: all 9,044 entries identical to unset. `=1`: of the maps only MAP34 differs (SPEC, RIG and END byte for byte).
+- MAP34 with look 1: MODE 3 (the walk) 156 checks, MODE 1 7, MODE 4 (the end fought, the rack, the way out) 7: 0 failed in each. MODE 2 to its end, no script error. With no look MODE 3: 156 checks, 0 failed. By group `end=1` alone was made without fault (not shot).
+- mapcheck 0 problems; itemcheck, `puzzle34.py` and portalcheck (plain and `--shown --tall`) word for word as without a look; thingcheck 5 against 6 (the small far board is gone, whose plate shared its spot).
+  The three tools know the looks' types (20480-20486, 9800) as things without a body.
+- `rigtest.zs` compares the lever's picture with the one it had at the start (it was AJKV320 by name; a look draws its own).

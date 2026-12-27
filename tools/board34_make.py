@@ -5,7 +5,9 @@ In the image (PyPy: about ten seconds and the pictures' time), the package a bui
     -v "$PWD":/work:ro -v "$S":/s -w /work ajar-build:2 pypy3 tools/board34_make.py /s/pk/base.pk3 /s/pk/look1.pk3
 What it puts in: maps/MAP34.wad, the look's pictures and models, its stairs' caps, its switches, and every file of
 src/zscript/ as it is here; the lines src/zscript.zs and src/mapinfo.txt have more than the base's (the build appends to
-both, so neither may be put in as it is). MAP34 and the labs SPEC, RIG, END are compared with the base's and it is said
+both, so neither may be put in as it is). (A line the build itself rewrites comes in twice so, without the
+last two arguments: one map's sky1 and one PrecacheTextures, on 2026-12-27. For pictures of MAP34 it is nothing; a package
+to play or to check another map with is a real build.) MAP34 and the labs SPEC, RIG, END are compared with the base's and it is said
 which are the same byte for byte. The build's own check of switch walls is run for MAP34 (build_gen.switch_walls's rule)."""
 import os
 import re

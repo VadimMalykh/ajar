@@ -121,13 +121,16 @@ class Look34:
         top, low = sd.get("texturetop"), sd.get("texturebottom")
         if s["ceil"] > o["ceil"]:
             moves = o["ceil"] == o["floor"]
-            if top == "AJWALL" or top == "AJBOLT" and not moves:
+            if top in ("AJWALL", "AJTRIM") or top == "AJBOLT" and not moves:   # (AJTRIM: the wall over a window or a niche; its reveal keeps it)
                 lay("top", self.own(i))
                 ld["dontpegtop"] = True
             elif top == "AJSHUT":
                 lay("top", self.name("S", t, max(96, s["ceil"] - o["floor"])))
             elif top == "AJBOLT":
                 lay("top", self.name("B", t, max(96, s["ceil"] - o["floor"])))
+        if low == "AJTRIM" and o["floor"] > s["floor"]:                 # the wall under a window or a niche
+            lay("bottom", self.own(i))
+            ld["dontpegbottom"] = True
         if low == "AJWALL" and (o["floor"] > s["floor"] or j in part.moving or i in part.moving):
             if texs["lower"]:                                            # a sill in the wall itself: the wall runs on
                 lay("bottom", self.own(i))
