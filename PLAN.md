@@ -2326,13 +2326,10 @@ frame, door, key or monster moves, and the proofs stay as they are.
   room, the shutter up, walked into on foot. With MAP25's next version, or a level of 27 to 29.~~ **Built 2026-12-26 in
   MAP25** (THEN) and MAP03 to MAP06, a rough version, merged on Vadim's word of 2026-12-27 ("PINK's store THEN, as
   built", at the end). **PINK's store still owes:**
-  - the goods lie on the floor: no shelves, racks or stands (to be bodies, not flat pictures);
-  - the handle's plate is a plain picture;
-  - the shutter's bottom rail shows 8 under the opening's head when it is up;
-  - MAP07 to MAP10's stores are not dressed as the same room (an open point of the outline);
+  - MAP07, MAP08 and MAP09's strongrooms and the museum's store (MAP10, MAP22) are not dressed: they are their own buildings' rooms, half the size and behind bars, and nothing in the story says the trial fitted them out. Claude's advice (Fable, 2026-12-27): leave them. Asked of Vadim 2026-12-27, his word awaited. The room over the depot has its furniture NOW (built 2026-12-27).
   - the PINK door THEN: MAP25 has none, and the store's shut far side makes the player look for it. An idea, not taken
     up, Vadim's to say: hung in the theatre's office THEN, fixed in its frame (in the store's section);
-  - the store has no NOW and no AFTER in MAP25 (the trials room is built THEN only);
+  - the store has no NOW and no AFTER in MAP25 (the trials room is built THEN only). The store NOW is what MAP03 to MAP06 show through PINK, since 2026-12-27 with bare shelves. Claude's advice: strike this line, build nothing behind MAP25's boarded door. Asked of Vadim 2026-12-27, his word awaited.
   - its goods change MAP25's count of ammunition (counts are set aside by Vadim, 2026-12-26).
 - **B: a Stray door is a door whose room was never built.** A rule for the town THEN (29: Vadim, 2026-12-05, to
   Claude's proposal with MAP27's concept, "All agreed": not MAP27's, whose times are AFTER and the eve; the station's
@@ -79250,3 +79247,81 @@ to the trials room. In MAP25 THEN the player walks into it on foot and knows it 
 - Smoke, 0 failed: MAP25 MODE 1 131 checks, MODE 9 91, MODE 41 17; MODE 1 of MAP03 to MAP06 to the exit (17, 23, 28, 38 checks). The store's west wall
   in MAP04, MAP05 and MAP06 looked at: as MAP03's. Editor number 20921, tid 955, tag 956, line 226, MAP25's MODE 41: no clash with main or `bus-doorways`.
 - The code's comments name this section by its first title, "PINK's store THEN, a rough version to play".
+
+## PINK's store fitted out (2026-12-27) (task store-fit; a worker on Opus for Claude on Fable)
+
+The store has its furniture: one room, the same pieces at the same places THEN (MAP25, in use) and NOW (MAP03 to MAP06, forty years on:
+timelabel.zs, MAP25 -40).
+
+- **One function**, `ajarmap.store_fit(m, x0, y0, now, **room)`, makes the room in all five maps: its floor, bodies, the ceiling's
+  fittings, racks and lockers, and NOW the counted secret (one piece of floor before PINK's far side, local x 0..64, y 160..224, so that
+  it is counted once). The generators keep the goods, the company, the light and the colour. The walls and the 6 over the shutter are laid
+  whole (`exact`), as the furniture cuts them.
+- **What stands where** (local: x from the west wall, y from the south wall):
+  - the issue bench x 400..448, y 96..288, 32 high; NOW one of its drawers is gone;
+  - crates, 24 high, 48 by 48: armour x 352..400 and 400..448, y 336..384; ammunition the same x, y 0..48;
+  - goods racks (MAP22's model) x 192..320 on the north and the south wall; NOW nearly bare, a shelf hanging;
+  - six lockers (two of MAP22's model) on the west wall, y 240..368; NOW the northernmost door hangs open;
+  - the ceiling's two fittings (128,160)..(192,224) and (256,160)..(320,224); NOW dead: MAP28's cellar's flat, AJ28BLD.
+- **The goods**, local. MAP25: launchers (409,152), (409,232); rockets (416,123), (416,169), (416,215), (416,261); megaarmor
+  (424,360), green armour (376,360); bullets (412,32), (430,18); shells (364,32), (384,18). MAP03: launcher (410,174), rockets (416,124),
+  (416,218), (416,261), megaarmor (424,360), shells (424,24). MAP04 to MAP06: launcher (410,192), rockets (416,134), (416,250),
+  megaarmor (424,360), bullets (424,24). Kinds and counts as before. The player reaches 20 past an edge he stands at (his 16 and a
+  pick-up's 20, between their middles), not 32: so nothing on the bench is deeper than 16.
+- **Moved besides**: the two candelabra of MAP03 to MAP06 to the bench's ends, (424,72) and (424,312). No monster moved.
+- **The handle** (MAP25's trials room) is a switch box standing 8.6 proud of the wall, its arm 14 out of it, the plate STORE on feet over it, a
+  conduit up to the ceiling: a model in two poses that `AjarStoreShutter` shows (arm up: the shutter up). The USE goes through it to the
+  line behind. That line keeps its picture and its twin, now the wall with the box's shadow: the twin is what makes then.zs click.
+- **The shutter's bottom bar** is the last 8 of its picture and nothing else: a steel bar with bolts, a rubber lip; its underside AJSFU. The same bar
+  at the foot of the shut one NOW.
+- **New pictures** (`tools/gfx_storefit.py`, at twice their size): AJSFBF, AJSFBE, AJSFBT (the bench's front, end, top), AJSFCA, AJSFCB
+  (crates' sides), AJSFLA, AJSFLB (lids), each with a twin + N for NOW, which is the same picture aged; AJSFU. Changed: AJ6QSF, AJSTORS,
+  AJ6QSL, AJ6QSLU.
+- **New models**: class `AjarStorePart` (theatre25.zs), editor number 20922, sprite AJSG, args[0]: 0 rack, 1, 2 lockers THEN; 3, 4, 5 the same NOW;
+  6, 7 the handle. Files ajstorec to ajstoreh, skins ajstore.png and ajstoren.png; 0 and 1 are MAP22's files. They are in ajar.pk3, as
+  MAP22's; the classic package needs nothing of its own. `gfx_crew22.lockers(top=False)`: the lockers with nothing on them.
+- **Tests**: MAP25 MODE 41 takes all twelve goods on foot, follows the arm both ways and adds ten views of the room; new, MODE 5 of
+  MAP03 to MAP06 (`AjarStoreVisit`): in through PINK, the same ten views, every pick-up taken, the secret counted once, out again.
+- **Checks**, on a quick build of both packages, the classic one loaded, none failed: MAP25 MODE 41 33, MODE 1 131, MODE 9 91; MODE 1 to the exit of
+  MAP03 17, MAP04 23, MAP05 28, MAP06 39; MODE 5 of MAP03 20, MAP04, MAP05 and MAP06 18 each. mapcheck of the five maps: main's problems (9, 4,
+  5, 6; MAP25 4) and no more. portalcheck of MAP25 and MAP03, plain, `--shown`, `--shown --tall`: as main's but for line numbers.
+- **Seen on the way, main's too, not mended:** without the classic package MAP25's MODE 1 goes on into MAP27 after its last check, and that map's own
+  test aborts there (map27test.zs Setup, hingetest.zs TimeOf: address zero). A test's fault, not play's.
+- **The last round, 2026-12-27: `wt.sh pack` of 89f8694, main 7cc09a2b in it** (both tasks, store-fit's code with it), none failed. The solver's
+  proofs are main's, line for line. `tools/pkgdiff.py` against main's packages: the maps that differ are MAP03 to MAP06, MAP10, MAP22 and
+  MAP25 (in the classic package MAP25 alone). MAP25 MODE 1 131, MODE 9 91, MODE 41 33; MODE 68, one run of `tools/fought.sh`, to the exit, no
+  check of the walk failed (131 fights, 23 deaths; three runs before the change had 18 to 26). MODE 1 to the exit of MAP03 17, MAP04 23,
+  MAP05 28, MAP06 39; MODE 5 20, 18, 18, 18. mapcheck: MAP03 9, MAP04 4, MAP05 5, MAP06 6, MAP25 4 problems, main's. portalcheck of MAP03
+  and MAP25 (both packages), plain, `--shown`, `--shown --tall`: main's places.
+
+## The room over the depot NOW: the crew room's furniture, aged (2026-12-27) (task depot-room; a worker on Opus for Claude on Fable)
+
+PINK's room over the depot is the field-trial crew's issue room THEN (MAP22) and was bare NOW (MAP22 and MAP10). The crew's furniture now
+stands there NOW too, the same pieces at the same places, forty years on, the same in both maps.
+
+- **One list of places, one function**, in `tools/pinkyard22.py`: COUNTER, STEP, CRATES, CRATE_H and CREW_MODELS are what THEN is built from
+  (`pinkroom22.rooms`) and what `crew_left(S, **look)` builds NOW: the floor north of the carpet with the bodies in it, and the models.
+  MAP22 NOW calls it from `pinkroom22.rooms`, MAP10 through `ajarmap.way_longer(north=...)`. The carpet (the counted secret) is not cut.
+- **What stands where**: the counter x 96..240, y 1240..1264, 40 high; the crates (352,1280)..(400,1328) and (304,1296)..(336,1328), 24 high;
+  the rack at (176,1327), nearly bare; the three lockers at (336,1073); the lamp over the counter at (168,1252), dead, its shade askew.
+- **Moved, the same in both maps NOW**: the cells at (352,1292) on to the larger crate, (372,1300); the candelabrum at (384,1296) to
+  (384,1264), before that crate. The rest lies as before. **At both times** the lockers' model stands at y 1073, not 1072: on the wall's
+  own line the engine took it in MAP10 to be outside the room and did not draw it (their unseen solids have not moved).
+- **Ways**: between counter and crates 64; behind the counter 48, as THEN; the hole, PINK's far side and the brass frame clear for 64.
+- **Pictures** (`tools/gfx_depotroom.py`, at twice the size, each THEN's own picture aged): AJDPCT, AJDPCE, AJDPCB (the counter's front, end,
+  top), AJDPKA, AJDPKB (the crates' sides), AJDPLA, AJDPLB (their lids). Their colours are set for the room's rose light, which without
+  that makes bare wood pink: by themselves they look greenish. The rack and lockers are store no. 6's old ones (AJSG D, E).
+- **Model**: the dead lamp, ajstorei, frame I of `AjarStorePart` (args[0] 8).
+- **Tests**: ten spots (`AjarCrewLeft`, map10test.zs) looked at from in all three rooms. New: MAP10 MODE 7, in through PINK, every thing
+  taken on foot, out by the hole; MAP22 MODE 31, each view THEN and NOW, then the same walk NOW, up and down the fire stair.
+- **The furniture and the hole.** The counter (184) and the crates (168) are higher than the room was, so MAP10's MODE 4 now also runs off
+  them at full speed straight at the hole, and counts height only outside the room: at most 144 there from the furniture, never out of the
+  yard. (Before that it failed twice on this change, on runs that only ended on a crate inside the room.)
+- **Checks**, none failed: on a quick build of both packages, the classic one loaded: MAP10 MODE 7 13, MODE 4 36, MODE 3 to the exit 15; MAP22
+  MODE 31 12, MODE 26 86, MODE 1 128; MAP25 MODE 41 33. mapcheck: MAP10 15 and MAP22 34 problems, main's own. portalcheck of
+  both, plain, `--shown`, `--shown --tall`: main's by place, only the sectors' numbers moved on by 9. MAP10's MODE 1 has no walk and no
+  checks, in main too; the walk to its exit is MODE 3.
+- **The last round, 2026-12-27: `wt.sh pack` of 89f8694, main 7cc09a2b in it** (the whole of it in the section above), none failed: MAP10
+  MODE 3 to the exit 15, MODE 4 36, MODE 7 13; MAP22 MODE 1 128, MODE 26 86, MODE 31 12. mapcheck: MAP10 15 and MAP22 34 problems,
+  main's. portalcheck of both, plain, `--shown`, `--shown --tall`: main's places. MAP22 has no test that runs off the furniture at full
+  speed as MAP10's MODE 4 does; its MODE 26 goes at walking speed.

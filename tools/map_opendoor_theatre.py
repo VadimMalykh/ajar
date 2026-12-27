@@ -225,12 +225,14 @@ STORE_WAY = tuple(STORE_AT[1] + v for v in ajarmap.STORE_WAY)      # y -7232..-7
 STORE_UP = ajarmap.STORE_WAY_H - 8               # the shutter up: its bottom rail in sight under the opening's head
 STORE_T, STORE_TID, STORE_TAG = 20921, 955, 956
 STORE_HANDLE = ((TRIALS[2], -7064), (TRIALS[2], -7128))   # on the trials room's east wall, 8 north of the opening
-STORE_LAMPS = [(128, 160, 192, 224), (256, 160, 320, 224)]           # in its ceiling (its own coordinates)
-STORE_TEX = dict(steel="AJ6QSF", six="AJ6QN6", handle="AJ6QSL")     # (the handle's twin AJ6QSLU: thrown, the shutter down)
-STORE_GOODS = [(2003, (380, 192)), (2003, (380, 216)),               # rocket launchers
-               (2046, (380, 140)), (2046, (412, 140)), (2046, (380, 244)), (2046, (412, 244)),     # boxes of rockets
-               (2019, (400, 340)), (2018, (360, 340)),               # megaarmor, green armour
-               (2048, (400, 40)), (2048, (368, 40)), (2049, (400, 72)), (2049, (368, 72))]         # bullets, shells
+# (steel, the shutter's; handle, the wall behind the switch box, its twin AJ6QSLU with the arm's shadow down; under, the bar's)
+STORE_TEX = dict(steel="AJ6QSF", six="AJ6QN6", handle="AJ6QSL", under="AJSFU")
+STORE_HANDLE_PART = 6                            # the switch box, a model (AjarStorePart: 6 its arm up, 7 down; the shutter sets it)
+# its goods, on the bench and the crates of ajarmap.store_fit (the store's own coordinates): the launchers before the boxes
+STORE_GOODS = [(2003, (409, 152)), (2003, (409, 232)),               # rocket launchers
+               (2046, (416, 123)), (2046, (416, 169)), (2046, (416, 215)), (2046, (416, 261)),     # boxes of rockets
+               (2019, (424, 360)), (2018, (376, 360)),               # megaarmor, green armour
+               (2048, (412, 32)), (2048, (430, 18)), (2049, (364, 32)), (2049, (384, 18))]         # bullets, shells
 # the rack of leaves waiting to go out, on a timber plinth behind a brass rail along the south wall: scenery (sprites)
 RACK = (176, -7648, 528, -7584)
 RACK_Z = 8
@@ -621,11 +623,9 @@ def issue_store(lv):
     number on both faces, the goods."""
     m, t = lv.m, lv.t
     then = t.then
-    (sx, sy), (w, d, h) = STORE_AT, ajarmap.STORE_SIZE
+    sx, sy = STORE_AT
     at = lambda x, y: then.P((sx + x, sy + y))
-    box = lambda r: at(r[0], r[1]) + at(r[2], r[3])
-    lamp = dict(ceil=h - 4, wall="AJTRIM", ctex="AJLITE", raw=dict(lightceiling=255, lightceilingabsolute=True))
-    ajarmap.shaped(m, box((0, 0, w, d)), [(box(r), lamp) for r in STORE_LAMPS], floor=0, ceil=h, light=STORE_LIGHT, wall="AJSAFE")
+    ajarmap.store_fit(m, *at(0, 0), False, light=STORE_LIGHT)
     far = far_id(PINK) + ajarthen.THEN_ID
     t.used(far, "PINK's far side (the store, THEN)")
     ajarmap.recess(m, at(0, 160), at(0, 224), (-1, 0), 0, far, YELLOW_FAR, far_colour=PINK, stub=STORE_STUB)
@@ -636,7 +636,7 @@ def issue_store(lv):
     trim = dict(wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF", light=STORE_LIGHT)
     then.room((x0, y1, s1, y2), ceil=high, **trim)
     then.room((s1, y1, s2, y2), ceil=STORE_UP, id=STORE_TAG, raw=ajarthen.heights(ceils=(STORE_UP, 0), hold=True),
-              **dict(trim, wall=STORE_TEX["steel"], side="AJTRIM"))
+              **dict(trim, wall=STORE_TEX["steel"], side="AJTRIM", ctex=STORE_TEX["under"]))
     then.room((s2, y1, x1, y2), ceil=high, **trim)
     for y in (y1, y2):                              # the shutter's channels
         then.line((s1, y), (s2, y), mid="AJTRIM", dontpegbottom=True)
@@ -647,6 +647,7 @@ def issue_store(lv):
     a, b = STORE_HANDLE
     then.cut(a, b)
     then.line(a, b, special=130, args=(STORE_TID,), playeruse=True, repeatspecial=True, mid=STORE_TEX["handle"], exact=True)
+    then.thing(a[0] - 1, (a[1] + b[1]) // 2, ajarmap.STORE_PART_T, angle=180, args=(STORE_HANDLE_PART,))
     for what, (x, y) in STORE_GOODS:
         then.thing(sx + x, sy + y, what, angle=180)
 
