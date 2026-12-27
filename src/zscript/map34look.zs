@@ -14,6 +14,7 @@
 //  * Map34Leak (20484): drops from its place to the floor. Neither it nor Map34Drop is named Ajar.. and both are what slow.zs
 //    slows (no blockmap, not solid, not shot, tics running): in the slow hall they run one tic in four by the hall's own rule,
 //    and with the zone off (netevent slow_off) they run as drops do
+//    args[0] 1: grain out of a torn sack (Map34Grain, look 2), by the same rule
 //  * Map34ArmsShow (20485): args[0] the place on the hatch's shelf or the rack whose weapon it shows (Map34Arms.Shown), full size
 
 class Map34Dress : Actor
@@ -101,6 +102,14 @@ class Map34Leak : Actor
 	Spawn:
 		TNT1 A 5 { Spawn("Map34Drop", pos); }
 		Loop;
+	Grain:
+		TNT1 A 2 { Spawn("Map34Grain", pos); }
+		Loop;
+	}
+	override void PostBeginPlay()
+	{
+		Super.PostBeginPlay();
+		if (args[0] == 1) SetStateLabel("Grain");
 	}
 }
 
@@ -118,6 +127,20 @@ class Map34Drop : Actor
 		Loop;
 	Splash:
 		J4DR BCD 2;
+		Stop;
+	}
+}
+
+class Map34Grain : Map34Drop           // look 2's (tools/gfx_look34_2.py draws it)
+{
+	Default { Scale 0.4; }
+	States
+	{
+	Spawn:
+		J4GR A 1 { if (pos.z <= floorz + 7) { bNoGravity = true; vel = (0, 0, 0); SetStateLabel("Splash"); } }
+		Loop;
+	Splash:
+		J4GR BCD 2;
 		Stop;
 	}
 }
