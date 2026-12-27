@@ -436,7 +436,8 @@ class Body:
 
 
 # the numerals of an enamel plate, their strokes in a box 1 wide and 1.6 high
-FIGURES = {2: [(0.04, 1.2), (0.12, 1.46), (0.34, 1.58), (0.62, 1.58), (0.88, 1.44), (0.95, 1.18), (0.86, 0.9), (0.04, 0.06), (0.98, 0.06)],
+FIGURES = {"N": [(0.06, 0.0), (0.06, 1.58), (0.94, 0.0), (0.94, 1.58)],
+           2: [(0.04, 1.2), (0.12, 1.46), (0.34, 1.58), (0.62, 1.58), (0.88, 1.44), (0.95, 1.18), (0.86, 0.9), (0.04, 0.06), (0.98, 0.06)],
            4: [(0.72, 0.0), (0.72, 1.58), (0.02, 0.5), (1.0, 0.5)],
            5: [(0.9, 1.54), (0.2, 1.54), (0.12, 0.86), (0.36, 1.0), (0.62, 1.0), (0.88, 0.82), (0.96, 0.5), (0.86, 0.2), (0.6, 0.03), (0.32, 0.03), (0.04, 0.22)]}
 
@@ -449,15 +450,21 @@ def stroke(pts, x, y):
     return best
 
 
-def plate(b, x, z, line, w=12.0, h=11.0):
+SIGN = {4: ("N", 4)}                        # what stands on the plate where it is not the number alone: the night line, N4
+
+
+def plate(b, x, z, line, h=11.0):
     """The small white enamel plate with the line's number, `x` proud of the face, its middle at z. (On a plain head only: a
     bus of THEN, so it is new.)"""
+    signs = SIGN.get(line, (line,))
+    w, wide = (12.0, 4.4) if len(signs) == 1 else (17.0, 4.0)
     def col(p):
         u, v = p[1] + w / 2, p[2] - z + h / 2                                   # (from the left as one faces it)
         e = min(u, w - u, v, h - v)
         if e < 0.9:
             return (26, 26, 30)
-        s = stroke(FIGURES[line], (u - w / 2) / 4.4 + 0.5, (v - 1.9) / 4.5)
+        s = min(stroke(FIGURES[c], (u - w / 2 - 6.0 * (i - (len(signs) - 1) / 2)) / wide + 0.5, (v - 1.9) / 4.5)
+                for i, c in enumerate(signs))
         if s < 0.145:
             return (24, 24, 28)
         for cx in (1.9, w - 1.9):
