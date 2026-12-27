@@ -64,6 +64,7 @@ class Look34:
         self.jobs = 1               # how many bodies are drawn at once (tools/board34_make.py: more)
         self.used = {}              # (look digit, body's name) -> its place in that digit's list
         self.window = None          # the arms hatch's window: the wall over and under it is another room's (hook)
+        self.faced = None           # (that room's sector, the y of its wall the window is in): hook lifts its light
         assert m.line_hook is None
         m.line_hook = self.hook
 
@@ -92,6 +93,10 @@ class Look34:
 
     def hook(self, ld, sides, a, b, si, other, texs):
         for key, i, j, p, q in (("sidefront", si, other, a, b), ("sideback", other, si, b, a)):
+            if self.faced and key in ld and i == self.faced[0] and p[1] == q[1] == self.faced[1]:
+                # the engine lights a wall along x 16 under its room and one along y 16 over it; in a room of 160 that is
+                # dark grey against cream, so the hatch's wall gets the light of the two beside it
+                sides[ld[key]]["light"] = 32
             if i is not None and j is not None and j == self.window and i not in self.mine:
                 self.hatch_wall(ld, sides[ld[key]], i, p, q)
                 continue
@@ -153,6 +158,8 @@ class Look34:
             else:
                 up = int(o["floor"] - s["floor"])                        # (level now, seen when its floor goes down: 128 of it)
                 lay("bottom", self.name("F", t, up if up > 0 else 128, part.n if part.lip(t) else 0))
+                if up > 0 and ld.get("dontpegbottom"):                   # (a railing's line hangs it from the room's ceiling:
+                    sd["offsety_bottom"] = float(o["floor"] - s["ceil"])  # udmf.py's floorpeg: the nosing at the face's top)
 
     # --- the pictures and models --------------------------------------------------------------------------------------
     def make(self, out):
@@ -433,6 +440,7 @@ class Part:
         self.X, self.Y, self.z = 0, 0, 0
         m, x = self.m, at[0]
         self.look.window = self.at(x, at[1] - 8)
+        self.look.faced = (self.at(x, at[1] + 8), at[1])
         self.put("hatch", x, 1, 0, 90, reach=130)                        # 9: a counter window
         self.put("hatchmesh", x, 1, 0, 90, reach=130)
         self.put("stand", x, -32, 0, 90, reach=130)
