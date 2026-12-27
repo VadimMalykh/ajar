@@ -79445,3 +79445,32 @@ full build):
 `ON_WALL` keeps main's 20922 and 20907, without 20662), packed again, and repeated what that code can touch: `pkgdiff.py` against main's package:
 the same five entries as above and no other (MAP28.wad the same size as in the first round, 9,038 identical; the classic package's 495 all
 identical); MAP28 MODE 3: 140, MODE 10: 127, each 0 failed.
+
+### MAP07: the grounds' garden walls as the court's (2026-12-27) (task `map07-garden-walls`)
+
+Vadim's picture from the forecourt at night: the painted firs over the wall (AJ7G3, 360 rows of them under a band of haze) read as a flat green
+upper wall ending hard against the stars. `tools/map_hinges7.py`, `grounds()`, called before `garden_lane()`:
+
+- **The walls** of the road, the gate passage, the forecourt and the west yard (`GROUNDS`, eight stretches, each from one porch or front to the
+  next) are the court's: AJ28HGW, 152 high, the wood's low edge along the top (`crest()`, the court's pieces), the open sky over it. The court's
+  own code is used as it is (`WALL_TOP`, `BEHIND`, `UNSEEN`, `crest`), and the court, the lane and the shed are main's.
+- **7 deep, not 32**: the top 6, the trees in its middle, 1 closed under the sky, a one-sided wall behind that. So the two yards' walls fit
+  back to back in the 16 between the forecourt and the west yard, each its own, and nothing is seen, shot or lit through. The last 1 of each end
+  is closed too: left open, the piece of front that ended it stood up as a post 6 wide among the stars.
+- **The ground beside the passage is open** (`G_OPEN`, `G_GROUND`, 152 high, shut at `G_EDGE`): the porches at the gate and before RED's far
+  side go up to 512 as they always did, and with the wall shut at its back they were cut off in mid-air over the passage's corners. Now they
+  stand whole over the forecourt's south wall, seen from its west and east halves too, where the firs hid them.
+- **The observatory's plate by the gate**: its half on this wall (AJSITE7B) is cut from AJ28HGW, 152 high, on the wall's face.
+- **Left as it was: the wall over the gate's bars** (x 64..128, both faces, y -320 and -256): firs to 512 between the two porches. The hole
+  (32..96) must stay open to look through, and a low wall over it would show the passage's and the forecourt's fronts from the road. Proposed:
+  the front's picture (AJ7Y3) over the bars, so that the two porches and the piece between them are one gatehouse.
+- AJ7G3 stays: over the bars, and MAP28's AJ28HGW is cut from it. No other map shows these places (MAP10 and MAP22 have the library and the
+  dome, indoors).
+- **MODE 92** (new, `tools/smoke_MAP07_92.cfg`): pairs of spots from place to place on the ground and 200 and 400 up that see each other,
+  48 flights of a cacodemon at the walls, 29 views.
+- **Checks** (full build): against main's package only MAP07, the plate's patch (AJSITE7Q) with its line in textures.txt and `map07test.zs` differ, the classic
+  package not at all; of MAP07's lines 40 go, each a one-sided wall of the grounds, and its things are the same. Solver 12 actions, 0 stuck;
+  mapcheck's 7 lines main's, things, items and doorface 0. `portalcheck.py --shown` as main's; the plain list and `--tall` name five more for RED's
+  far side (201), wall tops at 152 over its 96: `glesview.sh` through 101 and 201, 18 stands, 0 differ. MODE 1: 38 lines and the exit, as main; MODE 3: 16,
+  MODE 91: 13, MODE 92: 7, 0 failed; MODE 2: 79 views, MODE 90: 10. MODE 92's pairs that see each other, each as main's: road and passage 41, road and
+  forecourt 14, passage and forecourt 1208, passage and yard 24, forecourt and yard 60, road and yard 0; every flyer stops where it did.
