@@ -640,7 +640,62 @@ class OpenDoorTest : EventHandler
 		}
 		EmWalk(mo, 0, "em");
 		EmWalk(mo, EM_AX, "emA");
+		EmHall(mo);
 		if (At()) Done();
+	}
+	// MAP26's hatch and niche in the hall AFTER (tools/entry26.py, hall25 and niche25): there, shut, only to be seen; none NOW.
+	// The hole x 52..205.6, y 1072..1136 (the leaf's middle (128, 1104)), its rim 4 wide; the niche's middle (213, 1242)
+	Actor EmMega(double dx)
+	{
+		let it = ThinkerIterator.Create("AjarSideShelfMegaSeen");
+		Actor a, r;
+		while (a = Actor(it.Next())) if ((a.pos.xy - (203 + dx, 1262)).Length() < 1) r = a;
+		return r;
+	}
+	string EmHallState()
+	{
+		return String.Format("floors %.1f %.1f %.1f, secrets %d/%d, items %d/%d", FZ(128 + EM_AX, 1104), FZ(50 + EM_AX, 1104), FZ(30 + EM_AX, 1104),
+			level.found_secrets, level.total_secrets, level.found_items, level.total_items);
+	}
+	string emHall0;
+	int emOver;              // tics with his middle over the leaf
+	double emLow;            // the lowest he or the floor under him was meanwhile
+	void EmHall(Actor mo)
+	{
+		if (At())
+		{
+			Sector leaf = SectorAt(128 + EM_AX, 1104), rim = SectorAt(50 + EM_AX, 1104), hall = SectorAt(30 + EM_AX, 1104), nh = SectorAt(213 + EM_AX, 1242);
+			Check("emAHatchInItsRim", leaf != rim && rim != hall && TexMan.GetName(leaf.GetTexture(Sector.floor)) ~== "AJSFHTCH" && TexMan.GetName(rim.GetTexture(Sector.floor)) ~== "AJTRIMF"
+				&& FZ(128 + EM_AX, 1104) == 8 && FZ(50 + EM_AX, 1104) == 8 && FZ(30 + EM_AX, 1104) == 8 && leaf.lightlevel == hall.lightlevel && rim.lightlevel == hall.lightlevel, EmHallState());
+			int edges, special;
+			for (int i = 0; i < level.lines.Size(); i++)
+			{
+				Line l = level.lines[i];
+				if (l.frontsector == leaf || l.backsector == leaf || l.frontsector == rim || l.backsector == rim) { edges++; if (l.special || l.CountIDs()) special++; }
+			}
+			Check("emAHatchNoSpecial", edges == 8 && !special && !leaf.CountTags() && !leaf.Get3DFloorCount() && !(leaf.flags & Sector.SECF_SECRET), String.Format("edges %d special %d tags %d", edges, special, leaf.CountTags()));
+			Actor m = EmMega(EM_AX);
+			Check("emANicheAndItsMegasphere", m && m.pos.z == 136 && !(m is "Inventory") && !m.bCountItem && FZ(213 + EM_AX, 1242) == 136 && CZ(213 + EM_AX, 1242) == 200 && nh.lightlevel == 208
+				&& nh.SpecialColors[Sector.floor] == hall.SpecialColors[Sector.floor] && AjarClassic.PieceAt((213 + EM_AX, 1242)) == 2, m ? String.Format("z %.1f", m.pos.z) : "none");
+			Check("emNowBare", SectorAt(128, 1104) == SectorAt(30, 1104) && SectorAt(50, 1104) == SectorAt(30, 1104) && !EmMega(0) && !EmLineAt(199.5 , 1242.5));
+			emHall0 = EmHallState();
+			EmPose(mo, 30 + EM_AX, 1104, 0);
+			PressUse(mo);
+		}
+		if (End(35)) { Check("emAHatchUseFromTheWest", EmHallState() == emHall0 && abs(mo.pos.z - 8) < 0.01, EmHallState()); Pose(mo, 150 + EM_AX, 1048, 90); PressUse(mo); }
+		if (End(35)) { Check("emAHatchUseFromTheSouth", EmHallState() == emHall0 && abs(mo.pos.z - 8) < 0.01, EmHallState()); EmPose(mo, 20 + EM_AX, 1104, 0); EmQ(190 + EM_AX, 1104); EmQ(128 + EM_AX, 1048); EmQ(128 + EM_AX, 1160); emOver = 0; emLow = 8; }
+		if (Seg(140))
+		{
+			if (EmIn(mo, EM_AX, 52, 1072, 205.6, 1136, mo.pos.z)) emOver++;
+			emLow = min(emLow, mo.pos.z, mo.floorz);
+			if (tt == 139)
+			{
+				Check("emAHatchHoldsHim", emOver > 10 && emLow == 8 && EmHallState() == emHall0, String.Format("%d tics on it, lowest %.1f, %s", emOver, emLow, Where(mo)));
+				EmPose(mo, 128 + EM_AX, 1104, 0);
+				PressUse(mo);
+			}
+		}
+		if (End(35)) Check("emAHatchUseOnIt", EmHallState() == emHall0 && abs(mo.pos.z - 8) < 0.01, EmHallState());
 	}
 	void EmWalk(Actor mo, double dx, string n)
 	{
@@ -708,7 +763,12 @@ class OpenDoorTest : EventHandler
 		800, 600, 270, 8, 1,         // 14 AFTER: the window and the terrace's end wall from the platform
 		1060, 330, 150, -4, 1,       // 15 AFTER: the terrace from its east end
 		992, 704, 90, 0, 1,          // 16 AFTER: the hall's north wall where the mouth was, from the hall's middle, square on
-		992, 864, 90, 0, 1           // 17 AFTER: the same wall from 96 away
+		992, 864, 90, 0, 1,          // 17 AFTER: the same wall from 96 away
+		128, 900, 90, 0, 1,          // 18 AFTER: Entryway's first hall: MAP26's hatch, shut, and its niche past the pillar
+		0, 1104, 0, 24, 1,           // 19 AFTER: the hatch from its west end
+		60, 1130, 42, -28, 1,        // 20 AFTER: the niche and its megasphere from the hatch
+		-96, 860, 60, 0, 1,          // 21 AFTER: both from under the ledge
+		128, 900, 90, 0, 0           // 22 view 18's place NOW: bare
 	};
 	void EntrywayViews(Actor mo)
 	{

@@ -759,7 +759,7 @@ counted against its monsters", at the end).~~ Mended 2026-12-25 (task `map23-pis
 ### MAP24 "Left Hanging"
 
 - **The ammunition, counted 2026-12-25** ("MAP24's ammunition counted against its monsters", at the end): not short from a pistol start at a fair aim,
-  in any order; nothing to build. The cross-check against fought runs is to come (the walk is being wired in the task `fought-map24`).
+  in any order; nothing to build. The cross-check against fought runs is to come (the walk was wired in `fought-map24`, merged).
 - **Played by him 2026-12-18** (Vadim: "24, 25, 32 - played", to the list of the versions that waited for his play; no
   note with it: taken as all right until he says, Claude's reading). The "not played" and "not seen" lines below
   are from before that.
@@ -2466,9 +2466,9 @@ its rule: no sector of play, frame, door, key or monster of an early map moves.
   hall", at the end; SIDEE, `tools/onside_slope.py`). Then Entryway's
   first hall as MAP26's start: the frame there in the **east** pocket (the session's, after the lab: from id's start
   the west pocket's hole is hidden behind the west pillar, the east one is seen). **MAP26's start built 2026-12-22, on
-  his "Go with map26"; played by him 2026-12-22 and again 2026-12-23, "all good"** ("MAP26: the start in Entryway's hall, the lying frame", at the end). Open,
-  not mended there: MAP25 shows the same hall NOW and AFTER (`classic.entryway_open`) with id's things in it and with
-  no hole and no niche.
+  his "Go with map26"; played by him 2026-12-22 and again 2026-12-23, "all good"** ("MAP26: the start in Entryway's hall, the lying frame", at the end). **MAP25
+  shows the same hall AFTER with MAP26's hatch, shut, and its niche with the megasphere since 2026-12-27**, NOW bare as
+  before, id's things in it at both times ("MAP25: Entryway's hall AFTER with MAP26's hatch and niche", at the end).
 - **B: you are the far side: DROPPED 2026-12-21 on his word** ("I guess let's remove that idea completely"; "You are the far side: dropped", at the end; nothing of it is owed) (his "Ok, for what map we could use it?": agreed as an idea, the map not agreed).
   **Built 2026-12-20** ("You are the far side: MAP19's prologue, as built", at the end), on his "let's build as you
   picked and I'll see"; played by him 2026-12-21 and found weak as built (MAP19, below); taken out of MAP19 the same
@@ -2522,7 +2522,8 @@ One item at a time, each a task of its own, struck above when it is merged.
 8. Added 2026-12-04 from the outline check (Claude's order; Vadim: "Add all what you think is worth to plan"):
    first the mends, one small task: MAP26's music and MAP25's two (A) and MAP31's one cracked pane (C), built
    2026-12-04 ("The outline check's mends (built 2026-12-04)", at the end); MAP18's two fences (C) were left out of
-   it, `map_clockdept.py` being open in the looks' tasks: a line each, for whoever has that file next; then the walk and the three views (done 2026-12-05: "The owed walk and the three views", at the end;
+   it, `map_clockdept.py` being open in the looks' tasks (built the same day all the same: `map_clockdept.py`, the two
+   `fence(...)` after the stretch's gates); then the walk and the three views (done 2026-12-05: "The owed walk and the three views", at the end;
    MAP17's needed a mend, a window); then MAP19's pass desks (B: built 2026-12-05); the rest (MAP21's lobby and gallery THEN,
    MAP26's barrels (built 2026-12-10: "MAP26: barrels where a shot through a door reaches them", at the end), MAP33's
    wrecks (built 2026-12-10: "MAP33: the wrecks and the scorched walls", at the end)) with each map's other C items, as one version.
@@ -2598,15 +2599,16 @@ One item at a time, each a task of its own, struck above when it is merged.
    list of what waited for his play: "Map29 - played", "map21 - played", no note to either: MAP21's test frame and
    MAP29's end NOW are played (MAP29's lines: struck by `map29-end-finished`). In flight the same day: MAP29's
    finished end, the parts that needed no play (`map29-end-finished`), with the fights on the walk home to follow his
-   play; MAP25's MODE 17 (`map25-mode17-steady`). Next by 15's list: MAP21's three (no design), MAP22's three (the
+   play; MAP25's MODE 17 (`map25-mode17-steady`) (these three and `gles-doors-view` are merged, seen 2026-12-27). Next by 15's list: MAP21's three (no design), MAP22's three (the
    findings put to him 2026-12-23, not answered), MAP33's Pair (no design); and startable without his word: the
-   fought walk by script (17 on, and MAP30's), MAP25's pocket before the machine's leaf. Not seen by him yet:
+   fought walk by script (17 on, and MAP30's), MAP25's pocket before the machine's leaf (built 2026-12-25, its own
+   section at the end). Not seen by him yet:
    ~~MAP30's bus with its eight places~~ ("map30 bus - ok", 2026-12-24), the staff pictures (MAP11, MAP21, MAP24,
    MAP25).
 18. **2026-12-25, a pistol start** (Vadim's rule of that day: every map must work from a pistol start; a count that
    is short is mended, not asked). Counted and mended the same day: MAP30, MAP27, MAP21, MAP28; counted and not short:
    MAP29, MAP22 (NOW first). 17's "next" is out of date: MAP21's three and MAP22's three are built (the station NOW
-   too), MAP30's fought walk is done; of it stay MAP33's Pair (no design), MAP25's pocket, the walks not yet wired.
+   too), MAP30's fought walk is done; of it stay MAP33's Pair (no design), MAP25's pocket (built 2026-12-25 too), the walks not yet wired.
    Next of the counts: MAP17, then each map as its walk is wired ("All maps from 17 on", above).
 19. **2026-12-26, the pistol-start mends stopped** (Vadim: "For now stop modify more maps for pistol start"; he has always
    played the maps from a pistol start "and all worked", and does not want them made too easy). 18's "a count that is
@@ -74364,7 +74366,8 @@ small change each), then 28, 22, 27; 23 if the hand spares the specimens; 20, 19
 of 12 and the dispatch wing in 5 of 12. A run takes about 15 minutes (MAP30) or 8 (MAP17).
 
 **Waits for Vadim's word** (put to him on 2026-12-24, not answered when this was written):
-- MAP25's Entryway hall (Owed, "Surprises": the hall NOW and AFTER without MAP26's hole and niche). AFTER is MAP26's
+- **Built 2026-12-27, by Claude's three picks below** (Vadim: "GO with these"; "MAP25: Entryway's hall AFTER with MAP26's hatch and niche", at the end):
+  MAP25's Entryway hall (Owed, "Surprises": the hall NOW and AFTER without MAP26's hole and niche). AFTER is MAP26's
   time, so the shut hatch and the niche with the megasphere belong there. His to say: NOW, forty years earlier, bare
   (Claude's pick) or the hatch and niche there already; AFTER, the hatch only seen shut (Claude's pick) or opened in
   MAP25 too; AFTER, id's clip, armour bonus and stimpack kept (Claude's pick) or gone as in MAP26's hall.
@@ -79331,6 +79334,56 @@ stands there NOW too, the same pieces at the same places, forty years on, the sa
   MODE 3 to the exit 15, MODE 4 36, MODE 7 13; MAP22 MODE 1 128, MODE 26 86, MODE 31 12. mapcheck: MAP10 15 and MAP22 34 problems,
   main's. portalcheck of both, plain, `--shown`, `--shown --tall`: main's places. MAP22 has no test that runs off the furniture at full
   speed as MAP10's MODE 4 does; its MODE 26 goes at walking speed.
+
+## MAP25: Entryway's hall AFTER with MAP26's hatch and niche (built 2026-12-27)
+
+> Task `map25-hall-hatch`; a worker on Opus for Claude on Fable. Vadim, 2026-12-27, on the Owed list's line "MAP25: Entryway's hall
+> NOW and AFTER lacks MAP26's hole and niche" (with two others): "GO with these".
+
+**What he sees.** AFTER, MAP25's first hall of Entryway (classic package only) is the hall MAP26 starts in, at the same time, MAP25
+played first: the hatch lies shut in its steel rim between the east pillar and the stair, its ring pull at the west end, and high in the
+east wall is the lit niche with the megasphere. In MAP25 both are only to be seen: nothing opens, nothing is counted.
+**The choices.** The three questions put to him on 2026-12-24 ("Waits for Vadim's word", above) were not answered one by one; with "GO with
+these" Claude's picks were taken, his to overrule: NOW, forty years earlier, the hall is bare; AFTER the hatch is only seen, shut; id's
+clip, armour bonus and stimpack stay at both times.
+
+**How it is built** (`tools/entry26.py`; the places, sizes and pictures are MAP26's own constants, so the two maps cannot drift apart).
+- `hall25(p)`, called by `classic.entryway_after`: the rim (AJTRIMF, 4 wide) and the leaf (AJSFHTCH) are two flat pieces of the hall's floor at
+  its own height, 8, cut with `onside_slope.cut_hole`. No hole under it, no 3D floor, no special, no tag, no turned hall, no script; the lines
+  are off the automap as in MAP26. The leaf's picture is asked for once for both maps (`hatch_job`).
+- `niche_wall(p)`: line 12 cut and made a seam, now one function for both maps. `niche25(p, m)`, called in `classic.levels` after the piece
+  hooks: the niche goes into MAP25's own map last of all and takes the `color_` and `user_` fields of the hall's own sector, that is
+  AFTER's air as `look25_after.piece_sky` gave it, id's music and piece 2. Its walls are evenly lit, as MAP26's.
+- The megasphere is `AjarSideShelfMegaSeen` (`onside.zs`, editor number 20907): MEGAA0 to D0, bright, no pick-up, nothing counted. The
+  numbers used on main, `depot-room` (20922 new there) and `map28-dark` were listed first.
+- **Where the two halls differed already, MAP25's is kept**: the pictures of floor and wall are the same (id's), but AFTER's air is warmer
+  (color 0xFFD8B0), and id's walls keep Doom's fake contrast in MAP25 (the north wall darker), where MAP26 has it off. The hatch, the rim
+  and the niche stand in that air with the rest of the hall.
+
+**Tests** (`src/zscript/map25.zs`). MODE 21 ends with `EmHall`: the hatch and rim flat, lit as the hall, no special or tag on them; the niche, its
+light and air, the look-alike no item; NOW bare; USE from the west, from the south and standing on it changes no floor and no count; a
+run across it never goes under z 8. MODE 22 has five views more (18 to 22: AFTER from (128, 900) north, the hatch from its west end, the niche, both
+from under the ledge; NOW from (128, 900)).
+
+**Checks**, all with `+vid_preferbackend 2`, no script error in any log. The full build passed its own checks; after it only MODE 21's walk across
+the hatch was rewritten (its first way ran past the place it asked for; swapped into the package for the runs), comments, and the
+checkers' two lists below.
+- `pkgdiff.py` against main's packages of 7cc09a2b: the classic one 494 of 495 the same, MAP25.wad alone differs (3 sectors, 13 lines,
+  22 sides, 12 corners, 1 thing more; MAP26 byte for byte); the plain one 9000 of 9003, `mapinfo.txt`, `onside.zs`, `map25.zs`.
+- MAP25 MODE 21 59 checks (with the hall's 8), 4 17, 14 9, 19 13, 68 91 (one fought run on skill 3, out by the way out), 0 failed; 22 and 30
+  views only, to their end. Totals as main's: 4 secrets, 8 items, 425 monsters (skill 3).
+- `classic.py mapcheck / thingcheck / itemcheck MAP25`: main 14 / 4 / 0, here 15 / 4 / 0. **The one more is the niche itself** (a SLOT: 28 deep, a
+  body 48 wide does not stand in it), as `mapcheck MAP26` has had since 2026-12-22; nobody gets there. The look-alike stands in both
+  checkers' lists of what is no pick-up and may touch a wall (`mapcheck.py` ON_WALL, `itemcheck.py` SKIP).
+- Four pairs of pictures from the same places in MAP25 AFTER and at MAP26's start (looked at): rim, leaf, ring pull, niche and megasphere on
+  the same pixels, the colour of the air apart. From (128, 900) north the pillar hides most of the hatch in both maps; NOW is bare.
+
+**The last round (2026-12-27, on the package packed at 537fc2f2, main with depot-room in it).** `pkgdiff.py` against main's
+packages: classic, MAP25.wad alone (3 sectors and one thing 20907 more, one wall line split); plain, `mapinfo.txt`,
+`zscript/map25.zs`, `zscript/onside.zs`. mapcheck 15 against main's 14 (the niche's SLOT line), thingcheck 4 and 4, itemcheck 0
+and 0. Smoke MAP25: MODE 4 17 checks, 14 9, 19 13, 21 59, none failed; 22 and 30 to their end (views); MODE 68 91 checks, none
+failed, out by the exit after 34.5 minutes. No script error in any log. The comparison shots' time label read YOUR OWN TIME
+in the hall AFTER: the shots' own warp, which does not set the time; in play it is 40 YEARS ON (`timelabel.zs`), as MAP26's.
 
 ## MAP28: the foyer and the station dark again (2026-12-27) (task map28-dark; a worker on Opus for Claude on Fable)
 
