@@ -562,9 +562,9 @@ def desk(now):
     m.box(9, -17, 33.6, 9.8, 17, 38.6, {"f": words((("RIG RECORDER", 2.8),), now), "*": a}, faces="f", edge=False, k=6)
     m.box(0, -4, 86, 4, 4, 96, e, faces="flr")                       # its cables, up under the gallery
     # on the top: the microphone, the log, the headphones
-    m.tube((18, -4, 30.5), (18, -4, 32), 3.4, metal((46, 48, 52), now, 0.3), n=12)
-    m.path([(18, -4, 32), (18, -4, 38), (20, -3.4, 42)], 0.5, alu(now), n=6)
-    m.tube((20, -3.4, 42), (22.4, -2.6, 45.4), 1.7, grille(now, 1.0), n=9, capmat=alu(now))
+    m.tube((18, -26, 30.5), (18, -26, 32), 3.4, metal((46, 48, 52), now, 0.3), n=12)
+    m.path([(18, -26, 32), (18, -26, 38), (20, -25.4, 42)], 0.5, alu(now), n=6)
+    m.tube((20, -25.4, 42), (22.4, -24.6, 45.4), 1.7, grille(now, 1.0), n=9, capmat=alu(now))
 
     def page(u, v, w, h, s):
         c = (204, 192, 158) if now else (238, 234, 220)
