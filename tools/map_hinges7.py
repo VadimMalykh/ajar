@@ -656,6 +656,8 @@ bars((64, -320), (128, -320), (0, 1), 0, "Y", "Y", thick=64,
      by=[((160, -320), (0, 1))])                                             # (frame 101 beside it)
 for half in m.sectors[-2:]:                                                  # its lintel is a slab under the sky: piers()
     half.update(ceil=PIER_H, ctex="F_SKY1", id=LINTEL)
+for y in (-320, -256):                                                       # (the wall under them is laid from the sky at
+    m.line((64, y), (128, y), sideuser={"offsety_bottom": 512.0 - PIER_H})   # 512, as the front is, its base on the ground)
 
 # the hall: GREEN, a frame, and three doors
 fit((-256, 528, 256, 912), [
