@@ -79439,3 +79439,9 @@ full build):
 - The other 80 generators with a level of their own (`m`): main's mapcheck, thingcheck and itemcheck and this task's on the same map, the same output in
   each. No map holds a 20662, all that the tools' two versions differ in. Not run on the levels a function makes (`map_anydoor`, `map_vacant`,
   `map_hinge`, `map_parts`): the three tools do not take them.
+
+**The round after it** (2026-12-27, by Claude on Fable): the first round ran past the turn, and `map25-hall-hatch` (3ca636f4: `classic.py`,
+`map25.zs`, `onside.zs`, `mapinfo.txt`, `mapcheck.py`'s 20907) was merged before this task. Main merged in again (f254aaee; `mapcheck.py`'s
+`ON_WALL` keeps main's 20922 and 20907, without 20662), packed again, and repeated what that code can touch: `pkgdiff.py` against main's package:
+the same five entries as above and no other (MAP28.wad the same size as in the first round, 9,038 identical; the classic package's 495 all
+identical); MAP28 MODE 3: 140, MODE 10: 127, each 0 failed.
