@@ -1278,6 +1278,8 @@ def entryway_after(wadf, xl, n=2):
         assert p.sectors[s].get("special") == 1024, (s, p.sectors[s].get("special"))
         del p.sectors[s]["special"]
     p.notes.append(f"sectors {list(ENTRY25_SECRETS)}: not secret AFTER (counted NOW)")
+    import entry26                                      # MAP26's hall at MAP26's time: its hatch, shut, and its niche
+    entry26.hall25(p)
     p.seam(1, *(sh(q) for q in map_piece.SEAM[::-1]))
     p.seam(302, *(sh(q) for q in SEAM25))
     p.lift(**dict(LEDGE25, a=sh(LEDGE25["a"]), b=sh(LEDGE25["b"])))
@@ -1445,6 +1447,8 @@ def levels(wadf, xl, only=None):
         lv = map_opendoor.build(classic=True)
         for hook in getattr(lv, "piece_hooks", ()):     # AFTER's look (tools/look25_after.py): Entryway AFTER's sky
             hook(pieces)
+        import entry26
+        entry26.niche25(pieces[1], lv.m)                # (after the hooks: the niche takes the hall's air)
         out["MAP25"] = (pieces, lv.m)
     if want("EIGHT"):
         out["EIGHT"] = eight(wadf, xl)

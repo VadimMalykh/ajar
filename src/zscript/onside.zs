@@ -226,6 +226,24 @@ class AjarSideShelfMegaT : Megasphere
 	}
 }
 
+// MAP25 AFTER shows MAP26's hall before MAP26 (tools/entry26.py, niche25): the megasphere in the niche there, out of reach,
+// so its look alone: no pick-up, counted as nothing
+class AjarSideShelfMegaSeen : Actor
+{
+	Default
+	{
+		Radius 2;
+		Height 25;
+		+NOINTERACTION +NOBLOCKMAP +NOGRAVITY +NOTONAUTOMAP
+	}
+	States
+	{
+	Spawn:
+		MEGA ABCD 6 Bright;
+		Loop;
+	}
+}
+
 class AjarSideShelfMegaPit : AjarSideShelfArmorPit
 {
 	States

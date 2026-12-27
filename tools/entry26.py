@@ -104,12 +104,13 @@ class Chunk:
         return None                 # (the level's own checks look at the places on foot)
 
 
-def lv(x, y):
-    return (x + E_D[0], y + E_D[1])
+def lv(x, y, d=E_D):
+    """Entryway's coordinates to the level's; `d`: where another level has the hall (MAP25: hall25)."""
+    return (x + d[0], y + d[1])
 
 
-def lvbox(b):
-    return lv(b[0], b[1]) + lv(b[2], b[3])
+def lvbox(b, d=E_D):
+    return lv(b[0], b[1], d) + lv(b[2], b[3], d)
 
 
 def east(y):
@@ -117,22 +118,18 @@ def east(y):
     return 192 + (1280 - y) / 5
 
 
-def niche(m):
+def niche(m, d=E_D, raw=None):
     """The niche's sector, its west edge the seam's. Its walls the metal of id's jambs at the corridor's mouth (lines 355,
     358), lit as the stair's top is."""
-    m.sector([lv(*q) for q in NICHE], floor=NICHE_Z[0], ceil=NICHE_Z[1],
-             light=208, wall="SUPPORT2", ftex="FLOOR0_1", ctex="FLOOR4_1",
-             raw=dict(user_music=classic.MUSIC["MAP01"], user_piece=E_N))
+    return m.sector([lv(*q, d) for q in NICHE], floor=NICHE_Z[0], ceil=NICHE_Z[1],
+                    light=208, wall="SUPPORT2", ftex="FLOOR0_1", ctex="FLOOR4_1",
+                    raw=raw or dict(user_music=classic.MUSIC["MAP01"], user_piece=E_N))
 
 
-def hall(wadf, xl):
-    p = Piece(wadf, xl, "MAP01", E_N, *E_D, start=True)
-    p.trim(sectors=KEEP)
-    assert p.things[START]["type"] == 1 and (p.things[START]["x"], p.things[START]["y"]) == lv(-96, 784), p.things[START]
-    for i, t in enumerate(p.things):
-        if t is not None and i != START and t["type"] not in classic.MONSTER_TYPES:
-            p.remove_thing(i)
-    b, a = lv(*NICHE[0]), lv(*NICHE[1])                 # line 12 runs north to south: its cuts, on whole numbers
+def niche_wall(p):
+    """The niche's opening cut in line 12 of the piece p, wherever p lies: a seam to niche()'s sector."""
+    d = (p.dx, p.dy)
+    b, a = lv(*NICHE[0], d), lv(*NICHE[1], d)           # line 12 runs north to south: its cuts, on whole numbers
     v = p.verts[p.lines[EAST]["v1"]]
     k = p.split(EAST, *(math.hypot(q[0] - v[0], q[1] - v[1]) for q in (a, b)))[1]
     for i in (k, k + 1):                                # (UDMF's own offset is a whole number)
@@ -142,6 +139,16 @@ def hall(wadf, xl):
         assert math.hypot(p.verts[w][0] - q[0], p.verts[w][1] - q[1]) < 1e-6, (p.verts[w], q)
         p.verts[w] = (float(q[0]), float(q[1]))
     p.seam(k, a, b)
+
+
+def hall(wadf, xl):
+    p = Piece(wadf, xl, "MAP01", E_N, *E_D, start=True)
+    p.trim(sectors=KEEP)
+    assert p.things[START]["type"] == 1 and (p.things[START]["x"], p.things[START]["y"]) == lv(-96, 784), p.things[START]
+    for i, t in enumerate(p.things):
+        if t is not None and i != START and t["type"] not in classic.MONSTER_TYPES:
+            p.remove_thing(i)
+    niche_wall(p)
     return p
 
 
@@ -202,8 +209,52 @@ def hatch(m):
     b = lvbox(FF)
     m.thing((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, HATCH_T, id=HATCH_TID, user_x1=float(b[0]), user_y1=float(b[1]),
             user_x2=float(b[2]), user_y2=float(b[3]), user_ctag=HATCH_CTAG, user_leaftag=LEAF_TAG, user_leafh=LEAF_H, d_place="A")
+    hatch_job()
+
+
+def hatch_job():
+    """The leaf's picture asked for, once (MAP25 and MAP26 both show it: one classic package)."""
     if not any(j[0] == HATCH_PIC for j in onside_slope.JOBS):
         onside_slope.JOBS.append((HATCH_PIC, "made", hatch_pic))
+
+
+# MAP25 AFTER shows this hall at this same time, before him who starts here (PLAN.md, "MAP25: Entryway's hall AFTER with
+# MAP26's hatch and niche"): the hatch shut and the niche with its megasphere, to be seen only. The leaf is there a flat
+# piece of the floor: no hole, no 3D floor, no special, no secret. tools/classic.py calls hall25() while the piece is made
+# and niche25() when MAP25's own map is there.
+MEGA_SEEN = 20907                   # AjarSideShelfMegaSeen (src/zscript/onside.zs): the megasphere's look, no pick-up
+
+
+def hall25(p):
+    """The shut hatch in its rim, flat in the hall's floor, and the niche's opening, into the piece p (Entryway AFTER)."""
+    d = (p.dx, p.dy)
+    x1, y1, x2, y2 = FF
+    n = len(p.lines)
+    ring = onside_slope.cut_hole(p, HALL, (x1 - RIM_W, y1 - RIM_W, x2 + RIM_W, y2 + RIM_W), FLOOR)
+    leaf = onside_slope.cut_hole(p, ring, FF, FLOOR)
+    wx, _, _, wy = lvbox(FF, d)
+    p.sectors[leaf].update(texturefloor=HATCH_PIC, xpanningfloor=float(-wx % 154), ypanningfloor=float(wy % 64))
+    for l in p.lines[n:]:
+        l["dontdraw"] = True                            # (MAP26's secret: not on the automap here either)
+    hatch_job()
+    niche_wall(p)
+
+
+def niche25(p, m):
+    """The niche into MAP25's own map m, last of all: in the hall's own air and music, whatever the look gave the piece p
+    (look25_after.piece_sky). Its walls evenly lit, as MAP26's."""
+    d = (p.dx, p.dy)
+    k = niche(m, d, {a: v for a, v in p.sectors[HALL].items() if a.startswith(("color_", "user_"))})
+    m.thing(*lv(*SHELF, d), MEGA_SEEN)
+    hook = m.line_hook
+
+    def lit(ld, sides, a, b, si, other, given):
+        if hook:
+            hook(ld, sides, a, b, si, other, given)
+        for key, sec in (("sidefront", si), ("sideback", other)):
+            if key in ld and sec == k:
+                sides[ld[key]]["nofakecontrast"] = True
+    m.line_hook = lit
 
 
 def source(wadf, xl, hole):

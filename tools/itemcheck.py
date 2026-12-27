@@ -35,6 +35,7 @@ SKIP = set(MONSTERS) | set(ajarmap.SCENERY_T) | {1, 2, 3, 4, 11, 14, 9001, 9024,
                                                                  # signal lamp, a cage lamp): sprites, not pickups. (2026-12-13: MAP30's
                                                                  # signal on the viaduct's deck was reported once NOW's ground lost the
                                                                  # sky transfer's tag, which had made the deck a place walked from)
+                                                 20907,          # MAP25 AFTER: the look of MAP26's megasphere in its niche (onside.zs)
                                                  20231}          # the leak's limbo (leak.zs): a mark in a closed room, not a pickup
 
 
