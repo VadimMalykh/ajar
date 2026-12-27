@@ -564,7 +564,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP22 "Day Return"
 
-- **A thin red upright line at door 2 of the bus on the 13th**, seen in main on 2026-12-27, not mended.
+- **A thin red upright line at door 2 of the bus on the 13th**, seen in main on 2026-12-27, not mended. Thin upright lines
+  on the bus also in the doorway views 1, 31 and 33 of `tools/busdoor_shots.sh` (MODE 61), with `AJAR_BUSDOOR=0` too.
 - ~~**MODE 28 fails one check, on main's package too** (seen 2026-12-25, task `map22-key2-needed`):
   `bonesNowWhereEachFell`, one body 7.5 and 4.4 off in two runs of the task's build, two bodies up to 42.9 off on
   main's package of that day. Not from the bolted door; cause not looked for. To do: find whether the bodies NOW
@@ -79118,6 +79119,20 @@ so that a slope lies right at both times.
       longer by the lines of the two new classes, whose files are the two new entries; the classic package the same.
     - After these builds only the plate over MAP29's door 4 was mended, "4" to "N4" as its board says: seen in the game with that
       one model put into look 3's package; no full build since.
+  - The last round (2026-12-27, the package of `wt.sh pack` at 130a0e7c against main's at e5ad3a17):
+    - `pkgdiff`: 8,864 entries the same, 55 differ (the five bus maps' wads, 47 `AJSM..`, `textures.txt`, `mapinfo.txt`,
+      `zscript.zs`), none gone, 84 new, all the task's (37 `patches/APU1..`, 18 `models/ajbusdoor..`, 26 `sprites/AJ8U..`,
+      `modeldef.busdoor`, `busdoor.zs`, `busdoortest.zs`); the classic package: all 495 entries the same.
+    - mapcheck, thingcheck, itemcheck in the five maps: main's counts of the same day. `portalcheck` three ways: main's lines
+      (MAP28's sector numbers 3 higher in 4 of them).
+    - Walked, 0 failed: MAP28 MODE 3 (140), 7 (102); MAP29 6 (86, its day 83), 19 (56); MAP10 4 (31); MAP22 1 (128), 25 (24),
+      28 (30), 22 (3: the turned lobby's arch wears the look); MAP30 1 (34), 2 (39, its walk 69), 5 (64), 17 (2).
+    - MODE 62 (views only): MAP28 20, MAP29 8; shut as with `AJAR_BUSDOOR=0` (at most 2 pixels a view), MAP28 shut again as
+      shut (0 pixels), open the whole look with 2, 5 and N4 on the plates. MODE 61: every doorway whose shutter is up wears
+      the whole look in the five maps.
+    - MAP29 from NOW, MODE 61's views 17 and 18: the 13th's half of door 4's way in stays plain while that shutter is down
+      (the test does not raise it; raised, both halves are whole). In play NOW's square is reached only through door 4 after
+      the turn, so it is not seen so.
 - The pairs: `tools/board28_pairs.sh` and MODE 90 in MAP07 and MAP28 (commit 007d5003) shoot ten spots of the hill in both
   maps on the 13th (court 1..5, knoll 1..5; coordinates in the script). What they show besides the court's west wall and
   the building behind the knoll, MAP07 / MAP28 on the same night: light 150 / 120 on the grass, MAP28's court walls and
