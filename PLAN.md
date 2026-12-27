@@ -79077,7 +79077,8 @@ so that a slope lies right at both times.
   - Weak points. All: the bus's other doors (shut blinds, frames) keep their pale steel or stone beside it. 1: the quietest, from the
     road it hardly shows but for the step and the plate. 2: MAP30's deep ways in go nearly black, NOW and AFTER most of all. 3: it is
     furniture on a bus, and it is the look whose posts stand widest, up to MAP28's route boards.
-    (MAP29's door 4 on the 13th wore the look while its shutter was still down: mended with the pick, next.)
+    (MAP29's door 4 on the 13th wore the look while its shutter was still down: mended with the pick, next. Its shutter is darker
+    than the other doors' blinds, in main too: left.)
   - **A doorway behind a shutter keeps the look back while it is down** (2026-12-27, with the pick). MAP29's door 4 on the 13th must not be told
     from the bus's other doors before the turn opens it. `look_busdoor.end(front=)`, how far the shutter's face stands behind the bus's:
     what lies before it (the floor, the soffit, the two reveals) is in the map as with 0, under a head of its own (`ajarmap.bus_body`,
@@ -79095,7 +79096,8 @@ so that a slope lies right at both times.
       shut: two views the same picture, the two close ones 2 pixels apart on an edge; MAP28 shut and shut again: at most 2 pixels.
       Open: the look whole, N4, 2 and 5 on their plates.
     - `AJAR_BUSDOOR=0`: the five maps made again, and the lobbies' pictures, are main's bytes.
-    - Walked, 0 failed: MAP29 MODE 6 (86 checks, its day 83), 19 (the doorway shut, then opened: 56), MAP28 MODE 3 (140), 7 (102).  - The views: `PK3=<package> tools/busdoor_shots.sh <out> [MAP28 MAP22 MAP30 MAP10 MAP29]` (BusDoorTest, MODE 61: each doorway
+    - Walked, 0 failed: MAP29 MODE 6 (86 checks, its day 83), 19 (the doorway shut, then opened: 56), MAP28 MODE 3 (140), 7 (102).
+  - The views: `PK3=<package> tools/busdoor_shots.sh <out> [MAP28 MAP22 MAP30 MAP10 MAP29]` (BusDoorTest, MODE 61: each doorway
     straight on from 200, or 160 where bus 20's second door has less, and close from the side), 40 views in the first three maps; `tools/busdoor_shots.py sheets` lays the looks side by side.
   - The board's row "The bus's doorways" is the last of `tools/board28_rows.json` (pictures `bus/l<look>/view_NN.jpg`);
     `tools/board28_page.py` since takes a picture that is not on the disk as one the published page has, and names it.
