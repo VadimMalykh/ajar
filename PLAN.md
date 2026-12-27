@@ -2328,12 +2328,13 @@ frame, door, key or monster moves, and the proofs stay as they are.
   one stencilled number in the store's wall, the same in all four. Part III, THEN: the room itself off the trials
   room, the shutter up, walked into on foot. With MAP25's next version, or a level of 27 to 29.~~ **Built 2026-12-26 in
   MAP25** (THEN) and MAP03 to MAP06, a rough version, merged on Vadim's word of 2026-12-27 ("PINK's store THEN, as
-  built", at the end). **PINK's store still owes:**
-  - MAP07, MAP08 and MAP09's strongrooms and the museum's store (MAP10, MAP22) are not dressed: they are their own buildings' rooms, half the size and behind bars, and nothing in the story says the trial fitted them out. Claude's advice (Fable, 2026-12-27): leave them. Asked of Vadim 2026-12-27, his word awaited. The room over the depot has its furniture NOW (built 2026-12-27).
-  - the PINK door THEN: MAP25 has none, and the store's shut far side makes the player look for it. An idea, not taken
-    up, Vadim's to say: hung in the theatre's office THEN, fixed in its frame (in the store's section);
-  - the store has no NOW and no AFTER in MAP25 (the trials room is built THEN only). The store NOW is what MAP03 to MAP06 show through PINK, since 2026-12-27 with bare shelves. Claude's advice: strike this line, build nothing behind MAP25's boarded door. Asked of Vadim 2026-12-27, his word awaited.
-  - its goods change MAP25's count of ammunition (counts are set aside by Vadim, 2026-12-26).
+  built", at the end). **PINK's store: nothing owed** (Vadim's three answers of 2026-12-27, below):
+  - MAP07, MAP08 and MAP09's strongrooms and the museum's store (MAP10, MAP22) are not dressed: they are their own buildings' rooms, half the size and behind bars, and nothing in the story says the trial fitted them out. **Decided, Vadim 2026-12-27: "Yes keep as they are".** They stay undressed. The room over the depot has its furniture NOW (built 2026-12-27).
+  - the PINK door THEN: MAP25 has none, and the store's shut far side makes the player look for it. The idea of PINK
+    hung in the theatre's office THEN, fixed in its frame (in the store's section), is **dropped, Vadim 2026-12-27:
+    "Let's keep with no PINK there"**. The store keeps its shut door's face; no PINK door is built in MAP25;
+  - the store has no NOW and no AFTER in MAP25 (the trials room is built THEN only). The store NOW is what MAP03 to MAP06 show through PINK, since 2026-12-27 with bare shelves. **Decided, Vadim 2026-12-27 ("Yes, it's ok"): nothing is built behind MAP25's boarded door**, NOW or AFTER.
+  - its goods change MAP25's count of ammunition: not owed, a note (counts are set aside by Vadim, 2026-12-26).
 - **B: a Stray door is a door whose room was never built.** A rule for the town THEN (29: Vadim, 2026-12-05, to
   Claude's proposal with MAP27's concept, "All agreed": not MAP27's, whose times are AFTER and the eve; the station's
   lost property office is in the town), its own lab first; MAP05's and MAP10's Stray doors are the "seen early" and do not change. The blank door
@@ -79215,7 +79216,7 @@ This is the rough version Vadim played, with no code changed since; what it stil
 **Vadim, 2026-12-27.** First: "Ok I found room, but I cannot find pink door". Then: "Ok all good, you can merge".
 - MAP25 has no PINK door. He looked for one because the store shows a shut pink door: a shut PINK door in the store makes the
   player look for the PINK door.
-- An idea offered and **not taken up**, open and his to say: PINK hung THEN in the theatre's office, in the frame where MAP03 has
+- An idea offered and **dropped by Vadim on 2026-12-27** ("Let's keep with no PINK there"): PINK hung THEN in the theatre's office, in the frame where MAP03 has
   it, opening into the store, and **fixed in its frame**. A PINK door that can be carried could be hung in the booth's 145 instead
   of YELLOW and bring the booth's key out. The store's recess has a stub only 8 deep, so a working PINK needs a thicker wall
   there.
