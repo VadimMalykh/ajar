@@ -234,8 +234,8 @@ theatre = ajarmap.excerpt(m, map_hinges3.m, (-200, 1352), 0, TY,     # MAP03: fo
 m.thing(early.RUSTBOX_AT[0], early.RUSTBOX_AT[1] + TY, early.PROP_T, args=(early.RUSTBOX,))
 m.things = [t for t in m.things if (t["x"], t["y"]) != (HX - 16, 272)]     # a candle whose niche stayed behind
 # line 1 comes in where MAP02 began, line 5 where MAP05 did
-ajarmap.doorway(m, 1, *south[0], (0, 1), 0, *hotel[0])
-ajarmap.doorway(m, 2, *south[4], (0, 1), 0, *station[0])
+ajarmap.doorway(m, 1, *south[0], (0, 1), 0, *hotel[0], a_bus=dict(livery="B"))
+ajarmap.doorway(m, 2, *south[4], (0, 1), 0, *station[0], a_bus=dict(livery="B"))
 ajarmap.stray_place(m, 2, *station[2][:3], station[2][3])                    # on a platform
 ajarmap.stray_place(m, 4, *hotel[1][:3], hotel[1][3])                        # in the hotel's far hall
 # the theatre: RED's far side is in its foyer. Its stage door is a ledge over
@@ -264,8 +264,10 @@ pieces(BY - 288, (-320, 384), "x", Q("AJQFA"))
 pieces(BY + 432, (128,), "x", Q("AJQFB"))
 pieces(BY + 432, (-512,), "x", Q("AJQFA"))
 ajarmap.bus_ends(m, -400, BY, livery="C")
-ajarmap.doorway(m, 3, *north[1], (0, -1), 0, *south2[0], (0, 1), 0)          # 8 of the first bus: 1 of this one
-ajarmap.doorway(m, 5, *south2[1], (0, 1), 0, (608, 928 + TY), (608, 992 + TY), (1, 0), -48)   # 2: under the stage door
+ajarmap.doorway(m, 3, *north[1], (0, -1), 0, *south2[0], (0, 1), 0,          # 8 of the first bus: 1 of this one
+                a_bus=dict(livery="B"), b_bus=dict(livery="C"))
+ajarmap.doorway(m, 5, *south2[1], (0, 1), 0, (608, 928 + TY), (608, 992 + TY), (1, 0), -48,
+                a_bus=dict(livery="C"))                                      # 2: under the stage door
 ajarmap.stray_place(m, 3, *south2[2], (0, 1), 0)                             # 3: no number
 m.line(*south2[2], upper="AJCN0")
 
@@ -371,7 +373,8 @@ ajarmap.shaped(m, LBOX, pools(TORCHES, seven.DARK) + [
 porch((1792, 1000, 1920, 1064), LIB["wall"] if seven.LOOK else None, "NEW")
 porch((1792, 1320, 1920, 1384), LIB["wall"] if seven.LOOK else None, "SEW")
 porch((1600, 1320, 1664, 1384), LIB["wall"] if seven.LOOK else None, "SE")
-ajarmap.doorway(m, 4, *north2[0], (0, -1), 0, (1824, 1000), (1888, 1000), (0, -1), 0)   # 4 of the other bus
+ajarmap.doorway(m, 4, *north2[0], (0, -1), 0, (1824, 1000), (1888, 1000), (0, -1), 0,
+                a_bus=dict(livery="C"))                                      # 4 of the other bus
 # the dome: its floor is sunk. The door lets onto a ledge; you drop in with what
 # you carry and leave by stairs and a hole no door fits through, as in the
 # museum's cellar. So BLUE leaves through another door, hung in the dome's frame

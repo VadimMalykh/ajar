@@ -564,6 +564,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP22 "Day Return"
 
+- **A thin red upright line at door 2 of the bus on the 13th**, seen in main on 2026-12-27, not mended. Thin upright lines
+  on the bus also in the doorway views 1, 31 and 33 of `tools/busdoor_shots.sh` (MODE 61), with `AJAR_BUSDOOR=0` too.
 - ~~**MODE 28 fails one check, on main's package too** (seen 2026-12-25, task `map22-key2-needed`):
   `bonesNowWhereEachFell`, one body 7.5 and 4.4 off in two runs of the task's build, two bodies up to 42.9 off on
   main's package of that day. Not from the bolted door; cause not looked for. To do: find whether the bodies NOW
@@ -1580,8 +1582,8 @@ builds it:
     identical; MAP28 MODE 3: 140, 5: 16, 7: 102, 9: 66, 10: 127, 14: 16, 31: 27, each 0 failed). ~~**Waiting for Vadim's word**: the row for the bus's pale
     doorway recesses, and the three faults of main in MAP28's views named above.~~ **Vadim, 2026-12-26: both.** The three faults are mended (task
     `map28-faults`: the cellar's crates wear whole labels, the shop's walls inside the breach are lit evenly and aged, the covered way's end is
-    lit; "MAP28: three faults of main in its views", at the end). The doorways' row: task `bus-doorways` (three looks behind `AJAR_BUSDOOR`, unmerged
-    until he has picked). Seen in the mend's pictures and left: the wall with the clock at the back lane's end (the halt's wall, no part of the
+    lit; "MAP28: three faults of main in its views", at the end). The doorways' row: task `bus-doorways` (three looks behind `AJAR_BUSDOOR`): **built with
+    look 1, "the bus's own door", his pick of 2026-12-27** ("Look: MAP28", "The bus's doorways"). Seen in the mend's pictures and left: the wall with the clock at the back lane's end (the halt's wall, no part of the
     lane's look) is clean brick forty years on, beside walls that are all aged now.
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - ~~Its ammunition is short from a pistol start~~ (counted 2026-12-25: by 134 shells' worth at a fair aim). Mended 2026-12-25 (task `map28-pistol-start`: a
@@ -78927,7 +78929,7 @@ Left as they are: the walls inside the lane's breach (views 27, 28, 30) are the 
 brick as in the shop THEN; no slot reaches them, and the stripes on them are main's fault. Main's three faults in these views (the
 crates' cut labels, 7 to 9; those stripes; the black area at the covered way's end, 33 and 37) are mended since (task `map28-faults`,
 "MAP28: three faults of main in its views", at the end: the shop's inner walls have a slot `inner` now); the row for the bus's pale
-doorway recesses is task `bus-doorways`.
+doorway recesses is task `bus-doorways` (look 1 picked 2026-12-27, built).
 
 **Checks of the picks** (2026-12-26, MAP28 and MAP07 made alone and put into main's package of 92513498; no full build yet).
 - `AJAR_LOOK28=0`: MAP28, MAP07 and MAP29 main's, byte for byte. The switch unset: MAP07 and MAP29 main's, byte for byte.
@@ -79055,6 +79057,82 @@ so that a slope lies right at both times.
   tools/board28_rows.json <picture root> <out dir>` (commit bd3999b4; rows are data in the json; published from the
   session's scratchpad copy of the out dir). The rows of looks (road, cellar, lane, way, store) hold "as it is"
   and looks 1 to 3 since 2026-12-26; a row for the bus's pale doorway recesses is not begun and waits for Vadim's word.
+- The bus's doorways (task bus-doorways, 2026-12-26): three looks for the pale recesses of the bus's fixed doorways, a row on
+  the board. **Vadim's pick, 2026-12-27: look 1, "the bus's own door"**: built in as the default; 2 and 3 stay behind the switch.
+  - The switch `AJAR_BUSDOOR`: unset look 1; 0 every map as it was before the looks; 1, 2, 3 a look, on every map with the bus at once: MAP10 (5
+    doorways), MAP22 (6 at each time), MAP28 (LINE 2 and 5), MAP29 (door 4, the turn's, both times), MAP30 (3 at two times each).
+    It acts in `tools/look_busdoor.py`: `end()` for a bus's end, `far()` for the recess at the doorway's other end (seen from
+    the bus as the second half of the same way in), called by `ajarmap.doorway(a_bus=, b_bus=, own_far=)` and by MAP29's
+    generator. The rooms of the way in (16 deep; MAP28 28, MAP30 72 with its squeeze) get the look's soffit, floor and
+    reveals. What stands out of the bus is a model, `BusDoorBody` (20405, not solid, `src/zscript/busdoor.zs`). `Map.late`
+    (`tools/udmf.py`) hangs the reveals when the map is written, after the bus's rows have cut the walls. Old liveries (B, C)
+    wear the aged picture, new ones (E, F) the fresh. MAP22's turned hotel lobbies show it too (`side22.outside_src`,
+    `onside.bake`): their arch wears the pictures; the bodies are not turned.
+  - Look 1, the bus's own door: the livery with its stripe and black foot, rubber edges, a folding leaf's two ribs, grab
+    rails at both sides, a ribbed step with a yellow nosing, a lintel strip; the line's number on an enamel plate where no
+    route board hangs over the door (MAP28's two). Look 2, dark well: riveted near-black steel, a second frame inside,
+    tread plate, a worn bright sill; light 104 at most. Look 3, the line's frame: mahogany and brass, beaded posts, a panelled
+    way in, boards and a brass saddle, a full head with the number in MAP28, a low one under the route boards elsewhere.
+  - Pictures (`tools/gfx_busdoor.py`, 2 pixels a unit): `AJU<look><part><livery><depth><side>`, R reveal, P the wall round a
+    squeeze, S soffit, F and G floor; models `models/ajbusdoor<a..>.obj`, their skins drawn face by face.
+  - Weak points. All: the bus's other doors (shut blinds, frames) keep their pale steel or stone beside it. 1: the quietest, from the
+    road it hardly shows but for the step and the plate. 2: MAP30's deep ways in go nearly black, NOW and AFTER most of all. 3: it is
+    furniture on a bus, and it is the look whose posts stand widest, up to MAP28's route boards.
+    (MAP29's door 4 on the 13th wore the look while its shutter was still down: mended with the pick, next. Its shutter is darker
+    than the other doors' blinds, in main too: left.)
+  - **A doorway behind a shutter keeps the look back while it is down** (2026-12-27, with the pick). MAP29's door 4 on the 13th must not be told
+    from the bus's other doors before the turn opens it. `look_busdoor.end(front=)`, how far the shutter's face stands behind the bus's:
+    what lies before it (the floor, the soffit, the two reveals) is in the map as with 0, under a head of its own (`ajarmap.bus_body`,
+    `d_ownhead`), and only carries the look's pictures beside it (`user_bd...` on the sector and the sides). `BusDoorBody` (args[1], the same
+    depth) measures the room under the shutter each tic: 90 or more, it shows itself, the plate with it, and puts those pictures on; less, it hides
+    and puts back what was there. In the turn that is the tic the doorway opens in, or the next.
+    Found with such a shutter besides, and treated the same: **LINE 2 and LINE 5 in MAP28** (`front=4`), whose blinds are down at the start,
+    go up while the line runs and come down again; the look comes when the blind is right up and goes when it starts down. None in
+    MAP10, MAP22, MAP30, nor at MAP29's NOW: their doorways stand open from the start.
+    How it was checked (a full quick build, unset, at the pick's code; its own checks passed: sprite names, squarecheck, doorfacecheck):
+    - the wads of MAP10, MAP22 and MAP30 are byte for byte those of look 1's build before; against main's package only the five bus maps,
+      `textures.txt`, `mapinfo.txt`, `zscript.zs` and MAP22's baked lobbies differ, none is gone.
+    - MODE 62 (`busdoortest.zs`, cfg `smoke_BUSDOOR.cfg`): four views of each such doorway (straight on, close from both sides, along the
+      road) shut, then open, in MAP28 shut again; the same with main's MAP28 and MAP29 wads (the bus as with 0) put into the same package. MAP29
+      shut: two views the same picture, the two close ones 2 pixels apart on an edge; MAP28 shut and shut again: at most 2 pixels.
+      Open: the look whole, N4, 2 and 5 on their plates.
+    - `AJAR_BUSDOOR=0`: the five maps made again, and the lobbies' pictures, are main's bytes.
+    - Walked, 0 failed: MAP29 MODE 6 (86 checks, its day 83), 19 (the doorway shut, then opened: 56), MAP28 MODE 3 (140), 7 (102).
+  - The views: `PK3=<package> tools/busdoor_shots.sh <out> [MAP28 MAP22 MAP30 MAP10 MAP29]` (BusDoorTest, MODE 61: each doorway
+    straight on from 200, or 160 where bus 20's second door has less, and close from the side), 40 views in the first three maps; `tools/busdoor_shots.py sheets` lays the looks side by side.
+  - The board's row "The bus's doorways" is the last of `tools/board28_rows.json` (pictures `bus/l<look>/view_NN.jpg`);
+    `tools/board28_page.py` since takes a picture that is not on the disk as one the published page has, and names it.
+  - `tools/squarecheck.py`: the body goes with the door places (which doors of the bus stand open is the level's).
+  - Checks (full quick builds of looks 1, 2, 3; no solver: none of its models is touched):
+    - The build's own (sprite names, squarecheck, doorfacecheck): passed on looks 2 and 3; look 1's build stopped at squarecheck
+      before the body was in its rule, both run again by hand on that package: passed.
+    - `pkgdiff` against main's package, each look: of 8,896 entries 55 differ: the wads of MAP10, 22, 28, 29, 30, 47 baked
+      pictures of MAP22's lobbies (`AJSM..`), `textures.txt`, `mapinfo.txt`, `zscript.zs`; none is gone. In the wads: the bodies are
+      the only new things (6, 12, 2, 2, 6), none gone; no line moved or renumbered but the pegging of the reveals (MAP10 6,
+      MAP22 12) and the control sectors of the bus's heads (MAP28 two more, look 2's MAP30 four fewer).
+    - `portalcheck` plain, `--shown`, `--shown --tall` in the five maps: main's lines, sector and line numbers aside.
+    - Walked, each look and main alike, 0 failed: MAP22 MODE 1 (128 checks), 25 (24), 28 (30); MAP30 1 (34), 2 (39, its walk
+      69), 5 (64), 17 (2); MAP10 4 (31); MAP29 6 (86, its day 83). Each look also MAP28 MODE 3 (140) and 7 (102).
+    - mapcheck, thingcheck, itemcheck, problems as main: MAP10 15, 1, 0; MAP22 34, 0, 1; MAP29 2, 1, 0; MAP30 8, 0, 2;
+      MAP28 16, 0, 2 (its generator needs `map_hinges7` imported first).
+    - Unset, which was then as 0 (a full quick build at f78463e3, passed): of main's 8,896 entries 8,894 the same bytes, `mapinfo.txt` and `zscript.zs`
+      longer by the lines of the two new classes, whose files are the two new entries; the classic package the same.
+    - After these builds only the plate over MAP29's door 4 was mended, "4" to "N4" as its board says: seen in the game with that
+      one model put into look 3's package; no full build since.
+  - The last round (2026-12-27, the package of `wt.sh pack` at 130a0e7c against main's at e5ad3a17):
+    - `pkgdiff`: 8,864 entries the same, 55 differ (the five bus maps' wads, 47 `AJSM..`, `textures.txt`, `mapinfo.txt`,
+      `zscript.zs`), none gone, 84 new, all the task's (37 `patches/APU1..`, 18 `models/ajbusdoor..`, 26 `sprites/AJ8U..`,
+      `modeldef.busdoor`, `busdoor.zs`, `busdoortest.zs`); the classic package: all 495 entries the same.
+    - mapcheck, thingcheck, itemcheck in the five maps: main's counts of the same day. `portalcheck` three ways: main's lines
+      (MAP28's sector numbers 3 higher in 4 of them).
+    - Walked, 0 failed: MAP28 MODE 3 (140), 7 (102); MAP29 6 (86, its day 83), 19 (56); MAP10 4 (31); MAP22 1 (128), 25 (24),
+      28 (30), 22 (3: the turned lobby's arch wears the look); MAP30 1 (34), 2 (39, its walk 69), 5 (64), 17 (2).
+    - MODE 62 (views only): MAP28 20, MAP29 8; shut as with `AJAR_BUSDOOR=0` (at most 2 pixels a view), MAP28 shut again as
+      shut (0 pixels), open the whole look with 2, 5 and N4 on the plates. MODE 61: every doorway whose shutter is up wears
+      the whole look in the five maps.
+    - MAP29 from NOW, MODE 61's views 17 and 18: the 13th's half of door 4's way in stays plain while that shutter is down
+      (the test does not raise it; raised, both halves are whole). In play NOW's square is reached only through door 4 after
+      the turn, so it is not seen so.
 - The pairs: `tools/board28_pairs.sh` and MODE 90 in MAP07 and MAP28 (commit 007d5003) shoot ten spots of the hill in both
   maps on the 13th (court 1..5, knoll 1..5; coordinates in the script). What they show besides the court's west wall and
   the building behind the knoll, MAP07 / MAP28 on the same night: light 150 / 120 on the grass, MAP28's court walls and

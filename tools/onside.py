@@ -700,12 +700,13 @@ def in_ivs(ivs, z):
 def bake(out):
     """Draws every picture JOBS asks for into `out` (gfx.make_all's dict: the upright pictures are read from it)."""
     import gfx
+    import look_busdoor
     pics = {}
     STATS.update(pictures=0, off=0, edge=0, holes=0, empty=0)
 
     def pic(name):
         if name not in pics:
-            data = out.get(f"textures/{name}.png") or out.get(f"flats/{name}.png")
+            data = out.get(f"textures/{name}.png") or out.get(f"flats/{name}.png") or look_busdoor.upright(name)
             if data is None:
                 raise SystemExit(f"onside: {name} is not made by the build and cannot be baked (a Doom texture?)")
             im = gfx.unpng(data)
