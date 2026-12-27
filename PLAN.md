@@ -79284,3 +79284,15 @@ light and air, the look-alike no item; NOW bare; USE from the west, from the sou
 run across it never goes under z 8. MODE 22 has five views more (18 to 22: AFTER from (128, 900) north, the hatch from its west end, the niche, both
 from under the ledge; NOW from (128, 900)).
 
+**Checks**, all with `+vid_preferbackend 2`, no script error in any log. The full build passed its own checks; after it only MODE 21's walk across
+the hatch was rewritten (its first way ran past the place it asked for; swapped into the package for the runs), comments, and the
+checkers' two lists below.
+- `pkgdiff.py` against main's packages of 7cc09a2b: the classic one 494 of 495 the same, MAP25.wad alone differs (3 sectors, 13 lines,
+  22 sides, 12 corners, 1 thing more; MAP26 byte for byte); the plain one 9000 of 9003, `mapinfo.txt`, `onside.zs`, `map25.zs`.
+- MAP25 MODE 21 59 checks (with the hall's 8), 4 17, 14 9, 19 13, 68 91 (one fought run on skill 3, out by the way out), 0 failed; 22 and 30
+  views only, to their end. Totals as main's: 4 secrets, 8 items, 425 monsters (skill 3).
+- `classic.py mapcheck / thingcheck / itemcheck MAP25`: main 14 / 4 / 0, here 15 / 4 / 0. **The one more is the niche itself** (a SLOT: 28 deep, a
+  body 48 wide does not stand in it), as `mapcheck MAP26` has had since 2026-12-22; nobody gets there. The look-alike stands in both
+  checkers' lists of what is no pick-up and may touch a wall (`mapcheck.py` ON_WALL, `itemcheck.py` SKIP).
+- Four pairs of pictures from the same places in MAP25 AFTER and at MAP26's start (looked at): rim, leaf, ring pull, niche and megasphere on
+  the same pixels, the colour of the air apart. From (128, 900) north the pillar hides most of the hatch in both maps; NOW is bare.
