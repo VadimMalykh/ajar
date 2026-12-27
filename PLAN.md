@@ -2166,6 +2166,19 @@ MAP34 now owes, each struck by the task that builds it:
     slow in a still; the rig's far board unreadable from the near side, P4's figure a speck through the clocked
     doorway, the floor marks small; the hatch at the start reads as an open niche (no glass that shows) and the
     weapons on its shelf and on the rack are small and far back.
+    **The board is made (2026-12-28) and waits for Vadim's pick**: https://claude.ai/artifact/LpgX7cus1X14z1qPVwq36J
+    (48 views, each as it is and in three looks: 1 the proving ground, 2 the animal house, 3 the recording room; a
+    pick for each of four parts: hatch and passages, specimen room, rig, end hall). Every look has the Institute's
+    walls (new THEN, worn NOW) and mends the ten things above; one not fully: P4's figure through the clocked
+    doorway is lit now but stays small (the post or the railing would have to change, which is the level, not its
+    dressing). All of it is on branch `map34-look`, **not merged, the task open** (`AJAR_LOOK34`; unset = the level
+    as it is, byte for byte; its notes are "## Look: MAP34 (started 2026-12-27) (task map34-look)", at the end of
+    PLAN.md on that branch: how to build MAP34 alone in two minutes and shoot the 48 views). **When he has picked**:
+    make his picks what an unset `AJAR_LOOK34` builds (the mix in `tools/look34.py`), run the lab RIG's own tests
+    (the branch touches `rig.zs` and `rigtest.zs`, and only MAP34's walks were run on it), run mapcheck, itemcheck,
+    thingcheck, portalcheck and MODE 4 again (not run after the last base mends), then the last round and the merge;
+    strike this item then. Read weakly, by the workers' word: look 2's small things in the dark pit, H and end hall.
+    The task's scratch keeps the board's pictures and page (`board/`, `page/`); the test packages are deleted.
   - **The earlier selves carry the rifle**, and appear on the spot at their time (the figures of the crew are
     the rooms of goes' own, drawn armed though he has only his fists here). Looked into 2026-12-23, nothing built:
     where they come from and what it would take is in "MAP34: the leftovers (2026-12-23)", at the end.
@@ -2228,7 +2241,8 @@ yet). Of the other two nothing is built, and each has its design to settle first
   NOW worn, look 3, with rusted bridges, dead lamps, a stained floor, the lever seized with rust and faded bay
   numbers). Rooms 4 and 5 still wear the paradox lab's plain colours (the plate marks are bands of colour across
   the far side of room 5, the gates lit the same), room 6 the found door lab's, and a full look for the level is
-  still owed. Plan: the usual look board.
+  still owed. Plan: the usual look board (made 2026-12-28 for the third version's rooms, his pick awaited: above,
+  "The board is made").
 - **B: shooting the past as a paradox** (the idea behind the cut room 1): the target un-builds the wall its own
   doorway hangs in, so a shot from the wrong place undoes itself. Plan: its own lab first.
 - **The name** ("Borrowed Time" is Claude's working title; to be settled with Vadim).
