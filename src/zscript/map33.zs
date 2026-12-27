@@ -74,6 +74,12 @@
 //     that, the wave alive; the player behind it as bait, and what lives of the wave driven at it; the wave dead: the
 //     stores; go 3: the record, both shutters at their tics.
 //     Modes 8 and 9 hold on every skill (the counts are the map's things'), the others on skill 3.
+// 10  the Pair behind bars at the start (bars.zs), by teleports but with the player's own pistol (the cfg holds
+//     ATTACK from t 160): go 1 takes the leaf, does not get it out of S, hangs it, stands at the bars, shoots the cage
+//     dead; go 2 stands still in box 2: the leaf hung again at its tic, the first self's shots fired again, the cage
+//     dead, the locker, what is in it; go 3 the same once more. smoke_MAP33_10.cfg shoots its views.
+// 11  as 10, but go 1 does nothing: go 2's frame stays shut, the cage lives, sees the second self at the way out and
+//     shoots; killed with the player's pistol it opens the locker.
 // In every mode but 5 the marks of R's bursting posts are checked every tic against the bodies (MarkTick33).
 // Modes 1 to 5 and 7 give way 1 M33_TEST_GATE seconds by script at the start (the
 // map's 420 would hold go 1 seven minutes): go 1 waits for M33_GANTRY anyway.
@@ -1059,6 +1065,7 @@ extend class AjarTimeHandler
 		if (mode == 4) { Map33StandSave(mo, t); return; }
 		if (mode == 6) { Map33Gate(mo, t); return; }
 		if (mode == 8 || mode == 9) { Map33Second(mo, t); return; }
+		if (mode == 10 || mode == 11) { Map33Pair(mo, t); return; }
 		m3Shots = mode == 3;
 		if (paradox) { if (!m3Pdx) { m3Pdx = t; Check("noParadox", false); Console.Printf("AJARTEST info paradox: %s", paradoxWhy); } return; }
 		// measures (not while a view is held)
@@ -3255,6 +3262,215 @@ extend class AjarTimeHandler
 		if (o == g8Wave + 700) { TestWind(mo, null, gwDone - 10); return; }
 		if (o == gwDone - 2) Check("storesShutBeforeTheirTic", Shut3(M33_STORE) && Open3(M33_STEEL));
 		if (o == gwDone + 30) { Check("storesOpenAsTheyDid", Open3(M33_STORE)); Check(m3Mode == 9 ? "mode9Done" : "mode8Done", true); }
+	}
+}
+
+// --- modes 10 and 11: the Pair behind bars at the start (bars.zs) -----------------------------------------
+extend class AjarTimeHandler
+{
+	const P10_GO2 = 900;        // go 1 of mode 10 ends at this ot (of mode 11: P11_GO2)
+	const P11_GO2 = 40;
+	int pHung, pShots, pDied, pLeft, pHp, pTotal, pKills, pSeen, pFirst, pLost, pMeds;
+	bool pOut, pShut;
+
+	int CageLiving() { int n = 0; for (int i = 0; i < cgMon.Size(); i++) if (cgMon[i] && cgMon[i].health > 0) n++; return n; }
+	int CageAwake() { int n = 0; for (int i = 0; i < cgMon.Size(); i++) if (cgMon[i] && cgMon[i].health > 0 && cgMon[i].target) n++; return n; }
+	AjarDoor Leaf10(bool far) { for (int i = 0; i < dDoor.Size(); i++) if (dDoor[i] && dDoor[i].IsPair() && dDoor[i].rusted == far) return dDoor[i]; return null; }
+
+	// The nearest living of the cage, as it is seen (`door`: through the door).
+	bool Aim10(PlayerPawn mo, bool door)
+	{
+		double bd = 1e12;
+		for (int i = 0; i < cgMon.Size(); i++)
+		{
+			Actor a = cgMon[i];
+			if (!a || a.health <= 0) continue;
+			Vector3 p = door ? PairSeen(a.pos) : a.pos;
+			Vector2 d = p.xy - mo.pos.xy;
+			if (d.Length() >= bd) continue;
+			bd = d.Length();
+			mo.angle = VectorAngle(d.x, d.y); mo.pitch = 0;
+		}
+		return bd < 1e12;
+	}
+
+	void Cam10(PlayerPawn mo, double x, double y, double ang, double pitch = 0)
+	{
+		if (!tourCam) tourCam = AjarTourCam33(Actor.Spawn("AjarTourCam33", (x, y, 41)));
+		tourCam.SetOrigin((x, y, 41), false);
+		tourCam.angle = ang; tourCam.pitch = pitch;
+		mo.player.camera = tourCam;
+	}
+
+	void Map33Pair(PlayerPawn mo, int t)
+	{
+		if (paradox) { if (!m3Pdx) { m3Pdx = t + 1; Check("noParadox", false); Console.Printf("AJARTEST info paradox: %s", paradoxWhy); } return; }
+		if (tgo > 1 && ot == 0) heldLast = 0x7FFFFFFF;     // (no self here ever held its plate: that end is not asked)
+		for (int i = 0; i < cgMon.Size(); i++) if (cgMon[i] && cgMon[i].health > 0 && cgMon[i].CurSector != caged[0].CurSector) pOut = true;
+		if (CageLiving() && !Shut3(pairMark.args[2])) pShut = true;
+		if (m3Mode == 11) { if (tgo == 1) { if (ot == P11_GO2) At8(mo, 576, 2420, 90); } else if (tgo == 2) Pair11Two(mo); }
+		else if (tgo == 1) Pair10One(mo);
+		else if (tgo == 2) Pair10Two(mo);
+		else Pair10Three(mo);
+	}
+
+	void Pair10One(PlayerPawn mo)
+	{
+		int o = ot;
+		let h = Doors();
+		AjarFrame fa = h.FindFrame(pairMark.args[0]), fb = h.FindFrame(pairMark.args[1]);
+		AjarDoor a = Leaf10(false), b = Leaf10(true);
+		if (o == 2)
+		{
+			Check("framesAndLeaves", fa && fb && a && b && !a.frame && b.frame == fb && b.Shut() && !PairOpen());
+			Check("cageAliveAndIdle", cgMon.Size() == 3 && CageLiving() == 3 && !CageAwake());
+			Check("lockerShut", Shut3(pairMark.args[2]));
+			pTotal = level.total_monsters; pKills = level.killed_monsters;
+		}
+		if (o < 5) return;
+		if (o < 25) At8(mo, 728, 3130, 90);
+		if (o == 20) { a.Used(mo); Check("leafTaken", h.carried == a); }
+		if (o == 25) At8(mo, 512, 3170, 90);
+		if (o > 25 && o < 66) mo.vel = (0, 12, 0);
+		if (o == 66)
+		{
+			Console.Printf("AJARTEST info the leaf in hand, walked at the doorway north for 40 tics: at (%.1f,%.1f); said: %s", mo.pos.x, mo.pos.y, h.said);
+			Check("leafStaysInS", h.carried == a && mo.pos.y < 3216 && mo.pos.y > 3180);
+		}
+		if (o >= 70 && o < 80) At8(mo, 656, 3150, 90);
+		if (o == 75) { fa.Activate(mo); pHung = o; }
+		if (o == 78)
+		{
+			Check("pairOpenBothLinked", a.frame == fa && a.args[0] == pairMark.args[1] && b.args[0] == pairMark.args[0] && PairOpen()
+				&& h.FindLine(pairMark.args[0]).isLinePortal() && h.FindLine(pairMark.args[1]).isLinePortal());
+			fb.Activate(mo);
+			Check("farLeafNotTaken", b.frame == fb && !h.carried);
+		}
+		if (o >= 80 && o < 120) { mo.angle = 90; mo.vel = (0, 14, 0); }
+		if (o == 120)
+		{
+			Console.Printf("AJARTEST info pushed at S's bars for 40 tics: at (%.1f,%.1f)", mo.pos.x, mo.pos.y);
+			Actor z = Actor.Spawn("ZombieMan", (656, 3100, 0));
+			for (int j = 1; j <= 90 && z.TryMove((656, 3100 + j), 1); j++) {}
+			double y = z.pos.y;
+			z.ClearCounters(); z.Destroy();
+			Check("nobodyThroughTheBars", mo.pos.y <= 3200 - mo.radius + 0.1 && mo.pos.y > 3170 && y <= 3180.1);
+			Check("cageIdleWithTheDoorOpen", CageLiving() == 3 && !CageAwake());
+		}
+		if (o >= 121 && o < P10_GO2)
+		{
+			if (o < 124) At8(mo, 656, 3172, 90);
+			mo.vel = (0, 0, 0);
+			if (cgDone < 0) { if (o > 145) Aim10(mo, true); }
+			else
+			{
+				Vector2 d = PairSeen((650, 2310, 0)).xy - mo.pos.xy;
+				if (o == cgDone + 1) At8(mo, 700, 3165, 90);
+				mo.angle = VectorAngle(d.x, d.y);
+			}
+		}
+		if (o == 158) Check("cageIdleUntilShotAt", CageLiving() == 3 && !CageAwake());
+		if (!pFirst && takes[0].evTic.Size()) pFirst = takes[0].evTic[0];
+		if (cgDone >= 0 && o == cgDone + 30)
+		{
+			pShots = takes[0].evTic.Size();
+			pDied = cgDone;
+			Console.Printf("AJARTEST info go 1: first shot at %d, the cage dead at %d (%.1f s): %d shots written, %d cartridges left; said: %s", pFirst, cgDone, (cgDone - pFirst) / 35., pShots, mo.CountInv("Clip"), h.said);
+			Check("cageDeadInGoOneUnderTwentySeconds", pFirst > 0 && cgDone - pFirst < 700);
+			Check("lockerOpensInGoOne", Open3(pairMark.args[2]) && !pShut);
+			Check("killsCounted", level.killed_monsters == pKills + 3);
+		}
+		if (o == P10_GO2 - 1) { Check("cageDeadBeforeGoTwo", pDied > 0); pShots = takes[0].evTic.Size(); }
+		if (o == P10_GO2) At8(mo, 576, 2420, 90);
+	}
+
+	void Pair10Two(PlayerPawn mo)
+	{
+		int o = ot, lock = pairMark.args[2];
+		let h = Doors();
+		AjarDoor a = Leaf10(false), b = Leaf10(true);
+		if (o == 1)
+		{
+			Console.Printf("AJARTEST info go 2 begins at t %d; the cage was dead at %d in go 1; monsters %d (%d at the start), killed %d (%d)", m3T, cgEnd, level.total_monsters, pTotal, level.killed_monsters, pKills);
+			Check("cageAliveAgainInGoTwo", CageLiving() == 3 && !CageAwake() && cgEnd == pDied && Shut3(lock));
+			Check("leafLeansAgain", !a.frame && !a.carried && b.Shut() && !PairOpen());
+			Check("killsPutRight", level.killed_monsters == pKills);
+		}
+		// where go 2 comes out, looking at the glass; the player stands still there to the end (the eye goes round)
+		if (o >= 1 && cgDone < 0) At8(mo, 576, 2326, 83);
+		if (o == 100) Cam10(mo, 612, 2426, 180);
+		if (o == pHung - 1) Check("shutUntilItsTic", !PairOpen() && b.Shut());
+		if (o == pHung + 1) Check("hungAgainAtItsTic", PairOpen() && prOpened == pHung && b.args[0] == pairMark.args[0] && logs[0].broken.Size() == 0);
+		if (o == pHung + 5) Check("selfCanBeShotAtTheBars", PairThere(0) && ghosts[0].bShootable);
+		if (o == pFirst - 1) Check("cageIdleUntilHisShots", CageLiving() == 3 && !CageAwake() && !prShots);
+		if (o == cgEnd - 1) pLeft = CageLiving();
+		if (cgDone < 0) return;
+		int d = o - cgDone;
+		if (d == 1)
+		{
+			Console.Printf("AJARTEST info go 2: the cage dead at %d (go 1: %d); up to then %d of the first self's %d shots fired again, %d hit, %d damage; %d fell at the tic itself", cgDone, cgEnd, prShots, pShots, prHits, prDealt, cgFell);
+			Check("cageDeadByHisShotsAndTheRule", cgDone <= cgEnd && prShots > 3 && prHits > 0 && prDealt >= 40);
+		}
+		if (d == 30)
+		{
+			Check("lockerOpensForGoTwo", Open3(lock) && !pShut);
+			mo.player.camera = mo;
+			At8(mo, 656, 2350, 270, 10);
+			mo.player.health = mo.health = 50;
+			mo.TakeInventory("BasicArmor", 1000);
+		}
+		if (d > 60 && d < 110) { mo.angle = 270; mo.vel = (0, -6, 0); }
+		if (d == 110)
+		{
+			Console.Printf("AJARTEST info go 2: out of the locker: health %d of 50 before, armour %d; at (%d,%d)", mo.health, mo.CountInv("BasicArmor"), mo.pos.x, mo.pos.y);
+			Check("takenFromTheLocker", mo.health == 100 && mo.CountInv("BasicArmor") == 100);
+			Check("noneLeftTheCage", !pOut);
+		}
+		if (o == P10_GO2 - 20) Check("everyShotFiredAgain", prShots == pShots);
+		if (o == P10_GO2 - 10) At8(mo, 192, 2424, 90);      // box 3: go 3
+	}
+
+	void Pair10Three(PlayerPawn mo)
+	{
+		int o = ot;
+		if (o == 1) { Console.Printf("AJARTEST info go 3 begins at t %d", m3T); Check("cageAliveAgainInGoThree", CageLiving() == 3 && Shut3(pairMark.args[2])); }
+		if (o >= 1) At8(mo, 200, 2440, 59);
+		if (o == pHung + 1) Check("hungAgainInGoThree", PairOpen());
+		if (cgDone >= 0 && o == cgDone + 30)
+		{
+			Console.Printf("AJARTEST info go 3: the cage dead at %d (go 2: %d); %d shots fired again, %d hit, %d fell at the tic itself", cgDone, cgEnd, prShots, prHits, cgFell);
+			Check("cageDeadAndLockerInGoThree", cgDone <= cgEnd && Open3(pairMark.args[2]));
+			Check("mode10Done", true);
+		}
+	}
+
+	void Pair11Two(PlayerPawn mo)
+	{
+		int o = ot, lock = pairMark.args[2];
+		let h = Doors();
+		AjarFrame fb = h.FindFrame(pairMark.args[1]);
+		if (o == 1) Check("cageAliveInGoTwo", CageLiving() == 3 && !CageAwake() && cgEnd < 0 && Shut3(lock));
+		if (o >= 1 && o < 205) At8(mo, 576, 2326, 90);
+		if (o == 100) { fb.Activate(mo); Check("farLeafNotTaken", fb.door && fb.door.rusted && !h.carried); Console.Printf("AJARTEST info USE at box 2's frame; said: %s", h.said); }
+		if (o == 200) Check("shutAndIdleWhereGoTwoComesOut", !PairOpen() && Leaf10(true).Shut() && CageLiving() == 3 && !CageAwake());
+		if (o == 205) { At8(mo, 640, 2432, 0); Naked33(mo, true); }
+		if (o > 205 && cgDone < 0) { mo.player.cheats &= ~CF_GODMODE; mo.vel = (0, 0, 0); Aim10(mo, false); }
+		if (o == 215) pSeen = CageAwake();
+		if (o == 400)
+		{
+			pLost = M33_GHP - mo.health;
+			Console.Printf("AJARTEST info go 2: at the way out for 195 tics, not firing: %d of 3 awake after 10 tics, %d now; %d health lost", pSeen, CageAwake(), pLost);
+			Check("cageSeesAndAttacks", CageAwake() == CageLiving() && pLost > 0);
+			pFirst = o;
+		}
+		if (cgDone >= 0 && o == cgDone + 30)
+		{
+			Naked33(mo, false);
+			Console.Printf("AJARTEST info go 2: the cage dead at %d, %.1f s after the first shot could go; %d health lost; said: %s", cgDone, (cgDone - pFirst) / 35., M33_GHP - mo.health, h.said);
+			Check("lockerOpensOnHisKill", Open3(lock) && !pShut && !prShots && !PairOpen());
+			Check("noneLeftTheCage", !pOut);
+			Check("mode11Done", true);
+		}
 	}
 }
 

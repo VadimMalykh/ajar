@@ -408,6 +408,7 @@ extend class AjarTimeHandler
 	{
 		cmFiring = g;
 		cmFireHit = false;
+		if (PairThere(ghosts.Find(g))) return PairAimHitscan(g, ang, pitch);      // (bars.zs: through the barred door)
 		Actor a = CommonAim(g, g.pos, g.angle);
 		if (!a) return false;
 		Vector2 d = a.pos.xy - g.pos.xy;
@@ -423,6 +424,7 @@ extend class AjarTimeHandler
 		int i = ghosts.Find(g);
 		cmFiring = null;
 		if (i >= ghosts.Size() || i >= cmShots.Size()) return;
+		if (PairThere(i)) { prShots++; if (cmFireHit) prHits++; return; }
 		if (GantryThere(i)) { gwShots++; if (cmFireHit) gwHits++; return; }
 		cmShots[i]++;
 		if (cmFireHit) cmShotsHit[i]++;
@@ -431,6 +433,7 @@ extend class AjarTimeHandler
 	// (LastFire) A self's missile in the place: sent at the same speed to such a monster near its way.
 	void CommonAimMissile(AjarGhost g, Actor m)
 	{
+		if (PairThere(ghosts.Find(g))) { PairAimMissile(g, m); return; }      // bars.zs
 		Actor a = CommonAim(m, m.pos, VectorAngle(m.vel.x, m.vel.y));
 		if (a) m.vel = (a.pos + (0, 0, a.height / 2) - m.pos).Unit() * m.vel.Length();
 		int i = ghosts.Find(g);
@@ -453,6 +456,7 @@ extend class AjarTimeHandler
 		}
 		if (!e.Thing.bIsMonster || e.Thing.player || e.Thing is "AjarGhost") return;
 		GantryDamaged(e);           // gantry.zs
+		PairDamaged(e);             // bars.zs
 		if (cmFiring && e.DamageSource == cmFiring) cmFireHit = true;
 		if (!e.Inflictor) return;
 		int s = cmMissile.Find(e.Inflictor);

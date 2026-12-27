@@ -62,6 +62,8 @@
 //    and the hall), args[3] the lobby's sector tag (also the hall's second
 //    tag: the lobby is in the hall). The inner shutter's sector counts as in
 //    the hall too.
+//  * AjarThirdPair thing (20178), at most one, and AjarThirdCaged things (20179): A PAIR BEHIND BARS between
+//    part 1's start and box 2, and the cage it looks onto (bars.zs has the contract and the rules).
 //  * The line said at the start of go k may be the map's own: the string
 //    <MAPNAME>_GO<k> of the LANGUAGE lump (src/language.txt), said in place
 //    of the first lines of the engine's (ThirdWords).
@@ -568,6 +570,7 @@ extend class AjarTimeHandler
 		LastLoaded();               // last.zs: a last hall?
 		CommonLoaded();             // common.zs: a common place?
 		GantryLoaded();             // gantry.zs: a hall's second wave?
+		PairLoaded();               // bars.zs: a Pair behind bars at the start?
 	}
 
 	clearscope static string ThirdClock(int t) { return String.Format("%d:%02d", t / 35 / 60, t / 35 % 60); }
@@ -609,6 +612,7 @@ extend class AjarTimeHandler
 		ThirdSelves();
 		GhostDoors();               // goes.zs: the earlier selves do again what they did to doors
 		GantryTick(mo);             // gantry.zs: a hall's second wave
+		PairTick(mo);               // bars.zs: the Pair behind bars at the start
 		CommonTick(mo);             // common.zs: the common place's fights
 		LastTick(mo);               // last.zs: the last hall's fight
 		ThirdTouch(mo);
@@ -643,6 +647,7 @@ extend class AjarTimeHandler
 		takes.Push(new("AjarThirdTake")); logs.Push(new("AjarGoLog"));
 		slotCls.Clear();
 		GantryBegin(mo);            // gantry.zs
+		PairBegin(mo);              // bars.zs
 		ThirdHallsBegin();
 		ThirdPosts();
 		ThirdMarks();
@@ -673,6 +678,7 @@ extend class AjarTimeHandler
 		tgo++;
 		ot = 0;
 		GantryBegin(mo);            // gantry.zs
+		PairBegin(mo);              // bars.zs
 		ThirdHallsBegin();
 		ThirdPosts();
 		ThirdMarks();
@@ -1260,6 +1266,7 @@ extend class AjarTimeHandler
 		}
 		ThirdLocks(now);
 		CommonWays(now);            // common.zs: the ways on from its levels
+		PairShutter(now);           // bars.zs: the locker
 	}
 
 	// A shutter kept open (or shut) by the halls' rules; `now`: at once.

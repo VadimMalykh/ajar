@@ -1698,6 +1698,9 @@ class AjarHandler : EventHandler
 			if (mo.BlockingLine != l || level.time - squeezeSaid < 105) continue;
 			if ((mo.pos.xy - (l.v1.p + l.v2.p) / 2).Length() > 56) continue;
 			squeezeSaid = level.time;
+			// (a map may have words of its own: <MAPNAME>_SQUEEZE of LANGUAGE, %s the door's name; MAP33's gatehouse)
+			string key = level.mapname.MakeUpper() .. "_SQUEEZE", own = StringTable.Localize("$" .. key);
+			if (own != key && own != "") { Say(String.Format(own, carried.Label())); continue; }
 			Say("The " .. carried.Label() .. " door will not go through here.\nYou would have to leave it behind.");
 		}
 	}

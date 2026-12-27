@@ -64,6 +64,8 @@ DoomEdNums
 	20175 = AjarThirdWay              // ... a part's way on from its level, a shutter its group's death opens
 	20176 = AjarThirdSecond           // ... a monster of a window hall's second wave (gantry.zs; MAP33's turbine hall)
 	20177 = AjarThirdEmptied          // ... a sector whose things are not seen before a go (gantry.zs; MAP33's pump shed)
+	20178 = AjarThirdPair             // ... a Pair behind bars between two parts at the goes' start (bars.zs; MAP33's gatehouse and box 2)
+	20179 = AjarThirdCaged            // ... a monster in the cage it looks onto
 	20520 = AjarThirdLamp             // ... a work floodlight beside a post that bursts: whole, or its wreck with the body (MAP33)
 	20180 = AjarThen                  // the then and now lab (then.zs): the shift from NOW to THEN
 	20181 = AjarThenCause             // ... a fixture THEN whose setting puts NOW in a state (a long cause)

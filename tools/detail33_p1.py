@@ -48,11 +48,12 @@ def s_feats(S, feats):
 
 
 def s_after(S, X):
-    # the key cabinet behind the counter (west wall), the time clock and card racks (north wall, by the doorway),
+    # the key cabinet behind the counter (west wall), the time clock and card racks (west wall; the north wall by the
+    # doorway, where they were, has the barred frame of the Pair: map_station.py, S_MOUTH),
     # two radiators (east wall, clear of picture 2)
     assert X.recess((0, 3056), (0, 3184), (-1, 0), 24, 40, 168, room=(8, 3120), face=("PH", {}), wall=("NW", {}),
                     ctex="NB", ftex="NB") is not None, "the key cabinet"
-    assert X.recess((608, 3200), (736, 3200), (0, 1), 16, 32, 160, room=(672, 3192), face=("TC", {}),
+    assert X.recess((0, 2640), (0, 2768), (-1, 0), 16, 32, 160, room=(8, 2704), face=("TC", {}),
                     wall=("NW", {}), ctex="NB", ftex="NB") is not None, "the time clock"
     for ya, yb in ((2624, 2752), (3104, 3168)):
         assert X.recess((768, ya), (768, yb), (1, 0), 16, 32, 96, room=(760, (ya + yb) // 2), face=("RA", {}),

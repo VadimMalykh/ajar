@@ -72,13 +72,16 @@ extend class AjarTimeHandler
 	}
 
 	// (their missiles have no shooter then: CommonClear takes them)
-	void GantryClear(PlayerPawn mo)
+	void GantryClear(PlayerPawn mo) { ClearGroup(gwMon, gwKill, mo); }
+
+	// A group's monsters go, and the kill counters lose them (also bars.zs's).
+	void ClearGroup(Array<Actor> mon, Array<int> kill, PlayerPawn mo)
 	{
-		for (int i = 0; i < gwMon.Size(); i++)
+		for (int i = 0; i < mon.Size(); i++)
 		{
-			Actor m = gwMon[i];
+			Actor m = mon[i];
 			if (m && m.health > 0) m.ClearCounters();
-			else if (gwKill[i])
+			else if (kill[i])
 			{
 				level.total_monsters--;
 				level.killed_monsters--;

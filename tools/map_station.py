@@ -139,6 +139,8 @@ WOUT, WIN_, WLOB = 3377, 3378, 3379                     # the workshop
 CATSHUT, ASHSHUT, PUMPSHUT = 3380, 3381, 3382           # the ways on its win opens: the boiler house's two, the workshop's
 H_YARD, H_WORK, H_R, H_BOIL, H_TOWER = 1, 2, 3, 4, 5    # the window halls' numbers
 F_BLUE, F_VIOLET, F_PINK, F_CACHE = 101, 102, 103, 104  # frames
+F_GATE, F_BOX2 = 105, 106       # the Pair behind bars (TEAL; bars.zs): in the gatehouse S (go 1), in box 2 (go 2)
+LOCKER = 3387                   # box 2's locker (its cage dead opens it)
 
 Y_ROOM, Y_WAY = 0xF2EAD0, 0xFFE070      # part 1: its rooms, and its corridors and doorways (yellow)
 G_ROOM, G_WAY = 0xDCECDA, 0x98EC8C      # part 2 (green)
@@ -148,6 +150,7 @@ COAL = 0x58585C
 STEELC = 0x9CA4AC
 RAIL = dict(mid="AJRAIL", midboth=True, blocking=True, dontpegbottom=True)
 BARS = dict(mid="AJGRIL", midboth=True, blocking=True, dontpegbottom=True)
+FRAME_BARS = dict(BARS, wrapmidtex=True)    # ... to the top of a frame's mouth, 96 high (the picture is 64)
 
 
 class _Holes:
@@ -807,8 +810,16 @@ m.thing(640, 3040, 2001, angle=180)                    # a shotgun
 items(2008, (680, 3100), (600, 3100))
 items(2011, (160, 2640))
 three((0, 2816), (0, 3008), (-1, 0), G, color=Y_ROOM)
+# THE PAIR BEHIND BARS (bars.zs; PLAN.md, "MAP33: the Pair behind bars at the start: the rough version"), S's end:
+# the barred frame in the north wall, straight before box 2's glass (go 2 sees there whether its first self hung the
+# leaf), the free leaf leaning at the wall beside it. The leaf does not leave S: the doorway north has a squeeze's line
+S_MOUTH = ((624, 3200), (688, 3200))
+S_LEAF = (728, 3180)
+ajarmap.recess(m, *S_MOUTH, (0, 1), G, F_GATE, F_BOX2, color=Y_WAY)
+m.line(*S_MOUTH, **FRAME_BARS)
 # the doorway north, a corridor, the coal yard
 opening((448, 3200), (576, 3200), (0, 1), G, Y_WAY)
+m.line((448, 3216), (576, 3216), id=ajarmap.SQUEEZE)
 m.sector(rect(448, 3216, 576, 3552), ceil=128, light=170, color=Y_WAY)
 # the yard's lobby, the corridor's last 128 (third.zs, AjarThirdLock): the outer shutter across the corridor
 # (worked from the lobby's side), the inner one at the yard's mouth
@@ -1249,6 +1260,25 @@ opening((704, 2368), (704, 2496), (1, 0), G, G_WAY)
 m.sector(rect(720, 2368, 1024, 2496), ceil=128, light=170, color=G_WAY)
 m.sector(rect(896, 2496, 1024, 3504), ceil=128, light=170, color=G_WAY)
 opening((896, 3504), (1024, 3504), (0, 1), G, G_WAY)
+# The Pair behind bars, box 2's end: the barred frame in the west wall, across from the way out, its leaf hung there
+# from the start (nobody takes it down); the cage at the corridor's east end, straight before the frame, behind bars
+# (from where go 2 comes out it is hidden by the way out's south jamb); the locker in the south wall, beside the door
+# with the clock: what go 2 has first much later (a medikit in the gallery, an armour behind VIOLET)
+B_MOUTH = ((448, 2400), (448, 2464))
+CAGE = (1024, 2368, 1168, 2496)
+LOCK_BOX = (624, 2224, 688, 2288)
+ajarmap.recess(m, *B_MOUTH, (-1, 0), G, F_BOX2, F_GATE, color=G_WAY)
+m.line(*B_MOUTH, **FRAME_BARS)
+ajarmap.pair(m, ajarmap.TEAL, (*S_LEAF, 270), (464, 2432, 0, F_BOX2), rusted=1)
+m.sector(rect(*CAGE), ceil=128, light=208, color=G_WAY)
+m.line((1024, 2368), (1024, 2496), **BARS)
+for kind, x, y in ((3001, 1064, 2432), (3004, 1108, 2396), (3004, 1108, 2468)):
+    ajarthird.caged(m, x, y, kind, angle=round(math.degrees(math.atan2(2320 - y, 576 - x))) % 360)
+ajartime.shutter(m, (624, 2304), (688, 2304), (0, -1), G, LOCKER, nomonsters=True, color=G_WAY)
+m.sector(rect(*LOCK_BOX), ceil=96, light=208, color=G_WAY)
+items(2018, (656, 2246))
+items(2012, (642, 2270), (670, 2270))
+ajarthird.barred(m, 560, 2420, F_GATE, F_BOX2, LOCKER)
 mon2(3004, [(960, 2800), (960, 3200)], angle=270)
 mon2(3001, [(960, 3000), (960, 3400)], angle=270)
 items(2008, (940, 2560), (980, 2560))
@@ -2008,9 +2038,11 @@ def part_of(x, y):
     return None
 
 
+CAGE_SEC = sec_at(1096, 2432)
+assert m.sectors[CAGE_SEC]["floor"] == m.sectors[S]["floor"] and not any(CAGE_SEC in got for got in PARTS.values())
 # each sector's part, for the tests (map33.zs reads it: user_part)
 for i, sec in enumerate(m.sectors):
-    p = next((q for q, got in PARTS.items() if i in got), 2 if sec["id"] == RT else 0)
+    p = next((q for q, got in PARTS.items() if i in got), 2 if sec["id"] == RT or i == CAGE_SEC else 0)     # (the cage behind its bars)
     if p:
         sec["raw"]["user_part"] = p
 
