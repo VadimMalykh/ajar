@@ -444,19 +444,55 @@ def ruin_laid(c, cells):
     def pocket(what, h):                                   # (the pocket's faces lie in the core: open again to the roof)
         side, top = RUIN_FACE[what]
         return dict(floor=BL + h, ceil=BL + 128, ctex="AJBOARD", side=side, ftex=top)
+    tiers = {}                                             # a tier's sector in the map: how much lighter it was made
     n = len(RUIN) - 3
     layers = [(o, lay(w, h)) for w, h, o in RUIN[:n]] + [(o, pocket(w, h)) for w, h, o in RUIN[n:]]
     ours = {"AJ28MRT", "AJ28MRW", "AJ28MBF"}
     for poly, props in map_return_hill.heap_pieces(cells, layers=layers):
+        li = 0
         if props.get("ftex") in ours and props["ceil"] > props["floor"]:       # every tier's face against the next's
             li = next(li for h, li in TIER_LIGHT if props["floor"] - BL <= h)
             props = dict(props, light=props["light"] + li, raw=dict(props.get("raw") or {}, lightceiling=-li))  # (the roof's own)
-        c.sector(poly, **props)
+        tiers[c.sector(poly, **props)] = li
+    walls_even(c, tiers)
     # (the hanging roof's edges show its own `wall`, the rafters'; the ruin's brick walls beside it are said by name)
     x1, y1, x2, y2 = SHOP
     for a, b in (((SOUTH_WALL_X, y1), (PINK_FAR[0][0], y1)), ((PINK_FAR[1][0], y1), (x2, y1)), ((x2, y1), (x2, y2))):
         c.cut(a, b)
         c.line(a, b, mid=BRICK)
+
+
+ROOF_EDGE = 2032                        # NOW: north of it the ruin is under the sky, 24 lighter than under what is left of the roof
+ROOF_FALL = [(ROOF_EDGE - 10 * k, 24 - 4 * k) for k in range(1, 6)]    # on the two walls that run in under it: (down to this y, so much lighter)
+
+
+def walls_even(c, tiers):
+    """The brick walls round the ruin's heaps, and over its roof's edge, in the room's light and not in the tiers' (`tiers`:
+    a sector, how much lighter TIER_LIGHT made it; 2026-12-26: a wall stood in stripes from the ground to the sky, 14 darker or
+    18 lighter wherever another tier touched it). The day falls off along the two that run in under the roof (ROOF_FALL)."""
+    m, before = c.m, c.m.line_hook
+    ends = {c.P((x, 0))[0] for x in (SHOP[0], SHOP[2])}
+    north, south = c.P((0, ROOF_EDGE))[1], c.P((0, SHOP[1]))[1]
+    fall = [(c.P((0, y))[1], up) for y, up in ROOF_FALL]               # (c is moved back before the hook runs)
+    for y, _ in ROOF_FALL:
+        c.cut((SHOP[0], y), (SHOP[2], y))
+
+    def hook(ld, sides, a, b, si, other, tex):
+        if before:
+            before(ld, sides, a, b, si, other, tex)
+        for key, own, far in (("sidefront", si, other), ("sideback", other, si)):
+            if key not in ld:
+                continue
+            sd, li = sides[ld[key]], tiers.get(own, 0)
+            if far is None:
+                up = 0
+                if a[0] == b[0] and a[0] in ends and south <= min(a[1], b[1]) and max(a[1], b[1]) <= north:
+                    up = next((up for y, up in fall if min(a[1], b[1]) >= y), 0)
+                if up - li:
+                    sd["light"] = up - li
+            elif li and sd.get("texturetop") == BRICK:
+                sd["light_top"] = -li
+    m.line_hook = hook
 
 
 def body(shape, h, side, top, **k):

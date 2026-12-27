@@ -597,6 +597,7 @@ DoomEdNums
 	20238 = AjarTrialsProp
 	20239 = AjarTrialsLeaf
 	20240 = AjarTrialsLamp
+	20921 = AjarStoreShutter          // PINK's store THEN: its shutter, a long cause that says what it did
 }
 
 // The second secret level (tools/map_secret2.py), from MAP15's secret way

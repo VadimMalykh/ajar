@@ -1434,6 +1434,26 @@ def shutter(m, a, b, out, floor, *, thick=16, line_id=0, tag=SHUTTER):
         m.line(p, q, mid="AJTRIM", dontpegbottom=True)
 
 
+# PINK's store (PLAN.md, "PINK's store THEN, a rough version to play"): the room PINK opens onto in MAP03 to MAP06 is
+# the Institute's issue store no. 6, off MAP25's trials room; there THEN it is walked into through an opening in its west
+# wall (map_opendoor_theatre.py, issue_store), here NOW that opening is shut by its roll shutter.
+STORE_SIZE = (448, 384, 160)        # the store: its width, depth, height; its south-west corner is its (0, 0)
+STORE_WAY = (32, 128)               # the opening in the west wall, y from its corner (PINK's far side is at 160..224)
+STORE_WAY_H = 112                   # ... how high
+STORE_BACK = 8                      # ... how far back from the store's face its shutter hangs
+STORE_SIX, STORE_STEEL = "AJSTOR6", "AJSTORS"    # the wall over it with the stencilled number; the shutter NOW (gfx_theatre25)
+
+
+def store_shutter(m, *, color=None):
+    """The store's shutter NOW, down, in its west wall (MAP03 to MAP06: the store's corner at (4000, 0)). It does
+    nothing and says nothing. Call it after the map's other sectors, so that none of their numbers move."""
+    x, y1, y2 = 4000, STORE_WAY[0], STORE_WAY[1]
+    m.sector(rect4(x - STORE_BACK, y1, x, y2), ceil=STORE_WAY_H, light=150, color=color, wall="AJTRIM", ftex="AJTRIMF",
+             ctex="AJTRIMF")
+    m.line((x - STORE_BACK, y1), (x - STORE_BACK, y2), mid=STORE_STEEL, dontpegbottom=True)
+    m.line((x, y1), (x, y2), upper=STORE_SIX, dontpegtop=True)
+
+
 def lever(m, a, b, seconds, *, line_id=0, tex="AJLEVR", tag=SHUTTER):
     """The lever of the level's shutter() of sector tag `tag`, on the 64-long
     wall piece a-b: USE sends the shutter up for `seconds`."""

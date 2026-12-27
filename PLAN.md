@@ -1577,8 +1577,12 @@ builds it:
     English; the picked looks' weak points are mended and MAP28's checks pass on MAP28 made alone (what and how: "## Look: MAP28", its top).
     **Merged 2026-12-26** with main 4e717420 in (the last round on the packed package of e0459b6: against main's package only MAP28, its 136
     pictures, the store's nine models and sprites, `textures.txt`, `mapinfo.txt` and the scripts differ, every other map and the classic package
-    identical; MAP28 MODE 3: 140, 5: 16, 7: 102, 9: 66, 10: 127, 14: 16, 31: 27, each 0 failed). **Waiting for Vadim's word**: the row for the bus's pale
-    doorway recesses, and the three faults of main in MAP28's views named above.
+    identical; MAP28 MODE 3: 140, 5: 16, 7: 102, 9: 66, 10: 127, 14: 16, 31: 27, each 0 failed). ~~**Waiting for Vadim's word**: the row for the bus's pale
+    doorway recesses, and the three faults of main in MAP28's views named above.~~ **Vadim, 2026-12-26: both.** The three faults are mended (task
+    `map28-faults`: the cellar's crates wear whole labels, the shop's walls inside the breach are lit evenly and aged, the covered way's end is
+    lit; "MAP28: three faults of main in its views", at the end). The doorways' row: task `bus-doorways` (three looks behind `AJAR_BUSDOOR`, unmerged
+    until he has picked). Seen in the mend's pictures and left: the wall with the clock at the back lane's end (the halt's wall, no part of the
+    lane's look) is clean brick forty years on, beside walls that are all aged now.
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - ~~Its ammunition is short from a pistol start~~ (counted 2026-12-25: by 134 shells' worth at a fair aim). Mended 2026-12-25 (task `map28-pistol-start`: a
   plasma rifle, a cell pack and a box of shells AFTER, two cell packs THEN) and **taken out again 2026-12-26 on Vadim's word** ("the pistol-start changes taken out again", at the
@@ -2315,9 +2319,19 @@ frame, door, key or monster moves, and the proofs stay as they are.
   and the cell is seen at its far end: "Vadim's answers: the capsule, the Doom guy watched, the night room, the
   step", at the end). Nothing to build before MAP30: it is a decision for
   MAP30's design, written into "The end of MAP30" (question 14). Struck here when MAP30's version has it.
-- **B: PINK's store is one room, and it is in the institute.** MAP03 to MAP06: a steel shutter with no handle and
+- ~~**B: PINK's store is one room, and it is in the institute.** MAP03 to MAP06: a steel shutter with no handle and
   one stencilled number in the store's wall, the same in all four. Part III, THEN: the room itself off the trials
-  room, the shutter up, walked into on foot. With MAP25's next version, or a level of 27 to 29.
+  room, the shutter up, walked into on foot. With MAP25's next version, or a level of 27 to 29.~~ **Built 2026-12-26 in
+  MAP25** (THEN) and MAP03 to MAP06, a rough version, merged on Vadim's word of 2026-12-27 ("PINK's store THEN, as
+  built", at the end). **PINK's store still owes:**
+  - the goods lie on the floor: no shelves, racks or stands (to be bodies, not flat pictures);
+  - the handle's plate is a plain picture;
+  - the shutter's bottom rail shows 8 under the opening's head when it is up;
+  - MAP07 to MAP10's stores are not dressed as the same room (an open point of the outline);
+  - the PINK door THEN: MAP25 has none, and the store's shut far side makes the player look for it. An idea, not taken
+    up, Vadim's to say: hung in the theatre's office THEN, fixed in its frame (in the store's section);
+  - the store has no NOW and no AFTER in MAP25 (the trials room is built THEN only);
+  - its goods change MAP25's count of ammunition (counts are set aside by Vadim, 2026-12-26).
 - **B: a Stray door is a door whose room was never built.** A rule for the town THEN (29: Vadim, 2026-12-05, to
   Claude's proposal with MAP27's concept, "All agreed": not MAP27's, whose times are AFTER and the eve; the station's
   lost property office is in the town), its own lab first; MAP05's and MAP10's Stray doors are the "seen early" and do not change. The blank door
@@ -2495,7 +2509,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    (built 2026-12-09: "MAP31: music by the fight", at the end).
 7. Added 2026-12-04, "Across the maps: seen early, explained later" (Claude's order; Vadim: "as proposed"): the
    clocks (built 2026-12-04) and the key-keepers' bones (built 2026-12-04) first (pictures and props; their answers are built); PINK's store with
-   MAP25's next version; the Stray door's rule with the town THEN (29; moved from "MAP27 or MAP28" on 2026-12-05); the bridge with the depot's level;
+   MAP25's next version (built 2026-12-26, rough: what it still owes is under "PINK's store" above); the Stray door's rule with the town THEN (29; moved from "MAP27 or MAP28" on 2026-12-05); the bridge with the depot's level;
    the night room with MAP30; the four carried over when a session has a map of 1 to 10 open anyway (built 2026-12-26).
    Added 2026-12-06 (Vadim; no place in the order yet): MAP27's seven parts in the maps 11 to 20, each with its
    design first. Taken up 2026-12-11 (Vadim: "Let's go with" it): the placement is proposed and agreed the same day ("MAP27's
@@ -2565,7 +2579,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    own section says room 5 and the window are not owed); 7's Stray door's rule, bridge and night room look built
    with MAP29, MAP28 and MAP30 (the Stray rule after MAP29's fourth version: not checked). Still open of 4: MAP21's
    three, MAP22's three, MAP33's Pair behind bars. Open and in no item: the GLES doors (top of Owed), the fought
-   walk by script (17 on, and MAP30's), PINK's store, the four carried over (7), ~~MAP27's BLUE on its rack (decided
+   walk by script (17 on, and MAP30's), ~~PINK's store~~ (built 2026-12-26, rough), the four carried over (7), ~~MAP27's BLUE on its rack (decided
    2026-12-18, "don't build now")~~ (built 2026-12-22: 16, below), and the small mends under MAP12, 25, 28, 33 and 34. After the photograph, by 14:
    the design of "the other one in the town", then the lab of the room on its side.
 16. **Read again 2026-12-23** (Claude on Fable, a notes task, `owed-stale-lines`; not Vadim's word). Out of date in
@@ -78911,8 +78925,9 @@ is as wide as before where he walks. The weak points of the picked looks, mended
 
 Left as they are: the walls inside the lane's breach (views 27, 28, 30) are the fitters' shop's own inner walls, the same pale
 brick as in the shop THEN; no slot reaches them, and the stripes on them are main's fault. Main's three faults in these views (the
-crates' cut labels, 7 to 9; those stripes; the black area at the covered way's end, 33 and 37) and the row for the bus's pale
-doorway recesses wait for Vadim's word.
+crates' cut labels, 7 to 9; those stripes; the black area at the covered way's end, 33 and 37) are mended since (task `map28-faults`,
+"MAP28: three faults of main in its views", at the end: the shop's inner walls have a slot `inner` now); the row for the bus's pale
+doorway recesses is task `bus-doorways`.
 
 **Checks of the picks** (2026-12-26, MAP28 and MAP07 made alone and put into main's package of 92513498; no full build yet).
 - `AJAR_LOOK28=0`: MAP28, MAP07 and MAP29 main's, byte for byte. The switch unset: MAP07 and MAP29 main's, byte for byte.
@@ -79114,3 +79129,90 @@ so that a slope lies right at both times.
 - After the store's rack was made anew (MAP28 alone, look 1, put into main's package): MODE 3: 140, MODE 7: 102, 0 failed;
   mapcheck 16, thingcheck 0, itemcheck 2. The other modes and a build of the whole game not run again.
 - Task `map28-mends` is merged (812013c7) and in this branch: `heap_pieces(cells, heap=None, layers=None)` keeps its `layers` and the looks' `heap`.
+
+## MAP28: three faults of main in its views (2026-12-26) (task map28-faults; a worker on Opus for Claude on Fable)
+
+The three faults that "Look: MAP28" had left as main's. Nothing of the puzzle: no sector or thing changed, no line moved (ten vertices more on two walls); view
+numbers are the tour's (MODE 18).
+
+1. **The goods cellar's crates** (views 7 to 9 THEN, 15 to 17 NOW). *Cause:* the back lane's of `map28-mends`: one picture of 64 on
+   sides 32 to 48 wide, begun anew wherever a lamp's pool (THEN) or a ring of daylight (NOW) cuts the side: "P", "POR". *Mend:* each side
+   has a picture of its own width, laid whole over the cuts (`exact="lower"`; `map_return_hill.CRATE_FACES`, `cellar_faces`; pictures
+   `gfx_return_mends.porters_crate` and `sunk_crate`, AJ28ME, MF, MJ, MK, ML with T or N). THEN PORTERS whole with two arrows on
+   the sides of 40 and 48, a brace and no print on those of 32. NOW the same crates sunk to the same heights as before, their boards
+   sprung and broken, nothing on them to read. The racks had the same fault (their uprights stood in bundles NOW, view 16):
+   their own pictures, laid whole too.
+2. **The walls inside the lane's breach NOW** (27, 28, 30). *Cause:* `TIER_LIGHT` (`map_return_depot.ruin_laid`, new with
+   `map28-mends`) gives each tier of rubble a light of its own, 14 darker to 18 lighter, so that its faces read apart; a wall takes the
+   light of the sector before it, so it stood in stripes from the ground to the sky wherever another tier touched it. *Mend:*
+   `walls_even`: the ruin's brick walls, and the wall over the roof's edge, take the tier's part off again (the side's `light`,
+   `light_top`); on the two walls that run in under the roof the 24 between sky and roof falls off in steps of 4 over 60
+   (`ROOF_FALL`; ten vertices more on those walls). The tiers keep their light. *Aged:* the walls were the clean brick of the 13th beside a
+   lane forty years older: seven pictures as long as their walls (`gfx_look28_2.shop_wall`, `_SHOP`, `INNER`; the lane's new slot
+   `inner` in `tools/look28.py`): the same AJQB, brick for brick, weathered, run down from the open top, bricks fallen out, joints cracked, the
+   old roof's tar line, damp and salt at the foot; the tool board and the job board as they hung. With `AJAR_LOOK28=0` only the
+   light is mended. The shop THEN is untouched.
+3. **The covered way's end** (33, 37). *Cause:* nothing was missing: the wall beside the back door, and through it the far wall of the
+   corridor behind, run east-west, which the engine draws 16 darker, as it draws north-south ones 16 lighter. At the ways' 112 that is 96
+   against 128, and 96 is black from a few steps off. *Mend:* the walls across the three ways and the wall over the back door have
+   a light of their own, `WAY_ENDS` 144 in `map_return.py` (`lit=`, as `END_WALLS` in the wing's corridor since 2026-12-25): as light as the
+   long walls beside them.
+
+A patch's name of more than eight letters draws black in the engine and nothing in the build says so (`scaled()` adds an H: a
+picture's name has seven at most).
+
+**The checks** (code 43c586ef):
+- A quick build of the whole game (`AJAR_QUICK=1`; no solver) against main's package of ffe1596c, `pkgdiff.py`: MAP28's map, `textures.txt` and
+  17 new pictures, nothing else; in the map no sector and no thing, 1163 sides and the ten vertices. The classic package: identical.
+- Every mode on MAP28 made alone, put into that package: MODE 3: 140 checks, 5: 16, 7: 102, 9: 66, 10: 127, 14: 16, 31: 27, each 0 failed. MAP28 of
+  the whole build differs from it in six sides, the names of counted pictures (`AJNB..`, `AJ7D3..`); on that one MODE 3 again:
+  140 checks, 0 failed, and the tour's 45 views.
+- mapcheck 16, thingcheck 0, itemcheck 2, as main. `portalcheck.py` (plain, `--shown`, `--shown --tall`): line for line main's.
+
+**Left**: nothing of the three. Not touched: the halt's wall at the lane's east end keeps the same clean brick at both times, as
+the look board left it.
+
+## PINK's store THEN, as built (2026-12-26; merged on Vadim's word of 2026-12-27) (task pink-store; workers on Opus for Claude on Fable)
+
+This is the rough version Vadim played, with no code changed since; what it still owes is in "Owed", at the top.
+
+**Vadim, 2026-12-27.** First: "Ok I found room, but I cannot find pink door". Then: "Ok all good, you can merge".
+- MAP25 has no PINK door. He looked for one because the store shows a shut pink door: a shut PINK door in the store makes the
+  player look for the PINK door.
+- An idea offered and **not taken up**, open and his to say: PINK hung THEN in the theatre's office, in the frame where MAP03 has
+  it, opening into the store, and **fixed in its frame**. A PINK door that can be carried could be hung in the booth's 145 instead
+  of YELLOW and bring the booth's key out. The store's recess has a stub only 8 deep, so a working PINK needs a thicker wall
+  there.
+
+The idea: the secret room of guns that PINK opens onto in MAP03 to MAP06 was one room in the Institute, the field trial's issue store no. 6, next
+to the trials room. In MAP25 THEN the player walks into it on foot and knows it again.
+
+- **The room** (`tools/map_opendoor_theatre.py`, `issue_store()`; THEN only): 448 x 384, 160 high, NOW x 896..1344, y -7264..-6880 (THEN + 6144), its
+  south-west corner the early maps' (4000, 0), not turned. AJSAFE, their floor and ceiling, untinted (the four are untinted in their looks), light 200,
+  two ceiling lamps, nobody in it. The wall it shares with the trials room is 48 thick (x 848..896).
+- **PINK's far side** THEN (line 226) at local y 160..224. No PINK door is in MAP25: the door code leaves such a far side's portal open to its dummy
+  target (as MAP22's GREEN), so the shutter's thing empties it once: a wall with the shut door's face. Its stub is 8 deep, not 48: 16 + 48 would come out
+  in the trials room. To hang PINK in MAP25 one day, the stub and the wall have to be deeper.
+- **The opening** at local y 32..128 (y -7232..-7136), 112 high, 16 from the gate's plate. Its shutter hangs 8 back from the store's face, 8 thick; up, its
+  rail is seen at 104. A stencilled 6 over it on both faces (AJ6QN6 in the trials room, AJSTOR6 in the store).
+- **The shutter** is a long cause (tid 955, sector tag 956, `AjarStoreShutter`, editor number 20921, theatre25.zs): 0 up, the start; 1 down. Its handle
+  (plate STORE, as MAP22's kiosk's) is on the trials room's wall north of the opening, y -7128..-7064. It says both lines of words.
+- **Not in the design as given**: the handle is 8 from the opening, so the player could pull it and run in under the shutter as it comes down (it takes 64
+  tics), and be shut in for good. So it goes up again whenever he is under it or in the store.
+- **The goods**, local: launchers (380,192), (380,216); rockets (380,140), (412,140), (380,244), (412,244); megaarmor (400,340), green armour (360,340);
+  bullets (400,40), (368,40); shells (400,72), (368,72). No secret.
+- **MAP03 to MAP06 NOW** (`ajarmap.store_shutter`, called after the maps' other sectors): the same opening 8 deep, the steel down (AJSTORS), the same 6.
+  No special, no words.
+- **To get there**: `MAP=MAP25 ./run.sh` in the worktree, then in the console `warp 6700 -7190`: the trials room THEN; he faces the row of
+  doorways, the store's opening is a quarter turn to the right.
+- **Checks** (the quick package, `AJAR_QUICK=1`: no solver; `puzzle25.py` untouched): MAP25 MODE 41 (new, `AjarTheatreTrip.Store`: in and out on foot, the
+  handle, the words, the run under the shutter, the handle not reached from inside, ten views) 17 checks, MODE 1 131, MODE 9 91, 0 failed; MAP03 MODE 1 to
+  the exit; mapcheck of MAP25 and MAP03 to MAP06 has main's problems and no more. No full build, no solver, no pkgdiff, MAP04 to MAP06 not walked.
+- **The last round, 2026-12-27** (`wt.sh pack` of 09951ae8, main c0977527 in it; all passed, no code changed). Solver: MAP03 8 door actions, MAP04 10,
+  MAP05 10, MAP06 13, 0 stuck, main's proofs; MAP25's model in the build log as before (24 states of the trip, none stuck, the shortest 9 moves).
+- pkgdiff against main: MAP03 to MAP06, MAP25, mapinfo, map25.zs and theatre25.zs differ, six pictures are new, 8905 entries identical; in the classic
+  package MAP25 alone. mapcheck: main's lines (9, 4, 5, 6 and 4 problems). `portalcheck.py` MAP25 (plain, `--shown`, `--shown --tall`): main's list and
+  226, clean; the store's sectors named nowhere, so `glesview.sh` was not run.
+- Smoke, 0 failed: MAP25 MODE 1 131 checks, MODE 9 91, MODE 41 17; MODE 1 of MAP03 to MAP06 to the exit (17, 23, 28, 38 checks). The store's west wall
+  in MAP04, MAP05 and MAP06 looked at: as MAP03's. Editor number 20921, tid 955, tag 956, line 226, MAP25's MODE 41: no clash with main or `bus-doorways`.
+- The code's comments name this section by its first title, "PINK's store THEN, a rough version to play".
