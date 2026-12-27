@@ -221,6 +221,72 @@ Model AjarBayPart
 	Scale 1.0 1.0 1.2
 	FrameIndex AJ8B H 0 0
 }
+// PINK's store (MAP25 THEN, MAP03 to MAP06 NOW): the rack and the lockers THEN (A to C) and NOW (D to F), its shutter's
+// handle, the arm up (G) and down (H) (tools/gfx_storefit.py; theatre25.zs)
+Model AjarStorePart
+{
+	Path "models"
+	Model 0 "ajcrew22c.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJSG A 0 0
+}
+Model AjarStorePart
+{
+	Path "models"
+	Model 0 "ajcrew22d.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJSG B 0 0
+}
+Model AjarStorePart
+{
+	Path "models"
+	Model 0 "ajstorec.obj"
+	Skin 0 "ajbay22.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJSG C 0 0
+}
+Model AjarStorePart
+{
+	Path "models"
+	Model 0 "ajstored.obj"
+	Skin 0 "ajstoren.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJSG D 0 0
+}
+Model AjarStorePart
+{
+	Path "models"
+	Model 0 "ajstoree.obj"
+	Skin 0 "ajstoren.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJSG E 0 0
+}
+Model AjarStorePart
+{
+	Path "models"
+	Model 0 "ajstoref.obj"
+	Skin 0 "ajstoren.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJSG F 0 0
+}
+Model AjarStorePart
+{
+	Path "models"
+	Model 0 "ajstoreg.obj"
+	Skin 0 "ajstore.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJSG G 0 0
+}
+Model AjarStorePart
+{
+	Path "models"
+	Model 0 "ajstoreh.obj"
+	Skin 0 "ajstore.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJSG H 0 0
+}
 // MAP22's fire stair, its strings, handrail and counterweight, from down (A) to up (Q) (tools/gfx_firestair22.py; map22.zs)
 Model AjarFireStair
 {

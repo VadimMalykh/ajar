@@ -1428,6 +1428,55 @@ STORE_WAY = (32, 128)               # the opening in the west wall, y from its c
 STORE_WAY_H = 112                   # ... how high
 STORE_BACK = 8                      # ... how far back from the store's face its shutter hangs
 STORE_SIX, STORE_STEEL = "AJSTOR6", "AJSTORS"    # the wall over it with the stencilled number; the shutter NOW (gfx_theatre25)
+# Its furniture (PLAN.md, "PINK's store fitted out"), the same pieces at the same places THEN and NOW, in its own coordinates;
+# its pictures and models: gfx_storefit.py. Bodies: (box, height, its top's flat, {side: picture}), NOW's names with an N.
+STORE_BODIES = [
+    ((400, 96, 448, 288), 32, "AJSFBT", dict(w="AJSFBF", n="AJSFBE", s="AJSFBE")),                 # the issue bench
+    ((400, 336, 448, 384), 24, "AJSFLA", dict(s="AJSFCA")), ((352, 336, 400, 384), 24, "AJSFLB", dict(s="AJSFCA", w="AJSFCA")),
+    ((400, 0, 448, 48), 24, "AJSFLB", dict(n="AJSFCB")), ((352, 0, 400, 48), 24, "AJSFLA", dict(n="AJSFCB", w="AJSFCB"))]
+STORE_LAMPS = [(128, 160, 192, 224), (256, 160, 320, 224)]          # its ceiling's fittings, NOW dead
+STORE_LAMP = ("AJLITE", "AJ28BLD")
+STORE_PART_T, STORE_SOLID_T = 20922, 20302                          # AjarStorePart (theatre25.zs), AjarEve27Solid's unseen block
+# models: x, y, angle, the part THEN and NOW, the unseen blocks under it (x, y), their radius and height
+STORE_MODELS = [
+    (256, 383, 270, 0, 3, [(200 + 16 * k, 376) for k in range(8)], 8, 88),                          # the goods racks
+    (256, 1, 90, 0, 3, [(200 + 16 * k, 8) for k in range(8)], 8, 88),
+    (1, 272, 0, 1, 4, [(11, 250 + 22 * k) for k in range(3)], 10, 74),                              # the lockers, two by three
+    (1, 336, 0, 2, 5, [(11, 314 + 22 * k) for k in range(3)], 10, 74)]
+
+
+def store_fit(m, x0, y0, now, **room):
+    """The store with all that stands in it, its south-west corner at (x0, y0): the room's sectors (`room`: light,
+    color), the bench, the crates, the ceiling's fittings, the racks and lockers. `now`: forty years on, a counted secret
+    (the one piece of floor before PINK's far side). Not its goods, nor the openings in its west wall."""
+    w, d, h = STORE_SIZE
+    n = "N" if now else ""
+    box = lambda r: (x0 + r[0], y0 + r[1], x0 + r[2], y0 + r[3])
+    lamp = {} if now else dict(lightceiling=255, lightceilingabsolute=True)
+    feats = [(box(r), dict(ceil=h - 4, wall="AJTRIM", ctex=STORE_LAMP[now],
+                           raw=dict(lamp, xpanningceiling=float(-(x0 + r[0]) % 64), ypanningceiling=float((y0 + r[3]) % 64))))
+             for r in STORE_LAMPS]
+    for r, high, top, faces in STORE_BODIES:                         # (each top's picture laid from its own corner)
+        a, b, c, e = box(r)
+        feats.append(((a, b, c, e), dict(floor=high, ftex=top + n, raw=dict(xpanningfloor=float(-a % (c - a)),
+                                                                             ypanningfloor=float(e % (e - b))))))
+    if now:
+        feats.append((box((0, 160, 64, 224)), dict(special=1024)))
+    shaped(m, box((0, 0, w, d)), feats, floor=0, ceil=h, wall="AJSAFE", **room)
+    corner = lambda x, y: (x0 + x, y0 + y)
+    (s1, s2), (p1, p2) = STORE_WAY, (160, 224)                       # (the opening, PINK's far side)
+    for a, b in (((0, d), (w, d)), ((w, 0), (w, d)), ((0, 0), (w, 0)),               # (its walls run on behind what cuts them)
+                 ((0, 0), (0, s1)), ((0, s2), (0, p1)), ((0, p2), (0, d))):
+        m.line(corner(*a), corner(*b), mid="AJSAFE", exact=True)
+    for r, _, _, faces in STORE_BODIES:
+        a, b, c, e = box(r)
+        for k, p, q in (("w", (a, b), (a, e)), ("n", (a, e), (c, e)), ("s", (a, b), (c, b))):
+            if k in faces:
+                m.line(p, q, lower=faces[k] + n, exact="lower")
+    for x, y, angle, then_part, now_part, solids, radius, height in STORE_MODELS:
+        m.thing(x0 + x, y0 + y, STORE_PART_T, angle=angle, args=(now_part if now else then_part,))
+        for sx, sy in solids:
+            m.thing(x0 + sx, y0 + sy, STORE_SOLID_T, args=(-1, 0, radius, height))
 
 
 def store_shutter(m, *, color=None):
@@ -1437,7 +1486,7 @@ def store_shutter(m, *, color=None):
     m.sector(rect4(x - STORE_BACK, y1, x, y2), ceil=STORE_WAY_H, light=150, color=color, wall="AJTRIM", ftex="AJTRIMF",
              ctex="AJTRIMF")
     m.line((x - STORE_BACK, y1), (x - STORE_BACK, y2), mid=STORE_STEEL, dontpegbottom=True)
-    m.line((x, y1), (x, y2), upper=STORE_SIX, dontpegtop=True)
+    m.line((x, y1), (x, y2), upper=STORE_SIX, dontpegtop=True, exact=True)       # (store_fit's floor cuts it)
 
 
 def lever(m, a, b, seconds, *, line_id=0, tex="AJLEVR", tag=SHUTTER):

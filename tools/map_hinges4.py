@@ -273,7 +273,7 @@ m.line((240, 1776), (240, 1904), mid=BARS, midboth=True, blocking=True)
 
 # === far sides that are places of their own ====================================
 # --- the store (PINK's far side): no other way in (secret) ----------------------
-m.sector(rect(4000, 0, 4448, 384), ceil=160, light=150, color=ROSE, wall="AJSAFE", special=1024)
+ajarmap.store_fit(m, 4000, 0, True, light=150, color=ROSE)
 recess((4000, 160), (4000, 224), (-1, 0), 0, far_id(PINK), 101, far_colour=PINK, color=ROSE)
 
 # --- the way out (RED's far side): the same room in every level -------------
@@ -346,13 +346,13 @@ things(IMP, (-220, -80), (-220, -240), angle=90)
 things(CANDLE, (-180, -40), (-180, -264))
 things(HELMET, (-380, -40))
 # the store: what the landlord keeps for himself
-things(LAUNCHER, (4380, 192))
-things(ROCKETBOX, (4380, 140), (4380, 244))
-things(MEGA, (4400, 340))
-things(AMMOBOX, (4400, 40))
+things(LAUNCHER, (4410, 192))                                              # on its bench, the rest on its crates
+things(ROCKETBOX, (4416, 134), (4416, 250))
+things(MEGA, (4424, 360))
+things(AMMOBOX, (4424, 24))
 things(REVENANT, (4250, 100), (4250, 290), angle=180)
 things(KNIGHT, (4130, 192), angle=180)
-things(CANDELABRA, (4424, 24), (4424, 360))
+things(CANDELABRA, (4424, 72), (4424, 312))                                # at the bench's two ends
 # the office: the landlords, on RED and deaf to the yard
 things(BARON, (1800, 300), (1700, 130), angle=180, ambush=True)
 things(TORCH_R, (1944, 88), (1944, 392))

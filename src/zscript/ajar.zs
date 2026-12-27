@@ -1972,6 +1972,8 @@ class AjarHandler : EventHandler
 		else if (level.mapname ~== "MAP16" && mode == 1) WatchYourStepScript(mo, t);
 		else if (level.mapname ~== "MAP16" && mode == 3) WatchYourStepCompany(mo, t);
 		else if (level.mapname ~== "TEST") TestLevelScript(mo, t, mode);
+		else if (mode == 5 && (level.mapname ~== "MAP03" || level.mapname ~== "MAP04" || level.mapname ~== "MAP05" || level.mapname ~== "MAP06"))
+			AjarStoreVisit.Run(self, mo, t);       // PINK's store NOW (theatre25.zs)
 		else if (level.mapname ~== "MAP04" && mode == 3) DisposalScript(mo, t);
 		else if (level.mapname ~== "MAP04" && mode != 2) PartyWallScript(mo, t);
 		else if (level.mapname ~== "MAP09" && mode == 3) ChainScript(mo, t);

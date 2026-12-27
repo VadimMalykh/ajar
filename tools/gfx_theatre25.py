@@ -895,6 +895,7 @@ def stencil_six(im, cx, cy, h, seed):
 def store(out):
     import ajarmap
     import gfx_dayreturn as DR
+    import gfx_storefit
     n = T.STORE_TEX
     way = ajarmap.STORE_WAY[1] - ajarmap.STORE_WAY[0]
     # the trials room's face over the opening (north end first), the store's (south end first; both times)
@@ -904,14 +905,13 @@ def store(out):
     im = tiled(unpng(out["textures/AJSAFE.png"]), way, ajarmap.STORE_SIZE[2] - ajarmap.STORE_WAY_H, ajarmap.STORE_WAY[0] % 64)
     stencil_six(im, way / 2, im.h / 2, 42, 2562)
     out[f"textures/{ajarmap.STORE_SIX}.png"] = im.png()
-    # the shutter: new THEN, dull NOW
-    out[f"textures/{n['steel']}.png"] = DR.slats(way, 128, (178, 182, 184), seed=2563).png()
-    out[f"textures/{ajarmap.STORE_STEEL}.png"] = DR.slats(way, 128, (132, 138, 148), seed=2564).png()
-    # the handle: up in its slot while the shutter is up (the cause's setting 0), down in its twin (1)
+    # the shutter: new THEN, dull NOW; its bottom bar, the room's furniture and the handle's models: gfx_storefit
+    gfx_storefit.make(out, {n["steel"]: (DR.slats(way, 128, (178, 182, 184), seed=2563), False),
+                            ajarmap.STORE_STEEL: (DR.slats(way, 128, (132, 138, 148), seed=2564), True)})
+    # the wall behind the handle: its shadow, the arm up while the shutter is up (the cause's setting 0), down in the twin (1)
     (_, north), (_, south) = T.STORE_HANDLE
     for name, up in ((n["handle"], True), (n["handle"] + "U", False)):
-        out[f"textures/{name}.png"] = DR.handle_on(la(north - south, -north % 64), T.TRIALS_CEIL, 0, gate=True, seed=2565,
-                                                   word="STORE", up=up).png()
+        out[f"textures/{name}.png"] = gfx_storefit.handle_wall(la(north - south, -north % 64), T.TRIALS_CEIL, up).png()
     DR.thrown(n["handle"])
 
 
