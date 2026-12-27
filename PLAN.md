@@ -2094,6 +2094,11 @@ figure goes, the capsule door's look, RED leaving his hands, sound through the m
   "the goes help each other", below, as one thing, and put to Vadim: "MAP33: the Pair behind bars, "the door hung
   for you": the design, as put to Vadim", at the end; a rough version played 2026-12-23: "No, I don't like it"
   ("MAP33: the Pair behind bars: played and refused", at the end): taken out, the item stays owed with no design.
+  **A second design, at the start (the gatehouse S and box 2), played 2026-12-27 and refused too**: "I don't like
+  that idea, let's throw it. At least as it's implemented; maybe idea itself is not bad, but this way it's not
+  working" ("MAP33: the Pair behind bars at the start: played and refused", at the end): taken out. The item stays
+  owed with no design; whoever takes it up reads both refusals first: twice a later self had to wait at a door for
+  an earlier one, and nobody waits.
 - ~~**C: wrecks and scorched walls on the turbine hall's floor as go 1 sees it** from the gantry (the outline check:
   the outline has "bodies, wrecks, scorched walls"; built: the bodies at the posts). To solve first: the look
   and the detail pass are the same in every go ("nothing moves"), and this is seen in one go only.~~ Built
@@ -79445,3 +79450,101 @@ full build):
 `ON_WALL` keeps main's 20922 and 20907, without 20662), packed again, and repeated what that code can touch: `pkgdiff.py` against main's package:
 the same five entries as above and no other (MAP28.wad the same size as in the first round, 9,038 identical; the classic package's 495 all
 identical); MAP28 MODE 3: 140, MODE 10: 127, each 0 failed.
+
+## MAP33: the Pair behind bars at the start: the rough version (built 2026-12-27, to be played) (task map33-pair-start; a worker on Opus for Claude on Fable)
+
+**The design.** In the first seconds of go 2 both selves are really there, so a Pair between go 1's start and go 2's start can be used by both at the
+same clock time. Go 1 hangs a TEAL leaf in the gatehouse S; through bars he sees box 2, where his second go will start, and a cage with three
+monsters. He may shoot them. In go 2 the leaf is hung again at its tic, he stands behind the bars and his shots are really fired again; when the cage
+is dead a locker opens for the second self. All of it is optional: nothing in part 1 depends on it, and without it go 2 fights the cage itself.
+
+**What was built.**
+(As it is after the second round, below.)
+- `tools/map_station.py`: frame 105 (`F_GATE`) in S's north wall, x 624..688, straight before box 2's glass; frame 106 (`F_BOX2`) at the west end of the
+  LANE, x 400, y 2456..2520; both floors 0. The bars are in 106's mouth only (`FRAME_BARS`: AJGRIL to the top). The free leaf leans at (728, 3180), beside
+  S's frame; the other hangs in 106 from the start, rusted (`ajarmap.pair(rusted=1)`: nobody takes it down; nobody comes to it either).
+- The lane, (400, 2448, 720, 2544), between S's glass and box 2, and at its end the cage, (720, 2448, 840, 2544), behind a railing 32 high: an imp and two
+  zombiemen, the front two 364 from S's frame. Between the lane and box 2 a pane (`ajartime.glass`): it stops shots and monsters' sight. Past box 2 the lane's
+  side is a wall 16 thick but for `CAGE_GAP`, x 760..824, with a railing: there the second self, in the corridor, and the group see and shoot each other.
+- Box 2 is (400, 2288, 704, 2432), its door with the clock at x 624..688, its way out, 128 wide as before, y 2304..2432; the corridor beyond is 64 lower
+  on the map than it was, as wide.
+- The locker: the stores' shutter (tag 3387) in box 2's south wall, x 544..608, beside the door with the clock, with green armour and two medikits.
+- `src/zscript/bars.zs` (its head has the rules): things 20178 (`AjarThirdPair`) and 20179 (`AjarThirdCaged`), `ajarthird.barred` and `caged`;
+  `PairBegin`, `PairTick`, `PairShutter`, the zone for recorded shots (`PairWrites`, `PairThere`: 640 before S's frame, the Pair open) and the aim
+  through the door (`PairSeen`, `PairAim`: within the yard's 15 degrees), the timetable's line (`PairSchedule`). Hooks in third, last and common.zs; `GantryClear`'s body is now `ClearGroup`.
+- `detail33_p1.py`: S's time clock moved from the north wall (the frame is there) to the west wall, y 2640..2768.
+- `mapcheck.py` reads a caged thing's monster (20179) as it does 20176's.
+
+**Choices where the brief left one.**
+- What keeps the leaf in S: the game's squeeze (line id 500) across the doorway north: with a door in hand nobody passes. The doorway is wide, so it has
+  words of its own (`MAP33_SQUEEZE` in language.txt; `AjarHandler.Squeeze` takes `<MAPNAME>_SQUEEZE` for any map and says it by the place). In S the
+  leaf can be taken down again and hung again.
+- The locker's contents: weapons and ammunition go over from go 1, so a shotgun is worth nothing there; part 2 gives its first medikit far along the
+  gallery and its first armour behind VIOLET or in the yard's shed.
+- Monsters here do see through an open door (`AjarSense`), against what the brief says. The caged have that sense taken from them, so they stay idle
+  until they are shot at or see a self straight.
+- What still lives at the tic the go before had all of them dead dies then (the yard's rule).
+
+**The second round** (2026-12-27, after Claude on Fable's look at the first round's pictures). The first version had box 2's frame in its west wall, bars in both
+mouths, and the cage behind a third set at the corridor's end, 640 away.
+- The group was small and hidden: now 364 to 400 from S's frame, one set of bars before it, a railing at its feet. S's mouth has no bars; what stops the first
+  self is S's frame line, made to block (`PairTick`). The bars alone do not: they are 16 behind the opening, and the engine looks at no lines on the far side
+  when something crosses a portal; tried at full speed, the player stood in box 2's recess.
+- The first self's repeated shots crossed box 2's floor (75 health in 3 s): now they go down the lane. The gap by the cage is too steep for any line through the
+  frame's mouth (`map_station.py` asserts it), so no rule about harm is needed. Nor can the second self hit the first.
+- "Rusted to its frame." in go 1's picture was the test's: its script used the far frame. A player's USE at S meets S's own frame: it takes his leaf down and
+  hangs it again. MODE 10 now presses USE itself and checks that those words never come.
+- Go 2's timetable: "1 is at the bars  0:02 to 0:29", from the leaf's tic to the last at which he stands within 128 of the frame; nothing when he hung none.
+- From where go 2 comes out the first self is seen at the edge of his frame, some of him behind its jamb (and straight ahead, through both panes, at S's); a few
+  steps on he is seen whole.
+
+**Checks of the second round**, on the package of the plain `./build.sh` in the worktree (its own checks passed; `mapcheck.py map_station`: 0 problems):
+- MODE 10 (go 1 hangs the leaf and shoots with the player's own pistol, go 2 stands where it comes out, then goes round, go 3 looks on): 36 checks, 0 failed. Go 1: the
+  cage dead 4.8 s after the first shot, 15 cartridges. Go 2: the leaf hung at its tic, the cage dead at tic 339 (go 1: 339), 12 of 13 repeated shots hits, one of
+  the three left to the rule; the locker gives 50 health and the armour. All 50 of his shots did the second self no harm, at the start spot, by the pane, in
+  the way out, before the gap and in the corridor; and of 338,310 lines tried from S, 76,842 came through the Pair and none left the lane (but for lines
+  through the very corner of the mouth, which end in the wall behind it).
+- MODE 11 (go 1 does nothing): 8 checks, 0 failed. No line in the timetable, the door stays shut, all three wake when he comes by the gap and shoot (30
+  health in 335 tics; one fell by its fellows), the rest die by his pistol; the locker opens.
+- MODE 8: 37, MODE 9: 35, MODE 6: 73: 0 failed.
+- MODE 12 is no test but a short way to see it by hand: `MAP=MAP33 ./run.sh +set ajar_autotest 12` plays go 1 as it is and puts the player into box 2 five
+  seconds after the cage is dead (at 0:40 when it is not); go 2 begins. (A plain `warp` there is a paradox: plate 1 was never held.)
+
+**Not done:** the model, the other modes (1 to 5 and 7), the renderers' and decor checks. Nothing
+is built for go 3, which sees the first self at the bars from afar through box 3's glass.
+
+## MAP33: the Pair behind bars at the start: played and refused (Vadim, 2026-12-27)
+
+Vadim played the second round's rough version from the worktree (the section before this one). In go 1 he hung the
+leaf, shot the caged three and saw the locker open: "So what the idea? I killed monsters and see that something
+opened, right?" Told what go 2 shows: "No, it's not working, because I see as go 1 killed them, but in go 2 they
+alive again. It doesn't make sense." Asked whether his first self had shot them in go 2: "No, I didn't my first shot
+them (or maybe I didn't wait long enough, it's difficult to say now)". His word on it: **"anyway, I don't like that
+idea, let's throw it. At least as it's implemented. Maybe idea itself is not bad, but this way it's not working."**
+
+**Why it failed** (Claude on Fable; his play showed it, the scripted runs could not). In go 2 the caged group lives
+until the tic at which self 1 shot it. The script's self 1 is at the bars at 0:02; a player looks round S first and
+is there after half a minute or more, and in go 2 he has no reason to stand in box 2 that long. He walks on, and
+what he has seen is monsters he killed alive again, with no payoff. The timetable's line ("1 is at the bars 0:02
+to 0:29") does not hold anyone there. Go 1 itself gives no hint that the box behind the bars is where he stands
+next.
+
+**The same fault as the first try's (2026-12-23), in another place: a later self must wait at a door for an
+earlier one.** Outside the gantry and the last hall, which have their shared fire already, the level has no moment
+at which two selves are bound to be side by side: by the clock the later self is ahead wherever two parts are near,
+and at the start, where the clocks agree, the earlier self's deed comes when the player gets to it, not at tic 0.
+A third design has to answer that first: a deed that is forced into the first seconds (the door open from tic 0
+and the caged firing on self 1 at once was thought of, not built: then no door is hung and it is a barred window),
+or a result that the later go finds done when it comes, whatever the clock says. A rough version is to be timed by
+a hand's pace, not by the script's.
+
+**Taken out in this task**: every file but PLAN.md is as main has it (frames 105 and 106, `src/zscript/bars.zs`,
+the lane, cage and locker in `tools/map_station.py`, modes 10 to 12, the timetable's line). The commits 73028ee5 to
+cd879dd3 stay in the history for the parts that worked in the engine: bars in one frame's mouth only, with the other
+frame's line blocking the walk; a railed firing lane behind a pane that stops shots, so that a self's replayed fire
+cannot reach the later self; a new zone for recorded shots at the start, re-aimed as the yard's; a group that comes
+alive again in the later go and dies by the replayed shots; a bay opened by the group's death in any go; a door kept
+in its room by the doorway rule; the caged not seeing through the open door until shot at. Not found: why a USE
+press of 3 tics at S's frame was sometimes lost (12 tics always worked).
+
+The item "the Pair behind bars between two parts" stays owed with no design (Owed, MAP33).
