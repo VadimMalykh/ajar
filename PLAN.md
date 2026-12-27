@@ -79484,6 +79484,8 @@ a pit is darker than the floor round it (144 against 176) with its own floor; th
 7. A lamp in a hanging sign with the post's name over every post; THEN two dark ruled screens (490,700) and (490,900) behind P4, so that a figure on it is lit before a dark board in the view through each clocked doorway.
 8. Round each 32 mark a surround of 96 with the post's name, a picture on the floor and no post mark. `REACH` and the marks are untouched.
 9. The hatch: a counter window: steel frame, mesh above, a riveted counter below. Room 2's wall over and under the window wears room 2's own wall in place of the labs' blue trim (`Look34.hatch_wall`; with a `joins` look only).
+   That whole wall is lit 32 more than the room (`light` on its sides, `Look34.faced`): its texture was the room's all along, but the engine lights a wall along x 16 under its sector and one along y 16 over it, and in a room of 160 that
+   was dark grey between cream side walls. Every other wall along x in the level has the same shade; only this one is lifted, as the first wall seen on turning round at the start.
 10. The weapons in the hatch and on the rack: full size, at the front edge, in steps so that none hides another, a tube lamp over them. `Map34ArmsShow` shows what `Map34Arms` says is there.
 
 **Look 1, "the proving ground"** (`tools/gfx_look34_1.py`), as MAP11's Post Box: machine green, cream, brass plates.
@@ -79520,6 +79522,8 @@ clock's face), black legend plates; sheet-metal trunking from everything watched
 - `PK3=$S/pk/look<n>.pk3 CLASSIC=<a classic package> tools/board34_shots.sh <n> $S/board/<n>`: MODE 2 (`map34looktest.zs`), 48 views as `view_NN.jpg`, `index.txt`, and the contact sheets beside the folder.
 - To play it: a real build with the setting into the worktree's `build/`, then `./run.sh` there.
 
+**The board's page**: `python3 tools/board34_page.py $S/board $S/page` (needs `$S/board/0` to `3`): the four groups, each view as it is and in the three looks side by side, a pick for each group, the picks as a line to copy. The captions are in that file.
+
 **What a worker adding look 2 (or 3) writes: one file, `tools/gfx_look34_2.py`**, and nothing in any other. It holds `NAME`, `MODELS`, `REPLACE`, may hold `LIPS` and `PICS`, and four functions `spec(d)`, `rig(d)`, `end(d)`, `joins(d)`,
 each handed its part once the base is done; `gfx_look34_1.py`'s head says what each is.
 - Bodies are drawn with `gfx_look34.Mesh` (box, tube, disc, path, ball, sheet, quad) and its materials (`metal`, `aged`, `riveted`, `stripes`, `wood`, `board`, `lens`); `d.put(name, x, y, z, angle, then=, reach=)` places one, `d.light(..)` lights, `d.leak(x, y, z)` drips.
@@ -79537,7 +79541,7 @@ each handed its part once the base is done; `gfx_look34_1.py`'s head says what e
 **The checks** (2026-12-27; look 1 as a real build and as `board34_make.py`'s package, the two alike but for two lines of `mapinfo.txt` that tool doubles and the order in `animdefs.txt`):
 - `AJAR_LOOK34` unset: `pkgdiff.py` against main's package (b7779b4f): 9,038 entries identical, every map among them; the four that differ are `mapinfo.txt`, `zscript.zs`, `rig.zs` and `rigtest.zs`, and the two new
   zscript files. `=0`: all 9,044 entries identical to unset. `=1`: of the maps only MAP34 differs (SPEC, RIG and END byte for byte).
-- MAP34 with look 1: MODE 3 (the walk) 156 checks, MODE 1 7, MODE 4 (the end fought, the rack, the way out) 7: 0 failed in each. MODE 2 to its end, no script error. With no look MODE 3: 156 checks, 0 failed. By group `end=1` alone was made without fault (not shot).
+- MAP34 with look 1: MODE 3 (the walk) 156 checks, MODE 4 (the end fought, the rack, the way out) 7: 0 failed in each. MODE 1 (a tour, no checks) and MODE 2 to their ends, no script error. With no look MODE 3: 156 checks, 0 failed. By group `end=1` alone was made without fault (not shot).
 - mapcheck 0 problems; itemcheck, `puzzle34.py` and portalcheck (plain and `--shown --tall`) word for word as without a look; thingcheck 5 against 6 (the small far board is gone, whose plate shared its spot).
   The three tools know the looks' types (20480-20486, 9800) as things without a body.
 - MAP34 with look 3 (`board34_make.py`'s package): MODE 3 156 checks, MODE 4 7: 0 failed in each; the mix `spec=3,rig=1,end=3,joins=1`: MODE 3 156, 0 failed. MODE 1 and MODE 2 are tours of views (18 and 48) that make no check of
@@ -79546,4 +79550,6 @@ each handed its part once the base is done; `gfx_look34_1.py`'s head says what e
 - Look 2 and the base mends (2026-12-28): unset against main's package (9,038 identical, the same four differ, the two new zscript files) and `=0` against unset (all 9,044 identical) as above; `=2`: of the maps only MAP34 differs (SPEC, RIG and END
   byte for byte). MODE 3 156 checks and MODE 4 7, 0 failed in each; MODE 1 (a tour of 18 views: it prints no checks) and MODE 2 to their ends, no script error. mapcheck 0 problems; itemcheck, `puzzle34.py` and portalcheck (both ways) word for word
   as without a look; thingcheck 5 against 6 as look 1. The mix `spec=2,rig=1,end=2,joins=1`: made, MODE 3 156 checks, 0 failed.
+- The faces under a railing (2026-12-28): such a line is lower-unpegged for the railing, so its face hung from the room's ceiling and the nosing sat 32 over the hall's floor; `Look34.side` now moves it by the ceiling (udmf.py's `floorpeg`), 34 sides, all
+  of the rig. After it and the hatch wall's light: unset and `=0`: MAP34 and the labs byte for byte; looks 1, 2 and 3: made, MODE 3 156 checks, 0 failed in each, all 48 views shot again.
 - `rigtest.zs` compares the lever's picture with the one it had at the start (it was AJKV320 by name; a look draws its own).
