@@ -634,6 +634,18 @@ class Map29Test : EventHandler
 		return s;
 	}
 	string SkyName() { return TexMan.GetName(level.skytexture1); }
+	// the lines of bus 10 that still show a blind's slats (door 4's shutter is no blind)
+	int Slats()
+	{
+		int n = 0;
+		for (int i = 0; i < level.lines.Size(); i++)
+		{
+			Line l = level.lines[i];
+			if (l.v1.p.y < Map29.BUS_FACE_Y || l.v1.p.y > Map29.BUS_NORTH_Y || l.v1.p.y != l.v2.p.y || abs((l.v1.p.x + l.v2.p.x) / 2 - Map29.DOOR4_X) < 40) continue;
+			for (int s = 0; s < 2; s++) if (l.sidedef[s] && TexMan.GetName(l.sidedef[s].GetTexture(Side.top)) ~== Map29.BLIND) { n++; break; }
+		}
+		return n;
+	}
 	int LightAt(Vector2 p) { return level.PointInSector(p).lightlevel; }
 	int OutdoorNotAt(int v)
 	{
@@ -721,7 +733,7 @@ class Map29Test : EventHandler
 				Check("skyStillTheNightsAt170", SkyName() ~== "AJ7SKY", SkyName());
 				Check("clocksGoing", m.clocks[0] && m.clocks[0].step > 18 && m.clocks[0].step < 28, ClockInfo());
 			}
-			if (t == 180) Check("skyChangedHalfWay", SkyName() ~== "AJ22SKY", SkyName());
+			if (t == 180) Check("skyChangedHalfWay", SkyName() ~== Map29.DAY_SKY, SkyName());
 			if (t == 300)
 			{
 				l3 = LightAt((STREET_X, STREET_Y));
@@ -736,10 +748,10 @@ class Map29Test : EventHandler
 			Check("theMorningHasCome", Map29.MorningHasCome() && level.maptime - waitAt == Map29.WAIT, String.Format("at %d", level.maptime - waitAt));
 			Check("threeClocksAt1145", ClocksAt(11 * 60 + 45) == 3, ClockInfo());
 			Check("dayLightOutdoors", OutdoorNotAt(Map29.DAY) == 0 && m.outdoor.Size() > 100, String.Format("%d of %d not at %d", OutdoorNotAt(Map29.DAY), m.outdoor.Size(), Map29.DAY));
-			Check("daySky", SkyName() ~== "AJ22SKY", SkyName());
+			Check("daySky", SkyName() ~== Map29.DAY_SKY, SkyName());
 			Check("lampsOut", Count("Column") == 0 && Count("Map29LampOut") == lampsAtNight);
 			Check("noLampLitByDay", LitLampsThen() == 0 && Count("Map29LampOut") > 0, LitLampsInfo());
-			Check("blindsUp", m.blinds.Size() == 5 && m.blindsUp == 5, String.Format("%d of %d", m.blindsUp, m.blinds.Size()));
+			Check("blindsUp", m.blinds.Size() == 5 && m.blindsUp == 5 && m.northBlinds.Size() == 2 && Slats() == 0, String.Format("%d of %d, %d north, %d lines still slats", m.blindsUp, m.blinds.Size(), m.northBlinds.Size(), Slats()));
 			Check("peaceMusic", m.piece == Map29.PEACE && (musplaying.name == "" || musplaying.name ~== Map29.PEACE), m.piece .. ", playing " .. musplaying.name);
 			Check("gateStillShut", GateBlocks());
 			Check("theTurnShown", m.InScene() && (mo.player.cheats & CF_TOTALLYFROZEN) && m.leaf && m.leaf.bInvisible, String.Format("the scene from %d", m.sceneFrom));
@@ -1719,7 +1731,7 @@ class Map29Test : EventHandler
 				&& abs(c.pos.z - FloorAt(c.pos.xy) - Map29.CAM_Z) < 0.5,
 				c ? String.Format("at (%.0f, %.0f, %.0f) facing %.1f, pitch %.1f, fov %.0f", c.pos.x, c.pos.y, c.pos.z, c.angle, c.pitch, c.CameraFOV) : "none");
 			Check("heldAndGuarded", (mo.player.cheats & CF_TOTALLYFROZEN) && mo.bInvulnerable && m.turnAt < 0, Where(mo));
-			Check("theDayInTheScene", ClocksAt(11 * 60 + 45) == 3 && SkyName() ~== "AJ22SKY" && m.blindsUp == 5 && Count("Column") == 0 && OutdoorNotAt(Map29.DAY) == 0,
+			Check("theDayInTheScene", ClocksAt(11 * 60 + 45) == 3 && SkyName() ~== Map29.DAY_SKY && m.blindsUp == 5 && Count("Column") == 0 && OutdoorNotAt(Map29.DAY) == 0,
 				ClockInfo() .. "; " .. SkyName());
 			Check("noLeafNoDoorwayYet", m.leaf && m.leaf.bInvisible && !m.DoorwayOpen() && m.leafAt < 0, String.Format("gap %.0f", m.ShutterGap()));
 			Check("noWordsYet", h.said != Map29.TURN_WORDS && m.turnSays == 0, SaidNow());
@@ -3179,12 +3191,12 @@ class Map29Test : EventHandler
 		}
 		if (S() && m.turnAt >= 0)
 		{
-			Check("theMorningAfterTheLoad", m.hoursDone == 15 && !(mo.player.cheats & CF_TOTALLYFROZEN) && SkyName() ~== "AJ22SKY" && m.turnSays == 1, String.Format("hours %d; sky %s", m.hoursDone, SkyName()));
+			Check("theMorningAfterTheLoad", m.hoursDone == 15 && !(mo.player.cheats & CF_TOTALLYFROZEN) && SkyName() ~== Map29.DAY_SKY && m.turnSays == 1, String.Format("hours %d; sky %s", m.hoursDone, SkyName()));
 			Next();
 		}
 		if (S() && loaded >= 2)
 		{
-			Check("loadedAfterTheMorning", m.morning && m.hoursDone == 15 && !m.Waiting() && !(mo.player.cheats & CF_TOTALLYFROZEN) && SkyName() ~== "AJ22SKY",
+			Check("loadedAfterTheMorning", m.morning && m.hoursDone == 15 && !m.Waiting() && !(mo.player.cheats & CF_TOTALLYFROZEN) && SkyName() ~== Map29.DAY_SKY,
 				String.Format("t=%d; hours %d; sky %s", level.maptime, m.hoursDone, SkyName()));
 			Next();
 		}

@@ -29,8 +29,8 @@ The ground, in NOW's coordinates:
                   8-wide return carrying its front (x 2048, y 64..72; y 64, x 2392..2400). NOW a fence panel lies
                   torn down in the forecourt beside the gateway (FALLEN_PANEL, 4 high).
                   The shelter x 2400..2688, y 496..656 (a roof at 128 over all of it), its brass door a shut face
-                  (MAP28's AJ28DBD, LINE 6 over it) on its south wall x 2464..2528, the route board (three lamps: the
-                  lines of a, b and c at that time, AjarHandler.BoardTick) on its east wall; the stop's post (2384,
+                  (THEN and BEFORE MAP28's AJ28DBD, LINE 6 over it; NOW and AFTER MAP22 NOW's recess in brass with Doom's
+                  stone at its back) on its south wall x 2464..2528, the route board (three lamps: the lines of a, b and c at that time, AjarHandler.BoardTick) on its east wall; the stop's post (2384,
                   472). The bus, free-standing: its south face at y 704 (x 1776..2576), its north face y 848, its ends;
                   a true block (task map30-square2: ajarmap.bus(block=), bus_body(): its body a sector with its floor
                   at 144 under the sky at 512, its pictures the body's lower textures; the door rooms in it under the
@@ -218,7 +218,9 @@ KERB = "AJ28DKB"
 GATE_BARS = "AJ8XG"                     # MAP08's iron gate (the archway's)
 DARK = "AJ4G1"                          # MAP04's passage wall: the dark behind the archway's gate
 SHUT_DOOR = "AJHDOR"                    # the exchange's door, shut
-BRASS_DOOR = "AJ28DBD"                  # the shelter's brass door, LINE 6 over it: a shut face at every time
+BRASS_DOOR = "AJ28DBD"                  # the shelter's brass door, LINE 6 over it: a shut face THEN and BEFORE; NOW and AFTER
+BRASS = ("AJXA", "AJXAF")              # it is gone (task same-town): MAP22 NOW's recess in brass, Doom's stone at its back
+BRASS_AFTER = ("AJ30XA", "AJ30XA")     # AFTER's brass there: AJXA under a name of the town's own, so that after30 ages it
 NIGHT = XR.NIGHT                         # a night room (ajarmap.way_home)
 TRIM = dict(wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
 # BEFORE a frame is the builders' doorway of new timber (ajarmap.RAW_FRAME; PLAN.md, "BEFORE's frames are builders'
@@ -279,6 +281,7 @@ def taken(n, *, strip=False):
              EXCH: d["wall"], EXCH_WIN: d["window"], EXCH_PORCH: d["wall"], SIGN_EX: d["wall"], SHUT_DOOR: d["door"],
              YARD_FRONT: d["wall"], FACADE: d.get("facade", d["wall"]), KERB: d["wall"], DARK: d["wall"],
              a["slabs"]: d["slabs"], a["ground"]: d["ground"], a["soffit"]: d["soffit"], a["stone"]: DOOM_WALL,
+             "AJ4A1": d["wall"], "AJ4E1": d["soffit"], "AJ4F1": d["ground"], "AJ30GKN": d["wall"],   # (same-town)
              a["fence"]: d.get("fence", d["wall"]), "AJTRIM": d["trim"], "AJTRIMF": d["slabs"],
              NIGHT["wall"]: d["wall"], NIGHT["ftex"]: d["slabs"], NIGHT["ctex"]: d["soffit"]}
     if "bars" in d:
@@ -376,10 +379,22 @@ ARCH = (2400, -1280, 2448, -1184)
 # hours' boards are not used, in MAP29 or here: they are read. map30.zs Map30Voice.
 VOICE_T, VOICE_TID = 20712, 3440
 ARCH_BEYOND = (2448, -1280, 2496, -1184)
+# THEN, NOW and AFTER (all but BEFORE, whose builders' yard is walked) the archway is MAP29's (task same-town, 2026-12-28;
+# map_secondfix.ARCH, ARCH_COVER): covered to ARCH_COVER in MAP04's gate passage (PASSAGE4: its walls, setts and vault,
+# floor 0, 160 high), then its alley under the street's sky between the yard's houses' fronts. MAP29's alley runs on to
+# x 2848 and the yard; here it ends ALLEY_END, 16 before the chain from X3 to X2 (x 2784)
+ARCH_COVER, ALLEY_END = 2528, 2768
+PASSAGE4 = dict(wall="AJ4A1", ftex="AJ4F1", ctex="AJ4E1")      # map_hinges4.PASSAGE's, look 1
 STORE_RUN = (-1264, -256)
 # (task map30-then29: MAP29's windows, map_secondfix.front's, where its wall is MAP30's: one at -1088 stopped short,
-# -832 down; -704 is MAP30's own, where MAP29 has the dock's doorway)
-STORE_WINDOWS = ((-1216, BLIND), (-1088, BLIND_SLOT), (-960, BLIND), (-832, BLIND), (-704, BLIND), (-448, BLIND_SLOT),
+# -832 down)
+# The dock's doorway (task same-town, 2026-12-28; until then a show window of MAP30's own at -704): where MAP29 has it,
+# the same opening, shut by its gate (gfx_sametown AJ30GK: MAP29's leaves, open there at 23.50 and 11.45; its board,
+# V4.HOURS_BOARDS, says SHUT 1 P.M. TO 6 P.M.), a body with nothing behind it; at every time the store's front has it,
+# NOW and AFTER the gate forty years on (AJ30GKN; AFTER aged further, after30 KIND_TOWN)
+DOCK_DOOR, DOCK_REVEAL, GATE_THICK, DOCK_TOP = (-688, -560), 4, 8, 192      # map_secondfix's
+DOCK_GATE = {0: "AJ30GKN", 1: "AJ30GK"}     # by day (THEN, BEFORE) or not
+STORE_WINDOWS = ((-1216, BLIND), (-1088, BLIND_SLOT), (-960, BLIND), (-832, BLIND), (-448, BLIND_SLOT),
                  (-320, BLIND))
 EXCH_RUN = (-1104, -656)
 EXCH_WINDOWS = ((-1088, EXCH_WIN), (-768, EXCH_WIN))
@@ -547,7 +562,14 @@ def square(cp):
         cp.line(a, b, upper=L["fascia"], exact=True)
     sy1 = SHELTER[1]
     cp.cut((BRASS_AT[0], sy1), (BRASS_AT[1], sy1))
-    cp.line((BRASS_AT[0], sy1), (BRASS_AT[1], sy1), mid=BRASS_DOOR)
+    if w in (THEN, BEFORE):
+        cp.room((BRASS_AT[0], sy1 - 8, BRASS_AT[1], sy1), floor=0, ceil=0, light=L["light"], **TRIM)     # (MAP29's: a leaf)
+        cp.line((BRASS_AT[0], sy1), (BRASS_AT[1], sy1), upper=BRASS_DOOR, exact=True)
+    else:                               # (map_dayreturn.stone(): 16 deep, 96 high, the brass on up to the roof)
+        wall, flat = BRASS_AFTER if w == AFTER else BRASS
+        cp.room((BRASS_AT[0], sy1 - 16, BRASS_AT[1], sy1), floor=0, ceil=ajarmap.DOOR_H, light=L["light"], wall=wall,
+                ftex=flat, ctex=flat)
+        cp.line((BRASS_AT[0], sy1 - 16), (BRASS_AT[1], sy1 - 16), mid=SHUT_STONE, dontpegbottom=True)
     ajarmap.route_board(cp, (SHELTER[2], BOARD_AT), [(k + 1, cp.fid(n)) for k, n in enumerate((FRAME_A, FRAME_B, FRAME_C))])
     cp.thing(*STOP_POST, 20222, angle=0, args=(L["stand"],))
     if w != AFTER:                      # the lamps (AFTER: after30's torches where they stood)
@@ -802,7 +824,8 @@ def told(cp):
 #   NOW and AFTER (the old bus; AFTER's body is NOW's, its pictures not aged: after30's KIND has no name of the bus, so
 #   its places are NOW's too): map_secondfix's and map_dayreturn's stone(): a recess 16 deep in the door's trim, Doom's
 #   stone at its back, 6's trim brass; over each its number plate AJBN<n>, 4's the lost one (AJBN0; NOW a doorway is there)
-#   THEN and BEFORE (bus 10): MAP29's by day: a lip 4 deep in the trim, the bus's own folding door AJ29BO shut behind it;
+#   THEN and BEFORE (bus 10): MAP29's by day: a lip 4 deep in the trim (6's 8 deep in brass, since task same-town), the
+#   bus's own folding door AJ29BO shut behind it;
 #   over it no plate (AJ28BTP), the route plate AJ28BP<n> on the piece at its right as one faces it (6's the bus's end)
 # No place is a frame: nothing hangs there, nothing is used.
 NORTH_SLOTS = {7: 4, 8: 1}
@@ -816,8 +839,8 @@ def shut_place(cp, n, a, b):
     """Door place n (its mouth a-b in the bus's face, NOW's coordinates) out of use at cp's time."""
     L, day = LOOKS[cp.when], cp.when in (THEN, BEFORE)
     d = 1 if n <= 6 else -1
-    deep = 4 if day else 16
-    wall, flat = ("AJXA", "AJXAF") if n == BRASS_PLACE and not day else ("AJTRIM", "AJTRIMF")
+    deep = (8 if n == BRASS_PLACE else 4) if day else 16    # (6's brass a little deeper, to be seen: MAP29's DEAD_BRASS)
+    wall, flat = BRASS if n == BRASS_PLACE else ("AJTRIM", "AJTRIMF")
     x1, x2, y1, y2 = a[0], b[0], *sorted((a[1], a[1] + d * deep))
     cp.room((x1, y1, x2, y2), floor=0, ceil=ajarmap.DOOR_H, light=L["light"] + (10 if day else 0), wall=wall, ftex=flat,
             ctex=flat)
@@ -973,6 +996,8 @@ def street(cp):
         for box, k in pieces(y1, y2):
             if w == NOW:                # NOW the lamps lit, their pools on the street (MAP29's night: its street())
                 ajarmap.shaped(cp, box, pools(STREET_LAMPS, L["street"], box), **k)
+            elif w == THEN and box[0] == WF and y1 <= NAILED[1] <= y2:      # (the board nailed over the hoarding's gap)
+                ajarmap.shaped(cp, box, [(NAILED, dict(id=NAILED_TAG))], **k)
             else:
                 cp.room(box, **dict(k, **(dict(raw=stretch(n)) if after else {})))
     for n, (y1, y2) in WALL.items():     # AFTER: Doom's wall across the street while the stretch is taken
@@ -1058,13 +1083,51 @@ def porch_door(cp):
         cp.line((x1, y), (x2, y), mid="AJTRIM", dontpegbottom=True)        # the door's track
 
 
+# THEN the hoarding has MAP29's gap (map_secondfix.SITE_GAP, its broken panels AJ29HA, AJ29HB either side), boarded up from
+# behind since the morning (AJ30GP on a body 8 behind the panels' face: the site is not built here) and MAP29's scaffold
+# board, which leans beside it there, nailed across it (NAILED: a 3D floor against the panels, NAILED_Z over the pavement:
+# he does not fit under it). Task same-town, 2026-12-28
+SITE_GAP = (-2240, -2192)
+NAILED, NAILED_Z = (WF, -2280, WF + 4, -2154), (52, 66)
+NAILED_TAG, NAILED_K = 3422, 6          # its sector tag; its control sector's slot THEN (6: BEFORE's yard's, another copy)
+
+
+def hoarding_then(cp, k):
+    x1, y1, x2, y2 = HOARDING
+    g1, g2 = SITE_GAP
+    cp.room((x1, y1, x2, g1), **k)
+    cp.room((x1, g2, x2, y2), **k)
+    cp.room((x1, g1, x2 - 8, g2), **dict(k, side="AJ30GP"))
+    cp.room((x2 - 8, g1, x2, g2), **dict(k, floor=PAVE))
+    for a, b, tex in ((g1 - 64, g1, "AJ29HA"), (g2, g2 + 64, "AJ29HB")):
+        cp.cut((x2, a), (x2, b))
+        cp.line((x2, a), (x2, b), lower=tex, exact="lower")
+    x = TOWN.CONTROL_X + 96 * NAILED_K
+    c = (x, -3300, x + 64, -3236)
+    cp.sector(rect(*c), floor=PAVE + NAILED_Z[0], ceil=PAVE + NAILED_Z[1], light=k["light"], wall="AJ30SB", ftex="AJBOARD",
+              ctex="AJBOARD")
+    cp.line((c[0], c[1]), (c[0], c[3]), special=160, args=(NAILED_TAG, 1, 1, 255), dontdraw=True, mid="AJ30SB")
+    for p, q in (((c[0], c[3]), (c[2], c[3])), ((c[2], c[3]), (c[2], c[1])), ((c[2], c[1]), (c[0], c[1]))):
+        cp.line(p, q, dontdraw=True)
+
+
 def west_front(cp):
     L, w = LOOKS[cp.when], cp.when
-    run(cp, WF, STORE_RUN[0], STORE_RUN[1], STORE, [(y, y + 64, tx) for y, tx in STORE_WINDOWS])
+    run(cp, WF, STORE_RUN[0], STORE_RUN[1], STORE, [(y, y + 64, tx) for y, tx in STORE_WINDOWS] + [(*DOCK_DOOR, None)])
+    (y1, y2), gx = DOCK_DOOR, WF - DOCK_REVEAL
+    k = dict(light=L["street"], ftex=L["slabs"] if w == AFTER else "AJ8FK3", ctex="AJTRIMF",
+             **(dict(raw=stretch(R1)) if w == AFTER else {}))
+    cp.room((gx, y1, WF, y2), floor=0, ceil=DOCK_TOP, wall="AJTRIM", **k)
+    cp.room((gx - GATE_THICK, y1, gx, y2), floor=0, ceil=0, wall=DOCK_GATE[int(w in (THEN, BEFORE))], **k)
+    over(cp, (WF, y1), (WF, y2), STORE)
     run(cp, WF, HOARDING[3], STORE_RUN[0], HOUSES_W)        # one line: the arcade's mouth is cut into it (town())
     # the building site's hoarding: a body 16 deep, the fence's height; over it the houses behind
-    cp.room(HOARDING, floor=SKY_LOW, ceil=SKY_TOP, ctex="F_SKY1", ftex="AJTRIMF", wall=HOUSES_W, side=L["fence"],
-            light=L["street"], **(dict(raw=stretch(R3)) if w == AFTER else {}))
+    k = dict(floor=SKY_LOW, ceil=SKY_TOP, ctex="F_SKY1", ftex="AJTRIMF", wall=HOUSES_W, side=L["fence"],
+             light=L["street"], **(dict(raw=stretch(R3)) if w == AFTER else {}))
+    if w == THEN:
+        hoarding_then(cp, k)
+    else:
+        cp.room(HOARDING, **k)
     run(cp, WF, STREET_S, HOARDING[1], HOUSES_W)
     if w == THEN:                       # the Institute's notice on the hoarding, where MAP29 has it (map_secondfix.site)
         cp.cut((WF, -2080), (WF, -2016))
@@ -1085,11 +1148,15 @@ def east_front(cp):
     over(cp, (EF, PORCH[1]), (EF, PORCH[3]), EXCH)
     porch_door(cp)
     cp.cut((EF, PORCH_DOOR[0]), (EF, PORCH_DOOR[1]))
-    cp.line((EF, PORCH_DOOR[0]), (EF, PORCH_DOOR[1]), mid=SIGN_EX)
+    cp.line((EF, PORCH_DOOR[0]), (EF, PORCH_DOOR[1]), mid=SIGN_EX, upper=EXCH, dontpegtop=True)     # (the front over it: MAP29's)
     # the archway: its iron gate shut, dark behind
-    cp.room(ARCH, floor=PAVE, ceil=160, light=L["street"] - 24, wall=YARD_FRONT, ftex=L["slabs"], ctex=soffit, **r(R2))
-    cp.room(ARCH_BEYOND, floor=PAVE, ceil=160, light=L["street"] - 24 if before else 96, wall=DARK, ftex=L["slabs"],
-            ctex=soffit, **r(R2))
+    if before:
+        cp.room(ARCH, floor=PAVE, ceil=160, light=L["street"] - 24, wall=YARD_FRONT, ftex=L["slabs"], ctex=soffit)
+        cp.room(ARCH_BEYOND, floor=PAVE, ceil=160, light=L["street"] - 24, wall=DARK, ftex=L["slabs"], ctex=soffit)
+    else:                               # (THEN's light MAP29's, night and day: 20 under its night)
+        cp.room(ARCH, floor=0, ceil=160, light=NIGHT_LT - 20, **PASSAGE4, **r(R2))
+        cp.room((ARCH[2], ARCH[1], ARCH_COVER, ARCH[3]), floor=0, ceil=160, light=NIGHT_LT - 20 if w == THEN else 96,
+                **PASSAGE4, **r(R2))
     over(cp, (EF, ARCH[1]), (EF, ARCH[3]), YARD_FRONT)
     if not before:                      # (BEFORE no gate: the builders' yard behind is open, yard())
         cp.line((ARCH[2], ARCH[1]), (ARCH[2], ARCH[3]), mid=GATE_BARS, midboth=True, blocking=True)
@@ -1123,7 +1190,7 @@ YARD_ALLEY = (ARCH_BEYOND[2], ARCH[1], 2704, ARCH[3])       # x 2496..2704, y -1
 YARD_RETURN = (2608, ARCH[3], 2704, -1056)                  # x 2608..2704, y -1184..-1056
 YARD_SECRET = (2608, -1120, 2704, -1056)
 YARD_SKY = PAVE + 192                   # the walls' coping (AJ4G1 192 from the setts)
-YARD_LIGHT = {BEFORE: 240, THEN: 224, NOW: 96, AFTER: 112}
+YARD_LIGHT = {BEFORE: 240, THEN: 224, NOW: 96, AFTER: 112}     # (all but BEFORE's: MAP29's alley, task same-town)
 YARD_BRICKS = (2520, -1280, 2568, -1256)                    # a stack of new bricks on the south wall, 32 high
 YARD_MORTAR = ((2584, -1280, 2616, -1256), (2592, -1276, 2608, -1264))  # a heap of mortar: its foot 8, its top 16
 YARD_TRESTLES = ((2640, -1278, 2656, -1262), (2680, -1278, 2696, -1262))  # two trestles, 28, the plank on them;
@@ -1137,6 +1204,11 @@ YARD_ARMOUR = (2656, -1084)
 
 def yard(cp):
     w = cp.when
+    if w != BEFORE:                     # MAP29's alley, seen through the gate's bars, never entered
+        cp.room((ARCH_COVER, ARCH[1], ALLEY_END, ARCH[3]), floor=0, ceil=SKY_TOP, ctex="F_SKY1", light=YARD_LIGHT[w],
+                wall=YARD_FRONT, ftex=PASSAGE4["ftex"])
+        over(cp, (ARCH_COVER, ARCH[1]), (ARCH_COVER, ARCH[3]), YARD_FRONT)
+        return
     look = dict(floor=PAVE, ceil=YARD_SKY, ctex="F_SKY1", wall="AJ4G1", ftex="AJ4F1", light=YARD_LIGHT[w])
     feats = []
     if w == BEFORE:
@@ -1151,8 +1223,6 @@ def yard(cp):
     ajarmap.shaped(cp, YARD_ALLEY, [f for f in feats if f[0][1] < YARD_ALLEY[3]], **look)
     ajarmap.shaped(cp, YARD_RETURN, [f for f in feats if f[0][3] > YARD_RETURN[1]], **look)
     over(cp, (ARCH_BEYOND[2], ARCH[1]), (ARCH_BEYOND[2], ARCH[3]), DARK)    # over the passage's mouth: the wall's top
-    if w != BEFORE:
-        return
     for k, (tag, z, b) in enumerate(((YARD_PLANK_TAG, PAVE + 28, "AJBOARD"), (YARD_BOARD_TAG, 104, "AJBOARD"))):
         x = TOWN.CONTROL_X + 96 * (6 + k)
         c = (x, -3300, x + 64, -3236)

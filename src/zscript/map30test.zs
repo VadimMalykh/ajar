@@ -1203,7 +1203,7 @@ class Map30Test : EventHandler
 		switch (step)
 		{
 		case 0:
-			Check("hoursBoardsThenOnly", CountOf("Map29Hours") == 4 && CountOf("Map29Hours", T_T) == 4,
+			Check("hoursBoardsThenOnly", CountOf("Map29Hours") == 5 && CountOf("Map29Hours", T_T) == 5,
 				String.Format("%d, THEN %d", CountOf("Map29Hours"), CountOf("Map29Hours", T_T)));
 			Check("frameBPlates", LinesWith("AJ29B4P") == 1 && LinesWith("AJ30BPN") == 1 && LinesWith("AJ30BPA") == 0,
 				String.Format("THEN %d NOW %d AFTER %d (R3 taken: Doom's wall)", LinesWith("AJ29B4P"), LinesWith("AJ30BPN"), LinesWith("AJ30BPA")));

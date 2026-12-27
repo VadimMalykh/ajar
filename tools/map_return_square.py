@@ -160,7 +160,7 @@ def bench(box, back):
 
 FIRST_AID, HANDLE = "AJJ1FQ0", "AJJ1HQ0"
 KIOSK_HANDLE = "AJJ1KL0"                # the kiosk's shutter's handle, the plate KIOSK (MAP22's, on the fence)
-BRASS_SKIN = "AJ28DBD"                  # the shelter's brass door, look 1's (LINE 6 over it), no lock plates: no keys here
+BRASS_SKIN = "AJ28DBD"                  # the shelter's brass door, look 1's (LINE 6 over it), MAP22 THEN's own face
 BRASS_BACK = "AJ28DBB"                  # the same door from the stair: its leaf, no plate
 MUSEUM_DOOR = "AJ28DMD"                 # the museum's door, AJQMD1's face with the plain leaf: no lock plate 1
 POSTERS = [((-192, -640), (-128, -640), "AJJ1P00"),     # the notice on the square's south fence
@@ -427,16 +427,21 @@ def piece(th, a, b, **k):
     th.line(Z(a), Z(b), **dict(dict(exact=True), **k))
 
 
-def blind(th, a, b, into, light, voice, *, tag=0, up=False, floors=False):
+DEAD_BRASS = dict(trim=("AJXA", "AJXAF"), lip=8)    # door place 6 where it does not work: MAP10's brass round it at every
+                                        # time (task same-town, 2026-12-28), its lip 8 deep so that the brass is seen
+
+
+def blind(th, a, b, into, light, voice, *, tag=0, up=False, floors=False, trim=("AJTRIM", "AJTRIMF"), lip=4):
     """A door of the bus behind its blind: a lip 4 deep (the door's opening, 96 high, so that its plate stays over it),
     then the blind, a body 8 deep from the ground to the lintel (ceiling on its floor) showing the slats. With `tag`
     the blind is a line's (a long cause of that tid moves it: up while the line runs, `up` at the start); `voice`
     (a thing id) speaks at USE on the door's mouth, 0 none. With `floors` (MAP28 since task square-28: the bus a block)
     the blind is its floor, up to the lintel when it is down, and its face the lower texture; without (MAP29's, which
-    takes this from here) its ceiling. Returns the line behind the blind (what the door leads to is made there)."""
+    takes this from here) its ceiling. `trim` (texture, flat) the lip's, `lip` its depth (DEAD_BRASS). Returns the line
+    behind the blind (what the door leads to is made there)."""
     off = lambda p, d: (p[0] + into[0] * d, p[1] + into[1] * d)
-    a2, b2, a3, b3 = off(a, 4), off(b, 4), off(a, 12), off(b, 12)
-    th.sector([a, b, b2, a2], floor=0, ceil=96, light=light, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
+    a2, b2, a3, b3 = off(a, lip), off(b, lip), off(a, lip + 8), off(b, lip + 8)
+    th.sector([a, b, b2, a2], floor=0, ceil=96, light=light, wall=trim[0], ftex=trim[1], ctex=trim[1])
     # (task square-28: the bus a true block, ajarmap.bus_body: every room in it is open to the sky over the roof with a
     # head from its ceiling (96) to the roof, so a blind is its floor, up to the head when it is down: a ceiling of its
     # own under that sky would stand as a wall to the sky over the door. It comes down at the line's opening, and it
@@ -667,7 +672,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     doors[7], doors[8] = north
     for n, (a, b) in sorted(doors.items()):
         if n not in (2, 4, 5):
-            blind(th, a, b, (0, 1) if n <= 6 else (0, -1), lt + 10, BUS_VOICE, floors=True)
+            blind(th, a, b, (0, 1) if n <= 6 else (0, -1), lt + 10, BUS_VOICE, floors=True, **(DEAD_BRASS if n == 6 else {}))
     th.thing(*Z((0, -24)), VOICE_T, id=BUS_VOICE, args=(2,))     # (on the strip before the south face)
     # door 4: LINE N4, its blind up at the start, frame 127 (this time alone) behind it, VIOLET in it
     a4, b4 = blind(th, *doors[4], (0, 1), lt + 10, 0, tag=SHUT_N4, up=True, floors=True)
