@@ -633,6 +633,8 @@ class Map29Test : EventHandler
 		for (int i = 0; i < m.clocks.Size(); i++) if (m.clocks[i]) s = s .. (s != "" ? ", " : "") .. Map29.HM(m.clocks[i].Minute());
 		return s;
 	}
+	// the shelter's brass door by day: MAP22's lock's words, said by the engine (they are in the log), by voice `tid`
+	int BrassTried(int tid) { let v = AjarThenLocked(level.CreateActorIterator(tid, "AjarThenLocked").Next()); return v && v.args[0] == 47 ? v.tried : -1; }
 	string SkyName() { return TexMan.GetName(level.skytexture1); }
 	// the lines of bus 10 that still show a blind's slats: the blinds' faces, not the backs 8 behind them (door 4's shutter is no blind)
 	int Slats()
@@ -812,7 +814,7 @@ class Map29Test : EventHandler
 		}
 		if (S() && ((AllThen() && LeftNow() == 0) || TurnAge() >= LAST_WAVE + 35 * 60)) { WavesThrough(false); Pose(mo, 2496, 540, 270); Next(); }
 		if (S() && Waited(3)) { h.said = ""; PressUse(mo, 270); Next(); }
-		if (S()) { Check("brassDoorAnswersByDay", h.said == "Locked for the night.", h.said); Done("map29Morning"); }
+		if (S()) { Check("brassDoorAnswersByDay", h.said == "" && BrassTried(Map29.BRASS_VOICE_TID) == 1, String.Format("said '%s'; the lock's words said %d times", h.said, BrassTried(Map29.BRASS_VOICE_TID))); Done("map29Morning"); }
 	}
 
 	// --- 14: VIOLET's company -----------------------------------------------------------------------------------------

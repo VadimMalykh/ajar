@@ -565,11 +565,11 @@ def square(cp):
     cp.cut((BRASS_AT[0], sy1), (BRASS_AT[1], sy1))
     if w in (THEN, BEFORE):
         cp.room((BRASS_AT[0], sy1 - 8, BRASS_AT[1], sy1), floor=0, ceil=0, light=L["light"], **TRIM)     # (MAP29's: a leaf)
-        # (THEN USE at it says what MAP28's says: its plates 3 and 4 are MAP22's keys', none here)
+        # (THEN USE at it says what MAP22's says the same day to who has neither key 3 nor 4: no such key here)
         says = dict(special=130, args=(BRASS_VOICE_TID,), playeruse=True, repeatspecial=True) if w == THEN else {}
         cp.line((BRASS_AT[0], sy1), (BRASS_AT[1], sy1), upper=BRASS_DOOR, exact=True, **says)
         if says:
-            cp.thing(sum(BRASS_AT) // 2, sy1 + 32, ajarthen.LOCKED_T, id=BRASS_VOICE_TID)
+            cp.thing(sum(BRASS_AT) // 2, sy1 + 32, ajarthen.LOCKED_T, id=BRASS_VOICE_TID, args=(ajarmap.LOCK["34"],))
     else:                               # (map_dayreturn.stone(): 16 deep, 96 high, the brass on up to the roof)
         wall, flat = BRASS_AFTER if w == AFTER else BRASS
         cp.room((BRASS_AT[0], sy1 - 16, BRASS_AT[1], sy1), floor=0, ceil=ajarmap.DOOR_H, light=L["light"], wall=wall,

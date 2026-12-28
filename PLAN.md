@@ -79794,8 +79794,10 @@ Parts 1, 2 and 4 of the design above, built by a worker on Opus. Each place was 
 - THEN and BEFORE keep the shut door. It is one picture in every map now: AJ28DBD is made from MAP22's AJ22D, which has the lock
   plates 3 and 4; the others had none. In MAP30 it is a leaf 8 deep as in MAP22 and MAP29 (it was a picture on the wall).
 - So MAP28, MAP29 and MAP30 show a lock for keys 3 and 4. **The plates stay** (2026-12-28): it is one door, and MAP22 opens it with
-  those keys the next morning. None of the three maps has a key 3 or 4, a lock line or a keeper of its own. The door answers: USE in
-  MAP29 THEN (night and day) and MAP30 THEN says "Locked for the night.", as MAP28's (`AjarThenLocked`); it had said nothing.
+  those keys the next morning. None of the three maps has a key 3 or 4, a lock line or a keeper of its own. The door answers USE
+  (`AjarThenLocked`); in MAP29 and MAP30 it had said nothing. By night, MAP28 THEN and MAP29 THEN: "Locked for the night." By day,
+  MAP29 from the turn of the day (`EndWait`) and MAP30 THEN: MAP22's own words to who has neither key, "Two locks: 3 and 4. You need
+  both keys.", from its lock 47 in `lockdefs.txt`, with its sound. MAP30 BEFORE, another day, still says nothing.
 - `squarecheck.py`: OWED is empty. MAP29 NOW's doorway, its light and lamp, is an OWN box; so is MAP30's town plan.
 
 **The bus.** Every place from one stand, in every map and time.

@@ -281,6 +281,8 @@ class Map30Test : EventHandler
 		pp.CheckUse();
 		pp.player.cmd.buttons = 0;
 	}
+	// the shelter's brass door by day: MAP22's lock's words, said by the engine (they are in the log), by voice `tid`
+	int BrassTried(int tid) { let v = AjarThenLocked(level.CreateActorIterator(tid, "AjarThenLocked").Next()); return v && v.args[0] == 47 ? v.tried : -1; }
 	void UseBy(Actor mo, int id) { h.said = ""; h.UseFrame(F(id), mo); }
 
 	// --- the tic --------------------------------------------------------------------------------------------------
@@ -860,11 +862,11 @@ class Map30Test : EventHandler
 			else if (T() == 6)
 			{
 				Check("rustedThenAsEver", h.said == "Rusted to its frame." && F(127).door.IsOld(), h.said);
-				h.said = ""; Pose(mo, 2496, 540 + OFF, 270); PressUse(mo);      // the shelter's brass door THEN answers as MAP28's
+				h.said = ""; Pose(mo, 2496, 540 + OFF, 270); PressUse(mo);      // the shelter's brass door THEN answers as MAP22's
 			}
 			else if (T() == 7)
 			{
-				Check("brassDoorAnswersThen", h.said == "Locked for the night.", h.said);
+				Check("brassDoorAnswersThen", h.said == "" && BrassTried(3441) == 1, String.Format("said '%s'; the lock's words said %d times", h.said, BrassTried(3441)));
 				Next();
 			}
 			break;

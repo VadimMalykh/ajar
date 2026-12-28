@@ -368,6 +368,8 @@ class Map29 : EventHandler
 	const BLINDS_EACH = 40;
 	const COMPANY = 50;                    // the turn's company is due this long after the turn (cause 69)
 	const GATE_FALLS = 70;                 // the gate comes down two seconds after the turn
+	const BRASS_VOICE_TID = 2999;          // the shelter's brass door THEN (map_secondfix.SHELTER_VOICE_TID; then.zs AjarThenLocked)
+	const BRASS_LOCK = 47;                 // ... MAP22's lock on it: keys 3 and 4 (src/lockdefs.txt)
 	const DAY_SKY = "AJ22SKYM";            // MAP22's sky THEN the other way round (gfx_sametown.py): MAP22 and MAP30 show it by a
 	                                       // sky transfer, which mirrors it; the level's own sky does not, and the sun stood in the north
 	const PEACE = "AJM_EMY4";              // MAP22's music THEN, in peace and after the turn (map22.zs AjarDayReturn)
@@ -1001,6 +1003,9 @@ class Map29 : EventHandler
 	{
 		if (morning) return;
 		morning = true;
+		// the shelter's brass door: no more "Locked for the night.", but what it says in MAP22 the same morning
+		let brass = level.CreateActorIterator(BRASS_VOICE_TID).Next();
+		if (brass) brass.args[0] = BRASS_LOCK;
 		for (int i = 0; i < clocks.Size(); i++) if (clocks[i]) clocks[i].Show(STEPS - 1);
 		if (post) post.Show(STEPS - 1);
 		for (int i = 0; i < outdoor.Size(); i++) level.sectors[outdoor[i]].SetLightLevel(DAY);

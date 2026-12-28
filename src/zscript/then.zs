@@ -394,13 +394,21 @@ class AjarThenMusic : Actor
 }
 
 // A door then that is locked for the night (MAP21's room doors, then: Thing_Activate on its tid from the
-// door's face). Says so.
+// door's face). Says so. args[0], where given, is a lock (src/lockdefs.txt) whose keys the level does not have: the
+// door then says by the engine's own check what a door with that lock says to who has none of them, with its sound
+// (the shelter's brass door on the 14th by day in MAP29 and MAP30: MAP22's lock 47, keys 3 and 4).
 class AjarThenLocked : Actor
 {
+	int tried;                 // (the tests) how often the lock's words were said
 	Default { +NOBLOCKMAP +NOGRAVITY +INVISIBLE }
 	States { Spawn: TNT1 A -1; Stop; }
 	override void Activate(Actor activator)
 	{
+		if (args[0])
+		{
+			if (activator && !activator.CheckKeys(args[0], false)) tried++;
+			return;
+		}
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
 		if (h) h.Say("Locked for the night.");
 		A_StartSound("*usefail", CHAN_AUTO);

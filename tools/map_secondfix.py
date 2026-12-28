@@ -390,7 +390,7 @@ WICKET_WINDOW = "AJDWK0"                # a workshop window of the depot's (gfx_
 KIOSK_PAPER = "AJJ1P07"                 # the paper on the kiosk's front, MAP22's THEN (MAP28's AJ28DKP until 2026-12-13)
 KIOSK_PLACARD = "AJJ1KL0"               # MAP22's shutter handle's plate on the fence east of the canopy: here a picture
 MUSEUM_DOOR = ((-512, -400), (-512, -336))  # the museum's door shut in its frame (a sector 16 deep closed on its floor,
-SHELTER_VOICE_TID = 2999                # what the shelter's brass door says (then.zs AjarThenLocked)
+SHELTER_VOICE_TID = 2999                # what the shelter's brass door says (then.zs AjarThenLocked; by day map29.zs EndWait)
 SHELTER_DOOR = ((352, -208), (288, -208))   # as MAP22's), and the shelter's brass door the same; no key here: their faces
                                             # (MAP28's AJ28DMD, without lock plate, and AJ28DBD, MAP22's own)
 BENCHES_SQ = square22.BENCHES[:2]      # the square's two benches (box, back): y -400..-368, facing the bus (north)
