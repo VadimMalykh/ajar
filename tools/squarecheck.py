@@ -144,9 +144,8 @@ OWN = [
                                          "in the lane are a step NOW (map_dayreturn, the depot)"),
 ] + [(mp, when, box, why) for when in (NOW, THEN) for mp, box, why in (     # MAP30's (task square-30), at both times
     ("MAP30", (350, -216, 520, -200), "MAP30's town plan on the shelter's back wall east of the brass door, by day new, "
-                                      "NOW forty years old (AJ30M), for the reference's timetable and steel"),
-    ("MAP30", (504, -192, 520, -40), "MAP30's route board: its three lines' lamps and their names (AJ30N), the doors "
-                                     "of the bus, for the reference's eight"),
+                                      "NOW forty years old (AJ30M), and on it the lamps of its frames a, b and c "
+                                      "(AJRR..AJRY), for the reference's timetable and steel"),
     ("MAP30", (40, -664, 184, -648), "MAP30's gateway open at every time (the street walked): no gate THEN, no panel NOW"),
     ("MAP30", (-388, -644, -316, -636), "MAP30's kiosk's shutter handle on its front between the door and the window, "
                                         "where MAP22 has its paper (MAP22's place, east of the window, is frame a's "

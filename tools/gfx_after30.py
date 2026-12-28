@@ -34,6 +34,7 @@ import math
 import random
 
 from gfx import Img, unpng, shade
+import gfx_bus
 import gfx_oldhall as G
 from gfx_oldhall import mix, h32, get, put, brick_at, crack, tile_x, composite
 import after30 as A
@@ -819,6 +820,32 @@ def sign1(base, n, seed):
     return im
 
 
+def board_lamp(out, base, n, new, seed):
+    """A lamp of the route board (gfx_bus: 16 by 128, its disc at (8, 54)) eighty years on: aged as a sign; lit, its lens
+    a little dulled over the aged housing with its glow, and the board's own brightmap."""
+    im = copy(base)
+    weather_out(im, seed, None, soot=0.2, dull=0.2)
+    fade(im, seed + 1, 0.08)                        # (little: its housing is dark, and dust on it hid the dark lenses)
+    streak(im, 3 + 9 * h32(seed, 1), 4 + int(40 * h32(seed, 2)), 20 + int(40 * h32(seed, 3)), 3, seed + 50)
+    if n.endswith("0"):                             # dark: the lens's edge caught by the light, so that it stays a lamp
+        for y in range(48, 60):
+            for x in range(16):
+                d = math.hypot(x - 7.5, y - 53.5)
+                p = im.px[y * 16 + x]
+                if d <= 5.6:
+                    p[0], p[1], p[2] = mix((p[0], p[1], p[2]), (96, 94, 92) if 4.4 < d and x + y < 61 else (20, 20, 24), 0.45)
+    else:
+        for y in range(44, 65):
+            for x in range(16):
+                d = math.hypot(x - 8, y - 54)
+                f = 0.85 if d <= 5.1 else 0.85 * max(0.0, 1 - (d - 5) / (gfx_bus.LAMP_GLOW_R - 5))
+                p, q = im.px[y * 16 + x], base.px[y * 16 + x]
+                p[0], p[1], p[2] = mix((p[0], p[1], p[2]), (q[0], q[1], q[2]), f)
+        out["gldefs.txt"] = out.get("gldefs.txt", b"") + (f'brightmap texture "{new}"\n{{\n\tmap '
+                                                          '"brightmaps/ajrlit.png"\n}\n').encode()
+    return im
+
+
 def trim1(base, n, seed):
     im = copy(base)
     weather_out(im, seed, None, soot=0.15, dull=0.3)
@@ -904,11 +931,11 @@ def make1(out, tex):
     for k, n in enumerate(sorted(n for n in A.KIND if n not in A.KIND_LATER and n not in A.KIND_SQUARE
                                  and n not in A.KIND_BENCH and n not in A.KIND_DEPOT and n not in A.KIND_STAIR
                                  and n not in A.KIND_POST and n not in A.KIND_RAIL and n not in A.KIND_OTHER
-                                 and n not in A.KIND_TOWN)
+                                 and n not in A.KIND_TOWN and n not in A.KIND_BOARD)
                           + sorted(list(A.KIND_LATER) + list(A.KIND_LATER_GONE)) + sorted(A.KIND_SQUARE)
                           + sorted(list(A.KIND_BENCH) + list(A.KIND_BENCH_GONE)) + sorted(A.KIND_DEPOT)
                           + sorted(A.KIND_STAIR) + sorted(A.KIND_POST) + sorted(A.KIND_RAIL)
-                          + sorted(A.KIND_OTHER) + sorted(A.KIND_TOWN)):
+                          + sorted(A.KIND_OTHER) + sorted(A.KIND_TOWN) + sorted(A.KIND_BOARD)):
         if n in A.KIND_LATER_GONE or n in A.KIND_BENCH_GONE:
             continue                    # (its place kept: the seeds after it as they were)
         base = picture(out, n)
@@ -933,6 +960,8 @@ def make1(out, tex):
             im, holes = torn_screen(base, seed), True
         elif n == "AJ29CQ":
             im = canopy_edge(base, seed)
+        elif n in A.KIND_BOARD:
+            im = board_lamp(out, base, n, new, seed)
         elif kind == "sign":
             im = sign1(base, n, seed)
         elif kind == "trim":

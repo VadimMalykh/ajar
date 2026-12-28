@@ -12,12 +12,14 @@ STOP / FORTY YEARS ON", "... FORTY YEARS BACK", "... TEN YEARS BACK", "... TEN Y
                      (the wall's own picture round it, laid as that piece lays it: from its east end), north to the left:
                      the square with the stop (YOU ARE HERE), the High Street to the railway's viaduct, the arcade and
                      the back lane, THE PALACE and the MARKET HALL tinted, the houses hatched, lit from the top left; the
-                     three lines' roundels 1, 2, 3 (BLUE, YELLOW, PINK, the route board's lamp colours) at the square's
-                     pier, the picture house and the market. D by day (THEN, BEFORE: on AJJ1SS0, new), N by night (NOW,
+                     numbers 1, 2, 3 on small tags at the square's pier, the picture house and the market, and a key: 1
+                     THE STOP, 2 THE PALACE, 3 THE MARKET. D by day (THEN, BEFORE: on AJJ1SS0, new), N by night (NOW,
                      AFTER: on AJQS, forty years old: faded, rust from its screws and chips).
-  AJ30N              the route board's names, by its lamps on the shelter's east wall (y 608..656, 48 by 128, drawn at
-                     twice the size: AJ30NH): the board's dark panel and on it a small plate, 1 THE STOP, 2 THE PALACE,
-                     3 THE MARKET.
+  AJR<R|S|T><c>      the lamp of frame a, b, c beside its number on the plan by day, AJR<V|W|Y><c> by night (task
+                     map30-route-board, 2026-12-28; until then three lamps of the route board): the plan with that
+                     lamp on it, a steel rim and a lens, of which the map shows a strip 11 wide round the lamp
+                     (PLAN_STRIPS), <c> as the route board's lamps' (gfx_bus: 0 dark, a door's colour, 7, 8, 9, C). The name is AJR, a character and the
+                     colour, so AjarHandler.BoardTick lights them as any board's. Lit: brightmaps/ajrpl<1|2|3>.png.
 THEN as MAP29 leaves it (task map30-then29, 2026-12-16; tools/map_asyouwere.py):
   AJ30BPN            frame b's brass plate NOW (MAP29's AJ29B4P, gfx_fitter.bay_on for YELLOW, forty years on: the brass
                      tarnished and dull, verdigris at its edges and screws, the little door's paint faded, a stain run
@@ -34,11 +36,12 @@ The secrets (task map30-secrets, 2026-12-19; tools/map_asyouwere.py, the cold st
                      AJ3VB0 the same forty years on (NOW): dulled, grimed, its letters faded.
   AJ30CIN, AJ30CEN   the cold store inside NOW (MAP29's white tiles AJ29CI, the steel door's inside AJ29CE) forty years
                      on, shut up and dark: grimed, damp run down the tiles, the steel rusted.
-Every name begins AJ30P, AJ30M, AJ30N, AJ30B, AJ30C or AJ30D but the sprites.
+Every name begins AJ30P, AJ30M, AJ30N, AJ30B, AJ30C or AJ30D but the sprites and the plan's lamps.
 """
+import math
 import random
 
-from gfx import Img, unpng, DIGITS, shade
+from gfx import Img, unpng, DIGITS, shade, digit, DOOR_COLOURS, PAIR_COLOURS
 from gfx_bus import blend, mix, RUST
 
 WORDS = {1: "FORTY YEARS ON", 2: "FORTY YEARS BACK", 3: "TEN YEARS BACK", 4: "TEN YEARS ON"}
@@ -191,7 +194,6 @@ PAPER, HATCH_BG, HATCH = (230, 224, 204), (194, 168, 132), (168, 140, 106)
 OPEN_GROUND, LANE_GROUND, GLAZED = (234, 230, 214), (214, 208, 192), (196, 214, 222)
 PALACE, MARKET, RAIL = (150, 58, 58), (70, 116, 84), (66, 68, 84)
 BAND, CREAM = (34, 50, 96), (236, 228, 204)
-LINES = {1: (60, 110, 220), 2: (215, 170, 40), 3: (240, 120, 180)}     # BLUE, YELLOW, PINK: the route board's lamps
 # the places, in the level's coordinates (x east, y north: map_asyouwere / map_secondfix_town)
 STREETS = [(2048, -4096, 2400, 44), (2400, -2944, 2480, -2048)]
 SQUARE = [(1664, 64, 2400, 656), (1664, 656, 2688, 920)]
@@ -201,7 +203,25 @@ PALACE_AT, MARKET_AT = (1104, -3584, 2048, -3104), (2400, -3760, 3232, -3088)
 SHELTER, BUS = (2400, 496, 2688, 656), (1776, 704, 2576, 848)
 RAILWAY = (960, -4096, 3280, -3840)
 STOP = (2384, 472)
-ROUNDELS = {1: (1952, 80), 2: (1216, -3572), 3: (3216, -3424)}     # the frames a, b, c
+# The lamps of frames a, b and c (1952, 80), (1216, -3572), (3216, -3424): each on a strip of the plan of its own (a
+# strip is a piece of the wall, its picture swapped as the lamp is lit), 11 wide from the plan's left end (its east):
+# PLAN_STRIPS. By the coordinates lamps 2 and 3 stood 8 pixels apart, one over the other: 2 stands 6 to the right and 3 as much to
+# the left, 115 to 130 in the town. PLAN_LAMPS: the lens's middle in the picture; PLAN_TAGS: its number's tag beside it
+PLAN_LAMPS = {1: (67, 135), 2: (267, 171), 3: (245, 74)}
+PLAN_TAGS = {1: (44, 128), 2: (243, 164), 3: (258, 67)}
+LAMP_HALF = 11                              # half a strip's width in the picture
+PLAN_STRIPS = {n: ((u - LAMP_HALF) // 2, (u + LAMP_HALF) // 2) for n, (u, v) in PLAN_LAMPS.items()}
+PLAN_KEY = ("1 THE STOP", "2 THE PALACE", "3 THE MARKET")
+KEY_AT = (24, 165, 178, 210)
+PLAN_LAMP_NAMES = {"D": "RST", "N": "VWY"}  # the lamps' names AJR<name><c>, by the plan's look (D, H, K, L, P, X are the
+                                            # dispatcher's board's: gfx_dispatch; AJRUG is a rug)
+
+
+def tag(im, x1, y1, x2, y2):
+    """A small enamel plate on the plan, its shadow under it."""
+    im.rect(x1 + 1, y1 + 1, x2 + 1, y2 + 1, shade(HATCH_BG, 0.55))
+    im.rect(x1, y1, x2, y2, INK)
+    im.rect(x1 + 1, y1 + 1, x2 - 1, y2 - 1, ENAMEL)
 
 
 def plan(base, old):
@@ -299,12 +319,12 @@ def plan(base, old):
         im.set(su + k - 3, sv - k, (160, 34, 28))
     im.disc(su, sv, 4, CREAM)
     im.disc(su, sv, 3, (196, 30, 26))
-    for n, (x, y) in ROUNDELS.items():
-        u, v = P(x, y)
-        im.disc(u + 1, v + 1, 6, shade(PAPER, 0.5))
-        im.disc(u, v, 6, CREAM)
-        im.disc(u, v, 5, LINES[n])
-        write(im, str(n), u - 1, v - 2, INK if n == 2 else (255, 255, 250))
+    for n, (u, v) in PLAN_TAGS.items():                 # the numbers beside the lamps (plan_lamp), and the key
+        tag(im, u, v, u + 10, v + 14)
+        digit(im, str(n), u + 2, v + 2, INK, 2)
+    tag(im, *KEY_AT)
+    for k, w in enumerate(PLAN_KEY):
+        write_big(im, w, KEY_AT[0] + 6, KEY_AT[1] + 5 + 13 * k, INK, 2, 2)
     for cx, cy in ((x1 + 5, y1 + 5), (x2 - 6, y1 + 5), (x1 + 5, y2 - 6), (x2 - 6, y2 - 6)):   # its screws
         im.rect(cx - 1, cy - 1, cx + 2, cy + 2, (120, 118, 112))
         im.set(cx, cy, (70, 68, 64))
@@ -330,17 +350,83 @@ def plan(base, old):
     return im
 
 
-def names():
-    """The route board's names: its dark panel (as the lamps', gfx_bus), a small plate on it."""
-    im = Img(96, 256, (30, 30, 36))
-    im.frame(0, 0, 96, 256, (70, 66, 60), 2)
-    x1, y1, x2, y2 = 6, 44, 90, 102
-    im.rect(x1 + 2, y1 + 2, x2 + 2, y2 + 2, (16, 16, 20))
-    im.rect(x1, y1, x2, y2, ENAMEL)
-    im.frame(x1, y1, x2, y2, INK, 1)
-    for k, w in enumerate(("1 THE STOP", "2 THE PALACE", "3 THE MARKET")):
-        write(im, w, x1 + 6, y1 + 7 + 17 * k, INK)
+# a lamp on the plan: a lens in a steel rim standing on the plate, lit from the top left as the plan is
+LENS_R, RIM_R, HALO_R = 6.2, 8.4, 11.0
+LAMP_COLOURS = {**DOOR_COLOURS, **PAIR_COLOURS, 7: (232, 224, 200), "C": (236, 228, 204)}     # gfx_bus's
+
+
+def plan_lamp(im, n, c, old):
+    """The square of the plan `im` round lamp n, 22 by 22, with the lamp on it: c 0 dark, else its colour."""
+    u, v = PLAN_LAMPS[n]
+    N, SS = 2 * LAMP_HALF, 4
+    out = Img(N, N)
+    steel = (116, 104, 88) if old else (150, 150, 152)
+    col = LAMP_COLOURS.get(c)
+    for y in range(N):
+        for x in range(N):
+            under = im.px[(v - LAMP_HALF + y) * im.w + u - LAMP_HALF + x][:3]
+            total = [0, 0, 0]
+            for k in range(SS * SS):
+                dx, dy = x + (k % SS + 0.5) / SS - LAMP_HALF, y + (k // SS + 0.5) / SS - LAMP_HALF
+                r = math.hypot(dx, dy)
+                slope = -(dx + dy) / (1.4143 * r) if r else 0       # 1 towards the light, -1 away from it
+                if r >= RIM_R:                                      # the plate: the lamp's shadow, or its glow
+                    p = shade(under, 0.5) if math.hypot(dx - 1.6, dy - 1.6) < RIM_R else under
+                    if col and r < HALO_R:
+                        p = mix(p, col, 0.6 * (HALO_R - r) / (HALO_R - RIM_R))
+                elif r >= RIM_R - 0.7 or LENS_R <= r < LENS_R + 0.5:
+                    p = shade(steel, 0.36)                          # the rim's outer edge, and its seat round the lens
+                elif r >= LENS_R:
+                    p = shade(steel, 1.05 + 0.5 * slope)
+                    if col:
+                        p = mix(p, col, 0.3)
+                elif col:                                           # lit: hot in the middle, its colour at the edge
+                    p = mix(mix(col, (255, 255, 250), 0.62), col, min(1, r / 4.2))
+                    p = shade(p, 1 - 0.22 * max(0, r - 4.2) / (LENS_R - 4.2))
+                else:                                               # dark: glass, a little light through at its foot
+                    p = mix((34, 35, 42), (74, 76, 86), max(0, -slope) * (r / LENS_R) ** 2)
+                if r < LENS_R:                                      # the sky on the dome
+                    g = math.hypot((dx + 2.3) / 1.5, dy + 2.7)
+                    if g < 1.1:
+                        p = mix(p, (255, 255, 250) if col else (150, 154, 164), 0.75 * (1.1 - g) / 1.1)
+                for i in range(3):
+                    total[i] += p[i]
+            out.set(x, y, tuple(min(255, int(t / (SS * SS))) for t in total))
+    if c == "C":                                                    # the clocked door: a dial's two hands
+        out.rect(10, 6, 12, 12, (30, 30, 46))
+        out.rect(10, 10, 15, 12, (30, 30, 46))
+    return out
+
+
+def lamp_glow(n):
+    """Lit lamp n's brightmap, the plan's size: the lens white, its light on the rim and on the plate falling off."""
+    im = Img(PLAN_W * 2, PLAN_H * 2, (0, 0, 0))
+    u, v = PLAN_LAMPS[n]
+    for y in range(-LAMP_HALF, LAMP_HALF):
+        for x in range(-LAMP_HALF, LAMP_HALF):
+            r = math.hypot(x + 0.5, y + 0.5)
+            g = 255 if r < LENS_R else round(150 * max(0, HALO_R - r) / (HALO_R - LENS_R))
+            im.set(u + x, v + y, (g, g, g))
     return im
+
+
+def plan_lamps(out, entries, L, im, old):
+    """The plan with one lamp on it, AJR<name><c> for each lamp and colour: the plan's picture under the lamp's own. (Of
+    the whole plan, not of the strip shown alone: a picture as narrow as its wall is blurred round into its other edge
+    by the renderer's filter, a seam at each side.)"""
+    glow = []
+    for n, name in zip(PLAN_LAMPS, PLAN_LAMP_NAMES[L]):
+        u, v = PLAN_LAMPS[n]
+        for c in (0, *LAMP_COLOURS):
+            tex, patch = f"AJR{name}{c}", f"AJ30L{name}{c}"
+            assert f"textures/{tex}.png" not in out, f"{tex} is another board's lamp"
+            out[f"patches/{patch}.png"] = plan_lamp(im, n, c, old).png()
+            entries.append(f'WallTexture "{tex}", {im.w}, {im.h}\n{{\n\tXScale 2.0\n\tYScale 2.0\n\tWorldPanning\n'
+                           f'\tPatch "AJ30M{L}H", 0, 0\n\tPatch "{patch}", {u - LAMP_HALF}, {v - LAMP_HALF}\n}}\n')
+            if c:
+                glow.append(f'brightmap texture "{tex}"\n{{\n\tmap "brightmaps/ajrpl{n}.png"\n}}\n')
+        out[f"brightmaps/ajrpl{n}.png"] = lamp_glow(n).png()
+    out["gldefs.txt"] = out.get("gldefs.txt", b"") + "".join(glow).encode()
 
 
 # --- THEN as MAP29 leaves it (task map30-then29) ---------------------------------------------------------------------
@@ -526,11 +612,10 @@ def make(out):
     for L, (wall, aged) in {"D": ("AJJ1SS0", False), "N": ("AJQS", True)}.items():
         im = plan(unpng(out[f"textures/{wall}.png"]), aged)
         out[f"patches/AJ30M{L}H.png"] = im.png()
-        entries.append(f'WallTexture "AJ30M{L}", {im.w}, {im.h}\n{{\n\tXScale 2.0\n\tYScale 2.0\n'
+        # (WorldPanning: the wall is cut at the lamps' strips, and its pieces' offsets are in map units)
+        entries.append(f'WallTexture "AJ30M{L}", {im.w}, {im.h}\n{{\n\tXScale 2.0\n\tYScale 2.0\n\tWorldPanning\n'
                        f'\tPatch "AJ30M{L}H", 0, 0\n}}\n')
-    im = names()
-    out["patches/AJ30NH.png"] = im.png()
-    entries.append(f'WallTexture "AJ30N", {im.w}, {im.h}\n{{\n\tXScale 2.0\n\tYScale 2.0\n\tPatch "AJ30NH", 0, 0\n}}\n')
+        plan_lamps(out, entries, L, im, aged)
     old = out.get("textures.txt", b"")
     old = old if isinstance(old, bytes) else old.encode()
     out["textures.txt"] = old + ("\n// MAP30's plates over the bus's doors (tools/gfx_asyouwere.py), twice the size\n"

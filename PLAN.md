@@ -1756,7 +1756,8 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   for frames a, b, c where the other maps' has the eight lines. Found by a reader 2026-12-23. Looked into 2026-12-28
   ("The same places that differ between maps", 1, at the end): which places work is the level's puzzle, by his rule;
   **the dead places built 2026-12-28** (task `same-town`; "The same places of the town, as built", at the end).
-  **Still open: MAP30's route board, put to him** (three lamps would fit on the town plan beside it).
+  **MAP30's route board built 2026-12-28** (task `map30-route-board`, his yes; "MAP30: the route board and the plan's lamps,
+  as built", at the end): the eight lines as in the other maps, the three lamps on the town plan beside it.
 - **His third play, 2026-12-11** (a Google Doc, four notes with four pictures; one is MAP11's board): he played past
   the turn into the square, through door 4 and into the call office. "MAP29: Vadim's third play", at the end.
   - ~~**A: shut in the call office**~~ **Built 2026-12-11** (task `map29-play3`): the front door's line was spent
@@ -1873,8 +1874,8 @@ version, not the map. Owed**, each struck by the task that builds it:
   of them functional or not based on timeline?") **Built 2026-12-23** (task `map30-bus-places`; "MAP30: the bus keeps
   its eight door places", at the end): the bus has its eight door places at each of the four times; the round's three
   doorways stay as they were, every other place is shut. **Seen by him 2026-12-24: "map30 bus - ok".**
-- **The shelter's route board**: the eight lines' board as in the other maps, and the three lamps moved onto the town plan. Put to
-  Vadim 2026-12-28, not answered, not built ("The same places that differ between maps", 1, at the end).
+- ~~**The shelter's route board**: the eight lines' board as in the other maps, and the three lamps moved onto the town plan.~~
+  **Built 2026-12-28** (task `map30-route-board`, his yes; "MAP30: the route board and the plan's lamps, as built", at the end).
 - **The bus's place 3** is MAP30's doorway between NOW and AFTER, where MAP10, MAP22 and MAP29 show GREEN's shut far
   side at the same place. Put to him 2026-12-23 with the bus's eight places, not answered: leave it, or move the
   doorway to place 6 (the brass one, LINE 6, the one line the story lets lead forward). 2026-12-24, with the table

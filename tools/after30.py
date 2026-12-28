@@ -132,6 +132,13 @@ KIND_TOWN = dict(AJ30XA="trim", AJ30GKN="sign", AJ4A1="wall", AJ4E1="flat")     
 for _n, _k in KIND_TOWN.items():
     assert _n not in KIND, _n
     KIND[_n] = _k
+# the shelter's route board, the eight lines' as in the other maps (task map30-route-board, 2026-12-28:
+# map_asyouwere.LINES_LIT; gfx_bus's lamps, 16 by 128): line 3's lamp lit, the others dark, each aged as a sign, the lit
+# one's lens and glow over it again (gfx_after30.board_lamp). Drawn after all the names above (make1)
+KIND_BOARD = {f"AJR{n}{7 if n == 3 else 0}": "sign" for n in range(1, 9)}
+for _n, _k in KIND_BOARD.items():
+    assert _n not in KIND, _n
+    KIND[_n] = _k
 TILED = {"AJBDA": 128, "AJBDB": 128, "AJBDC": 128}      # pictures wider than 64 drawn at their kind's width all the same
 # pictures not 64 wide (kept at their own width; tools/gfx_after30.py checks this list against the pictures)
 NOT64 = {"AJ29MF": 672, "AJ29CN": 256, "AJ29RA": 128, "AJ29RN": 128, "AJ29VG": 192, "AJ29NB": 80, "AJ29IC": 16,
@@ -141,7 +148,7 @@ NOT64 = {"AJ29MF": 672, "AJ29CN": 256, "AJ29RA": 128, "AJ29RN": 128, "AJ29VG": 1
          "AJ22BEN": 32, "AJ22BLN": 32, "AJ22BIN": 24, "AJYSD3": 96, "AJYSE3": 80,
          "AJQDF": 96,           # (the depot's porch's edge: its 96 front, gfx_square.DEPOT_FASCIA_W)
          "AJQPD": 8,
-         "AJ30GKN": 128,
+         "AJ30GKN": 128, **{n: 16 for n in KIND_BOARD},
          "AJ30GB": 128}            # (the depot's porch's posts: 8 by 128, gfx_squarefix.post)
 FLATS = {n for n, k in KIND.items() if k in ("flat", "street")}
 WIDTH1 = {"front": 512, "stone": 512, "render": 512, "back": 512, "wall": 256, "fence": 256, "flat": 256, "street": 256}
