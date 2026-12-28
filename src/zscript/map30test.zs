@@ -15,7 +15,7 @@
 // the clock (x 3220, y -3456..-3392, facing west). Rooms: X1 x 2480..2800, y -256..0 (floor 48), X2 x 2528..2848, y -1008..-752 (96), X3 x 2592..2848,
 // y -1776..-1456 (144); far sides BLUE 202, YELLOW 204, PINK 206; home frames 108, 109, 110. Ids: NOW n, THEN n + 20,
 // BEFORE n + 40, AFTER n + 60. The bus's doorways: 151 NOW / 251 AFTER (x 2080..2144), 152 NOW / 252 THEN (2208..2272),
-// 153 THEN / 253 BEFORE (2336..2400), each behind a squeeze at y 712. The route board's lamps 600 + a frame's id.
+// 153 THEN / 253 BEFORE (2336..2400), each behind a squeeze at y 712. The town plan's lamps 600 + a frame's id.
 // Regions AFTER: R1 1, R2 2, R3 3, X1 4, X2 5, X3 6 (sources). Doom's wall into R1: the gateway's passage, its floor up; into R2, R3:
 // their strips' ceilings.
 // The end (tools/ajarend.py; loop.zs, flood.zs): the old hall AFTER with MAP01's (0, 0) at (2688, -2880) (its gallery's
@@ -74,8 +74,8 @@
 // 2026-12-20), and sound through the mouth (looptest.zs mode 20, handed over at once; smoke_MAP30_39.cfg); 40 the town AFTER, R3 taken then all free: the safe
 // deposit's front over the steps, the foyer stair's rails, the torn screen (smoke_MAP30_40.cfg); 41 the end's views:
 // the breach shut, the capsule's door, the figure turning and gone (looptest.zs mode 21; smoke_MAP30_41.cfg).
-// The leftovers (task map30-leftovers): 42 the route board's lamps NOW all lit, then lamp 1 unlit (frame a's door taken
-// down), THEN; the depot's name from the gateway and the square's south-east part, NOW and THEN (smoke_MAP30_42.cfg);
+// The leftovers (task map30-leftovers): 42 the town plan's lamps NOW all lit, then lamp 1 unlit (frame a's door taken
+// down), THEN, and the route board by them; the depot's name from the gateway and the square's south-east part, NOW and THEN (smoke_MAP30_42.cfg);
 // 43 BEFORE's site: the wheelbarrow and the mixer through the gate and from inside (smoke_MAP30_43.cfg).
 // 46 BEFORE's frames are builders' doorways (task story-frames, 2026-12-20; PLAN.md, the section of that name): the
 //    empty faces BEFORE AJRAWFR (a 145, b 146), THEN AJFRAME (a 125), and views of a, b, c (PINK in it) and the
@@ -190,6 +190,25 @@ class Map30Test : EventHandler
 	bool Spr(int id, name n) { AjarFrame f = F(id); return f && f.door && f.door.sprite == Actor.GetSpriteIndex(n); }
 	string Sprite(int id) { AjarFrame f = F(id); return f && f.door ? String.Format("%d", f.door.sprite) : "-"; }
 	string Lamp(int id) { Line l = L(id); return l ? TexMan.GetName(l.sidedef[0].GetTexture(Side.mid)) : "none"; }
+	// the route board's eight pictures at time t, line 1's first: the shelter's east wall, x 2688, from y 648 down to 520
+	string Board(int t)
+	{
+		string s = "";
+		for (int k = 0; k < 8; k++)
+		{
+			string n = "none";
+			for (int i = 0; i < level.lines.Size(); i++)
+			{
+				Line l = level.lines[i];
+				double lo = 632 - 16 * k + Y(t);        // (lamp 6's 16 are two pieces, cut by the roof's corner at y 560)
+				if (l.v1.p.x != 2688 || l.v2.p.x != 2688 || min(l.v1.p.y, l.v2.p.y) < lo || max(l.v1.p.y, l.v2.p.y) > lo + 16) continue;
+				string m = TexMan.GetName(l.sidedef[0].GetTexture(Side.mid));
+				n = n == "none" || n == m ? m : n .. "/" .. m;
+			}
+			s = s .. (k ? " " : "") .. n;
+		}
+		return s;
+	}
 	string Flat(double x, double y, bool ceiling = false) { return TexMan.GetName(SectorAt(x, y).GetTexture(ceiling ? Sector.ceiling : Sector.floor)); }
 
 	// --- the player's controls, as roundtest.zs ---------------------------------------------------------------------
@@ -520,11 +539,16 @@ class Map30Test : EventHandler
 		}
 		else if (step == 1 && T() == 40)
 		{
-			// the route board: lamps 1..3, the lines of a, b and c at each time
-			Check("routeBoardAfter", Lamp(765) ~== "AJR12" && Lamp(766) ~== "AJR24" && Lamp(767) ~== "AJR36", Lamp(765) .. " " .. Lamp(766) .. " " .. Lamp(767));
-			Check("routeBoardNow", Lamp(705) ~== "AJR12" && Lamp(706) ~== "AJR24" && Lamp(707) ~== "AJR36", Lamp(705) .. " " .. Lamp(706) .. " " .. Lamp(707));
-			Check("routeBoardThen", Lamp(725) ~== "AJR10" && Lamp(726) ~== "AJR24" && Lamp(727) ~== "AJR36", Lamp(725) .. " " .. Lamp(726) .. " " .. Lamp(727));
-			Check("routeBoardBefore", Lamp(745) ~== "AJR10" && Lamp(746) ~== "AJR20" && Lamp(747) ~== "AJR36", Lamp(745) .. " " .. Lamp(746) .. " " .. Lamp(747));
+			// the town plan's lamps (task map30-route-board; until then the route board's 1..3): the lines of a, b and c at each time
+			Check("planLampsAfter", Lamp(765) ~== "AJRV2" && Lamp(766) ~== "AJRW4" && Lamp(767) ~== "AJRY6", Lamp(765) .. " " .. Lamp(766) .. " " .. Lamp(767));
+			Check("planLampsNow", Lamp(705) ~== "AJRV2" && Lamp(706) ~== "AJRW4" && Lamp(707) ~== "AJRY6", Lamp(705) .. " " .. Lamp(706) .. " " .. Lamp(707));
+			Check("planLampsThen", Lamp(725) ~== "AJRR0" && Lamp(726) ~== "AJRS4" && Lamp(727) ~== "AJRT6", Lamp(725) .. " " .. Lamp(726) .. " " .. Lamp(727));
+			Check("planLampsBefore", Lamp(745) ~== "AJRR0" && Lamp(746) ~== "AJRS0" && Lamp(747) ~== "AJRT6", Lamp(745) .. " " .. Lamp(746) .. " " .. Lamp(747));
+			// the route board: the eight lines' as in the other maps, lit those of the bus's doors that work at each time
+			Check("routeBoardAfter", Board(AjarThen.T_AFTER) ~== "AJ30AR10 AJ30AR20 AJ30AR37 AJ30AR40 AJ30AR50 AJ30AR60 AJ30AR70 AJ30AR80", Board(AjarThen.T_AFTER));
+			Check("routeBoardNow", Board(AjarThen.T_NOW) ~== "AJR10 AJR20 AJR37 AJR47 AJR50 AJR60 AJR70 AJR80", Board(AjarThen.T_NOW));
+			Check("routeBoardThen", Board(AjarThen.T_THEN) ~== "AJR10 AJR20 AJR30 AJR47 AJR57 AJR60 AJR70 AJR80", Board(AjarThen.T_THEN));
+			Check("routeBoardBefore", Board(AjarThen.T_BEFORE) ~== "AJR10 AJR20 AJR30 AJR40 AJR57 AJR60 AJR70 AJR80", Board(AjarThen.T_BEFORE));
 			Done();
 			Next();
 		}
@@ -1125,8 +1149,8 @@ class Map30Test : EventHandler
 	//  59 AFTER: the plan close
 	//  60 NOW: the plan close
 	//  61 THEN: the plan close
-	//  62 NOW: the route board and its names
-	//  63 THEN: the route board and its names
+	//  62 NOW: the route board
+	//  63 THEN: the route board
 	static const double VX[] = { 2224, 2224, 2370, 2016, 1620, 1216, 2160, 2600, 3130, 2110, 1496, 1496, 1496, 2224, 2224, 2370, 2016, 1620, 1216, 2160, 2600, 3130, 2110, 1496, 1496, 1496, 2224, 2224, 2370, 2016, 1620, 1216, 2160, 2600, 3130, 2110, 1496, 1496, 1496, 2224, 2224, 2370, 2016, 1620, 1216, 2160, 2600, 3130, 1496, 1496, 2110, 2224, 2370, 1620, 1216, 2600, 3130, 1496, 2496, 2608, 2608, 2608, 2600, 2600 };
 	static const double VY[] = { -2980, -3780, -3344, -3344, -3280, -3470, -3424, -3312, -3424, -1712, -1712, -1712, -1000, -2980, -3780, -3344, -3344, -3280, -3470, -3424, -3312, -3424, -1712, -1712, -1712, -1000, -2980, -3780, -3344, -3344, -3280, -3470, -3424, -3312, -3424, -1712, -1712, -1712, -1000, -2980, -3780, -3344, -3344, -3280, -3470, -3424, -3312, -3424, -1640, -1960, -1712, -2980, -3344, -3280, -3470, -3312, -3424, -1640, 536, 590, 590, 590, 600, 600 };
 	static const double VA[] = { 270, 90, 180, 180, 205, 270, 0, 350, 0, 180, 90, 270, 90, 270, 90, 180, 180, 205, 270, 0, 350, 0, 180, 90, 270, 90, 270, 90, 180, 180, 205, 270, 0, 350, 0, 180, 90, 270, 90, 270, 90, 180, 180, 205, 270, 0, 350, 0, 270, 90, 180, 270, 180, 205, 270, 350, 0, 270, 330, 270, 270, 270, 0, 0 };
@@ -4258,14 +4282,14 @@ class Map30Test : EventHandler
 
 	// --- the leftovers' views (task map30-leftovers): modes 42 and 43, a view every 70 tics (x, y, angle, pitch, time) --
 	static const double BOARD_VIEWS[] = {
-		2620, 584, 0, 0, 0,         //  0 NOW the route board at reading distance (68): lamps 1..3 lit
-		2560, 584, 0, 0, 0,         //  1 from 128
-		2200, 584, 0, 0, 0,         //  2 from the square
-		2300, 420, 20, 0, 0,        //  3 from the square, south-west of the shelter
-		2620, 584, 0, 0, 0,         //  4 lamp 1 unlit (frame a's door taken down at the view's tic 20): reading distance
-		2560, 584, 0, 0, 0,         //  5 from 128
-		2200, 584, 0, 0, 0,         //  6 from the square
-		2620, 584, 0, 0, 1,         //  7 THEN at reading distance (lamp 1 unlit THEN)
+		2608, 564, 270, 0, 0,       //  0 NOW the town plan at reading distance (68): lamps 1..3 lit
+		2608, 624, 270, 0, 0,       //  1 from 128
+		2200, 584, 0, 0, 0,         //  2 the shelter from the square: the route board, lines 3 and 4 lit
+		2540, 640, 315, 0, 0,       //  3 the plan and the route board, one round the corner from the other
+		2608, 564, 270, 0, 0,       //  4 lamp 1 unlit (frame a's door taken down at the view's tic 20): reading distance
+		2608, 624, 270, 0, 0,       //  5 from 128
+		2540, 640, 315, 0, 0,       //  6 both boards
+		2608, 564, 270, 0, 1,       //  7 THEN at reading distance (lamp 1 unlit THEN)
 		2288, 56, 94, -6, 0,        //  8 NOW the depot's name from the gateway, toward the garage's middle
 		2288, 56, 80, -6, 0,        //  9 ... toward its east end
 		2340, 120, 96, -6, 0,       // 10 NOW from the square's south-east part, toward the garage's middle
@@ -4304,7 +4328,7 @@ class Map30Test : EventHandler
 			if (f && f.door) h.Unhang(f);
 			Info(String.Format("frame a's door taken down: %s", f && !f.door ? "done" : "not done"));
 		}
-		if (T() % 70 == 30 && v < n) Info(String.Format("board lamps: %s %s %s", Lamp(705), Lamp(706), Lamp(707)));
+		if (T() % 70 == 30 && v < n) Info(String.Format("plan lamps: %s %s %s", Lamp(705), Lamp(706), Lamp(707)));
 		if (T() % 70 != 35) return;
 		if (v >= n) { Done(); return; }
 		int i = 5 * v, t = BOARD_VIEWS[i + 4];

@@ -30,7 +30,9 @@ The ground, in NOW's coordinates:
                   torn down in the forecourt beside the gateway (FALLEN_PANEL, 4 high).
                   The shelter x 2400..2688, y 496..656 (a roof at 128 over all of it), its brass door a shut face
                   (THEN and BEFORE MAP28's AJ28DBD, LINE 6 over it; NOW and AFTER MAP22 NOW's recess in brass with Doom's
-                  stone at its back) on its south wall x 2464..2528, the route board (three lamps: the lines of a, b and c at that time, AjarHandler.BoardTick) on its east wall; the stop's post (2384,
+                  stone at its back) on its south wall x 2464..2528, the route board on its east wall, the eight lines' as
+                  in the other maps (LINES_LIT: lit are those whose door of the bus works at that time), the town plan
+                  with the lamps of a, b and c round the corner from it (told()); the stop's post (2384,
                   472). The bus, free-standing: its south face at y 704 (x 1776..2576), its north face y 848, its ends;
                   a true block (task map30-square2: ajarmap.bus(block=), bus_body(): its body a sector with its floor
                   at 144 under the sky at 512, its pictures the body's lower textures; the door rooms in it under the
@@ -153,12 +155,12 @@ Doom's look (TAKEN), its tenants, and Doom's wall: R1 Doom's stone up in the gat
 their strip's ceiling down on the street (R2_TAG, R3_TAG), its flat F_SKY1 while untaken and Doom's taken (the look
 swaps it), so that the strip's faces (Doom's stone, DOOM_WALL) are drawn while it is down.
 Told at the stop (told()): the town plan on the shelter's south wall east of the brass door (PLAN_AT, AJ30MD by day,
-AJ30MN by night: the streets, THE PALACE, MARKET HALL, YOU ARE HERE and the three lines' roundels 1, 2, 3 in the route
-board's lamp colours) and by the route board's lamps the names (NAMES_AT, AJ30N: 1 THE STOP, 2 THE PALACE, 3 THE
-MARKET).
+AJ30MN by night: the streets, THE PALACE, MARKET HALL, YOU ARE HERE, the numbers 1, 2, 3 and their key, 1 THE STOP, 2
+THE PALACE, 3 THE MARKET), and on it a lamp for each of a, b and c, lit in the colour of the door that hangs there at
+that time (AJR<R..Y><c>, AjarHandler.BoardTick; until task map30-route-board three lamps of the route board).
 The player starts AFTER at the shelter's brass door facing the square, a shotgun and two boxes of shells by him.
 Ids: frames NOW 105..110 (THEN + 20, BEFORE + 40, AFTER + 60); far sides 202, 204, 206 (+ 20 a time); the bus's
-doorways 151..153 / 251..253; squeezes 500; the route board's lamps 600 + a frame's id (705..707 NOW, 725..727 THEN,
+doorways 151..153 / 251..253; squeezes 500; the town plan's lamps 600 + a frame's id (705..707 NOW, 725..727 THEN,
 745..747 BEFORE, 765..767 AFTER). Sector tags: R1_TAG..R3_TAG 3041..3043, DAY_SKY_TAG 3051 (3050 NOW's
 sky until task square-30, kept free). Things:
 the regions 21..26 (REGION_TID + n), Doom's DOOMS (950). The end's (tools/ajarend.py): the true MAP01's frames 101..104
@@ -168,8 +170,8 @@ wall, the breach's line and sector, the slam spots' tid). MAP29's town: its ids 
 picture house's ports 2972..2974 and glare 2975 one-sided portals at each time). The companies NOW and THEN (task
 map30-company: COMPANY_NOW, COMPANY_THEN, the ambushers BLUE_TAKEN and YELLOW_TAKEN, the supplies; src/zscript/map30.zs
 Map30Company): thing ids 3310 YELLOW's NOW, 3311 PINK's NOW, 3312 PINK's THEN. One editor number is new (20700,
-Map30SignalOut); no door kind is new; the new pictures are the bus's plates (AJ30P*), the town plan (AJ30M*) and the
-board's names (AJ30N), tools/gfx_asyouwere.py.
+Map30SignalOut); no door kind is new; the new pictures are the bus's plates (AJ30P*), the town plan (AJ30M*) and its
+lamps (AJR<R|S|T|V|W|Y>*), tools/gfx_asyouwere.py.
 The street as MAP29's (task map30-street, 2026-12-19): the safe deposit's porch NOW and THEN (sd_porch: Map30PorchClock
 20710, Map30Board 20711), the first-aid post's niche THEN and BEFORE (gate()), the archway's gate THEN speaking when
 used (Map30Voice 20712, tid VOICE_TID 3440), the film THEN (town_tex keeps AJ29FM THEN; map30.zs Map30Film), the
@@ -312,7 +314,9 @@ FALLEN_PANEL = (2120, 0, 2216, 24)      # NOW: the fence panel torn down, in the
 SHELTER = (2400, 496, 2688, 656)
 SHELTER_TOP = 128
 BRASS_AT = (2464, 2528)                 # the brass door on the shelter's south wall
-BOARD_AT = 560                          # the route board's lamps on the shelter's east wall, y 560..608
+BOARD_AT = 648                          # the route board on the shelter's east wall: its eight lamps from y 648 down
+                                        # to 520 (MAP22's (512, -56): the place's)
+LINES_LIT = {NOW: (3, 4), THEN: (4, 5), BEFORE: (5,), AFTER: (3,)}      # its lines that run: the bus's doors (BUS)
 STOP_POST = (2384, 472)
 BUS_X, BUS_Y = 1776, 704                # the bus's south face: its west end
 # the pockets past the bus's ends and the lane behind it, at every time, as the other maps have them (MAP22's square:
@@ -333,6 +337,7 @@ LANE_BENCHES = [((x1 + 2176, y1 + 704, x2 + 2176, y2 + 704), back) for (x1, y1, 
 POOLS = ((112, 25), (80, 50), (48, 80))  # MAP10's pools of lamplight (map_return_square.POOLS): half-width, + light
 BUS = {1: (NOW, AFTER), 2: (NOW, THEN), 3: (THEN, BEFORE)}   # doorway n: its frame end's time, its far end's
 BUS_SLOT = {1: 2, 2: 3, 3: 4}           # ... its door's slot in the south face (ajarmap.bus)
+assert all(LINES_LIT[w] == tuple(sorted(BUS_SLOT[n] + 1 for n in BUS if w in BUS[n])) for w in LINES_LIT)
 BUS_DOOR_X = {n: BUS_X + 48 + 128 * k for n, k in BUS_SLOT.items()}     # 2080, 2208, 2336
 # the plate over each door, where it goes (tools/gfx_asyouwere.py, AJ30P<livery><k>): 1 FORTY YEARS ON, 2 FORTY YEARS
 # BACK, 3 TEN YEARS BACK, 4 TEN YEARS ON
@@ -575,7 +580,10 @@ def square(cp):
         cp.room((BRASS_AT[0], sy1 - 16, BRASS_AT[1], sy1), floor=0, ceil=ajarmap.DOOR_H, light=L["light"], wall=wall,
                 ftex=flat, ctex=flat)
         cp.line((BRASS_AT[0], sy1 - 16), (BRASS_AT[1], sy1 - 16), mid=SHUT_STONE, dontpegbottom=True)
-    ajarmap.route_board(cp, (SHELTER[2], BOARD_AT), [(k + 1, cp.fid(n)) for k, n in enumerate((FRAME_A, FRAME_B, FRAME_C))])
+    for i in range(8):                  # the route board, as the other maps': a lamp for each door of the bus, no line driven
+        p, q = (SHELTER[2], BOARD_AT - 16 * i), (SHELTER[2], BOARD_AT - 16 * (i + 1))
+        cp.cut(p, q)
+        cp.line(p, q, mid=f"AJR{i + 1}{7 if i + 1 in LINES_LIT[w] else 0}", exact=True)
     cp.thing(*STOP_POST, 20222, angle=0, args=(L["stand"],))
     if w != AFTER:                      # the lamps (AFTER: after30's torches where they stood)
         for p in SQUARE_LAMPS:
@@ -810,17 +818,23 @@ def lane(cp, ground):
 
 
 PLAN_AT = ((2528, SHELTER[1]), (2688, SHELTER[1]))     # the town plan: the shelter's south wall east of the brass door
-NAMES_AT = ((SHELTER[2], BOARD_AT + 48), (SHELTER[2], SHELTER[3]))   # the route board's names, by its lamps (north)
-assert PLAN_AT[0][0] == BRASS_AT[1] and BOARD_AT + 48 < SHELTER[3]
+assert PLAN_AT[0][0] == BRASS_AT[1] and BOARD_AT < SHELTER[3] and BOARD_AT - 128 > SHELTER[1]
 
 
 def told(cp):
     """At the stop, at every time: the town plan on the shelter's wall (tools/gfx_asyouwere.py AJ30M: by day new, by
-    night forty years old) and the route board's names (AJ30N: 1 THE STOP, 2 THE PALACE, 3 THE MARKET)."""
+    night forty years old), and on it the lamps of the frames a, b and c, each a strip of the wall of its own, its picture
+    the plan with that lamp (AJR<name><colour>, dark as made), with the line id 600 + the frame's: BoardTick lights it in the colour of the door there."""
+    import gfx_asyouwere as pictures
+    look = "D" if cp.when in (THEN, BEFORE) else "N"
     cp.cut(*PLAN_AT)
-    cp.line(*PLAN_AT, mid="AJ30MD" if cp.when in (THEN, BEFORE) else "AJ30MN")
-    cp.cut(*NAMES_AT)
-    cp.line(*NAMES_AT, mid="AJ30N")
+    cp.line(*PLAN_AT, mid=f"AJ30M{look}", exact=True)
+    (_, y), (left, _) = PLAN_AT                     # (seen from the north: its left end is the east one)
+    for frame, name, (u1, u2) in zip((FRAME_A, FRAME_B, FRAME_C), pictures.PLAN_LAMP_NAMES[look],
+                                     pictures.PLAN_STRIPS.values()):
+        p, q = (left - u1, y), (left - u2, y)
+        cp.cut(p, q)
+        cp.line(p, q, mid=f"AJR{name}0", id=600 + cp.fid(frame), exact=True, whole=(cp.P(PLAN_AT[0]), cp.P(PLAN_AT[1])))
 
 
 # the bus's door places (task map30-bus-places, 2026-12-23; PLAN.md, "MAP30: the bus keeps its eight door places"): 1..6

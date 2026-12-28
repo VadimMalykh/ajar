@@ -1756,7 +1756,8 @@ he stopped: the first item below. Owed, each struck by the task that builds it:
   for frames a, b, c where the other maps' has the eight lines. Found by a reader 2026-12-23. Looked into 2026-12-28
   ("The same places that differ between maps", 1, at the end): which places work is the level's puzzle, by his rule;
   **the dead places built 2026-12-28** (task `same-town`; "The same places of the town, as built", at the end).
-  **Still open: MAP30's route board, put to him** (three lamps would fit on the town plan beside it).
+  **MAP30's route board built 2026-12-28** (task `map30-route-board`, his yes; "MAP30: the route board and the plan's lamps,
+  as built", at the end): the eight lines as in the other maps, the three lamps on the town plan beside it.
 - **His third play, 2026-12-11** (a Google Doc, four notes with four pictures; one is MAP11's board): he played past
   the turn into the square, through door 4 and into the call office. "MAP29: Vadim's third play", at the end.
   - ~~**A: shut in the call office**~~ **Built 2026-12-11** (task `map29-play3`): the front door's line was spent
@@ -1873,8 +1874,8 @@ version, not the map. Owed**, each struck by the task that builds it:
   of them functional or not based on timeline?") **Built 2026-12-23** (task `map30-bus-places`; "MAP30: the bus keeps
   its eight door places", at the end): the bus has its eight door places at each of the four times; the round's three
   doorways stay as they were, every other place is shut. **Seen by him 2026-12-24: "map30 bus - ok".**
-- **The shelter's route board**: the eight lines' board as in the other maps, and the three lamps moved onto the town plan. Put to
-  Vadim 2026-12-28, not answered, not built ("The same places that differ between maps", 1, at the end).
+- ~~**The shelter's route board**: the eight lines' board as in the other maps, and the three lamps moved onto the town plan.~~
+  **Built 2026-12-28** (task `map30-route-board`, his yes; "MAP30: the route board and the plan's lamps, as built", at the end).
 - **The bus's place 3** is MAP30's doorway between NOW and AFTER, where MAP10, MAP22 and MAP29 show GREEN's shut far
   side at the same place. Put to him 2026-12-23 with the bus's eight places, not answered: leave it, or move the
   doorway to place 6 (the brass one, LINE 6, the one line the story lets lead forward). 2026-12-24, with the table
@@ -79969,3 +79970,50 @@ and already draws the roundels 1, 2 and 3: three lamps would fit there.
   modes but those run again after the lip went back to 4 (MAP29 1, 6; MAP30 1, 5, 23; MAP22 28). The brass door: MAP29 MODE 13 56,
   MAP30 MODE 3 25. MAP28 and MAP29 ran before the door's words by day (`then.zs`, `map29.zs`), but MAP28 10 and MAP29 13 after.
 - pkgdiff then: as above and `then.zs`; MAP21, MAP25 and the classic package as main's.
+
+### MAP30: the route board and the plan's lamps, as built (2026-12-28) (task `map30-route-board`)
+
+Vadim's yes of 2026-12-28 to "The same places that differ between maps", 1, "The route board". Built by a worker on Opus.
+
+**The route board.**
+- MAP30's shelter has the eight lines' board of MAP10, MAP22, MAP28 and MAP29, at the same place (x 2688, y 648 down to 520: MAP22's
+  (512, -56) to -184), at all four times. The three-lamp board and its names (AJ30N) are gone.
+- Lit are the bus's doors that work (`map_asyouwere.LINES_LIT`, asserted against `BUS` and `BUS_SLOT`): NOW 3 and 4, THEN 4 and 5,
+  BEFORE 5, AFTER 3. They are lines that always run (white, `AJR<n>7`); no script drives them.
+- THEN, NOW and BEFORE wear the same pictures as the other maps, which have one board for all their times.
+- AFTER's eight pictures are aged (AJ30AR10 and so on: `after30.KIND_BOARD`, `gfx_after30.board_lamp`), with less dust than the town's
+  signs get, because at the signs' strength the dark lenses disappeared on the dark housing. The lit one keeps its lens, halo and brightmap.
+- `squarecheck.py`: MAP30's OWN box for the board is struck. The check now holds the board against the other maps'; which lamps are
+  lit stays the level's own (its rule "plates").
+
+**The lamps of a, b and c on the town plan.**
+- Each stands at its place on the plan: a steel rim, a lens, a shadow; dark glass when unlit, lit with a halo and a brightmap
+  (`gfx_asyouwere.plan_lamp`). Its number is on a small tag beside it. A key names them: 1 THE STOP, 2 THE PALACE, 3 THE MARKET.
+- When each is lit did not change: the ids are the old lamps' (600 + the frame's), and `BoardTick` (ajar.zs, untouched) drives them.
+  It asks only that a lamp's picture be called AJR, one character and the colour: AJRR, AJRS, AJRT by day, AJRV, AJRW, AJRY by night.
+- **Not where the roundels were to the pixel.** A lamp is a strip of the wall whose picture is swapped, and a column of wall has one
+  picture. By the coordinates 2 and 3 stood 4 map units apart, one over the other, so their strips would have overlapped. Lamp 2
+  moved 3.5 units to the right and lamp 3 as much to the left (some 130 of the town). Each lamp is still on its building.
+- The plan AFTER is NOW's, as it was before.
+
+**Found on the way.**
+- The first build used AJRX for lamp 1 by night. That is a lamp of MAP17's dispatcher's board (`gfx_dispatch`), whose picture won. D, H,
+  K, L, P and X are taken there; `plan_lamps` now asserts that a name is free. Those names are made by an f-string: look in the package.
+- A picture at twice the size (XScale 2) laid in pieces needs `WorldPanning`, or its pieces' offsets count half.
+- A picture exactly as wide as its strip showed a seam at each side (the filter wraps it round). So each lamp's picture is the whole
+  plan with that lamp, and the strip shows its part of it.
+
+**Tests** (`map30test.zs`). MODE 1's four checks of the three lamps read the plan (`planLampsAfter`, `Now`, `Then`, `Before`: the same
+ids and colours), and four new ones read the eight-line board at each time (`routeBoard...`). It is MODE 1 that checks the lamps; the
+older sections' "MODE 2" is out of date. MODE 42's stands before the board stand before the plan, two of them see both boards. MODE 11's
+views 58 to 63 stay. No text in `language` and no hint spoke of the board.
+
+**Checks** (the full build of 123a7597; after it only a comment in `gfx_asyouwere.py` and this file changed):
+- squarecheck 0 in all six pairs, MAP30's board among them; streetcheck 0.
+- mapcheck (8), thingcheck and itemcheck of MAP30 word for word as main's; `portalcheck.py --shown` the same portals and places (its
+  line and sector numbers have moved).
+- pkgdiff against main's package: 9344 entries identical. Changed: MAP30.wad (at the shelter, 44 lines more in all; no sector
+  and no thing), AJ30MDH, AJ30MNH, `textures.txt`, `gldefs.txt`, `map30test.zs`. New: 66 lamp patches (AJ30L*), 8 AFTER pictures (AJ30AR*),
+  3 brightmaps. Gone: AJ30NH. The classic package identical, 495 of 495.
+- Smoke, 0 failed: MAP30 MODE 1 38 (34 and the four new), 2 39 and its walk 69, 3 25, 5 64, 10 49, 23 33. MODE 11 and 42 are pictures
+  only, to their ends; in 42 lamp 1 goes out when frame a's door is taken down.
