@@ -1,5 +1,5 @@
 """MAP34's looks (tools/look34.py; PLAN.md, "Look: MAP34 (started 2026-12-27)"): what every look 1..3 has ("the base"), and
-the tools its modules (tools/gfx_look34_<n>.py) draw with. Nothing here is imported with AJAR_LOOK34 unset.
+the tools its modules (tools/gfx_look34_<n>.py) draw with. Nothing here is imported with AJAR_LOOK34=0.
 
   the walls     W(t, h): the Institute's lab wall (gfx_institute "LA", 2 THEN, 3 NOW) laid for a room h high, so that every
                 room has it as rooms 2 and 3 do, 192 high: the plaster or tile from the ceiling down, the same courses at the

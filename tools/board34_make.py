@@ -3,6 +3,7 @@
 In the image (PyPy: about ten seconds and the pictures' time), the package a build of the code this branch began from:
   docker run --rm -u "$(id -u):$(id -g)" -e PYTHONDONTWRITEBYTECODE=1 -e AJAR_LOOK34=1 --memory 3g --memory-swap 3g \\
     -v "$PWD":/work:ro -v "$S":/s -w /work ajar-build:2 pypy3 tools/board34_make.py /s/pk/base.pk3 /s/pk/look1.pk3
+AJAR_LOOK34 unset: the level as the game builds it (look 2); 0: the plain level, the board's column "as it is".
 What it puts in: maps/MAP34.wad, the look's pictures and models, its stairs' caps, its switches, and every file of
 src/zscript/ as it is here; the lines src/zscript.zs and src/mapinfo.txt have more than the base's (the build appends to
 both, so neither may be put in as it is). (A line the build itself rewrites comes in twice so, without the
@@ -122,4 +123,4 @@ with zipfile.ZipFile(dst + ".new", "w") as z:
     for k, v in sorted(new.items()):
         z.writestr(zipfile.ZipInfo(k), v, compress_type=zipfile.ZIP_DEFLATED)
 os.replace(dst + ".new", dst)
-print(f"{dst}: {len(new)} entries put in" + (f", look {look.groups}" if look else ", no look"))
+print(f"{dst}: {len(new)} entries put in" + (f", look {look.groups}" if look else ", no look (the plain level)"))

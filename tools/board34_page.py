@@ -3,6 +3,7 @@ a pick for each of the four groups, the picks as one line to copy. Standard libr
 
     python3 tools/board34_page.py <board> <out dir>
         <board>/0..3/view_NN.jpg (tools/board34_shots.sh) are copied to <out>/0..3/, <out>/index.html is written
+        (0, "as it is": a package made with AJAR_LOOK34=0, the plain level; unset is look 2, picked from this page 2026-12-28)
 
 One file with its own style and script, pictures by relative path, nothing kept in the browser (a reload forgets the
 picks: the page says so). A new view: a caption here, in its group."""

@@ -68,7 +68,7 @@ OFF = 8192
 AT = (64, 2048)                     # the AjarThen thing: THEN is past y 2048 + OFF / 2 = 6144
 HALF = AT[1] + OFF / 2
 t = Times(m, off=(0, OFF), at=AT)
-LOOK34 = look34.chosen(m)            # the look board (AJAR_LOOK34, tools/look34.py; None: the level as it is)
+LOOK34 = look34.chosen(m)            # the level's look (AJAR_LOOK34, tools/look34.py: unset look 2; 0: None, the plain level)
 part = LOOK34.part if LOOK34 else lambda group: None
 RUN = 16                            # running, a tic (PLAN.md: "Running (16 a tic)")
 SEC = 35

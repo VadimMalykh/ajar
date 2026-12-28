@@ -1,6 +1,8 @@
 """MAP34's look board (task map34-look; PLAN.md, "Look: MAP34 (started 2026-12-27)"): how many looks the level's rooms can
 wear, by the build's setting AJAR_LOOK34:
-  unset, "" or 0       the level as it is, byte for byte (nothing of this file or of gfx_look34* is used)
+  unset or ""          the table BUILT below: what the level is (look 2, "the animal house", in every group: Vadim's pick from
+                       the board, 2026-12-28)
+  0                    the plain level, as it was before the looks, byte for byte (nothing of this file or of gfx_look34* is used)
   1, 2 or 3            that look for every group
   spec=1,rig=2,end=3,joins=1    a look by group (a group not named: 0)
 The groups: "spec" the specimen's rooms (the neck, H, the cell, F, K at both times), "rig" the rig at both times, "end" the
@@ -22,6 +24,7 @@ import re
 
 GROUPS = ("spec", "rig", "end", "joins")
 LOOKS = (1, 2, 3)
+BUILT = dict(spec=2, rig=2, end=2, joins=2)          # the setting unset
 DRESS_T, WHEEL_T, BONES_T, FAR_T, LEAK_T, SHOW_T, DRESS_FAR_T, LIGHT_T = 20480, 20481, 20482, 20483, 20484, 20485, 20486, 9800
 CLASS = {"wheel": ("Map34Wheel", WHEEL_T), "wheelnow": ("Map34Wheel", WHEEL_T), "bones": ("Map34Bones", BONES_T)}
 HOW = {"": 0, "bright": 1, "clear": 2}
@@ -30,9 +33,9 @@ HOW = {"": 0, "bright": 1, "clear": 2}
 def setting(s=None):
     """{group: look} of AJAR_LOOK34."""
     s = (os.environ.get("AJAR_LOOK34", "") if s is None else s).strip()
+    if not s:
+        return dict(BUILT)
     out = dict.fromkeys(GROUPS, 0)
-    if s in ("", "0"):
-        return out
     if s.isdigit():
         out = dict.fromkeys(GROUPS, int(s))
     else:
@@ -47,7 +50,7 @@ def setting(s=None):
 
 
 def chosen(m):
-    """The level's looks, None when every group is as it is."""
+    """The level's looks, None when every group is 0: the plain level."""
     groups = setting()
     return Look34(m, groups) if any(groups.values()) else None
 

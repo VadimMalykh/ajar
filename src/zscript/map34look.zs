@@ -1,6 +1,6 @@
 // MAP34's looks (tools/look34.py, AJAR_LOOK34; PLAN.md, "Look: MAP34 (started 2026-12-27)"): what stands and hangs in its
 // rooms. Every picture is a model of tools/gfx_look34*.py, bound by the package's modeldef.look34; none of it has a body,
-// is counted, or is read by a rule. Without a look the level has none of these things.
+// is counted, or is read by a rule. With AJAR_LOOK34=0 the level has none of these things.
 //
 //  * Map34Dress (20480): a body of the look. args[0] the digit of the look it is drawn by (0: the base, 1..3), args[1] its
 //    place in that look's list (the sprite J4<digit><A..D>, the frame A..Z), args[2] 1 lit whatever the room's light, 2 glass
