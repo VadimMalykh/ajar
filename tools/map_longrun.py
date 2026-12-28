@@ -429,6 +429,7 @@ post21.stretch(t.then)
 post21.night(t.then, 2256)          # beyond the grille THEN: dim, the tubes out, a night lamp's pool every 256
 post21.grille(t.then)
 post21.no_doors(t.then, sign)
+t.then.line(*post21.NO_DOORS[:2], upper="AJ28RNB")                              # (its words on two lines: whole, 2026-12-28)
 post21.turnstile_back(t.then)                                                   # the turnstile, opposite 123
 # NOW the turnstile's opening: Doom's stone in it, the turnstile's bent bars across it (12 deep, not 16: the
 # vestibule's wall is at 1296, and NOW nothing joins them but the bolted door)
@@ -444,6 +445,7 @@ apparatus(*post21.TROLLEY_AT, TROLLEY_T)                                        
 frame((1504, 448), (1504, 512), (1, 0), 103, CO, LOW, clock=(NOW,))
 frame((1344, 160), (1408, 160), (0, -1), 104, CO, LOW, clock=(NOW,))         # the stretch's south end: NOW the clocked
 # door's alone, as 103 (THEN any door's): the two laws, 2026-11-28 (PLAN.md, "The two laws in MAP21, MAP22 and MAP24")
+post21.check_door_shut(t.then)          # THEN the check frame's room's door beside 103, shut (MAP28's; 2026-12-28: a face)
 
 # =================================================================================================
 # 4. THE CELLAR (the valve: undo a cause)

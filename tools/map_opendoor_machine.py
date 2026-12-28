@@ -84,9 +84,12 @@ PANEL_NONE, PANEL_SECOND = "AJMHKP2", "AJMHKP3"         # (2026-12-02: the desk 
 # signs (gfx_institute.sign: look, part, words, shift, width, the way's head), the notice by the turnstile
 # (gfx_longrun.notice on AR, shift 8, TODAY as the hall's: MAP21's says TOMORROW), the shut doors' faces (gfx_institute.face on CO, look 2: shift -> name). MAP21
 # shows GATE_FACE THEN in its hall's west wall, where this hall's doorway is (map_longrun, section 8)
-SIGNS = {"AJMHS0": (2, "AR", "PASSES", 48, 128, 112), "AJMHS1": (2, "CO", "NO DOORS BEYOND THIS POINT", 16, 96, 168),
+SIGNS = {"AJMHS0": (2, "AR", "PASSES", 48, 128, 112),
          "AJMHS2": (2, "CO", "GOODS LIFT", 16, 80, 112)}
 POST_NOTICE = "AJMHNA2"
+GOODS_CORR = "AJ28RSC"          # the sealed goods door from the corridor: MAP28's to its ceiling (160), over it the wall and
+                                # its sign NO DOORS BEYOND THIS POINT where MAP21's is (gfx_return.sealed_corridor)
+GOODS_VOICE_T, GOODS_VOICE_TID = 20386, 949        # map28.zs Map28Voice 2: MAP28's words of the 15th
 FACES = {0: "AJMHF0", 32: "AJMHF1"}         # shift -> name
 LIFT_FACE = "AJMHGL"            # the goods lift's leaves, shut and sealed (gfx_opendoor_machine.lift_shut; MAP28's 15th the same)
 WRECK = dict(desk=("BROWN1", "FLOOR5_1"), counter=("SUPPORT3", "FLAT20"))     # NOW: what is left (the IWAD's)
@@ -296,14 +299,14 @@ def sign(c, a, b, out, part, words, head):
 def surroundings(lv):
     """The hall's surroundings as MAP21's (PLAN.md, "MAP25: the machine hall's surroundings as MAP21's (2026-12-01)";
     tools/post21.py, MAP21's own pieces). THEN: the east doorway open into the security post (the porter's desk, the
-    glazed pass office, the key board, the notice, the turnstile, the goods edge), the corridor's first stretch beyond
+    glazed pass office, the key board, the notice, the turnstile, the goods door), the corridor's first stretch beyond
     it (the clock, the wall newspaper, NO DOORS BEYOND THIS POINT; frames 103 and 104 shut doors here, faces only, the
     goods lift's doorway shut in its reveal), the night grille shut across it and the corridor beyond seen to STUB_END
     (scenery: the grille stops everything), the brass shutter in the hall's north wall (a face: MAP25's night room is
     elsewhere). Nothing to pick up, no monster, no frame; USE at the faces does nothing and says nothing (but the goods
-    lift's: "Locked."). The goods edge is a step of 20 and 20 (in MAP21 a drop of 40, one way): with no frame in the
-    stretch a door carried down could not be carried out, so it is a way
-    both ways here. NOW: behind the red skull's door the same post, ruined, in the source's Doom look (BLUE leans in
+    lift's and the goods door's, Map28Voice 2). The goods way (MAP21's edge) is shut and sealed for the experiment, as
+    MAP28 shows it on the same day (post21.goods_sealed; since 2026-12-28, until then an open way of two steps): the
+    stretch is reached by the turnstile alone, with empty hands. NOW: behind the red skull's door the same post, ruined, in the source's Doom look (BLUE leans in
     it); east of it stone: the stretch does not exist NOW."""
     m, t = lv.m, lv.t
     then, now = t.then, t.now
@@ -315,7 +318,6 @@ def surroundings(lv):
     then.line((a[0] + 16, a[1]), (b[0] + 16, b[1]), upper=AR, dontpegtop=True)
     post21.post(then, AT)
     post21.booth(then, sign, AT)
-    post21.goods_edge(then, AT, floor=-20)
     post21.turnstile(m, then, AT)
 
     def hang(a, b, out, tex, sh):
@@ -332,13 +334,19 @@ def surroundings(lv):
     post21.stretch(then, AT)
     post21.night(then, STUB_END, AT)
     post21.grille(then, AT)
-    post21.no_doors(then, sign, AT)
+    # the goods door, laid after the post and the stretch: its lines face them, and USE works a line from its front
+    x1, y0, y1 = post21.GOODS_EDGE[2], post21.GOODS_EDGE[1], post21.GOODS_EDGE[3]
+    ga, gb = AT.p((x1, y1)), AT.p((x1, y0))
+    assert shift(then.P(gb), then.P(ga), (-1, 0)) == 16                 # (as GOODS_CORR's wall is drawn)
+    post21.goods_sealed(then, (ga, gb), z + post21.LOW, GOODS_VOICE_TID, corridor=GOODS_CORR, up=-post21.LOW)
+    then.thing(ga[0] + 16, (ga[1] + gb[1]) // 2, GOODS_VOICE_T, id=GOODS_VOICE_TID, args=(2, 0))
     post21.turnstile_back(then, AT)
     then.cut(*(AT.p(q) for q in post21.CLOCK))
     then.line(*(AT.p(q) for q in post21.CLOCK), mid=Part("NB"), exact=True)
     a, b, out, kind, part = post21.NEWSPAPER
     hang(a, b, out, GL.picture_name("WN", 1, "CO", 0), 0)              # (AJUWN1)
     then.thing(*AT.p(post21.TROLLEY_AT), TROLLEY_T, args=(1, 0))
+    post21.check_door_shut(then, AT)                    # the check frame's room's door, MAP28's, shut: a face too
     # the shut doors: where MAP21 has frames 103 and 104, and the corridor's end beyond the grille
     for a, b, out in (post21.FRAME103, post21.FRAME104, ((1376, STUB_END), (1440, STUB_END), (0, 1))):
         a, b = AT.p(a), AT.p(b)
@@ -346,10 +354,9 @@ def surroundings(lv):
         then.cut(a, b)
         then.line(a, b, mid=FACES[sh], exact=True)
     # ... and where MAP21 has the goods lift's doorway: its reveal and its sign, its two steel leaves shut in it, sealed
-    # for the day. USE says "Locked.", as the theatre's booth does (the same thing says it: map_opendoor_theatre.LOCK_TID)
-    from map_opendoor_theatre import LOCK_TID
+    # for the day. USE says the goods door's words, as MAP28's lift does on the same day (2026-12-28; "Locked." until then)
     a, b, out = post21.LIFT_WAY
-    post21.lift_shut(then, LIFT_FACE, z + post21.LOW, 170, AT, special=130, args=(LOCK_TID,), playeruse=True,
+    post21.lift_shut(then, LIFT_FACE, z + post21.LOW, 170, AT, special=130, args=(GOODS_VOICE_TID,), playeruse=True,
                      repeatspecial=True)
     sign(then, AT.p(a), AT.p(b), out, Part(post21.LIFT_WAY_PART), post21.LIFT_WORDS, post21.LIFT_HEAD)
     post21.north_shutter(then, AT)
