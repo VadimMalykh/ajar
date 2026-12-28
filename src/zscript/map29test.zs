@@ -634,14 +634,14 @@ class Map29Test : EventHandler
 		return s;
 	}
 	string SkyName() { return TexMan.GetName(level.skytexture1); }
-	// the lines of bus 10 that still show a blind's slats (door 4's shutter is no blind)
+	// the lines of bus 10 that still show a blind's slats: the blinds' faces, not the backs 8 behind them (door 4's shutter is no blind)
 	int Slats()
 	{
 		int n = 0;
 		for (int i = 0; i < level.lines.Size(); i++)
 		{
 			Line l = level.lines[i];
-			if (l.v1.p.y < Map29.BUS_FACE_Y || l.v1.p.y > Map29.BUS_NORTH_Y || l.v1.p.y != l.v2.p.y || abs((l.v1.p.x + l.v2.p.x) / 2 - Map29.DOOR4_X) < 40) continue;
+			if (l.v1.p.y < Map29.BUS_FACE_Y || l.v1.p.y > Map29.BUS_NORTH_Y || (l.v1.p.y > Map29.BUS_FACE_Y + 8 && l.v1.p.y < Map29.BUS_NORTH_Y - 6) || l.v1.p.y != l.v2.p.y || abs((l.v1.p.x + l.v2.p.x) / 2 - Map29.DOOR4_X) < 40) continue;
 			for (int s = 0; s < 2; s++) if (l.sidedef[s] && TexMan.GetName(l.sidedef[s].GetTexture(Side.top)) ~== Map29.BLIND) { n++; break; }
 		}
 		return n;
