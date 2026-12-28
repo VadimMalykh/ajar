@@ -14,13 +14,11 @@ THE WRECK (map_return_hill.deck_pieces, wreck_beside): the footbridge down in th
   AJ28ASC                    (flat) THEN: the planks where a charge sat, scorched black from the middle, charred cracks
   AJ28APT, AJ28APN           a snapped trestle post's sides (16 by 64, from its top): the break splintered pale at the
                              top, the sawn post under it, a bolt hole; NOW grey, moss at the foot
-THE DOOR REST (dress28.rest: MAP28's door rests and MAP22's under the fitters' tag; two trestles and a rail, timber):
-  AJ28ART                    the rail's face and the trestles' heads (a 3D floor's sides, 8 high): planed timber, the
-                             felt pad along its top, on which a door leans, its lower arris in shadow
-  AJ28ARS                    the stretchers' faces (6 high): rough sawn timber, no pad
-  AJ28ALG                    a leg's sides (8 by 64, the top at the rail's top): sawn timber, the grain along it, the
-                             foot darker where the floor's dirt has got at it, a bolt where the stretcher meets it
-  AJ28ARF                    (flat) the rail's underside and top, the legs' ends: planks
+THE DOOR REST (dress28.rest: MAP28's door rests and MAP22's under the fitters' tag; a rail on two sawhorses, models:
+tools/gfx_rest28.py, in this WOOD):
+  AJ28ART                    the rail's face (a 3D floor's sides, 8 high): planed timber, the felt pad along its top, on
+                             which a door leans, its lower arris in shadow
+  AJ28ARF                    (flat) the rail's underside and top: planks
 """
 import random
 
@@ -45,45 +43,25 @@ def fitting_unlit():
 WOOD, PAD = (140, 96, 56), (60, 70, 52)        # gfx_night's: the night lab's stand
 
 
-def rail_face(pad):
-    """The rail's face (64 by 8; pad) or a stretcher's (64 by 6): the grain along it, knots, the arrises."""
-    r = random.Random(2860 + pad)
-    h = 8 if pad else 6
-    im = Img(64, h, WOOD)
-    streak = [r.uniform(0.9, 1.08) for _ in range(h)]
-    for y in range(h):
+def rail_face():
+    """The rail's face (64 by 8): the grain along it, knots, the felt pad on its top, the lower arris."""
+    r = random.Random(2861)
+    im = Img(64, 8, WOOD)
+    streak = [r.uniform(0.9, 1.08) for _ in range(8)]
+    for y in range(8):
         for x in range(64):
-            im.set(x, y, shade(WOOD, streak[y] * r.uniform(0.95, 1.04) * (1.08 if pad else 0.95)))
+            im.set(x, y, shade(WOOD, streak[y] * r.uniform(0.95, 1.04) * 1.08))
     for kx in (r.randrange(6, 26), r.randrange(36, 58)):                 # knots
-        im.set(kx, h // 2, shade(WOOD, 0.55))
-        im.set(kx + 1, h // 2, shade(WOOD, 0.62))
-    if pad:
-        im.rect(0, 0, 64, 2, PAD)                                       # the felt pad on its top
-        im.rect(0, 1, 64, 2, shade(PAD, 0.8))
-    else:
-        im.rect(0, 0, 64, 1, shade(WOOD, 1.15))                         # the top arris, catching the light
-    im.rect(0, h - 1, 64, h, shade(WOOD, 0.55))                         # the lower arris, in shadow
-    return im
-
-
-def leg_side():
-    """A leg's side, 8 by 64: sawn timber, the grain down it; the bolt where the stretcher meets it (rows 32..38, the
-    stretcher 22..28 over the floor: the rail's top at row 0, 60 over it), its foot darkened by the floor."""
-    r = random.Random(2863)
-    im = Img(8, 64, WOOD)
-    streak = [r.uniform(0.86, 1.04) for _ in range(8)]
-    for y in range(64):
-        for x in range(8):
-            f = streak[x] * r.uniform(0.95, 1.04) * (0.9 - 0.25 * max(0, y - 50) / 10)
-            im.set(x, y, shade(WOOD, f))
-    im.rect(0, 0, 8, 1, shade(WOOD, 0.6))                               # under the rail
-    im.disc(4, 35, 1, (70, 70, 74))                                     # the stretcher's bolt
-    im.set(4, 35, (150, 150, 156))
+        im.set(kx, 4, shade(WOOD, 0.55))
+        im.set(kx + 1, 4, shade(WOOD, 0.62))
+    im.rect(0, 0, 64, 2, PAD)                                           # the felt pad on its top
+    im.rect(0, 1, 64, 2, shade(PAD, 0.8))
+    im.rect(0, 7, 64, 8, shade(WOOD, 0.55))                             # the lower arris, in shadow
     return im
 
 
 def wood_flat():
-    """The rail's underside, the legs' ends (64 by 64): planks along x, their joints dark."""
+    """The rail's underside and top (64 by 64): planks along x, their joints dark."""
     r = random.Random(2864)
     im = Img(64, 64, WOOD)
     for k in range(8):
@@ -275,7 +253,5 @@ def make(out):
     out["flats/AJ28ASC.png"] = scorch().png()
     out["textures/AJ28APT.png"] = post_side(False).png()
     out["textures/AJ28APN.png"] = post_side(True).png()
-    out["textures/AJ28ART.png"] = rail_face(True).png()
-    out["textures/AJ28ARS.png"] = rail_face(False).png()
-    out["textures/AJ28ALG.png"] = leg_side().png()
+    out["textures/AJ28ART.png"] = rail_face().png()
     out["flats/AJ28ARF.png"] = wood_flat().png()

@@ -22,8 +22,8 @@ the night room and MAP05's station (THEN only: tools/map_return_square.py, its s
 clock, 2026-12-09: thing ids and tags 2964, 2967..2977).
 
 The dressing of 2026-12-11 (tools/dress28.py): the back lane THEN at 132 under five lamps and the halt's lantern, their
-pools in steps of 10 (BACK_RINGS, LANTERN_RINGS); the yard's stand a body, two trestles and a rail in its notch
-(dress28.rest; its 3D floors tagged REST_TAGS 2897, 2898, their control sectors at REST_CONTROLS).
+pools in steps of 10 (BACK_RINGS, LANTERN_RINGS); the yard's stand a body, a rail on two sawhorses in its notch
+(dress28.rest; the rail a 3D floor tagged REST_TAG 2897, its control sector at REST_CONTROLS).
 """
 import sys
 
@@ -169,8 +169,8 @@ GUARD_Y = 1216                          # the guard across the wicket's passage,
 POST = tuple(map(Y, square22.DEPOT_POST))   # the first-aid post's niche (shut) in the east wall
 POST_HANDLE = tuple(map(Y, square22.DEPOT_POST_HANDLE))
 STAND = (2376, 2488, 1696)              # the stand's rail: x from, x to (8 in from the fitters' bench), y
-REST_TAGS = (2897, 2898)                 # the rest's 3D floors (dress28.rest): the rail's, the stretchers'
-REST_CONTROLS = (7808, 512)             # ... their control sectors, in the map's own coordinates, east of everything
+REST_TAG = 2897                         # the rest's rail, a 3D floor (dress28.rest)
+REST_CONTROLS = (7808, 512)             # ... its control sector, in the map's own coordinates, east of everything
 STAND_AT = (2432, 1690)                 # where a door on it leans, facing south: MAP22's (256, 966) on the rail
 NOTCH = 24
 LANE_PORCH = YB((416, 384, 512, 448))   # the DEPOT porch over the wicket's foot
@@ -934,9 +934,9 @@ def _build(m, t, look=None):
     # the stand (night.zs NightStand) in a notch of the north wall, so that the pocket stays 64 deep
     x1, x2, sy = STAND
     h1, h2 = Y((pinkyard22.HOLE[0], 0))[0], Y((pinkyard22.HOLE[2], 0))[0]
-    # (the dressing, 2026-12-11: the rest a body, two trestles and a rail, dress28.rest, as the wing's; the USE line
+    # (the dressing, 2026-12-11: the rest a body, a rail on two sawhorses, dress28.rest, as the wing's; the USE line
     # where it was, its card gone)
-    dress28.rest(th, (x1, sy), (x2, sy), NOTCH, D, REST_TAGS, ceil=D + 96, wall=YARD_BRICK, ftex=YARD_FLOOR,
+    dress28.rest(th, (x1, sy), (x2, sy), NOTCH, D, REST_TAG, ceil=D + 96, wall=YARD_BRICK, ftex=YARD_FLOOR,
                  ctex="AJLITE", light=lt + 80,   # lit from above
                  more=[((h1, sy, h2, sy + 2), dict(ceil=pinkyard22.HOLE_TOP, ctex="AJTRIMF", light=lt + 80))])
     # over the stand the loading hole of the crew's room (MAP22's, z 144..240), its shutter down for the night: the strip
@@ -947,7 +947,7 @@ def _build(m, t, look=None):
     th.line((h1, sy + 2), (h2, sy + 2), upper="AJ28MGS", exact=True)
     for x in (h1, h2):
         th.line((x, sy), (x, sy + 2), upper="AJTRIM")
-    dress28.rest_controls(m, REST_CONTROLS, REST_TAGS, lt + 80, D)
+    dress28.rest_controls(m, REST_CONTROLS, REST_TAG, lt + 80, D)
     th.line((x1, sy), (x2, sy), blocking=True, special=130, args=(STAND_TID,), playeruse=True, repeatspecial=True)
     th.thing(*STAND_AT, STAND_T, id=STAND_TID, angle=270)
     # the first-aid post, shut for the night (MAP22's niche, its roll shutter down; the handle says it is locked)

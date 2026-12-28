@@ -1411,6 +1411,7 @@ _SHOP = {
     "AJ282LIS": (576, (96, 256), -2176, 4411, (("AJ28DJN", 352, 96),)),         # south, under the roof: the job board
     "AJ282LIU": (576, (0, 96), -2176, 4511, ()),                                # the wall over the roof's broken edge
     "AJ282LIF": (320, (248, 256), -2048, 4611, ()),                             # the breach's foot, 8 high
+    "AJ282LHW": (384, (0, 256), -3616, 4711, ()),                               # not the shop's: the halt's wall, halt_wall()
 }
 
 
@@ -1425,9 +1426,13 @@ def _steps(X, y, n, way, seed):
     return pts
 
 
-def shop_wall(name):
+def shop_wall(name, whole=False):
+    """`whole`: a wall that stands and is in use still (halt_wall): no brick is out of it, few faces are off, and no roof
+    ever lay against it."""
     long, (r1, r2), X0, seed, boards_on = _SHOP[name]
     per = LONG
+    blown = (0.022, 0.05) if whole else (0.055, 0.10)
+    weather, soot, tone = ((0.34, 0.40), 0.74, 0.90) if whole else ((0.22, 0.34), 0.60, 1.0)      # (no brick out: older by its stain)
 
     def make(out):
         tile = from_png(out["textures/AJQB.png"])
@@ -1437,7 +1442,7 @@ def shop_wall(name):
             return math.floor((X - (8 if j % 2 else 0)) / 16), j
 
         def gone(i, j):
-            return rnd(i, j, seed) < 0.010 + (0.34 if j == 0 else 0.07 if j == 1 else 0.05 if j == OLD_ROOF // 8 else 0)
+            return not whole and rnd(i, j, seed) < 0.010 + (0.34 if j == 0 else 0.07 if j == 1 else 0.05 if j == OLD_ROOF // 8 else 0)
 
         def f(x, y, o):
             X, y = x + X0, y + r1
@@ -1446,13 +1451,13 @@ def shop_wall(name):
             c = tile.px[int(y % 64 * K) * tile.w + int(X % 64 * K)][:3]
             joint = u > 15 or v > 7
             stain = soft((cloud(X, y, 41, seed + 1, per) - 0.30) * 1.9)
-            c = mix(c, (150, 142, 120), 0.22 + 0.34 * stain)                              # forty years of weather
+            c = mix(c, (150, 142, 120), weather[0] + weather[1] * stain)                              # forty years of weather
             if not joint:
                 c = mul(c, 0.93 + 0.13 * rnd(i, j, seed + 2))
                 if gone(i, j):                                                            # a brick fallen out
                     deep = 0.34 + 0.12 * vn(X, y, 3, 2, seed + 3, per)
                     c = mul((150, 140, 122), deep * (0.55 if v < 1.5 or u < 1 else 1.5 if v > 6.3 else 1))
-                elif rnd(i, j, seed + 4) < 0.055 + 0.10 * (z_low := soft((60 - (256 - y)) / 50)):       # its face blown off
+                elif rnd(i, j, seed + 4) < blown[0] + blown[1] * (z_low := soft((60 - (256 - y)) / 50)):       # its face blown off
                     n = vn(X, y, 3, 2, seed + 5, per)
                     if n > 0.30 - 0.15 * z_low:
                         c = mul(mix(c, (176, 160, 128), 0.5), 0.70 + 0.25 * n)
@@ -1460,8 +1465,8 @@ def shop_wall(name):
                 c = mul(c, 0.72)
             wet, n = soft((vn(X, 0, 37, 1, seed + 7, per) - 0.38) * 3), vn(X, 0, 3.2, 1, seed + 8, per)
             black = (0.15 + 0.85 * wet) * soft((n - 0.30) * 2) * max(0.0, 1 - y / (150 * (0.3 + n) * (0.4 + 0.8 * wet)))
-            c = mix(c, (78, 74, 64), 0.60 * black)                                        # run down from the open top
-            if name not in ("AJ282LIS", "AJ282LIF"):                                      # where the roof lay against it: its tar
+            c = mix(c, (78, 74, 64), soot * black)                                        # run down from the open top
+            if not whole and name not in ("AJ282LIS", "AJ282LIF"):                        # where the roof lay against it: its tar
                 e = y - OLD_ROOF - 2.5 * (vn(X, 0, 11, 1, seed + 9, per) - 0.5)
                 t = vn(X, y, 9, 4, seed + 10, per) - 0.44
                 if -4 < e < 1.5 and t > 0:
@@ -1476,9 +1481,9 @@ def shop_wall(name):
                 c = mix(c, (214, 210, 196), 0.45 * vn(X, y, 4, 2, seed + 14, per))        # the salt the damp left
             if y < 14:
                 c = mix(c, MOSS, 0.75 * soft((14 - y) / 12) * soft((vn(X, y, 7, 4, seed + 15, per) - 0.25) * 2))
-            return c
+            return mul(c, tone) if whole else c
         p = Pic(long, r2 - r1).paint(f)
-        for k in range(max(1, long // 110)) if r2 - r1 > 90 else ():                      # cracks, down through the joints
+        for k in range(max(1, long // 110)) if r2 - r1 > 90 and not whole else ():   # cracks, down through the joints
             i, j = brick(X0 + long * (k + 0.3 + 0.4 * rnd(k, 1, seed + 20)) / max(1, long // 110), 8 * (1 + int(9 * rnd(k, 2, seed + 20))))
             pts = _steps(16 * i + (8 if j % 2 else 0) - 0.5 - X0, 8 * j - 0.5 - (r1 if j * 8 >= r1 else 0), 5 + int(8 * rnd(k, 3, seed + 20)),
                          1 if rnd(k, 4, seed + 20) < 0.5 else -1, seed + 30 + k)
@@ -1498,6 +1503,43 @@ def shop_wall(name):
             p.stamp(q, x + 6, down)
         return p
     return make
+
+
+def halt_wall(out):
+    """The halt's wall at the lane's east end NOW (2026-12-28), 384 long, its left end the lane's north wall: the same brick
+    as old, but whole, and the rust under the iron that hangs on it, each run from where the thing is (map_return_depot: the
+    clock CLOCK_Y, the winder and the switch under it, the lines' plates over their mouths, LINES; the things themselves
+    are night.zs's sprites). The lantern's bracket is in the picture (LANTERN: THEN the lantern hangs there)."""
+    p = shop_wall("AJ282LHW", whole=True)(out)
+    north = 2592                                                                          # (BACK's; x here = north - y)
+    clock, winder, switch, lamp = north - 2448, north - 2432, north - 2464, north - 2400
+
+    def rust(x, y, half, length, seed, k):
+        """Rust run down from under a thing `half` wide each way of x: thickest under its middle, thin toward its sides."""
+        def f(u, v, o):
+            n = 0.6 * vn(u, 0, 1.8, 1, seed, 64) + 0.4 * vn(u, 0, 5.5, 1, seed + 1, 64)
+            side = soft((1 - abs(u - x) / half) * 2.2)
+            down = max(0.0, 1 - (v - y) / (length * (0.30 + 0.9 * n)))
+            return mix(o, RUST, k * side * soft((n - 0.22) * 2.2) * down * (0.8 + 0.3 * vn(u, v, 3, 7, seed + 2, 64)))
+        p.paint(f, (x - half, y, x + half, min(p.uh, y + length)))
+    rust(clock, 154, 15, 84, 4731, 0.72)                                                  # (they begin behind the thing)
+    for x, seed in ((winder, 4732), (switch, 4735)):
+        rust(x, 212, 11, 44, seed, 0.75)
+    for y in (2256, 2352, 2544):                                                          # a plate's ends: down to the lintel, and down the pier
+        for s in (-1, 1):
+            rust(north - y + 24 * s, 150, 5, 24, 4740 + y + s, 0.8)
+            rust(north - y + 30 * s, 146, 5, 84, 4741 + y + s, 0.6)
+    iron = (92, 56, 36)
+    p.shadow(lamp - 9, 68, lamp + 11, 73, 0.4)
+    rust(lamp, 69, 13, 62, 4751, 0.6)
+    rust(lamp, 77, 4, 110, 4755, 0.9)
+    p.bevel(lamp - 2, 68, lamp + 2, 79, iron, 1.4, 0.5)                                   # the back plate, the arm, the hook left of it
+    p.bevel(lamp - 10, 66, lamp + 10, 70, mul(iron, 1.1), 1.5, 0.45)
+    for a, b in ((-8, 71), (8, 71)):
+        p.rect(lamp + a - 0.5, 70, lamp + a + 0.5, b + 1.5, mul(iron, 0.7))
+    for b in (71, 76):
+        p.rect(lamp - 0.5, b, lamp + 0.5, b + 1, mul(iron, 1.7))
+    return p
 
 
 _SX1, _SY1, _SX2, _SY2, _TOP = 1600, 1856, 2176, 2192, 32          # map_return_depot's SHOP; BL + SKY_H
@@ -1696,7 +1738,7 @@ LANE = {
                planes=[((2016, 2560, 2032, 2561), "s", "AJ282LPU", 134)]),
     NOW: dict(wall="AJ282LWN", ground="AJ282LGR", rails="AJ282LRN",
               north=[(1440, 2240, "AJ282LNN")], south=[(1440, 1728, "AJ282LSN"), (2048, 2240, "AJ282LSO")],
-              west=[(2208, 2448, "AJ282LVN"), (2544, 2592, "AJ282LVO")], broken="AJ282LBE", inner=INNER,
+              west=[(2208, 2448, "AJ282LVN"), (2544, 2592, "AJ282LVO")], halt="AJ282LHW", broken="AJ282LBE", inner=INNER,
               bodies=_pipe(1566, True, "n") + _pipe(1566, True, "s") + _beam(True)
                      + [((1965, 2584, 1975, 2592), (232, 246), "AJ282LHN", "AJ282RSF"), ((1968, 2588, 1972, 2592), (150, 240), "AJ282LPN", "AJ282RSF"),
                         ((1936, 2566, 1998, 2570), 4, "AJ282LPF", "AJ282RSF")]
@@ -2550,6 +2592,7 @@ def _rows():
         "AJ282LSO": ("wall", 192, 256, lane_now("s", SOUTH - 2240, 192, (SOUTH - 2176, 64, _win(244)))),
         "AJ282LVN": ("wall", 240, 256, lane_now("w", 2208, 240, (2240, 64, _win(226)))), "AJ282LVO": ("wall", 48, 256, lane_now("w", 2544, 48)), "AJ282LBE": ("wall", 16, 256, broken_end),
         **{n: ("wall", w, r2 - r1, shop_wall(n)) for n, (w, (r1, r2), _, _, _) in _SHOP.items()},
+        "AJ282LHW": ("wall", 384, 256, halt_wall),
         "AJ282LPU": ("wall", 16, 72, pulley(False)), "AJ282LPV": ("wall", 16, 72, pulley(True)), "AJ282LPF": ("wall", 64, 4, fallen_pipe),
         "AJ282LCS": ("wall", 64, 8, crumb_side), "AJ282LCR": ("flat", 64, 64, crumbs(333)),
         # the way

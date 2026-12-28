@@ -221,6 +221,23 @@ Model AjarBayPart
 	Scale 1.0 1.0 1.2
 	FrameIndex AJ8B H 0 0
 }
+// ... and the sawhorses under the door rests' rails, MAP28's (I) and MAP22's (J) (tools/gfx_rest28.py)
+Model AjarBayPart
+{
+	Path "models"
+	Model 0 "ajrest28a.obj"
+	Skin 0 "ajrest28.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8B I 0 0
+}
+Model AjarBayPart
+{
+	Path "models"
+	Model 0 "ajrest28b.obj"
+	Skin 0 "ajrest28.png"
+	Scale 1.0 1.0 1.2
+	FrameIndex AJ8B J 0 0
+}
 // PINK's store (MAP25 THEN, MAP03 to MAP06 NOW): the rack and the lockers THEN (A to C) and NOW (D to F), its shutter's
 // handle, the arm up (G) and down (H) (tools/gfx_storefit.py; theatre25.zs); I MAP22's crew's lamp NOW (tools/gfx_depotroom.py)
 Model AjarStorePart
