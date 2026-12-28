@@ -79844,7 +79844,8 @@ and already draws the roundels 1, 2 and 3: three lamps would fit there.
 - portalcheck and leafcheck of the four maps: as main's.
 - pkgdiff: MAP22, 28, 29 and 30, AJ28DBD, 13 new pictures, `map29.zs`, two test scripts, `mapinfo.txt` and `textures.txt` (the rest
   9032 entries identical); the classic package identical, 495 of 495.
-- Smoke before the last merge of main, 0 failed: MAP22 MODE 1 128, 8 34, 25 24, 26 86, 27 3, 28 30, 31 12. MAP28 3 140, 5 16, 7 102, 9 66, 10 127, 13 30, 14 16,
+- Smoke before the last merge of main, 0 failed: MAP22 MODE 1 128, 8 34, 25 24, 26 86, 27 3, 28 30, 31 12.
+  MAP28 3 140, 5 16, 7 102, 9 66, 10 127, 13 30, 14 16,
   16 38, 31 27. MAP29 1 49, 2 24, 3 23, 5, 6 86, 7 68, 8 7, 9 3, 13 54, 14 20, 19 56, 23 24, 24 12, 25 10, 28 13, 33 22 and 2, 35,
   37 6, 38 27, 40 33, 41 11, 42 6, 43 6. MAP30 1 34, 2 39, 3 24, 5 64, 10 49, 12 10, 13 21, 14, 15 9, 16 2, 17 2, 19 29, 21 25, 23 33,
   26 4, 27 8, 28 8, 30, 31 33, 32 16, 34 19, 37 12, 39 14, 45 10, 46 2, 49 6, 51 3, 52 9.
