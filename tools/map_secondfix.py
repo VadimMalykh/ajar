@@ -123,7 +123,7 @@ Ids of this map: line ids 205 (VIOLET's far side), 190, 590 (way_home), 500 (squ
 doorway: NOW's frame end, THEN's far end), GATE_ID 2994, the patterns 150, 151, 152 and the bays 104, 102, 105 (stage 2;
 gone in the fourth version: see map_secondfix_v4 for its ids);
 sector tags OUTDOOR_TAG 2990, VAULT_DOOR_TAG 2992, NOW_SKY_TAG 2988 (NOW's square: its own night), DOOR4_SHUT_TAG 2989
-(door 4's shutter THEN); thing ids LAMP_TID 2991, VOICE_TID 2996, SHEET_TID 2997 (BENCH_TID 2995, PORCH_BENCH_TID 2998
+(door 4's shutter THEN); thing ids LAMP_TID 2991, VOICE_TID 2996, SHEET_TID 2997 (BENCH_TID 2995, SHELTER_VOICE_TID 2999, PORCH_BENCH_TID 2998
 and the stands 301, 302, 303 until the fourth version). PUZZLE: stage 2. The second version (2026-12-11): line ids SITE_FRAME 160 (its
 AjarFrame thing the same), 270 (the call office's stray place: ajarmap.STRAY_ID), 271 (the cold store's, the third version); sector tags TRESTLE_TAG 2982 (the
 trestle's 3D floor), CALL_DOOR_TAG 2983 (the call office's front door), WELL_GATE_TAG 2984 (the light well's bolted
@@ -172,6 +172,7 @@ import gfx_exchange
 import gfx_square
 import pinkyard22
 import square22
+import ajarthen
 import backrooms as XR
 import map_secondfix_v4 as V4
 
@@ -389,6 +390,7 @@ WICKET_WINDOW = "AJDWK0"                # a workshop window of the depot's (gfx_
 KIOSK_PAPER = "AJJ1P07"                 # the paper on the kiosk's front, MAP22's THEN (MAP28's AJ28DKP until 2026-12-13)
 KIOSK_PLACARD = "AJJ1KL0"               # MAP22's shutter handle's plate on the fence east of the canopy: here a picture
 MUSEUM_DOOR = ((-512, -400), (-512, -336))  # the museum's door shut in its frame (a sector 16 deep closed on its floor,
+SHELTER_VOICE_TID = 2999                # what the shelter's brass door says (then.zs AjarThenLocked)
 SHELTER_DOOR = ((352, -208), (288, -208))   # as MAP22's), and the shelter's brass door the same; no key here: their faces
                                             # (MAP28's AJ28DMD, without lock plate, and AJ28DBD, MAP22's own)
 BENCHES_SQ = square22.BENCHES[:2]      # the square's two benches (box, back): y -400..-368, facing the bus (north)
@@ -415,13 +417,13 @@ def bench_faces(benches):
         square22.lay_bench(m, ZB(box), back, now=False)
 
 
-def shut_door(a, b, into, tex):
+def shut_door(a, b, into, tex, **k):
     """A door shut in its frame (MAP22's museum door and shelter's brass door THEN, closed): a sector 16 deep `into`
-    the wall, closed on its floor, its face `tex` the upper of the mouth a-b; nothing behind it."""
+    the wall, closed on its floor, its face `tex` the upper of the mouth a-b; nothing behind it. `k`: the face's line's (USE at it)."""
     off = lambda p: (p[0] + into[0] * 16, p[1] + into[1] * 16)
     m.sector([Z(a), Z(b), Z(off(b)), Z(off(a))], floor=0, ceil=0, light=LT, wall="AJTRIM", ftex="AJTRIMF",
              ctex="AJTRIMF")
-    m.line(Z(a), Z(b), upper=tex, exact=True)
+    m.line(Z(a), Z(b), upper=tex, exact=True, **k)
 
 
 def square():
@@ -485,7 +487,9 @@ def square():
         m.line(Z(a), Z(b), upper=SQ.EDGE["shelter"], exact=True)
     SQ.piece(m, (448, -208), (512, -208), mid=SQ.TIMETABLE2)       # MAP28's sheet, MAP22's rows (AJ28DT4 until 2026-12-11)
     m.cut(*map(Z, SHELTER_DOOR))
-    shut_door(*SHELTER_DOOR, (0, -1), SQ.BRASS_SKIN)                # the brass door to MAP22's stair, shut
+    # the brass door to MAP22's stair, shut; USE at it says so, as at MAP28's (its plates 3 and 4 are MAP22's keys', none here)
+    shut_door(*SHELTER_DOOR, (0, -1), SQ.BRASS_SKIN, special=130, args=(SHELTER_VOICE_TID,), playeruse=True, repeatspecial=True)
+    m.thing(*Z((320, -176)), ajarthen.LOCKED_T, id=SHELTER_VOICE_TID)
     for i in range(8):
         p, q = Z((512, -56 - 16 * i)), Z((512, -72 - 16 * i))
         m.cut(p, q)

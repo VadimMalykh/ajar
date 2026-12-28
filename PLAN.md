@@ -1873,6 +1873,8 @@ version, not the map. Owed**, each struck by the task that builds it:
   of them functional or not based on timeline?") **Built 2026-12-23** (task `map30-bus-places`; "MAP30: the bus keeps
   its eight door places", at the end): the bus has its eight door places at each of the four times; the round's three
   doorways stay as they were, every other place is shut. **Seen by him 2026-12-24: "map30 bus - ok".**
+- **The shelter's route board**: the eight lines' board as in the other maps, and the three lamps moved onto the town plan. Put to
+  Vadim 2026-12-28, not answered, not built ("The same places that differ between maps", 1, at the end).
 - **The bus's place 3** is MAP30's doorway between NOW and AFTER, where MAP10, MAP22 and MAP29 show GREEN's shut far
   side at the same place. Put to him 2026-12-23 with the bus's eight places, not answered: leave it, or move the
   doorway to place 6 (the brass one, LINE 6, the one line the story lets lead forward). 2026-12-24, with the table
@@ -79791,7 +79793,9 @@ Parts 1, 2 and 4 of the design above, built by a worker on Opus. Each place was 
 - MAP30 NOW: MAP22 NOW's recess, brass trim, 16 deep, Doom's stone at its back. AFTER the same, the brass aged (AJ30XA, `after30.py`).
 - THEN and BEFORE keep the shut door. It is one picture in every map now: AJ28DBD is made from MAP22's AJ22D, which has the lock
   plates 3 and 4; the others had none. In MAP30 it is a leaf 8 deep as in MAP22 and MAP29 (it was a picture on the wall).
-- So MAP28, MAP29 and MAP30 show a lock for keys 3 and 4 that those maps do not have. The door opens in none of them.
+- So MAP28, MAP29 and MAP30 show a lock for keys 3 and 4. **The plates stay** (2026-12-28): it is one door, and MAP22 opens it with
+  those keys the next morning. None of the three maps has a key 3 or 4, a lock line or a keeper of its own. The door answers: USE in
+  MAP29 THEN (night and day) and MAP30 THEN says "Locked for the night.", as MAP28's (`AjarThenLocked`); it had said nothing.
 - `squarecheck.py`: OWED is empty. MAP29 NOW's doorway, its light and lamp, is an OWN box; so is MAP30's town plan.
 
 **The bus.** Every place from one stand, in every map and time.

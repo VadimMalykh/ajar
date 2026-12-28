@@ -860,6 +860,11 @@ class Map30Test : EventHandler
 			else if (T() == 6)
 			{
 				Check("rustedThenAsEver", h.said == "Rusted to its frame." && F(127).door.IsOld(), h.said);
+				h.said = ""; Pose(mo, 2496, 540 + OFF, 270); PressUse(mo);      // the shelter's brass door THEN answers as MAP28's
+			}
+			else if (T() == 7)
+			{
+				Check("brassDoorAnswersThen", h.said == "Locked for the night.", h.said);
 				Next();
 			}
 			break;

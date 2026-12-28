@@ -705,6 +705,10 @@ class Map29Test : EventHandler
 		if (S()) { PoseS(mo, 1262, 320, 0); Next(); }
 		if (S() && Waited(3)) { h.said = ""; PressUse(mo, 0); Next(); }
 		if (S()) { Check("timeLockSays", h.said == LOCK_SAYS, h.said); Next(); }
+		// the shelter's brass door answers as MAP28's (real USE), at night and, at the end, by day
+		if (S()) { Pose(mo, 2496, 540, 270); Next(); }
+		if (S() && Waited(3)) { h.said = ""; PressUse(mo, 270); Next(); }
+		if (S()) { Check("brassDoorAnswersAtNight", h.said == "Locked for the night.", h.said); Next(); }
 		// the control: a key held moves him before the wait
 		if (S()) { Pose(mo, 2200, -60, 270); Next(); }
 		if (S() && Waited(2)) { pushFrom = mo.pos.xy; Next(); }
@@ -806,7 +810,9 @@ class Map29Test : EventHandler
 				String.Format("%d waiting, %d monsters", Waiting(TURN, 43), Monsters()));
 			Next();
 		}
-		if (S() && ((AllThen() && LeftNow() == 0) || TurnAge() >= LAST_WAVE + 35 * 60)) { WavesThrough(false); Done("map29Morning"); }
+		if (S() && ((AllThen() && LeftNow() == 0) || TurnAge() >= LAST_WAVE + 35 * 60)) { WavesThrough(false); Pose(mo, 2496, 540, 270); Next(); }
+		if (S() && Waited(3)) { h.said = ""; PressUse(mo, 270); Next(); }
+		if (S()) { Check("brassDoorAnswersByDay", h.said == "Locked for the night.", h.said); Done("map29Morning"); }
 	}
 
 	// --- 14: VIOLET's company -----------------------------------------------------------------------------------------
