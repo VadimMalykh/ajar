@@ -17,6 +17,7 @@ manner (MAP11's walls of look 2, gfx_institute.on_wall; the plate's white enamel
   AJ28RGN  80 by 112 (2026-12-24) the goods lift's doorway of MAP21 shut, on the 13th: its two leaves (on the 15th MAP25's
                      AJMHGL, sealed: both gfx_opendoor_machine.lift_shut)
   AJ28RGL  80 by 160 the wall over it, hung from the corridor's ceiling (CO, shift 48): GOODS LIFT, as MAP21's sign is
+  AJ28RGP, AJ28RSP   (2026-12-28) those two as the post shows them, 276 high: to its ceiling, its floor 20 over the leaves' feet
   AJ28RSC  96 wide   (2026-12-28) AJ28RSE as MAP25's corridor (256 high) shows it: up to 160, MAP28's ceiling, the same; over
                      it the corridor's wall with MAP21's sign NO DOORS BEYOND THIS POINT
   AJ28RNB  96 wide   (2026-12-28) that wall and sign by themselves, over MAP21's open goods way THEN
@@ -187,6 +188,17 @@ def sealed_corridor(out):
     return im
 
 
+def post_face(im):
+    """The goods door's picture `im` as the post shows it, 276 high: the post's floor is 20 over the leaves' feet, its
+    ceiling 256 over that; `im` with 20 more of its concrete under its top edge."""
+    new = Img(96, 276)
+    for y in range(276):
+        src = y - 20 if y >= 24 else y if y < 4 else y + 4         # (the panel's top edge; more of its concrete; the rest)
+        for x in range(96):
+            new.px[y * 96 + x] = list(im.px[src * 96 + x])
+    return new
+
+
 def room_door_shut(out):
     """The check frame's room's door shut in a corridor 256 high (MAP21 THEN, MAP25): AJ28RDR's sign and leaf, their wall
     the corridor's of that height (CO turns blue at 120 there, at 24 in MAP28's)."""
@@ -243,6 +255,8 @@ def make(out):
     gd = goods(out)
     gd.noise(1, 2854)
     out["textures/AJ28RGD.png"] = gd.png()
+    out["textures/AJ28RGP.png"] = post_face(gd).png()
+    out["textures/AJ28RSP.png"] = post_face(unpng(out["textures/AJ28RSE.png"])).png()
     out["textures/AJ28RC3.png"] = LR.calendar("EX", 2, 0, w=32, day="13").png()
     out["textures/AJ28RSG.png"] = calibration().png()
     out["textures/AJ28RSO.png"] = calibration(True).png()                  # (2026-12-20: MAP21 and MAP25's shut doorway)

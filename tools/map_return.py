@@ -438,6 +438,7 @@ VOICE_T, VOICE_TID = 20386, {THEN: 2861, SIDE: 2862}     # map28.zs Map28Voice: 
 ROOM_DOOR_TAG = 2870                            # the rig's room's door, both days (map28.zs Map28Rig moves it)
 ROOM_DOOR_TEX = "AJ28RDR"                       # its face: CALIBRATION over it, the leaf with its plate (gfx_return.py)
 ROOM_VOICE_TID = {THEN: 2863, SIDE: 2864}       # USE at it held: Map28Voice 3
+GOODS_POST = "AJ28RGP"                          # ... its face in the post (post21.from_post)
 WHITE_DOOR = "AJ28RWD"                          # where MAP21 has frame 103: MAP25's white shut door, both days (a face)
 GOODS_FACE = "AJ28RGD"                          # ... on the 13th, bolted: the same two leaves, no paper
 R = (1392, 4224, 1648, 4480)                    # the rig's room (the quarter lab's R moved by QL)
@@ -542,9 +543,10 @@ for c in (t.side, t.then):
     ga, gb = GOODS
     if c.then:
         ajarmap.bolted(m, c.P(ga), c.P(gb), (-1, 0), WING_FLOOR, GOODS_TAG, face=GOODS_FACE)
+        c.line((ga[0] - 16, ga[1]), (gb[0] - 16, gb[1]), **post21.from_post(GOODS_POST, -WING_FLOOR))
         c.line(ga, gb, special=130, args=(VOICE_TID[THEN],), playeruse=True, repeatspecial=True)
     else:
-        post21.goods_sealed(c, GOODS, WING_FLOOR, VOICE_TID[SIDE])
+        post21.goods_sealed(c, GOODS, WING_FLOOR, VOICE_TID[SIDE], up=-WING_FLOOR)
     c.thing(1200, 4272, VOICE_T, id=VOICE_TID[c.when], args=(1 if c.then else 2, GOODS_TAG if c.then else 0))
     # MAP21's goods lift's doorway, north of the rig's room's (post21.LIFT_WAY): its reveal and its sign, the leaves shut.
     # The 13th's say "Locked for the night." as every locked door then (part 2's thing says it); the 15th's are sealed
