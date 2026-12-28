@@ -257,8 +257,8 @@ def walks_then():
     """THEN on foot: every fire door (opened, gone through, shut again), the stairs whole, E1's and the lodge's
     ordinary doorways (NOW walled up), the passage north of Entryway and the machine hall (NOW a pocket), and east of
     the hall MAP21's security post with the corridor's first stretch (T_MH_CL: NOW BLUE's place, the post ruined;
-    PLAN.md "MAP25: the machine hall's surroundings as MAP21's"): open from the hall, the goods edge a step both ways
-    and the turnstile (empty hands) into the stretch, its grille shut, no frame, nothing to take."""
+    PLAN.md "MAP25: the machine hall's surroundings as MAP21's"): open from the hall. The stretch is a place of its own
+    (STRETCH) since 2026-12-28: the goods way is sealed on the 15th, only the turnstile leads there (turnstile_links)."""
     if "then" in _MEMO:
         return list(_MEMO["then"])
     out = []
@@ -273,8 +273,20 @@ def walks_then():
 
 
 THEN_PLACES = {"T_" + p for p in PLACES if p not in ("LODGE_CL", "E2_ST", "ST_CL", "SRC_ST")}  # (the closets: NOW
-                                                        # only; MH_CL THEN is the security post, its stretch and grille;
+                                                        # only; MH_CL THEN is the security post;
                                                         # the stub THEN is T_SRC's: the neck open, no door)
+# the corridor's first stretch THEN, east of the post, to its grille: no frame, nothing to take; joined to the post by the
+# turnstile alone (a squeeze, tools/ajarmap.py: empty hands only, both ways), the goods way beside it sealed for the
+# experiment (post21.goods_sealed; PLAN.md, "The same places that differ between maps", 3)
+STRETCH = "T_MH_ST"
+THEN_PLACES.add(STRETCH)
+
+
+def turnstile_links(doors):
+    """The turnstile's links with the doors as they are: both ways, none with a door in hand."""
+    if any(w[0] == "carried" for w in doors.values()):
+        return []
+    return [("T_MH_CL", STRETCH), (STRETCH, "T_MH_CL")]
 
 
 def walks_after(keys):
@@ -362,6 +374,7 @@ class State:
         """Every link the player can walk now (both times), the hung doors' too."""
         t = self.taken()
         out = walks_now(t, self.keys) + walks_then() + walks_after(self.keys)
+        out += turnstile_links(self.doors)
         out += door_links(self.doors)
         return out
 
@@ -919,6 +932,7 @@ def check_states(machine=False, desk=None):
         if machine:
             finishable(s, frm, what)
         assert "SRC" in s.reach("SRC_ST"), f"{what}: shut in the stub of the passage NOW"
+        assert "T_MH" in s.reach(STRETCH), f"{what}: shut in the corridor's stretch THEN"
         STUB_STATES[0] += 1
         for p in missing:
             seen[p] = seen.get(p, 0) + 1
@@ -1734,11 +1748,15 @@ def machine_lines(n_old):
 
 
 def post_lines():
-    """MAP21's security post THEN with the corridor's first stretch (T_MH_CL; PLAN.md "MAP25: the machine hall's
-    surroundings as MAP21's"): walked to from the machine hall THEN alone, both ways; no frame, far side, key or door
-    there, so over every place the clocked door and BLUE can be, every key, the leak at its least and its most, the
-    only links that touch it are the hall's doorway's. (check_states asserts it reached in every state: THEN_PLACES.)"""
-    assert "T_MH_CL" in THEN_PLACES and "MH_CL" in POCKET
+    """MAP21's security post THEN (T_MH_CL; PLAN.md "MAP25: the machine hall's surroundings as MAP21's") and the
+    corridor's first stretch (STRETCH): the post walked to from the machine hall THEN alone, the stretch from the post
+    alone, by the turnstile, both ways; no frame, far side, key or door there, so over every place the clocked door and
+    BLUE can be, every key, the leak at its least and its most, the only links that touch them are the hall's doorway's
+    and the turnstile's, and with a door in hand the turnstile's are not there. (check_states asserts both reached in
+    every state: THEN_PLACES, and the hall reached again from the stretch.)"""
+    assert {"T_MH_CL", STRETCH} <= THEN_PLACES and "MH_CL" in POCKET
+    assert not {STRETCH, STRETCH[2:]} & (set(FRAME_PLACE.values()) | set(FAR_PLACE.values()) | {p for _, p in KEYS.values()}
+                                         | {FIRST_KEY[1]} | {w[1] for w in START_DOORS.values()})
     assert "MH_CL" not in set(FRAME_PLACE.values()) | set(FAR_PLACE.values()) | {p for _, p in KEYS.values()}
     n = 0
     for b in every_door_place(BLUE):
@@ -1747,15 +1765,21 @@ def post_lines():
                 continue
             s = State(doors={CLOCKED: c, BLUE: b}, keys=KEYS)
             for tk in (sum(1 << r for r in SOURCES), (1 << 31) - 2):
-                links = walks_now(tk, s.keys) + walks_then() + walks_after(s.keys) + door_links(s.doors)
-                touch = {(p, q) for p, q in links if "T_MH_CL" in (p, q)}
-                assert touch == {("T_MH", "T_MH_CL"), ("T_MH_CL", "T_MH")}, f"BLUE {b} the clocked door {c}: {touch}"
+                links = (walks_now(tk, s.keys) + walks_then() + walks_after(s.keys) + door_links(s.doors)
+                         + turnstile_links(s.doors))
+                touch = {(p, q) for p, q in links if p in ("T_MH_CL", STRETCH) or q in ("T_MH_CL", STRETCH)}
+                hands = ("carried",) in (b, c)
+                assert touch == {("T_MH", "T_MH_CL"), ("T_MH_CL", "T_MH")} | (
+                    set() if hands else {("T_MH_CL", STRETCH), (STRETCH, "T_MH_CL")}), f"BLUE {b} the clocked door {c}: {touch}"
                 n += 1
-    return [f"MAP21's security post THEN (with the corridor's first stretch to its grille; NOW the post ruined, in the "
-            f"sealed pocket; AFTER ruined, the supplies there): reached in every state of the check, on foot from the "
-            f"machine hall THEN only and "
-            f"back; in {n} configurations (the clocked door and BLUE in every place, every key, the leak at its least "
-            f"and its most) no other link touches it: no frame, far side, key or door there"]
+    for c in (CLOCKED, RED, GREEN, BLUE):
+        s = State(doors={c: ("carried",)}, keys=KEYS, at="T_MH")
+        assert "T_MH_CL" in s.reach() and STRETCH not in s.reach(), f"{NAMES[c]} carried into the corridor's stretch"
+    return [f"MAP21's security post THEN (NOW ruined, in the sealed pocket; AFTER ruined, the supplies there) and the "
+            f"corridor's first stretch to its grille, the goods way between them sealed: reached in every state of the "
+            f"check, the post on foot from the machine hall THEN only and back, the stretch from the post by the turnstile "
+            f"only and back, with empty hands (never with any of the four doors); in {n} configurations (the clocked door and BLUE in every place, every key, the leak at its least "
+            f"and its most) no other link touches them: no frame, far side, key or door there"]
 
 
 def after_lines():

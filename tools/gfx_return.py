@@ -17,6 +17,15 @@ manner (MAP11's walls of look 2, gfx_institute.on_wall; the plate's white enamel
   AJ28RGN  80 by 112 (2026-12-24) the goods lift's doorway of MAP21 shut, on the 13th: its two leaves (on the 15th MAP25's
                      AJMHGL, sealed: both gfx_opendoor_machine.lift_shut)
   AJ28RGL  80 by 160 the wall over it, hung from the corridor's ceiling (CO, shift 48): GOODS LIFT, as MAP21's sign is
+  AJ28RGP, AJ28RSP   (2026-12-28) those two as the post shows them, 276 high: to its ceiling, its floor 20 over the leaves' feet
+  AJ28RSC  96 wide   (2026-12-28) AJ28RSE as MAP25's corridor (256 high) shows it: up to 160, MAP28's ceiling, the same; over
+                     it the corridor's wall with MAP21's sign NO DOORS BEYOND THIS POINT
+  AJ28RNB  96 wide   (2026-12-28) that wall and sign by themselves, over MAP21's open goods way THEN
+  AJ28RDS  64 by 256 (2026-12-28) AJ28RDR shut in MAP21's and MAP25's corridor: the leaf and CALIBRATION at the same heights
+  AJ28RWD  64 by 160 (2026-12-28) MAP25's white shut door (gfx_institute.face) in MAP28's corridor, where MAP21 has frame 103
+  AJ28RCW  64 by 160 (2026-12-28) the corridor's wall in MAP28 (160 high): CO's lowest 160 under its cornice, blue to 120 over
+                     the floor as in MAP21 and MAP25; AJ28RCQ 128 wide, AJINQ2 (the clock, the notice) there; AJ28RDC, the
+                     corridor's side of AJ28RDR there; AJ28RGL, AJ28RWD and AJ28RNP stand on the same wall
   AJ28RNP  128 wide  NO DOORS / PAST THIS POINT, the plate on the corridor's west wall by the turnstile, on the wing's
                      side (CO, the corridor 160 high, hung from its ceiling; shift 32)
 """
@@ -88,14 +97,45 @@ def shut_calibration(old=False):
     return im
 
 
+LOW = 160                                           # MAP28's corridor: its ceiling over its floor (MAP21's and MAP25's: 256)
+CORNICE = 6                                         # the rows of a wall's cornice under the ceiling
+
+
+def low_wall(part, w, shift=0):
+    """w by 160: the Institute's wall `part` (look 2) in a corridor 160 high as it stands in one 256 high, on the floor: its
+    lowest 160, so that CO turns blue at 120 over the floor as in MAP21 and MAP25 (2026-12-28; until then the 256 were
+    hung from the ceiling and it turned blue at 24); the wall's cornice under the ceiling."""
+    base = GI.on_wall(2, part, w, shift)
+    im = Img(w, LOW)
+    im.px = [list(p) for p in base.px[(base.h - LOW) * w:]]
+    for i in range(CORNICE * w):
+        im.px[i] = list(base.px[i])
+    return im
+
+
+def low_notices():
+    """128 by 160: MAP11's clock and notice (gfx_institute.notices, look 2, a quarter to: AJINQ2) in that corridor: the wood
+    as high as there (106), clock and notice between it and the cornice, the notice's lines 9 apart, not 10."""
+    import gfx_clock
+    im = low_wall("LB", 128)
+    src = GI.notices(2, (11, 45))
+    cy = 30                                                             # the middle of what is free over the wood
+    for y in range(-17, 18):                                            # the clock, as it is
+        for x in range(12, 49):
+            if (x - 30) ** 2 + y * y <= 17.5 ** 2:
+                im.px[(cy + y) * 128 + x] = list(src.px[(70 + y) * 128 + x])
+    ground, ink = GI.PLATE[2]
+    im.rect(56, cy - 20, 122, cy + 21, ground)
+    im.frame(56, cy - 20, 122, cy + 21, GI.METAL[2], 1)
+    for k, s in enumerate(("VISITORS", "BY", "APPOINTMENT", "ONLY")):
+        GI.text(im, s, 89 - (len(s) * 6 - 1) // 2, cy - 16 + k * 9, ink, 1)
+    return im
+
+
 def no_doors():
-    """128 by 160: the corridor's wall (CO, look 2, hung from its ceiling at 160) with an enamel plate at eye height:
+    """128 by 160: the corridor's wall (CO, low_wall) with an enamel plate at eye height:
     NO DOORS / PAST THIS POINT, read from the corridor (from the door rest, the rig's doorway, RED's far side)."""
-    base = GI.on_wall(2, "CO", 128, 32)
-    im = Img(128, 160)
-    for y in range(160):
-        for x in range(128):
-            im.px[y * 128 + x] = list(base.px[y * 128 + x])
+    im = low_wall("CO", 128, 32)
     top, bot = 160 - 104, 160 - 64                                      # z 64..104 over the floor
     im.rect(13, top + 1, 117, bot + 1, (60, 60, 64))
     im.rect(12, top, 116, bot, ENAMEL)
@@ -110,12 +150,9 @@ def no_doors():
 
 
 def lift_sign():
-    """80 by 160: the corridor's wall (CO, look 2, from its ceiling at 160) over the goods lift's doorway, MAP21's sign."""
+    """80 by 160: the corridor's wall (CO, low_wall) over the goods lift's doorway, MAP21's sign."""
     import post21
-    base = GI.on_wall(2, post21.LIFT_WAY_PART, 80, 48)
-    im = Img(80, 160)
-    for i in range(80 * 160):
-        im.px[i] = list(base.px[i])
+    im = low_wall(post21.LIFT_WAY_PART, 80, 48)
     GI.plate(im, post21.LIFT_WORDS, 40, 160 - post21.LIFT_HEAD - 15, 2)
     return im
 
@@ -153,6 +190,75 @@ def sealed(out):
     return im
 
 
+def under(low, im, z):
+    """`im` with its lowest `z` rows `low`'s lowest: two pictures of one width that both stand on the floor."""
+    for i in range(z * im.w):
+        im.px[(im.h - z) * im.w + i] = list(low.px[(low.h - z) * low.w + i])
+    return im
+
+
+def no_doors_beyond():
+    """96 by 256: the corridor's wall (CO, shift 16) over the goods way with MAP21's sign NO DOORS BEYOND THIS POINT, on two
+    lines: on one (gfx_institute.sign) it was 161 wide and the way's 96 cut it to "ORS BEYOND THIS" (seen 2026-12-28)."""
+    import post21
+    im = GI.on_wall(2, post21.NO_DOORS[3], 96, 16)
+    ground, ink = GI.PLATE[2]
+    y = im.h - post21.NO_DOORS[5] - 24                                # its foot where the one line's was
+    im.rect(1, y, 95, y + 20, ground)
+    im.frame(1, y, 95, y + 20, shade(ink, 0.8), 1)
+    for k, s in enumerate(("NO DOORS BEYOND", "THIS POINT")):
+        GI.text(im, s, 47 - (len(s) * 6 - 1) // 2, y + 3 + 9 * k, ink, 1)
+    return im
+
+
+def sealed_corridor(out):
+    """MAP25's corridor wall over the sealed goods door: the sign's wall (no_doors_beyond), and up to 160 AJ28RSE as MAP28's
+    corridor shows it under its ceiling."""
+    im = under(unpng(out["textures/AJ28RSE.png"]), no_doors_beyond(), 160)
+    im.rect(0, im.h - 160, 96, im.h - 158, (96, 92, 86))         # the panel's top edge, where MAP28's ceiling cuts it
+    return im
+
+
+def post_face(im):
+    """The goods door's picture `im` as the post shows it, 276 high: the post's floor is 20 over the leaves' feet, its
+    ceiling 256 over that; `im` with 20 more of its concrete under its top edge."""
+    new = Img(96, 276)
+    for y in range(276):
+        src = y - 20 if y >= 24 else y if y < 4 else y + 4         # (the panel's top edge; more of its concrete; the rest)
+        for x in range(96):
+            new.px[y * 96 + x] = list(im.px[src * 96 + x])
+    return new
+
+
+def room_door_shut(out):
+    """The check frame's room's door shut in a corridor 256 high (MAP21 THEN, MAP25): AJ28RDR's sign and leaf, their wall
+    the corridor's of that height."""
+    rd = unpng(out["textures/AJ28RDR.png"])
+    return calibration_plate(rd, under(rd, GI.on_wall(2, "CO", 64, 0), 112))
+
+
+def room_door_low(out):
+    """AJ28RDR as MAP28's corridor shows it: the same leaf and sign, the wall over the doorway's head low_wall's."""
+    rd = unpng(out["textures/AJ28RDR.png"])
+    return calibration_plate(rd, under(rd, low_wall("CO", 64), 112))
+
+
+def calibration_plate(rd, im):
+    """AJ28RDR's (`rd`) plate CALIBRATION at its height over the floor on `im` (gfx_quarter.sign's rows)."""
+    for y in range(33, 45):
+        for x in range(*PLATE_X):
+            im.px[(im.h - 160 + y) * 64 + x] = list(rd.px[y * 64 + x])
+    return im
+
+
+PLATE_X = (32 - narrow_width("CALIBRATION") // 2 - 4, 32 - narrow_width("CALIBRATION") // 2 + narrow_width("CALIBRATION") + 4)
+
+
+def white_door():
+    """MAP25's white shut door (gfx_institute.face on CO, its leaf 96 and the lintel over it) in MAP28's corridor, 160 high."""
+    return under(GI.face(2, "CO", 32, ""), low_wall("CO", 64, 32), 100)
+
+
 def room_door(out):
     sg = unpng(out["textures/AJ28SGN.png"])
     im = Img(64, 160)
@@ -178,9 +284,18 @@ def room_door(out):
 def make(out):
     out["textures/AJ28RDR.png"] = room_door(out).png()
     out["textures/AJ28RSE.png"] = sealed(out).png()
+    out["textures/AJ28RNB.png"] = no_doors_beyond().png()
+    out["textures/AJ28RSC.png"] = sealed_corridor(out).png()
+    out["textures/AJ28RDS.png"] = room_door_shut(out).png()
+    out["textures/AJ28RWD.png"] = white_door().png()
+    out["textures/AJ28RCW.png"] = low_wall("CO", 64).png()
+    out["textures/AJ28RCQ.png"] = low_notices().png()
+    out["textures/AJ28RDC.png"] = room_door_low(out).png()
     gd = goods(out)
     gd.noise(1, 2854)
     out["textures/AJ28RGD.png"] = gd.png()
+    out["textures/AJ28RGP.png"] = post_face(gd).png()
+    out["textures/AJ28RSP.png"] = post_face(unpng(out["textures/AJ28RSE.png"])).png()
     out["textures/AJ28RC3.png"] = LR.calendar("EX", 2, 0, w=32, day="13").png()
     out["textures/AJ28RSG.png"] = calibration().png()
     out["textures/AJ28RSO.png"] = calibration(True).png()                  # (2026-12-20: MAP21 and MAP25's shut doorway)
