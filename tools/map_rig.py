@@ -86,7 +86,7 @@ MOVED = {"P5_P3": "the south gallery runs the hall's width and round the corner 
 SPEC_WALKS.update(P5_P3=6.5, P3_F=1.5, F_W=1)
 
 
-def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=True, name="the rig"):
+def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=True, look=None, name="the rig"):
     """The rig as room of goes `k` with its south-west corner at `at`, its floors over `z`; THEN is t's copy. Builds
     the hall at both times, its box (east of it), time doors, zones, posts, causes, shutters, the way on W (its far
     side, east of x 1424, is the caller's), the boards, the START levers and the neck of the way in (x -32..0: the
@@ -512,6 +512,8 @@ def rig_room(m, t, k, *, at=(0, 0), z=0, ids=IDS, limit=puzzle34.LIMIT, fist=Tru
             pf = g.floor(g.at(p))
             assert g.sees((p[0], p[1], pf + eye), mid), f"{name}: {post}'s plate is not seen from {p}"
 
+    if look:                                    # MAP34's look board (tools/look34.py: the group "rig"); the lab gives none
+        look.rig(first, at, z)
     return {"landing": P(32, 1024), "way": P(1424, 992), "walks": walks, "regions": regions, "zones": zones,
             "spots": spots, "then": zone_then, "neck": NECK, "starts": {"N": NS, "F": FS}}
 

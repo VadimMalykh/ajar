@@ -158,6 +158,8 @@ version "4.10"
 #include "zscript/rig.zs"                 // the rig lab (map RIG): the crew board and its plate
 #include "zscript/rigtest.zs"
 #include "zscript/end.zs"                 // the end room lab (map END): the door of three latches (spec.zs's blast plate made general)
+#include "zscript/map34look.zs"             // MAP34's looks (tools/look34.py): what stands and hangs in them
+#include "zscript/map34looktest.zs"         // ... the look board's views (MODE 2)
 #include "zscript/endtest.zs"
 #include "zscript/uturn.zs"               // the return wall lab (map UTURN): rule N (a shot through a door is nobody's), the levers, its words
 #include "zscript/uturntest.zs"

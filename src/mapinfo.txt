@@ -643,6 +643,7 @@ map MAP34 "Borrowed Time"
 	nocrouch
 	music = "AJM_GAR2"
 	EventHandlers = "AjarThenHandler", "AjarSlowZone", "AjarCrewHud", "Map34Arms", "SpecTest", "RigTest", "EndTest", "Map34Test"
+	EventHandlers = "Map34LookTest"          // the look board's views, MODE 2 (map34looktest.zs)
 }
 
 // The Pair door's demo (tools/map_lab.py): MAP=LAB ./run.sh
@@ -1475,6 +1476,13 @@ DoomEdNums
 	20470 = Map34ArmsShelf            // MAP34 (map34.zs): a place on the hatch's shelf behind the start, showing a weapon he carried
 	20471 = Map34ArmsRack             // ... a place on the rack in the way out: the same, and passing it gives his arms back
 	20472 = Map34ArmsPlate            // ... the plate TEST WING. NO ARMS PAST THIS DOOR.
+	20480 = Map34Dress                // MAP34's looks (tools/look34.py, map34look.zs): what stands and hangs, no bodies
+	20481 = Map34Wheel                // ... the feed's hand wheel
+	20482 = Map34Bones                // ... the creature's bones
+	20483 = Map34FarBoard             // ... the crew board on the rig's far wall
+	20484 = Map34Leak                 // ... what drips in the slow hall
+	20486 = Map34DressFar             // ... one that reaches further than 64
+	20485 = Map34ArmsShow             // ... a weapon on the hatch's shelf or the rack, full size
 }
 
 // The return wall lab (tools/map_uturn.py; src/zscript/uturn.zs the lever and the words, uturntest.zs the

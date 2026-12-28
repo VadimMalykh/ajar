@@ -55,6 +55,7 @@ import gfx_institute
 import map_end
 import map_pdox as lab
 import map_rig
+import look34
 import map_spec
 import puzzle34
 from ajarthen import Times, CLOCK_ONLY, CLOCK_TRIM
@@ -67,6 +68,8 @@ OFF = 8192
 AT = (64, 2048)                     # the AjarThen thing: THEN is past y 2048 + OFF / 2 = 6144
 HALF = AT[1] + OFF / 2
 t = Times(m, off=(0, OFF), at=AT)
+LOOK34 = look34.chosen(m)            # the level's look (AJAR_LOOK34, tools/look34.py: unset look 2; 0: None, the plain level)
+part = LOOK34.part if LOOK34 else lambda group: None
 RUN = 16                            # running, a tic (PLAN.md: "Running (16 a tic)")
 SEC = 35
 START = (256, 64)                   # the lab's own start, on room 2's near side
@@ -288,7 +291,9 @@ assert NECK4[1] == 3664 and Z4 == Z3 - 64, "the specimen is come into by a drop 
 _f = len(m.polys)
 m.sector(rect(*NECK4), floor=Z4, ceil=Z4 + 160, light=190, color=map_spec.HALL)
 SPEC = map_spec.spec_room(m, t, 4, at=(SX, SY), z=Z4, frame=101, n=1, zone_y=NECK4[1] + 16 - SY, landing=LANDING4,
-                          drop=DROP4, keep_arms=True, name="MAP34: the specimen")
+                          drop=DROP4, keep_arms=True, look=part("spec"), name="MAP34: the specimen")
+if LOOK34 and LOOK34.groups["spec"]:
+    LOOK34.part("spec").restyle(_f, _f + 1, {map_spec.HALL: ("place", 160)})           # (the neck)
 built("the specimen", _f, SPEC["zones"][:1] + [SPEC["then"], tuple(v + (-64 if i < 2 else 64) for i, v in enumerate(SPEC["zones"][1]))])
 LIMBO4 = (SX + map_spec.LIMBO[0], SY + map_spec.LIMBO[1], SX + map_spec.LIMBO[2], SY + map_spec.LIMBO[3])
 assert SPEC["zones"][0][1] == ZONE3_NOW[3], "room 3 and the specimen meet 16 past the drop"
@@ -309,7 +314,7 @@ RIG_IDS = dict(cause=dict(stair=51, b1=52, b2=53, span=54), tag=dict(stair=51, b
                start=dict(N=67, F=68))
 assert Z4 == Z5 + 64
 _f = len(m.polys)
-RIG = map_rig.rig_room(m, t, 5, at=(RX, RY), z=Z5, ids=RIG_IDS, fist=False, name="MAP34: the rig")
+RIG = map_rig.rig_room(m, t, 5, at=(RX, RY), z=Z5, ids=RIG_IDS, fist=False, look=part("rig"), name="MAP34: the rig")
 RIG_BOX = (RX + 1760 - 64, RY + 1088 - 64, RX + 1952 + 64, RY + 1280 + 64)
 built("the rig", _f, RIG["zones"] + [RIG["then"], RIG_BOX])
 RIG_MODEL = puzzle34.check(RIG["walks"], say=lambda s: None, name="MAP34's rig as built")
@@ -334,7 +339,7 @@ assert min(b[2] - b[0] for b in (PASS_A, PASS_B)) >= 64 and min(b[3] - b[1] for 
 
 # === the end (the end room lab's room) ======================================================================
 _f = len(m.polys)
-END = map_end.end_room(m, (EX, EY), z=ZE, frame=106)
+END = map_end.end_room(m, (EX, EY), z=ZE, frame=106, look=part("end"))
 # the glass's tunnel cut behind the portal lines of frame 106 and of RED's far side, one door at each end of it
 # (ajarmap.cut_behind: GLES drew its sill into the door)
 _x1, _y1, _x2, _y2 = map_end.WINDOW
@@ -375,6 +380,17 @@ m.line((DX1, EXIT_Y - 56), (DX2, EXIT_Y - 56), mid="AJEXIT", exact=True)
 built("the way out", _f)
 assert not any(s.get("id") == EXIT_TAG for i, s in enumerate(m.sectors) if i != leaf)
 assert DX2 - DX1 >= 48 and RACK[0] == WAY_OUT[2] and RACK[1] > WAY_OUT[1] and RACK[3] < WAY_OUT[3]
+
+
+# the joins' look (the hatch, the passages, the start room, the way out and its rack)
+JOINS = part("joins")
+if JOINS:
+    _p = {OUT: ("place", 152), None: ("place", 152), 0xE8E0D0: ("place", 208), 0xC8B898: ("place", 208)}
+    for _n in ("the hatch", "passage 4-5", "passage 5-end", "the way out"):
+        JOINS.join(*ROOMS[_n][:2], _p)
+    JOINS.hatch(((HATCH[0] + HATCH[1]) / 2, 0), STORE)
+    JOINS.rack(RACK[0], RACK[1], RACK[3], ZE)
+    JOINS.done()
 
 
 # === the level as a whole ===================================================================================

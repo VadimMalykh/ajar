@@ -76,7 +76,8 @@ ON_WALL = {20043, 20045, 20047, 20048, 20051, 20052, 20053, 20071, 20165, 20171,
 # the eve's and the study's furniture (eve27.zs, eve27body.zs, study27.zs; in MAP23's specimen room THEN, spec23.py): pictures
 # that nothing touches, half a unit off a wall some of them; only 20302, their unseen solid block, has a body (args[2]),
 # and it may touch the wall it stands against (9800: Doom's point light, no body either)
-FURNITURE = {9800, 20300, 20301, 20320, 20321, 20322, 20330, 20331, 20332, 20333, 20334, 20335}
+FURNITURE = {9800, 20300, 20301, 20320, 20321, 20322, 20330, 20331, 20332, 20333, 20334, 20335,
+             20480, 20481, 20482, 20483, 20484, 20485, 20486}      # (MAP34's looks: map34look.zs, no bodies)
 RADIUS = {20098: 6, 20213: 10, 3002: 30, 58: 30, 69: 24, 3003: 24, 3005: 31, 67: 48, 68: 64, 71: 31, 66: 20, 16: 40, 20462: 20, 20464: 40}
 for t in m.things:
     x, y = t["x"], t["y"]
