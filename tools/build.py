@@ -250,7 +250,7 @@ def sprite_clashes(path):
                   {k for k, w in whence.items() if len(w) > 1})
 
 
-# The checks of the package (sprite_clashes, tools/squarecheck.py, tools/doorfacecheck.py) read the package and the
+# The checks of the package (sprite_clashes, tools/squarecheck.py, streetcheck.py, doorfacecheck.py) read the package and the
 # tools' code alone: a package whose entries (name, CRC, size) are all those of one they passed on, with tools/ and the
 # image as they were then, passes again, and their lines are printed as they were (build/cache-checks.json; not with
 # AJAR_NOCACHE). The key is taken before the checks run and again after them: they are kept only when it is the same
@@ -279,7 +279,7 @@ except (OSError, ValueError):
     _passed = []
 _was = None if buildcache.off() else next((e for e in _passed if e["key"] == _key), None)
 if _was:
-    print(f"kept: the checks of the package (sprite_clashes, squarecheck, doorfacecheck) passed on these entries, with "
+    print(f"kept: the checks of the package (sprite_clashes, squarecheck, streetcheck, doorfacecheck) passed on these entries, with "
           f"these tools, on {_was['when']}; what they printed then:")
     sys.stdout.write("".join("    | " + line + "\n" for line in _was["lines"]))
     timed("the checks (kept)", _t)
@@ -313,6 +313,14 @@ else:
         sys.exit(f"squarecheck: the square with the bus differs from the reference (above; exit {_code}): "
                  "the package is written, the build fails")
     timed("squarecheck", _t)
+    # The High Street is one place too, in MAP29 by day and in MAP30 on the 14th (tools/streetcheck.py, the same comparison
+    # on the street; PLAN.md, "The same places that differ between maps", 2026-12-28).
+    _t = time.time()
+    _code = _check([os.path.join(root, "tools", "streetcheck.py"), out, "--strict"])
+    if _code:
+        sys.exit(f"streetcheck: the High Street differs between MAP29 by day and MAP30 (above; exit {_code}): "
+                 "the package is written, the build fails")
+    timed("streetcheck", _t)
     # A door leaf's face is one picture as wide as the leaf (Vadim, MAP20's back stair, 2026-12-18: the 64 steel leaf
     # begun again and cut on a 96 door; tools/doorfacecheck.py): a face whose picture repeats, is cut or is laid from
     # elsewhere than its edge fails the build. About 5 seconds.
