@@ -1698,6 +1698,8 @@ def make_all():
     gfx_wrecks33.make(out)
     import gfx_asyouwere                                         # MAP30: the plates over the bus's doors at the stop
     gfx_asyouwere.make(out)
+    import gfx_sametown                                          # MAP29, MAP30: one place, one look (the dock's gate, ...)
+    gfx_sametown.make(out)
     import gfx_oldhall                                           # MAP30: the old hall AFTER, MAP01's hall forty years on
     gfx_oldhall.make(out)
     import after30                                               # MAP30: AFTER's own look, Left standing (AJAR_AFTER30=0: none)

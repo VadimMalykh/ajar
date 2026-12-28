@@ -281,6 +281,8 @@ class Map30Test : EventHandler
 		pp.CheckUse();
 		pp.player.cmd.buttons = 0;
 	}
+	// the shelter's brass door by day: MAP22's lock's words, said by the engine (they are in the log), by voice `tid`
+	int BrassTried(int tid) { let v = AjarThenLocked(level.CreateActorIterator(tid, "AjarThenLocked").Next()); return v && v.args[0] == 47 ? v.tried : -1; }
 	void UseBy(Actor mo, int id) { h.said = ""; h.UseFrame(F(id), mo); }
 
 	// --- the tic --------------------------------------------------------------------------------------------------
@@ -860,6 +862,11 @@ class Map30Test : EventHandler
 			else if (T() == 6)
 			{
 				Check("rustedThenAsEver", h.said == "Rusted to its frame." && F(127).door.IsOld(), h.said);
+				h.said = ""; Pose(mo, 2496, 540 + OFF, 270); PressUse(mo);      // the shelter's brass door THEN answers as MAP22's
+			}
+			else if (T() == 7)
+			{
+				Check("brassDoorAnswersThen", h.said == "" && BrassTried(3441) == 1, String.Format("said '%s'; the lock's words said %d times", h.said, BrassTried(3441)));
 				Next();
 			}
 			break;
@@ -1203,7 +1210,7 @@ class Map30Test : EventHandler
 		switch (step)
 		{
 		case 0:
-			Check("hoursBoardsThenOnly", CountOf("Map29Hours") == 4 && CountOf("Map29Hours", T_T) == 4,
+			Check("hoursBoardsThenOnly", CountOf("Map29Hours") == 5 && CountOf("Map29Hours", T_T) == 5,
 				String.Format("%d, THEN %d", CountOf("Map29Hours"), CountOf("Map29Hours", T_T)));
 			Check("frameBPlates", LinesWith("AJ29B4P") == 1 && LinesWith("AJ30BPN") == 1 && LinesWith("AJ30BPA") == 0,
 				String.Format("THEN %d NOW %d AFTER %d (R3 taken: Doom's wall)", LinesWith("AJ29B4P"), LinesWith("AJ30BPN"), LinesWith("AJ30BPA")));

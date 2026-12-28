@@ -79,6 +79,7 @@ PLACES = [
 # other map at a time is compared with the reference at that time.
 REFS = {NOW: "MAP22", THEN: "MAP22", BEFORE: "MAP30", AFTER: "MAP30"}
 
+REACH = (-700, -1000, 700, 520)                   # what of a map is read, the common frame (tools/streetcheck.py has its own)
 BUS = (-400, 0, 400, 144)                       # the bus's footprint, the common frame
 # The area: the square's ground (west wall x -512, the museum; south fence y -640; east x 224), the shelter's pavement,
 # the strips before the bus's faces, the pockets and the lane (x -640..640, y -48..448), the gate's passage and the
@@ -142,9 +143,8 @@ OWN = [
     ("MAP22", NOW, (424, 440, 504, 456), "MAP22 NOW's depot gate's sill 56, 8 over THEN's: a big one's bones killed THEN "
                                          "in the lane are a step NOW (map_dayreturn, the depot)"),
 ] + [(mp, when, box, why) for when in (NOW, THEN) for mp, box, why in (     # MAP30's (task square-30), at both times
-    ("MAP30", (280, -216, 520, -200), "MAP30's shelter's back wall: the brass door with LINE 6 over it, where AFTER "
-                                      "starts, and the town plan, by day new, NOW forty years old (AJ30M), for the "
-                                      "reference's timetable and steel"),
+    ("MAP30", (350, -216, 520, -200), "MAP30's town plan on the shelter's back wall east of the brass door, by day new, "
+                                      "NOW forty years old (AJ30M), for the reference's timetable and steel"),
     ("MAP30", (504, -192, 520, -40), "MAP30's route board: its three lines' lamps and their names (AJ30N), the doors "
                                      "of the bus, for the reference's eight"),
     ("MAP30", (40, -664, 184, -648), "MAP30's gateway open at every time (the street walked): no gate THEN, no panel NOW"),
@@ -162,15 +162,13 @@ OWN = [
                                               "medikits (task map30-street; map_asyouwere FIRST_AID_FRONT)"),
     ("MAP29", THEN, (-516, -404, -508, -332), "MAP29's museum door shut, no key here: MAP28's face without MAP22's "
                                               "lock plate (AJ28DMD)"),
-    ("MAP29", THEN, (284, -212, 356, -204), "MAP29's shelter's brass door shut, no key here: MAP28's face without "
-                                            "MAP22's lock plates (AJ28DBD)"),
+    ("MAP29", NOW, (284, -248, 356, -176), "MAP29 NOW's shelter's brass doorway open, the way up to its way out (played "
+                                          "2026-12-24; stone in MAP22 NOW), and the light and lamp in it"),
     ("MAP29", NOW, (-452, -660, -380, -636), "MAP29 NOW's kiosk open: its door gone, its shutter rusted and half "
                                              "fallen, the third counted secret inside (map_secondfix KIOSK_GAP)"),
     # MAP28's (task square-28; set aside since the squares' join, 2026-12-13): the last bus's night, its doors locked
     ("MAP28", THEN, (-388, -644, -316, -636), "MAP28's kiosk's paper: the 13th's (AJ28DKP), the level's date, for "
                                               "MAP22's day's paper (AJJ1P07)"),
-    ("MAP28", THEN, (284, -212, 356, -204), "MAP28's shelter's brass door, LINE 6 over it, no lock plates (AJ28DBD): "
-                                            "the level's door, the way to the night room is its puzzle's"),
     ("MAP28", THEN, (-516, -404, -508, -332), "MAP28's museum door, locked for the night, without MAP22's lock plate "
                                               "(AJ28DMD)"),
     ("MAP28", THEN, (392, -215, 408, -199), "MAP28's NightClock on the stop's post: the level's clock, the hours of "
@@ -187,11 +185,8 @@ OWED = {
     # square-29, MAP30 NOW and THEN in task square-30, MAP28 THEN in square-28 (struck in the squares' join, as MAP29
     # NOW's bus body: MAP22 NOW's and MAP10's two plain panels beside their frames in doors 2 and 7 were carried down
     # from the strip's sky by their wall hook, 80 rows off, and MAP30 NOW had copied them; mended there): all struck,
-    # what is left is the level's own (OWN). Empty but for MAP29's light (below): since the squares' join the build runs the check (tools/build.py,
+    # what is left is the level's own (OWN). Empty: since the squares' join the build runs the check (tools/build.py,
     # --strict), and a difference not listed here fails it
-    # MAP29 NOW, since its end is at the shelter (task map29-end-now, 2026-12-23): one light, thing 9800, at the shelter's
-    # brass doorway, open here (stone in MAP22 NOW: a door place, set aside), the way up to the level's way out. The rough version's; the finished one gives it a fixture or strikes it with this.
-    ("MAP29", "NOW", "dressing"): "the light at the shelter's open doorway, the way to MAP29's way out (rough version)",
 }
 
 # --- what is not dressing (RULES "play", "door places") ------------------------------------------------------------
@@ -300,7 +295,7 @@ class Level:
         self.V = [(v["x"] - ox, v["y"] - oy) for v in t["vertex"]]
         self.S = t["sector"]
         self.SD = t["sidedef"]
-        reach = (-700, -1000, 700, 520)
+        reach = REACH
         self.lines = []
         for li, ld in enumerate(t["linedef"]):
             a, b = self.V[int(ld["v1"])], self.V[int(ld["v2"])]

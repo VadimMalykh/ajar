@@ -300,7 +300,12 @@ t.frame(*MOUTHS[NOW, 2], (0, 1), 101, plate="jamb")     # (MAP10's two frames in
 t.frame(*MOUTHS[NOW, 7], (0, -1), 102, plate="jamb")
 t.frame(*MOUTHS[NOW, 4], (0, 1), 104)
 # door 3: GREEN's far side at both times, shut for good (there is no GREEN here)
-t.far(*MOUTHS[NOW, 3], (0, 1), GREEN)
+# (THEN its face is the bus's own folding door shut in the bus's trim, as MAP29's by day and MAP30's THEN: a door place
+# that does not work looks the same in every map at one time; task same-town, 2026-12-28. NOW GREEN's, as MAP10's)
+t.far(*MOUTHS[NOW, 3], (0, 1), GREEN, then=dict(blank="AJ29BO", trim=("AJTRIM", "AJTRIMF")))
+_r = m.sectors[-2]                      # (THEN's recess, made last with its stub: by day lit as the folding doors there, 234)
+assert _r["light"] == 176 and _r["ftex"] == "AJTRIMF", _r
+_r["light"] = 234
 
 # The kiosk NOW (MAP10's secret), seen through bars: shoot its bell. THEN it is shut: its door a plain wall, the
 # same room behind its window, bare, and nothing to do in it. At both times a roll shutter behind the bars (8 of bars,

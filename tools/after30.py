@@ -125,6 +125,13 @@ KIND_OTHER = dict(AJ30GB="sign")
 for _n, _k in KIND_OTHER.items():
     assert _n not in KIND, _n
     KIND[_n] = _k
+# the shelter's brass doorway stopped with Doom's stone (task same-town, 2026-12-28: map_asyouwere BRASS_AFTER, the
+# game's brass AJXA under a name of the town's own, so that the bus's places and the frames keep theirs), and the store's
+# dock's gate (gfx_sametown: AJ30GKN, NOW's, 128 by 192). Drawn after all the names above (make1)
+KIND_TOWN = dict(AJ30XA="trim", AJ30GKN="sign", AJ4A1="wall", AJ4E1="flat")     # (AJ4*1: the archway's passage)
+for _n, _k in KIND_TOWN.items():
+    assert _n not in KIND, _n
+    KIND[_n] = _k
 TILED = {"AJBDA": 128, "AJBDB": 128, "AJBDC": 128}      # pictures wider than 64 drawn at their kind's width all the same
 # pictures not 64 wide (kept at their own width; tools/gfx_after30.py checks this list against the pictures)
 NOT64 = {"AJ29MF": 672, "AJ29CN": 256, "AJ29RA": 128, "AJ29RN": 128, "AJ29VG": 192, "AJ29NB": 80, "AJ29IC": 16,
@@ -134,6 +141,7 @@ NOT64 = {"AJ29MF": 672, "AJ29CN": 256, "AJ29RA": 128, "AJ29RN": 128, "AJ29VG": 1
          "AJ22BEN": 32, "AJ22BLN": 32, "AJ22BIN": 24, "AJYSD3": 96, "AJYSE3": 80,
          "AJQDF": 96,           # (the depot's porch's edge: its 96 front, gfx_square.DEPOT_FASCIA_W)
          "AJQPD": 8,
+         "AJ30GKN": 128,
          "AJ30GB": 128}            # (the depot's porch's posts: 8 by 128, gfx_squarefix.post)
 FLATS = {n for n, k in KIND.items() if k in ("flat", "street")}
 WIDTH1 = {"front": 512, "stone": 512, "render": 512, "back": 512, "wall": 256, "fence": 256, "flat": 256, "street": 256}
@@ -142,7 +150,7 @@ CODES = {"AJ9YB1": "9YB", "AJ9YP1": "9YP", "AJ4Y1W": "4YW", "AJ28DKB": "DKB", "A
          "AJ22FQN": "FQN", "AJ22HQN": "HQN", "AJ22FSN": "FSN",
          "AJ22BRN": "1BR", "AJ22BFN": "1BF", "AJ22BSN": "1BS",
          "AJ22BEN": "1BE", "AJ22BLN": "1BL", "AJ22BIN": "1BI", "AJ22BTN": "1BT", "AJ22BKN": "1BK",
-         "AJRAIL": "RAL", "AJ30GB": "OGB"}
+         "AJRAIL": "RAL", "AJ30GB": "OGB", "AJ30XA": "BXA", "AJ30GKN": "GKN"}
 
 
 def code(n):

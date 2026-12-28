@@ -123,7 +123,7 @@ Ids of this map: line ids 205 (VIOLET's far side), 190, 590 (way_home), 500 (squ
 doorway: NOW's frame end, THEN's far end), GATE_ID 2994, the patterns 150, 151, 152 and the bays 104, 102, 105 (stage 2;
 gone in the fourth version: see map_secondfix_v4 for its ids);
 sector tags OUTDOOR_TAG 2990, VAULT_DOOR_TAG 2992, NOW_SKY_TAG 2988 (NOW's square: its own night), DOOR4_SHUT_TAG 2989
-(door 4's shutter THEN); thing ids LAMP_TID 2991, VOICE_TID 2996, SHEET_TID 2997 (BENCH_TID 2995, PORCH_BENCH_TID 2998
+(door 4's shutter THEN); thing ids LAMP_TID 2991, VOICE_TID 2996, SHEET_TID 2997 (BENCH_TID 2995, SHELTER_VOICE_TID 2999, PORCH_BENCH_TID 2998
 and the stands 301, 302, 303 until the fourth version). PUZZLE: stage 2. The second version (2026-12-11): line ids SITE_FRAME 160 (its
 AjarFrame thing the same), 270 (the call office's stray place: ajarmap.STRAY_ID), 271 (the cold store's, the third version); sector tags TRESTLE_TAG 2982 (the
 trestle's 3D floor), CALL_DOOR_TAG 2983 (the call office's front door), WELL_GATE_TAG 2984 (the light well's bolted
@@ -172,6 +172,7 @@ import gfx_exchange
 import gfx_square
 import pinkyard22
 import square22
+import ajarthen
 import backrooms as XR
 import map_secondfix_v4 as V4
 
@@ -341,6 +342,9 @@ DOOR4_TRIM = ("AJTRIM", "AJTRIMF")
 DOOR4_STUB = 80
 
 
+DAY_LIPS = []           # the lips before bus 10's blinds THEN (sector indices)
+
+
 def then_doorway_end(a, b):
     """THEN's end of the turn's doorway in door 4's mouth a-b (the bus's south face, the doorway going north into the
     bus): the opening 8 deep, the shutter 8 deep (ceiling on its floor, tag DOOR4_SHUT_TAG, the dark bus on its face),
@@ -386,8 +390,9 @@ WICKET_WINDOW = "AJDWK0"                # a workshop window of the depot's (gfx_
 KIOSK_PAPER = "AJJ1P07"                 # the paper on the kiosk's front, MAP22's THEN (MAP28's AJ28DKP until 2026-12-13)
 KIOSK_PLACARD = "AJJ1KL0"               # MAP22's shutter handle's plate on the fence east of the canopy: here a picture
 MUSEUM_DOOR = ((-512, -400), (-512, -336))  # the museum's door shut in its frame (a sector 16 deep closed on its floor,
+SHELTER_VOICE_TID = 2999                # what the shelter's brass door says (then.zs AjarThenLocked; by day map29.zs EndWait)
 SHELTER_DOOR = ((352, -208), (288, -208))   # as MAP22's), and the shelter's brass door the same; no key here: their faces
-                                            # without lock plates (MAP28's AJ28DMD, AJ28DBD)
+                                            # (MAP28's AJ28DMD, without lock plate, and AJ28DBD, MAP22's own)
 BENCHES_SQ = square22.BENCHES[:2]      # the square's two benches (box, back): y -400..-368, facing the bus (north)
 BENCHES_LANE = square22.BENCHES[2:]    # the lane's two, y 304..336, facing the bus (south): the place's
 BUS_HEAD_TAG = 2940                     # bus_body's heads' 3D floors: tags from here on (none of MAP29's own)
@@ -412,13 +417,13 @@ def bench_faces(benches):
         square22.lay_bench(m, ZB(box), back, now=False)
 
 
-def shut_door(a, b, into, tex):
+def shut_door(a, b, into, tex, **k):
     """A door shut in its frame (MAP22's museum door and shelter's brass door THEN, closed): a sector 16 deep `into`
-    the wall, closed on its floor, its face `tex` the upper of the mouth a-b; nothing behind it."""
+    the wall, closed on its floor, its face `tex` the upper of the mouth a-b; nothing behind it. `k`: the face's line's (USE at it)."""
     off = lambda p: (p[0] + into[0] * 16, p[1] + into[1] * 16)
     m.sector([Z(a), Z(b), Z(off(b)), Z(off(a))], floor=0, ceil=0, light=LT, wall="AJTRIM", ftex="AJTRIMF",
              ctex="AJTRIMF")
-    m.line(Z(a), Z(b), upper=tex, exact=True)
+    m.line(Z(a), Z(b), upper=tex, exact=True, **k)
 
 
 def square():
@@ -482,7 +487,9 @@ def square():
         m.line(Z(a), Z(b), upper=SQ.EDGE["shelter"], exact=True)
     SQ.piece(m, (448, -208), (512, -208), mid=SQ.TIMETABLE2)       # MAP28's sheet, MAP22's rows (AJ28DT4 until 2026-12-11)
     m.cut(*map(Z, SHELTER_DOOR))
-    shut_door(*SHELTER_DOOR, (0, -1), SQ.BRASS_SKIN)                # the brass door to MAP22's stair, shut
+    # the brass door to MAP22's stair, shut; USE at it says so, as at MAP28's (its plates 3 and 4 are MAP22's keys', none here)
+    shut_door(*SHELTER_DOOR, (0, -1), SQ.BRASS_SKIN, special=130, args=(SHELTER_VOICE_TID,), playeruse=True, repeatspecial=True)
+    m.thing(*Z((320, -176)), ajarthen.LOCKED_T, id=SHELTER_VOICE_TID)
     for i in range(8):
         p, q = Z((512, -56 - 16 * i)), Z((512, -72 - 16 * i))
         m.cut(p, q)
@@ -530,7 +537,8 @@ def square():
     doors[7], doors[8] = north
     for n, (a, b) in sorted(doors.items()):
         if n != 4:
-            SQ.blind(m, a, b, (0, 1) if n <= 6 else (0, -1), LT + 10, 0)
+            DAY_LIPS.append(len(m.sectors))             # (its lip brightens with the morning: outdoor())
+            SQ.blind(m, a, b, (0, 1) if n <= 6 else (0, -1), LT + 10, 0, **(SQ.DEAD_BRASS if n == 6 else {}))
             plain(a, b)
     # door 4: LINE N4, its blind up: THEN's end of the fixed doorway onto NOW's square (THE TURN'S DOORWAY, below).
     # Through the night it shows what it showed before: an opening 8 deep into the dark bus, its far wall in shadow
@@ -1012,6 +1020,9 @@ FITTERS_BENCH = (1040, -752, 1072, -640)
 SHEET = dict(x=1071, y=-696, angle=180, height=10)      # (over the bench's top at 32: 42..85 over the floor)
 
 
+DOCK_REVEAL, GATE_THICK = 4, 8          # the dock's gate: behind the front's line, a leaf's thickness
+
+
 def store():
     ft, fs = len(m.things), len(m.sectors)
     dock = (-512, 1520, 384, 1840)
@@ -1040,7 +1051,18 @@ def store():
           [((1048, y, 1072, y + 8), dict(floor=96, ftex="AJ8WD3", side="AJ8WD3")) for y in (-1080, -984, -888, -776)])
     # the trade entrance: the dock doorway from the street (128 wide), and from the dock into the shop
     y1, y2 = DOCK_DOOR
-    m.sector(rect(1984, y1, WF, y2), floor=0, ceil=192, light=LT, wall="AJTRIM", ftex="AJ8FK3", ctex="AJTRIMF")
+    # its gate (task same-town, 2026-12-28; gfx_sametown AJ30GK*): two leaves of boards folded back into the passage, each
+    # a body GATE_THICK thick along its jamb, 112 clear between them, the way open at every hour of this level; MAP30
+    # THEN, at 15.30, has them shut. Their hours beside it: V4.HOURS_BOARDS. The doorway takes the morning's light
+    k = dict(floor=0, ceil=192, light=LT, wall="AJTRIM", ftex="AJ8FK3", ctex="AJTRIMF", id=OUTDOOR_TAG)
+    gx, d = WF - DOCK_REVEAL, GATE_THICK
+    m.sector(rect(gx, y1, WF, y2), **k)
+    m.sector(rect(1984, y1 + d, gx, y2 - d), **k)
+    for a, b, face in ((y1, y1 + d, "AJ30GKL"), (y2 - d, y2, "AJ30GKR")):
+        m.sector(rect(1984, a, gx, b), **dict(k, floor=192, side="AJ30GKE"))
+        y = b if a == y1 else a
+        m.line((1984, y), (gx, y), lower=face)
+        m.cut((1984, y), (1984, a + b - y))
     over((WF, y1), (WF, y2), STORE)
     over((1984, y1), (1984, y2), "AJ8K3")
     (a1, b1), (a2, b2) = SHOP_DOOR
@@ -1139,10 +1161,10 @@ def site():
         m.line(p, q, dontdraw=True)
     # the hoarding: a body 16 deep and 144 high along the front, the fence's panels and the notice on it; the squeeze
     # through it (a panel gone: its neighbours broken, AJ29HA south of it and AJ29HB north; the scaffold board stood
-    # against that is SITE_PLANK, drawn with the street)
+    # against that is SITE_PLANK, drawn with the street); over its two ends the houses' front (as MAP30's: same-town)
     g1, g2 = SITE_GAP
-    m.sector(rect(x2, y1, WF, g1), floor=144, light=LT, ftex="AJTRIMF", wall=FENCE, side=FENCE, **OPEN)
-    m.sector(rect(x2, g2, WF, y2), floor=144, light=LT, ftex="AJTRIMF", wall=FENCE, side=FENCE, **OPEN)
+    m.sector(rect(x2, y1, WF, g1), floor=144, light=LT, ftex="AJTRIMF", wall=HOUSES_W, side=FENCE, **OPEN)
+    m.sector(rect(x2, g2, WF, y2), floor=144, light=LT, ftex="AJTRIMF", wall=HOUSES_W, side=FENCE, **OPEN)
     gap = len(m.sectors)
     ajarmap.squeeze(m, (WF, g1), (WF, g2), (-1, 0), PAVE)
     m.sectors[gap].update(ceil=SKY_TOP, ctex="F_SKY1", light=LT - 30, wall=FENCE, side=FENCE)    # a slot open to the sky
@@ -1215,7 +1237,7 @@ def exchange():
         m.line((2436, y), (2440, y), mid="AJTRIM", dontpegbottom=True)     # the door's track
     m.line((CALL_BOX[0], a[1]), (CALL_BOX[0], b[1]), upper=CALL_LOOK["wall"], dontpegtop=True)
     m.cut((EF, -880), (EF, -816))
-    m.line((EF, -880), (EF, -816), mid=SIGN_EX)                           # its sign, hung under the porch's edge
+    m.line((EF, -880), (EF, -816), mid=SIGN_EX, upper=EXCH, dontpegtop=True)      # its sign, hung under the porch's edge
     x2a, x2b = XR.X2_OUT[1], XR.X2_OUT[3]                            # X2's way out (map_secondfix_v4): MAP30's front
     front(EF, -1104, x2a, EXCH, windows=(-1088,), win=EXCH_WIN)         # THEN there, its window at -1024 gone
     front(EF, x2b, y1, EXCH)
@@ -1487,13 +1509,19 @@ def safe_deposit():
     cut_line(*GREAT_DOORS, mid=GREAT_IN, exact=True)
     ajarmap.squeeze(m, P(-16, 208), P(-16, 256), (1, 0), PAVE)            # the wicket: empty hands only
     m.line(P(0, 208), P(0, 256), upper=LOOK1["wall"], dontpegtop=True)
-    m.line(*WICKET, upper=FACADE, dontpegtop=True)
+    # (the front's stone under the porch laid from the sky's edge as the rest of the front, as MAP30's since its porch was
+    # made: top-pegged it starts at the porch's soffit, 384 higher in the picture; task same-town, 2026-12-28)
+    m.line(*WICKET, upper=FACADE, dontpegtop=True, sideuser={"offsety_top": float(SKY_TOP - 128)})
+    for a, b in ((48, 64), (192, 208), (256, 280), (360, 416)):
+        cut_line(P(-16, a), P(-16, b), mid=FACADE, sideuser={"offsety_mid": float(SKY_TOP - 128)})
     # the front: the doors under the porch, the sign hung under its edge, the stone front either side
     cut_line(P(-16, 64), P(-16, 192), mid=GREAT_OUT, exact=True)
+    # (the sign's line before the porch's edge, which it lies on: the lamps' pools cut it, and each piece takes the first
+    # line laid that it lies on. Laid after it until task same-town, 2026-12-28, the sign was in no build since the pools)
+    cut_line(P(-96, 64), P(-96, 192), mid=SIGN_SD, upper=FACADE, dontpegtop=True, exact=True)
     m.line((PORCH[0], PORCH[1]), (PORCH[0], PORCH[3]), upper=FACADE, dontpegtop=True)
     for yy in (PORCH[1], PORCH[3]):
         m.line((PORCH[0], yy), (PORCH[2], yy), upper=FACADE, dontpegtop=True)
-    cut_line(P(-96, 64), P(-96, 192), mid=SIGN_SD)
     cut_line((EF, SD_N), (SD_FRONT, SD_N), mid=HOUSES_E)
     cut_line((EF, STREET_S), (SD_FRONT, STREET_S), mid=HOUSES_W)
     cut_line((WF, STREET_S), (EF, STREET_S), mid=HOUSES_W)
@@ -1743,7 +1771,7 @@ def morning():
     (x, y1), (_, y2) = AID
     m.sector(rect(x - 32, y1, x, y2), floor=40, ceil=120, light=LT - 16, wall="AJTRIM", ftex="AJTRIMF", ctex="AJTRIMF")
     m.cut(*AID)
-    m.line(*AID, upper=AID_TEX, lower=AID_TEX, dontpegtop=True, dontpegbottom=True, exact=True)
+    m.line(*AID, upper=AID_TEX, lower=AID_TEX, dontpegtop=True, dontpegbottom=True, exact="lower")
     # the consignment: MAP08's crate by the dock's south wall, opened, stencilled
     x1, y1, x2, y2 = CRATE
     for i, poly in enumerate(m.polys):
@@ -2267,10 +2295,17 @@ CLOSING_STRIPS, BUS_SECTORS, FEET, FRONTS = sky_rule()
 # =================================================================================================================
 def outdoor():
     """(The bus's body, its door rooms and the stub under the sky since the bus is a block, task square-29: not the
-    square's ground, their light their own as before, by night and by day.)"""
+    square's ground, their light their own as before, by night and by day. Since task same-town, 2026-12-28, the day
+    reaches what stands open to it as well, as in MAP22 THEN and MAP30 THEN: the square's roofed pieces (the shelter, the
+    kiosk's canopy, the museum's and the depot's porches) and the lips before the bus's folding doors.)"""
     n = 0
+    x1, y1 = Z((-640, -640))
+    x2, y2 = Z((640, 448))
     for i, s in enumerate(m.sectors):
-        if s["ctex"] == "F_SKY1" and not is_now(i) and not s.get("d_bus") and not s.get("d_bus_stub"):
+        roofed = (s["ctex"] in ("AJJ1SC", "AJBOARD") and s["ceil"] == 128
+                  and all(x1 <= p[0] <= x2 and y1 <= p[1] <= y2 for p in m.polys[i]))
+        if (s["ctex"] == "F_SKY1" and not is_now(i) and not s.get("d_bus") and not s.get("d_bus_stub")
+                or roofed or i in DAY_LIPS):
             if not s["id"]:
                 s["id"] = OUTDOOR_TAG
             elif s["id"] != OUTDOOR_TAG:

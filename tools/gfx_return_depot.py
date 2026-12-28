@@ -27,7 +27,7 @@ The last part, "The last bus" by the clock (make_last; tools/map_return_square.p
                       stop's clock: E 23.45 is the first version's)
   AJ28DKP  64 by 128  the kiosk's shut front with the 13th's paper (patch AJ28DKPH at twice the size, textures.txt)
   sprite AJJSE0       the stop's post THEN, look 1, its clock at a quarter to twelve (town.zs AjarTownStand args[0] 5)
-  AJ28DBD  64 by 128  the shelter's brass door, look 1's (LINE 6 over it), no lock plates: MAP28 has no numbered keys
+  AJ28DBD  64 by 128  the shelter's brass door, look 1's (LINE 6 over it): MAP22 THEN's picture, lock plates 3 and 4 and all
   AJ28DMD  64 by 128  the museum's door from the square, AJQMD1's with the plain room door's leaf (no lock plate 1)
 """
 import math
@@ -1087,8 +1087,8 @@ def make_last(out):
     4 N4 with its hours where MAP22's has a dash), drawn at twice the size: patch AJ28DT4H; AJ28DKP the kiosk's shut
     front with the 13th's paper in its glazed board (look 1's painter, drawn at twice the size as MAP22's pictures:
     patch AJ28DKPH, scaled in textures.txt); sprite AJJSE0 the stop's post as look 1 draws it THEN, its clock at a
-    quarter to twelve (town.zs AjarTownStand args[0] 5); AJ28DBD the shelter's brass door (look 1's) and AJ28DMD the
-    museum's door (AJQMD1's), both without lock plates."""
+    quarter to twelve (town.zs AjarTownStand args[0] 5); AJ28DBD the shelter's brass door (look 1's, with its lock plates
+    3 and 4 since task same-town: one face of the door in every map) and AJ28DMD the museum's door (AJQMD1's) without."""
     import gfx_dayreturn as GD
     import gfx_look22
     import gfx_clock
@@ -1202,10 +1202,11 @@ def make_last(out):
         out[f"sprites/AJJS{L}0.png"] = im.png(grab=grab)
 
     # the shelter's brass door as look 1 draws its slot SD (gfx_look22.on_image: gfx_dayreturn.brass_door_on on the
-    # shelter's steel), LINE 6 over it, its leaf without the lock plates: MAP28 has no numbered keys
+    # shelter's steel), LINE 6 over it, its lock plates 3 and 4 as MAP22 THEN's: the same door on the same days (task
+    # same-town, 2026-12-28; without them until then, MAP28 having no numbered keys)
     w = Wall(64, 128, 128, 0, 64)
     look1.WALLS["SS"](w)
-    out["textures/AJ28DBD.png"] = GD.brass_door_on(w.im, locks="").png()
+    out["textures/AJ28DBD.png"] = GD.brass_door_on(w.im).png()
     # the same door from the stair (AJ28DBB): its leaf and lintel on the passage's wall (the night room's AJXW2), no
     # plate over it
     base = unpng(out["textures/AJXW2.png"]) if "textures/AJXW2.png" in out else None

@@ -668,7 +668,8 @@ def build(M):
     for g1, g2 in GATEWAYS:
         for a, b in (((M.EF, hx1),) if hours is None else ((M.EF, M.EF + 8), (M.EF + 8, hx1))):  # (MAP29: split
             m.sector(rect(a, g1, b, g2), floor=HALL_FLOOR, ceil=HALL_FLOOR + 192, light=LIGHT["market"], wall="AJTRIM",
-                     ftex=M.SLABS, ctex="AJTRIMF")
+                     ftex=M.SLABS, ctex="AJTRIMF",       # (MAP29: by day the hall's light, as MAP30 THEN's: same-town)
+                     **({} if hours is None else dict(id=MARKET_TAG)))
         m.line((hx1, g1), (hx1, g2), upper=MKT_WALL, dontpegtop=True)
         # the gates shut across it at night (stage 2): blocking him, a carried door and every monster, seen through;
         # gone from 8.00 (Map29.Hours); USE at night, the market's words (Map29Voice 6)
