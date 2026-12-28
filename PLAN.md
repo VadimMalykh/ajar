@@ -540,8 +540,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   104 at the lift's target has a narrow place to stand (x 1374..1401 at y 200, the door's middle 1376).
   **Seen beside it, older, not mended**: on the 15th the way from the post to the corridor is open in MAP25 and sealed
   in MAP28; at frame 103 south of the lift MAP21 THEN (the 14th) shows a dark empty frame, MAP25 (the 15th) a white
-  shut door, MAP28 plain wall. Designed 2026-12-28 ("The same places that differ between maps", 3, at the end): MAP25's
-  goods way sealed as MAP28's, MAP28's 103 the white shut door; task `same-institute`.
+  shut door, MAP28 plain wall. ~~Designed 2026-12-28; task `same-institute`~~: built 2026-12-28, nothing of it owed
+  ("The Institute's lift corridor, the same in MAP21, MAP25 and MAP28", at the end).
 - ~~**C: the lobby and the gallery THEN as designed**~~ (the outline check): RED's cage on the gallery (RED leans on a
   plain floor); key 1 on the porter's key board (it lies behind the desk, and the lobby has no key board); the
   street doors THEN with evening light in their glass; the board of honour with every photograph up (THEN the
@@ -79698,3 +79698,60 @@ first-aid post and the safe deposit's pier are the same since `map30-street` (12
 of its places as they are, side by side.
 
 **Put to Vadim 2026-12-28**: the design in short, and one question, the route board of MAP30.
+
+### The Institute's lift corridor, the same in MAP21, MAP25 and MAP28 (built 2026-12-28) (task `same-institute`)
+
+Part 3 of the design above, by a worker on Opus. The spots seen from fixed stands before and after, the three maps side by
+side (nine stands a map and day; the corridor in MAP21's numbers, `tools/post21.py`).
+
+**The goods way from the post to the corridor, the 15th.**
+- MAP25 THEN has MAP28's door: the same two steel leaves, 96 high in the corridor and 76 over the post's floor, sealed with
+  the same paper and notice, the concrete over them; USE says "Sealed for the experiment. / It stays shut today." from both
+  sides (MAP28's own thing, `Map28Voice` 2, tid 949 in MAP25). One piece of code lays it in both maps:
+  `post21.goods_sealed`.
+- MAP25's post stands 40 over its corridor, MAP28's 20: the post's face is laid 20 higher there, so that the notice hangs
+  at the eye as in MAP28. MAP28's face showed the leaves' feet a second time under the post's ceiling (its picture 256 high,
+  the post 276 over the leaves' feet): both maps now have one 276 high (AJ28RSP; the 13th's bolted leaves AJ28RGP).
+- From the corridor (256 high in MAP25, 160 in MAP28) the concrete ends at 160, where MAP28's ceiling is; over it goes the
+  corridor's wall with MAP21's sign (picture AJ28RSC).
+- USE works a line from its front only, and a line's front faces the sector laid first: the door is laid after the post
+  and the corridor (laid before them, it was silent from the corridor; MODE 10 found it).
+- The corridor is reached by the turnstile alone, with empty hands. `puzzle25.py`: the corridor's stretch is a place of its
+  own (`T_MH_ST`), joined to the post by the turnstile, not with a door in hand. Of the 41 lines the model prints 40 are
+  main's to the letter: the steps, 8,200 states before the experiment and 32,664 with it run, none stuck. The one that
+  differs is the line about these two places.
+- MAP25's goods way lies 16 south of MAP28's (y 272..368 against 288..384) and stays there: the notice KEEP CLEAR OF THE
+  MACHINE hangs at 376. NOW and AFTER are untouched.
+
+**The sign NO DOORS BEYOND THIS POINT.** Over the same way in MAP21 THEN and MAP25 THEN the way's 96 cut the plate, 161
+wide, to "ORS BEYOND THIS". It was not asked for, but MAP25's picture there was drawn anew: the same words now stand whole on
+two lines, in both maps (AJ28RNB in MAP21).
+
+**Frame 103's spot in MAP28.** MAP25's white shut door, on the 13th and the 15th: the same leaf, size and height on solid wall
+(AJ28RWD: that corridor's wall is 160 high). No USE, nothing said, no frame.
+
+**The check frame's room's door in MAP21 THEN and MAP25 THEN.** MAP28 shows an open doorway there on both days while the check
+frame is empty; its leaf, DOOR HELD WHILE FRAME IS LIVE, comes down while a door hangs in it. The two other maps show that
+leaf shut under the same sign CALIBRATION (AJ28RDS, `post21.check_door_shut`), a face on solid wall: no USE, nothing said.
+It fits to the unit: the wall newspaper ends at y 384, frame 103 begins at 448, the door is 64 wide and touches both, as it
+touches 103's spot in MAP28. The models have nothing there.
+
+**Left as it is, seen on the way:**
+- The goods lift's sealed leaves say "Locked." in MAP25 and MAP28's "Sealed for the experiment. ..." on the same day.
+- MAP21 NOW has plain wall where THEN the check room's door is now (frame 103 and the hall's CALIBRATION door it shows).
+- The corridor is 256 high with a blue dado to 120 in MAP21 and MAP25, 160 high with one to 24 in MAP28 (its own layout).
+
+**Checks**, on the full plain build of the last code commit (its own checks passed; MAP21 16 door actions, 4,299,141 states,
+0 stuck, and no kept proof changed), against main's packages:
+- `pkgdiff.py`: MAP21 (3 wall sides), MAP25, MAP28 (the goods door's faces, the white door) and `ledger25.zs` differ, six
+  pictures are new (AJ28RDS, RGP, RNB, RSC, RSP, RWD) and one is gone (AJMHS1, the cut sign); 9,037 entries identical. In
+  the classic package MAP25 alone (494 of 495 identical).
+- `mapcheck.py` 4, 4 and 16 problems, `thingcheck.py` 0, 0, 0, `itemcheck.py` 2, 0, 2 (MAP21, MAP25, MAP28): main's lines
+  (MAP25 has one thing more, the door's voice). `portalcheck.py`, plain, `--shown`, `--shown --tall`, the three maps: main's.
+- Smoke, 0 failed. On the last package: MAP25 MODE 10 97 checks (91 before: the sealed door from both sides, the turnstile
+  and its refusal of a door, the check room's door), 1 131, 23 11; MAP28 3 140, 5 16, 7 102, 9 66, 10 127, 14 16, 31 27.
+  On the one before it (the goods door's picture in the post alone differs): MAP21 1 107, 2 17, 4 23, 9 49, 40 10, 44 10,
+  46 26, 48 26; MAP25 2 23, 3 23, 4 17, 6 22, 7 5, 8 28, 9 91, 13 13, 14 9, 15 45, 16 12, 17 4, 18 19, 19 13, 20 41, 21 59,
+  41 33; MAP28 4 24.
+- The fought walks, one run each: MAP25 MODE 68 91 checks, to the exit; MAP28 MODE 54 140 checks, to the exit; none failed.
+  MAP21's (MODE 50) was not run.
