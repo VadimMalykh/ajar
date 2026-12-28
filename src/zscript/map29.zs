@@ -350,7 +350,7 @@ class Map29 : EventHandler
 	const THEN_DOOR = 253;                 // ... and THEN (bus 10's door 4)
 	const NOW_Y = 6000;                    // NOW's square lies north of this (map_secondfix: MAP22 + (2176, 8896))
 	const BUS_NORTH_Y = 848;               // its north face: doors 7 and 8 (their blinds 4 behind it), up with the last of the south's
-	const BUS_FACE_Y = 704;                // bus 10's south face THEN: its doors' blinds 4 behind it (place 6's and door 4's shutter 8)
+	const BUS_FACE_Y = 704;                // bus 10's south face THEN: its doors' blinds 4 behind it (door 4's shutter 8)
 	const FAR_CRASH = 900;                 // the gate's crash heard at the player beyond this
 	const WORK_DELAY = 70;                 // the night's work told this long after the last line is hung
 	const WAIT = 350;                      // the night goes in ten seconds
@@ -530,7 +530,7 @@ class Map29 : EventHandler
 			Line l = level.lines[i];
 			if (l.v1.p.y != l.v2.p.y) continue;
 			bool north = l.v1.p.y < BUS_NORTH_Y && l.v1.p.y >= BUS_NORTH_Y - 6;
-			if (!north && (l.v1.p.y <= BUS_FACE_Y || l.v1.p.y > BUS_FACE_Y + 8 || abs((l.v1.p.x + l.v2.p.x) / 2 - DOOR4_X) < 40)) continue;     // (door 4's shutter is no blind; place 6's is 8 behind the face, the others' 4)
+			if (!north && (l.v1.p.y <= BUS_FACE_Y || l.v1.p.y > BUS_FACE_Y + 8 || abs((l.v1.p.x + l.v2.p.x) / 2 - DOOR4_X) < 40)) continue;     // (door 4's shutter is no blind)
 			bool slats = false;
 			for (int s = 0; s < 2; s++)
 				if (l.sidedef[s] && TexMan.GetName(l.sidedef[s].GetTexture(Side.top)) ~== BLIND) slats = true;

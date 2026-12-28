@@ -824,7 +824,7 @@ def told(cp):
 #   NOW and AFTER (the old bus; AFTER's body is NOW's, its pictures not aged: after30's KIND has no name of the bus, so
 #   its places are NOW's too): map_secondfix's and map_dayreturn's stone(): a recess 16 deep in the door's trim, Doom's
 #   stone at its back, 6's trim brass; over each its number plate AJBN<n>, 4's the lost one (AJBN0; NOW a doorway is there)
-#   THEN and BEFORE (bus 10): MAP29's by day: a lip 4 deep in the trim (6's 8 deep in brass, since task same-town), the
+#   THEN and BEFORE (bus 10): MAP29's by day: a lip 4 deep in the trim (6's in brass, since task same-town), the
 #   bus's own folding door AJ29BO shut behind it;
 #   over it no plate (AJ28BTP), the route plate AJ28BP<n> on the piece at its right as one faces it (6's the bus's end)
 # No place is a frame: nothing hangs there, nothing is used.
@@ -839,7 +839,7 @@ def shut_place(cp, n, a, b):
     """Door place n (its mouth a-b in the bus's face, NOW's coordinates) out of use at cp's time."""
     L, day = LOOKS[cp.when], cp.when in (THEN, BEFORE)
     d = 1 if n <= 6 else -1
-    deep = (8 if n == BRASS_PLACE else 4) if day else 16    # (6's brass a little deeper, to be seen: MAP29's DEAD_BRASS)
+    deep = 4 if day else 16
     wall, flat = BRASS if n == BRASS_PLACE else ("AJTRIM", "AJTRIMF")
     x1, x2, y1, y2 = a[0], b[0], *sorted((a[1], a[1] + d * deep))
     cp.room((x1, y1, x2, y2), floor=0, ceil=ajarmap.DOOR_H, light=L["light"] + (10 if day else 0), wall=wall, ftex=flat,

@@ -427,20 +427,22 @@ def piece(th, a, b, **k):
     th.line(Z(a), Z(b), **dict(dict(exact=True), **k))
 
 
-DEAD_BRASS = dict(trim=("AJXA", "AJXAF"), lip=8)    # door place 6 where it does not work: MAP10's brass round it at every
-                                        # time (task same-town, 2026-12-28), its lip 8 deep so that the brass is seen
+# Door place 6 where it does not work: MAP10's brass round it at every time (task same-town, 2026-12-28). Its lip is as deep
+# as the others', 4: a deeper one cuts the bus's body along its whole length, door 4's jambs with it, and the leaf hung in
+# MAP28's frame 127, posed by the walls beside it (leaf.zs), stood half across its doorway and was taken past N4's blind.
+DEAD_BRASS = dict(trim=("AJXA", "AJXAF"))
 
 
-def blind(th, a, b, into, light, voice, *, tag=0, up=False, floors=False, trim=("AJTRIM", "AJTRIMF"), lip=4):
+def blind(th, a, b, into, light, voice, *, tag=0, up=False, floors=False, trim=("AJTRIM", "AJTRIMF")):
     """A door of the bus behind its blind: a lip 4 deep (the door's opening, 96 high, so that its plate stays over it),
     then the blind, a body 8 deep from the ground to the lintel (ceiling on its floor) showing the slats. With `tag`
     the blind is a line's (a long cause of that tid moves it: up while the line runs, `up` at the start); `voice`
     (a thing id) speaks at USE on the door's mouth, 0 none. With `floors` (MAP28 since task square-28: the bus a block)
     the blind is its floor, up to the lintel when it is down, and its face the lower texture; without (MAP29's, which
-    takes this from here) its ceiling. `trim` (texture, flat) the lip's, `lip` its depth (DEAD_BRASS). Returns the line
-    behind the blind (what the door leads to is made there)."""
+    takes this from here) its ceiling. `trim` (texture, flat) the lip's (DEAD_BRASS). Returns the line behind the
+    blind (what the door leads to is made there)."""
     off = lambda p, d: (p[0] + into[0] * d, p[1] + into[1] * d)
-    a2, b2, a3, b3 = off(a, lip), off(b, lip), off(a, lip + 8), off(b, lip + 8)
+    a2, b2, a3, b3 = off(a, 4), off(b, 4), off(a, 12), off(b, 12)
     th.sector([a, b, b2, a2], floor=0, ceil=96, light=light, wall=trim[0], ftex=trim[1], ctex=trim[1])
     # (task square-28: the bus a true block, ajarmap.bus_body: every room in it is open to the sky over the roof with a
     # head from its ceiling (96) to the roof, so a blind is its floor, up to the head when it is down: a ceiling of its
