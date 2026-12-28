@@ -304,7 +304,7 @@ def surroundings(lv):
     goods lift's doorway shut in its reveal), the night grille shut across it and the corridor beyond seen to STUB_END
     (scenery: the grille stops everything), the brass shutter in the hall's north wall (a face: MAP25's night room is
     elsewhere). Nothing to pick up, no monster, no frame; USE at the faces does nothing and says nothing (but the goods
-    lift's: "Locked.", and the goods door's). The goods way (MAP21's edge) is shut and sealed for the experiment, as
+    lift's and the goods door's, Map28Voice 2). The goods way (MAP21's edge) is shut and sealed for the experiment, as
     MAP28 shows it on the same day (post21.goods_sealed; since 2026-12-28, until then an open way of two steps): the
     stretch is reached by the turnstile alone, with empty hands. NOW: behind the red skull's door the same post, ruined, in the source's Doom look (BLUE leans in
     it); east of it stone: the stretch does not exist NOW."""
@@ -354,10 +354,9 @@ def surroundings(lv):
         then.cut(a, b)
         then.line(a, b, mid=FACES[sh], exact=True)
     # ... and where MAP21 has the goods lift's doorway: its reveal and its sign, its two steel leaves shut in it, sealed
-    # for the day. USE says "Locked.", as the theatre's booth does (the same thing says it: map_opendoor_theatre.LOCK_TID)
-    from map_opendoor_theatre import LOCK_TID
+    # for the day. USE says the goods door's words, as MAP28's lift does on the same day (2026-12-28; "Locked." until then)
     a, b, out = post21.LIFT_WAY
-    post21.lift_shut(then, LIFT_FACE, z + post21.LOW, 170, AT, special=130, args=(LOCK_TID,), playeruse=True,
+    post21.lift_shut(then, LIFT_FACE, z + post21.LOW, 170, AT, special=130, args=(GOODS_VOICE_TID,), playeruse=True,
                      repeatspecial=True)
     sign(then, AT.p(a), AT.p(b), out, Part(post21.LIFT_WAY_PART), post21.LIFT_WORDS, post21.LIFT_HEAD)
     post21.north_shutter(then, AT)

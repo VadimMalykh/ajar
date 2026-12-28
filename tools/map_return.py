@@ -189,7 +189,9 @@ STONE = "TANROCK2"                      # AFTER: Doom's stone where the Institut
 # the art (tools/gfx_return.py)
 CAL13 = "AJ28RC3"                       # the hall's calendar on the 13th (MAP25's AJMHCL2 shows the 15th)
 CALIB = "AJ28RSG"                       # CALIBRATION over the wing's doorway, the hall's side (EX)
-NO_DOORS = "AJ28RNP"                    # NO DOORS PAST THIS POINT, the corridor's west wall (CO)
+NO_DOORS = "AJ28RNP"                    # NO DOORS PAST THIS POINT, the corridor's west wall
+WING_WALL = "AJ28RCW"                   # the wing's corridor's wall, 160 high: CO as in MAP21 and MAP25, blue to 120 (2026-12-28)
+WING_CLOCK = "AJ28RCQ"                  # CLOCK there, its wood as high as in those maps
 CLOCK = "AJINQ2"                        # MAP11's clock at a quarter to (the 15th: 11.45; the 13th: 23.45, the same face)
 LIGHT = {"hall": {THEN: 120, SIDE: 208}, "post": {THEN: 96, SIDE: 200}, "corridor": {THEN: 120, SIDE: 192},
          "room": {THEN: 96, SIDE: 200}, "way": {THEN: 112}, "covered": {THEN: 112}}
@@ -436,6 +438,7 @@ LIFT_FACE = {THEN: "AJ28RGN", SIDE: MM.LIFT_FACE}   # MAP21's goods lift's leave
 GOODS_TAG = 2860                                # its sector (the 13th: ajarmap.bolted)
 VOICE_T, VOICE_TID = 20386, {THEN: 2861, SIDE: 2862}     # map28.zs Map28Voice: the goods door's words
 ROOM_DOOR_TAG = 2870                            # the rig's room's door, both days (map28.zs Map28Rig moves it)
+ROOM_DOOR_WING = "AJ28RDC"                      # ... on the corridor's side
 ROOM_DOOR_TEX = "AJ28RDR"                       # its face: CALIBRATION over it, the leaf with its plate (gfx_return.py)
 ROOM_VOICE_TID = {THEN: 2863, SIDE: 2864}       # USE at it held: Map28Voice 3
 GOODS_POST = "AJ28RGP"                          # ... its face in the post (post21.from_post)
@@ -504,7 +507,7 @@ for c in (t.side, t.then):
     post21.post(c, SPOT)
     post21.booth(c, MM.sign, SPOT)
     post21.turnstile(m, c, SPOT)
-    post21.turnstile_back(c, SPOT)
+    post21.turnstile_back(c, SPOT, WING_WALL)
     for i in range(n0, len(m.sectors)):          # (post21 lays them in the copy's light: this level's own)
         if m.sectors[i]["light"] == t.light[c.when]:
             m.sectors[i]["light"] = lp
@@ -517,13 +520,13 @@ for c in (t.side, t.then):
     x1, x2, sy = STAND
     sx0, sy0, sx1, sy1 = STRETCH
     lc = LIGHT["corridor"][c.when]
-    wf = dict(floor=WING_FLOOR, ceil=WING_FLOOR + 160)
+    wf = dict(floor=WING_FLOOR, ceil=WING_FLOOR + 160, wall=WING_WALL)
     # its three ceiling fittings on its middle line (2026-12-25; the hall's: lit on the 13th, each with its pool, which ends
     # clear of every wall, so that no picture, door or far side on them is cut; the same unlit on the 15th)
     lit_way(c, STRETCH, STRETCH_FITTINGS, light=lc, lamp=72 if c.then else 0, **dict(CORRIDOR, **wf))
     # the rest as a body (the dressing, 2026-12-11; dress28.rest): two trestles and a rail in the notch, timber, solid;
     # the USE line where it was, open (its card gone), the door leaning on the rail 2 behind it
-    dress28.rest(c, (x1, sy), (x2, sy), NOTCH, WING_FLOOR, REST_TAGS[c.when], **dict(CORRIDOR, ceil=wf["ceil"]),
+    dress28.rest(c, (x1, sy), (x2, sy), NOTCH, WING_FLOOR, REST_TAGS[c.when], **dict(CORRIDOR, ceil=wf["ceil"], wall=WING_WALL),
                  light=lc + 16 if c.then else lc)
     if c.then:                                              # its two end walls, beyond the pools and shaded as every wall
         for a, b in (((sx0, sy0), (sx1, sy0)), ((sx0, sy), (x1, sy)), ((x2, sy), (sx1, sy)),     # across the light, were
@@ -534,7 +537,7 @@ for c in (t.side, t.then):
            repeatspecial=True)
     c.thing(*STAND_AT, STAND_T, id=STAND_TID[c.when], angle=270)
     # the corridor's pictures: the plate by the turnstile, the clock
-    for (ya, yb), tex in (((4448, 4576), NO_DOORS), ((4096, 4224), CLOCK)):
+    for (ya, yb), tex in (((4448, 4576), NO_DOORS), ((4096, 4224), WING_CLOCK)):
         c.cut((sx0, ya), (sx0, yb))
         c.line((sx0, yb), (sx0, ya), mid=tex, exact=True)
     # the goods door, the post to the corridor (x 1168..1184, y 4224..4320): bolted on the post's side on the 13th
@@ -567,8 +570,8 @@ for c in (t.side, t.then):
     # held shut on both days while anything hangs in it; its face both sides, DOOR HELD WHILE FRAME IS LIVE, and USE at
     # it held says so (Map28Voice 3)
     c.room(R_DOOR, **dict(ROOM, floor=WING_FLOOR, ceil=WING_FLOOR + 112), light=LIGHT["room"][c.when], id=ROOM_DOOR_TAG)
-    for p_, q_ in ((q((320, 1312)), q((320, 1248))), (q((336, 1248)), q((336, 1312)))):
-        c.line(p_, q_, upper=ROOM_DOOR_TEX, dontpegtop=True, special=130, args=(ROOM_VOICE_TID[c.when],), playeruse=True,
+    for p_, q_, tex in ((q((320, 1312)), q((320, 1248)), ROOM_DOOR_WING), (q((336, 1248)), q((336, 1312)), ROOM_DOOR_TEX)):
+        c.line(p_, q_, upper=tex, dontpegtop=True, special=130, args=(ROOM_VOICE_TID[c.when],), playeruse=True,
                playeruseback=True, repeatspecial=True)
     c.thing(1360, 4300, VOICE_T, id=ROOM_VOICE_TID[c.when], args=(3, ROOM_DOOR_TAG))
     # the room itself: the check frame's body, its trays and calendars, rig 2 with its cage (tools/check_frame.py)

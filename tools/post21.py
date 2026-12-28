@@ -205,9 +205,9 @@ def no_doors(c, sign, at=MAP21):
     sign(c, at.p(a), at.p(b), out, Part(part), words, head)
 
 
-def turnstile_back(c, at=MAP21):
-    """The stretch's wall over the turnstile."""
-    c.line(at.p((1312, 448)), at.p((1312, 496)), upper=CO, **OVER)
+def turnstile_back(c, at=MAP21, wall=CO):
+    """The stretch's wall over the turnstile (`wall`: MAP28's, 160 high)."""
+    c.line(at.p((1312, 448)), at.p((1312, 496)), upper=wall, **OVER)
 
 
 def lift_shut(c, face, floor, light, at=MAP21, **use):

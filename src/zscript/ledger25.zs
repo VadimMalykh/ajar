@@ -1089,9 +1089,9 @@ extend class OpenDoorTest
 		if (At()) StandUse(mo, 256, 312);
 		if (At()) { Check("tfRefusesTheClockedDoor", h.carried == clocked && !f.door && h.said == "This frame has no other time.\nThe clocked door will not hang in it.", h.said); StandUse(mo, 440, 736); }
 		if (At()) Check("nightKeysBoxSilent", h.said == "" && h.carried == clocked, h.said);
-		// MAP21's goods lift's doorway in the corridor's stretch (post21.LIFT_WAY): shut, its word
+		// MAP21's goods lift's doorway in the corridor's stretch (post21.LIFT_WAY): sealed, MAP28's words of that day
 		if (At()) { StandPose(mo, 1464, 584, OFF, 0); h.said = ""; PressUse(mo); }
-		if (End(3)) Check("goodsLiftShut", h.said == "Locked." && h.carried == clocked, h.said .. " " .. Where(mo));
+		if (End(3)) Check("goodsLiftSealed", h.said == Map28Voice.SEALED && h.carried == clocked, h.said .. " " .. Where(mo));
 		if (At()) StandView(mo, 1345, 480, OFF, 33, 0, "the 15th THEN in the corridor's stretch: the goods lift's doorway, sealed");
 		if (Seg(65)) {}
 		if (At()) StandView(mo, 24, 384, OFF, 0, 0, "the 15th THEN from the west doorway: the empty test frame, the machine beyond");
