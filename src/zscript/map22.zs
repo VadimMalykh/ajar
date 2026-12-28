@@ -428,7 +428,8 @@ class AjarHookSlip : Actor
 // The fitters' trial bay's furniture, models (tools/gfx_bay22.py, src/modeldef.txt; tools/map_dayreturn.py, trial_bay):
 // nothing to touch; solid by the unseen AjarEve27Solid's under it.
 //   args[0]  THEN: 0 the bench, 1 the trestle; NOW: 2, 3 the same two, forty years on; THEN in PINK's room over the
-//            depot (tools/gfx_crew22.py): 4 its stair's handrail and lamp, 5 a lamp, 6 the rack, 7 the lockers
+//            depot (tools/gfx_crew22.py): 4 its stair's handrail and lamp, 5 a lamp, 6 the rack, 7 the lockers;
+//            8, 9 a sawhorse under a door rest's rail, MAP28's and MAP22's (tools/gfx_rest28.py; tools/dress28.py, rest)
 class AjarBayPart : Actor
 {
 	Default
@@ -441,7 +442,7 @@ class AjarBayPart : Actor
 	States
 	{
 	Spawn:
-		AJ8B ABCDEFGH 0;
+		AJ8B ABCDEFGHIJ 0;
 	Stand:
 		AJ8B # -1;
 		Stop;
@@ -450,7 +451,7 @@ class AjarBayPart : Actor
 	{
 		Super.PostBeginPlay();
 		SetStateLabel("Stand");
-		frame = clamp(args[0], 0, 7);
+		frame = clamp(args[0], 0, 9);
 	}
 }
 

@@ -455,10 +455,10 @@ over(St, (NX + 320, NY + 96), (NX + 320, NY + 160), "AJXW2")
 # =================================================================================================================
 FITTERS = (320, 944, 512, 992)          # THEN: the fitters' bench along the north wall, east of the clocked door
 STAND22 = ((192, 972), (320, 972))      # THEN: the fitters' door rest (dress28.rest; MAP28's rests' body), its rail's
-                                        # line; the rail 5 behind it, 18 deep, 2 of floor behind it. Empty since task
+                                        # line; the rail 5 behind it, 5 deep, its sawhorses back to the wall. Empty since task
                                         # map22-start-now: the fitters found the door on it and hung it to try it (BAY)
-STAND22_TAGS = (2296, 2297)             # ... its 3D floors, the rail's and the stretchers'
-STAND22_CONTROLS = None                 # ... their control sectors (set below: east of everything)
+STAND22_TAG = 2296                      # ... its rail, a 3D floor
+STAND22_CONTROLS = None                 # ... its control sector (set below: east of everything)
 CACHE = (-496, 992, -400, 1056)         # NOW: the cache in the far corner (MAP10's key 2), a secret
 
 # The fitters' trial bay (task map22-start-now; PLAN.md, "MAP22: the door found hanging in the fitters' trial bay, the
@@ -541,7 +541,7 @@ for c in t.copies:
         for i in range(len(m.sectors) - 1, first - 1, -1):
             if m.sectors[i].get("d_hole"):
                 del m.sectors[i], m.polys[i]
-        dress28.rest(S, *STAND22, 18, D, STAND22_TAGS, back=992 - STAND22[0][1] - 18, front=5, light=DAY,
+        dress28.rest(S, *STAND22, 992 - STAND22[0][1], D, STAND22_TAG, front=5, rail=5, light=DAY,
                      ftex="AJQOC" if ten.LOOK else "AJSTEEL", **OPEN)
     # the gate: out to the lane behind the bus, a step down, and never in. NOW its sill is 8 higher, 56 over the
     # lane: with bones as steps (kennel.zs), a big one killed THEN in the lane is a step 24 high NOW, and 48 from
@@ -1544,10 +1544,9 @@ if (os.environ.get("AJAR_TOWN") or TOWN_DEFAULT).strip() != "0":
 if ten.LOOK:
     m.thing(*ten.STAND_AT, ten.STAND_T, angle=0, args=(4,))
 
-# the fitters' door rest's two 3D floors (THEN; dress28.rest_controls): their control sectors east of
-# everything
+# the fitters' door rest's rail, a 3D floor (THEN; dress28.rest_controls): its control sector east of everything
 STAND22_CONTROLS = (max(p[0] for poly in m.polys for p in poly) + 256, OFF[1])
-dress28.rest_controls(m, STAND22_CONTROLS, STAND22_TAGS, DAY, D)
+dress28.rest_controls(m, STAND22_CONTROLS, STAND22_TAG, DAY, D)
 
 # Room 106 of the hotel THEN, and the room on its side in it (tools/side22.py; PLAN.md, "MAP22: the room on its side, as
 # built"): the excerpt's shut face of its door made a door again, the room behind it, its lying frame, and T, the pit and

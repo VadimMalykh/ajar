@@ -2,8 +2,10 @@
 // spots before and after (tools/smoke_MAP28_17.cfg and tools/smoke_MAP22_17.cfg shoot at 70 n). MAP=MAP28 MODE=17
 // tools/smoke.sh; MAP=MAP22 MODE=17 the same for MAP22's corner. The items: 1 the hall and the covered way on the 13th,
 // 2 the ravine's walls THEN, 3 the wreck THEN and NOW, 4 the east steps NOW, 5 the back lane THEN, 6 the door rests
-// (the 13th's and the 15th's in the wing's corridor, the yard's THEN, MAP22's corner), 7 the low road's mouth NOW under the slide (2026-12-18). Nothing is checked: each view's
-// line says what it is meant to show. NOW's coordinates; THEN y + 4096, the 15th y + 8192 (MAP22: THEN y + 12288).
+// (the 13th's and the 15th's in the wing's corridor, the yard's THEN, MAP22's corner), 7 the low road's mouth NOW under
+// the slide (2026-12-18). Nothing is checked but that nobody gets among the legs of MAP22's rest (NobodyAmongTheLegs,
+// 2026-12-28): each view's line says what it is meant to show. NOW's coordinates; THEN y + 4096, the 15th y + 8192 (MAP22:
+// THEN y + 12288).
 
 class Map28DressTest : EventHandler
 {
@@ -180,9 +182,27 @@ class Map28DressTest : EventHandler
 		if (Slot()) Done();
 	}
 
+	// MAP22's rest stands in the open, and its sawhorses' legs are no bodies (tools/dress28.py, rest): he, 32 wide, fits
+	// nowhere where he would touch one of them (x within 26 of the rail's ends, from the rail's face at y 977 to the wall)
+	void NobodyAmongTheLegs(Actor mo)
+	{
+		mo.SetOrigin((256, OFF22 + 945, 48), false);
+		int tried, among, free;
+		for (int x = 160; x <= 352; x += 2) for (int y = 940; y <= 990; y++)
+		{
+			bool fits = mo.CheckMove((x, OFF22 + y), PCM_DROPOFF);
+			bool legs = y + 16 > 977 && ((x + 16 > 193 && x - 16 < 219) || (x + 16 > 293 && x - 16 < 319));
+			tried++;
+			if (fits && legs) among++;
+			if (fits && !legs) free++;
+		}
+		Console.Printf("AJARTEST restLegsOutOfReach=%d of %d spots among the legs %d, free before the rest %d", among == 0 && free > 500, tried, among, free);
+	}
+
 	void Views22(Actor mo)
 	{
 		if (Seg(15)) {}
+		if (At()) NobodyAmongTheLegs(mo);
 		if (At()) View(mo, "6 MAP22 THEN the fitters' stand from the west, along the wall", (104, OFF22 + 950), 8, -4);
 		if (Slot()) View(mo, "6 MAP22 THEN the fitters' stand from inside the pocket", (150, OFF22 + 940), 22, -8);
 		if (Slot()) View(mo, "6 MAP22 THEN the fitters' stand from the front, off the bus's roof", (256, OFF22 + 922), 90, 50);

@@ -1660,6 +1660,8 @@ def make_all():
     gfx_siteboard.make(out)
     import gfx_bay22                                             # MAP22's fitters' trial bay: the bench, the trestle (models)
     gfx_bay22.make(out)
+    import gfx_rest28                                            # the sawhorses under the door rests' rails, MAP28's and MAP22's (models)
+    gfx_rest28.make(out)
     import gfx_firestair22                                       # MAP22's fire stair: its strings, rails, counterweight (models), its iron
     gfx_firestair22.make(out)
     import gfx_depotroom                                         # MAP22 NOW and MAP10: what the crew left in the room over the depot

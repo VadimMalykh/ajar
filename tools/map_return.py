@@ -60,8 +60,8 @@ NOW's coordinates (THEN y + 4096, SIDE y + 8192, AFTER y - 4096):
                 the corridor (the stretch) x 1184..1376, y 4096..4576, floor -20, ceiling 140: the plate NO DOORS PAST THIS
                 POINT on its west wall (y 4448..4576), the clock (y 4096..4224); the door rest against its north wall (the
                 USE line x 1216..1344 at y 4576, the stand thing at (1280, 4570) facing south; since 2026-12-11 a body in
-                the notch behind it, two trestles and a rail, dress28.rest, 3D floors tagged 2892/2893 the 13th and
-                2894/2895 the 15th, their control sectors at x 7808); RED's far side in its south
+                the notch behind it, a rail on two sawhorses, dress28.rest, the rail a 3D floor tagged 2892 the 13th and
+                2894 the 15th, its control sectors at x 7808); RED's far side in its south
                 wall (x 1248..1312, y 4096; the 15th);
                 the rig's room R x 1392..1648, y 4224..4480 (the quarter lab's R moved by (1056, 3072)), its doorway from
                 the corridor at x 1376..1392, y 4320..4384: the room's door (tag 2870, head 112 open; CALIBRATION over it,
@@ -429,8 +429,8 @@ STAND = (1216, 1344, 4576)                      # the door rest's rail: x from, 
 STAND_AT = (1280, 4570)                         # the stand thing (a door on it leans here, facing south)
 NOTCH = 24
 END_WALLS = 160                                 # the 13th: the light of the corridor's end walls
-REST_TAGS = {THEN: (2892, 2893), SIDE: (2894, 2895)}     # the rest's 3D floors, the rail's and the stretchers' (dress28)
-REST_CONTROLS = {THEN: (7808, 0), SIDE: (7808, 256)}    # ... their control sectors, east of everything
+REST_TAG = {THEN: 2892, SIDE: 2894}             # the rest's rail, a 3D floor (dress28)
+REST_CONTROLS = {THEN: (7808, 0), SIDE: (7808, 256)}    # ... its control sector, east of everything
 WING_FLOOR = -20                                # past the turnstile (MAP21's floor goes down by the post's step)
 STRETCH_FITTINGS = [(1280, 4192), (1280, 4336), (1280, 4480)]     # the corridor's ceiling fittings (its middle line)
 GOODS = ((1184, 4320), (1184, 4224))           # the goods door's mouth on the corridor's side (the post's x 1168)
@@ -524,15 +524,15 @@ for c in (t.side, t.then):
     # its three ceiling fittings on its middle line (2026-12-25; the hall's: lit on the 13th, each with its pool, which ends
     # clear of every wall, so that no picture, door or far side on them is cut; the same unlit on the 15th)
     lit_way(c, STRETCH, STRETCH_FITTINGS, light=lc, lamp=72 if c.then else 0, **dict(CORRIDOR, **wf))
-    # the rest as a body (the dressing, 2026-12-11; dress28.rest): two trestles and a rail in the notch, timber, solid;
+    # the rest as a body (the dressing, 2026-12-11; dress28.rest): a rail on two sawhorses in the notch, timber;
     # the USE line where it was, open (its card gone), the door leaning on the rail 2 behind it
-    dress28.rest(c, (x1, sy), (x2, sy), NOTCH, WING_FLOOR, REST_TAGS[c.when], **dict(CORRIDOR, ceil=wf["ceil"], wall=WING_WALL),
+    dress28.rest(c, (x1, sy), (x2, sy), NOTCH, WING_FLOOR, REST_TAG[c.when], **dict(CORRIDOR, ceil=wf["ceil"], wall=WING_WALL),
                  light=lc + 16 if c.then else lc)
     if c.then:                                              # its two end walls, beyond the pools and shaded as every wall
         for a, b in (((sx0, sy0), (sx1, sy0)), ((sx0, sy), (x1, sy)), ((x2, sy), (sx1, sy)),     # across the light, were
                      ((x1, sy + NOTCH), (x2, sy + NOTCH))):                                      # black from its far end
             c.line(a, b, lit=END_WALLS)
-    dress28.rest_controls(m, REST_CONTROLS[c.when], REST_TAGS[c.when], lc, WING_FLOOR)
+    dress28.rest_controls(m, REST_CONTROLS[c.when], REST_TAG[c.when], lc, WING_FLOOR)
     c.line((x1, sy), (x2, sy), blocking=True, special=130, args=(STAND_TID[c.when],), playeruse=True,
            repeatspecial=True)
     c.thing(*STAND_AT, STAND_T, id=STAND_TID[c.when], angle=270)
