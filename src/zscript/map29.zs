@@ -461,6 +461,7 @@ class Map29 : EventHandler
 	Array<Map29Clock> clocks;
 	Map29Stop post;            // the stop's post in the square (stage 2)
 	Array<int> outdoor, nightLight;
+	Array<int> fronts, nightFront;         // sides: the houses' fronts round the square, a light of their own (no pool's steps on them)
 	Array<Actor> lamps;
 	Array<int> lampAt;
 	Array<int> northBlinds;    // doors 7 and 8 on its north face, the same
@@ -520,6 +521,8 @@ class Map29 : EventHandler
 		let si = level.CreateSectorTagIterator(OUTDOOR_TAG);
 		int i;
 		while ((i = si.Next()) >= 0) outdoor.Push(i);
+		for (i = 0; i < level.sides.Size(); i++)
+			if ((level.sides[i].Flags & Side.WALLF_ABSLIGHTING) && level.sides[i].sector && outdoor.Find(level.sides[i].sector.Index()) < outdoor.Size()) fronts.Push(i);
 		let li = level.CreateActorIterator(LAMP_TID);
 		Actor a;
 		while (a = li.Next()) lamps.Push(a);
@@ -749,6 +752,8 @@ class Map29 : EventHandler
 		pp.vel = (0, 0, 0);
 		nightLight.Clear();
 		for (int i = 0; i < outdoor.Size(); i++) nightLight.Push(level.sectors[outdoor[i]].lightlevel);
+		nightFront.Clear();
+		for (int i = 0; i < fronts.Size(); i++) nightFront.Push(level.sides[fronts[i]].Light);
 		PlayPiece("");
 		if (CVar.GetCVar("ajar_autotest").GetInt()) Console.Printf("AJARTEST info the wait begins at t=%d", level.maptime);
 	}
@@ -932,6 +937,7 @@ class Map29 : EventHandler
 		double f = min(1.0, t / double(WAIT));
 		for (int i = 0; i < outdoor.Size(); i++)
 			level.sectors[outdoor[i]].SetLightLevel(int(nightLight[i] + (DAY - nightLight[i]) * f + 0.5));
+		for (int i = 0; i < fronts.Size(); i++) level.sides[fronts[i]].Light = int(nightFront[i] + (DAY - nightFront[i]) * f + 0.5);
 		if (t >= SKY_AT) ChangeSky();
 		for (int i = 0; i < clocks.Size(); i++) if (clocks[i]) clocks[i].Show(min(t, WAIT) * (STEPS - 1) / WAIT);
 		if (post) post.Show(min(t, WAIT) * (STEPS - 1) / WAIT);
@@ -1009,6 +1015,7 @@ class Map29 : EventHandler
 		for (int i = 0; i < clocks.Size(); i++) if (clocks[i]) clocks[i].Show(STEPS - 1);
 		if (post) post.Show(STEPS - 1);
 		for (int i = 0; i < outdoor.Size(); i++) level.sectors[outdoor[i]].SetLightLevel(DAY);
+		for (int i = 0; i < fronts.Size(); i++) level.sides[fronts[i]].Light = DAY;
 		ChangeSky();
 		for (int i = 0; i < lamps.Size(); i++) LampOut(i);
 		while (blindsUp < blinds.Size()) BlindUp(blindsUp++);

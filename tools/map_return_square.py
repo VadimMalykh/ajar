@@ -230,13 +230,30 @@ def S5(p):
 
 
 def pools(spots, base, box):
+    """The lamps' pools on the ground of `box`. Each piece notes the light under it (d_pool): what turns out to stand under a
+    roof once the houses are there gives its pool back (open_ground_only())."""
     out = []
     for d, up in POOLS:
         for x, y in spots:
             a, b, c, e = max(x - d, box[0]), max(y - d, box[1]), min(x + d, box[2]), min(y + d, box[3])
             if a < c and b < e:
-                out.append(((a, b, c, e), dict(light=min(255, base + up))))
+                light = min(255, base + up)
+                out.append(((a, b, c, e), dict(light=light, d_pool=(base, light))))
     return out
+
+
+def open_ground_only(m, box, skip=lambda i: False):
+    """A pool lights only the ground under the open sky (2026-12-28; as the four squares NOW, square22.pools): every sector
+    in `box` (absolute) that a pool lit and that has a ceiling, a house's foot under its soffit, the kiosk's canopy, a
+    porch, the shelter's roof, takes back the light of the ground round the pool, so that the wall under it is lit evenly.
+    Called once the houses stand (their feet are cut out of the lit ground). Returns how many."""
+    n = 0
+    for i, (poly, s) in enumerate(zip(m.polys, m.sectors)):
+        base, lit = s.get("d_pool", (0, None))
+        if s["light"] == lit and s["ctex"] != "F_SKY1" and not skip(i) and HO.inside(HO.bbox(poly), box):
+            s["light"] = base
+            n += 1
+    return n
 
 
 def porch(th, box, tex, sides):
@@ -919,6 +936,7 @@ def build(m, t, *, LANE_LIGHT, LOCKED_TID, VOICE_T):
     raised = HO.raise_square_sky(sqp)
     feet, fronts = HO.houses(sqp, lt)
     rule = HO.sky_rule(sqp)
+    open_ground_only(m, HO.at(HO.SQUARE_BOX, sqp))
     # THEN's night sky (MAP07's stars, map_return_depot.sky's transfer) over everything of the square and the street
     # open to it: the street runs south of the half of the shift, where map_return_depot.sky() does not reach
     tagged, town = 0, HO.at((-640, HO.HS["CROSS"][0], 640, 448), sqp)

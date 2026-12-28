@@ -656,6 +656,14 @@ class Map29Test : EventHandler
 		for (int i = 0; i < m.outdoor.Size(); i++) if (level.sectors[m.outdoor[i]].lightlevel != v) n++;
 		return n;
 	}
+	// the houses' fronts round the square have a light of their own (map29.zs, fronts): how many are not at `v`
+	int FrontsNotAt(int v)
+	{
+		let m = M();
+		int n = 0;
+		for (int i = 0; i < m.fronts.Size(); i++) if (level.sides[m.fronts[i]].Light != v) n++;
+		return n;
+	}
 	Line GateLine() { return h.FindLine(Map29.GATE_LINE); }
 	bool GateBlocks() { let l = GateLine(); return l && (l.flags & Line.ML_BLOCKING); }
 	bool GateBare()
@@ -693,6 +701,7 @@ class Map29Test : EventHandler
 			Check("nightSky", SkyName() ~== "AJ7SKY", SkyName());
 			nightLight = LightAt((STREET_X, STREET_Y));
 			Check("nightLight", nightLight < Map29.DAY, String.Format("%d", nightLight));
+			Check("frontsEvenAtNight", m.fronts.Size() > 20 && FrontsNotAt(nightLight) == 0, String.Format("%d of %d not at %d", FrontsNotAt(nightLight), m.fronts.Size(), nightLight));
 			lampsAtNight = Count("Column");
 			// (the bulkheads: the light well's and, since the third version's stage 2, the back lane's on its bracket)
 			Check("lampsLit", lampsAtNight > 0 && lampsAtNight + LitBulkheads() == m.lamps.Size() && LitBulkheads() == 2 && Count("Map29LampOut") == 0, String.Format("%d lamps and %d bulkheads of %d", lampsAtNight, LitBulkheads(), m.lamps.Size()));
@@ -754,6 +763,7 @@ class Map29Test : EventHandler
 			Check("theMorningHasCome", Map29.MorningHasCome() && level.maptime - waitAt == Map29.WAIT, String.Format("at %d", level.maptime - waitAt));
 			Check("threeClocksAt1145", ClocksAt(11 * 60 + 45) == 3, ClockInfo());
 			Check("dayLightOutdoors", OutdoorNotAt(Map29.DAY) == 0 && m.outdoor.Size() > 100, String.Format("%d of %d not at %d", OutdoorNotAt(Map29.DAY), m.outdoor.Size(), Map29.DAY));
+			Check("dayLightFronts", FrontsNotAt(Map29.DAY) == 0, String.Format("%d of %d not at %d", FrontsNotAt(Map29.DAY), m.fronts.Size(), Map29.DAY));
 			Check("daySky", SkyName() ~== Map29.DAY_SKY, SkyName());
 			Check("lampsOut", Count("Column") == 0 && Count("Map29LampOut") == lampsAtNight);
 			Check("noLampLitByDay", LitLampsThen() == 0 && Count("Map29LampOut") > 0, LitLampsInfo());

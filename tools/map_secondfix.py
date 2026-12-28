@@ -2115,11 +2115,12 @@ def props_at(a, b):
 
 def front_over(a, b, tex):
     """The front `tex` from a house's foot (144) up to the sky's edge (512) on the line a-b, top-pegged (as over()). A
-    line laid already over a-b keeps what it has (the fence's panels at the window's east end)."""
+    line laid already over a-b keeps what it has (the fence's panels at the window's east end). Lit at the night's light
+    whatever pool lies before it, as MAP28's (2026-12-28); the morning raises it with the ground's (map29.zs, fronts)."""
     for key in m.lineprops:
         if key != frozenset((a, b)) and len(key) == 2 and all(ajarmap._on(frozenset((a, b)), v, v) for v in key):
             raise ValueError(f"a house's front {a}-{b}: the line {tuple(key)} lies inside it")
-    m.lineprops[frozenset((a, b))] = dict(props_at(a, b), upper=tex, dontpegtop=True)
+    m.lineprops[frozenset((a, b))] = dict(props_at(a, b), upper=tex, dontpegtop=True, lit=LT)
 
 
 def houses():
@@ -2288,6 +2289,7 @@ BUS_HEADS = bus_block()
 SQUARE_SKIES, SQUARE_RINGS = raise_square_sky()
 HOUSE_FEET, HOUSE_FRONTS = houses()
 CLOSING_STRIPS, BUS_SECTORS, FEET, FRONTS = sky_rule()
+SQ.open_ground_only(m, SQUARE_BOX, skip=is_now)
 
 
 # =================================================================================================================
