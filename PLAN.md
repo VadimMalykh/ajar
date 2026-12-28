@@ -2166,7 +2166,9 @@ MAP34 now owes, each struck by the task that builds it:
     slow in a still; the rig's far board unreadable from the near side, P4's figure a speck through the clocked
     doorway, the floor marks small; the hatch at the start reads as an open niche (no glass that shows) and the
     weapons on its shelf and on the rack are small and far back.
-    **The board is made (2026-12-28) and waits for Vadim's pick**: https://claude.ai/artifact/LpgX7cus1X14z1qPVwq36J
+    **The board is made (2026-12-28): https://claude.ai/artifact/LpgX7cus1X14z1qPVwq36J. Picked by Vadim the same
+    day: look 2, the animal house, in all four parts** ("hatch and passages: 2, specimen room: 2, rig: 2, end hall:
+    2"). **To build: the steps of "When he has picked", below; nothing of it is built yet.** The board:
     (48 views, each as it is and in three looks: 1 the proving ground, 2 the animal house, 3 the recording room; a
     pick for each of four parts: hatch and passages, specimen room, rig, end hall). Every look has the Institute's
     walls (new THEN, worn NOW) and mends the ten things above; one not fully: P4's figure through the clocked
