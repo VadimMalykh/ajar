@@ -79736,22 +79736,37 @@ leaf shut under the same sign CALIBRATION (AJ28RDS, `post21.check_door_shut`), a
 It fits to the unit: the wall newspaper ends at y 384, frame 103 begins at 448, the door is 64 wide and touches both, as it
 touches 103's spot in MAP28. The models have nothing there.
 
+**The goods lift's words.** MAP25's sealed leaves said "Locked.", MAP28's on the same day "Sealed for the experiment. / It
+stays shut today.": MAP25's now say that too (the goods door's thing, tid 949; MODE 23's `goodsLiftSealed`).
+
+**The corridor's paint in MAP28.** MAP21's and MAP25's corridor is 256 high, blue to 120 over the floor and white above;
+MAP28's is 160 high and had the same wall hung from its ceiling: blue to 24. On the 13th and the 15th it now has the wall as
+it stands on the floor in the other two (`WING_WALL`, AJ28RCW: the wall's lowest 160, its cornice under the ceiling), blue
+to 120. No floor, ceiling or line moved, no offset changed: other pictures on the same lines.
+- What hangs there stands on the same wall: GOODS LIFT (AJ28RGL), CALIBRATION over the check room's door on the corridor's
+  side (AJ28RDC; the room's side keeps AJ28RDR), the white door (AJ28RWD), NO DOORS PAST THIS POINT (AJ28RNP).
+- The wall with the clock and VISITORS BY APPOINTMENT ONLY (AJ28RCQ) has its wood to 106, as in the other two. They hang 160
+  to 208 over the floor there; here between the wood and the ceiling, the notice's lines 9 apart, not 10.
+- The check room, the post and the ways out behind the wing on the 13th (`W_CORR`, `S_LEG`, `COVERED`: no other map shows
+  them; blue to 24 in the first two) are as they were.
+
 **Left as it is, seen on the way:**
-- The goods lift's sealed leaves say "Locked." in MAP25 and MAP28's "Sealed for the experiment. ..." on the same day.
 - MAP21 NOW has plain wall where THEN the check room's door is now (frame 103 and the hall's CALIBRATION door it shows).
-- The corridor is 256 high with a blue dado to 120 in MAP21 and MAP25, 160 high with one to 24 in MAP28 (its own layout).
+- The corridor is 256 high in MAP21 and MAP25, 160 in MAP28 (its own layout).
 
 **Checks**, on the full plain build of the last code commit (its own checks passed; MAP21 16 door actions, 4,299,141 states,
 0 stuck, and no kept proof changed), against main's packages:
-- `pkgdiff.py`: MAP21 (3 wall sides), MAP25, MAP28 (the goods door's faces, the white door) and `ledger25.zs` differ, six
-  pictures are new (AJ28RDS, RGP, RNB, RSC, RSP, RWD) and one is gone (AJMHS1, the cut sign); 9,037 entries identical. In
-  the classic package MAP25 alone (494 of 495 identical).
+- `pkgdiff.py`: MAP21 (3 wall sides), MAP25, MAP28, `ledger25.zs`, a comment in `map25.zs` and the pictures AJ28RGL and
+  AJ28RNP differ; nine pictures are new (AJ28RCQ, RCW, RDC, RDS, RGP, RNB, RSC, RSP, RWD), one is gone (AJMHS1, the cut
+  sign); 9,034 entries identical. The corridor's paint alone, against the build before it: 704 wall sides of MAP28, no
+  line, sector or thing. In the classic package MAP25 alone (494 of 495 identical).
 - `mapcheck.py` 4, 4 and 16 problems, `thingcheck.py` 0, 0, 0, `itemcheck.py` 2, 0, 2 (MAP21, MAP25, MAP28): main's lines
   (MAP25 has one thing more, the door's voice). `portalcheck.py`, plain, `--shown`, `--shown --tall`, the three maps: main's.
 - Smoke, 0 failed. On the last package: MAP25 MODE 10 97 checks (91 before: the sealed door from both sides, the turnstile
   and its refusal of a door, the check room's door), 1 131, 23 11; MAP28 3 140, 5 16, 7 102, 9 66, 10 127, 14 16, 31 27.
-  On the one before it (the goods door's picture in the post alone differs): MAP21 1 107, 2 17, 4 23, 9 49, 40 10, 44 10,
+  On earlier builds of the task, for what the later ones do not touch: MAP21 1 107, 2 17, 4 23, 9 49, 40 10, 44 10,
   46 26, 48 26; MAP25 2 23, 3 23, 4 17, 6 22, 7 5, 8 28, 9 91, 13 13, 14 9, 15 45, 16 12, 17 4, 18 19, 19 13, 20 41, 21 59,
   41 33; MAP28 4 24.
-- The fought walks, one run each: MAP25 MODE 68 91 checks, to the exit; MAP28 MODE 54 140 checks, to the exit; none failed.
+- The fought walks, one run each, before the corridor's paint and the lift's words: MAP25 MODE 68 91 checks, MAP28 MODE 54
+  140 checks, both to the exit, none failed.
   MAP21's (MODE 50) was not run.
