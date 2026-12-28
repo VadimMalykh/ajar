@@ -1503,8 +1503,8 @@ builds it:
   - ~~**The depot**: the back lane THEN dark between its lamps' pools, with stepped bands of light on the walls;
     MAP22's stand and MAP28's own door rest are flat cards with thin legs that he walks through (to be bodies).~~
     The lane at 132 with a fifth lamp and pools in gentle steps; the door rests bodies (a rail on two trestles, 3D
-    floors) in MAP28's three places and in MAP22's corner (`Map22Stand` is gone). **Left**: the trestles are plain
-    timber frames, MAP22's only 18 deep.
+    floors) in MAP28's three places and in MAP22's corner (`Map22Stand` is gone). ~~**Left**: the trestles are plain
+    timber frames, MAP22's only 18 deep.~~ **Sawhorses in all four places: built 2026-12-28, task `map28-small-looks`** (the last section).
   - ~~**The goods cellar**: NOW it is THEN's room with rusted racks and rotten crates, no look of its own; the car at
     home is hard to read through the landing's grille; the ramp's steps are cramped under their ceilings.~~ NOW a
     vault bay fallen in at the west end (the hole to the day, roots, a fall of brick and earth under it), standing
@@ -1587,8 +1587,8 @@ builds it:
     doorway recesses, and the three faults of main in MAP28's views named above.~~ **Vadim, 2026-12-26: both.** The three faults are mended (task
     `map28-faults`: the cellar's crates wear whole labels, the shop's walls inside the breach are lit evenly and aged, the covered way's end is
     lit; "MAP28: three faults of main in its views", at the end). The doorways' row: task `bus-doorways` (three looks behind `AJAR_BUSDOOR`): **built with
-    look 1, "the bus's own door", his pick of 2026-12-27** ("Look: MAP28", "The bus's doorways"). Seen in the mend's pictures and left: the wall with the clock at the back lane's end (the halt's wall, no part of the
-    lane's look) is clean brick forty years on, beside walls that are all aged now.
+    look 1, "the bus's own door", his pick of 2026-12-27** ("Look: MAP28", "The bus's doorways"). ~~Seen in the mend's pictures and left: the wall with the clock at the back lane's end (the halt's wall, no part of the
+    lane's look) is clean brick forty years on, beside walls that are all aged now.~~ Aged NOW: built 2026-12-28, task `map28-small-looks` (the last section).
 - **The fights** after the first are untuned; he played them all and named none but the start.
 - ~~Its ammunition is short from a pistol start~~ (counted 2026-12-25: by 134 shells' worth at a fair aim). Mended 2026-12-25 (task `map28-pistol-start`: a
   plasma rifle, a cell pack and a box of shells AFTER, two cell packs THEN) and **taken out again 2026-12-26 on Vadim's word** ("the pistol-start changes taken out again", at the
@@ -1626,7 +1626,8 @@ builds it:
   of the 13th as MAP22's THEN", at the end. **Left**: the blinds are floors now (the level's script reads them so);
   ~~the nook between the east bench and the first-aid wall is 32 wide (mapcheck's one new SLOT, the reference's bench)~~
   (gone 2026-12-23, "MAP22: small mends");
-  the walls under the houses' soffits still take the lamps' pools (the fronts over them do not). Not played by him.
+  ~~the walls under the houses' soffits still take the lamps' pools (the fronts over them do not)~~ (flat, MAP29's too, its
+  fronts as well: built 2026-12-28, task `map28-small-looks`, the last section). Not played by him.
 
 ### MAP29 "Second Fix"
 
@@ -78973,7 +78974,7 @@ MAP28's own generator alone (`map_return.py`, `LOOK28`) and handed down (`HILL.b
 |---|---|---|
 | road | the low road from the ravine to the back lane, the squeeze stair beside its end | THEN |
 | cellar | the goods cellar, the hoist's landing and shaft, the ramp | THEN, NOW |
-| lane | the back lane's long walls, its west wall, NOW its ground; not the halt's wall | THEN, NOW |
+| lane | the back lane's long walls, its west wall, NOW its ground; not the halt's wall (NOW that too since 2026-12-28, slot `halt`) | THEN, NOW |
 | way | the covered way: windows, radiators; the Institute's walls, floor and ceiling stay | THEN |
 | store | the porters' store in the cave: what stands and hangs in it; its walls stay | THEN, NOW |
 
@@ -79228,7 +79229,7 @@ picture's name has seven at most).
 - mapcheck 16, thingcheck 0, itemcheck 2, as main. `portalcheck.py` (plain, `--shown`, `--shown --tall`): line for line main's.
 
 **Left**: nothing of the three. Not touched: the halt's wall at the lane's east end keeps the same clean brick at both times, as
-the look board left it.
+the look board left it. (Aged NOW since 2026-12-28, task `map28-small-looks`, the last section; THEN as it was.)
 
 ## PINK's store THEN, as built (2026-12-26; merged on Vadim's word of 2026-12-27) (task pink-store; workers on Opus for Claude on Fable)
 
@@ -80017,3 +80018,46 @@ views 58 to 63 stay. No text in `language` and no hint spoke of the board.
   3 brightmaps. Gone: AJ30NH. The classic package identical, 495 of 495.
 - Smoke, 0 failed: MAP30 MODE 1 38 (34 and the four new), 2 39 and its walk 69, 3 25, 5 64, 10 49, 23 33. MODE 11 and 42 are pictures
   only, to their ends; in 42 lamp 1 goes out when frame a's door is taken down.
+
+## MAP28: the sawhorses, the clock wall NOW, the pools off the soffits (2026-12-28, task `map28-small-looks`; a worker on Opus for Claude on Fable)
+
+Vadim on the three small things left of MAP28's look: "let's go with this". Looks only: no way, puzzle, id of a door or rule moved.
+
+**1. The door rests stand on sawhorses** (`dress28.rest`, `gfx_rest28.py`). The four rests: MAP28's 13th and 15th in the wing's
+corridor and the yard's THEN, MAP22's in the fitters' corner. The rail stays, a 3D floor 52..60, with its place, pictures, USE line and
+NightStand. The boxes of legs, the heads and the stretchers' 3D floor are gone, and `AJ28ALG` and `AJ28ARS` with them. Under the rail
+stand two sawhorses, models: a beam square to the rail, its top at 52; an A of two splayed legs near each end, a brace across it;
+a stretcher from A to A. They are `AjarBayPart` (20670, the trial bay's) frames I and J, so no new editor number. The As are alike in all
+four places; the beam is 22 long in MAP28 (2..24 behind the line) and 15 in MAP22 (5 behind it, back to the wall).
+The legs are no bodies: the rail's underside is at 52 and he is 56 tall. MAP22 MODE 17 tries it, 4,947 spots, none among the legs. In
+MAP28 the USE line blocks before that.
+
+**2. The halt's wall at the back lane's end is aged NOW** (`gfx_look28_2.halt_wall`, look 2's LANE slot `halt`, laid by `look28.lane`).
+One picture, `AJ282LHW`, 384 by 256, as long and as high as the wall, over the three mouths too. It is the shop's old brick
+(`shop_wall`) for a wall that stands whole: washed joints, stain, black runs from the top, a few blown faces, damp green at the
+foot; no rows missing, no tar line. Rust runs from the clock, the winder, the stop switch, the three plates and the lantern's
+bracket, which is in the picture now. THEN is as it was. MODE 11 has a last view of the clock close NOW.
+
+**3. The square's pools of light at night only under the open sky** (MAP28 THEN, MAP29 THEN). Of the two ways (cut the pools at the
+soffits, or give the light back) the second: a pool's piece notes the light under it (`d_pool`), and once the houses stand every
+piece that has got a ceiling takes it back (`map_return_square.open_ground_only`). So the ground is cut as before. That is the
+rule of the squares NOW, and so the kiosk's canopy, the porches and the shelter's roof gave their pools back too.
+The lane's north fence stands under the sky and keeps its pools. MAP29's fronts over the soffits are flat now as MAP28's (they were stepped,
+144 to 234); they have a light of their own, so `map29.zs` raises them with the ground in the morning (`fronts`), and MODE 13
+checks them at night and by day.
+
+**Checks** (the full build of the three commits):
+- squarecheck --strict and streetcheck 0; doorfacecheck 0 of 905.
+- Light read from the built maps on a grid of 8 over the square THEN, before and after: of 22,400 spots in each map 496 changed, all
+  under a ceiling, all to the light of the ground round their pool; no spot under the sky.
+- pkgdiff against main's package (4d6a8ed6): 9,414 entries identical. Changed: MAP22, MAP28 and MAP29's wads, `mapinfo.txt` (a
+  comment), `modeldef.txt`, `textures.txt`, `map22.zs`, `map28depottest.zs`, `map28dresstest.zs`, `map29.zs`, `map29test.zs`. New: the three
+  model files, two sprites, one patch. Gone: `AJ28ALG`, `AJ28ARS`. The classic package identical, 495 of 495.
+- mapcheck, thingcheck and itemcheck report the same problems as main's, line for line: MAP22 34, 0, 1; MAP28 16, 0, 2; MAP29 2, 1, 0.
+  MAP28's run only once `map_dayreturn` is imported (alone they stop at a circular import, on main too). portalcheck, plain, `--shown` and
+  `--shown --tall`: the same portals and places as main's in all three maps (line and sector numbers have moved).
+- Smoke, 0 failed: MAP28 MODE 3 140, 5 16, 9 66, 13 30, 14 16; MAP22 MODE 1 128, 26 86; MAP29 MODE 1 49, 6 83 and its second run 86,
+  7 68, 8 7, 13 58 (the two new ones in it). Pictures to their ends: MAP28 MODE 11, 12, 17, 18, MAP22 MODE 3, 17.
+- MAP22 MODE 26 does not quit when it is done: stop it, or it idles to its TIMEOUT.
+
+Nothing is left of the three.
