@@ -79970,3 +79970,50 @@ and already draws the roundels 1, 2 and 3: three lamps would fit there.
   modes but those run again after the lip went back to 4 (MAP29 1, 6; MAP30 1, 5, 23; MAP22 28). The brass door: MAP29 MODE 13 56,
   MAP30 MODE 3 25. MAP28 and MAP29 ran before the door's words by day (`then.zs`, `map29.zs`), but MAP28 10 and MAP29 13 after.
 - pkgdiff then: as above and `then.zs`; MAP21, MAP25 and the classic package as main's.
+
+### MAP30: the route board and the plan's lamps, as built (2026-12-28) (task `map30-route-board`)
+
+Vadim's yes of 2026-12-28 to "The same places that differ between maps", 1, "The route board". Built by a worker on Opus.
+
+**The route board.**
+- MAP30's shelter has the eight lines' board of MAP10, MAP22, MAP28 and MAP29, at the same place (x 2688, y 648 down to 520: MAP22's
+  (512, -56) to -184), at all four times. The three-lamp board and its names (AJ30N) are gone.
+- Lit are the bus's doors that work (`map_asyouwere.LINES_LIT`, asserted against `BUS` and `BUS_SLOT`): NOW 3 and 4, THEN 4 and 5,
+  BEFORE 5, AFTER 3. They are lines that always run (white, `AJR<n>7`); no script drives them.
+- THEN, NOW and BEFORE wear the same pictures as the other maps, which have one board for all their times.
+- AFTER's eight pictures are aged (AJ30AR10 and so on: `after30.KIND_BOARD`, `gfx_after30.board_lamp`), with less dust than the town's
+  signs get, because at the signs' strength the dark lenses disappeared on the dark housing. The lit one keeps its lens, halo and brightmap.
+- `squarecheck.py`: MAP30's OWN box for the board is struck. The check now holds the board against the other maps'; which lamps are
+  lit stays the level's own (its rule "plates").
+
+**The lamps of a, b and c on the town plan.**
+- Each stands at its place on the plan: a steel rim, a lens, a shadow; dark glass when unlit, lit with a halo and a brightmap
+  (`gfx_asyouwere.plan_lamp`). Its number is on a small tag beside it. A key names them: 1 THE STOP, 2 THE PALACE, 3 THE MARKET.
+- When each is lit did not change: the ids are the old lamps' (600 + the frame's), and `BoardTick` (ajar.zs, untouched) drives them.
+  It asks only that a lamp's picture be called AJR, one character and the colour: AJRR, AJRS, AJRT by day, AJRV, AJRW, AJRY by night.
+- **Not where the roundels were to the pixel.** A lamp is a strip of the wall whose picture is swapped, and a column of wall has one
+  picture. By the coordinates 2 and 3 stood 4 map units apart, one over the other, so their strips would have overlapped. Lamp 2
+  moved 3.5 units to the right and lamp 3 as much to the left (some 130 of the town). Each lamp is still on its building.
+- The plan AFTER is NOW's, as it was before.
+
+**Found on the way.**
+- The first build used AJRX for lamp 1 by night. That is a lamp of MAP17's dispatcher's board (`gfx_dispatch`), whose picture won. D, H,
+  K, L, P and X are taken there; `plan_lamps` now asserts that a name is free. Those names are made by an f-string: look in the package.
+- A picture at twice the size (XScale 2) laid in pieces needs `WorldPanning`, or its pieces' offsets count half.
+- A picture exactly as wide as its strip showed a seam at each side (the filter wraps it round). So each lamp's picture is the whole
+  plan with that lamp, and the strip shows its part of it.
+
+**Tests** (`map30test.zs`). MODE 1's four checks of the three lamps read the plan (`planLampsAfter`, `Now`, `Then`, `Before`: the same
+ids and colours), and four new ones read the eight-line board at each time (`routeBoard...`). It is MODE 1 that checks the lamps; the
+older sections' "MODE 2" is out of date. MODE 42's stands before the board stand before the plan, two of them see both boards. MODE 11's
+views 58 to 63 stay. No text in `language` and no hint spoke of the board.
+
+**Checks** (the full build of 123a7597; after it only a comment in `gfx_asyouwere.py` and this file changed):
+- squarecheck 0 in all six pairs, MAP30's board among them; streetcheck 0.
+- mapcheck (8), thingcheck and itemcheck of MAP30 word for word as main's; `portalcheck.py --shown` the same portals and places (its
+  line and sector numbers have moved).
+- pkgdiff against main's package: 9344 entries identical. Changed: MAP30.wad (at the shelter, 44 lines more in all; no sector
+  and no thing), AJ30MDH, AJ30MNH, `textures.txt`, `gldefs.txt`, `map30test.zs`. New: 66 lamp patches (AJ30L*), 8 AFTER pictures (AJ30AR*),
+  3 brightmaps. Gone: AJ30NH. The classic package identical, 495 of 495.
+- Smoke, 0 failed: MAP30 MODE 1 38 (34 and the four new), 2 39 and its walk 69, 3 25, 5 64, 10 49, 23 33. MODE 11 and 42 are pictures
+  only, to their ends; in 42 lamp 1 goes out when frame a's door is taken down.

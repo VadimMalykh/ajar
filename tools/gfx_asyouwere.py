@@ -205,8 +205,8 @@ RAILWAY = (960, -4096, 3280, -3840)
 STOP = (2384, 472)
 # The lamps of frames a, b and c (1952, 80), (1216, -3572), (3216, -3424): each on a strip of the plan of its own (a
 # strip is a piece of the wall, its picture swapped as the lamp is lit), 11 wide from the plan's left end (its east):
-# PLAN_STRIPS. By the coordinates lamps 2 and 3 stood 8 pixels apart, one over the other: 2 stands 6 to the right and 3 as much to
-# the left, 115 to 130 in the town. PLAN_LAMPS: the lens's middle in the picture; PLAN_TAGS: its number's tag beside it
+# PLAN_STRIPS. By the coordinates lamps 2 and 3 stood 8 pixels apart, one over the other: 2 stands 7 to the right and 3 as much to
+# the left, some 130 in the town. PLAN_LAMPS: the lens's middle in the picture; PLAN_TAGS: its number's tag beside it
 PLAN_LAMPS = {1: (67, 135), 2: (267, 171), 3: (245, 74)}
 PLAN_TAGS = {1: (44, 128), 2: (243, 164), 3: (258, 67)}
 LAMP_HALF = 11                              # half a strip's width in the picture
