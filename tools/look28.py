@@ -39,7 +39,8 @@ The slots (the functions below that read them say more):
           (96 by 256: the shop's locked door in this wall, the leaf its lowest 96), north, south, west [(from, to,
           name)] pieces of those walls (x or y in map_return_depot's numbers), bodies, planes; NOW broken (16 by 256), if
           wanted: the wall's thickness at the two ends of the shop's breach, and inner [(p, q, name, part, top)] the walls inside it,
-          the ruin's: p on the left as one faces it, part and top as Place.wall's (top the first row's height)
+          the ruin's: p on the left as one faces it, part and top as Place.wall's (top the first row's height),
+          and halt (384 by 256): the halt's wall at the lane's east end, its left the lane's north end (left out: the level's brick)
   WAY     windows dict(at [(side, y1, y2)], sill, head, deep, frame, night, side, flat), pictures [(side, y1, y2, name)],
           bodies, planes; side "w" or "e"; windows may name `under`, a picture for the wall under them (a dado that runs on)
   STORE   niche dict(box, floor, flat, side, layers [(y, name)], back, cheek) behind the counter, pictures [(wall, from, to,
@@ -413,11 +414,16 @@ def road_box(H, s1, s2, o1, o2):
 # THE LANE (both times; tools/map_return_depot.py _build)
 # =====================================================================================================================
 def lane(look, c, D, when, picture="AJQB"):
-    """The back lane's walls in the look's pictures. The works halt's wall (x HALT_X) keeps the level's own brick."""
+    """The back lane's walls in the look's pictures. The works halt's wall (x HALT_X) keeps the level's own brick THEN; NOW
+    it wears the look's `halt`, one picture the length of it, over its mouths too (2026-12-28; until then it was clean)."""
     S = look.spec("lane", when)
     x1, y1, x2, y2 = D.BACK
     P = look.place(c.dy)
-    P.wall((x2, y2), (x2, y1), picture, w=64, h=64)
+    if S.get("halt"):
+        for part in ("mid", "top"):                                       # (the lantern's bracket is in it: over its strip's own)
+            P.wall((x2, y2), (x2, y1), S["halt"], part, top=D.BL + D.SKY_H, force=True)
+    else:
+        P.wall((x2, y2), (x2, y1), picture, w=64, h=64)
     for a, b, name in S.get("north", ()):                                 # faced northward: left is west
         c.cut((a, y2), (b, y2))
         P.wall((a, y2), (b, y2), name)

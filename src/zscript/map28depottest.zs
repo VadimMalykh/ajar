@@ -2118,7 +2118,9 @@ class Map28DepotTest : EventHandler
 			View(mo, "NOW, the pocket behind PINK's far side (206): rubble on three sides, PINK's leaf in the far side's mouth", (2088, 2916), 270);
 		}
 		if (Seg(69)) {}
-		if (At()) { mo.bNoClip = false; Info("views done"); Done(); }
+		if (At()) { mo.bNoClip = false; View(mo, "NOW, the halt's wall close, forty years on: the clock, its winder and switch, the rust under them", (2120, 3444), 0, -12); }
+		if (Seg(69)) {}
+		if (At()) { Info("views done"); Done(); }
 	}
 
 	// === MODE=12: the last part's views (tools/smoke_MAP28_12.cfg shoots at 70 n). The hours by the winder (nh.Work), the
