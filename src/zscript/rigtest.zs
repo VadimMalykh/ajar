@@ -187,6 +187,7 @@ class RigTest : EventHandler
 		}
 		return false;
 	}
+	string stairPic;
 	string LinePic(int tid)
 	{
 		for (int i = 0; i < level.lines.Size(); i++)
@@ -250,15 +251,18 @@ class RigTest : EventHandler
 		{
 			AjarCrewBoard bd = b ? bF : bN;
 			if (!bd || bd.lamps.Size() != 6) { bad = bad .. " a board without its six lamps;"; continue; }
-			double sc = bd.scale.x;
+			double sc = bd.Unit(), bw, bh, lampX, lampD, row0, rowH;
+			[bw, bh] = bd.BoardSize();
+			[row0, rowH] = bd.RowsAt();
+			[lampX, lampD] = bd.LampAt();
 			Vector2 right = (cos(bd.angle + 90), sin(bd.angle + 90));
 			for (int i = 0; i < 6; i++)
 			{
 				let l = bd.lamps[i];
-				double down = (bd.pos.z + AjarCrewBoard.H * sc - (l.pos.z + AjarCrewBoard.LAMP_D * sc / 2)) / sc;
-				double across = (l.pos.xy - bd.pos.xy) dot right / sc + AjarCrewBoard.W / 2;
-				double top = AjarCrewBoard.ROW0 + AjarCrewBoard.ROW_H * i;
-				if (down < top || down > top + 10 || abs(across - AjarCrewBoard.LAMP_X) > 1 || across + AjarCrewBoard.LAMP_D / 2 > AjarCrewBoard.W)
+				double down = (bd.pos.z + bh * sc - (l.pos.z + lampD * sc / 2)) / sc;
+				double across = (l.pos.xy - bd.pos.xy) dot right / sc + bw / 2;
+				double top = row0 + rowH * i;
+				if (down < top || down > top + 2 * bd.RowMiddle() || abs(across - lampX) > 1 || across + lampD / 2 > bw)
 					bad = bad .. String.Format(" board %d row %d: lamp %.1f down, %.1f across;", b, i + 1, down, across);
 			}
 		}
@@ -1089,6 +1093,7 @@ class RigTest : EventHandler
 		{
 			if (!To(mo, pE.pos.xy)) return;
 			Go(mo, pE.pos.x - self.o.x, pE.pos.y - self.o.y, 180);
+			stairPic = LinePic(ca.tid);          // (its picture up: AJKV320, or MAP34's look's own, look34.py)
 			UseLine(mo, ca.tid);
 			Step9(3, t);
 			return;
@@ -1098,11 +1103,11 @@ class RigTest : EventHandler
 			Stand(mo);
 			if (s9 == 3)
 				Check("stairLeverRefusedWhileItWaits", ca.setting == 0 && th.crewLeversRefused == 1 && Said() == "Nothing answers before the minute runs."
-					&& LinePic(ca.tid) ~== "AJKV320" && !th.logs[0].cTic.Size() && th.ot == 0, String.Format("%s, picture %s", Said(), LinePic(ca.tid)));
+					&& LinePic(ca.tid) ~== stairPic && !th.logs[0].cTic.Size() && th.ot == 0, String.Format("%s, picture %s", Said(), LinePic(ca.tid)));
 			if (s9 == 20) Shot("the lever refused");
 			if (s9 == 70)
 			{
-				Check("stairStaysDown", ca.setting == 0 && Stair() == 0 && LinePic(ca.tid) ~== "AJKV320" && th.ot == 0 && th.crewWait, String.Format("stair %d picture %s", Stair(), LinePic(ca.tid)));
+				Check("stairStaysDown", ca.setting == 0 && Stair() == 0 && LinePic(ca.tid) ~== stairPic && th.ot == 0 && th.crewWait, String.Format("stair %d picture %s", Stair(), LinePic(ca.tid)));
 				Step9(4, t);
 			}
 			return;

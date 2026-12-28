@@ -135,7 +135,7 @@ def red_rocket_lines():
 
 
 def end_room(m, o=(0, 0), *, z=0, zone=4600, door=4610, latches=(4611, 4612, 4613), tids=(4621, 4622), frame=102,
-             latch_time=LATCH_TIME):
+             latch_time=LATCH_TIME, look=None):
     """The end room with its south-west corner at o: the hall (the zone), both cages and their monsters, D and its
     lamps, RED's frame and RED, latch A, the glass and the sealed room with RED's far side and latch C, the passage
     and latch B, the megasphere. `z` the hall's floor (the lab 0; every height of the room over it); `zone` the zone's
@@ -147,6 +147,7 @@ def end_room(m, o=(0, 0), *, z=0, zone=4600, door=4610, latches=(4611, 4612, 461
     ox, oy = o
     P = lambda x, y: (x + ox, y + oy)
     R = lambda b: (b[0] + ox, b[1] + oy, b[2] + ox, b[3] + oy)
+    first = len(m.polys)
     zone_look = dict(floor=z, ceil=z + HALL_CEIL, light=160, color=ZONE_COLOR, id=zone)
     ta, tb, tc = latches
 
@@ -226,6 +227,8 @@ def end_room(m, o=(0, 0), *, z=0, zone=4600, door=4610, latches=(4611, 4612, 461
     m.thing(*P(*REV_HOME), REV_T, angle=270, id=tids[1], skill=1)
     m.thing(*P(640, 64), SLOW_T, args=(zone, 4))
     m.thing(*P(*MEGA), MEGA_ED)
+    if look:                                    # MAP34's look board (tools/look34.py: the group "end"); the lab gives none
+        look.end(first, o, z)
     return {"in": (P(*WAY_IN[0]), P(*WAY_IN[1])), "out": (P(dx1, -32), P(dx2, -32)), "start": P(*MEGA)}
 
 

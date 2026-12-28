@@ -107,7 +107,7 @@ F_TILES = tiles(F, [PATCH2])
 
 
 def spec_room(m, t, k=K, *, at=(0, 0), z=0, frame=FRAME, n=0, zone_y=-16, start=None, landing=START, drop=None,
-              limbo=LIMBO, keep_arms=False, beyond=None, name="the specimen lab"):
+              limbo=LIMBO, keep_arms=False, beyond=None, look=None, name="the specimen lab"):
     """The specimen as room of goes `k` with H's south-west corner at `at` and its floors at `z` (the lab: (0, 0), 0);
     THEN (K THEN) is t's copy. Builds H, the cell and the creature, F, the blast shutters W1 and W2, K at both times
     with the tank and the valve, the time doors, the box (west of H), the zones and the place where the starved
@@ -218,6 +218,8 @@ def spec_room(m, t, k=K, *, at=(0, 0), z=0, frame=FRAME, n=0, zone_y=-16, start=
     ajartime.covers(m, name, first, regions, zone=zone_now)
     ajartime.covers(m, name + " THEN", first, regions, zone=zone_then)
     asserts(landing, drop)
+    if look:                                    # MAP34's look board (tools/look34.py: the group "spec"); the lab gives none
+        look.spec(first, at, z)
     return {"zones": [zone_now, B(-400, 640, -208, 832)], "then": zone_then, "regions": regions, "w2": (P(*W2[0]), P(*W2[1])),
             "home": P(*HOME), "landing": P(*landing)}
 

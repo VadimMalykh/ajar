@@ -2160,27 +2160,22 @@ MAP34 now owes, each struck by the task that builds it:
     chore, and the slow hall's feel. The session's own decisions he has not answered yet stand until he does: no
     weapons in the level, the end's Cyberdemon firing on time and its Revenant's missile always following, the
     latches' 12 seconds, the game saved on landing in the end hall.
-  - **The look of the three new rooms and of the joins between them** (they wear the labs' plain colours). Seen
+  - ~~**The look of the three new rooms and of the joins between them** (they wear the labs' plain colours). Seen
     to read wrong in the labs' and the version's views: the specimen's tank without glass that shows, its bones
     like a fresh kill, its valve a plain wall lever, the bait's mark hard to see; the slow hall does not read as
     slow in a still; the rig's far board unreadable from the near side, P4's figure a speck through the clocked
     doorway, the floor marks small; the hatch at the start reads as an open niche (no glass that shows) and the
-    weapons on its shelf and on the rack are small and far back.
-    **The board is made (2026-12-28): https://claude.ai/artifact/LpgX7cus1X14z1qPVwq36J. Picked by Vadim the same
-    day: look 2, the animal house, in all four parts** ("hatch and passages: 2, specimen room: 2, rig: 2, end hall:
-    2"). **To build: the steps of "When he has picked", below; nothing of it is built yet.** The board:
-    (48 views, each as it is and in three looks: 1 the proving ground, 2 the animal house, 3 the recording room; a
-    pick for each of four parts: hatch and passages, specimen room, rig, end hall). Every look has the Institute's
-    walls (new THEN, worn NOW) and mends the ten things above; one not fully: P4's figure through the clocked
-    doorway is lit now but stays small (the post or the railing would have to change, which is the level, not its
-    dressing). All of it is on branch `map34-look`, **not merged, the task open** (`AJAR_LOOK34`; unset = the level
-    as it is, byte for byte; its notes are "## Look: MAP34 (started 2026-12-27) (task map34-look)", at the end of
-    PLAN.md on that branch: how to build MAP34 alone in two minutes and shoot the 48 views). **When he has picked**:
-    make his picks what an unset `AJAR_LOOK34` builds (the mix in `tools/look34.py`), run the lab RIG's own tests
-    (the branch touches `rig.zs` and `rigtest.zs`, and only MAP34's walks were run on it), run mapcheck, itemcheck,
-    thingcheck, portalcheck and MODE 4 again (not run after the last base mends), then the last round and the merge;
-    strike this item then. Read weakly, by the workers' word: look 2's small things in the dark pit, H and end hall.
-    The task's scratch keeps the board's pictures and page (`board/`, `page/`); the test packages are deleted.
+    weapons on its shelf and on the rack are small and far back.~~
+    **Built 2026-12-28: look 2, the animal house, in all four parts** (hatch and passages, specimen room, rig, end hall),
+    Vadim's pick of that day from the board (48 views, each as it was and in three looks:
+    https://claude.ai/artifact/LpgX7cus1X14z1qPVwq36J). `AJAR_LOOK34` unset builds it; `0` is the plain level as it was,
+    byte for byte; 1 and 3 stay as settings, nothing of them is in the package. It mends the ten things above, one not
+    fully (the next item). Checked on the packed package: of the maps only MAP34 differs from main's; MAP34 MODE 3 (the walk) 156 checks,
+    MODE 4 (the end) 7, every other mode of MAP34 and all of RIG's, SPEC's and END's tests: 0 failed; mapcheck 0 problems,
+    itemcheck, `puzzle34.py` and portalcheck word for word as the plain level's.
+    All of it: "## Look: MAP34 (started 2026-12-27) (task map34-look)", at the end.
+  - **P4's figure through the clocked doorway is still small**: the look lights it and puts a dark board behind it, but
+    the distance is the level's, not its dressing's; larger only if the post or the railing changes.
   - **The earlier selves carry the rifle**, and appear on the spot at their time (the figures of the crew are
     the rooms of goes' own, drawn armed though he has only his fists here). Looked into 2026-12-23, nothing built:
     where they come from and what it would take is in "MAP34: the leftovers (2026-12-23)", at the end.
@@ -2243,8 +2238,8 @@ yet). Of the other two nothing is built, and each has its design to settle first
   NOW worn, look 3, with rusted bridges, dead lamps, a stained floor, the lever seized with rust and faded bay
   numbers). Rooms 4 and 5 still wear the paradox lab's plain colours (the plate marks are bands of colour across
   the far side of room 5, the gates lit the same), room 6 the found door lab's, and a full look for the level is
-  still owed. Plan: the usual look board (made 2026-12-28 for the third version's rooms, his pick awaited: above,
-  "The board is made").
+  still owed. Plan: the usual look board. (Done for the third version's rooms and the joins, 2026-12-28: look 2, the
+  animal house, above, "The look of the three new rooms". Rooms 4 to 6 named here are the second version's, gone.)
 - **B: shooting the past as a paradox** (the idea behind the cut room 1): the target un-builds the wall its own
   doorway hangs in, so a shot from the wrong place undoes itself. Plan: its own lab first.
 - **The name** ("Borrowed Time" is Claude's working title; to be settled with Vadim).
@@ -79786,3 +79781,123 @@ to 120. No floor, ceiling or line moved, no offset changed: other pictures on th
 - The fought walks, one run each, before the corridor's paint and the lift's words: MAP25 MODE 68 91 checks, MAP28 MODE 54
   140 checks, both to the exit, none failed.
   MAP21's (MODE 50) was not run.
+
+## Look: MAP34 (started 2026-12-27) (task map34-look)
+
+A look board for MAP34 "Borrowed Time", as MAP28's: the level built with a look by a build setting, the same still views of each
+look side by side. This task made the setting, what every look has ("the base": the Institute's walls and ten mends), the three looks and the tour of
+views. **Vadim picked look 2, the animal house, in all four parts (2026-12-28), and that is what the level builds**: the setting unset. The plain level as
+it was, byte for byte, is `AJAR_LOOK34=0`.
+
+**The setting** (`tools/look34.py`): `AJAR_LOOK34` unset: look 2 for every group (the table `BUILT`); `0`: the plain level; `1`, `2`, `3`: that look for every group; `spec=1,rig=2,end=3,joins=1`: by
+group, a group not named 0. The groups:
+- `spec`: the specimen's rooms: the neck, H, the cell, F, K at both times.
+- `rig`: the test rig at both times, the booth, the galleries, its neck.
+- `end`: the end's hall, cages, passage and sealed room.
+- `joins`: the arms hatch and its store, the passages 4-5 and 5-end, the end's start room, the way out and its rack.
+
+`map_borrowed.py` hands each room its part (`look=` of `spec_room`, `rig_room`, `end_room`); the labs SPEC, RIG and END hand none and are unchanged.
+Sectors get their floor, ceiling and light at once (`restyle`); walls are named only when the map is written (`Look34.hook`, the map's
+`line_hook`: AJWALL, AJBOLT, AJSHUT and the lever pictures of a part's sectors, by the height of the room each is seen in; also the labs' blue AJTRIM
+above and below a window or a niche, whose reveal keeps it). So `map_rig.py`'s asserts (its levers
+stand on AJWALL, each picture as high as its wall) stay and hold for the plain level, and the hook asserts the same of the new wall and the new picture.
+What stands and hangs is a model (`Map34Dress` and its kin, `map34look.zs`, types 20480-20486): no body, no line, no sector, nothing a script reads. The only
+solid thing is look 1's keeper's bench in H (three of 20302, against the south wall).
+
+**The base: the walls.** THEN the Institute's new walls, floors and ceilings of rooms 2 and 3, NOW the worn ones; the end's hall, the passages, the hatch and the way out are
+NOW's. Colours that tell something are kept: the end hall's blue (`ZONE_COLOR`, light 160) lies on the worn walls from the zone's edge, the start room and the sealed room are white as before;
+a pit is darker than the floor round it (144 against 176) with its own floor; the bridges and the lit plates keep their pictures; the post marks are untouched.
+
+**The base: the ten mends.**
+1. The tank THEN: a riveted base and cap, a steel frame, panes with glints, the feed pipe into its cap. (Its sector's ceiling is 160 over the floor, was lower, and the figure stands on the base, 13 up.) NOW the base with shards.
+2. The bones NOW: a low body: horned skull on its jaw, ribs, spine, pelvis, arm and leg of dry bone, the metal leg and the gun arm rusted, dust round it. Shown where and when `AjarSpecBones` is, whose own picture is hidden.
+3. The valve: a hand wheel (black iron, a brass hub, rusted NOW; red until the base mends: RED is a door's colour) before the valve's body, on a pipe that runs from K's wall up, along the ceiling and down into the tank; it turns THEN with the lever's cause (41). The lever's line, rule and use are as they were.
+4. The bait's marks: a lit yellow and black patch on the floor and over it a hanging sign with four faces, STAND HERE and a man; both seen from H's way in.
+5. The slow hall: `slow.zs` slows a monster, a missile, and what does not block and goes away by itself. A falling drop is of the last kind, so look 1's leak is honest: the drops are ordinary actors that `slow.zs` takes
+   by its own rule, one tic in four; nothing in `map34look.zs` slows them. The same leak in a room outside the zone drips at full speed. What stands still and moves for ever (a fan, a lamp on a chain, a model turning)
+   is not taken by the rule: a look that wants one would have to fake it, so none does.
+6. The far board: 546 wide and 190 high (was 230 by 145), letters 21 high, all over the wall above the doors on the rig's east side (x 1407, middle y 1184, z 120). Larger does not fit: the hanging signs of BRIDGE 2 and BOOTH DOOR are at its ends and
+   the doors under it. Its rows and lamps are read by the same code (`AjarCrewBoard`'s sizes are now virtual getters, `Map34FarBoard` has others).
+7. A lamp in a hanging sign with the post's name over every post; THEN two dark ruled screens (490,700) and (490,900) behind P4, so that a figure on it is lit before a dark board in the view through each clocked doorway.
+8. Round each 32 mark a surround of 96 with the post's name, a picture on the floor and no post mark. `REACH` and the marks are untouched.
+9. The hatch: a counter window: steel frame, mesh above, a riveted counter below. Room 2's wall over and under the window wears room 2's own wall in place of the labs' blue trim (`Look34.hatch_wall`; with a `joins` look only).
+   That whole wall is lit 32 more than the room (`light` on its sides, `Look34.faced`): its texture was the room's all along, but the engine lights a wall along x 16 under its sector and one along y 16 over it, and in a room of 160 that
+   was dark grey between cream side walls. Every other wall along x in the level has the same shade; only this one is lifted, as the first wall seen on turning round at the start.
+10. The weapons in the hatch and on the rack: full size, at the front edge, in steps so that none hides another, a tube lamp over them. `Map34ArmsShow` shows what `Map34Arms` says is there.
+
+**Look 1, "the proving ground"** (`tools/gfx_look34_1.py`), as MAP11's Post Box: machine green, cream, brass plates.
+- spec: a gauge board beside the feed pipe at both times (each gauge a fan with a short needle: no clock's face), the pipe in green and yellow bands, SPECIMEN KEEP BACK, FEED KEEP OPEN, BLAST SHUTTER 1 and 2, hazard jambs at the cell, the keeper's bench with its lamp, cans and board in H.
+- rig: hazard stripes on the pit's edges, signal lamps on the galleries, a lever panel in the booth, DANGER DEEP PIT. No line on a floor leads from a post to another.
+- end: stripes before the cages and at the latches, CAGE 1 and 2 LIVE ROCKETS, LATCH A, B, C; the leaking pipe at (400,297) and its puddle.
+- joins: TEST RIG >, SLOW HALL >, < WAY OUT, COLLECT YOUR ARMS, ARMOURY; conduit and bulkhead lamps along the passages.
+
+**Look 2, "the animal house"** (`tools/gfx_look34_2.py`), as the keepers ran it: galvanised steel, black iron, brass, wood, sacking, cream enamel with brown letters; no door's colour on anything. NOW rusted, the cards yellow, dust.
+- spec: in H the feed trolley (trays, pails, a sack) against the south wall, over it the board of feeding cards (two fallen on the floor, the wood pale where they hung), a catch pole on its hooks; at the cell's mouths the
+  specimen's card, before it the drain channel (a picture on the floor), a hose reel; in K at both times the feed drum on the pipe over the wheel with a slot to see the meal by (full THEN, all but empty NOW), jars on a stand (the spirit dried away NOW), FEED KEEP OPEN; BLAST SHUTTER 1 and 2 as in look 1.
+- rig: clawed steel plates on the pit's sides, two troughs, two drains, a feed chute from outside the north gallery's railing down to a trough, old straw and an ox's bones, all in the pit; THE PEN DEEP PIT; at each post a stool by the wall and a rack of
+  cards (SPAN's new). STAIR's are in the neck, round the corner from its lever: N's west wall is full (lever, board, START).
+- end: a card and a feed tray at each cage, two catch poles, a hose reel. Its sign of slowness: a torn feed sack on a shelf 170 up the north wall at (388,485), its grain (`Map34Grain`, let fall by `Map34Leak` args[0] 1, a pinch every other tic: an
+  ordinary actor that `slow.zs` takes by its own rule) hanging in a string over a heap on the floor.
+- joins: LEAVE ARMS HERE on the hatch's counter, the boot rack beside it; ANIMAL HOUSE >, KEEPERS ONLY, LARGE CAGES >, < WAY OUT, COLLECT ARMS HERE; a trolley and a catch pole in passage 4-5, a hose reel behind the rig; enamelled lamps.
+- Solid (20302): the two trolleys, three blocks of 13 each, 27 out of their wall. Everything else that stands on a floor goes 15 out of its wall at most, where nobody's middle comes (16), or lies in the pit; the grain's heap (9 high) and the trays can be walked over.
+
+**Look 3, "the recording room"** (`tools/gfx_look34_3.py`), as MAP21's Lamps and Reels: pale grey-blue enamel, aluminium, tape reels, small lamps without a letter, square meters (no
+clock's face), black legend plates; sheet-metal trunking from everything watched to what records it. NOW rusted, tape in loops on the floor.
+- spec: two reel cabinets, a dead lamp board and ON RECORD DAY AND NIGHT by the cell; trunking round H's north, east and south walls to a film camera on a tripod, square before the cell, its cabinet and the
+  reels' store, over it the lamp RECORDING, still lit (H's one lamp); in F a board, a camera on the cell, a cabinet in the far corner; in K at both times the recorder with its cable to the tank's cap (NOW torn), the gauge board, FEED KEEP OPEN.
+- rig: a ring of trunking under the hall's ceiling, a pick-up box down from it at each post (the booth's goes into its floor, SPAN's THEN up its pillar), a film camera on a bracket on each post, the recorder desk against the north gallery's
+  face at N at both times (new THEN, where nobody comes), two recorders and a lamp board in the booth. Nothing on a floor but the desk; the ring follows the walls, not the way from post to post.
+- end: the reels' store and three cabinets along the north wall (neither cage sees them), a lamp board, a camera at each cage. Its sign of slowness: a tube lamp's fitting hanging by one chain at (400,297), its sparks (`Map34Spark`,
+  let fall by `Map34Leak` args[0] 3: ordinary actors that `slow.zs` takes by its own rule), the scorched floor.
+- joins: trunking, junction boxes and small lamp boards (some lamps still lit) along the passages, TEST RIG > and SLOW HALL > (NO TALKING ON A TAKE), < WAY OUT; the hatch's LEAVE YOUR ARMS HERE, SHOTS SPOIL THE RECORDING with the
+  lamp RECORDING lit; the rack's COLLECT YOUR ARMS, THE RECORDING IS OVER, the same lamp out.
+- Solid (20302): the cabinets, the store, the tripod, K's recorder, N's desk: all against a wall. What hangs is not.
+
+**To build and shoot one look.** S is the task's scratch folder; `base.pk3` any whole package of this branch's code (`./build.sh`, or main's of the commit it left from).
+- Quick (a minute or two; MAP34 and its pictures put into that package): the `docker run` line at the head of `tools/board34_make.py`, with `-e AJAR_LOOK34=<look>`.
+- Or a real build: `AJAR_LOOK34=<look> AJAR_QUICK=1 DOCKER_ARGS="-v $S/pk:/pk" AJAR_OUT=/pk/look<n>.pk3 AJAR_CLASSIC_OUT=/pk/look<n>-classic.pk3 ./build.sh`.
+- `PK3=$S/pk/look<n>.pk3 CLASSIC=<a classic package> tools/board34_shots.sh <n> $S/board/<n>`: MODE 2 (`map34looktest.zs`), 48 views as `view_NN.jpg`, `index.txt`, and the contact sheets beside the folder.
+- To play it: a real build with the setting into the worktree's `build/`, then `./run.sh` there.
+
+**The board's page**: `python3 tools/board34_page.py $S/board $S/page` (needs `$S/board/0` to `3`): the four groups, each view as it is and in the three looks side by side, a pick for each group, the picks as a line to copy. The captions are in that file.
+
+**What a worker adding look 2 (or 3) writes: one file, `tools/gfx_look34_2.py`**, and nothing in any other. It holds `NAME`, `MODELS`, `REPLACE`, may hold `LIPS` and `PICS`, and four functions `spec(d)`, `rig(d)`, `end(d)`, `joins(d)`,
+each handed its part once the base is done; `gfx_look34_1.py`'s head says what each is.
+- Bodies are drawn with `gfx_look34.Mesh` (box, tube, disc, path, ball, sheet, quad) and its materials (`metal`, `aged`, `riveted`, `stripes`, `wood`, `board`, `lens`); `d.put(name, x, y, z, angle, then=, reach=)` places one, `d.light(..)` lights, `d.leak(x, y, z)` drips.
+- `REPLACE` gives one of the base's bodies another picture in the same place (look 1: the feed pipe's bands).
+- Names of textures and sprites are given by `look34.py` and carry the look's number (sprites `J4<n>..`); at most 52 bodies a look at once.
+- Each look needs its own sign of slowness in `end`; `d.leak(x, y, z, what)` lets fall water (0), grain (1) or sparks (3).
+- A `d.light` colour over 160 whitens a wall that is 160 bright.
+- Something solid is a 20302 with its radius (as look 1's bench), only where nobody walks.
+
+**What does not work, or only partly.**
+- P4's figure through a clocked doorway is lit and before a dark board now, but it is still small there (some 16 pixels of it over the railing at 819x512): the distance is the level's.
+- The rig's pit stays dark (a pit's meaning); its bridges are readable from the edge, less so from across the hall.
+- The plates' rust touches a letter here and there; every text still reads in the views that stand before it.
+
+**The checks** (up to the last round "unset" was the plain level, as `0` is now) (2026-12-27; look 1 as a real build and as `board34_make.py`'s package, the two alike but for two lines of `mapinfo.txt` that tool doubles and the order in `animdefs.txt`):
+- `AJAR_LOOK34` unset: `pkgdiff.py` against main's package (b7779b4f): 9,038 entries identical, every map among them; the four that differ are `mapinfo.txt`, `zscript.zs`, `rig.zs` and `rigtest.zs`, and the two new
+  zscript files. `=0`: all 9,044 entries identical to unset. `=1`: of the maps only MAP34 differs (SPEC, RIG and END byte for byte).
+- MAP34 with look 1: MODE 3 (the walk) 156 checks, MODE 4 (the end fought, the rack, the way out) 7: 0 failed in each. MODE 1 (a tour, no checks) and MODE 2 to their ends, no script error. With no look MODE 3: 156 checks, 0 failed. By group `end=1` alone was made without fault (not shot).
+- mapcheck 0 problems; itemcheck, `puzzle34.py` and portalcheck (plain and `--shown --tall`) word for word as without a look; thingcheck 5 against 6 (the small far board is gone, whose plate shared its spot).
+  The three tools know the looks' types (20480-20486, 9800) as things without a body.
+- MAP34 with look 3 (`board34_make.py`'s package): MODE 3 156 checks, MODE 4 7: 0 failed in each; the mix `spec=3,rig=1,end=3,joins=1`: MODE 3 156, 0 failed. MODE 1 and MODE 2 are tours of views (18 and 48) that make no check of
+  their own: both to their end, no script error. mapcheck 0 problems; itemcheck, `puzzle34.py` and portalcheck (both ways) word for word as without a look; thingcheck 5 against 6, as with look 1.
+  A real build with `=3` against main's package (b7779b4f): of the maps only MAP34 differs (SPEC, RIG and END byte for byte), no entry lost; it and the tested package are alike but for `mapinfo.txt` and `animdefs.txt`, as with look 1.
+- Look 2 and the base mends (2026-12-28): unset against main's package (9,038 identical, the same four differ, the two new zscript files) and `=0` against unset (all 9,044 identical) as above; `=2`: of the maps only MAP34 differs (SPEC, RIG and END
+  byte for byte). MODE 3 156 checks and MODE 4 7, 0 failed in each; MODE 1 (a tour of 18 views: it prints no checks) and MODE 2 to their ends, no script error. mapcheck 0 problems; itemcheck, `puzzle34.py` and portalcheck (both ways) word for word
+  as without a look; thingcheck 5 against 6 as look 1. The mix `spec=2,rig=1,end=2,joins=1`: made, MODE 3 156 checks, 0 failed.
+- The faces under a railing (2026-12-28): such a line is lower-unpegged for the railing, so its face hung from the room's ceiling and the nosing sat 32 over the hall's floor; `Look34.side` now moves it by the ceiling (udmf.py's `floorpeg`), 34 sides, all
+  of the rig. After it and the hatch wall's light: unset and `=0`: MAP34 and the labs byte for byte; looks 1, 2 and 3: made, MODE 3 156 checks, 0 failed in each, all 48 views shot again.
+- `rigtest.zs` compares the lever's picture with the one it had at the start (it was AJKV320 by name; a look draws its own).
+- **The last round, look 2 as what the level builds (2026-12-28)**, on the package packed at 2f5486e5 (main 9ac93dac in it):
+  - The setting: MAP34.wad and the whole quick package the same byte for byte for unset, `=2` and `spec=2,rig=2,end=2,joins=2`; `=0` gives main's MAP34.wad.
+  - `pkgdiff.py` against main's package: 9,044 entries identical, none lost; `MAP34.wad`, `mapinfo.txt`, `zscript.zs`, `animdefs.txt`, `rig.zs` and `rigtest.zs` differ (SPEC, RIG, END and every other map
+    byte for byte); 288 new: 77 models and their 77 skins, 86 sprites, 44 textures, 1 flat, `modeldef.look34`, the two zscript files; 6.7 MB. Nothing of looks 1 and 3 is in it (only the chosen look is drawn). The classic package: identical.
+  - MAP34, 0 failed in each: MODE 3 156 checks, 4 7, 5 3, 6 3, 7 4, 8 4, 9 9, 10 164, 11 115; MODE 1 (18 views) and MODE 2 (48) to their ends.
+  - The labs, 0 failed in each: RIG MODE 3 110, 4 11, 5 59, 6 5, 7 13, 8 65, 9 19, 10 5 (the counts of 2026-12-11), 1 to its end; SPEC MODE 1 7, 3 16, 4 17, 5 4, 6 2, 7 3, 8 17, 9 2, 10 16; END MODE 1 1, 2 27, 3 3, 4 2 (ten runs, D opened in ten), 5 2, 6 1, 7 2.
+    `AjarCrewBoard`, whose sizes are getters now, stands in RIG and MAP34 alone.
+  - mapcheck 0 problems; thingcheck 5 against 6 (as above); itemcheck, `puzzle34.py`, the rig's model as built and portalcheck (plain and `--shown --tall`) word for word as with `=0`.
+  - No script error in any log; the two warnings (`fought25.zs`, a signed and an unsigned value compared) are main's too.
+  - The 48 views are the board's look 2: 44 the same, 34, 35, 37 and 38 differ only in the falling grain and in the caged monsters' step.
+  - Editor numbers: 20480-20486 are free on main, `map33-run-lab` and `same-town`.
