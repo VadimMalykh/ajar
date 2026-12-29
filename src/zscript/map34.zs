@@ -91,6 +91,13 @@ class Map34Arms : EventHandler
 	// what place `i` of the shelves shows: the i-th weapon kept (none once given back, or before)
 	class<Weapon> Shown(int i) { return taken && !given && i >= 0 && i < weapons.Size() ? weapons[i] : null; }
 
+	// his earlier and later selves drawn with his fists only (goes.zs, SelfShow)
+	void SetUnarmed(bool on)
+	{
+		let t = AjarTimeHandler(EventHandler.Find("AjarTimeHandler"));
+		if (t) t.unarmed = on;
+	}
+
 	void Take(PlayerPawn mo)
 	{
 		healthAtTake = mo.health; armorAtTake = ArmorOf(mo);
@@ -123,6 +130,7 @@ class Map34Arms : EventHandler
 		let f = Weapon(mo.FindInventory("Fist"));
 		if (f && mo.player.ReadyWeapon != f) mo.player.PendingWeapon = f;
 		taken = true;
+		SetUnarmed(true);
 		takenAt = level.maptime;
 		healthAfterTake = mo.health; armorAfterTake = ArmorOf(mo);
 	}
@@ -137,6 +145,7 @@ class Map34Arms : EventHandler
 			if (!mo.FindInventory(ammoKept[k])) { mo.GiveInventory(ammoKept[k], 1); let a = mo.FindInventory(ammoKept[k]); if (a) a.Amount = ammoAmt[k]; }
 		if (held) { let w = Weapon(mo.FindInventory(held)); if (w) mo.player.PendingWeapon = w; }
 		given = true;
+		SetUnarmed(false);
 		givenAt = level.maptime;
 		healthAfterGive = mo.health; armorAfterGive = ArmorOf(mo);
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));

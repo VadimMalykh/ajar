@@ -568,6 +568,22 @@ extend class AjarTimeHandler
 		HeldAt();
 	}
 
+	// UNARMED. In a level where he has only his fists (MAP34; Map34Arms, map34.zs, sets it as it takes his arms and
+	// clears it as it gives them back) his selves are drawn without Doom's rifle: PLAY A to G, walking to pain, is shown
+	// as AJUF (tools/gfx_unarmed.py), F, the shot, as E. Any other picture (his death, H on) is shown as it is. Only the
+	// look: a go's record keeps what he was drawn as (RecordTake).
+	bool unarmed;
+	void SelfShow(Actor g, int spr, int frm)
+	{
+		if (unarmed && frm < 7 && spr == Actor.GetSpriteIndex("PLAY"))
+		{
+			spr = Actor.GetSpriteIndex("AJUF");
+			if (frm == 5) frm = 4;
+		}
+		g.sprite = spr;
+		g.frame = frm;
+	}
+
 	// Every earlier self whose go runs at `ot` where its record puts it then
 	// (as PlayGhosts, without firing anything).
 	void GhostsAt(Actor mo)
@@ -588,8 +604,7 @@ extend class AjarTimeHandler
 			g.SetOrigin(p, true);
 			g.angle = t.ang[ot];
 			g.pitch = t.pit[ot];
-			g.sprite = t.sf[ot] >> 8;
-			g.frame = t.sf[ot] & 127;
+			SelfShow(g, t.sf[ot] >> 8, t.sf[ot] & 127);
 			GhostLook(g, t);        // time.zs: pale while it winds
 		}
 	}

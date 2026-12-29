@@ -272,7 +272,7 @@ class AjarClip play
 class AjarGhost : Actor
 {
 	Default { Radius 16; Height 56; +SHOOTABLE +NODAMAGE +NOBLOOD +NOGRAVITY +DONTTHRUST +NOTELEPORT }
-	States { Spawn: PLAY A -1; Stop; }
+	States { Spawn: PLAY A -1; Stop; Fists: AJUF A -1; Stop; }       // (Fists: names the sprite for SelfShow, goes.zs)
 }
 
 // What the player did in one go at an open fight, tic by tic from its start.
@@ -1164,8 +1164,7 @@ class AjarTimeHandler : EventHandler
 				if (z >= sec.ceilingplane.ZAtPoint(p)) z = e.pos.z;      // through a pillar, as it must
 				e.SetOrigin((p, z), true);
 				e.angle = VectorAngle(to.x, to.y);
-				e.sprite = Actor.GetSpriteIndex("PLAY");
-				e.frame = (ot / 4) % 4;
+				SelfShow(e, Actor.GetSpriteIndex("PLAY"), (ot / 4) % 4);
 				continue;
 			}
 			Vector3 p = (t.x[ot], t.y[ot], t.z[ot]);
@@ -1179,8 +1178,7 @@ class AjarTimeHandler : EventHandler
 			g.SetOrigin(p, true);
 			g.angle = t.ang[ot];
 			g.pitch = t.pit[ot];
-			g.sprite = t.sf[ot] >> 8;
-			g.frame = t.sf[ot] & 127;
+			SelfShow(g, t.sf[ot] >> 8, t.sf[ot] & 127);      // (goes.zs: without the rifle where he has only his fists)
 			GhostLook(g, t);
 			for (; t.next < t.evTic.Size() && t.evTic[t.next] <= ot; t.next++)
 			{
