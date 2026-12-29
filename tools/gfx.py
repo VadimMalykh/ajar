@@ -1734,5 +1734,7 @@ def make_all():
     gfx_photo.make(out)
     import gfx_early                                             # the Institute's plate on the early maps' frames, the sites' emblems
     gfx_early.make(out)
+    import gfx_unarmed                                           # MAP34: the marine with only his fists (textures.txt, over Doom's PLAY)
+    gfx_unarmed.make(out)
     out.check()                                                  # no picture changed by a second writer
     return out
