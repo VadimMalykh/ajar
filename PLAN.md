@@ -1832,8 +1832,27 @@ Claude as "the twenty are enough, no pictures for the other fifteen" (the readin
 if he meant "yes, add them", it is asked for again: 15 more at 5 s make about 207 s against the music's 132 s, or
 2.8 s a picture, and the text cards and the cast call are pinned to picture numbers in `finale.zs`); (1) not
 decided: he asked "Where is this page?", and no page exists; the board is built only on his yes. **His yes,
-2026-12-29: "let's do"**: the board for the town BEFORE is in flight, task `look30-before` (three looks behind a
-switch, unset = today's walls; the branch stays unmerged until his pick). **Next step
+2026-12-29: "let's do"**: **the board for the town BEFORE is made (2026-12-29) and waits for his pick**:
+https://claude.ai/artifact/PaAvrJU3q2JChL994qx96e (slug b6cab6ab-7320-41d9-b307-e08fad3b89df; 25 places, each
+as it is and in looks 1 "Ochre and white", 2 "Brick and soot", 3 "Going up"; he picks by row: A the fronts, B
+the square's own things, C the street, yard and site, D the picture house, market, arcade and lanes, E sky and
+light, and copies the line of picks at the page's foot). All of it is on the branch `look30-before`, **not
+merged** (worktree `.wt/ajar/look30-before`; its last section of this file there, "MAP30: the board for the town
+BEFORE, the setting and look 1", says how a look is built and shot: `AJAR_BEFORE30`, unset = as built today byte
+for byte, `tools/before30.py`, `gfx_look30.py` the base, `gfx_look30_<n>.py` the looks, MODE 53 the tour of 25
+cameras, `board30_make.py`, `board30_shots.sh`, `board30_page.py`). Each look passes mapcheck, thingcheck,
+itemcheck as unset, the walk to THE END (MODE 2, monsters in) and MODE 34 and 37. **After his pick**: make the
+pick what unset builds (as `look28.py`'s MIX does; "as it is" in every row = drop the branch, `wt.sh rm`), build
+the whole game with it, the round's checks, merge; then strike this and "the town BEFORE" in "The looks" below.
+**Not tried**: a mix by group ("A=1,B=2"), a whole `./build.sh` with a look on. **Known**: the base mend (BEFORE's
+kiosk paper and fence notice no longer carry THEN's news of the 14th) is in looks 1 to 3 only, so with "as it is"
+picked everywhere it is still owed by itself; look 3's street fronts repeat every 1024 units (house numbers 11
+and 17 twice on one side); look 1's back lanes show plaster fallen to the brick (told to him); the page was not
+opened in a browser by the session. The pictures and the page are in the task's scratch
+(`/tmp/doomer-scratch/ajar/look30-before/board`, gone with a reboot or the task; the artifact holds them); the
+test packages are deleted. **Also asked of him 2026-12-29, not answered**: MAP27's log page, entry 1, begins
+"Door 5." (`src/zscript/study27.zs`, `AjarStudy27Log.Entry`; the tests' strings in `map27test.zs` follow): drop
+the two words, yes or no. **Next step
 without his word: none**; with it, the board (the routine: "look board" in the flow's notes). **By his play, not to be built unasked**: the fights' and the flood's balance,
 the four secrets, MAP01's dark first second (it changes how the game opens), the frame rate in THEN's picture house
 with the film running, the building site through its gate. **Small, left as they are**: the site's mixer reads as an
