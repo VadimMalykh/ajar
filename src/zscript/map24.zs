@@ -2972,9 +2972,11 @@ class LeftHangingTest : EventHandler
 	}
 	int hungAt;
 	double closest;
+	// what the level's first tic leaves: this handler's tic 1 (level time 0) runs before the things' PostBeginPlay, which
+	// gives each print its frame, so it is read at the head of the next
 	void PhotoAtFirstTic()
 	{
-		if (tic != 1) return;
+		if (tic != 2) return;
 		Check("photographNowFromTheFirstTic", Photos() >= 0 && (Photos() & 2) && !LH().clicked, CamSaid());
 		Check("photographThenFromTheFirstTic", Photos() >= 0 && (Photos() & 1) && !LH().clicked, CamSaid());
 	}
