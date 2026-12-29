@@ -1147,14 +1147,16 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
   `warAfterChasmDoorShotsCross`. To do: the tenants kept from each other in the test, or those checks named as
   skipped when no pair lives; then four runs in a row with none failed. **C**.~~ **Built 2026-12-23**: the tenants are
   kept alive in the test, and both shots of ShotsCross have nothing in their way ("MAP27: MODE 11 made steady", at the end).
-- **MODE 18 brought up to date** (found 2026-12-23 in task `map27-row-leaf`; small, a test's mend; not started, it
-  waits for Vadim's word): The row's own mode fails on main: of its 60 checks the same 10 in every run, and up to five
+- ~~**MODE 18 brought up to date**~~ **Dropped for good, nothing owed** (Vadim, 2026-12-30: of the row "It worked
+  fine for me", and "yes drop"). **MODE 18 is out of date and its failures mean nothing**: no session reads them as a
+  fault of the row or spends a round on them; whoever changes the row again writes its checks anew. As it stood
+  (found 2026-12-23 in task `map27-row-leaf`; small, a test's mend; never started): The row's own mode fails on main: of its 60 checks the same 10 in every run, and up to five
   more of its walks across the row, other ones each time. The worker's reading, not proven: the mode is older than
   the left leaf hung in S at the start and the row's refusal of door 3, and Doom's company stands in the walks' way.
   To do: each of the ten read (the test's age, or a fault of the game: then stop and say so), the mode mended, four
   runs in a row with none failed. **C**.
 - **Open of MAP27 on 2026-12-23, in one place** (Claude on Fable; brought up to date the same evening, after the
-  tasks `map27-row-leaf` and `map27-mode11-steady`): MODE 18, the item above; the gate's leaves as bodies (under
+  tasks `map27-row-leaf` and `map27-mode11-steady`): MODE 18, the item above (dropped 2026-12-30); the gate's leaves as bodies (under
   "Doom's own doors", below: only if the flat leaf bothers Vadim in play); the music's stand-ins (his to choose);
   his play of the keepers' things, the big run and the leaves now drawn in the row on the eve (for his eye there:
   a leaf open at a seam stands before the south part of the next opening, and USE from further out than 48 at that
