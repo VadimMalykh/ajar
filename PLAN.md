@@ -1964,8 +1964,9 @@ version, not the map. Owed**, each struck by the task that builds it:
   - **The flood's balance again**, now that the star's rocket launcher is sure (39 rockets on the map at skill 3, 13
     before).
   - **The frame rate on his machine** with the theatre's 35 awake ("Stage 3 as built": the container's numbers).
-  - **The places on GLES** (stage 2's 10 views only) and stage 2's "What is weak" (the break on the walls seen in two
-    places, the mound's terraces close by, Doom's mouths in the foyer and the kitchen, the dark rooms).
+  - ~~**The places on GLES** (stage 2's 10 views only) and stage 2's "What is weak"~~ (the break on the walls seen in
+    two places, the mound's terraces close by, Doom's mouths in the foyer and the kitchen, the dark rooms). **Closed,
+    nothing owed** (Vadim, 2026-12-30, to this item read out to him: "map30 looks good"): none of it is mended.
 - ~~**BEFORE's building site** with the cell seen being built~~. Built, task `map30-site`, 2026-12-19 ("BEFORE's
   building site as built", after "MAP30 BEFORE: the safe deposit a building site, the cell seen being built", at the
   end); not played by him. What it leaves owed: ~~**a wheelbarrow**~~; ~~**the mixer**~~ (both built,
