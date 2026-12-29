@@ -772,8 +772,6 @@ counted against its monsters", at the end).~~ Mended 2026-12-25 (task `map23-pis
   pier the door hangs in (2026-12-05: "MAP24: found only once he has been away; the painting shows the pier (built
   2026-12-05)", at the end of this file: seen in MODE=3's shots only; `found` over a save and load not checked).
 - **One history: built 2026-12-23** (task `map24-one-history`; "MAP24: one history, as built", at the end). Left of it:
-  - **Open, asked of Vadim 2026-12-23**: the photograph in the lobby from the first tic (as MAP11 and MAP21 have
-    it NOW), or only after the camera has fired, as built.
   - The weak spot of choice A, named to him, for his play: at the start the painting says a door was found and frame A
     stands empty THEN, while NOW the green door hangs in that same frame.
   - His to see in play: bay C's wall (the card 10 higher, the maker's plate of nine lines under it, its foot 13 over the
@@ -67778,7 +67776,8 @@ AjarLeftHanging.TendCamera): held gaining 8 (144) with the console player BEFORE
 of 560 falling off over 7 tics and the flare (AJCM P, added). No words.
 **The answer**: AjarLodgePhoto (20214), a wall sprite THEN and NOW at (1, 320), z 18, on the lobby's west wall between
 frame 105 and the painting (288..352; the painting hangs high, 352..480): THEN the bare print, NOW MAP11's notice.
-Unseen until `clicked`, then for good (simpler than a look's texture variant; ShowPainting untouched).
+Unseen until `clicked`, then for good (simpler than a look's texture variant; ShowPainting untouched). (Since 2026-12-29
+both hang from the first tic: "MAP24: the photograph from the start", at the end.)
 
 **Checked** (a build into the scratch folder, no error or warning; pkgdiff: MAP11 one texture, MAP24 three things):
 mapcheck MAP11 1 problem, MAP24 0, as main; bandcheck, portalcheck (MAP11, MAP24), puzzle24 output identical to
@@ -72247,7 +72246,8 @@ argument put right in the built map: the map made from the committed code has th
 
 ## MAP24 and the story: one history, the green door as the first cause of door No. 1 (decided 2026-12-23; notes only, the map to build)
 
-(Built 2026-12-23, all but the photograph: "MAP24: one history, as built", at the end.)
+(Built 2026-12-23, all but the photograph: "MAP24: one history, as built", at the end; the photograph 2026-12-29: "MAP24:
+the photograph from the start", at the end.)
 
 Task `green-door-line`, notes alone (`STORY.md`, this file, the novella's `canon.md`). Claude on Fable, with four
 readers on Opus for the inventory. Nothing of the map is changed by it: what the map owes is in "Owed", MAP24.
@@ -80061,3 +80061,24 @@ checks them at night and by day.
 - MAP22 MODE 26 does not quit when it is done: stop it, or it idles to its TIMEOUT.
 
 Nothing is left of the three.
+
+## MAP24: the photograph from the start (built 2026-12-29)
+
+Asked "is the lobby photograph there from the start, or only after the camera fires (as now)?", Vadim, 2026-12-29: **"from start"**.
+A worker on Opus for Claude on Fable, task `map24-photo-from-start`.
+
+**What changed.** Both prints in the lobby (`AjarLodgePhoto`, `hanging.zs`) hang from the first tic: NOW the ringed one with its card,
+as MAP11's and MAP21's; THEN the bare one. **THEN's is the session's decision, not Vadim's own word**: the camera fires BEFORE and
+both times lie after it, so a print NOW over an empty place THEN would be two histories. `TendCamera` (`map24.zs`) shows nothing
+any more. The camera BEFORE is as it was: one click and one flash when GREEN is first hung in pier D, and it changes neither print.
+The picture is one for every play, so nothing in it waits for what he does. A game saved in MAP24 before this keeps its prints unseen
+(they were saved so); the level begun again has them.
+
+**Checks** (a quick build, AJAR_QUICK=1, into the scratch folder). `pkgdiff` against main's: `mapinfo.txt` (a comment), `hanging.zs`,
+`map24.zs`, no map; the classic package identical.
+- MODE 8 22 checks, MODE 10 7: 0 failed. New: `photographNowFromTheFirstTic`, `photographThenFromTheFirstTic` (both), and in 10 a
+  save and a load before the click (`loadedBeforeClick`, `loadedBeforeClickStays`). `Photos()` counts every print in the level, so a
+  doubled one fails. Read at level time 1: at 0 the handler runs before the prints have their frame.
+- MODE 1 77, 2 153, 6 96, 9 1, 11 14, 12 17, 40 14: 0 failed; MODE 3 86 views. These ran before the first-tic check was moved from
+  level time 0 to 1, which only MODE 8 and 10 read.
+- Looked at: the lobby THEN and NOW at the start (MODE 11, 9) and after the click (MODE 9): upright, on the wall, one of each.
