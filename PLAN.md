@@ -2552,7 +2552,7 @@ One item at a time, each a task of its own, struck above when it is merged.
    2026-12-04 ("The outline check's mends (built 2026-12-04)", at the end); MAP18's two fences (C) were left out of
    it, `map_clockdept.py` being open in the looks' tasks (built the same day all the same: `map_clockdept.py`, the two
    `fence(...)` after the stretch's gates); then the walk and the three views (done 2026-12-05: "The owed walk and the three views", at the end;
-   MAP17's needed a mend, a window); then MAP19's pass desks (B: built 2026-12-05); the rest (MAP21's lobby and gallery THEN,
+   MAP17's needed a mend, a window); then MAP19's pass desks (B: built 2026-12-05); the rest (MAP21's lobby and gallery THEN (built 2026-12-10, seen by Vadim in play the same day),
    MAP26's barrels (built 2026-12-10: "MAP26: barrels where a shot through a door reaches them", at the end), MAP33's
    wrecks (built 2026-12-10: "MAP33: the wrecks and the scorched walls", at the end)) with each map's other C items, as one version.
 9. Added 2026-12-06 (Vadim: "Yes, agreed, add to our owed plans"): the four of "New doors in maps 8 to 13", each a
