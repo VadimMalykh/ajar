@@ -1832,25 +1832,17 @@ Claude as "the twenty are enough, no pictures for the other fifteen" (the readin
 if he meant "yes, add them", it is asked for again: 15 more at 5 s make about 207 s against the music's 132 s, or
 2.8 s a picture, and the text cards and the cast call are pinned to picture numbers in `finale.zs`); (1) not
 decided: he asked "Where is this page?", and no page exists; the board is built only on his yes. **His yes,
-2026-12-29: "let's do"**: **the board for the town BEFORE is made (2026-12-29) and waits for his pick**:
-https://claude.ai/artifact/PaAvrJU3q2JChL994qx96e (slug b6cab6ab-7320-41d9-b307-e08fad3b89df; 25 places, each
-as it is and in looks 1 "Ochre and white", 2 "Brick and soot", 3 "Going up"; he picks by row: A the fronts, B
-the square's own things, C the street, yard and site, D the picture house, market, arcade and lanes, E sky and
-light, and copies the line of picks at the page's foot). All of it is on the branch `look30-before`, **not
-merged** (worktree `.wt/ajar/look30-before`; its last section of this file there, "MAP30: the board for the town
-BEFORE, the setting and look 1", says how a look is built and shot: `AJAR_BEFORE30`, unset = as built today byte
-for byte, `tools/before30.py`, `gfx_look30.py` the base, `gfx_look30_<n>.py` the looks, MODE 53 the tour of 25
-cameras, `board30_make.py`, `board30_shots.sh`, `board30_page.py`). Each look passes mapcheck, thingcheck,
-itemcheck as unset, the walk to THE END (MODE 2, monsters in) and MODE 34 and 37. **After his pick**: make the
-pick what unset builds (as `look28.py`'s MIX does; "as it is" in every row = drop the branch, `wt.sh rm`), build
-the whole game with it, the round's checks, merge; then strike this and "the town BEFORE" in "The looks" below.
-**Not tried**: a mix by group ("A=1,B=2"), a whole `./build.sh` with a look on. **Known**: the base mend (BEFORE's
-kiosk paper and fence notice no longer carry THEN's news of the 14th) is in looks 1 to 3 only, so with "as it is"
-picked everywhere it is still owed by itself; look 3's street fronts repeat every 1024 units (house numbers 11
-and 17 twice on one side); look 1's back lanes show plaster fallen to the brick (told to him); the page was not
-opened in a browser by the session. The pictures and the page are in the task's scratch
-(`/tmp/doomer-scratch/ajar/look30-before/board`, gone with a reboot or the task; the artifact holds them); the
-test packages are deleted. **Also asked of him 2026-12-29, not answered**: MAP27's log page, entry 1, begins
+2026-12-29: "let's do"**: the board for the town BEFORE was made (2026-12-29: 25 places as they are and in three looks, "Ochre and
+white", "Brick and soot", "Going up"; https://claude.ai/artifact/PaAvrJU3q2JChL994qx96e) and **refused the same
+day**. Vadim first: "You changed colors on the bus square. Are you going to change it on all other maps with bus
+then?"; told that only BEFORE changes, but that the houses round the square would then differ from THEN's ten
+years later in the same level: **"No let's just left everything as it is, because everything now is just match."**
+**The town BEFORE keeps THEN's walls, brighter: nothing owed for its look, and no board for it again.** The branch
+`look30-before` is dropped (`wt.sh rm`; `before30.py`, the looks, MODE 53 and the page's generator went with it).
+Left from it, his to say (asked 2026-12-29): BEFORE's kiosk paper and fence notice are THEN's and carry its news
+("THE 14TH / THE INSTITUTE: TOMORROW", "LINE 6 CLOSED / TOMORROW", `tools/map_asyouwere.py` 620 and 638, SQ_DAY)
+ten years early: a paper and a notice of BEFORE's own time, yes or no.
+**Also asked of him 2026-12-29, not answered**: MAP27's log page, entry 1, begins
 "Door 5." (`src/zscript/study27.zs`, `AjarStudy27Log.Entry`; the tests' strings in `map27test.zs` follow): drop
 the two words, yes or no. **Next step
 without his word: none**; with it, the board (the routine: "look board" in the flow's notes). **By his play, not to be built unasked**: the fights' and the flood's balance,
@@ -1936,7 +1928,7 @@ version, not the map. Owed**, each struck by the task that builds it:
     coordinator's three mends of 2026-12-19 are built: the handle no longer behind the square's lamp, the cold
     store's secret on the way to its sphere, the megasphere out of sight from the street.)
 - **The looks**: ~~the town AFTER in Doom's look as a look board~~ (done 2026-12-12, his choice "for after - option
-  1", Left standing; this line stayed unstruck until 2026-12-19); the town BEFORE (it wears THEN's walls, brighter);
+  1", Left standing; this line stayed unstruck until 2026-12-19); ~~the town BEFORE (it wears THEN's walls, brighter)~~ (stays so: Vadim, 2026-12-29, "left everything as it is", the board refused);
   the bus at four times (AFTER's is the old bus, not a wreck); ~~the three rooms' dress~~ (not to be built: Vadim, 2026-12-19, "Leave as
   they are"); ~~the old hall thinning from
   Doom's look to MAP01's~~ (built, `map30-oldhall`); ~~the street without MAP29's dressing (benches, kiosk, the call office, the safe deposit's
