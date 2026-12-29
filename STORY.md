@@ -477,9 +477,9 @@ anywhere is the time's (decided by Vadim's note of 2026-12-20, built in MAP30 on
   door (built 2026-12-25; until then three lines AFTER, before the machine's leaf, kept them out: Claude's
   particular of 2026-12-02, not Vadim's word. Vadim, 2026-12-22: "Why on actual experiment they cannot do
   that?"). Whether the level also shows them come through by itself is open: `PLAN.md`, "Owed", MAP25.
-- **The photograph in MAP24's lobby** comes only after the camera BEFORE has fired (MAP11 and MAP21 have it
-  NOW without condition). With one history it could hang from the first tic, the flash then explaining a
-  picture he has already seen. Asked of Vadim on 2026-12-23, not chosen: `PLAN.md`, "Owed", MAP24.
+- **The photograph in MAP24's lobby** hangs from the first tic, as MAP11's and MAP21's do NOW: one history, the
+  picture was always taken, and the flash BEFORE explains a picture he has already seen (Vadim, 2026-12-29: "from
+  start"; that THEN's bare print hangs from the start as well is the session's decision, not his word).
 
 - **To be settled (in `PLAN.md`, "Owed", since 2026-12-20; nothing decided, but where a line says so):**
   - (MAP23's stones: decided 2026-12-22, the stock rigs, point 6. To build: `PLAN.md`, "Owed", MAP23.)

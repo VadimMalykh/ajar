@@ -219,8 +219,9 @@ class AjarCameraFlash : Actor
 
 // the photograph in MAP24's lobby, on the west wall by the painting THE FIRST DOOR (THEN and NOW): args[0] 0 THEN the
 // bare print pinned (frame A), 1 NOW the same with the red ring and the card NOT STAFF. WHO? (frame B: MAP11's notice,
-// tools/gfx_photo.py). Unseen until the shutter has gone (AjarLeftHanging.TendCamera shows it), then for good. A plane
-// on the wall, drawn at twice the size and shown at half; in nobody's way.
+// tools/gfx_photo.py). Both hang from the first tic: the picture was always taken, the shutter BEFORE
+// (AjarLeftHanging.TendCamera) changes neither. A plane on the wall, drawn at twice the size and shown at half; in
+// nobody's way.
 class AjarLodgePhoto : Actor
 {
 	Default
@@ -234,7 +235,6 @@ class AjarLodgePhoto : Actor
 		+DONTSPLASH
 		+NOTAUTOAIMED
 		+WALLSPRITE
-		+INVISIBLE
 	}
 	States { Spawn: AJPH A -1; Stop; }
 	override void PostBeginPlay()

@@ -896,10 +896,10 @@ mark("bay C lodger", _first)
 # The photograph at the lodge (PLAN.md, "The photograph at the lodge: the design" and "..., as built"; hanging.zs):
 # BEFORE a plate camera on its tripod in yard B, 250 from pier D's mouth, its lens to it, 160 east of his way from
 # pier E to pier D (solid, radius 10, 64 clear round it); its shutter goes once, when a colour door is first hung in
-# 144 (map24.zs, TendCamera). From then on the photograph it took hangs THEN and NOW on the lobby's west wall between
-# frame 105 and the painting THE FIRST DOOR (the wall's 288..352 at eye height; unseen until then): THEN the bare
-# print, NOW the same ringed in red with the card NOT STAFF. WHO? under it (MAP11's notice). After every thing of the
-# level, so that their places and their thinning by skill stay as they were
+# 144 (map24.zs, TendCamera). The photograph it takes hangs THEN and NOW, from the first tic, on the lobby's west wall
+# between frame 105 and the painting THE FIRST DOOR (the wall's 288..352 at eye height): THEN the bare print, NOW the
+# same ringed in red with the card NOT STAFF. WHO? under it (MAP11's notice). After every thing of the level, so that
+# their places and their thinning by skill stay as they were
 CAMERA = (1952, -320)
 PHOTO_T, CAMERA_T = 20214, 20213
 m.thing(CAMERA[0], CAMERA[1] + 2 * OFF[1], CAMERA_T,
