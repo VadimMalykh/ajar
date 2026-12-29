@@ -153,15 +153,15 @@ class AjarLeftHanging : EventHandler
 	// --- the camera at pier D BEFORE (PLAN.md, "The photograph at the lodge"; hanging.zs) ----------------------------
 	// Its shutter goes once in a game of the level: CLICK_DELAY tics after held first gains pier D's bit (a colour door
 	// hung in 144) with the console player BEFORE; a door taken down and hung again, or a hang in another pier, does
-	// nothing. From the click on the photograph hangs in the lobby THEN and NOW (AjarLodgePhoto), for good. Saved with
-	// the game (as found is): camSeen, camPrimed, clickAt, clicked.
+	// nothing. The photograph it takes (AjarLodgePhoto) hangs in the lobby THEN and NOW from the first tic, whatever he
+	// does: one history, the picture was always taken. Saved with the game (as found is): camSeen, camPrimed, clickAt,
+	// clicked.
 	const CAMERA_BIT = 8;                  // 144: pier D (BY["D"], map_lefthanging.py)
 	const CLICK_DELAY = 17;                // half a second: the door's own sound is over
 	bool camSeen, camPrimed, clicked;
 	int clickAt, clickedAt;
 	AjarCamera24 camera;
 	AjarCameraFlash flash;
-	Array<AjarLodgePhoto> photos;
 	bool camLooked;
 	void TendCamera(AjarThenHandler th, Actor p)
 	{
@@ -170,9 +170,6 @@ class AjarLeftHanging : EventHandler
 			camLooked = true;
 			let it = ThinkerIterator.Create("AjarCamera24");
 			camera = AjarCamera24(it.Next());
-			it = ThinkerIterator.Create("AjarLodgePhoto");
-			AjarLodgePhoto ph;
-			while (ph = AjarLodgePhoto(it.Next())) photos.Push(ph);
 		}
 		bool hasD = (held & CAMERA_BIT) != 0;
 		if (camPrimed && hasD && !camSeen && !clicked && !clickAt && p && th.when.TimeOf(p.pos.xy) == AjarThen.T_BEFORE)
@@ -186,7 +183,6 @@ class AjarLeftHanging : EventHandler
 			clickedAt = level.maptime;
 			if (camera) flash = camera.Flash();
 		}
-		for (int i = 0; i < photos.Size(); i++) if (photos[i] && photos[i].bInvisible == clicked) photos[i].bInvisible = !clicked;
 	}
 
 	// --- the belt THEN: its crates taken away, fed, and the belt held under the player ------------------------------
@@ -2909,9 +2905,10 @@ class LeftHangingTest : EventHandler
 	}
 
 	// --- the camera at pier D BEFORE and the photograph (PLAN.md, "The photograph at the lodge, as built") --------
-	// MODE=8 the checks: (a) a colour door hung first in another pier BEFORE (143): no click, no photograph; (b) GREEN
+	// MODE=8 the checks: (a) a colour door hung first in another pier BEFORE (143): no click; (b) GREEN
 	// hung in 144: CLICK_DELAY tics later the click (once), the flash's light at the lens for its TICS, the photograph
-	// THEN and NOW; (c) taken down and hung again: no second click, the photograph stays; (d) the camera: solid, its
+	// THEN and NOW there from the first tic and through all of it, one each; (c) taken down and hung again: no second
+	// click; (d) the camera: solid, its
 	// place clear 64 round it, a walk from pier E to pier D not stopped. MODE=9 the views (tools/smoke_MAP24_9.cfg),
 	// MODE=10 the flag across a save and a load (tools/smoke_MAP24_10.cfg).
 	const CAM_X = 1952; const CAM_Y = -320;          // NOW's coordinates (BEFORE: + 2 OFF)
@@ -2920,15 +2917,15 @@ class LeftHangingTest : EventHandler
 	AjarCamera24 Cam() { return LH().camera; }
 	int Flashes() { int n = 0; let it = ThinkerIterator.Create("AjarCameraFlash"); while (it.Next()) n++; return n; }
 	int CamParts() { int n = 0; let it = ThinkerIterator.Create("AjarCamPart"); while (it.Next()) n++; return n; }
-	// the photographs shown: bit 1 THEN's (frame A), bit 2 NOW's (frame B), each where it hangs; -1 one missing or wrong
+	// the photographs shown: bit 1 THEN's (frame A), bit 2 NOW's (frame B), each where it hangs; -1 one missing, wrong or
+	// doubled (every one in the level is counted)
 	int Photos()
 	{
-		let l = LH();
 		int n = 0, bits = 0;
-		for (int i = 0; i < l.photos.Size(); i++)
+		let it = ThinkerIterator.Create("AjarLodgePhoto");
+		AjarLodgePhoto ph;
+		while (ph = AjarLodgePhoto(it.Next()))
 		{
-			let ph = l.photos[i];
-			if (!ph) return -1;
 			int t = TimeOf(ph);
 			bool where = abs(ph.pos.x - 1) < 0.01 && abs(ph.pos.y - t * OFF - 320) < 0.01 && ph.frame == (t == 0 ? 1 : 0) && ph.bWallSprite;
 			if (!where || t == 2) return -1;
@@ -2975,9 +2972,16 @@ class LeftHangingTest : EventHandler
 	}
 	int hungAt;
 	double closest;
+	void PhotoAtFirstTic()
+	{
+		if (tic != 1) return;
+		Check("photographNowFromTheFirstTic", Photos() >= 0 && (Photos() & 2) && !LH().clicked, CamSaid());
+		Check("photographThenFromTheFirstTic", Photos() >= 0 && (Photos() & 1) && !LH().clicked, CamSaid());
+	}
 	void Camera(Actor mo)
 	{
 		let l = LH();
+		PhotoAtFirstTic();
 		if (Seg(15)) {}
 		if (At())
 		{
@@ -2991,7 +2995,7 @@ class LeftHangingTest : EventHandler
 			Check("cameraClear64", LinesNear(c.pos.xy, c.radius + 64) == 0 && ThingsNear(c, c.radius + 64) == 0 && StepsNear(c.pos.xy, c.radius + 64) == 0,
 				String.Format("lines %d, solid things %d, steps %d within %.0f", LinesNear(c.pos.xy, c.radius + 64), ThingsNear(c, c.radius + 64),
 				StepsNear(c.pos.xy, c.radius + 64), c.radius + 64));
-			Check("noShotAtStart", !l.clicked && !l.clickAt && Flashes() == 0 && Photos() == 0 && c.shots == 0, CamSaid());
+			Check("noShotAtStart", !l.clicked && !l.clickAt && Flashes() == 0 && Photos() == 3 && c.shots == 0, CamSaid());
 			Check("soundDefined", int(Sound("ajar/shutter")) > 0);
 			// (d) the walk from pier E's mouth to pier D's, as he goes: the camera 160 east of it
 			Pose(mo, 1792, 700 + B2, 270);
@@ -3012,7 +3016,7 @@ class LeftHangingTest : EventHandler
 		if (At())
 		{
 			Check("otherPierHeld", (l.held & 4) && !(l.held & 8), CamSaid());
-			Check("otherPierNoClick", !l.clicked && !l.clickAt && Flashes() == 0 && Photos() == 0 && Cam().shots == 0, CamSaid());
+			Check("otherPierNoClick", !l.clicked && !l.clickAt && Flashes() == 0 && Photos() == 3 && Cam().shots == 0, CamSaid());
 			InHand(green);
 		}
 		if (Seg(20)) {}
@@ -3025,7 +3029,7 @@ class LeftHangingTest : EventHandler
 			hungAt = level.maptime;
 		}
 		if (Seg(1)) {}
-		if (At()) Check("clickWaits", (l.held & 8) && !l.clicked && l.clickAt - hungAt >= AjarLeftHanging.CLICK_DELAY && l.clickAt - hungAt <= AjarLeftHanging.CLICK_DELAY + 1 && Photos() == 0,
+		if (At()) Check("clickWaits", (l.held & 8) && !l.clicked && l.clickAt - hungAt >= AjarLeftHanging.CLICK_DELAY && l.clickAt - hungAt <= AjarLeftHanging.CLICK_DELAY + 1 && Photos() == 3,
 			CamSaid() .. String.Format("; hung at %d", hungAt));
 		if (Seg(14)) {}
 		if (At()) Check("noClickBefore17", !l.clicked && Flashes() == 0 && Cam().shots == 0, CamSaid());
@@ -3036,7 +3040,7 @@ class LeftHangingTest : EventHandler
 			Check("clickAt17", l.clicked && l.clickedAt - hungAt >= AjarLeftHanging.CLICK_DELAY && l.clickedAt - hungAt <= AjarLeftHanging.CLICK_DELAY + 1 && Cam().shots == 1,
 				CamSaid() .. String.Format("; %d tics after the hang", l.clickedAt - hungAt));
 			Check("flashAtLens", fl && Flashes() == 1 && (fl.pos - Cam().LensAt()).Length() < 0.5 && fl.Lit(), fl ? Where(fl) : "no flash");
-			Check("photographShown", Photos() == 3, CamSaid());
+			Check("photographTheSameAfterTheClick", Photos() == 3, CamSaid());
 		}
 		if (Seg(3)) {}
 		if (At()) Check("flashStillLit", Flashes() == 1 && l.flash && l.flash.Lit(), CamSaid());
@@ -3055,14 +3059,21 @@ class LeftHangingTest : EventHandler
 		if (At()) { Check("otherPierAfterNothing", Cam().shots == 1 && Photos() == 3, CamSaid()); Done(); }
 	}
 
-	// MODE=10: the click, a save (the cfg: `save` at 140), then a load (at 180): the flag, the photograph and the
-	// pieces come back as they were, and a hang again in 144 after the load does nothing
+	// MODE=10: a save before the click (the cfg: `save` at 20) and its load (at 30): the photograph hangs THEN and
+	// NOW; then the click, a save and its load: the flag, the photograph and the pieces come back as they were, and a hang
+	// again in 144 after the load does nothing
 	transient bool alive;                  // (not saved: false again after a load)
-	int loadedAt;
+	int loadedAt, earlyAt;
 	void CameraSaved(Actor mo)
 	{
 		let l = LH();
-		if (tic > 1 && !alive && !loadedAt)
+		PhotoAtFirstTic();
+		if (tic > 1 && !alive && !l.clicked && !earlyAt)
+		{
+			earlyAt = tic;
+			Check("loadedBeforeClick", Photos() == 3 && !l.clickAt, CamSaid());
+		}
+		else if (tic > 1 && !alive && !loadedAt)
 		{
 			loadedAt = tic;
 			Info(String.Format("loaded at tic %d (level time %d)", tic, level.maptime));
@@ -3070,8 +3081,8 @@ class LeftHangingTest : EventHandler
 		alive = true;
 		if (!loadedAt)
 		{
-			if (Seg(15)) {}
-			if (At()) { Pose(mo, 1792, -470 + B2, 270); ScriptHang(green, 144); h.carried = null; hungAt = level.maptime; }
+			if (Seg(45)) {}
+			if (At()) { Check("loadedBeforeClickStays", earlyAt && Photos() == 3, CamSaid()); Pose(mo, 1792, -470 + B2, 270); ScriptHang(green, 144); h.carried = null; hungAt = level.maptime; }
 			if (Seg(40)) {}
 			if (At()) { Check("savedAfterClick", l.clicked && Cam().shots == 1 && Photos() == 3, CamSaid()); InHand(green); }
 			return;
@@ -3278,7 +3289,7 @@ class LeftHangingTest : EventHandler
 		if (Seg(15)) {}
 		if (At()) { mo.bInvisible = true; mo.player.cheats |= CF_NOTARGET; }
 		// before the click
-		if (At()) View(mo, "the lobby NOW before the click: the wall by the painting bare", 300, 320, 180);
+		if (At()) View(mo, "the lobby NOW before the click: the photograph by the painting, there from the first tic", 300, 320, 180);
 		if (Seg(69)) {}
 		if (At()) View(mo, "yard B BEFORE from his walk (pier E to pier D, at y 0): the camera ahead, left of his way", 1792, 40 + B2, 270);
 		if (Seg(69)) {}
@@ -3323,7 +3334,7 @@ class LeftHangingTest : EventHandler
 		if (Seg(68)) {}
 		if (At()) View(mo, "the lobby NOW: the photograph from 120 (the card NOT STAFF. WHO?)", 120, 320, 180);
 		if (Seg(69)) {}
-		if (At()) View(mo, "the lobby THEN after the click: the photograph bare, by the painting", 300, 320 + OFF, 180);
+		if (At()) View(mo, "the lobby THEN after the click: the photograph bare, by the painting, as before it", 300, 320 + OFF, 180);
 		if (Seg(69)) {}
 		if (At()) View(mo, "the lobby THEN: the photograph from 120", 120, 320 + OFF, 180);
 		if (Seg(69)) {}
