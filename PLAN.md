@@ -143,13 +143,16 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
     the showroom (two frames, a place doors do not leave) that is the first thing to prove.
   - *The solver refuses a blank together with a thief, a nailer, a lift, an old door or times*; MAP08 has none of
     these (its Stray pool and its dash the rule takes). MAP29 (the town THEN) has times: what a cut means across
-    times is not decided and not built ("The blank door lab", B7): a second lab, with MAP29's outline.
+    times is not decided and not built ("The blank door lab", B7): ~~a second lab, with MAP29's outline~~. **Not needed
+    for MAP29** (checked 2026-12-29): he cuts THEN only, in one time ("What both readings hold", in "MAP29: the survey,
+    and the concept read a second time").
   - *A painted blank's far side is its frame, not 200 + colour*: a brass way-out frame and every `only` frame know
     a colour door by that number, so a painted blank never makes a way out as that colour's door would, and a
     route board's lamp would be shared with a real door of the colour ("The blank door lab", B5). For MAP29.
   - *Unpainted, its `Colour()` reads as the ten-year door's* (14 and 15 clamp to 11) wherever code goes by
     `Colour()`: the frames' lamps, the ambush cause, the jigsaw lock. Nothing in the lab meets it; to mend with
-    the first level that has one of these and a blank.
+    the first level that has one of these and a blank. **Still open** (checked 2026-12-29): `src/zscript/ajar.zs`,
+    `Colour()`, clamps to 1..11 as before; no level is known to meet it.
   - *On the automap* a spent frame looks like any empty frame's recess.
 
   Still his to say, if he wants them otherwise (he played the lab and said "blank is working"): the cut in the
@@ -164,8 +167,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   puzzle, so we not only teach but also use it. Add to "owed" plans, don't start development yet." Owed only: which
   maps is not chosen, nothing is designed, nothing is built. In each of them the blank door is a piece of the level's
   own puzzle (no solution without it, and the choice of the frame to cut is the player's), not a room for learning
-  it. MAP29's answer ("Across the maps", below) is another thing and stays owed by itself: these come between MAP08
-  and it, so that MAP29 explains a door the player has worked with. As with the others: a design to him first, then
+  it. MAP29's answer ("Across the maps", below) is another thing (**built 2026-12-10**, checked 2026-12-29:
+  struck there): these come between MAP08 and it, so that MAP29 explains a door the player has worked with. As with the others: a design to him first, then
   a new version of the map.
   *Claude's (Fable's) notes for whoever takes it up; not read by Vadim, nothing agreed:*
   - *What is the blank door's own, so that the use is not the Pair's again.* From MAP11 on the player has the Pair,
@@ -1352,11 +1355,13 @@ MAP26's "puzzle places of other Doom II maps" is built here (The Chasm). It stil
 - ~~**B: Where the level's way out leads**~~: `next = "MAP28"` since MAP28 was built (`src/mapinfo.txt`).
 - **B: the memorable things of its parts that go to the maps 11 to 20** (Vadim, 2026-12-06): what is put into a
   part there to be remembered is put into the same part here. With each part's task: "Across the maps", below.
-- **B: the store (the fitters' shop: numbered bays, a workbench in each) appears in one of the earlier maps** (Vadim,
+- ~~**B: the store (the fitters' shop: numbered bays, a workbench in each) appears in one of the earlier maps**~~ (Vadim,
   2026-12-06, play notes: "Also this room definitely should be in one of an earlier maps as per our owed plan"), as
   the south-east hall with its two tall closets is to (his note of the same day). Which map: with "Across the maps".
   Agreed 2026-12-11: the store in MAP14 as the Flip's room (it fits south of the canteen; **built 2026-12-17**, "New
   doors in maps 8 to 13", the Flip; not played by him), the hall in MAP13 ("MAP27's parts in the maps 11 to 20: the placement", at the end).
+  The hall: **Built 2026-12-11** (checked 2026-12-29): "MAP13: the trials hall, as built", at the end; in the classic
+  package (`tools/map_parts.py`, `level13`).
 - ~~**A: the eve's flat furniture and its oversized signs**~~ (Vadim, 2026-12-06, play notes): **built and merged
   2026-12-07**: 41 pieces as bodies (the benches, the desks, the trestles, the canteen's tables and counters, the
   cabinets and the rest), the three signs and eleven other wall pictures smaller and lower, the store's bench tops
@@ -1865,7 +1870,10 @@ version, not the map. Owed**, each struck by the task that builds it:
 - ~~**THEN as MAP29 leaves it**~~ (built 2026-12-16, task `map30-then29`: "Stage 4 as built" at the end of "MAP29: the
   fourth version: the reading, the model, and the design"; frame b YELLOW only and plated, the hours' boards and the
   clocks at 3.30 THEN, the lamps at MAP29's places, MAP29's roof at X3's way out, the exchange's door; not played by
-  him. Still open of it: the street's differences that move ground, listed there under 7) (agreed in outline 2026-12-13 with MAP29's fourth version; "MAP29: the fourth version as
+  him. The street's differences that move ground, listed there under 7: **Built 2026-12-28** (checked 2026-12-29),
+  task `same-town`, "The same places of the town, as built", at the end; `tools/streetcheck.py` found 29 before, 0
+  now; left on purpose: the archway alley's last 80 and the yard behind it)
+  (agreed in outline 2026-12-13 with MAP29's fourth version; "MAP29: the fourth version as
   agreed", at the end; MAP29's side modelled and put to him 2026-12-13, "MAP29: the fourth version: the reading,
   the model, and the design as put to Vadim", at the end: MAP30's
   THEN is the afternoon of MAP29's day, and MAP29's night room stands in the Palace; by "His answers" there the three
@@ -1970,7 +1978,8 @@ version, not the map. Owed**, each struck by the task that builds it:
   the gallery's wall over it unbroken).
 - **The true MAP01 against MAP01**: its YELLOW is left out (a second hung YELLOW would contend with the town's), so
   YELLOW's far side on the ledge stands shut where MAP01's is open onto the pit; BLUE and GREEN lean there as
-  MAP01's, second doors of their colour (the scripts find the town's by their order).
+  MAP01's, second doors of their colour (the scripts find the town's by their order). Nothing owed: a note (checked
+  2026-12-29).
 - **After THE END**: ~~the credits, the title's cell, Twin Guitars~~ (built, task `map30-finale`, 2026-12-12: theme 45
   at the step, twenty pictures of the game's places with the credit cards, the title's cell last, then the title
   screen; "MAP30's end: the time door's trap, MAP01's piece from the capsule, theme 45 with the closing pictures and
@@ -2156,7 +2165,9 @@ MAP34 now owes, each struck by the task that builds it:
   specimen lab", "The slow hall lab", "The manned room lab", each "built 2026-12-08", at the end): `MAP=SPEC
   ./run.sh`, `MAP=SLOW ./run.sh`, `MAP=CREW ./run.sh`. Checked by script only: **not played by Vadim**, and the
   slow hall's feel (its motion, its sounds, whether it reads as slow) is his to judge.
-- **A: the three rooms designed in full, each with its model** (the least number of goes, each trick needed). The
+- ~~**A: the three rooms designed in full, each with its model**~~ **Built 2026-12-09** (checked 2026-12-29): all three
+  are in "MAP34: the third version", at the end (`tools/map_borrowed.py`: the specimen, the rig, the end).
+  (The least number of goes, each trick needed). The
   specimen: the lab's room, with its one-body search. ~~The rig and the end: "MAP34: the rig and the end, as to be
   built", each first as a map of its own (RIG, END).~~ Built 2026-12-09 ("The rig lab", "The end room lab", each
   "built 2026-12-09", at the end): `MAP=RIG ./run.sh`, `MAP=END ./run.sh`. The rig's model: tools/puzzle34.py (the
@@ -2347,11 +2358,13 @@ frame, door, key or monster moves, and the proofs stay as they are.
 - **For play (Vadim), the bones** (built 2026-12-04, seen in pictures only): whether the pit's baron in MAP03 is
   seen often enough (it shows only from about 24 short of the pit's lip, not from the stalls' aisle); whether the
   pale heaps read as old remains and not as a fresh kill; MAP06's place for the mancubus (Claude's choice).
-- **B: the night room is the room before the cell in MAP30's end** (2026-12-04: "the time room"; put right by
+- ~~**B: the night room is the room before the cell in MAP30's end**~~ **Built 2026-12-12** (checked 2026-12-29): "MAP30's
+  end as one piece" and "MAP30: the join, as built", at the end (`tools/ajarend.py`, `night()`).
+  (2026-12-04: "the time room"; put right by
   Vadim on 2026-12-06: the time room is the capsule, a room of the secret maps' kind, the night room comes after it
   and the cell is seen at its far end: "Vadim's answers: the capsule, the Doom guy watched, the night room, the
   step", at the end). Nothing to build before MAP30: it is a decision for
-  MAP30's design, written into "The end of MAP30" (question 14). Struck here when MAP30's version has it.
+  MAP30's design, written into "The end of MAP30" (question 14).
 - ~~**B: PINK's store is one room, and it is in the institute.** MAP03 to MAP06: a steel shutter with no handle and
   one stencilled number in the store's wall, the same in all four. Part III, THEN: the room itself off the trials
   room, the shutter up, walked into on foot. With MAP25's next version, or a level of 27 to 29.~~ **Built 2026-12-26 in
@@ -2363,11 +2376,16 @@ frame, door, key or monster moves, and the proofs stay as they are.
     "Let's keep with no PINK there"**. The store keeps its shut door's face; no PINK door is built in MAP25;
   - the store has no NOW and no AFTER in MAP25 (the trials room is built THEN only). The store NOW is what MAP03 to MAP06 show through PINK, since 2026-12-27 with bare shelves. **Decided, Vadim 2026-12-27 ("Yes, it's ok"): nothing is built behind MAP25's boarded door**, NOW or AFTER.
   - its goods change MAP25's count of ammunition: not owed, a note (counts are set aside by Vadim, 2026-12-26).
-- **B: a Stray door is a door whose room was never built.** A rule for the town THEN (29: Vadim, 2026-12-05, to
+- ~~**B: a Stray door is a door whose room was never built.**~~ **Built 2026-12-11** (checked 2026-12-29): MAP29's
+  building site ("MAP29: the second version in the level", at the end; its lab, map FITTER, 2026-12-10), and in the
+  fourth version too (`tools/map_secondfix.py`, `SITE_PUZZLE`; `src/zscript/site.zs`).
+  A rule for the town THEN (29: Vadim, 2026-12-05, to
   Claude's proposal with MAP27's concept, "All agreed": not MAP27's, whose times are AFTER and the eve; the station's
-  lost property office is in the town), its own lab first; MAP05's and MAP10's Stray doors are the "seen early" and do not change. The blank door
+  lost property office is in the town); MAP05's and MAP10's Stray doors are the "seen early" and do not change. The blank door
   (MAP08's unpainted doors) is the other candidate for that place, kept and not owed: one of the two, not both.
-- **B: MAP07's bridge.** With the depot's level (28 or 29, "The time door in the depot"): THEN the bridge over the
+- ~~**B: MAP07's bridge.**~~ **Built 2026-12-07** (checked 2026-12-29): "MAP28, stage 2: the hill, as built", at the end;
+  since 2026-12-08 he blows it with a blasting box; MAP07 has the wreck in its ravine.
+  With the depot's level (28 or 29, "The time door in the depot"): THEN the bridge over the
   ravine stands, and the player brings it down behind him. MAP07 does not change, or gets the wreck in the ravine.
 - ~~**C: carried over from the first list** (2026-11-28, its numbers): the institute's mark on every frame from MAP01
   on (5); the trials room's emblems on the first doors of maps 1 to 10 and the fitters' rusted toolbox in MAP03's
@@ -2385,7 +2403,10 @@ frame, door, key or monster moves, and the proofs stay as they are.
   ~~**Owed from it:** MAP28's frame in the tower stump (104 NOW, 124 THEN; `tools/map_return_hill.py`, the `t.frame`
   of `STUMP_FACE`) is MAP07's frame 104 and was left plain~~: the plate is there since task `plates-stump28`, the
   same day (found by the session of `map28-board`; a reader found no other such frame in MAP22, 25, 28, 29, 30).
-- **B: the blank door is answered in MAP29** (agreed 2026-12-06 with "New doors in maps 8 to 13", above): met in
+- ~~**B: the blank door is answered in MAP29**~~ **Built 2026-12-10** (checked 2026-12-29): "MAP29 'Second Fix' as
+  built: the first version", at the end; the fourth version keeps two blanks (`tools/puzzle29v4.py`). Still open of
+  the blank door: its `Colour()` reading ("New doors in maps 8 to 13", above).
+  (Agreed 2026-12-06 with "New doors in maps 8 to 13", above): met in
   MAP08, explained in the town THEN, where the player cuts part 1's doors himself. With MAP29's design, after the
   blank door's lab; the Stray door's rule (above) may come out of the same lab.
   **MAP29's outline is written** (2026-12-09, Claude on Fable: "MAP29: the outline", at the end): the morning of the
@@ -2400,7 +2421,7 @@ frame, door, key or monster moves, and the proofs stay as they are.
   designed", at the end): a lab for the fitter's rules, the ground, then the night and the morning.
   **Built as a first version 2026-12-10** ("MAP29 'Second Fix' as built: the first version", at the end; what it
   owes is under "MAP29", above): the blank door is answered there by the fitter's patterns and bays. The Stray
-  door's rule is not in it.
+  door's rule is not in it (built 2026-12-11 with the second version, checked 2026-12-29).
 
 ### Surprises: unexpected moments through the game (agreed 2026-12-12)
 
@@ -2540,8 +2561,10 @@ One item at a time, each a task of its own, struck above when it is merged.
    (built 2026-12-09: "MAP31: music by the fight", at the end).
 7. Added 2026-12-04, "Across the maps: seen early, explained later" (Claude's order; Vadim: "as proposed"): the
    clocks (built 2026-12-04) and the key-keepers' bones (built 2026-12-04) first (pictures and props; their answers are built); PINK's store with
-   MAP25's next version (built 2026-12-26, rough: what it still owes is under "PINK's store" above); the Stray door's rule with the town THEN (29; moved from "MAP27 or MAP28" on 2026-12-05); the bridge with the depot's level;
-   the night room with MAP30; the four carried over when a session has a map of 1 to 10 open anyway (built 2026-12-26).
+   MAP25's next version (built 2026-12-26, rough: what it still owes is under "PINK's store" above); the Stray door's rule with the town THEN (29; moved from "MAP27 or MAP28" on 2026-12-05)
+   (built 2026-12-11, checked 2026-12-29); the bridge with the depot's level (built 2026-12-07 in MAP28, checked
+   2026-12-29); the night room with MAP30 (built 2026-12-12, checked 2026-12-29);
+   the four carried over when a session has a map of 1 to 10 open anyway (built 2026-12-26).
    Added 2026-12-06 (Vadim; no place in the order yet): MAP27's seven parts in the maps 11 to 20, each with its
    design first. Taken up 2026-12-11 (Vadim: "Let's go with" it): the placement is proposed and agreed the same day ("MAP27's
    parts in the maps 11 to 20: the placement", at the end); a lab of the parts first (built 2026-12-11: "The
@@ -2561,7 +2584,8 @@ One item at a time, each a task of its own, struck above when it is merged.
    the end), since MAP29's design waits on
    it; then the hatch door (MAP09; its lab built 2026-12-09: "The hatch door lab", at the end; MAP09's new version
    built 2026-12-09: "MAP09: the hatch door in the fuse store", at the end; played 2026-12-11: "all good"), the return wall (MAP11 or MAP12; its lab built
-   2026-12-09: "The return wall lab", at the end; played 2026-12-10: "works"; the design proposed, not answered), the Trio (MAP13; its lab
+   2026-12-09: "The return wall lab", at the end; played 2026-12-10: "works"; built 2026-12-10 in MAP11, checked 2026-12-29:
+   "MAP11: the control booth", at the end; played 2026-12-11: "ok"), the Trio (MAP13; its lab
    built 2026-12-09 with both rules: "The Trio lab", at the end; the rule chosen 2026-12-09: B, the next that hangs; the lab
    B alone and played 2026-12-10: "working now"; MAP13's part not designed). No place among 1 to 8 yet:
    his to say whether they come before MAP28.
@@ -2609,7 +2633,7 @@ One item at a time, each a task of its own, struck above when it is merged.
 15. **The order read against the maps' lists, 2026-12-19** (a reader's check, not Vadim's word). 13 is all built.
    Out of date above: 9 and 11 (the Trio, the return wall and the blank door's uses were settled by 13); 10 (MAP34's
    own section says room 5 and the window are not owed); 7's Stray door's rule, bridge and night room look built
-   with MAP29, MAP28 and MAP30 (the Stray rule after MAP29's fourth version: not checked). Still open of 4: MAP21's
+   with MAP29, MAP28 and MAP30 (the Stray rule is in MAP29's fourth version too: checked 2026-12-29). Still open of 4: MAP21's
    three, MAP22's three (~~MAP33's Pair behind bars~~: dropped 2026-12-28). Open and in no item: the GLES doors (top of Owed), the fought
    walk by script (17 on, and MAP30's), ~~PINK's store~~ (built 2026-12-26, rough), the four carried over (7), ~~MAP27's BLUE on its rack (decided
    2026-12-18, "don't build now")~~ (built 2026-12-22: 16, below), and the small mends under MAP12, 25, 28, 33 and 34. After the photograph, by 14:
@@ -72840,7 +72864,8 @@ MAP29's end NOW as a rough version (Owed, MAP29). What the reading left, by kind
   MAP22 uses it); the GLES doors (top of Owed; many engine runs); the fought walk by script, 17 on and MAP30's.
 - **A design to him first:** MAP30's arcade (the gate and THE ARCADE disagree; a proposal is in "Vadim's notes of
   2026-12-22"); MAP28's "why monsters on the 13th" and an end that reads solved; MAP34's look board and whether it
-  has secrets; the Stray door's rule in the town THEN (a lab first); the four carried over into maps 1 to 10;
+  has secrets; the Stray door's rule in the town THEN (a lab first)
+  (built, checked 2026-12-29); the four carried over into maps 1 to 10;
   MAP22's three (lodgers in the new bus, the hotel and station NOW, PINK's room) and the forty-year door's two gaps
   told; MAP21's three; MAP27's gate leaves and seven wall pictures as bodies; PINK's store.
 - **His answer only:** MAP21's way out, A or B; MAP24's photograph (from the first tic or after the camera) and
