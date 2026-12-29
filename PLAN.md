@@ -346,8 +346,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 ### All maps from 17 on
 
 - **The board of honour's name strips** (MAP11, MAP21) are blank, as before the portraits were drawn as people
-  (2026-12-23, "The Institute's people drawn as people", at the end). Asked of him that day, not answered: should
-  they carry names?
+  (2026-12-23, "The Institute's people drawn as people", at the end). Asked of him that day: should they carry
+  names? **Vadim, 2026-12-29: "no need"**: the strips stay blank, nothing owed.
 - **Played by hand and the fights tuned.** Nearly every build ends "not played by hand"; "fights tuned by play" is
   on the lists of 21, 22 and 23. Plan: no task of an agent's; Vadim plays, the complaints become tasks. One task
   that an agent can do first, per map: a scripted walk with the monsters in (not removed) on skill 3, to find
@@ -1831,7 +1831,9 @@ they are": the three back rooms stay clean night rooms, no dress, struck below; 
 Claude as "the twenty are enough, no pictures for the other fifteen" (the reading told to him in the same message;
 if he meant "yes, add them", it is asked for again: 15 more at 5 s make about 207 s against the music's 132 s, or
 2.8 s a picture, and the text cards and the cast call are pinned to picture numbers in `finale.zs`); (1) not
-decided: he asked "Where is this page?", and no page exists; the board is built only on his yes. **Next step
+decided: he asked "Where is this page?", and no page exists; the board is built only on his yes. **His yes,
+2026-12-29: "let's do"**: the board for the town BEFORE is in flight, task `look30-before` (three looks behind a
+switch, unset = today's walls; the branch stays unmerged until his pick). **Next step
 without his word: none**; with it, the board (the routine: "look board" in the flow's notes). **By his play, not to be built unasked**: the fights' and the flood's balance,
 the four secrets, MAP01's dark first second (it changes how the game opens), the frame rate in THEN's picture house
 with the film running, the building site through its gate. **Small, left as they are**: the site's mixer reads as an
