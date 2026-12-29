@@ -2253,8 +2253,6 @@ yet). Of the other two nothing is built, and each has its design to settle first
   the far side of room 5, the gates lit the same), room 6 the found door lab's, and a full look for the level is
   still owed. Plan: the usual look board. (Done for the third version's rooms and the joins, 2026-12-28: look 2, the
   animal house, above, "The look of the three new rooms". Rooms 4 to 6 named here are the second version's, gone.)
-- **B: shooting the past as a paradox** (the idea behind the cut room 1): the target un-builds the wall its own
-  doorway hangs in, so a shot from the wrong place undoes itself. Plan: its own lab first.
 - **The name** ("Borrowed Time" is Claude's working title; to be settled with Vadim).
 - **Played by hand.** Vadim played the whole level on 2026-12-02 (skill 3); room 6 and the fight were rebuilt after
   that play and are not yet played. (His notes of 2026-12-06 are of rooms 4 and 5; they say nothing of room 6 or
@@ -32748,8 +32746,12 @@ Built by a worker on Opus in branch `map34-past-reads`, from Vadim's first play 
 
 **Room 1 ("Shoot the past") is gone**: the corridor, H1, the walled passage (cause 30), the target, the barred
 doorway 101/121, the pistol clip and Map34Handler (its line). A shot that opens a way is a switch at a distance:
-nothing in it is about time, a paradox or a puzzle, as Vadim found. The idea it was reaching for is kept in
-"Owed" as its own lab ("shooting the past as a paradox"). The player now starts in room 2 at the bridge room's
+nothing in it is about time, a paradox or a puzzle, as Vadim found. The idea it was reaching for
+("shooting the past as a paradox": the target un-builds the wall its own doorway hangs in, so a shot from the wrong
+place undoes itself; its own lab first) stood in "Owed" until 2026-12-29 and is **dropped for good** (Vadim: "If we
+removed room should we remove this plan too?", and "yes" to striking it): the third version has no weapon anywhere,
+the bridge rule already teaches an act THEN that undoes its own way, and it had no design beyond that sentence. The
+player now starts in room 2 at the bridge room's
 start, (256, 64), with no drop; no weapon or ammunition lies anywhere in the level (asserted by the generator,
 checked by MODE 3). The rooms keep their numbers 2 to 5 (fights 2 to 5); the generator's docstring says there is no
 room 1.
