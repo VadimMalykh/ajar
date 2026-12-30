@@ -235,6 +235,10 @@ def end_room(m, o=(0, 0), *, z=0, zone=4600, door=4610, latches=(4611, 4612, 461
 # === the lab: a start that drops into the hall at its south-west, behind D a passage to the exit ==================
 m = Map()
 ROOM = end_room(m)
+# the glass's tunnel cut behind both of RED's portal lines, as in MAP34 (ajarmap.cut_behind, map_borrowed.py)
+_g = m.polys.index(rect(*WINDOW))
+for _mouth, _way in ((RED_MOUTH[0], (1, 0)), (RED_FAR[0], (-1, 0))):
+    _g = ajarmap.cut_behind(m, _g, _mouth, _way)
 NECK = (0, -64, 96, 0)                  # floor 48: the drop into the hall at its south-west
 START_ROOM = (-224, -256, 96, -64)      # west of the neck: out of the Cyberdemon's sight (asserted)
 START = (-160, -160)

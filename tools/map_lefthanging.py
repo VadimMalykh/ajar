@@ -210,6 +210,15 @@ def pier(a, b, out):
     PIERS.append((x1, y1, x2, y2))
 
 
+def wet(tags, when):
+    """A recess's basin tag at `when`. In a basin that fills (not an outfall, never wet while the door shows) its stub is dry
+    but for the 1 behind the portal line: GLES drew the stub's water into the door (ajarmap.recess stub_dry; PLAN.md,
+    "MAP20's stubs")."""
+    if when not in tags:
+        return {}
+    return {"tag": tags[when], **({"stub_dry": True} if tags[when] in (CISTERN, SUMP) else {})}
+
+
 def frame(a, b, out, n, wall, *, times=(NOW, THEN, BEFORE), floors=None, tags=None, only_at=None):
     """Frame n at `times` (n NOW, n + 20 THEN, n + 40 BEFORE), each its own floor (`floors` {time: z}) and
     recess tag (`tags`); the wall over its mouth the room's. BEFORE it stands in a pier, its mouth turned to
@@ -223,7 +232,7 @@ def frame(a, b, out, n, wall, *, times=(NOW, THEN, BEFORE), floors=None, tags=No
         others = [w for w in times if w != c.when]
         target = n + THEN_ID * (THEN if THEN in others else others[0])
         first = len(m.polys)
-        c.frame(a, b, out, n, floors.get(c.when, 0), target=target, **({"tag": tags[c.when]} if c.when in tags else {}),
+        c.frame(a, b, out, n, floors.get(c.when, 0), target=target, **wet(tags, c.when),
                 **({"only": only_at[c.when]} if c.when in only_at else {}), **(ajarmap.RAW_FRAME if c.before else {}))
         if c.before:
             pier(a, b, out)
@@ -242,7 +251,7 @@ def far(a, b, out, colour, *, floors, tags=None):
         other = t.copies[0 if c.then else 1]
         t.used(c.far_line(colour), f"far side {colour}")
         ajarmap.recess(m, c.P(a), c.P(b), out, floors[c.when], c.far_line(colour), other.far_line(colour),
-                       far_colour=colour, **({"tag": tags[c.when]} if c.when in tags else {}))
+                       far_colour=colour, **wet(tags, c.when))
 
 
 # =================================================================================================================
