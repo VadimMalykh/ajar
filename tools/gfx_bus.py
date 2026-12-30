@@ -14,7 +14,8 @@ and where the line goes for the lines that always run.
 For a livery L (B the red 10, C the amber 20):
 AJ?US    64x144  the body between two doors: a window. The sector's wall,
                  and the side of the depot's buses
-AJ?US1..4        the same, weathered otherwise (ajarmap.bus lays them by turns)
+AJ?US1..4        the same, weathered otherwise (ajarmap.bus lays them by turns). These, the ends and the pieces over the
+                 doors end up 16 wider: gutters(), below; so does AJCUS5, the amber AJCUS as its face wears it
 AJ?USZ   48x144  an end of the body, the bus's corner on the left; AJ?USY on the right
 AJ?USF  144x144  its front: the windscreen, the lamps, the number
 AJ?USR  144x144  its back
@@ -30,8 +31,9 @@ AJRnc    16x128  the route board's lamp for door n (0..9; 0 is the shelter):
                  with two hands). AjarHandler.Lamp picks them.
 """
 import random
+import re
 
-from gfx import Img, shade, digit, DOOR_COLOURS, PAIR_COLOURS
+from gfx import Img, shade, digit, unpng, DOOR_COLOURS, PAIR_COLOURS
 
 RED = (190, 40, 32)
 AMBER = (222, 164, 44)
@@ -370,3 +372,46 @@ def make(out):
             if c:                                                            # lit: the disc glows in the dark
                 GLOW.append(f'brightmap texture "AJR{n}{c}"\n{{\n\tmap "brightmaps/ajrlit.png"\n}}\n')
     out["brightmaps/ajrlit.png"] = lamp_bright().png()
+
+
+# The pictures laid once on a piece of a bus's face and never repeated (their widths are the pieces': 48, 64, 128, 144):
+# the panels but the plain AJ?US, the ends, front and back, the pieces over the doors; MAP28's panels with a route plate
+# and MAP30's plates across a bay are patches of textures.txt, drawn at twice the size.
+ONCE = re.compile(r"textures/(AJ[BCEF](US[1-5ZYFRPQ]|N\d)|AJ28BTP)\.png")
+ONCE_TWICE = re.compile(r"patches/(AJ28BP\dH|AJ0K[BE]\d[A-Z]|AJ30P[BE]\dH)\.png")
+GUTTER = 8                                  # map units, each side
+
+
+def gutters(out):
+    """Thin upright lines at the pieces' joints (task map22-bus-thin-lines, 2026-12-30). The engine filters a wall's
+    picture as one that repeats: the half texel at a piece's edge is mixed with the picture's opposite edge. Where the
+    two differ (an end: the corner's cream trim and the paint; a panel with a word plate's end) a line of the other
+    edge's colour stands at the joint. So each picture goes on past its right edge: GUTTER of its last column, then
+    GUTTER of its first, which is what the left edge meets. The piece shows what it showed (its offsets run from the
+    left edge). Called when every picture is made: others are drawn from these at their own width. A picture named here
+    must not be repeated along a wall: the plain AJ?US is (other walls wear it), so where its edges differ (the amber
+    bus's, chipped at one) the face has a copy of its own, AJ?US5 (ajarmap.PLAIN_ONCE)."""
+    from ajarmap import PLAIN_ONCE
+    for L, v in PLAIN_ONCE.items():
+        out[f"textures/AJ{L}US{v}.png"] = out[f"textures/AJ{L}US.png"]
+    names = {}
+    for name in sorted(out):
+        k = 1 if ONCE.fullmatch(name) else 2 if ONCE_TWICE.fullmatch(name) else 0
+        if not k:
+            continue
+        im, g = unpng(out[name]), GUTTER * k
+        wide = Img(im.w + 2 * g, im.h)
+        for y in range(im.h):
+            row = im.px[y * im.w:(y + 1) * im.w]
+            wide.px[y * wide.w:(y + 1) * wide.w] = [list(p) for p in row + [row[-1]] * g + [row[0]] * g]
+        dict.__setitem__(out, name, wide.png())          # (the same picture, not a second writer's: gfx.Pictures)
+        if k == 2:
+            names[name[8:-4]] = (im.w, wide.w)
+    if names:
+        was = out["textures.txt"]
+        text = was if isinstance(was, str) else was.decode()
+        for patch, (w, wide) in names.items():
+            text, n = re.subn(rf'(WallTexture "\w+", ){w}(, \d+\n{{\n\tXScale 2\.0\n\tYScale 2\.0\n\tPatch "{patch}", 0, 0\n}})',
+                              rf"\g<1>{wide}\2", text)
+            assert n == 1, (patch, n)
+        out["textures.txt"] = text.encode()

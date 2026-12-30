@@ -62,8 +62,7 @@ generators). That day: eight items found built and never struck are struck where
 past" and MAP27's MODE 18 dropped and MAP30's theatre and hotel AFTER closed by his word; MAP34's selves without the
 rifle built. A session asked what is left reads this first, and looks at an item's own place before building it.
 What only waits for his play is not listed here.
-- **To build, no word of his needed.** MAP22: a thin red upright line at bus door 2 on the 13th, thin lines in
-  doorway views 1, 31, 33 (seen 2026-12-27). The doors not viewed under GLES (the paragraph above). Tests only: MAP28's fought walk MODE 54 sometimes
+- **To build, no word of his needed.** The doors not viewed under GLES (the paragraph above). Tests only: MAP28's fought walk MODE 54 sometimes
   fails at the transit house's door; MAP24's fought walk MODE 62 fails one or two checks a run, on main's package
   too (`swamOntoTheLedge`, `intoTheStrongroomNow`, `intoTheLobbyNow`; seen 2026-12-30, the scripted hand thrown off
   the ledge in a fight, not looked into); MAP18, 26 and 31 to 34 have no scripted fought walk; MAP24's count lacks its
@@ -73,9 +72,15 @@ What only waits for his play is not listed here.
 - **Done since, 2026-12-30** (session "Owed list", by Vadim's "Do the first 4"). The blank's `Colour()` reading: an
   unpainted blank and the hatch door are no colour's door ("A door of no colour", at the end). MAP24: `found` over a
   save and load checked, MODE 13, nothing to mend ("MAP24: what the fitters did BEFORE, over a save and a load").
+  The bus's thin upright lines (MAP22's doorway views 1, 31, 33, and the same joints in MAP10, 28, 29, 30): mended,
+  the pictures of the bus's face continued past their right edge ("The bus's thin upright lines", at the end). The
+  red line at door 2 on the 13th is no fault of the bus: the RED door's open leaf, a card with no thickness, seen
+  exactly edge-on; left as it is, the question below.
 - **A line to look at.** "B: the blank door used, in a couple of later maps" (under "New doors in maps 8 to 13")
   reads "nothing is built", while its own later lines say MAP17 (2026-12-17) and MAP20 (2026-12-19) have it.
-- **His answer only** (each asked or told to him 2026-12-29/30, none answered yet). MAP27: "Door 5." in the log
+- **His answer only** (each asked or told to him 2026-12-29/30, none answered yet). Every hung door: an open
+  leaf seen exactly edge-on is a thin upright line (MAP22's red line at bus door 2); give leaves an edge with some
+  thickness, in every map, or leave them? (asked 2026-12-30). MAP27: "Door 5." in the log
   page's entry 1, drop the two words?; which music for the eve and the last fight. MAP29: the call office secret
   lost for good after 5 seconds (by his rule a secret gets a later way); a look board for the town THEN and the four
   new places, or does "everything now is just match" close it. MAP30: the bus AFTER the old bus and not a wreck
@@ -600,8 +605,11 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
 
 ### MAP22 "Day Return"
 
-- **A thin red upright line at door 2 of the bus on the 13th**, seen in main on 2026-12-27, not mended. Thin upright lines
-  on the bus also in the doorway views 1, 31 and 33 of `tools/busdoor_shots.sh` (MODE 61), with `AJAR_BUSDOOR=0` too.
+- ~~**A thin red upright line at door 2 of the bus on the 13th**, seen in main on 2026-12-27, not mended. Thin upright lines
+  on the bus also in the doorway views 1, 31 and 33 of `tools/busdoor_shots.sh` (MODE 61), with `AJAR_BUSDOOR=0` too.~~
+  **Mended 2026-12-30 (task `map22-bus-thin-lines`)**, the thin lines at the joints of the bus's pieces, in all five maps with
+  the bus: each picture's edge was mixed with its own opposite edge. **The red line at door 2 is no fault of the bus**: it is
+  RED's open leaf, a flat card, seen exactly edge-on; left. "The bus's thin upright lines", at the end.
 - ~~**MODE 28 fails one check, on main's package too** (seen 2026-12-25, task `map22-key2-needed`):
   `bonesNowWhereEachFell`, one body 7.5 and 4.4 off in two runs of the task's build, two bodies up to 42.9 off on
   main's package of that day. Not from the bolted door; cause not looked for. To do: find whether the bodies NOW
@@ -80284,3 +80292,34 @@ warnings (`fought25.zs`) and no new one. MODE 13 twice as committed: all 25 chec
 This task's code runs in MODE 13 alone, so it is not the cause, though the swim itself did not fail in main's one run. In the first run's log a
 fight threw the hand off the ledge into the sump; it could not get back to where the fight had found it, and the swim began at y 848, not 944.
 The other two stand less than ten units short of their box, in a doorway. By the logs it is the hand, not the level. Not mended, not looked into further.
+
+## The bus's thin upright lines (mended 2026-12-30, task map22-bus-thin-lines; a worker on Opus for Claude on Fable)
+
+Two different things were in the item. Views are `tools/busdoor_shots.sh`'s in its own order (MAP28 MAP22 MAP30): 1 is MAP28's LINE 2,
+5 MAP22 THEN's door 1, 31 MAP30 AFTER's doorway 1, 33 MAP30 NOW's doorway 2.
+
+**1. The lines at the joints of the bus's pieces: mended.** *The cause:* the engine filters a wall's picture as one that repeats
+(Vadim's `gl_texture_filter` 4 is the smoke runs' too), so the half texel at the edge of a piece is mixed with the picture's
+*opposite* edge. A bus's face is laid of pieces, one picture each; where a picture's two edges differ, a line of the other edge's
+colour stood at the joint: cream on red beside the first and the last door (the ends `AJ?USZ`, `AJ?USY`: the corner's trim against
+the paint; views 5, 7, 17, 19), red down MAP30's word plates (`AJ30K*`: paint against plate; views 31, 33), a trace at the waist of
+MAP28's panels (`AJ28BP*`; view 1), chips of old panels. *Proof:* with the first column of MAP22's red bus's end alone painted blue, the
+line 48 units away beside door 1 turned from (245, 89, 75) to (171, 26, 93). No gap, sliver or hidden sector.
+*The mend:* `gfx_bus.gutters()`, called last in `gfx.py` (other pictures are drawn from these at their own width): each picture that is
+laid once on a piece goes on past its right edge, 8 units of its last column, then 8 of its first, which is what the left edge meets. No
+offset and no line moves. **Such a picture must not be repeated along a wall** (looked through in all 81 maps: none is). The plain
+`AJ?US` is repeated on other walls; only the amber bus's has unlike edges, so its face wears a copy, `AJCUS5` (`ajarmap.PLAIN_ONCE`).
+
+**2. The red line at door 2 on the 13th: no fault of the bus, left.** It is RED, hung open in door 2 at the level's start (THEN, and
+old RED NOW): a leaf is a flat card with no thickness (`AjarDoor`, +WALLSPRITE), and MODE 61's stand before door 1 looks exactly along it.
+Twelve units to either side it is a leaf again. Every hung door in the game does the same from the one line of sight along it; an edge
+for the leaves would be a change of all of them.
+
+**Checks** (a quick build, `AJAR_QUICK=1`, exit 0; squarecheck, streetcheck, doorfacecheck in it passed):
+- `pkgdiff` against main's package: 104 of the bus's pictures wider, `textures.txt` (23 widths), three sides each in MAP10 and MAP22 that
+  name `AJCUS5`, and that picture; the other 9384 entries and the classic package the same. No geometry: mapcheck and portalcheck not run.
+- MODE 61 in the five maps, 56 views before and after: what changed by more than 6 of 255 is at the joints, one or two pixels wide,
+  and the outermost column at the bus's corners. A tour of MAP22's four south faces from 110 before them (24 views, a test
+  script in scratch, not kept): no line left at a joint.
+- Walked on that package, 0 failed, the counts of before: MAP22 MODE 1 128; MAP10 MODE 4 36, MODE 3 to the exit; MAP30 1 38, 2 39; MAP28 3 140;
+  MAP29 6 86.

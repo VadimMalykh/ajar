@@ -1736,5 +1736,7 @@ def make_all():
     gfx_early.make(out)
     import gfx_unarmed                                           # MAP34: the marine with only his fists (textures.txt, over Doom's PLAY)
     gfx_unarmed.make(out)
+    import gfx_bus                                               # last: the bus's pictures go on past their edges (no lines at the joints)
+    gfx_bus.gutters(out)
     out.check()                                                  # no picture changed by a second writer
     return out
