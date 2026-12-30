@@ -242,7 +242,9 @@ class AjarDoor : Actor
 	const RUSTED_LEAF = 5; // args[3] of a Pair's leaf the map hangs rusted to its frame: nobody takes it down (rusted, made at load)
 	const HINGE = 13;      // args[1] of a hinge door: one of id's doors made a carried door (the hinge lab, hinge.zs)
 
-	int Colour() { return IsOld() ? oldColour : clamp(args[1], 1, 11); }
+	// The colour this door is (glow and names go by it), or 0: an unpainted blank (blank.zs; a painted one is its paint's)
+	// and the hatch door (hatch.zs) are no colour's. A fixed doorway (args[1] 0) reads RED, any other door past 11 TEN-YEAR.
+	int Colour() { return IsOld() ? oldColour : AjarBlank.IsBlank(self) || AjarHatch.IsHatch(self) ? 0 : clamp(args[1], 1, 11); }
 	bool IsOld() { return args[1] == OLD; }
 	bool IsClocked() { return args[1] == CLOCKED || args[1] == TENYEAR; }
 	// a clocked door joins the time SpanFrom() to the one before it: the clocked door NOW (0) to THEN, the
@@ -760,7 +762,7 @@ class AjarHandler : EventHandler
 					let tg = TargetTagged(g - 20);
 					if (!tg || !tg.done) continue;
 				}
-				else if (g >= 1 && g <= 4 ? !Has(mo, g) : !(carried && carried.Colour() == g - 10)) continue;
+				else if (g >= 1 && g <= 4 ? !Has(mo, g) : !ColourTaken(g)) continue;
 				if (a.args[3] && (a.Distance2D(mo) > a.args[3] || !a.CheckSight(mo))) continue;
 				a.armed = true;
 				a.wait = 20 + 5 * random(0, 5) + 35 * a.args[2];    // args[2]: seconds a later wave holds back
@@ -1134,12 +1136,18 @@ class AjarHandler : EventHandler
 		}
 	}
 
+	// Is g an ambush's colour cause (10 plus a colour) and the door of that colour in his hand? (never one of no colour)
+	bool ColourTaken(int g) { return g > 10 && carried && carried.Colour() == g - 10; }
+
+	// What a frame's lamp shows: its door's colour; 0, unlit, for an empty frame, a fixed doorway and a door of no colour.
+	static int FrameLamp(AjarFrame f) { return f && f.door && f.door.args[1] ? f.door.Colour() : 0; }
+
 	void BoardTick()
 	{
 		if (level.maptime % 8) return;
 		let fi = ThinkerIterator.Create("AjarFrame");
 		AjarFrame f;
-		while (f = AjarFrame(fi.Next())) Lamp(600 + f.args[0], f.door && f.door.args[1] ? f.door.Colour() : 0);
+		while (f = AjarFrame(fi.Next())) Lamp(600 + f.args[0], FrameLamp(f));
 		// (a colour lit while any door of it hangs: MAP30 has two BLUEs and two GREENs, the town's and MAP01's leaning)
 		Array<int> hung;
 		hung.Resize(7);

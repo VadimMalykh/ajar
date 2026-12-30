@@ -30,6 +30,7 @@ class SmallHoursGlow : EventHandler
 		{
 			if (d.frame || d.carried || d.bInvisible || d.glowR <= 0) continue;
 			if (d.pos.x >= LANE || d.pos.x < -1168 || d.pos.y < 1500 || d.pos.y > 2000) continue;
+			if (!d.Colour()) continue;      // (a door of no colour, blank.zs, hatch.zs: its own glow stays)
 			Color g = AjarDoor.glow[d.Colour()];
 			if (f <= 0) d.A_RemoveLight('glow');
 			else d.A_AttachLight('glow', DynamicLight.PointLight, Color(int(g.r * f), int(g.g * f), int(g.b * f)), d.glowR, d.glowR, 0, (0, 0, 56));

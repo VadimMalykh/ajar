@@ -17,7 +17,7 @@ class JigsawLock : EventHandler
 	int inPlace, longest;       // as last read
 	int doors;                  // how many of the six frames hold a door
 	bool whole;                 // all six in order: the shutter is (going) up
-	int at[7];                  // the colour of the door in frame k (0: none), 1..6
+	int at[7];                  // the colour of the door in frame k (0: none), 1..6; -1: a door of no colour
 	int changes;                // how many times the reading changed (the tests count)
 	int opens, shuts;           // how many times the shutter was sent up, and down
 	string said;                // the last thing said
@@ -41,6 +41,15 @@ class JigsawLock : EventHandler
 		return best;
 	}
 
+	// What frame f holds: 0 no door, its door's colour, or -1 for a door of no colour (an unpainted blank, the hatch
+	// door): a door in no place of its own, that neighbours no other.
+	static int Holds(AjarFrame f)
+	{
+		if (!f || !f.door || f.door.frame != f) return 0;
+		int c = f.door.Colour();
+		return c ? c : -1;
+	}
+
 	void Read()
 	{
 		let h = AjarHandler(EventHandler.Find("AjarHandler"));
@@ -50,8 +59,7 @@ class JigsawLock : EventHandler
 		c.Push(0);
 		for (int k = 1; k <= 6; k++)
 		{
-			AjarFrame f = h.FindFrame(FRAME + k);
-			c.Push(f && f.door && f.door.frame == f ? f.door.Colour() : 0);
+			c.Push(Holds(h.FindFrame(FRAME + k)));
 			if (c[k]) d++;
 			if (c[k] == k) n++;
 		}
