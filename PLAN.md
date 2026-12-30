@@ -63,11 +63,16 @@ past" and MAP27's MODE 18 dropped and MAP30's theatre and hotel AFTER closed by 
 rifle built. A session asked what is left reads this first, and looks at an item's own place before building it.
 What only waits for his play is not listed here.
 - **To build, no word of his needed.** MAP22: a thin red upright line at bus door 2 on the 13th, thin lines in
-  doorway views 1, 31, 33 (seen 2026-12-27). The blank's `Colour()` reading ("New doors in maps 8 to 13": an unpainted
-  blank reads as the ten-year door; no level known to meet it). MAP24: the "found" state over a save and load, never
-  checked. The doors not viewed under GLES (the paragraph above). Tests only: MAP28's fought walk MODE 54 sometimes
-  fails at the transit house's door; MAP18, 26 and 31 to 34 have no scripted fought walk; MAP24's count lacks its
+  doorway views 1, 31, 33 (seen 2026-12-27). The doors not viewed under GLES (the paragraph above). Tests only: MAP28's fought walk MODE 54 sometimes
+  fails at the transit house's door; MAP24's fought walk MODE 62 fails one or two checks a run, on main's package
+  too (`swamOntoTheLedge`, `intoTheStrongroomNow`, `intoTheLobbyNow`; seen 2026-12-30, the scripted hand thrown off
+  the ledge in a fight, not looked into); MAP18, 26 and 31 to 34 have no scripted fought walk; MAP24's count lacks its
   cross-check against fought runs. MAP34: his death frames keep Doom's rifle (not asked for; about twenty pictures).
+  `Colour()` still reads a hinge door (13), a Trio leaf (18) and the 64 Flip (20) as the ten-year door (left alone
+  2026-12-30; whether any of them should be no colour's was not looked at).
+- **Done since, 2026-12-30** (session "Owed list", by Vadim's "Do the first 4"). The blank's `Colour()` reading: an
+  unpainted blank and the hatch door are no colour's door ("A door of no colour", at the end). MAP24: `found` over a
+  save and load checked, MODE 13, nothing to mend ("MAP24: what the fitters did BEFORE, over a save and a load").
 - **A line to look at.** "B: the blank door used, in a couple of later maps" (under "New doors in maps 8 to 13")
   reads "nothing is built", while its own later lines say MAP17 (2026-12-17) and MAP20 (2026-12-19) have it.
 - **His answer only** (each asked or told to him 2026-12-29/30, none answered yet). MAP27: "Door 5." in the log
