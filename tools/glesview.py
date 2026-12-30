@@ -35,7 +35,10 @@ def load(d):
     for l in open(d + "/log.txt", errors="replace"):
         m = re.match(r"AJARTEST glesview (\d+) (\S+) (\d+) via (\d+) stand (\d+)", l)
         if m:
-            v.append((m[2], int(m[3]), int(m[5]), int(m[4])))
+            k = (m[2], int(m[3]), int(m[5]), int(m[4]))
+            while k in v:                         # the same two again in another entry (P@Q and P@Q=...): stands 100.., 200..
+                k = (k[0], k[1], k[2] + 100, k[3])
+            v.append(k)
     p = sorted(glob.glob(d + "/Screenshot*.png"), key=lambda f: os.stat(f).st_mtime_ns)
     assert len(p) == 2 * len(v), f"{d}: {len(p)} pictures, {len(v)} stands"
     return {k: p[2 * i:2 * i + 2] for i, k in enumerate(v)}

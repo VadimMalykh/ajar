@@ -11,6 +11,12 @@
 //                   P@Q: through Q only. P@Q*: through Q, with the door itself hung that joins the two (its leaf open
 //                   in its frame, as in play); no such door: said, and no views.
 //                   P@Q*R, P@Q*L: nine other stands, all to the right, or to the left (FANAWAY, FANSIDE)
+//                   P@Q=40,60,0:300,0,-20  (and P@Q*=...): these stands (out, aside, pitch) and no others, each on the floor
+//                   that is there and whether or not the opening is seen from it (from the pavement under a doorway
+//                   high in a wall; from a floor 24 off the sill)
+//                   move,67,c,124 (an entry of its own, before the views): sector 67's ceiling (f: floor) held at 124: a
+//                   door open, a lift up, as it stands later in play
+//                   water,2411,-98 (the same): the basin of tag 2411 (water.zs) held with its surface at -98
 //                   lit (an entry of its own, the first): every sector at full light (the light amplifier), so that the
 //                   two backends' pictures can be compared: their light differs (GLES darkens a far room more)
 //
@@ -37,7 +43,13 @@ class AjarGlesView : EventHandler
 	AjarThen when;
 	Array<int> want, via;       // the entries
 	Array<bool> hung;
-	Array<int> fan;             // 0 the stands, 1 the fan to the right, -1 to the left
+	Array<int> fan;             // 0 the stands, 1 the fan to the right, -1 to the left, 2 its own (own)
+	Array<String> own;          // the stands named with the entry, "out,aside,pitch" by ":"
+	Array<int> mvSec;           // the sectors held elsewhere: which, the ceiling or the floor, where
+	Array<bool> mvCeil;
+	Array<double> mvTo;
+	Array<int> wtTag;           // the basins held: which, their surface
+	Array<double> wtTo;
 	Array<int> ids, lineOf;     // every portal line: its id, its index
 	int tic, e, s, shots;       // the entry, the stand
 	int age, drawn, shotAt;     // since put there
@@ -58,9 +70,29 @@ class AjarGlesView : EventHandler
 		for (int i = 0; i < parts.Size(); i++)
 		{
 			if (parts[i] == "lit") { lit = true; continue; }
+			if (parts[i].Left(5) == "move,")
+			{
+				Array<String> v;
+				parts[i].Split(v, ",");
+				mvSec.Push(v[1].ToInt());
+				mvCeil.Push(v[2] == "c");
+				mvTo.Push(v[3].ToDouble());
+				continue;
+			}
+			if (parts[i].Left(6) == "water,")
+			{
+				Array<String> v;
+				parts[i].Split(v, ",");
+				wtTag.Push(v[1].ToInt());
+				wtTo.Push(v[2].ToDouble());
+				continue;
+			}
+			int eq = parts[i].IndexOf("=");
+			own.Push(eq >= 0 ? parts[i].Mid(eq + 1) : "");
+			if (eq >= 0) parts[i].Truncate(eq);
 			bool real = parts[i].IndexOf("*") >= 0;
 			parts[i].Replace("*", "");
-			fan.Push(parts[i].IndexOf("R") >= 0 ? 1 : parts[i].IndexOf("L") >= 0 ? -1 : 0);
+			fan.Push(eq >= 0 ? 2 : parts[i].IndexOf("R") >= 0 ? 1 : parts[i].IndexOf("L") >= 0 ? -1 : 0);
 			parts[i].Replace("R", "");
 			parts[i].Replace("L", "");
 			Array<String> pq;
@@ -96,28 +128,48 @@ class AjarGlesView : EventHandler
 		}
 	}
 
+	// how many stands entry i has
+	int HowMany(int i)
+	{
+		if (fan[i] != 2) return STANDS;
+		Array<String> o;
+		own[i].Split(o, ":", TOK_SKIPEMPTY);
+		return o.Size();
+	}
+
 	// may the player stand at stand k of opening l, and see into it?
 	bool Fits(Actor mo, Line l, int k)
 	{
 		Vector2 n = N(l);
 		Vector2 look = -n;
 		Vector2 right = (look.y, -look.x);
-		double off = fan[e] ? FANAWAY[k] : AWAY[k], side = fan[e] ? fan[e] * FANSIDE[k] : ASIDE[k];
+		double off, side, tilt = fan[e] ? 0 : PITCHES[k];
+		bool any = fan[e] == 2;
+		if (any)
+		{
+			Array<String> o, v;
+			own[e].Split(o, ":", TOK_SKIPEMPTY);
+			o[k].Split(v, ",");
+			off = v[0].ToDouble();
+			side = v[1].ToDouble();
+			tilt = v[2].ToDouble();
+		}
+		else { off = fan[e] ? FANAWAY[k] : AWAY[k]; side = fan[e] ? fan[e] * FANSIDE[k] : ASIDE[k]; }
 		Vector2 p = Mid(l) + n * off + right * side;
 		Sector sc = level.PointInSector(p);
 		double f = sc.floorplane.ZatPoint(p), c = sc.ceilingplane.ZatPoint(p);
-		if (abs(f - Sill(l)) > 24 || c - f < mo.height) return false;
+		if ((!any && abs(f - Sill(l)) > 24) || c - f < mo.height) return false;
 		mo.SetOrigin((p, f), false);
 		mo.vel = (0, 0, 0);
 		if (!mo.TestMobjLocation()) return false;
 		Vector2 m = Mid(l) + n * 10;
 		if (!spot) spot = Actor.Spawn("MapSpot", (m, f + 40));
 		spot.SetOrigin((m, Sill(l) + 40), false);
-		if (!mo.CheckSight(spot, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) return false;
+		if (!any && !mo.CheckSight(spot, SF_IGNOREVISIBILITY | SF_IGNOREWATERBOUNDARY)) return false;
 		at = p;
 		Vector2 to = Mid(l) - p;
 		ang = VectorAngle(to.x, to.y);
-		pit = fan[e] ? 0 : PITCHES[k];
+		pit = tilt;
 		return true;
 	}
 
@@ -180,7 +232,29 @@ class AjarGlesView : EventHandler
 		while (d = AjarDoor(di.Next())) d.Hide();
 	}
 
-	void NextStand() { if (++s == STANDS) { s = 0; e++; } age = 0; }
+	void Moved()
+	{
+		for (int i = 0; i < wtTag.Size(); i++)
+		{
+			let wh = AjarWaterHandler.Get();
+			let b = wh ? wh.BasinOfTag(wtTag[i]) : null;
+			if (!b) continue;
+			if (tic == FIRST - 1) Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST info glesview %s basin %d held at %.0f, floor %.0f", level.mapname, wtTag[i], wtTo[i], b.floorZ);
+			b.w = wtTo[i];
+			b.held = true;
+		}
+		for (int i = 0; i < mvSec.Size(); i++)
+		{
+			Sector s = level.sectors[mvSec[i]];
+			double z = mvTo[i], now = mvCeil[i] ? s.ceilingplane.ZatPoint(s.centerspot) : s.floorplane.ZatPoint(s.centerspot);
+			if (abs(z - now) < 0.01) continue;
+			if (mvCeil[i]) s.MoveCeiling(abs(z - now) + 1, s.ceilingplane.PointToDist(s.centerspot, z), -1, z > now ? 1 : -1, false);
+			else s.MoveFloor(abs(z - now) + 1, s.floorplane.PointToDist(s.centerspot, z), -1, z > now ? 1 : -1, false);
+			if (tic == 1) Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST info glesview %s sector %d %s %.0f -> %.0f", level.mapname, mvSec[i], mvCeil[i] ? "ceiling" : "floor", now, z);
+		}
+	}
+
+	void NextStand() { if (++s == HowMany(e)) { s = 0; e++; } age = 0; }
 
 	override void WorldTick()
 	{
@@ -190,6 +264,7 @@ class AjarGlesView : EventHandler
 		tic++;
 		Console.MidPrint(smallfont, " ");
 		mo.vel = (0, 0, 0);
+		Moved();
 		if (tic == 1)
 		{
 			h = AjarHandler(EventHandler.Find("AjarHandler"));
@@ -226,7 +301,7 @@ class AjarGlesView : EventHandler
 				q = Opening(mo);
 				if (q) break;
 				Console.PrintfEx(PRINT_HIGH | PRINT_NONOTIFY, "AJARTEST info glesview %s %d stand %d: no opening to stand before", level.mapname, want[e], s);
-				if (++s == STANDS) { s = 0; e++; }
+				if (++s == HowMany(e)) { s = 0; e++; }
 			}
 			if (!hung[e]) { NoLeaves(); Joined(q, want[e]); }
 			serial++;
