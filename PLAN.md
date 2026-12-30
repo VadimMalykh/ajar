@@ -64,7 +64,12 @@ generators). That day: eight items found built and never struck are struck where
 past" and MAP27's MODE 18 dropped and MAP30's theatre and hotel AFTER closed by his word; MAP34's selves without the
 rifle built. A session asked what is left reads this first, and looks at an item's own place before building it.
 What only waits for his play is not listed here.
-- **To build, no word of his needed.** The doors not viewed under GLES (the paragraph above). Tests only: MAP28's fought walk MODE 54 sometimes
+- **To build, no word of his needed.** Under GLES, found 2026-12-30 and not mended (the paragraph above; "The GLES doors
+  not viewed until now", at the end): MAP29, a small black block over the parapet against the night sky, seen
+  looking steeply up from the pavement at 155 through 255 (cause not found); MAP19 151, a dark block in the opening
+  for about 1.5 s while the balcony's steel door goes up; the lab HINGE, a strip of rock over the lintel at 151-154
+  and 341-344. Not viewed: the labs with moving floors (PASS 102-104, RIG 3105/3106, SHUT 201, WATER 203, QUARTER,
+  THIRD). Tests only: MAP28's fought walk MODE 54 sometimes
   fails at the transit house's door; MAP24's fought walk MODE 62 fails one or two checks a run, on main's package
   too (`swamOntoTheLedge`, `intoTheStrongroomNow`, `intoTheLobbyNow`; seen 2026-12-30, the scripted hand thrown off
   the ledge in a fight, not looked into); MAP18, 26 and 31 to 34 have no scripted fought walk; MAP24's count lacks its
@@ -78,6 +83,8 @@ What only waits for his play is not listed here.
   the pictures of the bus's face continued past their right edge ("The bus's thin upright lines", at the end). The
   red line at door 2 on the 13th is no fault of the bus: the RED door's open leaf, a card with no thickness, seen
   exactly edge-on; left as it is, the question below.
+  The doors not viewed under GLES: 163 doors in 13 maps viewed; the lab END's 201 and MAP24's 103 and 203 (the dark
+  band of the stubs' water) mended; what was found and left is in "To build" above.
 - **A line to look at.** "B: the blank door used, in a couple of later maps" (under "New doors in maps 8 to 13")
   reads "nothing is built", while its own later lines say MAP17 (2026-12-17) and MAP20 (2026-12-19) have it.
 - **His answer only** (each asked or told to him 2026-12-29/30, none answered yet). Every hung door: an open
