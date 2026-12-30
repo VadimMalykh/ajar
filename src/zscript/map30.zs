@@ -183,6 +183,7 @@ class Map30Glow : EventHandler
 			if (!d.frame || d.bInvisible || d.glowR <= 0) continue;
 			int id = d.frame.tid;
 			if (id != 107 && id != 127 && id != 147 && id != 167) continue;
+			if (!d.Colour()) continue;      // (a door of no colour, blank.zs, hatch.zs: its own glow stays)
 			Color g = AjarDoor.glow[d.Colour()];
 			d.A_AttachLight('glow', DynamicLight.PointLight, Color(int(g.r * STRENGTH), int(g.g * STRENGTH), int(g.b * STRENGTH)), d.glowR, d.glowR, 0, (0, 0, 56));
 		}

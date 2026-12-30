@@ -446,7 +446,13 @@ class HatchTest : EventHandler
 			Info("faces before: 101 " .. startTop .. ", 216 " .. farTop);
 		}
 		if (At()) { Pose(mo, 160, 100, 270); PressUse(mo); }
-		if (At()) Check("h1TakenSaysFirst", h.carried == hatch && hatch.bInvisible && h.said == AjarHatch.FIRST, SaidNow());
+		if (At())
+		{
+			bool cause = false;
+			for (int g = 5; g <= 20; g++) if (h.ColourTaken(g)) cause = true;
+			Check("h7NoCause", h.carried == hatch && !cause, DoorS(hatch));
+			Check("h1TakenSaysFirst", h.carried == hatch && hatch.bInvisible && h.said == AjarHatch.FIRST, SaidNow());
+		}
 		// H2: hung at 101 by a real USE
 		if (At()) UseAt(mo, 101);
 		if (At())
@@ -457,6 +463,8 @@ class HatchTest : EventHandler
 			Check("h2Faces", Faces(101) == "AJHXTRIM/AJHXLOW" && Faces(FAR) == "AJHCTR16/AJHCLOW", Faces(101) .. "; " .. Faces(FAR));
 			Check("h2LeafHidden", hatch.bInvisible && hatch.glowR == 0, DoorS(hatch));
 			Check("h2FarSideUsed", h.StrayUsed(FAR), PoolS());
+			Check("h7NoColour", hatch.Colour() == 0 && AjarHandler.FrameLamp(F(101)) == 0 && JigsawLock.Holds(F(101)) == -1 && red.Colour() == 1,
+				String.Format("colour %d, lamp %d, jigsaw %d", hatch.Colour(), AjarHandler.FrameLamp(F(101)), JigsawLock.Holds(F(101))));
 		}
 		// the player runs at it, and strafes at it, from the hall and from the cell: never through, never stuck
 		RunAt(mo, "h3RunFromTheHall", 101, false);

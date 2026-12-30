@@ -338,6 +338,25 @@ class BlankTest : EventHandler
 	}
 
 	// === MODE=2: the rule, B1 to B5 ===================================================================================
+	// --- which colour's door a door is, where the game asks (AjarDoor.Colour) -------------------------------------------
+	// the lamp of a route board for frame f: a wall of the lab (line id) dressed as lamp 1, lit GREEN, while it is asked
+	string LampFor(int id, AjarFrame f)
+	{
+		Side s = L(id).sidedef[0];
+		TextureID was = s.GetTexture(Side.mid);
+		s.SetTexture(Side.mid, TexMan.CheckForTexture("AJR13", TexMan.Type_Any));
+		h.Lamp(id, AjarHandler.FrameLamp(f));
+		string n = TexMan.GetName(s.GetTexture(Side.mid));
+		s.SetTexture(Side.mid, was);
+		return n;
+	}
+	// the ambush causes 5..20 that the door in the hand is
+	string Causes()
+	{
+		string s = "";
+		for (int g = 5; g <= 20; g++) if (h.ColourTaken(g)) s = s .. (s.Length() ? " " : "") .. g;
+		return s;
+	}
 	void Rule(Actor mo)
 	{
 		// B1: two blanks, leaning, uncut
@@ -356,7 +375,11 @@ class BlankTest : EventHandler
 		}
 		// picked up by a real USE: the first line
 		if (At()) { Pose(mo, 160, 100, 270); PressUse(mo); }
-		if (At()) Check("b1TakenSaysFirst", h.carried == b1 && b1.carried && b1.bInvisible && h.said == AjarBlank.FIRST, SaidNow());
+		if (At())
+		{
+			Check("b1TakenSaysFirst", h.carried == b1 && b1.carried && b1.bInvisible && h.said == AjarBlank.FIRST, SaidNow());
+			Check("b1NoColourNoCause", b1.Colour() == 0 && b2.Colour() == 0 && Causes() == "", String.Format("colours %d %d; causes '%s'", b1.Colour(), b2.Colour(), Causes()));
+		}
 		if (At()) { Pose(mo, 608, 100, 270); PressUse(mo); }
 		if (At()) Check("b1CarriesOne", h.carried == b1 && !b2.carried && h.said == "You can only carry one door.", SaidNow());
 		// B2 refused: a frame holding a door (RED hung at 102 by the test), and the brass frame, by script and by USE
@@ -401,6 +424,11 @@ class BlankTest : EventHandler
 			Check("b4LinkedBothWays", LinkedTo(105, 101) && LinkedTo(101, 105), Line_(105) .. "; " .. Line_(101));
 			Check("b4LeafAt105", (b1.pos.xy - Mouth(105)).Length() < 80 && Spr(b1) == "AJBI", String.Format("leaf at (%.0f,%.0f)", b1.pos.x, b1.pos.y));
 			Check("b4FarSideUsed", h.StrayUsed(101), PoolS());
+			// cut, hung and unpainted: no colour's door
+			Check("b4NoColour", b1.Colour() == 0 && b1.Label() == "BLANK I" && b1.BackTex() == "AJBLK1", String.Format("colour %d", b1.Colour()));
+			Check("b4LampUnlit", LampFor(107, F(105)) == "AJR10" && LampFor(107, F(106)) == "AJR10", LampFor(107, F(105)) .. ", an empty frame's " .. LampFor(107, F(106)));
+			Check("b4NoPlaceInTheJigsaw", JigsawLock.Holds(F(105)) == -1 && JigsawLock.Holds(F(106)) == 0 && JigsawLock.RunOf(1, 2, -1, -1, 5, 6) == 2,
+				String.Format("holds %d, an empty frame %d", JigsawLock.Holds(F(105)), JigsawLock.Holds(F(106))));
 		}
 		// walked through both ways (where the player lands: out of the other frame, facing out of it)
 		Walk(mo, "b4WalkShopToPit", 101, 105);
@@ -438,6 +466,7 @@ class BlankTest : EventHandler
 			Check("b5CutSays", h.said == "The BLANK II door takes this frame, and its colour:\nit is the VIOLET door now, and opens onto here for good.", SaidNow());
 			Check("b5Violet", b2.args[1] == 5 && b2.args[0] == 104 && b2.Label() == "VIOLET" && b2.Colour() == 5 && !AjarBlank.IsBlank(b2) && b2.BackTex() == "AJDR5"
 				&& h.carried == b2, DoorS(b2));
+			Check("b5VioletIsACause", Causes() == "15", "causes '" .. Causes() .. "'");
 			Check("b5FrameSpentViolet", SpentAt(104, b2) && Walled(104, "AJDR5"), Line_(104));
 		}
 		if (At()) { h.said = ""; UseAt(mo, 104); }
@@ -446,6 +475,7 @@ class BlankTest : EventHandler
 		if (At())
 		{
 			Check("b5HungAt103", b2.frame == F(103) && LinkedTo(103, 104) && LinkedTo(104, 103) && h.said == "The VIOLET door opens where it always opens.", SaidNow() .. "; " .. Line_(103));
+			Check("b5LampAndJigsawViolet", LampFor(107, F(103)) == "AJR15" && JigsawLock.Holds(F(103)) == 5, LampFor(107, F(103)) .. String.Format(", holds %d", JigsawLock.Holds(F(103))));
 			Check("b5LooksViolet", Spr(b2) == "AJD5" && b2.glowR == 80 && !b2.bInvisible, DoorS(b2));
 		}
 		Walk(mo, "b5Walk103To104", 103, 104);

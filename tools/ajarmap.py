@@ -837,6 +837,10 @@ def brass_pair(m, w1, w2, e1, e2, floor, a, b, *, outs=((-1, 0), (1, 0))):
 BUS_H = 144         # how tall the bus stands
 
 
+PLAIN_ONCE = {"C": 5}                   # a livery whose plain panel AJ?US has unlike edges: its copy for a face, AJ?US5, is
+                                        # not repeated (gfx_bus.gutters: no thin line at its joints)
+
+
 def bus(m, x, y, *, face=1, floor=0, first=1, slots=range(6), deep=48, free=False, livery="B", block=None, **ground):
     """One face of the bus (Vadim's idea, 2026-11-16; MAP10): the flat red
     outline of a bus standing at its stop, 800 long, with room for six
@@ -881,6 +885,7 @@ def bus(m, x, y, *, face=1, floor=0, first=1, slots=range(6), deep=48, free=Fals
             m.line(a, b, upper=f"AJ{livery}N{first + slots.index(k // 2)}")
         else:                              # no two panels alike side by side (gfx_bus: AJ?US, AJ?US1..4)
             v = (k * 3 + (2 if face < 0 else 0) + first) % 5
+            v = v or PLAIN_ONCE.get(livery, 0)
             m.line(a, b, **{pic: f"AJ{livery}US{v or ''}"}, **one)
     for k in slots:
         mouths.append(((x + 48 + 128 * k, y), (x + 112 + 128 * k, y)))

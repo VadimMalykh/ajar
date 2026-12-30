@@ -20,7 +20,9 @@
 //   B5  A frame that paints: an AjarBlankPaint thing (map thing 20340: args[0] the frame's line id, args[1] a colour
 //       1..6) beside it, and a plate on the wall (gfx_blank, AJBLKP<c>). A blank cut there takes that colour for good:
 //       args[1] becomes the colour, and from then on it IS that colour's door (label, leaf, glow, back, hand picture),
-//       whose far side is that frame, not 200 + colour.
+//       whose far side is that frame, not 200 + colour. Unpainted it is no colour's door: AjarDoor.Colour() is 0 (until
+//       2026-12-30 it read 11, the ten-year door's), so a route board's lamp stays dark for it, no ambush's colour cause
+//       and no place of the jigsaw lock is its own.
 //   B6  The Stray pool takes every non-Pair door whose args[0] is a line (AjarHandler.StrayPool): a cut blank's F while
 //       it hangs nowhere, an uncut one never.
 // Its look (ShowDoor, Back): leaning and hung AJBI / AJBJ (nailed AJBL / AJBM), its back and the hand picture AJBLK1 /
