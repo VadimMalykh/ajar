@@ -55,8 +55,8 @@ nothing shows.
 **To build (Claude on Fable, 2026-12-24, after the sheets): all 17, the small ones too**, since they are two mends: A (the
 window's or yard's sector cut along the door's line), which does; B (the recess's ceiling raised) in MAP27 does not (above). The lab PASS is not mended. **What was not viewed then is viewed (2026-12-30, task `gles-doors-unviewed`; "The GLES doors not viewed until now", at the
 end)**: MAP26 105, 106 and 253, END 102 and 201, EIGHT, LEFT, all of HINGE, the names `--tall` adds in MAP20, 26, 29, 30, and the
-doors by which a floor, a ceiling or water moves later. Mended: END 201 (mend A). Shown and still open, none a case for mend A:
-MAP24 103 and 203 with the water up, MAP29's way out under the parapet (155 through 255), MAP19 151 while its door goes up, the lab HINGE.
+doors by which a floor, a ceiling or water moves later. Mended: END 201 (mend A), MAP24 103 and 203 with
+the water up (their stubs dry, as MAP20's). Shown and still open, none a case for mend A: MAP29's way out under the parapet (155 through 255), MAP19 151 while its door goes up, the lab HINGE.
 
 **Open on 2026-12-30, in one place** (Claude on Fable, session "Remaining plan items", asked by Vadim "What's left
 in plan?": five readers over this section, then every unclear item checked against the later notes and the
@@ -80334,9 +80334,15 @@ some 1400 stands, each under GLES and under the clipping renderer, at full light
 **Shown, and mended (mend A)**: END 201, seen through 102 from the right (40 to 56 out, 60 aside): the sill of the glass's tunnel, as
 MAP34's was. `map_end.py` cuts the tunnel behind both of RED's portal lines, in the lab's own part; MAP34's generator has its own cut.
 
+**Shown, and mended as MAP20's stubs**: MAP24 103 and GREEN's far side 203 NOW, the water up: the water in the door's own stub, a dark
+band across the opening, plain from 60 to 80 out. `tools/map_lefthanging.py` `wet()`: in the two basins that fill (CISTERN, SUMP) a
+recess gets `stub_dry`, so only the 1 behind the portal line has the water. The outfalls' recesses (101, 102, 104, 105, 123) are as they
+were: no water ever stands there. Viewed on main's package and on the new one, 25 stands (203 through 101, 103 through 123 and 203),
+the water 30 over the floor, at the floor, and at the opening's head: the band gone at every stand, both doors; with the water at the
+floor or at the head nothing differs from before but what moves (the balls, the water's picture). What is left, as in MAP20: at 103 from
+close by and aside (s7 through 203) the sliver's edge, a line one pixel thin. The ball's part under water is lighter under GLES, before as after.
+
 **Shown, and not mended** (none is a sector that crosses the line, so `cut_behind` does nothing for them):
-- MAP24 103 and 203, the water up (30 over the floor): the water in the door's own stub, a dark band across the opening, plain from 60 to
-  80 out. As MAP20's stubs were, whose mend was `recess(..., stub_dry=True)` (`tools/map_lefthanging.py`; not tried here).
 - MAP29, X3's way out under the parapet (155 seen through 255, a fixed joint, no door): from the pavement, 80 to 160 out from the wall and
   looking up, a small black block over the parapet against the night sky. The portal line is drawn on over the coping. Tried in a
   scratch copy: `COPING_SKY` 352 for 360, the same block.
@@ -80360,4 +80366,9 @@ two entries named the same two portals (the later took the earlier's name): they
 
 **Checks** (a quick build into scratch, against main's package): only `END.wad` and `glesview.zs` differ, the classic package identical.
 `mapcheck.py map_end` 0 problems; `portalcheck.py END --shown` names nothing (102 and 201 before). END 201 at 27 stands and 102 at 8
-again: no block differs. Smoke, END MODE 1 1, 2 27, 3 3, 4 2 (stopped once its ten runs were done), 5 2, 6 1, 7 2, 0 failed: the counts recorded before. No level's map is changed.
+again: no block differs. Smoke, END MODE 1 1, 2 27, 3 3, 4 2 (stopped once its ten runs were done), 5 2, 6 1, 7 2, 0 failed: the counts recorded before.
+After MAP24's mend, with main merged in (a second quick build, against main's package of bc84c0fe): `MAP24.wad` (two sectors more, the two
+stubs in two), `END.wad` and `glesview.zs` differ, the classic package identical. `mapcheck.py map_lefthanging` 0 problems; `portalcheck.py
+MAP24 --shown` names 143 and 243 as before. Smoke, MAP24 MODE 1 77 (with the swim), 2 153 (he stands under water in the full sump), 12 17, 13
+19 (8 and 14 before the loads), 0 failed; MODE 3's 87 pictures against main's: the same but for the messages at the top and, in view 35, the
+stub's dark strip in the clocked door, gone.
