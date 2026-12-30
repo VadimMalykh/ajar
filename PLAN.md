@@ -80228,5 +80228,8 @@ compiler's two warnings are main's (`fought25.zs`, lines 75 and 88). 0 failed in
 - MAP08 1, 3: 53, 35. MAP09 4: 42; 1: 43 passed, the lines of main's package. MAP17 1: 84 passed, the lines of main's (its board among
   them: `boardsShowVioletAndBrass`). MAP20 1, 23: 124, 29. MAP24 1: 77. MAP25 1, 9 (the theatre): 131, 91. MAP29 6: 86 (its day 83).
 - MAP28 9, 10 (the depot): 66, 127. MAP30 1 (the plan's lamps): 38. MAP07 1: 38 passed, the lines of main's.
-- MAP34 1 and MAP10 1 make no check: the same lines as main's (MAP10's ambushers in another order, as from run to run). MAP34 3: 156.
-  MAP10 2 (a tour): as main's but for how many monsters live, by one.
+- MAP34 1 makes no check: the same lines as main's. MAP34 3: 156.
+- MAP10 1, 2 (no check either): the ambushers' order and the count of living monsters differ from run to run, on main's package too
+  (three runs of it, no two alike: 138, 136 and 136 alive at the end of MODE 2). It is the engine's random seed, new at each start: an
+  ambusher's wait is `20 + 5 * random(0, 5)` tics, and the monsters fight. With the seed held (`EXTRA="-rngseed 7"`) main's package and
+  this one print the same lines in the same order in MODE 1, 2 and 3 (3: VIOLET's ambush, cause 15). MAP10's causes: 1, 2, 12, 13, 15.
