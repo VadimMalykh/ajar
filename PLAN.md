@@ -175,10 +175,10 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
   - *A painted blank's far side is its frame, not 200 + colour*: a brass way-out frame and every `only` frame know
     a colour door by that number, so a painted blank never makes a way out as that colour's door would, and a
     route board's lamp would be shared with a real door of the colour ("The blank door lab", B5). For MAP29.
-  - *Unpainted, its `Colour()` reads as the ten-year door's* (14 and 15 clamp to 11) wherever code goes by
-    `Colour()`: the frames' lamps, the ambush cause, the jigsaw lock. Nothing in the lab meets it; to mend with
-    the first level that has one of these and a blank. **Still open** (checked 2026-12-29): `src/zscript/ajar.zs`,
-    `Colour()`, clamps to 1..11 as before; no level is known to meet it.
+  - ~~*Unpainted, its `Colour()` reads as the ten-year door's* (14 and 15 clamp to 11) wherever code goes by
+    `Colour()`: the frames' lamps, the ambush cause, the jigsaw lock.~~ **Mended 2026-12-30 (task
+    `blank-colour-reading`)**: `Colour()` is 0, no colour, for an unpainted blank and the hatch door; every reader
+    gone through ("A door of no colour", at the end).
   - *On the automap* a spent frame looks like any empty frame's recess.
 
   Still his to say, if he wants them otherwise (he played the lab and said "blank is working"): the cut in the
@@ -219,7 +219,8 @@ owed plan with it's Trio and Return wall parts"). Both labs are built, in main a
     ("marked in passing"). To
     reckon with there: the Stray doors (a cut blank's frame is in the pool while the blank hangs nowhere; MAP08's
     `SealedPlace` where that could lose something), the lodgers in the bus's empty frames, and the route board,
-    where an unpainted blank reads as the ten-year door (`Colour()`: the mend the MAP08 item names falls due here).
+    where an unpainted blank read as the ten-year door (`Colour()`: **mended 2026-12-30**, "A door of no colour", at
+    the end: its frame's lamp stays dark).
     **MAP18 "Time and Motion"**: MAP08's use grown up, a shortcut cut to measure against a clock, in the level whose
     one measure is the stopwatch. Every frame there is reached on foot with no door hung, so no cut can lose and
     the lab's first worry (stuck states) does not arise; what is left is the real question, where to cut. Its run
@@ -2436,7 +2437,7 @@ frame, door, key or monster moves, and the proofs stay as they are.
   same day (found by the session of `map28-board`; a reader found no other such frame in MAP22, 25, 28, 29, 30).
 - ~~**B: the blank door is answered in MAP29**~~ **Built 2026-12-10** (checked 2026-12-29): "MAP29 'Second Fix' as
   built: the first version", at the end; the fourth version keeps two blanks (`tools/puzzle29v4.py`). Still open of
-  the blank door: its `Colour()` reading ("New doors in maps 8 to 13", above).
+  the blank door: ~~its `Colour()` reading~~ (mended 2026-12-30, "New doors in maps 8 to 13", above).
   (Agreed 2026-12-06 with "New doors in maps 8 to 13", above): met in
   MAP08, explained in the town THEN, where the player cuts part 1's doors himself. With MAP29's design, after the
   blank door's lab; the Stray door's rule (above) may come out of the same lab.
@@ -45844,7 +45845,7 @@ checks in the same tics changes from run to run, with main's package too).
   need a rule (it has no far side to show).
 - **The thief**: done for an uncut blank (never taken); a cut one is a door like any other.
 - `Colour()` clamps an unpainted blank's args[1] to 11 (TEN-YEAR) wherever code uses it: the frame lamps on a route
-  board, the ambush cause, jigsaw.zs; each would read a blank as the ten-year door.
+  board, the ambush cause, jigsaw.zs; each would read a blank as the ten-year door. (Mended 2026-12-30: 0, no colour.)
 - **The solver** refuses times, an old door, a lift, a thief and a nailer with a blank on the map.
 
 ### Departures from the brief
@@ -50173,7 +50174,8 @@ would be a second rule on this one's code, not a rebuild.
 - **H7. `Colour()` reads 11** (the ten-year door's: 16 clamps to 11) wherever code goes by `Colour()`: a frame's lamp
   (`Lamp(600 + frame, colour)`: MAP10's board), the jigsaw lock, map34's trim, a door as an ambush's cause (10 plus
   the colour: never true for it, since 21 is read as a target's cause). Nothing in the lab meets one; MAP09 has none
-  of them. To mend with the first level that has one of these and a hatch door.
+  of them. ~~To mend with the first level that has one of these and a hatch door.~~ **Mended 2026-12-30 (task
+  `blank-colour-reading`)**: `Colour()` is 0, no colour, for the hatch door too ("A door of no colour", at the end).
 - **H8. On the automap** a hung hatch shows a line across its recess at the mouth, as a step is drawn; an empty or
   flat recess shows none.
 
@@ -80189,3 +80191,42 @@ tic and out before its last, over 35 tics, the game's own way for what is there 
 
 **Left as it is**: a self's death is Doom's own picture. The rifle is plain in H to K (it falls from his hands) and in the gibbing O to
 Q, a dark bar on the ground in R to W; L to N, lying dead, show none.
+
+## A door of no colour: what `Colour()` reads for a blank and the hatch door (2026-12-30, task `blank-colour-reading`)
+
+`AjarDoor.Colour()` (`src/zscript/ajar.zs`) is **0** for an unpainted blank (args[1] 14, 15, 17, 19, 21: cut or not) and for the hatch
+door (16). Until now it was 11, the ten-year door's. A painted blank is its paint's colour, as before; a fixed doorway (args[1] 0)
+still reads 1, and every other door as before.
+
+**The readers, each with its reading of a door of no colour**
+| where | reading |
+|---|---|
+| `ajar.zs` BoardTick, a frame's lamp (`FrameLamp`, new) | 0: the lamp dark, as an empty frame's |
+| `ajar.zs` AmbushTick, a colour cause (`ColourTaken`, new) | never: a cause is asked only past 10, so cause 10 does not match 0 |
+| `jigsaw.zs` Read (`Holds`, new) | -1, not 0 (0 is "no door"): counted as a door in the wall, in no place of its own, next to no other |
+| `map28depot.zs`, LINE 4's lamp | 7 while the blind is up, as for its empty frame; 0 would have said "the blind is down" |
+| `map28depot.zs`, the fight by night still to come | `ColourTaken`, as AmbushTick |
+| `map07.zs`, `map30.zs`, the dimmed glow | left out: the door keeps the glow of its own |
+| `flood.zs` (RED, GREEN), `map29.zs` (RED, YELLOW), `map29town.zs` (VIOLET), `theatre25.zs` (YELLOW) | compared with 1 to 5: never |
+| `then.zs` (the setting of a hung door, the old selves' colour), `ajar.zs` (a door old from the start) | not reached: only `Placed` doors, old ones and colours 1 to 6 |
+| `ajar.zs` BackTex, Label, Show; `enemies.zs`, the thief's pack | not reached: blanks and the hatch door are taken out before |
+| the tests (`beforetest`, `foundtest`, `map03`, `map24`, `map29test`, `fittertest`) | asked of colour doors only |
+
+`map24.zs`'s "paint" (B5's list) is a test's look at an old GREEN; `map34.zs`'s "trim" (B5, H7) is `foundtest.zs`'s, of the found door.
+
+**No level showed the fault, but MAP17 has both halves**: a frame-lamp board and a BLANK. Its board shows 101 to 105 and the brass frame,
+and the BLANK cannot leave the returns room (a squeeze; frames 106 to 108), so no lamp ever read it.
+
+**Not changed, seen on the way**: a hinge door (13), a Trio's leaf (18) and the 64 Flip (20) read 11 in the same manner.
+
+**Checks.** ZScript only, so no build: main's package (code of 8bdba827) with the nine changed `zscript/*.zs` put in. No script error; the
+compiler's two warnings are main's (`fought25.zs`, lines 75 and 88). 0 failed in each, the counts as noted before unless said:
+- **New**: BLANK MODE 2 60 (54 and `b1NoColourNoCause`, `b4NoColour`, `b4LampUnlit`, `b4NoPlaceInTheJigsaw`, `b5VioletIsACause`,
+  `b5LampAndJigsawViolet`); HATCH MODE 2 39 (37 and `h7NoCause`, `h7NoColour`). The labs have neither a board nor the jigsaw lock: the
+  checks dress a wall of the lab as a lamp for a moment and ask `Lamp`, `FrameLamp`, `ColourTaken` and `JigsawLock.Holds` directly.
+- BLANK 1, 3, 4, 5: 21, 25, 11, 16. HATCH 3, 4: 78, 12. JIGSAW 2: 32.
+- MAP08 1, 3: 53, 35. MAP09 4: 42; 1: 43 passed, the lines of main's package. MAP17 1: 84 passed, the lines of main's (its board among
+  them: `boardsShowVioletAndBrass`). MAP20 1, 23: 124, 29. MAP24 1: 77. MAP25 1, 9 (the theatre): 131, 91. MAP29 6: 86 (its day 83).
+- MAP28 9, 10 (the depot): 66, 127. MAP30 1 (the plan's lamps): 38. MAP07 1: 38 passed, the lines of main's.
+- MAP34 1 and MAP10 1 make no check: the same lines as main's (MAP10's ambushers in another order, as from run to run). MAP34 3: 156.
+  MAP10 2 (a tour): as main's but for how many monsters live, by one.
