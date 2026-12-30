@@ -56,6 +56,32 @@ nothing shows.
 window's or yard's sector cut along the door's line), which does; B (the recess's ceiling raised) in MAP27 does not (above). The lab PASS is not mended. Not viewed and still open: MAP26 105, 106 and 253, END 102 and 201, the labs EIGHT,
 LEFT and most of HINGE, the names `portalcheck.py --tall` adds in MAP20, 26, 29, 30, and floors that move later in play.
 
+**Open on 2026-12-30, in one place** (Claude on Fable, session "Remaining plan items", asked by Vadim "What's left
+in plan?": five readers over this section, then every unclear item checked against the later notes and the
+generators). That day: eight items found built and never struck are struck where they stand; MAP34's "shooting the
+past" and MAP27's MODE 18 dropped and MAP30's theatre and hotel AFTER closed by his word; MAP34's selves without the
+rifle built. A session asked what is left reads this first, and looks at an item's own place before building it.
+What only waits for his play is not listed here.
+- **To build, no word of his needed.** MAP22: a thin red upright line at bus door 2 on the 13th, thin lines in
+  doorway views 1, 31, 33 (seen 2026-12-27). The blank's `Colour()` reading ("New doors in maps 8 to 13": an unpainted
+  blank reads as the ten-year door; no level known to meet it). MAP24: the "found" state over a save and load, never
+  checked. The doors not viewed under GLES (the paragraph above). Tests only: MAP28's fought walk MODE 54 sometimes
+  fails at the transit house's door; MAP18, 26 and 31 to 34 have no scripted fought walk; MAP24's count lacks its
+  cross-check against fought runs. MAP34: his death frames keep Doom's rifle (not asked for; about twenty pictures).
+- **A line to look at.** "B: the blank door used, in a couple of later maps" (under "New doors in maps 8 to 13")
+  reads "nothing is built", while its own later lines say MAP17 (2026-12-17) and MAP20 (2026-12-19) have it.
+- **His answer only** (each asked or told to him 2026-12-29/30, none answered yet). MAP27: "Door 5." in the log
+  page's entry 1, drop the two words?; which music for the eve and the last fight. MAP29: the call office secret
+  lost for good after 5 seconds (by his rule a secret gets a later way); a look board for the town THEN and the four
+  new places, or does "everything now is just match" close it. MAP30: the bus AFTER the old bus and not a wreck
+  (his "map30 bus - ok" read as yes); BEFORE's kiosk paper and fence notice with news of their own time?; a
+  builder's name on the site's board. MAP34: the name; secrets or none. MAP24: the brass door stays open once
+  opened? MAP25: a scene showing the monsters come through THEN?; the dead brass frame in the night room NOW, does it
+  go? MAP26: tell that monsters do not follow through a door in a key gate, or let the horde follow?; the fight by
+  doors with ammunition held back (proposed). MAP13 and MAP17: the way-out frame keeps its one door (Claude's
+  advice); MAP17's frame takes any door but its own. MAP22: who of THEN could have used the door, NOW day for day
+  with THEN (to discuss). Pistol starts: stopped by his word of 2026-12-26; MAP25 is 589 short, not mended.
+
 MAP01 to MAP16: nothing owed but what "New doors in maps 8 to 13", below, holds (the new doors, and the blank
 door's later uses if they fall in these maps) (01 to 10 were
 reworked after play, as MAP31 was: its one item is under "MAP31"
