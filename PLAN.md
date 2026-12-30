@@ -799,7 +799,8 @@ counted against its monsters", at the end).~~ Mended 2026-12-25 (task `map23-pis
   night room is clean (2026-12-05: "MAP24: found in any pier, the string moved by hand, a clean night room (built
   2026-12-05)"), nor since what the fitters did BEFORE shows only once he has been away and the painting paints the
   pier the door hangs in (2026-12-05: "MAP24: found only once he has been away; the painting shows the pier (built
-  2026-12-05)", at the end of this file: seen in MODE=3's shots only; `found` over a save and load not checked).
+  2026-12-05)", at the end of this file: seen in MODE=3's shots only; `found` over a save and a load checked 2026-12-30, task
+  `map24-found-save-load`: right each way, nothing to mend, "MAP24: what the fitters did BEFORE, over a save and a load", at the end).
 - **One history: built 2026-12-23** (task `map24-one-history`; "MAP24: one history, as built", at the end). Left of it:
   - The weak spot of choice A, named to him, for his play: at the start the painting says a door was found and frame A
     stands empty THEN, while NOW the green door hangs in that same frame.
@@ -41871,7 +41872,8 @@ classic package `build/pn-classic.pk3`):
   All are seen in MODE=3's shots only.
 - The painted letter is small. In the close view THEN (fresh) the plate on pier D reads as a D. NOW (aged, darker)
   it reads only as a rounded letter, unlike A's peak.
-- `found` over a save and load: not checked (no test of MAP24 has one).
+- `found` over a save and load: checked 2026-12-30 (task `map24-found-save-load`, MODE 13), right each way, nothing to mend: "MAP24: what
+  the fitters did BEFORE, over a save and a load", at the end.
 
 ## MAP25: the red skull's door at the neck stands open NOW (built 2026-12-05)
 
@@ -80189,3 +80191,47 @@ tic and out before its last, over 35 tics, the game's own way for what is there 
 
 **Left as it is**: a self's death is Doom's own picture. The rifle is plain in H to K (it falls from his hands) and in the gibbing O to
 Q, a dark bar on the ground in R to W; L to N, lying dead, show none.
+
+## MAP24: what the fitters did BEFORE, over a save and a load (2026-12-30, task map24-found-save-load; a worker on Opus for Claude on Fable)
+
+**The question** (owed since 2026-12-05): `found` in `src/zscript/map24.zs`, the state behind pier A's and pier D's tags FOUND HANGING. NOT
+OURS., the watchers and the brass pier 146, which show BEFORE only once he has been away, had never been taken over a save and a load.
+
+**The answer: it is right each way. Nothing in the level was changed.** `found`, the lines' flags and the camera's are fields of the
+level's handler and are saved with the game; the textures and the things shown are saved by the engine.
+
+**What is no longer so since 2026-12-23** ("MAP24: one history, as built"): the painting THE FIRST DOOR does not follow the door. It is the
+green door on pier A whatever hangs where. So the check on it is that it stays that, NOW and THEN, before and after each load.
+
+**MODE 13** (`FoundSaved` in `LeftHangingTest`, `tools/smoke_MAP24_13.cfg`: two saves, two loads, ten pictures). GREEN is hung in 141 and
+BLUE in 144, by USE; he goes away and back on foot through the ten-year door of yard A. Each load comes when the level has gone on to the
+other state, so that it has something to bring back. What is compared is what is drawn: the 21 parts of pier A and the one of pier D that
+stand BEFORE, and all 4903 pictures of the level (every side's and sector's texture, the decor shown or hidden), noted at the save.
+
+| saved | the level at the load | after the load |
+|---|---|---|
+| BEFORE, the doors hung, not yet away | found, both tags up | from the first tic and for 90 tics no tag, no watchers, the plain pier 146; 0 of 4903 pictures changed, nothing said |
+| the same | | then he goes away: all of it there when he is back, "A door was found here." once, "Fifty years on it hangs" once in room A NOW |
+| BEFORE, found, both lines said | both doors taken down, both piers bare | from the first tic all of it there, 0 of 4903 changed; THEN, back and room A NOW again: nothing said, no monster come, the camera's click still one |
+| the same | | GREEN taken: pier A bare at once, D's tag stays; BLUE taken: D bare too |
+
+- A load takes the test's counts back to the save's, so the last line's `checks=19` leaves out what ran between a save and its load. The
+  two lines `foundSavedPart0` (8) and `foundSavedPart1` (14) have those. 25 checks in all.
+- The test can fail: with `found` and `saidFound` made `transient` (not saved) four checks fail, `loadedFoundAtOnce` the first.
+- Looked at: the ten pictures. Pier A and pier D after each load are as before their save, but for the clouds and a message still fading.
+
+**Checks.** Test code only, so no build: main's package (of 8bdba827) with this worktree's `map24.zs` put in. It compiles with main's two
+warnings (`fought25.zs`) and no new one. MODE 13 twice as committed: all 25 checks right, 0 failed, both times.. The other modes, once each: 1 77 (out by the way out), 2 153,
+6 96, 8 22, 9 1, 10 7, 11 14, 12 17, 40 14: 0 failed; 3 86 views, 5 83, 7 to its end: the counts on record.
+
+**MODE 62, the fought walk, is not clean, on main's package neither.** Every run left for MAP25 with 76 checks:
+
+| package | failed |
+|---|---|
+| with this `map24.zs` | `swamOntoTheLedge` (1584,848) |
+| the same again | `swamOntoTheLedge` (1584,848), `intoTheStrongroomNow` (y -521.5, the box begins at -512) |
+| main's, untouched | `intoTheLobbyNow` (x -0.4, the box begins at 0) |
+
+This task's code runs in MODE 13 alone, so it is not the cause, though the swim itself did not fail in main's one run. In the first run's log a
+fight threw the hand off the ledge into the sump; it could not get back to where the fight had found it, and the swim began at y 848, not 944.
+The other two stand less than ten units short of their box, in a doorway. By the logs it is the hand, not the level. Not mended, not looked into further.
