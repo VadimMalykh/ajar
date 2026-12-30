@@ -75,6 +75,8 @@ class Map34LookTest : EventHandler
 			// a later self's figure on P4's mark THEN, as crew.zs puts it there in the go
 			fig = Actor.Spawn("AjarFigure", (RX + 384, RY + 800 + T, level.PointInSector((RX + 384, RY + 800 + T)).floorplane.ZatPoint((RX + 384, RY + 800 + T))));
 			if (fig) { fig.angle = 0; fig.A_SetTranslation('AjarLater'); }
+			let sh = AjarTimeHandler(EventHandler.Find("AjarTimeHandler"));
+			if (sh && fig) sh.SelfShow(fig, fig.sprite, fig.frame);      // (without the rifle: goes.zs)
 		}
 		Console.MidPrint(smallfont, "");             // (no message over the pictures)
 		cur = 2;

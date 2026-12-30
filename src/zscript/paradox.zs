@@ -349,8 +349,7 @@ extend class AjarTimeHandler
 	{
 		let s = AjarParadoxShape(Actor.Spawn("AjarParadoxShape", at));
 		if (!s) return null;
-		s.sprite = of.sprite;
-		s.frame = of.frame;
+		SelfShow(s, of.sprite, of.frame);      // (goes.zs)
 		s.angle = ang;
 		s.scale = of.scale;
 		s.translation = of.translation;
@@ -436,8 +435,7 @@ extend class AjarTimeHandler
 				Vector3 p = (tk.x[j], tk.y[j], tk.z[j]);
 				let s = AjarParadoxShape(Actor.Spawn("AjarParadoxShape", p));
 				if (!s) continue;
-				s.sprite = Actor.GetSpriteIndex("PLAY");
-				s.frame = (j / PDX_ECHO_EVERY) % 4;
+				SelfShow(s, Actor.GetSpriteIndex("PLAY"), (j / PDX_ECHO_EVERY) % 4);
 				s.angle = tk.ang[j];
 				s.alpha = PDX_ECHO_ALPHA;
 				pdxEcho.Push(s); pdxEx.Push(p.x); pdxEy.Push(p.y); pdxEz.Push(p.z); pdxEt.Push(t);

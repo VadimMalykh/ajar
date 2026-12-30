@@ -131,10 +131,17 @@ class AjarPost : Actor
 	bool On(Actor a) { return a && a.health > 0 && (a.pos.xy - pos.xy).Length() <= REACH && abs(a.pos.z - FloorHere()) <= FEET; }
 }
 
-// The player's later self at a post (the header): drawn as an earlier self, in a tint of its own.
+// The player's later self at a post (the header): drawn as an earlier self, in a tint of its own. It comes and goes as
+// everything that is there from one time and not from another (AjarThenCorpse, then.zs): fading in over FADE tics from
+// its post's first tic and out over the FADE before its last. Only the look: it is a body from the first tic to the last.
 class AjarCrewFigure : AjarGhost
 {
 	States { Spawn: PLAY A -1; Stop; }
+	void Come(int tics)        // the tics since its first or to its last, whichever are fewer
+	{
+		double a = clamp(double(tics) / AjarThenCorpse.FADE, 0., 1.);
+		A_SetRenderStyle(a, a < 1 ? STYLE_Translucent : STYLE_Normal);
+	}
 }
 
 // The way on of a manned room: open by the posts; once the room is over it shuts behind him (the header).
@@ -660,7 +667,11 @@ extend class AjarTimeHandler
 		if (p.state == CREW_FIGURE)
 		{
 			if (p.args[3] && ot == p.ActTic()) CrewAct(p, n);
-			if (p.fig) p.fig.frame = ot < p.pose ? 4 : 0;
+			if (p.fig)
+			{
+				SelfShow(p.fig, Actor.GetSpriteIndex("PLAY"), ot < p.pose ? 4 : 0);
+				p.fig.Come(min(ot - p.First() + 1, p.Last() - ot));
+			}
 		}
 		else if (p.state == CREW_HELD)
 		{
