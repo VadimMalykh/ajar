@@ -337,7 +337,8 @@ class Map28Depot : EventHandler
 		}
 		if (level.maptime % 8 == 4)
 		{
-			h.Lamp(LAMP4, n4up ? (frame4 && frame4.door && frame4.door.args[1] ? frame4.door.Colour() : 7) : 0);
+			int hung4 = AjarHandler.FrameLamp(frame4);
+			h.Lamp(LAMP4, n4up ? (hung4 ? hung4 : 7) : 0);       // (7, as the empty frame's, for a door of no colour too)
 			h.Lamp(LAMP5, l5up ? 7 : 0);
 			h.Lamp(LAMP2, l2up ? 7 : 0);
 			if (post)
@@ -423,7 +424,7 @@ class Map28Depot : EventHandler
 			int g = b.args[0];
 			// (AmbushTick arms them every fifth tic: due and not yet armed is sprung too)
 			if (b.armed || (g == 63 && AjarThenHandler.CauseDue(b.args[4]))
-				|| (g > 10 && g < 20 && h.carried && h.carried.Colour() == g - 10)) nightToCome++;
+				|| (g < 20 && h.ColourTaken(g))) nightToCome++;
 		}
 	}
 

@@ -25,8 +25,8 @@
 //       (AjarHatchEye: its chase is given a mark just inside the hatch, on the line to where the player appears through
 //       it, so that Doom's own attack fires through the opening; melee is off meanwhile, so a demon stands at the hatch).
 //       A USE through the hatch at its own frame or leaf is refused by reach.zs with REACH.
-//   H7  Colour() clamps args[1] 16 to 11 (the ten-year door's) where code goes by Colour(): PLAN.md, "The hatch door
-//       lab", H7, lists those places.
+//   H7  Colour() is 0, no colour's door (until 2026-12-30 it read 11, the ten-year door's): a route board's lamp stays
+//       dark for it, no ambush's colour cause and no place of the jigsaw lock is its own.
 // The hooks in ajar.zs (one line each): AjarDoor.BackTex, Label, Show; AjarHandler.Hang (Raise), Unhang (Lower),
 // UseFrame (Refuses), SayHung (HUNG), TakeLeaning (FIRST), HandsDoNotReach (REACH), the status bar (HAND);
 // enemies.zs: the thief (WillNot, IsHatch, Sprite), AjarSight.ClearTo (Hung), AjarSense.Look (AjarHatchEye.Through).

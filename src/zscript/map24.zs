@@ -504,6 +504,11 @@ class AjarLeftHanging : EventHandler
 //     in 105), the nine at their spots about a second later, the level's monster total as before; NOW and THEN again,
 //     GREEN in 141, a save and a load, NOW and THEN again: nothing more comes (tools/smoke_MAP24_12.cfg: two
 //     shots of the hall THEN from the lobby, before they come and after, a save and a load)
+//   13 what the fitters did BEFORE, over a save and a load (task map24-found-save-load, 2026-12-30; two saves, two loads,
+//     tools/smoke_MAP24_13.cfg): GREEN hung in 141 and BLUE in 144 by USE; saved before he has been away, loaded after he
+//     has: pier A's and pier D's own not there, every picture of the level as at the save, then he goes away and it comes,
+//     said once; saved again BEFORE with it there, the doors taken down, loaded: there from the first tic, every picture as
+//     at the save, nothing said again however he goes, the camera's one click still one; both doors taken: gone at once
 //   62 the fought walk (foughtwalk.zs; PLAN.md, "The fought walk: MAP24's walk", 2026-12-25): the way of mode 1 with the
 //     monsters in and no god mode, every set-down of it a leg on foot; mode 1's checks run with it
 //     (tools/fought.sh MAP24 62 <out>)
@@ -1155,6 +1160,7 @@ class LeftHangingTest : EventHandler
 		else if (mode == 10) CameraSaved(mo);
 		else if (mode == 11) RawViews(mo);
 		else if (mode == 12) CompanyThen(mo);
+		else if (mode == 13) FoundSaved(mo);
 		Drive(mo);
 		if (fought) { wasAt = mo.pos.xy; wasAng = mo.angle; }
 	}
@@ -1171,6 +1177,7 @@ class LeftHangingTest : EventHandler
 	// MODE=12: every monster that comes THEN after the start, where it is the tic it came and when
 	override void WorldThingSpawned(WorldEvent e)
 	{
+		if (Testing() && CVar.GetCVar("ajar_autotest").GetInt() == 13 && e.Thing && e.Thing.bIsMonster) monstersCame++;
 		if (!Testing() || CVar.GetCVar("ajar_autotest").GetInt() != 12 || !th || !th.when || tic < 2) return;
 		let a = e.Thing;
 		if (!a || !a.bIsMonster || th.when.TimeOf(a.pos.xy) != AjarThen.T_THEN) return;
@@ -3248,6 +3255,169 @@ class LeftHangingTest : EventHandler
 		if (t == 95) Through(mo, 60, 256, 180);
 		if (t == 119) { Keys(); Check("loadedThenAgain", TimeOf(mo) == AjarThen.T_THEN, Where(mo)); }
 		if (t == 180) { Check("loadedNothingMore", NothingMore() && Cause(MOUTH).setting == 1, CoSaid()); Done(); }
+	}
+
+	// === MODE=13: what the fitters did BEFORE, over a save and a load (task map24-found-save-load, 2026-12-30) =========
+	// tools/smoke_MAP24_13.cfg saves twice and loads twice; the test's own state goes back with a load as the level's
+	// does, so `loads13` tells which of the three parts runs: 0 from the start (he goes away with no load between: the
+	// first save lies in it, before he goes), 1 from the first save (and the second save in it, once it is found), 2 from
+	// the second. What is looked at is what is drawn: the sides' and sectors' textures, the decor shown or not (Shown,
+	// and Pictures: all of the level's, noted before each save and compared after its load)
+	transient bool alive13;                // (not saved: false again after a load)
+	int loads13, loadedAt13;
+	int saidOnce, saidFifty, saidMore;     // the lines heard since the start or the last load
+	string heard13;
+	int badTics;                           // of a watch: tics on which pier A's or pier D's own is not as it should be
+	int monstersCame, shots13;
+	Array<string> pics;
+	void Pictures(Array<string> to)
+	{
+		to.Clear();
+		for (int i = 0; i < level.sides.Size(); i++) for (int k = 0; k < 3; k++) to.Push(TexMan.GetName(level.sides[i].GetTexture(k)));
+		for (int i = 0; i < level.sectors.Size(); i++) for (int k = 0; k < 2; k++) to.Push(TexMan.GetName(level.sectors[i].GetTexture(k)));
+		let it = ThinkerIterator.Create("AjarHangingDecor");
+		AjarHangingDecor d;
+		while (d = AjarHangingDecor(it.Next())) to.Push(String.Format("%s at (%.0f,%.0f) frame %d %s", d.GetClassName(), d.pos.x, d.pos.y, d.frame, d.bInvisible ? "hidden" : "shown"));
+	}
+	// how many of the level's pictures are not as noted; `diff13` names the first few
+	string diff13;
+	int PicturesChanged()
+	{
+		Array<string> now;
+		Pictures(now);
+		diff13 = "";
+		if (now.Size() != pics.Size()) { diff13 = String.Format("%d pictures, %d noted", now.Size(), pics.Size()); return -1; }
+		int n = 0;
+		for (int i = 0; i < now.Size(); i++) if (now[i] != pics[i]) { if (n++ < 6) diff13 = diff13 .. String.Format(" #%d %s was %s;", i, now[i], pics[i]); }
+		return n;
+	}
+	void Hear()
+	{
+		if (h.said == "") return;
+		if (Said("A door was found here.")) saidOnce++;
+		else if (Said("Fifty years on it hangs")) saidFifty++;
+		else saidMore++;
+		heard13 = heard13 .. " [" .. h.said .. "]";
+		h.said = "";
+	}
+	// pier A's own (its tag, the watchers, the brass pier 146) and pier D's own (its tag) BEFORE both there, or neither
+	bool PiersShow(int hh) { return ShowsBy(BY_A, hh, EARLY) && ShowsBy(BY_D, hh, EARLY); }
+	bool LaterShow(int hh) { return ShowsBy(BY_A, hh, LATER) && ShowsBy(BY_D, hh, LATER); }
+	void WatchPiers(int hh) { if (!PiersShow(hh)) badTics++; }
+	string Saved13()
+	{
+		let lh = LH();
+		return String.Format("held %d found %d; BEFORE pier A's %d of %d parts, D's %d of %d; pier A wears %s, pier D %s; the painting NOW %s THEN %s; heard: found %d, fifty %d, other %d;%s bad tics %d; clicks %d; t=%d",
+			lh.held, lh.found, lh.Shown(BY_A, EARLY), lh.ShownParts(BY_A, EARLY), lh.Shown(BY_D, EARLY), lh.ShownParts(BY_D, EARLY),
+			PartAt(288, B2 + 912, 352, B2 + 912, Side.top), PartAt(1760, B2 - 512, 1824, B2 - 512, Side.top), PaintingAt(0), PaintingAt(1),
+			saidOnce, saidFifty, saidMore, heard13, badTics, Cam() ? Cam().shots : -1, level.maptime);
+	}
+	void AtPierA(Actor mo) { Pose(mo, 320, B2 + 690, 90, -14); }
+	void AtPierD(Actor mo) { Pose(mo, 1792, B2 - 330, 270, -14); }
+	// through the ten-year door out of yard A into bay C THEN, and back by it 30 tics later
+	void AwayAndBack(Actor mo, string n)
+	{
+		if (At()) Through(mo, 832, B2 + 516, 90);
+		if (Seg(24) && tt == 23) { Keys(); Check(n .. "AwayThen", TimeOf(mo) == AjarThen.T_THEN, Where(mo)); }
+		if (Seg(30)) {}
+		if (At()) Through(mo, 832, OFF + 516, 90);
+		if (Seg(24) && tt == 23) { Keys(); Check(n .. "BackBefore", TimeOf(mo) == AjarThen.T_BEFORE, Where(mo)); }
+	}
+	void FoundSaved(Actor mo)
+	{
+		let lh = LH();
+		if (tic > 1 && !alive13)
+		{
+			loads13++;
+			loadedAt13 = tic;
+			badTics = saidOnce = saidFifty = saidMore = monstersCame = 0;
+			heard13 = "";
+			Info(String.Format("load %d at tic %d (level time %d)", loads13, tic, level.maptime));
+		}
+		alive13 = true;
+		Hear();
+		if (loads13) cur = loadedAt13;
+		if (loads13 == 0) FoundFirst(mo, lh);
+		else if (loads13 == 1) FoundLoadedBefore(mo, lh);
+		else FoundLoadedAfter(mo, lh);
+	}
+	// a part's end, before the load that takes the counts back to the save's: so the last line (Done) counts the checks up
+	// to the two saves and after the second load only, and these two lines have the rest
+	void PartDone() { Console.Printf("AJARTEST foundSavedPart%d=%d checks=%d failed=%d (ready for the load at tic %d)", loads13, !fails, checks, fails, tic); }
+	void FoundFirst(Actor mo, AjarLeftHanging lh)
+	{
+		if (Seg(10) && tt == 9) Check("nothingAtTheStart", PiersShow(0) && LaterShow(0) && !lh.found && Institute() && InstituteHung(), Saved13());
+		if (At()) { if (ten.frame != F(122)) ScriptHang(ten, 122); InHand(green); }
+		if (At()) Use(mo, 320, B2 + 870, 90);
+		if (At()) { Check("greenHungIn141", green.frame == F(141) && !h.carried, DoorsSaid()); InHand(blue); }
+		if (At()) Use(mo, 1792, B2 - 470, 270);
+		if (At()) { Check("blueHungIn144", blue.frame == F(144) && !h.carried, DoorsSaid()); h.said = ""; heard13 = ""; saidMore = 0; }
+		// pier D (a picture at wait 40), then pier A while the first save is made
+		if (At()) AtPierD(mo);
+		if (Seg(45)) {}
+		if (At()) { AtPierA(mo); badTics = 0; }
+		if (Seg(120))
+		{
+			WatchPiers(0);
+			if (tt == 20) { Check("notFoundBeforeTheSave", PiersShow(0) && LaterShow(1) && !lh.found && !lh.saidFound && Institute() && lh.Consistent(), Saved13()); Pictures(pics); Info(String.Format("%d pictures noted", pics.Size())); }
+			if (tt == 119) Check("notFoundWhileHeStays", !badTics && saidOnce == 0 && PicturesChanged() == 0, Saved13() .. "; changed:" .. diff13);
+		}
+		AwayAndBack(mo, "first");
+		if (At()) { AtPierA(mo); badTics = 0; Check("foundWithNoLoad", PiersShow(1) && LaterShow(1) && saidOnce == 1 && lh.found == (BY_A | BY_D), Saved13()); }
+		if (At()) PartDone();
+	}
+	// loaded: the save made before he had been away
+	void FoundLoadedBefore(Actor mo, AjarLeftHanging lh)
+	{
+		if (Seg(45))
+		{
+			WatchPiers(0);
+			if (tt == 0) Check("loadedNotFoundAtOnce", PiersShow(0) && LaterShow(1) && PicturesChanged() == 0, Saved13() .. "; changed:" .. diff13);
+			if (tt == 44) Check("loadedStillNotFound", !badTics && !lh.found && !lh.saidFound && saidOnce == 0 && saidMore == 0 && PicturesChanged() == 0 && Institute() && lh.Consistent(), Saved13() .. "; changed:" .. diff13);
+		}
+		if (At()) AtPierD(mo);
+		if (Seg(45)) WatchPiers(0);
+		if (At()) Check("loadedPierDStillBare", !badTics, Saved13());
+		AwayAndBack(mo, "loaded");
+		if (At()) Check("loadedThenFoundOnce", PiersShow(1) && LaterShow(1) && lh.found == (BY_A | BY_D) && saidOnce == 1 && saidMore == 0 && Institute() && lh.Consistent(), Saved13());
+		// room A NOW: "Fifty years on it hangs", once; the last fight NOW comes (taken away as it comes)
+		if (At()) Pose(mo, 320, 800, 90);
+		if (Seg(80) && tt == 79) Check("loadedFiftyYearsOnOnce", saidFifty == 1 && saidOnce == 1 && saidMore == 0 && CZ(464, 920) == 112, Saved13());
+		if (At()) { AtPierD(mo); badTics = 0; }
+		if (Seg(45)) WatchPiers(1);
+		if (At()) AtPierA(mo);
+		if (Seg(140))
+		{
+			WatchPiers(1);
+			if (tt == 20) { Check("foundBeforeTheSave", PiersShow(1) && lh.Consistent(), Saved13()); Pictures(pics); shots13 = Cam().shots; }
+			if (tt == 139) Check("foundWhileHeStays", !badTics && PicturesChanged() == 0, Saved13() .. "; changed:" .. diff13);
+		}
+		// both doors taken down: what the second load has to bring back is gone
+		if (At()) { PutBack(green); PutBack(blue); }
+		if (Seg(4) && tt == 3) { Check("takenGoneBeforeTheLoad", PiersShow(0) && LaterShow(0) && !lh.found, Saved13()); PartDone(); }
+	}
+	// loaded: the save made BEFORE once it was found
+	void FoundLoadedAfter(Actor mo, AjarLeftHanging lh)
+	{
+		if (Seg(45))
+		{
+			WatchPiers(1);
+			if (tt == 0) Check("loadedFoundAtOnce", PiersShow(1) && LaterShow(1) && PicturesChanged() == 0, Saved13() .. "; changed:" .. diff13);
+			if (tt == 44) Check("loadedStillFound", !badTics && lh.found == (BY_A | BY_D) && saidOnce + saidFifty + saidMore == 0 && PicturesChanged() == 0 && Institute() && lh.Consistent(), Saved13() .. "; changed:" .. diff13);
+		}
+		if (At()) AtPierD(mo);
+		if (Seg(45)) WatchPiers(1);
+		AwayAndBack(mo, "foundLoaded");
+		if (At()) Pose(mo, 320, 800, 90);
+		if (Seg(80)) WatchPiers(1);
+		if (At()) { AtPierA(mo); }
+		if (Seg(10) && tt == 9)
+			Check("nothingASecondTime", !badTics && saidOnce + saidFifty + saidMore == 0 && monstersCame == 0 && shots13 == 1 && Cam().shots == 1 && !lh.clickAt && lh.Consistent(),
+				Saved13() .. String.Format("; monsters come since the load %d", monstersCame));
+		if (At()) PutBack(green);
+		if (Seg(3) && tt == 2) Check("greenTakenPierAGoneDStays", ShowsBy(BY_A, 0) && ShowsBy(BY_D, 1) && lh.found == BY_D && saidOnce + saidMore == 0, Saved13());
+		if (At()) PutBack(blue);
+		if (Seg(3) && tt == 2) { Check("blueTakenAllGone", PiersShow(0) && LaterShow(0) && !lh.found && Institute() && lh.Consistent(), Saved13()); Done(); }
 	}
 
 	// MODE=9: the views. Each 70 tics; a view through the tour's eye (AjarTourCam24) where the eye is not his
