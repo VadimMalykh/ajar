@@ -2203,9 +2203,11 @@ MAP34 now owes, each struck by the task that builds it:
     All of it: "## Look: MAP34 (started 2026-12-27) (task map34-look)", at the end.
   - **P4's figure through the clocked doorway is still small**: the look lights it and puts a dark board behind it, but
     the distance is the level's, not its dressing's; larger only if the post or the railing changes.
-  - **The earlier selves carry the rifle**, and appear on the spot at their time (the figures of the crew are
+  - ~~**The earlier selves carry the rifle**, and appear on the spot at their time (the figures of the crew are
     the rooms of goes' own, drawn armed though he has only his fists here). Looked into 2026-12-23, nothing built:
-    where they come from and what it would take is in "MAP34: the leftovers (2026-12-23)", at the end.
+    where they come from and what it would take is in "MAP34: the leftovers (2026-12-23)", at the end.~~
+    **Built 2026-12-30**: "MAP34: the earlier selves without the rifle (built 2026-12-30)", at the end. Left as it is:
+    a self's death is still Doom's picture, with the rifle.
   - **Both megaspheres**: he comes to the end full from the specimen's, so the end's lies unused unless he is
     hurt. Kept as built until he has played the end; then one of them may go.
   - **Secrets**: none in this version; whether the level has any is not settled.
@@ -50036,7 +50038,7 @@ task's ZScript, the map and the mapinfo block swapped in. No script errors or wa
 
 **Reads wrong** (MODE 1's views).
 - The figures and the earlier selves hold the rifle of Doom's player sprite in a room where the player has only
-  his fist.
+  his fist. (Mended in MAP34 2026-12-30; the labs CREW and RIG still show it.)
 - From N the two figures are small and far off. Post 2's is seen only through the booth's window, from M; from F
   the booth's walls hide it.
 - The HUD's "go n of 3" stands in the top right corner, where the test lines also run (the tests only).
@@ -80125,3 +80127,39 @@ The picture is one for every play, so nothing in it waits for what he does. A ga
 - MODE 1 77, 2 153, 6 96, 9 1, 11 14, 12 17, 40 14: 0 failed; MODE 3 86 views. These ran before the first-tic check was moved from
   level time 0 to 1, which only MODE 8 and 10 read.
 - Looked at: the lobby THEN and NOW at the start (MODE 11, 9) and after the click (MODE 9): upright, on the wall, one of each.
+
+## MAP34: the earlier selves without the rifle (built 2026-12-30)
+
+Vadim's item from "Owed" ("your earlier selves are drawn with a rifle though you have only fists, and they appear on the spot":
+"let's take this", 2026-12-30). Task `map34-unarmed-selves`, a worker on Opus. No map changed.
+
+**The pictures.** Sprite `AJUF`: Doom's marine with closed fists, frames A, B, C, D (walking), E (the figure's pose) and G (pain),
+five sides each, 30 pictures (`tools/gfx_unarmed.py`, called by `gfx.py`). Nothing of Doom's is in the package: an entry of
+`textures.txt` puts each together at load from the player's own IWAD, Doom's `PLAY` frame, then a cut (`AJUF<frame><side>C`,
+`Style CopyNewAlpha`, `Alpha 0`: takes away what is under its opaque pixels), then the paint (`...P`). Same size and offset as Doom's;
+the armour in 112 to 127, so the selves' translations turn it. A frame needs all its sides or the engine stops ("missing rotations").
+
+**"Unarmed"** is one flag, `AjarTimeHandler.unarmed` (`goes.zs`), set by `Map34Arms` as it takes his arms and cleared as it gives
+them back at the rack. `SelfShow` (`goes.zs`) is the one place of the exchange: while it is set `PLAY` A to G is shown as `AJUF`, F (the
+shot, which the fist never plays) as E; any other picture is shown as it is. Called for the selves of a go (`PlayGhosts`, `GhostsAt`),
+the run to the door, the rig's figures, the paradox's white shapes, and the look board's stand-in figure (`map34looktest.zs`). A go's
+record is unchanged. Only MAP34 sets the flag: MAP31, MAP32, MAP33 and the labs (CREW and RIG too) show the rifle as before. A game
+saved in MAP34 before this has the flag unset: the rifle stays there until the level is begun again.
+
+**The figures come and go softly**, in every manned room (MAP34, CREW, RIG): `AjarCrewFigure.Come` fades one in from its post's first
+tic and out before its last, over 35 tics, the game's own way for what is there at one time and not at another
+(`AjarThenCorpse.FADE`, `then.zs`). Only the drawing: it is a body, presses, acts and is the paradox from the first tic to the last.
+
+**Checks** (a full build into scratch, beside main's package). `pkgdiff`: new, the 60 patches; changed, `textures.txt`, `crew.zs`,
+`goes.zs`, `map34.zs`, `map34looktest.zs`, `paradox.zs`, `time.zs`; the other 9424 entries and the classic package identical.
+- MAP34, twice each, failed 0: MODE 1 18 pictures, 3 156, 4 7, 5 3, 6 3, 7 4, 8 4, 9 9, 10 164, 11 115: the numbers of 2026-12-23.
+  One more run of MODE 3 did **not** end: `smoke_MAP34_3.cfg` quits at 12800 tics, and the specimen's creature had fired its rockets
+  some 650 tics late (chance, before any figure of the rig): 153 checks, none failed, the last three not reached. The other walks end at
+  12178 to 12250; the run made in its place at 12247. MODE 2 (the look board) 48 pictures, to its end.
+- Armed as before, looked at: MAP31 MODE 3 (92 passed, none failed, level left), MAP32 MODE 3 (79, the same), MAP33 MODE 1 (367, the
+  same), CREW MODE 3 (29, failed 0), RIG MODE 3 (110, failed 0).
+- Looked at: MAP34's selves and every post's figure but BOOTH DOOR's close to, half come and full; B, C, D and G from all eight sides in
+  the engine. MODE 1's views hold no self and no figure. The white shapes of a paradox without the rifle ran (MODE 6, 7), not looked at.
+
+**Left as it is**: a self's death is Doom's own picture. The rifle is plain in H to K (it falls from his hands) and in the gibbing O to
+Q, a dark bar on the ground in R to W; L to N, lying dead, show none.
